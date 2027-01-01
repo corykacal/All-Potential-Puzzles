@@ -115,6 +115,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How far can two quick tests underestimate station size? | [Switchyard](dock_partitions.md) · [Search](../lab/test_dock_partitions.py) |
 | Why are two dial turns cheaper than one? | [Peg and dial](gear_map.md) · [Motion checks](../lab/test_gear_map.py) |
 | Which extra pen stroke connects two solutions, fills a loop or fills a sphere? | [Three chords](portal_cost.md) · [Budget tests](../lab/test_portal_cost.py) |
+| Why does a vacancy test pass after any single deletion? | [Eight plaques](assembly_budget.md) · [Every subboard](../lab/test_assembly_budget.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
