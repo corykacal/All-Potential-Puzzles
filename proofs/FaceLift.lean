@@ -310,4 +310,62 @@ theorem geodesic_size (M : Model G legal) (left : Route legal (one u) A a d)
     omega
   · omega
 
+theorem Route.finish (h : Route legal A B a d) : legal B := by
+  induction h with
+  | stay ok => exact ok
+  | add _ _ _ ih => exact ih
+  | del _ _ _ ih => exact ih
+
+/-- A singleton and the incident graph edge obtained by inserting x. -/
+def Incident (G : V → V → Prop) (A B : Face V) (x : V) : Prop :=
+  ∃ y, G y x ∧ (∀ z, A z ↔ one y z) ∧ (∀ z, B z ↔ pair y x z)
+
+theorem incident (M : Model G legal) (small : legal A) (large : legal B)
+    (step : Adds A B x)
+    (size : ∀ p : List V, p.Nodup → (∀ z ∈ p, B z) → p.length ≤ 2) :
+    Incident G A B x := by
+  obtain ⟨y,hy⟩ := (M.cliques A small).1
+  have hx := (step.members x).mpr (Or.inl rfl)
+  have yx : y ≠ x := fun eq => step.fresh (eq ▸ hy)
+  have singleton : ∀ z, A z ↔ one y z := by
+    intro z
+    constructor
+    · intro hz
+      by_cases zy : z = y
+      · exact zy
+      · have zx : z ≠ x := fun eq => step.fresh (eq ▸ hz)
+        have dist : [z,y,x].Nodup := by simp [zy,zx,yx]
+        have active : ∀ u ∈ [z,y,x], B u := by
+          intro u mem
+          simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
+          cases mem with
+          | inl eq => subst u; exact step.keeps hz
+          | inr either =>
+            exact either.elim (fun eq => eq.symm ▸ step.keeps hy) (fun eq => eq.symm ▸ hx)
+        have bad := size _ dist active
+        simp at bad
+    · intro eq
+      change z = y at eq
+      exact eq.symm ▸ hy
+  refine ⟨y,(M.cliques B large).2 y x (step.keeps hy) hx yx,singleton,?_⟩
+  intro z
+  rw [step.members,singleton]
+  exact or_comm
+
+/-- At every cut around a single step of a shortest route, that step
+joins a singleton and one incident edge. Larger faces cannot be visited. -/
+theorem alternates (M : Model G legal) (left : Route legal (one u) A a d)
+    (right : Route legal B (one v) b e) (step : Adds A B x ∨ Adds B A x)
+    (best : Minimum (Walk G u v) n) (tight : (a+d)+1+(b+e) = 2*n) :
+    Incident G A B x ∨ Incident G B A x := by
+  cases step with
+  | inl plus =>
+    have more : Route legal A B 1 0 := .add left.finish plus (.stay right.start)
+    exact Or.inl (incident M left.finish right.start plus
+      (geodesic_size M (left.join more) right best (by omega)))
+  | inr minus =>
+    have less : Route legal A B 0 1 := .del left.finish minus (.stay right.start)
+    exact Or.inr (incident M right.start left.finish minus
+      (geodesic_size M left (less.join right) best (by omega)))
+
 end FaceLift
