@@ -132,6 +132,72 @@ theorem Picks.reads (h : Picks w t p) : read t p = w.map some := by
   | skip _ _ ih => rw [read_bump,ih]
   | take a _ ih => rw [read_take,ih]; rfl
 
+theorem unbump (positive : ∀ i ∈ p, 0 < i) : ∃ q, p = bump q := by
+  induction p with
+  | nil => exact ⟨[],rfl⟩
+  | cons i p ih =>
+    obtain ⟨q,rfl⟩ := ih (fun j h => positive j (List.mem_cons_of_mem _ h))
+    cases i with
+    | zero => exact False.elim (Nat.lt_irrefl 0 (positive 0 (by simp)))
+    | succ i => exact ⟨i :: q,rfl⟩
+
+theorem unbump_strict (h : (bump p).Pairwise (· < ·)) : p.Pairwise (· < ·) := by
+  induction p with
+  | nil => simp
+  | cons a p ih =>
+    obtain ⟨lt,rest⟩ := List.pairwise_cons.mp h
+    refine List.pairwise_cons.mpr ⟨?_,ih rest⟩
+    intro i hi
+    exact Nat.lt_of_succ_lt_succ (lt (i+1) (List.mem_map.mpr ⟨i,hi,rfl⟩))
+
+theorem from_positions (strict : p.Pairwise (· < ·))
+    (labels : read t p = w.map some) : Picks w t p := by
+  induction t generalizing w p with
+  | nil =>
+    cases p with
+    | nil =>
+      cases w with
+      | nil => exact .nil
+      | cons => cases labels
+    | cons => cases w <;> simp [read] at labels
+  | cons a t ih =>
+    cases p with
+    | nil =>
+      cases w with
+      | nil => exact empty _
+      | cons => cases labels
+    | cons i p =>
+      obtain ⟨lt,_⟩ := List.pairwise_cons.mp strict
+      obtain ⟨q,rfl⟩ := unbump (p := p) (fun j hj => Nat.lt_of_le_of_lt (Nat.zero_le i) (lt j hj))
+      cases i with
+      | zero =>
+        rw [read_take] at labels
+        cases w with
+        | nil => cases labels
+        | cons y w =>
+          simp only [List.map_cons,List.cons.injEq,Option.some.injEq] at labels
+          obtain ⟨rfl,labels⟩ := labels
+          exact .take _ (ih (unbump_strict (List.pairwise_cons.mp strict).2) labels)
+      | succ i =>
+        change read (a :: t) (bump (i :: q)) = _ at labels
+        rw [read_bump] at labels
+        exact .skip _ (ih (unbump_strict (p := i :: q) strict) labels)
+
+/-- Successful reads also exclude out-of-range indices. -/
+theorem positions_iff : Picks w t p ↔
+    p.Pairwise (· < ·) ∧ read t p = w.map some :=
+  ⟨fun h => ⟨h.strict,h.reads⟩,fun h => from_positions h.1 h.2⟩
+
+theorem embedding_iff : List.Sublist w t ↔
+    ∃ p, p.Pairwise (· < ·) ∧ read t p = w.map some := by
+  constructor
+  · intro h
+    obtain ⟨p,ok⟩ := subsequence.mp h
+    exact ⟨p,positions_iff.mp ok⟩
+  · intro h
+    obtain ⟨p,ok⟩ := h
+    exact subsequence.mpr ⟨p,positions_iff.mpr ok⟩
+
 /-- Coordinatewise order on equal-length position lists. -/
 inductive NoLater : List Nat → List Nat → Prop where
   | nil : NoLater [] []
@@ -144,7 +210,7 @@ theorem NoLater.shift (h : NoLater p q) : NoLater (bump p) (bump q) := by
 
 /-- Advancing the first selected position to the first available copy
 never forces a later position for any remaining visit. -/
-theorem dominates (h : Picks w t p) : ∃ q, First w t q ∧ NoLater q p := by
+theorem dominates [DecidableEq A] (h : Picks w t p) : ∃ q, First w t q ∧ NoLater q p := by
   induction t generalizing w p with
   | nil =>
     cases h
@@ -180,12 +246,12 @@ theorem First.unique (h : First w t p) (g : First w t q) : p = q := by
     | skip ne _ => exact False.elim (ne rfl)
     | take _ f => rw [ih f]
 
-theorem First.earliest (h : First w t p) (g : Picks w t q) : NoLater p q := by
+theorem First.earliest [DecidableEq A] (h : First w t p) (g : Picks w t q) : NoLater p q := by
   obtain ⟨r,first,le⟩ := dominates g
   rw [h.unique first]
   exact le
 
-theorem unique_first : List.Sublist w t ↔
+theorem unique_first [DecidableEq A] : List.Sublist w t ↔
     ∃ p, First w t p ∧ (∀ q, First w t q → p = q) ∧
       (∀ q, Picks w t q → NoLater p q) := by
   constructor
@@ -254,6 +320,27 @@ theorem output (h : scan w t = some p) :
   have f := sound h
   exact ⟨f.picks.length,f.picks.strict,f.picks.in_range,f.picks.reads,fun _ => f.earliest⟩
 
+/-- A single common tape supports a whole family with the same local rule.
+No ordering or finiteness assumption is made about the family. -/
+theorem common (family : List A → Prop) (t : List A) :
+    (∀ w, family w → List.Sublist w t) ↔
+    ∀ w, family w → ∃ p, scan w t = some p ∧ First w t p ∧
+      (∀ q, First w t q → p = q) ∧
+      (∀ q, q.Pairwise (· < ·) → read t q = w.map some → NoLater p q) := by
+  constructor
+  · intro all w member
+    obtain ⟨p,first,unique,earliest⟩ := unique_first.mp (all w member)
+    exact ⟨p,first.computes,first,unique,fun q lt ok => earliest q (from_positions lt ok)⟩
+  · intro all w member
+    obtain ⟨p,ok,_⟩ := all w member
+    exact scan_iff.mp ⟨p,ok⟩
+
 end Algorithm
+
+/-- Uniqueness concerns the rule. Without it a single station visit
+can already have two different embeddings. -/
+theorem repeated (a : A) :
+    Picks [a] [a,a] [0] ∧ Picks [a] [a,a] [1] ∧ First [a] [a,a] [0] :=
+  ⟨.take a (.skip a .nil), .skip a (.take a .nil), .take a (.done _)⟩
 
 end Greedy
