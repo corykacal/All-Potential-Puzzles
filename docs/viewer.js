@@ -7,16 +7,15 @@
   // A screen-anchored Bayer tile and the six-level RGB cube of 256-color
   // desktops. Retain some original shading so fine engraved text stays clear.
   const bayer=[0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
-  // Show the parts in the masthead's metals. Blue is the frame and gold is
-  // what moves. Exported files keep the colours that the engines chose.
-  const metals={
-    "#394e61":"#1f74cc","#3b779a":"#45a4f0","#345988":"#3a8ce4","#71849b":"#45a0ee",
-    "#eeaa3d":"#ffae1c","#dd7152":"#f26c10","#cf758c":"#ffd890","#cc924f":"#b8580e","#967049":"#b8580e","#be4970":"#d8883a",
-    "#528fb5":"#b4dffa","#2a9b8c":"#58c6f0","#8678b7":"#6c8ae0","#82b268":"#d4dee8","#3b6c91":"#2c58bc",
-    "#57bccc":"#84e0f2","#b3ae41":"#8ca4c0","#29baac":"#58c6f0",
-    "#26bdb8":"#b8e0fa","#23d4cd":"#ffb424","#ffbf31":"#eaf6ff","#ff4828":"#ff6c10","#ffda63":"#fff0a0","#76abc1":"#a8d8f8"
+  // Show the parts as matte toys in primary colours. Exported files keep the
+  // colours that the engines chose. A colour without an entry shows as it is.
+  const paints={
+    "#394e61":"#33446f","#3b779a":"#2f6fe0","#345988":"#2f58c4","#71849b":"#6f88b4",
+    "#eeaa3d":"#ffc226","#528fb5":"#2f62dc","#2a9b8c":"#1fb8a2","#dd7152":"#e5402f",
+    "#8678b7":"#8157cf","#82b268":"#7dc142","#3b6c91":"#2f9bea","#cf758c":"#f0648c",
+    "#cc924f":"#e29a45","#967049":"#a8743e","#be4970":"#d63f6c","#57bccc":"#45c4de","#b3ae41":"#bdb835","#29baac":"#1fb8a2","#e8f4ff":"#e5402f"
   };
-  const lacquer=color=>rgb(metals[color]||color);
+  const lacquer=color=>rgb(paints[color]||color);
 
   // Fit a sphere once. Projected width changes on orbit, magnification does not.
   function measure(points) {
@@ -71,13 +70,12 @@
   // The static corner and edge attributes stay in the stream throughout a
   // walkthrough. Only moving or recolored ranges need a GPU upload.
   // Highlight real mesh features without recoloring the printable files.
-  const accents=new WeakMap(), gold=rgb("#ffdb77");
+  const accents=new WeakMap(), gold=lacquer("#ffdb77");
   const stride=15;
   function attributes(data,j,mesh,initialize) {
     const {v,f,color,normals}=mesh;
     const accent=accents.get(f);
     const edges=initialize && creases(mesh);
-    const {lo,size}=bounds(v);
     for (let i=0;i<f.length;i++) {
       const face=f[i], n=normals[i], tint=accent?.[i]||color;
       for (let k=0;k<3;k++,j+=stride) {
@@ -85,9 +83,11 @@
         data[j]=p[0]; data[j+1]=p[1]; data[j+2]=p[2];
         data[j+3]=n[0]; data[j+4]=n[1]; data[j+5]=n[2];
         data[j+6]=tint[0]; data[j+7]=tint[1]; data[j+8]=tint[2];
-        for (let a=0;a<3;a++) data[j+9+a]=size[a] ? (p[a]-lo[a])/size[a]-.5 : 0;
-        if (initialize && !accent?.[i]) {
-          data[j+12]=edges[i][0]; data[j+13]=edges[i][1]; data[j+14]=edges[i][2];
+        if (initialize) {
+          data[j+9+k]=1;
+          if (!accent?.[i]) {
+            data[j+12]=edges[i][0]; data[j+13]=edges[i][1]; data[j+14]=edges[i][2];
+          }
         }
       }
     }
@@ -97,18 +97,17 @@
     layout(location=0) in vec3 position;
     layout(location=1) in vec3 faceNormal;
     layout(location=2) in vec3 tint;
-    layout(location=3) in vec3 spot;
+    layout(location=3) in vec3 corner;
     layout(location=4) in vec3 edge;
     uniform vec3 right, up, eye;
     uniform vec2 offset;
     uniform int pass;
-    out vec3 p, n, color, bary, crease, lean;
+    out vec3 p, n, color, bary, crease;
     void main() {
       p=position;
       n=faceNormal;
       color=tint;
-      bary=vec3(equal(ivec3(gl_VertexID%3),ivec3(0,1,2)));
-      lean=spot;
+      bary=corner;
       crease=edge;
       if (pass==0) {
         gl_Position=vec4(lightSpace(p)*1.4,1.);
@@ -119,8 +118,8 @@
   const fragment=`#version 300 es
     precision highp float;
     precision highp int;
-    in vec3 p, n, color, bary, crease, lean;
-    uniform vec3 right, up, eye;
+    in vec3 p, n, color, bary, crease;
+    uniform vec3 eye;
     uniform int pass;
     uniform float pixel;
     uniform highp sampler2D depthMap;
@@ -137,7 +136,7 @@
       vec3 uv=.5+.7*lightSpace(p);
       vec2 dir=vec2(cos(noise),sin(noise));
       float blocked=0.;
-      float radius=.011;
+      float radius=pass==1?.022:.011;
       for (int i=0;i<24;i++) {
         float r=radius*(float(i)+.5)/24.;
         vec2 delta=r*dir;
@@ -149,39 +148,23 @@
       return blocked/24.;
     }
 
-    // What polished metal sees from here: a wide lamp overhead, dark sky,
-    // the bright horizon and the tiles. All of it stays with the camera, so
-    // turning a part moves its highlights. Leaning the normal outward gives
-    // even a flat face a gradient. The fourth value is a hard white streak.
-    vec4 mirror() {
-      vec3 away=.34*p+.46*lean;
-      vec3 m=normalize(n+away-eye*dot(away,eye));
-      vec3 r=reflect(-eye,m);
-      float x=dot(r,normalize(right)), y=dot(r,normalize(up));
-      float lamp=exp(-11.*(y-.72)*(y-.72)), line=exp(-12.*abs(y+.02));
-      vec3 seen=vec3(.05,.08,.16)+lamp*vec3(.62,.62,.60)+line*vec3(.50,.66,.74)
-        +smoothstep(.02,-.25,y)*smoothstep(-1.1,-.1,y)*vec3(.14,.20,.27);
-      float slant=.86*y-.34*x;
-      float streak=.55*smoothstep(.07,.03,abs(slant-.70))+.30*smoothstep(.025,.01,abs(slant-.81))
-        +.45*smoothstep(.09,.03,abs(.94*x+.2*y-.62));
-      return vec4(seen,streak);
-    }
-
     void main() {
       if (pass==0) { result=vec4(0.); return; }
       float noise=fract(dot(gl_FragCoord.xy,vec2(.7548777,.5698403)));
       float shade=shadow(noise*6.2831853);
       float d=threshold();
+      if (pass==1) {
+        float alpha=.30*shade*smoothstep(0.,.33,eye.z);
+        result=vec4(.035,.045,.13,mix(alpha,floor(8.*alpha+d)/8.,.55));
+        return;
+      }
       vec3 light=normalize(vec3(ray,1.)-.65*p);
       float diffuse=max(0.,dot(n,light));
       float fill=max(0.,dot(n,normalize(vec3(.9,-.2,.45))));
-      vec4 seen=mirror();
-      // A board seen square on would only mirror the dark side of the room.
-      seen.rgb=mix(seen.rgb,vec3(.56,.58,.62),.62*smoothstep(.78,1.,dot(n,eye)));
-      vec3 lit=seen.rgb+.08+.03*n.z+.20*diffuse+.08*fill;
-      // Metal grows richer as it darkens: gold turns to copper, ice to steel.
-      vec3 value=pow(color,vec3(1.7-.7*min(1.,lit.g)))*lit;
-      value=mix(value,vec3(1.),seen.a*.8);
+      float facing=max(0.,dot(n,eye));
+      float spec=pow(max(0.,dot(n,normalize(light+eye))),24.);
+      float rim=pow(1.-facing,3.);
+      vec3 value=color*(.49+.11*n.z+.45*diffuse+.16*fill)+.095*spec+.055*rim;
       vec3 dist=bary/(max(fwidth(bary),vec3(.00001))*pixel);
       vec3 line=1.-smoothstep(vec3(.65),vec3(1.65),dist);
       vec3 ink=1.-smoothstep(vec3(.12),vec3(.87),dist);
@@ -241,7 +224,9 @@
           previous.floor!==model.floor || meshes.some((m,i)=>previous.meshes[i].f!==m.f);
         if (initialize) {
           count=meshes.reduce((sum,m)=>sum+m.f.length*3,0);
-          data=new Float32Array(count*stride);
+          data=new Float32Array((count+6)*stride);
+          [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(([x,y],i)=>
+            data.set([x,y,model.floor,0,0,1],(count+i)*stride));
         }
         let start=0;
         meshes.forEach((mesh,i)=>{
@@ -271,8 +256,12 @@
       gl.uniform3fv(u.eye,eye);
       gl.uniform2fv(u.offset,offset);
       gl.uniform1f(u.pixel,pixel);
-      gl.uniform1i(u.pass,1);
+      gl.uniform1i(u.pass,2);
       gl.drawArrays(gl.TRIANGLES,0,count);
+      if (eye[2]>0) {
+        gl.uniform1i(u.pass,1);
+        gl.drawArrays(gl.TRIANGLES,count,6);
+      }
     };
   }
 
@@ -356,6 +345,9 @@
       }
       paint.putImageData(frame,0,0);
       ctx.clearRect(0,0,w,h);
+      ctx.shadowColor="rgba(22,38,51,.24)";
+      ctx.shadowOffsetY=6*pixel;
+      ctx.shadowBlur=12*pixel;
       ctx.drawImage(layer,0,0);
       if (single) layer.width=0;
     };
@@ -417,8 +409,7 @@
     }
     static highlight(part,match,hex,any=false) {
       const colors=accents.get(part.f)||new Array(part.f.length);
-      // Inlaid marks are brighter than any lighting, so they never sink into the board.
-      const tint=(hex?lacquer(hex):gold).map(x=>any || !hex?1.25*x:x);
+      const tint=hex?lacquer(hex):gold;
       part.f.forEach((face,i)=>{
         if (face[any?"some":"every"](j=>match(part.v[j]))) colors[i]=tint;
       });
@@ -461,6 +452,6 @@
       }
     }
   }
-  PuzzleViewer.metals=metals;
+  PuzzleViewer.paints=paints;
   globalThis.PuzzleViewer=PuzzleViewer;
 })();

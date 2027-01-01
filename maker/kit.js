@@ -5,15 +5,15 @@
   const viewer=new PuzzleViewer($("view"));
   const entries=[
     ["facets","Facets","Interlocking solids","Fit four identical pieces into one lattice. Change the joint profile and watch how much material each piece needs.",
-      '<path fill="#f26c10" d="M6 13l11-6 11 6v13l-11 6-11-6Z"/><path fill="#1f74cc" d="M20 21l11-6 11 6v13l-11 6-11-6Z"/><path d="m6 13 11 6 11-6M17 19v13m3-11 11 6 11-6M31 27v13"/>'],
+      '<path fill="#e5402f" d="M6 13l11-6 11 6v13l-11 6-11-6Z"/><path fill="#2f62dc" d="M20 21l11-6 11 6v13l-11 6-11-6Z"/><path d="m6 13 11 6 11-6M17 19v13m3-11 11 6 11-6M31 27v13"/>'],
     ["aspect","Aspect","Minimum travel","Slide four pieces into the target. Change the cell proportions to discover when a different route becomes shorter.",
-      '<rect x="4" y="6" width="40" height="36" rx="4"/><path fill="#ffae1c" d="M9 11h17v8H17v9H9Z"/><rect fill="#1f74cc" x="26" y="24" width="13" height="13" rx="1"/><path d="M9 34h11m-3-3 3 3-3 3"/>'],
+      '<rect x="4" y="6" width="40" height="36" rx="4"/><path fill="#ffc226" d="M9 11h17v8H17v9H9Z"/><rect fill="#2f62dc" x="26" y="24" width="13" height="13" rx="1"/><path d="M9 34h11m-3-3 3 3-3 3"/>'],
     ["dials","Tracks","Two mechanisms","Free a pin through synchronized tracks. Swap discs for sliding cards to play the very same solution in a different form.",
-      '<circle cx="24" cy="24" r="19" fill="#b4dffa"/><path d="M24 7v7a10 10 0 0 0 0 20v-6m10-16a16 16 0 0 1-3 26"/><circle fill="#ffae1c" cx="24" cy="23" r="4"/>'],
+      '<circle cx="24" cy="24" r="19" fill="#1fb8a2"/><path d="M24 7v7a10 10 0 0 0 0 20v-6m10-16a16 16 0 0 1-3 26"/><circle fill="#ffc226" cx="24" cy="23" r="4"/>'],
     ["ghost","Ghost","Hidden constraint","Find a route that both visible pawns can finish and no ghost can follow. The shortest ordinary escape hides the difference.",
-      '<path d="M6 13h36M6 25h36M6 37h26"/><g fill="#ffae1c"><circle cx="14" cy="13" r="5"/><circle cx="31" cy="25" r="5"/></g><circle fill="#b4dffa" cx="18" cy="37" r="5"/>'],
+      '<path d="M6 13h36M6 25h36M6 37h26"/><g fill="#ffc226"><circle cx="14" cy="13" r="5"/><circle cx="31" cy="25" r="5"/></g><circle fill="#1fb8a2" cx="18" cy="37" r="5"/>'],
     ["channel","Channel","Graph maze","Guide a ball between stations on two levels. Each new graph produces a different stack of printed channels.",
-      '<path fill="#b4dffa" d="m4 29 20-10 20 10-20 11Z"/><path fill="#ffffff" d="M4 18 24 8l20 10-20 11Z"/><path d="m11 18 13-6m-6 10 13-7m-5 10 11-7"/><circle fill="#ffae1c" cx="31" cy="15" r="5"/>']
+      '<path fill="#1fb8a2" d="m4 29 20-10 20 10-20 11Z"/><path fill="#ffffff" d="M4 18 24 8l20 10-20 11Z"/><path d="m11 18 13-6m-6 10 13-7m-5 10 11-7"/><circle fill="#ffc226" cx="31" cy="15" r="5"/>']
   ].filter(([id])=>Object.hasOwn(PuzzleLab.engines,id));
   const el=(tag,text)=>{const node=document.createElement(tag); node.textContent=text; return node;};
   const pick=(node,value)=>{for(const btn of node.querySelectorAll("button"))
