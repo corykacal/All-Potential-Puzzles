@@ -13,6 +13,19 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ColorProjection': ('scale_zero', 'scaled_nonzero', 'shuffle', 'remove', 'height_split',
+                        'transport', 'projected', 'amplify', 'eliminate', 'simultaneous_zero',
+                        'first_balance', 'cross', 'gap', 'clean_second', 'clean_nonzero',
+                        'coeff_bounds', 'product_bounds', 'coarse_bound', 'cancel_scale',
+                        'recover', 'one_true_of_products', 'one_true', 'two_views',
+                        'prime_product', 'prime_distinct', 'avoids_small', 'avoids_mul',
+                        'avoids_coeff', 'prime_zero', 'prime_shift', 'prime_cross',
+                        'prime_views', 'direct', 'positive_witness', 'union_iff',
+                        'projection_iff', 'paper_iff', 'prime_iff', 'example_bounds',
+                        'single_false_hit', 'example_gap', 'example_rejected',
+                        'small_primes_reject', 'many_prime_iff', 'labels_iff',
+                        'permutation_witness', 'positive_balance', 'fabricate_match',
+                        'triangle_obstruction', 'degenerate_obstruction'),
     'PeakBudget': ('refl', 'Before.le', 'Before.trans', 'NoGain.cap', 'NoGain.trans',
                    'retime', 'complements', 'restored', 'CutData.replace', 'prune',
                    'many_cuts', 'terminal', 'Sweep.tie', 'sliding', 'collapse', 'rank_mono',

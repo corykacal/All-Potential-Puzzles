@@ -54,6 +54,16 @@ The right side in lowest terms has denominator at most $P^4$. Each of its four f
 
 **Why one projection can fail.** Give the four faces $A,B,AB,BC$ the primes $2,3,13,23$ respectively. The forbidden pair $A,BC$ with weights $30/43,13/43$ has the same two marks and remaining mass zero as the allowed pair $B,AB$ at $20/43,23/43$. Both marks have numerators $60$ and $299$ over $43P$. The first projection accepts. The second separates the two heights by $10(b_1-b_2)/43$ and the denominator proof rules out all other witnesses.
 
+## How much separation is necessary
+
+[ColorProjection.lean](../proofs/ColorProjection.lean) proves the two-test equivalence even when different triangles supply the two witnesses. The first test reads the remaining mass. The second uses a shared weighted average. Run **python -B lab/check_station.py**.
+
+* `paper_iff` covers the stated bound. For positive integer labels in $[L,H]$, `projection_iff` allows $q>((H-L)H)^2+1$. The bound comes from a product of two factors each bounded by $(H-L)H$. By `labels_iff`, labels can be reused between colors if they are injective within each.
+* With distinct primes $p,r>H$, replace the shared weights by $(p,r,0)/(p+r)$. Then `prime_iff` gives the same test. This avoids a large power in the ratio. For the many-color pair test with first reading the sum of the two masses, `many_prime_iff` needs only one prime greater than $H$.
+* For the vertex-edge relation of a triangle the three forbidden pairs form a permutation. With just one rational projection the test can pass a forbidden pair. After clearing denominators and ordering the two lists by their weighted labels in opposite directions, `triangle_obstruction` constructs a false match of strictly positive integer mass triples with equal totals. `degenerate_obstruction` covers a coefficient equal to the remaining-mass coefficient. Divide both triples by the same total. This obstruction applies to the indicated test, leaving other encodings open.
+
+Lean uses explicit additive and faithful integer-scaling laws, with an instance for integer numerators. Sorting, normalization into the simplex, finding primes, the contact construction and the topological argument remain outside the formalization.
+
 ## Geometry of a shared plate
 
 Each three-coordinate test uses the relative displacement of its plate and bar. The target is a finite union of rational convex polytopes with one common point. Use the [common-point construction](track_dimension.md#an-exception-in-every-dimension) at zero thickness, with a separate opposed rod pair for every required exterior patch. It forbids exactly the complement in the working box. The ordinary paired contacts and all the rod pairs at one crossing connect to the same two backings.
