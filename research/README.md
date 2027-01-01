@@ -124,6 +124,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can adding a shared solution save an entire budget axis? | [Twelve settings](axis_gap.md) · [Generate both games](../lab/fork_gap.py) |
 | Which intermediate setting first forces a third axis? | [All chain lengths](partial_forks.md) · [Check the orders](../lab/test_partial_forks.py) |
 | What do arbitrary linear maps forget about adding a budget? | [Factorizations and component maps](fork_prior.md) |
+| Can one sideways slide implement the fork puzzle? | [Three Sills](fork_mechanism.md) · [Constructor](../lab/fork_mechanism.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

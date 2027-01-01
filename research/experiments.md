@@ -66,6 +66,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Can reversals hide extra solutions? | [One chamber](universal_sublevels.md) has a deformation respecting every budget under a price condition. [Changing the height profile](sublevel_prior.md) can introduce winding. | [Trace tests](../lab/test_universal_sublevels.py) · [Finite bounds in Lean](../proofs/PeakRecovery.lean) <!-- claims universal_sublevels universal_peak universal_peak_test peak_lean sublevel_winding --> |
 | Does the slider account for all solutions? | [One exit](slider_escape.md) gives the full homotopy type below three additional travel units. Parallel lanes add components indefinitely. | [Checks](../lab/test_slider_escape.py) <!-- claims slider_escape slider_parallel --> |
 | Do arbitrary linear maps need fewer limits? | [Component maps](fork_prior.md) require three limits for a game that linear maps alone can realize in two. | [Proof over every field](fork_prior.md#what-linear-extensions-of-the-maps-can-lose) <!-- claims fork_prior fork_linear --> |
+| What parts suffice in the fork game? | [Three Sills](fork_mechanism.md) uses one sideways slide and two or three lifts. A finite test decides whether a component diagram fits this design. | [Six checks](../lab/test_fork_mechanism.py) <!-- claims fork_mechanism fork_decision fork_safety --> |
 
 ## What can we make with changing budgets?
 
