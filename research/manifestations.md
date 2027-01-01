@@ -18,6 +18,8 @@ No entry is marked as a tested physical prototype. Proofs, exhaustive enumeratio
 
 ## Jump to a group
 
+[Newer work on multiple choices and shared motion](#multiple-choices-and-shared-motion)
+
 [Printable designs and working model generators](#printable-designs-and-working-model-generators) · [Static fitting, assembly and disassembly](#static-fitting-assembly-and-disassembly) · [Sliding, selective removal and carried state](#sliding-selective-removal-and-carried-state) · [Barriers, tilings and constrained motion](#barriers-tilings-and-constrained-motion) · [Synchronized tracks, detours and diagnosis](#synchronized-tracks-detours-and-diagnosis) · [Topology, cancellation and mechanical memory](#topology-cancellation-and-mechanical-memory) · [Controls, stored state and synchronized movement](#controls-stored-state-and-synchronized-movement) · [Sensing, tactile reasoning and hidden information](#sensing-tactile-reasoning-and-hidden-information) · [Physical cost as computation](#physical-cost-as-computation) · [Forces, timing and flexible bodies](#forces-timing-and-flexible-bodies) · [Multiple players or uncertain outcomes](#multiple-players-or-uncertain-outcomes) · [Design and verification algorithms attached to physical mechanisms](#design-and-verification-algorithms-attached-to-physical-mechanisms) · [Further constructions inside the papers](#further-constructions-inside-the-papers) · [Coupled mechanisms and new physical algorithms](#coupled-mechanisms-and-new-physical-algorithms) · [Workshop physical variants](#workshop-physical-variants)
 
 ## Printable designs and working model generators
@@ -250,3 +252,14 @@ No entry is marked as a tested physical prototype. Proofs, exhaustive enumeratio
 | 154 | **Posts** | Workshop | Turn pairs to match the pattern while keeping the puck a route to an edge. | [Breakwater](../docs/breakwater.js) |
 | 155 | **Rails** | Workshop | Rotate pairs of rails while preserving an open path of joins. This differs from the hidden operation problem named Switchboard. | [switches.js](../docs/switches.js) |
 | 156 | **Post lid** | Workshop | Maintain the escape route and match the posts to a perforated lid. | [gates.js](../docs/gates.js) · [forms.js](../docs/forms.js) |
+
+## Multiple choices and shared motion
+
+| # | Algorithm or puzzle | Status | What the player or designer does | Sources |
+|---:|---|---|---|---|
+| 157 | **Triangular plates** | Compiler | Shift a planar selector to keep a bar condition true. Its guided translations avoid the extra free rotation of a shaft. | [Mechanism](triangle_selector.md) · [Compiler](../lab/triangle_selector.py) <!-- claims triangle_plate triangle_shift --> |
+| 158 | **Crossed arms** | Specified | Select from a list of any length with one moving part. Handoffs retain visible routes but can add loops. | [Motion and dimension limit](face_selector.md) <!-- claims face_selector face_selector_loops selector_dimension --> |
+| 159 | **Nonempty face puzzle** | Compiler | Keep at least one vertex active while avoiding forbidden groups. Every registered route lifts to bars and plates with possible pauses for unscored controls. | [Construction](face_lift.md) · [Compiler](../lab/face_lift.py) · [Hidden movements](face_fibers.md) <!-- claims face_bank face_fibers --> |
+| 160 | **Graph transfer** | Analysis | Compare a graph and the version with all its triangles filled. A shortest transfer between single active bars still has twice the original graph distance. | [Lean](../proofs/FaceLift.lean) · [Prior work](face_prior.md) <!-- claims face_steps face_prior --> |
+| 161 | **Occupancy and route counts** | Analysis | Keep pairwise permissions fixed and vary which larger groups can be active. Measure the largest possible change in shortest solutions. | [Counts](face_census.md) · [Capacity law](face_capacity.md) · [Checker](../lab/test_face_census.py) <!-- claims face_counts face_census face_capacity --> |
+| 162 | **Exchange** | Compiler | Clamp a handle at one of three heights, then transfer the active triple. There are 36, 648 or 684 shortest six-toggle solutions. | [Design](exchange.md) · [Compiler](../lab/exchange.py) · [Checks](../lab/test_exchange.py) <!-- claims exchange exchange_audit --> |

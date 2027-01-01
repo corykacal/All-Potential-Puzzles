@@ -8,6 +8,8 @@ From the project root, try `python -B lab/catalog.py ring_swap --related` to fin
 
 For a list by mechanism, start with the [physical algorithms and puzzle inventory](manifestations.md). It separates printable families, design compilers, physical rules, unbuilt models and verification tools.
 
+For recent questions about originality, look for the `review` evidence label. It marks a comparison with published results, with no assumption of priority. Start with [the closest precedents for the face construction](face_prior.md).
+
 Read the [universal framework](universal.md) for the general model, [its limits](universal_limits.md) for counterexamples, or the [atlas](atlas.md) for a survey. Jump directly to the [family catalog](families.csv) or [connections across papers](connections.md). These are working papers, mathematical models and engineering proposals. Claims of physical performance need hardware tests.
 
 | Original investigation | Select a paper |

@@ -40,7 +40,7 @@ def verify(rows):
         if None in r or any(not value or not value.strip() for value in r.values()):
             issues.append(f"Invalid column count or blank value in {r['id']}")
             continue
-        if r["evidence"] not in {"proof", "census", "lean", "proposal", "open"}:
+        if r["evidence"] not in {"proof", "census", "lean", "proposal", "open", "review"}:
             issues.append(f"Unknown evidence type in {r['id']}")
         dangling = set(r["related"].split()) - ids
         if dangling:
