@@ -60,6 +60,10 @@
 
   const upper = [0, 1, 2].map(() => new Uint8Array(64)), lower = [0, 1, 2].map(() => new Uint8Array(64));
   const distance = new Int16Array(4096), order = new Int16Array(4096), open = new Int16Array(3);
+  /** Pushes out of position number s, as entries off[s] to off[s+1]: where to, and by which drawer. */
+  const number = new Int16Array(4096), off = new Int32Array(4097), to = new Int16Array(73728), by = new Uint8Array(73728);
+  const [mark1, mark2] = [1, 2].map(seed => { const dice = R.random(seed); return Int32Array.from({length: 4096}, () => dice(2 ** 32)); });
+  let print1 = 0, print2 = 0;
 
   /** What each upper drawer may do for every setting of the lower ones, as printed. */
   function load(K) {
@@ -73,8 +77,8 @@
   }
 
   /** Walk every position reachable from shut with flips f, bit i for upper drawer i. Returns how many.
-   *  open[g] becomes the fewest pulls that open lower drawer g, or -1. */
-  function walk(K, f) {
+   *  open[g] becomes the fewest pulls that open lower drawer g, or -1. With keep, the pushes are stored too. */
+  function walk(K, f, keep) {
     for (let j = 0; j < 3; j++) {
       const a = K[j], b = K[3 + j], c = K[6 + j], out = lower[j];
       for (let p = 0, y = 0; p < 16; p += 4) {
@@ -86,10 +90,11 @@
       }
     }
     const [U0, U1, U2] = upper, [L0, L1, L2] = lower, t0 = f & 1 ? 63 : 0, t1 = f & 2 ? 63 : 0, t2 = f & 4 ? 63 : 0;
-    distance.fill(-1); open.fill(-1); distance[0] = order[0] = 0;
-    let n = 1;
+    distance.fill(-1); open.fill(-1); distance[0] = order[0] = number[0] = print1 = print2 = 0;
+    let n = 1, e = 0;
     for (let h = 0; h < n; h++) {
       const s = order[h], d = distance[s] + 1, x = s >> 6, y = s & 63;
+      if (keep) off[h] = e;
       if (open[0] < 0 && x >> 4 === 3) open[0] = d - 1;
       if (open[1] < 0 && (x >> 2 & 3) === 3) open[1] = d - 1;
       if (open[2] < 0 && (x & 3) === 3) open[2] = d - 1;
@@ -103,10 +108,12 @@
         else { k = L2[y] << 2 | x & 3; w = 64; }
         for (let q = k << 2, z = q + count[k]; q < z; q++) {
           const t = s + far[q] * w;
-          if (distance[t] < 0) { distance[t] = d; order[n++] = t; }
+          if (distance[t] < 0) { distance[t] = d; number[t] = n; order[n++] = t; print1 = print1 + mark1[t] | 0; print2 = print2 + mark2[t] | 0; }
+          if (keep) { to[e] = t; by[e++] = i; }
         }
       }
     }
+    if (keep) { off[n] = e; for (let q = 0; q < e; q++) to[q] = number[to[q]]; }
     return n;
   }
 
