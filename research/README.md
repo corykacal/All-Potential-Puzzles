@@ -222,6 +222,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How few states give a chosen number of shortest wins? | [Minimum state theorem](solution_size.md) · [Two realizations](../lab/solution_size.py) |
 | Can three position coordinates realize every finite solution space? | [One point on flat panels](projection_surface.md) · [Constructor](../lab/projection_surface.py) |
 | Can turning keys tie at every price while their limits differ? | [Designing a savings profile](rotor_prior.md) |
+| What changes if every shaft must unwind? | [Two Stops](turn_puzzle.md) · [Solver](../lab/turn_puzzle.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

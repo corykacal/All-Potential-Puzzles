@@ -170,6 +170,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can seven states give exactly nine shortest wins of length four? | [Optimal state counts](solution_size.md) carry the same winning words to two different motion models. | [Constructor](../lab/solution_size.py) · [Tests](../lab/test_solution_size.py) <!-- claims solution_size solution_capacity solution_bridge --> |
 | Can the space of motions have arbitrarily high-dimensional holes? | [Four meters](projection_surface.md) realize every sphere. Extra projection readings encode arbitrary finite diagrams. | [Exact checks](../lab/test_projection_surface.py) <!-- claims projection_surface projection_sphere --> |
 | How far can a weighted bill miss the true joint limits? | [Constant-width keys](rotor_prior.md) give a sharp one-sided bound and a continuum with identical linear prices. | [Checks](../lab/test_rotor_prior.py) <!-- claims rotor_prior rotor_prices --> |
+| Can the same dial reading hide an exponential gap? | [Two Stops](turn_puzzle.md) doubles the price ratio with every added disk. | [Checks](../lab/test_turn_puzzle.py) <!-- claims turn_puzzle turn_shapes --> |
 
 ## What can we make with changing budgets?
 
