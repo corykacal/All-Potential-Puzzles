@@ -12,7 +12,7 @@ $$
 E\times_B F=\{(x,y):f(x)=g(y)\}.
 $$
 
-This is the ordinary pullback. A single landing makes it a product, as in the [common-station theorem](universal_realization.md#why-actual-common-landings-force-products). Without a compatible pair the sum of separate minima need not be attainable. One must optimize over shared settings. If every station motion is legal, unpriced and retained as a path, the marked choices instead include every continuous path $\gamma$ in $B$ from $f(x)$ to $g(y)$. This is the path model of the homotopy pullback. Forgetting time marks requires a separate argument for latched roads. Allowing the choice to change inside a road also changes what has to be proved.
+This is the ordinary pullback. A single landing makes it a product, as in the [common-station theorem](universal_realization.md#why-actual-common-landings-force-products). Without a compatible pair the sum of separate minima need not be attainable. One must optimize over shared settings. If every station motion is legal, unpriced and retained as a path, the marked choices instead include every continuous path $\gamma$ in $B$ from $f(x)$ to $g(y)$. This is the path model of the homotopy pullback. Forgetting time marks requires a [separate argument for latched roads](universal_interfaces.md#unmarked-motions-with-latched-road-choices). Allowing the [choice to change inside a road](universal_interfaces.md#free-motion-inside-a-road) also changes what has to be proved.
 
 | Primary precedent | Scope for a puzzle |
 |---|---|

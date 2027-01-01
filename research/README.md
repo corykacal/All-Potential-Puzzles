@@ -99,6 +99,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How far must one hand travel when both hands could move together? | [One hand at a time](rotor_interface.md#one-hand-at-a-time) · [Checks](../lab/test_rotor_interface.py) |
 | Can a deliberate block save moves? | [Shuttle](dock_probe.md) · [Strategies](../lab/test_dock_probe.py) |
 | What can twelve counters tell us that every pair timing misses? | [Pinched Gate](pinched_gate.md) · [Enumeration](../lab/test_pinched_gate.py) |
+| What can pass through one physical joint? | [Universal interfaces](universal_interfaces.md) · [Missing wedges](assembly_memory.md) · [Hidden winding](rope_memory.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
