@@ -46,6 +46,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How far can a station visit count underestimate board size? | [Station bounds](spine_bounds.md) |
 | When does an identical dial stop being interchangeable? | [Context and tactile layouts](context_models.md) |
 | What is the smallest board that implements every affordable solution? | [Minimum station theorem](spine.md) · [Compiler](../lab/spine.py) |
+| How many small graphs force additional station copies? | [Independent census](spine_census.md) · [Checker](../lab/spine_census.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
