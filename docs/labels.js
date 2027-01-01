@@ -42,12 +42,9 @@
     }
     const target=parts[index], [w,h]=target.size;
     const usable=family==="dials"?56:w-7;
-    const repo="CORYKACAL/ALL-POTENTIAL-PUZZLES";
-    const lines=[title];
-    if (usable>=raster(repo)[0].length*.5) lines.push(repo);
-    else if (usable>=raster("ALL-POTENTIAL-PUZZLES")[0].length*.45)
-      lines.push("CORYKACAL/","ALL-POTENTIAL-PUZZLES");
-    else lines.push("CORYKACAL/","ALL-POTENTIAL-","PUZZLES");
+    const brand="ALL POTENTIAL PUZZLES", lines=[title];
+    if (usable>=raster(brand)[0].length*.45) lines.push(brand);
+    else lines.push("ALL POTENTIAL","PUZZLES");
     if (mark==="specs") {
       lines.push("SEED "+seed,["EASY","MEDIUM","HARD"][level]+" / "+["S","M","L"][size],
         "P"+params.pitch+" G"+params.gap);
@@ -63,7 +60,7 @@
     if (family!=="blocks") for (const frame of result.walkthrough) frame.parts[index]=labeled;
     recipe.engraving={part:labeled.name,lines,pixel:pitch,depth:.6};
     result.labelIndex=index;
-    result.print+=" The underside of the "+labeled.name.toLowerCase()+" carries the puzzle name and repo. Check the first layers for the "+pitch+" mm strokes."+
+    result.print+=" The underside of the "+labeled.name.toLowerCase()+" carries the puzzle name and All Potential Puzzles. Check the first layers for the "+pitch+" mm strokes."+
       (mark==="specs"?" P gives pitch and G gives gap in millimeters.":"");
   }
   globalThis.identifyPuzzle=identify;
