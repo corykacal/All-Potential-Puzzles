@@ -1,76 +1,66 @@
 /* The same instructions serve as the take-away sheet. */
-.playHead{
-  display:flex;align-items:center;justify-content:space-between;gap:8px 16px;
-  flex-wrap:wrap;
-}
-#playTitle{font-size:20px;overflow-wrap:anywhere}
-#printGuide{min-height:40px;color:var(--blue)}
-.playMeta,#playMeta{
-  display:block;margin:6px 0 0;padding-bottom:10px;border-bottom:1px solid #bdc8d3;
-  font:13px/1.5 var(--mono);color:var(--quiet);overflow-wrap:anywhere;
-}
-.instructions #guide{display:block;margin:16px 0 20px}
+#playTitle{overflow-wrap:anywhere}
+#printGuide{min-height:38px}
+#playMeta{margin:0;font-size:13px;line-height:1.5;color:var(--quiet);overflow-wrap:anywhere}
+#guide{margin:4px 0 20px}
 #rules{margin:0;padding:0;line-height:1.5;overflow-wrap:anywhere}
-#rules li{position:relative;padding-left:34px;min-height:24px}
-#rules li+li{margin-top:10px}
+#rules li{position:relative;padding-left:42px;min-height:30px;padding-top:3px}
+#rules li+li{margin-top:8px}
 #rules li::marker{content:""}
 #rules li::before{
-  content:counter(list-item);position:absolute;left:0;top:0;
-  width:24px;height:24px;text-align:center;font:700 15px/22px var(--mono);
-  color:white;background:var(--blue);border:1px solid #102f65;box-sizing:border-box;
+  content:counter(list-item);position:absolute;left:0;top:0;width:30px;height:30px;
+  text-align:center;font:700 32px/28px var(--pixel);color:#fff;background:var(--blue);
 }
-#rules strong{color:var(--blue)}
 
 /* Keep both views at the same scale, including the canvas illustrations. */
-.instructions #diagrams:not(:empty){
+#diagrams:not(:empty){
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
-  max-width:700px;margin:18px auto 0;
+  max-width:720px;margin:20px auto 0;
 }
-#guide #diagrams figure{
-  min-width:0;width:100%;max-width:none;display:flex;flex-direction:column;
-  background:white;border:1px solid #bcc7d2;font-size:14px;color:var(--ink);
+#diagrams figure{
+  min-width:0;width:100%;display:flex;flex-direction:column;
+  background:#fff;border:2px solid #808080;font-size:14px;
 }
-#guide #diagrams figure:only-child{grid-column:1/-1;max-width:340px;justify-self:center}
+#diagrams figure:only-child{grid-column:1/-1;max-width:340px;justify-self:center}
 #diagrams :is(.board,.playPicture){
   display:block;width:100%;height:auto;min-width:0;margin:auto;padding:6px;object-fit:contain;
 }
-#diagrams figcaption{
-  padding:6px 10px;background:#eaf0f6;border-top:1px solid #d3dce5;
-  color:var(--blue);overflow-wrap:anywhere;
-}
+#diagrams figcaption{padding:6px 10px;background:var(--face);border-top:2px solid #808080;overflow-wrap:anywhere}
 #diagrams figure:has(.board){position:relative}
 .instructions[data-tray=notched] figure:has(.board)::before{
   content:"";position:absolute;top:1.5%;left:50%;width:3%;aspect-ratio:1;
-  border-right:2px solid #102f65;border-bottom:2px solid #102f65;
+  border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);
   transform:translate(-50%,-50%) rotate(45deg);
 }
 @media screen{
   .instructions{container-type:inline-size}
   @container (min-width:980px){
-    .instructions #guide:has(#diagrams figure){
+    #guide:has(#diagrams figure){
       display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:24px;
     }
-    .instructions #diagrams:not(:empty){width:100%;margin:0}
+    #diagrams:not(:empty){width:100%;margin:0}
   }
   @container (max-width:460px){
     #printGuide{width:100%}
-    .instructions #diagrams:not(:empty){grid-template-columns:1fr;max-width:310px}
+    #diagrams:not(:empty){grid-template-columns:1fr;max-width:310px}
   }
 }
 
 @page{size:portrait;margin:14mm}
 @media print{
   body{min-height:0;padding:0}
-  #printGuide,.instructions details{display:none}
+  .instructions details{display:none}
   .instructions{background:white;color:#111;font:12pt/1.4 Arial,sans-serif}
-  #playTitle{font-size:20pt;color:#122c51}
-  .playMeta,#playMeta{font-size:10.5pt;color:#222;border-color:#333;padding-bottom:3mm}
+  .bar,.sheet{display:block;background:none;padding:0;min-height:0}
+  .bar>#playTitle{font:700 20pt/1.3 Arial,sans-serif;color:#122c51;white-space:normal;overflow:visible}
+  .bar>:first-child::before{display:none}
+  #playMeta{font-size:10.5pt;color:#222;border-bottom:1px solid #333;padding-bottom:3mm;margin-bottom:5mm}
   #rules{line-height:1.4}
-  #rules li{padding-left:9mm;break-inside:avoid}
+  #rules li{padding-left:10mm;padding-top:0;break-inside:avoid}
   #rules li+li{margin-top:2.5mm}
-  #rules li::before{color:#111;background:white;border:1pt solid #222}
-  .instructions #diagrams:not(:empty){max-width:none;gap:6mm;margin-top:6mm;break-inside:avoid}
-  #guide #diagrams figure{border:1px solid #777;font-size:12pt}
+  #rules li::before{font:700 12pt/7mm Arial,sans-serif;width:7mm;height:7mm;color:#111;background:white;border:1pt solid #222}
+  #diagrams:not(:empty){max-width:none;gap:6mm;margin-top:6mm;break-inside:avoid}
+  #diagrams figure{border:1px solid #777;font-size:12pt}
   #diagrams :is(.board,.playPicture){height:82mm;padding:1.5mm}
-  #diagrams figcaption{color:#111;background:white;border-color:#999;padding:2mm}
+  #diagrams figcaption{color:#111;background:white;border-top:1px solid #999;padding:2mm}
 }

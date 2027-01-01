@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Design a mechanical puzzle in your browser. Adjust the challenge, inspect the 3D parts and export printable STL or 3MF files. Free and open source.">
+  <meta name="theme-color" content="#000080">
+  <meta property="og:title" content="Puzzle Workshop · All Potential Puzzles">
+  <meta property="og:description" content="Design a mechanical puzzle, turn it in 3D, play it and print it. Free and open source.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://corykacal.github.io/All-Potential-Puzzles/">
+  <meta property="og:image" content="https://corykacal.github.io/All-Potential-Puzzles/social.png">
+  <meta property="og:image:alt" content="All Potential Puzzles in gold letters beside a blue wire frame holding a gold ring">
+  <meta name="twitter:card" content="summary_large_image">
   <title>Puzzle Workshop · All Potential Puzzles</title>
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="stylesheet" href="workshop.css">
@@ -58,15 +66,14 @@
   <script defer src="turn-play.js"></script>
   <script defer src="quilt-play.js"></script>
   <script defer src="diagrams.js"></script>
+  <script defer src="diagram-style.js"></script>
   <script defer src="play-pictures.js"></script>
   <script defer src="workshop.js"></script>
 </head>
 <body>
 <header>
   <div class="wrap head">
-    <div class="brand">
-      <div><span>All Potential Puzzles</span><h1>Puzzle Workshop</h1></div>
-    </div>
+    <div class="brand"><span>All Potential Puzzles</span><h1>Puzzle Workshop</h1></div>
     <div class="tools">
       <button id="copy">Copy link</button>
       <a href="https://github.com/corykacal/All-Potential-Puzzles" class="source">GitHub</a>
@@ -74,11 +81,14 @@
   </div>
 </header>
 <main class="wrap">
-  <nav id="families" aria-label="Puzzle family"></nav>
+  <div class="picker window">
+    <div class="bar"><h2>Puzzles</h2></div>
+    <nav id="families" aria-label="Puzzle family"></nav>
+  </div>
   <div class="workbench">
     <div class="previewTrack">
-    <section id="preview" aria-label="3D model">
-      <div class="caption">
+    <section id="preview" class="window" aria-label="3D model">
+      <div class="caption bar">
         <span id="caption">Puzzle Workshop</span>
         <div id="viewTools">
           <button id="minus" aria-label="Zoom out" title="Zoom out"></button>
@@ -172,8 +182,8 @@
       <div id="stats" aria-live="polite"></div>
     </section>
     </div>
-    <aside>
-      <div class="line"><h2>Design</h2><button id="defaults" class="text">Reset</button></div>
+    <aside class="window">
+      <div class="bar"><h2>Design</h2><button id="defaults" class="text">Reset</button></div>
       <section id="forms" hidden aria-label="Physical design">
         <div class="options" id="versions" role="group" aria-label="Physical version"></div>
         <small id="formHint"></small>
@@ -226,12 +236,13 @@
         <small id="exportNote"></small>
       </div>
     </aside>
-    <section class="instructions" aria-label="Puzzle guide">
-      <div class="playHead">
-        <h2 id="playTitle">How to play</h2>
+    <section class="instructions window" aria-label="Puzzle guide">
+      <div class="playHead bar"><h2 id="playTitle">How to play</h2></div>
+      <div class="sheet">
+        <p class="playMeta" id="playMeta"></p>
         <button id="printGuide">Print how to play</button>
       </div>
-      <p class="playMeta" id="playMeta"></p>
+      <div class="page">
       <div id="guide">
         <ol id="rules"></ol><div id="diagrams"></div>
       </div>
@@ -240,6 +251,7 @@
         <p class="note">Digital prototype. Print at 100% in millimeters and check your slicer’s first layer, supports and fit. Physical tolerances haven’t been tested.</p>
       </details>
       <details id="spoiler"><summary>Full solution text</summary><pre id="answer"></pre></details>
+      </div>
       <div class="tools">
         <button id="guideFile">Save guide</button>
         <button id="save">Save recipe</button>
@@ -249,8 +261,8 @@
     </section>
   </div>
 </main>
-<footer class="wrap"><span>Compare solver counts at the same seed. Human difficulty varies.</span>
-  <a href="https://github.com/corykacal/All-Potential-Puzzles/tree/main/docs">Open source · MIT</a>
+<footer class="wrap window"><span>Compare solver counts at the same seed. Human difficulty varies.</span>
+  <a href="https://github.com/corykacal/All-Potential-Puzzles/tree/main/docs" class="source">Open source · MIT</a>
 </footer>
 <div id="toast" role="status" hidden></div>
 </body>

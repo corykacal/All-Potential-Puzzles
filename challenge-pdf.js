@@ -2,7 +2,7 @@
 // measured downwards from the paper's top left. No fonts or network needed.
 (() => {
   "use strict";
-  const ink="#172d40", quiet="#41576a", navy="#1c4465", paper="#ffffff";
+  const ink="#000000", quiet="#404040", navy="#000080", paper="#ffffff";
   const num=n=>String(+n.toFixed(4));
   const rgb=(hex,stroke=false)=>{
     if (hex.length===4) hex="#"+hex.slice(1).split("").map(v=>v+v).join("");
@@ -243,8 +243,8 @@
     let rulesTop=0;
     for (let i=0;i<2;i++) {
       const x=36+i*277, center=x+131;
-      box(x,top,263,25,"#e8eff2");
-      box(x,top,4,25,i?"#217461":"#bf7214");
+      box(x,top,263,25,"#d6d6d6");
+      box(x,top,4,25,i?"#1f74cc":"#ff9a10");
       text(i?(images.length && family==="comb"?"WIN   /   EXAMPLE TURN":"WIN"):"START",x+12,top+17,11,true,navy);
       if (family==="roll") {
         const [,north,up]=i?r.layout.goal:r.layout.start;
@@ -268,7 +268,7 @@
           for (let j=0;j<6;j++) {
             const row=Math.floor(j/3), col=j%3, on=!!(mask&(1<<j));
             const x=center+(col-1)*50, h=size/2, base=y+row*h;
-            box(x-23,base+3,46,h-8,"#e8eff2");
+            box(x-23,base+3,46,h-8,"#dbe6f4");
             const nearTop=row?on:!on;
             out(rgb(ink),circle(x,base+h*(nearTop ? .19 : .79),8),"f");
           }
