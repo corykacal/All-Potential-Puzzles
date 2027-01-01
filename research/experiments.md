@@ -141,6 +141,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Do two incoming messages spoil optimality? | [The global estimate](orbit_formal.md) includes these sinks. | [Lean](../proofs/OrbitPath.lean) <!-- claims orbit_path --> |
 | Can malformed words trigger a shorter test? | [Bidirectional decoding](orbit_formal.md) yields an exact shortest-length formula. | [Lean](../proofs/OrbitTrace.lean) <!-- claims orbit_trace --> |
 | Can a score select arbitrarily long optimal periods? | [Six tetrahedra](rate_corners.md) give a rate set beyond finite polynomial inequalities. | [Exact tests](../lab/test_rate_corners.py) <!-- claims rate_corners --> |
+| Can two openings defeat integer-only comparisons? | [A permanent penalty](two_integer.md) encodes failure of [a convex path problem](survival_prior.md). | [Eight LP checks](survival_prior.md#small-independent-check) <!-- claims survival_prior survival_margin two_integer two_tail --> |
 
 ## What can we make with changing budgets?
 

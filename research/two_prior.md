@@ -80,7 +80,7 @@ by cancellation of the common shift and of $B$. If the machine first halts after
 $$
  0<2(|U_r|+|U_{r+1}|)\le 16(1+1/32)(1/32)^r<1.
 $$
-The same holds for the restricted orbit. Both minima round up to exactly the same integer. This applies to the one-cut variant by squeezing. Thus an integer budget cannot distinguish any of these pairs, even when the exact difference certifies halting. This conclusion concerns this construction. It does not settle the general two-opening integer problem.
+The same holds for the restricted orbit. Both minima round up to exactly the same integer. This applies to the one-cut variant by squeezing. Thus an integer budget cannot distinguish any of these pairs, even when the exact difference certifies halting. This conclusion concerns this construction. The [whole-number construction](two_integer.md) uses a different way to preserve an earlier loss of precision.
 
 ## Four states with one additional action
 
