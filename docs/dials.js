@@ -138,7 +138,21 @@
     return G.extrude([slotted,plain],thickness);
   }
 
-  function directions(tracks,path,pitch) {
+  // A heading is clockwise on a flat disc. Rotating that disc the same
+  // angle counterclockwise brings the spoke back to the fixed +Y ray.
+  function pose(parts,headings,radius) {
+    return parts.map((p,i)=>{
+      if (i===parts.length-1) return {...p,center:[0,radius,p.center[2]]};
+      if (i>=headings.length) return p; // spindle
+      const rotate=headings[i]*tick, c=Math.cos(rotate), s=Math.sin(rotate);
+      // An open slot makes the bounding-box centre slightly eccentric.
+      // Its offset must turn with the disc to keep the bore on the axle.
+      const [x,y,z]=p.center;
+      return {...p,rotate,center:[x*c-y*s,x*s+y*c,z]};
+    });
+  }
+
+  function directions(tracks,path,pitch,parts) {
     const words=tracks.map(expand), turns=[];
     let prev=tracks.map(()=>0);
     for (let i=1;i<path.length;i++) {
@@ -148,13 +162,29 @@
         ["ABC"[k]+" "+Math.abs(dt)*15+"° "+(dt>0?"CCW":"CW")]:[]);
       const sign=words[0].heights[b[0]]-words[0].heights[a[0]];
       if (!turns.length || changes.length || sign!==turns.at(-1).sign)
-        turns.push({changes,sign,count:0});
+        turns.push({changes,sign,headings,count:0});
       turns.at(-1).count++;
+      turns.at(-1).height=words[0].heights[b[0]];
       prev=headings;
     }
+    const startText="Align the closed inner ends of all slots. Insert the upright pin through the stack, 20 mm from the spindle axis.";
+    const winText="The pin has slid through all the aligned exits and cleared every rim. The stack stays on the spindle.";
+    const walkthrough=[{caption:startText,parts}];
+    for (const {changes,sign,headings,count,height} of turns) {
+      const rotation=changes.length?"From above, turn "+changes.join(", ")+". ":"";
+      const travel=+(pitch*count).toFixed(1);
+      const caption=rotation+"Slide the pin "+(sign>0?"outward":"inward")+" along the same ray by "+
+        count+" interval"+(count===1?"":"s")+" ("+travel+" mm).";
+      walkthrough.push({caption,parts:pose(parts,headings,start+height*pitch)});
+    }
+    // The final scored station is only 1 mm beyond the rim. Continue
+    // far enough for the entire 6 mm radius head to clear it as well.
+    walkthrough.push({caption:"Keep the discs still. Slide the pin another 7 mm outward along the same ray to clear every rim.",
+      parts:pose(parts,prev,start+turns.at(-1).height*pitch+7)});
     const steps=turns.map(({changes,sign,count},i)=>
       (i+1)+". "+[...changes,(sign>0?"out ":"in ")+count].join(", ")).join("\n");
-    return {steps:"Keep the pin on the same ray. Turn each listed disc as viewed from above. CW means clockwise, CCW counterclockwise. Move the pin the stated number of "+pitch+" mm intervals. Continue past the rim on the final move.\n\n"+steps,runs:turns.length};
+    return {steps:"Keep the pin on the same ray. Turn each listed disc as viewed from above. CW means clockwise, CCW counterclockwise. Move the pin the stated number of "+pitch+" mm intervals. Continue past the rim on the final move.\n\n"+steps,
+      runs:turns.length,walkthrough,startText,winText};
   }
   engines.dials={
     title:"Dials", subtitle:"Synchronized tracks", solve,
@@ -179,12 +209,12 @@
       parts.push(G.part("Spindle",G.peg(14,axle,foot,height),dark,[0,0,height/2]),
         G.part("Pin",G.peg(6,diameter/2,cap,pinLength),colors[0],
           [0,start,foot+stack+cap-pinLength/2],0,true));
-      const {steps,runs}=directions(tracks,path,pitch);
+      const {steps,runs,walkthrough,startText,winText}=directions(tracks,path,pitch,parts);
       const fixed=profile==="Research 57"?"The reference fixes three discs, three turn pairs and five intervals. Only the print dimensions vary. ":"";
       return {parts,layout:{tracks},metric:[path.length-1,"crossings"],secondary:[runs,"radial runs"],
         rules:fixed+"Keep all discs flat on the spindle. Turn them independently and move the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. Each full radial interval counts once. Turning is free.",
         print:"Print flat, with both pegs on their wide ends. Stack the discs on the spindle, bed faces down and A on top. Count one edge notch for A, two for B and three for C. Align the closed inner slot ends. Insert the pin there from above through all layers. This loose prototype relies on hand guidance.",
-        solution:steps,path};
+        solution:steps,path,walkthrough,startText,winText};
     }
   };
 })();
