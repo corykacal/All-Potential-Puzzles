@@ -2,7 +2,8 @@
 // independently search every reachable position and six-face orientation.
 "use strict";
 const assert=require("node:assert/strict");
-for (const file of ["geometry","core","roll"]) require("./docs/"+file+".js");
+for (const file of ["geometry","core","roll","lettering","engrave","labels","play-steps","three-mf","motion"])
+  require("./docs/"+file+".js");
 const G=PuzzleGeometry;
 const near=(a,b,tol=.001)=>assert.ok(Math.abs(a-b)<tol,a+" differs from "+b);
 
@@ -196,7 +197,7 @@ function checkSolver(graph,faces) {
 // At half a turn the two endpoint displacement vectors relative to the
 // hinge add to sqrt(2) times the intermediate vector in the rolling plane.
 function checkPivot(result,step,before,after) {
-  const mid=G.assemble(engine.pose(result,step,.5)[1]);
+  const mid=G.assemble(PuzzleMotion.pose(result,step,.5)[1]);
   const axis=before.center[0]===after.center[0]?1:0;
   const pivot=(before.center[axis]+after.center[axis])/2;
   near(G.bounds(mid.v).lo[2],5.2);
@@ -210,20 +211,43 @@ function checkPivot(result,step,before,after) {
 
 function verify(result,length) {
   const {layout,recipe,path,walkthrough}=result;
+  const exported=Buffer.from(puzzle3mf(result.plate)).toString("utf8");
+  const solids=Array.from(exported.matchAll(/<mesh>(.*?)<\/mesh>/gs),([,mesh])=>({
+    v:Array.from(mesh.matchAll(/<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"\/>/g),m=>m.slice(1).map(Number)),
+    f:Array.from(mesh.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"\/>/g),m=>m.slice(1).map(Number))
+  }));
+  assert.deepEqual(G.stl(solids),G.stl(result.plate));
   const random=PuzzleLab.random(recipe.seed),[board,die]=unpack(result.plate,random);
   const [p,w,h]=G.bounds(die.v).size;
   near(p,w); near(p,h); near(p,recipe.params.pitch);
   assert.deepEqual(pips(die),frame([3,5,1]));
   // Random quarter turns of the board and tumbles of the die erase print pose.
   for (let k=random(4);k>0;k--) board.v=board.v.map(([x,y,z])=>[-y,x,z]);
+  if (random(2)) board.v=board.v.map(([x,y,z])=>[x,-y,-z]);
+  // The playable side has the raised pads. Ignore any underside label.
+  const bottom=G.bounds(board.v).lo[2];
+  if (!board.v.some(v=>Math.abs(v[2]-bottom-2.8)<.001))
+    board.v=board.v.map(([x,y,z])=>[x,-y,-z]);
   for (let k=0;k<7;k++) die.v=die.v.map(random(2)?
     ([x,y,z])=>[z,y,-x]:([x,y,z])=>[x,z,-y]);
   const graph=track(board,p),faces=pips(die),poses=rotations(faces);
   if (length===4) checkSolver(graph,faces);
   assert.deepEqual(faces.slice().sort(),[1,2,3,4,5,6]);
   for (const j of [0,2,4]) assert.equal(faces[j]+faces[j+1],7);
-  let cell=start,pose=frame(layout.start);
-  const target=frame(layout.goal),reachable=solve(graph,pose);
+  // Only the two face counts printed on the sheet are needed to recover
+  // each pose. Withhold the saved pose until both have been reconstructed.
+  const sheet=playSteps(result);
+  function fromSheet(line) {
+    const [,up,front]=line.match(/(\d) on top and (\d) facing you/);
+    const matches=[...poses].filter(key=>key[4]===up && key[3]===front);
+    assert.equal(matches.length,1);
+    return Array.from(matches[0],Number);
+  }
+  let cell=start,pose=fromSheet(sheet[0]);
+  const target=fromSheet(sheet[3]),reachable=solve(graph,pose);
+  assert.deepEqual(pose,frame(layout.start));
+  assert.deepEqual(target,frame(layout.goal));
+  assert.throws(()=>fromSheet("1 on top and 6 facing you"));
   assert.ok(poses.has(pose.join("")) && poses.has(target.join("")));
   assert.equal([...poses].filter(key=>!reachable.has(key)).length,12);
   assert.equal(reachable.get(target.join("")),length);
@@ -246,7 +270,7 @@ function verify(result,length) {
 }
 
 for (const [level,length] of [8,16,20,32].entries())
-  verify(PuzzleLab.generate("roll",level,level%3,42,{},"none"),length);
+  verify(PuzzleLab.generate("roll",level,level%3,42,{},level%2?"name":"specs"),length);
 for (const rolls of [4,8,16,20,24,32]) {
   const puzzle=PuzzleLab.generate("roll",3,1,rolls+7,{rolls,pitch:rolls%3===0?18:30},"none");
   verify(puzzle,rolls);
