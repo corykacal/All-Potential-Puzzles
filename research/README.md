@@ -34,6 +34,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When can one mark replace a higher motion price? | [The fork with one marked row](sprint_links.md) |
 | How long can an ambiguous sensor record hide? | [Lean proof of sensor bounds](sensors_lean.md) |
 | What is the price of excluding every backward shortcut? | [Minimum tolls](price_limits.md) |
+| When can a reversible board implement a directed program without copies? | [Symmetric price theorem](prices.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
