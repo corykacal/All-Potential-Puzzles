@@ -2,6 +2,20 @@
 
 Pick one note. Each gives the assumptions behind its claims. For a narrower lookup, run `rg -n '^## ' filename.md` here, then read the matching section. Use `rg -il 'term' -g '*.md'` for filenames only.
 
+## Start here
+
+Read the [atlas](atlas.md) for the big picture. Each row below is a separate entry point. These are working papers, mathematical models and engineering proposals. Claims of physical performance need hardware tests.
+
+| Original investigation | Select a paper |
+|---|---|
+| Can identical fastest solutions hide different rules? | [Language census](behavior.md) · [Independent witnesses](discriminators.md) · [The missing track](diagnosis.md) · [Probing at different scales](stretch.md) |
+| Can a change of proportions switch the best solution? | [Three routes through one tray](ferry_family.md) · [Continuous motion](continuous_ferry.md) |
+| Can a barrier encode a difficult sliding problem? | [Four dials for Breakwater](breakwater_family.md) |
+| Can different solids preserve a locked assembly? | [Two continuous families](twin_family.md) |
+| What if a tactile comparison swaps pieces and may lie? | [Crosscheck](tactile.md) |
+| How many progress markers have to go dark? | [Forced reversals](sacrifice.md) |
+| When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
+
 ## Decisions and evidence
 
 | Question | Read first |
@@ -11,6 +25,18 @@ Pick one note. Each gives the assumptions behind its claims. For a narrower look
 | Has this been done before? | [Precedents by mechanism](precedents.md) |
 | Where did two approaches agree or fail? | [Independent checks](independent_checks.md) |
 | Which conclusions survive a change of medium? | [Embodiments](embodiments.md) |
+| How should printable parts be constructed and shared? | [Slot construction](slot_construction.md) · [Export profile](export_contract.md) |
+
+## Research by question
+
+| Question | Mathematical tools and related work |
+|---|---|
+| How hard is the problem as it grows? | [Complexity](complexity.md) · [Logic and constraints](logic.md) · [Verification](verification.md) |
+| Which pieces fit, reconfigure or fold? | [Packing](packing.md) · [Reconfiguration](reconfiguration.md) · [Folding](folding.md) |
+| Which motions are possible? | [Motion](motion.md) · [Planning](planning.md) · [Physical effects](physics.md) |
+| Which invariants and replacements are valid? | [Algebra](algebra.md) · [Topology](topology.md) · [Replacement](replacement.md) |
+| What can a player infer and force? | [Information](information.md) · [Control](control.md) · [Games](games.md) |
+| How do we discover and test new designs? | [Synthesis](synthesis.md) · [Human difficulty](human.md) |
 
 ## Physical fit and movement
 

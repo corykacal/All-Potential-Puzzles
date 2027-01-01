@@ -83,3 +83,32 @@ To challenge the model, measure breakaway and final travel separately across rep
 | Dexterity and settling | Specify command precision, observation delay and the permitted range of initial velocities. Keep unstable states distinct from settled ones. Check missed targets, rebound and stops that can be bypassed by momentum. |
 
 For discovery, hold the parts fixed and vary one clue, stop, failure mode or control bound at a time. Retain cases where the optimal policy changes, apparent solvability disappears, or a reset becomes necessary. These differences quantify dependence on information and control. Measuring how difficult the puzzle feels still requires players.
+
+## Night Crossing with a tactile end stop
+
+Use an opaque cover and remove the aperture. Let k ≥ 3 and f ≥ 0 be integers. Stops run from 0 to 2k, the hidden start is 1 or 2k−1, and the target is k. Each command attempts one clamped step left or right. Only an attempt to move **past** an endpoint produces a click. Arriving at the endpoint is silent. At most f clicks may be suppressed over the entire attempt, in any pattern. No false clicks, delays, position clues or other feedback are allowed. The player knows k and f, pays one per command and must declare the correct settled position once without testing it.
+
+**The exact worst-case cost is min(3k−1, k+2+f).** With nine stops this gives six commands for perfect touch, seven for one possible miss and eleven if five or more misses are possible. With no bound on misses, the blind policy is optimal.
+
+**Policy.** Set r = min(2k−1, 2+f). Press right until the first click or until r commands have been issued. A click certifies position 2k, so move left k times. If all r commands are silent, use these cases.
+
+- If r = 2k−1, both possible starts have reached 2k.
+- Otherwise r = 2+f. The upper start would have generated f+1 blocked attempts after its single successful step. Silence excludes it. The position is 1+r.
+
+Go directly from the known position to k. This takes at most k further commands in every branch.
+
+**Lower bound.** Consider the common silent history from both starts. Follow it until the first command on which either trajectory has accumulated f+1 blocked attempts or the two positions merge. Before this command both starts can still yield silence and their positions differ, so a correct policy cannot declare. A winning policy must eventually reach one of these events.
+
+The first blocked attempt costs at least two commands, so f+1 blocks take at least f+2. Distinct positions can merge only at an endpoint, requiring at least 2k−1 commands from the farther start. Thus the first event costs at least r. If a report is forced, choose the start that incurred the blocks and suppress its first f clicks. Its shuttle is now at an endpoint. If the positions merge first, both are at an endpoint. Either way an admissible history requires at least k additional commands. This matches the policy.
+
+**Local evidence.** At each policy node retain all pairs of position and unused miss allowance consistent with that history. An ordinary move preserves the allowance and reports silence. A blocked move preserves the position and either clicks or silently spends one available miss. Check each possible report leads to the corresponding successor set with a strictly smaller command budget. Every declaration must place all surviving positions at k. A physical test should compare arrival with a blocked stroke at both ends, then try repeated blocked strokes, backlash, false clicks and double steps. A measured average miss rate alone does not imply a bound on total misses.
+
+## When sensing changes the mechanism
+
+Extra observations cannot worsen the best guaranteed outcome if the original observations can be recovered from them, ignoring them is free, and the world, available commands, timing, costs and mission stay fixed. Replay the original policy using the recovered history. This direct argument for deterministic observation refinement is related to [Blackwell's comparison of experiments](https://doi.org/10.1214/aoms/1177729032).
+
+A contact probe may exert force or shift a part. [Research on manipulation with contact sensing](https://adacomp.org/wp-content/uploads/2017/01/wafr16b.pdf) considers the risk of pushing an object outside the workspace while seeking information. Model a voluntary probe as an action with its own consequences. If the original actions are still available unchanged, the player can skip it.
+
+For a counterexample involving a mandatory probe, suppose its preload raises A's worst release threshold in Split Incline from 0.28 to 0.31 while B can still release at 0.30. Even perfect command precision cannot guarantee both release and retention. Measure the thresholds with and without the probe before assigning the difference to feedback. This example assumes a change in mechanics.
+
+Human execution is another question. [Baweja and colleagues](https://pubmed.ncbi.nlm.nih.gov/19544059/) observed that visual feedback improved force accuracy while increasing force variability in an index-finger task. Measure target error and unintended threshold crossings separately when testing a tactile puzzle with players.
