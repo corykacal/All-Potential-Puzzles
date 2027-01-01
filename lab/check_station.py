@@ -13,6 +13,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ChainGrid': ('untouched', 'weaken', 'extend_right', 'take_le', 'extend', 'last_sub',
+                  'drop_last', 'grow', 'minimum', 'full', 'canonical', 'take_eq',
+                  'step_least', 'necessary', 'cell_sound', 'sufficient', 'criterion',
+                  'least_grid', 'accounting', 'removed_mem', 'removed_nodup',
+                  'shrink_mono', 'retained', 'kept_cell', 'strict_kept', 'trim_grid',
+                  'trim_survives', 'size_le', 'alphabet_exists', 'save_symbols',
+                  'increment', 'rounds_length', 'rounds_safe', 'rounds_win', 'total_cap',
+                  'shortest_exists', 'optimal', 'length_bounds', 'defect_mono',
+                  'attain_bound', 'eventual', 'eventual_linear'),
     'BeaconRate': ('follow_append', 'threshold', 'robust_iff', 'ending', 'first_exit',
                    'one_step', 'charged', 'growth', 'any_high', 'exits_high', 'six',
                    'extra_count', 'seed_zero', 'early_seed', 'D_rule', 'commands',
