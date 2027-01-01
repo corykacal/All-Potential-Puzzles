@@ -79,6 +79,74 @@
       return {svg:board(side,svg,label),caption};
     });
   }
+  // Plan view in hundredths of a pitch, centered on a square handout.
+  // Draw both pairings of every track directly from the selected layout.
+  function loop(r) {
+    const {cols,rows,shift,crossing,active,start,goal}=r.layout;
+    const width=100*cols, height=100*rows, margin=100*LoopMesh.margin, side=width+2*margin;
+    const radius=100*LoopMesh.radius, span=16.25; // End centres of the rounded handle
+    const ink="#182e49", white="#ffffff", base="#f4f7f9";
+    const point=([x,y])=>[+(x+margin).toFixed(2),+(y+(side-height)/2).toFixed(2)];
+    const line=(pts,color=ink,w=200*LoopMesh.half)=>'<polyline fill="none" stroke="'+color+
+      '" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(point).join(" ")+'"/>';
+    function arc(x,y,dx,dy) {
+      return range(9).map(i=>[x+dx*Math.cos(i*Math.PI/16),y+dy*Math.sin(i*Math.PI/16)]);
+    }
+
+    // Walk clockwise around the rim. The final join can wrap across the
+    // top left corner. Round each bend before meeting the next port.
+    const ports=[];
+    const sides=[[0,0,0,-1,cols],[width,0,1,0,rows],[width,height,0,1,cols],[0,height,-1,0,rows]];
+    for (const [x,y,u,v,n] of sides) for (let i=50;i<100*n;i+=100)
+      ports.push({x:x-i*v,y:y+i*u,u,v});
+    let boardTracks="";
+    for (let i=shift;i<ports.length;i+=2) {
+      const a=ports[i], b=ports[(i+1)%ports.length];
+      const via=[a,b].map(({x,y,u,v})=>[x+20*u,y+20*v]);
+      if (a.u!==b.u) via.splice(1,0,[via[a.u?0:1][0],via[a.v?0:1][1]]);
+      const path=[[a.x,a.y],...via,[b.x,b.y]], bent=[path[0]];
+      for (let j=1;j<path.length-1;j++) {
+        const [x,y]=path[j], [l,t]=path[j-1], [h,k]=path[j+1];
+        const dx=14*Math.sign((l-x)+(h-x)),dy=14*Math.sign((t-y)+(k-y));
+        const bend=arc(x+dx,y+dy,-dx,-dy);
+        bent.push(...(l===x?bend:bend.reverse()));
+      }
+      boardTracks+=line([...bent,path.at(-1)]);
+    }
+    return [start,goal].map((state,index)=>{
+      let svg=rect(0,(width-height)/2,side,height+2*margin,"#869aad",10)+
+        rect(2,(width-height)/2+2,side-4,height+2*margin-4,base,8)+boardTracks;
+      const caption=index?"Win · Two flags and four dots":"Start · All six dots";
+      let label=caption+".";
+      for (let i=0;i<rows*cols;i++) {
+        const x=i%cols*100+50, y=Math.floor(i/cols)*100+50;
+        const bit=1<<i, s=state&bit?-1:1;
+        if (crossing&bit) {
+          // A white break in the lower strand makes the bridge legible
+          // even on monochrome paper. Both strands continue straight.
+          svg+=line([[x,y-50],[x,y+50]])+line([[x-19,y],[x+19,y]],base,20)+
+            line([[x-50,y],[x+50,y]]);
+          continue;
+        }
+        if (active&bit) svg+=dot(...point([x,y]),radius,"#74899c")+dot(...point([x,y]),radius-2.5,white);
+        for (const d of [-1,1])
+          svg+=line([[x,y-50*d],...arc(x+radius*d*s,y-radius*d,-radius*d*s,radius*d),[x+50*d*s,y]]);
+        if (!(active&bit)) continue;
+        const grip=[[x-span*s,y-span],[x+span*s,y+span]];
+        svg+=line(grip,ink,14)+line(grip,"#ffc451",8);
+        svg+=dot(...point([x+(start&bit?-35.5:35.5),y+35.5]),6.5,ink);
+        const flagged=(start^goal)&bit;
+        if (flagged) {
+          const u=x+(goal&bit?35.5:-35.5), v=y-35.5;
+          const flag=LoopMesh.pennant.map(([a,b])=>point([u+100*a,v-100*b]));
+          svg+='<polygon points="'+flag.join(" ")+'" fill="#942f23"/>';
+        }
+        label+=" Row "+(1+Math.floor(i/cols))+", column "+(1+i%cols)+
+          (flagged && index?" points to the flag.":" points to the dot.");
+      }
+      return {svg:board(side,svg,label),caption};
+    });
+  }
   function blackout(r) {
     const {masks}=r.layout, n=r.recipe.params.side, count=masks.length;
     const navy="#17344f", blue="#336386", white="#ffffff", green="#105d54";
@@ -281,9 +349,10 @@
   }
   globalThis.PuzzleDiagrams=(r,container)=>{
     const family=r.recipe.family;
-    if (family==="roll" || family==="blackout" || (family==="tilt" && r.layout.generated)) {
+    if (family==="roll" || family==="blackout" || family==="loop" || (family==="tilt" && r.layout.generated)) {
       container.replaceChildren();
-      const examples=family==="blackout"?blackout(r):
+      const examples=family==="loop"?loop(r):
+        family==="blackout"?blackout(r):
         family==="tilt"?tilt(r).map((svg,i)=>({svg,caption:i?"Win · Hide all four flags":"Start · One puck per circle"})):
         r.layout.generated?track(r):
         [r.layout.start,r.layout.goal].map((state,i)=>roll(state,r.walkthrough.at(i?-1:0).parts[1],i));

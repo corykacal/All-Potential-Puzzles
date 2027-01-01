@@ -217,7 +217,7 @@
       if (crossing&bit) { overpass(draw); continue; }
       surround(draw,loose,switched,!!(goal&bit));
       if (!loose) elbow(patch(base,pitch,p=>map(switched?turn(p):p)),radius,false);
-      else knobs.push(G.part("Knob "+(knobs.length+1),rotor,PuzzleLab.colors[0],
+      else knobs.push(G.part("Knob "+(knobs.length+1),rotor,"#345988",
         [x*pitch,y*pitch,floor+grip/2],switched?Math.PI/2:0));
     }
     border(base,pitch,cols,rows,shift);

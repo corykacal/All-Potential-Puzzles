@@ -44,7 +44,7 @@ function verifyOffsets(data) {
 async function check(family,form,overrides,level=1,legacy=false) {
   const r=PuzzleLab.generate(family,level,1,42,overrides,"none",form,legacy);
   if (family==="roll" || family==="tilt") assert.equal(!!r.layout.generated,!legacy);
-  if (family==="blackout" || family==="tilt" || family==="roll" && !legacy) for (const key of ["path","walkthrough"])
+  if (["blackout","tilt","loop"].includes(family) || family==="roll" && !legacy) for (const key of ["path","walkthrough"])
     Object.defineProperty(r,key,{get(){throw Error(family+" example read the solution");}});
   const diagrams=diagramsFor(r);
   r.solution="Spoiler";
@@ -120,6 +120,45 @@ async function check(family,form,overrides,level=1,legacy=false) {
         expected.push([...center(state[k]),+(.4*p).toFixed(4)]);
       });
       assert.deepEqual(circles,expected);
+    }
+  } else if (family==="loop") {
+    await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
+    const drawings=data.split("\nq ").slice(1).map(s=>s.split("\nQ\n")[0]);
+    assert.equal(drawings.length,2);
+    const {start,goal,crossing,active}=r.layout;
+    for (const [index,state] of [start,goal].entries()) {
+      // Follow the actual PDF lines. Each port must join two strokes,
+      // with all ports on one circuit. A bridge has no middle junction.
+      const drawing=drawings[index], links=new Map();
+      for (const [,path] of drawing.matchAll(/ RG 9 w\n1 j\n1 J\n((?:[\d.]+ [\d.]+ [ml]\n)+)S/g)) {
+        const ends=path.trim().split("\n").map(s=>s.slice(0,-2));
+        const a=ends[0], b=ends.at(-1);
+        for (const p of [a,b]) {
+          if (!links.has(p)) links.set(p,[]);
+          links.get(p).push(p===a?b:a);
+        }
+      }
+      assert.equal(links.size,31);
+      assert.ok(links.get("82 82").includes(r.layout.shift?"32 132":"182 82"));
+      const seen=new Set([links.keys().next().value]);
+      for (const p of seen) {
+        assert.equal(links.get(p).length,2);
+        for (const q of links.get(p)) seen.add(q);
+      }
+      assert.equal(seen.size,links.size);
+      for (let i=0;i<12;i++) {
+        const x=82+i%4*100, y=132+Math.floor(i/4)*100, bit=1<<i;
+        const sign=state&bit?-1:1;
+        const north=links.get(x+" "+(y-50));
+        assert.ok(north.includes(crossing&bit?x+" "+(y+50):(x+50*sign)+" "+y));
+        const overpass=(x-19)+" "+y+" m\n"+(x+19)+" "+y+" l";
+        assert.equal(drawing.includes(overpass),!!(crossing&bit));
+        if (!(active&bit)) continue;
+        const dotX=x+(start&bit?-35.5:35.5), poleX=x+(goal&bit?35.5:-35.5)-6.5;
+        assert.ok(drawing.includes("\n"+(dotX+6.5)+" "+(y+35.5)+" m "));
+        assert.equal(drawing.includes("\n"+poleX+" "+(y-27.5)+" m\n"),!!((start^goal)&bit));
+        assert.ok(drawing.includes((x-16.25*sign)+" "+(y-16.25)+" m\n"+(x+16.25*sign)+" "+(y+16.25)+" l"));
+      }
     }
   } else if (family==="blackout") {
     const {side:n}=r.recipe.params;
@@ -250,7 +289,7 @@ function rollPoses() {
 (async()=>{
   const jobs=[["ferry","corners"],["ferry","grips"],["ferry","gate",{kit:"Generated"}],
     ["sliders"],["breakwater","posts"],["breakwater","posts",{board:"13 × 13"}],
-    ["dials"],["relay"],["blocks"],["roll"],["tilt"]];
+    ["dials"],["relay"],["blocks"],["roll"],["tilt"],["loop"],["loop",undefined,{bridges:2}]];
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
   jobs.push(["breakwater","posts",{mode:"Moving dot"}]);

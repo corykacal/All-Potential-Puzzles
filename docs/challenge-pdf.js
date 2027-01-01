@@ -87,6 +87,7 @@
       if (fill && fill!=="none") out(rgb(fill));
       if (stroke) out(rgb(stroke,true),num(n("stroke-width")),"w");
       if (attr("stroke-linejoin")==="round") out("1 j");
+      if (attr("stroke-linecap")==="round") out("1 J");
       switch (element.localName) {
         case "rect": out(n("x"),n("y"),n("width"),n("height"),"re"); break;
         case "circle": out(circle(n("cx"),n("cy"),n("r"))); break;
@@ -132,7 +133,7 @@
     const images=svgs.length===2 || ruleSet?[]:pictures(diagrams);
     const boards=svgs.length===2 || ruleSet || images.length===2;
     const posts=family==="breakwater" && form==="posts";
-    if ((posts || family==="tilt" || (family==="roll" && r.layout.generated)) && svgs.length!==2)
+    if ((posts || family==="tilt" || family==="loop" || (family==="roll" && r.layout.generated)) && svgs.length!==2)
       throw Error(engine.title+" needs both Start and Win diagrams. Regenerate the challenge sheet.");
     if (family==="blackout" && svgs.length!==2) throw Error("Blackout needs the tray and sightline diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();

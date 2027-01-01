@@ -65,6 +65,12 @@
       case "ferry": return ferry(form,params);
       case "breakwater": return breakwater(params);
       case "toggles": return toggles(params.rule);
+      case "loop": return [
+        "Put a knob in each circle. Point each handle at its dot.",
+        "Turn one knob a quarter turn.",
+        "Trace the track after each turn. Go straight at crossings. If the loop skips any track, undo the turn.",
+        "Win with two handles pointing at flags and the other four back at their dots."
+      ];
       case "tilt": return result.layout.generated ? [
         "Put one puck on each circle. Leave the four flags clear.",
         "Lower one edge of the whole tray. No diagonal tilts or lifting pucks.",

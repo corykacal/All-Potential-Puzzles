@@ -59,6 +59,12 @@ button,.source{
 #families [data-icon=tilt]::before,#caption[data-icon=tilt]::before{
   background:url("tilt.png") center/contain no-repeat;
 }
+#families [data-icon=loop]::before,#caption[data-icon=loop]::before{
+  background:url("loop.png") center/contain no-repeat;
+}
+#families [data-icon=loop][aria-pressed=true]::before,#caption[data-icon=loop]::before{
+  filter:drop-shadow(0 0 1px #d1fcff) drop-shadow(0 1px 1px #7fe2ff);
+}
 #families [data-icon=blackout]::before,#caption[data-icon=blackout]::before{
   background:url("blackout.png") center/contain no-repeat;
 }
@@ -358,7 +364,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   .instructions,aside{padding-inline:var(--pad)}
 }
 /* Give longer names room before sharing the remaining row evenly. */
-@media(min-width:861px) and (max-width:1250px){
+@media(min-width:861px){
   #families:has(> :nth-child(11)){grid-auto-columns:minmax(min-content,1fr);gap:4px}
   #families:has(> :nth-child(11)) strong{white-space:nowrap;font-size:clamp(12px,1.3vw,15px)}
 }
