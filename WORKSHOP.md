@@ -18,6 +18,7 @@
 | [Ferry](research/ferry.md) | **Corner gap** opens by default. Move the empty square from the single notch to the opposite corner at the three notches. Choose 4–7 cells per side and 6–26 tiles, subject to fit. In **Grips**, lift the smooth key and slide the ribbed pieces. **Key lid** checks the tall key’s new berth with a lid. Both key versions offer three 5 × 5 kits or generated boards with 4–7 cells per side and 4–11 sliders plus the key. |
 | [Sliders](systems.py) | Align the raised grip with the single tactile V-notches on top and left. Slide one bar one square lengthwise per move. Bring the grip bar to the three right-hand notches. Choose 4–9 cells per side and 3–26 bars of length 2–4. |
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start at the single notch. Tip the die along the bridges. Reach the three notches with the top and front faces shown in **Win**. You may backtrack. Choose 4, 8, 16, 20, 24 or 32 rolls under **Expert controls**. |
+| [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Tilt the whole tray to cover four rings at the same time. Let every puck stop against a wall. Choose 4–18 tilts and the number of different shortest routes. One tray and four identical pucks play all 985 starts. |
 | [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#blackout) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
 | [Breakwater](docs/breakwater.js) | Match every domino and the raised dot to the goal diagram. Turn two parallel dominoes a quarter turn in a 2 × 2 square. **Fixed dot** keeps the dot in the center and requires an open path after each turn. Under **Protected**, avoid edges that were open before the turn. **[Moving dot](DOT.md)** allows swapping the dot tile with a domino and drops the open-path rule. |
 | [Dials](research/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. Difficulty counts the fewest disc turns, one spoke at a time. The [walkthrough](research/convex_words.md#a-network-of-sliding-passages) first minimizes pin crossings. Among equally short routes it picks the fewest disc turns, then the least total rotation. A longer route can still take fewer turns. Choose 2–6 discs, 5–13 intervals and 1–5 turn pairs per disc. **Research 57** fixes the reference tracks. |
@@ -39,6 +40,7 @@ Keep the seed fixed when comparing presets. Here are solver results for seed 42.
 | Relay, minimum crossings | 2 | 3 | 4 | 5 |
 | Dials, minimum single-spoke turns | 18 | 54 | 90 | 342 |
 | Roll, minimum edge turns | 8 | 16 | 20 | 32 |
+| Tilt, minimum full tilts | 4 | 8 | 12 | 18 |
 | Blackout, winning alignments out of 512 | 16 | 8 | 4 | 1 |
 
 Interlocks measures how many ways the finished block can first split on an optimal assembly plan. The four levels allow 6–18, 4, 2 and 1 openings respectively. For larger builds, [try ten pieces](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10) or select **Change pieces**. Crossgrain has a fixed transfer constraint. Toggles offers three rules with the same minimum length.
@@ -79,6 +81,16 @@ The [rolling die experiment](research/rolling_mission.md) showed how a lane of e
 With 6 up and 2 toward you, try reaching the three notches with 2 up and 3 toward you. The direct crossing leaves both original faces unchanged. This is the 32-roll Expert challenge at seed 42.
 
 The solver searches by square and orientation. From each of the 24 starting orientations, exactly 12 goal orientations are reachable. The [independent test](test_roll.js) reconstructs the track and die from the exported solids and checks all 576 combinations. It also checks the midpoint of each animated tip. Players must keep the die on the connected squares and avoid lifting, sliding or spinning it. Real-world grip, print fit and usability still need testing.
+
+## How Tilt moves four pucks together
+
+[Open Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt). Put the V-notch at the top and match the four dots in **Start**. Lower one edge and wait for all four pucks to stop. A puck already against a wall stays put. Cover all four recessed rings at once. A wrong move always leaves a way to win under these rules.
+
+The [Three Clocks experiment](research/three_clocks.md) asks how much harder it is to land every puck together than to ignore one of them. Try Expert at seed 42. Any three pucks can reach their rings in at most 15 tilts. All four need 18, with five shortest routes. Tilt uses four compact lanes. Its distances come from [searching this tray](docs/tilt.js) independently of the modular construction in Three Clocks.
+
+The solver starts at Win, finds 1,630 reachable positions and searches backward along the recorded moves. It offers 985 starts with every ring uncovered and a minimum of 4–18 tilts. An exact route count appears in **Expert controls** when at least two starts match. **New challenge** changes the start while keeping the same parts. The [independent search](test_tilt.js) checks the distances, route counts and results with one puck omitted.
+
+The [digital drop test](test_tilt_drop.js) recovers the tray orientation and targets from rotated solids, places interchangeable pucks using the sheet and replays the motion. The model assumes straight slides to a wall. It shows the centers of the lanes within the available clearance. Check the floor and grooves for roughness. Nudge a sticking puck straight to the wall. Friction, diagonal drift and impact resistance still need physical trials.
 
 ## How Blackout checks a stack
 
