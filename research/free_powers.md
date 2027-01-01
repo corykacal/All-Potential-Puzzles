@@ -12,6 +12,8 @@ on all rejected **assigned** indices freely generate. Thus no power of one failu
 
 Fix a computable indexing of all pairs consisting of a program and a binary input. An index belongs when that program lists that input. Compute the index and exponent without running the program. A fixed [nine-reading housing](group_axes.md) realizes these two marks. It is an existence theorem with a generally undecidable equality test.
 
+The [substitution theorem](power_relations.md) strengthens this to arbitrary relations among the answers. Its [infinite list](power_relations.md#one-infinite-list) also improves the address growth. A [second proof](power_conjugates.md) permits one repeating instruction with fixed words between scans.
+
 ## Protecting the unfilled triangles
 
 Use an additive Sidon set $P\subseteq\mathbb Z$ containing 0 and 1. Every nonzero ordered difference has just one representation among elements of $P$ when it occurs. Take any $S\subseteq P$ containing 0 and 1. Use the [three-scan complex and lifted translations](three_scans.md#the-missing-triangle-criterion) for $S$. Recall the construction.

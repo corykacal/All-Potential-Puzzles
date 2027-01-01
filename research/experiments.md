@@ -312,6 +312,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a guard that undoes itself preserve every equation? | [Inverting each letter](run_universal.md#formal-scope) must preserve the same equations, even with repeated addresses. | [Lean](../proofs/ProbeInversion.lean) <!-- claims probe_inversion --> |
 | Which batches of central outputs vanish? | [A sum of labels](run_universal.md#formal-scope) decides every signed equation for these probes. | [Lean](../proofs/CentralPairs.lean) <!-- claims central_pairs --> |
 | Can a winding implement a neighbor test? | [Hub and Rim](hand_thread.md) costs 14 turns for one pentagon and 24 for two. [Two passes](hand_thread.md#two-scans-of-the-survivors) trade extra cords for fewer turns. | [Solver](../lab/hand_thread.py) · [Tests](../lab/test_hand_thread.py) <!-- claims hand_thread thread_weight thread_scans --> |
+| Can three passes program an entire group table? | [Arbitrary equations](power_relations.md) at sparse addresses survive together. Allowing the base motion to vary can make comparison undecidable. | [Six-element test](power_relations.md#replay-the-six-element-example) · [Eight counters](power_conjugates.md#an-order-seven-instruction-with-infinite-order-outputs) <!-- claims power_relations power_kernel power_free power_pack power_conjugates power_seven --> |
 
 ## What can we make with changing budgets?
 

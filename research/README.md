@@ -329,6 +329,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When can a pair of involutions reproduce all output equations? | [Exact criterion](run_universal.md#formal-scope) · [Lean](../proofs/ProbeInversion.lean) |
 | Can central outputs encode any binary vector labels? | [Formal scope](run_universal.md#formal-scope) · [Lean](../proofs/CentralPairs.lean) |
 | Can you wind two five-peg rims around one shared center? | [Hub and Rim](hand_thread.md) · [Solver](../lab/hand_thread.py) |
+| Which equations can two loops realize at sparse lengths? | [Substitution theorem](power_relations.md) · [One repeated instruction](power_conjugates.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
