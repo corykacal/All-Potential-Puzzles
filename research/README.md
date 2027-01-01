@@ -50,6 +50,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which parts of station minimization already appear in compilers? | [Scheduling precedents and a proof connecting the searches](spine_prior.md) |
 | When can extra stations lower the required price cap? | [Integer tradeoffs](spine_tradeoff.md) |
 | How precise does a reversible mechanism have to be? | [Price tolerance](price_tolerance.md) · [Pair compiler](../lab/tolerance.py) |
+| How does a change of puzzle rules affect the memory needed by a reader? | [Transfer and observation](model_transfer.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
