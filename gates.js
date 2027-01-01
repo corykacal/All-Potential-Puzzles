@@ -48,7 +48,7 @@
   }
 
   // Match every deck subdivision to the inner sides of a square collar.
-  // The outer rim's V points toward the engraved panel in the seated pose.
+  // The outer rim's V lines up with the notch in the tray.
   function shell({sectors,xs,ys},rim,thickness) {
     const outer=rim+wall;
     for (let i=0;i<4;i++) {

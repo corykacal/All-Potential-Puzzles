@@ -1,7 +1,7 @@
 // research/ferry.md — exact cover, followed by reverse unit-slide BFS.
 (() => {
   "use strict";
-  const {engines,colors,dark,choose}=PuzzleLab, G=PuzzleGeometry;
+  const {engines,colors,dark,random}=PuzzleLab, G=PuzzleGeometry;
   const shapes={D:["XX"], A:["XXX"], B:["XX","X."], L:["XX","X.","X."],
     O:["XX","XX"], T:["X.","XX","X."], P:["XX","XX",".X"], S:[".XX","XX."], I:["XXXX"]};
   const kits={Ferry:"DABLOT",Bend:"DABLOS",Beam:"DABILT"};
@@ -91,6 +91,12 @@
   function catalog(kit) {
     if (!cache.has(kit)) cache.set(kit,enumerate(kit));
     return cache.get(kit);
+  }
+  // A reusable catalog lid covers a single fixed P berth in the upper
+  // left: XXX over XX. All three 5×5 kits can reach this exact opening.
+  function candidates(kit,side,count,seed,lid) {
+    if (kit==="Generated") return generateKit(side,count,seed);
+    return lid?catalog(kit).filter(a=>a.goal===103):catalog(kit);
   }
   // Build a random spanning forest of the cells outside the key. Each merge
   // joins edge neighbors, so every final component is one printable slider.
@@ -194,13 +200,13 @@
     }
   }
   let recent;
-  function generateKit(n,count,seed,level) {
-    // The reference kit with one viable packing tops out at 16 slides.
-    // If the first Expert batch falls short, try up to three more batches.
-    const extend=level===3 && n===7 && count===9;
-    const id=[n,count,seed,extend].join();
+  function generateKit(n,count,seed) {
+    // Keep the large-kit search independent of difficulty. All four levels
+    // choose from exactly the same set of verified shortest paths.
+    const extend=n===7 && count===9;
+    const id=[n,count,seed].join();
     if (recent?.id===id) return recent.answers;
-    const rand=PuzzleLab.random(seed), berths=placements("P",n);
+    const rand=random(seed), berths=placements("P",n);
     const goals=new Set(berths), answers=[];
     for(let i=0;i<(extend?192:48);i++) {
       if (i && i%48===0 && answers.some(a=>a.path.length>16)) break;
@@ -213,11 +219,11 @@
   // Project the solver's actual routes into the four dependent controls.
   // For a new kit or seed, repair a stale range first, then the two minimums.
   // Keep 1 available as the neutral setting for each optional minimum.
-  function limits({kit,side,count,packing,minimum,maximum,minMovers,minNewSquares},level,seed) {
+  function limits({kit,side,count,packing,minimum,maximum,minMovers,minNewSquares},level,seed,lid=false) {
     const generated=kit==="Generated";
     if (generated && (![side,count,seed].every(Number.isInteger) ||
         side<4 || side>7 || count<4 || count>11 || seed<0 || seed>999999)) return {};
-    const all=generated?generateKit(side,count,seed,level):catalog(kit);
+    const all=candidates(kit,side,count,seed,lid);
     const pool=generated || packing==="Any"?all:all.filter(a=>a.count===1);
     if (!pool.length) return {};
     function domain(numbers) {
@@ -326,23 +332,32 @@
       ["depth","Piece height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
     inactive:({kit})=>kit==="Generated"?["packing"]:["side","count"],
     defaults(level,size) {
-      const expert=level===3;
-      return {kit:expert?"Generated":"Ferry",side:expert?7:5,count:expert?9:6,
+      return {kit:"Ferry",side:5,count:6,
         packing:"One",minimum:1,maximum:40,minMovers:1,minNewSquares:1,
-        pitch:[14,18,expert?26:23][size],gap:0.5,depth:8,floor:2.4};
+        pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4};
     },
-    build({kit,side=5,count=6,packing,minimum,maximum,minMovers=1,minNewSquares=1,pitch:p,gap,depth:h,floor},level,seed) {
+    build({kit,side=5,count=6,packing,minimum,maximum,minMovers=1,minNewSquares=1,pitch:p,gap,depth:h,floor},level,seed,lid=false) {
       const generated=kit==="Generated", n=generated?side:5;
       const pieces="P"+(generated?"ABCDEFGHIJK".slice(0,count):kits[kit]);
       if (minimum>maximum) throw Error("Minimum slides cannot exceed maximum slides.");
       if (minMovers>maximum) throw Error("Allow at least one slide per distinct slider.");
       if (minMovers>=pieces.length) throw Error("This kit has only "+(pieces.length-1)+" sliders. Lower the distinct slider minimum.");
-      const pool=generated?generateKit(n,count,seed,level):catalog(kit);
+      const pool=candidates(kit,n,count,seed,lid);
       const viable=pool.filter(a=>(generated || packing==="Any" || a.count===1) &&
         a.path.length>=minimum && a.path.length<=maximum &&
         a.movers>=minMovers && a.newSquares>=minNewSquares);
       if (generated && !viable.length) throw Error("No sampled Ferry route matched. Try a new seed, more sliders or wider move limits.");
-      const a=choose(viable,level,seed,x=>x.path.length);
+      if (!viable.length) throw Error("No solution meets these filters. Broaden the range.");
+      // Rank distinct BFS minima, independent of how many packings tie.
+      // Exact slide limits deliberately take precedence over difficulty.
+      const lengths=[...new Set(viable.map(x=>x.path.length))].sort((a,b)=>a-b);
+      // A single lid opening gives very few tied starts. Allow all the
+      // verified lengths in each non-overlapping quarter for more variety.
+      const targets=lid && !generated && lengths.length>=4?
+        lengths.slice(Math.ceil(level*lengths.length/4),Math.ceil((level+1)*lengths.length/4)):
+        [lengths[Math.round(level*(lengths.length-1)/3)]];
+      const choices=viable.filter(x=>targets.includes(x.path.length));
+      const a=choices[random(seed)(choices.length)];
       const masks=[a.start,...a.packing], rim=h-2;
       const radius=Math.min(9,.6*p);
       const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
@@ -361,12 +376,20 @@
         winText:"Make room for P in the position shown. You can turn or flip P before putting it back.",
         walkthrough:walkthrough(parts,a,p,n),
         metric:[a.path.length,"slides"],secondary:generated?[count,"sliders"]:[a.count+" / "+a.total,"viable starts"],
+        difficulty:{value:a.path.length,unit:"slides",metric:"Shortest solution"},
         rules:generated?"Copy the pictured starting arrangement exactly. Lift only P. Slide one piece one square at a time without turning or lifting it. Fit P into the target on the right. The minimum applies to this packing only. Other packings were not counted.":
           "Seat key P as shown on the left. Pack the rest, turning or flipping freely. Lift only P. Slide one piece one square at a time, without turning or lifting. Fit P into the target on the right. For the sliding challenge alone, start from the assembled preview.",
         diagrams:[generated?grid(masks,pieces,n):grid([a.start],"P"),grid([a.goal],"P",n)],
-        print:"Print flat. Leave P’s "+Number((2*radius).toFixed(1))+" mm finger hole open so you can find and lift the key. The pieces stand 2 mm above the rim. The listed gap is between neighboring parts, with half that at each tray wall.",
+        print:"Print flat. Leave P’s "+Number((2*radius).toFixed(1))+" mm finger hole open so you can find and lift the key. The pieces stand 2 mm above the rim. The listed gap is between neighboring parts, with half that at each tray wall."+
+          (lid && !generated?" The lid opening is the same for every catalog seed and level.":""),
         solution:"Starting arrangement\n"+grid(masks,pieces,n)+"\n\nLift P. "+a.path.map(([id,d])=>id+" "+moveNames[d]).join(", ")+". Seat P at the target.",
         path:a.path};
     }
+  };
+  const base=engines.ferry;
+  base.lid={
+    defaults:(level,size)=>({...base.defaults(level,size),packing:"Any"}),
+    limits:(params,level,seed)=>limits(params,level,seed,true),
+    build:(params,level,seed)=>base.build(params,level,seed,true)
   };
 })();

@@ -1,7 +1,7 @@
 // research/breakwater.md and barrier_census.md — directed domino flips.
 (() => {
   "use strict";
-  const {engines,choose,random,colors,dark}=PuzzleLab, G=PuzzleGeometry;
+  const {engines,random,colors,dark}=PuzzleLab, G=PuzzleGeometry;
   const reference="AABBCDDEECFF.GGHHIIJKKLLJ";
   const sides=[5,7,9,11,13];
   const label=i=>"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789αβγδεζηθικλμνξοπρστυφχ"[i];
@@ -59,54 +59,6 @@
   function touches(x,y,n) {
     return (y===1?1:0)|(x===1?2:0)|(y===n-1?4:0)|(x===n-1?8:0);
   }
-  function graph(n) {
-    const k=(n-1)/2, strips=stripsBySide.get(n);
-    const exits=new Map();
-    // Force one strip before covering the remaining cells. Merge duplicates
-    // by side, in north, west, south, east order.
-    strips.forEach((strip,i)=>{
-      const board=Array(n*n).fill("");
-      board[k*n+k]=".";
-      for (const [j,c] of strip) {
-        board[j]=c;
-        board[j+(c==="V"?n:1)]=c.toLowerCase();
-      }
-      function fill(start) {
-        const j=board.indexOf("",start);
-        if (j<0) {
-          const id=board.join("");
-          exits.set(id,(exits.get(id)||0)|(1<<(i>>1)));
-          return;
-        }
-        for (const step of [1,n]) {
-          if (step===1 && j%n===n-1 || board[j+step]!=="") continue;
-          board[j]=step===1?"H":"V";
-          board[j+step]=board[j].toLowerCase();
-          fill(j+1);
-          board[j]=board[j+step]="";
-        }
-      }
-      fill(0);
-    });
-    const links=new Map();
-    for (const [id,open] of exits) {
-      const list=[];
-      for (let y=0;y<n-1;y++) for (let x=0;x<n-1;x++) {
-        const to=flip(id,n,x+1,y+1);
-        if (!exits.has(to)) continue;
-        list.push({to,move:[x+1,y+1],blocked:!!(touches(x+1,y+1,n)&open)});
-      }
-      links.set(id,list);
-    }
-    const starts=[...exits.keys()].filter(id=>exits.get(id)&(exits.get(id)-1));
-    return {links,starts,exits};
-  }
-  const cache=new Map();
-  function boardGraph(n) {
-    if (n!==5 && n!==7) throw Error("Choose a 5 × 5 or 7 × 7 board.");
-    if (!cache.has(n)) cache.set(n,graph(n));
-    return cache.get(n);
-  }
   // Compute legal moves directly, without expanding the full graph or
   // restricting the player's moves to the generator's sampled states.
   function frame(board,n,protectedSides=true) {
@@ -157,7 +109,7 @@
   // Larger boards have millions to billions of valid positions. Make a
   // double-exit tiling directly. Each half has horizontal rows and one
   // column of verticals. For odd k the verticals end on opposite sides of
-  // the center row. Mirror or transpose this start using the seed.
+  // the center row. Mirror the layout for the 9 × 9 lid.
   function seedBoard(n,pose) {
     const board=Array(n*n).fill(""), k=(n-1)/2;
     board[k*n+k]=".";
@@ -206,7 +158,7 @@
   }
   // Give each square one fixed flip direction in a checkerboard pattern.
   // This prevents cancellation in flipBound. Reverse the pattern first to
-  // prepare a start with room for longer solutions, keeping both exits.
+  // prepare a lid with room for longer solutions, keeping both exits.
   function forward(id,n,x,y,phase) {
     return (id[(y-1)*n+x-1]==="H")===(((x+y)&1)===phase);
   }
@@ -224,135 +176,145 @@
         }
       }
     } while (changed);
-    return {id,mask,d:0};
+    return id;
   }
-  function matchesExits(mask,wanted) {
-    return wanted==="Any" || wanted===(mask&(mask-1)?"Two":"One");
-  }
-  function sample(n,guard,minimum,maximum,targetExits,level,seed) {
-    const rand=random(seed), offset=rand(8);
-    for (let attempt=0;attempt<8;attempt++) {
-      const mode=(offset+attempt)%8, phase=mode>>2;
-      const start=prepare(n,mode&3,phase);
-      let frontier=[start], sampled=1;
-      const options=[];
-      // Bounded breadth-first sampling. Keep a reservoir of three boards
-      // per exit count at each distance, for at most 1 + 6 * 80 states.
-      for (let d=1;d<=maximum && frontier.length;d++) {
-        const seen=new Set(), buckets=[[],[]], counts=[0,0];
-        for (const node of frontier) for (let y=1;y<n;y++) for (let x=1;x<n;x++) {
-          if (guard && (touches(x,y,n)&node.mask)) continue;
-          if (!forward(node.id,n,x,y,phase)) continue;
-          const id=flip(node.id,n,x,y);
-          if (!id || seen.has(id)) continue;
-          seen.add(id);
-          const mask=exitsOf(id,n);
-          if (!mask) continue;
-          const bucket=mask&(mask-1)?1:0;
-          const count=++counts[bucket], slot=count<=3?count-1:rand(count);
-          if (slot<3) buckets[bucket][slot]={id,mask,d,parent:node,move:[x,y]};
-        }
-        frontier=buckets.flat();
-        sampled+=frontier.length;
-        if (d>=minimum) for (const node of frontier)
-          if (matchesExits(node.mask,targetExits)) options.push(node);
-      }
-      if (!options.length) continue;
-      const goal=choose(options,level,seed,s=>s.d);
-      const path=[];
-      for (let a=goal;a.parent;a=a.parent) path.push(a.move);
-      if (flipBound(start.id,goal.id,n)!==path.length)
-        throw Error("Could not verify the shortest flip count.");
-      return {start:start.id,goal:goal.id,path:path.reverse(),reachable:sampled};
+  // Each board has one reusable lid per exit setting. Neither difficulty,
+  // seed nor the rule changes the hole positions. The reference puzzle
+  // has its own start and lid, rotated one quarter turn from the start.
+  function lid(n,fixed,one) {
+    if (fixed) {
+      const rotated=G.range(n*n).map(i=>reference[(i%n)*n+n-1-Math.floor(i/n)]).join("");
+      return encode(rotated,n);
     }
-    throw Error("No sampled target met these settings. Widen the flip range, try another seed or choose Any for target exits.");
+    const two=n===5 ? encode("AABBC"+"DDEEC"+"FF.GG"+"HIIJJ"+"HKKLL",n) :
+      n===7 ? encode("ABBCCDD"+"AEEFFGH"+"IJJKKGH"+"ILL.MMN"+"OOPPQQN"+"RSTTUUV"+"RSWWXXV",n) :
+      prepare(n,n===9?1:0,1);
+    if (!one) return two;
+    const [x,y]=n===5?[1,1]:n===7?[2,2]:n===13?[5,2]:[4,1];
+    return flip(two,n,x,y);
   }
-  function challenge(n,fixed,guard,minimum,maximum,targetExits,level,seed) {
-    if (n>7) return sample(n,guard,minimum,maximum,targetExits,level,seed);
-    const {links,starts,exits}=boardGraph(n);
-    const offset=random(seed)(starts.length);
-    const rotated=fixed?G.range(n*n).map(i=>reference[(i%n)*n+n-1-Math.floor(i/n)]).join(""):null;
-    const target=fixed?encode(rotated,n):null;
-    for (let i=0;i<(fixed?1:starts.length);i++) {
-      const start=fixed?encode(reference,n):starts[(i+offset)%starts.length];
-      const queue=[{id:start,d:0}], seen=new Set([start]);
+
+  // Search backward from the lid. A flip is its own inverse, but the
+  // protected-edge rule is directed. Check edges open BEFORE a player's
+  // turn, i.e. on the predecessor board, not the board nearer the goal.
+  function predecessors(node,n,guard,monotone,visit) {
+    for (let y=1;y<n;y++) for (let x=1;x<n;x++) {
+      if (monotone && !forward(node.id,n,x,y,1)) continue;
+      const id=flip(node.id,n,x,y);
+      if (!id) continue;
+      const mask=exitsOf(id,n);
+      if (!mask || (guard && (touches(x,y,n)&mask))) continue;
+      visit(id,mask,x,y);
+    }
+  }
+  const cache=new Map();
+  function exact(goal,n,guard) {
+    const key=goal+guard;
+    if (!cache.has(key)) {
+      const queue=[{id:goal,d:0}], seen=new Set([goal]);
       for (const node of queue) {
-        for (const {to,move,blocked} of links.get(node.id)) {
-          if (guard && blocked || seen.has(to)) continue;
-          seen.add(to);
-          queue.push({id:to,d:node.d+1,parent:node,move});
-        }
+        predecessors(node,n,guard,false,(id,mask,x,y)=>{
+          if (seen.has(id)) return;
+          seen.add(id);
+          queue.push({id,d:node.d+1,parent:node,move:[x,y]});
+        });
       }
-      // Restrict the destination only. Intermediate boards may have either
-      // one or two exits. The reference specifies its own exact destination.
-      const options=queue.filter(({id,d})=>{
-        if (fixed) return id===target;
-        if (d<minimum || d>maximum) return false;
-        return matchesExits(exits.get(id),targetExits);
-      });
-      if (!options.length) continue;
-      const goal=choose(options,level,seed,s=>s.d), path=[];
-      for (let a=goal;a.parent;a=a.parent) path.push(a.move);
-      return {start,goal:goal.id,path:path.reverse(),reachable:queue.length};
+      cache.set(key,queue);
     }
-    throw Error("No reachable target matches the flip range and exit count. Widen the range or choose Any for target exits.");
+    return cache.get(key);
   }
-  // Positive shortest distances from the supported double-exit starts.
-  // For 5 and 7 these are the union of the BFS layers in challenge() over
-  // every start, split by the number of exits at the destination.
-  const through=n=>G.range(n).map(i=>i+1);
-  const distances={
-    5:{Protected:[through(13),[4,6,8,12,14]],Free:[through(9),[4,6,8]]},
-    7:{Protected:[through(19),[...through(11),14]],Free:[through(17),through(12)]},
-    // Larger boards use upper bounds, not an assertion that every seed
-    // reaches every distance. These constants assume prepare() and forward().
-    // For each of the eight starts, write t for the nonnegative number of
-    // turns at each square (zero outside and at the center hole). The final
-    // occupancy of each domino edge equals its initial 0/1 plus t[a]-t[b]
-    // for the adjacent squares, ordered by their allowed flip signs. Require
-    // that value in [0,1], or exactly 1 on a selected final exit strip.
-    // A strip present at both ends cannot change: work inward from the rim
-    // using flipBound's recurrence. In Protected mode also set t=0 for
-    // squares touching its edge. Relax these difference constraints from
-    // the fixed zeros, sum the upper bounds and maximize over starts and
-    // single strips / strip pairs. Cap at the 80-flip sampling limit.
-    9:{Protected:[through(42),through(28)],Free:[through(42),through(33)]},
-    11:{Protected:[through(71),through(38)],Free:[through(78),through(52)]},
-    13:{Protected:[through(80),through(80)],Free:[through(80),through(80)]}
+
+  // On larger boards, keep a bounded pool in each layer. The checkerboard
+  // fixes one direction per square, so every retained route attains the
+  // independent flipBound, even when other legal routes leave this pool.
+  function sample(goal,n,guard,depth,seed) {
+    const rand=random(seed), queue=[{id:goal,d:0}];
+    let frontier=queue;
+    for (let d=1;d<=depth && frontier.length;d++) {
+      const seen=new Set(), buckets=[[],[]], counts=[0,0];
+      for (const node of frontier) predecessors(node,n,guard,true,(id,mask,x,y)=>{
+        if (seen.has(id)) return;
+        seen.add(id);
+        const bucket=mask&(mask-1)?1:0;
+        const count=++counts[bucket], slot=count<=3?count-1:rand(count);
+        if (slot<3) buckets[bucket][slot]={id,d,parent:node,move:[x,y]};
+      });
+      frontier=buckets.flat();
+      queue.push(...frontier);
+    }
+    return queue;
+  }
+
+  // The 5 and 7 caps are exact eccentricities in the reverse graph. The
+  // 9–13 caps are supported generator ranges, not theoretical maxima. For
+  // each, a repeatable fallback sample supplies a witness for every layer.
+  // Entries give [one-exit lid, two-exit lid].
+  const caps={
+    5:{Protected:[15,14],Free:[9,9]},
+    7:{Protected:[20,19],Free:[18,17]},
+    9:{Protected:[41,42],Free:[41,42]},
+    11:{Protected:[70,71],Free:[77,78]},
+    13:{Protected:[80,80],Free:[80,80]}
   };
+  function challenge(n,fixed,guard,minimum,maximum,targetExits,level,seed) {
+    if (!fixed && minimum>maximum) throw Error("Minimum flips cannot exceed maximum flips.");
+    const one=targetExits==="One", goal=lid(n,fixed,one);
+    const limit=caps[n][guard?"Protected":"Free"][one?0:1];
+    const upper=Math.min(maximum,limit);
+    if (!fixed && minimum>upper) throw Error("This board and lid support up to "+limit+" flips. Lower the minimum.");
+    // Partition attainable lengths into disjoint bands, each measured in
+    // shortest flips. If the user narrows the interval below four lengths,
+    // retain the exact filter and explicitly identify the ties.
+    const count=upper-minimum+1, rand=random(seed);
+    const levelCounts=G.range(4).map(i=>{
+      if (count<4) return minimum+Math.round(i*(count-1)/3);
+      const lo=Math.floor(i*count/4), hi=Math.floor((i+1)*count/4);
+      return minimum+lo+rand(hi-lo);
+    });
+    const d=levelCounts[level];
+    let queue=n<=7?exact(goal,n,guard):sample(goal,n,guard,d,seed);
+    if (n>7 && queue.at(-1).d<d) {
+      // An unlucky sample can run out early. Use a known full-depth route
+      // to this same lid instead of lowering the promised difficulty.
+      const fallback=n===9 && guard?(one?5:1):0;
+      queue=sample(goal,n,guard,d,fallback);
+    }
+    const start=fixed?encode(reference,n):null;
+    const choices=queue.filter(node=>fixed?node.id===start:node.d===d);
+    if (!choices.length) throw Error("Could not verify a route to this lid at the requested length.");
+    const first=choices[rand(choices.length)], path=[];
+    for (let node=first;node.parent;node=node.parent) path.push(node.move);
+    if (n>7 && flipBound(first.id,goal,n)!==path.length)
+      throw Error("Could not verify the shortest flip count.");
+    if (fixed) levelCounts.fill(path.length);
+    return {start:first.id,goal,path,reachable:queue.length,levelCounts};
+  }
   function limits({board,rule,targetExits,minimum,maximum}) {
-    // The reference has a fixed goal. Its three range controls are inactive.
     if (board==="Turn the Tide") return {};
-    const bounds=distances[parseInt(board,10)]?.[rule];
-    if (!bounds) return {};
-    const [one,two]=bounds;
-    const values=targetExits==="One"?one:targetExits==="Two"?two:
-      [...new Set([...one,...two])].sort((a,b)=>a-b);
-    // Board, edge rule and exit count take priority over old numeric fields.
-    // Round inward over missing counts. For crossed limits keep the minimum.
-    const lo=values.find(d=>d>=(minimum||1))??values.at(-1);
-    const hi=Math.max(lo,values.filter(d=>d<=(maximum||80)).at(-1)??lo);
-    return {
-      minimum:{min:values[0],max:hi,values:values.filter(d=>d<=hi)},
-      maximum:{min:lo,max:values.at(-1),values:values.filter(d=>d>=lo)}
-    };
+    const limit=caps[parseInt(board,10)]?.[rule]?.[targetExits==="One"?0:1];
+    if (!limit) return {};
+    const lo=Math.min(limit,minimum||1);
+    const hi=Math.max(lo,Math.min(limit,maximum||80));
+    return {minimum:{min:1,max:hi},maximum:{min:lo,max:limit}};
   }
   engines.breakwater={
     title:"Breakwater",subtitle:"Flip & escape",frame,flip,lesson,label,limits,
     fields:[["board","Board",[...sides.map(n=>n+" × "+n),"Turn the Tide"]],["rule","Open sides",["Protected","Free"]],
-      ["minimum","Minimum flips",1,80],["maximum","Maximum flips",1,80],["targetExits","Target exits",["Any","One","Two"]]],
+      ["minimum","Minimum flips",1,80],["maximum","Maximum flips",1,80],["targetExits","Lid exits",["Two","One"]]],
     printFields:[["pitch","Cell width (mm)",14,28,0.5],["gap","Tile gap (mm)",0.25,0.6,0.05],
       ["post","Post width (% of cell)",45,70],["rise","Post height (mm)",7,16,0.5]],
     inactive:({board})=>board==="Turn the Tide"?["minimum","maximum","targetExits"]:[],
-    defaults(level,size) {
-      const expert=level===3;
-      return {board:expert?"11 × 11":level===2?"7 × 7":"5 × 5",rule:"Protected",
-        minimum:2,maximum:expert?71:80,targetExits:expert?"One":"Any",
-        pitch:(expert?[14,17,26]:[15,20,24])[size],gap:0.35,post:60,rise:10};
+    defaults(_level,size) {
+      return {board:"7 × 7",rule:"Protected",minimum:2,maximum:80,targetExits:"Two",
+        pitch:[15,20,24][size],gap:0.35,post:60,rise:10};
     },
-    build({board,rule,minimum,maximum,targetExits="Any",pitch:p,gap,post,rise},level,seed) {
+    build({board,rule,minimum,maximum,targetExits="Two",pitch:p,gap,post,rise},level,seed) {
       const n=board==="Turn the Tide"?5:parseInt(board,10), k=(n-1)/2, guard=rule==="Protected";
-      const {start,goal,path,reachable}=challenge(n,board==="Turn the Tide",guard,minimum,maximum,targetExits,level,seed);
+      const {start,goal,path,reachable,levelCounts}=challenge(n,board==="Turn the Tide",guard,minimum,maximum,targetExits,level,seed);
+      const distinct=new Set(levelCounts).size;
+      const difficultyNote=board==="Turn the Tide"?"This reference fixes both layouts.":
+        distinct===1?"The selected range allows only one shortest length.":
+        distinct<4?"The selected range allows "+distinct+" shortest lengths. Some levels tie.":"";
       const floor=2.4,base=3.6,rim=base-0.6,r=p*post/200;
       const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
       const tile=G.domino(p,gap,base,r,rise);
@@ -370,7 +332,8 @@
       parts.push(G.part("Small puck",G.loft([small,0],[small,h]),colors[3],[0,0,floor+base+h/2]));
       parts.push(G.part("Large puck",G.loft([large,0],[large,h]),colors[0],[n*p/2+p+6,0,h/2]));
       const layout={n,start,goal};
-      return {parts,layout,metric:[path.length,"flips"],secondary:[reachable,n>7?"sampled layouts":"reachable layouts"],
+      return {parts,layout,metric:[path.length,"flips"],secondary:[reachable,n>7?"sampled layouts":"possible layouts"],
+        difficulty:{value:path.length,unit:"flips",metric:"Shortest solution"},levelCounts,difficultyNote,
         walkthrough:walkthrough(layout,path,guard,p,parts),
         startText:"Set the dominoes around the fixed center tile as shown. Set the small puck aside while turning a pair.",
         winText:"Match the target domino pattern. Keep at least one exit open for the small puck after every turn.",
@@ -381,9 +344,9 @@
           (guard?"Your square cannot touch any edge that is open before your flip. ":"")+
           "For example, the top edge is open if two horizontal dominoes sit end to end in each of the "+k+
           " rows above the center, lining up in the same four columns. Turn this pattern to check the other edges."+
-          (n>7?" Large boards sample targets up to 80 flips away. The shortest count is exact for your chosen pair.":""),
+          (n>7?" Large boards sample starts up to 80 flips away. The shortest count is exact for your chosen pair.":""),
         print:"Print flat with posts upright. Put the square tile in the center and space the dominoes evenly. Slide the small puck flat between the posts to test an exit. If a seam catches or tiles shift, use the pattern rule. The large puck is an optional test. Try it alone from the center and it should stay trapped.",
-        solution:"Flip each square in order. Coordinates give its upper left cell (column, row), starting at (1, 1) in the top left.\n\n"+
+        solution:(difficultyNote?difficultyNote+"\n\n":"")+"Flip each square in order. Coordinates give its upper left cell (column, row), starting at (1, 1) in the top left.\n\n"+
           path.map(([x,y])=>"("+x+", "+y+")").join(" → ")};
     }
   };

@@ -222,8 +222,9 @@
   engines.relay={
     title:"Relay",subtitle:"Free the ring",model,catalog,solve,geometry,clearance,limits,
     fields,generationFields:fields,printFields:[["pitch","Rail spacing (mm)",18,30]],
-    defaults:(level,size)=>({rails:[2,2,3,4][level],sectors:level===0?3:4,
-      crossings:[3,5,9,13][level],rank:0,pitch:[18,22,27][size]}),
+    // Change the shortest route through the five gates, keeping the same
+    // two rails, four sectors and ring. One crossing would be a direct exit.
+    defaults:(level,size)=>({rails:2,sectors:4,crossings:level+2,rank:0,pitch:[18,22,27][size]}),
     build({rails,sectors,crossings,rank,pitch},level,seed) {
       const m=model(rails,sectors,pitch/22);
       const pool=catalog(rails,sectors).filter(a=>a.score[0]===crossings);
@@ -241,6 +242,7 @@
       const pattern=rails+" rails, "+sectors+" sectors, "+crossings+" crossings"+
         (rank?", rank "+rank:"")+".";
       return {parts,layout,...guide,
+        difficulty:{value:layout.route.length,unit:"crossings",metric:"Shortest solution"},
         metric:[layout.route.length,"crossings"],secondary:[layout.minClearance.toFixed(2)+" mm","nominal clearance"],
         rules:"Free the split ring from the frame. Keep both parts rigid. Pass the ring opening through gaps in the rails and spokes. Count each gate crossed, even when one push crosses several. Finish with the ring fully outside.",
         print:pattern+" Print the frame and ring separately with their flat faces down, at 100% in millimeters. Allow "+footprint+" mm for the frame. "+fit+"At "+pitch+" mm spacing the nominal ring opening is "+m.gap.toFixed(2)+" mm. Check the rounded undersides and clean the gaps. Never force a crossing. The clearance estimate assumes ideal rigid parts."};

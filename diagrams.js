@@ -125,7 +125,7 @@
         index++;
       }
       for (const side of frame(state).open) svg+=exitPath(state,side);
-      svg+=rails?dot(center,center,.35,"#895a13")+dot(center,center,.31,"#eeaa3d")+dot(center,center,.18,"#f7edd8"):
+      svg+=rails || r.recipe.form==="lid"?dot(center,center,.35,"#895a13")+dot(center,center,.31,"#eeaa3d")+dot(center,center,.18,"#f7edd8"):
         dot(center,center,.43,"#fff")+dot(center,center,.37,"#de5536");
       return board(n,svg,(rails?"Rails with open joins at the ":"Dominoes with exits at the ")+
         frame(state).open.map(s=>sideName[s]).join(" and "));

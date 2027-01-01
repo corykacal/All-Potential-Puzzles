@@ -48,9 +48,9 @@
       if (family==="relay") relayToken(result,recipe);
       else identifyPuzzle(result,recipe);
     }
-    if (mark!=="none" && globalThis.PuzzleGuides) PuzzleGuides.install(result,recipe);
+    if (globalThis.PuzzleGuides) PuzzleGuides.install(result,recipe);
     if (form) PuzzleForms.finish(result,recipe);
-    const plate=PuzzleGeometry.plate(result.parts);
+    const plate=PuzzleGeometry.plate(result.parts,family==="comb"?3:4);
     if (new Set(plate.map(p=>p.name)).size!==plate.length) throw Error("Each part needs a unique name.");
     const extent=PuzzleGeometry.bounds(plate.flatMap(p=>p.v)).size;
     recipe.parts=plate.map(({name,size,origin})=>({name,size,origin}));
