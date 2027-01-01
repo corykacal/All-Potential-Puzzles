@@ -411,6 +411,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many stages to dial every consecutive order? | [A sharp cube root bound for the numerical menu](cube_dial.md) |
 | Does arbitrary score precision remove the permutation cost? | [The square root bound still holds](cube_dial.md#arbitrarily-fine-margins) |
 | Can a loop count every successful branch? | [Linear ambiguity criterion](run_fork.md) · [Compiler](../lab/run_fork.py) |
+| Can a short table encode exponentially many accepting runs? | [Four scans and a uniform chain counter](trace_runs.md) |
 | How many passes verify unbounded nesting? | [Two passes for a stack](run_stack.md) · [Compiler](../lab/run_stack.py) |
 | Can four counters separate every pass count through four? | [The four tests](pass_steps.md) · [Lean](../proofs/FourSlots.lean) |
 | When are five counters unavoidable? | [Four scans and finite groups](finite_scans.md) |
