@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'CornerSlope': ('run_append', 'still_below', 'required', 'keep', 'skip', 'prepend',
+                    'last_idle', 'trim_safe', 'trim_robust', 'covered_cons', 'accounting',
+                    'trim_length', 'unchanged', 'bill', 'trim_sub', 'cascade', 'split',
+                    'fixed', 'sink_outside', 'inherited', 'positive_lower',
+                    'outside_price', 'sink_lower', 'increment', 'decreases', 'flat',
+                    'progress', 'rounds_length', 'rounds_sub', 'rounds_safe', 'upper',
+                    'minimum', 'attain_bound', 'shortest_exists', 'length_bounds',
+                    'defect_mono', 'eventual', 'dichotomy', 'diagnostic'),
     'SurfaceCore': ('succ_valid', 'succ_ne', 'prev_valid', 'prev_succ', 'succ_prev',
                     'succ_injective', 'no_reverse', 'aligned', 'sheet_valid', 'sheet_mod',
                     'sheet_succ', 'sheet_prev', 'lift_edge', 'extend_edge', 'joint_cell',
