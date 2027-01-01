@@ -60,6 +60,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can four sliders force a unique 78-click solution? | [Crossbar 78](crossbar.md) · [Continuous proof](crossbar_retract.md) · [Travel curve](crossbar_travel.md) |
 | Can a rotating shaft enforce any choice of three slider conditions? | [Cam Bank](cam_bank.md) · [Layout and replay](../lab/cam_bank.py) |
 | Can two mechanisms force extra moves that neither requires alone? | [Handoff](handoff.md) · [Layout and audit](../lab/handoff.py) |
+| Can a physical test avoid adding a spurious loop? | [Triangular selector plates](triangle_selector.md) · [Contact geometry](../lab/triangle_selector.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
