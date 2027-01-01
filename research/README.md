@@ -259,6 +259,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How can a player solve a priced fork puzzle? | [Eleven Bells](hand_resume.md) |
 | How short can a cord holding on any three pegs be? | [The Third Peg and a matching growth bound](hand_gap.md) |
 | How many pegs can alternating passes support? | [A sharp capacity when clockwise passes follow one order or its reverse](peg_orders.md) |
+| How many pegs fit in ten passes over a binary tree? | [32,768 via noncrossing pairings](peg_codes.md) |
 | When does every timed path lift in two or three dimensions? | [Exit directions and the projective cone](exit_links.md) |
 | How many loose solids can follow a prescribed surface path? | [Five with arbitrary hidden endpoints](collar_lift.md) |
 | Can one rigid part track a surface path? | [One for any surface with boundary and two to four for closed surfaces](surface_min.md) |
