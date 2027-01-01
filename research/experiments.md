@@ -325,6 +325,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can four ordinary states tax almost every reversible slot? | [Five presses](slot_peak.md) need 57 slots at worst. The binary extremizers are encoded by path borders. | [Lean arithmetic](../proofs/PeakCharge.lean) · [Tests](../lab/test_slot_peak.py) <!-- claims slot_peak slot_border peak_charge --> |
 | Which paths need almost the full tree of slots? | [Compare pairs of prefixes](slot_peak.md#every-maximizer-with-more-colors) in quadratic time. | [Exhaustive checks](../lab/test_slot_peak.py) <!-- claims slot_paths --> |
 | Can we verify the path policy and count its successes? | [Binary borders](slot_peak.md#the-exact-binary-maximizers) exactly characterize the normalized policies that retain every off-path word. | [Lean](../proofs/PeakPath.lean) <!-- claims peak_path --> |
+| Which tests defeat solvable groups? | [Three prescribed hits](power_barrier.md) force all others for solvable groups and for projective two-dimensional matrices over any field. | [Exhaust eight slots](power_barrier.md#reproduce-the-eight-slot-exclusion) <!-- claims power_barrier power_abelian power_finite --> |
 
 ## What can we make with changing budgets?
 
