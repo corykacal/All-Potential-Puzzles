@@ -6,6 +6,7 @@ const setup={
   toggles:["geometry","lettering","engrave","core","toggles"],
   posts:["geometry","reset","core","forms","breakwater"],
   roll:["geometry","core","roll"],
+  loop:["geometry","core","loop-mesh","loop"],
   blackout:["geometry","core","blackout-mesh","blackout"],
   tilt:["geometry","core","tilt-mesh","tilt"]
 };

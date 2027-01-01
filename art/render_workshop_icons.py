@@ -3,7 +3,7 @@
 From the repository root, with Node on PATH and Blender 5.2:
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
 Append -- --sheet-only to leave the existing favicon untouched.
-Append -- --model NAME to render one presentation PNG (comb, toggles, posts, roll, blackout, tilt).
+Append -- --model NAME to render one presentation PNG (comb, toggles, posts, roll, blackout, tilt, loop).
 """
 import json
 import math
@@ -135,6 +135,7 @@ SINGLES = {
     "comb": (.36, -.69), "toggles": (-.34, -.65),
     "posts": (-.31, -.71), "roll": (.46, -.79),
     "blackout": (-.26, -.82), "tilt": (.29, -.60),
+    "loop": (-.29, -.57),
 }
 PAINT = {
     "#eeaa3d": "#ffbd04", "#528fb5": "#1145e4", "#2a9b8c": "#00d6b6",
@@ -190,6 +191,25 @@ def paint_tilt(mesh):
             face.material_index = 2
 
 
+def paint_loop(mesh, knob):
+    # The joined rails share a single height across the six loose disks.
+    # Pick the sides by their upper edge, including the bridge ramps.
+    mesh.materials.append(lacquer("#00e4d7"))
+    mesh.materials.append(lacquer("#ffbd04"))
+    mesh.materials.append(lacquer("#fff8dc"))
+    mesh.materials.append(lacquer("#ff4320"))
+    for face in mesh.polygons:
+        z = max(mesh.vertices[k].co.z for k in face.vertices)
+        if knob and z > 12:
+            face.material_index = 2
+        elif z > 7.7:
+            face.material_index = 1
+        elif abs(z - 6.9) < .001:
+            face.material_index = 3
+        elif abs(z - 7.2) < .001:
+            face.material_index = 4
+
+
 def miniature(model):
     family = model["id"]
     if family == "comb":
@@ -203,7 +223,9 @@ def miniature(model):
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
         paint = PAINT.get(part["color"].lower(), part["color"])
-        if family in ("comb", "posts", "roll", "blackout", "tilt"):
+        if family in ("comb", "posts", "roll", "blackout", "tilt", "loop"):
+            if family == "loop":
+                paint = "#19418d" if i else "#18285b"
             if family == "blackout":
                 # Bright top layer against a deep blue backing makes the
                 # individual cutouts readable at the toolbar's small scale.
@@ -215,6 +237,8 @@ def miniature(model):
                 paint_tilt(mesh)
             if family == "roll":
                 paint_roll(mesh, die=i == 1)
+            if family == "loop":
+                paint_loop(mesh, knob=i != 0)
             if family == "comb" and i:
                 # Paint the actual recessed letter on the upward face.
                 ink = "#121b46" if i in (1, 3, 6, 9) else "#fff9e7"
