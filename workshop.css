@@ -200,6 +200,8 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 #tiltMap .ring::after,#tiltMap [aria-pressed=true]::after{content:"";position:absolute;inset:17%;
   border-radius:50%;border:2px solid #567592}
 #tiltMap [aria-pressed=true]::after{inset:8%;background:#ffb334;border-color:#542b12;box-shadow:inset 2px 2px 0 #ffe79c}
+#tiltMap .flag{position:absolute;inset:0;background:#146253}
+#tiltMap [aria-pressed=true] .flag{display:none}
 #tiltUse:enabled{background:var(--bar);color:white}
 #lightCheck{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
 #lightCheck figure{display:flex;align-items:center;gap:9px;flex:1 1 122px;color:var(--blue);font-size:13px;font-weight:700}

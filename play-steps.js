@@ -65,7 +65,12 @@
       case "ferry": return ferry(form,params);
       case "breakwater": return breakwater(params);
       case "toggles": return toggles(params.rule);
-      case "tilt": return [
+      case "tilt": return result.layout.generated ? [
+        "Put one puck on each circle. Leave the four flags clear.",
+        "Lower one edge of the whole tray. No diagonal tilts or lifting pucks.",
+        "Wait for every puck to reach a wall. If one sticks, nudge it straight to the wall.",
+        "Win when the pucks cover all four flags at once."
+      ] : [
         "Keep the V-notch at the top. Put one puck in each maze to match the solid dots in Start.",
         "Tilt the whole tray by lowering one edge. Never tilt diagonally or lift a puck.",
         "Let every puck slide to a wall before the next tilt. If one sticks, nudge it the rest of the way.",
@@ -77,7 +82,12 @@
         "Hold the stack against a bright background. Look straight through the holes.",
         "Win when no hole goes all the way through. If you see a clear opening, try another turn or flip."
       ];
-      case "roll": return [
+      case "roll": return result.layout.generated ? [
+        "Put the die on the one-dot square with 1 on top. Any side can face you.",
+        "Roll over one edge across a bridge to the next square.",
+        "You can roll back. No sliding, spinning or lifting.",
+        "Win on the six-dot square with 6 on top. Only the top face counts."
+      ] : [
         result.startText,
         "Tip the die over one edge to the next square. Cross only where a narrow bridge joins the squares.",
         "You can roll back the way you came. Keep the die on the track. No lifting, sliding or spinning.",
