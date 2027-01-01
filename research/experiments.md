@@ -171,6 +171,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can the space of motions have arbitrarily high-dimensional holes? | [Four meters](projection_surface.md) realize every sphere. Extra projection readings encode arbitrary finite diagrams. | [Exact checks](../lab/test_projection_surface.py) <!-- claims projection_surface projection_sphere --> |
 | How far can a weighted bill miss the true joint limits? | [Constant-width keys](rotor_prior.md) give a sharp one-sided bound and a continuum with identical linear prices. | [Checks](../lab/test_rotor_prior.py) <!-- claims rotor_prior rotor_prices --> |
 | Can the same dial reading hide an exponential gap? | [Two Stops](turn_puzzle.md) doubles the price ratio with every added disk. | [Checks](../lab/test_turn_puzzle.py) <!-- claims turn_puzzle turn_shapes --> |
+| Can five tilts suffice in the same volume? | [The command and volume tradeoff](tilt_depth.md) gives a sharp six-tilt compiler in three dimensions. | [Checks](../lab/test_tilt_depth.py) <!-- claims tilt_depth tilt_six tilt_delay --> |
 
 ## What can we make with changing budgets?
 
