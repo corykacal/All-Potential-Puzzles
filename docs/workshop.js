@@ -242,12 +242,14 @@
     cancelAnimationFrame(fitAnimation);
     player.stop();
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
-    $("walkControls").hidden=view!=="solve";
+    $("walkControls").hidden=view!=="solve" && view!=="reassemble";
+    if (view==="reassemble") {player.start(RelayMotion.reassemble(result));return;}
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
       fit:form==="gate"?"The tall key passes through the opening and the lid rests flat.":"Set the puck aside. Every post should pass through a hole as the lid settles.",
       guide:result.setupText+" Gold highlights the recessed marks.",
-      label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
+      label:family==="relay"?"Match the frame cuts to this token. The dot marks the starting pocket. The gap faces inward.":
+        "Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
       plate:"Print the selected parts at 100% in millimeters. The flat faces rest on the bed.",
       exploded:"The pieces are spaced apart for inspection. Choose Start state for setup."};
     $("instruction").textContent=descriptions[view];
@@ -285,6 +287,8 @@
     const {guide,engraving}=r.recipe;
     document.querySelector('[data-val="guide"]').hidden=!guide;
     document.querySelector('[data-val="fit"]').hidden=!r.checker;
+    document.querySelector('[data-val="reassemble"]').hidden=family!=="relay";
+    document.querySelector('[data-val="label"]').textContent=family==="relay"?"Reset map":"Label";
     if (engraving) {
       PuzzleViewer.highlight(r.parts[r.labelIndex],([,y,z])=>z===engraving.depth ||
         (guide && (y<guide.back?z===guide.floorZ:guide.panel && Math.abs(z-guide.panel.z)<1e-5)));

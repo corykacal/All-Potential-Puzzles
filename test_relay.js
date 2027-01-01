@@ -79,4 +79,16 @@ for (const [level,pitch,seed] of [[0,18,43],[1,22,42],[2,22,42],[3,30,77]]) {
   if (level===2) reference(result,require("./Switchback/design.json"));
   checkMotion(result);
 }
-console.log("Relay and Switchback references, rigid ring motion and sampled clearances passed.");
+// Threading a loose ring must retrace the release, including the sweeps.
+for (let level=0;level<4;level++) {
+  const result=PuzzleLab.generate("relay",level,1,42,{},"name");
+  const back=RelayMotion.reassemble(result), last=result.walkthrough.length-1;
+  assert.deepEqual(back.resetFrame,RelayMotion.frame(result));
+  for (let step=1;step<=last;step++) for (const t of [0,.25,.5,.75,1]) {
+    const old=RelayMotion.pose(result,last-step+1,1-t)[1];
+    const next=RelayMotion.pose(back,step,t)[1];
+    for (let j=0;j<3;j++) near(old.center[j],next.center[j]);
+    near(old.rotate,next.rotate);
+  }
+}
+console.log("Relay and Switchback references, rigid ring motion, reassembly and sampled clearances passed.");

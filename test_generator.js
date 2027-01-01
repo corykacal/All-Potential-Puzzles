@@ -1,7 +1,7 @@
 // Run from the repository root with node test_generator.js. No filesystem output.
 "use strict";
 const assert = require("node:assert/strict");
-for (const name of ["geometry","lettering","engrave","reset","shelf","guides","labels","core","ferry","breakwater","blocks","dials","fastener","sliders","three-mf","motion"])
+for (const name of ["geometry","lettering","engrave","reset","shelf","guides","labels","core","ferry","breakwater","blocks","dials","fastener","sliders","three-mf","motion","wire","relay","relay-motion","relay-token"])
   require("./docs/"+name+".js");
 const G=PuzzleGeometry, {engines,generate}=PuzzleLab;
 function verifyPlate(result) {
@@ -193,7 +193,7 @@ for (const family of Object.keys(engines)) {
     if (![a,b,c].every(v=>v[2]===id.depth)) return total;
     return total-G.cross(G.sub(b,a),G.sub(c,a))[2]/2;
   },0);
-  assert.ok(Math.abs(area-pixels*id.pixel**2)<1e-5);
+  assert.ok(Math.abs(area-(pixels+(id.mapPixels||0))*id.pixel**2)<1e-5);
   assert.equal(marked.walkthrough.at(-1).parts.length,plain.parts.length);
 }
 console.log("Engraved areas and unaltered puzzle layouts passed.");
