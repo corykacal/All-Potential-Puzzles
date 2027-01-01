@@ -13,6 +13,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FourSlots': ('action', 'assoc', 'left', 'right', 'power_add', 'period', 'level_one', 'level_two',
+                  'any_inverse', 'cut', 'level_three', 'level_four', 'permutations', 'orders', 'acceptance'),
+    'PassSteps': ('rotate', 'one_scan', 'powers', 'framed', 'two_scan', 'contextual'),
     'ThreePass': ('cancel_right', 'cancel_left', 'power_add', 'power_mul', 'commute_power', 'commute',
                   'propagate', 'move', 'Test.normalize', 'Test.constant', 'Test.sample_eval',
                   'Test.progression', 'Test.first_gap', 'Test.finite_cut', 'Test.periodic_cut', 'repeat_read',
@@ -304,6 +307,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'PassSteps':
+        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'CosetRefinement':
         source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source
     if module == 'PanelRanks':

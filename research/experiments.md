@@ -288,6 +288,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a dial change the whole cyclic group? | [One marked loop](loop_dial.md) counts down a divisor chain and two controls select interval gcds. | [Check the orders](../lab/test_loop_dial.py) <!-- claims loop_dial dial_gcd dial_sphere --> |
 | How many branches can a reduced table count? | [The linear growth criterion](run_fork.md) is necessary and sufficient for four moved rows per accepting path. | [Conversion checks](../lab/test_run_fork.py) <!-- claims run_fork fork_split --> |
 | Can reversible letters check matching brackets? | [Return to the starting cylinder](run_stack.md) tests several stacks together and verifies context-free certificates. | [Finite replay](../lab/test_run_stack.py) <!-- claims run_stack stack_certificate --> |
+| Can one tiny kit separate four scan counts? | [Four counters](pass_steps.md) realize each minimum with order-two failures. | [Finite actions](../proofs/FourSlots.lean) · [Obstructions](../proofs/PassSteps.lean) <!-- claims pass_steps slot_group --> |
 
 ## What can we make with changing budgets?
 
