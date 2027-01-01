@@ -1,6 +1,6 @@
 # Four loose movers for the space reachable from setup
 
-**Theorem.** Given any nonempty finite simplicial complex $K$ of dimension at most two, there are four connected polyhedral movers in a connected enclosure with an embedded copy of $K$ at positive clearance. Take all configurations reachable from any point of this copy. Their union strongly deformation retracts onto the copy. For connected $K$ one starting point suffices.
+**Theorem.** Given any finite simplicial complex $K$ with at least one vertex and dimension at most two, there are four connected polyhedral movers in a connected enclosure with an embedded copy of $K$ at positive clearance. Take all configurations reachable from any point of this copy. Their union strongly deformation retracts onto the copy. For connected $K$ one starting point suffices.
 
 This uses the [calibrated hardware theorem](ray_hardware.md#the-hardware-theorem), including its small open box of independent trim offsets and either contact convention. The parts can be chosen rational by choosing rational offsets. Move the loose bodies continuously in space, with simultaneous motions and rotations allowed. Use the corrected pose to recognize a goal, or compare two return motions up to continuous deformation with the start fixed. Reversal resets the puzzle. We count moving bodies without a travel budget. The [six-body theorem](ray_hardware.md#three-movers-per-dimension-with-no-extra-components) also controls the inaccessible part of the captive region.
 
@@ -33,7 +33,7 @@ Suppose there is exactly one bad pair. If the common neighbor exists, every $s$ 
 
 With at least two bad pairs all weights are positive. Two of their ratios fix all three weights by normalization. There are only finitely many such points. None belongs to the closed intervals above, since the only points of those intervals with a vanishing weight are endpoints and the interiors have exactly one bad pair. The no-neighbor points also lie outside those intervals. Thus the displacement solution set is a finite union of the registered copy, closed spurs with disjoint interiors attached at one end, and separate isolated points. This proves isolation even at a pose with a missing label.
 
-Apply the hardware deformation first. It restricts to the union of the components meeting the registered copy because each point follows a path throughout the deformation. Conversely the continuous retraction sends paths to paths, so no point retracting to an isolated extra pose can have been reached from setup. Now shrink every spur linearly to its attached end, fixing the copy. This second deformation is continuous by finite closed gluing. Together these prove the theorem.
+Apply the hardware deformation first. It restricts to the union of the components meeting the registered copy because each point follows a path throughout the deformation. Conversely the continuous retraction sends paths to paths, so no point retracting to an isolated extra pose can have been reached from setup. Now shrink every spur linearly to its attached end, fixing the copy. This second deformation is continuous by finite closed gluing. Together these prove the theorem. This last collapse need not preserve an arbitrary motion cost or a separate raw pose observation.
 
 ## One fixed four-mover loop problem
 
