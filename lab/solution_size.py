@@ -59,6 +59,16 @@ def program(length, count):
     parallel choices separate, even when both bits have the same effect.
     """
     states, parts = plan(length, count)
+    result = from_blocks(parts)
+    if len(result[0]) != states:
+        raise AssertionError('State lower bound disagrees with construction')
+    return result
+
+
+def from_blocks(parts):
+    """Compile a supplied list of local counts, without searching for a split."""
+    if not parts or any(type(c) is not int or c < 1 for c in parts):
+        raise ValueError('Use a nonempty list of positive block sizes')
     table, edges = [], []
     for c in parts:
         layer = [c]
@@ -74,8 +84,6 @@ def program(length, count):
                 table.append(targets)
             layer = nxt
     table.append((0, 0))
-    if len(table) != states:
-        raise AssertionError('State lower bound disagrees with construction')
     return tuple(table), tuple(edges)
 
 

@@ -181,6 +181,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What if the moving token also has thickness? | [Six extremal tips](probe_tips.md) recover exactly the target center space. | [Expanded hulls](../lab/probe_tips.py) · [Checks](../lab/test_probe_tips.py) <!-- claims probe_tips --> |
 | When do two extremities suffice to detect every illegal move? | [Order convexity](opposite_tips.md) is necessary and sufficient at all scales for a box expansion. | [Checks](../lab/test_opposite_tips.py) <!-- claims opposite_tips --> |
 | Will the sphere survive changes to the two budgets? | [A stable interval](two_meter_sphere.md) and a sharp height cutoff for the moving box. | [Checks](../lab/test_two_meter_sphere.py) <!-- claims two_meter_sphere two_meter_box --> |
+| Why do 117649 shortest wins need fewer states at length 18 than at 17? | [One extra letter](state_drop.md) can save order d divided by log d states. | [Cell checks](../lab/test_state_drop.py) <!-- claims state_drop --> |
 
 ## What can we make with changing budgets?
 

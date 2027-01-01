@@ -233,6 +233,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Does a positive-volume moving piece preserve the whole motion space? | [The six-tip test](probe_tips.md) · [Housing](../lab/probe_tips.py) |
 | Can only two contact points certify an entire rigid piece? | [Opposite tips](opposite_tips.md) |
 | Can just two ordinary meters give arbitrarily high-dimensional holes? | [A sliding box through peak gates](two_meter_sphere.md) |
+| Can one more move save many states? | [The maximum drop](state_drop.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
