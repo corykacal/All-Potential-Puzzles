@@ -110,6 +110,7 @@ The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.m
 | Can a single meter force half steps at an integral gate? | [Offset](half_detent.md) requires 10 with continuous sliders and 11 with whole detents. The ratio can grow arbitrarily with more handles and visits. | [Grid and LP checks](../lab/test_half_detent.py) <!-- claims half_detent detent_gap --> |
 | Is there a computable test length for explicit rational polytopes? | [Five simplex openings](orbit_gate.md) already encode a strict acceptance test. Equality on all routes is undecidable even for anonymous counts at integer budgets. | [Independent LP](../lab/test_orbit_gate.py) · [Lean scope](orbit_gate.md#what-lean-checks) <!-- claims orbit_gate orbit_integer orbit_force orbit_check --> |
 | Do five translated copies of one simplex admit a general equivalence test? | [A fixed full-dimensional shape](congruent_orbit.md) still encodes the undecidable comparison. | [Constructor and checks](../lab/test_congruent_orbit.py) <!-- claims congruent_orbit congruent_price --> |
+| What does the reduction add to prior work? | [Source comparison and signed decoder](orbit_prior.md) reduce the five-opening construction to 114 sliders. | [Decoder checks](orbit_prior.md#why-optimal-visits-copy-the-signal) <!-- claims orbit_prior orbit_binary --> |
 
 ## What can we make with changing budgets?
 
