@@ -226,6 +226,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many commands are necessary at optimal volume? | [Six tilts in 3D](tilt_depth.md) · [Compiler](../lab/tilt_depth.py) |
 | How much memory do equally priced wins require? | [Constant-weight capacity](solution_prior.md) |
 | Can a hand maze reproduce every wrong command and restart? | [Checkpoint transfer](attempt_transfer.md) |
+| Can the puzzle repair a corrupted solution record? | [Seven turns](repair_puzzle.md) · [Search](../lab/repair_puzzle.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
