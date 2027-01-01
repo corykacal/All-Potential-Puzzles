@@ -1,8 +1,8 @@
 """Exact checks for research/rotor_interface.md. Units are ticks of one turn."""
-from collections import defaultdict
+from collections import defaultdict, deque
 from fractions import Fraction
 from functools import lru_cache
-from itertools import combinations, product
+from itertools import accumulate, combinations, product
 from math import prod
 import unittest
 
@@ -89,7 +89,62 @@ def raw_profiles(left, right, ticks):
             for x, y in product(range(ticks), repeat=2)}
 
 
+def alternating_strokes(m, n):
+    """Search hand and center readings, directly enforcing both quarter-turn slots."""
+    # x,y are half-turn ticks at each driving collar. z is in quarters.
+    start = (0, 0, 0)
+    queue = deque([start])
+    distance = {start: 0}
+    while queue:
+        state = x, y, z = queue.popleft()
+        if state == (2, 0, 0):
+            return distance[state]
+        ex, ey = (z-2*x+2) % 4 - 2, (z-2*y+2) % 4 - 2
+        for step in (-2, -1, 1, 2):
+            for dx, dy in ((step, 0), (0, step)):
+                for dz in range(-2, 3):
+                    if abs(ex + dz - 2*dx) > 1 or abs(ey + dz - 2*dy) > 1:
+                        continue
+                    nxt = ((x+dx) % (2*m), (y+dy) % (2*n), (z+dz) % 4)
+                    if nxt not in distance:
+                        queue.append(nxt)
+                        distance[nxt] = distance[state] + 1
+    raise AssertionError("Unreachable target")
+
+
 class RotorInterfaceTests(unittest.TestCase):
+    def test_hidden_travel_profiles(self):
+        for bounds, initial in [((1, 2, 2, 1), (0, 1, -1, 0, 1)),
+                                ((0, 1, 1, 2), (0, 0, 1, 1, 0)),
+                                ((1, 1, 1, 1), (0, 0, 0, 0, 0))]:
+            r = list(accumulate(bounds, initial=0))
+            final = defaultdict(list)
+            for left in range(-4, 5):
+                for offsets in product(*(range(-b, b+1) for b in bounds)):
+                    p = tuple(accumulate(offsets, initial=left))
+                    final[left, p[-1]].append(p)
+            for (left, right), options in final.items():
+                # Take the individual minima over all final poses. Check that
+                # a single profile attains all of them simultaneously.
+                clipped = tuple(max(left-t, right-r[-1]+t,
+                                    min(x, left+t, right+r[-1]-t))
+                                for x, t in zip(initial, r))
+                self.assertIn(clipped, options)
+                for i, x in enumerate(initial):
+                    self.assertEqual(abs(clipped[i]-x), min(abs(p[i]-x) for p in options))
+            if not any(initial):
+                for a, b in product((-1, 1), repeat=2):
+                    self.assertIn((2*a, a, 0, b, 2*b), final[2*a, 2*b])
+
+    def test_one_hand_at_a_time(self):
+        for h in range(2, 13):
+            m, n = 2*h+1, 2*h-1
+            self.assertEqual(alternating_strokes(m, n), 2*n*h+1)
+            feasible = [(Fraction(abs(m*a+1), m) + abs(b), a, b)
+                        for a, b in product(range(-m, m+1), repeat=2)
+                        if abs(1+m*a-n*b) <= Fraction(1, 2)]
+            self.assertEqual(min(feasible), (2*h-1 + Fraction(1, m), h-1, h))
+
     def test_hand_motion(self):
         for tick in range(17):
             rotors = push(tick)

@@ -6,6 +6,8 @@ The left hand reaches exactly 45 degrees. Every solution reaching that setting r
 
 The same device has three different minimum memory requirements. To tell a second device which hand movements remain legal, it needs five possible register values if the register updates at whole turns, six values for a fixed tag, or eight for a fixed tag that advances in regular cyclic order at assembly.
 
+For a smaller puzzle with a larger movement penalty, try [one hand at a time](#one-hand-at-a-time). Three shafts suffice. A request for one seventh of a turn needs 31 alternating strokes.
+
 ## A nine-pointer challenge
 
 Use turns as angle units, with positive clockwise. Draw nine circular scales in a row, each marked in 120 ticks. Label them
@@ -97,6 +99,50 @@ The interval is nonempty by the path test. Each bound as a function of $i$ chang
 
 Thus $W$ with the public hand readings is a complete interface for future hand paths. Distinct $W$ values at the same readings have different allowable intervals of left-hand travel with the right hand held fixed. A straight move distinguishes them. No statement here requires every possible hidden realization to follow the chosen internal motion.
 
+### What happens to a space of solutions
+
+Fix the starting load. For **any chosen family of legal hand paths**, clipping gives a continuous selection of full motions, with paths given the uniform topology. Lifting each dial path through its fixed starting reading is continuous. Indeed two uniformly close paths at angular distance less than half a turn stay on the same nearest branch of their difference. The scaled coordinates then vary continuously as well.
+
+Interpolate any lifted motion linearly in the scaled coordinates toward the clipped one with the same hand paths. The starting load stays fixed. Each link bound is convex and the interpolation fixes both hands at every instant. This is a strong deformation retraction onto a copy of the chosen family. In particular the internal choices above one hand path are contractible. The argument allows arbitrary hidden finishes and scores based only on the hands. It need not preserve a hidden travel cap.
+
+**A sharp four-component bound.** Prescribe just the final hand angles and price their two total variations at positive rates $p,q$. Let $u,v$ range over all real displacements to the final readings, allowing integer windings. Minimize
+
+$$
+p|u|+q|v|\qquad\text{subject to}\qquad |W_0+Mu-Nv|\le S .
+$$
+
+A straight path attains each feasible cost. For one minimizing pair all optimal hand paths are monotone in each real coordinate. They form a convex set under pointwise interpolation in the strip. Different winding pairs cannot be joined through paths with fixed final readings. Thus the shortest motion space has one contractible component per minimizing pair.
+
+At most **four** pairs can minimize. Among displacements with both coordinates nonnegative, two feasible pairs have a feasible coordinatewise minimum. The bounds $Mu\le Nv+S-W_0$ and $Nv\le Mu+S+W_0$ are preserved by that operation. Hence only one pair in this quadrant can minimize. Use the coordinatewise maximum for both nonpositive. In either mixed quadrant reducing either absolute value toward zero preserves the strip, which contains zero. Again at most one pair minimizes.
+
+**Pricing every shaft.** The same bound holds for any additional nonnegative prices on the total angular variations of the internal pointers. For a feasible final displacement pair, clip the initial profile to the final intervals above. The least possible absolute displacement of scaled pointer $i$ is
+
+$$
+\max\{0,\ |L_{\rm end}-p_i(0)|-R_i,\ |B_{\rm end}-p_i(0)|-(S-R_i)\}.
+$$
+
+Divide by its scaling gain to obtain actual turns. Clipping attains all those separate minima in **one** final pose. Straight interpolation from the original profile attains all the corresponding travel bounds at once. Each term after taking its positive part is nondecreasing as its endpoint moves farther from the start in a fixed direction, since it is zero initially. Thus within a quadrant reducing both absolute hand displacements whenever feasible cannot increase any hidden price. Only the same four candidate winding pairs need consideration. For a fixed pair the feasible lifted paths are convex, and variation is convex under pointwise interpolation. The optimal subset is consequently convex too.
+
+For sharpness use $M=N=1$, two unit-gain links per arm with limits $\pm1/4$, all pointers initially at noon and both final hands at six. Here $S=1$. All four choices $(\pm1/2,\pm1/2)$ minimize at every pricing above. In each case leave the center fixed and move the two intermediate pointers a quarter turn in the directions of their respective hands.
+
+## One hand at a time
+
+Use just a left hand, a right hand and a common central shaft. The left drives its collar seven times as fast, the right five times as fast. Each slot allows a quarter turn either way. Start with everything at noon. Finish with the left hand **one seventh of a turn clockwise from noon** and the right hand back at noon. One stroke moves one hand while the other stays fixed. The central shaft can follow throughout.
+
+Every pair of readings fits. The whole configuration space is connected. One simultaneous sweep works, yet taking turns requires exactly **31 strokes**. You can even require the central pointer to finish at noon at the same cost.
+
+**A tabletop solution.** Mark half-turn ticks of the left collar every $1/14$ turn on the left hand and half-turn ticks of the right collar every $1/10$ turn on the right. Keep unwrapped tick counts. They may differ by at most one. Move the left hand forward one tick, then make 29 alternating two-tick strokes starting with the right, then one last left tick. Each hand has advanced 30 ticks of its own scale. The left has turned $15/7$ revolutions and the right three. Set the center to the average of the two unwrapped collar angles throughout. It turns exactly 15 times.
+
+**An unbounded family.** For $h\ge2$ take $M=2h+1$, $N=2h-1$ and request a left-hand advance of $1/M$ modulo a turn. Both slots still allow $\pm1/4$. Write $U=M\Delta x$ and $V=N\Delta y$. The path test is $|U-V|\le1/2$. Final values are integers $U=1+Ma$ and $V=Nb$, so they must be equal. The common value has the form
+
+$$
+B=Nh+MN t,\qquad t\in\mathbb Z.
+$$
+
+Indeed $Nh=1+M(h-1)$, and $M,N$ are coprime. Since $h<M/2$, the least absolute value is $Nh$. Hence the shortest total hand travel is $Nh/M+h=2h-1+1/M$ turns.
+
+A one-hand stroke can change its scaled coordinate by at most one, with at most a half in the first and last strokes because the two coordinates start and finish equal. The required total absolute displacement is at least $2Nh$, so at least **$2Nh+1$ strokes** are necessary. The half-step, alternating full steps and final half-step construction attains this bound for every $h$. A coordinated two-hand sweep follows $U=V$ straight to $Nh$. Thus the stroke penalty grows quadratically even when the requested change on the visible dial shrinks.
+
 ## The minimum memory of a handoff
 
 The next player sees both hand angles exactly and may request any future motion. The mechanism can arrive already loaded in **any** legal configuration. An encoder may inspect it at handoff. The receiver must accept exactly the hand paths that can be made from that load. The cost is the number of distinguishable register or tag values in addition to the visible angles. There is no extra observation of internal contacts or winding. A known start in one component can make the task easier.
@@ -169,10 +215,10 @@ Conversely choose $W_B=cW_A$. It lies in B's error range and gives integer $J_B=
 
 ## Checks and a sampling trap
 
-Run `python -B lab/test_rotor_interface.py -v` from the project root. The [seven checks](../lab/test_rotor_interface.py) enumerate lifted angular positions of each arm and join them only at equal center readings. They compare 32 small gain and slot settings to the interval prediction, check the hand witness and all one-tick updates at 14,400 displayed pairs, and test the broad slots and two replacement examples. All passed.
+Run `python -B lab/test_rotor_interface.py -v` from the project root. The [nine checks](../lab/test_rotor_interface.py) enumerate lifted angular positions of each arm and join them only at equal center readings. They compare 32 small gain and slot settings to the interval prediction, check the hand witness and all one-tick updates at 14,400 displayed pairs, and test the broad slots and two replacement examples. Three discretized chains check simultaneous attainment of the individual pointer travel bounds. For $h=2$ through 12 a separate breadth-first search tracks both hands in half-collar ticks and the center in quarters, checking each slot independently. It finds the stated stroke counts. The continuous lower bound comes from the proof above. All tests passed.
 
 A 120-tick grid represents the exact hand solution but reports only **five** fixed tags. At $S=2$, components $j$ and $j+4$ meet at relative angle $(j+2)/16$. With odd $j$ this lies halfway between ticks. The grid misses eight conflicts and finds 56 edges. The five-color sequence 0,1,2,3,4,0,1,3,2,4,0,3,1,2,4,3 works on those sampled readings. At 240 ticks every contact angle occurs. Direct coloring finds 64 edges and needs **six** tags, agreeing with the continuous proof. Keep 120 as a drawing scale if convenient. Treating it as a set of mandatory detents changes the question.
 
 Closed slot stops matter here. With common half-width $h$ on the example, the 5, 6 and 8 memory counts persist for $1/15\le h<1/12$. The exact 45-degree limit and the full-turn equality use $h=1/15$.
 
-The [shared-setting study](interface_prior.md) treats matching maps between stages. Here each arm supplies a circle of actual output angles over a box of pin positions. The [passive sensor work](sensor_bounds.md) separates a fixed label from a scorer's memory. The distinction here arises on a connected motion within one component. The counterexamples concern exact kinematics and declared observations. No physical prototype or human trials were used.
+The [shared-setting study](interface_prior.md) and [station interface theorem](universal_interfaces.md) treat matching maps between stages. Here each arm supplies a circle of actual output angles over a box of pin positions. [Seven or Nine](interface_play.md) varies latched settings between complete sleeve strokes. Here the hands can move during the entire play, starting from a fixed load. The [passive sensor work](sensor_bounds.md) separates a fixed label from a scorer's memory. The distinction here arises on a connected motion within one component. The counterexamples concern exact kinematics and declared observations. No physical prototype or human trials were used.

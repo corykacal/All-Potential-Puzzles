@@ -96,6 +96,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many states does a geared handoff need? | [Two hands and a hidden revolution](rotor_interface.md) · [Tests](../lab/test_rotor_interface.py) |
 | How can equal costs, counts and homology hide an arbitrarily large memory requirement? | [Hidden poses](dock_rank.md) · [Several stops](dock_separator.md) · [Lean bound](../proofs/DockRank.lean) · [Experiment](../lab/dock_rank.py) |
 | Which seven cards show exactly one light when their labels overlap? | [Mirror light](memory_search.md) · [Deck search](../lab/memory_search.py) |
+| How far must one hand travel when both hands could move together? | [One hand at a time](rotor_interface.md#one-hand-at-a-time) · [Checks](../lab/test_rotor_interface.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
