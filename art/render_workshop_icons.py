@@ -160,8 +160,11 @@ def paint_roll(mesh, die):
         # The bridges and landing pads share the highest plane on the track.
         top = max(v.co.z for v in mesh.vertices)
         mesh.materials.append(lacquer("#00c9cb"))
+        mesh.materials.append(material("#101436", .04, .42))
         for face in mesh.polygons:
-            if any(mesh.vertices[k].co.z == top for k in face.vertices):
+            if any(abs(mesh.vertices[k].co.z - (top - .85)) < .001 for k in face.vertices):
+                face.material_index = 2
+            elif any(mesh.vertices[k].co.z == top for k in face.vertices):
                 face.material_index = 1
         return
     # Only the pip wells and their sloping walls lie inside the six planes
@@ -174,16 +177,16 @@ def paint_roll(mesh, die):
 
 
 def paint_tilt(mesh):
-    # Separate the raised maze walls and recessed goal rings from the lanes.
+    # Separate the raised maze walls and recessed circles and flags from the lanes.
     # Read the two extreme upward planes directly from the printed tray.
     planes = [face.center.z for face in mesh.polygons if face.normal.z > .9999]
-    ring, rim = min(planes), max(planes)
+    recess, rim = min(planes), max(planes)
     mesh.materials.append(lacquer("#00c9cb"))
     mesh.materials.append(material("#ffca3b", .13, .34))
     for face in mesh.polygons:
         if face.normal.z > .9999 and abs(face.center.z - rim) < .001:
             face.material_index = 1
-        elif any(abs(mesh.vertices[k].co.z - ring) < .001 for k in face.vertices):
+        elif any(abs(mesh.vertices[k].co.z - recess) < .001 for k in face.vertices):
             face.material_index = 2
 
 
