@@ -119,6 +119,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much simultaneous leakage can a gate tolerate? | [Three checks](gate_margins.md) · [Margin calculator](../lab/gate_margins.py) |
 | How many independent travel limits can four markers force? | [Counter puzzle](resource_dimension.md) · [Exact solver](../lab/merge_prices.py) · [Lean bounds](../proofs/ResourceDimension.lean) |
 | What changes if a puzzle has no common reference play? | [Unmarked diagrams](bare_diagrams.md) · [Exact order census](../lab/test_bare_diagrams.py) |
+| Can adding a shared solution save an entire budget axis? | [Twelve settings](axis_gap.md) · [Generate both games](../lab/fork_gap.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
