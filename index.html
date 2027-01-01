@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Design a mechanical puzzle in your browser. Adjust the challenge, inspect the 3D parts and export printable STL or 3MF files. Free and open source.">
+  <title>Puzzle Workshop · All Potential Puzzles</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23136d61'/%3E%3Cpath d='M5 10 16 4 27 10 16 16Z' fill='%23ffbf57'/%3E%3Cpath d='M5 12 15 18V29L5 23ZM17 18 27 12V23L17 29Z' fill='%23fcfcf0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="workshop.css">
+  <script defer src="geometry.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="ferry.js"></script>
+  <script defer src="sliders.js"></script>
+  <script defer src="dials.js"></script>
+  <script defer src="breakwater.js"></script>
+  <script defer src="blocks.js"></script>
+  <script defer src="three-mf.js"></script>
+  <script defer src="viewer.js"></script>
+  <script defer src="workshop.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.5" d="M8 8h.1m3.9 4h.1m3.9 4h.1"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m10 14 4-4m-4-2 3-3a4.24 4.24 0 1 1 6 6l-3 3m-2 2-3 3a4.24 4.24 0 0 1-6-6l3-3"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+</svg>
+<header>
+  <div class="wrap head">
+    <div class="brand"><svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#e49a2f" d="M1 10 20 0l19 10-19 10z"/><path fill="#168477" d="M1 13 19 23v18L1 31z"/><path fill="#1b464a" d="M21 23 39 13v18L21 41z"/></svg>
+      <div><span>All Potential Puzzles</span><h1>Puzzle Workshop</h1></div>
+    </div>
+    <div class="tools">
+      <button id="copy"><svg><use href="#link"/></svg>Copy link</button>
+      <a href="https://github.com/corykacal/All-Potential-Puzzles" class="source">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <nav id="families" aria-label="Puzzle family"></nav>
+  <div class="workbench">
+    <section id="preview" aria-label="3D model">
+      <div class="stage">
+        <div id="views" class="switch" role="group" aria-label="Preview">
+          <button data-val="assembled">Assembled</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button>
+        </div>
+        <canvas id="scene" aria-label="3D puzzle preview. Drag to orbit, scroll or pinch to zoom."></canvas>
+        <div id="viewTools">
+          <button id="resetView" title="Reset view" aria-label="Reset view"><svg><use href="#home"/></svg></button>
+          <button id="top" title="Top view" aria-label="Top view"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16m-8-8v16"/></svg></button>
+          <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
+        </div>
+        <span class="hint">Drag to rotate · Scroll or pinch to zoom</span>
+        <div id="wait" role="status">Building your puzzle…</div>
+      </div>
+      <div id="stats" aria-live="polite"></div>
+    </section>
+    <aside>
+      <div class="line"><h2>Design</h2><button id="defaults" class="text">Reset</button></div>
+      <div id="mode" class="switch" role="group" aria-label="Mode"><button data-val="basic">Basic</button><button data-val="expert">Expert</button></div>
+      <div class="label" id="levelLabel">Difficulty</div>
+      <div id="level" class="options" role="group" aria-labelledby="levelLabel">
+        <button data-val="0">Easy</button><button data-val="1">Medium</button><button data-val="2">Hard</button>
+      </div>
+      <div class="label" id="sizeLabel">Puzzle size</div>
+      <div id="size" class="options" role="group" aria-labelledby="sizeLabel">
+        <button data-val="0">Small</button><button data-val="1">Medium</button><button data-val="2">Large</button>
+      </div>
+      <div class="seed">
+        <label>Seed<input id="seed" type="number" min="0" max="999999" value="42" inputmode="numeric"></label>
+        <button id="shuffle"><svg><use href="#dice"/></svg>New puzzle</button>
+      </div>
+      <div id="expert" hidden><div id="fields"></div><small>Expert values override the basic presets. Switching back to Basic restores preset values.</small></div>
+      <div role="alert" id="error" hidden></div>
+      <div class="export">
+        <div class="line"><label for="parts">Print files</label><span id="dimensions"></span></div>
+        <div class="line"><select id="parts"></select><select id="format" aria-label="Print format"><option>STL</option><option>3MF</option></select></div>
+        <button id="download" class="primary"><svg><use href="#arrow"/></svg><span>Download STL</span></button>
+        <small id="exportNote"></small>
+      </div>
+    </aside>
+    <section class="instructions" aria-label="Puzzle guide">
+      <h2 id="playTitle">How to play</h2>
+      <div id="guide">
+        <p id="rules"></p><div id="diagrams"></div>
+      </div>
+      <details open><summary>Printing &amp; assembly</summary><p id="print"></p>
+        <p class="note">Digital prototype. Print at 100% in millimeters and check your slicer’s first layer, supports and fit. Physical tolerances haven’t been tested.</p>
+      </details>
+      <details id="spoiler"><summary>Show solution</summary><pre id="answer"></pre></details>
+      <div class="tools">
+        <button id="guideFile">Save guide</button>
+        <button id="save">Save recipe</button>
+        <button id="load">Open recipe</button>
+        <input id="recipe" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="wrap"><span>Difficulty reflects the solver’s results. Human difficulty can vary.</span>
+  <a href="https://github.com/corykacal/All-Potential-Puzzles/tree/main/docs">Open source · MIT ↗</a>
+</footer>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
