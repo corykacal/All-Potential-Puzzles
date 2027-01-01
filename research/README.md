@@ -272,6 +272,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a local link rule out every pose dimension? | [Sphere folds and the four-dimensional cone test](cone_fold.md) |
 | Can an extra dimension defeat the doubled link obstruction? | [Five pose dimensions are optimal for the cone over a spherical shell](shell_lift.md) |
 | Which four-dimensional cones allow every departure? | [A complete test and a sharp dimension bound for any number of cavities](many_shells.md) |
+| Can we add a cavity without disconnecting wall poses? | [Join caps and control each wall preimage](shell_prior.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
