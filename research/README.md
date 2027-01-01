@@ -290,6 +290,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a single loose part follow every path on a closed surface? | [One mover for all orientable surfaces and the projective plane](surface_body.md) |
 | Can one mover also handle every nonorientable surface? | [All crosscap numbers and a sharp family cost with a contraction](surface_twist.md) |
 | How much geometry does one loose mover need? | [Counting pieces and comparing with linkages](surface_prior.md) |
+| Is the tenth-root size bound attainable? | [Five simultaneous grids give a sharp count on bordered surfaces](surface_mesh.md) |
 | What does the last mover buy near a boundary? | [Optimal counts for surfaces and their products](surface_limit.md) |
 | When does every path lift with a continuous standard setup? | [The section theorem and a physical realization](section_links.md) |
 | How much room does a continuous family of solutions need? | [Sharp dimensions and hidden topology at fixed history](section_extension.md) |
