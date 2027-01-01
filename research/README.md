@@ -275,6 +275,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What is the exact solution count between tower sizes? | [Integer budget theorem](tower_prior.md) · [Rational certificate](tower_prior.md#reproducible-certificate) |
 | How far do four orders on flags reduce the cost? | [Eleven travel limits](universal_layers.md) · [Constructor](../lab/universal_layers.py) |
 | How few stages and readings force torsion? | [Three rows](third_row.md) · [Checker](../lab/third_row.py) |
+| Which edge signatures can give order four? | [Circuit reduction](third_row.md#excluding-order-four-below-the-claimed-counts) · [Lean](../proofs/TorsionCircuit.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

@@ -13,6 +13,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TorsionCircuit': ('killed_even', 'odd_or_zero', 'coefficient', 'witness', 'four_iff', 'no_free',
+                       'charge_range', 'range', 'shape', 'single_bit', 'triple_iff', 'common_tag',
+                       'circuit_iff', 'elementary', 'four_occurrences'),
     'RoofGates': ('retreat_nonneg', 'accounting', 'direct', 'via', 'refinement',
                   'fee_nonneg', 'visit_cost', 'total_mono', 'ordered_lower', 'ideal_heights',
                   'lift_zero', 'fixed_progress', 'local_price', 'simultaneous', 'pays',
