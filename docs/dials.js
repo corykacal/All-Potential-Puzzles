@@ -101,10 +101,69 @@
     if (!path) throw Error("The search reached its state limit. Reduce the disc count or turn pairs.");
     return path;
   }
+  // Collapse free radial motion. A tuple of spokes can visit every point
+  // of their common interval. A single disc can change spokes precisely
+  // when their joining bend is in that interval. Simultaneous rotations
+  // can be made one at a time at the same radius, charging one per disc.
+  // Thus ordinary BFS here minimizes disc turns, independently of the
+  // unit-crossing search above. At most 11^6 tuples fit the editor limits.
+  function minimumTurns(tracks) {
+    let total=1;
+    const stride=tracks.map(({ticks})=>{
+      const step=total;
+      total*=ticks.length;
+      return step;
+    });
+    const seen=new Uint8Array(total), queue=new Uint32Array(total), pos=[];
+    let head=0,tail=1,turns=0;
+    seen[0]=1;
+    while (head<tail) {
+      const end=tail;
+      while (head<end) {
+        const id=queue[head++];
+        if (id===total-1) return turns;
+        let lo=0, hi=Infinity;
+        for (let i=0;i<tracks.length;i++) {
+          const {levels,ticks}=tracks[i];
+          const j=pos[i]=Math.floor(id/stride[i])%ticks.length;
+          lo=Math.max(lo,Math.min(levels[j],levels[j+1]));
+          hi=Math.min(hi,Math.max(levels[j],levels[j+1]));
+        }
+        for (let i=0;i<tracks.length;i++) {
+          const {levels,ticks}=tracks[i], j=pos[i];
+          for (let d=-1;d<=1;d+=2) {
+            if (j+d<0 || j+d>=ticks.length) continue;
+            const bend=levels[Math.max(j,j+d)], next=id+d*stride[i];
+            if (bend<lo || bend>hi || seen[next]) continue;
+            seen[next]=1;
+            queue[tail++]=next;
+          }
+        }
+      }
+      turns++;
+    }
+    throw Error("No route through the spoke intervals.");
+  }
+
+  // Hold disc count, radial span and bends per disc fixed. Progressively
+  // nest the return bands: separate, one inside another, two inside one,
+  // then all three nested. This forces revisits of other discs' bends.
+  // Original recipes use at most 96 random candidates. Append four
+  // constructed ones so their random sequence and layout remain intact.
+  const bands=[
+    [[2,1],[4,3],[6,5]], [[4,1],[3,2],[6,5]],
+    [[6,1],[3,2],[5,4]], [[6,1],[5,2],[4,3]]
+  ];
+  const randomCount=96, fullCount=randomCount+bands.length;
+  const calibrated=(discs,pairs,levels)=>discs===3 && pairs===3 && levels===7;
   function sampler(discs,pairs,levels,seed,nested=false) {
     const pick=random(seed);
     const pool=nested?null:profiles(levels,pairs);
-    return ()=>G.range(discs).map(i=>{
+    let sample=0;
+    return ()=>{
+      const tier=sample++-randomCount;
+      const fixed=tier>=0 && calibrated(discs,pairs,levels)?bands[tier].slice():null;
+      return G.range(discs).map(i=>{
       const ticks=[0];
       // Preserve the original draw order for one to three turn pairs.
       // Denser tracks distribute spare ticks over 30-degree turns, leaving
@@ -118,8 +177,13 @@
         for (const span of spans) ticks.push(ticks.at(-1)+span);
       }
       if (nested) return {ticks,levels:[0,...G.range(pairs).flatMap(()=>[levels-i-1,i+1]),levels]};
+      if (fixed) {
+        const [band]=fixed.splice(pick(fixed.length),1);
+        return {ticks,levels:[0,...G.range(pairs).flatMap(()=>band),levels]};
+      }
       return {ticks,levels:pool(i,pick)};
-    });
+      });
+    };
   }
   // Count edges per radial band without searching the joint graph.
   // A solution must cross each band at least as often as every disc.
@@ -133,7 +197,7 @@
       return {pairs:{min:1,max:maxPairs},levels:{min:2*discs+1,max:13}};
     }
     if (![pairs,levels,samples].every(Number.isInteger) ||
-        pairs<1 || pairs>5 || levels<5 || levels>13 || samples<1 || samples>96) return {};
+        pairs<1 || pairs>5 || levels<5 || levels>13 || samples<1 || samples>fullCount) return {};
     const draw=sampler(discs,pairs,levels,seed);
     let low=Infinity, high=0;
     const sum=a=>a.reduce((s,x)=>s+x,0);
@@ -184,7 +248,7 @@
     const {profile,discs,pairs,levels,samples=24}=params;
     if (profile!=="Generated" || ![discs,pairs,levels,samples,seed].every(Number.isInteger) ||
         discs<2 || discs>6 || pairs<1 || pairs>5 || levels<5 || levels>13 ||
-        samples<1 || samples>96 || seed<0 || seed>999999) return [];
+        samples<1 || samples>fullCount || seed<0 || seed>999999) return [];
     return batch(params,seed).counts.filter(n=>n<=runLimit);
   }
   function design(params,level,seed) {
@@ -208,6 +272,10 @@
     const {candidates,counts}=batch(params,seed);
     if (!candidates.length) throw Error("No track search finished within the state limit. Try fewer discs or turn pairs, or another seed.");
     const matches=candidates.filter(({path})=>path.length-1>=minimum && path.length-1<=maximum);
+    if (calibrated(discs,pairs,levels) && samples===fullCount) {
+      const preset=candidates[randomCount+level];
+      if (matches.includes(preset)) return preset;
+    }
     if (!matches.length) {
       throw Error("No sampled solution fits the crossing range. This batch found "+counts.join(", ")+". Change the range, sample count or seed.");
     }
@@ -366,10 +434,10 @@
     const steps=turns.map(({changes,sign,count},i)=>
       (i+1)+". "+[...changes,(sign>0?"out ":"in ")+count].join(", ")).join("\n");
     return {steps:"Keep the pin on the same ray. Turn each listed disc as viewed from above. CW means clockwise, CCW counterclockwise. Move the pin the stated number of "+pitch+" mm intervals. Continue past the rim on the final move.\n\n"+steps,
-      runs:turns.length,walkthrough,startText,winText};
+      runs:turns.length,rotations:turns.reduce((n,t)=>n+t.changes.length,0),walkthrough,startText,winText};
   }
   engines.dials={
-    title:"Dials", subtitle:"Synchronized tracks", solve, limits, distances,
+    title:"Dials", subtitle:"Synchronized tracks", solve, minimumTurns, limits, distances,
     // The Research Kit converts these tracks to sliding cards. Preserve
     // that hardware's original limits on its combined field list.
     get fields() {
@@ -381,7 +449,7 @@
     generationFields:[["profile","Track design",["Generated","Nested","Research 57"]],
       ["discs","Disc count",2,6],["pairs","Turn pairs per disc",1,5],
       ["levels","Radial intervals",5,13],["minimum","Minimum crossings",7,runLimit],
-      ["maximum","Maximum crossings",7,runLimit],["samples","Candidate layouts",1,96]],
+      ["maximum","Maximum crossings",7,runLimit],["samples","Candidate layouts",1,fullCount]],
     printFields:[["pitch","Level pitch (mm)",6,9,0.2],
       ["thickness","Disc thickness (mm)",2,4,0.2],["diameter","Pin diameter (mm)",3,3.8,0.2],
       ["gap","Pin clearance per side (mm)",0.2,0.5,0.05],["play","Axle clearance per side (mm)",0.15,0.4,0.05]],
@@ -391,13 +459,9 @@
       return profile==="Nested"?filters:[];
     },
     defaults(level,size) {
-      // Five passes per nested disc force 625 radial runs and 937
-      // crossings. The seed still varies the angles of the four tracks.
-      const expert=level===3;
-      const layout=expert?{profile:"Nested",discs:4,pairs:2,levels:9}:
-        {profile:"Generated",discs:level?3:2,pairs:level+1,levels:5};
-      return {...layout,minimum:7,maximum:runLimit,samples:24,
-        pitch:[6,6.8,expert?9:8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2};
+      return {profile:"Generated",discs:3,pairs:3,levels:7,
+        minimum:7,maximum:runLimit,samples:fullCount,
+        pitch:[6,6.8,8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2};
     },
     build(params,level,seed) {
       const {tracks,path,notice=""}=design(params,level,seed);
@@ -414,10 +478,14 @@
       parts.push(G.part("Spindle",G.peg(14,axle,foot,height),dark,[0,0,height/2]),
         G.part("Pin",G.peg(6,diameter/2,cap,pinLength),colors[0],
           [0,start,foot+stack+cap-pinLength/2],0,true));
-      const {steps,runs,walkthrough,startText,winText}=directions(tracks,path,pitch,parts);
+      const {steps,runs,rotations,walkthrough,startText,winText}=directions(tracks,path,pitch,parts);
+      const value=minimumTurns(tracks);
+      const scoring="One turn moves one disc to the next spoke. Moving the pin costs no turns. A crossing is one radial interval. "+
+        (value===rotations?"":"The fewest-crossing route shown uses "+rotations+" turns. ");
       const fixed=profile==="Research 57"?"The reference fixes three discs, three turn pairs and five intervals. Only the print dimensions vary. ":"";
       return {parts,layout:{tracks},metric:[path.length-1,"crossings"],secondary:[runs,"radial runs"],
-        rules:fixed+notice+"Keep all discs flat on the spindle. Turn each disc by its rounded tab and slide the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. Each full radial interval counts once. Turning is free.",
+        difficulty:{value,unit:"turns",metric:"Shortest solution"},
+        rules:fixed+notice+"Keep all discs flat on the spindle. Turn each disc by its rounded tab and slide the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. "+scoring.trim(),
         print:"Print flat, with both pegs on their wide ends. Stack the discs on the spindle, bed faces down. Put A with one edge notch on top. Each disc below has one more notch. Align the closed inner slot ends. Insert the pin there from above through all layers. This loose prototype relies on hand guidance.",
         solution:steps,path,walkthrough,startText,winText};
     }
