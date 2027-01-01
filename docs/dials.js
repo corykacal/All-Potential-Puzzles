@@ -390,9 +390,15 @@
       if (profile==="Research 57") return ["discs","pairs","levels",...filters];
       return profile==="Nested"?filters:[];
     },
-    defaults:(level,size)=>({profile:"Generated",discs:level?3:2,pairs:level+1,levels:5,
-      minimum:7,maximum:runLimit,samples:24,
-      pitch:[6,6.8,8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2}),
+    defaults(level,size) {
+      // Five passes per nested disc force 625 radial runs and 937
+      // crossings. The seed still varies the angles of the four tracks.
+      const expert=level===3;
+      const layout=expert?{profile:"Nested",discs:4,pairs:2,levels:9}:
+        {profile:"Generated",discs:level?3:2,pairs:level+1,levels:5};
+      return {...layout,minimum:7,maximum:runLimit,samples:24,
+        pitch:[6,6.8,expert?9:8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2};
+    },
     build(params,level,seed) {
       const {tracks,path,notice=""}=design(params,level,seed);
       const {profile,pitch,thickness,diameter,gap,play}=params;
