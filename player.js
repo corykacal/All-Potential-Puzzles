@@ -10,6 +10,20 @@
     return "#"+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*1.2+15))
       .toString(16).padStart(2,"0")).join("");
   }
+  function lightCheck(frame) {
+    const box=$("lightCheck");
+    box.hidden=!frame.layer;
+    if (box.hidden) return;
+    [frame.layer,frame.through].forEach((mask,index)=>{
+      const canvas=box.children[index].querySelector("canvas");
+      const ctx=canvas.getContext("2d"), n=Math.sqrt(mask.length), pitch=canvas.width/(n+1);
+      ctx.fillStyle=index?"#102440":"#326699";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle=index?"#ffdc64":"#ffffff";
+      for (let j=0;j<mask.length;j++) if (mask[j]==="1")
+        ctx.fillRect((j%n+.72)*pitch,(Math.floor(j/n)+.72)*pitch,.56*pitch,.56*pitch);
+    });
+  }
   class Player {
     constructor(viewer) {
       this.viewer=viewer;
@@ -94,6 +108,10 @@
     draw() {
       const i=Math.ceil(this.cursor), t=this.cursor-i+1;
       const frame=this.steps[i], prior=this.steps[Math.max(0,i-1)];
+      if (this.family==="blackout" && this.lastMask!==frame) {
+        this.lastMask=frame;
+        lightCheck(frame);
+      }
       const parts=PuzzleMotion.pose(this.result,i,t);
       this.viewer.set(parts.map((p,j)=>{
         const mesh=G.assemble(p);

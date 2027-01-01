@@ -56,6 +56,9 @@ button,.source{
 #families [data-icon=roll]::before,#caption[data-icon=roll]::before{
   background:url("roll.png") center/contain no-repeat;
 }
+#families [data-icon=blackout]::before,#caption[data-icon=blackout]::before{
+  background:url("blackout.png") center/contain no-repeat;
+}
 
 .brand::before,aside h2::before,#copy::before,.source::after,footer a::after,
 #viewTools button::before,#previous::before,#next::after,#play::before,
@@ -168,6 +171,9 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 #walkControls #play{min-width:75px}
 #timeline{order:10;flex:1 0 100%;width:100%;margin:2px 0;accent-color:var(--blue);cursor:pointer}
 #instruction{font-size:14px;line-height:1.45;color:var(--ink)}
+#lightCheck{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+#lightCheck figure{display:flex;align-items:center;gap:9px;flex:1 1 122px;color:var(--blue);font-size:13px;font-weight:700}
+#lightCheck canvas{width:clamp(64px,12vw,86px);border:1px solid var(--edge)}
 #walk #handoffs{margin-top:10px;padding:9px 0 0;font-size:14px}
 #handoffs p{margin:5px 0 9px}
 #handoffs div{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
@@ -319,6 +325,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
 @media(max-width:860px){
   #families:has(> :nth-child(7)){grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
   #families:has(> :nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  #families:has(> :nth-child(10)){grid-template-columns:repeat(5,minmax(0,1fr))}
   #families strong{font-size:13px}
 }
 @media(min-width:601px) and (max-width:860px){
@@ -371,6 +378,9 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #walkControls #progress{order:-1;flex-basis:100%}
   #walkControls button{flex:1;white-space:nowrap}
   #views button{padding-inline:6px}
+}
+@media(max-width:430px){
+  #families:has(> :nth-child(10)) strong{font-size:clamp(9px,2.75vw,12px);letter-spacing:-.025em}
 }
 @media print{
   header,.instructions .tools,aside,#preview,#families,#spoiler,footer.wrap,#toast{display:none!important}

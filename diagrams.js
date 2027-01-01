@@ -9,6 +9,55 @@
   function board(n,contents,label) {
     return '<svg class="board" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="-.39 -.39 '+(n+.78)+' '+(n+.78)+'" aria-label="'+label+'">'+contents+'</svg>';
   }
+  function blackout(r) {
+    const {masks}=r.layout, n=r.recipe.params.side, count=masks.length;
+    const navy="#17344f", blue="#336386", white="#ffffff", green="#105d54";
+    const line=(pts,color,width=.09)=>'<polyline points="'+pts.join(" ")+'" stroke="'+color+'" stroke-width="'+width+'" fill="none"/>';
+    // Show every opening, including those in the fixed tray. The interrupted
+    // rim identifies the finger grips even on monochrome paper.
+    const centers=count===3?[[1.4,3],[4.6,1.12],[4.6,4.38]]:
+      count===4?[[1.4,1.12],[4.6,1.12],[1.4,4.38],[4.6,4.38]]:
+      [[3,3],[.85,.85],[5.15,.85],[.85,5.15],[5.15,5.15]];
+    const side=count===5?1.78:2.38, pitch=side/(n+1);
+    let pieces="";
+    masks.forEach((mask,i)=>{
+      const x=centers[i][0]-side/2, y=centers[i][1]-side/2;
+      if (!i) for (const sign of [-1,1]) {
+        const edge=centers[i][1]+sign*(side/2+.14), grip=centers[i][1]+sign*side/6;
+        pieces+=line([[x-.14,grip],[x-.14,edge],[x+side+.14,edge],[x+side+.14,grip]],navy,.12);
+      }
+      pieces+=rect(x,y,side,side,i?blue:navy,.03);
+      let holes=0;
+      for (let j=0;j<n*n;j++) if (mask[j]==="1") {
+        pieces+=rect(x+(j%n+.72)*pitch,y+(Math.floor(j/n)+.72)*pitch,.56*pitch,.56*pitch,white,0);
+        holes++;
+      }
+      if (i) pieces+=count===5?text(x<3?2.19:3.81,centers[i][1],holes,navy):
+        text(centers[i][0],y+side+.34,holes,navy);
+    });
+    // A cut through one column illustrates the sightline, without drawing
+    // any particular winning orientation or revealing the solution.
+    let check="";
+    for (const blocked of [false,true]) {
+      const x=blocked?4.58:1.42, stop=Math.floor(count/2), dy=2.8/count;
+      const color=blocked?green:navy, bottom=blocked?1.04+stop*dy:4.47;
+      check+=rect(x-1.48,0,2.96,6,blocked?"#e4f4ed":"#eff3f8");
+      for (let j=0;j<count;j++) {
+        const y=1.04+j*dy, h=dy-.07, fill=j===count-1?navy:blue;
+        if (blocked && j===stop) check+=rect(x-1.23,y,2.46,h,fill,.03);
+        else for (const a of [-1.23,.34]) check+=rect(x+a,y,.89,h,fill,.03);
+      }
+      check+=line([[x,.24],[x,bottom]],navy,.095)+
+        line([[x-.19,bottom-.22],[x,bottom],[x+.19,bottom-.22]],navy,.095);
+      if (blocked) check+=line([[x-.33,4.86],[x-.10,5.08],[x+.35,4.60]],color,.14);
+      else for (const d of [-1,1]) check+=line([[x-.24,4.84-d*.24],[x+.24,4.84+d*.24]],color,.12);
+      check+=text(x,5.54,blocked?"Blocked":"Open",color);
+    }
+    const start="The tray has a rim. Numbers count the holes in each loose plate.";
+    const win="Side view of one hole. Block every straight path through the stack.";
+    return [{svg:board(6,pieces,start),caption:"Start · "+start},
+      {svg:board(6,check,"Open on the left, blocked on the right. "+win),caption:"Win · "+win}];
+  }
   // See the die from the near edge of the board. North faces away, so
   // the visible front has the opposite count. Project each pip in its face.
   function roll([east,north,up],tile,i) {
@@ -161,15 +210,16 @@
     return [draw(start),draw(goal)];
   }
   globalThis.PuzzleDiagrams=(r,container)=>{
-    if (r.recipe.family==="roll") {
+    if (r.recipe.family==="roll" || r.recipe.family==="blackout") {
       container.replaceChildren();
-      [r.layout.start,r.layout.goal].forEach((state,i)=>{
-        const {svg,caption}=roll(state,r.walkthrough.at(i?-1:0).parts[1],i);
+      const examples=r.recipe.family==="blackout"?blackout(r):
+        [r.layout.start,r.layout.goal].map((state,i)=>roll(state,r.walkthrough.at(i?-1:0).parts[1],i));
+      for (const {svg,caption} of examples) {
         const f=document.createElement("figure"), label=document.createElement("figcaption");
         f.innerHTML=svg;
         label.textContent=caption;
         f.append(label); container.append(f);
-      });
+      }
       return;
     }
     const diagrams={sliders:slider,breakwater:water,ferry}[r.recipe.family]?.(r);

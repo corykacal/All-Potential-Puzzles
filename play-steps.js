@@ -65,6 +65,12 @@
       case "ferry": return ferry(form,params);
       case "breakwater": return breakwater(params);
       case "toggles": return toggles(params.rule);
+      case "blackout": return [
+        "Empty the tray. Set out all "+(params.count-1)+" loose plates.",
+        "Turn the plates or flip them over. Stack them flat in the tray in any order.",
+        "Hold the stack against a bright background. Look straight through the holes.",
+        "Win when no hole goes all the way through. If you see a clear opening, try another turn or flip."
+      ];
       case "roll": return [
         result.startText,
         "Tip the die over one edge to the next square. Cross only where a narrow bridge joins the squares.",

@@ -78,7 +78,7 @@
     return [x+r,y,"m",x+r,y+k,x+k,y+r,x,y+r,"c",x-k,y+r,x-r,y+k,x-r,y,"c",
       x-r,y-k,x-k,y-r,x,y-r,"c",x+k,y-r,x+r,y-k,x+r,y,"c"].map(v=>typeof v==="number"?num(v):v).join(" ");
   }
-  function draw(svg,out,text,x,y,size,interchangeable) {
+  function draw(svg,out,text,x,y,size,interchangeable,cellLabels) {
     const [u,v,w]=svg.getAttribute("viewBox").split(/\s+/).map(Number), s=size/w;
     out("q",num(s),0,0,num(s),num(x-u*s),num(y-v*s),"cm");
     for (const element of svg.children) {
@@ -100,7 +100,7 @@
         }
         case "text": {
           if (interchangeable) continue;
-          const f=Math.min(n("font-size"),.58/element.textContent.length);
+          const f=cellLabels?Math.min(n("font-size"),.58/element.textContent.length):n("font-size");
           text(element.textContent,n("x"),n("y")+.34*f,f,true,fill,true);
           continue;
         }
@@ -132,10 +132,15 @@
     const boards=svgs.length===2 || ruleSet || images.length===2;
     const posts=family==="breakwater" && form==="posts";
     if (posts && svgs.length!==2) throw Error("Breakwater needs both Start and Win diagrams. Regenerate the challenge sheet.");
+    if (family==="blackout" && svgs.length!==2) throw Error("Blackout needs the tray and sightline diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();
     if (family==="sliders" || family==="ferry") rules=rules.replaceAll("gold key","key");
     const steps=globalThis.playSteps?.(r)||[rules];
     const starts=[r.startText.replaceAll("gold key","key"),r.winText];
+    if (family==="blackout") {
+      starts[0]=svgs[0].getAttribute("aria-label");
+      starts[1]="Look straight through each hole. The stack wins only when every path is blocked.";
+    }
     if (family==="roll") {
       starts[0]="One notch on the left. Front is the face toward you.";
       starts[1]="Three notches on the right. Check both faces without turning the board.";
@@ -251,7 +256,7 @@
             const nearTop=row?on:!on;
             out(rgb(ink),circle(x,base+h*(nearTop ? .19 : .79),8),"f");
           }
-        } else draw(svgs[i],out,text,center-size/2,y,size,posts);
+        } else draw(svgs[i],out,text,center-size/2,y,size,posts,family!=="blackout");
         if (posts) {
           out(rgb(ink,true),2,"w",center-6,y-7,"m",center,y,"l",center+6,y-7,"l S");
         }
