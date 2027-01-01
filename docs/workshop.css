@@ -45,6 +45,9 @@ button,.source{
 [data-icon=posts],#versions [data-val=posts]{--iy:100%}
 [data-icon=switches],#versions [data-val=switches]{--ix:25%;--iy:100%}
 [data-icon=lid],#versions [data-val=lid]{--ix:50%;--iy:100%}
+#families [data-icon=lid]::before,#caption[data-icon=lid]::before{
+  background:url("canopy.png") center/contain no-repeat;
+}
 [data-icon=blocks]{--ix:75%;--iy:100%}
 [data-icon=relay]{--ix:100%;--iy:100%}
 #families [data-icon=comb]::before,#caption[data-icon=comb]::before{
@@ -183,6 +186,10 @@ aside>.line:first-child{margin:0 calc(4px - var(--pad))}
   font:700 13px/1.4 var(--mono);font-variant-numeric:tabular-nums;
 }
 #scoreNote:empty{display:none}
+#pdf{width:100%;color:var(--blue);font-weight:700}
+#kitNote{margin:6px 0 12px;line-height:1.4}
+#kitNote a{display:inline-block;text-decoration:underline}
+#scoreNote{overflow-wrap:anywhere}
 #ruleLabel{margin:11px 0 5px;font-size:13px;font-weight:700}
 #ruleChoice{align-items:stretch}
 #ruleChoice button{font-size:13px;overflow-wrap:anywhere}

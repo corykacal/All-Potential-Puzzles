@@ -37,6 +37,7 @@
       this.steps=result.walkthrough;
       this.last=this.steps.length-1;
       const frames=[this.steps[0].parts,this.steps.at(-1).parts];
+      if (this.family==="comb") frames.push(PuzzleLab.engines.comb.frameParts(result));
       if (this.family==="ferry") frames.push(this.steps[1].parts);
       if (["breakwater","ferry"].includes(this.family))
         frames.push(PuzzleMotion.pose(result,1,.5));
@@ -62,6 +63,7 @@
     }
     duration(i) {
       if (this.steps[i]?.duration) return this.steps[i].duration;
+      if (this.family==="comb" || this.family==="toggles") return 1300;
       if (this.steps[i]?.escape) return i===this.last?1450:650;
       if (this.family==="breakwater") return 2100;
       if (this.family==="blocks") return 1150;

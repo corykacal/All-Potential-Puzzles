@@ -35,6 +35,9 @@
   <script defer src="relay-motion.js"></script>
   <script defer src="relay-token.js"></script>
   <script defer src="relay.js"></script>
+  <script defer src="comb.js"></script>
+  <script defer src="toggles.js"></script>
+  <script defer src="challenge-pdf.js"></script>
   <script defer src="three-mf.js"></script>
   <script defer src="viewer.js"></script>
   <script defer src="player.js"></script>
@@ -75,7 +78,7 @@
           <span class="hint">Drag to rotate · Scroll to zoom</span>
           <div id="extras" role="group" aria-label="Part views">
             <button data-val="reassemble" hidden>Reassemble</button>
-            <button data-val="guide" hidden>Empty tray</button><button data-val="fit" hidden>Check fit</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
+            <button data-val="fit" hidden>Check fit</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
           </div>
         </div>
         <div id="wait" role="status">Building your puzzle…</div>
@@ -103,7 +106,12 @@
       <div id="level" class="options" role="group" aria-labelledby="levelLabel">
         <button data-val="0">Easy</button><button data-val="1">Medium</button><button data-val="2">Hard</button><button data-val="3">Expert</button>
       </div>
+      <div id="ruleLabel" hidden>Transfer rule</div>
+      <div id="ruleChoice" class="options" role="group" aria-labelledby="ruleLabel" hidden>
+        <button data-val="Open">Open</button><button data-val="Restricted">Restricted</button>
+      </div>
       <div class="line" id="designInfo"><small id="presetInfo"></small><button class="text" id="pieceCount" hidden>Change pieces</button></div>
+      <small id="scoreNote" aria-live="polite"></small>
       <div class="seed">
         <label id="seedField" hidden>Seed<input id="seed" type="number" min="0" max="999999" value="42" inputmode="numeric" required></label>
         <button id="shuffle">New puzzle</button>
@@ -123,13 +131,15 @@
         <small id="sizeNote"></small>
         <div id="printFields"></div>
         <div class="line"><label for="labelChoice">Engraving</label>
-          <select id="labelChoice"><option value="name">Name + guide</option><option value="specs">Add seed &amp; settings</option><option value="none">None</option></select>
+          <select id="labelChoice"><option value="name">Underside label</option><option value="specs">Add settings</option><option value="none">None</option></select>
         </div>
         <button id="printReset" class="text">Reset print settings</button>
       </details>
       <div role="alert" id="error" hidden></div>
       <button id="recover" hidden>Find a working setup</button>
       <div class="export">
+        <button id="pdf" type="button">Download challenge PDF</button>
+        <small id="kitNote"></small>
         <div class="line"><label for="parts">Print files</label><span id="dimensions"></span></div>
         <div class="line"><select id="parts"></select><select id="format" aria-label="Print format"><option>STL</option><option>3MF</option></select></div>
         <button id="download" class="primary"><span>Download STL</span></button>
@@ -155,7 +165,7 @@
     </section>
   </div>
 </main>
-<footer class="wrap"><span>Difficulty sets a starting design. Actual moves and human difficulty vary by seed.</span>
+<footer class="wrap"><span>Compare solver counts at the same seed. Human difficulty varies.</span>
   <a href="https://github.com/corykacal/All-Potential-Puzzles/tree/main/docs">Open source · MIT</a>
 </footer>
 <div id="toast" role="status" hidden></div>

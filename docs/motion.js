@@ -95,6 +95,8 @@
     const before=walkthrough[step-1].parts;
     if (t<=0) return before;
     if (result.assembly) return DialAssembly.pose(result,step,t);
+    if (recipe.family==="comb" || recipe.family==="toggles")
+      return PuzzleLab.engines[recipe.family].pose(result,step,t);
     if (recipe.family==="dials") return dials(before,after,t);
     if (recipe.family==="relay") return RelayMotion.pose(result,step,t);
     if (recipe.family==="breakwater" && !walkthrough[step].escape) return breakwater(before,after,t);
