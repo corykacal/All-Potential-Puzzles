@@ -96,6 +96,8 @@ assert p.degree() == 2 and ending().degree() is None
 
 Run **python -B lab/test_delay_colors.py**. The [independent enumeration](../lab/test_delay_colors.py) tries all 470,322 labeled binary permutation machines through five slots with start fixed to zero, including every coloring. For the 128 binary answer tables through length two, the histogram of minima is
 
+The [worst-case theorem](slot_peak.md) computes the maximum over all tables at any horizon when the number of colors equals the alphabet size. For self-inverse buttons use the [flip compiler](flip_colors.md).
+
 | Total slots | 1 | 2 | 3 | 4 | 5 |
 |---:|---:|---:|---:|---:|---:|
 | Answer tables | 2 | 6 | 48 | 52 | 20 |

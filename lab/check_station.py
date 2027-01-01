@@ -13,6 +13,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'PeakCharge': ('power_linear', 'sum_linear', 'full', 'peak_linear', 'strict', 'short', 'unit_iff',
+                   'rigidity', 'distances', 'down', 'up', 'optimum', 'even_value', 'odd_value', 'ties'),
     'CentralPairs': ('zero_left', 'map_zero', 'Form.zero_left_pair', 'Form.zero_right_pair', 'Form.cross',
                      'System.shift_zero', 'System.difference', 'System.central', 'System.center_eq',
                      'System.center_add', 'System.center_zero', 'System.center_inv', 'System.m_two',
