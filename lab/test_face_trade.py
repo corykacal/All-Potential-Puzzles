@@ -10,6 +10,7 @@ from itertools import combinations, permutations
 from math import factorial
 from operator import itemgetter
 import unittest
+import sys
 
 
 def link(k, parity):
@@ -215,6 +216,37 @@ class SharpTradeTests(unittest.TestCase):
 
 
 class GeneratedTradeTests(unittest.TestCase):
+    def test_full_seven_switch_lifts(self):
+        if __package__:
+            from .face_gate import tight, face_lift
+        else:
+            from face_gate import tight, face_lift
+        for p in (0, 1):
+            data = tight(2, p)
+            histogram = Counter()
+            for slots in inverse_programs(6, sharp_link(2, p)):
+                route = [[7]]
+                for i in range(7):
+                    route.append(sorted(set(route[-1]) ^ {slots.index(i)+1}))
+                bank = face_lift.compile_bank({**data, "route": route})
+                self.assertEqual((bank["bars"], len(bank["plates"])), (23, 29))
+                moves = face_lift.triangle.lift(bank)["moves"]
+                active = {7}
+                seen = [sorted(active)]
+                for m in moves:
+                    if m.get("bar", 8) <= 7:
+                        key = m["bar"]
+                        self.assertEqual(m["height"], 0 if key in active else 24)
+                        active ^= {key}
+                        seen.append(sorted(active))
+                self.assertEqual(seen, route)
+                histogram[len(moves)] += 1
+                if not FULL:
+                    break
+            if FULL:
+                self.assertEqual((sum(histogram.values()), min(histogram), max(histogram)),
+                                 (1728, 44, 76))
+
     def test_complete_visible_rules_and_example_lift(self):
         if __package__:
             from . import face_gate
@@ -237,5 +269,9 @@ class GeneratedTradeTests(unittest.TestCase):
                     self.assertEqual(sum(m.get("bar", gate+1) <= gate for m in moves), gate)
 
 
+FULL = False
 if __name__ == "__main__":
+    if "--full" in sys.argv:
+        sys.argv.remove("--full")
+        FULL = True
     unittest.main()

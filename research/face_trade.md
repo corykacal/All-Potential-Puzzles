@@ -60,10 +60,12 @@ The same parity argument proves equality of all observations. Every full choice 
 python -B lab/face_gate.py --tight 2 0 --mode layout
 python -B lab/face_gate.py --tight 2 1 --mode moves
 python -B lab/face_gate.py --trade 2 0
-python -B lab/test_face_trade.py
+python -B lab/test_face_trade.py --full
 ~~~
 
 The [generator](../lab/face_gate.py) accepts the observation order followed by parity 0 or 1. Its default output is a forbidden-group list with a demonstration. The [independent checks](../lab/test_face_trade.py) replay every shortest candidate of the seven-switch example, compare compressed placement counts through $k=5$, and compute top boundary ranks through $k=6$. They also compare generated restrictions with separately defined face sets through $k=4$. The larger examples use counting identities in place of exhaustive permutations.
+
+The full test compiles all 3,456 shortest orders from the two seven-switch puzzles into motions, then reads back and compares their visible trajectories. Both layouts use 23 bars and 29 plates. The generated lists contain 44 to 76 motions including helpers. Those lengths describe this particular lifting algorithm. They are not claimed to minimize helper travel.
 
 The lower bound concerns this specified gate model, exact aggregated observations and one visible switch per move. High-dimensional differences need not be perceptible to a player. Timing here means ordinal position. Measuring elapsed time or watching hidden parts is a different experiment. Neither the homology calculation nor the generator validates physical manufacture.
 
