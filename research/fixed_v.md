@@ -44,6 +44,8 @@ assert [k for k in range(1, 8) if contracts(p, (), k*w)] == [7]
 
 The [seven-lap complex](order_seven.md) instead makes this cyclic group the entire fundamental group. Here it is a marked subgroup in an unchanged housing.
 
+To use the same generators for input streams see the [four-scan theorem](run_marker.md), [stack tests](run_stack.md) and [branch counts](run_fork.md). For cost lower bounds see [orbit periods and Hanoi](v_periods.md).
+
 ## Keeping old loops through every upgrade
 
 Fix complete regular codes as above. For finite diagrams, a family of objectwise homomorphisms permits a new regular encoding agreeing exactly on old classes **if and only if** each is injective and every comparison square commutes. Necessity follows by faithfulness, first at the source and then after projection.

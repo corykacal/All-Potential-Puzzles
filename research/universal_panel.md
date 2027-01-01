@@ -79,6 +79,8 @@ A direct construction handles every safe placement. For request $x$ and retained
 
 [Lean](../proofs/UniversalPanel.lean) checks identity, multiplication, naturality, injectivity, reflection of powers and orders, the global tuple and simultaneous interpretation of words. The word construction uses a complete duplicate-free enumeration and generators spanning the common ambient group. The formal proof assumes the diagram laws and faithful maps into that group. The universal group, geometric construction, short-code argument and colimit criterion above are separate mathematical steps.
 
+For finite groups there is an [explicit housing with a decision procedure](fixed_v.md), including [compatible changes of codes](fixed_v.md#keeping-old-loops-through-every-upgrade). For modules with group actions see the [higher homotopy extension](next_panel.md). The stronger existence results use embeddings whose finite presentations have not been compiled here.
+
 The [compiler](../lab/universal_panel.py) accepts a **supplied** finite presentation as the factor in place of $U$. It implements $9+r$ readings, with an $11+r$ option for better precision. It also computes optimal universal rankings for small inputs. We have not generated a presentation of the Higman universal group or its physical geometry. For a small concrete test, use the cyclic group of order twelve on a square of settings.
 
 ~~~python

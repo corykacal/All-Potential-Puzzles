@@ -98,6 +98,8 @@ Finally apply the [flag construction](universal_layers.md#setting-and-resources)
 
 For example fix a two-position dial and degree two. Choose any $m\mid n$ with $m,n\ge3$. The same loop of order two can act by negation on a marked sphere of order $n$ at the first setting and order $m$ at the second. Use the identity map of the group of order two and reduction $\mathbb Z/n\to\mathbb Z/m$ on sphere classes. The two marks can be held fixed across the dial change. Changing $m,n$ calls only for different markings.
 
+For a smaller family where one can compute the lifts and return times explicitly, see [the cyclic dial](loop_dial.md#one-sphere-also-counts-all-later-orders).
+
 ## One sphere and a freely generated list of probes
 
 Fix the one-setting degree-two experiment. Let $\sigma=d_B(1)$ in the copy of $N$ in $\pi_2Y$. This is the difference of two fixed sphere marks. There is an invariant additive map $\epsilon:N\to\mathbb Z$ sending every translate of $d_A,d_B,d_C$ to $0,1,1$ respectively. Give the minus columns zero and the plus columns these constant values. All stabilizers and the signed relation respect this assignment. Thus $\epsilon(\sigma)=1$ and $\sigma$ has infinite order.

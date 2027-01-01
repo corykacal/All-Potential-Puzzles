@@ -7,6 +7,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | What you need | Challenge | Where to check the answer |
 |---|---|---|
 | Six paper tiles | Rearrange 12A3BC into 13B2AC under the two window rules. One change makes the task impossible. | [Two windows](mission_search.md) · [Discovery algorithm](../lab/mission_search.py) <!-- claims mission_search mission_min --> |
+| A marked 1 × 2 × 3 brick and squared paper | Tip one brick by the same 16 directions from three starts. Only one of 48 shortest scripts fits the mat. | [Three Landings](hand_motion.md) · [Check the corners](../lab/test_hand_motion.py) <!-- claims hand_motion hand_mat hand_dihedral --> |
 | A die, squared paper and four counters | Visit each lower lane and restore the orientation. Swapping two forks changes 48 rolls to 80. | [Rolling missions](rolling_mission.md) · [Tests](../lab/test_rolling_mission.py) <!-- claims rolling_mission rolling_windows --> |
 | Ten reversible cards and six piles of counters | Change the exposed triples while keeping the vacancies together. Try the short version before the 90-move rail. | [Three Empty Seats](incidence_assembly.md) · [Census](../lab/test_incidence_assembly.py) <!-- claims incidence incidence_search --> |
 | Seven markers and a keeper | Secretly choose one of seven boards. First use independent probes. Then play without resets and price every refusal. | [Seven boards](face_twin_census.md) · [The Fifth Question](active_probe.md) <!-- claims face_twin face_twin_census active_probe --> |
@@ -261,6 +262,9 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can one apparatus support every diagram on a finite panel? | [Coordinates indexed by future settings](universal_panel.md) preserve group words in marked subgroups. | [Lean](../proofs/UniversalPanel.lean) · [Tests](../lab/test_universal_panel.py) <!-- claims universal_panel panel_formal panel_ranks --> |
 | Do bounded occurrences make the loop assignment problem decidable? | [Three distinct letters per identity](loop_panel.md#one-fixed-housing-and-three-distinct-letters-per-equation) still suffice for undecidability in a fixed housing. | [Embedding](universal_panel.md) <!-- claims fixed_short --> |
 | Which parts of the short-word reduction are formal? | [A positive compiler and the two-coordinate witness](loop_panel.md#a-length-threshold-for-one-setting) preserve exact solvability. | [Lean](../proofs/ShortWords.lean) <!-- claims loop_short_lean --> |
+| What changes when a common word must work everywhere? | [A single binary probe](universal_panel.md#one-test-for-all-placements) checks subgroup and shared-word criteria. | [Lean](../proofs/PanelRanks.lean) <!-- claims rank_probe --> |
+| Can a fixed housing keep the same marks as groups grow? | [A computable compiler](fixed_v.md) upgrades complete regular codes by coset refinement. | [Tests](../lab/test_fixed_v.py) · [Lean](../proofs/CosetRefinement.lean) <!-- claims fixed_v coset_update --> |
+| What else can a universal panel remember? | [Higher homotopy actions](next_panel.md) embed module diagrams and encode a prescribed order profile in a single sphere orbit. | [Finite detector tests](../lab/test_next_panel.py) <!-- claims next_panel universal_module sphere_action --> |
 
 ## What forces the order of a loop?
 
@@ -278,17 +282,18 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Must the smallest order-five examples have the same underlying space? | [Cutting along six edges](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) recovers both disks and their attaching words. | [Example](../lab/order_five.py) <!-- claims fifth_rigid --> |
 | How much branching does odd torsion need? | [Integer circulations](branch_flows.md) reduce the exact minimum to a finite search and generate complexes from flows. | [Tests](../lab/test_branch_flows.py) <!-- claims branch_flows branch_spectrum branch_growth --> |
 | Does the fourfold edge survive the geometry? | [Closed cones](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) contradict patch connectivity. | [Lean](../proofs/FifthPatch.lean) <!-- claims fifth_patch --> |
-| What changes when a common word must work everywhere? | [A single binary probe](universal_panel.md#one-test-for-all-placements) checks subgroup and shared-word criteria. | [Lean](../proofs/PanelRanks.lean) <!-- claims rank_probe --> |
 | What forces 25 triangles for order seven? | [Color and chord bounds](seven_bounds.md) and [finite exclusions](order_seven.md#a-finite-lower-bound-on-size) match a [six-limit construction](order_seven.md#six-additive-limits). | [Reproduce](../lab/test_order_seven.py) <!-- claims seventh_order seventh_min seventh_census --> |
-| Can a fixed housing keep the same marks as groups grow? | [A computable compiler](fixed_v.md) upgrades complete regular codes by coset refinement. | [Tests](../lab/test_fixed_v.py) · [Lean](../proofs/CosetRefinement.lean) <!-- claims fixed_v coset_update --> |
-| How can a reversible puzzle test a reset? | [Four passes](run_marker.md) give identity or order two and three fail in every group for some rules. | [Upper proof](../proofs/RunMarker.lean) · [Lower proof](../proofs/ThreePass.lean) <!-- claims run_marker three_pass --> |
-| Can a fixed panel encode Hanoi switches in constant space? | [Period bounds](v_periods.md) force linear maximum word length and give a matching construction. | [Finite search](v_periods.md#prior-work-and-a-bounded-check) <!-- claims v_periods hanoi_cost --> |
-| Which mat selects exactly one shortest script? | [Three Landings](hand_motion.md) gives an exact target lattice and one interval for all evenly spaced dimensions. | [Check the corners](../lab/test_hand_motion.py) <!-- claims hand_motion hand_mat hand_dihedral --> |
-| What else can a universal panel remember? | [Higher homotopy actions](next_panel.md) embed module diagrams and encode a prescribed order profile in a single sphere orbit. | [Finite detector tests](../lab/test_next_panel.py) <!-- claims next_panel universal_module sphere_action --> |
 | Can a dial change the whole cyclic group? | [One marked loop](loop_dial.md) counts down a divisor chain and two controls select interval gcds. | [Check the orders](../lab/test_loop_dial.py) <!-- claims loop_dial dial_gcd dial_sphere --> |
-| How many branches can a reduced table count? | [The linear growth criterion](run_fork.md) is necessary and sufficient for four moved rows per accepting path. | [Conversion checks](../lab/test_run_fork.py) <!-- claims run_fork fork_split --> |
-| Can reversible letters check matching brackets? | [Return to the starting cylinder](run_stack.md) tests several stacks together and verifies context-free certificates. | [Finite replay](../lab/test_run_stack.py) <!-- claims run_stack stack_certificate --> |
+| Can a fixed panel encode Hanoi switches in constant space? | [Period bounds](v_periods.md) force linear maximum word length and give a matching construction. | [Finite search](v_periods.md#prior-work-and-a-bounded-check) <!-- claims v_periods hanoi_cost --> |
+
+## Which tests fit a fixed number of scans?
+
+| Question | Model result | Evidence |
+|---|---|---|
 | Can one tiny kit separate four scan counts? | [Four counters](pass_steps.md) realize each minimum with order-two failures. | [Finite actions](../proofs/FourSlots.lean) · [Obstructions](../proofs/PassSteps.lean) <!-- claims pass_steps slot_group --> |
+| How can a reversible puzzle test a reset? | [Four passes](run_marker.md) give identity or order two and three fail in every group for some rules. | [Upper proof](../proofs/RunMarker.lean) · [Lower proof](../proofs/ThreePass.lean) <!-- claims run_marker three_pass --> |
+| Can reversible letters check matching brackets? | [Return to the starting cylinder](run_stack.md) tests several stacks together and verifies context-free certificates. | [Finite replay](../lab/test_run_stack.py) <!-- claims run_stack stack_certificate --> |
+| How many branches can a reduced table count? | [The linear growth criterion](run_fork.md) is necessary and sufficient for four moved rows per accepting path. | [Conversion checks](../lab/test_run_fork.py) <!-- claims run_fork fork_split --> |
 
 ## What can we make with changing budgets?
 

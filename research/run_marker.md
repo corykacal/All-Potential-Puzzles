@@ -47,6 +47,8 @@ If the same target is hit at $n=0,1,2$, then $K$ equals that target, $ABC=1$ and
 
 The language $a^0,a^1,a^2$ violates this implication at three. So does the purely periodic rule accepting all counts except those congruent to three modulo four. Both are four-state examples. The lower bound does not require any assumption on the order of a rejecting output.
 
+[Four counters](pass_steps.md) suffice to separate all four levels. [Balanced brackets](run_stack.md) need two passes. [Counting nondeterministic runs](run_fork.md) uses a finer observation and has its own linear growth boundary.
+
 ## A reproducible challenge
 
 On the [1,168-stage housing](fixed_v.md#a-housing-with-a-decision-procedure), use the same fixed endpoints and projected travel caps for every input. A symbol specifies a sequence of based variations of the entire motion. Can the resulting loop shrink while keeping every intermediate motion legal? Try the periodic counter on four consecutive inputs. A failing challenge always contracts on the second lap.
