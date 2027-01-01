@@ -247,6 +247,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can two loose bodies preserve solution families at every budget? | [Excursion counts and deformation](loose_path.md) |
 | Can a fixed number of pieces realize any group presentation? | [Bounds by dimension and a fixed undecidable loop problem](loose_dimension.md) |
 | How small is the bound for a two-dimensional complex? | [Eleven moving solids](eleven_bodies.md) · [Checks](../lab/test_eleven_bodies.py) |
+| How many loose solids for an entire captive space? | [Six in dimension two and three times the dimension thereafter](ray_hardware.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
