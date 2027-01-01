@@ -236,6 +236,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can every occupancy use the same two permutations? | [Eight-tilt router](tilt_router.md) · [Compiler](../lab/tilt_router.py) |
 | Can continuous motion enforce all finite reversible commands? | [One shared plate](lane_plate.md) · [Track compiler](../lab/lane_plate.py) · [Connected contact bodies](relative_rods.md) |
 | Can a player rotate the parts freely without finding a shortcut? | [Two loose solids and one enclosure](free_plate.md) |
+| Does solution topology survive free rotation? | [A retract despite shape errors](free_circuit.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
