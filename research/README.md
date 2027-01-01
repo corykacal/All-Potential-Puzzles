@@ -131,6 +131,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can even an ordered word hide a missing solution? | [Two readings of one choice](fork_square.md) · [Generator](../lab/fork_square.py) |
 | Can a plane force two starting settings into order? | [Fifteen settings](forced_minima.md) · [Two realizations](../lab/test_forced_minima.py) |
 | Can we start with a physical gate and recover a different mechanism? | [Two-way construction](gate_roundtrip.md) · [Polytope compiler](../lab/poly_gate.py) · [Box compiler](../lab/box_gate.py) |
+| What do curved contacts change? | [Finite readings and a curved counterexample](curved_gate.md) · [Constructor](../lab/curved_gate.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

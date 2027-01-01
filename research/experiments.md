@@ -73,6 +73,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | What does the algebra forget? | [Two readings](fork_square.md) gives identical augmented free group diagrams with different minimum travel limits. | [Check substitutions](../lab/test_fork_square.py) <!-- claims fork_square fork_word --> |
 | Does the small-order pattern persist? | [Fifteen settings](forced_minima.md) force six extra arrows on every interval-preserving plane. Three limits still suffice. | [Enumeration](../lab/test_forced_minima.py) <!-- claims forced_minima forced_game --> |
 | Can we translate physical gates in both directions? | [Polytope unions](gate_roundtrip.md) convert to pairwise handle rules at unchanged meter readings. The cut prevents extra travel during conversion. | [Polygon and contact tests](../lab/test_poly_gate.py) · [Boxes](../lab/test_box_gate.py) <!-- claims gate_roundtrip box_gate gate_lift --> |
+| Is a finite test list sufficient? | [A curved gate](curved_gate.md) admits exact replicas for any finite test list. No finite flat design in this class matches every budget. | [Error checks](../lab/test_curved_gate.py) <!-- claims curved_gate curved_finite curved_rate --> |
 
 ## What can we make with changing budgets?
 
