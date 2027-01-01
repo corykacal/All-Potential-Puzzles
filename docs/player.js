@@ -56,7 +56,7 @@
     duration(i) {
       if (this.family==="breakwater") return 2100;
       if (this.family==="blocks") return 1150;
-      if (this.family==="dials") return 1350;
+      if (this.family==="dials" || this.family==="relay") return 1350;
       if (this.family==="ferry" && (i===1 || i===this.last)) return 1500;
       return 680;
     }

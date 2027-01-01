@@ -37,6 +37,7 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    relay:"Free the split ring. Medium and seed 42 recreate Relay. Hard gives Switchback. Rail spacing scales both parts together.",
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
     dials:"Try 2–6 discs. A crossing is one radial interval shared by every disc.",
@@ -67,7 +68,7 @@
       wrap.firstChild.textContent=key==="maximum" && family==="sliders"?"Maximum slides":label;
       const signature=values.join("|");
       if (signature!==input.dataset.allowed) {
-        input.replaceChildren(...values.map(x=>new Option(key==="maximum" && x===0?"No limit":x,x)));
+        input.replaceChildren(...values.map(x=>new Option(key==="maximum" && x===0?"No limit":key==="rank" && !x?"Use seed":x,x)));
         input.dataset.allowed=signature;
       }
       input.dataset.numeric=String(!Array.isArray(from));
@@ -119,13 +120,13 @@
       family==="breakwater" && parseInt(p.board,10)>7?"Flip limits depend on the board and exits. Some seeds cover a smaller range.":
       "Only verified move counts are shown for these settings.";
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
-    $("seed").disabled=$("shuffle").disabled=fixed;
+    $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && p.rank>0);
     for (const b of $("level").children) b.disabled=fixed;
     $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
       form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
       p.profile==="Nested"?"Nested tracks need at least two intervals per disc plus one. The walkthrough supports up to 4,096 radial runs.":
       p.kit==="Generated"?"Use 4–7 cells per side and 4–11 sliders plus the key. The solution starts from the pictured packing.":
-      p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–8 pieces. Custom pieces can differ in shape.":notes[family];
+      p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–12 pieces. Custom pieces can differ in shape.":notes[family];
   }
   function refresh() {
     mark("families",family); mark("level",level); mark("size",size);
@@ -253,7 +254,7 @@
     if (view==="fit") { checkFit(); return; }
     const meshes=view==="plate"?selection():view==="guide"?[G.assemble(result.parts[0])]:
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
-      view==="exploded"?(family==="blocks"?result.plate:result.parts.map(exploded)):
+      view==="exploded"?(family==="blocks" || family==="relay"?result.plate:result.parts.map(exploded)):
       frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);
   }
@@ -276,6 +277,7 @@
     const l=r.layout;
     $("pieceCount").hidden=family!=="blocks";
     $("presetInfo").textContent=family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
+      family==="relay"?l.model.rails+" rails · "+l.model.sectors+" sectors · "+l.route.length+" crossings":
       family==="dials"?l.tracks.length+" discs · "+l.tracks[0].levels.at(-1)+" intervals":
       family==="sliders"?l.side+" × "+l.side+" · "+l.bars.length+" bars":
       family==="breakwater"?l.n+" × "+l.n+" · "+((l.n*l.n-1)/2)+" dominoes":
@@ -299,7 +301,8 @@
     $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
-    const box=G.bounds(r.parts.map(p=>G.assemble(p)).flatMap(p=>p.v)).size;
+    const assembled=family==="blocks"?r.parts:r.walkthrough[0].parts;
+    const box=G.bounds(assembled.flatMap(p=>G.assemble(p).v)).size;
     for (const [value,label] of [r.metric,r.secondary,[r.parts.length,"printable parts"],
       [displaySize(box.slice(0,2)),"assembled (mm)"]]) {
       const d=document.createElement("div"), a=document.createElement("strong"), b=document.createElement("span");
@@ -366,6 +369,16 @@
   };
   function openLink() {
     if (location.hash) {
+      const name=location.hash.slice(1);
+      const id=Object.keys(PuzzleForms.forms).find(key=>Object.hasOwn(PuzzleForms.forms[key],name))||
+        (name==="interlocks-expert"?"blocks":name);
+      if (Object.hasOwn(engines,id)) {
+        family=id; level=name==="interlocks-expert"?3:1; size=1; view="start"; expert=false;
+        const choices=PuzzleForms.forms[id]||{};
+        form=Object.hasOwn(choices,name)?name:Object.keys(choices)[0];
+        $("seed").value=42;$("labelChoice").value="name";
+        viewer.reset();preset();return;
+      }
       try { restore(JSON.parse(decodeURIComponent(location.hash.slice(1))));return; }
       catch {toast("Could not open this link. Showing the current settings.");}
     }
