@@ -36,6 +36,8 @@ $$
 
 This formula reads only the numbers of faces of each size. It forgets their attachment. Any partition of the numbers into cycles of length at least three gives the same individual position statistics at fixed $n$, with one strategy group per cycle.
 
+The [sharp timing theorem](face_trade.md) extends the comparison to any number of observed switches. It also gives the minimum visible control count for identical observations and distinct topology.
+
 ## Reproduce the pair
 
 ~~~console

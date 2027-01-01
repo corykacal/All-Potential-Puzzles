@@ -74,6 +74,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one clamped handle switch between 36, 648 and 684 shortest solutions? | [Exchange](exchange.md) · [Motion program](../lab/exchange.py) |
 | Which shortest solutions differ only by local reordering? | [Triangle test for strategies](face_swaps.md) |
 | What is the shape of all monotone solutions? | [Equal-weight slice and directed transfer](face_path_space.md) · [One ring or two](face_gate.md) |
+| How many switches can hide a hole from all k-switch timing observations? | [Sharp minimum and generator](face_trade.md) · [Tests](../lab/test_face_trade.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
