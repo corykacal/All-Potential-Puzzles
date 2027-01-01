@@ -129,6 +129,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can a forced alternation still simulate a computer? | [Two congruent polytopes](two_passages.md) encode counter-machine halting. | [Even blocks](two_passages.md#even-blocks-between-two-resets) <!-- claims two_passages folded_orbit --> |
 | Can repeating a pattern attain the worst price gap? | [Even a rational optimum](rate_prior.md) can require aperiodic choices. | [Tests](../lab/test_rate_prior.py) <!-- claims rate_prior rate_shape --> |
 | Can a whole-number counter detect any eventual halt? | [A third opening](third_passage.md) turns a late change into arbitrary gaps. | [Lean](../proofs/ResetPrice.lean) <!-- claims third_passage reset_price --> |
+| How precisely can periodic instructions estimate arbitrary rates? | [Exact cyclic pricing](route_rates.md) gives inner and outer bounds. | [Tests](../lab/test_route_rates.py) <!-- claims route_rates rate_zero --> |
 
 ## What can we make with changing budgets?
 
