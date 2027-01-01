@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'PanelRanks': ('kernel_monotone', 'across_comp', 'obstruction', 'necessary', 'unique_choice',
+                   'same_choices', 'active', 'inactive', 'slot_square', 'own_coordinate', 'universal_iff',
+                   'retraction', 'canonical_injective', 'canonical_necessary', 'transition_leg',
+                   'transition_id', 'transition_comp', 'some_diagram_iff', 'panel_iff', 'erased', 'survives',
+                   'probe_necessary', 'probe_iff', 'probe_panel_iff', 'reflects_safe', 'lights_compatible',
+                   'shared_necessary', 'shared_sufficient', 'marked_probe_iff', 'indicator_compatible',
+                   'shared_kill', 'marked_universal_iff', 'safe_iff_reversals', 'mask_idempotent',
+                   'masks_commute'),
     'FifthPatch': ('overlap', 'forced_counts', 'fits', 'among_six', 'complete_six', 'confined', 'isolated',
                    'private_third', 'radial', 'cone_closed', 'no_cone', 'disjoint_join', 'common_apex',
                    'incidence_face', 'no_fourfold'),
@@ -276,6 +284,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'PanelRanks':
+        source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source
     if module == 'FifthFlow':
         source = (ROOT / 'proofs' / 'TorsionVertex.lean').read_bytes() + b'\n' + source
     if module == 'StableRows':

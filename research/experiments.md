@@ -278,6 +278,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Must the smallest order-five examples have the same underlying space? | [Cutting along six edges](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) recovers both disks and their attaching words. | [Example](../lab/order_five.py) <!-- claims fifth_rigid --> |
 | How much branching does odd torsion need? | [Integer circulations](branch_flows.md) reduce the exact minimum to a finite search and generate complexes from flows. | [Tests](../lab/test_branch_flows.py) <!-- claims branch_flows branch_spectrum branch_growth --> |
 | Does the fourfold edge survive the geometry? | [Closed cones](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) contradict patch connectivity. | [Lean](../proofs/FifthPatch.lean) <!-- claims fifth_patch --> |
+| What changes when a common word must work everywhere? | [A single binary probe](universal_panel.md#one-test-for-all-placements) checks subgroup and shared-word criteria. | [Lean](../proofs/PanelRanks.lean) <!-- claims rank_probe --> |
 
 ## What can we make with changing budgets?
 
