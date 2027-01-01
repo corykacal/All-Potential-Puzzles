@@ -13,6 +13,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'SpineTravel': ('split_mem', 'frozen', 'replay', 'extend', 'revisits', 'score_fixed',
+                    'int_growth', 'int_attack', 'int_laws', 'fixed_bound', 'echo_head',
+                    'echo_length', 'echo_old', 'echo_score', 'oscillate', 'prefix_attack',
+                    'prefix_fits', 'memoryless', 'finite_iff', 'finite_obstruction',
+                    'compact_iff', 'obstruction_menu', 'common_pose', 'branch_replay',
+                    'finite_test', 'suite_iff', 'test_count', 'test_size', 'prefix_floor',
+                    'explicit_failure', 'start_fixed', 'directed_score', 'asymmetry_gap',
+                    'integer_peak', 'extract_potential', 'finite_range', 'potential_score',
+                    'directed_iff'),
     'BlindTilt': ('run_append', 'zero', 'spend', 'initial', 'forward', 'forward_test',
                   'finish', 'backward', 'backward_test', 'expand_length', 'expand_sub',
                   'stutter', 'expand_run', 'survivors', 'weighted', 'cap_cost', 'capped',
@@ -686,7 +695,7 @@ def check(lean, module, claims):
         source = b'\n'.join([size, build.removeprefix(b'prelude\nimport Init\n'), source])
     if module == 'FiveSurvival':
         source = (ROOT / 'proofs' / 'Survival.lean').read_bytes() + b'\n' + source
-    if module == 'ShellLift':
+    if module in ('ShellLift', 'SpineTravel'):
         source = (ROOT / 'proofs' / 'SectionLinks.lean').read_bytes() + b'\n' + source
     if module == 'OrbitPath':
         source = (ROOT / 'proofs' / 'OrbitForce.lean').read_bytes() + b'\n' + source
