@@ -32,7 +32,10 @@ What is proved.
 
 Why it is true. Put two poses on one shelf if a motion with no travel joins
 them. A filled triangle meets at most two shelves. So if the region has no
-hole, the shelves form a tree and D is a distance in that tree.
+hole, all motions between two poses leave the same trail of shelves, once
+steps forth and back are removed. See `run_unique`. It helps to picture the
+shelves as a tree. Lean does not state that they form a tree. It proves the
+inequality directly from the trails.
 
 What is not covered.
 Lean sees the region as vertices, edges and filled triangles. A motion is a
