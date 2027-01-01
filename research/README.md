@@ -14,6 +14,7 @@ Read the [atlas](atlas.md) for the big picture. Each row below is a separate ent
 | Can different solids preserve a locked assembly? | [Two continuous families](twin_family.md) |
 | What if a tactile comparison swaps pieces and may lie? | [Crosscheck](tactile.md) |
 | How many progress markers have to go dark? | [Forced reversals](sacrifice.md) |
+| Which signed histories reach the checkpoint? | [Lean proof of 135](history_proof.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
