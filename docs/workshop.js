@@ -6,6 +6,7 @@
   const viewer=new PuzzleViewer($("scene"));
   const player=new SolutionPlayer(viewer);
   const tiltPlay=new TiltPlay(player);
+  const loopPlay=new LoopPlay(player,viewer);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   let legacy=false;
   const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
@@ -342,7 +343,8 @@
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
     $("handoffs").hidden=view!=="solve" || !pairs.length;
     $("lightCheck").hidden=true;
-    if (tiltPlay.render(result,view)) return;
+    const playingLoop=loopPlay.render(result,view);
+    if (tiltPlay.render(result,view) || playingLoop) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
@@ -447,6 +449,7 @@
       const [board,...knobs]=r.parts;
       const height=z=>([,,h])=>Math.abs(z-h)<.001;
       PuzzleViewer.highlight(board,([,,z])=>z>=LoopMesh.track-.001,"#23d4cd",true);
+      PuzzleViewer.highlight(board,height(LoopMesh.bridge),"#e0ffff",true);
       PuzzleViewer.highlight(board,height(LoopMesh.dot),"#fffbe0",true);
       PuzzleViewer.highlight(board,height(LoopMesh.flag),"#ff4828",true);
       for (const p of knobs) {

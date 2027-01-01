@@ -91,3 +91,40 @@ assert.notStrictEqual(player.frame,frame);
 assert.equal(trial.render(result,"start"),false);
 assert.ok(buttons.try.hidden && buttons.tiltPanel.hidden && buttons.tiltOrigin.hidden);
 console.log("Tilt practice, position hints, camera, recovery guide and restart passed.");
+
+// A turn splitting Loop cannot enter the undo history. A rapid sequence
+// of legal clicks advances from the last accepted stop, even while the
+// previous knob is moving or an invalid attempt is turning back.
+for (const file of ["loop-mesh","loop","loop-play"]) require("./docs/"+file+".js");
+document.createElement=()=>({setAttribute(){},classList:{add(){},remove(){}}});
+get("loopTargets").replaceChildren=()=>{};
+const game=PuzzleLab.generate("loop",3), controller=new LoopPlay(player,player.viewer);
+const recipe=JSON.stringify(game.recipe);
+assert.equal(controller.render(game,"try"),true);
+const wrong=controller.cells.findIndex(i=>(game.layout.start^game.layout.goal)&(1<<i));
+controller.buttons[wrong].onclick();
+step(80);
+assert.ok(player.running);
+assert.equal(controller.state,game.layout.start);
+assert.equal(controller.history.length,0);
+assert.match(buttons.instruction.textContent,/two loops/);
+for (const i of game.path) {
+  controller.buttons[controller.cells.indexOf(i)].onclick();
+  step(80);
+  assert.equal(pending.size,1);
+}
+assert.equal(controller.state,game.layout.goal);
+assert.equal(buttons.loopHint.disabled,true);
+assert.match(buttons.instruction.textContent,/You win/);
+buttons.loopUndo.onclick();
+buttons.loopHint.onclick();
+assert.equal(pending.size,0);
+assert.equal(controller.history.length,9);
+buttons.loopRestart.onclick();
+assert.equal(controller.state,game.layout.start);
+assert.equal(controller.history.length,0);
+assert.equal(JSON.stringify(game.recipe),recipe);
+assert.equal(controller.render(result,"start"),false);
+assert.equal(buttons.loopTargets.hidden,true);
+assert.equal(player.viewer.onProject,null);
+console.log("Loop rejected turns, rapid play, undo, hint and restart passed.");
