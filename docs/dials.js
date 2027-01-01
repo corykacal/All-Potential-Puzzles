@@ -58,7 +58,7 @@
   // Stop oversized trials without treating them as impossible. A path
   // returned by this routine always reaches the goal at exact BFS depth.
   const stateLimit=50000, batchLimit=600000, runLimit=4096;
-  function search(tracks,limit) {
+  function search(tracks,limit,refine=false) {
     const words=tracks.map(expand), initial=words.map(()=>0);
     // Mixed-radix keys fit exactly in Number even at (13 + 10×11 + 1)^6.
     let radix=1;
@@ -67,22 +67,27 @@
       radix*=w.heights.length;
       return m;
     });
-    const queue=[{pos:initial,id:0}], seen=new Set([0]);
+    const queue=[{pos:initial,id:0,depth:0}], seen=new Map([[0,queue[0]]]);
     for (let j=0;j<queue.length;j++) {
       const node=queue[j], pos=node.pos;
       if (node.id===radix-1) {
         const path=[];
         for (let p=node;p;p=p.prev) path.push(p.pos);
-        return {path:path.reverse(),states:seen.size};
+        return {path:path.reverse(),states:seen.size,
+          guide:refine?bestTurns(words,queue,j):undefined};
       }
       if (seen.size>=limit) return {path:null,states:seen.size};
       for (const sign of [1,-1]) {
         const target=words[0].heights[pos[0]]+sign, next=[];
         function visit(i,id) {
           if (i===words.length) {
-            if (seen.size<limit && !seen.has(id)) {
-              seen.add(id);
-              queue.push({pos:next.slice(),prev:node,id});
+            const found=seen.get(id);
+            if (!found && seen.size<limit) {
+              const child={pos:next.slice(),prev:node,id,depth:node.depth+1};
+              seen.set(id,child);
+              queue.push(child);
+            } else if (refine && found?.depth===node.depth+1) {
+              (found.parents??=[found.prev]).push(node);
             }
             return;
           }
@@ -96,11 +101,48 @@
     }
     throw Error("No synchronized escape.");
   }
-  function solve(tracks) {
-    const {path}=search(tracks,stateLimit);
-    if (!path) throw Error("The search reached its state limit. Reduce the disc count or turn pairs.");
-    return path;
+  // See research/convex_words.md, "A network of sliding passages".
+  // A unit crossing fixes every heading. At a bend we can connect those
+  // headings directly along the slot. First minimize turns, then total
+  // angle, among walks with the fewest crossings. Keep a separate prefix
+  // per incoming edge: two visits at the same indices can face differently.
+  function bestTurns(words,queue,goal) {
+    queue[goal].needed=true;
+    for (let j=goal;j>0;j--) {
+      const node=queue[j];
+      if (node.needed)
+        for (const p of node.parents??[node.prev]) p.needed=true;
+    }
+    queue[0].arrivals=[{pos:queue[0].pos,heading:words.map(()=>0),turns:0,ticks:0}];
+    for (let j=1;j<=goal;j++) {
+      const node=queue[j];
+      if (!node.needed) continue;
+      node.arrivals=(node.parents??[node.prev]).map(p=>{
+        const heading=words.map((w,i)=>w.edges[Math.min(p.pos[i],node.pos[i])]);
+        let best;
+        for (const prev of p.arrivals) {
+          let {turns,ticks}=prev;
+          for (let i=0;i<heading.length;i++) {
+            const change=Math.abs(heading[i]-prev.heading[i]);
+            if (change) { turns++; ticks+=change; }
+          }
+          if (!best || turns<best.turns || (turns===best.turns && ticks<best.ticks))
+            best={pos:node.pos,heading,turns,ticks,prev};
+        }
+        return best;
+      });
+    }
+    // Each outer rim has just one exit, so the last crossing is unique.
+    const path=[];
+    for (let p=queue[goal].arrivals[0];p;p=p.prev) path.push(p.pos);
+    return path.reverse();
   }
+  function routes(tracks) {
+    const {path,guide}=search(tracks,stateLimit,true);
+    if (!path) throw Error("The search reached its state limit. Reduce the disc count or turn pairs.");
+    return {tracks,path,guide};
+  }
+  const solve=tracks=>routes(tracks).guide;
   // Collapse free radial motion. A tuple of spokes can visit every point
   // of their common interval. A single disc can change spokes precisely
   // when their joining bend is in that interval. Simultaneous rotations
@@ -253,7 +295,7 @@
   }
   function design(params,level,seed) {
     const {profile,discs,pairs,levels,minimum=7,maximum=runLimit,samples=24}=params;
-    if (profile==="Research 57") return {tracks:reference,path:solve(reference)};
+    if (profile==="Research 57") return routes(reference);
     const nested=profile==="Nested";
     if (nested && levels<2*discs+1) throw Error("Nested tracks need at least "+(2*discs+1)+" levels for "+discs+" discs.");
     // In the nested construction every layer multiplies the number of
@@ -264,10 +306,10 @@
     if (!nested && minimum>maximum) throw Error("Minimum crossings must be no greater than maximum crossings.");
     if (nested) {
       const tracks=sampler(discs,pairs,levels,seed,true)();
-      const path=solve(tracks);
+      const result=routes(tracks);
       const crossings=2*(runs-1)/(passes-1)+(levels-2*discs)*runs;
-      if (path.length-1!==crossings) throw Error("Nested track verification failed.");
-      return {tracks,path};
+      if (result.path.length-1!==crossings) throw Error("Nested track verification failed.");
+      return result;
     }
     const {candidates,counts}=batch(params,seed);
     if (!candidates.length) throw Error("No track search finished within the state limit. Try fewer discs or turn pairs, or another seed.");
@@ -464,10 +506,13 @@
         pitch:[6,6.8,8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2};
     },
     build(params,level,seed) {
-      const {tracks,path,notice=""}=design(params,level,seed);
+      // Preserve the original route for tab placement on existing prints.
+      // Refine only the chosen stack, never the whole candidate batch.
+      const {tracks,path:original,guide,notice=""}=design(params,level,seed);
+      const path=guide??solve(tracks);
       const {profile,pitch,thickness,diameter,gap,play}=params;
       const stack=thickness*tracks.length, H=tracks[0].levels.at(-1), D=start+H*pitch-1;
-      const grips=gripAngles(tracks,path,D);
+      const grips=gripAngles(tracks,original,D);
       const parts=tracks.map((track,i)=>{
         const mesh=disc(track,i,D,pitch,diameter/2+gap,axle+play,thickness,grips[i]);
         const {lo,hi}=G.bounds(mesh.v);
