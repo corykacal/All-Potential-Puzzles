@@ -154,4 +154,69 @@ theorem project (M : Model G legal) (h : Route legal (one u) (one v) a d) :
     subst y
     exact ⟨n,w,Nat.le_trans k le,k⟩
 
+/-- Count all flips, with additions and deletions having equal unit price. -/
+def Travel (legal : Face V → Prop) (u v : V) (N : Nat) : Prop :=
+  ∃ a d, Route legal (one u) (one v) a d ∧ a + d = N
+
+def Minimum (costs : Nat → Prop) (n : Nat) : Prop :=
+  costs n ∧ ∀ k, costs k → n ≤ k
+
+theorem twice (M : Model G legal) (w : Walk G u v n) :
+    Travel legal u v (2*n) :=
+  ⟨n,n,lift M w,by omega⟩
+
+theorem halve (M : Model G legal) (p : Travel legal u v n) :
+    ∃ m, Walk G u v m ∧ 2*m ≤ n := by
+  obtain ⟨a,d,h,len⟩ := p
+  obtain ⟨m,w,pa,pd⟩ := project M h
+  exact ⟨m,w,by omega⟩
+
+theorem connected (M : Model G legal) (u v : V) :
+    (∃ n, Walk G u v n) ↔ (∃ N, Travel legal u v N) := by
+  constructor
+  · intro h
+    obtain ⟨n,w⟩ := h
+    exact ⟨_,twice M w⟩
+  · intro h
+    obtain ⟨N,p⟩ := h
+    obtain ⟨m,w,_⟩ := halve M p
+    exact ⟨m,w⟩
+
+theorem budget (M : Model G legal) (u v : V) (B : Nat) :
+    (∃ N, Travel legal u v N ∧ N ≤ B) ↔ ∃ n, Walk G u v n ∧ 2*n ≤ B := by
+  constructor
+  · intro h
+    obtain ⟨N,p,cap⟩ := h
+    obtain ⟨n,w,le⟩ := halve M p
+    exact ⟨n,w,Nat.le_trans le cap⟩
+  · intro h
+    obtain ⟨n,w,cap⟩ := h
+    exact ⟨_,twice M w,cap⟩
+
+/-- This also rules out an odd minimum and handles the zero-length case. -/
+theorem distance (M : Model G legal) (u v : V) (N : Nat) :
+    Minimum (Travel legal u v) N ↔
+      ∃ n, Minimum (Walk G u v) n ∧ N = 2*n := by
+  constructor
+  · intro best
+    obtain ⟨n,w,low⟩ := halve M best.1
+    have up := best.2 _ (twice M w)
+    refine ⟨n,⟨w,?_⟩,Nat.le_antisymm up low⟩
+    intro m other
+    have b := best.2 _ (twice M other)
+    omega
+  · intro h
+    obtain ⟨n,best,rfl⟩ := h
+    refine ⟨twice M best.1,?_⟩
+    intro N p
+    obtain ⟨m,w,le⟩ := halve M p
+    have b := best.2 m w
+    omega
+
+theorem counts (M : Model G legal) (path : Route legal (one u) (one v) a d)
+    (best : Minimum (Walk G u v) n) (tight : a+d = 2*n) : a = n ∧ d = n := by
+  obtain ⟨m,w,pa,pd⟩ := project M path
+  have b := best.2 m w
+  omega
+
 end FaceLift
