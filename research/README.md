@@ -53,6 +53,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How does a change of puzzle rules affect the memory needed by a reader? | [Transfer and observation](model_transfer.md) |
 | When does one entrance need several copies? | [Minimal examples and a determinant bound](partition_examples.md) |
 | How many physical contacts can recognize a table of allowed pairs? | [Robust comb fit](comb_fit.md) · [Grid compiler](../lab/comb_fit.py) |
+| Can one precise piece compensate for a less precise partner? | [Unequal tooth tolerances](unequal_teeth.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
