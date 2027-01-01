@@ -278,17 +278,55 @@
     }
     lower(start);
   }
+  // Solution choices belong to playback. Never change the player's kit,
+  // challenge sheet or saved recipe when comparing different turn orders.
+  const pairChoice=$("pegPair"), orderChoice=$("pegOrder");
+  let pairs=[];
+  function fillOrders() {
+    const pair=pairs[pairChoice.selectedIndex];
+    orderChoice.replaceChildren(...pair.orders.map(order=>new Option(order.label)));
+  }
+  function setHandoffs(r) {
+    pairs=isTransfer()?engines.toggles.handoffs(r):[];
+    $("handoffs").open=false;
+    if (!pairs.length) return;
+    pairChoice.replaceChildren(...pairs.map(pair=>new Option(pair.label)));
+    const matches=order=>order.path.every((v,i)=>r.path[i]===v);
+    pairChoice.selectedIndex=pairs.findIndex(pair=>pair.orders.some(matches));
+    fillOrders();
+    orderChoice.selectedIndex=pairs[pairChoice.selectedIndex].orders.findIndex(matches);
+  }
+  function startOrder() {
+    const order=pairs[pairChoice.selectedIndex].orders[orderChoice.selectedIndex];
+    const preview=engines.toggles.previewOrder(result,order);
+    $("answer").textContent=preview.solution;
+    player.start(preview);
+  }
+  pairChoice.onchange=()=>{
+    const order=orderChoice.selectedIndex;
+    fillOrders();
+    orderChoice.selectedIndex=order;
+    startOrder();
+    player.seek(3);
+  };
+  orderChoice.onchange=startOrder;
+  $("playOrder").onclick=()=>{player.seek(0);$("play").click();};
   function render() {
     if (!result) return;
     cancelAnimationFrame(fitAnimation);
     player.stop();
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
+    $("handoffs").hidden=view!=="solve" || !pairs.length;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
     }
-    if (view==="solve") {player.start(result);return;}
+    if (view==="solve") {
+      if (pairs.length) startOrder();
+      else player.start(result);
+      return;
+    }
     const descriptions={start:result.startText,win:result.winText,
       fit:"The tall key passes through the opening and the lid rests flat.",
 
@@ -395,6 +433,7 @@
     $("fullRules").parentElement.open=false;
     $("print").textContent=r.print+(family==="relay"?" "+r.startText:"");
     $("spoiler").open=false; $("answer").textContent=r.solution;
+    setHandoffs(r);
     $("diagrams").replaceChildren();
     PuzzleDiagrams(r,$("diagrams"));
     if (!$("diagrams").childElementCount) playPictures(r,$("diagrams"));
