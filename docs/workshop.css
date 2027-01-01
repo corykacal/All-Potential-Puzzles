@@ -123,6 +123,13 @@ aside>.line:first-child{margin:0 calc(4px - var(--pad))}
 .options,.switch{gap:5px}
 .options button,.switch button{flex:1;padding:8px 5px}
 .options button[aria-pressed=true]{background:#d1e3f7;color:#0b2d67;border-color:#526c90 #fff #fff #526c90;box-shadow:inset 1px 1px #9baec9}
+:is(#mode,#level,#size) button:disabled,aside :is(input,select):disabled{
+  background:#e9ebee;color:#657287;text-shadow:1px 1px white;cursor:default;
+}
+:is(#mode,#level,#size) button[aria-pressed=true]:disabled{
+  background:#ced8e3;color:#445771;box-shadow:inset 1px 1px #a9b7c7;border-color:#8d9eb2 #fff #fff #8d9eb2;
+}
+aside label:has(:disabled){color:#59697c}
 .label,label{font-size:13px;font-weight:700;display:block}
 .label{margin:13px 0 5px}
 input:not([type=range]),select{
@@ -132,11 +139,21 @@ input:not([type=range]),select{
 select{cursor:pointer;white-space:nowrap;text-overflow:ellipsis}
 .seed{align-items:flex-end;margin-top:13px}
 .seed label{flex:1}
-.seed input,#fields input,#fields select{margin-top:5px;font-variant-numeric:tabular-nums}
+.seed input,:is(#fields,#printFields) :is(input,select){margin-top:5px;font-variant-numeric:tabular-nums}
 .seed button{flex:1.35;white-space:nowrap;color:var(--blue)}
-#fields{margin:14px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#fields label{align-self:end}
-#fields label:has(select){grid-column:1/-1}
+#expert,#printSettings{margin-top:13px;border-top:1px solid #a6b1bd;box-shadow:inset 0 1px #fff}
+#expert{padding-top:10px}
+#expert h3,#printSettings summary{margin:0;font-size:15px;color:var(--blue)}
+#printSettings{padding:0}
+#printSettings summary{padding:9px 0 1px}
+#printSettings summary:hover{text-decoration:underline}
+#printSettings summary::marker{font-size:12px}
+#resetGeneration,#printReset{min-height:28px;padding:4px 10px;font-size:12px}
+#printReset{display:flex;margin:8px 0 0 auto}
+#printReset+small{margin-top:7px}
+#fields,#printFields{margin:10px 0 7px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:is(#fields,#printFields) label{align-self:end;min-width:0}
+:is(#fields,#printFields) label:has(select){grid-column:1/-1}
 small,.note{font-size:12px;line-height:1.5;color:var(--quiet);display:block}
 .export,details{border-top:1px solid #a6b1bd;box-shadow:inset 0 1px #fff}
 .export{margin-top:16px;padding-top:14px}
@@ -249,6 +266,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   input:not([type=range]),select{font-size:16px}
 }
 @media(max-width:370px){
+  #fields,#printFields{grid-template-columns:minmax(0,1fr)}
   #caption:before,.head .brand svg{display:none}
   #caption{font-size:12px}
   #walkControls #progress{order:-1;flex-basis:100%}
