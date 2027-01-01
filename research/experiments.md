@@ -280,6 +280,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Does the fourfold edge survive the geometry? | [Closed cones](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) contradict patch connectivity. | [Lean](../proofs/FifthPatch.lean) <!-- claims fifth_patch --> |
 | What changes when a common word must work everywhere? | [A single binary probe](universal_panel.md#one-test-for-all-placements) checks subgroup and shared-word criteria. | [Lean](../proofs/PanelRanks.lean) <!-- claims rank_probe --> |
 | What forces 25 triangles for order seven? | [Color and chord bounds](seven_bounds.md) and [finite exclusions](order_seven.md#a-finite-lower-bound-on-size) match a [six-limit construction](order_seven.md#six-additive-limits). | [Reproduce](../lab/test_order_seven.py) <!-- claims seventh_order seventh_min seventh_census --> |
+| Can a fixed housing keep the same marks as groups grow? | [A computable compiler](fixed_v.md) upgrades complete regular codes by coset refinement. | [Tests](../lab/test_fixed_v.py) · [Lean](../proofs/CosetRefinement.lean) <!-- claims fixed_v coset_update --> |
 
 ## What can we make with changing budgets?
 

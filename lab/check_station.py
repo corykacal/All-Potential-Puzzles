@@ -13,6 +13,13 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'CosetRefinement': ('put_append', 'extends_word', 'identity_table', 'compose_table', 'ext', 'act_leaf',
+                        'replacement', 'act_table', 'action_id', 'action_mul', 'faithful', 'finite_code',
+                        'same_label', 'label_rep', 'listed_cosets', 'coset_factor', 'refined_path',
+                        'refined_leaf', 'extension', 'extend_finite', 'diagram_embedding', 'extend_diagram',
+                        'old_panel', 'old_tuple', 'old_word', 'necessary', 'finite_iff', 'intertwine',
+                        'simultaneous', 'relative_conjugacy', 'successive', 'permanent', 'compare_stages',
+                        'persists', 'common_stage', 'reflects', 'limit_copy'),
     'PanelRanks': ('kernel_monotone', 'across_comp', 'obstruction', 'necessary', 'unique_choice',
                    'same_choices', 'active', 'inactive', 'slot_square', 'own_coordinate', 'universal_iff',
                    'retraction', 'canonical_injective', 'canonical_necessary', 'transition_leg',
@@ -284,6 +291,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'CosetRefinement':
+        source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source
     if module == 'PanelRanks':
         source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source
     if module == 'FifthFlow':
