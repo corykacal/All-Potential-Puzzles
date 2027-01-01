@@ -79,14 +79,18 @@ class Tape:
         return cell*w + z
 
 
-def compile_tape(targets):
-    """Input each permutation by the destinations of letters 0 through d-1."""
+def compile_tape(targets, *, periodic=False):
+    """Input each permutation by the destinations of letters 0 through d-1.
+
+    With periodic=True, length 6*i+3 reads entry i mod n for every i >= 0.
+    Otherwise the shorter addresses 3*i+5 cover 0 <= i < n.
+    """
     targets = tuple(tuple(p) for p in targets)
     if not targets or not targets[0]:
         raise ValueError("Need a nonempty list of nonempty permutations")
     d, n = len(targets[0]), len(targets)
-    side = 6*n+5
-    addresses = tuple(3*i+5 for i in range(n))
+    side = 6*n if periodic else 6*n+5
+    addresses = tuple((6*i+3 if periodic else 3*i+5) for i in range(n))
     centers = {}
     for t, p in zip(addresses, targets):
         if (len(p) != d or any(type(j) is not int or j < 0 or j >= d for j in p)
