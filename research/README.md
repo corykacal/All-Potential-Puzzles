@@ -253,6 +253,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) |
 | How much does the next omission cost on a staircase? | [A computable eventual length law and a family with an arbitrarily late change](tilt_chain.md) |
+| How hard is optimizing the constant term? | [An Euler tour reduction and a finite order solver](chain_order.md) |
 | Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
 | Can one bounded control create an undecidable safety boundary? | [A scalar shift register](viability_prior.md) |
 | How large a whole-number penalty is guaranteed? | [Sharp coefficient](two_integer.md#a-sharp-uniform-estimate-in-lean) |
