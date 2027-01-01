@@ -16,6 +16,7 @@ CLAIMS = {
     'StationMemory': ('matchingMinimum', 'guessMinimum', 'deterministicMinimum'),
     'DockRank': ('rectangle', 'marked_bound', 'sharp', 'five_three', 'selected_only'),
     'GateTransport': ('matching', 'census', 'histogram'),
+    'SliderRecovery': ('survive', 'samples', 'recovery', 'sharp'),
 }
 STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
