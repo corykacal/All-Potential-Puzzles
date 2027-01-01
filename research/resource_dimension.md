@@ -76,6 +76,10 @@ The first reports the gate faces and thresholds. The second supplies every handl
 
 **With a common bottom.** For any finite poset $P$ of at least two rows with a least row, the worst case for arbitrary commuting simplicial diagrams is exactly $\dim P$. The upper bound uses the ranks of a realizer and the arbitrary diagram theorem. For the lower bound use a hub and one leaf for each nonbottom row $x$. Join that leaf to the hub at $p$ exactly when $x\le p$. Every missing comparison is now forbidden. If an external common bottom is demanded one may adjoin it without changing the dimension. That requirement matters. Without shared probes or the common bottom some unspecified comparisons can become harmless.
 
+## Every subset of a network
+
+If every request opens a subset of one fixed set of links, [the graph criterion](flat_orders.md) decides when the number of adjustable limits equals vertices minus components. The answer is outerplanarity. The [binary order theorem](flat_orders.md#the-binary-order-theorem) extends the obstruction to homology classes of higher degree.
+
 ## What Lean verifies
 
 [ResourceDimension.lean](../proofs/ResourceDimension.lean) verifies order reflection by principal tests, the sharp number of resources for the standard example, the terminal bound for recovering the order through inclusions of equivalence relations, and the stronger count for dedicated tests from four leaves onward. The lower bound for the latter also has a Lean proof by contraction to three partitions. The assignment of physical component relations, the set-cover algorithm and the general diagram construction require the separate arguments above.

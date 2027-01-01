@@ -1,5 +1,7 @@
 # Eleven tilts per bit in a three-dimensional maze
 
+For the shortest general command at this volume, see the [six-tilt construction](tilt_depth.md). The eleven-tilt encoding here makes the two letters distinguishable by command counts. That distinction matters for [equal-weight solutions](solution_prior.md).
+
 **Construction.** Take any nonempty binary transition table on $n$ states, including constant maps, self-loops and states with no incoming transition. A single connected grid maze fits in a box with each side $O(\sqrt n)$. It has one marked cell per state. The following two fixed commands implement the table.
 
 | Bit | Tilts, in order |

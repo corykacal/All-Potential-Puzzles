@@ -4,7 +4,7 @@
 
 The key is that a player is free to tilt in an unexpected direction. Reusing a lane at a different time can let the player splice the beginning of one solution to the end of another.
 
-The three-dimensional bound is attained by the [eleven-command table construction](tilt_space.md) and the [eight-command permutation construction](tilt_router.md). The former covers arbitrary binary tables, including the hard permutation instances. The latter also controls every nonempty subset of balls. For bounded jumps [Three Clocks](three_clocks.md) instead uses just eleven planar rows. The worst-case lower bound does not apply separately to every table.
+A [six-command construction](tilt_depth.md) attains the three-dimensional bound for every binary table and handles arbitrary commands with a common decoder. At most five prescribed tilts can force quadratic volume. The three-dimensional bound is also attained by the [eleven-command table construction](tilt_space.md) and the [eight-command permutation construction](tilt_router.md). The former covers arbitrary binary tables, including the hard permutation instances. The latter also controls every nonempty subset of balls. For bounded jumps [Three Clocks](three_clocks.md) instead uses just eleven planar rows. The worst-case lower bound does not apply separately to every table.
 
 ## The experiment
 

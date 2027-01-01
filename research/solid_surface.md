@@ -132,8 +132,14 @@ $$
 $$
 The three readings are now exactly $V_X,V_Y,V_Z$. For multiple groups the other projections become $(1-j)X+jZ$. The change preserves the full dimensionality of every polytope and the homeomorphism type of each solution space.
 
+## Further constructions
+
+* [Weighted slots](face_meters.md) reduce the number of adjustable readings to the exact minimum for named trials. [Detents](detents.md) quantify the required precision.
+* [Six extremal tips](probe_tips.md) or a [different shape with two tips](opposite_tips.md) give the same center paths for a moving piece of positive volume in an expanded housing.
+* A [second solid](two_meter_sphere.md) realizes spheres with two ordinary axis readings over open ranges of limits.
+
 ## Checks and limits
 
 Run **python -B lab/test_solid_surface.py**. The [rational constructor and tests](../lab/test_solid_surface.py) give cells by affine inequalities, clip whole segments against them, check strict interior witnesses and reject a direct shortcut. They cover 55 settings of a three-slot example, all 31 nonempty supports in the five-stage sphere, and the translation of limits on three finite diagrams. A path with repeated peak crossings, a slot reversal and an early slot boundary displaced in $x$ is straightened in eight sampled steps. The proof covers the intervening homotopy.
 
-[Ziemiański, Sections 5–6](https://arxiv.org/pdf/1502.04498#page=8) gives earlier realizations via directed paths and execution spaces. This construction uses an unrestricted moving point with memory in global travel readings. The housing has positive thickness, but the exact caps use boundary contact. No stability claim is made for slack in the first two caps, a positive-radius token, fabrication or human play. These are mathematical arguments and finite computations without a Lean verification.
+[Ziemiański, Sections 5–6](https://arxiv.org/pdf/1502.04498#page=8) gives earlier realizations via directed paths and execution spaces. This construction uses an unrestricted moving point with memory in global travel readings. The housing has positive thickness, but the exact caps use boundary contact. No stability claim is made for slack in the first two caps, an arbitrary positive-radius token in the same housing, fabrication or human play. These are mathematical arguments and finite computations without a Lean verification.

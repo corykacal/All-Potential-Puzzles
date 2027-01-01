@@ -160,29 +160,49 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Question | Model result | Evidence |
 |---|---|---|
 | Can a player change an input by turning at a merge? | [A common decoder](tilt_space.md#a-common-decoder-for-arbitrary-tilts) covers arbitrary commands. | [Voxel tests](../lab/test_tilt_space.py) <!-- claims tilt_space tilt_space_check --> |
+| Can five tilts per bit always attain optimal volume? | [The command and volume tradeoff](tilt_depth.md) gives a sharp six-tilt compiler in three dimensions. | [Checks](../lab/test_tilt_depth.py) <!-- claims tilt_depth tilt_six tilt_delay --> |
 | Do mistakes or extra balls enable shortcuts? | [Eight commands per bit](tilt_router.md) preserve shortest word counts on every nonempty subset. | [Voxel audit](../lab/test_tilt_router.py) <!-- claims tilt_router tilt_series --> |
 | Can one geometry change the number of winners while keeping every anonymous budget count? | [Choosing home positions](inverse_growth.md) programs the target and the winning words transfer to a tilt maze. | [Tests](../lab/test_inverse_growth.py) <!-- claims inverse_growth inverse_router --> |
 | Can one maze recover all three travel budgets? | [Three meters](universal_compile.md) give one contractible point solution family per accepted route. | [Constructor and checks](../lab/test_universal_compile.py) <!-- claims universal_compile --> |
 | Can the bead have thickness? | [A shape comparison](round_compiler.md) preserves solution families for a fixed orientation and a prescribed bounding box. | [Checks](../lab/test_round_compiler.py) <!-- claims round_compiler round_box --> |
+| Can the two 3D models agree after mistakes? | [Two alternating phases](attempt_transfer.md) implement all settled commands and one bit describes recoverability. | [Checks](../lab/test_attempt_transfer.py) <!-- claims attempt_transfer attempt_live --> |
 | Can three trays take 324 tilts when every pair takes at most 44? | [Three Clocks](three_clocks.md) maximizes the ratio for any odd middle size. | [Search](../lab/three_clocks.py) · [Tests](../lab/test_three_clocks.py) <!-- claims three_clocks clock_gap --> |
 | Which part of the optimum is formal? | [The omission bound](three_clocks.md#what-lean-proves) and optimal centered triple follow from signed distances and congruences. | [Lean](../proofs/ClockGap.lean) <!-- claims clock_lean --> |
-| Can identical caliper widths hide different solution costs? | [Turning a key](rotor.md) separates a fixed box from a constant-width body with a moving box center. | [Exact samples](../lab/test_rotor.py) <!-- claims rotor_box rotor_arc --> |
+
+## How many states must a solution use?
+
+| Question | Model result | Evidence |
+|---|---|---|
 | Can seven states give exactly nine shortest wins of length four? | [Optimal state counts](solution_size.md) carry the same winning words to two different motion models. | [Constructor](../lab/solution_size.py) · [Tests](../lab/test_solution_size.py) <!-- claims solution_size solution_capacity solution_bridge --> |
-| Can the space of motions have arbitrarily high-dimensional holes? | [Four meters](projection_surface.md) realize every sphere. Extra projection readings encode arbitrary finite diagrams. | [Exact checks](../lab/test_projection_surface.py) <!-- claims projection_surface projection_sphere --> |
+| Does the construction always meet the lower bound? | [The deterministic theorem](solution_size.md#lean-verification) includes recovery and a rejecting-sink variant. | [Combined proof](../proofs/BlockMinimum.lean) <!-- claims block_size block_build block_minimum --> |
+| Why do 117,649 shortest wins need fewer states at length 18 than at 17? | [One extra letter](state_drop.md) can save order d divided by log d states. | [Cell checks](../lab/test_state_drop.py) <!-- claims state_drop --> |
+| Can a 19-state design allow 68 equal-weight wins and still rule out 53? | [Fibonacci and Stern bounds](solution_prior.md) prove the gap. | [Checks](../lab/test_solution_prior.py) <!-- claims solution_weight solution_stern --> |
+| Can every shortest solution survive two transcription errors? | [A fourteen-pad tray](repair_puzzle.md) attains the maximum odd count while correcting two entries. | [Checks](../lab/test_repair_puzzle.py) <!-- claims repair_puzzle repair_tilt --> |
+
+## What does rotation change?
+
+| Question | Model result | Evidence |
+|---|---|---|
+| Can identical caliper widths hide different solution costs? | [Turning a key](rotor.md) separates a fixed box from a constant-width body with a moving box center. | [Exact samples](../lab/test_rotor.py) <!-- claims rotor_box rotor_arc --> |
 | How far can a weighted bill miss the true joint limits? | [Constant-width keys](rotor_prior.md) give a sharp one-sided bound and a continuum with identical linear prices. | [Checks](../lab/test_rotor_prior.py) <!-- claims rotor_prior rotor_prices --> |
 | Can the same dial reading hide an exponential gap? | [Two Stops](turn_puzzle.md) doubles the price ratio with every added disk. | [Checks](../lab/test_turn_puzzle.py) <!-- claims turn_puzzle turn_shapes --> |
-| Can five tilts suffice in the same volume? | [The command and volume tradeoff](tilt_depth.md) gives a sharp six-tilt compiler in three dimensions. | [Checks](../lab/test_tilt_depth.py) <!-- claims tilt_depth tilt_six tilt_delay --> |
-| Can a 19-state design allow 68 equal-weight wins and still rule out 53? | [Fibonacci and Stern bounds](solution_prior.md) prove the gap. | [Checks](../lab/test_solution_prior.py) <!-- claims solution_weight solution_stern --> |
-| Can the two 3D models agree after mistakes? | [Two alternating phases](attempt_transfer.md) implement all settled commands and one bit describes recoverability. | [Checks](../lab/test_attempt_transfer.py) <!-- claims attempt_transfer attempt_live --> |
-| Can every shortest solution survive two transcription errors? | [A fourteen-pad tray](repair_puzzle.md) attains the maximum odd count while correcting two entries. | [Checks](../lab/test_repair_puzzle.py) <!-- claims repair_puzzle repair_tilt --> |
-| Does the construction always meet the lower bound? | [The deterministic theorem](solution_size.md#lean-verification) includes recovery and a rejecting-sink variant. | [Combined proof](../proofs/BlockMinimum.lean) <!-- claims block_size block_build block_minimum --> |
+
+## Which solution spaces can a moving piece have?
+
+| Question | Model result | Evidence |
+|---|---|---|
+| Can the space of motions have arbitrarily high-dimensional holes? | [Four meters](projection_surface.md) realize every sphere. Extra projection readings encode arbitrary finite diagrams. | [Exact checks](../lab/test_projection_surface.py) <!-- claims projection_surface projection_sphere --> |
 | What forces a legal nonempty face? | [The trimming rule](projection_surface.md#the-arithmetic-in-lean) is formal for rational caps and settings. | [Lean](../proofs/ProjectionTrim.lean) <!-- claims projection_trim --> |
 | What if the point has a three-dimensional room to move? | [A solid with connected interior](solid_surface.md) realizes every sphere with three axis limits. | [Constructor and checks](../lab/test_solid_surface.py) <!-- claims solid_surface solid_sphere --> |
 | What if the moving token also has thickness? | [Six extremal tips](probe_tips.md) recover exactly the target center space. | [Expanded hulls](../lab/probe_tips.py) · [Checks](../lab/test_probe_tips.py) <!-- claims probe_tips --> |
 | When do two extremities suffice to detect every illegal move? | [Order convexity](opposite_tips.md) is necessary and sufficient at all scales for a box expansion. | [Checks](../lab/test_opposite_tips.py) <!-- claims opposite_tips --> |
-| Will the sphere survive changes to the two budgets? | [A stable interval](two_meter_sphere.md) and a sharp height cutoff for the moving box. | [Checks](../lab/test_two_meter_sphere.py) <!-- claims two_meter_sphere two_meter_box --> |
-| Why do 117649 shortest wins need fewer states at length 18 than at 17? | [One extra letter](state_drop.md) can save order d divided by log d states. | [Cell checks](../lab/test_state_drop.py) <!-- claims state_drop --> |
 | Are all intermediate clearance shifts safe? | [Six extreme shifts](probe_tips.md#what-lean-certifies) suffice for the prescribed envelope and no individual test is redundant in general. | [Lean](../proofs/ProbeTips.lean) <!-- claims probe_lean --> |
+| Will the sphere survive changes to the two budgets? | [A stable interval](two_meter_sphere.md) and a sharp height cutoff for the moving box. | [Checks](../lab/test_two_meter_sphere.py) <!-- claims two_meter_sphere two_meter_box --> |
+
+## How many controls must change?
+
+| Question | Model result | Evidence |
+|---|---|---|
 | Can six limits select all 167 patterns on four labels? | [Weighted slots](face_meters.md) attain the exact minimum and also encode arbitrary finite diagrams with one varying limit per grade coordinate. | [Every labeled pattern through four stages](../lab/test_face_meters.py) <!-- claims face_meters homology_meters graded_meters --> |
 | How coarse can the controls be on one solid? | [The product test](detents.md) gives exact counts for additive scores and finitely many thresholds. | [Direct integer search](../lab/test_detents.py) <!-- claims meter_detents detent_search --> |
 | Does adding a second diagonal force another control? | [Outerplanarity](flat_orders.md) characterizes rank equality and strengthens the lower bound for unlabelled maps. | [Orders and checks](../lab/test_flat_orders.py) · [Lean](../proofs/FlatOrders.lean) <!-- claims flat_orders flat_lean flat_recognition outer_mergers flat_homology --> |

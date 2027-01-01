@@ -2,7 +2,7 @@
 
 Ask for nine different shortest binary solutions, each four moves long. The first nine four-bit strings work, using eight live states. **Seven suffice and six are impossible.** Let the player choose twice between 00, 01 and 10. The two halves meet at a single state. This saves one state and changes which words win.
 
-The same seven-state plan gives nine shortest 44-tilt commands in one 3D maze and nine contractible families of motions in another. The latter lets us filter them by two travel budgets. Four solutions use one 1, four use two, and just one uses none.
+The seven-state plan gives nine shortest commands in [24 tilts](tilt_depth.md) or [44 tilts](tilt_space.md), depending on the maze. A continuous maze gives nine contractible families of motions that can be filtered by two travel budgets. Four solutions use one 1, four use two, and just one uses none.
 
 ## Minimum state theorem
 
@@ -53,12 +53,14 @@ At overhead $h$, each block consumes at least one unit of overhead and the numbe
 
 ## Two physical realizations of every optimum
 
-1. Give the complete table, including restarts, to the [eleven-command maze](tilt_space.md). It uses $S$ pads and $O(S^{3/2})$ voxels. Reaching the goal pad first requires $11d$ tilts. Exactly $K$ shortest physical words work. In fact each completed bit requires at least eleven commands, with equality only for its prescribed spelling. Settled observations only, one free bead.
+1. Give the complete table, including restarts, to the [eleven-command maze](tilt_space.md). It uses $S$ pads and $O(S^{3/2})$ voxels. Reaching the goal pad first requires $11d$ tilts. Exactly $K$ shortest physical words work. In fact each completed bit requires at least eleven commands, with equality only for its prescribed spelling. Settled observations only, one free bead. The [six-tilt compiler](tilt_depth.md) has the same correspondence with length $6d$. It uses a different encoding of the letter costs.
 2. Omit restart edges and retain both forward choices even when parallel. Give a 0 edge price $(1,0,0)$ and a 1 edge price $(0,1,0)$. Use the [calibrated translating piece](round_compiler.md) of radius $a/3$, with guard $B=0$. This uses $S+15m+2$ boxes for $m\le2(S-1)$ forward edges. Hold the vertical cap at its base value. After subtracting the two other offsets and dividing by two, a word with $i$ ones costs $(d-i,i)$. With both horizontal allowances $d$ there are exactly $K$ contractible components. The components at every smaller allowance are given by the same corresponding words.
 
 There is a bijection between shortest tilt solutions and these continuous solution components. The common record is the ordered string of choices. For each block count $k$, sum $x^{\text{number of ones}}$ over its first $k$ words. Multiplying these polynomials counts the components at each horizontal price. Forced zero padding contributes a factor one. At allowances $(b_0,b_1)$ sum precisely the coefficients with $d-b_0\le i\le b_1$. The program computes this distribution directly on the acyclic graph.
 
 The minimum concerns discrete states. It gives no lower bound on box count, mechanical part count or human effort. The correspondence need not preserve mistakes or fine-scale motion. To vary the target count on one fixed board, see the separate [adjustable construction](inverse_growth.md).
+
+For related optimization questions see the [extra move theorem](state_drop.md), [equal-weight capacity](solution_prior.md) and [correcting a damaged winning record](repair_puzzle.md). To preserve failures and restarts, use the [checkpoint construction](attempt_transfer.md).
 
 ## Lean verification
 

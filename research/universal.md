@@ -45,14 +45,14 @@ Ask for four binary choices and exactly nine shortest wins. The [minimum state t
 
 | What a player controls | What the experiment preserves |
 |---|---|
-| Full tilts of a [voxel maze](tilt_space.md) | Every shortest solution is the unique spelling of a winning record in 44 tilts. Arbitrary commands remain legal. |
+| Full tilts of a voxel maze | Each winning record has a unique shortest spelling in [24 tilts](tilt_depth.md), or [44 tilts](tilt_space.md) on the original board. Arbitrary commands remain legal. |
 | Continuous translation through a [reversible maze](universal_compile.md) | Every winning record gives one contractible family of hand motions under the specified caps. The horizontal costs recover the two letter counts. |
 
 The same construction works for every positive length and every possible nonzero number of shortest wins. It gives an exact comparison of winning records without identifying the two devices' individual trajectories. [The constructor and independent searches](solution_size.md#reproduce) test both. The [tilt space lower bound](tilt_bound.md) concerns the full transition table at designated ports. A requirement to preserve just the winning words can permit different mechanisms.
 
 The continuous comparison survives a second substitution. For [a translating shape](round_compiler.md) small enough in the constructed housing, its full bounding box has equivalent timed solution families, even though individual corner turns can disappear. Under permitted rotations the box must stay fixed relative to the tracked point for the [orientation theorem](rotor.md) to apply. A constant-width key with a turning box center produces an exact elliptical boundary of feasible travel.
 
-A useful unresolved question is which further experiments can survive **both** changes of mechanism. The tilt model decodes commands that miss a goal. The reversible board can score partial approaches by travel. Identifying failed attempts across these two models would require a common observation rule for partial moves.
+A [checkpoint after every settled command](attempt_transfer.md#a-checkpoint-after-every-command) now transfers mistakes and restarts too. The second hand board uses alternating phases and two travel caps per checkpoint. Another bit reports whether an unfinished approach can still succeed. An open question is what the player could deduce about the same events from observations during a free slide, without the checkpoint signal.
 
 ## The smallest model for a declared workshop
 
@@ -97,6 +97,10 @@ Fix a single travel meter and use every named reduced crossing sequence as an ob
 These are upper bounds on how many sliders suffice to encode each problem. In particular unbounded precision in dimension three does not by itself settle decidability in that dimension. The [formal checks](experiments.md#finite-tests-and-their-limits) verify separate stages of the reductions. The programs, geometric compilation and proofs of undecidability are mathematical arguments.
 
 ## What does this mean outside puzzle design?
+
+A [network of possible mergers](flat_orders.md) asks which winning motions will become deformable into each other. The minimum number of adjustable limits is the order dimension of its lattice of flats. This gives a testable prediction in graph theory. For a connected simple graph with at least two vertices, that dimension equals the number of vertices minus one exactly when a crossing-free drawing puts all the vertices on the outer face. The [binary coordinate argument](flat_orders.md#the-binary-order-theorem) also covers vector configurations given without a graph. Lean verifies the [nested support criterion with the basis supplied](flat_orders.md#what-lean-checks).
+
+The reverse direction is constructive. Begin with [any finite diagram of simplicial maps over tuple grades](filtration.md#the-finite-diagram-theorem). A [moving piece](probe_tips.md) with [one adjustable travel limit per grade coordinate](face_meters.md#one-adjustable-reading-per-grade-coordinate) realizes its spaces and maps up to natural homotopy equivalence. This can preserve higher-dimensional features even when the housing is only three-dimensional. [Two ordinary travel limits](two_meter_sphere.md) suffice for a sphere of any dimension. The unrestricted diagram construction can require many permanent comparisons. It does not identify all timed paths or handle arbitrary infinite diagrams.
 
 Take a fixed list of linear inequalities in the current and next state, with every state in a unit cube. From a given starting point, can we choose successive states forever? Every finite horizon is a linear program. Yet the [five-coordinate comparison](five_survival.md) encodes halting when the relation varies, and even [one fixed transition polytope](fixed_guard.md) suffices in eight coordinates when only the starting point varies. The viable starting points form a compact convex set with [no finite description by polynomial inequalities](fixed_survival.md#fixed-transition-rules). This is a problem in the theory of computation and convex geometry that can be stated without mentioning a puzzle.
 
