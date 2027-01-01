@@ -102,9 +102,10 @@
     });
   }
 
-  const fields=[["tilts","Shortest solution (tilts)",4,18],["routes","Shortest routes",["Any","One","Several"]]];
+  const fields=[["tilts","Shortest solution (tilts)",4,18],
+    ["routes","Number of shortest routes",["Any",...PuzzleGeometry.range(13).map(i=>String(i+1))]]];
   const choices=({tilts,routes})=>(catalog().starts.get(tilts)??[])
-    .filter(s=>routes==="Any" || (routes==="One"?s.ways===1:s.ways>1));
+    .filter(s=>routes==="Any" || s.ways===Number(routes));
   function nextSeed(params,current,fresh) {
     const count=choices(params).length;
     const index=random(current)(count);
@@ -121,7 +122,7 @@
     defaults:(level,size)=>({tilts:[4,8,12,18][level],routes:"Any",pitch:[13,15,18][size],gap:.4}),
     build(params,level,seed) {
       const {tilts,pitch,gap}=params, pool=choices(params);
-      if (pool.length<2) throw Error("For several shortest routes, choose at least five tilts.");
+      if (pool.length<2) throw Error("Choose an available route count for this length or select Any.");
       const {pos,ways,trio}=pool[random(seed)(pool.length)], start=pos.slice(), path=solve(start);
       const parts=TiltMesh.parts(rooms,start,pitch,gap,goal);
       const startText="V-notch at the top. Put one puck in each maze as shown in Start.";
@@ -138,8 +139,8 @@
       return {parts,layout:{rooms:rooms.map(row=>row.slice()),start,goal:goal.slice()},path,walkthrough,reusable:true,
         metric:[tilts,"tilts"],secondary:[ways,ways===1?"shortest route":"shortest routes"],
         difficulty:{metric:"Shortest solution",value:tilts,unit:"tilts"},trio,
-        difficultyNote:"Pick the shortest length and how many routes achieve it. Any three pucks can finish in "+
-          trio+" tilts or fewer. All four need "+tilts+".",
+        difficultyNote:pool.length+" starts match. "+(trio<tilts?"Any three pucks need at most "+
+          trio+" tilts. All four need "+tilts+".":"Each tilt moves all four pucks that have room to slide."),
         startText,winText,setupText:startText,diagrams:[describe(start),describe(goal)],
         rules:"Lower one edge of the whole tray. Every puck slides straight to a wall or stays blocked. Let them all stop before the next tilt. No diagonal tilts or lifting. Cover all four rings at once.",
         print:"Print the tray flat and the four identical pucks on either face. Keep the lanes smooth. Try a gentle tilt on each axis. If a puck sticks, nudge it straight to its stop.",
