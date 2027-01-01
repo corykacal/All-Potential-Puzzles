@@ -187,6 +187,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How small can the fixed simplex construction be? | [Four translations](orbit_review.md) |
 | How can a finite graph estimate the worst price gap? | [Positions and prices](rate_machine.md) |
 | How small can a calculation inside two openings be? | [Nine sliders and four control states](two_prior.md) |
+| When do two apertures have a finite pricing table? | [Polygons and tetrahedra](planar_passages.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

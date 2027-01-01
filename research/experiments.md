@@ -134,6 +134,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can a single movable opening launch and read a calculation? | [Four translations](orbit_review.md) in 65 slider coordinates suffice. | [Checks](../lab/test_orbit_review.py) <!-- claims orbit_four --> |
 | Can an algorithm certify a long-run discrepancy? | [A pair of finite graphs](rate_machine.md) gives two independent approaches. | [Graph tests](../lab/test_rate_machine.py) <!-- claims rate_machine rate_lap --> |
 | Can a single bound carry an entire machine input? | [A universal machine](two_prior.md) fits in nine sliders at fixed wall slopes. | [Sample](two_prior.md#reproducible-small-example) <!-- claims two_prior two_control --> |
+| How few sliders defeat exact sampling? | [Two polygons admit a finite table](planar_passages.md) while two tetrahedra can require unlimited precision. | [Tests](../lab/test_two_passages.py) <!-- claims planar_passages tetra_passages --> |
 
 ## What can we make with changing budgets?
 
