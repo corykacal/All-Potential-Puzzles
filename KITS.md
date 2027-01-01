@@ -1,6 +1,6 @@
 # Reusing a printed kit
 
-Save the [workshop](WORKSHOP.md) recipe with your parts. Match the physical version and print dimensions, including the actual millimeters chosen by **Auto**. For a compatible challenge, read the new PDF on screen or print it on paper.
+Save the [Workshop](WORKSHOP.md) recipe with your parts. Match the physical version and print dimensions, including the actual millimeters chosen by **Auto**. For a compatible challenge, choose **Print how to play** or **Download challenge PDF**. Keep the one-page picture with the pieces so anyone can reset the kit after a spill.
 
 | Standard kit | What the challenge PDF can change | When to 3D print parts |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Save the [workshop](WORKSHOP.md) recipe with your parts. Match the physical vers
 | Ferry · Corner gap | Rearrange nine squares, eight doubles, two triples and one four-cell bar on the 6 × 6 tray. | For custom boards, check the tray size and the count of each length. |
 | Ferry · Grips | Repack the same six sliders and key P on the 5 × 5 tray. You can turn or flip pieces during setup. | Changing piece sets can require different shapes. Check every piece for a Generated layout. |
 | Ferry · Key lid | Change the start. The standard puzzles share the tall key, six sliders, tray and goal lid. | A different key destination needs a matching lid. Check slider shapes when changing sets. |
-| Breakwater · Canopy | Rearrange the post tiles on the 7 × 7 tray. Both rules use the same default lid. Align the V-notches and use the puck to check exits. | A different target pattern needs a matching lid. A different board size changes the tray, lid and tile count. |
+| Breakwater · Posts | Point the tray notch away from you. The standard 7 × 7 kit has one tray, 24 identical dominoes and one square tile with a raised dot. Use the same 26 parts for [Moving dot](DOT.md) and Fixed dot. | A new diagram needs only the matching sheet. A different board size changes the tray and tile count. |
 | Toggles | Open uses ANY. Shell also needs a visible outward peg. Restricted uses ANY with ZERO or both ONE gauges. | All three rules share the tray, six peg tiles and four gauges. |
 | Relay | Replay the same frame openings. | Changed openings need a new frame. Match the optional reset map to it. Keep the ring if rail count and spacing match. |
 | Dials | Replay the same tracks. | Changed slots need new discs. Reuse the cap. Keep the spindle and pin if the stack height and pin diameter match. |
