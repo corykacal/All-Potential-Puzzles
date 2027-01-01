@@ -81,7 +81,7 @@ function footprint(part,p,gap) {
 
 // Recover the shapes on the actual floor by probing each side of every
 // cell. Join cells only across unmarked seams. Symbols inside cells don't
-// count as edges. Ignore blank areas such as Corner Run's empty square.
+// count as edges. Ignore blank areas such as the empty corner square.
 function readTray(tray,n,p,guide) {
   const cuts=plane(tray,guide.floorZ), half=n*p/2, center=tray.size[0]/2;
   const lines=G.range(n*n).map(i=>{
@@ -123,7 +123,7 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
     return parts.splice(parts.indexOf(matches[0]),1)[0];
   }
   const tray=take(a=>near(a.size[0],n*p+5.2));
-  const lid=["gate","canopy"].includes(form)?take(a=>a.size[0]>tray.size[0]):null;
+  const lid=["gate","lid"].includes(form)?take(a=>a.size[0]>tray.size[0]):null;
   assert.equal(tray.size[1]>tray.size[0]+1,form!=="corners");
   const mask=m=>G.range(n*n).filter(j=>Math.floor(m/2**j)%2);
   let groups, outlines;
@@ -134,9 +134,9 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
       const key=take(a=>a.holes===1 && footprint(a,p,gap)===shape(mask(layout.start),n));
       const height=depth+(form==="gate"?recipeChecker.thickness+1.6:0);
       assert.ok(near(key.size[2],height));
-      if (form==="freight") for (const crate of parts) {
-        assert.ok(near(crate.size[2],depth+1.6));
-        assert.ok(crate.v.some(v=>near(v[2],depth+.2)),"Missing grip grooves");
+      if (form==="grips") for (const slider of parts) {
+        assert.ok(near(slider.size[2],depth+1.6));
+        assert.ok(slider.v.some(v=>near(v[2],depth+.2)),"Missing grip grooves");
       }
       parts.push(key);
       groups=[mask(layout.start),...groups];
@@ -156,15 +156,21 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
       }
     } else {
       const diameter=p*(1.8-params.post/100);
-      const gauge=take(a=>near(a.size[0],diameter) && near(a.size[1],diameter));
-      assert.equal(gauge.size[2]>5,form==="harbor");
-      assert.equal(G.bounds(plane(gauge,gauge.size[2]).flat()).size[0]<diameter/2,form==="harbor");
+      const puck=take(a=>near(a.size[0],diameter) && near(a.size[1],diameter));
+      assert.ok(near(puck.size[2],4.8));
+      for (const [x,y,z] of puck.v) {
+        const d=Math.hypot(2*x-diameter,2*y-diameter);
+        assert.ok((near(d,0) || near(d,diameter)) && (near(z,0) || near(z,4.8)));
+      }
       for (const tile of parts) {
         const [w,h,z]=tile.size;
         const band=tile.v.filter(v=>v[2]>3.61);
-        const radius=Math.max(...band.map(([x,y])=>Math.hypot(x-w/2,y-h/2)));
-        assert.ok(near(radius,p*params.post/200));
-        assert.equal(z>3.6+params.rise+1,form==="harbor");
+        assert.ok(near(z,3.6+params.rise));
+        assert.ok(band.length>=32);
+        for (const [x,y,t] of band) {
+          const radius=Math.hypot(x-w/2,y-h/2);
+          assert.ok(near(t,z) && (near(radius,0) || near(radius,p*params.post/200)));
+        }
       }
     }
     parts.push(center);
@@ -175,6 +181,36 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
   return lid;
 }
 
+// Test both complete straight segments against the circumscribed circles
+// of every post. The puck stays on the playing surface during the exit.
+function checkEscape(r,n,p) {
+  assert.ok(r.walkthrough.slice(0,r.path.length).every(frame=>!frame.escape));
+  const frames=r.walkthrough.slice(r.path.length);
+  assert.equal(frames.length,3);
+  assert.ok(!frames[0].escape && frames[1].escape===true && frames[2].escape===true);
+  const radius=p*(1.8-r.recipe.params.post/100)/2;
+  const post=p*r.recipe.params.post/200;
+  const points=frames.map(({parts})=>{
+    const puck=parts.find(a=>near(a.size[0],2*radius) && near(a.size[1],2*radius));
+    assert.ok(puck && near(puck.center[2]-puck.size[2]/2,6));
+    return puck.center;
+  });
+  assert.ok(near(points[0][0],0) && near(points[0][1],0));
+  const [x,y]=points[2];
+  assert.ok(Math.max(Math.abs(x),Math.abs(y))>n*p/2);
+  const tiles=frames[0].parts.filter(a=>near(a.size[0],2*p-r.recipe.params.gap));
+  assert.equal(tiles.length,(n*n-1)/2);
+  for (let i=1;i<=2;i++) {
+    const [ax,ay]=points[i-1], dx=points[i][0]-ax, dy=points[i][1]-ay;
+    const d2=dx*dx+dy*dy;
+    assert.ok(d2>0);
+    for (const {center:[x,y]} of tiles) {
+      const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/d2));
+      assert.ok(Math.hypot(ax+t*dx-x,ay+t*dy-y)>radius+post,"Puck contacts a post");
+    }
+  }
+}
+
 // Replay every axis step or paired turn, comparing the physical poses
 // with the solver's cells. A lifted Ferry key is away from the tray.
 function replay(r,n,p) {
@@ -183,12 +219,14 @@ function replay(r,n,p) {
   const corners=l.form==="corners", water=typeof l.start==="string";
   const boards=water?PuzzleLab.engines.breakwater.lesson(l,path,r.recipe.params.rule==="Protected"):null;
   const groups=water?[]:l.packing.map(mask);
-  assert.equal(frames.length,path.length+(water||corners?1:3));
+  const exits=r.recipe.form==="posts";
+  assert.equal(frames.length,path.length+(water||corners?1:3)+(exits?2:0));
+  if (exits) checkEscape(r,n,p);
   assert.equal(path.length,r.metric[0]);
   for (const [step,{parts}] of frames.entries()) {
     let expected;
     if (water) {
-      expected=dominoes(boards[step].board,n);
+      expected=dominoes(boards[Math.min(step,path.length)].board,n);
       if (step===path.length) assert.equal(boards[step].board,l.goal);
     } else {
       const move=path[step-(corners?1:2)];
@@ -250,15 +288,15 @@ function checkLid(r,lid) {
   assert.ok(blocked(r.walkthrough[0]),"The lid must reject the initial position");
   assert.ok(!blocked(r.walkthrough.at(-1)),"The lid must seat over the goal");
 }
-for (const form of ["corners","freight","gate","harbor","switches","canopy"]) {
-  const family=["corners","freight","gate"].includes(form)?"ferry":"breakwater";
-  for (const level of ["freight","gate"].includes(form)?[1,3]:[1]) {
+for (const form of ["corners","grips","gate","posts","switches","lid"]) {
+  const family=["corners","grips","gate"].includes(form)?"ferry":"breakwater";
+  for (const level of ["grips","gate"].includes(form)?[1,3]:[1]) {
     const r=PuzzleLab.generate(family,level,1,42,{},"name",form);
     assert.equal(r.recipe.form,form);
     const n=r.layout.side||r.layout.n||5, p=r.recipe.params.pitch;
     const lid=roles(inventory(r),r,n,p);
     replay(r,n,p);
     if (lid) checkLid(r,lid);
-    console.log(form,n+"x"+n,r.path.length,"moves passed");
+    console.log(PuzzleForms.forms[family][form][0],n+"x"+n,r.path.length,"moves passed");
   }
 }

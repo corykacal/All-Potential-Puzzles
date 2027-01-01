@@ -1,4 +1,4 @@
-// Freight edition of Ferry. Keep the original slider contact surfaces and
+// Ribbed grips for Ferry. Keep the original slider contact surfaces and
 // replace patches of the top skin with corrugated, inset container roofs.
 (() => {
   "use strict";
@@ -35,7 +35,7 @@
     return result;
   }
 
-  function freightMesh(part,boxes,pitch,gap) {
+  function gripMesh(part,boxes,pitch,gap) {
     const v=[], f=[], ids=new Map(), body=part.size[2], high=body+rise;
     function index(point) {
       const p=point.map(x=>Math.round(x*1e6)/1e6), key=p.join();
@@ -104,7 +104,7 @@
     const meshes=new Map(), poses=new Map();
     packing.forEach((mask,i)=>{
       const part=result.parts.find(p=>p.name===pieces[i+1]);
-      meshes.set(part.name,freightMesh(part,hatches(mask,side),pitch,gap));
+      meshes.set(part.name,gripMesh(part,hatches(mask,side),pitch,gap));
     });
     function fit(part) {
       if (!meshes.has(part.name)) return part;
@@ -116,8 +116,8 @@
     }
     result.parts=result.parts.map(fit);
     for (const frame of result.walkthrough) frame.parts=frame.parts.map(fit);
-    result.print+=" Print the Freight sliders flat side down. Their ribbed grips rise 1.6 mm above the bodies. Lift the smooth key clear of the ribs before carrying it across the tray.";
+    result.print+=" Print the sliders flat side down. Their ribbed grips rise 1.6 mm above the bodies. Lift the smooth key clear of the ribs before carrying it across the tray.";
   }
 
-  globalThis.PuzzleCargo={build};
+  globalThis.PuzzleGrips={build};
 })();

@@ -7,6 +7,7 @@
   const player=new SolutionPlayer(viewer);
   let family="ferry", form="corners", level=1, size=1, expert=false, view="start", result;
   const currentEngine=()=>PuzzleForms.engine(family,form);
+  const versionName=id=>({freight:"grips",harbor:"posts",canopy:"lid"}[id]||id);
   const physical=()=>PuzzleForms.forms[family]?.[form];
   let timer, toastTimer;
   for (const [id,e] of Object.entries(engines)) {
@@ -113,7 +114,7 @@
       family==="breakwater" && parseInt(p.board,10)>7?"Flip limits depend on the board and exits. Some seeds cover a smaller range.":
       "Only verified move counts are shown for these settings.";
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
-    $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && p.rank>0);
+    $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && (p.rank>0 || state.options.rank?.length===1));
     for (const b of $("level").children) b.disabled=fixed;
     $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
       form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
@@ -336,7 +337,7 @@
     if (version!==1 || !p || typeof p!=="object" || Array.isArray(p) ||
         typeof id!=="string" || ![l,s,seed].every(Number.isInteger)) throw Error("Choose a version 1 workshop recipe.");
     // Version 1 predates the corner-to-corner design. Its Ferry recipes use P.
-    const selected=versionId||(id==="ferry"?"freight":id==="breakwater"?"harbor":undefined);
+    const selected=versionName(versionId)||(id==="ferry"?"grips":id==="breakwater"?"posts":undefined);
     const r=generate(id,l,s,seed,p,mark,selected);
     if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
       throw Error("The recipe layout differs from this generator version.");
@@ -367,7 +368,7 @@
   };
   function openLink() {
     if (location.hash) {
-      const name=location.hash.slice(1);
+      const name=versionName(location.hash.slice(1));
       const id=Object.keys(PuzzleForms.forms).find(key=>Object.hasOwn(PuzzleForms.forms[key],name))||
         (name==="interlocks-expert"?"blocks":name);
       if (Object.hasOwn(engines,id)) {

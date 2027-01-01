@@ -1,10 +1,10 @@
 // Pass the actual workshop solids to Blender on stdout. No intermediate STLs.
 "use strict";
-for (const file of ["geometry","core","ferry","corners","cargo","gates","harbor","switches",
+for (const file of ["geometry","core","ferry","corners","grips","gates","escape","switches",
   "forms","sliders","dials","fastener","blocks","breakwater","wire","relay-motion","relay"])
   require("../docs/"+file+".js");
 
-const versions=["corners","freight","gate","sliders","dials","harbor","switches","canopy","blocks","relay"];
+const versions=["corners","grips","gate","sliders","dials","posts","switches","lid","blocks","relay"];
 const illustrations=versions.map(id=>{
   const family=Object.keys(PuzzleForms.forms).find(k=>Object.hasOwn(PuzzleForms.forms[k],id));
   const form=family?id:undefined;

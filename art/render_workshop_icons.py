@@ -2,10 +2,12 @@
 
 From the repository root, with Node on PATH and Blender 5.2:
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
+Append -- --sheet-only to leave the existing favicon untouched.
 """
 import json
 import math
 import subprocess
+import sys
 from pathlib import Path
 
 import bmesh
@@ -122,9 +124,9 @@ def render_sheet(builders, path, columns=5, cell=144, angles=None, favicon=None,
 # The order is also the CSS sprite index. Retain the assembled proportions,
 # changing only the camera, colours, and bevels for these tiny illustrations.
 ANGLES = {
-    "corners": (-.35, -.70), "freight": (.36, -.72), "gate": (-.31, -.67),
-    "sliders": (.32, -.65), "dials": (-.54, -.98), "harbor": (-.27, -.78),
-    "switches": (.34, -.66), "canopy": (-.33, -.70), "blocks": (-.47, -.97),
+    "corners": (-.35, -.70), "grips": (.36, -.72), "gate": (-.31, -.67),
+    "sliders": (.32, -.65), "dials": (-.54, -.98), "posts": (-.27, -.78),
+    "switches": (.34, -.66), "lid": (-.33, -.70), "blocks": (-.47, -.97),
     "relay": (-.76, -.76),
 }
 PAINT = {
@@ -144,14 +146,12 @@ def miniature(model):
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
         paint = PAINT[part["color"].lower()]
-        if family == "canopy" and i == len(model["parts"]) - 1:
+        if family == "lid" and i == len(model["parts"]) - 1:
             paint = "#1641c9"
-        elif family == "canopy" and i:
+        elif family == "lid" and i:
             paint = "#ffba00" if paint == "#1145e4" else "#00ffc8"
         if family == "dials" and i >= 3:
             paint = "#f3260c" if i == 5 else "#ffb812"
-        if family == "harbor" and paint == "#ed2411":
-            paint = "#ffba00"
         if family == "sliders" and i == 3:
             paint = "#00ddc2"
         if family == "relay":
@@ -162,16 +162,6 @@ def miniature(model):
             continue
 
         mesh.materials.append(material(paint))
-        if family == "harbor" and 1 <= i <= 12:
-            # The broad sail-red and ivory stripes distinguish the lighthouses
-            # from the unadorned pegs under the canopy.
-            for color in ("#fff5c7", "#ef1b08", "#ffbd00"):
-                mesh.materials.append(material(color))
-            base = min(v.co.z for v in mesh.vertices)
-            for face in mesh.polygons:
-                z = face.center.z - base
-                if z > 3.7:
-                    face.material_index = 3 if 18 < z < 21 else 2 if z > 21 or 10 < z < 14 else 1
         if family == "switches" and 1 <= i <= 12:
             mesh.materials.append(material("#ff5b02" if i % 2 else "#ffd619"))
             base = min(v.co.z for v in mesh.vertices)
@@ -187,7 +177,7 @@ def miniature(model):
         bm.to_mesh(mesh)
         bm.free()
         bevel = obj.modifiers.new("Edge highlight", "BEVEL")
-        bevel.width = .36 if family in ("dials", "harbor", "switches") else .95
+        bevel.width = .36 if family in ("dials", "posts", "switches") else .95
         bevel.segments = 3
         bevel.harden_normals = True
         obj.modifiers.new("Flat faces", "WEIGHTED_NORMAL")
@@ -198,9 +188,10 @@ def main():
     models = json.loads(subprocess.check_output(["node", "art/icon_models.js"], cwd=ROOT))
     if [model["id"] for model in models] != list(ANGLES):
         raise ValueError("Update icon cameras and sprite positions for this model list")
+    favicon = None if "--sheet-only" in sys.argv else (list(ANGLES).index("blocks"), "docs/favicon.png")
     render_sheet([lambda model=m: miniature(model) for m in models],
                  path="docs/puzzle-icons.png", angles=list(ANGLES.values()), samples=52,
-                 favicon=(list(ANGLES).index("blocks"), "docs/favicon.png"))
+                 favicon=favicon)
 
 
 if __name__ == "__main__":

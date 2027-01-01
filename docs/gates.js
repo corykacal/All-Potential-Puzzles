@@ -103,7 +103,7 @@
   function build(result,recipe) {
     const {family,params,layout}=recipe, {pitch:p,gap,post}=params;
     if (family!=="ferry" && family!=="breakwater") throw Error("Choose a tray with a goal checker.");
-    const ferry=family==="ferry", name=ferry?"Gate":"Canopy";
+    const ferry=family==="ferry", name=ferry?"Key lid":"Post lid";
     const n=layout.n||layout.side||5, w=result.parts[0].size[0], index=result.parts.length;
     const deck=ferry?gate(layout,n,p,gap):canopy(layout,n,p,gap,post);
     const thickness=n*p>180?3.2:2.4, rim=w/2+play;
@@ -121,7 +121,7 @@
       "Turn the checker lip down with the V-notch toward the back. Lower it straight over the rim. "+
       (ferry?"The taller key should project through the opening.":"All posts should pass through the holes.")+
       " The checker should rest flat on the pieces without force.";
-    result.winText+=" "+(ferry?"The raised key fits the Gate.":"Remove the puck and lower the Canopy over every post.");
+    result.winText+=" "+(ferry?"The raised key fits the lid.":"Remove the puck and lower the lid over every post.");
     return result.checker;
   }
   globalThis.PuzzleGates={build};

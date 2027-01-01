@@ -94,9 +94,10 @@
     if (step===0 || t>=1) return after;
     const before=walkthrough[step-1].parts;
     if (t<=0) return before;
+    if (result.assembly) return DialAssembly.pose(result,step,t);
     if (recipe.family==="dials") return dials(before,after,t);
     if (recipe.family==="relay") return RelayMotion.pose(result,step,t);
-    if (recipe.family==="breakwater") return breakwater(before,after,t);
+    if (recipe.family==="breakwater" && !walkthrough[step].escape) return breakwater(before,after,t);
     if (recipe.family==="ferry" && recipe.form!=="corners" && (step===1 || step===walkthrough.length-1))
       return ferry(before,after,t);
     return before.map((a,i)=>slide(a,after[i],ease(t)));
