@@ -247,6 +247,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What happens beyond near-minimum travel? | [One meter](roof_gates.md) realizes filtered integer grids and arbitrarily high homotopy groups. | [Geometry tests](../lab/test_roof_gates.py) <!-- claims roof_grid roof_spheres roof_cube --> |
 | Can repeated retreats hide a post crossing? | [Finite witnesses](roof_gates.md#finite-trace-certificates) charge progress reversals on top of selected peak heights. | [Lean](../proofs/RoofGates.lean) <!-- claims roof_lean --> |
 | Can motion-space transitions specify the whole obstacle set? | [Inverse design](roof_persistence.md#inverting-the-experiment) uses first appearances and one final disappearance. | [Tests](../lab/test_roof_persistence.py) <!-- claims roof_bars roof_contract roof_inverse --> |
+| When does an alternative prerequisite beat any precedence order? | [A or B](tower_prior.md#theorem) allows 24 completions where every six-task partial order allows at most 22 at the same budget. | [Certificate](tower_prior.md#reproducible-certificate) <!-- claims tower_budget tower_or --> |
 
 ## What can we make with changing budgets?
 

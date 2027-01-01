@@ -272,6 +272,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a single height meter produce holes of arbitrary dimension? | [Annular rooms](roof_gates.md) · [Constructor](../lab/roof_gates.py) |
 | What can a trace certify about changing windings? | [Sample arithmetic](../proofs/RoofGates.lean) · [Rooms](roof_gates.md#finite-trace-certificates) |
 | Can the topology recover every post height? | [Integral persistence](roof_persistence.md) · [Inverse constructor](../lab/roof_persistence.py) |
+| What is the exact solution count between tower sizes? | [Integer budget theorem](tower_prior.md) · [Rational certificate](tower_prior.md#reproducible-certificate) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
