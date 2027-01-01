@@ -9,6 +9,7 @@ const all=G.range(64), bits=G.range(6);
 const bank=(s,i)=>bits.slice(0,3).filter(j=>s&(1<<(3*i+j))).length;
 function allowed(s,rule) {
   const a=bank(s,0),b=bank(s,1);
+  if (rule==="Shell") return a+b>=1 && a+b<=5;
   return a+b>0 && (rule==="Open" || !a || !b || a+b===2);
 }
 
@@ -128,6 +129,7 @@ function checkGauges(bars,p) {
   for (const s of all) {
     const a=s&7, b=s>>3;
     assert.equal(fits(any,a)||fits(any,b),allowed(s,"Open"));
+    assert.equal((fits(any,a)||fits(any,b)) && s!==63,allowed(s,"Shell"));
     const accepted=(fits(any,a)&&fits(zero,b)) || (fits(zero,a)&&fits(any,b)) ||
       (fits(one,a)&&fits(other,b));
     assert.equal(accepted,allowed(s,"Restricted"),"Gauge verdict for "+s);
@@ -261,10 +263,10 @@ function replay(result,p,rule) {
     assert.ok(turned);
   }
   assert.deepEqual(seen,result.layout.states);
-  assert.deepEqual(checks,rule==="Open"?[1,0]:[1,2,1,0]);
+  assert.deepEqual(checks,rule==="Restricted"?[1,2,1,0]:[1,0]);
 }
 
-for (const [rule,n,count] of [["Open",63,684],["Restricted",23,36]]) {
+for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,36]]) {
   const solutions=orders(rule);
   assert.equal(solutions.size,count);
   assert.equal(all.filter(s=>allowed(s,rule)).length,n);

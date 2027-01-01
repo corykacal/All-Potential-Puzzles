@@ -1,6 +1,6 @@
 # Toggles · six moves across
 
-**Turn all three pegs in the top row outward and all three in the bottom row inward.** Can you do it in six turns under both rules? Try the same order twice and see where a bar stops you.
+**Turn all three pegs in the top row outward and all three in the bottom row inward.** Can you do it in six turns under each rule? Try one order on all three sheets.
 
 ## Set up after a spill
 
@@ -15,22 +15,25 @@ Remove the bars. Lift **one** tile by its peg, turn it end for end and return it
 | Challenge | Which bars must sit flat after each turn? |
 | --- | --- |
 | Open | Seat ANY over either row, with its middle lane over an inward peg. |
+| Shell | Point to an outward peg, then seat ANY over an inward peg. You must have at least one peg pointing each way. |
 | Restricted | Seat ANY and ZERO on opposite rows, or seat ONE on each row. |
 
 Only the tile turns count. Moving a bar selects a way to check a position. The bars come off between turns, so players must observe the one-tile rule.
 
 ## Why the same goal feels different
 
-The [six-toggle model](research/face_census.md) has the same shortest distances between every pair of settings allowed on both boards. The number of shortest routes changes sharply. The bars adapt the idea of [choosing a true condition](research/triangle_selector.md) to a removable [registered fit check](research/comb_fit.md).
+The [six-toggle model](research/face_census.md) preserves shortest distances between states shared by the three rules. The number of shortest routes changes sharply. The bars adapt the idea of [choosing a true condition](research/triangle_selector.md) to a removable [registered fit check](research/comb_fit.md). The [Exchange proof](proofs/Exchange.lean) covers the discrete counts. Restricted uses the Bridge rule in that proof. Here the player checks the outward peg in Shell by sight. The [clamped Exchange mechanism](research/exchange.md) is a separate research design.
 
 <details>
 <summary>Solution counts and validation</summary>
 
 Every tile must turn at least once. Of the 720 orders that turn each tile once, 36 switch off the entire top row before any bottom peg turns on. Those leave the board empty. The other **684** work in Open.
 
+Shell excludes a further 36 orders that activate the entire bottom row before deactivating a top peg. It leaves **648** shortest orders and 62 legal settings.
+
 Restricted permits a mixed position only with one peg on in each row. A six-turn solution must switch off two top pegs, turn on one bottom peg, switch off the last top peg, then turn on the last two bottom pegs. Each row can be ordered six ways, giving **36** solutions.
 
-An independent enumeration of the proposed hole patterns at all three offsets found 63 legal settings in Open and 23 in Restricted. Searching from all 23 common settings gave equal distances for all 529 ordered pairs. Checking all 720 orders reproduced both counts. The [model checker](lab/test_face_census.py) covers the abstract rules.
+An independent enumeration of the hole patterns at all three offsets found 63 legal settings in Open and 23 in Restricted. Searching from all 23 common settings gave equal distances for all 529 ordered pairs. Checking all 720 orders reproduced all three counts in the [Workshop tests](test_toggles.js).
 
 </details>
 

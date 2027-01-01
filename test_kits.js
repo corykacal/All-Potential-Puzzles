@@ -82,6 +82,7 @@ function check(family,form,count,options={}) {
       };
       build();
       if (form==="lid" && seed===979) build({rule:"Free"});
+      if (family==="toggles" && seed===979) build({rule:"Shell"});
     }
     assert.ok(challenges.size>1,name+" tested only one challenge");
   }

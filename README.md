@@ -6,7 +6,7 @@
 
 | [![Crossgrain](docs/comb.png)](https://corykacal.github.io/All-Potential-Puzzles/#comb) | [![Toggles](docs/toggles.png)](https://corykacal.github.io/All-Potential-Puzzles/#toggles) | [![Canopy](docs/canopy.png)](https://corykacal.github.io/All-Potential-Puzzles/#canopy) |
 | :---: | :---: | :---: |
-| **[Crossgrain](https://corykacal.github.io/All-Potential-Puzzles/#comb)**<br>Turn nine tiles over with room for four off the tray. | **[Toggles](https://corykacal.github.io/All-Potential-Puzzles/#toggles)**<br>Transfer six switches under two different rules. | **[Breakwater · Canopy](https://corykacal.github.io/All-Potential-Puzzles/#canopy)**<br>Keep an exit open and fit the lid over every post. |
+| **[Crossgrain](https://corykacal.github.io/All-Potential-Puzzles/#comb)**<br>Turn nine tiles over with room for four off the tray. | **[Toggles](https://corykacal.github.io/All-Potential-Puzzles/#toggles)**<br>Transfer six switches under three different rules. | **[Breakwater · Canopy](https://corykacal.github.io/All-Potential-Puzzles/#canopy)**<br>Keep an exit open and fit the lid over every post. |
 
 Free the ring in [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay), move the gap in [Ferry](https://corykacal.github.io/All-Potential-Puzzles/#corners), clear a lane in [Sliders](https://corykacal.github.io/All-Potential-Puzzles/#sliders), turn [Dials](https://corykacal.github.io/All-Potential-Puzzles/#dials) or build a [ten-piece Interlock](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10).
 

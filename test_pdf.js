@@ -59,6 +59,7 @@ async function check(family,form,overrides) {
     ["sliders"],["breakwater","lid"],["breakwater","lid",{board:"13 × 13"}],
     ["dials"],["relay"],["blocks"]];
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
+  jobs.push(["toggles",undefined,{rule:"Shell"}]);
   for (const job of jobs) await check(...job);
   console.log(jobs.length+" printable challenge sheets checked.");
 })();
