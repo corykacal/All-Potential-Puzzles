@@ -82,6 +82,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can each switch drive the internal checks automatically? | [Seven handles and thirteen stops](face_mechanism.md) · [Pose calculator](../lab/face_levers.py) · [Independent tests](../lab/test_face_levers.py) |
 | What is invisible from every pair of stations? | [Station limits](face_atlas_limits.md) · [Three stations and the 377-state pair](face_three.md) · [Checks](../lab/test_face_three.py) |
 | What was already known about timing ambiguity? | [Trades, pair projections and directed spaces](face_trade_prior.md) · [Lean parity proof](../proofs/GateParity.lean) |
+| Can all station spaces agree while their maps hide a winding number? | [Cover realization](atlas_cover.md) · [Winding generator](../lab/winding.py) · [Integral checks](../lab/test_winding.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
