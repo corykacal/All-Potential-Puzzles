@@ -178,6 +178,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Does the construction always meet the lower bound? | [The deterministic theorem](solution_size.md#lean-verification) includes recovery and a rejecting-sink variant. | [Combined proof](../proofs/BlockMinimum.lean) <!-- claims block_size block_build block_minimum --> |
 | What forces a legal nonempty face? | [The trimming rule](projection_surface.md#the-arithmetic-in-lean) is formal for rational caps and settings. | [Lean](../proofs/ProjectionTrim.lean) <!-- claims projection_trim --> |
 | What if the point has a three-dimensional room to move? | [A solid with connected interior](solid_surface.md) realizes every sphere with three axis limits. | [Constructor and checks](../lab/test_solid_surface.py) <!-- claims solid_surface solid_sphere --> |
+| What if the moving token also has thickness? | [Six extremal tips](probe_tips.md) recover exactly the target center space. | [Expanded hulls](../lab/probe_tips.py) · [Checks](../lab/test_probe_tips.py) <!-- claims probe_tips --> |
 
 ## What can we make with changing budgets?
 

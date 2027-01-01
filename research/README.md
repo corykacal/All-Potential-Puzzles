@@ -230,6 +230,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which minimum-state results have formal proofs? | [Scope and exact theorem](solution_size.md#lean-verification) |
 | Which parts of the one-point theorem does Lean verify? | [Travel and support](projection_surface.md#the-arithmetic-in-lean) |
 | Do the high-dimensional holes survive solid channels? | [Three axis readings in a 3-ball](solid_surface.md) |
+| Does a positive-volume moving piece preserve the whole motion space? | [The six-tip test](probe_tips.md) · [Housing](../lab/probe_tips.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
