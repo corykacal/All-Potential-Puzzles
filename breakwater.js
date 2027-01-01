@@ -130,8 +130,8 @@
       return {parts,caption:"At column "+x+", row "+y+", turn the pair from "+direction+". "+exits};
     });
   }
-  function challenge(n,fixed,guard,minimum,maximum,level,seed) {
-    const {links,starts}=boardGraph(n);
+  function challenge(n,fixed,guard,minimum,maximum,targetExits,level,seed) {
+    const {links,starts,exits}=boardGraph(n);
     const offset=random(seed)(starts.length);
     const rotated=fixed?G.range(n*n).map(i=>reference[(i%n)*n+n-1-Math.floor(i/n)]).join(""):null;
     const target=fixed?encode(rotated,n):null;
@@ -145,25 +145,33 @@
           queue.push({id:to,d:node.d+1,parent:node,move});
         }
       }
-      const options=queue.filter(s=>s.d>=minimum && s.d<=maximum && (!fixed || s.id===target));
+      // Restrict the destination only. Intermediate boards may have either
+      // one or two exits. The reference specifies its own exact destination.
+      const options=queue.filter(({id,d})=>{
+        if (fixed) return id===target;
+        if (d<minimum || d>maximum) return false;
+        const mask=exits.get(id);
+        return targetExits==="Any" || targetExits===(mask&(mask-1)?"Two":"One");
+      });
       if (!options.length) continue;
       const goal=choose(options,level,seed,s=>s.d), path=[];
       for (let a=goal;a.parent;a=a.parent) path.push(a.move);
       return {start,goal:goal.id,path:path.reverse(),reachable:queue.length};
     }
-    throw Error("No reachable target in that flip range. Widen the range or change board.");
+    throw Error("No reachable target matches the flip range and exit count. Widen the range or choose Any for target exits.");
   }
   engines.breakwater={
     title:"Breakwater",subtitle:"Flip & escape",frame,flip,lesson,
     fields:[["board","Board",["5 × 5","7 × 7","Turn the Tide"]],["rule","Open sides",["Protected","Free"]],
-      ["minimum","Minimum flips",1,80],["maximum","Maximum flips",1,80],
-      ["pitch","Cell width (mm)",14,28,0.5],["gap","Tile gap (mm)",0.25,0.6,0.05],
+      ["minimum","Minimum flips",1,80],["maximum","Maximum flips",1,80],["targetExits","Target exits",["Any","One","Two"]]],
+    printFields:[["pitch","Cell width (mm)",14,28,0.5],["gap","Tile gap (mm)",0.25,0.6,0.05],
       ["post","Post width (% of cell)",45,70],["rise","Post height (mm)",7,16,0.5]],
-    defaults:(level,size)=>({board:level===2?"7 × 7":"5 × 5",rule:"Protected",minimum:2,maximum:80,
+    inactive:({board})=>board==="Turn the Tide"?["minimum","maximum","targetExits"]:[],
+    defaults:(level,size)=>({board:level===2?"7 × 7":"5 × 5",rule:"Protected",minimum:2,maximum:80,targetExits:"Any",
       pitch:[15,20,24][size],gap:0.35,post:60,rise:10}),
-    build({board,rule,minimum,maximum,pitch:p,gap,post,rise},level,seed) {
+    build({board,rule,minimum,maximum,targetExits="Any",pitch:p,gap,post,rise},level,seed) {
       const n=board==="7 × 7"?7:5, k=(n-1)/2, guard=rule==="Protected";
-      const {start,goal,path,reachable}=challenge(n,board==="Turn the Tide",guard,minimum,maximum,level,seed);
+      const {start,goal,path,reachable}=challenge(n,board==="Turn the Tide",guard,minimum,maximum,targetExits,level,seed);
       const floor=2.4,base=3.6,rim=base-0.6,r=p*post/200;
       const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
       const tile=G.domino(p,gap,base,r,rise);

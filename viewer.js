@@ -13,38 +13,67 @@
       radius=Math.max(radius,(x-center[0])**2+(y-center[1])**2+(z-center[2])**2);
     return {center,span:2*Math.sqrt(radius),floor:lo[2]};
   }
-  function scene(parts,frame=measure(parts.flatMap(p=>p.v))) {
+  // The walkthrough supplies fresh world-space arrays even for pieces that
+  // stayed put. Reuse their projected mesh when the camera frame is fixed.
+  function samePoints(a,b) {
+    if (a===b) return true;
+    if (a.length!==b.length) return false;
+    for (let i=0;i<a.length;i++)
+      if (a[i][0]!==b[i][0] || a[i][1]!==b[i][1] || a[i][2]!==b[i][2]) return false;
+    return true;
+  }
+  function scene(parts,frame=measure(parts.flatMap(p=>p.v)),previous) {
     const {center,span,floor}=frame;
     return {
-      floor:(floor-center[2])/span,
-      meshes: parts.map(({v,f,color})=>({
-        v:v.map(p=>sub(p,center).map(x=>x/span)), f, color:rgb(color),
-        normals:f.map(([a,b,c])=>normal(v[a],v[b],v[c]))
-      }))
+      frame,floor:(floor-center[2])/span,
+      meshes: parts.map(({v,f,color},i)=>{
+        const old=previous?.frame===frame && previous.meshes[i];
+        if (old && old.f===f && samePoints(old.points,v))
+          return old.tint===color ? old : {...old,tint:color,color:rgb(color)};
+        return {points:v,f,tint:color,color:rgb(color),
+          v:v.map(p=>[(p[0]-center[0])/span,(p[1]-center[1])/span,(p[2]-center[2])/span]),
+          normals:f.map(face=>normal(v[face[0]],v[face[1]],v[face[2]]))};
+      })
     };
   }
 
   // Hide triangulation seams. At genuine corners, keep a signed edge mask
   // for a narrow highlight on convex edges and occlusion in inside corners.
-  function attributes({meshes}) {
-    const data=[];
-    for (const {v,f,color,normals} of meshes) {
-      const edges=new Map();
-      f.forEach((face,i)=>face.forEach((a,k)=>{
-        edges.set(a*v.length+face[(k+1)%3],normals[i]);
-      }));
-      f.forEach((face,i)=>{
-        const n=normals[i];
-        const crease=face.map((_,k)=>{
-          const a=face[(k+1)%3], b=face[(k+2)%3], m=edges.get(b*v.length+a);
-          if (!m || dot(n,m)>0.92) return 0;
-          return Math.sign(dot(cross(n,m),sub(v[b],v[a])));
-        });
-        face.forEach((id,k)=>data.push(...v[id],...n,...color,
-          +(k===0),+(k===1),+(k===2),...crease));
-      });
+  // These signs are invariant under rigid motion. Identical copies share f.
+  const masks=new WeakMap();
+  function creases({v,f,normals}) {
+    if (masks.has(f)) return masks.get(f);
+    const edges=new Map();
+    f.forEach((face,i)=>face.forEach((a,k)=>{
+      edges.set(a*v.length+face[(k+1)%3],normals[i]);
+    }));
+    const mask=f.map((face,i)=>face.map((_,k)=>{
+      const n=normals[i], a=face[(k+1)%3], b=face[(k+2)%3], m=edges.get(b*v.length+a);
+      if (!m || dot(n,m)>0.92) return 0;
+      return Math.sign(dot(cross(n,m),sub(v[b],v[a])));
+    }));
+    masks.set(f,mask);
+    return mask;
+  }
+  // The static corner and edge attributes stay in the stream throughout a
+  // walkthrough. Only moving or recolored ranges need a GPU upload.
+  const stride=15;
+  function attributes(data,j,mesh,initialize) {
+    const {v,f,color,normals}=mesh;
+    const edges=initialize && creases(mesh);
+    for (let i=0;i<f.length;i++) {
+      const face=f[i], n=normals[i];
+      for (let k=0;k<3;k++,j+=stride) {
+        const p=v[face[k]];
+        data[j]=p[0]; data[j+1]=p[1]; data[j+2]=p[2];
+        data[j+3]=n[0]; data[j+4]=n[1]; data[j+5]=n[2];
+        data[j+6]=color[0]; data[j+7]=color[1]; data[j+8]=color[2];
+        if (initialize) {
+          data[j+9+k]=1;
+          data[j+12]=edges[i][0]; data[j+13]=edges[i][1]; data[j+14]=edges[i][2];
+        }
+      }
     }
-    return new Float32Array(data);
   }
 
   const vertex=`#version 300 es
@@ -142,7 +171,7 @@
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     for (let i=0;i<5;i++) {
       gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i,3,gl.FLOAT,false,60,i*12);
+      gl.vertexAttribPointer(i,3,gl.FLOAT,false,stride*4,i*12);
     }
     const map=gl.createTexture(), fb=gl.createFramebuffer(), res=1024;
     gl.bindTexture(gl.TEXTURE_2D,map);
@@ -159,17 +188,28 @@
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
 
-    let previous, count;
+    let previous, count, data;
     return (model,{right,up,eye,offset,pixel,w,h})=>{
       if (previous!==model) {
-        const data=attributes(model);
-        count=data.length/15;
-        const floor=new Float32Array(6*15);
-        [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(([x,y],i)=>
-          floor.set([x,y,model.floor,0,0,1],15*i));
-        gl.bufferData(gl.ARRAY_BUFFER,data.byteLength+floor.byteLength,gl.STATIC_DRAW);
-        gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
-        gl.bufferSubData(gl.ARRAY_BUFFER,data.byteLength,floor);
+        const meshes=model.meshes;
+        const initialize=previous?.meshes.length!==meshes.length ||
+          previous.floor!==model.floor || meshes.some((m,i)=>previous.meshes[i].f!==m.f);
+        if (initialize) {
+          count=meshes.reduce((sum,m)=>sum+m.f.length*3,0);
+          data=new Float32Array((count+6)*stride);
+          [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(([x,y],i)=>
+            data.set([x,y,model.floor,0,0,1],(count+i)*stride));
+        }
+        let start=0;
+        meshes.forEach((mesh,i)=>{
+          const end=start+mesh.f.length*3*stride;
+          if (initialize || previous.meshes[i]!==mesh) {
+            attributes(data,start,mesh,initialize);
+            if (!initialize) gl.bufferSubData(gl.ARRAY_BUFFER,4*start,data.subarray(start,end));
+          }
+          start=end;
+        });
+        if (initialize) gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);
         // Render the static shadow once per change of geometry.
         gl.bindTexture(gl.TEXTURE_2D,null);
         gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
@@ -294,7 +334,7 @@
       this.reset();
     }
     static measure(points) { return measure(points); }
-    set(parts,frame) { this.model=scene(parts,frame); this.request(); }
+    set(parts,frame) { this.model=scene(parts,frame,this.model); this.request(); }
     reset() { this.yaw=.43; this.pitch=.99; this.factor=1; this.request(); }
     top() { this.yaw=0; this.pitch=Math.PI/2; this.request(); }
     bottom() { this.yaw=0; this.pitch=-Math.PI/2; this.request(); }

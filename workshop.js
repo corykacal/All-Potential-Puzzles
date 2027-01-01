@@ -4,6 +4,7 @@
   const {engines,generate}=PuzzleLab, G=PuzzleGeometry;
   const $=id=>document.getElementById(id);
   const viewer=new PuzzleViewer($("scene"));
+  const player=new SolutionPlayer(viewer);
   const icons={
     ferry:'<path fill="#598db2" d="M2 2h14v14H2zM28 2h6v23h-6z"/><path fill="#289586" d="M2 18h14v7H9v9H2zM19 27h15v7H19z"/><path fill="#eca636" d="M18 2h8v23h-8z"/>',
     sliders:'<rect fill="#548eb2" x="2" y="2" width="20" height="9" rx="2"/><rect fill="#25988b" x="25" y="2" width="9" height="21" rx="2"/><rect fill="#e99d33" x="2" y="14" width="20" height="9" rx="2"/><rect fill="#d77150" x="13" y="26" width="21" height="8" rx="2"/>',
@@ -11,7 +12,7 @@
     breakwater:'<g fill="#478895">'+[5,18,31].flatMap(x=>[5,18,31].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.6"/>')).join("")+'</g><circle cx="18" cy="18" r="7" fill="#eaa541"/>',
     blocks:'<path d="M18 1 34 9 18 17 2 9Z" fill="#eeae45"/><path d="M2 11 17 19V35L2 27Z" fill="#299d8c"/><path d="M19 19 34 11V27L19 35Z" fill="#5585ae"/><path stroke="white" stroke-width="2" d="m10 5 16 9v9l-8 4-8-4v8"/>'
   };
-  let family="ferry", level=1, size=1, expert=false, view="assembled", result;
+  let family="ferry", level=1, size=1, expert=false, view="start", result;
   let timer, toastTimer;
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
@@ -32,26 +33,52 @@
   function mark(id,value) {
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
-  function fields(values={}) {
-    const engine=engines[family], params={...engine.defaults(level,size),...values};
-    $("expert").hidden=!expert; $("fields").replaceChildren();
-    if (!expert) return;
-    for (const [key,label,min,max,step=1] of engine.fields) {
+  const notes={
+    ferry:"Filter by shortest slide count, how many pieces move and how much the key changes position.",
+    sliders:"Choose board and bar counts. The solver checks up to 160 candidate starts for a matching route.",
+    dials:"Choose the track structure. A crossing is one radial interval shared by every disc.",
+    blocks:"Change the assembly constraints. A plan counts the joins needed to build the solid.",
+    breakwater:"Choose a board and target. Protected edges cannot be touched while open."
+  };
+  function controls(host,definitions,values) {
+    host.replaceChildren();
+    for (const [key,label,min,max,step=1] of definitions) {
       const wrap=document.createElement("label"); wrap.textContent=label;
       const input=document.createElement(Array.isArray(min)?"select":"input");
       if (Array.isArray(min)) for (const item of min) input.add(new Option(item,item));
       else Object.assign(input,{type:"number",min,max,step});
-      input.name=key; input.value=params[key]; input.oninput=()=>schedule();
-      wrap.append(input); $("fields").append(wrap);
+      input.name=key; input.value=values[key];
+      input.oninput=()=>{availability();schedule();};
+      wrap.append(input); host.append(wrap);
     }
   }
-  function params() {
-    return Object.fromEntries([...$("fields").querySelectorAll("input,select")].map(f=>
+  function read(id) {
+    return Object.fromEntries([...$(id).querySelectorAll("input,select")].filter(f=>!f.disabled).map(f=>
       [f.name,f.type==="number"?f.valueAsNumber:f.value]));
+  }
+  function params() { return {...read("fields"),...read("printFields")}; }
+  function fields(values={}) {
+    const engine=engines[family], p={...engine.defaults(level,size),...values};
+    $("expert").hidden=!expert;
+    controls($("fields"),expert?engine.generationFields||engine.fields:[],p);
+    controls($("printFields"),engine.printFields,p);
+    availability();
+  }
+  function availability() {
+    const e=engines[family], p={...e.defaults(level,size),...params()};
+    const hidden=e.inactive?.(p)||[];
+    for (const f of $("fields").querySelectorAll("input,select")) {
+      f.disabled=f.parentNode.hidden=hidden.includes(f.name);
+    }
+    const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
+    $("seed").disabled=$("shuffle").disabled=fixed;
+    for (const b of $("level").children) b.disabled=fixed;
+    $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":notes[family];
   }
   function refresh() {
     mark("families",family); mark("level",level); mark("size",size);
     mark("mode",expert?"expert":"basic"); mark("views",view);
+    mark("extras",view);
   }
   function busy(value) {
     for (const id of ["download","copy","save","guideFile","parts","format"]) $(id).disabled=value;
@@ -59,10 +86,11 @@
     $("wait").textContent="Building your puzzle…";
   }
   function schedule(delay=180) {
-    PuzzlePractice.close();
+    player.stop();
+    $("walk").hidden=true;
     clearTimeout(timer); refresh(); busy(true); $("error").hidden=true;
     timer=setTimeout(()=>{
-      try { show(generate(family,level,size,$("seed").valueAsNumber,params())); }
+      try { show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value)); }
       catch (e) {
         $("error").textContent=e.message; $("error").hidden=false;
         $("wait").textContent="Adjust the design settings to generate a model.";
@@ -73,21 +101,36 @@
   }
   function preset() { fields(); schedule(30); }
   group("families",id=>{
-    family=id; view=id==="blocks"?"plate":"assembled"; viewer.reset(); preset();
+    family=id; view="start"; viewer.reset(); preset();
   });
-  function adjustPreset(nextLevel,nextSize) {
+  group("level",v=>{
     const prev=params(), defaults=engines[family].defaults(level,size);
-    level=nextLevel; size=nextSize;
-    fields(Object.fromEntries(Object.entries(prev).filter(([k,x])=>defaults[k]!==x)));
+    level=Number(v);
+    for (const key of Object.keys(prev)) if (prev[key]===defaults[key]) delete prev[key];
+    fields(prev);schedule(30);
+  });
+  group("size",v=>{
+    const prev=params(); delete prev.pitch;
+    size=Number(v); fields(prev); schedule(30);
+  });
+  group("mode",v=>{expert=v==="expert";fields(read("printFields"));schedule(30);});
+  $("resetGeneration").onclick=()=>{fields(read("printFields"));schedule(30);};
+  $("printReset").onclick=()=>{fields(read("fields"));schedule(30);};
+  $("labelChoice").onchange=()=>{
+    if (view==="label" && $("labelChoice").value==="none") {view="start";viewer.reset();}
     schedule(30);
+  };
+  function changeView(v) {
+    view=v;
+    refresh(); viewer.reset();
+    if (view==="label") viewer.bottom();
+    render();
   }
-  group("level",v=>adjustPreset(Number(v),size));
-  group("size",v=>adjustPreset(level,Number(v)));
-  group("mode",v=>{expert=v==="expert";preset();});
-  group("views",v=>{view=v;mark("views",view);viewer.reset();render();});
+  group("views",changeView);
+  group("extras",changeView);
   $("seed").oninput=()=>schedule();
   $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);schedule(20);};
-  $("defaults").onclick=()=>{level=1; size=1; $("seed").value=42; preset();};
+  $("defaults").onclick=()=>{level=1; size=1; $("seed").value=42; $("labelChoice").value="name";preset();};
   $("top").onclick=()=>viewer.top();
   $("resetView").onclick=()=>viewer.reset();
   $("plus").onclick=()=>viewer.zoom(1.22);
@@ -95,16 +138,25 @@
 
   function exploded(p,i) {
     const q=G.assemble(p), span=Math.max(...result.parts[0].size);
-    const shift=family==="dials"?[0,0,(p.name==="Pin"?4:p.name==="Spindle"?0:result.parts.length-2-i)*span*.21]:
-      family==="blocks"?[(i%2-.5)*span*1.6,(Math.floor(i/2)-.5)*span*1.6,0]:
+    const shift=family==="dials"?[0,0,(p.name==="Pin"?result.parts.length-1:p.name==="Spindle"?0:result.parts.length-2-i)*span*.21]:
+      family==="blocks"?[0,0,i===result.labelIndex?-span*.75:0]:
       [p.center[0]*.25,p.center[1]*.25,i===0?0:span*(p.name.includes("puck")?.43:.17)];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
   }
   function render() {
     if (!result) return;
-    const i=Number($("parts").value);
-    const meshes=view==="plate"?(i<0?result.plate:[result.parts[i]]):
-      result.parts.map(view==="assembled"?p=>G.assemble(p):exploded);
+    player.stop();
+    const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
+    $("walkControls").hidden=view!=="solve";
+    if (view==="solve") {player.start(result);return;}
+    const descriptions={start:result.startText,win:result.winText,
+      label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Recessed 0.6 mm into the print.",
+      plate:"Print the selected parts at 100% in millimeters. The flat faces rest on the bed.",
+      exploded:"The pieces are spaced apart for inspection. Choose Start state for setup."};
+    $("instruction").textContent=descriptions[view];
+    const meshes=view==="plate"?selection():view==="label"?[result.parts[result.labelIndex]]:
+      view==="exploded"?(family==="blocks"?result.plate:result.parts.map(exploded)):
+      frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);
   }
   function displaySize(size) { return size.map(x=>Number(x.toFixed(2))).join(" × "); }
@@ -118,10 +170,11 @@
     $("download").querySelector("span").textContent="Download "+$("format").value;
     $("exportNote").textContent=whole?"Parts are spaced for printing. If the plate is too large, choose an individual part above.":"One part, flat on the bed. Choose Full plate for the whole kit.";
   }
-  $("parts").onchange=()=>{view="plate";mark("views",view);viewer.reset();render();exportInfo();};
+  $("parts").onchange=()=>{changeView("plate");exportInfo();};
   $("format").onchange=exportInfo;
   function show(r) {
     result=r;
+    document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const name=engines[family].title;
     $("caption").textContent=name+"  ·  3D preview";
     document.querySelector(".instructions").hidden=false;
@@ -129,7 +182,7 @@
     $("rules").textContent=r.rules; $("print").textContent=r.print;
     $("spoiler").open=false; $("answer").textContent=r.solution;
     $("diagrams").replaceChildren();
-    PuzzlePractice.set(r);
+    PuzzleDiagrams(r,$("diagrams"));
     $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
@@ -139,7 +192,7 @@
       const d=document.createElement("div"), a=document.createElement("strong"), b=document.createElement("span");
       a.textContent=value; b.textContent=label; d.append(a,b); $("stats").append(d);
     }
-    $("error").hidden=true; refresh(); render(); exportInfo(); busy(false);
+    $("error").hidden=true; refresh(); render(); $("walk").hidden=false; exportInfo(); busy(false);
   }
   function save(data,type,suffix) {
     const url=URL.createObjectURL(new Blob([data],{type}));
@@ -165,17 +218,18 @@
       "Print at 100% in millimeters. Physical fit untested."].join("\n\n");
     save(text,"text/plain;charset=utf-8","-guide.txt");
   };
-  function restore({version,family:id,level:l,size:s,seed,params:p,layout}) {
+  function restore({version,family:id,level:l,size:s,seed,params:p,layout,mark="none"}) {
     if (version!==1 || !p || typeof p!=="object" || Array.isArray(p) ||
         typeof id!=="string" || ![l,s,seed].every(Number.isInteger)) throw Error("Choose a version 1 workshop recipe.");
-    const r=generate(id,l,s,seed,p);
+    const r=generate(id,l,s,seed,p,mark);
     if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
       throw Error("The recipe layout differs from this generator version.");
     clearTimeout(timer);
-    family=id;level=l;size=s;$("seed").value=seed;
+    family=id;level=l;size=s;$("seed").value=seed;$("labelChoice").value=mark;
     const defaults=engines[id].defaults(l,s);
-    expert=Object.keys(p).some(k=>p[k]!==defaults[k]);
-    view=id==="blocks"?"plate":"assembled";
+    expert=(engines[id].generationFields||engines[id].fields).some(([k])=>k in p && p[k]!==defaults[k]);
+    $("printSettings").open=engines[id].printFields.some(([k])=>k in p && p[k]!==defaults[k]);
+    view="start";
     fields(p); viewer.reset(); show(r);
   }
   $("load").onclick=()=>$("recipe").click();
@@ -189,8 +243,8 @@
     finally { $("recipe").value=""; }
   };
   $("copy").onclick=async()=>{
-    const {version,family,level,size,seed,params}=result.recipe;
-    const link=location.href.split("#")[0]+"#"+encodeURIComponent(JSON.stringify({version,family,level,size,seed,params}));
+    const {version,family,level,size,seed,params,mark}=result.recipe;
+    const link=location.href.split("#")[0]+"#"+encodeURIComponent(JSON.stringify({version,family,level,size,seed,params,mark}));
     try { await navigator.clipboard.writeText(link); toast("Puzzle link copied"); }
     catch { window.prompt("Copy this puzzle link",link); }
   };
