@@ -1,6 +1,6 @@
 # Seven switches and a hidden winding number
 
-Three boards have **95 legal positions each**. All pairwise station rules agree. The 714 shortest orders across their three missions agree word for word. Even the space where all three stations participate is a circle on every board. Yet the full configurations have three different homotopy types, one with an integral homology class of order two.
+Three boards have **95 legal positions each**. All pairwise station rules agree. The 714 shortest orders across their three missions agree word for word. Even the equal-weight slice through all three stations is a circle on every board. Yet the full configurations have three different homotopy types, one with an integral second homology class of order two. **Seven switches are the minimum for such torsion** on any face board.
 
 The playable distinction takes at most **four attempts from station 4**. Below, a general construction turns a finite cover by contractible pieces into a puzzle preserving every intersection, every subfamily union and the maps between them.
 
@@ -70,6 +70,27 @@ $$
 The reduced cellular chains in dimensions 3 and 2 are $\mathbb Z\xrightarrow{d}\mathbb Z$. The three rows give the types stated above. In particular Zero and Two have identical mod-two Betti numbers, while the integral second homology is respectively $\mathbb Z$ and $\mathbb Z/2$. Calculating ranks over the field of two elements alone misses the distinction.
 
 **General degree.** For any $d\ge2$ use $d+1$ A labels arranged in a cycle, one B label, and $d+1$ C labels. Take all pure simplices, full AC and BC simplices, and permit B with a nonempty A selection precisely when the selection is a vertex or edge of the A cycle. For each C label in turn walk forward $d$ edges on the A cycle, then move to the next C label without changing A. Start each run where the preceding one ended in A. The last move closes the tour. Each run visits all A labels exactly once, so the tour is simple and winds $d$ times. For each tour edge add the union of its two endpoint selections including B, with all subsets. These are all additions. The same proof gives $\widetilde H_2=\mathbb Z/d$ using $2d+3$ switches. This is an upper bound.
+
+## A sharp switch minimum
+
+For any finite face board on $n$ switches define its Alexander dual $K^*$ on the same ground set by the rule that a selection belongs to $K^*$ exactly when its complement is forbidden in $K$. Here the empty face belongs to $K$ in the simplicial convention, even though it is excluded as a playing position. By [Björner and Tancer, Theorem 1.1](https://people.kth.se/~bjorner/files/aduality.final.pdf#page=1),
+
+$$
+\widetilde H_i(K;\mathbb Z)\cong
+\widetilde H^{n-i-3}(K^*;\mathbb Z).
+$$
+
+Integral cohomology in degrees at most one is torsion-free. In degree one this follows from the universal coefficient theorem since zeroth homology is free. Thus any torsion in degree $i$ needs **at least $i+5$ visible switches**. Board Two attains the bound at $i=2$.
+
+There is an independent check of Two. The complements of its ten minimal prohibitions give exactly the maximal faces of its dual.
+
+~~~text
+567   267   157   237   137   356   136   126   235   125
+~~~
+
+On the six participating labels every pair occurs twice. Each vertex link is a simple 2-regular graph on five vertices, hence a single pentagon. Thus this is a connected closed surface of Euler characteristic $6-15+10=1$, the real projective plane. Its integral second cohomology is $\mathbb Z/2$. The unused dual label 4 still counts in the seven-element ground set of the formula.
+
+**Every degree $i\ge2$.** Append a new switch to station B and add that switch to every minimal prohibition, retaining the nonempty rule. When the new switch is off, the original labels form a full simplex. When it is on, the allowed old labels form precisely $K$, including the empty face. The new board therefore glues a cone on $K$ to the full simplex along $K$, suspending the old homotopy type. Repeat $i-2$ times on all three boards. Their two-station rules still agree across boards and their face counts still match by the same recurrence. The descendant of Two has torsion in degree $i$ on $i+5$ switches, proving sharpness even with these comparisons.
 
 ## Covers and station puzzles in both directions
 

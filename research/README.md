@@ -85,6 +85,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can all station spaces agree while their maps hide a winding number? | [Cover realization](atlas_cover.md) · [Winding generator](../lab/winding.py) · [Integral checks](../lab/test_winding.py) |
 | Can deliberate joint play preserve optimal motions? | [Running fits and price ties](guided_robustness.md) · [Shared averages and contact sleeves](lever_prior.md) |
 | How can hidden constraints become a physical assembly puzzle? | [Three Empty Seats](incidence_assembly.md) · [The Fifth Question](active_probe.md) · [Crown Relay](solid_mission.md) |
+| Which known results constrain the number of stations? | [Prior work and closed surfaces](atlas_prior.md) · [Sharp torsion bound](atlas_cover.md#a-sharp-switch-minimum) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
