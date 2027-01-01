@@ -13,6 +13,18 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'Departure': ('union', 'Cont.comp', 'identity', 'const', 'fst', 'snd', 'Cont.pair',
+                  'paste', 'Star.one_arm', 'Star.injection', 'no_fork', 'exact_exits',
+                  'obstructed', 'finite_inter', 'tube', 'Path.box', 'Path.evaluation',
+                  'Path.curry', 'Path.ext', 'Device.decode_cont', 'Device.lift_left',
+                  'Device.lift_right', 'Device.lift_mid', 'Device.lift_read',
+                  'Device.lift_joint', 'Device.lift_cont', 'Device.delay_cont',
+                  'Device.adjust_cont', 'Device.commutes', 'Device.adjust_start',
+                  'Device.adjust_finish', 'Device.delay_start', 'Device.delay_finish',
+                  'paused', 'Device.stacked_cont', 'Device.stack_pause',
+                  'Samples.pullback', 'Samples.stable', 'Samples.restricted', 'at_section',
+                  'factor', 'product_ends', 'both_implies_start', 'Fork.radial',
+                  'Fork.same_reading'),
     'ColorProjection': ('scale_zero', 'scaled_nonzero', 'shuffle', 'remove', 'height_split',
                         'transport', 'projected', 'amplify', 'eliminate', 'simultaneous_zero',
                         'first_balance', 'cross', 'gap', 'clean_second', 'clean_nonzero',
