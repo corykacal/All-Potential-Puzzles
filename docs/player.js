@@ -46,24 +46,31 @@
     start(result) {
       this.stop();
       this.lastStepAt=-Infinity;
+      const reuse=result.recipe.family==="tilt" && this.result?.recipe===result.recipe;
       this.result=result;
       this.family=result.recipe.family;
       this.steps=result.walkthrough;
       this.last=this.steps.length-1;
+      if (!reuse) this.frame=this.measure(result);
+      $("timeline").max=this.last;
+      this.seek(0);
+    }
+    measure(result) {
       const frames=[this.steps[0].parts,this.steps.at(-1).parts];
       if (this.family==="comb") frames.push(PuzzleLab.engines.comb.frameParts(result));
       if (this.family==="ferry") frames.push(this.steps[1].parts);
       if (this.family==="tilt") {
-        // Fit the raised tray once, including one pose for each direction.
-        for (const d of new Set(result.path))
-          frames.push(PuzzleMotion.pose(result,result.path.indexOf(d)+1,.5));
+        // A practice move can go in any direction. Fit all four poses
+        // once per tray, even when starting from a stationary preview.
+        const first=this.steps[0];
+        for (const d of "URDL") frames.push(PuzzleMotion.pose({
+          recipe:result.recipe,path:[d],walkthrough:[first,first]
+        },1,.5));
       }
       if (["breakwater","ferry"].includes(this.family))
         frames.push(PuzzleMotion.pose(result,1,.5));
-      this.frame=this.family==="relay"?(result.resetFrame||RelayMotion.frame(result)):
+      return this.family==="relay"?(result.resetFrame||RelayMotion.frame(result)):
         PuzzleViewer.measure(frames.flatMap(parts=>parts.flatMap(p=>G.assemble(p).v)));
-      $("timeline").max=this.last;
-      this.seek(0);
     }
     seek(i) {
       this.stop(); this.cursor=i; this.draw();

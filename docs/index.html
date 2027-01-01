@@ -48,6 +48,7 @@
   <script defer src="three-mf.js"></script>
   <script defer src="viewer.js"></script>
   <script defer src="player.js"></script>
+  <script defer src="tilt-play.js"></script>
   <script defer src="diagrams.js"></script>
   <script defer src="play-pictures.js"></script>
   <script defer src="workshop.js"></script>
@@ -67,6 +68,7 @@
 <main class="wrap">
   <nav id="families" aria-label="Puzzle family"></nav>
   <div class="workbench">
+    <div class="previewTrack">
     <section id="preview" aria-label="3D model">
       <div class="caption">
         <span id="caption">Puzzle Workshop</span>
@@ -79,7 +81,8 @@
       </div>
       <div class="stage">
         <div id="views" class="switch" role="group" aria-label="Preview">
-          <button data-val="start">Start state</button><button data-val="win">Win state</button><button data-val="solve">How to solve</button>
+          <button data-val="start">Start state</button><button data-val="try" hidden>Try it</button>
+          <button data-val="win">Win state</button><button data-val="solve">How to solve</button>
         </div>
         <canvas id="scene" aria-label="3D puzzle preview. Drag to orbit, scroll or pinch to zoom."></canvas>
         <div class="viewbar">
@@ -92,6 +95,9 @@
         <div id="wait" role="status">Building your puzzle…</div>
       </div>
       <div id="walk">
+        <div id="tiltOrigin" class="switch" role="group" aria-label="Solve from" hidden>
+          <button id="tiltFromStart">From start</button><button id="tiltFromHere">From my tray</button>
+        </div>
         <div id="walkControls" hidden>
           <button id="previous" aria-label="Previous step">Previous</button>
           <button id="play">Play</button>
@@ -99,7 +105,31 @@
           <button id="next" aria-label="Next step">Next</button>
           <input id="timeline" type="range" min="0" max="1" step="1" value="0" aria-label="Solution step">
         </div>
+        <div id="tiltPanel" hidden>
+          <div id="tiltPad" role="group" aria-label="Lower one edge of the tray">
+            <button data-edge="U" aria-keyshortcuts="ArrowUp">Top</button>
+            <button data-edge="L" aria-keyshortcuts="ArrowLeft">Left</button>
+            <button data-edge="D" aria-keyshortcuts="ArrowDown">Bottom</button>
+            <button data-edge="R" aria-keyshortcuts="ArrowRight">Right</button>
+          </div>
+          <div id="tiltActions">
+            <strong id="tiltCount"></strong>
+            <button id="tiltHint">Hint</button>
+            <button id="tiltMatch">Match tray</button>
+            <button id="tiltRestart">Restart</button>
+          </div>
+        </div>
         <p id="instruction" aria-live="polite"></p>
+        <dialog id="tiltPicker" aria-labelledby="tiltTitle" aria-describedby="tiltHelp">
+          <h2 id="tiltTitle">Match your tray</h2>
+          <p id="tiltHelp">Point the V-notch up. Tap where each puck stopped.</p>
+          <div id="tiltMap"></div>
+          <p id="tiltCheck" role="status"></p>
+          <div class="switch">
+            <button id="tiltCancel">Cancel</button>
+            <button id="tiltUse">Use position</button>
+          </div>
+        </dialog>
         <div id="lightCheck" hidden>
           <figure><canvas width="180" height="180"></canvas><figcaption>Plate facing up</figcaption></figure>
           <figure><canvas width="180" height="180"></canvas><figcaption>Light after this step</figcaption></figure>
@@ -116,6 +146,7 @@
       </div>
       <div id="stats" aria-live="polite"></div>
     </section>
+    </div>
     <aside>
       <div class="line"><h2>Design</h2><button id="defaults" class="text">Reset</button></div>
       <section id="forms" hidden aria-label="Physical design">
