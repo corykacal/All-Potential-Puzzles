@@ -133,6 +133,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can we start with a physical gate and recover a different mechanism? | [Two-way construction](gate_roundtrip.md) · [Polytope compiler](../lab/poly_gate.py) · [Box compiler](../lab/box_gate.py) |
 | What do curved contacts change? | [Finite readings and a curved counterexample](curved_gate.md) · [Constructor](../lab/curved_gate.py) |
 | How much of the forced comparison survives deletion? | [Thirteen settings and three outcomes](smaller_minima.md) · [Check all subsets](../lab/test_smaller_minima.py) |
+| How simple can the shape of a universal gate be? | [Congruent cubes](cube_diagram.md) · [Generate a gate](../lab/cube_diagram.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
