@@ -268,6 +268,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When does every path lift with a continuous standard setup? | [The section theorem and a physical realization](section_links.md) |
 | How much room does a continuous family of solutions need? | [Sharp dimensions and hidden topology at fixed history](section_extension.md) |
 | How much travel can advance knowledge save? | [An unbounded gap for reversible hidden controls](hidden_control.md) |
+| Does knowing the whole route always save motion? | [Exact optimal shared-drive rates and a globe experiment](advance_control.md) |
 | How much does fixing the final pose cost for finite parameter spaces? | [A sharp one-dimensional gap](finite_lifts.md) |
 | Can a local link rule out every pose dimension? | [Sphere folds and the four-dimensional cone test](cone_fold.md) |
 | Can an extra dimension defeat the doubled link obstruction? | [Five pose dimensions are optimal for the cone over a spherical shell](shell_lift.md) |
