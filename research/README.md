@@ -42,6 +42,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many passive marks suffice to recognize every successful play? | [Executable sensor synthesis](sensor_lab.md) |
 | How much can a movable comb learn per press? | [Adaptive reader](adaptive_reader.md) |
 | Can the order of inspections reveal hidden state? | [Seven crossings and topological memory](topological_computation.md) |
+| How many physical marks recover the score? | [Sensor synthesis](sensor_synthesis.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

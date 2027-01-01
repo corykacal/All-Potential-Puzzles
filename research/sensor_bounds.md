@@ -1,6 +1,6 @@
 # How much must a passive puzzle sensor say?
 
-Consider three outward routes and three return routes. The rule is simple. Return by the route you took out. Can a hidden referee judge every trip from one binary signal in each direction? No. Two of the outward routes must look the same. Coming back along the first of those two routes wins in one case and loses in the other.
+Consider three outward routes and three return routes. Return by the route you took out. Can a hidden referee judge every trip from one binary signal in each direction? No. Two of the outward routes must look the same. Coming back along the first of those two routes wins in one case and loses in the other. The [three-way Matchgate regression](../lab/test_sensors.py) checks this example.
 
 This is a small contrast with [Counterweight](overlays.md), where a carefully chosen bit suffices on each crossing. The number of possible **verdicts** in both games is two. The useful number of **reports** depends on when the decision is due, what a sensor can distinguish and what the referee can remember.
 
@@ -24,7 +24,7 @@ Every crossing gives a public symbol and one additional report. A passive reader
 
 A mission is a deterministic automaton with q states, a start, a transition for **every** state and true event, and a set of accepting states. A complete legal play ends with exactly one verdict, pass or fail. The scorer knows the world and mission but sees only the public symbols and reports, in order. It must get every verdict right. Decisions on impossible records are immaterial. A known endpoint or explicit end signal indicates when the verdict is due. All examples below have finite horizons. The general finite-state observation argument also covers finite completed plays of a cyclic world.
 
-Memory M counts the possible internal states of a deterministic streaming scorer between observations, before it emits its final bit. The current public symbol can identify the stage. A stored clock, remembered choice, stack or external note counts toward memory if used. The printed lookup table and number of physical marks are different costs. A k-valued report is not a limit of k marked places.
+Memory M counts the possible internal states of a deterministic streaming scorer between observations, before it emits its final bit. The current public symbol can identify the stage. A stored clock, remembered choice, stack or external note counts toward memory if used. The printed lookup table and number of physical marks are different costs. For instance, the [sensor lab](sensor_lab.md) finds four necessary marked rows on the ten-core Counterweight sheets while still reporting just one bit per crossing.
 
 **Existence test.** For fixed labels, exact scoring is possible if and only if no passing and failing complete plays have identical visible records. Necessity follows because one record receives one answer. For sufficiency retain the set of pairs of world state and mission state consistent with the visible prefix. Start with every allowed start paired with the initial mission state. For each new observation take every matching edge from every retained pair and update the mission on the edge's true event. At the deadline restrict to terminal pairs. On a legal record at least one such pair remains and all give the same answer. This gives at most \(2^{|V|q}\) scorer states for a world with \(|V|\) states.
 
@@ -46,7 +46,7 @@ For a one-reading stroke, use three vertices start, turn and finish. Give each o
 k^d\ge n.
 \]
 
-Assign different d-symbol base-k codes to the lanes in each direction, pad unused positions with a constant, and compare. For this construction use directional sites or separate outward and return banks. If a single undirected strip is traversed backward, the first d readings on return are the last d outward readings reversed. Place the code there and decode in the corresponding order. For n = 8 this takes eight report values if the verdict is due at the first return reading, four by the second, or two by the third. Repeating **one** static site d times leaves only k possible constant words. Additional time helps only when it brings additional distinctions.
+Assign different d-symbol base-k codes to the lanes in each direction, pad unused positions with a constant, and compare. For this construction use directional sites or separate outward and return banks. If a single undirected strip is traversed backward, the first d readings on return are the last d outward readings reversed. Place the code there and decode in the corresponding order. For n = 8 the smallest palette has eight report values if the verdict is due at the first return reading, three by the second, or two by the third. Repeating **one** static site d times leaves only k possible constant words. Additional time helps only when it brings additional distinctions.
 
 **Memory.** At the turn the scorer needs at least n states. Two merged outward histories could be followed by the same return with opposite verdicts. With directional codes, n states also suffice throughout. Use the digits of \(i-1\) least significant first with public position numbers. During the outward stroke remember the prefix, with at most n possibilities. On each return digit check the least significant remaining digit, reject on mismatch, then discard it. After t successful checks at most \(\lceil n/k^t\rceil\) possible remainders remain. For \(t\ge1\) these plus one mismatch state fit in n. Reuse state names at the different public phases.
 
@@ -117,9 +117,9 @@ Unlimited return bandwidth still leaves \(M(M-1)\ge n\). A scorer deciding **bef
 
 | Pointer | After the first face | After the second face |
 |---|---|---|
-| 1 | Pair 1 or 2 | Need one dot |
-| 2 | Pair 3 or 4 | Need two dots |
-| 3 | Pair 5 or 6 | Already a mismatch |
+| 1 | Face 1 or 2 | Need one dot |
+| 2 | Face 3 or 4 | Need two dots |
+| 3 | Face 5 or 6 | Already a mismatch |
 
 The second scorer checks membership in the indicated pair, then sets the pointer to the required dot count or mismatch. The last scorer compares it with the card back. For example, first face 4 and second face 3 give pointers 2 then 1. The two dots on card 4 reject the match. Test all 36 pairs. Two spaces cannot work because \(2\min(2,1)<6\). With blank backs even three spaces fail.
 
