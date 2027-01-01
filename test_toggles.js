@@ -266,8 +266,26 @@ function replay(result,p,rule) {
   assert.deepEqual(checks,rule==="Restricted"?[1,2,1,0]:[1,0]);
 }
 
+// Classify the orders by swapping neighboring turns, independently of
+// which two pegs the Workshop says are on together.
+function components(solutions) {
+  const unseen=new Set(solutions), groups=[];
+  while (unseen.size) {
+    const group=[unseen.values().next().value];
+    unseen.delete(group[0]);
+    for (const word of group) for (let i=1;i<word.length;i++) {
+      const swap=word.slice(0,i-1)+word[i]+word[i-1]+word.slice(i+1);
+      if (unseen.delete(swap)) group.push(swap);
+    }
+    groups.push(group.sort().join());
+  }
+  return groups.sort();
+}
+
 for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,36]]) {
   const solutions=orders(rule);
+  const groups=components(solutions);
+  assert.equal(groups.length,rule==="Restricted"?9:1);
   assert.equal(solutions.size,count);
   assert.equal(all.filter(s=>allowed(s,rule)).length,n);
   for (const s of all) assert.equal(engine.legal(s,rule),allowed(s,rule));
@@ -280,6 +298,28 @@ for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,
     checkPath({...layout,path},solutions);
     assert.ok(near(recover(result.plate,gap),pitch));
     replay(result,pitch,rule);
+    const pairs=engine.handoffs(result);
+    if (rule!=="Restricted") {
+      assert.deepEqual(pairs,[]);
+      continue;
+    }
+    const before=JSON.stringify(result.recipe);
+    const byPair=pairs.map((pair,k)=>{
+      assert.equal(pair.orders.length,4);
+      assert.equal(pair.label,"A"+(1+Math.floor(k/3))+" + B"+(1+k%3));
+      return pair.orders.map(order=>{
+        const other=engine.previewOrder(result,order);
+        checkPath({...other.layout,path:other.path},solutions);
+        assert.equal(other.walkthrough[3].state,(1<<Math.floor(k/3))|(8<<(k%3)));
+        assert.equal(other.walkthrough[3].parts[0],result.parts[0]);
+        assert.ok(other.solution.includes(order.label.split(" ").join(", then ")));
+        replay(other,pitch,rule);
+        return other.path.join("");
+      }).sort().join();
+    });
+    assert.deepEqual(byPair.sort(),groups);
+    assert.equal(JSON.stringify(result.recipe),before);
+    assert.throws(()=>engine.previewOrder(result,{path:[0,1,2,3,4,5]}),/Invalid peg/);
   }
   console.log(rule,n+" states,",count+" shortest transfers. Plate, reset and gauge checks passed.");
 }

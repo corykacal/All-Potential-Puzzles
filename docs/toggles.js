@@ -143,6 +143,46 @@
 
   const openCheck="Place ANY over either row with an inward peg. Align the middle opening with that peg.";
   const mixedCheck="For two active rows, seat a ONE bar on each row with its middle opening over the inward peg.";
+  function solutionText(path) {
+    return "Columns run left to right. Turn "+path.map(i=>names[i]).join(", then ")+". The walkthrough demonstrates a gauge check at the first mixed position.";
+  }
+
+  // In Restricted the third turn brings one B peg in. The fourth
+  // takes the last A peg out. This pair determines the component under
+  // legal adjacent swaps (research/face_swaps.md). The two turns on
+  // either side may each be reversed independently.
+  function handoffs(result) {
+    if (result.recipe.params.rule!=="Restricted") return [];
+    const pairs=[];
+    for (const a of [0,1,2]) for (const b of [3,4,5]) {
+      const first=[0,1,2].filter(i=>i!==a), last=[3,4,5].filter(i=>i!==b);
+      const orders=[];
+      for (const prefix of [first,first.slice().reverse()])
+        for (const suffix of [last,last.slice().reverse()]) {
+          const path=[...prefix,b,a,...suffix];
+          orders.push({path,label:path.map(i=>names[i]).join(" ")});
+        }
+      pairs.push({label:names[a]+" + "+names[b],orders});
+    }
+    return pairs;
+  }
+  // The walkthrough is a view of the same kit. Preserve the original
+  // recipe and the identity of every printable part, including its label.
+  function previewOrder(result,order) {
+    const {pitch,rule}=result.recipe.params;
+    const path=order.path, states=[start];
+    if (rule!=="Restricted" || path.length!==6) throw Error("Choose a Restricted solution.");
+    for (const i of path) {
+      const next=states.at(-1)^(1<<i);
+      if (!Number.isInteger(i) || i<0 || i>5 || !legal(next,rule)) throw Error("Invalid peg turn.");
+      states.push(next);
+    }
+    if (states.at(-1)!==goal) throw Error("The selected turns do not finish the puzzle.");
+    const walkthrough=guide(result.parts,{states,path},pitch,rule,result.startText);
+    walkthrough[3].caption+=" Only "+names[path[3]]+" and "+names[path[2]]+
+      " should point inward, one in each row.";
+    return {...result,path,layout:{...result.layout,states},walkthrough,solution:solutionText(path)};
+  }
   function guide(parts,{states,path},p,rule,startText) {
     const steps=[{parts,state:start,caption:startText}];
     const move=(i,part,state,caption,check=false)=>{
@@ -191,7 +231,7 @@
     title:"Toggles",subtitle:"Transfer six switches",fields,generationFields:fields,
     printFields:[["pitch","Tile pitch (mm)",20,26],["gap","Tile play (mm)",.3,.8,.05]],
     defaults:(level,size)=>({rule:level?"Restricted":"Open",pitch:[20,22,26][size],gap:.5}),
-    legal,solve,pose,
+    legal,solve,pose,handoffs,previewOrder,
     build({rule,pitch,gap},level,seed) {
       const answer=solve(rule,seed), {count,path,states}=answer;
       const parts=kit(pitch,gap), restricted=rule==="Restricted";
@@ -206,7 +246,7 @@
             rule==="Shell"?"Never turn everything on either. ":"Any nonempty selection works. ")+
           "Check after each turn. "+check+" Hold the label face up, upright for A and upside down for B. Fit the small holes over both board posts so the bar sits flat. Remove all bars before turning again. Checks cost no turns.",
         print:"Print all 11 pieces flat. The six tiles are interchangeable, as are the two ONE bars. Use contrasting filament for rows A and B if desired. The notch counts tell you which edge goes where. Rub paint into the gauge labels for contrast.",
-        solution:"Columns run left to right. Turn "+path.map(i=>names[i]).join(", then ")+". The walkthrough demonstrates a gauge check at the first mixed position."};
+        solution:solutionText(path)};
     }
   };
 })();
