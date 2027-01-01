@@ -30,6 +30,8 @@ def run(table, state):
 def solve(rooms, missed=False):
     """Map target cells to (one shortest script, number of shortest scripts)."""
     ids = {p: 1 << i for i, p in enumerate(sorted(rooms))}
+    if len(ids) == 1:
+        return {next(iter(ids)): ("", 1)}
     tables = []
     for j in range(6):
         line = []

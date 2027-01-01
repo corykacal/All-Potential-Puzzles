@@ -51,6 +51,10 @@ def backwards(commands, missed):
 
 
 class Beacon(TestCase):
+    def test_already_at_goal(self):
+        for missed in (False, True):
+            self.assertEqual(solve([TARGET], missed), {TARGET: ("", 1)})
+
     def test_programs(self):
         moves, limits = decoded()
         self.assertEqual(limits, [(-9, -9, -9), (45, 45, 27)])
