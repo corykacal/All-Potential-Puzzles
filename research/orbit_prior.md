@@ -102,3 +102,17 @@ Taking infinity norms around the first cycle forces zero because the matrices ar
 For the remaining four columns take the lifted anchor of each nonsource face minus the lifted source anchor. In the four private rows this contributes $-L I$ plus a constant matrix. The tangent columns are independent of $L$, as are all nonprivate entries. Thus the projected determinant is a degree-four polynomial in $L$ with nonzero leading coefficient. Choose any integer $L>4R+4$ with nonzero determinant, which requires testing at most five consecutive integers. The [completion and cost argument](congruent_orbit.md#exact-price-comparison) now applies with $B=2$. Every bill gains the same amount in both devices for any given length. In particular the result for five openings and 114 sliders permits five translated copies of **one fixed full-dimensional rational simplex**.
 
 This is an upper bound on the dimension needed by this reduction. The arguments assume exact arithmetic and unbounded route lengths. The smaller variant has no Lean verification or hardware trials. No assertion of historical priority or minimal dimension is made.
+
+## Construct and check the 114-slider geometry
+
+The [signed decoder](../lab/signed_orbit.py) accepts five rational stochastic matrices with up to six states, a starting distribution and a variable output vector. It constructs the common simplex, searches the five candidate lifting heights, and provides one translation per opening plus a second position for the source. A test fixture uses cyclic permutations mixed equally with the uniform transition matrix. This fixture exercises the geometry at the claimed dimension. The undecidability argument uses the fixed matrices in the cited source theorem.
+
+~~~console
+python -B lab/signed_orbit.py 0
+python -B lab/signed_orbit.py 4
+python -B lab/test_signed_orbit.py
+~~~
+
+Symbol 0 takes five crossings. The first minimum is 25485 and the saving from moving S is exactly 5/25769803776. Symbol 4 produces a tie. Add `--geometry` to emit all 115 vertices and the translations as rational data. The outer box may extend from zero to four times the selected lifting height on each axis.
+
+The [checks](../lab/test_signed_orbit.py) compute affine rank independently, hold the template fixed across two different output vectors, compare the signed state to direct stochastic evolution on all 155 nonempty strings through three symbols and reconstruct selected optimal trips from barycentric coordinates of the exported vertices. They include reversed records, an incomplete code and a contact with two incoming neighbors. For that contact the coordinatewise maximum of the two incoming displayed vectors minimizes the local charge. This is feasible because each entry lies between zero and $1+47/256$ after padding and the total is therefore below twice the local dimension. The tests verify individual witnesses. The proof supplies the global optimum argument.
