@@ -112,6 +112,18 @@ These columns span the full $D$-dimensional coefficient space. For fixed endpoin
 
 Any word query is affine in the coefficients. Starting at strictly positive prices, fewer than $D$ queries leave a nonzero coefficient direction invisible to all those readings. Take a sufficiently small lift of that direction to the prices. All answers stay fixed, hence so do the next choices of a deterministic adaptive tester. The recovery construction guarantees some other reduced odd word distinguishes the two results. This proves the lower bound.
 
+## Equal cubes attain both bounds
+
+Even if every opening must be a translate of a single unit cube, neither bound improves. Compare [prescribing finite diagrams with congruent openings](cube_diagram.md). Here the issue is how many trials can identify their costs for arbitrary returns.
+
+In the parity construction for $k\ge3$, give **both** games one slider per subset $D$. Each letter in $D$ uses $[0,1]$, and each other nonzero letter uses $[1,2]$. Letter 0 uses $[2,3]$ if the parity matches the game, and $[1,2]$ otherwise. The selector is unchanged.
+
+Thresholds from zero to one contribute the same cost on both sides. Thresholds between one and two reproduce the intended parity slider in the matching game and cost nothing in the other. Above two no movement is forced. Thus the first distinguishing word is unchanged and the gap becomes two. For $k=2$, pad the left challenge with three unused coordinates in $[0,1]$. On the right use three slides per letter. Each uses $[1,2]$ on that letter and $[0,1]$ otherwise. These reproduce the original right costs exactly.
+
+For the query lower bound, realize any high, neutral and low classification with intervals $[2,3]$, $[1,2]$ and $[0,1]$. The cost column equals the desired one plus the cost for a threshold where all non-low letters are high and the rest neutral. That extra column itself uses only $[1,2]$ and $[0,1]$. Subtraction proves equality of **linear spans**. The lower bound still varies prices inside the positive orthant. It needs no negative physical charge. The rank checks now use only unit intervals.
+
+Try `python -B lab/box_readings.py 3 --cubes --show puzzle`. The two five-dimensional designs first differ on a five-pass word, with costs 31 and 33 on $0,1,2,1,0$.
+
 ## Evidence
 
 The [compiler and learner](../lab/box_readings.py) use zero-based letters. Use exact costs for the learning procedure. The number of probes grows exponentially even though their lengths grow linearly. The [independent tests](../lab/test_box_readings.py) compare a dynamic program over interval endpoints against the learned predictions on 25-letter words, check all shorter odd words in the lower examples through five openings and compute exact matrix ranks through four openings. The endpoint grid suffices because every projected coordinate starts at zero and changes only to an interval endpoint.

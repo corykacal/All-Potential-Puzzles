@@ -79,6 +79,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | How far can we extend the comparison? | [Joint travel allowances](gate_boundary.md) include equality. A one-handle puzzle has three solution components at nine while its replacement has two. | [Replay](gate_boundary.md#the-two-height-puzzle) <!-- claims gate_return gate_heights gate_fiber --> |
 | Can we predict the answer at every budget? | [Isolated crossings](return_words.md) reduce to a tree of rooms. Short trials determine every word cost, even after unlimited reversals. | [Direct replay](../lab/test_return_words.py) <!-- claims return_words return_measure return_loss --> |
 | What is the exact cost of learning a box gate? | [Five passes](box_readings.md) suffice for four openings. Both query length and quantity have sharp bounds for every size. | [Independent tests](../lab/test_box_readings.py) <!-- claims box_readings box_horizon --> |
+| Are equal cubes easier to identify? | [Both bounds persist](box_readings.md#equal-cubes-attain-both-bounds) with every opening a translated unit cube. | [Generate cube pairs](../lab/box_readings.py) <!-- claims box_cubes --> |
 
 ## What can we make with changing budgets?
 

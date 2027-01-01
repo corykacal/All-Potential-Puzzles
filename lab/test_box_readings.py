@@ -49,8 +49,8 @@ def rank(matrix):
 
 class Calibration(unittest.TestCase):
     def test_lower_examples(self):
-        for k in range(2, 6):
-            left, right, witness = twins(k)
+        for k, cubes in product(range(2, 6), (False, True)):
+            left, right, witness = twins(k, cubes)
             self.assertEqual(len(witness), horizon(k))
             for n in range(1, len(witness), 2):
                 for w in words(k, n):
@@ -58,6 +58,8 @@ class Calibration(unittest.TestCase):
             self.assertNotEqual(travel(witness, left), travel(witness, right))
             for boxes in (left, right):
                 self.assertTrue(all(lo < hi for box in boxes for lo, hi in box))
+                if cubes:
+                    self.assertTrue(all(hi-lo == 1 for box in boxes for lo, hi in box))
                 self.assertEqual(travel(witness, boxes),
                                  endpoint_dp(witness, boxes, 1, [1]*len(boxes[0])))
 
@@ -95,7 +97,7 @@ class Calibration(unittest.TestCase):
             checks = []
             learn(k, 1, lambda w: checks.append(w) or 0)
             matrix = []
-            for codes in product([(0, 0), (0, 1), (1, 1)], repeat=k):
+            for codes in product([(0, 1), (1, 2), (2, 3)], repeat=k):
                 boxes = [[pair] for pair in codes]
                 matrix.append([endpoint_dp(w, boxes, 0, [1]) for w in checks])
             self.assertEqual(rank(matrix), count(k))
