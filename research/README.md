@@ -40,6 +40,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much information must an observer remember? | [Passive sensor limits](sensor_bounds.md) |
 | How many backward steps can a counterexample require? | [Pricing experiments](price_lab.md) |
 | How many passive marks suffice to recognize every successful play? | [Executable sensor synthesis](sensor_lab.md) |
+| How much can a movable comb learn per press? | [Adaptive reader](adaptive_reader.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
