@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Puzzle Research Kit · All Potential Puzzles</title>
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<header><div class="wrap head">
+  <svg class="brand" viewBox="0 0 48 48" aria-hidden="true">
+    <g fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path stroke="#ffc75d" d="M22 4 5 14v19l16 10V25l17-10"/>
+      <path stroke="#a4dfc7" d="m30 8 13 8v16L30 40V29M6 14l8 5"/>
+    </g>
+  </svg>
+  <div class="wordmark"><small>All Potential Puzzles</small><h1>Research Kit</h1></div>
+  <div class="filetools">
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="load">Open recipe</button>
+    <button id="save">Save recipe</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <nav id="families" aria-label="Puzzle family"></nav>
+  <div class="desk">
+    <section class="workspace" aria-label="Model preview">
+      <div class="heading">
+        <div><small id="number"></small><h2 id="title"></h2></div>
+        <div id="medium" class="switch" hidden><button data-id="dials">Discs</button><button data-id="cards">Cards</button></div>
+      </div>
+      <p id="intro"></p>
+      <div class="board">
+        <canvas id="view" role="img" aria-label="Interactive puzzle model. Drag to rotate and scroll to zoom."></canvas>
+        <div id="modes" class="switch">
+          <button data-mode="built" aria-pressed="true">Assembled</button>
+          <button data-mode="apart">Exploded</button>
+          <button data-mode="plate">Print bed</button>
+        </div>
+        <div class="camera">
+          <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
+          <button id="resetView" aria-label="Reset camera" title="Reset camera">↺</button>
+        </div>
+        <select id="plate" aria-label="Select plate" hidden></select>
+        <span id="hint">Drag to rotate · Scroll to zoom</span>
+        <span id="stale" hidden>Showing last valid design</span>
+      </div>
+      <div id="stats" role="status"></div>
+    </section>
+    <aside>
+      <div class="row"><h3>Design</h3><button id="reset" class="plain">Reset settings</button></div>
+      <div class="pair">
+        <label>Preset<select id="level"><option>Simple</option><option selected>Standard</option><option>Complex</option></select></label>
+        <label>Scale<select id="size"><option>Compact</option><option selected>Medium</option><option>Large</option></select></label>
+      </div>
+      <div class="seed">
+        <label>Seed<input id="seed" type="number" min="0" max="999999" step="1" value="42"></label>
+        <button id="next" title="Choose a different puzzle">New design <span>↗</span></button>
+      </div>
+      <div id="fields"></div>
+      <details id="adjust"><summary>More settings</summary><div id="extra"></div></details>
+      <div id="feedback" role="alert" hidden></div>
+      <div class="export">
+        <div class="row"><label for="bed">Square bed</label><select id="bed"></select></div>
+        <div id="packing"></div>
+        <button id="download"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg> Download print kit</button>
+        <div class="formats">3MF plates · STL parts · Recipe · Guide</div>
+      </div>
+    </aside>
+  </div>
+  <div class="info">
+    <section><small>Challenge</small><h3>How to play</h3><p id="rules"></p><div id="diagrams"></div></section>
+    <section><small>Fabrication</small><h3>Print &amp; assemble</h3><p id="print"></p>
+      <details><summary>Parts &amp; dimensions</summary><div id="parts"></div></details></section>
+  </div>
+  <details class="answer"><summary>Reveal the solution</summary><pre id="solution"></pre></details>
+  <footer><span>Research prototypes · Physical fit untested</span><span>Offline edition 01</span></footer>
+</main>
+<noscript>Enable local JavaScript to build a puzzle.</noscript>
+<script src="../docs/geometry.js"></script>
+<script src="../docs/core.js"></script>
+<script src="../docs/three-mf.js"></script>
+<script src="../docs/viewer.js"></script>
+<script src="../docs/dials.js"></script>
+<script src="cards.js"></script>
+<script src="aspect.js"></script>
+<script src="facets.js"></script>
+<script src="ghost.js"></script>
+<script src="channel.js"></script>
+<script src="pack.js"></script>
+<script src="session.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>
