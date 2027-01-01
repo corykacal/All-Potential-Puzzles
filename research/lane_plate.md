@@ -54,4 +54,6 @@ This covers every finite reversible labelled graph if each edge can have its own
 
 Apply this to the [two permutations reading any periodic table](power_period.md). Use one follower for each tracked letter, initially at its own index. A common rectangular path for each generator realizes both permutations and their inverses. A query of index $i$ uses $8(6i+3)$ rectangles and restores every auxiliary letter. The theorem preserves shortest words in the elementary generators. It does not oblige a player to use the programmed query or make that query shortest.
 
+The [drum construction](mask_bank.md) realizes two permutations by moving the same captive counters on a common row. Here the displays run in their own guides and can have distinct command tables, including disabled commands.
+
 [King](https://arxiv.org/abs/math/9811138) and [Kapovich and Millson](https://arxiv.org/abs/math/9803150) prove broader universality results for linkage configuration spaces. [Ghrist](https://www2.math.upenn.edu/~ghrist/preprints/singaporetutorial.pdf) discusses braids in coordinated motion. Our question concerns a shared controller, connected contact bodies, planar translation per body, positive margins and shortest words under arbitrary continuous manipulation. Compare the [settled tilt model](tilt_router.md) where counters share one maze. No historical priority claim is made.
