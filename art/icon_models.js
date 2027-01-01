@@ -7,6 +7,7 @@ const setup={
   posts:["geometry","reset","core","forms","breakwater"],
   roll:["geometry","core","roll"],
   loop:["geometry","core","loop-mesh","loop"],
+  quilt:["geometry","core","quilt-search","quilt-mesh","quilt-motion","quilt"],
   blackout:["geometry","core","blackout-mesh","blackout"],
   tilt:["geometry","core","tilt-mesh","tilt"]
 };
@@ -35,6 +36,11 @@ const illustrations=versions.map(id=>{
       ...p,rotate:-.10*(i+1),invert:false,
       center:[tray.center[0],tray.center[1]+.025*i*width,rim+(.12+.18*i)*width]
     }))];
+  } else if (id==="quilt") {
+    // Show the actual mid-flip solids across the center row.
+    const move={axis:"R",mask:2};
+    const after=QuiltMotion.frame(result.parts,result.layout,QuiltSearch.step(result.layout,0,move),"",move);
+    pieces=QuiltMotion.pose({walkthrough:[walkthrough[0],after]},1,.39);
   } else if (id==="toggles") {
     // Show the six seated turns. The separate gauges are used one at a time.
     pieces=result.parts.slice(0,7);

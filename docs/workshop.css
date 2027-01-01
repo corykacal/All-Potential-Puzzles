@@ -62,6 +62,9 @@ button,.source{
 #families [data-icon=loop]::before,#caption[data-icon=loop]::before{
   background:url("loop.png") center/contain no-repeat;
 }
+#families [data-icon=quilt]::before,#caption[data-icon=quilt]::before{
+  background:url("quilt.png") center/contain no-repeat;
+}
 #families [data-icon=loop][aria-pressed=true]::before,#caption[data-icon=loop]::before{
   filter:drop-shadow(0 0 1px #d1fcff) drop-shadow(0 1px 1px #7fe2ff);
 }

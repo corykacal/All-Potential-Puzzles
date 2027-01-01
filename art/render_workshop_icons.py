@@ -135,7 +135,7 @@ SINGLES = {
     "comb": (.36, -.69), "toggles": (-.34, -.65),
     "posts": (-.31, -.71), "roll": (.46, -.79),
     "blackout": (-.26, -.82), "tilt": (.29, -.60),
-    "loop": (-.29, -.57),
+    "loop": (-.29, -.57), "quilt": (.30, -.66),
 }
 PAINT = {
     "#eeaa3d": "#ffbd04", "#528fb5": "#1145e4", "#2a9b8c": "#00d6b6",
@@ -223,7 +223,9 @@ def miniature(model):
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
         paint = PAINT.get(part["color"].lower(), part["color"])
-        if family in ("comb", "posts", "roll", "blackout", "tilt", "loop"):
+        if family in ("comb", "posts", "roll", "blackout", "tilt", "loop", "quilt"):
+            if family == "quilt" and i:
+                paint = ("#00d6b6", "#ffbd04", "#ed3511")[(i - 1) // 3]
             if family == "loop":
                 paint = "#19418d" if i else "#18285b"
             if family == "blackout":
