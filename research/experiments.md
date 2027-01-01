@@ -25,6 +25,34 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | Move all internal checks automatically | [Seven handles](face_mechanism.md) · [Fewer levers](lever_prior.md) | [Pose calculator](../lab/face_levers.py) · [What clearance changes](guided_robustness.md) <!-- claims face_mechanism face_mean_length lever_pairs lever_universal lever_slack lever_tie --> |
 | Change the winning routes by repricing travel | [Route theorem and common landings](universal_realization.md) | [576 weighted comparisons](../lab/test_universal_realization.py) <!-- claims universal_routes universal_cuts universal_dock universal_prices --> |
 
+## What must a station remember?
+
+Pick the rule that sounds like the mechanism. A point dock lets any incoming play continue with any compatible departure. On a dial two arrivals can look the same while permitting different next moves. A free adjustment and a paid adjustment can produce different families of solutions on the same joint.
+
+| What to try | Prediction under the stated rules | Paper and check |
+|---|---|---|
+| On seven cards mark holes in a three-by-three grid, then flip the second card | Two given cards force the other five. Nine positions are necessary. | [Mirror light](memory_search.md) · [Find a deck](../lab/memory_search.py) <!-- claims mirror_light mirror_decks --> |
+| Wire two switch plates for 13 accepted crossings | Either bank alone needs three junctions. Together they need seven. | [The Seventh Junction](memory_cuts.md) · [Census](../lab/test_memory_cuts.py) <!-- claims memory_cuts memory_five rail_budget --> |
+| Guess four hidden partners while pivoting at each landing | Seven adaptive probes or nine on a preset walk. A known block can help. | [Shuttle](dock_probe.md) · [Optimal traces](../lab/test_dock_probe.py) <!-- claims dock_probe --> |
+| Place twelve counters on a triangular design | Every pair of timings agrees across two gates. A marking test separates them. | [Pinched Gate](pinched_gate.md) · [All 76 designs](../lab/test_pinched_gate.py) <!-- claims pinched_gate pinched_census --> |
+| Change the budget on a twenty-seat ring | At eight, ten and twelve strokes the referee needs five, three and five bits. | [Missing wedges](assembly_memory.md) · [Repair tests](../lab/test_assembly_memory.py) <!-- claims assembly_memory assembly_open --> |
+| Try winding around two posts before hitting a payout stop | Two histories with equal payout and zero net winds need four probes in the first challenge. | [Hidden winding](rope_memory.md) · [Checks](../lab/test_rope_memory.py) <!-- claims rope_memory rope_probe --> |
+| Turn the hands of a geared puzzle one at a time | One coordinated sweep can take 31 single-hand strokes. A coarse grid misses conflicts. | [Hidden revolution](rotor_interface.md) · [Tests](../lab/test_rotor_interface.py) <!-- claims rotor_interface rotor_sample rotor_strokes rotor_optima --> |
+| Keep three dials set while transferring a marker through three sleeves | Reversing a driver changes seven families to nine. Omitting any sleeve hides the difference. | [Seven or Nine](interface_play.md) · [Checks](../lab/test_interface_play.py) <!-- claims interface_play interface_band --> |
+| Route a captive cube under a planar display | Different depth histories can have an identical visible trace, including timing. | [Mechanical router](mechanical_router.md) · [Clearance tests](../lab/test_mechanical_router.py) <!-- claims mechanical_router router_slack --> |
+
+## Which conclusion is proved?
+
+| Modeling question | Result and assumptions | How to verify |
+|---|---|---|
+| Can I multiply two solution counts? | [Exact splitting](../proofs/Docking.lean) for positive edge prices and one selected state per shortest word. [Membership](../proofs/StationMemory.lean) separates chosen and deterministic arrival. | [Lean checker](../lab/check_station.py) <!-- claims dock_words station_memory --> |
+| Can I merge actual landing points? | [Station lower bound](dock_rank.md) and [several stops](dock_separator.md). The [Lean argument](../proofs/DockRank.lean) assumes the products on winning ties. | [Board builder](../lab/dock_rank.py) · [Tests](../lab/test_dock_rank.py) <!-- claims dock_rank dock_separator dock_algebra dock_ring --> |
+| Can I watch more controls to infer the number of poses? | [Any observation order](gate_transport.md) can hide the distinction even with matching integral homology. [Lean](../proofs/GateTransport.lean) checks the tagged record matching. | [Generator](../lab/gate_transport.py) · [Cochain tests](../lab/test_gate_transport.py) <!-- claims gate_transport gate_records --> |
+| What if a landing retains a continuous setting? | [Station theorem](universal_interfaces.md) distinguishes strict matching, free motion, and paid adjustment. A single paid slider realizes every finite table of nonempty finite simplicial motion types. | [Dial comparison](interface_prior.md) · [Strict realization](universal_interfaces.md#realizing-strict-matching-by-positive-travel) <!-- claims universal_interfaces universal_free universal_erase universal_slider universal_strict dial_matching dial_transfer --> |
+| How much extra motion destroys the intended family? | [Exact slack interval](slider_persistence.md) for the canonical slider family, even on paths with reversals. Other families can survive. | [Rational tests](../lab/test_slider_persistence.py) <!-- claims slider_persistence slider_budget --> |
+
+The topology and ideal linkage arguments in these papers are mathematical proofs. The four station Lean files check discrete record, state-count and algebraic conclusions. The physical constructions still need hardware trials.
+
 ## Evidence to reproduce
 
 From the repository root use Python 3 and its standard library. The default lab suite includes smoke tests for the larger searches. The commands below reproduce additional experiments without keeping generated data.
@@ -37,9 +65,14 @@ python -B lab/winding.py 2
 python -B lab/test_face_trade.py --full
 python -B lab/test_face_twin_census.py --full
 python -B lab/test_incidence_assembly.py --full
+python -B lab/memory_search.py --mode verify
+python -B lab/test_memory_cuts.py --full
+python -B lab/dock_rank.py --entries 3 --link pinched
+python -B lab/gate_transport.py 3 --compact
+python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last command needs Lean 4.12. [Read the proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for fourteen named conclusions. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.

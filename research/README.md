@@ -12,6 +12,8 @@ To play a new puzzle, run a search or locate its proof, start with [experiments 
 
 For a list by mechanism, start with the [physical algorithms and puzzle inventory](manifestations.md). It separates printable families, design compilers, physical rules, unbuilt models and verification tools.
 
+For the latest work on **what a station must remember**, start with [nine experiments](experiments.md#what-must-a-station-remember) or [the proof guide](experiments.md#which-conclusion-is-proved). A [point landing](dock_rank.md) and a [sliding joint](universal_interfaces.md#one-paid-sliding-interval-realizes-every-finite-table) obey different composition rules. [The slider threshold](slider_persistence.md) shows how long the original solutions survive extra travel. [Matched gates](gate_transport.md) show what observations can miss.
+
 For recent questions about originality, look for the `review` evidence label. It marks a comparison with published results, with no assumption of priority. Start with [the closest precedents for the face construction](face_prior.md).
 
 Read the [universal framework](universal.md) for the general model, [its limits](universal_limits.md) for counterexamples, or the [atlas](atlas.md) for a survey. Jump directly to the [family catalog](families.csv) or [connections across papers](connections.md). These are working papers, mathematical models and engineering proposals. Claims of physical performance need hardware tests.
