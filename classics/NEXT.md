@@ -5,7 +5,7 @@ Nothing here has been printed or played, and nothing is on the website yet.
 | Puzzle | State |
 | --- | --- |
 | [Bridges](bridges/README.md) | Built. **Do not print yet.** It may jam, see below. |
-| Gear Maze (`gears/`) | Being reworked and not in the repository yet. Its first rules could be skipped by sliding the puck out and back in. |
+| [Gear Maze](gears/README.md) | Rules and fit changed on January 1. For part of that day half of its tests failed while this file said they passed. All 12 pass now. The readme numbers and the picture still show the old version. |
 | Tilt cube (`tiltcube/`) | Rules, generator and solver only. No parts, tests or readme. |
 
 ## Bridges
