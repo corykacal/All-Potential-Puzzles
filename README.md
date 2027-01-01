@@ -1,108 +1,142 @@
-# ![All Potential Puzzles](art/all-potential-puzzles.png)
+# [![All Potential Puzzles](art/all-potential-puzzles.png)](https://corykacal.github.io/All-Potential-Puzzles/)
+
+**Can a computer invent a mechanical puzzle, prove how it works and give you the parts to print?**
+
+We design puzzles backwards. Start with a trick the player should have to discover, like a ring that must move *inward* before it can come off. Find rules that force the trick and prove that they do. Then let the computer generate the puzzle, its solution and its parts.
 
 [![Open Puzzle Workshop. Generate, preview and print puzzles in your browser.](art/workshop.png)](https://corykacal.github.io/All-Potential-Puzzles/)
 
-**[Launch Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** to design, preview and print puzzles in your browser. Free, open source and no installation required.
+**[Open Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** It's free and there's nothing to install. Choose a puzzle and a difficulty, play it or watch the solution in 3D, then print a challenge sheet or save the parts as STL or 3MF.
 
-| [![Crossgrain](docs/comb.png)](https://corykacal.github.io/All-Potential-Puzzles/#comb) | [![Toggles](docs/toggles.png)](https://corykacal.github.io/All-Potential-Puzzles/#toggles) | [![Breakwater](docs/posts.png)](https://corykacal.github.io/All-Potential-Puzzles/#breakwater) | [![Roll](docs/roll.png)](https://corykacal.github.io/All-Potential-Puzzles/#roll) | [![Blackout](docs/blackout.png)](https://corykacal.github.io/All-Potential-Puzzles/#blackout) | [![Tilt](docs/tilt.png)](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | [![Loop](docs/loop.png)](https://corykacal.github.io/All-Potential-Puzzles/#loop) | [![Quilt](docs/quilt.png)](https://corykacal.github.io/All-Potential-Puzzles/#quilt) |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **[Crossgrain](https://corykacal.github.io/All-Potential-Puzzles/#comb)**<br>Turn nine tiles over with room for four off the tray. | **[Toggles](https://corykacal.github.io/All-Potential-Puzzles/#toggles)**<br>Transfer six switches under three different rules. | **[Breakwater · Posts](https://corykacal.github.io/All-Potential-Puzzles/#breakwater)**<br>Turn pairs and move the dot to match the target picture. | **[Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll)**<br>Roll across new bridges from 1 up to 6 up. | **[Blackout](https://corykacal.github.io/All-Potential-Puzzles/#blackout)**<br>Turn and flip the plates to block every opening. | **[Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt)**<br>Start on circles. Tilt to cover all four flags at once. | **[Loop](https://corykacal.github.io/All-Potential-Puzzles/#loop)**<br>Turn two handles to flags while keeping one loop. | **[Quilt](https://corykacal.github.io/All-Potential-Puzzles/#quilt)**<br>Flip rows and columns to match the notches. |
+[How one works](#why-cant-you-just-twist-the-ring-off) · [Pick a puzzle](#pick-a-puzzle) · [Print one](#print-one) · [What's proven](#whats-proven-and-what-isnt) · [Contribute](#contribute) · [For AI agents](#for-ai-agents)
 
-Free the ring in [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay), move the gap in [Ferry](https://corykacal.github.io/All-Potential-Puzzles/#corners), clear a lane in [Sliders](https://corykacal.github.io/All-Potential-Puzzles/#sliders), turn [Dials](https://corykacal.github.io/All-Potential-Puzzles/#dials) or build a [ten-piece Interlock](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10).
+## Why can't you just twist the ring off?
 
-**[Print a kit once](KITS.md)** and play new challenges with the **Download challenge PDF** button. Each sheet includes the start, goal and rules. Compare measured difficulty at the same seed, adjust generation with **Expert controls**, or choose size and fit under **3D print settings**. Export **STL** or **3MF** files. [View the MIT-licensed source](docs).
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#relay"><img align="right" width="360" src="art/relay.gif" alt="Animation of Relay. The gold ring turns and slides through five gaps in the blue frame, moving inward first, until it comes free."></a>
 
-**[Download the offline Research Kit](https://github.com/corykacal/All-Potential-Puzzles/raw/refs/heads/main/downloads/Puzzle-Research-Kit.zip)** for five experiments. Extract the ZIP and open `Puzzle Research Kit.html`. Turn a graph into a two-level ball maze, find a hidden rule, switch the same pin puzzle between discs and cards, change the proportions of a sliding tray or make four faceted pieces. Save a recipe to reproduce the design, or download a kit with separate print plates, parts, instructions and a solution. [See how the engines work](maker/CONTRACT.md).
+The puzzle on the cover is [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay). Free the gold ring from the blue frame. Both have gaps, so it looks like lining up two openings should do it.
 
-**[Explore the research](research/README.md)** or [contribute a result](CONTRIBUTING.md). The [family catalog](research/families.csv) connects claims to tests, proofs and open questions. The [comparison tool](research/compare.md) finds the shortest record on which two finite mechanisms disagree.
+1. **Generate it.** Our [search](search.py) tried 792 ways to put five gaps in a two-rail frame. Counting mirror images once, just three layouts make all five gaps necessary. Relay is one of them.
+2. **Find the trick.** Think of the spaces between the rails as rooms and the gaps as doors. There's only one route from the starting room to the outside, and it takes you *inward* first.
+3. **Prove it.** The [illustrated solution](Relay/assembly.svg) shows that five crossings are enough. The [written proof](research/wire_projection.md) explains why tilting or tumbling the ring can't skip a door. Together they give an exact minimum of **five**.
+4. **Make it.** The [CAD builder](build.py) turns the same layout into a [frame](Relay/frame.stl) and a [ring](Relay/ring.stl) you can print.
 
-Compare the **Start state** and **Win state** of each puzzle. Pick **How to solve** to see the solution step by step in 3D. [The workshop guide](WORKSHOP.md) explains the winning conditions, difficulty scores and print options. These are digital prototypes. Check fit and supports in your slicer before printing.
+<br clear="both">
 
-**Can a computer invent a mechanical puzzle, prove how it works, and give you the parts to print?**
+## Pick a puzzle
 
-We started **All Potential Puzzles** to build a universal model of physical interlocking. A wooden block catches on its neighbor. A pin can move only when three grooves line up. A ring slips through a gap only when you turn it just so. We want one way to describe how pieces block and release each other across all of those puzzles.
+Each picture is rendered from the puzzle's own 3D parts. Click one to open it.
 
-The idea is to run puzzle design backwards. Start with a trick you want the player to discover, like *two pieces have to move together*. Let the computer generate shapes that might make it happen. Then figure out why the trick works, prove whether the player really needs it, and turn the design into something you can hold.
+<p align="center">
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#corners"><img width="256" src="art/puzzles/corners.png" alt="Ferry. Move the gap."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#sliders"><img width="256" src="art/puzzles/sliders.png" alt="Sliders. Clear a lane."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#dials"><img width="256" src="art/puzzles/dials.png" alt="Dials. Synchronized tracks."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#breakwater"><img width="256" src="art/puzzles/posts.png" alt="Breakwater. Match the pattern."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10"><img width="256" src="art/puzzles/blocks.png" alt="Interlocks. Pack solid blocks."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#comb"><img width="256" src="art/puzzles/comb.png" alt="Crossgrain. Turn all nine tiles."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#toggles"><img width="256" src="art/puzzles/toggles.png" alt="Toggles. Turn all six pegs away."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#roll"><img width="256" src="art/puzzles/roll.png" alt="Roll. One up to six up."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#tilt"><img width="256" src="art/puzzles/tilt.png" alt="Tilt. Cover four flags."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#blackout"><img width="256" src="art/puzzles/blackout.png" alt="Blackout. Block the light."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#loop"><img width="256" src="art/puzzles/loop.png" alt="Loop. Keep one loop."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#quilt"><img width="256" src="art/puzzles/quilt.png" alt="Quilt. Match the notches."></a>
+</p>
 
-Our first working generator designs **split rings and frames**. The code finds solutions and produces printable parts. We’re still developing the general theory and the tools to apply it to other kinds of puzzles.
+Every puzzle has a question behind it. Follow the link to see what we found.
 
-## Why can’t you just twist the ring off?
-
-The puzzle on the cover is [Relay](Relay). Your job is to free the gold ring from the blue frame. Both have gaps, so it looks like lining up two openings should do it. Try tracing the way out with your finger.
-
-1. **Generate the puzzle.** Our [generator](search.py) tried 792 ways to put five gaps in a two-rail frame. After counting mirror images once, just three layouts made all five gaps necessary. Relay is one of them.
-2. **Find the trick.** Think of the spaces between the rails as rooms and the gaps as doors. In Relay there’s only one route from the starting room to the outside. It takes you *inward* first.
-3. **Prove it.** The [illustrated solution](Relay/assembly.svg) shows that five crossings are enough. The [geometry proof](research/wire_projection.md) explains why tilting or tumbling the ring in three dimensions can’t skip a door. Together they give an exact minimum of **five crossings**.
-4. **Make the parts.** The [CAD builder](build.py) turns the same layout into a [frame](Relay/frame.stl) and [ring](Relay/ring.stl). The final test is to print them and see whether the real gaps let the ring through where they should.
-
-## Four more ways to get stuck
-
-| [![Two pairs of interlocking blocks sliding apart](art/false-twin.png)](research/false_twin.md) | [![A gold key lifted above six sliding pieces in a square tray](art/ferry.png)](research/ferry.md) |
-| --- | --- |
-| **[False Twin](research/false_twin.md) · Interlocking blocks**<br>Four identical pieces fill the same box two ways. One comes apart in pairs, as shown. In the other, the pieces lock so tightly that even moving all four at once can’t free them in the ideal rigid model. | **[Ferry](research/ferry.md) · Sliding pieces**<br>Lift the gold key out of the top of the tray. Can you slide the other six pieces around to make room for it at the bottom left? Of 66 starting layouts, only one works. It takes at least 16 one-square slides. |
-| [![A red puck among twelve posts and a larger yellow puck beside the board](art/breakwater.png)](research/breakwater.md) | [![Three stacked dials with different tracks and a shared red-tipped pin](art/crescent.png)](research/crescent.md) |
-| **[Breakwater](research/breakwater.md) · Escape through gaps**<br>Try each puck from the center. The red one can slip out. The yellow one stays trapped even if you remove any one post. Only four of [196 layouts](research/barrier_census.md) pass both tests, all rotations of the one shown. | **[Crescent](research/crescent.md) · Three moving mazes**<br>Turn three discs to guide one pin through all three tracks at once. The shortest escape takes 57 inward or outward steps. Make five little windows light up in a crescent before you leave and the shortest route grows to 91. |
-
-The Blender illustrations show the research designs. The workshop makes playable variants, including a Dials prototype with Crescent’s 57-crossing tracks. It omits the optional light puzzle. The results above assume the exact shapes and rules in the linked notes.
-
-We’re also exploring [knots and tethers](research/tangles.md), [gears and blocked turns](research/rotations.md), and [mechanisms with hidden controls](research/hidden_state.md). Browse the [research index](research/README.md) or read [what the universal model needs to capture](research/model_contract.md).
-
-## Print a split-ring puzzle
-
-| Design | Parts to print | Inspect the assembly | Solution |
+| Puzzle | Your goal | The question behind it | Engine |
 | --- | --- | --- | --- |
-| [Relay](Relay) | [Frame](Relay/frame.stl) · [Ring](Relay/ring.stl) | [STEP](Relay/assembled.step) | [5 crossings](Relay/assembly.svg) |
-| [Switchback](Switchback) | [Frame](Switchback/frame.stl) · [Ring](Switchback/ring.stl) | [STEP](Switchback/assembled.step) | [9 crossings](Switchback/assembly.svg) |
+| **Relay** | Free the ring from the frame. | [Which gaps can't the ring avoid?](research/wire_projection.md) | [relay.js](docs/relay.js) |
+| **Ferry** | Slide the tiles until the gap reaches the opposite corner. | [Which packings leave room to move?](research/ferry.md) | [corners.js](docs/corners.js) |
+| **Sliders** | Slide the bars to bring the grip across the tray. | [What's the fewest slides that can free a bar?](systems.py) | [sliders.js](docs/sliders.js) |
+| **Dials** | Turn the discs and guide one pin out through all of them. | [Can turning discs follow the same rules as a straight track?](research/dial_transfer.md) | [dials.js](docs/dials.js) |
+| **Breakwater** | Turn pairs of dominoes to match the picture. | [Which posts still hold a puck after one breaks?](research/breakwater.md) | [breakwater.js](docs/breakwater.js) |
+| **Interlocks** | Slide pieces together into a solid block. | [Can the pieces fit, yet never come apart?](research/false_twin.md) | [blocks.js](docs/blocks.js) |
+| **Crossgrain** | Turn over all nine tiles with at most four off the tray. | [Why are three not enough?](research/comb_puzzle.md) | [comb.js](docs/comb.js) |
+| **Toggles** | Turn six pegs away from you in six turns. | [What happens when only the rule changes?](workshop_concepts.md) | [toggles.js](docs/toggles.js) |
+| **Roll** | Roll a die from 1 up to 6 up. | [How does each roll limit the next?](research/rolling_mission.md) | [roll.js](docs/roll.js) |
+| **Tilt** | Tilt the tray until four pucks cover four flags at once. | [What does it cost to land every piece together?](research/three_clocks.md) | [tilt.js](docs/tilt.js) |
+| **Blackout** | Stack the plates so no light gets through. | [When do holes line up?](research/mirror_budget.md) | [blackout.js](docs/blackout.js) |
+| **Loop** | Turn two handles to the flags and keep the track in one loop. | [Which extra turns must you borrow?](research/weave_puzzle.md) | [loop.js](docs/loop.js) |
+| **Quilt** | Flip whole rows and columns to match the notches. | [Can you turn one tile without touching it alone?](research/hand_probe.md) | [quilt.js](docs/quilt.js) |
 
-**Both designs passed the digital checks and still need a physical print test.** Start with Relay. The STL files use millimeters. Print the two pieces separately, flat side down at 100% scale. Suggested starting settings are PLA, a 0.4 mm nozzle, 0.16 mm layers and four walls. Check the rounded undersides and the finish inside the gaps. Never force the ring.
+## Print one
 
-<details>
-<summary><strong>Generate a design and run the checks</strong></summary>
+Print a kit once, then reset it with a new challenge sheet whenever you like. [See which kits can be reused](KITS.md).
 
-Run these commands from the repository root. The search and regression tests use only the Python standard library. Choose a fresh output folder. Rank 1 reproduces Relay, and rank 2 gives you a different layout.
+- **In your browser.** Open the [Workshop](https://corykacal.github.io/All-Potential-Puzzles/), choose size and fit under **3D print settings** and save the parts. The [Workshop guide](WORKSHOP.md) explains every option.
+- **Without internet.** Download the [Puzzle Research Kit](https://github.com/corykacal/All-Potential-Puzzles/raw/refs/heads/main/downloads/Puzzle-Research-Kit.zip), extract it and open `Puzzle Research Kit.html` for [five experiments](maker/README.md). The Workshop also runs offline from [`docs/index.html`](docs/index.html).
+- **The cover puzzle.** [Print Relay or Switchback](THEORY.md#print-a-split-ring-puzzle), which needs nine crossings where Relay needs five.
+
+These are digital prototypes. The computer has checked the shapes, but nobody has recorded a test print yet. Check fit and supports in your slicer, and never force a part.
+
+## What's proven, and what isn't
+
+We want one model that describes how pieces block and release each other in every kind of puzzle. We're still building it. The [research index](research/README.md) shows how far it reaches and where it stops. Along the way we've found some surprising ways to get stuck.
+
+| <a href="research/false_twin.md"><img width="366" src="art/false-twin.png" alt="Two pairs of interlocking blocks sliding apart"></a> | <a href="research/ferry.md"><img width="366" src="art/ferry.png" alt="A gold key lifted above six sliding pieces in a square tray"></a> |
+| --- | --- |
+| **[False Twin](research/false_twin.md)**<br>Four identical pieces fill the same box two ways. One comes apart in pairs, as shown. In the other, even moving all four at once can't free them in the ideal rigid model. | **[Ferry](research/ferry.md)**<br>Lift out the gold key. Can you slide the other six pieces to make room for it at the bottom left? Of 66 starting layouts only one works, and it takes at least 16 slides. |
+| <a href="research/breakwater.md"><img width="366" src="art/breakwater.png" alt="A small gold puck among twelve posts and a larger orange puck beside the board"></a> | <a href="research/crescent.md"><img width="366" src="art/crescent.png" alt="Three stacked dials with different tracks sharing one gold-tipped pin"></a> |
+| **[Breakwater](research/breakwater.md)**<br>From the center, the small gold puck can slip out. The larger orange one stays trapped even if you remove any one post. Only four of [196 layouts](research/barrier_census.md) do both, all rotations of this one. | **[Crescent](research/crescent.md)**<br>Turn three discs to guide one pin through three tracks at once. Escape takes 57 steps. Light five little windows in a crescent on the way and it takes 91. |
+
+Every claim in the [catalog](research/families.csv) carries its limits and one of these labels.
+
+| Label | What stands behind it |
+| --- | --- |
+| `proof` | A written argument. Independent review is still needed. |
+| `lean` | A proof checked by the [Lean](https://lean-lang.org/) theorem prover. The link to real motion can be a separate argument. |
+| `census` | A computer checked every case in a stated range. |
+| `review` | A comparison with published work. |
+| `proposal` | A design or rule we haven't proven. |
+| `open` | A question without an answer yet. |
+
+All of this describes ideal shapes moving under exact rules. How hard a puzzle feels, how well it prints and whether someone thought of it first are separate questions.
+
+## Contribute
+
+| Path | Start here |
+| --- | --- |
+| **[THEORY](CONTRIBUTING.md#theory)** | Pick an [open question](research/open_questions.md). Show what a player must do, or find a move that disproves a claim. |
+| **[PROCEDURAL](CONTRIBUTING.md#procedural)** | Pick a [mechanism](research/manifestations.md). Build a generator, a solver or an independent test that reproduces the predicted behavior. |
+
+New here? [Follow Crossgrain from proof to parts](CONTRIBUTING.md#follow-one-example). If you print something, tell us what fit and what didn't.
+
+### Find your way around
+
+| Where | What's inside |
+| --- | --- |
+| [`docs/`](docs) | The Workshop website. Plain JavaScript, no build step. |
+| [`research/`](research/README.md) | One note per question, plus the [claim catalog](research/families.csv). |
+| [`lab/`](lab) | Python searches and checkers for those notes. |
+| [`proofs/`](proofs) | Lean proofs. |
+| [`maker/`](maker/README.md) | The offline Research Kit. |
+| [`Relay/`](Relay) · [`Switchback/`](Switchback) | Print files, CAD and illustrated solutions. |
+| [`art/`](art) | The pictures on this page and the [scripts that render them](WORKSHOP_STYLE.md#render-pictures-from-the-parts). |
+
+## For AI agents
+
+Read [AGENTS.md](AGENTS.md) before you change anything. Run commands from the repository root. You need Python 3 and Node 22.2 or newer, with no packages to install for the checks below.
+
+| Task | Read first | Check with | Expect |
+| --- | --- | --- | --- |
+| Look up a result | [families.csv](research/families.csv) | `python -B lab/catalog.py crossgrain_moves --related` | Claim, label, limits and the exact line |
+| Add or change a claim | [Model contract](research/model_contract.md) | `python -B lab/catalog.py --check` | `Local references, IDs and search phrases passed.` |
+| Find an open question | [Open questions](research/open_questions.md) | `python -B lab/open_questions.py --detail cone` | Matching questions and next tests |
+| Change a Workshop puzzle | [Engine guide](docs/AGENTS.md) | `node --test --test-concurrency=1 "test_*.js"` | `# fail 0` |
+| Change the offline kit | [Kit contract](maker/CONTRACT.md) | `node --test --test-concurrency=1 "tests/*.test.js"` | `# fail 0` |
+| Change a picture or page | [Style guide](WORKSHOP_STYLE.md) | Look at it at desktop and phone widths | Nothing cut off or overlapping |
+
+Generate a puzzle without a browser. The same version, settings and seed always give the same puzzle.
 
 ```sh
-python -B test_model.py
-python -B search.py --rails 2 --sectors 4 --rank 2 --out Trial
+node -e 'for (const f of ["geometry","core","lettering","engrave","labels","comb"]) require("./docs/"+f+".js"); const p=PuzzleLab.generate("comb",1,1,42); console.log(p.parts.length,"parts"); console.log(p.solution)'
 ```
 
-For CAD, the illustrated guide and the optional topology experiments, use Python 3.12 and the packages in [requirements.txt](requirements.txt).
+Expect ten parts and an 18-action solution. The arguments are family, level, size and seed.
 
-```sh
-python -m pip install -r requirements.txt
-python -B build.py Trial
-python -B guide.py Trial
-python -B verify.py Trial
-```
+When you report a result, give its label and its limits. A search that runs out of time proves nothing, a working solution doesn't prove a minimum, and a clean 3D model isn't a test print.
 
-The following report commands replace their corresponding JSON files. The final command requires Lean.
+## License
 
-```sh
-python -B systems.py
-python -B exact.py
-python -B knots.py
-lean Puzzle.lean
-```
-
-Lean 4.12 checked the finite certificates in [Puzzle.lean](Puzzle.lean). The [argument connecting continuous motion to gate crossings](research/wire_projection.md) is a separate written proof. Each design folder includes the chosen layout, ranked alternatives and verification results.
-
-</details>
-
-<details>
-<summary><strong>How the model works and what we’ve tested</strong></summary>
-
-The [model contract](research/model_contract.md) separates the pieces and their movements, the goal, what the player can observe, the proposed physical build and the evidence behind each claim. The [search notes](research/search_design.md) explain how we look for different behaviors.
-
-A legal sequence proves a solution exists. To prove impossibility, one approach is to list a set of positions that includes the start, contains no goal and has no legal way out. A search that simply runs out of time leaves the question open.
-
-- **Rigid wires.** [search.py](search.py) finds upright routes through a flat frame. [THEORY.md](THEORY.md) explains the original geometry.
-- **Knots and links.** [knots.py](knots.py) tests closed knots and looks for evidence that links cannot separate. The Whitehead link has linking number zero and a nonzero Jones evaluation at i. Open wires need a different model.
-- **Guided interlocks and locks.** [systems.py](systems.py) models bars that slide one cell at a time and switches that depend on other switches. One four-switch lock needs ten flips.
-- **Shared controls.** Synchronizing four- and six-position dials preserves relative parity. In a separate five-gate experiment with two switches, 138,594 of 262,144 variants were unreachable. Of the rest, 43 reached the longest minimum of 13 actions. [experiments.json](experiments.json) records solutions and distance checks. These mechanisms still need hardware designs.
-- **Shared tracks.** On [Crescent’s tracks](research/interaction_search.md), clearing a winding record takes 75 steps and visiting the light checkpoint takes 91. Requiring both takes 135, which is 26 more than adding the two extra costs separately would predict.
-
-The counts measure specific moves under stated rules. Human difficulty and historical originality remain open questions.
-
-</details>
-
-[MIT license](LICENSE) · Linked publications belong to their respective authors.
+[MIT](LICENSE). Linked publications belong to their authors.
