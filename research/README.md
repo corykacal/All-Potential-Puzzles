@@ -260,6 +260,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can equal-price solutions outperform every product of permutation blocks? | [Four commands](sidon_words.md) · [Tests](../lab/test_sidon_words.py) |
 | Can a minimum control panel be computed? | [Extension theorem and undecidability](diagram_cost.md) · [Solver](../lab/diagram_cost.py) · [Lean](../proofs/FourSettings.lean) |
 | When do all small tests miss the true number of controls? | [Four-outcome diagrams](arrow_puzzle.md) · [Tests](../lab/test_arrow_puzzle.py) |
+| Can changing just two seams require a long detour? | [One Necklace](weave_puzzle.md) · [Optimal moves](../lab/weave_puzzle.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
