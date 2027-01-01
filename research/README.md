@@ -252,6 +252,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one fixed 3D puzzle have undecidable loops of successful motions? | [An explicit alphabet](loop_space.md) · [Compiler](../lab/loop_space.py) |
 | Can a sliding window increase variation of a difference? | [Advancing windows](stable_diagrams.md#a-sliding-maximum-lemma) · [Lean](../proofs/SlidingMaximum.lean) |
 | How small can the integer charges in the graph template be? | [Exact scale](axis_graph.md#smaller-integer-charges) · [Lean](../proofs/AxisGraph.lean) |
+| Can a single travel limit add disconnected cycles? | [Vertex births](axis_births.md) · [Constructor](../lab/axis_births.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

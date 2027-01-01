@@ -229,6 +229,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can every pair of motions be connected when loop contraction is undecidable? | [Nineteen readings](loop_space.md) realize arbitrary finite group presentations. | [Experiments](../lab/test_loop_space.py) <!-- claims loop_space loop_word loop_diagram --> |
 | Can moving maxima manufacture extra travel? | [Ordered samples](stable_diagrams.md#a-sliding-maximum-lemma) give a variation bound without matching endpoints. | [Lean](../proofs/SlidingMaximum.lean) <!-- claims window_lean --> |
 | How much dial error can the graph construction tolerate? | [Compact template](axis_graph.md#smaller-integer-charges) more than doubles the guaranteed margin. | [Lean](../proofs/AxisGraph.lean) <!-- claims axis_lean --> |
+| How can three readings add genuinely new components? | [Horizontal travel](axis_births.md) realizes every finite graph filtration, including empty starts. | [Tests](../lab/test_axis_births.py) <!-- claims axis_births axis_circles --> |
 
 ## What can we make with changing budgets?
 
