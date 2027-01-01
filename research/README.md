@@ -316,6 +316,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which wins force others under two opposite scans? | [The rectangle condition](opposite.md) · [Lean](../proofs/OppositeScans.lean) |
 | How far do four passes go in a fixed presentation? | [All enumerable languages](run_universal.md) · [Equations between outputs](run_universal.md#all-equations-between-probes) |
 | How many slots reproduce a rule up to a move limit? | [Exact single-goal cost](delay_slots.md) · [Compiler](../lab/delay_slots.py) |
+| Does duplicated input make every enumerable rule testable in two scans? | [Payload length and direction](opposite.md#how-much-extra-input-buys-two-opposite-scans) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
