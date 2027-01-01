@@ -30,13 +30,16 @@ def bundle(module, seen):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", default=str(LOCAL) if LOCAL.is_file() else shutil.which("lean"))
+    parser.add_argument("--general", action="store_true",
+                        help="Check the general theorem and its dependencies only.")
     args = parser.parse_args()
     if not args.lean:
         parser.error("Specify the Lean 4.12 executable with --lean")
     seen = set()
-    top = "prelude\nimport Init\n" + bundle("GateThreshold", seen)
-    top += "\n#print axioms GateThreshold.threshold\n"
-    modules = [p for p in sorted(PROOFS.glob("Gate*.lean")) if p.stem not in seen]
+    top = "prelude\nimport Init\n" + bundle("GateLink", seen)
+    top += "\n#print axioms GateLink.separation\n#print axioms GateTiming.lower\n"
+    modules = [] if args.general else [PROOFS / name for name in
+                                       ("GateCycles.lean", "GateFour.lean", "GateSmall.lean")]
     jobs = [(" + ".join(sorted(seen)), ["--stdin"], top.encode("utf8"))]
     jobs += [(p.stem, [str(p)], None) for p in modules]
     for name, flags, data in jobs:
