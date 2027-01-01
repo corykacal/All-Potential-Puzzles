@@ -36,6 +36,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What is the price of excluding every backward shortcut? | [Minimum tolls](price_limits.md) |
 | When can a reversible board implement a directed program without copies? | [Symmetric price theorem](prices.md) |
 | When do layers exactly preserve a directed algorithm? | [Lean proof of the layered construction](layers_lean.md) |
+| Can an actual travel distance replace written tolls? | [Scoring physical motion](stroke_cost.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
