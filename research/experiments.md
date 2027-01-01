@@ -297,6 +297,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which finite kits test every subset of their word evaluations? | [A quotient criterion](finite_scans.md#which-groups-can-select-every-subset) and the price of choice. | [Five counters](finite_scans.md#a-hand-test-with-two-cycles) <!-- claims finite_scans finite_select finite_cost --> |
 | Does scan direction affect a solution? | [Rectangles and counterexamples](opposite.md) separate parallel from opposing scans. | [Tests](../lab/test_opposite.py) · [Lean](../proofs/OppositeScans.lean) <!-- claims opposite_scans opposite_fold opposite_enum --> |
 | What if the fixed housing has no general decision procedure? | [Every computably enumerable language](run_universal.md) has a four-pass test with order-two failures. | [Pair proof](../proofs/GraphReadout.lean) · [Shift proof](../proofs/ShiftReadout.lean) <!-- claims run_universal shift_readout probe_kernel --> |
+| Can a finite kit hide every invalid return until time runs out? | [Distance deficits](delay_slots.md) give the exact slot count and a unique optimal distance profile. | [Lean](../proofs/DelayProfile.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census --> |
 
 ## What can we make with changing budgets?
 

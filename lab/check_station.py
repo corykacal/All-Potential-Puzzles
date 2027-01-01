@@ -13,6 +13,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'DelayProfile': ('count_append', 'count_perm', 'none_before', 'all_before', 'count_cap', 'insert_perm',
+                     'sort_perm', 'insert_sorted', 'sorted', 'necessary', 'ranking', 'matching_iff',
+                     'count_map', 'forget_labels', 'peak_le', 'peak_witness', 'increment', 'attainable',
+                     'least', 'unique_profile', 'legal_distances', 'monotone', 'expansion', 'shifted',
+                     'realize_iff', 'build', 'optimum', 'minimum_profile'),
     'ShiftReadout': ('inv_only', 'inv_mul', 'inv_e', 'inv_inv', 'eval_append', 'eval_back',
                      'Action.shift_inverse', 'Action.lamp_unit', 'Action.lamp_mul', 'Action.lamp_inv',
                      'Action.lamp_eq', 'Action.key_unit', 'Action.key_mul', 'Action.key_inv', 'Action.key_eq',
