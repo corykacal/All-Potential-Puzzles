@@ -16,6 +16,7 @@
   <script defer src="blocks.js"></script>
   <script defer src="three-mf.js"></script>
   <script defer src="viewer.js"></script>
+  <script defer src="practice.js"></script>
   <script defer src="workshop.js"></script>
 </head>
 <body>
@@ -49,6 +50,11 @@
           <button id="resetView" title="Reset view" aria-label="Reset view"><svg><use href="#home"/></svg></button>
         </div>
       </div>
+      <div id="mission" hidden>
+        <div id="target" aria-hidden="true"></div>
+        <div><strong id="win"></strong><p id="setup"></p></div>
+        <button id="try" aria-controls="practice" aria-expanded="false">Try moves</button>
+      </div>
       <div class="stage">
         <div id="views" class="switch" role="group" aria-label="Preview">
           <button data-val="assembled">Assembled</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button>
@@ -56,6 +62,19 @@
         <canvas id="scene" aria-label="3D puzzle preview. Drag to orbit, scroll or pinch to zoom."></canvas>
         <span class="hint">Drag to rotate · Scroll or pinch to zoom</span>
         <div id="wait" role="status">Building your puzzle…</div>
+      </div>
+      <div id="practice" hidden>
+        <div id="boards">
+          <figure><figcaption id="now">Start</figcaption><div id="position"></div></figure>
+          <figure><figcaption>Goal</figcaption><div id="finish"></div></figure>
+        </div>
+        <div id="help"></div>
+        <div id="feedback" role="status"></div>
+        <div class="tools">
+          <button id="undo">Undo</button>
+          <button id="restart">Restart</button>
+          <button id="step">Show a move</button>
+        </div>
       </div>
       <div id="stats" aria-live="polite"></div>
     </section>
@@ -94,6 +113,7 @@
       <details id="spoiler"><summary>Show solution</summary><pre id="answer"></pre></details>
       <div class="tools">
         <button id="guideFile">Save guide</button>
+        <button id="printGuide">Print guide</button>
         <button id="save">Save recipe</button>
         <button id="load">Open recipe</button>
         <input id="recipe" type="file" accept=".json,application/json" hidden>
