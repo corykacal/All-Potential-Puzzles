@@ -37,6 +37,8 @@ This is the condition ensuring a continuous choice of crossing despite reversals
 
 ## The exact replacement
 
+The [complete return analysis](gate_boundary.md) extends the timed comparison through equality in a joint test. It gives a pair of gates with identical setting prices that separate at nine travel units. It also shows how to keep all output prices positive when a source cell contains zero.
+
 For every nonempty index set $S$ with nonempty intersection $C_S=\bigcap_{i\in S}C_i$, introduce one handle $(S,v)$ per extreme point $v$ of $C_S$. Its price on meter $j$ is $L_j(v)$. These prices are strictly positive. Keep the original rail and rail prices. Outside the gate allow nonnegative handle weights of total mass at most one. In the gate require mass one and forbid simultaneous use of handles with incomparable index sets. Handles with the same index set can mix freely.
 
 Let $W_A$ be the new gate settings satisfying the same caps $A$. The projection
