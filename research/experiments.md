@@ -215,6 +215,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Why can clearing two catches require 201 presses? | [Long Clasp](flat_puzzle.md) gives a scalable indexed mechanism and a sharp six-catch contact tradeoff. | [Solver checks](../lab/test_flat_puzzle.py) <!-- claims flat_puzzle flat_contacts --> |
 | Can we replace hundreds of comparisons with two fixed ones? | [One housing](merger_slots.md) handles both four-station menus at their minimum adjustable counts. | [Graph recovery](../lab/test_merger_slots.py) <!-- claims merger_slots component_slots --> |
 | What changes when we remove the trial names? | [Counting dial positions](flat_packing.md) gives exact results at fixed counts and an obstruction from several paths between stations. | [Checks](../lab/test_flat_packing.py) <!-- claims flat_binary flat_fixed flat_paths flat_batches --> |
+| Do ordinary axis readings suffice for a whole sequence of graph changes? | [Two fixed caps and one dial](axis_graph.md) preserve stations and cycle births through edge additions. | [All 720 orders on four vertices](../lab/test_axis_graph.py) <!-- claims axis_graph --> |
 
 ## What can we make with changing budgets?
 
