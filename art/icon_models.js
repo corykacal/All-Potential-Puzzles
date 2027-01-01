@@ -4,7 +4,8 @@ const single=process.argv[2];
 const setup={
   comb:["geometry","lettering","engrave","core","labels","comb"],
   toggles:["geometry","lettering","engrave","core","toggles"],
-  posts:["geometry","reset","core","forms","breakwater"]
+  posts:["geometry","reset","core","forms","breakwater"],
+  roll:["geometry","core","roll"]
 };
 if (single && !Object.hasOwn(setup,single)) throw Error("Unknown stand-alone icon");
 const sheet=["geometry","reset","core","ferry","corners","grips","gates",

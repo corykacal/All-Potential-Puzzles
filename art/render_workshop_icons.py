@@ -3,7 +3,7 @@
 From the repository root, with Node on PATH and Blender 5.2:
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
 Append -- --sheet-only to leave the existing favicon untouched.
-Append -- --model NAME to render one presentation PNG (comb, toggles, posts).
+Append -- --model NAME to render one presentation PNG (comb, toggles, posts, roll).
 """
 import json
 import math
@@ -131,13 +131,45 @@ ANGLES = [
     ("sliders", (.32, -.65)), ("dials", (-.54, -.98)), ("posts", (-.27, -.78)),
     (None, None), (None, None), ("blocks", (-.47, -.97)), ("relay", (-.76, -.76)),
 ]
-SINGLES = {"comb": (.36, -.69), "toggles": (-.34, -.65), "posts": (-.31, -.71)}
+SINGLES = {
+    "comb": (.36, -.69), "toggles": (-.34, -.65),
+    "posts": (-.31, -.71), "roll": (.46, -.79),
+}
 PAINT = {
     "#eeaa3d": "#ffbd04", "#528fb5": "#1145e4", "#2a9b8c": "#00d6b6",
     "#dd7152": "#ed2411", "#8678b7": "#9924ef", "#82b268": "#8fdf11",
     "#3b6c91": "#0089fe", "#cf758c": "#fc1754", "#394e61": "#18285b",
     "#3b779a": "#1475ff", "#71849b": "#8623da",
 }
+
+
+def lacquer(color):
+    """Shade closely spaced edges without changing their profiles."""
+    mat = material(color, .28, .24)
+    bevel = mat.node_tree.nodes.new("ShaderNodeBevel")
+    bevel.inputs["Radius"].default_value = .0014
+    bevel.samples = 6
+    normal = mat.node_tree.nodes["Principled BSDF"].inputs["Normal"]
+    mat.node_tree.links.new(bevel.outputs["Normal"], normal)
+    return mat
+
+
+def paint_roll(mesh, die):
+    if not die:
+        # The bridges and landing pads share the highest plane on the track.
+        top = max(v.co.z for v in mesh.vertices)
+        mesh.materials.append(lacquer("#00c9cb"))
+        for face in mesh.polygons:
+            if any(mesh.vertices[k].co.z == top for k in face.vertices):
+                face.material_index = 1
+        return
+    # Only the pip wells and their sloping walls lie inside the six planes
+    # of the die. Keep the numbering from the generated start orientation.
+    bounds = [(min(a), max(a)) for a in zip(*(v.co for v in mesh.vertices))]
+    mesh.materials.append(material("#101436", .04, .42))
+    for face in mesh.polygons:
+        if all(lo + .001 < x < hi - .001 for x, (lo, hi) in zip(face.center, bounds)):
+            face.material_index = 1
 
 
 def miniature(model):
@@ -153,17 +185,12 @@ def miniature(model):
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
         paint = PAINT.get(part["color"].lower(), part["color"])
-        if family in ("comb", "posts"):
+        if family in ("comb", "posts", "roll"):
             if family == "comb" and i == lifted:
                 obj.location.z += 41
-            # Shade the tightly spaced edges without changing their profiles.
-            lacquer = material(paint, .28, .24)
-            bevel = lacquer.node_tree.nodes.new("ShaderNodeBevel")
-            bevel.inputs["Radius"].default_value = .0014
-            bevel.samples = 6
-            normal = lacquer.node_tree.nodes["Principled BSDF"].inputs["Normal"]
-            lacquer.node_tree.links.new(bevel.outputs["Normal"], normal)
-            mesh.materials.append(lacquer)
+            mesh.materials.append(lacquer(paint))
+            if family == "roll":
+                paint_roll(mesh, die=i == 1)
             if family == "comb" and i:
                 # Paint the actual recessed letter on the upward face.
                 ink = "#121b46" if i in (1, 3, 6, 9) else "#fff9e7"
