@@ -53,6 +53,9 @@ button,.source{
 #families [data-icon=toggles]::before,#caption[data-icon=toggles]::before{
   background:url("toggles.png") center/contain no-repeat;
 }
+#families [data-icon=roll]::before,#caption[data-icon=roll]::before{
+  background:url("roll.png") center/contain no-repeat;
+}
 
 .brand::before,aside h2::before,#copy::before,.source::after,footer a::after,
 #viewTools button::before,#previous::before,#next::after,#play::before,
@@ -315,6 +318,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
 }
 @media(max-width:860px){
   #families:has(> :nth-child(7)){grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #families:has(> :nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
   #families strong{font-size:13px}
 }
 @media(min-width:601px) and (max-width:860px){

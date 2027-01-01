@@ -86,6 +86,7 @@
       const fill=attr("fill"), stroke=attr("stroke");
       if (fill && fill!=="none") out(rgb(fill));
       if (stroke) out(rgb(stroke,true),num(n("stroke-width")),"w");
+      if (attr("stroke-linejoin")==="round") out("1 j");
       switch (element.localName) {
         case "rect": out(n("x"),n("y"),n("width"),n("height"),"re"); break;
         case "circle": out(circle(n("cx"),n("cy"),n("r"))); break;
@@ -94,6 +95,7 @@
         case "polygon": {
           const pairs=attr("points").trim().split(/\s+/);
           pairs.forEach((p,i)=>out(...p.split(",").map(Number),i?"l":"m"));
+          if (element.localName==="polygon") out("h");
           break;
         }
         case "text": {
@@ -134,6 +136,10 @@
     if (family==="sliders" || family==="ferry") rules=rules.replaceAll("gold key","key");
     const steps=globalThis.playSteps?.(r)||[rules];
     const starts=[r.startText.replaceAll("gold key","key"),r.winText];
+    if (family==="roll") {
+      starts[0]="One notch on the left. Front is the face toward you.";
+      starts[1]="Three notches on the right. Check both faces without turning the board.";
+    }
     if (ruleSet) {
       starts[0]="A is on. Align the middle hole of ANY over one inward peg. The bar sits flat on both guide posts. Lift it off before the next turn.";
       starts[1]="B is on. "+(params.rule==="Restricted"?
@@ -224,6 +230,11 @@
       box(x,top,263,25,"#e8eff2");
       box(x,top,4,25,i?"#217461":"#bf7214");
       text(i?(images.length && family==="comb"?"WIN   /   EXAMPLE TURN":"WIN"):"START",x+12,top+17,11,true,navy);
+      if (family==="roll") {
+        const [,north,up]=i?r.layout.goal:r.layout.start;
+        const counts="TOP "+up+"    FRONT "+(7-north);
+        text(counts,x+251-width(counts,12,true),top+17,12,true,ink);
+      }
       if (boards) {
         const y=top+43;
         if (images.length) {

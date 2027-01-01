@@ -63,6 +63,8 @@
       lines.push("LIFT KEY ONLY","SLIDE ONE CELL","REFIT KEY AT GOAL");
     } else if (family==="comb") {
       lines.push("BIG PEG TOP LEFT","ABC / DEF / GHI","PLAIN TO UNDERLINED","MAX 4 OFF TRAY");
+    } else if (family==="roll") {
+      lines.push("1 CUT TO 3 CUTS","ROLL OVER BRIDGES","MATCH BOTH FACES");
     } else if (family==="toggles") {
       lines.push("1 CUT A / 3 CUTS B","A ON TO B ON","IN IS ON / SIX MOVES","KEEP ONE ON");
     } else if (family==="breakwater") {
@@ -71,7 +73,9 @@
       if (!shared && params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
       if (!recipe.form) lines.push("LARGE PUCK IS A TEST");
     }
-    if (mark==="specs" && shared) {
+    if (mark==="specs" && family==="roll") {
+      lines.push("DIE "+params.pitch+" MM");
+    } else if (mark==="specs" && shared) {
       lines.push("P"+params.pitch+" G"+params.gap);
     } else if (mark==="specs" && family==="comb") {
       lines.push("SEED "+seed,"P"+params.pitch+" G"+params.gap);
@@ -91,7 +95,7 @@
     recipe.engraving={part:labeled.name,lines,pixel:pitch,depth:.6};
     result.labelIndex=index;
     result.print+=" The underside of the "+labeled.name.toLowerCase()+" carries the puzzle name and All Potential Puzzles. Check the first layers for the "+pitch+" mm strokes."+
-      (mark==="specs"?" P gives pitch and G gives gap in millimeters.":"");
+      (mark==="specs" && family!=="roll"?" P gives pitch and G gives gap in millimeters.":"");
   }
   globalThis.identifyPuzzle=identify;
 })();
