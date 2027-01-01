@@ -7,7 +7,7 @@ Put six labeled toggles in two groups of three. Begin with the first group on an
 
 Every pair is compatible on both boards. Every pair of common start and finish states has the same shortest distance on both boards. Yet the six-move transfer between the two groups has **684 shortest solutions on the open board and 36 on the restricted board**. The factor of 19 is the largest possible on six toggles under the rules below. A test based on singleton transfers alone would miss the entire difference.
 
-For a tabletop version use six counters and a keeper checking the above rules after each individual toggle. A physical interlock would have to enforce both nonemptiness and the mixed-selection rule. Invisible shaft choices or alternate grip positions are outside the count, as in [Handoff](handoff.md).
+For a tabletop version use six counters and a keeper checking the rules after each individual toggle. [Exchange](exchange.md) implements these rules in a proposed guided mechanism with three clamp settings. The [capacity theorem](face_capacity.md) covers the case in which only a limited number of controls can be high at once. Invisible selector choices and alternate grip positions are outside the count, as in [Handoff](handoff.md).
 
 ## Face moves and their distances
 

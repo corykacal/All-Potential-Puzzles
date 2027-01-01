@@ -86,6 +86,8 @@ The size conditions matter. On three vertices, two edges sharing a vertex also a
 
 ## Independent small checks and scope
 
+Run `python -B -m unittest lab.test_face_capacity` to reproduce the [511 cross-edge graph comparisons, bounded walk counts and saturation tests](../lab/test_face_capacity.py). The [Exchange mechanism](exchange.md) realizes the two endpoint groups with capacities five and six in its Shell and Open settings. The same restrictions on the two groups apply in its Bridge reference setting.
+
 An in-memory check generated labeled families through five vertices directly in increasing binary mask order. Each singleton was compulsory. A larger mask could be included only when all immediate submasks had already been included. For every board, breadth-first search counted shortest routes from every nonempty face. For each allowed capacity the comparison grouped results by the graph and unordered **distinct reachable** endpoints, retaining the smallest and largest count. This checked both the ratio and ties without assuming which boards would be extremal.
 
 | $n$ | Labeled boards before capacity filtering | Maxima for $h=2,\ldots,n$ | Number of maximizing graph and endpoint groups in the same order |

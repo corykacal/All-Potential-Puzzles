@@ -56,6 +56,8 @@ On a shortest route each addition must set a new distance record. An older verte
 
 ## Try the two versions of a five-control puzzle
 
+Run `python -B -m unittest lab.test_face_lift` to [check the physical route compiler](../lab/test_face_lift.py) on every labeled four-vertex family. The tests cover 114 complexes, both graph modes on all 64 four-vertex graphs, and examples with longer lists relaying the conditions in opposite directions. For a six-control case where the player changes the topology by moving one clamped handle, see [Exchange](exchange.md).
+
 ~~~console
 python -B lab/face_lift.py --mode input
 python -B lab/face_lift.py --mode layout
