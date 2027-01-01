@@ -28,9 +28,68 @@
     }
     return [draw(start,true),draw(goal,false)];
   }
+  function ferry(r) {
+    const {side:n=5,pieces,packing,start,goal}=r.layout;
+    const corners=r.recipe.form==="corners", generated=r.recipe.params.kit==="Generated";
+    // Board masks extend to 49 bits. The first cell is the top left.
+    const cells=mask=>range(n*n).filter(j=>Math.floor(mask/2**j)%2)
+      .map(j=>[j%n,Math.floor(j/n)]);
+    let tray=rect(-.14,-.14,n+.28,n+.28,"#364e60",.2);
+    for (let j=0;j<n*n;j++) tray+=rect(j%n+.016,Math.floor(j/n)+.016,.968,.968,"#eff3f1",.04);
+    if (corners) {
+      tray+=rect(-.24,.44,.26,.12,"#e6961e",.014);
+      for (const h of [.23,.5,.77]) tray+=rect(n-.02,n-1+h-.055,.26,.11,"#e6961e",.014);
+      let svg=tray+'<polygon points=".5,.16 .84,.5 .5,.84 .16,.5" fill="#eeaa3d" stroke="#895a13" stroke-width=".05"/>';
+      packing.forEach((mask,i)=>{
+        const row=cells(mask), [x,y]=row[0], [u,v]=row.at(-1);
+        const w=u-x+1,h=v-y+1;
+        svg+=rect(x+.035,y+.035,w-.07,h-.07,r.parts[i+1].color,.1);
+        svg+=text(x+w/2,y+h/2,pieces[i],row.length===1?"#614006":"#fff");
+      });
+      const ring=dot(n-.5,n-.5,.35,"#006348")+dot(n-.5,n-.5,.22,"#eff3f1");
+      return [board(n,svg,"Start with the gold diamond square empty beside the single notch"),
+        board(n,tray+ring,"Leave the bottom right square empty beside the three notches")];
+    }
+
+    // Outline only exposed edges so adjacent cells read as one connected
+    // slider. Keep a faint grid inside each shape for counting squares.
+    function shape(mask,color,label) {
+      const points=cells(mask);
+      const has=(x,y)=>points.some(([a,b])=>a===x && b===y);
+      let fill="",edge="";
+      for (const [x,y] of points) {
+        fill+="M"+x+" "+y+"h1v1h-1z";
+        if (!has(x,y-1)) edge+="M"+x+" "+y+"h1";
+        if (!has(x,y+1)) edge+="M"+x+" "+(y+1)+"h1";
+        if (!has(x-1,y)) edge+="M"+x+" "+y+"v1";
+        if (!has(x+1,y)) edge+="M"+(x+1)+" "+y+"v1";
+      }
+      let svg='<path d="'+fill+'" fill="'+color+'" stroke="#fff" stroke-opacity=".25" stroke-width=".03"/>'+
+        '<path d="'+edge+'" fill="none" stroke="#364e60" stroke-linecap="round" stroke-width=".07"/>';
+      if (label==="P") {
+        // Every orientation has one 2 × 2 body and one projecting tip.
+        const [x,y]=points.find(([x,y])=>has(x+1,y) && has(x,y+1) && has(x+1,y+1));
+        const [a,b]=points.find(([u,v])=>u<x || u>x+1 || v<y || v>y+1);
+        const radius=Math.min(.6,9/r.recipe.params.pitch);
+        svg+=dot(x+1,y+1,radius+.04,"#895a13")+dot(x+1,y+1,radius,"#eff3f1");
+        return svg+text(a+.5,b+.5,"P","#614006");
+      }
+      const cx=points.reduce((s,p)=>s+p[0],0)/points.length;
+      const cy=points.reduce((s,p)=>s+p[1],0)/points.length;
+      const distance=([x,y])=>(x-cx)**2+(y-cy)**2;
+      const [x,y]=points.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+      return svg+text(x+.5,y+.5,label,"#fff");
+    }
+    let initial=tray;
+    if (generated) packing.forEach((mask,i)=>{ initial+=shape(mask,r.parts[i+2].color,pieces[i+1]); });
+    const key=mask=>shape(mask,r.parts[1].color,"P");
+    return [board(n,initial+key(start),generated?"Starting packing with key P":"Starting position of key P"),
+      board(n,tray+key(goal),"Final position of key P")];
+  }
   function water(r) {
     const {n,start,goal}=r.layout, k=(n-1)/2, center=n/2;
     const engine=engines.breakwater, guard=r.recipe.params.rule==="Protected";
+    const rails=r.recipe.form==="switches";
     const frame=s=>engine.frame(s,n,guard);
     // The half-cell offset is the lane between two aligned rows of posts.
     function exitPath(state,side) {
@@ -55,25 +114,33 @@
         if (s!=="V" && s!=="H") continue;
         const x=j%n,y=Math.floor(j/n),w=s==="V"?1:2,h=3-w;
         svg+=rect(x+.035,y+.035,w-.07,h-.07,s==="V"?"#72c8b7":"#88b9d5",.09);
+        if (rails) {
+          const dx=w===1 ? .31 : .105,dy=h===1 ? .31 : .105;
+          svg+=rect(x+dx,y+dy,w-2*dx,h-2*dy,s==="V"?"#185b53":"#245571",.12);
+          svg+=rect(x+dx+.12,y+dy+.12,w-2*dx-.24,h-2*dy-.24,"#e4f2f1",.05);
+          continue;
+        }
         svg+=dot(x+w/2,y+h/2,.29,s==="V"?"#185b53":"#245571");
         svg+=text(x+w/2,y+h/2,engine.label?.(index)||String.fromCharCode(65+index),"#fff");
         index++;
       }
       for (const side of frame(state).open) svg+=exitPath(state,side);
-      svg+=dot(center,center,.43,"#fff")+dot(center,center,.37,"#de5536");
-      return board(n,svg,"Dominoes with exits at the "+frame(state).open.map(s=>sideName[s]).join(" and "));
+      svg+=rails?dot(center,center,.35,"#895a13")+dot(center,center,.31,"#eeaa3d")+dot(center,center,.18,"#f7edd8"):
+        dot(center,center,.43,"#fff")+dot(center,center,.37,"#de5536");
+      return board(n,svg,(rails?"Rails with open joins at the ":"Dominoes with exits at the ")+
+        frame(state).open.map(s=>sideName[s]).join(" and "));
     }
     return [draw(start),draw(goal)];
   }
   globalThis.PuzzleDiagrams=(r,container)=>{
-    const diagrams={sliders:slider,breakwater:water}[r.recipe.family]?.(r);
+    const diagrams={sliders:slider,breakwater:water,ferry}[r.recipe.family]?.(r);
     container.replaceChildren();
     (r.diagrams||[]).forEach((diagram,i)=>{
       const f=document.createElement("figure"), g=document.createElement("pre");
       if (diagrams) {
         f.innerHTML=diagrams[i]; g.className="access";
       }
-      g.textContent=diagram;
+      g.textContent=i && r.recipe.form==="corners"?r.winText:diagram;
       f.append(g,i?"Goal":"Start"); container.append(f);
     });
   };
