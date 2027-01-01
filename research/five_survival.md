@@ -93,4 +93,8 @@ Use these projections and set $x=\tfrac12(\phi_k-(\theta\cdot t_k)\mathbf1)$ at 
 
 Thus $R_0$ admits paths of all lengths, even for a halting machine thanks to the absorbing rectangle. In $R_1$ a first halt at time $r$ allows exactly $r+1$ transitions including launch before blocking the next. If the machine never halts, all finite lengths are possible. Compactness and closedness turn arbitrarily long paths from zero into one infinite real path by a diagonal subsequence. The [universal machine reduction](two_prior.md#a-planar-machine-with-separated-cases) gives undecidability, and failure is recursively enumerable by testing successive finite horizons with rational linear programs.
 
+## Lean scope
+
+[FiveSurvival](../proofs/FiveSurvival.lean) uses [Survival](../proofs/Survival.lean) as a prefix on standard input. The module proves the inequality for projected distributions and its attainment. The projection can conceal different probabilities. A forward inequality still applies to convex mixtures. A backward choice realizes every legal finite horizon and the first halt gives the predicted first failure. The abstract model assumes ordered arithmetic and mixing laws, the update identity and bounds on the codes and probabilities. Concrete scalar instantiation, compiling the universal machine, the separate launch product check, compactness and transfer to actual geometry and undecidability remain outside this module.
+
 This is a mathematical construction for exact real paths. A single prescribed starting point and weak inequalities are part of the claim. Neither finite resolution nor a physical controller is assumed.

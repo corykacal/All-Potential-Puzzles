@@ -12,6 +12,16 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FiveSurvival': ('Model.add_zero', 'Model.add_le', 'Model.add_nonneg', 'Model.positive',
+                     'Model.mix_dot', 'Model.eval_add', 'Model.eval_const', 'Model.eval_amp',
+                     'Model.projected', 'Model.split', 'Model.eval_action', 'Model.projection',
+                     'Model.valid_source', 'Model.minimize', 'Model.valid_mix', 'Model.simplex',
+                     'Model.hidden', 'Model.charge_bounds', 'Model.code_bounds', 'Model.baseline',
+                     'Model.read_mix', 'Model.filled', 'Model.box_full', 'Model.bound_of_rows',
+                     'Model.bound_mix', 'Model.forward', 'Model.levels', 'Model.bounds_high',
+                     'Model.properties', 'Model.safe_full', 'Model.blocked', 'Model.realize',
+                     'Model.trace', 'Model.obstruction', 'Model.backwards', 'Model.construct',
+                     'Model.unrestricted', 'Model.every_length', 'Model.first_failure'),
     'Survival': ('Scale.affine', 'Scale.commute', 'System.best_spec', 'System.compare',
                  'System.tight', 'System.endpoints', 'System.forward', 'System.backward',
                  'System.bounds', 'System.construct', 'System.finite_test', 'System.obstruction',
@@ -83,6 +93,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'FiveSurvival':
+        source = (ROOT / 'proofs' / 'Survival.lean').read_bytes() + b'\n' + source
     if module == 'OrbitPath':
         source = (ROOT / 'proofs' / 'OrbitForce.lean').read_bytes() + b'\n' + source
     names = [f'{module}.{claim}' for claim in claims]
