@@ -13,6 +13,17 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ShellLift': ('along', 'agree_on', 'nearby', 'paste', 'tile_extend', 'next_stage',
+                  'nested', 'scheduled_lift', 'map_pack', 'cont_second', 'cont_cone',
+                  'onto_cone', 'right_inverse', 'cone_departure', 'cont_decode',
+                  'suspension_onto', 'suspension_section', 'departure_comp', 'keep_side',
+                  'suspension_departure', 'device_transfer', 'pull_slice', 'section_iff',
+                  'cone_reflect', 'suspension_iff', 'two_ends_fail', 'above', 'high_bound',
+                  'below', 'positive_up', 'height_iff', 'floor_bounds', 'starts_feasible',
+                  'enough', 'free_zone', 'threshold_iff', 'threshold_nonpositive',
+                  'clip_bounds', 'clip_fixed', 'clip_start', 'clip_safe', 'closed_on',
+                  'high_cont', 'clip_cont', 'norm_product', 'hopf_norm', 'inner_amplitude',
+                  'outer_amplitude', 'hopf_invariant', 'phase_squared', 'quarter_turn'),
     'PegCodes': ('splice', 'unwinds', 'run_append', 'run_clears', 'inverse_block',
                  'wind_clears', 'decode', 'basis', 'free_two', 'free_four', 'fit_length',
                  'fit_and', 'unmap', 'fit_map', 'insert_fit', 'matching', 'pass_matching',
@@ -667,6 +678,8 @@ def check(lean, module, claims):
         source = b'\n'.join([size, build.removeprefix(b'prelude\nimport Init\n'), source])
     if module == 'FiveSurvival':
         source = (ROOT / 'proofs' / 'Survival.lean').read_bytes() + b'\n' + source
+    if module == 'ShellLift':
+        source = (ROOT / 'proofs' / 'SectionLinks.lean').read_bytes() + b'\n' + source
     if module == 'OrbitPath':
         source = (ROOT / 'proofs' / 'OrbitForce.lean').read_bytes() + b'\n' + source
     names = [f'{module}.{claim}' for claim in claims]
