@@ -7,9 +7,9 @@
   const player=new SolutionPlayer(viewer);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   const currentEngine=()=>PuzzleForms.engine(family,form);
-  const versionName=id=>({freight:"grips",harbor:"lid",canopy:"lid",posts:"lid",switches:"lid",crossgrain:"comb"}[id]||id);
+  const versionName=id=>({freight:"grips",harbor:"posts",canopy:"posts",lid:"posts",switches:"posts",crossgrain:"comb"}[id]||id);
   const physical=()=>PuzzleForms.forms[family]?.[form];
-  let timer, toastTimer, toggleRule="Restricted";
+  let timer, toastTimer, toggleRule="Restricted", dotMode="Moving dot";
   const isTransfer=()=>family==="toggles";
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
@@ -37,7 +37,7 @@
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
     dials:"Try 2–6 discs. A crossing is one radial interval shared by every disc.",
     blocks:"Custom box accepts 2–12 pieces. The four-copy designs use identical shapes.",
-    breakwater:"The target determines the lid. Protected edges cannot be touched while open.",
+    breakwater:"Keep a path open. Protected edges cannot be touched while open.",
     comb:"The seed changes the tile teeth. Each set has exactly two complete fits. Keep all nine tiles together."
   };
   // Update related choices in place, keeping keyboard focus on the selected control.
@@ -62,7 +62,8 @@
       if (wrap!==next) host.insertBefore(wrap,next);
       next=wrap.nextElementSibling;
       wrap.className=Array.isArray(from)?"wide":"";
-      wrap.firstChild.textContent=key==="maximum" && family==="sliders"?"Maximum slides":label;
+      wrap.firstChild.textContent=key==="maximum" && family==="sliders"?"Maximum slides":
+        family==="breakwater" && dotMode==="Moving dot"?label.replace("flips","moves"):label;
       const signature=values.join("|");
       if (signature!==input.dataset.allowed) {
         input.replaceChildren(...values.map(x=>new Option(key==="maximum" && x===0?"No limit":key==="rank" && !x?"Use seed":x,x)));
@@ -78,7 +79,10 @@
     return Object.fromEntries([...$(id).querySelectorAll("select")].map(f=>
       [f.name,f.dataset.numeric==="true"?Number(f.value):f.value]));
   }
-  function params() { return {...read("fields"),...read("printFields"),...(isTransfer()?{rule:toggleRule}:{})}; }
+  function params() {
+    return {...read("fields"),...read("printFields"),
+      ...(isTransfer()?{rule:toggleRule}:family==="breakwater"?{mode:dotMode}:{})};
+  }
   function preserve(changed) {
     const p=params();
     // A wide-open range stays open when a seed, board or kit changes.
@@ -96,9 +100,12 @@
     $("ruleLabel").hidden=$("ruleChoice").hidden=!isTransfer();
     $("mode").hidden=$("shuffle").parentNode.hidden=isTransfer();
     mark("ruleChoice",toggleRule);
+    $("dotChoice").hidden=family!=="breakwater";
+    mark("dotChoice",dotMode);
   }
   function fields(values={}) {
     const engine=currentEngine();
+    if (family==="breakwater") values={...values,mode:dotMode};
     showDesignChoices();
     $("families").querySelector('[data-val="'+family+'"]').dataset.icon=form||family;
     if (physical()) {
@@ -117,7 +124,7 @@
     const state=PuzzleOptions.editor(engine,level,size,$("seed").valueAsNumber,values,expert && !isTransfer());
     $("expert").hidden=!expert || isTransfer();
     $("seedField").hidden=!expert;
-    controls($("fields"),state.generation,state);
+    controls($("fields"),state.generation.filter(([key])=>key!=="mode"),state);
     controls($("printFields"),engine.printFields,state);
     const p=state.params;
     $("rangeNote").textContent=!state.options.minimum?"":
@@ -126,6 +133,7 @@
     $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && (p.rank>0 || state.options.rank?.length===1));
     $("levelLabel").hidden=$("level").hidden=fixed || family==="comb" || isTransfer() || p.assembly==="Custom box";
     $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
+      p.mode==="Moving dot"?"Each pair turn or swap with the dot counts as one move. Match the entire goal pattern.":
       form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
       p.profile==="Nested"?"Nested tracks need at least two intervals per disc plus one. The walkthrough supports up to 4,096 radial runs.":
       p.kit==="Generated"?"Use 4–7 cells per side and 4–11 sliders plus the key. The solution starts from the pictured packing.":
@@ -179,7 +187,7 @@
   }
   function preset() { fields(); schedule(30); }
   group("families",id=>{
-    family=id; toggleRule="Restricted"; form=Object.keys(PuzzleForms.forms[id]||{})[0];
+    family=id; toggleRule="Restricted"; dotMode="Moving dot"; form=Object.keys(PuzzleForms.forms[id]||{})[0];
     view="start"; viewer.reset(); preset();
   });
   group("versions",id=>{
@@ -189,6 +197,13 @@
   });
   group("ruleChoice",v=>{
     toggleRule=v;mark("ruleChoice",v);schedule(30);
+  });
+  group("dotChoice",v=>{
+    dotMode=v;
+    const {board}=params();
+    view="start"; viewer.reset();
+    fields({...read("printFields"),...(board && board!=="Turn the Tide"?{board}:{})});
+    schedule(30);
   });
   group("level",v=>{
     level=Number(v);
@@ -235,7 +250,7 @@
     if (!$("seed").value) { $("seed").value=result?.recipe.seed??42;changeSeed(20); }
   };
   $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);changeSeed(20);};
-  $("defaults").onclick=()=>{toggleRule="Restricted";level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
+  $("defaults").onclick=()=>{toggleRule="Restricted";dotMode="Moving dot";level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
   $("top").onclick=()=>viewer.top();
   $("resetView").onclick=()=>viewer.reset();
   $("plus").onclick=()=>viewer.zoom(1.22);
@@ -275,7 +290,7 @@
     }
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
-      fit:form==="gate"?"The tall key passes through the opening and the lid rests flat.":"Set the puck aside. Every post should pass through a hole as the lid settles.",
+      fit:"The tall key passes through the opening and the lid rests flat.",
 
       label:family==="relay"?"Match the frame cuts to this token. The dot marks the starting pocket. The gap faces inward.":
         "Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
@@ -312,9 +327,9 @@
     const p=r.recipe.params;
     const ferry=family==="ferry";
     const hardware=[$("presetInfo").textContent,p.kit && form!=="corners"?p.kit:null,
-      form==="lid"?p.board==="Turn the Tide"?"Reference lid":p.targetExits==="One"?"Single-exit lid":"Two-exit lid":null,
+      form==="posts"?p.mode:null,
       p.pitch+" mm pitch",r.parts.length+" parts"].filter(Boolean).join(" · ");
-    const shared=isTransfer() || r.reusable || form==="lid" ||
+    const shared=isTransfer() || r.reusable || form==="posts" ||
       (ferry && (form==="corners"?p.side===6 && p.count===20:p.kit!=="Generated"));
     const challenge=isTransfer()?"One kit plays all three rules. Change the sheet to switch rules.":
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
@@ -361,7 +376,7 @@
     $("kitNote").replaceChildren(info.challenge+" ",kits);
     const name=engines[family].title;
     $("caption").dataset.icon=form||family;
-    $("caption").textContent=name+"  ·  "+(physical()?.[0]||"3D preview");
+    $("caption").textContent=name+"  ·  "+(family==="breakwater"?dotMode:physical()?.[0]||"3D preview");
     document.querySelector(".instructions").hidden=false;
     $("playTitle").textContent="How to play "+name;
     $("rules").textContent=r.rules;
@@ -428,6 +443,7 @@
     family=id;level=l;size=s;autoSize=false;$("seed").value=seed;$("labelChoice").value=mark;
     form=selected;
     if (isTransfer()) toggleRule=p.rule;
+    if (family==="breakwater") dotMode=r.recipe.params.mode;
     const e=currentEngine(), defaults=e.defaults(l,s);
     expert=(e.generationFields||e.fields).some(([k])=>k in p && p[k]!==defaults[k]);
     $("printSettings").open=e.printFields.some(([k])=>k in p && p[k]!==defaults[k]);
@@ -456,7 +472,7 @@
       const id=Object.keys(PuzzleForms.forms).find(key=>Object.hasOwn(PuzzleForms.forms[key],name))||
         (name==="interlocks-expert" || name==="interlocks-10"?"blocks":name);
       if (Object.hasOwn(engines,id)) {
-        family=id; toggleRule="Restricted";level=name.startsWith("interlocks-")?3:1; size=1; autoSize=true; view="start"; expert=false;
+        family=id; toggleRule="Restricted";dotMode="Moving dot";level=name.startsWith("interlocks-")?3:1; size=1; autoSize=true; view="start"; expert=false;
         const choices=PuzzleForms.forms[id]||{};
         form=Object.hasOwn(choices,name)?name:Object.keys(choices)[0];
         $("seed").value=42;$("labelChoice").value="name";

@@ -1,0 +1,95 @@
+# Working on Workshop engines
+
+Work from the repository root. Read the [project rules](../AGENTS.md) and
+[player guide](../WORKSHOP.md). See [Workshop style](../WORKSHOP_STYLE.md)
+for presentation and [Workshop kits](../WORKSHOP_KITS.md) for reuse.
+Keep the browser build offline and runnable directly from [index.html](index.html).
+
+## Make it pick up and play
+
+Use [Relay](relay.js) as the benchmark. A ring caught on a frame suggests
+both the action and the goal. Someone can recognize success the moment the
+ring comes free. Keep the challenge in solving the puzzle. The first action
+and the win should be easy to recognize.
+
+Before building, describe what a first-time player sees, can touch, might
+try and will recognize as solved. If the answer starts with reading a manual,
+sketch another physical version of the same rule. Try a captive part, a
+recognizable missing shape, or a fit that gives immediate feedback. Prefer
+the simplest version that still expresses the proven behavior.
+
+When a genuinely different rule needs explanation, keep it to a short cue
+or a picture. Record what the hardware enforces and what a player must
+remember. Ask a new player to show the goal and a legal move without coaching
+when a kit is available. State when that has not been tested.
+
+## Start with a behavior
+
+Find the claim in the [research index](../research/README.md). Run
+`python -B lab/catalog.py crossgrain_moves --related` with the relevant ID.
+Record one small example, its expected result, what counts as a move, which
+actions are free and what the player must enforce. Test a failure too.
+
+For each claimed physical move, show how the pieces get into position,
+traverse the move and finish. For a claimed minimum, also consider off-route
+motion. Try lifting, simultaneous motion, reversed parts and partial strokes.
+The [lifting argument](../research/lifting.md) separates those obligations.
+State where the proof stops and measured fit would be needed.
+
+## Build one repeatable instance
+
+Register the family in `PuzzleLab.engines`. Follow [core.js](core.js) for
+`defaults(level, size)`, fields and `build(params, level, seed)`. Keep print
+dimensions separate from puzzle rules. Use the seeded generator, validate
+recipe data and preserve replay of supported versions. Drive the parts,
+layout, score, instructions, diagrams and walkthrough from the same result.
+
+For example, run this in Node from the root to check a generated route
+against a forward search.
+
+```js
+const assert = require("node:assert/strict");
+for (const name of ["geometry", "core", "sliders"]) require("./docs/" + name + ".js");
+const r = PuzzleLab.generate("sliders", 1, 1, 42, {}, "none");
+const distance = PuzzleLab.engines.sliders.solve(r.layout.side, r.layout).length;
+assert.equal(distance, r.path.length);
+```
+
+When offering difficulty levels, hold size fixed and measure a property such
+as shortest legal distance, available openings or number of shortest orders.
+Explain which direction is harder under that metric. Recheck several seeds
+independently, as in [Sliders](../test_slider_levels.js). Report search caps
+and distinguish sampled results from exhaustive ones. Avoid claims about
+human solving time without player trials.
+
+## Verify the physical kit
+
+- Build actual solids in millimeters. Use [geometry.js](geometry.js) for
+  local part meshes, assembly transforms and print placement. Check closed,
+  consistently oriented shells, positive volume, part separation and
+  clearances. Recheck the exported [STL](../test_generator.js) and
+  [3MF](../test_three_mf.js) coordinates after rounding.
+- Replay the solver trace with the same rigid parts. Include intermediate
+  poses for lifts, turns, insertion and release. Check collisions between
+  stops, final alignment and the reverse assembly when applicable. Exercise
+  [motion](motion.js) and the [player controls](../test_player.js).
+- **Require a digital drop test.** Shuffle anonymous single-color exported
+  solids, rotate them and turn reversible pieces over. Recover the inventory,
+  orientation, playable start and goal using physical cues and the supplied
+  setup sheet. Withhold saved poses, solution and recipe until comparison.
+  Accept interchangeable copies. Reject an incompatible setup. See
+  [Crossgrain](../test_comb.js) and [Relay](../test_relay_reset.js).
+  Report impact resistance separately if physically tested.
+- Keep play surfaces clear. Put challenge-specific layouts on the
+  [PDF](challenge-pdf.js). Check the start, goal, orientation and rules
+  without revealing the solution. Run [the PDF tests](../test_pdf.js).
+  For reuse claims, compare actual solids and quantities across challenges,
+  including fitted lids, notches and engravings, as in [test_kits.js](../test_kits.js).
+
+## Before handoff
+
+Use Node 22.2+ and run `node --test --test-concurrency=1 "test_*.js"`.
+Follow the [repository checks](../CONTRIBUTING.md#checks) for related research
+and shared Research Kit code. Keep tests in memory. Leave generated meshes,
+captures and build copies out of the site. Report the recipe, results,
+counterexamples and any skipped checks.

@@ -21,8 +21,6 @@
   <script defer src="corners.js"></script>
   <script defer src="grips.js"></script>
   <script defer src="gates.js"></script>
-  <script defer src="escape.js"></script>
-  <script defer src="switches.js"></script>
   <script defer src="forms.js"></script>
   <script defer src="sliders.js"></script>
   <script defer src="dials.js"></script>
@@ -30,6 +28,8 @@
   <script defer src="dial-assembly.js"></script>
   <script defer src="exploded.js"></script>
   <script defer src="breakwater.js"></script>
+  <script defer src="dot.js"></script>
+  <script defer src="dot-motion.js"></script>
   <script defer src="blocks.js"></script>
   <script defer src="wire.js"></script>
   <script defer src="relay-motion.js"></script>
@@ -107,6 +107,9 @@
         <button data-val="0">Easy</button><button data-val="1">Medium</button><button data-val="2">Hard</button><button data-val="3">Expert</button>
       </div>
       <div id="ruleLabel" hidden>Transfer rule</div>
+      <div id="dotChoice" class="options" role="group" aria-label="Dot rule" hidden>
+        <button data-val="Moving dot">Moving dot</button><button data-val="Fixed dot">Fixed dot</button>
+      </div>
       <div id="ruleChoice" class="options" role="group" aria-labelledby="ruleLabel" hidden>
         <button data-val="Open">Open</button><button data-val="Shell">Shell</button><button data-val="Restricted">Restricted</button>
       </div>

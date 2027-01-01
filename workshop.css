@@ -42,11 +42,8 @@ button,.source{
 [data-icon=gate],#versions [data-val=gate]{--ix:50%}
 [data-icon=sliders]{--ix:75%}
 [data-icon=dials]{--ix:100%}
-[data-icon=posts],#versions [data-val=posts]{--iy:100%}
-[data-icon=switches],#versions [data-val=switches]{--ix:25%;--iy:100%}
-[data-icon=lid],#versions [data-val=lid]{--ix:50%;--iy:100%}
-#families [data-icon=lid]::before,#caption[data-icon=lid]::before{
-  background:url("canopy.png") center/contain no-repeat;
+#families [data-icon=posts]::before,#caption[data-icon=posts]::before{
+  background:url("posts.png") center/contain no-repeat;
 }
 [data-icon=blocks]{--ix:75%;--iy:100%}
 [data-icon=relay]{--ix:100%;--iy:100%}
@@ -192,6 +189,7 @@ aside>.line:first-child{margin:0 calc(4px - var(--pad))}
 #scoreNote{overflow-wrap:anywhere}
 #ruleLabel{margin:11px 0 5px;font-size:13px;font-weight:700}
 #ruleChoice{align-items:stretch}
+#dotChoice{margin-top:12px}
 #ruleChoice button{font-size:13px;overflow-wrap:anywhere}
 #pieceCount{flex:none;font-size:12px;padding:5px;min-height:28px;color:var(--blue)}
 .options button,.switch button{flex:1;padding:8px 5px}

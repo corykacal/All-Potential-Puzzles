@@ -89,7 +89,7 @@
   function water(r) {
     const {n,start,goal}=r.layout, k=(n-1)/2, center=n/2;
     const engine=engines.breakwater, guard=r.recipe.params.rule==="Protected";
-    const rails=r.recipe.form==="switches";
+    const moving=r.recipe.params.mode==="Moving dot";
     const frame=s=>engine.frame(s,n,guard);
     // The half-cell offset is the lane between two aligned rows of posts.
     function exitPath(state,side) {
@@ -108,27 +108,19 @@
         '<polygon fill="#006348" points="'+tip+'"/>';
     }
     function draw(state) {
-      let svg=rect(-.06,-.06,n+.12,n+.12,"#394e61",.09)+rect(k,k,1,1,"#f7edd8",.04);
-      let index=0;
+      const i=state.indexOf("."), col=i%n, row=Math.floor(i/n);
+      let svg=rect(-.06,-.06,n+.12,n+.12,"#394e61",.09)+rect(col+.035,row+.035,.93,.93,"#fff6d9",.06);
       for (const [j,s] of Array.from(state).entries()) {
         if (s!=="V" && s!=="H") continue;
         const x=j%n,y=Math.floor(j/n),w=s==="V"?1:2,h=3-w;
         svg+=rect(x+.035,y+.035,w-.07,h-.07,s==="V"?"#72c8b7":"#88b9d5",.09);
-        if (rails) {
-          const dx=w===1 ? .31 : .105,dy=h===1 ? .31 : .105;
-          svg+=rect(x+dx,y+dy,w-2*dx,h-2*dy,s==="V"?"#185b53":"#245571",.12);
-          svg+=rect(x+dx+.12,y+dy+.12,w-2*dx-.24,h-2*dy-.24,"#e4f2f1",.05);
-          continue;
-        }
         svg+=dot(x+w/2,y+h/2,.29,s==="V"?"#185b53":"#245571");
-        svg+=text(x+w/2,y+h/2,engine.label?.(index)||String.fromCharCode(65+index),"#fff");
-        index++;
       }
-      for (const side of frame(state).open) svg+=exitPath(state,side);
-      svg+=rails || r.recipe.form==="lid"?dot(center,center,.35,"#895a13")+dot(center,center,.31,"#eeaa3d")+dot(center,center,.18,"#f7edd8"):
-        dot(center,center,.43,"#fff")+dot(center,center,.37,"#de5536");
-      return board(n,svg,(rails?"Rails with open joins at the ":"Dominoes with exits at the ")+
-        frame(state).open.map(s=>sideName[s]).join(" and "));
+      const edges=moving?[]:frame(state).open;
+      for (const side of edges) svg+=exitPath(state,side);
+      svg+=dot(col+.5,row+.5,.33,"#694410")+dot(col+.5,row+.5,.28,"#eeaa3d");
+      return board(n,svg,"Dot in column "+(col+1)+", row "+(row+1)+
+        (moving?"":". Open edges "+edges.map(s=>sideName[s]).join(" and ")));
     }
     return [draw(start),draw(goal)];
   }

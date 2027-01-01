@@ -99,10 +99,11 @@
       return PuzzleLab.engines[recipe.family].pose(result,step,t);
     if (recipe.family==="dials") return dials(before,after,t);
     if (recipe.family==="relay") return RelayMotion.pose(result,step,t);
+    if (walkthrough[step].dotMove) return PuzzleDotMotion.pose(before,after,t);
     if (recipe.family==="breakwater" && !walkthrough[step].escape) return breakwater(before,after,t);
     if (recipe.family==="ferry" && recipe.form!=="corners" && (step===1 || step===walkthrough.length-1))
       return ferry(before,after,t);
     return before.map((a,i)=>slide(a,after[i],ease(t)));
   }
-  globalThis.PuzzleMotion={pose};
+  globalThis.PuzzleMotion={pose,breakwater};
 })();

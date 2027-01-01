@@ -97,9 +97,10 @@
     const header=engine.title+(version?"  /  "+version:"");
     const svgs=Array.from(diagrams?.querySelectorAll("svg")||[]);
     const boards=svgs.length===2 || ruleSet;
-    const canopy=form==="lid";
+    const posts=family==="breakwater" && form==="posts";
+    if (posts && !boards) throw Error("Breakwater needs both Start and Win diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();
-    if (canopy) rules+=" The dominoes are interchangeable. Align the V-notches on the tray and lid with the top edge of these diagrams.";
+    if (posts) rules+=" The dominoes are interchangeable. Keep the tray’s V-notch at the top. Compare every domino to the Win diagram.";
     if (family==="sliders" || family==="ferry") rules=rules.replaceAll("gold key","key");
     const starts=[r.startText.replaceAll("gold key","key"),r.winText];
     if (family==="ferry" && form!=="corners")
@@ -185,8 +186,8 @@
             const nearTop=row?on:!on;
             out(rgb(ink),circle(x,base+h*(nearTop ? .19 : .79),8),"f");
           }
-        } else draw(svgs[i],out,text,center-size/2,y,size,canopy);
-        if (canopy) {
+        } else draw(svgs[i],out,text,center-size/2,y,size,posts);
+        if (posts) {
           out(rgb(ink,true),2,"w",center-6,y-7,"m",center,y,"l",center+6,y-7,"l S");
         }
       }
