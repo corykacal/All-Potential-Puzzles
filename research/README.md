@@ -54,6 +54,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When does one entrance need several copies? | [Minimal examples and a determinant bound](partition_examples.md) |
 | How many physical contacts can recognize a table of allowed pairs? | [Robust comb fit](comb_fit.md) · [Grid compiler](../lab/comb_fit.py) |
 | Can one precise piece compensate for a less precise partner? | [Unequal tooth tolerances](unequal_teeth.md) |
+| Can the same nine tiles reassemble with every adjacency changed? | [Crossgrain](comb_puzzle.md) · [Independent checker](../lab/test_comb_puzzle.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
