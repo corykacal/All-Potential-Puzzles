@@ -353,6 +353,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Is the universal finite table theorem verified in Lean? | [Both schedules](power_period.md#what-lean-proves) · [Joint proof](../proofs/TapeReadout.lean) |
 | What groups can be the entire range of a fixed power formula? | [Exact range](power_range.md) · [Prescribed lists](power_range.md#when-the-output-list-is-prescribed) |
 | How many repetitions are necessary if every move generates a finite p-group together? | [Sharp prime theorem](power_prime.md) |
+| Can we minimize slots for a specified prime-power period? | [Sharp bound](prime_slots.md) · [Replay](../lab/test_power_prime.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
