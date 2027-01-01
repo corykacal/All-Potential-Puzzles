@@ -271,6 +271,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many keys let every railway signal travel its minimum? | [Night Line](hand_trial.md) · [Solver](../lab/hand_trial.py) |
 | Can a single height meter produce holes of arbitrary dimension? | [Annular rooms](roof_gates.md) · [Constructor](../lab/roof_gates.py) |
 | What can a trace certify about changing windings? | [Sample arithmetic](../proofs/RoofGates.lean) · [Rooms](roof_gates.md#finite-trace-certificates) |
+| Can the topology recover every post height? | [Integral persistence](roof_persistence.md) · [Inverse constructor](../lab/roof_persistence.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

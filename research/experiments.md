@@ -246,6 +246,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How many keys does a continuous track need? | [Night Line](hand_trial.md) changes from exponential to quadratic travel for the last signal. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
 | What happens beyond near-minimum travel? | [One meter](roof_gates.md) realizes filtered integer grids and arbitrarily high homotopy groups. | [Geometry tests](../lab/test_roof_gates.py) <!-- claims roof_grid roof_spheres roof_cube --> |
 | Can repeated retreats hide a post crossing? | [Finite witnesses](roof_gates.md#finite-trace-certificates) charge progress reversals on top of selected peak heights. | [Lean](../proofs/RoofGates.lean) <!-- claims roof_lean --> |
+| Can motion-space transitions specify the whole obstacle set? | [Inverse design](roof_persistence.md#inverting-the-experiment) uses first appearances and one final disappearance. | [Tests](../lab/test_roof_persistence.py) <!-- claims roof_bars roof_contract roof_inverse --> |
 
 ## What can we make with changing budgets?
 
