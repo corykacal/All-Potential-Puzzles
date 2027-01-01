@@ -2,7 +2,7 @@
 
 This list answers two questions. What operation does the puzzle encode, and what does the player actually do with their hands? It includes the complete research catalog at this snapshot, plus physical examples inside papers that have no standalone catalog row. Several rows share a mechanism. For example Ring Census is a Channel mission, and Tracks can use the Dials engine. The row count is **not** a count of inventions, separate software engines or hardware tests.
 
-The [Workshop](https://corykacal.github.io/All-Potential-Puzzles/) has five main families. The [offline Research Kit](../downloads/Puzzle-Research-Kit.zip) has five experiments, including Tracks in two media. The two tools share one engine and together expose ten distinct generator IDs. The [wire search](../search.py) and [CAD builder](../build.py) are separate. The first table lists the designs with physical geometry available now.
+The [Workshop](https://corykacal.github.io/All-Potential-Puzzles/) has six main families, including the new Relay engine. The [offline Research Kit](../downloads/Puzzle-Research-Kit.zip) has five experiments, including Tracks in two media. The two tools share the Dials engine. The [wire search](../search.py) and [CAD builder](../build.py) are separate. The first and last tables cover current geometry generators and variants. The coupled mechanisms in the middle have design files and tests.
 
 | Status | What is available |
 |---|---|
@@ -13,19 +13,18 @@ The [Workshop](https://corykacal.github.io/All-Potential-Puzzles/) has five main
 | Rule | A physical trial, often with a human following an extra rule, holding a register or verifying a score. |
 | Model | A mechanism described at the level of actions and constraints. Some are intentionally idealized counterexamples. |
 | Analysis | A design or verification algorithm used on a concrete physical family. These entries are separated from playable puzzles. |
-| Source | Geometry or an accessory in the source tree outside the main browser choices at the time of this inventory. |
 
 No entry is marked as a tested physical prototype. Proofs, exhaustive enumerations, CAD and hardware tests answer different questions. The general research background on materials and algorithms without a concrete puzzle experiment is in the [research index](README.md). Search claims with `python -B lab/catalog.py --related crossgrain`. HTML comments in each applicable row preserve the exact [catalog IDs](families.csv).
 
 ## Jump to a group
 
-[Printable designs and working model generators](#printable-designs-and-working-model-generators) · [Static fitting, assembly and disassembly](#static-fitting-assembly-and-disassembly) · [Sliding, selective removal and carried state](#sliding-selective-removal-and-carried-state) · [Barriers, tilings and constrained motion](#barriers-tilings-and-constrained-motion) · [Synchronized tracks, detours and diagnosis](#synchronized-tracks-detours-and-diagnosis) · [Topology, cancellation and mechanical memory](#topology-cancellation-and-mechanical-memory) · [Controls, stored state and synchronized movement](#controls-stored-state-and-synchronized-movement) · [Sensing, tactile reasoning and hidden information](#sensing-tactile-reasoning-and-hidden-information) · [Physical cost as computation](#physical-cost-as-computation) · [Forces, timing and flexible bodies](#forces-timing-and-flexible-bodies) · [Multiple players or uncertain outcomes](#multiple-players-or-uncertain-outcomes) · [Design and verification algorithms attached to physical mechanisms](#design-and-verification-algorithms-attached-to-physical-mechanisms) · [Further constructions inside the papers](#further-constructions-inside-the-papers) · [Alternate physical versions in source](#alternate-physical-versions-in-source)
+[Printable designs and working model generators](#printable-designs-and-working-model-generators) · [Static fitting, assembly and disassembly](#static-fitting-assembly-and-disassembly) · [Sliding, selective removal and carried state](#sliding-selective-removal-and-carried-state) · [Barriers, tilings and constrained motion](#barriers-tilings-and-constrained-motion) · [Synchronized tracks, detours and diagnosis](#synchronized-tracks-detours-and-diagnosis) · [Topology, cancellation and mechanical memory](#topology-cancellation-and-mechanical-memory) · [Controls, stored state and synchronized movement](#controls-stored-state-and-synchronized-movement) · [Sensing, tactile reasoning and hidden information](#sensing-tactile-reasoning-and-hidden-information) · [Physical cost as computation](#physical-cost-as-computation) · [Forces, timing and flexible bodies](#forces-timing-and-flexible-bodies) · [Multiple players or uncertain outcomes](#multiple-players-or-uncertain-outcomes) · [Design and verification algorithms attached to physical mechanisms](#design-and-verification-algorithms-attached-to-physical-mechanisms) · [Further constructions inside the papers](#further-constructions-inside-the-papers) · [Coupled mechanisms and new physical algorithms](#coupled-mechanisms-and-new-physical-algorithms) · [Workshop physical variants](#workshop-physical-variants)
 
 ## Printable designs and working model generators
 
 | # | Algorithm or puzzle | Status | What the player or designer does | Sources |
 |---:|---|---|---|---|
-| 1 | **Relay** | STL | Free the split ring by traversing five necessary gaps. The route first takes you inward. | [wire projection](wire_projection.md) · [assembly.svg](../Relay/assembly.svg) <!-- claims wire --> |
+| 1 | **Relay** | STL | Free the split ring by traversing five necessary gaps. The route first takes you inward. Also available in the Workshop. | [wire projection](wire_projection.md) · [assembly.svg](../Relay/assembly.svg) · [relay.js](../docs/relay.js) <!-- claims wire --> |
 | 2 | **Switchback** | STL | Free the ring from the longer frame through nine compulsory crossings. | [wire projection](wire_projection.md) · [assembly.svg](../Switchback/assembly.svg) <!-- claims wire --> |
 | 3 | **Ferry** | Workshop | Remove one key tile, slide the remaining pieces without turning them, then reseat the key in a target footprint. | [ferry.js](../docs/ferry.js) · [ferry](ferry.md) <!-- claims ferry_kit ferry --> |
 | 4 | **Sliders** | Workshop | Move axis-constrained bars one cell at a time until the target reaches the wall. The small reference solver also checks three bars. | [sliders.js](../docs/sliders.js) · [systems.py](../systems.py) <!-- claims slides bars --> |
@@ -232,11 +231,22 @@ No entry is marked as a tested physical prototype. Proofs, exhaustive enumeratio
 | 145 | **Three rhombus apertures** | Model | Synchronize several hinged or cut openings to admit a common shaft. Pairwise alignment can fail to give a joint solution. | [folding](folding.md) |
 | 146 | **Bar-and-cable linkage** | Model | Encode finite joint and edge constraints using fixed bars and bounded cable spans. Continuous interference is a separate obligation. | [folding](folding.md) |
 
-## Alternate physical versions in source
+## Coupled mechanisms and new physical algorithms
 
 | # | Algorithm or puzzle | Status | What the player or designer does | Sources |
 |---:|---|---|---|---|
-| 147 | **Freight Ferry** | Source | Container roofs on Ferry pieces keep the underlying sliding contact surfaces. | [cargo.js](../docs/cargo.js) |
-| 148 | **Harbor Breakwater** | Source | Alternate post and puck styling keeps the Breakwater contact band. | [harbor.js](../docs/harbor.js) |
-| 149 | **Rail Switchboard** | Source | Raised rails show Breakwater connectivity. This geometry is separate from the sensor problem named Switchboard. | [switches.js](../docs/switches.js) |
-| 150 | **Gate and Canopy** | Source | Removable physical goal checkers for Ferry and Breakwater. | [gates.js](../docs/gates.js) |
+| 147 | **Crossbar 78** | Compiler | Four translating sliders read arbitrary pair tables by bump contacts. A unique 78-click solution drops to 6–10 clicks after removing any crossing. | [crossbar](crossbar.md) · [crossbar retract](crossbar_retract.md) · [crossbar.py](../lab/crossbar.py) <!-- claims crossbar contact_cube --> |
+| 148 | **Crossbar travel** | Analysis | Find the continuous optimum when a slider can stop early. The nominal 78-click layout permits 60.5 units of total travel. | [crossbar travel](crossbar_travel.md) · [crossbar.py](../lab/crossbar.py) <!-- claims crossbar_cost --> |
+| 149 | **Cam Bank** | Compiler | Rotate a three-lobe shaft to select an ongoing true condition. Four shafts permit a six-flip route and constrain simultaneous motion. | [cam bank](cam_bank.md) · [cam bank.py](../lab/cam_bank.py) <!-- claims cam_bank cam_phase --> |
+| 150 | **Handoff** | Compiler | Couple four cam shafts to a fifth translating rail through shared sliders. A mandatory reset forces one 20-step route. Verify all 64 rule combinations. | [handoff](handoff.md) · [handoff.py](../lab/handoff.py) <!-- claims handoff handoff_audit --> |
+
+## Workshop physical variants
+
+| # | Algorithm or puzzle | Status | What the player or designer does | Sources |
+|---:|---|---|---|---|
+| 151 | **Corner Run** | Workshop | Move the single vacant cell from one corner to the opposite corner by sliding a tiling. | [corners.js](../docs/corners.js) |
+| 152 | **Freight Ferry** | Workshop | Lift the smooth cargo key and slide the ribbed containers to move it to the other berth. | [cargo.js](../docs/cargo.js) |
+| 153 | **Gate** | Workshop | Slide Ferry pieces so the tall key can return at the goal and a fitted lid will close. | [gates.js](../docs/gates.js) |
+| 154 | **Harbor Breakwater** | Workshop | Turn lighthouse pairs while keeping the tugboat a route from the center to an edge. | [harbor.js](../docs/harbor.js) |
+| 155 | **Rail Switchboard** | Workshop | Rotate switches while preserving an open path of joins. This differs from the hidden operation problem named Switchboard. | [switches.js](../docs/switches.js) |
+| 156 | **Canopy** | Workshop | Maintain the escape route and match the posts to a perforated lid. | [gates.js](../docs/gates.js) · [forms.js](../docs/forms.js) |
