@@ -145,6 +145,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | How does a lost step reach the next integer budget? | [Nineteen crossings](two_integer.md#a-nineteen-crossing-example) distinguish a guarded halving mechanism. | [Full LP checks](../lab/test_two_integer.py) <!-- claims five_survival integer_trials --> |
 | Can a fixed mechanism have a noncomputable test for viable starts? | [Two changing entries](fixed_survival.md) encode unary input using a finite multiplication check. | [Tests](../lab/test_fixed_survival.py) <!-- claims fixed_survival fixed_product fixed_walls --> |
 | Can the forward guard and backward minimum be optimized together? | [Finite-horizon construction](survival_prior.md#lean-coverage) under scalar and machine laws. | [Lean](../proofs/Survival.lean) <!-- claims survival_core --> |
+| Can a fixed-slope family use fewer sliders? | [Nineteen sliders](fixed_guard.md) use only an upper bound on one product. | [LP tests](../lab/test_fixed_guard.py) <!-- claims fixed_guard fixed_nineteen --> |
 
 ## What can we make with changing budgets?
 
