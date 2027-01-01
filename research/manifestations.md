@@ -249,9 +249,9 @@ No entry is marked as a tested physical prototype. Proofs, exhaustive enumeratio
 | 151 | **Corner gap** | Workshop | Move the single vacant cell from one corner to the opposite corner by sliding a tiling. | [corners.js](../docs/corners.js) |
 | 152 | **Grips** | Workshop | Lift the smooth key and slide the ribbed pieces to make room at the goal. | [grips.js](../docs/grips.js) |
 | 153 | **Key lid** | Workshop | Slide Ferry pieces so the tall key can return at the goal and a fitted lid will close. | [gates.js](../docs/gates.js) |
-| 154 | **Posts** | Workshop | Turn pairs to match the pattern while keeping the puck a route to an edge. | [Breakwater](../docs/breakwater.js) |
-| 155 | **Rails** | Workshop | Rotate pairs of rails while preserving an open path of joins. This differs from the hidden operation problem named Switchboard. | [switches.js](../docs/switches.js) |
-| 156 | **Post lid** | Workshop | Maintain the escape route and match the posts to a perforated lid. | [gates.js](../docs/gates.js) · [forms.js](../docs/forms.js) |
+| 154 | **Posts** | Workshop | Match every domino and the dot to the diagram. In Moving dot, swap the square tile with a domino or flip a pair. | [Breakwater](../docs/breakwater.js) · [Moving dot](../DOT.md) |
+| 155 | **Rails** | Retired | Rotate pairs of rails while preserving an open path of joins. This differs from the hidden operation problem named Switchboard. | [Current variants](../WORKSHOP.md) |
+| 156 | **Canopy** | Retired | Maintain the escape route and match the posts to a perforated lid. The current Posts version uses a goal diagram. | [Current variants](../WORKSHOP.md) |
 
 ## Multiple choices and shared motion
 
