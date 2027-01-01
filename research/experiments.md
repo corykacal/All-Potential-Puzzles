@@ -296,6 +296,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How many branches can a reduced table count? | [The linear growth criterion](run_fork.md) is necessary and sufficient for four moved rows per accepting path. | [Conversion checks](../lab/test_run_fork.py) <!-- claims run_fork fork_split --> |
 | Which finite kits test every subset of their word evaluations? | [A quotient criterion](finite_scans.md#which-groups-can-select-every-subset) and the price of choice. | [Five counters](finite_scans.md#a-hand-test-with-two-cycles) <!-- claims finite_scans finite_select finite_cost --> |
 | Does scan direction affect a solution? | [Rectangles and counterexamples](opposite.md) separate parallel from opposing scans. | [Tests](../lab/test_opposite.py) · [Lean](../proofs/OppositeScans.lean) <!-- claims opposite_scans opposite_fold opposite_enum --> |
+| What if the fixed housing has no general decision procedure? | [Every computably enumerable language](run_universal.md) has a four-pass test with order-two failures. | [Pair proof](../proofs/GraphReadout.lean) · [Shift proof](../proofs/ShiftReadout.lean) <!-- claims run_universal shift_readout probe_kernel --> |
 
 ## What can we make with changing budgets?
 

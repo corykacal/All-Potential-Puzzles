@@ -13,6 +13,20 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ShiftReadout': ('inv_only', 'inv_mul', 'inv_e', 'inv_inv', 'eval_append', 'eval_back',
+                     'Action.shift_inverse', 'Action.lamp_unit', 'Action.lamp_mul', 'Action.lamp_inv',
+                     'Action.lamp_eq', 'Action.key_unit', 'Action.key_mul', 'Action.key_inv', 'Action.key_eq',
+                     'Action.split', 'Action.conjugate', 'length', 'eval_mark', 'query_eq', 'Action.eval_up',
+                     'Action.compiled', 'invariant', 'respects', 'idle', 'step', 'undo', 'move_m', 'move_h',
+                     'normal', 'two_steps', 'switch_iff', 'language', 'exact', 'language_iff', 'realize',
+                     'separate', 'many_normal', 'many_iff', 'Embedding.inverse', 'Embedding.evaluate',
+                     'transported', 'addressed_eq', 'write_eq', 'generated'),
+    'GraphReadout': ('induct', 'sound', 'exact_iff', 'mul_word', 'assoc', 'left', 'right', 'reverse_left',
+                     'reverse_right', 'linv', 'rinv', 'm_twice', 'h_twice', 'square', 'same_map',
+                     'rename_word', 'rename_mul', 'rename_m', 'rename_h', 'rename_one', 'reflections',
+                     'act_join', 'act_cancel', 'act_probe', 'act_fourth', 'act_same', 'project_mul',
+                     'project_probe', 'detect', 'exact_order', 'commutator', 'commutes', 'unlisted', 'listed',
+                     'batch_detect'),
     'OppositeScans': ('inv_only', 'inv_inv', 'inv_mul', 'strip', 'rotate', 'twist_forward', 'normalized',
                       'normalize', 'keys', 'rectangle_of_keys', 'rectangle', 'common_suffix', 'live_iff',
                       'accepting', 'suffix_injective', 'letter_injective', 'Machine.append',
@@ -315,6 +329,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'ShiftReadout':
+        source = (ROOT / 'proofs' / 'GraphReadout.lean').read_bytes() + b'\n' + source
     if module == 'OppositeScans':
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'PassSteps':

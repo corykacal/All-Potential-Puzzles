@@ -314,6 +314,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can four counters separate every pass count through four? | [The four tests](pass_steps.md) · [Lean](../proofs/FourSlots.lean) |
 | When are five counters unavoidable? | [Four scans and finite groups](finite_scans.md) |
 | Which wins force others under two opposite scans? | [The rectangle condition](opposite.md) · [Lean](../proofs/OppositeScans.lean) |
+| How far do four passes go in a fixed presentation? | [All enumerable languages](run_universal.md) · [Equations between outputs](run_universal.md#all-equations-between-probes) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
