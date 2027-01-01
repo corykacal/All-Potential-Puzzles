@@ -147,7 +147,7 @@
     mark("extras",view);
   }
   function busy(value) {
-    for (const id of ["download","pdf","copy","save","guideFile","parts","format"]) $(id).disabled=value;
+    for (const id of ["download","pdf","copy","save","guideFile","printGuide","parts","format"]) $(id).disabled=value;
     $("wait").hidden=!value;
     $("wait").textContent="Building your puzzle…";
   }
@@ -260,13 +260,13 @@
     const q=G.assemble(p), span=Math.max(...result.parts[0].size);
     const discs=result.layout.tracks?.length;
     const shift=family==="dials"?[0,0,(p.name==="Pin"?discs+2:p.name==="Cap"?discs+1:p.name==="Spindle"?0:discs-i)*span*.21]:
-      [p.center[0]*.25,p.center[1]*.25,i===0?0:span*(p.name.includes("puck")?.43:.17)];
+      [p.center[0]*.25,p.center[1]*.25,i===0?0:span*.17];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
   }
   let fitAnimation;
   function checkFit() {
     const {index,center}=result.checker, lid=result.parts[index];
-    const board=result.walkthrough.at(-1).parts.filter(p=>p.name!=="Small puck").map(p=>G.assemble(p));
+    const board=result.walkthrough.at(-1).parts.map(p=>G.assemble(p));
     const height=Math.max(...board.map(p=>p.size[2]))+6;
     const raised=z=>G.assemble({...lid,center:[center[0],center[1],center[2]+z]});
     const frame=PuzzleViewer.measure([...board,raised(height)].flatMap(p=>p.v));
@@ -377,13 +377,27 @@
     const name=engines[family].title;
     $("caption").dataset.icon=form||family;
     $("caption").textContent=name+"  ·  "+(family==="breakwater"?dotMode:physical()?.[0]||"3D preview");
-    document.querySelector(".instructions").hidden=false;
+    const instructions=document.querySelector(".instructions");
+    instructions.hidden=false;
+    instructions.dataset.tray=["posts","gate"].includes(form)?"notched":"plain";
     $("playTitle").textContent="How to play "+name;
-    $("rules").textContent=r.rules;
+    const p=r.recipe.params;
+    const variant=family==="breakwater"?[p.mode,p.mode==="Fixed dot"?p.rule:""].filter(Boolean).join(" · "):
+      isTransfer()?p.rule:physical()?.[0];
+    const reference=isTransfer()?"":p.rank?"Rank "+p.rank:"Seed "+r.recipe.seed;
+    $("playMeta").textContent=["All Potential Puzzles",variant,reference,$("presetInfo").textContent].filter(Boolean).join(" · ");
+    $("rules").replaceChildren(...playSteps(r).map(line=>{
+      const item=document.createElement("li");
+      item.textContent=line;
+      return item;
+    }));
+    $("fullRules").textContent=r.rules;
+    $("fullRules").parentElement.open=false;
     $("print").textContent=r.print+(family==="relay"?" "+r.startText:"");
     $("spoiler").open=false; $("answer").textContent=r.solution;
     $("diagrams").replaceChildren();
     PuzzleDiagrams(r,$("diagrams"));
+    if (!$("diagrams").childElementCount) playPictures(r,$("diagrams"));
     $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
@@ -425,7 +439,7 @@
     const r=result;
     const selector=r.recipe.params.rank?"Rank "+r.recipe.params.rank:"Seed "+r.recipe.seed;
     const text=[engines[family].title+(physical()?" · "+physical()[0]:"")+" · "+selector,
-      "Start\n"+r.startText,r.rules,"Win\n"+r.winText,
+      "Start\n"+r.startText,playSteps(r).map((s,i)=>(i+1)+". "+s).join("\n"),"Win\n"+r.winText,
       (r.diagrams||[]).map((s,i)=>(i?"Goal":"Start")+"\n"+s).join("\n\n"),r.print,
       r.parts.map(p=>p.name+" · "+displaySize(p.size)+" mm").join("\n"),
       "Print at 100% in millimeters. Physical fit untested."].join("\n\n");

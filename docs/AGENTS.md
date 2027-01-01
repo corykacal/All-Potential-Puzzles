@@ -96,6 +96,12 @@ paper. A reader must be able to follow the steps without the browser,
 color names, a manual or solution spoilers. Test the print view and
 downloaded sheet with the same seed, including the largest supported board.
 
+Keep the steps in [play-steps.js](play-steps.js). Register board diagrams
+in [diagrams.js](diagrams.js) or generate the two static model views in
+[play-pictures.js](play-pictures.js). The browser print action and
+[downloadable PDF](challenge-pdf.js) must agree. Extend
+[test_play_steps.js](../test_play_steps.js) and [test_pdf.js](../test_pdf.js).
+
 ## Before handoff
 
 Use Node 22.2+ and run `node --test --test-concurrency=1 "test_*.js"`.
