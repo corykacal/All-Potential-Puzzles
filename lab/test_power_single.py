@@ -184,6 +184,35 @@ class SingleScan(unittest.TestCase):
             self.assertEqual(seq[period:], seq[:-period])
             self.assertEqual(period, len(set(zip(seq, seq[1:]))))
 
+    def test_larger_host(self):
+        # Include two independent cyclic counters of orders 30 and 5. Neither
+        # counter changes the observed answer. They enlarge the generated group.
+        x, y = SmallField(2, 2).controls()
+        a = tuple(range(16, 46))
+        b = tuple(range(46, 51))
+        x = x+a[1:]+a[:1]+b
+        y = y+a+b[1:]+b[:1]
+        slots = tuple(range(51))
+        words = [slots]
+        host = set(words)
+        for g in words:
+            for op in (x, y):
+                h = mul(op, g)
+                if h not in host:
+                    words.append(h)
+                    host.add(h)
+        self.assertEqual(len(host), 16*30*5)
+        centralizer = [g for g in host if mul(x, g) == mul(g, x)]
+        self.assertEqual(len(centralizer), 30*5)
+        center = {g for g in centralizer if mul(y, g) == mul(g, y)}
+        self.assertEqual(len(center), 10)
+        self.assertEqual(center, {g for g in host if g[:16] == slots[:16]})
+        answers = list(scans(x, y, inverse(mul(x, y)), 31))
+        self.assertTrue(all(g[16:] == slots[16:] for g in answers))
+        self.assertEqual(len(set(answers)), 4)
+        self.assertEqual(answers[15:], answers[:-15])
+        self.assertEqual(len(set(zip(answers, answers[1:]))), 15)
+
     def test_two_answers(self):
         x, y = (1, 2, 3, 0), (0, 3, 2, 1)
         z = inverse(mul(x, y))
