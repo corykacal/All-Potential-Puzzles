@@ -47,6 +47,12 @@ button,.source{
 [data-icon=lid],#versions [data-val=lid]{--ix:50%;--iy:100%}
 [data-icon=blocks]{--ix:75%;--iy:100%}
 [data-icon=relay]{--ix:100%;--iy:100%}
+#families [data-icon=comb]::before,#caption[data-icon=comb]::before{
+  background:url("comb.png") center/contain no-repeat;
+}
+#families [data-icon=toggles]::before,#caption[data-icon=toggles]::before{
+  background:url("toggles.png") center/contain no-repeat;
+}
 
 .brand::before,aside h2::before,#copy::before,.source::after,footer a::after,
 #viewTools button::before,#previous::before,#next::after,#play::before,
@@ -102,13 +108,22 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
   background:#10326c url("workshop-header.png") center/cover no-repeat;
   border:1px solid;border-color:#293448 white white #293448;
 }
-#families{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0}
+#families{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:13px 0}
 #families button{justify-content:flex-start;gap:8px;padding:7px 9px;text-align:left}
+#families button>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #families button[aria-pressed=true]{box-shadow:inset 4px 0 var(--gold),inset 0 1px #0e2c69}
 #families strong,#families span{display:block}
 #families strong{font-size:16px}
 #families span{font-size:12px;color:var(--quiet);font-weight:400;margin-top:2px}
 #families button[aria-pressed=true] span{color:#ddeaff}
+/* Longer toolbars put the render above its title, like a desktop shortcut. */
+@media(min-width:1011px){
+  #families:has(> :nth-child(7)){gap:6px}
+  #families:has(> :nth-child(7)) button{flex-direction:column;gap:3px;padding:6px 3px;text-align:center}
+  #families:has(> :nth-child(7)) button::before{width:36px;height:36px}
+  #families:has(> :nth-child(7)) strong{font-size:15px}
+  #families:has(> :nth-child(7)) span{font-size:11px}
+}
 
 .workbench{display:grid;grid-template-columns:minmax(0,1fr) clamp(328px,30%,380px);align-items:start;gap:16px}
 #preview{grid-row:1;grid-column:1}
@@ -162,6 +177,15 @@ aside>.line:first-child{margin:0 calc(4px - var(--pad))}
 #mode{margin-top:13px;gap:3px}
 .options,.switch{gap:5px}
 #designInfo{margin-top:6px;gap:5px}
+#scoreNote{
+  margin-top:6px;padding:5px 8px;background:#f2f6fa;color:#173d78;
+  border:1px solid;border-color:#a1aab5 #fff #fff #a1aab5;
+  font:700 13px/1.4 var(--mono);font-variant-numeric:tabular-nums;
+}
+#scoreNote:empty{display:none}
+#ruleLabel{margin:11px 0 5px;font-size:13px;font-weight:700}
+#ruleChoice{align-items:stretch}
+#ruleChoice button{font-size:13px;overflow-wrap:anywhere}
 #pieceCount{flex:none;font-size:12px;padding:5px;min-height:28px;color:var(--blue)}
 .options button,.switch button{flex:1;padding:8px 5px}
 .options button[aria-pressed=true]{background:#d1e3f7;color:#0b2d67;border-color:#526c90 #fff #fff #526c90;box-shadow:inset 1px 1px #9baec9}
@@ -276,6 +300,13 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #stats strong{font-size:18px}
   .instructions,aside{padding-inline:var(--pad)}
 }
+@media(max-width:860px){
+  #families:has(> :nth-child(7)){grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+  #families strong{font-size:13px}
+}
+@media(min-width:601px) and (max-width:860px){
+  #families:has(> :nth-child(7)) button{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:6px 2px}
+}
 @media(max-width:600px){
   :root{--pad:13px}
   body{padding-top:3px}
@@ -286,7 +317,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   .brand::before{width:19px;height:19px}
   .head .tools>*{font-size:12px;min-height:29px;padding:4px 6px}
   .head .tools button::before,.head .tools a::after{display:none}
-  #families{margin:7px 0;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #families{margin:7px 0;gap:3px;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
   #families button{padding:6px 0;gap:2px}
   #families button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold)}
   #families strong{font-size:12px}
@@ -316,6 +347,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   input:not([type=range]),select{font-size:16px}
 }
 @media(max-width:370px){
+  #families:has(> :nth-child(7)) strong{font-size:11px;letter-spacing:-.02em}
   #fields,#printFields{grid-template-columns:minmax(0,1fr)}
   #caption:before,.head .brand::before{display:none}
   #caption{font-size:12px}
