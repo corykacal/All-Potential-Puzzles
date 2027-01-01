@@ -26,6 +26,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which papers connect two models? | [97 claims by family](families.csv) · [Connections and Route audit](connections.md) |
 | When do comparisons transfer to a player's strategy? | [Ordered interfaces in Lean](interfaces_lean.md) |
 | Can a single sheet change the puzzle without changing any move-type counts? | [Ring Census](rings.md) |
+| How many observations distinguish hidden rings? | [Observation horizons](ring_observer.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
