@@ -92,9 +92,27 @@
     }
   }
 
+  // A must pass each column ahead. Vertical bars cannot pass one another.
+  // A blocker moving up must fit above the row with every bar above it.
+  // Moving down is symmetric. Count the blocker on both sides. If neither
+  // fits, even removing all other horizontal bars cannot free this column.
+  function hasSealedColumn(n,bars,start) {
+    const row=bars[0][1], front=start[0]+2;
+    const above=new Uint8Array(n), below=new Uint8Array(n);
+    for (let i=1;i<bars.length;i++) {
+      const [axis,column,length]=bars[i];
+      if (axis!=="y" || column<front) continue;
+      if (start[i]<=row) above[column]+=length;
+      if (start[i]+length>row) below[column]+=length;
+      if (above[column]>row && below[column]>n-1-row) return true;
+    }
+    return false;
+  }
+
   // IDA* avoids materializing a whole layer on wide boards. Each state key
   // has one digit per bar (positions 0–7), with no large numeric packing.
   function solveWide(n,bars,start,limit) {
+    if (hasSealedColumn(n,bars,start)) return;
     const row=bars[0][1], pos=Uint8Array.from(start), occupied=new Uint8Array(n*n);
     const slots=bars.map((bar,i)=>{
       const [axis,,length]=bar;
@@ -381,7 +399,7 @@
     return frames;
   }
   engines.sliders={
-    title:"Sliders", subtitle:"Clear a lane", solve, limits, distances,
+    title:"Sliders", subtitle:"Clear a lane", solve, limits, distances, hasSealedColumn,
     fields:[["side","Board side (cells)",4,9],["count","Total bars",3,26],
       ["long","Three-cell bars",0,20],["four","Four-cell bars",0,14],
       ["blocked","Min bars blocking A",1,7],
