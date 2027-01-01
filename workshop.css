@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 body,h1,h2,p,pre,figure{margin:0}
 body{padding:12px 0;background:linear-gradient(#92b3c6,#cad5de 880px);min-height:100vh}
-[hidden],.symbols{display:none!important}
+[hidden]{display:none!important}
 .wrap{width:min(1280px,96%);margin:auto}
 .access,h1{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;padding:0!important;white-space:nowrap}
 a{color:var(--blue);font-weight:700;text-decoration:none}
@@ -28,7 +28,54 @@ button,.source{
   background:linear-gradient(#f9f9f8,#e1e4e7);border-color:#fafafa #747e8e #747e8e #fafafa;
   box-shadow:var(--raise);cursor:pointer;font-weight:600;
 }
-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* The two transparent sheets use the grid in art/render_workshop_icons.py.
+   Rendered glints and bevels remain legible even at toolbar scale. */
+#families button::before,#versions button::before,#caption::before{
+  content:"";flex:none;display:block;
+  background:url("puzzle-icons.png") var(--ix,0%) var(--iy,0%)/500% 200% no-repeat;
+  filter:drop-shadow(1px 2px 0 #001d4c35);
+}
+#families button::before{width:42px;height:42px}
+#versions button::before{width:35px;height:35px}
+#caption::before{width:22px;height:22px}
+[data-icon=freight],#versions [data-val=freight]{--ix:25%}
+[data-icon=gate],#versions [data-val=gate]{--ix:50%}
+[data-icon=sliders]{--ix:75%}
+[data-icon=dials]{--ix:100%}
+[data-icon=harbor],#versions [data-val=harbor]{--iy:100%}
+[data-icon=switches],#versions [data-val=switches]{--ix:25%;--iy:100%}
+[data-icon=canopy],#versions [data-val=canopy]{--ix:50%;--iy:100%}
+[data-icon=blocks]{--ix:75%;--iy:100%}
+[data-icon=relay]{--ix:100%;--iy:100%}
+
+.brand::before,aside h2::before,#copy::before,.source::after,footer a::after,
+#viewTools button::before,#previous::before,#next::after,#play::before,
+#shuffle::before,#download::before,summary::before{
+  content:"";display:inline-block;width:20px;height:20px;flex:none;vertical-align:middle;
+  background:url("tool-icons.png") var(--tx,0%) var(--ty,0%)/500% 300% no-repeat;
+  filter:drop-shadow(1px 1px 0 #001d4c26);
+}
+.brand::before{width:26px;height:26px}
+#copy{--tx:25%}
+.source,footer a{--tx:50%}
+footer a::after{margin-left:4px}
+#minus{--tx:75%}
+#plus{--tx:100%}
+#top{--ty:50%}
+#resetView{--tx:25%;--ty:50%}
+#previous{--tx:50%;--ty:50%}
+#next{--tx:75%;--ty:50%}
+#next.restart{--tx:100%}
+#shuffle,aside h2{--ty:100%}
+#download{--tx:25%;--ty:100%}
+#download::before,#shuffle::before{width:23px;height:23px}
+#play{--tx:50%;--ty:100%}
+#play.pause{--tx:75%}
+button:disabled::before,button:disabled::after{filter:grayscale(1);opacity:.55}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{--tx:100%;--ty:100%;width:15px;height:15px;margin-right:6px}
+details[open]>summary::before{transform:rotate(90deg)}
 button:not(:disabled):hover,.source:hover{background:#fff;color:#113b88;text-decoration:none}
 button:not(:disabled):active,.source:active{border-color:#616b79 white white #616b79;box-shadow:var(--inset)}
 button:disabled{cursor:default;color:#7a8596;text-shadow:1px 1px white}
@@ -48,10 +95,6 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 /* The accessible heading stays in the document. Its visible lettering is a Blender render. */
 .head{flex-wrap:wrap;gap:4px;background:var(--bar) 4px 4px/calc(100% - 8px) 36px no-repeat,var(--face)}
 .brand{height:36px;padding-left:9px;gap:8px;color:#fff;font:700 16px/1.2 var(--mono);letter-spacing:.02em;text-shadow:1px 1px #001746}
-.brand svg{width:22px;height:23px;filter:drop-shadow(1px 1px #051645)}
-.brand svg path:nth-child(1){fill:#ffca4f}
-.brand svg path:nth-child(2){fill:#23d7d2}
-.brand svg path:nth-child(3){fill:#64a9ff}
 .head .tools{padding-right:4px;gap:4px}
 .head .tools>*{min-height:28px;padding:4px 11px;font-size:13px}
 .head::after{
@@ -60,9 +103,8 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
   border:1px solid;border-color:#293448 white white #293448;
 }
 #families{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0}
-#families button{justify-content:flex-start;gap:12px;padding:10px 15px;text-align:left}
+#families button{justify-content:flex-start;gap:8px;padding:7px 9px;text-align:left}
 #families button[aria-pressed=true]{box-shadow:inset 4px 0 var(--gold),inset 0 1px #0e2c69}
-#families svg{width:35px;height:35px;flex:none;stroke:none;filter:drop-shadow(1px 1px #1c385033)}
 #families strong,#families span{display:block}
 #families strong{font-size:16px}
 #families span{font-size:12px;color:var(--quiet);font-weight:400;margin-top:2px}
@@ -75,14 +117,8 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
   text-shadow:1px 1px #001746;font:700 15px/1.2 var(--mono);
 }
 #caption,aside h2{display:flex;align-items:center;gap:10px;font:inherit}
-#caption:before,aside h2:before{
-  content:"";width:4px;height:4px;margin:0 10px 10px 0;background:#ffca64;
-  box-shadow:5px 0 #ffca64,10px 0 #47d1bf,0 5px #ffca64,5px 5px #e2f1fa,
-    10px 5px #47d1bf,0 10px #e2f1fa,5px 10px #e2f1fa;
-}
 #viewTools{gap:4px}
 #viewTools button{font:bold 19px/1 Tahoma,sans-serif;min-height:28px;width:30px;padding:0}
-#viewTools svg{width:16px;height:16px}
 .stage{
   position:relative;height:clamp(360px,calc(100svh - 490px),560px);margin-top:4px;
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;overflow:hidden;
@@ -103,7 +139,6 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 #extras{gap:3px;flex-wrap:wrap;justify-content:center}
 #forms{margin:0 0 12px}
 #versions button{flex-direction:column;gap:4px;padding:7px 1px;font-size:12px}
-#versions svg{width:27px;height:27px;filter:drop-shadow(1px 1px #1c385033)}
 #versions button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold),inset 1px 1px #9baec9}
 #formHint{margin-top:7px}
 #extras button{font-size:12px;min-height:31px;padding:6px 10px}
@@ -176,7 +211,6 @@ small,.note{font-size:12px;line-height:1.5;color:var(--quiet);display:block}
   box-shadow:inset 1px 1px #5e83c9,inset -1px -1px #0c2c66;
 }
 #download{width:100%;min-height:44px;font-size:16px;font-weight:700;gap:9px;margin-top:2px}
-#download svg{color:var(--gold);stroke-width:2.4}
 #download:not(:disabled):hover,#play:hover{background:#2459b0}
 #download:disabled{opacity:.56;text-shadow:none}
 #exportNote{margin-top:8px}
@@ -220,7 +254,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
 }
 @media(max-width:1190px){
   #families button{padding-inline:9px;gap:8px}
-  #families svg{width:29px}
+  #families button::before{width:34px;height:34px}
   #families span{font-size:11px}
   #guide{flex-wrap:wrap}
   .hint{font-size:11px}
@@ -235,7 +269,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #families button{flex-direction:column;text-align:center;gap:4px;padding:8px 3px}
   #families span{display:none}
   #families strong{font-size:14px}
-  #families svg{height:30px}
+  #families button::before{width:32px;height:32px}
   .stage{height:clamp(350px,56vw,490px)}
   #stats strong{font-size:18px}
   .instructions,aside{padding-inline:var(--pad)}
@@ -247,14 +281,14 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   .head{gap:3px}
   .head::after{aspect-ratio:5.95}
   .brand{padding-left:5px;gap:5px;font-size:clamp(11px,3.5vw,15px)}
-  .brand svg{width:18px}
+  .brand::before{width:19px;height:19px}
   .head .tools>*{font-size:12px;min-height:29px;padding:4px 6px}
-  .head .tools svg{display:none}
+  .head .tools button::before,.head .tools a::after{display:none}
   #families{margin:7px 0;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
   #families button{padding:6px 0;gap:2px}
   #families button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold)}
   #families strong{font-size:clamp(9px,2.75vw,13px)}
-  #families svg{width:26px;height:28px}
+  #families button::before{width:30px;height:30px}
   #stats{grid-template-columns:1fr 1fr}
   #stats div{padding:5px 0}
   #views{margin-top:8px;max-width:98%}
@@ -267,7 +301,9 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #extras{flex-wrap:wrap;justify-content:center}
   .stage{height:clamp(320px,88vw,390px)}
   #walk{padding:9px}
-  #walkControls button{padding-inline:7px;font-size:12px}
+  #walkControls button{padding-inline:6px;font-size:12px;gap:3px}
+  #walkControls #progress{order:-1;flex-basis:100%}
+  #viewTools button::before{width:18px;height:18px}
   #walkControls #progress{font-size:12px}
   #walkControls #play{min-width:55px}
   #guide{gap:10px}
@@ -277,7 +313,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
 }
 @media(max-width:370px){
   #fields,#printFields{grid-template-columns:minmax(0,1fr)}
-  #caption:before,.head .brand svg{display:none}
+  #caption:before,.head .brand::before{display:none}
   #caption{font-size:12px}
   #walkControls #progress{order:-1;flex-basis:100%}
   #walkControls button{flex:1;white-space:nowrap}

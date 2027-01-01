@@ -5,22 +5,15 @@
   const $=id=>document.getElementById(id);
   const viewer=new PuzzleViewer($("scene"));
   const player=new SolutionPlayer(viewer);
-  const icons={
-    ferry:'<path fill="#598db2" d="M2 2h14v14H2zM28 2h6v23h-6z"/><path fill="#289586" d="M2 18h14v7H9v9H2zM19 27h15v7H19z"/><path fill="#eca636" d="M18 2h8v23h-8z"/>',
-    sliders:'<rect fill="#548eb2" x="2" y="2" width="20" height="9" rx="2"/><rect fill="#25988b" x="25" y="2" width="9" height="21" rx="2"/><rect fill="#e99d33" x="2" y="14" width="20" height="9" rx="2"/><rect fill="#d77150" x="13" y="26" width="21" height="8" rx="2"/>',
-    dials:'<circle cx="18" cy="18" r="16" fill="#297f78"/><path d="M18 18V7a11 11 0 1 0 11 11h6" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="18" cy="18" r="5" fill="#fbba51"/>',
-    breakwater:'<g fill="#478895">'+[5,18,31].flatMap(x=>[5,18,31].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.6"/>')).join("")+'</g><circle cx="18" cy="18" r="7" fill="#eaa541"/>',
-    blocks:'<path d="M18 1 34 9 18 17 2 9Z" fill="#eeae45"/><path d="M2 11 17 19V35L2 27Z" fill="#299d8c"/><path d="M19 19 34 11V27L19 35Z" fill="#5585ae"/><path stroke="white" stroke-width="2" d="m10 5 16 9v9l-8 4-8-4v8"/>'
-  };
   let family="ferry", form="corners", level=1, size=1, expert=false, view="start", result;
   const currentEngine=()=>PuzzleForms.engine(family,form);
   const physical=()=>PuzzleForms.forms[family]?.[form];
   let timer, toastTimer;
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
-    b.dataset.val=id;
+    b.dataset.val=id; b.dataset.icon=Object.keys(PuzzleForms.forms[id]||{})[0]||id;
     const subtitle=id==="ferry"?"Move the gap":e.subtitle;
-    b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+(icons[id]||globalThis.formIcons?.[id]||"")+'</svg><div><strong>'+e.title+'</strong><span>'+subtitle+'</span></div>';
+    b.innerHTML='<div><strong>'+e.title+'</strong><span>'+subtitle+'</span></div>';
     $("families").append(b);
   }
   function toast(message) {
@@ -97,13 +90,13 @@
   function fields(values={}) {
     const engine=currentEngine();
     $("forms").hidden=!physical();
+    $("families").querySelector('[data-val="'+family+'"]').dataset.icon=form||family;
     if (physical()) {
       if ($("versions").dataset.family!==family) {
         $("versions").dataset.family=family;
         $("versions").replaceChildren(...Object.entries(PuzzleForms.forms[family]).map(([id,[title]])=>{
           const b=document.createElement("button");
           b.dataset.val=id;
-          if (globalThis.formIcons) b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+formIcons[id]+'</svg>';
           b.append(title);
           return b;
         }));
@@ -242,12 +235,14 @@
     cancelAnimationFrame(fitAnimation);
     player.stop();
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
-    $("walkControls").hidden=view!=="solve";
+    $("walkControls").hidden=view!=="solve" && view!=="reassemble";
+    if (view==="reassemble") {player.start(RelayMotion.reassemble(result));return;}
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
       fit:form==="gate"?"The tall key passes through the opening and the lid rests flat.":"Set the puck aside. Every post should pass through a hole as the lid settles.",
       guide:result.setupText+" Gold highlights the recessed marks.",
-      label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
+      label:family==="relay"?"Match the frame cuts to this token. The dot marks the starting pocket. The gap faces inward.":
+        "Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
       plate:"Print the selected parts at 100% in millimeters. The flat faces rest on the bed.",
       exploded:"The pieces are spaced apart for inspection. Choose Start state for setup."};
     $("instruction").textContent=descriptions[view];
@@ -285,12 +280,15 @@
     const {guide,engraving}=r.recipe;
     document.querySelector('[data-val="guide"]').hidden=!guide;
     document.querySelector('[data-val="fit"]').hidden=!r.checker;
+    document.querySelector('[data-val="reassemble"]').hidden=family!=="relay";
+    document.querySelector('[data-val="label"]').textContent=family==="relay"?"Reset map":"Label";
     if (engraving) {
       PuzzleViewer.highlight(r.parts[r.labelIndex],([,y,z])=>z===engraving.depth ||
         (guide && (y<guide.back?z===guide.floorZ:guide.panel && Math.abs(z-guide.panel.z)<1e-5)));
     }
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const name=engines[family].title;
+    $("caption").dataset.icon=form||family;
     $("caption").textContent=name+"  ·  "+(physical()?.[0]||"3D preview");
     document.querySelector(".instructions").hidden=false;
     $("playTitle").textContent="How to play "+name;

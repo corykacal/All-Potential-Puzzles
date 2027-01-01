@@ -19,11 +19,13 @@
     return [parts[0],{...ring,center,rotate:angle+Math.PI}];
   }
 
-  function relayMotion(parts,layout) {
+  function relayMotion(parts,layout,reset=false) {
     const {model,motions,edges,crossings,route}=layout;
     const ring=upright(parts[1]);
     const sector=a=>1+Math.floor(((a%tau+tau)%tau)/model.angle);
-    const startText="Hold the frame flat side down and the ring upright. Center the split between the outer two rails in sector 1. Face the split inward with one tip above the frame and one below.";
+    const startText=reset?
+      "Hold the frame flat side down. Stand the ring upright outside sector "+sector(motions[0][1])+", with its gap facing the hub. Match the preview before threading.":
+      "The split starts between the outer two rails in sector 1, with the tips above and below the frame. Choose Reassemble to thread a loose ring.";
     const winText="The ring is completely free of the frame.";
     let count=0;
     const walkthrough=motions.map(([r,a],i)=>{
@@ -31,7 +33,9 @@
       if (!i) return {caption:startText,parts:pose};
       const [last,angle]=motions[i-1], gate=crossings[i-1];
       let caption;
-      if (i===motions.length-1) {
+      if (reset && i===1) {
+        caption="Bring the split "+mm(last-r)+" toward the frame. Keep the opening pointed at the hub.";
+      } else if (!reset && i===motions.length-1) {
         caption="Pull straight out another "+mm(r-last)+". "+winText;
       } else if (gate!==null && edges[gate][2]==="arc") {
         const direction=r<last?"inward":"outward";
@@ -42,6 +46,7 @@
           (gate===null?"inside the innermost rail to":"through the spoke opening into")+" sector "+sector(a)+".";
       }
       if (gate!==null) caption="Crossing "+(++count)+" of "+route.length+". "+caption;
+      if (reset && i===motions.length-1) caption+=" The ring is back in the starting pocket.";
       return {caption,parts:pose};
     });
     const solution=[
@@ -71,6 +76,14 @@
     const end=r+2*L, shift=(end-orbit)/2;
     return {center:[shift*Math.cos(a),shift*Math.sin(a),0],span:orbit+end+d,floor:-L-d/2};
   }
+  // Traverse the same rigid poses and intervening arcs in reverse, keeping
+  // the outward pull's camera bounds and the original recipe untouched.
+  function reassemble(result) {
+    const {layout,parts}=result;
+    const reversed={...layout,motions:layout.motions.slice().reverse(),crossings:layout.crossings.slice().reverse()};
+    const {walkthrough}=relayMotion(parts,reversed,true);
+    return {...result,layout:reversed,walkthrough,resetFrame:frame(result)};
+  }
   globalThis.relayMotion=relayMotion;
-  globalThis.RelayMotion={pose,frame};
+  globalThis.RelayMotion={pose,frame,reassemble};
 })();

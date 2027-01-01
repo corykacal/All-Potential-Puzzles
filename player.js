@@ -27,6 +27,7 @@
       cancelAnimationFrame(this.id);
       this.running=false;
       $("play").textContent="Play";
+      $("play").classList.remove("pause");
     }
     start(result) {
       this.stop();
@@ -38,7 +39,7 @@
       if (this.family==="ferry") frames.push(this.steps[1].parts);
       if (["breakwater","ferry"].includes(this.family))
         frames.push(PuzzleMotion.pose(result,1,.5));
-      this.frame=this.family==="relay"?RelayMotion.frame(result):
+      this.frame=this.family==="relay"?(result.resetFrame||RelayMotion.frame(result)):
         PuzzleViewer.measure(frames.flatMap(parts=>parts.flatMap(p=>G.assemble(p).v)));
       $("timeline").max=this.last;
       this.seek(0);
@@ -62,6 +63,7 @@
     }
     run(goal,auto) {
       this.stop(); this.running=true; $("play").textContent="Pause";
+      $("play").classList.add("pause");
       const sign=goal>this.cursor?1:-1;
       let lastTime=performance.now(),hold=0;
       const tick=now=>{
@@ -93,7 +95,8 @@
       $("instruction").textContent=frame.caption;
       $("timeline").value=i;
       $("previous").disabled=!this.cursor;
-      $("next").textContent=this.cursor===this.last?"Restart":"Next →";
+      $("next").classList.toggle("restart",this.cursor===this.last);
+      $("next").textContent=this.cursor===this.last?"Restart":"Next";
     }
   }
   globalThis.SolutionPlayer=Player;
