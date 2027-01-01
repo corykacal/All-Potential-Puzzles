@@ -8,6 +8,18 @@ From the project root, try `python -B lab/catalog.py ring_swap --related` to fin
 
 ## Start here
 
+**How close are we to a universal physical model?** Begin with [what two mechanisms must agree on](universal.md). For reversible puzzles that pass through one gate, we can now translate in both directions. The scope depends on which experiments a player can perform.
+
+| What must agree? | What we can prove | Where the result stops |
+|---|---|---|
+| Solution spaces and their maps at specified readings | [Every finite diagram of simplicial maps](filtration.md) has a priced realization, even with [congruent cube openings](cube_diagram.md). | The number of control dimensions can grow. |
+| The same travel budgets across a continuous range | [Flat-sided gates](gate_roundtrip.md) convert to pairwise handle rules. [The joint allowance](gate_boundary.md) covers the first complete return. | Identical crossing costs can conceal different return costs. |
+| Exact readings for curved constraints | [Compact semialgebraic gates](curved_gate.md) allow any finite test list and a uniform approximation between readings. | Even one curved track can rule out every finite flat replica over a continuum. |
+| All budgets and all reversals | [Isolated crossings](return_words.md) are completely determined by labelled single crossings and short returns. | Continuous choices within a crossing require another argument. |
+| The minimum number of adjustable limits | [A common solution](axis_gap.md) can save a limit. [Two readings](fork_square.md) prove that signed combinations can hide the missing choice. | [One more limit](fork_bound.md) suffices under a condition on the starting stages. [Some orders](smaller_minima.md) fall outside it. |
+
+These results concern ideal motion. See the [proof and experiment guide](experiments.md#how-many-travel-limits-do-we-need) for the exact Lean, numerical and mathematical evidence. Use `python -B lab/catalog.py gate_roundtrip --related` or `python -B lab/catalog.py return_words --related` for a narrow starting point.
+
 **How many separate travel limits does a puzzle need?** [Generate two versions of a twelve-setting game](axis_gap.md). Adding one shared solution saves a whole budget axis. [The proof guide](experiments.md#how-many-travel-limits-do-we-need) links the Lean obstruction, the search and the extension to arbitrary chains. [Try a physical example](experiments.md#what-can-we-make-with-changing-budgets) or [compile a diagram](filtration.md).
 
 To play a new puzzle, run a search or locate its proof, start with [experiments with changing solution spaces](experiments.md). The [universal route construction](universal_realization.md) covers changing prices and budgets. The [Lean evidence table](face_trade.md#lean-evidence-and-where-the-proof-stops) separates the checked timing and cycle results from the physical arguments.
