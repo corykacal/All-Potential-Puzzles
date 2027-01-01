@@ -236,6 +236,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | How much memory can spare reversible paths save? | [Reset costs](branch_slots.md) · [Compiler](../lab/branch_slots.py) |
+| When does a single win bit force an extra branch? | [Minimum witnesses](branch_dfa.md) · [Tests](../lab/test_branch_dfa.py) |
 | Can a single row of captive counters run two different programs? | [A drum and two banks of masks](mask_bank.md) |
 | How can a fixed puzzle admit exactly the requested number of winning routes? | [Two different mechanisms](inverse_growth.md) |
 | How can a reversible solid realize three independent prices? | [A 3D maze for directed programs](universal_compile.md) |

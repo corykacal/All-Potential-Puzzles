@@ -47,6 +47,8 @@ With $b$ branches per command, the universal minimum width is $\min(n,k+1)$. Whe
 $$n-k+k\left\lceil\frac{n-k}{b-k}\right\rceil.$$
 Indeed the least scalar solution must satisfy equality by iteration. Write $t=\lceil S/b\rceil$ there. Then $S=n-k+kt$ and $t\ge(n-k)/(b-k)$. Taking the least such integer $t$ meets the scalar inequality and hence attains the minimum.
 
+For a single win bit, two named states may have identical futures. The [minimal automaton result](branch_dfa.md) gives the exact threshold when only those futures must be preserved.
+
 ## Replay
 
 For the opening puzzle the two constants attain the bound. At widths $(2,3)$ we need at least twelve seats since $S\ge2+5S/6$, and the vector $(6,4,1,1)$ works. For a boundary example take three constants on three states with widths $(2,3,6)$. Six seats suffice. A fourth state makes every finite size impossible if the commands remain constant.
