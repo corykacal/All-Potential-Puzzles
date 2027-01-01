@@ -242,6 +242,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a player rotate the parts freely without finding a shortcut? | [Two loose solids and one enclosure](free_plate.md) |
 | Does solution topology survive free rotation? | [A retract despite shape errors](free_circuit.md) |
 | Can two loose bodies preserve solution families at every budget? | [Excursion counts and deformation](loose_path.md) |
+| Can a fixed number of pieces realize any group presentation? | [Bounds by dimension and a fixed undecidable loop problem](loose_dimension.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
