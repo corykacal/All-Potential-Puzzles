@@ -8,7 +8,7 @@ $$
 
 Products are in traversal order. Given a period of $n\ge1$ permutations $h_i$ on $d\ge1$ letters, construct $X,Y$ on $72dn^2$ slots. On two copies of the letters at home $W_i$ performs $h_{i\bmod n}$. It fixes every other slot. The full output permutation is observed. Each query uses $8(6i+3)$ single moves counting inverses. To reset, undo the moves in reverse. For this finite device indexing modulo $n$ before playing is also valid.
 
-Conversely, on a finite kit the orders of $X,Y,XY$ have a common multiple, so every such output sequence is periodic from its first term. Thus this particular word, with kit size allowed to vary, gives exactly the periodic tables.
+Conversely, on a finite kit the orders of $X,Y,XY$ have a common multiple, so every such output sequence is periodic from its first term. Thus this particular word, with kit size allowed to vary, gives exactly the periodic tables. The [exact range theorem](power_range.md) puts compatible finite tables together and characterizes the groups that arise.
 
 ## Fourteen positions on a six by six grid
 

@@ -346,6 +346,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How short a cyclic line can read arbitrary permutations? | [Interference criterion](power_line.md) · [Constructor](../lab/power_line.py) |
 | Can repeated power queries run for ever without drifting? | [Periodic lookup](power_period.md) · [Checks](../lab/test_power_period.py) |
 | Is the universal finite table theorem verified in Lean? | [Both schedules](power_period.md#what-lean-proves) · [Joint proof](../proofs/TapeReadout.lean) |
+| What groups can be the entire range of a fixed power formula? | [Exact range](power_range.md) · [Prescribed lists](power_range.md#when-the-output-list-is-prescribed) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

@@ -334,6 +334,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can two repetitions clear all unwanted actions on a ring? | [Progression-free addresses](power_line.md) give a line of almost linear length. | [Replay 119 layouts](../lab/test_power_line.py) <!-- claims power_line line_size line_parity --> |
 | Can any periodic sequence be read on two controls? | [A six by six residue check](power_period.md) realizes every period with the two fixed moves and restores every other counter. | [Compiler](../lab/power_tape.py) · [Tests](../lab/test_power_period.py) <!-- claims power_period --> |
 | Are the endpoint hypotheses discharged? | [Two complete proofs](power_period.md#what-lean-proves) cover arbitrary finite request lists and the same table repeated indefinitely. | [Residues](../proofs/TapePeriod.lean) · [Theorems](../proofs/TapeReadout.lean) <!-- claims tape_period tape_readout --> |
+| How far do the finite tables extend? | [Every countable residually finite group](power_range.md) can occur as the entire set of outputs. For infinite groups even a bijection is possible. | [Finite Lean theorem](../proofs/TapeReadout.lean) · [Profinite indices](power_range.md#continuous-tables-on-profinite-integers) <!-- claims power_range power_marked power_continuous --> |
 
 ## What can we make with changing budgets?
 
