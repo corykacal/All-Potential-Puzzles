@@ -56,7 +56,9 @@ $$
 \text{some bar } i\text{ has }\quad w_i(v)>\max_{\lambda(u)=0} w_i(u).
 $$
 
-Necessity follows by requesting the zero flat of the functional. For sufficiency separate any missing column from a flat by a functional. This is the [binary order test](flat_orders.md#the-binary-order-theorem) with ties and physical contacts retained. It also shows that **whenever** a set of free buttons can reproduce a button, that button is free. Indeed, for any setting its free set contains its closure by the strict test.
+Necessity follows by requesting the zero flat of the functional. For sufficiency separate any missing column from a flat by a functional. This is the [binary order test](flat_orders.md#the-binary-order-theorem) with ties and physical contacts retained.
+
+**Correction for unscheduled settings.** The test guarantees closure at the prescribed requests. Other cap vectors can free a set that is not closed. Even the two-catch bank has thresholds $(2,0),(0,2),(1,1)$ for its two solos and bridge. At $(2,1)$ the first solo and bridge reproduce the locked second solo. The challenge below needs a separate lower bound.
 
 For the fan, auditing only contiguous intervals of catch indices suffices. Any functional is a set of indices. Split it into maximal consecutive runs. A spoke is positive in one run or none. A rim edge with exactly one end selected is positive in just that end's run. An edge with both ends selected lies within one run. Thus the positive columns are the disjoint union of those for the runs. A strict witness for a run remains a witness for the whole set.
 
@@ -113,11 +115,15 @@ $$
 
 The first price opens the two solo buttons. The second opens the $2q+1$ consecutive bridges between the raised catches. Whenever the second price is strictly smaller, **every** cheapest solution must press at least those $2q+1$ buttons. Take any positive even $q$ and set $k=(q+4)/2$, $m=k+q$. The first price exceeds the second by **exactly four clicks** because $(q+4)(q+1)-q(q+5)=4$. The number of compulsory presses at minimum clicks grows without bound while four extra clicks always buy a two-press solution.
 
-**Proof.** Count presses modulo two. If the centre bridge is even, the remaining effects on each half must span $P_k$. The closure property forces both corresponding solo buttons free, costing at least the first price.
+**Proof.** Retain the buttons pressed an odd number of times. Remove the central bridge and give each half its own hub joined to its catches by solo edges. If the central bridge was even, the odd vertices in each half are $k$ and the hub. If it was odd they are $k$ and $m$. They must be connected by a simple path since every component has even total degree.
 
-If the centre bridge is odd, the remaining work in each half is the tail of $q$ ones after position $k$. All bars are at least one. Suppose the largest used solo prefix has length $a>k$. All positions beyond $a$ must use their singleton bridges. Remove these and that largest prefix from the sum. What remains is $P_k$, so its button must be free. Positions $k+1$ through $a$ are at least two due to the large prefix, and positions beyond also at least two. The half then costs at least $k(q+2)+2q$.
+Whenever the path reaches the hub it first follows the line from $k$ to some $a$, then takes solo $a$. If $a\le k$, the solo and intervening bridges each require at least $q+2$ on the bars they cover, including all first $k$ bars between them. If $a>k$, the bridges dominate the solo on the overlap, giving the half cost bound
+$$
+f(a)=k(m-a+2)+\sum_{b=k+1}^{a}(m-b+3).
+$$
+Its successive differences decrease. On $[k,m]$ the smaller endpoint therefore bounds it below. Here $f(k)=k(q+2)$ and $f(m)=2k+q(q+5)/2$, strictly more at $m$ than half the bridge price.
 
-If no such prefix is used, each of the $q$ tail positions needs its own bridge. The half costs at least $k+(3+4+\cdots+(q+2))$. This is half the second price. The two half bounds prove the minimum and force both tails of bridges when that second price wins strictly.
+A path avoiding the hub requires an odd central bridge and every consecutive bridge from $k$ to $m$. Those buttons require at least one on the first $k$ bars and $3$ through $q+2$ on the rest, costing half the bridge price. Each half therefore costs at least half the cheaper price. If the bridge price wins strictly, a path via the hub would violate optimality, so all the listed bridges are compulsory.
 
 ## Trading extra bars for fewer contacts
 

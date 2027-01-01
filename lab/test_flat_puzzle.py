@@ -11,6 +11,13 @@ else:
 
 
 class LongClaspTests(unittest.TestCase):
+    def test_unscheduled_caps_need_not_be_closed(self):
+        keys = bank(2)
+        self.assertIsNone(audit(2, keys))
+        free = {k.toggle for k in keys if k.needs[1] <= 1 and k.needs[0] <= 2}
+        self.assertEqual(free, {1, 3})
+        self.assertIn(2, coordinates(sorted(free)))
+
     def test_start_and_shortcut(self):
         keys = bank(6)
         self.assertEqual(stats(keys), (6, 22, 4))
