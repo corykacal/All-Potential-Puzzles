@@ -313,6 +313,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which batches of central outputs vanish? | [A sum of labels](run_universal.md#formal-scope) decides every signed equation for these probes. | [Lean](../proofs/CentralPairs.lean) <!-- claims central_pairs --> |
 | Can a winding implement a neighbor test? | [Hub and Rim](hand_thread.md) costs 14 turns for one pentagon and 24 for two. [Two passes](hand_thread.md#two-scans-of-the-survivors) trade extra cords for fewer turns. | [Solver](../lab/hand_thread.py) · [Tests](../lab/test_hand_thread.py) <!-- claims hand_thread thread_weight thread_scans --> |
 | Can three passes program an entire group table? | [Arbitrary equations](power_relations.md) at sparse addresses survive together. Allowing the base motion to vary can make comparison undecidable. | [Six-element test](power_relations.md#replay-the-six-element-example) · [Eight counters](power_conjugates.md#an-order-seven-instruction-with-infinite-order-outputs) <!-- claims power_relations power_kernel power_free power_pack power_conjugates power_seven --> |
+| Can every button undo itself? | [Pair demands](flip_colors.md) give exact slot minima. A missing branch forces linear growth for two buttons and exponential growth for more. | [Tests](../lab/test_flip_colors.py) <!-- claims flip_colors flip_growth --> |
 
 ## What can we make with changing budgets?
 

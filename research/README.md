@@ -330,6 +330,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can central outputs encode any binary vector labels? | [Formal scope](run_universal.md#formal-scope) · [Lean](../proofs/CentralPairs.lean) |
 | Can you wind two five-peg rims around one shared center? | [Hub and Rim](hand_thread.md) · [Solver](../lab/hand_thread.py) |
 | Which equations can two loops realize at sparse lengths? | [Substitution theorem](power_relations.md) · [One repeated instruction](power_conjugates.md) |
+| How much memory do self-inverse commands need? | [Six slots and a coin](flip_colors.md) · [Compiler](../lab/flip_colors.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
