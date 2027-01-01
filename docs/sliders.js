@@ -156,6 +156,42 @@
       start[i]<=row && row<start[i]+length).length;
   }
 
+  // Project stale settings in field order, then bound each control with the
+  // other projected values fixed. No search or seed-dependent assumptions.
+  function limits(params) {
+    const clamp=(value,min,max)=>Number.isFinite(value)?Math.max(min,Math.min(max,Math.round(value))):min;
+    const n=clamp(params.side,4,9), cells=n*n-2;
+    const count=clamp(params.count,3,Math.min(26,Math.floor(cells/2)));
+    // Reserve A and its short blocker. Every other bar starts with two
+    // cells and consumes one or two extra cells if extended.
+    const extras=cells-2*count, slots=count-2;
+    const long=clamp(params.long,0,Math.min(20,slots,extras));
+    const four=clamp(params.four,0,n===4?0:Math.min(14,slots-long,Math.floor((extras-long)/2)));
+    const tooTall=(n<8?four:0)+(n<6?long:0);
+    const fit=Math.min(n-2,count-1-tooTall);
+    const blocked=clamp(params.blocked,1,fit);
+
+    // A starts at least two steps from the rim and must cross every initial
+    // blocker column. A shortest path visits each non-goal tuple at most once.
+    // Counting all tuples, including collisions, gives a safe upper bound.
+    const shortest=blocked+Math.max(2,blocked);
+    const tuples=(n-2)*(n-1)**(count-long-four-1)*(n-2)**long*(n-3)**four;
+    const upper=Math.min(100,tuples);
+    const minimum=clamp(params.minimum,2,upper), lower=Math.max(minimum,shortest);
+    const maximum=params.maximum?clamp(params.maximum,lower,upper):upper;
+    return {
+      side:{min:4,max:9},
+      count:{min:Math.max(3,2+long+four,1+blocked+tooTall),
+        max:Math.min(26,Math.floor((cells-long-2*four)/2))},
+      long:{min:0,max:Math.min(20,slots-four,extras-2*four,n<6?count-1-blocked-four:Infinity)},
+      four:{min:0,max:n===4?0:Math.min(14,slots-long,Math.floor((extras-long)/2),
+        n<8?count-1-blocked-(n<6?long:0):Infinity)},
+      blocked:{min:1,max:Math.min(fit,Math.floor(maximum/2))},
+      minimum:{min:2,max:maximum},
+      maximum:{min:lower,max:upper,allowZero:true}
+    };
+  }
+
   // Keep one batch of solved layouts so filtering or resizing is inexpensive.
   let last;
   function select(params,level,seed) {
@@ -248,7 +284,7 @@
     return frames;
   }
   engines.sliders={
-    title:"Sliders", subtitle:"Clear a lane", solve,
+    title:"Sliders", subtitle:"Clear a lane", solve, limits,
     fields:[["side","Board side (cells)",4,9],["count","Total bars",3,26],
       ["long","Three-cell bars",0,20],["four","Four-cell bars",0,14],
       ["blocked","Min bars blocking A",1,7],
