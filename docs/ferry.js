@@ -74,7 +74,11 @@
       for (const [start,{node,count}] of hits) {
         const path=[];
         for (let p=node;p.parent;p=p.parent) path.push([pieces[p.i],p.direction]);
-        answers.push({start,goal,packing:node.s,count,total:berth.get(start).length,path});
+        // These describe the selected shortest route and the two key masks.
+        // Tied routes may slide different sets of pieces.
+        const movers=new Set(path.map(([id])=>id)).size;
+        const newSquares=cells(goal&~start).length;
+        answers.push({start,goal,packing:node.s,count,total:berth.get(start).length,path,movers,newSquares});
       }
     }
     return answers;
@@ -138,13 +142,18 @@
     title:"Ferry", subtitle:"Pack & slide", catalog,
     fields:[["kit","Piece set",Object.keys(kits)],["packing","Viable packings",["One","Any"]],
       ["minimum","Minimum slides",1,40],["maximum","Maximum slides",1,40],
-      ["pitch","Cell width (mm)",12,30,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
+      ["minMovers","Distinct sliders on route (min)",1,6],
+      ["minNewSquares","New squares for P (min)",1,5]],
+    printFields:[["pitch","Cell width (mm)",12,30,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Piece height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
-    defaults:(level,size)=>({kit:"Ferry",packing:"One",minimum:1,maximum:40,
+    defaults:(level,size)=>({kit:"Ferry",packing:"One",minimum:1,maximum:40,minMovers:1,minNewSquares:1,
       pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
-    build({kit,packing,minimum,maximum,pitch:p,gap,depth:h,floor},level,seed) {
+    build({kit,packing,minimum,maximum,minMovers=1,minNewSquares=1,pitch:p,gap,depth:h,floor},level,seed) {
+      if (minimum>maximum) throw Error("Minimum slides cannot exceed maximum slides.");
+      if (minMovers>maximum) throw Error("Allow at least one slide per distinct slider.");
       const viable=catalog(kit).filter(a=>(packing==="Any" || a.count===1) &&
-        a.path.length>=minimum && a.path.length<=maximum);
+        a.path.length>=minimum && a.path.length<=maximum &&
+        a.movers>=minMovers && a.newSquares>=minNewSquares);
       const a=choose(viable,level,seed,x=>x.path.length);
       const pieces="P"+kits[kit], masks=[a.start,...a.packing], rim=h-2;
       const parts=[G.part("Tray",G.tray(5*p,5*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];

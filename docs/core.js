@@ -29,7 +29,8 @@
     const defaults=engine.defaults(level,size);
     if (Object.keys(overrides).some(k=>!Object.hasOwn(defaults,k))) throw Error("Unknown expert parameter.");
     const params={...defaults,...overrides};
-    for (const [id,label,min,max,step=1] of engine.fields) {
+    const fields=engine.generationFields || engine.fields;
+    for (const [id,label,min,max,step=1] of [...fields,...(engine.printFields||[])]) {
       const v=params[id];
       if (Array.isArray(min)) {
         if (!min.includes(v)) throw Error("Check "+label);
