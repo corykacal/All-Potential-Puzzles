@@ -147,6 +147,16 @@ This is continuous in the path, time and parameter. The rightmost maximizing tim
 
 Thus the solution components at every budget are precisely the reduced walks with their actual command counts. Increasing any caps keeps their identities. For one command exchanging two seats there are two parallel transitions. Between distinct seats two new components enter at each positive odd total cap. None enter at even caps. Earlier components persist. The theorem makes no assertion for sets of paths of exactly equal score. Both first components have positive-clearance representatives. This is a count of complete excursions, so waiting longer or shaking a post within a band need not cost anything.
 
+## What Lean checks about peak counts
+
+[PeakBudget.lean](../proofs/PeakBudget.lean) verifies the order and graph arguments separately from the continuous geometry. Run **python -B lab/check_station.py**.
+
+* `terminal`, `sliding` and `collapse` prove nonincrease of alternating high and low sample counts under their pruning and sweep hypotheses on ordered time, including tied maxima. `class_budget` yields exact counts across the tested meters given the ordered visits and a monotone representative.
+* For arbitrary finite signed walks, `Graph.connected_iff`, `Graph.canonical`, `Graph.persistent` and `discrete_class` classify the components under affordable adjacent inverse insertions and cancellations. They give the reduced representative and its persistence when caps increase.
+* For the two-state exchange, `Exchange.distinct` and `Exchange.odd_classes` give exactly two new reduced representatives at each positive odd total and none at even totals.
+
+The existence and continuity of the tree lift, its geometric pruning data, the homotopies of paths and the mechanical construction remain external. A classification of discrete walks alone would not prove the continuous theorem.
+
 ## Limits
 
 The theorem gives neither a bound on the useful trim scale nor a guarantee for a first fabrication. Free positive-clearance poses have open neighborhoods of legal motions, so literal unique lifting of the [exact dial](smooth_dial.md) already fails when an unobserved body can wiggle. The collapse preserves the indicated tests, without controlling total variation on raw posts. Small oscillations repeated often can have arbitrarily large variation. No claim is made about packing size, assembly, force, friction, physical trials or historical priority.
