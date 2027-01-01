@@ -151,6 +151,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | What changes when a second set doubles the ring? | [One kit fits a stroke that defeats every larger order](sleeve.md). | [Checks](../lab/test_sleeve.py) <!-- claims sleeve sleeve_order sleeve_check --> |
 | How accurately can the safe states be approximated? | [An exponential bound](viability_prior.md) gives arbitrary precision but leaves exact boundary membership undecidable. | [LP tests](../lab/test_viability.py) <!-- claims viability_prior viability_norm --> |
 | What prefix defect guarantees separation? | [A uniform bound](two_integer.md#a-sharp-uniform-estimate-in-lean) gives an explicit sufficient horizon. | [Lean](../proofs/IntegerPenalty.lean) <!-- claims integer_penalty --> |
+| Can a trial rule hide a change before a positive fraction of disagreements? | [The rotation example](phase_puzzle.md) gives an exact limiting density. | [Tests](../lab/test_phase_puzzle.py) <!-- claims phase_puzzle phase_delay --> |
 
 ## What can we make with changing budgets?
 

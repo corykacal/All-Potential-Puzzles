@@ -205,6 +205,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
 | Can one bounded control create an undecidable safety boundary? | [A scalar shift register](viability_prior.md) |
 | How large a whole-number penalty is guaranteed? | [Sharp coefficient](two_integer.md#a-sharp-uniform-estimate-in-lean) |
+| How long can two rational settings appear identical? | [The three-slider rotation](phase_puzzle.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
