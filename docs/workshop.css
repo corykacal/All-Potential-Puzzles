@@ -350,6 +350,9 @@ footer .source{font-size:14px}
 }
 /* Names alone keep the list narrow beside a small screen's preview. */
 @media(max-width:1240px){
+  #stats{grid-template-columns:.8fr 1fr .8fr 1.7fr}
+  #stats strong{font-size:24px;line-height:28px}
+  .hint{display:none}
   main{grid-template-columns:184px minmax(0,1fr)}
   #families span{display:none}
 }
