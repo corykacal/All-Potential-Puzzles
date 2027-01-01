@@ -8,6 +8,8 @@ From the project root, try `python -B lab/catalog.py ring_swap --related` to fin
 
 ## Start here
 
+To play a new puzzle, run a search or locate its proof, start with [experiments with changing solution spaces](experiments.md). The [universal route construction](universal_realization.md) covers changing prices and budgets. The [Lean evidence table](face_trade.md#lean-evidence-and-where-the-proof-stops) separates the checked timing and cycle results from the physical arguments.
+
 For a list by mechanism, start with the [physical algorithms and puzzle inventory](manifestations.md). It separates printable families, design compilers, physical rules, unbuilt models and verification tools.
 
 For recent questions about originality, look for the `review` evidence label. It marks a comparison with published results, with no assumption of priority. Start with [the closest precedents for the face construction](face_prior.md).
