@@ -13,6 +13,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'OrbitConjugacy': ('conjugation', 'stay', 'Carries.then_do', 'Carries.pattern', 'splice', 'endpoint_swap',
+                       'realize', 'separated', 'orbit_iff', 'simultaneous', 'lift_iff', 'Malnormal.compose',
+                       'transfer', 'ambient'),
     'PeakCharge': ('power_linear', 'sum_linear', 'full', 'peak_linear', 'strict', 'short', 'unit_iff',
                    'rigidity', 'distances', 'down', 'up', 'optimum', 'even_value', 'odd_value', 'ties'),
     'CentralPairs': ('zero_left', 'map_zero', 'Form.zero_left_pair', 'Form.zero_right_pair', 'Form.cross',
@@ -376,7 +379,7 @@ def check(lean, module, claims):
         source = (ROOT / 'proofs' / 'ShiftReadout.lean').read_bytes() + b'\n' + source
     if module in ('ShiftReadout', 'CentralPairs'):
         source = (ROOT / 'proofs' / 'GraphReadout.lean').read_bytes() + b'\n' + source
-    if module in ('ProbeInversion', 'TriangleWords', 'OppositeScans', 'PassSteps'):
+    if module in ('OrbitConjugacy', 'ProbeInversion', 'TriangleWords', 'OppositeScans', 'PassSteps'):
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'CosetRefinement':
         source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source

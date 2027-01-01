@@ -334,6 +334,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which color rules force the most reversible slots? | [Sharp bound and binary maximizers](slot_peak.md) · [Generator](../lab/slot_peak.py) |
 | Can a short path certify the most expensive device? | [All colors](slot_peak.md#every-maximizer-with-more-colors) · [Path checker](../lab/slot_peak.py) |
 | Can every based word be decidable while moving the seam is universal? | [Free homotopy and computable power tests](power_decide.md) |
+| How do path swaps give one common conjugator? | [Formal hypotheses](power_decide.md#formal-scope) · [Lean](../proofs/OrbitConjugacy.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
