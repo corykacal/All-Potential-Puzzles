@@ -166,6 +166,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one dial recover the joint budget limits? | [Triangle challenge and proof](meter_probes.md) · [Adaptive experiment](../lab/meter_probes.py) |
 | How can integer openings force a half step? | [Offset](half_detent.md) · [Checker](../lab/test_half_detent.py) |
 | Can we always compare two explicit gates on every route? | [Undecidability by translation](orbit_gate.md) · [Simplex generator](../lab/orbit_gate.py) |
+| Can all openings be translations of one shape? | [A fixed simplex](congruent_orbit.md) · [Exact rank and price tests](../lab/test_congruent_orbit.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
