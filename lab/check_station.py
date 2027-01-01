@@ -13,6 +13,10 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FlatOrders': ('single', 'pair', 'positive_first', 'coordinate', 'pair_forces',
+                   'necessary', 'uncovered', 'descent', 'strict_size', 'distinct',
+                   'sufficient', 'basis_leads', 'characterization', 'short_upgrade',
+                   'same_rows'),
     'ProbeTips': ('zeroPlus', 'magZero', 'signPlus', 'signTwice', 'magSign', 'signUpper', 'oct_yz',
                   'oct_z', 'oct_tips', 'recover', 'recover_z', 'recover_y', 'recover_x',
                   'six_suffice', 'center_test', 'housing_bounds', 'body_iff', 'oct_iff',
