@@ -209,6 +209,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Is there a second way to attain the same minimum span? | [Uniqueness](detents.md#uniqueness-and-lean-verification) holds label by label for a prescribed chain. | [Lean](../proofs/MeterProduct.lean) <!-- claims meter_product --> |
 | Can a whole diagram survive changes in every limit? | [Sliding maxima](stable_diagrams.md) allow arbitrary reversals with open margins for all the comparisons. | [Cells and budgets](../lab/test_stable_diagrams.py) <!-- claims stable_diagrams window_variation stable_piece --> |
 | Does the gap over rank grow? | [Disjoint subdivisions](flat_prior.md) give an improved homology obstruction and place the graph criterion in prior work. | [Original order argument](flat_orders.md) <!-- claims flat_prior flat_blocks --> |
+| Can Lean derive the basis as well? | [The rank criterion](flat_orders.md#what-lean-checks) now starts with the original columns. | [Binary lattice proof](../proofs/FlatLattice.lean) <!-- claims flat_lattice --> |
 
 ## What can we make with changing budgets?
 

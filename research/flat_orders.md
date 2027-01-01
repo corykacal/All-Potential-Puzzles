@@ -4,7 +4,7 @@ Take four stations around a square. The player can ask which pairs of winning mo
 
 Here is a general criterion. For any finite connected simple graph on $n\ge2$ stations the lower bound of $n-1$ adjustable limits is attained **if and only if the graph is outerplanar**, meaning it has a drawing without crossings with every station on the outer face. The actual puzzle housing can use three dimensions. The drawing condition concerns the graph of requested mergers.
 
-The proof gives a result independent of puzzles. For a finite simple binary matroid of positive rank, the order dimension of its lattice of flats equals its rank exactly when it admits an outerplanar graph representation. We give an explicit test via binary coordinates, a polynomial recognition algorithm, two independent finite searches and the [Lean proof of the coordinate criterion](../proofs/FlatOrders.lean). Historical priority is open.
+The proof gives a result independent of puzzles. For a finite simple binary matroid of positive rank, the order dimension of its lattice of flats equals its rank exactly when it admits an outerplanar graph representation. We give an explicit test via binary coordinates, a polynomial recognition algorithm, two independent finite searches and the [Lean proof of the rank criterion](../proofs/FlatLattice.lean). Historical priority is open.
 
 ## From a menu of mergers to a lattice
 
@@ -84,7 +84,9 @@ For four labels this raises the lower bound from three to four. For the full fam
 
 [FlatOrders.lean](../proofs/FlatOrders.lean) starts with binary support coordinates and supplied unit leading entries. It proves the crossing contradiction, descent, existence of strict covering rows exactly for laminar supports under the stated finite enumeration and distinctness assumptions, and the stronger same-row upgrade from all tests of length at most two. The formal proof uses finite lists with parity evaluation.
 
-The passage from flats to rows, the first entries spanning, the graph theorem, recognition algorithm, topology and physical realization are mathematical arguments outside this file. [The audit](../lab/check_station.py) checks fifteen named conclusions with Lean 4.12.
+[FlatLattice.lean](../proofs/FlatLattice.lean) now proves the passage between a product embedding and the order tests, binary separation, the first entries spanning, the rank lower bound and the change of basis. Its `rank_embedding_iff` proves both directions of the laminar basis criterion from the original columns without assuming such a basis. Use the full list of independent ambient coordinates and a nonempty enumerated family spanning that binary space. The row list has the same length as the coordinate list at equality. Both lists are duplicate-free. The proof represents scores by natural numbers.
+
+[The audit](../lab/check_station.py) prepends the coordinate file in memory and checks 55 named conclusions across both files with Lean 4.12. The graph characterization, recognition algorithm, topology and physical realizations are outside these proofs.
 
 ## Reproduce
 
@@ -99,4 +101,4 @@ The two-bit masks name the endpoints. The first command gives 13 settings, 32 st
 
 The [tests](../lab/test_flat_orders.py) solve an independent permutation cover for all 127 nonempty subsets of the seven nonzero three-bit vectors. Order dimension exceeds rank on eight of them. They compare the forest test with basis enumeration on all 2,067 configurations through rank four containing the standard basis, then compare with a direct circular drawing search for every simple graph on two through five named vertices. They check that the merger maps and actual limits agree in both four-station examples. The direct search is factorial and intended for small checks only.
 
-The [binary flat definition](https://pages.uoregon.edu/njp/wg.pdf#page=11), graphic cycle representation and [product order dimension](https://trotter.math.gatech.edu/papers/8.pdf) are established tools. The specific question investigated here is when the rank lower bound is attained and how to turn that answer into a physical merger experiment. The literature check did not establish whether this characterization has appeared before.
+The [binary flat definition](https://pages.uoregon.edu/njp/wg.pdf#page=11), graphic cycle representation and [product order dimension](https://trotter.math.gatech.edu/papers/8.pdf) are established tools. The specific question investigated here is when the rank lower bound is attained and how to turn that answer into a physical merger experiment. The literature check did not establish whether this characterization has appeared before. See the [historical comparison and improved homology bound](flat_prior.md).

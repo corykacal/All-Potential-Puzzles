@@ -242,6 +242,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Are the minimum tick weights forced? | [Mixed radix uniqueness](detents.md#uniqueness-and-lean-verification) · [Lean](../proofs/MeterProduct.lean) |
 | Can every reading have slack at once? | [Stable diagrams in 3D](stable_diagrams.md) · [Tests](../lab/test_stable_diagrams.py) |
 | How does the graph test relate to earlier work? | [Historical boundary and stronger packing](flat_prior.md) |
+| Is the whole binary rank criterion formal? | [Scope](flat_orders.md#what-lean-checks) · [Lean](../proofs/FlatLattice.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

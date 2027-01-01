@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FlatLattice': ('eval_odd', 'eval_zero', 'eval_append', 'eval_plus', 'plus_cancel',
+                    'sums_length', 'sums_vanish', 'separation', 'test_iff_covers', 'first_span',
+                    'table_bound', 'span_bound', 'rank_bound', 'dual_exists', 'eval_coordinates',
+                    'eval_combine', 'test_rebase', 'minimum_laminar', 'kernel_flat', 'principal_flat',
+                    'flat_separate', 'flat_iff_generated', 'top_bound', 'le_top', 'flip_lt',
+                    'embedding_test', 'test_embedding', 'strict_refinement', 'enumerate', 'embedding_iff_orders',
+                    'unit_mask', 'mask_transport', 'eval_rebuild', 'linear_mask', 'test_iff_linear',
+                    'unique_expansion', 'test_original', 'leads_exist', 'embedding_bound', 'rank_embedding_iff'),
     'MeterProduct': ('total_append', 'score_append', 'score_le', 'all_in', 'none_in',
                      'loses', 'apart', 'picked', 'pick_score', 'omitted',
                      'assigned', 'nested', 'comparable', 'outweigh', 'threshold',
@@ -163,6 +171,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'FlatLattice':
+        source = (ROOT / 'proofs' / 'FlatOrders.lean').read_bytes() + b'\n' + source
     if module == 'BlockMinimum':
         size = (ROOT / 'proofs' / 'BlockSize.lean').read_bytes()
         build = (ROOT / 'proofs' / 'BlockBuild.lean').read_bytes().replace(b'\r\n', b'\n')
