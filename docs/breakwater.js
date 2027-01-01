@@ -344,8 +344,12 @@
     printFields:[["pitch","Cell width (mm)",14,28,0.5],["gap","Tile gap (mm)",0.25,0.6,0.05],
       ["post","Post width (% of cell)",45,70],["rise","Post height (mm)",7,16,0.5]],
     inactive:({board})=>board==="Turn the Tide"?["minimum","maximum","targetExits"]:[],
-    defaults:(level,size)=>({board:level===2?"7 × 7":"5 × 5",rule:"Protected",minimum:2,maximum:80,targetExits:"Any",
-      pitch:[15,20,24][size],gap:0.35,post:60,rise:10}),
+    defaults(level,size) {
+      const expert=level===3;
+      return {board:expert?"11 × 11":level===2?"7 × 7":"5 × 5",rule:"Protected",
+        minimum:2,maximum:expert?71:80,targetExits:expert?"One":"Any",
+        pitch:(expert?[14,17,26]:[15,20,24])[size],gap:0.35,post:60,rise:10};
+    },
     build({board,rule,minimum,maximum,targetExits="Any",pitch:p,gap,post,rise},level,seed) {
       const n=board==="Turn the Tide"?5:parseInt(board,10), k=(n-1)/2, guard=rule==="Protected";
       const {start,goal,path,reachable}=challenge(n,board==="Turn the Tide",guard,minimum,maximum,targetExits,level,seed);
