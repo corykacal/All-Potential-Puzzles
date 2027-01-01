@@ -12,6 +12,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'OrbitTransfer': ('amplify', 'separate', 'integer_window', 'tally_length', 'tally_mono',
+                      'tally_strict', 'inclusion', 'count_window', 'count_iff', 'paired_window',
+                      'bounded_iff', 'cost_iff', 'named_iff', 'anonymous_iff', 'eventual_iff',
+                      'deterministic', 'compose_decider', 'transfer', 'shift_runs', 'keep_input',
+                      'no_cutoff', 'no_length_bound', 'no_budget_bound'),
     'ResidualTest': ('History.accepted', 'common_suffix', 'conflict', 'Certificate.sound',
                      'representatives', 'criterion', 'short_history', 'bounded', 'counterexample',
                      'alphabet_bound', 'two_depth', 'two_layer_bound', 'Scheme.trial_game',

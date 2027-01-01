@@ -178,6 +178,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a single three-slider gate produce every rational tradeoff? | [Four guides](growing_front.md) · [Frontier generator](../lab/test_growing_front.py) |
 | When do irrational prices destroy a finite comparison? | [Three openings and a dial](signed_prior.md) · [Checks](../lab/test_signed_prior.py) |
 | How can I generate the smaller fixed simplex? | [114-slider construction](orbit_prior.md#construct-and-check-the-114-slider-geometry) · [Generator](../lab/signed_orbit.py) |
+| Can the counts disagree for arbitrarily long intervals? | [Lean proof and assumptions](orbit_formal.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

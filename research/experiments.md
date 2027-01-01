@@ -125,6 +125,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | How many tradeoffs fit in a length L sequence? | [Four fixed openings](growing_front.md) program any rational decreasing convex chain up to scaling and translation. The sharp worst-case corner and query growth is L to the two-thirds power. | [Checks](../lab/test_growing_front.py) <!-- claims growing_front front_growth front_trials --> |
 | Do rational and irrational meter mixtures behave the same? | [A three-opening family](signed_prior.md) admits finite deterministic pricing exactly at rational dial settings. | [Checks](../lab/test_signed_prior.py) <!-- claims signed_prior dial_dense --> |
 | Does the signed decoder work at the claimed dimension? | [One test fixture](orbit_prior.md#construct-and-check-the-114-slider-geometry) produces a 114-dimensional simplex with 115 vertices. The first saving is 5/25769803776. | [Barycentric replay](../lab/test_signed_orbit.py) <!-- claims orbit_small --> |
+| Can a single trial separate a whole interval of budgets? | [One word suffices](orbit_formal.md) under the repetition and dominance laws. | [Lean](../proofs/OrbitTransfer.lean) <!-- claims orbit_transfer --> |
 
 ## What can we make with changing budgets?
 
@@ -169,6 +170,6 @@ python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for 153 named conclusions in sixteen modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 176 named conclusions in seventeen modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.
