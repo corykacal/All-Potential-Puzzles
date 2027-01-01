@@ -1,0 +1,32 @@
+id,verdict,method,evidence
+repair_puzzle,confirmed,derived,"Rechecked the general and odd capacity bounds, the depth condition and the permutation construction line by line, and found no failing step."
+repair_tilt,confirmed,both,"Own search of the card gives shortest-path counts 2/12/175/835 and worst extra cost 16 (total 80). All 65,536 wirings in the class split 8/176/9978/55374 and none beats 80."
+comb_order,confirmed,both,"Own recipe matches the best over all spacing allocations on 159 press and contact pairs (T<=12, G<=14), a direct adaptive search agrees on six small cases, and five presses with eight contacts give 756. Uniqueness of the order rests on the cited de Luca-Edson-Zamboni theorem."
+reader_bound,confirmed,both,"Own minimax over every asymmetric five-mark layout for n=8..19 matches the adaptive table and 2*ceil(n/3) from 15 on. The preset formula matches to n=40, and n=90 gives 60 adaptive, 84 best preset and 90 for the shown layout."
+night_frame,confirmed,both,"Own breadth-first search for n=9,10,11 finds exactly two optima of length 402/770/1506 with differing interval 40/72/136 = 2^(n-4)+8. All 1,100 two-washer tables through six rows are connected by adjacent swaps, and the general proof was rechecked."
+night_law,confirmed,both,Own search of every two-washer table through six rows gives swap-connected optima. The recurrence D_n=D_(n-1)+2D_(n-4)+8 agrees with direct search through n=12 and its proof was rechecked.
+night_line,confirmed,both,Own wiring trace and breadth-first search give 30 clicks with one key and 20 with two on four rows.
+night_keys,confirmed,both,Search for n<=12 and every key count gives n(n+1) exactly when k>=ceil(n/2). The general induction was rechecked.
+night_three,confirmed,both,"The price recurrence was re-derived. Unit-price optima match direct search for n<=12 and all key counts, and the six-row pairings give the stated competing bills."
+night_count,confirmed,both,"Optimum counts match direct search for n<=12. Entropy per click for k=2..160 and n up to at least 700 gives k=5 at 53 (0.156481 to 0.156440) and k=4 alone from 54, and the tail argument was rechecked."
+weave_puzzle,confirmed,both,"Own search gives the six-seam optimum 10 with a unique helper set, and the relaced version has the same finish unreachable."
+weave_price,confirmed,both,"The once/twice formula matches shortest paths on all symmetric binary matrices through n=4 (33,866 checks), with n=5 unit distances and random n=6,7 also checked. The lower bound proof was rechecked."
+weave_hard,confirmed,both,"The reduction was rechecked and its price conversion holds on 436 small Steiner instances. NP-completeness itself relies on the cited Steiner hardness for circle graphs, which was not re-proved."
+flat_puzzle,confirmed,both,"Own computation gives ten clicks and a unique three-bridge solution for six catches, matches the price formula through m=7 and reproduces the family where four extra clicks save arbitrarily many strokes."
+flat_contacts,confirmed,derived,"Re-derived the circuit-forest root count, the 3n-k-2 range and the seven-bar obstruction giving 22,17,14,13,12,11. Own search agrees on 22 at six bars and on all three-catch minima 8,6,5."
+matroid_orders,confirmed,both,"The sufficiency argument was rechecked. Own search finds the local test agrees with the full test on every simple rank-three geometry of up to five points, and 201 of the 352 labelled six-point geometries attain rank."
+matroid_fields,confirmed,both,"The representability and wheel arguments were rechecked. The only three-connected six-point rank-three geometry attaining equality in the search is the whirl, as stated."
+disk_three,confirmed,computed,Own exhaustive search gives the optimum pairs seven clicks with three strokes and eight clicks with two strokes.
+flat_lattice,confirmed,read,"Statement rank_embedding_iff matches the prose, including embeddings by arbitrary Nat-valued coordinates, and its hypotheses are satisfiable. No sorry or added axiom was found. Compile pending."
+flat_lean,confirmed,read,"The FlatOrders statements match the prose on binary tests and strict covering rows for laminar supports, with the stated basis and leader inputs and no vacuous hypothesis. Compile pending."
+seventh_order,confirmed,both,Own Smith form gives counts 9/33/25 and first homology exactly Z/7. Six rows give exactly the faces among all 512 supports and six forbidden triples conflict pairwise. The fundamental group calculation was checked by hand.
+seventh_census,weaker,both,"The 6,376 records are excluded, but the list is not exhaustive for f<=25 as stated. It omits (s,v,g)=(7,9,1), which gives (v,e,f)=(9,34,25). The note must add this case or claim exclusion only for f<=24 or e<=33."
+seventh_min,confirmed,derived,"The proof excludes v<=8, e<=32 and f<=24, so the three minima hold. Line 53 of seven_bounds.md wrongly says g=0 always. The missed case (s,v,g)=(7,9,1) has f=25, so it affects only the extra equality sentence and can be excluded by the same disk count."
+loop_dial,confirmed,derived,"Rechecked the divisor-chain construction, the square-root logarithm lower bound and the sharp margin 1/(2r) line by line."
+dial_gcd,confirmed,derived,Rechecked the packing of bounded-degree addition chains into O(sqrt(D)) stages and the two-row gcd selection. No minimum is claimed.
+dial_sphere,confirmed,derived,Rechecked the return time in second homotopy and the zero image in ordinary homology for the constructed cyclic family.
+dial_permutation,confirmed,derived,"Rechecked the counting of threshold patterns against permutations, which gives the square-root bound without using any margin."
+cube_dial,confirmed,derived,"Rechecked the three-digit construction, the cube-root lower bound and the square-root permutation bound under the stated common marking."
+next_panel,confirmed,derived,"Rechecked the reduction and the count: 2h(h-2)+5 at h=k+2 is 2k(k+2)+5, which is 21 for k=2. It relies on the cited embedding theorems."
+universal_module,confirmed,derived,Rechecked the tree extension and the split injection after restriction. It relies on the cited Higman embedding theorem.
+sphere_action,confirmed,derived,"Rechecked that computably enumerable multiples characterize the sequences and that reduced-word orders combine by least common multiple, using the cited embedding theorem."

@@ -1,0 +1,56 @@
+id,verdict,method,evidence
+sleeve,confirmed,both,"Re-derived the excursion sum and flip argument; the two-lap sweep reached every vertex maximum and minimum at every post for all 1092 words of length 1 to 6, using 12 distinct settings for LLHRRR."
+sleeve_order,confirmed,both,"Re-derived the forbidden LR, LLL and RRRRLL blocks and the run count; exact pose arithmetic gives 3/25, 189/1625, 4033/34675 and 189/1625 for one to four kits, with a unique winner among all orders for one and two kits."
+sleeve_check,confirmed,computed,"Own enumeration gives exactly 10 orders for one set and 1160 for two; best 189/1625 is unique and the runner-up is 1355/12047. The one-set table, the 133/130 jam and the open-chain value match."
+joint_construct,confirmed,computed,"On 25 random layouts with two or three meters, 71 realizations at true prices, midpoints and included corners were valid disjoint boxes and matched my endpoint DP on all words to length 7 (two openings) or 5 (three)."
+joint_rails,confirmed,derived,"Followed the strict inequalities on the free-empty block: a mixed upper face makes one meter lose a band that another keeps positive, leaving only the all-low and all-high corners."
+joint_support,confirmed,both,"Common support is forced by positive prices, and summing realizations gives the maximal support after pruning; 71 constructions from equal maximal supports replayed correctly."
+rail_pairs,confirmed,derived,Solved the two-label matrix directly: nonnegative entries give the closed bound and reset or pair clearance gives the strict bound; the two-handle chain construction attains each permitted price.
+rail_joint,confirmed,derived,"With two labels the three empty-free bands are affine in each rail price, so support equality leaves the open box and at most its upper corner; positive reduction of meter vectors gives shared handles."
+rail_pair_lean,confirmed,read,"Statement matches prose: Joint holds iff Compatible and all meters Interior or all at Corner, with explicit attained and unattained examples. Definitions are not vacuous; compile pending."
+rail_range,confirmed,both,Re-derived the linear system and endpoint tests; an independent LP over all threshold patterns matched both interval ends on 20 random layouts with point intervals allowed.
+rail_four,confirmed,both,"Re-derived that the six gap weights are forced. For (L,U,V)=(1,3,3), (1,3,4), (1/2,5/7,5/7) and (2,2,5) the constructions are valid, give identical bills across the interval on all words to length 5, and the repo solver returns the stated endpoints."
+rail_three,confirmed,both,"Followed the three-label argument; on 150 random layouts with one to three openings the repo solver (its interval ends were separately matched to an independent LP) gave 103 variable intervals, all reaching zero, and 47 singletons."
+rail_solve,confirmed,computed,"On 40 fresh random layouts with two to four openings, the true price was always in the returned interval and 128 witnesses, including included endpoints, were valid and matched my own DP on the tested words."
+positive_width,confirmed,derived,Positive widths force each chain to start at the full free pattern; the reachability version of Dilworth's theorem then gives equal lower and upper bounds for one meter.
+pin_gap,confirmed,derived,"The forced patterns A_0 to A_n skip a free state between any two, so positive widths need n+1 sliders; with pins the A and B lists are two chains and A_0,B_1 are incomparable, so two is exact."
+box_unknown,confirmed,both,"Adding the rail column leaves the query matrix rank at 5, 18, 56 and 160 for two to five openings, and the virtual-handle substitution keeps prices positive."
+box_cubes,confirmed,both,"Linear-span subtraction argument checked; own search on the equal-cube twins finds first differences at lengths 5, 5 and 7 for three, four and five openings, including 33 versus 35."
+box_readings,confirmed,both,"Re-derived recovery and the adaptive lower bound; numerical rank over all odd words is 5, 18, 56 and 160 for two to five openings, equal to k(k+3)2^(k-3)."
+box_horizon,confirmed,both,"Rank is complete at lengths 5, 5, 5 and 7 and incomplete two letters earlier for two to five openings; parity twins first differ at exactly those lengths for three to five."
+box_lean,confirmed,read,"bounded_tests assumes agreement only on reduced odd words up to max 5 (k+1+k%2) and concludes equality for every word; the example states 31 and 27, which my DP reproduces. Compile pending."
+rail_freedom,confirmed,derived,"Checked that an added shared handle costs 4d and private handles 2nd, exactly offsetting a 2d rail-rate cut on every reduced length n; the 5n+6 example agrees and the forced triple pass costs 17 versus 13."
+return_words,confirmed,derived,"Followed the tree-of-rooms reduction: backtracks and excursions retract without increasing any positive meter, so each affordable reduced word gives one contractible component."
+return_measure,confirmed,derived,Singletons and aba words recover reset and pair distances for known rail price; a common positive cut decomposition is necessary and sufficient for shared handles.
+return_loss,confirmed,derived,"Each loss needs a switch with overlapping support, lies in a consecutive triple, and the triangle inequality bounds that triple by the original word cost; so undominated affected triples are first."
+return_prior,unresolved,read,"The comparison table is internally consistent with the repo definitions, but the cited papers and their theorem numbers were not opened, so the literature attribution is not verified."
+handle_width,confirmed,derived,"Patterns on a handle form a chain, Dilworth gives w for one meter, the v_i=e_i+eps construction gives mw, and the suffix-group family forces mw."
+parity_width,confirmed,derived,"Hidden patterns and the selector pattern are forced and incomparable, giving 1+C(4,2)=7 and 1+C(4,1)=5; the trimmed chain decomposition attains both."
+window_parity,confirmed,derived,"Moebius inversion forces each game to supply every subset of one parity class of size 2^(t-1), while one slider sweep meets at most t of them, giving at least 2^(s-1)/s sliders per side for five or more openings."
+window_chain,confirmed,derived,"Each hidden slider carries a chain of subsets, and the symmetric chain decomposition attains the middle binomial lower bound; the selector is counted separately."
+return_lean,confirmed,read,classify states short agreement iff all reduced odd words have the same budget truth for every budget; hypotheses are satisfiable and the prose discloses that motions are not formalized. Compile pending.
+gate_return,confirmed,derived,"Checked the joint-allowance bound including R=1, the step budgets and the 24/24 example, where separate allowances reach 5/4 but the joint one is 1."
+gate_heights,confirmed,derived,"Gate costs tie while word 121 costs 9 on one design and 212 costs 6 on the handle of the other; winding values 0, +1 and -1 separate three components from two."
+gate_fiber,confirmed,derived,"Batch interpolation keeps tags nested and the gate point fixed for the entire homotopy, so it restricts to the inverse image of any subset."
+gate_roundtrip,confirmed,derived,"Checked the support contraction, prism argument and strict backtracking window A-m<P on both directions of the replacement."
+box_gate,confirmed,derived,"Four strips and four corner intersections give eight labels; the last corner costs 9 on each meter one way, giving the closing limits 39 and 39."
+gate_lift,confirmed,derived,Recomputed the four-strip variation: 1/2 and 1 before lifting against 14 and 10 after; cutting then replaying straight crossings keeps the budget.
+cube_diagram,confirmed,both,"Re-derived the separation and 1/8 price margins; intersecting the nine exported cubes myself gives 4, 10, 10 and 33 affordable faces with 4, 2, 2 and 1 components."
+long_returns,confirmed,both,"Own visit linear program finds the first difference at length 2N+1, starting at B, for N=1 to 8 with costs 6N+9-D and 6N+9; the five-crossing price table also matches."
+wall_program,confirmed,derived,Concavity gives necessity; telescoping S_r shows the constructed slopes -1/i reproduce any positive nonincreasing eventually constant rational increments.
+wall_heights,confirmed,derived,"A height is optimal on an interval of visit counts, so realizing all minima is exactly an interval cover; the three-height example checks."
+wall_count,confirmed,derived,"Recounted ten affordable words at 169/5 (five B-first, five A-first including A); a third disjoint opening adds enough reduced words to force at least eleven."
+convex_words,confirmed,derived,"Followed leaf removal, averaging of visit tables and the final reduction; convexity keeps every meter below budget and compactness supplies the finite witness set."
+convex_network,confirmed,derived,"The same visit-table argument works edge by edge with fixed meter norms, since the named edge belongs to the state and attachments are inclusions."
+convex_search,confirmed,derived,"Independent switches sum to 8 plus rail 5, or 13, while one shared record must reach heights 4 and 1 and return, giving 10+5=15."
+meter_probes,confirmed,derived,"Upward cost sets are convex and closed, so separating nonnegative prices exist and continuity permits rational ones; named words are required."
+meter_adapt,confirmed,derived,"Concavity proves the vertex certificate sound; every full-dimensional affine piece eventually contains an enumerated simplex, so rational queries terminate."
+meter_triangle,confirmed,both,"Exact evaluation gives equal bills at dial settings 0, 1/16, 1/2 and 1 but 6 versus 7 at 1/32 for R=16 and 32; large R defeats any bounded adaptive transcript."
+sliding_returns,confirmed,both,"Exhausted all five-visit records on grids 1 to 8: optimum is 31 for even grids and 31+2/q for odd, every 31/31 record uses load travel seven, and 3A+B>=124 always holds."
+shunt_cover,confirmed,both,The cover linear program equals a direct motion linear program to 1e-13 on 120 random cases with one to three meters; the consecutive-ones determinant argument was re-derived.
+shunt_hidden,confirmed,both,Own simplex-grid DP matches 3r+4+2kD in 612 word and stop cases for three and four tags; the charge vanishes at stop 1/n.
+half_detent,confirmed,both,"Own DP matches the formula in 588 cases over both starts, six rates and seven grids; thick windows cost 10 on even grids and 10+1/d on odd grids for d=1 to 8."
+detent_gap,confirmed,both,"The m copies reduce exactly to rate m, giving 6m+4 and 2m^2+4m+5; the underlying rate formula passed my DP at rate 3 for all tested lengths."
+curved_gate,confirmed,derived,"The two price quadratics and constants are independent, so a line meets the undominated arc at most twice; finitely many polyhedral boundary pieces cannot cover it."
+curved_finite,confirmed,derived,"Given the cited compatible triangulation theorem, the closed sublevel sets are subcomplexes and the face-pair gate with caps A_gj reproduces them; the strict 5P+2m window leaves the margin for shifts."
+curved_rate,confirmed,both,"Largest gap is at least 1/(4n) and its midpoint attains gap squared; numeric maxima for n=1, 2, 3 and 5 equal 1/(16n^2)."

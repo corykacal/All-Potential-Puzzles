@@ -1,0 +1,59 @@
+id,verdict,method,evidence
+chase,confirmed,both,"Solved the 4-stop game by own retrograde search: with the link the catcher never wins, without it capture takes exactly 3 catcher moves; mirror-evasion argument re-derived for alternating turns."
+handles,confirmed,computed,"Enumerated all 27x27 deterministic reply pairs: best score is 6 of 9 for a(x)+b(y)=xy mod 3; the message x makes the reply computable, so one trit suffices."
+threshold,confirmed,computed,Integer arithmetic confirms both dials first succeed at 1 and first differ at 32; the next two listed pairs first differ at 1087 and 36926.
+late_rotors,confirmed,both,Exact rational check of b=2..39 gives first difference at 8b=q+r-2 every time; the gcd=1 and window argument was re-derived for general b.
+invisible,confirmed,computed,Own subset search over height words: cheapest success of 3251+4132 is 30 and cheapest success that 32 rejects is 36.
+missing,confirmed,computed,"Own word search reproduces question prices 36,30,40,50,60,70,80; interval recursion gives 190 with first-question totals 226,210,220,200,210,190,246 and 366 preset."
+audit,confirmed,both,"Exact one-lie minimax search gives 5 and 9 adaptive, 6 and 12 preset at E=1,2; adaptive and preset lower-bound arguments re-derived for all E."
+detents,confirmed,computed,Own BFS on the 11 listed channels gives 7.
+guarded,confirmed,computed,Own BFS from 15 to 0 with the predecessor-only guard gives 10.
+bars,confirmed,computed,Own collision model of the three bars on 4 by 4 gives 6 unit slides.
+sync,confirmed,computed,"Own BFS on the coupled mod 4 and mod 6 dials gives 5 clicks to (1,5) and no route to (1,2), whose parities differ."
+hybrid,confirmed,computed,Re-enumerated all 262144 gate and pad designs with own transition rule; largest finite minimum is 13.
+steering,confirmed,both,"Own model of the three tracks has 265 vertices, 303 edges and shortest route 57; all nine pairing rules reproduce the table, with all-continue using 303 edges; pairing proof re-derived."
+stretch,confirmed,computed,"Own weighted subset search with half-probes gives 30k and 34k+2 at k=2,3,10,100 (and 30,36 at k=1); the affine cost argument covers the remaining widths."
+probe,confirmed,computed,"Own filter closure reproduces path counts 7,609,38,96,206 and admitted counts 0,0,3,15,43 for heights 3 to 7; the necessary condition was re-derived. The general question is stated as open."
+soundings,confirmed,read,"threshold, tolerance and indistinguishable in Budgets.lean match the prose and are non-vacuous, compile pending; own enumeration of N=2..12, k,d=1..4 and allowances 0..4 had no exception in 4400 cases."
+aspect,confirmed,both,"Own bi-objective search of all 1606 layouts gives exactly the Pareto pairs (15,9),(13,11),(11,15) with single and grouped moves; enlarged 1x2, 2x1, 2x2 and 3x2 boards gave 33,37,48,61; projection argument re-derived."
+ferry_area,confirmed,both,"Own search confirms the 25-position set, its only exits (T moving left, four grouped forms) and a minimum largest rise of 2; the continuous steps giving h=5-2f were re-derived."
+aspect_cont,confirmed,both,Rounding and averaging transfer re-derived; grouped-move searches on the original and enlarged boards give the same lower envelope.
+clips,confirmed,derived,"Grundy values: two independent one-shot clips give 1 xor 1 = 0, adding a joint release gives options 0 and 1, hence value 2; solo opening lengths are 2 and 1."
+late,confirmed,derived,"Merging two different n-bit strips at handoff fails at any index where they differ, and storing the strip suffices, so exactly 2^n states."
+rails,confirmed,derived,"The two rail totals sum to 2n so the worst is at least n; balancing needs n-j further left presses after j, which differs for each j=0..n, giving n+1 states."
+drift,confirmed,derived,"Density separates every two prefix lengths by a common suffix, and compactness of the circle bounds the wait; both steps re-derived for the irrational advance and a proper open arc."
+coin,confirmed,derived,"Both devices have the same two maximal records while no fixed-colour Early state can match the branching Late state, so only statewise matching fails."
+stud,confirmed,derived,Two adaptive commands always expose the mark; for every preset stud choice the opposite stud may rise and give the same blank record on both blocks.
+countdown,confirmed,derived,"Any finite test of length m is mimicked by an initial count above m, while only the second device has an infinite failing run; finite-branching caveat is stated correctly."
+fault,confirmed,derived,"Supports agree (any failure run, then release or never), while failure laws are 2^-n and 1/2+2^(-n-1), giving eventual release probability 1 and 1/2."
+latch,confirmed,derived,Bare completed traces are push-left and push-right for both; with left release blocked only Q can reach the pawl seat with no continuation.
+click,confirmed,derived,"Checked by hand on the one-edge machines: command words coincide at cost 1, while reply records click and quiet are disjoint and each costs 1."
+stud_pair,confirmed,read,"Studs.differs and agreement state inequality at one stage and equality at every later length, with Stages n meaning n+1 stages as the prose says; compile pending; no vacuous hypothesis or assumed conclusion found."
+ordered,confirmed,read,"all_longer carries agreement from any positive length to every longer one under inclusion and a compatible preorder, both stated in the prose; compile pending; no vacuous hypothesis or assumed conclusion found."
+policies,confirmed,read,stable_policies keeps the query and verdict compatibility hypotheses that the prose lists; compile pending; no vacuous hypothesis or assumed conclusion found.
+selector,confirmed,read,"same_success and separates give equal successful commands but no uniform guaranteed action on the two-setting selector, matching the prose; compile pending; no vacuous hypothesis or assumed conclusion found."
+probes,confirmed,read,"transport, inclusion_all and observation_all quantify over arbitrary relation families and probed words as in the prose; compile pending; no vacuous hypothesis or assumed conclusion found."
+sensor_pair,confirmed,read,horizon and firstHit state the two upper bounds n(n+1)/2-1 and h(h+1)/2; sharpness is argued only on the page and the catalog claims only upper limits; compile pending; no vacuous hypothesis or assumed conclusion found.
+matchgate,confirmed,read,"twoReaders and memory state injectivity of both reports and of the intermediate memory over all pins, as the prose says; compile pending; no vacuous hypothesis or assumed conclusion found."
+lane_code,confirmed,derived,"Colliding d-reading codes give a pass and a fail the same record, and injective codes suffice; the n=2 and n=3 memory cases were checked separately."
+switchboard,confirmed,derived,"Sites with the same transformation of the q mission states can share a label, so q^q labels suffice, and the full set of maps with all starts and tests forces distinct labels."
+slot_color,confirmed,derived,"A monochromatic permitted pair gives identical records with opposite verdicts, and a proper colouring separates each announced pair; the minimum is the chromatic number."
+echo_reader,confirmed,derived,"Re-derived both bounds: a proper memory group of size r needs r distinct codes and r+1 later states, the single-group case gives M>=n, and the grouped construction attains the formula."
+capture,confirmed,derived,"Re-derived the 3n-state world, longest play 3n-1, the distinguishing suffix of n-i clicks for 2^n words, and two-state sufficiency with the flag, including n=1."
+ghost,confirmed,computed,"Own subset search solves every offered instance (n=0..4, rise=0..2): a word accepted by A and B with no surviving ghost exists, costing 36 at the default and 66 at most."
+comb,confirmed,both,"Exact adaptive minimax for the handoff game gives 6 at N=16 (N=2..17 solved); preset needs all 15 thresholds in each chamber because adjacent settings must be separated, giving 30."
+comb_span,confirmed,both,"Exact interval game gives capacities 1,4,14,34 for gaps (1,1,4); equal pitches 1 to 12 reach at most 29 and a hand bound excludes larger ones; no gap triple up to 12 each exceeds 34."
+site_clauses,confirmed,derived,"Checked that a marking fails iff it is constant on the blocks of some retained partition, that suffixes preserve refinement, and that minimal members determine the upward closed forbidden family."
+seven_cards,confirmed,both,"All 128 masks enumerated: 0 work on the original deck, 28 on the rewired deck with minimum 3 tokens; the 14 versus 12 unlike-pair count was re-derived."
+counter_family,confirmed,both,"Own paired search proves minima 5 at [3,3], [5,3]/[3,5] and all three splits at n=10, 4 with directional marks, 4 for q>=5; the family markings pass at n=12,14,16 and two capacities; lower-bound proof re-derived."
+restore,confirmed,derived,Merging classes that differ on some request fails for that request and retaining the class suffices; no step uses a further probe after the request.
+restore_color,confirmed,derived,"Minimal unreadable subsets become hyperedges, each label class must contain none, and a singleton edge makes the task infeasible; both directions re-derived."
+returning_dial,confirmed,both,"Exact minimax on every asymmetric 3- and 4-mark layout for n=6..17: three marks always cost n, four cost n-1 exactly on the stated gap rule (first at n=11, 2 of 10); parity proof and reader re-derived."
+counter_lab,confirmed,computed,"Own world model and exhaustive constraint search over the 20 rows gives minimum 4 with the single set {3,12,13,20}; the other five table rows also match."
+counter_bit,confirmed,computed,"Own paired search on the ten-core sheets gives first conflicts 16, none, 64, none for j=0,1,2,3."
+fork_reader,confirmed,both,"Own two-walk search for W=0..7, every p and K=1..W+2, with and without price and level reports, had no exception in 480 cases; bridge parity argument re-derived."
+fork_marks,confirmed,both,All mark assignments checked for W=0..3 and up to two turning points: minimum 1+a and exactly 2^m optima in all 210 cases; pair and colouring proof and inverse design re-derived.
+pair_price,confirmed,derived,"A walk with b backward steps has H+2b crossings costing K(H+2b) plus surcharge, so the cap H(K+W) gives 2bK+max(u,v)<=HW for both copies."
+priced_pairs,confirmed,both,Rebuilt the construction and searched ordered budgeted pairs: h^2 for h=2..10 and n^2-2 for n=3..10; erasure upper bounds and n=2 re-derived.
+counterweight,confirmed,both,"Residue argument re-derived; 2+2(pq+n)/g gives 16 and 64, own twin search finds the same 16-crossing minimum, and a hand T-join check gives coverage 28 on both sheets."
+counter_reader,confirmed,both,"Own paired search finds no conflict with three exceptions at m=5,7,9 and a conflict with dark reports at 16,20,24; the displacement and capacity proof was re-derived for all odd m>=5."

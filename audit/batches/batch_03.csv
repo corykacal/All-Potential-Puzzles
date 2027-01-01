@@ -1,0 +1,75 @@
+id,verdict,method,evidence
+aspect_kit,confirmed,computed,"Own search from the two stated layouts finds the 670 arrangements that maker/aspect.js requires, and own label-setting gives exactly the Pareto counts (11,15), (13,11), (15,9). Reading the generator shows rules, costs and parts use the same model; no kit was built or exported here."
+resource_search,confirmed,computed,Own search over all orders for each of the 64 requirement subsets gives two orders for the 63 proper subsets and three for the full set.
+resource_dimension,confirmed,derived,"Re-derived both directions: k additive meters give k linear extensions realising the requirement order, and a k-realiser gives weights and caps whose passing supports are the required complex."
+face_meters,confirmed,derived,Re-derived the lower bound from the strict maximum in each meter and checked the matching prefix weights 2^(1-k) with cap sum(F)-2^(1-n) on every face and nonface.
+homology_meters,confirmed,derived,"Checked that no coordinate can witness two reversals, and the identity C(n-1,r-1)=(r/n)C(n,r), at least half the middle binomial, gives the stated bound."
+graded_meters,confirmed,derived,"Re-derived the graded bound and its matching orders, including the lowest and highest ranks."
+flat_orders,confirmed,derived,"Re-derived the equivalence between flat meters and the order family, including ties at a cap."
+flat_recognition,confirmed,derived,Re-derived both directions of the recognition criterion and its degenerate small cases.
+outer_mergers,confirmed,derived,"Re-derived the laminar family to polygon construction and both excluded minors K4 and K2,3."
+flat_homology,confirmed,derived,"Re-derived the nonbasis count, at least 2d/r, and checked it exceeds (d-1)/(r-1) for every n at least four."
+flat_prior,unresolved,read,"Baker's thesis text confirms additivity (Property 3), breadth at most dimension (Property 6) and his proposal to study the difference. The attribution of the forest criterion to Syslo 1979 p. 49 could not be checked, since the publisher page refused access and a search did not show the statement."
+flat_blocks,confirmed,derived,Re-derived the residue class blocks and the additivity step; n=8 gives 37 as stated. Baker's additivity theorem is used as cited.
+flat_binary,confirmed,derived,"Re-derived the bit capacity bound and construction, reading the catalog phrase as 2^n-1."
+flat_fixed,confirmed,derived,Re-derived the reduction to fixed size partitions; the final asymptotic step uses Lonc's theorem as cited.
+flat_paths,confirmed,derived,Re-derived the path cover bound and the construction that attains it.
+flat_batches,confirmed,both,"Re-derived the block argument (rank 3r-2, excess one, additivity on disjoint coordinates); own packing yields 44 blocks with disjoint 19-element supports, so 1716+44=1760."
+merger_slots,confirmed,derived,"Re-derived the count. The note says every grade order puts b_e above both its endpoints, which is false in order 2, but the proof only uses b_e above v at arm a_ev, so the theorem stands."
+component_slots,confirmed,derived,Re-derived the 4+1+r slot construction and checked each part is realised by its own orders.
+incidence_limits,confirmed,derived,Re-derived the limits from the incidence order and checked the boundary sizes.
+incidence_single,confirmed,derived,"Re-derived the single meter criterion, including equality at the cap."
+meter_detents,confirmed,derived,Re-derived the detent product bound and the digit construction.
+detent_search,confirmed,both,"Own cover search over raw integer weight vectors through four labels reproduces the whole four-label table. The five-label lower bound follows from the forced ranks and 31/10, and both printed partitions were replayed from actual weights."
+detent_width,confirmed,both,"Own check of all eleven lower certificates over every rank profile, plus own matching code that lifted every listed profile multiset to an actual chain partition with the stated reading count, positions and span."
+detent_scale,confirmed,derived,Re-derived the scaling law from the product bound and its construction.
+loop_space,confirmed,derived,Re-derived the chain of equivalences and recomputed N=648 for the commutator and the 18+1=19 and 11 meter counts.
+loop_word,confirmed,derived,Re-derived the presentation complex reduction; the undecidability input is the cited word problem theorem.
+loop_diagram,confirmed,derived,Re-derived the colimit over the down-set as the target group; the empty level does not affect it.
+linear_rows,confirmed,derived,"Re-derived the 12+4+1=17 rows, checked singleton against edge orders with ties at zero, and the margin 1/179."
+row_precision,confirmed,derived,"Re-derived the recursion T_(i-1) at least b T_i+(b+1)e/2, its equality construction and the cap forcing, including b=1."
+height_fibers,confirmed,derived,Re-derived the straightening and planar section argument and checked the cutoff example with travel five and the twelve frame limits 25 to 27.
+cup_rows,confirmed,derived,Re-derived the heavy and light vertex argument and the coboundary signs.
+aspherical_rows,confirmed,derived,Re-derived the tuple complex and the free face collapse.
+grouped_rows,confirmed,derived,"Re-derived L_i=bL_(i+1)+1 and D=2bL_0+1, the special reversed row, the 2h(h-1)+1 count and D=2^57-3."
+layer_axes,confirmed,derived,"Re-derived the layer orders and the use of the grouped row theorem, which was also re-derived."
+layer_precision,confirmed,both,"Re-derived both constructions and built them independently on 13 complexes of up to 31 faces: the 13 and 15 reading tests accept exactly the chains of flags and the denominators stay within (N+2)^2 and max(2N+3,3t)."
+layer_order,confirmed,derived,Re-derived the totals 10 and 14 for h=3; the lower bounds use the cited Ossona de Mendez and van Kampen-Flores theorems.
+group_axes,confirmed,derived,"Re-derived all four vertex tests and face orders, N=48 and the charges for the commutator example."
+group_roles,confirmed,derived,"Re-derived the K3,3 and K5 minors and the disjoint jobs that force eight."
+stable_diagrams,confirmed,derived,"Re-derived the projection lower bounds, window lemma, reset-band argument, normalization and the margins 1/2, 1/h and a_j(v). The longest chain rows accept every chain and reject every incomparable pair with n-h rows."
+window_variation,confirmed,derived,"Re-derived the window argument, including both end windows."
+stable_piece,confirmed,derived,"Re-derived the tip inequality from K>=4na+(S+2)d, the narrow band case using d<1 and band length at least two, and strictness of every wall inequality for the perturbed witness at intermediate times."
+torsion_vertex,confirmed,read,"TorsionVertex.lean proves boundary squared, leaf and path propagation and the order five charge transform with total charge at most the excess; support and column independence are explicit hypotheses, as the limit says. Statement matches, compile pending."
+turn_orders,confirmed,both,"Own enumeration of the four cap settings from the note gives face 023 absent throughout and, by own Tietze reduction, a marked loop of infinite order, then 3, 4 and 1. The integral cocycle also checks."
+turn_cost,confirmed,computed,"Own code finds 23 and 27 minimal nonfaces, conflict graphs with no four-coloring, and both five-row tables reproduce the two complexes exactly."
+torsion_bounds,confirmed,read,"TorsionCounts.lean's order_two, order_three, order_four and tight_four match the three bounds and three numerical cases; pivots, split and color data are hypotheses, as the limit says. Statement matches, compile pending."
+torsion_circuit,confirmed,read,"TorsionCircuit.lean's triple_iff and circuit_iff give the two equal signed free faces plus one shared binary component criterion, with coefficient bound three derived rather than assumed. Statement matches, compile pending."
+torsion_rows,confirmed,computed,"Own enumeration of both weight tables gives exactly the 14 and 10 listed triangles, every vertex link a cycle, and a single Smith factor 2."
+torsion_cost,confirmed,both,"Own two-graph enumeration gives 16 and 54 families, one and five with a detecting cycle, minimal supports 1 and 6, 40, 13, and no four-coloring for intersections or unions. The step excluding two rows relies on the separate two_rows theorem, outside this batch."
+torsion_small,confirmed,both,"Re-derived the reduction, the seven vertex exclusion and the order four split count by hand; own Smith computation gives factors 3 and 4 on complexes (8,24,17) and (8,26,19), and own group reduction gives Z/4 for the corollary."
+fixed_short,confirmed,derived,"Re-derived padding, copying to at most three occurrences and the embedding, including r=0 giving nine; the universal group is the cited theorem."
+loop_short_lean,confirmed,read,"ShortWords.lean's short_iff, search_correct, positive_short, positive_reduction and presented_reduction match the sentence; the Presented factorization is an explicit hypothesis, as the limit says. Statement matches, compile pending."
+loop_panel,confirmed,derived,Re-derived the Sperner bound on maximal labels and the mod two detection.
+loop_criterion,confirmed,derived,Re-derived the criterion in both directions.
+loop_short,confirmed,derived,Re-derived the mod two component argument and the lamplighter witness.
+rank_probe,confirmed,read,"PanelRanks.lean's probe_iff gives the common predecessor criterion and marked_probe_iff gives order reflection, for a monotone placement of a poset. Statement matches, compile pending."
+universal_panel,confirmed,derived,Re-derived the panel reduction and its panel count.
+panel_formal,confirmed,read,"UniversalPanel.lean's injective, natural, global_tuple, all_future and common_words match the sentence, with faithful component maps as the only group input. Statement matches, compile pending."
+panel_ranks,confirmed,derived,Re-derived the necessity region and retraction argument and checked the chain and fork counts.
+diagram_cost,confirmed,derived,Re-derived the cost formula in both directions.
+diagram_solver,confirmed,derived,Re-derived correctness of the solver recursion; no separate program was run.
+diagram_word,confirmed,derived,"Re-derived the one dial, two dial and binary three dial versions and checked that the compared diagrams have identical homology."
+mixed_trades,confirmed,derived,"Re-derived the LP duality, the distinct pair bound and the sharpness family for n at least three."
+joint_rows,confirmed,computed,"Own check of the seven-row table on all supports reproduces all four targets; the seven-clique and the binary-cap eight-clique hold pair by pair, and all 35 three-free-row choices are infeasible."
+fifth_rows,confirmed,computed,"Own code reproduces the nine-vertex complex from the five rows on all supports, with 34 minimal nonfaces, 233 conflicts and the stated five-clique."
+fifth_patch,confirmed,read,"FifthPatch.lean states the overlap rule, the forced counts and the absence of fourfold vertices with satisfiable hypotheses. Statement matches, compile pending."
+fifth_rigid,confirmed,derived,"Re-derived the shared edge exclusion, the Euler count and both word cases."
+fifth_lean,confirmed,read,"FifthFlow.lean states the prose result for simple, independent, balanced mass three supports, with 9 at most v and the rank supplied as hypotheses. Statement matches, compile pending."
+fifth_order,confirmed,both,"Own computation on the 22 listed facets gives counts (9,30,22), disk boundaries P+2Q and 2P-Q, Smith factor 5 and fundamental group Z/5 with Q equal to P squared."
+fifth_min,confirmed,derived,"Re-derived the circulation bound and, by a separate argument, the exclusion of eight vertices."
+branch_flows,confirmed,derived,Re-derived both directions between branch matrices and weighted circulations.
+branch_spectrum,confirmed,both,"Re-derived the reduction to circulations; own enumeration of weighted even graphs and integer rows through cost nine finds nontrivial odd exponents 3, 5, 7, 9, 15 only, first at costs 3, 6, 7, 9, 9."
+branch_growth,confirmed,derived,"Re-derived the Hadamard bound with 2+x at most 3^x for x at least one, and the binary construction."
+fixed_v,confirmed,both,"Own prefix action shows all eight relators trivial, and they match equation (2.4) in the Bleak and Quick preprint. The embedding and projection argument was re-derived; sufficiency of the relators rests on that cited theorem."
+coset_update,confirmed,read,"CosetRefinement.lean's finite_iff gives necessity and sufficiency, relative_conjugacy the single conjugating tuple and limit_copy the limit from a supplied exhaustion. Statement matches, compile pending."

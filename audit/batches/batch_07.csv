@@ -1,0 +1,48 @@
+id,verdict,method,evidence
+pass_gap,confirmed,both,"Followed the general argument, taking the cited Dickson and Lang-Weil theorems as given. Own modular arithmetic reproduced the S3 tables (p=37,97), C4 tables (p=97,137), address agreement modulo gcd 6 and 12, slot totals 136 and 236, and the closed eight-element Q8 table at p=7."
+fork_prior,confirmed,derived,"Unique lifting of factorizations means each factorization through the larger order has exactly one intermediate upstairs, which exists exactly when the interval is preserved; the same test was followed for comparisons inside an interval."
+fork_linear,confirmed,derived,Zero on every new arrow is functorial because interval preservation leaves no mixed composite equal to an old arrow; the augmentation then kills the linear two-axis obstruction. Both composition orders checked.
+axis_gap,confirmed,both,"Own solver: 24 surviving order pairs for the twelve-stage game, every one in conflict by arc consistency on my own map tables; the three coordinates represent the order exactly and the nine new arrows preserve all 30 old intervals including singletons."
+fork_test,confirmed,computed,"Own enumeration of 42,256 first orders with l<x<r: exactly two survive the individual map exclusions and both conflict."
+bare_diagrams,confirmed,derived,"Re-derived that sphere test diagrams force interval preservation, constant diagrams force a common lower bound per group of new arrows, and the height-two list argument covers empty and one-point cases."
+bare_search,confirmed,computed,"Own generator gives 4,824 naturally labelled six-stage orders, split 203 one-axis, 4,599 two-axis and 22 more than two; solver matched permutation brute force on all natural orders through n=4 and 60 random n=5 orders."
+partial_forks,confirmed,derived,"Grouping test re-derived: each connected group of new arrows needs one common lower point, and the relation sets split as lower set times upper set."
+partial_census,confirmed,computed,"Own recount by support size 17,150,555,1104,1248,762 totals 3,836 nonempty supports plus 63 empty cases, and every one extends."
+planar_minima,confirmed,computed,"Own isomorph-free generation of all 16,999 eight-stage orders: 15,573 admit an interval-preserving plane and all 15,573 admit one with incomparable minima. Natural labels at seven also match (96,428 / 94,004 / 94,004)."
+fork_bound,confirmed,derived,"Both composition cases (old then new, new then old) and the common lower stage c(x,y) checked; the extension is functorial in each."
+fork_layout,confirmed,computed,"Own enumeration gives 720 none, 1,259 removed, 1,715 retained, 2,150 mixed, total 5,844; the eight-stage and connected nine-stage examples preserve intervals yet keep s<a, x<b, z<t after the sort."
+forced_minima,confirmed,both,"Own solver on the fifteen-stage order finds exactly two interval-preserving planes, both placing m below a,b,n,L,R,H; then m is adjacent to l, n and r in ancestor sets, so no start order is consecutive. Three axes realize the order exactly."
+forced_game,confirmed,both,"Own map tables have at most five outcomes, reached only at the largest setting; 100 individual exclusions leave 32 order pairs and arc consistency finds a conflict in every one."
+smaller_minima,confirmed,both,"Own map tables have at most three outcomes; 72 order pairs survive for thirteen stages and 168 for each twelve-stage restriction (delete a, delete b), all in conflict."
+smaller_search,confirmed,computed,"Own search of all 8,191 nonempty subsets: 1,319 need one axis, 6,869 need two, and only the full order, minus a and minus b need three. The three exceptions had every interval-preserving plane enumerated."
+pointed_gap,confirmed,both,"Upper end: 312 order pairs survive for the twelve-stage pointed game and all conflict. Lower end: own isomorph-free generation through nine gives 183,231 orders, 147,626 planar, and every planar one has a plane with incomparable minima."
+fork_lean,confirmed,read,Lean definitions and theorem statement match the prose; compile pending because Lean is not installed.
+fork_twins,confirmed,derived,"Lower bound: the common lower stage must lie below both middles of one family, copy zero forces equal labels and the remaining copies force one common fixed label. Converse: constants at that label give the two-axis extension."
+fork_integral,confirmed,both,"Built the 144 by 144 matrix from the prose: integral with integral inverse, equivariant under both translation generators, unit column sums, common fixed labels 6 versus 0. The six-label fixed family has common fixed points 4 and 5 and the split family none, so the minima are two and three."
+fork_square,confirmed,derived,"Left tiles 01,10,00 match right tile 11 in each digit separately but never in both, and private outcomes are disjoint at each T_i, giving the lower bound; constants at the matching tile and digit with T_0=(41,40), T_1=(40,41) incomparable give the upper bound."
+fork_word,confirmed,derived,"Recomputed 11 -> 10(00)^-1 01: first digit 1*0^-1*0=1, second 0*0^-1*1=1, and the inverse substitution cancels; no arrow of the diagram lands on a new tile, so naturality holds."
+fork_bound_lean,confirmed,read,Lean definitions and theorem statement match the prose; compile pending because Lean is not installed.
+fork_mechanism,confirmed,both,Rebuilt both profiles from the coordinate tables with exact segment clipping; at all twelve settings the components and the markers they contain equal the ordinary and pointed games. The third or second lift is needed by the axis lower bounds.
+fork_decision,confirmed,derived,"Admissible budgets U are upward closed. The grade g_j(y) is 0 iff y<=j, so for y in U and j outside U coordinate j fails while y outside U fails its own coordinate; the n grades also reproduce the order exactly."
+fork_safety,confirmed,both,"Budget midpoint leaves half a grade either side. 4,000 random perturbations of each profile totalling 0.49 kept every block, while lowering one height by exactly 1/2 changed the components at setting l."
+filtration,confirmed,derived,"Backward drop is at most (A-m)/P<1, the cut equation is strictly increasing with F(T)<2 and G(T)>1, and trimming keeps an initial subchain whose first handle has grade at most b."
+filtration_laps,confirmed,both,"Own order complexes for every sign pattern with r=1..6: 6r+6 vertices, 18r+6 edges, 12r triangles, per-handle chain counts unchanged by sign flips, and floor(r/2)+1 absolute winding values; the count argument is uniform in r."
+gate_margins,confirmed,derived,"Large handles form a chain, the mass bound of check 2 holds, and interpolation sends handles at or below the pair limit to zero. Recomputed lap margins 3/50 and 677/2500 and the two equality failures at 1/2 and 7/4."
+universal_sublevels,confirmed,derived,"Lower bound V+2m>=4 and the witness family rederived, including the m=0 case."
+universal_peak,confirmed,derived,"A=2d+min(g,p/2) rederived in both branches of the minimum and at the tie g=p/2."
+universal_peak_test,confirmed,computed,"Own recount from the chamber rules gives 4,325 square traces, all obeying the variation bound (2,305 with equality), and 1,620 two-handle paths at nine price pairs, 14,580 comparisons, with equality attained for all nine."
+sublevel_winding,confirmed,derived,"Lower bound 1+2D+2k(1-D/H) minimised at D=m for k<H, its witnesses, the strict mean cut and the constant-height case R=A/(A+D) rederived."
+price_flat,confirmed,derived,"R>=0 from drop<=w, clip saving >=2K0(A+D) against height cost <=12MD/d with K0=1+6M/d, cut validity and canonical R=w/2 rederived."
+price_apex,confirmed,derived,"E>=2P+2c+2R(p+2d1+d2-c) rederived; word 1,2,1 at 3p+4d1+2d2 gives the sharp failure and the weights stay continuous as m tends to 0."
+price_words,confirmed,derived,E>=(1-R)B_c+R*l rederived; the radius expansion bill falls linearly to l and the zero-radius projection stays at or above B_c.
+slider_escape,confirmed,derived,"Price>=5+6D, the cut c, completion J(q), RS=id and the e=3 step rederived; every death is at most 2*theta<=2."
+slider_parallel,confirmed,derived,"Lane length 4, cost 5+8j and count m(m-1)^(2j) rederived; m=1 correctly gives no new component."
+slider_stack,confirmed,derived,"Column sums of B_i <=1, vertex mass >=f-b_i, positive sum of minima, common-level sections and compatibility rederived."
+slider_compile,confirmed,both,"Read the lab test: it covers four requests and a coincident boundary as stated. Ran the class, which is the object of the claim, on 400 random request stacks with my own membership, level, section and retraction checks (4,598 sections); no failure."
+slider_persistence,confirmed,derived,"Mass min(1,(f-b)/d)>r on the cycle and nullhomotopy at delta=theta-b rederived."
+slider_budget,confirmed,derived,Budget dictionary and the separated disjoint intervals rederived with endpoint strictness.
+universal_interfaces,confirmed,derived,"Word separation, continuity of the length section S, padded R_i and ordered clocks rederived."
+universal_free,confirmed,derived,"Collapse of delta to 1/4 and mean-time cuts in (1/16,1/8) and (7/8,15/16) rederived."
+universal_erase,confirmed,derived,"Fibre is the loop space of H, (k+1)-connectivity, e_min=min(r,k+2) and the rank 17, Z^7 and Z examples rederived."
+universal_slider,confirmed,derived,"Level sets, price 5=1+1+1+2 and same-simplex interpolation rederived."
+universal_strict,confirmed,derived,Four units per crossing and reading both end poses at the midpoint rederived.

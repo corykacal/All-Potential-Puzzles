@@ -1,0 +1,5 @@
+id,verdict,method,evidence
+resource_sharp,confirmed,derived,"Re-derived the lower bound (seven distinct nonzero three-bit signatures need five residual tests because C(4,2)=6) and followed the two-hub upper construction; dedicated_sharp states n+2 for n>=4 as catalogued. Compile pending."
+meter_product,confirmed,derived,"Re-derived that each block weight must exceed the later mass, giving product(|b|+1)<=Q+1 with forced cuts at the tight span; feasible_iff needs nonempty blocks and distinct labels, which the definitions state. Compile pending."
+fold_budget,confirmed,both,"Re-derived the pose reduction, the identical cheapest schedules and the degree argument (2L=0.1<1/8, so one of the first three lifted angles is always nonzero); own computation reproduces all seven thresholds and sigma_3<1.4, where the long arm's sphere contracts."
+fold_intervals,confirmed,both,"Re-derived that singletons enter isolated and strictly before larger supports, so birth times recover every active length ratio; own persistence reduction matched the interval formula on 172 random and tied length lists with up to 5 links, and 2^n-1 distinct times appear for n=1 to 7."
