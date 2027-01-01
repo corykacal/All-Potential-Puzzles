@@ -290,6 +290,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Why can one lap cost more than three? | [Last Domino](loop_game.md) · [Route checker](../lab/loop_game.py) |
 | Which puzzles can share a set of weights? | [Mixed trades](row_trades.md) · [Exact solver](../lab/row_trades.py) |
 | How few faces can support two independent involutions? | [Two planes](double_plane.md) · [Literature discrepancy](double_plane.md#a-discrepancy-worth-checking) |
+| Can a bounded search cover arbitrarily large complexes? | [Branch flows](branch_flows.md) · [Triangulator](../lab/branch_flows.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
