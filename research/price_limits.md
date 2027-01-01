@@ -2,7 +2,7 @@
 
 The [potential construction](prices.md) gives one symmetric price per directed arc. Its simple edge bound prevents even a single backward step from fitting into the source budget. A given board can often do much better. Reaching the wrong end of a row and getting home afterward may already consume most of the budget.
 
-The results below give an exact test on an arbitrary DAG, a faster test after pruning, sharp worst-case costs, and a family where reducing the largest price forces a larger total allowance. The [pricing lab](price_lab.md) checks small cases independently.
+The results below give an exact test on an arbitrary DAG, a faster test after pruning, sharp worst-case costs, and a family where reducing the largest price forces a larger total allowance. The [pricing lab](price_lab.md#maximum-cap-saving) checks small cases independently and bounds savings over the edge-by-edge rule.
 
 ## 1. Contract and stopping rule
 
@@ -27,7 +27,7 @@ $$
 r_t(x)=D_c(x,t)+p(x)-p(t),\qquad b_e=2c_e-w_e=w_e+2\Delta_e .
 $$
 
-Subtracting the potential increase on each traversal leaves $w_e$ forward and $b_e$ backward. A residual $b_e$ may be negative even though $c_e>0$. Compute shortest physical distances using $c$, where all edges are positive.
+Subtracting the potential increase on each traversal leaves $w_e$ forward and $b_e$ backward. This uses the telescoping identity familiar from [Johnson reweighting](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7d7d5c35490f41b7b037cafbda7019ad_MIT6_006S20_lec14.pdf#page=3). A residual $b_e$ may be negative even though $c_e>0$. Compute shortest physical distances using $c$, where all edges are positive.
 
 **First backward traversal test.** The cheapest bad record, after subtracting $p(t)$, has value
 
@@ -64,7 +64,9 @@ $$
 
 **Necessity.** A failure concatenates a directed prefix, one backward traversal and a directed suffix into a qualifying bad record.
 
-**Sufficiency.** Among qualifying bad records choose one with the fewest backward traversals. If it has at least two, split after its first backward traversal at $u$. Let $R$ be the residual price of the remaining suffix. If $R\ge d_t(u)$, substituting a cheapest directed suffix still qualifies and leaves only one backward traversal. Otherwise integrality gives $R\le d_t(u)-1$. Replace the prefix through $u$ by a cheapest directed prefix. The new record retains a backward traversal in the suffix and costs at most $d_s(u)+d_t(u)-1\le B$ after subtracting $p(t)$. Both cases contradict minimality. So one backward traversal must witness every failure. The minimum bad price itself can still involve multiple backward traversals above the cap.
+**Sufficiency.** Among qualifying bad records choose one with the fewest backward traversals. If it has at least two, split after its first backward traversal at $u$. Let $R$ be the residual price of the remaining suffix. If $R\ge d_t(u)$, substituting a cheapest directed suffix still qualifies and leaves only one backward traversal. Otherwise integrality gives $R\le d_t(u)-1$. Replace the prefix through $u$ by a cheapest directed prefix. The new record retains a backward traversal in the suffix and costs at most $d_s(u)+d_t(u)-1\le B$ after subtracting $p(t)$. Both cases contradict minimality. So one backward traversal witnesses every failure.
+
+**Price margin on an exact board.** Under (1), exactness forces $r_t(u)=d_t(u)$ everywhere. A cheaper physical suffix would have to contain a backward traversal and the same directed-prefix substitution would make it qualify. Thus the minimum left side of (2) minus $B$ is the actual gap to the cheapest bad finish. Use §2 for the gap on an unpruned board or when (2) fails.
 
 **How to obtain (1).** If preserving only qualifying records, keep exactly those edges satisfying $d_s(u)+w_e+d_t(v)\le B$ and their endpoints. In a DAG this is equivalent to lying on some qualifying directed route. Each witness route survives, so every retained vertex satisfies (1) even with $B$ in place of $B+1$. If no route qualifies, report the empty language separately. Pruning may reveal the solution, delete deliberate traps or change the player's available actions. For those missions use §2 on the full board. Directed distance pruning is standard, for example in [Sellmann, *Reduction Techniques in Constraint Programming and Combinatorial Optimization*, 2002](https://digital.ub.uni-paderborn.de/hsmig/download/pdf/2798#page=30).
 
@@ -80,7 +82,7 @@ $$
 
 Use $L_e=1$ outside $F$. These are simultaneous lower constraints. A particular row may need to exceed its own floor to accommodate the others. Put $\ell_e=L_e-w_e$. If increasing potentials are required, replace $\ell_e$ by $\max(1,\ell_e)$ for strict increase or $\max(0,\ell_e)$ for weak increase.
 
-**Minimum cap.** Compute $p^*(v)$ as the maximum sum of $\ell_e$ over directed paths from $s$ to $v$. Every feasible potential satisfies $p(v)\ge p(u)+\ell_e$ and therefore dominates $p^*$ pointwise. Longest paths satisfy all these inequalities. The least cap is $B+p^*(t)$, computable in $O(|V|+|E|)$ arithmetic operations including the two directed distance passes. Negative edge bounds cause no problem in topological order. Requiring a nonnegative terminal offset adds just the bound $p(t)\ge p(s)$.
+**Minimum cap with the stated budget.** Compute $p^*(v)$ as the maximum sum of $\ell_e$ over directed paths from $s$ to $v$. Every feasible potential satisfies $p(v)\ge p(u)+\ell_e$ and therefore dominates $p^*$ pointwise. Longest paths satisfy all these inequalities. The least cap of the form $B+p(t)$ is $B+p^*(t)$, computable in $O(|V|+|E|)$ arithmetic operations including the two directed distance passes. Negative edge bounds cause no problem in topological order. Requiring a nonnegative terminal offset adds just the bound $p(t)\ge p(s)$.
 
 **Peak limit.** To impose $c_e\le U$, add a reverse constraint $p(u)\ge p(v)+w_e-U$ for each row. An optional cap ceiling $C_0$ adds $p(s)\ge p(t)+B-C_0$. These are constraints on numbers, with no extra physical passages. Feasibility is equivalent to absence of a positive-weight cycle in this constraint graph. Summing around such a cycle gives a contradiction. Otherwise longest walk distances from $s$ are finite, integral and attain all inequalities. They give the smallest cap at that peak limit. Negating signs gives the standard [Bellman–Ford difference-constraint algorithm](https://live.ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/0013aa51920e6d02da1e3630bdc678b3_MIT6_046JS15_writtenlec15.pdf#page=5). Binary search from 1 to the largest price of $p^*$ takes $O(|V||E|\log(2+\max_e c_e^*))$ operations. Fixing $C_0=B+p^*(t)$ minimizes the peak among minimum-cap boards.
 
@@ -99,7 +101,7 @@ Both bounds are attained simultaneously. Use an $H$-edge zero-weight chain and a
 
 In contrast, on a chain of $H=B\ge1$ unit-weight rows the constant potential gives unit prices and cap $B$. Any backward traversal adds two moves. A uniform requirement that a single backward step exceed the entire budget would give a quadratic cap as $H$ grows.
 
-Binary price marks need only $O(\log(2+H(B+1)))$ bits per row. A physical distance or a string of unit segments can be much longer. Partial turns inside such a string may create new records. These bounds refer to charging exactly once at a completed crossing.
+Binary price marks need only $O(\log(2+H(B+1)))$ bits per row. A physical distance or a string of unit segments can be much longer. Partial turns inside such a string may create new records. These bounds refer to charging exactly once at a completed crossing. See [stroke costs](stroke_cost.md) for alternatives that charge during motion.
 
 ## 6. A sharp tradeoff on five stations
 
@@ -116,3 +118,17 @@ $$
 **Attainment.** Use potentials $(0,q+h,q,q,q+h+1)$ in order $(s,a,b,c,t)$. The five zero-weight rows above cost $(q+h,q,1,h+1,h+1)$. The two remaining rows cost $(B-h,q)$. Substitution in (2) verifies every row. The peak is $B-h$, and the cap is $3q+h$. This family permits the potential to fall on $a\to c$.
 
 For $B=5$ the choices are peak 5 with cap 9, or peak 4 with cap 10. A smaller largest charge can therefore require a larger total allowance even on the same seven physical rows.
+
+## 7. What if the cap itself is negotiable?
+
+Keep the same physical rows and require each qualifying directed record to retain its weight up to one shared offset. Suppose there is a qualifying route and every row occurs on one. By [the common-offset theorem](prices.md#theorem-2--why-a-potential-is-forced) every such pricing has potential form. Let
+
+$$
+B_*=\max\{\text{weight of a directed record from }s\text{ to }t\text{ of weight at most }B\}.
+$$
+
+**Free cap.** For fixed feasible prices, the smallest valid cap is $B_*+p(t)$. A record attaining $B_*$ needs that much. Lowering the cap to this value keeps every desired record and admits no new one. Equivalently, solve §4 with $B_*$ in place of $B$. The qualifying set is unchanged, and each row still lies on a qualifying path, so (1) holds. This substitution can reduce both the source allowance and the required potential differences.
+
+**Sharp complexity distinction.** With binary input weights, deciding whether the minimum cap in §4 is already optimal among freely chosen caps is weakly NP-complete, even on a chain with parallel rows. If $B_*<B$, take the optimizer of §4 and lower its cap by at least one. If $B_*=B$, the route attaining $B$ forces the full offset-adjusted budget at every feasible pricing. Thus equality is certified by a directed path of weight exactly $B$.
+
+For hardness take the standard [Subset Sum problem](https://www.cs.umd.edu/~gasarch/BLOGPAPERS/Karp.pdf#page=15) with positive items $a_i$ and target $B$, discarding items larger than $B$. Use one stage per remaining item with two forward rows of weights zero and $a_i$. Every row is on an affordable path, since all other stages can choose zero. A route has weight exactly $B$ iff the selected items sum to $B$. A zero-weight stage may be added to ensure distinct endpoints. Conversely, propagate reachable weights $0,\ldots,B$ in topological order, starting with zero at $s$. This finds $B_*$ in $O((|V|+|E|)(B+1))$ elementary table operations, polynomial in the numerical budget. The linear pass in §4 therefore depends on keeping the specified budget convention. Both §5's sharp example and §6's tradeoff attain weight $B$, so their conclusions hold for freely chosen caps too.
