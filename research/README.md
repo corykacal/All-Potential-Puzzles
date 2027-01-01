@@ -22,6 +22,7 @@ Read the [atlas](atlas.md) for the big picture. Each row below is a separate ent
 | Does every budget follow from shortest solutions? | [Soundings in Lean](budgets_lean.md) |
 | How do moving barriers become coupled tracks? | [Barrier transfer](barrier_models.md) |
 | How can I compare two finite models? | [Executable checker](compare.md) |
+| Which graphs can become physical mazes? | [Two-deck construction](realization.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
