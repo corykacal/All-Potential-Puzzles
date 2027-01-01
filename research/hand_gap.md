@@ -14,6 +14,8 @@ In [Tom Verhoeff's May 2026 preprint, Section 8, second question](https://arxiv.
 
 The first two lengths are known. The indexed abstract of [Machina Mathematica](https://lean.up.railway.app/), “Minimum winding lengths for k-out-of-n picture hanging, and the open case 3-out-of-5”, also reports 22 for five pegs using projections and a different enumeration. Treat our five-peg result as an independent replication. We have not checked their proof files or established priority for any of the larger cases.
 
+[A sharper schedule](peg_orders.md) now gives upper coefficient two. The following standalone construction gives coefficient four with a simpler block rule.
+
 More generally, writing $L(n)$ for the minimum when three survivors are required and using base-two logarithms, we obtain
 
 $$
