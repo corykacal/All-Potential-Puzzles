@@ -148,6 +148,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How simple can the shape of a universal gate be? | [Congruent cubes](cube_diagram.md) · [Generate a gate](../lab/cube_diagram.py) |
 | At what cost does a full reversal defeat the conversion? | [Two heights and a sharp distinction](gate_boundary.md) |
 | How much do short trials reveal about unlimited returns? | [Words and distances](return_words.md) · [Enumerate](../lab/return_words.py) |
+| How many trials teach a machine every future crossing cost? | [The five-pass challenge](box_readings.md) · [Construct twins](../lab/box_readings.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
