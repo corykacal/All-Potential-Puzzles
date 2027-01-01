@@ -31,6 +31,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many observations distinguish hidden rings? | [Observation horizons](ring_observer.md) |
 | Can equal record counts conceal a different coverage challenge? | [Lean proof of record counts](counts_lean.md) |
 | What can a single movable marker change? | [Counterweight](overlays.md) |
+| When can one mark replace a higher motion price? | [The fork with one marked row](sprint_links.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
