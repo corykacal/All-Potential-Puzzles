@@ -214,6 +214,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | When do extra positions first save ticks at minimum width? | [Thirteen labels](detent_width.md) require 111 ticks at six positions and 97 at seven. | [Certificates](../lab/test_detent_width.py) <!-- claims detent_width detent_scale --> |
 | Why can clearing two catches require 201 presses? | [Long Clasp](flat_puzzle.md) gives a scalable indexed mechanism and a sharp six-catch contact tradeoff. | [Solver checks](../lab/test_flat_puzzle.py) <!-- claims flat_puzzle flat_contacts --> |
 | Can we replace hundreds of comparisons with two fixed ones? | [One housing](merger_slots.md) handles both four-station menus at their minimum adjustable counts. | [Graph recovery](../lab/test_merger_slots.py) <!-- claims merger_slots component_slots --> |
+| What changes when we remove the trial names? | [Counting dial positions](flat_packing.md) gives exact results at fixed counts and an obstruction from several paths between stations. | [Checks](../lab/test_flat_packing.py) <!-- claims flat_binary flat_fixed flat_paths flat_batches --> |
 
 ## What can we make with changing budgets?
 
