@@ -1,5 +1,7 @@
 # Physical puzzle research index
 
+We study which rules force a behavior and whether a physical mechanism preserves it. For **[THEORY](../CONTRIBUTING.md#theory)**, use the [model contract](model_contract.md) to state a testable claim. For **[PROCEDURAL](../CONTRIBUTING.md#procedural)**, use the [inventory](manifestations.md) to find a rule to implement or a generator to test. The [Crossgrain example](../CONTRIBUTING.md#follow-one-example) connects a paper to both kinds of work.
+
 Pick one note. Each gives the assumptions behind its claims. For a narrower lookup, run `rg -n '^## ' filename.md` here, then read the matching section. Use `rg -il 'term' -g '*.md'` for filenames only.
 
 From the project root, try `python -B lab/catalog.py ring_swap --related` to find the relevant lines in the papers and adjacent claims. Search multiple words to require all of them. Run `python -B lab/catalog.py --check` to validate the catalog and local paper links.
@@ -70,6 +72,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Why must some hidden controls move while visible ones pause? | [Auxiliary sliders](face_fibers.md) |
 | What changes if a puzzle has a maximum number of active controls? | [Sharp occupancy bound](face_capacity.md) |
 | Can one clamped handle switch between 36, 648 and 684 shortest solutions? | [Exchange](exchange.md) · [Motion program](../lab/exchange.py) |
+| Which shortest solutions differ only by local reordering? | [Triangle test for strategies](face_swaps.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
