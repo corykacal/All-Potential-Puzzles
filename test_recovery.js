@@ -1,16 +1,17 @@
 // node test_recovery.js — can a shuffled, single-colour kit be set up again?
-// Inspect the same float32 triangles exported to STL. No part names, recipes,
-// assembly transforms or saved solutions. This is not an impact or wear test.
+// Inspect the same float32 triangles exported to STL. Sliders also uses the
+// challenge grids. No part names, colors, saved poses or solutions.
+// This is not an impact or wear test.
 "use strict";
 const assert=require("node:assert/strict");
-for (const name of ["geometry","lettering","engrave","labels","core","blocks","dials","fastener"])
+for (const name of ["geometry","lettering","engrave","labels","core","blocks","dials","fastener","sliders"])
   require("./docs/"+name+".js");
 const G=PuzzleGeometry;
 function near(x,y) {
   assert.ok(Math.abs(x-y)<.005,x+" differs from "+y);
 }
-function inventory(...args) {
-  const bag=PuzzleLab.generate(...args).plate.map(({v,f})=>{
+function shuffled(plate) {
+  const bag=plate.map(({v,f})=>{
     const {lo}=G.bounds(v);
     return {v:v.map(p=>G.sub(p,lo)),f};
   });
@@ -20,6 +21,53 @@ function inventory(...args) {
     [bag[j],bag[n-1]]=[bag[n-1],bag[j]];
   }
   return bag;
+}
+const inventory=(...args)=>shuffled(PuzzleLab.generate(...args).plate);
+
+// Use the sheet for the lanes. Only the grip is unique. Equal-length plain
+// bars can be exchanged, even when their printed colors or labels differ.
+function recoverSliders(bag,[start,goal]) {
+  const n=start.split("\n").length;
+  const items=bag.map(({v})=>({v,size:G.bounds(v).size}));
+  const trays=items.filter(({size:[w,h]})=>Math.abs(w-h)<.01);
+  assert.equal(trays.length,1);
+  const [{v,size:[w,,z]}]=trays, pitch=(w-5.2)/n;
+  const bars=items.filter(item=>item!==trays[0]);
+  const depth=Math.min(...bars.map(a=>a.size[2]));
+  const heights=bars.filter(a=>a.size[2]>depth+.01);
+  assert.equal(heights.length,1);
+  near(heights[0].size[2],depth+2);
+  const lengths=bars.map(({size:[x,y]})=>{
+    const count=1+Math.round(Math.abs(x-y)/pitch);
+    near(Math.abs(x-y),(count-1)*pitch);
+    assert.ok(count>=2 && count<=4);
+    return count;
+  });
+  const groups=new Map();
+  const grid=start.replaceAll("\n","");
+  assert.equal(grid.length,n*n);
+  for (const [i,ch] of [...grid].entries()) if (ch!==".") {
+    if (!groups.has(ch)) groups.set(ch,[]);
+    groups.get(ch).push(i);
+  }
+  assert.deepEqual(lengths.sort(),[...groups.values()].map(g=>g.length).sort());
+  for (const cells of groups.values()) {
+    const step=cells[1]-cells[0];
+    assert.ok(step===n || step===1 && Math.floor(cells[0]/n)===Math.floor(cells.at(-1)/n));
+    assert.ok(cells.every((j,i)=>j===cells[0]+i*step));
+  }
+  // Two wide V cuts intersect at the start grip. Three shallow ones on
+  // the right identify the finish on the same row.
+  const [a,b]=groups.get("A");
+  assert.equal(b,a+1);
+  near(heights[0].size[0]-heights[0].size[1],pitch);
+  const row=Math.floor(a/n), left=2.6+(a%n+1)*pitch, y=w-2.6-(row+.5)*pitch;
+  const dent=(x,y,d)=>v.some(([u,t,h])=>Math.abs(x-u)<.001 &&
+    Math.abs(y-t)<.001 && Math.abs(z-d-h)<.001);
+  assert.ok(dent(left,w,1.4) && dent(0,y,1.4));
+  for (const d of [-.28,0,.28]) assert.ok(dent(w,y+d*pitch,1.2));
+  const target=[...goal.replaceAll("\n","")].flatMap((c,i)=>c==="A"?[i]:[]);
+  assert.deepEqual(target,[(row+1)*n-2,(row+1)*n-1]);
 }
 
 // Read the actual recesses with the underside turned toward the reader.
@@ -233,6 +281,10 @@ function recoverDials(bag) {
   assert.deepEqual(orders.sort((a,b)=>a-b),G.range(discs.length).map(i=>i+1));
 }
 
+for (const level of [0,1,2,3]) {
+  const {plate,diagrams}=PuzzleLab.generate("sliders",level,1,42,{},level%2?"name":"none");
+  recoverSliders(shuffled(plate),diagrams);
+}
 for (const level of [1,3]) {
   recoverBlocks(inventory("blocks",level,1,42));
   recoverDials(inventory("dials",level,1,42));
@@ -240,4 +292,4 @@ for (const level of [1,3]) {
 recoverBlocks(inventory("blocks",3,1,42,{assembly:"Custom box"}));
 recoverBlocks(inventory("blocks",3,2,997,{assembly:"Custom box",count:12,width:10,depth:7,height:4},"specs"));
 recoverDials(inventory("dials",3,0,997,{discs:6,levels:13,pairs:1},"specs"));
-console.log("Shuffled Interlocks targets and Dials reset cues verified on exported geometry.");
+console.log("Shuffled Sliders with setup grids, Interlocks targets and Dials reset cues verified.");

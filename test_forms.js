@@ -79,32 +79,20 @@ function footprint(part,p,gap) {
     (h-.5-Math.floor(i/w))*p-gap/2])),w);
 }
 
-// Recover the shapes on the actual floor by probing each side of every
-// cell. Join cells only across unmarked seams. Symbols inside cells don't
-// count as edges. Ignore blank areas such as the empty corner square.
-function readTray(tray,n,p,guide) {
-  const cuts=plane(tray,guide.floorZ), half=n*p/2, center=tray.size[0]/2;
-  const lines=G.range(n*n).map(i=>{
-    const x=center-half+(i%n+.5)*p,y=center+half-(Math.floor(i/n)+.5)*p;
-    const d=p/2-2.5*guide.pitch;
-    return [[-1,0],[1,0],[0,1],[0,-1]].map(([a,b])=>
-      [-.25,.25].every(t=>covered(cuts,[x+a*d+b*t*p,y+b*d+a*t*p])));
+// The challenge sheet supplies placement. Read its accessible grids without
+// the preview colors. A dot marks bare floor, except for the fixed center
+// tile in Breakwater. Equal footprints can be exchanged after a spill.
+function readGrid(text,n,water) {
+  const lines=text.split("\n"), groups=new Map();
+  assert.equal(lines.length,n);
+  assert.ok(lines.every(row=>[...row].length===n));
+  [...lines.join("")].forEach((c,i)=>{
+    if (c==="." && !water) return;
+    if (!groups.has(c)) groups.set(c,[]);
+    groups.get(c).push(i);
   });
-  const seen=new Set(), groups=[];
-  for (let i=0;i<lines.length;i++) {
-    if (seen.has(i)) continue;
-    const group=[i];
-    let marked=true;
-    seen.add(i);
-    for (const j of group) for (const [k,delta] of [-1,1,-n,n].entries()) {
-      if (lines[j][k]) continue;
-      const q=j+delta;
-      if (!lines[q] || (k<2 && Math.floor(q/n)!==Math.floor(j/n)) || lines[q][k^1]) marked=false;
-      else if (!seen.has(q)) { seen.add(q); group.push(q); }
-    }
-    if (marked) groups.push(group);
-  }
-  return groups;
+  if (water) assert.deepEqual(groups.get("."),[(n*n-1)/2]);
+  return [...groups.values()];
 }
 
 function dominoes(board,n) {
@@ -115,7 +103,7 @@ function dominoes(board,n) {
   });
   return groups;
 }
-function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},layout},n,p) {
+function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},layout,diagrams},n,p) {
   const {gap,depth}=params;
   function take(test) {
     const matches=parts.filter(test);
@@ -124,13 +112,22 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
   }
   const tray=take(a=>near(a.size[0],n*p+5.2));
   const lid=["gate","lid"].includes(form)?take(a=>a.size[0]>tray.size[0]):null;
-  assert.equal(tray.size[1]>tray.size[0]+1,form!=="corners");
+  assert.equal(guide,undefined,"Placement belongs on the challenge sheet");
+  assert.ok(near(tray.size[1],tray.size[0]),"Unexpected tray extension");
+  const floor=plane(tray,params.floor??2.4);
+  const area=floor.reduce((sum,t)=>sum+cross(...t)/2,0);
+  // Allow for the four 0.25 mm internal fillets and float32 rounding.
+  assert.ok(Math.abs(area-(n*p)**2)<.15,"Playing surface has an unexpected recess");
+  assert.equal(diagrams.length,2);
+  const [start,goal]=diagrams.map(text=>readGrid(text,n,family==="breakwater"));
   const mask=m=>G.range(n*n).filter(j=>Math.floor(m/2**j)%2);
-  let groups, outlines;
+  let targets=start;
   if (family==="ferry") {
-    groups=layout.packing.map(mask);
-    outlines=groups;
-    if (form!=="corners") {
+    const packing=layout.packing.map(mask);
+    if (form==="corners") {
+      assert.deepEqual(positions(start),positions(packing));
+      assert.ok(!start.flat().includes(0) && !goal.flat().includes(n*n-1));
+    } else {
       const key=take(a=>a.holes===1 && footprint(a,p,gap)===shape(mask(layout.start),n));
       const height=depth+(form==="gate"?recipeChecker.thickness+1.6:0);
       assert.ok(near(key.size[2],height));
@@ -139,11 +136,19 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
         assert.ok(slider.v.some(v=>near(v[2],depth+.2)),"Missing grip grooves");
       }
       parts.push(key);
-      groups=[mask(layout.start),...groups];
-      outlines=params.kit==="Generated"?groups:[groups[0]];
+      const keyStart=mask(layout.start);
+      assert.deepEqual(positions(goal),positions([mask(layout.goal)]));
+      if (params.kit==="Generated") {
+        assert.deepEqual(positions(start),positions([keyStart,...packing]));
+      } else {
+        // A research challenge deliberately leaves the packing to the player.
+        assert.deepEqual(positions(start),positions([keyStart]));
+        targets=[...start,...packing];
+      }
     }
   } else {
-    groups=outlines=dominoes(layout.start,n);
+    assert.deepEqual(positions(start),positions(dominoes(layout.start,n)));
+    assert.deepEqual(positions(goal),positions(dominoes(layout.goal,n)));
     const center=take(a=>near(a.size[0],p-gap) && near(a.size[1],p-gap));
     if (form==="switches") {
       const ring=plane(center,center.size[2]);
@@ -155,6 +160,17 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
         assert.ok(!covered(cap,[tile.size[0]/2,tile.size[1]/2]));
       }
     } else {
+      if (form==="lid") {
+        // The locating ring is a groove, never an obstacle to the puck.
+        // It needs no extra aperture in the checker lid.
+        assert.ok(near(center.size[2],3.6));
+        const top=plane(center,3.6), groove=plane(center,2.9), mid=(p-gap)/2;
+        for (const t of G.range(16).map(i=>i*G.tau/16)) {
+          const at=r=>[mid+r*p*Math.cos(t),mid+r*p*Math.sin(t)];
+          assert.ok(covered(top,at(.18)) && covered(top,at(.39)));
+          assert.ok(!covered(top,at(.28)) && covered(groove,at(.28)));
+        }
+      }
       const diameter=p*(1.8-params.post/100);
       const puck=take(a=>near(a.size[0],diameter) && near(a.size[1],diameter));
       assert.ok(near(puck.size[2],4.8));
@@ -175,9 +191,7 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
     }
     parts.push(center);
   }
-  assert.deepEqual(parts.map(a=>footprint(a,p,gap)).sort(),groups.map(g=>shape(g,n)).sort());
-  const actual=readTray(tray,n,p,guide);
-  assert.deepEqual(positions(actual),positions(outlines),form+" reset map");
+  assert.deepEqual(parts.map(a=>footprint(a,p,gap)).sort(),targets.map(g=>shape(g,n)).sort());
   return lid;
 }
 
@@ -272,7 +286,7 @@ function checkLid(r,lid) {
   const inside=Math.min(...rim.map(([x,y])=>Math.max(Math.abs(x-lid.size[0]/2),Math.abs(y-lid.size[1]/2))));
   assert.ok(near(inside,r.parts[0].size[0]/2+checker.play));
   assert.ok(near(lid.size[2],checker.thickness+checker.drop));
-  assert.ok(checker.seatZ-checker.drop>2.4,"Lip intersects guide panel");
+  assert.ok(checker.seatZ-checker.drop>0,"Lid extends below the tray");
   assert.ok(r.parts[checker.index].invert);
   const deck=plane(lid,0).map(t=>t.map(([x,y])=>[x-lid.size[0]/2,lid.size[1]/2-y]));
   function blocked({parts}) {
@@ -290,8 +304,9 @@ function checkLid(r,lid) {
 }
 for (const form of ["corners","grips","gate","posts","switches","lid"]) {
   const family=["corners","grips","gate"].includes(form)?"ferry":"breakwater";
-  for (const level of ["grips","gate"].includes(form)?[1,3]:[1]) {
-    const r=PuzzleLab.generate(family,level,1,42,{},"name",form);
+  const cases=["grips","gate"].includes(form)?[[1,{}],[3,{}],[1,{kit:"Generated"}]]:[[1,{}]];
+  for (const [level,params] of cases) {
+    const r=PuzzleLab.generate(family,level,1,42,params,"name",form);
     assert.equal(r.recipe.form,form);
     const n=r.layout.side||r.layout.n||5, p=r.recipe.params.pitch;
     const lid=roles(inventory(r),r,n,p);
