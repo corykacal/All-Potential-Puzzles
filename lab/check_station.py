@@ -13,6 +13,21 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'SurfaceCore': ('succ_valid', 'succ_ne', 'prev_valid', 'prev_succ', 'succ_prev',
+                    'succ_injective', 'no_reverse', 'aligned', 'sheet_valid', 'sheet_mod',
+                    'sheet_succ', 'sheet_prev', 'lift_edge', 'extend_edge', 'joint_cell',
+                    'joint_inside', 'exact_supports', 'corners', 'distinct', 'private_low',
+                    'private_diagonal', 'cell_inclusion', 'pair_sub', 'triple_sub',
+                    'two_steps', 'down_work', 'work_private', 'cut_one', 'work_done',
+                    'done_strips', 'all_indices', 'band_collapse', 'parabola',
+                    'strict_gap', 'gap_zero', 'raw_exact', 'summand', 'centre_pos',
+                    'sum_nil', 'cost_zero', 'mass_zero', 'saturation_iff', 'survives',
+                    'across', 'around', 'no_orientation', 'chord', 'centroid_gap',
+                    'small_gap', 'tile_gap', 'dot_scaled', 'vertex_test', 'linear',
+                    'weighted_test', 'geometric_core', 'cell_test', 'same_cell',
+                    'other_diagonal', 'shared_edge', 'intersection', 'test_sum',
+                    'vertex_nonneg', 'combine_nonneg', 'both_tests', 'separate',
+                    'x_separate', 'transverse'),
     'CornerBlock': ('neg_add', 'axes', 'neg_le', 'majority', 'attempt', 'paid_le',
                     'next_le', 'next_neg', 'failed', 'charged', 'earliest', 'odd_block',
                     'run_append', 'same_axis', 'compress', 'stop_law', 'still_below',
