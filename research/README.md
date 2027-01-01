@@ -254,6 +254,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How small can the integer charges in the graph template be? | [Exact scale](axis_graph.md#smaller-integer-charges) · [Lean](../proofs/AxisGraph.lean) |
 | Can a single travel limit add disconnected cycles? | [Vertex births](axis_births.md) · [Constructor](../lab/axis_births.py) |
 | What survives errors in the walls and moving piece? | [Two clearance tests](stable_audit.md) · [Tests](../lab/test_stable_audit.py) |
+| Which nonbinary flat menus need only rank many orders? | [Matroids and rotating orders](ternary_orders.md) · [Solver](../lab/ternary_orders.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
