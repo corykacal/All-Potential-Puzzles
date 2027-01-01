@@ -2,7 +2,8 @@
 (() => {
   "use strict";
   const {engines,colors,random}=PuzzleLab, G=PuzzleGeometry;
-  const box=[4,4,2], stride=[1,4,16], labels="ABCDEFGH";
+  const box=[4,4,2], stride=[1,4,16], labels="ABCDEFGHIJKL";
+  const palette=[...colors,"#967049","#57bccc","#be4970","#b3ae41"];
   const bits=mask=>G.range(32).filter(i=>mask&(1<<i));
   const coords=i=>[i&3,(i>>2)&3,i>>4];
 
@@ -79,20 +80,26 @@
       sizes[s]=1+sizes[s&(s-1)];
       for (const ahead of blocking) ahead[s]=ahead[s&-s]|ahead[s&(s-1)];
     }
+    // Only visit groups reachable by a clear split. The full subset
+    // search takes O(3^n) in the worst case, so cap the kit at 12 pieces.
     const plans=[];
-    for (let u=1;u<=full;u++) {
+    function plan(u) {
+      if (plans[u]) return plans[u];
       const best={cost:Infinity,steps:[],options:0,plans:0};
       plans[u]=best;
-      if (!(u&(u-1))) { best.cost=0; best.plans=1; continue; }
+      if (!(u&(u-1))) { best.cost=0; best.plans=1; return best; }
       for (let s=(u-1)&u;s;s=(s-1)&u) {
         const t=u^s;
-        const cost=Math.max(plans[s].cost,plans[t].cost,Math.min(sizes[s],sizes[t]));
-        if (!Number.isFinite(cost)) continue;
+        const small=Math.min(sizes[s],sizes[t]);
+        if (small>best.cost) continue;
         for (let d=0;d<3;d++) {
           if (blocking[d][s]&t) continue;
+          const left=plan(s), right=plan(t);
+          const cost=Math.max(left.cost,right.cost,small);
+          if (!Number.isFinite(cost)) continue;
           if (cost<best.cost) {
             best.cost=cost;
-            best.steps=[...plans[s].steps,...plans[t].steps,[s,t,d]];
+            best.steps=[...left.steps,...right.steps,[s,t,d]];
             best.options=0;
             best.plans=0;
           }
@@ -100,12 +107,13 @@
             best.options++;
             // Each split fixes an axis and two independently assembled
             // groups. Reordering independent joins is the same plan.
-            best.plans+=plans[s].plans*plans[t].plans;
+            best.plans+=left.plans*right.plans;
           }
         }
       }
+      return best;
     }
-    return plans[full];
+    return plan(full);
   }
   // Adjacent cubes hide two unit faces. A tree of eight cubes exposes 34.
   function exposed(mask) {
@@ -139,13 +147,23 @@
   // prefix and high suffix. Each comb's strips overlap at the back edge
   // from layer to layer, keeping each piece face-connected.
   function partition(dims,count,rng) {
-    const d=rng(2), [w,h,zmax]=[dims[d],dims[1-d],dims[2]];
+    let d=rng(2);
+    if (2*dims[1-d]<count && dims[d]>dims[1-d]) d=1-d;
+    const [w,h,zmax]=[dims[d],dims[1-d],dims[2]];
     const first=Math.floor(count/2), pieces=G.range(count).map(()=>[]);
     const widths=G.range(h*zmax).map(()=>1+rng(w-1));
     const split=1+rng(w-2);
     widths[0]=split;
     widths[h]=split+1;
-    function borders(n) {
+    function strips(n,offset) {
+      // If there are more strips than rows, stack two bands that slide
+      // apart vertically after the combs separate. Each band then needs
+      // at most three rows, even in a twelve-piece kit.
+      if (n>h) {
+        const middle=Math.floor(zmax/2), half=Math.floor(n/2);
+        const bottom=strips(half,offset), top=strips(n-half,offset+half);
+        return z=>z<middle?bottom(z):top(z-middle);
+      }
       const cuts=G.range(n+1).map(i=>Math.floor(i*h/n));
       return z=>{
         const prev=cuts.slice();
@@ -153,10 +171,10 @@
           const k=cuts[i]+rng(3)-1;
           if (k>cuts[i-1] && k<cuts[i+1] && (!z || (k>prev[i-1] && k<prev[i+1]))) cuts[i]=k;
         }
-        return cuts;
+        return G.range(h).map(y=>offset+cuts.findIndex(t=>t>y)-1);
       };
     }
-    const lower=borders(first), upper=borders(count-first);
+    const lower=strips(first,0), upper=strips(count-first,first);
     const owners=new Map(), seams=[];
     // Moving one tooth changes two volumes without disturbing the outer
     // faces. This avoids a kit of identical copies even for two pieces.
@@ -165,9 +183,16 @@
     for (let z=0;z<zmax;z++) {
       const a=lower(z),b=upper(z);
       for (let y=0;y<h;y++) {
-        const low=a.findIndex(t=>t>y)-1, high=first+b.findIndex(t=>t>y)-1;
+        const low=a[y], high=b[y];
+        let edge=widths[z*h+y];
+        // Even a strip spanning just one row in a single layer needs
+        // two cubes. The opposite strip always has room since w >= 4.
+        if (zmax<4 && count>2*h) {
+          if (low!==a[y-1] && low!==a[y+1]) edge=Math.max(edge,2);
+          if (high!==b[y-1] && high!==b[y+1]) edge=Math.min(edge,w-2);
+        }
         for (let x=0;x<w;x++) {
-          const id=x<widths[z*h+y]?low:high, k=x+16*y+256*z;
+          const id=x<edge?low:high, k=x+16*y+256*z;
           owners.set(k,id);
           if (y && id===owners.get(k-16)+1 && id!==first) seams.push(k);
         }
@@ -231,13 +256,14 @@
   }
   function customBox({width,depth,height,count},level,seed) {
     const dims=[width,depth,height], rng=random(seed);
-    const choices=G.range(9).map(()=>{
+    // Expert searches twice as many packings for a harder group split.
+    const choices=G.range(level===3?18:9).map(()=>{
       const pieces=partition(dims,count,rng);
       return {dims,pieces,answer:solveBox(dims,pieces)};
     });
     // Greater required groups and fewer initial splits rate harder.
     choices.sort((a,b)=>a.answer.cost-b.answer.cost || b.answer.options-a.answer.options);
-    return choices[level*4];
+    return level===3?choices.at(-1):choices[level*4];
   }
 
   function layers(pieces,[w,h,n]) {
@@ -280,8 +306,8 @@
   const referenceCover=G.range(4).map(piece=>
     Array.from(reference).reduce((mask,ch,i)=>Number(ch)===piece?mask|(1<<i):mask,0));
   const classes=["Many openings","Few openings","Pair required","False Twin","Custom box"];
-  const boxFields=[["width","Width (cells)",4,8],["depth","Depth (cells)",4,8],
-    ["height","Height (cells)",2,6],["count","Piece count",2,8]];
+  const boxFields=[["count","Piece count",2,labels.length],
+    ["width","Width (cells)",4,10],["depth","Depth (cells)",4,10],["height","Height (cells)",2,8]];
   const complexity=["Any","24–30 faces","32 faces","34 faces"];
   const planFilter=["Any","Fewest","Most"];
   const surfaceClass=shape=>complexity[shape.faces<=30?1:shape.faces===32?2:3];
@@ -335,8 +361,9 @@
     fields:[["assembly","Assembly",classes],["surface","Exposed faces",complexity],
       ["plans","Assembly plans",planFilter],...boxFields],
     printFields:[["pitch","Cube width (mm)",8,24,0.5],["gap","Part gap (mm)",0.2,1,0.05]],
-    defaults:(level,size)=>({assembly:classes[level],surface:"Any",plans:"Any",
-      width:5,depth:5,height:3,count:5,pitch:[10,14,19][size],gap:0.4}),
+    defaults:(level,size)=>({assembly:classes[level===3?4:level],surface:"Any",plans:"Any",
+      ...(level===3?{width:8,depth:8,height:5,count:10}:{width:5,depth:5,height:3,count:5}),
+      pitch:[10,14,22][size],gap:0.4}),
     build(params,level,seed) {
       const {pitch,gap}=params;
       const custom=params.assembly===classes[4];
@@ -351,7 +378,7 @@
         const pose=invert?cells.map(([x,y,z])=>[x,dims[1]-1-y,dims[2]-1-z]):cells;
         const occupied=new Set(pose.map(p=>p.join()));
         if (pose.some(([x,y,z])=>z && !occupied.has([x,y,z-1].join()))) support=true;
-        return G.part(labels[i],G.blocks(pose,pitch,gap),colors[i],center,0,invert);
+        return G.part(labels[i],G.blocks(pose,pitch,gap),palette[i],center,0,invert);
       });
       const common={parts,metric:[answer.options,answer.options===1?"first split":"first splits"],
         print:(custom?"Print one of each piece. Match the letters to the layer diagrams. ":"Print all four copies or print one four times. Keep their handedness. ")+

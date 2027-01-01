@@ -101,9 +101,96 @@
     if (!path) throw Error("The search reached its state limit. Reduce the disc count or turn pairs.");
     return path;
   }
-  function design({profile,discs,pairs,levels,minimum=7,maximum=runLimit,samples=24},level,seed) {
+  function sampler(discs,pairs,levels,seed,nested=false) {
+    const pick=random(seed);
+    const pool=nested?null:profiles(levels,pairs);
+    return ()=>G.range(discs).map(i=>{
+      const ticks=[0];
+      // Preserve the original draw order for one to three turn pairs.
+      // Denser tracks distribute spare ticks over 30-degree turns, leaving
+      // at least three ticks across the seam for the exit and notch bank.
+      if (pairs<=3) {
+        for (let n=0;n<2*pairs;n++)
+          ticks.push(ticks.at(-1)+2+pick(Math.floor(10/pairs)-1));
+      } else {
+        const spans=G.range(2*pairs).map(()=>2);
+        for (let spare=pick(22-4*pairs);spare;spare--) spans[pick(spans.length)]++;
+        for (const span of spans) ticks.push(ticks.at(-1)+span);
+      }
+      if (nested) return {ticks,levels:[0,...G.range(pairs).flatMap(()=>[levels-i-1,i+1]),levels]};
+      return {ticks,levels:pool(i,pick)};
+    });
+  }
+  // Count edges per radial band without searching the joint graph.
+  // A solution must cross each band at least as often as every disc.
+  // A shortest walk repeats no edge, and the joint edges in that band
+  // are precisely the Cartesian product of the individual crossings.
+  function limits({profile,discs,pairs,levels,minimum,maximum,samples},level,seed) {
+    if (profile==="Research 57" || !Number.isInteger(discs) || discs<2 || discs>6) return {};
+    if (profile==="Nested") {
+      let maxPairs=5;
+      while ((2*maxPairs+1)**discs>runLimit) maxPairs--;
+      return {pairs:{min:1,max:maxPairs},levels:{min:2*discs+1,max:13}};
+    }
+    if (![pairs,levels,samples].every(Number.isInteger) ||
+        pairs<1 || pairs>5 || levels<5 || levels>13 || samples<1 || samples>96) return {};
+    const draw=sampler(discs,pairs,levels,seed);
+    let low=Infinity, high=0;
+    const sum=a=>a.reduce((s,x)=>s+x,0);
+    for (let j=0;j<samples;j++) {
+      const peak=Array(levels).fill(1), product=peak.slice();
+      for (const {levels:turns} of draw()) {
+        const counts=Array(levels).fill(1);
+        // Each descending run adds a crossing each way to its bands.
+        for (let i=1;i<turns.length-1;i+=2)
+          for (let h=turns[i+1];h<turns[i];h++) counts[h]+=2;
+        for (let h=0;h<levels;h++) {
+          peak[h]=Math.max(peak[h],counts[h]);
+          product[h]*=counts[h];
+        }
+      }
+      low=Math.min(low,sum(peak));
+      high=Math.max(high,sum(product));
+    }
+    // Distinct profiles cannot all move strictly forward in the minimum
+    // possible single-disc length. Every detour adds two crossings.
+    low=Math.max(low,levels+2*pairs+2);
+    high=Math.min(high,runLimit-levels%2);
+    const clamp=x=>Math.min(high,Math.max(low,x));
+    const from=Number.isInteger(minimum)?clamp(minimum):low;
+    const to=Number.isInteger(maximum)?clamp(maximum):high;
+    return {minimum:{min:low,max:to-(to-low)%2},
+      maximum:{min:from+(from-low)%2,max:high}};
+  }
+  // Store only the most recent search. Changing the difficulty ranking,
+  // crossing range or print settings does not change the sampled graphs.
+  let lastBatch;
+  function batch({discs,pairs,levels,samples=24},seed) {
+    const key=[discs,pairs,levels,samples,seed].join();
+    if (lastBatch?.key===key) return lastBatch;
+    const draw=sampler(discs,pairs,levels,seed), candidates=[];
+    let budget=batchLimit;
+    for (let sample=0;sample<samples && budget>0;sample++) {
+      const tracks=draw();
+      const {path,states}=search(tracks,Math.min(budget,stateLimit));
+      budget-=states;
+      if (path) candidates.push({tracks,path});
+    }
+    const counts=[...new Set(candidates.map(({path})=>path.length-1))].sort((a,b)=>a-b);
+    lastBatch={key,candidates,counts};
+    return lastBatch;
+  }
+  function distances(params,level,seed) {
+    const {profile,discs,pairs,levels,samples=24}=params;
+    if (profile!=="Generated" || ![discs,pairs,levels,samples,seed].every(Number.isInteger) ||
+        discs<2 || discs>6 || pairs<1 || pairs>5 || levels<5 || levels>13 ||
+        samples<1 || samples>96 || seed<0 || seed>999999) return [];
+    return batch(params,seed).counts.filter(n=>n<=runLimit);
+  }
+  function design(params,level,seed) {
+    const {profile,discs,pairs,levels,minimum=7,maximum=runLimit,samples=24}=params;
     if (profile==="Research 57") return {tracks:reference,path:solve(reference)};
-    const nested=profile==="Nested", pick=random(seed);
+    const nested=profile==="Nested";
     if (nested && levels<2*discs+1) throw Error("Nested tracks need at least "+(2*discs+1)+" levels for "+discs+" discs.");
     // In the nested construction every layer multiplies the number of
     // radial runs by its pass count. Reject excessive walkthroughs early.
@@ -111,40 +198,17 @@
     if (nested && runs>runLimit)
       throw Error("This nested stack needs "+runs+" radial runs. The walkthrough limit is "+runLimit+". Reduce discs or turn pairs.");
     if (!nested && minimum>maximum) throw Error("Minimum crossings must be no greater than maximum crossings.");
-    const pool=nested?null:profiles(levels,pairs);
-    const candidates=[];
-    let budget=batchLimit;
-    for (let sample=0;sample<(nested?1:samples) && budget>0;sample++) {
-      const tracks=G.range(discs).map(i=>{
-        const ticks=[0];
-        // Preserve the original draw order for one to three turn pairs.
-        // Denser tracks distribute spare ticks over 30-degree turns, leaving
-        // at least three ticks across the seam for the exit and notch bank.
-        if (pairs<=3) {
-          for (let n=0;n<2*pairs;n++)
-            ticks.push(ticks.at(-1)+2+pick(Math.floor(10/pairs)-1));
-        } else {
-          const spans=G.range(2*pairs).map(()=>2);
-          for (let spare=pick(22-4*pairs);spare;spare--) spans[pick(spans.length)]++;
-          for (const span of spans) ticks.push(ticks.at(-1)+span);
-        }
-        if (nested) return {ticks,levels:[0,...G.range(pairs).flatMap(()=>[levels-i-1,i+1]),levels]};
-        return {ticks,levels:pool(i,pick)};
-      });
-      if (nested) {
-        const path=solve(tracks);
-        const crossings=2*(runs-1)/(passes-1)+(levels-2*discs)*runs;
-        if (path.length-1!==crossings) throw Error("Nested track verification failed.");
-        return {tracks,path};
-      }
-      const {path,states}=search(tracks,Math.min(budget,stateLimit));
-      budget-=states;
-      if (path) candidates.push({tracks,path});
+    if (nested) {
+      const tracks=sampler(discs,pairs,levels,seed,true)();
+      const path=solve(tracks);
+      const crossings=2*(runs-1)/(passes-1)+(levels-2*discs)*runs;
+      if (path.length-1!==crossings) throw Error("Nested track verification failed.");
+      return {tracks,path};
     }
+    const {candidates,counts}=batch(params,seed);
     if (!candidates.length) throw Error("No track search finished within the state limit. Try fewer discs or turn pairs, or another seed.");
     const matches=candidates.filter(({path})=>path.length-1>=minimum && path.length-1<=maximum);
     if (!matches.length) {
-      const counts=[...new Set(candidates.map(({path})=>path.length-1))].sort((a,b)=>a-b);
       throw Error("No sampled solution fits the crossing range. This batch found "+counts.join(", ")+". Change the range, sample count or seed.");
     }
     return {...choose(matches,level,seed,a=>a.path.length),
@@ -305,7 +369,7 @@
       runs:turns.length,walkthrough,startText,winText};
   }
   engines.dials={
-    title:"Dials", subtitle:"Synchronized tracks", solve,
+    title:"Dials", subtitle:"Synchronized tracks", solve, limits, distances,
     // The Research Kit converts these tracks to sliding cards. Preserve
     // that hardware's original limits on its combined field list.
     get fields() {
@@ -326,9 +390,15 @@
       if (profile==="Research 57") return ["discs","pairs","levels",...filters];
       return profile==="Nested"?filters:[];
     },
-    defaults:(level,size)=>({profile:"Generated",discs:level?3:2,pairs:level+1,levels:5,
-      minimum:7,maximum:runLimit,samples:24,
-      pitch:[6,6.8,8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2}),
+    defaults(level,size) {
+      // Five passes per nested disc force 625 radial runs and 937
+      // crossings. The seed still varies the angles of the four tracks.
+      const expert=level===3;
+      const layout=expert?{profile:"Nested",discs:4,pairs:2,levels:9}:
+        {profile:"Generated",discs:level?3:2,pairs:level+1,levels:5};
+      return {...layout,minimum:7,maximum:runLimit,samples:24,
+        pitch:[6,6.8,expert?9:8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2};
+    },
     build(params,level,seed) {
       const {tracks,path,notice=""}=design(params,level,seed);
       const {profile,pitch,thickness,diameter,gap,play}=params;

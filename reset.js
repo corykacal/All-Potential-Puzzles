@@ -20,6 +20,14 @@
         cells[i]=c==="h"?cells[i-1]:c==="v"?cells[i-n]:i+1;
       cx=cy=n/2;
       marker=(x,y)=>Math.hypot(x,y)<=0.30;
+    } else if (recipe.form==="corners") {
+      layout.packing.forEach((mask,i)=>{
+        for (let j=0;j<cells.length;j++) if (Math.floor(mask/2**j)%2) cells[j]=i+1;
+      });
+      // A hollow diamond marks departure. The three nested chevrons on
+      // the final square appear when the vacancy reaches that corner.
+      cx=cy=.5;
+      marker=(x,y)=>Math.abs(x)+Math.abs(y)<=.34;
     } else if (family==="ferry") {
       // Generated trays may cover 49 cells, beyond JS bitwise precision.
       // Research kits challenge the player to find a viable packing. Mark
@@ -49,6 +57,12 @@
       owner(x-d,y+d)===id && owner(x+d,y+d)===id;
     const rows=[], step=1/unit;
     function symbol(x,y) {
+      if (recipe.form==="corners") {
+        const a=x-n+1,b=y-n+1;
+        if (Math.max(Math.abs(a),Math.abs(b))<.31)
+          return [-.28,-.08,.12].some(h=>Math.abs(Math.max(a,b)-h-.14)<step*.72 && Math.min(a,b)>=h-.12);
+        return marker(x,y) && Math.abs(x)+Math.abs(y)>.34-2*step;
+      }
       if (Math.abs(x)>0.7 || Math.abs(y)>0.5) return false;
       // Short shaft and tooth outside the circular bow of Ferry's key.
       if (family==="ferry" && x>=-0.1 && x<0.56 &&

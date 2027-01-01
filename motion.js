@@ -64,12 +64,14 @@
     const [a,b]=pair.map(i=>before[i]);
     const cx=(a.center[0]+b.center[0])/2, cy=(a.center[1]+b.center[1])/2;
     const top=a.center[2]+a.size[2]/2;
-    // Park the small puck on the larger one until both dominoes are seated.
-    const puck=before.at(-2), large=before.at(-1);
-    const rest=large.center.slice();
-    rest[2]+=(large.size[2]+puck.size[2])/2;
-    const away=Math.min(1,Math.min(t,1-t)/.25);
-    parts[parts.length-2]={...puck,center:carry(puck.center,rest,top+puck.size[2]+3,away,.28)};
+    const index=before.findIndex(p=>p.name==="Small puck");
+    if (index>=0) {
+      const puck=before[index], large=before[index+1];
+      const rest=large?large.center.slice():[before[0].size[0]/2+puck.size[0],0,0];
+      rest[2]+=((large?.size[2]||0)+puck.size[2])/2;
+      const away=Math.min(1,Math.min(t,1-t)/.25);
+      parts[index]={...puck,center:carry(puck.center,rest,top+puck.size[2]+3,away,.28)};
+    }
 
     const lift=ease(Math.min(t,1-t),.25,.37)*(a.size[2]+3);
     const u=ease(t,.37,.63), angle=-Math.PI/2*u;
@@ -93,8 +95,9 @@
     const before=walkthrough[step-1].parts;
     if (t<=0) return before;
     if (recipe.family==="dials") return dials(before,after,t);
+    if (recipe.family==="relay") return RelayMotion.pose(result,step,t);
     if (recipe.family==="breakwater") return breakwater(before,after,t);
-    if (recipe.family==="ferry" && (step===1 || step===walkthrough.length-1))
+    if (recipe.family==="ferry" && recipe.form!=="corners" && (step===1 || step===walkthrough.length-1))
       return ferry(before,after,t);
     return before.map((a,i)=>slide(a,after[i],ease(t)));
   }

@@ -59,7 +59,7 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
   background:#10326c url("workshop-header.png") center/cover no-repeat;
   border:1px solid;border-color:#293448 white white #293448;
 }
-#families{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0}
+#families{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0}
 #families button{justify-content:flex-start;gap:12px;padding:10px 15px;text-align:left}
 #families button[aria-pressed=true]{box-shadow:inset 4px 0 var(--gold),inset 0 1px #0e2c69}
 #families svg{width:35px;height:35px;flex:none;stroke:none;filter:drop-shadow(1px 1px #1c385033)}
@@ -100,7 +100,12 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 #scene:active{cursor:grabbing}
 .viewbar{margin:0 12px 10px}
 .hint{font-size:12px;color:#425772;pointer-events:none}
-#extras{gap:3px}
+#extras{gap:3px;flex-wrap:wrap;justify-content:center}
+#forms{margin:0 0 12px}
+#versions button{flex-direction:column;gap:4px;padding:7px 1px;font-size:12px}
+#versions svg{width:27px;height:27px;filter:drop-shadow(1px 1px #1c385033)}
+#versions button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold),inset 1px 1px #9baec9}
+#formHint{margin-top:7px}
 #extras button{font-size:12px;min-height:31px;padding:6px 10px}
 #wait{position:absolute;inset:0;display:grid;place-items:center;background:#eff5f9ef;color:var(--blue);font-weight:700;z-index:2;text-align:center;padding:20px}
 #walk{padding:11px 14px;background:var(--glass);border:1px solid;border-color:#a4b2be white white #a4b2be;margin-top:4px}
@@ -121,6 +126,8 @@ aside>.line:first-child{margin:0 calc(4px - var(--pad))}
 #defaults{min-height:27px;padding:3px 10px;font:600 13px/1.25 Tahoma,sans-serif}
 #mode{margin-top:13px;gap:3px}
 .options,.switch{gap:5px}
+#designInfo{margin-top:6px;gap:5px}
+#pieceCount{flex:none;font-size:12px;padding:5px;min-height:28px;color:var(--blue)}
 .options button,.switch button{flex:1;padding:8px 5px}
 .options button[aria-pressed=true]{background:#d1e3f7;color:#0b2d67;border-color:#526c90 #fff #fff #526c90;box-shadow:inset 1px 1px #9baec9}
 :is(#mode,#level,#size) button:disabled,aside :is(input,select):disabled{
@@ -153,7 +160,9 @@ select{cursor:pointer;white-space:nowrap;text-overflow:ellipsis}
 #printReset+small{margin-top:7px}
 #fields,#printFields{margin:10px 0 7px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 :is(#fields,#printFields) label{align-self:end;min-width:0}
-:is(#fields,#printFields) label:has(select){grid-column:1/-1}
+#fields label.wide{grid-column:1/-1}
+#rangeNote:empty{display:none}
+#rangeNote{margin:7px 0;color:#214e76}
 small,.note{font-size:12px;line-height:1.5;color:var(--quiet);display:block}
 .export,details{border-top:1px solid #a6b1bd;box-shadow:inset 0 1px #fff}
 .export{margin-top:16px;padding-top:14px}
@@ -209,7 +218,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #stats div{padding-block:6px}
   #walk{padding-block:9px}
 }
-@media(max-width:1100px){
+@media(max-width:1190px){
   #families button{padding-inline:9px;gap:8px}
   #families svg{width:29px}
   #families span{font-size:11px}
@@ -219,7 +228,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #stats strong{font-size:16px}
   .workbench{gap:12px}
 }
-@media(max-width:900px){
+@media(max-width:1010px){
   body{padding-top:7px}
   .workbench{display:flex;flex-direction:column;align-items:stretch}
   #families{gap:5px;margin:10px 0}
@@ -241,7 +250,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   .brand svg{width:18px}
   .head .tools>*{font-size:12px;min-height:29px;padding:4px 6px}
   .head .tools svg{display:none}
-  #families{margin:7px 0;gap:3px}
+  #families{margin:7px 0;gap:3px;grid-template-columns:repeat(3,minmax(0,1fr))}
   #families button{padding:6px 0;gap:2px}
   #families button[aria-pressed=true]{box-shadow:inset 0 -3px var(--gold)}
   #families strong{font-size:clamp(9px,2.75vw,13px)}

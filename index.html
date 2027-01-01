@@ -16,12 +16,24 @@
   <script defer src="labels.js"></script>
   <script defer src="motion.js"></script>
   <script defer src="core.js"></script>
+  <script defer src="options.js"></script>
   <script defer src="ferry.js"></script>
+  <script defer src="corners.js"></script>
+  <script defer src="cargo.js"></script>
+  <script defer src="gates.js"></script>
+  <script defer src="harbor.js"></script>
+  <script defer src="switches.js"></script>
+  <script defer src="forms.js"></script>
+  <script defer src="form-icons.js"></script>
   <script defer src="sliders.js"></script>
   <script defer src="dials.js"></script>
   <script defer src="fastener.js"></script>
   <script defer src="breakwater.js"></script>
   <script defer src="blocks.js"></script>
+  <script defer src="wire.js"></script>
+  <script defer src="relay-motion.js"></script>
+  <script defer src="relay-token.js"></script>
+  <script defer src="relay.js"></script>
   <script defer src="three-mf.js"></script>
   <script defer src="viewer.js"></script>
   <script defer src="player.js"></script>
@@ -67,7 +79,7 @@
         <div class="viewbar">
           <span class="hint">Drag to rotate · Scroll to zoom</span>
           <div id="extras" role="group" aria-label="Part views">
-            <button data-val="guide" hidden>Empty tray</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
+            <button data-val="guide" hidden>Empty tray</button><button data-val="fit" hidden>Check fit</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
           </div>
         </div>
         <div id="wait" role="status">Building your puzzle…</div>
@@ -86,23 +98,29 @@
     </section>
     <aside>
       <div class="line"><h2>Design</h2><button id="defaults" class="text">Reset</button></div>
-      <div id="mode" class="switch" role="group" aria-label="Mode"><button data-val="basic">Basic</button><button data-val="expert">Expert</button></div>
+      <section id="forms" hidden aria-label="Physical design">
+        <div class="options" id="versions" role="group" aria-label="Physical version"></div>
+        <small id="formHint"></small>
+      </section>
+      <div id="mode" class="switch" role="group" aria-label="Mode"><button data-val="basic">Basic</button><button data-val="expert">Expert controls</button></div>
       <div class="label" id="levelLabel">Difficulty</div>
       <div id="level" class="options" role="group" aria-labelledby="levelLabel">
-        <button data-val="0">Easy</button><button data-val="1">Medium</button><button data-val="2">Hard</button>
+        <button data-val="0">Easy</button><button data-val="1">Medium</button><button data-val="2">Hard</button><button data-val="3">Expert</button>
       </div>
+      <div class="line" id="designInfo"><small id="presetInfo"></small><button class="text" id="pieceCount" hidden>Change pieces</button></div>
       <div class="label" id="sizeLabel">Print size</div>
       <div id="size" class="options" role="group" aria-labelledby="sizeLabel">
         <button data-val="0">Small</button><button data-val="1">Medium</button><button data-val="2">Large</button>
       </div>
       <div class="seed">
-        <label>Seed<input id="seed" type="number" min="0" max="999999" value="42" inputmode="numeric"></label>
+        <label>Seed<input id="seed" type="number" min="0" max="999999" value="42" inputmode="numeric" required></label>
         <button id="shuffle"><svg><use href="#dice"/></svg>New puzzle</button>
       </div>
       <div id="expert" hidden>
         <div class="line"><h3>Puzzle generation</h3><button class="text" id="resetGeneration">Reset</button></div>
         <small id="algorithmNote"></small>
         <div id="fields"></div>
+        <small id="rangeNote" aria-live="polite"></small>
       </div>
       <details id="printSettings">
         <summary>3D print settings</summary>
@@ -140,7 +158,7 @@
     </section>
   </div>
 </main>
-<footer class="wrap"><span>Difficulty reflects the solver’s results. Human difficulty can vary.</span>
+<footer class="wrap"><span>Difficulty sets a starting design. Actual moves and human difficulty vary by seed.</span>
   <a href="https://github.com/corykacal/All-Potential-Puzzles/tree/main/docs">Open source · MIT ↗</a>
 </footer>
 <div id="toast" role="status" hidden></div>

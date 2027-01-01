@@ -45,6 +45,7 @@
     const target=parts[index], [w,h]=target.size;
     const usable=family==="dials"?56:w-7;
     const brand="ALL POTENTIAL PUZZLES", lines=[title];
+    if (recipe.form) lines.push(PuzzleForms.forms[family][recipe.form][0].toUpperCase());
     if (usable>=raster(brand)[0].length*.45) lines.push(brand);
     else lines.push("ALL POTENTIAL","PUZZLES");
     if (family==="blocks") {
@@ -53,21 +54,24 @@
     } else if (family==="sliders") {
       lines.push("SLIDE LENGTHWISE","GRIP TO 3 CUTS","NO LIFT OR TURN");
     } else if (family==="dials") {
-      lines.push("1 NOTCH ON TOP","TURN / SLIDE PIN OUT","DO NOT LIFT");
+      lines.push("1 NOTCH ON TOP","FIRST BEND CW","MATCH INNER ENDS","PIN OUT / NO LIFT");
+    } else if (recipe.form==="corners") {
+      lines.push("SLIDE THE GAP","1 CUT TO 3 CUTS","NO LIFT OR TURN");
     } else if (family==="ferry") {
-      lines.push("LIFT KEY ONLY","SLIDE ONE CELL","NO TURN OR LIFT","REFIT KEY AT GOAL");
+      lines.push("LIFT KEY ONLY","SLIDE ONE CELL","REFIT KEY AT GOAL");
     } else if (family==="breakwater") {
-      lines.push("SMALL PUCK AT CENTER","TURN 2×2 PAIRS","KEEP AN EXIT OPEN");
+      lines.push(recipe.form==="switches"?"RING AT CENTER":recipe.form==="harbor"?"BOAT AT CENTER":"PUCK AT CENTER",
+        "TURN 2×2 PAIRS","KEEP AN EXIT OPEN");
       if (params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
-      lines.push("LARGE PUCK IS A TEST");
+      if (!recipe.form) lines.push("LARGE PUCK IS A TEST");
     }
     if (mark==="specs") {
-      lines.push("SEED "+seed,["EASY","MEDIUM","HARD"][level]+" / "+["S","M","L"][size],
+      lines.push("SEED "+seed,["EASY","MEDIUM","HARD","EXPERT"][level]+" / "+["S","M","L"][size],
         "P"+params.pitch+" G"+params.gap);
     }
     const rows=bitmap(lines);
     const pitch=Math.min(.65,Math.floor(100*Math.min(usable/rows[0].length,
-      (family==="dials"?36:h-7)/rows.length))/100);
+      (family==="dials"?40:h-7)/rows.length))/100);
     if (pitch<.44) throw Error("The base is too small for legible text. Increase puzzle size.");
     const labeled=engraveBottom(target,rows,pitch,.6);
     parts[index]=labeled;

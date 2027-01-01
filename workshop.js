@@ -12,12 +12,15 @@
     breakwater:'<g fill="#478895">'+[5,18,31].flatMap(x=>[5,18,31].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.6"/>')).join("")+'</g><circle cx="18" cy="18" r="7" fill="#eaa541"/>',
     blocks:'<path d="M18 1 34 9 18 17 2 9Z" fill="#eeae45"/><path d="M2 11 17 19V35L2 27Z" fill="#299d8c"/><path d="M19 19 34 11V27L19 35Z" fill="#5585ae"/><path stroke="white" stroke-width="2" d="m10 5 16 9v9l-8 4-8-4v8"/>'
   };
-  let family="ferry", level=1, size=1, expert=false, view="start", result;
+  let family="ferry", form="corners", level=1, size=1, expert=false, view="start", result;
+  const currentEngine=()=>PuzzleForms.engine(family,form);
+  const physical=()=>PuzzleForms.forms[family]?.[form];
   let timer, toastTimer;
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
     b.dataset.val=id;
-    b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+icons[id]+'</svg><div><strong>'+e.title+'</strong><span>'+e.subtitle+'</span></div>';
+    const subtitle=id==="ferry"?"Move the gap":e.subtitle;
+    b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+(icons[id]||globalThis.formIcons?.[id]||"")+'</svg><div><strong>'+e.title+'</strong><span>'+subtitle+'</span></div>';
     $("families").append(b);
   }
   function toast(message) {
@@ -34,61 +37,96 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    relay:"Free the split ring. Medium and seed 42 recreate Relay. Hard gives Switchback. Rail spacing scales both parts together.",
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
     dials:"Try 2–6 discs. A crossing is one radial interval shared by every disc.",
-    blocks:"Choose Custom box to change the dimensions and piece count. The other designs use four identical shapes.",
+    blocks:"Custom box accepts 2–12 pieces. The four-copy designs use identical shapes.",
     breakwater:"Choose a board and target. Protected edges cannot be touched while open."
   };
-  function controls(host,definitions,values) {
-    host.replaceChildren();
-    for (const [key,label,min,max,step=1] of definitions) {
-      const wrap=document.createElement("label"); wrap.textContent=label;
-      const input=document.createElement(Array.isArray(min)?"select":"input");
-      if (Array.isArray(min)) for (const item of min) input.add(new Option(item,item));
-      else Object.assign(input,{type:"number",min,max,step});
-      input.name=key; input.value=values[key];
-      input.oninput=()=>{
-        if (family==="dials" && ["profile","discs"].includes(key)) prepareNested();
-        availability();schedule();
-      };
-      wrap.append(input); host.append(wrap);
+  // Update related choices in place, keeping keyboard focus on the selected control.
+  function controls(host,definitions,state) {
+    let next=host.firstElementChild;
+    for (const [key,label,from] of definitions) {
+      const values=state.options[key];
+      if (!values) continue;
+      let input=host.querySelector('[name="'+key+'"]');
+      if (!input) {
+        const wrap=document.createElement("label");
+        input=document.createElement("select");
+        wrap.append(document.createTextNode(label),input);
+        input.name=key;
+        input.oninput=()=>{
+          if (host.id==="fields") fields(preserve(key));
+          schedule(35);
+        };
+      }
+      const wrap=input.parentNode;
+      if (wrap!==next) host.insertBefore(wrap,next);
+      next=wrap.nextElementSibling;
+      wrap.className=Array.isArray(from)?"wide":"";
+      wrap.firstChild.textContent=key==="maximum" && family==="sliders"?"Maximum slides":label;
+      const signature=values.join("|");
+      if (signature!==input.dataset.allowed) {
+        input.replaceChildren(...values.map(x=>new Option(key==="maximum" && x===0?"No limit":key==="rank" && !x?"Use seed":x,x)));
+        input.dataset.allowed=signature;
+      }
+      input.dataset.numeric=String(!Array.isArray(from));
+      input.value=state.params[key];
+      input.disabled=values.length===1;
     }
+    while (next) {const after=next.nextElementSibling; next.remove();next=after;}
   }
   function read(id) {
-    return Object.fromEntries([...$(id).querySelectorAll("input,select")].filter(f=>!f.disabled).map(f=>
-      [f.name,f.type==="number"?f.valueAsNumber:f.value]));
+    return Object.fromEntries([...$(id).querySelectorAll("select")].map(f=>
+      [f.name,f.dataset.numeric==="true"?Number(f.value):f.value]));
   }
   function params() { return {...read("fields"),...read("printFields")}; }
-  function prepareNested() {
-    const field=id=>$("fields").querySelector('[name="'+id+'"]');
-    if (field("profile")?.value!=="Nested") return;
-    const n=field("discs").valueAsNumber;
-    if (!Number.isInteger(n) || n<2 || n>6) return;
-    const levels=field("levels"),pairs=field("pairs");
-    levels.value=Math.max(levels.valueAsNumber,2*n+1);
-    if ((2*pairs.valueAsNumber+1)**n>4096) pairs.value=1;
+  function preserve(changed) {
+    const p=params();
+    // A wide-open range stays open when a seed, board or kit changes.
+    // Keep narrower filters if the next batch can still satisfy them.
+    if (!["minimum","maximum"].includes(changed)) {
+      const lo=$("fields").querySelector('[name="minimum"]');
+      const hi=$("fields").querySelector('[name="maximum"]');
+      if (lo?.selectedIndex===0 && p.minimum>=currentEngine().defaults(level,size).minimum) delete p.minimum;
+      if (hi && hi.selectedIndex===hi.length-1) delete p.maximum;
+    }
+    return p;
   }
   function fields(values={}) {
-    const engine=engines[family], p={...engine.defaults(level,size),...values};
-    $("expert").hidden=!expert;
-    controls($("fields"),expert?engine.generationFields||engine.fields:[],p);
-    controls($("printFields"),engine.printFields,p);
-    availability();
-  }
-  function availability() {
-    const e=engines[family], p={...e.defaults(level,size),...params()};
-    const hidden=e.inactive?.(p)||[];
-    for (const f of $("fields").querySelectorAll("input,select")) {
-      f.disabled=f.parentNode.hidden=hidden.includes(f.name);
+    const engine=currentEngine();
+    $("forms").hidden=!physical();
+    if (physical()) {
+      if ($("versions").dataset.family!==family) {
+        $("versions").dataset.family=family;
+        $("versions").replaceChildren(...Object.entries(PuzzleForms.forms[family]).map(([id,[title]])=>{
+          const b=document.createElement("button");
+          b.dataset.val=id;
+          if (globalThis.formIcons) b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+formIcons[id]+'</svg>';
+          b.append(title);
+          return b;
+        }));
+      }
+      mark("versions",form);
+      $("formHint").textContent=physical()[1];
     }
+    const state=PuzzleOptions.editor(engine,level,size,$("seed").valueAsNumber,values,expert);
+    $("expert").hidden=!expert;
+    controls($("fields"),state.generation,state);
+    controls($("printFields"),engine.printFields,state);
+    const p=state.params;
+    $("rangeNote").textContent=!state.options.minimum?"":
+      family==="breakwater" && parseInt(p.board,10)>7?"Flip limits depend on the board and exits. Some seeds cover a smaller range.":
+      "Only verified move counts are shown for these settings.";
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
-    $("seed").disabled=$("shuffle").disabled=fixed;
+    $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && p.rank>0);
     for (const b of $("level").children) b.disabled=fixed;
     $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
+      form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
       p.profile==="Nested"?"Nested tracks need at least two intervals per disc plus one. The walkthrough supports up to 4,096 radial runs.":
       p.kit==="Generated"?"Use 4–7 cells per side and 4–11 sliders plus the key. The solution starts from the pictured packing.":
-      p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–8 pieces. Custom pieces can differ in shape.":notes[family];
+      p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–12 pieces. Custom pieces can differ in shape.":notes[family];
   }
   function refresh() {
     mark("families",family); mark("level",level); mark("size",size);
@@ -100,12 +138,15 @@
     $("wait").hidden=!value;
     $("wait").textContent="Building your puzzle…";
   }
-  function schedule(delay=180) {
+  function schedule(delay=180,seedChanged=false) {
     player.stop();
     $("walk").hidden=true;
     clearTimeout(timer); refresh(); busy(true); $("error").hidden=true;
     timer=setTimeout(()=>{
-      try { show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value)); }
+      try {
+        if (seedChanged && expert) fields(preserve());
+        show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value,form));
+      }
       catch (e) {
         $("error").textContent=e.message; $("error").hidden=false;
         $("wait").textContent="Adjust the design settings to generate a model.";
@@ -116,14 +157,24 @@
   }
   function preset() { fields(); schedule(30); }
   group("families",id=>{
-    family=id; view="start"; viewer.reset(); preset();
+    family=id; form=Object.keys(PuzzleForms.forms[id]||{})[0];
+    view="start"; viewer.reset(); preset();
+  });
+  group("versions",id=>{
+    const shared=form!=="corners" && id!=="corners"?params():read("printFields");
+    form=id;
+    view="start"; viewer.reset(); fields(shared);schedule(30);
   });
   group("level",v=>{
-    const prev=params(), defaults=engines[family].defaults(level,size);
     level=Number(v);
-    for (const key of Object.keys(prev)) if (prev[key]===defaults[key]) delete prev[key];
-    fields(prev);schedule(30);
+    const print=read("printFields"); delete print.pitch;
+    fields(print);schedule(30);
   });
+  $("pieceCount").onclick=()=>{
+    expert=true;
+    fields({...params(),assembly:"Custom box"});
+    schedule(30); $("fields").querySelector('[name="count"]').focus();
+  };
   group("size",v=>{
     const prev=params(); delete prev.pitch;
     size=Number(v); fields(prev); schedule(30);
@@ -143,8 +194,21 @@
   }
   group("views",changeView);
   group("extras",changeView);
-  $("seed").oninput=()=>schedule();
-  $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);schedule(20);};
+  function changeSeed(delay) {
+    const input=$("seed");
+    if (!Number.isFinite(input.valueAsNumber)) {
+      clearTimeout(timer); busy(true); $("wait").textContent="Enter a seed from 0 to 999999.";
+      return;
+    }
+    const seed=Math.min(999999,Math.max(0,Math.round(input.valueAsNumber)));
+    if (seed!==input.valueAsNumber) input.value=seed;
+    schedule(delay,true);
+  }
+  $("seed").oninput=()=>changeSeed(220);
+  $("seed").onblur=()=>{
+    if (!$("seed").value) { $("seed").value=result?.recipe.seed??42;changeSeed(20); }
+  };
+  $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);changeSeed(20);};
   $("defaults").onclick=()=>{level=1; size=1; $("seed").value=42; $("labelChoice").value="name";preset();};
   $("top").onclick=()=>viewer.top();
   $("resetView").onclick=()=>viewer.reset();
@@ -158,21 +222,39 @@
       [p.center[0]*.25,p.center[1]*.25,i===0?0:span*(p.name.includes("puck")?.43:.17)];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
   }
+  let fitAnimation;
+  function checkFit() {
+    const {index,center}=result.checker, lid=result.parts[index];
+    const board=result.walkthrough.at(-1).parts.filter(p=>p.name!=="Small puck").map(p=>G.assemble(p));
+    const height=Math.max(...board.map(p=>p.size[2]))+6;
+    const raised=z=>G.assemble({...lid,center:[center[0],center[1],center[2]+z]});
+    const frame=PuzzleViewer.measure([...board,raised(height)].flatMap(p=>p.v));
+    const start=performance.now(), still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function lower(now) {
+      const t=still?1:Math.min(1,(now-start)/1300);
+      viewer.set([...board,raised(height*(1-t*t*(3-2*t)))],frame);
+      if (t<1) fitAnimation=requestAnimationFrame(lower);
+    }
+    lower(start);
+  }
   function render() {
     if (!result) return;
+    cancelAnimationFrame(fitAnimation);
     player.stop();
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
     $("walkControls").hidden=view!=="solve";
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
+      fit:form==="gate"?"The tall key passes through the opening and the lid rests flat.":"Set the puck aside. Every post should pass through a hole as the lid settles.",
       guide:result.setupText+" Gold highlights the recessed marks.",
       label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
       plate:"Print the selected parts at 100% in millimeters. The flat faces rest on the bed.",
       exploded:"The pieces are spaced apart for inspection. Choose Start state for setup."};
     $("instruction").textContent=descriptions[view];
+    if (view==="fit") { checkFit(); return; }
     const meshes=view==="plate"?selection():view==="guide"?[G.assemble(result.parts[0])]:
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
-      view==="exploded"?(family==="blocks"?result.plate:result.parts.map(exploded)):
+      view==="exploded"?(family==="blocks" || family==="relay"?result.plate:result.parts.map(exploded)):
       frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);
   }
@@ -185,21 +267,31 @@
     const whole=$("parts").value==="-1", s=whole?result.extent:selection()[0].size;
     $("dimensions").textContent=displaySize(s)+" mm";
     $("download").querySelector("span").textContent="Download "+$("format").value;
-    $("exportNote").textContent=whole?"Parts are spaced for printing. If the plate is too large, choose an individual part above.":"One part, flat on the bed. Choose Full plate for the whole kit.";
+    const largest=result.parts.reduce((a,b)=>Math.max(...a.size.slice(0,2))>=Math.max(...b.size.slice(0,2))?a:b);
+    $("exportNote").textContent=whole?largest.name+" needs "+displaySize(largest.size.slice(0,2))+" mm. Choose individual parts if the plate is too large.":"One part, flat on the bed. Choose Full plate for the whole kit.";
   }
   $("parts").onchange=()=>{changeView("plate");exportInfo();};
   $("format").onchange=exportInfo;
   function show(r) {
     result=r;
+    const l=r.layout;
+    $("pieceCount").hidden=family!=="blocks";
+    $("presetInfo").textContent=family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
+      family==="relay"?l.model.rails+" rails · "+l.model.sectors+" sectors · "+l.route.length+" crossings":
+      family==="dials"?l.tracks.length+" discs · "+l.tracks[0].levels.at(-1)+" intervals":
+      family==="sliders"?l.side+" × "+l.side+" · "+l.bars.length+" bars":
+      family==="breakwater"?l.n+" × "+l.n+" · "+((l.n*l.n-1)/2)+" dominoes":
+      (l.side||5)+" × "+(l.side||5)+" · "+l.packing.length+(form==="corners"?" tiles · 1 gap":" sliders + key");
     const {guide,engraving}=r.recipe;
     document.querySelector('[data-val="guide"]').hidden=!guide;
+    document.querySelector('[data-val="fit"]').hidden=!r.checker;
     if (engraving) {
       PuzzleViewer.highlight(r.parts[r.labelIndex],([,y,z])=>z===engraving.depth ||
         (guide && (y<guide.back?z===guide.floorZ:guide.panel && Math.abs(z-guide.panel.z)<1e-5)));
     }
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const name=engines[family].title;
-    $("caption").textContent=name+"  ·  3D preview";
+    $("caption").textContent=name+"  ·  "+(physical()?.[0]||"3D preview");
     document.querySelector(".instructions").hidden=false;
     $("playTitle").textContent="How to play "+name;
     $("rules").textContent=r.rules; $("print").textContent=r.print;
@@ -209,7 +301,8 @@
     $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
-    const box=G.bounds(r.parts.map(p=>G.assemble(p)).flatMap(p=>p.v)).size;
+    const assembled=family==="blocks"?r.parts:r.walkthrough[0].parts;
+    const box=G.bounds(assembled.flatMap(p=>G.assemble(p).v)).size;
     for (const [value,label] of [r.metric,r.secondary,[r.parts.length,"printable parts"],
       [displaySize(box.slice(0,2)),"assembled (mm)"]]) {
       const d=document.createElement("div"), a=document.createElement("strong"), b=document.createElement("span");
@@ -220,7 +313,7 @@
   function save(data,type,suffix) {
     const url=URL.createObjectURL(new Blob([data],{type}));
     const a=document.createElement("a");
-    a.href=url; a.download=family+"-"+result.recipe.seed+suffix;
+    a.href=url; a.download=family+"-"+(form?form+"-":"")+result.recipe.seed+suffix;
     document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
@@ -241,17 +334,20 @@
       "Print at 100% in millimeters. Physical fit untested."].join("\n\n");
     save(text,"text/plain;charset=utf-8","-guide.txt");
   };
-  function restore({version,family:id,level:l,size:s,seed,params:p,layout,mark="none"}) {
+  function restore({version,family:id,level:l,size:s,seed,params:p,layout,mark="none",form:versionId}) {
     if (version!==1 || !p || typeof p!=="object" || Array.isArray(p) ||
         typeof id!=="string" || ![l,s,seed].every(Number.isInteger)) throw Error("Choose a version 1 workshop recipe.");
-    const r=generate(id,l,s,seed,p,mark);
+    // Version 1 predates the corner-to-corner design. Its Ferry recipes use P.
+    const selected=versionId||(id==="ferry"?"freight":id==="breakwater"?"harbor":undefined);
+    const r=generate(id,l,s,seed,p,mark,selected);
     if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
       throw Error("The recipe layout differs from this generator version.");
     clearTimeout(timer);
     family=id;level=l;size=s;$("seed").value=seed;$("labelChoice").value=mark;
-    const defaults=engines[id].defaults(l,s);
-    expert=(engines[id].generationFields||engines[id].fields).some(([k])=>k in p && p[k]!==defaults[k]);
-    $("printSettings").open=engines[id].printFields.some(([k])=>k in p && p[k]!==defaults[k]);
+    form=selected;
+    const e=currentEngine(), defaults=e.defaults(l,s);
+    expert=(e.generationFields||e.fields).some(([k])=>k in p && p[k]!==defaults[k]);
+    $("printSettings").open=e.printFields.some(([k])=>k in p && p[k]!==defaults[k]);
     view="start";
     fields(p); viewer.reset(); show(r);
   }
@@ -267,12 +363,22 @@
   };
   $("copy").onclick=async()=>{
     const {version,family,level,size,seed,params,mark}=result.recipe;
-    const link=location.href.split("#")[0]+"#"+encodeURIComponent(JSON.stringify({version,family,level,size,seed,params,mark}));
+    const link=location.href.split("#")[0]+"#"+encodeURIComponent(JSON.stringify({version,family,level,size,seed,params,mark,form}));
     try { await navigator.clipboard.writeText(link); toast("Puzzle link copied"); }
     catch { window.prompt("Copy this puzzle link",link); }
   };
   function openLink() {
     if (location.hash) {
+      const name=location.hash.slice(1);
+      const id=Object.keys(PuzzleForms.forms).find(key=>Object.hasOwn(PuzzleForms.forms[key],name))||
+        (name==="interlocks-expert"?"blocks":name);
+      if (Object.hasOwn(engines,id)) {
+        family=id; level=name==="interlocks-expert"?3:1; size=1; view="start"; expert=false;
+        const choices=PuzzleForms.forms[id]||{};
+        form=Object.hasOwn(choices,name)?name:Object.keys(choices)[0];
+        $("seed").value=42;$("labelChoice").value="name";
+        viewer.reset();preset();return;
+      }
       try { restore(JSON.parse(decodeURIComponent(location.hash.slice(1))));return; }
       catch {toast("Could not open this link. Showing the current settings.");}
     }

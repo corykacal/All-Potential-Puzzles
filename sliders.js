@@ -156,19 +156,76 @@
       start[i]<=row && row<start[i]+length).length;
   }
 
-  // Keep one batch of solved layouts so filtering or resizing is inexpensive.
+  // For lengths > n/2, every vertical placement crosses A's row. Such a
+  // bar only fits behind A, one per column. Horizontals fit one per other
+  // row, and all cover the common columns [n-length, length-1]. If a
+  // blocker must occupy one of those columns, it takes at least two rows
+  // from the horizontal capacity when A reaches the goal.
+  function capacity(n,length,blocked) {
+    if (2*length<=n) return Infinity;
+    const behind=Math.min(n-4,n-2-blocked);
+    const common=length-Math.max(2,n-length); // blocker columns start at 2
+    return behind+n-1-(blocked>n-2-common?2:0);
+  }
+
+  // Project stale settings in field order, then bound each control with the
+  // other projected values fixed. No search or seed-dependent assumptions.
+  function limits(params) {
+    const clamp=(value,min,max)=>Number.isFinite(value)?Math.max(min,Math.min(max,Math.round(value))):min;
+    const n=clamp(params.side,4,9), cells=n*n-2;
+    const count=clamp(params.count,3,Math.min(26,Math.floor(cells/2)));
+    // Reserve A and its short blocker. Every other bar starts with two
+    // cells and consumes one or two extra cells if extended.
+    const extras=cells-2*count, slots=count-2;
+    const long=clamp(params.long,0,Math.min(20,slots,extras,capacity(n,3,1)));
+    const four=clamp(params.four,0,n===4?0:Math.min(14,slots-long,Math.floor((extras-long)/2),
+      capacity(n,3,1)-long,capacity(n,4,1)));
+    const tooTall=(n<8?four:0)+(n<6?long:0);
+    let fit=Math.min(n-2,count-1-tooTall);
+    while (fit>1 && (long+four>capacity(n,3,fit) || four>capacity(n,4,fit))) fit--;
+    const blocked=clamp(params.blocked,1,fit);
+
+    // A starts at least two steps from the rim and must cross every initial
+    // blocker column. A shortest path visits each non-goal tuple at most once.
+    // Counting all tuples, including collisions, gives a safe upper bound.
+    const shortest=blocked+Math.max(2,blocked);
+    const tuples=(n-2)*(n-1)**(count-long-four-1)*(n-2)**long*(n-3)**four;
+    const upper=Math.min(100,tuples);
+    // The legacy recipe minimum of 2 is equivalent to this lower bound.
+    const minimum=clamp(params.minimum,shortest,upper);
+    const maximum=params.maximum?clamp(params.maximum,minimum,upper):upper;
+    return {
+      side:{min:4,max:9},
+      count:{min:Math.max(3,2+long+four,1+blocked+tooTall),
+        max:Math.min(26,Math.floor((cells-long-2*four)/2))},
+      long:{min:0,max:Math.min(20,slots-four,extras-2*four,capacity(n,3,blocked)-four,
+        n<6?count-1-blocked-four:Infinity)},
+      four:{min:0,max:n===4?0:Math.min(14,slots-long,Math.floor((extras-long)/2),
+        capacity(n,3,blocked)-long,capacity(n,4,blocked),n<8?count-1-blocked-(n<6?long:0):Infinity)},
+      blocked:{min:1,max:Math.min(fit,Math.floor(maximum/2))},
+      minimum:{min:shortest,max:maximum},
+      maximum:{min:minimum,max:upper,allowZero:true}
+    };
+  }
+
+  function structuralError({side:n,count,long,four=0,blocked=1}) {
+    if (long+four>count-2) return "Leave two short bars for A and its first blocker.";
+    if (four && n===4) return "Choose at least five cells per side so four-cell bars can slide.";
+    if (2*count+long+2*four>n*n-2) return "Use fewer or shorter bars, or a larger board, to leave room to slide.";
+    if (blocked>Math.min(n-2,count-1)) return "Reduce the number of bars blocking A or increase the board and bar count.";
+    const fit=count-1-(n<8?four:0)-(n<6?long:0);
+    if (blocked>fit) return "Too few bars can clear A’s row. Use shorter bars or request fewer blockers.";
+    if (long+four>capacity(n,3,blocked) || four>capacity(n,4,blocked))
+      return "The long bars cannot fit around the blockers at the finish. Use fewer long bars or blockers.";
+  }
+
+  // Both the UI and the generator draw from this same bounded, seeded batch.
+  // Slide filters never affect sampling or require another solver pass.
   let last;
-  function select(params,level,seed) {
-    const {side:n,count,long,four=0,minimum,maximum=0,blocked=1}=params;
+  function batch(params,seed) {
+    const {side:n,count,long,four=0,blocked=1}=params;
     const large=wide(n,count), samples=large?48:160;
     const key=[n,count,long,four,large?blocked:1,seed].join();
-    if (long+four>count-2) throw Error("Leave two short bars for A and its first blocker.");
-    if (four && n===4) throw Error("Choose at least five cells per side so four-cell bars can slide.");
-    if (2*count+long+2*four>n*n-2) throw Error("Use fewer or shorter bars, or a larger board, to leave room to slide.");
-    if (blocked>Math.min(n-2,count-1)) throw Error("Reduce the number of bars blocking A or increase the board and bar count.");
-    const fit=count-1-(n<8?four:0)-(n<6?long:0);
-    if (blocked>fit) throw Error("Too few bars can clear A’s row. Use shorter bars or request fewer blockers.");
-    if (maximum && maximum<minimum) throw Error("Raise the maximum slides to at least the minimum or set it to 0 for no limit.");
     if (last?.key!==key) {
       const rand=random(seed), solved=[];
       for (let i=0;i<samples;i++) {
@@ -179,8 +236,22 @@
       }
       last={key,solved};
     }
-    const candidates=last.solved.filter(a=>a.blocked>=blocked && a.path.length>=minimum &&
-      (!maximum || a.path.length<=maximum));
+    return {samples,layouts:last.solved.filter(a=>a.blocked>=blocked)};
+  }
+  function distances(params,level,seed) {
+    const {side,count,long,four=0,blocked=1}=params;
+    if (![side,count,long,four,blocked,seed].every(Number.isInteger) ||
+        side<4 || side>9 || count<3 || count>26 || long<0 || long>20 ||
+        four<0 || four>14 || blocked<1 || blocked>7 || structuralError(params)) return [];
+    const {layouts}=batch(params,seed);
+    return [...new Set(layouts.map(a=>a.path.length))].sort((a,b)=>a-b);
+  }
+  function select(params,level,seed) {
+    const {minimum,maximum=0}=params, issue=structuralError(params);
+    if (issue) throw Error(issue);
+    if (maximum && maximum<minimum) throw Error("Raise the maximum slides to at least the minimum or set it to 0 for no limit.");
+    const {samples,layouts}=batch(params,seed);
+    const candidates=layouts.filter(a=>a.path.length>=minimum && (!maximum || a.path.length<=maximum));
     if (!candidates.length) throw Error("No verified match in "+samples+" samples. Try another seed, fewer bars or wider slide limits.");
     return choose(candidates,level,seed,a=>a.path.length);
   }
@@ -248,15 +319,18 @@
     return frames;
   }
   engines.sliders={
-    title:"Sliders", subtitle:"Clear a lane", solve,
+    title:"Sliders", subtitle:"Clear a lane", solve, limits, distances,
     fields:[["side","Board side (cells)",4,9],["count","Total bars",3,26],
       ["long","Three-cell bars",0,20],["four","Four-cell bars",0,14],
       ["blocked","Min bars blocking A",1,7],
       ["minimum","Minimum slides",2,100],["maximum","Max slides (0 = any)",0,100]],
     printFields:[["pitch","Cell width (mm)",12,26,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Bar height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
-    defaults:(level,size)=>({side:4+level,count:[4,7,11][level],long:[0,2,4][level],
-      four:0,blocked:1,minimum:2,maximum:0,pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
+    // On Expert every column ahead of A starts blocked. The large tray
+    // spans 216.7 mm including the rim at the largest preset pitch.
+    defaults:(level,size)=>({side:[4,5,6,9][level],count:[4,7,11,23][level],long:[0,2,4,1][level],
+      four:level===3?1:0,blocked:level===3?7:1,minimum:level===3?14:2,maximum:0,
+      pitch:[14,18,level===3?23.5:23][size],gap:0.5,depth:8,floor:2.4}),
     build(params,level,seed) {
       const {side:n,pitch:p,gap,depth:h,floor}=params;
       const {bars,start,path}=select(params,level,seed);

@@ -194,17 +194,56 @@
     }
   }
   let recent;
-  function generateKit(n,count,seed) {
-    const id=[n,count,seed].join();
+  function generateKit(n,count,seed,level) {
+    // The reference kit with one viable packing tops out at 16 slides.
+    // If the first Expert batch falls short, try up to three more batches.
+    const extend=level===3 && n===7 && count===9;
+    const id=[n,count,seed,extend].join();
     if (recent?.id===id) return recent.answers;
     const rand=PuzzleLab.random(seed), berths=placements("P",n);
     const goals=new Set(berths), answers=[];
-    for(let i=0;i<48;i++) {
+    for(let i=0;i<(extend?192:48);i++) {
+      if (i && i%48===0 && answers.some(a=>a.path.length>16)) break;
       const sample=tile(n,count,berths,rand,i%3);
       if(sample) routes(n,sample,goals,1200,answers);
     }
     recent={id,answers};
     return answers;
+  }
+  // Project the solver's actual routes into the four dependent controls.
+  // For a new kit or seed, repair a stale range first, then the two minimums.
+  // Keep 1 available as the neutral setting for each optional minimum.
+  function limits({kit,side,count,packing,minimum,maximum,minMovers,minNewSquares},level,seed) {
+    const generated=kit==="Generated";
+    if (generated && (![side,count,seed].every(Number.isInteger) ||
+        side<4 || side>7 || count<4 || count>11 || seed<0 || seed>999999)) return {};
+    const all=generated?generateKit(side,count,seed,level):catalog(kit);
+    const pool=generated || packing==="Any"?all:all.filter(a=>a.count===1);
+    if (!pool.length) return {};
+    function domain(numbers) {
+      const values=[...new Set(numbers)].sort((a,b)=>a-b);
+      return {min:values[0],max:values.at(-1),values};
+    }
+    const lengths=domain(pool.map(a=>a.path.length));
+    const lo=lengths.values.find(d=>d>=(minimum||1))??lengths.max;
+    const hi=Math.max(lo,lengths.values.filter(d=>d<=(maximum||40)).at(-1)??lo);
+    const between=a=>a.path.length>=lo && a.path.length<=hi;
+    const range=pool.filter(between);
+    const movers=Math.min(minMovers||1,Math.max(...range.map(a=>a.movers)));
+    const eligible=range.filter(a=>a.movers>=movers);
+    const squares=Math.min(minNewSquares||1,Math.max(...eligible.map(a=>a.newSquares)));
+    const slides=pool.filter(a=>a.movers>=movers && a.newSquares>=squares);
+    const allowed={
+      minimum:domain(slides.filter(a=>a.path.length<=hi).map(a=>a.path.length)),
+      maximum:domain(slides.filter(a=>a.path.length>=lo).map(a=>a.path.length)),
+      minMovers:domain([1,...range.filter(a=>a.newSquares>=squares).map(a=>a.movers)]),
+      minNewSquares:domain([1,...eligible.map(a=>a.newSquares)])
+    };
+    if (!generated) {
+      const unique=slides.some(a=>a.count===1 && between(a));
+      allowed.packing={values:unique?["One","Any"]:["Any"]};
+    }
+    return allowed;
   }
   const grid=(masks,labels,n=5)=>G.range(n).map(y=>G.range(n).map(x=>{
     const i=masks.findIndex(m=>Math.floor(m/2**(x+n*y))%2);
@@ -276,7 +315,7 @@
     return steps;
   }
   engines.ferry={
-    title:"Ferry", subtitle:"Pack & slide", catalog,
+    title:"Ferry", subtitle:"Pack & slide", catalog, limits,
     fields:[["kit","Piece set",[...Object.keys(kits),"Generated"]],
       ["side","Board side (cells)",4,7],["count","Sliders (without P)",4,11],
       ["packing","Viable packings",["One","Any"]],
@@ -286,15 +325,19 @@
     printFields:[["pitch","Cell width (mm)",12,30,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Piece height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
     inactive:({kit})=>kit==="Generated"?["packing"]:["side","count"],
-    defaults:(level,size)=>({kit:"Ferry",side:5,count:6,packing:"One",minimum:1,maximum:40,minMovers:1,minNewSquares:1,
-      pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
+    defaults(level,size) {
+      const expert=level===3;
+      return {kit:expert?"Generated":"Ferry",side:expert?7:5,count:expert?9:6,
+        packing:"One",minimum:1,maximum:40,minMovers:1,minNewSquares:1,
+        pitch:[14,18,expert?26:23][size],gap:0.5,depth:8,floor:2.4};
+    },
     build({kit,side=5,count=6,packing,minimum,maximum,minMovers=1,minNewSquares=1,pitch:p,gap,depth:h,floor},level,seed) {
       const generated=kit==="Generated", n=generated?side:5;
       const pieces="P"+(generated?"ABCDEFGHIJK".slice(0,count):kits[kit]);
       if (minimum>maximum) throw Error("Minimum slides cannot exceed maximum slides.");
       if (minMovers>maximum) throw Error("Allow at least one slide per distinct slider.");
       if (minMovers>=pieces.length) throw Error("This kit has only "+(pieces.length-1)+" sliders. Lower the distinct slider minimum.");
-      const pool=generated?generateKit(n,count,seed):catalog(kit);
+      const pool=generated?generateKit(n,count,seed,level):catalog(kit);
       const viable=pool.filter(a=>(generated || packing==="Any" || a.count===1) &&
         a.path.length>=minimum && a.path.length<=maximum &&
         a.movers>=minMovers && a.newSquares>=minNewSquares);

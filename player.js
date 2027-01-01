@@ -38,7 +38,8 @@
       if (this.family==="ferry") frames.push(this.steps[1].parts);
       if (["breakwater","ferry"].includes(this.family))
         frames.push(PuzzleMotion.pose(result,1,.5));
-      this.frame=PuzzleViewer.measure(frames.flatMap(parts=>parts.flatMap(p=>G.assemble(p).v)));
+      this.frame=this.family==="relay"?RelayMotion.frame(result):
+        PuzzleViewer.measure(frames.flatMap(parts=>parts.flatMap(p=>G.assemble(p).v)));
       $("timeline").max=this.last;
       this.seek(0);
     }
@@ -55,7 +56,7 @@
     duration(i) {
       if (this.family==="breakwater") return 2100;
       if (this.family==="blocks") return 1150;
-      if (this.family==="dials") return 1350;
+      if (this.family==="dials" || this.family==="relay") return 1350;
       if (this.family==="ferry" && (i===1 || i===this.last)) return 1500;
       return 680;
     }

@@ -297,15 +297,59 @@
     }
     throw Error("No reachable target matches the flip range and exit count. Widen the range or choose Any for target exits.");
   }
+  // Positive shortest distances from the supported double-exit starts.
+  // For 5 and 7 these are the union of the BFS layers in challenge() over
+  // every start, split by the number of exits at the destination.
+  const through=n=>G.range(n).map(i=>i+1);
+  const distances={
+    5:{Protected:[through(13),[4,6,8,12,14]],Free:[through(9),[4,6,8]]},
+    7:{Protected:[through(19),[...through(11),14]],Free:[through(17),through(12)]},
+    // Larger boards use upper bounds, not an assertion that every seed
+    // reaches every distance. These constants assume prepare() and forward().
+    // For each of the eight starts, write t for the nonnegative number of
+    // turns at each square (zero outside and at the center hole). The final
+    // occupancy of each domino edge equals its initial 0/1 plus t[a]-t[b]
+    // for the adjacent squares, ordered by their allowed flip signs. Require
+    // that value in [0,1], or exactly 1 on a selected final exit strip.
+    // A strip present at both ends cannot change: work inward from the rim
+    // using flipBound's recurrence. In Protected mode also set t=0 for
+    // squares touching its edge. Relax these difference constraints from
+    // the fixed zeros, sum the upper bounds and maximize over starts and
+    // single strips / strip pairs. Cap at the 80-flip sampling limit.
+    9:{Protected:[through(42),through(28)],Free:[through(42),through(33)]},
+    11:{Protected:[through(71),through(38)],Free:[through(78),through(52)]},
+    13:{Protected:[through(80),through(80)],Free:[through(80),through(80)]}
+  };
+  function limits({board,rule,targetExits,minimum,maximum}) {
+    // The reference has a fixed goal. Its three range controls are inactive.
+    if (board==="Turn the Tide") return {};
+    const bounds=distances[parseInt(board,10)]?.[rule];
+    if (!bounds) return {};
+    const [one,two]=bounds;
+    const values=targetExits==="One"?one:targetExits==="Two"?two:
+      [...new Set([...one,...two])].sort((a,b)=>a-b);
+    // Board, edge rule and exit count take priority over old numeric fields.
+    // Round inward over missing counts. For crossed limits keep the minimum.
+    const lo=values.find(d=>d>=(minimum||1))??values.at(-1);
+    const hi=Math.max(lo,values.filter(d=>d<=(maximum||80)).at(-1)??lo);
+    return {
+      minimum:{min:values[0],max:hi,values:values.filter(d=>d<=hi)},
+      maximum:{min:lo,max:values.at(-1),values:values.filter(d=>d>=lo)}
+    };
+  }
   engines.breakwater={
-    title:"Breakwater",subtitle:"Flip & escape",frame,flip,lesson,label,
+    title:"Breakwater",subtitle:"Flip & escape",frame,flip,lesson,label,limits,
     fields:[["board","Board",[...sides.map(n=>n+" × "+n),"Turn the Tide"]],["rule","Open sides",["Protected","Free"]],
       ["minimum","Minimum flips",1,80],["maximum","Maximum flips",1,80],["targetExits","Target exits",["Any","One","Two"]]],
     printFields:[["pitch","Cell width (mm)",14,28,0.5],["gap","Tile gap (mm)",0.25,0.6,0.05],
       ["post","Post width (% of cell)",45,70],["rise","Post height (mm)",7,16,0.5]],
     inactive:({board})=>board==="Turn the Tide"?["minimum","maximum","targetExits"]:[],
-    defaults:(level,size)=>({board:level===2?"7 × 7":"5 × 5",rule:"Protected",minimum:2,maximum:80,targetExits:"Any",
-      pitch:[15,20,24][size],gap:0.35,post:60,rise:10}),
+    defaults(level,size) {
+      const expert=level===3;
+      return {board:expert?"11 × 11":level===2?"7 × 7":"5 × 5",rule:"Protected",
+        minimum:2,maximum:expert?71:80,targetExits:expert?"One":"Any",
+        pitch:(expert?[14,17,26]:[15,20,24])[size],gap:0.35,post:60,rise:10};
+    },
     build({board,rule,minimum,maximum,targetExits="Any",pitch:p,gap,post,rise},level,seed) {
       const n=board==="Turn the Tide"?5:parseInt(board,10), k=(n-1)/2, guard=rule==="Protected";
       const {start,goal,path,reachable}=challenge(n,board==="Turn the Tide",guard,minimum,maximum,targetExits,level,seed);
