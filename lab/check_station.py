@@ -13,6 +13,12 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'UniversalPanel': ('Hom.inv', 'Hom.pow', 'Hom.word', 'word_append', 'Hom.power_iff', 'Hom.order_iff',
+                       'restrict_natural', 'global_tuple', 'Copies.identity', 'Copies.multiply',
+                       'Copies.natural', 'Copies.injective', 'Copies.power_iff', 'Copies.order_iff',
+                       'Copies.base_natural', 'Copies.word_coordinate', 'Copies.all_future',
+                       'Copies.base_agrees', 'Copies.word_agrees', 'Copies.common_assignment', 'inv_unit',
+                       'tagged', 'concatenated', 'product_word', 'common_words'),
     'FifthFlow': ('edge_estimate', 'sum_estimate', 'triple', 'circulation', 'balanced_part', 'amplitude',
                   'minimum_degree', 'mix', 'both_nonzero', 'incidence', 'excess_identity', 'flow_budget',
                   'excess', 'counts', 'order_five', 'tight_counts', 'tight_flows', 'local_equality',

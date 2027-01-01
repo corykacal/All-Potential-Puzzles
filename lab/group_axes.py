@@ -56,6 +56,13 @@ def _vertex_row(score, members, shared):
 
 
 def compile_group(n, relators, *, linear=False):
+    """All generators and relations present from the start."""
+    gen, ends, faces, support, _ = presentation_cells(n, relators, linear=linear)
+    model, caps, radii = stabilize(support, {(): support.limits([1]*len(support.groups))})
+    return Kit(gen, ends, faces, model, caps[()], radii)
+
+
+def presentation_cells(n, relators, *, linear=False):
     """Use regular cells with parallel edges and a private polygon in each disk."""
     if type(n) is not int or n < 0:
         raise ValueError('Expected a nonnegative generator count')
@@ -66,6 +73,7 @@ def compile_group(n, relators, *, linear=False):
     h = next(ids)
     faces = {h: (c, gen[0])}
     rings, disks = [], []
+    private = []
     groups = {e: [] for e in ends}
     for word in relators:
         walk = [c, c]  # a free out-and-back, used to cut the cyclic order
@@ -90,6 +98,7 @@ def compile_group(n, relators, *, linear=False):
         faces[center] = tuple(rim)
         rings.append(ring)
         disks.append((center, quad))
+        private.append(range(ring[0], center+1))
     corners = {f: {x for e in cycle for x in ends[e]} for f, cycle in faces.items()}
     members = {**ends, **corners}
 
@@ -141,8 +150,7 @@ def compile_group(n, relators, *, linear=False):
         rows.append(row)
 
     support = Solid(next(ids), tuple(rows))
-    model, caps, radii = stabilize(support, {(): support.limits([1]*len(rows))})
-    return Kit(gen, ends, faces, model, caps[()], radii)
+    return gen, ends, faces, support, tuple(private)
 
 
 if __name__ == '__main__':
