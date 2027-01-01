@@ -192,4 +192,118 @@ theorem Certificate.lower (cert : Certificate G s B A D)
   rw [p.length_eq,List.length_map] at size
   exact size
 
+/-- First-hit play on the reversible board. The Boolean records whether
+the walk uses at least one physical row in reverse. Forward and backward
+directions have the very same row parameter c. -/
+inductive Play (G : Board S) : S → Nat → Bool → Prop where
+  | stop {x} : G.goal x → Play G x 0 false
+  | go {x y c b reversed} : ¬ G.goal x → G.row x y c → Play G y b reversed →
+      Play G x (c+b) reversed
+  | back {x y c b reversed} : ¬ G.goal y → G.row x y c → Play G x b reversed →
+      Play G y (c+b) true
+
+def NoReverse (G : Board S) (s : S) (B : Nat) : Prop :=
+  ∀ b, Play G s b true → B < b
+
+theorem Finish.play (h : Finish G x xs b) : Play G x b false := by
+  induction h with
+  | stop g => exact .stop g
+  | step ng e _ ih => exact .go ng e ih
+
+/-- A directed prefix may end at a terminal but may never leave one. -/
+inductive Prefix (G : Board S) (s : S) : S → Nat → Prop where
+  | here : Prefix G s s 0
+  | extend {x y a c} : Prefix G s x a → ¬ G.goal x → G.row x y c →
+      Prefix G s y (a+c)
+
+theorem Prefix.before {reversed : Bool} (h : Prefix G s x a)
+    (tail : Play G x b reversed) : Play G s (a+b) reversed := by
+  induction h generalizing b with
+  | here => rw [Nat.zero_add]; exact tail
+  | extend _ ng e ih =>
+    rw [Nat.add_assoc]
+    exact ih (.go ng e tail)
+
+theorem reject_one (safe : NoReverse G s B)
+    (before : Prefix G s y a) (ng : ¬ G.goal y)
+    (row : G.row x y c) (tail : Finish G x xs b) :
+    B < a + c + b := by
+  rw [Nat.add_assoc]
+  exact safe _ (before.before (.back ng row tail.play))
+
+/-- Least witness below the cutoff, or the cutoff if none exists.
+Only inequalities below the board cap need actual witness plays. -/
+noncomputable def leastBelow (P : Nat → Prop) : Nat → Nat
+  | 0 => 0
+  | n+1 =>
+    open Classical in
+    if P (leastBelow P n) then leastBelow P n else n+1
+
+theorem least_spec (P : Nat → Prop) (n : Nat) :
+    leastBelow P n ≤ n ∧ (∀ k, P k → leastBelow P n ≤ k) ∧
+    (leastBelow P n < n → P (leastBelow P n)) := by
+  induction n with
+  | zero => exact ⟨Nat.le_refl _,fun _ _ => Nat.zero_le _,fun h => False.elim (Nat.lt_irrefl _ h)⟩
+  | succ n ih =>
+    rw [leastBelow]
+    split
+    · next hit => exact ⟨Nat.le_succ_of_le ih.1,ih.2.1,fun _ => hit⟩
+    · next miss =>
+        have eq : leastBelow P n = n :=
+          Nat.le_antisymm ih.1 (Nat.le_of_not_lt (fun h => miss (ih.2.2 h)))
+        refine ⟨Nat.le_refl _,?_,fun h => False.elim (Nat.lt_irrefl _ h)⟩
+        intro k pk
+        have le := ih.2.1 k pk
+        have ne : leastBelow P n ≠ k := by
+          intro e
+          exact miss (e.symm ▸ pk)
+        omega
+
+noncomputable def arrival (G : Board S) (s : S) (B : Nat) (x : S) :=
+  leastBelow (Prefix G s x) (B+1)
+
+noncomputable def remaining (G : Board S) (B : Nat) (x : S) :=
+  leastBelow (fun b => ∃ xs, Finish G x xs b) (B+1)
+
+/-- Any absence of cheap reverse plays gives the local price certificate.
+Disconnected vertices are assigned B+1 rather than an infinite distance. -/
+theorem derive (safe : NoReverse G s B) :
+    Certificate G s B (arrival G s B) (remaining G B) := by
+  have pre := fun x => least_spec (Prefix G s x) (B+1)
+  have post := fun x => least_spec (fun b => ∃ xs, Finish G x xs b) (B+1)
+  unfold arrival remaining
+  constructor
+  case initial => exact Nat.eq_zero_of_le_zero ((pre s).2.1 0 .here)
+  case final =>
+    intro x g
+    exact Nat.eq_zero_of_le_zero ((post x).2.1 0 ⟨[],.stop g⟩)
+  case approach =>
+    intro x y c ng row
+    cases Nat.lt_or_ge (leastBelow (Prefix G s x) (B+1)) (B+1) with
+    | inl small => exact (pre y).2.1 _ (.extend ((pre x).2.2 small) ng row)
+    | inr large => exact Nat.le_trans (pre y).1 (Nat.le_trans large (Nat.le_add_right _ _))
+  case depart =>
+    intro x y c ng row
+    cases Nat.lt_or_ge (leastBelow (fun b => ∃ xs, Finish G y xs b) (B+1)) (B+1) with
+    | inl small =>
+      obtain ⟨xs,f⟩ := (post y).2.2 small
+      exact (post x).2.1 _ ⟨_,.step ng row f⟩
+    | inr large => exact Nat.le_trans (post x).1 (Nat.le_trans large (Nat.le_add_left _ _))
+  case cut =>
+    intro x y c _ row ng
+    cases Nat.lt_or_ge (leastBelow (Prefix G s y) (B+1)) (B+1) with
+    | inr large => omega
+    | inl small =>
+      cases Nat.lt_or_ge (leastBelow (fun b => ∃ xs, Finish G x xs b) (B+1)) (B+1) with
+      | inr large => omega
+      | inl short =>
+        obtain ⟨xs,h⟩ := (post x).2.2 short
+        exact reject_one safe ((pre y).2.2 small) ng row h
+
+theorem lower_bound (safe : NoReverse G s B)
+    (witness : Covers G s B inventory label family)
+    {n : Nat} (bound : ∀ tape, Common family tape → n ≤ tape.length) :
+    n ≤ inventory.length :=
+  (derive safe).lower witness bound
+
 end StationBound
