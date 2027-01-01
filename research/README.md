@@ -204,6 +204,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much space is necessary for a tilt puzzle? | [A lane bound and sparse board](tilt_bound.md) · [Compiler](../lab/tilt_board.py) |
 | Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
 | Can one bounded control create an undecidable safety boundary? | [A scalar shift register](viability_prior.md) |
+| How large a whole-number penalty is guaranteed? | [Sharp coefficient](two_integer.md#a-sharp-uniform-estimate-in-lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

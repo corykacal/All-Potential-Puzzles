@@ -177,6 +177,16 @@ h_B(0)=6m+3-(1+\delta)(1+\lambda)M.
 $$
 Use the lowest possible $z$ on each opening and maximize $D_0$. The plain sequence attains both bounds. If a first step from $y_0$ exists in $R$, the restricted device also attains them.
 
+## A sharp uniform estimate in Lean
+
+[IntegerPenalty](../proofs/IntegerPenalty.lean) checks a sharper coefficient than the elementary bound above. For $1\le k\le r$ put
+$$
+D^{\rm fail}_k=\Delta_0+\sum_{i<k}(\ell_i+f_i+e_i).
+$$
+The excess half-bill is at least $9D^{\rm fail}_k/(224M)$, giving an excess of at least $9D^{\rm fail}_k/M$ in the full scaled puzzle. The calculation multiplies the half-bill by $448M$ and telescopes the potential $\min(144\Delta,(504M+63)\Delta)$. This handles both signs of every intermediate deficit. The uniform coefficient cannot be increased over all allowed traces. For A first, taking all local pairs zero gives defect $M$ and a full excess tending to nine as the length tends to infinity.
+
+The file checks the scalar recurrence, arbitrary allowed tag settings, attainment with full tag widths, and the integer threshold implication. Given a prefix lower bound $D^{\rm fail}_k\ge1/q$ with positive integer $q$, separation holds whenever $r\ge k$ and $18\cdot8^r>qM(504M-81)$. The proof uses integer accounting after clearing denominators for one trial. Realizing the scalar data from the cone, the dropped nonnegative switch term, compactness giving the positive prefix bound and the interpretation as solution components remain separate mathematical steps.
+
 ## Why an integer budget detects failure
 
 If there is an infinite path, we have proved exact agreement on every route. Otherwise compactness gives an integer $k\ge1$ for which no path of $k$ steps from $y_0$ exists. In the restricted device minimize

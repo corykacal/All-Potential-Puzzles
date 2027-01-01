@@ -12,6 +12,20 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'IntegerPenalty': ('recurrence', 'positive_branch', 'negative_branch', 'local_bound',
+                       'mistakes_mono', 'slacks_mono', 'defect_mono', 'defect_nonneg', 'telescope',
+                       'terminal', 'weighted_prefix', 'uniform', 'prefix_loss', 'exact_prefix',
+                       'perfect_sum', 'perfect_attains', 'decay', 'growth', 'plain_formula',
+                       'plain_fits', 'beats_tail', 'integer_split', 'previous_fails', 'grows',
+                       'eventually', 'movement_identity', 'credit_bound', 'gain_bound',
+                       'full_width', 'movement_split', 'zero_valid', 'sharp'),
+    'IntegerPenalty': ('recurrence', 'positive_branch', 'negative_branch', 'local_bound',
+                       'mistakes_mono', 'slacks_mono', 'defect_mono', 'defect_nonneg', 'telescope',
+                       'terminal', 'weighted_prefix', 'uniform', 'prefix_loss', 'exact_prefix',
+                       'perfect_sum', 'perfect_attains', 'decay', 'growth', 'plain_formula',
+                       'plain_fits', 'beats_tail', 'integer_split', 'previous_fails', 'grows',
+                       'eventually', 'movement_identity', 'credit_bound', 'gain_bound',
+                       'full_width', 'movement_split', 'zero_valid', 'sharp'),
     'TiltRuns': ('splice', 'splice_length', 'splice_interior', 'common_source', 'horizon_order',
                  'return_rectangle', 'horizon_cover', 'return_cover', 'distinct_targets',
                  'arc_bound', 'binary', 'two_stars', 'one_star'),
