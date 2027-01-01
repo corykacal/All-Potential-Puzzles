@@ -94,6 +94,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When does a junction split a solution? | [Reading a dial](interface_prior.md) · [Record theorem](../proofs/Docking.lean) · [Memory theorem](../proofs/StationMemory.lean) |
 | When do two individually minimal stages fail together? | [The Seventh Junction](memory_cuts.md) · [Exhaustive check](../lab/test_memory_cuts.py) |
 | How many states does a geared handoff need? | [Two hands and a hidden revolution](rotor_interface.md) · [Tests](../lab/test_rotor_interface.py) |
+| How can equal costs, counts and homology hide an arbitrarily large memory requirement? | [Hidden poses](dock_rank.md) · [Several stops](dock_separator.md) · [Lean bound](../proofs/DockRank.lean) · [Experiment](../lab/dock_rank.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
