@@ -153,6 +153,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | What prefix defect guarantees separation? | [A uniform bound](two_integer.md#a-sharp-uniform-estimate-in-lean) gives an explicit sufficient horizon. | [Lean](../proofs/IntegerPenalty.lean) <!-- claims integer_penalty --> |
 | Can a trial rule hide a change before a positive fraction of disagreements? | [The rotation example](phase_puzzle.md) gives an exact limiting density. | [Tests](../lab/test_phase_puzzle.py) <!-- claims phase_puzzle phase_delay --> |
 | Can a player change an input by turning at a merge? | [A common decoder](tilt_space.md#a-common-decoder-for-arbitrary-tilts) covers arbitrary commands. | [Voxel tests](../lab/test_tilt_space.py) <!-- claims tilt_space tilt_space_check --> |
+| Do mistakes or extra balls enable shortcuts? | [Eight commands per bit](tilt_router.md) preserve shortest word counts on every nonempty subset. | [Voxel audit](../lab/test_tilt_router.py) <!-- claims tilt_router tilt_series --> |
 
 ## What can we make with changing budgets?
 
