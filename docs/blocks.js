@@ -73,9 +73,9 @@
     });
     const plans=[];
     for (let u=1;u<=15;u++) {
-      const best={cost:Infinity,steps:[],options:0};
+      const best={cost:Infinity,steps:[],options:0,plans:0};
       plans[u]=best;
-      if (!(u&(u-1))) { best.cost=0; continue; }
+      if (!(u&(u-1))) { best.cost=0; best.plans=1; continue; }
       for (let s=(u-1)&u;s;s=(s-1)&u) {
         const t=u^s;
         const cost=Math.max(plans[s].cost,plans[t].cost,(s&(s-1))&&(t&(t-1))?2:1);
@@ -86,8 +86,14 @@
             best.cost=cost;
             best.steps=[...plans[s].steps,...plans[t].steps,[s,t,d]];
             best.options=0;
+            best.plans=0;
           }
-          if (cost===best.cost) best.options++;
+          if (cost===best.cost) {
+            best.options++;
+            // Each split fixes an axis and two independently assembled
+            // groups. Reordering independent joins is the same plan.
+            best.plans+=plans[s].plans*plans[t].plans;
+          }
         }
       }
     }
@@ -163,28 +169,48 @@
     Array.from(reference).reduce((mask,ch,i)=>Number(ch)===piece?mask|(1<<i):mask,0));
   const classes=["Many openings","Few openings","Pair required","False Twin"];
   const complexity=["Any","24–30 faces","32 faces","34 faces"];
-  function select(assembly,surface,seed) {
+  const planFilter=["Any","Fewest","Most"];
+  function inactive({assembly,surface}) {
+    if (assembly===classes[3]) return ["surface","plans"];
+    // Every 32-face pair packing has eight optimal plans.
+    return assembly===classes[2] && surface===complexity[2]?["plans"]:[];
+  }
+  function select(params,seed) {
+    const {assembly,surface,plans}=params;
+    const hidden=inactive(params);
     const rng=random(seed);
-    const candidates=census().filter(shape=>{
-      if (surface!==complexity[0] && surface!==complexity[shape.faces<=30?1:shape.faces===32?2:3]) return false;
-      if (assembly===classes[3]) return shape.viable.some(a=>a.cover.every((m,i)=>m===referenceCover[i]));
-      if (assembly===classes[2]) return shape.cost===2;
-      return shape.cost===1 && (shape.options>=6)===(assembly===classes[0]);
-    });
+    const candidates=[];
+    for (const shape of census()) {
+      if (!hidden.includes("surface") && surface!==complexity[0] &&
+          surface!==complexity[shape.faces<=30?1:shape.faces===32?2:3]) continue;
+      if (assembly===classes[2] && shape.cost!==2) continue;
+      if ((assembly===classes[0] || assembly===classes[1]) &&
+          (shape.cost!==1 || (shape.options>=6)!==(assembly===classes[0]))) continue;
+      const covers=shape.viable.filter(a=>assembly===classes[3]?
+        a.cover.every((m,i)=>m===referenceCover[i]):a.options===shape.options);
+      if (covers.length) candidates.push({shape,covers});
+    }
     if (!candidates.length) throw Error("No assembly fits that complexity. Select Any under exposed faces.");
-    const shape=candidates[rng(candidates.length)];
-    const covers=shape.viable.filter(a=>assembly===classes[3]?
-      a.cover.every((m,i)=>m===referenceCover[i]):a.options===shape.options);
+    if (!hidden.includes("plans") && plans!==planFilter[0]) {
+      const counts=candidates.flatMap(c=>c.covers.map(a=>a.plans));
+      const target=plans===planFilter[1]?Math.min(...counts):Math.max(...counts);
+      for (const c of candidates) c.covers=c.covers.filter(a=>a.plans===target);
+    }
+    // Choose a shape first to avoid oversampling pieces with many packings.
+    const eligible=candidates.filter(c=>c.covers.length);
+    const {shape,covers}=eligible[rng(eligible.length)];
     return {shape,answer:covers[rng(covers.length)]};
   }
 
   engines.blocks={
-    title:"Interlocks",subtitle:"Pack four solids",census,
+    title:"Interlocks",subtitle:"Pack four solids",census,inactive,
     fields:[["assembly","Assembly",classes],["surface","Exposed faces",complexity],
-      ["pitch","Cube width (mm)",8,24,0.5],["gap","Part gap (mm)",0.2,1,0.05]],
-    defaults:(level,size)=>({assembly:classes[level],surface:"Any",pitch:[10,14,19][size],gap:0.4}),
-    build({assembly,surface,pitch,gap},level,seed) {
-      const {shape,answer}=select(assembly,surface,seed);
+      ["plans","Assembly plans",planFilter]],
+    printFields:[["pitch","Cube width (mm)",8,24,0.5],["gap","Part gap (mm)",0.2,1,0.05]],
+    defaults:(level,size)=>({assembly:classes[level],surface:"Any",plans:"Any",pitch:[10,14,19][size],gap:0.4}),
+    build(params,level,seed) {
+      const {pitch,gap}=params;
+      const {shape,answer}=select(params,seed);
       let support=false;
       const pieces=answer.cover.map(mask=>bits(mask).map(coords));
       const parts=pieces.map((cells,i)=>{
@@ -197,11 +223,13 @@
         if (pose.some(([x,y,z])=>z && !pose.some(([a,b,c])=>a===x && b===y && !c))) support=true;
         return G.part(labels[i],G.blocks(pose,pitch,gap),colors[i],center,0,invert);
       });
-      return {parts,layout:{pieces,faces:shape.faces},metric:[answer.options,answer.options===1?"first split":"first splits"],
+      return {parts,layout:{pieces,faces:shape.faces},planCount:answer.plans,
+        metric:[answer.options,answer.options===1?"first split":"first splits"],
         secondary:[answer.cost===2?"Pair":"Single","group needed"],
         rules:"Fit four copies into a 4 × 4 × 2 block. Orient pieces freely before each join, then slide straight along one axis. Support groups by hand. First splits count ways to start taking this packing apart on a best plan. "+
           (answer.cost===2?"Every complete axial plan needs a pair against a pair.":"This packing can come apart one piece at a time.")+
-          " Each copy exposes "+shape.faces+" unit faces before assembly.",
+          " This packing has "+answer.plans+" optimal assembly "+(answer.plans===1?"plan.":"plans.")+
+          " Changing the order of independent joins counts once. Each copy exposes "+shape.faces+" unit faces before assembly.",
         print:"Print all four copies or print one four times. Keep their handedness. "+
           (support?"Use removable supports beneath overhangs and clean contact faces before assembly.":"Each upper cube sits on a lower cube in the print pose.")+
           " Nominal gap between neighbors is "+gap+" mm. Check the fit without forcing the pieces.",
