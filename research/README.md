@@ -127,6 +127,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one precise piece compensate for a less precise partner? | [Unequal tooth tolerances](unequal_teeth.md) |
 | Can the same nine tiles reassemble with every adjacency changed? | [Crossgrain](comb_puzzle.md) · [Independent checker](../lab/test_comb_puzzle.py) |
 | Can four sliders force a unique 78-click solution? | [Crossbar 78](crossbar.md) · [Continuous proof](crossbar_retract.md) · [Travel curve](crossbar_travel.md) |
+| Can stopping a slider halfway save a push, and which slotted plates print in one piece? | [Crossbar windows](crossbar_windows.md) · [Tests](../lab/test_crossbar_windows.py) |
 | Can a rotating shaft enforce any choice of three slider conditions? | [Cam Bank](cam_bank.md) · [Layout and replay](../lab/cam_bank.py) |
 | Can two mechanisms force extra moves that neither requires alone? | [Handoff](handoff.md) · [Layout and audit](../lab/handoff.py) |
 | Can a physical test avoid adding a spurious loop? | [Triangular selector plates](triangle_selector.md) · [Contact geometry](../lab/triangle_selector.py) |
