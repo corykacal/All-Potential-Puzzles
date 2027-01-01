@@ -81,6 +81,19 @@ The [finite checker](../lab/test_fork_bound.py) verifies this on the actual mark
 
 These counts concern layouts with the first order fixed. Distinct layouts can describe the same order. Run `python -B lab/test_fork_bound.py` from the project root.
 
+## Can a different plane keep the minima apart?
+
+The [order search](../lab/test_planar_minima.py) tests whether some interval-preserving plane keeps the old minima incomparable. The first three rows count orders on a fixed set with a prescribed linear extension. The last row counts isomorphism classes.
+
+| Stages | Counting rule | Orders | Admit a plane | Also admit one keeping minima incomparable |
+|---:|---|---:|---:|---:|
+| 5 | Natural labels | 357 | 357 | 357 |
+| 6 | Natural labels | 4,824 | 4,802 | 4,802 |
+| 7 | Natural labels | 96,428 | 94,004 | 94,004 |
+| 8 | Up to isomorphism | 16,999 | 15,573 | 15,573 |
+
+Run `python -B lab/test_planar_minima.py --full --eight`. Every order can be labelled along a linear extension. The census includes smaller orders too. Thus the three-limit bound applies through eight stages whenever the pointed bound is at most two. For empty stages restrict a plane to the nonempty stages, apply the result on that smaller order, then restore the empty prefix. The census alone gives no bound beyond eight.
+
 ## What Lean checks
 
 [ForkBound.lean](../proofs/ForkBound.lean) proves the extra-coordinate construction given bounded root ranks and the consecutive condition. It derives the condition for a planar layout with incomparable roots, verifies both composition cases, extends the original maps and proves simplicial preservation. The [dependency checker](../lab/check_station.py) audits eleven named conclusions. The empty prefix, the census, and the passage to paid continuous motion remain separate.
