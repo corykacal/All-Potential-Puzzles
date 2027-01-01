@@ -51,7 +51,7 @@
     write("UPRIGHT / GAP TO HUB",legend+11);
     write("REVERSE TO RESET",legend+22);
     if (specs) {
-      write("SEED "+recipe.seed,140,39);
+      write(recipe.params.rank?"RANK "+recipe.params.rank:"SEED "+recipe.seed,140,39);
       write("SCALE "+Number(model.scale.toFixed(3)),140,108);
     }
     for (const y of [2,3,4]) for (const x of [15,94]) rows[y].fill("#",x,x+38);
