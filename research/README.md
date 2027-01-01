@@ -285,6 +285,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which short equations are decidable? | [Identities and commutators](loop_panel.md#a-length-threshold-for-one-setting) · [Lean](../proofs/ShortWords.lean) |
 | Why do exceptional edge relations propagate? | [Sparse circuits](third_row.md#the-few-exceptional-edges) · [Lean](../proofs/TorsionVertex.lean) |
 | Can every finite presentation use fewer readings? | [Nine readings](group_axes.md) · [Constructor](../lab/group_axes.py) |
+| Can a loop of order five use just 22 triangles? | [Two disks](order_five.md) · [Constructor](../lab/order_five.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

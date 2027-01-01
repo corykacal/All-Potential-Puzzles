@@ -258,6 +258,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which parts of the short-word reduction are formal? | [A positive compiler and the two-coordinate witness](loop_panel.md#a-length-threshold-for-one-setting) preserve exact solvability. | [Lean](../proofs/ShortWords.lean) <!-- claims loop_short_lean --> |
 | Can local degree relations determine a circuit? | [Signed incidence](third_row.md#the-few-exceptional-edges) eliminates leaves and propagates relations along a circuit. | [Lean](../proofs/TorsionVertex.lean) <!-- claims torsion_vertex --> |
 | How many readings realize arbitrary finite presentations? | [Two stations and a ring](group_axes.md) reduce the commutator to 48 stages and 16 marked legs. | [Tests](../lab/test_group_axes.py) <!-- claims group_axes group_roles --> |
+| How small can an order-five loop be? | [Two integral circulations](order_five.md#a-lower-bound-from-two-integer-circulations) give a sharp bound of 9 vertices, 30 edges and 22 triangles. | [Tests](../lab/test_order_five.py) <!-- claims fifth_order fifth_min --> |
 
 ## What can we make with changing budgets?
 
