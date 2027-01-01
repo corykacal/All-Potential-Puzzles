@@ -122,6 +122,7 @@
   function show(r) {
     result=r;
     const name=engines[family].title;
+    $("caption").textContent=name+"  ·  3D preview";
     document.querySelector(".instructions").hidden=false;
     $("playTitle").textContent="How to play "+name;
     $("rules").textContent=r.rules; $("print").textContent=r.print;

@@ -40,16 +40,20 @@
   <nav id="families" aria-label="Puzzle family"></nav>
   <div class="workbench">
     <section id="preview" aria-label="3D model">
+      <div class="caption">
+        <span id="caption">Puzzle Workshop</span>
+        <div id="viewTools">
+          <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="top" title="Top view" aria-label="Top view"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16m-8-8v16"/></svg></button>
+          <button id="resetView" title="Reset view" aria-label="Reset view"><svg><use href="#home"/></svg></button>
+        </div>
+      </div>
       <div class="stage">
         <div id="views" class="switch" role="group" aria-label="Preview">
           <button data-val="assembled">Assembled</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button>
         </div>
         <canvas id="scene" aria-label="3D puzzle preview. Drag to orbit, scroll or pinch to zoom."></canvas>
-        <div id="viewTools">
-          <button id="resetView" title="Reset view" aria-label="Reset view"><svg><use href="#home"/></svg></button>
-          <button id="top" title="Top view" aria-label="Top view"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16m-8-8v16"/></svg></button>
-          <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
-        </div>
         <span class="hint">Drag to rotate · Scroll or pinch to zoom</span>
         <div id="wait" role="status">Building your puzzle…</div>
       </div>
