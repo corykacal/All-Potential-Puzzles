@@ -13,6 +13,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ScalarBox': ('active', 'fixed', 'replace_iff', 'transfer', 'common_output', 'escape',
+                  'moving_aux', 'four_needed', 'parallel_lower', 'tagged_legal',
+                  'tagged_exact', 'parallel_upper', 'shared_label', 'labels_injective',
+                  'diagonal', 'no_countable_labels', 'pack_strict', 'pack_injective',
+                  'vec_injective', 'no_scalar_table', 'local_obstruction'),
     'SinglePeriod': ('pull', 'push', 'invert', 'twice', 'flip_mul', 'inj_inv', 'inj_conj',
                      'U_formula', 'U_step', 'U_solve', 'interchange', 'recurrence',
                      'step_inj', 'F_reversible', 'test_reversible', 'step_unstep',
