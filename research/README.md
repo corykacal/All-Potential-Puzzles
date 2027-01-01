@@ -262,6 +262,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When does a single win bit force an extra branch? | [Minimum witnesses](branch_dfa.md) · [Tests](../lab/test_branch_dfa.py) |
 | What does it cost to preserve returns? | [Signed traces and choices](branch_back.md) · [Tests](../lab/test_branch_back.py) |
 | How hard is the signed width decision? | [Intersection and vertex-cover reductions](trace_price.md) · [Tests](../lab/test_trace_price.py) |
+| How few buttons suffice for PSPACE-completeness? | [Two total buttons and one color](trace_binary.md) |
 | Can a single row of captive counters run two different programs? | [A drum and two banks of masks](mask_bank.md) |
 | How can a fixed puzzle admit exactly the requested number of winning routes? | [Two different mechanisms](inverse_growth.md) |
 | How can a reversible solid realize three independent prices? | [A 3D maze for directed programs](universal_compile.md) |
