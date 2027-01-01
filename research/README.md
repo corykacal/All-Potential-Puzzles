@@ -343,6 +343,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a sliding window increase variation of a difference? | [Advancing windows](stable_diagrams.md#a-sliding-maximum-lemma) · [Lean](../proofs/SlidingMaximum.lean) |
 | How small can the integer charges in the graph template be? | [Exact scale](axis_graph.md#smaller-integer-charges) · [Lean](../proofs/AxisGraph.lean) |
 | Can a single travel limit add disconnected cycles? | [Vertex births](axis_births.md) · [Constructor](../lab/axis_births.py) |
+| Can two travel limits reproduce every merger of graphs? | [One fixed limit and a linear dial with arbitrarily close to optimal spacing](twin_bound.md) |
 | What survives errors in the walls and moving piece? | [Two clearance tests](stable_audit.md) · [Tests](../lab/test_stable_audit.py) |
 | Which nonbinary flat menus need only rank many orders? | [Matroids and rotating orders](ternary_orders.md) · [Solver](../lab/ternary_orders.py) |
 | When can an unaffordable stage still move? | [Three nested supports](stable_diagrams.md#which-stages-can-be-partially-active) · [Lean](../proofs/StableRows.lean) |
