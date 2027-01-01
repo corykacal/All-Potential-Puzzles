@@ -106,4 +106,107 @@ theorem no_live_cycle {c : E → Nat} {cap : Nat} (reject : RejectSingle G s t c
       | inr h => exact Int.lt_trans step h
   exact (progress cycle).elim (fun h => h.2) (fun h => False.elim (Int.lt_irrefl _ h))
 
+/-! Constructive direction. True traverses a row as specified and false goes back. -/
+abbrev Record (E : Type) := List (E × Bool)
+
+inductive Walk (G : Network S E) : S → Record E → S → Prop where
+  | nil (x) : Walk G x [] x
+  | go (e : E) {r z} : Walk G (G.dst e) r z → Walk G (G.src e) ((e,true)::r) z
+  | back (e : E) {r z} : Walk G (G.src e) r z → Walk G (G.dst e) ((e,false)::r) z
+
+def encode (xs : List E) : Record E := xs.map (fun e => (e,true))
+
+def price (c : E → Nat) (r : Record E) := cost (fun d : E × Bool => c d.1) r
+
+/-- The first condition is exact for forward walks. The second is a sufficient
+    local certificate. It need not be necessary on a particular board. -/
+def Certified (G : Network S E) (w c : E → Nat) (P : S → Nat) (B : Nat) :=
+  ∀ e, P (G.src e) + c e = P (G.dst e) + w e ∧
+       P (G.src e) + B < P (G.dst e) + c e
+
+variable {w c : E → Nat} {P : S → Nat} {B : Nat}
+
+theorem lift {xs : List E} (h : Certified G w c P B) (p : Path G s xs t) :
+    Walk G s (encode xs) t ∧ P s + price c (encode xs) = P t + cost w xs := by
+  induction p with
+  | nil => exact ⟨Walk.nil _,rfl⟩
+  | @cons e es z _ ih =>
+    refine ⟨Walk.go e ih.1, ?_⟩
+    change P (G.src e) + (c e + price c (encode es)) = P z + (w e + cost w es)
+    have a := (h e).1
+    omega
+
+theorem dichotomy {r : Record E} (h : Certified G w c P B) (p : Walk G s r t) :
+    (∃ xs, Path G s xs t ∧ r = encode xs ∧ P s + price c r = P t + cost w xs)
+    ∨ P t + B < P s + price c r := by
+  induction p with
+  | nil => exact Or.inl ⟨[],Path.nil _,rfl,rfl⟩
+  | @go e r z _ ih =>
+    have step := (h e).1
+    cases ih with
+    | inl good =>
+      obtain ⟨xs,valid,equal,amount⟩ := good
+      left
+      refine ⟨e::xs,Path.cons e valid, ?_, ?_⟩
+      · rw [equal]; rfl
+      · change P (G.src e) + (c e + price c r) = P z + (w e + cost w xs)
+        omega
+    | inr bad =>
+      right
+      change P z + B < P (G.src e) + (c e + price c r)
+      omega
+  | @back e r z _ ih =>
+    right
+    have step := (h e).2
+    change P z + B < P (G.dst e) + (c e + price c r)
+    cases ih with
+    | inl good =>
+      obtain ⟨xs,_,_,amount⟩ := good
+      omega
+    | inr bad => omega
+
+/-- The complete records below the shifted price ceiling are exactly the
+    encodings of directed records under the original budget. -/
+theorem exact_records {r : Record E} (h : Certified G w c P B) :
+    (Walk G s r t ∧ P s + price c r ≤ P t + B) ↔
+    ∃ xs, Path G s xs t ∧ r = encode xs ∧ cost w xs ≤ B := by
+  constructor
+  · rintro ⟨p,limit⟩
+    cases dichotomy h p with
+    | inl good =>
+      obtain ⟨xs,valid,eq,amount⟩ := good
+      exact ⟨xs,valid,eq,by omega⟩
+    | inr bad => omega
+  · rintro ⟨xs,p,rfl,limit⟩
+    obtain ⟨run,eq⟩ := lift h p
+    exact ⟨run,by omega⟩
+
+theorem unique_encoding {xs ys : List E} (h : encode xs = encode ys) : xs = ys := by
+  have a := congrArg (List.map Prod.fst) h
+  simp [encode,List.map_map,Function.comp_def] at a
+  exact a
+
+/-- Any natural rank increasing on each row yields a positive symmetric price
+    and a complete certifier, without copying states into extra layers. -/
+theorem compile (G : Network S E) (w : E → Nat) (B : Nat) (rank : S → Nat)
+    (inc : ∀ e, rank (G.src e) < rank (G.dst e)) :
+    ∃ P c, Certified G w c P B ∧ ∀ e, 0 < c e := by
+  let K := B/2 + 1
+  let Q := fun x => rank x * K
+  have gap (e : E) : Q (G.src e) + K ≤ Q (G.dst e) := by
+    have h := Nat.mul_le_mul_right K (show rank (G.src e) + 1 ≤ rank (G.dst e) from inc e)
+    rw [Nat.add_mul,Nat.one_mul] at h
+    exact h
+  have big : B < K + K := by
+    change B < B/2 + 1 + (B/2 + 1)
+    omega
+  refine ⟨Q,fun e => w e + (Q (G.dst e) - Q (G.src e)),?_,?_⟩
+  · intro e
+    have a := gap e
+    constructor <;> dsimp only <;> omega
+  · intro e
+    have a := gap e
+    dsimp only
+    omega
+
 end Prices
