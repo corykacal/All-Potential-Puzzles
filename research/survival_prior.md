@@ -65,6 +65,12 @@ by monotonicity, positive homogeneity and preservation of constant shifts by $P$
 
 A machine first halting at step $r$ admits $r+1$ transitions including the start, but cannot take $r+2$. A nonhalting machine admits every finite length. Compactness and the classical [universal machine reduction](two_prior.md#a-planar-machine-with-separated-cases) prove the claim for this polytope.
 
+## Lean coverage
+
+[Survival](../proofs/Survival.lean) proves the finite comparison for the eight-coordinate version with its flag. It works over an abstract ordered scalar model with the required laws for shifting and mixing. Distributions are finite mixtures. The proof constructs the backward choices, bounds forward values, characterizes every feasible horizon and proves the first failure from the specified running and jump conditions. It also shows that the running condition forever implies every finite length is feasible.
+
+The scalar laws and their real instantiation, the program generating those jumps, the encoding by a convex hull, compactness and the reductions to fewer coordinates or physical openings require separate justification. In particular this module makes no claim to a formal proof of undecidability.
+
 ## Seven coordinates with interior
 
 We can remove the flag, retain the exact first failure and obtain a full-dimensional relation. In the rest of this section subscripts on $p$ and $x$ label components of a single state.

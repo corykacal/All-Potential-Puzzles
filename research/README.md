@@ -197,6 +197,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How does whole-number comparison encode an infinite path? | [Two openings](two_integer.md) · [Seven-dimensional survival](survival_prior.md) |
 | Can five real state coordinates already hide a halt? | [Projected distributions](five_survival.md) |
 | Can the starting point alone encode a program? | [One fixed polytope](fixed_survival.md) |
+| What is formal in the survival comparison? | [The finite test in Lean](survival_prior.md#lean-coverage) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
