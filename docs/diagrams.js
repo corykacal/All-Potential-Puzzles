@@ -12,7 +12,7 @@
   // Top view in millimeters. Draw the puck symbol slightly smaller than
   // the actual piece so a white margin separates it from walls in grayscale.
   function tilt(r) {
-    const {rooms,start,goal}=r.layout, {pitch:p}=r.recipe.params;
+    const {rooms,start,goal,generated}=r.layout, {pitch:p}=r.recipe.params;
     const n=rooms[0].length, wall=3, span=n*p+wall, side=2*span+wall;
     const names=["Top left","Top right","Bottom left","Bottom right"];
     const ink="#294663", floor="#ffffff";
@@ -30,8 +30,14 @@
     return [start,goal].map((state,index)=>{
       let svg=tray, label=(index?"Win":"Start")+". V-notch at the top.";
       state.forEach((cell,i)=>{
-        if (cell!==goal[i]) {
+        if (generated && !index) {
           const [x,y]=centers[i](goal[i]);
+          const points=TiltMesh.flag.map(([u,v])=>[x+p*u,y+p*v]);
+          svg+='<polygon points="'+points.join(" ")+'" fill="#146253"/>';
+        } else if (generated || cell!==goal[i]) {
+          // A custom tray has rings at the starts. The original reusable
+          // tray had rings at the goals and used the sheet to set up.
+          const [x,y]=centers[i](generated?start[i]:goal[i]);
           svg+=dot(x,y,.3*p,"#146253")+dot(x,y,.3*p-1.5,floor);
         }
         const [x,y]=centers[i](cell);
@@ -39,6 +45,38 @@
         label+=" "+names[i]+" puck at row "+(Math.floor(cell/n)+1)+", column "+(cell%n+1)+".";
       });
       return board(side,svg,label);
+    });
+  }
+  // The printed pads and bridges change with the seed. Show only the
+  // top face, since a side view would imply an extra orientation rule.
+  function track(r) {
+    const {side,edges,from,to}=r.layout, {offset,one,six,pad,bridge,half}=engines.roll.marks;
+    const ink="#17344f", paper="#ffffff";
+    const center=id=>[id%side+.5,Math.floor(id/side)+.5];
+    let base=rect(side/2-half,side/2-half,2*half,2*half,"#e1eaf0");
+    for (const [a,b] of edges) {
+      const [x,y]=center(a), [u,v]=center(b);
+      base+=rect(Math.min(x,u)-bridge,Math.min(y,v)-bridge,
+        Math.abs(u-x)+2*bridge,Math.abs(v-y)+2*bridge,ink,0);
+    }
+    for (const id of new Set(edges.flat())) {
+      const [x,y]=center(id), inset=pad-.05;
+      base+=rect(x-pad,y-pad,2*pad,2*pad,ink,.04)+rect(x-inset,y-inset,2*inset,2*inset,paper,.02);
+    }
+    return [from,to].map((at,i)=>{
+      let svg=base;
+      for (const id of [from,to]) {
+        const [x,y]=center(id), die=id===at, color=die?paper:ink;
+        if (die) svg+=rect(x-.5,y-.5,1,1,ink,.12);
+        if (id===from) svg+=dot(x,y,die ? .109 : one,color);
+        else {
+          const d=die?1/3:offset;
+          for (const u of [-d,d]) for (const v of [-d,0,d]) svg+=dot(x+u,y+v,die ? .109 : six,color);
+        }
+      }
+      const caption=i?"Win · 6 on top":"Start · 1 on top";
+      const label=caption+". Die on the "+(i?"six":"one")+"-dot square. Any side can face you.";
+      return {svg:board(side,svg,label),caption};
     });
   }
   function blackout(r) {
@@ -242,9 +280,12 @@
     return [draw(start),draw(goal)];
   }
   globalThis.PuzzleDiagrams=(r,container)=>{
-    if (r.recipe.family==="roll" || r.recipe.family==="blackout") {
+    const family=r.recipe.family;
+    if (family==="roll" || family==="blackout" || (family==="tilt" && r.layout.generated)) {
       container.replaceChildren();
-      const examples=r.recipe.family==="blackout"?blackout(r):
+      const examples=family==="blackout"?blackout(r):
+        family==="tilt"?tilt(r).map((svg,i)=>({svg,caption:i?"Win · Hide all four flags":"Start · One puck per circle"})):
+        r.layout.generated?track(r):
         [r.layout.start,r.layout.goal].map((state,i)=>roll(state,r.walkthrough.at(i?-1:0).parts[1],i));
       for (const {svg,caption} of examples) {
         const f=document.createElement("figure"), label=document.createElement("figcaption");

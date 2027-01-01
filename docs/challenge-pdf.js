@@ -113,7 +113,8 @@
 
   globalThis.challengePDF=async function(r,{hardware,challenge,diagrams}={}) {
     const {family,form,seed,params,level}=r.recipe;
-    const engine=form?PuzzleForms.engine(family,form):PuzzleLab.engines[family];
+    const current=form?PuzzleForms.engine(family,form):PuzzleLab.engines[family];
+    const engine=r.recipe.version===1 && current.legacy?current.legacy:current;
     const version=form?PuzzleForms.forms[family][form][0]:"";
     const controls=engine.generationFields||engine.fields||[];
     const hidden=engine.inactive?.(params)||[];
@@ -131,7 +132,7 @@
     const images=svgs.length===2 || ruleSet?[]:pictures(diagrams);
     const boards=svgs.length===2 || ruleSet || images.length===2;
     const posts=family==="breakwater" && form==="posts";
-    if ((posts || family==="tilt") && svgs.length!==2)
+    if ((posts || family==="tilt" || (family==="roll" && r.layout.generated)) && svgs.length!==2)
       throw Error(engine.title+" needs both Start and Win diagrams. Regenerate the challenge sheet.");
     if (family==="blackout" && svgs.length!==2) throw Error("Blackout needs the tray and sightline diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();
@@ -139,14 +140,14 @@
     const steps=globalThis.playSteps?.(r)||[rules];
     const starts=[r.startText.replaceAll("gold key","key"),r.winText];
     if (family==="tilt") {
-      starts[0]="Dots are pucks. Rings are targets.";
-      starts[1]="All four pucks cover their rings.";
+      starts[0]=r.layout.generated?"One puck on each circle. Keep the V-notch at the top.":"Dots are pucks. Rings are targets.";
+      starts[1]=r.layout.generated?"All four flags are hidden.":"All four pucks cover their rings.";
     }
     if (family==="blackout") {
       starts[0]=svgs[0].getAttribute("aria-label");
       starts[1]="Look straight through each hole. The stack wins only when every path is blocked.";
     }
-    if (family==="roll") {
+    if (family==="roll" && !r.layout.generated) {
       starts[0]="One notch on the left. Front is the face toward you.";
       starts[1]="Three notches on the right. Check both faces without turning the board.";
     }
@@ -242,7 +243,7 @@
       text(i?(images.length && family==="comb"?"WIN   /   EXAMPLE TURN":"WIN"):"START",x+12,top+17,11,true,navy);
       if (family==="roll") {
         const [,north,up]=i?r.layout.goal:r.layout.start;
-        const counts="TOP "+up+"    FRONT "+(7-north);
+        const counts="TOP "+up+(r.layout.generated?"":"    FRONT "+(7-north));
         text(counts,x+251-width(counts,12,true),top+17,12,true,ink);
       }
       if (boards) {
