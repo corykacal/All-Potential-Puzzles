@@ -1,0 +1,43 @@
+# Toggles · six moves across
+
+**Turn all three pegs in the top row outward and all three in the bottom row inward.** Can you do it in six turns under both rules? Try the same order twice and see where a bar stops you.
+
+## Set up after a spill
+
+Put the tray flat with **START A** at the top and **GOAL B** at the bottom. The six tiles are interchangeable. Seat them peg up, with all three top pegs toward the center mark **ON** and all three bottom pegs away from it. The goal reverses both rows.
+
+Sort the four checker bars by their large holes. **ANY** has paired holes on each side of the middle lane. **ZERO** has five holes in a straight line. The two identical **ONE** bars each have a single hole offset from the other four. The smaller holes are for the locating posts.
+
+## Play
+
+Remove the bars. Lift **one** tile by its peg, turn it end for end and return it to the same pocket, peg up. Lower each required bar over both locating posts. Its middle lane can sit over any of the three tiles. Rotate the bar half a turn to use the opposite row. If the bars cannot sit flat, undo the turn. Never force a peg.
+
+| Challenge | Which bars must sit flat after each turn? |
+| --- | --- |
+| Open | Seat ANY over either row, with its middle lane over an inward peg. |
+| Restricted | Seat ANY and ZERO on opposite rows, or seat ONE on each row. |
+
+Only the tile turns count. Moving a bar selects a way to check a position. The bars come off between turns, so players must observe the one-tile rule.
+
+## Why the same goal feels different
+
+The [six-toggle model](research/face_census.md) has the same shortest distances between every pair of settings allowed on both boards. The number of shortest routes changes sharply. The bars adapt the idea of [choosing a true condition](research/triangle_selector.md) to a removable [registered fit check](research/comb_fit.md).
+
+<details>
+<summary>Solution counts and validation</summary>
+
+Every tile must turn at least once. Of the 720 orders that turn each tile once, 36 switch off the entire top row before any bottom peg turns on. Those leave the board empty. The other **684** work in Open.
+
+Restricted permits a mixed position only with one peg on in each row. A six-turn solution must switch off two top pegs, turn on one bottom peg, switch off the last top peg, then turn on the last two bottom pegs. Each row can be ordered six ways, giving **36** solutions.
+
+An independent enumeration of the proposed hole patterns at all three offsets found 63 legal settings in Open and 23 in Restricted. Searching from all 23 common settings gave equal distances for all 529 ordered pairs. Checking all 720 orders reproduced both counts. The [model checker](lab/test_face_census.py) covers the abstract rules.
+
+</details>
+
+## Prototype checks
+
+At the proposed 22 mm pitch the square tray is 88 mm across. Tile centers are 22 mm apart along a row and 37.4 mm apart between rows. Each square peg is 7.04 mm wide and sits 7.04 mm from its tile center. The five lanes of a 118.8 mm bar allow its middle hole to select the left, middle or right tile. The post holes sit off the centerline to distinguish inward from outward.
+
+The checker tests the position at the end of a turn. A continuous mechanical interlock would need additional guides. The count assumes each bar is registered on both posts and no peg or bar flexes past a blocked hole.
+
+Before printing a full set, test one row and a ONE bar. It must seat over a single inward peg in each lane and stay visibly raised over two inward pegs. Turn the bar around and check that incorrect registration cannot pass. Then mix the complete single-color set and try the setup again without the screen. Physical fit, handling and impact resistance remain untested.
