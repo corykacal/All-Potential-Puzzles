@@ -14,7 +14,7 @@ $$P_\epsilon=\bigcup_i (S_i+\epsilon C).$$
 
 For all sufficiently small rational $\epsilon>0$ we can make the feasible displacements in the guide boxes **exactly** $P_\epsilon$ if touching is allowed and interiors must be disjoint. The same bodies give exactly $\operatorname{int} P_\epsilon$ if any contact is forbidden. The interior is taken in displacement space before applying the guide restrictions. We can impose a separate such condition against each of finitely many other bodies simultaneously.
 
-The [rod construction](relative_rods.md) blocks the exterior using tip contacts, permitting a gap between its inner and outer guarantees. Here the tip shape and the direction of each attachment are chosen together. The translation obstacle calculation is the usual one in [Lozano-Pérez, Spatial Planning](https://lis.csail.mit.edu/pubs/tlp/spatial-planning.pdf). The new task in this argument is to connect all the tips without spoiling any boundary point.
+The [rod construction](relative_rods.md) blocks the exterior using tip contacts, permitting a gap between its inner and outer guarantees. Here the tip shape and the direction of each attachment are chosen together. The translation obstacle calculation is the usual one in [Lozano-Pérez, Spatial Planning](https://lis.csail.mit.edu/pubs/tlp/spatial-planning.pdf). The new task in this argument is to connect all the tips without spoiling any boundary point. The [dimension theorem](track_dimension.md) gives a uniform bound on the number of fields for small thicknesses, covers zero clearance and explains why two dimensions fail for some tracks.
 
 ### Exterior patches
 
@@ -23,7 +23,7 @@ Choose a closed rational box $D$ containing all possible relative displacements 
 $$S_i+\epsilon C=\{q:w\cdot q\le h_i(w)+\epsilon\ \text{for all listed }w\},
 \qquad h_i(w)=\max_{s\in S_i} w\cdot s.$$
 
-Use both signs of the coordinate normals and the nonzero cross products of the segment direction with coordinate directions, normalized as above. These suffice because a facet of the sum of the generating segments is parallel to at least two independent generators. The list is independent of $\epsilon$.
+Use both signs of the coordinate normals and both signs of each nonzero cross product of the segment direction with coordinate directions, normalized as above. These suffice because a facet of the sum of the generating segments is parallel to at least two independent generators. The list is independent of $\epsilon$.
 
 Cover $D$ by finitely many overlapping open rational cubes of diameter $\epsilon$, for instance from a grid of pitch $\epsilon/2$. Use only cubes meeting $D$. In each cube pick one listed normal $w_i$ per segment and intersect the open cube with **all** the strict inequalities
 
@@ -65,7 +65,7 @@ Use the [dimensions and tracks](lane_plate.md#drawing-the-tracks) with the above
 
 $$h(x)=\min(L-1,\max(1,x)).$$
 
-The [lane separation argument](lane_plate.md#why-unplanned-motion-cannot-cheat) applies. On $\epsilon<x<L-\epsilon$ the spine and connectors cannot be witnesses. There is a unique common lane $b$ and a unique strand per follower. They specify an edge: on each active lane the componentwise choices give a legal input and output, and on each return lane the componentwise outputs have legal preimages. Distinct lanes require disjoint bands
+The [lane separation argument](lane_plate.md#why-unplanned-motion-cannot-cheat) applies. On $\epsilon<x<L-\epsilon$ the spine and connectors cannot be witnesses. There is a unique common lane $b$ and a unique strand per follower. They specify an edge. On each active lane the componentwise choices give a legal input and output, and on each return lane the componentwise outputs have legal preimages. Distinct lanes require disjoint bands
 
 $$I_b=[bS-4n-1-\epsilon,\ bS+4n+1+\epsilon].$$
 
