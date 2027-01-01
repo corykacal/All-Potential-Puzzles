@@ -48,6 +48,8 @@ At the tighter gap, even the most selective side of any front-up tile has at lea
 
 ## Solutions and certificate
 
+Run `python -B -m unittest lab.test_comb_puzzle` from the root for an [independent center-out search](../lab/test_comb_puzzle.py), the two uniform gap controls, the vacancy bound and a replay of the transfer sequence.
+
 Read these solutions in the same physical tray coordinates.
 
     Front up      Back up
@@ -94,7 +96,7 @@ The retained front-up contacts are subsets of the first solution, and the back-u
 
 ## Two alternative tolerance checks
 
-**Registered lanes.** Suppose each actual tooth length and each actual gap differ from nominal by relative error at most $r$. The difficult loose rejection requires $6(1-r)>5.5(1+r)$, or $r<1/23$. This also guarantees loose acceptance at sum 5, tight acceptance at sum 4 and tight rejection at sum 5. The result assumes the opposing teeth still overlap laterally and distinct lanes stay clear.
+**Registered lanes.** Apply the [comb fit model](comb_fit.md) to each direction separately. Suppose each actual tooth length and each actual gap differ from nominal by relative error at most $r$. The difficult loose rejection requires $6(1-r)>5.5(1+r)$, or $r<1/23$. This also guarantees loose acceptance at sum 5, tight acceptance at sum 4 and tight rejection at sum 5. The result assumes the opposing teeth still overlap laterally and distinct lanes stay clear.
 
 **Planar errors, including play.** Here is a different sufficient condition in millimeters. Use the nominal post grid as the reference. In any fully seated pose assume each nominal bore center lies within 0.15 mm in Euclidean distance of its specified post center, **including** all play and registration errors. In the tile's own coordinates assume its body and each tooth contain their nominal rectangles inset by 0.10 mm and lie within the rectangles expanded by 0.10 mm, away from the intentional bores. Require flat mating faces, overlapping heights of opposed teeth and no extra material around the posts. Each intended post pair must actually enter the corresponding bores in either pose.
 

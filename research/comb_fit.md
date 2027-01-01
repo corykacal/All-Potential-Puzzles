@@ -60,6 +60,8 @@ Indeed each left tooth is in $[1,\ell-1]$. Group consecutive heights in bins of 
 
 ## Why seven is exact
 
+[CombFit.grid_iff and CombFit.exclusive](../proofs/CombFit.lean) check the two-way discrete comparison theorem and its specialization to incomparable vectors in Lean. The continuous normalization, the product-of-chains theorem and hardware assumptions remain separate.
+
 Consider the equality table on $n$ labels. Each left profile in the reduced representation has a vector of ranks in $\{0,\dots,R-1\}^d$ for $d$ lanes. No distinct vectors can satisfy $v_i\le v_j$ coordinatewise, since the right partner for $j$ would also admit $i$. Conversely any antichain of vectors works by taking each right threshold vector equal to its partner's left vector. Thus the capacity of $d$ lanes is the largest coefficient of
 
 $$(1+z+\dots+z^{R-1})^d.$$
