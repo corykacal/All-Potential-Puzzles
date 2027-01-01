@@ -239,6 +239,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
+| What can one real setting and arbitrary continuous profiles represent? | [All compact input sets](compact_dial.md) |
 | What does one-dimensional motion rule out? | [Sharp torus bound and a two-cube sphere](guide_limit.md) |
 | How much memory can spare reversible paths save? | [Reset costs](branch_slots.md) · [Compiler](../lab/branch_slots.py) |
 | When does a single win bit force an extra branch? | [Minimum witnesses](branch_dfa.md) · [Tests](../lab/test_branch_dfa.py) |
