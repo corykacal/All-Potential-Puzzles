@@ -116,6 +116,7 @@ The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.m
 | How does estimating a price compare with achieving it on detents? | [Eight slots](infinite_detents.md) encode every bit of a route and separate bounded estimation error from linearly growing physical error. | [Experiments](../lab/test_infinite_detents.py) <!-- claims infinite_detents detent_memory detent_rate --> |
 | Can a single mechanism hide one choice at each odd length? | [One geometry](residual_counts.md) gives all assignments of the cheaper start while preserving every anonymous count. | [Replay](../lab/test_residual_counts.py) <!-- claims residual_counts hidden_assignment --> |
 | How many tradeoffs fit in a length L sequence? | [Four fixed openings](growing_front.md) program any rational decreasing convex chain up to scaling and translation. The sharp worst-case corner and query growth is L to the two-thirds power. | [Checks](../lab/test_growing_front.py) <!-- claims growing_front front_growth front_trials --> |
+| Do rational and irrational meter mixtures behave the same? | [A three-opening family](signed_prior.md) admits finite deterministic pricing exactly at rational dial settings. | [Checks](../lab/test_signed_prior.py) <!-- claims signed_prior dial_dense --> |
 
 ## What can we make with changing budgets?
 

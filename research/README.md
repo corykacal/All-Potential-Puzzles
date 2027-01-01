@@ -173,6 +173,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can the minimum bill alone encode an entire route? | [Eight slots](infinite_detents.md) · [Constructor and decoder](../lab/infinite_detents.py) |
 | How much can hidden crossing names conceal? | [A two-window challenge at 47](residual_counts.md) · [Count comparison](../lab/residual_counts.py) |
 | Can a single three-slider gate produce every rational tradeoff? | [Four guides](growing_front.md) · [Frontier generator](../lab/test_growing_front.py) |
+| When do irrational prices destroy a finite comparison? | [Three openings and a dial](signed_prior.md) · [Checks](../lab/test_signed_prior.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
