@@ -118,6 +118,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Why does a vacancy test pass after any single deletion? | [Eight plaques](assembly_budget.md) · [Every subboard](../lab/test_assembly_budget.py) |
 | How much simultaneous leakage can a gate tolerate? | [Three checks](gate_margins.md) · [Margin calculator](../lab/gate_margins.py) |
 | How many independent travel limits can four markers force? | [Counter puzzle](resource_dimension.md) · [Exact solver](../lab/merge_prices.py) · [Lean bounds](../proofs/ResourceDimension.lean) |
+| What changes if a puzzle has no common reference play? | [Unmarked diagrams](bare_diagrams.md) · [Exact order census](../lab/test_bare_diagrams.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
