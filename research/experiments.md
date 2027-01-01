@@ -318,6 +318,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which paths need almost the full tree of slots? | [Compare pairs of prefixes](slot_peak.md#every-maximizer-with-more-colors) in quadratic time. | [Exhaustive checks](../lab/test_slot_peak.py) <!-- claims slot_paths --> |
 | What changes when the starting solution can move? | [One housing](power_decide.md) has decidable based words but realizes every enumerable equivalence relation on three-scan queries. | [Filling proof](power_decide.md#why-the-search-suffices) · [Shared start](power_decide.md#several-loops-sharing-a-moving-base-motion) <!-- claims power_decide power_fill power_tuples --> |
 | Can we formalize the orbit test for several probes at once? | [Swaps and separation](power_decide.md#formal-scope) give the exact criterion and transfer. | [Lean](../proofs/OrbitConjugacy.lean) <!-- claims power_orbit --> |
+| Can several words share a successful change of base? | [One conjunction](power_words.md) suffices when two fail to commute. A single word can need quadratically many pair occurrences. | [Compiler](../lab/power_words.py) · [Tests](../lab/test_power_words.py) <!-- claims power_words power_rotate power_trace --> |
 
 ## What can we make with changing budgets?
 

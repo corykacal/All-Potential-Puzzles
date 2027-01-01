@@ -118,6 +118,8 @@ Take two finite ordered lists of public probes of the same length. Require a def
 
 Indeed the track of the common base motion must conjugate all entries at once, preserving equality and inequality. Conversely those conditions give a finite partial bijection inside each orbit. Close its open chains to obtain a permutation with finite support. The reported swaps generate every such permutation, since a transposition between the ends of a finite path can be obtained by swapping along the path and back, omitting the last swap on the return. A product of $c_s$ therefore gives one conjugator for all the entries. Slide the base motion along its representative loop for all entries together, then use the individual based homotopies at the original base motion.
 
+For [signed words on these probes](power_words.md), two noncommuting entries force a canonical position of the shared seam. The resulting compiler needs no orbit decisions to list every possible alignment condition.
+
 ## Scope and precedents
 
 The split between decidable word problem and undecidable conjugacy is classical. Even universality for computably enumerable equivalence relations on a freely independent list follows by combining results of [Miller](https://www.jstor.org/stable/j.ctt1b7x83g). Here is the reduction to make the prior scope precise.
