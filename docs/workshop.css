@@ -192,7 +192,9 @@ select{cursor:pointer;white-space:nowrap;text-overflow:ellipsis}
 #printSettings summary::marker{font-size:12px}
 #resetGeneration,#printReset{min-height:28px;padding:4px 10px;font-size:12px}
 #printReset{display:flex;margin:8px 0 0 auto}
-#printReset+small{margin-top:7px}
+#sizeNote{margin-top:7px}
+#recover{width:100%;margin-top:5px}
+#exportNote.warning{color:#853700;font-weight:600}
 #fields,#printFields{margin:10px 0 7px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 :is(#fields,#printFields) label{align-self:end;min-width:0}
 #fields label.wide{grid-column:1/-1}
