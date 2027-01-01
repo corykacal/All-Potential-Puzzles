@@ -277,6 +277,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How few stages and readings force torsion? | [Three rows](third_row.md) · [Checker](../lab/third_row.py) |
 | Which edge signatures can give order four? | [Circuit reduction](third_row.md#excluding-order-four-below-the-claimed-counts) · [Lean](../proofs/TorsionCircuit.lean) |
 | Which counts survive the order-four inequalities? | [Core and band](third_row.md#excluding-order-four-below-the-claimed-counts) · [Lean](../proofs/TorsionCounts.lean) |
+| Can adding roof levels isolate one finite sphere? | [Nested planar levels](roof_forests.md) · [Grid example](roof_gates.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

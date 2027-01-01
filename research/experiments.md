@@ -252,6 +252,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a loop contract only on its second traversal? | [Eight stages](third_row.md) realize a real projective plane with three support rows. | [Tests](../lab/test_third_row.py) <!-- claims torsion_rows torsion_cost torsion_small --> |
 | When can a single relation leave order four? | [Two faces contribute the same sign](third_row.md#excluding-order-four-below-the-claimed-counts) and the third identifies the shared binary summand. | [Lean](../proofs/TorsionCircuit.lean) <!-- claims torsion_circuit --> |
 | How do the face counts follow from the graph reduction? | [Two colors](third_row.md#excluding-order-four-below-the-claimed-counts) leave six same-color edge incidences for eight triangles. | [Lean](../proofs/TorsionCounts.lean) <!-- claims torsion_bounds --> |
+| Can more open levels give exactly one sphere? | [Filtered forests](roof_forests.md) force a point or infinitely many spheres in each component up to homotopy. | [Geometric hypotheses](roof_forests.md#physical-scope) <!-- claims forest_basis forest_wedge --> |
 
 ## What can we make with changing budgets?
 
