@@ -75,6 +75,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which shortest solutions differ only by local reordering? | [Triangle test for strategies](face_swaps.md) |
 | What is the shape of all monotone solutions? | [Equal-weight slice and directed transfer](face_path_space.md) · [One ring or two](face_gate.md) |
 | How many switches can hide a hole from all k-switch timing observations? | [Sharp minimum and generator](face_trade.md) · [Tests](../lab/test_face_trade.py) |
+| How far must the sliders actually move? | [Shortest motion and a torus of solutions](face_length.md) · [Contact tests](../lab/test_face_length.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
