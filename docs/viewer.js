@@ -4,6 +4,13 @@
   const {bounds, normal, dot, sub, cross} = PuzzleGeometry;
   const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   const rgb = hex => [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+  // A screen-anchored Bayer tile and the six-level RGB cube of 256-color
+  // desktops. Retain some original shading so fine engraved text stays clear.
+  const bayer=[0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
+  function lacquer(color) {
+    const c=rgb(color), luma=dot(c,[.3,.59,.11]);
+    return c.map(x=>clamp(luma+1.19*(x-luma),0,1));
+  }
 
   // Fit a sphere once. Projected width changes on orbit, magnification does not.
   function measure(points) {
@@ -29,8 +36,8 @@
       meshes: parts.map(({v,f,color},i)=>{
         const old=previous?.frame===frame && previous.meshes[i];
         if (old && old.f===f && samePoints(old.points,v))
-          return old.tint===color ? old : {...old,tint:color,color:rgb(color)};
-        return {points:v,f,tint:color,color:rgb(color),
+          return old.tint===color ? old : {...old,tint:color,color:lacquer(color)};
+        return {points:v,f,tint:color,color:lacquer(color),
           v:v.map(p=>[(p[0]-center[0])/span,(p[1]-center[1])/span,(p[2]-center[2])/span]),
           normals:f.map(face=>normal(v[face[0]],v[face[1]],v[face[2]]))};
       })
@@ -107,6 +114,11 @@
     uniform float pixel;
     uniform highp sampler2D depthMap;
     out vec4 result;
+    const int tile[16]=int[16](${bayer.join(",")});
+    float threshold() {
+      ivec2 cell=ivec2(gl_FragCoord.xy/max(1.,floor(pixel+.5)));
+      return (float(tile[(cell.x&3)+4*(cell.y&3)])+.5)/16.;
+    }
 
     // The shadow texture stores height along an oblique parallel light ray.
     // Test offsets against the receiver's tangent plane to avoid self-shadow.
@@ -130,8 +142,10 @@
       if (pass==0) { result=vec4(0.); return; }
       float noise=fract(dot(gl_FragCoord.xy,vec2(.7548777,.5698403)));
       float shade=shadow(noise*6.2831853);
+      float d=threshold();
       if (pass==1) {
-        result=vec4(.075,.11,.14,.28*shade*smoothstep(0.,.33,eye.z));
+        float alpha=.30*shade*smoothstep(0.,.33,eye.z);
+        result=vec4(.035,.045,.13,mix(alpha,floor(8.*alpha+d)/8.,.55));
         return;
       }
       vec3 light=normalize(vec3(ray,1.)-.65*p);
@@ -140,13 +154,17 @@
       float facing=max(0.,dot(n,eye));
       float spec=pow(max(0.,dot(n,normalize(light+eye))),24.);
       float rim=pow(1.-facing,3.);
-      vec3 value=color*(.53+.10*n.z+.36*diffuse+.13*fill)+.095*spec+.075*rim;
-      vec3 width=max(fwidth(bary),vec3(.00001))*pixel;
-      vec3 line=1.-smoothstep(vec3(0.),width*1.3,bary);
+      vec3 value=color*(.49+.11*n.z+.45*diffuse+.16*fill)+.095*spec+.055*rim;
+      vec3 dist=bary/(max(fwidth(bary),vec3(.00001))*pixel);
+      vec3 line=1.-smoothstep(vec3(.65),vec3(1.65),dist);
+      vec3 ink=1.-smoothstep(vec3(.12),vec3(.87),dist);
       float bevel=clamp(dot(crease,line),-1.,1.);
-      value+=bevel*(.09+.065*diffuse);
+      float outline=clamp(dot(abs(crease),ink),0.,1.);
+      value+=bevel*(.13+.065*diffuse);
       value*=1.-shade*(.16+.23*diffuse);
-      result=vec4(value+(noise-.5)*.012,1.);
+      value=clamp(value,0.,1.);
+      value=mix(value,floor(value*5.+d)/5.,.68);
+      result=vec4(mix(value,vec3(.035,.045,.13),.72*outline),1.);
     }`;
   const common=`
     const vec2 ray=vec2(-.36,-.30);
@@ -242,6 +260,12 @@
   function software(canvas) {
     const ctx=canvas.getContext("2d");
     const layer=document.createElement("canvas"), paint=layer.getContext("2d");
+    // Cache channel quantization for every threshold, avoiding divisions in
+    // the innermost loop. The same 4 × 4 tile repeats at full device pixels.
+    const palette=Uint8ClampedArray.from({length:4096},(_,i)=>{
+      const v=i&255, d=(bayer[i>>8]+.5)/16;
+      return .32*v+.68*51*Math.floor(v/51+d);
+    });
     let frame, depth;
     return ({meshes},{right,up,eye,offset,pixel,w,h})=>{
       if (!frame || layer.width!==w || layer.height!==h) {
@@ -252,7 +276,9 @@
       }
       depth.fill(-Infinity);
       frame.data.fill(0);
-      for (const {v,f,normals,color} of meshes) {
+      const shift=pixel>=1.5?1:0;
+      for (const mesh of meshes) {
+        const {v,f,normals,color}=mesh, masks=creases(mesh);
         const points=v.map(p=>[(dot(p,right)+offset[0]+1)*w/2,
           (1-dot(p,up)-offset[1])*h/2,dot(p,eye)]);
         f.forEach(([i,j,k],index)=>{
@@ -263,8 +289,12 @@
           if (Math.abs(det)<1e-9) return;
           const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))), x1=Math.min(w,Math.ceil(Math.max(ax,bx,cx)));
           const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))), y1=Math.min(h,Math.ceil(Math.max(ay,by,cy)));
-          const light=.56+.10*n[2]+.37*Math.max(0,dot(n,[-.33,-.27,.9]))+.13*Math.max(0,n[0]);
+          const light=.5+.11*n[2]+.45*Math.max(0,dot(n,[-.33,-.27,.9]))+.16*Math.max(0,n[0]);
           const [r,g,b]=color.map(x=>x*light*255);
+          const [ea,eb,ec]=masks[index], scale=Math.abs(det)/pixel;
+          const da=ea?scale/(Math.abs(by-cy)+Math.abs(cx-bx)):Infinity;
+          const db=eb?scale/(Math.abs(cy-ay)+Math.abs(ax-cx)):Infinity;
+          const dc=ec?scale/(Math.abs(ay-by)+Math.abs(bx-ax)):Infinity;
           for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++) {
             const dx=x+.5-cx,dy=y+.5-cy;
             const a=((by-cy)*dx+(cx-bx)*dy)/det;
@@ -274,9 +304,14 @@
             const z=a*az+b1*bz+c*cz, id=y*w+x;
             if (z<=depth[id]) continue;
             depth[id]=z;
-            frame.data[4*id]=r;
-            frame.data[4*id+1]=g;
-            frame.data[4*id+2]=b;
+            const distance=Math.min(ea?a*da:Infinity,eb?b1*db:Infinity,ec?c*dc:Infinity);
+            const sign=distance===a*da?ea:distance===b1*db?eb:ec;
+            const bevel=clamp(1.65-distance,0,1)*sign*43;
+            const ink=.72*clamp((.87-distance)/.75,0,1);
+            const tile=(((x>>shift)&3)+4*(((h-1-y)>>shift)&3))<<8;
+            frame.data[4*id]=palette[tile+clamp(Math.round(r+bevel),0,255)]*(1-ink)+9*ink;
+            frame.data[4*id+1]=palette[tile+clamp(Math.round(g+bevel),0,255)]*(1-ink)+11*ink;
+            frame.data[4*id+2]=palette[tile+clamp(Math.round(b+bevel),0,255)]*(1-ink)+33*ink;
             frame.data[4*id+3]=255;
           }
         });
