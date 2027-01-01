@@ -283,6 +283,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a fixed housing keep the same marks as groups grow? | [A computable compiler](fixed_v.md) upgrades complete regular codes by coset refinement. | [Tests](../lab/test_fixed_v.py) · [Lean](../proofs/CosetRefinement.lean) <!-- claims fixed_v coset_update --> |
 | How can a reversible puzzle test a reset? | [Four passes](run_marker.md) give identity or order two and three fail in every group for some rules. | [Upper proof](../proofs/RunMarker.lean) · [Lower proof](../proofs/ThreePass.lean) <!-- claims run_marker three_pass --> |
 | Can a fixed panel encode Hanoi switches in constant space? | [Period bounds](v_periods.md) force linear maximum word length and give a matching construction. | [Finite search](v_periods.md#prior-work-and-a-bounded-check) <!-- claims v_periods hanoi_cost --> |
+| Which mat selects exactly one shortest script? | [Three Landings](hand_motion.md) gives an exact target lattice and one interval for all evenly spaced dimensions. | [Check the corners](../lab/test_hand_motion.py) <!-- claims hand_motion hand_mat hand_dihedral --> |
 
 ## What can we make with changing budgets?
 
