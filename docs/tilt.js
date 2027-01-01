@@ -65,15 +65,55 @@
     }
     return graph={states,starts};
   }
-  function solve(start) {
-    let s=catalog().states.get(start.join());
-    if (!s) throw Error("Use a settled position on this Tilt tray.");
-    const path=[];
-    while (s.distance) {
-      const d=Object.keys(directions).find(d=>s.next[d].distance===s.distance-1);
-      path.push(d); s=s.next[d];
+  const commands=Object.keys(directions);
+  function settled(start) {
+    if (Array.isArray(start) && start.length===4 && start.every(Number.isInteger))
+      return catalog().states.get(start.join());
+  }
+  // Physical slips from research/repair_puzzle.md. Substitute a single
+  // edge, finish the remaining directions, then count the shortest repair.
+  // A blocked tilt is still a command. All 3 * length slips are tested.
+  function cost(from,path) {
+    let worst=0,total=0;
+    for (let i=0;i<path.length;i++) {
+      for (const d of commands) if (d!==path[i]) {
+        let p=from.next[d];
+        for (let j=i+1;j<path.length;j++) p=p.next[path[j]];
+        worst=Math.max(worst,p.distance);
+        total+=p.distance;
+      }
+      from=from.next[path[i]];
     }
-    return path;
+    return {worst,total,trials:3*path.length};
+  }
+  function plan(start) {
+    const from=settled(start);
+    if (!from) throw Error("Use a settled position on this Tilt tray.");
+    if (from.plan) return from.plan;
+    // Only descend toward the goal. Score whole paths because changing
+    // an early command can make a different suffix much easier to repair.
+    const path=[];
+    let best;
+    function visit(node) {
+      if (!node.distance) {
+        const {worst,total,trials}=cost(from,path);
+        if (!best || worst<best.worst || (worst===best.worst && total<best.total))
+          best={path:path.slice(),worst,total,trials};
+        return;
+      }
+      for (const d of commands) if (node.next[d].distance===node.distance-1) {
+        path.push(d);
+        visit(node.next[d]);
+        path.pop();
+      }
+    }
+    visit(from);
+    return from.plan=best;
+  }
+  const solve=start=>plan(start).path.slice();
+  function recovery(start) {
+    const {worst,total,trials}=plan(start);
+    return {worst,total,trials};
   }
 
   // Lower one edge about the table, moving all five rigid parts in the
@@ -115,7 +155,7 @@
   const describe=pos=>pos.map((p,i)=>["Top left","Top right","Bottom left","Bottom right"][i]+
     " at row "+(Math.floor(p/n)+1)+", column "+(p%n+1)).join(". ")+".";
   engines.tilt={
-    title:"Tilt",subtitle:"Cover four rings",fields,generationFields:fields,solve,slide,pose,nextSeed,
+    title:"Tilt",subtitle:"Cover four rings",fields,generationFields:fields,solve,recovery,slide,pose,nextSeed,
     // Every offered filter keeps at least two distinct starts for shuffle.
     limits:({tilts})=>({routes:{values:fields[1][2].filter(routes=>choices({tilts,routes}).length>1)}}),
     printFields:[["pitch","Lane width (mm)",13,18],["gap","Puck clearance per side (mm)",.25,.6,.05]],
