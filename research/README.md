@@ -169,6 +169,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can we prescribe overlapping solution families as the budget increases? | [One slider](slider_stack.md) · [Compiler](../lab/slider_stack.py) · [Tests](../lab/test_slider_stack.py) |
 | How can a loop double or disappear although both budget levels look identical? | [The diagram theorem](filtration.md) · [Compiler](../lab/filtration.py) · [Checks](../lab/test_filtration.py) |
 | When do reversals leave the entire affordable play space unchanged? | [All-budget theorem](universal_sublevels.md) · [Finite witnesses](../lab/test_universal_sublevels.py) |
+| Does the flat-profile deformation survive the endpoint? | [A closed bound and the exact price of a compatible control](price_flat.md) |
 | Can a longer trip bypass a prescribed family? | [Exact slider window](slider_escape.md) · [Winding shortcut](sublevel_prior.md) · [Path checks](../lab/test_slider_escape.py) |
 | How does one more slide separate labels? | [Afterglow](mirror_budget.md) · [Search](../lab/mirror_budget.py) |
 | When does a longer arm preserve every best move but erase a family later? | [The low bridge](fold_budget.md) · [Checks](../lab/test_fold_budget.py) |
