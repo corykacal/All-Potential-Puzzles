@@ -18,6 +18,19 @@
     return G.range(n).map(i=>labels.slice(i*n,i*n+n).join("")).join("\n");
   }
 
+  // A flip changes only the pair. The frame lists which flips also obey
+  // the escape rule. All public coordinates start at (1, 1) in the top left.
+  function flip(board,n,x,y) {
+    if (!Number.isInteger(x) || !Number.isInteger(y) ||
+        x<1 || y<1 || x>=n || y>=n || board.length!==n*n) return null;
+    const j=(y-1)*n+x-1;
+    const pair=board.slice(j,j+2)+board.slice(j+n,j+n+2);
+    const rotated=pair==="HhHh"?"VVvv":pair==="VVvv"?"HhHh":null;
+    if (!rotated) return null;
+    return board.slice(0,j)+rotated.slice(0,2)+board.slice(j+2,j+n)+
+      rotated.slice(2)+board.slice(j+n+2);
+  }
+
   // In half-pitch units the small exclusion radius is 1.8. Each exit
   // requires one of two strips of four cells across, extending to the rim.
   function graph(n) {
@@ -61,12 +74,7 @@
     for (const [id,open] of exits) {
       const list=[];
       for (let y=0;y<n-1;y++) for (let x=0;x<n-1;x++) {
-        const j=y*n+x;
-        let pair;
-        if (id[j]==="H" && id[j+n]==="H") pair=["VV","vv"];
-        else if (id[j]==="V" && id[j+1]==="V") pair=["Hh","Hh"];
-        else continue;
-        const to=id.slice(0,j)+pair[0]+id.slice(j+2,j+n)+pair[1]+id.slice(j+n+2);
+        const to=flip(id,n,x+1,y+1);
         if (!exits.has(to)) continue;
         const sides=(y===0?1:0)|(x===0?2:0)|(y===n-2?4:0)|(x===n-2?8:0);
         list.push({to,move:[x+1,y+1],blocked:!!(sides&open)});
@@ -74,12 +82,32 @@
       links.set(id,list);
     }
     const starts=[...exits.keys()].filter(id=>exits.get(id)&(exits.get(id)-1));
-    return {links,starts};
+    return {links,starts,exits};
   }
   const cache=new Map();
-  function challenge(n,fixed,guard,minimum,maximum,level,seed) {
+  function boardGraph(n) {
+    if (n!==5 && n!==7) throw Error("Choose a 5 × 5 or 7 × 7 board.");
     if (!cache.has(n)) cache.set(n,graph(n));
-    const {links,starts}=cache.get(n);
+    return cache.get(n);
+  }
+  function frame(board,n,protectedSides=true) {
+    const {links,exits}=boardGraph(n);
+    const open=["north","west","south","east"].filter((_,i)=>exits.get(board)&(1<<i));
+    const legal=(links.get(board)||[]).filter(edge=>!protectedSides || !edge.blocked)
+      .map(edge=>edge.move.slice());
+    return {board,open,legal};
+  }
+  function lesson({n,start},path,protectedSides=true) {
+    const frames=[frame(start,n,protectedSides)];
+    for (const [x,y] of path) {
+      const prev=frames[frames.length-1];
+      if (!prev.legal.some(([a,b])=>a===x && b===y)) throw Error("That flip is unavailable.");
+      frames.push(frame(flip(prev.board,n,x,y),n,protectedSides));
+    }
+    return frames;
+  }
+  function challenge(n,fixed,guard,minimum,maximum,level,seed) {
+    const {links,starts}=boardGraph(n);
     const offset=random(seed)(starts.length);
     const rotated=fixed?G.range(n*n).map(i=>reference[(i%n)*n+n-1-Math.floor(i/n)]).join(""):null;
     const target=fixed?encode(rotated,n):null;
@@ -102,7 +130,7 @@
     throw Error("No reachable target in that flip range. Widen the range or change board.");
   }
   engines.breakwater={
-    title:"Breakwater",subtitle:"Flip & escape",
+    title:"Breakwater",subtitle:"Flip & escape",frame,flip,lesson,
     fields:[["board","Board",["5 × 5","7 × 7","Turn the Tide"]],["rule","Open sides",["Protected","Free"]],
       ["minimum","Minimum flips",1,80],["maximum","Maximum flips",1,80],
       ["pitch","Cell width (mm)",14,28,0.5],["gap","Tile gap (mm)",0.25,0.6,0.05],
@@ -129,10 +157,13 @@
       parts.push(G.part("Large puck",G.loft([large,0],[large,h]),colors[0],[n*p/2+p+6,0,h/2]));
       return {parts,layout:{n,start,goal},metric:[path.length,"flips"],secondary:[reachable,"reachable layouts"],
         diagrams:[diagram(start,n),diagram(goal,n)],path,
-        rules:"Make the right pattern from the left. Letters pair cells within each diagram. Keep the center tile fixed. A side is open when a strip four cells wide runs from beside the center to that side, with two dominoes parallel to it in every row. The small puck can escape there. Lift the puck and turn two parallel dominoes in a 2 × 2 square by 90°. "+
-          (guard?"The square cannot touch a side open before the move. ":"")+
-          "Keep at least one side open after each flip. Try the large puck separately. It should stay trapped.",
-        print:"Print flat, posts up. Seat the square at the center and distribute the gaps evenly. The rim sits 0.6 mm below the play surface. Keep tiles still and slide each puck flat. Use the strip rule for scoring if seams, tile drift or print tolerances change the fit.",
+        rules:"Rearrange the dominoes to match the target. Each matching pair of letters marks one domino. Any domino can fill that spot. Keep the center tile fixed. "+
+          "Set the puck aside. Find two parallel dominoes that form a 2 × 2 square. Lift both and turn them together a quarter turn in that same square. "+
+          "After every flip the small puck must still have a way out from the center. An edge it can reach first is open. "+
+          (guard?"Your square cannot touch any edge that is open before your flip. ":"")+
+          "For example, the top edge is open if two horizontal dominoes sit end to end in each of the "+k+
+          " rows above the center, lining up in the same four columns. Turn this pattern to check the other edges.",
+        print:"Print flat with posts upright. Put the square tile in the center and space the dominoes evenly. Slide the small puck flat between the posts to test an exit. If a seam catches or tiles shift, use the pattern rule. The large puck is an optional test. Try it alone from the center and it should stay trapped.",
         solution:"Flip each square in order. Coordinates give its upper left cell (column, row), starting at (1, 1) in the top left.\n\n"+
           path.map(([x,y])=>"("+x+", "+y+")").join(" → ")};
     }
