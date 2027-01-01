@@ -300,24 +300,41 @@
           const da=ea?scale/(Math.abs(by-cy)+Math.abs(cx-bx)):Infinity;
           const db=eb?scale/(Math.abs(cy-ay)+Math.abs(ax-cx)):Infinity;
           const dc=ec?scale/(Math.abs(ay-by)+Math.abs(bx-ax)):Infinity;
-          for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++) {
-            const dx=x+.5-cx,dy=y+.5-cy;
-            const a=((by-cy)*dx+(cx-bx)*dy)/det;
-            const b1=((cy-ay)*dx+(ax-cx)*dy)/det;
-            const c=1-a-b1;
-            if (Math.min(a,b1,c)<-1e-7) continue;
-            const z=a*az+b1*bz+c*cz, id=y*w+x;
-            if (z<=depth[id]) continue;
-            depth[id]=z;
-            const distance=Math.min(ea?a*da:Infinity,eb?b1*db:Infinity,ec?c*dc:Infinity);
-            const sign=distance===a*da?ea:distance===b1*db?eb:ec;
-            const bevel=clamp(1.65-distance,0,1)*sign*43;
-            const ink=.72*clamp((.87-distance)/.75,0,1);
-            const tile=(((x>>shift)&3)+4*(((h-1-y)>>shift)&3))<<8;
-            frame.data[4*id]=palette[tile+clamp(Math.round(r+bevel),0,255)]*(1-ink)+9*ink;
-            frame.data[4*id+1]=palette[tile+clamp(Math.round(g+bevel),0,255)]*(1-ink)+11*ink;
-            frame.data[4*id+2]=palette[tile+clamp(Math.round(b+bevel),0,255)]*(1-ink)+33*ink;
-            frame.data[4*id+3]=255;
+          // Thin triangles fan across most of a disc but cover very few
+          // pixels. For stills, trim each scanline to the two active edges.
+          const narrow=single && (x1-x0)*(y1-y0)>Math.max(260,4*Math.abs(det));
+          const edges=narrow?[points[i],points[j],points[k]].sort((a,b)=>a[1]-b[1]):null;
+          for (let y=y0;y<y1;y++) {
+            let left=x0, right=x1;
+            if (edges) {
+              const yy=y+.5, [low,mid,high]=edges;
+              const end=yy<mid[1]?low:high;
+              const l=low[0]+(yy-low[1])*(high[0]-low[0])/(high[1]-low[1]);
+              const r=mid[0]+(yy-mid[1])*(end[0]-mid[0])/(end[1]-mid[1]);
+              if (yy>=low[1] && yy<=high[1] && Number.isFinite(r)) {
+                left=Math.max(x0,Math.floor(Math.min(l,r))-1);
+                right=Math.min(x1,Math.ceil(Math.max(l,r))+1);
+              }
+            }
+            for (let x=left;x<right;x++) {
+              const dx=x+.5-cx,dy=y+.5-cy;
+              const a=((by-cy)*dx+(cx-bx)*dy)/det;
+              const b1=((cy-ay)*dx+(ax-cx)*dy)/det;
+              const c=1-a-b1;
+              if (Math.min(a,b1,c)<-1e-7) continue;
+              const z=a*az+b1*bz+c*cz, id=y*w+x;
+              if (z<=depth[id]) continue;
+              depth[id]=z;
+              const distance=Math.min(ea?a*da:Infinity,eb?b1*db:Infinity,ec?c*dc:Infinity);
+              const sign=distance===a*da?ea:distance===b1*db?eb:ec;
+              const bevel=clamp(1.65-distance,0,1)*sign*43;
+              const ink=.72*clamp((.87-distance)/.75,0,1);
+              const tile=(((x>>shift)&3)+4*(((h-1-y)>>shift)&3))<<8;
+              frame.data[4*id]=palette[tile+clamp(Math.round(r+bevel),0,255)]*(1-ink)+9*ink;
+              frame.data[4*id+1]=palette[tile+clamp(Math.round(g+bevel),0,255)]*(1-ink)+11*ink;
+              frame.data[4*id+2]=palette[tile+clamp(Math.round(b+bevel),0,255)]*(1-ink)+33*ink;
+              frame.data[4*id+3]=255;
+            }
           }
         });
       }
