@@ -213,6 +213,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Does changing a piece's shape change the solution space? | [Bounding boxes and exact calibration](round_compiler.md) |
 | How much harder can a task be than all its proper subsets? | [Three Clocks](three_clocks.md) · [Pick goals](../lab/three_clocks.py) |
 | Is the optimal omission gap formally checked? | [Proof scope](three_clocks.md#what-lean-proves) · [Lean](../proofs/ClockGap.lean) |
+| Can orientation alone change which budgets work? | [Rotation, winding and a quarter ellipse](rotor.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

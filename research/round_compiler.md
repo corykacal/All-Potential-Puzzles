@@ -95,3 +95,5 @@ Run `python -B lab/test_round_compiler.py` and `python -B lab/test_universal_com
 The configuration space calculation uses the [standard translation model](https://lavalle.pl/planning/node161.html) with the exterior of the closed housing forbidden. The comparison by inclusion and budget bounds depend on this particular layout. A separate test evaluates the collar rule at 78 placements of a disconnected two-point piece by direct containment in the union of boxes. It includes a position that rejects the bounding box.
 
 This is a mathematical argument with finite arithmetic checks. There is no Lean proof of the deformation, fabrication test or player study. Free rotation of a nonspherical piece, strict avoidance of contact at exact thresholds, gravity and friction require separate models.
+
+[Turning a key](rotor.md) proves a version with orientation freedom and locates the failure when widths stay constant but the box center moves.

@@ -159,6 +159,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can the bead have thickness? | [A shape comparison](round_compiler.md) preserves solution families for a fixed orientation and a prescribed bounding box. | [Checks](../lab/test_round_compiler.py) <!-- claims round_compiler round_box --> |
 | Can three trays take 324 tilts when every pair takes at most 44? | [Three Clocks](three_clocks.md) maximizes the ratio for any odd middle size. | [Search](../lab/three_clocks.py) · [Tests](../lab/test_three_clocks.py) <!-- claims three_clocks clock_gap --> |
 | Which part of the optimum is formal? | [The omission bound](three_clocks.md#what-lean-proves) and optimal centered triple follow from signed distances and congruences. | [Lean](../proofs/ClockGap.lean) <!-- claims clock_lean --> |
+| Can identical caliper widths hide different solution costs? | [Turning a key](rotor.md) separates a fixed box from a constant-width body with a moving box center. | [Exact samples](../lab/test_rotor.py) <!-- claims rotor_box rotor_arc --> |
 
 ## What can we make with changing budgets?
 
