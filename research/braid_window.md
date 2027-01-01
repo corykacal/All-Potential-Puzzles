@@ -12,7 +12,7 @@ Write $a,b,c$ for consecutive positive generators in that order. Use $\epsilon=\
 $$
 w_\epsilon(p,q)=b^{-p}Y b^pY^{-1},\qquad m=\min(|p|,|q|)\ge2 .
 $$
-Each power expands to individual crossings. The family in the question takes the first three generators, positive $\epsilon$ and $p=q=2k$.
+Each power expands to individual crossings. The family in the question takes the first three generators, positive $\epsilon$ and $p=q=2k$, up to commuting the two distant letters in each separator. Those swaps cost a window of two. See [One Bight](hand_bight.md#exact-cost) for the printed order and the prices when insertions are allowed.
 
 **Theorem.** The smallest sufficient $M$ for this word is $m+2$. The lower bound survives free cyclic shifts and taking the reversed inverse word. The upper bound needs neither. Thus no finite list of fixed pairs of words used as non-increasing substitution rules suffices for all $W_k$. The result does not treat a finite list of algorithms or schemata with variables matching arbitrarily long strings.
 
