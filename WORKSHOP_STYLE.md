@@ -34,7 +34,7 @@ blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/ren
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/toolbar_icons.py
 ```
 
-The first command renders `docs/posts.png`. Substitute `comb`, `toggles` or `roll` for the other standalone icons. Keep the puzzle sheet in the same order as `ANGLES` and the CSS sprite positions. The 5 × 3 toolbar uses row-major order. Omitting `--sheet-only` on a puzzle sheet render also replaces the favicon.
+The first command renders `docs/posts.png`. Substitute `comb`, `toggles`, `roll` or `blackout` for the other standalone icons. Keep the puzzle sheet in the same order as `ANGLES` and the CSS sprite positions. The 5 × 3 toolbar uses row-major order. Omitting `--sheet-only` on a puzzle sheet render also replaces the favicon.
 
 ## Show a physical solution
 

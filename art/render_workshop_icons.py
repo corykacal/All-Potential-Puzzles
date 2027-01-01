@@ -3,7 +3,7 @@
 From the repository root, with Node on PATH and Blender 5.2:
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
 Append -- --sheet-only to leave the existing favicon untouched.
-Append -- --model NAME to render one presentation PNG (comb, toggles, posts, roll).
+Append -- --model NAME to render one presentation PNG (comb, toggles, posts, roll, blackout).
 """
 import json
 import math
@@ -134,6 +134,7 @@ ANGLES = [
 SINGLES = {
     "comb": (.36, -.69), "toggles": (-.34, -.65),
     "posts": (-.31, -.71), "roll": (.46, -.79),
+    "blackout": (-.26, -.82),
 }
 PAINT = {
     "#eeaa3d": "#ffbd04", "#528fb5": "#1145e4", "#2a9b8c": "#00d6b6",
@@ -185,7 +186,11 @@ def miniature(model):
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
         paint = PAINT.get(part["color"].lower(), part["color"])
-        if family in ("comb", "posts", "roll"):
+        if family in ("comb", "posts", "roll", "blackout"):
+            if family == "blackout":
+                # Bright top layer against a deep blue backing makes the
+                # individual cutouts readable at the toolbar's small scale.
+                paint = ("#18285b", "#00d6b6", "#1145e4", "#ffbd04", "#ed2411")[i]
             if family == "comb" and i == lifted:
                 obj.location.z += 41
             mesh.materials.append(lacquer(paint))

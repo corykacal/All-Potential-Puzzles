@@ -5,7 +5,8 @@ const setup={
   comb:["geometry","lettering","engrave","core","labels","comb"],
   toggles:["geometry","lettering","engrave","core","toggles"],
   posts:["geometry","reset","core","forms","breakwater"],
-  roll:["geometry","core","roll"]
+  roll:["geometry","core","roll"],
+  blackout:["geometry","core","blackout-mesh","blackout"]
 };
 if (single && !Object.hasOwn(setup,single)) throw Error("Unknown stand-alone icon");
 const sheet=["geometry","reset","core","ferry","corners","grips","gates",
@@ -23,7 +24,16 @@ const illustrations=versions.map(id=>{
   const result=PuzzleLab.generate(family||id,["corners","sliders"].includes(id)?0:1,1,42,params,"none",form);
   const {checker,walkthrough}=result;
   let pieces;
-  if (id==="toggles") {
+  if (id==="blackout") {
+    // Fan the loose masks just above the rim. Keep the holes in their
+    // original print pose rather than giving away a winning alignment.
+    const [tray,...plates]=result.parts, width=plates[0].size[0];
+    const rim=tray.center[2]+tray.size[2]/2;
+    pieces=[tray,...plates.map((p,i)=>({
+      ...p,rotate:-.10*(i+1),invert:false,
+      center:[tray.center[0],tray.center[1]+.025*i*width,rim+(.12+.18*i)*width]
+    }))];
+  } else if (id==="toggles") {
     // Show the six seated turns. The separate gauges are used one at a time.
     pieces=result.parts.slice(0,7);
   } else if (checker) {
