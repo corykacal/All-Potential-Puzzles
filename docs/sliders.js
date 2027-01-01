@@ -78,25 +78,37 @@
     }
   }
 
-  // Changing dimensions alone never re-runs the combinatorial search.
+  // Count only bars blocking the target's clear route at setup. Every
+  // solution must move each one, regardless of which shortest path BFS finds.
+  function blockers({bars,start}) {
+    const row=bars[0][1], front=start[0]+2;
+    return bars.filter(([axis,lane,length],i)=>axis==="y" && lane>=front &&
+      start[i]<=row && row<start[i]+length).length;
+  }
+
+  // Keep one batch of solved layouts so filtering or resizing is inexpensive.
   let last;
   function select(params,level,seed) {
-    const {side:n,count,long,minimum}=params;
-    const key=[n,count,long,minimum,level,seed].join();
-    if (last?.key===key) return last.answer;
+    const {side:n,count,long,minimum,maximum=0,blocked=1}=params;
+    const key=[n,count,long,seed].join();
     if (long>count-2) throw Error("Leave two short bars for A and its first blocker.");
     if (2*count+long>n*n-2) throw Error("Use fewer bars or a larger board to leave room to slide.");
-    const rand=random(seed), candidates=[];
-    for (let i=0;i<160;i++) {
-      const layout=sample(params,rand);
-      if (!layout) continue;
-      const path=solve(n,layout);
-      if (path && path.length>=minimum) candidates.push({...layout,path});
+    if (blocked>Math.min(n-2,count-1)) throw Error("Reduce the number of bars blocking A or increase the board and bar count.");
+    if (maximum && maximum<minimum) throw Error("Raise the maximum slides to at least the minimum or set it to 0 for no limit.");
+    if (last?.key!==key) {
+      const rand=random(seed), solved=[];
+      for (let i=0;i<160;i++) {
+        const layout=sample(params,rand);
+        if (!layout) continue;
+        const path=solve(n,layout);
+        if (path) solved.push({...layout,path,blocked:blockers(layout)});
+      }
+      last={key,solved};
     }
-    if (!candidates.length) throw Error("No matching slider found in 160 samples. Try a new seed, a lower minimum or fewer bars.");
-    const answer=choose(candidates,level,seed,a=>a.path.length);
-    last={key,answer};
-    return answer;
+    const candidates=last.solved.filter(a=>a.blocked>=blocked && a.path.length>=minimum &&
+      (!maximum || a.path.length<=maximum));
+    if (!candidates.length) throw Error("No match in 160 samples. Try another seed, a wider slide range or fewer blockers.");
+    return choose(candidates,level,seed,a=>a.path.length);
   }
 
   function diagram(side,bars,positions) {
@@ -156,11 +168,12 @@
   engines.sliders={
     title:"Sliders", subtitle:"Clear a lane", solve,
     fields:[["side","Board side (cells)",4,6],["count","Total bars",3,13],
-      ["long","Three-cell bars",0,11],["minimum","Minimum slides",2,35],
-      ["pitch","Cell width (mm)",12,26,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
+      ["long","Three-cell bars",0,11],["blocked","Min bars blocking A",1,4],
+      ["minimum","Minimum slides",2,100],["maximum","Max slides (0 = any)",0,100]],
+    printFields:[["pitch","Cell width (mm)",12,26,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Bar height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
     defaults:(level,size)=>({side:4+level,count:[4,7,11][level],long:[0,2,4][level],
-      minimum:2,pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
+      blocked:1,minimum:2,maximum:0,pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
     build(params,level,seed) {
       const {side:n,pitch:p,gap,depth:h,floor}=params;
       const {bars,start,path}=select(params,level,seed);
