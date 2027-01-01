@@ -328,6 +328,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which tests defeat solvable groups? | [Three prescribed hits](power_barrier.md) force all others for solvable groups and for projective two-dimensional matrices over any field. | [Exhaust eight slots](power_barrier.md#reproduce-the-eight-slot-exclusion) <!-- claims power_barrier power_abelian power_finite --> |
 | Can the same weights work without the Sidon condition? | [Short closed walks](power_conjugates.md#formal-scope) detect every violation. | [Lean](../proofs/PowerWeights.lean) <!-- claims power_weights --> |
 | How many slots can a self-inverse button rule require? | [The whole ball](flip_peak.md) is necessary except at three short cases. | [Constructor](../lab/flip_peak.py) · [Census](../lab/test_flip_peak.py) <!-- claims flip_peak flip_line --> |
+| Can every missed pair be checked at one cup? | [Eight Cups](hand_spokes.md) has two optimal repairs. Every script robust to k omissions of rank-one changes contains k+1 disjoint solutions. | [Solver](../lab/hand_spokes.py) · [Tests](../lab/test_hand_spokes.py) <!-- claims hand_spokes spoke_layers spoke_faults --> |
 
 ## What can we make with changing budgets?
 

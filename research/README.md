@@ -340,6 +340,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Do all two-outcome tests fit solvable groups? | [Six-address obstruction](power_barrier.md) · [Finite criterion](power_barrier.md#a-complete-test-for-metabelian-realizations) |
 | What exactly is Sidon necessary for? | [Weight criterion and counter action](power_conjugates.md#formal-scope) · [Lean](../proofs/PowerWeights.lean) |
 | Can every distinct reduced history need its own slot? | [Full tables](flip_peak.md) · [Constructor](../lab/flip_peak.py) |
+| Can two swaps rescue a sharing plan if any one pair is skipped? | [Eight Cups](hand_spokes.md) · [Solver](../lab/hand_spokes.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
