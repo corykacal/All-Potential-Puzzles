@@ -1,8 +1,8 @@
 "use strict";
 const assert = require("node:assert/strict");
-for (const script of ["docs/geometry","docs/core","docs/dials","maker/cards","maker/aspect","maker/ghost","maker/session"]) require("../"+script);
+for (const script of ["docs/geometry","docs/core","docs/dials","maker/cards","maker/aspect","maker/ghost","maker/channel","maker/facets","maker/session"]) require("../"+script);
 const K=KitSession;
-for (const id of ["dials","cards","aspect","ghost"]) {
+for (const id of K.families) {
   const input=K.initial(id);
   const result=K.make(input);
   const text=K.serialize(result,220);
@@ -17,6 +17,16 @@ for (const id of ["dials","cards","aspect","ghost"]) {
   assert.throws(()=>K.make({...input,params:{...input.params,noSuch:2}}));
   assert.throws(()=>K.make({...input,seed:0.5}));
 }
+const graph={vertices:["A","B","C"],start:"A",goal:"C",
+  edges:[["A","B","in","out"],["B","B"],["A","B"],["B","C"]]};
+const user={...K.initial("channel"),params:{ball:"6",objective:"Every row"},graph};
+const channel=K.make(user);
+assert.equal(channel.metric[0],5);
+assert.equal(K.serialize(K.restore(K.serialize(channel,220)).result,220),K.serialize(channel,220));
+assert.match(K.guide(channel,[channel.plate],220),/ROW LEGEND/);
+for(const patch of [{vertices:[1,"1"]},{edges:[]},{edges:[["A","D"]]},
+  {edges:[["A","C","turn","back","oops"]]},{directed:true},{start:"D"},
+  {edges:[["A","C","bad\nlabel"]]}])assert.throws(()=>K.make({...user,graph:{...graph,...patch}}));
 for (const id of ["__proto__", "prototype", "constructor", "toString", null]) {
   assert.throws(()=>K.initial(id));
 }

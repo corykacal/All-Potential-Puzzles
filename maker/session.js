@@ -16,6 +16,32 @@
     const params = engine(id).defaults(level, size);
     return {family:id,level,size,seed,params};
   }
+  function graphInput(graph) {
+    const tag=x=>Number.isSafeInteger(x) || (typeof x==="string" && x.length<=32 &&
+      !/[\x00-\x1F\x7F]/.test(x) && x.trim().length>0);
+    check(object(graph) && JSON.stringify(graph).length<=20000 &&
+      Object.keys(graph).every(k=>["vertices","start","goal","edges"].includes(k)),
+      "Use vertices, start, goal and edges only. Channel accepts reversible connections.");
+    check(Array.isArray(graph.vertices) && graph.vertices.every(tag) &&
+      new Set(graph.vertices.map(String)).size===graph.vertices.length &&
+      tag(graph.start) && tag(graph.goal), "Give every station a distinct name and set start and goal.");
+    check(Array.isArray(graph.edges) && graph.edges.every(e=>Array.isArray(e)
+      ? e.length>=2 && e.length<=4 && e.every(tag)
+      : object(e) && Object.keys(e).every(k=>["from","to","label","reverse"].includes(k))
+        && Object.values(e).every(tag)), "Each row needs two station names and up to two direction labels.");
+    return graph;
+  }
+  function custom(spec) {
+    const {ball,objective}=spec.params;
+    check(["5","6","8"].includes(ball) && Object.keys(spec.params).length===2, "Choose a supported ball diameter.");
+    const r=engine("channel").construct(graphInput(spec.graph),{ball:Number(ball),objective});
+    check(r.path!==null,"No solution for this graph. Connect the goal and all required rows.");
+    check(r.path.length>0,"The puzzle starts solved. Pick another goal or require every row.");
+    const plate=PuzzleGeometry.plate(r.parts);
+    const recipe={version:1,family:"channel",level:1,size:1,seed:0,params:{ball,objective},
+      graph:r.graph,layout:r.layout,units:"mm",parts:plate.map(({name,size,origin})=>({name,size,origin}))};
+    return {...r,plate,recipe};
+  }
   function make(input) {
     check(object(input), "Choose a puzzle first.");
     const {family,level,size,seed,params} = input;
@@ -23,6 +49,7 @@
     check([0,1,2].includes(level) && [0,1,2].includes(size) &&
       Number.isInteger(seed) && seed>=0 && seed<=999999, "Use a whole seed from 0 to 999999 and a valid preset.");
     check(object(params), "Missing puzzle parameters.");
+    if (family==="channel" && Object.hasOwn(input,"graph")) return custom(input);
     const keys=Object.keys(e.defaults(level,size));
     check(Object.keys(params).length===keys.length &&
       keys.every(k=>Object.hasOwn(params,k) && ["number","string"].includes(typeof params[k])),
@@ -59,8 +86,12 @@
   }
   function guide(result, plates, bed) {
     const {family,seed}=result.recipe;
-    const lines=[engine(family).title+" • Research Kit", "Seed "+seed+" • Millimetres",
+    const lines=[engine(family).title+" • Research Kit", (result.recipe.graph?"Custom graph":"Seed "+seed)+" • Millimetres",
       "", "HOW TO PLAY", result.rules];
+    if (result.layout.graph) {
+      lines.push("", "STATIONS FROM LEFT TO RIGHT", result.layout.columns.join(" | "), "", "ROW LEGEND");
+      result.layout.graph.edges.forEach((e,i)=>lines.push((i+1)+". "+e.from+" → "+e.to+" ("+e.label+")   "+e.to+" → "+e.from+" ("+e.reverse+")"));
+    }
     if (result.diagrams?.length) lines.push("",...result.diagrams.map(x=>x+"\n"));
     lines.push("", "PRINT AND ASSEMBLE", result.print, "",
       "For a "+bed+" × "+bed+" mm bed. If you need extra brim space, check your slicer first.",

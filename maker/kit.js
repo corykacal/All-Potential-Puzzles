@@ -50,9 +50,14 @@
     $("level").selectedIndex=spec.level; $("size").selectedIndex=spec.size;
     $("seed").value=spec.seed;
     const fixed=spec.params.profile==="Research 57";
+    $("blueprint").hidden=spec.family!=="channel";
+    $("blueprint").querySelector("summary").textContent=spec.graph?"Edit custom graph":"Build from a graph";
+    $("level").parentElement.parentElement.hidden=!!spec.graph;
+    $("seed").parentElement.parentElement.hidden=!!spec.graph;
     $("fields").replaceChildren(); $("extra").replaceChildren();
     let count=0;
     for(const [key,label,min,max,step=1] of fields()) {
+      if(spec.graph && !Object.hasOwn(spec.params,key))continue;
       if(fixed && ["pairs","levels","discs"].includes(key)) continue;
       const list=Array.isArray(min);
       const input=document.createElement(list?"select":"input");
@@ -74,12 +79,12 @@
     $("next").textContent=fixed?"Generate new ↗":"New design ↗";
   }
   function settingsFor(r) {
-    const {family,level,size,seed,params}=r.recipe;
-    return {family,level,size,seed,params:{...params}};
+    const {family,level,size,seed,params,graph}=r.recipe;
+    return {family,level,size,seed,params:{...params},...(graph?{graph}:{})};
   }
   function change(next) {
     spec={...next,params:{...next.params}};
-    mode="built"; $("adjust").open=false; form(); rebuild();
+    mode="built"; $("adjust").open=false; $("blueprint").open=false; form(); rebuild();
     viewer.reset();
   }
   function display() {
@@ -90,10 +95,23 @@
     $("number").textContent="Experiment "+String(i+1).padStart(2,"0");
     $("title").textContent=title; $("intro").textContent=intro;
     $("medium").hidden=id!=="dials";
+    if(id==="channel"){
+      const {vertices,start,goal,edges}=r.layout.graph;
+      const rows=edges.map(({from,to,label,reverse},i)=>{
+        const row=[from,to];
+        if(label!=="R"+(i+1) || reverse!==label)row.push(label);
+        if(reverse!==label)row.push(reverse);
+        return "    "+JSON.stringify(row);
+      });
+      $("graph").value='{\n  "vertices": '+JSON.stringify(vertices)+',\n  "start": '+JSON.stringify(start)+
+        ', "goal": '+JSON.stringify(goal)+',\n  "edges": [\n'+rows.join(",\n")+'\n  ]\n}';
+    }
     pick($("families"),id); pick($("medium"),r.recipe.family);
     for (const key of ["rules","print","solution"]) $(key).textContent=r[key];
     $("solution").parentElement.open=false;
-    $("diagrams").replaceChildren(...(r.diagrams||[]).map(d=>el("pre",d)));
+    const diagrams=r.recipe.graph?
+      ["Stations from left to right\n"+r.layout.columns.join(" | ")]:r.diagrams||[];
+    $("diagrams").replaceChildren(...diagrams.map(d=>el("pre",d)));
     $("parts").replaceChildren(...r.parts.map(p=>{
       const row=el("div",""); row.className="row";
       row.append(el("span",p.name),el("span",p.size.map(K.fmt).join(" × ")+" mm"));
@@ -166,6 +184,16 @@
     form(); rebuild();
   };
   $("reset").onclick=()=>change(K.initial(spec.family));
+  $("automatic").onclick=()=>change(K.initial("channel"));
+  $("applyGraph").onclick=()=>{
+    try {
+      const graph=JSON.parse($("graph").value);
+      if(!graph || Array.isArray(graph) || typeof graph!=="object")throw Error("Enter a graph object.");
+      const {ball,objective}=spec.params;
+      const built=K.make({...K.initial("channel"),graph,params:{ball,objective}});
+      spec=settingsFor(built); result=built; mode="built"; form();display();viewer.reset();
+    } catch(e) {warn(e instanceof SyntaxError?"Invalid JSON. Check the quotes, commas and brackets.":e.message,true);}
+  };
   $("medium").onclick=e=>{
     const id=e.target.dataset.id;if(!id||id===spec.family)return;
     try{

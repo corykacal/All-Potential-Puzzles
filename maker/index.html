@@ -60,6 +60,13 @@
       </div>
       <div id="fields"></div>
       <details id="adjust"><summary>More settings</summary><div id="extra"></div></details>
+      <details id="blueprint" hidden>
+        <summary>Build from a graph</summary>
+        <label for="graph">Reversible connections · JSON</label>
+        <p>Give 1–16 stations and up to 24 rows. Each edge joins two named stations. Changing row order changes the maze.</p>
+        <textarea id="graph" maxlength="20000" rows="10" spellcheck="false"></textarea>
+        <div class="row"><button class="plain" id="automatic">Use generator</button><button id="applyGraph">Build graph</button></div>
+      </details>
       <div id="feedback" role="alert" hidden></div>
       <div class="export">
         <div class="row"><label for="bed">Square bed</label><select id="bed"></select></div>

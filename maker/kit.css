@@ -73,6 +73,10 @@ label input,label select{font-weight:400}
 details{border-top:1px solid var(--line)}
 summary{padding:13px 0;color:var(--teal)}
 #feedback{color:#8f3617;background:#fff1dc;border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px;overflow-wrap:anywhere}
+#blueprint p{font-size:13px;color:var(--soft);margin:6px 0}
+#blueprint textarea{width:100%;resize:vertical;min-height:112px;max-height:340px;font:13px/1.45 var(--mono);border-radius:7px;border:1px solid #bdc9c1;background:#f7faf4;color:var(--ink);padding:8px}
+#blueprint .row{margin:6px 0 14px}
+#blueprint[open] summary{font-weight:700}
 .export{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
 #bed{font-size:14px}
 #packing{margin:11px 0;color:var(--soft)}
