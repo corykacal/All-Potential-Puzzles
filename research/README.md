@@ -86,6 +86,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can deliberate joint play preserve optimal motions? | [Running fits and price ties](guided_robustness.md) · [Shared averages and contact sleeves](lever_prior.md) |
 | How can hidden constraints become a physical assembly puzzle? | [Three Empty Seats](incidence_assembly.md) · [The Fifth Question](active_probe.md) · [Crown Relay](solid_mission.md) |
 | Which known results constrain the number of stations? | [Prior work and closed surfaces](atlas_prior.md) · [Sharp torsion bound](atlas_cover.md#a-sharp-switch-minimum) |
+| Can we search for several different challenges in the same shortest words? | [Two windows](mission_search.md) · [Search and verifier](../lab/mission_search.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
