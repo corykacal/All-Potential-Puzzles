@@ -189,6 +189,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How small can a calculation inside two openings be? | [Nine sliders and four control states](two_prior.md) |
 | When do two apertures have a finite pricing table? | [Polygons and tetrahedra](planar_passages.md) |
 | When does a small saving change the exponential growth of solutions? | [Growth of route counts](price_entropy.md) |
+| Can the same curved opening square and reset a setting? | [Four slots](slot_dynamics.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
