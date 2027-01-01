@@ -16,8 +16,8 @@ def window(w,h):
         s += [box(x,5,16,14,DARK),box(x,5,15,13,LIGHT),box(x+1,6,14,12,SHADE),box(x+1,6,13,11,FACE),
               f'<path transform="translate({2*x+6} 12)" d="{sign}"/>']
     return s
-# Each bar is four strokes. Dark edge, blue metal, lit side and a thin glint.
-METAL=(('#0a2f70',1,0),('#1f74cc',.84,0),('#62bcf8',.5,.07),('#e4f6ff',.13,.2))
+# Each bar is three strokes. Dark edge, blue plastic and a soft lit side.
+PLASTIC=(('#182446',1,0),('#2f6fe0',.84,0),('#5a8dee',.4,.1))
 
 def guide(folder):
     j=json.loads((folder/'design.json').read_text())
@@ -39,16 +39,16 @@ def guide(folder):
        '<defs><g id="arcs">',*(f'<path d="{curve(r,l,h)}"/>' for r,l,h in arcs),
        '</g><g id="rods">',*(f'<path d="M{pt(x,a)} L{pt(y,a)}"/>' for a,x,y in rods),
        '</g></defs>','<g fill="none" stroke-linecap="round">']
-    for color,part,up in METAL:
+    for color,part,up in PLASTIC:
         for shape,d in ('arcs',m.d),('rods',m.d-.5):
             s.append(f'<use href="#{shape}" stroke="{color}" stroke-width="{scale*d*part:.3f}" transform="translate({-scale*d*up:.3f} {-scale*d*up:.3f})"/>')
     points=[(a+m.offset,t*pi/180) for a,t in poses]
     route=[curve(a,t,w) if abs(a-b)<1e-6 else f'M{pt(a,t)} L{pt(b,w)}' for (a,t),(b,w) in zip(points,points[1:])]
-    s += [f'<path d="{" ".join(route)}" stroke="{c}" stroke-width="{w}"/>' for c,w in (('#06134a',9),('#ffae1c',5))]+['</g>']
+    s += [f'<path d="{" ".join(route)}" stroke="{c}" stroke-width="{w}"/>' for c,w in (('#182446',9),('#ffc226',5))]+['</g>']
     for i,(a,t) in enumerate(points):
         x,y=xy(a,t)
-        s.append(f'<circle cx="{x}" cy="{y}" r="15" fill="#ffae1c" stroke="#06134a" stroke-width="2"/>')
-        s.append(txt(x,y+5.5,str(i+1),16,'#06134a',700,'middle'))
+        s.append(f'<circle cx="{x}" cy="{y}" r="15" fill="#ffc226" stroke="#182446" stroke-width="2"/>')
+        s.append(txt(x,y+5.5,str(i+1),16,'#182446',700,'middle'))
     s += [txt(30,758,'Start at 1 and follow the numbers.',23,NAVY,700),
           txt(30,793,'Hold the ring perpendicular to the frame, like a wheel.',19),
           txt(30,822,'Keep the gap facing the center and its tips above and below',19),
