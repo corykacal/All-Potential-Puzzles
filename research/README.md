@@ -83,6 +83,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What is invisible from every pair of stations? | [Station limits](face_atlas_limits.md) · [Three stations and the 377-state pair](face_three.md) · [Checks](../lab/test_face_three.py) |
 | What was already known about timing ambiguity? | [Trades, pair projections and directed spaces](face_trade_prior.md) · [Lean parity proof](../proofs/GateParity.lean) |
 | Can all station spaces agree while their maps hide a winding number? | [Cover realization](atlas_cover.md) · [Winding generator](../lab/winding.py) · [Integral checks](../lab/test_winding.py) |
+| Can deliberate joint play preserve optimal motions? | [Running fits and price ties](guided_robustness.md) · [Shared averages and contact sleeves](lever_prior.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
