@@ -181,6 +181,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can the counts disagree for arbitrarily long intervals? | [Lean proof and assumptions](orbit_formal.md) |
 | How few openings make exact comparison undecidable? | [Two alternating passages](two_passages.md) |
 | Can optimal play force an irrational frequency? | [Four labels and an irrational rate](rate_prior.md) |
+| How can one repeat a tiny saving? | [A third congruent opening](third_passage.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
