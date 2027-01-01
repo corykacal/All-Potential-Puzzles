@@ -101,4 +101,5 @@ for (const kit of [undefined,"Bend","Beam"]) {
 check("breakwater","posts",26);
 check("toggles",undefined,11);
 check("roll",undefined,2);
+check("tilt",undefined,5);
 console.log(total+" kit builds passed inventory, geometry, underside and lid checks.");

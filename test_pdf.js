@@ -43,8 +43,8 @@ function verifyOffsets(data) {
 }
 async function check(family,form,overrides,level=1) {
   const r=PuzzleLab.generate(family,level,1,42,overrides,"none",form);
-  if (family==="blackout") for (const key of ["path","walkthrough"])
-    Object.defineProperty(r,key,{get(){throw Error("Blackout example read the solution");}});
+  if (family==="blackout" || family==="tilt") for (const key of ["path","walkthrough"])
+    Object.defineProperty(r,key,{get(){throw Error(family+" example read the solution");}});
   const diagrams=diagramsFor(r);
   r.solution="Spoiler";
   const bytes=await challengePDF(r,{diagrams,hardware:"Kit (A)",challenge:"Keep these pieces for your next challenge."});
@@ -85,7 +85,37 @@ async function check(family,form,overrides,level=1) {
       assert.equal(grid.join(""),state);
     }
   }
-  if (family==="blackout") {
+  if (family==="tilt") {
+    await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
+    assert.match(data,/Seed 42/);
+    assert.match(data,/Rings are targets/);
+    const {rooms,start,goal}=r.layout, {pitch:p}=r.recipe.params;
+    const n=rooms[0].length, mid=(2*n*p+9)/2;
+    const drawings=data.split("\nq ").slice(1).map(s=>s.split("\nQ\n")[0]);
+    assert.equal(drawings.length,2);
+    for (const [i,state] of [start,goal].entries()) {
+      const diagram=drawings[i];
+      assert.ok(diagram.includes((mid-5)+" 0 m\n"+mid+" 3 l\n"+(mid+5)+" 0 l"));
+      // Reconstruct the open lanes and all circle centers without using
+      // colors. Each PDF circle starts at its right edge, then curves down.
+      const circles=[...diagram.matchAll(/^([\d.]+) ([\d.]+) m (?:[\d.]+ ){4}([\d.]+) [\d.]+ c/gm)]
+        .map(([,right,y,x])=>[Number(x),Number(y),+(right-x).toFixed(4)]);
+      const expected=[];
+      rooms.forEach((room,k)=>{
+        const x=3+(k%2)*(n*p+3), y=3+Math.floor(k/2)*(n*p+3);
+        const center=cell=>[x+(cell%n+.5)*p,y+(Math.floor(cell/n)+.5)*p];
+        for (let j=0;j<n*n;j++) {
+          const col=j%n, row=Math.floor(j/n);
+          const square=[x+col*p,y+row*p,p,p,"re"].join(" ");
+          assert.equal(diagram.includes("\n"+square+"\n"),room[row][col]===".");
+        }
+        if (!i) for (const radius of [.3*p,.3*p-1.5])
+          expected.push([...center(goal[k]),+radius.toFixed(4)]);
+        expected.push([...center(state[k]),+(.4*p).toFixed(4)]);
+      });
+      assert.deepEqual(circles,expected);
+    }
+  } else if (family==="blackout") {
     const {side:n}=r.recipe.params;
     const boards=diagrams.querySelectorAll("svg");
     assert.equal(boards.length,2);
@@ -185,7 +215,7 @@ function rollPoses() {
 (async()=>{
   const jobs=[["ferry","corners"],["ferry","grips"],["ferry","gate",{kit:"Generated"}],
     ["sliders"],["breakwater","posts"],["breakwater","posts",{board:"13 × 13"}],
-    ["dials"],["relay"],["blocks"],["roll"]];
+    ["dials"],["relay"],["blocks"],["roll"],["tilt"]];
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
   jobs.push(["breakwater","posts",{mode:"Moving dot"}]);
