@@ -295,6 +295,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much room does a continuous family of solutions need? | [Sharp dimensions and hidden topology at fixed history](section_extension.md) |
 | How much travel can advance knowledge save? | [An unbounded gap for reversible hidden controls](hidden_control.md) |
 | Does knowing the whole route always save motion? | [Exact optimal shared-drive rates and a globe experiment](advance_control.md) |
+| When does knowing the whole trip help with unequal gears? | [A sharp family and a general arithmetic test](drive_opt.md) |
 | How tight is the price of steering a frame? | [Quaternionic bounds within 0.65 percent and sharper globe estimates](frame_price.md) |
 | How much of the mechanism needs a continuous choice of poses? | [The graph and triangle criteria for advance and causal play](spine_control.md) |
 | How much does fixing the final pose cost for finite parameter spaces? | [A sharp one-dimensional gap](finite_lifts.md) |
