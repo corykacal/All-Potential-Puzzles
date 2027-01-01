@@ -227,6 +227,6 @@
     }
     return buffer;
   }
-  globalThis.PuzzleGeometry={tau,range,normal,cross,dot,sub,bounds,check,rectangle,circle,loft,
+  globalThis.PuzzleGeometry={Mesh,tau,range,normal,cross,dot,sub,bounds,check,rectangle,circle,loft,
     peg,tray,domino,blocks,extrude,part,assemble,plate,stl};
 })();
