@@ -18,6 +18,7 @@ Read the [atlas](atlas.md) for the big picture. Each row below is a separate ent
 | Which history can a finite bead mechanism detect? | [Spindle](braid_family.md) |
 | Can subdivision expose an invisible track? | [Necessary conditions](probe_search.md) |
 | Which scaled tests are interchangeable? | [Lean proof of width transfer](probes_lean.md) |
+| When are 42 exchanges faster than 26? | [Passing Bay and partial actions](partial_actions.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
