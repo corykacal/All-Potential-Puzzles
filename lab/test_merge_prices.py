@@ -57,6 +57,14 @@ class MergePrices(unittest.TestCase):
             counts[count] += 1
         self.assertEqual(counts, {2: 63, 3: 1})
 
+    def test_printed_orders(self):
+        data = standard(3)
+        data['required'].remove([1, 5])
+        orders = [[0, 1, 2, 6, 3, 4, 5], [0, 3, 5, 2, 4, 1, 6]]
+        grades = [[order.index(i) for order in orders] for i in range(7)]
+        self.assertTrue(all(below(grades[a], grades[b]) for a, b in data['required']))
+        self.assertTrue(check_board(data, grades))
+
     def test_standard(self):
         for n in (3, 4):
             data = standard(n)
