@@ -292,6 +292,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which cone motions allow arbitrary initial and final poses? | [Both endpoints on every punctured sphere cone and eight pose dimensions for the shell](cone_endpoints.md) |
 | Can both ends be prescribed after identifying the shell walls? | [All two-cavity quotients with dimension bounds](shell_quotient.md) |
 | What if an involution pairs arbitrarily many walls? | [A lift for each generator and all order-two actions](shell_action.md) |
+| Does requiring both ends exclude more four-dimensional cones? | [Open passages for arbitrary finite deck groups](bridge_tip.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
