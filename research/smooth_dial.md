@@ -12,7 +12,7 @@ Let $M_0=1$ and let $M_k$ be positive, nondecreasing and logarithmically convex,
 $$
 |\partial^\alpha f|\le A B^k k!\,M_k,\qquad k=|\alpha|,
 $$
-for constants $A,B$ depending on the function. Allow polynomial conditions, Boolean operations and real quantification as well. This includes seams and cutoffs at the boundaries of the patches. Require the guides, settings and readouts to be described in this language too.
+for constants $A,B$ depending on the function. Allow polynomial conditions, Boolean operations and real quantification as well. This includes seams and cutoffs at the boundaries of the patches. Require the guides, settings and readouts to be described in this language too. All data use **one common weight sequence**. Mixing distinct quasianalytic classes lies outside the statement.
 
 **Theorem.** For each $n\ge1$ one fixed design with a single real setting can have every compact subset of $[0,1]^n$ as a fiber of readings, with the full configuration in that fiber determined continuously and uniquely by its readings, **if and only if**
 $$
@@ -61,6 +61,20 @@ q(m+1)\text{ unary} + q(m-1)+(q-1)\text{ binary}
 = q^2-1.
 $$
 With one bar per wire and one plate per gate, $m+2(q^2-1)=8m^2+9m$ suffices. For fixed $m$ the moving hardware and weights can be identical for all $A$. Only the stationary graph surface changes. Evaluation is continuous and the tests force every intermediate result, so projection and evaluation are continuous inverses. This preserves every visible motion, family of motions and cost defined on these observations. Use the compact relation in the [sweep theorem](dial_sweep.md#the-sweep-theorem) for $A$. The slab is now fixed for every dial setting, proving the positive direction.
+
+## When a planar guide is necessary
+
+There are two different ways to limit an implementation. One restricts the dimension of each guide. The other restricts where complex surface data can live. The two restrictions interact.
+
+**Moving profiles allowed.** Two perpendicular interval sliders suffice for every compact relation $K\subseteq[0,1]^2$ in the convergent case. Use the single planar test above, but move the tip body by $(t,0,0)$ and the profiled body by $(0,-x,0)$. Relative displacement is exactly $(t,x,0)$. This includes the entire one-output universal sweep with two movers. A single interval slider cannot provide both independent position readings. For arbitrary compact relations in $m\ge3$ coordinates a planar guide is necessary in the worst case. The target can be a two-sphere, which [pairwise restrictions on graph tracks](guide_limit.md) exclude. This also applies to a dial with $n\ge3$ outputs by pinning the setting, which adds only a unary restriction.
+
+**Complex data confined to static obstacles.** Suppose all movers are on intervals. Let the moving-to-moving tests and the observation map be definable in one o-minimal structure. Permit *arbitrary* unary constraints on each interval, including those imposed by stationary obstacles. Then every connected component of legal configurations has a definable image, allowing real constants.
+
+To prove this take one component $C$. Its projection $J_i$ on each interval is connected and therefore an interval, possibly a point and with any choice of endpoints. In $\prod_i J_i$ every unary constraint already holds. Intersect this box with the moving-to-moving conditions. The result is definable, contains $C$ and lies inside the original legal space. The connected component of this intersection containing $C$ is precisely $C$ by maximality. Components of a definable set are definable by finite cell decomposition. This reasoning also works with a pinned setting.
+
+Thus a universal dial with unique continuous lifting, direct position readings and all nonalgebraic information on stationary surfaces **needs a planar guide for $n\ge2$**. Pin the setting for the connected graph of $y=x\sin(1/x)/2+1/2$ on $0<x\le1$, completed at $(0,1/2)$ and padded with zero coordinates. Its intersection with $y=1/2$ has infinitely many isolated points and cannot be definable. For $n=1$ the same necessity holds if the unpinned space is required to be connected as in the sweep theorem. The entire joint relation would then be definable and its fiber sizes on finite fibers uniformly bounded.
+
+The construction with a stationary slab attains these dimension bounds. The scalar two-mover construction escapes the last obstruction because its nonalgebraic constraint is *between* moving bodies. For two outputs with unrestricted moving profiles, the sphere argument alone does not settle the minimum dimension for a dial specified only by its fibers.
 
 ## A single design just above the threshold
 
