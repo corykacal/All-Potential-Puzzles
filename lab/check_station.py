@@ -13,6 +13,13 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ProjectionTrim': ('total_add', 'total_mul', 'total_const', 'total_le', 'saturated',
+                       'force_settings', 'slot_price', 'meter_formula', 'retained_mass',
+                       'trim_normal', 'support_cost', 'extract_face', 'face_paid', 'segment_start',
+                       'segment_finish', 'segment_normal', 'segment_support', 'segment_face',
+                       'segment_bump', 'segment_paid', 'projection_law', 'projection_iff',
+                       'nonempty_support', 'region_face', 'uniform_realization', 'region_segment',
+                       'region_iff', 'canonical_caps'),
     'BlockMinimum': ('run_agrees', 'count_agrees', 'plan_agrees', 'feasible_agrees', 'design_spec',
                      'attain', 'minimum', 'Sink.pooled', 'Sink.dead', 'Sink.exact_count',
                      'recognizer_minimum'),

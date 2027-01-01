@@ -176,6 +176,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can the two 3D models agree after mistakes? | [Two alternating phases](attempt_transfer.md) implement all settled commands and one bit describes recoverability. | [Checks](../lab/test_attempt_transfer.py) <!-- claims attempt_transfer attempt_live --> |
 | Can every shortest solution survive two transcription errors? | [A fourteen-pad tray](repair_puzzle.md) attains the maximum odd count while correcting two entries. | [Checks](../lab/test_repair_puzzle.py) <!-- claims repair_puzzle repair_tilt --> |
 | Does the construction always meet the lower bound? | [The deterministic theorem](solution_size.md#lean-verification) includes recovery and a rejecting-sink variant. | [Combined proof](../proofs/BlockMinimum.lean) <!-- claims block_size block_build block_minimum --> |
+| What forces a legal nonempty face? | [The trimming rule](projection_surface.md#the-arithmetic-in-lean) is formal for rational caps and settings. | [Lean](../proofs/ProjectionTrim.lean) <!-- claims projection_trim --> |
 
 ## What can we make with changing budgets?
 
@@ -220,6 +221,6 @@ python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for 462 named conclusions in twenty-nine modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 490 named conclusions in thirty modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.

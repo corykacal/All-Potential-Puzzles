@@ -84,6 +84,10 @@ The last construction uses at most quadratically many pair tests, plus at most $
 
 The distinction here is between position and accumulated travel. The configuration lives on a polyhedron of dimension at most two in three-space. All directions of motion are allowed. The chosen global travel tests force one-way progress on the admitted paths and implement a large set of conditions by reading a single point's successive positions. The meters carry memory. Counting their registers as physical degrees of freedom would change the dimension claim. We make no priority claim.
 
+## The arithmetic in Lean
+
+[ProjectionTrim](../proofs/ProjectionTrim.lean) verifies the saturation argument from the two sampled travel bounds, the slot accounting and the correspondence between feasible rational settings and nonempty faces. Scaled integer statements cover rational points throughout the trimming segment and uniform weights for an arbitrary allowed face. The sampling inequalities from the geometry, continuity on real paths, constant-speed normalization and the resulting equivalences of diagrams remain mathematical proofs.
+
 ## Reproduce and challenge
 
 ~~~console
