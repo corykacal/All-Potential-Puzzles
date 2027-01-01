@@ -158,6 +158,38 @@ The distance of a pair is at least $2\lambda p_e$ and its centered witness adds 
 
 Here a cheap successful path may spend slack on extra partial movement. To recover its exact price from **every** successful performance, read the completed spans. One may use total distance alone for acceptance or for minimizing over performances. Use Theorem 3 when total distance alone must also recover the exact price at every checkpoint despite wasted motion.
 
+### When charging failed attempts makes exact pricing simpler
+
+Combine that last reader with the [potential prices](price_limits.md) for a finite directed acyclic graph. Use a distinct start $s$, terminal sink $t$, source budget $Q$, nonnegative integer weights $w_e$, and integer potential $\pi$ with $\pi(s)=0$. Each edge $e:u\to v$ has positive integer price $c_e=w_e+\pi(v)-\pi(u)$. A same-port attempt at either endpoint costs that full price too. Stop at first arrival at $t$. The physical cap is $Q+\pi(t)$. A forward record therefore qualifies exactly when its original cost is at most $Q$.
+
+Here $d_s,d_t$ denote **directed distances in the original weights**, unlike the reversible distances of §2. Assume each station lies on some directed route from $s$ to $t$, and every edge lies on such a route of price at most $Q+1$. Equivalently
+
+$$
+d_s(u)+w_e+d_t(v)\le Q+1 \qquad(e:u\to v).
+$$
+
+**Endpoint test.** All backward and same-port errors are excluded if and only if every nonterminal endpoint $x$ of every edge $e$ satisfies
+
+$$
+c_e\ge Q+1-d_s(x)-d_t(x).
+$$
+
+So under the stated hypothesis, testing the cheapest attempts that return home also excludes arbitrary combinations of backward moves.
+
+**Necessity.** Take a cheapest directed prefix to $x$, make that same-port attempt, and finish by a cheapest directed suffix. After subtracting $\pi(t)$ the price is exactly $d_s(x)+c_e+d_t(x)$. A violated inequality lets the extra attempt through.
+
+**Sufficiency.** For an edge $u\to v$ with $v\ne t$, add its two endpoint inequalities and use the hypothesis on that edge. This gives
+
+$$
+d_s(v)+2c_e-w_e+d_t(u)\ge Q+1.
+$$
+
+Subtract the actual potential change on every step. The resulting price is $w_e$ forward, $2c_e-w_e$ backward and $c_e$ on a same-port attempt. Each step from $x$ to $y$ has this price at least $d_t(x)-d_t(y)$. For a reverse step this follows from the displayed inequality and $d_s(v)+d_t(v)\le Q+1$. The forward case is the shortest-path inequality. Summing shows every suffix from $x$ to the finish costs at least $d_t(x)$ after adjustment. Split at the first backward or same-port step. Its directed prefix, offending step and arbitrary suffix now cost at least $Q+1$ after adjustment. This excludes the entire record.
+
+To minimize the physical cap, let $\ell_e$ be the maximum of 1 and the required endpoint bounds. In topological order set $\pi(v)=\max_{e:u\to v}(\pi(u)+\ell_e-w_e)$ for $v\ne s$. Induction gives the componentwise least feasible potential. This is a linear pass after computing the distances.
+
+**One more unit invalidates the shortcut.** Let $Q=2$ and take the edges $s\to u,s\to v,u\to v,u\to t,v\to t$ in that order. Use weights $(2,2,2,0,0)$ and potentials $(0,1,0,2)$ at $(s,u,v,t)$. The physical prices are $(3,2,1,1,2)$. Each endpoint bound is 1. Yet $s\to v\to u\to t$ costs 4 and fits exactly. The middle edge's cheapest directed route costs $Q+2$. For such unpruned boards, use the [general backward test](price_limits.md#2-an-exact-test-without-pruning) as well.
+
 ## 6. Small falsification tests
 
 I compared directed first-hit enumeration to an independent unit-walk count. Start at state zero with the last state the only goal. Every ordered pair out of a nongoal, including loops only where specified, is absent or has input weight 0 or 1. Thus $W=1$. For the expanded board I built all reachable timestamp copies, used fresh chain interiors, and attached private settlement paths. In each unit step propagate the current multiplicity to each neighbor. For the all-pairs reader also add one self-return per incident port. Stop a walk on first reaching a final. Compare its checkpoint-cost histogram with the directed enumeration.
@@ -172,6 +204,8 @@ As a control, expand the ordinary layered graph without timestamps or settlement
 | 4 | No | 3 | 1 | 19,683 | 18,090 | 53,946 | 17,309 | 18,122 | 0 |
 
 In the first three rows the whole-link price already excludes backward links, so the two plain mismatch columns coincide exactly with the numbers of tables having at least two spare ticks and at least one spare tick respectively. In the last row some backward whole links qualify too. Raising the settled cap by one for all pairs or two for unit traversals produced extra records in **every solvable table** tested. The checks ran in memory and test discrete events only.
+
+A separate endpoint-test check used ordered vertices $s,u,v,t$. Each of the six forward pairs was absent or had weight 0, 1 or 2, at most $Q$. I varied $Q$ from 1 to 4 and $(\pi(u),\pi(v),\pi(t))$ over $[0,3]\times[0,5]\times[0,7]$ on integers. Retain only positive prices and graphs where every vertex lies on a route of weight at most $Q$. A shortest-path search on two copies of the four vertices remembered whether any backward move or same-port attempt had occurred. The endpoint test agreed on all 300,265 cases meeting the edge hypothesis, including 51,186 safe price assignments. Of the 21,327 other cases, 1,053 passed the endpoint inequalities while admitting a spurious record.
 
 ## 7. Limits of the transfer
 
