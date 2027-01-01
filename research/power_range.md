@@ -56,6 +56,8 @@ If the family includes every finite quotient up to kernels, each such kernel is 
 
 Given a computable list without repetitions of the infinite group, effective evaluation into the nested finite quotients and their complete image lists, the prefix construction is effective. Search the original list for the first acceptable representative or filler. This does not give a word solver for the entire host. In particular we do not assume an effective supply of separating finite maps merely from decidable equality. See [Darbinyan and Rauzy](https://arxiv.org/abs/2508.11973) on effective residual finiteness.
 
+The [quotient clock theorem](range_clock.md) separately controls the closure of the enumerated group inside its host. It explains why a closed answer group can require at least two visits to every value of a balanced finite observation.
+
 ## Continuous tables on profinite integers
 
 A profinite integer $z$ specifies a residue at every modulus, compatible under reduction. To compute a power by $z$ in a finite group use the residue at the order of its base. In a profinite group use this prescription in all finite projections. The operations are continuous and agree with ordinary powers on the dense set of nonnegative integers. Thus $W_z$ is defined by the same formula, using $6z+3$ in place of $6i+3$.
