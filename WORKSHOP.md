@@ -20,6 +20,7 @@
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start on the single dot with 1 up. Tip across the bridges. Finish on six dots with 6 up. Any side can face you. Choose an even minimum from 8 to 32 rolls. |
 | [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Put a puck on each circle. Lower one edge at a time until every puck stops. Cover all four flags at once. Choose 4–18 tilts and filter the number of shortest routes. |
 | [Loop](https://corykacal.github.io/All-Potential-Puzzles/#loop) | Start on six dots. Turn one handle a quarter turn. Keep the track in one loop after every turn. Finish with two handles at flags and four at dots. |
+| [Quilt](https://corykacal.github.io/All-Potential-Puzzles/#quilt) | Flip whole rows or columns to match the notches on the goal sheet. Use **Try it** to see the two kinds of flips. All tiles are identical. |
 | [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#blackout) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
 | [Breakwater](docs/breakwater.js) | Match every domino and the raised dot to the goal diagram. Turn two parallel dominoes a quarter turn in a 2 × 2 square. **Fixed dot** keeps the dot in the center and requires an open path after each turn. Under **Protected**, avoid edges that were open before the turn. **[Moving dot](DOT.md)** allows swapping the dot tile with a domino and drops the open-path rule. |
 | [Dials](research/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. Difficulty counts the fewest disc turns, one spoke at a time. The [walkthrough](research/convex_words.md#a-network-of-sliding-passages) first minimizes pin crossings. Among equally short routes it picks the fewest disc turns, then the least total rotation. A longer route can still take fewer turns. Choose 2–6 discs, 5–13 intervals and 1–5 turn pairs per disc. **Research 57** fixes the reference tracks. |
@@ -43,6 +44,7 @@ Keep the seed fixed when comparing presets. Here are solver results for seed 42.
 | Roll, minimum edge turns | 8 | 16 | 20 | 32 |
 | Tilt, minimum full tilts | 4 | 8 | 12 | 18 |
 | Loop, minimum quarter turns | 4 | 6 | 8 | 10 |
+| Quilt, minimum sweeps on 3 × 3 with neighbors | 4 | 7 | 8 | 10 |
 | Blackout, winning alignments out of 512 | 16 | 8 | 4 | 1 |
 
 Interlocks measures how many ways the finished block can first split on an optimal assembly plan. The four levels allow 6–18, 4, 2 and 1 openings respectively. For larger builds, [try ten pieces](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10) or select **Change pieces**. Crossgrain has a fixed transfer constraint. Toggles offers three rules with the same minimum length.
@@ -109,6 +111,18 @@ Start with all six handles pointing to dots. The two flagged handles must change
 The [One Necklace result](research/weave_puzzle.md#consequences-for-playing-and-designing) gives an exact count. Each handle joins two pairs of track ends. Trace the starting loop and record each handle as you pass it. Each appears twice. Link two handles if their visits alternate. Starting at either flag, find the shortest chain of links to a handle you can turn first. If that distance is *d*, the two flags and their helpers need exactly **2 + 2d** turns. Each helper turns once and later turns back. The [generator](docs/loop.js) requires the flags to alternate, both to be blocked initially and every knob to be usable. It checks the predicted length by searching legal turns.
 
 On Expert seed 42 with one overpass, both flags need all four helpers. The fastest solution takes ten turns. The [independent test](test_loop.js) checks all 64 knob settings on each sampled board. The [digital drop test](test_loop_drop.js) recovers the sockets, raised tracks, overpasses, dots and flags from anonymous solids without a sheet. The board leaves it to the player to turn one knob at a time and keep a single loop. Actual bridge quality, knob fit and ease of tracing need physical trials.
+
+## How Quilt turns a single tile
+
+[Open Quilt](https://corykacal.github.io/All-Potential-Puzzles/#quilt). Put the tray notch at the top and start every tile with its notch on the upper edge toward the left. Choose **Try it**. The gold squares in the goal need their notches on the bottom edge toward the right.
+
+1. Sweep **Row 1**. Flip each tile in the top row top to bottom, keeping it in its own square.
+2. Sweep **Column 1**. Pinch the bottom-left and top-right corners of each tile in that column and flip it over the diagonal between your fingers.
+3. Repeat the same row and column in that order. Look at the top-left square. Only its notch changed.
+
+**Neighbors** also lets you flip two adjacent rows or two adjacent columns in one sweep. **Single** allows one line per sweep. In **Expert controls**, choose three or four columns and a shortest solution length. Try three columns, Neighbors and seed 392 at eight sweeps for the [research diagonal](research/hand_probe.md). It has 16 shortest solutions. Seed 70 at nine sweeps exchanges two marks and admits 288 shortest solutions.
+
+The [solver](docs/quilt-search.js) records whether each row and column has flipped an odd number of times and which tiles have turned halfway around. The [independent search](test_quilt_search.js) follows the physical notches instead. The two agree on minimum length and shortest solution count for all 511 nonempty pictures on nine tiles and 4,095 on twelve under both rules. The [drop test](test_quilt_drop.js) recovers the tray and tiles from single-color exports. Players enforce the flip axes and the whole-line rule. Fit, grip and first-time play still need physical trials.
 
 ## Which parts can I keep?
 
