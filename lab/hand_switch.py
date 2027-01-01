@@ -132,7 +132,8 @@ def main():
         parser.error(str(exc))
     print(f"Start at {start}. Play {word}")
     print(f"{score[0]} clicks + {score[1]} tips = {len(word)} actions.")
-    print(f"{score[2]} shortest programs survive up to {args.misses} missed tips.")
+    noun = "tip" if args.misses == 1 else "tips"
+    print(f"{score[2]} shortest programs survive up to {args.misses} missed {noun}.")
 
 
 if __name__ == "__main__":
