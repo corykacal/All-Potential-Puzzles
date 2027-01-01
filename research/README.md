@@ -397,6 +397,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one brick land three ways on one script? | [Three Landings](hand_motion.md) · [Solver](../lab/hand_motion.py) |
 | Can the universal panel also carry sphere classes and loop actions? | [Groups with modules](next_panel.md) · [Orbit theorem](next_panel.md#one-sphere-and-a-freely-generated-list-of-probes) |
 | Can the same lap count through a sequence of orders? | [One dial and a sphere](loop_dial.md) · [Compiler](../lab/loop_dial.py) |
+| How many stages to dial every consecutive order? | [A sharp cube root bound for the numerical menu](cube_dial.md) |
 | Can a loop count every successful branch? | [Linear ambiguity criterion](run_fork.md) · [Compiler](../lab/run_fork.py) |
 | How many passes verify unbounded nesting? | [Two passes for a stack](run_stack.md) · [Compiler](../lab/run_stack.py) |
 | Can four counters separate every pass count through four? | [The four tests](pass_steps.md) · [Lean](../proofs/FourSlots.lean) |

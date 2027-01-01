@@ -380,6 +380,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Does the fourfold edge survive the geometry? | [Closed cones](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) contradict patch connectivity. | [Lean](../proofs/FifthPatch.lean) <!-- claims fifth_patch --> |
 | What forces 25 triangles for order seven? | [Color and chord bounds](seven_bounds.md) and [finite exclusions](order_seven.md#a-finite-lower-bound-on-size) match a [six-limit construction](order_seven.md#six-additive-limits). | [Reproduce](../lab/test_order_seven.py) <!-- claims seventh_order seventh_min seventh_census --> |
 | Can a dial change the whole cyclic group? | [One marked loop](loop_dial.md) counts down a divisor chain and two controls select interval gcds. | [Check the orders](../lab/test_loop_dial.py) <!-- claims loop_dial dial_gcd dial_sphere --> |
+| How many stages to dial every consecutive order? | [A sharp cube root bound for the numerical menu](cube_dial.md) | [Tests](../lab/test_cube_dial.py) <!-- claims cube_dial --> |
 | Can a fixed panel encode Hanoi switches in constant space? | [Period bounds](v_periods.md) force linear maximum word length and give a matching construction. | [Finite search](v_periods.md#prior-work-and-a-bounded-check) <!-- claims v_periods hanoi_cost --> |
 
 ## Which tests fit a fixed number of scans?
