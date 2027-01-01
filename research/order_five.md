@@ -55,6 +55,8 @@ $$
 
 The retained complex itself has order-five torsion since its columns are independent over the rationals and dependent modulo five. By [Govc et al., Theorem 4.8](https://arxiv.org/pdf/2511.02586#page=20), no connected complex on at most eight vertices has such torsion. Abelianization of the listed groups and any free factor introduces no element of order five. Hence $v\ge9$, forcing $e\ge30$ and $f\ge22$. The original complex has at least these counts.
 
+[Lean](../proofs/FifthFlow.lean) verifies the six-incidence lower bound starting with balanced signed columns of mass three, positive row incidences, independence and a full-support mod-five relation. With the graph rank inequality and the vertex lower bound supplied, it derives both counts. Equality in either forces the triple $(9,30,22)$ on this support. The two transformed flows then each have mass three and share at most one edge. The numbers of edges of degrees three and four must be $(6,0)$ or $(4,1)$, with all remaining degrees two. This leaves open whether the second pattern is attained. Support extraction, the nine-vertex lower bound and attainment remain outside these formal checks. Run **python -B lab/check_station.py** with Lean 4.12.
+
 ## An independent exclusion on eight vertices
 
 This argument supplies the vertex step without the classification. Suppose $v\le8$. Since $e\le\binom v2$ and $s\ge6$, the only possibility is $v=8$ and $s=6$ or $7$. Also $e=21+s$ since $e-3(v-1)-s=3(e-v+1-f)$ is a nonnegative multiple of three.

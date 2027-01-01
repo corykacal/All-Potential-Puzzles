@@ -13,6 +13,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FifthFlow': ('edge_estimate', 'sum_estimate', 'triple', 'circulation', 'balanced_part', 'amplitude',
+                  'minimum_degree', 'mix', 'both_nonzero', 'incidence', 'excess_identity', 'flow_budget',
+                  'excess', 'counts', 'order_five', 'tight_counts', 'tight_flows', 'local_equality',
+                  'tight_edges', 'overlap_cost', 'signed_pair', 'unique_intersection', 'tight_intersection',
+                  'spectrum', 'tight_spectrum'),
     'TorsionVertex': ('zero_left', 'neg_zero', 'opposite', 'follow', 'sum_empty', 'sum_add', 'sum_spike',
                       'Graph.give_zero', 'Graph.give_add', 'Graph.div_add', 'Graph.div_spike',
                       'Graph.div_along', 'Graph.opposite_at', 'Graph.triangle_zero', 'Graph.boundary_squared',
@@ -262,6 +267,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'FifthFlow':
+        source = (ROOT / 'proofs' / 'TorsionVertex.lean').read_bytes() + b'\n' + source
     if module == 'StableRows':
         source = (ROOT / 'proofs' / 'ProjectionTrim.lean').read_bytes() + b'\n' + source
     if module == 'FlatLattice':
