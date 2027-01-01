@@ -110,6 +110,8 @@ To prove the upper bound, perform the first $r-1$ commands of a shortest synchro
 
 The two routing stages have $O(k+l)$ layers. All three box spans are $O(k+l)=O(\sqrt n)$. There are $O(n)$ straight segments and at most $O(n^{3/2})$ free cells, including the comb. Greedy coloring takes $O(n^{3/2})$ elementary set membership tests. This is a volume bound, with no claim that eleven commands is best.
 
+The [open-cell bound](tilt_bound.md) proves that the volume exponent is best possible in the worst case. Apply it to pairs of permutations with one marked cell per state and the common deadline of eleven tilts. The decoder precludes any third nonidentity successor at that deadline. For permutations alone [a different board](tilt_router.md) reduces the command count to eight.
+
 Run `python -B lab/test_tilt_space.py --full`. The [tests](../lab/test_tilt_space.py) expand the actual voxel unions for all 746 binary tables on one through three named states and larger examples including a single destination for all inputs. From every listed stop they replay all six directions to a wall and verify the promised next stop. On selected tables they also search the whole tuple of simultaneous starts, comparing all shortest marked transformations and checking the gathering bounds. The connectivity test includes tables with isolated states.
 
 The code produces a grid model. A physical implementation would have to prevent premature turning, keep the token centered at crossings, and stop it reliably at each wall. No claim about gravity, friction, collision between tokens, fabrication or player tests is implied.

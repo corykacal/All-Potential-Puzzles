@@ -12,6 +12,9 @@ From the project root, try `python -B lab/catalog.py ring_swap --related` to fin
 
 | What must agree? | What we can prove | Where the result stops |
 |---|---|---|
+| A prescribed shortest length and solution count | [Fewest states](solution_size.md) gives one plan and [two 3D realizations](solution_size.md#two-physical-realizations-of-every-optimum). | Winning words correspond to continuous motion families. Individual hand motions need not agree. |
+| Each command on a binary table | [Eleven tilts](tilt_space.md) suffice for any table. [Eight tilts](tilt_router.md) handle permutations even with several balls. [The space exponent](tilt_bound.md) is sharp. | Grid motion settles against walls. No steering during a slide. |
+| Three travel limits on directed choices | A [reversible maze](universal_compile.md) works for [rigid pieces](round_compiler.md) of prescribed dimensions. | Acyclic programs, a bounded vertical allowance and fixed orientation. [Turning a key](rotor.md) can introduce an ellipse of prices. |
 | Solution spaces and their maps at specified readings | [Every finite diagram of simplicial maps](filtration.md) has a priced realization, even with [congruent cube openings](cube_diagram.md). | The number of control dimensions can grow. |
 | The same travel budgets across a continuous range | [Flat-sided gates](gate_roundtrip.md) convert to pairwise handle rules. [The joint allowance](gate_boundary.md) covers the first complete return. | Identical crossing costs can conceal different return costs. |
 | Exact readings for curved constraints | [Compact semialgebraic gates](curved_gate.md) allow any finite test list and a uniform approximation between readings. | Even one curved track can rule out every finite flat replica over a continuum. |
@@ -25,6 +28,8 @@ From the project root, try `python -B lab/catalog.py ring_swap --related` to fin
 These results concern ideal motion. See the [proof and experiment guide](experiments.md#how-many-travel-limits-do-we-need) for the exact Lean, numerical and mathematical evidence. Use `python -B lab/catalog.py gate_roundtrip --related` or `python -B lab/catalog.py return_words --related` for a narrow starting point.
 
 **Which problem is difficult?** Each specified route through rational polytopes has a finite linear program. A test covering every route can encode a [halting computation](two_passages.md). See [what this means outside puzzle design](universal.md#what-does-this-mean-outside-puzzle-design) or try the [nineteen-crossing example](two_integer.md#a-nineteen-crossing-example). With two sliders the general comparison question for three or more rational polygons remains open here. [Unbounded precision](poly_words.md) alone does not settle it.
+
+**Try a discovery experiment.** Run `python -B lab/solution_size.py 4 9 --audit` for nine shortest wins in seven states. [Three Clocks](three_clocks.md) optimizes a shared challenge against every smaller set of trays. [Two Laps](sleeve.md) instead optimizes the continuous range of a closed linkage. [Choose a count on one kit](inverse_growth.md) by changing the starting positions.
 
 **How many separate travel limits does a puzzle need?** [Generate two versions of a twelve-setting game](axis_gap.md). Adding one shared solution saves a whole budget axis. [The proof guide](experiments.md#how-many-travel-limits-do-we-need) links the Lean obstruction, the search and the extension to arbitrary chains. [Try a physical example](experiments.md#what-can-we-make-with-changing-budgets) or [compile a diagram](filtration.md).
 

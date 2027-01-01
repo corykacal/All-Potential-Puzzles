@@ -4,6 +4,8 @@
 
 The key is that a player is free to tilt in an unexpected direction. Reusing a lane at a different time can let the player splice the beginning of one solution to the end of another.
 
+The three-dimensional bound is attained by the [eleven-command table construction](tilt_space.md) and the [eight-command permutation construction](tilt_router.md). The former covers arbitrary binary tables, including the hard permutation instances. The latter also controls every nonempty subset of balls. For bounded jumps [Three Clocks](three_clocks.md) instead uses just eleven planar rows. The worst-case lower bound does not apply separately to every table.
+
 ## The experiment
 
 A single bead starts at a specified grid cell. A full tilt chooses one of the $2d$ signed coordinate directions and moves the bead to the far end of the maximal consecutive run of open cells on that axis. A blocked tilt leaves it still. The player must let the bead settle before the next tilt. We observe the cell after each tilt, ignoring any cells passed in flight. Each state of a desired directed graph has its own distinct marked cell or **port**. Travel is priced in tilts.

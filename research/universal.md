@@ -39,6 +39,21 @@ For guarantees, fix the information available when a command is chosen. To imple
 
 For one deterministic perfect-recall player against arbitrary outcomes, equality of complete maximal records can also suffice. Include public choices, observations and legal menus plus evaluator-only verdicts and costs. Filter by compatibility with the player's policy using only the public fields. The resulting sets of outcomes agree for every policy. Successful records alone omit losing branches. [Limits](universal_limits.md) gives counterexamples with hidden wear, delayed choices, unbounded histories and continuous sensing. Its sealed dials with pitches $12/29$ and $29/70$ both release after one press. The first distinguishing release trial takes 32 presses.
 
+## One solution record in two physical models
+
+Ask for four binary choices and exactly nine shortest wins. The [minimum state theorem](solution_size.md) proves that seven states suffice and every smaller machine fails. At each of two stages allow 00, 01 or 10. The same nine records have two realizations.
+
+| What a player controls | What the experiment preserves |
+|---|---|
+| Full tilts of a [voxel maze](tilt_space.md) | Every shortest solution is the unique spelling of a winning record in 44 tilts. Arbitrary commands remain legal. |
+| Continuous translation through a [reversible maze](universal_compile.md) | Every winning record gives one contractible family of hand motions under the specified caps. The horizontal costs recover the two letter counts. |
+
+The same construction works for every positive length and every possible nonzero number of shortest wins. It gives an exact comparison of winning records without identifying the two devices' individual trajectories. [The constructor and independent searches](solution_size.md#reproduce) test both. The [tilt space lower bound](tilt_bound.md) concerns the full transition table at designated ports. A requirement to preserve just the winning words can permit different mechanisms.
+
+The continuous comparison survives a second substitution. For [a translating shape](round_compiler.md) small enough in the constructed housing, its full bounding box has equivalent timed solution families, even though individual corner turns can disappear. Under permitted rotations the box must stay fixed relative to the tracked point for the [orientation theorem](rotor.md) to apply. A constant-width key with a turning box center produces an exact elliptical boundary of feasible travel.
+
+A useful unresolved question is which further experiments can survive **both** changes of mechanism. The tilt model decodes commands that miss a goal. The reversible board can score partial approaches by travel. Identifying failed attempts across these two models would require a common observation rule for partial moves.
+
 ## The smallest model for a declared workshop
 
 Suppose a workshop has typed parts, assembly operations and basic experiments. A housing is any allowed assembly expression with one slot left open, including the empty housing. Declare which other parts can be fixed around that slot. Include an incompatible fit as a distinct result, propagating it through larger assemblies. For the following argument the operations are total on complete part descriptions of the right types, including that failure result. Hidden choices can be stored as a set of possible executions.
@@ -84,6 +99,8 @@ These are upper bounds on how many sliders suffice to encode each problem. In pa
 ## What does this mean outside puzzle design?
 
 Take a fixed list of linear inequalities in the current and next state, with every state in a unit cube. From a given starting point, can we choose successive states forever? Every finite horizon is a linear program. Yet the [five-coordinate comparison](five_survival.md) encodes halting when the relation varies, and even [one fixed transition polytope](fixed_guard.md) suffices in eight coordinates when only the starting point varies. The viable starting points form a compact convex set with [no finite description by polynomial inequalities](fixed_survival.md#fixed-transition-rules). This is a problem in the theory of computation and convex geometry that can be stated without mentioning a puzzle.
+
+A [single bounded control](viability_prior.md) gives an especially sharp example in seventeen coordinates. The safe set is the unit ball of a norm approximable in polynomial time. Deciding whether its value at a rational state is exactly one is nevertheless undecidable. Here the time horizon is unbounded and the comparison is exact. A finite puzzle instance does not inherit that conclusion simply by being hard to solve.
 
 A surprising change comes from letting the initial point be chosen freely. With a compact convex transition relation we can simply test for a state that leads to itself. If any infinite path exists, averaging its first $n$ transitions gives another legal transition whose endpoints get arbitrarily close together. Compactness then gives a fixed point. This [distinction in quantifiers](survival_prior.md#why-the-initial-condition-matters) explains why a decision procedure for arbitrary initialization can coexist with undecidability at a prescribed start.
 
