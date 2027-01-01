@@ -43,12 +43,15 @@
   <script defer src="tilt.js"></script>
   <script defer src="blackout-mesh.js"></script>
   <script defer src="blackout.js"></script>
+  <script defer src="loop-mesh.js"></script>
+  <script defer src="loop.js"></script>
   <script defer src="play-steps.js"></script>
   <script defer src="challenge-pdf.js"></script>
   <script defer src="three-mf.js"></script>
   <script defer src="viewer.js"></script>
   <script defer src="player.js"></script>
   <script defer src="tilt-play.js"></script>
+  <script defer src="loop-play.js"></script>
   <script defer src="diagrams.js"></script>
   <script defer src="play-pictures.js"></script>
   <script defer src="workshop.js"></script>
@@ -85,6 +88,7 @@
           <button data-val="win">Win state</button><button data-val="solve">How to solve</button>
         </div>
         <canvas id="scene" aria-label="3D puzzle preview. Drag to orbit, scroll or pinch to zoom."></canvas>
+        <div id="loopTargets" role="group" aria-label="Turn a knob" hidden></div>
         <div class="viewbar">
           <span class="hint">Drag to rotate · Scroll to zoom</span>
           <div id="extras" role="group" aria-label="Part views">
@@ -118,6 +122,11 @@
             <button id="tiltMatch">Match tray</button>
             <button id="tiltRestart">Restart</button>
           </div>
+        </div>
+        <div id="loopPanel" hidden>
+          <strong id="loopCount"></strong>
+          <button id="loopUndo">Undo</button><button id="loopHint">Hint</button>
+          <button id="loopRestart">Restart</button>
         </div>
         <p id="instruction" aria-live="polite"></p>
         <dialog id="tiltPicker" aria-labelledby="tiltTitle" aria-describedby="tiltHelp">

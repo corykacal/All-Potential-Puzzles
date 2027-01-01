@@ -6,6 +6,7 @@
   const viewer=new PuzzleViewer($("scene"));
   const player=new SolutionPlayer(viewer);
   const tiltPlay=new TiltPlay(player);
+  const loopPlay=new LoopPlay(player,viewer);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   let legacy=false;
   const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
@@ -17,6 +18,7 @@
     viewer.reset();
     // Match the edge names on the sheet and show the depth of the lanes.
     if (family==="tilt") { viewer.yaw=0; viewer.pitch=1.19; }
+    if (family==="loop") { viewer.yaw=0;viewer.pitch=1.29;viewer.factor=1.18; }
   }
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
@@ -39,6 +41,7 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    loop:"Choose the fewest turns needed and how many bridges cross the track. Each new board uses the same six knobs.",
     tilt:"Choose the minimum number of tilts and how many shortest routes work. A new seed carves four new mazes.",
     blackout:"Set the grid, layer count and number of winning alignments. Each loose plate has eight orientations.",
     roll:"Choose the minimum number of rolls. A new seed changes the bridges. Start with 1 up and finish with 6 up.",
@@ -340,7 +343,8 @@
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
     $("handoffs").hidden=view!=="solve" || !pairs.length;
     $("lightCheck").hidden=true;
-    if (tiltPlay.render(result,view)) return;
+    const playingLoop=loopPlay.render(result,view);
+    if (tiltPlay.render(result,view) || playingLoop) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
@@ -398,6 +402,7 @@
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
       family==="roll"?"New bridges need a new track. Keep the die if its edge length stays the same.":
       family==="tilt"?"New mazes need a new tray. Keep the pucks at the same lane width and clearance.":
+      family==="loop"?"New tracks need a new board. Reuse the six knobs at the same cell width and clearance.":
       family==="comb"?"Reuse the tray. A new pattern needs all nine matching tiles.":
       family==="dials"?"New tracks need new discs. Keep the spindle and cap for the same stack.":
       family==="relay"?"New openings need a matching frame. Keep the ring at the same size.":
@@ -414,6 +419,7 @@
       family==="blackout"?r.recipe.params.side+" × "+r.recipe.params.side+" · tray + "+(r.parts.length-1)+" plates":
       family==="roll"?(l.generated?new Set(l.edges.flat()).size+" squares · "+l.edges.length+" bridges":"19 squares · 3 paths"):
       family==="tilt"?"4 mazes · 4 pucks":
+      family==="loop"?"6 knobs · 2 flags · "+(r.recipe.params.bridges===1?"1 bridge":"2 bridges"):
       isTransfer()?"6 switches · 4 gauges":
       family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
       family==="relay"?l.model.rails+" rails · "+l.model.sectors+" sectors · "+l.route.length+" crossings":
@@ -438,6 +444,18 @@
       const tray=r.parts[0];
       PuzzleViewer.highlight(tray,([,,z])=>z===tray.size[2],"#26bdb8");
       PuzzleViewer.highlight(tray,([,,z])=>Math.abs(z-2.3)<.001,"#ffda63",true);
+    }
+    if (family==="loop") {
+      const [board,...knobs]=r.parts;
+      const height=z=>([,,h])=>Math.abs(z-h)<.001;
+      PuzzleViewer.highlight(board,([,,z])=>z>=LoopMesh.track-.001,"#23d4cd",true);
+      PuzzleViewer.highlight(board,height(LoopMesh.bridge),"#e0ffff",true);
+      PuzzleViewer.highlight(board,height(LoopMesh.dot),"#fffbe0",true);
+      PuzzleViewer.highlight(board,height(LoopMesh.flag),"#ff4828",true);
+      for (const p of knobs) {
+        PuzzleViewer.highlight(p,height(LoopMesh.track-LoopMesh.floor),"#23d4cd",true);
+        PuzzleViewer.highlight(p,([,,z])=>z>=LoopMesh.grip-.8,"#ffbf31",true);
+      }
     }
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const score=r.difficulty;

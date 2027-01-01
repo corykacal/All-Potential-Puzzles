@@ -433,8 +433,18 @@
       const right=[c,s,0], up=[-s*b,c*b,a], eye=[s*a,-c*a,b];
       const scale=.92*this.factor*Math.min(w,h);
       const offset=[0,0];
-      this.draw(this.model,{right:right.map(x=>2*x*scale/w),up:up.map(y=>2*y*scale/h),
-        eye,offset,pixel,w,h});
+      const camera={right:right.map(x=>2*x*scale/w),up:up.map(y=>2*y*scale/h),
+        eye,offset,pixel,w,h};
+      this.draw(this.model,camera);
+      // Keep keyboard and pointer targets attached to the rendered parts
+      // through resize, zoom and orbit using the same orthographic camera.
+      if (this.onProject) {
+        const {center,span}=this.model.frame;
+        this.onProject(point=>{
+          const v=point.map((x,i)=>(x-center[i])/span);
+          return [(1+dot(camera.right,v))*width/2,(1-dot(camera.up,v))*height/2];
+        },scale*width/w/span,eye[2]);
+      }
     }
   }
   globalThis.PuzzleViewer=PuzzleViewer;
