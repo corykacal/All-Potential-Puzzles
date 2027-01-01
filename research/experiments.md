@@ -184,6 +184,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Why do 117649 shortest wins need fewer states at length 18 than at 17? | [One extra letter](state_drop.md) can save order d divided by log d states. | [Cell checks](../lab/test_state_drop.py) <!-- claims state_drop --> |
 | Are all intermediate clearance shifts safe? | [Six extreme shifts](probe_tips.md#what-lean-certifies) suffice for the prescribed envelope and no individual test is redundant in general. | [Lean](../proofs/ProbeTips.lean) <!-- claims probe_lean --> |
 | Can six limits select all 167 patterns on four labels? | [Weighted slots](face_meters.md) attain the exact minimum and also encode arbitrary finite diagrams with one varying limit per grade coordinate. | [Every labeled pattern through four stages](../lab/test_face_meters.py) <!-- claims face_meters homology_meters graded_meters --> |
+| How coarse can the controls be on one solid? | [The product test](detents.md) gives exact counts for additive scores and finitely many thresholds. | [Direct integer search](../lab/test_detents.py) <!-- claims meter_detents detent_search --> |
 
 ## What can we make with changing budgets?
 

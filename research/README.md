@@ -236,6 +236,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one more move save many states? | [The maximum drop](state_drop.md) |
 | Can a finite contact test prove clearance? | [Six shift theorem](probe_tips.md#what-lean-certifies) |
 | How many limits must change to select any complex? | [Sharp count for labeled trials](face_meters.md) · [Constructor](../lab/face_meters.py) |
+| How precise must the travel readings be? | [Detents and dynamic range](detents.md) · [Exact search](../lab/detents.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
