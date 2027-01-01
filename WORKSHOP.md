@@ -1,42 +1,60 @@
 # Puzzle Workshop
 
-[Open the workshop](https://corykacal.github.io/All-Potential-Puzzles/) or open [docs/index.html](docs/index.html) locally in a modern browser. Generation, solving, previews and export run on the device. The page uses no external libraries or build step.
+[Open the workshop](https://corykacal.github.io/All-Potential-Puzzles/) or open [docs/index.html](docs/index.html) locally. Generation, solving, 3D previews and export run in your browser without installation.
 
-## From a challenge to a print
+## Design and print
 
-1. Pick a family. **Basic** sets difficulty, size and seed. **New puzzle** changes the seed. A seed can repeat a layout, especially for a small kit or a fixed reference design.
-2. **Expert** changes the puzzle generation rules. **3D print settings** is available in both modes for physical dimensions and clearances. Switching to Basic clears algorithm overrides and keeps print settings.
-3. Compare **Start state** and **Win state**. Open **How to solve** and press **Play** for an animated 3D solution. Pause, drag the step slider or use Previous and Next to inspect a move from any angle.
-4. Drag to rotate the model. Inspect **Exploded** and **Print plate** views. Export a single part if the plate exceeds the bed. STL stores triangle geometry. The 3MF plate preserves separate named objects. Preview colors distinguish the pieces on screen.
-5. **Save recipe** records the settings, chosen layout and print placements. **Open recipe** rebuilds the design and checks the layout. **Copy link** shares settings for the current generator. Keep the exported files for an exact archive. **Print guide** gives the player a setup sheet with the solution hidden.
+1. Choose a family and physical version. **Basic** offers difficulty, size and seed. **New puzzle** changes the seed. Small catalogs can repeat designs.
+2. **Expert** difficulty selects a demanding preset. **Expert controls** lets you tune any preset. Choose difficulty first because changing it reloads the preset. **3D print settings** adjusts dimensions and clearances in either mode.
+3. Compare **Start state** and **Win state**. Drag to rotate or scroll to zoom. Press **Play** under **How to solve** or step through individual moves.
+4. Inspect **Print plate**. Download the plate or individual parts as STL or 3MF. The 3MF preserves named objects. Slice at 100% in millimeters. Check bed size, supports, gaps and first layers. Physical fit remains untested.
+5. **Save recipe** records the settings and layout. **Open recipe** checks the rebuilt layout. **Copy link** shares settings for the current generator. Keep exported meshes for an exact archive. Save or print a player guide without the solution.
 
-Choose **Label** to check the underside before exporting. The standard engraving reads the puzzle name and **ALL POTENTIAL PUZZLES**. Gold shows the recesses in the preview. The optional settings line includes seed, difficulty, size preset, pitch and gap. The mark goes on the tray, on the Dials spindle base or on a separate fitted display stand for Interlocks. Choose **None** for unmarked parts without the display stand.
+## Choose a challenge
 
-## What the solver counts
+| Family | Play and settings |
+| --- | --- |
+| [Ferry](research/ferry.md) | **Corner Run** opens by default. Slide the gap from the single notch to the opposite corner at the three notches. Choose 4–7 cells per side and 6–26 tiles, subject to fit. In **Freight**, lift the smooth key and slide the ribbed crates. **Gate** checks the tall key’s new berth with a lid. Both key versions offer three 5 × 5 kits or generated boards with 4–7 cells per side and 4–11 sliders plus the key. |
+| [Sliders](systems.py) | Align the raised grip with the single tactile V-notches on top and left. Slide one bar one square lengthwise per move. Bring the grip bar to the three right-hand notches. Choose 4–9 cells per side and 3–26 bars of length 2–4. |
+| [Breakwater](research/breakwater.md) | Quarter-turn parallel pairs in a 2 × 2 square while keeping an exit open. The default **Harbor** uses a tugboat and lighthouses. **Switchboard** uses a center ring and aligned rail joins. **Canopy** checks the target posts with a lid. Choose odd sides from 5 to 13, one or two target exits or either, and whether flips may touch open edges. |
+| [Dials](research/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. Count one crossing per radial interval. Choose 2–6 discs, 5–13 intervals and 1–5 turn pairs per disc. **Research 57** fixes the reference tracks. |
+| [Interlocks](research/false_twin.md) | Join groups with straight axial slides. **False Twin** uses four identical pieces in a 4 × 4 × 2 block. Its second locked packing is specific to that design. **Change pieces** opens **Custom box** with 2–12 pieces of potentially different shapes, width and depth of 4–10 cells and height of 2–8. |
+| [Relay](research/wire_projection.md) | Free the split ring through gates in 2–4 rails and 3–4 sectors. Count each gate crossed. Rail spacing of 18–30 mm scales both parts. With seed 42, Medium gives Relay and Hard gives Switchback. Select a rank up to 64 within a crossing count or let the seed pick. |
 
-Choose the mechanism first. Each family defines its own moves, goals and difficulty. Scores apply to the stated model. They do not predict a person's solving time.
+## Reset and assembly
 
-| Family | How to win | What changes |
-| --- | --- | --- |
-| [Ferry](research/ferry.md) | Pack around P, lift it, slide, then reseat P in the target. | Choose **Generated** for sides of 4–7 cells and 4–11 sliders plus P. The shortest route applies to the pictured packing. Three 5 × 5 research kits also count viable starts. |
-| [Sliders](systems.py) | Move the gripped bar to the three notches on the right. | Choose sides of 4–9 cells, 3–26 bars, lengths of two, three or four cells, initial blockers and a slide range. A move slides one bar one square along its length. |
-| [Dials](research/dial_transfer.md) | Turn the rounded tabs and work the common pin through every rim without lifting it. | Set 2–6 discs, 5–13 radial intervals and 1–5 turn pairs. Only radial crossings count. **Research 57** fixes three reference tracks. **Nested** needs at least twice the disc count plus one interval, with at most 4,096 radial runs. |
-| [Breakwater](research/breakwater.md) | Match the domino pattern while keeping a small-puck exit after every flip. | Choose odd sides from 5 to 13 cells, flip limits, target exits and whether open sides are protected. **Turn the Tide** needs eight protected flips or six with free edges. Boards above 7 × 7 sample targets and check a lower bound against the solution length. |
-| [Interlocks](research/false_twin.md) | Assemble the solid block using straight axial slides. | **Custom box** supports 4–8 cells in width and depth, 2–6 in height and 2–8 pieces. **False Twin** retains its specific four identical pieces and 4 × 4 × 2 target. Custom boxes can have different shapes and do not claim a second locked packing. |
+**Name + guide** adds recovery marks. Inspect **Label** and **Empty tray**. Match recessed outlines to reset a tray. Leave Corner Run’s diamond empty. Ferry’s research kits mark only the key so players can discover the packing. Interlocks records the target on a fitted stand. Relay’s token marks the start with a dot. Stand the ring upright, point its gap toward the hub and reverse the solution to assemble it. **None** omits engravings, stand and token.
 
-The ranges describe individual controls. Some combinations cannot fit. Others may require more search than the browser allows. A failed search is not an impossibility proof. Try another seed or relax the limits. For large puzzles, check the dimensions of the largest individual part against your print bed.
+Preview lids with **Check fit**. Print lip up. Seat the Gate key or remove the Canopy puck, then lower the lid lip down with its V-notch at the back. Never force it.
+
+Print the Dials spindle and pin wide ends down and cap opening up. Stack the most-notched disc first with one notch on top. Each slot should bend clockwise from its closed end. Hand-tighten clockwise to the shoulder. Check free rotation, align the closed ends and insert the loose pin from above.
+
+The [MIT-licensed thread generator](docs/fastener.js) draws on the [BOSL2 trapezoidal thread reference](https://github.com/BelfrySCAD/BOSL2/wiki/threading.scad#module-trapezoidal_threaded_rod). The right-hand screw uses a 2.4 mm pitch, 8.4 mm thread length, 0.32 mm radial clearance and 0.45 mm stack play.
+
+## Search limits
+
+Scores apply to the stated rules. Human difficulty varies. An unsuccessful sample leaves feasibility open. Try another seed or wider filters.
+
+- **Ferry** counts single-square slides. Corner Run samples up to 320 layouts, or 960 for 26 tiles on 7 × 7, with a 100-slide cutoff. Key kits enumerate packings. Generated key boards sample 48 layouts, up to 192 for Expert with nine sliders on 7 × 7. Their 40-slide limit applies to the pictured start.
+- **Sliders** tries 160 layouts with 6,000 states each. Above six cells per side or 13 bars it tries 48 with 2,500 expansions each and searches through 100 slides.
+- **Breakwater** searches the flip graph on 5 × 5 and 7 × 7. Larger boards sample targets up to 80 flips away and verify lengths against a lower bound.
+- **Dials** samples up to 96 layouts with 50,000 states each and 600,000 per batch. **Nested** requires at least twice the disc count plus one interval, with at most 4,096 radial runs.
+- **Interlocks** enumerates four-copy packings. Custom boxes rank nine partitions, or 18 at Expert, by required group size and initial splits.
+- **Relay** enumerates gate trees for two or three rails. Four rails search only routes visiting every pocket once. Clearance assumes ideal rigid parts.
 
 ## Contributing
 
-Keep a distinct family name, physical objective, solver and controls when adding a mechanism. Each engine registers fields, presets and a build function returning its parts, layout, rules, walkthrough and measurements. [geometry.js](docs/geometry.js) handles triangle meshes, the print layout and binary STL. [three-mf.js](docs/three-mf.js) uses the same placed meshes. [diagrams.js](docs/diagrams.js) draws setup and goal diagrams.
-
-Run the regression tests with Node 22.2 or later from the repository root.
+[Engines](docs/core.js), [controls](docs/options.js) and [physical versions](docs/forms.js) feed the browser preview. [STL](docs/geometry.js) and [3MF](docs/three-mf.js) share placed meshes. Run the in-memory tests from the repository root with Node 22.2 or later.
 
 ```sh
 node test_generator.js
+node test_options.js
+node test_reset.js
+node test_recovery.js
+node test_forms.js
+node test_fastener.js
+node test_relay.js
 node test_three_mf.js
 ```
 
-The tests run in memory. They cover known solver results, replay of generated solutions, plate separation, closed oriented meshes, binary serialization and deterministic regeneration. Physical fit, friction, required supports and slicer settings still need checking on the intended printer.
-
-The site at the project URL serves the contents of `docs/` from the root of the `gh-pages` branch. After changing that directory on `main`, publish the tested tree there. No generated puzzle files belong in the site.
+GitHub Pages serves the contents of `docs/` from the root of `gh-pages`. Publish the tested tree after changing `docs/` on `main`. Keep generated puzzle files out of the site.
