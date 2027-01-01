@@ -1,6 +1,6 @@
 """OpenSCAD stock with rhombic dodecahedral chambers. All lengths are in mm.
 
-The functions return text only. Coordinates are shared across all slabs.
+The functions return text only. Slabs share coordinates. Plates face print-up.
 The caller supplies the bead. No clearance compensation or fasteners are added.
 """
 from json import dumps
@@ -21,14 +21,16 @@ _FACES = [
 _AXES = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
 
 
-def scad(cells, *, pitch, B, a, r, wall, slab=None):
+def scad(cells, *, pitch, B, a, r, wall, slab=None, plate=None):
     """Return solid stock minus every chamber and face-neighbor passage.
 
     Cells are integer triples. A room at the origin obeys |x|+|y| <= B
     and its other two coordinate permutations. Square tubes have half-width
     a. The bead radius r checks the ideal geometry. With m distinct occupied
     Z levels, slab=0..m selects one of m+1 sections cut at those levels,
-    bottom to top. The default emits the whole closed stock.
+    bottom to top. Alternatively plate=0..2m-1 cuts also at midplanes
+    and rotates the chosen half so its chamber equators face upward.
+    The default emits the whole closed stock.
     """
     if any(type(v) not in (int, float) or not 0 < v <= float_info.max
            for v in (pitch, B, a, r, wall)):
@@ -49,6 +51,13 @@ def scad(cells, *, pitch, B, a, r, wall, slab=None):
     hi = list(map(max, zip(*grid)))
     base = top = 1
     levels = sorted({p[2] for p in grid})
+    orient = ""
+    if plate is not None:
+        if slab is not None:
+            raise ValueError("Select either an assembly slab or an oriented plate")
+        if type(plate) is not int or not 0 <= plate < 2*len(levels):
+            raise ValueError(f"Expected plate 0 through {2*len(levels)-1}")
+        slab = (plate+1)//2
     if slab is not None:
         if type(slab) is not int or not 0 <= slab <= len(levels):
             raise ValueError(f"Expected slab 0 through {len(levels)}")
@@ -57,13 +66,23 @@ def scad(cells, *, pitch, B, a, r, wall, slab=None):
         if slab < len(levels):
             hi[2], top = levels[slab], 0
         grid = {p for p in grid if lo[2] <= p[2] <= hi[2]}
+    if plate is not None:
+        if 0 < slab < len(levels):
+            mid = (lo[2]+hi[2])/2
+            if plate % 2:
+                hi[2] = mid
+            else:
+                lo[2] = mid
+        orient = ("translate([-low[0],high[1],high[2]]) rotate([180,0,0])"
+                  if plate % 2 else "translate(-low)")
     rooms = sorted(grid)
     links = [(p, e) for p in rooms for e in _AXES
              if tuple(x+d for x, d in zip(p, e)) in grid]
     # Trim both tube ends by B/2. Their entire end squares remain strictly
     # inside the rooms (B/2 + a < B), avoiding coincident tube end faces.
     return f"""// Millimetres. {len(rooms)} chambers, {len(links)} links in this section.
-// Slab indices 0 through {len(levels)}. Output: {'whole' if slab is None else slab}.
+// {len(levels)+1} assembly slabs, {2*len(levels)} print plates, both zero-based.
+// Output: {f"plate {plate}" if plate is not None else "whole" if slab is None else f"slab {slab}"}.
 P = {pitch};
 B = {B};
 a = {a};
@@ -78,6 +97,7 @@ module chamber() {{
     scale([B/2, B/2, B/2])
         polyhedron(points={_POINTS}, faces={_FACES}, convexity=1);
 }}
+{orient}
 difference() {{
     translate(low) cube(high-low);
     for (p = rooms) translate(P*p) chamber();
