@@ -165,6 +165,14 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 #walkControls #play{min-width:75px}
 #timeline{order:10;flex:1 0 100%;width:100%;margin:2px 0;accent-color:var(--blue);cursor:pointer}
 #instruction{font-size:14px;line-height:1.45;color:var(--ink)}
+#walk #handoffs{margin-top:10px;padding:9px 0 0;font-size:14px}
+#handoffs p{margin:5px 0 9px}
+#handoffs div{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+#handoffs label{min-width:0}
+#handoffs label:first-child{flex:1 0 104px}
+#handoffs label+label{flex:2 0 200px}
+#handoffs select{font:15px var(--mono);min-height:36px}
+#handoffs button{flex:1 0 auto;min-height:36px;font-size:13px}
 #stats{display:grid;grid-template-columns:1fr 1.05fr .85fr 1.35fr;margin-top:4px;gap:3px}
 #stats div{text-align:center;padding:9px 4px;align-content:center;min-width:0;border:1px solid;border-color:#a1aab5 #fff #fff #a1aab5}
 #stats strong{font:700 clamp(17px,1.5vw,21px)/1.25 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em}

@@ -95,6 +95,15 @@
           <input id="timeline" type="range" min="0" max="1" step="1" value="0" aria-label="Solution step">
         </div>
         <p id="instruction" aria-live="polite"></p>
+        <details id="handoffs" hidden>
+          <summary>Try all 9 peg pairs</summary>
+          <p>Pick the two pegs that point inward after turn 3. A is the far row, B is the near row. Count from the left. Each pair has four solutions.</p>
+          <div>
+            <label>Inward pegs<select id="pegPair"></select></label>
+            <label>Turn order<select id="pegOrder"></select></label>
+            <button id="playOrder">Play from start</button>
+          </div>
+        </details>
       </div>
       <div id="stats" aria-live="polite"></div>
     </section>
