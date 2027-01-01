@@ -239,6 +239,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many sliders can force a nonperiodic optimum? | [Three per device with tetrahedral openings](price_handles.md) |
 | How does whole-number comparison encode an infinite path? | [Two openings](two_integer.md) · [Seven-dimensional survival](survival_prior.md) |
 | How many sliders can hide a computation at integer prices? | [Eleven sliders and one extra halfspace](price_boundary.md) |
+| Can the wall directions stay fixed? | [One five-coordinate survival relation and eleven fixed-slope sliders](slider_limit.md) |
 | Can five real state coordinates already hide a halt? | [Projected distributions](five_survival.md) |
 | Can the starting point alone encode a program? | [One fixed polytope](fixed_survival.md) |
 | What is formal in the survival comparison? | [The finite test in Lean](survival_prior.md#lean-coverage) |
