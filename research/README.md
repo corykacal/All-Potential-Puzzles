@@ -244,6 +244,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How does the graph test relate to earlier work? | [Historical boundary and stronger packing](flat_prior.md) |
 | Is the whole binary rank criterion formal? | [Scope](flat_orders.md#what-lean-checks) · [Lean](../proofs/FlatLattice.lean) |
 | How many readings suffice for a complex of bounded dimension? | [Five readings for every graph](incidence_limits.md) · [Constructor](../lab/incidence_limits.py) |
+| How do the minimum control ranges grow? | [Sharp values through fifteen labels](detent_width.md) · [Certificates](../lab/detent_width.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
