@@ -219,10 +219,65 @@
       return "The long bars cannot fit around the blockers at the finish. Use fewer long bars or blockers.";
   }
 
+  // A single inventory and a fixed grip position keep the tray, notches
+  // and every bar interchangeable between all four difficulty levels.
+  // This lane arrangement came from sample() with seed 35. Enumerate its
+  // entire connected component once, including all possible finishes.
+  const bands=[[4,7],[12,17],[25,32],[42,52]];
+  const reusable=({side,count,long,four=0,blocked=1})=>
+    side===6 && count===11 && long===4 && four===0 && blocked===1;
+  let standard;
+  function standardStarts() {
+    if (standard) return standard;
+    const bars=[["x",2,2],["y",3,2],["y",0,3],["x",0,3],["x",3,3],["y",4,3],
+      ["y",1,2],["y",2,2],["x",5,2],["y",5,2],["y",5,2]];
+    const first=[1,1,1,1,1,2,4,4,3,0,3];
+    const slots=bars.map(bar=>G.range(7-bar[2]).map(t=>cells(6,bar,t)));
+    const states=new Map(), goals=[];
+    function visit(start) {
+      const key=start.join("");
+      if (!states.has(key)) states.set(key,{start,neighbors:[]});
+      return states.get(key);
+    }
+    visit(first);
+    const occupied=new Uint8Array(36);
+    for (const node of states.values()) {
+      const {start}=node;
+      if (start[0]===4) { goals.push(node); node.path=[]; }
+      occupied.fill(0);
+      start.forEach((t,i)=>{ for (const c of slots[i][t]) occupied[c]=1; });
+      for (let i=0;i<bars.length;i++) for (const d of [-1,1]) {
+        const dest=slots[i][start[i]+d];
+        if (!dest || occupied[d<0?dest[0]:dest.at(-1)]) continue;
+        const next=start.slice(); next[i]+=d;
+        // Record the reverse move, pointing back towards the BFS source.
+        const back=bars[i][0]==="x"?(d<0?"right":"left"):(d<0?"down":"up");
+        node.neighbors.push([visit(next),[label(i),back]]);
+      }
+    }
+    // Multi-source BFS gives the minimum to ANY finish. The grip start
+    // and initial blocker conditions restrict setups only, never play.
+    for (const node of goals) for (const [next,move] of node.neighbors) {
+      if (next.path) continue;
+      next.path=[move,...node.path];
+      goals.push(next);
+    }
+    standard=[];
+    for (const {start,path} of goals) if (start[0]===first[0]) {
+      const blocked=blockers({bars,start});
+      if (blocked) standard.push({bars,start,path,blocked});
+    }
+    return standard;
+  }
+
   // Both the UI and the generator draw from this same bounded, seeded batch.
   // Slide filters never affect sampling or require another solver pass.
   let last;
   function batch(params,seed) {
+    if (reusable(params)) {
+      const layouts=standardStarts();
+      return {samples:layouts.length,layouts};
+    }
     const {side:n,count,long,four=0,blocked=1}=params;
     const large=wide(n,count), samples=large?48:160;
     const key=[n,count,long,four,large?blocked:1,seed].join();
@@ -251,6 +306,13 @@
     if (issue) throw Error(issue);
     if (maximum && maximum<minimum) throw Error("Raise the maximum slides to at least the minimum or set it to 0 for no limit.");
     const {samples,layouts}=batch(params,seed);
+    // Editor normalization can raise the open lower bound to four.
+    // An explicit narrower move range takes precedence over the presets.
+    if (reusable(params) && minimum<=bands[0][0] && !maximum) {
+      const [low,high]=bands[level];
+      const starts=layouts.filter(a=>a.path.length>=low && a.path.length<=high);
+      return starts[random(seed)(starts.length)];
+    }
     const candidates=layouts.filter(a=>a.path.length>=minimum && (!maximum || a.path.length<=maximum));
     if (!candidates.length) throw Error("No verified match in "+samples+" samples. Try another seed, fewer bars or wider slide limits.");
     return choose(candidates,level,seed,a=>a.path.length);
@@ -326,11 +388,8 @@
       ["minimum","Minimum slides",2,100],["maximum","Max slides (0 = any)",0,100]],
     printFields:[["pitch","Cell width (mm)",12,26,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Bar height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
-    // On Expert every column ahead of A starts blocked. The large tray
-    // spans 216.7 mm including the rim at the largest preset pitch.
-    defaults:(level,size)=>({side:[4,5,6,9][level],count:[4,7,11,23][level],long:[0,2,4,1][level],
-      four:level===3?1:0,blocked:level===3?7:1,minimum:level===3?14:2,maximum:0,
-      pitch:[14,18,level===3?23.5:23][size],gap:0.5,depth:8,floor:2.4}),
+    defaults:(level,size)=>({side:6,count:11,long:4,four:0,blocked:1,minimum:2,maximum:0,
+      pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
     build(params,level,seed) {
       const {side:n,pitch:p,gap,depth:h,floor}=params;
       const {bars,start,path}=select(params,level,seed);
@@ -349,6 +408,7 @@
       const winText="Win when the grip bar A rests inside the tray at the three right-hand notches in "+to+". Other bars may finish anywhere.";
       return {parts,layout:{side:n,bars:bars.map(b=>b.slice()),start:start.slice()},path:path.map(a=>a.slice()),
         startText,winText,walkthrough:replay(parts,bars,start,path,p,startText),
+        reusable:reusable(params),difficulty:{value:path.length,unit:"slides",metric:"Shortest solution"},
         metric:[path.length,"slides"],secondary:[bars.length,"bars"],
         rules:startText+" Count from 1 at the top left. Match the other bars to Start, one bar per letter. Slide one bar one square along its length each turn. No lifting, turning or changing lanes. Win when A reaches the three notches in "+to+". Keep A inside the tray. Other bars may finish anywhere.",
         diagrams:[diagram(n,bars,start),diagram(n,[bars[0]],[n-2])],

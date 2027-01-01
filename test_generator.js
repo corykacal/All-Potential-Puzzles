@@ -163,7 +163,7 @@ assert.equal(reference.metric[0],57);
 replayDiscs(reference);
 assert.equal(generate("dials",1,1,42,{profile:"Nested",pairs:1,levels:7}).metric[0],53);
 assert.throws(()=>generate("dials",1,1,42,{profile:"Nested",levels:5}));
-assert.throws(()=>generate("sliders",0,1,42,{count:12}));
+assert.throws(()=>generate("sliders",0,1,42,{side:4,count:12}));
 for (const [id,replay] of Object.entries({sliders:replaySliders,dials:replayDiscs,
                                          breakwater:replayFlips,blocks:replayBlocks})) {
   for (let level=0;level<3;level++) {

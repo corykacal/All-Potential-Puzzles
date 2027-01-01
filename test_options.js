@@ -81,9 +81,9 @@ function recover(engine,level,overrides) {
   assert.equal(PuzzleOptions.suggest(engine,level,1,seed,q),null);
   return q;
 }
-const shorter=recover(sliders,3,{long:20});
+const shorter=recover(sliders,3,{side:9,count:23,long:20,four:1,blocked:7});
 assert.deepEqual([shorter.side,shorter.count,shorter.long,shorter.four,shorter.blocked],[9,23,0,0,7]);
-const fewer=recover(sliders,1,{side:6,count:17,long:0,blocked:4});
+const fewer=recover(sliders,1,{side:6,count:17,long:0,four:0,blocked:4});
 assert.ok(fewer.side===6 && fewer.count<17);
 const simpler=recover(dials,1,{discs:6,pairs:5,levels:6,samples:1});
 assert.deepEqual([simpler.discs,simpler.pairs,simpler.levels],[6,1,6]);

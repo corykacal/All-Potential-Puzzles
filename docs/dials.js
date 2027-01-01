@@ -164,24 +164,24 @@
       const tier=sample++-randomCount;
       const fixed=tier>=0 && calibrated(discs,pairs,levels)?bands[tier].slice():null;
       return G.range(discs).map(i=>{
-      const ticks=[0];
-      // Preserve the original draw order for one to three turn pairs.
-      // Denser tracks distribute spare ticks over 30-degree turns, leaving
-      // at least three ticks across the seam for the exit and notch bank.
-      if (pairs<=3) {
-        for (let n=0;n<2*pairs;n++)
-          ticks.push(ticks.at(-1)+2+pick(Math.floor(10/pairs)-1));
-      } else {
-        const spans=G.range(2*pairs).map(()=>2);
-        for (let spare=pick(22-4*pairs);spare;spare--) spans[pick(spans.length)]++;
-        for (const span of spans) ticks.push(ticks.at(-1)+span);
-      }
-      if (nested) return {ticks,levels:[0,...G.range(pairs).flatMap(()=>[levels-i-1,i+1]),levels]};
-      if (fixed) {
-        const [band]=fixed.splice(pick(fixed.length),1);
-        return {ticks,levels:[0,...G.range(pairs).flatMap(()=>band),levels]};
-      }
-      return {ticks,levels:pool(i,pick)};
+        const ticks=[0];
+        // Preserve the original draw order for one to three turn pairs.
+        // Denser tracks distribute spare ticks over 30-degree turns, leaving
+        // at least three ticks across the seam for the exit and notch bank.
+        if (pairs<=3) {
+          for (let n=0;n<2*pairs;n++)
+            ticks.push(ticks.at(-1)+2+pick(Math.floor(10/pairs)-1));
+        } else {
+          const spans=G.range(2*pairs).map(()=>2);
+          for (let spare=pick(22-4*pairs);spare;spare--) spans[pick(spans.length)]++;
+          for (const span of spans) ticks.push(ticks.at(-1)+span);
+        }
+        if (nested) return {ticks,levels:[0,...G.range(pairs).flatMap(()=>[levels-i-1,i+1]),levels]};
+        if (fixed) {
+          const [band]=fixed.splice(pick(fixed.length),1);
+          return {ticks,levels:[0,...G.range(pairs).flatMap(()=>band),levels]};
+        }
+        return {ticks,levels:pool(i,pick)};
       });
     };
   }
