@@ -154,6 +154,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can moving farther be required to stay within both limits? | [Three Shunts](sliding_returns.md) · [Detent trials](../lab/test_sliding_returns.py) |
 | How many sliders keep two games indistinguishable until the last possible trial? | [Packing levels](window_parity.md) · [Constructor](../lab/window_parity.py) |
 | Can identical all-budget counts hide different mechanisms? | [Which gate am I holding?](unmarked_words.md) · [Search](../lab/unmarked_words.py) |
+| Can a small tilt postpone a difference arbitrarily long? | [Two windows](long_returns.md) · [Constructor](../lab/long_returns.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

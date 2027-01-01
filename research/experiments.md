@@ -84,6 +84,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Do the shortest handle motions win? | [Three Shunts](sliding_returns.md) makes seven travel units necessary at limits 31 and 31, even though six can complete the sequence. | [Tradeoff](sliding_returns.md#a-sharp-tradeoff) <!-- claims sliding_returns shunt_cover shunt_hidden --> |
 | Can fewer sliders hide the seventh crossing? | [Seven sliders per game](window_parity.md) give costs 69 and 71, agreeing on all shorter odd words. | [Dimension checks](../lab/test_window_parity.py) <!-- claims window_parity window_chain --> |
 | What if crossing labels are hidden? | [Eight-position rings](unmarked_words.md) can agree on every budget. Two larger designs reverse their ranking in handle count when half steps are allowed. | [Tests](../lab/test_unmarked_words.py) <!-- claims unmarked_words hidden_ring ninth_test half_steps --> |
+| Can short trials identify a tilted opening? | [Two windows](long_returns.md) can agree through any chosen number of short trials. Six exact birth prices and a count can exclude all finite box mechanisms in the model. | [Tests](../lab/test_long_returns.py) <!-- claims long_returns wall_program wall_heights wall_count --> |
 
 ## What can we make with changing budgets?
 
