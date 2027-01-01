@@ -113,6 +113,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How does one more slide separate labels? | [Afterglow](mirror_budget.md) · [Search](../lab/mirror_budget.py) |
 | When does a longer arm preserve every best move but erase a family later? | [The low bridge](fold_budget.md) · [Checks](../lab/test_fold_budget.py) |
 | How far can two quick tests underestimate station size? | [Switchyard](dock_partitions.md) · [Search](../lab/test_dock_partitions.py) |
+| Why are two dial turns cheaper than one? | [Peg and dial](gear_map.md) · [Motion checks](../lab/test_gear_map.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
