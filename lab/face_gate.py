@@ -54,15 +54,47 @@ def trade(k, parity):
     return gated(extra, bad)
 
 
+def tight(k, parity):
+    """Minimum visible controls for a change to the solution-space topology."""
+    if type(k) is not int or not 1 <= k <= 6 or parity not in (0, 1):
+        raise ValueError("Choose 1 <= k <= 6 and parity 0 or 1.")
+    if k == 1:
+        return trade(k, parity)
+    d = k + 1
+    numbers = range(1, 2*d + 1)
+    first = set(range(1, 2*d + 1, 2))
+    caps = {frozenset((first - {a}) | {b}) for b in (2, 4)
+            for a in first if a != b - 1}
+    allowed = set()
+    bad = []
+    for face in combinations(numbers, d):
+        transversal = len({(i - 1) // 2 for i in face}) == d
+        matches = sum(i % 2 == 0 for i in face) % 2 == parity
+        if (transversal and matches) or frozenset(face) in caps:
+            allowed.add(face)
+        else:
+            bad.append(face)
+    for face in combinations(numbers, d + 1):
+        if all(f in allowed for f in combinations(face, d)):
+            bad.append(face)
+    return gated(2*d, bad)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--cycles", type=int, nargs="+", metavar="N")
     group.add_argument("--trade", type=int, nargs=2, metavar=("K", "PARITY"))
+    group.add_argument("--tight", type=int, nargs=2, metavar=("K", "PARITY"))
     p.add_argument("--mode", choices=("input", "bank", "layout", "moves"), default="input")
     args = p.parse_args()
     try:
-        data = cycles(args.cycles) if args.cycles else trade(*args.trade)
+        if args.cycles:
+            data = cycles(args.cycles)
+        elif args.tight:
+            data = tight(*args.tight)
+        else:
+            data = trade(*args.trade)
         result = data
         if args.mode != "input":
             bank = face_lift.compile_bank(data)
