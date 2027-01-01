@@ -103,4 +103,8 @@ The compiler uses this recurrence with at most 16 accepted pairs, then minimizes
 
 ## Scope of the research claim
 
+[Tolerance.lean](../proofs/Tolerance.lean) checks the indexed triangular inequalities, rigidity of the selected prices at equality, attainment, and the rational threshold with one fixed cap. The file writes $d=R-1$. Extracting these levels from arbitrary rooms, handling cross-room returns, and proving the partition reduction are handwritten here.
+
+Run `python -B lab/test_tolerance.py --full` for an [independent price search](../lab/test_tolerance.py) on 18 triangular cases and exact arithmetic checks on all 673 nonempty binary tables with one through three rows and columns. These include 2,692 robust boards. The finite tests do not certify a particular physical device.
+
 The Ferrers decomposition itself has prior art. The claims here are the extra price cost forced by physical returns, the sharp bounded-height translation under error, and the inverse procedure for designing the physical connections. No assertion of historical priority is needed for these tests. The underlying mechanical assumption is reversible access with positive additive costs. Latches that remember an entrance, one-way devices, observed errors, and extra visible markings that let a judge distinguish mistakes require a different analysis.
