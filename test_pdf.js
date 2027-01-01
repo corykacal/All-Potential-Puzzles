@@ -9,6 +9,7 @@ for (const [,file] of html.matchAll(/<script[^>]+src="([\w-]+\.js)"/g)) {
 }
 require("./docs/diagrams.js");
 require("./docs/challenge-pdf.js");
+require("./docs/play-steps.js");
 global.document={
   createElement:()=>({append(){},getContext:()=>({measureText:s=>({width:s.length*52})})})
 };
@@ -27,38 +28,88 @@ function diagramsFor(r) {
       svg.children=[...body.matchAll(/<(\w+)([^>]*?)(?:\/>|>([^<]*)<\/text>)/g)].map(a=>node(...a.slice(1)));
       boards.push(svg);
     },
-    querySelectorAll:()=>boards
+    querySelectorAll:selector=>selector==="svg"?boards:[]
   };
   PuzzleDiagrams(r,holder);
   return holder;
 }
-async function check(family,form,overrides) {
-  const r=PuzzleLab.generate(family,1,1,42,overrides,"none",form);
+function verifyOffsets(data) {
+  assert.equal(data.indexOf("xref\n"),Number(data.match(/startxref\n(\d+)/)[1]));
+  for (const [i,offset] of [...data.matchAll(/^(\d{10}) 00000 n /gm)].entries())
+    assert.ok(data.slice(Number(offset[1])).startsWith((i+1)+" 0 obj"));
+  const [,length,body]=data.match(/\/Length (\d+) >>\nstream\n([^]*?)endstream/);
+  assert.equal(body.length,Number(length));
+}
+async function check(family,form,overrides,level=1) {
+  const r=PuzzleLab.generate(family,level,1,42,overrides,"none",form);
   const diagrams=diagramsFor(r);
   r.solution="Spoiler";
   const bytes=await challengePDF(r,{diagrams,hardware:"Kit (A)",challenge:"Keep these pieces for your next challenge."});
-  const data=new TextDecoder().decode(bytes);
+  const data=Buffer.from(bytes).toString("latin1");
   assert.ok(data.startsWith("%PDF-1.4") && data.endsWith("%%EOF\n"));
   assert.doesNotMatch(data,/NaN|undefined|Spoiler|Infinity/);
   for (const label of ["CHALLENGE SHEET","START","WIN","HOW TO PLAY","Kit \\050A\\051"]) assert.ok(data.includes(label));
+  assert.equal(playSteps(r).length,4);
+  const play=data.split("(HOW TO PLAY)")[1].split("endstream")[0];
+  for (let i=1;i<=4;i++) assert.ok(play.includes("("+i+") Tj ET"));
+  const settingsY=Number(data.match(/36 ([\d.]+) Tm \(CHALLENGE SETTINGS\)/)[1]);
+  for (const [,y] of play.matchAll(/ ([\d.]+) Tm /g)) assert.ok(Number(y)<settingsY-10,"Steps must fit on the page");
   if (form==="posts") {
     assert.match(data,/Breakwater  \/  Posts/);
     assert.match(data,/V-notch/);
     assert.doesNotMatch(data,/\b(?:lid|canopy)\b/i);
     assert.equal((data.match(/2 w [\d.]+ [\d.]+ m [\d.]+ [\d.]+ l [\d.]+ [\d.]+ l S/g)||[]).length,2);
     await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
+    const {n,start,goal}=r.layout;
+    const drawings=data.split("\nq ").slice(1).map(x=>x.split("\nQ\n")[0]);
+    for (const [i,state] of [start,goal].entries()) {
+      const index=state.indexOf("."), x=index%n, y=Math.floor(index/n);
+      assert.ok(data.includes("Dot at row "+(y+1)+", column "+(x+1)+"."));
+      // The inner disk begins its vector path at the dot's rightmost edge.
+      assert.ok(drawings[i].includes(Number((x+.78).toFixed(4))+" "+(y+.5)+" m "));
+      assert.equal(drawings[i].includes("0.1 w"),r.recipe.params.mode==="Fixed dot");
+      // Recover the board using only vector rectangles and the printed dot.
+      // No colors, part identifiers or poses should be needed after a spill.
+      const grid=Array(n*n).fill("?");
+      grid[index]=".";
+      for (const rect of drawings[i].matchAll(/^([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) re$/gm)) {
+        const [a,b,w,h]=rect.slice(1).map(Math.round);
+        if (w+h!==3) continue;
+        const j=b*n+a;
+        grid[j]=w===2?"H":"V";
+        grid[j+(w===2?1:n)]=w===2?"h":"v";
+      }
+      assert.equal(grid.join(""),state);
+    }
   }
   if (r.diagrams?.length) {
-    assert.equal(diagrams.querySelectorAll().length,2);
+    assert.equal(diagrams.querySelectorAll("svg").length,2);
     assert.equal((data.match(/\nQ\n/g)||[]).length,2);
     assert.ok(data.includes("re\nf"));
   }
-  assert.equal(data.indexOf("xref\n"),Number(data.match(/startxref\n(\d+)/)[1]));
-  for (const [i,offset] of [...data.matchAll(/^(\d{10}) 00000 n /gm)].entries())
-    assert.ok(data.slice(Number(offset[1])).startsWith((i+1)+" 0 obj"));
-  const [,length,body]=data.match(/\/Length (\d+) >>\nstream\n([^]*?)endstream/);
-  assert.equal(body.length,Number(length));
+  verifyOffsets(data);
   return bytes;
+}
+async function pictures() {
+  const r=PuzzleLab.generate("dials",1,1,42,{},"none");
+  // Stub just canvas encoding. Include NUL, line breaks and non-ASCII octets
+  // to exercise the binary stream lengths and cross-reference offsets.
+  const pair=["Start · Closed slots","Goal · Free pin"].map((caption,i)=>({
+    width:960,height:720,parentElement:{querySelector:()=>({textContent:caption})},
+    toDataURL:type=>"data:"+type+";base64,"+btoa("\xff\xd8\xff\0\n"+i+"\xff\xd9")
+  }));
+  const diagrams={querySelectorAll:key=>key==="canvas.playPicture"?pair:[]};
+  const data=Buffer.from(await challengePDF(r,{diagrams})).toString("latin1");
+  verifyOffsets(data);
+  for (let i=0;i<2;i++) {
+    assert.ok(data.includes("/Pic"+i+" Do Q"));
+    assert.ok(data.includes("/DCTDecode /Length 8 >>\nstream\n\xff\xd8\xff\0\n"+i+"\xff\xd9\nendstream"));
+  }
+  assert.ok(data.includes("Closed slots") && data.includes("Free pin"));
+  pair[1].toDataURL=()=>{throw Error("Blocked canvas");};
+  const fallback=Buffer.from(await challengePDF(r,{diagrams})).toString("latin1");
+  assert.ok(!fallback.includes("/DCTDecode") && fallback.includes("HOW TO PLAY"));
+  verifyOffsets(fallback);
 }
 (async()=>{
   const jobs=[["ferry","corners"],["ferry","grips"],["ferry","gate",{kit:"Generated"}],
@@ -67,6 +118,8 @@ async function check(family,form,overrides) {
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
   jobs.push(["breakwater","posts",{mode:"Moving dot"}]);
-  for (const job of jobs) await check(...job);
-  console.log(jobs.length+" printable challenge sheets checked.");
+  for (const [family,form,params] of jobs)
+    for (const level of [0,1,2,3]) await check(family,form,params,level);
+  await pictures();
+  console.log((jobs.length*4)+" printable challenge sheets, pictures and text fallback checked.");
 })();
