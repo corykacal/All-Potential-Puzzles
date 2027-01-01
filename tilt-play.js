@@ -26,7 +26,7 @@
     render(r,view) {
       const active=r.recipe.family==="tilt", trying=active && view==="try";
       const fromPractice=!$("tiltPanel").hidden;
-      $("views").querySelector('[data-val="try"]').hidden=!active && r.recipe.family!=="loop";
+      $("views").querySelector('[data-val="try"]').hidden=!active && r.recipe.family!=="loop" && r.recipe.family!=="toggles";
       $("tiltPanel").hidden=!trying;
       $("tiltOrigin").hidden=true;
       $("scene").tabIndex=trying?0:-1;
