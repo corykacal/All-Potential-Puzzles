@@ -1,7 +1,7 @@
 // Shared additive checks for Toggles. See research/row_trades.md.
 "use strict";
 const assert=require("node:assert/strict");
-for (const name of ["geometry","core","toggles"]) require("./docs/"+name+".js");
+for (const name of ["geometry","lettering","engrave","core","toggles"]) require("./docs/"+name+".js");
 const engine=PuzzleLab.engines.toggles;
 const weights=[[2,2,2,1,1,4],[2,2,2,3,3,0]];
 const caps={Open:[12,12],Shell:[11,12],Restricted:[6,6]};
@@ -58,5 +58,15 @@ for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,
   assert.equal(total,720);
   assert.equal(wins,count);
   assert.equal(engine.solve(rule).count,wins);
+  const r=PuzzleLab.generate("toggles",1,1,42,{rule});
+  const simple=engine.byEye(r);
+  assert.equal(simple.walkthrough.length,7);
+  assert.deepEqual(simple.walkthrough.map(s=>s.state),r.layout.states);
+  assert.ok(simple.walkthrough.every(s=>s.parts.length===7 && !s.check));
+  assert.ok(r.walkthrough.some(s=>s.check),"Full-kit playback still includes a bar check");
+  for (let step=1;step<=6;step++) {
+    const raised=engine.pose(simple,step,.5).filter(p=>p.center[2]>14);
+    assert.deepEqual(raised.map(p=>p.name),[r.parts[r.path[step-1]+1].name]);
+  }
 }
 console.log("Toggles agrees by sight, shared readings and solver for 64 positions and 720 orders per rule.");

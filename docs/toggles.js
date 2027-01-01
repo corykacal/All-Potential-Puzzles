@@ -144,7 +144,7 @@
   const openCheck="Place ANY over either row with an inward peg. Align the middle opening with that peg.";
   const mixedCheck="For two active rows, seat a ONE bar on each row with its middle opening over the inward peg.";
   function solutionText(path) {
-    return "Columns run left to right. Turn "+path.map(i=>names[i]).join(", then ")+". The walkthrough demonstrates a gauge check at the first mixed position.";
+    return "Columns run left to right. Turn "+path.map(i=>names[i]).join(", then ")+".";
   }
 
   // In Restricted the third turn brings one B peg in. The fourth
@@ -210,6 +210,13 @@
     });
     return steps;
   }
+  // The optional bars only verify a resting state. The six tile turns
+  // and the original full-kit recipe stay identical with or without them.
+  function byEye(result) {
+    const walkthrough=result.walkthrough.filter(step=>!step.check)
+      .map(step=>({...step,parts:step.parts.slice(0,7)}));
+    return {...result,walkthrough};
+  }
   function pose(result,step,t) {
     const now=result.walkthrough[step];
     if (!step || t>=1) return now.parts;
@@ -228,24 +235,24 @@
   }
   const fields=[["rule","Transfer rule",rules]];
   engines.toggles={
-    title:"Toggles",subtitle:"Transfer six switches",fields,generationFields:fields,
+    title:"Toggles",subtitle:"Turn all six pegs away",fields,generationFields:fields,
     printFields:[["pitch","Tile pitch (mm)",20,26],["gap","Tile play (mm)",.3,.8,.05]],
     defaults:(level,size)=>({rule:level?"Restricted":"Open",pitch:[20,22,26][size],gap:.5}),
-    legal,solve,pose,handoffs,previewOrder,
+    legal,solve,pose,handoffs,previewOrder,byEye,
     build({rule,pitch,gap},level,seed) {
       const answer=solve(rule,seed), {count,path,states}=answer;
       const parts=kit(pitch,gap), restricted=rule==="Restricted";
-      const startText="Put the single notch at the far edge (row A) and the three notches near you (row B). Fill all six pockets with pegs toward you. Row A is on and B is off.";
-      const winText="Finish in six turns with every peg pointing away from you. Only row B is on.";
+      const startText="Keep the three notches near you. Start with all six pegs toward you. A peg facing the other row is on.";
+      const winText="All six pegs point away from you after six turns. Only the near row is on.";
       const check=restricted?"For a single active row, align the middle opening of ANY with one inward peg and center ZERO on the opposite row. "+mixedCheck:
         openCheck+(rule==="Shell"?" Also point to at least one outward peg before placing the bar.":"");
       return {parts,layout:{start,goal,states,count},path,metric:[path.length,"turns"],secondary:[count,"shortest orders"],
         startText,winText,setupText:startText,walkthrough:guide(parts,answer,pitch,rule,startText),
-        rules:"A peg pointing toward the other row is on. Count columns 1 to 3 from the left. Lift one tile, turn it halfway and return it to the same pocket. Never turn everything off. "+
+        rules:"Row A is farthest from you. Row B is nearest. Count columns 1 to 3 from the left. Lift one tile, turn it halfway and return it to the same pocket. Never turn everything off. "+
           (restricted?"If both rows are on, each must have exactly one inward peg. ":
             rule==="Shell"?"Never turn everything on either. ":"Any nonempty selection works. ")+
-          "Check after each turn. "+check+" Hold the label face up, upright for A and upside down for B. Fit the small holes over both board posts so the bar sits flat. Remove all bars before turning again. Checks cost no turns.",
-        print:"Print all 11 pieces flat. The six tiles are interchangeable, as are the two ONE bars. Use contrasting filament for rows A and B if desired. The notch counts tell you which edge goes where. Rub paint into the gauge labels for contrast.",
+          "Check by eye after each turn. If you printed the optional bars, you can also check the fit. "+check+" Hold the label face up, upright for A and upside down for B. Fit the small holes over both board posts so the bar sits flat. Remove all bars before turning again. Checks cost no turns.",
+        print:"Print the tray and six identical tiles flat. This seven-piece set plays all three rules. The four checking bars are optional. If you print them later, use the same tile pitch.",
         solution:solutionText(path)};
     }
   };

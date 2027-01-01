@@ -17,6 +17,7 @@
   function resetView() {
     viewer.reset();
     // Match the edge names on the sheet and show the depth of the lanes.
+    if (isTransfer()) { viewer.yaw=0; viewer.pitch=1.25; viewer.factor=1.16; }
     if (family==="tilt") { viewer.yaw=0; viewer.pitch=1.19; }
     if (family==="loop") { viewer.yaw=0;viewer.pitch=1.29;viewer.factor=1.18; }
   }
@@ -324,8 +325,15 @@
     const order=pairs[pairChoice.selectedIndex].orders[orderChoice.selectedIndex];
     const preview=engines.toggles.previewOrder(result,order);
     $("answer").textContent=preview.solution;
-    player.start(preview);
+    playSolution(preview);
   }
+  function playSolution(r) {
+    player.start(isTransfer() && !$("showBars").checked?engines.toggles.byEye(r):r);
+  }
+  $("showBars").onchange=()=>{
+    if (pairs.length) startOrder();
+    else playSolution(result);
+  };
   pairChoice.onchange=()=>{
     const order=orderChoice.selectedIndex;
     fillOrders();
@@ -342,6 +350,7 @@
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
     $("handoffs").hidden=view!=="solve" || !pairs.length;
+    $("barDemo").hidden=view!=="solve" || !isTransfer();
     $("lightCheck").hidden=true;
     const playingLoop=loopPlay.render(result,view);
     if (tiltPlay.render(result,view) || playingLoop) return;
@@ -351,7 +360,7 @@
     }
     if (view==="solve") {
       if (pairs.length) startOrder();
-      else player.start(result);
+      else playSolution(result);
       return;
     }
     const descriptions={start:result.startText,win:result.winText,
@@ -367,19 +376,22 @@
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
       view==="exploded"?(family==="blocks" || family==="relay"?explodeAssembly(result):
         family==="blackout"?result.walkthrough.at(-1).parts.map(exploded):result.parts.map(exploded)):
-      frame.parts.map(p=>G.assemble(p));
+      (isTransfer()?frame.parts.slice(0,7):frame.parts).map(p=>G.assemble(p));
     viewer.set(meshes);
   }
   function displaySize(size) { return size.map(x=>Number(x.toFixed(2))).join(" × "); }
   function selection() {
-    const i=Number($("parts").value);
-    return i<0?result.plate:[result.parts[i]];
+    const key=$("parts").value;
+    if (key==="play") return G.plate(result.parts.slice(0,7));
+    if (key==="bars") return G.plate(result.parts.slice(7));
+    return key==="-1"?result.plate:[result.parts[Number(key)]];
   }
   function exportInfo() {
-    const whole=$("parts").value==="-1", s=whole?result.extent:selection()[0].size;
+    const set=selection(), whole=set.length>1;
+    const s=$("parts").value==="-1"?result.extent:whole?G.bounds(set.flatMap(p=>p.v)).size:set[0].size;
     $("dimensions").textContent=displaySize(s)+" mm";
     $("download").querySelector("span").textContent="Download "+$("format").value;
-    const largest=result.parts.reduce((a,b)=>Math.max(...a.size.slice(0,2))>=Math.max(...b.size.slice(0,2))?a:b);
+    const largest=set.reduce((a,b)=>Math.max(...a.size.slice(0,2))>=Math.max(...b.size.slice(0,2))?a:b);
     const oversize=Math.max(...s.slice(0,2))>PrintFit.bed;
     $("exportNote").classList.toggle("warning",oversize);
     $("exportNote").textContent=!oversize?(whole?"Plate fits within 220 × 220 mm. Allow space for your brim.":"One part, flat on the bed."):
@@ -394,10 +406,10 @@
     const ferry=family==="ferry";
     const hardware=[$("presetInfo").textContent,p.kit && form!=="corners"?p.kit:null,
       form==="posts"?p.mode:null,
-      p.pitch+" mm pitch",r.parts.length+" parts"].filter(Boolean).join(" · ");
+      p.pitch+" mm pitch",isTransfer()?"7 parts":r.parts.length+" parts"].filter(Boolean).join(" · ");
     const shared=isTransfer() || r.reusable || form==="posts" ||
       (ferry && (form==="corners"?p.side===6 && p.count===20:p.kit!=="Generated"));
-    const challenge=isTransfer()?"One kit plays all three rules. Change the sheet to switch rules.":
+    const challenge=isTransfer()?"The tray and six tiles play all three rules. Check by eye or use the optional bars.":
       family==="blackout"?"Each new pattern needs its matching tray and plates. Keep the set together.":
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
       family==="roll"?"New bridges need a new track. Keep the die if its edge length stays the same.":
@@ -420,7 +432,7 @@
       family==="roll"?(l.generated?new Set(l.edges.flat()).size+" squares · "+l.edges.length+" bridges":"19 squares · 3 paths"):
       family==="tilt"?"4 mazes · 4 pucks":
       family==="loop"?"6 knobs · 2 flags · "+(r.recipe.params.bridges===1?"1 bridge":"2 bridges"):
-      isTransfer()?"6 switches · 4 gauges":
+      isTransfer()?"Turn all six pegs away":
       family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
       family==="relay"?l.model.rails+" rails · "+l.model.sectors+" sectors · "+l.route.length+" crossings":
       family==="dials"?l.tracks.length+" discs · "+l.tracks[0].levels.at(-1)+" intervals":
@@ -497,12 +509,17 @@
     $("diagrams").replaceChildren();
     PuzzleDiagrams(r,$("diagrams"));
     if (!$("diagrams").childElementCount) playPictures(r,$("diagrams"));
-    $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
+    $("parts").replaceChildren();
+    if (isTransfer()) {
+      $("parts").add(new Option("Tray + 6 tiles · 7 parts","play"));
+      $("parts").add(new Option("Optional bars · 4 parts","bars"));
+    }
+    $("parts").add(new Option("Full plate · "+r.parts.length+" parts","-1"));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
-    const assembled=family==="blocks"?r.parts:r.walkthrough.at(family==="blackout"?-1:0).parts;
+    const assembled=isTransfer()?r.parts.slice(0,7):family==="blocks"?r.parts:r.walkthrough.at(family==="blackout"?-1:0).parts;
     const box=G.bounds(assembled.flatMap(p=>G.assemble(p).v)).size;
-    for (const [value,label] of [r.metric,r.secondary,[r.parts.length,"printable parts"],
+    for (const [value,label] of [r.metric,r.secondary,[isTransfer()?assembled.length:r.parts.length,isTransfer()?"parts to play":"printable parts"],
       [displaySize(box.slice(0,2)),"assembled (mm)"]]) {
       const d=document.createElement("div"), a=document.createElement("strong"), b=document.createElement("span");
       a.textContent=value; b.textContent=label; d.append(a,b); $("stats").append(d);
@@ -526,7 +543,8 @@
     } catch (e) {toast("Could not make this PDF. Use Print guide below. "+e.message);}
   };
   $("download").onclick=()=>{
-    const set=selection(), name=$("parts").value==="-1"?"plate":set[0].name.replaceAll(" ","-");
+    const set=selection(), key=$("parts").value;
+    const name=key==="-1"?"plate":set.length>1?key:set[0].name.replaceAll(" ","-");
     try {
       if ($("format").value==="STL") save(G.stl(set),"model/stl","-"+name+"-mm.stl");
       else save(puzzle3mf(set),"model/3mf","-"+name+".3mf");
@@ -536,7 +554,7 @@
   $("printGuide").onclick=()=>window.print();
   $("guideFile").onclick=()=>{
     const r=result;
-    const selector=r.recipe.params.rank?"Rank "+r.recipe.params.rank:"Seed "+r.recipe.seed;
+    const selector=isTransfer()?r.recipe.params.rule:r.recipe.params.rank?"Rank "+r.recipe.params.rank:"Seed "+r.recipe.seed;
     const text=[engines[family].title+(physical()?" · "+physical()[0]:"")+" · "+selector,
       "Start\n"+r.startText,playSteps(r).map((s,i)=>(i+1)+". "+s).join("\n"),"Win\n"+r.winText,
       (r.diagrams||[]).map((s,i)=>(i?"Goal":"Start")+"\n"+s).join("\n\n"),r.print,

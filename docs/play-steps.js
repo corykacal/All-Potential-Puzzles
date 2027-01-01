@@ -47,14 +47,14 @@
 
   function toggles(rule) {
     const check={
-      Open:"After each turn, keep at least one peg on.",
-      Shell:"After each turn, keep at least one peg on and at least one peg off.",
-      Restricted:"Keep at least one peg on. If both rows have pegs on, each row must have exactly one on."
+      Open:"Keep at least one peg on.",
+      Shell:"Keep at least one peg on and at least one peg off.",
+      Restricted:"Keep at least one peg on. If both rows are on, each must have exactly one on."
     };
     return [
-      "Put the three notches near you and the single notch at the far edge. Start with all six pegs pointing toward you.",
-      "Lift one tile, turn it halfway and return it to the same pocket. A peg facing the other row is on.",
-      check[rule],
+      "Put the three notches near you. Start with all six pegs pointing toward you.",
+      "Lift one tile, turn it halfway and put it back in the same pocket.",
+      "Check after every turn. A peg facing the other row is on. "+check[rule],
       "Win in six turns with all six pegs pointing away from you."
     ];
   }

@@ -153,10 +153,8 @@
       starts[1]="Three notches on the right. Check both faces without turning the board.";
     }
     if (ruleSet) {
-      starts[0]="A is on. Align the middle hole of ANY over one inward peg. The bar sits flat on both guide posts. Lift it off before the next turn.";
-      starts[1]="B is on. "+(params.rule==="Restricted"?
-        "For one active row use ANY and put ZERO on the other. When both rows are active fit the two ONE bars, one over each inward peg.":
-        "The gauge label faces up. Read it upright for A and upside down for B."+(params.rule==="Shell"?" Also point to an outward peg.":""));
+      starts[0]="Three notches near you. The dots are pegs. All six point toward you.";
+      starts[1]="All six point away from you. Only the near row faces the middle.";
     }
     if (posts) {
       const {start,goal,n}=r.layout;
@@ -209,7 +207,7 @@
       const metric=score.metric+"   "+score.value+" "+(score.value===1?score.unit.replace(/s$/,""):score.unit);
       text(metric,575-width(metric,11,true),91,11,true,navy);
     }
-    const kit=hardware||r.parts.length+" printable parts";
+    const kit=hardware||(ruleSet?"Tray and six tiles":r.parts.length+" printable parts");
     const kitLines=wrap(kit,11,536);
     let top=paragraph(kitLines,37,103,11,quiet);
     if (challenge) top=paragraph(wrap(challenge,11,536),37,top+2,11);
@@ -255,11 +253,16 @@
         } else if (ruleSet) {
           const mask=i?r.layout.goal:r.layout.start;
           box(center-80,y-1,160,size,navy);
+          // Match the one far and three near V cuts on the actual tray.
+          for (const dx of [-14,0,14]) {
+            const cx=center+dx, edge=y+size-1;
+            out(rgb(paper),cx-5,edge,"m",cx,edge-4,"l",cx+5,edge,"l f");
+          }
+          out(rgb(paper),center-5,y-1,"m",center,y+3,"l",center+5,y-1,"l f");
           for (let j=0;j<6;j++) {
             const row=Math.floor(j/3), col=j%3, on=!!(mask&(1<<j));
             const x=center+(col-1)*50, h=size/2, base=y+row*h;
             box(x-23,base+3,46,h-8,"#e8eff2");
-            text((row?"B":"A")+(col+1),x,base+h/2+3,10,true,ink,true);
             const nearTop=row?on:!on;
             out(rgb(ink),circle(x,base+h*(nearTop ? .19 : .79),8),"f");
           }

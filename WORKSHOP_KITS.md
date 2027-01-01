@@ -46,7 +46,7 @@ console.log(bytes.byteLength);
 
 Supply `startText`, `winText`, `rules` and a measured `difficulty` where appropriate. For board puzzles, return `diagrams: [start, goal]` and register a renderer in [diagrams.js](docs/diagrams.js). Use two square SVGs, with outlines, shapes and symbols readable in grayscale. Show every required placement. If finding the initial packing is itself the challenge, show only the fixed pieces and say which pieces the player packs. Keep solution moves out of [the PDF](docs/challenge-pdf.js).
 
-[Toggles](test_toggles.js) always moves from A on to B on in six turns. Open requires an inward peg. Shell also requires an outward peg. Restricted allows both rows on only with one inward peg each. These rules admit 684, 648 and 36 shortest orders respectively. Name the rule on the sheet and explain the gauge check. The shortest length alone cannot distinguish them.
+[Toggles](test_toggles.js) always moves from A on to B on in six turns. Open requires an inward peg. Shell also requires an outward peg. Restricted allows both rows on only with one inward peg each. These rules admit 684, 648 and 36 shortest orders respectively. Name the rule on the sheet and show how to check by eye. The four bars are optional. Test the seven-piece kit separately from the full plate. The shortest length alone cannot distinguish them.
 
 Pair **Print how to play** at the heading with **Download challenge PDF** under the design controls. Both routes should use the same short numbered steps, rule, seed and pictures. Use the print preview to check scale, legibility and page count. Keep the solution collapsed and out of the printout.
 

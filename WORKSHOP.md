@@ -26,7 +26,7 @@
 | [Interlocks](research/false_twin.md) | Join groups with straight axial slides. **False Twin** uses four identical pieces in a 4 × 4 × 2 block. Its second locked packing is specific to that design. **Change pieces** opens **Custom box** with 2–12 pieces of potentially different shapes, width and depth of 4–10 cells and height of 2–8. |
 | [Relay](research/wire_projection.md) | Free the split ring through gates in 2–4 rails and 3–4 sectors. Count each gate crossed. Rail spacing of 18–30 mm scales both parts. **Expert** at seed 42 gives Relay. For Switchback use **Expert controls** with 3 rails, 4 sectors, 9 crossings and rank 1. |
 | [Crossgrain](research/comb_puzzle.md) | Start with plain letters up in rows ABC, DEF, GHI. Find the other complete fit with the underlined letters up. Lift or place one tile at a time and keep at most four loose, including the one in your hand. Changing the tooth pattern requires a matching set of nine tiles. |
-| [Toggles](workshop_concepts.md) | Start with all six pegs toward you and finish with all six away in six turns. Turn one tile end for end in its pocket. Check each move with the gauges. **Open**, **Shell** and **Restricted** use the same kit and allow different move orders. |
+| [Toggles](workshop_concepts.md) | Start with all six pegs toward you and finish with all six away in six turns. Turn one tile end for end in its pocket. Check the pegs by eye. The default print has a tray and six identical tiles. Four optional bars can check the fit. **Open**, **Shell** and **Restricted** use the same kit and allow different move orders. |
 
 ## Compare difficulty
 
@@ -74,7 +74,7 @@ Scores apply to the stated rules. Human difficulty varies. An unsuccessful sampl
 - **Interlocks** enumerates four-copy packings. Custom boxes rank nine partitions, or 18 at Expert, by required group size and initial splits.
 - **Relay** enumerates gate trees for two or three rails. Four rails search only routes visiting every pocket once. Clearance assumes ideal rigid parts.
 - **Crossgrain** has two complete fits. The transfer takes 18 lifts and placements with four tiles off the tray at peak. The proof assumes one action at a time.
-- **Toggles** has 684 shortest orders in Open, 648 in Shell and 36 in Restricted. All three take six turns. Gauge placement is free.
+- **Toggles** has 684 shortest orders in Open, 648 in Shell and 36 in Restricted. All three take six turns. The optional checking bars cost no turns.
 
 ## How Roll goes from one to six
 
