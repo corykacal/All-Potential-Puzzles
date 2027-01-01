@@ -75,6 +75,11 @@ class FaceMeters(unittest.TestCase):
                     u = [F(int(i in face), len(face)) for i in range(model.n)]
                     self.assertTrue(below(model.bill(model.canonical(u)), limit))
 
+    def test_single_pass_facets(self):
+        solid = universal(2)
+        self.assertEqual(budgets(solid, [3]), budgets(solid, iter([3])))
+        self.assertNotEqual(budgets(solid, []), budgets(solid, iter([3])))
+
     def test_empty(self):
         data = {'levels': [[[0], []], [[1], []]], 'arrows': []}
         for constructor in (diagram, graded):

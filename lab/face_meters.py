@@ -42,6 +42,7 @@ def universal(n):
 def budgets(board, facets):
     """Each facet is an integer bitmask on the labeled ground set."""
     n = board.n
+    facets = tuple(facets)
     if any(type(f) is not int or not 0 < f < 2**n for f in facets):
         raise ValueError('Each listed facet must be a nonempty n-bit mask')
     caps = []
