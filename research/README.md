@@ -61,6 +61,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a rotating shaft enforce any choice of three slider conditions? | [Cam Bank](cam_bank.md) · [Layout and replay](../lab/cam_bank.py) |
 | Can two mechanisms force extra moves that neither requires alone? | [Handoff](handoff.md) · [Layout and audit](../lab/handoff.py) |
 | Can a physical test avoid adding a spurious loop? | [Triangular selector plates](triangle_selector.md) · [Contact geometry](../lab/triangle_selector.py) |
+| Can one rigid selector enforce a list of any length? | [Crossed arms](face_selector.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
