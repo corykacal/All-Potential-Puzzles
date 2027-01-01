@@ -256,6 +256,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What survives errors in the walls and moving piece? | [Two clearance tests](stable_audit.md) · [Tests](../lab/test_stable_audit.py) |
 | Which nonbinary flat menus need only rank many orders? | [Matroids and rotating orders](ternary_orders.md) · [Solver](../lab/ternary_orders.py) |
 | When can an unaffordable stage still move? | [Three nested supports](stable_diagrams.md#which-stages-can-be-partially-active) · [Lean](../proofs/StableRows.lean) |
+| How many equal-price shortest solutions fit in a machine? | [Sharp bounds and maximal chains](word_resources.md) · [Lean estimates](../proofs/TowerNorm.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

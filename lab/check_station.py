@@ -13,6 +13,10 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TowerNorm': ('weighted', 'cauchy', 'diagonal', 'full_common', 'cross_bound',
+                  'extend', 'gram_bound', 'no_full', 'full_bound', 'full_large',
+                  'full_small', 'norm_bound', 'fifth_root', 'margin', 'transfer',
+                  'endpoint_margin', 'endpoints', 'three_margin'),
     'StableRows': ('error_iff', 'nominal_safe', 'horizontal_error', 'integral_test', 'threshold',
                    'mass_margin', 'retained', 'normalized', 'charge_bounds', 'extract',
                    'face_slack', 'region_face', 'simplex_box', 'simplex_slack', 'simplex_region',
