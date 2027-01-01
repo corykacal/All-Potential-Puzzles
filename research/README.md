@@ -106,6 +106,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which mechanical joints retain the same routes under travel slack? | [Seven or Nine](interface_play.md) · [A captive cube](mechanical_router.md) |
 | When does more travel erase an entire family of solutions? | [Exact slider threshold](slider_persistence.md) · [Rational tests](../lab/test_slider_persistence.py) |
 | How much variation keeps a coordinate positive at every recorded crossing? | [Finite recovery proof](../proofs/SliderRecovery.lean) · [Check the dependencies](../lab/check_station.py) |
+| Can we prescribe overlapping solution families as the budget increases? | [One slider](slider_stack.md) · [Compiler](../lab/slider_stack.py) · [Tests](../lab/test_slider_stack.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

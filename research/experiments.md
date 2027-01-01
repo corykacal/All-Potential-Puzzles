@@ -49,9 +49,10 @@ Pick the rule that sounds like the mechanism. A point dock lets any incoming pla
 | Can I merge actual landing points? | [Station lower bound](dock_rank.md) and [several stops](dock_separator.md). The [Lean argument](../proofs/DockRank.lean) assumes the products on winning ties. | [Board builder](../lab/dock_rank.py) · [Tests](../lab/test_dock_rank.py) <!-- claims dock_rank dock_separator dock_algebra dock_ring --> |
 | Can I watch more controls to infer the number of poses? | [Any observation order](gate_transport.md) can hide the distinction even with matching integral homology. [Lean](../proofs/GateTransport.lean) checks the tagged record matching. | [Generator](../lab/gate_transport.py) · [Cochain tests](../lab/test_gate_transport.py) <!-- claims gate_transport gate_records --> |
 | What if a landing retains a continuous setting? | [Station theorem](universal_interfaces.md) distinguishes strict matching, free motion, and paid adjustment. A single paid slider realizes every finite table of nonempty finite simplicial motion types. | [Dial comparison](interface_prior.md) · [Strict realization](universal_interfaces.md#realizing-strict-matching-by-positive-travel) <!-- claims universal_interfaces universal_free universal_erase universal_slider universal_strict dial_matching dial_transfer --> |
-| How much extra motion destroys the intended family? | [Exact slack interval](slider_persistence.md) for the canonical slider family, even on paths with reversals. Other families can survive. | [Rational tests](../lab/test_slider_persistence.py) <!-- claims slider_persistence slider_budget --> |
+| How much extra motion destroys the intended family? | [Exact slack interval](slider_persistence.md) for the canonical slider family, even on paths with reversals. Other families can survive. | [Rational tests](../lab/test_slider_persistence.py) · [Finite recovery in Lean](../proofs/SliderRecovery.lean) <!-- claims slider_persistence slider_budget slider_lean --> |
+| Can I program several overlapping lifetimes at once? | [One slider with overlapping families](slider_stack.md) gives two different contraction budgets for loops at the same reading. | [Compiler](../lab/slider_stack.py) · [Tests](../lab/test_slider_stack.py) <!-- claims slider_stack slider_compile --> |
 
-The topology and ideal linkage arguments in these papers are mathematical proofs. The four station Lean files check discrete record, state-count and algebraic conclusions. The physical constructions still need hardware trials.
+The topology and ideal linkage arguments in these papers are mathematical proofs. The five station Lean files check discrete records, state counts, algebraic conclusions and recovery from finite samples. The physical constructions still need hardware trials.
 
 ## Evidence to reproduce
 
@@ -69,10 +70,11 @@ python -B lab/memory_search.py --mode verify
 python -B lab/test_memory_cuts.py --full
 python -B lab/dock_rank.py --entries 3 --link pinched
 python -B lab/gate_transport.py 3 --compact
+python -B lab/slider_stack.py --at 1/2
 python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for fourteen named conclusions. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for eighteen named conclusions. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.
