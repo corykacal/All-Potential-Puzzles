@@ -153,9 +153,8 @@ function says(ink,text,pitch,cx,cy) {
   return PuzzleLettering.raster(text).every((row,y)=>Array.from(row).every((c,x)=>
     covers(ink,[cx+(x+.47-row.length/2)*pitch,cy+(3.03-y)*pitch])===(c==="#")));
 }
-function recover(plate,gap) {
-  const bag=inventory(plate).map((a,i)=>turn(a,i%4,i%3===1));
-  assert.equal(bag.length,11);
+function recover(plate,tumble=0) {
+  const bag=inventory(plate).map((a,i)=>turn(a,(i+tumble)%4,(i+tumble)%8>=4));
   const board=bag.find(a=>near(a.size[0],a.size[1]));
   const p=board.size[0]/4;
   const boards=[];
@@ -170,9 +169,13 @@ function recover(plate,gap) {
     const pin=G.bounds(posts.flat().filter(([u,v])=>Math.hypot(x*p-u,y*p-v)<.2*p));
     assert.ok(covers(posts,[x*p,y*p]) && near(pin.size[0],.16*p) && near(pin.size[1],.16*p));
   }
-  for (const x of [1,2,3]) for (const y of [1.15,2.85]) {
+  const seats=[];
+  let gap;
+  for (const y of [2.85,1.15]) for (const x of [1,2,3]) {
     const well=G.bounds(floor.flat().filter(([u,v])=>Math.abs(u-x*p)<.5*p && Math.abs(v-y*p)<.8*p));
+    gap??=well.size[0]-.72*p;
     assert.ok(near(well.size[0],.72*p+gap) && near(well.size[1],1.26*p+gap));
+    seats.push(well.lo[1]+well.size[1]/2-2*p);
     assert.ok(.42*p-well.size[0]/2>.79,"Thin wall between a pocket and a locating post");
   }
 
@@ -189,10 +192,10 @@ function recover(plate,gap) {
     }
   }
   assert.equal(tiles.length,6);
-  checkGauges(bars,p);
+  if (plate.length===11) checkGauges(bars,p);
+  else assert.equal(bars.length,0);
   // Point every peg toward the three-notch edge. Any loose tile can
   // occupy any well, so simply take them in the shuffled order.
-  let reset=0;
   for (const [i,tile] of tiles.entries()) {
     const [w,d,h]=tile.size;
     assert.ok(near(w,.72*p) && near(d,1.26*p) && near(h,11));
@@ -203,16 +206,45 @@ function recover(plate,gap) {
     assert.ok(near(head.lo[0]+head.size[0]/2,w/2));
     const toward=head.lo[1]+head.size[1]/2-d/2;
     assert.ok(near(Math.abs(toward),.32*p));
-    const seated=toward>0?turn(tile,2):tile;
-    const y=(i<3 ? .85 : -.85)*p, cap=G.bounds(plane(seated,h).flat());
-    const pegY=y+cap.lo[1]+cap.size[1]/2-d/2;
-    if (Math.abs(pegY)<Math.abs(y)) reset|=1<<i;
+    if (toward>0) tiles[i]=turn(tile,2);
     for (const x of [1,2,3]) for (const y of [1.15,2.85])
       for (const [u,v] of plane(tile,0).flat())
         assert.ok(covers(floor,[x*p+u-w/2,y*p+v-d/2]),"Tile foot misses the well");
   }
-  assert.equal(reset,7);
-  return p;
+  // Read each peg from its cap after every physical half-turn. A player
+  // sees victory when all six point away, independently of the bit mask.
+  function read() {
+    let state=0;
+    const offsets=tiles.map((tile,i)=>{
+      const cap=G.bounds(plane(tile,tile.size[2]).flat());
+      const dy=cap.lo[1]+cap.size[1]/2-tile.size[1]/2;
+      if (Math.abs(seats[i]+dy)<Math.abs(seats[i])) state|=1<<i;
+      return dy;
+    });
+    return {state,start:offsets.every(d=>d<0),win:offsets.every(d=>d>0)};
+  }
+  assert.deepEqual(read(),{state:7,start:true,win:false});
+  return {p,gap,read,halfTurn(i){tiles[i]=turn(tiles[i],2);}};
+}
+
+// Only after reconstructing the tray and six loose tiles do we consult
+// the rule, solver path and expected positions. No gauges in this export.
+function playSet(result,tumble) {
+  const plate=G.plate(result.parts.slice(0,7));
+  assert.equal(plate.length,7);
+  const kit=recover(plate,tumble);
+  const {pitch,gap,rule}=result.recipe.params;
+  assert.ok(near(kit.p,pitch) && near(kit.gap,gap));
+  function check(step) {
+    const {state,start,win}=kit.read();
+    assert.equal(state,result.layout.states[step]);
+    assert.ok(allowed(state,rule));
+    assert.equal(start,step===0);
+    assert.equal(win,step===6,"Victory requires all six pegs facing away");
+  }
+  check(0);
+  for (const [i,index] of result.path.entries()) { kit.halfTurn(index); check(i+1); }
+  for (let i=5;i>=0;i--) { kit.halfTurn(result.path[i]); check(i); }
 }
 
 function replay(result,p,rule) {
@@ -282,6 +314,7 @@ function components(solutions) {
   return groups.sort();
 }
 
+let tumble=0; // Exercise all four rotations of the tray on both faces.
 for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,36]]) {
   const solutions=orders(rule);
   const groups=components(solutions);
@@ -296,7 +329,10 @@ for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,
     assert.equal(layout.start,7);
     assert.equal(layout.goal,56);
     checkPath({...layout,path},solutions);
-    assert.ok(near(recover(result.plate,gap),pitch));
+    assert.equal(result.plate.length,11);
+    const full=recover(result.plate);
+    assert.ok(near(full.p,pitch) && near(full.gap,gap));
+    playSet(result,tumble++);
     replay(result,pitch,rule);
     const pairs=engine.handoffs(result);
     if (rule!=="Restricted") {
@@ -321,5 +357,5 @@ for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,
     assert.equal(JSON.stringify(result.recipe),before);
     assert.throws(()=>engine.previewOrder(result,{path:[0,1,2,3,4,5]}),/Invalid peg/);
   }
-  console.log(rule,n+" states,",count+" shortest transfers. Plate, reset and gauge checks passed.");
+  console.log(rule,n+" states,",count+" shortest transfers. Seven-part replay, reset and optional gauge checks passed.");
 }
