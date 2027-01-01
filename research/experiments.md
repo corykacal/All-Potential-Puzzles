@@ -204,6 +204,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How much does the next omission cost on a staircase? | [A computable eventual length law and a family with an arbitrarily late change](tilt_chain.md) | [Tests](../lab/test_tilt_chain.py) <!-- claims tilt_chain --> |
 | Which tilt boards pay only two more calls per omission? | [A one-budget test and the Bypass family](tilt_corner.md) | [Tests](../lab/test_tilt_corner.py) <!-- claims tilt_corner --> |
 | Can the signed lower bound and positive upper be checked together? | [All budgets given a three-command solution](tilt_corner.md) | [Lean](../proofs/CornerBlock.lean) <!-- claims corner_block --> |
+| How many ways can the shortest Bypass solution change? | [Every optimum before and after the switch](bypass_count.md) | [Tests](../lab/test_bypass_count.py) <!-- claims bypass_count --> |
 | Does Lean verify the eventual slope for any finite set of tracks? | [Ordered embeddings and the bounded excess proof](tilt_chain.md#the-inverse-problem) | [Lean](../proofs/ChainGrid.lean) <!-- claims chain_grid --> |
 | Which prices per ignored move can we design? | [A cover theorem and a ring with any rational price at least one](arc_omissions.md) | [Tests](../lab/test_arc_omissions.py) <!-- claims arc_omissions --> |
 | Can a staircase change price at any chosen budget? | [A formal certificate](tilt_chain.md#formal-certificate) | [Construction](../proofs/StairUpper.lean) · [Lower bound](../proofs/StairLower.lean) <!-- claims stair_lean --> |
