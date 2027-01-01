@@ -25,6 +25,8 @@ This treatment draws on [Lynch, Segala and Vaandrager's hybrid input/output auto
 
 ## What a map has to prove
 
+For a complete example in both directions see the [shared plate theorem](lane_plate.md). The plate trajectory determines the command word, even if other parts move independently. Any legal word has a continuous lift from a canonical seat and reaches a new canonical seat. This gives exact shortest metered travel. A partially blocked pose may still require backing out.
+
 A **projection** names what is retained. A **transfer** proves a consequence. An **equivalence** specifies a class of experiments for which both answers agree.
 
 For finite successful runs with additive nonnegative resources, let a map from $A$ to $B$ translate port records by a word homomorphism $f$ and resource vectors by a nonnegative matrix $D$. It suffices that for every successful $A$ run of record $w$ and cost $r$ there exists a successful $B$ run of record $f(w)$ with cost at most $Dr$ coordinatewise. This includes the terminal check. One may erase events if the erased events are irrelevant to the specified experiments. Units and event meanings belong in the declaration.

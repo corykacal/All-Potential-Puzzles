@@ -14,7 +14,8 @@ See the [publication shortlist](papers.md) for the main theorem candidates, thei
 
 | What must agree? | What we can prove | Where the result stops |
 |---|---|---|
-| An arbitrary finite or periodic permutation table | [Two moves and one formula](power_period.md) suffice. [Lean](../proofs/TapeReadout.lean) verifies both schedules and restoration of every auxiliary slot. | The moves depend on the table. A physical implementation must still enforce the permitted commands. |
+| An arbitrary finite or periodic permutation table | [Two moves and one formula](power_period.md) suffice. [Lean](../proofs/TapeReadout.lean) verifies both schedules and restoration of every auxiliary slot. | The moves depend on the table. The query is a prescribed word in the elementary controls. |
+| All signed words of a finite reversible system | [One shared plate](lane_plate.md) enforces any family of partial bijections under continuous joint motion with exact shortest metered travel. | Ideal planar guides, specified seats and horizontal travel measured over the middle of the stroke. |
 | A prescribed shortest length and solution count | [Fewest states](solution_size.md) gives one plan and [two 3D realizations](solution_size.md#two-physical-realizations-of-every-optimum). | Winning words correspond to continuous motion families. Individual hand motions need not agree. |
 | Each command on a binary table | [Six tilts per bit](tilt_depth.md) attain optimal volume for any binary table. [Eight tilts](tilt_router.md) handle permutations even with several balls. [Settled mistakes and restarts](attempt_transfer.md) transfer to a hand maze. | A prescribed command word works from every starting pad. Motion during a slide is outside the comparison. |
 | Three travel limits on directed choices | A [reversible maze](universal_compile.md) works for [rigid pieces](round_compiler.md) of prescribed dimensions. | Acyclic programs, a bounded vertical allowance and fixed orientation. [Turning a key](rotor.md) can introduce an ellipse of prices. |
@@ -231,6 +232,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How long can two rational settings appear identical? | [The three-slider rotation](phase_puzzle.md) |
 | Can a three-dimensional maze execute any binary table? | [Eleven tilts](tilt_space.md) · [Voxel constructor](../lab/tilt_space.py) |
 | Can every occupancy use the same two permutations? | [Eight-tilt router](tilt_router.md) · [Compiler](../lab/tilt_router.py) |
+| Can continuous motion enforce all finite reversible commands? | [One shared plate](lane_plate.md) · [Connected contact bodies](relative_rods.md) |
 | How can a fixed puzzle admit exactly the requested number of winning routes? | [Two different mechanisms](inverse_growth.md) |
 | How can a reversible solid realize three independent prices? | [A 3D maze for directed programs](universal_compile.md) |
 | Does changing a piece's shape change the solution space? | [Bounding boxes and exact calibration](round_compiler.md) |
