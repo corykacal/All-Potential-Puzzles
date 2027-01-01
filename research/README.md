@@ -255,6 +255,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can every hidden pose take every exit on cue? | [A sharp fork obstruction and a paused lifting theorem](departure.md) |
 | How can a player solve a priced fork puzzle? | [Eleven Bells](hand_resume.md) |
 | When does every timed path lift in two or three dimensions? | [Exit directions and the projective cone](exit_links.md) |
+| How many loose solids can follow a prescribed surface path? | [Five with arbitrary hidden endpoints](collar_lift.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |

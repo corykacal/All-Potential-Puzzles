@@ -4,7 +4,7 @@ An open chamber can implement a visible surface with an edge, a handle or a twis
 
 ## Rules and classification
 
-Let $K$ be a connected finite simplicial complex with at least one vertex, of dimension $d$. Use continuous plays with the exact prescribed time parameter on $[0,1]$. Reversal resets the play. No force, speed, path length or hidden effort bound is imposed. A device is a manifold $P$ without boundary with a continuous surjection $r:P\to |K|$. Require open Euclidean charts in which $r$ is semialgebraic. Finite PL manifolds with semialgebraic readings and open components of strictly collision-free poses with semialgebraic readings meet this condition. An arbitrary topological triangulation need not give such charts.
+Let $K$ be a connected finite simplicial complex with at least one vertex, of dimension $d$. Use continuous plays with the exact prescribed time parameter on $[0,1]$. Reversal resets the play. No force, speed, path length or hidden effort bound is imposed. A device is a second-countable manifold $P$ without boundary with a continuous surjection $r:P\to |K|$. Require open Euclidean charts in which $r$ is semialgebraic. Finite PL manifolds with semialgebraic readings and open components of strictly collision-free poses with semialgebraic readings meet this condition. An arbitrary topological triangulation need not give such charts.
 
 * **Departure.** Every continuous target path lifts with its exact timing from every specified initial pose over its start.
 * **Both endpoints.** In addition one can prescribe any final pose over its finish.
@@ -21,7 +21,7 @@ A pause at the start counts as extra time if the prescribed reading moves immedi
 | 2 | A compact surface, allowing boundary |
 | 3 | A compact PL three-manifold allowing boundary, with the further option of capping some projective-plane boundary components by cones |
 
-Requiring a section in addition removes exactly the projective-plane cone points in this list. This describes abstract pose manifolds. A closed PL source permits a separate translation to physical parts whenever the source itself has a physical decoder with both endpoints and a section.
+Requiring a section in addition removes exactly the projective-plane cone points in this list. This describes abstract pose manifolds. A closed PL source permits a separate translation to physical parts whenever the source itself has a physical decoder with both endpoints and a section. The [local control construction](collar_lift.md) supplies this physical decoder in dimensions at least two. In particular five loose solids suffice for every compact connected surface.
 
 ## The dimension of an exit fiber
 
