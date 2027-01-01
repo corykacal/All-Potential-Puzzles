@@ -326,8 +326,11 @@
       ["minimum","Minimum slides",2,100],["maximum","Max slides (0 = any)",0,100]],
     printFields:[["pitch","Cell width (mm)",12,26,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Bar height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
-    defaults:(level,size)=>({side:4+level,count:[4,7,11][level],long:[0,2,4][level],
-      four:0,blocked:1,minimum:2,maximum:0,pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
+    // On Expert every column ahead of A starts blocked. The large tray
+    // spans 216.7 mm including the rim at the largest preset pitch.
+    defaults:(level,size)=>({side:[4,5,6,9][level],count:[4,7,11,23][level],long:[0,2,4,1][level],
+      four:level===3?1:0,blocked:level===3?7:1,minimum:level===3?14:2,maximum:0,
+      pitch:[14,18,level===3?23.5:23][size],gap:0.5,depth:8,floor:2.4}),
     build(params,level,seed) {
       const {side:n,pitch:p,gap,depth:h,floor}=params;
       const {bars,start,path}=select(params,level,seed);
