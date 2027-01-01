@@ -3,7 +3,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 require("./docs/quilt-search.js");
-const {solve,step}=QuiltSearch;
+const {solve,step,notch}=QuiltSearch;
 
 function physical({rows,cols,sweeps}) {
   // Each notch starts at (-1,2). Store x>0 and y<0 for every tile,
@@ -46,6 +46,14 @@ function physical({rows,cols,sweeps}) {
   return {
     moves,
     target:goal=>goal|(goal<<n),
+    observe(layout,{board,state}) {
+      for (let i=0;i<n;i++) {
+        const side=board&(1<<(2*n+i%cols));
+        const x=(board&(1<<i)?1:-1)*(side?2:1);
+        const y=(board&(1<<(n+i))?-1:1)*(side?1:2);
+        assert.deepEqual(notch(layout,state,i),[x,y]);
+      }
+    },
     check(board,{path,ways}) {
       const i=seen.get(board);
       assert.equal(path.length,depth[i]);
@@ -66,7 +74,8 @@ function lowerBound(goal,cols) {
 }
 
 function verify(layout) {
-  const {cols,sweeps}=layout, {moves,target,check}=physical(layout);
+  const {cols,sweeps}=layout, {moves,target,check,observe}=physical(layout);
+  assert.deepEqual(QuiltSearch.moves(layout).map(m=>m.axis+m.mask).sort(),[...moves.keys()].sort());
   const replay=(path,board=0,state=0)=>{
     for (const move of path) {
       const flip=moves.get(move.axis+move.mask);
@@ -78,11 +87,13 @@ function verify(layout) {
     }
     return {board,state};
   };
-  const limit=1<<(layout.rows*cols);
+  const limit=1<<(layout.rows*cols), groups=new Map();
   for (let goal=1;goal<limit;goal++) {
     layout.goal=goal;
     const solution=solve(layout), {path}=solution;
     check(target(goal),solution);
+    if (!groups.has(path.length)) groups.set(path.length,[]);
+    groups.get(path.length).push(goal);
     const bound=lowerBound(goal,cols);
     assert.ok(path.length>=bound);
     if (path.length===bound) for (let j=1;j<path.length;j++)
@@ -96,11 +107,18 @@ function verify(layout) {
     // the target tiles halfway in every frame takes the goal to the start,
     // so the same BFS gives exact suffix lengths and counts in reverse.
     const mid=replay(path.slice(0,Math.floor(path.length/2)));
+    observe(layout,mid);
     const rest=solve(layout,mid.state);
     check(mid.board^target(goal),rest);
     assert.deepEqual(replay(rest.path,mid.board,mid.state),end);
   }
 
+  assert.deepEqual(QuiltSearch.distances(layout),[...groups.keys()].sort((a,b)=>a-b));
+  for (const [d,goals] of groups)
+    assert.deepEqual(QuiltSearch.targets(layout,d).sort((a,b)=>a-b),goals);
+  assert.deepEqual(QuiltSearch.targets(layout,1),[]);
+  assert.throws(()=>solve({...layout,goal:limit}));
+  assert.throws(()=>solve(layout,-1));
   for (const mask of [0,5,1<<cols,...(sweeps==="Single"?[3]:[])])
     assert.throws(()=>step(layout,0,{axis:"C",mask}));
   if (cols===3) {
