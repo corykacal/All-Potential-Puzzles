@@ -44,6 +44,7 @@
     // The standalone maker tools load only the track solver and bare spindle.
     if (family==="dials" && globalThis.fitSpindle) fitSpindle(result,recipe);
     if (mark!=="none") identifyPuzzle(result,recipe);
+    if (mark!=="none" && globalThis.PuzzleGuides) PuzzleGuides.install(result,recipe);
     const plate=PuzzleGeometry.plate(result.parts);
     if (new Set(plate.map(p=>p.name)).size!==plate.length) throw Error("Each part needs a unique name.");
     const extent=PuzzleGeometry.bounds(plate.flatMap(p=>p.v)).size;
