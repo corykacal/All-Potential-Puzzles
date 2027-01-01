@@ -5,6 +5,7 @@
   const $=id=>document.getElementById(id);
   const viewer=new PuzzleViewer($("scene"));
   const player=new SolutionPlayer(viewer);
+  const tiltPlay=new TiltPlay(player);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   const currentEngine=()=>PuzzleForms.engine(family,form);
   const versionName=id=>({freight:"grips",harbor:"posts",canopy:"posts",lid:"posts",switches:"posts",crossgrain:"comb"}[id]||id);
@@ -336,6 +337,7 @@
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
     $("handoffs").hidden=view!=="solve" || !pairs.length;
     $("lightCheck").hidden=true;
+    if (tiltPlay.render(result,view)) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;

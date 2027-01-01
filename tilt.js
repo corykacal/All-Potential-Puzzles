@@ -65,15 +65,55 @@
     }
     return graph={states,starts};
   }
-  function solve(start) {
-    let s=catalog().states.get(start.join());
-    if (!s) throw Error("Use a settled position on this Tilt tray.");
-    const path=[];
-    while (s.distance) {
-      const d=Object.keys(directions).find(d=>s.next[d].distance===s.distance-1);
-      path.push(d); s=s.next[d];
+  const commands=Object.keys(directions);
+  function settled(start) {
+    if (Array.isArray(start) && start.length===4 && start.every(Number.isInteger))
+      return catalog().states.get(start.join());
+  }
+  // Physical slips from research/repair_puzzle.md. Substitute a single
+  // edge, finish the remaining directions, then count the shortest repair.
+  // A blocked tilt is still a command. All 3 * length slips are tested.
+  function cost(from,path) {
+    let worst=0,total=0;
+    for (let i=0;i<path.length;i++) {
+      for (const d of commands) if (d!==path[i]) {
+        let p=from.next[d];
+        for (let j=i+1;j<path.length;j++) p=p.next[path[j]];
+        worst=Math.max(worst,p.distance);
+        total+=p.distance;
+      }
+      from=from.next[path[i]];
     }
-    return path;
+    return {worst,total,trials:3*path.length};
+  }
+  function plan(start) {
+    const from=settled(start);
+    if (!from) throw Error("Use a settled position on this Tilt tray.");
+    if (from.plan) return from.plan;
+    // Only descend toward the goal. Score whole paths because changing
+    // an early command can make a different suffix much easier to repair.
+    const path=[];
+    let best;
+    function visit(node) {
+      if (!node.distance) {
+        const {worst,total,trials}=cost(from,path);
+        if (!best || worst<best.worst || (worst===best.worst && total<best.total))
+          best={path:path.slice(),worst,total,trials};
+        return;
+      }
+      for (const d of commands) if (node.next[d].distance===node.distance-1) {
+        path.push(d);
+        visit(node.next[d]);
+        path.pop();
+      }
+    }
+    visit(from);
+    return from.plan=best;
+  }
+  const solve=start=>plan(start).path.slice();
+  function recovery(start) {
+    const {worst,total,trials}=plan(start);
+    return {worst,total,trials};
   }
 
   // Lower one edge about the table, moving all five rigid parts in the
@@ -114,8 +154,36 @@
   }
   const describe=pos=>pos.map((p,i)=>["Top left","Top right","Bottom left","Bottom right"][i]+
     " at row "+(Math.floor(p/n)+1)+", column "+(p%n+1)).join(". ")+".";
+  function frames(parts,pitch,start,path,caption) {
+    let state=start.slice();
+    function frame(caption) {
+      const placed=parts.map((p,i)=>i?{...p,center:TiltMesh.center(rooms,i-1,state[i-1],pitch)}:p);
+      return {parts:placed,caption,state,duration:970};
+    }
+    const steps=[frame(caption)];
+    for (const d of path) {
+      if (!commands.includes(d)) throw Error("Choose one edge of the tray.");
+      const previous=state;
+      state=slide(state,d);
+      const covered=state.filter((p,i)=>goal[i]===p).length;
+      const progress=covered===4?"All four covered. You win!":covered+" of 4 rings covered.";
+      const action=state.every((p,i)=>p===previous[i])?"All pucks blocked. ":"Lower the "+edge[d]+" edge. ";
+      steps.push(frame(action+progress));
+    }
+    return steps;
+  }
+  // Keep practice and physical recovery separate from the saved challenge.
+  // Reuse the original meshes, including any underside engraving.
+  function preview(r,start,path=solve(start)) {
+    if (!settled(start)) throw Error("Use a settled position on this Tilt tray.");
+    const caption=start.every((p,i)=>p===goal[i])?"All four covered. You win!":
+      "Start with the pucks as they are on your tray.";
+    const walkthrough=frames(r.parts,r.recipe.params.pitch,start,path,caption);
+    return {recipe:r.recipe,walkthrough,path};
+  }
   engines.tilt={
-    title:"Tilt",subtitle:"Cover four rings",fields,generationFields:fields,solve,slide,pose,nextSeed,
+    title:"Tilt",subtitle:"Cover four rings",fields,generationFields:fields,solve,recovery,slide,pose,nextSeed,
+    preview,isSettled:start=>!!settled(start),
     // Every offered filter keeps at least two distinct starts for shuffle.
     limits:({tilts})=>({routes:{values:fields[1][2].filter(routes=>choices({tilts,routes}).length>1)}}),
     printFields:[["pitch","Lane width (mm)",13,18],["gap","Puck clearance per side (mm)",.25,.6,.05]],
@@ -127,15 +195,7 @@
       const parts=TiltMesh.parts(rooms,start,pitch,gap,goal);
       const startText="V-notch at the top. Put one puck in each maze as shown in Start.";
       const winText="All four rings are hidden at the same time.";
-      const walkthrough=[{parts:parts.slice(),caption:startText}];
-      let state=start;
-      for (const d of path) {
-        state=slide(state,d);
-        const frame=parts.map((p,i)=>i?{...p,center:TiltMesh.center(rooms,i-1,state[i-1],pitch)}:p);
-        const covered=state.filter((p,i)=>goal[i]===p).length;
-        const progress=covered===4?"All four covered. You win!":covered+" of 4 rings covered.";
-        walkthrough.push({parts:frame,duration:970,caption:"Lower the "+edge[d]+" edge. "+progress});
-      }
+      const walkthrough=frames(parts,pitch,start,path,startText);
       return {parts,layout:{rooms:rooms.map(row=>row.slice()),start,goal:goal.slice()},path,walkthrough,reusable:true,
         metric:[tilts,"tilts"],secondary:[ways,ways===1?"shortest route":"shortest routes"],
         difficulty:{metric:"Shortest solution",value:tilts,unit:"tilts"},trio,
