@@ -308,6 +308,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which smooth surfaces are universal? | [Sharp derivative threshold and clearance cost](smooth_dial.md) |
 | How many planar puzzles can one dial present? | [Sharp countable limit for scalar sliders](slider_menu.md) |
 | Does waiting while hidden parts move help? | [Six hidden sliders are necessary](slider_pause.md) |
+| Are six hidden sliders enough for all diagonals? | [A sharp construction using 23 pair tests](escape_gap.md) |
 | Can one dial sweep reach each seat from a common home? | [Sections and infinite variation](dial_sweep.md) |
 | Which universal dial paths have bounded variation of order p? | [A sharp variation threshold and separate linear range construction](dial_gap.md) |
 | What does one-dimensional motion rule out? | [Sharp torus bound and a two-cube sphere](guide_limit.md) |
