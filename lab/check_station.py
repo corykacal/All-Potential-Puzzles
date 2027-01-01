@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TowerProduct': ('Energy', 'End', 'Inside', 'energy_score', 'Score',
+                     'Score', 'long_score', 'loss_le', 'Verified', 'Verified',
+                     'Verified', 'product', 'zero_iff', 'tower_totals', 'Tight',
+                     'Tight', 'sharp', 'tower_tight', 'Score', 'Score',
+                     'Score', 'Score', 'padding', 'stability', 'global_bound',
+                     'equality_iff', 'verify_three', 'mixed_bound', 'mixed_equality', 'Language.both_orders',
+                     'Language.swap_closed', 'Language.determine_ends', 'Language.three_counts', 'Language.saturated_six', 'Language.all_permutations',
+                     'Language.three_segment', 'strict_mixed', 'assemble', 'frontier', 'seven_commands'),
     'SharedPrecision': ('refl', 'zero_add', 'cancel_left', 'plus', 'grow',
                         'sum_nonneg', 'double_le', 'double_add', 'sum_const', 'sum_mono',
                         'sum_zero', 'sum_nonnegative', 'in_sum', 'sum_twice', 'times_add',

@@ -73,7 +73,7 @@ $$
 
 For $K\ge\eta A^d B^h$ with $0<\eta\le1$, we have $h-H\le\log_B(1/\eta)$ and $L\le2\log(1/\eta)/\log(200/199)$. Equality in the original bound forces no discarded or merged states, no unused budget, and every enlarged path present, proving the characterization.
 
-[TowerNorm.lean](../proofs/TowerNorm.lean) verifies local squared estimates for natural weights with the stated row hypotheses and numerical endpoint and length-three bounds. The combinatorial reductions, real norm argument, global product and equality analysis above are mathematical proofs outside that file.
+[TowerNorm.lean](../proofs/TowerNorm.lean) verifies local squared estimates for natural weights with the stated row hypotheses and numerical endpoint and length-three bounds. [TowerProduct.lean](../proofs/TowerProduct.lean) proves the global tenth-power bound, stability and equality criteria from local certificates, along with the short permutations under explicit hypotheses. It proves the 14-state lower bound for 24 words of length seven under those assumptions. The passage from a machine to certificates, including reversed energy bounds, accounting for live states and the singleton decomposition, remains mathematical.
 
 ## Maximal chains and prior work
 
