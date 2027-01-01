@@ -24,6 +24,7 @@ Read the [atlas](atlas.md) for the big picture. Each row below is a separate ent
 | How can I compare two finite models? | [Executable checker](compare.md) |
 | Which graphs can become physical mazes? | [Two-deck construction](realization.md) |
 | Which papers connect two models? | [97 claims by family](families.csv) · [Connections and Route audit](connections.md) |
+| When do comparisons transfer to a player's strategy? | [Ordered interfaces in Lean](interfaces_lean.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
