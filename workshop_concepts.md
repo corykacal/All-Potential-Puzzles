@@ -4,7 +4,7 @@
 
 ## Set up after a spill
 
-Put the tray flat with **START A** at the top and **GOAL B** at the bottom. The six tiles are interchangeable. Seat them peg up, with all three top pegs toward the center mark **ON** and all three bottom pegs away from it. The goal reverses both rows.
+Turn the tray so the single notch is farthest from you and the three notches are nearest. The six tiles are interchangeable. Start with all six pegs toward you. A peg pointing toward the opposite row is on. Finish with all six pegs pointing away from you.
 
 Sort the four checker bars by their large holes. **ANY** has paired holes on each side of the middle lane. **ZERO** has five holes in a straight line. The two identical **ONE** bars each have a single hole offset from the other four. The smaller holes are for the locating posts.
 
