@@ -65,12 +65,17 @@
     }
     throw Error("No synchronized escape.");
   }
-  function design({profile,discs,pairs,levels},level,seed) {
+  // Strict endpoints give one joint edge at either extreme. In each of
+  // at most five interior bands, each of three tracks crosses at most
+  // seven times. This is a safe filter ceiling, not an attainable record.
+  const crossingLimit=2+5*7**3;
+  function design({profile,discs,pairs,levels,minimum=7,maximum=crossingLimit,samples=24},level,seed) {
     if (profile==="Research 57") return {tracks:reference,path:solve(reference)};
     const nested=profile==="Nested", pick=random(seed);
     if (nested && levels<2*discs+1) throw Error("Nested tracks need at least "+(2*discs+1)+" levels for "+discs+" discs.");
+    if (!nested && minimum>maximum) throw Error("Minimum crossings must be no greater than maximum crossings.");
     const pool=nested?null:profiles(levels,pairs);
-    const samples=G.range(nested?1:24).map(()=>{
+    const candidates=G.range(nested?1:samples).map(()=>{
       const tracks=G.range(discs).map(i=>{
         const ticks=[0];
         // Spokes at least 30 degrees apart, leaving four ticks for the seam.
@@ -83,7 +88,13 @@
       });
       return {tracks,path:solve(tracks)};
     });
-    return choose(samples,level,seed,a=>a.path.length);
+    if (nested) return candidates[0];
+    const matches=candidates.filter(({path})=>path.length-1>=minimum && path.length-1<=maximum);
+    if (!matches.length) {
+      const counts=[...new Set(candidates.map(({path})=>path.length-1))].sort((a,b)=>a-b);
+      throw Error("No sampled solution fits the crossing range. This batch found "+counts.join(", ")+". Change the range, sample count or seed.");
+    }
+    return choose(matches,level,seed,a=>a.path.length);
   }
 
   // Clockwise angle from +Y. Arc chords deviate by <0.011 mm at these
@@ -188,12 +199,22 @@
   }
   engines.dials={
     title:"Dials", subtitle:"Synchronized tracks", solve,
-    fields:[["profile","Track design",["Generated","Nested","Research 57"]],
+    // The offline Research Kit consumes both groups via the legacy list.
+    get fields() { return [...this.generationFields,...this.printFields]; },
+    generationFields:[["profile","Track design",["Generated","Nested","Research 57"]],
       ["discs","Disc count",2,3],["pairs","Turn pairs per disc",1,3],
-      ["levels","Radial intervals",5,7],["pitch","Level pitch (mm)",6,9,0.2],
+      ["levels","Radial intervals",5,7],["minimum","Minimum crossings",7,crossingLimit],
+      ["maximum","Maximum crossings",7,crossingLimit],["samples","Candidate layouts",1,96]],
+    printFields:[["pitch","Level pitch (mm)",6,9,0.2],
       ["thickness","Disc thickness (mm)",2,4,0.2],["diameter","Pin diameter (mm)",3,3.8,0.2],
       ["gap","Pin clearance per side (mm)",0.2,0.5,0.05],["play","Axle clearance per side (mm)",0.15,0.4,0.05]],
+    inactive({profile}) {
+      const filters=["minimum","maximum","samples"];
+      if (profile==="Research 57") return ["discs","pairs","levels",...filters];
+      return profile==="Nested"?filters:[];
+    },
     defaults:(level,size)=>({profile:"Generated",discs:level?3:2,pairs:level+1,levels:5,
+      minimum:7,maximum:crossingLimit,samples:24,
       pitch:[6,6.8,8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2}),
     build(params,level,seed) {
       const {tracks,path}=design(params,level,seed);
