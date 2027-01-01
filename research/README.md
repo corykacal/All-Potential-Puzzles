@@ -250,6 +250,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What is the ambient dimension threshold for the loop problem? | [Four box coordinates and a nine-mover construction](loose_prior.md) |
 | How many loose solids for an entire captive space? | [Six in dimension two and three times the dimension thereafter](ray_hardware.md) |
 | How many moving bodies for just the reachable space? | [Four suffice through dimension two](four_bodies.md) |
+| Can every hidden pose take every exit on cue? | [A sharp fork obstruction and a paused lifting theorem](departure.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
