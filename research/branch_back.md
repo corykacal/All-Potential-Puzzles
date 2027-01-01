@@ -112,6 +112,12 @@ Bisimulation costs $2d+1$ branches by the arrivals at $T$. Signed traces cost ex
 
 For attainment take one of each state except two copies of $T$. Let $C$ send one opposite pair of cycle vertices to each copy, then split the remaining vertices equally. At $T$ keep $B,C$ as loops. Each copy can supply every inverse $C$ continuation from the cycle because an opposite pair covers all cycle languages. Before leaving the cycle a walk uses only signed $A$ moves and the two representatives stay opposite. On leaving, $C$ has a common target type and $B$ has both possible targets represented. All other inverse covers hold directly. The $A$ indegree at $G$ is three, within the budget.
 
+## What the proof assistant checks
+
+[SignedReturn.lean](../proofs/SignedReturn.lean) verifies all three rows for this two-button family. The theorems `forward_only`, `sharp` and `branching` give necessary and sufficient width and seat bounds. In particular the signed result includes arbitrary widths, the inverse test at every green seat, the construction with injective branch labels, forward accessibility and exact trace agreement. `Partial.lower_bound` covers hidden machines with initially partial forward commands. Matching the total reference forces both commands to work at each forward-accessible seat.
+
+The general integer criterion, grouped returns, the private trace argument and the geometry are outside this Lean file.
+
 ## Context and checks
 
 [Kıyak and Say, equation (3) and Theorems 4–5](https://arxiv.org/pdf/2204.06025#page=11) study forward automata and incoming capacities. The [forward-only bound](branch_dfa.md) allows copies with different inverse behavior. The distinction between traces and bisimulation is classical, as surveyed by [van Glabbeek](https://cgi.cse.unsw.edu.au/~rvg/pub/spec1.pdf). Requiring a lift of every option is related to [locally surjective graph homomorphisms](https://www.sciencedirect.com/science/article/abs/pii/S1574013708000178). The results here combine signed trace coverage with bounded incoming multiplicities, forward accessibility and exact branch and seat costs. Historical priority has not been established.
