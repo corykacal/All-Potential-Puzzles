@@ -67,7 +67,7 @@
         <div class="viewbar">
           <span class="hint">Drag to rotate · Scroll to zoom</span>
           <div id="extras" role="group" aria-label="Part views">
-            <button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
+            <button data-val="guide" hidden>Empty tray</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
           </div>
         </div>
         <div id="wait" role="status">Building your puzzle…</div>
@@ -113,7 +113,7 @@
       <div role="alert" id="error" hidden></div>
       <div class="export">
         <div class="line"><label for="labelChoice">Engraving</label>
-          <select id="labelChoice"><option value="name">Name + brand</option><option value="specs">Add seed &amp; settings</option><option value="none">None</option></select>
+          <select id="labelChoice"><option value="name">Name + guide</option><option value="specs">Add seed &amp; settings</option><option value="none">None</option></select>
         </div>
         <div class="line"><label for="parts">Print files</label><span id="dimensions"></span></div>
         <div class="line"><select id="parts"></select><select id="format" aria-label="Print format"><option>STL</option><option>3MF</option></select></div>

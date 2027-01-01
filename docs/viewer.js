@@ -64,20 +64,25 @@
   }
   // The static corner and edge attributes stay in the stream throughout a
   // walkthrough. Only moving or recolored ranges need a GPU upload.
+  // Overlay the actual recessed faces, without recoloring the printable files.
+  const accents=new WeakMap(), gold=lacquer("#ffdb77");
   const stride=15;
   function attributes(data,j,mesh,initialize) {
     const {v,f,color,normals}=mesh;
+    const accent=accents.get(f);
     const edges=initialize && creases(mesh);
     for (let i=0;i<f.length;i++) {
-      const face=f[i], n=normals[i];
+      const face=f[i], n=normals[i], tint=accent?.[i]?gold:color;
       for (let k=0;k<3;k++,j+=stride) {
         const p=v[face[k]];
         data[j]=p[0]; data[j+1]=p[1]; data[j+2]=p[2];
         data[j+3]=n[0]; data[j+4]=n[1]; data[j+5]=n[2];
-        data[j+6]=color[0]; data[j+7]=color[1]; data[j+8]=color[2];
+        data[j+6]=tint[0]; data[j+7]=tint[1]; data[j+8]=tint[2];
         if (initialize) {
           data[j+9+k]=1;
-          data[j+12]=edges[i][0]; data[j+13]=edges[i][1]; data[j+14]=edges[i][2];
+          if (!accent?.[i]) {
+            data[j+12]=edges[i][0]; data[j+13]=edges[i][1]; data[j+14]=edges[i][2];
+          }
         }
       }
     }
@@ -278,7 +283,7 @@
       frame.data.fill(0);
       const shift=pixel>=1.5?1:0;
       for (const mesh of meshes) {
-        const {v,f,normals,color}=mesh, masks=creases(mesh);
+        const {v,f,normals,color}=mesh, masks=creases(mesh), accent=accents.get(f);
         const points=v.map(p=>[(dot(p,right)+offset[0]+1)*w/2,
           (1-dot(p,up)-offset[1])*h/2,dot(p,eye)]);
         f.forEach(([i,j,k],index)=>{
@@ -290,8 +295,8 @@
           const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))), x1=Math.min(w,Math.ceil(Math.max(ax,bx,cx)));
           const y0=Math.max(0,Math.floor(Math.min(ay,by,cy))), y1=Math.min(h,Math.ceil(Math.max(ay,by,cy)));
           const light=.5+.11*n[2]+.45*Math.max(0,dot(n,[-.33,-.27,.9]))+.16*Math.max(0,n[0]);
-          const [r,g,b]=color.map(x=>x*light*255);
-          const [ea,eb,ec]=masks[index], scale=Math.abs(det)/pixel;
+          const [r,g,b]=(accent?.[index]?gold:color).map(x=>x*light*255);
+          const [ea,eb,ec]=accent?.[index]?[0,0,0]:masks[index], scale=Math.abs(det)/pixel;
           const da=ea?scale/(Math.abs(by-cy)+Math.abs(cx-bx)):Infinity;
           const db=eb?scale/(Math.abs(cy-ay)+Math.abs(ax-cx)):Infinity;
           const dc=ec?scale/(Math.abs(ay-by)+Math.abs(bx-ax)):Infinity;
@@ -369,6 +374,9 @@
       this.reset();
     }
     static measure(points) { return measure(points); }
+    static highlight(part,match) {
+      accents.set(part.f,Uint8Array.from(part.f,face=>face.every(i=>match(part.v[i]))));
+    }
     set(parts,frame) { this.model=scene(parts,frame,this.model); this.request(); }
     reset() { this.yaw=.43; this.pitch=.99; this.factor=1; this.request(); }
     top() { this.yaw=0; this.pitch=Math.PI/2; this.request(); }

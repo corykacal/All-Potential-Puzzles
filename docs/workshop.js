@@ -132,13 +132,13 @@
   $("resetGeneration").onclick=()=>{fields(read("printFields"));schedule(30);};
   $("printReset").onclick=()=>{fields(read("fields"));schedule(30);};
   $("labelChoice").onchange=()=>{
-    if (view==="label" && $("labelChoice").value==="none") {view="start";viewer.reset();}
+    if (["guide","label"].includes(view) && $("labelChoice").value==="none") {view="start";viewer.reset();}
     schedule(30);
   };
   function changeView(v) {
     view=v;
     refresh(); viewer.reset();
-    if (view==="label") viewer.top();
+    if (view==="label" || view==="guide") viewer.top();
     render();
   }
   group("views",changeView);
@@ -158,17 +158,6 @@
       [p.center[0]*.25,p.center[1]*.25,i===0?0:span*(p.name.includes("puck")?.43:.17)];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
   }
-  // Highlight just the floors of the actual recesses for the label view.
-  function labelMeshes() {
-    const part=result.parts[result.labelIndex], engraving=result.recipe.engraving;
-    const turned=G.assemble({...part,center:[0,0,0],invert:true});
-    const body=[],letters=[];
-    for (const face of part.f) {
-      const floor=face.every(i=>part.v[i][2]===engraving.depth);
-      (floor?letters:body).push(face);
-    }
-    return [{...turned,f:body},{...turned,f:letters,color:"#ffcd55"}];
-  }
   function render() {
     if (!result) return;
     player.stop();
@@ -176,11 +165,13 @@
     $("walkControls").hidden=view!=="solve";
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
+      guide:result.setupText+" Gold highlights the recessed marks.",
       label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
       plate:"Print the selected parts at 100% in millimeters. The flat faces rest on the bed.",
       exploded:"The pieces are spaced apart for inspection. Choose Start state for setup."};
     $("instruction").textContent=descriptions[view];
-    const meshes=view==="plate"?selection():view==="label"?labelMeshes():
+    const meshes=view==="plate"?selection():view==="guide"?[G.assemble(result.parts[0])]:
+      view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
       view==="exploded"?(family==="blocks"?result.plate:result.parts.map(exploded)):
       frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);
@@ -200,6 +191,12 @@
   $("format").onchange=exportInfo;
   function show(r) {
     result=r;
+    const {guide,engraving}=r.recipe;
+    document.querySelector('[data-val="guide"]').hidden=!guide;
+    if (engraving) {
+      PuzzleViewer.highlight(r.parts[r.labelIndex],([,y,z])=>z===engraving.depth ||
+        (guide && (y<guide.back?z===guide.floorZ:guide.panel && Math.abs(z-guide.panel.z)<1e-5)));
+    }
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const name=engines[family].title;
     $("caption").textContent=name+"  ·  3D preview";
