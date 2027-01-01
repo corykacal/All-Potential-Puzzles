@@ -45,6 +45,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many physical marks recover the score? | [Sensor synthesis](sensor_synthesis.md) |
 | How far can a station visit count underestimate board size? | [Station bounds](spine_bounds.md) |
 | When does an identical dial stop being interchangeable? | [Context and tactile layouts](context_models.md) |
+| What is the smallest board that implements every affordable solution? | [Minimum station theorem](spine.md) · [Compiler](../lab/spine.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
