@@ -59,6 +59,7 @@
     $("wait").textContent="Building your puzzle…";
   }
   function schedule(delay=180) {
+    PuzzlePractice.close();
     clearTimeout(timer); refresh(); busy(true); $("error").hidden=true;
     timer=setTimeout(()=>{
       try { show(generate(family,level,size,$("seed").valueAsNumber,params())); }
@@ -128,10 +129,7 @@
     $("rules").textContent=r.rules; $("print").textContent=r.print;
     $("spoiler").open=false; $("answer").textContent=r.solution;
     $("diagrams").replaceChildren();
-    (r.diagrams||[]).forEach((diagram,i)=>{
-      const f=document.createElement("figure"), g=document.createElement("pre");
-      g.textContent=diagram; f.append(g,i?"Goal":"Start"); $("diagrams").append(f);
-    });
+    PuzzlePractice.set(r);
     $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
@@ -158,6 +156,7 @@
     } catch (e) {toast(e.message);}
   };
   $("save").onclick=()=>save(JSON.stringify(result.recipe,null,2)+"\n","application/json",".json");
+  $("printGuide").onclick=()=>window.print();
   $("guideFile").onclick=()=>{
     const r=result;
     const text=[engines[family].title+" · Seed "+r.recipe.seed,r.rules,

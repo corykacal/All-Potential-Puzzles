@@ -146,7 +146,7 @@
       for (const [i,c] of [...start].entries()) {
         if (c!=="H" && c!=="V") continue;
         const x=i%n-k+(c==="H"?0.5:0), y=k-Math.floor(i/n)-(c==="V"?0.5:0);
-        parts.push(G.part("Domino "+String.fromCharCode(64+parts.length),tile,colors[1+(parts.length%2)],
+        parts.push(G.part("Domino "+String.fromCharCode(64+parts.length),tile,colors[c==="H"?1:2],
           [x*p,y*p,floor+(base+rise)/2],c==="H"?0:Math.PI/2));
       }
       const center=G.rectangle(p-gap,p-gap);

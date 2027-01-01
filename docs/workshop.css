@@ -140,3 +140,57 @@ footer.wrap{margin:26px auto;padding:10px 0;flex-wrap:wrap;font-size:13px;color:
   input,select{font-size:16px}
 }
 @media(max-width:380px){#caption:before{display:none}.caption{font-size:11px}}
+
+/* Start and target cards share the same geometry as the practice board. */
+#mission{display:flex;align-items:center;gap:14px;background:#fffdf5;border-bottom:1px solid #deded3;padding:10px 18px}
+#mission strong{display:block;font-size:16px;letter-spacing:-.02em}
+#mission p{font-size:13px;line-height:1.4;margin-top:2px}
+#target{width:73px;flex:none}
+#try{margin-left:auto;flex:none;min-width:104px;background:var(--pine);border-color:transparent;border-radius:6px;color:white}
+#try:hover{background:#105949}
+#preview:has(#mission:not([hidden])) .stage{height:clamp(345px,44vh,505px)}
+#practice{padding:14px 20px 18px;background:#f3f7f6;text-align:center}
+#boards{display:flex;align-items:center;justify-content:center;gap:6%}
+#boards figure{width:45%;max-width:310px}
+#boards figcaption{font-size:15px;color:#314f52}
+#boards figure+figure{max-width:240px;width:36%}
+.board{display:block;width:100%;overflow:visible}
+.board text{pointer-events:none;user-select:none}
+.access{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;padding:0!important}
+.move{cursor:pointer;outline:none;touch-action:manipulation;color:#20313c}
+.knob{fill:#fff;stroke:#264351;stroke-width:.04}
+.flip .knob{fill:#ffca58}
+.move:is(:hover,:focus-visible) .knob{fill:#ffef8e;stroke:#172955;stroke-width:.065}
+.pair{pointer-events:none;opacity:0;fill:#ffd35e41;stroke:#ffbf39;stroke-width:.065}
+.move:is(:hover,:focus-visible)+.pair{opacity:1}
+#practice .tools{justify-content:center;flex-wrap:wrap}
+#practice button{border-radius:6px}
+#help,#feedback{font-size:14px;line-height:1.45}
+#feedback{font-weight:600;color:var(--pine);margin:5px 0 10px}
+#feedback.won{background:#d3f2db;padding:7px}
+#guide:has(.board){display:block}
+#diagrams:has(.board){justify-content:center;gap:5%;margin-top:10px}
+#diagrams figure:has(.board){width:38%;max-width:215px;font-size:14px}
+#preview:has(#mission:not([hidden])){position:relative;top:0}
+@media(max-width:600px){
+  #mission{display:grid;grid-template-columns:66px 1fr;gap:6px 12px;padding:10px 14px}
+  #target{width:66px;grid-row:1/3}
+  #mission strong{font-size:14px}
+  #mission p{font-size:12px}
+  #try{margin:0;width:max-content;font-size:13px;padding:5px 11px;min-height:33px}
+  #boards{gap:1%}
+  #boards figure{width:64%}
+  #boards figure+figure{width:35%}
+  #practice{padding:10px 5px 14px}
+  #practice .tools{gap:5px}
+  #practice button{font-size:13px;padding:7px 10px}
+  #help,#feedback{padding:0 8px;font-size:13px}
+  #diagrams figure:has(.board){width:47%}
+  #preview:has(#mission:not([hidden])) .stage{height:300px}
+}
+@media print{
+  header,.instructions .tools,aside,#preview,#families,#spoiler,footer.wrap,#toast{display:none!important}
+  .workbench,.instructions,.wrap{display:block;width:100%;padding:0;margin:0;border:none;box-shadow:none}
+  html,body{background:white;print-color-adjust:exact}
+  .board{break-inside:avoid}
+}

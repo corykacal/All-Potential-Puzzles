@@ -135,7 +135,7 @@
     return G.loft(...rings);
   }
   engines.sliders={
-    title:"Sliders", subtitle:"Clear a lane",
+    title:"Sliders", subtitle:"Clear a lane", solve,
     fields:[["side","Board side (cells)",4,6],["count","Total bars",3,13],
       ["long","Three-cell bars",0,11],["minimum","Minimum slides",2,35],
       ["pitch","Cell width (mm)",12,26,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
