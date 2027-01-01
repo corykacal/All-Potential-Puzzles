@@ -319,6 +319,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Does duplicated input make every enumerable rule testable in two scans? | [Payload length and direction](opposite.md#how-much-extra-input-buys-two-opposite-scans) |
 | Can each outcome color achieve its own minimum at once? | [Finite memory prices](delay_colors.md) · [Compiler](../lab/delay_colors.py) |
 | Can two differently hinged sweeps draw any target? | [Notched Quilt](hand_probe.md) · [Solver](../lab/hand_probe.py) |
+| Which counts can three scans accept? | [Missing triangles and seven-cycles](three_scans.md) · [Search](../lab/test_seven_cycles.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
