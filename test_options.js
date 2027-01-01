@@ -123,7 +123,7 @@ assert.ok(custom.params.minMovers<=4);
 ferry.build(custom.params,1,seed);
 
 // Enumerate every 5 × 5 tiling without assuming which exit strips it has.
-// BFS from each double-exit start, using player moves rather than the
+// BFS from each open start, using player moves rather than the
 // generator's cached graph or the published distance tables.
 function exitScores(guard) {
   const board=Array(25).fill("");
@@ -133,7 +133,7 @@ function exitScores(guard) {
     const i=board.indexOf("");
     if (i<0) {
       const state=board.join("");
-      if (breakwater.frame(state,5,guard).open.length===2) starts.push(state);
+      if (breakwater.frame(state,5,guard).open.length) starts.push(state);
       return;
     }
     for (const [step,letter] of [[1,"H"],[5,"V"]]) {
@@ -145,16 +145,18 @@ function exitScores(guard) {
     }
   }
   tile();
-  assert.equal(starts.length,8);
-  const scores={One:[],Two:[],Any:[]};
+  assert.equal(starts.length,112);
+  const scores={One:[],Two:[]}, targets=new Map();
+  for (const targetExits of Object.keys(scores)) {
+    const {layout}=breakwater.build({...breakwater.defaults(1,1),board:"5 × 5",
+      rule:guard?"Protected":"Free",targetExits},1,seed);
+    targets.set(layout.goal,targetExits);
+  }
   for (const start of starts) {
     const seen=new Set([start]),queue=[[start,0]];
     for (const [state,d] of queue) {
-      const {open,legal}=breakwater.frame(state,5,guard);
-      if (d) {
-        scores[open.length===1?"One":"Two"].push(d);
-        scores.Any.push(d);
-      }
+      const {legal}=breakwater.frame(state,5,guard);
+      if (d && targets.has(state)) scores[targets.get(state)].push(d);
       for (const [x,y] of legal) {
         const next=breakwater.flip(state,5,x,y);
         if (!seen.has(next)) { seen.add(next);queue.push([next,d+1]); }
@@ -165,7 +167,7 @@ function exitScores(guard) {
 }
 for (const rule of ["Free","Protected"]) {
   for (const [targetExits,scores] of Object.entries(exitScores(rule==="Protected"))) {
-    const {params:p,options:o}=edit(breakwater,{rule,targetExits,minimum:1,maximum:80});
+    const {params:p,options:o}=edit(breakwater,{board:"5 × 5",rule,targetExits,minimum:1,maximum:80});
     const lengths=sorted(scores);
     assert.deepEqual(o.minimum,lengths);
     assert.deepEqual(o.maximum,lengths);
@@ -176,8 +178,8 @@ for (const rule of ["Free","Protected"]) {
   }
 }
 const stale=edit(breakwater,{targetExits:"Two",minimum:9,maximum:7});
-assert.equal(stale.params.minimum,12);
-assert.equal(stale.params.maximum,12);
+assert.equal(stale.params.minimum,9);
+assert.equal(stale.params.maximum,9);
 assert.ok(!edit(breakwater,{board:"Turn the Tide"}).options.targetExits);
 
 const pair=edit(blocks,{assembly:"Pair required",surface:"24–30 faces"});

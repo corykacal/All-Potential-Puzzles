@@ -62,7 +62,7 @@
       (recipe.params.rule==="Protected"?"The square cannot touch an edge that was open before the turn. ":"")+
       "Return the puck to the center. If no edge is open, undo the turn. "+
       (check?"To win, match the goal, remove the puck and line up both notches. The lid should sit flat over every post.":"Match the pattern, then slide the puck out.");
-    result.print="Print the tiles upright. Keep the plain square at the center. Slide the puck flat to check an exit. If tile seams catch, check the path against the diagram.";
+    result.print="Print the tiles upright. Keep the square at the center. Slide the puck flat to check an exit. If tile seams catch, check the path against the diagram.";
   }
   function finish(result,recipe) {
     if (recipe.form==="switches") PuzzleSwitches.build(result,recipe);
