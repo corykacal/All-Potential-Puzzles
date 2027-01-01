@@ -28,7 +28,7 @@ Send an invalid transition back to the original start, and both goal actions the
 
 * The baseline $d+1$ suffices precisely for powers of two, including one. Every internal layer then has a single state.
 * A prime $K$ costs exactly $\lceil\log_2 K\rceil-1$ extra states for every allowed $d$.
-* Increasing length can make a new split possible. For $K=15$ and $d=4$ the split $3\cdot5$ takes five letters and is unavailable. At $d=5$ it becomes feasible. Both lengths need eight states.
+* Increasing length can make a new split possible. For $K=15$ at $d=4$ the split $3\cdot5$ takes too many letters. At $d=5$ it fits, but its overhead is still three. The two lengths require eight and nine states respectively. A sharper example is $K=27$. The only block that fits at length five is 27 itself. At length six the split $3\cdot3\cdot3$ saves one overhead state. Both lengths need ten states.
 * If $K=9$ and $d=4$, a word is a win precisely when neither pair equals 11 in the two-block construction. Replacing it with a single cutoff at nine would have one extra live state because the two-letter prefixes now leave both a complete suffix set and a singleton.
 
 The [small-instance search](../lab/solution_size.py) first tries a single block with padding. Then for each possible first count $k$ no larger than $\sqrt K$ that divides the requested count, it solves the remaining length and count problem. A best split with at least two nontrivial blocks can always put its smallest one first. The code caches subproblems for this search only. It builds states by storing the number of permitted suffixes in the initial interval. Its two successors split that interval at the halfway mark.

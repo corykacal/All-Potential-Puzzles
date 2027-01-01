@@ -34,6 +34,11 @@ class SolutionSize(unittest.TestCase):
         self.assertEqual(residuals(4, 2**9-1), 8)
         self.assertEqual(plan(4, 9), (7, (3, 3)))
 
+    def test_extra_letter(self):
+        self.assertEqual((plan(4, 15)[0], plan(5, 15)[0]), (8, 9))
+        self.assertEqual(plan(5, 27), (10, (27,)))
+        self.assertEqual(plan(6, 27), (10, (3, 3, 3)))
+
     def test_table(self):
         for d in range(1, 11):
             for k in range(1, 2**d+1):
