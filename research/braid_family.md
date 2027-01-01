@@ -2,7 +2,7 @@
 
 [Play](#play) · [The bead mechanism](#the-bead-mechanism) · [Exact transfer theorem](#exact-transfer-theorem) · [A 79-step challenge](#a-79-step-challenge) · [Reproduction checks](#reproduction-checks) · [Physical limits](#physical-limits)
 
-**Eight labelled beads can preserve the exact minimum of an entire family of puzzles whose records grow without bound.** The beads forget some histories. The reason they still preserve the minimum is that a successful walk can be rearranged at equal cost. A smaller display can give a genuinely wrong minimum. One instance takes 43, 63 or 79 steps depending on which display is attached.
+**Six labelled beads suffice to preserve the exact minimum of an entire family of puzzles whose records grow without bound.** The beads forget some histories. The reason they still preserve the minimum is that a successful walk can be rearranged at equal cost. A coarser display can give a genuinely wrong minimum. One instance takes 43, 63 or 79 steps depending on which display is attached. The eight-bead version makes the mathematics transparent. The [six-bead version](#six-beads-and-shorter-scripts) cuts the physical work.
 
 This is a proposed combination of [synchronized tracks](height_bounds.md), [two-bead topology](topology.md#two-beads-on-a-cross) and [order-sensitive cancellation](tangles.md). The theorem and finite examples below are project analyses. No physical prototype, formal proof assistant check or claim of historical priority is implied.
 
@@ -89,6 +89,33 @@ For comparison, [trace lifting](lifting.md#2-local-test-and-theorem) matches eve
 
 The [135-beat history certificate](history_proof.md) uses a different small memory. It attaches signed prices to a parity lift on a specific three-track graph. Spindle instead uses a planar two-row drawing and reorders cycles. The two arguments have different hypotheses. The planarity proof cannot be applied to that three-track instance merely because its emissions also run around a square.
 
+## Six beads and shorter scripts
+
+The proof uses only the **order of the commutator** in the display's permutation group. Any two fixed permutations whose commutator has order four give precisely the same acceptance test. This allows a smaller star and fewer transfers. Label six beads 0 through 5, with a seventh tip for the spare.
+
+| Emission | Bead destinations in cycle notation | Vacancy route | Transfers |
+| --- | --- | --- | ---: |
+| a | $(1\,2\,3\,4\,5)$ | * → 5 → 4 → 3 → 2 → 1 → * | 6 |
+| b | $(0\,1\,2\,4)$ | * → 4 → 2 → 1 → 0 → * | 5 |
+
+For uppercase emissions **reverse** the indicated vacancy route. Here direction matters. Applying **abAB** in chronological order exchanges 0 and 5 and cycles $1\to3\to4\to2\to1$. Its fourth power is the first positive power restoring all labels.
+
+### How small can this display be?
+
+Assume one fixed permutation per letter, its inverse on reversal, and acceptance by restoration of every label. To read winding modulo four on all square words, the commutator must have order four. A commutator is even. An order-four permutation needs at least one four-cycle, which is odd, and another disjoint even-length cycle to restore even sign. At least six labels are necessary. This bound does not apply to a dial with a different acceptance rule.
+
+There is also a sharp stroke bound for fixed vacancy scripts returning the spare after each letter. A script of $k$ transfers moves at most $k-1$ distinct nonspare labels. Neither generator can move at most three labels. Otherwise its commutator is a product of two conjugate transpositions or of two three-cycles, up to inverses. These have support at most five unless the three-cycles are disjoint, in which case the product has order three. Thus each script needs at least five transfers.
+
+If both use five transfers they must each visit four different nonspare slots exactly once, giving two four-cycles. With at least three shared slots their union has size at most five. With zero or one shared slot they commute or have a three-cycle as commutator. With exactly two shared slots, rename them 0 and 1. In each cycle they can be adjacent or opposite. Write the first cycle as $(0\,1\,2\,3)$ or $(0\,2\,1\,3)$ and the second as $(0\,1\,4\,5)$, $(1\,0\,4\,5)$ or $(0\,4\,1\,5)$. Direct multiplication gives only the following nontrivial cycle lengths.
+
+| Shared slots in the two generators | Lengths in their commutator |
+| --- | --- |
+| Adjacent in both, either direction | 2 and 2 |
+| Adjacent in one, opposite in the other | 5 |
+| Opposite in both | 3 and 3 |
+
+So at least one script needs six transfers. The displayed pair attains $(6,5)$, and exchanging the roles attains $(5,6)$. This bounds the design space even when extra slots are available. It assumes all transfers cost two strokes, with no sharing of partial scripts across letters.
+
 ## A 79-step challenge
 
 Use these two rows. Spaces separate entries. Gate indices start at zero and refer to the edge immediately after that index.
@@ -109,8 +136,9 @@ The position graph has 90 vertices and 95 undirected edges. The start component 
 | Four beads, mod 2 | 178 | 43 | abABabAB | 115 |
 | Three beads, mod 3 | 267 | 63 | abABabABabAB | 135 |
 | Eight beads, mod 4 | 356 | 79 | abABabBAbaBAbB | 379 |
+| Six beads, mod 4 | 356 | 79 | abABabBAbaBAbB | 231 |
 
-States here are measured between completed gate operations. The weighted minima were computed separately. For the last row the witness has six P gates and eight Q gates, giving $79+6(6\cdot3+8\cdot4)=379$. Only 79 of those events advance the paired tracks.
+States here are measured between completed gate operations. The weighted minima were computed separately. The 79-step witness has six P gates and eight Q gates. The eight-bead edition takes $79+6(6\cdot3+8\cdot4)=379$ events. The six-bead edition takes $79+2(6\cdot6+8\cdot5)=231$. Exchanging its two scripts gives a weighted minimum of 235. Every fixed order-four vacancy program requires at least one of those two cost vectors componentwise, so 231 is optimal within that class.
 
 ### Witnesses
 
@@ -125,10 +153,11 @@ Read **f** as both indices forward, **r** as both retreat, **x** as only P forwa
 The finite results were obtained in memory. These instructions specify independent ways to recompute or challenge them.
 
 1. **Count positions.** List every pair of equal-height indices, then try all four signed index updates. Reject out-of-range indices before lookup. Sum degrees and divide by two. Visit the start component before adding any record.
-2. **Search with actual bead labels.** Begin with all labels in order. On each marked edge swap the slots in the table and otherwise copy the permutation. Breadth-first search gives the shared-step counts. Dijkstra's algorithm with cost one plus six times the number of exchanges gives the last column. Only inspect the target when both rows have ended and all labels are home.
+2. **Search with actual bead labels.** Begin with all labels in order. On each marked edge execute the slot exchanges or directed vacancy script and otherwise copy the permutation. Breadth-first search gives the shared-step counts. Dijkstra's algorithm with cost one plus twice the number of transfers gives the last column. Only inspect the target when both rows have ended and all labels are home.
 3. **Use a different representation.** Lift each reachable position to four residues of the signed crossing count in step 1 of the proof. The minimum terminal distances for residues $0,1,2,3$ are respectively **79, 63, 43, 59**. Checking distances on every edge gives lower-bound potentials. A path attaining the bound completes a certificate.
-4. **Remove the modulus entirely.** The independent [neutral-pair table](tangles.md#a-certificate-that-fits-in-a-finite-table) on all 90 vertices, including the isolated one, has 2,770 finite ordered entries counting the diagonal. Its start-to-finish entry is 79. This calculation uses inverse enclosures and concatenation, with no limit on stack depth.
+4. **Remove the modulus entirely.** The independent [neutral-pair table](tangles.md#a-certificate-that-fits-in-a-finite-table) on all 90 vertices, including the isolated one, has 2,770 finite ordered entries counting the diagonal. Its start-to-finish entry is 79. Charging 19 and 25 for P and Q gate edges respectively gives 379. This calculation uses inverse enclosures and concatenation, with no limit on stack depth.
 5. **Small census.** Set $H=4$. Enumerate all strict rows with at most four changes of direction, including the straight row. There are 12. Take unordered pairs with repetition, choosing a fixed order for the two gate assignments. Choose two distinct increasing edge indices per row and reject overlap of marked height bands. This retains 18,425 assignments. The mod-four minimum equals the ordinary one in 15,161 cases, exceeds it by four in 1,760, by six in 192 and by eight in 48. Another 1,264 are blocked. Smaller moduli happened to agree on this census. The height-seven example demonstrates why that observation alone was insufficient.
+6. **Enumerate six-label displays.** Use every ordered pair of permutations, including repeated ones. For each label apply the first, the second, then their inverses in the same order. Exactly 92,160 of the 518,400 pairs give a commutator of order four. No symmetry reduction is used.
 
 ## Physical limits
 
