@@ -361,7 +361,11 @@
     fields:[["assembly","Assembly",classes],["surface","Exposed faces",complexity],
       ["plans","Assembly plans",planFilter],...boxFields],
     printFields:[["pitch","Cube width (mm)",8,24,0.5],["gap","Part gap (mm)",0.2,1,0.05]],
-    defaults:(level,size)=>({assembly:classes[level===3?4:level],surface:"Any",plans:"Any",
+    // The census gives strictly fewer first splits on the same four-copy
+    // target: 6–18, 4, 2, 1. The pair classes at the last two levels have
+    // eight and one optimal plans respectively. Custom boxes stay separate.
+    defaults:(level,size)=>({assembly:classes[Math.min(level,2)],surface:"Any",
+      plans:level===3?"Fewest":level===2?"Most":"Any",
       ...(level===3?{width:8,depth:8,height:5,count:10}:{width:5,depth:5,height:3,count:5}),
       pitch:[10,14,22][size],gap:0.4}),
     build(params,level,seed) {
@@ -395,6 +399,7 @@
           winText:"Make a solid "+target+" block with all six faces flat and no missing cells."};
       }
       return {...common,layout:{pieces,faces:shape.faces},planCount:answer.plans,
+        difficulty:{value:answer.options,unit:"first splits",metric:"Available openings"},
         secondary:[answer.cost===2?"Pair":"Single","group needed"],
         rules:"Fit four copies into a 4 × 4 × 2 block. Orient pieces freely before each join, then slide straight along one axis. Support groups by hand. First splits count ways to start taking this packing apart on a best plan. "+
           (answer.cost===2?"Every complete axial plan needs a pair against a pair.":"This packing can come apart one piece at a time.")+

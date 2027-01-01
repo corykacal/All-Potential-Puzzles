@@ -237,6 +237,7 @@ for (const level of [1,3]) {
   recoverBlocks(inventory("blocks",level,1,42));
   recoverDials(inventory("dials",level,1,42));
 }
-recoverBlocks(inventory("blocks",3,2,997,{count:12,width:10,depth:7,height:4},"specs"));
+recoverBlocks(inventory("blocks",3,1,42,{assembly:"Custom box"}));
+recoverBlocks(inventory("blocks",3,2,997,{assembly:"Custom box",count:12,width:10,depth:7,height:4},"specs"));
 recoverDials(inventory("dials",3,0,997,{discs:6,levels:13,pairs:1},"specs"));
 console.log("Shuffled Interlocks targets and Dials reset cues verified on exported geometry.");
