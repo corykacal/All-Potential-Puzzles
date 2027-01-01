@@ -175,6 +175,9 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 #extras button{font-size:12px;min-height:31px;padding:6px 10px}
 #wait{position:absolute;inset:0;display:grid;place-items:center;background:#eff5f9ef;color:var(--blue);font-weight:700;z-index:2;text-align:center;padding:20px}
 #walk{padding:11px 14px;background:var(--glass);border:1px solid;border-color:#a4b2be white white #a4b2be;margin-top:4px}
+
+#barDemo{display:flex;align-items:center;gap:7px;min-height:32px;cursor:pointer}
+#showBars{width:17px;height:17px;min-height:0;box-shadow:none;cursor:pointer}
 #walkControls{flex-wrap:wrap;margin-bottom:9px;gap:5px}
 #walkControls button{font-size:13px;min-height:33px}
 #walkControls #progress{font:700 14px/1.4 var(--mono);color:#1b4282;text-align:center;flex:1}
