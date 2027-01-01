@@ -1,0 +1,248 @@
+# One framework for testing mechanical puzzle models
+
+**What would convince us that two different machines pose the same puzzle?** Specify which experiments an outsider can perform and which answers must agree. A path, a winning strategy, a sequence of clicks and a bound on two kinds of effort can each give a different verdict.
+
+A concrete example is [Soundings](#soundings). Adding a route changes which travel limits a player can meet, even though it never changes the cheapest route at any linear price. Join enough identical copies and even that difference disappears. The [general replacement test](#the-single-extra-route-test) predicts when this will happen without examining arbitrarily long chains.
+
+This note develops the [atlas](atlas.md) and [model contract](model_contract.md). The proposals and proofs concern ideal mathematical devices. The cited fields supply precedents. No claim of priority, fabrication or measured performance is implied.
+
+## A world, an interface and a question
+
+Start with the least data an experiment actually needs. A *history* can include continuous motion, discrete events, attempted interventions and their outcomes. For every admissible history give the possible continuations, including who chooses what and when. Keep the initial alternatives, every feasible prefix and the maximal executions, including blocked attempts and failure to return control. Specify which infinite executions and limiting endpoints exist. Arbitrarily long feasible prefixes alone need not determine them.
+
+| Part | Data to declare | A small omission that changes the answer |
+|---|---|---|
+| World | Configurations $Q$, starts and feasible executions $\Gamma$. Include restrictions on simultaneous actions and compatible joins. | A tray admits a final fit but has no insertion path. A slider can be reached from two sides in different latch states. |
+| Interface | Typed interventions, outcomes, player observations $O$, housing events $w$ and any extra verification record $E$. Identify the party who controls each choice. | An analyst sees a mark inside the housing. Giving that mark to the player supplies information that can solve the puzzle. |
+| Mission | An evaluator $M$ on executions, with stopping, acceptance, failure, reset and resource rules. A register updated at events suffices in many cases. | A mark may have to be visited on the current passage even though the player remembers an earlier visit. |
+| Claim | Which starts, parameters, players, environments and experiments are quantified, in what order, with what cost or evidence. | A separate path for each hidden setting does not give a player one reliable plan. |
+
+A world may use a complete history as its state. Appending feasible fragments then represents any specified play process of this form. This is a modest universality statement about describing experiments. A useful small state requires proof that omitted history cannot affect the selected future tests. With deterministic commands, two histories with identical future reports, admissibility and verdicts for every suffix remain equivalent after any common next command. This follows by prefixing that command to each suffix. Their classes form a quotient. With nondeterminism the same argument concerns sets of residual records and may lose branching or control information.
+
+At a physical cut, two positions that look alike may differ in velocity, force, slack, stored energy, orientation, contact mode or a fixed hidden parameter. Include these in the join condition or retain the history. At a logical cut, keep any mission memory needed to continue. If a cost is charged for a change of direction, retain the previous direction. If a device returns to the same position with a wound tether, retain the winding or the embedding. Probability questions need measurable events and specified conditional laws. A set of possible runs discards their probabilities.
+
+This treatment draws on [Lynch, Segala and Vaandrager's hybrid input/output automata](https://groups.csail.mit.edu/tds/papers/Lynch/LSV-hybrid.pdf) and [LaValle's planning framework](https://lavalle.pl/planning/). The four rows are responsibilities. A single mathematical structure can carry several of them.
+
+## What a map has to prove
+
+A **projection** names what is retained. A **transfer** proves a consequence. An **equivalence** specifies a class of experiments for which both answers agree.
+
+For finite successful runs with additive nonnegative resources, let a map from $A$ to $B$ translate port records by a word homomorphism $f$ and resource vectors by a nonnegative matrix $D$. It suffices that for every successful $A$ run of record $w$ and cost $r$ there exists a successful $B$ run of record $f(w)$ with cost at most $Dr$ coordinatewise. This includes the terminal check. One may erase events if the erased events are irrelevant to the specified experiments. Units and event meanings belong in the declaration.
+
+- A map from a physical machine to a simpler reference gives a lower bound in the translated units. If the reference cannot succeed within $Db$, the machine cannot succeed within $b$.
+- A map from the reference to the machine supplies an existence bound in the other direction. For a particular upper bound it suffices to lift one reference witness. For a reusable module, retain required input and output conditions and prove compatibility at every join.
+- Two such maps compose with $f_2\circ f_1$ and $D_2D_1$ by choosing the two witnesses in succession. Nonnegativity preserves the resource inequality. Identity maps work. For agreement in common coordinates use both directions with the same record meanings and units, or prove that the round trips preserve the requested tests.
+
+A practical, stronger certificate relates states. Cover the starts. From **each** related landing, match every required source step with an executable target fragment ending in the relation. Check that each final landing permits completion. Quiet approaches, pauses and withdrawals must be physically allowed and charged. Induction gives a finite run transfer. A path may also be rearranged globally without any such stepwise match. [Lifting](lifting.md) develops local certificates and [Spindle](braid_family.md) illustrates a global one. In the [compliant bend example](barrier_models.md#where-serial-composition-fails), every visible position admits an internal shape, yet no motion joins the two end positions. For a finite cover by compact convex pieces, path-connected fibers along a polygonal route restore lifting if pauses and internal changes are free.
+
+For guarantees, fix the information available when a command is chosen. To implement a reference strategy, a sufficient condition supplies a causal decoder of observed history and a common implementable response to each prescribed command over **all** possible current worlds. Every concrete outcome must lead to a compatible reference outcome, with a consistent ongoing match. Include maximal failures and progress conditions so endless silent motion cannot stand in for a completed command. See [alternating refinement](https://www.cs.huji.ac.il/~ornak/publications/concur98.pdf) and [Calbert and colleagues on controller architecture](https://arxiv.org/abs/2410.06083).
+
+For one deterministic perfect-recall player against arbitrary outcomes, equality of complete maximal records can also suffice. Include public choices, observations and legal menus plus evaluator-only verdicts and costs. Filter by compatibility with the player's policy using only the public fields. The resulting sets of outcomes agree for every policy. Successful records alone omit losing branches. [Limits](universal_limits.md) gives counterexamples with hidden wear, delayed choices, unbounded histories and continuous sensing. Its sealed dials with pitches $12/29$ and $29/70$ both release after one press. The first distinguishing release trial takes 32 presses.
+
+## The smallest model for a declared workshop
+
+Suppose a workshop has typed parts, assembly operations and basic experiments. A housing is any allowed assembly expression with one slot left open, including the empty housing. Declare which other parts can be fixed around that slot. Include an incompatible fit as a distinct result, propagating it through larger assemblies. For the following argument the operations are total on complete part descriptions of the right types, including that failure result. Hidden choices can be stored as a set of possible executions.
+
+Call two parts interchangeable if **every** housing and basic experiment gives the same answer after either part is inserted. This is the coarsest equivalence that preserves the experiments and respects the operations. Indeed, enclosing a slot in one more operation gives another allowed housing, so interchangeability is preserved in each argument and thus in all arguments by successive substitution. Conversely any operation-compatible equivalence preserving the basic experiments preserves each enclosing experiment by induction. This is the context argument behind the [Myhill–Nerode theorem for trees](https://www.eecs.harvard.edu/shieber/Projects/Transducers/Papers/comon-tata.pdf#page=29).
+
+For a finite catalogue closed under finitely many operations, with finitely many tests and available parts as constants, start by grouping same-type descriptions with identical basic answers. Split groups whenever applying one operation with all other arguments fixed produces results in different groups. Save the operation and the earlier distinguishing experiment at every split. Each strict refinement increases the number of groups. At stability the quotient is exact for this workshop. The saved expressions are playable distinguishing experiments whenever the specified housing and test can be realized. A new clamp, a different view of a hidden port or a new test can separate old classes. Preserve the original models and the evidence for the quotient.
+
+## How much information does the experiment need?
+
+Use finite port words over a finite alphabet in this section. Fix internal success and the admissible starts. For a device $P$ let $S_P(w)$ be all attainable finite resource vectors on successful runs with word $w$. The **budget profile** is
+
+$$
+U_P(w)=\{b\in\mathbb R_{\ge0}^m:\exists r\in S_P(w),\ r\le b\}.
+$$
+
+**Exact test.** Two profiles agree precisely when every external finite-state word filter and every vector of upper limits give the same existential answer. The forward implication follows by taking a union over accepted words. Conversely, a differing budget at one word is exposed by a finite filter accepting just that word. The experiment must allow that word to be distinguished. An observer that hears only the final click can use only the projected profile.
+
+**Independent composition.** For successive independent modules, take the union over all permitted splits $w=uv$ of the sets $U_P(u)+U_R(v)$, where $+$ adds vectors pairwise. This is exact because each pair of witnesses can be joined and any unused allowance can be assigned to either module. For fully synchronized modules sharing exactly the same word, use $U_P(w)+U_R(w)$ if every pair with matching words can actually run together and the resources add. A common clock, narrow passage, repeated hidden setting or spring spanning the joint may violate that premise. Refine the interface before composing. These operations are related to [Censi's theory of monotone co-design](https://arxiv.org/abs/1512.08055).
+
+**Linear prices.** For fixed $w$ and each nonzero $\lambda\ge0$, take the infimum of $\lambda\cdot r$, with empty infimum $+\infty$. Equality for all these prices is exactly equality of the **closed convex hulls** of the two budget profiles. Linear infima survive upward closure, convexification and closure. If one hull contains a point $x$ outside the other nonempty hull, let $y$ be the nearest point of the other hull. The separating normal $y-x$ has nonnegative coordinates since $y$ may be increased in any coordinate while remaining in its hull. This price gives a strictly smaller value at $x$ than anywhere in that hull. An empty hull is distinguished by any positive price. This proof concerns infima. A strict clearance limit can admit costs approaching a value without ever reaching it. See [supported solutions in discrete optimization](https://arxiv.org/abs/2501.13842).
+
+**A constructive check.** For a finite state graph with nonnegative integer charges, a fixed integer budget and a finite mission register, add remaining-budget counters to the state and discard unaffordable edges. Close over unreported steps before and after each symbol. Paired reachable subsets give a search for a shortest word accepted by exactly one device. This checks one budget. For a single unfiltered reachability query with finite state and additive nonnegative charges, cycles between identical complete states can be excised, so simple witnesses suffice for the Pareto frontier. Both arguments require the stated finite memory. A hidden adversary changes the quantifiers. The [finite comparison tool](compare.md) implements record comparisons under fixed budgets, including the one- and two-stage Soundings examples.
+
+## Soundings
+
+Two travel counters record total horizontal and vertical movement through a chain of guided passages. Each stage of the chain has the same entrance and exit behavior. A housing hears one completion per stage. The player may choose the channel. Only the final aggregate travel limits matter.
+
+Choose integers $N\ge5$, $d\ge1$ and $k\ge1$. A **sparse** stage offers the indices $I=\{0,1,N-1,N\}$. A **full** stage additionally offers every intervening integer. For channel $i$ define
+
+$$
+(X_i,Y_i)=(1+2i,\ 1+2(N-i+d\,\mathbf 1_{i\notin I})).
+$$
+
+At $N=5,d=1$ the sparse costs are $(1,11),(3,9),(9,3),(11,1)$. The two additional costs are $(5,9)$ and $(7,7)$. The first is dominated. Only the full stage fits $(7,7)$. Yet two sparse stages already match every aggregate budget achievable by two full stages.
+
+**Theorem.** At every nonzero nonnegative linear price the two chains have exactly the same minimizing forward index sequences. For extra allowances $A,B\ge0$, every full chain route can be matched by a sparse route using at most $A$ more horizontal and $B$ more vertical travel exactly when
+
+$$
+N\le k+d+2+\lfloor A/2\rfloor+\lfloor B/2\rfloor .
+$$
+
+Hence with identical limits they agree on all aggregate budgets exactly when $k\ge N-d-2$. Choosing $d=1$ and $N=t+3$ makes the first agreement occur at any desired $t\ge2$.
+
+**Proof.** Without the extra vertical detour all channel costs lie on the line segment between the endpoint costs. Each additional choice is strictly worse than some endpoint when vertical travel has positive price. With only horizontal travel priced, index zero wins. Independent minimization proves the first assertion, including ties among sparse channels.
+
+A full sequence has index sum $T$ and uses $b$ additional channels, counted with multiplicity. Its cost is
+
+$$
+(k+2T,\ k+2(kN-T+db)).
+$$
+
+Each sparse index is $(N-1)e+f$ with $e,f$ independent bits. Thus the attainable sparse sums are the integer intervals
+
+$$
+S_k=\bigcup_{j=0}^{k}[j(N-1),j(N-1)+k]\cap\mathbb Z .
+$$
+
+Write $a=\lfloor A/2\rfloor$ and $c=\lfloor B/2\rfloor$. A matching sparse sum must lie in $[T-db-c,T+a]$. If $b=0$ use the same sequence. Otherwise the interval contains at least $d+c+a+1$ consecutive integers. It contains $T\in[0,kN]$, and both endpoints of $[0,kN]$ are sparse sums. The largest internal run of missing integers has length $\max(0,N-2-k)$. The stated inequality ensures a match.
+
+When the inequality fails take one extra channel $i=k+d+c+1$ and every other index zero. Then $2\le i\le N-2$ and the entire allowed interval $[k+1,k+d+c+1+a]$ lies strictly between $k$ and $N-1$. No sparse route fits. This also gives a concrete separating budget.
+
+**Physical interpretation.** In the plane $z=i$ guide a point along the successive planar vertices
+
+$$
+(0,0),\ (-i,0),\ (-i,1+N-i+\delta),\ (1,1+N-i+\delta),\ (1,1),
+\qquad \delta=d\,\mathbf1_{i\notin I}.
+$$
+
+Omit zero-length legs. Two shafts through the endpoints serve as selectors, with depth travel uncharged. Distinct channels meet only through the shafts. Horizontal and vertical total variations give the claimed costs. Chain isolated copies by exit-to-entrance transfers with fixed common charges subtracted from both budgets. Backtracking cannot improve either counter because each crossing still contains a complete channel passage. Count forward choices only. There are $4^k$ and $(N+1)^k$ such sequences even after aggregate budgets agree. Charging depth, monitoring intermediate travel limits, imposing wear, leaking index labels or allowing jumps between channels changes the model.
+
+The [two-deck route construction](realization.md) can realize the channel alternatives as parallel rows with assigned charges. The table of charges transfers. The literal travel of the ball on those decks requires a different calculation.
+
+**Reproduction.** A separate in-memory check formed repeated pairwise sums of actual channel costs and deleted dominated points after each addition. For $5\le N\le20$, $1\le d\le6$, $1\le k\le20$, the frontiers agreed in 1,324 of 1,920 cases and the explicit witness separated the other 596. For each case and $A=0,\ldots,7$, the least required $B$ matched the formula in all 15,360 comparisons. To reproduce that last step, for each full frontier point $(x,y)$ find the least sparse ordinate at abscissa at most $x+A$, subtract $y$ and maximize over all points and zero. These finite checks supplement the proof. They do not measure physical clearances. The [Lean account](budgets_lean.md) covers the integer slack law, linear prices with natural weights and general monotone threshold tests. For arbitrary nonnegative real allowances the floor formula still applies because coordinate differences are even integers.
+
+### How many future moves must the player see?
+
+The preceding match may depend on the entire future. Now an opponent feeds a length-$k$ full sequence to a player operating the sparse machine. Before committing sparse choice $j_t$, the player sees full indices through position $\min(k,t+h-1)$, where $1\le h\le k$. Thus $h=1$ sees the current input alone, and $h=k$ sees all inputs in advance. The player remembers every disclosure and earlier choice. The final sparse pair must be no larger than the full pair plus $(A,B)$ for **every** input. No final budget or other hint about the suffix is announced in advance.
+
+**Exact preview law.** Such a deterministic strategy exists precisely when
+
+$$
+\boxed{N\le h+d+2+a+c},\qquad a=\lfloor A/2\rfloor,\quad c=\lfloor B/2\rfloor .
+$$
+
+At $N=5,d=1,k=2$ and zero allowances, a first input 3 followed by 0 forces sparse indices $(1,1)$. Following 3 by 5 forces $(4,4)$. Complete aggregate budgets agree for these machines. A player who must react immediately cannot make the right first choice for both endings.
+
+**Necessity.** If the displayed inequality fails, withhold the final input and show only zeros up to that point. After $k-h$ commitments their sum $U$ must be at most $a$, since an all-zero continuation permits no larger sum. For $h=k$ there are no previous commitments and $U=0$. Choose the final input
+
+$$
+i=h+d+c+1+U.
+$$
+
+Failure of the bound ensures $2\le i\le N-2$. The $h$ remaining sparse choices must sum to a value in $[i-d-c-U,i+a-U]$, which lies strictly between $h$ and $N-1$. This contradicts the gap in $S_h$. For a fixed deterministic strategy the opponent can compute this bad word before play.
+
+**Sufficiency.** Keep a provisional plan for all $h$ visible but uncommitted places. Initially the aggregate result at length $h$ supplies it. With revealed full index sum $T$, number of extras $b$ and already committed sparse sum $U$, the plan's sum must belong to
+
+$$
+S_h\cap[T-db-c-U,T+a-U].
+$$
+
+Commit its first choice. If all inputs have been seen, finish the plan. Otherwise reveal the next input $i$ and update $T,b,U$. The remaining $h-1$ planned choices plus $i$ give a sum in $[0,hN]$ inside the updated interval. If $i$ is sparse this already works. Otherwise $b\ge1$ and the interval spans at least $d+a+c$ units. The gap bound for $S_h$ supplies a new sparse plan. Repeating this rule requires no access to later inputs.
+
+**A check independent of the interval argument.** Start a game with remaining allowances $(A,B)$. At a disclosure branch over all full inputs and add the chosen cost. At a commitment branch over sparse outputs and subtract the chosen cost. Take logical AND at disclosures, OR at commitments and test both remaining allowances for nonnegativity only after the last output. Memoize by the two counts and both balances. For $N=5,\ldots,10$, $d=1,\ldots,3$, $1\le h\le k\le6$ and $A,B$ independently zero or two, this agreed with the formula in all 1,512 games. Exactly 898 admitted a strategy.
+
+A physical game could expose a sliding window of an opponent's route card while a ratchet records each response. Increasing the preview by one has exactly the same effect on feasibility as granting two extra units on one counter, until the entire route is visible. The preview proof and small game check are separate from the formal proof of aggregate budgets.
+
+## The single extra route test
+
+How far does the Soundings effect generalize? Consider independent identical stages with one common completion event, free choice of any stage route and total upper budgets. Let $P$ be a nonempty **finite** set of cost vectors and $Q\supseteq P$ any extension, possibly infinite. Here $Q$ denotes route costs. Write $kP$ for sums of exactly $k$ independently selected elements, allowing repetition. All comparisons are componentwise in $\mathbb R_{\ge0}^m$.
+
+**Criterion.** The following statements are equivalent.
+
+1. For some positive $k$, every member of $kQ$ dominates a member of $kP$.
+2. This holds for every sufficiently large $k$.
+3. For each $p\in P$ there is a positive integer $n_p$ such that for **every** $q\in Q$, the sum $n_p p+q$ dominates a sum of $n_p+1$ elements of $P$.
+
+Condition 3 asks about one extra route in a stack otherwise made of a single repeated route. The repeat count must work uniformly over the extras. With finite $Q$ take the maximum count over individual successes, padding with copies of $p$.
+
+**Persistence.** If 1 holds, replace the first $k$ terms of a $(k+1)$-term sum by $k$ old choices at no greater cost. The last $k$ terms now consist of $k-1$ old choices and the remaining new one. All belong to $Q$, so replace those too. This proves 2 by induction. The empty stack would give no such conclusion. Condition 2 gives 3 by testing a sufficiently large stack with one extra route. The [formal persistence argument](../proofs/Interfaces.lean) works more generally for associative products with a compatible preorder.
+
+**Constructive converse.** Suppose 3 holds. Form
+
+$$
+h=1+\sum_{p\in P}(n_p-1),\qquad H=hP,\qquad L=|H|.
+$$
+
+Any $h$ old choices contain $n_p$ copies of some $p$. Thus for every $z\in H$ and $q\in Q$ we can produce $z'\in H$ and $u\in P$ with $z+q\ge z'+u$. Use condition 3 and separate one of the resulting old choices.
+
+Start at any $z_0\in H$. Feed any list of $L$ extra routes through this relation. Among the $L+1$ visited sums, two coincide. Add the inequalities between equal visits. The two endpoint sums cancel, so a nonempty block of extra routes can be replaced by equally many old routes without any additional resources. The starting sum was purely auxiliary.
+
+Now take any $k\ge h+L-1$. While an extra route remains, either at least $h$ old choices are available, allowing one direct replacement, or at least $L$ extras are available, allowing the repeated-sum replacement. Each step strictly reduces the number of extras. This proves 2 with an explicit, possibly loose, bound. The proof uses commutative addition, cancellation of an identical vector and the freedom to redistribute choices between stages.
+
+**Decision procedure for finite rational input.** For each pair $p,q$ seek nonnegative integer counts $c_u$ for $u\in P$ satisfying
+
+$$
+\sum_{u\in P} c_u(u-p)\le q-p.
+$$
+
+A solution is exactly a replacement with $\sum c_u$ output choices, padding by copies of $p$ to make at least two outputs if needed. These are finitely many integer linear feasibility tests after clearing denominators. Infeasibility for one pair proves that every positive stack length admits a distinguishing budget. Otherwise use the bounds above and compare frontiers to find the first equality. The bound can grow quickly. For infinite $Q$ this proof gives a criterion with a universal quantifier and requires separate evidence for it.
+
+**A permanent difference.** Let $P=\{(0,4),(4,0)\}$ and add $q=(2,3)$. Every nonzero nonnegative price still prefers an old route. For $p=(0,4)$, a stack with one $q$ has horizontal allowance two, forcing every old choice to be $p$. Its vertical travel exceeds the limit by one. Thus no length achieves agreement. Equal closed convex hulls can conceal a lasting mechanical distinction.
+
+### When a separate replacement for each route is insufficient
+
+If the old costs all have rational coordinates, pointwise replacements imply a uniform one even for infinitely many new choices. Scale $P$ to integers and scale every $q$ by the same factor. In condition 3 we may round each scaled $q$ down componentwise since every other term is integral. The set of rounded extras has finitely many minimal vectors by [Dickson's lemma](https://agag-jboehm.math.rptu.de/~boehm/lehre/20_CA/ca.pdf#page=54). Each rounded vector dominates a minimal one. Take the largest required repeat count over those minimal vectors, padding shorter replacements. Finding those minima from an arbitrary description of a continuum is a separate problem.
+
+Here is a counterexample with an irrational old cost from the [adversarial review](universal_limits.md). Put
+
+$$
+p_x=(x,4-x),\quad P=\{p_x:x\in\{0,1,\sqrt2,3,4\}\},\qquad
+q_j=(2+1/j,2+1/j),\quad j=2,3,\ldots.
+$$
+
+With just one additional type $q_j$, the first successful stack length is exactly
+
+$$
+K_j=1+\min\{\ell\ge1:\operatorname{dist}(\ell\sqrt2,\mathbb Z)\le1/j\}.
+$$
+
+To see this, two extras can always become $p_0,p_4$. One extra together with an integer-index old choice $0,1,3,4$ can respectively become the pairs $(1,1),(0,3),(1,4),(3,3)$ of old indices. This leaves only the case of one extra and $k-1$ copies of $p_{\sqrt2}$. A replacement using all irrational indices misses by $2-\sqrt2>1/2$. Keeping exactly $k-1$ irrational indices would require an integer old index within $1/j$ of two, which is absent. If $\ell\ge1$ of the old irrational indices are also exchanged, the $\ell+1$ new integer indices must sum to within $1/j$ of $2+\ell\sqrt2$. Every integer from zero to $4(\ell+1)$ can be formed because two copies of $\{0,1,3,4\}$ already sum to the full integer interval and the property persists. This gives the formula.
+
+Pigeonhole the fractional parts of $0,\sqrt2,\ldots,j\sqrt2$ into $j$ equal subintervals to obtain $K_j\le j+1$. Conversely, if $m$ is a qualifying nearest integer then $1\le|2\ell^2-m^2|\le(2\sqrt2\ell+1/j)/j$. Hence $K_j$ is unbounded. Every finite selection of extras passes the replacement test eventually, while adding all of them gives **no** common length. The extra costs deliberately approach an unavailable limiting choice.
+
+### A continuous setting with no common replacement length
+
+Use three travel counters. Give each earlier $p_x$ a zero third coordinate. Add an old setting $c=(2,2,1)$ and an adjustable setting
+
+$$
+q(t)=(2+t,2+t,1-t),\qquad 0\le t\le1/2.
+$$
+
+For $t=0$ the first agreement length is one. For a fixed positive $t$ added to the old choices it is exactly
+
+$$
+K(t)=1+\min\{\ell\ge1:\operatorname{dist}(\ell\sqrt2,\mathbb Z)\le t\}.
+$$
+
+The proof for $q_j$ applies with $t$ replacing $1/j$. A pair of extras, or one extra and $c$, can be replaced by $p_0,p_4$. In the difficult stack with one extra and only irrational old indices, the third allowance $1-t<1$ prohibits using $c$. All integer approximations from the two-axis example still work. Thus the first agreement length becomes arbitrarily large as the slider approaches zero and drops to one right at zero.
+
+This gives a **compact** extension with no uniform length. It can even be connected. For each old choice $p$, include both straight segments from $p$ to the coordinatewise maximum of $p,c$ and then to $c$. Each added point is dominated by $p$ or $c$. Every finite selection of settings still passes eventually. [The two-counter result](universal_limits.md#compact-route-families-with-two-costs) shows why the third coordinate matters for compact families with finitely many old choices.
+
+One geometric reading assigns a setting $r$ the three positive offsets $a_i=(1+r_i)/2$. From the origin move in order to $x=-a_1$, $y=-a_2$, $z=-a_3$, then successively to $x=1$, $y=1$, $z=1$, changing only the named coordinate at each step. Each axis travels $2+r_i$. The fixed two units cancel on equal-length stacks. A guide would have to lock the selected setting throughout the passage and prevent shortcuts between settings. The equality and limiting discontinuity use exact real travel. Finite measurement precision needs its own tolerance analysis.
+
+**Where the idea fits.** For nonnegative integer costs, encode a vector $v$ as the exponent of a monomial. A budget dominates a route exactly when its monomial is divisible by the route monomial. Products encode successive stages. Equality of all large powers is a classical subject of [Ratliff–Rush closure, surveyed by Heinzer, Johnston, Lantz and Shah](https://www.math.purdue.edu/~heinzer/preprints/colconf10.pdf). Their two-variable example already exhibits disappearance of a difference at length two. [Granville and Shakan](https://arxiv.org/abs/2003.04076) study eventual structure of iterated sumsets. The argument above spells out the replacement witnesses, a finite bound and the assumptions needed for real travel costs and arbitrary additional routes.
+
+## How to discover a puzzle with this framework
+
+1. Choose a pair of judgments to separate. Examples include a final fit versus an insertion, cheapest scalar route versus feasible resource limits, and a route one can see versus a route one can guarantee.
+2. Generate small models that agree on the first test. Search for a short counterexample to the second. Retain the witness, the quantified range and a separate verifier.
+3. Determine which operations preserve the difference. Try repetition, changes of scale, observation loss, intermediate resets, additional hands or simultaneous movement. A threshold where the result changes can itself be a puzzle rule.
+4. Construct distinct mechanisms realizing the useful record. Prove the desired lift and exclude unwanted shortcuts. Keep fabrication choices and measured tolerances in the realization record.
+
+| Research example | What survives | What requires another check |
+|---|---|---|
+| [False Twin](false_twin.md) and [packing](packing.md) | An assignment establishes a static fit. | Insertion order, swept space and removal are path questions. |
+| [Continuous Ferry](continuous_ferry.md) | For the specified translation model the minimum is $\min(11p+15q,13p+11q,15p+9q)$. | The formula by itself does not give the full budget profile. Rotations or new handling rules need separate proofs. |
+| [Last Light](sacrifice.md) | One common shortest height record admits $3^{(n-1)3^{n-2}}$ shortest index walks. | For $n\ge3$ the same two marks add zero beats when remembered across passages and $2\cdot3^{n-2}$ when cleared at each departure. |
+| [Route audit](connections.md#route-audit) | With $E=(n-1)3^{n-2}$, at most $t$ false replies and the specified access to a shortest route's log, identification costs $2E(t+1)+t$ adaptive tests or $2E(2t+1)$ preset. | Inspection of the stored past and live interrogation of a moving puzzle have different outcomes. |
+| [Passing Bay](partial_actions.md) | A timed record carried by legal paths admits a 24-beat solution with 42 exchanges. | Every solution minimizing exchanges uses 26 of them and takes 26 beats. Parallel motion must be represented explicitly. |
+| [Spindle](braid_family.md) | A six-bead display preserves attainable undirected edge multiplicities for the stated gated family by rearranging cycles, hence all symmetric additive edge costs. | A particular accepted trace can still carry a nonzero true record. Pricing the display's own transfers changes the objective. |
+| [Tagged probes](probes_lean.md) | Under the stated widening rule terminal relations can be reproduced across all tested devices at once. | The command can change. Elapsed cost and decoding untagged gestures need extra arguments. |
+| [Two-deck board](realization.md) | Every finite rooted reversible multigraph can be represented by a captive sphere with specified port crossings. | A directed table instead has a bounded-horizon scored construction. Reversibility alone cannot prohibit a physical reverse traversal. |
+| [Tactile mechanisms](tactile.md) and [hidden state](hidden_state.md) | Public histories can support a policy. | Physical belief alone can omit accumulated wear, past observations and control memory. |
+| [Folding](folding.md), [topology](topology.md) and [physics](physics.md) | Continuous geometry, embeddings and dynamic trajectories fit the same experimental description. | Exact finite quotients, clearance, stability, hand control and sampling completeness are separate claims. |
+
+There is a hard boundary. In the abstract [two-record construction](complexity.md), arbitrary unbounded cancellation records already allow an undecidable family of reachability questions. A universal description need not admit an exact universal solver. The practical output is a choice of tractable submodel, a falsifiable interface and evidence for the particular claim being transferred.

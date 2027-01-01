@@ -4,7 +4,7 @@ Pick one note. Each gives the assumptions behind its claims. For a narrower look
 
 ## Start here
 
-Read the [atlas](atlas.md) for the big picture. Each row below is a separate entry point. These are working papers, mathematical models and engineering proposals. Claims of physical performance need hardware tests.
+Read the [universal framework](universal.md) for the general model, [its limits](universal_limits.md) for counterexamples, or the [atlas](atlas.md) for a survey. Jump directly to the [family catalog](families.csv) or [connections across papers](connections.md). These are working papers, mathematical models and engineering proposals. Claims of physical performance need hardware tests.
 
 | Original investigation | Select a paper |
 |---|---|
