@@ -114,6 +114,7 @@ The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.m
 | How can we certify all-route equality for coupled sliders? | [Signed walls](signed_gates.md) admit a finite half-grid and a bounded table of arrival differences. | [Rounding proof](../proofs/SignedRounding.lean) · [Comparison proof](../proofs/ResidualTest.lean) <!-- claims signed_gates signed_grid residual_test residual_rank --> |
 | Do fixed rational openings admit a universal grid of optimal poses? | [Four trapezoids](poly_words.md) multiply the needed denominator by sixteen per lap at slope one half. | [LP tests](../lab/test_poly_words.py) <!-- claims poly_words poly_denominator --> |
 | How does estimating a price compare with achieving it on detents? | [Eight slots](infinite_detents.md) encode every bit of a route and separate bounded estimation error from linearly growing physical error. | [Experiments](../lab/test_infinite_detents.py) <!-- claims infinite_detents detent_memory detent_rate --> |
+| Can a single mechanism hide one choice at each odd length? | [One geometry](residual_counts.md) gives all assignments of the cheaper start while preserving every anonymous count. | [Replay](../lab/test_residual_counts.py) <!-- claims residual_counts hidden_assignment --> |
 
 ## What can we make with changing budgets?
 

@@ -171,6 +171,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which coupled gates still have a finite exact test? | [Signed walls](signed_gates.md) · [Comparison tool](../lab/signed_gates.py) |
 | Can four trapezoids force exact settings of ever finer precision? | [A nine-crossing trial](poly_words.md) · [Direct solver check](../lab/test_poly_words.py) |
 | Can the minimum bill alone encode an entire route? | [Eight slots](infinite_detents.md) · [Constructor and decoder](../lab/infinite_detents.py) |
+| How much can hidden crossing names conceal? | [A two-window challenge at 47](residual_counts.md) · [Count comparison](../lab/residual_counts.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
