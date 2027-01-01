@@ -13,6 +13,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'SlidingMaximum': ('Window.overlap', 'Window.later', 'Gauge.rise', 'Gauge.fall', 'Gauge.transfer',
+                       'Gauge.credits', 'Gauge.partition', 'Gauge.all_partitions', 'Gauge.total_variation', 'Gauge.finite',
+                       'advancing', 'sliding', 'initial', 'terminal', 'commute',
+                       'corridor', 'compose', 'sorted', 'projected', 'wider',
+                       'integer_tv', 'integer_projection'),
     'FlatLattice': ('eval_odd', 'eval_zero', 'eval_append', 'eval_plus', 'plus_cancel',
                     'sums_length', 'sums_vanish', 'separation', 'test_iff_covers', 'first_span',
                     'table_bound', 'span_bound', 'rank_bound', 'dual_exists', 'eval_coordinates',

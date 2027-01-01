@@ -96,6 +96,8 @@ The chosen times are ordered. If adjacent interior choices were reversed, both w
 
 The operators vary continuously in the function and in $a$, by the uniform norm and uniform continuity of each input. The same argument works for any continuously advancing pair of window endpoints with the required endpoint readings.
 
+[SlidingMaximum.lean](../proofs/SlidingMaximum.lean) proves a stronger bound. Both ends of each window can advance arbitrarily and the maxima need only be attained. No endpoint matching is needed. For every sampled output, `Gauge.partition` constructs an ordered input sample with one extra point whose variation dominates it. At each step it keeps the unused difference to a selected extremum as credit. `Gauge.total_variation` transfers a common upper bound for all input partitions to the output. For finite trailing windows, `wider` also shows that widening can only decrease variation. Continuity and application to the housing remain mathematical arguments.
+
 ## A deformation that needs no tight caps
 
 **First hold $x$ high across the slots.** Set $\alpha=2n+1,\ \beta=M-1$ and
@@ -163,4 +165,4 @@ This follows directly from the rectangular sections of $P$. It preserves the str
 
 Run **python -B lab/test_stable_diagrams.py**. The [rational code](../lab/test_stable_diagrams.py) builds convex cells by affine inequalities. It checks 64 weighted witness paths by clipping complete segments, exercises a height reversal and checks 6,561 pairs of short sequences at four window lengths. It compares threshold windows against actual chain lists on the square, two maps of circles and an empty diagram. It also clips a perturbed square witness at $\epsilon=1/10000$ and verifies strict meter slack. The moving-piece statement is analytic.
 
-The construction extends [weighted slots](face_meters.md) and [stable simplex skeletons](two_meter_sphere.md). The tests concern ideal geometry with boundary contact allowed. They give no physical trial, force model or Lean verification. To reduce the number of permanent limits, see [colored subdivisions](incidence_limits.md) and [graph switches](merger_slots.md).
+The construction extends [weighted slots](face_meters.md) and [stable simplex skeletons](two_meter_sphere.md). The tests concern ideal geometry with boundary contact allowed. No physical trial or force model has been supplied. The continuous geometric argument is outside the Lean checks. To reduce the number of permanent limits, see [colored subdivisions](incidence_limits.md) and [graph switches](merger_slots.md).
