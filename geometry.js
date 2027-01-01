@@ -93,8 +93,9 @@
     return loft([circle(foot),0],[circle(foot),base],[circle(stem),base],[circle(stem),height]);
   }
   function tray(width,depth,floor,rim,wall) {
-    const outer=rectangle(width+2*wall,depth+2*wall,wall+0.4);
-    const inner=rectangle(width,depth,0.4);
+    // A square inset 0.1 mm at either wall clears a 0.25 mm inside radius.
+    const outer=rectangle(width+2*wall,depth+2*wall,wall+0.25);
+    const inner=rectangle(width,depth,0.25);
     return loft([outer,0],[outer,floor+rim],[inner,floor+rim],[inner,floor]);
   }
   function domino(pitch,gap,base,post,rise) {
