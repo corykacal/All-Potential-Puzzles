@@ -6,7 +6,8 @@ const setup={
   toggles:["geometry","lettering","engrave","core","toggles"],
   posts:["geometry","reset","core","forms","breakwater"],
   roll:["geometry","core","roll"],
-  blackout:["geometry","core","blackout-mesh","blackout"]
+  blackout:["geometry","core","blackout-mesh","blackout"],
+  tilt:["geometry","core","tilt-mesh","tilt"]
 };
 if (single && !Object.hasOwn(setup,single)) throw Error("Unknown stand-alone icon");
 const sheet=["geometry","reset","core","ferry","corners","grips","gates",

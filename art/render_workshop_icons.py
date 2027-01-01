@@ -3,7 +3,7 @@
 From the repository root, with Node on PATH and Blender 5.2:
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
 Append -- --sheet-only to leave the existing favicon untouched.
-Append -- --model NAME to render one presentation PNG (comb, toggles, posts, roll, blackout).
+Append -- --model NAME to render one presentation PNG (comb, toggles, posts, roll, blackout, tilt).
 """
 import json
 import math
@@ -134,7 +134,7 @@ ANGLES = [
 SINGLES = {
     "comb": (.36, -.69), "toggles": (-.34, -.65),
     "posts": (-.31, -.71), "roll": (.46, -.79),
-    "blackout": (-.26, -.82),
+    "blackout": (-.26, -.82), "tilt": (.29, -.60),
 }
 PAINT = {
     "#eeaa3d": "#ffbd04", "#528fb5": "#1145e4", "#2a9b8c": "#00d6b6",
@@ -173,6 +173,20 @@ def paint_roll(mesh, die):
             face.material_index = 1
 
 
+def paint_tilt(mesh):
+    # Separate the raised maze walls and recessed goal rings from the lanes.
+    # Read the two extreme upward planes directly from the printed tray.
+    planes = [face.center.z for face in mesh.polygons if face.normal.z > .9999]
+    ring, rim = min(planes), max(planes)
+    mesh.materials.append(lacquer("#00c9cb"))
+    mesh.materials.append(material("#ffca3b", .13, .34))
+    for face in mesh.polygons:
+        if face.normal.z > .9999 and abs(face.center.z - rim) < .001:
+            face.material_index = 1
+        elif any(abs(mesh.vertices[k].co.z - ring) < .001 for k in face.vertices):
+            face.material_index = 2
+
+
 def miniature(model):
     family = model["id"]
     if family == "comb":
@@ -186,7 +200,7 @@ def miniature(model):
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
         paint = PAINT.get(part["color"].lower(), part["color"])
-        if family in ("comb", "posts", "roll", "blackout"):
+        if family in ("comb", "posts", "roll", "blackout", "tilt"):
             if family == "blackout":
                 # Bright top layer against a deep blue backing makes the
                 # individual cutouts readable at the toolbar's small scale.
@@ -194,6 +208,8 @@ def miniature(model):
             if family == "comb" and i == lifted:
                 obj.location.z += 41
             mesh.materials.append(lacquer(paint))
+            if family == "tilt" and i == 0:
+                paint_tilt(mesh)
             if family == "roll":
                 paint_roll(mesh, die=i == 1)
             if family == "comb" and i:
