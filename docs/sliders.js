@@ -134,6 +134,25 @@
     }
     return G.loft(...rings);
   }
+  function replay(parts,bars,start,path,pitch,startText) {
+    const frames=[{caption:startText,parts}], positions=start.slice();
+    path.forEach(([letter,direction],step)=>{
+      const i=letter.charCodeAt(0)-65;
+      const [axis,lane,length]=bars[i], vertical=axis==="y";
+      const shift=direction==="right" || direction==="down"?1:-1;
+      positions[i]+=shift;
+      // The tray occupies index zero. Reuse all geometry and every stationary
+      // part, replacing just the moved bar's centre in this frame.
+      const next=frames[step].parts.slice(), bar=next[i+1], center=bar.center.slice();
+      center[vertical?1:0]+=shift*pitch*(vertical?-1:1);
+      next[i+1]={...bar,center};
+      const span=(positions[i]+1)+"–"+(positions[i]+length);
+      const location=vertical?"column "+(lane+1)+", rows "+span:"row "+(lane+1)+", columns "+span;
+      const finish=step===path.length-1?" Solved! A is at the three notches.":"";
+      frames.push({caption:"Slide "+letter+" "+direction+" one square to "+location+"."+finish,parts:next});
+    });
+    return frames;
+  }
   engines.sliders={
     title:"Sliders", subtitle:"Clear a lane", solve,
     fields:[["side","Board side (cells)",4,6],["count","Total bars",3,13],
@@ -156,7 +175,10 @@
       });
       const from="row "+(row+1)+", columns "+(start[0]+1)+" and "+(start[0]+2);
       const to="row "+(row+1)+", columns "+(n-1)+" and "+n;
+      const startText="Face the three notches to the right and count from 1 at the top left. Place the grip bar A in "+from+" and match the remaining bars to the diagram.";
+      const winText="Win when the grip bar A rests inside the tray at the three right-hand notches in "+to+". Other bars may finish anywhere.";
       return {parts,layout:{side:n,bars:bars.map(b=>b.slice()),start:start.slice()},path:path.map(a=>a.slice()),
+        startText,winText,walkthrough:replay(parts,bars,start,path,p,startText),
         metric:[path.length,"slides"],secondary:[bars.length,"bars"],
         rules:"Turn the tray so the three notches are on the right. Count from 1 at the top left. Place A, the bar with a raised grip, in "+from+". Match the other bars to Start, one bar per letter. Slide one bar one square along its length each turn. No lifting, turning or changing lanes. Win when A reaches the three notches in "+to+". Keep A inside the tray. Other bars may finish anywhere.",
         diagrams:[diagram(n,bars,start),diagram(n,[bars[0]],[n-2])],
