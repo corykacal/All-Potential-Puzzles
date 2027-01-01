@@ -13,6 +13,16 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FullPeriod': ('det_repeat', 'det_phase', 'values_distinct', 'values_mem', 'shorter',
+                   'common_phase', 'psi_step', 'rs', 'from_top', 'R_mul', 'S_mul', 'S_inv',
+                   'R_inv', 'R_one', 'S_one', 'inv_one', 'Full.available', 'Full.column',
+                   'Full.diagonal', 'Full.fg', 'Full.gf', 'Full.same', 'Full.image_iff',
+                   'Full.sr_mem', 'Full.normalizes', 'Full.preserved', 'Full.coincide',
+                   'Full.central', 'Full.central_image', 'Full.comm_mem', 'Full.class_two',
+                   'prod_append', 'prod_perm', 'prod_inverse', 'prod_square',
+                   'segment_append', 'segment_values', 'grad_det', 'grad_add',
+                   'segment_cancel', 'enumerate', 'segment_period', 'no_full_invariant',
+                   'strict_bound', 'noncentral_bound', 'invariant_bound'),
     'SignedReturn': ('forward', 'residual', 'reached', 'undo_depth', 'positive_seat',
                      'red_goes_green', 'return_needed', 'thin', 'count', 'split_size',
                      'slot_size', 'copies_le', 'lower', 'rotate_inj', 'branches',
@@ -516,7 +526,9 @@ def check(lean, module, claims):
         source = (ROOT / 'proofs' / 'ShiftReadout.lean').read_bytes() + b'\n' + source
     if module in ('ShiftReadout', 'CentralPairs'):
         source = (ROOT / 'proofs' / 'GraphReadout.lean').read_bytes() + b'\n' + source
-    if module in ('SinglePeriod', 'OrbitConjugacy', 'ProbeInversion', 'TriangleWords', 'OppositeScans', 'PassSteps'):
+    if module == 'FullPeriod':
+        source = (ROOT / 'proofs' / 'SinglePeriod.lean').read_bytes() + b'\n' + source
+    if module in ('FullPeriod', 'SinglePeriod', 'OrbitConjugacy', 'ProbeInversion', 'TriangleWords', 'OppositeScans', 'PassSteps'):
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'CosetRefinement':
         source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source
