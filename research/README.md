@@ -78,6 +78,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How far must the sliders actually move? | [Shortest motion and a torus of solutions](face_length.md) · [Contact tests](../lab/test_face_length.py) |
 | Can two timing-matched puzzles ask for different numbers of swaps? | [Sharp rerouting costs](face_reroute.md) · [Tests](../lab/test_face_reroute.py) |
 | Can one machine realize an independent space of solutions for each pair of goals? | [Simultaneous realization theorem](face_atlas.md) · [Generator](../lab/face_atlas.py) · [Tests](../lab/test_face_atlas.py) |
+| How much topology can identical seven-switch observations hide? | [Exhaustive census and four questions](face_twin_census.md) · [Checks](../lab/test_face_twin_census.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
