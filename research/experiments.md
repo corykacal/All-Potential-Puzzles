@@ -107,6 +107,7 @@ Run the following commands from the root with Python 3.10 or newer. Each prints 
 | [Can one dial reveal both budgets?](meter_probes.md) | `python -B lab/meter_probes.py 32` | Thirteen readings recover (69, 5) and (7, 7). |
 
 The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.md#evidence) and [two-opening inverse](rail_pairs.md#what-lean-checks) explain exactly where the formal checks end. The network deformation, tilted walls and general inverse results use mathematical proofs. A remaining question is whether exact equivalence for all named returns is decidable from two explicit rational polygonal gates. The [query obstruction](long_returns.md#a-sharp-bound-when-the-tilt-is-known) only rules out a procedure with access to trial costs alone.
+| Can a single meter force half steps at an integral gate? | [Offset](half_detent.md) requires 10 with continuous sliders and 11 with whole detents. The ratio can grow arbitrarily with more handles and visits. | [Grid and LP checks](../lab/test_half_detent.py) <!-- claims half_detent detent_gap --> |
 
 ## What can we make with changing budgets?
 
