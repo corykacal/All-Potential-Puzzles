@@ -2274,13 +2274,220 @@ theorem square_prices :
 
 end Square
 
+section Switch
+
+variable {V C I : Type}
+
+/-- The moves of a machine with a hidden switch. A pose is a point of the fine space and
+the position of the switch. The move `none` throws the switch. Every other move is a fine
+step and leaves the switch alone. -/
+def switchGo (K : Rules V C I) :
+    Option (Move V C I) → Pt V I × Bool → Pt V I × Bool → Prop
+  | none, p, q => q = (p.1, !p.2)
+  | some s, p, q => FineGo K s p.1 q.1 ∧ q.2 = p.2
+
+theorem switch_walk {K : Rules V C I} {x y : Pt V I} {g : List (Move V C I)}
+    (h : Walk K.fine.go x g y) (b : Bool) :
+    Walk (switchGo K) (x, b) (g.map some) (y, b) := by
+  induction h with
+  | nil => exact .nil _
+  | cons hs _ ih => exact .cons (q := (_, b)) ⟨hs, rfl⟩ ih
+
+/-- The play space of this machine. Its filled loops are those of the fine space, for both
+positions of the switch, and the squares "throw the switch, take a step, throw the switch,
+take the step back". -/
+def switchBody (K : Rules V C I) : Space (Pt V I × Bool) (Option (Move V C I)) where
+  go := switchGo K
+  inv := Option.map Move.inv
+  fill p d := (∃ e, FineFill K p.1 e ∧ d = e.map some) ∨
+    (∃ s y, FineGo K s p.1 y ∧ d = [none, some s, none, some s.inv])
+  det := by
+    intro m p q t h k
+    cases m with
+    | none => exact Eq.trans h (Eq.symm k)
+    | some s => exact Prod.ext (K.fine.det h.1 k.1) (h.2.trans k.2.symm)
+  back := by
+    intro m p q h
+    cases m with
+    | none =>
+      rcases p with ⟨x, b⟩
+      cases h
+      cases b <;> rfl
+    | some s => exact ⟨K.fine.back h.1, h.2.symm⟩
+  invol := by
+    intro m
+    cases m with
+    | none => rfl
+    | some s => exact congrArg some (K.fine.invol s)
+  closed := by
+    rintro ⟨x, b⟩ d (⟨e, he, rfl⟩ | ⟨s, y, hs, rfl⟩)
+    · exact switch_walk (K.fine.closed he) b
+    · exact .cons (q := (x, !b)) rfl (.cons (q := (y, !b)) ⟨hs, rfl⟩
+        (.cons (q := (y, b)) (by cases b <;> rfl) (.one ⟨K.fine.back hs, rfl⟩)))
+
+/-- The machine with a hidden switch. It can be built over every set of rules. -/
+def switchMachine (K : Rules V C I) : Machine K (Pt V I × Bool) (Option (Move V C I)) where
+  body := switchBody K
+  spot := Prod.fst
+  read := id
+  read_move := by intro m p q s h e; cases e; exact h.1
+  read_stay := by intro m p q h e; cases e; exact (congrArg Prod.fst h).symm
+  read_back := fun _ => rfl
+  seat x := (x, false)
+  seat_spot := fun _ => rfl
+  lift s := [some s]
+  lift_walk := fun h => .one ⟨h, rfl⟩
+  lift_read := fun _ => rfl
+  home p := if p.2 then [none] else []
+  home_walk := by
+    rintro ⟨x, _ | _⟩
+    · exact .nil _
+    · exact .one rfl
+  home_read := by rintro ⟨x, _ | _⟩ <;> rfl
+
+theorem switch_carry (K : Rules V C I) (g : List (Move V C I)) :
+    (switchMachine K).carry g = g.map some := by
+  induction g with
+  | nil => rfl
+  | cons s g ih => show [some s] ++ _ = _; rw [ih]; rfl
+
+theorem switch_reading (K : Rules V C I) (g : List (Move V C I)) :
+    (switchMachine K).reading (g.map some) = g := by
+  induction g with
+  | nil => rfl
+  | cons s g ih =>
+    show List.filterMap id (some s :: g.map some) = _
+    exact (List.filterMap_cons_some (f := id) (a := some s) (b := s) rfl).trans (congrArg _ ih)
+
+/-- All demands on a machine, also the extra ones, can be met for every set of rules. -/
+theorem switch_fibred (K : Rules V C I) : (switchMachine K).Fibred where
+  fill_read := by
+    rintro p d (⟨e, he, rfl⟩ | ⟨s, y, hs, rfl⟩)
+    · rw [switch_reading]
+      exact Deform.filled (X := K.fine) he
+    · exact Deform.pair (X := K.fine) hs []
+  fill_carry := by
+    intro x d hd
+    rw [switch_carry]
+    exact Deform.filled (X := switchBody K) (.inl ⟨d, hd, rfl⟩)
+  pair_carry := by
+    intro s x y hs
+    exact Deform.pair (X := switchBody K) (p := (x, false)) (q := (y, false))
+      (s := some s) ⟨hs, rfl⟩ []
+  square := by
+    rintro m ⟨x, b⟩ ⟨y, c⟩ h
+    cases m with
+    | none =>
+      cases h
+      cases b with
+      | false =>
+        exact Deform.pair (X := switchBody K) (p := (x, false)) (q := (x, true))
+          (s := none) rfl []
+      | true => exact .refl _
+    | some s =>
+      obtain ⟨hs, hb⟩ := h
+      cases hb
+      cases b with
+      | false => exact .refl _
+      | true =>
+        have hs' : FineGo K s x y := hs
+        exact (Deform.square (X := switchBody K) (p := (x, true)) (q := (x, false))
+          (q' := (y, false)) (p' := (y, true)) (s := none) (u := some s) (s' := none)
+          (u' := some s) (c := []) rfl ⟨hs', rfl⟩ rfl ⟨hs', rfl⟩
+          (.inr ⟨s, y, hs', rfl⟩) (.refl _)).symm
+
+end Switch
+
+section Loose
+
+/-- One state, no commands and no cells. -/
+def restRules : Rules Unit Empty Empty where
+  step l _ := l.1.elim
+  undo := by rintro ⟨c, _⟩; exact c.elim
+  word i := i.elim
+  word_pos i := i.elim
+  cell i _ := i.elim
+  closed := by intro i; exact i.elim
+  height i := i.elim
+  height_pos i := i.elim
+  cap i := i.elim
+
+/-- A machine with one pose and one move. The move is a loop that is not noticed and not
+filled, for example a loose wheel that can be turned around. -/
+def looseMachine : Machine restRules Unit Unit where
+  body :=
+    { go := fun _ _ _ => True
+      inv := id
+      fill := fun _ _ => False
+      det := fun _ _ => rfl
+      back := fun _ => trivial
+      invol := fun _ => rfl
+      closed := fun h => h.elim }
+  spot _ := .state ()
+  read _ := none
+  read_move := by intro _ _ _ _ _ e; cases e
+  read_stay := fun _ _ => rfl
+  read_back := fun _ => rfl
+  seat _ := ()
+  seat_spot := by
+    intro x h
+    cases h with
+    | state => rfl
+    | @ring i => exact i.elim
+    | @apex i => exact i.elim
+  lift _ := []
+  lift_walk := fun _ => .nil _
+  lift_read := by
+    intro s x y h
+    cases h with
+    | @edge c => exact c.elim
+    | @edgeBack c => exact c.elim
+    | @up i => exact i.elim
+    | @down i => exact i.elim
+    | @turn i => exact i.elim
+    | @unturn i => exact i.elim
+    | @rise i => exact i.elim
+    | @fall i => exact i.elim
+  home _ := []
+  home_walk := fun _ => .nil _
+  home_read := fun _ => rfl
+
+theorem loose_parity {g h : List Unit} (e : Deform looseMachine.body () g h) :
+    g.length % 2 = h.length % 2 := by
+  induction e with
+  | near n =>
+    cases n with
+    | pair b _ _ => simp only [List.length_append, List.length_cons]; omega
+    | fill b _ hd => exact hd.elim
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+/-- The extra demands are really needed when the classes of the machine itself are wanted.
+This machine meets all other demands. Its two plays "turn once" and "do nothing" have the
+same reading, the same word and the same price. They cannot be deformed into each other. -/
+theorem loose_plays :
+    Walk looseMachine.body.go () [()] () ∧ Walk looseMachine.body.go () [] () ∧
+      looseMachine.reading [()] = looseMachine.reading [] ∧
+      looseMachine.word [()] = looseMachine.word [] ∧
+      looseMachine.price [()] = looseMachine.price [] ∧
+      ¬ Deform looseMachine.body () [()] [] ∧ ¬ looseMachine.Fibred := by
+  have h : ¬ Deform looseMachine.body () [()] [] := by
+    intro e
+    have := loose_parity e
+    revert this
+    decide
+  have w : Walk looseMachine.body.go () [()] () := .one trivial
+  refine ⟨w, .nil _, rfl, rfl, rfl, h, ?_⟩
+  intro F
+  exact h ((F.play_iff w (.nil _)).2 (.refl _))
+
+end Loose
+
 /-
 PLAN
 (Parts a to e and the machine layer are proved above.)
 8. Examples and limits, still to do.
-   * A machine with a hidden switch over every set of rules. It has all the laws,
-     also the extra ones.
-   * A machine with a hidden loose loop. It has the basic laws but not the extra ones.
    * The height condition is exact: a closed line of m states with one filled cell.
 -/
 
