@@ -24,10 +24,15 @@
     const rays=[];
     for (let i=0;i<2*sides;i++) {
       if (!(i%2) && (4*i)%(2*sides)!==sides) continue;
-      const a=i*Math.PI/sides;
-      const u=Math.cos(a), v=Math.sin(a);
+      // Reflect one octant exactly. Independent trig calls can put two
+      // copies of the same vertex on opposite sides of a rounding tie.
+      const step=i%(sides/2), octant=Math.min(step,sides/2-step);
+      const a=octant*Math.PI/sides, dominant=Math.cos(a);
+      const minor=4*octant===sides?dominant:Math.sin(a);
+      let [u,v]=4*step<=sides?[dominant,minor]:[minor,dominant];
+      for (let quarter=Math.floor(2*i/sides);quarter>0;quarter--) [u,v]=[-v,u];
       const norm=i%2?Math.cos(Math.PI/sides):1;
-      rays.push({u,v,norm,dominant:Math.max(Math.abs(u),Math.abs(v))});
+      rays.push({u,v,norm,dominant});
     }
     return rays;
   }
@@ -49,9 +54,9 @@
       const cap=joined || seam?half:end;
       function point(h,u=0,w=0) {
         const p=cell.map(x=>x*pitch);
-        p[k]+=sign*h;
-        p[(k+1)%3]+=u;
-        p[(k+2)%3]+=w;
+        p[k]+=sign*round(h);
+        p[(k+1)%3]+=Math.sign(u)*round(Math.abs(u));
+        p[(k+2)%3]+=Math.sign(w)*round(Math.abs(w));
         return vertex(p.map(round));
       }
       function ring(height,extent) {
