@@ -4,6 +4,10 @@
 
 **[Launch Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** to design a Ferry, Sliders, Dials, Breakwater or Interlocks puzzle. In **Basic**, choose a difficulty and size, then try a new seed. In **Expert**, change the mechanism and print clearances. Rotate the model, separate the pieces or inspect the print plate before saving **STL** or **3MF** files. Everything runs in your browser. [View the MIT-licensed source](docs).
 
+**[Download the offline Research Kit](https://github.com/corykacal/All-Potential-Puzzles/raw/refs/heads/main/downloads/Puzzle-Research-Kit.zip)** for five experiments. Extract the ZIP and open `Puzzle Research Kit.html`. Turn a graph into a two-level ball maze, find a hidden rule, switch the same pin puzzle between discs and cards, change the proportions of a sliding tray or make four faceted pieces. Save a recipe to reproduce the design, or download a kit with separate print plates, parts, instructions and a solution. [See how the engines work](maker/CONTRACT.md).
+
+**[Explore the research](research/README.md)** or [contribute a result](CONTRIBUTING.md). The [family catalog](research/families.csv) connects claims to tests, proofs and open questions. The [comparison tool](research/compare.md) finds the shortest record on which two finite mechanisms disagree.
+
 The solver checks each challenge under its stated rules. These are digital prototypes. Check fit and supports in your slicer before printing.
 
 **Can a computer invent a mechanical puzzle, prove how it works, and give you the parts to print?**
