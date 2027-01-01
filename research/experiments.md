@@ -210,6 +210,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a whole diagram survive changes in every limit? | [Sliding maxima](stable_diagrams.md) allow arbitrary reversals with open margins for all the comparisons. | [Cells and budgets](../lab/test_stable_diagrams.py) <!-- claims stable_diagrams window_variation stable_piece --> |
 | Does the gap over rank grow? | [Disjoint subdivisions](flat_prior.md) give an improved homology obstruction and place the graph criterion in prior work. | [Original order argument](flat_orders.md) <!-- claims flat_prior flat_blocks --> |
 | Can Lean derive the basis as well? | [The rank criterion](flat_orders.md#what-lean-checks) now starts with the original columns. | [Binary lattice proof](../proofs/FlatLattice.lean) <!-- claims flat_lattice --> |
+| Does the reading count have to grow with the graph? | [Two subdivisions](incidence_limits.md) give a bound depending only on dimension with open tolerance. | [Incidence checks](../lab/test_incidence_limits.py) <!-- claims incidence_limits incidence_single --> |
 
 ## What can we make with changing budgets?
 
