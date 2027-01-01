@@ -271,4 +271,110 @@ theorem standard (cap : Capped G W) (H : Nat) (x : S) (c : Nat) :
       (toDirected ((base_iff H W (base H W)).mp (Nat.le_refl _)) p) = p) :=
   bijection cap ((base_iff H W (base H W)).mp (Nat.le_refl _)) x c
 
+namespace Obstruction
+
+inductive Node where
+  | start | sink | remote | goal
+
+inductive Edge where
+  | intoSink | across | finish | loop
+
+def graph (W : Nat) : Graph Node Edge where
+  src
+    | .intoSink => .start
+    | .across | .finish | .loop => .remote
+  dst
+    | .intoSink | .across => .sink
+    | .finish => .goal
+    | .loop => .remote
+  weight
+    | .loop => W
+    | _ => 0
+  goal x := x = .goal
+
+theorem max_weight (W : Nat) :
+    Capped (graph W) W ∧ (graph W).weight .loop = W := by
+  refine ⟨?_, rfl⟩
+  intro e _
+  cases e <;> simp [graph]
+
+theorem impossible {x : Node} {es : List Edge} (h : Hit (graph W) x es) :
+    x ≠ .sink ∧ x ≠ .start := by
+  induction h with
+  | @stop y g =>
+    change y = Node.goal at g
+    subst y
+    simp
+  | take e _ _ ih =>
+    cases e <;> simp [graph] at ih ⊢
+
+/-- Horizon n+1. The second row runs from the sink back to the remote
+station. The remote self-loop attains the weight bound but is never used. -/
+def detour (n : Nat) : List (Dart Node Edge) :=
+  .up 0 (.arc .intoSink) :: .down 0 (.arc .across) ::
+  .up 0 (.arc .finish) :: pads .goal 1 n
+
+theorem permitted (W n : Nat) :
+    Walk (graph W) (n+1) 0 .start (detour n) := by
+  have span : 0 < n+1 := Nat.zero_lt_succ _
+  have unsealed : ¬ (graph W).goal .remote := by simp [graph]
+  refine Walk.up span (Link.arc (G := graph W) Edge.intoSink (by simp [graph])) ?_
+  refine Walk.down span (fun _ => by simp [graph]) (Link.arc (G := graph W) Edge.across unsealed) ?_
+  exact Walk.up span (Link.arc (G := graph W) Edge.finish unsealed)
+    (pad_walk (G := graph W) (x := Node.goal) rfl n (by omega))
+
+theorem priced (W K n : Nat) :
+    price (graph W) K (detour n) = (n+1+2)*K := by
+  simp only [detour, price, load, price_pads, Nat.succ_mul]
+  change K + 0 + (K + 0 + (K + 0 + n*K)) = _
+  omega
+
+theorem false_positive (n : Nat) (small : 2*K ≤ (n+1)*W) :
+    Qualifies (graph W) (n+1) K W .start (detour n) ∧
+    (∀ es, ¬ Hit (graph W) .start es) := by
+  refine ⟨⟨permitted W n, ?_⟩, fun _ h => (impossible h).2 rfl⟩
+  rw [priced, Nat.add_mul, Nat.mul_add]
+  omega
+
+end Obstruction
+
+/-- Uniform sharpness for every positive horizon. Even preserving the
+yes/no answer on all finite graphs needs at least this base. -/
+theorem sharp (positive : 0 < H) (small : K < base H W) :
+    Capped (Obstruction.graph W) W ∧
+    (∃ t, Qualifies (Obstruction.graph W) H K W .start t) ∧
+    (∀ es, ¬ Hit (Obstruction.graph W) .start es) := by
+  have low : 2*K ≤ H*W := by
+    have threshold := base_iff H W K
+    omega
+  cases H with
+  | zero => omega
+  | succ n =>
+    have bad := Obstruction.false_positive n low
+    exact ⟨(Obstruction.max_weight W).1, ⟨_, bad.1⟩, bad.2⟩
+
+/-- The same threshold is necessary and sufficient even for the weaker
+question of existence, quantified over all input graphs. -/
+theorem universal (positive : 0 < H) :
+    (∀ {S E : Type} (G : Graph S E) (x : S), Capped G W →
+      ((∃ es, Bounded G H x es) ↔ ∃ t, Qualifies G H K W x t)) ↔
+    base H W ≤ K := by
+  constructor
+  · intro all
+    cases Nat.lt_or_ge K (base H W) with
+    | inr ge => exact ge
+    | inl small =>
+      obtain ⟨cap, yes, no⟩ := sharp positive small
+      obtain ⟨es, hit, _⟩ := (all _ _ cap).mpr yes
+      exact False.elim (no es hit)
+  · intro big S E G x cap
+    have gap := (base_iff H W K).mp big
+    constructor
+    · intro someHit
+      obtain ⟨es, h⟩ := someHit
+      exact ⟨_, (lift cap h K).1⟩
+    · intro someWalk
+      obtain ⟨t, h⟩ := someWalk
+      exact ⟨_, (recover gap h).1⟩
+
 end Layers
