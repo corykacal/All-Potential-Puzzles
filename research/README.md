@@ -247,6 +247,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much space can knowing the starting pad save? | [Four tilts at optimal volume and three with a phase bit on bipartite graphs](tilt_gap.md) |
 | Can every directed move use three tilts at optimal volume? | [A sharp three-tilt construction and a five-pad lower bound](tilt_three.md) |
 | Can a finite sphere really turn at the stops of the lattice maze? | [A solid geometry theorem with nominal CAD source](tilt_solid.md) |
+| Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) |
 | Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
 | Can one bounded control create an undecidable safety boundary? | [A scalar shift register](viability_prior.md) |
