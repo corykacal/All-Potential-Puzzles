@@ -180,6 +180,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What if the point has a three-dimensional room to move? | [A solid with connected interior](solid_surface.md) realizes every sphere with three axis limits. | [Constructor and checks](../lab/test_solid_surface.py) <!-- claims solid_surface solid_sphere --> |
 | What if the moving token also has thickness? | [Six extremal tips](probe_tips.md) recover exactly the target center space. | [Expanded hulls](../lab/probe_tips.py) · [Checks](../lab/test_probe_tips.py) <!-- claims probe_tips --> |
 | When do two extremities suffice to detect every illegal move? | [Order convexity](opposite_tips.md) is necessary and sufficient at all scales for a box expansion. | [Checks](../lab/test_opposite_tips.py) <!-- claims opposite_tips --> |
+| Will the sphere survive changes to the two budgets? | [A stable interval](two_meter_sphere.md) and a sharp height cutoff for the moving box. | [Checks](../lab/test_two_meter_sphere.py) <!-- claims two_meter_sphere two_meter_box --> |
 
 ## What can we make with changing budgets?
 

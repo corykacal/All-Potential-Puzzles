@@ -232,6 +232,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Do the high-dimensional holes survive solid channels? | [Three axis readings in a 3-ball](solid_surface.md) |
 | Does a positive-volume moving piece preserve the whole motion space? | [The six-tip test](probe_tips.md) · [Housing](../lab/probe_tips.py) |
 | Can only two contact points certify an entire rigid piece? | [Opposite tips](opposite_tips.md) |
+| Can just two ordinary meters give arbitrarily high-dimensional holes? | [A sliding box through peak gates](two_meter_sphere.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
