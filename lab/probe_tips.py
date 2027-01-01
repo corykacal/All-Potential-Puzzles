@@ -80,11 +80,16 @@ def support_tests(cell, model, radius=1):
     A facet is supported by a face of one summand or a pair of nonparallel
     edges. Overgenerate directions using all plane pairs and tip pairs.
     """
-    points = vertices(cell)
     piece = tips(model, radius)
     a = stretch(model)
+    return expanded_facets(cell, piece, product((-1, 1), (-a, a), (-a, a)))
+
+
+def expanded_facets(cell, piece, facet_normals):
+    """Supporting inequalities for one cell expanded by a convex polytope."""
+    points = vertices(cell)
     normals = {v for v, _ in planes(cell)}
-    normals.update(product((-1, 1), (-a, a), (-a, a)))
+    normals.update(facet_normals)
     edges = {cross(u, v) for (u, _), (v, _) in combinations(planes(cell), 2)}
     for edge in edges:
         for p, q in combinations(piece, 2):
