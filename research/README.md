@@ -153,6 +153,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Do unlimited reversals split a solution with sliding contacts? | [Convex passage theorem](convex_words.md) · [Rational solver](../lab/convex_words.py) |
 | Can moving farther be required to stay within both limits? | [Three Shunts](sliding_returns.md) · [Detent trials](../lab/test_sliding_returns.py) |
 | How many sliders keep two games indistinguishable until the last possible trial? | [Packing levels](window_parity.md) · [Constructor](../lab/window_parity.py) |
+| Can identical all-budget counts hide different mechanisms? | [Which gate am I holding?](unmarked_words.md) · [Search](../lab/unmarked_words.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
