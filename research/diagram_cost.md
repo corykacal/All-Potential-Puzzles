@@ -76,3 +76,5 @@ model, caps, radii, marks = housing(p)
 ~~~
 
 The [solver](../lab/diagram_cost.py) accepts finite sets, sets pointed at zero and binary spaces with map columns given as bit masks. For tied tuples it uses the last request as representative. Maps to this representative in the completed record translate local labels. The solver is exhaustive and intended for small inputs. Run **python -B lab/test_diagram_cost.py**. The [tests](../lab/test_diagram_cost.py) recover the pointed components from actual bills, reduce both source loops against triangle boundaries at the intermediate settings, test position limits and check finite versions of the four-object obstruction. They do not run an undecidable test. No hardware tests or claim of historical priority.
+
+For a proposed batch of comparisons, `extend(record, [(i, j), ...])` includes the original arrows and takes transitive closure. It returns a completed record or `None`. A required inverse is recovered directly by permutation reversal or binary elimination. Other choices are generated lazily. A regression test inverts a triangular 48-dimensional map without materializing the space of its possible columns.

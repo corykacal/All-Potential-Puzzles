@@ -1,6 +1,6 @@
 """Find the fewest adjustable readings realizing whole diagrams of sets or binary maps."""
 from dataclasses import dataclass
-from itertools import product
+from itertools import chain, product
 
 if __package__:
     from .merger_slots import components_diagram
@@ -79,22 +79,87 @@ def diagram(kind, sizes, arrows):
     return record
 
 
+def inverse(kind, arrow):
+    """Invert an endomorphism or return None. Binary columns are bit masks."""
+    if kind != 'binary':
+        if len(set(arrow)) != len(arrow):
+            return None
+        reverse = [0]*len(arrow)
+        for i, y in enumerate(arrow):
+            reverse[y] = i
+        return tuple(reverse)
+    pivots = {}
+
+    def eliminate(x, y):
+        while y and y.bit_length() in pivots:
+            u, v = pivots[y.bit_length()]
+            x ^= u
+            y ^= v
+        return x, y
+
+    for i, y in enumerate(arrow):
+        x, y = eliminate(1 << i, y)
+        if not y:
+            return None
+        pivots[y.bit_length()] = x, y
+    return tuple(eliminate(0, 1 << i)[0] for i in range(len(arrow)))
+
+
+def images(n, d):
+    """Tuples of d values below n without pooling a range of 2**dimension."""
+    if not d:
+        yield ()
+    elif n:
+        digits = [0]*d
+        while True:
+            yield tuple(digits)
+            for i in reversed(range(d)):
+                digits[i] += 1
+                if digits[i] < n:
+                    break
+                digits[i] = 0
+            else:
+                return
+
+
 def extend(record, comparisons):
-    """Search over missing maps with automatic path equality checks."""
+    """Close proposed extra comparisons together with all required arrows."""
+    pairs = set(comparisons) | record.maps.keys()
+    ids = range(len(record.sizes))
+    if any(i not in ids or j not in ids for i, j in pairs):
+        raise ValueError('Comparison outside the diagram')
+    for k in ids:
+        src = [a for a in ids if (a, k) in pairs]
+        dst = [b for b in ids if (k, b) in pairs]
+        pairs.update(product(src, dst))
+    return _extend(record, pairs)
+
+
+def _extend(record, comparisons):
     kind, sizes, arrows = record.kind, record.sizes, record.maps
-    if not arrows.keys() <= comparisons:
-        return None
     pending = comparisons-arrows.keys()
     if not pending:
         return record
     if any((j, i) in comparisons and sizes[j] != sizes[i] for i, j in pending):
         return None
     base = int(kind == 'pointed')
-    i, j = min(pending, key=lambda e: (size(kind, sizes[e[1]])**(sizes[e[0]]-base), e))
-    for tail in product(range(size(kind, sizes[j])), repeat=sizes[i]-base):
-        trial = complete(kind, sizes, {**arrows, (i, j): (0,)*base+tail})
+    i, j = min(pending, key=lambda e: ((e[1], e[0]) not in arrows,
+                                      size(kind, sizes[e[1]]).bit_length()*(sizes[e[0]]-base), e))
+    if (j, i) in arrows:
+        forced = inverse(kind, arrows[j, i])
+        candidates = () if forced is None else (forced,)
+    else:
+        choices = images(size(kind, sizes[j]), sizes[i]-base)
+        candidates = ((0,)*base+tail for tail in choices)
+        if (j, i) in comparisons:
+            # Identity first in case no label change is necessary.
+            ident = arrows[i, i]
+            candidates = chain((ident,), (f for f in candidates
+                                          if f != ident and inverse(kind, f) is not None))
+    for f in candidates:
+        trial = complete(kind, sizes, {**arrows, (i, j): f})
         if trial:
-            done = extend(trial, comparisons)
+            done = _extend(trial, comparisons)
             if done:
                 return done
     return None
@@ -119,7 +184,7 @@ def minimum(*records, positions=None):
     seen = {pending[0][1]}
     axes = None
     for grades, pairs in pending:
-        expanded = tuple(extend(r, pairs) for r in records)
+        expanded = tuple(_extend(r, pairs) for r in records)
         if all(expanded):
             return Program(grades, expanded)
         if axes is None:

@@ -121,6 +121,30 @@ class Costs(unittest.TestCase):
                 x = petal(ids[plan.grades[0], k])
                 self.assertEqual(reduce_chain(x ^ (bit*y)), 0)
 
+    def test_partial_proposal(self):
+        r = dc.diagram('set', [1]*3, {(0, 1): (0,)})
+        self.assertEqual(dc.extend(r, [(1, 2)]).maps[0, 2], (0,))
+        self.assertEqual(dc.extend(r, []).maps, r.maps)
+        with self.assertRaises(ValueError):
+            dc.extend(r, [(2, 3)])
+        self.assertEqual(list(dc.images(0, 0)), [()])
+        self.assertEqual(list(dc.images(0, 1)), [])
+        self.assertEqual(list(dc.images(2, 2)), [(0, 0), (0, 1), (1, 0), (1, 1)])
+
+    def test_large_forced_inverse(self):
+        d = 48
+        u = tuple(1 << j for j in range(d))
+        cols = tuple(x ^ (x >> 1) for x in u)
+        r = dc.diagram('binary', [d, d], {(0, 1): cols})
+        plan = dc.minimum(r)
+        self.assertEqual(plan.count, 0)
+        inv = plan.records[0].maps[1, 0]
+        self.assertEqual(tuple(dc.evaluate('binary', cols, x) for x in inv), u)
+        self.assertEqual(dc.minimum(dc.diagram('binary', [d, d], {})).count, 0)
+        for kind, zero in [('binary', (0,)*d), ('set', (0,)*d)]:
+            self.assertEqual(dc.minimum(dc.diagram(kind, [d]*2, {(1, 0): zero})).count, 1)
+        self.assertEqual(next(dc.images(1 << d, d)), (0,)*d)
+
     def test_invalid(self):
         for kind, arrow in [('set', (1,)), ('binary', (2,)), ('pointed', (1,))]:
             with self.assertRaises(ValueError):
