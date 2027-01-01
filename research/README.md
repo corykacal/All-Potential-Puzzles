@@ -113,6 +113,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many physical marks recover the score? | [Sensor synthesis](sensor_synthesis.md) |
 | How far can a station visit count underestimate board size? | [Station bounds](spine_bounds.md) |
 | When does an identical dial stop being interchangeable? | [Context and tactile layouts](context_models.md) |
+| How much can adaptive motion save with five marks? | [Optimal adaptive and preset costs for five marks](reader_bound.md) |
 | What is the smallest board that implements every affordable solution? | [Minimum station theorem](spine.md) · [Compiler](../lab/spine.py) |
 | How many small graphs force additional station copies? | [Independent census](spine_census.md) · [Checker](../lab/spine_census.py) |
 | Which parts of station minimization already appear in compilers? | [Scheduling precedents and a proof connecting the searches](spine_prior.md) |
