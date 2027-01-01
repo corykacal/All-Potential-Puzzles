@@ -154,8 +154,36 @@
   }
   const describe=pos=>pos.map((p,i)=>["Top left","Top right","Bottom left","Bottom right"][i]+
     " at row "+(Math.floor(p/n)+1)+", column "+(p%n+1)).join(". ")+".";
+  function frames(parts,pitch,start,path,caption) {
+    let state=start.slice();
+    function frame(caption) {
+      const placed=parts.map((p,i)=>i?{...p,center:TiltMesh.center(rooms,i-1,state[i-1],pitch)}:p);
+      return {parts:placed,caption,state,duration:970};
+    }
+    const steps=[frame(caption)];
+    for (const d of path) {
+      if (!commands.includes(d)) throw Error("Choose one edge of the tray.");
+      const previous=state;
+      state=slide(state,d);
+      const covered=state.filter((p,i)=>goal[i]===p).length;
+      const progress=covered===4?"All four covered. You win!":covered+" of 4 rings covered.";
+      const action=state.every((p,i)=>p===previous[i])?"All pucks blocked. ":"Lower the "+edge[d]+" edge. ";
+      steps.push(frame(action+progress));
+    }
+    return steps;
+  }
+  // Keep practice and physical recovery separate from the saved challenge.
+  // Reuse the original meshes, including any underside engraving.
+  function preview(r,start,path=solve(start)) {
+    if (!settled(start)) throw Error("Use a settled position on this Tilt tray.");
+    const caption=start.every((p,i)=>p===goal[i])?"All four covered. You win!":
+      "Start with the pucks as they are on your tray.";
+    const walkthrough=frames(r.parts,r.recipe.params.pitch,start,path,caption);
+    return {recipe:r.recipe,walkthrough,path};
+  }
   engines.tilt={
     title:"Tilt",subtitle:"Cover four rings",fields,generationFields:fields,solve,recovery,slide,pose,nextSeed,
+    preview,isSettled:start=>!!settled(start),
     // Every offered filter keeps at least two distinct starts for shuffle.
     limits:({tilts})=>({routes:{values:fields[1][2].filter(routes=>choices({tilts,routes}).length>1)}}),
     printFields:[["pitch","Lane width (mm)",13,18],["gap","Puck clearance per side (mm)",.25,.6,.05]],
@@ -167,15 +195,7 @@
       const parts=TiltMesh.parts(rooms,start,pitch,gap,goal);
       const startText="V-notch at the top. Put one puck in each maze as shown in Start.";
       const winText="All four rings are hidden at the same time.";
-      const walkthrough=[{parts:parts.slice(),caption:startText}];
-      let state=start;
-      for (const d of path) {
-        state=slide(state,d);
-        const frame=parts.map((p,i)=>i?{...p,center:TiltMesh.center(rooms,i-1,state[i-1],pitch)}:p);
-        const covered=state.filter((p,i)=>goal[i]===p).length;
-        const progress=covered===4?"All four covered. You win!":covered+" of 4 rings covered.";
-        walkthrough.push({parts:frame,duration:970,caption:"Lower the "+edge[d]+" edge. "+progress});
-      }
+      const walkthrough=frames(parts,pitch,start,path,startText);
       return {parts,layout:{rooms:rooms.map(row=>row.slice()),start,goal:goal.slice()},path,walkthrough,reusable:true,
         metric:[tilts,"tilts"],secondary:[ways,ways===1?"shortest route":"shortest routes"],
         difficulty:{metric:"Shortest solution",value:tilts,unit:"tilts"},trio,
