@@ -2,9 +2,15 @@
 
 [![Open Puzzle Workshop. Generate, preview and print puzzles in your browser.](art/workshop.png)](https://corykacal.github.io/All-Potential-Puzzles/)
 
-**[Launch Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** to design, preview and print puzzles in your browser. Try the cover puzzle [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay), move the gap in [Ferry](https://corykacal.github.io/All-Potential-Puzzles/#corners), clear a lane in [Sliders](https://corykacal.github.io/All-Potential-Puzzles/#sliders), turn [Dials](https://corykacal.github.io/All-Potential-Puzzles/#dials), guide the tugboat in [Breakwater](https://corykacal.github.io/All-Potential-Puzzles/#harbor) or build a [ten-piece Interlock](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-expert).
+**[Launch Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** to design, preview and print puzzles in your browser. Free, open source and no installation required.
 
-Pick a difficulty from **Easy** to **Expert**. Use **Expert controls** to change the puzzle itself and **3D print settings** to adjust fit. Check the assembled model, setup marks and print plate before saving **STL** or **3MF** files. [View the MIT-licensed source](docs).
+| [![Crossgrain](docs/comb.png)](https://corykacal.github.io/All-Potential-Puzzles/#comb) | [![Toggles](docs/toggles.png)](https://corykacal.github.io/All-Potential-Puzzles/#toggles) | [![Canopy](docs/canopy.png)](https://corykacal.github.io/All-Potential-Puzzles/#canopy) |
+| :---: | :---: | :---: |
+| **[Crossgrain](https://corykacal.github.io/All-Potential-Puzzles/#comb)**<br>Turn nine tiles over with room for four off the tray. | **[Toggles](https://corykacal.github.io/All-Potential-Puzzles/#toggles)**<br>Transfer six switches under two different rules. | **[Breakwater · Canopy](https://corykacal.github.io/All-Potential-Puzzles/#canopy)**<br>Keep an exit open and fit the lid over every post. |
+
+Free the ring in [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay), move the gap in [Ferry](https://corykacal.github.io/All-Potential-Puzzles/#corners), clear a lane in [Sliders](https://corykacal.github.io/All-Potential-Puzzles/#sliders), turn [Dials](https://corykacal.github.io/All-Potential-Puzzles/#dials) or build a [ten-piece Interlock](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10).
+
+**[Print a kit once](KITS.md)** and play new challenges with the **Download challenge PDF** button. Each sheet includes the start, goal and rules. Compare measured difficulty at the same seed, adjust generation with **Expert controls**, or choose size and fit under **3D print settings**. Export **STL** or **3MF** files. [View the MIT-licensed source](docs).
 
 **[Download the offline Research Kit](https://github.com/corykacal/All-Potential-Puzzles/raw/refs/heads/main/downloads/Puzzle-Research-Kit.zip)** for five experiments. Extract the ZIP and open `Puzzle Research Kit.html`. Turn a graph into a two-level ball maze, find a hidden rule, switch the same pin puzzle between discs and cards, change the proportions of a sliding tray or make four faceted pieces. Save a recipe to reproduce the design, or download a kit with separate print plates, parts, instructions and a solution. [See how the engines work](maker/CONTRACT.md).
 
