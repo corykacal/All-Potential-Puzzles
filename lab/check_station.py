@@ -12,6 +12,10 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ClockGap': ('offset', 'gap', 'worst_gap', 'unique', 'packing', 'omission_lower',
+                 'omission_upper', 'target_offsets', 'target_pads', 'target_center', 'witness',
+                 'witness_nonhome', 'witness_gap', 'd_injective', 'unique_optimum', 'last_pad',
+                 'family_gap', 'full_price', 'scan_start', 'scan_sound'),
     'IntegerPenalty': ('recurrence', 'positive_branch', 'negative_branch', 'local_bound',
                        'mistakes_mono', 'slacks_mono', 'defect_mono', 'defect_nonneg', 'telescope',
                        'terminal', 'weighted_prefix', 'uniform', 'prefix_loss', 'exact_prefix',

@@ -85,6 +85,10 @@ F=(m-1)(m^2-4)-3,\qquad (d(z_p),d(z_q),d(z_r))=(2m+1,2,2m-2).
 $$
 This attains both $W=2m+1$ and $F-W=M-H$. The additive upper bound implies $F/W\le1+(M-H)/(2m+1)$, with equality requiring both bounds. A fixed full distance specifies exactly one target. This proves both uniqueness claims, including $m=5$ where the comparable-size hypothesis fails.
 
+## What Lean proves
+
+[ClockGap](../proofs/ClockGap.lean) starts with centered representatives, divisibility and the signed price function. It proves the upper bound for an arbitrary family, the matching last-pad arithmetic, the two inequalities for the candidate interval, the triple packing bound and the price and uniqueness of the displayed optimum. The packing proof needs only the middle goal to be nonhome. The tray geometry, identification with modular reflections, existence of the common representatives by the Chinese remainder theorem, asymptotic family and the implementation of the search stay outside this file.
+
 ## Prior work and checks
 
 The automaton encoding and synchronized modular clocks have precedents. [Fekete et al., Observation 9, Lemma 10 and Section 6](https://www.ibr.cs.tu-bs.de/users/fekete/hp/publications/PDF/2026-tiltautomata_socg.pdf#page=9) give a four-tilt binary encoding and synchronize tally automata for gathering. [Akitaya et al., Theorems 4–5 and 7](https://erikdemaine.org/papers/2048_CCCG2020/paper.pdf#page=3) use congruences for meeting times and coprime periods for reachability. [Ang and Shallit](https://arxiv.org/pdf/0910.1528#page=1) study the maximum shortest common word of two automata. [Funke et al.](https://cdn.aaai.org/ojs/10656/10656-13-14184-1-2-20201228.pdf#page=1) discuss shared unit steps and distinguish simultaneous finishing from visiting goals separately. Here the optimization compares the entire challenge against **all** omissions, with nonhome targets and free full tilts. This comparison establishes scope, without a historical priority claim.
