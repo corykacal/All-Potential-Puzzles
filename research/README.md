@@ -8,10 +8,13 @@ From the project root, try `python -B lab/catalog.py ring_swap --related` to fin
 
 ## Start here
 
+See the [publication shortlist](papers.md) for the main theorem candidates, their proof status and the closest questions to check before submission.
+
 **How close are we to a universal physical model?** Begin with [what two mechanisms must agree on](universal.md). Reversible networks of convex passages admit a common description of their solution spaces. For rectangular openings we can also reconstruct a mechanism from measurements. The scope depends on which experiments a player can perform.
 
 | What must agree? | What we can prove | Where the result stops |
 |---|---|---|
+| An arbitrary finite or periodic permutation table | [Two moves and one formula](power_period.md) suffice. [Lean](../proofs/TapeReadout.lean) verifies both schedules and restoration of every auxiliary slot. | The moves depend on the table. A physical implementation must still enforce the permitted commands. |
 | A prescribed shortest length and solution count | [Fewest states](solution_size.md) gives one plan and [two 3D realizations](solution_size.md#two-physical-realizations-of-every-optimum). | Winning words correspond to continuous motion families. Individual hand motions need not agree. |
 | Each command on a binary table | [Six tilts per bit](tilt_depth.md) attain optimal volume for any binary table. [Eight tilts](tilt_router.md) handle permutations even with several balls. [Settled mistakes and restarts](attempt_transfer.md) transfer to a hand maze. | A prescribed command word works from every starting pad. Motion during a slide is outside the comparison. |
 | Three travel limits on directed choices | A [reversible maze](universal_compile.md) works for [rigid pieces](round_compiler.md) of prescribed dimensions. | Acyclic programs, a bounded vertical allowance and fixed orientation. [Turning a key](rotor.md) can introduce an ellipse of prices. |
