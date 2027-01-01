@@ -225,6 +225,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What changes if every shaft must unwind? | [Two Stops](turn_puzzle.md) · [Solver](../lab/turn_puzzle.py) |
 | How many commands are necessary at optimal volume? | [Six tilts in 3D](tilt_depth.md) · [Compiler](../lab/tilt_depth.py) |
 | How much memory do equally priced wins require? | [Constant-weight capacity](solution_prior.md) |
+| Can a hand maze reproduce every wrong command and restart? | [Checkpoint transfer](attempt_transfer.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

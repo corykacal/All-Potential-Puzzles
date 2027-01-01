@@ -173,6 +173,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can the same dial reading hide an exponential gap? | [Two Stops](turn_puzzle.md) doubles the price ratio with every added disk. | [Checks](../lab/test_turn_puzzle.py) <!-- claims turn_puzzle turn_shapes --> |
 | Can five tilts suffice in the same volume? | [The command and volume tradeoff](tilt_depth.md) gives a sharp six-tilt compiler in three dimensions. | [Checks](../lab/test_tilt_depth.py) <!-- claims tilt_depth tilt_six tilt_delay --> |
 | Can a 19-state design allow 68 equal-weight wins and still rule out 53? | [Fibonacci and Stern bounds](solution_prior.md) prove the gap. | [Checks](../lab/test_solution_prior.py) <!-- claims solution_weight solution_stern --> |
+| Can the two 3D models agree after mistakes? | [Two alternating phases](attempt_transfer.md) implement all settled commands and one bit describes recoverability. | [Checks](../lab/test_attempt_transfer.py) <!-- claims attempt_transfer attempt_live --> |
 
 ## What can we make with changing budgets?
 
