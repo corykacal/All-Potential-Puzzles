@@ -2,7 +2,7 @@
 
 **One pair of permutations on 110 slots can return every element of a fixed copy of $A_5$ at individually chosen lengths.** Products of the answers reproduce all 3,600 entries of its multiplication table. Three scans are necessary, even if two scans could use an infinite ambient group.
 
-Use the [unary scan model](three_scans.md). The player applies fixed permutations, with inverses allowed for reset. A query of length $t$ returns the entire permutation
+Use the [unary scan model](three_scans.md). The player applies fixed permutations, with inverses allowed for reset. A query of length $t$ returns the entire permutation With [two repetitions](power_tape.md), every finite permutation table works, even with a fixed arithmetic progression of addresses.
 
 $$D(t)=X^tY^t(XY)^{-t}.$$
 

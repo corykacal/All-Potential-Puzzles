@@ -13,6 +13,18 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TapeAction': ('ext', 'run_mul', 'run_inv', 'read_drift', 'drift_power', 'telescope', 'meet', 'Tape.XY',
+                   'Tape.returns', 'Tape.square', 'Tape.quiet', 'Tape.single_activity', 'Tape.home',
+                   'home_run', 'away', 'deposit_mul', 'faithful', 'isolated', 'doubled_mul', 'doubled_eq',
+                   'Reflection.turn_twice', 'Reflection.flip_twice', 'Reflection.involutions',
+                   'Reflection.successor', 'Reflection.realize', 'Reflection.readout', 'Orbit.commute',
+                   'Orbit.injective', 'Orbit.reaches', 'Orbit.common', 'Orbit.exists_opposite',
+                   'Orbit.unique', 'Orbit.mirror_spec', 'Orbit.opposite_mirror', 'Orbit.advance',
+                   'two_reflections', 'place_mul', 'place_eq', 'place_one', 'Torus.offset_add', 'Torus.lap',
+                   'Torus.commute', 'Torus.endpoints'),
+    'TapeSupport': ('origin', 'integer_collision', 'site_bounds', 'coord_injective', 'box_injective',
+                    'no_wrap', 'torus_collision', 'torus_origin', 'address_iff', 'address_injective',
+                    'support_unique', 'support_complete'),
     'PowerWeights': ('star_step', 'star_closed', 'quotient_one', 'two', 'four', 'four_reverse', 'light_iff',
                      'linear', 'weight_range', 'relator_weight', 'weight_iff', 'power_difference',
                      'single_iff', 'relator_distinct', 'seven', 'move_int', 'normalize', 'conjugates',
@@ -390,6 +402,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'TapeAction':
+        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'PowerWeights':
         source = (ROOT / 'proofs' / 'TriangleWords.lean').read_bytes() + b'\n' + source
     if module == 'PowerWeights':

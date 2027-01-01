@@ -342,6 +342,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can every distinct reduced history need its own slot? | [Full tables](flip_peak.md) · [Constructor](../lab/flip_peak.py) |
 | Can two swaps rescue a sharing plan if any one pair is skipped? | [Eight Cups](hand_spokes.md) · [Solver](../lab/hand_spokes.py) |
 | Can three passes output every even permutation of five objects? | [110 counters](power_simple.md) · [Lookup](../lab/power_simple.py) |
+| Can two moves read any finite permutation table and clear every other slot? | [Square grid](power_tape.md) · [Compiler](../lab/power_tape.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

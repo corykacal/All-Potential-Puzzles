@@ -330,6 +330,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How many slots can a self-inverse button rule require? | [The whole ball](flip_peak.md) is necessary except at three short cases. | [Constructor](../lab/flip_peak.py) · [Census](../lab/test_flip_peak.py) <!-- claims flip_peak flip_line --> |
 | Can every missed pair be checked at one cup? | [Eight Cups](hand_spokes.md) has two optimal repairs. Every script robust to k omissions of rank-one changes contains k+1 disjoint solutions. | [Solver](../lab/hand_spokes.py) · [Tests](../lab/test_hand_spokes.py) <!-- claims hand_spokes spoke_layers spoke_faults --> |
 | Which noncommuting tables fit a finite kit? | [One pair of permutations](power_simple.md) gives all 60 elements of the alternating group on five letters. Two scans cannot. | [All products](../lab/test_power_simple.py) <!-- claims power_simple power_fibers --> |
+| How much does repeating the same three scans buy? | [Two repetitions](power_tape.md) realize arbitrary finite permutations at linear addresses and restore all other slots. | [Compiler](../lab/power_tape.py) · [Support](../proofs/TapeSupport.lean) · [Action](../proofs/TapeAction.lean) <!-- claims power_tape tape_support tape_action tape_extension --> |
 
 ## What can we make with changing budgets?
 
