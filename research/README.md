@@ -312,6 +312,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a loop count every successful branch? | [Linear ambiguity criterion](run_fork.md) · [Compiler](../lab/run_fork.py) |
 | How many passes verify unbounded nesting? | [Two passes for a stack](run_stack.md) · [Compiler](../lab/run_stack.py) |
 | Can four counters separate every pass count through four? | [The four tests](pass_steps.md) · [Lean](../proofs/FourSlots.lean) |
+| When are five counters unavoidable? | [Four scans and finite groups](finite_scans.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

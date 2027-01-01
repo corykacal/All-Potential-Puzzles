@@ -294,6 +294,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How can a reversible puzzle test a reset? | [Four passes](run_marker.md) give identity or order two and three fail in every group for some rules. | [Upper proof](../proofs/RunMarker.lean) · [Lower proof](../proofs/ThreePass.lean) <!-- claims run_marker three_pass --> |
 | Can reversible letters check matching brackets? | [Return to the starting cylinder](run_stack.md) tests several stacks together and verifies context-free certificates. | [Finite replay](../lab/test_run_stack.py) <!-- claims run_stack stack_certificate --> |
 | How many branches can a reduced table count? | [The linear growth criterion](run_fork.md) is necessary and sufficient for four moved rows per accepting path. | [Conversion checks](../lab/test_run_fork.py) <!-- claims run_fork fork_split --> |
+| Which finite kits test every subset of their word evaluations? | [A quotient criterion](finite_scans.md#which-groups-can-select-every-subset) and the price of choice. | [Five counters](finite_scans.md#a-hand-test-with-two-cycles) <!-- claims finite_scans finite_select finite_cost --> |
 
 ## What can we make with changing budgets?
 
