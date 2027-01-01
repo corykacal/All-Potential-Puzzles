@@ -310,6 +310,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can both ends be prescribed after identifying the shell walls? | [All two-cavity quotients with dimension bounds](shell_quotient.md) |
 | What if an involution pairs arbitrarily many walls? | [A lift for each generator and all order-two actions](shell_action.md) |
 | Does requiring both ends exclude more four-dimensional cones? | [Open passages for arbitrary finite deck groups](bridge_tip.md) |
+| Which four-dimensional complexes permit every timed path? | [A local test with six abstract dimensions and fourteen loose movers](bridge_atlas.md) |
 | Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
