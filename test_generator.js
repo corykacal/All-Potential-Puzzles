@@ -1,7 +1,7 @@
 // Run from the repository root with node test_generator.js. No filesystem output.
 "use strict";
 const assert = require("node:assert/strict");
-for (const name of ["geometry","core","ferry","breakwater","blocks","dials","sliders","three-mf"])
+for (const name of ["geometry","lettering","engrave","labels","core","ferry","breakwater","blocks","dials","sliders","three-mf","motion"])
   require("./docs/"+name+".js");
 const G=PuzzleGeometry, {engines,generate}=PuzzleLab;
 function verifyPlate(result) {
@@ -37,8 +37,8 @@ function verifyPlate(result) {
   assert.equal(recipe.parts.length,plate.length);
 }
 function repeat(result) {
-  const {family,level,size,seed,params}=JSON.parse(JSON.stringify(result.recipe));
-  const again=generate(family,level,size,seed,params);
+  const {family,level,size,seed,params,mark}=JSON.parse(JSON.stringify(result.recipe));
+  const again=generate(family,level,size,seed,params,mark);
   assert.deepEqual(again.recipe,result.recipe);
   assert.deepEqual(G.stl(result.plate),G.stl(again.plate));
   assert.deepEqual(puzzle3mf(result.plate),puzzle3mf(again.plate));
@@ -171,3 +171,23 @@ for (const [id,replay] of Object.entries({sliders:replaySliders,dials:replayDisc
   }
   console.log(id+" solutions, meshes and repeatability passed.");
 }
+for (const family of Object.keys(engines)) {
+  const plain=generate(family,0,0,997,{},"none");
+  const marked=generate(family,0,0,997,{},"specs");
+  const id=marked.recipe.engraving;
+  assert.ok(id.lines.includes("SEED 997"));
+  assert.ok(id.lines.join("").includes("CORYKACAL/ALL-POTENTIAL-PUZZLES"));
+  assert.ok(id.pixel>=.44);
+  assert.deepEqual(plain.layout,marked.layout);
+  assert.deepEqual(plain.path,marked.path);
+  const mesh=marked.parts[marked.labelIndex];
+  const pixels=id.lines.flatMap(PuzzleLettering.raster).join("").split("#").length-1;
+  const area=mesh.f.reduce((total,face)=>{
+    const [a,b,c]=face.map(i=>mesh.v[i]);
+    if (![a,b,c].every(v=>v[2]===id.depth)) return total;
+    return total-G.cross(G.sub(b,a),G.sub(c,a))[2]/2;
+  },0);
+  assert.ok(Math.abs(area-pixels*id.pixel**2)<1e-5);
+  assert.equal(marked.walkthrough.at(-1).parts.length,plain.parts.length);
+}
+console.log("Engraved areas and unaltered puzzle layouts passed.");
