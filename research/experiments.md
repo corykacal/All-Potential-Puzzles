@@ -300,6 +300,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a finite kit hide every invalid return until time runs out? | [Distance deficits](delay_slots.md) give the exact slot count and a unique optimal distance profile. | [Lean](../proofs/DelayProfile.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census --> |
 | Can the readout commute with every move? | [Central tests](opposite.md#central-outputs-collapse-to-one-commuting-scan) reduce to addition for opposite scans. | [Payload bounds](opposite.md#how-much-extra-input-buys-two-opposite-scans) <!-- claims opposite_center opposite_payload --> |
 | What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
+| How much can overlapping flips save? | [Notched Quilt](hand_probe.md) turns the sweep order into a matrix and ties the price of a diagonal to path cover. | [Pose search](../lab/test_hand_probe.py) <!-- claims hand_probe quilt_rank quilt_cover --> |
 
 ## What can we make with changing budgets?
 
