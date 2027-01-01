@@ -261,6 +261,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How small can an order-five loop be? | [Two integral circulations](order_five.md#a-lower-bound-from-two-integer-circulations) give a sharp bound of 9 vertices, 30 edges and 22 triangles. | [Tests](../lab/test_order_five.py) <!-- claims fifth_order fifth_min --> |
 | Which edges can occur in the smallest order-five support? | [Two length-three flows](order_five.md#a-lower-bound-from-two-integer-circulations) share at most one edge. | [Lean](../proofs/FifthFlow.lean) <!-- claims fifth_lean --> |
 | Can a single lap be exponentially harder than three? | [Last Domino](loop_game.md) prices loops exactly and plays them with limited space. | [Tests](../lab/test_loop_game.py) <!-- claims last_domino domino_gap --> |
+| Can a housing use fewer rows by changing the number of cap positions? | [Seven or eight](row_trades.md#seven-rows-or-eight-on-one-marked-loop) preserve the same four support families. | [Tests](../lab/test_row_trades.py) <!-- claims mixed_trades joint_rows fifth_rows --> |
 
 ## What can we make with changing budgets?
 
