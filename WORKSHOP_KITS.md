@@ -46,6 +46,8 @@ Supply `startText`, `winText`, `rules` and a measured `difficulty` where appropr
 
 [Toggles](test_toggles.js) always moves from A on to B on in six turns. Open requires an inward peg. Shell also requires an outward peg. Restricted allows both rows on only with one inward peg each. These rules admit 684, 648 and 36 shortest orders respectively. Name the rule on the sheet and explain the gauge check. The shortest length alone cannot distinguish them.
 
+Pair **Print how to play** at the heading with **Download challenge PDF** under the design controls. Both routes should use the same short numbered steps, rule, seed and pictures. Use the print preview to check scale, legibility and page count. Keep the solution collapsed and out of the printout.
+
 ## Verify before publishing
 
 Run the relevant tests from the repository root and add cases for the new kit.

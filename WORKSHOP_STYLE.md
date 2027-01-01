@@ -40,6 +40,12 @@ The first command renders `docs/posts.png`. Substitute `comb` or `toggles` for t
 
 Use the same solids for the preview, walkthrough and export. In [the player](docs/player.js), fit the camera to the entire motion, including lifted parts, once. Preserve the player's orbit and zoom between steps. Use a top view for alignment and a low angle to expose stacked parts. Highlight the moving piece and give one short, specific instruction per step. Check intermediate poses for collisions. Respect reduced motion and make every step inspectable while paused.
 
+## Give every puzzle a one-page play guide
+
+Put **Print how to play** beside **How to play**. Aim for four numbered steps. Give each step one job. Show the player how to set up, what to move, what to watch for and how to tell when they have won. Use the names or symbols visible in the pictures. Say “Slide the bar one square” instead of describing an axis constraint.
+
+Draw the actual puzzle they chose. Pair the starting view with its goal or one useful move. When revealing the final arrangement would spoil the puzzle, show the shape to make or the action to try. Leave the worked answer in **How to solve**. Keep print advice and controls off the handout. Check that the heading, challenge identity, steps and pictures stay together on one page in grayscale at both A4 and Letter sizes.
+
 ## Review before publishing
 
 - Inspect screenshots at 320 and 390 px, a tablet width and a desktop width. Check the longest names, expanded controls, error states and selected icons for clipping. Keep captures in memory or remove temporary copies after review.
