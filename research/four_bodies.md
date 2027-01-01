@@ -53,7 +53,7 @@ We tried every permutation within the first and third color lists for the displa
 | 012 and 345 | 1,440 | 3 in every order |
 | Boundary of 0123 | 576 | 4 in 216 orders, 5 in 144, 6 in 72, 7 in 96, 8 in 48 |
 
-So reordering these particular rays sometimes removes every extra component and sometimes provably cannot. Varying the directions themselves remains open. A possible alternative is a fifth part that checks different labels at different mass settings. A transition between checks must retain a continuous registered copy. A local exclusion that cuts a spur in two can leave its outer end as another inaccessible component. Neither alternative supplies a general five-mover theorem yet.
+So reordering these particular rays sometimes removes every extra component and sometimes provably cannot. The [changed mass surface](fewer_selectors.md) resolves the unrestricted full-space question while retaining the primary selectors. Varying directions while keeping the old mass plane is a separate question. A possible alternative is a fifth part that checks different labels at different mass settings. A transition between checks must retain a continuous registered copy. A local exclusion that cuts a spur in two can leave its outer end as another inaccessible component. Neither alternative supplies a general five-mover theorem yet.
 
 ## What Lean checks about the extra pieces
 

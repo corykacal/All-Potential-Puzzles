@@ -1,6 +1,6 @@
 # Three readings from one loose body
 
-One polyhedron can carry a choice among finitely many spatial rays, with an adjustable weight along the chosen ray. Another such body can test the difference of their positions in three coordinates. **Every finite simplicial complex of dimension $d\ge2$ can be retained with $3d$ loose moving polyhedra and a connected enclosure**, using extra copies to reject conflicting readings. The guarantee covers the entire captive region, with positive clearance on the registered copy.
+One polyhedron can carry a choice among finitely many spatial rays, with an adjustable weight along the chosen ray. Another such body can test the difference of their positions in three coordinates. **Every finite simplicial complex of dimension $d\ge2$ can be retained with $3d$ loose moving polyhedra and a connected enclosure**, using extra copies to reject conflicting readings. The guarantee covers the entire captive region, with positive clearance on the registered copy. A [different mass constraint](fewer_selectors.md) saves one mover in every dimension above one and two movers in dimension two if additional intervals can be contracted.
 
 ## The hardware theorem
 
