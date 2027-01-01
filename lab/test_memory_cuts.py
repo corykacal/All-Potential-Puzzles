@@ -223,6 +223,30 @@ class JunctionTests(unittest.TestCase):
                 connection |= products((l,), (STAR[j],))[0]
             self.assertEqual(connection, sheet)
 
+    def test_reversible_rails(self):
+        # A port at each end is allowed to be an intermediate stop.
+        for z, sheet in enumerate(SHEETS):
+            edges = [(i, 4+j) for i in PORTS for j in range(3) if BASIS[j] >> i & 1]
+            edges += [(7+i, 11+i) for i in PORTS]
+            edges += ([(4, 7), (4, 9), (5, 8), (5, 10), (6, 9)] if z
+                      else [(6, 9), (6, 10)])
+            for entrance in PORTS:
+                queue, dist = [entrance], {entrance: 0}
+                for node in queue:
+                    for u, v in edges:
+                        if node in (u, v):
+                            nxt = v if u == node else u
+                            if nxt not in dist:
+                                queue.append(nxt)
+                                dist[nxt] = dist[node]+1
+                for j in PORTS:
+                    required = bool(sheet >> (4*entrance+j) & 1)
+                    self.assertEqual(dist.get(11+j) == 3, required)
+                    if not required:
+                        self.assertGreaterEqual(dist.get(11+j, 100), 5)
+                if z and entrance == 1:
+                    self.assertEqual(dist[13], 5)
+
     def test_restricted_children(self):
         # Explicit smaller automaton. Guess exit s after the first two
         # letters, carry it across plate 0, then check its two bits.
