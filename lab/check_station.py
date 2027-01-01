@@ -13,6 +13,20 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FourSpurs': ('triangle_full', 'forced_triangle', 'no_edge', 'forced_vertex',
+                  'sole_neighbor', 'split_mass', 'full_iff', 'two_active', 'fixed_ratio',
+                  'split_unique', 'same_size', 'reverse_ratio', 'extend_ratio',
+                  'complete_ratios', 'two_ratios', 'two_planes', 'agree_symm',
+                  'agree_trans', 'agree_bad', 'visible_extra', 'visible_single',
+                  'single_full', 'anchor_unique', 'anchor_visible', 'missing_full_size',
+                  'spur_disjoint', 'multiple_disjoint', 'missing_disjoint', 'classify',
+                  'same_line', 'cap_iff', 'hit_cap', 'single_cap', 'no_neighbor_cap',
+                  'point_eq', 'positive_product', 'point_active', 'point_along',
+                  'point_size', 'point_total', 'root_registered', 'on_line',
+                  'spur_interval', 'spur_locus', 'mem_keys', 'key_unique', 'certified',
+                  'decode_key', 'finite_apart', 'no_middle', 'edge_protected', 'five_iff',
+                  'arm_sound', 'arm_overlap', 'finite_cover', 'outside_arms',
+                  'decomposition_iff'),
     'Departure': ('union', 'Cont.comp', 'identity', 'const', 'fst', 'snd', 'Cont.pair',
                   'paste', 'Star.one_arm', 'Star.injection', 'no_fork', 'exact_exits',
                   'obstructed', 'finite_inter', 'tube', 'Path.box', 'Path.evaluation',

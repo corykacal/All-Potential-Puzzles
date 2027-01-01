@@ -55,6 +55,12 @@ We tried every permutation within the first and third color lists for the displa
 
 So reordering these particular rays sometimes removes every extra component and sometimes provably cannot. Varying the directions themselves remains open. A possible alternative is a fifth part that checks different labels at different mass settings. A transition between checks must retain a continuous registered copy. A local exclusion that cuts a spur in two can leave its outer end as another inaccessible component. Neither alternative supplies a general five-mover theorem yet.
 
+## What Lean checks about the extra pieces
+
+[FourSpurs.lean](../proofs/FourSpurs.lean) assumes finite local ratio and cap tables. Within that model `sole_neighbor` verifies the vertex, edge and triangle incidence argument, `two_planes` gives uniqueness of normalized weights and `cap_iff` selects the largest cap. The theorems `spur_locus`, `arm_overlap` and `outside_arms` handle intervals and vanishing masses. The classification `decomposition_iff` gives the registered cases, finite list of arms and separate finite list of extra cases. The corollary `five_iff` assumes the edge selector rules out both edge mismatches.
+
+Run **python -B lab/check_station.py**. The determinant construction of the tables, topology of the physical pose space and continuity of the deformations remain external.
+
 ## Check the exceptions
 
 Run [the exact enumeration](../lab/test_four_bodies.py) with **python -B lab/test_four_bodies.py**. Use lexicographic order within each color. The counts are for the exact displacement tests before opening the clearances.
@@ -67,4 +73,4 @@ Run [the exact enumeration](../lab/test_four_bodies.py) with **python -B lab/tes
 | 01, 12 and 02 | 0 | 2 |
 | Boundary of 0123 | 84 | 444 |
 
-Even the circle example shows why counting all captive components would overstate this proof. These are exact arithmetic checks of the classification. Hardware geometry, the topology argument and the reduction above are mathematical arguments outside Lean. There is no optimality or priority claim and no fabrication or player test.
+Even the circle example shows why counting all captive components would overstate this proof. These are exact arithmetic checks of the classification. Hardware geometry, the topology argument and the reduction to the word problem remain mathematical arguments outside Lean. There is no optimality or priority claim and no fabrication or player test.
