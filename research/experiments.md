@@ -195,6 +195,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) | [Tests](../lab/test_tilt_turn.py) <!-- claims tilt_turn --> |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) | [Independent checks](../lab/test_tilt_beacon.py) <!-- claims tilt_beacon --> |
 | How much do any number of skipped commands cost on Blind Beacon? | [A sharp formula from two forced cuts](beacon_rate.md) | [Tests](../lab/test_beacon_rate.py) <!-- claims beacon_rate --> |
+| Can Lean check the maze and every skip budget? | [An exact certificate](beacon_rate.md#checks-and-limits) | [Lean](../proofs/BeaconRate.lean) <!-- claims beacon_lean --> |
 | How much does the next omission cost on a staircase? | [A computable eventual length law and a family with an arbitrarily late change](tilt_chain.md) | [Tests](../lab/test_tilt_chain.py) <!-- claims tilt_chain --> |
 | Which prices per ignored move can we design? | [A cover theorem and a ring with any rational price at least one](arc_omissions.md) | [Tests](../lab/test_arc_omissions.py) <!-- claims arc_omissions --> |
 | Can a staircase change price at any chosen budget? | [A formal certificate](tilt_chain.md#formal-certificate) | [Construction](../proofs/StairUpper.lean) · [Lower bound](../proofs/StairLower.lean) <!-- claims stair_lean --> |

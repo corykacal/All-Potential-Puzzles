@@ -13,6 +13,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'BeaconRate': ('follow_append', 'threshold', 'robust_iff', 'ending', 'first_exit',
+                   'one_step', 'charged', 'growth', 'any_high', 'exits_high', 'six',
+                   'extra_count', 'seed_zero', 'early_seed', 'D_rule', 'commands',
+                   'early_next', 'activation', 'early_bill', 'first_cost', 'trigger',
+                   'charges', 'suffix_bill', 'after_activation', 'forced', 'lower',
+                   'idempotent', 'many', 'levels', 'setup_eq', 'before_rounds',
+                   'one_round', 'through_rounds', 'fillZ', 'fillX', 'fillY', 'finishZ',
+                   'fills', 'round_length', 'script_length', 'split_budget',
+                   'script_works', 'optimal', 'budget_iff', 'board', 'endpoints'),
     'StairUpper': ('blocks_length', 'blocks_last', 'intact', 'extra', 'join', 'weaken',
                    'terminal', 'blocks_sub', 'separated', 'interleaved', 'pairs_blocks',
                    'pattern_blocks', 'padded_safe', 'periodic_safe', 'padded_length',
@@ -701,6 +710,8 @@ def check(lean, module, claims):
         source = b'\n'.join([size, build.removeprefix(b'prelude\nimport Init\n'), source])
     if module == 'FiveSurvival':
         source = (ROOT / 'proofs' / 'Survival.lean').read_bytes() + b'\n' + source
+    if module == 'BeaconRate':
+        source = (ROOT / 'proofs' / 'BlindTilt.lean').read_bytes() + b'\n' + source
     if module == 'StairLower':
         source = (ROOT / 'proofs' / 'StairUpper.lean').read_bytes() + b'\n' + source
     if module in ('ShellLift', 'SpineTravel'):

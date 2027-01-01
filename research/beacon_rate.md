@@ -207,8 +207,8 @@ capped vectors, merging only identical vectors reached at the same
 minimum length.
 
 The general [Lean lemmas](../proofs/BlindTilt.lean) prove deletion
-recurrences and bounds for arbitrary command maps. The two cuts above
-are a mathematical proof for this particular board. The [physical
+recurrences and bounds for arbitrary command maps. The [board proof](../proofs/BeaconRate.lean) verifies both cuts, a shortest script and the exact budget equivalence for all omission counts. Its final two theorems check the chamber indices, the beacon and all six commands against voxel adjacency. The counts of shortest programs above
+are independent finite calculations in Python. The [physical
 assumptions](tilt_beacon.md#four-plates-with-vertical-support) remain
 unchanged. The model omits a whole command and allows no partial
 movement, command substitution or feedback.
