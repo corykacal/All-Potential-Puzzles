@@ -135,9 +135,11 @@ function replayFlips({layout:{n,start,goal},path,metric}) {
   assert.equal(board.join(""),goal);
   assert.equal(path.length,metric[0]);
 }
-function replayBlocks({layout:{pieces},path}) {
-  const groups=new Set([1,2,4,8]);
-  assert.equal(new Set(pieces.flat().map(cell=>cell.join())).size,32);
+function replayBlocks({layout:{pieces,box=[4,4,2]},path}) {
+  const groups=new Set(pieces.map((_,i)=>1<<i));
+  const volume=box.reduce((v,x)=>v*x,1);
+  assert.equal(pieces.flat().length,volume);
+  assert.equal(new Set(pieces.flat().map(cell=>cell.join())).size,volume);
   const points=mask=>pieces.filter((_,i)=>mask&(1<<i)).flat();
   for (const [s,t,d] of path) {
     assert.ok(groups.delete(s) && groups.delete(t));
@@ -146,7 +148,7 @@ function replayBlocks({layout:{pieces},path}) {
     }
     groups.add(s|t);
   }
-  assert.deepEqual([...groups],[15]);
+  assert.deepEqual([...groups],[(1<<pieces.length)-1]);
 }
 const shapes=engines.blocks.census(), packings=shapes.flatMap(s=>s.all);
 assert.equal(shapes.length,224);

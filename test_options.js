@@ -163,6 +163,6 @@ assert.equal(blocks.build(pair.params,1,seed).secondary[0],"Pair");
 assert.ok(!edit(blocks,{assembly:"Pair required",surface:"32 faces"}).options.plans);
 assert.ok(!edit(blocks,{assembly:"False Twin"}).options.surface);
 const box=edit(blocks,{assembly:"Custom box",width:8,depth:4,height:2,count:8});
-assert.deepEqual(box.options.count,ints(2,8));
+assert.deepEqual(box.options.count,ints(2,12));
 assert.deepEqual(blocks.build(box.params,1,seed).layout.box,[8,4,2]);
 console.log("Workshop options passed for all five generators.");
