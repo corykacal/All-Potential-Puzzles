@@ -8,7 +8,7 @@
 
 **[Explore the research](research/README.md)** or [contribute a result](CONTRIBUTING.md). The [family catalog](research/families.csv) connects claims to tests, proofs and open questions. The [comparison tool](research/compare.md) finds the shortest record on which two finite mechanisms disagree.
 
-The solver checks each challenge under its stated rules. These are digital prototypes. Check fit and supports in your slicer before printing.
+In **Sliders** and **Breakwater**, select **Try moves** to play the puzzle before printing. [The workshop guide](WORKSHOP.md) explains the winning conditions, difficulty scores and print options. These are digital prototypes. Check fit and supports in your slicer before printing.
 
 **Can a computer invent a mechanical puzzle, prove how it works, and give you the parts to print?**
 
