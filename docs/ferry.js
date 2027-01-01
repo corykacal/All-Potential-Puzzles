@@ -206,6 +206,41 @@
     recent={id,answers};
     return answers;
   }
+  // Project the solver's actual routes into the four dependent controls.
+  // For a new kit or seed, repair a stale range first, then the two minimums.
+  // Keep 1 available as the neutral setting for each optional minimum.
+  function limits({kit,side,count,packing,minimum,maximum,minMovers,minNewSquares},level,seed) {
+    const generated=kit==="Generated";
+    if (generated && (![side,count,seed].every(Number.isInteger) ||
+        side<4 || side>7 || count<4 || count>11 || seed<0 || seed>999999)) return {};
+    const all=generated?generateKit(side,count,seed):catalog(kit);
+    const pool=generated || packing==="Any"?all:all.filter(a=>a.count===1);
+    if (!pool.length) return {};
+    function domain(numbers) {
+      const values=[...new Set(numbers)].sort((a,b)=>a-b);
+      return {min:values[0],max:values.at(-1),values};
+    }
+    const lengths=domain(pool.map(a=>a.path.length));
+    const lo=lengths.values.find(d=>d>=(minimum||1))??lengths.max;
+    const hi=Math.max(lo,lengths.values.filter(d=>d<=(maximum||40)).at(-1)??lo);
+    const between=a=>a.path.length>=lo && a.path.length<=hi;
+    const range=pool.filter(between);
+    const movers=Math.min(minMovers||1,Math.max(...range.map(a=>a.movers)));
+    const eligible=range.filter(a=>a.movers>=movers);
+    const squares=Math.min(minNewSquares||1,Math.max(...eligible.map(a=>a.newSquares)));
+    const slides=pool.filter(a=>a.movers>=movers && a.newSquares>=squares);
+    const allowed={
+      minimum:domain(slides.filter(a=>a.path.length<=hi).map(a=>a.path.length)),
+      maximum:domain(slides.filter(a=>a.path.length>=lo).map(a=>a.path.length)),
+      minMovers:domain([1,...range.filter(a=>a.newSquares>=squares).map(a=>a.movers)]),
+      minNewSquares:domain([1,...eligible.map(a=>a.newSquares)])
+    };
+    if (!generated) {
+      const unique=slides.some(a=>a.count===1 && between(a));
+      allowed.packing={values:unique?["One","Any"]:["Any"]};
+    }
+    return allowed;
+  }
   const grid=(masks,labels,n=5)=>G.range(n).map(y=>G.range(n).map(x=>{
     const i=masks.findIndex(m=>Math.floor(m/2**(x+n*y))%2);
     return i<0?".":labels[i];
@@ -276,7 +311,7 @@
     return steps;
   }
   engines.ferry={
-    title:"Ferry", subtitle:"Pack & slide", catalog,
+    title:"Ferry", subtitle:"Pack & slide", catalog, limits,
     fields:[["kit","Piece set",[...Object.keys(kits),"Generated"]],
       ["side","Board side (cells)",4,7],["count","Sliders (without P)",4,11],
       ["packing","Viable packings",["One","Any"]],
