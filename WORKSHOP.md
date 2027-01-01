@@ -18,6 +18,7 @@
 | [Ferry](research/ferry.md) | **Corner gap** opens by default. Move the empty square from the single notch to the opposite corner at the three notches. Choose 4–7 cells per side and 6–26 tiles, subject to fit. In **Grips**, lift the smooth key and slide the ribbed pieces. **Key lid** checks the tall key’s new berth with a lid. Both key versions offer three 5 × 5 kits or generated boards with 4–7 cells per side and 4–11 sliders plus the key. |
 | [Sliders](systems.py) | Align the raised grip with the single tactile V-notches on top and left. Slide one bar one square lengthwise per move. Bring the grip bar to the three right-hand notches. Choose 4–9 cells per side and 3–26 bars of length 2–4. |
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start at the single notch. Tip the die along the bridges. Reach the three notches with the top and front faces shown in **Win**. You may backtrack. Choose 4, 8, 16, 20, 24 or 32 rolls under **Expert controls**. |
+| [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#blackout) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
 | [Breakwater](docs/breakwater.js) | Match every domino and the raised dot to the goal diagram. Turn two parallel dominoes a quarter turn in a 2 × 2 square. **Fixed dot** keeps the dot in the center and requires an open path after each turn. Under **Protected**, avoid edges that were open before the turn. **[Moving dot](DOT.md)** allows swapping the dot tile with a domino and drops the open-path rule. |
 | [Dials](research/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. Difficulty counts the fewest disc turns, one spoke at a time. The walkthrough minimizes radial crossings, which can take more turns. Choose 2–6 discs, 5–13 intervals and 1–5 turn pairs per disc. **Research 57** fixes the reference tracks. |
 | [Interlocks](research/false_twin.md) | Join groups with straight axial slides. **False Twin** uses four identical pieces in a 4 × 4 × 2 block. Its second locked packing is specific to that design. **Change pieces** opens **Custom box** with 2–12 pieces of potentially different shapes, width and depth of 4–10 cells and height of 2–8. |
@@ -38,6 +39,7 @@ Keep the seed fixed when comparing presets. Here are solver results for seed 42.
 | Relay, minimum crossings | 2 | 3 | 4 | 5 |
 | Dials, minimum single-spoke turns | 18 | 54 | 90 | 342 |
 | Roll, minimum edge turns | 8 | 16 | 20 | 32 |
+| Blackout, winning alignments out of 512 | 16 | 8 | 4 | 1 |
 
 Interlocks measures how many ways the finished block can first split on an optimal assembly plan. The four levels allow 6–18, 4, 2 and 1 openings respectively. For larger builds, [try ten pieces](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10) or select **Change pieces**. Crossgrain has a fixed transfer constraint. Toggles offers three rules with the same minimum length.
 
@@ -77,6 +79,18 @@ The [rolling die experiment](research/rolling_mission.md) showed how a lane of e
 With 6 up and 2 toward you, try reaching the three notches with 2 up and 3 toward you. The direct crossing leaves both original faces unchanged. This is the 32-roll Expert challenge at seed 42.
 
 The solver searches by square and orientation. From each of the 24 starting orientations, exactly 12 goal orientations are reachable. The [independent test](test_roll.js) reconstructs the track and die from the exported solids and checks all 576 combinations. It also checks the midpoint of each animated tip. Players must keep the die on the connected squares and avoid lifting, sliding or spinning it. Real-world grip, print fit and usability still need testing.
+
+## How Blackout checks a stack
+
+Place the empty tray on a light background and lay out the loose plates. No starting arrangement is required. Put all the plates in the tray, then look straight down through the holes. If you can see the background through a square, try another turn or flip. Print in opaque material. A faint glow through plastic or a reflection on a wall can be misleading.
+
+The [sliding mask experiment](research/mirror_budget.md#turning-lights-into-travel-allowances) counts straight passages where holes line up. [Blackout](docs/blackout.js) applies that test to a stack of square plates. A square stays open only when the tray and every plate have a hole there. The order of the layers has no effect.
+
+Each loose plate has eight distinct orientations. With three loose plates the solver checks all 512 combinations against the fixed tray. It also removes each layer in turn and rejects a kit if any smaller stack can block every hole. Each plate has one more hole than the previous one, so even single-color pieces can be identified by the counts on the sheet.
+
+At Expert, seed 42, the 6 × 6 tray and three plates have just one winning alignment. **How to solve** shows the next plate face up and the openings left after placing it. The [independent check](test_blackout.js) reconstructs the windows from the exported solids, checks all orientations and replays the movement. The generator tries up to 480 candidate sets per seed, then uses the verified seed 42 set for those settings if necessary. Seeds can repeat.
+
+The count assumes flat, aligned plates and straight sightlines. The square openings are 56% of the grid pitch. Warping, sideways play, tilted viewing and real material opacity still need bench tests.
 
 ## Contributing
 
