@@ -24,6 +24,9 @@ CLAIMS = {
     'ResourceDimension': ('principal_embedding', 'sharp', 'terminal_sharp', 'dedicated_sharp'),
     'ForkGap': ('no_two_axes', 'Pointed.three_exact', 'Pointed.table', 'Pointed.intervals',
                 'Pointed.Diagram.agrees', 'Pointed.Diagram.commutes', 'Pointed.move_comp'),
+    'ForkBound': ('Layout.one_more', 'Plane.consecutive', 'Plane.three_axes', 'Layout.preserve',
+                  'Layout.strictly_left', 'Layout.new_last', 'Layout.old_last', 'Diagram.agrees',
+                  'Diagram.identity', 'Diagram.commutes', 'Complex.simplicial'),
 }
 STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 

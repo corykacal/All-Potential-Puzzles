@@ -125,6 +125,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which intermediate setting first forces a third axis? | [All chain lengths](partial_forks.md) · [Check the orders](../lab/test_partial_forks.py) |
 | What do arbitrary linear maps forget about adding a budget? | [Factorizations and component maps](fork_prior.md) |
 | Can one sideways slide implement the fork puzzle? | [Three Sills](fork_mechanism.md) · [Constructor](../lab/fork_mechanism.py) |
+| How far can removing a reference choice raise the budget count? | [One more limit](fork_bound.md) · [Lean](../proofs/ForkBound.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

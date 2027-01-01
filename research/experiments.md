@@ -67,6 +67,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Does the slider account for all solutions? | [One exit](slider_escape.md) gives the full homotopy type below three additional travel units. Parallel lanes add components indefinitely. | [Checks](../lab/test_slider_escape.py) <!-- claims slider_escape slider_parallel --> |
 | Do arbitrary linear maps need fewer limits? | [Component maps](fork_prior.md) require three limits for a game that linear maps alone can realize in two. | [Proof over every field](fork_prior.md#what-linear-extensions-of-the-maps-can-lose) <!-- claims fork_prior fork_linear --> |
 | What parts suffice in the fork game? | [Three Sills](fork_mechanism.md) uses one sideways slide and two or three lifts. A finite test decides whether a component diagram fits this design. | [Six checks](../lab/test_fork_mechanism.py) <!-- claims fork_mechanism fork_decision fork_safety --> |
+| Can we bound the increase across a whole class? | [One extra limit](fork_bound.md) suffices for consecutive ancestor sets. In a plane with incomparable starting stages, three is sharp. | [Proof](../proofs/ForkBound.lean) · [Layout census](../lab/test_fork_bound.py) <!-- claims fork_bound fork_bound_lean fork_layout --> |
 
 ## What can we make with changing budgets?
 
@@ -111,6 +112,6 @@ python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for 44 named conclusions in nine modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 55 named conclusions in ten modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.
