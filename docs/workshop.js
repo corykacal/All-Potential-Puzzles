@@ -1,0 +1,204 @@
+/* All Potential Puzzles · MIT. Nothing leaves the browser during generation. */
+(() => {
+  "use strict";
+  const {engines,generate}=PuzzleLab, G=PuzzleGeometry;
+  const $=id=>document.getElementById(id);
+  const viewer=new PuzzleViewer($("scene"));
+  const icons={
+    ferry:'<path fill="#598db2" d="M2 2h14v14H2zM28 2h6v23h-6z"/><path fill="#289586" d="M2 18h14v7H9v9H2zM19 27h15v7H19z"/><path fill="#eca636" d="M18 2h8v23h-8z"/>',
+    sliders:'<rect fill="#548eb2" x="2" y="2" width="20" height="9" rx="2"/><rect fill="#25988b" x="25" y="2" width="9" height="21" rx="2"/><rect fill="#e99d33" x="2" y="14" width="20" height="9" rx="2"/><rect fill="#d77150" x="13" y="26" width="21" height="8" rx="2"/>',
+    dials:'<circle cx="18" cy="18" r="16" fill="#297f78"/><path d="M18 18V7a11 11 0 1 0 11 11h6" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="18" cy="18" r="5" fill="#fbba51"/>',
+    breakwater:'<g fill="#478895">'+[5,18,31].flatMap(x=>[5,18,31].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.6"/>')).join("")+'</g><circle cx="18" cy="18" r="7" fill="#eaa541"/>',
+    blocks:'<path d="M18 1 34 9 18 17 2 9Z" fill="#eeae45"/><path d="M2 11 17 19V35L2 27Z" fill="#299d8c"/><path d="M19 19 34 11V27L19 35Z" fill="#5585ae"/><path stroke="white" stroke-width="2" d="m10 5 16 9v9l-8 4-8-4v8"/>'
+  };
+  let family="ferry", level=1, size=1, expert=false, view="assembled", result;
+  let timer, toastTimer;
+  for (const [id,e] of Object.entries(engines)) {
+    const b=document.createElement("button");
+    b.dataset.val=id;
+    b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+icons[id]+'</svg><div><strong>'+e.title+'</strong><span>'+e.subtitle+'</span></div>';
+    $("families").append(b);
+  }
+  function toast(message) {
+    clearTimeout(toastTimer); $("toast").textContent=message; $("toast").hidden=false;
+    toastTimer=setTimeout(()=>$("toast").hidden=true,3800);
+  }
+  function group(id,action) {
+    $(id).onclick=event=>{
+      const b=event.target.closest("button");
+      if (b && b.getAttribute("aria-pressed")!=="true") action(b.dataset.val);
+    };
+  }
+  function mark(id,value) {
+    for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
+  }
+  function fields(values={}) {
+    const engine=engines[family], params={...engine.defaults(level,size),...values};
+    $("expert").hidden=!expert; $("fields").replaceChildren();
+    if (!expert) return;
+    for (const [key,label,min,max,step=1] of engine.fields) {
+      const wrap=document.createElement("label"); wrap.textContent=label;
+      const input=document.createElement(Array.isArray(min)?"select":"input");
+      if (Array.isArray(min)) for (const item of min) input.add(new Option(item,item));
+      else Object.assign(input,{type:"number",min,max,step});
+      input.name=key; input.value=params[key]; input.oninput=()=>schedule();
+      wrap.append(input); $("fields").append(wrap);
+    }
+  }
+  function params() {
+    return Object.fromEntries([...$("fields").querySelectorAll("input,select")].map(f=>
+      [f.name,f.type==="number"?f.valueAsNumber:f.value]));
+  }
+  function refresh() {
+    mark("families",family); mark("level",level); mark("size",size);
+    mark("mode",expert?"expert":"basic"); mark("views",view);
+  }
+  function busy(value) {
+    for (const id of ["download","copy","save","guideFile","parts","format"]) $(id).disabled=value;
+    $("wait").hidden=!value;
+    $("wait").textContent="Building your puzzle…";
+  }
+  function schedule(delay=180) {
+    clearTimeout(timer); refresh(); busy(true); $("error").hidden=true;
+    timer=setTimeout(()=>{
+      try { show(generate(family,level,size,$("seed").valueAsNumber,params())); }
+      catch (e) {
+        $("error").textContent=e.message; $("error").hidden=false;
+        $("wait").textContent="Adjust the design settings to generate a model.";
+        $("stats").replaceChildren();
+        document.querySelector(".instructions").hidden=true;
+      }
+    },delay);
+  }
+  function preset() { fields(); schedule(30); }
+  group("families",id=>{
+    family=id; view=id==="blocks"?"plate":"assembled"; viewer.reset(); preset();
+  });
+  group("level",v=>{level=Number(v);preset();});
+  group("size",v=>{
+    const prev=params(), defaults=engines[family].defaults(level,size);
+    size=Number(v);
+    fields(Object.fromEntries(Object.entries(prev).filter(([k,x])=>defaults[k]!==x)));
+    schedule(30);
+  });
+  group("mode",v=>{expert=v==="expert";preset();});
+  group("views",v=>{view=v;mark("views",view);viewer.reset();render();});
+  $("seed").oninput=()=>schedule();
+  $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);schedule(20);};
+  $("defaults").onclick=()=>{level=1; size=1; $("seed").value=42; preset();};
+  $("top").onclick=()=>viewer.top();
+  $("resetView").onclick=()=>viewer.reset();
+  $("plus").onclick=()=>viewer.zoom(1.22);
+  $("minus").onclick=()=>viewer.zoom(1/1.22);
+
+  function exploded(p,i) {
+    const q=G.assemble(p), span=Math.max(...result.parts[0].size);
+    const shift=family==="dials"?[0,0,(p.name==="Pin"?4:p.name==="Spindle"?0:result.parts.length-2-i)*span*.21]:
+      family==="blocks"?[(i%2-.5)*span*1.6,(Math.floor(i/2)-.5)*span*1.6,0]:
+      [p.center[0]*.25,p.center[1]*.25,i===0?0:span*(p.name.includes("puck")?.43:.17)];
+    return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
+  }
+  function render() {
+    if (!result) return;
+    const i=Number($("parts").value);
+    const meshes=view==="plate"?(i<0?result.plate:[result.parts[i]]):
+      result.parts.map(view==="assembled"?p=>G.assemble(p):exploded);
+    viewer.set(meshes);
+  }
+  function displaySize(size) { return size.map(x=>Number(x.toFixed(2))).join(" × "); }
+  function selection() {
+    const i=Number($("parts").value);
+    return i<0?result.plate:[result.parts[i]];
+  }
+  function exportInfo() {
+    const whole=$("parts").value==="-1", s=whole?result.extent:selection()[0].size;
+    $("dimensions").textContent=displaySize(s)+" mm";
+    $("download").querySelector("span").textContent="Download "+$("format").value;
+    $("exportNote").textContent=whole?"Parts are spaced for printing. If the plate is too large, choose an individual part above.":"One part, flat on the bed. Choose Full plate for the whole kit.";
+  }
+  $("parts").onchange=()=>{view="plate";mark("views",view);viewer.reset();render();exportInfo();};
+  $("format").onchange=exportInfo;
+  function show(r) {
+    result=r;
+    const name=engines[family].title;
+    document.querySelector(".instructions").hidden=false;
+    $("playTitle").textContent="How to play "+name;
+    $("rules").textContent=r.rules; $("print").textContent=r.print;
+    $("spoiler").open=false; $("answer").textContent=r.solution;
+    $("diagrams").replaceChildren();
+    (r.diagrams||[]).forEach((diagram,i)=>{
+      const f=document.createElement("figure"), g=document.createElement("pre");
+      g.textContent=diagram; f.append(g,i?"Goal":"Start"); $("diagrams").append(f);
+    });
+    $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
+    r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
+    $("stats").replaceChildren();
+    const box=G.bounds(r.parts.map(p=>G.assemble(p)).flatMap(p=>p.v)).size;
+    for (const [value,label] of [r.metric,r.secondary,[r.parts.length,"printable parts"],
+      [displaySize(box.slice(0,2)),"assembled mm"]]) {
+      const d=document.createElement("div"), a=document.createElement("strong"), b=document.createElement("span");
+      a.textContent=value; b.textContent=label; d.append(a,b); $("stats").append(d);
+    }
+    $("error").hidden=true; refresh(); render(); exportInfo(); busy(false);
+  }
+  function save(data,type,suffix) {
+    const url=URL.createObjectURL(new Blob([data],{type}));
+    const a=document.createElement("a");
+    a.href=url; a.download=family+"-"+result.recipe.seed+suffix;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  $("download").onclick=()=>{
+    const set=selection(), name=$("parts").value==="-1"?"plate":set[0].name.replaceAll(" ","-");
+    try {
+      if ($("format").value==="STL") save(G.stl(set),"model/stl","-"+name+"-mm.stl");
+      else save(puzzle3mf(set),"model/3mf","-"+name+".3mf");
+    } catch (e) {toast(e.message);}
+  };
+  $("save").onclick=()=>save(JSON.stringify(result.recipe,null,2)+"\n","application/json",".json");
+  $("guideFile").onclick=()=>{
+    const r=result;
+    const text=[engines[family].title+" · Seed "+r.recipe.seed,r.rules,
+      (r.diagrams||[]).map((s,i)=>(i?"Goal":"Start")+"\n"+s).join("\n\n"),r.print,
+      r.parts.map(p=>p.name+" · "+displaySize(p.size)+" mm").join("\n"),
+      "Print at 100% in millimeters. Physical fit untested."].join("\n\n");
+    save(text,"text/plain;charset=utf-8","-guide.txt");
+  };
+  function restore({version,family:id,level:l,size:s,seed,params:p,layout}) {
+    if (version!==1 || !p || typeof p!=="object") throw Error("Choose a version 1 workshop recipe.");
+    const r=generate(id,l,s,seed,p);
+    if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
+      throw Error("The recipe layout differs from this generator version.");
+    clearTimeout(timer);
+    family=id;level=l;size=s;$("seed").value=seed;
+    const defaults=engines[id].defaults(l,s);
+    expert=Object.keys(p).some(k=>p[k]!==defaults[k]);
+    view=id==="blocks"?"plate":"assembled";
+    fields(p); viewer.reset(); show(r);
+  }
+  $("load").onclick=()=>$("recipe").click();
+  $("recipe").onchange=async()=>{
+    try {
+      const file=$("recipe").files[0];
+      if (!file) return;
+      if (file.size>100000) throw Error("Choose a workshop recipe under 100 KB.");
+      restore(JSON.parse(await file.text()));toast("Recipe opened");
+    } catch (e) {toast(e.message);}
+    finally { $("recipe").value=""; }
+  };
+  $("copy").onclick=async()=>{
+    const {version,family,level,size,seed,params}=result.recipe;
+    const link=location.href.split("#")[0]+"#"+encodeURIComponent(JSON.stringify({version,family,level,size,seed,params}));
+    try { await navigator.clipboard.writeText(link); toast("Puzzle link copied"); }
+    catch { window.prompt("Copy this puzzle link",link); }
+  };
+  function openLink() {
+    if (location.hash) {
+      try { restore(JSON.parse(decodeURIComponent(location.hash.slice(1))));return; }
+      catch {toast("Could not open this link. Showing the current settings.");}
+    }
+    preset();
+  }
+  window.addEventListener("hashchange",openLink);
+  openLink();
+})();
