@@ -170,4 +170,105 @@ theorem no_reverse (h : Qualifies G H K W x t) (gap : H*W < 2*K) :
     rw [Nat.add_mul] at bound
     omega
 
+/-- Edges out of goals are never offered, so they need no bound. -/
+def Capped (G : Graph S E) (W : Nat) : Prop :=
+  ∀ e, ¬ G.goal (G.src e) → G.weight e ≤ W
+
+theorem cost_bound (cap : Capped G W) (h : Hit G x es) :
+    cost G es ≤ es.length * W := by
+  induction h with
+  | stop => simp [cost]
+  | take e ng _ ih =>
+    have edge := cap e ng
+    simp only [cost, List.length_cons, Nat.succ_mul]
+    omega
+
+theorem price_pads (G : Graph S E) (K : Nat) (x : S) (j n : Nat) :
+    price G K (pads x j n) = n*K := by
+  induction n generalizing j with
+  | zero => simp [price, pads]
+  | succ _ ih => simp only [pads, price, load, ih, Nat.succ_mul]; omega
+
+theorem price_encode (G : Graph S E) (K : Nat) (x : S)
+    (bound : j + es.length ≤ H) :
+    price G K (encode G H j x es) = (H-j)*K + cost G es := by
+  induction es generalizing x j with
+  | nil => simp [encode, price_pads, cost]
+  | cons e es ih =>
+    simp only [List.length_cons] at bound
+    have tail : j+1+es.length ≤ H := by omega
+    have split : H-j = (H-(j+1))+1 := by omega
+    simp only [encode, price, load, cost, ih _ tail, split, Nat.succ_mul]
+    omega
+
+/-- The forward map respects the cap and shifts the score by exactly H*K. -/
+theorem lift (cap : Capped G W) (h : Bounded G H x es) (K : Nat) :
+    Qualifies G H K W x (encode G H 0 x es) ∧
+    price G K (encode G H 0 x es) = H*K + cost G es := by
+  have room : 0 + es.length ≤ H := by simpa using h.2
+  have paid : price G K (encode G H 0 x es) = H*K + cost G es := by
+    simpa using price_encode G K x room
+  refine ⟨⟨encode_walk h.1 room, ?_⟩, paid⟩
+  rw [paid, Nat.mul_add]
+  exact Nat.add_le_add_left (Nat.le_trans (cost_bound cap h.1)
+    (Nat.mul_le_mul_right W h.2)) _
+
+/-- The backward map restores the whole row list, including the forced
+goal-specific padding suffix. This direction needs no edge-weight bound. -/
+theorem recover (gap : H*W < 2*K) (h : Qualifies G H K W x t) :
+    Bounded G H x (decode t) ∧ encode G H 0 x (decode t) = t ∧
+    price G K t = H*K + cost G (decode t) := by
+  obtain ⟨hit, room, eq⟩ := project h.1 (no_reverse h gap)
+  have paid := price_encode G K x room
+  rw [eq, Nat.sub_zero] at paid
+  exact ⟨⟨hit, by simpa using room⟩, eq, paid⟩
+
+theorem unique_padding {u : List (Dart S E)} (gap : H*W < 2*K)
+    (ht : Qualifies G H K W x t) (hu : Qualifies G H K W x u)
+    (same : decode t = decode u) : t = u :=
+  (recover gap ht).2.1.symm.trans
+    ((congrArg (encode G H 0 x) same).trans (recover gap hu).2.1)
+
+/-- Explicit inverses between the two sets of records at each exact price.
+No quotient by labels, endpoint or price is taken. -/
+def directed (G : Graph S E) (H : Nat) (x : S) (c : Nat) :=
+  { es : List E // Bounded G H x es ∧ cost G es = c }
+
+def board (G : Graph S E) (H K W : Nat) (x : S) (c : Nat) :=
+  { t : List (Dart S E) // Qualifies G H K W x t ∧ price G K t = H*K + c }
+
+variable {c : Nat}
+
+def toBoard (cap : Capped G W) (K : Nat) (p : directed G H x c) :
+    board G H K W x c :=
+  ⟨encode G H 0 x p.val, (lift cap p.property.1 K).1,
+    (lift cap p.property.1 K).2.trans (congrArg (H*K + ·) p.property.2)⟩
+
+def toDirected (gap : H*W < 2*K) (p : board G H K W x c) :
+    directed G H x c :=
+  ⟨decode p.val, (recover gap p.property.1).1,
+    Nat.add_left_cancel ((recover gap p.property.1).2.2.symm.trans p.property.2)⟩
+
+theorem bijection (cap : Capped G W) (gap : H*W < 2*K) (x : S) (c : Nat) :
+    (∀ p : directed G H x c, toDirected gap (toBoard cap K p) = p) ∧
+    (∀ p : board G H K W x c, toBoard cap K (toDirected gap p) = p) := by
+  constructor
+  · intro p
+    exact Subtype.ext (decode_encode G H 0 x p.val)
+  · intro p
+    exact Subtype.ext (recover gap p.property.1).2.1
+
+def base (H W : Nat) := H*W / 2 + 1
+
+theorem base_iff (H W K : Nat) : base H W ≤ K ↔ H*W < 2*K := by
+  unfold base
+  omega
+
+theorem standard (cap : Capped G W) (H : Nat) (x : S) (c : Nat) :
+    (∀ p : directed G H x c, toDirected ((base_iff H W (base H W)).mp (Nat.le_refl _))
+      (toBoard cap (base H W) p) = p) ∧
+    (∀ p : board G H (base H W) W x c, toBoard cap (base H W)
+      (toDirected ((base_iff H W (base H W)).mp (Nat.le_refl _)) p) = p) :=
+  bijection cap ((base_iff H W (base H W)).mp (Nat.le_refl _)) x c
+
 end Layers
