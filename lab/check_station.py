@@ -13,6 +13,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'BlockOrder': ('turns_succ', 'turns_even', 'turns_odd', 'start_succ', 'inventory',
+                   'start_cases', 'realize', 'saturation', 'signed_inventory'),
     'FullPeriod': ('det_repeat', 'det_phase', 'values_distinct', 'values_mem', 'shorter',
                    'common_phase', 'psi_step', 'rs', 'from_top', 'R_mul', 'S_mul', 'S_inv',
                    'R_inv', 'R_one', 'S_one', 'inv_one', 'Full.available', 'Full.column',
