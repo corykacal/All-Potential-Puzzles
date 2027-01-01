@@ -421,6 +421,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a movable cut lower the peak? | [Two extra crossings versus at least four](band_peak.md) |
 | What if the bands have different widths? | [Exact fixed-cut peak and incompatible prices](band_locked.md) |
 | Can wider strip moves eliminate extra crossings? | [Exact prices for every window width](band_width.md) |
+| Does the window obstruction survive odd twists? | [Sharp windows and exact elementary traffic for both parities](clasp_power.md) |
 | Can three passes output every even permutation of five objects? | [110 counters](power_simple.md) · [Lookup](../lab/power_simple.py) |
 | Which finite tables can share a single run length per request? | [Synchronizing rotation groups and arbitrary abelian tables](pass_gap.md) |
 | How long can a single run cycle through an entire answer group? | [Sharp bound and every optimum](power_single.md) · [Checks](../lab/test_power_single.py) |
