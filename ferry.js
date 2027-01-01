@@ -7,8 +7,12 @@
   const kits={Ferry:"DABLOT",Bend:"DABLOS",Beam:"DABILT"};
   const moveNames=["right","left","down","up"];
   const full=(1<<25)-1;
-  function cells(mask) { return G.range(25).filter(i=>mask&(1<<i)).map(i=>[i%5,Math.floor(i/5)]); }
-  function placements(piece) {
+  // A generated board needs up to 49 bits. Keep recipes JSON-safe and avoid
+  // truncating these masks with JS's 32-bit bitwise operators.
+  function cells(mask,n=5) {
+    return G.range(n*n).filter(i=>Math.floor(mask/2**i)%2).map(i=>[i%n,Math.floor(i/n)]);
+  }
+  function placements(piece,n=5) {
     let shape=[];
     shapes[piece].forEach((row,y)=>Array.from(row).forEach((s,x)=>{ if(s==="X") shape.push([x,y]); }));
     const result=new Set();
@@ -16,8 +20,8 @@
       const left=Math.min(...shape.map(p=>p[0])), top=Math.min(...shape.map(p=>p[1]));
       shape=shape.map(([x,y])=>[x-left,y-top]);
       const w=Math.max(...shape.map(p=>p[0])),h=Math.max(...shape.map(p=>p[1]));
-      for (let x=0;x<5-w;x++) for(let y=0;y<5-h;y++)
-        result.add(shape.reduce((s,[a,b])=>s|(1<<(a+x+5*(b+y))),0));
+      for (let x=0;x<n-w;x++) for(let y=0;y<n-h;y++)
+        result.add(shape.reduce((s,[a,b])=>s+2**(a+x+n*(b+y)),0));
       shape=shape.map(([x,y])=>i===3?[-x,y]:[-y,x]);
     }
     return [...result];
@@ -88,15 +92,130 @@
     if (!cache.has(kit)) cache.set(kit,enumerate(kit));
     return cache.get(kit);
   }
-  const grid=(masks,labels)=>G.range(5).map(y=>G.range(5).map(x=>{
-    const i=masks.findIndex(m=>m&(1<<(x+5*y)));
+  // Build a random spanning forest of the cells outside the key. Each merge
+  // joins edge neighbors, so every final component is one printable slider.
+  function tile(n,count,berths,rand,mode) {
+    const width=4+rand(n-3), symmetry=rand(8);
+    function at(x,y) {
+      if (symmetry&1) x=n-1-x;
+      if (symmetry&2) y=n-1-y;
+      return symmetry&4 ? y+x*n : x+y*n;
+    }
+    const start=mode===0?[at(0,0),at(1,0),at(0,1),at(1,1),at(1,2)]
+      .reduce((s,i)=>s+2**i,0):berths[rand(berths.length)];
+    // Some samples reserve two mobile strips. Shifting the upper two rows
+    // two cells left and the third row one cell left frees another P berth.
+    const strip=(x,y)=>mode===0 && x>=2 && x<width && y<3 ? (y===2?2:1) : 0;
+    const edges=[], parent=G.range(n*n);
+    const free=i=>!(Math.floor(start/2**i)%2);
+    for(let y=0;y<n;y++) for(let x=0;x<n;x++) {
+      const i=at(x,y);
+      if(!free(i)) continue;
+      for (const [u,v] of [[x+1,y],[x,y+1]]) {
+        if(u>=n || v>=n || strip(x,y)!==strip(u,v)) continue;
+        const j=at(u,v);
+        if(free(j)) edges.push([i,j]);
+      }
+    }
+    function root(i) {
+      while(parent[i]!==i) i=parent[i];
+      return i;
+    }
+    let remaining=n*n-5;
+    while (remaining>count && edges.length) {
+      const i=rand(edges.length), [a,b]=edges[i];
+      edges[i]=edges.at(-1); edges.pop();
+      const u=root(a),v=root(b);
+      if (u!==v) { parent[u]=v; remaining--; }
+    }
+    if (remaining!==count) return;
+    const groups=new Map();
+    for (let i=0;i<n*n;i++) if (free(i)) {
+      const id=root(i);
+      groups.set(id,(groups.get(id)||0)+2**i);
+    }
+    return {start,packing:[...groups.values()]};
+  }
+
+  // Shortest routes from a specified packing. Index translations by the
+  // top-left corner of each slider's bounding box. Only newly occupied
+  // cells can collide, and the vacancy mask changes by exact addition.
+  function routes(n,sample,goals,limit,answers) {
+    const {start,packing}=sample, positions=[], destinations=[];
+    for (const mask of packing) {
+      const points=cells(mask,n), {lo,size}=G.bounds(points.map(([x,y])=>[x,y,0]));
+      positions.push(lo[0]+n*lo[1]);
+      const offsets=points.map(([x,y])=>x-lo[0]+n*(y-lo[1]));
+      const options=[];
+      for(let y=0;y<n-size[1];y++) for(let x=0;x<n-size[0];x++) {
+        const index=x+n*y;
+        const occupied=offsets.map(i=>index+i);
+        options[index]={occupied,mask:occupied.reduce((a,i)=>a+2**i,0),moves:[]};
+      }
+      options.forEach(({occupied,moves},i)=>{
+        for(const [d,delta] of [1,-1,n,-n].entries()) {
+          const next=i+delta;
+          if(!options[next] || (d<2 && Math.floor(next/n)!==Math.floor(i/n))) continue;
+          const enter=options[next].occupied.filter(k=>!occupied.includes(k));
+          moves.push({d,next,enter});
+        }
+      });
+      destinations.push(options);
+    }
+    const id=s=>String.fromCharCode(...s);
+    const seen=new Set([id(positions)]), found=new Set([start]);
+    const queue=[{s:positions,empty:start,distance:0}], occupied=new Uint8Array(n*n);
+    for (const node of queue) {
+      const {s,empty,distance}=node;
+      if (!found.has(empty) && goals.has(empty)) {
+        found.add(empty);
+        const path=[];
+        for(let q=node;q.parent;q=q.parent) path.push([String.fromCharCode(65+q.piece),q.d]);
+        const movers=new Set(path.map(([id])=>id)).size;
+        const newSquares=cells(empty,n).filter(([x,y])=>!(Math.floor(start/2**(x+n*y))%2)).length;
+        answers.push({...sample,goal:empty,path:path.reverse(),movers,newSquares});
+      }
+      // A budget cutoff omits new states. Never infer impossibility from it.
+      if (distance>=40 || queue.length>=limit) continue;
+      occupied.fill(0);
+      for(let i=0;i<s.length;i++)
+        for(const j of destinations[i][s[i]].occupied) occupied[j]=1;
+      for(let i=0;i<s.length;i++) {
+        const opts=destinations[i], from=opts[s[i]];
+        for(const {d,next,enter} of from.moves) {
+          if(enter.some(j=>occupied[j])) continue;
+          const t=s.slice(); t[i]=next;
+          const key=id(t);
+          if(seen.has(key)) continue;
+          seen.add(key);
+          queue.push({s:t,empty:empty+from.mask-opts[next].mask,distance:distance+1,parent:node,piece:i,d});
+        }
+      }
+    }
+  }
+  let recent;
+  function generateKit(n,count,seed) {
+    const id=[n,count,seed].join();
+    if (recent?.id===id) return recent.answers;
+    const rand=PuzzleLab.random(seed), berths=placements("P",n);
+    const goals=new Set(berths), answers=[];
+    for(let i=0;i<48;i++) {
+      const sample=tile(n,count,berths,rand,i%3);
+      if(sample) routes(n,sample,goals,1200,answers);
+    }
+    recent={id,answers};
+    return answers;
+  }
+  const grid=(masks,labels,n=5)=>G.range(n).map(y=>G.range(n).map(x=>{
+    const i=masks.findIndex(m=>Math.floor(m/2**(x+n*y))%2);
     return i<0?".":labels[i];
   }).join("")).join("\n");
   // Match the key about its bounding-box center in the same order as
   // G.assemble: flip about X first, then turn counterclockwise about Z.
-  function keyPose(key,start,goal,pitch) {
+  function keyPose(key,start,goal,pitch,n) {
     function centered(mask) {
-      const xy=cells(mask).map(([x,y])=>[x-2,2-y,0]);
+      const mid=(n-1)/2;
+      const xy=cells(mask,n).map(([x,y])=>[x-mid,mid-y,0]);
       const {lo,hi}=G.bounds(xy);
       const cx=(lo[0]+hi[0])/2,cy=(lo[1]+hi[1])/2;
       return {cx,cy,points:xy.map(([x,y])=>[x-cx,y-cy])};
@@ -118,7 +237,7 @@
     }
     throw Error("The key cannot match the target.");
   }
-  function walkthrough(parts,{start,goal,path},pitch) {
+  function walkthrough(parts,{start,goal,path},pitch,n) {
     const [tray,key]=parts;
     const steps=[{caption:"Pack the tray as shown, with the gold key P in its starting position.",parts}];
     function place(i,part,caption) {
@@ -134,45 +253,57 @@
       const center=[x+pitch*[1,-1,0,0][d],y+pitch*[0,0,-1,1][d],z];
       place(i,{...part,center},"Slide "+id+" one square "+moveNames[d]+".");
     }
-    const finish=keyPose(key,start,goal,pitch);
+    const finish=keyPose(key,start,goal,pitch,n);
     place(1,finish.part,finish.caption);
     return steps;
   }
   engines.ferry={
     title:"Ferry", subtitle:"Pack & slide", catalog,
-    fields:[["kit","Piece set",Object.keys(kits)],["packing","Viable packings",["One","Any"]],
+    fields:[["kit","Piece set",[...Object.keys(kits),"Generated"]],
+      ["side","Board side (cells)",4,7],["count","Sliders (without P)",4,11],
+      ["packing","Viable packings",["One","Any"]],
       ["minimum","Minimum slides",1,40],["maximum","Maximum slides",1,40],
-      ["minMovers","Distinct sliders on route (min)",1,6],
+      ["minMovers","Distinct sliders on route (min)",1,11],
       ["minNewSquares","New squares for P (min)",1,5]],
     printFields:[["pitch","Cell width (mm)",12,30,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Piece height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
-    defaults:(level,size)=>({kit:"Ferry",packing:"One",minimum:1,maximum:40,minMovers:1,minNewSquares:1,
+    inactive:({kit})=>kit==="Generated"?["packing"]:["side","count"],
+    defaults:(level,size)=>({kit:"Ferry",side:5,count:6,packing:"One",minimum:1,maximum:40,minMovers:1,minNewSquares:1,
       pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
-    build({kit,packing,minimum,maximum,minMovers=1,minNewSquares=1,pitch:p,gap,depth:h,floor},level,seed) {
+    build({kit,side=5,count=6,packing,minimum,maximum,minMovers=1,minNewSquares=1,pitch:p,gap,depth:h,floor},level,seed) {
+      const generated=kit==="Generated", n=generated?side:5;
+      const pieces="P"+(generated?"ABCDEFGHIJK".slice(0,count):kits[kit]);
       if (minimum>maximum) throw Error("Minimum slides cannot exceed maximum slides.");
       if (minMovers>maximum) throw Error("Allow at least one slide per distinct slider.");
-      const viable=catalog(kit).filter(a=>(packing==="Any" || a.count===1) &&
+      if (minMovers>=pieces.length) throw Error("This kit has only "+(pieces.length-1)+" sliders. Lower the distinct slider minimum.");
+      const pool=generated?generateKit(n,count,seed):catalog(kit);
+      const viable=pool.filter(a=>(generated || packing==="Any" || a.count===1) &&
         a.path.length>=minimum && a.path.length<=maximum &&
         a.movers>=minMovers && a.newSquares>=minNewSquares);
+      if (generated && !viable.length) throw Error("No sampled Ferry route matched. Try a new seed, more sliders or wider move limits.");
       const a=choose(viable,level,seed,x=>x.path.length);
-      const pieces="P"+kits[kit], masks=[a.start,...a.packing], rim=h-2;
-      const parts=[G.part("Tray",G.tray(5*p,5*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
+      const masks=[a.start,...a.packing], rim=h-2;
+      const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
       masks.forEach((mask,i)=>{
-        const xy=cells(mask).map(([x,y])=>[x,4-y,0]);
+        const xy=cells(mask,n).map(([x,y])=>[x,n-1-y,0]);
         const mesh=G.blocks(xy,p,gap,h);
         const {lo,hi}=G.bounds(mesh.v);
-        parts.push(G.part(i?pieces[i]:"Key P",mesh,colors[i],
-          [(lo[0]+hi[0]-5*p)/2,(lo[1]+hi[1]-5*p)/2,floor+h/2]));
+        const color=i===0?colors[0]:colors[1+(i-1)%(colors.length-1)];
+        parts.push(G.part(i?pieces[i]:"Key P",mesh,color,
+          [(lo[0]+hi[0]-n*p)/2,(lo[1]+hi[1]-n*p)/2,floor+h/2]));
       });
-      return {parts,layout:{pieces,start:a.start,goal:a.goal,packing:a.packing},
+      const layout={pieces,start:a.start,goal:a.goal,packing:a.packing};
+      if (generated) layout.side=n;
+      return {parts,layout,
         startText:"Pack the tray as shown, then lift out the gold key P. Slide one piece one square at a time without turning or lifting it.",
         winText:"Make room for P in the position shown. You can turn or flip P before putting it back.",
-        walkthrough:walkthrough(parts,a,p),
-        metric:[a.path.length,"slides"],secondary:[a.count+" / "+a.total,"viable starts"],
-        rules:"Seat key P as shown on the left. Pack the rest, turning or flipping freely. Lift only P. Slide one piece one square at a time, without turning or lifting. Fit P into the target on the right. For the sliding challenge alone, start from the assembled preview.",
-        diagrams:[grid([a.start],"P"),grid([a.goal],"P")],
+        walkthrough:walkthrough(parts,a,p,n),
+        metric:[a.path.length,"slides"],secondary:generated?[count,"sliders"]:[a.count+" / "+a.total,"viable starts"],
+        rules:generated?"Copy the pictured starting arrangement exactly. Lift only P. Slide one piece one square at a time without turning or lifting it. Fit P into the target on the right. The minimum applies to this packing only. Other packings were not counted.":
+          "Seat key P as shown on the left. Pack the rest, turning or flipping freely. Lift only P. Slide one piece one square at a time, without turning or lifting. Fit P into the target on the right. For the sliding challenge alone, start from the assembled preview.",
+        diagrams:[generated?grid(masks,pieces,n):grid([a.start],"P"),grid([a.goal],"P",n)],
         print:"Print flat. The tall pieces stand 2 mm above the rim. Push them along the grid by hand. The listed gap is between neighboring parts, with half that at each tray wall.",
-        solution:"Starting arrangement\n"+grid(masks,pieces)+"\n\nLift P. "+a.path.map(([id,d])=>id+" "+moveNames[d]).join(", ")+". Seat P at the target.",
+        solution:"Starting arrangement\n"+grid(masks,pieces,n)+"\n\nLift P. "+a.path.map(([id,d])=>id+" "+moveNames[d]).join(", ")+". Seat P at the target.",
         path:a.path};
     }
   };

@@ -3,6 +3,8 @@
   "use strict";
   const {engines,choose,random,colors,dark}=PuzzleLab, G=PuzzleGeometry;
   const reference="AABBCDDEECFF.GGHHIIJKKLLJ";
+  const sides=[5,7,9,11,13];
+  const label=i=>"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789αβγδεζηθικλμνξοπρστυφχ"[i];
 
   // State characters Hh and Vv are the two ends of a domino in reading order.
   function encode(labels,n) {
@@ -11,9 +13,9 @@
   }
   function diagram(state,n) {
     const labels=[];
-    let next=65;
+    let next=0;
     for (const [i,c] of [...state].entries()) {
-      labels[i]=c==="."?".":c==="h"?labels[i-1]:c==="v"?labels[i-n]:String.fromCharCode(next++);
+      labels[i]=c==="."?".":c==="h"?labels[i-1]:c==="v"?labels[i-n]:label(next++);
     }
     return G.range(n).map(i=>labels.slice(i*n,i*n+n).join("")).join("\n");
   }
@@ -33,7 +35,7 @@
 
   // In half-pitch units the small exclusion radius is 1.8. Each exit
   // requires one of two strips of four cells across, extending to the rim.
-  function graph(n) {
+  function stripsFor(n) {
     const k=(n-1)/2, strips=[];
     for (let side=0;side<4;side++) for (const offset of [-2,-1]) {
       const strip=[];
@@ -43,6 +45,22 @@
       }
       strips.push(strip);
     }
+    return strips;
+  }
+  const stripsBySide=new Map(sides.map(n=>[n,stripsFor(n)]));
+  function exitsOf(id,n) {
+    const strips=stripsBySide.get(n);
+    let mask=0;
+    for (let i=0;i<strips.length;i++) {
+      if (strips[i].every(([j,c])=>id[j]===c)) mask|=1<<(i>>1);
+    }
+    return mask;
+  }
+  function touches(x,y,n) {
+    return (y===1?1:0)|(x===1?2:0)|(y===n-1?4:0)|(x===n-1?8:0);
+  }
+  function graph(n) {
+    const k=(n-1)/2, strips=stripsBySide.get(n);
     const exits=new Map();
     // Force one strip before covering the remaining cells. Merge duplicates
     // by side, in north, west, south, east order.
@@ -76,8 +94,7 @@
       for (let y=0;y<n-1;y++) for (let x=0;x<n-1;x++) {
         const to=flip(id,n,x+1,y+1);
         if (!exits.has(to)) continue;
-        const sides=(y===0?1:0)|(x===0?2:0)|(y===n-2?4:0)|(x===n-2?8:0);
-        list.push({to,move:[x+1,y+1],blocked:!!(sides&open)});
+        list.push({to,move:[x+1,y+1],blocked:!!(touches(x+1,y+1,n)&open)});
       }
       links.set(id,list);
     }
@@ -90,11 +107,18 @@
     if (!cache.has(n)) cache.set(n,graph(n));
     return cache.get(n);
   }
+  // Compute legal moves directly, without expanding the full graph or
+  // restricting the player's moves to the generator's sampled states.
   function frame(board,n,protectedSides=true) {
-    const {links,exits}=boardGraph(n);
-    const open=["north","west","south","east"].filter((_,i)=>exits.get(board)&(1<<i));
-    const legal=(links.get(board)||[]).filter(edge=>!protectedSides || !edge.blocked)
-      .map(edge=>edge.move.slice());
+    if (!sides.includes(n)) throw Error("Choose an odd board size from 5 to 13.");
+    const mask=exitsOf(board,n);
+    const open=["north","west","south","east"].filter((_,i)=>mask&(1<<i));
+    const legal=[];
+    if (mask) for (let y=1;y<n;y++) for (let x=1;x<n;x++) {
+      if (protectedSides && (touches(x,y,n)&mask)) continue;
+      const to=flip(board,n,x,y);
+      if (to && exitsOf(to,n)) legal.push([x,y]);
+    }
     return {board,open,legal};
   }
   function lesson({n,start},path,protectedSides=true) {
@@ -130,7 +154,121 @@
       return {parts,caption:"At column "+x+", row "+y+", turn the pair from "+direction+". "+exits};
     });
   }
+  // Larger boards have millions to billions of valid positions. Make a
+  // double-exit tiling directly. Each half has horizontal rows and one
+  // column of verticals. For odd k the verticals end on opposite sides of
+  // the center row. Mirror or transpose this start using the seed.
+  function seedBoard(n,pose) {
+    const board=Array(n*n).fill(""), k=(n-1)/2;
+    board[k*n+k]=".";
+    function point(x,y) {
+      if (pose&1) x=n-1-x;
+      return pose&2 ? x*n+y : y*n+x;
+    }
+    function put(x,y,vertical=false) {
+      const i=point(x,y), j=vertical?point(x,y+1):point(x+1,y);
+      const c=Math.abs(i-j)===1?"H":"V";
+      board[Math.min(i,j)]=c;
+      board[Math.max(i,j)]=c.toLowerCase();
+    }
+    for (let y=0;y<k;y++) {
+      for (let x=0;x<n-1;x+=2) {
+        put(x+k%2,y);
+        put(x,n-1-y);
+      }
+      if (y%2===0) {
+        put(k%2?0:n-1,y,true);
+        put(n-1,n-2-y,true);
+      }
+    }
+    for (let x=k%2;x<k;x+=2) {
+      put(x,k);
+      put(n-2-x,k);
+    }
+    return board.join("");
+  }
+  // In each column boundary, let h[y] indicate a horizontal domino across
+  // it in row y. A flip changes h in two adjacent rows by +1 or -1.
+  // Thus delta h[y] = net[y-1] + net[y] fixes the signed number of flips
+  // of every square, starting with zero above the board. Any legal route
+  // needs at least the sum of absolute net counts, even with free edges.
+  function flipBound(start,goal,n) {
+    let bound=0;
+    for (let x=0;x<n-1;x++) {
+      let net=0;
+      for (let i=x;i<n*n;i+=n) {
+        net=Number(goal[i]==="H")-Number(start[i]==="H")-net;
+        bound+=Math.abs(net);
+      }
+      if (net) throw Error("Inconsistent bottom boundary.");
+    }
+    return bound;
+  }
+  // Give each square one fixed flip direction in a checkerboard pattern.
+  // This prevents cancellation in flipBound. Reverse the pattern first to
+  // prepare a start with room for longer solutions, keeping both exits.
+  function forward(id,n,x,y,phase) {
+    return (id[(y-1)*n+x-1]==="H")===(((x+y)&1)===phase);
+  }
+  function prepare(n,pose,phase) {
+    let id=seedBoard(n,pose), changed;
+    const mask=exitsOf(id,n);
+    do {
+      changed=false;
+      for (let y=1;y<n;y++) for (let x=1;x<n;x++) {
+        if (forward(id,n,x,y,phase)) continue;
+        const to=flip(id,n,x,y);
+        if (to && exitsOf(to,n)===mask) {
+          id=to;
+          changed=true;
+        }
+      }
+    } while (changed);
+    return {id,mask,d:0};
+  }
+  function matchesExits(mask,wanted) {
+    return wanted==="Any" || wanted===(mask&(mask-1)?"Two":"One");
+  }
+  function sample(n,guard,minimum,maximum,targetExits,level,seed) {
+    const rand=random(seed), offset=rand(8);
+    for (let attempt=0;attempt<8;attempt++) {
+      const mode=(offset+attempt)%8, phase=mode>>2;
+      const start=prepare(n,mode&3,phase);
+      let frontier=[start], sampled=1;
+      const options=[];
+      // Bounded breadth-first sampling. Keep a reservoir of three boards
+      // per exit count at each distance, for at most 1 + 6 * 80 states.
+      for (let d=1;d<=maximum && frontier.length;d++) {
+        const seen=new Set(), buckets=[[],[]], counts=[0,0];
+        for (const node of frontier) for (let y=1;y<n;y++) for (let x=1;x<n;x++) {
+          if (guard && (touches(x,y,n)&node.mask)) continue;
+          if (!forward(node.id,n,x,y,phase)) continue;
+          const id=flip(node.id,n,x,y);
+          if (!id || seen.has(id)) continue;
+          seen.add(id);
+          const mask=exitsOf(id,n);
+          if (!mask) continue;
+          const bucket=mask&(mask-1)?1:0;
+          const count=++counts[bucket], slot=count<=3?count-1:rand(count);
+          if (slot<3) buckets[bucket][slot]={id,mask,d,parent:node,move:[x,y]};
+        }
+        frontier=buckets.flat();
+        sampled+=frontier.length;
+        if (d>=minimum) for (const node of frontier)
+          if (matchesExits(node.mask,targetExits)) options.push(node);
+      }
+      if (!options.length) continue;
+      const goal=choose(options,level,seed,s=>s.d);
+      const path=[];
+      for (let a=goal;a.parent;a=a.parent) path.push(a.move);
+      if (flipBound(start.id,goal.id,n)!==path.length)
+        throw Error("Could not verify the shortest flip count.");
+      return {start:start.id,goal:goal.id,path:path.reverse(),reachable:sampled};
+    }
+    throw Error("No sampled target met these settings. Widen the flip range, try another seed or choose Any for target exits.");
+  }
   function challenge(n,fixed,guard,minimum,maximum,targetExits,level,seed) {
+    if (n>7) return sample(n,guard,minimum,maximum,targetExits,level,seed);
     const {links,starts,exits}=boardGraph(n);
     const offset=random(seed)(starts.length);
     const rotated=fixed?G.range(n*n).map(i=>reference[(i%n)*n+n-1-Math.floor(i/n)]).join(""):null;
@@ -150,8 +288,7 @@
       const options=queue.filter(({id,d})=>{
         if (fixed) return id===target;
         if (d<minimum || d>maximum) return false;
-        const mask=exits.get(id);
-        return targetExits==="Any" || targetExits===(mask&(mask-1)?"Two":"One");
+        return matchesExits(exits.get(id),targetExits);
       });
       if (!options.length) continue;
       const goal=choose(options,level,seed,s=>s.d), path=[];
@@ -161,8 +298,8 @@
     throw Error("No reachable target matches the flip range and exit count. Widen the range or choose Any for target exits.");
   }
   engines.breakwater={
-    title:"Breakwater",subtitle:"Flip & escape",frame,flip,lesson,
-    fields:[["board","Board",["5 × 5","7 × 7","Turn the Tide"]],["rule","Open sides",["Protected","Free"]],
+    title:"Breakwater",subtitle:"Flip & escape",frame,flip,lesson,label,
+    fields:[["board","Board",[...sides.map(n=>n+" × "+n),"Turn the Tide"]],["rule","Open sides",["Protected","Free"]],
       ["minimum","Minimum flips",1,80],["maximum","Maximum flips",1,80],["targetExits","Target exits",["Any","One","Two"]]],
     printFields:[["pitch","Cell width (mm)",14,28,0.5],["gap","Tile gap (mm)",0.25,0.6,0.05],
       ["post","Post width (% of cell)",45,70],["rise","Post height (mm)",7,16,0.5]],
@@ -170,7 +307,7 @@
     defaults:(level,size)=>({board:level===2?"7 × 7":"5 × 5",rule:"Protected",minimum:2,maximum:80,targetExits:"Any",
       pitch:[15,20,24][size],gap:0.35,post:60,rise:10}),
     build({board,rule,minimum,maximum,targetExits="Any",pitch:p,gap,post,rise},level,seed) {
-      const n=board==="7 × 7"?7:5, k=(n-1)/2, guard=rule==="Protected";
+      const n=board==="Turn the Tide"?5:parseInt(board,10), k=(n-1)/2, guard=rule==="Protected";
       const {start,goal,path,reachable}=challenge(n,board==="Turn the Tide",guard,minimum,maximum,targetExits,level,seed);
       const floor=2.4,base=3.6,rim=base-0.6,r=p*post/200;
       const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
@@ -178,7 +315,8 @@
       for (const [i,c] of [...start].entries()) {
         if (c!=="H" && c!=="V") continue;
         const x=i%n-k+(c==="H"?0.5:0), y=k-Math.floor(i/n)-(c==="V"?0.5:0);
-        parts.push(G.part("Domino "+String.fromCharCode(64+parts.length),tile,colors[c==="H"?1:2],
+        const name=parts.length<=26?label(parts.length-1):parts.length;
+        parts.push(G.part("Domino "+name,tile,colors[c==="H"?1:2],
           [x*p,y*p,floor+(base+rise)/2],c==="H"?0:Math.PI/2));
       }
       const center=G.rectangle(p-gap,p-gap);
@@ -188,17 +326,18 @@
       parts.push(G.part("Small puck",G.loft([small,0],[small,h]),colors[3],[0,0,floor+base+h/2]));
       parts.push(G.part("Large puck",G.loft([large,0],[large,h]),colors[0],[n*p/2+p+6,0,h/2]));
       const layout={n,start,goal};
-      return {parts,layout,metric:[path.length,"flips"],secondary:[reachable,"reachable layouts"],
+      return {parts,layout,metric:[path.length,"flips"],secondary:[reachable,n>7?"sampled layouts":"reachable layouts"],
         walkthrough:walkthrough(layout,path,guard,p,parts),
         startText:"Set the dominoes around the fixed center tile as shown. Set the small puck aside while turning a pair.",
         winText:"Match the target domino pattern. Keep at least one exit open for the small puck after every turn.",
         diagrams:[diagram(start,n),diagram(goal,n)],path,
-        rules:"Rearrange the dominoes to match the target. Each matching pair of letters marks one domino. Any domino can fill that spot. Keep the center tile fixed. "+
+        rules:"Rearrange the dominoes to match the target. Each matching pair of symbols marks one domino. Any domino can fill that spot. Keep the center tile fixed. "+
           "Set the puck aside. Find two parallel dominoes that form a 2 × 2 square. Lift both and turn them together a quarter turn in that same square. "+
           "After every flip the small puck must still have a way out from the center. An edge it can reach first is open. "+
           (guard?"Your square cannot touch any edge that is open before your flip. ":"")+
           "For example, the top edge is open if two horizontal dominoes sit end to end in each of the "+k+
-          " rows above the center, lining up in the same four columns. Turn this pattern to check the other edges.",
+          " rows above the center, lining up in the same four columns. Turn this pattern to check the other edges."+
+          (n>7?" Large boards sample targets up to 80 flips away. The shortest count is exact for your chosen pair.":""),
         print:"Print flat with posts upright. Put the square tile in the center and space the dominoes evenly. Slide the small puck flat between the posts to test an exit. If a seam catches or tiles shift, use the pattern rule. The large puck is an optional test. Try it alone from the center and it should stay trapped.",
         solution:"Flip each square in order. Coordinates give its upper left cell (column, row), starting at (1, 1) in the top left.\n\n"+
           path.map(([x,y])=>"("+x+", "+y+")").join(" → ")};

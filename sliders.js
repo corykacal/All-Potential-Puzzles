@@ -8,9 +8,11 @@
   function cells(n,[axis,lane,length],start) {
     return G.range(length).map(k=>axis==="x"?lane*n+start+k:(start+k)*n+lane);
   }
-  function sample({side:n,count,long},rand) {
+  const wide=(n,count)=>n>6 || count>13;
+  function sample({side:n,count,long,four=0,blocked=1},rand) {
     const occupied=new Uint8Array(n*n), bars=[], start=[];
-    const row=Math.floor((n-1)/2), left=rand(n-3);
+    const forced=wide(n,count)?blocked:1;
+    const row=Math.floor((n-1)/2), left=rand(Math.min(n-3,n-1-forced));
     function place(axis,lane,length,t) {
       const bar=[axis,lane,length], indices=cells(n,bar,t);
       if (indices.some(i=>occupied[i])) return false;
@@ -21,12 +23,23 @@
     place("x",row,2,left);
     // Every puzzle starts blocked. The first blocker can fit below the lane.
     place("y",left+2+rand(n-left-2),2,row-rand(2));
-    for (let i=2;i<count;i++) {
-      const length=i<2+long?3:2;
+    const lengths=G.range(count-2).map(i=>i<four?4:i<four+long?3:2);
+    // On large boards reserve the requested crossings before filling in
+    // the rest. Leave classic seeds on their original random draw sequence.
+    if (forced>1) {
+      const lanes=G.range(n-left-2).map(i=>i+left+2).filter(x=>x!==bars[1][1]);
+      while (bars.length<=forced) {
+        const lane=lanes.splice(rand(lanes.length),1)[0], length=lengths.pop();
+        const lo=Math.max(0,row+1-length), hi=Math.min(row,n-length);
+        place("y",lane,length,lo+rand(hi-lo+1));
+      }
+    }
+    for (const length of lengths) {
       let placed=false;
       for (let trial=0;trial<48 && !placed;trial++) {
         const axis=rand(2)?"x":"y", lane=rand(n);
         if (axis==="x" && lane===row) continue;
+        if (axis==="y" && length===4 && n<8 && lane>=left+2) continue;
         placed=place(axis,lane,length,rand(n-length+1));
       }
       if (!placed) return;
@@ -37,6 +50,7 @@
   // BFS over legal translations. A cutoff discards the candidate. Only a
   // goal reached in layer order produces an advertised minimum and witness.
   function solve(n,{bars,start},limit=6000) {
+    if (wide(n,bars.length)) return solveWide(n,bars,start,limit);
     const base=n-1;
     const strides=bars.map((_,i)=>base**i);
     const key=start.reduce((s,t,i)=>s+t*strides[i],0);
@@ -78,6 +92,62 @@
     }
   }
 
+  // IDA* avoids materializing a whole layer on wide boards. Each state key
+  // has one digit per bar (positions 0–7), with no large numeric packing.
+  function solveWide(n,bars,start,limit) {
+    const row=bars[0][1], pos=Uint8Array.from(start), occupied=new Uint8Array(n*n);
+    const slots=bars.map((bar,i)=>{
+      const [axis,,length]=bar;
+      for (const cell of cells(n,bar,start[i])) occupied[cell]=1;
+      return G.range(n-length+1).map(t=>{
+        const indices=cells(n,bar,t);
+        // A must travel to the right rim. Each blocker ahead must travel
+        // at least the distance to the nearer accessible side of A's row.
+        // Ignoring other collisions can only underestimate the remaining work.
+        let cost=0;
+        if (!i) cost=n-2-t;
+        else if (axis==="y" && t<=row && row<t+length)
+          cost=Math.min(length<=row?t+length-row:Infinity,length<n-row?row+1-t:Infinity);
+        return {first:indices[0],last:indices[indices.length-1],cost};
+      });
+    });
+    const initial=slots.reduce((s,line,i)=>s+(!i || bars[i][1]>=start[0]+2?line[start[i]].cost:0),0);
+    const seen=new Map(), path=[];
+    let expanded=0;
+    function visit(depth,remaining,bound) {
+      if (pos[0]===n-2) return true;
+      const key=pos.join("");
+      if (seen.get(key)<=depth) return false;
+      seen.set(key,depth);
+      expanded++;
+      for (let i=0;i<bars.length;i++) for (let step=-1;step<=1;step+=2) {
+        if (expanded>=limit) return false;
+        const from=slots[i][pos[i]], to=slots[i][pos[i]+step];
+        if (!to) continue;
+        const entering=step<0?to.first:to.last, leaving=step<0?from.last:from.first;
+        if (occupied[entering]) continue;
+        // A bar behind A can return to the row without blocking the goal.
+        // A's own step crosses only an empty cell, so no other cost changes.
+        const next=i && bars[i][1]<pos[0]+2?remaining:remaining+to.cost-from.cost;
+        if (depth+1+next>bound) continue;
+        occupied[entering]=1; occupied[leaving]=0; pos[i]+=step;
+        if (visit(depth+1,next,bound)) {
+          const direction=bars[i][0]==="x"?(step<0?"left":"right"):(step<0?"up":"down");
+          path[depth]=[label(i),direction];
+          return true;
+        }
+        occupied[entering]=0; occupied[leaving]=1; pos[i]-=step;
+      }
+      return false;
+    }
+    // A budget exhaustion discards this board. Only a complete failure at
+    // every smaller bound permits reporting a shortest path at the next one.
+    for (let bound=initial;bound<=100 && expanded<limit;bound++) {
+      seen.clear();
+      if (visit(0,initial,bound)) return path;
+    }
+  }
+
   // Count only bars blocking the target's clear route at setup. Every
   // solution must move each one, regardless of which shortest path BFS finds.
   function blockers({bars,start}) {
@@ -89,25 +159,29 @@
   // Keep one batch of solved layouts so filtering or resizing is inexpensive.
   let last;
   function select(params,level,seed) {
-    const {side:n,count,long,minimum,maximum=0,blocked=1}=params;
-    const key=[n,count,long,seed].join();
-    if (long>count-2) throw Error("Leave two short bars for A and its first blocker.");
-    if (2*count+long>n*n-2) throw Error("Use fewer bars or a larger board to leave room to slide.");
+    const {side:n,count,long,four=0,minimum,maximum=0,blocked=1}=params;
+    const large=wide(n,count), samples=large?48:160;
+    const key=[n,count,long,four,large?blocked:1,seed].join();
+    if (long+four>count-2) throw Error("Leave two short bars for A and its first blocker.");
+    if (four && n===4) throw Error("Choose at least five cells per side so four-cell bars can slide.");
+    if (2*count+long+2*four>n*n-2) throw Error("Use fewer or shorter bars, or a larger board, to leave room to slide.");
     if (blocked>Math.min(n-2,count-1)) throw Error("Reduce the number of bars blocking A or increase the board and bar count.");
+    const fit=count-1-(n<8?four:0)-(n<6?long:0);
+    if (blocked>fit) throw Error("Too few bars can clear A’s row. Use shorter bars or request fewer blockers.");
     if (maximum && maximum<minimum) throw Error("Raise the maximum slides to at least the minimum or set it to 0 for no limit.");
     if (last?.key!==key) {
       const rand=random(seed), solved=[];
-      for (let i=0;i<160;i++) {
+      for (let i=0;i<samples;i++) {
         const layout=sample(params,rand);
         if (!layout) continue;
-        const path=solve(n,layout);
+        const path=solve(n,layout,large?2500:6000);
         if (path) solved.push({...layout,path,blocked:blockers(layout)});
       }
       last={key,solved};
     }
     const candidates=last.solved.filter(a=>a.blocked>=blocked && a.path.length>=minimum &&
       (!maximum || a.path.length<=maximum));
-    if (!candidates.length) throw Error("No match in 160 samples. Try another seed, a wider slide range or fewer blockers.");
+    if (!candidates.length) throw Error("No verified match in "+samples+" samples. Try another seed, fewer bars or wider slide limits.");
     return choose(candidates,level,seed,a=>a.path.length);
   }
 
@@ -167,13 +241,14 @@
   }
   engines.sliders={
     title:"Sliders", subtitle:"Clear a lane", solve,
-    fields:[["side","Board side (cells)",4,6],["count","Total bars",3,13],
-      ["long","Three-cell bars",0,11],["blocked","Min bars blocking A",1,4],
+    fields:[["side","Board side (cells)",4,9],["count","Total bars",3,26],
+      ["long","Three-cell bars",0,20],["four","Four-cell bars",0,14],
+      ["blocked","Min bars blocking A",1,7],
       ["minimum","Minimum slides",2,100],["maximum","Max slides (0 = any)",0,100]],
     printFields:[["pitch","Cell width (mm)",12,26,0.5],["gap","Piece gap (mm)",0.2,1,0.05],
       ["depth","Bar height (mm)",5,14,0.5],["floor","Tray floor (mm)",1.6,4,0.2]],
     defaults:(level,size)=>({side:4+level,count:[4,7,11][level],long:[0,2,4][level],
-      blocked:1,minimum:2,maximum:0,pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
+      four:0,blocked:1,minimum:2,maximum:0,pitch:[14,18,23][size],gap:0.5,depth:8,floor:2.4}),
     build(params,level,seed) {
       const {side:n,pitch:p,gap,depth:h,floor}=params;
       const {bars,start,path}=select(params,level,seed);
@@ -195,7 +270,7 @@
         metric:[path.length,"slides"],secondary:[bars.length,"bars"],
         rules:"Turn the tray so the three notches are on the right. Count from 1 at the top left. Place A, the bar with a raised grip, in "+from+". Match the other bars to Start, one bar per letter. Slide one bar one square along its length each turn. No lifting, turning or changing lanes. Win when A reaches the three notches in "+to+". Keep A inside the tray. Other bars may finish anywhere.",
         diagrams:[diagram(n,bars,start),diagram(n,[bars[0]],[n-2])],
-        print:"Print the tray open side up and the bars flat with A’s grip up. Keep all parts at 100% scale. The three V-notches mark the finish. Each square is "+p+" mm wide. The bars span two or three squares minus a "+gap+" mm gap. Use the diagram to align them by hand.",
+        print:"Print the tray open side up and the bars flat with A’s grip up. Keep all parts at 100% scale. The three V-notches mark the finish. Each square is "+p+" mm wide. Count each bar’s squares in the diagram. Its length is that many squares minus a "+gap+" mm gap. Align the bars by hand.",
         solution:"Start A in "+from+". Each slide is "+p+" mm.\n\n"+path.map(pair=>pair.join(" ")).join(", ")+".\n\nFinish A at the three notches in "+to+"."
       };
     }

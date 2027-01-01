@@ -34,10 +34,10 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
-    ferry:"Filter by shortest slide count, how many pieces move and how much the key changes position.",
-    sliders:"Choose board and bar counts. The solver checks up to 160 candidate starts for a matching route.",
-    dials:"Choose the track structure. A crossing is one radial interval shared by every disc.",
-    blocks:"Change the assembly constraints. A plan counts the joins needed to build the solid.",
+    ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
+    sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
+    dials:"Try 2–6 discs. A crossing is one radial interval shared by every disc.",
+    blocks:"Choose Custom box to change the dimensions and piece count. The other designs use four identical shapes.",
     breakwater:"Choose a board and target. Protected edges cannot be touched while open."
   };
   function controls(host,definitions,values) {
@@ -48,7 +48,10 @@
       if (Array.isArray(min)) for (const item of min) input.add(new Option(item,item));
       else Object.assign(input,{type:"number",min,max,step});
       input.name=key; input.value=values[key];
-      input.oninput=()=>{availability();schedule();};
+      input.oninput=()=>{
+        if (family==="dials" && ["profile","discs"].includes(key)) prepareNested();
+        availability();schedule();
+      };
       wrap.append(input); host.append(wrap);
     }
   }
@@ -57,6 +60,15 @@
       [f.name,f.type==="number"?f.valueAsNumber:f.value]));
   }
   function params() { return {...read("fields"),...read("printFields")}; }
+  function prepareNested() {
+    const field=id=>$("fields").querySelector('[name="'+id+'"]');
+    if (field("profile")?.value!=="Nested") return;
+    const n=field("discs").valueAsNumber;
+    if (!Number.isInteger(n) || n<2 || n>6) return;
+    const levels=field("levels"),pairs=field("pairs");
+    levels.value=Math.max(levels.valueAsNumber,2*n+1);
+    if ((2*pairs.valueAsNumber+1)**n>4096) pairs.value=1;
+  }
   function fields(values={}) {
     const engine=engines[family], p={...engine.defaults(level,size),...values};
     $("expert").hidden=!expert;
@@ -73,7 +85,10 @@
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
     $("seed").disabled=$("shuffle").disabled=fixed;
     for (const b of $("level").children) b.disabled=fixed;
-    $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":notes[family];
+    $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
+      p.profile==="Nested"?"Nested tracks need at least two intervals per disc plus one. The walkthrough supports up to 4,096 radial runs.":
+      p.kit==="Generated"?"Use 4–7 cells per side and 4–11 sliders plus the key. The solution starts from the pictured packing.":
+      p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–8 pieces. Custom pieces can differ in shape.":notes[family];
   }
   function refresh() {
     mark("families",family); mark("level",level); mark("size",size);
@@ -123,7 +138,7 @@
   function changeView(v) {
     view=v;
     refresh(); viewer.reset();
-    if (view==="label") viewer.bottom();
+    if (view==="label") viewer.top();
     render();
   }
   group("views",changeView);
@@ -139,9 +154,19 @@
   function exploded(p,i) {
     const q=G.assemble(p), span=Math.max(...result.parts[0].size);
     const shift=family==="dials"?[0,0,(p.name==="Pin"?result.parts.length-1:p.name==="Spindle"?0:result.parts.length-2-i)*span*.21]:
-      family==="blocks"?[0,0,i===result.labelIndex?-span*.75:0]:
       [p.center[0]*.25,p.center[1]*.25,i===0?0:span*(p.name.includes("puck")?.43:.17)];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
+  }
+  // Highlight just the floors of the actual recesses for the label view.
+  function labelMeshes() {
+    const part=result.parts[result.labelIndex], engraving=result.recipe.engraving;
+    const turned=G.assemble({...part,center:[0,0,0],invert:true});
+    const body=[],letters=[];
+    for (const face of part.f) {
+      const floor=face.every(i=>part.v[i][2]===engraving.depth);
+      (floor?letters:body).push(face);
+    }
+    return [{...turned,f:body},{...turned,f:letters,color:"#ffcd55"}];
   }
   function render() {
     if (!result) return;
@@ -150,11 +175,11 @@
     $("walkControls").hidden=view!=="solve";
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
-      label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Recessed 0.6 mm into the print.",
+      label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
       plate:"Print the selected parts at 100% in millimeters. The flat faces rest on the bed.",
       exploded:"The pieces are spaced apart for inspection. Choose Start state for setup."};
     $("instruction").textContent=descriptions[view];
-    const meshes=view==="plate"?selection():view==="label"?[result.parts[result.labelIndex]]:
+    const meshes=view==="plate"?selection():view==="label"?labelMeshes():
       view==="exploded"?(family==="blocks"?result.plate:result.parts.map(exploded)):
       frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);

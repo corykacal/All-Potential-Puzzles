@@ -8,17 +8,38 @@
     {levels:[0,3,2,3,2,3,2,5], ticks:[0,4,6,9,11,13,16]},
     {levels:[0,3,1,4,1,3,1,5], ticks:[0,3,6,9,12,15,18]}
   ];
-  // Enumerate strict profiles once per sample batch. Distinct profiles
-  // prevent a second copy of a track from merely repeating a constraint.
+  // Count completions rather than storing a potentially enormous list.
+  // Indexing this tree in depth-first order reproduces the original pool.
   function profiles(H,pairs) {
-    const pool=[];
-    function visit(levels) {
-      if (levels.length===2*pairs+1) { pool.push([...levels,H]); return; }
-      for (let high=levels.at(-1)+1;high<H;high++)
-        for (let low=1;low<high;low++) visit([...levels,high,low]);
+    const counts=G.range(pairs+1).map(()=>[]);
+    function count(left,last) {
+      if (!left) return 1;
+      if (counts[left][last]!==undefined) return counts[left][last];
+      let n=0;
+      for (let high=last+1;high<H;high++)
+        for (let low=1;low<high;low++) n+=count(left-1,low);
+      return counts[left][last]=n;
     }
-    visit([0]);
-    return pool;
+    function profile(rank) {
+      const levels=[0];
+      search: for (let left=pairs;left;left--) {
+        for (let high=levels.at(-1)+1;high<H;high++) for (let low=1;low<high;low++) {
+          const n=count(left-1,low);
+          if (rank<n) { levels.push(high,low); continue search; }
+          rank-=n;
+        }
+        throw Error("Track index exceeds the profile count.");
+      }
+      return [...levels,H];
+    }
+    // Sparse partial shuffle. A stack never contains duplicate profiles.
+    const length=count(pairs,0), swaps=new Map();
+    return (i,pick)=>{
+      const k=i+pick(length-i), rank=swaps.get(k)??k;
+      swaps.set(k,swaps.get(i)??i);
+      swaps.set(i,rank);
+      return profile(rank);
+    };
   }
   function expand({levels,ticks}) {
     const heights=[0], edges=[];
@@ -34,74 +55,107 @@
   }
   // One unit event changes every index by one, independently forward or
   // backward. The radial direction is common. All edges have cost one.
-  function solve(tracks) {
+  // Stop oversized trials without treating them as impossible. A path
+  // returned by this routine always reaches the goal at exact BFS depth.
+  const stateLimit=50000, batchLimit=600000, runLimit=4096;
+  function search(tracks,limit) {
     const words=tracks.map(expand), initial=words.map(()=>0);
-    const queue=[{pos:initial}], seen=new Set([initial.join()]);
+    // Mixed-radix keys fit exactly in Number even at (13 + 10×11 + 1)^6.
+    let radix=1;
+    const stride=words.map(w=>{
+      const m=radix;
+      radix*=w.heights.length;
+      return m;
+    });
+    const queue=[{pos:initial,id:0}], seen=new Set([0]);
     for (let j=0;j<queue.length;j++) {
       const node=queue[j], pos=node.pos;
-      if (pos.every((x,i)=>x===words[i].edges.length)) {
+      if (node.id===radix-1) {
         const path=[];
         for (let p=node;p;p=p.prev) path.push(p.pos);
-        return path.reverse();
+        return {path:path.reverse(),states:seen.size};
       }
+      if (seen.size>=limit) return {path:null,states:seen.size};
       for (const sign of [1,-1]) {
         const target=words[0].heights[pos[0]]+sign, next=[];
-        function visit(i) {
+        function visit(i,id) {
           if (i===words.length) {
-            const id=next.join();
-            if (!seen.has(id)) {
+            if (seen.size<limit && !seen.has(id)) {
               seen.add(id);
-              queue.push({pos:next.slice(),prev:node});
+              queue.push({pos:next.slice(),prev:node,id});
             }
             return;
           }
-          for (const k of [pos[i]+1,pos[i]-1]) if (words[i].heights[k]===target) {
-            next[i]=k;
-            visit(i+1);
+          for (let d=1;d>=-1;d-=2) if (words[i].heights[pos[i]+d]===target) {
+            next[i]=pos[i]+d;
+            visit(i+1,id+d*stride[i]);
           }
         }
-        visit(0);
+        visit(0,node.id);
       }
     }
     throw Error("No synchronized escape.");
   }
-  // Strict endpoints give one joint edge at either extreme. In each of
-  // at most five interior bands, each of three tracks crosses at most
-  // seven times. This is a safe filter ceiling, not an attainable record.
-  const crossingLimit=2+5*7**3;
-  function design({profile,discs,pairs,levels,minimum=7,maximum=crossingLimit,samples=24},level,seed) {
+  function solve(tracks) {
+    const {path}=search(tracks,stateLimit);
+    if (!path) throw Error("The search reached its state limit. Reduce the disc count or turn pairs.");
+    return path;
+  }
+  function design({profile,discs,pairs,levels,minimum=7,maximum=runLimit,samples=24},level,seed) {
     if (profile==="Research 57") return {tracks:reference,path:solve(reference)};
     const nested=profile==="Nested", pick=random(seed);
     if (nested && levels<2*discs+1) throw Error("Nested tracks need at least "+(2*discs+1)+" levels for "+discs+" discs.");
+    // In the nested construction every layer multiplies the number of
+    // radial runs by its pass count. Reject excessive walkthroughs early.
+    const passes=2*pairs+1, runs=passes**discs;
+    if (nested && runs>runLimit)
+      throw Error("This nested stack needs "+runs+" radial runs. The walkthrough limit is "+runLimit+". Reduce discs or turn pairs.");
     if (!nested && minimum>maximum) throw Error("Minimum crossings must be no greater than maximum crossings.");
     const pool=nested?null:profiles(levels,pairs);
-    const candidates=G.range(nested?1:samples).map(()=>{
+    const candidates=[];
+    let budget=batchLimit;
+    for (let sample=0;sample<(nested?1:samples) && budget>0;sample++) {
       const tracks=G.range(discs).map(i=>{
         const ticks=[0];
-        // Spokes at least 30 degrees apart, leaving four ticks for the seam.
-        for (let n=0;n<2*pairs;n++)
-          ticks.push(ticks.at(-1)+2+pick(Math.floor(10/pairs)-1));
+        // Preserve the original draw order for one to three turn pairs.
+        // Denser tracks distribute spare ticks over 30-degree turns, leaving
+        // at least three ticks across the seam for the exit and notch bank.
+        if (pairs<=3) {
+          for (let n=0;n<2*pairs;n++)
+            ticks.push(ticks.at(-1)+2+pick(Math.floor(10/pairs)-1));
+        } else {
+          const spans=G.range(2*pairs).map(()=>2);
+          for (let spare=pick(22-4*pairs);spare;spare--) spans[pick(spans.length)]++;
+          for (const span of spans) ticks.push(ticks.at(-1)+span);
+        }
         if (nested) return {ticks,levels:[0,...G.range(pairs).flatMap(()=>[levels-i-1,i+1]),levels]};
-        const k=i+pick(pool.length-i);
-        [pool[i],pool[k]]=[pool[k],pool[i]];
-        return {ticks,levels:pool[i]};
+        return {ticks,levels:pool(i,pick)};
       });
-      return {tracks,path:solve(tracks)};
-    });
-    if (nested) return candidates[0];
+      if (nested) {
+        const path=solve(tracks);
+        const crossings=2*(runs-1)/(passes-1)+(levels-2*discs)*runs;
+        if (path.length-1!==crossings) throw Error("Nested track verification failed.");
+        return {tracks,path};
+      }
+      const {path,states}=search(tracks,Math.min(budget,stateLimit));
+      budget-=states;
+      if (path) candidates.push({tracks,path});
+    }
+    if (!candidates.length) throw Error("No track search finished within the state limit. Try fewer discs or turn pairs, or another seed.");
     const matches=candidates.filter(({path})=>path.length-1>=minimum && path.length-1<=maximum);
     if (!matches.length) {
       const counts=[...new Set(candidates.map(({path})=>path.length-1))].sort((a,b)=>a-b);
       throw Error("No sampled solution fits the crossing range. This batch found "+counts.join(", ")+". Change the range, sample count or seed.");
     }
-    return choose(matches,level,seed,a=>a.path.length);
+    return {...choose(matches,level,seed,a=>a.path.length),
+      notice:candidates.length<samples?"The search finished "+candidates.length+" of "+samples+" layouts within its state limits. ":""};
   }
 
   // Clockwise angle from +Y. Arc chords deviate by <0.011 mm at these
   // radii. Slot corners sampled in 9-degree steps stay within 0.008 mm.
   const point=(a,r,x=0)=>[r*Math.sin(a)+x*Math.cos(a),r*Math.cos(a)-x*Math.sin(a)];
   function arc(r,a,b) {
-    const n=Math.ceil(Math.abs(b-a)/(G.tau/200));
+    const n=Math.ceil(Math.abs(b-a)/Math.min(G.tau/200,2*Math.acos(1-0.011/r)));
     return G.range(n+1).map(i=>point(a+(b-a)*i/n,r));
   }
   function disc({levels,ticks},index,D,pitch,w,bore,thickness) {
@@ -130,7 +184,8 @@
       }
       return wall;
     }
-    const lip=Math.asin(w/D), seam=-tick, end=exit+tick;
+    const lip=Math.asin(w/D), seam=index<3?-tick:-2*tick;
+    const end=exit+(ticks.at(-1)===21?tick/2:tick);
     // Each layer has its own notch count. The rightmost notch is zero.
     const rim=[], half=tick/12;
     let angle=seam;
@@ -170,7 +225,7 @@
       const a=path[i-1], b=path[i];
       const headings=words.map((w,k)=>w.edges[Math.min(a[k],b[k])]);
       const changes=headings.map((h,k)=>h-prev[k]).flatMap((dt,k)=>dt?
-        ["ABC"[k]+" "+Math.abs(dt)*15+"° "+(dt>0?"CCW":"CW")]:[]);
+        ["ABCDEF"[k]+" "+Math.abs(dt)*15+"° "+(dt>0?"CCW":"CW")]:[]);
       const sign=words[0].heights[b[0]]-words[0].heights[a[0]];
       if (!turns.length || changes.length || sign!==turns.at(-1).sign)
         turns.push({changes,sign,headings,count:0});
@@ -199,12 +254,18 @@
   }
   engines.dials={
     title:"Dials", subtitle:"Synchronized tracks", solve,
-    // The offline Research Kit consumes both groups via the legacy list.
-    get fields() { return [...this.generationFields,...this.printFields]; },
+    // The Research Kit converts these tracks to sliding cards. Preserve
+    // that hardware's original limits on its combined field list.
+    get fields() {
+      const limits={discs:3,pairs:3,levels:7};
+      const legacy=this.generationFields.map(f=>Object.hasOwn(limits,f[0])?
+        [f[0],f[1],f[2],limits[f[0]]]:f);
+      return [...legacy,...this.printFields];
+    },
     generationFields:[["profile","Track design",["Generated","Nested","Research 57"]],
-      ["discs","Disc count",2,3],["pairs","Turn pairs per disc",1,3],
-      ["levels","Radial intervals",5,7],["minimum","Minimum crossings",7,crossingLimit],
-      ["maximum","Maximum crossings",7,crossingLimit],["samples","Candidate layouts",1,96]],
+      ["discs","Disc count",2,6],["pairs","Turn pairs per disc",1,5],
+      ["levels","Radial intervals",5,13],["minimum","Minimum crossings",7,runLimit],
+      ["maximum","Maximum crossings",7,runLimit],["samples","Candidate layouts",1,96]],
     printFields:[["pitch","Level pitch (mm)",6,9,0.2],
       ["thickness","Disc thickness (mm)",2,4,0.2],["diameter","Pin diameter (mm)",3,3.8,0.2],
       ["gap","Pin clearance per side (mm)",0.2,0.5,0.05],["play","Axle clearance per side (mm)",0.15,0.4,0.05]],
@@ -214,16 +275,16 @@
       return profile==="Nested"?filters:[];
     },
     defaults:(level,size)=>({profile:"Generated",discs:level?3:2,pairs:level+1,levels:5,
-      minimum:7,maximum:crossingLimit,samples:24,
+      minimum:7,maximum:runLimit,samples:24,
       pitch:[6,6.8,8.4][size],thickness:2.4,diameter:3.6,gap:0.4,play:0.2}),
     build(params,level,seed) {
-      const {tracks,path}=design(params,level,seed);
+      const {tracks,path,notice=""}=design(params,level,seed);
       const {profile,pitch,thickness,diameter,gap,play}=params;
       const stack=thickness*tracks.length, H=tracks[0].levels.at(-1), D=start+H*pitch-1;
       const parts=tracks.map((track,i)=>{
         const mesh=disc(track,i,D,pitch,diameter/2+gap,axle+play,thickness);
         const {lo,hi}=G.bounds(mesh.v);
-        return G.part("Disc "+"ABC"[i],mesh,colors[i+1],
+        return G.part("Disc "+"ABCDEF"[i],mesh,colors[i+1],
           [(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,foot+stack-(i+0.5)*thickness]);
       });
       const height=foot+stack+2, pinLength=stack+1.6+cap;
@@ -233,8 +294,8 @@
       const {steps,runs,walkthrough,startText,winText}=directions(tracks,path,pitch,parts);
       const fixed=profile==="Research 57"?"The reference fixes three discs, three turn pairs and five intervals. Only the print dimensions vary. ":"";
       return {parts,layout:{tracks},metric:[path.length-1,"crossings"],secondary:[runs,"radial runs"],
-        rules:fixed+"Keep all discs flat on the spindle. Turn them independently and move the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. Each full radial interval counts once. Turning is free.",
-        print:"Print flat, with both pegs on their wide ends. Stack the discs on the spindle, bed faces down and A on top. Count one edge notch for A, two for B and three for C. Align the closed inner slot ends. Insert the pin there from above through all layers. This loose prototype relies on hand guidance.",
+        rules:fixed+notice+"Keep all discs flat on the spindle. Turn them independently and move the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. Each full radial interval counts once. Turning is free.",
+        print:"Print flat, with both pegs on their wide ends. Stack the discs on the spindle, bed faces down. Put A with one edge notch on top. Each disc below has one more notch. Align the closed inner slot ends. Insert the pin there from above through all layers. This loose prototype relies on hand guidance.",
         solution:steps,path,walkthrough,startText,winText};
     }
   };
