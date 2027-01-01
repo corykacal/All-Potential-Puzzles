@@ -8,6 +8,16 @@ The [five-opening reduction](orbit_gate.md) combines a geometric optimization ar
 
 These conclusions use scaled integer arithmetic for a path with a specified encoding and divisibility conditions. The scale can grow with path length. The identification of every geometric term with an encoded message, the treatment of all real competitors and the physical interpretation still require the [mathematical argument](orbit_gate.md#equivalence-and-integer-budgets).
 
+## How long is the first successful test?
+
+[OrbitTrace](../proofs/OrbitTrace.lean) handles passing a signal through occurrences of the five labels. A test can face either direction. The decoding theorem covers all submitted words, even those that depart from the encoding. It takes the forced update with at most one input as a hypothesis. Two-input sinks cannot send a signal onward. The proof also constructs a unique filling for a specified rule at such sinks.
+
+If the shortest passing source string has $m$ letters, the smallest distinguishing odd crossing count under the discount and acceptance laws is
+$$
+3m+2+\begin{cases}0 & m\text{ odd},\\1 & m\text{ even}.\end{cases}
+$$
+The full test needs the two boundary visits and three per letter. The extra visit corrects parity when needed. The Lean statements express the result through equivalence of the two bounded searches and also verify repeated decoding. The connection between this abstract update, the path objective and the actual stochastic matrices still uses separate arguments.
+
 ## From a strict saving to long runs of different counts
 
 [OrbitTransfer](../proofs/OrbitTransfer.lean) allows the two costs of each legal word to have their own common positive denominator. There need be no global unit of measurement. It assumes three laws.

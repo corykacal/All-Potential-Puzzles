@@ -12,6 +12,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'OrbitTrace': ('System.trace_prefix', 'System.forward', 'System.backward', 'System.decode',
+                   'System.read_block', 'System.report_iff', 'spell_reduced', 'spell_length',
+                   'even_copies', 'System.repeated', 'System.equivalence', 'System.length_iff',
+                   'System.solve', 'System.unique_fill', 'System.solved_length',
+                   'System.solved_repetitions', 'System.discount', 'System.source_length'),
     'OrbitPath': ('sink_bound', 'visit_margin', 'edge_bound', 'no_input', 'global_margin',
                   'minimum_iff', 'scan_message', 'sweep_follows', 'sweep_feasible',
                   'sweep_admitted', 'global_forcing', 'sweep_unique', 'test_saving',
