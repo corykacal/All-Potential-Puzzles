@@ -13,6 +13,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'AxisGraph': ('bounds', 'connector_test', 'bridge_test', 'pair', 'no_triangle',
+                  'exact_faces', 'row_margin', 'horizontal_margin', 'dial_order', 'stable_faces',
+                  'permanent_loss', 'bridge_leak', 'delayed_exact', 'one_row_obstruction', 'Compact.formula',
+                  'Compact.bounds', 'Compact.pair_iff', 'Compact.compact_faces', 'Compact.compact_stable', 'Compact.fixed_boundary',
+                  'Compact.forced_gap', 'Compact.minimum', 'Compact.attains', 'Compact.rigid_heights'),
     'SlidingMaximum': ('Window.overlap', 'Window.later', 'Gauge.rise', 'Gauge.fall', 'Gauge.transfer',
                        'Gauge.credits', 'Gauge.partition', 'Gauge.all_partitions', 'Gauge.total_variation', 'Gauge.finite',
                        'advancing', 'sliding', 'initial', 'terminal', 'commute',

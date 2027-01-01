@@ -228,6 +228,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Do ordinary axis readings suffice for a whole sequence of graph changes? | [Two fixed caps and one dial](axis_graph.md) preserve stations and cycle births through edge additions. | [All 720 orders on four vertices](../lab/test_axis_graph.py) <!-- claims axis_graph --> |
 | Can every pair of motions be connected when loop contraction is undecidable? | [Nineteen readings](loop_space.md) realize arbitrary finite group presentations. | [Experiments](../lab/test_loop_space.py) <!-- claims loop_space loop_word loop_diagram --> |
 | Can moving maxima manufacture extra travel? | [Ordered samples](stable_diagrams.md#a-sliding-maximum-lemma) give a variation bound without matching endpoints. | [Lean](../proofs/SlidingMaximum.lean) <!-- claims window_lean --> |
+| How much dial error can the graph construction tolerate? | [Compact template](axis_graph.md#smaller-integer-charges) more than doubles the guaranteed margin. | [Lean](../proofs/AxisGraph.lean) <!-- claims axis_lean --> |
 
 ## What can we make with changing budgets?
 

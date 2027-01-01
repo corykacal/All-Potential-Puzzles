@@ -53,6 +53,18 @@ to the whole housing, endpoints and translating piece. The three projection cost
 
 In the stable weighted-slot model a single additive row can have only one component containing an edge. Every vertex belonging to an affordable pair can pair with a cheapest vertex unless it is itself that vertex. Consequently two disjoint circles already force at least two such rows. This is a sharp count in this representation with its separate horizontal test. The argument gives no lower bound for general three-dimensional solids using other geometry.
 
+## Smaller integer charges
+
+Keep the charge table and replace three parameters by
+$$
+D=(4n-1)(T+1),\quad f_i=(n+i)g,\quad h_i=D-f_i.
+$$
+Zero charges are allowed. This more than doubles the open travel tolerance. For the example below the compact allowance is $1/90$. The Python example still uses the original scale.
+
+[AxisGraph.lean](../proofs/AxisGraph.lean) proves the integer tests for both versions, including lists with repeated roles, and the rational margins after clearing denominators. The compact construction does not need the old quarter bound. It is optimal in the following oriented integer template. Require valid nonnegative charges with $f_i+1\le D$, $s\le h_i\le D$, every possible bridge pairing to its left station, exclusion of that station from the next permanent connector, exclusion of $A_0+B_0$ by the first test, and rejection of two copies of the initial permanent connector.
+
+The bridge comparisons force nondecreasing $f_i$. The off-station connector failures then force $h_i-h_{i+1}\ge 2s$. Thus $h_0\ge(2n-1)s$. The duplicate connector passes the first test so $2(D-h_0)>D+T$, giving the claimed minimum. Equality forces the entire $h_i$ sequence. See `Compact.minimum`, `Compact.attains` and `Compact.rigid_heights`.
+
 ## Reproduce
 
 ~~~text
@@ -62,4 +74,4 @@ python -B lab/test_axis_graph.py
 
 Each triple specifies endpoints and activation time. The [constructor](../lab/axis_graph.py) gives 18 stages and 216 convex cells. Four initial components become two at time one and one at time two. The final three openings each add an independent cycle. The three readings have strict error allowance $1/288$.
 
-The [tests](../lab/test_axis_graph.py) compare component membership and cycle ranks at every step of all 720 edge orders on four vertices. They include simultaneous, repeated and self edges, and recover the actual axis readings of all pair witnesses on a smaller board. The comparison maps above are mathematical arguments. This construction has no Lean verification, physical trial or historical priority claim.
+The [tests](../lab/test_axis_graph.py) compare component membership and cycle ranks at every step of all 720 edge orders on four vertices. They include simultaneous, repeated and self edges, and recover the actual axis readings of all pair witnesses on a smaller board. The comparison maps above are mathematical arguments. The Lean checks exclude graph compression and continuous geometry. Physical validation and historical priority remain open.
