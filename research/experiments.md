@@ -14,6 +14,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | Seven markers and a keeper | Secretly choose one of seven boards. First use independent probes. Then play without resets and price every refusal. | [Seven boards](face_twin_census.md) · [The Fifth Question](active_probe.md) <!-- claims face_twin face_twin_census active_probe --> |
 | Six numbered tiles and a gate tile G | Delay G by one place while every intermediate order still solves the gate puzzle. | [One swap versus four](face_reroute.md) · [Checks](../lab/test_face_reroute.py) <!-- claims face_reroute face_reroute_dist --> |
 | Six marked sectors and a crown | Work out how one changed contact can double the effort to move the crown, then study the wedge geometry. | [Crown Relay](solid_mission.md) · [Checks](../lab/test_solid_mission.py) <!-- claims solid_mission solid_gap --> |
+| Six pencils, a thread and modeling clay | [Hub and Rim](hand_thread.md) costs 14 turns for one pentagon and 24 for two. [Two passes](hand_thread.md#two-scans-of-the-survivors) trade extra cords for fewer turns. | [Solver](../lab/hand_thread.py) · [Tests](../lab/test_hand_thread.py) <!-- claims hand_thread thread_weight thread_scans --> |
 | A word on paper or the ideal six-peg model | Cross out the withdrawn pegs and cancel inverse letters. How can three missions of 960 orders each have different strategy groups? | [Winding missions](rope_station.md) · [Checks](../lab/test_rope_station.py) <!-- claims rope_station rope_twins --> |
 | Twelve cords with tagged ends | Keep [One Necklace](weave_puzzle.md) closed while exchanging the two target seams. Try the blocked twin. | [Checks](../lab/test_weave_puzzle.py) <!-- claims weave_puzzle weave_price weave_hard --> |
 | Four counters and two washers | Keep [Night Line](hand_trial.md) connected while moving the last signal. Try for 30 clicks with one key and 20 with two. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
@@ -302,23 +303,27 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a missed triangle ever cancel another? | [Free generators](free_powers.md) encode all enumerable tests at selected powers of two marks in a torsion-free host. | [Finite checks](free_powers.md#checks-and-precedents) <!-- claims free_powers sparse_powers --> |
 | What if the fixed housing has no general decision procedure? | [Every computably enumerable language](run_universal.md) has a four-pass test with order-two failures. | [Pair proof](../proofs/GraphReadout.lean) · [Shift proof](../proofs/ShiftReadout.lean) <!-- claims run_universal shift_readout probe_kernel --> |
 
+## Which equations can we program on loops?
+
+| Question | Model result | Evidence |
+|---|---|---|
+| Can different projection conventions change the three-scan test? | [A zero-face move](free_powers.md#what-lean-verifies) identifies their fillings. | [Lean](../proofs/TriangleWords.lean) <!-- claims triangle_words --> |
+| Can a guard that undoes itself preserve every equation? | [Inverting each letter](run_universal.md#formal-scope) must preserve the same equations, even with repeated addresses. | [Lean](../proofs/ProbeInversion.lean) <!-- claims probe_inversion --> |
+| Which batches of central outputs vanish? | [A sum of labels](run_universal.md#formal-scope) decides every signed equation for these probes. | [Lean](../proofs/CentralPairs.lean) <!-- claims central_pairs --> |
+| Can three passes program an entire group table? | [Arbitrary equations](power_relations.md) at sparse addresses survive together. Allowing the base motion to vary can make comparison undecidable. | [Six-element test](power_relations.md#replay-the-six-element-example) · [Eight counters](power_conjugates.md#an-order-seven-instruction-with-infinite-order-outputs) <!-- claims power_relations power_kernel power_free power_pack power_conjugates power_seven --> |
+| What changes when the starting solution can move? | [One housing](power_decide.md) has decidable based words but realizes every enumerable equivalence relation on three-scan queries. | [Filling proof](power_decide.md#why-the-search-suffices) · [Shared start](power_decide.md#several-loops-sharing-a-moving-base-motion) <!-- claims power_decide power_fill power_tuples --> |
+| Can we formalize the orbit test for several probes at once? | [Swaps and separation](power_decide.md#formal-scope) give the exact criterion and transfer. | [Lean](../proofs/OrbitConjugacy.lean) <!-- claims power_orbit --> |
+| Can several words share a successful change of base? | [One conjunction](power_words.md) suffices when two fail to commute. A single word can need quadratically many pair occurrences. | [Compiler](../lab/power_words.py) · [Tests](../lab/test_power_words.py) <!-- claims power_words power_rotate power_trace --> |
+
 ## How many slots does reversible play require?
 
 | Question | Model result | Evidence |
 |---|---|---|
 | Can a finite kit hide every invalid return until time runs out? | [Distance deficits](delay_slots.md) give the exact slot count and a unique optimal distance profile. | [Lean](../proofs/DelayProfile.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census --> |
 | What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
-| Can different projection conventions change the three-scan test? | [A zero-face move](free_powers.md#what-lean-verifies) identifies their fillings. | [Lean](../proofs/TriangleWords.lean) <!-- claims triangle_words --> |
-| Can a guard that undoes itself preserve every equation? | [Inverting each letter](run_universal.md#formal-scope) must preserve the same equations, even with repeated addresses. | [Lean](../proofs/ProbeInversion.lean) <!-- claims probe_inversion --> |
-| Which batches of central outputs vanish? | [A sum of labels](run_universal.md#formal-scope) decides every signed equation for these probes. | [Lean](../proofs/CentralPairs.lean) <!-- claims central_pairs --> |
-| Can a winding implement a neighbor test? | [Hub and Rim](hand_thread.md) costs 14 turns for one pentagon and 24 for two. [Two passes](hand_thread.md#two-scans-of-the-survivors) trade extra cords for fewer turns. | [Solver](../lab/hand_thread.py) · [Tests](../lab/test_hand_thread.py) <!-- claims hand_thread thread_weight thread_scans --> |
-| Can three passes program an entire group table? | [Arbitrary equations](power_relations.md) at sparse addresses survive together. Allowing the base motion to vary can make comparison undecidable. | [Six-element test](power_relations.md#replay-the-six-element-example) · [Eight counters](power_conjugates.md#an-order-seven-instruction-with-infinite-order-outputs) <!-- claims power_relations power_kernel power_free power_pack power_conjugates power_seven --> |
 | Can every button undo itself? | [Pair demands](flip_colors.md) give exact slot minima. A missing branch forces linear growth for two buttons and exponential growth for more. | [Tests](../lab/test_flip_colors.py) <!-- claims flip_colors flip_growth --> |
 | Can four ordinary states tax almost every reversible slot? | [Five presses](slot_peak.md) need 57 slots at worst. The binary extremizers are encoded by path borders. | [Lean arithmetic](../proofs/PeakCharge.lean) · [Tests](../lab/test_slot_peak.py) <!-- claims slot_peak slot_border peak_charge --> |
 | Which paths need almost the full tree of slots? | [Compare pairs of prefixes](slot_peak.md#every-maximizer-with-more-colors) in quadratic time. | [Exhaustive checks](../lab/test_slot_peak.py) <!-- claims slot_paths --> |
-| What changes when the starting solution can move? | [One housing](power_decide.md) has decidable based words but realizes every enumerable equivalence relation on three-scan queries. | [Filling proof](power_decide.md#why-the-search-suffices) · [Shared start](power_decide.md#several-loops-sharing-a-moving-base-motion) <!-- claims power_decide power_fill power_tuples --> |
-| Can we formalize the orbit test for several probes at once? | [Swaps and separation](power_decide.md#formal-scope) give the exact criterion and transfer. | [Lean](../proofs/OrbitConjugacy.lean) <!-- claims power_orbit --> |
-| Can several words share a successful change of base? | [One conjunction](power_words.md) suffices when two fail to commute. A single word can need quadratically many pair occurrences. | [Compiler](../lab/power_words.py) · [Tests](../lab/test_power_words.py) <!-- claims power_words power_rotate power_trace --> |
 
 ## What can we make with changing budgets?
 
