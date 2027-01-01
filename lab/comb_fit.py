@@ -7,7 +7,7 @@ import argparse
 from fractions import Fraction
 from functools import lru_cache
 from itertools import product
-from math import ceil
+from math import ceil, floor
 import json
 
 
@@ -19,7 +19,17 @@ def thresholds(tooth_error, gap_error):
     return lower, upper
 
 
-def levels(lower, upper, n):
+def grid_bounds(lower, upper, ticks):
+    if type(ticks) is not int or ticks < 1:
+        raise ValueError("The gap must span a positive integer number of ticks.")
+    # Demand strict positive clearance for every intended fit.
+    return ceil(lower*ticks)-1, floor(upper*ticks)+1
+
+
+def levels(lower, upper, n, ticks=None):
+    if ticks is not None:
+        low, high = grid_bounds(lower, upper, ticks)
+        return max(0, min(n, 1 + (low-2)//(high-low)))
     return n if lower == upper else min(n, ceil(lower/(upper-lower)))
 
 
@@ -31,19 +41,24 @@ def band(r, lower, upper):
     return [slack + i*(delta+2*slack) for i in range(r)]
 
 
-def _physical(lanes, n, m, lower, upper):
-    # All lengths are positive exact fractions of a common nominal gap.
+def _physical(lanes, n, m, lower, upper, ticks):
     left, right = [[] for _ in range(n)], [[] for _ in range(m)]
     for a, b in lanes:
-        lengths = band(max(a)+1, lower, upper)
+        if ticks is None:
+            lengths = band(max(a)+1, lower, upper)
+            opposite = list(reversed(lengths))
+        else:
+            low, high = grid_bounds(lower,upper,ticks)
+            lengths = [1+i*(high-low) for i in range(max(a)+1)]
+            opposite = [low-x for x in lengths]
         for row, rank in zip(left, a):
-            row.append(str(lengths[rank]))
+            row.append(str(lengths[rank]) if ticks is None else lengths[rank])
         for col, rank in zip(right, b):
-            col.append(str(lengths[-1-rank]))
-    return dict(lanes=len(lanes), gap=1, left=left, right=right)
+            col.append(str(opposite[rank]) if ticks is None else opposite[rank])
+    return dict(lanes=len(lanes), gap=ticks or 1, left=left, right=right)
 
 
-def compile_fit(matrix, tooth_error=0, gap_error=0):
+def compile_fit(matrix, tooth_error=0, gap_error=0, ticks=None):
     """Minimum number of independent lanes. Each side must have a partner."""
     if (not isinstance(matrix, (list, tuple)) or not 1 <= len(matrix) <= 7
             or not all(isinstance(s, str) and 1 <= len(s) <= 7 and set(s) <= set("01") for s in matrix)
@@ -54,10 +69,10 @@ def compile_fit(matrix, tooth_error=0, gap_error=0):
         raise ValueError("Every left and right piece must have a partner.")
     lo, hi = thresholds(tooth_error, gap_error)
     zeros = [(i,j) for i, row in enumerate(matrix) for j,v in enumerate(row) if v == "0"]
+    height = levels(lo, hi, min(n,m), ticks)
     if not zeros:
-        return _physical([], n, m, lo, hi)
-    height = levels(lo, hi, min(n,m))
-    if height == 1:
+        return _physical([], n, m, lo, hi, ticks)
+    if height < 2:
         raise ValueError("No robust rejection is possible with these errors.")
     partners = [tuple(i for i,row in enumerate(matrix) if row[j] == "1") for j in range(m)]
     profiles = {}
@@ -80,6 +95,8 @@ def compile_fit(matrix, tooth_error=0, gap_error=0):
 
     @lru_cache(None)
     def cover(rest):
+        if cover.cache_info().misses > 250_000:
+            raise ValueError("Search limit exceeded. No optimum certified.")
         if not rest:
             return ()
         h = next(i for i in order if rest >> i & 1)
@@ -93,7 +110,7 @@ def compile_fit(matrix, tooth_error=0, gap_error=0):
         return best
 
     optimum = cover((1 << len(zeros))-1)
-    return _physical([profiles[v] for v in optimum], n, m, lo, hi)
+    return _physical([profiles[v] for v in optimum], n, m, lo, hi, ticks)
 
 
 def capacity(r,d):
@@ -114,15 +131,15 @@ def capacity(r,d):
     return poly[len(poly)//2]
 
 
-def matched(n, tooth_error=0, gap_error=0):
+def matched(n, tooth_error=0, gap_error=0, ticks=None):
     """Construct a minimum-lane identity relation without general set cover."""
     if type(n) is not int or not 1 <= n <= 4096:
         raise ValueError("Choose between 1 and 4096 matched pairs.")
     lo, hi = thresholds(tooth_error,gap_error)
-    r = levels(lo,hi,n)
+    r = levels(lo,hi,n,ticks)
     if n == 1:
-        return _physical([],1,1,lo,hi)
-    if r == 1:
+        return _physical([],1,1,lo,hi,ticks)
+    if r < 2:
         raise ValueError("No robust rejection is possible with these errors.")
     d = 2
     while capacity(r,d) < n:
@@ -141,7 +158,7 @@ def matched(n, tooth_error=0, gap_error=0):
     digits = [next(it) for _ in range(n)]
     # Normalize each column independently. Skipped levels are harmless.
     cols = list(zip(*digits))
-    return _physical([(col,col) for col in cols],n,n,lo,hi)
+    return _physical([(col,col) for col in cols],n,n,lo,hi,ticks)
 
 
 if __name__ == "__main__":
@@ -150,14 +167,15 @@ if __name__ == "__main__":
     p.add_argument("--matched", type=int, help="Create this many exclusively matched pairs instead")
     p.add_argument("--tooth-error", default="0")
     p.add_argument("--gap-error", default="0")
+    p.add_argument("--ticks", type=int, help="Restrict lengths to integer steps in this nominal gap")
     args = p.parse_args()
     try:
         if args.matched is not None:
             if args.matrix:
                 p.error("Use a table or --matched.")
-            result = matched(args.matched, args.tooth_error, args.gap_error)
+            result = matched(args.matched, args.tooth_error, args.gap_error, args.ticks)
         else:
-            result = compile_fit(args.matrix, args.tooth_error, args.gap_error)
+            result = compile_fit(args.matrix, args.tooth_error, args.gap_error, args.ticks)
     except (ValueError,ZeroDivisionError) as error:
         p.error(str(error))
     print(json.dumps(result,indent=2))
