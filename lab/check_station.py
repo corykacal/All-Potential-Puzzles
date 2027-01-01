@@ -13,6 +13,19 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ThreePass': ('cancel_right', 'cancel_left', 'power_add', 'power_mul', 'commute_power', 'commute',
+                  'propagate', 'move', 'Test.normalize', 'Test.constant', 'Test.sample_eval',
+                  'Test.progression', 'Test.first_gap', 'Test.finite_cut', 'Test.periodic_cut', 'repeat_read',
+                  'frame', 'contextual', 'contextual_progression'),
+    'RunMarker': ('push_eq', 'cancel', 'append', 'strip_iff', 'Layer.listed', 'Layer.found', 'Layer.inside',
+                  'Layer.moved', 'Layer.twice', 'Machine.step_on', 'Machine.back_run', 'Machine.run_back',
+                  'Machine.run_on', 'flip', 'marker_support', 'carry_eq', 'disjoint', 'conjugate',
+                  'Machine.carried_eq', 'Machine.carried_twice', 'Machine.carried_flip',
+                  'Machine.carried_support', 'Machine.carried_nontrivial', 'Machine.guard_twice',
+                  'Machine.guard_accept', 'Machine.guard_reject', 'Machine.displaced', 'Machine.two_copies',
+                  'Machine.accepts', 'Machine.rejects', 'Machine.recognizes', 'code_apart', 'compiler',
+                  'Layer.outside', 'Layer.away', 'Layer.generated', 'Machine.word_generated',
+                  'Machine.test_generated'),
     'CosetRefinement': ('put_append', 'extends_word', 'identity_table', 'compose_table', 'ext', 'act_leaf',
                         'replacement', 'act_table', 'action_id', 'action_mul', 'faithful', 'finite_code',
                         'same_label', 'label_rep', 'listed_cosets', 'coset_factor', 'refined_path',

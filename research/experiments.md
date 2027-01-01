@@ -281,6 +281,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What changes when a common word must work everywhere? | [A single binary probe](universal_panel.md#one-test-for-all-placements) checks subgroup and shared-word criteria. | [Lean](../proofs/PanelRanks.lean) <!-- claims rank_probe --> |
 | What forces 25 triangles for order seven? | [Color and chord bounds](seven_bounds.md) and [finite exclusions](order_seven.md#a-finite-lower-bound-on-size) match a [six-limit construction](order_seven.md#six-additive-limits). | [Reproduce](../lab/test_order_seven.py) <!-- claims seventh_order seventh_min seventh_census --> |
 | Can a fixed housing keep the same marks as groups grow? | [A computable compiler](fixed_v.md) upgrades complete regular codes by coset refinement. | [Tests](../lab/test_fixed_v.py) · [Lean](../proofs/CosetRefinement.lean) <!-- claims fixed_v coset_update --> |
+| How can a reversible puzzle test a reset? | [Four passes](run_marker.md) give identity or order two and three fail in every group for some rules. | [Upper proof](../proofs/RunMarker.lean) · [Lower proof](../proofs/ThreePass.lean) <!-- claims run_marker three_pass --> |
 
 ## What can we make with changing budgets?
 

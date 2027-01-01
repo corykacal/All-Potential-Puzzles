@@ -302,6 +302,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one finite test reject every bad panel placement? | [Universal masks](universal_panel.md#one-test-for-all-placements) · [Lean](../proofs/PanelRanks.lean) |
 | What is the smallest support for seven laps? | [Three disks](order_seven.md) · [Hand proof](seven_bounds.md) |
 | Can a fixed panel keep old loops forever? | [Computable finite groups](fixed_v.md) · [Lean](../proofs/CosetRefinement.lean) |
+| How many scans turn every finite-state rule into a loop? | [Four are necessary and sufficient](run_marker.md) · [Compiler](../lab/run_marker.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
