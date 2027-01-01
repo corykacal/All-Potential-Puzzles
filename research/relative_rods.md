@@ -6,7 +6,7 @@ Two bodies translate in three dimensions with fixed orientation. Let $d$ be the 
 * Every collision-free displacement lies at sup distance less than $\delta$ from $T$.
 * Both conclusions persist under sufficiently small changes to the contact features.
 
-One first body can enforce finitely many such specifications against different second bodies. Different second bodies need never touch. These inclusions allow extra pockets. They do not assert that the free set retracts to $T$.
+One first body can enforce finitely many such specifications against different second bodies. Different second bodies need never touch. These inclusions allow extra pockets. They do not assert that the free set retracts to $T$. The [exact variant](exact_rods.md) uses custom tip shapes to eliminate the extra pockets at nominal dimensions.
 
 ## A single contact field
 

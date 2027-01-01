@@ -6,7 +6,7 @@ A plate slides in two directions. Follow a loop with it and several displays cha
 
 * Every legal signed word lifts between canonical seats, with a common plate motion independent of the input values. Every continuous play between seats decodes to a legal signed word. The decoder uses the plate alone. This includes pauses, halfway reversals and simultaneous motions.
 * Minimum travel on a specified part of the horizontal stroke is exactly proportional to shortest word length. With sufficiently small clearance the optimum raw travel also determines that length.
-* The subdivided transition graph is a homotopy retract of the configuration space. Additional loops in the clearance regions are possible.
+* The subdivided transition graph is a homotopy retract of the configuration space. Additional loops in the clearance regions are possible. The [exact contact variant](exact_rods.md) rules out those loops at nominal dimensions and classifies paths at every metered budget.
 
 We assume ideal rectangular guides, arbitrary joint manipulation and a readout at seats. Forces, automatic following, assembly, printability and physical trials are open. We use the sup norm throughout.
 

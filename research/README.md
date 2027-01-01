@@ -233,6 +233,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a three-dimensional maze execute any binary table? | [Eleven tilts](tilt_space.md) · [Voxel constructor](../lab/tilt_space.py) |
 | Can every occupancy use the same two permutations? | [Eight-tilt router](tilt_router.md) · [Compiler](../lab/tilt_router.py) |
 | Can continuous motion enforce all finite reversible commands? | [One shared plate](lane_plate.md) · [Track compiler](../lab/lane_plate.py) · [Connected contact bodies](relative_rods.md) |
+| Can a finite reversible system retain all its solution families at every budget? | [Exact contact theorem](exact_rods.md) |
 | Can a single row of captive counters run two different programs? | [A drum and two banks of masks](mask_bank.md) |
 | How can a fixed puzzle admit exactly the requested number of winning routes? | [Two different mechanisms](inverse_growth.md) |
 | How can a reversible solid realize three independent prices? | [A 3D maze for directed programs](universal_compile.md) |
