@@ -1,7 +1,8 @@
 // Run from the repository root with node test_generator.js. No filesystem output.
 "use strict";
 const assert = require("node:assert/strict");
-for (const name of ["geometry","core","ferry"]) require("./docs/"+name+".js");
+for (const name of ["geometry","core","ferry","breakwater","blocks","dials","sliders","three-mf"])
+  require("./docs/"+name+".js");
 const G=PuzzleGeometry, {engines,generate}=PuzzleLab;
 function verifyPlate(result) {
   const {plate,recipe}=result;
@@ -40,6 +41,7 @@ function repeat(result) {
   const again=generate(family,level,size,seed,params);
   assert.deepEqual(again.recipe,result.recipe);
   assert.deepEqual(G.stl(result.plate),G.stl(again.plate));
+  assert.deepEqual(puzzle3mf(result.plate),puzzle3mf(again.plate));
 }
 const census=engines.ferry.catalog("Ferry");
 assert.equal(census.length,680);
@@ -75,3 +77,97 @@ assert.throws(()=>generate("ferry",1,1,42,{minimum:40}));
 assert.throws(()=>generate("ferry",1,1,42,{pitch:NaN}));
 assert.throws(()=>generate("__proto__"));
 console.log("Ferry census, moves, repeated generation and binary STL passed.");
+
+function replaySliders({layout:{side,bars,start},path,metric}) {
+  const t=start.slice();
+  function checkBoard() {
+    const used=new Set();
+    bars.forEach(([axis,lane,length],i)=>{
+      assert.ok(t[i]>=0 && t[i]+length<=side);
+      for (let h=0;h<length;h++) {
+        const cell=axis==="x"?[t[i]+h,lane]:[lane,t[i]+h];
+        assert.ok(!used.has(cell.join()));
+        used.add(cell.join());
+      }
+    });
+  }
+  checkBoard();
+  for (const [name,d] of path) {
+    const i=name.charCodeAt(0)-65;
+    assert.ok(t[0]!==side-2);
+    assert.equal(bars[i][0],["left","right"].includes(d)?"x":"y");
+    t[i]+=["left","up"].includes(d)?-1:1;
+    checkBoard();
+  }
+  assert.equal(t[0],side-2);
+  assert.equal(path.length,metric[0]);
+}
+function replayDiscs({layout:{tracks},path,metric}) {
+  const words=tracks.map(({levels,ticks})=>{
+    const word=[0];
+    for (let i=1;i<ticks.length;i++) assert.ok(ticks[i]-ticks[i-1]>=2);
+    for (const target of levels.slice(1)) {
+      while (word.at(-1)!==target) word.push(word.at(-1)+Math.sign(target-word.at(-1)));
+    }
+    return word;
+  });
+  assert.deepEqual(path[0],words.map(()=>0));
+  path.forEach((state,k)=>{
+    const h=words[0][state[0]];
+    assert.ok(Number.isInteger(h));
+    state.forEach((pos,i)=>{
+      assert.equal(words[i][pos],h);
+      if (k) assert.equal(Math.abs(pos-path[k-1][i]),1);
+    });
+  });
+  assert.deepEqual(path.at(-1),words.map(w=>w.length-1));
+  assert.equal(path.length-1,metric[0]);
+}
+function replayFlips({layout:{n,start,goal},path,metric}) {
+  const board=Array.from(start);
+  for (const [x,y] of path) {
+    const a=x-1+(y-1)*n, indices=[a,a+1,a+n,a+n+1];
+    const before=indices.map(i=>board[i]).join("");
+    assert.ok(before==="HhHh" || before==="VVvv");
+    const after=before==="HhHh"?"VVvv":"HhHh";
+    indices.forEach((j,i)=>board[j]=after[i]);
+  }
+  assert.equal(board.join(""),goal);
+  assert.equal(path.length,metric[0]);
+}
+function replayBlocks({layout:{pieces},path}) {
+  const groups=new Set([1,2,4,8]);
+  assert.equal(new Set(pieces.flat().map(cell=>cell.join())).size,32);
+  const points=mask=>pieces.filter((_,i)=>mask&(1<<i)).flat();
+  for (const [s,t,d] of path) {
+    assert.ok(groups.delete(s) && groups.delete(t));
+    for (const p of points(s)) for (const q of points(t)) {
+      assert.ok(p[d]>q[d] || p.some((v,i)=>i!==d && v!==q[i]));
+    }
+    groups.add(s|t);
+  }
+  assert.deepEqual([...groups],[15]);
+}
+const shapes=engines.blocks.census(), packings=shapes.flatMap(s=>s.all);
+assert.equal(shapes.length,224);
+assert.equal(packings.length,1933);
+assert.equal(packings.filter(a=>a.cost===1).length,1601);
+assert.equal(packings.filter(a=>a.cost===2).length,74);
+assert.equal(generate("blocks",2,1,42,{assembly:"False Twin"}).secondary[0],"Pair");
+assert.equal(generate("breakwater",1,1,42,{board:"Turn the Tide"}).metric[0],8);
+assert.equal(generate("breakwater",1,1,42,{board:"Turn the Tide",rule:"Free"}).metric[0],6);
+const reference=generate("dials",2,1,42,{profile:"Research 57"});
+assert.equal(reference.metric[0],57);
+replayDiscs(reference);
+assert.equal(generate("dials",1,1,42,{profile:"Nested",pairs:1,levels:7}).metric[0],53);
+assert.throws(()=>generate("dials",1,1,42,{profile:"Nested",levels:5}));
+assert.throws(()=>generate("sliders",0,1,42,{count:12}));
+for (const [id,replay] of Object.entries({sliders:replaySliders,dials:replayDiscs,
+                                         breakwater:replayFlips,blocks:replayBlocks})) {
+  for (let level=0;level<3;level++) {
+    const r=generate(id,level,level,42);
+    verifyPlate(r); replay(r);
+    if (level===1) repeat(r);
+  }
+  console.log(id+" solutions, meshes and repeatability passed.");
+}
