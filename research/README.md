@@ -16,6 +16,7 @@ Read the [atlas](atlas.md) for the big picture. Each row below is a separate ent
 | How many progress markers have to go dark? | [Forced reversals](sacrifice.md) |
 | Which signed histories reach the checkpoint? | [Lean proof of 135](history_proof.md) |
 | Which history can a finite bead mechanism detect? | [Spindle](braid_family.md) |
+| Can subdivision expose an invisible track? | [Necessary conditions](probe_search.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
