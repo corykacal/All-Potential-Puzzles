@@ -326,6 +326,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which counts can three scans accept? | [Missing triangles and seven-cycles](three_scans.md) · [Search](../lab/test_seven_cycles.py) |
 | Can two fixed loops give independent failures of infinite order? | [Power equality](free_powers.md) |
 | Which parts of the missing triangle proof are formal? | [Scope](free_powers.md#what-lean-verifies) · [Lean](../proofs/TriangleWords.lean) |
+| When can a pair of involutions reproduce all output equations? | [Exact criterion](run_universal.md#formal-scope) · [Lean](../proofs/ProbeInversion.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

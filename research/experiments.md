@@ -309,6 +309,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a finite kit hide every invalid return until time runs out? | [Distance deficits](delay_slots.md) give the exact slot count and a unique optimal distance profile. | [Lean](../proofs/DelayProfile.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census --> |
 | What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
 | Can different projection conventions change the three-scan test? | [A zero-face move](free_powers.md#what-lean-verifies) identifies their fillings. | [Lean](../proofs/TriangleWords.lean) <!-- claims triangle_words --> |
+| Can a guard that undoes itself preserve every equation? | [Inverting each letter](run_universal.md#formal-scope) must preserve the same equations, even with repeated addresses. | [Lean](../proofs/ProbeInversion.lean) <!-- claims probe_inversion --> |
 
 ## What can we make with changing budgets?
 

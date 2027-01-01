@@ -13,6 +13,17 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ProbeInversion': ('inv_only', 'inv_one', 'inv_inv', 'inv_mul', 'conj_mul', 'conj_one', 'conj_inv',
+                       'conj_twice', 'comm_inverse', 'comm_sq', 'double_flip', 'eval_append', 'eval_reverse',
+                       'conjugated_word', 'necessary', 'test_equality', 'flipped_equality', 'descend',
+                       'Embedding.inverse', 'Embedding.word', 'Embedding.kernel', 'Perm.ext', 'Perm.mul_run',
+                       'r_square', 'H_square', 'reflected', 't_square', 'read_layer', 'Wreath.ext',
+                       'Wreath.mul_idx', 'Wreath.mul_lamp', 'Wreath.base_one', 'Wreath.base_mul',
+                       'Wreath.base_square', 'Wreath.shift', 'Wreath.isolate', 'Tagged.square',
+                       'Tagged.probe', 'Witness.square', 'Witness.evaluate', 'Witness.same',
+                       'Witness.equations', 'witness_iff', 'span_generated', 'span_kernel', 'obstruction',
+                       'kernel_iff', 'criterion', 'letters_agree', 'address_necessary', 'extend',
+                       'address_sufficient', 'address_iff', 'automatic', 'product_obstruction'),
     'TriangleWords': ('inv_only', 'inv_one', 'inv_inv', 'inv_product', 'pow_zero', 'pow_one', 'pow_neg_nat',
                       'power_front', 'pow_next', 'pow_add_nat', 'pow_add', 'pow_neg', 'pow_inv', 'defect',
                       'defect_iff', 'label_rev', 'product_join', 'product_reverse', 'triangle_label',
@@ -346,6 +357,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'ProbeInversion':
+        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'TriangleWords':
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'ShiftReadout':

@@ -116,7 +116,13 @@ Take the finite direct product of the finitely presented hosts, presented by adj
 
 [Boone, The Word Problem, Main Theorem, p. 216](https://lib.ysu.am/articles_art/4892d52a0e151740bdd6ab20ffe9b62f.pdf#page=11) already tests a computation by equality of two expressions each using a special word and its inverse. Thus a four-occurrence group test has a classical precedent. [Bartholdi and Erschler, p. 2](https://arxiv.org/pdf/1403.5584#page=2) describe the Neumann–Neumann construction using unrestricted wreath products and commutators. The results here concern the fixed command interface, the order promise, the exact kernel restrictions and transfer to the motion model. No historical priority is claimed.
 
-[GraphReadout.lean](../proofs/GraphReadout.lean) treats the pair presentation, order promise and batches of distinct pairs. [ShiftReadout.lean](../proofs/ShiftReadout.lean) treats translation and readout for supplied indices and predicates. Those formal arguments do not establish the arbitrary kernel constructions, computability claims, embedding theorems or geometry.
+## Formal scope
+
+[GraphReadout.lean](../proofs/GraphReadout.lean) treats the pair presentation, order promise and batches of distinct pairs. [ShiftReadout.lean](../proofs/ShiftReadout.lean) treats translation and readout for supplied indices and predicates.
+
+[ProbeInversion.lean](../proofs/ProbeInversion.lean) proves the second row at the level of given group-valued outputs. `criterion` characterizes the signed-word kernel by invariance under reversing each exponent sign in place. Its witness has two distinct nonidentity involutions. `address_iff` allows partial and repeated addresses, requiring equal outputs at identical addresses. `automatic` and `product_obstruction` verify the two examples above.
+
+Run `python -B lab/check_station.py` to audit the named theorems. The construction of an effective quotient from an enumeration, the simultaneous program coding, embedding theorems and motion realization remain external to Lean.
 
 For [two opposite scans](opposite.md), even in arbitrary groups, three winning corners of a rectangle force the fourth. [Three power scans](free_powers.md) suffice for universality on a sparse encoding of inputs by their lengths, with freely generating failures of infinite order. That changes both the encoding cost and the group behavior.
 
