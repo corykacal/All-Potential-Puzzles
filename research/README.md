@@ -8,6 +8,8 @@ From the project root, try `python -B lab/catalog.py ring_swap --related` to fin
 
 ## Start here
 
+**How many separate travel limits does a puzzle need?** [Generate two versions of a twelve-setting game](axis_gap.md). Adding one shared solution saves a whole budget axis. [The proof guide](experiments.md#how-many-travel-limits-do-we-need) links the Lean obstruction, the search and the extension to arbitrary chains. [Try a physical example](experiments.md#what-can-we-make-with-changing-budgets) or [compile a diagram](filtration.md).
+
 To play a new puzzle, run a search or locate its proof, start with [experiments with changing solution spaces](experiments.md). The [universal route construction](universal_realization.md) covers changing prices and budgets. The [Lean evidence table](face_trade.md#lean-evidence-and-where-the-proof-stops) separates the checked timing and cycle results from the physical arguments.
 
 For a list by mechanism, start with the [physical algorithms and puzzle inventory](manifestations.md). It separates printable families, design compilers, physical rules, unbuilt models and verification tools.

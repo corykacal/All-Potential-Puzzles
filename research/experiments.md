@@ -52,7 +52,32 @@ Pick the rule that sounds like the mechanism. A point dock lets any incoming pla
 | How much extra motion destroys the intended family? | [Exact slack interval](slider_persistence.md) for the canonical slider family, even on paths with reversals. Other families can survive. | [Rational tests](../lab/test_slider_persistence.py) · [Finite recovery in Lean](../proofs/SliderRecovery.lean) <!-- claims slider_persistence slider_budget slider_lean --> |
 | Can I program several overlapping lifetimes at once? | [One slider with overlapping families](slider_stack.md) gives two different contraction budgets for loops at the same reading. | [Compiler](../lab/slider_stack.py) · [Tests](../lab/test_slider_stack.py) <!-- claims slider_stack slider_compile --> |
 
-The topology and ideal linkage arguments in these papers are mathematical proofs. The five station Lean files check discrete records, state counts, algebraic conclusions and recovery from finite samples. The physical constructions still need hardware trials.
+## How many travel limits do we need?
+
+A limit caps one measured cost across all plays. Several handles can contribute to a single cost. The number of limits counts independent settings on the same mechanism.
+
+| Question | Result | Reproduce |
+|---|---|---|
+| Can adding one solution make the specification simpler? | [Twelve settings](axis_gap.md) need three limits. Adding the same reference choice everywhere reduces the minimum to two. | [Generator](../lab/fork_gap.py) · [Order search](../lab/test_fork_gap.py) · [Lean](../proofs/ForkGap.lean) <!-- claims axis_gap fork_test fork_lean --> |
+| When does the third limit first become necessary? | [Every chain length](partial_forks.md) is covered. Leaving even one of the six increases direct keeps two limits sufficient. | [3,899 support cases](../lab/test_partial_forks.py) <!-- claims partial_forks partial_census --> |
+| Which extra comparisons are safe? | [Unmarked diagrams](bare_diagrams.md) characterizes the worst case with a compatible reference solution. | [Six-stage census](../lab/test_bare_diagrams.py) <!-- claims bare_diagrams bare_search --> |
+| Which settings make named solutions merge? | [Four counters](resource_dimension.md) need three limits for all six comparisons and two for every proper subset. | [Solver](../lab/merge_prices.py) · [Lean](../proofs/ResourceDimension.lean) <!-- claims resource_dimension resource_sharp resource_search --> |
+| Can I prescribe how solution spaces connect? | [Priced gates](filtration.md) realize commuting finite simplicial diagrams up to natural homotopy equivalences. Two circles can have matching counts and different winding. | [Compiler](../lab/filtration.py) · [Lean](../proofs/FilteredDiagram.lean) · [Error bounds](gate_margins.md) <!-- claims filtration filtration_square filtration_laps filtered_lean gate_margins --> |
+| Can reversals hide extra solutions? | [One chamber](universal_sublevels.md) has a deformation respecting every budget under a price condition. [Changing the height profile](sublevel_prior.md) can introduce winding. | [Trace tests](../lab/test_universal_sublevels.py) · [Finite bounds in Lean](../proofs/PeakRecovery.lean) <!-- claims universal_sublevels universal_peak universal_peak_test peak_lean sublevel_winding --> |
+| Does the slider account for all solutions? | [One exit](slider_escape.md) gives the full homotopy type below three additional travel units. Parallel lanes add components indefinitely. | [Checks](../lab/test_slider_escape.py) <!-- claims slider_escape slider_parallel --> |
+
+## What can we make with changing budgets?
+
+| Puzzle | Prediction | Check |
+|---|---|---|
+| [Eight Plaques](assembly_budget.md) | Three vacancies allow a solution. Five cannot exchange the opposing sweeps. Six can. | [All proper subboards](../lab/test_assembly_budget.py) <!-- claims assembly_budget assembly_census assembly_loops --> |
+| [Peg and dial](gear_map.md) | With an exact guide, one revolution requires 18 mm and two require just 10 mm. | [Guide and clearance](../lab/test_gear_map.py) <!-- claims gear_map gear_windows --> |
+| [Three Chords](portal_cost.md) | The three thresholds of 80, 100 and 120 mm join solutions, fill a loop and fill a sphere. | [Integer calculations](../lab/test_portal_cost.py) <!-- claims portal_cost portal_integer --> |
+| [Folding arm](fold_budget.md) | Identical cheapest motions can conceal a sphere of solutions that disappears in just one design. | [Lengths and lifetimes](../lab/test_fold_budget.py) <!-- claims fold_budget fold_intervals --> |
+| [Afterglow](mirror_budget.md) | Six of 2,592 sliding card decks meet the timing condition. Five columns can program arbitrary flash schedules on distinct pairs. | [Search and compiler](../lab/mirror_budget.py) <!-- claims mirror_budget mirror_program --> |
+| [Switchyard](dock_partitions.md) | Two quick tests predict only four docks. The wiring forces five. | [Dock census](../lab/test_dock_partitions.py) <!-- claims dock_partitions dock_gap dock_census --> |
+
+The Lean checks cover discrete records, state counts, algebraic conclusions and recovery from finite samples. The proofs about continuous motion and ideal linkages are separate. The physical constructions still need hardware trials.
 
 ## Evidence to reproduce
 
@@ -71,10 +96,19 @@ python -B lab/test_memory_cuts.py --full
 python -B lab/dock_rank.py --entries 3 --link pinched
 python -B lab/gate_transport.py 3 --compact
 python -B lab/slider_stack.py --at 1/2
+python -B lab/filtration.py --turns ++
+python -B lab/filtration.py --turns +-
+python -B lab/test_bare_diagrams.py --full
+python -B lab/test_dock_partitions.py --full
+python -B lab/mirror_budget.py --mode verify
+python -B lab/fork_gap.py
+python -B lab/fork_gap.py --pointed
+python -B lab/test_fork_gap.py
+python -B lab/test_partial_forks.py
 python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for eighteen named conclusions. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 44 named conclusions in nine modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.
