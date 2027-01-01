@@ -1,5 +1,6 @@
-/* A late-nineties desktop around the same 3D world as the readme's masthead.
-   One art pixel is two CSS pixels in title bars, bevels and the wallpaper. */
+/* A late-nineties desktop. The masthead's sky stays in the strip at the top,
+   so the page below is quiet and the matte toys carry the colour.
+   One art pixel is two CSS pixels in title bars, bevels and that strip. */
 @font-face{font-family:Pixel;src:url("pixel.woff2") format("woff2");font-display:block}
 @font-face{font-family:Pixel;src:url("pixel-bold.woff2") format("woff2");font-weight:700;font-display:block}
 :root{
@@ -14,15 +15,14 @@
   --pixel:Pixel,Tahoma,"Segoe UI",sans-serif;
   --pad:14px;
   font:15px/1.5 Tahoma,"Segoe UI",system-ui,sans-serif;
-  color:var(--ink);background:#03306a;
+  color:var(--ink);background:#a9bccb;
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p,pre,figure{margin:0}
 body{padding:0 0 12px;min-height:100vh}
-/* The horizon stays 62.4% of the way down any screen. */
-body::before{
-  content:"";position:fixed;inset:0;z-index:-1;image-rendering:pixelated;
-  background:url("wallpaper.png") 50% 62.4%/2560px auto;
+header{
+  margin-bottom:12px;image-rendering:pixelated;box-shadow:0 2px #fff,0 4px #808080;
+  background:#0a5a95 url("wallpaper.png") 0 0/auto 100%;
 }
 [hidden]{display:none!important}
 .wrap{width:min(1480px,100% - 28px);margin:auto}
@@ -173,6 +173,14 @@ aside{grid-column:2;grid-row:1/3}
 .stage{
   position:relative;height:clamp(380px,calc(100svh - 430px),640px);margin-top:4px;
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;overflow:hidden;
+  background:linear-gradient(#dbe7f0,#f0f5f7 60%,#dde6ed);
+}
+/* A faint tiled floor that fades out before it reaches the horizon. */
+.stage::before{
+  content:"";position:absolute;inset:55% -60% 0;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(#33578520 0 25%,transparent 0 50%) center bottom/130px 130px;
+  transform:perspective(420px) rotateX(52deg);transform-origin:50% 100%;
+  mask-image:linear-gradient(transparent,#000 85%);
 }
 /* Property-sheet tabs. The chosen one is lighter, taller and joined to the view. */
 #views{gap:0;padding:4px 4px 0;align-items:flex-end;background:linear-gradient(var(--face),var(--face))}
@@ -187,15 +195,14 @@ aside{grid-column:2;grid-row:1/3}
 #views button:focus-visible{outline-color:#000}
 #scene{
   width:100%;height:100%;display:block;min-height:0;min-width:0;cursor:grab;touch-action:none;
-  background:#03306a url("wallpaper.png") 50% 62.4%/1280px auto no-repeat;image-rendering:pixelated;
 }
 #scene:active{cursor:grabbing}
-#scene:focus-visible{outline-offset:-4px;outline-color:#fff}
+#scene:focus-visible{outline-offset:-4px;outline-color:#000080}
 .viewbar{padding-top:4px;background:var(--face)}
 .hint{font-size:13px;color:var(--quiet);padding:0 10px;flex:1;display:flex;align-items:center;box-shadow:var(--well);min-height:34px;pointer-events:none}
 #extras{gap:4px;flex-wrap:wrap;justify-content:flex-end}
 #extras button{font-size:13px;min-height:34px;padding:6px 10px}
-#wait{position:absolute;inset:0;display:grid;place-items:center;background:#03306ae0;color:#fff;font:700 32px/36px var(--pixel);z-index:2;text-align:center;padding:20px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;background:#eef4f8e6;color:var(--blue);font:700 32px/36px var(--pixel);z-index:2;text-align:center;padding:20px}
 #walk{padding:10px 8px 8px}
 #barDemo{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
 #walkControls{flex-wrap:wrap;margin-bottom:8px}
@@ -421,10 +428,9 @@ footer .source{font-size:14px}
   #views button{padding-inline:7px;font-size:12px}
 }
 @media(min-width:2561px){
-  body::before{background-size:3840px auto}
 }
 @media print{
-  header,.picker,.instructions .tools,aside,#preview,#spoiler,footer.wrap,#toast,body::before,.sheet button{display:none!important}
+  header,.picker,.instructions .tools,aside,#preview,#spoiler,footer.wrap,#toast,.sheet button{display:none!important}
   main,.workbench,.instructions,.wrap,.page{display:block;width:100%;padding:0;margin:0;border:none;box-shadow:none}
   :root,body{background:white;print-color-adjust:exact}
   .board{break-inside:avoid}
