@@ -158,6 +158,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many handles does a prescribed box design need? | [Prior results and minimum width](return_prior.md) |
 | What if we cannot read the rail charge? | [Price identity](return_words.md#predicting-without-a-rail-calibration) · [Boxes](box_readings.md#unknown-rail-price) · [Lean checks](../lab/check_station.py) |
 | How much of the travel bill belongs to the rail? | [Two-opening inverse problem](rail_pairs.md) · [Lean proof](../proofs/RailPairs.lean) |
+| Can allowing a little motion in each opening cost arbitrarily many extra sliders? | [Two layouts with the same readings](positive_width.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

@@ -88,6 +88,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Can a smaller mechanism reproduce every reading? | [Width of threshold patterns](return_prior.md) gives the exact handle minimum for one meter. For five openings the parity examples require seven and five handles. | [Checks](../lab/test_handle_width.py) <!-- claims return_prior handle_width parity_width --> |
 | Do short trials still predict costs with an unknown rail rate? | [Yes for isolated crossings](return_words.md#predicting-without-a-rail-calibration) and [boxes](box_readings.md#unknown-rail-price). A forced backtrack adds information. | [Return proof](../proofs/ReturnWords.lean) · [Box proof](../proofs/BoxReadings.lean) <!-- claims rail_freedom box_unknown return_lean box_lean --> |
 | Can separate meters all reach their largest rail prices together? | [Two openings](rail_pairs.md) give an open box with at most the upper corner added. Positive widths can leave one isolated price vector. | [Proof scope](rail_pairs.md#what-lean-checks) <!-- claims rail_pairs rail_joint rail_pair_lean --> |
+| What does positive width cost? | [A family with identical readings](positive_width.md) requires two sliders with pins and arbitrarily many without. | [Rebuild both layouts](../lab/test_positive_width.py) <!-- claims positive_width pin_gap --> |
 
 ## What can we make with changing budgets?
 
