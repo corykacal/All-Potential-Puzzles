@@ -15,6 +15,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | A word on paper or the ideal six-peg model | Cross out the withdrawn pegs and cancel inverse letters. How can three missions of 960 orders each have different strategy groups? | [Winding missions](rope_station.md) · [Checks](../lab/test_rope_station.py) <!-- claims rope_station rope_twins --> |
 | Twelve cords with tagged ends | Keep [One Necklace](weave_puzzle.md) closed while exchanging the two target seams. Try the blocked twin. | [Checks](../lab/test_weave_puzzle.py) <!-- claims weave_puzzle weave_price weave_hard --> |
 | Four counters and two washers | Keep [Night Line](hand_trial.md) connected while moving the last signal. Try for 30 clicks with one key and 20 with two. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
+| Nine erasable dominoes and a spare | Clear three laps under triangle exchanges in [Last Domino](loop_game.md). Try to score 19 plays. | [Tests](../lab/test_loop_game.py) <!-- claims last_domino domino_gap --> |
 
 ## Find a model or a counterexample
 
@@ -250,23 +251,32 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can repeated retreats hide a post crossing? | [Finite witnesses](roof_gates.md#finite-trace-certificates) charge progress reversals on top of selected peak heights. | [Lean](../proofs/RoofGates.lean) <!-- claims roof_lean --> |
 | Can motion-space transitions specify the whole obstacle set? | [Inverse design](roof_persistence.md#inverting-the-experiment) uses first appearances and one final disappearance. | [Tests](../lab/test_roof_persistence.py) <!-- claims roof_bars roof_contract roof_inverse --> |
 | Can a 3D mechanism realize every finite two-dimensional complex? | [Eleven readings](universal_layers.md) suffice, with two alternatives for improved precision. | [Tests](../lab/test_universal_layers.py) <!-- claims layer_axes layer_precision layer_order --> |
-| Can a loop first contract after two traversals? | [Eight stages](third_row.md) realize a real projective plane with three support rows. | [Tests](../lab/test_third_row.py) <!-- claims torsion_rows torsion_cost torsion_small --> |
-| When can a single relation leave order four? | [Two faces contribute the same sign](third_row.md#excluding-order-four-below-the-claimed-counts) and the third identifies the shared binary summand. | [Lean](../proofs/TorsionCircuit.lean) <!-- claims torsion_circuit --> |
-| How do the face counts follow from the graph reduction? | [Two colors](third_row.md#excluding-order-four-below-the-claimed-counts) leave six same-color edge incidences for eight triangles. | [Lean](../proofs/TorsionCounts.lean) <!-- claims torsion_bounds --> |
 | Can more open levels give exactly one sphere? | [Filtered forests](roof_forests.md) force a point or infinitely many spheres in each component up to homotopy. | [Geometric hypotheses](roof_forests.md#physical-scope) <!-- claims forest_basis forest_wedge --> |
-| What makes the same loop contract after three laps or four? | [Two switches](third_row.md#one-loop-with-four-different-orders) give infinite order, three, four and one. | [Group checks](../lab/test_third_row.py) <!-- claims turn_orders turn_cost --> |
-| Which parts of the short-word reduction are formal? | [A positive compiler and the two-coordinate witness](loop_panel.md#a-length-threshold-for-one-setting) preserve exact solvability. | [Lean](../proofs/ShortWords.lean) <!-- claims loop_short_lean --> |
-| Can local degree relations determine a circuit? | [Signed incidence](third_row.md#the-few-exceptional-edges) eliminates leaves and propagates relations along a circuit. | [Lean](../proofs/TorsionVertex.lean) <!-- claims torsion_vertex --> |
+
+## Which group diagrams fit a fixed housing?
+
+| Question | Model result | Evidence |
+|---|---|---|
 | How many readings realize arbitrary finite presentations? | [Two stations and a ring](group_axes.md) reduce the commutator to 48 stages and 16 marked legs. | [Tests](../lab/test_group_axes.py) <!-- claims group_axes group_roles --> |
-| How small can an order-five loop be? | [Two integral circulations](order_five.md#a-lower-bound-from-two-integer-circulations) give a sharp bound of 9 vertices, 30 edges and 22 triangles. | [Tests](../lab/test_order_five.py) <!-- claims fifth_order fifth_min --> |
-| Which edges can occur in the smallest order-five support? | [Two length-three flows](order_five.md#a-lower-bound-from-two-integer-circulations) share at most one edge. | [Lean](../proofs/FifthFlow.lean) <!-- claims fifth_lean --> |
-| Can a single lap be exponentially harder than three? | [Last Domino](loop_game.md) prices loops exactly and plays them with limited space. | [Tests](../lab/test_loop_game.py) <!-- claims last_domino domino_gap --> |
-| Can a housing use fewer rows by changing the number of cap positions? | [Seven or eight](row_trades.md#seven-rows-or-eight-on-one-marked-loop) preserve the same four support families. | [Tests](../lab/test_row_trades.py) <!-- claims mixed_trades joint_rows fifth_rows --> |
-| Can two order-two loops multiply to a loop of infinite order? | [Two planes](double_plane.md) give the infinite dihedral group using 19 triangles. | [Count check](double_plane.md#reproduce-the-count-check) <!-- claims double_plane double_word --> |
-| How much branching does odd torsion need? | [Integer circulations](branch_flows.md) reduce the exact minimum to a finite search and generate complexes from flows. | [Tests](../lab/test_branch_flows.py) <!-- claims branch_flows branch_spectrum branch_growth --> |
-| Must the smallest order-five examples have the same underlying space? | [Cutting along six edges](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) recovers both disks and their attaching words. | [Example](../lab/order_five.py) <!-- claims fifth_rigid --> |
 | Can one apparatus support every diagram on a finite panel? | [Coordinates indexed by future settings](universal_panel.md) preserve group words in marked subgroups. | [Lean](../proofs/UniversalPanel.lean) · [Tests](../lab/test_universal_panel.py) <!-- claims universal_panel panel_formal panel_ranks --> |
 | Do bounded occurrences make the loop assignment problem decidable? | [Three distinct letters per identity](loop_panel.md#one-fixed-housing-and-three-distinct-letters-per-equation) still suffice for undecidability in a fixed housing. | [Embedding](universal_panel.md) <!-- claims fixed_short --> |
+| Which parts of the short-word reduction are formal? | [A positive compiler and the two-coordinate witness](loop_panel.md#a-length-threshold-for-one-setting) preserve exact solvability. | [Lean](../proofs/ShortWords.lean) <!-- claims loop_short_lean --> |
+
+## What forces the order of a loop?
+
+| Question | Model result | Evidence |
+|---|---|---|
+| What makes the same loop contract after three laps or four? | [Two switches](third_row.md#one-loop-with-four-different-orders) give infinite order, three, four and one. | [Group checks](../lab/test_third_row.py) <!-- claims turn_orders turn_cost --> |
+| Can a housing use fewer rows by changing the number of cap positions? | [Seven or eight](row_trades.md#seven-rows-or-eight-on-one-marked-loop) preserve the same four support families. | [Tests](../lab/test_row_trades.py) <!-- claims mixed_trades joint_rows fifth_rows --> |
+| Can a loop first contract after two traversals? | [Eight stages](third_row.md) realize a real projective plane with three support rows. | [Tests](../lab/test_third_row.py) <!-- claims torsion_rows torsion_cost torsion_small --> |
+| Can local degree relations determine a circuit? | [Signed incidence](third_row.md#the-few-exceptional-edges) eliminates leaves and propagates relations along a circuit. | [Lean](../proofs/TorsionVertex.lean) <!-- claims torsion_vertex --> |
+| When can a single relation leave order four? | [Two faces contribute the same sign](third_row.md#excluding-order-four-below-the-claimed-counts) and the third identifies the shared binary summand. | [Lean](../proofs/TorsionCircuit.lean) <!-- claims torsion_circuit --> |
+| How do the face counts follow from the graph reduction? | [Two colors](third_row.md#excluding-order-four-below-the-claimed-counts) leave six same-color edge incidences for eight triangles. | [Lean](../proofs/TorsionCounts.lean) <!-- claims torsion_bounds --> |
+| Can two order-two loops multiply to a loop of infinite order? | [Two planes](double_plane.md) give the infinite dihedral group using 19 triangles. | [Count check](double_plane.md#reproduce-the-count-check) <!-- claims double_plane double_word --> |
+| How small can an order-five loop be? | [Two integral circulations](order_five.md#a-lower-bound-from-two-integer-circulations) give a sharp bound of 9 vertices, 30 edges and 22 triangles. | [Tests](../lab/test_order_five.py) <!-- claims fifth_order fifth_min --> |
+| Which edges can occur in the smallest order-five support? | [Two length-three flows](order_five.md#a-lower-bound-from-two-integer-circulations) share at most one edge. | [Lean](../proofs/FifthFlow.lean) <!-- claims fifth_lean --> |
+| Must the smallest order-five examples have the same underlying space? | [Cutting along six edges](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) recovers both disks and their attaching words. | [Example](../lab/order_five.py) <!-- claims fifth_rigid --> |
+| How much branching does odd torsion need? | [Integer circulations](branch_flows.md) reduce the exact minimum to a finite search and generate complexes from flows. | [Tests](../lab/test_branch_flows.py) <!-- claims branch_flows branch_spectrum branch_growth --> |
 
 ## What can we make with changing budgets?
 

@@ -8,7 +8,7 @@ This is about higher-order motion planning. It gives no hardness result for find
 
 ## A realization with nineteen readings
 
-The [flag orders](universal_layers.md) now give **eleven** readings for all presentations here, with alternatives at thirteen and fifteen that improve precision. For $r$ grade coordinates the marked compiler can use $11+r$ readings. The following earlier scales remain reproducible.
+The [flag orders](universal_layers.md) now give **eleven** readings for all presentations here, with alternatives at thirteen and fifteen that improve precision. For $r$ grade coordinates the marked compiler can use $11+r$ readings. The following earlier scales remain reproducible. With a different cell structure [nine readings](group_axes.md) now suffice for a presentation. [A fixed panel](universal_panel.md) can accommodate arbitrary diagrams as marked subgroups.
 
 The [grouped construction](universal_axes.md#what-six-fewer-readings-cost) reduces this upper bound to **thirteen** while retaining the generators, relations, stage labels and loops below. It trades away meter precision. The [four-order option](universal_axes.md#seventeen-readings-with-linear-denominators) uses seventeen with linear denominators and improves both cost and precision over the original on the commutator. The default compiler keeps the nineteen-reading version.
 
