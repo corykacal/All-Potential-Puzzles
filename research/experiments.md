@@ -194,6 +194,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a finite sphere really turn at the stops of the lattice maze? | [A solid geometry theorem with nominal CAD source](tilt_solid.md) | [CAD description tests](../lab/test_tilt_solid.py) <!-- claims tilt_solid --> |
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) | [Tests](../lab/test_tilt_turn.py) <!-- claims tilt_turn --> |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) | [Independent checks](../lab/test_tilt_beacon.py) <!-- claims tilt_beacon --> |
+| How much do any number of skipped commands cost on Blind Beacon? | [A sharp formula from two forced cuts](beacon_rate.md) | [Tests](../lab/test_beacon_rate.py) <!-- claims beacon_rate --> |
 | How much does the next omission cost on a staircase? | [A computable eventual length law and a family with an arbitrarily late change](tilt_chain.md) | [Tests](../lab/test_tilt_chain.py) <!-- claims tilt_chain --> |
 | How hard is optimizing the constant term? | [An Euler tour reduction and a finite order solver](chain_order.md) | [Tests](../lab/test_chain_order.py) <!-- claims chain_order --> |
 | What do repeated commands guarantee against omissions? | [Exact criteria and sharp box lengths](../proofs/BlindTilt.lean) with idempotent moves | [Lean](../proofs/BlindTilt.lean) <!-- claims blind_tilt_lean --> |

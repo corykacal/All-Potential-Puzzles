@@ -22,6 +22,8 @@ One bead starts at any of the twelve chamber centers or at a settled stop. Choos
 | All starts | 10 | 1 | `zyxZyXzYXZ` |
 | All starts and zero or one omission | 19 | 16 | `zyzxZyxZXyXzYzYXXZZ` |
 
+[The all-budget proof](beacon_rate.md) obtains the exact minimum for every number of omissions. The [Lean development](../proofs/BlindTilt.lean) verifies the abstract search recurrences and repetition laws. It does not discharge the chamber-specific argument.
+
 Track a set S of possible locations after a prefix with no omission, and T for exactly one omission. Initially S is the whole maze and T is empty. For command map f the new pair is
 
 $$

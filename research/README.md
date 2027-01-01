@@ -253,6 +253,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a finite sphere really turn at the stops of the lattice maze? | [A solid geometry theorem with nominal CAD source](tilt_solid.md) |
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) |
+| How much do any number of skipped commands cost on Blind Beacon? | [A sharp formula from two forced cuts](beacon_rate.md) |
 | How much does the next omission cost on a staircase? | [A computable eventual length law and a family with an arbitrarily late change](tilt_chain.md) |
 | How hard is optimizing the constant term? | [An Euler tour reduction and a finite order solver](chain_order.md) |
 | Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
