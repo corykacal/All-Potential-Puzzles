@@ -110,6 +110,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How can a loop double or disappear although both budget levels look identical? | [The diagram theorem](filtration.md) · [Compiler](../lab/filtration.py) · [Checks](../lab/test_filtration.py) |
 | When do reversals leave the entire affordable play space unchanged? | [All-budget theorem](universal_sublevels.md) · [Finite witnesses](../lab/test_universal_sublevels.py) |
 | Can a longer trip bypass a prescribed family? | [Exact slider window](slider_escape.md) · [Winding shortcut](sublevel_prior.md) · [Path checks](../lab/test_slider_escape.py) |
+| How does one more slide separate labels? | [Afterglow](mirror_budget.md) · [Search](../lab/mirror_budget.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
