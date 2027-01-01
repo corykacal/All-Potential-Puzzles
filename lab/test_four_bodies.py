@@ -1,6 +1,6 @@
 """Enumerate extra pieces of the four-mover construction in exact arithmetic."""
 from fractions import Fraction as F
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 import unittest
 
 if __package__:
@@ -88,7 +88,27 @@ def extras(facets):
     return len(spurs), len(isolated)
 
 
+def five_body_histogram(facets):
+    """Count unprotected full-scale vertex-triangle coincidences per order."""
+    vertices, _, triangles = faces(facets)
+    counts = {}
+    for p in permutations(vertices):
+        for q in permutations(triangles):
+            groups = [p, [], q]
+            hits = limits(groups, marks(groups))
+            isolated = sum(cap == 1 for h in hits.values() for cap in h.values())
+            counts[isolated] = 1 + counts.get(isolated, 0)
+    return counts
+
+
 class FourBodies(unittest.TestCase):
+    def test_one_extra_selector(self):
+        self.assertEqual(five_body_histogram([[0, 1, 2], [0, 2, 3]]),
+                         {0: 16, 1: 16, 2: 16})
+        self.assertEqual(five_body_histogram([[0, 1, 2], [3, 4, 5]]), {3: 1440})
+        self.assertEqual(five_body_histogram(combinations(range(4), 3)),
+                         {4: 216, 5: 144, 6: 72, 7: 96, 8: 48})
+
     def test_single_face(self):
         self.assertEqual(extras([[0, 1, 2]]), (4, 0))
 

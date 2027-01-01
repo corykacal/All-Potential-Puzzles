@@ -39,6 +39,22 @@ Apply the hardware deformation first. It restricts to the union of the component
 
 Apply the [finite presentation construction](loose_dimension.md#a-fixed-mechanism-with-an-undecidable-loop-question) to a group with unsolvable word problem. Each generator has a fixed rational polygonal based motion in the registered copy. A word in these motions contracts in the mechanism exactly when it contracts in the original complex, by inclusion and retraction. The image of any contraction stays in the component of the start. Hence there is **one fixed mechanism with four movers** in which deciding contractibility of the supplied return motion is undecidable. This says nothing about the difficulty of deciding whether one seat can reach another.
 
+## An exact test for adding one more selector
+
+Here is an intermediate construction with five movers. Keep the primary directions fixed. Duplicate only the **edge** selector, synchronize it and retest its two incident color pairs using the [independent second directions](ray_hardware.md#rejecting-the-wrong-pair). The same generic choice works with fixed primary directions. For a false edge pairing, the first test permits only the finite list of ratios above. In the second test the true edge direction can still vary independently of both witnesses. The determinant normal of the second witness is not parallel to the edge coordinate axis because the witness edge has coordinate two equal to one. Thus matching any one fixed ratio is a proper linear exclusion on that true edge direction once the other directions are fixed. Exclude all such equalities, triple dependencies and synchronization coincidences as in the six-mover proof.
+
+Every remaining bad pair consists of a vertex outside a triangle. No edge can be comparable to both, so the edge mass must vanish. Conversely, with no edge mass the second selector is at zero and its tests impose no further restriction. Thus **the entire list of remaining extra components** is the list of full-scale hits for forbidden vertex-triangle pairs, one per distinct ratio per pair with cap one. This also gives a sufficient and necessary test for this five-mover construction to retain exactly the registered copy after the hardware retraction.
+
+We tried every permutation within the first and third color lists for the displayed quadratic directions. The edge order has no effect on the surviving exceptions. The [exact checker](../lab/test_four_bodies.py) gives the following distributions.
+
+| Facets | Orders tried | Extra components and frequency |
+| --- | ---: | --- |
+| 012 and 023 | 48 | 0, 1 and 2 each occur 16 times |
+| 012 and 345 | 1,440 | 3 in every order |
+| Boundary of 0123 | 576 | 4 in 216 orders, 5 in 144, 6 in 72, 7 in 96, 8 in 48 |
+
+So reordering these particular rays sometimes removes every extra component and sometimes provably cannot. Varying the directions themselves remains open. A possible alternative is a fifth part that checks different labels at different mass settings. A transition between checks must retain a continuous registered copy. A local exclusion that cuts a spur in two can leave its outer end as another inaccessible component. Neither alternative supplies a general five-mover theorem yet.
+
 ## Check the exceptions
 
 Run [the exact enumeration](../lab/test_four_bodies.py) with **python -B lab/test_four_bodies.py**. Use lexicographic order within each color. The counts are for the exact displacement tests before opening the clearances.
