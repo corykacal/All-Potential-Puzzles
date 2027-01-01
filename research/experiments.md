@@ -285,6 +285,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a fixed panel encode Hanoi switches in constant space? | [Period bounds](v_periods.md) force linear maximum word length and give a matching construction. | [Finite search](v_periods.md#prior-work-and-a-bounded-check) <!-- claims v_periods hanoi_cost --> |
 | Which mat selects exactly one shortest script? | [Three Landings](hand_motion.md) gives an exact target lattice and one interval for all evenly spaced dimensions. | [Check the corners](../lab/test_hand_motion.py) <!-- claims hand_motion hand_mat hand_dihedral --> |
 | What else can a universal panel remember? | [Higher homotopy actions](next_panel.md) embed module diagrams and encode a prescribed order profile in a single sphere orbit. | [Finite detector tests](../lab/test_next_panel.py) <!-- claims next_panel universal_module sphere_action --> |
+| Can a dial change the whole cyclic group? | [One marked loop](loop_dial.md) counts down a divisor chain and two controls select interval gcds. | [Check the orders](../lab/test_loop_dial.py) <!-- claims loop_dial dial_gcd dial_sphere --> |
 
 ## What can we make with changing budgets?
 
