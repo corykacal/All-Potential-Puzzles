@@ -12,12 +12,15 @@
     breakwater:'<g fill="#478895">'+[5,18,31].flatMap(x=>[5,18,31].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.6"/>')).join("")+'</g><circle cx="18" cy="18" r="7" fill="#eaa541"/>',
     blocks:'<path d="M18 1 34 9 18 17 2 9Z" fill="#eeae45"/><path d="M2 11 17 19V35L2 27Z" fill="#299d8c"/><path d="M19 19 34 11V27L19 35Z" fill="#5585ae"/><path stroke="white" stroke-width="2" d="m10 5 16 9v9l-8 4-8-4v8"/>'
   };
-  let family="ferry", level=1, size=1, expert=false, view="start", result;
+  let family="ferry", form="corners", level=1, size=1, expert=false, view="start", result;
+  const currentEngine=()=>PuzzleForms.engine(family,form);
+  const physical=()=>PuzzleForms.forms[family]?.[form];
   let timer, toastTimer;
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
     b.dataset.val=id;
-    b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+icons[id]+'</svg><div><strong>'+e.title+'</strong><span>'+e.subtitle+'</span></div>';
+    const subtitle=id==="ferry"?"Move the gap":e.subtitle;
+    b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+(icons[id]||globalThis.formIcons?.[id]||"")+'</svg><div><strong>'+e.title+'</strong><span>'+subtitle+'</span></div>';
     $("families").append(b);
   }
   function toast(message) {
@@ -85,13 +88,28 @@
     if (!["minimum","maximum"].includes(changed)) {
       const lo=$("fields").querySelector('[name="minimum"]');
       const hi=$("fields").querySelector('[name="maximum"]');
-      if (lo?.selectedIndex===0 && p.minimum>=engines[family].defaults(level,size).minimum) delete p.minimum;
+      if (lo?.selectedIndex===0 && p.minimum>=currentEngine().defaults(level,size).minimum) delete p.minimum;
       if (hi && hi.selectedIndex===hi.length-1) delete p.maximum;
     }
     return p;
   }
   function fields(values={}) {
-    const engine=engines[family];
+    const engine=currentEngine();
+    $("forms").hidden=!physical();
+    if (physical()) {
+      if ($("versions").dataset.family!==family) {
+        $("versions").dataset.family=family;
+        $("versions").replaceChildren(...Object.entries(PuzzleForms.forms[family]).map(([id,[title]])=>{
+          const b=document.createElement("button");
+          b.dataset.val=id;
+          if (globalThis.formIcons) b.innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true">'+formIcons[id]+'</svg>';
+          b.append(title);
+          return b;
+        }));
+      }
+      mark("versions",form);
+      $("formHint").textContent=physical()[1];
+    }
     const state=PuzzleOptions.editor(engine,level,size,$("seed").valueAsNumber,values,expert);
     $("expert").hidden=!expert;
     controls($("fields"),state.generation,state);
@@ -104,6 +122,7 @@
     $("seed").disabled=$("shuffle").disabled=fixed;
     for (const b of $("level").children) b.disabled=fixed;
     $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
+      form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
       p.profile==="Nested"?"Nested tracks need at least two intervals per disc plus one. The walkthrough supports up to 4,096 radial runs.":
       p.kit==="Generated"?"Use 4–7 cells per side and 4–11 sliders plus the key. The solution starts from the pictured packing.":
       p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–8 pieces. Custom pieces can differ in shape.":notes[family];
@@ -125,7 +144,7 @@
     timer=setTimeout(()=>{
       try {
         if (seedChanged && expert) fields(preserve());
-        show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value));
+        show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value,form));
       }
       catch (e) {
         $("error").textContent=e.message; $("error").hidden=false;
@@ -137,7 +156,13 @@
   }
   function preset() { fields(); schedule(30); }
   group("families",id=>{
-    family=id; view="start"; viewer.reset(); preset();
+    family=id; form=Object.keys(PuzzleForms.forms[id]||{})[0];
+    view="start"; viewer.reset(); preset();
+  });
+  group("versions",id=>{
+    const shared=form!=="corners" && id!=="corners"?params():read("printFields");
+    form=id;
+    view="start"; viewer.reset(); fields(shared);schedule(30);
   });
   group("level",v=>{
     level=Number(v);
@@ -196,18 +221,36 @@
       [p.center[0]*.25,p.center[1]*.25,i===0?0:span*(p.name.includes("puck")?.43:.17)];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
   }
+  let fitAnimation;
+  function checkFit() {
+    const {index,center}=result.checker, lid=result.parts[index];
+    const board=result.walkthrough.at(-1).parts.filter(p=>p.name!=="Small puck").map(p=>G.assemble(p));
+    const height=Math.max(...board.map(p=>p.size[2]))+6;
+    const raised=z=>G.assemble({...lid,center:[center[0],center[1],center[2]+z]});
+    const frame=PuzzleViewer.measure([...board,raised(height)].flatMap(p=>p.v));
+    const start=performance.now(), still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function lower(now) {
+      const t=still?1:Math.min(1,(now-start)/1300);
+      viewer.set([...board,raised(height*(1-t*t*(3-2*t)))],frame);
+      if (t<1) fitAnimation=requestAnimationFrame(lower);
+    }
+    lower(start);
+  }
   function render() {
     if (!result) return;
+    cancelAnimationFrame(fitAnimation);
     player.stop();
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
     $("walkControls").hidden=view!=="solve";
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
+      fit:form==="gate"?"The tall key passes through the opening and the lid rests flat.":"Set the puck aside. Every post should pass through a hole as the lid settles.",
       guide:result.setupText+" Gold highlights the recessed marks.",
       label:"Underside of the "+(result.recipe.engraving?.part||"base")+". Gold highlights the 0.6 mm recesses in this preview.",
       plate:"Print the selected parts at 100% in millimeters. The flat faces rest on the bed.",
       exploded:"The pieces are spaced apart for inspection. Choose Start state for setup."};
     $("instruction").textContent=descriptions[view];
+    if (view==="fit") { checkFit(); return; }
     const meshes=view==="plate"?selection():view==="guide"?[G.assemble(result.parts[0])]:
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
       view==="exploded"?(family==="blocks"?result.plate:result.parts.map(exploded)):
@@ -236,16 +279,17 @@
       family==="dials"?l.tracks.length+" discs · "+l.tracks[0].levels.at(-1)+" intervals":
       family==="sliders"?l.side+" × "+l.side+" · "+l.bars.length+" bars":
       family==="breakwater"?l.n+" × "+l.n+" · "+((l.n*l.n-1)/2)+" dominoes":
-      (l.side||5)+" × "+(l.side||5)+" · "+l.packing.length+" sliders + key";
+      (l.side||5)+" × "+(l.side||5)+" · "+l.packing.length+(form==="corners"?" tiles · 1 gap":" sliders + key");
     const {guide,engraving}=r.recipe;
     document.querySelector('[data-val="guide"]').hidden=!guide;
+    document.querySelector('[data-val="fit"]').hidden=!r.checker;
     if (engraving) {
       PuzzleViewer.highlight(r.parts[r.labelIndex],([,y,z])=>z===engraving.depth ||
         (guide && (y<guide.back?z===guide.floorZ:guide.panel && Math.abs(z-guide.panel.z)<1e-5)));
     }
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const name=engines[family].title;
-    $("caption").textContent=name+"  ·  3D preview";
+    $("caption").textContent=name+"  ·  "+(physical()?.[0]||"3D preview");
     document.querySelector(".instructions").hidden=false;
     $("playTitle").textContent="How to play "+name;
     $("rules").textContent=r.rules; $("print").textContent=r.print;
@@ -266,7 +310,7 @@
   function save(data,type,suffix) {
     const url=URL.createObjectURL(new Blob([data],{type}));
     const a=document.createElement("a");
-    a.href=url; a.download=family+"-"+result.recipe.seed+suffix;
+    a.href=url; a.download=family+"-"+(form?form+"-":"")+result.recipe.seed+suffix;
     document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
@@ -287,17 +331,20 @@
       "Print at 100% in millimeters. Physical fit untested."].join("\n\n");
     save(text,"text/plain;charset=utf-8","-guide.txt");
   };
-  function restore({version,family:id,level:l,size:s,seed,params:p,layout,mark="none"}) {
+  function restore({version,family:id,level:l,size:s,seed,params:p,layout,mark="none",form:versionId}) {
     if (version!==1 || !p || typeof p!=="object" || Array.isArray(p) ||
         typeof id!=="string" || ![l,s,seed].every(Number.isInteger)) throw Error("Choose a version 1 workshop recipe.");
-    const r=generate(id,l,s,seed,p,mark);
+    // Version 1 predates the corner-to-corner design. Its Ferry recipes use P.
+    const selected=versionId||(id==="ferry"?"freight":id==="breakwater"?"harbor":undefined);
+    const r=generate(id,l,s,seed,p,mark,selected);
     if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
       throw Error("The recipe layout differs from this generator version.");
     clearTimeout(timer);
     family=id;level=l;size=s;$("seed").value=seed;$("labelChoice").value=mark;
-    const defaults=engines[id].defaults(l,s);
-    expert=(engines[id].generationFields||engines[id].fields).some(([k])=>k in p && p[k]!==defaults[k]);
-    $("printSettings").open=engines[id].printFields.some(([k])=>k in p && p[k]!==defaults[k]);
+    form=selected;
+    const e=currentEngine(), defaults=e.defaults(l,s);
+    expert=(e.generationFields||e.fields).some(([k])=>k in p && p[k]!==defaults[k]);
+    $("printSettings").open=e.printFields.some(([k])=>k in p && p[k]!==defaults[k]);
     view="start";
     fields(p); viewer.reset(); show(r);
   }
@@ -313,7 +360,7 @@
   };
   $("copy").onclick=async()=>{
     const {version,family,level,size,seed,params,mark}=result.recipe;
-    const link=location.href.split("#")[0]+"#"+encodeURIComponent(JSON.stringify({version,family,level,size,seed,params,mark}));
+    const link=location.href.split("#")[0]+"#"+encodeURIComponent(JSON.stringify({version,family,level,size,seed,params,mark,form}));
     try { await navigator.clipboard.writeText(link); toast("Puzzle link copied"); }
     catch { window.prompt("Copy this puzzle link",link); }
   };
