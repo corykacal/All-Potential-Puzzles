@@ -289,6 +289,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What does equality force in the order-five proof? | [Signed circuits](order_five.md#a-lower-bound-from-two-integer-circulations) · [Lean](../proofs/FifthFlow.lean) |
 | Why can one lap cost more than three? | [Last Domino](loop_game.md) · [Route checker](../lab/loop_game.py) |
 | Which puzzles can share a set of weights? | [Mixed trades](row_trades.md) · [Exact solver](../lab/row_trades.py) |
+| How few faces can support two independent involutions? | [Two planes](double_plane.md) · [Literature discrepancy](double_plane.md#a-discrepancy-worth-checking) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
