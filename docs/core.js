@@ -41,6 +41,8 @@
     if (!["name","specs","none"].includes(mark)) throw Error("Unknown engraving setting.");
     const result=engine.build(params,level,seed);
     const recipe={version:1,family,level,size,seed,params,layout:result.layout,units:"mm",mark};
+    // The standalone maker tools load only the track solver and bare spindle.
+    if (family==="dials" && globalThis.fitSpindle) fitSpindle(result,recipe);
     if (mark!=="none") identifyPuzzle(result,recipe);
     const plate=PuzzleGeometry.plate(result.parts);
     if (new Set(plate.map(p=>p.name)).size!==plate.length) throw Error("Each part needs a unique name.");

@@ -21,8 +21,10 @@
     const parts=result.parts;
     let index=0;
     if (family==="dials") {
-      // Extend the foot DOWN. The extra material stays below the pin's sweep.
       index=parts.findIndex(p=>p.name==="Spindle");
+    }
+    if (family==="dials" && !recipe.fastener) {
+      // The unthreaded version also needs a wide foot for the lettering.
       const p=parts[index], base=1.8, height=p.size[2], top=height+base;
       const wide=G.circle(36), foot=G.circle(14), shaft=G.circle(5);
       const mesh=G.loft([wide,0],[wide,base],[foot,base],[foot,base+3],
