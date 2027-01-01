@@ -264,6 +264,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a housing use fewer rows by changing the number of cap positions? | [Seven or eight](row_trades.md#seven-rows-or-eight-on-one-marked-loop) preserve the same four support families. | [Tests](../lab/test_row_trades.py) <!-- claims mixed_trades joint_rows fifth_rows --> |
 | Can two order-two loops multiply to a loop of infinite order? | [Two planes](double_plane.md) give the infinite dihedral group using 19 triangles. | [Count check](double_plane.md#reproduce-the-count-check) <!-- claims double_plane double_word --> |
 | How much branching does odd torsion need? | [Integer circulations](branch_flows.md) reduce the exact minimum to a finite search and generate complexes from flows. | [Tests](../lab/test_branch_flows.py) <!-- claims branch_flows branch_spectrum branch_growth --> |
+| Must the smallest order-five examples have the same underlying space? | [Cutting along six edges](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) recovers both disks and their attaching words. | [Example](../lab/order_five.py) <!-- claims fifth_rigid --> |
 
 ## What can we make with changing budgets?
 
