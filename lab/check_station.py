@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TapeEnumeration': ('distinguish', 'tower', 'representatives', 'fresh', 'Block.Extends.refl',
+                        'Block.Extends.trans', 'Block.Extends.has', 'Block.Extends.covers',
+                        'Block.nextValue', 'Block.pad', 'Block.insertNew', 'Block.requests',
+                        'Block.refineBlock', 'Tower.refines', 'Tower.advance',
+                        'Tower.consecutive', 'Tower.consistent', 'Tower.length', 'Tower.scaled',
+                        'Tower.agrees', 'Tower.injective', 'Tower.onto', 'Tower.periodic',
+                        'PowerSeparation.periodic', 'infinite_listing', 'finite_listing',
+                        'generates', 'exact_iff_listing', 'exact_once', 'range_iff'),
     'TapeRange': ('Hom.unit', 'Hom.inverse', 'Hom.pow', 'Hom.output', 'Covered.prod',
                   'covered_fin', 'covered_bool', 'tables', 'covered_motion',
                   'covered_control', 'collision', 'period_power', 'reduce_power',
@@ -421,11 +429,13 @@ def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
     if module == 'TapePeriod':
         source = (ROOT / 'proofs' / 'TapeSupport.lean').read_bytes() + b'\n' + source
-    if module in ('TapeReadout', 'TapeRange'):
+    if module in ('TapeReadout', 'TapeRange', 'TapeEnumeration'):
         # Load the joint proof once in order. Init is already implicitly imported.
         deps = ('ThreePass', 'TapeAction', 'TapeSupport', 'TapePeriod')
-        if module == 'TapeRange':
+        if module in ('TapeRange', 'TapeEnumeration'):
             deps += ('TapeReadout',)
+        if module == 'TapeEnumeration':
+            deps += ('TapeRange',)
         parts = [(ROOT / 'proofs' / (name + '.lean')).read_bytes().replace(b'\r\n', b'\n')
                  for name in deps]
         source = b'\n'.join([part.removeprefix(b'import Init\n') for part in parts] + [source])
