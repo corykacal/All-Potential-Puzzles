@@ -112,6 +112,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a longer trip bypass a prescribed family? | [Exact slider window](slider_escape.md) · [Winding shortcut](sublevel_prior.md) · [Path checks](../lab/test_slider_escape.py) |
 | How does one more slide separate labels? | [Afterglow](mirror_budget.md) · [Search](../lab/mirror_budget.py) |
 | When does a longer arm preserve every best move but erase a family later? | [The low bridge](fold_budget.md) · [Checks](../lab/test_fold_budget.py) |
+| How far can two quick tests underestimate station size? | [Switchyard](dock_partitions.md) · [Search](../lab/test_dock_partitions.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
