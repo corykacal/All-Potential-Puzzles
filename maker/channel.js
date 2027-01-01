@@ -1,4 +1,8 @@
 // Two channel decks, a port sheet and two slotted covers. One loose ball.
+// See ../research/realization.md §§1–6 for the guided-motion model.
+// This engine marks one goal and charges one per completed row traversal.
+// Reach and Every row use reversible edges. The weighted, directed extension
+// in §7 needs its own layered graph, reader and budget check.
 // PuzzleLab.engines.channel.construct({
 //   vertices:["A","B"], start:"A", goal:"B",
 //   edges:[{from:"A",to:"B",label:"east",reverse:"west"}, ["B","B","turn"]]
@@ -103,6 +107,11 @@
   function readPlate(part) {
     G.check(part);
     const {lo,size} = G.bounds(part.v), [W,H,h] = size.map(round);
+    // assemble() uses the stored size and expects native vertices to start
+    // at zero. For a packed plate only its declared bed offset may be removed.
+    const origin = part.origin ?? [0,0,0];
+    demand(lo.every((x,i) => Math.abs(x-origin[i])<0.001 &&
+      Math.abs(size[i]-part.size?.[i])<0.001), "Mesh origin or size disagrees with the assembly.");
     const verts = part.v.map(v => v.map((u,i) => round(u-lo[i])));
     const xs = axis(verts.map(v => v[0])), ys = axis(verts.map(v => v[1]));
     const nx = xs.length-1, ny = ys.length-1, tiles = new Uint8Array(nx*ny);
@@ -256,20 +265,23 @@
     demand(same(graph,recovered), "The decoded graph differs from the requested graph.");
     const all = objective==="Every row", path = solve(recovered,all), {start,goal,edges} = recovered;
     const {columns} = board, used = new Set(), steps = [];
+    // Numeric and textual IDs can coincide in the same external table.
+    const formatter = ids => new Set(ids.map(String)).size===new Set(ids).size ? String : x=>JSON.stringify(x);
+    const station = formatter(graph.vertices), command = formatter(legend.labels.flat());
     let now = start;
     for (const r of path ?? []) {
       const i = Math.abs(r)-1, e = edges[i];
       const [a,b,action] = r>0 ? [e.from,e.to,e.label] : [e.to,e.from,e.reverse];
       demand(now===a,"Disconnected solution.");
       const right = r>0 ? columns.indexOf(a)<columns.lastIndexOf(b) : columns.lastIndexOf(a)<columns.indexOf(b);
-      steps.push("Row "+(i+1)+" "+(right?"right":"left")+"   "+a+" → "+b+"   "+action);
+      steps.push("Row "+(i+1)+" "+(right?"right":"left")+"   "+station(a)+" → "+station(b)+"   "+command(action));
       used.add(i);
       now = b;
     }
     if (path) demand(now===goal && (!all || used.size===edges.length),"Missing row or missed goal.");
     const diagram = v => [
       columns.map((_,i) => i===columns.indexOf(v) ? "●" : "│").join(" "),
-      columns.map((x,i) => (i && x===columns[i-1] ? "─" : i ? " " : "")+x).join("")
+      columns.map((x,i) => (i && x===columns[i-1] ? "─" : i ? " " : "")+station(x)).join("")
     ].join("\n");
     const count = edges.length;
     return {
@@ -277,16 +289,20 @@
       layout:{graph,legend,ball,objective,columns,rowCount:count},
       metric:[path ? path.length : "—","minimum crossings"],secondary:[count,"edge rows"],
       diagrams:[diagram(start),diagram(goal)],
-      rules:"Guide the ball from "+start+" to "+goal+" in the fewest crossings. "+
+      rules:"Guide the ball from "+station(start)+" to "+station(goal)+" in the fewest crossings. "+
         (all ? "Cross every row at least once. " : "")+
         "Vertical lanes are stations. Linked twins count as one station. "+
         "Drop through a port, travel along the lower row and rise at its other port to score one crossing. "+
-        "Returning through the same port scores zero. Count rows from the near edge, starting at 1.",
+        "Returning through the same port scores zero. Bring the ball fully onto the upper deck before stopping. "+
+        "Number the lower rows from 1 at the near edge.",
       print:"Print all five sheets flat without supports. Supply one smooth "+ball+" mm ball. "+
-        "Stack 1 to 5 with the stepped corner at bottom left. Load the ball at the near notch on station "+start+
-        " before fitting cover 5. Align and tape the outside edges securely. The far notch marks the goal. "+
+        "Stack plates 1–4 with the cut corner at bottom left. Place the ball at the near end of column "+
+        (1+columns.indexOf(start))+" from the left (station "+station(start)+")"+(count?", before the first row of ports. ":". ")+
+        "Fit cover 5 with its near notch lined up with the ball. The far notch marks the goal. "+
+        "Align and tape the outside edges securely. "+
         "Tilt gently and guide through the slots with a fine stylus. Keep row numbers fixed when flipping. "+
-        "Back notches mark the forward ends. Test free motion before play. Keep loose balls away from children.",
+        "For forward travel, enter the port closer to that row’s back notch. Both directions are legal. "+
+        "Test free motion before play. Keep loose balls away from children.",
       solution:!path ? "This task is unreachable. Check disconnected stations and required rows." :
         steps.length ? "From the station side, keep the cut corner at bottom left.\n"+steps.join("\n") :
         "The starting position already meets the goal."
