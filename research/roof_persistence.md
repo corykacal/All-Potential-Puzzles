@@ -118,11 +118,4 @@ The [cone-product splitting of Iriye and Kishimoto, Theorem 1.2](https://arxiv.o
 
 Run **python -B lab/test_roof_persistence.py** for the [finite checks](../lab/test_roof_persistence.py). Independent binary boundary reductions on the three-vertex grid per axis reproduce the intervals, last surviving deaths and inverse reconstruction for all 125 sorted lists of one through five prices in $1,2,3,4$. Three additional integral calculations verify that the proposed signed chains give unimodular bases. The example tests all 27 combinations of switch endpoints and midpoints against the travel readings.
 
-~~~python
-from lab.test_roof_persistence import from_onsets, intervals
-rooms = from_onsets([0, 3, 8], 10)
-print(rooms.heights, rooms.baseline)
-print(intervals(rooms.heights, radius=1))
-~~~
-
 The physical comparison uses the ideal geometry of the grid theorem. These calculations certify no manufacturing tolerances or player trials. There is no Lean verification.

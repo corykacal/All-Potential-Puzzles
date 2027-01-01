@@ -14,6 +14,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | Six marked sectors and a crown | Work out how one changed contact can double the effort to move the crown, then study the wedge geometry. | [Crown Relay](solid_mission.md) · [Checks](../lab/test_solid_mission.py) <!-- claims solid_mission solid_gap --> |
 | A word on paper or the ideal six-peg model | Cross out the withdrawn pegs and cancel inverse letters. How can three missions of 960 orders each have different strategy groups? | [Winding missions](rope_station.md) · [Checks](../lab/test_rope_station.py) <!-- claims rope_station rope_twins --> |
 | Twelve cords with tagged ends | Keep [One Necklace](weave_puzzle.md) closed while exchanging the two target seams. Try the blocked twin. | [Checks](../lab/test_weave_puzzle.py) <!-- claims weave_puzzle weave_price weave_hard --> |
+| Four counters and two washers | Keep [Night Line](hand_trial.md) connected while moving the last signal. Try for 30 clicks with one key and 20 with two. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
 
 ## Find a model or a counterexample
 
@@ -181,6 +182,8 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can every shortest solution survive two transcription errors? | [A fourteen-pad tray](repair_puzzle.md) attains the maximum odd count while correcting two entries. | [Checks](../lab/test_repair_puzzle.py) <!-- claims repair_puzzle repair_tilt --> |
 | What do solution counts say about towers of cubes? | [Pairs and triples](word_resources.md) are extremal for their Boolean lattice budgets. | [Tests](../lab/test_word_resources.py) · [Lean](../proofs/TowerNorm.lean) <!-- claims word_resources tower_chains tower_norm --> |
 | Where do permutation blocks stop maximizing solutions? | [A 365-state machine](sidon_words.md) starts a family with an exponentially growing advantage. | [Tests](../lab/test_sidon_words.py) <!-- claims sidon_words --> |
+| What makes the pair and triple codes optimal? | [Equality and stability](word_resources.md#short-segments-and-equality) follow from local energy certificates. | [Lean](../proofs/TowerProduct.lean) <!-- claims tower_product --> |
+| When does an alternative prerequisite beat any precedence order? | [A or B](tower_prior.md#theorem) allows 24 completions where every six-task partial order allows at most 22 at the same budget. | [Certificate](tower_prior.md#reproducible-certificate) <!-- claims tower_budget tower_or --> |
 
 ## What does rotation change?
 
@@ -201,7 +204,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | When do two extremities suffice to detect every illegal move? | [Order convexity](opposite_tips.md) is necessary and sufficient at all scales for a box expansion. | [Checks](../lab/test_opposite_tips.py) <!-- claims opposite_tips --> |
 | Are all intermediate clearance shifts safe? | [Six extreme shifts](probe_tips.md#what-lean-certifies) suffice for the prescribed envelope and no individual test is redundant in general. | [Lean](../proofs/ProbeTips.lean) <!-- claims probe_lean --> |
 | Will the sphere survive changes to the two budgets? | [A stable interval](two_meter_sphere.md) and a sharp height cutoff for the moving box. | [Checks](../lab/test_two_meter_sphere.py) <!-- claims two_meter_sphere two_meter_box --> |
-| Can every pair of motions be connected when loop contraction is undecidable? | [Thirteen readings](loop_space.md) realize arbitrary finite group presentations. | [Experiments](../lab/test_loop_space.py) <!-- claims loop_space loop_word loop_diagram --> |
+| Can every pair of motions be connected when loop contraction is undecidable? | [Eleven readings](loop_space.md) realize arbitrary finite group presentations. | [Experiments](../lab/test_loop_space.py) <!-- claims loop_space loop_word loop_diagram --> |
 | Can two additive comparisons produce torsion? | [The two-row theorem](two_rows.md) classifies the spaces and gives compatible integral cycle bases. | [Tests](../lab/test_two_rows.py) <!-- claims two_rows two_betti --> |
 | Can a single height reading realize the twelve-torus? | [One meter](universal_axes.md) works where six additive tests fail, and 13 readings suffice in dimension two. | [Tests](../lab/test_universal_axes.py) <!-- claims height_fibers cup_rows aspherical_rows grouped_rows --> |
 
@@ -216,6 +219,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What changes when we remove the trial names? | [Counting dial positions](flat_packing.md) gives exact results at fixed counts and an obstruction from several paths between stations. | [Checks](../lab/test_flat_packing.py) <!-- claims flat_binary flat_fixed flat_paths flat_batches --> |
 | Are four settings enough for an undecidable minimum? | [One varying map](diagram_cost.md#four-settings-and-one-input-word) separates group data from identical homology. | [Tests](../lab/test_diagram_cost.py) · [Lean](../proofs/FourSettings.lean) <!-- claims diagram_cost diagram_solver diagram_word four_settings --> |
 | How large can the cost hidden by local checks be? | [Four outcomes](arrow_puzzle.md#four-outcomes-can-hide-the-entire-gap) suffice to hide an unbounded gap even with integral homology. | [Tests](../lab/test_arrow_puzzle.py) <!-- claims arrow_puzzle arrow_twins --> |
+| What happens when loop tests share letters? | [Coloring law](loop_panel.md) gives the exact binary panel and a short-word test changes from decidable to undecidable. | [Tests](../lab/test_loop_panel.py) <!-- claims loop_panel loop_criterion loop_short --> |
 
 ## When can a network use the minimum number of controls?
 
@@ -242,19 +246,15 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which stages can be active without paying their full price? | [Three nested supports](stable_diagrams.md#which-stages-can-be-partially-active) classify the rational regions and a single probe tests a segment. | [Lean](../proofs/StableRows.lean) <!-- claims stable_rows stable_probe --> |
 | Can we save comparisons while increasing travel tolerance? | [A 17-reading construction](universal_axes.md#seventeen-readings-with-linear-denominators) attains 1/179 on the marked example. | [Checks](../lab/test_universal_axes.py) <!-- claims linear_rows row_precision --> |
 | How rigid is a shared comparison? | [Optimal precision](universal_axes.md#a-sharp-precision-cost-for-one-shared-comparison) forces both extreme charges and the cap. | [Lean](../proofs/SharedPrecision.lean) <!-- claims precision_lean --> |
-| What makes the pair and triple codes optimal? | [Equality and stability](word_resources.md#short-segments-and-equality) follow from local energy certificates. | [Lean](../proofs/TowerProduct.lean) <!-- claims tower_product --> |
-| How many keys does a continuous track need? | [Night Line](hand_trial.md) changes from exponential to quadratic travel for the last signal. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
 | What happens beyond near-minimum travel? | [One meter](roof_gates.md) realizes filtered integer grids and arbitrarily high homotopy groups. | [Geometry tests](../lab/test_roof_gates.py) <!-- claims roof_grid roof_spheres roof_cube --> |
 | Can repeated retreats hide a post crossing? | [Finite witnesses](roof_gates.md#finite-trace-certificates) charge progress reversals on top of selected peak heights. | [Lean](../proofs/RoofGates.lean) <!-- claims roof_lean --> |
 | Can motion-space transitions specify the whole obstacle set? | [Inverse design](roof_persistence.md#inverting-the-experiment) uses first appearances and one final disappearance. | [Tests](../lab/test_roof_persistence.py) <!-- claims roof_bars roof_contract roof_inverse --> |
-| When does an alternative prerequisite beat any precedence order? | [A or B](tower_prior.md#theorem) allows 24 completions where every six-task partial order allows at most 22 at the same budget. | [Certificate](tower_prior.md#reproducible-certificate) <!-- claims tower_budget tower_or --> |
-| Can a 3D mechanism realize any two-dimensional complex? | [Eleven readings](universal_layers.md) suffice, with two alternatives for improved precision. | [Tests](../lab/test_universal_layers.py) <!-- claims layer_axes layer_precision layer_order --> |
-| Can a loop contract only on its second traversal? | [Eight stages](third_row.md) realize a real projective plane with three support rows. | [Tests](../lab/test_third_row.py) <!-- claims torsion_rows torsion_cost torsion_small --> |
+| Can a 3D mechanism realize every finite two-dimensional complex? | [Eleven readings](universal_layers.md) suffice, with two alternatives for improved precision. | [Tests](../lab/test_universal_layers.py) <!-- claims layer_axes layer_precision layer_order --> |
+| Can a loop first contract after two traversals? | [Eight stages](third_row.md) realize a real projective plane with three support rows. | [Tests](../lab/test_third_row.py) <!-- claims torsion_rows torsion_cost torsion_small --> |
 | When can a single relation leave order four? | [Two faces contribute the same sign](third_row.md#excluding-order-four-below-the-claimed-counts) and the third identifies the shared binary summand. | [Lean](../proofs/TorsionCircuit.lean) <!-- claims torsion_circuit --> |
 | How do the face counts follow from the graph reduction? | [Two colors](third_row.md#excluding-order-four-below-the-claimed-counts) leave six same-color edge incidences for eight triangles. | [Lean](../proofs/TorsionCounts.lean) <!-- claims torsion_bounds --> |
 | Can more open levels give exactly one sphere? | [Filtered forests](roof_forests.md) force a point or infinitely many spheres in each component up to homotopy. | [Geometric hypotheses](roof_forests.md#physical-scope) <!-- claims forest_basis forest_wedge --> |
 | What makes the same loop contract after three laps or four? | [Two switches](third_row.md#one-loop-with-four-different-orders) give infinite order, three, four and one. | [Group checks](../lab/test_third_row.py) <!-- claims turn_orders turn_cost --> |
-| What happens when loop tests share letters? | [Coloring law](loop_panel.md) gives the exact binary panel and a short-word test changes from decidable to undecidable. | [Tests](../lab/test_loop_panel.py) <!-- claims loop_panel loop_criterion loop_short --> |
 
 ## What can we make with changing budgets?
 
