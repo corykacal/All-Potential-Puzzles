@@ -13,6 +13,10 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TorsionCounts': ('excess', 'order_two', 'six_complete', 'ten_faces', 'seven', 'exceptional',
+                      'common_apex', 'order_three', 'signed_split', 'band_bounds', 'tight_split',
+                      'color_bound', 'no_small_split', 'order_four', 'overlap_count', 'binary_unique',
+                      'tight_three', 'tight_four'),
     'TorsionCircuit': ('killed_even', 'odd_or_zero', 'coefficient', 'witness', 'four_iff', 'no_free',
                        'charge_range', 'range', 'shape', 'single_bit', 'triple_iff', 'common_tag',
                        'circuit_iff', 'elementary', 'four_occurrences'),

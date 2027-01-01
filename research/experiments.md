@@ -251,6 +251,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a 3D mechanism realize any two-dimensional complex? | [Eleven readings](universal_layers.md) suffice, with two alternatives for improved precision. | [Tests](../lab/test_universal_layers.py) <!-- claims layer_axes layer_precision layer_order --> |
 | Can a loop contract only on its second traversal? | [Eight stages](third_row.md) realize a real projective plane with three support rows. | [Tests](../lab/test_third_row.py) <!-- claims torsion_rows torsion_cost torsion_small --> |
 | When can a single relation leave order four? | [Two faces contribute the same sign](third_row.md#excluding-order-four-below-the-claimed-counts) and the third identifies the shared binary summand. | [Lean](../proofs/TorsionCircuit.lean) <!-- claims torsion_circuit --> |
+| How do the face counts follow from the graph reduction? | [Two colors](third_row.md#excluding-order-four-below-the-claimed-counts) leave six same-color edge incidences for eight triangles. | [Lean](../proofs/TorsionCounts.lean) <!-- claims torsion_bounds --> |
 
 ## What can we make with changing budgets?
 

@@ -106,7 +106,9 @@ Thus $f_N\le e_N-v_N$ and
 $$
 e_N\ge3v_N-\ell,\qquad f_N\ge 2v_N-\ell .
 $$
-The simple graph bound on $e_N$ implies $v_N\ge6$. So $f_F+f_N\le18$ is possible only at $\ell=4$, $f_F=10$, $f_N=8$. Then $F$ has six vertices and its graph is complete. Every face of $N$ must use a vertex outside those six, because the shared four-cycle contains no triangle. At most four faces of $N$ can use two old vertices, each consuming one of the four shared edges. At least four must therefore use both outside vertices. Their common edge would have degree at least four, impossible. This proves the order-four lower bound.
+The simple graph bound on $e_N$ implies $v_N\ge6$. So $f_F+f_N\le18$ is possible only at $\ell=4$, $f_F=10$, $f_N=8$. Then $F$ has six vertices and its graph is complete. Color a vertex red if it belongs to $F$, blue otherwise. Every triangle of $N$ has a same-color edge. Red-red edges in $N$ are shared and occur just once there, giving four incidences. At most two blue vertices remain and their one possible edge occurs at most twice. Six incidences cannot cover eight triangles. This proves the order-four lower bound.
+
+[The Lean count proof](../proofs/TorsionCounts.lean) verifies the numerical bounds from the reduced graph, incidence, rank, pivot and splitting hypotheses. In particular `order_three` and `order_four` derive all three coordinates. For a reduced order-four component with exactly 19 triangles, `tight_four` leaves only $(v,e,s)=(8,26,5),(8,27,3),(9,27,3)$. These numerical possibilities need not all occur. The proof assumes the structural inputs, including the color incidence inequalities.
 
 ### Attainment
 
