@@ -7,8 +7,8 @@ for (const [,file] of html.matchAll(/<script[^>]+src="([\w-]+\.js)"/g)) {
   require("./docs/"+file);
 }
 const covered=new Set();
-function check(family,form,params={},mark="none") {
-  const result=PuzzleLab.generate(family,1,1,42,params,mark,form);
+function check(family,form,params={},mark="none",legacy=false) {
+  const result=PuzzleLab.generate(family,1,1,42,params,mark,form,legacy);
   covered.add(family);
   // A challenge sheet should still work when the answer is unavailable.
   for (const key of ["solution","path","walkthrough"])
@@ -53,8 +53,12 @@ assert.match(check("blocks"),/4 × 4 × 2.*straight line.*six faces/);
 assert.match(check("blocks",undefined,{assembly:"Custom box",width:5,depth:4,height:3,count:5}),/5 pieces.*5 × 4 × 3/);
 assert.match(check("dials"),/notches.*cap.*wide end up.*past every rim/);
 assert.match(check("comb"),/plain letters up.*at most four.*underlined letters/);
-assert.match(check("roll"),/single notch.*bridge.*roll back.*three notches.*on top.*facing you/);
-assert.match(check("tilt"),/V-notch.*one puck in each maze.*solid dots.*whole tray.*diagonally.*wall.*nudge.*four pucks.*rings.*same time/);
+const roll=check("roll");
+assert.match(roll,/one-dot.*1 on top.*Any side.*bridge.*roll back.*six-dot.*6 on top/);
+assert.doesNotMatch(roll,/notch|facing you/);
+assert.match(check("tilt"),/one puck on each circle.*whole tray.*diagonal.*wall.*nudge.*four flags at once/);
+assert.match(check("roll",undefined,{},"none",true),/single notch.*bridge.*roll back.*three notches.*on top.*facing you/);
+assert.match(check("tilt",undefined,{},"none",true),/V-notch.*one puck in each maze.*solid dots.*whole tray.*diagonally.*wall.*nudge.*four pucks.*rings.*same time/);
 assert.match(check("blackout"),/3 loose plates.*flip.*straight through.*no hole/i);
 assert.match(check("relay"),/outer two rails.*facing the center.*whole ring is free/);
 assert.match(check("relay",undefined,{},"name"),/reset map.*at the dot/);

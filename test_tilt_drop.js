@@ -1,5 +1,5 @@
-// node test_tilt_drop.js. Recover the board and play using only the exported
-// solids and the two pictures. No printer, friction or impact claims.
+// node test_tilt_drop.js. Recover the whole game from the exported
+// solids alone. No printer, friction or impact claims.
 "use strict";
 const assert=require("node:assert/strict");
 for (const file of ["geometry","core","tilt-mesh","tilt","lettering","engrave","labels","three-mf","diagrams","motion"])
@@ -129,29 +129,46 @@ function tray({v,f,t,r}) {
     const r=pitch/2-eps;
     return raised.every(({lo,hi})=>hi[0]<=x-r || lo[0]>=x+r || hi[1]<=y-r || lo[1]>=y+r);
   }
-  return {side,height,clear};
+  // Collect vertices from both the bevel and the bottom of each mark.
+  // Ignore engravings on the underside. A triangle lies in a disk when
+  // all three vertices do, so these bounds apply to the full mark.
+  const grooves=surface.filter(face=>face.some(i=>positions[i][2]<2.8-eps) &&
+    face.every(i=>positions[i][2]>1)).map(face=>face.map(i=>positions[i]));
+  return {side,height,clear,grooves};
 }
 
-function recover(bag,pictures) {
+function recover(bag) {
   assert.equal(bag.length,5);
   const [board,...pucks]=bag.map(flat).sort((a,b)=>b.r-a.r);
-  const {side,height,clear}=tray(board),radius=pucks[0].r;
+  const {side,height,clear,grooves}=tray(board),radius=pucks[0].r;
   const n=Math.floor((side-9)/(4*radius)), pitch=(side-9)/(2*n), gap=pitch/2-radius;
   assert.ok(gap>=.25-eps && gap<=.6+eps);
   for (const p of pucks) {
     near(p.r,radius); near(p.t,8);
-    assert.ok(coverMargin(p,pitch)>0,"The flat puck face must cover the whole ring");
+    assert.ok(coverMargin(p,pitch)>0,"The flat puck face must cover either mark");
   }
   const offset=(i,j)=>3+i*(3+n*pitch)+(j+.5)*pitch;
   const center=(i,k)=>[offset(i%2,k%n),offset(i>>1,Math.floor(k/n))];
-  const goal=[],rooms=[];
+  const start=[],goal=[],rooms=[];
   for (let i=0;i<4;i++) {
-    const rings=[];
+    const rings=[],flags=[];
     rooms.push(G.range(n).map(row=>G.range(n).map(col=>{
       const k=row*n+col,[x,y]=center(i,k),z=height(x,y);
       if (z>5) { near(z,8.8); return "#"; }
-      near(z,2.8);
       assert.ok(clear(x,y,pitch),"Tray intrudes into a lane");
+      if (z<2.7) {
+        near(z,2.3);
+        // A 0.5 mm deep pennant with a left pole. Check both the
+        // filled portion and the empty space underneath the cloth.
+        const probe=(dx,dy)=>height(x+dx*pitch,y+dy*pitch);
+        for (const dx of [-.12,.02,.16]) near(probe(dx,-.13),2.3);
+        near(probe(-.12,.19),2.3);
+        near(probe(.12,.19),2.8);
+        near(probe(-.24,.19),2.8);
+        flags.push(k);
+        return ".";
+      }
+      near(z,2.8);
       const ring=height(x+.3*pitch-.75,y);
       if (ring<2.7) {
         near(ring,2.3); rings.push(k);
@@ -160,7 +177,15 @@ function recover(bag,pictures) {
       } else near(ring,2.8);
       return ".";
     }).join("")));
-    assert.equal(rings.length,1); goal.push(rings[0]);
+    assert.equal(rings.length,1,"Each maze needs one circular start");
+    assert.equal(flags.length,1,"Each maze needs one flag");
+    start.push(rings[0]); goal.push(flags[0]);
+  }
+  const marks=[...start.map((k,i)=>center(i,k)),...goal.map((k,i)=>center(i,k))];
+  for (const triangle of grooves) {
+    assert.ok(triangle.every(([,,z])=>z>=2.3-eps && z<=2.8+eps));
+    assert.ok(marks.some(([u,v])=>triangle.every(([x,y])=>Math.hypot(x-u,y-v)<=.30*pitch+eps)),
+      "A recessed mark sticks out from under the puck");
   }
   // Check the walls at actual edges, including both sides of the dividers.
   for (const [i,room] of rooms.entries()) for (let k=0;k<n*n;k++) {
@@ -172,7 +197,13 @@ function recover(bag,pictures) {
         near(height(x+dx*(pitch/2+d),y+dy*(pitch/2+d)),open || d<0?2.8:8.8);
     }
   }
-  // Only the four large dots in each picture indicate puck positions.
+  assert.ok(start.every((k,i)=>k!==goal[i]));
+  return {n,pitch,gap,side,center,rooms,start,goal};
+}
+
+// Now that the solids have supplied both positions, independently
+// check that the four large dots on each picture agree with them.
+function compareSheet({n,pitch,side,center,rooms,start,goal},pictures) {
   function read(svg) {
     const cells=[];
     for (const [,cx,cy,r] of svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g)) {
@@ -185,10 +216,7 @@ function recover(bag,pictures) {
     assert.equal(Object.keys(cells).length,4);
     return cells;
   }
-  const [start,win]=pictures.map(read);
-  assert.deepEqual(win,goal);
-  assert.ok(start.every((k,i)=>k!==goal[i]));
-  return {n,pitch,gap,side,center,rooms,start,goal};
+  assert.deepEqual(pictures.map(read),[start,goal]);
 }
 
 const delta={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
@@ -268,11 +296,21 @@ function replay(r,kit) {
 for (const [level,seed,pitch,gap,mark] of [[0,42,13,.25,"specs"],[1,77,18,.6,"none"],
     [2,123,13,.6,"name"],[3,126,18,.25,"none"]]) {
   const r=PuzzleLab.generate("tilt",level,1,seed,{pitch,gap},mark);
-  const bag=scatter(r.plate,seed), pictures=sheet(r), kit=recover(bag,pictures);
-  assert.throws(()=>recover(bag.slice(1),pictures));
-  assert.throws(()=>recover(bag,pictures.slice().reverse()));
-  // The recipe and walkthrough are withheld until after independent recovery.
+  const bag=scatter(r.plate,seed), kit=recover(bag);
+  assert.throws(()=>recover(bag.slice(1)));
   const minimum=distance(kit);
+  // Withhold the pictures, recipe and walkthrough until after recovery.
+  const pictures=sheet(r);
+  compareSheet(kit,pictures);
+  assert.throws(()=>compareSheet(kit,pictures.slice().reverse()));
+  if (level===0) {
+    // A previous-generation tray only had rings and depended on its sheet.
+    const old=G.plate(TiltMesh.parts(kit.rooms,kit.start,pitch,gap,kit.goal));
+    assert.throws(()=>recover(scatter(old,seed)),/one flag/);
+    // Putting the flag on top of the start erases the only reset cue.
+    const missing=G.plate(TiltMesh.parts(kit.rooms,kit.goal,pitch,gap,kit.goal,true));
+    assert.throws(()=>recover(scatter(missing,seed)),/one circular start/);
+  }
   near(kit.pitch,pitch); near(kit.gap,gap);
   for (const k of ["rooms","start","goal"]) assert.deepEqual(kit[k],r.layout[k]);
   assert.equal(minimum,r.path.length);
@@ -280,4 +318,15 @@ for (const [level,seed,pitch,gap,mark] of [[0,42,13,.25,"specs"],[1,77,18,.6,"no
   assert.equal(r.difficulty.value,minimum);
   replay(r,kit);
 }
-console.log("Tilt drop passed at all four print extremes. Verified physical lanes, targets and shortest routes.");
+
+// Keep the level, print settings and label fixed. Compare the recovered
+// wall patterns, so changing only the two symbols cannot pass this test.
+const boards=new Set();
+for (const seed of [17,18,19,20]) {
+  const r=PuzzleLab.generate("tilt",1,1,seed,{},"none");
+  const kit=recover(scatter(r.plate,seed));
+  assert.equal(distance(kit),r.path.length);
+  boards.add(kit.rooms.flat().join());
+}
+assert.ok(boards.size>1,"Every seed exported the same walls");
+console.log("Tilt drop passed at all four print extremes. Recovered paths, starts, flags and shortest solutions from anonymous solids without a sheet.");

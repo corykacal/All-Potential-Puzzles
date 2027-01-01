@@ -39,9 +39,9 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
-    tilt:"Choose how many tilts it takes to win and how many different shortest routes work. A new seed changes the starting positions.",
+    tilt:"Choose the minimum number of tilts and how many shortest routes work. A new seed carves four new mazes.",
     blackout:"Set the grid, layer count and number of winning alignments. Each loose plate has eight orientations.",
-    roll:"Choose an exact shortest distance. The die and track stay the same. A new seed changes the starting or winning faces.",
+    roll:"Choose the minimum number of rolls. A new seed changes the bridges. Start with 1 up and finish with 6 up.",
     relay:"Free the split ring. Expert and seed 42 recreate Relay. For Switchback choose 3 rails, 4 sectors, 9 crossings and rank 1.",
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
@@ -396,6 +396,8 @@
     const challenge=isTransfer()?"One kit plays all three rules. Change the sheet to switch rules.":
       family==="blackout"?"Each new pattern needs its matching tray and plates. Keep the set together.":
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
+      family==="roll"?"New bridges need a new track. Keep the die if its edge length stays the same.":
+      family==="tilt"?"New mazes need a new tray. Keep the pucks at the same lane width and clearance.":
       family==="comb"?"Reuse the tray. A new pattern needs all nine matching tiles.":
       family==="dials"?"New tracks need new discs. Keep the spindle and cap for the same stack.":
       family==="relay"?"New openings need a matching frame. Keep the ring at the same size.":
@@ -410,7 +412,7 @@
     $("pieceCount").hidden=family!=="blocks";
     $("presetInfo").textContent=family==="comb"?"3 × 3 · 9 tiles · 2 complete fits":
       family==="blackout"?r.recipe.params.side+" × "+r.recipe.params.side+" · tray + "+(r.parts.length-1)+" plates":
-      family==="roll"?"19 squares · 3 paths":
+      family==="roll"?(l.generated?new Set(l.edges.flat()).size+" squares · "+l.edges.length+" bridges":"19 squares · 3 paths"):
       family==="tilt"?"4 mazes · 4 pucks":
       isTransfer()?"6 switches · 4 gauges":
       family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
@@ -429,6 +431,7 @@
     if (family==="roll") {
       const [track,die]=r.parts;
       PuzzleViewer.highlight(track,([,,z])=>z===track.size[2],"#26bdb8");
+      if (l.generated) PuzzleViewer.highlight(track,([,,z])=>Math.abs(z-4.35)<.001,"#101436",true);
       PuzzleViewer.highlight(die,point=>point.every(x=>x>0 && x<die.size[0]),"#111936",true);
     }
     if (family==="tilt") {

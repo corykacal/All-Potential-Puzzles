@@ -171,7 +171,7 @@ function solve(edges,face) {
   return atGoal;
 }
 
-const engine=PuzzleLab.engines.roll;
+const engine=PuzzleLab.engines.roll.legacy;
 function checkSolver(graph,faces) {
   const orientations=[...rotations(faces)].map(key=>Array.from(key,Number));
   const visible=face=>[face[0],face[2],face[4]];
@@ -209,17 +209,16 @@ function checkPivot(result,step,before,after) {
   });
 }
 
-function verify(result,length) {
-  const {layout,recipe,path,walkthrough}=result;
+function drop(result) {
   const exported=Buffer.from(puzzle3mf(result.plate)).toString("utf8");
   const solids=Array.from(exported.matchAll(/<mesh>(.*?)<\/mesh>/gs),([,mesh])=>({
     v:Array.from(mesh.matchAll(/<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"\/>/g),m=>m.slice(1).map(Number)),
     f:Array.from(mesh.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"\/>/g),m=>m.slice(1).map(Number))
   }));
   assert.deepEqual(G.stl(solids),G.stl(result.plate));
-  const random=PuzzleLab.random(recipe.seed),[board,die]=unpack(result.plate,random);
+  const random=PuzzleLab.random(result.recipe.seed),[board,die]=unpack(result.plate,random);
   const [p,w,h]=G.bounds(die.v).size;
-  near(p,w); near(p,h); near(p,recipe.params.pitch);
+  near(p,w); near(p,h); near(p,result.recipe.params.pitch);
   assert.deepEqual(pips(die),frame([3,5,1]));
   // Random quarter turns of the board and tumbles of the die erase print pose.
   for (let k=random(4);k>0;k--) board.v=board.v.map(([x,y,z])=>[-y,x,z]);
@@ -230,10 +229,17 @@ function verify(result,length) {
     board.v=board.v.map(([x,y,z])=>[x,-y,-z]);
   for (let k=0;k<7;k++) die.v=die.v.map(random(2)?
     ([x,y,z])=>[z,y,-x]:([x,y,z])=>[x,z,-y]);
-  const graph=track(board,p),faces=pips(die),poses=rotations(faces);
-  if (length===4) checkSolver(graph,faces);
+  const faces=pips(die),poses=rotations(faces);
   assert.deepEqual(faces.slice().sort(),[1,2,3,4,5,6]);
   for (const j of [0,2,4]) assert.equal(faces[j]+faces[j+1],7);
+  return {board,p,faces,poses};
+}
+
+function verify(result,length) {
+  const {layout,path,walkthrough}=result;
+  const {board,p,faces,poses}=drop(result);
+  const graph=track(board,p);
+  if (length===4) checkSolver(graph,faces);
   // Only the two face counts printed on the sheet are needed to recover
   // each pose. Withhold the saved pose until both have been reconstructed.
   const sheet=playSteps(result);
@@ -269,11 +275,147 @@ function verify(result,length) {
   assert.deepEqual(cell,goal); assert.deepEqual(pose,target);
 }
 
-for (const [level,length] of [8,16,20,32].entries())
-  verify(PuzzleLab.generate("roll",level,level%3,42,{},level%2?"name":"specs"),length);
+// Keep the exact old three-lane recipes and two-face goals playable.
 for (const rolls of [4,8,16,20,24,32]) {
-  const puzzle=PuzzleLab.generate("roll",3,1,rolls+7,{rolls,pitch:rolls%3===0?18:30},"none");
+  const puzzle=PuzzleLab.generate("roll",3,1,rolls+7,{rolls,pitch:rolls%3===0?18:30},"none",undefined,true);
+  assert.equal(puzzle.recipe.version,1);
   verify(puzzle,rolls);
 }
-assert.throws(()=>PuzzleLab.generate("roll",3,1,42,{rolls:12},"none"));
-console.log("Roll verified from shuffled STL, 19 pads, 20 bridges, 24 poses and all six distances.");
+
+// The new track can be set up from just the solids, even without the
+// recipe or the printed guide. Its only center dimple marks pad one.
+function recover(board,p) {
+  const {lo,hi,size}=G.bounds(board.v);
+  near(size[0],5.4*p); near(size[1],5.4*p);
+  const probe=(x,y)=>height(board,(lo[0]+hi[0])/2+p*x,(lo[1]+hi[1])/2+p*y)-lo[2];
+  const axes=Object.values(directions).filter(([a,b])=>Math.abs(probe(-2*a,-2*b)-4.35)<.001);
+  assert.equal(axes.length,1);
+  const [[a,b]]=axes,read=(x,y)=>probe(a*x-b*y,b*x+a*y);
+  // Recover the seven distinct pip bottoms. Each lies below the deck
+  // and above the base, including on boards with underside engravings.
+  const recesses=new Set();
+  for (const [x,y,z] of board.v) if (Math.abs(z-lo[2]-4.35)<.001) {
+    const u=(x-(lo[0]+hi[0])/2)/p, v=(y-(lo[1]+hi[1])/2)/p;
+    const left=a*u+b*v, up=-b*u+a*v;
+    recesses.add([Math.round(left*4)/4,Math.round(up*4)/4].join());
+  }
+  const goals=new Set(),starts=new Set(),squares=new Set(),edges=new Set();
+  for (let i=-4;i<=4;i++) for (let j=-4;j<=4;j++) {
+    if (i%2 && j%2) continue;
+    const x=i/2,y=j/2,z=read(x,y), id=[x,y].join();
+    if (z<4) {near(z,2.8);continue;}
+    if (i%2 || j%2) {near(z,5.2);edges.add(id);continue;}
+    squares.add(id);
+    if (recesses.has(id)) {near(z,4.35);starts.add(id);}
+    else near(z,5.2);
+    let count=0;
+    for (const dx of [-.25,.25]) for (const dy of [-.25,0,.25])
+      if (recesses.has([x+dx,y+dy].join())) {near(read(x+dx,y+dy),4.35);count++;}
+    assert.ok(count===0 || count===6);
+    if (count===6) goals.add(id);
+  }
+  assert.deepEqual([...starts],[start.join()]);
+  assert.deepEqual([...goals],[goal.join()]);
+  assert.equal(recesses.size,7);
+  assert.ok(squares.size>=14 && edges.size>=squares.size+1);
+  const reached=new Set([start.join()]);
+  for (const id of reached) {
+    const here=id.split(",").map(Number);
+    for (const d in directions) {
+      const next=advance(here,d);
+      if (edges.has(bridge(here,next))) reached.add(next.join());
+    }
+  }
+  assert.deepEqual(reached,squares);
+  return edges;
+}
+
+// Independent complete orientation search. Count all shortest winning
+// paths, including those finishing with different faces toward the player.
+function measure(edges,face) {
+  const queue=[{cell:start,pose:face,n:0,ways:1}], seen=new Map([[start+","+face,queue[0]]]);
+  let walk=Infinity,best=Infinity,count=0;
+  for (const {cell,pose,n,ways} of queue) {
+    if (n>best) break;
+    if (cell.join()===goal.join()) {
+      walk=Math.min(walk,n);
+      if (pose[4]===6) {best=n;count+=ways;}
+    }
+    for (const d in directions) {
+      const next=advance(cell,d);
+      if (!edges.has(bridge(cell,next))) continue;
+      const turned=tip(pose,d), key=next+","+turned, prior=seen.get(key);
+      if (!prior) {
+        const entry={cell:next,pose:turned,n:n+1,ways};
+        seen.set(key,entry); queue.push(entry);
+      } else if (prior.n===n+1) prior.ways+=ways;
+    }
+  }
+  return {walk,best,count};
+}
+
+const generated=PuzzleLab.engines.roll;
+const center=id=>[id%5-2,2-Math.floor(id/5)];
+function checkBoard(result,rolls) {
+  const {p,board,poses}=drop(result);
+  const edges=recover(board,p);
+  const starts=[...poses].filter(key=>key[4]==="1").map(key=>Array.from(key,Number));
+  assert.equal(starts.length,4);
+  const checks=starts.map(f=>measure(edges,f));
+  for (const check of checks) {
+    assert.ok(check.walk<check.best,"There must be a shorter crossing with the wrong face up.");
+    assert.equal(check.best,rolls);
+    assert.deepEqual(check,checks[0]);
+  }
+  // Only now consult the stored layout and route.
+  const {layout,path,walkthrough}=result;
+  assert.equal(result.recipe.version,2);
+  assert.equal(result.reusable,false);
+  assert.deepEqual(center(layout.from),start); assert.deepEqual(center(layout.to),goal);
+  assert.deepEqual(new Set(layout.edges.map(([a,b])=>bridge(center(a),center(b)))),edges);
+  assert.equal(result.secondary[0],checks[0].count);
+  assert.deepEqual(generated.solve(layout),path);
+  assert.equal(path.length,rolls);
+  assert.equal(walkthrough.length,rolls+1);
+  for (const initial of starts) {
+    let pose=initial,cell=start;
+    for (const d of path) {
+      const next=advance(cell,d);
+      assert.ok(edges.has(bridge(cell,next)));
+      pose=tip(pose,d);cell=next;
+    }
+    assert.deepEqual(cell,goal);assert.equal(pose[4],6);
+  }
+  let cell=start,pose=frame(layout.start),previous;
+  assert.equal(pose[4],1);
+  for (let i=0;i<=rolls;i++) {
+    const mesh=G.assemble(walkthrough[i].parts[1]);
+    if (i) checkPivot(result,i,previous,mesh);
+    previous=mesh;
+    const {lo}=G.bounds(mesh.v);
+    near(lo[0],(cell[0]-.5)*p);near(lo[1],(cell[1]-.5)*p);near(lo[2],5.2);
+    assert.deepEqual(pips(mesh),pose);
+    if (i<rolls) {cell=advance(cell,path[i]);pose=tip(pose,path[i]);}
+  }
+  assert.equal(pose[4],6);assert.deepEqual(frame(layout.goal),pose);
+}
+for (const [level,rolls] of [8,16,20,32].entries())
+  checkBoard(PuzzleLab.generate("roll",level,1,42,{},level%2?"name":"specs"),rolls);
+for (let rolls=8;rolls<=32;rolls+=2) {
+  const opts={rolls,pitch:rolls%4?18:30};
+  const a=PuzzleLab.generate("roll",1,1,0,opts,"none");
+  checkBoard(a,rolls);
+  const next=generated.nextSeed(opts,0,0);
+  assert.equal(next,1,"Two distinct seed streams guarantee a new route when shuffling.");
+  const b=PuzzleLab.generate("roll",1,1,next,opts,"none");
+  assert.notDeepEqual(a.layout.edges,b.layout.edges);
+  assert.notDeepEqual(a.path,b.path);
+  assert.notDeepEqual(G.stl([a.parts[0]]),G.stl([b.parts[0]]));
+  assert.deepEqual(G.stl([a.parts[1]]),G.stl([b.parts[1]]));
+  assert.deepEqual(a.layout,PuzzleLab.generate("roll",0,0,0,{rolls},"none").layout);
+}
+assert.throws(()=>PuzzleLab.generate("roll",1,1,42,{rolls:9},"none"));
+assert.throws(()=>generated.solve({edges:[[4,5]]}),/adjacent/);
+// Four rolls in a straight line put 1 back on top. Reversals cannot help.
+assert.throws(()=>generated.solve({edges:[[10,11],[11,12],[12,13],[13,14]]}),/Six cannot/);
+console.log("Roll passed. Recovered one-to-six boards from anonymous STL at 13 exact minima, all four starting yaws and both die size extremes. Legacy recipes passed.");

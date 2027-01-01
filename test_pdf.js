@@ -41,9 +41,10 @@ function verifyOffsets(data) {
   const [,length,body]=data.match(/\/Length (\d+) >>\nstream\n([^]*?)endstream/);
   assert.equal(body.length,Number(length));
 }
-async function check(family,form,overrides,level=1) {
-  const r=PuzzleLab.generate(family,level,1,42,overrides,"none",form);
-  if (family==="blackout" || family==="tilt") for (const key of ["path","walkthrough"])
+async function check(family,form,overrides,level=1,legacy=false) {
+  const r=PuzzleLab.generate(family,level,1,42,overrides,"none",form,legacy);
+  if (family==="roll" || family==="tilt") assert.equal(!!r.layout.generated,!legacy);
+  if (family==="blackout" || family==="tilt" || family==="roll" && !legacy) for (const key of ["path","walkthrough"])
     Object.defineProperty(r,key,{get(){throw Error(family+" example read the solution");}});
   const diagrams=diagramsFor(r);
   r.solution="Spoiler";
@@ -88,7 +89,7 @@ async function check(family,form,overrides,level=1) {
   if (family==="tilt") {
     await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
     assert.match(data,/Seed 42/);
-    assert.match(data,/Rings are targets/);
+    assert.match(data,legacy?/Rings are targets/:/All four flags are hidden/);
     const {rooms,start,goal}=r.layout, {pitch:p}=r.recipe.params;
     const n=rooms[0].length, mid=(2*n*p+9)/2;
     const drawings=data.split("\nq ").slice(1).map(s=>s.split("\nQ\n")[0]);
@@ -109,8 +110,13 @@ async function check(family,form,overrides,level=1) {
           const square=[x+col*p,y+row*p,p,p,"re"].join(" ");
           assert.equal(diagram.includes("\n"+square+"\n"),room[row][col]===".");
         }
-        if (!i) for (const radius of [.3*p,.3*p-1.5])
-          expected.push([...center(goal[k]),+radius.toFixed(4)]);
+        if (i===(legacy?0:1)) for (const radius of [.3*p,.3*p-1.5])
+          expected.push([...center(legacy?goal[k]:start[k]),+radius.toFixed(4)]);
+        if (!legacy) {
+          const [u,v]=center(goal[k]);
+          const flag=TiltMesh.flag.map(([dx,dy],j)=>[u+p*dx,v+p*dy,j?"l":"m"].join(" ")).join("\n");
+          assert.equal(diagram.includes(flag),!i);
+        }
         expected.push([...center(state[k]),+(.4*p).toFixed(4)]);
       });
       assert.deepEqual(circles,expected);
@@ -145,6 +151,35 @@ async function check(family,form,overrides,level=1) {
     const labels=Array.from(drawings[0].matchAll(/\((\d+)\) Tj ET/g),m=>Number(m[1]));
     assert.deepEqual(labels,r.layout.masks.slice(1).map(mask=>mask.split("1").length-1));
     assert.match(drawings[1],/\(Open\)[^]*\(Blocked\)/);
+  } else if (family==="roll" && !legacy) {
+    await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
+    assert.doesNotMatch(data,/FRONT|notches|facing you/);
+    const {side,from,to,edges}=r.layout;
+    const drawings=data.split("\nq ").slice(1).map(x=>x.split("\nQ\n")[0]);
+    assert.equal(drawings.length,2);
+    for (const [i,drawing] of drawings.entries()) {
+      const up=i?6:1;
+      assert.ok(data.includes("TOP "+up));
+      const boards=diagrams.querySelectorAll("svg");
+      assert.equal(boards[i].caption,(i?"Win":"Start")+" · "+up+" on top");
+      // Recover the bridge graph, die position and pip counts using the
+      // printed shapes alone. The die spans an entire square.
+      const links=new Set(), dice=[], counts=new Map();
+      for (const rect of drawing.matchAll(/^([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) re$/gm)) {
+        const [x,y,w,h]=rect.slice(1).map(Number);
+        const at=Math.floor(x)+side*Math.floor(y);
+        if (w===1 && h===1) dice.push(at);
+        if (w>1 && h<1) links.add(at+","+(at+1));
+        if (h>1 && w<1) links.add(at+","+(at+side));
+      }
+      for (const [,x,y] of drawing.matchAll(/^([\d.]+) ([\d.]+) m .* c$/gm)) {
+        const at=Math.floor(x)+side*Math.floor(y);
+        counts.set(at,(counts.get(at)||0)+1);
+      }
+      assert.deepEqual(links,new Set(edges.map(([a,b])=>[Math.min(a,b),Math.max(a,b)].join())));
+      assert.deepEqual(dice,[i?to:from]);
+      assert.deepEqual(counts,new Map([[from,1],[to,6]]));
+    }
   } else if (family==="roll") {
     const boards=diagrams.querySelectorAll("svg");
     assert.equal(boards.length,2);
@@ -197,7 +232,7 @@ async function pictures() {
 function rollPoses() {
   const poses=new Set();
   for (let seed=0;seed<120 && poses.size<24;seed++) {
-    const r=PuzzleLab.generate("roll",seed%4,seed%3,seed,{},"none");
+    const r=PuzzleLab.generate("roll",seed%4,seed%3,seed,{},"none",undefined,true);
     const boards=diagramsFor(r).querySelectorAll("svg");
     for (const [i,state] of [r.layout.start,r.layout.goal].entries()) {
       poses.add(state.join());
@@ -222,7 +257,8 @@ function rollPoses() {
   for (const [side,count] of [[5,3],[6,4],[8,5]]) jobs.push(["blackout",undefined,{side,count}]);
   for (const [family,form,params] of jobs)
     for (const level of [0,1,2,3]) await check(family,form,params,level);
+  for (const family of ["roll","tilt"]) await check(family,undefined,{},1,true);
   await pictures();
   rollPoses();
-  console.log((jobs.length*4)+" printable challenge sheets, all 24 Roll orientations, pictures and text fallback checked.");
+  console.log((jobs.length*4+2)+" printable challenge sheets, all 24 legacy Roll orientations, pictures and text fallback checked.");
 })();

@@ -2,7 +2,10 @@
 "use strict";
 const assert=require("node:assert/strict");
 for (const file of ["geometry","core","tilt-mesh","tilt","options"]) require("./docs/"+file);
-const {generate,engines:{tilt}}=PuzzleLab;
+// Pin the entire version 1 catalog, including saved links without a layout.
+const tilt=PuzzleLab.engines.tilt.legacy;
+const generate=(family,level,size,seed,p={},mark="none")=>
+  PuzzleLab.generate(family,level,size,seed,p,mark,undefined,true);
 const base=generate("tilt",1,1,42,{},"none"), {rooms,goal}=base.layout;
 
 // Find maximal runs by splitting rows and columns at walls. A tilt picks

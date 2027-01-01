@@ -3,10 +3,11 @@
 "use strict";
 const assert=require("node:assert/strict");
 for (const name of ["geometry","core","tilt-mesh","tilt"]) require("./docs/"+name);
-const {generate,engines:{tilt}}=PuzzleLab;
+const {generate}=PuzzleLab;
 for (const size of [0,1,2]) {
   const r=generate("tilt",3,size,42,{},"none");
   const {start,goal}=r.layout;
+  const tilt=PuzzleLab.engines.tilt.forLayout(r.layout);
   const original=JSON.stringify([r.recipe,r.path,r.parts.map(p=>p.center),r.solution]);
   const replay=tilt.preview(r,start);
   assert.deepEqual(replay.path,r.path);
@@ -24,7 +25,7 @@ for (const size of [0,1,2]) {
     const repeated=tilt.preview(r,stop.state,[d]);
     assert.match(repeated.walkthrough[1].caption,/blocked/);
     assert.deepEqual(repeated.walkthrough[1].state,stop.state);
-    for (const step of [0,.5,1]) for (const p of tilt.pose(repeated,1,step))
+    for (const step of [0,.5,1]) for (const p of PuzzleLab.engines.tilt.pose(repeated,1,step))
       assert.ok(p.center.every(Number.isFinite));
     const recovery=tilt.preview(r,stop.state);
     assert.deepEqual(recovery.walkthrough[0].parts.map(p=>p.center),stop.parts.map(p=>p.center));

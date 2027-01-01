@@ -71,7 +71,9 @@ function check(family,form,count,options={}) {
     for (const seed of [42,979]) for (const level of mark==="specs"?[0,1,2,3]:[0,3]) {
       const build=extra=>{
         const id=[name,mark,seed,level,extra?.rule].join(" ");
-        const result=PuzzleLab.generate(family,level,1,seed,{...options,...extra},mark,form);
+        // Only version 1 Roll and Tilt have universal boards.
+        const legacy=!!PuzzleLab.engines[family].legacy;
+        const result=PuzzleLab.generate(family,level,1,seed,{...options,...extra},mark,form,legacy);
         assert.equal(result.plate.length,count,id);
         assert.equal(Boolean(result.recipe.engraving),mark!=="none",id);
         assert.equal(Boolean(result.checker),form==="gate",id);
@@ -102,4 +104,13 @@ check("breakwater","posts",26);
 check("toggles",undefined,11);
 check("roll",undefined,2);
 check("tilt",undefined,5);
+// A change of route should replace just the board, even when labels are
+// disabled. Check loose parts in local coordinates, ignoring plate layout.
+for (const family of ["tilt","roll"]) if (PuzzleLab.engines[family].legacy) {
+  const [a,b]=[42,979].map(seed=>PuzzleLab.generate(family,1,1,seed,{},"none"));
+  assert.ok(!a.reusable && !b.reusable);
+  assert.equal(a.recipe.version,2);
+  assert.ok(!bytes(a.parts[0]).equals(bytes(b.parts[0])));
+  for (let i=1;i<a.parts.length;i++) assert.ok(bytes(a.parts[i]).equals(bytes(b.parts[i])));
+}
 console.log(total+" kit builds passed inventory, geometry, underside and lid checks.");

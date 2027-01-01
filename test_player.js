@@ -62,7 +62,7 @@ get("tiltPad").children=Array.from("URDL",edge=>({
 get("views").querySelector=()=>get("try");
 get("preview").addEventListener=(_,fn)=>{buttons.preview.key=fn;};
 for (const id of ["tiltFromStart","tiltFromHere"]) get(id).setAttribute=()=>{};
-const trial=new TiltPlay(player), original=PuzzleLab.generate("tilt"), tilt=PuzzleLab.engines.tilt;
+const trial=new TiltPlay(player), original=PuzzleLab.generate("tilt"), tilt=PuzzleLab.engines.tilt.forLayout(original.layout);
 assert.equal(trial.render(original,"try"),true);
 const frame=player.frame;
 trial.edges[1].onclick();

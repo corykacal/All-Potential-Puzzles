@@ -65,9 +65,11 @@
     } else if (family==="comb") {
       lines.push("BIG PEG TOP LEFT","ABC / DEF / GHI","PLAIN TO UNDERLINED","MAX 4 OFF TRAY");
     } else if (family==="tilt") {
-      lines.push("NOTCH AT TOP","COVER ALL 4 RINGS");
+      if (result.layout.generated) lines.push("START ON CIRCLES","COVER ALL 4 FLAGS");
+      else lines.push("NOTCH AT TOP","COVER ALL 4 RINGS");
     } else if (family==="roll") {
-      lines.push("1 CUT TO 3 CUTS","ROLL OVER BRIDGES","MATCH BOTH FACES");
+      if (result.layout.generated) lines.push("1 UP TO 6 UP","ROLL OVER BRIDGES");
+      else lines.push("1 CUT TO 3 CUTS","ROLL OVER BRIDGES","MATCH BOTH FACES");
     } else if (family==="toggles") {
       lines.push("1 CUT A / 3 CUTS B","A ON TO B ON","IN IS ON / SIX MOVES","KEEP ONE ON");
     } else if (family==="breakwater") {
@@ -77,6 +79,7 @@
       if (!recipe.form) lines.push("LARGE PUCK IS A TEST");
     }
     if (mark==="specs" && family==="roll") {
+      if (result.layout.generated) lines.push("SEED "+seed,result.metric[0]+" ROLLS");
       lines.push("DIE "+params.pitch+" MM");
     } else if (mark==="specs" && shared) {
       lines.push("P"+params.pitch+" G"+params.gap);

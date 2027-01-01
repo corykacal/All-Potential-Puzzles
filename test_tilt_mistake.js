@@ -3,7 +3,10 @@
 "use strict";
 const assert=require("node:assert/strict");
 for (const name of ["geometry","core","tilt-mesh","tilt"]) require("./docs/"+name);
-const {generate,engines:{tilt}}=PuzzleLab;
+// Pin the entire version 1 catalog, including saved links without a layout.
+const tilt=PuzzleLab.engines.tilt.legacy;
+const generate=(family,level,size,seed,p={},mark="none")=>
+  PuzzleLab.generate(family,level,size,seed,p,mark,undefined,true);
 const {rooms,goal}=generate("tilt",1,1,42,{},"none").layout;
 const commands="URDL";
 
