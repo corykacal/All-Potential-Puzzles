@@ -124,4 +124,32 @@ theorem grid_iff (space : 2 ≤ ℓ) (gap : ℓ < upper)
     Fits M H ℓ upper ↔ Ranked M H (levels ℓ upper) :=
   ⟨bins gap rows cols,teeth space gap⟩
 
+/-- With a desired pair and at least one lane, the lower cutoff of two
+ticks is necessary, since each of the two teeth must be positive. -/
+theorem two_ticks (fit : Fits M H ℓ upper) (h : H) {x : I} {y : J} (pair : M x y) :
+    2 ≤ ℓ := by
+  obtain ⟨left,right,pl,pr,yes,_⟩ := fit
+  exact Nat.le_trans (Nat.add_le_add (pl x h) (pr y h)) (yes x y pair h)
+
+/-- Exclusive matching is equivalent to assigning mutually incomparable
+rank vectors. The converse uses the same vector for the partner threshold. -/
+theorem exclusive (space : 2 ≤ ℓ) (gap : ℓ < upper) :
+    Fits (Eq : I → I → Prop) H ℓ upper ↔
+    ∃ code : I → H → Nat,
+      (∀ x h, code x h < levels ℓ upper) ∧
+      (∀ x y, (∀ h, code x h ≤ code y h) → x = y) := by
+  have self : ∀ x : I, ∃ y : I, x = y := fun x => ⟨x,rfl⟩
+  rw [grid_iff space gap self (fun y => ⟨y,rfl⟩)]
+  constructor
+  · intro ranked
+    obtain ⟨row,col,limit,_,tests⟩ := ranked
+    exact ⟨row,limit,fun x y le =>
+      (tests x y).mpr (fun h => Nat.le_trans (le h) ((tests y y).mp rfl h))⟩
+  · intro codes
+    obtain ⟨code,limit,apart⟩ := codes
+    refine ⟨code,code,limit,limit,fun x y => ⟨?_,apart x y⟩⟩
+    intro eq h
+    rw [eq]
+    exact Nat.le_refl _
+
 end CombFit
