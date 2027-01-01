@@ -226,6 +226,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Does the reading count have to grow with the graph? | [Two subdivisions](incidence_limits.md) give a bound depending only on dimension with open tolerance. | [Incidence checks](../lab/test_incidence_limits.py) <!-- claims incidence_limits incidence_single --> |
 | Can we replace hundreds of comparisons with two fixed ones? | [One housing](merger_slots.md) handles both four-station menus at their minimum adjustable counts. | [Graph recovery](../lab/test_merger_slots.py) <!-- claims merger_slots component_slots --> |
 | Do ordinary axis readings suffice for a whole sequence of graph changes? | [Two fixed caps and one dial](axis_graph.md) preserve stations and cycle births through edge additions. | [All 720 orders on four vertices](../lab/test_axis_graph.py) <!-- claims axis_graph --> |
+| Can every pair of motions be connected when loop contraction is undecidable? | [Nineteen readings](loop_space.md) realize arbitrary finite group presentations. | [Experiments](../lab/test_loop_space.py) <!-- claims loop_space loop_word loop_diagram --> |
 
 ## What can we make with changing budgets?
 

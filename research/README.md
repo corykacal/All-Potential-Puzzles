@@ -249,6 +249,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a single switch preserve the whole graph of open links? | [Two permanent readings in the square examples](merger_slots.md) · [Compiler](../lab/merger_slots.py) |
 | How many finite settings survive when trial names disappear? | [Sharp counts plus path bundles](flat_packing.md) · [Checks](../lab/test_flat_packing.py) |
 | Can one dial control all the mergers and cycles of a growing graph? | [Three axis theorem](axis_graph.md) · [Compiler](../lab/axis_graph.py) |
+| Can one fixed 3D puzzle have undecidable loops of successful motions? | [An explicit alphabet](loop_space.md) · [Compiler](../lab/loop_space.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
