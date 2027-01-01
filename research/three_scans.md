@@ -38,6 +38,8 @@ An omitted triangle cannot be nullhomotopic. Otherwise its filling uses only a f
 
 Compare [Barré and Pichot, Theorem 1.1](https://arxiv.org/pdf/2309.14524#page=2) on Sidon sequences and nonpositive curvature, and [Essert, Theorem 5.8](https://arxiv.org/pdf/0908.2713#page=25) on three cyclic generators with power-product relators from perfect difference sets. The use here is an exact recognition test for arbitrary prescribed hits, including incomplete sets and complexes without the link condition. See also the [different role for Sidon tags in shortest words](sidon_words.md).
 
+[Two marked loops with free failures](free_powers.md) strengthen this construction. The empty triangles at assigned misses freely generate, even when the filled set encodes an undecidable language. For a prior encoding with four factors along a square see [Leary, Lemma 15.3](https://arxiv.org/pdf/1512.06609#page=23).
+
 ## Exactly which four lengths work?
 
 Translate by the minimum and divide by the gcd of the positive differences. For **finite** sets of at most four nonnegative lengths, the complete rule is as follows.

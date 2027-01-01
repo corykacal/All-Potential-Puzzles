@@ -118,4 +118,6 @@ Take the finite direct product of the finitely presented hosts, presented by adj
 
 [GraphReadout.lean](../proofs/GraphReadout.lean) treats the pair presentation, order promise and batches of distinct pairs. [ShiftReadout.lean](../proofs/ShiftReadout.lean) treats translation and readout for supplied indices and predicates. Those formal arguments do not establish the arbitrary kernel constructions, computability claims, embedding theorems or geometry.
 
+For [two opposite scans](opposite.md), even in arbitrary groups, three winning corners of a rectangle force the fourth. [Three power scans](free_powers.md) suffice for universality on a sparse encoding of inputs by their lengths, with freely generating failures of infinite order. That changes both the encoding cost and the group behavior.
+
 The universal finite presentation and its geometric housing are existence constructions. The proof gives no practical size estimate, fabricated mechanism or general terminating solver. The first proof only needs an effective Higman embedding. The all-central variant additionally uses the center-preserving embedding theorem.

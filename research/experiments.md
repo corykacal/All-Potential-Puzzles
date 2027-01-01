@@ -302,6 +302,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
 | How much can overlapping flips save? | [Notched Quilt](hand_probe.md) turns the sweep order into a matrix and ties the price of a diagonal to path cover. | [Pose search](../lab/test_hand_probe.py) <!-- claims hand_probe quilt_rank quilt_cover --> |
 | How many scans does dropping a slot cost? | [Three-power identity tests](three_scans.md) distinguish sets without arithmetic progressions. | [Seven-cycle tradeoff](three_scans.md#what-one-fewer-counter-costs) <!-- claims three_scans scan_four scan_seven --> |
+| Can a missed triangle ever cancel another? | [Free generators](free_powers.md) encode all enumerable tests at selected powers of two marks in a torsion-free host. | [Finite checks](free_powers.md#checks-and-precedents) <!-- claims free_powers sparse_powers --> |
 
 ## What can we make with changing budgets?
 

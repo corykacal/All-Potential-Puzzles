@@ -320,6 +320,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can each outcome color achieve its own minimum at once? | [Finite memory prices](delay_colors.md) · [Compiler](../lab/delay_colors.py) |
 | Can two differently hinged sweeps draw any target? | [Notched Quilt](hand_probe.md) · [Solver](../lab/hand_probe.py) |
 | Which counts can three scans accept? | [Missing triangles and seven-cycles](three_scans.md) · [Search](../lab/test_seven_cycles.py) |
+| Can two fixed loops give independent failures of infinite order? | [Power equality](free_powers.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
