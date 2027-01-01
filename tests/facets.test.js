@@ -3,7 +3,8 @@
 "use strict";
 const assert=require("node:assert/strict");
 for (const file of ["docs/geometry","docs/core","docs/three-mf","maker/facets"]) require("../"+file);
-const G=PuzzleGeometry, {generate}=PuzzleLab;
+require("../maker/session");
+const G=PuzzleGeometry, {generate}=KitSession;
 const profiles=["Square","Octagon","12 sides","16 sides"];
 const target="01120133002312230332113210221003"; // A, x first, front to back
 const key=p=>p.map(x=>Math.round(x*1e6)).join();

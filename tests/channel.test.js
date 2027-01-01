@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 require("../docs/geometry.js");
 require("../docs/core.js");
+require("../maker/session");
 require("../maker/channel.js");
 const G = PuzzleGeometry, C = PuzzleLab.engines.channel;
 const near = (x,y) => assert.ok(Math.abs(x-y)<1e-5,x+" versus "+y);
@@ -160,7 +161,7 @@ for (const objective of ["Reach","Every row"]) {
   ]) check(C.construct(g,{objective}));
 }
 for (const links of ["Mixed","Parallel","Loops","Cross"]) for (let i=0;i<3;i++)
-  check(PuzzleLab.generate("channel",i,i,42,{links}));
+  check(KitSession.generate("channel",i,i,42,{links}));
 if (process.argv.includes("--wide")) {
   const rng=PuzzleLab.random(1313);
   for (let i=0;i<100;i++) {

@@ -25,7 +25,7 @@ Return the following properties from build.
 
 Use [PuzzleGeometry](../docs/geometry.js). A mesh has `v` as XYZ millimeter positions and `f` as oriented triples of indices. Build in print orientation. `part(name, mesh, color, center, rotate, invert)` uses unique names, hex colors, assembled bounding-box center, a Z rotation in radians and an optional 180° flip about X before the rotation. Print translation is independent of the preview.
 
-Call `PuzzleLab.generate(family,level,size,seed,params)` to validate parameters and generate the instance. Record the generated recipe, including the layout. When reloading data use a local allowlist of approved engines and regenerate before exporting. Never execute or trust mesh data supplied by a recipe.
+Call `KitSession.generate(family,level,size,seed,params)` to validate parameters and generate the instance. This calls the shared engine without the Workshop's separate finishing options. Register the family in the allowlist in [session.js](session.js). Record the generated recipe, including the layout. Regenerate before exporting. Never execute or trust mesh data supplied by a recipe.
 
 Test default and edge cases under Node using the same scripts and in the local browser. Check topology after translation, horizontal bed limits, plate spacing, solution replay and repeat generation. Check that medium changes preserve the exact rule instance where promised. A mesh validator cannot prove clearance or certify a printer. Record hands-on evidence separately.
 

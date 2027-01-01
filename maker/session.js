@@ -16,6 +16,19 @@
     const params = engine(id).defaults(level, size);
     return {family:id,level,size,seed,params};
   }
+  // Research Kit v1 describes the unmarked parts. Workshop-specific finishing
+  // operations can change their dimensions or the serialized recipe.
+  function finish(r, design) {
+    const plate=PuzzleGeometry.plate(r.parts);
+    check(new Set(plate.map(p=>p.name)).size===plate.length,"Give each part a unique name.");
+    const recipe={version:1,...design,layout:r.layout,units:"mm",
+      parts:plate.map(({name,size,origin})=>({name,size,origin}))};
+    return {...r,plate,recipe};
+  }
+  function generate(id, level=1, size=1, seed=42, overrides={}) {
+    const spec=initial(id,level,size,seed);
+    return make({...spec,params:{...spec.params,...overrides}});
+  }
   function graphInput(graph) {
     const tag=x=>Number.isSafeInteger(x) || (typeof x==="string" && x.length<=32 &&
       !/[\x00-\x1F\x7F]/.test(x) && x.trim().length>0);
@@ -37,10 +50,7 @@
     const r=engine("channel").construct(graphInput(spec.graph),{ball:Number(ball),objective});
     check(r.path!==null,"No solution for this graph. Connect the goal and all required rows.");
     check(r.path.length>0,"The puzzle starts solved. Pick another goal or require every row.");
-    const plate=PuzzleGeometry.plate(r.parts);
-    const recipe={version:1,family:"channel",level:1,size:1,seed:0,params:{ball,objective},
-      graph:r.graph,layout:r.layout,units:"mm",parts:plate.map(({name,size,origin})=>({name,size,origin}))};
-    return {...r,plate,recipe};
+    return finish(r,{family:"channel",level:1,size:1,seed:0,params:{ball,objective},graph:r.graph});
   }
   function make(input) {
     check(object(input), "Choose a puzzle first.");
@@ -54,7 +64,10 @@
     check(Object.keys(params).length===keys.length &&
       keys.every(k=>Object.hasOwn(params,k) && ["number","string"].includes(typeof params[k])),
       "The recipe has missing or unrecognized settings.");
-    return lab.generate(family,level,size,seed,params);
+    // Unmarked v1 exports predate the Workshop's optional engraving field.
+    const result=lab.generate(family,level,size,seed,params,"none");
+    delete result.recipe.mark;
+    return result;
   }
   function recast(result, family) {
     const before=result.recipe;
@@ -105,5 +118,5 @@
     lines.push("", "The recipe restores this design in the same edition. The solution is saved separately.");
     return lines.join("\n")+"\n";
   }
-  globalThis.KitSession = {families,beds,engine,initial,make,recast,serialize,restore,guide,fmt};
+  globalThis.KitSession = {families,beds,engine,initial,generate,make,recast,serialize,restore,guide,fmt};
 })();

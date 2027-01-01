@@ -5,6 +5,7 @@ require("../docs/geometry.js");
 require("../docs/core.js");
 require("../docs/dials.js");
 require("../maker/cards.js");
+require("../maker/session");
 const G=PuzzleGeometry, lab=PuzzleLab, stride=7.2;
 let designs=0, crossings=0, parts=0, minSpare=Infinity;
 
@@ -129,7 +130,7 @@ function checkGeometry(result) {
 }
 
 function test(level,size,seed,options={},expected) {
-  const result=lab.generate("cards",level,size,seed,options);
+  const result=KitSession.generate("cards",level,size,seed,options);
   const dials=lab.engines.dials;
   const other=dials.build({...dials.defaults(level,size),...options},level,seed);
   assert.deepEqual(result.layout,other.layout);

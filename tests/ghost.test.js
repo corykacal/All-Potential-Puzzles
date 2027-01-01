@@ -4,7 +4,8 @@ const assert=require("node:assert/strict");
 require("../docs/geometry.js");
 require("../docs/core.js");
 require("../maker/ghost.js");
-const {generate,engines:{ghost}}=PuzzleLab;
+require("../maker/session");
+const {generate}=KitSession, {ghost}=PuzzleLab.engines;
 
 // Independent replay. Advance the set of possible hidden positions by
 // inspecting each destination hole, without the solver's bit operations.

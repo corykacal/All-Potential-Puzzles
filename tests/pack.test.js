@@ -3,8 +3,9 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const {crc32} = require("node:zlib");
-const families = ["blocks","breakwater","dials","ferry","sliders"];
-for (const name of ["geometry","core","three-mf",...families]) require("../docs/"+name+".js");
+for (const name of ["geometry","core","three-mf","dials"]) require("../docs/"+name+".js");
+for (const name of ["session","aspect","cards","channel","facets","ghost"]) require("../maker/"+name+".js");
+const families=KitSession.families;
 require("../maker/pack.js");
 const {arrange,bundle} = KitFiles;
 const G = PuzzleGeometry;
@@ -87,9 +88,9 @@ function checkSTL(data,p) {
 }
 
 for (const family of families) test("full export of "+family,()=>{
-  const result = PuzzleLab.generate(family);
+  const result = KitSession.generate(family);
   const before = JSON.stringify(result.parts);
-  const bed = 135, plates = arrange(result,bed);
+  const bed = 220, plates = arrange(result,bed);
   checkPlates(result,plates,bed);
   const recipe = JSON.stringify(result.recipe), guide = "Fit check · 3 mm\n"+result.print;
   const bytes = bundle(result,plates,recipe,guide);
