@@ -269,6 +269,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What has to be tight at optimal precision? | [Shared comparison](universal_axes.md#a-sharp-precision-cost-for-one-shared-comparison) · [Lean](../proofs/SharedPrecision.lean) |
 | What does Lean verify about the tower bound? | [Global product](../proofs/TowerProduct.lean) · [Assumptions](word_resources.md#short-segments-and-equality) |
 | How many keys let every railway signal travel its minimum? | [Night Line](hand_trial.md) · [Solver](../lab/hand_trial.py) |
+| Can a single height meter produce holes of arbitrary dimension? | [Annular rooms](roof_gates.md) · [Constructor](../lab/roof_gates.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

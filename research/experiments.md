@@ -244,6 +244,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How rigid is a shared comparison? | [Optimal precision](universal_axes.md#a-sharp-precision-cost-for-one-shared-comparison) forces both extreme charges and the cap. | [Lean](../proofs/SharedPrecision.lean) <!-- claims precision_lean --> |
 | What makes the pair and triple codes optimal? | [Equality and stability](word_resources.md#short-segments-and-equality) follow from local energy certificates. | [Lean](../proofs/TowerProduct.lean) <!-- claims tower_product --> |
 | How many keys does a continuous track need? | [Night Line](hand_trial.md) changes from exponential to quadratic travel for the last signal. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
+| What happens beyond near-minimum travel? | [One meter](roof_gates.md) realizes filtered integer grids and arbitrarily high homotopy groups. | [Geometry tests](../lab/test_roof_gates.py) <!-- claims roof_grid roof_spheres roof_cube --> |
 
 ## What can we make with changing budgets?
 
