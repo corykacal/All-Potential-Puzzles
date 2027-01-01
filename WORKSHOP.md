@@ -153,11 +153,10 @@ node test_comb.js
 node --test --test-concurrency=1 "test_*.js"
 ```
 
-To reproduce the icon sheets, run these commands from the repository root with Node and Blender 5.2 on your path. The [puzzle render](art/render_workshop_icons.py) reads [workshop solids](art/icon_models.js) in memory. The [toolbar render](art/toolbar_icons.py) models the controls with the same materials and lighting.
+Give a new puzzle its icon and its card with one command. It renders the same solids that the Workshop exports. [Workshop style](WORKSHOP_STYLE.md#render-pictures-from-the-parts) explains the setup and the other pictures.
 
 ```sh
-blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
-blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/toolbar_icons.py
+python art/render_workshop_icons.py --model comb
 ```
 
 GitHub Pages serves the contents of `docs/` from the root of `gh-pages`. Publish the tested tree after changing `docs/` on `main`. Keep generated puzzle files out of the site.

@@ -27,25 +27,35 @@ Scatter the pieces and put the screen away. On a board with its own route, a pla
 
 Make a mark look different from a moving part. Check that a loose piece can sit on it, slide or roll across it and reveal it again. Show the bare marks in the guide when pieces hide them in the preview. If a player has to memorize arbitrary numbers or copy four coordinates for a board with permanent endpoints, revisit the design.
 
-## Use the desktop style sparingly
+## Match the house style
 
-Match the [masthead](docs/workshop-header.png) and reuse [workshop.css](docs/workshop.css). Reserve cobalt for title bars, selections and primary actions. Use silver bevels for controls, recessed surfaces for readouts and a restrained checkerboard behind the model. Keep gold display lettering in the artwork. Set instructions in plain, high-contrast type and use monospace for measurements and step counts.
+![The All Potential Puzzles masthead. A late-90s window with gold lettering, a chrome-blue Relay and a copper ring over a tiled floor](art/all-potential-puzzles.png)
+
+This [masthead](art/all-potential-puzzles.png) sets the look for the readme, the website and every picture. It is a late-90s desktop with a silver window, a navy title bar, a dithered blue sky, a tiled floor, gold serif lettering and polished metal parts.
+
+- **Blue metal is the frame. Gold is what moves.** Ice, sky blue, orange and silver tell the remaining parts apart. Keep red, green and purple out of new artwork.
+- **One art pixel covers 2 × 2 screen pixels.** Draw at half size, dither to the masthead's palette, then double. Never stretch pixel art to a size between whole steps.
+- **The website is the same desktop.** Reuse the windows, bevels and tabs in [workshop.css](docs/workshop.css). Navy marks title bars and selections. Gold marks the one main action in a window. Readouts sit in recessed wells.
+- **Pixel lettering is for titles and large numbers.** Set instructions in plain, high-contrast type at 13 px or more.
+- **Engines keep their own part colors.** [viewer.js](docs/viewer.js) shows them as metals through its `metals` table and [diagram-style.js](docs/diagram-style.js) paints the flat diagrams and the PDF to match. Add a new part color to that table. Exported files keep the original colors.
 
 Use native buttons, labels, selects and ranges. Give icon-only tools an accessible name. Keep keyboard focus visible and selected states apparent through text or shape as well as color. Check Tab order, Enter or Space activation and arrow keys on the timeline. Aim for 40–44 px touch targets where space permits. Keep adjacent tools distinct, allow long captions to wrap and preserve room to scroll beside the canvas.
 
-## Render icons from the parts
+## Render pictures from the parts
 
-[icon_models.js](art/icon_models.js) passes assembled workshop meshes to [Blender](art/render_workshop_icons.py) in memory. Choose a pose that reveals the defining feature. Adjust the camera, lacquer and small bevels for readability at 30–42 px. Keep the printable dimensions and part relationships intact. The [toolbar](art/toolbar_icons.py) uses modeled symbols under the same lights.
+[icon_models.js](art/icon_models.js) passes assembled workshop meshes to [Blender](art/render_workshop_icons.py) in memory, so an icon always shows the real parts. A new family needs no setup. It gets the default pose and its own part colors. Choose another pose in `ANGLES` or `poses` if the default hides the defining feature, and check that it reads at 48 px. Keep the printable dimensions and part relationships intact.
 
-Run only the command for the changed asset, from the repository root with Node and Blender 5.2 on PATH. Each command overwrites its final PNG.
+Run these from the repository root with Node on PATH. Use Blender 5.2, or `pip install bpy` and plain Python as shown. Each command overwrites only the pictures you name.
 
 ```sh
-blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py -- --model posts
-blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py -- --sheet-only
-blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/toolbar_icons.py
+python art/render_workshop_icons.py --model comb
+python art/render_pictures.py relay banner
+python art/make_desktop.py
 ```
 
-The first command renders `docs/posts.png`. Substitute `comb`, `toggles`, `roll`, `tilt`, `blackout`, `loop` or `quilt` for the other standalone icons. Keep the puzzle sheet in the same order as `ANGLES` and the CSS sprite positions. The 5 × 3 toolbar uses row-major order. Omitting `--sheet-only` on a puzzle sheet render also replaces the favicon.
+The first writes `docs/icons/comb.png` for the website and `art/puzzles/comb.png` for the readme. Add one `[data-icon=comb]` line for the icon beside the others in [workshop.css](docs/workshop.css). Without it the puzzle shows the cube. The second makes the readme's animation, its Workshop banner, the website heading, the link preview and the pictures in the research notes. The third makes the wallpaper, the cube, the page icon and the pixel font. Everything shares [style.py](art/style.py) for the palette, windows and lettering and [studio.py](art/studio.py) for the metals, lights and camera.
+
+With Blender installed, put `blender -b --factory-startup -noaudio --python-exit-code 1 --python` in place of `python` and ` -- ` before the options.
 
 ## Show a physical solution
 
@@ -59,7 +69,7 @@ Draw the actual puzzle they chose. Pair the starting view with its goal or one u
 
 ## Review before publishing
 
-- Inspect screenshots at 320 and 390 px, a tablet width and a desktop width. Check the longest names, expanded controls, error states and selected icons for clipping. Keep captures in memory or remove temporary copies after review.
+- Inspect screenshots at 320 and 390 px, a tablet width and a desktop width. Check the longest names, expanded controls, error states and selected icons for clipping. Title bars clip rather than wrap. Keep captures in memory or remove temporary copies after review.
 - Compare start, win, a mid-move pose and the print plate. Identify what each printed part does during play. Try Play, Pause, Previous, Next, scrubbing, orbit, zoom and reset. Check the last step against the stated win.
 - For reusable kits, inspect the [challenge PDF](docs/challenge-pdf.js) at actual size and in grayscale. Keep a single US Letter page with selectable text, quiet margins, a navy heading and aligned Start and Win panels. Match diagram orientation to the tray. Leave out solutions. Check the densest board, longest settings and footer for overlap.
 - Run `node test_player.js` and `node test_pdf.js`. Report digital checks and physical trials separately.
