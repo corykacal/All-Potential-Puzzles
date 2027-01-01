@@ -8,6 +8,8 @@ This is about higher-order motion planning. It gives no hardness result for find
 
 ## A realization with nineteen readings
 
+The [grouped construction](universal_axes.md#what-six-fewer-readings-cost) reduces this upper bound to **thirteen** while retaining the generators, relations, stage labels and loops below. It trades away meter precision. The default compiler keeps the nineteen-reading version.
+
 Take any finite group presentation with $g$ generators, $l$ nonempty defining words and $s$ total letter occurrences in those words. The group itself can be infinite. There is a rational polyhedral housing with a point or a fixed-orientation translating solid, with
 $$
 N=1+11g+l+156s
@@ -53,6 +55,8 @@ Fix once and for all a finite presentation with undecidable word problem. This i
 
 This argument concerns a fixed finite but potentially large device. It is an existence theorem. We have not implemented an explicit Novikov–Boone presentation as hardware. The [two-record obstruction](complexity.md#two-independent-cancellation-records) in this repository instead evaluates free cancellation records while choosing a winning play. Here the obstruction is in the actual topology of all affordable continuous motions with no external word checker.
 
+[Ordinary fit under geometric errors](stable_audit.md#decoding-without-trusting-the-walls) preserves this test by a retraction even when the perturbed housing introduces additional features. The hypotheses and bounds on both solids are essential.
+
 ## Programming changes in the group
 
 Over finitely many tuple grades with $r$ coordinates, take a commuting diagram of finitely presented groups and explicit homomorphisms specified by generator images. Make separate copies of all the generators and relations of each object. Give each its object's birth grade. For each cover $g<h$ and source generator $x$, add a relator
@@ -62,6 +66,8 @@ $$
 at grade $h$. Its word means the inverse of the whole supplied image word after the single source generator. The construction assumes the specification consists of valid maps that commute in the given groups. It does not decide that condition in general.
 
 At query $b$, every earlier generator is identified with its image at $b$ by following covers. The maps to the group at $b$ satisfy every relator by commutativity. The inclusion of the copy at $b$ is their inverse. These comparisons commute under all increases and use the same marked base trial. Grading each new disk at its defining word's grade gives a filtered complex. Give each chain stage the birth of its largest face and use [one further row per grade coordinate](incidence_limits.md#the-graded-construction). At most $19+r$ readings suffice. Neither the number of objects nor the size of their groups occurs in this bound.
+
+The grouped improvement also works before appending the grade rows, giving at most $13+r$ readings. [Four fixed settings](diagram_cost.md#four-settings-and-one-input-word) already make the minimum adjustable count undecidable if the group maps are the required observation.
 
 ## Reproduction and limits
 

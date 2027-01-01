@@ -262,6 +262,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When do all small tests miss the true number of controls? | [Four-outcome diagrams](arrow_puzzle.md) · [Tests](../lab/test_arrow_puzzle.py) |
 | Can changing just two seams require a long detour? | [One Necklace](weave_puzzle.md) · [Optimal moves](../lab/weave_puzzle.py) |
 | What topologies can exactly two additive tests produce? | [Classification](two_rows.md) · [Constructor and counts](../lab/two_rows.py) |
+| Can one travel limit beat many weighted tests? | [Universal axes](universal_axes.md) · [Checks](../lab/test_universal_axes.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

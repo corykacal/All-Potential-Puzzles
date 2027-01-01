@@ -239,6 +239,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How large can the cost hidden by local checks be? | [Four outcomes](arrow_puzzle.md#four-outcomes-can-hide-the-entire-gap) suffice to hide an unbounded gap even with integral homology. | [Tests](../lab/test_arrow_puzzle.py) <!-- claims arrow_puzzle arrow_twins --> |
 | Can a correct one-loop finish be unreachable? | [One Necklace](weave_puzzle.md) gives a ten-move challenge and a blocked twin. | [Checks](../lab/test_weave_puzzle.py) <!-- claims weave_puzzle weave_price weave_hard --> |
 | Can two additive comparisons produce torsion? | [The two-row theorem](two_rows.md) classifies the spaces and gives compatible integral cycle bases. | [Tests](../lab/test_two_rows.py) <!-- claims two_rows two_betti --> |
+| Can a single height reading realize the twelve-torus? | [One meter](universal_axes.md) works where six additive tests fail, and 13 readings suffice in dimension two. | [Tests](../lab/test_universal_axes.py) <!-- claims height_fibers cup_rows aspherical_rows grouped_rows --> |
 
 ## What can we make with changing budgets?
 

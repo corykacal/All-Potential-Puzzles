@@ -14,15 +14,20 @@ else:
     from filtration import compile_board, chains, faces, parse, square, turns
 
 
-def limits(h):
-    return max(1, 2*h*comb(h, 2))
+def limits(h, *, grouped=False):
+    """Number of support rows for a complex with h colors and largest face size h."""
+    return max(1, 2*h*(h-1 if grouped else comb(h, 2)))
+
+
+def _height(nodes, colors):
+    if not nodes or any(not s or len(set(colors[v] for v in s)) != len(s) for s in nodes):
+        raise ValueError('Use at least one simplex and distinct colors on each simplex')
+    return max(map(len, nodes))
 
 
 def colored_rows(nodes, colors):
     """Nodes are all nonempty faces of a complex colored injectively on each face."""
-    if not nodes or any(not s or len(set(colors[v] for v in s)) != len(s) for s in nodes):
-        raise ValueError('Use at least one simplex and distinct colors on each simplex')
-    h = max(map(len, nodes))
+    h = _height(nodes, colors)
     if h == 1:
         return [{i: 1 for i in range(len(nodes))}]
     labels = sorted(set(v for s in nodes for v in s))
@@ -44,6 +49,51 @@ def colored_rows(nodes, colors):
                     a = x + (1 if reverse else 2*size+3)
                     row[i] = F(a if len(s) == p else den-a, den)
                 rows.append(row)
+    return rows
+
+
+def grouped_rows(nodes, colors, *, group_size=None):
+    """Compare each lower rank to blocks of higher ranks, all at once by default.
+
+    Scores can grow exponentially in the number of labels of a single color.
+    See research/universal_axes.md for the row count and precision tradeoff.
+    """
+    h = _height(nodes, colors)
+    if group_size is None:
+        group_size = max(1, h-1)
+    if type(group_size) is not int or group_size < 1:
+        raise ValueError('Expected a positive integer group size')
+    if h == 1:
+        return [{i: 1 for i in range(len(nodes))}]
+    palettes = {}
+    for v in sorted({v for s in nodes for v in s}):
+        palettes.setdefault(colors[v], []).append(v)
+    rows = []
+    for color in sorted(palettes):
+        palette = palettes[color]
+        for reverse, order in enumerate((palette, palette[::-1])):
+            code = {v: j for j, v in enumerate(order, 1)}
+            # A face has at most one label of this color. Absence gives zero.
+            values = [sum(code.get(v, 0) for v in s) for s in nodes]
+            for p in range(1, h):
+                for start in range(p+1, h+1, group_size):
+                    width = min(h+1-start, group_size)
+                    scores = [1]
+                    for _ in palette:
+                        scores.append(width*scores[-1]+1)
+                    scores.reverse()
+                    den = 2*width*scores[0]+1
+                    if p == h-1 and reverse:
+                        # Ensure two top-rank vertices alone exceed the cap.
+                        scores = [s+scores[0] for s in scores]
+                    row = {}
+                    for i, s in enumerate(nodes):
+                        score = scores[values[i]]
+                        if len(s) == p:
+                            row[i] = F(den-width*score, den)
+                        elif start <= len(s) < start+width:
+                            row[i] = F(score, den)
+                    rows.append(row)
     return rows
 
 
@@ -126,8 +176,8 @@ def stabilize(model, budgets):
     return stable, costs, radius
 
 
-def static(facets):
-    """A single complex from its maximal faces. No grade readings."""
+def static(facets, *, grouped=False):
+    """One complex from its maximal faces. Group higher ranks to save readings."""
     base = sorted(faces(facets), key=lambda s: (len(s), s))
     if not base:
         model = Solid(1, ((0,),))
@@ -136,7 +186,8 @@ def static(facets):
              'allowed_pairs': [(i, j) for i, j in combinations(range(len(base)), 2)
                                if set(base[i]) < set(base[j])]}
     labels = tuple(chains(board, (0,)))
-    rows = colored_rows(labels, list(map(len, base)))
+    make_rows = grouped_rows if grouped else colored_rows
+    rows = make_rows(labels, list(map(len, base)))
     model = Solid(len(labels), tuple(rows))
     return model, model.limits([1]*len(rows)), labels
 

@@ -77,8 +77,8 @@ class Experiment:
         return self.model.canonical(u, clearance)
 
 
-def realize(births, relations, queries):
-    """One marked loop per generator. Supply tuple grades and a nonempty query list."""
+def realize(births, relations, queries, *, grouped=False):
+    """One marked loop per generator. Grouping saves readings at finer precision."""
     births = tuple(map(tuple, births))
     relations = [(tuple(g), tuple(w)) for g, w in relations]
     queries = tuple(dict.fromkeys(map(tuple, queries)))
@@ -90,7 +90,7 @@ def realize(births, relations, queries):
         raise ValueError('All grades must have the same number of nonnegative coordinates')
     grades = attach(births, relations, (0,)*r)
     base = sorted(grades, key=lambda s: (len(s), s))
-    board, costs, nodes = static(base)
+    board, costs, nodes = static(base, grouped=grouped)
     if r:
         stamps = [grades[base[s[-1]]] for s in nodes]
         board, budgets = with_grades(board.groups, stamps, all_levels, max(map(len, base)))
@@ -109,10 +109,11 @@ def realize(births, relations, queries):
     return Experiment(len(births), grades, stable, {g: limits[g] for g in queries}, radius, paths)
 
 
-def presentation(count, relators):
+def presentation(count, relators, *, grouped=False):
+    """Ungraded experiment with optional grouping of higher ranks."""
     if type(count) is not int or count < 0:
         raise ValueError('Use a nonnegative generator count')
-    return realize([()]*count, [((), w) for w in relators], [()])
+    return realize([()]*count, [((), w) for w in relators], [()], grouped=grouped)
 
 
 if __name__ == '__main__':
@@ -120,8 +121,10 @@ if __name__ == '__main__':
     parser.add_argument('generators', type=int)
     parser.add_argument('--relation', nargs='+', type=int, action='append', default=[])
     parser.add_argument('--word', nargs='*', type=int, default=[])
+    parser.add_argument('--grouped', action='store_true',
+                        help='combine incidence tests at the cost of finer travel limits')
     args = parser.parse_args()
-    kit = presentation(args.generators, args.relation)
+    kit = presentation(args.generators, args.relation, grouped=args.grouped)
     print('stages', kit.model.n, 'readings', len(kit.radius), 'error below', min(kit.radius))
     print('loop legs', len(kit.loop(args.word))-1)
     print('stages along loop', *kit.loop(args.word))
