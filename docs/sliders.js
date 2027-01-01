@@ -104,6 +104,26 @@
     bars.forEach((bar,i)=>cells(side,bar,positions[i]).forEach(j=>grid[j]=label(i)));
     return G.range(side).map(r=>grid.slice(r*side,(r+1)*side).join("")).join("\n");
   }
+  function markedTray(n,p,row,floor,rim) {
+    const span=n*p, wall=2.6, cut=1.2;
+    const middle=(n/2-row-0.5)*p;
+    const marks=[middle-p*0.28,middle,middle+p*0.28];
+    // The last side of each CCW ring runs up the right edge. Match the
+    // subdivisions on the inside and outside so the three grooves span the lip.
+    function ring(offset) {
+      const width=span+2*offset;
+      const edge=G.rectangle(width,width,0.25+offset);
+      for (const y of marks) edge.push([width/2,y-cut],[width/2,y],[width/2,y+cut]);
+      return edge;
+    }
+    const outer=ring(wall),inner=ring(0),top=floor+rim;
+    const mesh=G.loft([outer,0],[outer,top],[inner,top],[inner,floor]);
+    // Lower only crest vertices. Even the shortest rim retains 1.8 mm of wall.
+    for (const v of mesh.v)
+      if (v[0]>=span/2 && v[2]>floor && marks.some(y=>Math.abs(v[1]-y)<1e-6))
+        v[2]-=cut;
+    return mesh;
+  }
   function piece(length,p,gap,h,target) {
     const w=length*p-gap,d=p-gap;
     const base=G.rectangle(w,d,1.5), top=G.rectangle(w-1.2,d-1.2,0.9);
@@ -125,8 +145,8 @@
     build(params,level,seed) {
       const {side:n,pitch:p,gap,depth:h,floor}=params;
       const {bars,start,path}=select(params,level,seed);
-      const rim=h-2;
-      const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
+      const rim=h-2, row=bars[0][1];
+      const parts=[G.part("Tray",markedTray(n,p,row,floor,rim),dark,[0,0,(floor+rim)/2])];
       bars.forEach(([axis,lane,length],i)=>{
         const mid=start[i]+length/2, vertical=axis==="y";
         const x=vertical?lane+0.5:mid, y=vertical?mid:lane+0.5;
@@ -134,12 +154,14 @@
           i?colors[1+(i-1)%(colors.length-1)]:colors[0],
           [(x-n/2)*p,(n/2-y)*p,floor+(h+(i?0:2))/2],vertical?Math.PI/2:0));
       });
+      const from="row "+(row+1)+", columns "+(start[0]+1)+" and "+(start[0]+2);
+      const to="row "+(row+1)+", columns "+(n-1)+" and "+n;
       return {parts,layout:{side:n,bars:bars.map(b=>b.slice()),start:start.slice()},path:path.map(a=>a.slice()),
         metric:[path.length,"slides"],secondary:[bars.length,"bars"],
-        rules:"Set up the bars as shown. Move A, the bar with a raised grip, to the right wall. Only A’s position matters at the finish. Slide one bar by one square along its length each turn. Keep every bar flat in its lane. No lifting or rotating.",
+        rules:"Turn the tray so the three notches are on the right. Count from 1 at the top left. Place A, the bar with a raised grip, in "+from+". Match the other bars to Start, one bar per letter. Slide one bar one square along its length each turn. No lifting, turning or changing lanes. Win when A reaches the three notches in "+to+". Keep A inside the tray. Other bars may finish anywhere.",
         diagrams:[diagram(n,bars,start),diagram(n,[bars[0]],[n-2])],
-        print:"Print flat with the grip facing up. Each bar is two or three cell widths long, minus the gap. The tray walls keep bars inside. Follow the grid and lane rules by hand.",
-        solution:path.map(pair=>pair.join(" ")).join(", ")+"."
+        print:"Print the tray open side up and the bars flat with A’s grip up. Keep all parts at 100% scale. The three V-notches mark the finish. Each square is "+p+" mm wide. The bars span two or three squares minus a "+gap+" mm gap. Use the diagram to align them by hand.",
+        solution:"Start A in "+from+". Each slide is "+p+" mm.\n\n"+path.map(pair=>pair.join(" ")).join(", ")+".\n\nFinish A at the three notches in "+to+"."
       };
     }
   };
