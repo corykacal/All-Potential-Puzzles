@@ -12,6 +12,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'OrbitForce': ('overlap_identity', 'dist_zero', 'push_mass', 'push_nonneg', 'push_dist',
+                   'port_change', 'score_change', 'test_change', 'Reward.change', 'difference',
+                   'margin', 'forced', 'clamp', 'clamp_active'),
     'Docking': ('criterion', 'countProduct', 'countSum'),
     'StationMemory': ('matchingMinimum', 'guessMinimum', 'deterministicMinimum'),
     'DockRank': ('rectangle', 'marked_bound', 'sharp', 'five_three', 'selected_only'),

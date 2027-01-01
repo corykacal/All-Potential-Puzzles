@@ -106,8 +106,9 @@ Run the following commands from the root with Python 3.10 or newer. Each prints 
 | [Can several meters share one layout?](joint_rails.md) | `python -B lab/test_joint_rails.py` | Five checks, including the two opposite corners. |
 | [Can one dial reveal both budgets?](meter_probes.md) | `python -B lab/meter_probes.py 32` | Thirteen readings recover (69, 5) and (7, 7). |
 
-The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.md#evidence) and [two-opening inverse](rail_pairs.md#what-lean-checks) explain exactly where the formal checks end. The network deformation, tilted walls and general inverse results use mathematical proofs. A remaining question is whether exact equivalence for all named returns is decidable from two explicit rational polygonal gates. The [query obstruction](long_returns.md#a-sharp-bound-when-the-tilt-is-known) only rules out a procedure with access to trial costs alone.
+The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.md#evidence) and [two-opening inverse](rail_pairs.md#what-lean-checks) explain exactly where the formal checks end. The network deformation, tilted walls and general inverse results use mathematical proofs. For explicit rational polytopes, the [translated opening reduction](orbit_gate.md) gives an undecidability result for all routes. See [its Lean scope](orbit_gate.md#what-lean-checks). The two-slider polygon case remains open here.
 | Can a single meter force half steps at an integral gate? | [Offset](half_detent.md) requires 10 with continuous sliders and 11 with whole detents. The ratio can grow arbitrarily with more handles and visits. | [Grid and LP checks](../lab/test_half_detent.py) <!-- claims half_detent detent_gap --> |
+| Is there a computable test length for explicit rational polytopes? | [Five simplex openings](orbit_gate.md) already encode a strict acceptance test. Equality on all routes is undecidable even for anonymous counts at integer budgets. | [Independent LP](../lab/test_orbit_gate.py) · [Lean scope](orbit_gate.md#what-lean-checks) <!-- claims orbit_gate orbit_integer orbit_force orbit_check --> |
 
 ## What can we make with changing budgets?
 
@@ -152,6 +153,6 @@ python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for 100 named conclusions in thirteen modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 114 named conclusions in fourteen modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.
