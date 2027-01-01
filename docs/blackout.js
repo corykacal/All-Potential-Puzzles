@@ -109,14 +109,15 @@
       const stack=steps.at(-1).parts.slice(),index=i+1;
       stack[index]={...parts[index],rotate:angle(k),invert:k>=4};
       light&=cards[index][k];
-      const count=holes(grid(light,layout.masks[0].length));
+      const through=grid(light,layout.masks[0].length),count=holes(through);
       const act=[k>=4?"flip it top to bottom":"",
         ["","turn left a quarter turn","turn it halfway","turn right a quarter turn"][k%4]].filter(Boolean);
       const label=holes(layout.masks[index])+" holes";
       const instruction=act.length?act.join(", then "):"keep it as shown";
       const caption="Plate with "+label+" — "+instruction+" and lower it into the tray. "+
         (count?count+(count===1?" opening remains.":" openings remain."):"No light gets through. You win!");
-      steps.push({parts:stack,caption,duration:1750,open:count});
+      steps.push({parts:stack,caption,duration:1750,open:count,through,
+        layer:grid(cards[index][k],layout.masks[0].length)});
     });
     return steps;
   }

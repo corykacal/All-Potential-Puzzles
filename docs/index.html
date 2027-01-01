@@ -39,6 +39,8 @@
   <script defer src="comb.js"></script>
   <script defer src="toggles.js"></script>
   <script defer src="roll.js"></script>
+  <script defer src="blackout-mesh.js"></script>
+  <script defer src="blackout.js"></script>
   <script defer src="play-steps.js"></script>
   <script defer src="challenge-pdf.js"></script>
   <script defer src="three-mf.js"></script>
@@ -96,6 +98,10 @@
           <input id="timeline" type="range" min="0" max="1" step="1" value="0" aria-label="Solution step">
         </div>
         <p id="instruction" aria-live="polite"></p>
+        <div id="lightCheck" hidden>
+          <figure><canvas width="180" height="180"></canvas><figcaption>Plate facing up</figcaption></figure>
+          <figure><canvas width="180" height="180"></canvas><figcaption>Light after this step</figcaption></figure>
+        </div>
         <details id="handoffs" hidden>
           <summary>Try all 9 peg pairs</summary>
           <p>Pick the two pegs that point inward after turn 3. A is the far row, B is the near row. Count from the left. Each pair has four solutions.</p>

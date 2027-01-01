@@ -43,6 +43,8 @@ function verifyOffsets(data) {
 }
 async function check(family,form,overrides,level=1) {
   const r=PuzzleLab.generate(family,level,1,42,overrides,"none",form);
+  if (family==="blackout") for (const key of ["path","walkthrough"])
+    Object.defineProperty(r,key,{get(){throw Error("Blackout example read the solution");}});
   const diagrams=diagramsFor(r);
   r.solution="Spoiler";
   const bytes=await challengePDF(r,{diagrams,hardware:"Kit (A)",challenge:"Keep these pieces for your next challenge."});
@@ -83,7 +85,37 @@ async function check(family,form,overrides,level=1) {
       assert.equal(grid.join(""),state);
     }
   }
-  if (family==="roll") {
+  if (family==="blackout") {
+    const {side:n}=r.recipe.params;
+    const boards=diagrams.querySelectorAll("svg");
+    assert.equal(boards.length,2);
+    assert.match(boards[0].caption,/^Start .*tray/);
+    assert.match(boards[1].caption,/^Win .*straight path/);
+    await assert.rejects(challengePDF(r),/sightline diagrams/);
+    const drawings=data.split("\nq ").slice(1).map(s=>s.split("\nQ\n")[0]);
+    assert.equal(drawings.length,2);
+    // Each plate is a filled square followed by smaller white squares.
+    // Recover their grid positions from the PDF rather than the source SVG.
+    const masks=[];
+    let plate;
+    for (const row of drawings[0].matchAll(/^([-.\d]+) ([-.\d]+) ([.\d]+) ([.\d]+) re$/gm)) {
+      const [x,y,w,h]=row.slice(1).map(Number);
+      assert.equal(w,h);
+      if (w>1) {plate={x,y,pitch:w/(n+1)};continue;}
+      if (!plate.mask) {
+        plate.mask=Array(n*n).fill("0");
+        masks.push(plate.mask);
+      }
+      const col=Math.round((x+w/2-plate.x)/plate.pitch)-1;
+      const line=Math.round((y+h/2-plate.y)/plate.pitch)-1;
+      assert.ok(col>=0 && col<n && line>=0 && line<n);
+      plate.mask[line*n+col]="1";
+    }
+    assert.deepEqual(masks.map(cells=>cells.join("")),r.layout.masks);
+    const labels=Array.from(drawings[0].matchAll(/\((\d+)\) Tj ET/g),m=>Number(m[1]));
+    assert.deepEqual(labels,r.layout.masks.slice(1).map(mask=>mask.split("1").length-1));
+    assert.match(drawings[1],/\(Open\)[^]*\(Blocked\)/);
+  } else if (family==="roll") {
     const boards=diagrams.querySelectorAll("svg");
     assert.equal(boards.length,2);
     const drawings=data.split("\nq ").slice(1).map(x=>x.split("\nQ\n")[0]);
@@ -157,6 +189,7 @@ function rollPoses() {
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
   jobs.push(["breakwater","posts",{mode:"Moving dot"}]);
+  for (const [side,count] of [[5,3],[6,4],[8,5]]) jobs.push(["blackout",undefined,{side,count}]);
   for (const [family,form,params] of jobs)
     for (const level of [0,1,2,3]) await check(family,form,params,level);
   await pictures();

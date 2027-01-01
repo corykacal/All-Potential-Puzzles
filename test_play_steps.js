@@ -54,6 +54,7 @@ assert.match(check("blocks",undefined,{assembly:"Custom box",width:5,depth:4,hei
 assert.match(check("dials"),/notches.*cap.*wide end up.*past every rim/);
 assert.match(check("comb"),/plain letters up.*at most four.*underlined letters/);
 assert.match(check("roll"),/single notch.*bridge.*roll back.*three notches.*on top.*facing you/);
+assert.match(check("blackout"),/3 loose plates.*flip.*straight through.*no hole/i);
 assert.match(check("relay"),/outer two rails.*facing the center.*whole ring is free/);
 assert.match(check("relay",undefined,{},"name"),/reset map.*at the dot/);
 assert.deepEqual(covered,new Set(Object.keys(PuzzleLab.engines)));

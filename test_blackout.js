@@ -236,6 +236,13 @@ function checkMotion(result,{masks,n,p,t}) {
   }
   const expected=result.layout.masks.map((mask,i)=>poses(mask)[i?result.path[i-1]:0]);
   assert.deepEqual(finish,expected);
+  for (let i=1;i<finish.length;i++) {
+    const frame=walkthrough[i];
+    const open=G.range(n*n).map(j=>finish.slice(0,i+1).every(mask=>mask[j]==="1")?"1":"0").join("");
+    assert.equal(frame.layer,finish[i]);
+    assert.equal(frame.through,open);
+    assert.equal(frame.open,open.split("1").length-1);
+  }
   let light=G.range(n*n);
   for (const [i,mask] of finish.entries()) {
     light=light.filter(j=>mask[j]==="1");

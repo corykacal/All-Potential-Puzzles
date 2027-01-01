@@ -32,6 +32,7 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    blackout:"Set the grid, layer count and number of winning alignments. Each loose plate has eight orientations.",
     roll:"Choose an exact shortest distance. The die and track stay the same. A new seed changes the starting or winning faces.",
     relay:"Free the split ring. Expert and seed 42 recreate Relay. For Switchback choose 3 rails, 4 sectors, 9 crossings and rank 1.",
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
@@ -209,6 +210,10 @@
   group("level",v=>{
     level=Number(v);
     const print=read("printFields");
+    if (family==="blackout" && expert) {
+      const {side,count}=read("fields");
+      Object.assign(print,{side,count});
+    }
     fields(print);schedule(30);
   });
   $("pieceCount").onclick=()=>{
@@ -231,7 +236,7 @@
     view=v;
     refresh(); viewer.reset();
     if (view==="reassemble" && family==="dials") viewer.pitch=.27;
-    if (view==="label") viewer.top();
+    if (view==="label" || family==="blackout" && view==="win") viewer.top();
     render();
   }
   group("views",changeView);
@@ -319,6 +324,7 @@
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
     $("handoffs").hidden=view!=="solve" || !pairs.length;
+    $("lightCheck").hidden=true;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
@@ -339,7 +345,8 @@
     if (view==="fit") { checkFit(); return; }
     const meshes=view==="plate"?selection():
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
-      view==="exploded"?(family==="blocks" || family==="relay"?explodeAssembly(result):result.parts.map(exploded)):
+      view==="exploded"?(family==="blocks" || family==="relay"?explodeAssembly(result):
+        family==="blackout"?result.walkthrough.at(-1).parts.map(exploded):result.parts.map(exploded)):
       frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);
   }
@@ -371,6 +378,7 @@
     const shared=isTransfer() || r.reusable || form==="posts" ||
       (ferry && (form==="corners"?p.side===6 && p.count===20:p.kit!=="Generated"));
     const challenge=isTransfer()?"One kit plays all three rules. Change the sheet to switch rules.":
+      family==="blackout"?"Each new pattern needs its matching tray and plates. Keep the set together.":
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
       family==="comb"?"Reuse the tray. A new pattern needs all nine matching tiles.":
       family==="dials"?"New tracks need new discs. Keep the spindle and cap for the same stack.":
@@ -385,6 +393,7 @@
     const l=r.layout;
     $("pieceCount").hidden=family!=="blocks";
     $("presetInfo").textContent=family==="comb"?"3 × 3 · 9 tiles · 2 complete fits":
+      family==="blackout"?r.recipe.params.side+" × "+r.recipe.params.side+" · tray + "+(r.parts.length-1)+" plates":
       family==="roll"?"19 squares · 3 paths":
       isTransfer()?"6 switches · 4 gauges":
       family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
@@ -408,6 +417,7 @@
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const score=r.difficulty;
     $("scoreNote").textContent=family==="comb"?"18 lifts and placements · 4 off the tray":
+      family==="blackout"?l.ways+" of "+r.secondary[0]+" alignments "+(l.ways===1?"wins":"win"):
       isTransfer()?"6 turns · "+l.count+" shortest orders":
       family==="blocks" && score?score.value+" possible first split"+(score.value===1?"":"s")+" · "+r.planCount+" best plan"+(r.planCount===1?"":"s"):
       score?"Minimum · "+score.value+" "+(score.value===1?score.unit.replace(/s$/,""):score.unit):"";
@@ -447,7 +457,7 @@
     $("parts").replaceChildren(new Option("Full plate · "+r.parts.length+" parts","-1"));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
-    const assembled=family==="blocks"?r.parts:r.walkthrough[0].parts;
+    const assembled=family==="blocks"?r.parts:r.walkthrough.at(family==="blackout"?-1:0).parts;
     const box=G.bounds(assembled.flatMap(p=>G.assemble(p).v)).size;
     for (const [value,label] of [r.metric,r.secondary,[r.parts.length,"printable parts"],
       [displaySize(box.slice(0,2)),"assembled (mm)"]]) {
