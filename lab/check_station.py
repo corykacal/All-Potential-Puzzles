@@ -12,6 +12,10 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'OrbitPath': ('sink_bound', 'visit_margin', 'edge_bound', 'no_input', 'global_margin',
+                  'minimum_iff', 'scan_message', 'sweep_follows', 'sweep_feasible',
+                  'sweep_admitted', 'global_forcing', 'sweep_unique', 'test_saving',
+                  'path_savings', 'shared_optimum'),
     'FoldBound': ('nonneg', 'vanishes', 'triangle', 'balance', 'mass_bound', 'one_step', 'switch',
                   'telescope', 'propagate', 'error_bounds', 'other_nonneg', 'half_bound', 'center',
                   'odd_bound', 'even_bound', 'orbit_half', 'orbit_odd', 'orbit_even',
@@ -70,6 +74,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'OrbitPath':
+        source = (ROOT / 'proofs' / 'OrbitForce.lean').read_bytes() + b'\n' + source
     names = [f'{module}.{claim}' for claim in claims]
     queries = ''.join(f'\n#print axioms {name}\n' for name in names)
     run = subprocess.run([lean, '-j1', '--stdin'], cwd=ROOT, input=source + queries.encode(),

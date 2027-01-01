@@ -2,6 +2,12 @@
 
 The [five-opening reduction](orbit_gate.md) combines a geometric optimization argument, a decoding argument and a computability argument. These are separate proof obligations. The station runs Lean 4.12 on the listed conclusions, prints their dependencies and rejects unexpected axioms. Run it from the repository root with `python -B lab/check_station.py`. It needs no imported mathematical library.
 
+## An optimum for the entire path
+
+[OrbitPath](../proofs/OrbitPath.lean) extends the [local estimates](../proofs/OrbitForce.lean) to a finite path. The station supplies the latter file as a prefix on standard input. Forward and backward sweeps construct a feasible solution of the incoming-message equations, including sinks receiving two messages. The global price difference from the reference solution is bounded below by a quarter of the sum of pose errors in the unscaled local objective. In particular the minimizing variables are unique. The proof identifies the exact change in clipped tests and gives the same reference optimizer for both caps.
+
+These conclusions use scaled integer arithmetic for a path with a specified encoding and divisibility conditions. The scale can grow with path length. The identification of every geometric term with an encoded message, the treatment of all real competitors and the physical interpretation still require the [mathematical argument](orbit_gate.md#equivalence-and-integer-budgets).
+
 ## From a strict saving to long runs of different counts
 
 [OrbitTransfer](../proofs/OrbitTransfer.lean) allows the two costs of each legal word to have their own common positive denominator. There need be no global unit of measurement. It assumes three laws.

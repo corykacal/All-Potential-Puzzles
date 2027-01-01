@@ -138,6 +138,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can two computable growth rates resist exact comparison? | [Three labels](price_entropy.md) suffice and two are decidable. | [Bounds and tests](../lab/test_price_entropy.py) <!-- claims price_entropy entropy_three entropy_joint --> |
 | Can a flat replica track every successful record to sublinear error? | [Repeated squaring](slot_dynamics.md) prevents this even for real polytope data. | [Solver tests](../lab/test_slot_dynamics.py) <!-- claims slot_dynamics slot_flat slot_trials --> |
 | Do even runs need identical middle poses? | [The lower bound](two_passages.md#lean-coverage-of-the-folding-argument) holds without symmetry. | [Lean](../proofs/FoldBound.lean) <!-- claims fold_bound --> |
+| Do two incoming messages spoil optimality? | [The global estimate](orbit_formal.md) includes these sinks. | [Lean](../proofs/OrbitPath.lean) <!-- claims orbit_path --> |
 
 ## What can we make with changing budgets?
 
@@ -182,6 +183,6 @@ python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for 220 named conclusions in nineteen modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 235 named conclusions in twenty modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.
