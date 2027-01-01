@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT/"art"))
 from render_workshop_icons import build  # noqa: E402
 from studio import Paints, lettering, place, shoot, solid, studio  # noqa: E402
 from style import (DARK, LIGHT, dither, grow, letters, over, raised, read_png, save_gif, save_png,  # noqa: E402
-                   scene, shrink, window, write)
+                   scene, shrink, table, window, write)
 
 SHARP = 3       # render pixels along one art pixel
 
@@ -101,15 +101,15 @@ def breakwater():
         xs, ys = zip(*pair)
         flat = ys[0] == ys[-1]
         parts.append(solid(*slab(min(xs)-9.7, min(ys)-9.7, 0, max(xs)-min(xs)+19.4, max(ys)-min(ys)+19.4, 3),
-                           paint["navy" if letter == "." else "sky" if flat else "ice"]))
+                           paint["tray" if letter == "." else "sky" if flat else "blue"]))
         if letter != ".":
             at = (sum(xs)/2, sum(ys)/2)
-            post = solid(*turned_solid([(6, 3), (6, 23), (5, 24)], at=at), paint["chrome"])
+            post = solid(*turned_solid([(6, 3), (6, 23), (5, 24)], at=at), paint["white"])
             for face in post.data.polygons:
                 face.use_smooth = len(face.vertices) == 4
             parts.append(post)
-    parts.append(puck((0, 0), 3.2, 12, 9, paint["gold"], .7))
-    parts.append(puck((79, -32), -5, 14.6, 9, paint["orange"], .7))
+    parts.append(puck((0, 0), 3.2, 12, 9, paint["yellow"], .7))
+    parts.append(puck((79, -32), -5, 14.6, 9, paint["red"], .7))
     return parts, (50, 0, -24)
 
 
@@ -125,7 +125,7 @@ def false_twin():
         assert len(where) == 8 and not where & seen
         seen |= where
         v, f = cells(where)
-        parts.append(solid([(x + 2.35*(i > 1), y, z) for x, y, z in v], f, paint[("orange", "gold", "ice", "blue")[i]]))
+        parts.append(solid([(x + 2.35*(i > 1), y, z) for x, y, z in v], f, paint[("red", "yellow", "teal", "blue")[i]]))
     assert len(seen) == 32
     return parts, (30, 0, -30)
 
@@ -135,7 +135,7 @@ def ferry():
     paint = Paints()
     grid = ["OO..A", "OO..A", "LLT.A", "LDTTB", "LDTBB"]
     key = [(2, 0), (3, 0), (2, 1), (3, 1), (3, 2)]
-    coats = {"O": "ice", "A": "sky", "L": "blue", "D": "orange", "T": "ice", "B": "sky"}
+    coats = {"O": "red", "A": "sky", "L": "green", "D": "orange", "T": "purple", "B": "blue"}
     parts = [solid(*slab(-.06, -.06, -.16, 5.12, 5.12, .14), paint["tray"])]
     for x, y, w, d in ((-.22, -.22, 5.44, .16), (-.22, 5.06, 5.44, .16), (-.22, -.06, .16, 5.12), (5.06, -.06, .16, 5.12)):
         parts.append(solid(*slab(x, y, -.16, w, d, .62), paint["tray"]))
@@ -146,7 +146,7 @@ def ferry():
     for x, y in key:
         assert grid[y][x] == "."
     v, f = cells([(x, 4-y, 0) for x, y in key], .05)
-    parts.append(solid([(x + .35, y + .2, z*.62 + 1.7) for x, y, z in v], f, paint["gold"]))
+    parts.append(solid([(x + .35, y + .2, z*.62 + 1.7) for x, y, z in v], f, paint["yellow"]))
     return parts, (50, 0, -26)
 
 
@@ -154,8 +154,8 @@ def crescent():
     """Three dials on one axle, with the turning levels and headings of research/crescent.md."""
     paint = Paints()
     tracks = [  # coat, turning levels, spoke headings in teeth, holes in teeth
-        ("orange", (3, 1, 4, 1, 3, 1), (0, 3, 6, 9, 12, 15, 18), (2, 7, 10, 12, 14, 16, 18, 21)),
-        ("ice", (3, 2, 3, 2, 3, 2), (0, 4, 6, 9, 11, 13, 16), (0, 2, 4, 6, 8, 11, 21)),
+        ("teal", (3, 1, 4, 1, 3, 1), (0, 3, 6, 9, 12, 15, 18), (2, 7, 10, 12, 14, 16, 18, 21)),
+        ("red", (3, 2, 3, 2, 3, 2), (0, 4, 6, 9, 11, 13, 16), (0, 2, 4, 6, 8, 11, 21)),
         ("blue", (4, 1, 4, 1, 4, 3), (0, 3, 6, 9, 13, 15, 19), (1, 4, 9, 14, 17, 21)),
     ]
     parts, rim, thick, step = [], 62, 5, 36
@@ -187,15 +187,15 @@ def crescent():
             if k < 6:
                 n = max(2, round(3*(spokes[k+1] - tooth)))
                 path += [at(levels[k+1], tooth + (spokes[k+1]-tooth)*j/n) for j in range(1, n)]
-        ribbon(path, 6.6, z + thick + .1, "gold" if coat == "blue" else "navy")
+        ribbon(path, 6.6, z + thick + .1, "white")
         ribbon(path, 4.4, z + thick + .2, "ink")
         for tooth in holes:
             x, y = 13.6*math.cos(math.radians(-20-15*tooth)), 13.6*math.sin(math.radians(-20-15*tooth))
             parts.append(solid(*turned_solid([(1.3, z+thick), (1.3, z+thick+.15)], 16, (x, y)), paint["ink"]))
     top = 2*step + thick
-    parts.append(solid(*turned_solid([(6, -3), (6, top+4), (4.5, top+6)], 48), paint["silver"], smooth=False))
+    parts.append(solid(*turned_solid([(6, -3), (6, top+4), (4.5, top+6)], 48), paint["white"], smooth=False))
     x, y = at(0, 0)
-    pin = solid(*turned_solid([(1.8, 0), (1.8, top+6), (3.6, top+6.5), (4.2, top+9), (3.4, top+12), (1, top+13)], 32, (x, y)), paint["gold"])
+    pin = solid(*turned_solid([(1.8, 0), (1.8, top+6), (3.6, top+6.5), (4.2, top+9), (3.4, top+12), (1, top+13)], 32, (x, y)), paint["yellow"])
     pin.data.polygons.foreach_set("use_smooth", [True]*len(pin.data.polygons))
     parts.append(pin)
     return parts, (30, 0, 0)
@@ -212,7 +212,7 @@ def research(name, film):
     stage = studio(w*SHARP, h*SHARP, 2.5, samples=32)
     parts, angles = make()
     place(parts, angles, 2.16, 1.44)
-    flat = over(scene(w, h), shrink(film(stage), SHARP))
+    flat = over(table(w, h), shrink(film(stage), SHARP))
     save_png(ROOT/f"art/{name}.png", grow(window(dither(flat), title)))
 
 
@@ -237,8 +237,8 @@ def heading(name, film):
     h = 60
     stage = studio(w*SHARP, h*SHARP, w/100, samples=32)
     lettering(text, .56, (.04 - w/200, 0, -.11))
-    relay, = puzzles("relay")
-    place(build(relay), (62, -14, -25), .62, .57, (w/200 - .34, 0))
+    toy, = puzzles("blocks")
+    place(build(toy), (26, 0, -28), .62, .5, (w/200 - .34, 0))
     front = shrink(film(stage), SHARP)
     alpha = front[..., 3:]
     save_png(ROOT/path, dither(front[..., :3]/np.maximum(alpha, .01)*255), alpha[..., 0] > .5)
@@ -281,17 +281,17 @@ def relay(_, film):
     paint, frames = Paints(), job["frames"]
 
     def ring():
-        return solid(job["ring"]["v"], job["ring"]["f"], paint["copper"], smooth=True)
+        return solid(job["ring"]["v"], job["ring"]["f"], paint["yellow"], smooth=True)
     at = [Matrix.Translation(f["center"]) @ Matrix.Rotation(f["rotate"], 4, "Z") for f in frames]
     # Frame the whole route once, so that only the ring moves.
-    body, ghosts = solid(job["frame"]["v"], job["frame"]["f"], paint["chrome"], smooth=True), []
+    body, ghosts = solid(job["frame"]["v"], job["frame"]["f"], paint["#2f6fe0"], smooth=True), []
     for k in range(0, len(frames), 6):
         ghosts.append(ring())
         ghosts[-1].matrix_world = at[k]
     move = place([body, *ghosts], (54, -8, -22), 1.66, 1.4)
     for ghost in ghosts:
         ghost.hide_render = True
-    hoop, back, before, pictures, delays = ring(), scene(w, h), None, [], []
+    hoop, back, before, pictures, delays = ring(), table(w, h), None, [], []
     for k, frame in enumerate(frames):
         hoop.matrix_world = move @ at[k]
         flat = over(back, shrink(film(stage, k), sharp))

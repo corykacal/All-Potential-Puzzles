@@ -31,13 +31,14 @@ Make a mark look different from a moving part. Check that a loose piece can sit 
 
 ![The All Potential Puzzles masthead. A late-90s window with gold lettering, a chrome-blue Relay and a copper ring over a tiled floor](art/all-potential-puzzles.png)
 
-This [masthead](art/all-potential-puzzles.png) sets the look for the readme, the website and every picture. It is a late-90s desktop with a silver window, a navy title bar, a dithered blue sky, a tiled floor, gold serif lettering and polished metal parts.
+This [masthead](art/all-potential-puzzles.png) sets the frame for the readme, the website and every picture. Use its silver window, navy title bar, dithered pixels and gold serif lettering. Keep its shine and its deep sky for titles and banners.
 
-- **Blue metal is the frame. Gold is what moves.** Ice, sky blue, orange and silver tell the remaining parts apart. Keep red, green and purple out of new artwork.
-- **One art pixel covers 2 × 2 screen pixels.** Draw at half size, dither to the masthead's palette, then double. Never stretch pixel art to a size between whole steps.
+- **Parts are matte toys in primary colors.** They look like molded plastic bricks, with soft light, rounded edges and no reflections. Yellow is what moves first. Blue, red, teal, green and purple tell the other parts apart, and trays are dark slate blue.
+- **Keep the set quiet.** Puzzles sit on a pale table with a faint tiled floor. The page behind the windows is one plain blue-gray.
+- **One art pixel covers 2 × 2 screen pixels.** Draw at half size, dither to the palette in [style.py](art/style.py), then double. Never stretch pixel art to a size between whole steps.
 - **The website is the same desktop.** Reuse the windows, bevels and tabs in [workshop.css](docs/workshop.css). Navy marks title bars and selections. Gold marks the one main action in a window. Readouts sit in recessed wells.
 - **Pixel lettering is for titles and large numbers.** Set instructions in plain, high-contrast type at 13 px or more.
-- **Engines keep their own part colors.** [viewer.js](docs/viewer.js) shows them as metals through its `metals` table and [diagram-style.js](docs/diagram-style.js) paints the flat diagrams and the PDF to match. Add a new part color to that table. Exported files keep the original colors.
+- **Engines keep their own part colors.** [viewer.js](docs/viewer.js) shows them as toy colors through its `paints` table. The pictures read the same table, and [diagram-style.js](docs/diagram-style.js) paints the flat diagrams and the PDF to match. Add a new part color to that table. Exported files keep the original colors.
 
 Use native buttons, labels, selects and ranges. Give icon-only tools an accessible name. Keep keyboard focus visible and selected states apparent through text or shape as well as color. Check Tab order, Enter or Space activation and arrow keys on the timeline. Aim for 40–44 px touch targets where space permits. Keep adjacent tools distinct, allow long captions to wrap and preserve room to scroll beside the canvas.
 
@@ -53,7 +54,7 @@ python art/render_pictures.py relay banner
 python art/make_desktop.py
 ```
 
-The first writes `docs/icons/comb.png` for the website and `art/puzzles/comb.png` for the readme. Add one `[data-icon=comb]` line for the icon beside the others in [workshop.css](docs/workshop.css). Without it the puzzle shows the cube. The second makes the readme's animation, its Workshop banner, the website heading, the link preview and the pictures in the research notes. The third makes the wallpaper, the cube, the page icon and the pixel font. Everything shares [style.py](art/style.py) for the palette, windows and lettering and [studio.py](art/studio.py) for the metals, lights and camera.
+The first writes `docs/icons/comb.png` for the website and `art/puzzles/comb.png` for the readme. Add one `[data-icon=comb]` line for the icon beside the others in [workshop.css](docs/workshop.css). Without it the puzzle shows the cube. The second makes the readme's animation, its Workshop banner, the website heading, the link preview and the pictures in the research notes. The third makes the sky strip, the cube, the page icon and the pixel font. Everything shares [style.py](art/style.py) for the palette, windows and lettering and [studio.py](art/studio.py) for the plastic, lights and camera.
 
 With Blender installed, put `blender -b --factory-startup -noaudio --python-exit-code 1 --python` in place of `python` and ` -- ` before the options.
 

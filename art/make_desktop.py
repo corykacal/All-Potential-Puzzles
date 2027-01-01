@@ -94,8 +94,8 @@ def make(bold):
 
 
 def backdrop():
-    """Sky and floor for the page and the 3D view. Its horizon stays at 62.4% of any box."""
-    save_png(ROOT/"docs/wallpaper.png", dither(scene(1280, 540, tile=.68)))
+    """The masthead's sky for the strip at the top of the page. It repeats sideways."""
+    save_png(ROOT/"docs/wallpaper.png", dither(scene(16, 70, floor=1)))
 
 
 def cube():

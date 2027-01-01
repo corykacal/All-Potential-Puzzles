@@ -1,4 +1,4 @@
-"""The house look in Blender. Glossy blue, gold and ice metal under strip lights.
+"""The house look in Blender. Matte toy bricks in primary colours under soft lights.
 
 Renders have a transparent background. style.py adds the sky, the floor, the
 window and the dither, so one render can serve a card and an icon alike.
@@ -11,23 +11,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from style import read_png
-
-# Blue is the frame. Gold is what moves. Ice, sky and orange tell the rest apart.
-METALS = {  # colour, metallic, roughness, coat, lean
-    "tray": ("#1a72c4", .85, .22, 1, .35),
-    "blue": ("#2f93ee", .85, .16, 1, .5),
-    "gold": ("#ffb01c", .72, .2, 1, .5),
-    "orange": ("#f46a08", .72, .2, 1, .5),
-    "ice": ("#a6dcff", .8, .18, 1, .5),
-    "sky": ("#3fb4ea", .8, .18, 1, .5),
-    "silver": ("#b8c8d8", .9, .2, 1, .5),
-    "navy": ("#0c3a80", .8, .25, 1, .3),
-    # Round bars carry their own gradients. These two are the masthead's rings.
-    "chrome": ("#62bcf8", .93, .12, .5, 0),
-    "copper": ("#ff8410", .82, .12, .5, 0),
-}
-
+from style import TOYS, read_png
 
 def linear(color):
     def f(x):
@@ -67,89 +51,37 @@ def studio(w, h, width, samples=24, threads=0, lens=1.302, shift=0):
 
 
 def surroundings(scene):
-    """What the metal reflects: navy overhead, a pale horizon, slate tiles and seven lights."""
-    world = scene.world = bpy.data.worlds.new("Sky")
-    tree = world.node_tree
-    tree.nodes.clear()
-    make, link = tree.nodes.new, tree.links.new
-    out, light = make("ShaderNodeOutputWorld"), make("ShaderNodeBackground")
-    spot, axis = make("ShaderNodeTexCoord"), make("ShaderNodeSeparateXYZ")
-    level, colors = make("ShaderNodeMapRange"), make("ShaderNodeValToRGB")
-    level.inputs["From Min"].default_value = -1
-    link(spot.outputs["Generated"], axis.inputs[0])
-    link(axis.outputs["Z"], level.inputs["Value"])
-    link(level.outputs["Result"], colors.inputs["Fac"])
-    link(colors.outputs["Color"], light.inputs["Color"])
-    link(light.outputs[0], out.inputs[0])
-    light.inputs["Strength"].default_value = 1.15
-    stops = [(0, "#1c3850"), (.34, "#40607c"), (.495, "#8fb0c8"), (.505, "#7cc0d8"),
-             (.58, "#2f8fb8"), (.74, "#0a4a90"), (1, "#02104c")]
-    ramp = colors.color_ramp.elements
-    for entry, (at, color) in zip((ramp[0], ramp[1]), (stops[0], stops[-1])):
-        entry.position, entry.color = at, linear(color)
-    for at, color in stops[1:-1]:
-        ramp.new(at).color = linear(color)
+    """An even pale room with one large soft key light, a fill and a little light from behind."""
+    world = scene.world = bpy.data.worlds.new("Room")
+    light = world.node_tree.nodes["Background"]
+    light.inputs["Color"].default_value = linear("#e6eef8")
+    light.inputs["Strength"].default_value = .62
 
-    def strip(at, w, h, power, color, shape="RECTANGLE"):
-        data = bpy.data.lights.new("Strip", "AREA")
-        data.shape, data.size, data.size_y = shape, w, h
-        data.energy, data.color = power, color
-        lamp = bpy.data.objects.new("Strip", data)
-        scene.collection.objects.link(lamp)
-        lamp.location = at
-        lamp.rotation_euler = (-lamp.location).to_track_quat("-Z", "Y").to_euler()
-    strip((-3.2, -4.6, 4.6), 5.5, .5, 560, (1, .97, .92))         # key streak
-    strip((3.9, -3.4, 4.9), .45, 5, 380, (1, .95, .88))           # right streak
-    strip((-5.2, -1.5, 1.2), .4, 5, 240, (.75, .92, 1))           # left rim
-    strip((4.6, 1.6, -1.5), .5, 5, 330, (.45, .95, 1))            # cyan from below
-    strip((0, 3.6, 5.4), 6, .7, 380, (.8, .95, 1))                # top edges
-    strip((-4.5, -4, 7.5), 4.4, 4.4, 150, (1, .95, .88), "ELLIPSE")  # soft key
-    strip((-1.5, -5.5, -2.6), 5, .5, 180, (.55, .8, 1))           # light off the floor
+    def lamp(at, size, power, color):
+        data = bpy.data.lights.new("Lamp", "AREA")
+        data.shape, data.size, data.energy, data.color = "DISK", size, power, color
+        thing = bpy.data.objects.new("Lamp", data)
+        scene.collection.objects.link(thing)
+        thing.location = at
+        thing.rotation_euler = (-thing.location).to_track_quat("-Z", "Y").to_euler()
+    lamp((-3.4, -4.4, 5.6), 2.6, 330, (1, .97, .92))
+    lamp((4.8, -3.6, 2.2), 4, 90, (.86, .93, 1))
+    lamp((1.5, 4.5, 4), 3, 110, (.9, .96, 1))
 
 
-_metals = {}
-
-
-def metal(name, edge=.012):
-    """One of METALS. Lean tips the shading outward so that flat faces carry a gradient."""
-    color, metallic, rough, coat, lean = METALS[name]
-    mat = bpy.data.materials.new(name)
+def plastic(color, edge=.02):
+    """Matte moulded plastic with softly rounded edges. Only the edges catch the light."""
+    mat = bpy.data.materials.new(color)
     tree = mat.node_tree
-    make, link = tree.nodes.new, tree.links.new
-    node = tree.nodes["Principled BSDF"]
-    for key, value in (("Base Color", linear(color)), ("Metallic", metallic), ("Roughness", rough),
-                       ("Coat Weight", coat), ("Coat Roughness", .05)):
+    node, bevel = tree.nodes["Principled BSDF"], tree.nodes.new("ShaderNodeBevel")
+    for key, value in (("Base Color", linear(color)), ("Roughness", .5), ("Specular IOR Level", .3)):
         node.inputs[key].default_value = value
-    if not lean:
-        return mat
-
-    def math_node(kind, *inputs):
-        n = make("ShaderNodeVectorMath")
-        n.operation = kind
-        for socket, value in zip(n.inputs, inputs):
-            if hasattr(value, "is_output"):
-                link(value, socket)
-            else:
-                socket.default_value = value
-        return n.outputs["Value" if kind == "LENGTH" else "Vector"]
-    bevel = make("ShaderNodeBevel")
-    bevel.samples = 6
-    bevel.inputs["Radius"].default_value = edge
-    spot = make("ShaderNodeTexCoord").outputs["Generated"]
-    away = math_node("MULTIPLY", math_node("SUBTRACT", spot, (.5,)*3), (lean, lean, 0))
-    turned = make("ShaderNodeVectorTransform")
-    turned.vector_type, turned.convert_from, turned.convert_to = "NORMAL", "OBJECT", "WORLD"
-    link(away, turned.inputs[0])
-    size = make("ShaderNodeVectorMath")
-    size.operation = "SCALE"
-    link(math_node("NORMALIZE", turned.outputs[0]), size.inputs[0])
-    link(math_node("LENGTH", away), size.inputs["Scale"])
-    link(math_node("NORMALIZE", math_node("ADD", bevel.outputs["Normal"], size.outputs[0])),
-         node.inputs["Normal"])
+    bevel.samples, bevel.inputs["Radius"].default_value = 6, edge
+    tree.links.new(bevel.outputs["Normal"], node.inputs["Normal"])
     return mat
 
 
-def ink(color="#06134a"):
+def ink(color="#182446"):
     """Flat dark paint for letters, pips and slots."""
     mat = bpy.data.materials.new("Ink")
     node = mat.node_tree.nodes["Principled BSDF"]
@@ -160,9 +92,9 @@ def ink(color="#06134a"):
 
 
 class Paints(dict):
-    """Each material once per scene, made when first asked for."""
+    """Each material once per scene, made when first asked for by toy name or by colour."""
     def __missing__(self, name):
-        self[name] = ink() if name == "ink" else metal(name)
+        self[name] = ink() if name == "ink" else plastic(TOYS.get(name, name))
         return self[name]
 
 
@@ -288,7 +220,7 @@ def brass(size):
     link(shade.outputs[0], dim.inputs[0])
     link(dim.outputs[0], node.inputs["Base Color"])
     link(shade.outputs[0], node.inputs["Emission Color"])
-    for key, value in (("Emission Strength", .66), ("Metallic", 0), ("Roughness", .3),
+    for key, value in (("Emission Strength", .9), ("Metallic", 0), ("Roughness", .3),
                        ("Coat Weight", 0), ("Specular IOR Level", .5), ("Specular Tint", linear("#ffb060"))):
         node.inputs[key].default_value = value
     return mat

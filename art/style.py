@@ -197,7 +197,32 @@ def masthead_palette():
     return np.array([c for c in colors if tuple(c.tolist()) not in flat])
 
 
-PALETTE = masthead_palette()
+def ramp(t, stops):
+    at = [s[0] for s in stops]
+    return np.stack([np.interp(t, at, [s[1][k] for s in stops]) for k in range(3)], -1)
+
+
+# Matte toy colours. docs/viewer.js shows the same ones on the website.
+TOYS = {"tray": "#33446f", "blue": "#2f62dc", "yellow": "#ffc226", "red": "#e5402f", "teal": "#1fb8a2",
+        "sky": "#35b4e6", "green": "#7dc142", "purple": "#8157cf", "pink": "#f0648c", "orange": "#e29a45", "white": "#f4f6f8"}
+TABLE = [(0, (219, 231, 240)), (.6, (240, 245, 247)), (1, (221, 230, 237))]
+
+
+def palette():
+    """A spread of the masthead's colours, then light and shade for each toy and for the pale table."""
+    sky = masthead_palette().astype(float)
+    picks, gap = [0], ((sky - sky[0])**2).sum(1)
+    while len(picks) < 112:
+        picks.append(int(gap.argmax()))
+        gap = np.minimum(gap, ((sky - sky[picks[-1]])**2).sum(1))
+    toys = [np.array(list(bytes.fromhex(c[1:])), float) for c in TOYS.values()]
+    shades = [c*k for c in toys for k in (.3, .46, .6, .74, .87, 1)] + [c + (255-c)*k for c in toys for k in (.2, .45)]
+    shades += [toys[0]*k for k in (.38, .53, .67, .8, .94, 1.08, 1.16, 1.3)]     # large trays need fine steps
+    table = ramp(np.linspace(0, 1, 9), [(0, (148, 166, 184)), (.5, (205, 217, 227)), (1, (243, 247, 249))])
+    return np.unique(np.concatenate([sky[picks], shades, table]).round().astype(np.uint8), axis=0)
+
+
+PALETTE = palette()
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
 EYE = np.sqrt(np.array([.30, .50, .20]))
 _known = {}
@@ -216,7 +241,7 @@ def nearest(colors):
     return np.array([_known[x] for x in keys.tolist()])[index]
 
 
-def dither(rgb, strength=.9, steps=16):
+def dither(rgb, strength=.6, steps=16):
     """Ordered dither in which each pixel picks from candidates of the same mean colour."""
     h, w = rgb.shape[:2]
     want, error, picks = rgb.reshape(-1, 3).astype(float), 0, []
@@ -242,11 +267,6 @@ DEEP = [(0, (114, 138, 164)), (.3, (104, 127, 150)), (.42, (95, 119, 144)), (.55
         (.75, (50, 82, 109)), (.9, (37, 70, 102)), (1, (28, 63, 95))]
 
 
-def ramp(t, stops):
-    at = [s[0] for s in stops]
-    return np.stack([np.interp(t, at, [s[1][k] for s in stops]) for k in range(3)], -1)
-
-
 def scene(w, h, floor=.624, lift=.078, tile=1.44, centre=None, fine=4):
     """The masthead's sky and checkerboard for any size of picture.
 
@@ -264,6 +284,18 @@ def scene(w, h, floor=.624, lift=.078, tile=1.44, centre=None, fine=4):
     near = np.clip(y/(h-horizon), 0, 1)
     colors = np.where(light[..., None] == 1, ramp(near, PALE)[:, None], ramp(near, DEEP)[:, None])
     out[start:] = colors.reshape(h-start, fine, w, fine, 3).mean((1, 3))
+    return out
+
+
+def table(w, h, floor=.62):
+    """The pale set behind the toys, with a faint tiled floor. The website's 3D view looks the same."""
+    out = np.repeat(ramp((np.arange(h) + .5)/h, TABLE)[:, None], w, 1)
+    start, fine = round(h*floor), 4
+    y = (np.arange((h-start)*fine) + .5)/fine + h*.06
+    x = (np.arange(w*fine) + .5)/fine - w/2
+    tiles = (np.floor(x[None]/(1.1*y[:, None])) + np.floor(3.2*h*.44/y)[:, None]).astype(int) & 1
+    ink = (tiles*(y/y[-1])[:, None]).reshape(h-start, fine, w, fine).mean((1, 3))
+    out[start:] -= ink[..., None]*(26, 20, 15)
     return out
 
 

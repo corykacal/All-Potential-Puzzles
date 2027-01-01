@@ -11,6 +11,7 @@ Add --keep FOLDER to save the plain renders there and reuse them on the next run
 A new family needs no entry here. It gets the default pose and colours.
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -19,25 +20,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT/"art"))
 from studio import Paints, place, repaint, shoot, solid, studio  # noqa: E402
-from style import dither, grow, over, read_png, save_png, scene, shrink, window  # noqa: E402
+from style import dither, grow, over, read_png, save_png, shrink, table, window  # noqa: E402
 
-# The workshop's part colours. Blue is the frame, gold is what moves.
-COATS = {
-    "#394e61": "tray", "#eeaa3d": "gold", "#528fb5": "ice", "#2a9b8c": "sky", "#dd7152": "orange",
-    "#8678b7": "ice", "#82b268": "silver", "#3b6c91": "sky", "#cf758c": "ice", "#345988": "blue",
-    "#71849b": "blue", "#cc924f": "gold", "#e8f4ff": "ice", "#3b779a": "chrome",
-}
-# One coat per part, where the game itself says which parts belong together.
-SETS = {
-    "relay": ["chrome", "copper"],
-    "blocks": ["orange", "blue", "ice", "gold"],
-    "toggles": ["tray"] + ["gold"]*3 + ["ice"]*3,
-    "comb": ["tray"] + ["gold", "ice"]*4 + ["gold"],
-    "dials": ["blue", "ice", "sky", "silver", "silver", "gold"],
-    "blackout": ["tray", "gold", "ice", "orange"],
-    "quilt": ["tray"] + ["ice"]*3 + ["gold"]*3 + ["ice"]*3,
-    "sliders": ["tray", "gold"] + ["ice", "sky"]*9,
-}
+# The website's toy colours, so that a picture always matches the 3D view.
+VIEWER = (ROOT/"docs/viewer.js").read_text(encoding="utf-8")
+COATS = dict(re.findall(r'"(#[0-9a-f]{6})":"(#[0-9a-f]{6})"', VIEWER[VIEWER.index("const paints={"):VIEWER.index("const lacquer=")]))
+# One colour per row, where the tiles are all alike.
+SETS = {"quilt": ["#33446f"] + ["#1fb8a2"]*3 + ["#ffc226"]*3 + ["#e5402f"]*3}
 ANGLES = {  # tilt toward the camera, roll, spin on the table, all in degrees
     "relay": (62, -14, -25), "corners": (52, 0, -24), "grips": (52, 0, 24), "gate": (50, 0, -22),
     "sliders": (52, 0, 24), "dials": (58, 0, -20), "posts": (50, 0, -22), "blocks": (26, 0, -28),
@@ -56,9 +45,7 @@ def build(model):
     """Add the puzzle's parts to the set, with its marks painted on."""
     name, paints, parts = model["id"], Paints(), []
     for i, piece in enumerate(model["parts"]):
-        coat = SETS[name][i] if name in SETS else COATS.get(piece["color"].lower(), "silver")
-        if name == "posts" and coat in ("sky", "ice"):
-            coat = {"sky": "ice", "ice": "orange"}[coat]    # the two directions of the pattern
+        coat = SETS[name][i] if name in SETS else COATS.get(piece["color"].lower(), piece["color"])
         part = solid(piece["v"], piece["f"], paints[coat], smooth=name == "relay")
         parts.append(part)
         high, mesh = max(v[2] for v in piece["v"]), part.data
@@ -66,7 +53,7 @@ def build(model):
             floor = min(v[2] for v in piece["v"]) + 3.4
             repaint(part, paints["ink"], lambda f, q: all(abs(p.z - floor) < .001 for p in q))
         if name == "roll" and not i:        # the track and its walls
-            repaint(part, paints["ice"], level(high))
+            repaint(part, paints["teal"], level(high))
             repaint(part, paints["ink"], lambda f, q: any(abs(p.z - high + .85) < .001 for p in q))
         if name == "roll" and i:            # pips lie inside the six faces of the die
             box = [(min(a), max(a)) for a in zip(*piece["v"])]
@@ -74,12 +61,13 @@ def build(model):
                                                          for x, (a, b) in zip(f.center, box)))
         if name == "tilt" and not i:        # walls above the lanes, flags below
             planes = [f.center.z for f in mesh.polygons if f.normal.z > .9999]
-            repaint(part, paints["ice"], lambda f, q: f.normal.z > .9999 and abs(f.center.z - max(planes)) < .001)
-            repaint(part, paints["orange"], lambda f, q: any(abs(p.z - min(planes)) < .001 for p in q))
+            repaint(part, paints["teal"], lambda f, q: f.normal.z > .9999 and abs(f.center.z - max(planes)) < .001)
+            repaint(part, paints["yellow"], lambda f, q: any(abs(p.z - min(planes)) < .001 for p in q))
         if name == "loop":                  # the line, its marks and the six handles
-            repaint(part, paints["gold"], lambda f, q: max(p.z for p in q) > 7.7)
-            repaint(part, paints["orange"], level(6.9))
-            repaint(part, paints["ice"], lambda f, q: level(7.2)(f, q) or i and max(p.z for p in q) > 12)
+            repaint(part, paints["teal"], lambda f, q: max(p.z for p in q) > 7.7)
+            repaint(part, paints["red"], level(6.9))
+            repaint(part, paints["white"], level(7.2))
+            repaint(part, paints["yellow"], lambda f, q: i and max(p.z for p in q) > 12)
     return parts
 
 
@@ -122,7 +110,7 @@ def main(arguments):
                 pixels = shoot(stage, path)
             save_png(ROOT/f"docs/icons/{name}.png", *icon(pixels, ICON))
             if model["first"]:
-                card = window(dither(over(scene(w, h), shrink(pixels, 3))), model["title"], model["goal"])
+                card = window(dither(over(table(w, h), shrink(pixels, 3))), model["title"], model["goal"])
                 save_png(ROOT/f"art/puzzles/{name}.png", grow(card))
             print("Pictured", name, flush=True)
 

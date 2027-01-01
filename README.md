@@ -12,9 +12,9 @@ We design puzzles backwards. Start with a trick the player should have to discov
 
 ## Why can't you just twist the ring off?
 
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#relay"><img align="right" width="360" src="art/relay.gif" alt="Animation of Relay. The gold ring turns and slides through five gaps in the blue frame, moving inward first, until it comes free."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#relay"><img align="right" width="360" src="art/relay.gif" alt="Animation of Relay. The yellow ring moves inward through a gap in the blue frame, swings around and slides out until it comes free."></a>
 
-The puzzle on the cover is [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay). Free the gold ring from the blue frame. Both have gaps, so it looks like lining up two openings should do it.
+The puzzle on the cover is [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay). Free the ring from the blue frame. Both have gaps, so it looks like lining up two openings should do it. The animation solves an easier layout with three crossings.
 
 1. **Generate it.** Our [search](search.py) tried 792 ways to put five gaps in a two-rail frame. Counting mirror images once, just three layouts make all five gaps necessary. Relay is one of them.
 2. **Find the trick.** Think of the spaces between the rails as rooms and the gaps as doors. There's only one route from the starting room to the outside, and it takes you *inward* first.
@@ -74,11 +74,11 @@ These are digital prototypes. The computer has checked the shapes, but nobody ha
 
 We want one model that describes how pieces block and release each other in every kind of puzzle. We're still building it. The [research index](research/README.md) shows how far it reaches and where it stops. Along the way we've found some surprising ways to get stuck.
 
-| <a href="research/false_twin.md"><img width="366" src="art/false-twin.png" alt="Two pairs of interlocking blocks sliding apart"></a> | <a href="research/ferry.md"><img width="366" src="art/ferry.png" alt="A gold key lifted above six sliding pieces in a square tray"></a> |
+| <a href="research/false_twin.md"><img width="366" src="art/false-twin.png" alt="Two pairs of interlocking blocks sliding apart"></a> | <a href="research/ferry.md"><img width="366" src="art/ferry.png" alt="A yellow key lifted above six sliding pieces in a square tray"></a> |
 | --- | --- |
-| **[False Twin](research/false_twin.md)**<br>Four identical pieces fill the same box two ways. One comes apart in pairs, as shown. In the other, even moving all four at once can't free them in the ideal rigid model. | **[Ferry](research/ferry.md)**<br>Lift out the gold key. Can you slide the other six pieces to make room for it at the bottom left? Of 66 starting layouts only one works, and it takes at least 16 slides. |
-| <a href="research/breakwater.md"><img width="366" src="art/breakwater.png" alt="A small gold puck among twelve posts and a larger orange puck beside the board"></a> | <a href="research/crescent.md"><img width="366" src="art/crescent.png" alt="Three stacked dials with different tracks sharing one gold-tipped pin"></a> |
-| **[Breakwater](research/breakwater.md)**<br>From the center, the small gold puck can slip out. The larger orange one stays trapped even if you remove any one post. Only four of [196 layouts](research/barrier_census.md) do both, all rotations of this one. | **[Crescent](research/crescent.md)**<br>Turn three discs to guide one pin through three tracks at once. Escape takes 57 steps. Light five little windows in a crescent on the way and it takes 91. |
+| **[False Twin](research/false_twin.md)**<br>Four identical pieces fill the same box two ways. One comes apart in pairs, as shown. In the other, even moving all four at once can't free them in the ideal rigid model. | **[Ferry](research/ferry.md)**<br>Lift out the yellow key. Can you slide the other six pieces to make room for it at the bottom left? Of 66 starting layouts only one works, and it takes at least 16 slides. |
+| <a href="research/breakwater.md"><img width="366" src="art/breakwater.png" alt="A small yellow puck among twelve posts and a larger red puck beside the board"></a> | <a href="research/crescent.md"><img width="366" src="art/crescent.png" alt="Three stacked dials with different tracks sharing one yellow-tipped pin"></a> |
+| **[Breakwater](research/breakwater.md)**<br>From the center, the small yellow puck can slip out. The larger red one stays trapped even if you remove any one post. Only four of [196 layouts](research/barrier_census.md) do both, all rotations of this one. | **[Crescent](research/crescent.md)**<br>Turn three discs to guide one pin through three tracks at once. Escape takes 57 steps. Light five little windows in a crescent on the way and it takes 91. |
 
 Every claim in the [catalog](research/families.csv) carries its limits and one of these labels.
 
