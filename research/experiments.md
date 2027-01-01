@@ -65,6 +65,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Can I prescribe how solution spaces connect? | [Priced gates](filtration.md) realize commuting finite simplicial diagrams up to natural homotopy equivalences. Two circles can have matching counts and different winding. | [Compiler](../lab/filtration.py) · [Lean](../proofs/FilteredDiagram.lean) · [Error bounds](gate_margins.md) <!-- claims filtration filtration_square filtration_laps filtered_lean gate_margins --> |
 | Can reversals hide extra solutions? | [One chamber](universal_sublevels.md) has a deformation respecting every budget under a price condition. [Changing the height profile](sublevel_prior.md) can introduce winding. | [Trace tests](../lab/test_universal_sublevels.py) · [Finite bounds in Lean](../proofs/PeakRecovery.lean) <!-- claims universal_sublevels universal_peak universal_peak_test peak_lean sublevel_winding --> |
 | Does the slider account for all solutions? | [One exit](slider_escape.md) gives the full homotopy type below three additional travel units. Parallel lanes add components indefinitely. | [Checks](../lab/test_slider_escape.py) <!-- claims slider_escape slider_parallel --> |
+| Do arbitrary linear maps need fewer limits? | [Component maps](fork_prior.md) require three limits for a game that linear maps alone can realize in two. | [Proof over every field](fork_prior.md#what-linear-extensions-of-the-maps-can-lose) <!-- claims fork_prior fork_linear --> |
 
 ## What can we make with changing budgets?
 
