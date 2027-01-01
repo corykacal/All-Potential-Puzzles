@@ -80,6 +80,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Can we predict the answer at every budget? | [Isolated crossings](return_words.md) reduce to a tree of rooms. Short trials determine every word cost, even after unlimited reversals. | [Direct replay](../lab/test_return_words.py) <!-- claims return_words return_measure return_loss --> |
 | What is the exact cost of learning a box gate? | [Five passes](box_readings.md) suffice for four openings. Both query length and quantity have sharp bounds for every size. | [Independent tests](../lab/test_box_readings.py) <!-- claims box_readings box_horizon --> |
 | Are equal cubes easier to identify? | [Both bounds persist](box_readings.md#equal-cubes-attain-both-bounds) with every opening a translated unit cube. | [Generate cube pairs](../lab/box_readings.py) <!-- claims box_cubes --> |
+| What if a player can move inside a crossing? | [Each reduced word](convex_words.md) determines one contractible component at every budget where it is feasible. | [Solver tests](../lab/test_convex_words.py) <!-- claims convex_words convex_network convex_search --> |
 
 ## What can we make with changing budgets?
 

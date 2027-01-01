@@ -150,6 +150,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much do short trials reveal about unlimited returns? | [Words and distances](return_words.md) · [Enumerate](../lab/return_words.py) |
 | How many trials teach a machine every future crossing cost? | [The five-pass challenge](box_readings.md) · [Construct twins](../lab/box_readings.py) |
 | Does using equal-sized openings reduce the testing burden? | [Equal cubes](box_readings.md#equal-cubes-attain-both-bounds) |
+| Do unlimited reversals split a solution with sliding contacts? | [Convex passage theorem](convex_words.md) · [Rational solver](../lab/convex_words.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
