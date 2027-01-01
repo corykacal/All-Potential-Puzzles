@@ -90,6 +90,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Can separate meters all reach their largest rail prices together? | [Two openings](rail_pairs.md) give an open box with at most the upper corner added. Positive widths can leave one isolated price vector. | [Proof scope](rail_pairs.md#what-lean-checks) <!-- claims rail_pairs rail_joint rail_pair_lean --> |
 | What does positive width cost? | [A family with identical readings](positive_width.md) requires two sliders with pins and arbitrarily many without. | [Rebuild both layouts](../lab/test_positive_width.py) <!-- claims positive_width pin_gap --> |
 | Which rail prices are compatible with all observations? | [An exact range and a construction](rail_range.md) for each feasible price. Four cube openings are minimal for an interval of nonzero length with a positive lower bound. | [Tests](../lab/test_rail_range.py) <!-- claims rail_range rail_four rail_three rail_solve --> |
+| Which price vectors coexist on one mechanism? | [All interior prices and up to two opposite corners](joint_rails.md) in the variable case. A single forced vector is also possible. | [Replay](../lab/test_joint_rails.py) <!-- claims joint_rails joint_support joint_construct --> |
 
 ## What can we make with changing budgets?
 

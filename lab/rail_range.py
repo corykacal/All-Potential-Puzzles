@@ -41,9 +41,13 @@ def equations(k, data, free, masks):
 
 
 def full_support(k, data, free, masks):
-    """Average feasible vectors until the unused coordinates are forced zeros."""
     rows = equations(k, data, free, masks)
-    weights = [Q(0)] * len(masks)
+    return maximal(rows, [(h, free) for h in masks])
+
+
+def maximal(rows, labels):
+    """Average feasible vectors until the unused coordinates are forced zeros."""
+    weights = [Q(0)] * len(labels)
     n = 0
     while True:
         goal = [int(v == 0) for v in weights]
@@ -54,7 +58,7 @@ def full_support(k, data, free, masks):
         n += 1
         if all(weights):
             break
-    return {(h, free): v/n for h, v in zip(masks, weights) if v}
+    return {label: v/n for label, v in zip(labels, weights) if v}
 
 
 def paths(all_bits, nodes):
@@ -140,15 +144,20 @@ class RailRange:
     def __str__(self):
         return ('[' if self.left else '(')+f'{self.low}, {self.high}'+(']' if self.right else ')')
 
-    def realize(self, price):
+    def bands(self, price, largest=False):
+        """One decomposition, optionally positive on every possible pattern."""
         p = Q(price)
         if (p < self.low or p > self.high or (p == self.low and not self.left)
                 or (p == self.high and not self.right)):
             raise ValueError("Price outside "+str(self))
         rows = [(a[:-1], b-p*a[-1]) for a, b in self.rows]
+        if largest:
+            return self.weights | maximal(rows, [(h, 0) for h in self.masks])
         x = solve(rows, [0]*len(self.masks))
-        weights = self.weights | {(h, 0): v for h, v in zip(self.masks, x) if v}
-        return construct(self.k, weights, self.positive)
+        return self.weights | {(h, 0): v for h, v in zip(self.masks, x) if v}
+
+    def realize(self, price):
+        return construct(self.k, self.bands(price), self.positive)
 
 
 def infer(k, measure, positive=True):
