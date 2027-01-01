@@ -2,7 +2,7 @@
 
 A target relation specifies which ordered entrance–exit pairs must work. Split its ones among copies of a middle station. One copy may serve nested sets of exits. Its **height** is the number of distinct nonempty exit sets among its entrances. The allowed maximum is R. Each required pair must occur exactly once. A copy can omit some entrances or exits.
 
-Here is a nine-pair design in which allowing one more level twice reduces the required copies from **four to three to two**. At the last price, keeping each entrance together costs three copies. Keeping each exit together also costs three.
+Here is a nine-pair design in which allowing one more level twice reduces the required copies from **four to three to two**. At height three, keeping each entrance together costs three copies. Keeping each exit together also costs three.
 
 | Entrance | Exit 1 | Exit 2 | Exit 3 | Exit 4 |
 |---|---:|---:|---:|---:|
@@ -11,7 +11,7 @@ Here is a nine-pair design in which allowing one more level twice reduces the re
 | C | 0 | 1 | 1 | 0 |
 | D | 1 | 0 | 0 | 0 |
 
-This note studies the partition problem conditional on the allowed height. A **Ferrers part** is a binary matrix whose nonempty row neighborhoods form a chain under inclusion. Its transpose has the same height. Indeed the successive nonempty differences along a chain give exactly the distinct nonempty column neighborhoods in reverse order. The [triangular station construction](spine_tradeoff.md) prices individual nested relations. An arbitrary target table such as this one may require an external specification of compatible pairs. A single sum of entrance and exit prices under one threshold always gives a nested table. The incidence counts below neither prove a mechanical gate nor permit an ambiguous pair to be resolved by picking a preferred copy.
+This note studies the partition problem conditional on the allowed height. A **Ferrers part** is a binary matrix whose nonempty row neighborhoods form a chain under inclusion. Its transpose has the same height. Indeed the successive nonempty differences along a chain give exactly the distinct nonempty column neighborhoods in reverse order. The [triangular station construction](spine_tradeoff.md) prices individual nested relations. An arbitrary target table such as this one may require an external specification of compatible pairs. A single sum of entrance and exit prices under one threshold always gives a nested table. Under the [price tolerance contract](price_tolerance.md#physical-contract), the admissible heights satisfy $(3R-1)\rho<1$ for relative price error $\rho$. That result turns the partitions below into integer prices. The labels here use letters for entrances and numbers for exits, with the same matrix orientation as the companion note.
 
 ## A small design with two changes of optimum
 
@@ -45,7 +45,7 @@ In the nine-pair design, a total height of four would bound the determinant by o
 
 ## The first gaps against one-sided grouping
 
-Write $d_R$ for the optimum. Whole-row grouping partitions the nonempty rows into chains with at most R distinct neighborhoods each. Whole-column grouping is the transposed problem. A strict gap means $d_R$ beats **both**. Duplicate rows may be grouped together without increasing height.
+Write $d_R=P_R(M)$ for the optimum. Whole-row grouping partitions the nonempty rows into chains with at most R distinct neighborhoods each. Whole-column grouping is the transposed problem. A strict gap means $d_R$ beats **both**. Duplicate rows may be grouped together without increasing height.
 
 * **For every $R\ge2$** a smallest gap is the six-cycle 011/101/110. Three incomparable rows and columns force three in either grouping. Two parts suffice, 010/000/110 and 001/101/000. One fails. With at most two rows or columns, a strict improvement would require a single part, which is already a whole grouping. On three by three boards, pairwise incomparability of all three rows forces all singletons or all doubletons. Mixing a singleton with a doubleton would require the doubleton to be its complement, leaving no third incomparable subset. The singleton case is a permutation matrix and requires three parts. This gives exactly the six labeled examples at this size.
 * **For $R=1$** a smallest gap is 0101/1110/0110/1000. Both one-sided counts are four. Three rectangles suffice, 0101/0000/0000/0000, 0000/1000/0000/1000 and 0000/0110/0110/0000. Two disjoint rectangles must use disjoint rows or disjoint columns, so two could never beat both one-sided counts. A strict gap at height one needs at least four rows and four columns.
@@ -78,6 +78,17 @@ $$
 | 3 | 01100/01100/00000/11110/00100 + 00000/00011/11011/00000/00010 |
 
 If two height-two parts sufficed, their row spaces would each have dimension at most two. Their sum contains the dimension-four row space of M and therefore equals it. Every row of each part is consequently orthogonal to v. Such a nonzero binary row has even size. The two-element rows 1 and 5 of M cannot split and must be in different parts since they are incomparable. Each contains column 3. Every nonempty row in either part must contain column 3 as well, since it is comparable to one of these rows and cannot be smaller than two. Row 3 of M excludes column 3, a contradiction. A single part fails at every height by the same incomparable pair.
+
+### Reproduce the five-by-five example
+
+Run the [compiler](../lab/tolerance.py) at each height from the project root. These checks returned four, three and two copies respectively. Equivalent partitions may differ from those printed above.
+
+```powershell
+foreach ($height in 1, 2, 3) {
+    $board = py -3 -B lab/tolerance.py 01100 01111 11011 11110 00110 --height $height --gap 1 | ConvertFrom-Json
+    Write-Output "R=$height copies=$($board.copies.Count)"
+}
+```
 
 ## Exhaustive small classification
 
