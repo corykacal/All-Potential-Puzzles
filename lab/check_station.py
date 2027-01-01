@@ -13,6 +13,28 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'SinglePeriod': ('pull', 'push', 'invert', 'twice', 'flip_mul', 'inj_inv', 'inj_conj',
+                     'U_formula', 'U_step', 'U_solve', 'interchange', 'recurrence',
+                     'step_inj', 'F_reversible', 'test_reversible', 'step_unstep',
+                     'unstep_step', 'normalized', 'repeat_iff', 'period_multiple',
+                     'period_iff_dvd', 'phase_iff', 'distinct', 'grid_size', 'in_grid',
+                     'block_size', 'in_block', 'take_one', 'pack', 'first_period',
+                     'finite_pairs', 'finite_range', 'F_bound', 'test_bound',
+                     'contextual_bound', 'constant_count', 'grid_counts', 'grid_balanced',
+                     'block_balanced', 'balanced_rest', 'defect_graph', 'complete',
+                     'one_missing', 'disjoint_nodup', 'image_nodup', 'grid_nodup',
+                     'equal_pool', 'permute', 'another', 'shift_grid', 'shift_phi',
+                     'mass_perm', 'mass_cons', 'transport', 'uniform_grid', 'permute_block',
+                     'uniform_cycle', 'phi_step', 'affine_inj', 'mass_one_inj', 'deleted',
+                     'phi_unique', 'trivial_intersection', 'phi_period', 'ratio',
+                     'shifted_ratio', 'W_inj', 'complete_column', 'hole_fixed', 'center_hole',
+                     'center_step', 'center_left', 'left_stable', 'contains', 'orbit_formula',
+                     'orbit_shift', 'center_transitive', 'center_perm', 'image_local',
+                     'orbit_mul', 'orbit_inv', 'orbit_commute', 'transitive_closure',
+                     'inversion_power', 'transitive_abelian', 'centered_group',
+                     'power_reversible', 'power_closed', 'order_exists', 'orbit_order',
+                     'orbit_prime', 'carrier_product', 'one_hole_elementary',
+                     'right_translate', 'test_elementary', 'contextual_elementary'),
     'BranchSlots': ('sum_add', 'sum_scale', 'sum_const', 'sum_le', 'sum_eq', 'sum_perm',
                     'sum_erase', 'sum_swap', 'sum_append', 'total_succ', 'total_shift',
                     'total_const', 'total_le', 'total_eq', 'eq_of_total', 'cost_mul',
@@ -480,7 +502,7 @@ def check(lean, module, claims):
         source = (ROOT / 'proofs' / 'ShiftReadout.lean').read_bytes() + b'\n' + source
     if module in ('ShiftReadout', 'CentralPairs'):
         source = (ROOT / 'proofs' / 'GraphReadout.lean').read_bytes() + b'\n' + source
-    if module in ('OrbitConjugacy', 'ProbeInversion', 'TriangleWords', 'OppositeScans', 'PassSteps'):
+    if module in ('SinglePeriod', 'OrbitConjugacy', 'ProbeInversion', 'TriangleWords', 'OppositeScans', 'PassSteps'):
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'CosetRefinement':
         source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source

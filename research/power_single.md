@@ -126,4 +126,12 @@ assert len(set(zip(out,out[1:]))) == 8
 assert {mul(f,g) for f in out for g in out} == set(out)
 ~~~
 
-[Independent tests](../lab/test_power_single.py) check field examples including nonprime orders and the recurrence on all 216 triples in the symmetric group on three letters. This is a permutation calculation and a mathematical proof. No physical test or Lean verification is claimed.
+[Independent tests](../lab/test_power_single.py) check field examples including nonprime orders and the recurrence on all 216 triples in the symmetric group on three letters.
+
+## What Lean proves
+
+[SinglePeriod](../proofs/SinglePeriod.lean), checked after [ThreePass](../proofs/ThreePass.lean), has 96 checked conclusions. The reversible recurrence and the bound $N^2$ need only a list of $N$ possible answers, even in an infinite group. This includes fixed separators. The unused adjacent pairs have equal incoming and outgoing counts at every answer. If one pair is missing it is diagonal.
+
+For a subgroup of size $N>2$ and least period $N^2-1$, `one_hole_elementary` shows that $H$ and the product $H S(H)$ are elementary abelian of the same prime exponent. The product has size $N^2$, and conjugation by $X$ cycles its nonidentity elements. The last two results extend the necessity statement to the indicated tests with constants.
+
+Excluding period $N^2$ for $N>2$, deriving the trace description, constructing the converse and classifying minimum kits above are written proofs. No physical realization was tested.
