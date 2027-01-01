@@ -307,6 +307,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one brick land three ways on one script? | [Three Landings](hand_motion.md) · [Solver](../lab/hand_motion.py) |
 | Can the universal panel also carry sphere classes and loop actions? | [Groups with modules](next_panel.md) · [Orbit theorem](next_panel.md#one-sphere-and-a-freely-generated-list-of-probes) |
 | Can the same lap count through a sequence of orders? | [One dial and a sphere](loop_dial.md) · [Compiler](../lab/loop_dial.py) |
+| Can a loop count every successful branch? | [Linear ambiguity criterion](run_fork.md) · [Compiler](../lab/run_fork.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
