@@ -66,6 +66,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which parts of the face puzzle theorem are already in the literature? | [Prior results and distinctions](face_prior.md) |
 | Can any finite family of forbidden groups be built from moving contacts? | [Face construction](face_lift.md) · [Compiler](../lab/face_lift.py) |
 | Why must some hidden controls move while visible ones pause? | [Auxiliary sliders](face_fibers.md) |
+| What changes if a puzzle has a maximum number of active controls? | [Sharp occupancy bound](face_capacity.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
