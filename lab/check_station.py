@@ -13,6 +13,18 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'PowerClosure': ('inv_uni', 'inv_mul', 'inverse_swap', 'quotient_swap', 'Split.symm',
+                     'Split.second', 'Split.first', 'Split.errors_commute', 'Split.D_eq',
+                     'Split.ready_row', 'Split.swap_rows', 'Split.swap_columns',
+                     'Split.D_commute', 'Split.comm_eq', 'Split.local_obstruction',
+                     'Split.commutators', 'derived_swap', 'metabelian', 'Two.splice',
+                     'Two.centered', 'Two.conjugate_mul', 'Two.power_swap', 'Two.shift_swap',
+                     'Two.fitAt', 'Two.derived_abelian', 'Two.contextual', 'Five.h_inv',
+                     'Five.k_inv', 'Five.hk_inv', 'Five.first_val', 'Five.second_val',
+                     'Five.witness', 'Five.noncommuting', 'Five.no_local', 'Five.no_patch',
+                     'Five.no_two', 'Five.no_contextual', 'Five.signature_iff',
+                     'Five.exact_count', 'Five.exact_values', 'Five.enough',
+                     'Five.simultaneous', 'Five.no_twelve', 'Five.contextual_twelve'),
     'BandBarrier': ('twice', 'commute', 'cost', 'unfold_top', 'unpack_pack', 'pushed',
                     'double', 'independent', 'mass_pack', 'charge', 'Pair.distinct',
                     'clean_read', 'preceding', 'action_double', 'action_swap', 'same_col',
@@ -603,7 +615,7 @@ def check(lean, module, claims):
         parts = [(ROOT / 'proofs' / (name + '.lean')).read_bytes().replace(b'\r\n', b'\n')
                  for name in deps]
         source = b'\n'.join([part.removeprefix(b'import Init\n') for part in parts] + [source])
-    if module == 'TapeAction':
+    if module in ('TapeAction', 'PowerClosure'):
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'PowerWeights':
         source = (ROOT / 'proofs' / 'TriangleWords.lean').read_bytes() + b'\n' + source
