@@ -6,8 +6,8 @@
 
 1. Pick a family. **Basic** sets difficulty, size and seed. **New puzzle** changes the seed. A seed can repeat a layout, especially for a small kit or a fixed reference design.
 2. **Expert** exposes family-specific design and fit controls. Return to Basic to clear expert overrides. If the solver finds no match, relax the filters or change the seed.
-3. In Sliders or Breakwater, choose **Try moves**. The practice board starts from the chosen puzzle. Try an arrow, undo it or choose **Show a move**. Return to **3D view** to inspect the kit. Practice never changes the exported puzzle.
-4. Drag to rotate the model. Compare **Assembled**, **Exploded** and **Print plate**. Export a single part if the plate exceeds the bed. STL stores triangle geometry. The 3MF plate preserves separate named objects. Preview colors distinguish the pieces on screen.
+3. Compare **Start state** and **Win state**. **How to solve** walks through one solution in 3D. Use Previous and Next to inspect a step from any angle. The walkthrough never changes the exported puzzle.
+4. Drag to rotate the model. Inspect **Exploded** and **Print plate** views. Export a single part if the plate exceeds the bed. STL stores triangle geometry. The 3MF plate preserves separate named objects. Preview colors distinguish the pieces on screen.
 5. **Save recipe** records the settings, chosen layout and print placements. **Open recipe** rebuilds the design and checks the layout. **Copy link** shares settings for the current generator. Keep the exported files for an exact archive. **Print guide** gives the player a setup sheet with the solution hidden.
 
 ## What the solver counts
@@ -24,7 +24,7 @@ Choose the mechanism first. Each family defines its own moves, goals and difficu
 
 ## Contributing
 
-Keep a distinct family name, physical objective, solver and controls when adding a mechanism. [core.js](docs/core.js) validates parameters. Each engine registers fields, presets and a build function returning its parts, layout, rules, solution and measurements. [geometry.js](docs/geometry.js) handles triangle meshes, the print layout and binary STL. [three-mf.js](docs/three-mf.js) uses the same placed meshes. [practice.js](docs/practice.js) uses the engines' own legal moves to explain the two board games.
+Keep a distinct family name, physical objective, solver and controls when adding a mechanism. Each engine registers fields, presets and a build function returning its parts, layout, rules, walkthrough and measurements. [geometry.js](docs/geometry.js) handles triangle meshes, the print layout and binary STL. [three-mf.js](docs/three-mf.js) uses the same placed meshes. [diagrams.js](docs/diagrams.js) draws setup and goal diagrams.
 
 Run the regression tests with Node 22.2 or later from the repository root.
 

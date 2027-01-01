@@ -8,6 +8,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23136d61'/%3E%3Cpath d='M5 10 16 4 27 10 16 16Z' fill='%23ffbf57'/%3E%3Cpath d='M5 12 15 18V29L5 23ZM17 18 27 12V23L17 29Z' fill='%23fcfcf0'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="workshop.css">
   <script defer src="geometry.js"></script>
+  <script defer src="lettering.js"></script>
+  <script defer src="engrave.js"></script>
+  <script defer src="labels.js"></script>
+  <script defer src="motion.js"></script>
   <script defer src="core.js"></script>
   <script defer src="ferry.js"></script>
   <script defer src="sliders.js"></script>
@@ -16,7 +20,8 @@
   <script defer src="blocks.js"></script>
   <script defer src="three-mf.js"></script>
   <script defer src="viewer.js"></script>
-  <script defer src="practice.js"></script>
+  <script defer src="player.js"></script>
+  <script defer src="diagrams.js"></script>
   <script defer src="workshop.js"></script>
 </head>
 <body>
@@ -50,31 +55,28 @@
           <button id="resetView" title="Reset view" aria-label="Reset view"><svg><use href="#home"/></svg></button>
         </div>
       </div>
-      <div id="mission" hidden>
-        <div id="target" aria-hidden="true"></div>
-        <div><strong id="win"></strong><p id="setup"></p></div>
-        <button id="try" aria-controls="practice" aria-expanded="false">Try moves</button>
-      </div>
       <div class="stage">
         <div id="views" class="switch" role="group" aria-label="Preview">
-          <button data-val="assembled">Assembled</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button>
+          <button data-val="start">Start state</button><button data-val="win">Win state</button><button data-val="solve">How to solve</button>
         </div>
         <canvas id="scene" aria-label="3D puzzle preview. Drag to orbit, scroll or pinch to zoom."></canvas>
-        <span class="hint">Drag to rotate · Scroll or pinch to zoom</span>
+        <div class="viewbar">
+          <span class="hint">Drag to rotate · Scroll to zoom</span>
+          <div id="extras" role="group" aria-label="Part views">
+            <button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
+          </div>
+        </div>
         <div id="wait" role="status">Building your puzzle…</div>
       </div>
-      <div id="practice" hidden>
-        <div id="boards">
-          <figure><figcaption id="now">Start</figcaption><div id="position"></div></figure>
-          <figure><figcaption>Goal</figcaption><div id="finish"></div></figure>
+      <div id="walk">
+        <div id="walkControls" hidden>
+          <button id="previous" aria-label="Previous step">← Previous</button>
+          <button id="play">Play</button>
+          <span id="progress"></span>
+          <button id="next" aria-label="Next step">Next →</button>
+          <input id="timeline" type="range" min="0" max="1" step="1" value="0" aria-label="Solution step">
         </div>
-        <div id="help"></div>
-        <div id="feedback" role="status"></div>
-        <div class="tools">
-          <button id="undo">Undo</button>
-          <button id="restart">Restart</button>
-          <button id="step">Show a move</button>
-        </div>
+        <p id="instruction" aria-live="polite"></p>
       </div>
       <div id="stats" aria-live="polite"></div>
     </section>
@@ -93,9 +95,22 @@
         <label>Seed<input id="seed" type="number" min="0" max="999999" value="42" inputmode="numeric"></label>
         <button id="shuffle"><svg><use href="#dice"/></svg>New puzzle</button>
       </div>
-      <div id="expert" hidden><div id="fields"></div><small>Expert values override the basic presets. Switching back to Basic restores preset values.</small></div>
+      <div id="expert" hidden>
+        <div class="line"><h3>Puzzle generation</h3><button class="text" id="resetGeneration">Reset</button></div>
+        <div id="fields"></div>
+        <small id="algorithmNote"></small>
+      </div>
+      <details id="printSettings">
+        <summary>3D print settings</summary>
+        <div id="printFields"></div>
+        <button id="printReset" class="text">Reset print settings</button>
+        <small>Adjust the fit without changing the puzzle or its solution.</small>
+      </details>
       <div role="alert" id="error" hidden></div>
       <div class="export">
+        <div class="line"><label for="labelChoice">Engraving</label>
+          <select id="labelChoice"><option value="name">Name + repo</option><option value="specs">Add seed &amp; settings</option><option value="none">None</option></select>
+        </div>
         <div class="line"><label for="parts">Print files</label><span id="dimensions"></span></div>
         <div class="line"><select id="parts"></select><select id="format" aria-label="Print format"><option>STL</option><option>3MF</option></select></div>
         <button id="download" class="primary"><svg><use href="#arrow"/></svg><span>Download STL</span></button>
@@ -110,7 +125,7 @@
       <details open><summary>Printing &amp; assembly</summary><p id="print"></p>
         <p class="note">Digital prototype. Print at 100% in millimeters and check your slicer’s first layer, supports and fit. Physical tolerances haven’t been tested.</p>
       </details>
-      <details id="spoiler"><summary>Show solution</summary><pre id="answer"></pre></details>
+      <details id="spoiler"><summary>Full solution text</summary><pre id="answer"></pre></details>
       <div class="tools">
         <button id="guideFile">Save guide</button>
         <button id="printGuide">Print guide</button>

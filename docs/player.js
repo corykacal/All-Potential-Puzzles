@@ -1,0 +1,99 @@
+// The camera fits the whole path once, so moving a piece never changes zoom.
+(() => {
+  "use strict";
+  const G=PuzzleGeometry, $=id=>document.getElementById(id);
+  const still=matchMedia("(prefers-reduced-motion: reduce)");
+  function samePose(a,b) {
+    return a.rotate===b.rotate && a.invert===b.invert && a.center.every((x,i)=>x===b.center[i]);
+  }
+  function brighten(color) {
+    return "#"+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*1.2+15))
+      .toString(16).padStart(2,"0")).join("");
+  }
+  class Player {
+    constructor(viewer) {
+      this.viewer=viewer;
+      $("next").onclick=()=>this.move(1);
+      $("previous").onclick=()=>this.move(-1);
+      $("timeline").oninput=()=>this.seek($("timeline").valueAsNumber);
+      $("play").onclick=()=>{
+        if (this.running) {this.stop();return;}
+        if (this.cursor>=this.last) this.seek(0);
+        this.run(this.last,true);
+      };
+      document.addEventListener("visibilitychange",()=>{if(document.hidden)this.stop();});
+    }
+    stop() {
+      cancelAnimationFrame(this.id);
+      this.running=false;
+      $("play").textContent="Play";
+    }
+    start(result) {
+      this.stop();
+      this.result=result;
+      this.family=result.recipe.family;
+      this.steps=result.walkthrough;
+      this.last=this.steps.length-1;
+      const frames=[this.steps[0].parts,this.steps.at(-1).parts];
+      if (this.family==="ferry") frames.push(this.steps[1].parts);
+      if (["breakwater","ferry"].includes(this.family))
+        frames.push(PuzzleMotion.pose(result,1,.5));
+      this.frame=PuzzleViewer.measure(frames.flatMap(parts=>parts.flatMap(p=>G.assemble(p).v)));
+      $("timeline").max=this.last;
+      this.seek(0);
+    }
+    seek(i) {
+      this.stop(); this.cursor=i; this.draw();
+    }
+    move(d) {
+      if (d===1 && this.cursor>=this.last) {this.seek(0);return;}
+      const goal=d===1?Math.floor(this.cursor)+1:Math.ceil(this.cursor)-1;
+      if (goal<0) return;
+      if (still.matches) this.seek(goal);
+      else this.run(goal,false);
+    }
+    duration(i) {
+      if (this.family==="breakwater") return 2100;
+      if (this.family==="blocks") return 1150;
+      if (this.family==="dials") return 1350;
+      if (this.family==="ferry" && (i===1 || i===this.last)) return 1500;
+      return 680;
+    }
+    run(goal,auto) {
+      this.stop(); this.running=true; $("play").textContent="Pause";
+      const sign=goal>this.cursor?1:-1;
+      let lastTime=performance.now(),hold=0;
+      const tick=now=>{
+        const elapsed=Math.max(0,Math.min(now-lastTime,100));
+        lastTime=now;
+        if (now>=hold) {
+          const target=sign>0?Math.floor(this.cursor)+1:Math.ceil(this.cursor)-1;
+          const duration=this.duration(Math.max(target,Math.ceil(this.cursor)));
+          const delta=Math.min(Math.abs(target-this.cursor),elapsed/duration);
+          this.cursor=Math.abs(target-this.cursor)<=delta?target:this.cursor+sign*delta;
+          this.draw();
+          if (this.cursor===goal) {this.stop();return;}
+          if (auto && this.cursor===target) hold=now+700;
+        }
+        this.id=requestAnimationFrame(tick);
+      };
+      this.id=requestAnimationFrame(tick);
+    }
+    draw() {
+      const i=Math.ceil(this.cursor), t=this.cursor-i+1;
+      const frame=this.steps[i], prior=this.steps[Math.max(0,i-1)];
+      const parts=PuzzleMotion.pose(this.result,i,t);
+      this.viewer.set(parts.map((p,j)=>{
+        const mesh=G.assemble(p);
+        if (i && !samePose(prior.parts[j],frame.parts[j])) mesh.color=brighten(p.color);
+        return mesh;
+      }),this.frame);
+      $("progress").textContent=i?"Step "+i+" / "+this.last:"Start · "+this.last+" steps";
+      $("instruction").textContent=frame.caption;
+      $("timeline").value=i;
+      $("previous").disabled=!this.cursor;
+      $("next").textContent=this.cursor===this.last?"Restart":"Next →";
+    }
+  }
+  globalThis.SolutionPlayer=Player;
+})();
