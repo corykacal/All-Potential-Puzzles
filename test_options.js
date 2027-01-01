@@ -66,6 +66,30 @@ assert.equal(edit(sliders,{side:4,count:3,long:0,maximum:0}).params.maximum,0);
 const empty=editor({...sliders,distances:()=>[]},1,1,seed);
 assert.ok(empty.options.count && !empty.options.minimum && !empty.options.maximum);
 
+// Search stays opt-in. A successful suggestion must build with the same
+// seed and print settings, even if the caller retained stale move bounds.
+function recover(engine,level,overrides) {
+  const p={...engine.defaults(level,1),...overrides,minimum:80,maximum:82,gap:.35};
+  assert.deepEqual(engine.distances(p,level,seed),[]);
+  const suggestion=PuzzleOptions.suggest(engine,level,1,seed,Object.freeze(p));
+  assert.ok(suggestion?.label);
+  const q=suggestion.params;
+  for (const [key] of engine.printFields) assert.equal(q[key],p[key]);
+  assert.deepEqual(edit(engine,q,level).params,q);
+  const result=engine.build(q,level,seed);
+  assert.ok(result.metric[0]>=q.minimum && (!q.maximum || result.metric[0]<=q.maximum));
+  assert.equal(PuzzleOptions.suggest(engine,level,1,seed,q),null);
+  return q;
+}
+const shorter=recover(sliders,3,{long:20});
+assert.deepEqual([shorter.side,shorter.count,shorter.long,shorter.four,shorter.blocked],[9,23,0,0,7]);
+const fewer=recover(sliders,1,{side:6,count:17,long:0,blocked:4});
+assert.ok(fewer.side===6 && fewer.count<17);
+const simpler=recover(dials,1,{discs:6,pairs:5,levels:6,samples:1});
+assert.deepEqual([simpler.discs,simpler.pairs,simpler.levels],[6,1,6]);
+assert.equal(PuzzleOptions.suggest(dials,1,1,seed,{profile:"Nested"}),null);
+assert.equal(PuzzleOptions.suggest(blocks,1,1,seed,{}),null);
+
 for (const discs of ints(2,6)) {
   const {params:p,options:o}=edit(dials,{profile:"Nested",discs,pairs:5,levels:5});
   assert.deepEqual(o.pairs,ints(1,5).filter(k=>(2*k+1)**discs<=4096));
