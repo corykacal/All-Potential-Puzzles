@@ -116,6 +116,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Why are two dial turns cheaper than one? | [Peg and dial](gear_map.md) · [Motion checks](../lab/test_gear_map.py) |
 | Which extra pen stroke connects two solutions, fills a loop or fills a sphere? | [Three chords](portal_cost.md) · [Budget tests](../lab/test_portal_cost.py) |
 | Why does a vacancy test pass after any single deletion? | [Eight plaques](assembly_budget.md) · [Every subboard](../lab/test_assembly_budget.py) |
+| How much simultaneous leakage can a gate tolerate? | [Three checks](gate_margins.md) · [Margin calculator](../lab/gate_margins.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
