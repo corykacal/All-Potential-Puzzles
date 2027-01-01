@@ -184,6 +184,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How can one repeat a tiny saving? | [A third congruent opening](third_passage.md) |
 | Which price combinations can a single itinerary approach? | [Joint rate sets](route_rates.md) · [Calculator](../lab/route_rates.py) |
 | How late can a fifth slider reveal a changed wall? | [A delayed price change](fold_test.md) |
+| How small can the fixed simplex construction be? | [Four translations](orbit_review.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
