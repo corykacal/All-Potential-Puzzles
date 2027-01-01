@@ -287,6 +287,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can every finite presentation use fewer readings? | [Nine readings](group_axes.md) · [Constructor](../lab/group_axes.py) |
 | Can a loop of order five use just 22 triangles? | [Two disks](order_five.md) · [Constructor](../lab/order_five.py) |
 | What does equality force in the order-five proof? | [Signed circuits](order_five.md#a-lower-bound-from-two-integer-circulations) · [Lean](../proofs/FifthFlow.lean) |
+| Why can one lap cost more than three? | [Last Domino](loop_game.md) · [Route checker](../lab/loop_game.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
