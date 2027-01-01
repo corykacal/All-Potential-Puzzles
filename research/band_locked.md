@@ -176,4 +176,8 @@ If $pb<aq$ and exactly $pb$ insertions are allowed, then $A,Q$ never meet. This 
 
 ## Checks and scope
 
-The [independent checker](../lab/test_band_locked.py) tests the projection for every possible first deficient pair on 83 choices of sizes and equal sizes through 16. It checks the four switch constructions on all 83 choices, the reduced event test with nested insertions, and distances in small permutation layers. Run `python -B lab/test_band_locked.py`. The tests are finite. The proofs above cover all positive sizes. Neither formal verification in Lean, historical novelty nor a physical trial is claimed.
+The [independent checker](../lab/test_band_locked.py) tests the projection for every possible first deficient pair on 83 choices of sizes and equal sizes through 16. It checks the four switch constructions on all 83 choices, the reduced event test with nested insertions, and distances in small permutation layers. Run `python -B lab/test_band_locked.py`. The tests are finite. The proofs above cover all positive sizes. Priority and physical trials remain unverified.
+
+## Lean coverage of the lower bounds
+
+[BandBarrier.lean](../proofs/BandBarrier.lean) verifies the two-list projection argument. For closed adjacent-swap replays it proves the first deficient pair obstruction, the scheduled peak lower bound, concentration at an endpoint for equal widths, and the insertion cover and price inequalities. The proof allows a relaxation of the elementary mixed edits. The passage from braid syntax to the projections and charging each insertion once is a written argument. The upper schedules, cyclic shifts, exact triangle counts and full itinerary recovery are outside this formalization.

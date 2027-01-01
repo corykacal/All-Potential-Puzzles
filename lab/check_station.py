@@ -13,6 +13,20 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'BandBarrier': ('twice', 'commute', 'cost', 'unfold_top', 'unpack_pack', 'pushed',
+                    'double', 'independent', 'mass_pack', 'charge', 'Pair.distinct',
+                    'clean_read', 'preceding', 'action_double', 'action_swap', 'same_col',
+                    'load', 'printed_mass', 'protected_pair', 'change', 'zero_side',
+                    'variation', 'round_trip', 'distance', 'sum_add', 'sum_const', 'sum_le',
+                    'sum_zero', 'single', 'sum_meetings', 'baseline', 'linked_seen',
+                    'untouched', 'conserved', 'far', 'lock_initial', 'no_deficit',
+                    'empty_deficit', 'first_deficit', 'source_of_peak', 'fixed_peak',
+                    'peak_budget', 'crossing_cover', 'one', 'pick_band', 'key_pick',
+                    'grid_project', 'sweep_mark', 'read_marks', 'scheduled_marks', 'start',
+                    'grid_length', 'scheduled_length', 'start_length', 'count',
+                    'cover_count', 'seen_append', 'paid_history', 'paid_cover', 'seen_pos',
+                    'price', 'first_loss', 'endpoint', 'boundary', 'boundary_witness',
+                    'below_threshold', 'scheduled_peak', 'example_prices'),
     'SectionLinks': ('monotone', 'one_more', 'concat', 'extend_star', 'outside',
                      'forget_vertex', 'short_ridge', 'follow_link', 'ridge_connected',
                      'ridge_rank', 'pure', 'ridge_star', 'star_sub', 'count_empty',
