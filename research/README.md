@@ -349,6 +349,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can two swaps rescue a sharing plan if any one pair is skipped? | [Eight Cups](hand_spokes.md) · [Solver](../lab/hand_spokes.py) |
 | What does a spare open lid save? | [Two Clips](hand_echo.md) · [Solver](../lab/hand_echo.py) |
 | Can three passes output every even permutation of five objects? | [110 counters](power_simple.md) · [Lookup](../lab/power_simple.py) |
+| How long can a single run cycle through an entire answer group? | [Sharp bound and every optimum](power_single.md) · [Checks](../lab/test_power_single.py) |
 | Can two moves read any finite permutation table and clear every other slot? | [Square grid](power_tape.md) · [Compiler](../lab/power_tape.py) |
 | How short a cyclic line can read arbitrary permutations? | [Interference criterion](power_line.md) · [Constructor](../lab/power_line.py) |
 | Can repeated power queries run for ever without drifting? | [Periodic lookup](power_period.md) · [Checks](../lab/test_power_period.py) |
