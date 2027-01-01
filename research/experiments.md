@@ -72,6 +72,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Does another plane separate the starting stages? | [Through eight stages](fork_bound.md#can-a-different-plane-keep-the-minima-apart), every order with an interval-preserving plane admits such a layout. | [Census](../lab/test_planar_minima.py) <!-- claims planar_minima --> |
 | What does the algebra forget? | [Two readings](fork_square.md) gives identical augmented free group diagrams with different minimum travel limits. | [Check substitutions](../lab/test_fork_square.py) <!-- claims fork_square fork_word --> |
 | Does the small-order pattern persist? | [Fifteen settings](forced_minima.md) force six extra arrows on every interval-preserving plane. Three limits still suffice. | [Enumeration](../lab/test_forced_minima.py) <!-- claims forced_minima forced_game --> |
+| Can we translate physical gates in both directions? | [Polytope unions](gate_roundtrip.md) convert to pairwise handle rules at unchanged meter readings. The cut prevents extra travel during conversion. | [Polygon and contact tests](../lab/test_poly_gate.py) · [Boxes](../lab/test_box_gate.py) <!-- claims gate_roundtrip box_gate gate_lift --> |
 
 ## What can we make with changing budgets?
 
