@@ -98,6 +98,8 @@ The tree is the Cayley graph of the free product of $k$ groups of order two. The
 
 Decidability alone can also be deduced from [Silva, Corollary 4.8, crediting Sénizergues](https://www.numdam.org/article/ITA_2004__38_1_49_0.pdf#page=15) on free groups. Fix a letter $a$. The even subgroup is free on $x_b=ba$ for $b\ne a$, since substituting $b=x_b a$ leaves just $a^2=1$ and $a x_b a=x_b^{-1}$, the semidirect product presentation. Rewrite any word into the free part followed by its parity bit by tracking parity and outputting $x_b$ or $x_b^{-1}$ for each $b\ne a$. Thus each color class yields two rational subsets of the free subgroup. Recognizability restricts to these subsets and conversely finite-index recognizing kernels there have a common finite-index normal subgroup in the whole group by intersecting their finitely many conjugates. The direct cone test additionally returns a minimal exact device or a specific obstruction that proves growth. No priority claim is needed for the decision problem.
 
+The [extremal calculation](flip_peak.md) determines how often the entire ball is necessary, including a single rule attaining that cost at every sufficiently large radius.
+
 ## Verification
 
 Use `compile_ball(letters, colors)` for a complete dictionary keyed by reduced words. For a deterministic reference `Machine` from the permutation compiler, use `through(rule, H)` for a finite radius or `global_cover(rule)` for all radii. The latter returns `None` exactly in the unbounded case.

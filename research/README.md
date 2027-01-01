@@ -339,6 +339,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Does the binary border test preserve every off-path word? | [Scope](slot_peak.md#evidence-and-limits) · [Lean](../proofs/PeakPath.lean) |
 | Do all two-outcome tests fit solvable groups? | [Six-address obstruction](power_barrier.md) · [Finite criterion](power_barrier.md#a-complete-test-for-metabelian-realizations) |
 | What exactly is Sidon necessary for? | [Weight criterion and counter action](power_conjugates.md#formal-scope) · [Lean](../proofs/PowerWeights.lean) |
+| Can every distinct reduced history need its own slot? | [Full tables](flip_peak.md) · [Constructor](../lab/flip_peak.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
