@@ -155,6 +155,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can a player change an input by turning at a merge? | [A common decoder](tilt_space.md#a-common-decoder-for-arbitrary-tilts) covers arbitrary commands. | [Voxel tests](../lab/test_tilt_space.py) <!-- claims tilt_space tilt_space_check --> |
 | Do mistakes or extra balls enable shortcuts? | [Eight commands per bit](tilt_router.md) preserve shortest word counts on every nonempty subset. | [Voxel audit](../lab/test_tilt_router.py) <!-- claims tilt_router tilt_series --> |
 | Can one geometry change the number of winners while keeping every anonymous budget count? | [Choosing home positions](inverse_growth.md) programs the target and the winning words transfer to a tilt maze. | [Tests](../lab/test_inverse_growth.py) <!-- claims inverse_growth inverse_router --> |
+| Can one maze recover all three travel budgets? | [Three meters](universal_compile.md) give one contractible point solution family per accepted route. | [Constructor and checks](../lab/test_universal_compile.py) <!-- claims universal_compile --> |
 
 ## What can we make with changing budgets?
 
