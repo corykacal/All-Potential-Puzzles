@@ -213,7 +213,9 @@
     const values=[...new Set(rows.map(a=>a.score[0]))].sort((a,b)=>a-b);
     const length=values.reduce((best,x)=>Math.abs(crossings-x)<Math.abs(crossings-best)?x:best);
     const count=rows.filter(a=>a.score[0]===length).length;
-    return {crossings:{values},rank:{min:0,max:Math.min(64,count)}};
+    // Keep rank 1 valid for saved recipes even when the editor has only
+    // one distinct layout and therefore offers no manual rank override.
+    return {crossings:{values},rank:count===1?{values:[0]}:{min:0,max:Math.min(64,count)}};
   }
   const fields=[["rails","Concentric rails",2,4],["sectors","Sectors",3,4],
     ["crossings","Gate crossings",1,13],["rank","Top rank (0 = seed)",0,64]];
@@ -233,10 +235,15 @@
       layout.rank=index+1;
       const parts=relayParts(layout.model,layout.cuts,geometry(layout.model,layout.cuts));
       const guide=relayMotion(parts,layout);
+      const footprint=parts[0].size.slice(0,2).map(x=>Math.ceil(10*x)/10).join(" × ");
+      const fit=pitch>18?"If it won’t fit, reduce rail spacing and regenerate both parts together. ":
+        "This is the smallest spacing. Use a larger bed or choose fewer rails if needed. ";
+      const pattern=rails+" rails, "+sectors+" sectors, "+crossings+" crossings"+
+        (rank?", rank "+rank:"")+".";
       return {parts,layout,...guide,
         metric:[layout.route.length,"crossings"],secondary:[layout.minClearance.toFixed(2)+" mm","nominal clearance"],
         rules:"Free the split ring from the frame. Keep both parts rigid. Pass the ring opening through gaps in the rails and spokes. Count each gate crossed, even when one push crosses several. Finish with the ring fully outside.",
-        print:"Print the frame and ring separately with their flat faces down, at 100% in millimeters. Rail spacing scales the whole kit, including the "+m.gap.toFixed(2)+" mm ring opening. Check the rounded undersides and clean the gaps. Never force a crossing. The clearance estimate assumes ideal rigid parts."};
+        print:pattern+" Print the frame and ring separately with their flat faces down, at 100% in millimeters. Allow "+footprint+" mm for the frame. "+fit+"At "+pitch+" mm spacing the nominal ring opening is "+m.gap.toFixed(2)+" mm. Check the rounded undersides and clean the gaps. Never force a crossing. The clearance estimate assumes ideal rigid parts."};
     }
   };
 })();

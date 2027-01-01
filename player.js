@@ -31,6 +31,7 @@
     }
     start(result) {
       this.stop();
+      this.lastStepAt=-Infinity;
       this.result=result;
       this.family=result.recipe.family;
       this.steps=result.walkthrough;
@@ -48,17 +49,24 @@
       this.stop(); this.cursor=i; this.draw();
     }
     move(d) {
+      // Finish an in-flight move on this click. A burst of further clicks
+      // advances one whole pose at a time instead of queuing animations.
+      const now=performance.now();
+      const instant=this.running || !Number.isInteger(this.cursor) || now-this.lastStepAt<500;
+      this.lastStepAt=now;
       if (d===1 && this.cursor>=this.last) {this.seek(0);return;}
       const goal=d===1?Math.floor(this.cursor)+1:Math.ceil(this.cursor)-1;
       if (goal<0) return;
-      if (still.matches) this.seek(goal);
+      if (instant || still.matches) this.seek(goal);
       else this.run(goal,false);
     }
     duration(i) {
+      if (this.steps[i]?.duration) return this.steps[i].duration;
+      if (this.steps[i]?.escape) return i===this.last?1450:650;
       if (this.family==="breakwater") return 2100;
       if (this.family==="blocks") return 1150;
       if (this.family==="dials" || this.family==="relay") return 1350;
-      if (this.family==="ferry" && (i===1 || i===this.last)) return 1500;
+      if (this.family==="ferry" && this.result.recipe.form!=="corners" && (i===1 || i===this.last)) return 1500;
       return 680;
     }
     run(goal,auto) {

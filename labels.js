@@ -60,7 +60,7 @@
     } else if (family==="ferry") {
       lines.push("LIFT KEY ONLY","SLIDE ONE CELL","REFIT KEY AT GOAL");
     } else if (family==="breakwater") {
-      lines.push(recipe.form==="switches"?"RING AT CENTER":recipe.form==="harbor"?"BOAT AT CENTER":"PUCK AT CENTER",
+      lines.push(recipe.form==="switches"?"RING AT CENTER":"PUCK AT CENTER",
         "TURN 2×2 PAIRS","KEEP AN EXIT OPEN");
       if (params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
       if (!recipe.form) lines.push("LARGE PUCK IS A TEST");

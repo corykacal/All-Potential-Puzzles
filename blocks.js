@@ -381,7 +381,7 @@
         return G.part(labels[i],G.blocks(pose,pitch,gap),palette[i],center,0,invert);
       });
       const common={parts,metric:[answer.options,answer.options===1?"first split":"first splits"],
-        print:(custom?"Print one of each piece. Match the letters to the layer diagrams. ":"Print all four copies or print one four times. Keep their handedness. ")+
+        print:(custom?"Print one of each piece. The optional solution shows the layers. ":"Print all four copies or print one four times. Keep their handedness. ")+
           (support?"Use removable supports beneath overhangs and clean contact faces before assembly.":"Each upper cube sits on a lower cube in the print pose.")+
           " Nominal gap between neighbors is "+gap+" mm. Check the fit without forcing the pieces.",
         ...assemblyGuide(answer,parts,pitch,pieces,dims),path:answer.steps};

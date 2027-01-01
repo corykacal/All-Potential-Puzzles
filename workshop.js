@@ -5,8 +5,9 @@
   const $=id=>document.getElementById(id);
   const viewer=new PuzzleViewer($("scene"));
   const player=new SolutionPlayer(viewer);
-  let family="ferry", form="corners", level=1, size=1, expert=false, view="start", result;
+  let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   const currentEngine=()=>PuzzleForms.engine(family,form);
+  const versionName=id=>({freight:"grips",harbor:"posts",canopy:"lid"}[id]||id);
   const physical=()=>PuzzleForms.forms[family]?.[form];
   let timer, toastTimer;
   for (const [id,e] of Object.entries(engines)) {
@@ -50,6 +51,7 @@
         wrap.append(document.createTextNode(label),input);
         input.name=key;
         input.oninput=()=>{
+          if (key==="pitch") autoSize=false;
           if (host.id==="fields") fields(preserve(key));
           schedule(35);
         };
@@ -106,6 +108,7 @@
     }
     const state=PuzzleOptions.editor(engine,level,size,$("seed").valueAsNumber,values,expert);
     $("expert").hidden=!expert;
+    $("seedField").hidden=!expert;
     controls($("fields"),state.generation,state);
     controls($("printFields"),engine.printFields,state);
     const p=state.params;
@@ -113,7 +116,7 @@
       family==="breakwater" && parseInt(p.board,10)>7?"Flip limits depend on the board and exits. Some seeds cover a smaller range.":
       "Only verified move counts are shown for these settings.";
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
-    $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && p.rank>0);
+    $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && (p.rank>0 || state.options.rank?.length===1));
     for (const b of $("level").children) b.disabled=fixed;
     $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
       form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
@@ -122,7 +125,9 @@
       p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–12 pieces. Custom pieces can differ in shape.":notes[family];
   }
   function refresh() {
-    mark("families",family); mark("level",level); mark("size",size);
+    mark("families",family); mark("level",level);
+    const custom=read("printFields").pitch!==currentEngine().defaults(level,size).pitch;
+    mark("size",autoSize?"auto":custom?"custom":size);
     mark("mode",expert?"expert":"basic"); mark("views",view);
     mark("extras",view);
   }
@@ -135,13 +140,30 @@
     player.stop();
     $("walk").hidden=true;
     clearTimeout(timer); refresh(); busy(true); $("error").hidden=true;
+    $("recover").hidden=true;
     timer=setTimeout(()=>{
       try {
         if (seedChanged && expert) fields(preserve());
-        show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value,form));
+        const input=params(), seed=$("seed").valueAsNumber, label=$("labelChoice").value;
+        const r=autoSize?PrintFit.choose(family,level,seed,input,label,form):
+          generate(family,level,size,seed,input,label,form);
+        size=r.recipe.size;
+        $("printFields").querySelector('[name=pitch]').value=r.recipe.params.pitch;
+        show(r);
       }
       catch (e) {
         $("error").textContent=e.message; $("error").hidden=false;
+        const engine=currentEngine();
+        if (expert && (engine===engines.sliders || (engine===engines.dials && params().profile==="Generated"))) {
+          const b=$("recover");
+          b.hidden=false; b.disabled=false; b.textContent="Find a nearby working setup";
+          b.onclick=()=>{
+            const fix=PuzzleOptions.suggest(engine,level,size,$("seed").valueAsNumber,params());
+            b.disabled=!fix;
+            b.textContent=fix?"Use "+fix.label:"No match. Try a new seed.";
+            if (fix) b.onclick=()=>{fields(fix.params);schedule(20);};
+          };
+        }
         $("wait").textContent="Adjust the design settings to generate a model.";
         $("stats").replaceChildren();
         document.querySelector(".instructions").hidden=true;
@@ -170,11 +192,11 @@
   };
   group("size",v=>{
     const prev=params(); delete prev.pitch;
-    size=Number(v); fields(prev); schedule(30);
+    autoSize=v==="auto"; size=autoSize?1:Number(v); fields(prev); schedule(30);
   });
   group("mode",v=>{expert=v==="expert";fields(read("printFields"));schedule(30);});
   $("resetGeneration").onclick=()=>{fields(read("printFields"));schedule(30);};
-  $("printReset").onclick=()=>{fields(read("fields"));schedule(30);};
+  $("printReset").onclick=()=>{autoSize=true;size=1;$("labelChoice").value="name";fields(read("fields"));schedule(30);};
   $("labelChoice").onchange=()=>{
     if (["guide","label"].includes(view) && $("labelChoice").value==="none") {view="start";viewer.reset();}
     schedule(30);
@@ -182,6 +204,7 @@
   function changeView(v) {
     view=v;
     refresh(); viewer.reset();
+    if (view==="reassemble" && family==="dials") viewer.pitch=.27;
     if (view==="label" || view==="guide") viewer.top();
     render();
   }
@@ -202,7 +225,7 @@
     if (!$("seed").value) { $("seed").value=result?.recipe.seed??42;changeSeed(20); }
   };
   $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);changeSeed(20);};
-  $("defaults").onclick=()=>{level=1; size=1; $("seed").value=42; $("labelChoice").value="name";preset();};
+  $("defaults").onclick=()=>{level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
   $("top").onclick=()=>viewer.top();
   $("resetView").onclick=()=>viewer.reset();
   $("plus").onclick=()=>viewer.zoom(1.22);
@@ -236,7 +259,10 @@
     player.stop();
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
-    if (view==="reassemble") {player.start(RelayMotion.reassemble(result));return;}
+    if (view==="reassemble") {
+      player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
+      return;
+    }
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
       fit:form==="gate"?"The tall key passes through the opening and the lid rests flat.":"Set the puck aside. Every post should pass through a hole as the lid settles.",
@@ -249,7 +275,7 @@
     if (view==="fit") { checkFit(); return; }
     const meshes=view==="plate"?selection():view==="guide"?[G.assemble(result.parts[0])]:
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
-      view==="exploded"?(family==="blocks" || family==="relay"?result.plate:result.parts.map(exploded)):
+      view==="exploded"?(family==="blocks" || family==="relay"?explodeAssembly(result):result.parts.map(exploded)):
       frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);
   }
@@ -263,12 +289,19 @@
     $("dimensions").textContent=displaySize(s)+" mm";
     $("download").querySelector("span").textContent="Download "+$("format").value;
     const largest=result.parts.reduce((a,b)=>Math.max(...a.size.slice(0,2))>=Math.max(...b.size.slice(0,2))?a:b);
-    $("exportNote").textContent=whole?largest.name+" needs "+displaySize(largest.size.slice(0,2))+" mm. Choose individual parts if the plate is too large.":"One part, flat on the bed. Choose Full plate for the whole kit.";
+    const oversize=Math.max(...s.slice(0,2))>PrintFit.bed;
+    $("exportNote").classList.toggle("warning",oversize);
+    $("exportNote").textContent=!oversize?(whole?"Plate fits within 220 × 220 mm. Allow space for your brim.":"One part, flat on the bed."):
+      !whole?"Over 220 mm. Reduce print size or check your bed.":
+      Math.max(...largest.size.slice(0,2))>PrintFit.bed?largest.name+" needs "+displaySize(largest.size.slice(0,2))+" mm. Reduce print size or use a larger bed.":
+      "Over 220 mm as laid out. Select individual parts or split the plate in your slicer.";
   }
   $("parts").onchange=()=>{changeView("plate");exportInfo();};
   $("format").onchange=exportInfo;
   function show(r) {
     result=r;
+    $("sizeNote").textContent=autoSize?"Auto selected "+(size?"Medium":"Small")+" for a 220 × 220 mm bed. Larger kits may need several print jobs.":
+      "Print dimensions affect fit and leave the solution unchanged.";
     const l=r.layout;
     $("pieceCount").hidden=family!=="blocks";
     $("presetInfo").textContent=family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
@@ -280,7 +313,7 @@
     const {guide,engraving}=r.recipe;
     document.querySelector('[data-val="guide"]').hidden=!guide;
     document.querySelector('[data-val="fit"]').hidden=!r.checker;
-    document.querySelector('[data-val="reassemble"]').hidden=family!=="relay";
+    document.querySelector('[data-val="reassemble"]').hidden=family!=="relay" && family!=="dials";
     document.querySelector('[data-val="label"]').textContent=family==="relay"?"Reset map":"Label";
     if (engraving) {
       PuzzleViewer.highlight(r.parts[r.labelIndex],([,y,z])=>z===engraving.depth ||
@@ -292,7 +325,8 @@
     $("caption").textContent=name+"  ·  "+(physical()?.[0]||"3D preview");
     document.querySelector(".instructions").hidden=false;
     $("playTitle").textContent="How to play "+name;
-    $("rules").textContent=r.rules; $("print").textContent=r.print;
+    $("rules").textContent=r.rules;
+    $("print").textContent=r.print+(family==="relay"?" "+r.startText:"");
     $("spoiler").open=false; $("answer").textContent=r.solution;
     $("diagrams").replaceChildren();
     PuzzleDiagrams(r,$("diagrams"));
@@ -311,7 +345,8 @@
   function save(data,type,suffix) {
     const url=URL.createObjectURL(new Blob([data],{type}));
     const a=document.createElement("a");
-    a.href=url; a.download=family+"-"+(form?form+"-":"")+result.recipe.seed+suffix;
+    const key=result.recipe.params.rank?"rank-"+result.recipe.params.rank:result.recipe.seed;
+    a.href=url; a.download=family+"-"+(form?form+"-":"")+key+suffix;
     document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
@@ -326,7 +361,9 @@
   $("printGuide").onclick=()=>window.print();
   $("guideFile").onclick=()=>{
     const r=result;
-    const text=[engines[family].title+" · Seed "+r.recipe.seed,r.rules,
+    const selector=r.recipe.params.rank?"Rank "+r.recipe.params.rank:"Seed "+r.recipe.seed;
+    const text=[engines[family].title+(physical()?" · "+physical()[0]:"")+" · "+selector,
+      "Start\n"+r.startText,r.rules,"Win\n"+r.winText,
       (r.diagrams||[]).map((s,i)=>(i?"Goal":"Start")+"\n"+s).join("\n\n"),r.print,
       r.parts.map(p=>p.name+" · "+displaySize(p.size)+" mm").join("\n"),
       "Print at 100% in millimeters. Physical fit untested."].join("\n\n");
@@ -336,12 +373,12 @@
     if (version!==1 || !p || typeof p!=="object" || Array.isArray(p) ||
         typeof id!=="string" || ![l,s,seed].every(Number.isInteger)) throw Error("Choose a version 1 workshop recipe.");
     // Version 1 predates the corner-to-corner design. Its Ferry recipes use P.
-    const selected=versionId||(id==="ferry"?"freight":id==="breakwater"?"harbor":undefined);
+    const selected=versionName(versionId)||(id==="ferry"?"grips":id==="breakwater"?"posts":undefined);
     const r=generate(id,l,s,seed,p,mark,selected);
     if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
       throw Error("The recipe layout differs from this generator version.");
     clearTimeout(timer);
-    family=id;level=l;size=s;$("seed").value=seed;$("labelChoice").value=mark;
+    family=id;level=l;size=s;autoSize=false;$("seed").value=seed;$("labelChoice").value=mark;
     form=selected;
     const e=currentEngine(), defaults=e.defaults(l,s);
     expert=(e.generationFields||e.fields).some(([k])=>k in p && p[k]!==defaults[k]);
@@ -367,11 +404,11 @@
   };
   function openLink() {
     if (location.hash) {
-      const name=location.hash.slice(1);
+      const name=versionName(location.hash.slice(1));
       const id=Object.keys(PuzzleForms.forms).find(key=>Object.hasOwn(PuzzleForms.forms[key],name))||
         (name==="interlocks-expert"?"blocks":name);
       if (Object.hasOwn(engines,id)) {
-        family=id; level=name==="interlocks-expert"?3:1; size=1; view="start"; expert=false;
+        family=id; level=name==="interlocks-expert"?3:1; size=1; autoSize=true; view="start"; expert=false;
         const choices=PuzzleForms.forms[id]||{};
         form=Object.hasOwn(choices,name)?name:Object.keys(choices)[0];
         $("seed").value=42;$("labelChoice").value="name";

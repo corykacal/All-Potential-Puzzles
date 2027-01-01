@@ -67,5 +67,30 @@
     }
     return {options,params,generation};
   }
-  globalThis.PuzzleOptions={editor};
+  // Explicit recovery only. Probe at most three replacement batches, keeping
+  // the seed, print settings and board size. Never edit the original inputs.
+  function suggest(engine,level,size,seed,params) {
+    const {sliders,dials}=PuzzleLab.engines;
+    if (engine!==sliders && engine!==dials) return null;
+    const p={...engine.defaults(level,size),...params};
+    if (engine===dials && p.profile!=="Generated") return null;
+    if (engine.distances(p,level,seed).length) return null;
+    const short={long:0,four:0};
+    const trials=engine===sliders?
+      [short,{...short,blocked:1},{...short,blocked:1,count:Math.min(p.count,p.side+1)}]:
+      [{pairs:1},{pairs:1,discs:Math.min(3,p.discs)}];
+    let previous=p;
+    for (const changes of trials) {
+      if (Object.keys(changes).every(k=>changes[k]===previous[k])) continue;
+      previous={...p,...changes};
+      const trial=editor(engine,level,size,seed,previous);
+      if (!trial.options.minimum) continue;
+      const q=trial.params;
+      const label=engine===sliders?q.count+" two-cell bars · "+q.blocked+"+ blockers":
+        q.discs+" discs · 1 turn pair";
+      return {params:q,label};
+    }
+    return null;
+  }
+  globalThis.PuzzleOptions={editor,suggest};
 })();
