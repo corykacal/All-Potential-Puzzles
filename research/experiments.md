@@ -148,6 +148,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can a fixed-slope family use fewer sliders? | [Nineteen sliders](fixed_guard.md) use only an upper bound on one product. | [LP tests](../lab/test_fixed_guard.py) <!-- claims fixed_guard fixed_nineteen --> |
 | Can omitted probabilities change the failure horizon? | [Projection preserves the estimate](five_survival.md#lean-scope) without requiring agreement of the missing components. | [Lean](../proofs/FiveSurvival.lean) <!-- claims survival_projected --> |
 | Can longer maneuvers always save space? | [Port splicing](tilt_bound.md) forces quadratic open area in the planar worst case. | [Lean](../proofs/TiltRuns.lean) · [Cell tests](../lab/test_tilt_board.py) <!-- claims tilt_bound tilt_runs tilt_board --> |
+| What changes when a second set doubles the ring? | [One kit fits a stroke that defeats every larger order](sleeve.md). | [Checks](../lab/test_sleeve.py) <!-- claims sleeve sleeve_order sleeve_check --> |
 
 ## What can we make with changing budgets?
 

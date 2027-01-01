@@ -202,6 +202,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can upper bounds replace an exact launch product? | [Eight fixed coordinates](fixed_guard.md) |
 | Which compressed survival estimates are formal? | [Projected probabilities in Lean](five_survival.md#lean-scope) |
 | How much space is necessary for a tilt puzzle? | [A lane bound and sparse board](tilt_bound.md) · [Compiler](../lab/tilt_board.py) |
+| Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
