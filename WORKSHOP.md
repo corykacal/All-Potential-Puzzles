@@ -23,7 +23,11 @@
 
 ## Reset and assembly
 
-**Name + guide** adds recovery marks. Inspect **Label** and **Empty tray**. Match recessed outlines to reset a tray. Leave Corner Run’s diamond empty. Ferry’s research kits mark only the key so players can discover the packing. Interlocks records the target on a fitted stand. Relay’s token marks the start with a dot. Stand the ring upright, point its gap toward the hub and reverse the solution to assemble it. **None** omits engravings, stand and token.
+**Name + guide** adds recovery marks. Inspect **Label** and **Empty tray**. Match recessed outlines to reset a tray. Leave Corner Run’s diamond empty. Ferry’s research kits mark only the key so players can discover the packing. Interlocks records the target on a fitted stand. **None** omits engravings, stand and token.
+
+In [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay), match the frame openings to **Reset map**. The dot marks the starting pocket. Choose **Reassemble** to follow the return path from a loose ring. Keep the split facing the hub. Use **How to solve** to free the ring again.
+
+The digital recovery tests shuffle intact, uncolored parts. They check setup marks, matching shapes, and orientation cues on selected kits. A real drop can damage a part, and readers can interpret markings differently. Print fit, impact resistance and first-time player comprehension still need physical trials.
 
 Preview lids with **Check fit**. Print lip up. Seat the Gate key or remove the Canopy puck, then lower the lid lip down with its V-notch at the back. Never force it.
 
@@ -54,7 +58,15 @@ node test_recovery.js
 node test_forms.js
 node test_fastener.js
 node test_relay.js
+node test_relay_reset.js
 node test_three_mf.js
+```
+
+To reproduce the icon sheets, run these commands from the repository root with Node and Blender 5.2 on your path. The [puzzle render](art/render_workshop_icons.py) reads [workshop solids](art/icon_models.js) in memory. The [toolbar render](art/toolbar_icons.py) models the controls with the same materials and lighting.
+
+```sh
+blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
+blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/toolbar_icons.py
 ```
 
 GitHub Pages serves the contents of `docs/` from the root of `gh-pages`. Publish the tested tree after changing `docs/` on `main`. Keep generated puzzle files out of the site.
