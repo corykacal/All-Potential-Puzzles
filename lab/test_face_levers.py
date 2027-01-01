@@ -4,7 +4,7 @@ The printed stop list and the permitted triples are separate test oracles.
 No solver, layout evaluator, or generated geometry is imported.
 """
 from collections import Counter
-from itertools import combinations, product
+from itertools import combinations, permutations, product
 from math import atan2, degrees, hypot
 import unittest
 
@@ -21,6 +21,19 @@ ALLOWED = (
 
 def stop_inputs(parity):
     return [tuple(int(i)-1 for i in triple+"7") for triple in BLOCKED[parity].split()]
+
+
+def hidden_stops(board):
+    # Read the two published prototype rows. All other L boards are just
+    # relabelings of 4, 5, 6 on the identity-matching prototype.
+    if board == "H":
+        triples = "124 125 126 134 135 136 234 235 236 456"
+    else:
+        prototype = "123 124 125 134 136 156 235 236 246 345"
+        triples = prototype.translate(str.maketrans("456", board))
+    allowed = {frozenset(t) for t in triples.split()}
+    return [tuple(int(i)-1 for i in t)+(6,) for t in combinations("123456", 3)
+            if frozenset(t) not in allowed]
 
 
 def cam(t):
@@ -124,6 +137,33 @@ class LeverTests(unittest.TestCase):
             self.assertEqual(Counter(distance.values()),
                              dict(enumerate([1, 6, 21, 23, 20, 15, 6, 1])))
             self.assertEqual((distance[63], ways[63]), (7, 1728))
+
+    def test_hidden_boards_and_four_probe_contacts(self):
+        signatures = {}
+        for label in ["H"] + ["".join(p) for p in permutations("456")]:
+            tests = hidden_stops(label)
+            self.assertEqual(len(tests), 10)
+            legal = {w for w in range(128) if min(clearances(registered(w), tests)) >= 0}
+            self.assertEqual(len(legal), 95)
+            arcs = sum((w ^ (1 << i)) in legal for w in legal for i in range(7))
+            self.assertEqual(arcs, 566)
+            ways = {64: 1}
+            for w in sorted(legal, key=lambda v: (v ^ 64).bit_count()):
+                if w != 64:
+                    ways[w] = sum(ways.get(w ^ (1 << i), 0) for i in range(7))
+            self.assertEqual(ways[63], 1800)
+
+            gaps = []
+            for trial in ("156", "146", "256", "246"):
+                q = registered(64)
+                for i in trial[:2]:
+                    q[int(i)-1] = 24
+                q[int(trial[-1])-1] = 5.5
+                gaps.append(min(clearances(q, tests)))
+            self.assertGreaterEqual(min(gaps), 0)
+            signatures[label] = tuple(g > 0 for g in gaps)
+        self.assertEqual(signatures["H"], (False,)*4)
+        self.assertEqual(len(set(signatures.values())), 7)
 
     def test_ambiguous_reports(self):
         for t in (11, 11.5, 12, 12.5, 13):
