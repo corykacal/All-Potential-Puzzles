@@ -68,14 +68,14 @@ function verify(r,guard) {
 
 const observed=levels.map(()=>new Set()), starts=levels.map(()=>new Set());
 const defaults=E.defaults(1,1);
-const defaultGoal=E.build(defaults,1,42).layout.goal;
+const goalPatterns=new Set();
 assert.equal(defaults.board,"7 × 7");
 for (let seed=0;seed<64;seed++) {
   const results=levels.map(level=>{
     assert.deepEqual(E.defaults(level,1),defaults);
     const r=E.build(defaults,level,seed);
     verify(r,true);
-    assert.equal(r.layout.goal,defaultGoal);
+    goalPatterns.add(r.layout.goal);
     assert.equal(r.secondary[0],2442);
     observed[level].add(r.path.length);
     starts[level].add(r.layout.start);
@@ -83,33 +83,37 @@ for (let seed=0;seed<64;seed++) {
   });
   const lengths=results.map(r=>r.path.length);
   for (const [level,r] of results.entries()) {
+    assert.equal(r.layout.goal,results[0].layout.goal);
     assert.deepEqual(r.levelCounts,lengths);
     assert.equal(r.difficultyNote,"");
     if (level) assert.ok(lengths[level-1]<lengths[level]);
   }
 }
 const bands=observed.map(s=>[Math.min(...s),Math.max(...s)]);
+assert.ok(goalPatterns.size>=2);
 assert.deepEqual(bands,[[2,5],[6,10],[11,14],[15,19]]);
 assert.ok(starts.every(s=>s.size>=10));
 console.log("Breakwater 7 × 7 shortest flips over 64 seeds",bands,"distinct starts",starts.map(s=>s.size));
 
-// Both open-edge rules use a single lid per size and exit setting.
+// A seed chooses the same goal orientation for all levels and both rules.
+// Seed 3 turns the diagrams by a quarter turn relative to seed 0.
 // Check each advertised cap, including fallback routes for narrow filters.
 for (const n of [5,7,9,11,13]) for (const targetExits of ["One","Two"]) {
   const goals=new Set();
+  const farGoals=new Set();
   for (const rule of ["Protected","Free"]) {
     const p={...defaults,board:n+" × "+n,targetExits,rule};
     const guard=rule==="Protected";
     const cap=E.limits(p).maximum.max;
     const far=E.build({...p,minimum:cap,maximum:cap},3,0);
-    goals.add(far.layout.goal);
+    farGoals.add(far.layout.goal);
     verify(far,guard);
     assert.equal(far.path.length,cap);
     assert.ok(far.difficultyNote);
     assert.equal(E.frame(far.layout.goal,n,guard).open.length,targetExits==="One"?1:2);
     if (n<=7) assert.equal(Math.max(...shortest(far.layout.goal,n,guard).values()),cap);
     const counts=levels.map(level=>{
-      const r=E.build(p,level,999999);
+      const r=E.build(p,level,3);
       verify(r,guard);
       goals.add(r.layout.goal);
       return r.path.length;
@@ -117,6 +121,8 @@ for (const n of [5,7,9,11,13]) for (const targetExits of ["One","Two"]) {
     for (const level of [1,2,3]) assert.ok(counts[level]>counts[level-1]);
   }
   assert.equal(goals.size,1);
+  assert.equal(farGoals.size,1);
+  assert.notEqual([...goals][0],[...farGoals][0]);
 }
 for (const rule of ["Protected","Free"]) {
   const p={...defaults,board:"Turn the Tide",rule};
@@ -140,4 +146,4 @@ const standard=PuzzleLab.generate("breakwater",2,1,42,{},"none");
 const otherFit=PuzzleLab.generate("breakwater",2,0,42,{pitch:28,post:70,gap:0.6,rise:16},"none");
 assert.deepEqual(otherFit.layout,standard.layout);
 assert.deepEqual(otherFit.path,standard.path);
-console.log("Reusable lids, directed shortest paths, certified large boards and range limits passed.");
+console.log("Rotated goal diagrams, directed shortest paths, certified large boards and range limits passed.");
