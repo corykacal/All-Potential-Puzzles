@@ -1,6 +1,6 @@
 # When is a piece invisible to a shortest solution?
 
-**Research note · exhaustive finite experiment.** Given a collection of sliding plates with one common pin, removing a plate can leave every fastest escape intact while changing what else the player can do. I compare the entire set of successful up/down records, including paths of arbitrary finite length. In one population of 138,415 triples only two pass all three tests below. An optimizer that discards zero improvement in shortest distance throws both away.
+**Research note · exhaustive finite experiment.** Given a collection of sliding plates with one common pin, removing a plate can leave every fastest escape intact while changing what else the player can do. I compare the entire set of successful up/down records, including paths of arbitrary finite length. In one population of 138,415 triples only two have a hidden track. An optimizer that discards zero improvement in shortest distance throws both away.
 
 ## What counts as the same puzzle?
 
@@ -40,6 +40,17 @@ The second is a shortest witness of the difference. For a hand check, a direct c
 
 ## How to reproduce the classification
 
+Run the [census](../lab/track_languages.py) and [regression tests](../lab/test_track_languages.py) from the project root with Python 3. Both work in memory using only the standard library. These commands use the Windows Python launcher. The first two commands run the small checks. The third prints all four completed rows and both hidden triples. The fourth verifies the full results against the table.
+
+```powershell
+py -3 -B lab/track_languages.py
+py -3 -B lab/test_track_languages.py
+py -3 -B lab/track_languages.py --full --examples
+py -3 -B lab/test_track_languages.py --full
+```
+
+The first four columns give H, the lower and upper turn counts and the number of tracks. The last column counts states in the largest reachable machine before minimization, including the sink. For each hidden triple, the program prints a shortest common record. Each removal line gives the new minimum and the shortest record made possible by that removal, omitting the starting zero. The program searches paired machines directly for these witnesses. The [independent discriminator census](discriminators.md) checks the first-exit version separately. The partial H=7 language count above lies outside these commands.
+
 For each score expand to a unit walk and precompute the bit mask M(h) of indices at height h. Start with bit 0. Given mask B and requested signed step s, the new mask is
 
     ((B << 1) | (B >> 1)) & M(h + s).
@@ -48,6 +59,6 @@ Use zero outside the range. After a fixed record, possible joint indices are pre
 
 Partition states first by height, assigning the sink a separate class. This refinement of accepting versus rejecting is safe here. Any nonempty tuple reachable by a prefix can follow its reverse to the origin, then a solution by the [height theorem](height_bounds.md). An accepting suffix must have net change H minus the current height. Two different heights therefore cannot have the same suffix language.
 
-Repeatedly group by (old class, up successor class, down successor class) until no class splits. The limit is exact because two states agree on all finite suffixes precisely when they agree on acceptance and each letter takes them into agreeing states. Number the quotient by breadth-first discovery, up before down, from the initial class. Serialize the full table of acceptance bits and successor numbers. Compare tables for equality, with no probabilistic fingerprints. Memoize all one-deletion tables. The largest unminimized reachable machine in each row had 91, 194, 443 and 481 states, respectively.
+Repeatedly group by (old class, up successor class, down successor class) until no class splits. The limit is exact because two states agree on all finite suffixes precisely when they agree on acceptance and each letter takes them into agreeing states. Reserve 0 for the sink and number the other classes by breadth-first discovery, up before down, from the initial class. Serialize the unique accepting class number and the full table of successor numbers. Compare tables for equality, with no probabilistic fingerprints. Memoize all one-deletion tables. The largest unminimized reachable machine in each row had 91, 194, 443 and 481 states, respectively.
 
 This uses standard determinization and automaton minimization. The research result is the puzzle census and the separating example. Distinguishing all classes under an adversarial choice of moves, or counting statistically different play experiences, would require different experiments.
