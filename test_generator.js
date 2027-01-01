@@ -192,3 +192,74 @@ for (const family of Object.keys(engines)) {
   assert.equal(marked.walkthrough.at(-1).parts.length,plain.parts.length);
 }
 console.log("Engraved areas and unaltered puzzle layouts passed.");
+
+// Exercise the wide branches and compare a second physical rendering of
+// each layout. Changing tolerances and labels must preserve every move.
+const scaled={
+  ferry:{kit:"Generated",side:7,count:11},
+  sliders:{side:9,count:26,long:4,four:2,blocked:3},
+  blocks:{assembly:"Custom box",width:8,depth:8,height:6,count:8},
+  breakwater:{board:"13 × 13"},
+  dials:{profile:"Nested",discs:6,levels:13,pairs:1}
+};
+for (const [id,p] of Object.entries(scaled)) {
+  const e=engines[id], generation=e.generationFields||e.fields;
+  const names=[...generation,...e.printFields].map(a=>a[0]);
+  assert.deepEqual(names.sort(),Object.keys(e.defaults(0,0)).sort());
+  const r=generate(id,2,0,42,p,"specs");
+  const fit=Object.fromEntries(e.printFields.map(([key,,min])=>[key,min]));
+  const other=generate(id,2,0,42,{...p,...fit},"none");
+  assert.deepEqual(r.layout,other.layout);
+  assert.deepEqual(r.path,other.path);
+  assert.ok(r.walkthrough.length>=2 && r.startText && r.winText);
+  for (const step of [1,Math.ceil((r.walkthrough.length-1)/2),r.walkthrough.length-1]) {
+    const frame=r.walkthrough[step];
+    assert.equal(PuzzleMotion.pose(r,step,0),r.walkthrough[step-1].parts);
+    assert.equal(PuzzleMotion.pose(r,step,1),frame.parts);
+    for (const part of PuzzleMotion.pose(r,step,.5)) {
+      assert.ok(part.center.every(Number.isFinite));
+      assert.ok(Number.isFinite(part.rotate));
+    }
+  }
+  if (id==="ferry") {
+    assert.equal(r.layout.side,7);assert.equal(r.layout.packing.length,11);
+  } else if (id==="sliders") {
+    assert.equal(r.layout.bars.length,26);replaySliders(r);
+  } else if (id==="blocks") {
+    assert.equal(new Set(r.layout.pieces.flat().map(c=>c.join())).size,8*8*6);
+    assert.equal(r.layout.pieces.length,8);
+  } else if (id==="breakwater") {
+    assert.equal(r.layout.n,13);replayFlips(r);
+  } else {
+    assert.equal(r.metric[0],1457);replayDiscs(r);
+    const radius=20+p.levels*r.recipe.params.pitch-1;
+    for (const part of r.parts.slice(0,6)) {
+      const reach=Math.max(...G.assemble(part).v.map(([x,y])=>Math.hypot(x,y)));
+      assert.ok(reach>radius+6.9 && reach<radius+7.2);
+    }
+    assert.ok(r.walkthrough.at(-1).parts.at(-1).center[1]>radius+7.2+6);
+  }
+}
+console.log("Scaled families, solver invariance, motion endpoints and Dials grip clearance passed.");
+
+// Regress the old viewer bug where dragging re-fit the projected rectangle.
+require("./docs/viewer.js");
+globalThis.devicePixelRatio=1;
+const camera=Object.create(PuzzleViewer.prototype);
+camera.canvas={width:0,height:0,clientWidth:640,clientHeight:460};
+camera.request=()=>{};
+camera.set([{...G.tray(114,54,2,6,2),color:"#444444"}]);
+const scales=[];
+camera.draw=(_,m)=>{
+  scales.push(Math.hypot(...m.right)*m.w/2);
+  assert.ok(Math.abs(Math.hypot(...m.up)*m.h/2-scales.at(-1))<1e-8);
+  assert.deepEqual(m.offset,[0,0]);
+};
+camera.reset();
+for (let i=0;i<500;i++) {
+  camera.yaw=i*.2; camera.pitch=Math.sin(i)*Math.PI/2; camera.render();
+}
+assert.ok(Math.max(...scales)-Math.min(...scales)<1e-8);
+camera.zoom(2);camera.top();camera.render();
+assert.ok(Math.abs(scales.at(-1)-2*scales[0])<1e-8);
+console.log("Fixed orbit scale and zoom passed.");
