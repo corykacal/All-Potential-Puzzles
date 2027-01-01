@@ -14,7 +14,7 @@ The fifteen positive differences are distinct. Thus the [substitution theorem](p
 
 **No solvable group, finite or infinite, realizes the table.** This holds even if the required failure at 12 is allowed any nonidentity value. The same impossibility holds in any group of projective transformations of a line over a field. A finite search also excludes every rearrangement kit with at most eight slots. Whether *some* larger finite group realizes the table remains open here.
 
-These exclusions concern the displayed power expression. An arbitrary finite-state recognizer, or a test using more scans or different constants, has different constraints. Even for three unary scans the obstruction applies to every program that hits its fixed target at zero and one. Moving all constants to the right by conjugation and cancelling the target at zero leaves $X^tY^tZ^t$. The hit at one forces $Z=(XY)^{-1}$.
+These exclusions concern the displayed power expression. An arbitrary finite-state recognizer, or a test using more scans or different constants, has different constraints. Even for three unary scans the obstruction applies to every program that hits its fixed target at zero and one. Moving all constants to the right by conjugation and cancelling the target at zero leaves $X^tY^tZ^t$. The hit at one forces $Z=(XY)^{-1}$. With freedom to choose the addresses, even [all sixty elements of a nonsolvable group](power_simple.md) can be read on 110 slots.
 
 ## Why the three hits force commutation
 
