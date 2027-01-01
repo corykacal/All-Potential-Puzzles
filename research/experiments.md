@@ -112,6 +112,7 @@ The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.m
 | Do five translated copies of one simplex admit a general equivalence test? | [A fixed full-dimensional shape](congruent_orbit.md) still encodes the undecidable comparison. | [Constructor and checks](../lab/test_congruent_orbit.py) <!-- claims congruent_orbit congruent_price --> |
 | What does the reduction add to prior work? | [Source comparison and signed decoder](orbit_prior.md) reduce the five-opening construction to 114 sliders. | [Decoder checks](orbit_prior.md#why-optimal-visits-copy-the-signal) <!-- claims orbit_prior orbit_binary --> |
 | How can we certify all-route equality for coupled sliders? | [Signed walls](signed_gates.md) admit a finite half-grid and a bounded table of arrival differences. | [Rounding proof](../proofs/SignedRounding.lean) · [Comparison proof](../proofs/ResidualTest.lean) <!-- claims signed_gates signed_grid residual_test residual_rank --> |
+| Do fixed rational openings admit a universal grid of optimal poses? | [Four trapezoids](poly_words.md) multiply the needed denominator by sixteen per lap at slope one half. | [LP tests](../lab/test_poly_words.py) <!-- claims poly_words poly_denominator --> |
 
 ## What can we make with changing budgets?
 
