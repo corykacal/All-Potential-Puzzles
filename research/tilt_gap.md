@@ -363,5 +363,5 @@ classes for the height assignment.
 This is a mathematical construction with finite checks. It does not
 establish historical priority, a Lean verification, simultaneous control
 of several starts, or a physical test. Reset may require placing the bead
-back at a start. Whether three tilts suffice for every connected graph
-of the stated degrees at optimal worst-case volume remains open here.
+back at a start. The [three-tilt construction](tilt_three.md) handles all graphs
+of the stated degrees at optimal worst-case volume by mixing arrival axes.

@@ -243,6 +243,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which compressed survival estimates are formal? | [Projected probabilities in Lean](five_survival.md#lean-scope) |
 | How much space is necessary for a tilt puzzle? | [A lane bound and sparse board](tilt_bound.md) · [Compiler](../lab/tilt_board.py) |
 | How much space can knowing the starting pad save? | [Four tilts at optimal volume and three with a phase bit on bipartite graphs](tilt_gap.md) |
+| Can every directed move use three tilts at optimal volume? | [A sharp three-tilt construction and a five-pad lower bound](tilt_three.md) |
 | Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
 | Can one bounded control create an undecidable safety boundary? | [A scalar shift register](viability_prior.md) |
 | How large a whole-number penalty is guaranteed? | [Sharp coefficient](two_integer.md#a-sharp-uniform-estimate-in-lean) |
