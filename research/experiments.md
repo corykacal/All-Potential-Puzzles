@@ -177,6 +177,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can every shortest solution survive two transcription errors? | [A fourteen-pad tray](repair_puzzle.md) attains the maximum odd count while correcting two entries. | [Checks](../lab/test_repair_puzzle.py) <!-- claims repair_puzzle repair_tilt --> |
 | Does the construction always meet the lower bound? | [The deterministic theorem](solution_size.md#lean-verification) includes recovery and a rejecting-sink variant. | [Combined proof](../proofs/BlockMinimum.lean) <!-- claims block_size block_build block_minimum --> |
 | What forces a legal nonempty face? | [The trimming rule](projection_surface.md#the-arithmetic-in-lean) is formal for rational caps and settings. | [Lean](../proofs/ProjectionTrim.lean) <!-- claims projection_trim --> |
+| What if the point has a three-dimensional room to move? | [A solid with connected interior](solid_surface.md) realizes every sphere with three axis limits. | [Constructor and checks](../lab/test_solid_surface.py) <!-- claims solid_surface solid_sphere --> |
 
 ## What can we make with changing budgets?
 
