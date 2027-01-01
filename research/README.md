@@ -293,6 +293,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a bounded search cover arbitrarily large complexes? | [Branch flows](branch_flows.md) · [Triangulator](../lab/branch_flows.py) |
 | What geometry is forced by exact order five? | [The two-disk characterization](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) |
 | Can one fixed housing serve all group diagrams? | [Universal panel](universal_panel.md) · [Lean](../proofs/UniversalPanel.lean) · [Compiler](../lab/universal_panel.py) |
+| Can the short-word decision boundary use one fixed housing? | [Three distinct letters](loop_panel.md#one-fixed-housing-and-three-distinct-letters-per-equation) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

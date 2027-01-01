@@ -266,6 +266,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How much branching does odd torsion need? | [Integer circulations](branch_flows.md) reduce the exact minimum to a finite search and generate complexes from flows. | [Tests](../lab/test_branch_flows.py) <!-- claims branch_flows branch_spectrum branch_growth --> |
 | Must the smallest order-five examples have the same underlying space? | [Cutting along six edges](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) recovers both disks and their attaching words. | [Example](../lab/order_five.py) <!-- claims fifth_rigid --> |
 | Can one apparatus support every diagram on a finite panel? | [Coordinates indexed by future settings](universal_panel.md) preserve group words in marked subgroups. | [Lean](../proofs/UniversalPanel.lean) · [Tests](../lab/test_universal_panel.py) <!-- claims universal_panel panel_formal panel_ranks --> |
+| Do bounded occurrences make the loop assignment problem decidable? | [Three distinct letters per identity](loop_panel.md#one-fixed-housing-and-three-distinct-letters-per-equation) still suffice for undecidability in a fixed housing. | [Embedding](universal_panel.md) <!-- claims fixed_short --> |
 
 ## What can we make with changing budgets?
 

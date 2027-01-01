@@ -55,6 +55,18 @@ To obtain positive short words, name each inverse by a fresh letter paired with 
 
 [Lean](../proofs/ShortWords.lean) verifies the binary solver, the symbolic positive-triples transformation in both directions and the algebraic reduction including the two-coordinate witness. The formal witness lives in the full function group and has finite support. The theorem `presented_reduction` assumes the presentation's factorization property. The external word-problem theorem, the geometric construction and the Python letter numbering remain separate.
 
+### One fixed housing and three distinct letters per equation
+
+**Corollary.** Undecidability persists in one fixed nine-reading housing even if every identity uses exactly three distinct positive letters and each letter occurs at most three times among the identities. The unknowns are choices of based loops for the letters. The target must still have order two.
+
+First force a padding symbol $p$ to be the identity by requiring $zzp=1$, where $z$ is the designated involution. Pad each shorter positive word on the right by copies of $p$ to length three. Next replace every occurrence in every equation, including the padding equation itself, by a private letter. For each original letter join consecutive copies $x,y$ in a chain by requiring
+$$
+xab=1,\qquad yab=1
+$$
+with two fresh letters per link. These force equality by cancellation. Conversely equal values extend by taking $a=1$ and $b=x^{-1}$. Each copy appears in its own triple and at most two links. Each auxiliary letter appears twice. Choose one of the copies of $z$ as the target. Every equation now contains three different names. This transformation preserves existence of a solution in **each** group.
+
+Use the [fixed universal group housing](universal_panel.md#a-universal-projection-diagram) at a single setting. Every feasible system already has a witness in the finite presentation obtained by imposing its identities and the target's square. This follows from the general criterion. Its embedding in the fixed group preserves the exact order. Conversely an assignment in this one housing is a witness in a group. Thus the decision boundary survives fixing all the geometry. The alphabet size and the possible lengths of the chosen loop representatives are unbounded. The occurrence reduction and the use of a universal ambient group are mathematical arguments beyond the short-word Lean file.
+
 ## Reproduction
 
 The [compiler](../lab/loop_panel.py) takes zero-based vertices. The signed word interface uses one-based generator numbers. The exact coloring search is exponential. The function for short identities implements the decidable case. The converter for triples preserves equations without deciding them.
