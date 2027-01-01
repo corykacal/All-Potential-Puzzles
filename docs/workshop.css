@@ -121,6 +121,8 @@ aside>.line:first-child{margin:0 calc(4px - var(--pad))}
 #defaults{min-height:27px;padding:3px 10px;font:600 13px/1.25 Tahoma,sans-serif}
 #mode{margin-top:13px;gap:3px}
 .options,.switch{gap:5px}
+#designInfo{margin-top:6px;gap:5px}
+#pieceCount{flex:none;font-size:12px;padding:5px;min-height:28px;color:var(--blue)}
 .options button,.switch button{flex:1;padding:8px 5px}
 .options button[aria-pressed=true]{background:#d1e3f7;color:#0b2d67;border-color:#526c90 #fff #fff #526c90;box-shadow:inset 1px 1px #9baec9}
 :is(#mode,#level,#size) button:disabled,aside :is(input,select):disabled{

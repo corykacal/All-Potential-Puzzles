@@ -87,11 +87,12 @@
     </section>
     <aside>
       <div class="line"><h2>Design</h2><button id="defaults" class="text">Reset</button></div>
-      <div id="mode" class="switch" role="group" aria-label="Mode"><button data-val="basic">Basic</button><button data-val="expert">Expert</button></div>
+      <div id="mode" class="switch" role="group" aria-label="Mode"><button data-val="basic">Basic</button><button data-val="expert">Expert controls</button></div>
       <div class="label" id="levelLabel">Difficulty</div>
       <div id="level" class="options" role="group" aria-labelledby="levelLabel">
-        <button data-val="0">Easy</button><button data-val="1">Medium</button><button data-val="2">Hard</button>
+        <button data-val="0">Easy</button><button data-val="1">Medium</button><button data-val="2">Hard</button><button data-val="3">Expert</button>
       </div>
+      <div class="line" id="designInfo"><small id="presetInfo"></small><button class="text" id="pieceCount" hidden>Change pieces</button></div>
       <div class="label" id="sizeLabel">Print size</div>
       <div id="size" class="options" role="group" aria-labelledby="sizeLabel">
         <button data-val="0">Small</button><button data-val="1">Medium</button><button data-val="2">Large</button>
@@ -142,7 +143,7 @@
     </section>
   </div>
 </main>
-<footer class="wrap"><span>Difficulty reflects the solver’s results. Human difficulty can vary.</span>
+<footer class="wrap"><span>Difficulty sets a starting design. Actual moves and human difficulty vary by seed.</span>
   <a href="https://github.com/corykacal/All-Potential-Puzzles/tree/main/docs">Open source · MIT ↗</a>
 </footer>
 <div id="toast" role="status" hidden></div>

@@ -62,7 +62,7 @@
       lines.push("LARGE PUCK IS A TEST");
     }
     if (mark==="specs") {
-      lines.push("SEED "+seed,["EASY","MEDIUM","HARD"][level]+" / "+["S","M","L"][size],
+      lines.push("SEED "+seed,["EASY","MEDIUM","HARD","EXPERT"][level]+" / "+["S","M","L"][size],
         "P"+params.pitch+" G"+params.gap);
     }
     const rows=bitmap(lines);

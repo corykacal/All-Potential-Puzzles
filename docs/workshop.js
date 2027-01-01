@@ -37,7 +37,7 @@
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
     dials:"Try 2–6 discs. A crossing is one radial interval shared by every disc.",
-    blocks:"Choose Custom box to change the dimensions and piece count. The other designs use four identical shapes.",
+    blocks:"Custom box accepts 2–12 pieces. The four-copy designs use identical shapes.",
     breakwater:"Choose a board and target. Protected edges cannot be touched while open."
   };
   // Update related choices in place, keeping keyboard focus on the selected control.
@@ -141,8 +141,14 @@
   });
   group("level",v=>{
     level=Number(v);
-    fields(read("printFields"));schedule(30);
+    const print=read("printFields"); delete print.pitch;
+    fields(print);schedule(30);
   });
+  $("pieceCount").onclick=()=>{
+    expert=true;
+    fields({...params(),assembly:"Custom box"});
+    schedule(30); $("fields").querySelector('[name="count"]').focus();
+  };
   group("size",v=>{
     const prev=params(); delete prev.pitch;
     size=Number(v); fields(prev); schedule(30);
@@ -217,12 +223,20 @@
     const whole=$("parts").value==="-1", s=whole?result.extent:selection()[0].size;
     $("dimensions").textContent=displaySize(s)+" mm";
     $("download").querySelector("span").textContent="Download "+$("format").value;
-    $("exportNote").textContent=whole?"Parts are spaced for printing. If the plate is too large, choose an individual part above.":"One part, flat on the bed. Choose Full plate for the whole kit.";
+    const largest=result.parts.reduce((a,b)=>Math.max(...a.size.slice(0,2))>=Math.max(...b.size.slice(0,2))?a:b);
+    $("exportNote").textContent=whole?largest.name+" needs "+displaySize(largest.size.slice(0,2))+" mm. Choose individual parts if the plate is too large.":"One part, flat on the bed. Choose Full plate for the whole kit.";
   }
   $("parts").onchange=()=>{changeView("plate");exportInfo();};
   $("format").onchange=exportInfo;
   function show(r) {
     result=r;
+    const l=r.layout;
+    $("pieceCount").hidden=family!=="blocks";
+    $("presetInfo").textContent=family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
+      family==="dials"?l.tracks.length+" discs · "+l.tracks[0].levels.at(-1)+" intervals":
+      family==="sliders"?l.side+" × "+l.side+" · "+l.bars.length+" bars":
+      family==="breakwater"?l.n+" × "+l.n+" · "+((l.n*l.n-1)/2)+" dominoes":
+      (l.side||5)+" × "+(l.side||5)+" · "+l.packing.length+" sliders + key";
     const {guide,engraving}=r.recipe;
     document.querySelector('[data-val="guide"]').hidden=!guide;
     if (engraving) {
