@@ -6,6 +6,8 @@
 
 Only two coordinates of $y$ vary. They have the form $(t,t^2)$ for $t=b^{-n}$ with $n$ a positive integer and $b$ fixed. The set of viable starts is compact and convex, but it cannot be described by a finite Boolean combination of polynomial inequalities, even with real coefficients. We also obtain fixed wall slopes for comparing whole-number puzzle budgets.
 
+The [one-sided version](fixed_guard.md) reduces the state to eight coordinates and the corresponding fixed-slope puzzle family to nineteen sliders. The exact product proof here also gives a variant for arbitrary real input.
+
 ## Where the variable coefficient occurs
 
 Use a fixed universal machine with unary inputs consisting of $n$ copies of symbol one. For example, decode a positive integer as a binary program and data after deleting a leading one, then simulate them. This encoding need only be effective. The unary string can be very long. Use the [two-stack simulation](two_prior.md#a-planar-machine-with-separated-cases) with base $b$ and digit one for that symbol. Its right stack has value

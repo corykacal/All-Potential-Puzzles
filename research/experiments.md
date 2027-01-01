@@ -106,7 +106,7 @@ Run the following commands from the root with Python 3.10 or newer. Each prints 
 | [Can several meters share one layout?](joint_rails.md) | `python -B lab/test_joint_rails.py` | Five checks, including the two opposite corners. |
 | [Can one dial reveal both budgets?](meter_probes.md) | `python -B lab/meter_probes.py 32` | Thirteen readings recover (69, 5) and (7, 7). |
 
-The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.md#evidence) and [two-opening inverse](rail_pairs.md#what-lean-checks) explain exactly where the formal checks end. The network deformation, tilted walls and general inverse results use mathematical proofs. For explicit rational polytopes, the [translated opening reduction](orbit_gate.md) gives an undecidability result for all routes. See [its Lean scope](orbit_gate.md#what-lean-checks). The two-slider polygon case remains open here.
+The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.md#evidence) and [two-opening inverse](rail_pairs.md#what-lean-checks) describe the first formal checks. See the separate Lean coverage of [five-label decoding](orbit_formal.md), [folding](two_passages.md#lean-coverage-of-the-folding-argument) and [finite survival](survival_prior.md#lean-coverage). The continuous route classification and full undecidability reductions are mathematical proofs. For two sliders there is a [finite comparison for two polygons](planar_passages.md). The general case with more polygons remains open here.
 
 ## Finite tests and their limits
 

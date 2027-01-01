@@ -223,6 +223,8 @@ For the restricted device impose the extra form of $R_1$ with that same relaxati
 
 When $\ell=0$ the selected relation holds exactly in each device. Instead of the vector $V$, use an infinite path of $R_0$ to attain the plain target at every length. The penalty proof, compactness argument and budget arithmetic are unchanged. Keep $\lambda=1/8$, $\delta=1/(8M)$ and scale 112. This gives $2m+1=13$ sliders for each lower bound.
 
+The thirteen-slider family varies the transition relation. If all wall directions must remain fixed, [nineteen sliders](fixed_guard.md#whole-number-comparison) suffice with a single rational input changing three bounds.
+
 ## A nineteen-crossing example
 
 Start at $y_0=1$ and require $1/4\le y\le1$, $y'=y/2$. The only path makes three transitions before failing the guard. Use the general construction with $d=1$, $M=4$, $m=3$, $\delta=1/32$. For reproducible prices choose these equivalent cone equations **before** relaxation, writing each equality as two inequalities.

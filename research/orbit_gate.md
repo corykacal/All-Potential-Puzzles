@@ -6,7 +6,7 @@
 
 Every particular route remains a finite linear optimization problem. Every particular budget admits finite enumeration. The obstruction is to a terminating decision procedure for *all* routes and budgets across this input class.
 
-This is a proposed mathematical reduction with independently tested small instances. Its discrete local estimate has a [Lean check](../proofs/OrbitForce.lean). The complete reduction has not been mechanized or independently published. We make no priority claim.
+This is a proposed mathematical reduction with independently tested small instances. [Lean checks](orbit_formal.md) cover separate parts of the argument. The complete reduction has not been mechanized or independently published. We make no priority claim. Later variations use [four translations of a single simplex](orbit_review.md) or [two openings with more general facets](two_integer.md).
 
 ## Motion and observation
 
@@ -124,5 +124,7 @@ The [tests](../lab/test_orbit_gate.py) check every reduced odd route through len
 ## What Lean checks
 
 [OrbitForce.lean](../proofs/OrbitForce.lean) verifies the overlap identity, stochastic contraction, the effect of neighboring terms, the strict local margin for zero or one input, and the change of the clipped test. It uses scaled integer accounting and column vectors, equivalent to transposing the rational matrices here after clearing denominators. The graph argument, simplex extension, all-real optimization argument, source undecidability theorem and conclusion about arbitrary routes are outside that file.
+
+The [formal comparison guide](orbit_formal.md) describes the additional whole-path, decoding and counting results and their remaining assumptions. In particular, the conditional counting proof covers eventual agreement of anonymous observations.
 
 This analysis presumes exact positions and unlimited repeat counts. A meter rounding every individual move, a lower bound on physical tolerances or a cap on total travel changes the experiment. The integer-budget corollary rounds only the final decision threshold. No printed puzzle, hardware trial or result about human recognition is claimed.
