@@ -28,7 +28,7 @@ Read the [atlas](atlas.md) for the big picture. Each row below is a separate ent
 | Has this been done before? | [Precedents by mechanism](precedents.md) |
 | Where did two approaches agree or fail? | [Independent checks](independent_checks.md) |
 | Which conclusions survive a change of medium? | [Embodiments](embodiments.md) |
-| How should printable parts be constructed and shared? | [Slot construction](slot_construction.md) · [Export profile](export_contract.md) |
+| How should printable parts be constructed and shared? | [Slot construction](slot_construction.md) · [Export profile](export_contract.md) · [Earlier proposal](offline_draft.md) · [Shared API](../maker/CONTRACT.md) |
 
 ## Research by question
 

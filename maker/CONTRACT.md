@@ -1,23 +1,32 @@
-# Offline generator interface, version 1
+# Adding a research puzzle
 
-This is the boundary between an expensive research search and the small local generator. Use UTF-8 classic scripts with no imports, network requests, dynamic code, storage or external fonts. Each script extends `globalThis.Puzzle` via `(P => { 'use strict'; ... })(globalThis.Puzzle);`. In tests load the same scripts with Node require in order. The browser runs the unpacked directory via file URLs.
+The Research Kit shares its browser engines with the [Workshop](../docs). It runs locally from unpacked files. An offline generator must be deterministic for a fixed version, recipe and runtime. Do all expensive discovery outside the browser. Use classic scripts with no runtime dependency downloads, user code, storage or analytics.
 
-## Inputs and results
+The initial [design study](../research/offline_draft.md) considered a separate mesh API. The working interface below lets us share the renderer, shapes and export checks.
 
-- `core.js` provides `P.version`, `P.engines` (Map), `P.register(engine)`, `P.random(seed)` (returns a function yielding numbers in [0,1)), `P.defaults(id)`, `P.build(id, overrides = {})`, `P.recipe(result)` (JSON string), `P.readRecipe(text)` (validated result) and `P.guide(result)` (plain text without solution). No implicit entropy. Seeds are integers from 1 to 999999. The client supplies a new seed on request.
-- An engine has `{id, name, description, fields, build(p)}`. IDs are lowercase ASCII. Fields use `{key,label,type,default,group,help?,unit?}`. Group is `design` or `print`. Type `number` adds numeric `min,max,step`. Type `select` adds `options:[{value,label},...]` with string values. Defaults are typed values. Keep labels short, units separate and descriptions in plain language. Include a seed field only if it changes the design.
-- An engine's build receives all validated primitive values and returns `{parts,stats,rules,instructions,solution,evidence}`. Stats are 2–4 short `{label,value}` objects, value string or number. Rules, assembly/print instructions and spoiler solution are each nonempty arrays of plain strings. Line breaks are preserved. Include the goal, starting setup, legal moves, an actual solution, physical assumptions and printable dimensions. Evidence is a compact JSON object describing the exact mathematical design and claims for independent checks. Avoid spoilers in evidence when possible. Do not include meshes in it. Throw Error with actionable text for unsupported combinations. P.build adds `id,name,params` to the result.
-- One physical copy per part. `{name, color, mesh, at, rot, explode}` with unique names, hex color string such as #E18A35, and vectors of three numbers. Mesh is `{v:[[x,y,z],...], f:[[i,j,k],...]}`, indexed from zero, triangle fronts facing out. Millimeters, right handed, positive Z up, positive Y away. Mesh in **print** orientation. For assembled view rotate about the origin in degrees X then Y then Z and apply translation at. Explode is additional translation at full separation. Omitted transforms default to zero. Plate packing translates each mesh independently to rest at Z=0. Keep each part within a 170 × 170 mm footprint for a 180 mm plate. Treat printer assumptions solely in the embodiment.
-- Default materials for visual contrast are teal #257D78, burnt orange #D86537, golden yellow #E8AA42, deep blue #395475, ivory #E4D7B9, muted sky #7EB4C5 and red #BE493E. Other colors may be chosen.
+## Engine boundary
 
-## Shared services
+Read [core.js](../docs/core.js) and [Ferry](../docs/ferry.js) for a small complete example. Register a new entry in `PuzzleLab.engines` from a classic script. Give it a lowercase family ID, title and subtitle. Each field is either `[key, label, minimum, maximum, step]` or `[key, label, choices]`. Use meaningful units in labels. Implement `defaults(level, size)` and `build(params, level, seed)`. Level and size are integers in 0…2. Seed is in 0…999999. Use `PuzzleLab.random(seed)` for deterministic sampling.
 
-- `mesh.js` provides `P.extrude(loop,height,holes=[])`, `P.pocket(baseLoop,height,innerLoop,depth)` (recess from top), `P.raised(baseLoop,height,topLoop,extraHeight)` (solid step), `P.circle(radius,cx=0,cy=0,n=64)`, `P.rect(width,height,cx=0,cy=0,radius=0)`, `P.validateMesh(mesh)` (throw on invalid). Planar loops are arrays of [x,y] with no repeated endpoint, either winding, z=0 at bottom. Avoid touching holes. Use an included, attributed triangulator or portable equivalent.
-- `export.js` provides `P.pack(parts,bed=180)` returning an array of plates. Each plate is an array of shallow copies of parts overriding at to print translation and rot and explode to zero. `P.threeMF(plate)`, `P.stl(plate)`, `P.bundle(result,plates)` return Uint8Array. Each plate yields one 3MF and one combined binary STL. Bundle ZIP includes all 3MF plates and individual STL files, recipe.json, guide.txt and solution.txt. Include no time-dependent or platform-specific data.
-- `viewer.js` provides `new P.Viewer(canvas)`, with methods `set(parts,mode)` for mode 'assembled', 'exploded' or 'plate' (pass packed parts for plate), `reset()`, `zoom(factor)` (factor >1 zooms in). Handle resize, drag, touch and wheel. Keep the background transparent. Use actual geometry.
-- `tracks.js` provides `P.trackFields` (array of design fields including seed) and `P.tracks(p)` returning `{height, turns, ticks, stats, rules, solution, evidence}`. Height 5, three tracks A/B/C, each with 2, 4 or 6 interior turns in 1…4 alternating peak and trough. `turns` is three arrays of interior turn numbers. `ticks` is three arrays of strictly increasing integer headings in [0,19], one per straight run, starting at 0 with gap ≥2. Count one unit of common height per beat, all movements within a height free. Same goal and exact search on both media. A solution states how to follow the route, including which branch at turns. Include the original 57-beat Crescent as the default and allow genuinely variable seeded designs. No windows or optical mission required.
-- `dials.js` and `cards.js` are separate engines with IDs dials and cards using the same P.trackFields plus print settings. `ferry.js`, `breakwater.js` and `twin.js` use respective IDs ferry, breakwater and twin. Each engine is independent of DOM and CSS. A physical kit contains all needed guides and pins or gives explicit assembly materials.
+Keep the mathematical construction and solver pure. They should be usable without drawing or fabricating the design. Document the exact solution cost, any finite search limit, the starting layout, a winning route and the distinction between physical and model assumptions. Vary geometry independently of rules whenever possible.
 
-## Review
+Return the following properties from build.
 
-Test the family separately from the medium. Record the search domain, solved instance and exact meaning of each cost. Exercise boundaries and invalid inputs, check exported topology after quantization, reproduce output from recipe, and distinguish mathematical checks from hardware trials. See [the research index](../research/README.md) and [the export profile](../research/export_contract.md).
+| Key | Value |
+|---|---|
+| parts | One assembled part descriptor for every physical copy |
+| layout | Compact, stable data defining the exact mathematical instance |
+| metric, secondary | Two pairs of the form [value, label] |
+| rules, print, solution | Plain text with legal moves, assembly, tolerances and an actionable solution |
+| diagrams | Optional array of text grids |
+| path | Optional engine-specific replay evidence |
+
+## Geometry, release and tests
+
+Use [PuzzleGeometry](../docs/geometry.js). A mesh has `v` as XYZ millimeter positions and `f` as oriented triples of indices. Build in print orientation. `part(name, mesh, color, center, rotate, invert)` uses unique names, hex colors, assembled bounding-box center, a Z rotation in radians and an optional 180° flip about X before the rotation. Print translation is independent of the preview.
+
+Call `PuzzleLab.generate(family,level,size,seed,params)` to validate parameters and generate the instance. Record the generated recipe, including the layout. When reloading data use a local allowlist of approved engines and regenerate before exporting. Never execute or trust mesh data supplied by a recipe.
+
+Test default and edge cases under Node using the same scripts and in the local browser. Check topology after translation, horizontal bed limits, plate spacing, solution replay and repeat generation. Check that medium changes preserve the exact rule instance where promised. A mesh validator cannot prove clearance or certify a printer. Record hands-on evidence separately.
+
+See the [contribution guide](../CONTRIBUTING.md) and [export profile](../research/export_contract.md).
