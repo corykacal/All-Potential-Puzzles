@@ -9,6 +9,38 @@
   function board(n,contents,label) {
     return '<svg class="board" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="-.39 -.39 '+(n+.78)+' '+(n+.78)+'" aria-label="'+label+'">'+contents+'</svg>';
   }
+  // Top view in millimeters. Draw the puck symbol slightly smaller than
+  // the actual piece so a white margin separates it from walls in grayscale.
+  function tilt(r) {
+    const {rooms,start,goal}=r.layout, {pitch:p}=r.recipe.params;
+    const n=rooms[0].length, wall=3, span=n*p+wall, side=2*span+wall;
+    const names=["Top left","Top right","Bottom left","Bottom right"];
+    const ink="#294663", floor="#ffffff";
+    let tray=rect(0,0,side,side,ink,1);
+    const centers=rooms.map((room,i)=>{
+      const x=wall+(i%2)*span, y=wall+Math.floor(i/2)*span;
+      for (let j=0;j<n*n;j++) {
+        const col=j%n, row=Math.floor(j/n);
+        if (room[row][col]===".") tray+=rect(x+col*p,y+row*p,p,p,floor,0);
+      }
+      return cell=>[x+(cell%n+.5)*p,y+(Math.floor(cell/n)+.5)*p];
+    });
+    const mid=side/2;
+    tray+='<polygon points="'+[[mid-5,0],[mid,wall],[mid+5,0]].join(" ")+'" fill="'+floor+'"/>';
+    return [start,goal].map((state,index)=>{
+      let svg=tray, label=(index?"Win":"Start")+". V-notch at the top.";
+      state.forEach((cell,i)=>{
+        if (cell!==goal[i]) {
+          const [x,y]=centers[i](goal[i]);
+          svg+=dot(x,y,.3*p,"#146253")+dot(x,y,.3*p-1.5,floor);
+        }
+        const [x,y]=centers[i](cell);
+        svg+=dot(x,y,.4*p,"#ac4a04");
+        label+=" "+names[i]+" puck at row "+(Math.floor(cell/n)+1)+", column "+(cell%n+1)+".";
+      });
+      return board(side,svg,label);
+    });
+  }
   function blackout(r) {
     const {masks}=r.layout, n=r.recipe.params.side, count=masks.length;
     const navy="#17344f", blue="#336386", white="#ffffff", green="#105d54";
@@ -222,7 +254,7 @@
       }
       return;
     }
-    const diagrams={sliders:slider,breakwater:water,ferry}[r.recipe.family]?.(r);
+    const diagrams={sliders:slider,breakwater:water,ferry,tilt}[r.recipe.family]?.(r);
     container.replaceChildren();
     (r.diagrams||[]).forEach((diagram,i)=>{
       const f=document.createElement("figure"), g=document.createElement("pre");

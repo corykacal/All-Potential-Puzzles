@@ -64,6 +64,8 @@
       lines.push("LIFT KEY ONLY","SLIDE ONE CELL","REFIT KEY AT GOAL");
     } else if (family==="comb") {
       lines.push("BIG PEG TOP LEFT","ABC / DEF / GHI","PLAIN TO UNDERLINED","MAX 4 OFF TRAY");
+    } else if (family==="tilt") {
+      lines.push("NOTCH AT TOP","COVER ALL 4 RINGS");
     } else if (family==="roll") {
       lines.push("1 CUT TO 3 CUTS","ROLL OVER BRIDGES","MATCH BOTH FACES");
     } else if (family==="toggles") {

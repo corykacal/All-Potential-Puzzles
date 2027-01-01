@@ -11,6 +11,11 @@
   const physical=()=>PuzzleForms.forms[family]?.[form];
   let timer, toastTimer, toggleRule="Restricted", dotMode="Moving dot";
   const isTransfer=()=>family==="toggles";
+  function resetView() {
+    viewer.reset();
+    // Match the edge names on the sheet and show the depth of the lanes.
+    if (family==="tilt") { viewer.yaw=0; viewer.pitch=1.19; }
+  }
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
     b.dataset.val=id; b.dataset.icon=Object.keys(PuzzleForms.forms[id]||{})[0]||id;
@@ -32,6 +37,7 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    tilt:"Choose how many tilts it takes to win and how many different shortest routes work. A new seed changes the starting positions.",
     blackout:"Set the grid, layer count and number of winning alignments. Each loose plate has eight orientations.",
     roll:"Choose an exact shortest distance. The die and track stay the same. A new seed changes the starting or winning faces.",
     relay:"Free the split ring. Expert and seed 42 recreate Relay. For Switchback choose 3 rails, 4 sectors, 9 crossings and rank 1.",
@@ -190,7 +196,7 @@
   function preset() { fields(); schedule(30); }
   group("families",id=>{
     family=id; toggleRule="Restricted"; dotMode="Moving dot"; form=Object.keys(PuzzleForms.forms[id]||{})[0];
-    view="start"; viewer.reset(); preset();
+    view="start"; resetView(); preset();
   });
   group("versions",id=>{
     const shared=form!=="corners" && id!=="corners"?params():read("printFields");
@@ -229,12 +235,12 @@
   $("resetGeneration").onclick=()=>{fields(read("printFields"));schedule(30);};
   $("printReset").onclick=()=>{autoSize=true;size=1;$("labelChoice").value="name";fields(read("fields"));schedule(30);};
   $("labelChoice").onchange=()=>{
-    if (view==="label" && $("labelChoice").value==="none") {view="start";viewer.reset();}
+    if (view==="label" && $("labelChoice").value==="none") {view="start";resetView();}
     schedule(30);
   };
   function changeView(v) {
     view=v;
-    refresh(); viewer.reset();
+    refresh(); resetView();
     if (view==="reassemble" && family==="dials") viewer.pitch=.27;
     if (view==="label" || family==="blackout" && view==="win") viewer.top();
     render();
@@ -255,10 +261,15 @@
   $("seed").onblur=()=>{
     if (!$("seed").value) { $("seed").value=result?.recipe.seed??42;changeSeed(20); }
   };
-  $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);changeSeed(20);};
+  $("shuffle").onclick=()=>{
+    const fresh=Math.floor(Math.random()*1000000);
+    $("seed").value=currentEngine().nextSeed?.({...currentEngine().defaults(level,size),...params()},
+      $("seed").valueAsNumber,fresh)??fresh;
+    changeSeed(20);
+  };
   $("defaults").onclick=()=>{toggleRule="Restricted";dotMode="Moving dot";level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
   $("top").onclick=()=>viewer.top();
-  $("resetView").onclick=()=>viewer.reset();
+  $("resetView").onclick=resetView;
   $("plus").onclick=()=>viewer.zoom(1.22);
   $("minus").onclick=()=>viewer.zoom(1/1.22);
 
@@ -395,6 +406,7 @@
     $("presetInfo").textContent=family==="comb"?"3 × 3 · 9 tiles · 2 complete fits":
       family==="blackout"?r.recipe.params.side+" × "+r.recipe.params.side+" · tray + "+(r.parts.length-1)+" plates":
       family==="roll"?"19 squares · 3 paths":
+      family==="tilt"?"4 mazes · 4 pucks":
       isTransfer()?"6 switches · 4 gauges":
       family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
       family==="relay"?l.model.rails+" rails · "+l.model.sectors+" sectors · "+l.route.length+" crossings":
@@ -413,6 +425,11 @@
       const [track,die]=r.parts;
       PuzzleViewer.highlight(track,([,,z])=>z===track.size[2],"#26bdb8");
       PuzzleViewer.highlight(die,point=>point.every(x=>x>0 && x<die.size[0]),"#111936",true);
+    }
+    if (family==="tilt") {
+      const tray=r.parts[0];
+      PuzzleViewer.highlight(tray,([,,z])=>z===tray.size[2],"#26bdb8");
+      PuzzleViewer.highlight(tray,([,,z])=>Math.abs(z-2.3)<.001,"#ffda63",true);
     }
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const score=r.difficulty;
@@ -518,7 +535,7 @@
     expert=(e.generationFields||e.fields).some(([k])=>k in p && p[k]!==defaults[k]);
     $("printSettings").open=e.printFields.some(([k])=>k in p && p[k]!==defaults[k]);
     view="start";
-    fields(p); viewer.reset(); show(r);
+    fields(p); resetView(); show(r);
   }
   $("load").onclick=()=>$("recipe").click();
   $("recipe").onchange=async()=>{
@@ -546,7 +563,7 @@
         const choices=PuzzleForms.forms[id]||{};
         form=Object.hasOwn(choices,name)?name:Object.keys(choices)[0];
         $("seed").value=42;$("labelChoice").value="name";
-        viewer.reset();
+        resetView();
         if (name==="interlocks-10") {expert=true;fields({assembly:"Custom box",count:10});schedule(30);}
         else preset();
         return;

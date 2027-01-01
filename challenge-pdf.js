@@ -131,12 +131,17 @@
     const images=svgs.length===2 || ruleSet?[]:pictures(diagrams);
     const boards=svgs.length===2 || ruleSet || images.length===2;
     const posts=family==="breakwater" && form==="posts";
-    if (posts && svgs.length!==2) throw Error("Breakwater needs both Start and Win diagrams. Regenerate the challenge sheet.");
+    if ((posts || family==="tilt") && svgs.length!==2)
+      throw Error(engine.title+" needs both Start and Win diagrams. Regenerate the challenge sheet.");
     if (family==="blackout" && svgs.length!==2) throw Error("Blackout needs the tray and sightline diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();
     if (family==="sliders" || family==="ferry") rules=rules.replaceAll("gold key","key");
     const steps=globalThis.playSteps?.(r)||[rules];
     const starts=[r.startText.replaceAll("gold key","key"),r.winText];
+    if (family==="tilt") {
+      starts[0]="Dots are pucks. Rings are targets.";
+      starts[1]="All four pucks cover their rings.";
+    }
     if (family==="blackout") {
       starts[0]=svgs[0].getAttribute("aria-label");
       starts[1]="Look straight through each hole. The stack wins only when every path is blocked.";

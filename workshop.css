@@ -56,6 +56,9 @@ button,.source{
 #families [data-icon=roll]::before,#caption[data-icon=roll]::before{
   background:url("roll.png") center/contain no-repeat;
 }
+#families [data-icon=tilt]::before,#caption[data-icon=tilt]::before{
+  background:url("tilt.png") center/contain no-repeat;
+}
 #families [data-icon=blackout]::before,#caption[data-icon=blackout]::before{
   background:url("blackout.png") center/contain no-repeat;
 }
@@ -322,10 +325,18 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #stats strong{font-size:18px}
   .instructions,aside{padding-inline:var(--pad)}
 }
+/* Give longer names room before sharing the remaining row evenly. */
+@media(min-width:861px) and (max-width:1250px){
+  #families:has(> :nth-child(11)){grid-auto-columns:minmax(min-content,1fr);gap:4px}
+  #families:has(> :nth-child(11)) strong{white-space:nowrap;font-size:clamp(12px,1.3vw,15px)}
+}
 @media(max-width:860px){
   #families:has(> :nth-child(7)){grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
   #families:has(> :nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
   #families:has(> :nth-child(10)){grid-template-columns:repeat(5,minmax(0,1fr))}
+  #families:has(> :nth-child(11)){grid-template-columns:repeat(8,minmax(0,1fr))}
+  #families:has(> :nth-child(11)) button{grid-column:span 2}
+  #families:has(> :nth-child(11):last-child) button:nth-child(9){grid-column:2/span 2}
   #families strong{font-size:13px}
 }
 @media(min-width:601px) and (max-width:860px){

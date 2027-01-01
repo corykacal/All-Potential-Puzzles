@@ -65,6 +65,12 @@
       case "ferry": return ferry(form,params);
       case "breakwater": return breakwater(params);
       case "toggles": return toggles(params.rule);
+      case "tilt": return [
+        "Keep the V-notch at the top. Put one puck in each maze to match the solid dots in Start.",
+        "Tilt the whole tray by lowering one edge. Never tilt diagonally or lift a puck.",
+        "Let every puck slide to a wall before the next tilt. If one sticks, nudge it the rest of the way.",
+        "Win when all four pucks are resting on their rings at the same time."
+      ];
       case "blackout": return [
         "Empty the tray. Set out all "+(params.count-1)+" loose plates.",
         "Turn the plates or flip them over. Stack them flat in the tray in any order.",

@@ -95,7 +95,7 @@
     const before=walkthrough[step-1].parts;
     if (t<=0) return before;
     if (result.assembly) return DialAssembly.pose(result,step,t);
-    if (["comb","toggles","roll","blackout"].includes(recipe.family))
+    if (["comb","toggles","roll","blackout","tilt"].includes(recipe.family))
       return PuzzleLab.engines[recipe.family].pose(result,step,t);
     if (recipe.family==="dials") return dials(before,after,t);
     if (recipe.family==="relay") return RelayMotion.pose(result,step,t);
