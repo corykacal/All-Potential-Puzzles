@@ -70,6 +70,26 @@ def learn(k, rail, measure):
     return single, interaction
 
 
+def moments(single, interactions):
+    """Subset inversion for exact neutral sets, including singleton diagonals."""
+    n = len(single)
+    result = {}
+    for i in range(n):
+        for j in range(i, n):
+            excluded = (1 << i) | (1 << j)
+            table = {s: (single[i] if i == j and s == 0 else interactions[i, j, s])
+                     for s in range(1 << n) if not s & excluded}
+            for k in range(n):
+                if not excluded >> k & 1:
+                    for s in table:
+                        if not s >> k & 1:
+                            table[s] -= table[s | (1 << k)]
+            for s, value in table.items():
+                if value:
+                    result[i, j, s] = value
+    return result
+
+
 def travel(word, boxes, rail=1, weights=None):
     """Project to each interval, then return to zero. No fitted coefficients."""
     current = [0]*len(boxes[0])

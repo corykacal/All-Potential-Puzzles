@@ -89,6 +89,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Do short trials still predict costs with an unknown rail rate? | [Yes for isolated crossings](return_words.md#predicting-without-a-rail-calibration) and [boxes](box_readings.md#unknown-rail-price). A forced backtrack adds information. | [Return proof](../proofs/ReturnWords.lean) · [Box proof](../proofs/BoxReadings.lean) <!-- claims rail_freedom box_unknown return_lean box_lean --> |
 | Can separate meters all reach their largest rail prices together? | [Two openings](rail_pairs.md) give an open box with at most the upper corner added. Positive widths can leave one isolated price vector. | [Proof scope](rail_pairs.md#what-lean-checks) <!-- claims rail_pairs rail_joint rail_pair_lean --> |
 | What does positive width cost? | [A family with identical readings](positive_width.md) requires two sliders with pins and arbitrarily many without. | [Rebuild both layouts](../lab/test_positive_width.py) <!-- claims positive_width pin_gap --> |
+| Which rail prices are compatible with all observations? | [An exact range and a construction](rail_range.md) for each feasible price. Four cube openings are minimal for an interval of nonzero length with a positive lower bound. | [Tests](../lab/test_rail_range.py) <!-- claims rail_range rail_four rail_three rail_solve --> |
 
 ## What can we make with changing budgets?
 
