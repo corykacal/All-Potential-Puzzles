@@ -256,6 +256,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can the four movers keep the whole captive topology? | [Ordered stroke limits and a smaller construction in higher dimensions](fewer_selectors.md) |
 | Can every hidden pose take every exit on cue? | [A sharp fork obstruction and a paused lifting theorem](departure.md) |
 | How can a player solve a priced fork puzzle? | [Eleven Bells](hand_resume.md) |
+| How short can a cord holding on any three pegs be? | [The Third Peg and a matching growth bound](hand_gap.md) |
 | When does every timed path lift in two or three dimensions? | [Exit directions and the projective cone](exit_links.md) |
 | How many loose solids can follow a prescribed surface path? | [Five with arbitrary hidden endpoints](collar_lift.md) |
 | Can one rigid part track a surface path? | [One for any surface with boundary and two to four for closed surfaces](surface_min.md) |
