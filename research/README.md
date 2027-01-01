@@ -247,6 +247,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What can one real setting and arbitrary continuous profiles represent? | [All compact input sets](compact_dial.md) |
 | Which smooth surfaces are universal? | [Sharp derivative threshold and clearance cost](smooth_dial.md) |
 | How many planar puzzles can one dial present? | [Sharp countable limit for scalar sliders](slider_menu.md) |
+| Does waiting while hidden parts move help? | [Six hidden sliders are necessary](slider_pause.md) |
 | Can one dial sweep reach each seat from a common home? | [Sections and infinite variation](dial_sweep.md) |
 | What does one-dimensional motion rule out? | [Sharp torus bound and a two-cube sphere](guide_limit.md) |
 | How much memory can spare reversible paths save? | [Reset costs](branch_slots.md) · [Compiler](../lab/branch_slots.py) |

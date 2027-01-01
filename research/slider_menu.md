@@ -31,7 +31,7 @@ This proof works for finite graph tracks too. On a smaller interval each noncons
 * Each code captures an open subarc of the visible graph, by continuity at the chosen pose. Thus there are at most countably many distinct nonconstant real analytic functions on a common open interval whose graphs can each be selected and traversed with the indicated input parameter. Two such functions agreeing on that subarc agree everywhere.
 * For segments a single pose suffices if its active coordinates are each at least $\delta>0$ from both ends of their ranges in $A$, with those ranges intervals. Normalize the $d$ unpinned coordinates to the unit interval and divide it into $N$ bins of diameter less than $\delta$. Encode each coordinate by its bin or a frozen mark. With $x,y$ active there are at most $N^2(N+1)^{d-2}$ offsets with such witnesses. Equal codes let the active values of one pose transfer to the other setting.
 
-This argument covers reparametrizations with a subinterval of strict progress. A continuous traversal with dense pauses might not have one.
+This argument covers reparametrizations with a subinterval of strict progress. A continuous traversal with dense pauses might not have one. [The pause obstruction](slider_pause.md) gives a separate lower bound even for such traversals.
 
 ## Four sliders attain the countable bound
 
