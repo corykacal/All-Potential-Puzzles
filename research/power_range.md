@@ -10,6 +10,8 @@ $$
 
 A group is residually finite if any two different elements can be distinguished in some finite quotient. All finite groups qualify. Countable here includes finite groups. In this theorem the two controls depend on $H$ and the formula is fixed. A countably infinite answer group requires an infinite ambient group. The finite objects used to compare its elements are separate permutation puzzles.
 
+The [prime-power version](power_prime.md) keeps every finite device inside groups of order a power of one chosen prime. Its shifted addresses give an exact lower bound on repetitions.
+
 For instance let $H=\mathbb Z$, in additive notation. Put
 
 $$h_{2j}=j,\qquad h_{2j+1}=-1-j.$$
