@@ -1,20 +1,22 @@
 # Gear Maze
 
-> The rules and the fit changed on January 1. The text, table and picture below still describe the older version.
-
 ![Gear Maze at the start](picture.png)
 
-Three to five meshed gears sit in a tray with two doorways. A gold puck rides in
+Three to five meshed gears sit in a tray with two doorways. A yellow puck rides in
 the notches around their rims. Turn one gear and they all turn. Where two gears
 touch, the puck can change gear only if both have a notch there. Otherwise the
 rim stops the puck, and the puck stops the whole train.
 
 ## How to play
 
-1. Turn the gears until every line joins across its neighbour. Slide the gold puck into the open doorway.
+1. Put the yellow puck in a doorway. Turn the gears until a notch faces it, then push it in.
 2. Push the puck or turn any gear. Everything moves together.
 3. When two notches meet, push the puck across or let it ride on.
 4. Bring the puck out of the other doorway to win.
+
+Both doorways are alike, so there is nothing to set up. To play again, go back the other way.
+You may also leave by the doorway you used and try again from another turn of the gears.
+The computer counts that freedom when it looks for the shortest route.
 
 Every move can be undone. The puzzle is finding which meetings to take. The
 gears have different tooth counts, so a full turn brings different notches together.
@@ -29,14 +31,14 @@ Middle value and range over seeds 1 to 12:
 
 | Level | Gears | Changes of gear | Teeth turned | Separate rides | Wrong turnings on the route | Random player's moves |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 3 | 2 | 32 (15-82) | 10 (7-15) | 4.5 (3-6) | 12 (6-23) |
-| 1 | 4 | 4 (3-4) | 52 (27-78) | 23 (11-54) | 8 (4-12) | 34 (20-75) |
-| 2 | 5 | 5 (5-7) | 79 (58-158) | 40 (19-77) | 17 (9-28) | 146 (43-528) |
-| 3 | 5 | 9 (8-13) | 162 (105-280) | 66 (31-154) | 22 (11-29) | 331 (181-1253) |
+| 0 | 3 | 2 | 20 (14-27) | 18 (14-38) | 6 (2-7) | 37 (6-64) |
+| 1 | 4 | 3 | 27 (22-35) | 40 (25-52) | 9 (9-11) | 97 (22-173) |
+| 2 | 5 | 4 | 38 (27-51) | 79 (63-109) | 14 (12-39) | 346 (68-822) |
+| 3 | 5 | 6 | 60 (52-88) | 102 (67-134) | 19 (13-24) | 1467 (447-4580) |
 
-A ride is everything the puck can reach without changing gear. Rides offer about
-two exits each, and roughly half are dead ends. Level 0 is a warm-up that careless
-turning soon solves. Level 3 can need 280 teeth of turning, which may feel long.
+A ride is everything the puck can reach without changing gear. Most rides lead
+nowhere new. Every seed from 1 to 12 gave a maze at every level. Level 3 takes up to
+about 15 seconds to generate.
 
 ## Checked by computer
 
@@ -46,15 +48,16 @@ turning soon solves. Level 3 can need 280 teeth of turning, which may feel long.
 - The involute teeth mesh through a full pitch without touching, and cannot slip 0.3 mm further.
 - The real puck shape follows the solution from doorway to doorway. Closed rims stop it.
 - A puck 1.5 mm too small in radius still cannot pass notches one tooth out of step.
-- With all play pushed one way, two notches miss by at most 0.86 mm. The puck crosses at 0.86 mm and sticks at 1.0 mm. Only the two meeting gears count, so a longer train adds nothing.
+- With all play pushed one way, two notches miss by at most 0.85 mm. The puck still crosses at 1.15 mm. That leaves 0.3 mm for printing error. Only the two meeting gears count, so a longer train adds nothing.
 - A wheel one tooth out breaks a line by more than 5 mm. This matters, since 30 to 45 percent of such mistakes make the maze impossible.
 - Parts drop in one at a time. Locked pins, discs, wheels and the puck cannot lift out.
 - Shuffled, unnamed solids rebuild the same maze.
+- Every part of seed 42 slices in Bambu Studio for a Bambu A1 at 0.2 mm, without errors or supports.
 - Each part is a closed solid within 212 mm. A kit needs more than one plate on a 220 mm bed.
 
 ## Only a print can show
 
-- Whether the puck crosses smoothly. The 0.86 mm allowance is close to the limit, so print one pair of gears first.
+- Whether the puck crosses smoothly. Print one pair of gears first.
 - Whether five gears turn easily by hand, and whether the pins stay locked.
 - Whether the lines are easy to see in one colour.
 - Whether people enjoy it. Nobody has played it yet.

@@ -5,7 +5,7 @@ Nothing here has been printed or played, and nothing is on the website yet.
 | Puzzle | State |
 | --- | --- |
 | [Bridges](bridges/README.md) | Built. **Do not print yet.** It may jam, see below. |
-| [Gear Maze](gears/README.md) | Rules and fit changed on January 1. For part of that day half of its tests failed while this file said they passed. All 12 pass now. The readme numbers and the picture still show the old version. |
+| [Gear Maze](gears/README.md) | Built. All 12 tests pass and seed 42 slices. Ready for the website. A print is the next step. |
 | Tilt cube (`tiltcube/`) | Rules, generator and solver only. No parts, tests or readme. |
 
 ## Bridges
@@ -23,12 +23,8 @@ The fresh checks were stopped halfway, so treat these as leads to confirm.
 
 ## Gear Maze
 
-The first version had these open points.
-
-1. Check that notches still meet with 0.1 to 0.2 mm of printing error. The margin is only about 0.04 mm.
-2. Sliding the puck out of a doorway and back in at another gear position skips most of the maze. Allow it in the rules and search for mazes that stay hard.
-3. See whether one set of wheels with swappable discs can give many mazes. Each maze is a new print today.
-4. Change the part colors: tray `PuzzleLab.dark`, disc `colors[1]`, wheel `colors[2]`. Give the engine a `title`.
+1. Print one pair of gears and the puck to check the fit and the feel.
+2. See whether one set of wheels with swappable discs can give many mazes. Each maze is a new print today.
 
 ## Tilt cube
 
