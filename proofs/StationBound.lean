@@ -225,11 +225,11 @@ theorem Prefix.before {reversed : Bool} (h : Prefix G s x a)
     exact ih (.go ng e tail)
 
 theorem reject_one (safe : NoReverse G s B)
-    (before : Prefix G s y a) (ng : ¬ G.goal y)
+    (introPath : Prefix G s y a) (ng : ¬ G.goal y)
     (row : G.row x y c) (tail : Finish G x xs b) :
     B < a + c + b := by
   rw [Nat.add_assoc]
-  exact safe _ (before.before (.back ng row tail.play))
+  exact safe _ (introPath.before (.back ng row tail.play))
 
 /-- Least witness below the cutoff, or the cutoff if none exists.
 Only inequalities below the board cap need actual witness plays. -/
@@ -305,5 +305,46 @@ theorem lower_bound (safe : NoReverse G s B)
     {n : Nat} (bound : ∀ tape, Common family tape → n ≤ tape.length) :
     n ≤ inventory.length :=
   (derive safe).lower witness bound
+
+/-- If labels carry different station costs, the same tape preserves the
+whole multiset of labels and therefore their total cost. -/
+def expense (price : L → Nat) (word : List L) :=
+  word.foldl (fun total x => total + price x) 0
+
+theorem weighted_bound (safe : NoReverse G s B)
+    (witness : Covers G s B inventory label family)
+    (price : L → Nat) {n : Nat} (bound : ∀ tape, Common family tape → n ≤ expense price tape) :
+    n ≤ expense price (inventory.map label) := by
+  obtain ⟨tape,p,h⟩ := (derive safe).spine witness
+  have cost : expense price tape = expense price (inventory.map label) :=
+    p.foldl_eq' (fun _ _ _ _ _ => Nat.add_right_comm _ _ _) 0
+  exact Nat.le_trans (bound tape h) (Nat.le_of_eq cost)
+
+/-- Distinct station words of equal length require an extra position. -/
+theorem two_words (safe : NoReverse G s B)
+    (witness : Covers G s B inventory label family)
+    {u v : List L} (first : family u) (second : family v)
+    (same : u.length = v.length) (different : u ≠ v) :
+    u.length + 1 ≤ inventory.length := by
+  apply lower_bound safe witness
+  intro tape all
+  cases Nat.lt_or_ge u.length tape.length with
+  | inl lt => exact lt
+  | inr too_short =>
+    have a := (all u first).eq_of_length_le too_short
+    have b := (all v second).eq_of_length_le (same ▸ too_short)
+    exact False.elim (different (a.trans b.symm))
+
+/-- The two-order example forces at least five stations, independently
+of any extra source records, panel dimensions, row prices, or cap. -/
+theorem two_orders (safe : NoReverse G s B)
+    (witness : Covers G s B inventory label family)
+    {a b start finish : L} (ne : a ≠ b)
+    (ab : family [start,a,b,finish]) (ba : family [start,b,a,finish]) :
+    5 ≤ inventory.length := by
+  have different : [start,a,b,finish] ≠ [start,b,a,finish] := by
+    intro eq
+    exact ne (List.cons.inj (List.cons.inj eq).2).1
+  exact two_words safe witness ab ba rfl different
 
 end StationBound
