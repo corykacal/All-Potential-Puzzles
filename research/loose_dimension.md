@@ -1,6 +1,6 @@
 # How many loose bodies does topology cost?
 
-**Every nonempty finite two-dimensional simplicial complex can be retained by at most 65 loose polyhedral movers in one connected enclosure.** The entire captive configuration space strongly deformation retracts to the registered complex. Permitting semialgebraic curved faces reduces the bound to **29**. In both versions the number of movers is independent of the number of vertices, triangles and holes.
+**Every nonempty finite two-dimensional simplicial complex can be retained by at most 65 loose polyhedral movers in one connected enclosure.** The entire captive configuration space strongly deformation retracts to the registered complex. Permitting semialgebraic curved faces reduces the bound to **29**. In both versions the number of movers is independent of the number of vertices, triangles and holes. The [shared projection construction](eleven_bodies.md) improves both counts to eleven polyhedral movers. The larger designs here use only binary profile gates and are useful when one wants to avoid the three-coordinate contact banks.
 
 More generally for dimension $d\ge0$ put $k=d+1$. The respective upper bounds are
 $$5k-1+17\binom{k}{2}\quad\text{and}\quad 5k-1+5\binom{k}{2}.$$
