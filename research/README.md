@@ -210,6 +210,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can every occupancy use the same two permutations? | [Eight-tilt router](tilt_router.md) · [Compiler](../lab/tilt_router.py) |
 | How can a fixed puzzle admit exactly the requested number of winning routes? | [Two different mechanisms](inverse_growth.md) |
 | How can a reversible solid realize three independent prices? | [A 3D maze for directed programs](universal_compile.md) |
+| Does changing a piece's shape change the solution space? | [Bounding boxes and exact calibration](round_compiler.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

@@ -156,6 +156,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Do mistakes or extra balls enable shortcuts? | [Eight commands per bit](tilt_router.md) preserve shortest word counts on every nonempty subset. | [Voxel audit](../lab/test_tilt_router.py) <!-- claims tilt_router tilt_series --> |
 | Can one geometry change the number of winners while keeping every anonymous budget count? | [Choosing home positions](inverse_growth.md) programs the target and the winning words transfer to a tilt maze. | [Tests](../lab/test_inverse_growth.py) <!-- claims inverse_growth inverse_router --> |
 | Can one maze recover all three travel budgets? | [Three meters](universal_compile.md) give one contractible point solution family per accepted route. | [Constructor and checks](../lab/test_universal_compile.py) <!-- claims universal_compile --> |
+| Can the bead have thickness? | [A shape comparison](round_compiler.md) preserves solution families for a fixed orientation and a prescribed bounding box. | [Checks](../lab/test_round_compiler.py) <!-- claims round_compiler round_box --> |
 
 ## What can we make with changing budgets?
 

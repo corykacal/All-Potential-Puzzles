@@ -20,20 +20,24 @@ class Board:
     centers: tuple
 
 
-def make_board(n, edges, bound):
+def make_board(n, edges, bound, *, tune=(0, 0, 0)):
+    """Optional probe half-extents compensate the cost of translating a solid."""
     if n < 2 or type(bound) is not int or bound < 0:
         raise ValueError('Expected two or more vertices and a nonnegative bound')
     if any(not 0 <= u < v < n or len(w) != 3
            or any(type(t) is not int or t < 0 for t in w) for u, v, w in edges):
         raise ValueError('Use a topological numbering and three nonnegative integer prices')
     a = F(1, 100*(n+len(edges)+1))
+    if len(tune) != 3 or any(not isinstance(r, (int, F)) or not 0 <= r < a/2 for r in tune):
+        raise ValueError('Use three rational half-extents strictly below half the width')
+    rx, ry, rz = tune
     k = 16*(bound+1)
     b = [2+4*i*a for i in range(n)]
     cols = [(x-a, x) for x in b]
     rows = {}
     for j, e in enumerate(sorted(range(len(edges)), key=lambda i: edges[i][1])):
         u, v, w = edges[e]
-        dx, dy, dz = (c+k*(v-u) for c in w)
+        dx, dy, dz = (c+k*(v-u)-adjust for c, adjust in zip(w, (4*rx, 4*ry, 8*rz)))
         peak, valley = 4+4*j*a, 1+8*j*a
         second = dx + (b[v]-a/2 if v == n-1 else b[v]) + valley-peak
         i = len(cols)
@@ -54,7 +58,8 @@ def make_board(n, edges, bound):
         boxes['tip', u] = cols[u], (y-a/2, y+a/2), (0, k+a)
     centers = ((b[0]-a/2, 0, k), (b[-1]-a/2, 3, k))
     c = 2*k*(n-1)
-    return Board(a, k, boxes, (c+b[-1]-b[0], c+3, c+2*k), rows, centers)
+    offset = (c+b[-1]-b[0]-2*rx, c+3, c+2*k+2*rz)
+    return Board(a, k, boxes, offset, rows, centers)
 
 
 def measure(board, path, centered=False):

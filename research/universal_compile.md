@@ -130,7 +130,7 @@ Now use the center of each narrow interval. Move on the column level $-a/2$ and 
 
 On a path of $j$ choices each horizontal axis has $2j$ counted decreases. Each increases by at most $a$, so each variation increases by at most $4ja$. The $8j$ row shafts add at most $8ja$ and the two tips together add $a$. The total increase is at most $(16j+1)a<1$, since $j\le n-1$. The single unit of slack therefore suffices even for the sum meter.
 
-A rigid sphere of radius below $a/2$ has the indicated lift in the ideal housing, with positive clearance. Its center is subject to the same lower bounds since it can only move in a subset of the point region. This [two-sided lift](lifting.md) preserves accepted records. The statement about contractible components is for the point model. We have not shown the corresponding homotopy result after eroding the housing by a ball radius.
+A rigid sphere of radius below $a/2$ has the indicated lift in the ideal housing, with positive clearance. Its center is subject to the same lower bounds since it can only move in a subset of the point region. This [two-sided lift](lifting.md) preserves accepted records. The [translation theorem](round_compiler.md) proves contractibility for a sphere and more general rigid pieces, and removes the allowance with an exact geometric correction.
 
 ## Reproduce and limits
 
