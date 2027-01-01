@@ -101,6 +101,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What can twelve counters tell us that every pair timing misses? | [Pinched Gate](pinched_gate.md) · [Enumeration](../lab/test_pinched_gate.py) |
 | What can pass through one physical joint? | [Universal interfaces](universal_interfaces.md) · [Missing wedges](assembly_memory.md) · [Hidden winding](rope_memory.md) |
 | How can matched gates hide a product at any observation order? | [General construction](gate_transport.md) · [Lean matching](../proofs/GateTransport.lean) · [Experiments](../lab/gate_transport.py) |
+| Which mechanical joints retain the same routes under travel slack? | [Seven or Nine](interface_play.md) · [A captive cube](mechanical_router.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
