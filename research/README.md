@@ -170,6 +170,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can the translated simplex comparison use fewer sliders? | [Source problems and a binary decoder](orbit_prior.md) |
 | Which coupled gates still have a finite exact test? | [Signed walls](signed_gates.md) · [Comparison tool](../lab/signed_gates.py) |
 | Can four trapezoids force exact settings of ever finer precision? | [A nine-crossing trial](poly_words.md) · [Direct solver check](../lab/test_poly_words.py) |
+| Can the minimum bill alone encode an entire route? | [Eight slots](infinite_detents.md) · [Constructor and decoder](../lab/infinite_detents.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
