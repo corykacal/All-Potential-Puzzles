@@ -74,14 +74,17 @@ function check(family,form,count,options={}) {
         const result=PuzzleLab.generate(family,level,1,seed,{...options,...extra},mark,form);
         assert.equal(result.plate.length,count,id);
         assert.equal(Boolean(result.recipe.engraving),mark!=="none",id);
-        assert.equal(Boolean(result.checker),form==="gate" || form==="lid",id);
+        assert.equal(Boolean(result.checker),form==="gate",id);
         if (reference) compare(reference,result,id);
         else reference=result;
         challenges.add(JSON.stringify(family==="toggles"?result.recipe.params.rule:result.layout));
         total++;
       };
       build();
-      if (form==="lid" && seed===979) build({rule:"Free"});
+      if (form==="posts" && seed===979) {
+        build({rule:"Free"});
+        build({mode:"Moving dot"});
+      }
       if (family==="toggles" && seed===979) build({rule:"Shell"});
     }
     assert.ok(challenges.size>1,name+" tested only one challenge");
@@ -95,6 +98,6 @@ for (const kit of [undefined,"Bend","Beam"]) {
   check("ferry","grips",8,opts);
   check("ferry","gate",9,opts);
 }
-check("breakwater","lid",28);
+check("breakwater","posts",26);
 check("toggles",undefined,11);
 console.log(total+" kit builds passed inventory, geometry, underside and lid checks.");

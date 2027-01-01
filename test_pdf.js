@@ -41,7 +41,13 @@ async function check(family,form,overrides) {
   assert.ok(data.startsWith("%PDF-1.4") && data.endsWith("%%EOF\n"));
   assert.doesNotMatch(data,/NaN|undefined|Spoiler|Infinity/);
   for (const label of ["CHALLENGE SHEET","START","WIN","HOW TO PLAY","Kit \\050A\\051"]) assert.ok(data.includes(label));
-  if (form==="lid") assert.ok(data.includes("V-notches"));
+  if (form==="posts") {
+    assert.match(data,/Breakwater  \/  Posts/);
+    assert.match(data,/V-notch/);
+    assert.doesNotMatch(data,/\b(?:lid|canopy)\b/i);
+    assert.equal((data.match(/2 w [\d.]+ [\d.]+ m [\d.]+ [\d.]+ l [\d.]+ [\d.]+ l S/g)||[]).length,2);
+    await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
+  }
   if (r.diagrams?.length) {
     assert.equal(diagrams.querySelectorAll().length,2);
     assert.equal((data.match(/\nQ\n/g)||[]).length,2);
@@ -56,10 +62,11 @@ async function check(family,form,overrides) {
 }
 (async()=>{
   const jobs=[["ferry","corners"],["ferry","grips"],["ferry","gate",{kit:"Generated"}],
-    ["sliders"],["breakwater","lid"],["breakwater","lid",{board:"13 × 13"}],
+    ["sliders"],["breakwater","posts"],["breakwater","posts",{board:"13 × 13"}],
     ["dials"],["relay"],["blocks"]];
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
+  jobs.push(["breakwater","posts",{mode:"Moving dot"}]);
   for (const job of jobs) await check(...job);
   console.log(jobs.length+" printable challenge sheets checked.");
 })();

@@ -16,7 +16,7 @@
   function identify(result,recipe) {
     const {family,params,level,size,seed,mark}=recipe;
     if (mark==="none") return;
-    const shared=recipe.form==="lid" || family==="toggles" || result.reusable ||
+    const shared=recipe.form==="posts" || family==="toggles" || result.reusable ||
       (family==="ferry" && (recipe.form==="corners"?params.side===6 && params.count===20:recipe.form && params.kit!=="Generated"));
     const title=params.assembly==="False Twin"?"FALSE TWIN":params.board==="Turn the Tide" && !shared?"TURN THE TIDE":
       PuzzleLab.engines[family].title.toUpperCase();
@@ -66,10 +66,9 @@
     } else if (family==="toggles") {
       lines.push("1 CUT A / 3 CUTS B","A ON TO B ON","IN IS ON / SIX MOVES","KEEP ONE ON");
     } else if (family==="breakwater") {
-      lines.push(recipe.form==="switches"?"RING AT CENTER":"PUCK AT CENTER",
-        "TURN 2×2 PAIRS","KEEP AN EXIT OPEN");
-      if (shared) lines.push("USE CHALLENGE PDF");
-      else if (params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
+      lines.push(shared?"MATCH GOAL ON PDF":"PUCK AT CENTER","TURN 2×2 PAIRS");
+      if (!shared) lines.push("KEEP AN EXIT OPEN");
+      if (!shared && params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
       if (!recipe.form) lines.push("LARGE PUCK IS A TEST");
     }
     if (mark==="specs" && shared) {

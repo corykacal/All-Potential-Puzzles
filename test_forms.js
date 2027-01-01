@@ -15,6 +15,30 @@ const covered=(triangles,q)=>triangles.some(([a,b,c])=>{
   return Math.min(x,y,z)>=-.0001 || Math.max(x,y,z)<=.0001;
 });
 
+// A physical flip reverses Y and Z together. Leave the part in an unknown
+// quarter turn on the board grid. Retain no hint about its previous pose.
+function turn(part,quarters,flip=false) {
+  part.v=part.v.map(([x,y,z])=>{
+    if (flip) {y=-y; z=-z;}
+    for (let i=0;i<quarters;i++) [x,y]=[-y,x];
+    return [x,y,z];
+  });
+  const {lo,size}=G.bounds(part.v);
+  part.v=part.v.map(v=>G.sub(v,lo));
+  part.size=size;
+}
+
+function orientByNotches(part,marks) {
+  const matches=[];
+  for (let i=0;i<4;i++) {
+    if (marks.every(([x,y,z])=>part.v.some(([u,v,w])=>near(x,u) && near(y,v) && near(z,w))))
+      matches.push(i);
+    turn(part,1);
+  }
+  assert.equal(matches.length,1,"Missing or ambiguous rim orientation");
+  turn(part,matches[0]);
+}
+
 // Strip names, colors, ordering and build positions. Reconstruct connected
 // shells from just the triangle coordinates in a binary STL.
 function inventory(result) {
@@ -51,10 +75,12 @@ function inventory(result) {
     [parts[i],parts[j]]=[parts[j],parts[i]];
   }
   for (const part of parts) {
-    const {lo,size}=G.bounds(part.v);
-    assert.equal(lo[2],0);
-    part.v=part.v.map(v=>G.sub(v,lo));
-    part.size=size;
+    assert.equal(G.bounds(part.v).lo[2],0);
+    turn(part,rand(4),rand(2)===1);
+    // The plain face covers more area than ribs, posts, grooves or lips.
+    // When both sides match, the piece can be placed either face up.
+    const area=z=>plane(part,z).reduce((sum,t)=>sum+Math.abs(cross(...t))/2,0);
+    if (area(part.size[2])>area(0)+.01) turn(part,0,true);
     G.check(part);
     part.holes=1-(part.v.length-part.f.length/2)/2;
   }
@@ -112,7 +138,16 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
     return parts.splice(parts.indexOf(matches[0]),1)[0];
   }
   const tray=take(a=>near(a.size[0],n*p+5.2));
-  const lid=["gate","lid"].includes(form)?take(a=>a.size[0]>tray.size[0]):null;
+  const lid=form==="gate"?take(a=>a.size[0]>tray.size[0]):null;
+  const [w,h,z]=tray.size;
+  if (form==="posts" || form==="gate") {
+    orientByNotches(tray,[-4,0,4].flatMap(d=>[h,h-2.6].map(y=>[w/2+d,y,d?z:z-1.4])));
+    // The checker sits lip up before being turned over onto the tray.
+    if (lid) orientByNotches(lid,[[lid.size[0]/2,1.8,lid.size[2]]]);
+  } else if (form==="corners") {
+    orientByNotches(tray,[[0,h-2.6-p/2,z-1.2],
+      ...[.23,.5,.77].map(d=>[w,2.6+p*d,z-1.2])]);
+  }
   assert.equal(guide,undefined,"Placement belongs on the challenge sheet");
   assert.ok(near(tray.size[1],tray.size[0]),"Unexpected tray extension");
   const floor=plane(tray,params.floor??2.4);
@@ -129,7 +164,7 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
       assert.deepEqual(positions(start),positions(packing));
       assert.ok(!start.flat().includes(0) && !goal.flat().includes(n*n-1));
     } else {
-      const key=take(a=>a.holes===1 && footprint(a,p,gap)===shape(mask(layout.start),n));
+      const key=take(a=>a.holes===1 && footprint(a,p,gap,true)===shape(mask(layout.start),n,true));
       const height=depth+(form==="gate"?recipeChecker.thickness+1.6:0);
       assert.ok(near(key.size[2],height));
       if (form==="grips") for (const slider of parts) {
@@ -148,83 +183,45 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
       }
     }
   } else {
+    assert.equal(form,"posts");
+    assert.equal(recipeChecker,undefined);
     assert.deepEqual(positions(start),positions(dominoes(layout.start,n)));
     assert.deepEqual(positions(goal),positions(dominoes(layout.goal,n)));
     const center=take(a=>near(a.size[0],p-gap) && near(a.size[1],p-gap));
-    if (form==="switches") {
-      const ring=plane(center,center.size[2]);
-      assert.ok(!covered(ring,[center.size[0]/2,center.size[1]/2]));
-      assert.ok(covered(ring,[center.size[0]/2+p*.24,center.size[1]/2]));
-      for (const tile of parts) {
-        const cap=plane(tile,tile.size[2]);
-        assert.ok(G.bounds(cap.flat()).size[0]>1.5*p);
-        assert.ok(!covered(cap,[tile.size[0]/2,tile.size[1]/2]));
-      }
-    } else {
-      if (form==="lid") {
-        // The locating ring is a groove, never an obstacle to the puck.
-        // It needs no extra aperture in the checker lid.
-        assert.ok(near(center.size[2],3.6));
-        const top=plane(center,3.6), groove=plane(center,2.9), mid=(p-gap)/2;
-        for (const t of G.range(16).map(i=>i*G.tau/16)) {
-          const at=r=>[mid+r*p*Math.cos(t),mid+r*p*Math.sin(t)];
-          assert.ok(covered(top,at(.18)) && covered(top,at(.39)));
-          assert.ok(!covered(top,at(.28)) && covered(groove,at(.28)));
-        }
-      }
-      const diameter=p*(1.8-params.post/100);
-      const puck=take(a=>near(a.size[0],diameter) && near(a.size[1],diameter));
-      assert.ok(near(puck.size[2],4.8));
-      for (const [x,y,z] of puck.v) {
-        const d=Math.hypot(2*x-diameter,2*y-diameter);
-        assert.ok((near(d,0) || near(d,diameter)) && (near(z,0) || near(z,4.8)));
-      }
-      for (const tile of parts) {
-        const [w,h,z]=tile.size;
-        const band=tile.v.filter(v=>v[2]>3.61);
-        assert.ok(near(z,3.6+params.rise));
-        assert.ok(band.length>=32);
-        for (const [x,y,t] of band) {
-          const radius=Math.hypot(x-w/2,y-h/2);
-          assert.ok(near(t,z) && (near(radius,0) || near(radius,p*params.post/200)));
-        }
+    // Fixed Posts has a single raised dot on the center square. The
+    // anonymous shell count must leave only dominoes after removing it.
+    assert.ok(near(center.size[2],3.6+3.2));
+    const top=plane(center,6.8), base=plane(center,3.6), mid=(p-gap)/2;
+    assert.ok(covered(top,[mid,mid]));
+    // A 0.4 mm bevel runs from the full shoulder to the flat cap.
+    const shoulder=center.v.filter(v=>near(v[2],6.4));
+    assert.ok(shoulder.length>=32);
+    for (const [x,y] of shoulder) assert.ok(near(Math.hypot(x-mid,y-mid),.31*p));
+    for (const [x,y] of top.flat()) {
+      const radius=Math.hypot(x-mid,y-mid);
+      assert.ok(near(radius,0) || near(radius,.31*p-.4));
+    }
+    for (const t of G.range(16).map(i=>i*G.tau/16)) {
+      const at=r=>[mid+r*p*Math.cos(t),mid+r*p*Math.sin(t)];
+      assert.ok(covered(top,at(.26)) && !covered(top,at(.32)));
+      assert.ok(!covered(base,at(.30)) && covered(base,at(.32)));
+    }
+    assert.equal(parts.length,(n*n-1)/2);
+    for (const tile of parts) {
+      const [w,h,z]=tile.size;
+      const band=tile.v.filter(v=>v[2]>3.61);
+      assert.ok(near(z,3.6+params.rise));
+      assert.ok(band.length>=32);
+      for (const [x,y,t] of band) {
+        const radius=Math.hypot(x-w/2,y-h/2);
+        assert.ok(near(t,z) && (near(radius,0) || near(radius,p*params.post/200)));
       }
     }
     parts.push(center);
   }
-  const canFlip=form==="grips";
+  const canFlip=family==="ferry";
   assert.deepEqual(parts.map(a=>footprint(a,p,gap,canFlip)).sort(),targets.map(g=>shape(g,n,canFlip)).sort());
   return lid;
-}
-
-// Test both complete straight segments against the circumscribed circles
-// of every post. The puck stays on the playing surface during the exit.
-function checkEscape(r,n,p) {
-  assert.ok(r.walkthrough.slice(0,r.path.length).every(frame=>!frame.escape));
-  const frames=r.walkthrough.slice(r.path.length);
-  assert.equal(frames.length,3);
-  assert.ok(!frames[0].escape && frames[1].escape===true && frames[2].escape===true);
-  const radius=p*(1.8-r.recipe.params.post/100)/2;
-  const post=p*r.recipe.params.post/200;
-  const points=frames.map(({parts})=>{
-    const puck=parts.find(a=>near(a.size[0],2*radius) && near(a.size[1],2*radius));
-    assert.ok(puck && near(puck.center[2]-puck.size[2]/2,6));
-    return puck.center;
-  });
-  assert.ok(near(points[0][0],0) && near(points[0][1],0));
-  const [x,y]=points[2];
-  assert.ok(Math.max(Math.abs(x),Math.abs(y))>n*p/2);
-  const tiles=frames[0].parts.filter(a=>near(a.size[0],2*p-r.recipe.params.gap));
-  assert.equal(tiles.length,(n*n-1)/2);
-  for (let i=1;i<=2;i++) {
-    const [ax,ay]=points[i-1], dx=points[i][0]-ax, dy=points[i][1]-ay;
-    const d2=dx*dx+dy*dy;
-    assert.ok(d2>0);
-    for (const {center:[x,y]} of tiles) {
-      const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/d2));
-      assert.ok(Math.hypot(ax+t*dx-x,ay+t*dy-y)>radius+post,"Puck contacts a post");
-    }
-  }
 }
 
 // Replay every axis step or paired turn, comparing the physical poses
@@ -235,14 +232,16 @@ function replay(r,n,p) {
   const corners=l.form==="corners", water=typeof l.start==="string";
   const boards=water?PuzzleLab.engines.breakwater.lesson(l,path,r.recipe.params.rule==="Protected"):null;
   const groups=water?[]:l.packing.map(mask);
-  const exits=r.recipe.form==="posts";
-  assert.equal(frames.length,path.length+(water||corners?1:3)+(exits?2:0));
-  if (exits) checkEscape(r,n,p);
+  assert.equal(frames.length,path.length+(water||corners?1:3));
   assert.equal(path.length,r.metric[0]);
   for (const [step,{parts}] of frames.entries()) {
     let expected;
     if (water) {
-      expected=dominoes(boards[Math.min(step,path.length)].board,n);
+      expected=dominoes(boards[step].board,n);
+      assert.equal(parts.length,2+(n*n-1)/2);
+      const center=parts.find(a=>near(a.size[2],6.8));
+      assert.ok(center && near(center.center[0],0) && near(center.center[1],0));
+      assert.ok(near(center.center[2]-center.size[2]/2,2.4));
       if (step===path.length) assert.equal(boards[step].board,l.goal);
     } else {
       const move=path[step-(corners?1:2)];
@@ -287,8 +286,8 @@ function overlap(a,b) {
   return true;
 }
 function checkLid(r,lid) {
-  const {checker,form}=r.recipe;
-  assert.equal(lid.holes,form==="gate"?1:(r.layout.n**2-1)/2);
+  const {checker}=r.recipe;
+  assert.equal(lid.holes,1);
   const rim=plane(lid,lid.size[2]).flat();
   const inside=Math.min(...rim.map(([x,y])=>Math.max(Math.abs(x-lid.size[0]/2),Math.abs(y-lid.size[1]/2))));
   assert.ok(near(inside,r.parts[0].size[0]/2+checker.play));
@@ -309,7 +308,7 @@ function checkLid(r,lid) {
   assert.ok(blocked(r.walkthrough[0]),"The lid must reject the initial position");
   assert.ok(!blocked(r.walkthrough.at(-1)),"The lid must seat over the goal");
 }
-for (const form of ["corners","grips","gate","posts","switches","lid"]) {
+for (const form of ["corners","grips","gate","posts"]) {
   const family=["corners","grips","gate"].includes(form)?"ferry":"breakwater";
   const cases=["grips","gate"].includes(form)?[[1,{}],[3,{}],[1,{kit:"Generated"}]]:[[1,{}]];
   for (const [level,params] of cases) {

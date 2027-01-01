@@ -3,7 +3,7 @@
 From the repository root, with Node on PATH and Blender 5.2:
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
 Append -- --sheet-only to leave the existing favicon untouched.
-Append -- --model NAME to render one presentation PNG (comb, toggles, canopy).
+Append -- --model NAME to render one presentation PNG (comb, toggles, posts).
 """
 import json
 import math
@@ -109,6 +109,8 @@ def render_sheet(builders, path, columns=5, cell=144, angles=None, favicon=None,
         row, col = divmod(index, columns)
         center = (col - (columns - 1) / 2, (rows - 1) / 2 - row, 0)
         positions.append(center)
+        if build is None:
+            continue
         fit(list(build()), center, angles[index] if angles else (-.40, -.72))
 
     render.filepath = str(ROOT / path)
@@ -124,13 +126,12 @@ def render_sheet(builders, path, columns=5, cell=144, angles=None, favicon=None,
 
 # The order is also the CSS sprite index. Retain the assembled proportions,
 # changing only the camera, colours, and bevels for these tiny illustrations.
-ANGLES = {
-    "corners": (-.35, -.70), "grips": (.36, -.72), "gate": (-.31, -.67),
-    "sliders": (.32, -.65), "dials": (-.54, -.98), "posts": (-.27, -.78),
-    "switches": (.34, -.66), "lid": (-.33, -.70), "blocks": (-.47, -.97),
-    "relay": (-.76, -.76),
-}
-SINGLES = {"comb": (.36, -.69), "toggles": (-.34, -.65), "canopy": (-.33, -1.04)}
+ANGLES = [
+    ("corners", (-.35, -.70)), ("grips", (.36, -.72)), ("gate", (-.31, -.67)),
+    ("sliders", (.32, -.65)), ("dials", (-.54, -.98)), ("posts", (-.27, -.78)),
+    (None, None), (None, None), ("blocks", (-.47, -.97)), ("relay", (-.76, -.76)),
+]
+SINGLES = {"comb": (.36, -.69), "toggles": (-.34, -.65), "posts": (-.31, -.71)}
 PAINT = {
     "#eeaa3d": "#ffbd04", "#528fb5": "#1145e4", "#2a9b8c": "#00d6b6",
     "#dd7152": "#ed2411", "#8678b7": "#9924ef", "#82b268": "#8fdf11",
@@ -152,15 +153,9 @@ def miniature(model):
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
         paint = PAINT.get(part["color"].lower(), part["color"])
-        if family in ("comb", "canopy"):
+        if family in ("comb", "posts"):
             if family == "comb" and i == lifted:
                 obj.location.z += 41
-            if family == "canopy" and i == len(model["parts"]) - 1:
-                # Keep the checker directly above its matching post pattern.
-                obj.location.z += 95
-                paint = "#1e4cdf"
-            elif family == "canopy" and i and part["color"] != "#eeaa3d":
-                paint = "#ff9950" if paint == "#1145e4" else "#00e8d7"
             # Shade the tightly spaced edges without changing their profiles.
             lacquer = material(paint, .28, .24)
             bevel = lacquer.node_tree.nodes.new("ShaderNodeBevel")
@@ -178,10 +173,6 @@ def miniature(model):
                         face.material_index = 1
             yield obj
             continue
-        if family == "lid" and i == len(model["parts"]) - 1:
-            paint = "#1641c9"
-        elif family == "lid" and i:
-            paint = "#ffba00" if paint == "#1145e4" else "#00ffc8"
         if family == "dials" and i >= 3:
             paint = "#f3260c" if i == 5 else "#ffb812"
         if family == "sliders" and i == 3:
@@ -199,13 +190,6 @@ def miniature(model):
             # across those small top faces can collapse them.
             yield obj
             continue
-        if family == "switches" and 1 <= i <= 12:
-            mesh.materials.append(material("#ff5b02" if i % 2 else "#ffd619"))
-            base = min(v.co.z for v in mesh.vertices)
-            for face in mesh.polygons:
-                if face.center.z > base + 3.7:
-                    face.material_index = 1
-
         # Merge coplanar facets before cutting the highlight into hard edges.
         bm = bmesh.new()
         bm.from_mesh(mesh)
@@ -214,7 +198,7 @@ def miniature(model):
         bm.to_mesh(mesh)
         bm.free()
         bevel = obj.modifiers.new("Edge highlight", "BEVEL")
-        bevel.width = .36 if family in ("dials", "posts", "switches", "toggles") else .95
+        bevel.width = .36 if family in ("dials", "toggles") else .95
         bevel.segments = 3
         bevel.harden_normals = True
         obj.modifiers.new("Flat faces", "WEIGHTED_NORMAL")
@@ -226,19 +210,17 @@ def main():
         name = sys.argv[sys.argv.index("--model") + 1]
         if name not in SINGLES:
             raise ValueError("Choose one of: " + ", ".join(SINGLES))
-        source = "lid" if name == "canopy" else name
-        model, = json.loads(subprocess.check_output(["node", "art/icon_models.js", source], cwd=ROOT))
-        model["id"] = name
+        model, = json.loads(subprocess.check_output(["node", "art/icon_models.js", name], cwd=ROOT))
         render_sheet([lambda: miniature(model)], path=f"docs/{name}.png", columns=1,
                      cell=560, angles=[SINGLES[name]], samples=72)
         return
     models = json.loads(subprocess.check_output(["node", "art/icon_models.js"], cwd=ROOT))
-    if [model["id"] for model in models] != list(ANGLES):
+    names, angles = zip(*ANGLES)
+    if tuple(model["id"] for model in models) != names:
         raise ValueError("Update icon cameras and sprite positions for this model list")
-    favicon = None if "--sheet-only" in sys.argv else (list(ANGLES).index("blocks"), "docs/favicon.png")
-    render_sheet([lambda model=m: miniature(model) for m in models],
-                 path="docs/puzzle-icons.png", angles=list(ANGLES.values()), samples=52,
-                 favicon=favicon)
+    favicon = None if "--sheet-only" in sys.argv else (names.index("blocks"), "docs/favicon.png")
+    builders = [(lambda model=m: miniature(model)) if m["id"] else None for m in models]
+    render_sheet(builders, path="docs/puzzle-icons.png", angles=angles, samples=52, favicon=favicon)
 
 
 if __name__ == "__main__":

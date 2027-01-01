@@ -4,19 +4,21 @@ const single=process.argv[2];
 const setup={
   comb:["geometry","lettering","engrave","core","labels","comb"],
   toggles:["geometry","lettering","engrave","core","toggles"],
-  lid:["geometry","reset","core","gates","switches","forms","breakwater"]
+  posts:["geometry","reset","core","forms","breakwater"]
 };
 if (single && !Object.hasOwn(setup,single)) throw Error("Unknown stand-alone icon");
-const sheet=["geometry","core","ferry","corners","grips","gates","escape","switches",
+const sheet=["geometry","reset","core","ferry","corners","grips","gates",
   "forms","sliders","dials","fastener","blocks","breakwater","wire","relay-motion","relay"];
 for (const file of single?setup[single]:sheet)
   require("../docs/"+file+".js");
 
-const versions=single?[single]:["corners","grips","gate","sliders","dials","posts","switches","lid","blocks","relay"];
+// Keep the two retired slots so existing CSS coordinates remain valid.
+const versions=single?[single]:["corners","grips","gate","sliders","dials","posts",null,null,"blocks","relay"];
 const illustrations=versions.map(id=>{
+  if (!id) return {id,parts:[]};
   const family=Object.keys(globalThis.PuzzleForms?.forms||{}).find(k=>Object.hasOwn(PuzzleForms.forms[k],id));
   const form=family?id:undefined;
-  const params=single==="lid"?{board:"7 × 7"}:{};
+  const params=id==="posts"?{board:"7 × 7"}:{};
   const result=PuzzleLab.generate(family||id,["corners","sliders"].includes(id)?0:1,1,42,params,"none",form);
   const {checker,walkthrough}=result;
   let pieces;
@@ -24,7 +26,7 @@ const illustrations=versions.map(id=>{
     // Show the six seated turns. The separate gauges are used one at a time.
     pieces=result.parts.slice(0,7);
   } else if (checker) {
-    pieces=walkthrough.at(-1).parts.filter(p=>p.name!=="Small puck");
+    pieces=walkthrough.at(-1).parts.slice();
     pieces.push({...result.parts[checker.index],center:checker.center});
   } else {
     pieces=walkthrough[id==="blocks"?walkthrough.length-1:0].parts;

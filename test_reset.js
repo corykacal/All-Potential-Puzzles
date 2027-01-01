@@ -75,7 +75,7 @@ const cases=[
   ["ferry",{kit:"Generated",count:6,side:4,pitch:12,floor:1.6}],
   ["ferry",{kit:"Generated",count:10,side:7,pitch:30,floor:4}],
   ...["corners","grips","gate"].map(form=>["ferry",{},form]),
-  ...["posts","switches","lid"].map(form=>["breakwater",{},form])
+  ["breakwater",{},"posts"]
 ];
 for (const [i,[family,params,form]] of cases.entries()) {
   const make=mark=>PuzzleLab.generate(family,1,1,42,params,mark,form);
@@ -89,15 +89,15 @@ for (const [i,[family,params,form]] of cases.entries()) {
   for (const kit of [plain,r]) {
     checkSurface(kit);
     if (family==="sliders") checkNotches(kit);
-    if (form==="lid" || form==="gate") checkLidNotch(kit);
+    if (form==="gate") checkLidNotch(kit);
   }
 }
 
 // Compare individual downloads so a different plate placement cannot
-// affect the result. New challenges can change the lid, never the base.
+// affect the result. New challenges never change the base.
 for (const mark of ["none","name","specs"]) {
   const make=(level,seed,rule)=>PuzzleLab.generate("breakwater",level,1,seed,
-    {board:"5 × 5",rule},mark,"lid");
+    {board:"5 × 5",rule},mark,"posts");
   const a=make(1,42,"Protected"), b=make(3,997,"Free");
   assert.notDeepEqual(a.layout,b.layout);
   const bytes=r=>Buffer.from(G.stl([r.parts[0]]));
