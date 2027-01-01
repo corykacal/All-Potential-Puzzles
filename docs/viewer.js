@@ -5,11 +5,18 @@
   const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   const rgb = hex => [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
 
-  function scene(parts) {
-    const {lo,size}=bounds(parts.flatMap(p=>p.v));
-    const center=lo.map((x,i)=>x+size[i]/2), span=Math.hypot(...size);
+  // Fit a sphere once. Projected width changes on orbit, magnification does not.
+  function measure(points) {
+    const {lo,size}=bounds(points), center=lo.map((x,i)=>x+size[i]/2);
+    let radius=0;
+    for (const [x,y,z] of points)
+      radius=Math.max(radius,(x-center[0])**2+(y-center[1])**2+(z-center[2])**2);
+    return {center,span:2*Math.sqrt(radius),floor:lo[2]};
+  }
+  function scene(parts,frame=measure(parts.flatMap(p=>p.v))) {
+    const {center,span,floor}=frame;
     return {
-      floor: -size[2]/(2*span),
+      floor:(floor-center[2])/span,
       meshes: parts.map(({v,f,color})=>({
         v:v.map(p=>sub(p,center).map(x=>x/span)), f, color:rgb(color),
         normals:f.map(([a,b,c])=>normal(v[a],v[b],v[c]))
@@ -286,9 +293,11 @@
       this.observer.observe(canvas);
       this.reset();
     }
-    set(parts) { this.model=scene(parts); this.request(); }
+    static measure(points) { return measure(points); }
+    set(parts,frame) { this.model=scene(parts,frame); this.request(); }
     reset() { this.yaw=.43; this.pitch=.99; this.factor=1; this.request(); }
-    top() { this.yaw=0; this.pitch=Math.PI/2; this.factor=1; this.request(); }
+    top() { this.yaw=0; this.pitch=Math.PI/2; this.request(); }
+    bottom() { this.yaw=0; this.pitch=-Math.PI/2; this.request(); }
     zoom(factor) { this.factor=clamp(this.factor*factor,.35,6); this.request(); }
     request() {
       if (!this.pending) this.pending=requestAnimationFrame(()=>{
@@ -306,14 +315,8 @@
       const c=Math.cos(this.yaw),s=Math.sin(this.yaw);
       const a=Math.cos(this.pitch),b=Math.sin(this.pitch);
       const right=[c,s,0], up=[-s*b,c*b,a], eye=[s*a,-c*a,b];
-      let x0=Infinity, x1=-Infinity, y0=Infinity, y1=-Infinity;
-      for (const {v} of this.model.meshes) for (const p of v) {
-        const x=dot(p,right),y=dot(p,up);
-        x0=Math.min(x0,x); x1=Math.max(x1,x);
-        y0=Math.min(y0,y); y1=Math.max(y1,y);
-      }
-      const scale=.87*this.factor*Math.min(w/(x1-x0),h/(y1-y0));
-      const offset=[-(x1+x0)*scale/w,-(y1+y0)*scale/h];
+      const scale=.92*this.factor*Math.min(w,h);
+      const offset=[0,0];
       this.draw(this.model,{right:right.map(x=>2*x*scale/w),up:up.map(y=>2*y*scale/h),
         eye,offset,pixel,w,h});
     }
