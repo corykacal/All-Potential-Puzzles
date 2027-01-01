@@ -8,7 +8,7 @@ $$
 
 **Finite table theorem.** Move $W(t_i)$ performs $h_i$ on two designated copies of the letters and fixes every other slot. The same copies work for all entries. The construction uses $2d(6n+5)^2$ slots with only $8n$ marked sites and $8t_i$ elementary moves per query. Equivalently use six unary scans when $(XY)^{-1}$ is a preset command. Every equation between words in the outputs, including inverses, holds precisely when it holds for the requested permutations.
 
-Use any faithful action of a finite group, for example its action on itself by right multiplication. Thus every finite group and any ordered list of its elements can be read with **the same arithmetic progression of repeat counts**. Programs for different lists change the two moves. No per-entry constants are needed.
+Use any faithful action of a finite group, for example its action on itself by right multiplication. Thus every finite group and any ordered list of its elements can be read with **the same arithmetic progression of repeat counts**. Programs for different lists change the two moves. No per-entry constants are needed. The [cyclic line](power_line.md) reduces the number of sites to nearly linear in the list length while increasing the largest address.
 
 The second pass through $D$ matters. The [three-scan obstruction](run_marker.md#why-three-passes-cannot-suffice) rules out even three consecutive equally spaced successes followed by a failure at the next such length. Some special tables, such as [all of the alternating group on five letters](power_simple.md), work in three scans if we choose other repeat counts. The unrestricted three-scan question with free choice of addresses and a finite host remains open here.
 
