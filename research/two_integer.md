@@ -1,6 +1,6 @@
 # Undecidable comparison with two openings at whole-number budgets
 
-Two openings can simulate a counter machine at [exact rational budgets](two_passages.md). In that construction whole-number readings can hide the entire difference. A different choice of openings makes even **eventual agreement of anonymous counts at integer budgets undecidable**. Seventeen sliders and a rail suffice.
+Two openings can simulate a counter machine at [exact rational budgets](two_passages.md). In that construction whole-number readings can hide the entire difference. A different choice of openings makes even **eventual agreement of anonymous counts at integer budgets undecidable**. Thirteen sliders and a rail suffice.
 
 **Infinite path problem.** Given a rational starting point $y_0\in[0,1]^d$ and a closed rational polytope $R\subseteq[0,1]^d\times[0,1]^d$, is there an infinite sequence of **real** points with
 $$
@@ -204,11 +204,11 @@ I_X(r)-224(1+\lambda)M
 $$
 The subtracted quantity is positive and tends to zero. For all sufficiently large $r$, the plain route fits budget $I_X(r)$ while the restricted route exceeds it. These integers grow without bound. Because the openings are nested, no other route can be gained in the restricted device to offset this loss. At each finite budget only finitely many routes fit by the rail bound. Consequently even eventual agreement of anonymous counts detects infinite survival. This finishes both reductions.
 
-## Seventeen sliders
+## Thirteen sliders
 
-Use the [seven-coordinate survival construction](survival_prior.md#seven-coordinates-with-interior) with its two relations $R_0,R_1$ and prescribed start zero. There is always an infinite path for $R_0$. One extra inequality gives $R_1$, for which infinite survival is undecidable. This extra structure allows a shorter encoding.
+Use the [five-coordinate survival construction](five_survival.md) with its two relations $R_0,R_1$ and prescribed start zero. There is always an infinite path for $R_0$. One extra inequality gives $R_1$, for which infinite survival is undecidable. This extra structure allows a shorter encoding.
 
-Set $d=7$ and replace the dimensions and encoding by
+Set $d=5$ and replace the dimensions and encoding by
 $$
 m=d+1,\qquad M=d+2,\qquad
 E(y)=\left(1+y_1/d,\ldots,1+y_d/d,\ 2-\sum_i y_i/d\right).
@@ -221,7 +221,42 @@ H_j(x,p)\le C\ell.
 $$
 For the restricted device impose the extra form of $R_1$ with that same relaxation. Choose $C$ as above for the combined list. This is still one extra halfspace in each opening. The choice $x=E(0)/2,\ p=\lambda E(0)/4$ is strictly interior by $\ell=\lambda M/4$ and the coefficient bound.
 
-When $\ell=0$ the selected relation holds exactly in each device. Instead of the vector $V$, use an infinite path of $R_0$ to attain the plain target at every length. The penalty proof, compactness argument and budget arithmetic are unchanged. Keep $\lambda=1/8$, $\delta=1/(8M)$ and scale 112. This gives $2m+1=17$ sliders for each lower bound.
+When $\ell=0$ the selected relation holds exactly in each device. Instead of the vector $V$, use an infinite path of $R_0$ to attain the plain target at every length. The penalty proof, compactness argument and budget arithmetic are unchanged. Keep $\lambda=1/8$, $\delta=1/(8M)$ and scale 112. This gives $2m+1=13$ sliders for each lower bound.
+
+## A nineteen-crossing example
+
+Start at $y_0=1$ and require $1/4\le y\le1$, $y'=y/2$. The only path makes three transitions before failing the guard. Use the general construction with $d=1$, $M=4$, $m=3$, $\delta=1/32$. For reproducible prices choose these equivalent cone equations **before** relaxation, writing each equality as two inequalities.
+
+$$
+x_1+x_2=3x_3,\quad p_1+p_2=3p_3,\quad
+p_3=\lambda x_3,\quad p_1-p_3=\lambda(x_1-x_3)/2,\quad
+5x_3/4\le x_1\le2x_3 .
+$$
+
+Here $C=256$. Equivalent descriptions of the exact cone can give different slack relaxations. At $r=3$ the restricted price first increases, by $231/2097152$ from either start. The first **whole-unit** change occurs at $r=9$, giving 19 visits.
+
+| Start | Plain integer threshold | Restricted integer threshold |
+| --- | ---: | ---: |
+| A | 8300 | 8301 |
+| B | 8685 | 8686 |
+
+Run `python -B lab/test_two_integer.py --full` for the [exact checks](../lab/test_two_integer.py). The direct rational programs optimize unrestricted complete visit lists through seven visits and independently replay their movement. The longer result uses a prefix certificate and explicit feasible records.
+
+For $r\ge4$ put $c'=2\delta(1+\lambda)=9/128$. By the coefficient bounds on $K_i$, the half-bill excess is at least
+
+$$
+\lambda c'\Delta_0+\sum_{i=0}^3(c'+2\delta\mathbf1_{i>0})\ell_i
++c'\sum_{i=0}^2\|x_{i+1}-p_i\|_1 .
+$$
+
+The test minimizes this bound over just the first four visits and checks the dual solution. After multiplication by 224 the lower bound is $119/8388608$. At $r=9$ it exceeds the fractional discount $1935/268435456$, which only gets smaller at later lengths.
+
+For matching upper bounds through that first integer change take $y_i=2^{-i}$, $t_0=1$ and
+$$
+t_{i+1}=\lambda t_i(1-(1/4-y_i)_+/128),\quad
+x_i=t_iE(y_i),\qquad p_i=x_{i+1}.
+$$
+Use the minimizing last-coordinate endpoints and reflect the half-list. Exact replay checks the inequalities and bills. These records fit the plain rounded prices for $r=0,\ldots,8$ and require just one more unit at $r=9$. This verifies the first change without requiring the longer lists to minimize the unrounded bill.
 
 ## Linear recurrence Positivity is a special case
 

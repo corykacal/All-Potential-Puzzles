@@ -195,6 +195,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How long is the first distinguishing route? | [Tracing the five labels](orbit_formal.md#how-long-is-the-first-successful-test) |
 | Can integral tetrahedra have a rate set with infinitely many corners? | [Three sliders](rate_corners.md) |
 | How does whole-number comparison encode an infinite path? | [Two openings](two_integer.md) · [Seven-dimensional survival](survival_prior.md) |
+| Can five real state coordinates already hide a halt? | [Projected distributions](five_survival.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

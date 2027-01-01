@@ -142,6 +142,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can malformed words trigger a shorter test? | [Bidirectional decoding](orbit_formal.md) yields an exact shortest-length formula. | [Lean](../proofs/OrbitTrace.lean) <!-- claims orbit_trace --> |
 | Can a score select arbitrarily long optimal periods? | [Six tetrahedra](rate_corners.md) give a rate set beyond finite polynomial inequalities. | [Exact tests](../lab/test_rate_corners.py) <!-- claims rate_corners --> |
 | Can two openings defeat integer-only comparisons? | [A permanent penalty](two_integer.md) encodes failure of [a convex path problem](survival_prior.md). | [Eight LP checks](survival_prior.md#small-independent-check) <!-- claims survival_prior survival_margin two_integer two_tail --> |
+| How does a lost step reach the next integer budget? | [Nineteen crossings](two_integer.md#a-nineteen-crossing-example) distinguish a guarded halving mechanism. | [Full LP checks](../lab/test_two_integer.py) <!-- claims five_survival integer_trials --> |
 
 ## What can we make with changing budgets?
 
