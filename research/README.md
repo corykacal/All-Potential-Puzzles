@@ -144,6 +144,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can deliberate joint play preserve optimal motions? | [Running fits and price ties](guided_robustness.md) · [Shared averages and contact sleeves](lever_prior.md) |
 | How can hidden constraints become a physical assembly puzzle? | [Three Empty Seats](incidence_assembly.md) · [The Fifth Question](active_probe.md) · [Crown Relay](solid_mission.md) |
 | Which known results constrain the number of stations? | [Prior work and closed surfaces](atlas_prior.md) · [Sharp torsion bound](atlas_cover.md#a-sharp-switch-minimum) |
+| How many stations realize higher sphere products? | [Exact costs for products and projective spaces](station_gap.md) |
 | Can we search for several different challenges in the same shortest words? | [Two windows](mission_search.md) · [Search and verifier](../lab/mission_search.py) |
 | Can one mechanism preserve every price and give each route its own solution space? | [Universal realization](universal_realization.md) · [Weighted checks](../lab/test_universal_realization.py) · [Rolling die](rolling_mission.md) |
 | Can movable pegs and a cord encode solution spaces? | [Six-peg winding missions](rope_station.md) · [Word and geometry checks](../lab/test_rope_station.py) |
