@@ -92,6 +92,18 @@ class Calibration(unittest.TestCase):
                 self.assertEqual(travel(w, boxes, rail, rates), exact)
                 self.assertEqual(predict(w, rail, *table), exact)
 
+    def test_unknown_rail(self):
+        for boxes in twins(3, cubes=True)[:2]:
+            rail = Q(7, 3)
+            weights = list(range(1, len(boxes[0])+1))
+            table = learn(3, 0, lambda w: travel(w, boxes, rail, weights))
+            for n in range(1, 10, 2):
+                for w in words(3, n):
+                    self.assertEqual(predict(w, 0, *table),
+                                     endpoint_dp(w, boxes, rail, weights))
+        with self.assertRaises(ValueError):
+            learn(3, -1, lambda w: 0)
+
     def test_rank(self):
         for k in range(1, 5):
             checks = []

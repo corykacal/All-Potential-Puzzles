@@ -59,6 +59,20 @@ Conversely, a proposed collection of distance matrices comes from some common no
 
 The one-meter decomposition is the classical [cut cone description of finite Manhattan metrics](https://www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Avis/avis.cutcones.pdf#page=1). Here strict positivity couples the meters. For example two meters may both report distances 1 and 2 to reset, with the first reporting distance 1 between the settings and the second reporting 3. Each is separately possible. The second forces disjoint positive coordinate supports, which would also give 3 on the first. No simultaneous realization exists. For a finite decision procedure enumerate common cut families and solve the resulting linear equations with positive unknowns on each meter.
 
+## Predicting without a rail calibration
+
+Suppose the experimenter only sees total travel charges. The same single trials and one return per unordered pair still predict **every labelled reduced-word price**. Put $E(a,b)=T(aba)-T(a)=2P+2d(a,b)$ for $a\ne b$. This is symmetric. Direct substitution gives the identity on each meter
+
+$$
+2T(a_1\ldots a_n)=T(a_1)+T(a_n)+\sum_{i=1}^{n-1} E(a_i,a_{i+1}).
+$$
+
+Recovering the physical distances separately requires more information. Force three complete traversals through **the same** opening without cancellation. Their minimum bill exceeds the single bill by $2P$. This is an extra experiment because the word $aaa$ would normally reduce to $a$.
+
+Decrease the rail price on each meter by $2\delta$ with $0<2\delta<P$ componentwise. Add a unit handle raised at every crossing with price $2\delta$ and one unit handle per label with price $\delta$, raised only at that label. For a reduced word of length $n$, the shared handle costs $4\delta$ and the private ones cost $2n\delta$. This exactly pays the difference in rail costs. The new layout can have overlapping positive supports even when the original had none.
+
+For example start with rail price three and a private unit handle priced at one per label. Compare rail price one, a common handle priced at two and private handles priced at two. Both cost $5n+6$ for every reduced route. The forced three-pass experiment costs 17 and 13 respectively.
+
 ## The first lost word
 
 Replace each $z_a$ by a separate unit handle of price $d(0,a)$. This leaves individual crossings unchanged. A switch between distinct labels now costs $d(a,0)+d(0,b)$, increasing by twice the weighted sum of the coordinatewise minima of $z_a$ and $z_b$. All increases vanish exactly when the positive supports of all distinct settings are disjoint.
@@ -66,3 +80,7 @@ Replace each $z_a$ by a separate unit handle of price $d(0,a)$. This leaves indi
 Otherwise the minimal budget vectors at which the replacement loses a component are precisely the undominated $T(abc)$ among reduced triples containing a switch with positive overlap. Indeed every such triple is lost at its original minimum. Any lost longer word contains an affected switch in some consecutive triple. The triangle inequality bounds the cost of this triple by the original word cost after replacing the two outside portions by direct movements to and from zero. If that subword starts with a backward crossing, the same labels can be played starting forward because the two rooms have identical handle ranges and prices. Thus no longer word yields an earlier first loss. A lost word itself can become affordable again as budgets grow.
 
 The [enumerator](../lab/return_words.py) prunes a prefix once even a direct reset exceeds a limit. The [tests](../lab/test_return_words.py) compare against unreduced traversals costed directly from poses, recover distances with short words and check the two-height failure at nine. The cut-family decision procedure is a mathematical consequence. The software takes actual poses and prices. The continuous proof has not been formalized in Lean or tested in hardware.
+
+## What Lean checks
+
+[ReturnWords.lean](../proofs/ReturnWords.lean) checks cancellation, uniqueness of the reduced form and the equivalence between agreement on short tests and agreement at all budget vectors in the discrete integer model. It also checks rail ambiguity, calibration by a forced backtrack, the common binary cut representation, the minimal lost budgets and the disjoint-support criterion for independent handles. The argument for arbitrary real prices and the passage from continuous motions to these words are separate mathematical steps.

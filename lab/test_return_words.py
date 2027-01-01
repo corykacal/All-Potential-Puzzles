@@ -54,6 +54,32 @@ class WordTests(unittest.TestCase):
             self.assertEqual(tuple(a-b-2*p for a, b, p in zip(three, one, rail)),
                              tuple(2*d for d in table[i][j]))
 
+    def test_uncalibrated(self):
+        private = [(1, 0, 0), (0, 1, 0), (0, 0, 1)]
+        shared = [(1, *p) for p in private]
+        a = distances(private, [[1, 1, 1]])
+        b = distances(shared, [[2, 2, 2, 2]])
+        self.assertEqual(price((1, 1, 1), [3], a), (17,))
+        self.assertEqual(price((1, 1, 1), [1], b), (13,))
+
+        poses = [(1, 0), (2, 1), (0, 3)]
+
+        def meter(w):
+            return observed(w, poses, [[2, 3]], [7])[0]
+
+        single = {i: meter((i,)) for i in range(1, 4)}
+        switch = {(i, j): meter((i, j, i))-single[i]
+                  for i in single for j in single if i < j}
+        for n in range(1, 8, 2):
+            for w in product(single, repeat=n):
+                if reduce_word(w) != w:
+                    continue
+                self.assertEqual(price(w, [3], a), (5*n+6,))
+                self.assertEqual(price(w, [1], b), (5*n+6,))
+                doubled = single[w[0]]+single[w[-1]]
+                doubled += sum(switch[min(i, j), max(i, j)] for i, j in zip(w, w[1:]))
+                self.assertEqual(2*meter(w), doubled)
+
     def test_first_loss(self):
         a = distances([(1,), (2,)], [[1]])
         b = distances([(1, 0), (0, 1)], [[1, 2]])

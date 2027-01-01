@@ -86,6 +86,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | What if crossing labels are hidden? | [Eight-position rings](unmarked_words.md) can agree on every budget. Two larger designs reverse their ranking in handle count when half steps are allowed. | [Tests](../lab/test_unmarked_words.py) <!-- claims unmarked_words hidden_ring ninth_test half_steps --> |
 | Can short trials identify a tilted opening? | [Two windows](long_returns.md) can agree through any chosen number of short trials. Six exact birth prices and a count can exclude all finite box mechanisms in the model. | [Tests](../lab/test_long_returns.py) <!-- claims long_returns wall_program wall_heights wall_count --> |
 | Can a smaller mechanism reproduce every reading? | [Width of threshold patterns](return_prior.md) gives the exact handle minimum for one meter. For five openings the parity examples require seven and five handles. | [Checks](../lab/test_handle_width.py) <!-- claims return_prior handle_width parity_width --> |
+| Do short trials still predict costs with an unknown rail rate? | [Yes for isolated crossings](return_words.md#predicting-without-a-rail-calibration) and [boxes](box_readings.md#unknown-rail-price). A forced backtrack adds information. | [Return proof](../proofs/ReturnWords.lean) · [Box proof](../proofs/BoxReadings.lean) <!-- claims rail_freedom box_unknown return_lean box_lean --> |
 
 ## What can we make with changing budgets?
 
@@ -130,6 +131,6 @@ python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for 55 named conclusions in ten modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 86 named conclusions in twelve modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.

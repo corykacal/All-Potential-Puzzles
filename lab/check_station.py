@@ -27,6 +27,13 @@ CLAIMS = {
     'ForkBound': ('Layout.one_more', 'Plane.consecutive', 'Plane.three_axes', 'Layout.preserve',
                   'Layout.strictly_left', 'Layout.new_last', 'Layout.old_last', 'Diagram.agrees',
                   'Diagram.identity', 'Diagram.commutes', 'Complex.simplicial'),
+    'ReturnWords': ('Meter.cancel', 'Reduces.cheaper', 'normal_game', 'normal_fits', 'unique',
+                    'Meter.recover', 'Meter.all_words', 'Meter.peel', 'Meter.freedom', 'classify',
+                    'Meter.calibrate', 'Meter.compensation_strict', 'compensate_axes', 'frontier',
+                    'Handle.cut_criterion', 'Handle.physical_frontier', 'Handle.exact_independence'),
+    'BoxReadings': ('minimum', 'high_minus_bridges', 'simultaneous', 'coarea', 'slider_optimal',
+                    'slider_cost', 'Table.adjacent', 'Table.layer_bridges', 'Table.recover',
+                    'accounting', 'calibration', 'bounded_tests', 'box_optimal', 'Example.fifth'),
 }
 STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 

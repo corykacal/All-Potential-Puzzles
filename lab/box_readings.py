@@ -43,9 +43,9 @@ def predict(word, rail, single, interaction):
 
 
 def learn(k, rail, measure):
-    """One meter. Query a trusted box experiment and recover the full table."""
-    if k < 1 or rail <= 0:
-        raise ValueError('Supply a positive rail price and at least one gate')
+    """Recover one meter's table. Use zero here and in predict for unknown rail."""
+    if k < 1 or rail < 0:
+        raise ValueError('Supply a nonnegative accounting rate and at least one gate')
     letters = range(k)
     single = [Q(measure((i,)))-3*rail for i in letters]
     interaction = {}

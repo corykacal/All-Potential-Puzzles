@@ -156,6 +156,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can identical all-budget counts hide different mechanisms? | [Which gate am I holding?](unmarked_words.md) · [Search](../lab/unmarked_words.py) |
 | Can a small tilt postpone a difference arbitrarily long? | [Two windows](long_returns.md) · [Constructor](../lab/long_returns.py) |
 | How many handles does a prescribed box design need? | [Prior results and minimum width](return_prior.md) |
+| What if we cannot read the rail charge? | [Price identity](return_words.md#predicting-without-a-rail-calibration) · [Boxes](box_readings.md#unknown-rail-price) · [Lean checks](../lab/check_station.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

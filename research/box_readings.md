@@ -124,7 +124,15 @@ For the query lower bound, realize any high, neutral and low classification with
 
 Try `python -B lab/box_readings.py 3 --cubes --show puzzle`. The two five-dimensional designs first differ on a five-pass word, with costs 31 and 33 on $0,1,2,1,0$.
 
+## Unknown rail price
+
+Both sharp bounds continue to hold when only the total bills are observed. The known-price lower bounds still apply. For sufficiency, account for the rail using virtual slider charges. One unit handle held high at every opening contributes $2P$ to a round trip. One unit handle per letter, priced at $P/2$ and held high only at that letter, contributes $P$ per occurrence because consecutive letters differ. Together these account for exactly $(n+2)P$. Thus the data fit the same linear expansion with rail charge zero. This argument uses point intervals for accounting even if the physical device uses cubes.
+
+Pass zero as the rail argument to both the learner and predictor to use this convention. It predicts the costs of reduced words. It does not recover the physical rail price or the cost of a forced backtrack. See [the isolated-setting example](return_words.md#predicting-without-a-rail-calibration).
+
 ## Evidence
+
+[BoxReadings.lean](../proofs/BoxReadings.lean) proves the simultaneous projection minimum for integer sliders, the threshold decomposition, recovery from odd reduced tests up to the stated length at a common rail rate, and the 31 versus 27 example. The general lower bounds, the optimal number of probes, the unknown-price argument and the reduction from continuous motion are mathematical proofs outside this file.
 
 The [compiler and learner](../lab/box_readings.py) use zero-based letters. Use exact costs for the learning procedure. The number of probes grows exponentially even though their lengths grow linearly. The [independent tests](../lab/test_box_readings.py) compare a dynamic program over interval endpoints against the learned predictions on 25-letter words, check all shorter odd words in the lower examples through five openings and compute exact matrix ranks through four openings. The endpoint grid suffices because every projected coordinate starts at zero and changes only to an interval endpoint.
 
