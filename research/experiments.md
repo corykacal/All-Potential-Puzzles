@@ -230,6 +230,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can moving maxima manufacture extra travel? | [Ordered samples](stable_diagrams.md#a-sliding-maximum-lemma) give a variation bound without matching endpoints. | [Lean](../proofs/SlidingMaximum.lean) <!-- claims window_lean --> |
 | How much dial error can the graph construction tolerate? | [Compact template](axis_graph.md#smaller-integer-charges) more than doubles the guaranteed margin. | [Lean](../proofs/AxisGraph.lean) <!-- claims axis_lean --> |
 | How can three readings add genuinely new components? | [Horizontal travel](axis_births.md) realizes every finite graph filtration, including empty starts. | [Tests](../lab/test_axis_births.py) <!-- claims axis_births axis_circles --> |
+| Can imperfect walls preserve a prescribed puzzle? | [A retraction and an image](stable_audit.md) separate single-specimen and two-clearance guarantees. | [Tests](../lab/test_stable_audit.py) <!-- claims stable_audit stable_word --> |
 
 ## What can we make with changing budgets?
 
