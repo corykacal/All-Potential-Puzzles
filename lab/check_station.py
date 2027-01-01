@@ -13,6 +13,18 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TriangleWords': ('inv_only', 'inv_one', 'inv_inv', 'inv_product', 'pow_zero', 'pow_one', 'pow_neg_nat',
+                      'power_front', 'pow_next', 'pow_add_nat', 'pow_add', 'pow_neg', 'pow_inv', 'defect',
+                      'defect_iff', 'label_rev', 'product_join', 'product_reverse', 'triangle_label',
+                      'triangle_iff', 'face_product', 'shortcut', 'invariant', 'rev_rev', 'face_contracts',
+                      'given_contracts', 'filling_forces', 'at_C', 'at_B', 'missing_word', 'filling_power',
+                      'x_step', 'y_step', 'z_step', 'segment_label', 'telescope', 'closed_word', 'null_label',
+                      'word_forced', 'query_word', 'query_zero', 'detour_shortens', 'query_path',
+                      'join_edges', 'project_bound', 'shift_rev', 'shift_face', 'shift_moves',
+                      'shift_filling', 'same_filling', 'retarget_heq', 'queryLoop_eq', 'query_filling_iff',
+                      'side_of_common', 'ray_ext', 'no_square', 'missing_corner', 'missed_turn',
+                      'defects_label', 'defects_forced', 'word_join', 'word_inverse', 'compare_words',
+                      'equality_transfer', 'universal_equality'),
     'DelayProfile': ('count_append', 'count_perm', 'none_before', 'all_before', 'count_cap', 'insert_perm',
                      'sort_perm', 'insert_sorted', 'sorted', 'necessary', 'ranking', 'matching_iff',
                      'count_map', 'forget_labels', 'peak_le', 'peak_witness', 'increment', 'attainable',
@@ -334,6 +346,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'TriangleWords':
+        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'ShiftReadout':
         source = (ROOT / 'proofs' / 'GraphReadout.lean').read_bytes() + b'\n' + source
     if module == 'OppositeScans':

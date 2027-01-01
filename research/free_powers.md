@@ -109,4 +109,10 @@ for a,b,c in product([False,True], repeat=3):
     assert (not stack) == ((a or b) and (a or c))
 ~~~
 
-[Leary, Lemmas 14.4 and 15.3](https://arxiv.org/pdf/1512.06609#page=22) already encodes arbitrary sets of exponents containing zero by products of powers along noncontractible cycles in finite flag complexes. The square cycle gives four factors. A triangle in a flag complex would be filled. The [three-scan argument](three_scans.md#sidon-sets-always-work) uses a different complex and a sparse set of assigned lengths. Here the additional conclusions concern a free basis of failures, distortion before embedding and a torsion-free host with two marks. Historical priority has not been established. There is no Lean proof of this geometric construction, practical realization or physical trial.
+[Leary, Lemmas 14.4 and 15.3](https://arxiv.org/pdf/1512.06609#page=22) already encodes arbitrary sets of exponents containing zero by products of powers along noncontractible cycles in finite flag complexes. The square cycle gives four factors. A triangle in a flag complex would be filled. The [three-scan argument](three_scans.md#sidon-sets-always-work) uses a different complex and a sparse set of assigned lengths. Here the additional conclusions concern a free basis of failures, distortion before embedding and a torsion-free host with two marks. Historical priority has not been established.
+
+## What Lean verifies
+
+[TriangleWords.lean](../proofs/TriangleWords.lean) checks face products in each orientation, invariance under elementary edge moves, the projection and its length bound, and the three local link calculations. In particular `query_filling_iff` converts the projected three-letter query to the missing triangle used here by a zero-face move. `universal_equality` transfers equalities provided every identity in the model has zero translation and its projected walk has an elementary filling.
+
+The passage from continuous homotopy to edge moves, existence and properties of the lifts, CAT(0) comparison, freeness and the embedding remain mathematical arguments. Run `python -B lab/check_station.py` for the Lean audit, with ThreePass prepended in memory. There is no physical trial.
