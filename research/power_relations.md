@@ -107,6 +107,8 @@ All the public marks together freely generate. Each machine contributes a separa
 
 But $a_j$ and $b_j$ are conjugate in the entire host exactly when machine $j$ halts. In the other case abelianization of the block separates them, and malnormality excludes every outside conjugator. For loops with a common base motion, [free homotopy is conjugacy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=47). The track of the varying basepoint supplies the conjugator, and conversely sliding the basepoint along a conjugating loop implements the change. Consequently deciding free homotopy even just for these specified pairs would decide halting. The decidability claim concerns based equations built from the public list. In both comparisons the deformation may range over the entire space of successful motions.
 
+The [stronger construction](power_decide.md) makes all ambient word equalities decidable while preserving any enumerable equivalence relation as free homotopy on a computable list of public probes.
+
 ## How long must a finite list of tests be?
 
 Suppose $n$ different positive addresses in $[1,N]$ must allow every pattern of identities and nonidentities. The group and the three scan bases may depend on the pattern. We even allow an arbitrary fixed target and constants between scans. Then

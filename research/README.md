@@ -333,6 +333,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much memory do self-inverse commands need? | [Six slots and a coin](flip_colors.md) · [Compiler](../lab/flip_colors.py) |
 | Which color rules force the most reversible slots? | [Sharp bound and binary maximizers](slot_peak.md) · [Generator](../lab/slot_peak.py) |
 | Can a short path certify the most expensive device? | [All colors](slot_peak.md#every-maximizer-with-more-colors) · [Path checker](../lab/slot_peak.py) |
+| Can every based word be decidable while moving the seam is universal? | [Free homotopy and computable power tests](power_decide.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
