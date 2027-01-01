@@ -49,6 +49,12 @@ All statements apply simultaneously to every choice of travel limits. Thus every
 
 For $0<\alpha<1$ use the smaller piece $\alpha P$ and require every shift by $(1-\alpha)P$ to fit at the current position. This robust fit test is exactly equivalent because $\alpha P+(1-\alpha)P=P$. Every admitted position has a positive Euclidean ball of allowed perturbations. **Simply shrinking the piece without imposing this clearance test can admit extra motions.** The original theorem uses exact contact.
 
+## What Lean certifies
+
+[ProbeTips](../proofs/ProbeTips.lean) proves the six-tip test under ordered-coordinate and Lipschitz assumptions, including an integer instance. The set of legal translations and the predicates on trajectories agree. For the robust fit rule, **testing just the six extreme clearance shifts suffices**. The same conclusion applies when both the body and the set of error shifts are intermediate shapes that contain their respective tips and stay inside their respective octahedra.
+
+The cube example in the proof shows that dropping any one of these six axial tests can give a false positive for this expansion. By [changing the expansion shape](opposite_tips.md), two tests can suffice. Checking the real geometry's Lipschitz bounds, continuity, orientation lock and the earlier topological classification remains separate.
+
 ## Related work and checks
 
 In [translational motion planning](https://lavalle.pl/planning/node161.html), the whole piece must fit for a placement to be free. In the language of [mathematical morphology](https://robotics.ntua.gr/wp-content/uploads/publications/1987_MaragosSchafer_MorphologicFilters-part1_ieeetASSP_%2Bcorrections1989.pdf#page=6), expanding by a symmetric element and then eroding by it is a closing. It can fill gaps, so returning exactly the original set needs proof. Here a failed inequality identifies a particular extremity that still fails after expansion.
