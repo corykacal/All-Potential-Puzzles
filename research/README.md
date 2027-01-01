@@ -38,6 +38,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When do layers exactly preserve a directed algorithm? | [Lean proof of the layered construction](layers_lean.md) |
 | Can an actual travel distance replace written tolls? | [Scoring physical motion](stroke_cost.md) |
 | How much information must an observer remember? | [Passive sensor limits](sensor_bounds.md) |
+| How many backward steps can a counterexample require? | [Pricing experiments](price_lab.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
