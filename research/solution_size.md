@@ -60,6 +60,12 @@ There is a bijection between shortest tilt solutions and these continuous soluti
 
 The minimum concerns discrete states. It gives no lower bound on box count, mechanical part count or human effort. The correspondence need not preserve mistakes or fine-scale motion. To vary the target count on one fixed board, see the separate [adjustable construction](inverse_growth.md).
 
+## Lean verification
+
+The deterministic minimum is formalized for every positive count up to the binary capacity. [BlockSize](../proofs/BlockSize.lean) enumerates winning words without duplicates, proves singleton cuts multiply counts, derives the lower bound even with a goal set, and checks the finite optimization. [BlockBuild](../proofs/BlockBuild.lean) constructs a total binary machine with the prescribed first winning length and count, two live states at most per depth and recovery from every state.
+
+[BlockMinimum](../proofs/BlockMinimum.lean) proves that the machine meets the lower bound and gives the exact one-extra-state result for recognizing the finite language. The arithmetic for nine wins, both examples at fifteen and twenty-seven wins, the baseline characterization and the prime case are also checked. Run `python -B lab/check_station.py` with Lean 4.12. The checker joins the dependent modules in memory.
+
 ## Reproduce
 
 ~~~console
@@ -68,4 +74,4 @@ python -B lab/solution_size.py 6 49 --audit
 python -B lab/test_solution_size.py
 ~~~
 
-The [tests](../lab/test_solution_size.py) enumerate all 65,808 nonempty binary block languages of positive lengths through four. Counting distinct nonempty suffix sets at each depth measures the minimum for each individual language, since different sets must have different continuation behavior and equal sets can share a state. The best over each cardinality agrees with the formula. Direct table searches check all 2,046 requested counts and lengths through ten. The physical checks cover every count through length four and the 49-word six-letter case. They search the actual voxel sets under all six commands and independently recover the three costs of every winning word from the measured shaft boxes. The theorem is mathematical, with no Lean or hardware verification.
+The [tests](../lab/test_solution_size.py) enumerate all 65,808 nonempty binary block languages of positive lengths through four. Counting distinct nonempty suffix sets at each depth measures the minimum for each individual language, since different sets must have different continuation behavior and equal sets can share a state. The best over each cardinality agrees with the formula. Direct table searches check all 2,046 requested counts and lengths through ten. The physical checks cover every count through length four and the 49-word six-letter case. They search the actual voxel sets under all six commands and independently recover the three costs of every winning word from the measured shaft boxes. The odd-capacity theorem, Python implementation and physical realizations are outside the formal proof. There has been no hardware verification.

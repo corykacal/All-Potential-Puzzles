@@ -227,6 +227,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much memory do equally priced wins require? | [Constant-weight capacity](solution_prior.md) |
 | Can a hand maze reproduce every wrong command and restart? | [Checkpoint transfer](attempt_transfer.md) |
 | Can the puzzle repair a corrupted solution record? | [Seven turns](repair_puzzle.md) · [Search](../lab/repair_puzzle.py) |
+| Which minimum-state results have formal proofs? | [Scope and exact theorem](solution_size.md#lean-verification) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

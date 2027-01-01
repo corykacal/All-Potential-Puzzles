@@ -1,7 +1,8 @@
 """Check the station, gate, and travel budget lemmas with Lean 4.12 in memory.
 
-Each module goes to Lean unchanged, with #print axioms appended. Only
-the standard logical axioms are accepted for the listed conclusions.
+Modules are checked from source, joining dependent proofs in memory
+and appending #print axioms. We allow only
+the standard logical axioms for the listed conclusions.
 """
 import argparse
 from pathlib import Path
@@ -12,6 +13,27 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'BlockMinimum': ('run_agrees', 'count_agrees', 'plan_agrees', 'feasible_agrees', 'design_spec',
+                     'attain', 'minimum', 'Sink.pooled', 'Sink.dead', 'Sink.exact_count',
+                     'recognizer_minimum'),
+    'BlockSize': ('words_mem', 'words_nodup', 'words_length', 'run_append', 'winners_nodup',
+                  'winners_mem', 'explicit_count', 'capacity', 'positive', 'hits_single', 'join',
+                  'join_hits', 'live_exists', 'layer_distance', 'disjoint_layers',
+                  'before_not_goal', 'prepend', 'factor', 'cut_count', 'split_shortest',
+                  'lift_left', 'lift_right', 'wide_layer', 'wide_list', 'width_iff', 'one_block',
+                  'combine', 'combine_feasible', 'unsplit', 'splice', 'decompose', 'fit_in_list',
+                  'live_certificate', 'live_lower', 'width_pos', 'plan_size', 'candidate_iff',
+                  'plans_iff', 'improve_spec', 'optimum', 'minimum_formula', 'minimum_lower',
+                  'machine_lower', 'recognizer_lower', 'nine_minimum', 'length_trade',
+                  'length_tie', 'twos_spec', 'zero_cost', 'baseline_iff', 'prime_size',
+                  'every_state_live', 'padding'),
+    'BlockBuild': ('run_append', 'witness', 'Board.count_until', 'Board.exact_count',
+                   'Board.no_shorter', 'Board.finish', 'Board.recover', 'Board.travel',
+                   'Board.live_width', 'Board.val_map', 'Board.nodup_inr', 'Board.nodup_join',
+                   'Board.one_size', 'Board.pair_size', 'Board.half_split',
+                   'Board.Layer.choose_total', 'Board.block_spec', 'Board.pad_spec', 'width_spec',
+                   'compose_spec', 'build_spec', 'upper', 'direct_feasible', 'prescribed',
+                   'three_width', 'nine_plan', 'seven_states'),
     'ClockGap': ('offset', 'gap', 'worst_gap', 'unique', 'packing', 'omission_lower',
                  'omission_upper', 'target_offsets', 'target_pads', 'target_center', 'witness',
                  'witness_nonhome', 'witness_gap', 'd_injective', 'unique_optimum', 'last_pad',
@@ -114,6 +136,10 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'BlockMinimum':
+        size = (ROOT / 'proofs' / 'BlockSize.lean').read_bytes()
+        build = (ROOT / 'proofs' / 'BlockBuild.lean').read_bytes().replace(b'\r\n', b'\n')
+        source = b'\n'.join([size, build.removeprefix(b'prelude\nimport Init\n'), source])
     if module == 'FiveSurvival':
         source = (ROOT / 'proofs' / 'Survival.lean').read_bytes() + b'\n' + source
     if module == 'OrbitPath':
