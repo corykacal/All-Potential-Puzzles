@@ -205,6 +205,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How short can a cord holding on any three pegs be? | [The Third Peg and a matching growth bound](hand_gap.md) | [Exact checks](../lab/test_hand_gap.py) <!-- claims hand_gap peg_growth --> |
 | How many pegs can alternating passes support? | [A sharp capacity when clockwise passes follow one order or its reverse](peg_orders.md) | [Tests](../lab/test_peg_orders.py) <!-- claims peg_orders --> |
 | How many pegs fit in ten passes over a binary tree? | [32,768 via noncrossing pairings](peg_codes.md) | [Pack and replay](../lab/test_peg_codes.py) <!-- claims peg_codes pass_cover --> |
+| Does the pairing test handle every tree and sign schedule? | [A formal capacity theorem](peg_codes.md#formal-scope) | [Lean audit](../lab/check_station.py) · [Formal proof](../proofs/PegCodes.lean) <!-- claims peg_tree --> |
 | Can mixing passes remove the winding lower bound? | [A stronger bound for arbitrary interleavings](peg_cover.md) | [Tests](../lab/test_peg_cover.py) <!-- claims peg_cover --> |
 | Do endpoint waits preserve whole families of solutions? | [Formal path theorem](departure.md#formal-scope) covers composition and ordered samples. | [Lean](../proofs/Departure.lean) <!-- claims departure_lean --> |
 | Which surfaces and three-dimensional spaces work on cue? | [Link classification](exit_links.md) including a finite-length obstruction. | [Classifier](../lab/exit_links.py) · [Tests](../lab/test_exit_links.py) <!-- claims exit_links exit_frontier exit_torus --> |

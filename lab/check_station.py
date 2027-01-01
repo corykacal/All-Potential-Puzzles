@@ -13,6 +13,23 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'PegCodes': ('splice', 'unwinds', 'run_append', 'run_clears', 'inverse_block',
+                 'wind_clears', 'decode', 'basis', 'free_two', 'free_four', 'fit_length',
+                 'fit_and', 'unmap', 'fit_map', 'insert_fit', 'matching', 'pass_matching',
+                 'signs', 'xor_view', 'joint', 'pair_test', 'triple_test', 'complement',
+                 'singleton', 'occurs', 'triple_test_both', 'criterion', 'deepest',
+                 'decorate', 'depth_iff', 'leaf_bound', 'full_size', 'capacity',
+                 'enumerated', 'distinct', 'finite_bound', 'optimum', 'maximum', 'picks',
+                 'every_mask', 'faithful', 'no_visit', 'contract', 'projected_visit',
+                 'project_undo', 'project_wind', 'readout_eq', 'rename_pass', 'read_pair',
+                 'read_left', 'read_right', 'image', 'onto', 'peg_pos', 'peg_one',
+                 'peg_two', 'peg_three', 'pair_address', 'pair_named', 'triple_address',
+                 'other_address', 'triple_named', 'trials_iff', 'exact_test',
+                 'exact_capacity', 'add_balance', 'matched_balance', 'tilted',
+                 'balanced_iff', 'single_release', 'forced_balance', 'delete_clears',
+                 'prune_trans', 'has_triple', 'all_larger', 'small_releases',
+                 'all_survivors', 'lift_triple', 'wins_iff', 'final_criterion',
+                 'final_capacity'),
     'PlaneMinimum': ('unpack', 'plane_budget', 'cross_budget', 'additive_cut', 'nat_cut',
                      'plane_trades', 'crosses', 'anchors', 'transpose_sub', 'budget',
                      'Row.row_budget', 'nine', 'choose', 'crossing', 'one_axis',

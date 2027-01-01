@@ -81,4 +81,8 @@ For each pair of pegs take its comparison string in the positive descriptions. P
 
 Let $N(c)$ be the largest number of vertices in a complete graph colored with $c$ colors and no monochromatic triangle. In the neighborhood of one vertex each color class avoids that color internally. Hence $N(c)\le1+cN(c-1)$, $N(0)=1$, and $N(c)\le e\,c!$. With $c\le\varphi^{2m}$ this gives $\log_2\log_2 n\le 2m\log_2\varphi+O(\log m)$, as claimed.
 
-The alternating-sign assumption enters at the coloring step. The proof gives no such coefficient for arbitrary sign schedules, partial passes or mixed directions within one pass. No physical trial, Lean verification or priority claim is implied.
+The alternating-sign assumption enters at the coloring step. The proof gives no such coefficient for arbitrary sign schedules, partial passes or mixed directions within one pass. See [the general cover argument](peg_cover.md) for a stronger unrestricted result. No physical trial or historical priority claim is implied.
+
+## Formal scope
+
+[PegCodes.lean](../proofs/PegCodes.lean) proves reduction equivalences for both order alphabets, projection to any surviving leaves, the noncrossing matching criterion and the optimal tree depth and capacity given the packing number. The proof covers every balanced sign schedule. Computing the specific ten-pass packing number remains a separate exhaustive Python check. The asymptotic bounds and physical cord assumptions are outside Lean.
