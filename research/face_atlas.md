@@ -58,7 +58,7 @@ Pair each new face $\sigma\in K_{ij}\setminus B$ with $\sigma\cup\{c_k\}$. Remov
 
 Every **connected** finite simplicial homotopy type can be used if the number of stations may grow. First add each missing edge at graph distance two together with a filling triangle through a common neighbor. This is an elementary expansion and repetition gives a complete graph. Replace each vertex by two copies, allowing a face if its projection is allowed. The second copy can always be collapsed into the first. Now every edge is in a triangle when the original had at least two vertices. For a point use a full triangle instead. Further duplications permit any larger station count.
 
-This gives an existence bound. The theorem makes no claim that an arbitrary connected global type is possible at a specified small number of stations. A disconnected global space is excluded by complete pair compatibility.
+This gives an existence bound. The [station limits](face_atlas_limits.md) sharpen it and give an exact station count for graph types. The [three-station theorem](face_three.md) characterizes which global types work at three and gives a pair of puzzles whose every two-group rule agrees. A disconnected global space is excluded by complete pair compatibility.
 
 ## Equalizing the visible solution counts
 
