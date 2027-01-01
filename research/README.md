@@ -404,6 +404,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many additive rows do projective planes need? | [A six-row minimum and a two-switch cup product experiment](plane_min.md) |
 | Can identical timing hide more than four scores? | [Three trades give all seven ranks on ten labels](ten_trades.md) |
 | Can a bounded search cover arbitrarily large complexes? | [Branch flows](branch_flows.md) · [Triangulator](../lab/branch_flows.py) |
+| What does a first win on lap 257 cost? | [Sharp cactus bounds and a fifteen-lap trap](thread_bound.md) |
 | What geometry is forced by exact order five? | [The two-disk characterization](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) |
 | Can one fixed housing serve all group diagrams? | [Universal panel](universal_panel.md) · [Lean](../proofs/UniversalPanel.lean) · [Compiler](../lab/universal_panel.py) |
 | Can the short-word decision boundary use one fixed housing? | [Three distinct letters](loop_panel.md#one-fixed-housing-and-three-distinct-letters-per-equation) |
