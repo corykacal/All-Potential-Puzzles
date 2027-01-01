@@ -310,6 +310,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
 | Can different projection conventions change the three-scan test? | [A zero-face move](free_powers.md#what-lean-verifies) identifies their fillings. | [Lean](../proofs/TriangleWords.lean) <!-- claims triangle_words --> |
 | Can a guard that undoes itself preserve every equation? | [Inverting each letter](run_universal.md#formal-scope) must preserve the same equations, even with repeated addresses. | [Lean](../proofs/ProbeInversion.lean) <!-- claims probe_inversion --> |
+| Which batches of central outputs vanish? | [A sum of labels](run_universal.md#formal-scope) decides every signed equation for these probes. | [Lean](../proofs/CentralPairs.lean) <!-- claims central_pairs --> |
 
 ## What can we make with changing budgets?
 

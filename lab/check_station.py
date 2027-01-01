@@ -13,6 +13,19 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'CentralPairs': ('zero_left', 'map_zero', 'Form.zero_left_pair', 'Form.zero_right_pair', 'Form.cross',
+                     'System.shift_zero', 'System.difference', 'System.central', 'System.center_eq',
+                     'System.center_add', 'System.center_zero', 'System.center_inv', 'System.m_two',
+                     'System.h_two', 'System.markers', 'System.move_m', 'System.move_h', 'System.commutator',
+                     'System.compiled', 'System.output_order', 'System.output_central', 'System.sum_eval',
+                     'System.all_relations', 'total_append', 'Free.induct', 'Free.ext', 'Free.value_sum',
+                     'Free.value_basis', 'Free.value_add', 'Free.value_linear', 'Free.compose',
+                     'Free.recover', 'Free.shift_value', 'Free.pair_basis', 'Free.nonzero', 'Free.spans',
+                     'Free.labels', 'Free.markers', 'Free.pair_readout', 'Free.exact_relations',
+                     'Free.readout', 'Free.separates', 'Free.parity', 'Free.batch', 'System.join',
+                     'System.span', 'System.addressed_read', 'System.first_add', 'System.second_add',
+                     'System.split_core', 'System.generated', 'generated',
+                     'central_square', 'central_commutator', 'transport', 'transported_readout'),
     'ProbeInversion': ('inv_only', 'inv_one', 'inv_inv', 'inv_mul', 'conj_mul', 'conj_one', 'conj_inv',
                        'conj_twice', 'comm_inverse', 'comm_sq', 'double_flip', 'eval_append', 'eval_reverse',
                        'conjugated_word', 'necessary', 'test_equality', 'flipped_equality', 'descend',
@@ -357,15 +370,11 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
-    if module == 'ProbeInversion':
-        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
-    if module == 'TriangleWords':
-        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
-    if module == 'ShiftReadout':
+    if module == 'CentralPairs':
+        source = (ROOT / 'proofs' / 'ShiftReadout.lean').read_bytes() + b'\n' + source
+    if module in ('ShiftReadout', 'CentralPairs'):
         source = (ROOT / 'proofs' / 'GraphReadout.lean').read_bytes() + b'\n' + source
-    if module == 'OppositeScans':
-        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
-    if module == 'PassSteps':
+    if module in ('ProbeInversion', 'TriangleWords', 'OppositeScans', 'PassSteps'):
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'CosetRefinement':
         source = (ROOT / 'proofs' / 'UniversalPanel.lean').read_bytes() + b'\n' + source

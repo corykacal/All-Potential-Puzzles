@@ -122,6 +122,8 @@ Take the finite direct product of the finitely presented hosts, presented by adj
 
 [ProbeInversion.lean](../proofs/ProbeInversion.lean) proves the second row at the level of given group-valued outputs. `criterion` characterizes the signed-word kernel by invariance under reversing each exponent sign in place. Its witness has two distinct nonidentity involutions. `address_iff` allows partial and repeated addresses, requiring equal outputs at identical addresses. `automatic` and `product_obstruction` verify the two examples above.
 
+[CentralPairs.lean](../proofs/CentralPairs.lean) checks the algebra of the third row. Given binary vector labels, it constructs the invariant pairing, verifies central readout and all signed relations and derives the parity rule for basis labels. Generation requires commands generating the shifts and labels spanning the output. Transport assumes a center-preserving embedding.
+
 Run `python -B lab/check_station.py` to audit the named theorems. The construction of an effective quotient from an enumeration, the simultaneous program coding, embedding theorems and motion realization remain external to Lean.
 
 For [two opposite scans](opposite.md), even in arbitrary groups, three winning corners of a rectangle force the fourth. [Three power scans](free_powers.md) suffice for universality on a sparse encoding of inputs by their lengths, with freely generating failures of infinite order. That changes both the encoding cost and the group behavior.
