@@ -1,5 +1,11 @@
 # ![All Potential Puzzles](art/all-potential-puzzles.png)
 
+## [Open Puzzle Workshop in your browser ↗](https://corykacal.github.io/All-Potential-Puzzles/)
+
+Design a **Ferry**, **Sliders**, **Dials**, **Breakwater** or **Interlocks** puzzle. In **Basic**, choose a difficulty and size, then try a new seed. In **Expert**, change the mechanism and print clearances. Rotate the model, separate the pieces or inspect the print plate before saving **STL** or **3MF** files. Everything runs in your browser. [View the MIT-licensed source](docs).
+
+The solver checks each challenge under its stated rules. These are digital prototypes. Check fit and supports in your slicer before printing.
+
 **Can a computer invent a mechanical puzzle, prove how it works, and give you the parts to print?**
 
 We started **All Potential Puzzles** to build a universal model of physical interlocking. A wooden block catches on its neighbor. A pin can move only when three grooves line up. A ring slips through a gap only when you turn it just so. We want one way to describe how pieces block and release each other across all of those puzzles.
@@ -25,7 +31,7 @@ The puzzle on the cover is [Relay](Relay). Your job is to free the gold ring fro
 | [![A red puck among twelve posts and a larger yellow puck beside the board](art/breakwater.png)](research/breakwater.md) | [![Three stacked dials with different tracks and a shared red-tipped pin](art/crescent.png)](research/crescent.md) |
 | **[Breakwater](research/breakwater.md) · Escape through gaps**<br>Try each puck from the center. The red one can slip out. The yellow one stays trapped even if you remove any one post. Only four of [196 layouts](research/barrier_census.md) pass both tests, all rotations of the one shown. | **[Crescent](research/crescent.md) · Three moving mazes**<br>Turn three discs to guide one pin through all three tracks at once. The shortest escape takes 57 inward or outward steps. Make five little windows light up in a crescent before you leave and the shortest route grows to 91. |
 
-These four designs are research studies. The Blender illustrations show how they could look. The results assume the exact shapes and rules in the linked notes.
+The Blender illustrations show the research designs. The workshop makes playable variants, including a Dials prototype with Crescent’s 57-crossing tracks. It omits the optional light puzzle. The results above assume the exact shapes and rules in the linked notes.
 
 We’re also exploring [knots and tethers](research/tangles.md), [gears and blocked turns](research/rotations.md), and [mechanisms with hidden controls](research/hidden_state.md). Browse the [research index](research/README.md) or read [what the universal model needs to capture](research/model_contract.md).
 
