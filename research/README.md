@@ -67,6 +67,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can any finite family of forbidden groups be built from moving contacts? | [Face construction](face_lift.md) · [Compiler](../lab/face_lift.py) |
 | Why must some hidden controls move while visible ones pause? | [Auxiliary sliders](face_fibers.md) |
 | What changes if a puzzle has a maximum number of active controls? | [Sharp occupancy bound](face_capacity.md) |
+| Can one clamped handle switch between 36, 648 and 684 shortest solutions? | [Exchange](exchange.md) · [Motion program](../lab/exchange.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
