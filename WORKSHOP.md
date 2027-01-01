@@ -86,9 +86,15 @@ The solver searches by square and orientation. From each of the 24 starting orie
 
 [Open Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt). Put the V-notch at the top and match the four dots in **Start**. Lower one edge and wait for all four pucks to stop. A puck already against a wall stays put. Cover all four recessed rings at once. A wrong move always leaves a way to win under these rules.
 
+Choose **Try it** to lower an edge with a button or arrow key. Playing with a printed tray? Choose **Match tray**, tap where each puck stopped and select **Use position**. Keep the V-notch at the top. Only positions reachable by full tilts are accepted. If the dots don't match a legal stop, check for a stuck puck or reset from the challenge sheet.
+
+**Hint** shows one move from your current position. For the rest of the route, go straight from **Try it** to **How to solve** and use **From my tray**. Switch back to **Try it** to keep playing. **Restart** restores the original start. Practice leaves the challenge PDF, solution text, recipe and print files unchanged.
+
 The [Three Clocks experiment](research/three_clocks.md) asks how much harder it is to land every puck together than to ignore one of them. Try Expert at seed 42. Any three pucks can reach their rings in at most 15 tilts. All four need 18, with five shortest routes. Tilt uses four compact lanes. Its distances come from [searching this tray](docs/tilt.js) independently of the modular construction in Three Clocks.
 
 The solver starts at Win, finds 1,630 reachable positions and searches backward along the recorded moves. It offers 985 starts with every ring uncovered and a minimum of 4–18 tilts. An exact route count appears in **Expert controls** when at least two starts match. **New challenge** changes the start while keeping the same parts. The [independent search](test_tilt.js) checks the distances, route counts and results with one puck omitted.
+
+When several shortest routes exist, the guide uses the [wrong-turn experiment](research/repair_puzzle.md#how-the-physical-tray-handles-mistakes) with a single edge substitution. Imagine lowering the wrong edge once, then finishing the remaining directions as written. Count the extra tilts needed to win. Try all three alternatives at each step, including blocked moves. The guide minimizes the worst repair first, then the total across these cases. On Expert seed 42 the worst repair falls from 17 to 15 extra tilts compared with taking the first shortest route. Both guides take 18 tilts when followed correctly. The [independent check](test_tilt_mistake.js) covers all 1,786 shortest routes across the 985 starts.
 
 The [digital drop test](test_tilt_drop.js) recovers the tray orientation and targets from rotated solids, places interchangeable pucks using the sheet and replays the motion. The model assumes straight slides to a wall. It shows the centers of the lanes within the available clearance. Check the floor and grooves for roughness. Nudge a sticking puck straight to the wall. Friction, diagonal drift and impact resistance still need physical trials.
 
