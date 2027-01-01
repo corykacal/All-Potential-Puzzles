@@ -2,6 +2,8 @@
 
 Pick one note. Each gives the assumptions behind its claims. For a narrower lookup, run `rg -n '^## ' filename.md` here, then read the matching section. Use `rg -il 'term' -g '*.md'` for filenames only.
 
+From the project root, try `python -B lab/catalog.py ring_swap --related` to find the relevant lines in the papers and adjacent claims. Search multiple words to require all of them. Run `python -B lab/catalog.py --check` to validate the catalog and local paper links.
+
 ## Start here
 
 Read the [universal framework](universal.md) for the general model, [its limits](universal_limits.md) for counterexamples, or the [atlas](atlas.md) for a survey. Jump directly to the [family catalog](families.csv) or [connections across papers](connections.md). These are working papers, mathematical models and engineering proposals. Claims of physical performance need hardware tests.
@@ -23,7 +25,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How do moving barriers become coupled tracks? | [Barrier transfer](barrier_models.md) |
 | How can I compare two finite models? | [Executable checker](compare.md) |
 | Which graphs can become physical mazes? | [Two-deck construction](realization.md) |
-| Which papers connect two models? | [97 claims by family](families.csv) · [Connections and Route audit](connections.md) |
+| Which papers connect two models? | [Claims by family](families.csv) · [Connections and Route audit](connections.md) |
 | When do comparisons transfer to a player's strategy? | [Ordered interfaces in Lean](interfaces_lean.md) |
 | Can a single sheet change the puzzle without changing any move-type counts? | [Ring Census](rings.md) |
 | How many observations distinguish hidden rings? | [Observation horizons](ring_observer.md) |
