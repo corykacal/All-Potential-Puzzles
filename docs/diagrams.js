@@ -7,7 +7,42 @@
   const dot=(x,y,r,color)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>';
   const text=(x,y,s,c)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size=".43" font-weight="700" text-anchor="middle" dominant-baseline="central">'+s+'</text>';
   function board(n,contents,label) {
-    return '<svg class="board" xmlns="http://www.w3.org/2000/svg" viewBox="-.39 -.39 '+(n+.78)+' '+(n+.78)+'" aria-label="'+label+'">'+contents+'</svg>';
+    return '<svg class="board" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="-.39 -.39 '+(n+.78)+' '+(n+.78)+'" aria-label="'+label+'">'+contents+'</svg>';
+  }
+  // See the die from the near edge of the board. North faces away, so
+  // the visible front has the opposite count. Project each pip in its face.
+  function roll([east,north,up],tile,i) {
+    const front=7-north, caption=(i?"Win · Three notches":"Start · One notch")+" · Top "+up+" · Front "+front;
+    // Read the recessed centers in the actual end pose. This keeps both
+    // the diagonals and the rotation of the six aligned with the print.
+    const p=tile.size[0], pips=[new Set(),new Set(),new Set()];
+    for (const [x,y,z] of tile.v) {
+      const faces=[[x,p-y,p-z],[x,p-z,y],[p-y,p-z,p-x]];
+      faces.forEach(([u,v,depth],j)=>{
+        if (depth<=0 || depth>=p/10) return;
+        const col=3*u/p, row=3*v/p;
+        if (Math.abs(col%1-.5)<1e-5 && Math.abs(row%1-.5)<1e-5)
+          pips[j].add(Math.floor(col)+3*Math.floor(row));
+      });
+    }
+    const ring=range(20).map(j=>[Math.cos(j*Math.PI/10),Math.sin(j*Math.PI/10)]);
+    const ink="#17344f";
+    function face([x,y],[u,v],[a,b],dots,color) {
+      const project=(s,t)=>[+(x+s*u+t*a).toFixed(3),+(y+s*v+t*b).toFixed(3)];
+      const corners=[project(0,0),project(1,0),project(1,1),project(0,1)];
+      let svg='<polygon points="'+corners.join(" ")+'" fill="'+color+'" stroke="'+ink+'" stroke-width=".065" stroke-linejoin="round"/>';
+      for (const k of dots) {
+        const s=(.5+k%3)/3, t=(.5+Math.floor(k/3))/3;
+        const points=ring.map(([dx,dy])=>project(s+dx*.096,t+dy*.096));
+        svg+='<polygon points="'+points.join(" ")+'" fill="'+ink+'"/>';
+      }
+      return svg;
+    }
+    const right=[4.2,.8], near=[-1.4,2.4], down=[0,3.1];
+    const svg=face([1.75,0],right,near,pips[0],"#ffe3a0")+
+      face([.35,2.4],right,down,pips[1],"#a2d9d5")+
+      face([5.95,.8],near,down,pips[2],"#83a6bf");
+    return {svg:board(6.3,svg,caption+" · Right "+east),caption};
   }
   function slider(r) {
     const {side:n,bars,start}=r.layout, row=bars[0][1];
@@ -126,6 +161,17 @@
     return [draw(start),draw(goal)];
   }
   globalThis.PuzzleDiagrams=(r,container)=>{
+    if (r.recipe.family==="roll") {
+      container.replaceChildren();
+      [r.layout.start,r.layout.goal].forEach((state,i)=>{
+        const {svg,caption}=roll(state,r.walkthrough.at(i?-1:0).parts[1],i);
+        const f=document.createElement("figure"), label=document.createElement("figcaption");
+        f.innerHTML=svg;
+        label.textContent=caption;
+        f.append(label); container.append(f);
+      });
+      return;
+    }
     const diagrams={sliders:slider,breakwater:water,ferry}[r.recipe.family]?.(r);
     container.replaceChildren();
     (r.diagrams||[]).forEach((diagram,i)=>{

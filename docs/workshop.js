@@ -32,6 +32,7 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    roll:"Choose an exact shortest distance. The die and track stay the same. A new seed changes the starting or winning faces.",
     relay:"Free the split ring. Expert and seed 42 recreate Relay. For Switchback choose 3 rails, 4 sectors, 9 crossings and rank 1.",
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
@@ -384,6 +385,7 @@
     const l=r.layout;
     $("pieceCount").hidden=family!=="blocks";
     $("presetInfo").textContent=family==="comb"?"3 × 3 · 9 tiles · 2 complete fits":
+      family==="roll"?"19 squares · 3 paths":
       isTransfer()?"6 switches · 4 gauges":
       family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
       family==="relay"?l.model.rails+" rails · "+l.model.sectors+" sectors · "+l.route.length+" crossings":
@@ -397,6 +399,11 @@
     document.querySelector('[data-val="label"]').textContent=family==="relay"?"Reset map":"Label";
     if (engraving) {
       PuzzleViewer.highlight(r.parts[r.labelIndex],([,,z])=>z===engraving.depth);
+    }
+    if (family==="roll") {
+      const [track,die]=r.parts;
+      PuzzleViewer.highlight(track,([,,z])=>z===track.size[2],"#26bdb8");
+      PuzzleViewer.highlight(die,point=>point.every(x=>x>0 && x<die.size[0]),"#111936",true);
     }
     document.querySelector('[data-val="label"]').hidden=r.labelIndex===undefined;
     const score=r.difficulty;

@@ -11,7 +11,7 @@ require("./docs/diagrams.js");
 require("./docs/challenge-pdf.js");
 require("./docs/play-steps.js");
 global.document={
-  createElement:()=>({append(){},getContext:()=>({measureText:s=>({width:s.length*52})})})
+  createElement:()=>({append(...nodes){this.children=nodes;},getContext:()=>({measureText:s=>({width:s.length*52})})})
 };
 function diagramsFor(r) {
   const boards=[];
@@ -25,6 +25,7 @@ function diagramsFor(r) {
       if (!f.innerHTML) return;
       const [,attr,body]=f.innerHTML.match(/^<svg(.*?)>(.*)<\/svg>$/);
       const svg=node("svg",attr);
+      svg.caption=f.children.at(-1).textContent;
       svg.children=[...body.matchAll(/<(\w+)([^>]*?)(?:\/>|>([^<]*)<\/text>)/g)].map(a=>node(...a.slice(1)));
       boards.push(svg);
     },
@@ -82,7 +83,25 @@ async function check(family,form,overrides,level=1) {
       assert.equal(grid.join(""),state);
     }
   }
-  if (r.diagrams?.length) {
+  if (family==="roll") {
+    const boards=diagrams.querySelectorAll("svg");
+    assert.equal(boards.length,2);
+    const drawings=data.split("\nq ").slice(1).map(x=>x.split("\nQ\n")[0]);
+    for (const [i,[east,north,up]] of [r.layout.start,r.layout.goal].entries()) {
+      const countText="Top "+up+" · Front "+(7-north);
+      assert.equal(boards[i].caption,(i?"Win · Three notches":"Start · One notch")+" · "+countText);
+      assert.ok(boards[i].getAttribute("aria-label").endsWith(countText+" · Right "+east));
+      assert.ok(data.includes("TOP "+up+"    FRONT "+(7-north)));
+      // Read the PDF shapes without labels. Each outlined face is a quad,
+      // then each projected pip on it is a separate filled polygon.
+      const counts=[];
+      for (const line of drawings[i].split("\n")) {
+        if (line==="B") counts.push(0);
+        if (line==="f") counts[counts.length-1]++;
+      }
+      assert.deepEqual(counts,[up,7-north,east]);
+    }
+  } else if (r.diagrams?.length) {
     assert.equal(diagrams.querySelectorAll("svg").length,2);
     assert.equal((data.match(/\nQ\n/g)||[]).length,2);
     assert.ok(data.includes("re\nf"));
@@ -111,15 +130,36 @@ async function pictures() {
   assert.ok(!fallback.includes("/DCTDecode") && fallback.includes("HOW TO PLAY"));
   verifyOffsets(fallback);
 }
+// Confirm the generated pose, the visible pip polygons and the spoken
+// orientation agree at every attitude of the die, across print sizes.
+function rollPoses() {
+  const poses=new Set();
+  for (let seed=0;seed<120 && poses.size<24;seed++) {
+    const r=PuzzleLab.generate("roll",seed%4,seed%3,seed,{},"none");
+    const boards=diagramsFor(r).querySelectorAll("svg");
+    for (const [i,state] of [r.layout.start,r.layout.goal].entries()) {
+      poses.add(state.join());
+      const [east,north,up]=state, counts=[];
+      for (const shape of boards[i].children) {
+        if (shape.getAttribute("stroke")) counts.push(0);
+        else counts[counts.length-1]++;
+      }
+      assert.deepEqual(counts,[up,7-north,east]);
+      assert.ok(r.walkthrough.at(i?-1:0).caption.includes(up+" on top and "+(7-north)+" facing you"));
+    }
+  }
+  assert.equal(poses.size,24);
+}
 (async()=>{
   const jobs=[["ferry","corners"],["ferry","grips"],["ferry","gate",{kit:"Generated"}],
     ["sliders"],["breakwater","posts"],["breakwater","posts",{board:"13 × 13"}],
-    ["dials"],["relay"],["blocks"]];
+    ["dials"],["relay"],["blocks"],["roll"]];
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
   jobs.push(["breakwater","posts",{mode:"Moving dot"}]);
   for (const [family,form,params] of jobs)
     for (const level of [0,1,2,3]) await check(family,form,params,level);
   await pictures();
-  console.log((jobs.length*4)+" printable challenge sheets, pictures and text fallback checked.");
+  rollPoses();
+  console.log((jobs.length*4)+" printable challenge sheets, all 24 Roll orientations, pictures and text fallback checked.");
 })();
