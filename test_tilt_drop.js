@@ -64,6 +64,37 @@ function flat({v,f}) {
   return {v:points,f,t:size[z],r:Math.max(...points.map(([a,b])=>Math.hypot(a,b)))};
 }
 
+// Minimum distance from the puck axis to an edge of this polygonal ring.
+// Measure the exported chords so any in-plane spin is covered.
+function inradius(p,z) {
+  const rim=p.v.filter(a=>Math.abs(a[2]-z)<eps && Math.hypot(a[0],a[1])>1);
+  assert.ok(rim.length>12);
+  rim.sort((a,b)=>Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]));
+  return Math.min(...rim.map((a,i)=>{
+    const b=rim[(i+1)%rim.length];
+    return (a[0]*b[1]-a[1]*b[0])/norm(G.sub(a,b));
+  }));
+}
+
+// For either face down, a wall touches the wide rim above the bevel.
+// A flat side can settle farther than a vertex. Allow that offset on
+// both axes, plus rounding, before checking coverage by the flat face.
+function coverMargin(p,pitch) {
+  return Math.min(...[0,p.t].map(z=>{
+    const stop=inradius(p,z ? p.t-.75 : .75);
+    assert.ok(stop>0 && stop<pitch/2);
+    const offset=pitch/2-stop+eps;
+    return inradius(p,z)-.30*pitch-Math.SQRT2*offset;
+  }));
+}
+
+// A wider bevel passes the nominal gap test but leaves some of the ring
+// outside the flat face at a corner. The 72 sides include normals 45° apart.
+const face=G.circle(4.758), side=G.circle(5.9);
+const shaved=flat(G.loft([face,0],[side,.75],[side,7.25],[face,8]));
+assert.ok(inradius(shaved,0)>.30*13+Math.SQRT2*(6.5-shaved.r));
+assert.ok(coverMargin(shaved,13)<-Math.SQRT2*eps);
+
 // The deep playable face has one V-notch, unlike the shallow underside
 // lettering. Use the apex to orient the whole tray in sheet coordinates.
 function tray({v,f,t,r}) {
@@ -109,18 +140,7 @@ function recover(bag,pictures) {
   assert.ok(gap>=.25-eps && gap<=.6+eps);
   for (const p of pucks) {
     near(p.r,radius); near(p.t,8);
-    for (const z of [0,p.t]) {
-      // Even at the worst corner of the play in both directions, the
-      // incircle of either flat puck face completely covers a target.
-      const rim=p.v.filter(a=>Math.abs(a[2]-z)<eps && Math.hypot(a[0],a[1])>1);
-      assert.ok(rim.length>12);
-      rim.sort((a,b)=>Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]));
-      for (const [i,a] of rim.entries()) {
-        const b=rim[(i+1)%rim.length];
-        const inradius=(a[0]*b[1]-a[1]*b[0])/norm(G.sub(a,b));
-        assert.ok(inradius>.30*pitch+Math.SQRT2*gap);
-      }
-    }
+    assert.ok(coverMargin(p,pitch)>0,"The flat puck face must cover the whole ring");
   }
   const offset=(i,j)=>3+i*(3+n*pitch)+(j+.5)*pitch;
   const center=(i,k)=>[offset(i%2,k%n),offset(i>>1,Math.floor(k/n))];
