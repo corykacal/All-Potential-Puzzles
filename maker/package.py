@@ -1,5 +1,6 @@
 """Package the offline kit, without a build directory. Python 3.10+."""
 import argparse
+from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
 import re
@@ -14,6 +15,17 @@ def read(path):
     return path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
+def embed(css):
+    """Put the pictures and the two small fonts inside the page."""
+    def data(match):
+        path = (HERE / match[1]).resolve()
+        kind = {".png": "image/png", ".woff2": "font/woff2"}[path.suffix]
+        if path.parent not in (HERE, ROOT / "docs"):
+            raise ValueError(f"Unexpected picture {match[1]}")
+        return f'url("data:{kind};base64,{b64encode(path.read_bytes()).decode()}")'
+    return re.sub(r'url\("(?!data:)([^"]+)"\)', data, css)
+
+
 def page():
     source = read(HERE / "index.html")
 
@@ -23,7 +35,7 @@ def page():
         if path.parent not in (HERE, ROOT / "docs") or path.suffix not in (".css", ".js"):
             raise ValueError(f"Unexpected source {filename}")
         tag = "style" if path.suffix == ".css" else "script"
-        code = read(path)
+        code = embed(read(path)) if tag == "style" else read(path)
         if "</" + tag in code.lower():
             raise ValueError(f"Unsafe closing tag in {filename}")
         return f"<{tag}>\n{code}\n</{tag}>"
