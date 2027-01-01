@@ -96,6 +96,8 @@ On the resulting plays use the continuous cut, followed by the deformation to ca
 
 ## The two-height puzzle
 
+The [all-budget classification](return_words.md) extends this example to any finite list of isolated crossing settings. It also recovers the inter-setting distances from short plays.
+
 Use a single rail meter, price one per unit of rail and handle travel. A sliding handle $z$ runs in $[0,2]$. Inside the gate it must have height **one or two**. Try to complete the crossing within total travel nine in a way that cannot continuously deform into either constant-height crossing.
 
 The converted puzzle uses two mutually exclusive handles of prices one and two. Its settings in the gate are the two unit vectors. Both games have canonical costs five and seven. For a limit $B$ the cap is $A=(B-3)/2$ and $R=A-1$.
