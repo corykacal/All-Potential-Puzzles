@@ -185,6 +185,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which price combinations can a single itinerary approach? | [Joint rate sets](route_rates.md) · [Calculator](../lab/route_rates.py) |
 | How late can a fifth slider reveal a changed wall? | [A delayed price change](fold_test.md) |
 | How small can the fixed simplex construction be? | [Four translations](orbit_review.md) |
+| How can a finite graph estimate the worst price gap? | [Positions and prices](rate_machine.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
