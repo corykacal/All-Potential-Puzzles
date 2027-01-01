@@ -1,7 +1,7 @@
 // Run with node test_options.js from the repo root. No files or network.
 "use strict";
 const assert=require("node:assert/strict");
-for (const name of ["geometry","core","ferry","breakwater","blocks","dials","sliders","options"])
+for (const name of ["geometry","core","ferry","corners","breakwater","blocks","dials","sliders","options","relay"])
   require("./docs/"+name+".js");
 const {ferry,breakwater,blocks,dials,sliders}=PuzzleLab.engines;
 const {editor}=PuzzleOptions, seed=42;
@@ -37,7 +37,7 @@ function verifyScores(engine,overrides,level) {
   }
 }
 
-for (const engine of Object.values(PuzzleLab.engines)) {
+for (const engine of [...Object.values(PuzzleLab.engines),PuzzleCorners]) {
   const printKeys=engine.printFields.map(f=>f[0]);
   const {options}=editor(engine,1,1,seed,{},false);
   assert.deepEqual(Object.keys(options),printKeys);
@@ -51,7 +51,7 @@ for (const engine of Object.values(PuzzleLab.engines)) {
 }
 
 // All controls below are pinned to the solved batch, including holes in it.
-for (const engine of [sliders,dials]) {
+for (const engine of [sliders,dials,PuzzleCorners]) {
   verifyScores(engine,{},1);
   verifyScores(engine,{minimum:90,maximum:7},1);
   verifyScores(engine,{minimum:6,maximum:30},2);
@@ -165,4 +165,13 @@ assert.ok(!edit(blocks,{assembly:"False Twin"}).options.surface);
 const box=edit(blocks,{assembly:"Custom box",width:8,depth:4,height:2,count:8});
 assert.deepEqual(box.options.count,ints(2,12));
 assert.deepEqual(blocks.build(box.params,1,seed).layout.box,[8,4,2]);
-console.log("Workshop options passed for all five generators.");
+for (let level=0;level<4;level++) {
+  verifyScores(PuzzleCorners,{},level);
+  const {params:p,options:o}=edit(PuzzleLab.engines.relay,{},level);
+  const all=PuzzleLab.engines.relay.catalog(p.rails,p.sectors);
+  assert.deepEqual(sorted(o.crossings),sorted(all.map(row=>row.score[0])));
+  assert.equal(o.rank.at(-1),Math.min(64,all.filter(row=>row.score[0]===p.crossings).length));
+  const box=edit(blocks,{},level);
+  if (level===3) assert.equal(box.params.count,10);
+}
+console.log("Workshop options passed for all six families, including Corner Run.");
