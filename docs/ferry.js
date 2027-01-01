@@ -88,6 +88,52 @@
     const i=masks.findIndex(m=>m&(1<<(x+5*y)));
     return i<0?".":labels[i];
   }).join("")).join("\n");
+  // Match the key about its bounding-box center in the same order as
+  // G.assemble: flip about X first, then turn counterclockwise about Z.
+  function keyPose(key,start,goal,pitch) {
+    function centered(mask) {
+      const xy=cells(mask).map(([x,y])=>[x-2,2-y,0]);
+      const {lo,hi}=G.bounds(xy);
+      const cx=(lo[0]+hi[0])/2,cy=(lo[1]+hi[1])/2;
+      return {cx,cy,points:xy.map(([x,y])=>[x-cx,y-cy])};
+    }
+    const {cx,cy,points:target}=centered(goal);
+    const center=[cx*pitch,cy*pitch,key.center[2]];
+    const wanted=new Set(target.map(p=>p.join()));
+    const source=centered(start).points;
+    for (const invert of [false,true]) {
+      let points=source.map(([x,y])=>[x,invert?-y:y]);
+      for (let turn=0;turn<4;turn++) {
+        if (points.every(p=>wanted.has(p.join()))) {
+          const action=["","Turn P 90° counterclockwise. ","Turn P 180°. ","Turn P 90° clockwise. "][turn];
+          return {part:{...key,center,rotate:turn*Math.PI/2,invert},
+            caption:(invert?"Flip P top to bottom. ":"")+action+"Seat P in the open space to fill the tray."};
+        }
+        points=points.map(([x,y])=>[-y,x]);
+      }
+    }
+    throw Error("The key cannot match the target.");
+  }
+  function walkthrough(parts,{start,goal,path},pitch) {
+    const [tray,key]=parts;
+    const steps=[{caption:"Pack the tray as shown, with the gold key P in its starting position.",parts}];
+    function place(i,part,caption) {
+      const next=steps.at(-1).parts.slice();
+      next[i]=part;
+      steps.push({caption,parts:next});
+    }
+    place(1,{...key,center:[(tray.size[0]+key.size[0])/2+pitch/2,0,key.size[2]/2]},
+      "Lift out P and set it beside the tray. Leave every other piece in place.");
+    for (const [id,d] of path) {
+      const i=parts.findIndex(part=>part.name===id);
+      const part=steps.at(-1).parts[i], [x,y,z]=part.center;
+      const center=[x+pitch*[1,-1,0,0][d],y+pitch*[0,0,-1,1][d],z];
+      place(i,{...part,center},"Slide "+id+" one square "+moveNames[d]+".");
+    }
+    const finish=keyPose(key,start,goal,pitch);
+    place(1,finish.part,finish.caption);
+    return steps;
+  }
   engines.ferry={
     title:"Ferry", subtitle:"Pack & slide", catalog,
     fields:[["kit","Piece set",Object.keys(kits)],["packing","Viable packings",["One","Any"]],
@@ -110,6 +156,9 @@
           [(lo[0]+hi[0]-5*p)/2,(lo[1]+hi[1]-5*p)/2,floor+h/2]));
       });
       return {parts,layout:{pieces,start:a.start,goal:a.goal,packing:a.packing},
+        startText:"Pack the tray as shown, then lift out the gold key P. Slide one piece one square at a time without turning or lifting it.",
+        winText:"Make room for P in the position shown. You can turn or flip P before putting it back.",
+        walkthrough:walkthrough(parts,a,p),
         metric:[a.path.length,"slides"],secondary:[a.count+" / "+a.total,"viable starts"],
         rules:"Seat key P as shown on the left. Pack the rest, turning or flipping freely. Lift only P. Slide one piece one square at a time, without turning or lifting. Fit P into the target on the right. For the sliding challenge alone, start from the assembled preview.",
         diagrams:[grid([a.start],"P"),grid([a.goal],"P")],
