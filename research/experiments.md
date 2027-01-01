@@ -206,6 +206,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can six limits select all 167 patterns on four labels? | [Weighted slots](face_meters.md) attain the exact minimum and also encode arbitrary finite diagrams with one varying limit per grade coordinate. | [Every labeled pattern through four stages](../lab/test_face_meters.py) <!-- claims face_meters homology_meters graded_meters --> |
 | How coarse can the controls be on one solid? | [The product test](detents.md) gives exact counts for additive scores and finitely many thresholds. | [Direct integer search](../lab/test_detents.py) <!-- claims meter_detents detent_search --> |
 | Does adding a second diagonal force another control? | [Outerplanarity](flat_orders.md) characterizes rank equality and strengthens the lower bound for unlabelled maps. | [Orders and checks](../lab/test_flat_orders.py) · [Lean](../proofs/FlatOrders.lean) <!-- claims flat_orders flat_lean flat_recognition outer_mergers flat_homology --> |
+| Is there a second way to attain the same minimum span? | [Uniqueness](detents.md#uniqueness-and-lean-verification) holds label by label for a prescribed chain. | [Lean](../proofs/MeterProduct.lean) <!-- claims meter_product --> |
 
 ## What can we make with changing budgets?
 

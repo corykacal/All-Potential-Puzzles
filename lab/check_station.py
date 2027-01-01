@@ -13,6 +13,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'MeterProduct': ('total_append', 'score_append', 'score_le', 'all_in', 'none_in',
+                     'loses', 'apart', 'picked', 'pick_score', 'omitted',
+                     'assigned', 'nested', 'comparable', 'outweigh', 'threshold',
+                     'block_floor', 'span_lower', 'required', 'label_mem', 'filtered_shorter',
+                     'prune', 'detents_lower', 'least_ticks', 'constant_sum', 'total_le',
+                     'rigidity', 'evaluate', 'exact_ticks', 'unique_minimum', 'stops_count',
+                     'enlarge', 'construct', 'feasible_iff', 'earlier', 'first_absent',
+                     'program', 'forced_cut', 'exact_positions', 'ordered', 'example_row',
+                     'four_chain', 'five_chain'),
     'FlatOrders': ('single', 'pair', 'positive_first', 'coordinate', 'pair_forces',
                    'necessary', 'uncovered', 'descent', 'strict_size', 'distinct',
                    'sufficient', 'basis_leads', 'characterization', 'short_upgrade',

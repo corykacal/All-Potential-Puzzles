@@ -38,6 +38,12 @@ Multiplying gives the claimed product. The chain containing the full set alone f
 
 For the [weighted slots](face_meters.md#weighted-slots) divide the row and its selected threshold by the row's maximum weight $m$. A tick is now $2/m$ in projected travel. The construction preserves the entire diagram of affordable motion spaces up to natural homotopy equivalence. It includes a realization by a solid translating piece. The lower bound needed only the prescribed trials.
 
+## Uniqueness and Lean verification
+
+The minimum-span row for a fixed chain is unique. In the backwards construction each assigned weight is a lower bound on that label in every feasible row, by induction on the later blocks. The weights outside the last member are at least zero. Equality of the total therefore forces equality everywhere. In this least row an omitted label of the newest block can be replaced by every outside label for a net loss of exactly one tick. Thus an integer threshold separating a given prefix from all sets missing it is forced to be one less than the prefix score. The all-pass threshold can be larger if the apparatus allows it.
+
+[MeterProduct.lean](../proofs/MeterProduct.lean) proves comparability of exclusions, the two bounds and their simultaneous attainment for each chain of nonempty blocks on distinct labels, uniqueness, the forced thresholds and the four- and five-label full-set chains. Its program theorem selects positions for downward closed requests given covering chains. Run `python -B lab/check_station.py` for the dependency audit. The global partition search, physical slots and continuous topology are outside the formalization.
+
 ## Two sharp examples
 
 A chain containing the full set can be expensive. If we attain the middle binomial count, **every** chain must meet **each** level having that many faces. The following two constraints then apply.
@@ -75,7 +81,7 @@ python -B lab/detents.py 5 5 17
 python -B lab/test_detents.py
 ~~~
 
-The [independent tests](../lab/test_detents.py) enumerate nonnegative integer vectors up to total $2^n-1$, including 3,876 vectors on four labels. They test which exclusions the actual scores can separate, solve the resulting set cover without the chain formula and compare optima for every feasible finite range through four labels. No chain needs more than $n+1$ positions or a span above $2^n-1$. The tests also check the five-label cutoffs and replay all 167 four-label challenges through the actual projected travel calculations. The search is exponential. A broader six-label sweep was stopped before completion. No formal verification or hardware measurements are claimed.
+The [independent tests](../lab/test_detents.py) enumerate nonnegative integer vectors up to total $2^n-1$, including 3,876 vectors on four labels. They test which exclusions the actual scores can separate, solve the resulting set cover without the chain formula and compare optima for every feasible finite range through four labels. No chain needs more than $n+1$ positions or a span above $2^n-1$. The tests also check the five-label cutoffs and replay all 167 four-label challenges through the actual projected travel calculations. The search is exponential. A broader six-label sweep was stopped before completion. No hardware measurements are claimed.
 
 ## Which part comes from earlier work?
 

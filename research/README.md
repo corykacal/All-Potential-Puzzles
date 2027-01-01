@@ -239,6 +239,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many limits must change to select any complex? | [Sharp count for labeled trials](face_meters.md) · [Constructor](../lab/face_meters.py) |
 | How precise must the travel readings be? | [Detents and dynamic range](detents.md) · [Exact search](../lab/detents.py) |
 | When does the drawing predict the minimum number of controls? | [Outerplanarity and binary flats](flat_orders.md) · [Lean](../proofs/FlatOrders.lean) |
+| Are the minimum tick weights forced? | [Mixed radix uniqueness](detents.md#uniqueness-and-lean-verification) · [Lean](../proofs/MeterProduct.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
