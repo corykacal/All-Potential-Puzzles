@@ -193,6 +193,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How much space can knowing the starting pad save? | [Four tilts at optimal volume and three with a phase bit on bipartite graphs](tilt_gap.md) | [Voxel checks](../lab/test_tilt_gap.py) <!-- claims tilt_gap tilt_phase tilt_color --> |
 | Can every directed move use three tilts at optimal volume? | [A sharp three-tilt construction and a five-pad lower bound](tilt_three.md) | [Voxel and partition checks](../lab/test_tilt_three.py) <!-- claims tilt_three tilt_two --> |
 | What if a pad can have three or four exits? | [Shared bends with four or five tilts and optimal volume](tilt_degree.md) | [Tests](../lab/test_tilt_degree.py) <!-- claims tilt_degree --> |
+| What does a common arrival axis cost? | [A two-class test and a ladder that saves quadratic space](tilt_sharp.md) | [Tests](../lab/test_tilt_sharp.py) <!-- claims tilt_sharp --> |
 | Can a finite sphere really turn at the stops of the lattice maze? | [A solid geometry theorem with nominal CAD source](tilt_solid.md) | [CAD description tests](../lab/test_tilt_solid.py) <!-- claims tilt_solid --> |
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) | [Tests](../lab/test_tilt_turn.py) <!-- claims tilt_turn --> |
 | Can a maze tolerate rough walls? | [Timed readings and the limits of waiting for rest](tilt_tolerance.md) | [Tests](../lab/test_tilt_tolerance.py) <!-- claims tilt_tolerance tilt_rest --> |
