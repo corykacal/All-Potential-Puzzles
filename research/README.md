@@ -193,6 +193,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which folding estimates are formal? | [Lean coverage](two_passages.md#lean-coverage-of-the-folding-argument) |
 | Can one certify the entire price-minimizing path? | [Two sweeps](orbit_formal.md#an-optimum-for-the-entire-path) |
 | How long is the first distinguishing route? | [Tracing the five labels](orbit_formal.md#how-long-is-the-first-successful-test) |
+| Can integral tetrahedra have a rate set with infinitely many corners? | [Three sliders](rate_corners.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
