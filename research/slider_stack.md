@@ -4,6 +4,8 @@ Can a puzzle support a circle of solutions at minimum price, gain a second indep
 
 A player can pause, reverse, change the exit label or make repeated attempts. The proof recovers a designated family continuously from every affordable play, without choosing a preferred crossing time. It also leaves room for additional features of the full path space.
 
+The [follow-up proof](slider_escape.md) now rules out additional families up to homotopy for the one-exit construction at every extra allowance strictly below three. At three it proves path connectedness. Higher homotopy at that threshold remains open.
+
 ## Try the four-family example
 
 Give the player a unit approach, one common sliding interval and one exit. The minimum summed travel is five. For each additional allowance the table gives the factors guaranteed by the construction. A circle means a loop of solutions that cannot be continuously contracted under that allowance. Two points give solutions that cannot be deformed into each other. The selected families share one reference solution.

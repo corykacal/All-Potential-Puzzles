@@ -1,4 +1,4 @@
-"""Check the station and paired-gate lemmas with Lean 4.12 in memory.
+"""Check the station, gate, and travel budget lemmas with Lean 4.12 in memory.
 
 Each module goes to Lean unchanged, with #print axioms appended. Only
 the standard logical axioms are accepted for the listed conclusions.
@@ -17,6 +17,13 @@ CLAIMS = {
     'DockRank': ('rectangle', 'marked_bound', 'sharp', 'five_three', 'selected_only'),
     'GateTransport': ('matching', 'census', 'histogram'),
     'SliderRecovery': ('survive', 'samples', 'recovery', 'sharp'),
+    'FilteredDiagram': ('Diagram.retract_section', 'Diagram.natural_map', 'Diagram.prism',
+                        'Prices.mixture_ok', 'Diagram.trimmed_projection', 'Diagram.binary_encodes'),
+    'PeakRecovery': ('recovery', 'replacement_cost', 'normalize', 'replace', 'canonical',
+                     'refined', 'refined_normalize', 'refined_replace', 'sharp_cutoff'),
+    'ResourceDimension': ('principal_embedding', 'sharp', 'terminal_sharp', 'dedicated_sharp'),
+    'ForkGap': ('no_two_axes', 'Pointed.three_exact', 'Pointed.table', 'Pointed.intervals',
+                'Pointed.Diagram.agrees', 'Pointed.Diagram.commutes', 'Pointed.move_comp'),
 }
 STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 

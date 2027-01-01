@@ -213,6 +213,10 @@ The [reproducible square checks](../lab/test_universal_sublevels.py) use the 25 
 
 A separate in-memory check of the sharper price inequality used a single edge, six samples including endpoints, the same grid and the same closed-half rule. All 1,620 sequences passed with carriage prices $1/2,1,4$ and control prices $(1,1+g)$ for $g=1/4,1/2,2$, giving 14,580 comparisons.
 
+## What Lean checks
+
+[PeakRecovery.lean](../proofs/PeakRecovery.lean) proves the surviving mass bound, price inequalities, replacement and normalization for finite traces. It checks the refined inequality with a unique cheapest control and sharp examples for the cutoff. The data use nonnegative integers and support commonly scaled rational samples. The [dependency check](../lab/check_station.py) audits nine named conclusions. Passage to arbitrary real continuous trajectories, continuity of the deformation and the physical realization are separate mathematical arguments.
+
 ## Relation to earlier work and to hardware
 
 [Ziemiański's Proposition 5.6](https://arxiv.org/pdf/1502.04498#page=9) realizes every finite simplicial homotopy type as a directed path space. Here all paths in a reversible chamber are admitted subject to price, and the same deformation works across budgets. [James's reduced product construction](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/jamesred.pdf) concerns loop spaces of suspensions. The particular variation cutoffs here come from the peak estimate. No priority claim is intended.

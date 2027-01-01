@@ -87,6 +87,10 @@ Run `python -B lab/filtration.py --example square`. Two separate resources have 
 
 The switch `--show input` prints the input format. Each level is a grade followed by generating simplices. Each arrow gives source grade, target grade and images in source vertex order. Local vertex numbers start at zero. Feed the resulting JSON to `python -B lab/filtration.py --stdin --show model`. The cost of listing every nonempty face can grow exponentially in the largest simplex, and the pair table can be quadratic in the face count.
 
+## What Lean checks
+
+[FilteredDiagram.lean](../proofs/FilteredDiagram.lean) proves that the projection commutes with increases, is a retraction of the level section and gives the chain comparisons needed for the prism argument. It also proves finite price and trimming statements, including a positive binary encoding of a finite order. The [dependency check](../lab/check_station.py) audits six named conclusions. The continuous path cut, the homotopies on realizations and the linkage interpretation are mathematical arguments outside this formalization.
+
 ## Physical interpretation and prior work
 
 For a polynomial gate introduce the unique auxiliary value $d=\max(0,1-(2q-3)^2)$ by requiring $d\ge0$, $d\ge 1-(2q-3)^2$ and equality in at least one bound via their product of slacks. Require $d(1-\sum z_i)=0$ and $d z_i z_j=0$ on forbidden pairs, with the outer simplex and rail bounds throughout. [King, Theorem 1.2](https://arxiv.org/pdf/math/9811138#page=3) gives an ideal cabled realization with deterministic auxiliary positions as in the [earlier physical transfer](universal_realization.md#exact-visible-schedules-through-ideal-cables). The score charges the rail and every label handle, with no charge for internal joints. Forces, thickness, speed and hardware performance have not been established.

@@ -101,6 +101,12 @@ For each of the 42,256 first orders, take the prescribed relations on the second
 
 For a constructive check, run `python -B lab/fork_gap.py` and repeat with `--pointed`. The generated boards have 33 and 45 controls respectively. The test recovers the components from the allowed pairs and travel prices at every setting, then checks every inclusion against the prescribed maps. With the extra reference choice, two limits are also necessary for this particular board specification. The two corner images at a common top each contain a private origin absent from the other.
 
+## What Lean checks
+
+[ForkGap.lean](../proofs/ForkGap.lean) derives the two-axis contradiction from the marker rules for a commuting system on any two totally preordered scales. It checks the three-coordinate order, the two-coordinate table, preservation of the old intervals, the constant extension for pointed set maps and composition of the marker maps. Run [the dependency check](../lab/check_station.py) to audit these conclusions. Transport from continuous solution components to the finite codes and realization by the priced mechanism use the mathematical arguments above.
+
+The [chain classification](partial_forks.md) extends this example to any number of intermediate settings on each of the six increases.
+
 ## What the example establishes
 
 For this order the pointed minimum $r(P)$ is two and the unpointed worst case is three. The distinction already occurs with a fixed number of disconnected outcomes per stage. Subdivision matters here. With no middle settings the [height-two theorem](bare_diagrams.md#all-orders-of-height-at-most-two) gives two even without chosen solutions. The argument does not claim twelve settings or four outcomes are globally minimal.
