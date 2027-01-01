@@ -53,6 +53,8 @@ I compared the ordinary and four-command languages by repeating the [canonical t
 
 Replace 4132 by 4 followed by n copies of 23 followed by 132. For n=1 through 11, a separate search at k=1, 2 and 10,000 gave C = (6n + 38)k + 2 in every case. This is a finite observation. A prospective proof should minimize full crossings with all probes free and then minimize probes at that crossing count. To certify the whole ray k≥2, it suffices to prove the slope lower bound and the value at 2 and exhibit one path attaining both. The case n=0 has its own smaller formula above.
 
+**Update · proved.** The [arbitrary-width proof](diagnosis.md#exact-cost-for-arbitrary-band-widths) establishes this formula for every n ≥ 1 and k ≥ 1. The first hidden pair fails precisely when a passage between the two boundary heights makes only one complete traversal of the middle band. The nearest place to do this determines the exact price even when all six widths differ.
+
 ## Design use
 
 Choose a desired set of actions, collect nondominated cost vectors and solve inequalities for widths where a preferred strategy wins. Remove the width parameters before asking for physical wall thicknesses. A printed line on a guide may make a one-unit probe observable. Geometry alone does not make a human observe exactly those stations or reliably recognize failure of every possible branch. A physical version must specify how outcomes are exposed.

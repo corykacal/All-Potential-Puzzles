@@ -121,9 +121,56 @@ $$
 
 For $n=0$ the nearest diamond edge already costs 3. Go out and immediately back. For $n\ge1$ one must reach the far corner of the diamond and come back, costing $2(q+3)$. All five main crossings are too long to distinguish the machines. Thus an observer can be forced to pay arbitrarily many extra beats for a distinguishing word at **fixed height six**. The ratio $C_0/D_0$ tends to three in this family.
 
+### Exact cost for arbitrary band widths
+
+Give each band $j$ from level $j$ to $j+1$ a positive integer width $w_j$, the same on all tracks. Relabel every old level $j$ by the station height $h_j=\sum_{i<j}w_i$ and interpolate in unit steps. A player may reverse **anywhere**, including partway through a band. Keep the convention of stopping at the first $h_6$. This is the family in the [stretch experiment](stretch.md#a-falsifiable-extension).
+
+Write
+
+$$
+P_r=w_1+(2r+1)w_2+w_3,\qquad E=w_0+3w_4+w_5.
+$$
+
+**Theorem.** For all $n,m\ge0$ the minimum escape cost is
+
+$$
+D_m=E+4P_{\max(1,m)}+P_{\max(1,n,m)}.
+$$
+
+For $m\ge1$ the minimum test costs $C_m=D_m$. For the first hidden turn pair, $D_0=D_1$ and
+
+$$
+C_0-D_0=
+\begin{cases}
+2(w_1+w_2+1) & n=0,\\
+2(P_n+w_3+w_2+1) & n\ge1.
+\end{cases}
+$$
+
+In particular at uniform width $k$ the test costs $34k+2$ when $n=0$ and **$(6n+38)k+2$** when $n\ge1$. The extra two beats pay for a one-unit excursion. With a width-one band this excursion reaches the next station.
+
+**1. The hidden test counts complete traversals.** Put $x=h_2$ and $y=h_3$. Split a word at visits to $x-1$ and $y+1$, each of which has a unique index on the hidden track. For each consecutive pair of visits on opposite sides, count the complete traversals between $x$ and $y$. Equivalently, retain only visits to $x,y$ during that passage, collapse consecutive equal entries and count the changes. The count is odd. The hidden track with $m$ repeats accepts exactly when every such count is at least $2m+1$.
+
+Indeed its intervening path requires $2m+1$ complete traversals. Given enough traversals, use the first $2m+1$ to follow that path and spend any remaining pairs retracing its last middle band. Reverse this construction for a downward passage. Partial trips from $x$ or $y$ back to the same end can always be followed on an incident middle band, and reversals strictly inside a band simply follow its chain. For a same-side visit pair, the initial or final monotone part of the hidden track covers the whole excursion. This also handles the prefix and suffix outside the two boundaries. The unique indices at the cuts join the runs. In particular a passage with **one** complete traversal rules out the first hidden pair.
+
+**2. The cost of ordinary escape.** The visible product graph is the original one with each edge subdivided by its band width. At a nonstation height every visible index lies strictly inside a single old edge. Its two neighbors are forced by the requested direction. Thus there is one chain per old product edge and a partial return cannot change the visible station tuple. We continue to use the vertex names in the table, with their old indices understood as station labels.
+
+The two rows of an opposite-side link require the same outer distances $w_1,w_3$ and odd numbers of full middle traversals. The larger number of traversals suffices, since the other row can add pairs by retracing a middle band. The hidden track adds the lower bound $2m+1$ by step 1 and can match any larger odd number. The five main crossings are unavoidable. Four require three middle traversals from the visible pair and b–c requires $\max(3,2n+1)$. Adding the outer cost $E$ proves the formula for $D_m$. When $m\ge1$, one of the four ordinary crossings in this construction uses exactly $2m+1$, ruling out $m+1$ at no extra cost.
+
+**3. Locating a failed test.** For $C_0$ there must be an opposite-side passage with exactly one complete traversal of the middle band. In the upward case its old edge from level 2 to 3 must have a lower endpoint with a neighbor at level 1 and an upper endpoint with a neighbor at level 4. Partial returns cannot change the endpoints. The downward case gives the same condition. At both internal vertices each visible token has a neighbor in both directions and hence exactly one in each. The product vertices therefore have degree two. This is a straight corridor from old level 1 to 4, with no side entrance. It is precisely a link of original cost 3 in the table or diamond. Conversely going from $x-1$ to $y+1$ along any such corridor, in either direction, suffices.
+
+Every eligible corridor is on the diamond. A complete escape using it must leave g and return to g. Call the two intermediate vertices at $h_4$ the upper corners and the vertex labeled $(11,1)$ at $h_1$ the far corner. Each arm from g to an upper corner has minimum cost $P_n$. Each arm from an upper corner to the far corner costs $P_0$.
+
+* When $n=0$ the arms out of g are straight. A failed test must reach $y+1$ on the diamond, at least $w_1+w_2+1$ beats from g. Go directly there and retrace the route.
+* When $n\ge1$ only the far arms are straight. A failed test must visit $x-1$ on one of them. From g the closest such point costs $P_n+w_3+w_2+1$ via its upper corner. Coming via the other arm and the far corner would cost $P_n+P_0+(w_1-1)$, no less. Go to the closest point and immediately return. The descent on the straight arm has already ruled out the hidden pair.
+
+In each case reversibility bounds the return by the same minimum distance from below. The trip attaining this bound can be inserted into a shortest main route at g. This proves both branches of the test formula. The result at $n=0$ agrees with the [independent weighted certificate](discriminators.md#stretching-the-example).
+
+**Finite checks.** The set search described below, run on the fully expanded unit tracks without compression, reproduced the common and separating minima for $n=0,\ldots,8$ and every $w\in\{1,2,3\}^6$ (6,561 layouts). For the same nine values of $n$, retaining the sets for both hidden tracks $m$ and $m+1$ also reproduced $C_m=D_m$ for $m=1,\ldots,4$ and $w\in\{1,2\}^6$ (2,304 comparisons). For example $n=2$ and $w=(1,4,2,7,6,3)$ give $D_0=D_1=111$ and $C_0=173$.
+
 ### Same optimal word, different internal multiplicity
 
-Every shortest visible escape and every shortest escape with `32` takes the main path with its minimum crossing durations. The intermediate heights of each passage alternate, so its height word is forced. There is only one shortest observed word in either case.
+Return to unit widths. Every shortest visible escape and every shortest escape with `32` takes the main path with its minimum crossing durations. The intermediate heights of each passage alternate, so its height word is forced. There is only one shortest observed word in either case.
 
 For $n\ge1$ there are nevertheless $F_{2n}$ shortest visible index walks and $F_{2n}^2$ shortest index walks with `32`. Here $F_0=0,F_1=1$ and $F_{j+2}=F_{j+1}+F_j$. At $n=0$ both counts are one.
 
