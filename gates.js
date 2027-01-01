@@ -26,27 +26,6 @@
     return {sectors,xs,ys,clearance:.8};
   }
 
-  function canopy({goal},n,p,gap,post) {
-    // Split each domino on the seam through its post. The outside edges
-    // of both halves coincide with cell edges even next to a vertical tile.
-    const clearance=play+gap, sides=48;
-    const radius=(p*post/200+clearance)/Math.cos(Math.PI/sides);
-    const arc=G.range(sides/2+1).map(i=>{
-      const a=G.tau*i/sides;
-      return [radius*Math.sin(a),radius*Math.cos(a)];
-    });
-    const sectors=[], xs=G.range(n+1).map(i=>(i-n/2)*p);
-    for (const [i,c] of Array.from(goal).entries()) {
-      const x=xs[i%n], y=xs[Math.floor(i/n)];
-      if (c===".") sectors.push([[x,y],[x+p,y],[x+p,y+p],[x,y+p]]);
-      if (c!=="H" && c!=="V") continue;
-      const half=[[0,-p/2],[p,-p/2],[p,p/2],[0,p/2],...arc];
-      for (const sign of [-1,1]) sectors.push(half.map(([u,v])=>c==="H"?
-        [x+p+sign*u,y+p/2+v]:[x+p/2+v,y+p+sign*u]));
-    }
-    return {sectors,xs,ys:xs,clearance};
-  }
-
   // Match every deck subdivision to the inner sides of a square collar.
   // The outer rim's V lines up with the notch in the tray.
   function shell({sectors,xs,ys},rim,thickness) {
@@ -101,27 +80,27 @@
   }
 
   function build(result,recipe) {
-    const {family,params,layout}=recipe, {pitch:p,gap,post}=params;
-    if (family!=="ferry" && family!=="breakwater") throw Error("Choose a tray with a goal checker.");
-    const ferry=family==="ferry", name=ferry?"Key lid":"Post lid";
+    const {family,params,layout}=recipe, {pitch:p,gap}=params;
+    if (family!=="ferry") throw Error("Choose a Ferry tray with a key lid.");
+    const name="Key lid";
     const n=layout.n||layout.side||5, w=result.parts[0].size[0], index=result.parts.length;
-    const deck=ferry?gate(layout,n,p,gap):canopy(layout,n,p,gap,post);
+    const deck=gate(layout,n,p,gap);
     const thickness=n*p>180?3.2:2.4, rim=w/2+play;
-    const seatZ=ferry?params.floor+params.depth:6;
+    const seatZ=params.floor+params.depth;
     const center=[0,0,seatZ+(thickness-drop)/2];
     const mesh=shell(deck,rim,thickness);
     const park=[-w/2-rim-wall-8,0,(thickness+drop)/2];
     const checker=G.part(name,mesh,"#71849b",park,0,true);
-    if (ferry) thickenKey(result,thickness+1.6);
+    thickenKey(result,thickness+1.6);
     result.parts=[...result.parts,checker];
     result.checker={index,center,seatZ,thickness};
     recipe.checker={...result.checker,name,clearance:deck.clearance,play,drop};
     result.print+=" Print the "+name+" flat with its lip up. Set it aside while playing. To check the goal, "+
-      (ferry?"seat P first. ":"remove the puck. ")+
+      "seat P first. "+
       "Turn the checker lip down with the V-notch toward the back. Lower it straight over the rim. "+
-      (ferry?"The taller key should project through the opening.":"All posts should pass through the holes.")+
+      "The taller key should project through the opening."+
       " The checker should rest flat on the pieces without force.";
-    result.winText+=" "+(ferry?"The raised key fits the lid.":"Remove the puck and lower the lid over every post.");
+    result.winText+=" The raised key fits the lid.";
     return result.checker;
   }
   globalThis.PuzzleGates={build};

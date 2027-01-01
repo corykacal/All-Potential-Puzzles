@@ -262,7 +262,7 @@
 
   // CPU fallback for browsers without WebGL 2. Keeping a depth buffer here
   // matters for overlapping discs, slots and interlocking pieces.
-  function software(canvas) {
+  function software(canvas,single=false) {
     const ctx=canvas.getContext("2d");
     const layer=document.createElement("canvas"), paint=layer.getContext("2d");
     // Cache channel quantization for every threshold, avoiding divisions in
@@ -327,6 +327,7 @@
       ctx.shadowOffsetY=6*pixel;
       ctx.shadowBlur=12*pixel;
       ctx.drawImage(layer,0,0);
+      if (single) layer.width=0;
     };
   }
 
@@ -374,6 +375,16 @@
       this.reset();
     }
     static measure(points) { return measure(points); }
+    // One orthographic print view. The caller supplies world-space meshes
+    // and the crop. No WebGL context, resize observer or input handlers.
+    static still(canvas,parts,camera) {
+      const ctx=canvas.getContext("2d");
+      ctx.save();
+      try {
+        const model=scene(parts,{center:[0,0,0],span:1,floor:0});
+        software(canvas,true)(model,{pixel:1,w:canvas.width,h:canvas.height,...camera});
+      } finally { ctx.restore(); }
+    }
     static highlight(part,match) {
       accents.set(part.f,Uint8Array.from(part.f,face=>face.every(i=>match(part.v[i]))));
     }

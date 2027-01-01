@@ -64,7 +64,6 @@
     duration(i) {
       if (this.steps[i]?.duration) return this.steps[i].duration;
       if (this.family==="comb" || this.family==="toggles") return 1300;
-      if (this.steps[i]?.escape) return i===this.last?1450:650;
       if (this.family==="breakwater") return 2100;
       if (this.family==="blocks") return 1150;
       if (this.family==="dials" || this.family==="relay") return 1350;

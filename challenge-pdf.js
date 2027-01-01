@@ -18,20 +18,46 @@
         return code>255?"?":"\\"+code.toString(8).padStart(3,"0");
       });
   }
-  function pack(content) {
+  // The controls draw two white-backed examples. Capture them before any
+  // asynchronous work so a new generation cannot change a sheet mid-export.
+  function pictures(diagrams) {
+    const pair=Array.from(diagrams?.querySelectorAll("canvas.playPicture")||[]);
+    if (pair.length!==2) return [];
+    try {
+      return pair.map(canvas=>{
+        const url=canvas.toDataURL("image/jpeg",.86);
+        if (!url.startsWith("data:image/jpeg;base64,")) throw Error("JPEG unavailable");
+        const caption=canvas.parentElement?.querySelector("figcaption")?.textContent||"";
+        return {width:canvas.width,height:canvas.height,data:atob(url.split(",")[1]),caption};
+      });
+    } catch {
+      // Text remains useful on browsers where canvas readback is disabled.
+      return [];
+    }
+  }
+  function pack(content,images) {
+    const refs=images.map((_,i)=>"/Pic"+i+" "+(7+i)+" 0 R").join(" ");
     const objects=[
       "<< /Type /Catalog /Pages 2 0 R >>",
       "<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /R 4 0 R /B 5 0 R >> >> /Contents 6 0 R >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /R 4 0 R /B 5 0 R >> /XObject << "+refs+" >> >> /Contents 6 0 R >>",
       ...["Helvetica","Helvetica-Bold"].map(name=>"<< /Type /Font /Subtype /Type1 /BaseFont /"+name+" /Encoding /WinAnsiEncoding >>"),
-      "<< /Length "+content.length+" >>\nstream\n"+content+"endstream"
+      "<< /Length "+content.length+" >>\nstream\n"+content+"endstream",
+      ...images.map(({width,height,data})=>
+        "<< /Type /XObject /Subtype /Image /Width "+width+" /Height "+height+
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+data.length+" >>\nstream\n"+data+"\nendstream")
     ];
-    let pdf="%PDF-1.4\n", index="xref\n0 7\n0000000000 65535 f \n";
+    const count=1+objects.length;
+    let pdf="%PDF-1.4\n"+(images.length?"%\xe2\xe3\xcf\xd3\n":""), index="xref\n0 "+count+"\n0000000000 65535 f \n";
     objects.forEach((body,i)=>{
       index+=String(pdf.length).padStart(10,"0")+" 00000 n \n";
       pdf+=(i+1)+" 0 obj\n"+body+"\nendobj\n";
     });
-    return new TextEncoder().encode(pdf+index+"trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n"+pdf.length+"\n%%EOF\n");
+    pdf+=index+"trailer\n<< /Size "+count+" /Root 1 0 R >>\nstartxref\n"+pdf.length+"\n%%EOF\n";
+    // Text operators are ASCII. Binary JPEG octets must survive unchanged.
+    const bytes=new Uint8Array(pdf.length);
+    for (let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i);
+    return bytes;
   }
 
   // The workshop diagrams contain only rects, circles, text, points, and
@@ -90,19 +116,43 @@
     const controls=engine.generationFields||engine.fields||[];
     const hidden=engine.inactive?.(params)||[];
     const settings=controls.filter(([key])=>!hidden.includes(key) && params[key]!==undefined)
-      .map(([key,label])=>label+" "+(key==="maximum" && !params[key]?"any":params[key])).join("   /   ");
+      .map(([key,label])=>{
+        if (key==="mode") return params[key];
+        if (params.mode==="Moving dot") label=label.replace("flips","moves");
+        return label+" "+(key==="maximum" && !params[key]?"any":params[key]);
+      }).join("   /   ");
     const ruleSet=family==="toggles";
     const score=r.difficulty;
     const id=params.rank?"Rank "+params.rank:ruleSet?params.rule:"Seed "+seed;
     const header=engine.title+(version?"  /  "+version:"");
     const svgs=Array.from(diagrams?.querySelectorAll("svg")||[]);
-    const boards=svgs.length===2 || ruleSet;
+    const images=svgs.length===2 || ruleSet?[]:pictures(diagrams);
+    const boards=svgs.length===2 || ruleSet || images.length===2;
     const posts=family==="breakwater" && form==="posts";
-    if (posts && !boards) throw Error("Breakwater needs both Start and Win diagrams. Regenerate the challenge sheet.");
+    if (posts && svgs.length!==2) throw Error("Breakwater needs both Start and Win diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();
-    if (posts) rules+=" The dominoes are interchangeable. Keep the tray’s V-notch at the top. Compare every domino to the Win diagram.";
     if (family==="sliders" || family==="ferry") rules=rules.replaceAll("gold key","key");
+    const steps=globalThis.playSteps?.(r)||[rules];
     const starts=[r.startText.replaceAll("gold key","key"),r.winText];
+    if (ruleSet) {
+      starts[0]="A is on. Align the middle hole of ANY over one inward peg. The bar sits flat on both guide posts. Lift it off before the next turn.";
+      starts[1]="B is on. "+(params.rule==="Restricted"?
+        "For one active row use ANY and put ZERO on the other. When both rows are active fit the two ONE bars, one over each inward peg.":
+        "The gauge label faces up. Read it upright for A and upside down for B."+(params.rule==="Shell"?" Also point to an outward peg.":""));
+    }
+    if (posts) {
+      const {start,goal,n}=r.layout;
+      const dot=state=>{
+        const i=state.indexOf(".");
+        return "Dot at row "+(1+Math.floor(i/n))+", column "+(1+i%n)+".";
+      };
+      starts[0]=dot(start)+" Keep the V-notch at the top. All dominoes are interchangeable.";
+      starts[1]=dot(goal)+" Match every domino and the dot to this pattern.";
+    }
+    images.forEach(({caption},i)=>{
+      const label=caption.replace(/^(Start|Goal|Win)\s*·\s*/i,"");
+      if (label) starts[i]=label+(i && family==="comb"?" "+r.winText:"");
+    });
     if (family==="ferry" && form!=="corners")
       starts[0]="Locate the key P by its round hole. "+(params.kit==="Generated"?"Match every piece to the diagram.":"Seat P as shown, then pack the other pieces around it.");
     const measure=document.createElement("canvas").getContext("2d");
@@ -161,21 +211,25 @@
     let f=boards?12:14, notes, instructions, space;
     do {
       notes=starts.map(s=>wrap(s,f,251));
-      instructions=wrap(rules,f,536);
-      space=bottom-top-97-Math.ceil(1.28*f*(Math.max(...notes.map(a=>a.length))+instructions.length));
+      instructions=steps.map(s=>wrap(s,f,511));
+      const rows=Math.max(...notes.map(a=>a.length))+instructions.reduce((n,lines)=>n+lines.length,0);
+      space=bottom-top-111-Math.ceil(1.28*f*rows)-6*instructions.length;
       if (space>=(boards?170:0) || f<=9) break;
       f-=.5;
     } while (true);
-    const size=boards?Math.min(ruleSet?160:244,space):0;
+    const size=boards?Math.min(ruleSet?160:images.length?192:244,space):0;
     let rulesTop=0;
     for (let i=0;i<2;i++) {
       const x=36+i*277, center=x+131;
       box(x,top,263,25,"#e8eff2");
       box(x,top,4,25,i?"#217461":"#bf7214");
-      text(i?"02    WIN":"01    START",x+12,top+17,11,true,navy);
+      text(i?(images.length && family==="comb"?"WIN   /   EXAMPLE TURN":"WIN"):"START",x+12,top+17,11,true,navy);
       if (boards) {
         const y=top+43;
-        if (ruleSet) {
+        if (images.length) {
+          const w=size*images[i].width/images[i].height;
+          out("q",num(w),0,0,-size,num(center-w/2),y+size,"cm /Pic"+i,"Do Q");
+        } else if (ruleSet) {
           const mask=i?r.layout.goal:r.layout.start;
           box(center-80,y-1,160,size,navy);
           for (let j=0;j<6;j++) {
@@ -196,7 +250,12 @@
     const line=Math.ceil(rulesTop)+16;
     box(36,line,540,1,navy);
     text("HOW TO PLAY",36,line+21,11,true,navy);
-    paragraph(instructions,36,line+29,f);
-    return pack(commands.join("\n")+"\n");
+    let y=line+31;
+    instructions.forEach((rows,i)=>{
+      box(36,y,17,16,navy);
+      text(String(i+1),44.5,y+12,11,true,paper,true);
+      y=paragraph(rows,60,y,f)+6;
+    });
+    return pack(commands.join("\n")+"\n",images);
   };
 })();

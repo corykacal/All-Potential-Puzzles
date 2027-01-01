@@ -16,6 +16,7 @@
     function draw(state,letters) {
       let svg=rect(-.14,-.14,n+.28,n+.28,"#364e60",.2);
       for (let i=0;i<n*n;i++) svg+=rect(i%n+.01,Math.floor(i/n)+.01,.98,.98,"#eff3f1",.03);
+      if (letters) svg+=rect(start[0]+.88,-.25,.24,.27,"#e6961e",.02)+rect(-.25,row+.38,.27,.24,"#e6961e",.02);
       for (const h of [.22,.5,.78]) svg+=rect(n-.045,row+h-.055,.285,.11,"#e6961e",.014);
       state.forEach((t,i)=>{
         const bar=bars[i], [x,y]=point(bar,t);
@@ -133,7 +134,9 @@
         f.innerHTML=diagrams[i]; g.className="access";
       }
       g.textContent=i && r.recipe.form==="corners"?r.winText:diagram;
-      f.append(g,i?"Goal":"Start"); container.append(f);
+      const caption=document.createElement("figcaption");
+      caption.textContent=i?"Win":"Start";
+      f.append(g,caption); container.append(f);
     });
   };
 })();
