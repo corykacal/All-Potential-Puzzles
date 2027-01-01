@@ -3,6 +3,7 @@
 From the repository root, with Node on PATH and Blender 5.2:
 blender -b --factory-startup -noaudio -t 3 --python-exit-code 1 --python art/render_workshop_icons.py
 Append -- --sheet-only to leave the existing favicon untouched.
+Append -- --model NAME to render one presentation PNG (comb, toggles, canopy).
 """
 import json
 import math
@@ -89,7 +90,7 @@ def render_sheet(builders, path, columns=5, cell=144, angles=None, favicon=None,
     render.engine = "CYCLES"
     scene.cycles.samples = samples
     scene.cycles.max_bounces = 3
-    scene.cycles.use_denoising = False
+    scene.cycles.use_denoising = columns == 1
     scene.view_settings.view_transform = "Standard"
     render.film_transparent = True
     render.image_settings.file_format = "PNG"
@@ -129,6 +130,7 @@ ANGLES = {
     "switches": (.34, -.66), "lid": (-.33, -.70), "blocks": (-.47, -.97),
     "relay": (-.76, -.76),
 }
+SINGLES = {"comb": (.36, -.69), "toggles": (-.34, -.65), "canopy": (-.33, -1.04)}
 PAINT = {
     "#eeaa3d": "#ffbd04", "#528fb5": "#1145e4", "#2a9b8c": "#00d6b6",
     "#dd7152": "#ed2411", "#8678b7": "#9924ef", "#82b268": "#8fdf11",
@@ -139,13 +141,43 @@ PAINT = {
 
 def miniature(model):
     family = model["id"]
+    if family == "comb":
+        # Lift the back right tile along its two posts to show the insertion.
+        lifted = max(range(1, len(model["parts"])), key=lambda i: max(
+            x + y for x, y, _ in model["parts"][i]["v"]))
     for i, part in enumerate(model["parts"]):
         mesh = bpy.data.meshes.new(family)
         mesh.from_pydata(part["v"], [], part["f"])
         mesh.update()
         obj = bpy.data.objects.new(family, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        paint = PAINT[part["color"].lower()]
+        paint = PAINT.get(part["color"].lower(), part["color"])
+        if family in ("comb", "canopy"):
+            if family == "comb" and i == lifted:
+                obj.location.z += 41
+            if family == "canopy" and i == len(model["parts"]) - 1:
+                # Keep the checker directly above its matching post pattern.
+                obj.location.z += 95
+                paint = "#1e4cdf"
+            elif family == "canopy" and i and part["color"] != "#eeaa3d":
+                paint = "#ff9950" if paint == "#1145e4" else "#00e8d7"
+            # Shade the tightly spaced edges without changing their profiles.
+            lacquer = material(paint, .28, .24)
+            bevel = lacquer.node_tree.nodes.new("ShaderNodeBevel")
+            bevel.inputs["Radius"].default_value = .0014
+            bevel.samples = 6
+            normal = lacquer.node_tree.nodes["Principled BSDF"].inputs["Normal"]
+            lacquer.node_tree.links.new(bevel.outputs["Normal"], normal)
+            mesh.materials.append(lacquer)
+            if family == "comb" and i:
+                # Paint the actual recessed letter on the upward face.
+                ink = "#121b46" if i in (1, 3, 6, 9) else "#fff9e7"
+                mesh.materials.append(material(ink, .05, .36))
+                for face in mesh.polygons:
+                    if all(abs(mesh.vertices[k].co.z - 6.4) < .001 for k in face.vertices):
+                        face.material_index = 1
+            yield obj
+            continue
         if family == "lid" and i == len(model["parts"]) - 1:
             paint = "#1641c9"
         elif family == "lid" and i:
@@ -162,6 +194,11 @@ def miniature(model):
             continue
 
         mesh.materials.append(material(paint))
+        if family == "toggles" and i:
+            # The peg grips already have their own chamfers. A second bevel
+            # across those small top faces can collapse them.
+            yield obj
+            continue
         if family == "switches" and 1 <= i <= 12:
             mesh.materials.append(material("#ff5b02" if i % 2 else "#ffd619"))
             base = min(v.co.z for v in mesh.vertices)
@@ -177,7 +214,7 @@ def miniature(model):
         bm.to_mesh(mesh)
         bm.free()
         bevel = obj.modifiers.new("Edge highlight", "BEVEL")
-        bevel.width = .36 if family in ("dials", "posts", "switches") else .95
+        bevel.width = .36 if family in ("dials", "posts", "switches", "toggles") else .95
         bevel.segments = 3
         bevel.harden_normals = True
         obj.modifiers.new("Flat faces", "WEIGHTED_NORMAL")
@@ -185,6 +222,16 @@ def miniature(model):
 
 
 def main():
+    if "--model" in sys.argv:
+        name = sys.argv[sys.argv.index("--model") + 1]
+        if name not in SINGLES:
+            raise ValueError("Choose one of: " + ", ".join(SINGLES))
+        source = "lid" if name == "canopy" else name
+        model, = json.loads(subprocess.check_output(["node", "art/icon_models.js", source], cwd=ROOT))
+        model["id"] = name
+        render_sheet([lambda: miniature(model)], path=f"docs/{name}.png", columns=1,
+                     cell=560, angles=[SINGLES[name]], samples=72)
+        return
     models = json.loads(subprocess.check_output(["node", "art/icon_models.js"], cwd=ROOT))
     if [model["id"] for model in models] != list(ANGLES):
         raise ValueError("Update icon cameras and sprite positions for this model list")

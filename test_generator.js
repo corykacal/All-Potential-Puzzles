@@ -177,7 +177,7 @@ for (const family of Object.keys(engines)) {
   const plain=generate(family,0,0,997,{},"none");
   const marked=generate(family,0,0,997,{},"specs");
   const id=marked.recipe.engraving;
-  assert.ok(id.lines.includes("SEED 997"));
+  assert.equal(id.lines.includes("SEED 997"),!marked.reusable);
   assert.ok(id.lines.join(" ").includes("ALL POTENTIAL PUZZLES"));
   const label=generate(family).recipe.engraving.lines;
   assert.deepEqual(label.slice(0,2),[engines[family].title.toUpperCase(),"ALL POTENTIAL PUZZLES"]);

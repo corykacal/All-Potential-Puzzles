@@ -202,8 +202,8 @@
 
   function guide(parts,steps,s,floor) {
     const reserve=Array(4).fill(null), current=parts.slice();
-    const startText="Turn the tray so each large post is upper left. Seat A B C / D E F / G H I in rows from top to bottom, plain letters up.";
-    const winText="Seat all nine tiles again with the underlined letters up. Every tile changes position and every old neighboring pair separates.";
+    const startText="Orient each post pair with the large post at top left. Seat A B C / D E F / G H I in rows from top to bottom, plain letters up.";
+    const winText="Seat all nine tiles with the underlined letters up. Every tile changes position and no two former neighbors share an edge.";
     const walkthrough=[{parts:current.slice(),caption:startText}];
     for (const {tile,cell,lift} of steps) {
       const index=letters.indexOf(tile)+1, p=parts[index], [u,v]=p.offset;
@@ -214,7 +214,7 @@
         [x*s-v,y*s-u,floor+2*s];
       current[index]={...p,center,invert:!lift,rotate:lift?0:-Math.PI/2};
       const where="row "+(1+Math.floor(cell/3))+", column "+(1+cell%3);
-      const action=lift?"Lift "+tile+" from "+where+".":"Turn "+tile+" underline up and seat it in "+where+".";
+      const action=lift?"Lift "+tile+" from "+where+".":"Flip "+tile+" so the underline shows. Seat it in "+where+".";
       const off=reserve.filter(Boolean).length;
       walkthrough.push({parts:current.slice(),caption:action+" "+(off?off+" of 4 off the tray.":"All nine fit. Solved!")});
     }
@@ -254,7 +254,7 @@
   engines.comb={
     title:"Crossgrain",subtitle:"Turn all nine tiles",fields:[],pose,
     frameParts:r=>r.walkthrough[4].parts,
-    printFields:[["pitch","Tile width (mm)",30,48],["gap","Bore allowance (mm)",.15,.25,.01],
+    printFields:[["pitch","Tile body width (mm)",30,48],["gap","Bore allowance (mm)",.15,.25,.01],
       ["floor","Base thickness (mm)",2.4,4,.2]],
     defaults:(level,size)=>({pitch:[30,36,42][size],gap:.2,floor:3}),
     build(params,level,seed) {
@@ -264,7 +264,7 @@
       return {parts,layout:{profiles,solutions,steps},...guide(parts,steps,s,floor),
         metric:[steps.length,"lifts + placements"],secondary:[4,"tiles off at most"],
         rules:"Turn every tile over and find the other complete fit. Lift or place one tile at a time. Keep at most four off the tray, including any in your hand. Match both posts and lower each tile flat. Never force the teeth.",
-        print:"Print the tray posts up and all nine tiles flat, plain letters up. Keep tiles from one seed together. The tray works with any seed at the same tile width. The bores add "+gap.toFixed(2)+" mm to post diameters. Test one tile on both faces, remove first-layer flare and check for play. Fit assumes accurate registration. This design awaits a physical print test."};
+        print:"Print the tray posts up and all nine tiles flat, plain letters up. Keep tiles from one seed together. The tray works with any seed at the same tile body width. Bore diameters exceed post diameters by "+gap.toFixed(2)+" mm. Test one tile on both faces, remove first-layer flare and check for play. Fit assumes accurate registration. This design awaits a physical print test."};
     }
   };
 })();
