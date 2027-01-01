@@ -76,6 +76,8 @@ All boards in this family have ordinary optimum three. At $k=H-3$ the two strate
 
 ## Reproduction and limits
 
+[CornerBlock in Lean](../proofs/CornerBlock.lean) proves the compression bound, alternating upper bound and exact minimum with an ordinary three-call solution. It assumes two independent deficits, one positive repair per deficit, absorption of repeated calls on an axis and preservation of the goal under positive commands. The derivation of these hypotheses and of the specific value of H from the chamber list is mathematical. See also [the enumeration](bypass_count.md) and [higher-dimensional slope proof](corner_slope.md).
+
 ~~~sh
 python -B lab/tilt_corner.py 5 -k 3
 python -B lab/tilt_corner.py 5 --plate 0

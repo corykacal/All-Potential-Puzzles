@@ -105,6 +105,8 @@ for $m$ boards. This allows any finite multiset of positive switch times. The pr
 
 ## Evidence and scope
 
+[CornerSlope in Lean](../proofs/CornerSlope.lean) proves trimming, monotone excess, the repeated-round upper bound and the sink dichotomy. It assumes distinct positive commands, one repair for each deficit, idleness without a deficit and a bounded decreasing rank on productive positive moves. The reduction to lattice corners, enumeration on eleven cells, tower construction and product rule are separate mathematical arguments.
+
 Run the [generator and independent checks](../lab/test_corner_slope.py) with
 
 ~~~sh
