@@ -183,6 +183,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can optimal play force an irrational frequency? | [Four labels and an irrational rate](rate_prior.md) |
 | How can one repeat a tiny saving? | [A third congruent opening](third_passage.md) |
 | Which price combinations can a single itinerary approach? | [Joint rate sets](route_rates.md) · [Calculator](../lab/route_rates.py) |
+| How late can a fifth slider reveal a changed wall? | [A delayed price change](fold_test.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

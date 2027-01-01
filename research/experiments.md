@@ -130,6 +130,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Can repeating a pattern attain the worst price gap? | [Even a rational optimum](rate_prior.md) can require aperiodic choices. | [Tests](../lab/test_rate_prior.py) <!-- claims rate_prior rate_shape --> |
 | Can a whole-number counter detect any eventual halt? | [A third opening](third_passage.md) turns a late change into arbitrary gaps. | [Lean](../proofs/ResetPrice.lean) <!-- claims third_passage reset_price --> |
 | How precisely can periodic instructions estimate arbitrary rates? | [Exact cyclic pricing](route_rates.md) gives inner and outer bounds. | [Tests](../lab/test_route_rates.py) <!-- claims route_rates rate_zero --> |
+| Does a fixed budget grid reveal every difference? | [Five sliders](fold_test.md) hide a delayed change and test the contraction bound. | [Exact LP tests](../lab/test_two_folds.py) <!-- claims fold_test fold_lp --> |
 
 ## What can we make with changing budgets?
 
