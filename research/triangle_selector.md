@@ -67,6 +67,18 @@ Conversely use a two-threshold report. A low bit changes to high when its bar re
 
 The thresholds also illustrate a limited robustness result. The reachability proof still works if actual interference implies that true corners remain available, every nonselected tip with $\lambda_k=0$ stays clear along the registered lift, and every tip at $\lambda_k\ge1/3$ forces a height above 12.5. For example with independent thresholds replacing $1/4$ by $b_k$ and 14 by $c_k$, the same homotopies work for $0\le b_k<1/3$ and $12.5<c_k\le16$. The construction uses worst-case bounds, not a probability distribution. This statement concerns these scalar threshold changes only. General deformations of a contact can violate convexity.
 
+### Sharp limit for shifted tips
+
+Allow each square tip to shift independently by at most $e$ mm in each lateral coordinate relative to its own pad. All guides, pad shapes and z dimensions remain exact. The effective cutoffs for a triple become
+
+$$ b_1=1/4+(\Delta x_1+\Delta y_1)/8,\quad b_2=1/4-\Delta x_2/8,\quad b_3=1/4-\Delta y_3/8.$$
+
+For $e<0.5$ the tips stay inside their fields, each cutoff is nonnegative and $\sum b_i\le3/4+e/2<1$. Consequently some coefficient exceeds its own cutoff. The homotopy proof needs only this fact, even if an individual cutoff passes $1/3$. The same conclusion holds for a pair or a single tip.
+
+At $e=0.5$ use shifts $(0.5,0.5),(-0.5,0),(0,-0.5)$ on one positive triple. At translation $(2.5,2.5)$ all three footprints are tangent. Impose all three negative pair tests on the same three bars, with no shifts on those plates. The nominal mechanism requires exactly one high bit and has three separate components. Now hold the shifted positive plate at that common tangency, lower any one high bit, adjust the negative plates and raise another. The three components merge. This equality case uses the stated convention permitting contact.
+
+The [independent geometry tests](../lab/test_triangle_selector.py) check the footprints, swept bodies, attachments, tie reports at 2,401 sampled settings, and the continuous component-merging witness. A tip offset budget is not a budget for every possible printing or guide error.
+
 ## Reproduce
 
 ~~~console

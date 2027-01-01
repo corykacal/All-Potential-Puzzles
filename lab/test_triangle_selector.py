@@ -89,9 +89,9 @@ def solids(data, layout, motions, strokes):
             yield ("bar", row), None, sweep(rectangle(xs, ys), z, heights=heights)
 
 
-def contacts(parts):
+def contacts(parts, penetration_only=False):
     for (u, a, first), (v, b, second) in combinations(parts, 2):
-        if u != v and overlap(first, second) >= 0:
+        if u != v and overlap(first, second) >= (1 if penetration_only else 0):
             yield u, a, v, b
 
 
@@ -164,6 +164,30 @@ class TriangleSelectorTests(unittest.TestCase):
                 pad, = [p for p in layout["pads"] if p["bar"] == i]
                 end = tip_solid(tip, [(2.5+dx, 2.5+dy)])
                 self.assertEqual(overlap(end, pad_solid(pad, (0,))), expected)
+
+        # Add pairwise exclusions, leaving three isolated one-high states.
+        # With the three displaced tips they all reach the same all-low pose.
+        data = {"bars": 3, "plates": [[1, 2, 3], [-1, -2], [-1, -3], [-2, -3]]}
+        bank = geometry(data)
+        allowed = {word for word in range(8) if all(corner_options(
+            bank, [24*((word >> i) & 1) for i in range(3)]))}
+        self.assertEqual(allowed, {1, 2, 4})
+        main = bank["selectors"][0]
+        for tip, (dx, dy) in zip(main["tips"], [(0.5, 0.5), (-0.5, 0), (0, -0.5)]):
+            x, y = tip["center"]
+            tip["center"] = [x+dx, y+dy]
+        mid = (2.5, 2.5)
+        for high, start in enumerate(main["translation_hull"], 1):
+            seats = [(8, 0) if pair[0] == -high else (0, 0) for pair in data["plates"][1:]]
+            fixed = [(p,) for p in seats]
+            bars = [(24 if row == high else 0,) for row in (1, 2, 3)]
+            for motion, strokes in (
+                ([(start, mid)] + fixed, bars),
+                ([(mid,)] + fixed, [q+(0,) for q in bars]),
+                ([(mid,)] + [(p, (0, 0)) for p in seats], [(0,)]*3),
+            ):
+                parts = solids(data, bank, motion, strokes)
+                self.assertEqual(list(contacts(parts, penetration_only=True)), [], high)
 
     def test_full_sweeps_have_only_intended_contacts(self):
         # Independent bodies may be anywhere in their ranges at once.
