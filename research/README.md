@@ -88,6 +88,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which known results constrain the number of stations? | [Prior work and closed surfaces](atlas_prior.md) · [Sharp torsion bound](atlas_cover.md#a-sharp-switch-minimum) |
 | Can we search for several different challenges in the same shortest words? | [Two windows](mission_search.md) · [Search and verifier](../lab/mission_search.py) |
 | Can one mechanism preserve every price and give each route its own solution space? | [Universal realization](universal_realization.md) · [Weighted checks](../lab/test_universal_realization.py) · [Rolling die](rolling_mission.md) |
+| Can movable pegs and a cord encode solution spaces? | [Six-peg winding missions](rope_station.md) · [Word and geometry checks](../lab/test_rope_station.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
