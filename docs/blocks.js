@@ -284,6 +284,20 @@
     ["height","Height (cells)",2,6],["count","Piece count",2,8]];
   const complexity=["Any","24–30 faces","32 faces","34 faces"];
   const planFilter=["Any","Fewest","Most"];
+  const surfaceClass=shape=>complexity[shape.faces<=30?1:shape.faces===32?2:3];
+  function matches(shape,assembly) {
+    if (!shape.viable.length) return false;
+    if (assembly===classes[2]) return shape.cost===2;
+    if (assembly===classes[3]) return true; // Match the reference cover in select().
+    return shape.cost===1 && (shape.options>=6)===(assembly===classes[0]);
+  }
+  // Assembly is the parent control. Keep it unrestricted, then offer only
+  // surface classes represented by a solvable shape in that population.
+  function limits({assembly}) {
+    if (assembly===classes[3] || assembly===classes[4]) return {};
+    const available=new Set(census().filter(s=>matches(s,assembly)).map(surfaceClass));
+    return {surface:{values:complexity.filter((v,i)=>i===0 || available.has(v))}};
+  }
   function inactive({assembly,surface}) {
     if (assembly===classes[4]) return ["surface","plans"];
     const hidden=boxFields.map(f=>f[0]);
@@ -297,11 +311,8 @@
     const rng=random(seed);
     const candidates=[];
     for (const shape of census()) {
-      if (!hidden.includes("surface") && surface!==complexity[0] &&
-          surface!==complexity[shape.faces<=30?1:shape.faces===32?2:3]) continue;
-      if (assembly===classes[2] && shape.cost!==2) continue;
-      if ((assembly===classes[0] || assembly===classes[1]) &&
-          (shape.cost!==1 || (shape.options>=6)!==(assembly===classes[0]))) continue;
+      if (!matches(shape,assembly)) continue;
+      if (!hidden.includes("surface") && surface!==complexity[0] && surface!==surfaceClass(shape)) continue;
       const covers=shape.viable.filter(a=>assembly===classes[3]?
         a.cover.every((m,i)=>m===referenceCover[i]):a.options===shape.options);
       if (covers.length) candidates.push({shape,covers});
@@ -320,7 +331,7 @@
   }
 
   engines.blocks={
-    title:"Interlocks",subtitle:"Pack solid blocks",census,inactive,
+    title:"Interlocks",subtitle:"Pack solid blocks",census,inactive,limits,
     fields:[["assembly","Assembly",classes],["surface","Exposed faces",complexity],
       ["plans","Assembly plans",planFilter],...boxFields],
     printFields:[["pitch","Cube width (mm)",8,24,0.5],["gap","Part gap (mm)",0.2,1,0.05]],
