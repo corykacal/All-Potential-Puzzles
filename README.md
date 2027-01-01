@@ -1,8 +1,8 @@
 # ![All Potential Puzzles](art/all-potential-puzzles.png)
 
-## [Open Puzzle Workshop in your browser ↗](https://corykacal.github.io/All-Potential-Puzzles/)
+[![Open Puzzle Workshop. Generate, preview and print puzzles in your browser.](art/workshop.png)](https://corykacal.github.io/All-Potential-Puzzles/)
 
-Design a **Ferry**, **Sliders**, **Dials**, **Breakwater** or **Interlocks** puzzle. In **Basic**, choose a difficulty and size, then try a new seed. In **Expert**, change the mechanism and print clearances. Rotate the model, separate the pieces or inspect the print plate before saving **STL** or **3MF** files. Everything runs in your browser. [View the MIT-licensed source](docs).
+**[Launch Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** to design a Ferry, Sliders, Dials, Breakwater or Interlocks puzzle. In **Basic**, choose a difficulty and size, then try a new seed. In **Expert**, change the mechanism and print clearances. Rotate the model, separate the pieces or inspect the print plate before saving **STL** or **3MF** files. Everything runs in your browser. [View the MIT-licensed source](docs).
 
 The solver checks each challenge under its stated rules. These are digital prototypes. Check fit and supports in your slicer before printing.
 
