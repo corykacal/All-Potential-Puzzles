@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'BlindTilt': ('run_append', 'zero', 'spend', 'initial', 'forward', 'forward_test',
+                  'finish', 'backward', 'backward_test', 'expand_length', 'expand_sub',
+                  'stutter', 'expand_run', 'survivors', 'weighted', 'cap_cost', 'capped',
+                  'constant_cost', 'stretch_length', 'scaled', 'repeat_iff', 'amplify',
+                  'comparison', 'nonempty', 'length_lower', 'length_bounds',
+                  'unique_strict', 'partition', 'necessary', 'pack', 'mandatory',
+                  'Box.idempotent', 'Box.set_bit', 'Box.solves', 'Box.unset',
+                  'Box.required', 'Box.sharp'),
     'ShellLift': ('along', 'agree_on', 'nearby', 'paste', 'tile_extend', 'next_stage',
                   'nested', 'scheduled_lift', 'map_pack', 'cont_second', 'cont_cone',
                   'onto_cone', 'right_inverse', 'cone_departure', 'cont_decode',
