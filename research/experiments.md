@@ -7,6 +7,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | What you need | Challenge | Where to check the answer |
 |---|---|---|
 | Six paper tiles | Rearrange 12A3BC into 13B2AC under the two window rules. One change makes the task impossible. | [Two windows](mission_search.md) · [Discovery algorithm](../lab/mission_search.py) <!-- claims mission_search mission_min --> |
+| Nine paper squares with off-center notches | Flip lines of tiles about two axes to half-turn just the diagonal. There are 16 shortest scripts. | [Notched Quilt](hand_probe.md) · [Pose search](../lab/test_hand_probe.py) <!-- claims hand_probe quilt_rank quilt_cover --> |
 | A marked 1 × 2 × 3 brick and squared paper | Tip one brick by the same 16 directions from three starts. Only one of 48 shortest scripts fits the mat. | [Three Landings](hand_motion.md) · [Check the corners](../lab/test_hand_motion.py) <!-- claims hand_motion hand_mat hand_dihedral --> |
 | A die, squared paper and four counters | Visit each lower lane and restore the orientation. Swapping two forks changes 48 rolls to 80. | [Rolling missions](rolling_mission.md) · [Tests](../lab/test_rolling_mission.py) <!-- claims rolling_mission rolling_windows --> |
 | Ten reversible cards and six piles of counters | Change the exposed triples while keeping the vacancies together. Try the short version before the 90-move rail. | [Three Empty Seats](incidence_assembly.md) · [Census](../lab/test_incidence_assembly.py) <!-- claims incidence incidence_search --> |
@@ -296,13 +297,17 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How many branches can a reduced table count? | [The linear growth criterion](run_fork.md) is necessary and sufficient for four moved rows per accepting path. | [Conversion checks](../lab/test_run_fork.py) <!-- claims run_fork fork_split --> |
 | Which finite kits test every subset of their word evaluations? | [A quotient criterion](finite_scans.md#which-groups-can-select-every-subset) and the price of choice. | [Five counters](finite_scans.md#a-hand-test-with-two-cycles) <!-- claims finite_scans finite_select finite_cost --> |
 | Does scan direction affect a solution? | [Rectangles and counterexamples](opposite.md) separate parallel from opposing scans. | [Tests](../lab/test_opposite.py) · [Lean](../proofs/OppositeScans.lean) <!-- claims opposite_scans opposite_fold opposite_enum --> |
-| What if the fixed housing has no general decision procedure? | [Every computably enumerable language](run_universal.md) has a four-pass test with order-two failures. | [Pair proof](../proofs/GraphReadout.lean) · [Shift proof](../proofs/ShiftReadout.lean) <!-- claims run_universal shift_readout probe_kernel --> |
-| Can a finite kit hide every invalid return until time runs out? | [Distance deficits](delay_slots.md) give the exact slot count and a unique optimal distance profile. | [Lean](../proofs/DelayProfile.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census --> |
 | Can the readout commute with every move? | [Central tests](opposite.md#central-outputs-collapse-to-one-commuting-scan) reduce to addition for opposite scans. | [Payload bounds](opposite.md#how-much-extra-input-buys-two-opposite-scans) <!-- claims opposite_center opposite_payload --> |
-| What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
-| How much can overlapping flips save? | [Notched Quilt](hand_probe.md) turns the sweep order into a matrix and ties the price of a diagonal to path cover. | [Pose search](../lab/test_hand_probe.py) <!-- claims hand_probe quilt_rank quilt_cover --> |
 | How many scans does dropping a slot cost? | [Three-power identity tests](three_scans.md) distinguish sets without arithmetic progressions. | [Seven-cycle tradeoff](three_scans.md#what-one-fewer-counter-costs) <!-- claims three_scans scan_four scan_seven --> |
 | Can a missed triangle ever cancel another? | [Free generators](free_powers.md) encode all enumerable tests at selected powers of two marks in a torsion-free host. | [Finite checks](free_powers.md#checks-and-precedents) <!-- claims free_powers sparse_powers --> |
+| What if the fixed housing has no general decision procedure? | [Every computably enumerable language](run_universal.md) has a four-pass test with order-two failures. | [Pair proof](../proofs/GraphReadout.lean) · [Shift proof](../proofs/ShiftReadout.lean) <!-- claims run_universal shift_readout probe_kernel --> |
+
+## How many slots does reversible play require?
+
+| Question | Model result | Evidence |
+|---|---|---|
+| Can a finite kit hide every invalid return until time runs out? | [Distance deficits](delay_slots.md) give the exact slot count and a unique optimal distance profile. | [Lean](../proofs/DelayProfile.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census --> |
+| What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
 
 ## What can we make with changing budgets?
 

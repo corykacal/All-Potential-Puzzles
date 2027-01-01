@@ -116,6 +116,21 @@ Can the apparatus stay fixed when the specification changes? For each finite pan
 
 **Higher observations.** A [fixed panel for loop actions on spheres](next_panel.md) carries marked modules in every requested degree through a chosen finite bound. Even one fixed sphere in degree two can have an undecidable stabilizer test. This is an existence theorem. The [cyclic dial](loop_dial.md#one-sphere-also-counts-all-later-orders) gives a finite, computable instance of sphere transport where the return time is exactly the current loop order.
 
+### Choose what the puzzle must preserve
+
+| Required observation | What can be realized | Where the guarantee stops |
+|---|---|---|
+| Which button strings win through a chosen length | [One target slot](delay_slots.md) gives an exact feasibility test and minimum. [Several slots per color](delay_colors.md) can reproduce every table, simultaneously minimizing each color. | An extra command can introduce new wins. The price of matching a fixed rule grows as a constant, a polynomial or exponentially. |
+| All counters return home | A [varying finite kit](finite_scans.md) can test exactly the regular rules whose minimal complete machines use permutations. | Fixing the kit changes which answers are possible. Cutting one slot can [double the required scans](three_scans.md#what-one-fewer-counter-costs) when a second run must reset every failure. |
+| Every win is a loop that can shrink | [Four passes in one fixed housing](run_universal.md) suffice for every computably enumerable language. Unlisted inputs give loops of exact order two. | Universal acceptance by existence of a deformation cannot supply a general terminating solver. |
+| Which equations still hold among failures | [Sparse repetition counts](free_powers.md) give freely independent failures of infinite order. [Central failures](run_universal.md#central-outputs) give parity checks. | The sparse encoding changes the input length. The central case forgets the order of the factors. |
+
+To see a cost of reversing a fixed substitution, [two opposite scans](opposite.md) force a fourth win whenever three corners of a word rectangle win. If every output must also commute with every loop, those two passes become a single additive check. These limitations apply to the specified observations and scan order. They cannot justify ruling out a more expressive mechanism.
+
+For an object that can be made with paper, [Notched Quilt](hand_probe.md) exposes the same failure of moves to commute. A row and column flip repeated in sequence half-turn just their intersection. Combining many such tests gives a matrix-rank bound on play and a path-cover problem when only specified pairs may move together.
+
+### What still resists a universal cost bound
+
 What if we prescribe only the first number of laps that contracts? In [one eight-stage housing](third_row.md#one-loop-with-four-different-orders) the same loop has infinite order at the bottom, order three or four at the middle settings and order one at the top. This search led to a [candidate proof of small torsion bounds](third_row.md#small-complexes-without-any-weight-hypothesis). For several loops, [product tests](loop_panel.md) turn switch minimization into hypergraph coloring. Even a single setting has an [undecidable realization problem](loop_panel.md#a-length-threshold-for-one-setting) with three-letter equations and one specified order-two letter. The [order-five construction](order_five.md) yields an exact 22-triangle minimum, and [Last Domino](loop_game.md) turns discrete contractions into a tabletop challenge.
 
 For four prescribed settings, minimizing **adjustable** readings while preserving group maps can itself be [undecidable](diagram_cost.md#four-settings-and-one-input-word). Recording first homology instead can make these same instances cost one switch throughout. For finite sets and binary homology there is an [exact search](diagram_cost.md#exact-finite-search). Even knowing every small restriction separately can [miss arbitrarily many controls](arrow_puzzle.md#four-outcomes-can-hide-the-entire-gap).

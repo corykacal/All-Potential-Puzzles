@@ -49,6 +49,8 @@ The language $a^0,a^1,a^2$ violates this implication at three. So does the purel
 
 [Four counters](pass_steps.md) suffice to separate all four levels. [Balanced brackets](run_stack.md) need two passes. [Counting nondeterministic runs](run_fork.md) uses a finer observation and has its own linear growth boundary.
 
+Two extensions help separate expressiveness from computation. [Finite group kits](finite_scans.md) put a limit on testing irreversible transitions. At the other extreme [one finitely presented group](run_universal.md) gives four-scan tests for every computably enumerable language at the cost of an undecidable identity problem.
+
 ## A reproducible challenge
 
 On the [1,168-stage housing](fixed_v.md#a-housing-with-a-decision-procedure), use the same fixed endpoints and projected travel caps for every input. A symbol specifies a sequence of based variations of the entire motion. Can the resulting loop shrink while keeping every intermediate motion legal? Try the periodic counter on four consecutive inputs. A failing challenge always contracts on the second lap.

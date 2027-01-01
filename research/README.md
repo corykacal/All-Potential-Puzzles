@@ -44,6 +44,10 @@ For the latest work on **what a station must remember**, start with [nine experi
 
 **Try a common algorithm in two forms.** [Four counters](pass_steps.md) and the [fixed loop model](fixed_v.md) test the same words. Follow the [scan experiments](experiments.md#which-tests-fit-a-fixed-number-of-scans) for finite-state rules, stacks and counts of accepting paths. For a challenge with a single solid try [Three Landings](hand_motion.md).
 
+**Start from desired wins.** Give the [single-goal compiler](delay_slots.md) the winning words and a move limit, or [match any color rule](delay_colors.md) using the fewest reversible slots. For a paper puzzle with a proven shortest solution see [Notched Quilt](hand_probe.md).
+
+**Where does universality end?** [Choose the observation](universal.md#choose-what-the-puzzle-must-preserve) before comparing [four-pass universality](run_universal.md), [two fixed loops with sparse powers](free_powers.md) and [a finite counter kit](finite_scans.md).
+
 For a worked example, [two switches](third_row.md#one-loop-with-four-different-orders) change the same loop from infinite order to three, four or one. The search for fewer readings led to a [candidate proof on small simplicial complexes](third_row.md#small-complexes-without-any-weight-hypothesis). For a puzzle to set up by hand, try [Night Line](hand_trial.md) or [One Necklace](weave_puzzle.md). Try [Last Domino](loop_game.md) to see why clearing one lap can take more work than clearing three.
 
 For small-complex research follow [the order-five minimum and rigidity](order_five.md), [the 25-triangle order-seven theorem](order_seven.md), [the disputed two-plane bound](double_plane.md#a-discrepancy-worth-checking), [the exact cost of shared tests](row_trades.md) and [integer flows for odd orders](branch_flows.md).

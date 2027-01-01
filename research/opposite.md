@@ -95,4 +95,6 @@ Draw a fresh path for each positive example, identifying all starts and all ends
 
 This folding method belongs to the established theory of [Angluin's inference of reversible languages](https://doi.org/10.1145/322326.322334). See also [disjoint residuals, Theorem 4](https://www.uni-trier.de/fileadmin/fb4/INF/TechReports/rfsatech190210.pdf#page=10) and [Stallings folds](https://arxiv.org/abs/math/0202285). Here the application is to fixed loop substitutions, direction and the exact strength of a single marker comparison. Historical priority is open.
 
+With a bound on input length, [the exact slot construction](delay_slots.md) completes the folded machine to finite permutations. If different states may have the same winning color, see the [per-color recurrence](delay_colors.md).
+
 Run `python -B lab/opposite.py` and `python -B lab/test_opposite.py`. [Tests](../lab/test_opposite.py) cover folds, conflicting data, orientation and all 32 unary sample choices through length four with seven probes per choice. [Lean](../proofs/OppositeScans.lean) checks normalization, rectangle necessity, residuals, permutation completion and the readout **assuming** conjugation transports distinct markers. The concrete marker group, finite-presentation embedding, V implementation and motion transfer are external. There are no hands-on trials.
