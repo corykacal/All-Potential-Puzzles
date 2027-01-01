@@ -62,6 +62,8 @@ For the opening challenge the partial edges are $0\xrightarrow a1$ and $0\xright
 
 For a fixed partial rule let $D=\max_a|I_a|$, zero if there are no letters. Write $P=\max p_q$ and $S=\max s_q$. Once the threshold holds and $N\ge P+S$, the first $P$ and last $S$ layers have fixed profiles measured from their respective ends. Every middle layer costs $D$. Thus each additional press requires **exactly $D$ additional slots**. A permanently invalid move with an unbounded play limit cannot be implemented by a finite permutation machine with this single-goal test when $D>0$. The [infinite tail construction](opposite.md#the-two-scans-suffice) explains what changes for an unbounded group action.
 
+Allowing repeated colors gives [a different recurrence](delay_colors.md) that minimizes every color simultaneously. The two algorithms agree on all binary examples through three moves, although one folds only winning paths and the other partitions all continuation behaviors.
+
 This also bounds the cardinality of any finite group using two opposite scans. A normalized test $A(w)B(w)^{-1}=c$ reads the word into the state $A(w)^{-1}cB(w)$ by permutation updates, from $c$ to the single goal 1. Its state count is at most the group order. The converse construction on two copies of the slots gives a finite permutation group but need not attain the same group order.
 
 ## Checks and limits

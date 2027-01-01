@@ -317,6 +317,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How far do four passes go in a fixed presentation? | [All enumerable languages](run_universal.md) · [Equations between outputs](run_universal.md#all-equations-between-probes) |
 | How many slots reproduce a rule up to a move limit? | [Exact single-goal cost](delay_slots.md) · [Compiler](../lab/delay_slots.py) |
 | Does duplicated input make every enumerable rule testable in two scans? | [Payload length and direction](opposite.md#how-much-extra-input-buys-two-opposite-scans) |
+| Can each outcome color achieve its own minimum at once? | [Finite memory prices](delay_colors.md) · [Compiler](../lab/delay_colors.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

@@ -299,6 +299,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What if the fixed housing has no general decision procedure? | [Every computably enumerable language](run_universal.md) has a four-pass test with order-two failures. | [Pair proof](../proofs/GraphReadout.lean) · [Shift proof](../proofs/ShiftReadout.lean) <!-- claims run_universal shift_readout probe_kernel --> |
 | Can a finite kit hide every invalid return until time runs out? | [Distance deficits](delay_slots.md) give the exact slot count and a unique optimal distance profile. | [Lean](../proofs/DelayProfile.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census --> |
 | Can the readout commute with every move? | [Central tests](opposite.md#central-outputs-collapse-to-one-commuting-scan) reduce to addition for opposite scans. | [Payload bounds](opposite.md#how-much-extra-input-buys-two-opposite-scans) <!-- claims opposite_center opposite_payload --> |
+| What changes with more than one winning position? | [Sharp color counts](delay_colors.md) give bounded, polynomial or exponential growth. | [Enumeration](../lab/test_delay_colors.py) <!-- claims delay_colors delay_growth delay_pattern --> |
 
 ## What can we make with changing budgets?
 
