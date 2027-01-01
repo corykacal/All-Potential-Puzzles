@@ -298,6 +298,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How hard is the signed width decision? | [Intersection and vertex-cover reductions](trace_price.md) · [Tests](../lab/test_trace_price.py) |
 | How few buttons suffice for PSPACE-completeness? | [Two total buttons and one color](trace_binary.md) |
 | Is width two already hard for signed histories? | [PSPACE-completeness for every fixed width above one](trace_fixed.md) |
+| Can hardness coexist with forward distinction at fixed width? | [Yes from six branches onward](trace_distinct.md) |
 | Can a single row of captive counters run two different programs? | [A drum and two banks of masks](mask_bank.md) |
 | How can a fixed puzzle admit exactly the requested number of winning routes? | [Two different mechanisms](inverse_growth.md) |
 | How can a reversible solid realize three independent prices? | [A 3D maze for directed programs](universal_compile.md) |

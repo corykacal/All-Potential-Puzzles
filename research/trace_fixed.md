@@ -7,7 +7,7 @@ Two further restrictions are possible, separately.
 * We can insist that the input already fits width $b$ **except for one arrival at one seat**, and ask whether any kit fits width $b$ with at most the original number of seats. Here some reference states have identical signed languages.
 * With a two-color display we can require **pairwise distinction by forward words** while keeping the two total buttons. This second reduction uses a width given as part of the input.
 
-These answer the two questions left in [Two total buttons](trace_binary.md#replays-and-limits) individually. Their conjunction remains open here.
+These answer the two questions left in [Two total buttons](trace_binary.md#replays-and-limits) individually. [The two conditions together](trace_distinct.md) now give hardness at every fixed width from six onward. Widths two through five remain open here.
 
 ## What the player observes
 
