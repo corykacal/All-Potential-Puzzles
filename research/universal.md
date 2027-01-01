@@ -63,6 +63,8 @@ $$
 
 **A constructive check.** For a finite state graph with nonnegative integer charges, a fixed integer budget and a finite mission register, add remaining-budget counters to the state and discard unaffordable edges. Close over unreported steps before and after each symbol. Paired reachable subsets give a search for a shortest word accepted by exactly one device. This checks one budget. For a single unfiltered reachability query with finite state and additive nonnegative charges, cycles between identical complete states can be excised, so simple witnesses suffice for the Pareto frontier. Both arguments require the stated finite memory. A hidden adversary changes the quantifiers. The [finite comparison tool](compare.md) implements record comparisons under fixed budgets, including the one- and two-stage Soundings examples.
 
+**Where the linear test is complete.** Fixing a named reduced route in a [convex passage network](convex_words.md#a-network-of-sliding-passages) gives a closed convex budget profile. Every affordable route contributes one contractible component. Hence [weighted minimum readings](meter_probes.md#what-linear-prices-recover-in-a-passage-network) recover the full labelled component diagram. The [triangle challenge](meter_probes.md#a-missed-corner) shows why the number of dial readings can still be unbounded.
+
 ## Soundings
 
 Two travel counters record total horizontal and vertical movement through a chain of guided passages. Each stage of the chain has the same entrance and exit behavior. A housing hears one completion per stage. The player may choose the channel. Only the final aggregate travel limits matter.

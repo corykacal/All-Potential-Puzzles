@@ -161,6 +161,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can allowing a little motion in each opening cost arbitrarily many extra sliders? | [Two layouts with the same readings](positive_width.md) |
 | Can the hidden rail price have a prescribed range? | [Four openings suffice](rail_range.md) · [Run the inverse solver](../lab/rail_range.py) |
 | Can two travel meters share a physical mechanism at all their separate prices? | [Two compatible corners](joint_rails.md) · [Constructor](../lab/joint_rails.py) |
+| Can one dial recover the joint budget limits? | [Triangle challenge and proof](meter_probes.md) · [Adaptive experiment](../lab/meter_probes.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
