@@ -208,6 +208,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How long can two rational settings appear identical? | [The three-slider rotation](phase_puzzle.md) |
 | Can a three-dimensional maze execute any binary table? | [Eleven tilts](tilt_space.md) · [Voxel constructor](../lab/tilt_space.py) |
 | Can every occupancy use the same two permutations? | [Eight-tilt router](tilt_router.md) · [Compiler](../lab/tilt_router.py) |
+| How can a fixed puzzle admit exactly the requested number of winning routes? | [Two different mechanisms](inverse_growth.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
