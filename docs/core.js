@@ -48,7 +48,7 @@
       if (family==="relay") relayToken(result,recipe);
       else identifyPuzzle(result,recipe);
     }
-    if (mark!=="none" && globalThis.PuzzleGuides) PuzzleGuides.install(result,recipe);
+    if (globalThis.PuzzleGuides) PuzzleGuides.install(result,recipe);
     if (form) PuzzleForms.finish(result,recipe);
     const plate=PuzzleGeometry.plate(result.parts);
     if (new Set(plate.map(p=>p.name)).size!==plate.length) throw Error("Each part needs a unique name.");

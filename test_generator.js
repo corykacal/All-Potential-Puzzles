@@ -1,7 +1,7 @@
 // Run from the repository root with node test_generator.js. No filesystem output.
 "use strict";
 const assert = require("node:assert/strict");
-for (const name of ["geometry","lettering","engrave","reset","shelf","guides","labels","core","ferry","breakwater","blocks","dials","fastener","sliders","three-mf","motion","wire","relay","relay-motion","relay-token"])
+for (const name of ["geometry","lettering","engrave","reset","guides","labels","core","ferry","breakwater","blocks","dials","fastener","sliders","three-mf","motion","wire","relay","relay-motion","relay-token"])
   require("./docs/"+name+".js");
 const G=PuzzleGeometry, {engines,generate}=PuzzleLab;
 function verifyPlate(result) {

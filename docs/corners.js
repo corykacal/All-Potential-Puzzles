@@ -1,10 +1,39 @@
 // Ferry with a single vacancy: tile the tray once and move the gap by sliding.
 (() => {
   "use strict";
-  const G=PuzzleGeometry, {colors,dark,choose,random}=PuzzleLab;
+  const G=PuzzleGeometry, {colors,dark,random}=PuzzleLab;
   const labels="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const directions=["left","right","up","down"];
   const bounds=n=>({min:[6,9,14,18][n-4],max:Math.min(26,n*n-5)});
+
+  // One reusable set: 9 single squares, 8 doubles, 2 triples and a four.
+  // Place longer bars first. The remaining nine cells take the singles.
+  function standard(rand,edge) {
+    const used=new Uint8Array(36), rows=[];
+    used[0]=1;
+    function place(i,step,len) {
+      for(let j=i;j<i+step*len;j+=step) if(used[j]) return false;
+      const row=[];
+      for(let j=i;j<i+step*len;j+=step) { used[j]=1; row.push(j); }
+      rows.push(row);
+      return true;
+    }
+    // A guaranteed four-slide opening along the two outside edges.
+    if(edge) {
+      place(1,1,2); place(3,1,3); place(11,6,2); place(23,6,3);
+    }
+    const lengths=edge?[4,2,2,2,2,2,2]:[4,3,3,2,2,2,2,2,2,2,2];
+    for(const len of lengths) {
+      let placed=false;
+      for(let k=0;k<40 && !placed;k++) {
+        const vertical=rand(2), a=rand(7-len), b=rand(6);
+        placed=vertical?place(a*6+b,6,len):place(b*6+a,1,len);
+      }
+      if(!placed) return;
+    }
+    for(let i=1;i<36;i++) if(!used[i]) rows.push([i]);
+    return rows;
+  }
 
   // A guaranteed route follows the top edge and then the right edge.
   // Split these strips and the remaining square to the requested inventory.
@@ -99,7 +128,8 @@
     const budget=n===7 && count===26?960:320;
     for(let i=0;i<budget;i++) {
       if(i && i%320===0 && options.some(a=>a.route.length>=32)) break;
-      const rows=i<8?perimeter(n,count,rand):partition(n,count,rand);
+      const rows=n===6 && count===20?standard(rand,i<8):
+        i<8?perimeter(n,count,rand):partition(n,count,rand);
       if(!rows) continue;
       if(!rows.some(row=>row[1]-row[0]===n) || !rows.some(row=>row[1]-row[0]===1)) continue;
       if(rand(2)) for(const row of rows)
@@ -111,12 +141,17 @@
       const route=solve(key,n);
       if(route && route.length<=100) options.push({rows,route});
     }
+    // Keep the default board and tile count even if a seed produces too
+    // few distinct shortest paths. The seed-zero batch is checked in tests.
+    if(n===6 && count===20 && seed!==0 && scores(options).length<4)
+      options.push(...sample({side:n,count},0));
     recent={id,options};
     return options;
   }
+  const scores=pool=>[...new Set(pool.map(a=>a.route.length))].sort((a,b)=>a-b);
   function limits({side}) { return {count:bounds(side)}; }
   function distances(params,level,seed) {
-    return [...new Set(sample(params,seed).map(a=>a.route.length))].sort((a,b)=>a-b);
+    return scores(sample(params,seed));
   }
 
   function tray(n,p,floor,rim) {
@@ -143,7 +178,12 @@
   function build(params,level,seed) {
     const {side:n,count,minimum,maximum,pitch:p,gap,depth:h,floor}=params;
     const pool=sample(params,seed).filter(a=>a.route.length>=minimum && a.route.length<=maximum);
-    const {rows,route}=choose(pool,level,seed,a=>a.route.length);
+    if(!pool.length) throw Error("No solution meets these filters. Broaden the range.");
+    // Rank distinct BFS minima, so common short routes cannot dominate.
+    // Fewer than four distances under custom bounds necessarily tie.
+    const lengths=scores(pool), target=lengths[Math.round(level*(lengths.length-1)/3)];
+    const ties=pool.filter(a=>a.route.length===target);
+    const {rows,route}=ties[random(seed)(ties.length)];
     const pieces=labels.slice(0,count), cells=Array(n*n).fill(".");
     const parts=[G.part("Tray",tray(n,p,floor,h-2),dark,[0,0,(floor+h-2)/2])];
     const packing=rows.map((row,i)=>{
@@ -172,9 +212,11 @@
     }
     return {parts,layout:{form:"corners",side:n,packing,pieces,start:1,goal:2**(n*n-1)},
       path,walkthrough,startText,winText,metric:[path.length,"slides"],secondary:[count,"tiles"],
+      difficulty:{value:path.length,unit:"slides",metric:"Shortest solution"},
       rules:startText+" Slide one tile one square into the gap. Bars move along their length. A square can slide in any direction along the grid. No turning, lifting or diagonal moves. "+winText,
       diagrams:[start,grid(cells,n)],
-      print:"Print flat with the tray open side up. The single notch marks the start and three notches mark the finish. Each grid square is "+p+" mm wide. Tiles of the same length are interchangeable.",
+      print:"Print flat with the tray open side up. The single notch marks the start and three notches mark the finish. Each grid square is "+p+" mm wide. Tiles of the same length are interchangeable."+
+        (n===6 && count===20?" Reuse 9 singles, 8 doubles, 2 triples and one four-cell bar across all seeds and levels.":""),
       solution:"Start with the top-left square empty. Each move is one square.\n\n"+path.map(step=>step.join(" ")).join(", ")+".\n\n"+winText};
   }
   globalThis.PuzzleCorners={
@@ -183,7 +225,7 @@
       ["minimum","Minimum slides",2,100],["maximum","Maximum slides",2,100]],
     printFields:[["pitch","Cell width (mm)",12,30,.5],["gap","Piece gap (mm)",.2,1,.05],
       ["depth","Piece height (mm)",5,14,.5],["floor","Tray floor (mm)",1.6,4,.2]],
-    defaults:(level,size)=>({side:4+level,count:[9,14,20,26][level],minimum:2,maximum:100,
-      pitch:[14,18,level===3?26:23][size],gap:.5,depth:8,floor:2.4})
+    defaults:(level,size)=>({side:6,count:20,minimum:2,maximum:100,
+      pitch:[14,18,23][size],gap:.5,depth:8,floor:2.4})
   };
 })();

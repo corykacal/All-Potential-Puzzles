@@ -16,7 +16,9 @@
   function identify(result,recipe) {
     const {family,params,level,size,seed,mark}=recipe;
     if (mark==="none") return;
-    const title=params.assembly==="False Twin"?"FALSE TWIN":params.board==="Turn the Tide"?"TURN THE TIDE":
+    const shared=recipe.form==="lid" || family==="toggles" || result.reusable ||
+      (family==="ferry" && (recipe.form==="corners"?params.side===6 && params.count===20:recipe.form && params.kit!=="Generated"));
+    const title=params.assembly==="False Twin"?"FALSE TWIN":params.board==="Turn the Tide" && !shared?"TURN THE TIDE":
       PuzzleLab.engines[family].title.toUpperCase();
     const parts=result.parts;
     let index=0;
@@ -59,13 +61,22 @@
       lines.push("SLIDE THE GAP","1 CUT TO 3 CUTS","NO LIFT OR TURN");
     } else if (family==="ferry") {
       lines.push("LIFT KEY ONLY","SLIDE ONE CELL","REFIT KEY AT GOAL");
+    } else if (family==="comb") {
+      lines.push("BIG PEG TOP LEFT","ABC / DEF / GHI","PLAIN TO UNDERLINED","MAX 4 OFF TRAY");
+    } else if (family==="toggles") {
+      lines.push("1 CUT A / 3 CUTS B","A ON TO B ON","IN IS ON / SIX MOVES","KEEP ONE ON");
     } else if (family==="breakwater") {
       lines.push(recipe.form==="switches"?"RING AT CENTER":"PUCK AT CENTER",
         "TURN 2×2 PAIRS","KEEP AN EXIT OPEN");
-      if (params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
+      if (shared) lines.push("USE CHALLENGE PDF");
+      else if (params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
       if (!recipe.form) lines.push("LARGE PUCK IS A TEST");
     }
-    if (mark==="specs") {
+    if (mark==="specs" && shared) {
+      lines.push("P"+params.pitch+" G"+params.gap);
+    } else if (mark==="specs" && family==="comb") {
+      lines.push("SEED "+seed,"P"+params.pitch+" G"+params.gap);
+    } else if (mark==="specs") {
       lines.push("SEED "+seed,["EASY","MEDIUM","HARD","EXPERT"][level]+" / "+["S","M","L"][size],
         "P"+params.pitch+" G"+params.gap);
     }
