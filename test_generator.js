@@ -177,7 +177,10 @@ for (const family of Object.keys(engines)) {
   const id=marked.recipe.engraving;
   assert.ok(id.lines.includes("SEED 997"));
   assert.ok(id.lines.join(" ").includes("ALL POTENTIAL PUZZLES"));
-  assert.deepEqual(generate(family).recipe.engraving.lines,[engines[family].title.toUpperCase(),"ALL POTENTIAL PUZZLES"]);
+  const label=generate(family).recipe.engraving.lines;
+  assert.deepEqual(label.slice(0,2),[engines[family].title.toUpperCase(),"ALL POTENTIAL PUZZLES"]);
+  assert.ok(label.length>2);
+  if (family==="blocks") assert.ok(label.includes("4 PARTS / 4×4×2"));
   assert.ok(id.pixel>=.44);
   assert.deepEqual(plain.layout,marked.layout);
   assert.deepEqual(plain.path,marked.path);
