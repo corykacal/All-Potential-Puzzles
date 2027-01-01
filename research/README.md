@@ -279,6 +279,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which counts survive the order-four inequalities? | [Core and band](third_row.md#excluding-order-four-below-the-claimed-counts) · [Lean](../proofs/TorsionCounts.lean) |
 | Can adding roof levels isolate one finite sphere? | [Nested planar levels](roof_forests.md) · [Grid example](roof_gates.md) |
 | How can two switches change the order of one loop? | [Four settings](third_row.md#one-loop-with-four-different-orders) · [Constructor](../lab/turn_orders.py) |
+| How many switches must keep every product at order two? | [Coloring law and decision boundary](loop_panel.md) · [Compiler](../lab/loop_panel.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

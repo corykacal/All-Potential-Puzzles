@@ -254,6 +254,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How do the face counts follow from the graph reduction? | [Two colors](third_row.md#excluding-order-four-below-the-claimed-counts) leave six same-color edge incidences for eight triangles. | [Lean](../proofs/TorsionCounts.lean) <!-- claims torsion_bounds --> |
 | Can more open levels give exactly one sphere? | [Filtered forests](roof_forests.md) force a point or infinitely many spheres in each component up to homotopy. | [Geometric hypotheses](roof_forests.md#physical-scope) <!-- claims forest_basis forest_wedge --> |
 | What makes the same loop contract after three laps or four? | [Two switches](third_row.md#one-loop-with-four-different-orders) give infinite order, three, four and one. | [Group checks](../lab/test_third_row.py) <!-- claims turn_orders turn_cost --> |
+| What happens when loop tests share letters? | [Coloring law](loop_panel.md) gives the exact binary panel and a short-word test changes from decidable to undecidable. | [Tests](../lab/test_loop_panel.py) <!-- claims loop_panel loop_criterion loop_short --> |
 
 ## What can we make with changing budgets?
 
