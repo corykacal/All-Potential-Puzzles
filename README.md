@@ -2,7 +2,9 @@
 
 [![Open Puzzle Workshop. Generate, preview and print puzzles in your browser.](art/workshop.png)](https://corykacal.github.io/All-Potential-Puzzles/)
 
-**[Launch Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** to design a Ferry, Sliders, Dials, Breakwater or Interlocks puzzle. In **Basic**, choose a difficulty and size, then try a new seed. In **Expert**, change the mechanism and print clearances. Rotate the model, separate the pieces or inspect the print plate before saving **STL** or **3MF** files. Everything runs in your browser. [View the MIT-licensed source](docs).
+**[Launch Puzzle Workshop ↗](https://corykacal.github.io/All-Potential-Puzzles/)** to design, preview and print puzzles in your browser. Try the cover puzzle [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay), move the gap in [Ferry](https://corykacal.github.io/All-Potential-Puzzles/#corners), clear a lane in [Sliders](https://corykacal.github.io/All-Potential-Puzzles/#sliders), turn [Dials](https://corykacal.github.io/All-Potential-Puzzles/#dials), guide the tugboat in [Breakwater](https://corykacal.github.io/All-Potential-Puzzles/#harbor) or build a [ten-piece Interlock](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-expert).
+
+Pick a difficulty from **Easy** to **Expert**. Use **Expert controls** to change the puzzle itself and **3D print settings** to adjust fit. Check the assembled model, setup marks and print plate before saving **STL** or **3MF** files. [View the MIT-licensed source](docs).
 
 **[Download the offline Research Kit](https://github.com/corykacal/All-Potential-Puzzles/raw/refs/heads/main/downloads/Puzzle-Research-Kit.zip)** for five experiments. Extract the ZIP and open `Puzzle Research Kit.html`. Turn a graph into a two-level ball maze, find a hidden rule, switch the same pin puzzle between discs and cards, change the proportions of a sliding tray or make four faceted pieces. Save a recipe to reproduce the design, or download a kit with separate print plates, parts, instructions and a solution. [See how the engines work](maker/CONTRACT.md).
 
