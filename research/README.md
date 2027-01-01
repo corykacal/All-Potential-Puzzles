@@ -258,6 +258,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How can a player solve a priced fork puzzle? | [Eleven Bells](hand_resume.md) |
 | When does every timed path lift in two or three dimensions? | [Exit directions and the projective cone](exit_links.md) |
 | How many loose solids can follow a prescribed surface path? | [Five with arbitrary hidden endpoints](collar_lift.md) |
+| Can one rigid part track a surface path? | [One for any surface with boundary and two to four for closed surfaces](surface_min.md) |
 | When does every path lift with a continuous standard setup? | [The section theorem and a physical realization](section_links.md) |
 | How much room does a continuous family of solutions need? | [Sharp dimensions and hidden topology at fixed history](section_extension.md) |
 | How much does fixing the final pose cost for finite parameter spaces? | [A sharp one-dimensional gap](finite_lifts.md) |
