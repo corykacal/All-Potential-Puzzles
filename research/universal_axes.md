@@ -10,6 +10,8 @@ This contrast gives three results about the effort needed to realize a prescribe
 
 The first two obstructions have different hypotheses. They do not rule out a fixed number of projections realizing every finite homotopy type by other means. Large backtracking budgets for a single projection are outside the first theorem too.
 
+[Orders of full flags](universal_layers.md) improve the upper bound again to eleven in dimension two. They also attain thirteen with quadratic denominators or fifteen with linear denominators, preserving the labels and motions used for comparison below.
+
 ## One meter near minimum travel
 
 Let $Q$ be a compact finite polyhedron in ordinary three-space. Use a geometric triangulation with the two marked positions among its vertices, so the height $z$ is affine on every simplex. Take $z$ to be a nonzero linear functional on the ambient space. Orient it so the start and finish have heights $a\le b$. Allow continuous paths in $Q$ between them on $[0,1]$ with the uniform topology. Waiting, contact and reversal are legal. Use the single cap

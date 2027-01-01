@@ -6,9 +6,11 @@ from itertools import combinations, pairwise
 
 if __package__:
     from .filtration import below
+    from .universal_layers import layers
     from .incidence_limits import stabilize, static, with_grades
 else:
     from filtration import below
+    from universal_layers import layers
     from incidence_limits import stabilize, static, with_grades
 
 
@@ -77,7 +79,7 @@ class Experiment:
         return self.model.canonical(u, clearance)
 
 
-def realize(births, relations, queries, *, grouped=False, linear=False):
+def realize(births, relations, queries, *, grouped=False, linear=False, strategy=None):
     """One marked loop per generator. Grouping saves readings at finer precision."""
     births = tuple(map(tuple, births))
     relations = [(tuple(g), tuple(w)) for g, w in relations]
@@ -90,7 +92,15 @@ def realize(births, relations, queries, *, grouped=False, linear=False):
         raise ValueError('All grades must have the same number of nonnegative coordinates')
     grades = attach(births, relations, (0,)*r)
     base = sorted(grades, key=lambda s: (len(s), s))
-    board, costs, nodes = static(base, grouped=grouped, linear=linear)
+    if strategy is None:
+        board, costs, nodes = static(base, grouped=grouped, linear=linear)
+    else:
+        if grouped or linear or strategy not in ('compact', 'quadratic', 'separate'):
+            raise ValueError('Choose one comparison strategy')
+        # Without any 2-cells the low-dimensional construction already suffices.
+        full = any(len(s) == 3 for s in base)
+        board, costs, nodes = layers(base, quadratic=full and strategy == 'quadratic',
+                                     separate=full and strategy == 'separate')
     if r:
         stamps = [grades[base[s[-1]]] for s in nodes]
         board, budgets = with_grades(board.groups, stamps, all_levels, max(map(len, base)))
@@ -109,11 +119,12 @@ def realize(births, relations, queries, *, grouped=False, linear=False):
     return Experiment(len(births), grades, stable, {g: limits[g] for g in queries}, radius, paths)
 
 
-def presentation(count, relators, *, grouped=False, linear=False):
+def presentation(count, relators, *, grouped=False, linear=False, strategy=None):
     """Ungraded experiment with optional grouping of higher ranks."""
     if type(count) is not int or count < 0:
         raise ValueError('Use a nonnegative generator count')
-    return realize([()]*count, [((), w) for w in relators], [()], grouped=grouped, linear=linear)
+    return realize([()]*count, [((), w) for w in relators], [()],
+                   grouped=grouped, linear=linear, strategy=strategy)
 
 
 if __name__ == '__main__':
@@ -122,12 +133,15 @@ if __name__ == '__main__':
     parser.add_argument('--relation', nargs='+', type=int, action='append', default=[])
     parser.add_argument('--word', nargs='*', type=int, default=[])
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--strategy', choices=('compact', 'quadratic', 'separate'),
+                      help='flag orders with 11, 13 or 15 readings on two-dimensional inputs')
     mode.add_argument('--linear', action='store_true',
                       help='use incidence tests with linear denominators')
     mode.add_argument('--grouped', action='store_true',
                         help='combine incidence tests at the cost of finer travel limits')
     args = parser.parse_args()
-    kit = presentation(args.generators, args.relation, grouped=args.grouped, linear=args.linear)
+    kit = presentation(args.generators, args.relation, grouped=args.grouped, linear=args.linear,
+                       strategy=args.strategy)
     print('stages', kit.model.n, 'readings', len(kit.radius), 'error below', min(kit.radius))
     print('loop legs', len(kit.loop(args.word))-1)
     print('stages along loop', *kit.loop(args.word))

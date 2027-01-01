@@ -273,6 +273,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What can a trace certify about changing windings? | [Sample arithmetic](../proofs/RoofGates.lean) · [Rooms](roof_gates.md#finite-trace-certificates) |
 | Can the topology recover every post height? | [Integral persistence](roof_persistence.md) · [Inverse constructor](../lab/roof_persistence.py) |
 | What is the exact solution count between tower sizes? | [Integer budget theorem](tower_prior.md) · [Rational certificate](tower_prior.md#reproducible-certificate) |
+| How far do four orders on flags reduce the cost? | [Eleven travel limits](universal_layers.md) · [Constructor](../lab/universal_layers.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
