@@ -102,4 +102,10 @@ The construction preserves exactly the requested visible paths. A loop in an int
 
 Run **python -B lab/test_section_links.py** for [exact profile checks](../lab/test_section_links.py) at an interior edge, on transverse links, and on a path touching the boundary. These tests do not decide the homotopy conditions in general.
 
-The proof uses classical PL topology and elementary controls. The link criterion, the reduction to one circle and the physical composition are written arguments awaiting review. No Lean proof of this theorem, measured tolerance, player experiment or historical priority is claimed.
+## What Lean verifies
+
+[SectionLinks.lean](../proofs/SectionLinks.lean) derives purity and ridge connectivity from connectivity of the link graphs, including the whole complex when its dimension is positive. With at most two facets per ridge, `cycle_iff` classifies the top cycles modulo two. The file also checks inheritance by links and the local height formula at every positive threshold.
+
+For the quotient product, `section_map` and `both_endpoints` give a continuous section and exact timed lifts when the direction space is path connected. `section_quotient` identifies the quotient after collapsing the section. For [families with prescribed lifts](section_extension.md#sphere-directions-give-the-matching-extension), `relative_lift_iff` reduces the problem to extending directions off the boundary, assuming a compact direction space and a closed boundary.
+
+The dimension estimates, sphere extension and recognition arguments, reduction to a circle and physical realization remain outside Lean. No measured tolerance, player experiment or historical priority is claimed.

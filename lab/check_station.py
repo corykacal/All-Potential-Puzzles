@@ -13,6 +13,19 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'SectionLinks': ('monotone', 'one_more', 'concat', 'extend_star', 'outside',
+                     'forget_vertex', 'short_ridge', 'follow_link', 'ridge_connected',
+                     'ridge_rank', 'pure', 'ridge_star', 'star_sub', 'count_empty',
+                     'count_one', 'count_two', 'no_mark', 'paired', 'edge_constant',
+                     'star_constant', 'boundary_zero', 'all_cycle', 'cycle_iff', 'star_link',
+                     'ridge_link', 'thin_link', 'boundary_link', 'connected_link',
+                     'local_height', 'cont_id', 'cont_fixed', 'cont_fst', 'cont_pair',
+                     'cont_comp', 'cont_final', 'fiber_iff', 'representative', 'cont_read',
+                     'section_map', 'open_read', 'both_endpoints', 'exact_iff_joins',
+                     'quotient_map', 'same_quotient', 'pinch_iff', 'in_section',
+                     'section_kernel', 'section_quotient', 'cont_twisted', 'fold_onto',
+                     'adjusted_end', 'diagonal_endpoints', 'diagonal_section', 'finite_meet',
+                     'tube', 'family_lift', 'lift_directions', 'relative_lift_iff'),
     'FourSpurs': ('triangle_full', 'forced_triangle', 'no_edge', 'forced_vertex',
                   'sole_neighbor', 'split_mass', 'full_iff', 'two_active', 'fixed_ratio',
                   'split_unique', 'same_size', 'reverse_ratio', 'extend_ratio',
