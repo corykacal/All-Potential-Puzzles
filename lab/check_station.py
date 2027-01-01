@@ -13,6 +13,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'ShortWords': ('Group.inv_only', 'Group.inv_id', 'Group.inv_mul', 'Group.right_cancel',
+                   'Group.prefix_step', 'forced_identity', 'binary_solution', 'short_iff', 'covers',
+                   'search_correct', 'prefix_count', 'emit_short', 'all_cons', 'emit_correct', 'output_short',
+                   'output_iff', 'triples_iff', 'Group.inv_inv', 'Group.embed_mul', 'Group.embed_inv',
+                   'Group.embed_word', 'Group.trivial_comm', 'Group.toggles', 'Group.toggle_square',
+                   'Group.comm_two_iff', 'eval_append', 'run_append', 'run_inverse', 'run_embedded',
+                   'run_lift', 'equation_iff', 'reduced_laws', 'reduction_iff', 'positive_short', 'emit_map',
+                   'output_map', 'positive_sat', 'assign_values', 'compiler_iff', 'full_alphabet',
+                   'positive_reduction', 'run_hom', 'presented_reduction'),
     'TorsionCounts': ('excess', 'order_two', 'six_complete', 'ten_faces', 'seven', 'exceptional',
                       'common_apex', 'order_three', 'signed_split', 'band_bounds', 'tight_split',
                       'color_bound', 'no_small_split', 'order_four', 'overlap_count', 'binary_unique',

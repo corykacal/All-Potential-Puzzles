@@ -53,6 +53,8 @@ If $u=1$ in $G$ these equations force $z=1$ in every image. Otherwise take the g
 
 To obtain positive short words, name each inverse by a fresh letter paired with its original in a two-letter identity. To shorten a long word beginning $ab$, replace that prefix by a fresh $c$ and require $cd=1$ and $abd=1$ for fresh $d$. These changes preserve solvability exactly. This reduction uses the classical unsolvable word problem and elementary group constructions. It does not claim priority for the algebraic decision problem.
 
+[Lean](../proofs/ShortWords.lean) verifies the binary solver, the symbolic positive-triples transformation in both directions and the algebraic reduction including the two-coordinate witness. The formal witness lives in the full function group and has finite support. The theorem `presented_reduction` assumes the presentation's factorization property. The external word-problem theorem, the geometric construction and the Python letter numbering remain separate.
+
 ## Reproduction
 
 The [compiler](../lab/loop_panel.py) takes zero-based vertices. The signed word interface uses one-based generator numbers. The exact coloring search is exponential. The function for short identities implements the decidable case. The converter for triples preserves equations without deciding them.
@@ -66,4 +68,4 @@ for edges in [[(0, 1, 2)], list(combinations(range(3), 2))]:
     print(labels, kit.model.n, len(kit.radius))
 ~~~
 
-The single edge gives 1,442 stages and 13 readings. All three pairs give 2,380 stages and 14 readings. **python -B lab/test_loop_panel.py** checks the binary minimum for all 16 hypergraphs on three vertices independently by enumerating smaller panels. It checks cap changes, marked paths and first homology over the binary field for both physical constructions. It also evaluates the short-word conversion on examples in a noncommutative permutation group. These are mathematical arguments and digital model checks. Neither a Lean certification of these theorems nor physical trials are claimed.
+The single edge gives 1,442 stages and 13 readings. All three pairs give 2,380 stages and 14 readings. **python -B lab/test_loop_panel.py** checks the binary minimum for all 16 hypergraphs on three vertices independently by enumerating smaller panels. It checks cap changes, marked paths and first homology over the binary field for both physical constructions. It also evaluates the short-word conversion on examples in a noncommutative permutation group. These are mathematical arguments and digital model checks. Use **python -B lab/check_station.py** to audit the formal conclusions. The hypergraph panel theorem has a written proof. No physical trials are claimed.
