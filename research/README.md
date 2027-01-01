@@ -246,6 +246,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many readings suffice for a complex of bounded dimension? | [Five readings for every graph](incidence_limits.md) · [Constructor](../lab/incidence_limits.py) |
 | How do the minimum control ranges grow? | [Sharp values through fifteen labels](detent_width.md) · [Certificates](../lab/detent_width.py) |
 | Can a few extra clicks save arbitrarily many presses? | [Long Clasp](flat_puzzle.md) · [Solver](../lab/flat_puzzle.py) |
+| Can a single switch preserve the whole graph of open links? | [Two permanent readings in the square examples](merger_slots.md) · [Compiler](../lab/merger_slots.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

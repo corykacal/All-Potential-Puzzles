@@ -213,6 +213,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Does the reading count have to grow with the graph? | [Two subdivisions](incidence_limits.md) give a bound depending only on dimension with open tolerance. | [Incidence checks](../lab/test_incidence_limits.py) <!-- claims incidence_limits incidence_single --> |
 | When do extra positions first save ticks at minimum width? | [Thirteen labels](detent_width.md) require 111 ticks at six positions and 97 at seven. | [Certificates](../lab/test_detent_width.py) <!-- claims detent_width detent_scale --> |
 | Why can clearing two catches require 201 presses? | [Long Clasp](flat_puzzle.md) gives a scalable indexed mechanism and a sharp six-catch contact tradeoff. | [Solver checks](../lab/test_flat_puzzle.py) <!-- claims flat_puzzle flat_contacts --> |
+| Can we replace hundreds of comparisons with two fixed ones? | [One housing](merger_slots.md) handles both four-station menus at their minimum adjustable counts. | [Graph recovery](../lab/test_merger_slots.py) <!-- claims merger_slots component_slots --> |
 
 ## What can we make with changing budgets?
 
