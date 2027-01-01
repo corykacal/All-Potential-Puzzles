@@ -300,7 +300,8 @@
         (1+columns.indexOf(start))+" from the left (station "+station(start)+")"+(count?", before the first row of ports. ":". ")+
         "Fit cover 5 with its near notch lined up with the ball. The far notch marks the goal. "+
         "Align and tape the outside edges securely. "+
-        "Tilt gently and guide through the slots with a fine stylus. Keep row numbers fixed when flipping. "+
+        "Tilt gently and guide through the slots with a fine, blunt stylus. A 0.4 mm diameter leaves only 0.10 mm nominal clearance at the ends. "+
+        "Check that you can see or feel the ball settle. Keep row numbers fixed when flipping. "+
         "For forward travel, enter the port closer to that row’s back notch. Both directions are legal. "+
         "Test free motion before play. Keep loose balls away from children.",
       solution:!path ? "This task is unreachable. Check disconnected stations and required rows." :

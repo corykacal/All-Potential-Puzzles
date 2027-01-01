@@ -60,6 +60,12 @@
       </div>
       <div id="fields"></div>
       <details id="adjust"><summary>More settings</summary><div id="extra"></div></details>
+      <div id="ringDemo" hidden>
+        <strong>One board, two puzzles</strong>
+        <div class="pair"><button id="oneRing">One ring</button><button id="twoRings">Two rings</button></div>
+        <p>Use a 6 mm ball. Keep four layers and swap only the port sheet to change the best route.</p>
+        <button class="plain" id="ports" hidden>Save just this port sheet · STL</button>
+      </div>
       <details id="blueprint" hidden>
         <summary>Build from a graph</summary>
         <label for="graph">Reversible connections · JSON</label>
@@ -95,6 +101,7 @@
 <script src="facets.js"></script>
 <script src="ghost.js"></script>
 <script src="channel.js"></script>
+<script src="rings.js"></script>
 <script src="pack.js"></script>
 <script src="session.js"></script>
 <script src="kit.js"></script>

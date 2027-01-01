@@ -77,6 +77,11 @@ summary{padding:13px 0;color:var(--teal)}
 #blueprint textarea{width:100%;resize:vertical;min-height:112px;max-height:340px;font:13px/1.45 var(--mono);border-radius:7px;border:1px solid #bdc9c1;background:#f7faf4;color:var(--ink);padding:8px}
 #blueprint .row{margin:6px 0 14px}
 #blueprint[open] summary{font-weight:700}
+#ringDemo{border-top:1px solid var(--line);padding:12px 0 10px;font-size:13px}
+#ringDemo .pair{margin:8px 0}
+#ringDemo p{font-size:13px;color:var(--soft)}
+#ringDemo .pair button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:#def1e8}
+#ports{margin-top:4px;text-decoration:underline}
 .export{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}
 #bed{font-size:14px}
 #packing{margin:11px 0;color:var(--soft)}

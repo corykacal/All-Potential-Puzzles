@@ -19,6 +19,10 @@
   const pick=(node,value)=>{for(const btn of node.querySelectorAll("button"))
     btn.setAttribute("aria-pressed",String((btn.dataset.id||btn.dataset.mode)===value));};
   const currentBed=()=>Number($("bed").value);
+  const twins=[["oneRing",[6]],["twoRings",[3,3]]];
+  const twinInput=sizes=>({...K.initial("channel"),params:{ball:"6",objective:"Every row"},graph:RingGraph(sizes)});
+  const twinGraphs=twins.map(([,sizes])=>JSON.stringify(RingGraph(sizes).edges));
+  let ringIndex=-1;
   let spec, result, plates=[], mode="built", canExport=false;
   const settings=new Map();
   const family=id=>id==="cards"?"dials":id;
@@ -51,6 +55,7 @@
     $("seed").value=spec.seed;
     const fixed=spec.params.profile==="Research 57";
     $("blueprint").hidden=spec.family!=="channel";
+    $("ringDemo").hidden=spec.family!=="channel";
     $("blueprint").querySelector("summary").textContent=spec.graph?"Edit custom graph":"Build from a graph";
     $("level").parentElement.parentElement.hidden=!!spec.graph;
     $("seed").parentElement.parentElement.hidden=!!spec.graph;
@@ -95,8 +100,15 @@
     $("number").textContent="Experiment "+String(i+1).padStart(2,"0");
     $("title").textContent=title; $("intro").textContent=intro;
     $("medium").hidden=id!=="dials";
+    ringIndex=-1;
     if(id==="channel"){
       const {vertices,start,goal,edges}=r.layout.graph;
+      if(r.recipe.graph && r.layout.ball===6 && start==="Start" && goal==="Goal" &&
+        JSON.stringify(vertices)===JSON.stringify(RingGraph([6]).vertices) && edges.every(e=>e.label===e.reverse)){
+        ringIndex=twinGraphs.indexOf(JSON.stringify(edges.map(e=>[e.from,e.to,e.label])));
+      }
+      twins.forEach(([btn],i)=>$(btn).setAttribute("aria-pressed",String(ringIndex===i)));
+      $("ports").hidden=ringIndex<0;
       const rows=edges.map(({from,to,label,reverse},i)=>{
         const row=[from,to];
         if(label!=="R"+(i+1) || reverse!==label)row.push(label);
@@ -185,6 +197,7 @@
   };
   $("reset").onclick=()=>change(K.initial(spec.family));
   $("automatic").onclick=()=>change(K.initial("channel"));
+  twins.forEach(([btn,sizes])=>$(btn).onclick=()=>change(twinInput(sizes)));
   $("applyGraph").onclick=()=>{
     try {
       const graph=JSON.parse($("graph").value);
@@ -211,11 +224,15 @@
   function download(data,ext,type) {
     const a=document.createElement("a");
     const url=URL.createObjectURL(new Blob([data],{type}));
-    a.href=url; a.download=result.recipe.family+"-"+result.recipe.seed+ext;
+    const name=ringIndex>=0?"channel-"+(ringIndex===0?"one-ring":"two-rings"):result.recipe.family+"-"+result.recipe.seed;
+    a.href=url; a.download=name+ext;
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),3000);
   }
   $("save").onclick=()=>download(K.serialize(result,currentBed()),".json","application/json");
+  $("ports").onclick=()=>{
+    if(ringIndex>=0)download(G.stl([result.parts[2]]),"-ports-mm.stl","model/stl");
+  };
   $("download").onclick=()=>{
     if(!canExport)return;
     try{
