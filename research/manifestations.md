@@ -244,9 +244,9 @@ No entry is marked as a tested physical prototype. Proofs, exhaustive enumeratio
 
 | # | Algorithm or puzzle | Status | What the player or designer does | Sources |
 |---:|---|---|---|---|
-| 151 | **Corner Run** | Workshop | Move the single vacant cell from one corner to the opposite corner by sliding a tiling. | [corners.js](../docs/corners.js) |
-| 152 | **Freight Ferry** | Workshop | Lift the smooth cargo key and slide the ribbed containers to move it to the other berth. | [cargo.js](../docs/cargo.js) |
-| 153 | **Gate** | Workshop | Slide Ferry pieces so the tall key can return at the goal and a fitted lid will close. | [gates.js](../docs/gates.js) |
-| 154 | **Harbor Breakwater** | Workshop | Turn lighthouse pairs while keeping the tugboat a route from the center to an edge. | [harbor.js](../docs/harbor.js) |
-| 155 | **Rail Switchboard** | Workshop | Rotate switches while preserving an open path of joins. This differs from the hidden operation problem named Switchboard. | [switches.js](../docs/switches.js) |
-| 156 | **Canopy** | Workshop | Maintain the escape route and match the posts to a perforated lid. | [gates.js](../docs/gates.js) · [forms.js](../docs/forms.js) |
+| 151 | **Corner gap** | Workshop | Move the single vacant cell from one corner to the opposite corner by sliding a tiling. | [corners.js](../docs/corners.js) |
+| 152 | **Grips** | Workshop | Lift the smooth key and slide the ribbed pieces to make room at the goal. | [grips.js](../docs/grips.js) |
+| 153 | **Key lid** | Workshop | Slide Ferry pieces so the tall key can return at the goal and a fitted lid will close. | [gates.js](../docs/gates.js) |
+| 154 | **Posts** | Workshop | Turn pairs to match the pattern while keeping the puck a route to an edge. | [Breakwater](../docs/breakwater.js) |
+| 155 | **Rails** | Workshop | Rotate pairs of rails while preserving an open path of joins. This differs from the hidden operation problem named Switchboard. | [switches.js](../docs/switches.js) |
+| 156 | **Post lid** | Workshop | Maintain the escape route and match the posts to a perforated lid. | [gates.js](../docs/gates.js) · [forms.js](../docs/forms.js) |
