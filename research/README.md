@@ -92,6 +92,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one mechanism preserve every price and give each route its own solution space? | [Universal realization](universal_realization.md) · [Weighted checks](../lab/test_universal_realization.py) · [Rolling die](rolling_mission.md) |
 | Can movable pegs and a cord encode solution spaces? | [Six-peg winding missions](rope_station.md) · [Word and geometry checks](../lab/test_rope_station.py) |
 | When does a junction split a solution? | [Reading a dial](interface_prior.md) · [Record theorem](../proofs/Docking.lean) · [Memory theorem](../proofs/StationMemory.lean) |
+| When do two individually minimal stages fail together? | [The Seventh Junction](memory_cuts.md) · [Exhaustive check](../lab/test_memory_cuts.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
