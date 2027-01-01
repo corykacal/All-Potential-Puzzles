@@ -2,18 +2,32 @@
 // replace patches of the top skin with corrugated, inset container roofs.
 (() => {
   "use strict";
-  const rise=1.6;
+  const G=PuzzleGeometry, rise=1.6;
 
-  // Cover each polyomino with large rectangular hatches. The masks can
-  // exceed 32 bits, and rows in the puzzle run opposite to print Y.
-  function hatches(mask,n) {
-    const cells=new Set();
-    let left=n, bottom=n;
-    for (let i=0;i<n*n;i++) if (Math.floor(mask/2**i)%2) {
-      const x=i%n, y=n-1-Math.floor(i/n);
-      cells.add(x+y*n);
-      left=Math.min(left,x); bottom=Math.min(bottom,y);
+  // Standardize the print orientation before choosing the hatches. A
+  // mirrored L needs to turn over during setup, retaining the same ribs.
+  function orient(mask,n) {
+    // Undo the assembly turn, then the flip. The mask can exceed 32 bits.
+    let points=G.range(n*n).filter(i=>Math.floor(mask/2**i)%2)
+      .map(i=>[i%n,n-1-Math.floor(i/n)]);
+    let best;
+    for (let turn=0;turn<4;turn++) {
+      for (const invert of [false,true]) {
+        const xy=points.map(([x,y])=>[x,invert?-y:y]);
+        const left=Math.min(...xy.map(q=>q[0])), bottom=Math.min(...xy.map(q=>q[1]));
+        const ids=xy.map(([x,y])=>x-left+n*(y-bottom)).sort((a,b)=>a-b);
+        const code=ids.reduce((sum,i)=>sum+2**i,0);
+        if (!best || code<best.code || code===best.code && best.invert && !invert)
+          best={ids,code,rotate:turn*Math.PI/2,invert};
+      }
+      points=points.map(([x,y])=>[y,-x]);
     }
+    return best;
+  }
+
+  // Cover each polyomino with large rectangular hatches.
+  function hatches(ids,n) {
+    const cells=new Set(ids);
     const result=[];
     while (cells.size) {
       let best,area=0;
@@ -30,7 +44,7 @@
       }
       const {x,y,w,h}=best;
       for (let a=0;a<w;a++) for (let b=0;b<h;b++) cells.delete(x+a+n*(y+b));
-      result.push({x:x-left,y:y-bottom,w,h});
+      result.push(best);
     }
     return result;
   }
@@ -104,7 +118,10 @@
     const meshes=new Map(), poses=new Map();
     packing.forEach((mask,i)=>{
       const part=result.parts.find(p=>p.name===pieces[i+1]);
-      meshes.set(part.name,gripMesh(part,hatches(mask,side),pitch,gap));
+      const {ids,rotate,invert}=orient(mask,side);
+      const cells=ids.map(j=>[j%side,Math.floor(j/side),0]);
+      const body=G.part(part.name,G.blocks(cells,pitch,gap,part.size[2]),part.color,part.center);
+      meshes.set(part.name,{...gripMesh(body,hatches(ids,side),pitch,gap),rotate,invert});
     });
     function fit(part) {
       if (!meshes.has(part.name)) return part;
@@ -116,7 +133,7 @@
     }
     result.parts=result.parts.map(fit);
     for (const frame of result.walkthrough) frame.parts=frame.parts.map(fit);
-    result.print+=" Print the sliders flat side down. Their ribbed grips rise 1.6 mm above the bodies. Lift the smooth key clear of the ribs before carrying it across the tray.";
+    result.print+=" Print the sliders flat side down. The ribs rise 1.6 mm and can face down during setup. Lift the smooth key clear of the ribs before carrying it across the tray.";
   }
 
   globalThis.PuzzleGrips={build};

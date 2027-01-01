@@ -61,9 +61,10 @@ function inventory(result) {
   return parts;
 }
 
-function shape(cells,n) {
+function shape(cells,n,canFlip=false) {
   let points=cells.map(i=>[i%n,Math.floor(i/n)]);
-  return G.range(4).map(()=>{
+  return G.range(canFlip?8:4).map(i=>{
+    if (i===4) points=points.map(([x,y])=>[x,-y]);
     const left=Math.min(...points.map(p=>p[0])), top=Math.min(...points.map(p=>p[1]));
     const key=points.map(([x,y])=>[x-left,y-top].join(",")).sort().join(" ");
     points=points.map(([x,y])=>[-y,x]);
@@ -71,12 +72,12 @@ function shape(cells,n) {
   }).sort()[0];
 }
 const positions=groups=>groups.map(g=>g.slice().sort((a,b)=>a-b).join(",")).sort();
-function footprint(part,p,gap) {
+function footprint(part,p,gap,canFlip=false) {
   const [w,h]=part.size.map(d=>Math.round((d+gap)/p));
   assert.ok(near(w*p-gap,part.size[0]) && near(h*p-gap,part.size[1]));
   const base=plane(part,0);
   return shape(G.range(w*h).filter(i=>covered(base,[(i%w+.5)*p-gap/2,
-    (h-.5-Math.floor(i/w))*p-gap/2])),w);
+    (h-.5-Math.floor(i/w))*p-gap/2])),w,canFlip);
 }
 
 // The challenge sheet supplies placement. Read its accessible grids without
@@ -191,7 +192,8 @@ function roles(parts,{recipe:{family,form,params,guide,checker:recipeChecker},la
     }
     parts.push(center);
   }
-  assert.deepEqual(parts.map(a=>footprint(a,p,gap)).sort(),targets.map(g=>shape(g,n)).sort());
+  const canFlip=form==="grips";
+  assert.deepEqual(parts.map(a=>footprint(a,p,gap,canFlip)).sort(),targets.map(g=>shape(g,n,canFlip)).sort());
   return lid;
 }
 
@@ -261,7 +263,12 @@ function replay(r,n,p) {
     assert.equal(new Set(expected.flat()).size,expected.flat().length);
     const actual=[];
     for (const piece of parts.slice(1)) {
-      const body=G.assemble(piece), base=plane(body,r.recipe.params.floor??2.4);
+      const body=G.assemble(piece), floor=r.recipe.params.floor??2.4;
+      // A flipped slider rests on its ribs. Sample its full, flat side
+      // above the grooves and also check that its ribs meet the floor.
+      const flipped=r.recipe.form==="grips" && piece.invert && piece!==parts[1];
+      if (flipped) assert.ok(near(G.bounds(body.v).lo[2],floor));
+      const base=plane(body,flipped?floor+piece.size[2]:floor);
       if (!base.length) continue;
       actual.push(G.range(n*n).filter(i=>covered(base,[(i%n+.5-n/2)*p,(n/2-.5-Math.floor(i/n))*p])));
     }
