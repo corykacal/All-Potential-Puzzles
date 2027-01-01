@@ -13,6 +13,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FifthPatch': ('overlap', 'forced_counts', 'fits', 'among_six', 'complete_six', 'confined', 'isolated',
+                   'private_third', 'radial', 'cone_closed', 'no_cone', 'disjoint_join', 'common_apex',
+                   'incidence_face', 'no_fourfold'),
     'UniversalPanel': ('Hom.inv', 'Hom.pow', 'Hom.word', 'word_append', 'Hom.power_iff', 'Hom.order_iff',
                        'restrict_natural', 'global_tuple', 'Copies.identity', 'Copies.multiply',
                        'Copies.natural', 'Copies.injective', 'Copies.power_iff', 'Copies.order_iff',
