@@ -71,6 +71,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Can two games agree in every integral homology group and map? | [Three exits](fork_twins.md) forces a common fixed label. Even with permutation readings the minimum can differ. | [Integer inverse check](../lab/test_fork_twins.py) <!-- claims fork_twins fork_integral --> |
 | Does another plane separate the starting stages? | [Through eight stages](fork_bound.md#can-a-different-plane-keep-the-minima-apart), every order with an interval-preserving plane admits such a layout. | [Census](../lab/test_planar_minima.py) <!-- claims planar_minima --> |
 | What does the algebra forget? | [Two readings](fork_square.md) gives identical augmented free group diagrams with different minimum travel limits. | [Check substitutions](../lab/test_fork_square.py) <!-- claims fork_square fork_word --> |
+| Does the small-order pattern persist? | [Fifteen settings](forced_minima.md) force six extra arrows on every interval-preserving plane. Three limits still suffice. | [Enumeration](../lab/test_forced_minima.py) <!-- claims forced_minima forced_game --> |
 
 ## What can we make with changing budgets?
 

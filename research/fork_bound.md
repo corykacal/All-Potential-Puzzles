@@ -94,6 +94,8 @@ The [order search](../lab/test_planar_minima.py) tests whether some interval-pre
 
 Run `python -B lab/test_planar_minima.py --full --eight`. Every order can be labelled along a linear extension. The census includes smaller orders too. Thus the three-limit bound applies through eight stages whenever the pointed bound is at most two. For empty stages restrict a plane to the nonempty stages, apply the result on that smaller order, then restore the empty prefix. The census alone gives no bound beyond eight.
 
+The [fifteen-setting counterexample](forced_minima.md) shows the pattern in this table eventually breaks. It still admits three limits by a different construction.
+
 ## What Lean checks
 
 [ForkBound.lean](../proofs/ForkBound.lean) proves the extra-coordinate construction given bounded root ranks and the consecutive condition. It derives the condition for a planar layout with incomparable roots, verifies both composition cases, extends the original maps and proves simplicial preservation. The [dependency checker](../lab/check_station.py) audits eleven named conclusions. The empty prefix, the census, and the passage to paid continuous motion remain separate.
