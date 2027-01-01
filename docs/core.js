@@ -22,8 +22,8 @@
   }
   const colors=["#eeaa3d","#528fb5","#2a9b8c","#dd7152","#8678b7","#82b268","#3b6c91","#cf758c"];
   const dark="#394e61";
-  function generate(family,level=1,size=1,seed=42,overrides={},mark=globalThis.identifyPuzzle?"name":"none") {
-    const engine=engines[family];
+  function generate(family,level=1,size=1,seed=42,overrides={},mark=globalThis.identifyPuzzle?"name":"none",form) {
+    const engine=form?PuzzleForms.engine(family,form):engines[family];
     if (!engine || ![0,1,2,3].includes(level) || ![0,1,2].includes(size) ||
         !Number.isInteger(seed) || seed<0 || seed>999999) throw Error("Check the family, difficulty, size and seed (0–999999).");
     const defaults=engine.defaults(level,size);
@@ -41,10 +41,15 @@
     if (!["name","specs","none"].includes(mark)) throw Error("Unknown engraving setting.");
     const result=engine.build(params,level,seed);
     const recipe={version:1,family,level,size,seed,params,layout:result.layout,units:"mm",mark};
+    if (form) {recipe.form=form; PuzzleForms.prepare(result,recipe);}
     // The standalone maker tools load only the track solver and bare spindle.
     if (family==="dials" && globalThis.fitSpindle) fitSpindle(result,recipe);
-    if (mark!=="none") identifyPuzzle(result,recipe);
+    if (mark!=="none") {
+      if (family==="relay") relayToken(result,recipe);
+      else identifyPuzzle(result,recipe);
+    }
     if (mark!=="none" && globalThis.PuzzleGuides) PuzzleGuides.install(result,recipe);
+    if (form) PuzzleForms.finish(result,recipe);
     const plate=PuzzleGeometry.plate(result.parts);
     if (new Set(plate.map(p=>p.name)).size!==plate.length) throw Error("Each part needs a unique name.");
     const extent=PuzzleGeometry.bounds(plate.flatMap(p=>p.v)).size;
