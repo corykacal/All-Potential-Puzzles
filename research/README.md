@@ -64,6 +64,8 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one rigid selector enforce a list of any length? | [Crossed arms](face_selector.md) |
 | Can all distances stay fixed while the number of shortest solutions changes? | [Sharp multiplicity theorem](face_census.md) · [Independent census](../lab/test_face_census.py) |
 | Which parts of the face puzzle theorem are already in the literature? | [Prior results and distinctions](face_prior.md) |
+| Can any finite family of forbidden groups be built from moving contacts? | [Face construction](face_lift.md) · [Compiler](../lab/face_lift.py) |
+| Why must some hidden controls move while visible ones pause? | [Auxiliary sliders](face_fibers.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
