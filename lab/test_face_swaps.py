@@ -95,11 +95,10 @@ def predicted(faces, a, b, words, routes):
             for group in components(seams, neighbors)}
 
 
-def audit(faces, start=None, goal=None):
+def audited_pairs(faces, start=None, goal=None):
     vertices = [v for v in faces if v.bit_count() == 1]
     graph = {u: [v for v in vertices if u != v and u | v in faces] for u in vertices}
     moves = {s: [s ^ u for u in vertices if s ^ u in faces] for s in faces}
-    pairs = unreachable = paths = groups = 0
     starts = [start] if start is not None else sorted(faces)
     for i, a in enumerate(starts):
         visible = shortest(moves, [a])
@@ -110,28 +109,57 @@ def audit(faces, start=None, goal=None):
             expected = predicted(faces, a, b, words, routes)
             if actual != expected:
                 raise AssertionError((faces, a, b, actual, expected))
-            pairs += 1
-            unreachable += not words
-            paths += len(words)
-            groups += len(actual)
-    return pairs, unreachable, paths, groups
+            yield actual
+
+
+def sizes(faces):
+    groups, = audited_pairs(faces, 7, 56)
+    return sorted(map(len, groups))
 
 
 def census(n):
-    totals = [0, 0, 0, 0, 0]
+    cases = pairs = unreachable = paths = groups = 0
     for faces in complexes(n):
-        for i, value in enumerate((1, *audit(faces))):
-            totals[i] += value
-    return tuple(totals)
+        cases += 1
+        for components_found in audited_pairs(faces):
+            pairs += 1
+            unreachable += not components_found
+            paths += sum(map(len, components_found))
+            groups += len(components_found)
+    return cases, pairs, unreachable, paths, groups
+
+
+OPEN = frozenset(range(1, 64))
+BRIDGE = frozenset(f for f in OPEN if f <= 7 or not f & 7 or f.bit_count() == 2)
 
 
 class SwapTests(unittest.TestCase):
     def test_exchange(self):
-        opened = set(range(1, 64))
-        shell = opened - {63}
-        bridge = {f for f in opened if f <= 7 or not f & 7 or f.bit_count() == 2}
-        for board, count, classes in ((bridge, 36, 9), (shell, 648, 1), (opened, 684, 1)):
-            self.assertEqual(audit(board, 7, 56), (1, 0, count, classes))
+        self.assertEqual(sizes(BRIDGE), [4] * 9)
+        self.assertEqual(sizes(OPEN - {63}), [648])
+        self.assertEqual(sizes(OPEN), [684])
+
+    def test_equal_counts_distinct_components(self):
+        # Add triples 124,134,234 versus 124,125,126. Both give 48 words.
+        self.assertEqual(sizes(BRIDGE | {11, 13, 14}), [4] * 6 + [24])
+        self.assertEqual(sizes(BRIDGE | {11, 19, 35}), [4] * 3 + [12] * 3)
+
+    def test_all_spanning_tree_subsets(self):
+        # One tree of eight links on the nine crossing pairs. No mixed
+        # four-face is allowed, so each path passes through its exact pair.
+        old, new = (1, 2, 4), (8, 16, 32)
+        tree = [b | edge for b in new for edge in (3, 6)] + [25, 49]
+        for k in range(9):
+            for triples in combinations(tree, k):
+                actual = sizes(BRIDGE.union(triples))
+                self.assertEqual(len(actual), 9 - k)
+                count = 0
+                for a in old:
+                    for b in new:
+                        r = sum(a | b | x in triples for x in old)
+                        s = sum(a | b | y in triples for y in new)
+                        count += (2 + r) * (2 + s)
+                self.assertEqual(sum(actual), count)
 
     def test_two_interior_routes(self):
         # A=123, B=456. Through 7-8 the end choices split 2 by 2.
@@ -141,11 +169,23 @@ class SwapTests(unittest.TestCase):
                   (4,5,8), (6,8), (4,9), (5,9), (6,9)]
         board = {sum(1 << (i-1) for i in s) for face in facets
                  for k in range(1, len(face)+1) for s in combinations(face, k)}
-        self.assertEqual(audit(board, 7, 56), (1, 0, 112, 10))
+        found = sizes(board)
+        self.assertEqual((sum(found), len(found)), (112, 10))
 
     def test_labeled(self):
+        # complexes, pairs (including equal), unreachable, words, components
+        expected = {
+            1: (1, 1, 0, 1, 1),
+            2: (2, 9, 1, 8, 8),
+            3: (9, 130, 12, 136, 121),
+            4: (114, 4901, 187, 7647, 5121),
+            5: (6894, 964386, 5740, 2808171, 1109516),
+        }
         for n in range(1, 6 if FULL else 5):
-            print(n, *census(n), flush=True)
+            result = census(n)
+            self.assertEqual(result, expected[n], n)
+            if FULL:
+                print(n, *result, flush=True)
 
 
 FULL = False

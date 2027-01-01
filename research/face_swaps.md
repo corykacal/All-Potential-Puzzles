@@ -36,4 +36,8 @@ The term *strategy* here does not capture human insight, legal detours longer th
 
 ## Independent test
 
+For two equal-count variants start in Bridge. In the first allow just the additional triples 124, 134 and 234. In the second allow 124, 125 and 126. Both now have 26 states and 48 shortest words. In the first the three new edges of the small graph form a triangle, giving classes of sizes 24, 4, 4, 4, 4, 4, 4. In the second the edges are disjoint, giving sizes 12, 12, 12, 4, 4, 4. More generally allow the triples for any subset of a spanning tree on the nine labels. Each added tree edge reduces the number of strategies by exactly one. This realizes every value from one to nine.
+
+The swap interpretation has a continuous precedent. [Fajstrup's square moves](https://doi.org/10.1016/j.aam.2005.02.003) compare directed paths on cubical complexes. For direct transfers, reverse the decreasing coordinates. Here a legal adjacent swap sweeps a filled square. Dropping the direction constraint can lose this information. For instance allow a seventh control to accompany every legal Bridge state and to be on by itself. The resulting cone is contractible. No shortest six-flip word can use the extra control, so the nine strategies survive.
+
 Run `python -B lab/test_face_swaps.py --full`. The [checker](../lab/test_face_swaps.py) explicitly swaps letters of independently enumerated shortest words. It compares the entire partition into classes. On all 6,894 labeled five-vertex boards this covered 964,386 unordered endpoint pairs, of which 5,740 were unreachable. It checked 2,808,171 shortest words in 1,109,516 classes. A separate nine-vertex example has two interior routes, 112 words and ten classes.
