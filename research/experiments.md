@@ -240,6 +240,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can a correct one-loop finish be unreachable? | [One Necklace](weave_puzzle.md) gives a ten-move challenge and a blocked twin. | [Checks](../lab/test_weave_puzzle.py) <!-- claims weave_puzzle weave_price weave_hard --> |
 | Can two additive comparisons produce torsion? | [The two-row theorem](two_rows.md) classifies the spaces and gives compatible integral cycle bases. | [Tests](../lab/test_two_rows.py) <!-- claims two_rows two_betti --> |
 | Can a single height reading realize the twelve-torus? | [One meter](universal_axes.md) works where six additive tests fail, and 13 readings suffice in dimension two. | [Tests](../lab/test_universal_axes.py) <!-- claims height_fibers cup_rows aspherical_rows grouped_rows --> |
+| Can we save comparisons while increasing travel tolerance? | [A 17-reading construction](universal_axes.md#seventeen-readings-with-linear-denominators) attains 1/179 on the marked example. | [Checks](../lab/test_universal_axes.py) <!-- claims linear_rows row_precision --> |
 
 ## What can we make with changing budgets?
 

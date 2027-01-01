@@ -4,10 +4,10 @@ from itertools import combinations, pairwise, permutations, product
 import unittest
 
 if __package__:
-    from .incidence_limits import Solid, faces, grouped_rows, limits, stabilize, static
+    from .incidence_limits import Solid, faces, grouped_rows, limits, linear_rows, stabilize, static
     from .loop_space import presentation, realize
 else:
-    from incidence_limits import Solid, faces, grouped_rows, limits, stabilize, static
+    from incidence_limits import Solid, faces, grouped_rows, limits, linear_rows, stabilize, static
     from loop_space import presentation, realize
 
 
@@ -202,9 +202,50 @@ class AxisChecks(unittest.TestCase):
                 self.assertEqual(len(adjusted[()]), 1+len(rows))
                 self.assertGreater(min(radius), 0)
 
+    def test_shared_row_margin(self):
+        for width in range(1, 6):
+            for m in range(2, 16):
+                scores = [0]
+                for _ in range(m-1):
+                    scores.append(width*scores[-1]+1)
+                scores.reverse()
+                den = width*scores[0]
+                self.assertEqual(den, sum(width**i for i in range(1, m)))
+                for i, score in enumerate(scores):
+                    cap = 2*den+1
+                    low = den-width*score
+                    self.assertEqual(cap-2*(low+width*score), 1)
+                    if i:
+                        self.assertEqual(2*(low+scores[i-1])-cap, 1)
+                    for j, upper in enumerate(scores):
+                        self.assertEqual(2*(low+upper) < cap, j >= i)
+
+    def test_four_orders(self):
+        # Complete three-partite complexes include every permitted color pattern.
+        for sizes in [(1, 1, 1), (1, 2, 4), (3, 3, 3)]:
+            colors = [[i+3*j for j in range(n)] for i, n in enumerate(sizes)]
+            facets = list(product(*colors))
+            labels = sorted(faces(facets))
+            by_vertex = {x: i for i, cls in enumerate(colors) for x in cls}
+            rows = linear_rows(labels, by_vertex)
+            self.assertEqual(len(rows), 16)
+            for i, j in combinations(range(len(labels)), 2):
+                a, b = set(labels[i]), set(labels[j])
+                self.assertEqual(all(row.get(i, 0)+row.get(j, 0) <= 1 for row in rows),
+                                 a < b or b < a)
+            lookup = {s: i for i, s in enumerate(labels)}
+            for t in facets:
+                for v in permutations(t):
+                    chain = [lookup[tuple(sorted(v[:k]))] for k in range(1, 4)]
+                    self.assertTrue(all(sum(row.get(i, 0) for i in chain) <= 1 for row in rows))
+        with self.assertRaises(ValueError):
+            static([(0, 1)], grouped=True, linear=True)
+
     def test_grouped_commutator(self):
         word = (1, 2, -1, -2)
         plain, grouped = (presentation(2, [word], grouped=g) for g in (False, True))
+        linear = presentation(2, [word], linear=True)
+        self.assertEqual(linear.paths, plain.paths)
         self.assertEqual(grouped.grades, plain.grades)
         self.assertEqual(grouped.paths, plain.paths)
         self.assertEqual([sum(len(s) == i for s in grouped.grades) for i in (1, 2, 3)],
@@ -212,6 +253,7 @@ class AxisChecks(unittest.TestCase):
         self.assertEqual(grouped.loop(word), plain.loop(word))
         self.assertEqual(len(grouped.loop(word))-1, 48)
         for kit, count, den, cells, height in ((plain, 19, 436, 41472, 25920),
+                                             (linear, 17, 179, 37064, 23328),
                                                (grouped, 13, 2**57-3, 32400, 18144)):
             self.assertEqual(kit.model.n, 648)
             self.assertEqual(kit.caps[()][0], 2523311)

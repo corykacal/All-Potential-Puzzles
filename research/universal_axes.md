@@ -153,6 +153,7 @@ For two generators with defining word $aba^{-1}b^{-1}$, the presentation complex
 | Comparison | Stable readings | Total height | Cells | Smallest travel margin |
 | --- | ---: | ---: | ---: | ---: |
 | Separate rank pairs, default | 19 | 25,920 | 41,472 | $1/436$ |
+| Four orders, linear | 17 | 23,328 | 37,064 | $1/179$ |
 | Group all higher ranks | 13 | 18,144 | 32,400 | $1/144115188075855869$ |
 
 The largest palette consists of the 54 edges. For its group of width two, $L_0=2^{55}-1$ gives $D=2^{57}-3$. The ungrouped default uses a different code with denominator $4(18+54+36)+4=436$. Thus grouping preserves the loop question but can cost substantial measurement precision. The number of cells is a count of the construction, with no minimality claim.
@@ -168,6 +169,43 @@ $$
 Their sum over the two-element field is a cycle since every edge occurs twice. The cochain that is one on $25,26,34,36,45$ and zero elsewhere is a cocycle. Its square evaluates to one on triangle $345$ and zero on the other nine. Thus the square survives in cohomology. This is the six-vertex real projective plane. The triangles form a connected closed surface with each vertex link a five-cycle and Euler characteristic $6-15+10=1$.
 
 The two subdivisions give 181 stage labels. With group width two there are twelve rows plus the control reading. The largest palette is the fifteen original edges. Its width-two row uses $L_0=65535$ and $D=262141$. The direct integer prescription therefore tolerates any error strictly below $1/262141$ on each actual travel limit. This is a mathematical margin that could demand very fine measurement.
+
+## Seventeen readings with linear denominators
+
+For $h=3$ there is a useful middle option. Write $N$ for the number of nonempty faces in the original complex. Use the width-one tests above for ranks 1 against 3 and 2 against 3. This takes twelve rows and also rejects repetitions of any rank. For ranks 1 against 2, four more rows suffice, giving **seventeen travel readings** with denominators at most $2N+3$. The travel margin is therefore at least $1/(2N+3)$.
+
+A singleton must be separated from every edge not containing it. This is a restricted version of [suitable permutations](https://arxiv.org/abs/1603.02807) since the edge always has two different colors. Write $a,b,c$ for the three colors and list these orders from low to high.
+
+| Color order | Labels inside each color |
+|---|---|
+| $abc$ | increasing |
+| $cba$ | increasing |
+| $bca$ | decreasing |
+| $acb$ | decreasing |
+
+In each order give the lowest color score zero throughout. Enumerate the other two colors consecutively starting at **zero**, ending at $L$. Let $x$ be the singleton score and $y$ the maximum of the two edge scores. Charge $L+1+x$ and $L-y$ respectively with denominator $2L+1$. Rank-three charges vanish here. The pair passes exactly if $x\le y$.
+
+Inclusion always passes. If the singleton's color is absent, some order puts that color highest, above both endpoints. Otherwise take the direction in which the singleton beats the edge's different label of its own color. The two orders using that direction reverse the color order, so one puts the singleton's color above the other endpoint as well. Even if the winning color is middle, the singleton beats another label in that color, hence scores strictly above zero. All valid chains pass since at most two of their members pay on these rows.
+
+Run **python -B lab/loop_space.py 2 --linear --relation 1 2 -1 -2 --word 1 2 -1 -2**. The option uses separate width-one tests in other dimensions. On the same commutator the new construction improves both count and margin over the default. It preserves every stage label and all marked walks.
+
+## A sharp precision cost for one shared comparison
+
+Does the exponential precision loss in a grouped row just come from choosing integer scores? For one particular job the loss is unavoidable, even with arbitrary real charges and different codes on different ranks.
+
+Fix $m\ge2$ ordered labels and $b\ge1$ higher ranks. One row has lower charges $w_i\in[0,1]$ and nonnegative charges $u_{j,i}\in[0,1]$ in higher rank $j$ for label $i$. The row must accept the lower member $i$ with all $b$ matching upper members. For $i>1$ it must reject the lower member $i$ paired with **any one** upper member labeled $i-1$. Charge twice the sum in actual travel units, ignoring the fixed offset. Then the largest symmetric open travel tolerance is exactly
+$$
+e_{\max}=\frac{1}{b(1+b+\cdots+b^{m-2})}.
+$$
+
+Write $T_i$ for half the nominal cap less $w_i$. Tolerance $e$ forces
+$$
+T_i\ge\sum_j u_{j,i}+e/2,\qquad
+u_{j,i-1}\ge T_i+e/2.
+$$
+Consequently $T_{i-1}\ge bT_i+(b+1)e/2$ and $T_m\ge e/2$. Subtract $T_m$ and iterate. The difference $T_1-T_m=w_m-w_1$ is at most one and at least $eb(1+b+\cdots+b^{m-2})$.
+
+For equality put $L_m=0$, $L_{i-1}=bL_i+1$ and $D=bL_1$. Use $w_i=1-bL_i/D$ and $u_{j,i}=L_i/D$, with nominal travel cap $2+1/D$. Even every subset of upper members with labels at least $i$ passes, and one smaller label fails. The bound concerns this comparison alone. Repeated-rank exclusions, missing colors and absent labels may call for other tests or larger denominators. It gives no lower bound for all encodings with the same number of rows.
 
 ## Reproduction and limits
 

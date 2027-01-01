@@ -52,6 +52,37 @@ def colored_rows(nodes, colors):
     return rows
 
 
+def edge_rows(nodes, colors):
+    """Four orders separate singletons from edges in a three-colored complex."""
+    a, b, c = sorted({colors[v] for face in nodes for v in face})
+    labels = sorted({v for face in nodes for v in face})
+    rows = []
+    for i, (_, mid, high) in enumerate(((a, b, c), (c, b, a), (b, c, a), (a, c, b))):
+        order = labels if i < 2 else labels[::-1]
+        kept = [v for color in (mid, high) for v in order if colors[v] == color]
+        # A middle color needs to win only against a different label of
+        # that same color and one lower color. Its first label never does.
+        top = len(kept)-1
+        score = {v: j for j, v in enumerate(kept)}
+        row = {}
+        for j, face in enumerate(nodes):
+            if len(face) <= 2:
+                x = max(score.get(v, 0) for v in face)
+                if len(face) == 1 or x != top:
+                    row[j] = F(top+1+x if len(face) == 1 else top-x, 2*top+1)
+        rows.append(row)
+    return rows
+
+
+def linear_rows(nodes, colors):
+    """Separate rank pairs with small denominators. Save two tests in dimension two."""
+    h = _height(nodes, colors)
+    if h != 3:
+        return grouped_rows(nodes, colors, group_size=1)
+    # The last two ranks can be tested independently of the singleton/edge orders.
+    return edge_rows(nodes, colors) + _rank_rows(nodes, colors, h, 1, omit_edges=True)
+
+
 def grouped_rows(nodes, colors, *, group_size=None):
     """Compare each lower rank to blocks of higher ranks, all at once by default.
 
@@ -65,6 +96,10 @@ def grouped_rows(nodes, colors, *, group_size=None):
         raise ValueError('Expected a positive integer group size')
     if h == 1:
         return [{i: 1 for i in range(len(nodes))}]
+    return _rank_rows(nodes, colors, h, group_size, omit_edges=False)
+
+
+def _rank_rows(nodes, colors, h, group_size, *, omit_edges):
     palettes = {}
     for v in sorted({v for s in nodes for v in s}):
         palettes.setdefault(colors[v], []).append(v)
@@ -77,6 +112,8 @@ def grouped_rows(nodes, colors, *, group_size=None):
             values = [sum(code.get(v, 0) for v in s) for s in nodes]
             for p in range(1, h):
                 for start in range(p+1, h+1, group_size):
+                    if omit_edges and p == 1 and start == 2:
+                        continue
                     width = min(h+1-start, group_size)
                     scores = [1]
                     for _ in palette:
@@ -176,8 +213,10 @@ def stabilize(model, budgets):
     return stable, costs, radius
 
 
-def static(facets, *, grouped=False):
-    """One complex from its maximal faces. Group higher ranks to save readings."""
+def static(facets, *, grouped=False, linear=False):
+    """One complex from its maximal faces. Choose fewer rows or small denominators."""
+    if grouped and linear:
+        raise ValueError('Choose either grouped or linear comparisons')
     base = sorted(faces(facets), key=lambda s: (len(s), s))
     if not base:
         model = Solid(1, ((0,),))
@@ -186,7 +225,7 @@ def static(facets, *, grouped=False):
              'allowed_pairs': [(i, j) for i, j in combinations(range(len(base)), 2)
                                if set(base[i]) < set(base[j])]}
     labels = tuple(chains(board, (0,)))
-    make_rows = grouped_rows if grouped else colored_rows
+    make_rows = linear_rows if linear else grouped_rows if grouped else colored_rows
     rows = make_rows(labels, list(map(len, base)))
     model = Solid(len(labels), tuple(rows))
     return model, model.limits([1]*len(rows)), labels
