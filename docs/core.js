@@ -22,8 +22,9 @@
   }
   const colors=["#eeaa3d","#528fb5","#2a9b8c","#dd7152","#8678b7","#82b268","#3b6c91","#cf758c"];
   const dark="#394e61";
-  function generate(family,level=1,size=1,seed=42,overrides={},mark=globalThis.identifyPuzzle?"name":"none",form) {
-    const engine=form?PuzzleForms.engine(family,form):engines[family];
+  function generate(family,level=1,size=1,seed=42,overrides={},mark=globalThis.identifyPuzzle?"name":"none",form,legacy=false) {
+    const current=form?PuzzleForms.engine(family,form):engines[family];
+    const engine=legacy?current?.legacy:current;
     if (!engine || ![0,1,2,3].includes(level) || ![0,1,2].includes(size) ||
         !Number.isInteger(seed) || seed<0 || seed>999999) throw Error("Check the family, difficulty, size and seed (0–999999).");
     const defaults=engine.defaults(level,size);
@@ -40,7 +41,8 @@
     }
     if (!["name","specs","none"].includes(mark)) throw Error("Unknown engraving setting.");
     const result=engine.build(params,level,seed);
-    const recipe={version:1,family,level,size,seed,params,layout:result.layout,units:"mm",mark};
+    // Preserve old links and recipes for previously printed fixed boards.
+    const recipe={version:current.legacy && !legacy?2:1,family,level,size,seed,params,layout:result.layout,units:"mm",mark};
     if (form) {recipe.form=form; PuzzleForms.prepare(result,recipe);}
     // The standalone maker tools load only the track solver and bare spindle.
     if (family==="dials" && globalThis.fitSpindle) fitSpindle(result,recipe);

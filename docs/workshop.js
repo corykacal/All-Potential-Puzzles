@@ -7,7 +7,8 @@
   const player=new SolutionPlayer(viewer);
   const tiltPlay=new TiltPlay(player);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
-  const currentEngine=()=>PuzzleForms.engine(family,form);
+  let legacy=false;
+  const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
   const versionName=id=>({freight:"grips",harbor:"posts",canopy:"posts",lid:"posts",switches:"posts",crossgrain:"comb"}[id]||id);
   const physical=()=>PuzzleForms.forms[family]?.[form];
   let timer, toastTimer, toggleRule="Restricted", dotMode="Moving dot";
@@ -141,7 +142,8 @@
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
     $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && (p.rank>0 || state.options.rank?.length===1));
     $("levelLabel").hidden=$("level").hidden=fixed || family==="comb" || isTransfer() || p.assembly==="Custom box";
-    $("algorithmNote").textContent=fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
+    $("algorithmNote").textContent=legacy?"Original printable kit. Reset the design to generate a new board.":
+      fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
       p.mode==="Moving dot"?"Each pair turn or swap with the dot counts as one move. Match the entire goal pattern.":
       form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
       p.profile==="Nested"?"Nested tracks need at least two intervals per disc plus one. The walkthrough supports up to 4,096 radial runs.":
@@ -169,8 +171,8 @@
       try {
         if (seedChanged && expert) fields(preserve());
         const input=params(), seed=isTransfer()?42:$("seed").valueAsNumber, label=$("labelChoice").value;
-        const r=autoSize?PrintFit.choose(family,level,seed,input,label,form):
-          generate(family,level,size,seed,input,label,form);
+        const r=autoSize?PrintFit.choose(family,level,seed,input,label,form,legacy):
+          generate(family,level,size,seed,input,label,form,legacy);
         size=r.recipe.size;
         $("printFields").querySelector('[name=pitch]').value=r.recipe.params.pitch;
         show(r);
@@ -196,6 +198,7 @@
   }
   function preset() { fields(); schedule(30); }
   group("families",id=>{
+    legacy=false;
     family=id; toggleRule="Restricted"; dotMode="Moving dot"; form=Object.keys(PuzzleForms.forms[id]||{})[0];
     view="start"; resetView(); preset();
   });
@@ -268,7 +271,7 @@
       $("seed").valueAsNumber,fresh)??fresh;
     changeSeed(20);
   };
-  $("defaults").onclick=()=>{toggleRule="Restricted";dotMode="Moving dot";level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
+  $("defaults").onclick=()=>{legacy=false;toggleRule="Restricted";dotMode="Moving dot";level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
   $("top").onclick=()=>viewer.top();
   $("resetView").onclick=resetView;
   $("plus").onclick=()=>viewer.zoom(1.22);
@@ -447,7 +450,7 @@
     const kits=document.createElement("a");
     kits.href="https://github.com/corykacal/All-Potential-Puzzles/blob/main/KITS.md";
     kits.textContent="Kit guide";
-    $("kitNote").replaceChildren(info.challenge+" ",kits);
+    $("kitNote").replaceChildren((legacy?"Original kit. Reset for a new board. ":"")+info.challenge+" ",kits);
     const name=engines[family].title;
     $("caption").dataset.icon=form||family;
     $("caption").textContent=name+"  ·  "+(family==="breakwater"?dotMode:physical()?.[0]||"3D preview");
@@ -521,16 +524,18 @@
     save(text,"text/plain;charset=utf-8","-guide.txt");
   };
   function restore({version,family:id,level:l,size:s,seed,params:p,layout,mark="none",form:versionId}) {
-    if (version!==1 || !p || typeof p!=="object" || Array.isArray(p) ||
-        typeof id!=="string" || ![l,s,seed].every(Number.isInteger)) throw Error("Choose a version 1 workshop recipe.");
+    if (!p || typeof p!=="object" || Array.isArray(p) || typeof id!=="string" ||
+        !(version===1 || (version===2 && engines[id]?.legacy)) ||
+        ![l,s,seed].every(Number.isInteger)) throw Error("Choose a supported Workshop recipe.");
     // Version 1 predates the corner-to-corner design. Its Ferry recipes use P.
     const selected=versionName(versionId)||(id==="ferry"?"grips":id==="breakwater"?"posts":undefined);
-    const r=generate(id,l,s,seed,p,mark,selected);
+    const original=version===1 && !!engines[id]?.legacy;
+    const r=generate(id,l,s,seed,p,mark,selected,original);
     if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
       throw Error("The recipe layout differs from this generator version.");
     clearTimeout(timer);
     family=id;level=l;size=s;autoSize=false;$("seed").value=seed;$("labelChoice").value=mark;
-    form=selected;
+    form=selected; legacy=original;
     if (isTransfer()) toggleRule=p.rule;
     if (family==="breakwater") dotMode=r.recipe.params.mode;
     const e=currentEngine(), defaults=e.defaults(l,s);
@@ -561,6 +566,7 @@
       const id=Object.keys(PuzzleForms.forms).find(key=>Object.hasOwn(PuzzleForms.forms[key],name))||
         (name==="interlocks-expert" || name==="interlocks-10"?"blocks":name);
       if (Object.hasOwn(engines,id)) {
+        legacy=false;
         family=id; toggleRule="Restricted";dotMode="Moving dot";level=name.startsWith("interlocks-")?3:1; size=1; autoSize=true; view="start"; expert=false;
         const choices=PuzzleForms.forms[id]||{};
         form=Object.hasOwn(choices,name)?name:Object.keys(choices)[0];
