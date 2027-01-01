@@ -1,6 +1,6 @@
 # Joining shells along a disk
 
-A hole can be added by cutting out a small cap of readings and joining a new shell there. The price in pose dimension stays fixed. This gives a second construction for [arbitrarily many cavities](many_shells.md), using a boundary connected sum in place of a branched cover. The inverse image of each individual wall is path connected, as is the inverse image of the interior.
+A hole can be added by cutting out a small cap of readings and joining a new shell there. The pose dimension stays fixed. This gives a second construction for [arbitrarily many cavities](many_shells.md), using a boundary connected sum. The inverse image of each individual wall is path connected, as is the inverse image of the interior. These properties allow the [extension to prescribed endpoints](cone_endpoints.md) after adding controls.
 
 Write $P_k$ for the three-sphere with the interiors of $k$ disjoint closed PL balls removed. In the [exit model](exit_links.md#rules-and-classification), **for every $k\ge2$ there is a continuous semialgebraic reading $S^4\to P_k$ with departure from every pose**. The player requests any continuous path with its original clock. Reversing a motion resets it. The final pose is free, and there is no cost on hidden travel. Suspending as in [the single shell](shell_lift.md#returning-to-the-cone) gives departure from $S^5$ onto the closed cone of $P_k$. The [equal-dimension obstruction](cone_fold.md#complete-four-dimensional-cone-test-without-a-section) makes five sharp for that cone.
 
@@ -73,13 +73,13 @@ Each fiber is a circle or point, with the continuous choice $(\operatorname{Im}z
 
 ## What every wall forces
 
-For any continuous surjection $f:X\to P_k$ from a compact manifold, suppose that on $r$ boundary spheres the restriction to the preimage of that sphere is a local homeomorphism. Then
+Let $k\ge2$. For a continuous surjection $f:X\to P_k$ from a compact manifold, call a boundary reading exceptional if restriction to the preimage of its wall fails to be a local homeomorphism at some pose over that reading. If $r$ walls have no exceptions, then
 $$
  b_2(X)\ge\min(r,k-1).
 $$
 Indeed these are proper local homeomorphisms, hence finite coverings. Each admits a section because a sphere is simply connected. The classes of the corresponding spheres in $H_2(P_k;\mathbb Q)$ therefore lie in the image from $X$. The sole relation on all $k$ oriented boundary classes is their sum, by the boundary map on the relative fundamental class and exactness of the pair sequence.
 
-In particular **every wall has an exceptional reading** for $X=S^m$, $m\ge3$, $k\ge2$. A definite fold everywhere over that wall would make the boundary restriction a local homeomorphism. No smooth map into $\mathbb R^3$ with image the round punctured ball and only ordinary fold singularities can work, even permitting indefinite interior folds. Both regular points and indefinite folds have locally open image in $\mathbb R^3$, so all poses above the boundary would have to be definite folds.
+In particular **every wall has an exceptional reading** for $X=S^m$, $m\ge3$. A definite fold everywhere over that wall would make the boundary restriction a local homeomorphism. No smooth map from this sphere into $\mathbb R^3$ with image the round punctured ball and only ordinary fold singularities can work, even permitting indefinite interior folds. Both regular points and indefinite folds have locally open image in $\mathbb R^3$, so all poses above the boundary would have to be definite folds.
 
 There is a stronger test for semialgebraic maps from compact semialgebraic sources. If the boundary restriction is a local homeomorphism except over finitely many readings on one wall, and each of those exceptional fibers has vanishing rational first homology, that wall's class still comes from $X$.
 
