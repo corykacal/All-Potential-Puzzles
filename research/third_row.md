@@ -112,9 +112,54 @@ The simple graph bound on $e_N$ implies $v_N\ge6$. So $f_F+f_N\le18$ is possible
 
 ### Attainment
 
-The six-stage surface gives the first row. The [integer checker](../lab/test_third_row.py) lists two eight-vertex witnesses. For order three we constructed a signed chain with boundary three times a triangle by completing the other edges in oppositely oriented pairs. For order four we changed the diagonal of two adjacent triangles in the eight-stage surface and added a five-triangle band. Direct integer pivots give one nonunit Smith factor, respectively 3 and 4. These two witnesses are abstract complexes. The three-row program above realizes the projective plane.
+The six-stage surface gives the first row. The [integer checker](../lab/test_third_row.py) lists two eight-vertex witnesses. For order three we constructed a signed chain with boundary three times a triangle by completing the other edges in oppositely oriented pairs. For order four we changed the diagonal of two adjacent triangles in the eight-stage surface and added a five-triangle band. Direct integer pivots give one nonunit Smith factor, respectively 3 and 4. The [two-switch program](#one-loop-with-four-different-orders) below realizes both witnesses in one housing.
 
 **Corollary.** The minimum number of triangles in a simplicial 2-complex with fundamental group $\mathbb Z/4$ is 19. Abelianization supplies the lower bound. For the upper bound replace $025,027$ by $057,257$ in the eight-stage projective plane, a diagonal flip in a disk. The five new triangles $012,024,047,127,147$ form a Möbius band. Each vertex link in this band is a path, its Euler characteristic is zero and its single boundary is the loop $0,1,4,2,7,0$. This boundary is precisely the intersection with the flipped plane. The marking above remains a cocycle after the flip and meets the loop only at $24$. The loop therefore generates the plane's fundamental group. It travels twice around the core in the band. Van Kampen gives $\langle a,b\mid a^2=1,\ a=b^2\rangle\cong\mathbb Z/4$.
+
+## One loop with four different orders
+
+Use one fixed housing. Slide between successful motions along the marked triangle $0\to2\to3\to0$. The challenge is to find the least positive number of repetitions that can be deformed continuously to the constant loop while holding its base motion fixed. Each point on a lap is itself an entire successful trajectory. These are loops in the solution space.
+
+| Switch A | Switch B | Least repetitions |
+|---|---|---:|
+| off | off | No positive number |
+| on | off | 3 |
+| off | on | 4 |
+| on | on | 1 |
+
+Read the next two cap columns as the two middle settings. Use the smaller cap in each row with both off, the larger with both on. Thus A relaxes the final four rows and B the first four. Neither switch changes the shape or tightens anything.
+
+| Weight digits | A alone | B alone |
+|:---|---:|---:|
+| 31322000 | 6 | 8 |
+| 23012054 | 8 | 12 |
+| 20031513 | 7 | 11 |
+| 05122304 | 8 | 9 |
+| 10204235 | 10 | 8 |
+| 56204310 | 15 | 11 |
+| 50462301 | 12 | 11 |
+| 01432250 | 10 | 8 |
+
+In the [weighted construction](stable_diagrams.md#a-weighted-construction) use $c=1/2$ and divide each row once by its larger cap $M$. At cap $b$ use allowance $(b+1/2)/M$. This gives a normalized support margin of at least $1/30$. There are **nine readings**, counting the horizontal one. The two switches change groups of four limits. Each edge of the marked triangle gives the same continuous family of physical solutions in every setting because the comparison uses a common normalized simplex and cap-independent witness paths.
+
+**Proof.** Check all 255 nonempty supports. At the bottom, mark directed edges $02,07$ with one and other increasing edges with zero. This is an integral cocycle since the only triangle using either is $027$, using both with opposite signs. Its value on the marked loop is one. At the middle settings the two complexes are the order-three and order-four witnesses above, the latter relabeled by sending the physical stages to $0,4,5,2,6,3,1,7$ respectively.
+
+The [presentation checker](../lab/turn_orders.py) contracts a spanning tree, gives each remaining oriented edge a generator and takes one boundary relator per triangle. Whenever a generator occurs once in a relator, solve for it and substitute into all other relators and the marked word. These are reversible presentation changes. Free reduction and cyclic permutation preserve the relator's normal closure. The resulting one-generator relators have lengths three and four, with marked exponents two and three modulo those lengths. Thus both orders are exact.
+
+At the top both the third and fourth powers contract by inclusion. Concatenate a fourth-power contraction with the reverse of a third-power contraction to contract the loop itself. **The face $023$ is still absent.** This is a consequence of how other triangles fit together. No single sequence of only relaxations can pass through both middle answers for this same loop, since its next finite order must divide its previous one.
+
+### Five additive tests for each individual design
+
+When a switching mechanism is unnecessary, the next rows reproduce each extremal complex on its original labels. Use the indicated cap for each row and include the separate horizontal control.
+
+| Order | Weight digits with caps |
+|---:|:---|
+| 3 | 31322000 (6), 23012054 (8), 00312154 (8), 20031513 (7), 05122304 (8) |
+| 4 | 13020245 (8), 51036240 (11), 50630421 (11), 05321420 (8), 00235124 (9) |
+
+Five is optimal **for the exact supports of each of these two witnesses**. Take the minimal nonfaces, 23 and 27 respectively. Connect two when their multiset sum equals that of two legal faces. They cannot be rejected by the same row by the [pair argument](#pair-conflicts). Exhausting the colorings finds no four-coloring for either graph. The five rows certify the other direction. This says nothing about smaller representations after changing the triangulation or replacing it by a homotopy equivalent space.
+
+To discover rows we enumerated maximal independent sets in the conflict graph. For each set we tried minimizing the cap with nonnegative weights, requiring each listed nonface to exceed the cap by at least one and every legal triangle to fit. We cleared denominators and sought a five-set cover. To share the rows, try permuting the second witness's vertices, price each of the ten candidate rows at its maximum legal triangle sum on each side, and retain a subfamily rejecting every minimal nonface on both sides. The [exact tests](../lab/test_third_row.py) check the resulting integers, the two group presentations and the obstruction independently of the optimization. No optimality is claimed for the combined housing.
 
 ## Why seven stages and four rows still fail
 

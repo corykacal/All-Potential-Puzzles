@@ -5,8 +5,10 @@ import unittest
 
 if __package__:
     from . import third_row as model
+    from . import turn_orders as turns
 else:
     import third_row as model
+    import turn_orders as turns
 
 
 def diagonal(faces):
@@ -77,6 +79,38 @@ class ThirdRow(unittest.TestCase):
             faces = [tuple(map(int, word)) for word in words.split()]
             self.assertEqual(len(faces), count-7)
             self.assertEqual(diagonal(faces), (count, [1]*(count-8)+[d]))
+            all_faces = turns.supports(turns.ROWS[d])
+            self.assertEqual(all_faces, {s for t in faces for k in (1, 2, 3)
+                                         for s in combinations(t, k)})
+            bad = turns.forbidden(all_faces)
+            self.assertEqual(len(bad), {3: 23, 4: 27}[d])
+            self.assertFalse(model.colorable(bad, all_faces, 4))
+            self.assertTrue(model.colorable(bad, all_faces, 5))
+            self.assertEqual(turns.presentation(sorted(faces)), (d, d-1))
+
+    def test_same_loop(self):
+        low, a, b, high = [turns.supports(turns.settings(i, j))
+                           for i, j in [(0, 0), (1, 0), (0, 1), (1, 1)]]
+        self.assertEqual(a, turns.supports(turns.ROWS[3]))
+        self.assertEqual({tuple(sorted(turns.PERMUTATION[i] for i in s)) for s in b},
+                         turns.supports(turns.ROWS[4]))
+        self.assertEqual(low, a & b)
+        self.assertTrue(a | b <= high)
+        self.assertTrue({(0, 2), (2, 3), (0, 3)} <= low)
+        self.assertNotIn((0, 2, 3), high)
+        for k, space in [(3, a), (4, b)]:
+            self.assertEqual(turns.presentation(sorted(s for s in space if len(s) == 3)),
+                             (k, k-1))
+        # At the low setting, an integral cocycle evaluates to one.
+        def mark(i, j):
+            return int((i, j) in {(0, 2), (0, 7)})
+
+        for i, j, k in [s for s in low if len(s) == 3]:
+            self.assertEqual(mark(i, j) + mark(j, k), mark(i, k))
+        self.assertEqual(mark(0, 2) + mark(2, 3) - mark(0, 3), 1)
+        # Both coprime powers contract at the high setting by inclusion.
+        with self.assertRaises(ValueError):
+            turns.presentation([], (0, 2))
 
 
 if __name__ == "__main__":
