@@ -48,6 +48,8 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What is the smallest board that implements every affordable solution? | [Minimum station theorem](spine.md) · [Compiler](../lab/spine.py) |
 | How many small graphs force additional station copies? | [Independent census](spine_census.md) · [Checker](../lab/spine_census.py) |
 | Which parts of station minimization already appear in compilers? | [Scheduling precedents and a proof connecting the searches](spine_prior.md) |
+| When can extra stations lower the required price cap? | [Integer tradeoffs](spine_tradeoff.md) |
+| How precise does a reversible mechanism have to be? | [Price tolerance](price_tolerance.md) · [Pair compiler](../lab/tolerance.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
