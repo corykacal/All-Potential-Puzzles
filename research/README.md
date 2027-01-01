@@ -62,6 +62,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can two mechanisms force extra moves that neither requires alone? | [Handoff](handoff.md) · [Layout and audit](../lab/handoff.py) |
 | Can a physical test avoid adding a spurious loop? | [Triangular selector plates](triangle_selector.md) · [Contact geometry](../lab/triangle_selector.py) |
 | Can one rigid selector enforce a list of any length? | [Crossed arms](face_selector.md) |
+| Can all distances stay fixed while the number of shortest solutions changes? | [Sharp multiplicity theorem](face_census.md) · [Independent census](../lab/test_face_census.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
