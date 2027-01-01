@@ -67,6 +67,8 @@
     } else if (family==="tilt") {
       if (result.layout.generated) lines.push("START ON CIRCLES","COVER ALL 4 FLAGS");
       else lines.push("NOTCH AT TOP","COVER ALL 4 RINGS");
+    } else if (family==="loop") {
+      lines.push("START AT DOTS","TURN ONE KNOB","KEEP ONE LOOP","FINISH AT FLAGS");
     } else if (family==="roll") {
       if (result.layout.generated) lines.push("1 UP TO 6 UP","ROLL OVER BRIDGES");
       else lines.push("1 CUT TO 3 CUTS","ROLL OVER BRIDGES","MATCH BOTH FACES");
@@ -81,6 +83,9 @@
     if (mark==="specs" && family==="roll") {
       if (result.layout.generated) lines.push("SEED "+seed,result.metric[0]+" ROLLS");
       lines.push("DIE "+params.pitch+" MM");
+    } else if (mark==="specs" && family==="loop") {
+      lines.push("SEED "+seed,params.turns+" TURNS",params.bridges===1?"1 BRIDGE":"2 BRIDGES",
+        "P"+params.pitch+" G"+params.gap);
     } else if (mark==="specs" && shared) {
       lines.push("P"+params.pitch+" G"+params.gap);
     } else if (mark==="specs" && family==="comb") {
