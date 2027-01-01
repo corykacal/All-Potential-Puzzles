@@ -10,8 +10,9 @@
     return mask>0 && mask<=63 && (rule==="Open" || (rule==="Shell"?mask!==63:
       !a || !b || single(a)&&single(b)));
   }
-  function solve(rule,seed=42) {
+  function solve(rule,seed=42,from=start) {
     if (!rules.includes(rule)) throw Error("Choose Open, Shell or Restricted.");
+    if (!Number.isInteger(from) || !legal(from,rule)) throw Error("Start with a legal peg position.");
     // Count shortest suffixes. The seed chooses a witness by rank and
     // never changes the board, the distances or the number of solutions.
     const queue=[goal], depth=[], ways=[];
@@ -26,8 +27,8 @@
       }
       if (depth[to]===depth[at]+1) ways[to]+=ways[at];
     }
-    const states=[start], path=[];
-    let rank=random(seed)(ways[start]);
+    const states=[from], path=[];
+    let rank=random(seed)(ways[from]);
     while (states.at(-1)!==goal) {
       const at=states.at(-1);
       for (let i=0;i<6;i++) {
@@ -37,7 +38,7 @@
         states.push(to); path.push(i); break;
       }
     }
-    return {states,path,count:ways[start]};
+    return {states,path,count:ways[from]};
   }
 
   // Cut rectangular wells and windows and raise locating posts on a
@@ -226,7 +227,7 @@
     const u=ease((t-.25)*2), lift=ease(4*Math.min(t,1-t));
     return now.parts.map((q,i)=>{
       const a=prev[i];
-      if (a===q) return q;
+      if (a===q || i<=6 && a.rotate===q.rotate) return q;
       const center=a.center.map((x,k)=>x+(q.center[k]-x)*u);
       const high=i<=6?22:20;
       center[2]=high+(1-lift)*((t<.5?a:q).center[2]-high);

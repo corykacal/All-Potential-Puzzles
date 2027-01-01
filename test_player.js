@@ -95,10 +95,10 @@ console.log("Tilt practice, position hints, camera, recovery guide and restart p
 // A turn splitting Loop cannot enter the undo history. A rapid sequence
 // of legal clicks advances from the last accepted stop, even while the
 // previous knob is moving or an invalid attempt is turning back.
-for (const file of ["loop-mesh","loop","loop-play"]) require("./docs/"+file+".js");
+for (const file of ["lettering","engrave","toggles","loop-mesh","loop","turn-play"]) require("./docs/"+file+".js");
 document.createElement=()=>({setAttribute(){},classList:{add(){},remove(){}}});
-get("loopTargets").replaceChildren=()=>{};
-const game=PuzzleLab.generate("loop",3), controller=new LoopPlay(player,player.viewer);
+get("turnTargets").replaceChildren=get("turnTargets").setAttribute=()=>{};
+const game=PuzzleLab.generate("loop",3), controller=new TurnPlay(player,player.viewer);
 const recipe=JSON.stringify(game.recipe);
 assert.equal(controller.render(game,"try"),true);
 const wrong=controller.cells.findIndex(i=>(game.layout.start^game.layout.goal)&(1<<i));
@@ -114,17 +114,58 @@ for (const i of game.path) {
   assert.equal(pending.size,1);
 }
 assert.equal(controller.state,game.layout.goal);
-assert.equal(buttons.loopHint.disabled,true);
+assert.equal(buttons.turnHint.disabled,true);
 assert.match(buttons.instruction.textContent,/You win/);
-buttons.loopUndo.onclick();
-buttons.loopHint.onclick();
+buttons.turnUndo.onclick();
+buttons.turnHint.onclick();
 assert.equal(pending.size,0);
 assert.equal(controller.history.length,9);
-buttons.loopRestart.onclick();
+buttons.turnRestart.onclick();
 assert.equal(controller.state,game.layout.start);
 assert.equal(controller.history.length,0);
 assert.equal(JSON.stringify(game.recipe),recipe);
 assert.equal(controller.render(result,"start"),false);
-assert.equal(buttons.loopTargets.hidden,true);
+assert.equal(buttons.turnTargets.hidden,true);
 assert.equal(player.viewer.onProject,null);
 console.log("Loop rejected turns, rapid play, undo, hint and restart passed.");
+
+// All same-size tiles can be tapped, including the ones that would break
+// the rule. Failed turns should explain why and leave no trace in history.
+for (const [rule,bad,warning] of [["Restricted",[3],/each gets just one/],
+    ["Open",[0,1,2],/middle empty/],["Shell",[3,4,5],/facing out/]]) {
+  const r=PuzzleLab.generate("toggles",1,1,42,{rule});
+  const original=JSON.stringify(r.recipe);
+  assert.ok(controller.render(r,"try"));
+  assert.equal(controller.history.length,0);
+  for (const i of bad) { controller.buttons[i].onclick(); step(55); }
+  assert.match(buttons.instruction.textContent,warning);
+  assert.deepEqual(controller.history,bad.slice(0,-1));
+  assert.equal(player.steps[0].state,player.steps.at(-1).state);
+  buttons.turnRestart.onclick();
+  for (const i of r.path) {
+    const before=controller.state;
+    controller.buttons[i].onclick();
+    assert.equal(before^(1<<i),controller.state);
+    const mid=PuzzleMotion.pose(player.result,1,.5);
+    assert.equal(mid.length,7);
+    assert.deepEqual(mid.filter(p=>p.center[2]>14).map(p=>p.name),[r.parts[i+1].name]);
+    step(80);
+    if (controller.history.length===1) {
+      controller.buttons[i].onclick();
+      assert.match(buttons.instruction.textContent,/already points away/);
+      assert.equal(controller.history.length,1);
+      controller.render(r,"solve");
+      controller.render(r,"try");
+      assert.equal(controller.state,before^(1<<i));
+    }
+  }
+  assert.match(buttons.instruction.textContent,/You win/);
+  buttons.turnUndo.onclick();
+  buttons.turnHint.onclick();
+  assert.equal(controller.history.length,5);
+  assert.match(buttons.instruction.textContent,/highlighted tile/);
+  assert.equal(JSON.stringify(r.recipe),original);
+}
+assert.equal(controller.render(result,"start"),false);
+assert.equal(player.viewer.onProject,null);
+console.log("All three Toggles rules, rejection, one-tile poses, resume, rapid play and hints passed.");

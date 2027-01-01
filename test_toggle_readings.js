@@ -41,6 +41,20 @@ for (const [rule,n,count] of [["Open",63,684],["Shell",62,648],["Restricted",23,
   for (const s of positions) {
     assert.equal(legal[s],byEye(s,rule),rule+" visual check at "+s);
     assert.equal(legal[s],engine.legal(s,rule),rule+" solver check at "+s);
+    if (!legal[s]) {
+      assert.throws(()=>engine.solve(rule,42,s),/legal peg/);
+      continue;
+    }
+    // Every accepted prefix can still finish in six, even if the player
+    // chose an opening different from the saved solution.
+    const hint=engine.solve(rule,42,s);
+    let current=s;
+    for (const i of hint.path) {
+      assert.ok((current^full[1])&(1<<i),"Hint repeats an already turned tile");
+      current^=1<<i;
+      assert.ok(legal[current]);
+    }
+    assert.equal(current,full[1]);
   }
   // Every six-turn finish turns each tile once. Include invalid orders.
   let total=0, wins=0;

@@ -6,7 +6,7 @@
   const viewer=new PuzzleViewer($("scene"));
   const player=new SolutionPlayer(viewer);
   const tiltPlay=new TiltPlay(player);
-  const loopPlay=new LoopPlay(player,viewer);
+  const turnPlay=new TurnPlay(player,viewer);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   let legacy=false;
   const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
@@ -352,8 +352,8 @@
     $("handoffs").hidden=view!=="solve" || !pairs.length;
     $("barDemo").hidden=view!=="solve" || !isTransfer();
     $("lightCheck").hidden=true;
-    const playingLoop=loopPlay.render(result,view);
-    if (tiltPlay.render(result,view) || playingLoop) return;
+    const playingTurns=turnPlay.render(result,view);
+    if (tiltPlay.render(result,view) || playingTurns) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
