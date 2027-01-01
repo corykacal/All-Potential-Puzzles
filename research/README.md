@@ -338,6 +338,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can several signed loops share one moving start? | [Word puzzle and proof](power_words.md) · [Compiler](../lab/power_words.py) |
 | Does the binary border test preserve every off-path word? | [Scope](slot_peak.md#evidence-and-limits) · [Lean](../proofs/PeakPath.lean) |
 | Do all two-outcome tests fit solvable groups? | [Six-address obstruction](power_barrier.md) · [Finite criterion](power_barrier.md#a-complete-test-for-metabelian-realizations) |
+| What exactly is Sidon necessary for? | [Weight criterion and counter action](power_conjugates.md#formal-scope) · [Lean](../proofs/PowerWeights.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

@@ -13,6 +13,13 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'PowerWeights': ('star_step', 'star_closed', 'quotient_one', 'two', 'four', 'four_reverse', 'light_iff',
+                     'linear', 'weight_range', 'relator_weight', 'weight_iff', 'power_difference',
+                     'single_iff', 'relator_distinct', 'seven', 'move_int', 'normalize', 'conjugates',
+                     'at_one', 'realizes', 'relations', 'vertex', 'compress', 'expand_index',
+                     'expand_product', 'expand_charge', 'bundle_test', 'star_iff', 'read_single',
+                     'permutations', 'counter_relations', 'counter_orders', 'seventh_move', 'period',
+                     'act_power', 'act_scan', 'infinite_order'),
     'PeakPath': ('reverse_border', 'unique_suffix', 'nested', 'suffix_append', 'view_eq', 'marked_color',
                  'off_color', 'flipped_iff', 'collision', 'no_tight_collision', 'child', 'off_child',
                  'top_view', 'plain_iff', 'room_needed', 'first_step', 'marked_lost', 'root_wait', 'off_at',
@@ -383,6 +390,10 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'PowerWeights':
+        source = (ROOT / 'proofs' / 'TriangleWords.lean').read_bytes() + b'\n' + source
+    if module == 'PowerWeights':
+        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'CentralPairs':
         source = (ROOT / 'proofs' / 'ShiftReadout.lean').read_bytes() + b'\n' + source
     if module in ('ShiftReadout', 'CentralPairs'):
