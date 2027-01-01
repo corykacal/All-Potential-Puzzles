@@ -13,6 +13,13 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TorsionVertex': ('zero_left', 'neg_zero', 'opposite', 'follow', 'sum_empty', 'sum_add', 'sum_spike',
+                      'Graph.give_zero', 'Graph.give_add', 'Graph.div_add', 'Graph.div_spike',
+                      'Graph.div_along', 'Graph.opposite_at', 'Graph.triangle_zero', 'Graph.boundary_squared',
+                      'Graph.unit_incidence', 'Graph.absent', 'Graph.leaf', 'Graph.through', 'Graph.forest',
+                      'Graph.peel', 'Graph.propagate', 'Graph.circuit', 'Graph.triangle_circuit',
+                      'degree_two', 'degree_three', 'split_sum', 'classes_independent', 'edge_budget',
+                      'recovered', 'independent_transform', 'balanced_transform', 'total_budget'),
     'ShortWords': ('Group.inv_only', 'Group.inv_id', 'Group.inv_mul', 'Group.right_cancel',
                    'Group.prefix_step', 'forced_identity', 'binary_solution', 'short_iff', 'covers',
                    'search_correct', 'prefix_count', 'emit_short', 'all_cons', 'emit_correct', 'output_short',

@@ -81,6 +81,8 @@ Transpose the matrix, preserving its nonzero Smith factors. We now present a fin
 
 The vertices have even total incidence with odd-degree edges, since each triangle uses two edges at each of its vertices. Also the signed sum of the edge relations at any vertex vanishes identically by boundary squared zero. Thus a relation at the only exceptional edge incident to a vertex is redundant, and on a simple circuit of exceptional edges the relations agree up to sign after imposing the degree-two relations.
 
+[Lean](../proofs/TorsionVertex.lean) verifies the signed boundary identity for closed triangle contributions in an abelian group, leaf elimination for a specified peeling order, and agreement along a specified exceptional circuit after ordinary relations vanish. The file also checks the two signed class sums used at order five, their transform and its total charge bound under the supplied independence and incidence assumptions. Identifying the underlying support in a given complex is a separate step.
+
 For $s\le4$ these observations leave just two possibilities.
 
 * If every degree is even, at most two edges have degree above two. Their graph is a forest. Eliminate the remaining relations from its leaves. The group is killed by two.
