@@ -2092,11 +2092,192 @@ end Machine
 
 end Machines
 
+/-! ## 8. Examples and limits -/
+
+section Square
+
+/-- One signed command on the square. The states are the four corners. The command
+`false` moves the first coordinate and the command `true` moves the second one. A
+command is only possible when its coordinate is not yet at the wanted place. -/
+def squareStep : Letter Bool → Bool × Bool → Option (Bool × Bool)
+  | (false, s), (a, b) => if a = s then none else some (s, b)
+  | (true, s), (a, b) => if b = s then none else some (a, s)
+
+/-- Two commuting commands on a square. The only cell is the square itself. It has
+height 1 and a free cap. With `filled = false` the cell is left out. -/
+def square (filled : Bool) : Rules (Bool × Bool) Bool Unit where
+  step := squareStep
+  undo := by
+    rintro ⟨c, s⟩ ⟨a, b⟩ ⟨a', b'⟩ h
+    revert h
+    cases c <;> cases s <;> cases a <;> cases b <;> cases a' <;> cases b' <;> decide
+  word _ := [(false, true), (true, true), (false, false), (true, false)]
+  word_pos := fun _ => Nat.succ_pos _
+  cell _ v := filled = true ∧ v = (false, false)
+  closed := by
+    rintro _ _ ⟨_, rfl⟩
+    exact .cons (q := (true, false)) rfl (.cons (q := (true, true)) rfl
+      (.cons (q := (false, true)) rfl (.one rfl)))
+  height _ := 1
+  height_pos := fun _ => Nat.one_pos
+  cap _ := 0
+
+theorem square_tall (filled : Bool) : (square filled).Tall := by
+  intro i v _
+  show 4 ≤ 4 * (1 + 0) + 1
+  decide
+
+/-- First command, second command. -/
+def firstSecond : List (Letter Bool) := [(false, true), (true, true)]
+
+/-- Second command, first command. -/
+def secondFirst : List (Letter Bool) := [(true, true), (false, true)]
+
+/-- First command, second command, first command back. -/
+def detour : List (Letter Bool) := [(false, true), (true, true), (false, false)]
+
+theorem square_legal (filled : Bool) :
+    Legal (square filled) (false, false) firstSecond (true, true) ∧
+    Legal (square filled) (false, false) secondFirst (true, true) ∧
+    Legal (square filled) (false, false) detour (false, true) :=
+  ⟨.cons (q := (true, false)) rfl (.one rfl), .cons (q := (false, true)) rfl (.one rfl),
+    .cons (q := (true, false)) rfl (.cons (q := (true, true)) rfl (.one rfl))⟩
+
+theorem square_slide : Same (square true) (false, false) firstSecond secondFirst :=
+  Deform.square (X := (square true).coarse) (q := (true, false)) (q' := (true, true))
+    (p' := (false, true)) (s' := (false, true)) (u' := (true, true)) rfl rfl rfl rfl
+    ⟨(), ⟨rfl, rfl⟩, rfl⟩ (.refl _)
+
+theorem square_detour : Same (square true) (false, false) detour [(true, true)] :=
+  (square_slide.right [(false, false)]).trans
+    (Deform.step (X := (square true).coarse) (q := (false, true)) rfl
+      (Deform.pair (X := (square true).coarse) (p := (false, true)) (q := (true, true))
+        (s := (false, true)) rfl []))
+
+/-- Counts a passage of one side of the square, the one that leaves the first corner with
+the first command. A passage the other way counts negative. -/
+def sideWeight (l : Letter Bool) (x : Bool × Bool) : Int :=
+  if l = (false, true) ∧ x = (false, false) then 1
+  else if l = (false, false) ∧ x = (true, false) then -1 else 0
+
+/-- All passages of this side along a word. -/
+def sideCount : Bool × Bool → List (Letter Bool) → Int
+  | _, [] => 0
+  | x, l :: α =>
+    match squareStep l x with
+    | none => 0
+    | some y => sideWeight l x + sideCount y α
+
+theorem sideCount_cons {l : Letter Bool} {x y : Bool × Bool}
+    (h : squareStep l x = some y) (α : List (Letter Bool)) :
+    sideCount x (l :: α) = sideWeight l x + sideCount y α := by
+  simp [sideCount, h]
+
+theorem sideCount_append {filled : Bool} {x y : Bool × Bool} {α : List (Letter Bool)}
+    (h : Legal (square filled) x α y) (β : List (Letter Bool)) :
+    sideCount x (α ++ β) = sideCount x α + sideCount y β := by
+  induction h with
+  | nil => simp [sideCount]
+  | cons hs _ ih =>
+    rw [List.cons_append, sideCount_cons hs, sideCount_cons hs, ih, Int.add_assoc]
+
+theorem sideCount_pair {l : Letter Bool} {x y : Bool × Bool}
+    (h : squareStep l x = some y) (β : List (Letter Bool)) :
+    sideCount x (l :: opp l :: β) = sideCount x β := by
+  have h' : squareStep (opp l) y = some x := (square false).undo h
+  have e : sideWeight l x + sideWeight (opp l) y = 0 := by
+    rcases l with ⟨c, s⟩
+    rcases x with ⟨a, b⟩
+    rcases y with ⟨a', b'⟩
+    revert h
+    cases c <;> cases s <;> cases a <;> cases b <;> cases a' <;> cases b' <;> decide
+  rw [sideCount_cons h, sideCount_cons h', ← Int.add_assoc, e, Int.zero_add]
+
+/-- When the cell is left out, equivalent words pass this side equally often. -/
+theorem sideCount_same {x : Bool × Bool} {α β : List (Letter Bool)}
+    (e : Same (square false) x α β) : sideCount x α = sideCount x β := by
+  induction e with
+  | near n =>
+    cases n with
+    | pair b ha hs =>
+      rw [sideCount_append ha, sideCount_append ha]
+      exact congrArg _ (sideCount_pair hs b).symm
+    | fill b ha hd =>
+      obtain ⟨_, ⟨h, _⟩, _⟩ := hd
+      cases h
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+/-- The square shows that the demands can be met and that the cells matter.
+
+If the cell is filled, then the two orders of the commands are two ways to perform one
+solution: their fine walks can be deformed into each other. If the cell is left out,
+they are two different solutions. -/
+theorem square_orders :
+    FineSame (square true) (false, false)
+      (play (square true) (false, false) firstSecond)
+      (play (square true) (false, false) secondFirst) ∧
+    ¬ FineSame (square false) (false, false)
+      (play (square false) (false, false) firstSecond)
+      (play (square false) (false, false) secondFirst) := by
+  refine ⟨(play_same_iff (square_legal true).1 (square_legal true).2.1).2 square_slide, ?_⟩
+  intro h
+  have h1 := sideCount_same
+    ((play_same_iff (square_legal false).1 (square_legal false).2.1).1 h)
+  revert h1
+  decide
+
+/-- The least price of a class on the square. Take the play "first command, second
+command, first command back". If the cell is filled, then the cheapest fine walk in its
+class costs 1. If the cell is left out, then it costs 3. -/
+theorem square_prices :
+    Least (fun k => ∃ h, FineWalk (square true) (false, false) h (false, true) ∧
+      FineSame (square true) (false, false) (play (square true) (false, false) detour) h ∧
+      (square true).price h = k) 1 ∧
+    Least (fun k => ∃ h, FineWalk (square false) (false, false) h (false, true) ∧
+      FineSame (square false) (false, false) (play (square false) (false, false) detour) h ∧
+      (square false).price h = k) 3 := by
+  constructor
+  · obtain ⟨n, h1, h2⟩ := word_price (square_tall true) (square_legal true).2.2
+    have h3 : Least (fun k => ∃ β, Legal (square true) (false, false) β (false, true) ∧
+        Same (square true) (false, false) detour β ∧ β.length = k) 1 := by
+      refine ⟨⟨[(true, true)], .one rfl, square_detour, rfl⟩, ?_⟩
+      rintro k ⟨β, h4, _, rfl⟩
+      cases h4 with
+      | cons => simp
+    rwa [h2.unique h3] at h1
+  · obtain ⟨n, h1, h2⟩ := word_price (square_tall false) (square_legal false).2.2
+    have h3 : Least (fun k => ∃ β, Legal (square false) (false, false) β (false, true) ∧
+        Same (square false) (false, false) detour β ∧ β.length = k) 3 := by
+      refine ⟨⟨detour, (square_legal false).2.2, .refl _, rfl⟩, ?_⟩
+      rintro k ⟨β, h4, h5, rfl⟩
+      have h6 : sideCount (false, false) β = 1 := (sideCount_same h5).symm
+      match β, h4, h6 with
+      | [l], .cons hs (.nil _), h6 =>
+        exfalso
+        have hs' : squareStep l (false, false) = some (false, true) := hs
+        rcases l with ⟨c, s⟩
+        revert hs' h6
+        cases c <;> cases s <;> decide
+      | [l, l'], .cons (q := y) hs (.cons hs2 (.nil _)), _ =>
+        exfalso
+        have hs' : squareStep l (false, false) = some y := hs
+        have hs2' : squareStep l' y = some (false, true) := hs2
+        rcases l with ⟨c, s⟩
+        rcases l' with ⟨c', s'⟩
+        rcases y with ⟨a, b⟩
+        revert hs' hs2'
+        cases c <;> cases s <;> cases c' <;> cases s' <;> cases a <;> cases b <;> decide
+      | _ :: _ :: _ :: _, _, _ => simp
+    rwa [h2.unique h3] at h1
+
+end Square
+
 /-
 PLAN
 (Parts a to e and the machine layer are proved above.)
-8. Examples and sharpness.
-   * A square with two commuting commands.
+8. Examples and limits, still to do.
    * A machine with a hidden switch over every set of rules. It has all the laws,
      also the extra ones.
    * A machine with a hidden loose loop. It has the basic laws but not the extra ones.
