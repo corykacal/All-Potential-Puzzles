@@ -347,6 +347,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What exactly is Sidon necessary for? | [Weight criterion and counter action](power_conjugates.md#formal-scope) · [Lean](../proofs/PowerWeights.lean) |
 | Can every distinct reduced history need its own slot? | [Full tables](flip_peak.md) · [Constructor](../lab/flip_peak.py) |
 | Can two swaps rescue a sharing plan if any one pair is skipped? | [Eight Cups](hand_spokes.md) · [Solver](../lab/hand_spokes.py) |
+| What does a spare open lid save? | [Two Clips](hand_echo.md) · [Solver](../lab/hand_echo.py) |
 | Can three passes output every even permutation of five objects? | [110 counters](power_simple.md) · [Lookup](../lab/power_simple.py) |
 | Can two moves read any finite permutation table and clear every other slot? | [Square grid](power_tape.md) · [Compiler](../lab/power_tape.py) |
 | How short a cyclic line can read arbitrary permutations? | [Interference criterion](power_line.md) · [Constructor](../lab/power_line.py) |
