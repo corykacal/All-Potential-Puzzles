@@ -208,6 +208,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Does adding a second diagonal force another control? | [Outerplanarity](flat_orders.md) characterizes rank equality and strengthens the lower bound for unlabelled maps. | [Orders and checks](../lab/test_flat_orders.py) · [Lean](../proofs/FlatOrders.lean) <!-- claims flat_orders flat_lean flat_recognition outer_mergers flat_homology --> |
 | Is there a second way to attain the same minimum span? | [Uniqueness](detents.md#uniqueness-and-lean-verification) holds label by label for a prescribed chain. | [Lean](../proofs/MeterProduct.lean) <!-- claims meter_product --> |
 | Can a whole diagram survive changes in every limit? | [Sliding maxima](stable_diagrams.md) allow arbitrary reversals with open margins for all the comparisons. | [Cells and budgets](../lab/test_stable_diagrams.py) <!-- claims stable_diagrams window_variation stable_piece --> |
+| Does the gap over rank grow? | [Disjoint subdivisions](flat_prior.md) give an improved homology obstruction and place the graph criterion in prior work. | [Original order argument](flat_orders.md) <!-- claims flat_prior flat_blocks --> |
 
 ## What can we make with changing budgets?
 

@@ -241,6 +241,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When does the drawing predict the minimum number of controls? | [Outerplanarity and binary flats](flat_orders.md) · [Lean](../proofs/FlatOrders.lean) |
 | Are the minimum tick weights forced? | [Mixed radix uniqueness](detents.md#uniqueness-and-lean-verification) · [Lean](../proofs/MeterProduct.lean) |
 | Can every reading have slack at once? | [Stable diagrams in 3D](stable_diagrams.md) · [Tests](../lab/test_stable_diagrams.py) |
+| How does the graph test relate to earlier work? | [Historical boundary and stronger packing](flat_prior.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
