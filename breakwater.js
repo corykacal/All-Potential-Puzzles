@@ -106,6 +106,30 @@
     }
     return frames;
   }
+  // Each pose shows the board after the pair is reseated and the small
+  // puck returned to center. Keep both domino identities through each turn.
+  function walkthrough(layout,path,guard,pitch,parts) {
+    const {n}=layout;
+    const frames=lesson(layout,path,guard);
+    return frames.map(({board,open},i)=>{
+      const exits="The small puck can escape "+open.join(" or ")+".";
+      if (!i) return {parts,caption:"Start here. Count columns and rows from the top left. "+exits};
+      const [x,y]=path[i-1];
+      const cx=(x-n/2)*pitch, cy=(n/2-y)*pitch;
+      const horizontal=board[(y-1)*n+x-1]==="H";
+      const direction=horizontal?"vertical to horizontal":"horizontal to vertical";
+      // Rotate the two centers clockwise about the middle of this 2 × 2 square.
+      parts=parts.map(part=>{
+        if (!part.name.startsWith("Domino ")) return part;
+        const [a,b,z]=part.center;
+        const dx=a-cx, dy=b-cy;
+        if (Math.abs(dx)>pitch/2 || Math.abs(dy)>pitch/2) return part;
+        return {...part,center:[cx+dy,cy-dx,z],rotate:horizontal?0:Math.PI/2,
+          color:colors[horizontal?1:2]};
+      });
+      return {parts,caption:"At column "+x+", row "+y+", turn the pair from "+direction+". "+exits};
+    });
+  }
   function challenge(n,fixed,guard,minimum,maximum,level,seed) {
     const {links,starts}=boardGraph(n);
     const offset=random(seed)(starts.length);
@@ -155,7 +179,11 @@
       const small=G.circle(1.8*p/2-r), large=G.circle(2.06*p/2-r), h=4.8;
       parts.push(G.part("Small puck",G.loft([small,0],[small,h]),colors[3],[0,0,floor+base+h/2]));
       parts.push(G.part("Large puck",G.loft([large,0],[large,h]),colors[0],[n*p/2+p+6,0,h/2]));
-      return {parts,layout:{n,start,goal},metric:[path.length,"flips"],secondary:[reachable,"reachable layouts"],
+      const layout={n,start,goal};
+      return {parts,layout,metric:[path.length,"flips"],secondary:[reachable,"reachable layouts"],
+        walkthrough:walkthrough(layout,path,guard,p,parts),
+        startText:"Set the dominoes around the fixed center tile as shown. Set the small puck aside while turning a pair.",
+        winText:"Match the target domino pattern. Keep at least one exit open for the small puck after every turn.",
         diagrams:[diagram(start,n),diagram(goal,n)],path,
         rules:"Rearrange the dominoes to match the target. Each matching pair of letters marks one domino. Any domino can fill that spot. Keep the center tile fixed. "+
           "Set the puck aside. Find two parallel dominoes that form a 2 × 2 square. Lift both and turn them together a quarter turn in that same square. "+

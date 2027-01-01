@@ -127,17 +127,34 @@
     // Read the box from above, with physical +Y towards the back.
     return [0,16].map(start=>[12,8,4,0].map(row=>grid.slice(start+row,start+row+4).join("")).join("\n"));
   }
-  function instructions(answer) {
-    const [low,high]=layers(answer.cover);
+  function assemblyGuide(answer,parts,pitch) {
     const name=mask=>bits(mask).map(i=>labels[i]).join("+");
-    const joins=answer.steps.map(([s,t,d],i)=>{
+    const stage=caption=>({caption,parts:parts.map(p=>({...p,center:p.center.slice()}))});
+    const walkthrough=[stage("Orient the four copies as shown. Keep them apart and leave room to slide each one straight in.")];
+    for (const [s,t,d] of answer.steps) {
       const swap=bits(s).length>bits(t).length;
+      const moving=bits(swap?t:s), fixed=bits(swap?s:t), sign=swap?-1:1;
       const from=swap?["the left","the front","below"]:["the right","the back","above"];
-      return (i+1)+". Hold "+name(swap?s:t)+". Slide "+name(swap?t:s)+" in from "+from[d]+".";
-    });
-    return "Bottom layer\n"+low+"\n\nTop layer\n"+high+
+      const caption="Hold "+name(swap?s:t)+". Slide "+name(swap?t:s)+" in from "+from[d]+".";
+
+      // Back out each new join in ALL prior frames. Clear the full extent
+      // of the two subassemblies, including their earlier assembly strokes.
+      // More space vertically keeps stacked pieces legible in the tilted view.
+      let distance=0;
+      for (const frame of walkthrough) {
+        const edge=(i,side)=>sign*frame.parts[i].center[d]+side*parts[i].size[d]/2;
+        distance=Math.max(distance,Math.max(...fixed.map(i=>edge(i,1)))-Math.min(...moving.map(i=>edge(i,-1))));
+      }
+      distance+=pitch*(d===2?5:1.5);
+      for (const frame of walkthrough) for (const i of moving) frame.parts[i].center[d]+=sign*distance;
+      walkthrough.push(stage(caption));
+    }
+    const [low,high]=layers(answer.cover);
+    const joins=walkthrough.slice(1).map(({caption},i)=>(i+1)+". "+caption);
+    const solution="Bottom layer\n"+low+"\n\nTop layer\n"+high+
       "\n\nBoth viewed from above. The top row is the back. Orient the four copies as shown. "+
       "Make each join in open space. Hold joined groups together for later slides.\n"+joins.join("\n");
+    return {walkthrough,solution};
   }
 
   // The specific handedness and pair-assemblable packing A from False Twin.
@@ -188,7 +205,9 @@
         print:"Print all four copies or print one four times. Keep their handedness. "+
           (support?"Use removable supports beneath overhangs and clean contact faces before assembly.":"Each upper cube sits on a lower cube in the print pose.")+
           " Nominal gap between neighbors is "+gap+" mm. Check the fit without forcing the pieces.",
-        solution:instructions(answer),path:answer.steps};
+        startText:"Start with the four identical pieces apart. Turn each piece to line it up before sliding it into place.",
+        winText:"Fit all four pieces into a solid block four cubes wide, four deep and two high. All six faces should be flat.",
+        ...assemblyGuide(answer,parts,pitch),path:answer.steps};
     }
   };
 })();
