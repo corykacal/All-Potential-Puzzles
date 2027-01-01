@@ -55,4 +55,8 @@ For the opening puzzle the two constants attain the bound. At widths $(2,3)$ we 
 
 Run `python -B lab/branch_slots.py` and `python -B -m unittest lab.test_branch_slots`. The [compiler](../lab/branch_slots.py) returns the visible reading per seat, the actual reversible branches and [plate tracks](../lab/lane_plate.py). For nonuniversal widths supply an explicit seat budget. The implementation uses the increasing counts, so failure within a budget alone cannot prove unbounded impossibility.
 
-The [tests](../lab/test_branch_slots.py) compare 729 two-command tables on three readings at each of three width vectors with direct enumeration through six seats. They exercise the unequal-width threshold on constant tables and recover physical branch readings from coordinates for two four-reading examples. The theorem and its physical interpretation are outside Lean. No physical trial has been conducted.
+The [tests](../lab/test_branch_slots.py) compare 729 two-command tables on three readings at each of three width vectors with direct enumeration through six seats. They exercise the unequal-width threshold on constant tables and recover physical branch readings from coordinates for two four-reading examples. No physical trial has been conducted.
+
+## Formal boundary
+
+[BranchSlots.lean](../proofs/BranchSlots.lean) proves `works_iff` for valid tables, including explicit partial injections, their domain and inverse uniqueness. It proves least counts, the worst-case partial sums (`majorizes` and `majorizes_least`), the exact budget and width tests (`sharp_budget` and `sharp_width`), the boundary and equal-width formulas, and the twelve-seat example. The rational slope is compared by a common denominator. The linear dual, physical implementation, Python runtime and the semantics of observing reverse choices are separate arguments.
