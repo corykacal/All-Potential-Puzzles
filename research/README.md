@@ -384,6 +384,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many keys let every railway signal travel its minimum? | [Night Line](hand_trial.md) · [Solver](../lab/hand_trial.py) |
 | How fast does the two-key puzzle grow? | [An exact recurrence and a six-lock challenge](night_law.md) |
 | What changes with three or more keys? | [A growth law for every key count and a six-row price puzzle](night_three.md) |
+| How many shortest scripts fit a Night Line board? | [A counting recurrence and the optimal washer supply](night_count.md) |
 | Can a single height meter produce holes of arbitrary dimension? | [Annular rooms](roof_gates.md) · [Constructor](../lab/roof_gates.py) |
 | What can a trace certify about changing windings? | [Sample arithmetic](../proofs/RoofGates.lean) · [Rooms](roof_gates.md#finite-trace-certificates) |
 | Can the topology recover every post height? | [Integral persistence](roof_persistence.md) · [Inverse constructor](../lab/roof_persistence.py) |

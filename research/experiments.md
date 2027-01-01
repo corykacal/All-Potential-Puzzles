@@ -32,6 +32,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | Four counters and two washers | Keep [Night Line](hand_trial.md) connected while moving the last signal. Try for 30 clicks with one key and 20 with two. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
 | How fast does the two-key puzzle grow? | [An exact recurrence and a six-lock challenge](night_law.md) | [Tests](../lab/test_night_law.py) <!-- claims night_law --> |
 | What changes with three or more keys? | [A growth law for every key count and a six-row price puzzle](night_three.md) | [Tests](../lab/test_night_three.py) <!-- claims night_three --> |
+| How many shortest scripts fit a Night Line board? | [A counting recurrence and the optimal washer supply](night_count.md) | [Tests](../lab/test_night_count.py) <!-- claims night_count --> |
 | Nine erasable dominoes and a spare | Clear three laps under triangle exchanges in [Last Domino](loop_game.md). Try to score 19 plays. | [Tests](../lab/test_loop_game.py) <!-- claims last_domino domino_gap --> |
 
 ## Find a model or a counterexample
