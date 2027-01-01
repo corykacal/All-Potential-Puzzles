@@ -1,0 +1,153 @@
+// Run from the repository root with node test_fastener.js. No files are written.
+"use strict";
+const assert=require("node:assert/strict");
+for (const name of ["geometry","lettering","engrave","labels","core","dials","fastener","motion"])
+  require("./docs/"+name+".js");
+const G=PuzzleGeometry;
+function near(a,b,tolerance=.001) {
+  if (!(Math.abs(a-b)<tolerance)) assert.fail(`${a} differs from ${b} by at least ${tolerance}`);
+}
+
+// Recover the assembly from the manifold-checked float32 coordinates used for
+// STL and 3MF. Slice actual triangles, independent of the thread generator.
+function assembled(p) {
+  return G.assemble({...p,v:p.v.map(q=>G.sub(q,p.origin))});
+}
+function slice({v,f},z) {
+  const edges=[];
+  function cut(a,b) {
+    const t=(z-a[2])/(b[2]-a[2]);
+    return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])];
+  }
+  for (const [i,j,k] of f) {
+    const a=v[i],b=v[j],c=v[k],x=a[2]>z,y=b[2]>z,w=c[2]>z;
+    if (x===y && x===w) continue;
+    const p=x!==y?cut(a,b):cut(a,c), q=y!==w?cut(b,c):cut(a,c);
+    edges.push([p[0],p[1],q[0]-p[0],q[1]-p[1]]);
+  }
+  return edges;
+}
+function clearance(edges,x=0,y=0) {
+  let min=Infinity;
+  for (const [a,b,dx,dy] of edges) {
+    const u=x-a,v=y-b,t=Math.max(0,Math.min(1,(u*dx+v*dy)/(dx*dx+dy*dy)));
+    min=Math.min(min,(u-dx*t)**2+(v-dy*t)**2);
+  }
+  return Math.sqrt(min);
+}
+
+// First wall along each ray. Offset samples from mesh seams and layer lines.
+const n=48, rays=G.range(n).map(i=>{
+  const a=(i+.37)*G.tau/n;
+  return [Math.cos(a),Math.sin(a)];
+});
+function radii(mesh,z) {
+  const edges=slice(mesh,z);
+  return rays.map(([x,y])=>{
+    let first=Infinity;
+    for (const [a,b,dx,dy] of edges) {
+      const det=x*dy-y*dx, t=(a*y-b*x)/det;
+      if (!(t>=0 && t<=1)) continue;
+      const r=(a*dy-b*dx)/det;
+      if (r>0) first=Math.min(first,r);
+    }
+    assert.ok(Number.isFinite(first),`missing wall at z=${z}`);
+    return first;
+  });
+}
+
+function checkThread(spindle,cap,seat,spec) {
+  const {length,pitch,boreDepth,radialClearance}=spec;
+  assert.equal(spec.hand,"right");
+  near(pitch,2.4); near(length,8.4); near(radialClearance,.32);
+  near(G.bounds(spindle.v).hi[2],seat+length);
+  const {lo,hi}=G.bounds(cap.v);
+  near(lo[2],seat);
+  assert.ok(boreDepth-length>=.79 && hi[2]-seat-boreDepth>=1.99);
+  assert.ok(Math.max(...radii(cap,seat+boreDepth-.01))<4.2);
+  assert.ok(Math.min(...radii(cap,seat+boreDepth+.01))>8);
+  // The shoulder must stop the cap before it clamps a disc.
+  const stop=Math.min(...radii(spindle,seat-.01)), mouth=Math.max(...radii(cap,seat+.01));
+  assert.ok(stop-mouth>.6 && mouth>4.2);
+  assert.ok(Math.max(...radii(spindle,seat+length-.01))<2.9);
+
+  const layers=G.range(Math.round(n*length/pitch)).map(i=>seat+(i+.5)*pitch/n);
+  const male=layers.map(z=>radii(spindle,z)), female=layers.map(z=>radii(cap,z));
+  let min=Infinity;
+  for (let turn=0;turn<layers.length;turn++) {
+    // One CCW increment raises the cap one layer. Compare every overlapping
+    // cross section in the cap's rotated frame, including the lead-ins.
+    for (let i=turn;i<layers.length;i++) for (let j=0;j<n;j++) {
+      const gap=female[i-turn][(j+n-turn%n)%n]-male[i][j];
+      min=Math.min(min,gap);
+      if (i-turn>=n && i<3*n) near(gap,radialClearance,.07);
+    }
+  }
+  assert.ok(min>.24,`minimum sampled thread gap ${min} mm`);
+  // A straight pull by half a pitch instead must catch two full turns.
+  // This also rejects a pair of plain cylinders with a matching gap.
+  for (let j=0;j<n;j++) for (const start of [n,2*n]) {
+    let overlap=0;
+    for (let i=start;i<start+n;i++) overlap=Math.max(overlap,male[i][j]-female[i-n/2][j]);
+    assert.ok(overlap>.4,`insufficient engagement on ray ${j}`);
+  }
+  return min;
+}
+
+function verify(params,mark) {
+  const r=PuzzleLab.generate("dials",1,1,42,params,mark);
+  const {thickness,play,diameter,gap}=r.recipe.params;
+  const meshes=r.plate.map(assembled), discs=meshes.slice(0,-3);
+  const [spindle,cap,pin]=meshes.slice(-3);
+  assert.deepEqual([spindle.name,cap.name,pin.name],["Spindle","Cap","Pin"]);
+  assert.equal(discs.length,params.discs);
+  const top=3+discs.length*thickness, spec=r.recipe.fastener;
+  near(spec.axialPlay,.45);
+  const min=checkThread(spindle,cap,top+spec.axialPlay,spec);
+
+  // The pin head rides on the stack. The tip clears even the enlarged
+  // engraved base, and the narrow upper foot clears the entire pin sweep.
+  const tip=G.bounds(pin.v).lo[2], radius=([x,y])=>Math.hypot(x,y);
+  const stem=Math.max(...radii(spindle,3.01));
+  near(stem,5,.01);
+  assert.ok(tip>1 && tip<2);
+  assert.ok(Math.min(...radii(spindle,2.99))>10);
+  const foot=Math.max(...radii(spindle,tip));
+  const fromPin=([x,y])=>Math.hypot(x,y-20);
+  const pinRadius=Math.max(...pin.v.filter(p=>p[2]<top-.01).map(fromPin));
+  near(pinRadius,diameter/2);
+  const head=Math.max(...pin.v.map(fromPin));
+  const capRadius=Math.max(...cap.v.map(radius));
+  assert.ok(foot>10 && capRadius>7);
+  assert.ok(Math.min(20-head-capRadius,20-pinRadius-foot)>3);
+  near(Math.min(...pin.v.filter(p=>fromPin(p)>2).map(p=>p[2])),top);
+
+  const walls=discs.map((p,i)=>{
+    const {lo,hi}=G.bounds(p.v);
+    near(hi[2],top-i*thickness); near(lo[2],hi[2]-thickness);
+    const edges=slice(p,p.center[2]);
+    near(clearance(edges)-stem,play,.01);
+    return edges;
+  });
+  // Sample the turn, slide and endpoint of every move.
+  for (let step=0;step<r.walkthrough.length;step++) for (const t of [.28,.78,1]) {
+    const pose=PuzzleMotion.pose(r,step,t);
+    for (const i of [-3,-2]) {
+      const p=pose.at(i), fixed=r.parts.at(i);
+      assert.ok(p.v===fixed.v && p.rotate===fixed.rotate && p.invert===fixed.invert);
+      assert.deepEqual(p.center,fixed.center);
+    }
+    const [x,y,h]=pose.at(-1).center;
+    near(x,0); near(h,pin.center[2]); assert.ok(y>=20);
+    for (let i=0;i<discs.length;i++) {
+      const {rotate,center}=pose[i], c=Math.cos(rotate),s=Math.sin(rotate);
+      const [a,b,z]=discs[i].center;
+      near(center[0],a*c-b*s); near(center[1],a*s+b*c); near(center[2],z);
+      // Transform the moving pin back into this disc's stationary frame.
+      assert.ok(clearance(walls[i],y*s,y*c)>pinRadius+gap-.02,`pin interference at move ${step}, disc ${i}`);
+    }
+  }
+  console.log(`Dials (${discs.length} discs, label=${mark}) passed. Minimum sampled thread gap ${min.toFixed(3)} mm.`);
+}
+verify({profile:"Nested",discs:2,levels:5,pairs:1,thickness:2,diameter:3,gap:.2,play:.15},"none");
+verify({profile:"Nested",discs:6,levels:13,pairs:1,thickness:4,diameter:3.8,gap:.5,play:.4},"specs");
