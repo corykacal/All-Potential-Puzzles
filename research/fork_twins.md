@@ -87,6 +87,6 @@ python -B lab/fork_twins.py --all-fields --fixed
 python -B lab/test_fork_twins.py
 ~~~
 
-The [checker](../lab/test_fork_twins.py) tests all eight six-label assignments to the three families. It also checks the integral matrices in both directions and their compatibility with the prescribed arrows. A smaller companion construction in `fork_square.md` allows extra maps that merge labels. Here every added reading on the extra alphabet is a permutation.
+The [checker](../lab/test_fork_twins.py) tests all eight six-label assignments to the three families. It also checks the integral matrices in both directions and their compatibility with the prescribed arrows. A smaller companion construction in [Two readings of one choice](fork_square.md) allows extra maps that merge labels. Here every added reading on the extra alphabet is a permutation.
 
 The proof uses the original fork argument and elementary linear algebra. The [earlier linear test](fork_prior.md#what-linear-extensions-of-the-maps-can-lose) concerns a different obstruction. Here both input diagrams have physical models under the ideal assumptions. Hands-on trials and a historical priority claim remain outside the result.

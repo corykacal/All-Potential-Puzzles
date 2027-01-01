@@ -128,6 +128,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How far can removing a reference choice raise the budget count? | [One more limit](fork_bound.md) · [Lean](../proofs/ForkBound.lean) |
 | Can integral homology miss an entire travel limit? | [Three exits](fork_twins.md) · [Permutation games](../lab/fork_twins.py) |
 | When can we keep the starting stages incomparable? | [Census through eight stages](fork_bound.md#can-a-different-plane-keep-the-minima-apart) |
+| Can even an ordered word hide a missing solution? | [Two readings of one choice](fork_square.md) · [Generator](../lab/fork_square.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

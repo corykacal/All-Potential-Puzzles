@@ -70,6 +70,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Can we bound the increase across a whole class? | [One extra limit](fork_bound.md) suffices for consecutive ancestor sets. In a plane with incomparable starting stages, three is sharp. | [Proof](../proofs/ForkBound.lean) · [Layout census](../lab/test_fork_bound.py) <!-- claims fork_bound fork_bound_lean fork_layout --> |
 | Can two games agree in every integral homology group and map? | [Three exits](fork_twins.md) forces a common fixed label. Even with permutation readings the minimum can differ. | [Integer inverse check](../lab/test_fork_twins.py) <!-- claims fork_twins fork_integral --> |
 | Does another plane separate the starting stages? | [Through eight stages](fork_bound.md#can-a-different-plane-keep-the-minima-apart), every order with an interval-preserving plane admits such a layout. | [Census](../lab/test_planar_minima.py) <!-- claims planar_minima --> |
+| What does the algebra forget? | [Two readings](fork_square.md) gives identical augmented free group diagrams with different minimum travel limits. | [Check substitutions](../lab/test_fork_square.py) <!-- claims fork_square fork_word --> |
 
 ## What can we make with changing budgets?
 
