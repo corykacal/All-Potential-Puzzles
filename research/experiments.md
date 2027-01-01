@@ -243,6 +243,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can we save comparisons while increasing travel tolerance? | [A 17-reading construction](universal_axes.md#seventeen-readings-with-linear-denominators) attains 1/179 on the marked example. | [Checks](../lab/test_universal_axes.py) <!-- claims linear_rows row_precision --> |
 | How rigid is a shared comparison? | [Optimal precision](universal_axes.md#a-sharp-precision-cost-for-one-shared-comparison) forces both extreme charges and the cap. | [Lean](../proofs/SharedPrecision.lean) <!-- claims precision_lean --> |
 | What makes the pair and triple codes optimal? | [Equality and stability](word_resources.md#short-segments-and-equality) follow from local energy certificates. | [Lean](../proofs/TowerProduct.lean) <!-- claims tower_product --> |
+| How many keys does a continuous track need? | [Night Line](hand_trial.md) changes from exponential to quadratic travel for the last signal. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
 
 ## What can we make with changing budgets?
 
