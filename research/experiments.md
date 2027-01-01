@@ -232,6 +232,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How can three readings add genuinely new components? | [Horizontal travel](axis_births.md) realizes every finite graph filtration, including empty starts. | [Tests](../lab/test_axis_births.py) <!-- claims axis_births axis_circles --> |
 | Can imperfect walls preserve a prescribed puzzle? | [A retraction and an image](stable_audit.md) separate single-specimen and two-clearance guarantees. | [Tests](../lab/test_stable_audit.py) <!-- claims stable_audit stable_word --> |
 | What does a minimum bar count imply about a simple matroid? | [Local tests](ternary_orders.md) force representation over all sufficiently large fields. | [Checks](../lab/test_ternary_orders.py) <!-- claims matroid_orders matroid_fields disk_three --> |
+| Which stages can be active without paying their full price? | [Three nested supports](stable_diagrams.md#which-stages-can-be-partially-active) classify the rational regions and a single probe tests a segment. | [Lean](../proofs/StableRows.lean) <!-- claims stable_rows stable_probe --> |
 
 ## What can we make with changing budgets?
 

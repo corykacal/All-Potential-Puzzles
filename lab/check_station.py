@@ -13,6 +13,21 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'StableRows': ('error_iff', 'nominal_safe', 'horizontal_error', 'integral_test', 'threshold',
+                   'mass_margin', 'retained', 'normalized', 'charge_bounds', 'extract',
+                   'face_slack', 'region_face', 'simplex_box', 'simplex_slack', 'simplex_region',
+                   'uniform_data', 'canonical_activation', 'canonical_payment', 'uniform_trim', 'supports_iff',
+                   'face_transfer', 'stable_transfer', 'same_supports', 'endpoints', 'blend_mass',
+                   'blend_box', 'blend_enough', 'blend_simplex', 'trim_rule', 'blend_activation',
+                   'blend_paid', 'segment', 'support_shrinks', 'segment_on_face', 'settings_box',
+                   'horizontal_iff', 'peaks_exact', 'signed_samples', 'witness_exact', 'projection_lower',
+                   'projection_paid', 'canonical_samples', 'canonical_cost', 'canonical_iff', 'observe_region',
+                   'observe_face', 'realize', 'observations_iff', 'tent_variation', 'weighted_tent',
+                   'full_face', 'levels_support', 'levels_capacity', 'levels_activation', 'levels_cost',
+                   'levels_slack', 'levels_region', 'flags_iff', 'activation_affine', 'boundary_supports',
+                   'charge_affine', 'boundary_region', 'stratum_segment', 'stratum_convex', 'boundary_test',
+                   'probe_iff', 'strict_levels', 'shared_levels', 'sharp_error', 'actual_supports',
+                   'perturbed_supports'),
     'AxisGraph': ('bounds', 'connector_test', 'bridge_test', 'pair', 'no_triangle',
                   'exact_faces', 'row_margin', 'horizontal_margin', 'dial_order', 'stable_faces',
                   'permanent_loss', 'bridge_leak', 'delayed_exact', 'one_row_obstruction', 'Compact.formula',
@@ -181,6 +196,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'StableRows':
+        source = (ROOT / 'proofs' / 'ProjectionTrim.lean').read_bytes() + b'\n' + source
     if module == 'FlatLattice':
         source = (ROOT / 'proofs' / 'FlatOrders.lean').read_bytes() + b'\n' + source
     if module == 'BlockMinimum':

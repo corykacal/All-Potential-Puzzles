@@ -147,6 +147,18 @@ Use a common small $\epsilon>0$ and replace each simplex coordinate $u_i$ in the
 
 Join linearly within each half. For $0<\epsilon<1/2$ the inequalities defining the actual walls are strict at the stated intermediate heights, including the narrower interval at each step. They stay strict on open segments by affine interpolation, since $x$ is constant in each slot. The path bills depend continuously on $\epsilon$ and the original simplex point. At $\epsilon=0$ all displayed simplex points have strict slack in every limit. Compactness and finitely many grades give a uniform positive perturbation preserving those limits. Varying the perturbation from zero gives a homotopy of the entire witness family. A compact time interval away from the two endpoints even gives uniform positive clearance on that family.
 
+## Which stages can be partially active?
+
+At a rational setting use $F=\{i:u_i>\delta\}$, $G=\{i:u_i\ge\delta\}$ and $H=\{i:u_i>0\}$. These are respectively the stages retained by normalization, charged at full price and active at all. With the strict margins above, **exactly** the patterns
+$$
+\varnothing\ne F\subseteq G\subseteq H,\qquad G\in K_b
+$$
+occur. Put the coordinates in $F$ at one, those in $G\setminus F$ at threshold and those in $H\setminus G$ at a sufficiently small positive rational, using zero elsewhere. Conversely mass forces $F$ nonempty and the full charges force $G$ affordable. In particular, a stage forbidden by itself may still move slightly. Each pattern cuts out a convex region, since the saturation function on each coordinate is affine there.
+
+There is a useful segment test. Take two feasible rational endpoints $x,y$ with a common denominator $D$ for the coordinates of $y$. Put $m=(4n+1)D+1$. The entire half-open segment $[x,y)$ stays feasible with the pattern of $x$ exactly when $(x+my)/(1+m)$ has that pattern. A coordinate strictly on the wrong side of a boundary at $y$ misses it by at least $1/(4nD)$, so the probe catches the change. Otherwise the affine regions extend to the endpoint by continuity.
+
+[StableRows.lean](../proofs/StableRows.lean) proves these statements for rational data and rational interpolation, along with the observed charges, sharp grid margins and normalization segment. It takes finite samples of the visits as hypotheses. The geometric argument supplying them for arbitrary paths and the continuous homotopies are outside that proof.
+
 ## A moving solid
 
 Write $R$ for the center region above. As in [the extremal tip method](probe_tips.md), replace the housing by $R+P$ and allow translation only. Take $P$ to be the convex hull of the rectangle $[-a,a]\times\{0\}\times[-d,d]$ and tips $(0,\pm K,0)$ with
