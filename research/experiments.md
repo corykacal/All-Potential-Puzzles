@@ -13,6 +13,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | Six numbered tiles and a gate tile G | Delay G by one place while every intermediate order still solves the gate puzzle. | [One swap versus four](face_reroute.md) · [Checks](../lab/test_face_reroute.py) <!-- claims face_reroute face_reroute_dist --> |
 | Six marked sectors and a crown | Work out how one changed contact can double the effort to move the crown, then study the wedge geometry. | [Crown Relay](solid_mission.md) · [Checks](../lab/test_solid_mission.py) <!-- claims solid_mission solid_gap --> |
 | A word on paper or the ideal six-peg model | Cross out the withdrawn pegs and cancel inverse letters. How can three missions of 960 orders each have different strategy groups? | [Winding missions](rope_station.md) · [Checks](../lab/test_rope_station.py) <!-- claims rope_station rope_twins --> |
+| Twelve cords with tagged ends | Keep [One Necklace](weave_puzzle.md) closed while exchanging the two target seams. Try the blocked twin. | [Checks](../lab/test_weave_puzzle.py) <!-- claims weave_puzzle weave_price weave_hard --> |
 
 ## Find a model or a counterexample
 
@@ -178,6 +179,8 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Why do 117,649 shortest wins need fewer states at length 18 than at 17? | [One extra letter](state_drop.md) can save order d divided by log d states. | [Cell checks](../lab/test_state_drop.py) <!-- claims state_drop --> |
 | Can a 19-state design allow 68 equal-weight wins and still rule out 53? | [Fibonacci and Stern bounds](solution_prior.md) prove the gap. | [Checks](../lab/test_solution_prior.py) <!-- claims solution_weight solution_stern --> |
 | Can every shortest solution survive two transcription errors? | [A fourteen-pad tray](repair_puzzle.md) attains the maximum odd count while correcting two entries. | [Checks](../lab/test_repair_puzzle.py) <!-- claims repair_puzzle repair_tilt --> |
+| What do solution counts say about towers of cubes? | [Pairs and triples](word_resources.md) are extremal for their Boolean lattice budgets. | [Tests](../lab/test_word_resources.py) · [Lean](../proofs/TowerNorm.lean) <!-- claims word_resources tower_chains tower_norm --> |
+| Where do permutation blocks stop maximizing solutions? | [A 365-state machine](sidon_words.md) starts a family with an exponentially growing advantage. | [Tests](../lab/test_sidon_words.py) <!-- claims sidon_words --> |
 
 ## What does rotation change?
 
@@ -198,6 +201,9 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | When do two extremities suffice to detect every illegal move? | [Order convexity](opposite_tips.md) is necessary and sufficient at all scales for a box expansion. | [Checks](../lab/test_opposite_tips.py) <!-- claims opposite_tips --> |
 | Are all intermediate clearance shifts safe? | [Six extreme shifts](probe_tips.md#what-lean-certifies) suffice for the prescribed envelope and no individual test is redundant in general. | [Lean](../proofs/ProbeTips.lean) <!-- claims probe_lean --> |
 | Will the sphere survive changes to the two budgets? | [A stable interval](two_meter_sphere.md) and a sharp height cutoff for the moving box. | [Checks](../lab/test_two_meter_sphere.py) <!-- claims two_meter_sphere two_meter_box --> |
+| Can every pair of motions be connected when loop contraction is undecidable? | [Thirteen readings](loop_space.md) realize arbitrary finite group presentations. | [Experiments](../lab/test_loop_space.py) <!-- claims loop_space loop_word loop_diagram --> |
+| Can two additive comparisons produce torsion? | [The two-row theorem](two_rows.md) classifies the spaces and gives compatible integral cycle bases. | [Tests](../lab/test_two_rows.py) <!-- claims two_rows two_betti --> |
+| Can a single height reading realize the twelve-torus? | [One meter](universal_axes.md) works where six additive tests fail, and 13 readings suffice in dimension two. | [Tests](../lab/test_universal_axes.py) <!-- claims height_fibers cup_rows aspherical_rows grouped_rows --> |
 
 ## How many controls must change?
 
@@ -208,6 +214,8 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Is there a second way to attain the same minimum span? | [Uniqueness](detents.md#uniqueness-and-lean-verification) holds label by label for a prescribed chain. | [Lean](../proofs/MeterProduct.lean) <!-- claims meter_product --> |
 | When do extra positions first save ticks at minimum width? | [Thirteen labels](detent_width.md) require 111 ticks at six positions and 97 at seven. | [Certificates](../lab/test_detent_width.py) <!-- claims detent_width detent_scale --> |
 | What changes when we remove the trial names? | [Counting dial positions](flat_packing.md) gives exact results at fixed counts and an obstruction from several paths between stations. | [Checks](../lab/test_flat_packing.py) <!-- claims flat_binary flat_fixed flat_paths flat_batches --> |
+| Are four settings enough for an undecidable minimum? | [One varying map](diagram_cost.md#four-settings-and-one-input-word) separates group data from identical homology. | [Tests](../lab/test_diagram_cost.py) · [Lean](../proofs/FourSettings.lean) <!-- claims diagram_cost diagram_solver diagram_word four_settings --> |
+| How large can the cost hidden by local checks be? | [Four outcomes](arrow_puzzle.md#four-outcomes-can-hide-the-entire-gap) suffice to hide an unbounded gap even with integral homology. | [Tests](../lab/test_arrow_puzzle.py) <!-- claims arrow_puzzle arrow_twins --> |
 
 ## When can a network use the minimum number of controls?
 
@@ -217,6 +225,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can Lean derive the basis as well? | [The rank criterion](flat_orders.md#what-lean-checks) now starts with the original columns. | [Binary lattice proof](../proofs/FlatLattice.lean) <!-- claims flat_lattice --> |
 | Does the gap over rank grow? | [Disjoint subdivisions](flat_prior.md) give an improved homology obstruction and place the graph criterion in prior work. | [Original order argument](flat_orders.md) <!-- claims flat_prior flat_blocks --> |
 | Why can clearing two catches require 201 presses? | [Long Clasp](flat_puzzle.md) gives a scalable indexed mechanism and a sharp six-catch contact tradeoff. | [Solver checks](../lab/test_flat_puzzle.py) <!-- claims flat_puzzle flat_contacts --> |
+| What does a minimum bar count imply about a simple matroid? | [Local tests](ternary_orders.md) force representation over all sufficiently large fields. | [Checks](../lab/test_ternary_orders.py) <!-- claims matroid_orders matroid_fields disk_three --> |
 
 ## How many readings hold the whole solution space together?
 
@@ -226,20 +235,11 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Does the reading count have to grow with the graph? | [Two subdivisions](incidence_limits.md) give a bound depending only on dimension with open tolerance. | [Incidence checks](../lab/test_incidence_limits.py) <!-- claims incidence_limits incidence_single --> |
 | Can we replace hundreds of comparisons with two fixed ones? | [One housing](merger_slots.md) handles both four-station menus at their minimum adjustable counts. | [Graph recovery](../lab/test_merger_slots.py) <!-- claims merger_slots component_slots --> |
 | Do ordinary axis readings suffice for a whole sequence of graph changes? | [Two fixed caps and one dial](axis_graph.md) preserve stations and cycle births through edge additions. | [All 720 orders on four vertices](../lab/test_axis_graph.py) <!-- claims axis_graph --> |
-| Can every pair of motions be connected when loop contraction is undecidable? | [Nineteen readings](loop_space.md) realize arbitrary finite group presentations. | [Experiments](../lab/test_loop_space.py) <!-- claims loop_space loop_word loop_diagram --> |
 | Can moving maxima manufacture extra travel? | [Ordered samples](stable_diagrams.md#a-sliding-maximum-lemma) give a variation bound without matching endpoints. | [Lean](../proofs/SlidingMaximum.lean) <!-- claims window_lean --> |
 | How much dial error can the graph construction tolerate? | [Compact template](axis_graph.md#smaller-integer-charges) more than doubles the guaranteed margin. | [Lean](../proofs/AxisGraph.lean) <!-- claims axis_lean --> |
 | How can three readings add genuinely new components? | [Horizontal travel](axis_births.md) realizes every finite graph filtration, including empty starts. | [Tests](../lab/test_axis_births.py) <!-- claims axis_births axis_circles --> |
 | Can imperfect walls preserve a prescribed puzzle? | [A retraction and an image](stable_audit.md) separate single-specimen and two-clearance guarantees. | [Tests](../lab/test_stable_audit.py) <!-- claims stable_audit stable_word --> |
-| What does a minimum bar count imply about a simple matroid? | [Local tests](ternary_orders.md) force representation over all sufficiently large fields. | [Checks](../lab/test_ternary_orders.py) <!-- claims matroid_orders matroid_fields disk_three --> |
 | Which stages can be active without paying their full price? | [Three nested supports](stable_diagrams.md#which-stages-can-be-partially-active) classify the rational regions and a single probe tests a segment. | [Lean](../proofs/StableRows.lean) <!-- claims stable_rows stable_probe --> |
-| What do solution counts say about towers of cubes? | [Pairs and triples](word_resources.md) are extremal for their Boolean lattice budgets. | [Tests](../lab/test_word_resources.py) · [Lean](../proofs/TowerNorm.lean) <!-- claims word_resources tower_chains tower_norm --> |
-| Where do permutation blocks stop maximizing solutions? | [A 365-state machine](sidon_words.md) starts a family with an exponentially growing advantage. | [Tests](../lab/test_sidon_words.py) <!-- claims sidon_words --> |
-| Are four settings enough for an undecidable minimum? | [One varying map](diagram_cost.md#four-settings-and-one-input-word) separates group data from identical homology. | [Tests](../lab/test_diagram_cost.py) · [Lean](../proofs/FourSettings.lean) <!-- claims diagram_cost diagram_solver diagram_word four_settings --> |
-| How large can the cost hidden by local checks be? | [Four outcomes](arrow_puzzle.md#four-outcomes-can-hide-the-entire-gap) suffice to hide an unbounded gap even with integral homology. | [Tests](../lab/test_arrow_puzzle.py) <!-- claims arrow_puzzle arrow_twins --> |
-| Can a correct one-loop finish be unreachable? | [One Necklace](weave_puzzle.md) gives a ten-move challenge and a blocked twin. | [Checks](../lab/test_weave_puzzle.py) <!-- claims weave_puzzle weave_price weave_hard --> |
-| Can two additive comparisons produce torsion? | [The two-row theorem](two_rows.md) classifies the spaces and gives compatible integral cycle bases. | [Tests](../lab/test_two_rows.py) <!-- claims two_rows two_betti --> |
-| Can a single height reading realize the twelve-torus? | [One meter](universal_axes.md) works where six additive tests fail, and 13 readings suffice in dimension two. | [Tests](../lab/test_universal_axes.py) <!-- claims height_fibers cup_rows aspherical_rows grouped_rows --> |
 | Can we save comparisons while increasing travel tolerance? | [A 17-reading construction](universal_axes.md#seventeen-readings-with-linear-denominators) attains 1/179 on the marked example. | [Checks](../lab/test_universal_axes.py) <!-- claims linear_rows row_precision --> |
 
 ## What can we make with changing budgets?
