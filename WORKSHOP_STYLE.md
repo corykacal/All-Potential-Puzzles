@@ -14,7 +14,18 @@ For example, a puck already able to escape suggests the puzzle is solved. Breakw
 - Write **Start state** and **Win state** from the player's viewpoint. Give an orientation cue, the moving part and a visible endpoint. For Sliders, face the three notches right. Move the gripped bar to those notches and leave it in the tray.
 - Keep **Basic** short. Separate the **Expert** difficulty preset from **Expert controls**. Show the measured quantity with its unit, such as “Shortest solution · 13 slides.” Offer a rule selector when the choice changes the rules. Keep scale, clearance and engraving under **3D print settings**.
 - Print only what play requires. If a player can check a pattern by eye against the **Win** diagram in the PDF, skip the extra lid, template or overlay. In Breakwater, players compare every domino and the raised dot with a top-down diagram. Reuse the same parts across challenges.
-- Test the kit in one color. Use distinctive shapes, holes, grips or rim notches for orientation. Keep the play surface clear of printed instructions, arrows and permanent setup layouts. Put identification underneath and challenge-specific positions on the replaceable sheet.
+- Test the kit in one color. Use distinctive shapes, holes, grips or rim notches for orientation. Keep instructions and solution arrows off the play surface. Put identification underneath and variable setups for shared kits on the replaceable sheet.
+
+## Make the reset as clear as the win
+
+Scatter the pieces and put the screen away. On a board with its own route, a player should be able to find both ends from the print. Use the fewest permanent marks that explain the action. Keep the cue identical across seeds and vary the path in between.
+
+| Design | What to do first | What a win looks like |
+| --- | --- | --- |
+| Roll | Put the die on the one-pip square with one up. Any side can face you. | Reach the six-pip square with six up. The side faces do not matter. |
+| Tilt | Put one puck on each circle. | All four flags are covered at once. |
+
+Make a mark look different from a moving part. Check that a loose piece can sit on it, slide or roll across it and reveal it again. Show the bare marks in the guide when pieces hide them in the preview. If a player has to memorize arbitrary numbers or copy four coordinates for a board with permanent endpoints, revisit the design.
 
 ## Use the desktop style sparingly
 
@@ -50,5 +61,5 @@ Draw the actual puzzle they chose. Pair the starting view with its goal or one u
 
 - Inspect screenshots at 320 and 390 px, a tablet width and a desktop width. Check the longest names, expanded controls, error states and selected icons for clipping. Keep captures in memory or remove temporary copies after review.
 - Compare start, win, a mid-move pose and the print plate. Identify what each printed part does during play. Try Play, Pause, Previous, Next, scrubbing, orbit, zoom and reset. Check the last step against the stated win.
-- Inspect the [challenge PDF](docs/challenge-pdf.js) at actual size and in grayscale. Keep a single US Letter page with selectable text, quiet margins, a navy heading and aligned Start and Win panels. Match diagram orientation to the tray. Leave out solutions. Check the densest board, longest settings and footer for overlap.
+- For reusable kits, inspect the [challenge PDF](docs/challenge-pdf.js) at actual size and in grayscale. Keep a single US Letter page with selectable text, quiet margins, a navy heading and aligned Start and Win panels. Match diagram orientation to the tray. Leave out solutions. Check the densest board, longest settings and footer for overlap.
 - Run `node test_player.js` and `node test_pdf.js`. Report digital checks and physical trials separately.

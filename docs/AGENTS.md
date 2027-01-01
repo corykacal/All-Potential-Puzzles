@@ -23,6 +23,33 @@ or a picture. Record what the hardware enforces and what a player must
 remember. Ask a new player to show the goal and a legal move without coaching
 when a kit is available. State when that has not been tested.
 
+## Decide what the seed should build
+
+Trace the seed to the player's choices. The original Roll and Tilt engines
+built their bridges or walls once, outside `build`. Roll sampled die faces
+and Tilt sampled puck positions. The solver could certify a new distance
+while every print still offered the same paths. A setup sheet hid how much
+the player had to remember.
+
+If the routes are the puzzle, generate the playable connections from the
+seed. Pass that board to the solver, hints, animation, diagrams and mesh
+builder. Scope cached searches to the board and goal. If the play is about
+rearranging a fixed inventory, as in Breakwater, follow the
+[reusable kit workflow](../WORKSHOP_KITS.md) instead.
+
+Check both sources of variation separately.
+
+- Hold difficulty, rules and print settings fixed. Sample several seeds and
+  compare the **reachable connections** after accounting for rotations and
+  reflections. Ignore labels, colors, part order and start or goal markers.
+  Moving a marker on an unchanged maze fails this check. Confirm the new
+  routes exist in the exported geometry.
+- Hold seed and dimensions fixed. Independently solve each difficulty and
+  check the promised ordering. Count every allowed start and finish. For
+  example, if Roll asks for one on top, test all four starting rotations
+  and accept any finish with six on top at the goal. A convenient camera
+  angle must never become a hidden rule.
+
 ## Start with a behavior
 
 Find the claim in the [research index](../research/README.md). Run
@@ -43,6 +70,9 @@ Register the family in `PuzzleLab.engines`. Follow [core.js](core.js) for
 dimensions separate from puzzle rules. Use the seeded generator, validate
 recipe data and preserve replay of supported versions. Drive the parts,
 layout, score, instructions, diagrams and walkthrough from the same result.
+Test repeat generation after building another seed. When replacing a fixed
+board, preserve the old generator for supported recipes and shared links.
+Check a saved example against its original layout, markings and legal moves.
 
 For example, run this in Node from the root to check a generated route
 against a forward search.
@@ -75,13 +105,17 @@ human solving time without player trials.
   [motion](motion.js) and the [player controls](../test_player.js).
 - **Require a digital drop test.** Shuffle anonymous single-color exported
   solids, rotate them and turn reversible pieces over. Recover the inventory,
-  orientation, playable start and goal using physical cues and the supplied
-  setup sheet. Withhold saved poses, solution and recipe until comparison.
-  Accept interchangeable copies. Reject an incompatible setup. See
+  orientation, playable start and goal from the solids alone for a board
+  with permanent endpoints. Allow the challenge sheet when it defines the
+  variable setup or goal of a shared kit. Withhold saved poses, solution and
+  recipe until comparison. Replay from the recovered start, check the win
+  and reset again. Accept interchangeable copies. Reject a near miss. See
   [Crossgrain](../test_comb.js) and [Relay](../test_relay_reset.js).
   Report impact resistance separately if physically tested.
-- Keep play surfaces clear. Put challenge-specific layouts on the
-  [PDF](challenge-pdf.js). Check the start, goal, orientation and rules
+- Keep instructions off playing surfaces. Use simple physical symbols for
+  permanent endpoints. Check that a symbol cannot catch a moving piece.
+  Put variable layouts of shared kits on the [PDF](challenge-pdf.js).
+  Check the start, goal, orientation and rules
   without revealing the solution. Run [the PDF tests](../test_pdf.js).
   For reuse claims, compare actual solids and quantities across challenges,
   including fitted lids, notches and engravings, as in [test_kits.js](../test_kits.js).
@@ -93,14 +127,15 @@ next to its heading. Generate a short numbered list from the selected
 instance. Show the first action, the constraint that matters and the visible
 finish. Use a setup picture and a goal or move example large enough for
 paper. A reader must be able to follow the steps without the browser,
-color names, a manual or solution spoilers. Test the print view and
-downloaded sheet with the same seed, including the largest supported board.
+color names, a manual or solution spoilers. Test the print view, including
+the largest supported board. For kits with a downloadable challenge sheet,
+compare both versions at the same seed.
 
 Keep the steps in [play-steps.js](play-steps.js). Register board diagrams
 in [diagrams.js](diagrams.js) or generate the two static model views in
-[play-pictures.js](play-pictures.js). The browser print action and
-[downloadable PDF](challenge-pdf.js) must agree. Extend
-[test_play_steps.js](../test_play_steps.js) and [test_pdf.js](../test_pdf.js).
+[play-pictures.js](play-pictures.js). Extend
+[test_play_steps.js](../test_play_steps.js) and, where applicable,
+[test_pdf.js](../test_pdf.js).
 
 ## Before handoff
 
