@@ -280,6 +280,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many loose solids can follow a prescribed surface path? | [Five with arbitrary hidden endpoints](collar_lift.md) |
 | Can one rigid part track a surface path? | [Earlier bounds by surface type](surface_min.md) |
 | Can a single loose part follow every path on a closed surface? | [One mover for all orientable surfaces and the projective plane](surface_body.md) |
+| Can one mover also handle every nonorientable surface? | [All crosscap numbers and a sharp family cost with a contraction](surface_twist.md) |
 | When does every path lift with a continuous standard setup? | [The section theorem and a physical realization](section_links.md) |
 | How much room does a continuous family of solutions need? | [Sharp dimensions and hidden topology at fixed history](section_extension.md) |
 | How much travel can advance knowledge save? | [An unbounded gap for reversible hidden controls](hidden_control.md) |
