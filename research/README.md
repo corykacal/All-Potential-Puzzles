@@ -81,6 +81,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much topology can identical seven-switch observations hide? | [Exhaustive census and four questions](face_twin_census.md) · [Checks](../lab/test_face_twin_census.py) |
 | Can each switch drive the internal checks automatically? | [Seven handles and thirteen stops](face_mechanism.md) · [Pose calculator](../lab/face_levers.py) · [Independent tests](../lab/test_face_levers.py) |
 | What is invisible from every pair of stations? | [Station limits](face_atlas_limits.md) · [Three stations and the 377-state pair](face_three.md) · [Checks](../lab/test_face_three.py) |
+| What was already known about timing ambiguity? | [Trades, pair projections and directed spaces](face_trade_prior.md) · [Lean parity proof](../proofs/GateParity.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
