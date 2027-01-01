@@ -79,7 +79,7 @@ The subtraction uses radians. The upper bound increases with \(1/r\), so evaluat
 
 3. The total allowance is below 5.74°, less than half a sector. Shift each projected heading interval by the required offset and unwrap the seam by adding multiples of 24. If the intervals overlap after widening by less than half a sector on each side, the original largest lower endpoint exceeds the smallest upper endpoint by less than one sector at worst. Both endpoints are integers, so the unwidened intervals already overlap.
 
-Consequently a passing gauge cannot add a projected vertex. The exact witness also passes the gauge. This argument assumes the pin blocks the full footprint, the bores remain coaxial and the test lines are parallel. It leaves less than two degrees of spare allowance for other errors in this estimate. A thinner stem, larger pocket, tilted pin or eccentric disc needs a new bound.
+Consequently a passing gauge cannot add a projected vertex. The exact witness also passes the gauge. This argument assumes the pin blocks the full footprint, the bores remain coaxial and the test lines are parallel. The conservative gap to the half-sector limit is 1.76° per side. A thinner stem, larger pocket, tilted pin or eccentric disc needs a new bound. See [Crescent](crescent.md) for the larger margin available with the fixed pin-facing test.
 
 ## Making the detour compulsory
 
@@ -121,10 +121,13 @@ This is a quasistatic balancing challenge. An endpoint-only reading allows arbit
 
 | Candidate | Physical distinction to test before accepting the model |
 |---|---|
-| Relay and Switchback | Check separation with the ring allowed to tumble. Compare the prescribed clearance path against possible contacts outside that path. |
-| False Twin | Test coordinated group extraction and rotations with actual clearance. A completely immobile mathematical packing may require assembly during manufacture. |
-| Ferry | Keep six tiles flat and oriented while allowing only the key to lift. Verify that a tile cannot wiggle into a rotated position under the cover. |
-| Breakwater | Hold the remaining posts fixed when deleting a post. Provide a flush exterior for the escaping puck and exclude hopping or tilting over a post. |
-| Night Crossing | Confirm clamped unit moves without audible or tactile end feedback. A hand-operated hard stop can reveal the hidden state. |
+| [Relay and Switchback](wire_projection.md) | Check separation with the ring allowed to tumble. Compare the prescribed clearance path against possible contacts outside that path. |
+| [False Twin](false_twin.md) | Test coordinated group extraction and rotations with actual clearance. A completely immobile mathematical packing may require assembly during manufacture. |
+| [Ferry](ferry.md) | Keep six tiles flat and oriented while allowing only the key to lift. Verify that a tile cannot wiggle into a rotated position under the cover. |
+| [Ferry Relay](ferry_relay.md) and [Two Cells](two_cells.md) | Provide a legal lift and return at every required location. Verify both faces fit and that markers remain visible after a flip. |
+| [Breakwater](breakwater.md) | Hold the remaining posts fixed when deleting a post. Provide a flush exterior for the escaping puck and exclude hopping or tilting over a post. |
+| [Crossfeed and Passing Bay](rotations.md) | Check for an unmodeled neutral gear and for disc exchanges outside the open bay. Test whether opening and reseating a selector moves a shaft. |
+| [Night Crossing](hidden_state.md) | Confirm clamped unit moves without audible or tactile end feedback. A hand-operated hard stop can reveal the hidden state. |
+| [Split Incline](hidden_state.md) | Measure breakaway thresholds across repeated resets. Confirm the first block reaches its catch before the other releases. |
 
 Keep these tests independent of material choice. A design can be worth studying before a practical build exists.

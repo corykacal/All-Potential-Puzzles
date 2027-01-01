@@ -27,6 +27,8 @@ The candidate cell set, with each triple read as xyz, is `000 010 020 120 001 12
 
 [Bill Cutler's program history](https://billcutlerpuzzles.com/stock/program_history.html) documents assembly generation and disassembly testing in 1974. [BurrTools](https://burrtools.sourceforge.net/gui-doc/ConceptsandDefinitions.html) explicitly distinguishes an assembly from a solution. [Chen and colleagues, SIGGRAPH 2022](https://sutd-cgl.github.io/supp/Publication/papers/2022-SIGGRAPH-High-LevelPuzzle.pdf) search disassembly graphs including moving subassemblies. [Goertzen's mathematical treatment](https://arxiv.org/abs/2405.17644) gives a route to proving interlocking through infinitesimal motions under specified assumptions.
 
+[Sicherman's Entangled Polycubes](https://sicherman.net/ctangle/index.html) records a five-piece inseparable 2 × 4 × 4 box and examples that can separate only after less obvious motions. False Twin asks whether the *same four congruent pieces* have both a locked and a playable packing.
+
 For [False Twin](false_twin.md), count proper box rotations consistently, test moving pairs and state exactly which rotations the obstruction covers. Recheck a lock after adding [manufacturing clearance](cage_tolerance.md).
 
 ## Ferry and the moving vacancy
@@ -41,9 +43,17 @@ Constantin's [Metamorphose](https://mypuzzlecollection.blogspot.com/2014/01/meta
 
 [Clearance-based caging](https://link.springer.com/article/10.1007/s10514-021-09969-6) evaluates escape paths. [Korman and colleagues on barrier resilience](https://arxiv.org/abs/1302.4707) study the fewest obstacle deletions that connect two points. Here a puck becomes a point after increasing each post radius by the puck radius. Place the second point beyond all enlarged posts in an unbounded exterior. Require an escape for the small puck and confinement for the large one after **each** single deletion. Two drawn loops that share a critical post may fail this test.
 
-## Night Crossing and knowledge
+## Selectors, moving bays and twisty joints
 
-[Goldberg's sensorless parts orienting](https://goldberg.berkeley.edu/Orienting-Polygonal-Parts-without-Sensors-Algorithmica-1993.pdf) shows how a common action sequence can collapse uncertainty. [O'Kane and LaValle](https://lavalle.pl/papers/OkaLav05.pdf) study localization with limited sensing. For the shuttle, compare strategies under identical control rules. A click at a stop, visible overshoot, extra resistance or a peek during reset may give the player a different observation channel.
+[Wiggs and Taylor, US4869506A](https://patents.google.com/patent/US4869506A/en) use axially movable selector gears to change which dials turn together. [Sun and Zheng](https://www.cs.columbia.edu/cg/twisty/) construct nonblocking twisty joints by exploiting spatial symmetries. In [Crossfeed](rotations.md), the important constraint is precisely when the selector can change the direction of coupling. A free intermediate position or lost tooth registration could defeat the obstruction.
+
+[Alpert, Kahle and MacPherson](https://arxiv.org/abs/1908.04241) study hard discs in strips of different widths. Passing Bay uses a local widening to enable an exchange. Check that the whole swap fits the finite chamber and that its closed surroundings cannot permit a second exchange.
+
+## Hidden information and common controls
+
+[Goldberg's sensorless parts orienting](https://goldberg.berkeley.edu/Orienting-Polygonal-Parts-without-Sensors-Algorithmica-1993.pdf) shows how a common action sequence can collapse uncertainty. [O'Kane and LaValle](https://lavalle.pl/papers/OkaLav05.pdf) study localization with limited sensing. For [Night Crossing](hidden_state.md), compare strategies under identical control rules. A click at a stop, visible overshoot, extra resistance or a peek during reset may give the player a different observation channel.
+
+[Blumenberg, Schmidt and Becker](https://arxiv.org/abs/2307.02873) plan under global tilts in a grid world. Split Incline instead depends on the separation of physical breakaway thresholds. Test both blocks over the full tolerance range, including whether shaking or a second command would change the game.
 
 ## Before reporting a discovery
 
