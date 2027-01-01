@@ -14,6 +14,8 @@ We assume ideal rectangular guides, arbitrary joint manipulation and a readout a
 
 Two displays each read 1, 2 or 3. The first command cycles the first display forward. The second cycles the second display forward **only when the first reads 3**. Start at $(1,1)$ and finish at $(1,2)$. Wind the first backward once, use the second, then restore the first. Any solution must reach 3, change the second and return. With the dimensions below the minimum metered travel is 228.
 
+Run `python -B lab/lane_plate.py` to recover the strokes `1 0 2 3 0 1` directly from the relative tracks, plus a blocking field for displacement $(20,96,4)$ on the first display. The [compiler](../lab/lane_plate.py) returns the track list and computes individual contact fields on demand. The [tests](../lab/test_lane_plate.py) recover all 209 partial injections on four slots and reject the other 416 tables. For 96 sample displacements an independent rational linear feasibility test checks that each constructed ray stays clear of every intended segment. These checks concern the [two-sided clearance guarantee](relative_rods.md), with no attempt to build its full grid.
+
 ## Drawing the tracks
 
 Number each display's values from 1 and let $n$ be the largest alphabet size. Number the $k\ge1$ commands from zero. Put
