@@ -73,10 +73,15 @@ function checkMotion(result) {
   }
 }
 
-for (const [level,pitch,seed] of [[0,18,43],[1,22,42],[2,22,42],[3,30,77]]) {
-  const result=PuzzleLab.generate("relay",level,1,seed,{pitch},level===1?"specs":"none");
-  if (level===1) reference(result,require("./Relay/design.json"));
-  if (level===2) reference(result,require("./Switchback/design.json"));
+const trials=[
+  [0,43,{sectors:3,crossings:3,pitch:18}],
+  [3,42,{},require("./Relay/design.json")],
+  [2,42,{rails:3,crossings:9},require("./Switchback/design.json")],
+  [3,77,{rails:4,crossings:13,pitch:30}]
+];
+for (const [level,seed,params,saved] of trials) {
+  const result=PuzzleLab.generate("relay",level,1,seed,params,saved?"specs":"none");
+  if (saved) reference(result,saved);
   checkMotion(result);
 }
 // Threading a loose ring must retrace the release, including the sweeps.

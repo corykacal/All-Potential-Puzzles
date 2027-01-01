@@ -151,8 +151,9 @@ function samePose(actual,expected) {
     assert.ok(i<expected.length && near(x,expected[i][0]),"Incorrect split-ring pose");
   }
 }
-const cases=[[0,{pitch:18}],[1,{}],[2,{}],[3,{pitch:30}],
-  [2,{sectors:3,crossings:7}],[3,{sectors:3,crossings:10}]];
+const cases=[[0,{sectors:3,crossings:3,pitch:18}],[1,{crossings:5}],
+  [2,{rails:3,crossings:9}],[3,{rails:4,crossings:13,pitch:30}],
+  [2,{rails:3,sectors:3,crossings:7}],[3,{rails:4,sectors:3,crossings:10}]];
 for (const [index,[level,params]] of cases.entries()) for (const trial of [0,1]) {
   const result=PuzzleLab.generate("relay",level,1,42,params,trial?"specs":"name");
   const bag=scatter(result.plate,trial+2*index);
@@ -164,7 +165,7 @@ for (const [index,[level,params]] of cases.entries()) for (const trial of [0,1])
   samePose(upright,G.assemble(result.walkthrough[0].parts[1]).v);
   if (level===1 && !trial) {
     // A different five-crossing frame has identical rail and spoke counts.
-    const other=scatter(PuzzleLab.generate("relay",1,1,43,{},"name").plate,73);
+    const other=scatter(PuzzleLab.generate("relay",1,1,43,params,"name").plate,73);
     const wrong=bag.filter(p=>p.size[2]>=4).concat(other.filter(p=>p.size[2]<4));
     assert.throws(()=>recover(wrong),/mismatched frame/);
   }
