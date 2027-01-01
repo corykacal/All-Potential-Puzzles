@@ -13,6 +13,11 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'PlaneMinimum': ('unpack', 'plane_budget', 'cross_budget', 'additive_cut', 'nat_cut',
+                     'plane_trades', 'crosses', 'anchors', 'transpose_sub', 'budget',
+                     'Row.row_budget', 'nine', 'choose', 'crossing', 'one_axis',
+                     'five_impossible', 'Price.passes', 'Price.forbidden', 'Price.lower',
+                     'Price.at_least_six', 'six_test', 'six_exact', 'nat_rows_iff'),
     'PowerClosure': ('inv_uni', 'inv_mul', 'inverse_swap', 'quotient_swap', 'Split.symm',
                      'Split.second', 'Split.first', 'Split.errors_commute', 'Split.D_eq',
                      'Split.ready_row', 'Split.swap_rows', 'Split.swap_columns',
