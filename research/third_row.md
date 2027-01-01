@@ -1,0 +1,148 @@
+# Three rows realize a projective plane
+
+**Eight stages and three additive tests realize the real projective plane.** A loop of successful motions can fail to contract on the first traversal and contract on the second. Its first integral homology has order two. A degree-one class has nonzero cup square over the field of two elements.
+
+The exact tradeoff for **any integral homology torsion** in this support model has just two minimal pairs.
+
+| Stages | Additive rows | Total travel limits |
+|---:|---:|---:|
+| 6 | 5 | 6 |
+| 8 | 3 | 4 |
+
+Every program with torsion has at least the stages and rows of one of these pairs. Both examples give actual triangulations. The lower bound allows arbitrary homotopy-equivalent replacements. It combines the [two-row theorem](two_rows.md), an analytic small-complex argument and a finite computation.
+
+The analytic argument also gives componentwise minimal face counts for order-three and order-four torsion in arbitrary finite simplicial 2-complexes. This is a candidate proof of [Benedetti, Lai, Lofano and Lutz, Conjecture 1](https://link.springer.com/article/10.1007/s41468-023-00139-4). Their [table of examples](https://arxiv.org/pdf/2107.09862#page=18) supplies upper bounds. Here order four means an element of exact order four. Merely asking for a nonzero element killed by four would admit the projective plane.
+
+The vertex minima at these two orders also follow by abelianizing the fundamental groups in [Govc et al., Theorems 3.10 and 4.8](https://arxiv.org/pdf/2511.02586#page=13). [Babenko, Balacheff and Bulteau, Example 1](https://arxiv.org/pdf/1501.01173#page=7) report 17 triangles for fundamental group $\mathbb Z/3$. The bounds below on edges and triangles require only the indicated element in first homology, with no restriction on the number of vertices. Historical priority is unverified.
+
+## The physical programs
+
+A digit in column $i$ is the cost of stage $i$, numbering from zero. A support is legal if the sum in every row is at most its cap.
+
+| Stages | Cost digits | Cap |
+|---:|:---|---:|
+| 8 | 06310524 | 8 |
+| 8 | 50234120 | 8 |
+| 8 | 00001112 | 2 |
+| 6 | 212010 | 4 |
+| 6 | 200112 | 4 |
+| 6 | 120210 | 4 |
+| 6 | 021012 | 4 |
+| 6 | 002211 | 4 |
+
+Use the rows for the selected size. In the [stable three-dimensional program](stable_diagrams.md#a-weighted-construction), divide each row by its cap $b$ and give the normalized row allowance $1+1/(2b)$. Use the fixed horizontal control with $c=1/2$. This leaves at least $1/16$ of margin in each normalized support decision. The player translates the prescribed fixed-orientation solid, or a point, between fixed endpoints. Waiting, wall contact and reversals are allowed. A successful motion meets the horizontal and projected total-variation limits. The result concerns the homotopy type of the whole space of such timed motions in the uniform metric. It gives no resource lower bound on different geometric constructions.
+
+The eight-stage triangles are
+
+~~~
+013 016 025 027 037 056 134 146 236 237 245 246 345 356
+~~~
+
+The six-stage triangles are
+
+~~~
+014 015 023 025 034 123 124 135 245 345
+~~~
+
+Enumerating subsets gives exactly these triangles and their subfaces. The graph is connected, each vertex link is a single cycle and the face counts are $(n,3n-3,2n-2)$. Thus each is a closed connected surface of Euler characteristic one, the projective plane.
+
+For a separate certificate put ones on edges $24,26,35,36,45$ at size eight or $01,04,15,34,35$ at size six. All other edges receive zero. Every triangle meets this marking evenly. On increasing triangles $ijk$ the sum of the products of the marks on $ij$ and $jk$ is odd. This evaluates the square on the mod-two fundamental cycle.
+
+## Small complexes without any weight hypothesis
+
+**Theorem.** For finite abstract simplicial complexes, the following lower bounds hold whenever $H_1$ over the integers has an element of the indicated order. The counts are vertices, edges and triangles. All three bounds in each row are attained simultaneously.
+
+| Order | Vertices | Edges | Triangles |
+|---:|---:|---:|---:|
+| 2 | 6 | 15 | 10 |
+| 3 | 8 | 24 | 17 |
+| 4 | 8 | 26 | 19 |
+
+In particular, on at most seven vertices all first-homology torsion is killed by two. The proof is independent of the finite search later in this note.
+
+### Reduce to independent columns
+
+Take the integer matrix of oriented triangle boundaries. Its cokernel has the same torsion as $H_1$ because the remaining quotient is the free group of vertex boundaries of edges. Keep a maximal rationally independent subfamily of columns. In the common rational span the larger column lattice contains the smaller with finite index. The old torsion group is therefore a quotient of the new one, as both are obtained by dividing the common saturated lattice by the respective column lattice. An element of order $d$ in the quotient requires an element of order $d$ in the finite group above it.
+
+Repeatedly eliminate any row incident to just one triangle together with that triangle. This is an integral unit pivot. Ignore zero rows and unused vertices. In a remaining connected component write $v,e,f$ for its counts. A component carrying the order under consideration exists because each requested order is a prime power. Every edge has degree at least two, counting incident triangles, and the triangle boundaries are rationally independent inside the cycle space of the graph. Put
+$$
+s=3f-2e=\sum_{\text{edges }a}(\deg(a)-2)\ge0.
+$$
+Since $f\le e-v+1$ we have
+$$
+e\ge 3(v-1)+s,\qquad f\ge 2(v-1)+s,\qquad
+s\le \binom v2-3(v-1).
+$$
+In particular $v\ge6$. This proves the first row of the table.
+
+### The few exceptional edges
+
+Transpose the matrix, preserving its nonzero Smith factors. We now present a finite abelian group with a generator per triangle and one signed relation per edge. Degree-two relations identify two generators up to sign. Each connected group of triangles joined through such edges gives a single free generator or a generator of order two, according to whether the signs are consistent around every circuit.
+
+The vertices have even total incidence with odd-degree edges, since each triangle uses two edges at each of its vertices. Also the signed sum of the edge relations at any vertex vanishes identically by boundary squared zero. Thus a relation at the only exceptional edge incident to a vertex is redundant, and on a simple circuit of exceptional edges the relations agree up to sign after imposing the degree-two relations.
+
+For $s\le4$ these observations leave just two possibilities.
+
+* If every degree is even, at most two edges have degree above two. Their graph is a forest. Eliminate the remaining relations from its leaves. The group is killed by two.
+* Otherwise the exceptional edges form one circuit of length $\ell=s$, either three or four, with each of degree three. Indeed odd edges form a nonempty even graph with at most four edges, and any further increment preserving parity would cost at least two. There is just one effective relation beyond the degree-two identifications.
+
+With at most seven vertices $s\le3$. The only circuit case requires $v=7$, $s=3$, $e=21$, $f=15$. Let the exceptional triangle of edges be $abc$. If the face $abc$ is present its generator occurs alone in its degree-two adjacency component, with coefficient one up to sign in the effective relation. Otherwise each of $ab,bc,ca$ has three third vertices chosen from the four remaining vertices. Some $w$ is chosen for all three. The faces $abw,bcw,caw$ form an entire degree-two adjacency component since each radial edge already has degree two. Their signs are consistent by orienting this disk coherently. Its free generator occurs exactly once in the effective relation. In either case eliminate that generator and the relation. The group left is killed by two.
+
+Consequently any order above two requires at least eight vertices and $s\ge3$. This proves the lower bounds for order three.
+
+In fact the torsion subgroup on at most seven vertices is either trivial or cyclic of order two. After reduction, every nonempty binary 2-cycle uses at least ten triangles. The same inequalities apply to its support because each used edge occurs at least twice and its columns remain rationally independent. Two independent binary cycles would give three nonempty supports counting every triangle in their union twice, so the union has at least fifteen triangles. At most fifteen independent columns fit on seven vertices, by the cycle rank of the complete graph. Thus each support has ten faces and uses the complete graph on six vertices. Two such graphs on seven vertices cover at most twenty edges, and a union of fifteen independent triangles needs at least twenty-one there. This contradiction bounds the binary kernel dimension by one. By the Smith form this counts the even factors of the reduced matrix. Passing back to a quotient preserves the claim.
+
+### Excluding order four below the claimed counts
+
+Suppose order four occurs and $e\le25$ or $f\le18$. The inequalities force $v=8$, $f\le18$ and $3\le s\le4$. In the single-circuit case the group before the final relation has at most one free generator, by finiteness after that relation. With none it cannot give order four. With one, its coefficient in the relation must have absolute value two. Indeed the coefficient is nonzero and at most three, and for an odd coefficient the 2-primary part is killed by two. For coefficient two there must also be a nonzero order-two term.
+
+Write $F$ for the free generator's triangle component. At **every** exceptional edge, exactly two of the three incident triangles come from $F$, because the signed coefficient has absolute value two. The remaining triangle belongs to the same order-two component $N$ at each exceptional edge, since the relations agree up to sign in the direct sum. The two components share exactly the circuit edges.
+
+Each edge in $F$ has degree two within it. The independent-column bound above gives $f_F\ge10$. In $N$ all ordinary edges occur twice and the $\ell$ circuit edges once, so $2e_N=3f_N+\ell$. Moreover the circuit cycle is outside the rational span of the boundaries from $N$. To see this, give the faces of $F$ the consistent signs of their free generator. Their signed sum has boundary zero on ordinary edges and coefficient of absolute value two on the circuit, hence equals twice the circuit up to orientation. Independence excludes any representation of this cycle by $N$.
+
+Thus $f_N\le e_N-v_N$ and
+$$
+e_N\ge3v_N-\ell,\qquad f_N\ge 2v_N-\ell .
+$$
+The simple graph bound on $e_N$ implies $v_N\ge6$. So $f_F+f_N\le18$ is possible only at $\ell=4$, $f_F=10$, $f_N=8$. Then $F$ has six vertices and its graph is complete. Every face of $N$ must use a vertex outside those six, because the shared four-cycle contains no triangle. At most four faces of $N$ can use two old vertices, each consuming one of the four shared edges. At least four must therefore use both outside vertices. Their common edge would have degree at least four, impossible. This proves the order-four lower bound.
+
+### Attainment
+
+The six-stage surface gives the first row. The [integer checker](../lab/test_third_row.py) lists two eight-vertex witnesses. For order three we constructed a signed chain with boundary three times a triangle by completing the other edges in oppositely oriented pairs. For order four we changed the diagonal of two adjacent triangles in the eight-stage surface and added a five-triangle band. Direct integer pivots give one nonunit Smith factor, respectively 3 and 4. These two witnesses are abstract complexes. The three-row program above realizes the projective plane.
+
+**Corollary.** The minimum number of triangles in a simplicial 2-complex with fundamental group $\mathbb Z/4$ is 19. Abelianization supplies the lower bound. For the upper bound replace $025,027$ by $057,257$ in the eight-stage projective plane, a diagonal flip in a disk. The five new triangles $012,024,047,127,147$ form a Möbius band. Each vertex link in this band is a path, its Euler characteristic is zero and its single boundary is the loop $0,1,4,2,7,0$. This boundary is precisely the intersection with the flipped plane. The marking above remains a cocycle after the flip and meets the loop only at $24$. The loop therefore generates the plane's fundamental group. It travels twice around the core in the band. Van Kampen gives $\langle a,b\mid a^2=1,\ a=b^2\rangle\cong\mathbb Z/4$.
+
+## Why seven stages and four rows still fail
+
+On at most seven vertices any nonzero first-homology torsion gives a degree-one class with nonzero mod-two square. Indeed the torsion is killed by two, so choose a homomorphism to $\mathbb F_2$ nonzero on a torsion summand. The corresponding class cannot lift to coefficients $\mathbb Z/4$, since every element killed by two there reduces to zero. The obstruction to lifting is precisely its square. Explicitly, lift each edge label of a representing cocycle to 0 or 1 in increasing vertex order. On each triangle the coboundary divided by two reduces modulo two to the product of the first and second edge labels. If that product cochain were exact we could correct the lift by twice an edge cochain.
+
+This reduces the remaining lower bound to a small finite test. We handle **both intersections and unions** of at most four additive row complexes on seven vertices. A smaller instance can always be padded with vertices rejected by every row.
+
+### Enumerating the potential squares
+
+Extend the edge cocycle arbitrarily to the complete graph. Call a triple bad if its three edge labels sum to one modulo two. Every face triangle is good. Adding a vertex coboundary does not change any bad triple, so gauge all edges out of vertex 0 to zero. Then label $ij$ is exactly the badness of $0ij$ for $0<i<j$.
+
+The [enumerator](../lab/third_row.py) grows these bad families one vertex at a time. Try all labels from the new vertex except the fixed zero edge. Relabel each family by increasing vertex incidence count, trying every permutation within ties to take the lexicographically least family. This loses no extensions. Every restriction to earlier vertices can be relabeled to its representative and gauged again before adding the new labels.
+
+On all good triples compute the kernel of the binary triangle boundary. If the square is nonzero on a complex with these labels, it evaluates to one on some binary cycle supported on its triangles, by linear duality over a field. Enumerate kernel combinations with odd evaluation, retaining inclusion-minimal supports $T$. Some such $T$ must be present. This works even in higher-dimensional complexes since we only need a detecting 2-cycle.
+
+### Pair conflicts
+
+Let $B$ be the bad triples. For an intersection each member of $B$ needs a rejecting row. Two of them cannot share this row if their multiset sum equals the multiset sum of two members of $T$. Both totals would be equal, while only the former would exceed twice the cap. For a union reverse the roles. Each member of $T$ needs an accepting row and all bad triples fail every row. It suffices to check distinct pairs on each side, since a repeated triple cannot have the same multiset sum as two distinct triples.
+
+These conflicts give graphs requiring a proper coloring by rows. The checker tries all colorings up to first occurrence of each color. Neither direction admits four colors on any candidate.
+
+| Vertices | Bad families up to relabeling | Families with a detecting cycle | Minimal supports of sizes 10, 12, 14 |
+|---:|---:|---:|---:|
+| 6 | 16 | 1 | 1, 0, 0 |
+| 7 | 54 | 5 | 6, 40, 13 |
+
+This rules out $H_1$ torsion. To see why unions also matter, use [combinatorial Alexander duality](https://arxiv.org/abs/0710.1172). On seven vertices $H_2$ torsion corresponds to torsion in $H^2$ of the dual, hence to $H_1$ torsion there. The dual of the intersection is a union of row complexes because $w(V\setminus S)>b$ means $w(S)<w(V)-b$. Vacuous rows can be discarded. Strict comparisons obey the same pair conflicts. In higher degrees the dual cohomology has degree at most one and is torsion-free. The same duality excludes all torsion below six vertices, using the first row of the analytic theorem for degree one.
+
+Together with the [two-row classification](two_rows.md) this proves the claimed tradeoff. We permit nonnegative row weights, so unused rows and always-rejected stages can pad the positive examples.
+
+## Discovery and checks
+
+We first sampled points on a triangular integer lattice of fixed coordinate sum and tested triple boundaries and binary products. A nine-stage example survived. To compress it we reversed the obstruction search on eight vertices. We assigned bad triples to three colors and searched separately for one separating inequality per color, requiring the detecting cycle to pass. The published integer rows can be checked without that optimization. The [scalar and vector quota conventions](https://arxiv.org/pdf/1104.4324#page=2) differ here because a vector quota accepts a face if any row accepts it. [Adamaszek's small flag enumeration](https://arxiv.org/abs/1208.3892) instead determines complexes by all cliques of an edge graph. Our tests use the actual triple costs.
+
+Run **python -B lab/test_third_row.py** for both surfaces, direct cup evaluations, Smith factors, the obstruction census and the two further extremal complexes. **python -B lab/third_row.py** prints the census alone. The seven-vertex row obstruction uses exhaustive computation. The small-complex bounds use the analytic argument above. These are model results without Lean verification, fabrication or player trials. The existence of a torus with three rows remains separate.

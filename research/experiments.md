@@ -249,6 +249,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can motion-space transitions specify the whole obstacle set? | [Inverse design](roof_persistence.md#inverting-the-experiment) uses first appearances and one final disappearance. | [Tests](../lab/test_roof_persistence.py) <!-- claims roof_bars roof_contract roof_inverse --> |
 | When does an alternative prerequisite beat any precedence order? | [A or B](tower_prior.md#theorem) allows 24 completions where every six-task partial order allows at most 22 at the same budget. | [Certificate](tower_prior.md#reproducible-certificate) <!-- claims tower_budget tower_or --> |
 | Can a 3D mechanism realize any two-dimensional complex? | [Eleven readings](universal_layers.md) suffice, with two alternatives for improved precision. | [Tests](../lab/test_universal_layers.py) <!-- claims layer_axes layer_precision layer_order --> |
+| Can a loop contract only on its second traversal? | [Eight stages](third_row.md) realize a real projective plane with three support rows. | [Tests](../lab/test_third_row.py) <!-- claims torsion_rows torsion_cost torsion_small --> |
 
 ## What can we make with changing budgets?
 
