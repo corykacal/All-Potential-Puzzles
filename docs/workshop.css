@@ -187,6 +187,24 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{
 #walkControls #play{min-width:75px}
 #timeline{order:10;flex:1 0 100%;width:100%;margin:2px 0;accent-color:var(--blue);cursor:pointer}
 #instruction{font-size:14px;line-height:1.45;color:var(--ink)}
+#quiltPanel{display:grid;grid-template-columns:120px auto minmax(0,1fr);
+  gap:6px 10px;align-items:center;margin:0 0 9px;font-size:13px}
+#quiltGoal{grid-row:1/4;align-self:center;justify-self:center;width:104px;text-align:center;color:var(--blue);font-weight:bold}
+#quiltGoal::before{content:"Win";display:block;margin-bottom:3px}
+#quiltGoal svg{width:100%;height:auto;display:block;overflow:hidden}
+#quiltActions,#quiltRows,#quiltCols{display:flex;gap:4px;align-items:center}
+#quiltActions{grid-column:2/4;flex-wrap:wrap}
+#quiltCount{font:700 14px/1.4 var(--mono);color:var(--blue);flex:1 1 auto}
+#quiltPanel button{flex:1 1 0;max-width:86px;padding:4px 2px;min-height:40px;font-size:13px}
+#quiltPanel button.suggested{background:#ffe196;color:#502e00;outline:2px solid #966312}
+@media(max-width:600px){
+  #quiltPanel{grid-template-columns:92px minmax(0,1fr);gap:5px 8px}
+  #quiltGoal{grid-row:1;width:92px}
+  #quiltCount{flex-basis:100%;text-align:center}
+  #quiltActions{grid-column:2}
+  #quiltPanel>strong,#quiltCols,#quiltRows{grid-column:1/-1}
+  #quiltPanel button{font-size:12px}
+}
 #turnTargets{position:absolute;overflow:hidden;pointer-events:none}
 #turnTargets button{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);
   border-radius:50%;border:0;background:transparent;box-shadow:none;padding:0;min-height:0}
@@ -398,7 +416,7 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #families:has(> :nth-child(13):last-child) button:nth-child(11){grid-column:3/span 2}
   #families strong{font-size:13px}
 }
-@media(min-width:601px) and (max-width:860px){
+@media(min-width:680px) and (max-width:860px){
   #families:has(> :nth-child(7)) button{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:6px 2px}
 }
 @media(max-width:420px){

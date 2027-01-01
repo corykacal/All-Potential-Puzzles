@@ -169,3 +169,49 @@ for (const [rule,bad,warning] of [["Restricted",[3],/each gets just one/],
 assert.equal(controller.render(result,"start"),false);
 assert.equal(player.viewer.onProject,null);
 console.log("All three Toggles rules, rejection, one-tile poses, resume, rapid play and hints passed.");
+
+for (const file of ["quilt-search","quilt-mesh","quilt-motion","quilt","quilt-play"])
+  require("./docs/"+file+".js");
+const practice=new QuiltPlay(player);
+get("diagrams").querySelector=()=>({cloneNode:()=>({setAttribute(){},getAttribute:()=>"Win"})});
+get("quiltGoal").replaceChildren=()=>{};
+for (const id of ["quiltRows","quiltCols"]) {
+  get(id).replaceChildren=()=>{};
+  get(id).append=()=>{};
+}
+for (const cols of [3,4]) for (const sweeps of ["Neighbors","Single"]) {
+  const r=PuzzleLab.generate("quilt",3,1,42,{cols,sweeps}), original=JSON.stringify(r.recipe);
+  assert.ok(practice.render(r,"try"));
+  const frame=player.frame;
+  assert.equal(practice.buttons.size,sweeps==="Single"?cols+3:2*cols+4);
+  practice.buttons.get("Column 2").onclick();
+  step(60);
+  assert.ok(player.running);
+  const state=practice.state;
+  buttons.quiltHint.onclick();
+  assert.equal(pending.size,0);
+  practice.render(r,"win");
+  practice.render(r,"try");
+  assert.equal(practice.state,state);
+  buttons.quiltUndo.onclick();
+  assert.equal(practice.state,0);
+  for (const move of r.path) {
+    practice.buttons.get(PuzzleLab.engines.quilt.name(move)).onclick();
+    step(55);
+    assert.strictEqual(player.frame,frame);
+    assert.equal(pending.size,1);
+  }
+  assert.equal(practice.state,r.layout.goal);
+  assert.match(buttons.instruction.textContent,/You win! Shortest/);
+  assert.ok(buttons.quiltHint.disabled);
+  buttons.quiltUndo.onclick();
+  buttons.quiltHint.onclick();
+  assert.equal(buttons.instruction.textContent,PuzzleLab.engines.quilt.action(r.path.at(-1)));
+  buttons.quiltRestart.onclick();
+  assert.equal(practice.state,0);
+  assert.equal(practice.history.length,0);
+  assert.equal(JSON.stringify(r.recipe),original);
+}
+assert.equal(practice.render(result,"try"),false);
+assert.ok(buttons.quiltPanel.hidden);
+console.log("Quilt hints, rapid sweeps, undo, resume, camera, restart and recipe isolation passed.");

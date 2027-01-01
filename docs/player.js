@@ -46,7 +46,7 @@
     start(result) {
       this.stop();
       this.lastStepAt=-Infinity;
-      const reuse=["tilt","loop"].includes(result.recipe.family) && this.result?.recipe===result.recipe;
+      const reuse=["tilt","loop","quilt"].includes(result.recipe.family) && this.result?.recipe===result.recipe;
       this.result=result;
       this.family=result.recipe.family;
       this.steps=result.walkthrough;

@@ -7,6 +7,7 @@
   const player=new SolutionPlayer(viewer);
   const tiltPlay=new TiltPlay(player);
   const turnPlay=new TurnPlay(player,viewer);
+  const quiltPlay=new QuiltPlay(player);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   let legacy=false;
   const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
@@ -357,7 +358,8 @@
     $("barDemo").hidden=view!=="solve" || !isTransfer();
     $("lightCheck").hidden=true;
     const playingTurns=turnPlay.render(result,view);
-    if (tiltPlay.render(result,view) || playingTurns) return;
+    const playingQuilt=quiltPlay.render(result,view);
+    if (tiltPlay.render(result,view) || playingTurns || playingQuilt) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
@@ -462,6 +464,11 @@
       const tray=r.parts[0];
       PuzzleViewer.highlight(tray,([,,z])=>z===tray.size[2],"#26bdb8");
       PuzzleViewer.highlight(tray,([,,z])=>Math.abs(z-2.3)<.001,"#ffda63",true);
+    }
+    if (family==="quilt") {
+      const tray=r.parts[0];
+      PuzzleViewer.highlight(tray,([x,y,z])=>Math.abs(x-tray.size[0]/2)<=5.01 &&
+        y>=tray.size[1]-2.01 && z>=QuiltMesh.floor,"#fff2ac");
     }
     if (family==="loop") {
       const [board,...knobs]=r.parts;

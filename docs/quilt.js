@@ -58,7 +58,8 @@
         difficultyNote:line+" This goal takes at least "+n+" sweeps.",
         rules:line+" Turn each tile over in its own square. For rows, swap the top and bottom edges. "+
           "For columns, pinch the bottom-left and top-right corners and swap the other two corners. "+
-          "Finish the whole sweep before starting another. No flat spins. Match the Win picture.",
+          "Finish the whole sweep before starting another. No flat spins. Match the Win picture. "+
+          "Gold in the preview marks bottom-right notches. You can play in one color.",
         print:"Print the tray and "+layout.cols*3+" identical tiles flat. Keep the V cuts clear. Reuse this kit for either rule at the same width.",
         solution:"Count rows from the top and columns from the left.\n\n"+
           path.map((m,i)=>(i+1)+". "+action(m)).join("\n")};

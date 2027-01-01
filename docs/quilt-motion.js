@@ -16,9 +16,13 @@
   function frame(parts,layout,state,caption,move) {
     const placed=parts.map((p,i)=>{
       if (!i) return p;
-      const pose=poses.get(QuiltSearch.notch(layout,state,i-1).join());
+      const notch=QuiltSearch.notch(layout,state,i-1).join();
+      const pose=poses.get(notch);
       if (!pose) throw Error("Unknown tile orientation.");
-      return {...p,...pose};
+      // Match the sheet at both endpoints. Color only helps the eye in
+      // the preview. All eight states still have different silhouettes.
+      const color=notch==="-1,2"?"#e8f4ff":notch==="1,-2"?p.color:"#29baac";
+      return {...p,...pose,color};
     });
     return {parts:placed,state,caption,move,duration:1350};
   }

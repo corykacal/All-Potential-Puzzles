@@ -56,6 +56,7 @@
   <script defer src="player.js"></script>
   <script defer src="tilt-play.js"></script>
   <script defer src="turn-play.js"></script>
+  <script defer src="quilt-play.js"></script>
   <script defer src="diagrams.js"></script>
   <script defer src="play-pictures.js"></script>
   <script defer src="workshop.js"></script>
@@ -127,6 +128,16 @@
             <button id="tiltMatch">Match tray</button>
             <button id="tiltRestart">Restart</button>
           </div>
+        </div>
+        <div id="quiltPanel" hidden>
+          <div id="quiltGoal"></div>
+          <div id="quiltActions">
+            <strong id="quiltCount"></strong>
+            <button id="quiltUndo">Undo</button><button id="quiltHint">Hint</button>
+            <button id="quiltRestart">Restart</button>
+          </div>
+          <strong>Rows</strong><div id="quiltRows" role="group" aria-label="Flip rows top to bottom"></div>
+          <strong>Columns</strong><div id="quiltCols" role="group" aria-label="Flip columns diagonally"></div>
         </div>
         <div id="turnPanel" hidden>
           <strong id="turnCount"></strong>
