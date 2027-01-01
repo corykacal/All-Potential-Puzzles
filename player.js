@@ -46,7 +46,7 @@
     start(result) {
       this.stop();
       this.lastStepAt=-Infinity;
-      const reuse=["tilt","loop"].includes(result.recipe.family) && this.result?.recipe===result.recipe;
+      const reuse=["tilt","loop","quilt"].includes(result.recipe.family) && this.result?.recipe===result.recipe;
       this.result=result;
       this.family=result.recipe.family;
       this.steps=result.walkthrough;
@@ -58,6 +58,7 @@
     measure(result) {
       const frames=[this.steps[0].parts,this.steps.at(-1).parts];
       if (this.family==="comb") frames.push(PuzzleLab.engines.comb.frameParts(result));
+      if (this.family==="quilt") frames.push(QuiltMotion.frameParts(result));
       if (this.family==="ferry") frames.push(this.steps[1].parts);
       if (this.family==="tilt") {
         // A practice move can go in any direction. Fit all four poses

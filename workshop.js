@@ -7,6 +7,7 @@
   const player=new SolutionPlayer(viewer);
   const tiltPlay=new TiltPlay(player);
   const turnPlay=new TurnPlay(player,viewer);
+  const quiltPlay=new QuiltPlay(player);
   let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
   let legacy=false;
   const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
@@ -20,6 +21,7 @@
     if (isTransfer()) { viewer.yaw=0; viewer.pitch=1.25; viewer.factor=1.16; }
     if (family==="tilt") { viewer.yaw=0; viewer.pitch=1.19; }
     if (family==="loop") { viewer.yaw=0;viewer.pitch=1.29;viewer.factor=1.18; }
+    if (family==="quilt") { viewer.yaw=0;viewer.pitch=1.32;viewer.factor=1.18; }
   }
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
@@ -42,6 +44,7 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    quilt:"Single flips one line. Neighbors also allows two adjacent lines in one sweep. Pick a shortest solution or let difficulty choose it.",
     loop:"Choose the fewest turns needed and how many bridges cross the track. Each new board uses the same six knobs.",
     tilt:"Choose the minimum number of tilts and how many shortest routes work. A new seed carves four new mazes.",
     blackout:"Set the grid, layer count and number of winning alignments. Each loose plate has eight orientations.",
@@ -145,7 +148,8 @@
       "Only verified move counts are shown. Narrow filters can give different levels the same score.";
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
     $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && (p.rank>0 || state.options.rank?.length===1));
-    $("levelLabel").hidden=$("level").hidden=fixed || family==="comb" || isTransfer() || p.assembly==="Custom box";
+    $("levelLabel").hidden=$("level").hidden=fixed || family==="comb" || isTransfer() || p.assembly==="Custom box" ||
+      family==="quilt" && p.target!=="By difficulty";
     $("algorithmNote").textContent=legacy?"Original printable kit. Reset the design to generate a new board.":
       fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
       p.mode==="Moving dot"?"Each pair turn or swap with the dot counts as one move. Match the entire goal pattern.":
@@ -228,6 +232,7 @@
       const {side,count}=read("fields");
       Object.assign(print,{side,count});
     }
+    if (family==="quilt" && expert) Object.assign(print,read("fields"));
     fields(print);schedule(30);
   });
   $("pieceCount").onclick=()=>{
@@ -272,7 +277,7 @@
   $("shuffle").onclick=()=>{
     const fresh=Math.floor(Math.random()*1000000);
     $("seed").value=currentEngine().nextSeed?.({...currentEngine().defaults(level,size),...params()},
-      $("seed").valueAsNumber,fresh)??fresh;
+      $("seed").valueAsNumber,fresh,level)??fresh;
     changeSeed(20);
   };
   $("defaults").onclick=()=>{legacy=false;toggleRule="Restricted";dotMode="Moving dot";level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
@@ -353,7 +358,8 @@
     $("barDemo").hidden=view!=="solve" || !isTransfer();
     $("lightCheck").hidden=true;
     const playingTurns=turnPlay.render(result,view);
-    if (tiltPlay.render(result,view) || playingTurns) return;
+    const playingQuilt=quiltPlay.render(result,view);
+    if (tiltPlay.render(result,view) || playingTurns || playingQuilt) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
@@ -410,6 +416,7 @@
     const shared=isTransfer() || r.reusable || form==="posts" ||
       (ferry && (form==="corners"?p.side===6 && p.count===20:p.kit!=="Generated"));
     const challenge=isTransfer()?"The tray and six tiles play all three rules. Check by eye or use the optional bars.":
+      family==="quilt"?"Keep the kit and print a new goal sheet. Changing the column count needs a different tray.":
       family==="blackout"?"Each new pattern needs its matching tray and plates. Keep the set together.":
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
       family==="roll"?"New bridges need a new track. Keep the die if its edge length stays the same.":
@@ -431,6 +438,7 @@
       family==="blackout"?r.recipe.params.side+" × "+r.recipe.params.side+" · tray + "+(r.parts.length-1)+" plates":
       family==="roll"?(l.generated?new Set(l.edges.flat()).size+" squares · "+l.edges.length+" bridges":"19 squares · 3 paths"):
       family==="tilt"?"4 mazes · 4 pucks":
+      family==="quilt"?l.rows+" × "+l.cols+" · "+(l.sweeps==="Single"?"Single lines":"One line or two neighbors"):
       family==="loop"?"6 knobs · 2 flags · "+(r.recipe.params.bridges===1?"1 bridge":"2 bridges"):
       isTransfer()?"Turn all six pegs away":
       family==="blocks"?l.pieces.length+" pieces · "+(l.box||[4,4,2]).join(" × "):
@@ -456,6 +464,11 @@
       const tray=r.parts[0];
       PuzzleViewer.highlight(tray,([,,z])=>z===tray.size[2],"#26bdb8");
       PuzzleViewer.highlight(tray,([,,z])=>Math.abs(z-2.3)<.001,"#ffda63",true);
+    }
+    if (family==="quilt") {
+      const tray=r.parts[0];
+      PuzzleViewer.highlight(tray,([x,y,z])=>Math.abs(x-tray.size[0]/2)<=5.01 &&
+        y>=tray.size[1]-2.01 && z>=QuiltMesh.floor,"#fff2ac");
     }
     if (family==="loop") {
       const [board,...knobs]=r.parts;

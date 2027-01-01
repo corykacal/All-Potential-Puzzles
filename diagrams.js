@@ -147,6 +147,51 @@
       return {svg:board(side,svg,label),caption};
     });
   }
+  // A tile's off-center nick distinguishes all eight poses, even in one
+  // color. The strip below each tray shows a single flip on a fresh tile.
+  function quilt(r) {
+    const {cols,rows,start,goal}=r.layout, p=r.recipe.params.pitch;
+    const ink="#17344f", white="#ffffff", side=400, mid=side/2;
+    const square=r.parts[1], edge=square.size[0], left=mid-cols*50, width=100*edge/p;
+    const polygon=(points,fill)=>'<polygon points="'+points.map(xy=>xy.map(n=>+n.toFixed(3))).join(" ")+'" fill="'+fill+'"/>';
+    // The tile is a single extrusion. Its bottom vertices follow the
+    // outline in order, preserving the exact cut on the printed part.
+    const shape=square.v.filter(([,,z])=>!z).map(([x,y])=>[x/edge-.5,.5-y/edge]);
+    function tile(x,y,w,pose,fill) {
+      return polygon(shape.map(([u,v])=>{
+        if (pose==="half") return [x-w*u,y-w*v];
+        if (pose==="row") return [x+w*u,y-w*v];
+        // Screen y grows down. Reflect in the rising diagonal.
+        if (pose==="column") return [x-w*v,y-w*u];
+        return [x+w*u,y+w*v];
+      }),fill);
+    }
+    const tray=rect(left,0,100*cols,100*rows,ink,4)+
+      polygon([[mid-500/p,0],[mid,200/p],[mid+500/p,0]],white);
+    return [start,goal].map((mask,i)=>{
+      const caption=i?"Win · Match every notch":"Start · All notches at top left";
+      let svg=tray, label=caption+". Tray notch at the top.";
+      for (let j=0;j<rows*cols;j++) {
+        const row=Math.floor(j/cols), col=j%cols, turned=mask&(1<<j);
+        svg+=tile(left+100*col+50,100*row+50,width,turned?"half":"start",turned?"#ffcd67":white);
+        if (turned) label+=" Bottom edge near the right at row "+(row+1)+", column "+(col+1)+".";
+      }
+      if (i) label+=" All other notches stay at the top left.";
+      label+=i?" Example column flip from Start puts the notch on the right edge near the bottom.":
+        " Example row flip from Start puts the notch on the bottom edge near the left.";
+      svg+=rect(0,316,side,84,"#e8eff2",4)+
+        '<text x="95" y="358" fill="'+ink+'" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central">'+
+        (i?"Column flip":"Row flip")+'</text>'+
+        tile(220,358,62,"start",ink)+tile(350,358,62,i?"column":"row",ink)+
+        polygon([[265,355],[292,355],[292,346],[307,358],[292,370],[292,361],[265,361]],ink);
+      // Draw short segments so the browser and vector PDF share the axis.
+      for (let d=-27;d<=21;d+=12) {
+        const point=a=>[220+a,358-(i?a:0)];
+        svg+='<polyline fill="none" stroke="'+white+'" stroke-width="3.5" points="'+point(d)+" "+point(d+6)+'"/>';
+      }
+      return {svg:board(side,svg,label),caption};
+    });
+  }
   function blackout(r) {
     const {masks}=r.layout, n=r.recipe.params.side, count=masks.length;
     const navy="#17344f", blue="#336386", white="#ffffff", green="#105d54";
@@ -349,9 +394,10 @@
   }
   globalThis.PuzzleDiagrams=(r,container)=>{
     const family=r.recipe.family;
-    if (family==="roll" || family==="blackout" || family==="loop" || (family==="tilt" && r.layout.generated)) {
+    if (family==="roll" || family==="blackout" || family==="loop" || family==="quilt" || (family==="tilt" && r.layout.generated)) {
       container.replaceChildren();
-      const examples=family==="loop"?loop(r):
+      const examples=family==="quilt"?quilt(r):
+        family==="loop"?loop(r):
         family==="blackout"?blackout(r):
         family==="tilt"?tilt(r).map((svg,i)=>({svg,caption:i?"Win · Hide all four flags":"Start · One puck per circle"})):
         r.layout.generated?track(r):

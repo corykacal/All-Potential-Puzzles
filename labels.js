@@ -64,6 +64,8 @@
       lines.push("LIFT KEY ONLY","SLIDE ONE CELL","REFIT KEY AT GOAL");
     } else if (family==="comb") {
       lines.push("BIG PEG TOP LEFT","ABC / DEF / GHI","PLAIN TO UNDERLINED","MAX 4 OFF TRAY");
+    } else if (family==="quilt") {
+      lines.push("TRAY NOTCH AT TOP","START TOP LEFT","MATCH GOAL ON PDF");
     } else if (family==="tilt") {
       if (result.layout.generated) lines.push("START ON CIRCLES","COVER ALL 4 FLAGS");
       else lines.push("NOTCH AT TOP","COVER ALL 4 RINGS");
