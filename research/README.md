@@ -384,6 +384,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which bounded moves untangle the whole hard braid family? | [Sharp window threshold](braid_window.md) · [Checks](../lab/test_braid_window.py) |
 | What does a temporary bend buy? | [One Bight and the exact crossing costs](hand_bight.md) |
 | How many extra crossings free a band braid? | [Window size versus crossing cost](band_loops.md) |
+| Can a movable cut lower the peak? | [Two extra crossings versus at least four](band_peak.md) |
 | Can three passes output every even permutation of five objects? | [110 counters](power_simple.md) · [Lookup](../lab/power_simple.py) |
 | How long can a single run cycle through an entire answer group? | [Sharp bound and every optimum](power_single.md) · [Checks](../lab/test_power_single.py) |
 | Can two moves read any finite permutation table and clear every other slot? | [Square grid](power_tape.md) · [Compiler](../lab/power_tape.py) |
