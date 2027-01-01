@@ -74,7 +74,7 @@ To prove this take one component $C$. Its projection $J_i$ on each interval is c
 
 Thus a universal dial with unique continuous lifting, direct position readings and all nonalgebraic information on stationary surfaces **needs a planar guide for $n\ge2$**. Pin the setting for the connected graph of $y=x\sin(1/x)/2+1/2$ on $0<x\le1$, completed at $(0,1/2)$ and padded with zero coordinates. Its intersection with $y=1/2$ has infinitely many isolated points and cannot be definable. For $n=1$ the same necessity holds if the unpinned space is required to be connected as in the sweep theorem. The entire joint relation would then be definable and its fiber sizes on finite fibers uniformly bounded.
 
-The construction with a stationary slab attains these dimension bounds. The scalar two-mover construction escapes the last obstruction because its nonalgebraic constraint is *between* moving bodies. For two outputs with unrestricted moving profiles, the sphere argument alone does not settle the minimum dimension for a dial specified only by its fibers.
+The construction with a stationary slab attains these dimension bounds. The scalar two-mover construction escapes the last obstruction because its nonalgebraic constraint is *between* moving bodies. For two or more outputs the [countability theorem](slider_menu.md) now excludes all-interval designs with direct readings even if the profiles move.
 
 ## A single design just above the threshold
 
