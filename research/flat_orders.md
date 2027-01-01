@@ -97,7 +97,7 @@ python -B lab/test_flat_orders.py
 python -B lab/check_station.py
 ~~~
 
-The two-bit masks name the endpoints. The first command gives 13 settings, 32 stages, 381 permanent comparisons and three adjustable ones. The second gives 15 settings, 37 stages, 526 permanent comparisons and four adjustable ones. The extra cost of the general diagram construction is substantial. These are ideal projected travel comparisons, with exact contact, fixed orientation and no hardware trials.
+The two-bit masks name the endpoints. The first command gives 13 settings, 32 stages, 381 permanent comparisons and three adjustable ones. The second gives 15 settings, 37 stages, 526 permanent comparisons and four adjustable ones. The extra cost of the general diagram construction is substantial. These are ideal projected travel comparisons, with exact contact, fixed orientation and no hardware trials. A [network construction](merger_slots.md) now cuts the permanent count to two on both examples while retaining all the requested mergers and the open graph cycles.
 
 The [tests](../lab/test_flat_orders.py) solve an independent permutation cover for all 127 nonempty subsets of the seven nonzero three-bit vectors. Order dimension exceeds rank on eight of them. They compare the forest test with basis enumeration on all 2,067 configurations through rank four containing the standard basis, then compare with a direct circular drawing search for every simple graph on two through five named vertices. They check that the merger maps and actual limits agree in both four-station examples. The direct search is factorial and intended for small checks only.
 

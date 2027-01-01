@@ -71,7 +71,7 @@ Take as base $D$ all nonempty sets of size less than $r$. Fix a label $o$ and in
 
 If the caps of $A_F$ were below those of $B_F$, the inclusion from the common base into the latter would factor through the former. This contradicts the two images of the class. Hence some coordinate must be strictly higher at $A_F$ than at $B_F$. For $F\ne G$ both cross inclusions $A_F\subseteq B_G$ and $A_G\subseteq B_F$ hold, so one coordinate cannot witness both strict reversals. Compare the [merger obstruction](resource_dimension.md#a-sharp-count-for-any-number-of-probes). This leaves a factor of at most two in the minimum when only the natural maps matter. Agreement of individual homotopy types alone is a different question.
 
-The [binary order theorem](flat_orders.md#stronger-lower-bound-without-named-trials) improves this lower bound by at least one when $n\ge4$. It uses all the boundary dependencies instead of restricting to faces through one vertex.
+The [binary order theorem](flat_orders.md#stronger-lower-bound-without-named-trials) improves this lower bound by at least one when $n\ge4$. It uses all the boundary dependencies instead of restricting to faces through one vertex. There are now [sharp results for a fixed number of dial positions](flat_packing.md) and stronger [unrestricted bounds](flat_packing.md#more-independent-obstructions).
 
 ## One adjustable reading per grade coordinate
 
@@ -83,7 +83,7 @@ a_j(v)=(n+1)^{\operatorname{rank}_j(v)-L_j}
 $$
 where $n$ is the number of stages. Give a stage at grade $h$ weight $a_j(h_j)$ in this coordinate's slot. At query grade $g$ allow $n a_j(g_j)$. All eligible stages together fit. A single stage above $g$ in that coordinate costs at least $(n+1)a_j(g_j)$ and fails. Hence after trimming the permitted supports are exactly the chains at grades below or equal to $g$.
 
-The [commuting projection and level sections](filtration.md#the-finite-diagram-theorem) now give the desired natural equivalence, including vertex mergers. If every level is empty use one dummy stage with a permanent zero allowance on its full weight and no variable charge on it. The adjustable caps can still record the grade order. Constant coordinates need no adjustment. Permanent pair tests can be quadratic in the number of stages. This is a bound on varying limits only.
+The [commuting projection and level sections](filtration.md#the-finite-diagram-theorem) now give the desired natural equivalence, including vertex mergers. If every level is empty use one dummy stage with a permanent zero allowance on its full weight and no variable charge on it. The adjustable caps can still record the grade order. Constant coordinates need no adjustment. Permanent pair tests can be quadratic in the number of stages. This is a bound on varying limits only. For smaller fixed costs see [the stable construction](stable_diagrams.md) and the [bound by chain height](incidence_limits.md#the-graded-construction).
 
 ## Reproduce and challenge
 

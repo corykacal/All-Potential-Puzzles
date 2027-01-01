@@ -45,7 +45,7 @@ Use allowance one before the tolerance shift.
 * For a lower and higher pair $S,T$ both rows require $x(S)\le x(T)$ using the corresponding codes. If $S$ contains the color, $T$ must contain the same label by the opposite orderings. If $S$ omits it there is no restriction.
 * Testing all colors gives exactly $S\subset T$. A chain pays for at most those two ranks in a row. Thus every chain passes.
 
-This proves the count. When $h=1$ use a single row of unit weights. The two subdivisions preserve the space by the usual affine realization at barycenters. In the graph case with $v$ vertices and $e$ edges, there are $v+3e$ stages and four slot rows. The fifth reading constrains the shared horizontal motion.
+This proves the count. When $h=1$ use a single row of unit weights. The two subdivisions preserve the space by the usual affine realization at barycenters. In the graph case with $v$ vertices and $e$ edges, there are $v+3e$ stages and four slot rows. The fifth reading constrains the shared horizontal motion. If preserving the diagram up to natural homotopy equivalence allows tree rerouting, the [one-dial construction](axis_graph.md) uses three ordinary readings for a whole sequence of graphs.
 
 ## A sharp contrast after just one subdivision
 

@@ -205,16 +205,26 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 |---|---|---|
 | Can six limits select all 167 patterns on four labels? | [Weighted slots](face_meters.md) attain the exact minimum and also encode arbitrary finite diagrams with one varying limit per grade coordinate. | [Every labeled pattern through four stages](../lab/test_face_meters.py) <!-- claims face_meters homology_meters graded_meters --> |
 | How coarse can the controls be on one solid? | [The product test](detents.md) gives exact counts for additive scores and finitely many thresholds. | [Direct integer search](../lab/test_detents.py) <!-- claims meter_detents detent_search --> |
-| Does adding a second diagonal force another control? | [Outerplanarity](flat_orders.md) characterizes rank equality and strengthens the lower bound for unlabelled maps. | [Orders and checks](../lab/test_flat_orders.py) · [Lean](../proofs/FlatOrders.lean) <!-- claims flat_orders flat_lean flat_recognition outer_mergers flat_homology --> |
 | Is there a second way to attain the same minimum span? | [Uniqueness](detents.md#uniqueness-and-lean-verification) holds label by label for a prescribed chain. | [Lean](../proofs/MeterProduct.lean) <!-- claims meter_product --> |
-| Can a whole diagram survive changes in every limit? | [Sliding maxima](stable_diagrams.md) allow arbitrary reversals with open margins for all the comparisons. | [Cells and budgets](../lab/test_stable_diagrams.py) <!-- claims stable_diagrams window_variation stable_piece --> |
-| Does the gap over rank grow? | [Disjoint subdivisions](flat_prior.md) give an improved homology obstruction and place the graph criterion in prior work. | [Original order argument](flat_orders.md) <!-- claims flat_prior flat_blocks --> |
-| Can Lean derive the basis as well? | [The rank criterion](flat_orders.md#what-lean-checks) now starts with the original columns. | [Binary lattice proof](../proofs/FlatLattice.lean) <!-- claims flat_lattice --> |
-| Does the reading count have to grow with the graph? | [Two subdivisions](incidence_limits.md) give a bound depending only on dimension with open tolerance. | [Incidence checks](../lab/test_incidence_limits.py) <!-- claims incidence_limits incidence_single --> |
 | When do extra positions first save ticks at minimum width? | [Thirteen labels](detent_width.md) require 111 ticks at six positions and 97 at seven. | [Certificates](../lab/test_detent_width.py) <!-- claims detent_width detent_scale --> |
-| Why can clearing two catches require 201 presses? | [Long Clasp](flat_puzzle.md) gives a scalable indexed mechanism and a sharp six-catch contact tradeoff. | [Solver checks](../lab/test_flat_puzzle.py) <!-- claims flat_puzzle flat_contacts --> |
-| Can we replace hundreds of comparisons with two fixed ones? | [One housing](merger_slots.md) handles both four-station menus at their minimum adjustable counts. | [Graph recovery](../lab/test_merger_slots.py) <!-- claims merger_slots component_slots --> |
 | What changes when we remove the trial names? | [Counting dial positions](flat_packing.md) gives exact results at fixed counts and an obstruction from several paths between stations. | [Checks](../lab/test_flat_packing.py) <!-- claims flat_binary flat_fixed flat_paths flat_batches --> |
+
+## When can a network use the minimum number of controls?
+
+| Question | Model result | Evidence |
+|---|---|---|
+| Does adding a second diagonal force another control? | [Outerplanarity](flat_orders.md) characterizes rank equality and strengthens the lower bound for unlabelled maps. | [Orders and checks](../lab/test_flat_orders.py) · [Lean](../proofs/FlatOrders.lean) <!-- claims flat_orders flat_lean flat_recognition outer_mergers flat_homology --> |
+| Can Lean derive the basis as well? | [The rank criterion](flat_orders.md#what-lean-checks) now starts with the original columns. | [Binary lattice proof](../proofs/FlatLattice.lean) <!-- claims flat_lattice --> |
+| Does the gap over rank grow? | [Disjoint subdivisions](flat_prior.md) give an improved homology obstruction and place the graph criterion in prior work. | [Original order argument](flat_orders.md) <!-- claims flat_prior flat_blocks --> |
+| Why can clearing two catches require 201 presses? | [Long Clasp](flat_puzzle.md) gives a scalable indexed mechanism and a sharp six-catch contact tradeoff. | [Solver checks](../lab/test_flat_puzzle.py) <!-- claims flat_puzzle flat_contacts --> |
+
+## How many readings hold the whole solution space together?
+
+| Question | Model result | Evidence |
+|---|---|---|
+| Can a whole diagram survive changes in every limit? | [Sliding maxima](stable_diagrams.md) allow arbitrary reversals with open margins for all the comparisons. | [Cells and budgets](../lab/test_stable_diagrams.py) <!-- claims stable_diagrams window_variation stable_piece --> |
+| Does the reading count have to grow with the graph? | [Two subdivisions](incidence_limits.md) give a bound depending only on dimension with open tolerance. | [Incidence checks](../lab/test_incidence_limits.py) <!-- claims incidence_limits incidence_single --> |
+| Can we replace hundreds of comparisons with two fixed ones? | [One housing](merger_slots.md) handles both four-station menus at their minimum adjustable counts. | [Graph recovery](../lab/test_merger_slots.py) <!-- claims merger_slots component_slots --> |
 | Do ordinary axis readings suffice for a whole sequence of graph changes? | [Two fixed caps and one dial](axis_graph.md) preserve stations and cycle births through edge additions. | [All 720 orders on four vertices](../lab/test_axis_graph.py) <!-- claims axis_graph --> |
 
 ## What can we make with changing budgets?

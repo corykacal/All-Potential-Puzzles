@@ -81,7 +81,7 @@ python -B lab/detents.py 5 5 17
 python -B lab/test_detents.py
 ~~~
 
-The [independent tests](../lab/test_detents.py) enumerate nonnegative integer vectors up to total $2^n-1$, including 3,876 vectors on four labels. They test which exclusions the actual scores can separate, solve the resulting set cover without the chain formula and compare optima for every feasible finite range through four labels. No chain needs more than $n+1$ positions or a span above $2^n-1$. The tests also check the five-label cutoffs and replay all 167 four-label challenges through the actual projected travel calculations. The search is exponential. A broader six-label sweep was stopped before completion. No hardware measurements are claimed.
+The [independent tests](../lab/test_detents.py) enumerate nonnegative integer vectors up to total $2^n-1$, including 3,876 vectors on four labels. They test which exclusions the actual scores can separate, solve the resulting set cover without the chain formula and compare optima for every feasible finite range through four labels. No chain needs more than $n+1$ positions or a span above $2^n-1$. The tests also check the five-label cutoffs and replay all 167 four-label challenges through the actual projected travel calculations. The search is exponential. A direct six-label sweep was stopped before completion. [Rank certificates and matching](detent_width.md) subsequently resolved the minimum-width cases through fifteen labels. No hardware measurements are claimed.
 
 ## Which part comes from earlier work?
 
