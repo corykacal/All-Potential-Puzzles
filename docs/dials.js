@@ -158,7 +158,58 @@
     const n=Math.ceil(Math.abs(b-a)/Math.min(G.tau/200,2*Math.acos(1-0.011/r)));
     return G.range(n+1).map(i=>point(a+(b-a)*i/n,r));
   }
-  function disc({levels,ticks},index,D,pitch,w,bore,thickness) {
+  // Choose grip centres in 15-degree ticks. Each disc has a different
+  // fractional phase, so two centres can never coincide at a station.
+  // Favour wide initial spacing and few overlaps on the solved walk.
+  function gripAngles(tracks,path,D) {
+    const n=tracks.length, chosen=[], ideal=24/n;
+    const width=2*Math.asin(8/(D+1.2))/tick;
+    const distance=(a,b)=>Math.abs((a-b+60)%24-12);
+    const headings=tracks.map((track,i)=>{
+      const {edges}=expand(track);
+      return path.slice(1).map((p,k)=>edges[Math.min(p[i],path[k][i])]);
+    });
+    for (let i=0;i<n;i++) {
+      const exit=tracks[i].ticks.at(-1), phase=(i+0.5)/n;
+      let best=-Infinity, centre;
+      for (let k=2;k<=20;k++) {
+        const a=k+phase;
+        // Keep 30 degrees to the exit and at least 15 to either seam.
+        if (distance(a,exit)<2) continue;
+        const spacing=Math.min(ideal,...chosen.map(b=>distance(a,b)));
+        if (spacing<1.3) continue;
+        let overlaps=0;
+        for (let j=0;j<i;j++) for (let t=0;t<headings[i].length;t++) {
+          const d=distance(a-headings[i][t],chosen[j]-headings[j][t]);
+          if (d<width) overlaps+=1-d/width;
+        }
+        const score=spacing/ideal-0.03*distance(a,(i+0.5)*ideal)-overlaps/headings[i].length;
+        if (score>best+1e-9) { best=score; centre=a; }
+      }
+      if (centre===undefined) throw Error("No clear rim position for this grip.");
+      chosen.push(centre);
+    }
+    return chosen.map(t=>t*tick);
+  }
+  // An integral tab with a 13.6 mm neck, 1.2 mm tangent root fillets
+  // and 3.4 mm outer corners. The section stays outside the nominal rim.
+  const gripRise=7;
+  function gripRim(D,a,b,grip) {
+    if (grip<a || grip>b) return arc(D,a,b);
+    const root=1.2, corner=3.4, half=Math.asin(8/(D+root));
+    const cy=(D+root)*Math.cos(half), left=[];
+    for (let k=1;k<=10;k++) {
+      const u=half+(Math.PI/2-half)*k/10;
+      left.push([-8+root*Math.sin(u),cy-root*Math.cos(u)]);
+    }
+    for (let k=0;k<=10;k++) {
+      const u=Math.PI*k/20;
+      left.push([-corner*(1+Math.cos(u)),D+gripRise-corner*(1-Math.sin(u))]);
+    }
+    const tab=[...left,...left.slice().reverse().map(([x,y])=>[-x,y])];
+    return [...arc(D,a,grip-half),...tab.map(([x,y])=>point(grip,y,x)),...arc(D,grip+half,b)];
+  }
+  function disc({levels,ticks},index,D,pitch,w,bore,thickness,grip) {
     const angles=ticks.map(t=>t*tick), exit=angles.at(-1);
     function side(sigma) {
       const wall=[point(0,start,sigma*w)];
@@ -198,9 +249,9 @@
       const a=(i+1)*G.tau/40;
       return point(0,start-w*Math.sin(a),-w*Math.cos(a));
     });
-    const slotted=[...rim,...arc(D,angle,exit-lip),...side(-1).reverse(),
+    const slotted=[...rim,...gripRim(D,angle,exit-lip,grip),...side(-1).reverse(),
       ...capPoints,...side(1),...arc(D,exit+lip,end),...arc(bore,end,seam)];
-    const plain=[...arc(D,end,G.tau+seam),...arc(bore,G.tau+seam,end)];
+    const plain=[...gripRim(D,end,G.tau+seam,grip),...arc(bore,G.tau+seam,end)];
     return G.extrude([slotted,plain],thickness);
   }
 
@@ -244,9 +295,10 @@
       walkthrough.push({caption,parts:pose(parts,headings,start+height*pitch)});
     }
     // The final scored station is only 1 mm beyond the rim. Continue
-    // far enough for the entire 6 mm radius head to clear it as well.
-    walkthrough.push({caption:"Keep the discs still. Slide the pin another 7 mm outward along the same ray to clear every rim.",
-      parts:pose(parts,prev,start+turns.at(-1).height*pitch+7)});
+    // until the 6 mm radius head clears even the outermost grip corner.
+    const release=7+gripRise;
+    walkthrough.push({caption:"Keep the discs still. Slide the pin another "+release+" mm outward along the same ray to clear the entire stack.",
+      parts:pose(parts,prev,start+turns.at(-1).height*pitch+release)});
     const steps=turns.map(({changes,sign,count},i)=>
       (i+1)+". "+[...changes,(sign>0?"out ":"in ")+count].join(", ")).join("\n");
     return {steps:"Keep the pin on the same ray. Turn each listed disc as viewed from above. CW means clockwise, CCW counterclockwise. Move the pin the stated number of "+pitch+" mm intervals. Continue past the rim on the final move.\n\n"+steps,
@@ -281,8 +333,9 @@
       const {tracks,path,notice=""}=design(params,level,seed);
       const {profile,pitch,thickness,diameter,gap,play}=params;
       const stack=thickness*tracks.length, H=tracks[0].levels.at(-1), D=start+H*pitch-1;
+      const grips=gripAngles(tracks,path,D);
       const parts=tracks.map((track,i)=>{
-        const mesh=disc(track,i,D,pitch,diameter/2+gap,axle+play,thickness);
+        const mesh=disc(track,i,D,pitch,diameter/2+gap,axle+play,thickness,grips[i]);
         const {lo,hi}=G.bounds(mesh.v);
         return G.part("Disc "+"ABCDEF"[i],mesh,colors[i+1],
           [(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,foot+stack-(i+0.5)*thickness]);
@@ -294,7 +347,7 @@
       const {steps,runs,walkthrough,startText,winText}=directions(tracks,path,pitch,parts);
       const fixed=profile==="Research 57"?"The reference fixes three discs, three turn pairs and five intervals. Only the print dimensions vary. ":"";
       return {parts,layout:{tracks},metric:[path.length-1,"crossings"],secondary:[runs,"radial runs"],
-        rules:fixed+notice+"Keep all discs flat on the spindle. Turn them independently and move the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. Each full radial interval counts once. Turning is free.",
+        rules:fixed+notice+"Keep all discs flat on the spindle. Turn each disc by its rounded tab and slide the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. Each full radial interval counts once. Turning is free.",
         print:"Print flat, with both pegs on their wide ends. Stack the discs on the spindle, bed faces down. Put A with one edge notch on top. Each disc below has one more notch. Align the closed inner slot ends. Insert the pin there from above through all layers. This loose prototype relies on hand guidance.",
         solution:steps,path,walkthrough,startText,winText};
     }
