@@ -220,6 +220,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Is the optimal omission gap formally checked? | [Proof scope](three_clocks.md#what-lean-proves) · [Lean](../proofs/ClockGap.lean) |
 | Can orientation alone change which budgets work? | [Rotation, winding and a quarter ellipse](rotor.md) |
 | How few states give a chosen number of shortest wins? | [Minimum state theorem](solution_size.md) · [Two realizations](../lab/solution_size.py) |
+| Can three position coordinates realize every finite solution space? | [One point on flat panels](projection_surface.md) · [Constructor](../lab/projection_surface.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

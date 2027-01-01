@@ -168,6 +168,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which part of the optimum is formal? | [The omission bound](three_clocks.md#what-lean-proves) and optimal centered triple follow from signed distances and congruences. | [Lean](../proofs/ClockGap.lean) <!-- claims clock_lean --> |
 | Can identical caliper widths hide different solution costs? | [Turning a key](rotor.md) separates a fixed box from a constant-width body with a moving box center. | [Exact samples](../lab/test_rotor.py) <!-- claims rotor_box rotor_arc --> |
 | Can seven states give exactly nine shortest wins of length four? | [Optimal state counts](solution_size.md) carry the same winning words to two different motion models. | [Constructor](../lab/solution_size.py) · [Tests](../lab/test_solution_size.py) <!-- claims solution_size solution_capacity solution_bridge --> |
+| Can the space of motions have arbitrarily high-dimensional holes? | [Four meters](projection_surface.md) realize every sphere. Extra projection readings encode arbitrary finite diagrams. | [Exact checks](../lab/test_projection_surface.py) <!-- claims projection_surface projection_sphere --> |
 
 ## What can we make with changing budgets?
 
