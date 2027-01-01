@@ -204,6 +204,7 @@
   function changeView(v) {
     view=v;
     refresh(); viewer.reset();
+    if (view==="reassemble" && family==="dials") viewer.pitch=.27;
     if (view==="label" || view==="guide") viewer.top();
     render();
   }
@@ -258,7 +259,10 @@
     player.stop();
     const frame=view==="win"?result.walkthrough.at(-1):result.walkthrough[0];
     $("walkControls").hidden=view!=="solve" && view!=="reassemble";
-    if (view==="reassemble") {player.start(RelayMotion.reassemble(result));return;}
+    if (view==="reassemble") {
+      player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
+      return;
+    }
     if (view==="solve") {player.start(result);return;}
     const descriptions={start:result.startText,win:result.winText,
       fit:form==="gate"?"The tall key passes through the opening and the lid rests flat.":"Set the puck aside. Every post should pass through a hole as the lid settles.",
@@ -271,7 +275,7 @@
     if (view==="fit") { checkFit(); return; }
     const meshes=view==="plate"?selection():view==="guide"?[G.assemble(result.parts[0])]:
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
-      view==="exploded"?(family==="blocks" || family==="relay"?result.plate:result.parts.map(exploded)):
+      view==="exploded"?(family==="blocks" || family==="relay"?explodeAssembly(result):result.parts.map(exploded)):
       frame.parts.map(p=>G.assemble(p));
     viewer.set(meshes);
   }
@@ -309,7 +313,7 @@
     const {guide,engraving}=r.recipe;
     document.querySelector('[data-val="guide"]').hidden=!guide;
     document.querySelector('[data-val="fit"]').hidden=!r.checker;
-    document.querySelector('[data-val="reassemble"]').hidden=family!=="relay";
+    document.querySelector('[data-val="reassemble"]').hidden=family!=="relay" && family!=="dials";
     document.querySelector('[data-val="label"]').textContent=family==="relay"?"Reset map":"Label";
     if (engraving) {
       PuzzleViewer.highlight(r.parts[r.labelIndex],([,y,z])=>z===engraving.depth ||
@@ -321,7 +325,8 @@
     $("caption").textContent=name+"  ·  "+(physical()?.[0]||"3D preview");
     document.querySelector(".instructions").hidden=false;
     $("playTitle").textContent="How to play "+name;
-    $("rules").textContent=r.rules; $("print").textContent=r.print;
+    $("rules").textContent=r.rules;
+    $("print").textContent=r.print+(family==="relay"?" "+r.startText:"");
     $("spoiler").open=false; $("answer").textContent=r.solution;
     $("diagrams").replaceChildren();
     PuzzleDiagrams(r,$("diagrams"));
@@ -340,7 +345,8 @@
   function save(data,type,suffix) {
     const url=URL.createObjectURL(new Blob([data],{type}));
     const a=document.createElement("a");
-    a.href=url; a.download=family+"-"+(form?form+"-":"")+result.recipe.seed+suffix;
+    const key=result.recipe.params.rank?"rank-"+result.recipe.params.rank:result.recipe.seed;
+    a.href=url; a.download=family+"-"+(form?form+"-":"")+key+suffix;
     document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
@@ -355,7 +361,9 @@
   $("printGuide").onclick=()=>window.print();
   $("guideFile").onclick=()=>{
     const r=result;
-    const text=[engines[family].title+" · Seed "+r.recipe.seed,r.rules,
+    const selector=r.recipe.params.rank?"Rank "+r.recipe.params.rank:"Seed "+r.recipe.seed;
+    const text=[engines[family].title+(physical()?" · "+physical()[0]:"")+" · "+selector,
+      "Start\n"+r.startText,r.rules,"Win\n"+r.winText,
       (r.diagrams||[]).map((s,i)=>(i?"Goal":"Start")+"\n"+s).join("\n\n"),r.print,
       r.parts.map(p=>p.name+" · "+displaySize(p.size)+" mm").join("\n"),
       "Print at 100% in millimeters. Physical fit untested."].join("\n\n");
