@@ -5,10 +5,12 @@
 ## From a challenge to a print
 
 1. Pick a family. **Basic** sets difficulty, size and seed. **New puzzle** changes the seed. A seed can repeat a layout, especially for a small kit or a fixed reference design.
-2. **Expert** exposes family-specific design and fit controls. Return to Basic to clear expert overrides. If the solver finds no match, relax the filters or change the seed.
-3. Compare **Start state** and **Win state**. **How to solve** walks through one solution in 3D. Use Previous and Next to inspect a step from any angle. The walkthrough never changes the exported puzzle.
+2. **Expert** changes the puzzle generation rules. **3D print settings** is available in both modes for physical dimensions and clearances. Switching to Basic clears algorithm overrides and keeps print settings.
+3. Compare **Start state** and **Win state**. Open **How to solve** and press **Play** for an animated 3D solution. Pause, drag the step slider or use Previous and Next to inspect a move from any angle.
 4. Drag to rotate the model. Inspect **Exploded** and **Print plate** views. Export a single part if the plate exceeds the bed. STL stores triangle geometry. The 3MF plate preserves separate named objects. Preview colors distinguish the pieces on screen.
 5. **Save recipe** records the settings, chosen layout and print placements. **Open recipe** rebuilds the design and checks the layout. **Copy link** shares settings for the current generator. Keep the exported files for an exact archive. **Print guide** gives the player a setup sheet with the solution hidden.
+
+Choose **Label** to check the underside before exporting. The standard engraving reads the puzzle name and **ALL POTENTIAL PUZZLES**. Gold shows the recesses in the preview. The optional settings line includes seed, difficulty, size preset, pitch and gap. The mark goes on the tray, on the Dials spindle base or on a separate fitted display stand for Interlocks. Choose **None** for unmarked parts without the display stand.
 
 ## What the solver counts
 
@@ -16,11 +18,13 @@ Choose the mechanism first. Each family defines its own moves, goals and difficu
 
 | Family | How to win | What changes |
 | --- | --- | --- |
-| [Ferry](research/ferry.md) | Pack around P, lift it, slide, then reseat P in the target. | Three kits, minimum and maximum slides, and whether exactly one starting packing works. One step moves one piece one square. |
-| [Sliders](systems.py) | Move the gripped bar to the three notches on the right. | Vary the board and bar lengths. The solver samples 160 layouts, dropping searches that exceed 6,000 states. Each reported path is shortest for its chosen start. |
-| [Dials](research/dial_transfer.md) | Work the common pin through every rim without lifting it. | The score counts radial intervals. Turns are free. **Research 57** fixes the reference tracks. **Nested** needs at least five intervals with two discs or seven with three. |
-| [Breakwater](research/breakwater.md) | Match the domino pattern while keeping a small-puck exit after every flip. | Change the board, flip bounds and whether open sides are protected. **Turn the Tide** needs eight protected flips or six with free edges. |
-| [Interlocks](research/false_twin.md) | Assemble four identical pieces into a 4 × 4 × 2 block. | Filter by surface area and whether an assembly requires joining pairs. First splits count optimal ways to begin taking the displayed packing apart. |
+| [Ferry](research/ferry.md) | Pack around P, lift it, slide, then reseat P in the target. | Choose **Generated** for sides of 4–7 cells and 4–11 sliders plus P. The shortest route applies to the pictured packing. Three 5 × 5 research kits also count viable starts. |
+| [Sliders](systems.py) | Move the gripped bar to the three notches on the right. | Choose sides of 4–9 cells, 3–26 bars, lengths of two, three or four cells, initial blockers and a slide range. A move slides one bar one square along its length. |
+| [Dials](research/dial_transfer.md) | Turn the rounded tabs and work the common pin through every rim without lifting it. | Set 2–6 discs, 5–13 radial intervals and 1–5 turn pairs. Only radial crossings count. **Research 57** fixes three reference tracks. **Nested** needs at least twice the disc count plus one interval, with at most 4,096 radial runs. |
+| [Breakwater](research/breakwater.md) | Match the domino pattern while keeping a small-puck exit after every flip. | Choose odd sides from 5 to 13 cells, flip limits, target exits and whether open sides are protected. **Turn the Tide** needs eight protected flips or six with free edges. Boards above 7 × 7 sample targets and check a lower bound against the solution length. |
+| [Interlocks](research/false_twin.md) | Assemble the solid block using straight axial slides. | **Custom box** supports 4–8 cells in width and depth, 2–6 in height and 2–8 pieces. **False Twin** retains its specific four identical pieces and 4 × 4 × 2 target. Custom boxes can have different shapes and do not claim a second locked packing. |
+
+The ranges describe individual controls. Some combinations cannot fit. Others may require more search than the browser allows. A failed search is not an impossibility proof. Try another seed or relax the limits. For large puzzles, check the dimensions of the largest individual part against your print bed.
 
 ## Contributing
 
