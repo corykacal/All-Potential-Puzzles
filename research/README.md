@@ -73,6 +73,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What changes if a puzzle has a maximum number of active controls? | [Sharp occupancy bound](face_capacity.md) |
 | Can one clamped handle switch between 36, 648 and 684 shortest solutions? | [Exchange](exchange.md) · [Motion program](../lab/exchange.py) |
 | Which shortest solutions differ only by local reordering? | [Triangle test for strategies](face_swaps.md) |
+| What is the shape of all monotone solutions? | [Equal-weight slice and directed transfer](face_path_space.md) · [One ring or two](face_gate.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
