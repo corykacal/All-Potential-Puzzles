@@ -40,48 +40,66 @@
     blocks:"Choose Custom box to change the dimensions and piece count. The other designs use four identical shapes.",
     breakwater:"Choose a board and target. Protected edges cannot be touched while open."
   };
-  function controls(host,definitions,values) {
-    host.replaceChildren();
-    for (const [key,label,min,max,step=1] of definitions) {
-      const wrap=document.createElement("label"); wrap.textContent=label;
-      const input=document.createElement(Array.isArray(min)?"select":"input");
-      if (Array.isArray(min)) for (const item of min) input.add(new Option(item,item));
-      else Object.assign(input,{type:"number",min,max,step});
-      input.name=key; input.value=values[key];
-      input.oninput=()=>{
-        if (family==="dials" && ["profile","discs"].includes(key)) prepareNested();
-        availability();schedule();
-      };
-      wrap.append(input); host.append(wrap);
+  // Update related choices in place, keeping keyboard focus on the selected control.
+  function controls(host,definitions,state) {
+    let next=host.firstElementChild;
+    for (const [key,label,from] of definitions) {
+      const values=state.options[key];
+      if (!values) continue;
+      let input=host.querySelector('[name="'+key+'"]');
+      if (!input) {
+        const wrap=document.createElement("label");
+        input=document.createElement("select");
+        wrap.append(document.createTextNode(label),input);
+        input.name=key;
+        input.oninput=()=>{
+          if (host.id==="fields") fields(preserve(key));
+          schedule(35);
+        };
+      }
+      const wrap=input.parentNode;
+      if (wrap!==next) host.insertBefore(wrap,next);
+      next=wrap.nextElementSibling;
+      wrap.className=Array.isArray(from)?"wide":"";
+      wrap.firstChild.textContent=key==="maximum" && family==="sliders"?"Maximum slides":label;
+      const signature=values.join("|");
+      if (signature!==input.dataset.allowed) {
+        input.replaceChildren(...values.map(x=>new Option(key==="maximum" && x===0?"No limit":x,x)));
+        input.dataset.allowed=signature;
+      }
+      input.dataset.numeric=String(!Array.isArray(from));
+      input.value=state.params[key];
+      input.disabled=values.length===1;
     }
+    while (next) {const after=next.nextElementSibling; next.remove();next=after;}
   }
   function read(id) {
-    return Object.fromEntries([...$(id).querySelectorAll("input,select")].filter(f=>!f.disabled).map(f=>
-      [f.name,f.type==="number"?f.valueAsNumber:f.value]));
+    return Object.fromEntries([...$(id).querySelectorAll("select")].map(f=>
+      [f.name,f.dataset.numeric==="true"?Number(f.value):f.value]));
   }
   function params() { return {...read("fields"),...read("printFields")}; }
-  function prepareNested() {
-    const field=id=>$("fields").querySelector('[name="'+id+'"]');
-    if (field("profile")?.value!=="Nested") return;
-    const n=field("discs").valueAsNumber;
-    if (!Number.isInteger(n) || n<2 || n>6) return;
-    const levels=field("levels"),pairs=field("pairs");
-    levels.value=Math.max(levels.valueAsNumber,2*n+1);
-    if ((2*pairs.valueAsNumber+1)**n>4096) pairs.value=1;
+  function preserve(changed) {
+    const p=params();
+    // A wide-open range stays open when a seed, board or kit changes.
+    // Keep narrower filters if the next batch can still satisfy them.
+    if (!["minimum","maximum"].includes(changed)) {
+      const lo=$("fields").querySelector('[name="minimum"]');
+      const hi=$("fields").querySelector('[name="maximum"]');
+      if (lo?.selectedIndex===0 && p.minimum>=engines[family].defaults(level,size).minimum) delete p.minimum;
+      if (hi && hi.selectedIndex===hi.length-1) delete p.maximum;
+    }
+    return p;
   }
   function fields(values={}) {
-    const engine=engines[family], p={...engine.defaults(level,size),...values};
+    const engine=engines[family];
+    const state=PuzzleOptions.editor(engine,level,size,$("seed").valueAsNumber,values,expert);
     $("expert").hidden=!expert;
-    controls($("fields"),expert?engine.generationFields||engine.fields:[],p);
-    controls($("printFields"),engine.printFields,p);
-    availability();
-  }
-  function availability() {
-    const e=engines[family], p={...e.defaults(level,size),...params()};
-    const hidden=e.inactive?.(p)||[];
-    for (const f of $("fields").querySelectorAll("input,select")) {
-      f.disabled=f.parentNode.hidden=hidden.includes(f.name);
-    }
+    controls($("fields"),state.generation,state);
+    controls($("printFields"),engine.printFields,state);
+    const p=state.params;
+    $("rangeNote").textContent=!state.options.minimum?"":
+      family==="breakwater" && parseInt(p.board,10)>7?"Flip limits depend on the board and exits. Some seeds cover a smaller range.":
+      "Only verified move counts are shown for these settings.";
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
     $("seed").disabled=$("shuffle").disabled=fixed;
     for (const b of $("level").children) b.disabled=fixed;
@@ -100,12 +118,15 @@
     $("wait").hidden=!value;
     $("wait").textContent="Building your puzzle…";
   }
-  function schedule(delay=180) {
+  function schedule(delay=180,seedChanged=false) {
     player.stop();
     $("walk").hidden=true;
     clearTimeout(timer); refresh(); busy(true); $("error").hidden=true;
     timer=setTimeout(()=>{
-      try { show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value)); }
+      try {
+        if (seedChanged && expert) fields(preserve());
+        show(generate(family,level,size,$("seed").valueAsNumber,params(),$("labelChoice").value));
+      }
       catch (e) {
         $("error").textContent=e.message; $("error").hidden=false;
         $("wait").textContent="Adjust the design settings to generate a model.";
@@ -119,10 +140,8 @@
     family=id; view="start"; viewer.reset(); preset();
   });
   group("level",v=>{
-    const prev=params(), defaults=engines[family].defaults(level,size);
     level=Number(v);
-    for (const key of Object.keys(prev)) if (prev[key]===defaults[key]) delete prev[key];
-    fields(prev);schedule(30);
+    fields(read("printFields"));schedule(30);
   });
   group("size",v=>{
     const prev=params(); delete prev.pitch;
@@ -143,8 +162,21 @@
   }
   group("views",changeView);
   group("extras",changeView);
-  $("seed").oninput=()=>schedule();
-  $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);schedule(20);};
+  function changeSeed(delay) {
+    const input=$("seed");
+    if (!Number.isFinite(input.valueAsNumber)) {
+      clearTimeout(timer); busy(true); $("wait").textContent="Enter a seed from 0 to 999999.";
+      return;
+    }
+    const seed=Math.min(999999,Math.max(0,Math.round(input.valueAsNumber)));
+    if (seed!==input.valueAsNumber) input.value=seed;
+    schedule(delay,true);
+  }
+  $("seed").oninput=()=>changeSeed(220);
+  $("seed").onblur=()=>{
+    if (!$("seed").value) { $("seed").value=result?.recipe.seed??42;changeSeed(20); }
+  };
+  $("shuffle").onclick=()=>{$("seed").value=Math.floor(Math.random()*1000000);changeSeed(20);};
   $("defaults").onclick=()=>{level=1; size=1; $("seed").value=42; $("labelChoice").value="name";preset();};
   $("top").onclick=()=>viewer.top();
   $("resetView").onclick=()=>viewer.reset();

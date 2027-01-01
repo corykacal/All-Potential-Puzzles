@@ -16,6 +16,7 @@
   <script defer src="labels.js"></script>
   <script defer src="motion.js"></script>
   <script defer src="core.js"></script>
+  <script defer src="options.js"></script>
   <script defer src="ferry.js"></script>
   <script defer src="sliders.js"></script>
   <script defer src="dials.js"></script>
@@ -96,13 +97,14 @@
         <button data-val="0">Small</button><button data-val="1">Medium</button><button data-val="2">Large</button>
       </div>
       <div class="seed">
-        <label>Seed<input id="seed" type="number" min="0" max="999999" value="42" inputmode="numeric"></label>
+        <label>Seed<input id="seed" type="number" min="0" max="999999" value="42" inputmode="numeric" required></label>
         <button id="shuffle"><svg><use href="#dice"/></svg>New puzzle</button>
       </div>
       <div id="expert" hidden>
         <div class="line"><h3>Puzzle generation</h3><button class="text" id="resetGeneration">Reset</button></div>
         <small id="algorithmNote"></small>
         <div id="fields"></div>
+        <small id="rangeNote" aria-live="polite"></small>
       </div>
       <details id="printSettings">
         <summary>3D print settings</summary>
