@@ -126,6 +126,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What do arbitrary linear maps forget about adding a budget? | [Factorizations and component maps](fork_prior.md) |
 | Can one sideways slide implement the fork puzzle? | [Three Sills](fork_mechanism.md) · [Constructor](../lab/fork_mechanism.py) |
 | How far can removing a reference choice raise the budget count? | [One more limit](fork_bound.md) · [Lean](../proofs/ForkBound.lean) |
+| Can integral homology miss an entire travel limit? | [Three exits](fork_twins.md) · [Permutation games](../lab/fork_twins.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

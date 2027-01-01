@@ -68,6 +68,7 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Do arbitrary linear maps need fewer limits? | [Component maps](fork_prior.md) require three limits for a game that linear maps alone can realize in two. | [Proof over every field](fork_prior.md#what-linear-extensions-of-the-maps-can-lose) <!-- claims fork_prior fork_linear --> |
 | What parts suffice in the fork game? | [Three Sills](fork_mechanism.md) uses one sideways slide and two or three lifts. A finite test decides whether a component diagram fits this design. | [Six checks](../lab/test_fork_mechanism.py) <!-- claims fork_mechanism fork_decision fork_safety --> |
 | Can we bound the increase across a whole class? | [One extra limit](fork_bound.md) suffices for consecutive ancestor sets. In a plane with incomparable starting stages, three is sharp. | [Proof](../proofs/ForkBound.lean) · [Layout census](../lab/test_fork_bound.py) <!-- claims fork_bound fork_bound_lean fork_layout --> |
+| Can two games agree in every integral homology group and map? | [Three exits](fork_twins.md) forces a common fixed label. Even with permutation readings the minimum can differ. | [Integer inverse check](../lab/test_fork_twins.py) <!-- claims fork_twins fork_integral --> |
 
 ## What can we make with changing budgets?
 
