@@ -19,6 +19,7 @@
 | [Sliders](systems.py) | Align the raised grip with the single tactile V-notches on top and left. Slide one bar one square lengthwise per move. Bring the grip bar to the three right-hand notches. Choose 4–9 cells per side and 3–26 bars of length 2–4. |
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start on the single dot with 1 up. Tip across the bridges. Finish on six dots with 6 up. Any side can face you. Choose an even minimum from 8 to 32 rolls. |
 | [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Put a puck on each circle. Lower one edge at a time until every puck stops. Cover all four flags at once. Choose 4–18 tilts and filter the number of shortest routes. |
+| [Loop](https://corykacal.github.io/All-Potential-Puzzles/#loop) | Start on six dots. Turn one handle a quarter turn. Keep the track in one loop after every turn. Finish with two handles at flags and four at dots. |
 | [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#blackout) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
 | [Breakwater](docs/breakwater.js) | Match every domino and the raised dot to the goal diagram. Turn two parallel dominoes a quarter turn in a 2 × 2 square. **Fixed dot** keeps the dot in the center and requires an open path after each turn. Under **Protected**, avoid edges that were open before the turn. **[Moving dot](DOT.md)** allows swapping the dot tile with a domino and drops the open-path rule. |
 | [Dials](research/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. Difficulty counts the fewest disc turns, one spoke at a time. The [walkthrough](research/convex_words.md#a-network-of-sliding-passages) first minimizes pin crossings. Among equally short routes it picks the fewest disc turns, then the least total rotation. A longer route can still take fewer turns. Choose 2–6 discs, 5–13 intervals and 1–5 turn pairs per disc. **Research 57** fixes the reference tracks. |
@@ -41,6 +42,7 @@ Keep the seed fixed when comparing presets. Here are solver results for seed 42.
 | Dials, minimum single-spoke turns | 18 | 54 | 90 | 342 |
 | Roll, minimum edge turns | 8 | 16 | 20 | 32 |
 | Tilt, minimum full tilts | 4 | 8 | 12 | 18 |
+| Loop, minimum quarter turns | 4 | 6 | 8 | 10 |
 | Blackout, winning alignments out of 512 | 16 | 8 | 4 | 1 |
 
 Interlocks measures how many ways the finished block can first split on an optimal assembly plan. The four levels allow 6–18, 4, 2 and 1 openings respectively. For larger builds, [try ten pieces](https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10) or select **Change pieces**. Crossgrain has a fixed transfer constraint. Toggles offers three rules with the same minimum length.
@@ -98,9 +100,19 @@ When several shortest routes exist, the guide uses the [wrong-turn experiment](r
 
 The [digital drop test](test_tilt_drop.js) recovers the starts and goals from shuffled single-color solids without a sheet. The model assumes straight slides to a wall. Nudge a sticking puck straight to its stop. Friction, diagonal drift and impact resistance still need physical trials.
 
+## How Loop makes you borrow turns
+
+[Open Loop](https://corykacal.github.io/All-Potential-Puzzles/#loop) and choose **Try it**. Tap a handle. If the turn splits the track in two, it turns back. On a printed board, trace one continuous line from any point. Go straight across each bridge. If you get back to the start without covering every track, undo the turn. A wrong turn costs nothing once undone.
+
+Start with all six handles pointing to dots. The two flagged handles must change direction. All four others must finish on their dots. Turning either flag first breaks the loop. Try another handle, then see whether a flag can turn. **Hint** uses your current position. **How to solve** starts from the printed setup.
+
+The [One Necklace result](research/weave_puzzle.md#consequences-for-playing-and-designing) gives an exact count. Each handle joins two pairs of track ends. Trace the starting loop and record each handle as you pass it. Each appears twice. Link two handles if their visits alternate. Starting at either flag, find the shortest chain of links to a handle you can turn first. If that distance is *d*, the two flags and their helpers need exactly **2 + 2d** turns. Each helper turns once and later turns back. The [generator](docs/loop.js) requires the flags to alternate, both to be blocked initially and every knob to be usable. It checks the predicted length by searching legal turns.
+
+On Expert seed 42 with one overpass, both flags need all four helpers. The fastest solution takes ten turns. The [independent test](test_loop.js) checks all 64 knob settings on each sampled board. The [digital drop test](test_loop_drop.js) recovers the sockets, raised tracks, overpasses, dots and flags from anonymous solids without a sheet. The board leaves it to the player to turn one knob at a time and keep a single loop. Actual bridge quality, knob fit and ease of tracing need physical trials.
+
 ## Which parts can I keep?
 
-**New puzzle** on Roll or Tilt changes the board. Reuse the die at the same edge length, or the four pucks at the same lane width and clearance. Use the parts menu to print just the new track or tray. The seed selects a design. Increase the measured minimum to get a longer solution.
+**New puzzle** on Roll, Tilt or Loop changes the board. Reuse the die at the same edge length, the four pucks at the same lane width and clearance, or the six knobs at the same cell width and clearance. Use the parts menu to print just the new board. The seed selects a design. Increase the measured minimum to get a longer solution.
 
 Old links and version 1 recipes still open the original fixed boards with their matching sheets. Use **Reset** under Design to switch to generated boards. The [kit guide](KITS.md) lists what you can reuse across the Workshop.
 
