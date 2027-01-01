@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TapeRange': ('Hom.unit', 'Hom.inverse', 'Hom.pow', 'Hom.output', 'Covered.prod',
+                  'covered_fin', 'covered_bool', 'tables', 'covered_motion',
+                  'covered_control', 'collision', 'period_power', 'reduce_power',
+                  'reduce_address', 'finite_period', 'necessary', 'Span.pow', 'output_mem',
+                  'image_mem', 'Subgroup.ext', 'Subgroup.inclusion', 'Subgroup.generated',
+                  'restrict', 'shrink', 'translation_mul', 'translation_injective',
+                  'Product.residual', 'Product.diagonal_mul', 'Product.diagonal_inj',
+                  'assemble', 'placed_eq', 'finite_device', 'sufficient', 'marked_iff'),
     'TapeReadout': ('coord_val', 'translate', 'cell_eq', 'reach', 'locate', 'decode', 'at_origin',
                     'collision', 'unique_center', 'Labels.marked', 'Labels.absent', 'Labels.involution',
                     'Labels.at_home', 'Labels.selected', 'Labels.alone', 'Labels.initial',
@@ -413,9 +421,11 @@ def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
     if module == 'TapePeriod':
         source = (ROOT / 'proofs' / 'TapeSupport.lean').read_bytes() + b'\n' + source
-    if module == 'TapeReadout':
+    if module in ('TapeReadout', 'TapeRange'):
         # Load the joint proof once in order. Init is already implicitly imported.
         deps = ('ThreePass', 'TapeAction', 'TapeSupport', 'TapePeriod')
+        if module == 'TapeRange':
+            deps += ('TapeReadout',)
         parts = [(ROOT / 'proofs' / (name + '.lean')).read_bytes().replace(b'\r\n', b'\n')
                  for name in deps]
         source = b'\n'.join([part.removeprefix(b'import Init\n') for part in parts] + [source])
