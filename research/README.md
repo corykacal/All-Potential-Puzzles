@@ -246,6 +246,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How much space is necessary for a tilt puzzle? | [A lane bound and sparse board](tilt_bound.md) · [Compiler](../lab/tilt_board.py) |
 | How much space can knowing the starting pad save? | [Four tilts at optimal volume and three with a phase bit on bipartite graphs](tilt_gap.md) |
 | Can every directed move use three tilts at optimal volume? | [A sharp three-tilt construction and a five-pad lower bound](tilt_three.md) |
+| What if a pad can have three or four exits? | [Shared bends with four or five tilts and optimal volume](tilt_degree.md) |
 | Can a finite sphere really turn at the stops of the lattice maze? | [A solid geometry theorem with nominal CAD source](tilt_solid.md) |
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) |
