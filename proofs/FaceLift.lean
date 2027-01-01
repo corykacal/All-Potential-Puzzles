@@ -219,4 +219,95 @@ theorem counts (M : Model G legal) (path : Route legal (one u) (one v) a d)
   have b := best.2 m w
   omega
 
+variable {b e : Nat}
+
+theorem Walk.join {z : V} (p : Walk G u v n) (q : Walk G v z m) :
+    Walk G u z (n+m) := by
+  induction p with
+  | stay => rw [Nat.zero_add]; exact q
+  | step edge _ ih =>
+    rw [Nat.succ_add]
+    exact .step edge (ih q)
+
+theorem Route.join (p : Route legal A B a d) (q : Route legal B C b e) :
+    Route legal A C (a+b) (d+e) := by
+  induction p with
+  | stay => rw [Nat.zero_add,Nat.zero_add]; exact q
+  | add ok plus _ ih =>
+    rw [Nat.succ_add]
+    exact .add ok plus (ih q)
+  | del ok minus _ ih =>
+    rw [Nat.succ_add]
+    exact .del ok minus (ih q)
+
+theorem bridge (M : Model G legal) (ok : legal A) (hx : A x) (hy : A y) :
+    ∃ n, Walk G x y n ∧ n ≤ 1 := by
+  by_cases eq : x = y
+  · subst y; exact ⟨0,.stay _,Nat.zero_le _⟩
+  · exact ⟨1,.step ((M.cliques _ ok).2 _ _ hx hy eq) (.stay y),Nat.le_refl _⟩
+
+/-- Track a list of distinct marked members of the initial face.
+If the last face is a singleton, some marked vertex reaches it in at
+most d + 1 - marks.length graph steps. Each earlier deletion of another
+marked member saves one step of the projected walk. -/
+theorem savings (M : Model G legal) (h : Route legal A B a d)
+    (last : ∀ x y, B x → B y → x = y)
+    (marks : List V) (distinct : marks.Nodup) (nonempty : 0 < marks.length)
+    (active : ∀ x ∈ marks, A x) :
+    ∃ x y n, x ∈ marks ∧ B y ∧ Walk G x y n ∧ n + marks.length ≤ d + 1 := by
+  letI : DecidableEq V := Classical.typeDecidableEq V
+  induction h generalizing marks with
+  | stay =>
+    cases marks with
+    | nil => simp at nonempty
+    | cons x xs =>
+      have hx := active x (by simp)
+      cases xs with
+      | nil => exact ⟨x,x,0,by simp,hx,.stay x,Nat.le_refl _⟩
+      | cons y ys =>
+        have eq := last x y hx (active y (by simp))
+        exact False.elim ((List.nodup_cons.mp distinct).1 (List.mem_cons.mpr (Or.inl eq)))
+  | add _ plus _ ih =>
+    exact ih last marks distinct nonempty (fun x hx => plus.keeps (active x hx))
+  | @del A B C x k l ok minus tail ih =>
+    by_cases short : marks.length ≤ 1
+    · cases marks with
+      | nil => simp at nonempty
+      | cons z zs =>
+        have hz := active z (by simp)
+        obtain ⟨v,n,hv,w,le⟩ := by_deletions M (.del ok minus tail) hz
+        exact ⟨z,v,n,by simp,hv,w,by omega⟩
+    · have size : marks.length ≤ (marks.erase x).length + 1 := by
+        by_cases member : x ∈ marks
+        · rw [List.length_erase_of_mem member]; omega
+        · rw [List.erase_of_not_mem member]; omega
+      have alive : ∀ z ∈ marks.erase x, B z := by
+        intro z hz
+        have old := active z (List.mem_of_mem_erase hz)
+        cases (minus.members z).mp old with
+        | inl eq => subst z; exact False.elim (distinct.not_mem_erase hz)
+        | inr h => exact h
+      obtain ⟨z,v,n,hz,hv,w,le⟩ := ih last (marks.erase x) (distinct.erase x) (by omega) alive
+      exact ⟨z,v,n,List.mem_of_mem_erase hz,hv,w,by omega⟩
+
+/-- Any intermediate face on a shortest singleton route has at most two
+members, expressed without a finiteness assumption on its ambient type. -/
+theorem geodesic_size (M : Model G legal) (left : Route legal (one u) A a d)
+    (right : Route legal A (one v) b e)
+    (best : Minimum (Walk G u v) n) (tight : (a+b)+(d+e) = 2*n)
+    (marks : List V) (distinct : marks.Nodup) (active : ∀ x ∈ marks, A x) :
+    marks.length ≤ 2 := by
+  by_cases nonempty : 0 < marks.length
+  · have eq := (counts M (left.join right) best tight).2
+    obtain ⟨z,i,hz,p,pi⟩ := by_deletions M left (u := u) rfl
+    have last : ∀ x y, one v x → one v y → x = y :=
+      fun _ _ hx hy => Eq.trans hx (Eq.symm hy)
+    obtain ⟨x,y,j,hx,hy,q,qj⟩ := savings M right last marks distinct nonempty active
+    change y = v at hy
+    subst y
+    obtain ⟨k,w,kw⟩ := bridge M right.start hz (active x hx)
+    have low := best.2 _ ((p.join w).join q)
+    omega
+  · omega
+
 end FaceLift
