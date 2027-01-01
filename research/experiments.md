@@ -133,6 +133,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Does a fixed budget grid reveal every difference? | [Five sliders](fold_test.md) hide a delayed change and test the contraction bound. | [Exact LP tests](../lab/test_two_folds.py) <!-- claims fold_test fold_lp --> |
 | Can a single movable opening launch and read a calculation? | [Four translations](orbit_review.md) in 65 slider coordinates suffice. | [Checks](../lab/test_orbit_review.py) <!-- claims orbit_four --> |
 | Can an algorithm certify a long-run discrepancy? | [A pair of finite graphs](rate_machine.md) gives two independent approaches. | [Graph tests](../lab/test_rate_machine.py) <!-- claims rate_machine rate_lap --> |
+| Can a single bound carry an entire machine input? | [A universal machine](two_prior.md) fits in nine sliders at fixed wall slopes. | [Sample](two_prior.md#reproducible-small-example) <!-- claims two_prior two_control --> |
 
 ## What can we make with changing budgets?
 
