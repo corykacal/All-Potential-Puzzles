@@ -287,6 +287,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What else can a universal panel remember? | [Higher homotopy actions](next_panel.md) embed module diagrams and encode a prescribed order profile in a single sphere orbit. | [Finite detector tests](../lab/test_next_panel.py) <!-- claims next_panel universal_module sphere_action --> |
 | Can a dial change the whole cyclic group? | [One marked loop](loop_dial.md) counts down a divisor chain and two controls select interval gcds. | [Check the orders](../lab/test_loop_dial.py) <!-- claims loop_dial dial_gcd dial_sphere --> |
 | How many branches can a reduced table count? | [The linear growth criterion](run_fork.md) is necessary and sufficient for four moved rows per accepting path. | [Conversion checks](../lab/test_run_fork.py) <!-- claims run_fork fork_split --> |
+| Can reversible letters check matching brackets? | [Return to the starting cylinder](run_stack.md) tests several stacks together and verifies context-free certificates. | [Finite replay](../lab/test_run_stack.py) <!-- claims run_stack stack_certificate --> |
 
 ## What can we make with changing budgets?
 
