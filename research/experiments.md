@@ -93,6 +93,21 @@ A limit caps one measured cost across all plays. Several handles can contribute 
 | Which price vectors coexist on one mechanism? | [All interior prices and up to two opposite corners](joint_rails.md) in the variable case. A single forced vector is also possible. | [Replay](../lab/test_joint_rails.py) <!-- claims joint_rails joint_support joint_construct --> |
 | Can weighted trials predict every budget? | [Convex passages](meter_probes.md) admit exact reconstruction for a fixed polyhedral route, with no uniform bound even for one triangle. | [160 comparison cases](../lab/test_meter_probes.py) <!-- claims meter_probes meter_adapt meter_triangle --> |
 
+## Repeat the crossing experiments
+
+Run the following commands from the root with Python 3.10 or newer. Each prints its result directly. No geometry files or solver packages are needed.
+
+| Experiment | Run | Expected result |
+|---|---|---|
+| [Can we fit both budgets?](convex_words.md) | `python -B lab/convex_words.py --word 1 2 3 --caps 11 11` | Both meters read 11. |
+| [When do two boxes first differ?](box_readings.md) | `python -B lab/box_readings.py 2 --show probes` | Four ties, then 31 versus 27. |
+| [What changes with tilt?](long_returns.md) | `python -B lab/long_returns.py --delay 2` | The fifth crossing gives a total of 104/5. Append `--late` for 21. |
+| [Can we recover a physical layout?](rail_range.md) | `python -B lab/rail_range.py 11 15 23 25 31 --at 3` | Rail prices in (0, 3] and a layout at three. |
+| [Can several meters share one layout?](joint_rails.md) | `python -B lab/test_joint_rails.py` | Five checks, including the two opposite corners. |
+| [Can one dial reveal both budgets?](meter_probes.md) | `python -B lab/meter_probes.py 32` | Thirteen readings recover (69, 5) and (7, 7). |
+
+The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.md#evidence) and [two-opening inverse](rail_pairs.md#what-lean-checks) explain exactly where the formal checks end. The network deformation, tilted walls and general inverse results use mathematical proofs. A remaining question is whether exact equivalence for all named returns is decidable from two explicit rational polygonal gates. The [query obstruction](long_returns.md#a-sharp-bound-when-the-tilt-is-known) only rules out a procedure with access to trial costs alone.
+
 ## What can we make with changing budgets?
 
 | Puzzle | Prediction | Check |
