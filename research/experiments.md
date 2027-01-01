@@ -107,6 +107,13 @@ Run the following commands from the root with Python 3.10 or newer. Each prints 
 | [Can one dial reveal both budgets?](meter_probes.md) | `python -B lab/meter_probes.py 32` | Thirteen readings recover (69, 5) and (7, 7). |
 
 The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.md#evidence) and [two-opening inverse](rail_pairs.md#what-lean-checks) explain exactly where the formal checks end. The network deformation, tilted walls and general inverse results use mathematical proofs. For explicit rational polytopes, the [translated opening reduction](orbit_gate.md) gives an undecidability result for all routes. See [its Lean scope](orbit_gate.md#what-lean-checks). The two-slider polygon case remains open here.
+
+## Finite tests and their limits
+
+Start with [Offset](half_detent.md) to see how crossing constraints interact. The [eight-slot puzzle](infinite_detents.md) then asks how much information two moving sliders can carry. The [translated simplex](orbit_gate.md) addresses the algorithmic question for explicit designs in higher dimensions.
+
+| Question | Result | Check |
+|---|---|---|
 | Can a single meter force half steps at an integral gate? | [Offset](half_detent.md) requires 10 with continuous sliders and 11 with whole detents. The ratio can grow arbitrarily with more handles and visits. | [Grid and LP checks](../lab/test_half_detent.py) <!-- claims half_detent detent_gap --> |
 | Is there a computable test length for explicit rational polytopes? | [Five simplex openings](orbit_gate.md) already encode a strict acceptance test. Equality on all routes is undecidable even for anonymous counts at integer budgets. | [Independent LP](../lab/test_orbit_gate.py) · [Lean scope](orbit_gate.md#what-lean-checks) <!-- claims orbit_gate orbit_integer orbit_force orbit_check --> |
 | Do five translated copies of one simplex admit a general equivalence test? | [A fixed full-dimensional shape](congruent_orbit.md) still encodes the undecidable comparison. | [Constructor and checks](../lab/test_congruent_orbit.py) <!-- claims congruent_orbit congruent_price --> |

@@ -65,6 +65,19 @@ $$
 
 **Where the linear test is complete.** Fixing a named reduced route in a [convex passage network](convex_words.md#a-network-of-sliding-passages) gives a closed convex budget profile. Every affordable route contributes one contractible component. Hence [weighted minimum readings](meter_probes.md#what-linear-prices-recover-in-a-passage-network) recover the full labelled component diagram. The [triangle challenge](meter_probes.md#a-missed-corner) shows why the number of dial readings can still be unbounded.
 
+## When is the complete route test computable?
+
+Fix a single travel meter and use every named reduced crossing sequence as an observation. The following results describe different levels of access to a convex passage model.
+
+| Input | What can be determined |
+|---|---|
+| One word and explicit rational polytopes | A [rational linear program](convex_words.md#what-a-short-price-list-misses) prices the word. |
+| Two signed sum and difference gates with rational data | [Half-grid sampling and finite comparisons](signed_gates.md) settle all words and give an explicit witness if prices differ. |
+| Exact word prices with no geometry and no slope bound | Even [two windows](long_returns.md#a-sharp-bound-when-the-tilt-is-known) can agree on every trial seen by a terminating comparison and disagree later. |
+| Two explicit rational simplex devices | The [orbit construction](orbit_gate.md) reduces strict probabilistic automaton emptiness to the all-word question. [Five translations of one shape](congruent_orbit.md) suffice. |
+
+The continuous classification still applies in the last row. Knowing what constitutes a complete invariant and having a terminating equality test for that invariant are separate achievements. The [formal checks](experiments.md#finite-tests-and-their-limits) cover the discrete comparisons and the local forcing estimate. The geometric undecidability arguments remain mathematical proofs.
+
 ## Soundings
 
 Two travel counters record total horizontal and vertical movement through a chain of guided passages. Each stage of the chain has the same entrance and exit behavior. A housing hears one completion per stage. The player may choose the channel. Only the final aggregate travel limits matter.
