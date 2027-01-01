@@ -134,7 +134,31 @@ Small reversals can occur. Their full length is paid and they cannot create an e
 
 For a rough design check, the two-parallel-choice example needs six unit rows and six stations if the two finals are merged. With no twin columns, $m=6,c=6$. Taking $P=10$, $a=3.5$, $\delta=0.5$ in millimeters gives $A=206$ mm. At $B=3$ the sufficient condition is $L>309$ mm. This deliberately conservative bound shows why the simpler pair counter may be much more attractive on a tabletop. A long narrow bore needs a separate tool, retention and stiffness assessment.
 
-## 5. Small falsification tests
+## 5. A second construction with different bore depths
+
+If a fixed settlement is undesirable, remove the private chains and clock copies. Use one lower row per original stage link. The new resource is **depth**. Place the upper midplane at $z=0$. For each row $e$ let $p_e=K+w_e$, choose a common scale $\lambda>0$, and put the row midplane at
+
+$$
+z_e=-(2a+2\delta+\lambda p_e).
+$$
+
+Run that row's two ports straight down from the upper columns. Take flanks at $-(a+\delta)$ and $-(a+\delta+\lambda p_e)$. No two lower rows meet, since their transverse strips were already disjoint at pitch $P>2a$. The only top connections are still the intended ports. A crossed port determines the lower flank to watch. Moving from one port to the other necessarily visits the lower channel below both flanks.
+
+The all-pairs reader now measures actual completed vertical spans. Each descent and ascent pair spans $2\lambda p_e$ in total, even for a same-port return. A partial approach that never reaches the opposite flank emits no half-passage. A completed descent followed by the home ascent is a **full paid attempt**. Use cap $B=H(K+W)$ in units of $2\lambda$. No settlement is used here.
+
+**Sharp rule.** The least positive integer $K$ that works for all such inputs is $HW+1$. A finish with $b$ backward links and $h$ same-port returns needs $H+2b+h$ paid pairs. If $2b+h\ge1$, its price is at least $(H+1)K>B$ when $K>HW$. Conversely, give the start a zero-cost transition to the goal and use deterministic padding. If desired, include a weight-$W$ link at a separate unreachable state. Insert one same-port return before departing. This extra record qualifies precisely when $(H+1)K\le H(K+W)$, including equality. The familiar $2K>HW$ bound for a reader that ignores same-port returns is insufficient here.
+
+One can enforce this record distinction using the unfiltered Euclidean length alone. Recompute $A$ from the unexpanded board's own $m,c$. Take $2\lambda>(H+1)A$ and allow total ball travel up to
+
+$$
+2\lambda B+(H+1)A.
+$$
+
+The distance of a pair is at least $2\lambda p_e$ and its centered witness adds at most $A$. All intended records fit. Any record above the integer price bound fails. Even the same-port counterexample fits when $K\le HW$, because at most $H+1$ centered pairs suffice. For a fixed intended record, the smallest attainable integer part of total distance divided by $2\lambda$ therefore equals its assigned price.
+
+Here a cheap successful path may spend slack on extra partial movement. To recover its exact price from **every** successful performance, read the completed spans. One may use total distance alone for acceptance or for minimizing over performances. Use Theorem 3 when total distance alone must also recover the exact price at every checkpoint despite wasted motion.
+
+## 6. Small falsification tests
 
 I compared directed first-hit enumeration to an independent unit-walk count. Start at state zero with the last state the only goal. Every ordered pair out of a nongoal, including loops only where specified, is absent or has input weight 0 or 1. Thus $W=1$. For the expanded board I built all reachable timestamp copies, used fresh chain interiors, and attached private settlement paths. In each unit step propagate the current multiplicity to each neighbor. For the all-pairs reader also add one self-return per incident port. Stop a walk on first reaching a final. Compare its checkpoint-cost histogram with the directed enumeration.
 
@@ -149,7 +173,7 @@ As a control, expand the ordinary layered graph without timestamps or settlement
 
 In the first three rows the whole-link price already excludes backward links, so the two plain mismatch columns coincide exactly with the numbers of tables having at least two spare ticks and at least one spare tick respectively. In the last row some backward whole links qualify too. Raising the settled cap by one for all pairs or two for unit traversals produced extra records in **every solvable table** tested. The checks ran in memory and test discrete events only.
 
-## 6. Limits of the transfer
+## 7. Limits of the transfer
 
 The machine is reversible outside its acceptance test. It does not autonomously execute commands, enforce a one-way transition or make a player choose a good path. Settlement makes a motion budget expose the right bounded algorithm records. It does not preserve the visible cost of finishing without reading the checkpoint.
 
