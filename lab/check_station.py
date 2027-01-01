@@ -13,6 +13,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TapeReadout': ('coord_val', 'translate', 'cell_eq', 'reach', 'locate', 'decode', 'at_origin',
+                    'collision', 'unique_center', 'Labels.marked', 'Labels.absent', 'Labels.involution',
+                    'Labels.at_home', 'Labels.selected', 'Labels.alone', 'Labels.initial',
+                    'Labels.self_inverse', 'Labels.differences', 'Labels.single', 'Labels.value_eq',
+                    'Labels.quiet', 'Labels.chosen', 'compile', 'place_inv', 'eval_place', 'relations',
+                    'allowed', 'short_eq', 'simultaneous', 'mark_eq', 'cyclic'),
+    'TapePeriod': ('mark_iff', 'shifted_iff', 'diff_zero', 'same_slot', 'reduce_six', 'signature_collision',
+                   'torus_origin', 'torus_collision', 'probe_period', 'canonical', 'index_unique',
+                   'finite_collision', 'finite_origin', 'active_index', 'stride_six', 'stride_lower'),
     'TapeAction': ('ext', 'run_mul', 'run_inv', 'read_drift', 'drift_power', 'telescope', 'meet', 'Tape.XY',
                    'Tape.returns', 'Tape.square', 'Tape.quiet', 'Tape.single_activity', 'Tape.home',
                    'home_run', 'away', 'deposit_mul', 'faithful', 'isolated', 'doubled_mul', 'doubled_eq',
@@ -402,6 +411,14 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'TapePeriod':
+        source = (ROOT / 'proofs' / 'TapeSupport.lean').read_bytes() + b'\n' + source
+    if module == 'TapeReadout':
+        # Load the joint proof once in order. Init is already implicitly imported.
+        deps = ('ThreePass', 'TapeAction', 'TapeSupport', 'TapePeriod')
+        parts = [(ROOT / 'proofs' / (name + '.lean')).read_bytes().replace(b'\r\n', b'\n')
+                 for name in deps]
+        source = b'\n'.join([part.removeprefix(b'import Init\n') for part in parts] + [source])
     if module == 'TapeAction':
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'PowerWeights':

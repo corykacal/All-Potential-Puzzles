@@ -26,6 +26,14 @@ Reduce the [fourteen potential occurrences](power_tape.md#why-every-other-site-r
 
 The only repeated residue pair is $(0,0)$. Within a single occurrence type, one coordinate determines $s$ modulo $6n$ and hence the list entry. Between the two exceptional types we need $(s-t,0)=(0,s'-t)$ modulo $6n$, forcing both entries to be the one requested. Thus the only collision occurs at home and all other slots return after squaring.
 
+## What Lean proves
+
+[TapeReadout.lean](../proofs/TapeReadout.lean) proves existence of a single pair of permutations for every supplied table, including all support conditions. The theorem `simultaneous` covers the [shorter addresses](power_tape.md) on side $6n+5$. The theorem `cyclic` covers **every natural index** on side $6n$ when $n>0$. The entire permutation equals the prescribed action on the two home copies and identity elsewhere. The theorem `relations` verifies preservation and reflection of signed word equations.
+
+[TapePeriod.lean](../proofs/TapePeriod.lean) verifies the modular collision calculation. Theorem `stride_lower` proves that every positive stride below six fails its fourteen-position separation test for a full integer progression. The test uses the specified square locations. It gives no lower bound for constructions with different placements.
+
+The Lean proofs use classical choice for reflections and lookup. The concrete Python implementation is tested independently. Run `python -B lab/check_station.py` for the formal audit.
+
 ## Checks
 
 ~~~python

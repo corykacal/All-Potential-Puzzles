@@ -333,6 +333,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | How much does repeating the same three scans buy? | [Two repetitions](power_tape.md) realize arbitrary finite permutations at linear addresses and restore all other slots. | [Compiler](../lab/power_tape.py) · [Support](../proofs/TapeSupport.lean) · [Action](../proofs/TapeAction.lean) <!-- claims power_tape tape_support tape_action tape_extension --> |
 | Can two repetitions clear all unwanted actions on a ring? | [Progression-free addresses](power_line.md) give a line of almost linear length. | [Replay 119 layouts](../lab/test_power_line.py) <!-- claims power_line line_size line_parity --> |
 | Can any periodic sequence be read on two controls? | [A six by six residue check](power_period.md) realizes every period with the two fixed moves and restores every other counter. | [Compiler](../lab/power_tape.py) · [Tests](../lab/test_power_period.py) <!-- claims power_period --> |
+| Are the endpoint hypotheses discharged? | [Two complete proofs](power_period.md#what-lean-proves) cover arbitrary finite request lists and the same table repeated indefinitely. | [Residues](../proofs/TapePeriod.lean) · [Theorems](../proofs/TapeReadout.lean) <!-- claims tape_period tape_readout --> |
 
 ## What can we make with changing budgets?
 

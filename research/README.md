@@ -345,6 +345,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can two moves read any finite permutation table and clear every other slot? | [Square grid](power_tape.md) · [Compiler](../lab/power_tape.py) |
 | How short a cyclic line can read arbitrary permutations? | [Interference criterion](power_line.md) · [Constructor](../lab/power_line.py) |
 | Can repeated power queries run for ever without drifting? | [Periodic lookup](power_period.md) · [Checks](../lab/test_power_period.py) |
+| Is the universal finite table theorem verified in Lean? | [Both schedules](power_period.md#what-lean-proves) · [Joint proof](../proofs/TapeReadout.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
