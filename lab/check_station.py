@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'OppositeScans': ('inv_only', 'inv_inv', 'inv_mul', 'strip', 'rotate', 'twist_forward', 'normalized',
+                      'normalize', 'keys', 'rectangle_of_keys', 'rectangle', 'common_suffix', 'live_iff',
+                      'accepting', 'suffix_injective', 'letter_injective', 'Machine.append',
+                      'Machine.pullback', 'Machine.run_injective', 'Machine.meet', 'Machine.rectangular',
+                      'derivative_reached', 'run_residual', 'recognizes', 'machine_iff', 'scan_machine',
+                      'forward_nil', 'step_reflects', 'escape_injective', 'complete_onto',
+                      'complete_injective', 'lost', 'simulate', 'complete_walk', 'completed_unique',
+                      'permutation_iff', 'read_forward', 'undo_direct', 'transport', 'marker_scan'),
     'FourSlots': ('action', 'assoc', 'left', 'right', 'power_add', 'period', 'level_one', 'level_two',
                   'any_inverse', 'cut', 'level_three', 'level_four', 'permutations', 'orders', 'acceptance'),
     'PassSteps': ('rotate', 'one_scan', 'powers', 'framed', 'two_scan', 'contextual'),
@@ -307,6 +315,8 @@ STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 
 def check(lean, module, claims):
     source = (ROOT / 'proofs' / (module + '.lean')).read_bytes()
+    if module == 'OppositeScans':
+        source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'PassSteps':
         source = (ROOT / 'proofs' / 'ThreePass.lean').read_bytes() + b'\n' + source
     if module == 'CosetRefinement':
