@@ -33,6 +33,7 @@ These are research puzzles. Each paper gives the rules, the proof or computation
 | How fast does the two-key puzzle grow? | [An exact recurrence and a six-lock challenge](night_law.md) | [Tests](../lab/test_night_law.py) <!-- claims night_law --> |
 | What changes with three or more keys? | [A growth law for every key count and a six-row price puzzle](night_three.md) | [Tests](../lab/test_night_three.py) <!-- claims night_three --> |
 | How many shortest scripts fit a Night Line board? | [A counting recurrence and the optimal washer supply](night_count.md) | [Tests](../lab/test_night_count.py) <!-- claims night_count --> |
+| How large an edit separates two shortest scripts? | [An exponential jump at three washers](night_frame.md) | [Tests](../lab/test_night_frame.py) <!-- claims night_frame --> |
 | Nine erasable dominoes and a spare | Clear three laps under triangle exchanges in [Last Domino](loop_game.md). Try to score 19 plays. | [Tests](../lab/test_loop_game.py) <!-- claims last_domino domino_gap --> |
 
 ## Find a model or a counterexample
