@@ -13,6 +13,18 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'SharedPrecision': ('refl', 'zero_add', 'cancel_left', 'plus', 'grow',
+                        'sum_nonneg', 'double_le', 'double_add', 'sum_const', 'sum_mono',
+                        'sum_zero', 'sum_nonnegative', 'in_sum', 'sum_twice', 'times_add',
+                        'times_plus', 'times_mul', 'times_nonneg', 'times_le', 'enough',
+                        'Row.residual_eq', 'Row.pass_residual', 'Row.reject_residual', 'Row.step', 'Row.residual_nonneg',
+                        'Row.iterate', 'Row.spread', 'Row.necessary', 'level_le', 'factor_le',
+                        'factor_pos', 'design_box', 'residual_filled', 'match_eq', 'pair_eq',
+                        'design_margins', 'sharp', 'chosen_nonneg', 'allowed_sum', 'subset_pass',
+                        'upper_only', 'subset_fail', 'shifted', 'pass_open', 'fail_open',
+                        'subset_iff', 'stable', 'center', 'closed_margins', 'robust_iff',
+                        'times_mono', 'times_cancel', 'maximum', 'saturated', 'forced_cap',
+                        'int_times', 'integer_test', 'one_tick', 'four_labels'),
     'FourSettings': ('Square.Extension.no_ab', 'Square.Extension.no_ba', 'Square.Extension.no_cd', 'Square.Extension.adjustment', 'Square.Extension.inverse',
                      'Square.route_preserves', 'Square.route_comp', 'Square.all_tied', 'Square.zero_iff', 'Square.scalar_forces',
                      'Square.one_forces', 'Square.two_lower', 'Square.one_upper', 'Square.one_exact', 'Square.two_upper',

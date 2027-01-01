@@ -266,6 +266,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What topologies can exactly two additive tests produce? | [Classification](two_rows.md) · [Constructor and counts](../lab/two_rows.py) |
 | Can one travel limit beat many weighted tests? | [Universal axes](universal_axes.md) · [Checks](../lab/test_universal_axes.py) |
 | How much precision does a shared comparison require? | [Exact tolerance](universal_axes.md#a-sharp-precision-cost-for-one-shared-comparison) · [Four orders](universal_axes.md#seventeen-readings-with-linear-denominators) |
+| What has to be tight at optimal precision? | [Shared comparison](universal_axes.md#a-sharp-precision-cost-for-one-shared-comparison) · [Lean](../proofs/SharedPrecision.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

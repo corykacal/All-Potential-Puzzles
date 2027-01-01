@@ -207,6 +207,8 @@ Consequently $T_{i-1}\ge bT_i+(b+1)e/2$ and $T_m\ge e/2$. Subtract $T_m$ and ite
 
 For equality put $L_m=0$, $L_{i-1}=bL_i+1$ and $D=bL_1$. Use $w_i=1-bL_i/D$ and $u_{j,i}=L_i/D$, with nominal travel cap $2+1/D$. Even every subset of upper members with labels at least $i$ passes, and one smaller label fails. The bound concerns this comparison alone. Repeated-rank exclusions, missing colors and absent labels may call for other tests or larger denominators. It gives no lower bound for all encodings with the same number of rows.
 
+**Equality forces the cap.** In the same unit scale, tightness requires $w_1=0$, $w_m=1$ and $T_m=e/2$, hence nominal travel cap $2+e$. [SharedPrecision.lean](../proofs/SharedPrecision.lean) proves the bound, these equality constraints and the construction with arbitrary occupied subsets of upper ranks. It numbers the labels in reverse, starting at zero. Its ordered additive formulation separates the dense-scale interpretation of open errors from the closed margin inequalities checked in integer ticks. It does not assume that all physical encodings must use this row.
+
 ## Reproduction and limits
 
 Run **python -B lab/test_universal_axes.py**. The [checks](../lab/test_universal_axes.py) recover planar components and cycle ranks from the generated boxes. They include twelve square frames, disjoint components, the sharp threshold example and a path on which the raw running maximum would go through a wall. They test the simplex rule on the two narrowing sheets and a tetrahedron crossing several levels.
