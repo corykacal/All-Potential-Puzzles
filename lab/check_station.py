@@ -13,6 +13,15 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FourSettings': ('Square.Extension.no_ab', 'Square.Extension.no_ba', 'Square.Extension.no_cd', 'Square.Extension.adjustment', 'Square.Extension.inverse',
+                     'Square.route_preserves', 'Square.route_comp', 'Square.all_tied', 'Square.zero_iff', 'Square.scalar_forces',
+                     'Square.one_forces', 'Square.two_lower', 'Square.one_upper', 'Square.one_exact', 'Square.two_upper',
+                     'Square.two_exact', 'Square.separated', 'Square.raised', 'Square.different', 'Square.tied_tops',
+                     'Square.binary_lower', 'Square.three_upper', 'Square.four_upper', 'Square.three_iff', 'Square.four_exact',
+                     'Square.mixed_forces', 'Square.mixed_iff', 'Square.zero_exact', 'Square.one_both', 'Square.ranked',
+                     'set_adjustable', 'four_needed', 'Twist.inject', 'Twist.noninvertible', 'Twist.return_map',
+                     'Twist.generator', 'Twist.untwisted', 'Twist.twisted', 'Twist.one_iff', 'Square.loose_obstruction',
+                     'Square.loose_scalar', 'Square.loose_binary', 'Twist.central', 'Twist.modulo_conjugacy'),
     'TowerNorm': ('weighted', 'cauchy', 'diagonal', 'full_common', 'cross_bound',
                   'extend', 'gram_bound', 'no_full', 'full_bound', 'full_large',
                   'full_small', 'norm_bound', 'fifth_root', 'margin', 'transfer',

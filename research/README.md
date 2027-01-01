@@ -258,6 +258,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | When can an unaffordable stage still move? | [Three nested supports](stable_diagrams.md#which-stages-can-be-partially-active) · [Lean](../proofs/StableRows.lean) |
 | How many equal-price shortest solutions fit in a machine? | [Sharp bounds and maximal chains](word_resources.md) · [Lean estimates](../proofs/TowerNorm.lean) |
 | Can equal-price solutions outperform every product of permutation blocks? | [Four commands](sidon_words.md) · [Tests](../lab/test_sidon_words.py) |
+| Can a minimum control panel be computed? | [Extension theorem and undecidability](diagram_cost.md) · [Solver](../lab/diagram_cost.py) · [Lean](../proofs/FourSettings.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

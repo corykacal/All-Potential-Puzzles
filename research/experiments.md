@@ -235,6 +235,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Which stages can be active without paying their full price? | [Three nested supports](stable_diagrams.md#which-stages-can-be-partially-active) classify the rational regions and a single probe tests a segment. | [Lean](../proofs/StableRows.lean) <!-- claims stable_rows stable_probe --> |
 | What do solution counts say about towers of cubes? | [Pairs and triples](word_resources.md) are extremal for their Boolean lattice budgets. | [Tests](../lab/test_word_resources.py) · [Lean](../proofs/TowerNorm.lean) <!-- claims word_resources tower_chains tower_norm --> |
 | Where do permutation blocks stop maximizing solutions? | [A 365-state machine](sidon_words.md) starts a family with an exponentially growing advantage. | [Tests](../lab/test_sidon_words.py) <!-- claims sidon_words --> |
+| Are four settings enough for an undecidable minimum? | [One varying map](diagram_cost.md#four-settings-and-one-input-word) separates group data from identical homology. | [Tests](../lab/test_diagram_cost.py) · [Lean](../proofs/FourSettings.lean) <!-- claims diagram_cost diagram_solver diagram_word four_settings --> |
 
 ## What can we make with changing budgets?
 
