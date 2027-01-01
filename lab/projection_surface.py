@@ -5,9 +5,9 @@ from fractions import Fraction as F
 from itertools import combinations, pairwise
 
 if __package__:
-    from .filtration import compile_board, square, turns
+    from .filtration import compile_board, parse, square, turns
 else:
-    from filtration import compile_board, square, turns
+    from filtration import compile_board, parse, square, turns
 
 
 @dataclass(frozen=True)
@@ -110,6 +110,10 @@ def trim(weights):
 
 def diagram(data):
     """From a finite simplicial diagram to a single surface and a budget per grade."""
+    if not any(faces for _, faces in data['levels']):
+        levels, _ = parse(data, allow_empty=True)
+        model = Surface(1, ((0,),))
+        return model, {g: model.limits([0]) for g in levels}
     board = compile_board(data)
     grades = [x['grade'] for x in board['controls']]
     n = len(grades)

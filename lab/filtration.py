@@ -55,7 +55,7 @@ def image(f, arrow):
     return tuple(sorted({arrow[x] for x in f}))
 
 
-def parse(data):
+def parse(data, *, allow_empty=False):
     levels, vertices, arrows = {}, {}, {}
     for raw, facets in data['levels']:
         g = tuple(raw)
@@ -68,7 +68,7 @@ def parse(data):
             raise ValueError('Local IDs must start at zero and have no gaps.')
         vertices[g] = tuple(ids)
         arrows[g, g] = tuple(ids)
-    if not levels or not any(levels.values()):
+    if not levels or (not allow_empty and not any(levels.values())):
         raise ValueError('Supply at least one nonempty level.')
     for a, b, mapping in data['arrows']:
         g, h, m = tuple(a), tuple(b), tuple(mapping)

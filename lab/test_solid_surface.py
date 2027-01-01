@@ -21,6 +21,7 @@ class Cell:
     slope: int
     ramp: int = 0       # +1 entrance, -1 exit, 0 slot
     branch: int = 0     # +k linear up to 1/k, -k constant from 1/k
+    gain: F = F(1)
 
     def slacks(self, point):
         x, y, z = point
@@ -40,7 +41,7 @@ class Cell:
         elif self.branch < 0:
             phi = 1
             bounds += (-self.branch*y-1,)
-        return bounds+(y, 1-y, x+1, x-phi+2*(1-d), 2*d-x)
+        return bounds+(y, 1-y, x+1, x-self.gain*phi+2*(1-d), 2*d-x)
 
     def clip(self, p, q):
         """Interval of segment parameters inside this polytope."""
@@ -80,6 +81,14 @@ class Solid:
 
     def __post_init__(self):
         Surface(self.n, self.groups)
+        for group in self.groups:
+            if isinstance(group, dict) and any(not isinstance(w, (int, F)) or not 0 < w <= 1
+                                               for w in group.values()):
+                raise ValueError('Stage gains must be positive rational values at most one')
+
+    @staticmethod
+    def gain(i, group):
+        return group.get(i, 0) if isinstance(group, dict) else int(i in group)
 
     @property
     def slopes(self):
@@ -106,7 +115,7 @@ class Solid:
             for s, group in zip(self.slopes, self.groups):
                 for h in (0, 1):
                     for b in ((self.n+1, -self.n-1) if i in group else (0,)):
-                        yield Cell(x, z, h, s, branch=b)
+                        yield Cell(x, z, h, s, branch=b, gain=self.gain(i, group))
                 x, z = x+2*s, z+2
             for h in (0, 1):
                 yield Cell(x, z, h, self.peak, ramp=-1)
@@ -120,7 +129,7 @@ class Solid:
             path.extend(((x+self.peak-u, u, z+1), (x, u, z+2)))
             z += 2
             for s, group in zip(self.slopes, self.groups):
-                phi = min(1, (self.n+1)*u) if i in group else 0
+                phi = self.gain(i, group)*min(1, (self.n+1)*u)
                 path.extend(((x+s+phi, u, z+1), (x+2*s, u, z+2)))
                 x, z = x+2*s, z+2
             path.extend(((x+self.peak-u, u, z+1), (x, 0, z+2)))
