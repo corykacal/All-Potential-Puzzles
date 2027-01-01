@@ -13,6 +13,18 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'LaneDecoder': ('signed_partial', 'run_partial', 'walk_partial', 'forward', 'reverse',
+                    'crossing_iff', 'two_strokes', 'pairs_strokes', 'grouped', 'balanced',
+                    'parse_iff', 'parse_table', 'project_pairs', 'project', 'sound_iff',
+                    'decode_encode', 'expanded', 'encode_iff', 'path_partial',
+                    'strokes_cost', 'cost_split', 'accounting', 'decode_cost', 'encode_cost',
+                    'strokes_length', 'encode_length', 'length_split', 'exact_length',
+                    'decode_length', 'budgets', 'length_budget', 'no_bounces',
+                    'encode_shortest', 'shortest_iff', 'parallel_backward',
+                    'parallel_partial', 'parallel_run', 'parallel_walk', 'parallel_lane',
+                    'parallel_crossing', 'parallel_path', 'synchronized', 'common_decode',
+                    'common_lift', 'common_budgets', 'common_length', 'suffix_bound',
+                    'threshold', 'recover_length', 'threshold_iff', 'charge_lower'),
     'TapeEnumeration': ('distinguish', 'tower', 'representatives', 'fresh', 'Block.Extends.refl',
                         'Block.Extends.trans', 'Block.Extends.has', 'Block.Extends.covers',
                         'Block.nextValue', 'Block.pad', 'Block.insertNew', 'Block.requests',

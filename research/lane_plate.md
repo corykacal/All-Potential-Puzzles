@@ -48,6 +48,12 @@ If there are $P$ tuple states, choose $2P\eta<L$. Since $d<P$, we recover $d=\lc
 
 Make a graph with one vertex per tuple on the left, one per command and output tuple in its image on the right. Use one edge per active and return stroke, retaining parallel edges. Project each mechanical configuration onto the corresponding edge at fractional progress given by rescaling the clipped coordinate to $[0,1]$. In the two end regions use the vertex labels. The agreement of labels makes the projection continuous even where the edge ceases to be determined. Map the graph back by taking canonical left seats and right seats at the return end of each connector, then lifting edges by their prescribed paths. The composite on the graph only changes the edge timings with pauses at vertices. Linear interpolation of each timing to the identity gives a homotopy fixing vertices. In particular loops distinct in the graph stay distinct after lifting.
 
+## Formal boundary
+
+[LaneDecoder.lean](../proofs/LaneDecoder.lean) starts with the two branch relations after extracting strokes. It proves that erasing equal-branch pairs is sound exactly when an output has at most one source (`sound_iff`). It gives a bijection between shortest stroke lists and shortest signed words (`shortest_iff` and `decode_encode`). It treats different follower state types under one control word, including simultaneous nonnegative integer budgets on strokes (`common_budgets`). The scaled integer interval test `threshold_iff` proves the sharp condition $2\eta d<L$ for recovery from the stated bounds alone.
+
+The physical argument here also uses forward uniqueness to keep the strands apart. Continuous path extraction, contact geometry, the homotopy and statements about real infima are outside this Lean proof. The bijection counts stroke lists. Uncountably many hand trajectories can share one list.
+
 ## Scope and precedents
 
 This covers every finite reversible labelled graph if each edge can have its own command name. With prescribed names it covers systems of partial bijections. A single display for all states suffices. Using several displays can avoid listing an exponential product. For instance $r$ binary displays with individually selectable flips give a hypercube using $r+1$ moving bodies and $O(r^2)$ track segments. The number of contact fields can be much larger.
