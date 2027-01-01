@@ -10,12 +10,14 @@ Save the [Workshop](WORKSHOP.md) recipe with your parts. Match the physical vers
 | Ferry · Key lid | Change the start. The standard puzzles share the tall key, six sliders, tray and goal lid. | A different key destination needs a matching lid. Check slider shapes when changing sets. |
 | Breakwater · Posts | Point the tray notch away from you. The standard 7 × 7 kit has one tray, 24 identical dominoes and one square tile with a raised dot. Use the same 26 parts for [Moving dot](DOT.md) and Fixed dot. | A new diagram needs only the matching sheet. A different board size changes the tray and tile count. |
 | Toggles | Open uses ANY. Shell also needs a visible outward peg. Restricted uses ANY with ZERO or both ONE gauges. | All three rules share the tray, six peg tiles and four gauges. |
-| [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Set the single notch on the left. Use the sheet to match the top and front faces of the die at the start and finish. | One track and one die cover all 288 reachable face combinations. If you change die size, scale both together. |
-| [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Point the V-notch away from you. Put one puck in each maze at the solid dot on the Start sheet. Tilt to hide all four rings at once. | All 985 starts use one tray and four identical pucks. Changing clearance needs new pucks. Changing lane width needs a matching tray and pucks. |
+| [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start on the single dot with 1 up. Roll over bridges to the six dots with 6 up. Any side can face you. | A new track changes the bridges. Reuse the die if its edge length stays the same. |
+| [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Place one puck on each circle. Lower one edge at a time. Cover all four flags together. | Print a new tray for new mazes. Keep the four pucks if lane width and clearance stay the same. |
 | [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#blackout) | Empty the tray and gather the plates shown on the sheet. The numbers count each plate’s holes. Stack in any order. | New patterns change the holes in the tray and plates. Keep each printed set together. A change of seed can repeat a set. |
 | Relay | Replay the same frame openings. | Changed openings need a new frame. Match the optional reset map to it. Keep the ring if rail count and spacing match. |
 | Dials | Replay the same tracks. | Changed slots need new discs. Reuse the cap. Keep the spindle and pin if the stack height and pin diameter match. |
 | Crossgrain | Replay a matching set of nine tiles. | Print the matching tile set for a new tooth pattern. Keep the tray at the same pitch. |
 | Interlocks | A different packing of the same pieces uses the same kit. | Check shapes and handedness. Print four copies of a new standard shape, or one of each part for a new custom box. |
 
-Tray floors carry no setup text or engraved layouts. Underside labels identify the kit. Rim notches orient the tray. If an older tray shows its original setup, follow the new sheet for piece positions.
+Roll and Tilt carry their start and finish symbols on the board. Earlier links and version 1 recipes reopen the original sheet-based kits. Use **Reset** to generate a new board.
+
+Tray floors carry no written instructions. Underside labels identify the kit. Rim notches orient the tray. If an older tray shows its original setup, follow the new sheet for piece positions.
