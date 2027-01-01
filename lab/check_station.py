@@ -34,6 +34,10 @@ CLAIMS = {
     'BoxReadings': ('minimum', 'high_minus_bridges', 'simultaneous', 'coarea', 'slider_optimal',
                     'slider_cost', 'Table.adjacent', 'Table.layer_bridges', 'Table.recover',
                     'accounting', 'calibration', 'bounded_tests', 'box_optimal', 'Example.fifth'),
+    'RailPairs': ('probes', 'extrapolate', 'same_readings', 'Readings.coefficients',
+                  'Readings.inverse', 'Readings.feasible', 'Readings.half_units',
+                  'Readings.endpoint_test', 'joint_shape', 'unique_corner', 'Example.attained',
+                  'Example.unattained', 'Example.approach', 'Example.need_half'),
 }
 STANDARD = {'propext', 'Classical.choice', 'Quot.sound'}
 

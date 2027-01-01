@@ -157,6 +157,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can a small tilt postpone a difference arbitrarily long? | [Two windows](long_returns.md) · [Constructor](../lab/long_returns.py) |
 | How many handles does a prescribed box design need? | [Prior results and minimum width](return_prior.md) |
 | What if we cannot read the rail charge? | [Price identity](return_words.md#predicting-without-a-rail-calibration) · [Boxes](box_readings.md#unknown-rail-price) · [Lean checks](../lab/check_station.py) |
+| How much of the travel bill belongs to the rail? | [Two-opening inverse problem](rail_pairs.md) · [Lean proof](../proofs/RailPairs.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
