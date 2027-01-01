@@ -273,6 +273,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many planar puzzles can one dial present? | [Sharp countable limit for scalar sliders](slider_menu.md) |
 | Does waiting while hidden parts move help? | [Six hidden sliders are necessary](slider_pause.md) |
 | Can one dial sweep reach each seat from a common home? | [Sections and infinite variation](dial_sweep.md) |
+| Which universal dial paths have bounded variation of order p? | [A sharp variation threshold and separate linear range construction](dial_gap.md) |
 | What does one-dimensional motion rule out? | [Sharp torus bound and a two-cube sphere](guide_limit.md) |
 | How much memory can spare reversible paths save? | [Reset costs](branch_slots.md) · [Compiler](../lab/branch_slots.py) |
 | When does a single win bit force an extra branch? | [Minimum witnesses](branch_dfa.md) · [Tests](../lab/test_branch_dfa.py) |
