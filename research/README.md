@@ -300,6 +300,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can the short-word decision boundary use one fixed housing? | [Three distinct letters](loop_panel.md#one-fixed-housing-and-three-distinct-letters-per-equation) |
 | Can the two order-five triangles share an edge? | [Cone argument](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting) · [Lean](../proofs/FifthPatch.lean) |
 | Can one finite test reject every bad panel placement? | [Universal masks](universal_panel.md#one-test-for-all-placements) · [Lean](../proofs/PanelRanks.lean) |
+| What is the smallest support for seven laps? | [Three disks](order_seven.md) · [Hand proof](seven_bounds.md) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

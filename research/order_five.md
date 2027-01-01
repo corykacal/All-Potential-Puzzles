@@ -2,7 +2,7 @@
 
 **Nine vertices, 30 edges and 22 triangles are simultaneously minimal** for a finite abstract simplicial complex whose first integral homology contains an element of order five. The example even has fundamental group $\mathbb Z/5$. Thus the minimum number of triangles for that fundamental group, its [simplicial complexity](https://arxiv.org/pdf/1501.01173#page=6), is 22.
 
-[Benedetti, Lai, Lofano and Lutz, Table 4](https://arxiv.org/pdf/2107.09862#page=18) give an order-five example with counts $(9,32,24)$. The construction here saves two edges and two triangles. Their componentwise minimality conjecture concerns orders three and four, treated in the [earlier note](third_row.md#small-complexes-without-any-weight-hypothesis). [Govc, Marzantowicz, Michalak and Pavešić, Theorems 4.8 and 5.1](https://arxiv.org/pdf/2511.02586#page=20) already settle the vertex count by classifying small fundamental groups. We use that result in the short proof and also give a separate elementary vertex argument below. No worldwide priority claim is made.
+[Benedetti, Lai, Lofano and Lutz, Figure 6](https://arxiv.org/pdf/2107.09862#page=18) give an order-five example with counts $(9,32,24)$. The construction here saves two edges and two triangles. Their componentwise minimality conjecture concerns orders three and four, treated in the [earlier note](third_row.md#small-complexes-without-any-weight-hypothesis). [Govc, Marzantowicz, Michalak and Pavešić, Theorems 4.8 and 5.1](https://arxiv.org/pdf/2511.02586#page=20) already settle the vertex count by classifying small fundamental groups. We use that result in the short proof and also give a separate elementary vertex argument below. No worldwide priority claim is made.
 
 ## Two disks with prescribed boundary words
 
