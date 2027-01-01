@@ -31,6 +31,19 @@ For a complete example in both directions see the [shared plate theorem](lane_pl
 
 **Why specify the direction?** Suppose the only forward command sends 1 to 2, 2 to 3 and 3 to 1. Reaching 3 from 1 takes two forward commands. Physically undoing the last arrow gets there in one. Even a single permutation can therefore invalidate a directed distance claim. [Branch splitting](branch_slots.md) extends forward simulation to functions that merge states. It neither blocks inverses nor automatically shows players which branch is available. A mechanism preserving directed prices under unrestricted handling would need another assumption about its dynamics or cost.
 
+### Which universality results can be combined?
+
+There are two precise senses in which a mechanism can already be universal. The remaining question is what a single construction can guarantee simultaneously.
+
+* **Rules.** For every finite table of partial injections, [two loose moving bodies in an enclosure](free_plate.md) realize its signed words and exact shortest metered travel between registered seats. Rotation, simultaneous movement and small shape errors are allowed. The claim about contractible solution families at every budget uses the [separate guided construction](exact_rods.md).
+* **Configurations.** For a fixed number of readings, [one dial and a smooth contact surface](smooth_dial.md) can realize every compact set of permitted readings. Exact contact gives unique continuous lifts. Fine geometry can encode infinite information. A [continuous sweep](dial_sweep.md) does not make the trip finite in output travel. If one allows loose parts and shape errors, [a different argument](free_circuit.md) retains any given nonempty finite complex as a retract. A retract can have extra paths in the surrounding space.
+
+A direct test for any attempted combination is the [two-button return puzzle](branch_back.md). Give the family eight red states. Correct forward reports require one branch per button, every signed trace requires two, and every available return choice requires eight. Compiling the individual branches as reversible commands preserves the common controller path for **each branch**. To treat them as one button one must specify how the player selects a working branch and whether the exposed posts reveal a branch number or a hidden copy. [Crown Key](hand_switch.md) gives the same warning in a different form. Requiring all nine splits of an eight-washer tower is stronger than undoing its actual last merge.
+
+**Next test.** For a fixed, finite description of a mechanism, specify which actions may be tried without knowing the hidden state. Prove that every required action and reset lifts from every allowed realization of that state, and that every permitted physical continuation projects back with its observation and cost. Include failures and partial withdrawals. An exact match of configuration sets alone leaves this obligation open.
+
+### Transferring observations and budgets
+
 A **projection** names what is retained. A **transfer** proves a consequence. An **equivalence** specifies a class of experiments for which both answers agree.
 
 For finite successful runs with additive nonnegative resources, let a map from $A$ to $B$ translate port records by a word homomorphism $f$ and resource vectors by a nonnegative matrix $D$. It suffices that for every successful $A$ run of record $w$ and cost $r$ there exists a successful $B$ run of record $f(w)$ with cost at most $Dr$ coordinatewise. This includes the terminal check. One may erase events if the erased events are irrelevant to the specified experiments. Units and event meanings belong in the declaration.
