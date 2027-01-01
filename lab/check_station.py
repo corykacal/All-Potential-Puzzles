@@ -12,6 +12,12 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'FoldBound': ('nonneg', 'vanishes', 'triangle', 'balance', 'mass_bound', 'one_step', 'switch',
+                  'telescope', 'propagate', 'error_bounds', 'other_nonneg', 'half_bound', 'center',
+                  'odd_bound', 'even_bound', 'orbit_half', 'orbit_odd', 'orbit_even',
+                  'tag_feasible', 'tag_step', 'tag_bound', 'tag_attain', 'opposite',
+                  'tag_even_bound', 'tag_even_attain', 'from_map', 'control', 'odd_optimum',
+                  'even_optimum', 'physical_reset', 'physical_change'),
     'ResetPrice': ('valid_runs', 'bill_le', 'bill_eq', 'copies_reduced', 'copies_runs',
                    'copies_bill', 'copies_length', 'copies_odd', 'unbounded_gap', 'split_zero',
                    'layers', 'reset_lower', 'reset_attained'),

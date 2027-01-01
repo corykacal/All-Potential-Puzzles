@@ -160,6 +160,12 @@ $$
 
 Thus deciding equality of all named prices would decide halting. The same reduction works without names. At the lower of the two prices for the same route, that route is lost in device 1 and no route can be gained by restricting the openings. Only finitely many routes fit each finite budget by the rail bound. The number of components therefore drops strictly at this rational budget. This proves the theorem.
 
+## Lean coverage of the folding argument
+
+[FoldBound](../proofs/FoldBound.lean) checks the Manhattan switch identity, telescoping sums, propagation of errors, both tag intervals and attainment of the odd and even prices in scaled integer coordinates. The even bound works directly on two potentially different middle visits. It needs no averaging step. For the value formulas the proof allows nonexpansion with constant **one**, and checks it only against the reference orbit in the indicated box. Strict inequality is useful for forcing a unique middle setting. The [five-slider tests](fold_test.md#how-sharp-is-the-contraction-condition) show that increasing the constant even slightly can break the value formula.
+
+For one rational comparison one may clear the denominators of the reference orbit and competing poses together, rounding the map down away from the exact orbit in the resulting units. Monotonicity survives and the charge for positive deviations from integer reference outputs cannot increase. Applying this to a rational LP optimum suffices for the real minimum. This scaling argument, existence of a rational optimum, translation from continuous trajectories, counter program and undecidability reduction remain outside the Lean file.
+
 ## Precision and scope
 
 Every fixed route still has a rational linear program. Enumerating the routes and solving both programs will eventually find any difference. The reduction rules out a computable bound from the input on how far that search must go to certify equality. Even the common limiting slope and intercept are easy here. Both devices have $|U_r|\le2m/8^r$.
