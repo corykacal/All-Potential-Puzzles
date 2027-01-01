@@ -210,6 +210,24 @@
     const i=masks.findIndex(m=>Math.floor(m/2**(x+n*y))%2);
     return i<0?".":labels[i];
   }).join("")).join("\n");
+  // The only cell with one neighbor is the tip of P. Use it to orient
+  // a canonical key whose tip extends up from the right half of the body.
+  function keyMesh(xy,pitch,gap,height,radius) {
+    const tip=xy.find(([x,y])=>xy.filter(([u,v])=>Math.abs(u-x)+Math.abs(v-y)===1).length===1);
+    const {lo,hi}=G.bounds(xy.filter(cell=>cell!==tip));
+    const cx=(lo[0]+hi[0]+1)/2, cy=(lo[1]+hi[1]+1)/2;
+    const dx=tip[0]+.5-cx,dy=tip[1]+.5-cy;
+    const vertical=Math.abs(dy)>Math.abs(dx);
+    const pose=([x,y])=>[cx*pitch+Math.sign(dx)*(vertical?x:y),
+                         cy*pitch+Math.sign(dy)*(vertical?y:x)];
+    // Split across the bore. The two cap seams cancel, leaving flat faces
+    // on both sides and the same inset perimeter as a solid G.blocks key.
+    const r=pitch-gap/2, ring=G.circle(radius,72);
+    const upper=[[r,0],[r,r+pitch],[gap/2,r+pitch],[gap/2,r],[-r,r],[-r,0],
+      ...ring.slice(0,37).reverse()];
+    const lower=[[-r,0],[-r,-r],[r,-r],[r,0],ring[0],...ring.slice(36).reverse()];
+    return G.extrude([upper.map(pose),lower.map(pose)],height);
+  }
   // Match the key about its bounding-box center in the same order as
   // G.assemble: flip about X first, then turn counterclockwise about Z.
   function keyPose(key,start,goal,pitch,n) {
@@ -246,7 +264,7 @@
       steps.push({caption,parts:next});
     }
     place(1,{...key,center:[(tray.size[0]+key.size[0])/2+pitch/2,0,key.size[2]/2]},
-      "Lift out P and set it beside the tray. Leave every other piece in place.");
+      "Lift P by its round hole and set it beside the tray. Leave every other piece in place.");
     for (const [id,d] of path) {
       const i=parts.findIndex(part=>part.name===id);
       const part=steps.at(-1).parts[i], [x,y,z]=part.center;
@@ -283,10 +301,11 @@
       if (generated && !viable.length) throw Error("No sampled Ferry route matched. Try a new seed, more sliders or wider move limits.");
       const a=choose(viable,level,seed,x=>x.path.length);
       const masks=[a.start,...a.packing], rim=h-2;
+      const radius=Math.min(9,.6*p);
       const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
       masks.forEach((mask,i)=>{
         const xy=cells(mask,n).map(([x,y])=>[x,n-1-y,0]);
-        const mesh=G.blocks(xy,p,gap,h);
+        const mesh=i?G.blocks(xy,p,gap,h):keyMesh(xy,p,gap,h,radius);
         const {lo,hi}=G.bounds(mesh.v);
         const color=i===0?colors[0]:colors[1+(i-1)%(colors.length-1)];
         parts.push(G.part(i?pieces[i]:"Key P",mesh,color,
@@ -295,14 +314,14 @@
       const layout={pieces,start:a.start,goal:a.goal,packing:a.packing};
       if (generated) layout.side=n;
       return {parts,layout,
-        startText:"Pack the tray as shown, then lift out the gold key P. Slide one piece one square at a time without turning or lifting it.",
+        startText:"Pack the tray as shown, then lift the gold key P by its round hole. Slide one piece one square at a time without turning or lifting it.",
         winText:"Make room for P in the position shown. You can turn or flip P before putting it back.",
         walkthrough:walkthrough(parts,a,p,n),
         metric:[a.path.length,"slides"],secondary:generated?[count,"sliders"]:[a.count+" / "+a.total,"viable starts"],
         rules:generated?"Copy the pictured starting arrangement exactly. Lift only P. Slide one piece one square at a time without turning or lifting it. Fit P into the target on the right. The minimum applies to this packing only. Other packings were not counted.":
           "Seat key P as shown on the left. Pack the rest, turning or flipping freely. Lift only P. Slide one piece one square at a time, without turning or lifting. Fit P into the target on the right. For the sliding challenge alone, start from the assembled preview.",
         diagrams:[generated?grid(masks,pieces,n):grid([a.start],"P"),grid([a.goal],"P",n)],
-        print:"Print flat. The tall pieces stand 2 mm above the rim. Push them along the grid by hand. The listed gap is between neighboring parts, with half that at each tray wall.",
+        print:"Print flat. Leave P’s "+Number((2*radius).toFixed(1))+" mm finger hole open so you can find and lift the key. The pieces stand 2 mm above the rim. The listed gap is between neighboring parts, with half that at each tray wall.",
         solution:"Starting arrangement\n"+grid(masks,pieces,n)+"\n\nLift P. "+a.path.map(([id,d])=>id+" "+moveNames[d]).join(", ")+". Seat P at the target.",
         path:a.path};
     }

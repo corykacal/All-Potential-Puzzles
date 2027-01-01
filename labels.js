@@ -1,4 +1,4 @@
-// One recessed identifier per kit. Keep the playing faces unchanged.
+// Identity and quick rules stay with the kit, including on single-color prints.
 (() => {
   "use strict";
   const G=PuzzleGeometry, {raster}=PuzzleLettering;
@@ -21,8 +21,10 @@
     const parts=result.parts;
     let index=0;
     if (family==="dials") {
-      // Extend the foot DOWN. The extra material stays below the pin's sweep.
       index=parts.findIndex(p=>p.name==="Spindle");
+    }
+    if (family==="dials" && !recipe.fastener) {
+      // The unthreaded version also needs a wide foot for the lettering.
       const p=parts[index], base=1.8, height=p.size[2], top=height+base;
       const wide=G.circle(36), foot=G.circle(14), shaft=G.circle(5);
       const mesh=G.loft([wide,0],[wide,base],[foot,base],[foot,base+3],
@@ -45,6 +47,20 @@
     const brand="ALL POTENTIAL PUZZLES", lines=[title];
     if (usable>=raster(brand)[0].length*.45) lines.push(brand);
     else lines.push("ALL POTENTIAL","PUZZLES");
+    if (family==="blocks") {
+      const box=result.layout.box||[4,4,2];
+      lines.push(result.layout.pieces.length+" PARTS / "+box.join("×"),"SLIDE TO JOIN");
+    } else if (family==="sliders") {
+      lines.push("SLIDE LENGTHWISE","GRIP TO 3 CUTS","NO LIFT OR TURN");
+    } else if (family==="dials") {
+      lines.push("1 NOTCH ON TOP","TURN / SLIDE PIN OUT","DO NOT LIFT");
+    } else if (family==="ferry") {
+      lines.push("LIFT KEY ONLY","SLIDE ONE CELL","NO TURN OR LIFT","REFIT KEY AT GOAL");
+    } else if (family==="breakwater") {
+      lines.push("SMALL PUCK AT CENTER","TURN 2×2 PAIRS","KEEP AN EXIT OPEN");
+      if (params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
+      lines.push("LARGE PUCK IS A TEST");
+    }
     if (mark==="specs") {
       lines.push("SEED "+seed,["EASY","MEDIUM","HARD"][level]+" / "+["S","M","L"][size],
         "P"+params.pitch+" G"+params.gap);

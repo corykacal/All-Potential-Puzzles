@@ -254,7 +254,8 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #caption{font-size:13px;gap:6px}
   .hint{display:none}
   .viewbar{justify-content:center;margin:0 3px 7px}
-  #extras button{min-height:33px}
+  #extras button{min-height:33px;padding-inline:6px}
+  #extras{flex-wrap:wrap;justify-content:center}
   .stage{height:clamp(320px,88vw,390px)}
   #walk{padding:9px}
   #walkControls button{padding-inline:7px;font-size:12px}
