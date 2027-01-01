@@ -255,6 +255,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) |
 | How much do any number of skipped commands cost on Blind Beacon? | [A sharp formula from two forced cuts](beacon_rate.md) |
 | How much does the next omission cost on a staircase? | [A computable eventual length law and a family with an arbitrarily late change](tilt_chain.md) |
+| Which tilt boards pay only two more calls per omission? | [A one-budget test and the Bypass family](tilt_corner.md) |
 | Which prices per ignored move can we design? | [A cover theorem and a ring with any rational price at least one](arc_omissions.md) |
 | How hard is optimizing the constant term? | [An Euler tour reduction and a finite order solver](chain_order.md) |
 | Can one assembled ring survive every motion of its sleeves? | [Two Laps](sleeve.md) · [Constructor](../lab/sleeve.py) |
