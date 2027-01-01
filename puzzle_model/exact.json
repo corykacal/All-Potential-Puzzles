@@ -1,0 +1,110 @@
+{
+  "Relay": {
+    "boundary_cells_by_gate": {
+      "0": [
+        1
+      ],
+      "1": [
+        0,
+        1
+      ],
+      "7": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "10": [
+        0,
+        1,
+        2
+      ],
+      "11": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "subsets_checked": 32,
+    "minimum": 5,
+    "parity_supports": [
+      31
+    ]
+  },
+  "Switchback": {
+    "boundary_cells_by_gate": {
+      "0": [
+        1,
+        5
+      ],
+      "1": [
+        0,
+        1,
+        5
+      ],
+      "4": [
+        5
+      ],
+      "5": [
+        0,
+        1,
+        2,
+        5
+      ],
+      "6": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7
+      ],
+      "7": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "11": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "15": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "18": [
+        0,
+        1,
+        2,
+        5,
+        6
+      ]
+    },
+    "subsets_checked": 512,
+    "minimum": 9,
+    "parity_supports": [
+      511
+    ]
+  },
+  "narrow": "UNSAT for intersecting 9 mm chords with all tip centers at least 7 mm apart",
+  "motion": "UNSAT for a sagitta outside (0,1) or an interior affine dip below both endpoints"
+}

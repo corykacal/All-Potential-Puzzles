@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="938" viewBox="0 0 720 938" font-family="Arial, sans-serif"><rect width="720" height="938" fill="#fbfaf6"/>
+<text x="30" y="45" fill="#153649" font-size="29" font-weight="700" text-anchor="start">Relay   /   Assembly</text>
+<text x="30" y="78" fill="#153649" font-size="19" font-weight="400" text-anchor="start">Look down on the frame with its flat face underneath.</text>
+<text x="30" y="105" fill="#153649" font-size="19" font-weight="400" text-anchor="start">The gold line tracks the gap of the upright ring.</text>
+<path d="M420.422 298.781 A128.33333333333331 128.33333333333331 0 0 0 299.578 298.781" fill="none" stroke="#21566b" stroke-width="46.666666666666664" stroke-linecap="round"/>
+<path d="M246.781 351.578 A128.33333333333331 128.33333333333331 0 1 0 473.219 351.578" fill="none" stroke="#21566b" stroke-width="46.666666666666664" stroke-linecap="round"/>
+<path d="M565.959 565.162 A256.66666666666663 256.66666666666663 0 1 0 513.162 617.959" fill="none" stroke="#21566b" stroke-width="46.666666666666664" stroke-linecap="round"/>
+<path d="M488.333 412.000 L616.667 412.000" stroke="#21566b" stroke-width="43.75" stroke-linecap="round"/>
+<path d="M360.000 283.667 L360.000 155.333" stroke="#21566b" stroke-width="43.75" stroke-linecap="round"/>
+<path d="M231.667 412.000 L199.283 412.000" stroke="#21566b" stroke-width="43.75" stroke-linecap="round"/>
+<path d="M124.616 412.000 L103.333 412.000" stroke="#21566b" stroke-width="43.75" stroke-linecap="round"/>
+<path d="M360.000 540.333 L360.000 572.717" stroke="#21566b" stroke-width="43.75" stroke-linecap="round"/>
+<path d="M360.000 647.384 L360.000 668.667" stroke="#21566b" stroke-width="43.75" stroke-linecap="round"/>
+<path d="M640.286 692.286 L590.788 642.788" stroke="#d18b1d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M590.788 642.788 L500.043 552.043" stroke="#d18b1d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M500.043 552.043 A198.05032690871988 198.05032690871988 0 0 1 219.957 552.043" stroke="#d18b1d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M219.957 552.043 A198.05032690871988 198.05032690871988 0 0 1 219.957 271.957" stroke="#d18b1d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M219.957 271.957 L310.703 362.703" stroke="#d18b1d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M310.703 362.703 A69.71699357538655 69.71699357538655 0 0 1 409.297 362.703" stroke="#d18b1d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M409.297 362.703 L500.043 271.957" stroke="#d18b1d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="640.2855741087001" cy="692.2855741087006" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="640.2855741087001" y="697.7855741087006" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">1</text>
+<circle cx="590.7880994256418" cy="642.7880994256423" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="590.7880994256418" y="648.2880994256423" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">2</text>
+<circle cx="500.04272917336823" cy="552.0427291733686" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="500.04272917336823" y="557.5427291733686" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">3</text>
+<circle cx="219.95727082663157" cy="552.0427291733683" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="219.95727082663157" y="557.5427291733683" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">4</text>
+<circle cx="219.95727082663163" cy="271.9572708266316" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="219.95727082663163" y="277.4572708266316" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">5</text>
+<circle cx="310.70264107890523" cy="362.7026410789052" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="310.70264107890523" y="368.2026410789052" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">6</text>
+<circle cx="409.2973589210948" cy="362.70264107890523" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="409.2973589210948" y="368.20264107890523" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">7</text>
+<circle cx="500.0427291733684" cy="271.95727082663166" r="15" fill="#ffcf76" stroke="#714317" stroke-width="1.5"/>
+<text x="500.0427291733684" y="277.45727082663166" fill="#472609" font-size="16" font-weight="700" text-anchor="middle">8</text>
+<text x="30" y="744" fill="#153649" font-size="23" font-weight="700" text-anchor="start">Start at 1 and follow the numbers.</text>
+<text x="30" y="779" fill="#153649" font-size="19" font-weight="400" text-anchor="start">Hold the ring perpendicular to the frame, like a wheel.</text>
+<text x="30" y="808" fill="#153649" font-size="19" font-weight="400" text-anchor="start">Keep the gap facing the center and its tips above and below</text>
+<text x="30" y="836" fill="#153649" font-size="19" font-weight="400" text-anchor="start">the frame. At a turn, swing the whole ring around the center.</text>
+<text x="30" y="877" fill="#153649" font-size="19" font-weight="400" text-anchor="start">If it catches, realign the tips. Never pry the ring open.</text>
+<text x="30" y="905" fill="#153649" font-size="19" font-weight="400" text-anchor="start">For disassembly follow the numbers in reverse.</text>
+</svg>

@@ -1,0 +1,5 @@
+cadquery==2.7.0
+numpy
+scipy
+regina==7.4.1
+z3-solver==4.15.4.0

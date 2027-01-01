@@ -1,0 +1,192 @@
+{
+  "unknot": {
+    "components": 1,
+    "diagram": "( )",
+    "PD": [],
+    "class": "unknot"
+  },
+  "trefoil": {
+    "components": 1,
+    "diagram": "+++ ( ^0 _1 ^2 _0 ^1 _2 )",
+    "PD": [
+      [
+        1,
+        5,
+        2,
+        4
+      ],
+      [
+        3,
+        1,
+        4,
+        6
+      ],
+      [
+        5,
+        3,
+        6,
+        2
+      ]
+    ],
+    "class": "nontrivial knot"
+  },
+  "figureEight": {
+    "components": 1,
+    "diagram": "++-- ( _0 ^1 _2 ^3 _1 ^0 _3 ^2 )",
+    "PD": [
+      [
+        2,
+        7,
+        3,
+        8
+      ],
+      [
+        4,
+        2,
+        5,
+        1
+      ],
+      [
+        6,
+        3,
+        7,
+        4
+      ],
+      [
+        8,
+        6,
+        1,
+        5
+      ]
+    ],
+    "class": "nontrivial knot"
+  },
+  "hopf": {
+    "components": 2,
+    "diagram": "++ ( ^0 _1 ) ( _0 ^1 )",
+    "PD": [
+      [
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        4,
+        1,
+        3,
+        2
+      ]
+    ],
+    "jones": "-x^5 - x",
+    "jones_at_i": [
+      0,
+      -2
+    ],
+    "linking_number": 1,
+    "class": "nonsplit"
+  },
+  "whitehead": {
+    "components": 2,
+    "diagram": "--++- ( ^0 _1 ^4 _3 ^2 _4 ) ( _0 ^1 _2 ^3 )",
+    "PD": [
+      [
+        1,
+        7,
+        2,
+        8
+      ],
+      [
+        3,
+        10,
+        4,
+        9
+      ],
+      [
+        5,
+        2,
+        6,
+        3
+      ],
+      [
+        8,
+        5,
+        9,
+        4
+      ],
+      [
+        10,
+        6,
+        7,
+        1
+      ]
+    ],
+    "jones": "-x^3 + x - 2 x^-1 + x^-3 - 2 x^-5 + x^-7",
+    "jones_at_i": [
+      0,
+      8
+    ],
+    "linking_number": 0,
+    "class": "nonsplit"
+  },
+  "borromean": {
+    "components": 3,
+    "diagram": "+-+-+- ( ^0 _1 ^3 _4 ) ( ^2 _3 ^5 _0 ) ( ^4 _5 ^1 _2 )",
+    "PD": [
+      [
+        1,
+        10,
+        2,
+        11
+      ],
+      [
+        3,
+        9,
+        4,
+        12
+      ],
+      [
+        5,
+        2,
+        6,
+        3
+      ],
+      [
+        7,
+        1,
+        8,
+        4
+      ],
+      [
+        9,
+        6,
+        10,
+        7
+      ],
+      [
+        11,
+        5,
+        12,
+        8
+      ]
+    ],
+    "jones": "-x^6 + 3 x^4 - 2 x^2 + 4 - 2 x^-2 + 3 x^-4 - x^-6",
+    "jones_at_i": [
+      16,
+      0
+    ],
+    "class": "nonsplit"
+  },
+  "unlink": {
+    "components": 2,
+    "diagram": "( ) ( )",
+    "PD": [],
+    "jones": "-x - x^-1",
+    "jones_at_i": [
+      0,
+      0
+    ],
+    "linking_number": 0,
+    "class": "split diagram"
+  }
+}

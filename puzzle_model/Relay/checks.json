@@ -1,0 +1,36 @@
+{
+  "frame": {
+    "triangles": 235392,
+    "vertices": 117698,
+    "volume_mm3": 21137.26,
+    "extents_mm": [
+      95.999,
+      95.999,
+      7.5
+    ],
+    "closed_oriented_connected": true,
+    "cad_volume_mm3": 21142.7
+  },
+  "ring": {
+    "triangles": 55986,
+    "vertices": 27995,
+    "volume_mm3": 6393.71,
+    "extents_mm": [
+      51.047,
+      51.999,
+      7.5
+    ],
+    "closed_oriented_connected": true,
+    "cad_volume_mm3": 6396.61
+  },
+  "cad_at_start_gates_end_mm": [
+    3.91355,
+    1.05097,
+    1.05097,
+    1.30097,
+    1.30097,
+    1.05097,
+    18.04282
+  ],
+  "continuous_envelope_min_mm": 1.05097
+}
