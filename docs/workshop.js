@@ -74,13 +74,14 @@
   group("families",id=>{
     family=id; view=id==="blocks"?"plate":"assembled"; viewer.reset(); preset();
   });
-  group("level",v=>{level=Number(v);preset();});
-  group("size",v=>{
+  function adjustPreset(nextLevel,nextSize) {
     const prev=params(), defaults=engines[family].defaults(level,size);
-    size=Number(v);
+    level=nextLevel; size=nextSize;
     fields(Object.fromEntries(Object.entries(prev).filter(([k,x])=>defaults[k]!==x)));
     schedule(30);
-  });
+  }
+  group("level",v=>adjustPreset(Number(v),size));
+  group("size",v=>adjustPreset(level,Number(v)));
   group("mode",v=>{expert=v==="expert";preset();});
   group("views",v=>{view=v;mark("views",view);viewer.reset();render();});
   $("seed").oninput=()=>schedule();
@@ -135,7 +136,7 @@
     $("stats").replaceChildren();
     const box=G.bounds(r.parts.map(p=>G.assemble(p)).flatMap(p=>p.v)).size;
     for (const [value,label] of [r.metric,r.secondary,[r.parts.length,"printable parts"],
-      [displaySize(box.slice(0,2)),"assembled mm"]]) {
+      [displaySize(box.slice(0,2)),"assembled (mm)"]]) {
       const d=document.createElement("div"), a=document.createElement("strong"), b=document.createElement("span");
       a.textContent=value; b.textContent=label; d.append(a,b); $("stats").append(d);
     }
@@ -165,7 +166,8 @@
     save(text,"text/plain;charset=utf-8","-guide.txt");
   };
   function restore({version,family:id,level:l,size:s,seed,params:p,layout}) {
-    if (version!==1 || !p || typeof p!=="object") throw Error("Choose a version 1 workshop recipe.");
+    if (version!==1 || !p || typeof p!=="object" || Array.isArray(p) ||
+        typeof id!=="string" || ![l,s,seed].every(Number.isInteger)) throw Error("Choose a version 1 workshop recipe.");
     const r=generate(id,l,s,seed,p);
     if (layout && JSON.stringify(layout)!==JSON.stringify(r.layout))
       throw Error("The recipe layout differs from this generator version.");

@@ -14,7 +14,7 @@ h1{font-size:24px;letter-spacing:-.045em;line-height:1.2}
 h2{font-size:20px;line-height:1.3;letter-spacing:-.03em}
 a{color:var(--pine);text-decoration:none;font-weight:650}
 a:hover{text-decoration:underline}
-button,.source,select,input{appearance:none;font:600 14px/1.25 inherit;font-family:inherit;font-size:14px;font-weight:600;line-height:1.25;color:inherit;min-height:40px;min-width:0;background:white;border:1px solid var(--line);border-radius:10px;padding:9px 13px;transition:background .15s,border-color .15s}
+button,.source,select,input{appearance:none;font-family:inherit;font-size:14px;font-weight:600;line-height:1.25;color:inherit;min-height:40px;min-width:0;background:white;border:1px solid var(--line);border-radius:10px;padding:9px 13px;transition:background .15s,border-color .15s}
 button,.source,select{cursor:pointer}
 button,.source{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -32,7 +32,7 @@ button.text{font-size:13px;color:var(--pine);background:none;border:none;min-hei
 .workbench{display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,30%,380px);gap:20px 24px;align-items:start}
 aside,#preview,.instructions{background:white;border-radius:var(--radius);border:1px solid var(--line);min-width:0;box-shadow:0 3px 5px #132e2904}
 #preview{position:sticky;top:10px;overflow:hidden;grid-row:1}
-.stage{height:clamp(410px,54vh,590px);position:relative;background:radial-gradient(circle,#c8d5d2 .75px,transparent 1px) center/19px 19px,#f0f4f2}
+.stage{height:clamp(410px,54vh,590px);padding:48px 0 14px;position:relative;background:radial-gradient(circle,#c8d5d2 .75px,transparent 1px) center/19px 19px,#f0f4f2}
 #scene{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #scene:active{cursor:grabbing}
 #viewTools{position:absolute;right:16px;bottom:16px;display:grid;gap:6px}

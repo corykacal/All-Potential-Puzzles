@@ -312,7 +312,7 @@
         x0=Math.min(x0,x); x1=Math.max(x1,x);
         y0=Math.min(y0,y); y1=Math.max(y1,y);
       }
-      const scale=.82*this.factor*Math.min(w/(x1-x0),h/(y1-y0));
+      const scale=.87*this.factor*Math.min(w/(x1-x0),h/(y1-y0));
       const offset=[-(x1+x0)*scale/w,-(y1+y0)*scale/h];
       this.draw(this.model,{right:right.map(x=>2*x*scale/w),up:up.map(y=>2*y*scale/h),
         eye,offset,pixel,w,h});
