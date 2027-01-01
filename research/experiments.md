@@ -324,6 +324,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | Can every button undo itself? | [Pair demands](flip_colors.md) give exact slot minima. A missing branch forces linear growth for two buttons and exponential growth for more. | [Tests](../lab/test_flip_colors.py) <!-- claims flip_colors flip_growth --> |
 | Can four ordinary states tax almost every reversible slot? | [Five presses](slot_peak.md) need 57 slots at worst. The binary extremizers are encoded by path borders. | [Lean arithmetic](../proofs/PeakCharge.lean) · [Tests](../lab/test_slot_peak.py) <!-- claims slot_peak slot_border peak_charge --> |
 | Which paths need almost the full tree of slots? | [Compare pairs of prefixes](slot_peak.md#every-maximizer-with-more-colors) in quadratic time. | [Exhaustive checks](../lab/test_slot_peak.py) <!-- claims slot_paths --> |
+| Can we verify the path policy and count its successes? | [Binary borders](slot_peak.md#the-exact-binary-maximizers) exactly characterize the normalized policies that retain every off-path word. | [Lean](../proofs/PeakPath.lean) <!-- claims peak_path --> |
 
 ## What can we make with changing budgets?
 

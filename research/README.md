@@ -336,6 +336,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can every based word be decidable while moving the seam is universal? | [Free homotopy and computable power tests](power_decide.md) |
 | How do path swaps give one common conjugator? | [Formal hypotheses](power_decide.md#formal-scope) · [Lean](../proofs/OrbitConjugacy.lean) |
 | Can several signed loops share one moving start? | [Word puzzle and proof](power_words.md) · [Compiler](../lab/power_words.py) |
+| Does the binary border test preserve every off-path word? | [Scope](slot_peak.md#evidence-and-limits) · [Lean](../proofs/PeakPath.lean) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

@@ -13,6 +13,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'PeakPath': ('reverse_border', 'unique_suffix', 'nested', 'suffix_append', 'view_eq', 'marked_color',
+                 'off_color', 'flipped_iff', 'collision', 'no_tight_collision', 'child', 'off_child',
+                 'top_view', 'plain_iff', 'room_needed', 'first_step', 'marked_lost', 'root_wait', 'off_at',
+                 'blanks', 'forced', 'tight_action', 'necessary', 'wait_empty', 'decision', 'deadline',
+                 'finishes', 'sufficient', 'policy_iff', 'exact_iff', 'binary_criterion', 'canonical_iff',
+                 'replay_iff', 'losses_mem', 'losses_count', 'exact_losses', 'scan_iff', 'checked',
+                 'words_mem', 'words_unique', 'enumerate', 'four', 'census', 'involutive', 'exchange',
+                 'swap_iff'),
     'OrbitConjugacy': ('conjugation', 'stay', 'Carries.then_do', 'Carries.pattern', 'splice', 'endpoint_swap',
                        'realize', 'separated', 'orbit_iff', 'simultaneous', 'lift_iff', 'Malnormal.compose',
                        'transfer', 'ambient'),
