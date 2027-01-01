@@ -13,6 +13,16 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'RoofGates': ('retreat_nonneg', 'accounting', 'direct', 'via', 'refinement',
+                  'fee_nonneg', 'visit_cost', 'total_mono', 'ordered_lower', 'ideal_heights',
+                  'lift_zero', 'fixed_progress', 'local_price', 'simultaneous', 'pays',
+                  'roof_bound', 'with_reversals', 'budget', 'backtracking', 'pair_drop',
+                  'bracket', 'sampled_mark', 'four_times', 'mark_inside', 'band_order',
+                  'mark_order', 'between_marks', 'average_bracket', 'aligned_after', 'aligned_distinct',
+                  'route_trace', 'route_hits', 'route_finish', 'route_cost', 'affordable_iff',
+                  'clip_split', 'clamp_cost', 'peak_nonneg', 'profile_at', 'profile_cost',
+                  'profile_optimal', 'mark_boundaries', 'mark_price', 'progress_le', 'clearance',
+                  'vertical_mark'),
     'TowerProduct': ('Energy', 'End', 'Inside', 'energy_score', 'Score',
                      'Score', 'long_score', 'loss_le', 'Verified', 'Verified',
                      'Verified', 'product', 'zero_iff', 'tower_totals', 'Tight',

@@ -245,6 +245,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What makes the pair and triple codes optimal? | [Equality and stability](word_resources.md#short-segments-and-equality) follow from local energy certificates. | [Lean](../proofs/TowerProduct.lean) <!-- claims tower_product --> |
 | How many keys does a continuous track need? | [Night Line](hand_trial.md) changes from exponential to quadratic travel for the last signal. | [Tests](../lab/test_hand_trial.py) <!-- claims night_line night_keys --> |
 | What happens beyond near-minimum travel? | [One meter](roof_gates.md) realizes filtered integer grids and arbitrarily high homotopy groups. | [Geometry tests](../lab/test_roof_gates.py) <!-- claims roof_grid roof_spheres roof_cube --> |
+| Can repeated retreats hide a post crossing? | [Finite witnesses](roof_gates.md#finite-trace-certificates) charge progress reversals on top of selected peak heights. | [Lean](../proofs/RoofGates.lean) <!-- claims roof_lean --> |
 
 ## What can we make with changing budgets?
 

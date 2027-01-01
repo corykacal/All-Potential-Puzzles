@@ -112,6 +112,10 @@ python -B lab/test_roof_gates.py
 
 The [tests](../lab/test_roof_gates.py) clip every segment of 1,458 sampled motions against the 23 center boxes on two examples using rational arithmetic. They reject shortcuts through the post or shaft gap, check the box expansion and compare travel with the predicted grid cells. Finite sampling cannot prove the homotopy assertion.
 
+## Finite trace certificates
+
+[RoofGates.lean](../proofs/RoofGates.lean) checks the ordered height bound and an attaining trace after clearing denominators. With explicit progress and peak data it charges **both** the peaks in distinct chambers and the full doubled backwards progress, even if peak witnesses are listed out of order. The stronger arithmetic uses the decomposition into shaft travel and paid excursions above the room floor. It also checks finite weighted-average brackets, confinement of marks, variation splitting for clipping and the optimal profile cost. These are certificates on finite samples. The passage from arbitrary continuous paths to visits, continuity of integral marks and the topological comparison are written proofs.
+
 ## Context and limits
 
 The integer grid here is the lattice polyhedral product of [Panov and Veryovkin, Example 2.3(2), formula (2.5)](https://arxiv.org/pdf/1603.06902#page=4). The connectivity and wedge argument uses standard [cellular approximation, Hurewicz and Whitehead theorems](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=376). The contribution proposed here is the single-meter geometric realization with arbitrary reversals and an explicit continuous comparison across budgets. Historical priority remains open.
