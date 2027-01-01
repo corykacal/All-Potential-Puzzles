@@ -7,7 +7,7 @@
 | Free cyclic shifts, any $m\ge1$ | $2$ | $m^2$ |
 | Fixed cut, $m=1$ | $2$ | $1$ |
 | Fixed cut, $m=2$ | $4$ | $4$ |
-| Fixed cut, $m\ge3$ | between $4$ and $2m$ | $m^2$ |
+| Fixed cut, $m\ge3$ | [$2m$](band_locked.md) | $m^2$ |
 
 The initial length is $16m^2$. Both upper bounds in each row are attained together. For example, with eight cords the cyclic solution never exceeds 66 crossings. With both ends fixed at the printed cut, even a budget of 67 fails and 68 works.
 
@@ -106,4 +106,4 @@ Lengths have fixed parity, so at least four extra crossings are necessary. The [
 
 ## Verification and remaining questions
 
-These are mathematical arguments in the specified diagram model, pending independent review. There is no Lean verification. The [cyclic replay](../lab/test_band_peak.py) checks the construction for $1\le m\le6$, including every triangle, shift and cancellation, and rejects a cyclic overpass order. Run `python -B lab/test_band_peak.py` and `python -B lab/test_band_loops.py` for the two constructions. The exact fixed-cut peak for $m\ge3$ and the least number of commutations at the stated resources remain open here.
+These are mathematical arguments in the specified diagram model, pending independent review. There is no Lean verification. The [cyclic replay](../lab/test_band_peak.py) checks the construction for $1\le m\le6$, including every triangle, shift and cancellation, and rejects a cyclic overpass order. Run `python -B lab/test_band_peak.py` and `python -B lab/test_band_loops.py` for the two constructions. The [first-deficit argument](band_locked.md) gives the exact fixed-cut peak for every band size. The least number of commutations at the stated resources remains open here.
