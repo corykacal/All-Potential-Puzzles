@@ -90,9 +90,9 @@ The empty list needs just one matching. This proves the cover lemma. Using only 
 
 Here is a stronger version of the cover lemma. Put
 
-$
+$$
 b=88^{1/9},\qquad \gamma=b^2-1-\sqrt2>0.
-$
+$$
 
 **There is a cover by at most $b^s$ matchings.** We count the same procedure more carefully, because disappearing runs reduce the number of later comparisons.
 
@@ -105,26 +105,26 @@ Summing this estimate over records is a small weighted counting problem. Process
 
 Let $F$ denote the sum of weights after a prefix and $V$ the part ending with an empty result. Initially $(F,V)=(1,0)$. For the next run,
 
-$
+$$
 F'\le (z+\sqrt2\,d)F+(2-\sqrt2)dV,\qquad V'=zF.
-$
+$$
 
 The surcharge requires the immediately preceding run to be empty because neighbors in the original list had distinct types. Also $F'\ge(z+\sqrt2\,d)F$. We always have $z\le d$ at positive lengths. For odd lengths this is immediate. In the even recurrence for $h(2p)-2z(2p)$ the $j=0$ contribution is $-1$, offset by $p$ from $j=1$, and all later terms are nonnegative by induction. Hence $0\le V/F\le\sqrt2-1$.
 
 We claim the potential $F+\gamma V$ grows by at most $b^L$ per run. Divide by $F$ and check the two endpoints of the interval for $V/F$, since both sides are affine. They require respectively
 
-$
+$$
 \begin{aligned}
 (b^2-\sqrt2)z+\sqrt2\,d &\le b^L,\\
 (1+\sqrt2)(b^2-\sqrt2)z+4d &\le b^{L+2}.
 \end{aligned}
-$
+$$
 
 In the second line we used $1+(\sqrt2-1)\gamma=(\sqrt2-1)b^2$. At lengths two and four substitute $(z,d)=(1,1),(2,3)$ directly. Everywhere else it suffices that
 
-$
+$$
 4h(L)\le b^{L+2},
-$
+$$
 
 because $b^2<2\sqrt2$ and $(1+\sqrt2)(b^2-\sqrt2)<4$.
 
@@ -136,13 +136,13 @@ For completeness, at lengths one through nineteen the recurrence gives
 
 Compare $(4h(L))^9$ with $88^{L+2}$, omitting two and four. Equality at seven explains the constant. For $p\ge10$ the even recurrence, with explicit corrections at zero, two and four, gives
 
-$
+$$
 h(2p)\le B_p=
 \frac{b^2}{4}(1+b)^p+
 1-\frac{b^2}{4}
 +p\left(2-\frac{b^4}{4}\right)
 +\binom p2\left(5-\frac{b^6}{4}\right).
-$
+$$
 
 Here $2B_{10}<22700<23100<b^{23}/4$ using $1.644<b<1.645$. Each positive term in $B_p$ grows by a factor at most $b^2$ per step, since $1+b<b^2$ and $(p+1)/(p-1)\le11/9$. Hence $2B_p\le b^{2p+3}/4$. This proves the bound for both $2p$ and $2p+1$ by induction. The potential estimate follows. Multiplying over runs gives $F\le b^s$, as required.
 
@@ -156,12 +156,12 @@ $$
 
 Now group pegs by their multiplicity $r$ and their exact chronological sign sequence. Retain one such class. Deletion preserves every required pair and triple test. Its position sets form a matching of disjoint $r$-element subsets of the time line. We use the interval selection argument of [Sauermann and Zakharov, Definition 3.1 and Proposition 3.3](https://arxiv.org/pdf/2309.04813#page=7), giving the details to show how the pass estimate replaces a homogeneous-pattern estimate.
 
-Suppose gaps in the line divide it into $j$ intervals in which every retained peg has respectively $\lambda_1,\ldots,\lambda_j$ turns, each $\lambda_i>0$. Write $N_j$ for the maximum number of pegs under such a division for this $r$, taking all positive compositions and sign sequences. Finiteness follows backwards from the next two observations.
+Suppose gaps in the line divide it into $j$ intervals in which every retained peg has respectively $\lambda_1,\ldots,\lambda_j$ turns, each $\lambda_i>0$. Write $N_j$ for the maximum number of pegs under such a division for this $r$, taking all positive compositions and common sign sequences over retained words satisfying the pair and triple requirements. Finiteness follows backwards from the next two observations.
 
 1. If the first-to-last spans of distinct pegs in each interval are disjoint, that interval becomes one weighted pass. Indeed, each peg's signs there form the same consecutive substring of the common sign sequence. Sum the signs to get the exponent, discarding the interval if it is zero. There are at most $M_j$ pegs. In particular $N_r\le M_r$.
 2. Otherwise draw a conflict edge between two pegs if their spans overlap in any interval. At any point in interval $i$, the number of spans with that point strictly inside is at most $(\lambda_i-1)N_{j+1}$ for $j<r$. Cut there, or perturb slightly off the integer positions preserving the strict inclusions. Group the spanning pegs by how many turns they made before the cut within the interval. Each class has the required finer division. Orient each conflict toward the earlier starting span in one witnessing interval. The later start is strictly inside that earlier span since occurrence positions are distinct. Thus outdegree is at most $(r-j)N_{j+1}$, using the bound at the start of each span.
 
-Every induced subgraph has a vertex of degree at most twice that outdegree bound by averaging. Greedy coloring in reverse deletion order gives
+Every induced subgraph has a vertex of degree at most twice that outdegree bound by averaging. Each color class is independent, so its restriction meets case 1 and contains at most $M_j$ pegs. Greedy coloring in reverse deletion order gives
 
 $$
 N_j\le M_j\big(1+2(r-j)N_{j+1}\big).
