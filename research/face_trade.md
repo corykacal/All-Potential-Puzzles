@@ -54,6 +54,25 @@ For $k\ge1$ take the same pairs and one additional number $x$. Allow every parti
 
 The same parity argument proves equality of all observations. Every full choice except $F$ has a private ridge retaining a second choice. The only possible top cycle consists of $F$ with the cone on its boundary from $x$, present just on the even board. Indeed, each ridge $F-\{a_i\}$ forces its cone facet to have the same coefficient as $F$ after the private ridges are eliminated. The top Betti numbers are now one and zero.
 
+## Lean evidence and where the proof stops
+
+The following certificates use Lean 4.12 and its built-in library. The two main results are `GateTiming.lower` for the obstruction and `GateLink.separation` for the general family. Together they cover the combinatorial threshold and the top-cycle distinction in the specified finite model.
+
+| Claim | Lean certificate | What is checked |
+|---|---|---|
+| Minimum needed to change any face | [GateTiming](../proofs/GateTiming.lean) | If $n\le 2k+1$, even the support of the observed histograms identifies the family, assuming agreement on the empty face. |
+| Matching observations and a sharp witness | [GateParity](../proofs/GateParity.lean) | An explicit involution preserves every bin with fewer than $d$ watches. A particular bin separates at $d$. |
+| Complete shortest-order records | [GateThreshold](../proofs/GateThreshold.lean) | Constructs the full duplicate-free census, proves downward closure and applies the parity proof to the two shared fans. |
+| All dimensions $d\ge3$ | [GateBoundary](../proofs/GateBoundary.lean) | Computes the kernel over the field of two elements. The even board has only zero. The odd board also has exactly one nonzero chain. |
+| The two models use the same faces | [GateLink](../proofs/GateLink.lean) | Translates between lists of switches and paired labels in both directions, excludes larger faces and proves the joint separation statement for every $k\ge2$. |
+| Exceptional lower bound | [GateFour](../proofs/GateFour.lean) | Nine bins suffice to recover a four-number complex up to relabeling. |
+| Exceptional upper bound | [GateSmall](../proofs/GateSmall.lean) | Verifies the five-number examples, all 168 orders per board, equality of individual timing and different cycle spaces. |
+| Independent seven-switch instance | [GateCycles](../proofs/GateCycles.lean) | Checks the exact triple tables, boundary rows, absence of higher faces and unique nonbounding chain 125 + 123 + 345 + 134 + 235 + 145 on Odd. |
+
+Run `python -B lab/check_gate.py` from the repository root. Pass `--general` for the two general statements only, or `--lean PATH` for a specific Lean executable. The [checker](../lab/check_gate.py) combines the imported local modules in memory to avoid compiled files, then runs the individual small cases separately. Lean reports only the standard axioms of propositional extensionality, classical choice and quotient soundness for the general statements.
+
+The certificates work with masked permutations and explicit finite boundary operators. The interpretations as physical play, passage from the mod-two top kernel with no higher faces to a homotopy obstruction, and [transfer to continuous motion](face_path_space.md) are mathematical arguments in the papers. There is no end-to-end Lean proof about manufactured parts. The [prior-work analysis](face_trade_prior.md) explains why the general counting obstruction follows independently from classical trade theory.
+
 ## Reproduction and limits
 
 ~~~console
