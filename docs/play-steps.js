@@ -65,6 +65,13 @@
       case "ferry": return ferry(form,params);
       case "breakwater": return breakwater(params);
       case "toggles": return toggles(params.rule);
+      case "quilt": return [
+        "Keep the tray notch at the top. Put every tile notch on the top edge, left of center.",
+        params.sweeps==="Single"?"For one sweep, pick one whole row or one whole column.":
+          "One sweep covers a whole row, a whole column, two neighboring rows or two neighboring columns.",
+        "In rows, flip each tile top to bottom. In columns, hold its bottom-left and top-right corners and flip it over.",
+        "Return each tile to its own square. No flat spins. Match every notch in Win. Aim for "+result.difficulty.value+" sweeps."
+      ];
       case "loop": return [
         "Put a knob in each circle. Point each handle at its dot.",
         "Turn one knob a quarter turn.",

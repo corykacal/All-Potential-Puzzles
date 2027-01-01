@@ -31,6 +31,13 @@
     printFields:[["pitch","Tile spacing (mm)",28,34],["gap","Clearance per side (mm)",.30,.60,.05]],
     defaults:(level,size)=>({cols:3,sweeps:"Neighbors",target:automatic,pitch:[28,31,34][size],gap:.45}),
     limits:p=>({target:{values:lengths(p)}}),
+    nextSeed(p,current,fresh,level=1) {
+      const goal=design(p,level,current).goal;
+      let seed=fresh;
+      // Every available sweep count has at least six different targets.
+      while (design(p,level,seed).goal===goal) seed=(seed+1)%1000000;
+      return seed;
+    },
     design,name,action,solve:Q.solve,pose:M.pose,
     build(p,level,seed) {
       const layout=design(p,level,seed);

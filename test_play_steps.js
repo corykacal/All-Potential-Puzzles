@@ -53,6 +53,11 @@ assert.match(check("blocks"),/4 × 4 × 2.*straight line.*six faces/);
 assert.match(check("blocks",undefined,{assembly:"Custom box",width:5,depth:4,height:3,count:5}),/5 pieces.*5 × 4 × 3/);
 assert.match(check("dials"),/notches.*cap.*wide end up.*past every rim/);
 assert.match(check("comb"),/plain letters up.*at most four.*underlined letters/);
+for (const sweeps of ["Single","Neighbors"]) {
+  const text=check("quilt",undefined,{sweeps,cols:4});
+  assert.match(text,/tray notch.*top edge, left.*row.*column.*top to bottom.*bottom-left and top-right.*own square.*Win.*\d+ sweeps/);
+  assert.equal(text.includes("two neighboring rows or two neighboring columns"),sweeps==="Neighbors");
+}
 assert.match(check("loop"),/handle at its dot.*one knob a quarter turn.*straight at crossings.*undo.*two handles.*flags.*four.*dots/);
 const roll=check("roll");
 assert.match(roll,/one-dot.*1 on top.*Any side.*bridge.*roll back.*six-dot.*6 on top/);

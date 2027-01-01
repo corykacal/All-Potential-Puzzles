@@ -394,10 +394,17 @@ footer.wrap{margin:20px auto 8px;flex-wrap:wrap;font-size:13px;color:#304159}
   #families:has(> :nth-child(11)){grid-template-columns:repeat(8,minmax(0,1fr))}
   #families:has(> :nth-child(11)) button{grid-column:span 2}
   #families:has(> :nth-child(11):last-child) button:nth-child(9){grid-column:2/span 2}
+  #families:has(> :nth-child(13):last-child){grid-template-columns:repeat(10,minmax(0,1fr))}
+  #families:has(> :nth-child(13):last-child) button:nth-child(11){grid-column:3/span 2}
   #families strong{font-size:13px}
 }
 @media(min-width:601px) and (max-width:860px){
   #families:has(> :nth-child(7)) button{flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:6px 2px}
+}
+@media(max-width:420px){
+  #families:has(> :nth-child(13):last-child){grid-template-columns:repeat(12,minmax(0,1fr))}
+  #families:has(> :nth-child(13):last-child) button:nth-child(n){grid-column:span 3}
+  #families:has(> :nth-child(13):last-child) button:nth-child(n+5){grid-column:span 4}
 }
 @media(max-width:600px){
   :root{--pad:13px}

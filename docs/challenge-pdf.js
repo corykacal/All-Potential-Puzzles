@@ -122,9 +122,10 @@
     const settings=controls.filter(([key])=>!hidden.includes(key) && params[key]!==undefined)
       .map(([key,label])=>{
         if (key==="mode") return params[key];
+        if (family==="quilt" && key==="target" && params[key]==="By difficulty") return "";
         if (params.mode==="Moving dot") label=label.replace("flips","moves");
         return label+" "+(key==="maximum" && !params[key]?"any":params[key]);
-      }).join("   /   ");
+      }).filter(Boolean).join("   /   ");
     const ruleSet=family==="toggles";
     const score=r.difficulty;
     const id=params.rank?"Rank "+params.rank:ruleSet?params.rule:"Seed "+seed;
@@ -133,13 +134,17 @@
     const images=svgs.length===2 || ruleSet?[]:pictures(diagrams);
     const boards=svgs.length===2 || ruleSet || images.length===2;
     const posts=family==="breakwater" && form==="posts";
-    if ((posts || family==="tilt" || family==="loop" || (family==="roll" && r.layout.generated)) && svgs.length!==2)
+    if ((posts || family==="tilt" || family==="loop" || family==="quilt" || (family==="roll" && r.layout.generated)) && svgs.length!==2)
       throw Error(engine.title+" needs both Start and Win diagrams. Regenerate the challenge sheet.");
     if (family==="blackout" && svgs.length!==2) throw Error("Blackout needs the tray and sightline diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();
     if (family==="sliders" || family==="ferry") rules=rules.replaceAll("gold key","key");
     const steps=globalThis.playSteps?.(r)||[rules];
     const starts=[r.startText.replaceAll("gold key","key"),r.winText];
+    if (family==="quilt") {
+      starts[0]="All tile notches start at the top left.";
+      starts[1]="Check which notches end at the bottom right.";
+    }
     if (family==="tilt") {
       starts[0]=r.layout.generated?"One puck on each circle. Keep the V-notch at the top.":"Dots are pucks. Rings are targets.";
       starts[1]=r.layout.generated?"All four flags are hidden.":"All four pucks cover their rings.";
@@ -213,7 +218,8 @@
     if (challenge) top=paragraph(wrap(challenge,11,536),37,top+2,11);
     top=Math.ceil(top)+16;
 
-    const details=(score?["Easy","Medium","Hard","Expert"][level]+" preset   /   ":"")+
+    const preset=score && !(family==="quilt" && params.target!=="By difficulty");
+    const details=(preset?["Easy","Medium","Hard","Expert"][level]+" preset   /   ":"")+
       (settings||r.parts.length+" printable parts");
     const settingsLines=wrap(details,10,530);
     const bottom=698-Math.ceil(12.8*settingsLines.length);
@@ -266,7 +272,7 @@
             const nearTop=row?on:!on;
             out(rgb(ink),circle(x,base+h*(nearTop ? .19 : .79),8),"f");
           }
-        } else draw(svgs[i],out,text,center-size/2,y,size,posts,family!=="blackout");
+        } else draw(svgs[i],out,text,center-size/2,y,size,posts,family!=="blackout" && family!=="quilt");
         if (posts) {
           out(rgb(ink,true),2,"w",center-6,y-7,"m",center,y,"l",center+6,y-7,"l S");
         }

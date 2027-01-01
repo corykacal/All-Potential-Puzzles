@@ -44,7 +44,7 @@ function verifyOffsets(data) {
 async function check(family,form,overrides,level=1,legacy=false) {
   const r=PuzzleLab.generate(family,level,1,42,overrides,"none",form,legacy);
   if (family==="roll" || family==="tilt") assert.equal(!!r.layout.generated,!legacy);
-  if (["blackout","tilt","loop"].includes(family) || family==="roll" && !legacy) for (const key of ["path","walkthrough"])
+  if (["blackout","tilt","loop","quilt"].includes(family) || family==="roll" && !legacy) for (const key of ["path","walkthrough"])
     Object.defineProperty(r,key,{get(){throw Error(family+" example read the solution");}});
   const diagrams=diagramsFor(r);
   r.solution="Spoiler";
@@ -120,6 +120,46 @@ async function check(family,form,overrides,level=1,legacy=false) {
         expected.push([...center(state[k]),+(.4*p).toFixed(4)]);
       });
       assert.deepEqual(circles,expected);
+    }
+  } else if (family==="quilt") {
+    await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
+    assert.match(data,/Seed 42/);
+    const drawings=data.split("\nq ").slice(1).map(s=>s.split("\nQ\n")[0]);
+    assert.equal(drawings.length,2);
+    const {rows,cols,goal}=r.layout;
+    assert.ok(data.includes(r.difficulty.value+" sweeps"));
+    for (const [index,drawing] of drawings.entries()) {
+      assert.ok(drawing.includes(index?"(Column flip)":"(Row flip)"));
+      // Recover the notch in each printed outline without color or the
+      // original order of the tiles. Check both example flips separately.
+      const found=new Map(), examples=[];
+      let rim=false;
+      for (const [,path] of drawing.matchAll(/^((?:[\d.]+ [\d.]+ [ml]\n)+)h\nf/gm)) {
+        const points=path.trim().split("\n").map(s=>s.split(" ").slice(0,2).map(Number));
+        const xs=points.map(([x])=>x), ys=points.map(([,y])=>y);
+        const x=Math.min(...xs), y=Math.min(...ys);
+        const w=Math.max(...xs)-x, h=Math.max(...ys)-y;
+        if (points.length===3) {
+          assert.ok(y===0 && x+w/2===200 && h>0);
+          rim=true;
+          continue;
+        }
+        if (Math.abs(w-h)>.01) continue; // Arrow
+        const corners=points.map(([u,v])=>[Math.round(100*(u-x)/w)-50,Math.round(100*(v-y)/h)-50]);
+        const nick=corners.filter(([u,v])=>Math.abs(u)<50 && Math.abs(v)<50);
+        assert.equal(nick.length,1);
+        if (y>300) {examples.push(nick[0]);continue;}
+        const col=Math.round((x+w/2-200)/100+(cols-1)/2), row=Math.round((y+h/2-50)/100);
+        found.set(row*cols+col,nick[0]);
+      }
+      assert.ok(rim);
+      assert.equal(found.size,rows*cols);
+      for (let j=0;j<rows*cols;j++)
+        assert.deepEqual(found.get(j),index && (goal&(1<<j))?[25,30]:[-25,-30]);
+      assert.deepEqual(examples,[[-25,-30],index?[30,25]:[-25,30]]);
+      const axes=[...drawing.matchAll(/([\d.]+) ([\d.]+) m\n([\d.]+) ([\d.]+) l\nS/g)];
+      assert.ok(axes.length>1);
+      for (const [,x,y,u,v] of axes) assert.equal(y-v,index?u-x:0);
     }
   } else if (family==="loop") {
     await assert.rejects(challengePDF(r),/both Start and Win diagrams/);
@@ -294,6 +334,7 @@ function rollPoses() {
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
   jobs.push(["breakwater","posts",{mode:"Moving dot"}]);
   for (const [side,count] of [[5,3],[6,4],[8,5]]) jobs.push(["blackout",undefined,{side,count}]);
+  for (const cols of [3,4]) for (const sweeps of ["Single","Neighbors"]) jobs.push(["quilt",undefined,{cols,sweeps}]);
   for (const [family,form,params] of jobs)
     for (const level of [0,1,2,3]) await check(family,form,params,level);
   for (const family of ["roll","tilt"]) await check(family,undefined,{},1,true);

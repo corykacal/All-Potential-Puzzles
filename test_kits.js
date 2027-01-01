@@ -88,6 +88,7 @@ function check(family,form,count,options={}) {
         build({mode:"Moving dot"});
       }
       if (family==="toggles" && seed===979) build({rule:"Shell"});
+      if (family==="quilt" && seed===979) build({sweeps:"Single"});
     }
     assert.ok(challenges.size>1,name+" tested only one challenge");
   }
@@ -102,6 +103,8 @@ for (const kit of [undefined,"Bend","Beam"]) {
 }
 check("breakwater","posts",26);
 check("toggles",undefined,11);
+check("quilt",undefined,10);
+check("quilt",undefined,13,{cols:4});
 check("roll",undefined,2);
 check("tilt",undefined,5);
 // A change of route should replace just the board, even when labels are
