@@ -121,8 +121,7 @@
     controls($("printFields"),engine.printFields,state);
     const p=state.params;
     $("rangeNote").textContent=!state.options.minimum?"":
-
-      "Only verified move counts are shown for these settings.";
+      "Only verified move counts are shown. Narrow filters can give different levels the same score.";
     const fixed=p.profile==="Research 57" || p.board==="Turn the Tide" || p.assembly==="False Twin";
     $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && (p.rank>0 || state.options.rank?.length===1));
     $("levelLabel").hidden=$("level").hidden=fixed || family==="comb" || isTransfer() || p.assembly==="Custom box";
@@ -317,7 +316,7 @@
       p.pitch+" mm pitch",r.parts.length+" parts"].filter(Boolean).join(" · ");
     const shared=isTransfer() || r.reusable || form==="lid" ||
       (ferry && (form==="corners"?p.side===6 && p.count===20:p.kit!=="Generated"));
-    const challenge=isTransfer()?"One kit plays both rules. Change the sheet to switch rules.":
+    const challenge=isTransfer()?"One kit plays all three rules. Change the sheet to switch rules.":
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
       family==="comb"?"Reuse the tray. A new pattern needs all nine matching tiles.":
       family==="dials"?"New tracks need new discs. Keep the spindle and cap for the same stack.":
