@@ -45,6 +45,33 @@ def hardest(k, h):
     return tree(k, h, changes)
 
 
+def marked_ok(k, letters, colors):
+    """Peak criterion from just the path. colors includes the root.
+
+    Necessary and sufficient for h>=5, also for h=4 and k>=3 or h=3 and k>=4.
+    """
+    h = len(letters)
+    peak(k, h)
+    if (len(colors) != h+1 or any(type(a) is not int or not 0 <= a < k
+                                  for row in (letters, colors) for a in row)
+            or any(a == b for a, b in zip(letters, colors[1:]))):
+        raise ValueError("Need a root and one changed color at every positive prefix")
+    incoming = [-1, *letters]
+    # Longest common prefixes of the sequences of (letter, changed color)
+    # starting at i and j, using only the previous row.
+    suffixes = [0]*(h+1)
+    for j in reversed(range(1, h)):
+        for i in range(j):
+            if letters[i] == letters[j] and colors[i+1] == colors[j+1]:
+                suffixes[i] = 1 + suffixes[i+1]
+            else:
+                suffixes[i] = 0
+            if (suffixes[i] == h-j and colors[i] == colors[j]
+                    and incoming[i] != incoming[j]):
+                return False
+    return True
+
+
 def border_ok(bits, root):
     """Is every nonempty proper border preceded in the word by the root bit?"""
     if root not in (0, 1) or any(b not in (0, 1) for b in bits):

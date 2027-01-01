@@ -92,6 +92,24 @@ The first color permutation is unique since reversing it swaps marked with unmar
 
 At four presses the same path test finds 11 normalized maximizers but misses 32 others. There can be at most four positive marks since the loss is five, and normalization is still unique. The [finite search](../lab/test_slot_peak.py) checks every subset of at most four positive marks among 30 nodes at root 0. Sixteen maximizers have two marks and sixteen have four marks off a single path, in addition to the eleven paths. That gives 172 tables before normalization.
 
+## Every maximizer with more colors
+
+The same proof forces a single path whenever $H\ge5$, or $H=4,k\ge3$, or $H=3,k\ge4$. Indeed in the two additional ranges $B_H$ and every split bound strictly exceed $H+1$, so we can again assume $L\le H+1$ throughout.
+
+Let $e_i$ be the incoming letter at marked prefix $i$ and let $e_0$ be a blank. Choose a color $c_0$ for the root and a changed color $c_i\ne e_i$ on each positive marked prefix. All other nodes show their incoming letter. With the first decision normalized, the complete test for maximality is
+
+> For every $0\le i<j<H$, if marked prefixes $i,j$ have identical depth-$(H-j)$ signatures, then $e_i=e_j$.
+
+**Necessity.** For any $1\le s<H-j$, each color occurs at a plain unmarked prefix at depth $H-s\ge j+1\ge2$ outside the path. There is only one marked prefix at that level. All full-length continuations of these plain prefixes must survive. This forces the plain decision at each earlier step to delete the color.
+
+Take two off-path extensions of length $H-j$ starting from the marked prefixes $i,j$, leaving the path immediately. Both must survive. Both erase the extension by the preceding observation and the first decision. At step $H-j$ the second has no spare steps and must erase $e_j$. If the two signatures coincide the first must do so too, impossible when $i=0$ or $e_i\ne e_j$.
+
+**Sufficiency.** At a positive step erase the color on plain signatures. On any other signature use the incoming action if all marked occurrences agree, and a blank if they disagree. A marked prefix $j$ can wait through ambiguity. At step $H-j$ no longer prefix can have a signature of that depth, so the condition forces agreement. This leaves enough time for all the erasures by the same argument as in the binary case. At the root the action is always blank.
+
+**Search without building the tree.** Equality of the two signatures means $c_i=c_j$ and the next $H-j$ pairs of letter and changed color agree. Compute common prefix lengths of these tails by comparing their first pairs and reusing the answer one place to the right. The function `marked_ok` takes $O(H^2)$ comparisons and $O(H)$ memory, even though there are $B_{H+1}$ outputs. Any distinct normalization changes at least two letters, so at least $2B_H-H>H$ positive words become marked. Thus there is just one normalization.
+
+The tests compare all $6^4=1296$ ternary paths of length four with changed colors and normalized root 0 against the exact compiler. There are 1,146 winners, or $1146\cdot 3\cdot 3!=20628$ tables including every root and color permutation. For four colors at length three the corresponding counts are 1,668 of 1,728 and 160,128 tables.
+
 ## Evidence and limits
 
 ~~~python

@@ -47,6 +47,8 @@ class PeakTests(unittest.TestCase):
             for bits in product(range(2), repeat=h):
                 result = size(sp.exceptional(bits), h) == sp.peak(2, h)
                 self.assertEqual(result, sp.border_ok(bits, 0), bits)
+                colors = (0,) + tuple(1-a for a in bits)
+                self.assertEqual(result, sp.marked_ok(2, bits, colors), bits)
                 total += result
             self.assertEqual(total, expected)
 
@@ -63,6 +65,24 @@ class PeakTests(unittest.TestCase):
                             all((b-1)//2 == a for a, b in zip(v, v[1:])))
                     hist[d, path] += 1
         self.assertEqual(hist, {(2, False): 16, (4, False): 16, (4, True): 11})
+
+    def test_colored_paths(self):
+        for k, h in [(3, 4), (4, 3)]:
+            count = 0
+            for w in product(range(k), repeat=h):
+                for shifts in product(range(1, k), repeat=h):
+                    colors = (0,) + tuple((a+b) % k for a, b in zip(w, shifts))
+                    node = 0
+                    changes = {}
+                    for a, b in zip(w, colors[1:]):
+                        node = k*node+1+a
+                        changes[node] = b
+                    predicted = sp.marked_ok(k, w, colors)
+                    self.assertEqual(predicted, size(sp.tree(k, h, changes), h) == sp.peak(k, h))
+                    count += predicted
+            self.assertEqual(count, {3: 1146, 4: 1668}[k])
+        with self.assertRaises(ValueError):
+            sp.marked_ok(3, (0, 2), (0, 1, 2))
 
     def test_boundary(self):
         self.assertEqual(sp.peak(2, 100), 2**101-102)

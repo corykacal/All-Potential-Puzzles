@@ -332,6 +332,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Which equations can two loops realize at sparse lengths? | [Substitution theorem](power_relations.md) · [One repeated instruction](power_conjugates.md) |
 | How much memory do self-inverse commands need? | [Six slots and a coin](flip_colors.md) · [Compiler](../lab/flip_colors.py) |
 | Which color rules force the most reversible slots? | [Sharp bound and binary maximizers](slot_peak.md) · [Generator](../lab/slot_peak.py) |
+| Can a short path certify the most expensive device? | [All colors](slot_peak.md#every-maximizer-with-more-colors) · [Path checker](../lab/slot_peak.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
