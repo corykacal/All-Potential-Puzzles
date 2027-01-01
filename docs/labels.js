@@ -16,7 +16,8 @@
   function identify(result,recipe) {
     const {family,params,level,size,seed,mark}=recipe;
     if (mark==="none") return;
-    const title=PuzzleLab.engines[family].title.toUpperCase();
+    const title=params.assembly==="False Twin"?"FALSE TWIN":params.board==="Turn the Tide"?"TURN THE TIDE":
+      PuzzleLab.engines[family].title.toUpperCase();
     const parts=result.parts;
     let index=0;
     if (family==="dials") {
@@ -31,10 +32,12 @@
     if (family==="blocks") {
       // A fitted, separate stand keeps the four copies identical and avoids
       // marking their orientations. Assemble in free space before seating.
-      const inside=4*params.pitch+.8, wall=Math.max(2.6,(66-inside)/2);
-      const stand=G.tray(inside,inside,2.6,1.6,wall);
+      const [nx,ny,nz]=result.layout.box||[4,4,2];
+      const insideX=nx*params.pitch+.8, insideY=ny*params.pitch+.8;
+      const wall=Math.max(2.6,(66-Math.min(insideX,insideY))/2);
+      const stand=G.tray(insideX,insideY,2.6,1.6,wall);
       index=parts.length;
-      parts.push(G.part("Display stand",stand,PuzzleLab.dark,[0,0,-params.pitch+params.gap/2-.5]));
+      parts.push(G.part("Display stand",stand,PuzzleLab.dark,[0,0,-nz*params.pitch/2+params.gap/2-.5]));
       result.print+=" Assemble the block away from the display stand, then set it in the recess.";
     }
     const target=parts[index], [w,h]=target.size;
