@@ -127,6 +127,7 @@ Start with [Offset](half_detent.md) to see how crossing constraints interact. Th
 | Does the signed decoder work at the claimed dimension? | [One test fixture](orbit_prior.md#construct-and-check-the-114-slider-geometry) produces a 114-dimensional simplex with 115 vertices. The first saving is 5/25769803776. | [Barycentric replay](../lab/test_signed_orbit.py) <!-- claims orbit_small --> |
 | Can a single trial separate a whole interval of budgets? | [One word suffices](orbit_formal.md) under the repetition and dominance laws. | [Lean](../proofs/OrbitTransfer.lean) <!-- claims orbit_transfer --> |
 | Can a forced alternation still simulate a computer? | [Two congruent polytopes](two_passages.md) encode counter-machine halting. | [Even blocks](two_passages.md#even-blocks-between-two-resets) <!-- claims two_passages folded_orbit --> |
+| Can repeating a pattern attain the worst price gap? | [Even a rational optimum](rate_prior.md) can require aperiodic choices. | [Tests](../lab/test_rate_prior.py) <!-- claims rate_prior rate_shape --> |
 
 ## What can we make with changing budgets?
 
