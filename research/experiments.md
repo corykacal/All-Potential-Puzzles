@@ -257,6 +257,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What makes the same loop contract after three laps or four? | [Two switches](third_row.md#one-loop-with-four-different-orders) give infinite order, three, four and one. | [Group checks](../lab/test_third_row.py) <!-- claims turn_orders turn_cost --> |
 | Which parts of the short-word reduction are formal? | [A positive compiler and the two-coordinate witness](loop_panel.md#a-length-threshold-for-one-setting) preserve exact solvability. | [Lean](../proofs/ShortWords.lean) <!-- claims loop_short_lean --> |
 | Can local degree relations determine a circuit? | [Signed incidence](third_row.md#the-few-exceptional-edges) eliminates leaves and propagates relations along a circuit. | [Lean](../proofs/TorsionVertex.lean) <!-- claims torsion_vertex --> |
+| How many readings realize arbitrary finite presentations? | [Two stations and a ring](group_axes.md) reduce the commutator to 48 stages and 16 marked legs. | [Tests](../lab/test_group_axes.py) <!-- claims group_axes group_roles --> |
 
 ## What can we make with changing budgets?
 

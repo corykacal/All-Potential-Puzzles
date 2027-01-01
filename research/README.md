@@ -284,6 +284,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | How many switches must keep every product at order two? | [Coloring law and decision boundary](loop_panel.md) · [Compiler](../lab/loop_panel.py) |
 | Which short equations are decidable? | [Identities and commutators](loop_panel.md#a-length-threshold-for-one-setting) · [Lean](../proofs/ShortWords.lean) |
 | Why do exceptional edge relations propagate? | [Sparse circuits](third_row.md#the-few-exceptional-edges) · [Lean](../proofs/TorsionVertex.lean) |
+| Can every finite presentation use fewer readings? | [Nine readings](group_axes.md) · [Constructor](../lab/group_axes.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
