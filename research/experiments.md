@@ -193,6 +193,7 @@ The [comparison](universal.md#one-solution-record-in-two-physical-models) explai
 | What if a pad can have three or four exits? | [Shared bends with four or five tilts and optimal volume](tilt_degree.md) | [Tests](../lab/test_tilt_degree.py) <!-- claims tilt_degree --> |
 | Can a finite sphere really turn at the stops of the lattice maze? | [A solid geometry theorem with nominal CAD source](tilt_solid.md) | [CAD description tests](../lab/test_tilt_solid.py) <!-- claims tilt_solid --> |
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) | [Tests](../lab/test_tilt_turn.py) <!-- claims tilt_turn --> |
+| Can a maze tolerate rough walls? | [Timed readings and the limits of waiting for rest](tilt_tolerance.md) | [Tests](../lab/test_tilt_tolerance.py) <!-- claims tilt_tolerance tilt_rest --> |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) | [Independent checks](../lab/test_tilt_beacon.py) <!-- claims tilt_beacon --> |
 | How much do any number of skipped commands cost on Blind Beacon? | [A sharp formula from two forced cuts](beacon_rate.md) | [Tests](../lab/test_beacon_rate.py) <!-- claims beacon_rate --> |
 | Can Lean check the maze and every skip budget? | [An exact certificate](beacon_rate.md#checks-and-limits) | [Lean](../proofs/BeaconRate.lean) <!-- claims beacon_lean --> |

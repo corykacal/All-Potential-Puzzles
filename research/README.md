@@ -252,6 +252,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What if a pad can have three or four exits? | [Shared bends with four or five tilts and optimal volume](tilt_degree.md) |
 | Can a finite sphere really turn at the stops of the lattice maze? | [A solid geometry theorem with nominal CAD source](tilt_solid.md) |
 | Can we turn continuously between tilt commands? | [A uniform error bound and a slow reversal that fails](tilt_turn.md) |
+| Can a maze tolerate rough walls? | [Timed readings and the limits of waiting for rest](tilt_tolerance.md) |
 | Can one program solve a maze from every hidden start? | [Blind Beacon with four vertically supported plates](tilt_beacon.md) |
 | How much do any number of skipped commands cost on Blind Beacon? | [A sharp formula from two forced cuts](beacon_rate.md) |
 | How much does the next omission cost on a staircase? | [A computable eventual length law and a family with an arbitrarily late change](tilt_chain.md) |
