@@ -1728,11 +1728,379 @@ end Control
 
 end FineSpace
 
+/-! ## 7. A machine whose play space reads into the fine space -/
+
+section Machines
+
+variable {V C I P M : Type}
+
+/-- The points of the fine space that really occur. -/
+inductive Real (K : Rules V C I) : Pt V I → Prop
+  | state (x : V) : Real K (.state x)
+  | ring {i : I} {v : V} {j h : Nat} : K.cell i v → j < (K.word i).length →
+      h < K.height i → Real K (.ring i v j (h + 1))
+  | apex {i : I} {v : V} : K.cell i v → Real K (.apex i v)
+
+theorem At.real {K : Rules V C I} {i : I} {v : V} {j h : Nat} {p : Pt V I}
+    (hc : K.cell i v) (hj : j < (K.word i).length) (hh : h ≤ K.height i)
+    (a : At K i v j h p) : Real K p := by
+  cases a with
+  | rim => exact .state _
+  | ring h => exact .ring hc hj (by omega)
+
+theorem FineGo.real {K : Rules V C I} {s : Move V C I} {p q : Pt V I}
+    (hs : FineGo K s p q) : Real K p := by
+  cases hs with
+  | edge => exact .state _
+  | edgeBack => exact .state _
+  | up hc hj hh hp _ => exact hp.real hc hj (by omega)
+  | down hc hj hh _ hq => exact hq.real hc hj (by omega)
+  | turn hc hj hh _ => exact .ring hc hj hh
+  | unturn hc hj hh hk => subst hk; exact .ring hc (next_lt hj) hh
+  | @rise i v j h hc hj hh =>
+    have := K.height_pos i
+    obtain ⟨k, rfl⟩ : ∃ k, h = k + 1 := ⟨h - 1, by omega⟩
+    exact .ring hc hj (by omega)
+  | fall hc => exact .apex hc
+
+theorem FineFill.real {K : Rules V C I} {d : List (Move V C I)} {p : Pt V I}
+    (hd : FineFill K p d) : Real K p := by
+  cases hd with
+  | low => exact .state _
+  | high hc hj hh => exact .ring hc hj (by omega)
+  | @cap i v j hc hj =>
+    have := K.height_pos i
+    obtain ⟨k, hk⟩ : ∃ k, K.height i = k + 1 := ⟨K.height i - 1, by omega⟩
+    rw [hk]
+    exact .ring hc hj (by omega)
+
+/-- A machine over the rules `K`. `P` is its set of poses and `M` is its set of moves.
+
+* `body` says which moves lead from which pose to which pose. Each move has a reverse.
+  It also names the loops of moves that are filled in.
+* `spot p` is the point of the fine space where the pose `p` is read. `read m` is the
+  fine step that the move `m` performs, or `none` if the move is not noticed. Undoing a
+  move undoes its reading.
+* `seat x` is a chosen pose over the point `x`. For every fine step there is a play
+  `lift s` between the two seats that reads as exactly this step.
+* `home p` is a play from the pose `p` to the seat over the same point. It is not
+  noticed.
+
+Nothing else is asked. The machine may have many poses over one point. -/
+structure Machine (K : Rules V C I) (P M : Type) where
+  body : Space P M
+  spot : P → Pt V I
+  read : M → Option (Move V C I)
+  read_move : ∀ {m p q s}, body.go m p q → read m = some s → FineGo K s (spot p) (spot q)
+  read_stay : ∀ {m p q}, body.go m p q → read m = none → spot p = spot q
+  read_back : ∀ {m p q}, body.go m p q → read (body.inv m) = (read m).map Move.inv
+  seat : Pt V I → P
+  seat_spot : ∀ {x}, Real K x → spot (seat x) = x
+  lift : Move V C I → List M
+  lift_walk : ∀ {s x y}, FineGo K s x y → Walk body.go (seat x) (lift s) (seat y)
+  lift_read : ∀ {s x y}, FineGo K s x y → (lift s).filterMap read = [s]
+  home : P → List M
+  home_walk : ∀ p, Walk body.go p (home p) (seat (spot p))
+  home_read : ∀ p, (home p).filterMap read = []
+
+namespace Machine
+
+variable {K : Rules V C I} (T : Machine K P M) {p q : P} {v w : V}
+
+/-- The fine walk that a play performs. -/
+def reading (γ : List M) : List (Move V C I) := γ.filterMap T.read
+
+/-- The word of a play. -/
+def word (γ : List M) : List (Letter C) := decode K (T.reading γ)
+
+/-- The price of a play is the price of its reading. Moves that are not noticed are
+free. -/
+def price (γ : List M) : Nat := K.price (T.reading γ)
+
+/-- The play between seats that performs a fine walk. -/
+def carry : List (Move V C I) → List M
+  | [] => []
+  | s :: g => T.lift s ++ carry g
+
+theorem reading_append (γ δ : List M) :
+    T.reading (γ ++ δ) = T.reading γ ++ T.reading δ := by
+  simp [reading, List.filterMap_append]
+
+theorem reading_cons (m : M) (γ : List M) :
+    T.reading (m :: γ) = (T.read m).toList ++ T.reading γ := by
+  cases h : T.read m with
+  | none => rw [reading, List.filterMap_cons_none h]; rfl
+  | some s => rw [reading, List.filterMap_cons_some h]; rfl
+
+theorem carry_append (g h : List (Move V C I)) :
+    T.carry (g ++ h) = T.carry g ++ T.carry h := by
+  induction g with
+  | nil => rfl
+  | cons s g ih => simp [carry, ih]
+
+theorem step_walk {m : M} (h : T.body.go m p q) :
+    Walk K.fine.go (T.spot p) (T.read m).toList (T.spot q) := by
+  cases e : T.read m with
+  | none => rw [T.read_stay h e]; exact .nil _
+  | some s => exact .one (T.read_move h e)
+
+/-- A play from one pose to another reads as a fine walk between their points. -/
+theorem reading_walk {γ : List M} (h : Walk T.body.go p γ q) :
+    Walk K.fine.go (T.spot p) (T.reading γ) (T.spot q) := by
+  induction h with
+  | nil => exact .nil _
+  | cons hm _ ih => rw [reading_cons]; exact (T.step_walk hm).append ih
+
+/-- A play run backwards reads as the fine walk run backwards. -/
+theorem reading_rev {γ : List M} (h : Walk T.body.go p γ q) :
+    T.reading (rev T.body.inv γ) = rev Move.inv (T.reading γ) := by
+  induction h with
+  | nil => rfl
+  | @cons m p q t γ hm _ ih =>
+    rw [rev_cons, reading_append, ih, reading_cons, reading_cons, T.read_back hm, rev_append]
+    cases T.read m <;> rfl
+
+theorem carry_walk {x y : Pt V I} {g : List (Move V C I)} (h : Walk K.fine.go x g y) :
+    Walk T.body.go (T.seat x) (T.carry g) (T.seat y) := by
+  induction h with
+  | nil => exact .nil _
+  | cons hs _ ih => exact (T.lift_walk hs).append ih
+
+theorem reading_carry {x y : Pt V I} {g : List (Move V C I)} (h : Walk K.fine.go x g y) :
+    T.reading (T.carry g) = g := by
+  induction h with
+  | nil => rfl
+  | @cons s _ _ _ g hs _ ih =>
+    show T.reading (T.lift s ++ T.carry g) = _
+    rw [reading_append, ih]
+    show (T.lift s).filterMap T.read ++ _ = _
+    rw [T.lift_read hs]
+    rfl
+
+/-- From every pose to every pose, each fine walk between their points is performed by
+a play that reads as exactly this fine walk. -/
+theorem exists_play {g : List (Move V C I)} (h : Walk K.fine.go (T.spot p) g (T.spot q)) :
+    ∃ γ, Walk T.body.go p γ q ∧ T.reading γ = g := by
+  refine ⟨T.home p ++ (T.carry g ++ rev T.body.inv (T.home q)),
+    (T.home_walk p).append ((T.carry_walk h).append (T.home_walk q).back), ?_⟩
+  have h1 : T.reading (T.home p) = [] := T.home_read p
+  have h2 : T.reading (T.home q) = [] := T.home_read q
+  rw [reading_append, reading_append, T.reading_carry h, T.reading_rev (T.home_walk q), h1, h2]
+  simp
+
+/-- (a) and (b) for plays. Let a play lead from any pose over the state `v` to any pose
+over the state `w`. Its word is legal from `v` to `w` and lies in the class of its
+reading. If the cells are high enough, the word is not longer than the price. -/
+theorem play_word (hp : T.spot p = .state v) (hq : T.spot q = .state w) {γ : List M}
+    (h : Walk T.body.go p γ q) :
+    Legal K v (T.word γ) w ∧ FineSame K v (T.reading γ) (play K v (T.word γ)) ∧
+      (K.Tall → (T.word γ).length ≤ T.price γ) := by
+  have h1 := T.reading_walk h
+  rw [hp, hq] at h1
+  exact ⟨decode_legal h1, decode_same h1, fun hT => decode_price hT h1⟩
+
+/-- (c) for plays. Every legal word from `v` to `w` is played between any two poses over
+`v` and `w`, for a price that is exactly the length of the word. -/
+theorem word_play (hp : T.spot p = .state v) (hq : T.spot q = .state w)
+    {α : List (Letter C)} (h : Legal K v α w) :
+    ∃ γ, Walk T.body.go p γ q ∧ T.reading γ = play K v α ∧ T.price γ = α.length ∧
+      T.word γ = α := by
+  obtain ⟨h1, h2, h3⟩ := play_exact h
+  have h4 : Walk K.fine.go (T.spot p) (play K v α) (T.spot q) := by rw [hp, hq]; exact h1
+  obtain ⟨γ, h5, h6⟩ := T.exists_play h4
+  exact ⟨γ, h5, h6, by rw [price, h6, h2], by rw [word, h6, h3]⟩
+
+/-- (d) for plays, where two plays count as alike when their readings are deformable in
+the fine space. Two plays are alike exactly when their words are equivalent. -/
+theorem alike_iff (hp : T.spot p = .state v) (hq : T.spot q = .state w) {γ δ : List M}
+    (hγ : Walk T.body.go p γ q) (hδ : Walk T.body.go p δ q) :
+    FineSame K v (T.reading γ) (T.reading δ) ↔ Same K v (T.word γ) (T.word δ) := by
+  have h1 := T.reading_walk hγ
+  have h2 := T.reading_walk hδ
+  rw [hp, hq] at h1 h2
+  exact decode_same_iff h1 h2
+
+/-- (d) for plays. The least price of a play that is alike to `γ` is attained, and it is
+the least length of a word that is equivalent to the word of `γ`. -/
+theorem alike_price (hT : K.Tall) (hp : T.spot p = .state v) (hq : T.spot q = .state w)
+    {γ : List M} (hγ : Walk T.body.go p γ q) :
+    ∃ n, Least (fun k => ∃ δ, Walk T.body.go p δ q ∧
+          FineSame K v (T.reading γ) (T.reading δ) ∧ T.price δ = k) n ∧
+      Least (fun k => ∃ β, Legal K v β w ∧ Same K v (T.word γ) β ∧ β.length = k) n := by
+  have h1 := T.reading_walk hγ
+  rw [hp, hq] at h1
+  obtain ⟨n, ⟨⟨g, h2, h3, h4⟩, h5⟩, h6⟩ := class_price hT h1
+  refine ⟨n, ⟨?_, ?_⟩, h6⟩
+  · have h7 : Walk K.fine.go (T.spot p) g (T.spot q) := by rw [hp, hq]; exact h2
+    obtain ⟨δ, h8, h9⟩ := T.exists_play h7
+    exact ⟨δ, h8, by rw [h9]; exact h3, by rw [price, h9]; exact h4⟩
+  · rintro k ⟨δ, h7, h8, h9⟩
+    have h10 := T.reading_walk h7
+    rw [hp, hq] at h10
+    exact h5 k ⟨_, h10, h8, h9⟩
+
+/-- (e) for plays. The word and the price of a play can be computed from its label
+reading alone. Two plays with the same label reading, even between poses over other
+states, have the same word and the same price, and the word is right for both. -/
+theorem play_controller {p' q' : P} {v' w' : V}
+    (hp : T.spot p = .state v) (hq : T.spot q = .state w)
+    (hp' : T.spot p' = .state v') (hq' : T.spot q' = .state w') {γ δ : List M}
+    (hγ : Walk T.body.go p γ q) (hδ : Walk T.body.go p' δ q')
+    (e : label (T.reading γ) = label (T.reading δ)) :
+    T.word γ = decode K.control (label (T.reading γ)) ∧
+      T.price γ = K.control.price (label (T.reading γ)) ∧
+      T.word γ = T.word δ ∧ T.price γ = T.price δ ∧
+      Legal K v (T.word γ) w ∧ Legal K v' (T.word γ) w' := by
+  have h1 := T.reading_walk hγ
+  have h2 := T.reading_walk hδ
+  rw [hp, hq] at h1
+  rw [hp', hq'] at h2
+  obtain ⟨h3, h4, h5, h6⟩ := same_label h1 h2 e
+  exact ⟨(decode_label K _).symm, (price_label K _).symm, h3, h4, h5, h6⟩
+
+/-- The extra facts that are needed to compare the classes of plays in `P` itself.
+
+* A filled loop of the machine reads as a loop that can be shrunk to nothing.
+* A filled loop of the fine space is carried to a loop of the machine that can be shrunk
+  to nothing, and so is a fine step followed by its reverse.
+* The square of the unnoticed motion: to make a move and then go home is the same, up to
+  deformation, as to go home first and then perform the reading of the move. -/
+structure Fibred : Prop where
+  fill_read : ∀ {p d}, T.body.fill p d → Deform K.fine (T.spot p) (T.reading d) []
+  fill_carry : ∀ {x d}, FineFill K x d → Deform T.body (T.seat x) (T.carry d) []
+  pair_carry : ∀ {s x y}, FineGo K s x y →
+    Deform T.body (T.seat x) (T.lift s ++ T.lift s.inv) []
+  square : ∀ {m p q}, T.body.go m p q →
+    Deform T.body p (m :: T.home q) (T.home p ++ T.carry (T.read m).toList)
+
+variable {T}
+
+theorem Fibred.reading_deform (F : T.Fibred) {γ δ : List M} (e : Deform T.body p γ δ) :
+    Deform K.fine (T.spot p) (T.reading γ) (T.reading δ) := by
+  induction e with
+  | near n =>
+    cases n with
+    | @pair a m q t b ha hm =>
+      have h1 : Deform K.fine (T.spot q) ((T.read m).toList ++
+          ((T.read (T.body.inv m)).toList ++ T.reading b)) (T.reading b) := by
+        rw [T.read_back hm]
+        cases e : T.read m with
+        | none => exact .refl _
+        | some s => exact Deform.pair (X := K.fine) (T.read_move hm e) _
+      simp only [reading_append, reading_cons]
+      exact (Deform.left (X := K.fine) (T.reading_walk ha) h1).symm
+    | @fill a d q b ha hd =>
+      simp only [reading_append]
+      exact (Deform.left (X := K.fine) (T.reading_walk ha) ((F.fill_read hd).right _)).symm
+  | refl => exact .refl _
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+theorem Fibred.carry_deform (F : T.Fibred) {x : Pt V I} {g h : List (Move V C I)}
+    (e : Deform K.fine x g h) : Deform T.body (T.seat x) (T.carry g) (T.carry h) := by
+  induction e with
+  | near n =>
+    cases n with
+    | @pair a s q t b ha hs =>
+      rw [carry_append, carry_append]
+      show Deform T.body _ _ (T.carry a ++ (T.lift s ++ (T.lift s.inv ++ T.carry b)))
+      rw [← List.append_assoc (T.lift s)]
+      exact (Deform.left (T.carry_walk ha) ((F.pair_carry hs).right _)).symm
+    | @fill a d q b ha hd =>
+      rw [carry_append, carry_append, carry_append]
+      exact (Deform.left (T.carry_walk ha) ((F.fill_carry hd).right _)).symm
+  | refl => exact .refl _
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+
+/-- Every play, followed by the way home, can be deformed so that it goes home first and
+then performs its reading between seats. -/
+theorem Fibred.push_home (F : T.Fibred) {γ : List M} (h : Walk T.body.go p γ q) :
+    Deform T.body p (γ ++ T.home q) (T.home p ++ T.carry (T.reading γ)) := by
+  induction h with
+  | nil => simp [reading, carry]; exact .refl _
+  | @cons m p q t γ hm _ ih =>
+    have h1 := Deform.step hm ih
+    have h2 := (F.square hm).right (T.carry (T.reading γ))
+    rw [reading_cons, carry_append]
+    simp only [List.cons_append, List.append_assoc] at h2 ⊢
+    exact h1.trans h2
+
+/-- Two plays with the same ends can be deformed into each other in the machine exactly
+when their readings can be deformed into each other in the fine space. -/
+theorem Fibred.play_iff (F : T.Fibred) {γ δ : List M} (hγ : Walk T.body.go p γ q)
+    (hδ : Walk T.body.go p δ q) :
+    Deform T.body p γ δ ↔ Deform K.fine (T.spot p) (T.reading γ) (T.reading δ) := by
+  refine ⟨F.reading_deform, fun e => ?_⟩
+  refine Deform.cancel_right (T.home_walk q) hγ hδ ?_
+  exact (F.push_home hγ).trans
+    ((Deform.left (T.home_walk p) (F.carry_deform e)).trans (F.push_home hδ).symm)
+
+/-- The extra facts are not only enough. They are exactly what is needed. They hold if
+and only if, for plays with the same ends, deformation in the machine is the same as
+deformation of the readings. -/
+theorem fibred_iff : T.Fibred ↔ ∀ {p q : P} {γ δ : List M}, Walk T.body.go p γ q →
+    Walk T.body.go p δ q →
+    (Deform T.body p γ δ ↔ Deform K.fine (T.spot p) (T.reading γ) (T.reading δ)) := by
+  refine ⟨fun F => F.play_iff, fun H => ⟨?_, ?_, ?_, ?_⟩⟩
+  · intro p d hd
+    exact (H (T.body.closed hd) (.nil p)).1 (Deform.filled hd)
+  · intro x d hd
+    have h1 := K.fine.closed hd
+    refine (H (T.carry_walk h1) (.nil _)).2 ?_
+    rw [T.seat_spot hd.real, T.reading_carry h1]
+    exact Deform.filled (X := K.fine) hd
+  · intro s x y hs
+    have h1 := T.lift_walk hs
+    have h2 : Walk T.body.go (T.seat y) (T.lift s.inv) (T.seat x) :=
+      T.lift_walk (K.fine.back hs)
+    refine (H (h1.append h2) (.nil _)).2 ?_
+    have e1 : T.reading (T.lift s) = [s] := T.lift_read hs
+    have e2 : T.reading (T.lift s.inv) = [s.inv] := T.lift_read (K.fine.back hs)
+    rw [T.seat_spot hs.real, reading_append, e1, e2]
+    exact Deform.pair (X := K.fine) hs []
+  · intro m p q hm
+    have h1 : Walk T.body.go p (m :: T.home q) (T.seat (T.spot q)) := .cons hm (T.home_walk q)
+    have h2 := (T.home_walk p).append (T.carry_walk (T.step_walk hm))
+    refine (H h1 h2).2 ?_
+    have e1 : T.reading (T.home q) = [] := T.home_read q
+    have e2 : T.reading (T.home p) = [] := T.home_read p
+    rw [reading_cons, reading_append, T.reading_carry (T.step_walk hm), e1, e2]
+    simp; exact .refl _
+
+/-- (d) for the classes of the machine itself. Two plays between the same two poses over
+states can be deformed into each other exactly when their words are equivalent. -/
+theorem Fibred.class_iff (F : T.Fibred) (hp : T.spot p = .state v) (hq : T.spot q = .state w)
+    {γ δ : List M} (hγ : Walk T.body.go p γ q) (hδ : Walk T.body.go p δ q) :
+    Deform T.body p γ δ ↔ Same K v (T.word γ) (T.word δ) := by
+  rw [F.play_iff hγ hδ, hp]
+  exact T.alike_iff hp hq hγ hδ
+
+/-- (d) for the classes of the machine itself. In the class of every play the least price
+is attained, and it is the least length of a word in the class of its word. -/
+theorem Fibred.class_price (F : T.Fibred) (hT : K.Tall) (hp : T.spot p = .state v)
+    (hq : T.spot q = .state w) {γ : List M} (hγ : Walk T.body.go p γ q) :
+    ∃ n, Least (fun k => ∃ δ, Walk T.body.go p δ q ∧ Deform T.body p γ δ ∧
+          T.price δ = k) n ∧
+      Least (fun k => ∃ β, Legal K v β w ∧ Same K v (T.word γ) β ∧ β.length = k) n := by
+  obtain ⟨n, ⟨⟨δ, h1, h2, h3⟩, h4⟩, h5⟩ := T.alike_price hT hp hq hγ
+  refine ⟨n, ⟨⟨δ, h1, (F.play_iff hγ h1).2 (by rw [hp]; exact h2), h3⟩, ?_⟩, h5⟩
+  rintro k ⟨δ', h6, h7, h8⟩
+  exact h4 k ⟨δ', h6, by have := F.reading_deform h7; rwa [hp] at this, h8⟩
+
+end Machine
+
+end Machines
+
 /-
 PLAN
-(Parts a to e are proved above for the fine space.)
-7. The machine layer.
+(Parts a to e and the machine layer are proved above.)
 8. Examples and sharpness.
+   * A square with two commuting commands.
+   * A machine with a hidden switch over every set of rules. It has all the laws,
+     also the extra ones.
+   * A machine with a hidden loose loop. It has the basic laws but not the extra ones.
+   * The height condition is exact: a closed line of m states with one filled cell.
 -/
 
 end ClassPrice
