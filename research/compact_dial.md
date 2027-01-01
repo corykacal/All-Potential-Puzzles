@@ -22,7 +22,7 @@ Let $m=n+1$ with primary inputs $(t,x)$. Number the closed dyadic subcubes of $I
 
 Allow $(t(b),x)$ if at each resolution at least one cube containing $x$ has bit one. At each fixed resolution this is a finite union of products of closed sets, so the whole relation is compact. Given a compact set $X$, put a one exactly on cubes meeting $X$. All of $X$ is allowed. Every allowed $x$ is within $2^{-l}$ in sup norm of $X$ at every resolution $l$, so belongs to $X$. All zeros give the empty set.
 
-Build the compiler once for this relation. Pinning $t$ means retaining only configurations with that setting throughout a play. The player still controls $x$. No code bits are mechanical state variables. Thus for example a universal scalar-output mechanism uses at most twenty moving bodies in this count. This simple version has disconnected settings. The parameter cannot move between two Cantor addresses along a continuous path. The [sweep theorem](dial_sweep.md) connects the settings while proving an unavoidable travel penalty.
+Build the compiler once for this relation. Pinning $t$ means retaining only configurations with that setting throughout a play. The player still controls $x$. No code bits are mechanical state variables. Thus for example a universal scalar-output mechanism uses at most twenty moving bodies in this count. This simple version has disconnected settings. The parameter cannot move between two Cantor addresses along a continuous path. The [sweep theorem](dial_sweep.md) connects the settings while proving an unavoidable travel penalty. The [smooth version](smooth_dial.md) confines the fine detail to one stationary face and identifies a sharp threshold on derivative growth.
 
 ## Why finite algebraic surfaces cannot do this
 

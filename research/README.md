@@ -241,6 +241,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What makes three dimensions sufficient for all straight track drawings? | [Sharp dimension threshold](track_dimension.md) |
 | Can connected solids compute a continuous circuit exactly? | [Paired contact profiles](profile_gate.md) |
 | What can one real setting and arbitrary continuous profiles represent? | [All compact input sets](compact_dial.md) |
+| Which smooth surfaces are universal? | [Sharp derivative threshold and clearance cost](smooth_dial.md) |
 | Can one dial sweep reach each seat from a common home? | [Sections and infinite variation](dial_sweep.md) |
 | What does one-dimensional motion rule out? | [Sharp torus bound and a two-cube sphere](guide_limit.md) |
 | How much memory can spare reversible paths save? | [Reset costs](branch_slots.md) · [Compiler](../lab/branch_slots.py) |
