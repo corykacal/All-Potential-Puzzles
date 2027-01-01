@@ -62,6 +62,12 @@ Use $Z^{k+1}(XY)^{r+k}Z^{k+1}$ or $(ZXY)^{r+k}Z$. In each case shift the alterna
 
 For a lower bound write the counts of X, Y, Z as $r+k+x,r+k+y,2+k+z$. The excesses are nonnegative since one may erase any $k$ copies of a single symbol. If $z\ge k$ we are done. Otherwise compare columns 0 and $j=1+z$. The closing Z in column zero has rank at most $2+z$, since it has $k$ later copies. The opening Z in column $j$ has rank at least $1+j=2+z$. Thus the last X in column zero precedes the first X in column $j$. The former has rank at least $r$, the latter at most $1+j+x$ because it needs $r-1$ further X roles and $k-j$ further shifts. Therefore $x+z\ge r-1$ as required.
 
+### Formal certificate
+
+[StairUpper](../proofs/StairUpper.lean) and [StairLower](../proofs/StairLower.lean) prove both attainment and optimality for every positive integer $r$ and every nonnegative $k$. The Lean statement uses natural number commands, with 0 for Z, 1 for X, 2 for Y and any other numbers ignored. A win requires the pattern as a subsequence of every surviving list after at most $k$ deletions. The lower proof avoids the general grid criterion.
+
+Cut just before the Z having exactly $k$ later Zs. Erasing those later Zs forces at least $r$ Xs before the cut. Suppose there are $p$ Zs strictly before this chosen Z. If $p>k$, the Z count already gives the extra $k$ beyond the basic three letter quotas. Otherwise erase those $p$ earlier Zs and spend the remaining $k-p$ omissions on Xs after the cut. That suffix must supply at least $r+k-p$ Xs. Together these X and Z bills and the Y quota prove the bound. The formalization excludes the conversion from a word to a physical track and the general asymptotic theorem.
+
 ## A lower bound for arbitrary tilt boards
 
 For a single bead with a fixed goal cell, arbitrary hidden start set and ordinary optimum $L_0\ge2$, even a branching maze requires $L_k\ge L_0+2k$. Suppose a shorter program exists. Keep its first $L_0-2$ commands. Some remaining possible cell differs from the goal in at least one coordinate. The suffix must contain at least $k+1$ copies of the signed tilt toward the goal on that axis, or deleting all of them blocks that start. At most $k$ other instructions remain in the suffix. Delete them instead. Repeating a settled command has the effect of just one tilt, contradicting $L_0$. An alternating XY chain attains this bound because its periodic extension adds just $2k$ commands.

@@ -13,6 +13,12 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'StairUpper': ('blocks_length', 'blocks_last', 'intact', 'extra', 'join', 'weaken',
+                   'terminal', 'blocks_sub', 'separated', 'interleaved', 'pairs_blocks',
+                   'pattern_blocks', 'padded_safe', 'periodic_safe', 'padded_length',
+                   'periodic_length', 'script_safe', 'script_length', 'upper'),
+    'StairLower': ('erase', 'split_gate', 'trim', 'counts', 'quota', 'fit', 'revcount',
+                   'left_cost', 'right_cost', 'lower', 'optimum'),
     'SpineTravel': ('split_mem', 'frozen', 'replay', 'extend', 'revisits', 'score_fixed',
                     'int_growth', 'int_attack', 'int_laws', 'fixed_bound', 'echo_head',
                     'echo_length', 'echo_old', 'echo_score', 'oscillate', 'prefix_attack',
@@ -695,6 +701,8 @@ def check(lean, module, claims):
         source = b'\n'.join([size, build.removeprefix(b'prelude\nimport Init\n'), source])
     if module == 'FiveSurvival':
         source = (ROOT / 'proofs' / 'Survival.lean').read_bytes() + b'\n' + source
+    if module == 'StairLower':
+        source = (ROOT / 'proofs' / 'StairUpper.lean').read_bytes() + b'\n' + source
     if module in ('ShellLift', 'SpineTravel'):
         source = (ROOT / 'proofs' / 'SectionLinks.lean').read_bytes() + b'\n' + source
     if module == 'OrbitPath':
