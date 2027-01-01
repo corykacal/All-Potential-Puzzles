@@ -168,6 +168,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | Can we always compare two explicit gates on every route? | [Undecidability by translation](orbit_gate.md) · [Simplex generator](../lab/orbit_gate.py) |
 | Can all openings be translations of one shape? | [A fixed simplex](congruent_orbit.md) · [Exact rank and price tests](../lab/test_congruent_orbit.py) |
 | Can the translated simplex comparison use fewer sliders? | [Source problems and a binary decoder](orbit_prior.md) |
+| Which coupled gates still have a finite exact test? | [Signed walls](signed_gates.md) · [Comparison tool](../lab/signed_gates.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence

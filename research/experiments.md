@@ -111,6 +111,7 @@ The [return proof](return_words.md#what-lean-checks), [box proof](box_readings.m
 | Is there a computable test length for explicit rational polytopes? | [Five simplex openings](orbit_gate.md) already encode a strict acceptance test. Equality on all routes is undecidable even for anonymous counts at integer budgets. | [Independent LP](../lab/test_orbit_gate.py) · [Lean scope](orbit_gate.md#what-lean-checks) <!-- claims orbit_gate orbit_integer orbit_force orbit_check --> |
 | Do five translated copies of one simplex admit a general equivalence test? | [A fixed full-dimensional shape](congruent_orbit.md) still encodes the undecidable comparison. | [Constructor and checks](../lab/test_congruent_orbit.py) <!-- claims congruent_orbit congruent_price --> |
 | What does the reduction add to prior work? | [Source comparison and signed decoder](orbit_prior.md) reduce the five-opening construction to 114 sliders. | [Decoder checks](orbit_prior.md#why-optimal-visits-copy-the-signal) <!-- claims orbit_prior orbit_binary --> |
+| How can we certify all-route equality for coupled sliders? | [Signed walls](signed_gates.md) admit a finite half-grid and a bounded table of arrival differences. | [Rounding proof](../proofs/SignedRounding.lean) · [Comparison proof](../proofs/ResidualTest.lean) <!-- claims signed_gates signed_grid residual_test residual_rank --> |
 
 ## What can we make with changing budgets?
 
@@ -155,6 +156,6 @@ python -B lab/check_station.py
 python -B lab/check_gate.py
 ~~~
 
-The last two commands need Lean 4.12. The station check reports axiom dependencies for 114 named conclusions in fourteen modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
+The last two commands need Lean 4.12. The station check reports axiom dependencies for 153 named conclusions in sixteen modules. [Read the gate proof coverage](face_trade.md#lean-evidence-and-where-the-proof-stops) before citing it. The [general theorem](../proofs/GateLink.lean) connects the actual top faces with the exact timing counts. The [lower bound](../proofs/GateTiming.lean) and individual small cases complete the discrete evidence. The transfer to physical motion uses separate mathematical arguments. <!-- claims gate_threshold gate_link gate_timing gate_boundary gate_parity gate_small gate_four gate_cycles -->
 
 For the rest of the catalog see the [puzzle inventory](manifestations.md). To find a proof by identifier use `python -B lab/catalog.py gate_link --related`.
