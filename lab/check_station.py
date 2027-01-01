@@ -12,6 +12,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / '.puzzle_check' / 'bin' / 'lean.exe'
 CLAIMS = {
+    'TiltRuns': ('splice', 'splice_length', 'splice_interior', 'common_source', 'horizon_order',
+                 'return_rectangle', 'horizon_cover', 'return_cover', 'distinct_targets',
+                 'arc_bound', 'binary', 'two_stars', 'one_star'),
     'FiveSurvival': ('Model.add_zero', 'Model.add_le', 'Model.add_nonneg', 'Model.positive',
                      'Model.mix_dot', 'Model.eval_add', 'Model.eval_const', 'Model.eval_amp',
                      'Model.projected', 'Model.split', 'Model.eval_action', 'Model.projection',

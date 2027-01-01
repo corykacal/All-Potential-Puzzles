@@ -201,6 +201,7 @@ Read the [universal framework](universal.md) for the general model, [its limits]
 | What is formal in the survival comparison? | [The finite test in Lean](survival_prior.md#lean-coverage) |
 | Can upper bounds replace an exact launch product? | [Eight fixed coordinates](fixed_guard.md) |
 | Which compressed survival estimates are formal? | [Projected probabilities in Lean](five_survival.md#lean-scope) |
+| How much space is necessary for a tilt puzzle? | [A lane bound and sparse board](tilt_bound.md) · [Compiler](../lab/tilt_board.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](lifting.md) · [Base theorems](../Puzzle.lean) |
 
 ## Decisions and evidence
