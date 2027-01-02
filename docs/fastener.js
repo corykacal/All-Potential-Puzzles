@@ -55,9 +55,12 @@
   // The pin stands on a flange that hangs below the stack. Its thread rises
   // through the round starting holes, and a cap closes it above the stack.
   // Flange and cap are wider than any hole, so the pin leaves at the gates.
-  const stud=6, pinPlay=.6, flange=5, flangeHeight=2.4, grip=6;
+  // Pushed high on its cap the pin leans and both rims drag on the discs. They
+  // are wide enough that it still slides with a friction of 0.5.
+  // Its thread is short, so past 0.4 mm of clearance a tilted cap could slip.
+  const pinThreadGap=.4, stud=6, pinPlay=.6, flange=6.4, flangeHeight=2.4, grip=8;
   function pinPair({foot,stack,radius,hole,clearance,color}) {
-    const major=hole-.35, neck=flangeHeight+stack+pinPlay, top=foot+stack, height=stud+2;
+    const major=hole-Math.max(.35,clearance), neck=flangeHeight+stack+pinPlay, top=foot+stack, height=stud+2;
     const shaft=[[G.circle(flange-.4),0],[G.circle(flange),.4],[G.circle(flange),flangeHeight],
       [G.circle(radius),flangeHeight],[G.circle(radius),neck]];
     for (let j=1;j<=stud*10;j++) {
@@ -80,9 +83,9 @@
     if (recipe.family!=="dials") return;
     const i=result.parts.findIndex(p=>p.name==="Spindle");
     if (i<0 || result.parts[i+1]?.name!=="Pin") throw Error("Expected the Dials spindle and pin.");
-    const branched=!!result.layout.branched, foot=branched?4:3;
+    const branched=!!result.layout.branched, foot=branched?5.4:3;
     const seat=foot+result.layout.tracks.length*recipe.params.thickness+axialPlay;
-    const shaft=spindle(foot,branched?13:14,seat,recipe.mark!=="none",result.parts[i].color);
+    const shaft=spindle(foot,branched?12.5:14,seat,recipe.mark!=="none",result.parts[i].color);
     // The cap loosens with the pin. Past 0.5 mm the thread would lose its hold.
     // Version 1 links keep the cap they were shared with.
     const radialClearance=recipe.version===1?.32:Math.min(.5,Math.max(.32,recipe.params.gap));
@@ -90,7 +93,7 @@
     // The initial frame shares result.parts. Keep the pin last for motion.
     const poses=new Set([result.parts,...result.walkthrough.map(s=>s.parts)]);
     const pins=branched && pinPair({foot,stack:result.layout.tracks.length*recipe.params.thickness,
-      radius:recipe.params.diameter/2,hole:result.pinHole,clearance:radialClearance,color:result.parts[i+1].color});
+      radius:recipe.params.diameter/2,hole:result.pinHole,clearance:Math.min(pinThreadGap,radialClearance),color:result.parts[i+1].color});
     for (const parts of poses) {
       if (pins) {
         const [x,y]=parts[i+1].center;
@@ -98,7 +101,7 @@
       }
       parts.splice(i,1,shaft,lid);
     }
-    recipe.fastener={hand:"right",pitch,length,boreDepth,radialClearance,axialPlay,...(pins && {pin:{length:stud,play:pinPlay,flange,grip}})};
+    recipe.fastener={hand:"right",pitch,length,boreDepth,radialClearance,axialPlay,...(pins && {pin:{length:stud,radialClearance:Math.min(pinThreadGap,radialClearance),play:pinPlay,flange,grip}})};
     if (branched) result.print="Print the spindle and pin on their wide ends, discs flat and both caps opening up. "+
       "Find the wide round hole in each slot. From above, the slot leaves it clockwise. Set down the spindle and stand the pin beside it, thread up. Lower the discs over both, the one with the most edge notches first and the one with one notch on top. The pin goes through the round holes. Screw the large cap onto the spindle and the small cap onto the pin, clockwise by hand until they stop. Check that every disc turns freely and the pin slides.";
     else result.print="Print the spindle and pin on their wide ends, discs flat and cap opening up. "+

@@ -125,8 +125,14 @@
     }
     return p;
   }
+  // The screw cap of an original Dials link stays as it was shared.
+  function fitMessage(settings) {
+    const message=gaps.message(family,settings), tight=!gaps.own && !["4","5"].includes(gaps.pins);
+    return legacy && family==="dials" && tight && !message.short?{short:true,
+      note:"The screw cap of this original kit keeps its 0.32 mm gap. Reset the design for a fitted cap."}:message;
+  }
   function showFit() {
-    const {note,short}=gaps.message(family,params()), list=$("fitTest");
+    const {note,short}=fitMessage(params()), list=$("fitTest");
     $("fitPanel").hidden=retired.has(family);
     list.replaceChildren(...(gaps.own?[["own","Custom gaps"]]:[]).concat(PrintFit.readings).map(([value,text])=>new Option(text,value)));
     list.value=gaps.own?"own":gaps.pins;
@@ -471,7 +477,7 @@
       !whole?"Over 220 mm. Reduce print size or check your bed.":
       Math.max(...largest.size.slice(0,2))>PrintFit.bed?largest.name+" needs "+displaySize(largest.size.slice(0,2))+" mm. Reduce print size or use a larger bed.":
       "Over 220 mm as laid out. Select individual parts or split the plate in your slicer.";
-    const {note,short}=gaps.message(family,result.recipe.params);
+    const {note,short}=fitMessage(result.recipe.params);
     if (short && !retired.has(family)) {
       $("exportNote").classList.add("warning");
       $("exportNote").append(" "+note);

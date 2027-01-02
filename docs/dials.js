@@ -529,7 +529,7 @@
       const scoring="One turn moves one disc to the next spoke. Moving the pin costs no turns. A crossing is one radial interval. "+
         (value===rotations?"":"The fewest-crossing route shown uses "+rotations+" turns. ");
       const fixed=profile==="Research 57"?"The reference fixes three discs, three turn pairs and five intervals. Only the print dimensions vary. ":"";
-      return {parts,layout:{tracks},metric:[path.length-1,"crossings"],secondary:[runs,"radial runs"],
+      return {parts,bed:216,layout:{tracks},metric:[path.length-1,"crossings"],secondary:[runs,"radial runs"],
         difficulty:{value,unit:"turns",metric:"Shortest solution"},
         rules:fixed+notice+"Keep all discs flat on the spindle. Turn each disc by its rounded tab and slide the upright pin inward or outward until it clears every rim. Never lift the pin or separate the stack. "+scoring.trim(),
         print:"Print flat, with both pegs on their wide ends. Stack the discs on the spindle, bed faces down. Put A with one edge notch on top. Each disc below has one more notch. Align the closed inner slot ends. Insert the pin there from above through all layers. This loose prototype relies on hand guidance.",
@@ -782,8 +782,9 @@
   // the other. Headings are 0 outward, 1 clockwise, 2 inward, 3 back.
   const startHole=.9, ease=.8;
   // The flange of the pin hangs between the stack and the base, so the stack
-  // stands a little higher than in the first design.
-  const lift=4, hub=13;
+  // stands a little higher than in the first design. The play under the cap
+  // lets the discs tip, and the foot of the pin must still miss the table.
+  const lift=5.4, hub=12.5;
   // Half of the gate at the exit, from the slot out to the rim. Two horns
   // stand out from the disc. They show the way out and turn the disc.
   function gateSide(D,w) {

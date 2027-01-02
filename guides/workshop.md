@@ -71,7 +71,7 @@ Preview Ferry's **Key lid** with **Check fit**. Print lip up. Seat the tall key 
 
 Use **Reassemble** for Dials too. Print the spindle and pin wide ends down and both caps opening up. Stand the pin beside the spindle and lower the discs over both, the most-notched disc first and the one-notch disc on top. Each slot should leave its wide round hole clockwise. Screw the large cap onto the spindle and the small cap onto the pin, clockwise by hand until they stop. Check free rotation. The pin slides but cannot fall out, and leaves only where the gates line up. At Small and Medium print sizes, Easy and Medium difficulty fit on one 220 mm bed. Hard takes two beds and Expert up to three.
 
-The [MIT-licensed thread generator](../docs/fastener.js) draws on the [BOSL2 trapezoidal thread reference](https://github.com/BelfrySCAD/BOSL2/wiki/threading.scad#module-trapezoidal_threaded_rod). The right-hand screw uses a 2.4 mm pitch, 8.4 mm thread length, 0.32 mm radial clearance and 0.45 mm stack play.
+The [MIT-licensed thread generator](../docs/fastener.js) draws on the [BOSL2 trapezoidal thread reference](https://github.com/BelfrySCAD/BOSL2/wiki/threading.scad#module-trapezoidal_threaded_rod). The right-hand screw uses a 2.4 mm pitch, 8.4 mm thread length and 0.45 mm stack play. Its radial clearance follows the pin gap from 0.32 to 0.5 mm. The pin has a 6 mm thread of the same pitch. Its clearance stops at 0.4 mm, because a short cap tilts more and would hold by too little. The discs stand 5.4 mm above the table, so the pin's foot stays off it when they tip.
 
 ## Search limits
 

@@ -81,12 +81,12 @@
       ];
       case "tilt": return result.layout.generated ? [
         "Put one puck on each circle. Leave the four flags clear.",
-        "Lower one edge of the whole tray. No diagonal tilts or lifting pucks.",
+        "Lower one edge of the whole tray steeply, about 40 degrees. No diagonal tilts or lifting pucks.",
         "Wait for every puck to reach a wall. If one sticks, nudge it straight to the wall.",
         "Win when the pucks cover all four flags at once."
       ] : [
         "Keep the V-notch at the top. Put one puck in each maze to match the solid dots in Start.",
-        "Tilt the whole tray by lowering one edge. Never tilt diagonally or lift a puck.",
+        "Tilt the whole tray steeply, about 40 degrees, by lowering one edge. Never tilt diagonally or lift a puck.",
         "Let every puck slide to a wall before the next tilt. If one sticks, nudge it the rest of the way.",
         "Win when all four pucks are resting on their rings at the same time."
       ];
@@ -98,12 +98,12 @@
       ];
       case "roll": return result.layout.generated ? [
         "Put the die on the one-dot square with 1 on top. Any side can face you.",
-        "Roll over one edge across a bridge to the next square.",
+        "Roll over one edge across a bridge to the next square. Press on top near that edge and push that way.",
         "You can roll back. No sliding, spinning or lifting.",
         "Win on the six-dot square with 6 on top. Only the top face counts."
       ] : [
         result.startText,
-        "Tip the die over one edge to the next square. Cross only where a narrow bridge joins the squares.",
+        "Tip the die over one edge to the next square. Press on top near that edge and push. Cross only where a narrow bridge joins the squares.",
         "You can roll back the way you came. Keep the die on the track. No lifting, sliding or spinning.",
         "To win, reach the three notches with "+result.layout.goal[2]+" on top and "+(7-result.layout.goal[1])+" facing you."
       ];
@@ -128,7 +128,7 @@
           "Stack the discs on the spindle, most notches at the bottom and one on top. From the center, the first bend goes clockwise.",
         result.layout.branched?"Screw the large cap onto the spindle and the small cap onto the pin. Now the pin can slide but never fall out.":
           (result.recipe.fastener?"Screw on the cap. ":"")+"Line up the closed ends of the slots. Put the pin through them from above, wide end up.",
-        "Turn one disc at a time by its "+(result.layout.branched?"two-horned gate":"tab")+". Slide the pin toward or away from the center wherever the slots let it move.",
+        "Turn one disc at a time by its "+(result.layout.branched?"two-horned gate":"tab")+". "+(result.layout.branched?"Push low on the pin's cap to slide it in or out where the slots let it move.":"Slide the pin toward or away from the center wherever the slots let it move."),
         (result.layout.branched?"Keep both caps on. Bring all the gates together and slide the pin out between the horns to win.":"Keep the pin upright and the stack together. Slide the pin past every rim to win. Never lift it.")
       ];
       case "relay": return [
