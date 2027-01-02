@@ -23,12 +23,14 @@
    *  this many pushes, a tempting wrong push at most steps, no long dull run, no cut-off cell.
    *  doors: the rows that may have the way in, and the way out. solid: cells without a lane.
    *  calm: rounds of taking out walls that the wish does not need, which leaves larger rooms.
-   *  dress: what the card gets around its maze before it is solved, such as a head and a tail. */
-  function deal({beads,pushes,columns,rows=LoomMesh.rows,doors=[range(rows),range(rows)],solid=[],calm=0,dress=map=>map},dice,{tries=3,limit=700}={}) {
+   *  dress: what the card gets around its maze before it is solved, such as a head and a tail.
+   *  lock: the stop where a latch drops in behind the card. keep: gaps that stay open, so that the card
+   *  can be pushed in that far. A card that can be loaded into a trap is thrown away. */
+  function deal({beads,pushes,columns,rows=LoomMesh.rows,doors=[range(rows),range(rows)],solid=[],calm=0,dress=map=>map,lock=0,keep=[]},dice,{tries=3,limit=700}={}) {
     const rods=rodsOf(beads), wide=columns+1, A=rows*wide, D=(rows-1)*columns;
     const ends=k=>k<A?[k-(k/wide|0)-1,k-(k/wide|0)]:[k-A,k-A+columns], cells=rows*columns-solid.length;
     const edge=k=>k<A && (k%wide===0 || k%wide===columns);
-    const inner=range(A+D).filter(k=>!edge(k) && !ends(k).some(c=>solid.includes(c)));
+    const inner=range(A+D).filter(k=>!edge(k) && !keep.includes(k) && !ends(k).some(c=>solid.includes(c)));
     const draw=open=>dress(R.draw({length:columns,rows,across:open.slice(0,A),down:open.slice(A)}));
     const door=(open,e)=>{ for (const r of range(rows)) open[r*wide+e]=0; const d=doors[e?1:0]; open[d[dice(d.length)]*wide+e]=1; };
     // Joins cells through the given gaps. Returns the gaps that were needed to join them.
@@ -39,21 +41,21 @@
     function maze() {
       const open=Array(A+D).fill(0), order=inner.slice();
       for (let i=order.length-1;i>0;i--) { const j=dice(i+1); [order[i],order[j]]=[order[j],order[i]]; }
-      for (const k of joins(order)) open[k]=1;
+      for (const k of joins([...keep,...order])) open[k]=1;
       door(open,0); door(open,columns);
       return open;
     }
     function judge(open,least) {
-      const G=R.graph(R.weave({map:draw(open),rods})), depth=G.left[0];
+      const card={map:draw(open),rods,lock}, G=R.graph(R.weave(card)), depth=G.left[0];
       if (depth<1) return null;
-      const near=-1.2*Math.abs(pushes-depth)-2*(cells-1-joins(inner.filter(k=>open[k])).length);
-      if (near+12<least) return null;
+      const near=-1.2*Math.abs(pushes-depth)-2*(cells-1-joins([...keep,...inner.filter(k=>open[k])]).length);
+      if (near+12<least || lock && R.traps(card).length) return null;
       const q=R.quality(G,2), value=near+12*Math.min(q.live,.7)/.7-.8*Math.max(0,q.dull-3);
       return {value,open,done:value>11.99};
     }
     let best=null;
     for (let t=0;t<tries && !best?.done;t++) {
-      let now=judge(maze(),-Infinity);
+      let now=null; while (!now) now=judge(maze(),-Infinity);
       for (let k=0;k<limit && !now?.done;k++) {
         const open=now.open.slice();
         for (let m=1+dice(3);m;m--) if (dice(12)) { const w=inner[dice(inner.length)]; open[w]=1-open[w]; } else door(open,dice(2)*columns);
@@ -76,7 +78,7 @@
       }
       if (shut(now)<=shut(best)) best=now;
     }
-    return {map:draw(best.open),rods};
+    return {map:draw(best.open),rods,lock};
   }
 
   // ---- The moving model -----------------------------------------------------
