@@ -11,6 +11,14 @@ Search the web before proving something, then record here what was found. `says`
 - for: M
 - where: research/universal/compact_machine_prior.md; research/bars/long_plays.md
 
+### analog_machines
+- cite: Vergis, Steiglitz and Dickinson, The complexity of analog computation, 1986, https://www.cs.princeton.edu/~ken/MCS86.pdf
+- says: Section 7 proposes a mechanical device for rules with three choices each. It serves an argument that physical machines should not solve hard problems with small resources.
+- gives: The nearest earlier machine for such rules. `plates_on_rods` proves for solid blocks that the plays of the box are the solutions of the puzzle.
+- for: M
+- where: proofs/PlatesOnRods.lean
+- read: section 7
+
 ### solution_topology
 - cite: Schnider and Weber, A topological version of Schaefer's dichotomy theorem, https://arxiv.org/abs/2307.03446
 - says: Solution spaces of 3-SAT formulas take every homotopy type of a finite complex. NP-completeness alone is not enough: 1-IN-3-SAT is NP-complete and its solution spaces have contractible components.
