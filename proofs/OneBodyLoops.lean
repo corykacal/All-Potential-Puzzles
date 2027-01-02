@@ -20,12 +20,23 @@ What is proved so far:
   is good inside each cell gives one that is good everywhere.
 * `stepLoop_good` and `total_closed`. The closed plays up to deformation form a group. Its
   elements are the products of one particular good label.
+* `free_pt`, `free_low`, `free_full` and `free_sheet` list the free positions. `in_cell` describes a
+  convex cell on one page by linear readings.
 
-What is still missing:
+What is still missing, and the plan for each part:
 
-* The closed plays up to deformation form the group with one generator for each room and one
-  relation for each page.
-* Every finite presentation can be brought into this form.
+* A good label that counts rooms. Take a group with an element `x p` for each room `p` such that
+  the product over the open rooms of every page is `1`. There should be a good label on the free
+  positions that reads `x p` along the loop around room `p`. Plan: cut every page at height `1/2`,
+  give each piece of wall a constant on each page, and join the pieces with `cells_good`.
+* Every closed play deforms into a product of loops around rooms, and the product over the open
+  rooms of a page deforms into nothing. Plan: use `stepLoop` as the label. Raise a wall point to
+  the floor of its page, or lower it where a window is in the way. Show that two such readings of
+  one point differ by a product of room loops, and carry this along every step with `cells_seg`.
+* With `total_closed` and `total_deforms` these two parts give the group with one generator for
+  each room and one relation for each page.
+* Every finite presentation can be brought into this form. Plan: two rooms for each generator,
+  one room for each letter of a relation, and one page for each relation between them.
 -/
 
 namespace OneBodyLoops
@@ -2035,5 +2046,115 @@ theorem room_lt {m p q i k : Nat} (hk : k ≤ m + 1) (h : q < p) : col m k q < c
   omega
 
 end Columns
+
+
+/-! ## Convex cells on one page -/
+
+section Cells
+
+variable {R : Type} [Fld R]
+
+/-- A linear reading of a position. -/
+def lf (a b c e f g k : R) (P : Co → R) : R :=
+  a * P .x + b * P .y + c * P .d + e * P .w1 + f * P .w2 + g * P .w3 + k
+
+theorem lf_affine (a b c e f g k : R) : Affine (lf a b c e f g k) := by
+  intro s t u P Q T h
+  show a * (s * P .x + t * Q .x + u * T .x) + b * (s * P .y + t * Q .y + u * T .y)
+    + c * (s * P .d + t * Q .d + u * T .d) + e * (s * P .w1 + t * Q .w1 + u * T .w1)
+    + f * (s * P .w2 + t * Q .w2 + u * T .w2) + g * (s * P .w3 + t * Q .w3 + u * T .w3) + k = _
+  unfold lf
+  lin only [mulEQ h k]
+
+/-- The position `P` lies on page `j`. -/
+def OfPage (j : Nat) (P : Co → R) : Prop := P = pt j (P .x) (P .y) (P .d)
+
+theorem ofPage_pt (j : Nat) (x y d : R) : OfPage j (pt j x y d) := rfl
+
+theorem ofPage_zero {i : Nat} {P : Co → R} (h : OfPage i P) (d : P .d = 0) (j : Nat) : OfPage j P := by
+  unfold OfPage at *
+  rw [d] at h ⊢
+  exact h.trans (pt_low i j _ _)
+
+theorem ofPage_one {i j : Nat} {P : Co → R} (h : OfPage i P) (g : OfPage j P) (d : 0 < P .d) : i = j := by
+  have e1 : P .w2 = nat i * P .d - P .x := congrFun h .w2
+  have e2 : P .w2 = nat j * P .d - P .x := congrFun g .w2
+  have i' := Fld.mul_inv' (P .d) (fun k => ne_of_lt d k.symm)
+  apply cast_eq (R := R)
+  have e3 : nat i * P .d = nat j * P .d := by lin only [e1, e2]
+  lin only [mulEQ e3 (Fld.inv (P .d)), mulEQ i' (nat i), mulEQ i' (nat j)]
+
+/-- A convex cell on one page. It has two ends, a lower and an upper side, two heights and
+one more half plane. -/
+structure Cell (R : Type) where
+  j : Nat
+  x0 : R
+  x1 : R
+  s0 : R
+  k0 : R
+  s1 : R
+  k1 : R
+  d0 : R
+  d1 : R
+  e1 : R
+  e2 : R
+  e3 : R
+
+def Cell.Says (k : Cell R) (x y d : R) : Prop :=
+  k.x0 ≤ x ∧ x ≤ k.x1 ∧ k.s0 * x + k.k0 ≤ y ∧ y ≤ k.s1 * x + k.k1 ∧ k.d0 ≤ d ∧ d ≤ k.d1 ∧
+    0 ≤ k.e1 * x + k.e2 * d + k.e3
+
+def Cell.list (k : Cell R) : List ((Co → R) → R) :=
+  [lf 0 1 0 0 0 2 0, lf 0 (-1) 0 0 0 (-2) 0,
+   lf 1 0 (-nat k.j) 0 1 0 0, lf (-1) 0 (nat k.j) 0 (-1) 0 0,
+   lf 0 1 (-(1 - nat k.j * nat k.j)) (-1) 0 0 0, lf 0 (-1) (1 - nat k.j * nat k.j) 1 0 0 0,
+   lf 1 0 0 0 0 0 (-k.x0), lf (-1) 0 0 0 0 0 k.x1,
+   lf (-k.s0) 1 0 0 0 0 (-k.k0), lf k.s1 (-1) 0 0 0 0 k.k1,
+   lf 0 0 1 0 0 0 (-k.d0), lf 0 0 (-1) 0 0 0 k.d1,
+   lf k.e1 0 k.e2 0 0 0 k.e3]
+
+theorem cell_affine (k : Cell R) : ∀ φ ∈ k.list, Affine φ := by
+  intro φ h
+  simp only [Cell.list, List.mem_cons, List.mem_nil_iff, or_false] at h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h <;> (subst h; exact lf_affine _ _ _ _ _ _ _)
+
+theorem half_of_tie {y w : R} (t : y + 2 * w = 0) : w = -half y := by
+  have a := two_half y
+  have b : 2 * w = 2 * -half y := by lin only [a, t]
+  have i := Fld.mul_inv' (2 : R) (fun k => ne_of_lt (nat_pos 1) k.symm)
+  lin only [mulEQ b (Fld.inv 2), mulEQ i w, mulEQ i (half y)]
+
+theorem in_cell (k : Cell R) (P : Co → R) :
+    In k.list P ↔ OfPage k.j P ∧ k.Says (P .x) (P .y) (P .d) := by
+  unfold In Cell.list
+  simp only [List.forall_mem_cons]
+  unfold lf Cell.Says
+  constructor
+  · rintro ⟨a1, a2, a3, a4, a5, a6, b1, b2, b3, b4, b5, b6, b7, _⟩
+    refine ⟨?_, by lin only [b1], by lin only [b2], by lin only [b3], by lin only [b4], by lin only [b5],
+      by lin only [b6], by lin only [b7]⟩
+    funext c
+    cases c
+    · rfl
+    · rfl
+    · rfl
+    · show P .w1 = P .y - (1 - nat k.j * nat k.j) * P .d
+      exact Num.le_antisymm' _ _ (by lin only [a5]) (by lin only [a6])
+    · show P .w2 = nat k.j * P .d - P .x
+      exact Num.le_antisymm' _ _ (by lin only [a4]) (by lin only [a3])
+    · exact half_of_tie (Num.le_antisymm' _ _ (by lin only [a2]) (by lin only [a1]))
+  · rintro ⟨e, b1, b2, b3, b4, b5, b6, b7⟩
+    have c1 : P .w1 = P .y - (1 - nat k.j * nat k.j) * P .d := congrFun e .w1
+    have c2 : P .w2 = nat k.j * P .d - P .x := congrFun e .w2
+    have c3 : P .w3 = -half (P .y) := congrFun e .w3
+    have c4 := two_half (P .y)
+    refine ⟨by lin only [c3, c4], by lin only [c3, c4], by lin only [c2], by lin only [c2], by lin only [c1],
+      by lin only [c1], by lin only [b1], by lin only [b2], by lin only [b3], by lin only [b4], by lin only [b5],
+      by lin only [b6], by lin only [b7], fun _ h => (List.not_mem_nil _ h).elim⟩
+
+theorem cell_pt {k : Cell R} {x y d : R} (h : k.Says x y d) : In k.list (pt k.j x y d) :=
+  (in_cell k _).mpr ⟨rfl, h⟩
+
+end Cells
 
 end OneBodyLoops
