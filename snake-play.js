@@ -133,7 +133,7 @@
       this.params={shape:"Heart",drawing:""};
       const panel=document.createElement("section");
       panel.id="snakePanel"; panel.hidden=true; panel.setAttribute("aria-label","Picture to fold");
-      panel.innerHTML='<div class="label" id="snakeLabel">Picture</div><div id="snakeShapes" role="group" aria-labelledby="snakeLabel"></div>'+
+      panel.innerHTML='<div class="label" id="snakeLabel">Picture, easy to hard</div><div id="snakeShapes" role="group" aria-labelledby="snakeLabel"></div>'+
         '<div id="snakeDraw" hidden><div class="line"><strong id="snakeCount"></strong><button type="button" class="text" id="snakeClear">Clear</button></div>'+
         '<div id="snakeGrid" role="group" aria-label="Drawing, 9 by 9 squares. Arrow keys move, Space fills."></div>'+
         '<p id="snakeVerdict" role="status"></p><progress id="snakeBar" max="1" value="0" aria-label="Search progress" hidden></progress>'+
@@ -155,8 +155,8 @@
         b.type="button"; b.dataset.shape=shape;
         if (shape===own) b.textContent="Draw your own";
         else {
-          const cells=engine.pick(0,0,shape).target;
-          b.innerHTML=SnakePictures.thumb(cells); b.title=shape; b.setAttribute("aria-label",shape);
+          const e=engine.pick(0,0,shape), ways=some(e.targetFolds,"way");
+          b.innerHTML=SnakePictures.thumb(e.target)+"<small>"+ways+"</small>"; b.title=shape+", "+ways+" to fold it"; b.setAttribute("aria-label",b.title);
         }
         $("snakeShapes").append(b);
       }

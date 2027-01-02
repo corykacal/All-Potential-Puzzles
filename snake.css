@@ -1,7 +1,8 @@
 /* Snake: the picture menu and the drawing grid in the Design window. */
 #snakeShapes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-#snakeShapes button{padding:3px;min-height:0}
+#snakeShapes button{display:block;padding:3px;min-height:0}
 #snakeShapes svg{display:block;width:100%;height:auto;aspect-ratio:1}
+#snakeShapes small{display:block;font-size:11px;line-height:1.1;font-weight:400;color:inherit;white-space:nowrap}
 #snakeShapes button:last-child{grid-column:1/-1;min-height:38px;padding:8px 12px}
 #snakeShapes button[data-shape][aria-pressed=true]{outline-offset:-6px}
 #snakeDraw{margin-top:10px}
