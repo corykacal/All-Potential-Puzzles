@@ -10,8 +10,13 @@ require("../../docs/geometry.js");
 const G = globalThis.PuzzleGeometry, C = require("../../classics/lib/check.js"), R = require("./rules.js");
 const {parts} = require("./flush-parts.js"), S = globalThis.PuzzleSolid;
 const kit = require("./sample-flush.json"), mid = (kit.m - 1) / 2, levels = kit.levels.map((_, l) => parts(kit, l)), {q} = levels[0];
+// The same parts without springs and clicks. Everything else must clear everywhere.
+const plain = levels.map((_, l) => parts(kit, l, {click: 0, snap: 0}));
 const role = (made, r) => made.parts.filter(p => p.role === r);
 const by = (part, stop) => ({[part.role === "upper" ? "dx" : "dy"]: (stop - mid) * q.pitch});
+const range = n => Array.from({length: n}, (_, k) => k);
+/** Is a point in one of the boxes where a spring bends? */
+const sprung = p => q.springs.some(s => p.every((x, k) => x > s.lo[k] - .15 && x < s.hi[k] + .15));
 const line = (a, b, n) => Array.from({length: n + 1}, (_, k) => a + (b - a) * k / n);
 
 /** The same part in the world with every face moved outward by d. */
@@ -31,6 +36,12 @@ function grow(part, d) {
   });
   return {name: part.name, role: part.role, index: part.index, v: moved, f};
 }
+
+/** All parts with every face moved by d. The lid lies on the tray, so it moves up by both. */
+const sized = (made, d) => made.parts.map(p => {
+  const big = grow(p, d);
+  return p.role === "lid" ? {...big, v: big.v.map(([x, y, z]) => [x, y, z + 2 * d])} : big;
+});
 
 /** Every step from a cell where a peg may stand, legal or not. */
 const steps = rule => rule.flatMap((open, k) => !open ? [] : [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([du, dv]) => {
@@ -75,17 +86,17 @@ test("all bar ends are level with the frame at home", () => {
 
 test("nothing touches at home or at the start of any level, also with parts 0.2 mm larger", () => {
   kit.levels.forEach((level, l) => {
-    const made = levels[l].parts, large = made.map(p => grow(p, .1));
+    const made = levels[l].parts, large = sized(plain[l], .1);
     const start = Object.fromEntries(made.filter(p => p.index !== null).map(p => [p.name, by(p, level.start[p.role === "upper" ? p.index : kit.nx + p.index])]));
     for (const set of [made, large]) for (const pose of [{}, start]) assert.deepEqual(C.collisions(set, pose), []);
   });
 });
 
 test("every legal step slides freely and every wall blocks, also with parts 0.2 mm larger or smaller", () => {
-  const sized = d => ({parts: levels[0].parts.filter(p => p.index !== null).map(p => grow(p, d))}), design = R.design(kit, kit.levels[0]);
+  const bars = d => ({parts: sized(levels[0], d)}), design = R.design(kit, kit.levels[0]);
   assert.deepEqual(windows(levels[0], design), []);
-  assert.deepEqual(windows(sized(.1), design, {walls: false}), []);
-  assert.deepEqual(windows(sized(-.1), design, {legal: false, slop: q.clear + .2}), []);
+  assert.deepEqual(windows(bars(.1), design, {walls: false}), []);
+  assert.deepEqual(windows(bars(-.1), design, {legal: false, slop: q.clear + .2}), []);
   // The other levels use the same solids, turned over or around.
   for (const l of [1, 2, 3]) assert.deepEqual(windows(levels[l], R.design(kit, kit.levels[l]), {legal: false}), []);
 });
@@ -94,31 +105,39 @@ test("one print serves every level, and the holes show how each upper bar lies",
   for (const made of levels) made.parts.forEach((p, k) => assert.deepEqual([p.v, p.f], [levels[0].parts[k].v, levels[0].parts[k].f], p.name));
   const [a, b] = role(levels[0], "lower");
   assert.deepEqual([a.v, a.f], [b.v, b.f]);
-  const pin = {name: "Pin", ...S.layers([{z0: 0, z1: q.top, region: S.disc(0, 0, .9, 16)}])}, x = 55, y = q.B / 2 - 4.6;
+  const pin = {name: "Pin", ...S.layers([{z0: 0, z1: q.top, region: S.disc(0, 0, .9, 16)}])}, x = -q.holes[0], y = -q.holes[1];
   const corners = [[-x, -y], [-x, y], [x, -y], [x, y]]; // front left, back left, front right, back right
   kit.levels.forEach((level, l) => role(levels[l], "upper").forEach((p, i) => corners.forEach(([dx, dy], pose) =>
     assert.equal(!C.overlap(p, pin, {dx, dy: dy + q.cy[i]}), pose === level.pose[i], `level ${l}, bar ${i}, corner ${pose}`))));
 });
 
-test("the bars stay in the frame while the lid is on", () => {
-  const made = levels[0].parts, [tray] = role(levels[0], "tray"), [lid] = role(levels[0], "lid");
+test("the bars slide and stay in the frame while the lid is on", () => {
+  const made = plain[0].parts, [tray] = role(plain[0], "tray"), [lid] = role(plain[0], "lid");
   for (const p of made.filter(p => p.index !== null)) {
     for (const stop of line(0, 4, 32)) for (const wall of [tray, lid]) assert.equal(C.overlap(wall, p, by(p, stop)), null, p.name);
-    const over = p.role === "upper" ? [lid] : role(levels[0], "upper"), under = p.role === "upper" ? role(levels[0], "lower") : [tray];
-    assert.ok(over.some(o => C.overlap(o, p, {dz: .6})), p.name + " lifts out");
-    assert.ok(under.some(o => C.overlap(o, p, {dz: -.6})), p.name + " drops out");
+    const over = p.role === "upper" ? [lid] : role(plain[0], "upper"), under = p.role === "upper" ? role(plain[0], "lower") : [tray];
+    assert.ok(over.some(o => C.overlap(o, p, {dz: q.lift + .2})), p.name + " lifts out");
+    assert.ok(under.some(o => C.overlap(o, p, {dz: -q.lift - .2})), p.name + " drops out");
+  }
+});
+
+test("nothing but the stop springs touches a bar on its way, and they are free at every stop", () => {
+  const walls = [...role(levels[0], "tray"), ...role(levels[0], "lid")], hit = (p, pose) => walls.map(w => C.overlap(w, p, pose)).find(Boolean);
+  for (const p of levels[0].parts.filter(p => p.index !== null)) {
+    for (const stop of range(kit.m)) assert.equal(hit(p, by(p, stop)), undefined, p.name + " rubs at stop " + stop);
+    for (const stop of [.25, .5, .75, 1.5, 2.5, 3.5]) assert.ok(sprung(hit(p, by(p, stop)).point), p.name + " touches something else at " + stop);
   }
 });
 
 test("the lid drops on, slides shut, clicks, and cannot lift or tilt off", () => {
-  const plain = parts(kit, 0, {snap: 0}).parts, real = levels[0].parts, open = {dx: q.slip}, shut = made => made.find(p => p.role === "lid");
-  for (const set of [plain, plain.map(p => grow(p, .1))]) for (const p of set) if (p.role !== "lid") {
+  const real = levels[0].parts, open = {dx: q.slip}, shut = made => made.find(p => p.role === "lid");
+  for (const set of [plain[0].parts, sized(plain[0], .1)]) for (const p of set) if (p.role !== "lid") {
     const way = [...line(12, 0, 24).map(dz => ({...open, dz})), ...line(q.slip, 0, 24).map(dx => ({dx}))];
     assert.equal(C.sweep(p, shut(set), way), null, p.name);
   }
   // The click is the only thing in the way, and it is free at both ends.
   const [tray] = role(levels[0], "tray"), lid = shut(real);
-  for (const dx of [0, q.slip]) assert.equal(C.overlap(tray, lid, {dx}), null);
+  for (const p of real) if (p !== lid) for (const dx of [0, q.slip]) assert.equal(C.overlap(p, lid, {dx}), null, p.name);
   const hit = C.overlap(tray, lid, {dx: q.slip / 2});
   assert.ok(hit && Math.hypot(hit.point[0], hit.point[1]) < 3, "the bump does nothing");
   // Lifting, and lifting one side while the other stays down.

@@ -1,4 +1,4 @@
-// Unfinished: strength is not computed yet, and the test file still expects the frame without springs.
+// Unfinished: strength is not computed yet, and the shared checker in lab/engine has not seen these parts.
 //
 // The printable solids of Flush, in millimetres.
 //
@@ -28,19 +28,22 @@
     socket: 5, ring: 1.4, // radius of the round home pocket, width of the slope around it
     rim: 4, rib: 8,     // bar beside a maze, wall between two bars
     edge: 14, strip: 12.5, lip: 1.8, // frame in front of and behind the bars, lid across the bar ends, lid over the long sides of the upper bars
-    clear: .35, lift: .4, // sliding gap on each side, and above
+    clear: .35, lift: .4, // sliding gap on each side, and above. Every other gap follows clear
     floor: 2.4, low: 7, high: 5, cover: 3, // heights of tray floor, lower bar, upper bar and lid
     dome: 1.4, moat: 13, // rounded tip of a peg, radius of the dark ring around it
     bite: 12, deep: 8,  // radius and depth of the finger notches
     bevel: .4, seam: .6, // broken edges of the bars, and of the frame
-    grip: .35, snap: 1.2, // gap around the hooks of the lid, height of the bump that clicks (0 for none)
+    grip: .35, snap: .8, // gap around the hooks of the lid, height of the bump that clicks (0 for none)
     click: 1, leaf: 1.6, long: 26, slit: 1.2, // how far a stop spring bends (0 for none), its thickness, its length, room behind it
     mark: 3.2           // holes that tell how an upper bar lies
   };
 
   /** Every dimension that follows from a kit and the print settings. */
   function frame(kit, settings = {}) {
-    const q = {...defaults, ...settings, sx: 1, sy: 1, nx: kit.nx, ny: kit.ny, m: kit.m};
+    const more = (settings.clear ?? defaults.clear) - defaults.clear, {lift, lane, pin, socket, grip} = defaults;
+    const gaps = {lift: lift + more, lane: lane + more, pin: pin - more, socket: socket + more / 2, grip: grip + more};
+    for (const k in gaps) gaps[k] = grid(gaps[k]);
+    const q = {...defaults, ...gaps, ...settings, sx: 1, sy: 1, nx: kit.nx, ny: kit.ny, m: kit.m};
     const mid = (q.m - 1) / 2;
     if (kit.home.some(h => h !== mid)) throw Error("Flush needs every home stop in the middle");
     q.W = (q.m - 1) * q.pitch + q.lane;       // one maze
@@ -57,6 +60,7 @@
     q.peg = q.lift + q.high + q.dome;         // height of a peg above its bar
     q.slip = q.pitch;                         // way of the lid. One stop, so the springs meet notches at both ends
     q.reach = q.clear + q.click;              // how far a stop spring stands out of its wall
+    q.holes = [(q.cx[0] - q.W / 2 - q.open) / 2, 5.5 - q.B / 2, 6]; // first hole of an upper bar from its middle, and the step to the next
     // Boxes in which solids meet on purpose, because a spring bends there.
     const r = q.reach, w = r + .3, s = .4 + 1.5 * q.snap;
     q.springs = [...(q.click ? [-1, 1].flatMap(k => [
@@ -270,7 +274,7 @@
     const {high, bevel, ring, socket} = q;
     const open = rules.map((rule, j) => S.transform(clean(globalThis.CrossedWindow.outline(rule, q.m,
       {pitch: q.pitch, lane: q.lane, soft: q.soft, pocket: {cell: home, radius: socket}})), {dx: q.cx[j]}));
-    const marks = range(count).map(k => S.disc((q.cx[0] - q.W / 2 - q.open) / 2, -q.B / 2 + 5.5 + 6 * k, q.mark / 2, 24));
+    const marks = range(count).map(k => S.disc(q.holes[0], q.holes[1] + q.holes[2] * k, q.mark / 2, 24));
     // One notch more than there are stops, because the lid goes on one stop to the right.
     const teeth = [-1, 1].map(s => map(notches(q, (q.m + 1) / 2), ([a, d]) => [a, s * (q.B / 2 - d)]));
     const body = S.difference(plate(q.Hx, q.B / 2, 2), ...open, ...marks, ...teeth), wide = new Map();
