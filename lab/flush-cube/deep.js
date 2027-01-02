@@ -16,7 +16,7 @@ const R = require("../flush-drawers/rules.js");
 const [, , stops = 4, mode = "cube", seeds = 6, steps = 30000] = process.argv, m = +stops, N = m ** 3;
 const ok = new Uint8Array(N), far = new Int16Array(N), queue = new Int16Array(N);
 
-/** Pushes from the farthest position to the goal, plus a thousandth for every position. */
+/** Pushes from the farthest position to the goal, plus a fraction that grows with the reachable positions and stays below one. */
 function depth() {
   if (!ok[0]) return -1;
   far.fill(-1); far[0] = 0; queue[0] = 0;
@@ -27,7 +27,7 @@ function depth() {
       if (far[u] < 0) { far[u] = far[s] + 1; queue[count++] = u; }
     }
   }
-  return far[queue[count - 1]] + count / 1000;
+  return far[queue[count - 1]] + count / Math.max(1000, N + 1);
 }
 
 function search(seed) {
