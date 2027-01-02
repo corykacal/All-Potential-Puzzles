@@ -1,8 +1,7 @@
 /-!
-WORK IN PROGRESS. The theorem build_same is proved: the box of plates and rods is the same
-puzzle as its list of rules. The theorem build_made is proved: every part is one connected
-block, and the walls are one closed connected block. Still unproved: the step from any finite
-puzzle to such a box.
+WORK IN PROGRESS. All theorems of the plan are proved: build_same, build_made, rules_box,
+every_box and circuit_box. Still to do: the final text at the top of this file, and the proof
+that pushing several parts at once adds nothing.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -1068,10 +1067,6 @@ inductive Way (s : Solid) (a : Place) : Place → Prop
 /-- The solid is one connected block. -/
 def Whole (s : Solid) : Prop := (∃ a, At s a) ∧ ∀ a b, At s a → At s b → Way s a b
 
-/-- The solid has finitely many cubes. -/
-def Small (s : Solid) : Prop :=
-  ∃ n : Int, ∀ x y z, s x y z → -n ≤ x ∧ x ≤ n ∧ -n ≤ y ∧ y ≤ n ∧ -n ≤ z ∧ z ≤ n
-
 theorem near_symm {a b : Place} (h : Near a b) : Near b a := by
   unfold Near at h ⊢
   omega
@@ -1344,5 +1339,110 @@ theorem build_made {code : V ⊕ H → Nat} {N : Nat} (lt : ∀ i, code i < N)
       · have := sound.layer _ _ arm
         exact (corner _ _ _).2 (by omega)
       · exact (corner _ _ _).2 (by omega)
+
+/-! ### From any finite puzzle to its box
+
+The definitions of a listed type are copied from `CompactMachine.lean`. -/
+
+/-- A type with a list of all its members. -/
+class Listed (α : Type) where
+  all : List α
+  complete : ∀ a, a ∈ all
+
+/-- The length of the list. -/
+def size (α : Type) [Listed α] : Nat := (Listed.all : List α).length
+
+instance [Listed H] [Listed K] : Listed (H ⊕ K) :=
+  ⟨Listed.all.map .inl ++ Listed.all.map .inr, by intro a; cases a <;> simp [Listed.complete]⟩
+
+/-- The numbers below `n`. -/
+def fins : (n : Nat) → List (Fin n)
+  | 0 => []
+  | n + 1 => 0 :: (fins n).map Fin.succ
+
+theorem fins_complete : ∀ (n : Nat) (i : Fin n), i ∈ fins n
+  | 0, i => i.elim0
+  | n + 1, i => by
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [fins]
+    · simp only [fins, List.mem_cons, List.mem_map]
+      exact Or.inr ⟨j, fins_complete n j, rfl⟩
+
+theorem fins_length : ∀ n : Nat, (fins n).length = n
+  | 0 => rfl
+  | n + 1 => by simp [fins, fins_length n]
+
+instance (n : Nat) : Listed (Fin n) := ⟨fins n, fins_complete n⟩
+
+theorem size_sum [Listed H] [Listed K] : size (H ⊕ K) = size H + size K := by
+  show (Listed.all.map Sum.inl ++ Listed.all.map Sum.inr : List (H ⊕ K)).length = _
+  simp [size]
+
+theorem size_fin (n : Nat) : size (Fin n) = n := fins_length n
+
+/-- The number of a piece is its place in the list. -/
+noncomputable def number [Listed I] (i : I) : Nat :=
+  Classical.choose (List.mem_iff_get?.mp (Listed.complete i))
+
+theorem number_get [Listed I] (i : I) : (Listed.all : List I).get? (number i) = some i :=
+  Classical.choose_spec (List.mem_iff_get?.mp (Listed.complete i))
+
+theorem number_inj [Listed I] (i j : I) (h : number i = number j) : i = j := by
+  have hi := number_get i
+  rw [h, number_get j] at hi
+  exact (Option.some.inj hi).symm
+
+theorem number_lt [Listed I] (i : I) : number i < size I :=
+  (List.get?_eq_some.mp (number_get i)).1
+
+/-- The box of a list of rules, with one plate for every piece and one rod for every rule. -/
+noncomputable def box [Listed V] [Listed H] (F : List (Rule (V ⊕ H))) : Box V :=
+  build number (size (V ⊕ H)) F
+
+instance [Listed V] [Listed H] (F : List (Rule (V ⊕ H))) : Listed (box F).Part :=
+  inferInstanceAs (Listed ((V ⊕ H) ⊕ Fin F.length))
+
+/-- **A list of short rules is a box of plates and rods.** The box is the same puzzle as the
+list. It can be made, and it has one part for every piece and one part for every rule. -/
+theorem rules_box [Listed V] [Listed H] {R : (V → Bool) → Prop} (F : List (Rule (V ⊕ H)))
+    (small : ∀ c, c ∈ F → c.length ≤ 3) (same : SamePuzzle R (Written F)) :
+    (box F).Same R ∧
+      (box F).Made (low (size (V ⊕ H)) F.length) (high (size (V ⊕ H)) F.length) ∧
+      size (box F).Part = size V + size H + F.length := by
+  refine ⟨build_same number_inj number_lt small same, build_made number_lt small, ?_⟩
+  show size ((V ⊕ H) ⊕ Fin F.length) = _
+  rw [size_sum, size_sum, size_fin]
+
+/-- **Every finite puzzle with two-position pieces is a box of sliding solid blocks.** The
+hypothesis is the theorem `every_puzzle` of `CompactMachine.lean`. -/
+theorem every_box
+    (every_puzzle : ∀ (n : Nat) (R : (Fin n → Bool) → Prop),
+      ∃ (K : Type) (_ : Listed K) (G : List (Rule (Fin n ⊕ K))),
+        (∀ c, c ∈ G → c.length ≤ 3) ∧ SamePuzzle R (Written G))
+    (n : Nat) (R : (Fin n → Bool) → Prop) :
+    ∃ (B : Box (Fin n)) (_ : Listed B.Part) (lo hi : Place), B.Same R ∧ B.Made lo hi :=
+  let ⟨_, _, G, small, same⟩ := every_puzzle n R
+  let ⟨one, two, _⟩ := rules_box G small same
+  ⟨box G, inferInstance, _, _, one, two⟩
+
+/-- **The size of the box of a circuit.** The four hypotheses are the theorem
+`circuit_machine` of `CompactMachine.lean` for a circuit with `n` pieces and `g` gates. The
+number of parts grows with the size of the circuit and no faster. -/
+theorem circuit_box {n g : Nat} [Listed K] {R : (Fin n → Bool) → Prop}
+    (G : List (Rule (Fin n ⊕ K))) (same : SamePuzzle R (Written G))
+    (small : ∀ c, c ∈ G → c.length ≤ 3) (rules : G.length = 20 * n + 24 * g + 10)
+    (inner : size K = 16 * n + 16 * g + 9) :
+    (box G).Same R ∧
+      (box G).Made (low (17 * n + 16 * g + 9) (20 * n + 24 * g + 10))
+        (high (17 * n + 16 * g + 9) (20 * n + 24 * g + 10)) ∧
+      size (box G).Part = 37 * n + 40 * g + 19 := by
+  have total : size (Fin n ⊕ K) = 17 * n + 16 * g + 9 := by
+    rw [size_sum, size_fin, inner]
+    omega
+  obtain ⟨one, two, three⟩ := rules_box G small same
+  rw [total, rules] at two
+  refine ⟨one, two, ?_⟩
+  rw [three, size_fin, inner, rules]
+  omega
 
 end PlatesOnRods
