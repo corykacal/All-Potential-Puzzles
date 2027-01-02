@@ -421,6 +421,107 @@ theorem free_out {i : V} {h g : Place} (e : g = h.slide (M.axis i) (M.stroke i))
   rw [e'] at f'
   exact f'
 
+/-! ### What the positions say about the key -/
+
+/-- The plates never touch the box or each other, wherever they stand. -/
+structure Quiet (M : Machine V) : Prop where
+  fit : ∀ i s, Fits M.room (M.plate i) (M.spot i s)
+  apart : ∀ i j, i ≠ j → ∀ s t, Apart (M.plate i) (M.spot i s) (M.plate j) (M.spot j t)
+
+/-- Among quiet plates only the key decides. -/
+theorem Quiet.legal (q : M.Quiet) {x y : V → Bool} {h : Place} (l : M.Legal x h)
+    (f : ∀ i, M.Free i (y i) h) : M.Legal y h :=
+  ⟨fun i => q.fit i _, l.key_fits, fun i j e => q.apart i j e _ _, f⟩
+
+variable [DecidableEq V]
+
+/-- The position in which exactly the pieces `i` and `j` are in. For `i = j` it is one piece. -/
+def pair (i j : V) : V → Bool := fun k => decide (k = i ∨ k = j)
+
+theorem pair_in {i j k : V} (h : k = i ∨ k = j) : pair i j k = true := by
+  simp [pair, h]
+
+theorem pair_out {i j k : V} (h : k ≠ i) (h' : k ≠ j) : pair i j k = false := by
+  simp [pair, h, h']
+
+theorem pair_ok (i j : V) : OneOrTwo (pair i j) := by
+  refine ⟨⟨i, pair_in (Or.inl rfl)⟩, ?_⟩
+  intro a b c hab hac hbc ha hb hc
+  simp only [pair, decide_eq_true_eq] at ha hb hc
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> rcases hc with rfl | rfl <;>
+    first
+      | exact hab rfl
+      | exact hac rfl
+      | exact hbc rfl
+
+/-- If all positions with one or two pieces in are legal, then the plates are quiet. For every two
+plates the four joint places all occur in such positions. -/
+theorem quiet (ok : ∀ x, OneOrTwo x → ∃ h, M.Legal x h) (third : ∀ i j : V, ∃ k, i ≠ k ∧ j ≠ k) :
+    M.Quiet := by
+  constructor
+  · intro i s
+    cases s
+    · obtain ⟨k, hk, _⟩ := third i i
+      obtain ⟨h, l⟩ := ok _ (pair_ok k k)
+      have := l.plates_fit i
+      rwa [pair_out hk hk] at this
+    · obtain ⟨h, l⟩ := ok _ (pair_ok i i)
+      have := l.plates_fit i
+      rwa [pair_in (Or.inl rfl)] at this
+  · intro i j e s t
+    cases s <;> cases t
+    · obtain ⟨k, hi, hj⟩ := third i j
+      obtain ⟨h, l⟩ := ok _ (pair_ok k k)
+      have := l.plates_apart i j e
+      rwa [pair_out hi hi, pair_out hj hj] at this
+    · obtain ⟨h, l⟩ := ok _ (pair_ok j j)
+      have := l.plates_apart i j e
+      rwa [pair_out e e, pair_in (Or.inl rfl)] at this
+    · obtain ⟨h, l⟩ := ok _ (pair_ok i i)
+      have := l.plates_apart i j e
+      rwa [pair_in (Or.inl rfl), pair_out (Ne.symm e) (Ne.symm e)] at this
+    · obtain ⟨h, l⟩ := ok _ (pair_ok i j)
+      have := l.plates_apart i j e
+      rwa [pair_in (Or.inl rfl), pair_in (Or.inr rfl)] at this
+
+/-- **At most one plate is free to move.** If the key leaves room for two plates in both of their
+places, both can be pulled out and both can be pushed in. One of the two results has no piece in
+or three pieces in. -/
+theorem two_free (q : M.Quiet) (ok : ∀ x h, M.Legal x h → OneOrTwo x) {x : V → Bool} {h : Place}
+    {i j : V} (e : i ≠ j) (l : M.Legal x h) (fi : ∀ s, M.Free i s h) (fj : ∀ s, M.Free j s h) :
+    False := by
+  have put : ∀ s, M.Legal (fun k => if k = i ∨ k = j then s else x k) h := by
+    intro s
+    refine q.legal l fun k => ?_
+    by_cases hk : k = i ∨ k = j
+    · simp only [if_pos hk]
+      rcases hk with rfl | rfl
+      · exact fi s
+      · exact fj s
+    · simp only [if_neg hk]
+      exact l.key_apart k
+  obtain ⟨⟨k, hk⟩, _⟩ := ok _ _ (put false)
+  by_cases c : k = i ∨ k = j
+  · simp [c] at hk
+  · simp only [if_neg c] at hk
+    refine (ok _ _ (put true)).2 i j k e (fun e => c (Or.inl e.symm)) (fun e => c (Or.inr e.symm))
+      (by simp) (by simp) ?_
+    simp only [if_neg c]
+    exact hk
+
+/-- One place of the key never serves two positions with four different pieces. -/
+theorem apart_pairs (q : M.Quiet) (ok : ∀ x h, M.Legal x h → OneOrTwo x) {i j k l : V}
+    (h1 : i ≠ k) (h2 : i ≠ l) (h3 : j ≠ k) {h : Place}
+    (a : M.Legal (pair i j) h) (b : M.Legal (pair k l) h) : False := by
+  have ai := a.key_apart i
+  have ak := a.key_apart k
+  have bi := b.key_apart i
+  have bk := b.key_apart k
+  rw [pair_in (Or.inl rfl)] at ai bk
+  rw [pair_out h1 h2] at bi
+  rw [pair_out (Ne.symm h1) (Ne.symm h3)] at ak
+  exact two_free q ok h1 a (fun s => by cases s <;> assumption) (fun s => by cases s <;> assumption)
+
 end Machine
 
 end OneKey
