@@ -1,4 +1,4 @@
-// Still missing: nothing here has been built or tested yet. It is the next form and will replace flush-cube-mesh.js.
+// Still missing: the friction sizes. All nine parts build, but how they move is not tested yet. It will replace flush-cube-mesh.js.
 //
 // The plastic of Flush Cube, in millimetres: a core, three plates, two knobs and a heart in three pieces.
 //
@@ -63,13 +63,14 @@
     const face = intersection(onto(2, 0, 1), rect(0, 0, S, W)), end = intersection(onto(0, 1, 2), rect(0, W + clear, W, S));
     const edges = end.flatMap(loop => loop.map((p, i) => [p, loop[(i + 1) % loop.length]]));
     const edge = Math.min(...edges.filter(([p]) => p[1] > S - 1e-6).map(([p]) => p[0]));
+    // An outline that is cut flat gives an edge with almost no height. Both of its ends count.
     const span = y => {
-      const z = edges.flatMap(([[y0, z0], [y1, z1]]) => y < Math.min(y0, y1) - 1e-7 || y > Math.max(y0, y1) + 1e-7 ? []
-        : Math.abs(y1 - y0) < 1e-6 ? [z0, z1] : [z0 + (z1 - z0) * (y - y0) / (y1 - y0)]);
+      const z = edges.flatMap(([[y0, z0], [y1, z1]]) => y < Math.min(y0, y1) - .02 || y > Math.max(y0, y1) + .02 ? []
+        : Math.abs(y1 - y0) < .02 ? [z0, z1] : [z0 + (z1 - z0) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)))]);
       return [Math.min(...z), Math.max(...z)];
     };
     // Under the big face the piece is always as deep as its pocket.
-    const at = y => { const [lo, hi] = span(y); return [y > edge - 1e-6 ? Math.min(lo, S - depth) : lo, hi]; };
+    const at = y => { const [lo, hi] = span(y); return [y > edge - .03 ? Math.min(lo, S - depth) : lo, hi]; };
     const ys = [...new Set(edges.map(([p]) => p[0]))].sort((a, b) => a - b).filter((y, i, all) => !i || y - all[i - 1] > .02 || i === all.length - 1);
     for (let i = ys.length - 1; i; i--) { // one more bend where the lower bound passes the floor of the pocket
       const [a, b] = [span(ys[i - 1])[0], span(ys[i])[0]], z = S - depth;
