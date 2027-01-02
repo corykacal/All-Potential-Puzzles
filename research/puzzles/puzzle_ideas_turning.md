@@ -31,7 +31,7 @@ Seventeen designs for the [puzzle engine](../../lab/engine/README.md), ready for
 A smooth solid cut into six caps that get in each other's way. One is upside down. Put it right.
 
 - **Block.** Caps turn in place by quarter turns. Each of a cap's four sides is a lobe (reaches over the seam) or a bite (stops short). A seam has room for one lobe. Ten lobes on twelve seams leave two holes, which wander like the gap of a fifteen puzzle. Two lobes overlap 5 mm.
-- **Rests on** `crossbar.md`, `ferry.md`, `human.md`, `twin_family.md`.
+- **Rests on** [crossbar.md](../universal/crossbar.md), [ferry.md](ferry.md), [human.md](../background/human.md), [twin_family.md](twin_family.md).
 - **Computed.** All 4,096 patterns: deepest 23 quarter turns, in a set of 120 positions. The start below needs 20, has 1,056 shortest solutions, and every one first undoes the five good caps. Aimless play 482 turns. In that set, "one cap wrong" starts exist at every even number from 2 to 20. Lobes on two storeys reached 59 turns. No legal turn is tighter than the 2 degree seam gap, and lobes worn 3 degrees narrower opened no cheat. About 72% of random tilts of the outer solid pass the 4 mm step rule.
 - **Data.** Caps R L F B U D. Lobe strings `1000 1000 1010 1110 1000 1100`. Sides in order: R: F U B D. L: F D B U. F: U R D L. B: U L D R. U: R F L B. D: R B L F. Side q has a lobe when digit (q minus turn, modulo 4) is 1. Turns when solved `3 0 0 3 2 1`, at the start `3 0 0 3 0 1`. Solution: `L- F+ U+ D+ B+ R- R- B+ B+ L- U+ D+ L- B+ D+ F- R- L- D+ R-`. Run `moonstone_example.py`, and `moonstone_census.cpp` for every pattern.
 - **Sizes (estimate).** 13 parts: rounded cube core 32 mm, six caps, six snap pins. 62 mm across flats, 86 mm corner to corner. Cap undersides cut to 45 degrees, seam gap 1.2 mm. Each cap goes straight in along its axis. Test every outer shape, because a teardrop hid a wrong cap.
@@ -43,7 +43,7 @@ A smooth solid cut into six caps that get in each other's way. One is upside dow
 A broken heart cut like a pie into eight uneven slices. Find a crack that runs straight across, flip one half over, and mend it.
 
 - **Block.** Slices slide round a hub. A slice lying across the cut has its tongue through both flanges, like a bolt through a hasp, so the halves cannot twist.
-- **Rests on** `rotations.md`, `human.md`, `weave_puzzle.md`, `twin_family.md`.
+- **Rests on** [rotations.md](../background/rotations.md), [human.md](../background/human.md), [weave_puzzle.md](weave_puzzle.md), [twin_family.md](twin_family.md).
 - **Computed.** Widths in degrees round the ring:
 
 | Widths | Positions | Hardest | Shortest solutions | Joints that must be undone |
@@ -62,7 +62,7 @@ A broken heart cut like a pie into eight uneven slices. Find a crack that runs s
 A smooth egg that one flip turns jagged. Twist the pointed half, twist the blunt half, or flip one side half a turn.
 
 - **Block.** Slices differ in width. One lying across the cut is a solid bar joining both sides.
-- **Rests on** `rotations.md`, `partial_actions.md`.
+- **Rests on** [rotations.md](../background/rotations.md), [partial_actions.md](../boards/partial_actions.md).
 - **Computed by two programs** (`egg_search.cpp`, `egg_check.py`). A flip is legal in 10 to 19% of positions.
 
 | Widths, pointed / blunt (degrees) | Positions | Hardest | Shortest solutions |
@@ -80,7 +80,7 @@ A smooth egg that one flip turns jagged. Twist the pointed half, twist the blunt
 A raised ribbon runs round a cube, but it is broken. Turn the six faces until it joins up.
 
 - **Block.** Where the ribbon crosses an edge, one face carries it over as a 14 mm wide strap. Sharp corners of the next face hit the strap, rounded ones pass. The stop is about 6 mm deep, the strongest of the corner-and-scoop locks.
-- **Rests on** `crossbar.md`, `handoff.md`, `crossbar_retract.md`.
+- **Rests on** [crossbar.md](../universal/crossbar.md), [handoff.md](../departure/handoff.md), [crossbar_retract.md](../universal/crossbar_retract.md).
 - **Computed.** The example reaches 1,632 of 4,096 poses, average 12.8 quarter turns, at most 21, with 2.4 of six faces free. A harder one averages 20.6, at most 38. A player who only makes visible progress solves 1.2%. Of 157,875 random designs 19% had a single win. Half-turned faces shorten some designs, so keep only those where they do not (7 of 24 in one run).
 - **Data.** Straps `12 8 12 0 0 8`, ribbon ends `12 12 12 9 9 9`, sharp corners `15 15 14 15 11 15`. Bit codes are decoded in `ribbon_cube_search.cpp`. Lazy play: `progress_only.cpp`.
 - **Sizes (estimate).** 13 parts: 44 mm hollow core, six plates 44 mm square and 7 mm thick, six snap pins with square necks. 62 mm overall. Ribbon height is not settled.
@@ -92,7 +92,7 @@ A raised ribbon runs round a cube, but it is broken. Turn the six faces until it
 Eight turning bars form a tower that spells a four-letter word, one letter on each side.
 
 - **Block.** Each side has five cells. Flat cells draw the letter, scooped cells are its background. A sharp edge passes only where the neighbour shows a scoop, and all five levels must clear at once.
-- **Rests on** `comb_fit.md`, `crossbar.md`, `handoff.md`.
+- **Rests on** [comb_fit.md](comb_fit.md), [crossbar.md](../universal/crossbar.md), [handoff.md](../departure/handoff.md).
 - **Computed.** All 65,536 poses searched. LOVE at two settings averages 12 turns (at most 25) and 28 (at most 41). WORK to PLAY takes 21. About five of eight bars are free. A visible-progress player solves 6.4% and 2.2%. The rule held with bars 0.3 mm undersize and 0.6 mm further apart, and failed at 0.9 mm.
 - **Data.** `data/word_tower_love_12.txt`, `data/word_tower_love_28.txt` and `data/word_tower_work_play_21.txt`, made by `word_tower_search.cpp` in about a second.
 - **Sizes (estimate).** 10 parts, 60 x 60 x 90 mm. Bars 18 mm square, printed standing, scoops with 45 degree roofs. Gaps of 2 mm between cells are needed to read the letters. The stop is then 1.6 mm deep and a bar rocks about 16 degrees.
@@ -104,7 +104,7 @@ Eight turning bars form a tower that spells a four-letter word, one letter on ea
 A caged marble is handed from wheel to wheel until it reaches the way out.
 
 - **Block.** Wheels overlap. One turns only if every neighbour shows it a bite or its mouth. A marble halfway across jams both wheels. The wall closes every other mouth. This is the rule of the built Moonlock with a cargo.
-- **Rests on** `crossbar.md`, `rotations.md`, `handoff.md`.
+- **Rests on** [crossbar.md](../universal/crossbar.md), [rotations.md](../background/rotations.md), [handoff.md](../departure/handoff.md).
 - **Computed by two programs.** Five wheels: one shortest solution, 14 moves with four hand-offs, 2,940 positions, about 8 choices each. Without the locks it takes 4. Six wheels: 15 against 6, and 6,096 positions. Single-click states are the whole puzzle: in every collision-free pose tested on a 2 degree grid, one disc of each pair was within 30 degrees of showing its bite.
 - **Data.** Wheels 0 to 4 at lattice points (0,0) (1,0) (0,1) (-1,1) (1,1). Directions 0 to 5 are (1,0) (0,1) (-1,1) (-1,0) (0,-1) (1,-1). Bites `101100 101110 111000 101010 110110`, first digit the mouth. Start turned `0 5 2 1 2`. The marble enters wheel 4 from direction 2 and leaves wheel 1 in direction 0. `elbow_room_check.py` prints both solutions and holds the six-wheel board.
 - **Sizes (estimate).** 8 parts and a 16 mm marble, 165 x 107 x 32 mm. Wheels 56 mm wide, 21 mm tall, overlapping 5.25 mm, roof slot 12 mm. Bite clearance 0.8 mm at 28 mm radius allows about 2 degrees of click error. Round horn tips by 1 mm.
@@ -116,7 +116,7 @@ A caged marble is handed from wheel to wheel until it reaches the way out.
 Three gears in a triangle can never turn. Knock out some teeth and sometimes they can. Line up three bites and the marble drops.
 
 - **Block.** A tooth pushes the tooth in front of it. Two neighbours driven by the same gear clash where they meet, unless a gap is passing.
-- **Rests on** `rotor_interface.md`, `gear_map.md`, `rotations.md`.
+- **Rests on** [rotor_interface.md](../travel/rotor_interface.md), [gear_map.md](../tracks/gear_map.md), [rotations.md](../background/rotations.md).
 - **Computed with real tooth outlines.** Starter: 2,750 positions, farthest 14 turns, no dead ends, random clicking about 6,400 clicks. Expert: 1,123 positions, farthest 44, of which 80 can only be solved by holding a gear between clicks. Holding gears opens shortcuts: 11 random scrambles then took 2 to 9 turns (median 4) and 2 to 11 (median 8), by a longer search that is not kept. Moves were identical for backlash 0.2 to 0.7 mm. None of 427 random kits stuck between clicks.
 - **Data.** Tooth masks, in the order of `three_crowd_gears.cpp`. Starter `000101100011001 100111111111111 100101010110101`. Expert `100110101111010 100111011001111 100111010101111`. Centres 36.2 mm apart, root diameter 30.2, pressure angle 20 to 25, bite radius 8.5 centred 20.9 mm from the axle, module 2.4, 15 tooth places, gears 41 mm across and 8 mm thick.
 - **Biggest risk.** Soft clicks, and a marble resting on a half-open hole. Add the marble to the contact simulation, then print three gears on a pegboard.
@@ -127,7 +127,7 @@ Three gears in a triangle can never turn. Knock out some teeth and sometimes the
 Three rings and a centre disc hang nested in a frame at odd right angles. Make it lie flat.
 
 - **Block.** Each axle ends in a one-sided flag that passes the wall of the ring outside it through a keyhole. An upright flag always passes. A sideways flag overlaps the slot by 2.5 mm unless that side is widened.
-- **Rests on** `crossbar.md`, `handoff.md`, `human.md`.
+- **Rests on** [crossbar.md](../universal/crossbar.md), [handoff.md](../departure/handoff.md), [human.md](../background/human.md).
 - **Computed.** All 256 positions reachable, 3 or 4 moves open at a time. Farthest start found: 22 turns with sturdy keyholes, 35 with three-part ones.
 
 | Keyholes | Start, outermost ring first | Shortest | With nothing blocking | Keys | Program |
@@ -145,7 +145,7 @@ Three rings and a centre disc hang nested in a frame at odd right angles. Make i
 Flip it and three bars crash down and lock wheels. Twist the free wheels. Get the marble to the bottom.
 
 - **Block.** A bar falls until a tooth lands on solid rim. A wheel turns until a tooth standing in a notch meets its wall. Bars never touch each other, so a flip has one outcome.
-- **Rests on** `crossbar.md`, `tilt_depth.md`, `handoff.md`. The proof in [crossbar_retract.md](../universal/crossbar_retract.md#wheels-as-well-as-sliders) covers wheels turned one at a time, but not flips.
+- **Rests on** [crossbar.md](../universal/crossbar.md), [tilt_depth.md](../tilt/tilt_depth.md), [handoff.md](../departure/handoff.md). The proof in [crossbar_retract.md](../universal/crossbar_retract.md#wheels-as-well-as-sliders) covers wheels turned one at a time, but not flips.
 - **Computed by two programs.** 14 moves (6 flips, 8 twists), no dead ends, 5 moves home, 2.4 of 3 wheels free. The minimum stays 14 if the toy is laid on its side, if a wheel is spun past a notch faster than a bar falls, or if wheels can rest between clicks. Resting between clicks and fast spins together cut it to 11 (one program, `hourglass_half.py`), so the wheels need a detent that never rests halfway. Without any one bar: 8, 6 or 10. Aimless 1,868. Positions: 4,276 with plain hands. If a fast twist may skip a notch, the search counts 14,372 and the checker 14,972, because they model fast hands a little differently. Nudging each bar separately would allow 11, and 5 on an earlier board, so the generator must test that.
 - **Data.** 9 clicks a turn. Rims `u-uuuuuu- u-uu-uu-- uu-uuuu-u` (u = notch). Bars `T.T.T....TT TT....TT..T .T.TTT....T` (T = tooth). Holes at `2 2 7`. Programs `hourglass_search.c`, `hourglass_check.py`. In the checker wheels are 6 mm thick every 26 mm, teeth 5 mm tall on a 6.5 mm raster, bar travel 13 mm.
 - **Sizes (estimate).** 13 parts and a 16 mm marble. 90 mm across, 106 mm tall, wheels 72 mm.
@@ -157,7 +157,7 @@ Flip it and three bars crash down and lock wheels. Twist the free wheels. Get th
 Twist the waist, turn it over, hear it all fall. Sort the shafts. A classic made procedural, not an invention.
 
 - **Block.** A barrel lying across the waist stops the twist. Each shaft falls on its own, so order cannot matter. There is always one barrel too many, and it pushes another out of the far end.
-- **Rests on** `three_clocks.md`, `crossbar_retract.md`.
+- **Rests on** [three_clocks.md](../travel/three_clocks.md), [crossbar_retract.md](../universal/crossbar_retract.md).
 - **Computed.**
 
 | Shafts x barrels each | Positions | Hardest | Average |
@@ -176,7 +176,7 @@ Twist the waist, turn it over, hear it all fall. Sort the shafts. A classic made
 A marble maze with a second maze on its back. Its bridges tip as you cross, and both sides share them.
 
 - **Block.** The raised end of a bridge stands 7.5 mm proud under a bar in the lid, leaving 10 mm for a 16 mm marble. Low on one side is high on the other.
-- **Rests on** `reconfiguration.md`, `handoff.md`. Each bridge is an antiparallel 2-toggle, [PSPACE-complete in general](https://erikdemaine.org/papers/Toggles_FUN2018/paper.pdf).
+- **Rests on** [reconfiguration.md](../background/reconfiguration.md), [handoff.md](../departure/handoff.md). Each bridge is an antiparallel 2-toggle, [PSPACE-complete in general](https://erikdemaine.org/papers/Toggles_FUN2018/paper.pdf).
 - **Computed by two programs.** Four bridges: all 288 positions can be solved, the 16 bridge settings are 16 puzzles from 2 to 24 crossings, the longest with about 15 turn-overs. Aimless about 4,300 crossings. Three bridges give 14.
 - **Simulated in 2D.** With a 5 mm step the marble walked through. With 7.5 mm and bridges 34 to 40 mm long the right way worked at every tilt from 15 to 60 degrees, and the wrong way failed in all 14 attitudes tried.
 - **Data.** Landings 0 to 8 row by row. For each, the lane to the right, then the lane down: `aABAbBcAd*BA`. Lower case is a bridge, A or B is open on that face only, `*` on both. Holes at 0, 2, 4, 6. Start at 0 on face A with each bridge low at its first landing. Cup at 8 on face B. Programs `flipside_search.cpp`, `flipside_check.py`.
@@ -189,7 +189,7 @@ A marble maze with a second maze on its back. Its bridges tip as you cross, and 
 A wheel that always rolls back to the same side, until its six weights are in the one order that lets it rest anywhere.
 
 - **Block.** Six weights slide round a ring of bays with one empty bay and one lay-by. Only a neighbour can move into the empty bay.
-- **Rests on** `embodiments.md`, Wilson's theorem on sliding puzzles, and a result on [equiangular polygons](https://research.tue.nl/nl/publications/nothing-new-about-equiangular-polygons/): weights 1 to n round a regular ring balance only if n has two different prime factors.
+- **Rests on** [embodiments.md](../background/embodiments.md), Wilson's theorem on sliding puzzles, and a result on [equiangular polygons](https://research.tue.nl/nl/publications/nothing-new-about-equiangular-polygons/): weights 1 to n round a regular ring balance only if n has two different prime factors.
 - **Computed.** Of the 924 sets of six from 1 to 12, 140 have one answer and its mirror image, and all 140 use the lay-by. 5,040 positions, all reachable, two balance, farthest 49 slides. With mass error 0.5% and play 0.2 mm the answer rests anywhere 100% of the time and the nearest wrong order 0.8%. At 1% and 0.4 mm that is 91% and 7%.
 - **Data.** Weights 3 7 9 10 11 12 units of 1.7 g, each counted whole with its foot. Bays 30 mm from the axle on a triangular grid, so the pull is 0, 1, 1.7, 2 steps and never nearly nothing. Answer round the ring: empty, 3, 7, 12, 11, 9, with the 10 in the lay-by between the empty bay and the 3. Programs `comeback_count.py`, `comeback_noise.py`.
 - **Sizes (estimate).** 8 parts. Wheel 134 mm across and 50 mm wide, 75 g. Towers 8 to 43 mm tall on 24 mm feet.
@@ -201,7 +201,7 @@ A wheel that always rolls back to the same side, until its six weights are in th
 A six-legged jack sits in a ring over a board of pits. Push the ring and the jack somersaults into the next pit. Land the short leg in the shallow pit at the edge and the ring slides off.
 
 - **Block.** A leg too long for a pit stops the ring after 15 to 19 of its 30 mm. The ridge between pits sits between two legs like a gear tooth. Shut lanes have no groove. One lap round four pits turns the jack a third of a turn.
-- **Rests on** `rolling_mission.md`, `physics.md` (Four Corners), `comb_fit.md`, `human.md`.
+- **Rests on** [rolling_mission.md](rolling_mission.md), [physics.md](../background/physics.md) (Four Corners), [comb_fit.md](comb_fit.md), [human.md](../background/human.md).
 - **Computed.** 35,618 random 3D crossings never broke the rule.
 
 | Board | Positions | Rolls from the pit beside the door | Of which lead away | Aimless |
@@ -223,7 +223,7 @@ A six-legged jack sits in a ring over a board of pits. Push the ring and the jac
 A bar with a fat end and a thin end walks in a plate of curved slots. Get each foot over its own hole and lift it out. Two parts, no assembly, the safest print in this note.
 
 - **Block.** Every slot is an arc whose radius is the bar's length. One foot stands while the other swings, or both slide. Lips hold the cone feet down except at matching holes.
-- **Rests on** `rotations.md`, `rolling_mission.md`, `handoff.md`.
+- **Rests on** [rotations.md](../background/rotations.md), [rolling_mission.md](rolling_mission.md), [handoff.md](../departure/handoff.md).
 - **Computed.** 72 standing places, 2.6 choices each. From the IN holes the exit is 5 moves away the wrong way round and 37 the right way. From "wrong way round on OUT" it is 41, aimless 575. Of twelve independent loops eleven change nothing and one turns the bar round. The move list is the same for any play from 0.05 to 0.8 mm. 62 million random nudges on two boards found nothing outside it.
 - **Data.** Nodes on a 38 mm triangular grid, numbered for q from -2 to 2, then r from -2 to 2, with |q + r| at most 2, at 38 x (q + r/2, 0.866 r) mm. OUT is nodes 12 (big) and 7 (small), IN is 4 (big) and 3 (small). Slots as from-to/centre: 0-4/1, 0-1/4, 1-5/4, 2-6/5, 3-8/7, 4-9/5, 4-1/5, 5-2/1, 7-12/8, 7-8/12, 7-3/8, 8-13/12, 10-11/6, 10-6/5, 12-16/13, 13-9/8, 14-18/17, 15-11/10, 17-18/14, 17-14/13, 18-15/14. Board 156 mm across flats, 8 thick. Slots 5.7 wide, spreading at 45 degrees to 12.7. Feet 12 and 10 on 5 mm necks. Smallest island stands on 184 square mm. Program `about_face_search.cpp`. Its search is timed, so another computer may find another board.
 - **Biggest risk.** Binding when both feet slide but the finger pushes one end. Next check: a push simulation at friction 0.3, then print four slots.
@@ -233,7 +233,7 @@ A bar with a fat end and a thin end walks in a plate of curved slots. Get each f
 
 The same walking bar with another goal: a bar-shaped nest two swings away. Build this or About Face. The best version may be About Face's body with these nests.
 
-- **Rests on** `two_cells.md`, `motion.md`, `crossbar_retract.md`.
+- **Rests on** [two_cells.md](two_cells.md), [motion.md](../background/motion.md), [crossbar_retract.md](../universal/crossbar_retract.md).
 - **Computed.** 84 placements, all reachable. 35 moves by the step rule, 34 in a full-motion check with the real grooves. 17 real choices, aimless 240. A first model that moved one foot at a time said 73 and was wrong.
 - **Data.** Places (q, r) on a triangular grid, 28 mm apart, |q|, |r|, |q + r| at most 2. Start on (1,0) (0,1), finish on (-1,1) (0,1). Grooves as centre: from to. (-2,0): (-1,-1) (-1,0). (-1,-1): (-1,0) (-2,0). (-1,0): (-2,1) (-2,0). (-1,0): (-2,0) (-1,-1). (-1,1): (-2,2) (-2,1). (-1,1): (-2,1) (-1,0). (-1,2): (-2,2) (-1,1). (0,-2): (1,-2) (0,-1). (0,-1): (-1,-1) (0,-2). (0,0): (1,0) (0,1). (0,0): (1,-1) (1,0). (0,1): (-1,1) (0,0). (0,2): (-1,2) (0,1). (1,-1): (0,0) (0,-1). (1,0): (2,-1) (2,0). (1,1): (0,2) (0,1). (1,2): (0,2) (1,1). (2,-3): (2,-2) (1,-2). (2,-1): (1,0) (1,-1). (2,1): (1,1) (2,0). (3,-2): (2,-1) (2,-2). Program `two_step_search.cpp`.
 - **Sizes (estimate).** 6 parts, board 134 x 119 mm, nests 3 mm deep.
@@ -245,7 +245,7 @@ The same walking bar with another goal: a bar-shaped nest two swings away. Build
 A brick of twelve hinged cubes covered in studs. Refold it into the same brick with every stud hidden inside.
 
 - **Block.** Cubes block cubes, and a stud that meets anything but its own pit holds the joint 3 mm open.
-- **Rests on** `false_twin.md`, `packing.md`, `folding.md`, `human.md`.
+- **Rests on** [false_twin.md](false_twin.md), [packing.md](../background/packing.md), [folding.md](../background/folding.md), [human.md](../background/human.md).
 - **Computed.** Of 177,147 hinge settings exactly two are bricks, one rough and one smooth. Six to eleven fall one cube short. Turning every hinge over fails: 3 or 4 of 11 stay as they were. The route takes 16 to 18 quarter swings. All four chains solve with the two-pivot hinge, studs and chamfers swept, even at 0.05 mm of clearance. A 48 second search kept 35 of 1,494,749 chains. In another run 1 of 41 could not be folded from rough to smooth, so keep that test.
 - **Data.** Cells are x + 2(y + 2z) in the 2 x 2 x 3 brick. For each hinge let n be the axis joining the cubes (x = 0, y = 1, z = 2). Digits 0 and 2 put the hinge line along axis n + 1, 1 and 3 along n + 2, modulo 3. Digits 0 and 1 use the edge on the positive side of the remaining axis, 2 and 3 the negative. In the goal 0 is shut and 2 is flipped half a turn.
 
@@ -266,7 +266,7 @@ A brick of twelve hinged cubes covered in studs. Refold it into the same brick w
 A snake of twelve elbows on an elastic cord. Plug its head into its tail. The ring only ever closes as a trefoil knot.
 
 - **Block.** Turn everything beyond one joint by half a turn. Bars block bars. At any other angle a 2 mm ridge stands proud and springs on.
-- **Rests on** `topology.md`, `packing.md`, `rolling_mission.md`, `folding.md`.
+- **Rests on** [topology.md](../background/topology.md), [packing.md](../background/packing.md), [rolling_mission.md](rolling_mission.md), [folding.md](../background/folding.md).
 - **Computed.** 2,048 shapes, 1,972 avoid themselves and all those can be reached. Exactly two close, the left and right trefoil. The nearest wrong shape misses by 36 mm. Eight joints must turn from the longest zigzag, and about 1 order in 700 to 900 works. Lift 2.25 mm at every joint and 5.4 mm of straight travel into the bite were modelled, with round bars and plain corners. The 16-arm search stopped after 5,000 shapes, so it is only partly checked.
 - **Data.** Sign, axis, length in 9 mm units. Joints sit mid-arm. Bars at most 17.1 mm corner to corner.
 

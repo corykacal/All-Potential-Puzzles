@@ -1,0 +1,10 @@
+// Three's a Crowd. Searches gear kits with no dead ends. Run: three_crowd_clean 3 1  (seconds, seed)
+// Look for gear kits with no traps: every position a scramble can reach can also be solved click by click.
+#include "three_crowd_gears.h"
+int main(int c,char**a){double T=atof(a[1]);int seed=atoi(a[2]);SUB=(int)lround(360.0/N/DEG);TOT=N*SUB;build();mt19937 g(seed);int M=N*N*N;struct E{int reach=0,trap=0,far=0,med=0;double mean=0,ch=0,teeth=0;};vector<int> nx(M*6);
+  auto ev=[&](const Kit&K){E e;Fast F;mk(K,F);fill(nx.begin(),nx.end(),-2);vector<char> se(M,0);vector<int> q{0};se[0]=1;vector<vector<int>> rv(M);long ch=0;for(size_t i=0;i<q.size();i++){int s=q[i];int p[3]={s/(N*N),s/N%N,s%N};for(int gg=0;gg<3;gg++)for(int d=0;d<2;d++){int o[3];if(step(F,p,gg,d?1:-1,o)){int v=o[0]*N*N+o[1]*N+o[2];ch++;rv[v].push_back(s);if(!se[v]){se[v]=1;q.push_back(v);}}}}
+    e.reach=q.size();e.ch=(double)ch/q.size();vector<int> ds(M,-1),b{0};ds[0]=0;for(size_t i=0;i<b.size();i++)for(int v:rv[b[i]])if(ds[v]<0){ds[v]=ds[b[i]]+1;b.push_back(v);}e.trap=q.size()-b.size();vector<int> h;for(int v:b){h.push_back(ds[v]);e.mean+=ds[v];}sort(h.begin(),h.end());e.mean/=h.size();e.far=h.back();e.med=h[h.size()/2];return e;};
+  auto sc=[&](const E&e){if(e.reach<600)return -1000.0+e.reach;return e.mean+0.15*e.far-0.5*min(e.trap,60)-(e.trap>0?3:0)+2*min(e.ch,4.0);};clock_t t0=clock();auto el=[&](){return (double)(clock()-t0)/CLOCKS_PER_SEC;};double best=-1e9;int n=0;
+  while(el()<T){Kit K;int pr=55+g()%35;for(int i=0;i<3;i++){K.a[i].assign(N,0);for(int k=0;k<N;k++)K.a[i][k]=(int)(g()%100)<pr;K.a[i][1]=K.a[i][2]=0;}E e=ev(K);n++;double s=sc(e);int st=0;while(st<80&&el()<T){Kit Q=K;int r=1+g()%2;while(r--){int i=g()%3,k=g()%N;if(k==1||k==2)continue;Q.a[i][k]^=1;}E u=ev(Q);n++;double v=sc(u);if(v>=s){if(v>s)st=0;else st++;K=Q;s=v;e=u;}else st++;}
+    if(s>best){best=s;printf("traps %d positions %d clicks mean %.1f median %d farthest %d choices %.2f teeth",e.trap,e.reach,e.mean,e.med,e.far,e.ch);for(int i=0;i<3;i++){printf(" ");for(char x:K.a[i])putchar(x?'1':'0');}printf("\n");fflush(stdout);}}
+  printf("evaluated %d\n",n);}

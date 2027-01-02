@@ -28,7 +28,7 @@ Twelve designs for the [puzzle engine](../../lab/engine/README.md), ready for a 
 A cube whose six sides all slide. Each side is the lock on the next one. Get the lid off.
 
 - **Block.** Each side has five stops, 6 mm apart. At each of the 12 edges a tooth stands in a stepped bay cut in the neighbouring side. Lid and bottom are fenced by left and right, those by front and back, those by lid and bottom.
-- **Rests on** `crossbar.md`, `crossbar_retract.md`, `three_clocks.md`.
+- **Rests on** [crossbar.md](../universal/crossbar.md), [crossbar_retract.md](../universal/crossbar_retract.md), [three_clocks.md](../travel/three_clocks.md).
 - **Computed.** A move is one side, any distance. Levels 1 to 4 need 7, 12, 18 and 27 moves until all three guards are clear (Right fully back, Front and Back each dropped at least one click). Positions 9,900, 5,535, 5,681 and 2,033. Aimless about 240, 920, 8,300 and 11,500. About five of six sides can move at any time. Remove any one side on level 4 and 27 falls to between 3 and 22. Solid boxes, 0.2 mm fat or thin per side, gave the same stops. Half clicks, third clicks and several sides at once reached nothing new. In 40 trial cubes only the lid could leave first. That needs the lid's side teeth at most 9 mm right of centre.
 - **Data.** Twelve rows per level, one per edge, in the order lid by right and left, bottom by right and left, right by back and front, left by back and front, back by lid and bottom, front by lid and bottom. First name moves toward the edge. Each row gives the furthest click allowed, by the second side's stop -2 to 2.
   - Level 1 `[2,2,2,-1,2] [2,2,2,2,2] [2,2,2,2,2] [2,2,2,2,2] [2,2,2,2,2] [2,2,2,2,2] [2,-1,2,2,2] [2,-1,2,2,2] [2,2,2,2,2] [2,2,2,2,2] [2,2,2,2,2] [2,2,0,2,2]`
@@ -45,7 +45,7 @@ A cube whose six sides all slide. Each side is the lock on the next one. Get the
 A box shut by three blades, like a camera shutter. Each blade's knob is caught in a small maze, and all three mazes turn together.
 
 - **Block.** Turning the ring drags its slots past all three posts, so any one wall stops it. A knob moves in or out only where its slot has a branch.
-- **Rests on** `three_clocks.md`, `height_bounds.md`, `crossbar.md`, `dial_transfer.md` turned inside out.
+- **Rests on** [three_clocks.md](../travel/three_clocks.md), [height_bounds.md](../travel/height_bounds.md), [crossbar.md](../universal/crossbar.md), [dial_transfer.md](../tracks/dial_transfer.md) turned inside out.
 - **Computed by two programs.** All three blades out takes 24 moves, 412 positions, about four moves open. Pairs take 4, 8 and 8, single blades 2, 1 and 3. Aimless about 19,000. Earlier boards reached 30 moves but left long loose walls.
 - **Data.** `data/maze_iris_24.txt`: 24 clicks round, 4 rows, outermost row first, `-` and `|` are slot. Programs `maze_iris_search.c`, `maze_iris_check.py`. The generator keeps three solid spokes and lets no wall hang more than two cells.
 - **Sizes (estimate).** 8 flat parts, 150 mm across, ring 6 mm thick, pit 48 mm. By beam formula a 20 mm wall 3.5 wide and 6 deep bends 0.4 mm at 10 N, and a 30 mm one 1.4 mm.
@@ -57,7 +57,7 @@ A box shut by three blades, like a camera shutter. Each blade's knob is caught i
 Three faces have slipped off a cube. Slide them back until it is a perfect cube.
 
 - **Block.** Each plate slides only along its key. Moving it drags its maze past one pin and its own pin through another maze.
-- **Rests on** `crossbar.md` (proved for two crossing families, the closed triangle of three is an extension), `handoff.md`, `human.md`.
+- **Rests on** [crossbar.md](../universal/crossbar.md) (proved for two crossing families, the closed triangle of three is an extension), [handoff.md](../departure/handoff.md), [human.md](../background/human.md).
 - **Computed.** Four stops per plate, 64 positions. Asked for 8, 14, 20, 28 and 36 clicks, the generator found 9, 15, 21, 29 and 35. The 21-click one gets within 2 clicks of closed, then must be reopened by 6 of its 9 steps. Aimless about 560 clicks. A 1 mm voxel test found no overlap in any of the 64 positions (`snug_fit.py`).
 - **Worst rattle when closed (computed by linear program).** 0.6 to 1.0 mm sideways and 0.4 to 0.8 mm of lift, for play of 0.1 to 0.3 mm.
 - **Data.** A 21-click example from `snug_search.cpp`. One maze per pair of plates, `@` is both closed. Stops of the first plate run right, those of the second run down, from closed to fully out. Route digits are the stops of X, Y and Z, 3 = fully out.
@@ -82,7 +82,7 @@ o o-o-o   o-o o-o   o o o-o
 Three carved posts hold one plate. It rises only when all three let it.
 
 - **Block.** To raise or lower the plate, all three pins need an upright groove. To turn a post, its pin needs a level groove.
-- **Rests on** `height_bounds.md`, `embodiments.md`, `human.md`.
+- **Rests on** [height_bounds.md](../travel/height_bounds.md), [embodiments.md](../background/embodiments.md), [human.md](../background/human.md).
 - **Computed by two programs.** 35 moves (18 lifts, 17 turns), 8 changes between up and down, all 1,296 positions connected. Each post alone takes 7. Of 301 simulated players who mostly lifted, one got out within 20,000 moves. One search reached 127 moves.
 - **Data.** `data/lift_35.txt`: posts, headings and levels on the first line, then per post the level grooves and the upright grooves, lowest level first, 1 = open. `lift_check.py` draws them. New ones: `lift_search.cpp`.
 - **Sizes (estimate).** 8 parts. Posts 30 mm thick and 95 mm tall, groove roofs at 45 degrees, levels 12 mm, one pin per hole at the lower edge of a 12 mm plate, knob in the middle.
@@ -94,7 +94,7 @@ Three carved posts hold one plate. It rises only when all three let it.
 Three knobs ride one bar, each in its own little maze. Nobody goes up unless everybody can.
 
 - **Block.** The bar moves one level only if every pin has open groove. A knob slides sideways only where its groove runs across.
-- **Rests on** `height_bounds.md` (the mountain climbers' theorem), `embodiments.md`. It would build item 45 of `manifestations.md`.
+- **Rests on** [height_bounds.md](../travel/height_bounds.md) (the mountain climbers' theorem), [embodiments.md](../background/embodiments.md). It would build item 45 of [manifestations.md](../background/manifestations.md).
 - **Computed.**
 
 | Knobs | Bar steps | Changes of direction | Positions |
@@ -114,7 +114,7 @@ Three knobs ride one bar, each in its own little maze. Nobody goes up unless eve
 Every slot recuts the key. Cut it to fit the last one.
 
 - **Block.** Each of five pegs stands left or right in its own lane. At a mouth, square rail ends stop a peg on that side. Deeper in, 30 degree ramps push it across.
-- **Rests on** `comb_fit.md`, `hidden_state.md`, `human.md`, `model_contract.md`, `handoff.md`.
+- **Rests on** [comb_fit.md](comb_fit.md), [hidden_state.md](../background/hidden_state.md), [human.md](../background/human.md), [model_contract.md](../background/model_contract.md), [handoff.md](../departure/handoff.md).
 - **Computed by two programs.** Players are simulated, with perfect memory.
 
 | Example | Pegs, slots, depth | Strokes | Key shapes in play | Reasons by lane | Never generalises |
@@ -138,7 +138,7 @@ Every slot recuts the key. Cut it to fit the last one.
 The maze is inside, the map is outside, and the map is turned the wrong way. Get the core out. Only three parts.
 
 - **Block.** A pin on the core runs in a groove inside the tower. The pointer on the knob moves over a relief map that can be lifted and turned to 12 angles.
-- **Rests on** `hidden_state.md`, and rows `returning_dial` and `reader_bound` of `families.csv`.
+- **Rests on** [hidden_state.md](../background/hidden_state.md), and rows `returning_dial` and `reader_bound` of [families.csv](../families.csv).
 - **Computed.** 60 cells by 12 angles, 720 positions. Three mazes take about 11 moves with the map right, 16 to 23 on average when lost but playing perfectly, and about 90 to 130 with no map. The example: 11.0 on average (at most 14), 22.8 when lost, 89 without the map.
 - **Data.** The example maze is drawn in `bearings_check.py`. New ones: `bearings_search.c`.
 - **Sizes (estimate).** 83 mm across. Groove 2.8 mm deep, 12 columns by 5 rows, 12 teeth at the foot, 12 notches at the rim, 11 of them dead ends. The ring lifts 4 mm and needs 3.
@@ -151,7 +151,7 @@ The maze is inside, the map is outside, and the map is turned the wrong way. Get
 Five claws hold a stone. One ring moves them all. Make all five let go at once.
 
 - **Block.** Each peg rides its own two-lane track. One tooth pushes it to the open lane and another pushes it back, whichever way the ring turns.
-- **Rests on** `three_clocks.md`, `sacrifice.md`, `hidden_state.md`, and row `drive_latch` of `families.csv`.
+- **Rests on** [three_clocks.md](../travel/three_clocks.md), [sacrifice.md](sacrifice.md), [hidden_state.md](../background/hidden_state.md), and row `drive_latch` of [families.csv](../families.csv).
 - **Computed by two programs.** 121 states, worst start three changes of direction and 33 clicks. Without one claw it needs one or two. Random swings about 2,900 on average. A full turn wipes every memory, so nothing traps the player. 42% of random rings cannot be solved and 39% need no reversal. A ring of K claws [never needs more than K minus two](../travel/claw_ring.md), so three is the most for five claws.
 - **Data.** 12 clicks a turn. Each claw lets go and grabs at boundaries `(8,2) (0,9) (4,3) (9,10) (3,8)`. Programs `talon_search.py`, `talon_check.py`.
 - **Sizes (estimate).** About nine flat parts, 140 mm across.
@@ -163,7 +163,7 @@ Five claws hold a stone. One ring moves them all. Make all five let go at once.
 A round puck with a turntable, three dead-end grooves and four captive sliders. Park them so the raised cords run unbroken.
 
 - **Block.** A slider lying across the table's edge jams against the groove wall. Turns click every 60 degrees.
-- **Rests on** `rotations.md`, `ferry.md`, `human.md`, `twin_family.md`.
+- **Rests on** [rotations.md](../background/rotations.md), [ferry.md](ferry.md), [human.md](../background/human.md), [twin_family.md](twin_family.md).
 - **Computed.** Lengths in units of 15 mm. Grooves 3 3 3, table 2, sliders 1 1 2 2: 7,680 positions, 24 table turns to park all, average 13.9, about six choices. Grooves 2 2 1, table 3, sliders 2 1 2 1: 1,056 positions, 17 turns, average 10.1. The large one's hardest starts need no step back, so it rewards planning.
 - **Win signal.** Chosen cord crossings work: 10.8% of valid patterns make every one of the 56 wrong parkings break at least two cords (`roundhouse_cords.py`). Smooth relief and random ripples hid some wrong parkings, with steps under 1 mm.
 - **Data.** Both boards with homes and deepest starts: `roundhouse_goal.py`, solver `roundhouse.py`.
@@ -176,7 +176,7 @@ A round puck with a turntable, three dead-end grooves and four captive sliders. 
 One knob joins three loops of posts into one long loop and splits them again. Get each height home.
 
 - **Block.** Each leaf passes under its own arch. A post taller than the arch stops. Between clicks the rotor faces solid wall.
-- **Rests on** `weave_puzzle.md`, `hand_trial.md` (Night Line), `rotations.md`.
+- **Rests on** [weave_puzzle.md](weave_puzzle.md), [hand_trial.md](hand_trial.md) (Night Line), [rotations.md](../background/rotations.md).
 - **Computed.** 17,153,136 arrangements, all solvable, longest 20 moves, average 13.8, about nine choices. The best of 16 fixed rhythms solved 0.7% of mixes. At least 90% of random runs were unsolved after 20,000 moves. Shaped doorways were worse: one rhythm solved 24%. Mixing by hand gets only about eight moves deep, so make the arches one lift-off collar.
 - **Data.** 18 posts, six each of 6, 11 and 16 mm. Each leaf holds four outer posts and two in the rotor. Programs `clover_rhythm.cpp`, `clover_full.cpp` (a long run), `clover_sizes.py`.
 - **Sizes (computed in 2D).** Foot 13.7 mm, leaf circle radius 13.9, rotor radius 24.1, leaf slack 1.38 mm, joined loop slack 4.33 to 6.66 mm, board about 103 mm.
@@ -188,7 +188,7 @@ One knob joins three loops of posts into one long loop and splits them again. Ge
 A ring of posts and a revolving door. Short posts slip through it, tall ones must ride it. Match every post to the rim beside it.
 
 - **Block.** Four posts stand on a turntable with a handle across it. Tall posts are about 5 mm too tall for its opening. Half a turn swaps the four end for end.
-- **Rests on** `rotations.md`, `hand_switch.md`.
+- **Rests on** [rotations.md](../background/rotations.md), [hand_switch.md](hand_switch.md).
 - **Computed.** 16 posts (six low, six middle, four tall) reach 1,453,452 of 1,681,680 orders, longest 41 moves, about six choices. The average is 22 to 23, depending on the hill. Without the barrier the same ring never needs more than 19. Assemble it solved, because play cannot reach every order.
 - **Data.** `crown_full 0001112222111000 1`: heights 0, 1, 2 round the ring, where the first four posts stand on the table and heights up to 1 pass.
 - **Sizes (estimate).** 19 parts, base 106 x 84 mm, table 56 mm across.
@@ -200,7 +200,7 @@ A ring of posts and a revolving door. Short posts slip through it, tall ones mus
 Every wheel you pass turns behind you. Walk there and back and nothing has changed. Walk round a block and everything has. Get the knob into the empty seat.
 
 - **Block.** The knob's foot carries the wheel beside it a quarter turn, like a Geneva drive. At a shut corner the slot is only a dimple and the foot stops after 0.8 mm.
-- **Rests on** `tangles.md` (echo, reprise), `algebra.md` (badges), `handoff.md`, `lane_plate.md`.
+- **Rests on** [tangles.md](../words/tangles.md) (echo, reprise), [algebra.md](../background/algebra.md) (badges), [handoff.md](../departure/handoff.md), [lane_plate.md](../universal/lane_plate.md).
 - **Computed.** The four and eight wheel boards were solved by two programs. The five wheel board was not kept, and `pinwheels_check.py` holds another one (66 positions, 24 to 28).
 
 | Wheels | Positions | Shortest trip, either way | Aimless |

@@ -1,0 +1,11 @@
+// Two-Step. Moves with both feet, used by two_step_search.cpp. Run: included, not run
+#pragma once
+#include "two_step_places.h"
+#include <tuple>
+// rebuild L.g with EVERY corner-to-corner linkage motion (pivot, shuffle, orbit, swing-out-and-return, trapezoids)
+static void fullGraph(Lat&L,double tol=0.004,int n=240){ int M=L.arcs.size(),S=L.st.size(); map<tuple<int,int,int,int>,int> memo; // returns bitmask of corner labels packed
+ auto comps=[&](int a,int b)->int{P d=Lat::sub(L.arcs[b].c,L.arcs[a].c);auto key=make_tuple(L.arcs[a].k,L.arcs[b].k,d.first,d.second);auto it=memo.find(key);if(it!=memo.end())return it->second;double dx=L.X(d),dy=L.Y(d);vector<char>in((n+1)*(n+1),0);vector<double>ca(n+1),sa(n+1),cb(n+1),sb(n+1);for(int i=0;i<=n;i++){double t=(L.arcs[a].k+(double)i/n)*M_PI/3,u=(L.arcs[b].k+(double)i/n)*M_PI/3;ca[i]=cos(t);sa[i]=sin(t);cb[i]=dx+cos(u);sb[i]=dy+sin(u);}bool any=false;for(int i=0;i<=n;i++)for(int j=0;j<=n;j++){double f=hypot(ca[i]-cb[j],sa[i]-sb[j])-1;if(fabs(f)<=max(tol,0.6*M_PI/3/n*1.5)){in[i*(n+1)+j]=1;any=true;}}int c[4]={0,n,n*(n+1),n*(n+1)+n};int lab4[4]={-1,-1,-1,-1};if(any){vector<int>lab((n+1)*(n+1),-1);int comp=0;for(int s=0;s<4;s++){if(!in[c[s]]||lab[c[s]]>=0)continue;vector<int>q{c[s]};lab[c[s]]=comp;for(size_t h=0;h<q.size();h++){int x=q[h],i=x/(n+1),j=x%(n+1);for(int di=-1;di<=1;di++)for(int dj=-1;dj<=1;dj++){int u=i+di,v=j+dj;if(u<0||v<0||u>n||v>n)continue;int y=u*(n+1)+v;if(in[y]&&lab[y]<0){lab[y]=comp;q.push_back(y);}}}comp++;}for(int s=0;s<4;s++)lab4[s]=lab[c[s]];}
+  int r=0;for(int s=0;s<4;s++)r|=((lab4[s]+1)&7)<<(3*s);memo[key]=r;return r;};
+ for(auto&v:L.g){vector<WE>w;for(auto&m:v)if(m.type==0)w.push_back(m);v=w;}
+ for(int a=0;a<M;a++)for(int b=0;b<M;b++){P d=Lat::sub(L.arcs[b].c,L.arcs[a].c);if(hypot(L.X(d),L.Y(d))>3.01)continue;int r=comps(a,b);if(!r)continue;int A[2]={L.arcs[a].u,L.arcs[a].v},B[2]={L.arcs[b].u,L.arcs[b].v};for(int s=0;s<4;s++)for(int t=0;t<4;t++)if(s!=t){int ls=(r>>(3*s))&7,lt=(r>>(3*t))&7;if(!ls||ls!=lt)continue;auto i1=L.sid.find({A[s/2],B[s%2]}),i2=L.sid.find({A[t/2],B[t%2]});if(i1==L.sid.end()||i2==L.sid.end())continue;int type=(s/2!=t/2&&s%2!=t%2)?1:2;bool dup=false;for(auto&m:L.g[i1->second])if(m.to==i2->second&&(m.type==0)&&((m.a1==a)||(m.a1==b)))dup=true;if(!dup)L.g[i1->second].push_back({i2->second,a,a==b?-1:b,type});}}
+}

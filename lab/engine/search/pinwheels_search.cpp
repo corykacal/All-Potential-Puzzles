@@ -1,0 +1,39 @@
+// Pinwheels. Searches wheels, filled streets and seats. Run: pinwheels_search 2 2 black 3 1 500 2  (rows, columns, which blocks, seconds, seed, cap, restarts)
+// Hill-climb: maximise set distance between two bays (every crossing hard, both ways), then report choice statistics.
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+#include <random>
+#include <algorithm>
+#include <string>
+#include <chrono>
+#include <map>
+#include <cmath>
+using namespace std; typedef unsigned int u32; int R,C,NN; static inline int node(int i,int j){return i*(C+1)+j;}
+struct Inst{ vector<int> wid,pat; vector<char> wall; int A,B,nw; };
+struct Mv{int to,w1,k1,d1,w2,k2,d2;};
+vector<vector<Mv>> moves(const Inst&I){ vector<vector<Mv>> mv(NN); for(int i=0;i<=R;i++)for(int j=0;j<=C;j++){int u=node(i,j);
+  if(j<C&&!I.wall[u*2]){int v=node(i,j+1);int wa=i>0?I.wid[(i-1)*C+j]:-1,wb=i<R?I.wid[i*C+j]:-1; mv[u].push_back({v,wa,3,-1,wb,0,1}); mv[v].push_back({u,wa,2,1,wb,1,-1});}
+  if(i<R&&!I.wall[u*2+1]){int v=node(i+1,j);int wl=j>0?I.wid[i*C+j-1]:-1,wr=j<C?I.wid[i*C+j]:-1; mv[u].push_back({v,wl,1,1,wr,0,-1}); mv[v].push_back({u,wl,2,-1,wr,3,1});}} return mv;}
+static inline bool step(const Inst&I,const Mv&m,u32 rb,u32&nb){ nb=rb; if(m.w1>=0){int r=(rb>>(2*m.w1))&3; if(!((I.pat[m.w1]>>((m.k1-r)&3))&1)) return false; nb&=~(3u<<(2*m.w1)); nb|=(u32)((r+m.d1)&3)<<(2*m.w1);} if(m.w2>=0){int r=(rb>>(2*m.w2))&3; if(!((I.pat[m.w2]>>((m.k2-r)&3))&1)) return false; nb&=~(3u<<(2*m.w2)); nb|=(u32)((r+m.d2)&3)<<(2*m.w2);} return true;}
+static vector<int> D; static vector<u32> Q,comp_; static vector<u32> stampv; static u32 stampc=0;
+// component from home state (A, all rot 0); then multi-source from all A states; returns set distance, mean
+bool eval(const Inst&I,int cap,int&mn,double&mean,size_t&cs){ auto mv=moves(I); size_t S=((size_t)1<<(2*I.nw))*NN; if(D.size()!=S){D.assign(S,-1);} vector<u32>&q=comp_; q.clear(); u32 s=I.A; D[s]=0;q.push_back(s); bool big=false; for(size_t h=0;h<q.size();h++){u32 x=q[h],rb=x/NN;for(auto&m:mv[x%NN]){u32 nb;if(!step(I,m,rb,nb))continue;u32 y=nb*NN+m.to;if(D[y]<0){D[y]=1;q.push_back(y);}} if((int)q.size()>cap){big=true;break;}}
+ cs=q.size(); for(u32 x:q)D[x]=-1; if(big){mn=-2;return false;}
+ // distances from B set
+ vector<u32>&p=Q;p.clear(); for(u32 x:q)if((int)(x%NN)==I.B){D[x]=0;p.push_back(x);} for(size_t h=0;h<p.size();h++){u32 x=p[h],rb=x/NN;for(auto&m:mv[x%NN]){u32 nb;if(!step(I,m,rb,nb))continue;u32 y=nb*NN+m.to;if(D[y]<0){D[y]=D[x]+1;p.push_back(y);}}}
+ mn=1<<30;double sum=0;int c=0; for(u32 x:q)if((int)(x%NN)==I.A){ if(D[x]>=0){mn=min(mn,D[x]);sum+=D[x];c++;} } for(u32 x:p)D[x]=-1; if(!c||mn==(1<<30)){mn=-1;mean=0;return false;} mean=sum/c; return true;}
+int unhung(const Inst&I){int n=0;for(int i=0;i<R;i++)for(int j=0;j<C;j++)if(I.wid[i*C+j]>=0){bool h=I.wall[node(i,j)*2]||I.wall[node(i+1,j)*2]||I.wall[node(i,j)*2+1]||I.wall[node(i,j+1)*2+1];if(!h)n++;}return n;}
+int main(int argc,char**argv){ R=atoi(argv[1]);C=atoi(argv[2]);string mode=argv[3];double secs=atof(argv[4]);int seed=atoi(argv[5]);int cap=atoi(argv[6]);int restarts=atoi(argv[7]); string obj=argc>8?argv[8]:"min";int Lcap=argc>9?atoi(argv[9]):0;
+ NN=(R+1)*(C+1); mt19937 rng(seed); auto U=[&](){return (rng()%1000000)/1e6;}; Inst gb; double gs=-1; int gmn=0; double gmean=0; size_t gcs=0;
+ auto t0=chrono::steady_clock::now(); long ev=0; for(int rs=0;rs<restarts;rs++){ double tend=secs*(rs+1)/restarts; Inst I; I.wid.assign(R*C,-1);I.nw=0; for(int r=0;r<R;r++)for(int c=0;c<C;c++){bool b=((r+c)&1)==0; if(mode=="all"||(mode=="black"&&b)||(mode=="white"&&!b))I.wid[r*C+c]=I.nw++;} I.pat.resize(I.nw); for(auto&p:I.pat)p=1+rng()%14; I.wall.assign(NN*2,0); for(auto&w:I.wall)w=U()<0.12; I.A=0;I.B=NN-1; vector<int> bn; for(int nd=0;nd<NN;nd++){int i=nd/(C+1),j=nd%(C+1);if(i==0||j==0||i==R||j==C)bn.push_back(nd);} I.A=bn[rng()%bn.size()]; do I.B=bn[rng()%bn.size()]; while(I.B==I.A);
+  double cur=-1; double T0=3,T1=0.3; double tb=secs*rs/restarts; while(true){ double t=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(t>tend)break; double T=T0*pow(T1/T0,(t-tb)/(tend-tb)); Inst J=I; int k=1+rng()%2; while(k--){ int w=rng()%100; if(w<50){int x=rng()%J.nw; J.pat[x]^=1<<(rng()%4); if(!J.pat[x])J.pat[x]=1<<(rng()%4);} else if(w<85){J.wall[rng()%(NN*2)]^=1;} else {int&e=(w&1)?J.A:J.B; e=bn[rng()%bn.size()];} } if(J.A==J.B)continue;{bool full=false;for(int z:J.pat)if(z==15)full=true;if(full&&obj=="all")continue;} int mn;double me;size_t cs; ev++; double sc; if(!eval(J,cap,mn,me,cs)) sc=-1; else if(obj=="all"){sc=mn<Lcap?mn:Lcap+2.0*log2((double)cs)-0.5*max(0,mn-Lcap-8);if(mn>=Lcap){int es=0;for(int w=0;w<J.nw;w++){Inst K=J;K.pat[w]=15;int a2;double b2;size_t c2;if(eval(K,cap*6,a2,b2,c2)&&a2<mn)es++;}sc+=4.0*es;}sc-=5.0*unhung(J);}else if(obj=="bushy") sc=(mn<Lcap? mn : Lcap+3.0*log2((double)cs)-0.5*max(0,mn-Lcap-6)); else sc=(obj=="min"? mn+0.1*me : me+0.3*mn); if(sc>=cur||U()<exp((sc-cur)/T)){I=J;cur=sc; if(sc>gs&&unhung(J)==0){gs=sc;gb=J;gmn=mn;gmean=me;gcs=cs;}} } }
+ printf("== %dx%d %s wheels %d evals %ld best min-crossing %d mean %.1f component %zu\n",R,C,mode.c_str(),gb.nw,ev,gmn,gmean,gcs);
+ for(int r=0;r<R;r++){for(int c=0;c<C;c++){int w=gb.wid[r*C+c];if(w<0)printf(" post ");else{printf(" ");for(int k=0;k<4;k++)putchar((gb.pat[w]>>k&1)?'O':'x');printf(" ");}}printf("\n");}
+ printf(" missing streets:");for(int i=0;i<=R;i++)for(int j=0;j<=C;j++){int u=node(i,j);if(j<C&&gb.wall[u*2])printf(" %d%dE",i,j);if(i<R&&gb.wall[u*2+1])printf(" %d%dS",i,j);}printf("\n bays %d%d %d%d\n",gb.A/(C+1),gb.A%(C+1),gb.B/(C+1),gb.B%(C+1));
+ auto mv=moves(gb); int mn;double me;size_t cs; eval(gb,cap,mn,me,cs); size_t S=((size_t)1<<(2*gb.nw))*NN; vector<int> dB(S,-1); vector<u32> p; for(u32 x:comp_)if((int)(x%NN)==gb.B){dB[x]=0;p.push_back(x);} for(size_t h=0;h<p.size();h++){u32 x=p[h];for(auto&m:mv[x%NN]){u32 nb;if(!step(gb,m,x/NN,nb))continue;u32 y=nb*NN+m.to;if(dB[y]<0){dB[y]=dB[x]+1;p.push_back(y);}}}
+ map<int,int>deg; for(u32 x:comp_){int k=0;u32 nb;for(auto&m:mv[x%NN])if(step(gb,m,x/NN,nb))k++;deg[k]++;} printf(" legal-move counts:");for(auto&q:deg)printf(" %d:%d",q.first,q.second);printf("\n"); u32 sA=0;int v=1<<30,mxv=0,ca=0,cb=0; for(u32 x:comp_){if((int)(x%NN)==gb.A){ca++;if(dB[x]<v){v=dB[x];sA=x;} mxv=max(mxv,dB[x]);} if((int)(x%NN)==gb.B)cb++;} printf(" wheel settings seen at A %d, at B %d; crossing min %d max %d\n",ca,cb,v,mxv);
+ u32 x=sA;int prev=-1,ch=0;printf(" route:");while(dB[x]>0){int k=0;u32 nx=0;for(auto&m:mv[x%NN]){u32 nb;if(!step(gb,m,x/NN,nb))continue;if(m.to!=prev)k++;u32 y=nb*NN+m.to;if(dB[y]==dB[x]-1)nx=y;}if(k>1)ch++;printf(" %d%d%s",(int)(x%NN)/(C+1),(int)(x%NN)%(C+1),k>1?"*":"");prev=x%NN;x=nx;}printf(" %d%d ; choice points %d\n",(int)(x%NN)/(C+1),(int)(x%NN)%(C+1),ch);
+ double tot=0;int N=300;for(int r=0;r<N;r++){u32 y=sA;int pv=-1;long n=0;while((int)(y%NN)!=gb.B&&n<300000){u32 opt[4];int no=0;u32 back=0;for(auto&m:mv[y%NN]){u32 nb;if(!step(gb,m,y/NN,nb))continue;u32 z=nb*NN+m.to;if(m.to==pv)back=z;else opt[no++]=z;}u32 z=no?opt[rng()%no]:back;pv=y%NN;y=z;n++;}tot+=n;}{double te=0;int big=0;for(int r=0;r<300;r++){u32 u=sA;vector<u32>mem;long n=0;while((int)(u%NN)!=gb.B&&n<100000){u32 o[4],o2[4];int no=0,n2=0;for(auto&m:mv[u%NN]){u32 nb;if(!step(gb,m,u/NN,nb))continue;u32 y=nb*NN+m.to;o2[n2++]=y;if(find(mem.begin(),mem.end(),y)==mem.end())o[no++]=y;}mem.push_back(u);if(mem.size()>12)mem.erase(mem.begin());u=no?o[rng()%no]:o2[rng()%n2];n++;}te+=n;}int ball=0;for(u32 z:comp_)if(dB[z]>=0&&dB[z]<v)ball++;printf(" aimless %.0f ; explorer with a 12-state memory %.0f ; states closer to goal than start %d (%.1f per step)\n",tot/N,te/300,ball,ball/(double)v);}
+ printf(" wheel always-open ->");for(int w=0;w<gb.nw;w++){Inst J=gb;J.pat[w]=15;int a;double b;size_t c; if(!eval(J,4000000,a,b,c))a=-1;printf(" %d",a);}Inst J=gb;for(auto&q:J.pat)q=15;int a;double b;size_t c;eval(J,40000000,a,b,c);printf("; all open -> %d\n",a);
+}

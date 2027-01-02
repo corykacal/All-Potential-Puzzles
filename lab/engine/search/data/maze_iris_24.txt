@@ -1,0 +1,8 @@
+random play 18832 | glides 24 reach 412 open-states 1 choices 3.99 | with one blade left out: 4 8 8
+o-o o o o o o o o o-o o-o o-o o o o o o o o o o 
+|   | |   | | | |   |   |         |   | | | | | 
+o-o o-o o o-o-o o-o-o o-o o o o o-o o-o o o-o o 
+| | | | | | | | | | | | | | | | | | | | |   | | 
+o o-o o-o o o o-o o o-o o o-o-o-o o-o o-o o o-o-
+  | | |   | | | | | | | |   | | | | | | | | | | 
+o o o o-o o o o o o o o o o-o o o o o o o o-o o-

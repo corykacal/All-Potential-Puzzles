@@ -3,14 +3,15 @@
 //
 // A key lies along x, its bow at x < 0, stop s from s*pitch to (s+1)*pitch.
 // Teeth point to +y and -y. Keys are stacked in z and ride on each other in
-// dovetails along y = 0, so they can only slide lengthwise.
+// dovetails along y = 0, so they can only slide lengthwise. The gold key lies on
+// top. The two steel keys end in one tooth too tall for the ring, so they stay.
 (() => {
   "use strict";
   if (!globalThis.PuzzleSolid && typeof require==="function") require("../../../docs/solid.js");
   const {union,difference,intersection,disc,rect,offset,transform,distance,stack}=PuzzleSolid;
   const range=n=>Array.from({length:n},(_,i)=>i);
   // core: half height of the bare blade. step: one tooth step. thick: one key.
-  const D={pitch:9,step:4,core:5,cut:1.4,bevel:.7,thick:6,air:.1,throat:7,
+  const D={pitch:9,step:4,core:5,cut:1.4,bevel:.7,end:{length:7,extra:1.5},thick:6,air:.1,throat:7,
     rib:{half:1.6,straight:.8,top:2,edge:.3},gap:.3,
     wall:8.5,peg:{neck:1.1,half:2.4,top:4,length:5,fit:.1,in:.5}};
   // The dovetails and the sides of the ring fit closer than the teeth do. That is
@@ -26,30 +27,46 @@
   // A box with cut corners.
   const box=(x0,y0,x1,y1,k)=>poly([x0+k,y0],[x1-k,y0],[x1,y0+k],[x1,y1-k],[x1-k,y1],[x0+k,y1],[x0,y1-k],[x0,y0+k]);
   const pill=(x,y,w,h,r,n=5)=>[[[1,-1],[1,1],[-1,1],[-1,-1]].flatMap(([a,b],q)=>range(n+1).map(i=>{ const t=(q-1+i/n)*Math.PI/2; return [x+a*(w/2-r)+r*Math.cos(t),y+b*(h/2-r)+r*Math.sin(t)]; }))];
+  // Five points with round tips. One points at the ring, so the groove leaves
+  // through the dent on the far side and not through a thin tip.
+  function star(R,r,k,n=5) {
+    const tip=range(5).map(i=>Math.PI*(.4*i+1.2)),out=[];
+    for (const t of tip) {
+      const P=[R*Math.cos(t),R*Math.sin(t)],A=t-Math.PI/5,B=t+Math.PI/5,a=[r*Math.cos(A),r*Math.sin(A)],b=[r*Math.cos(B),r*Math.sin(B)];
+      const u=Math.atan2(P[1]-a[1],P[0]-a[0])-Math.PI/2,w=Math.atan2(b[1]-P[1],b[0]-P[0])-Math.PI/2; let d=w-u; while (d<0) d+=2*Math.PI;
+      // The tip is an arc of radius k that touches both sides of the point.
+      const half=Math.atan2(r*Math.sin(Math.PI/5),R-r*Math.cos(Math.PI/5)),q=R-k/Math.sin(half),c=[q*Math.cos(t),q*Math.sin(t)];
+      out.push(a,...range(n+1).map(i=>[c[0]+k*Math.cos(u+d*i/n),c[1]+k*Math.sin(u+d*i/n)]));
+    }
+    return [out];
+  }
+  // No hole may cross the groove, or strands of its roof would end in mid air.
   const bows=[
-    {at:[-27,17],make:()=>[disc(0,0,18.5,48),disc(-1,3,7.5,32)]},
-    {at:[-42,0],make:()=>[pill(0,0,34,34,8),pill(-6.5,0,9,15,3.5)]},
-    {at:[-27,-17],make:()=>[union(disc(-9.5,-1,9.8,36),disc(1,-10,9.8,36),disc(9.5,1.5,9.8,36),disc(0,0,8,24)),disc(0,-2.2,5.5,28)]}
+    {at:[-26,17],neck:-24,make:()=>[disc(0,0,18,48),disc(-1,3,7.5,32)]},
+    {at:[-26,-11],neck:-30,make:()=>[pill(0,0,36,42,7,8),pill(-1,-5,15,15,3.5)]},
+    {at:[-47,0],neck:-62,make:()=>[star(27,13,2.4),[]]}
   ];
-  // Teeth in one walk: out along the upper edge, back along the lower one.
-  function edge(heights,p,k) {
-    const out=[]; let old=null;
+  // Teeth in one walk: out along the upper edge, back along the lower one. Tooth
+  // s runs from x[s] to x[s+1].
+  function edge(heights,x,k) {
+    const out=[[-3,heights[0]]]; let old=heights[0];
     heights.forEach((h,s)=>{
-      const x=s*p;
-      if (old===null) out.push([-3,h]);
-      else if (h>old) out.push([x,old],[x,h-k],[x+k,h]);
-      else if (h<old) out.push([x-k,old],[x,old-k],[x,h]);
+      if (h>old) out.push([x[s],old],[x[s],h-k],[x[s]+k,h]);
+      else if (h<old) out.push([x[s]-k,old],[x[s],old-k],[x[s],h]);
       old=h;
     });
-    const end=heights.length*p; out.push([end-k,old],[end,old-k]);
+    const end=x[heights.length]; out.push([end-k,old],[end,old-k]);
     return out;
   }
   function outline(key,i,levels) {
-    const p=D.pitch,up=edge(key.lo.map(l=>D.core+l*D.step),p,D.cut),low=edge(key.hi.map(h=>D.core+(levels-1-h)*D.step),p,D.cut).map(([x,y])=>[x,-y]);
+    // The last tooth of a steel key, up on one and down on the other. The ring
+    // would have to go one step further than any key allows.
+    const n=key.lo.length,x0=range(n+1).map(s=>s*D.pitch),tall=D.core+levels*D.step+D.end.extra,last=up=>i===2?[]:[(i===0)===up?tall:D.core],xs=i===2?x0:[...x0,n*D.pitch+D.end.length];
+    const up=edge([...key.lo.map(l=>D.core+l*D.step),...last(true)],xs,D.cut),low=edge([...key.hi.map(h=>D.core+(levels-1-h)*D.step),...last(false)],xs,D.cut).map(([x,y])=>[x,-y]);
     const blade=[[...low,...up.reverse()]],[x,y]=bows[i].at,[bow,hole]=bows[i].make().map(r=>transform(r,{dx:x,dy:y}));
     // The shoulder stops the ring at home, whether it is high or low.
     const H=D.core+(levels-1)*D.step/2+2.5,shoulder=box(-6.5,-H,-.6,H,1.6);
-    const neck=box(i===1?-30:-21,-D.core,2,D.core,1),arm=i===1?[]:[box(-20,Math.min(0,y),-4,Math.max(0,y),2)];
+    const neck=box(bows[i].neck,-D.core,2,D.core,1),arm=y?[box(-20,Math.min(0,y),-4,Math.max(0,y),2)]:[];
     return difference(union(blade,bow,neck,shoulder,...arm),hole);
   }
   function key(layout,i,c) {
@@ -90,9 +107,9 @@
     }
     return stack(slabs,{creases});
   }
-  const names=["Round key","Square key","Clover key","Ring","Clip"];
+  const names=["Round key","Square key","Gold key","Ring","Clip"];
   function parts(layout,c) {
-    const C=PuzzleLab.colors,hue=[C[3],C[0],C[1]],mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
+    const hue=["#7c92a3","#a9b8c4",PuzzleLab.colors[0]],mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
     const keys=range(3).map(i=>{ const m=key(layout,i,c),[x,y,z]=mid(m); return PuzzleGeometry.part(names[i],m,hue[i],[x-D.pitch/2,y,z+layer(i)]); });
     return [...keys,...[false,true].map(q=>{ const m=half(layout,c,q); return PuzzleGeometry.part(names[q?4:3],m,PuzzleLab.dark,mid(m)); })];
   }

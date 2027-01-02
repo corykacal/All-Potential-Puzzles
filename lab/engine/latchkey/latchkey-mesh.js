@@ -1,15 +1,18 @@
 // Printed parts for Latchkey, in mm. Two plates print flat with their walls up
-// and are pegged back to back. The key prints lying down. The world has the
-// middle of the plate at z = 0, the front walls up and the key's ring on top.
+// and are pegged back to back. The key prints lying down. The dock, a raised
+// frame round the keyhole in the key's own colour, prints face down with its
+// pegs up. The world has the middle of the plate at z = 0, the front walls up
+// and the key's ring on top.
 (() => {
   "use strict";
   if (!globalThis.PuzzleSolid && typeof require==="function") require("../../../docs/solid.js");
   const {union,difference,offset,rect,disc,stack}=PuzzleSolid;
   const U=10;                      // one square of the plate
-  const Z={plate:3,wall:4,arm:5};  // thickness of a plate, height of a wall, height of an arm
-  const SLOT=3.2, HOLE=4.8, ROUND=6.6, tip=14.75, edge=1.4;
+  const Z={plate:3,wall:5,arm:6};  // thickness of a plate, height of a wall, height of an arm
+  const SLOT=3.6, HOLE=5.05, ROUND=6.6, tip=14.75, edge=1.4;
+  // Walls of 4 mm let a loose key roll 28 degrees and duck one side of an arm under a wall. 5 mm stops that.
   // c is the gap per side. Everything that moves belongs to the key.
-  const sizes=c=>({shaft:SLOT-c-.25,wide:4.75-c,reach:14.35-c,gap:2*Z.plate+Z.wall+2*(c+.15),c});
+  const sizes=c=>({shaft:SLOT-c-.25,wide:4.95-c,reach:14.35-c,gap:2*Z.plate+Z.wall+2*(c+.05),c});
   const mid=(N,i)=>(i-(N-1)/2)*U;
   const square=(N,x,y,r)=>rect(mid(N,x)-r,mid(N,y)-r,mid(N,x)+r,mid(N,y)+r);
   const DX=[0,1,0,-1],DY=[1,0,-1,0];
@@ -29,25 +32,43 @@
     return union(rounded(union(...bars),1.5),hole,disc(x,y,ROUND,64));
   }
   const corners=N=>[[0,0],[N-1,0],[N-1,N-1],[0,N-1]];
+  // Squares of the dock: both sides of the keyhole, and the three behind it. None of them can ever be slot.
+  const dockSquares=b=>{ const u=[1*b.N,1,-b.N,-1][b.ed],v=[1,b.N,1,b.N][b.ed]; return [b.e+u+v,b.e+u-v,b.e+2*u+v,b.e+2*u,b.e+2*u-v]; };
+  // From (along, across) measured at the round end of the keyhole to the plate.
+  function local(b) { const x=mid(b.N,b.e%b.N),y=mid(b.N,Math.floor(b.e/b.N)),u=DX[b.ed],v=DY[b.ed]; return region=>region.map(l=>l.map(([a,s])=>[x+a*u-s*v,y+a*v+s*u])); }
+  const pins=[[10,10],[10,-10],[20,0]];
   function plate(b,face) {
-    const {N}=b,half=N*U/2+edge,F=b.F[face];
-    const list=[]; for (let p=0;p<N*N;p++) if (F[p]) list.push(square(N,p%N,Math.floor(p/N),U/2));
+    const {N}=b,half=N*U/2+edge,F=b.F[face],dock=dockSquares(b);
+    const list=[]; for (let p=0;p<N*N;p++) if (F[p] && !(face && dock.includes(p))) list.push(square(N,p%N,Math.floor(p/N),U/2));
     const walls=offset(offset(union(...list),-1.9,24),1.7,24);
-    const outline=rounded(rect(-half,-half,half,half),6),holes=corners(N).map(([x,y])=>hexagon(mid(N,x),mid(N,y),6));
+    const outline=rounded(rect(-half,-half,half,half),6),holes=[...corners(N).map(([x,y])=>hexagon(mid(N,x),mid(N,y),6)),...pins.map(([a,q])=>local(b)(hexagon(a,q,6)))];
     // The back plate is printed walls up and then turned over.
     const turn=r=>face?r:r.map(l=>l.map(([x,y])=>[x,-y]).reverse());
     const base=turn(difference(outline,opening(b),...holes)),W=turn(walls),low=turn(difference(walls,...holes));
     return stack([{region:base,z0:0,z1:Z.plate,c0:.4,c1:.4},{region:low,z0:Z.plate,z1:5.6},{region:W,z0:5.6,z1:Z.plate+Z.wall,c1:.8}]);
   }
+  // The dock, face down. A picture of the key is cut 0.8 mm into its face.
+  function dock(b) {
+    const at=local(b),turn=r=>at(r).map(l=>l.map(([x,y])=>[x,-y]).reverse()),frame=rounded(difference(rect(5.2,-14.8,24.8,14.8),rect(0,-5.2,15.2,5.2)),1.6);
+    const icon=union(difference(disc(20,-8.6,3.9,40),disc(20,-8.6,1.7,24)),rect(18.9,-5.2,21.1,11.4),rect(17,4.2,20,6.4),rect(17,9.2,20,11.4));
+    return stack([{region:turn(difference(frame,icon)),z0:0,z1:.8,c0:.79,rim:turn(frame)},{region:turn(frame),z0:.8,z1:Z.wall},
+      ...pins.map(([a,q])=>({region:turn(hexagon(a,q,6.1)),z0:Z.wall,z1:Z.wall+2*Z.plate-.4,c1:.5}))]);
+  }
   // Seen lying down: x runs along the arms, y along the shaft, z through the key.
   function key(c) {
-    const s=sizes(c),g=s.gap/2,t=2*s.wide,top=g+Z.arm;
-    // A heel longer than this would catch the wall behind it in a turn. The wide neck starts above the walls.
+    const s=sizes(c),g=s.gap/2,t=2*s.wide,top=g+Z.arm,y0=g+Z.wall+.3;
+    // The heel is short and cut back at its corners, or it would catch the wall behind it in a turn.
+    // The wide collar under the ring starts above the walls, so it never decides where the key fits. It also
+    // stops a hard push through the keyhole while the front arm is still inside the plate.
     const low=rect(-s.shaft,-g-Z.arm,s.reach,-g),high=rect(-s.shaft,g,s.reach,top);
-    const bow=difference(union(high,rect(-s.wide,g+4.2,s.wide,top+6),disc(0,top+16,15,48)),disc(0,top+16,7.5,40));
-    const shaft=rect(-s.shaft,-g-1.5,s.shaft,g+1.5);
-    return stack([{region:low,z0:0,z1:t,c0:.8,c1:.8},{region:bow,z0:0,z1:t,c0:.8,c1:.8},
-      {region:difference(shaft,low,bow),z0:s.wide-s.shaft,z1:s.wide+s.shaft,c0:1.3,c1:1.3,rim:shaft}],{creases:[-1,1].map(i=>[[i*(s.shaft-1.3),-g-1.5],[i*(s.shaft-1.3),g+1.5]])});
+    const collar=[[[-7.2,y0],[7.2,y0],[11.6,top+4.5],[12,top+7.5],[-12,top+7.5],[-11.6,top+4.5]]];
+    const bow=difference(union(high,collar,disc(0,top+16,15,48)),disc(0,top+16,7.5,40));
+    const shaft=rect(-s.shaft,-g-1.5,s.shaft,g+1.5),cut=1.6,line=cut-s.shaft,heel=(x,y)=>y<y0+.01?Math.max(0,line-x):0;
+    const arm=region=>({region,z0:heel,z1:(x,y)=>t-heel(x,y),c0:.8,c1:.8});
+    const k=s.shaft-1.5;
+    return stack([arm(low),arm(high),{region:difference(bow,high),z0:0,z1:t,c0:.8,c1:.8,rim:bow},
+      {region:difference(shaft,low,high),z0:s.wide-s.shaft,z1:s.wide+s.shaft,c0:1.5,c1:1.5,rim:shaft}],
+      {creases:[...[-k,k].map(x=>[[x,-g-1.5],[x,g+1.5]]),[[line,-g-Z.arm-1],[line,top+1]]]});
   }
   const peg=()=>stack([{region:hexagon(0,0,6.1),z0:0,z1:10.8,c0:.5,c1:.5}]);
   function parts(b,p) {
@@ -56,8 +77,9 @@
     put("Key",key(p.clearance),C[0]);
     put("Front plate",plate(b,1),C[1],[0,0,h/2]);
     put("Back plate",plate(b,0),C[3],[0,0,-h/2],true);
+    { const mesh=dock(b),{lo,size}=G.bounds(mesh.v); list.push(G.part("Dock",mesh,C[0],[lo[0]+size[0]/2,-lo[1]-size[1]/2,h-size[2]/2],0,true)); }
     corners(b.N).forEach(([x,y],i)=>put("Peg "+(i+1),peg(),PuzzleLab.dark,[mid(b.N,x),mid(b.N,y),0]));
     return list;
   }
-  globalThis.LatchkeyMesh={U,Z,sizes,mid,parts,plate,key,peg,opening,DX,DY};
+  globalThis.LatchkeyMesh={U,Z,SLOT,HOLE,ROUND,tip,edge,sizes,mid,parts,plate,key,dock,dockSquares,local,peg,opening,DX,DY};
 })();

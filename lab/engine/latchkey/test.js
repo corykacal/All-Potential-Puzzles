@@ -1,8 +1,9 @@
 // Latchkey tests. Run: node lab/engine/latchkey/test.js
 //  1 a second solver, written from the README rules, agrees on many puzzles
 //  2 the listed solution replays and wins
-//  3 every turn and every lift is swept exactly with the real meshes
+//  3 every turn on one whole plate, and every lift on its route, is swept exactly with the real meshes
 //  4 half-way positions: the real outlines, moved 1 mm and 5 degrees at a time, find no short cut
+//  (lean.js, run by hand, lets a loose key lean over one whole plate)
 //  5 cases that must fail: one smooth face, a filled keyhole, arms as narrow as the slot
 "use strict";
 const assert=require("node:assert"),path=require("node:path"),{load,rigOf}=require("../load.js"),{straight,turn}=require("../sweep.js");
@@ -37,9 +38,14 @@ for (let level=0;level<4;level++) for (const seed of level===3?[5]:[1,2,3,4]) {
 }
 say("a second solver agrees on "+tried+" puzzles");
 
+// The dock stands on five squares beside and behind the keyhole. None of them may be slot, on any puzzle.
+for (let level=0;level<4;level++) for (let seed=20;seed<(level===3?22:30);seed++) { const [M,aim]=L.levels[level],b=L.search(M,aim,seed,600),q=MESH.dockSquares(b);
+  assert(new Set(q).size===5 && q.every(p=>p>=0&&p<b.N*b.N&&!b.slot[p]&&p!==b.k&&b.F[1][p]===1),"dock on the slot, seed "+seed); }
+say("the dock fits beside the keyhole on 32 puzzles");
+
 // ---- 2 and 3. Replay, with exact sweeps of the real parts. ----
 const {result}=load(folder,{seed:42,level:1}),rig=rigOf(result),b=result.board,parts=Object.fromEntries(result.parts.map(p=>[p.name,globalThis.PuzzleCheck.world(p)]));
-let u=rig.start,turns=0,lifts=0; const gap=result.recipe.params.clearance,plates=["Front plate","Back plate"];
+let u=rig.start,turns=0,lifts=0; const gap=result.recipe.params.clearance,plates=["Front plate","Back plate","Dock"];
 for (const id of rig.solution) {
   const m=rig.moves(u).find(m=>m.id===id); assert(m,"move "+id+" is legal");
   if (typeof u==="number") for (const q of [1,3]) {
@@ -50,23 +56,28 @@ for (const id of rig.solution) {
   if (typeof u==="number" && !L.exits(b).includes(u)) { const w=Math.max(...plates.map(n=>straight(parts.Key,parts[n],[0,0,60],{poseA:rig.pose(u).Key}).width)); assert(w>=.6,"lift from "+u+" is held by "+w+" mm"); lifts++; }
   u=m.to;
 }
+for (const v of L.distances(b).Q) for (const q of [1,3]) { const {p,d,z}=L.open(v),pivot=[MESH.mid(b.N,p%b.N),MESH.mid(b.N,Math.floor(p/b.N)),0],legal=rig.moves(v).some(m=>m.to===L.pack(p,d+q&3,z));
+  const w=Math.max(...plates.map(n=>turn(parts.Key,parts[n],{pivot,angle:q===1?-Math.PI/2:Math.PI/2},{poseA:rig.pose(v).Key}).width)); assert(legal?w===0:w>=.6,"turn from "+v+" meets "+w+" mm"); turns++; }
 assert(rig.won(u)); say("the solution of "+rig.solution.length+" moves wins. "+turns+" exact turns and "+lifts+" exact lifts behave");
 
 // ---- 4. Half-way positions. Outlines of the arms against the walls, key upright. ----
 function halfway(b,c,thin=0) {
-  const s=MESH.sizes(c),U=MESH.U,A=72,w=s.wide-thin-.25,reach=s.reach-thin,heel=s.shaft,play=c+.25;   // .25 leaves out most of the chamfer
+  const s=MESH.sizes(c),U=MESH.U,A=72,wide=s.wide-thin-.25,reach=s.reach-thin,heel=s.shaft,play=c+.25;   // .25 leaves out most of the chamfer
+  // Seen from above an arm is a bar with a narrower heel, because the corners of the heel are cut back 1.6 mm.
+  const bars=[[1.6-heel,reach,wide],[-heel,0,wide-1.6]];
   const [ex,ey]=[b.e%b.N*U,Math.floor(b.e/b.N)*U],[du,dv]=compass[b.ed];
   const isSlot=(x,y)=>x>=0&&y>=0&&x<b.N&&y<b.N&&(b.slot[y*b.N+x]===1||y*b.N+x===b.k);
   // The keyhole is wider than the slot, so there the shaft has more room.
-  const inHole=(X,Y)=>{ const a=(X-ex)*du+(Y-ey)*dv,s=Math.abs((X-ex)*dv-(Y-ey)*du); return Math.hypot(a,s)<=6.6-heel-.25 || a>=0&&a<=14.75-heel&&s<=4.8-heel; };
+  const inHole=(X,Y)=>{ const a=(X-ex)*du+(Y-ey)*dv,s=Math.abs((X-ex)*dv-(Y-ey)*du); return Math.hypot(a,s)<=MESH.ROUND-heel-.25 || a>=0&&a<=MESH.tip-heel&&s<=MESH.HOLE-heel; };
   const shaftFree=(X,Y)=>{ if (inHole(X,Y)) return true; const x=Math.round(X/U),y=Math.round(Y/U),u=X-x*U,v=Y-y*U; if (!isSlot(x,y)) return false;
     const h=Math.abs(v)<=play&&(Math.abs(u)<=play||isSlot(x+Math.sign(u),y)),k=Math.abs(u)<=play&&(Math.abs(v)<=play||isSlot(x,y+Math.sign(v))); return h||k; };
   const hits=(X,Y,a,F)=>{ const t=a*2*Math.PI/A,sx=Math.sin(t),cx=Math.cos(t),x0=Math.round(X/U),y0=Math.round(Y/U);
     for (let y=Math.max(0,y0-2);y<=Math.min(b.N-1,y0+2);y++) for (let x=Math.max(0,x0-2);x<=Math.min(b.N-1,x0+2);x++) if (F[y*b.N+x]) {
       // Two rectangles miss each other when one of four directions separates them.
-      const r=4.8,mx=x*U-X,my=y*U-Y,along=mx*sx+my*cx,across=mx*cx-my*sx,e=r*(Math.abs(sx)+Math.abs(cx)); if (along-e>=reach||along+e<=-heel||Math.abs(across)-e>=w) continue;
-      const px=[-heel,reach].flatMap(l=>[-w,w].map(q=>[l*sx+q*cx,l*cx-q*sx])); if (Math.min(...px.map(p=>p[0]))>=mx+r||Math.max(...px.map(p=>p[0]))<=mx-r||Math.min(...px.map(p=>p[1]))>=my+r||Math.max(...px.map(p=>p[1]))<=my-r) continue;
-      return true; }
+      const r=4.8,mx=x*U-X,my=y*U-Y,along=mx*sx+my*cx,across=mx*cx-my*sx,e=r*(Math.abs(sx)+Math.abs(cx));
+      for (const [lo,hi,w] of bars) { if (along-e>=hi||along+e<=lo||Math.abs(across)-e>=w) continue;
+        const px=[lo,hi].flatMap(l=>[-w,w].map(q=>[l*sx+q*cx,l*cx-q*sx])); if (Math.min(...px.map(p=>p[0]))>=mx+r||Math.max(...px.map(p=>p[0]))<=mx-r||Math.min(...px.map(p=>p[1]))>=my+r||Math.max(...px.map(p=>p[1]))<=my-r) continue;
+        return true; } }
     return false; };
   const W=b.N*U,memo=new Map(),free=(X,Y,a,z)=>{ const k=((X*W+Y)*A+a)*3+z; let f=memo.get(k); if (f===undefined) { f=shaftFree(X,Y)&&!(z<2&&hits(X,Y,a,b.F[0]))&&!(z>0&&hits(X,Y,a,b.F[1])); memo.set(k,f); } return f; };
   // Count a step each time the key crosses into another square, another quarter or the other face.
@@ -96,6 +107,6 @@ say("a smooth face makes it easier, and a walled keyhole has no answer");
   const held=n=>{ const key=globalThis.PuzzleCheck.world(PuzzleGeometry.part("Key",n,"#fff",PuzzleGeometry.bounds(n.v).size.map((s,i)=>PuzzleGeometry.bounds(n.v).lo[i]+s/2))); return straight(key,parts["Back plate"],[0,0,60],{poseA:rig.pose(along).Key,grid:.1}).width; };
   const good=held(MESH.key(gap)); assert(good>=1,"held by "+good);
   const c0=MESH.sizes(gap),narrow=MESH.key(gap).v; const thin={v:narrow.map(([x,y,z])=>[x,y,c0.wide+(z-c0.wide)*2.85/c0.wide]),f:MESH.key(gap).f};
-  const low=held(thin); assert(low<.6,"a 5.7 mm arm must slip through a 6.4 mm slot, held by "+low); say("arms are held by "+good+" mm along the slot. Arms of 5.7 mm would fall through");
+  const low=held(thin); assert(low<.6,"a 5.7 mm arm must slip through the slot, held by "+low); say("arms are held by "+good+" mm along the "+2*MESH.SLOT+" mm slot. Arms of 5.7 mm would fall through");
 }
 console.log("All Latchkey tests passed.");

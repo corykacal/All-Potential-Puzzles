@@ -1,17 +1,18 @@
 # Cageball
 
-A cage with a round window in every face, and a broken ball inside. Tip the cage and the chunks
-clack from cell to cell. Get all eight home and every round window fills with ball.
+An open cage with a broken yellow ball inside. Tip the cage and the chunks slide from cell to cell.
+Get all eight home and one whole round ball hangs in the cage.
 
 ![start](start.png) ![win](win.png)
 
+Status: nothing has been printed. The fit, move and solver checks pass on the computer. In a simulation of
+leaning chunks a few slides stopped part of the way, see below.
+
 ## How to play
 1. Tip the cage onto any of its six sides. Chunks in line with the empty cell slide into it and stop.
-2. Chunks never turn. A chunk's round corner always points to the cell where it belongs.
-3. A flat wall with rings is the inside of the ball. It means that this chunk is not at home.
-4. You win when every window shows round ball and the porch is empty.
-
-On harder cages some ways between two cells are shut by a rib. The bar outside is thicker there.
+2. Chunks never turn. A chunk's round side always points away from the middle of the ball it belongs to.
+3. A flat face with deep rings is the inside of the ball. If you see one, a chunk is not at home.
+4. You win when you see only smooth round ball and the porch is empty.
 
 ## The theorem, and where it is in the plastic
 `research/background/rotations.md`: separate the shape from what the shape carries. A move has a domain, a destination
@@ -22,38 +23,40 @@ always built whole and scrambled by tipping. `research/background/packing.md` ad
 fills its own cell, and the walls and its neighbours leave it nowhere to go.
 
 ## Numbers
-| Shut ways | Cages | Arrangements | Average tips home | Furthest |
-|---|---:|---:|---:|---:|
-| 0 | 1 | 22,680 | 14 | 20 |
-| 1 | 7 | 22,680 | 17 to 18 | 26 to 28 |
-| 2 | 15 | 22,680 | 22 to 26 | 36 to 41 |
-| 3 | 5 | 22,680 | 40 to 48 | 64 to 70 |
-
-Levels 0 to 3 start 6, 14, 24 and 42 tips from home. Tipping cannot be undone in every position,
-but from each of these arrangements there is a way home, so no start is a trap.
+One cage plays every start. It has 22,680 arrangements. The average is 14.1 tips from home and the
+furthest is 20. Levels 0 to 3 start 6, 11, 15 and 18 tips from home. Not every tip can be undone by the
+opposite tip, but there is a way home from every arrangement, so no start is a trap.
 
 ## Print and build
-Ten parts, PLA, no supports: cage standing on its floor, lid flat, eight equal chunks on a flat ringed wall.
-1. Set chunks in from above, lower four first. Turn each so that its round corner points to the middle of the box.
+Ten parts, PLA, no supports: the cage standing on its floor, the lid flat, eight equal chunks on a flat
+ringed face. The cage is 86 x 60 x 60 mm and the ball is 52 mm across. One colour is enough. A bright ball
+in a dark cage is easier to read.
+1. Set chunks in from above, lower four first. Turn each so that its ringed faces meet in the middle of the box.
 2. Leave the porch empty.
 3. Slide the lid in from the porch side until it clicks over the low ridge. Rails on three sides hold it down.
 4. Tip it about to scramble. Nothing comes apart again. To open it, push the lid back over the ridge.
 
 ## Checked by computer
-- Two separately written solvers agree on the fewest tips. The setup tips and the solution are replayed.
+- Two separately written solvers agree on the count of arrangements and on the fewest tips. The setup tips
+  and the solution are replayed.
 - Every tip is swept as the slides it causes inside the cage. Every chunk is also pushed every way it must
-  not go: into walls, windows, ribs and other chunks. Two chunks racing for one cell, and a chunk following
+  not go: into walls, windows and other chunks. Two chunks racing for one cell, and a chunk following
   one that is stuck half-way, are stopped too.
-- On the real shapes at the loosest gap, with random leans of up to 6 degrees, a chunk has room half-way
-  through an open way and none of 780 tries gets past a rib.
+- A falling chunk that is free to lean was simulated between two cells inside the box, on a simplified model of the
+  cage, with its neighbours turned at random. At the normal gap of 0.35 mm a side, 2,044 of 2,048
+  slides got home. At 0.55 mm it was 1,604 of 1,618, and the most a chunk leaned was 6.1 degrees.
 
-## Not checked
-Nothing has been printed. A chunk half-way across can lean at least 6 degrees in a loose print. Leans beyond
-that, and whether a leaning chunk snags, were not tested. Friction, sound, and eight loose chunks moving at once were not simulated. If you
-tip slowly, a second chunk can slide before you have finished. That is a legal move, but it is one you may
-not have wanted.
+## Not checked, and weak points
+- Nothing has been printed.
+- The cage still covers part of the ball. In the solved picture about half of the ball's disc shows.
+- In the simulation a few slides stopped part of the way, so a chunk may sometimes need a shake. It has no
+  friction, moves one chunk at a time, and does not cover the way into the porch. That doorway is tighter: at the
+  loosest gap 4 to 7 of 72 leaning poses fit there, against 11 of 72 inside the box. Try it first on a real print.
+- Sound and eight loose chunks moving at once were not simulated.
+- If you tip slowly, a second chunk can slide before you have finished. That is a legal move, but it is one
+  you may not have wanted.
 
 ## Relatives
 The [Minus Cube](https://en.wikipedia.org/wiki/Minus_Cube) and the
 [Varikon Box](https://www.jaapsch.net/puzzles/varikon2.htm) slide cubes in a box by tipping and ask for a colour pattern.
-Here the goal is a shape, the pieces are all alike, and ribs make a family of cages.
+Here the goal is a shape and the pieces are all alike.

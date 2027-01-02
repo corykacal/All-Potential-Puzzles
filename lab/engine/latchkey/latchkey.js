@@ -70,6 +70,7 @@
     const N=b.N; for (let p=0;p<N*N;p++) if (b.slot[p]||p===b.k) b.F[0][p]=b.F[1][p]=0;
     for (const a of [1,-1,N,-N]) b.F[0][b.e+a]=b.F[1][b.e+a]=0;     // The round end of the keyhole needs this room.
     for (const p of [0,N-1,N*N-N,N*N-1]) b.F[0][p]=b.F[1][p]=1;     // The four posts hold the pegs.
+    for (const p of LatchkeyMesh.dockSquares(b)) b.F[1][p]=1;       // The dock stands in front like any wall.
     return b;
   }
   const copy=b=>({...b,slot:b.slot.slice(),F:[b.F[0].slice(),b.F[1].slice()]});
@@ -87,8 +88,8 @@
   // Take away every wall that stops nothing a player can reach.
   function prune(b) {
     const size=()=>{ let n=0; for (const u of distances(b).Q) each(b,u,()=>n++); return n; };
-    const full=size(),N=b.N,posts=[0,N-1,N*N-N,N*N-1];
-    for (const F of b.F) for (let p=0;p<N*N;p++) if (F[p] && !posts.includes(p)) { F[p]=0; if (size()!==full) F[p]=1; }
+    const full=size(),N=b.N,posts=[0,N-1,N*N-N,N*N-1],dock=LatchkeyMesh.dockSquares(b);
+    for (const F of b.F) for (let p=0;p<N*N;p++) if (F[p] && !posts.includes(p) && !(F===b.F[1] && dock.includes(p))) { F[p]=0; if (size()!==full) F[p]=1; }
   }
   function search(M,aim,seed,budget) {
     const rand=random(seed); let top=null,topScore=-1,best=null,now=-1,still=0;
@@ -111,10 +112,10 @@
 
   // ---- the moving model ----
   // The key lies flat in `parts`. This stands it up at a square, pointing along d.
-  function stand(b,c,{p,d,z},turned=0,lift=0,slip=0) {
+  function stand(b,c,{p,d,z},turned=0,lift=0) {
     const {mid,sizes,Z}=LatchkeyMesh,N=b.N,a=Math.PI/2-d*Math.PI/2+turned,x=Math.round(Math.cos(a)*1e12)/1e12,y=Math.round(Math.sin(a)*1e12)/1e12,w=sizes(c).wide;
     const m=[x,0,y,y,0,-x,0,1,0];            // columns: along the arm, up, across
-    const at=[mid(N,p%N)+slip*DX[d]-w*y,mid(N,Math.floor(p/N))+slip*DY[d]+w*x,(z?-1:1)*Z.wall/2+lift];
+    const at=[mid(N,p%N)-w*y,mid(N,Math.floor(p/N))+w*x,(z?-1:1)*Z.wall/2+lift];
     return {m,at};
   }
   // The same turn written as one angle about one line, which the checker sweeps exactly.
@@ -127,7 +128,7 @@
   function rigFor(b,parts,c) {
     const key=(s,...more)=>({Key:axial(stand(b,c,s,...more))}),free=u=>({Key:(({m,at})=>({matrix:m,t:at}))(u)});
     const gone=u=>typeof u==="string",last=exits(b)[0],rear=exits(b)[2];
-    const pose=u=>u==="out"?key(open(last),0,45):u==="out backwards"?key(open(rear),0,45,-1.55):key(open(u));
+    const pose=u=>u==="out"?key(open(last),0,45):u==="out backwards"?key(open(rear),0,45):key(open(u));
     const turnPath=(u,q,n=12)=>{ const s=open(u),sign=q===1?-1:1; return Array.from({length:n+1},(_,i)=>free(stand(b,c,s,sign*i/n*Math.PI/2))); };
     const shift=(u,dx,dy,dz)=>{ const k=key(open(u)).Key; return [{},{Key:{...k,dx:k.dx+dx,dy:k.dy+dy,dz:k.dz+dz}}]; };
     const exit=u=>exits(b).includes(u),U=LatchkeyMesh.U,h=LatchkeyMesh.Z.wall;
@@ -141,7 +142,7 @@
       });
       if (exit(u)) {
         const back=s.p===b.k,to=back?"out backwards":"out";
-        list.push({id:"out",to,say:"Lift the key out.",path:back?[{},key(s,0,0,-1.55),pose(to)]:[{},pose(to)]});
+        list.push({id:"out",to,say:"Lift the key out.",path:[{},pose(to)]});
       }
       return list;
     }
@@ -161,7 +162,9 @@
     for (const s of sol.path) { const m=moves(u).find(m=>m.to===s.to); ids.push(m.id); u=m.to; } ids.push("out");
     // Built with the key in the keyhole, because that is the only way it goes in.
     const built=()=>{ const {m,at}=stand(b,c,open(exits(b)[0])); return parts.map(p=>p.name!=="Key"?p:{name:p.name,color:p.color,f:p.f,v:PuzzleGeometry.assemble(p).v.map(q=>[0,1,2].map(i=>m[3*i]*q[0]+m[3*i+1]*q[1]+m[3*i+2]*q[2]+at[i]))}); };
-    return {start:b.start,solution:ids,won:gone,pose,moves,blocked,built,show:{start:pose(b.start),keyhole:pose(exits(b)[0]),win:pose("out")},press:{"Peg*|*plate":.2,"Peg*|Front plate":.2,"Peg*|Back plate":.2},directions:["+z","-z"]};
+    // For the picture of the win: the key lies on the table beside the plate, which rests on its back walls.
+    const table=()=>{ const q=parts.find(p=>p.name==="Key"),[x,y]=q.center,half=b.N*U/2+LatchkeyMesh.edge; return {Key:{rotate:Math.PI/2,pivot:[x,y,0],dx:-half+q.size[1]/2+4-x,dy:-half-12-q.size[0]/2-y,dz:-LatchkeyMesh.Z.plate-h}}; };
+    return {start:b.start,solution:ids,won:gone,pose,moves,blocked,built,show:{start:pose(b.start),keyhole:pose(exits(b)[0]),win:pose("out"),out:table()},press:{"Peg*|*plate":.2,"Peg*|Front plate":.2,"Peg*|Back plate":.2,"Dock|*plate":.2,"Dock|Front plate":.2,"Dock|Back plate":.2},directions:["+z","-z"]};
   }
 
   const levels=[[3,8],[3,15],[3,22],[4,32]];
@@ -176,19 +179,19 @@
       const layout={N:b.N,slot:[...b.slot].join(""),front:[...b.F[1]].join(""),back:[...b.F[0]].join(""),hole:[b.e,b.ed],start:b.start};
       const startText="The key is stuck in the slot.",winText="The key is out in your hand.";
       return {layout,board:b,parts,rig,walkthrough:PuzzleRig.walkthrough(parts,rig,{start:startText,end:winText}),path:rig.solution,startText,winText,
-        setupText:"Drop the key in at the wide keyhole. Then wander until you no longer know the way back, or follow the list backwards for the exact start.",
+        setupText:"Drop the key in at the dock. Then wander until you no longer know the way back, or follow the list backwards for the exact start.",
         metric:[sol.moves,"moves"],secondary:[switches,"times in or out"],difficulty:{metric:"moves",value:sol.moves,unit:"moves"},
         difficultyNote:"The fewest moves from a complete search. One move is one slide, one quarter turn, or one push or pull.",
         counts:{slides,turns,switches,reach:sol.reach},
-        rules:"Slide, turn, push and pull the key. Pushed in, its front arm must fit between the front walls. Pulled out, its back arm must fit between the back walls. It comes out only through the wide keyhole.",
-        print:"Two plates flat with the walls up, the key lying down, four pegs standing. No supports.",
+        rules:"Slide, turn, push and pull the key. Pushed in, its front arm must fit between the front walls. Pulled out, its back arm must fit between the back walls. It comes out only through the wide keyhole in the dock.",
+        print:"Two plates flat with the walls up, the key lying down, the dock face down, four pegs standing. No supports.",
         solution:rig.solution.join(", "),reusable:false};
     },
     page:{
       note:"A key trapped in a plate with walls on both sides. Pass a wall on one side by working on the other.",
-      steps:r=>["Press the two plates back to back with the four pegs, then drop the key in at the keyhole.","Slide the key along the slot, turn it, push it in or pull it out.","Pushed in, only the front walls stop it. Pulled out, only the back walls do.","Win: the key comes out of the keyhole into your hand."],
+      steps:r=>["Press the plates back to back with the four pegs, press the dock in, then drop the key in there.","Slide the key along the slot, turn it, push it in or pull it out.","Pushed in, only the front walls stop it. Pulled out, only the back walls do.","Win: park the key in the dock and it lifts out into your hand."],
       info:r=>r.board.M+" x "+r.board.M+" stops · "+r.metric[0]+" moves",
-      kit:()=>"Print two new plates. The key and the pegs fit every puzzle of this gap."
+      kit:()=>"Print two new plates. The key, the dock and the pegs fit every puzzle of this gap."
     }
   };
   globalThis.Latchkey={each,prune,distances,solve,exits,search,open,pack,copy,tidy,rigFor,stand,levels,DX,DY};
