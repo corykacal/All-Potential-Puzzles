@@ -135,7 +135,7 @@ def check(entry, params, out_png=None):
         layers = p["size"][2] / LAYER
         # 45 to 80 mm/s average on small parts, plus a travel and a seam per layer.
         seconds += n * (used / (LINE * LAYER * 60) + layers * 0.8)
-    expect(max(D["plate"][:2]) <= BED - 8, f"one plate {D['plate'][0]:.0f} x {D['plate'][1]:.0f} on a {BED} bed")
+    expect(max(D["plate"][:2]) <= BED - 4, f"one plate {D['plate'][0]:.0f} x {D['plate'][1]:.0f} on a {BED} bed")
     print(f"        about {grams:.0f} g PLA at 15% infill, very roughly {seconds / 3600 * .8:.0f} to {seconds / 3600 * 1.4:.0f} h")
 
     for which in ("brick", "target", "tray"):

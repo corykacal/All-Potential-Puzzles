@@ -21,10 +21,10 @@ HEART = "heart-12"              # the heart with the shortest known route
 WINDING = ("heart-5", 37)       # a heart, and the move before which its chain lies most open
 FRONT, BACK = "red", "blue"     # the front of the picture and the rest, as in the website kit
 SOLIDS = [  # id, toy colour, turn on the table, place on the table in cubes
-    ("boat-1", "sky", 14, (-12.2, 6)), ("giraffe-1", "yellow", 16, (-4.4, 6)),
-    ("umbrella-1", "purple", 12, (4, 6)), ("chair-1", "blue", 24, (11.6, 6)),
-    ("dog-1", "orange", 18, (-13, -5.5)), ("heart-12", "red", 0, (-4.6, -5.5)),
-    ("dinosaur-1", "green", 18, (4.4, -5.5)), ("duck-1", "teal", 20, (13.2, -5.5)),
+    ("umbrella-1", "purple", 12, (-12.2, 6)), ("chair-1", "blue", 24, (-4.4, 6)),
+    ("giraffe-1", "yellow", 16, (3.4, 6)), ("boat-1", "sky", 14, (11.6, 6)),
+    ("dinosaur-1", "green", 18, (-12.6, -5.5)), ("dog-1", "orange", 18, (-3.4, -5.5)),
+    ("duck-1", "teal", 20, (4.8, -5.5)), ("heart-12", "red", 0, (13.4, -5.5)),
 ]
 
 EXPORT = r"""
@@ -40,7 +40,8 @@ parts.forEach((p,i)=>{
   meshes[kinds[i]]={v:p.v.map(q=>q.map((x,j)=>x-c[j])),f:p.f};
 });
 const rest=w=>SnakeMesh.pose(parts,entry,P,w).slice(0,36).map(p=>({R:p.turn,c:p.center}));
-const out={pitch:M.pitch,cord:M.cord,rim:G.bounds(meshes.Tray?.v||[[0,0,0]]).size[2],kinds,meshes,
+const tray=SnakeMesh.pose(parts,entry,P,"tray")[36];
+const out={shift:tray?tray.center.slice(0,2):[0,0],pitch:M.pitch,cord:M.cord,rim:G.bounds(meshes.Tray?.v||[[0,0,0]]).size[2],kinds,meshes,
   brick:rest("brick"),target:rest("target"),tray:rest("tray")};
 if (+withRoute) {
   const moves=SnakeMotion.plan(entry);
@@ -99,7 +100,7 @@ def chain(stage, data, where, coats, turn=np.eye(3), at=(0, 0), tray=None):
             parts.append(stage.rod(a, b, data["cord"]/2))
     if tray:
         pose = np.eye(4)
-        pose[:3, :3], pose[:3, 3] = turn, (*at, data["rim"]/2)
+        pose[:3, :3], pose[:3, 3] = turn, turn @ (*data["shift"], 0) + (*at, data["rim"]/2)
         parts.append(stage.put("Tray " + tray, data["meshes"]["Tray"], "tray", pose))
     return parts
 
@@ -168,7 +169,7 @@ def shapes():
                 part.matrix_world = hinge @ R.Matrix.Rotation(math.radians(38), 4, "X") @ hinge.inverted() @ part.matrix_world
         parts += one
     R.place(parts, (30, 0, 0), 5.9, 3.0)
-    stage.frame(R.PICTURES/"snake-shapes.png", "Snake", "Eight chains of 36 cubes. Every one starts as the same brick.")
+    stage.frame(R.PICTURES/"snake-shapes.png", "Snake", "Easy to hard. One solution each, but two for the umbrella and the boat.")
 
 
 def card():

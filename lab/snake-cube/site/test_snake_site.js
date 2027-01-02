@@ -59,7 +59,13 @@ for (const f of list.slice(0,list.indexOf("viewer.js"))) require(path.join(docs,
 require(path.join(docs,"snake-play.js"));
 const G=PuzzleGeometry, E=PuzzleLab.engines.snake, chains=E.catalog(), shapes=[...new Set(chains.map(e=>e.shape))];
 assert.equal(E.title,"Snake"); assert.ok(E.subtitle.length<24); assert.ok(E.title.length<11);
-assert.equal(E.fields[0][2][0],"Heart"); assert.equal(E.defaults(1,1).shape,"Heart");
+assert.equal(E.fields[0][2].at(-1),E.own);
+{ // The menu runs from easy to hard, and every chain of a picture has the number of ways the menu shows.
+  const middle=s=>{const d=chains.filter(e=>e.shape===s).map(e=>e.deadEnds).sort((a,b)=>a-b); return d[d.length>>1];};
+  E.fields[0][2].slice(0,-1).reduce((a,s)=>{assert.ok(middle(s)>=a); return middle(s);},0);
+  for (const s of shapes) assert.equal(new Set(chains.filter(e=>e.shape===s).map(e=>e.targetFolds)).size,1);
+}
+assert.equal(E.defaults(1,1).shape,"Heart");
 
 // ---- count every fold again with a plain search that shares no code with the site ----
 function folds(cells,turns) {

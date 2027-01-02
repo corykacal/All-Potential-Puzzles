@@ -175,7 +175,9 @@
     while (P.length>=3) {
       const i=P.findIndex((b,i)=>{
         const a=P[(i+P.length-1)%P.length], c=P[(i+1)%P.length];
-        return turn(a,b,c)>1e-7 && !P.some(p=>p!==a && p!==b && p!==c &&
+        // A seam visits its two ends twice, so compare places and not points.
+        const own=p=>[a,b,c].some(q=>q[0]===p[0] && q[1]===p[1]);
+        return turn(a,b,c)>1e-7 && !P.some(p=>!own(p) &&
           turn(a,b,p)>=-1e-9 && turn(b,c,p)>=-1e-9 && turn(c,a,p)>=-1e-9);
       });
       if (i<0) throw Error("The goal tray could not be triangulated.");
@@ -183,6 +185,29 @@
       m.tri(...(up?t:t.reverse()));
       P.splice(i,1);
     }
+  }
+  // The heart gets a tray with a smooth outline: two round lobes, 45 degree
+  // sides and a round tip, all in cells from the bottom of the middle column.
+  // It clears every corner of the stepped hollow by at least .14 cells.
+  const HEART="XX.XX/XXXXX/XXXXX/.XXX./..X..";
+  const curve={lobe:[1.35,3.5],r:2.03,tip:.75};
+  function heart(pitch,inset) {
+    const {lobe:[a,b],r,tip}=curve, drop=(r*Math.SQRT2-(b-a)), low=tip*Math.SQRT2-drop, top=Math.acos(a/r), d=inset/pitch;
+    const arc=(x,y,q,from,to,n)=>range(n+1).map(i=>{const t=from+(to-from)*i/n; return [(x+q*Math.cos(t))*pitch,(y+q*Math.sin(t))*pitch];});
+    const crest=Math.PI-Math.acos(a/(r-d));
+    return [...arc(0,low,tip-d,-3*Math.PI/4,-Math.PI/4,12),...arc(a,b,r-d,-Math.PI/4,crest,40),
+      ...arc(-a,b,r-d,Math.PI-crest,5*Math.PI/4,40).slice(1)];
+  }
+  const picture=target=>{
+    const b=G.bounds(target), set=new Set(target.map(([x,,z])=>x+","+z));
+    return range(b.size[2]+1).map(r=>range(b.size[0]+1).map(c=>set.has((b.lo[0]+c)+","+(b.lo[2]+b.size[2]-r))?"X":".").join("")).join("/");
+  };
+  // Flat face between two loops, joined by their shortest seam.
+  function ring(m,outer,inner) {
+    let best=[Infinity];
+    outer.forEach((p,i)=>inner.forEach((q,j)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]); if (d<best[0]) best=[d,i,j];}));
+    const [,i,j]=best, back=inner.slice().reverse(), k=inner.length-1-j;
+    clip(m,[...outer.slice(i),...outer.slice(0,i+1),...back.slice(k),...back.slice(0,k+1)],true);
   }
   function goalTray(target,{pitch}) {
     const loop=outline(target);
@@ -202,9 +227,21 @@
     const out=clear+wall, m=new G.Mesh();
     const loops=[line(out-b,0),line(out,b),line(out,rim-b),line(out-b,rim),
       line(clear+.8,rim),line(clear,rim-.8),line(clear,floor)];
-    clip(m,loops[0],false);
-    loops.slice(1).forEach((next,i)=>skin(m,loops[i],next));
+    if (picture(target)===HEART) {
+      const lo=G.bounds(target).lo, at=(d,z)=>heart(pitch,d).map(([x,y])=>[x+(lo[0]+2.5)*pitch,y+lo[2]*pitch,z]);
+      loops.splice(0,4,at(b,0),at(0,b+.05),at(0,rim-b),at(b,rim));
+      clip(m,loops[0],false);
+      [1,2,3].forEach(i=>skin(m,loops[i-1],loops[i]));
+      ring(m,loops[3],loops[4]);
+      [5,6].forEach(i=>skin(m,loops[i-1],loops[i]));
+    } else {
+      clip(m,loops[0],false);
+      loops.slice(1).forEach((next,i)=>skin(m,loops[i],next));
+    }
     clip(m,loops.at(-1),true);
+    // Where the corner of the cells lies, measured from the corner of the tray.
+    const box=G.bounds(m.v).lo, cells=G.bounds(target).lo;
+    m.inset=[cells[0]*pitch-box[0],cells[2]*pitch-box[1]];
     return m;
   }
 
@@ -233,7 +270,7 @@
     const dish=M.tray && goalTray(entry.target,M);
     if (dish) {
       const depth=G.bounds(entry.brick).size[1]+1, size=G.bounds(dish.v).size;
-      parts.push(G.part("Goal tray",dish,paint,[0,(depth*M.pitch+size[1])/2+12,tray.rim/2]));
+      parts.push({...G.part("Goal tray",dish,paint,[0,(depth*M.pitch+size[1])/2+12,tray.rim/2]),inset:dish.inset});
     }
     return parts;
   }
@@ -261,7 +298,7 @@
     const full=new Set(cells.map(p=>p.join())), mid=centre(cells), low=Math.min(...cells.map(p=>p[2]));
     const base=lay && parts[36]?tray.floor:0;
     return parts.map((part,i)=>{
-      if (i===cells.length) return lay?{...part,center:[0,0,tray.rim/2]}:part;
+      if (i===cells.length) return lay?{...part,center:[0,1].map(k=>part.size[k]/2-part.inset[k]-(G.bounds(entry.target).size[2*k]+1)*M.pitch/2).concat(tray.rim/2)}:part;
       const p=cells[i], prev=i&&G.sub(cells[i-1],p), next=i<35&&G.sub(cells[i+1],p);
       let open;
       if (types[i]==="End") {
@@ -287,7 +324,8 @@
       "Add the cubes in chain order. Any way round works, since every joint turns.",
       "At each mark, pull until the ink reaches the last hole and clip a clothes peg on the cord there. It holds the pull while you add the next six. Each bend grips the cord, so tension cannot be added all at once at the end.",
       "Feed the last end cube, pull the cord out of its pocket, clip the peg on it, tie a double overhand knot at the final length, trim and let it snap in.",
-      "Turn both open pockets toward a neighbouring cube."];
+      "Turn both open pockets toward a neighbouring cube.",
+      "Check the pull. Every joint should close by itself with no gap, and open by one whole cube when you pull it. If gaps stay, shorten the cord by 10 mm. If a joint will not open that far, lengthen it by 10 mm."];
     return {path,relaxed,stretch,cut:Math.ceil((relaxed+250)/50)*50,marks,steps};
   }
   globalThis.SnakeMesh={kit,pose,orient,cord,measure,defaults,fields,printFields,outline};

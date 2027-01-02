@@ -189,8 +189,9 @@
       "Feed the other end into the pocket of an end cube and pull the knot home. "+
       "Add the cubes in this order, any way round: "+order+". "+
       "After every sixth cube, pull until the next mark reaches the last hole and clip a clothes peg on the cord there. It holds the pull while you add the next six. "+
-      "Tie the second knot at the last mark, trim it and let it snap into the last pocket. "+
-      "Turn both pockets toward a neighboring cube."+
+      "Tie the second knot at the last mark and let it snap into the last pocket. "+
+      "Turn both pockets toward a neighboring cube. "+
+      "Check the pull before you trim: hold the snake up by one end. Every joint should stay closed, and open by one whole cube when you pull it. If gaps show, tie the knot 10 mm shorter. If a joint will not open that far, tie it 10 mm longer."+
       (SnakeMesh.outline(e.target)?" The tray is optional. It holds the finished "+the.slice(4)+" on its back.":"");
   }
 
@@ -199,7 +200,7 @@
   function identify(result,recipe) {
     const index=cubes, tray=result.parts[index];
     if (!tray || recipe.mark==="none") return;
-    const {pitch,clearance,cord}=recipe.params, {entry}=result, deep=3.1; // wall and clearance outside the cells
+    const {pitch,clearance,cord}=recipe.params, {entry}=result;
     const flat=new Set(entry.target.map(([x,,z])=>x+","+z)), low=G.bounds(entry.target).lo;
     const title=["SNAKE",entry.shape===own?"OWN DRAWING":entry.shape.toUpperCase()];
     const more=recipe.mark==="specs"?["SEED "+recipe.seed,"P"+pitch+" C"+clearance+" CORD "+cord]:[];
@@ -222,7 +223,7 @@
     }
     if (!(best?.pixel>=.44)) return;
     const {lines,rows,pixel}=best, size=[rows[0].length,rows.length].map(n=>n*pixel+1.6);
-    const middleOf=[best.x*pitch+deep-.3,best.z*pitch+deep-.3];
+    const middleOf=[best.x*pitch+tray.inset[0],best.z*pitch+tray.inset[1]];
     const mesh=new G.Mesh(), put=(f,v)=>mesh.tri(...f.map(i=>v[i]));
     const stock=G.part("Label",G.loft([G.rectangle(...size),0],[G.rectangle(...size),1]),dark,[0,0,0]);
     const cut=engraveBottom(stock,rows,pixel,.6), corner=middleOf.map((c,i)=>c-size[i]/2);
@@ -327,7 +328,9 @@
       blocked,assembly:false,assemblyNote:"threaded on a cord, so straight pulls do not apply. shape-snake/parts_check.py checks the bore, bends and knots"};
   }
 
-  const fields=[["shape","Shape",[...Object.keys(SnakeCatalog),own]]];
+  // Easy pictures first, by the dead ends of their middle chain.
+  const effort=shape=>{const rows=SnakeCatalog[shape].map(r=>r[0]).sort((a,b)=>a-b); return rows[rows.length>>1];};
+  const fields=[["shape","Shape",[...Object.keys(SnakeCatalog).sort((a,b)=>effort(a)-effort(b)),own]]];
   engines.snake={
     title:"Snake",subtitle:"Fold it into a heart",own,view,fields,
     printFields:[["pitch","Cube size (mm)",16,20,2],["clearance","Gap per side (mm)",.1,.3,.05],["cord","Cord thickness (mm)",2.5,3,.5]],

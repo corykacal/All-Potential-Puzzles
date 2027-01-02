@@ -63,11 +63,11 @@ const edits=[
   ["workshop.css","[data-icon=snake]",after,/^\[data-icon=quilt\]\{/,'[data-icon=snake]{--icon:url("icons/snake.png")}']
 ];
 // The repository's own tests list every family, and the icon shows the finished
-// heart instead of the brick. Used with --tests only.
+// heart in its tray instead of the brick. Used with --tests only.
 const tests=[
   ["art/icon_models.js","  snake(r)",after,/^const poses=\{$/,
-    "  // The finished picture. Every snake starts as the same brick.\n  snake(r) { return r.walkthrough.at(-1).parts.slice(0,36); },"],
-  ["art/render_workshop_icons.py",'"snake": (',after,/^ANGLES = \{/,'    "snake": (17, 0, -27),'],
+    "  // The finished picture, lying in its tray. Every snake starts as the same brick.\n  snake(r) { return SnakeMesh.pose(r.parts,r.entry,r.recipe.params,'tray'); },"],
+  ["art/render_workshop_icons.py",'"snake": (',after,/^ANGLES = \{/,'    "snake": (52, 0, -15),'],
   ["test_play_steps.js",'check("snake")',before,/^assert\.deepEqual\(covered,/,
     'assert.match(check("snake"),/solid brick, 4 × 3 × 3.*stays on the cord.*pull that joint one cube apart.*Win when all 36 cubes make the heart/);'],
   ["test_pdf.js",'["snake"',after,/^  jobs\.push\(\["toggles",undefined,\{rule:"Shell"\}\]\);$/,

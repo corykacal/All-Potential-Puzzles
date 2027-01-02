@@ -44,6 +44,8 @@ node lab/snake-cube/site/test_snake_site.js
 - The default picture is the heart. All its chains fold into it in exactly one way, counted up to the heart's own symmetry. Boat, Umbrella, Key and Letter E have two ways. The page says so next to the score.
 - The level takes a quarter of a picture's chains, sorted by dead ends. The seed picks one. A picture with one chain shows no levels.
 - The front of the picture is red and the rest is blue. The brick is then a jumble, and a finished picture shows one clean red face. The colours are a hint, so printing in one colour makes a harder puzzle. No drawing on the sheet reads the order of the chain.
+- The picture menu runs from easy to hard, by the dead ends of the middle chain of each picture, and shows how many ways there are to fold it. The heart comes late in it, but stays the default.
+- The heart has 18 squares on its front. That is too few for round shoulders, so its tray has a smooth heart outline around the stepped hollow. Other pictures keep a tray that follows their steps.
 - The empty goal tray lies beside the brick in the Start view and beside the picture in the Win view.
 - The number in a cube's name is its place on the cord. The print plate runs in the same order, row by row.
 - Recipes keep the picture name, or for a drawing its rows, the chain and the folding route. Opening one counts the folds again and replays the route. A damaged one is refused.

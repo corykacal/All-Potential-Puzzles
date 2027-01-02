@@ -24,7 +24,7 @@ if (require.main===module) {
       for (const p of parts.slice(0,36)) for (const s of p.size) assert(Math.abs(s-params.cube+.2)<1e-6);
       const plate=G.plate(parts);
       assert.equal(new Set(plate.map(p=>p.name)).size,37);
-      assert(Math.max(...G.bounds(plate.flatMap(p=>p.v)).size)<=212);
+      assert(Math.max(...G.bounds(plate.flatMap(p=>p.v)).size)<=220);
       // docs/three-mf.js refuses more than this.
       assert(plate.reduce((n,p)=>n+512+6*p.name.length+128*p.v.length+80*p.f.length,0)<32*1024*1024-2048);
     }

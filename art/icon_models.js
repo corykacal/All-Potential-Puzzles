@@ -12,8 +12,8 @@ function rest({checker,parts,walkthrough}) {
 }
 // These show the move itself.
 const poses={
-  // The finished picture. Every snake starts as the same brick.
-  snake(r) { return r.walkthrough.at(-1).parts.slice(0,36); },
+  // The finished picture, lying in its tray. Every snake starts as the same brick.
+  snake(r) { return SnakeMesh.pose(r.parts,r.entry,r.recipe.params,'tray'); },
   // Lift one tile along its two posts.
   comb(r) {
     return r.walkthrough[0].parts.map((p,i)=>i===6?{...p,center:p.center.map((x,d)=>x+(d===2?41:0))}:p);

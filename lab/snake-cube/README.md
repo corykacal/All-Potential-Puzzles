@@ -26,7 +26,7 @@ If a board can be won, no roll can spoil it. One printed kit plays every board, 
 
 ![Snake: start brick, half open, solved heart](pictures/shape-snake.png)
 
-Thirty-six cubes on one elastic cord. It starts as a 4 × 3 × 3 brick. Unfold it, then fold it into a heart, a dog, a chair or another picture. The front of the picture is red and the rest is blue, so the brick is a jumble and the finished heart shows one clean red face. An empty tray in the shape of the heart waits beside it.
+Thirty-six cubes on one elastic cord. It starts as a 4 × 3 × 3 brick. Unfold it, then fold it into a heart, a dog, a chair or another picture. The front of the picture is red and the rest is blue, so the brick is a jumble and the finished heart shows one clean red face. An empty heart-shaped tray waits beside it. The website lists the pictures from easy to hard, with the number of solutions on each.
 
 ![The pictures it folds into](pictures/snake-shapes.png)
 
