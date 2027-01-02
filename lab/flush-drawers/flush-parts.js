@@ -1,4 +1,4 @@
-// Unfinished: strength is not computed yet, and the shared checker in lab/engine has not seen these parts.
+// Unfinished: the test does not compute the strength of pegs, struts and maze walls yet.
 //
 // The printable solids of Flush, in millimetres.
 //
@@ -29,8 +29,8 @@
     rim: 4, rib: 8,     // bar beside a maze, wall between two bars
     edge: 14, strip: 12.5, lip: 1.8, // frame in front of and behind the bars, lid across the bar ends, lid over the long sides of the upper bars
     clear: .35, lift: .4, // sliding gap on each side, and above. Every other gap follows clear
-    floor: 2.4, low: 7, high: 5, cover: 3, // heights of tray floor, lower bar, upper bar and lid
-    dome: 1.4, strut: 2.4, beam: 3.5, // rounded tip of a peg, width and height of the four struts that hold it
+    floor: 2.4, low: 7, high: 6, cover: 3, // heights of tray floor, lower bar, upper bar and lid
+    dome: 1.4, strut: 2.4, // rounded tip of a peg, width of the four struts that hold it
     bite: 12, deep: 8,  // radius and depth of the finger notches
     bevel: .4, seam: .6, // broken edges of the bars, and of the frame
     grip: .35, snap: .8, // gap around the hooks of the lid, height of the bump that clicks (0 for none)
@@ -250,23 +250,20 @@
   }
 
   /** A lower bar. It is open under the mazes, so a maze shows the dark tray and the pegs stand out.
-   *  Each peg stands on a round foot that four low struts hold. */
+   *  Four struts hold each peg. They reach up to the top face, where they also carry the tongues of a maze. */
   function lower(q) {
-    const {low, bevel, pin, strut, beam} = q, r = pin / 2, foot = r + 3 * bevel, a = q.W / 2, b = (q.S - q.rib) / 2;
-    const pegs = q.cy.map(y => S.disc(0, y, r, 48)), feet = q.cy.map(y => S.disc(0, y, foot, 48));
-    const teeth = [-1, 1].map(s => map(notches(q, (q.m - 1) / 2), ([a, d]) => [s * (q.B / 2 - d), a]));
-    const open = q.cy.map(y => G.rectangle(2 * a + .6, 2 * b + .6, 1.5).map(([x, v]) => [x, v + y])).map(loop => [loop]);
-    const webs = q.cy.map(y => {
-      const x = S.stroke([[[-b, y - b], [b, y + b]], [[-b, y + b], [b, y - b]]], strut);
-      return clean(S.offset(S.offset(S.difference(S.rect(-a, y - b, a, y + b), S.disc(0, y, foot + bevel), x), -.8), .8));
+    const {low, bevel, pin, strut} = q, r = pin / 2, pegs = q.cy.map(y => S.disc(0, y, r, 48)), a = q.W / 2, b = (q.S - q.rib) / 2;
+    const open = q.cy.map(y => {
+      const struts = S.stroke([[[-b, y - b], [b, y + b]], [[-b, y + b], [b, y - b]]], strut);
+      return clean(S.offset(S.offset(S.difference(S.rect(-a, y - b, a, y + b), S.disc(0, y, r + 3 * bevel), struts), -.8), .8));
     });
-    const plain = S.difference(plate(q.B / 2, q.Hy, 2), ...teeth), deep = S.difference(plain, ...webs), high = S.union(S.difference(plain, ...open), ...feet);
-    const base = rim(plain), edge = rim(high), round = low + q.lift + q.high;
-    const slabs = [...stack([0, bevel, beam], deep), ...stack([beam, low - bevel, low], high),
+    const teeth = [-1, 1].map(s => map(notches(q, (q.m - 1) / 2), ([a, d]) => [s * (q.B / 2 - d), a]));
+    const body = S.difference(plate(q.B / 2, q.Hy, 2), ...open, ...teeth), edge = rim(body), round = low + q.lift + q.high;
+    const slabs = [...stack([0, bevel, low - bevel, low], body),
       ...stack([low, low + bevel, round, round + .4, round + .8, round + 1.2, low + q.peg].filter((z, i, a) => !i || z > a[i - 1]), S.union(...pegs))];
     return build(slabs, (x, y, z) => {
       const c = q.cy.find(c => Math.hypot(x, y - c) < r + .01);
-      if (c === undefined) return z < beam ? inset([x, y], base(x, y), bevel - z) : z > beam ? inset([x, y], edge(x, y), bevel - (low - z)) : [x, y];
+      if (c === undefined) return inset([x, y], edge(x, y), bevel - Math.min(z, low - z));
       if (z < low) return [x, y];
       const t = Math.max(0, z - round) / q.dome, k = (z === low ? r + bevel : r * Math.sqrt(1 - .8 * t * t)) / r;
       return [x * k, c + (y - c) * k];
