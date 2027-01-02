@@ -1921,4 +1921,119 @@ theorem free_pt {P : Co → R} (h : Free n m S P) :
 
 end Points
 
+
+/-! ## Columns -/
+
+section Columns
+
+variable {R : Type} [Fld R]
+
+theorem cast_lt {a b : Nat} (h : (nat a : R) < nat b) : a < b := by
+  rcases Nat.lt_or_ge a b with g | g
+  · exact g
+  · exact (h (nat_le g)).elim
+
+theorem cast_le {a b : Nat} (h : (nat a : R) ≤ nat b) : a ≤ b := by
+  rcases Nat.lt_or_ge b a with g | g
+  · have e := nat_lt (R := R) g
+    have z := zero_lt_one (R := R)
+    exact (show False by lin only [e, h, z]).elim
+  · exact g
+
+theorem cast_eq {a b : Nat} (h : (nat a : R) = nat b) : a = b :=
+  Nat.le_antisymm (cast_le (le_of_eq h)) (cast_le (le_of_eq h.symm))
+
+/-- Every number in an interval of whole length lies in one of its columns. -/
+theorem find_column (a : Nat) (x : R) : ∀ K : Nat, nat a ≤ x → x ≤ nat (a+K) + 1 →
+    ∃ i, i ≤ K ∧ nat (a+i) ≤ x ∧ x ≤ nat (a+i) + 1
+  | 0, h, g => ⟨0, Nat.le_refl _, h, g⟩
+  | K+1, h, g => by
+    rcases lt_or_ge x (nat (a+K) + 1) with q | q
+    · obtain ⟨i, hi, r⟩ := find_column a x K h (le_of_lt q)
+      exact ⟨i, Nat.le_succ_of_le hi, r⟩
+    · exact ⟨K+1, Nat.le_refl _, by rw [← Nat.add_assoc, nat_succ]; exact q, g⟩
+
+/-- A whole number in a column is one of its two ends. -/
+theorem whole_end {a c : Nat} (h1 : (nat c : R) ≤ nat a) (h2 : (nat a : R) ≤ nat c + 1) : a = c ∨ a = c + 1 := by
+  have p := cast_le h1
+  rw [← nat_succ] at h2
+  have q := cast_le h2
+  omega
+
+/-- A point strictly inside a column lies in no other column. -/
+theorem one_column {x : R} {a c : Nat} (h1 : nat c ≤ x) (h2 : x ≤ nat c + 1) (g1 : nat a < x) (g2 : x < nat a + 1) : c = a := by
+  have p : c < a + 1 := cast_lt (R := R) (by rw [nat_succ]; exact lt_of_le_of_lt h1 g2)
+  have q : a < c + 1 := cast_lt (R := R) (by rw [nat_succ]; exact lt_of_lt_of_le g1 h2)
+  omega
+
+theorem top_col {m i : Nat} (p : Nat) (hi : i ≤ m + 1) : (top m (col m i p) : R) = -(nat i * (nat i - 1)) := by
+  have e : (col m i p - 1) % (m+2) = i := by
+    have e : col m i p - 1 = i + p * (m+2) := by unfold col; omega
+    rw [e, Nat.add_mul_mod_self_right]
+    exact Nat.mod_eq_of_lt (by omega)
+  unfold top; rw [e]
+
+theorem top_zero (m : Nat) : (top m 0 : R) = 0 := by
+  have e : (0 - 1) % (m+2) = 0 := by rw [Nat.zero_sub]; exact Nat.zero_mod _
+  unfold top; rw [e, nat_zero]; ring
+
+theorem top_end (n m : Nat) : (top m (n * (m+2) + 1) : R) = 0 := by
+  have e := top_col (R := R) (m := m) (i := 0) n (Nat.zero_le _)
+  have f : col m 0 n = n * (m+2) + 1 := rfl
+  rw [f] at e
+  rw [e, nat_zero]; ring
+
+theorem col_room {m i : Nat} (p : Nat) (hi : i ≤ m) : isRoom m (col m i p) = true ∧ roomOf m (col m i p) = p := by
+  have e : col m i p = (i + 1) + p * (m+2) := by unfold col; omega
+  constructor
+  · unfold isRoom
+    rw [e, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+    rfl
+  · unfold roomOf
+    have f : col m i p - 1 = i + p * (m+2) := by omega
+    rw [f, Nat.add_mul_div_right _ _ (Nat.succ_pos _), Nat.div_eq_of_lt (by omega)]
+    omega
+
+theorem col_last {n m p : Nat} (hp : p < n) : col m (m+1) p ≤ n * (m+2) := by
+  have e := Nat.mul_le_mul_right (m+2) (Nat.succ_le_of_lt hp)
+  rw [Nat.succ_mul] at e
+  unfold col
+  omega
+
+/-- Every column belongs to a room or to the hall alone. -/
+theorem which_column {n m c : Nat} (hc : c ≤ n * (m+2)) :
+    (∃ p i, p < n ∧ i ≤ m ∧ c = col m i p) ∨ (isRoom m c = false ∧ ∃ p, p ≤ n ∧ c = p * (m+2)) := by
+  have e := Nat.div_add_mod c (m+2)
+  have l : c % (m+2) < m + 2 := Nat.mod_lt _ (by omega)
+  have f : (m+2) * (c / (m+2)) = c / (m+2) * (m+2) := Nat.mul_comm _ _
+  rcases Nat.eq_zero_or_pos (c % (m+2)) with z | z
+  · refine .inr ⟨by unfold isRoom; rw [z]; rfl, c / (m+2), ?_, by omega⟩
+    rcases Nat.lt_or_ge n (c / (m+2)) with g | g
+    · have w := Nat.mul_le_mul_right (m+2) (Nat.succ_le_of_lt g)
+      rw [Nat.succ_mul] at w
+      omega
+    · exact g
+  · refine .inl ⟨c / (m+2), c % (m+2) - 1, ?_, by omega, by unfold col; omega⟩
+    exact Nat.lt_of_mul_lt_mul_right (by omega : c / (m+2) * (m+2) < n * (m+2))
+
+/-- Two rooms have no common column, not even at their ends. -/
+theorem room_apart {m p q i k : Nat} (hi : i ≤ m + 1) (hk : k ≤ m + 1) (e : col m i p = col m k q) : p = q ∧ i = k := by
+  unfold col at e
+  rcases Nat.lt_trichotomy p q with h | h | h
+  · have l := Nat.mul_le_mul_right (m+2) (Nat.succ_le_of_lt h)
+    rw [Nat.succ_mul] at l
+    omega
+  · subst h; exact ⟨rfl, by omega⟩
+  · have l := Nat.mul_le_mul_right (m+2) (Nat.succ_le_of_lt h)
+    rw [Nat.succ_mul] at l
+    omega
+
+theorem room_lt {m p q i k : Nat} (hk : k ≤ m + 1) (h : q < p) : col m k q < col m i p := by
+  have l := Nat.mul_le_mul_right (m+2) (Nat.succ_le_of_lt h)
+  rw [Nat.succ_mul] at l
+  unfold col
+  omega
+
+end Columns
+
 end OneBodyLoops
