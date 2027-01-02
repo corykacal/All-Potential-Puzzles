@@ -118,6 +118,14 @@ Search the web before proving something, then record here what was found. `says`
 - for: M example
 - where: research/universal/compact_machine_prior.md
 
+### marble_machines
+- cite: Pitt, Turing Tumble is Turing-complete, 2021, https://arxiv.org/abs/2110.09343
+- says: A toy in which marbles roll down a sloping board past two-state parts can carry out any computation, if the board may be endlessly long and the parts unlimited (Theorem 5.4). One lever that releases the next marble is enough (Theorem 6.9).
+- read: theorem statements and the description of the parts
+- gives: Falling supplies every one-way step there, as it does for the pawl of `falling_latch`. The result is about what the toy can compute. In the parts that were read the pieces follow ideal rules, so it does not give solid shapes or a proof that nothing else can move, which `falling_latch` does for three dominoes.
+- for: M example
+- where: proofs/FallingLatch.lean; research/background/complexity.md
+
 ### reversible_elements
 - cite: Morita, Reversible logic elements with memory and their universality, EPTCS 2013, https://arxiv.org/abs/1309.1264
 - says: The rotary element builds every reversible sequential machine (Theorem 1), and so does every non-degenerate two-state element with more than two symbols (Theorem 2). The two-symbol elements 2-2, 2-3 and 2-4 do not (Theorem 3).
@@ -178,6 +186,14 @@ Search the web before proving something, then record here what was found. `says`
 - read: secondary description of historical practice
 - gives: A precedent for adding a part when a rule concerns three levers. No limit is proved.
 - use: The starting point of the carried rider in the open questions.
+- for: M example
+- where: research/universal/two_keys.md
+
+### puzzle_box_graphs
+- cite: Lin, Wang, Cheng, Hsiao, Structural analysis of traditional Chinese puzzle boxes, Mechanical Sciences 15, 645-651, 2024, https://ms.copernicus.org/articles/15/645/2024/
+- says: Draws a puzzle box as a graph with parts as points and joints as labeled lines. Opening the box changes the joints step by step. Four traditional boxes are described this way, with turning the box, sliding a part, turning a part and pulling a pin as moves.
+- read: secondary, a digest of the article
+- gives: A vocabulary for describing boxes that exist. It proposes changing joint types to find new boxes but gives no theorem that a wanted map of moves can be built. `universal_box` and `punched_card` start from the map and give the box.
 - for: M example
 - where: research/universal/two_keys.md
 
@@ -568,6 +584,15 @@ Search the web before proving something, then record here what was found. `says`
 - for: M B limit
 - where: research/background/complexity.md
 
+### checkable_gadgets
+- cite: Ani, Chung, Demaine, Diomidova, Hendrickson, Lynch, Pushing blocks via checkable gadgets, 2024, https://arxiv.org/abs/2412.20079
+- says: A small piece of a hardness proof may be allowed to break, if a later required passage through it is possible only when it was used properly (Definitions 5.1 and 5.2, Theorem 5.3). This gives PSPACE-completeness of Push-1F, where one block can be pushed at a time and some blocks are fixed, and of two versions of Block Dude.
+- read: theorem statements
+- gives: A way to prove that a puzzle is hard without making every small piece foolproof. The player can still enter broken states, so the map of moves differs from that of the source puzzle. The exact boxes of `universal_puzzle_lean` may not use this shortcut.
+- use: Try it first when a push puzzle has a gadget that works in all but a few misused states.
+- for: limit
+- where: research/background/complexity.md
+
 ### few_rectangles
 - cite: Kanj, Parsa, On the parameterized complexity of motion planning for rectangular robots, SoCG 2024, https://arxiv.org/abs/2402.17846
 - says: If k rectangles in a box can be rearranged at all, 2k * 5^(k(k-1)) straight moves suffice (Proposition 4), and the shortest play is tractable for fixed k (Theorem 11).
@@ -603,6 +628,15 @@ Search the web before proving something, then record here what was found. `says`
 - use: A tray with a crank that repeats one cycle computes by itself.
 - for: M example
 - where: research/background/precedents.md
+
+### tilt_gathering
+- cite: Fekete, Friemel, Kramer, Reinhardt, Rieck, Scheffer, Tilt automata: gathering particles with uniform external control, 2026, https://arxiv.org/abs/2603.02796; Fekete, Kramer, Reinhardt, Rieck, Scheffer, Drainability and fillability of polyominoes in diverse models of global control, 2025, https://arxiv.org/abs/2504.16762
+- says: When each tilt slides every piece to a wall, gathering all pieces is finding a reset word of an automaton (Lemma 7). Whether it can be done is decided in quadratic time from the number of corners (Corollary 9), and some boards without holes need about n^2 tilts (Theorem 11). Every automaton with two commands is simulated by such a tray (Theorems 15 and 16). Gathering only a chosen set is PSPACE-complete (Corollary 19). In the second paper, a board can be emptied into given holes exactly when each single cell can reach a hole (Theorem 1). Choosing k walls to add so that it drains is NP-hard (Theorem 6).
+- read: theorem statements
+- gives: Reset scripts for tilt trays without looking. Both papers assume that every tilt is carried out. `BlindTilt` and `BeaconRate` ask for scripts that still work after some tilts are lost, which the theorems read here do not cover.
+- use: Check drain and reset cell by cell or pair by pair before any search over whole positions.
+- for: A cost limit
+- where: research/tilt/tilt_beacon.md; research/tilt/tilt_corner.md
 
 ### tilt_one_step
 - cite: Caballero, Cantu, Gomez, Luchsinger, Schweller, Wylie, Relocating units in robot swarms with uniform control signals is PSPACE-complete, CCCG 2020, https://par.nsf.gov/servlets/purl/10262145
