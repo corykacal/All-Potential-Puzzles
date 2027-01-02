@@ -19,6 +19,14 @@ Search the web before proving something, then record here what was found. `says`
 - where: proofs/PlatesOnRods.lean
 - read: section 7
 
+### network_counting
+- cite: Riordan, Shannon, The number of two-terminal series-parallel networks, J. Math. Phys. 21, 83-93, 1942, scan at https://oeis.org/A000084/a000084_1.pdf; Dunne, The Complexity of Boolean Networks, Academic Press, 1988
+- says: There are too few small series-parallel networks for all on-off functions of n inputs. Almost every function needs a formula of size above about 2^n / log n (Theorem 4.1 in the book, credited there to the 1942 paper).
+- read: secondary, the theorem and the start of its proof in the book. The 1942 paper itself was not read.
+- gives: The counting argument behind `SwitchCount`, where some set of positions of n parts needs more than 2^n/(3n) rules even with hidden parts. Formulas may not reuse a result and hidden parts may, so neither bound gives the other. Like ours, it names no explicit hard function.
+- for: M bound
+- where: proofs/SwitchCount.lean
+
 ### solution_topology
 - cite: Schnider and Weber, A topological version of Schaefer's dichotomy theorem, https://arxiv.org/abs/2307.03446
 - says: Solution spaces of 3-SAT formulas take every homotopy type of a finite complex. NP-completeness alone is not enough: 1-IN-3-SAT is NP-complete and its solution spaces have contractible components.
@@ -193,12 +201,12 @@ Search the web before proving something, then record here what was found. `says`
 
 ### conditional_locking
 - cite: Tuttle, Principles of interlocking, https://mysite.du.edu/~etuttle/rail/lock.htm
-- says: Railway lever frames enforce pair rules with sliding tappets. A rule that depends on a third lever uses a loose piece carried by that lever.
+- says: Railway lever frames enforce pair rules with sliding notched bars. Each pair rule also holds in its converse form, with the two levers and their positions exchanged. A rule that depends on a third lever uses a loose piece between two bars, set by that lever. A lever locks the others at the start of its stroke and frees others only at the end. A locking sheet lists all rules, with a column for conditions.
 - read: secondary description of historical practice
-- gives: A precedent for adding a part when a rule concerns three levers. No limit is proved.
+- gives: A precedent for pair rules between sliders, for adding a part when a rule concerns three levers, and for timing within a stroke so that no half-moved lever breaks a rule. No limit is proved, and no claim is made that every list of rules can be built. `plates_on_rods` proves that for its own parts.
 - use: The starting point of the carried rider in the open questions.
 - for: M example
-- where: research/universal/two_keys.md
+- where: research/universal/two_keys.md; proofs/PlatesOnRods.lean
 
 ### puzzle_box_graphs
 - cite: Lin, Wang, Cheng, Hsiao, Structural analysis of traditional Chinese puzzle boxes, Mechanical Sciences 15, 645-651, 2024, https://ms.copernicus.org/articles/15/645/2024/
@@ -1179,6 +1187,15 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Hardness of blind resets with merging commands.
 - for: B
 - where: research/universal/unified_prior.md
+
+### reset_words
+- cite: Volkov, Synchronizing automata and the Černý conjecture, LATA 2008, https://nicolas.markey.fr/cnrs/PDF/Papers/lata2008-Vol.pdf
+- says: A list of commands that brings every state to one state exists exactly when every pair of states can be merged (Proposition 1). For n states the conjectured worst length is (n-1)^2, and the survey gives (n^3-n)/6 as the best proved bound at its date. Deciding whether a word of a given length exists is NP-hard. It recounts sensor-free part feeders in which fixed obstacles turn every part the same way.
+- read: theorem statements
+- gives: The pair test and a length bound for blind resets. Commands that only permute the states never merge two of them, so a blind reset needs something that loses information, such as a wall or a fall. Lost commands, as in `BlindTilt`, are not part of these statements.
+- use: Run the pair test before looking for a blind reset script.
+- for: A cost bound
+- where: research/tilt/tilt_corner.md; research/tilt/tilt_beacon.md
 
 ### robust_control
 - cite: Reissig, Weber, Rungger, https://arxiv.org/abs/1503.03715
