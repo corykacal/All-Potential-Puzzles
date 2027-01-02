@@ -108,6 +108,12 @@ PegTable,ten_hold,Peg trees through ten signed passes: the largest have 2^d pegs
 PlanarBoard,one_budget,On a planar board one omission budget decides whether every omission costs two calls,CornerSlope CornerBlock LatticeBoard,B
 PlaneMinimum,six_exact nat_rows_iff,Two projective planes glued at a triangle need exactly six additive rows,,C
 PlaneRows,rows_iff,Six integer rows serve any number of projective planes on one triangle and fewer do not for two or more,PlaneMinimum,C T
+PlateHomotopy,plate_equivalence stop_fixed fiber_contracts,Reading all plates is a homotopy equivalence for the sliding solids and the rods contract at every fixed reading,SlidingPlates,M
+PlateMargin,near_row tab_row Frame.interior side_column vertical_band separated_probes,Projection bounds for a nearly aligned plate and two separated probes that detect an occupied corner even under small rigid errors,PlateTurns,M T
+PlatePaths,read_path every_class path_classes loop_contracts,Two physical paths with prescribed ends deform into each other exactly when their plate paths do and every plate class occurs between those ends,PlateHomotopy,M
+PlateReverse,reversal same_shapes must_read_true other_assembly,Installing the single positive clause rod end for end gives the negative clause solid and fits a false plate reading,PlatesOnRods,M limit
+PlateTilt,start finish footprint chamber left_arm right_arm common_gap,The rigid tilt sweep of a long plate keeps its footprints and chamber bounds and clears the two end arms at full tilt,PlateTurns,M T limit
+PlateTurns,slot_lock end_patch stop_blocks_roll arm_lane unroll unrolled,A flush patch locks a rotation row and an engaged arm cannot roll while the clearance intervals for a free rod expand as it unrolls,OneBody,M T
 PlatesOnRods,rules_box every_box circuit_box machine_box box_iff_undoable pushes_play steps_route box_opens,Every list of rules on at most three pieces each is a closed box of loose solid blocks with one plate for each piece and one hidden rod for each rule; solutions keep their lengths; pushing several parts at once gains nothing; one level cut opens the box and every piece then lifts straight up; a circuit with n pieces and g gates needs 37n+40g+19 parts; a finite puzzle is such a box exactly when its moves can be undone,CompactMachine UniversalPuzzle GridMotion,M
 Pockets,never_stuck room_theorem block_theorem,A rolling cube that collects pegs can never get stuck and wins every board on which a bare 2 by 3 block is in reach and no peg is walled off,,example limit
 PowerClosure,no_twelve contextual_twelve,Obstruction to reading twelve addresses in a metabelian group,ThreePass,word
@@ -142,6 +148,7 @@ SinglePeriod,test_elementary contextual_elementary,A single three-scan readout w
 SlideBlind,one_program sliding_puzzle turns_keep_apart,For every sliding puzzle with finitely many positions and moves that can be taken back one fixed list of pushes reaches the goal from every position from which it can be reached; puzzles moved by turns have no such list,,B
 SliderRecovery,recovery sharp,Total variation recovers the minimum of a slider stack,,C
 SlidingMaximum,integer_tv integer_projection,Sliding-window maxima never raise travel,,E
+SlidingPlates,sliding_iff Cubes.choice_on_face,The exact space of sliding arrangements is cubical and every non-tautological clause has a literal true throughout each legal plate face,GridMotion PlatesOnRods,M
 SlimBox,slim_box one_slim_box switches_needed order_of_switches slim_universal,The box for all puzzles with a move test of g gates on n bits needs about N log N switches and pieces and rules for N=2n+3g+1; the order of the number of switches cannot be improved,UniversalPuzzle CircuitBox,M limit
 SpineSearch,fewest,Fewest stations found as a shortest path between search states without listing solutions,Prices StationBound PriceTheorem StationTheorem,cost
 SpineTravel,potential_score directed_iff,Deterministic repeatable travel exists exactly when the directed potential test holds,SectionLinks,B

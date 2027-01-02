@@ -32,7 +32,7 @@ python -B lab/index.py --lean UniversalPuzzle    exact Lean statements
 
 | Step | Asks for | Stands today | Missing |
 |---|---|---|---|
-| M | A compact compiler into solid parts | `compact_lean` keeps solutions and lengths in logic. `compact_topology` keeps shape and `compact_solid` adds solids, both written | Shape from a circuit alone at polynomial size. Independent reading |
+| M | A compact compiler into solid parts | [Sliding plates and rods](research/universal/plate_paths.md) keep the full clause complex and reversible graph classes. [Free turns](research/universal/plate_turns.md) preserve them from correct assembly at sufficiently small trims. [Inverse length](research/universal/plate_turn_bounds.md) rules out shortcuts | Full shape from a switch validity circuit alone at polynomial size. Quantitative bounds excluding new classes |
 | A | One machine with every property | `one_machine_four` and `all_at_once` through dimension two, `one_body` for shape alone | Compact size, readings of the drafts |
 | A- | Exact prices from few readings | `one_reading_fails`, `two_readings` | Nothing in the abstract statement |
 | B | Hidden information | `opaque_box` with guided parts, `fiber_tracking`, `hidden_games` | Loose parts |
