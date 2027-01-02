@@ -114,6 +114,14 @@
 - for: M
 - needs: compact_lean universal_puzzle_lean grid_motion
 
+### rod_box_hardness
+- status: written
+- where: research/universal/rod_box_hardness.md
+- says: Take a box of plates and hidden rods in which every rod reads at most three plates, and two full arrangements. It is PSPACE-complete to decide whether one can be taken to the other, and also whether one given plate can ever be moved. The question is quick when every rod reads at most two plates, with at most N slides for N plates. It is also quick when one side of every plate can be marked so that every rod asks for at most one marked side. Then at most 2N-2 slides are needed, and some boxes need them all. If only the kinds of the rods are prescribed, these two reasons with all marks on the same side are the only ones.
+- limits: Worst case for growing boxes, and only if P and PSPACE differ. The hardness and the division into kinds are published for formulas, and the translation is written here. Parts do not turn. Unfinished: boxes in which every plate is read by at most two or three rods.
+- for: M limit
+- needs: plates_on_rods grid_motion
+
 ### no_skips
 - status: lean
 - where: proofs/NoSkips.lean `push_joined` `machine`
