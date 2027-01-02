@@ -30,15 +30,16 @@
 
   /** The card as slider 0 and the beads as sliders 1 and up. At stop 0 the card is fully out on
    *  the entry side. Bead i is over column c - 1 - rods[i]. Beside the card a bead could go anywhere,
-   *  but it has to come in by its opening, so the model leaves it there and counts no push for it. */
-  function weave({map, rods, start}) {
+   *  but it has to come in by its opening, so the model leaves it there and counts no push for it.
+   *  lock: a latch has dropped in behind the card at this stop. The card starts there and never goes back past it. */
+  function weave({map, rods, start, lock = 0}) {
     const {length, rows, across, down} = map.across ? map : roads(map), last = length + Math.max(...rods) + 1;
     // Beads wait in front of the first opening unless the card says otherwise
     const door = Math.max(0, range(rows).findIndex(r => across[r * (length + 1)]));
-    return {stops: [last + 1, ...rods.map(() => rows)], start: [0, ...(start || rods.map(() => door))],
+    return {stops: [last + 1, ...rods.map(() => rows)], start: [lock, ...(start || rods.map(() => door))],
       won: list => list[0] === last, far: list => last - list[0],
       // May the card go from stop c to c+1 while bead i is on this row? May bead i go from this row to the next?
-      pass: (c, i, row) => { const edge = c - rods[i]; return edge < 0 || edge > length || across[row * (length + 1) + edge] === 1; },
+      pass: (c, i, row) => { const edge = c - rods[i]; return c >= lock && (edge < 0 || edge > length || across[row * (length + 1) + edge] === 1); },
       turn: (c, i, row) => { const at = c - 1 - rods[i]; return at >= 0 && at < length && down[row * length + at] === 1; }};
   }
 
@@ -96,6 +97,24 @@
     win.forEach((w, k) => { if (w) { left[k] = 0; todo.push(k); } });
     for (let h = 0; h < todo.length; h++) for (const [t] of next[todo[h]]) if (left[t] < 0) { left[t] = left[todo[h]] + 1; todo.push(t); }
     return {size: order.length, at, next, win, left, seen: at.map(p.far || (() => 0))};
+  }
+
+  /** Ways to load a card so that the latch shuts it in for good: the rows of the beads in each of them.
+   *  Before the latch drops every move can be taken back, and so can every move after it. Only the
+   *  step into the lock is one-way, so it is enough to look at the positions right after that step. */
+  function traps(card) {
+    const shut = space(weave(card)), from = weave({...card, lock: 0}), open = space(from), w = open.step[0], {lock} = card;
+    const flood = (g, todo, limit) => {
+      const on = new Uint8Array(g.size);
+      for (const s of todo) on[s] = 1;
+      for (let h = 0; h < todo.length; h++) for (let i = 0; i < g.n; i++) for (const e of [0, 1]) if (g.free[todo[h]] >> 2 * i + e & 1) {
+        const t = todo[h] + (e ? g.step[i] : -g.step[i]);
+        if (t < limit && !on[t]) { on[t] = 1; todo.push(t); }
+      }
+      return on;
+    };
+    const safe = flood(shut, range(w).map(k => shut.size - w + k), shut.size), load = flood(open, [code(open, from.start)], lock * w);
+    return range(w).filter(k => load[(lock - 1) * w + k] && open.free[(lock - 1) * w + k] & 2 && !safe[lock * w + k]).map(k => read(open, k).slice(1));
   }
 
   /** A shortest solution as [slider, from stop, to stop] pushes, or null. */
@@ -169,7 +188,7 @@
     return {depth, states: size, live: steps ? live / steps : 0, dull: dull / tries, counter: counter / tries};
   }
 
-  const api = {range, roads, draw, weave, space, code, read, graph, solve, replay, effort, quality, random: Crossed.random, play: Crossed.play};
+  const api = {range, roads, draw, weave, space, code, read, graph, traps, solve, replay, effort, quality, random: Crossed.random, play: Crossed.play};
   globalThis.LoomRules = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
