@@ -1,0 +1,38 @@
+FourMovers.lean:366:58: warning: unused variable `g`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:881:10: warning: unused variable `hx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:996:14: warning: unused variable `y0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1036:9: warning: unused variable `P`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1141:33: warning: unused variable `x0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1141:37: warning: unused variable `x1`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1152:33: warning: unused variable `x0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1152:37: warning: unused variable `x1`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1163:33: warning: unused variable `x0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1163:37: warning: unused variable `x1`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1236:7: warning: unused variable `o`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1625:11: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:1726:11: warning: unused variable `g`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:2141:11: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:2805:11: warning: unused variable `K`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:2852:5: warning: unused variable `r0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:2880:32: warning: unused variable `hr`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:3041:57: warning: unused variable `k0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+FourMovers.lean:3096:14: warning: unused variable `k0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`

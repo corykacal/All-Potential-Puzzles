@@ -1,0 +1,2 @@
+(3, 2, 2, 2) -3 walls 279 vars 23013 clauses 68221 True 0.2
+unsat 0.7

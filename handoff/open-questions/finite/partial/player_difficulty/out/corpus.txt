@@ -1,0 +1,339 @@
+left out: SokEvo 1 More than 60000 states.
+left out: SokEvo 4 More than 60000 states.
+left out: Ionic-Catalysts-XX 2 More than 60000 states.
+left out: Arranged 5 More than 60000 states.
+left out: Arranged 4 More than 60000 states.
+left out: boxxle-ii No. 01-02 More than 60000 states.
+left out: boxxle-ii No. 01-03 More than 60000 states.
+left out: boxxle No. 01-10 More than 60000 states.
+left out: boxxle No. 02-01 More than 60000 states.
+left out: boxxle No. 01-07 More than 60000 states.
+left out: boxxle No. 01-08 More than 60000 states.
+left out: boxxle No. 01-05 More than 60000 states.
+left out: boxxle No. 02-03 More than 60000 states.
+left out: boxxle No. 02-09 More than 60000 states.
+left out: boxxle No. 02-05 More than 60000 states.
+left out: Recreation 25 More than 60000 states.
+left out: Dimitri-and-Yorick 1 More than 60000 states.
+left out: Dimitri-and-Yorick 55 More than 60000 states.
+left out: EasySoko 23 More than 60000 states.
+left out: EasySoko 22 More than 60000 states.
+left out: EasySoko 17 More than 60000 states.
+left out: EasySoko 20 More than 60000 states.
+left out: EasySoko 11 More than 60000 states.
+left out: Main-Collection 35 More than 60000 states.
+left out: SokoMind-Plus 33 More than 60000 states.
+left out: SokoMind-Plus 4 More than 60000 states.
+left out: Microban-III 6 More than 60000 states.
+left out: Microban-III 12 More than 60000 states.
+left out: Microban-III 10 More than 60000 states.
+left out: Arranged 6 More than 60000 states.
+left out: Microban-IV 2 More than 60000 states.
+left out: Sasquatch 2 More than 60000 states.
+left out: Microban 116 More than 60000 states.
+left out: Microban 100 More than 60000 states.
+left out: Microban 52 More than 60000 states.
+left out: Microban 136 More than 60000 states.
+left out: Microban 86 More than 60000 states.
+left out: Microban 90 More than 60000 states.
+left out: Microban 74 More than 60000 states.
+left out: Microban 62 More than 60000 states.
+left out: Microban 34 More than 60000 states.
+left out: Microban 132 More than 60000 states.
+left out: Microban 5 More than 60000 states.
+left out: Microban 103 More than 60000 states.
+left out: Microban-II 25 More than 60000 states.
+left out: Microban-II 64 More than 60000 states.
+left out: Microban-II 49 More than 60000 states.
+left out: Microban-II 58 More than 60000 states.
+left out: Microban-II 61 More than 60000 states.
+left out: Microban-II 50 More than 60000 states.
+left out: Limit 1 More than 60000 states.
+left out: Warehouse 5 More than 60000 states.
+left out: Warehouse 8 More than 60000 states.
+left out: Pufiban 63 More than 60000 states.
+left out: Pufiban 82 More than 60000 states.
+left out: Magic-Sokoban-II 10 More than 60000 states.
+left out: Plus-2 50 More than 60000 states.
+left out: Birthday 4 More than 60000 states.
+left out: 1-2 13 More than 60000 states.
+left out: Alberto 13 More than 60000 states.
+left out: Alberto 44 More than 60000 states.
+left out: Alberto 6 More than 60000 states.
+left out: Alberto 24 More than 60000 states.
+left out: Sokoban-Junior 1 More than 60000 states.
+left out: Microcosmos 4 More than 60000 states.
+left out: Nabokosmos 1 More than 60000 states.
+puzzle                       players solved     time  effort   states   length   routes   movers  changes switches     luck     walk
+Microban 44                      765   0.97        -   -0.97        2        1        1        1        0        -      0.0      1.0
+Infinity 27                      273   0.94        -   -0.94      224        6      105        3        2        1      8.7      6.8
+Infinity 25                      232   0.94        -   -0.94      840        5       27        3        2        1      9.4      6.3
+Infinity 7                       361   0.93        -   -0.93      840        6       48        3        1        0      9.8      7.0
+Microban-II 2                    255   0.93        -   -0.93      238        7        2        2        4        4     11.6      9.0
+Dimitri-and-Yorick 7             249   0.92        -   -0.92      182        6       18        3        2        1      4.6      6.2
+Dimitri-and-Yorick 28            207   0.92        -   -0.92      312        9       28        2        1        1     10.8     10.6
+Sokogen-990602-Levels 14         125   0.91        -   -0.91     8154       10       21        3        5        2     17.1     16.0
+1-3 42                           221   0.91        -   -0.91     5446       11     6930        5        4        1      8.7     12.9
+Dimitri-and-Yorick 15            231   0.91        -   -0.91      159        6        4        2        2        2      7.0      7.2
+Dimitri-and-Yorick 3             252   0.91        -   -0.91      209        5        6        2        1        1      6.5      6.1
+SokoStation 1                    229   0.91        -   -0.91       22       19        1        1        0        -      2.0     19.0
+Dimitri-and-Yorick 33            200   0.91        -   -0.91      294       11       14        2        2        2     11.2     15.7
+Dimitri-and-Yorick 5             269   0.90        -   -0.90      117        9       14        2        2        2     10.2     10.0
+Best-4-U 16                      205   0.90        -   -0.90      210        4        2        2        2        2      9.2      4.7
+Infinity 12                      220   0.90        -   -0.90     3376       10       23        5        5        2     12.8     10.5
+1-2 46                           215   0.89        -   -0.89      404       10       58        2        1        1      8.3     12.1
+Infinity 10                      340   0.89        -   -0.89    10200        5       16        4        3        1      9.2      6.4
+Dimitri-and-Yorick 19            203   0.89        -   -0.89     1126       10      267        3        3        2      9.6     10.5
+Dimitri-and-Yorick 18            219   0.88        -   -0.88     5802       11     1844        3        2        1     11.2     14.4
+Main-Collection 31               225   0.88        -   -0.88      193        5        4        3        2        1      8.4      5.1
+Infinity 204                     231   0.87        -   -0.87     1722        5        3        3        3        2      9.6      6.6
+Arranged 20                      239   0.87        -   -0.87      793        7       15        3        2        1      7.7      7.1
+Infinity 2                       269   0.87        -   -0.87    10200        9     1395        4        3        1      8.9     10.5
+Dimitri-and-Yorick 8             215   0.87        -   -0.87      468       11      197        2        1        1     14.2     14.0
+Infinity 20                      222   0.87        -   -0.87      840        5       20        3        1        0      9.5      6.3
+Sokogen-990602-Levels 17         190   0.86        -   -0.86     8156       10       31        3        5        2     16.8     15.2
+Infinity 15                      232   0.86        -   -0.86    10200        5        5        4        3        1     10.0      6.3
+Microban-II 10                   455   0.86        -   -0.86      741        7       21        3        4        1      7.4     10.5
+Alberto 9                        253   0.86        -   -0.86     5957        5       10        3        2        1      5.1      5.3
+Microban-II 17                   228   0.86        -   -0.86     3429       10        8        3        5        2     13.0     12.0
+1-3 8                            303   0.85        -   -0.85     2425       10        6        3        2        1     14.5     11.4
+More-Bugs 25                     226   0.85        -   -0.85     3570       14    49463        5        4        1      9.4     15.5
+Microban-II 11                   226   0.85        -   -0.85      230       10        1        3        7        4     19.4     12.7
+Dimitri-and-Yorick 47            212   0.85        -   -0.85    27231        8       32        4        4        2     13.3     10.1
+Sokogen-990602-Levels 4          227   0.85        -   -0.85     5850        7       40        3        5        2     11.7     10.1
+Pufiban 38                       212   0.84        -   -0.84     2096       15      114        3        5        2     22.7     18.8
+Pufiban 9                        218   0.84        -   -0.84       70        9        4        2        4        4      8.7      9.8
+Pufiban 2                        210   0.84        -   -0.84       29        4        3        3        3        1      3.3      4.0
+Sokogen-990602-Levels 35         112   0.84        -   -0.84     1122       10        4        3        8        3     22.2     20.9
+Dimitri-and-Yorick 10            311   0.84        -   -0.84      159        5        2        2        1        1      6.0      6.2
+Main-Collection 39               207   0.84        -   -0.84      960       17      397        3        6        4     18.1     22.8
+1-3 16                           234   0.83        -   -0.83    32241       14      817        4        3        1     22.7     23.6
+Dimitri-and-Yorick 20            258   0.83        -   -0.83     5892       10      526        3        2        1     14.5     13.9
+Pufiban 6                        240   0.83        -   -0.83       75        7        2        2        2        2      6.8      7.0
+Dimitri-and-Yorick 17            269   0.83        -   -0.83       80        6        8        2        1        1      6.7      6.8
+Pufiban 60                       224   0.83        -   -0.83      998       16      237        3        7        3     23.6     18.0
+Pufiban 10                       220   0.82        -   -0.82      158        7        6        2        2        2     10.2      8.1
+Microban-II 7                    309   0.82        -   -0.82      192        9        4        2        2        2     14.2     11.9
+Plus-2 90                        206   0.82        -   -0.82     4228        9      462        5        3        1      8.1      9.3
+Infinity 72                      247   0.82        -   -0.82     2706        7       20        4        4        2     12.3      9.5
+Microban-III 4                   225   0.82        -   -0.82    41344       12      301        4        5        2     15.1     16.4
+Pufiban 5                        200   0.81        -   -0.81       34        7        2        2        2        2      9.4      7.0
+Dimitri-and-Yorick 37            150   0.81        -   -0.81      354        9       10        3        4        2     14.9     13.4
+Microban 37                      593   0.81        -   -0.81     1209       23    18618        3        4        2     28.6     36.5
+1-3 6                            223   0.81        -   -0.81     6218       14       35        3        3        1     16.1     24.2
+Spiros 68                        216   0.81        -   -0.81     3480       11      258        3        2        1     14.5     13.8
+Pufiban 15                       367   0.81        -   -0.81      484       13       13        3        5        2     17.2     15.1
+Multipack 7                      220   0.81        -   -0.81     4914        8        6        3        6        3     14.1     11.7
+1-3 43                           206   0.81        -   -0.81     2777        6       14        3        2        1      9.9      7.6
+Infinity 49                      319   0.81        -   -0.81     2706        8       45        4        5        2     12.0     10.8
+1-3 33                           210   0.80        -   -0.80     6127       17        9        4        5        3     22.0     20.1
+Dimitri-and-Yorick 38            213   0.80        -   -0.80      184       11       11        2        2        2     13.0     14.1
+Infinity 22                      342   0.80        -   -0.80     3348        6       32        3        1        0     10.6      7.6
+Pufiban 16                       228   0.80        -   -0.80      332        9        9        3        6        4     15.6     10.1
+Microban 30                      999   0.80        -   -0.80     4104        5        2        3        2        1     10.4      7.4
+Best-4-U 10                      217   0.80        -   -0.80     4003       14       48        3        5        2     22.8     22.2
+Sokogen-990602-Levels 39         113   0.80        -   -0.80     1938       12        1        3        7        4     20.5     17.8
+1-3 28                           201   0.80        -   -0.80     1507       17      115        3        3        1     26.0     22.9
+Microban 51                      555   0.79        -   -0.79      316        8        6        2        3        3     13.8     11.2
+Microban-II 4                    383   0.79        -   -0.79      624       17        5        2        6        6     29.6     32.6
+Microban-II 38                   218   0.79        -   -0.79     7832       14       56        3        5        2     27.0     29.8
+Pufiban 62                       247   0.79        -   -0.79     3162       16      158        3        6        3     16.7     18.6
+Warehouse 6                      242   0.79        -   -0.79     8991       17     8094        4        6        3     23.1     20.3
+Microban-II 52                   204   0.79        -   -0.79    10596       19       60        3        4        2     30.0    380.1
+Auto-Generated 7                 202   0.79        -   -0.79     7842       14      170        3        6        3     25.1     31.2
+Sokogen-990602-Levels 18         150   0.79        -   -0.79      260       11       12        3        7        3     17.1     14.4
+Microban 2                      1468   0.79        -   -0.79     5194        3        1        3        2        1      5.0      3.4
+Microban-II 9                    278   0.78        -   -0.78     2434        6       16        3        3        1      8.0      7.0
+Microban-II 29                   225   0.78        -   -0.78     5868        9       15        3        4        2     20.5     21.6
+Sokogen-990602-Levels 34         133   0.78        -   -0.78     3261       20      240        3       10        5     25.3     31.0
+Auto-Generated 4                 252   0.78        -   -0.78     1263       17    51261        3        6        3     11.6     19.1
+Sokogen-990602-Levels 5          215   0.78        -   -0.78     8334       10        2        3        4        2     25.0     25.7
+Arranged 4                       242   0.78        -   -0.78    12545       26      240        4        5        2     36.5     34.3
+Microban 49                      655   0.78        -   -0.78    13530       21      318        3        6        3     30.9     37.2
+Microban-II 43                   268   0.78        -   -0.78    27384       23      102        3        6        3     37.3     57.0
+Pufiban 51                       232   0.77        -   -0.77     3438       14      160        3        6        3     23.0     21.8
+Microban-II 3                    358   0.77        -   -0.77      392       11        3        2        4        4     17.1     16.0
+Pufiban 30                       248   0.77        -   -0.77     1539       10       13        3        5        2     16.8     12.6
+Microban-II 8                    252   0.77        -   -0.77     5146       11        7        3        5        2     18.2     14.1
+Microban-II 6                    295   0.77        -   -0.77      134       16        6        2        4        4     21.7     22.4
+Dimitri-and-Yorick 16            233   0.77        -   -0.77      164       12       75        3        4        1     17.4     15.4
+Sokoban-Junior 4                 202   0.77        -   -0.77     3326        8       56        4        3        1     11.1     11.0
+Main-Collection 32               206   0.76        -   -0.76      354        7        6        3        3        1     10.9      8.9
+Microban 43                      609   0.76        -   -0.76     1876       22     3073        3        6        3     27.2     30.2
+Microban 15                     1014   0.76        -   -0.76      130       12        1        2        2        2     13.3     15.2
+1-3 1                            333   0.76        -   -0.76     3529       17    35323        4        3        1     20.9     23.0
+Microban 39                      674   0.76        -   -0.76      307       27      132        2        3        3     21.7     43.3
+Microban-II 53                   245   0.76        -   -0.76     6576       18      584        3        5        1     31.1     44.0
+Microban 6                      1215   0.76        -   -0.76    16908       29     7808        3        3        1     38.6     67.2
+Pufiban 12                       201   0.76        -   -0.76      111       10        2        2        4        4     14.4     11.5
+Sokogen-990602-Levels 32         135   0.76        -   -0.76      303        7        2        3        6        3     11.6      8.0
+Microban-IV 1                    216   0.75        -   -0.75      252       12        2        2        4        4     20.9     16.3
+Microban 4                      1645   0.75        -   -0.75     6954        7        4        3        3        2     19.4     26.3
+Arranged 1                       366   0.75        -   -0.75     5822        8        2        3        2        1     15.8     13.6
+Microban 45                      812   0.75        -   -0.75     1163       11      114        3        3        2      9.4     13.1
+Main-Collection 21               233   0.75        -   -0.75      170       12       96        2        3        3      9.3     13.0
+Auto-Generated 21                211   0.75        -   -0.75     2874       19      472        3        7        4     30.7     37.0
+Microban 18                      979   0.75        -   -0.75      390       13       17        2        5        5     20.9     20.4
+Microban 12                     1034   0.75        -   -0.75      248       11        1        2        6        6     14.8     11.3
+Microban 8                      1320   0.75        -   -0.75      267       32       16        2        5        5     27.9     47.0
+Microban 56                      595   0.74        -   -0.74      242        6        1        2        3        3     12.2      8.3
+Microban-II 33                   274   0.74        -   -0.74     8190       16       49        3        9        5     31.2     33.9
+Microban 79                      527   0.74        -   -0.74    18036       18      140        3        3        2     25.6     23.3
+Microban-II 16                   292   0.74        -   -0.74     2837       24     1700        3        6        4     36.9     33.0
+Sokogen-990602-Levels 46         124   0.74        -   -0.74     2718       12        3        3        9        5     20.6     19.8
+Microban-II 5                    273   0.74        -   -0.74      318       18       16        2        6        6     28.8     35.0
+Microban 75                      512   0.74        -   -0.74    57726       34 2.75e+08        4        6        2     51.3     59.6
+Microban-II 14                   257   0.74        -   -0.74     4890        9        4        3        5        2     16.6     11.1
+Pufiban 17                       257   0.74        -   -0.74      448        9        3        3        5        2     14.8     10.5
+Microban 48                      652   0.73        -   -0.73    15402       14     1759        3        4        2     23.4     23.9
+Microban 11                     1177   0.73        -   -0.73      441       16       26        2        3        3     25.8     24.2
+Pufiban 31                       334   0.73        -   -0.73     9607       14      159        4        6        3     15.7     15.1
+Microban-III 3                   266   0.73        -   -0.73    14796       11        6        3        4        2     24.6     74.4
+Pufiban 45                       214   0.73        -   -0.73      367       15       20        3        8        4     25.7     26.2
+Main-Collection 3                295   0.73        -   -0.73     9946       19      480        5        6        2     25.9     26.4
+Microban 25                     1326   0.73        -   -0.73     5004        7        3        3        2        1     13.5     10.9
+Minicosmos 17                    237   0.73        -   -0.73      485       15       10        2        9        9     29.9     25.8
+Microban 22                      811   0.73        -   -0.73      630       15       31        2        2        2     24.8     30.2
+Microban 17                     1160   0.72        -   -0.72     1218        9       90        3        5        2     10.4      9.5
+Pufiban 34                       201   0.72        -   -0.72      496       13       10        3        4        1     19.4     14.9
+Microban 82                      441   0.72        -   -0.72     1073       14        6        3        6        2     18.5     17.2
+Microban 41                      998   0.72        -   -0.72     3442       13       84        3        8        4     22.8     21.5
+Microban 13                     1466   0.72        -   -0.72     7428       21      600        3        5        2     23.1     39.1
+Alberto 7                        243   0.72        -   -0.72     6102       11        2        3        5        3     30.0    282.0
+Minicosmos 11                    228   0.71        -   -0.71      554       15       94        2        3        3     24.2     28.8
+Microban 110                     382   0.71        -   -0.71    22640       14      352        4        6        2     18.2     19.5
+Minicosmos 13                    247   0.71        -   -0.71      596       28   969318        2        4        4     37.9     64.3
+Microban-II 1                    497   0.71        -   -0.71      246       16       96        2        5        5     22.1     24.8
+Microban 55                      614   0.71        -   -0.71      208       27      360        2        3        3     22.4     35.2
+Microban 53                      579   0.71        -   -0.71    25871       12       88        4        7        3     19.0     17.4
+Sokogen-990602-Levels 41         158   0.71        -   -0.71     1942       10        4        3        7        4     13.4     14.7
+Miniatures 1                     216   0.71        -   -0.71      120       10        5        2        5        5     13.4     15.7
+Pufiban 43                       251   0.71        -   -0.71     3167       15       53        3        4        2     21.3     18.7
+Pufiban 61                       267   0.70        -   -0.70     7157       16       92        4        6        4     24.4     19.4
+Microban 104                     456   0.70        -   -0.70    12155       27     7372        3        7        4     46.4     90.4
+Microban 91                      435   0.70        -   -0.70    11745       14      270        4        4        2     13.9     17.0
+Microban-II 51                   252   0.70        -   -0.70    21097       14      407        4        5        2     25.1     28.2
+Sokogen-990602-Levels 6          181   0.70        -   -0.70     4968       12       48        3        6        2     16.2     20.1
+Auto-Generated 8                 224   0.70        -   -0.70     1920       18      508        3        6        4     23.0     28.8
+Microban 20                      788   0.70        -   -0.70      438       16       20        2        3        3     19.1     34.3
+Minicosmos 4                     285   0.70        -   -0.70       27       12        1        1        0        -     15.0     18.8
+Pufiban 7                        215   0.70        -   -0.70      158        7        4        2        2        2     11.9      8.1
+Sokogen-990602-Levels 13         175   0.70        -   -0.70     6879        8        1        3        7        4     18.4     12.8
+Minicosmos 2                     455   0.70        -   -0.70      157       10       17        2        1        1     13.9     12.4
+Microban 47                      599   0.70        -   -0.70      702       22       30        2        3        3     28.0     38.3
+Microban 23                      789   0.69        -   -0.69       75       10        4        2        4        4     19.2     15.2
+Microban 28                      778   0.69        -   -0.69      282        9        1        2        4        4     16.8     17.0
+Minicosmos 15                    244   0.69        -   -0.69      504       24       30        2        3        3     30.9     43.5
+Microban 50                      739   0.69        -   -0.69      308       17        5        2        5        5     29.1     63.9
+Pufiban 46                       303   0.69        -   -0.69     5989       18      790        4       10        4     27.6     26.7
+Sokogen-990602-Levels 19         161   0.69        -   -0.69      353       10        4        3        4        2     19.6     13.9
+Microban 21                      940   0.69        -   -0.69      178        5        2        2        3        3      8.2      6.1
+Microban 10                     1478   0.69        -   -0.69      428       21     3545        3        4        2     27.2     29.3
+Microban 31                      889   0.69        -   -0.69     4971        6        8        3        2        1      9.9      9.8
+Microban 77                      480   0.69        -   -0.69    30123       55  5.9e+09        4        9        4     94.4    227.9
+Auto-Generated 3                 291   0.69        -   -0.69      888       13       18        3        6        3     22.9     16.2
+Pufiban 55                       248   0.69        -   -0.69     8283       15      348        4        8        3     24.4     18.4
+Minicosmos 9                     317   0.68        -   -0.68      220       13       12        2        4        4     20.9     23.9
+Microban-II 40                   223   0.68        -   -0.68     8724       11        2        3        4        2     24.4     22.4
+Sokogen-990602-Levels 38         128   0.68        -   -0.68      520       20       96        3        7        3     37.4     47.8
+Minicosmos 7                     285   0.68        -   -0.68      370       17       29        2        7        7     27.0     30.0
+Minicosmos 16                    203   0.67        -   -0.67     3727       35     1050        3        6        3     46.4     59.4
+Minicosmos 5                     307   0.67        -   -0.67      742       26       33        2        6        6     38.6    116.2
+Microban-III 5                   223   0.67        -   -0.67     7452       20       30        3        7        3     41.1    113.1
+Minicosmos 27                    204   0.67        -   -0.67      648       26      441        2        6        6     33.3     75.5
+Microban 24                      832   0.67        -   -0.67      255        9        1        2        2        2     13.9     12.0
+Dimitri-and-Yorick 59            220   0.67        -   -0.67    36507       11      317        4        3        1     15.0     17.4
+Microban 26                      858   0.67        -   -0.67     2251       10        4        3        4        2     17.7     12.2
+Microban-II 28                   297   0.67        -   -0.67     5964       14       36        3        8        4     21.8     26.1
+Microban 19                      865   0.67        -   -0.67      144       20       18        2        2        2     16.9     27.6
+Pufiban 77                       224   0.67        -   -0.67      596       20       75        3        7        2     25.8     24.4
+SokoStart 2                      325   0.66        -   -0.66      187       14        2        2        3        3     18.8     17.7
+Microban-II 32                   274   0.66        -   -0.66    10328       24      126        3        9        4     44.1     87.8
+Microban 81                      499   0.66        -   -0.66     8694       12        5        3        5        3     23.4     29.4
+Microban-II 19                   282   0.66        -   -0.66     2535       15       22        3        7        3     29.9     33.2
+Microban 14                     1159   0.66        -   -0.66       99       10        2        2        3        3     15.6     13.2
+Microban-III 1                   324   0.66        -   -0.66     7500       23     1020        3        7        4     40.9     59.5
+Microban-III 2                   275   0.65        -   -0.65     1056       11        2        3        6        2     22.8     19.9
+Best-4-U 7                       238   0.65        -   -0.65     6818       31       40        4       16        6     53.3     58.1
+Sokogen-990602-Levels 40         150   0.64        -   -0.64     4414       15       11        3        9        3     28.6     29.0
+Microban 1                      2418   0.64        -   -0.64       61        8        1        2        3        3     14.6     10.6
+Microban 58                      635   0.64        -   -0.64     4008       11       18        3        6        4     14.7     12.8
+Pufiban 58                       217   0.64        -   -0.64      741       14      184        3        7        2     25.3     22.1
+Microban 33                     1064   0.64        -   -0.64     6736       10       42        3        3        1     14.1     14.8
+Minicosmos 1                     430   0.63        -   -0.63       13        6        1        1        0        -      6.0      6.8
+Mulholland-D 1                   248   0.63        -   -0.63    17571       40    52780        4       13        8     79.2     92.8
+Microban 27                     1043   0.63        -   -0.63      192       10        4        2        6        6     16.2     17.8
+Microban-II 20                   252   0.63        -   -0.63     4998       14        1        3        5        2     26.3     18.2
+Pufiban 47                       229   0.63        -   -0.63      826       15        6        3        7        4     19.8     17.8
+Minicosmos 12                    243   0.63        -   -0.63    12327       22        3        3       11        6     45.4     63.4
+Minicosmos 21                    215   0.62        -   -0.62      722       26       44        2        4        4     34.0     64.6
+Microban 3                      1979   0.62        -   -0.62      262       13        1        2        3        3     17.7     15.3
+Microban 42                      957   0.62        -   -0.62     3285       15       16        3        6        2     24.0     25.5
+Auto-Generated 6                 213   0.62        -   -0.62     1027       15       75        3        6        3     23.0     23.4
+Microban 64                      586   0.61        -   -0.61    54777       30     1906        4        6        2     39.3     42.8
+Microban-II 18                   269   0.61        -   -0.61     3087       19        6        3        8        4     31.4     33.7
+Minicosmos 6                     290   0.61        -   -0.61    12653       29      216        3       11        7     44.0    114.8
+Microban-II 15                   330   0.61        -   -0.61     3792       11        4        3        7        2     18.2     16.5
+Microban 9                      1215   0.61        -   -0.61       83       10        1        2        5        5     16.6     10.4
+Microban 46                      651   0.61        -   -0.61       50        8        1        2        5        5     16.2     11.0
+SokoStart 12                     268   0.60        -   -0.60    17952       26     7042        3        7        3     41.7     66.3
+Microban 94                      467   0.60        -   -0.60    15097       29      168        3        7        3     29.3     53.6
+Microban-II 37                   237   0.60        -   -0.60    15144       28      420        3       11        6     54.4    136.7
+Microban 67                      635   0.60        -   -0.60     1896        8        2        3        5        2     15.3     10.9
+Microban 38                      737   0.60        -   -0.60    10362        8        4        3        5        3     12.6     12.4
+Pufiban 33                       201   0.60        -   -0.60      226       13       12        3        5        1     18.0     15.1
+Minicosmos 8                     354   0.60        -   -0.60     5984       26       84        3       12        5     50.9     45.0
+Microban 68                      551   0.60        -   -0.60     1565       28       84        3        5        3     40.1     56.6
+boxxle-ii No. 01-01              456   0.59        -   -0.59     5034       26     9046        3        2        1     23.3     28.3
+Main-Collection 37               253   0.59        -   -0.59    11116       15      256        3        4        2     23.0     26.7
+Microcosmos 28                   165   0.59        -   -0.59     2238       23       54        3       12        6     47.9     48.4
+loma No. 02-01                   223   0.59        -   -0.59    11226       33   660407        3        9        5     51.0    337.4
+Infinity 39                      222   0.58        -   -0.58    10200        7        6        3        3        1     16.7     11.1
+696 2                            322   0.57        -   -0.57      663       21        3        3        9        4     36.9     33.6
+696 1                            367   0.57        -   -0.57      265       20        1        3        7        3     28.3     23.1
+Minicosmos 3                     379   0.57        -   -0.57     1404       10       10        3        4        2     20.4     14.1
+Auto-Generated 32                223   0.57        -   -0.57     7448       22      476        3        5        2     36.3     54.5
+Microban-II 56                   234   0.57        -   -0.57     4140       18        2        3        9        5     41.4     41.1
+Auto-Generated 5                 227   0.57        -   -0.57     1739       20        3        3        7        3     33.3     35.6
+Microban-II 42                   276   0.56        -   -0.56     9228       23      675        3       11        5     37.6     73.8
+696 9                            220   0.55        -   -0.55     1773       30      176        3       14        8     54.6    172.8
+1-3 50                           271   0.54        -   -0.54     1441       15        3        4       12        6     25.0     15.0
+Microban 57                      803   0.53        -   -0.53      392       23       90        2        6        6     26.6    106.0
+boxxle No. 01-03                1235   0.53        -   -0.53      367       14       25        5        7        2     15.8     14.4
+Microban 32                      917   0.53        -   -0.53     1659        9        2        3        4        2     19.6     12.3
+696 6                            242   0.52        -   -0.52     1648       27       96        4       11        5     44.9     40.7
+loma No. 01-03                   206   0.51        -   -0.51      633       15        3        3        9        5     27.9     24.7
+Microcosmos 3                    237   0.51        -   -0.51     5592       29    38733        3       10        6     39.2     80.5
+696 8                            228   0.50        -   -0.50     4832       29      630        3       11        6     47.4     57.2
+SokoStart 1                      489   0.50        -   -0.50      110       10        7        2        1        1     11.0     12.4
+4:55-AM 3                        203   0.50        -   -0.50     6078       15      120        3        6        1     26.0     38.3
+Main-Collection 1                206   0.49        -   -0.49     5723       19        4        3       12        5     41.1     61.5
+Auto-Generated 10                211   0.48        -   -0.48     2719       13       16        3        9        5     21.8     25.6
+Minicosmos 10                    305   0.48        -   -0.48     2604       14        8        3        7        3     24.8     22.4
+Auto-Generated 1                 311   0.46        -   -0.46     2996       12        1        3       10        5     26.6     22.4
+SokoMind-Plus 32                 279   0.44        -   -0.44      439        5        1        3        3        2      9.5      5.4
+Auto-Generated 2                 336   0.43        -   -0.43     3924       18        4        3       11        6     41.7    140.6
+Hand-Made 2                      215   0.42        -   -0.42     4874       17       25        3       12        6     35.7     42.1
+Minicosmos 30                    262   0.39        -   -0.39    13096       45     4560        3       15        8     73.3   1040.4
+Cosmonotes 1                     571   0.39        -   -0.39    13818       42    18240        3       14        8     60.1    854.4
+loma No. 01-01                   384   0.38        -   -0.38     3440       23        4        3       15        8     44.9     95.1
+696 4                            312   0.35        -   -0.35     4998       30       39        3       11        7     51.8     80.7
+696 5                            373   0.29        -   -0.29     3395       31       44        3       15        7     53.5    611.6
+696 14                           207   0.28        -   -0.28     5886       31       24        3       15        8     71.0    550.5
+boxxle No. 01-01                3321   0.26        -   -0.26     2623       31     5980        3        2        1     38.8     32.7
+loma No. 01-02                   330   0.23        -   -0.23     4281       23       96        3       10        6     45.8     89.4
+
+number        rho  interval         extra  interval        over 257 puzzles, against effort
+states       0.16   0.05 to 0.28   -0.02  -0.13 to 0.10
+length       0.52   0.41 to 0.62  
+steps        0.61   0.52 to 0.70    0.38   0.26 to 0.49
+routes       0.01  -0.11 to 0.13   -0.41  -0.52 to -0.29
+movers       0.04  -0.08 to 0.16   -0.05  -0.17 to 0.08
+changes      0.54   0.44 to 0.64    0.33   0.21 to 0.46
+luck         0.62   0.53 to 0.70    0.41   0.29 to 0.51
+walk25       0.56   0.46 to 0.64    0.23   0.12 to 0.34
+walk0        0.52   0.41 to 0.62    0.31   0.19 to 0.43
+
+real	11m13.038s
+user	2m45.818s
+sys	0m0.419s

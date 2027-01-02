@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 namespace ThreeRooms
 open StepGraphs
 
@@ -87,12 +88,9 @@ theorem flat_row4 {h : Track} (strip : ∀ x y, x ≤ 4*N → 2 ≤ y → y ≤ 
 
 /-! On a turned page every label is a quotient. -/
 
-theorem page_strip {j : Nat} (hj : j < m) (x y : Nat) (a : x ≤ 4*N) (b : 2 ≤ y) (c : y ≤ 4) :
-    Rule N m S x y (.full j) := ⟨hj, .inl ⟨a, b, c⟩⟩
-
 theorem page_right {j : Nat} (hj : j < m) {x y : Nat} (p : Page N (S j) x y) (q : Page N (S j) (x+1) y) :
     Flat L (.full j) x y (x+1) y ∧ (y = 0 → x % 4 = 1 → Flat L (.full j) (x+1) 1 (x+1) 0) := by
-  have st := page_strip g hj
+  have st : ∀ x y, x ≤ 4*N → 2 ≤ y → y ≤ 4 → Rule N m S x y (.full j) := fun _ _ a b c => ⟨hj, .inl ⟨a, b, c⟩⟩
   have R : ∀ {x y}, Page N (S j) x y → Rule N m S x y (.full j) := fun h => ⟨hj, h⟩
   have top : ∀ {x}, x < 4*N → x % 4 ≠ 0 → S j (x/4) = true → ∀ y, y ≤ 1 → Page N (S j) x y :=
     fun a b c y d => .inr ⟨a, b, d, c⟩

@@ -1,0 +1,251 @@
+
+/-! ### The legal arrangements are a complex with whole corners -/
+
+open Classical in
+/-- Some corner of the cell of `a` breaks every whole bond that `a` breaks. -/
+theorem corner_breaks [Continuum T] {M : P → Prop} {a : P → A → T}
+    (seat : ∀ p, ¬ M p → ∀ x, le (a p x) (mark (whole (a p x)))) {b : Bond P A}
+    (no : ¬ b.Holds a) : ∃ v, Corner M a v ∧ ¬ b.Holds v := by
+  obtain ⟨p, q, x, k⟩ := b
+  have no : ¬ le (shift (a p x) k) (a q x) := no
+  by_cases h : le (shift (a p x) (whole (a q x) - whole (a p x))) (a q x)
+  · refine ⟨_, corner_wholes M a, fun c => no (le_trans (shift_le _ ?_) h)⟩
+    have c : whole (a p x) + k ≤ whole (a q x) := c
+    omega
+  · -- `late r` says that `r` is at least as far inside its cell as `p`.
+    let late : P → Prop := fun r => le (shift (a p x) (whole (a r x) - whole (a p x))) (a r x)
+    have inner : ∀ r, late r → ¬ le (a r x) (mark (whole (a r x))) := by
+      intro r l c
+      have i : le (a p x) (mark (whole (a p x))) := by
+        have j := shift_mono (whole (a p x) - whole (a r x)) (le_trans l c)
+        rwa [shift_shift, shift_mark, show whole (a r x) - whole (a p x) +
+          (whole (a p x) - whole (a r x)) = 0 by omega, shift_zero,
+          show whole (a r x) + (whole (a p x) - whole (a r x)) = whole (a p x) by omega] at j
+      have j := shift_mono (whole (a q x) - whole (a p x)) i
+      rw [shift_mark, show whole (a p x) + (whole (a q x) - whole (a p x)) = whole (a q x) by omega]
+        at j
+      exact h (le_trans j (floor_le _))
+    have lp : late p := by
+      show le (shift (a p x) (whole (a p x) - whole (a p x))) (a p x)
+      rw [Int.sub_self, shift_zero]
+      exact le_self _
+    refine ⟨fun r y => if y = x ∧ late r then whole (a r y) + 1 else whole (a r y),
+      ⟨fun b hb => ?_, fun r y => ?_, fun r nr => ?_⟩, fun c => ?_⟩
+    · obtain ⟨i, j, y, g⟩ := b
+      have hb : le (shift (a i y) g) (a j y) := hb
+      have w := whole_mono hb
+      rw [whole_shift] at w
+      show (if y = x ∧ late i then whole (a i y) + 1 else whole (a i y)) + g ≤
+        (if y = x ∧ late j then whole (a j y) + 1 else whole (a j y))
+      by_cases ci : y = x ∧ late i
+      · by_cases cj : y = x ∧ late j
+        · rw [if_pos ci, if_pos cj]
+          omega
+        · rw [if_pos ci, if_neg cj]
+          obtain ⟨rfl, li⟩ := ci
+          by_cases eq : whole (a i y) + g = whole (a j y)
+          · refine absurd ⟨rfl, ?_⟩ cj
+            have m := shift_mono g li
+            rw [shift_shift, show whole (a i y) - whole (a p y) + g = whole (a j y) - whole (a p y)
+              by omega] at m
+            exact le_trans m hb
+          · omega
+      · rw [if_neg ci]
+        by_cases cj : y = x ∧ late j
+        · rw [if_pos cj]
+          omega
+        · rw [if_neg cj]
+          exact w
+    · by_cases c : y = x ∧ late r
+      · obtain ⟨rfl, l⟩ := c
+        exact Or.inr ⟨inner r l, if_pos ⟨rfl, l⟩⟩
+      · exact Or.inl (if_neg c)
+    · funext y
+      exact if_neg fun c => inner r c.2 (by have := seat r nr y; rwa [c.1] at this)
+    · have c : (if x = x ∧ late p then whole (a p x) + 1 else whole (a p x)) + k ≤
+        (if x = x ∧ late q then whole (a q x) + 1 else whole (a q x)) := c
+      rw [if_pos ⟨rfl, lp⟩, if_neg fun i => h i.2] at c
+      have i : le (shift (a p x) (whole (a q x) - whole (a p x) - 1)) (a q x) :=
+        (Continuum.total _ _).resolve_right fun c => by
+          have := whole_mono c
+          rw [whole_shift] at this
+          omega
+      exact no (le_trans (shift_le _ (by omega)) i)
+
+/-- A bond holds in an arrangement exactly when it holds in all corners of its cell. -/
+theorem holds_iff_corners [Continuum T] {M : P → Prop} {a : P → A → T}
+    (seat : ∀ p, ¬ M p → ∀ x, le (a p x) (mark (whole (a p x)))) {b : Bond P A} :
+    b.Holds a ↔ ∀ v, Corner M a v → b.Holds v :=
+  ⟨fun h _ c => c.1 b h, fun h => Classical.byContradiction fun no =>
+    let ⟨v, c, n⟩ := corner_breaks seat no
+    n (h v c)⟩
+
+theorem Beside.symm {x : A} {c d : P → A → Int} (h : Beside x c d) : Beside x d c :=
+  h.elim (fun h => Or.inr fun p => by have := h p; omega) fun h => Or.inl fun p => by
+    have := h p
+    omega
+
+/-- **Solids leave no gaps.** Take whole arrangements that fill a product of simplices. If all of
+them are legal, then any two cells of different parts keep one side on which they are apart in all
+of them. -/
+theorem full {shape : P → (A → Int) → Prop} {F : (P → A → Int) → Prop}
+    (prod : ∀ c : A → P → A → Int, (∀ x, F (c x)) → F fun p x => c x p x)
+    (pair : ∀ {c d} x, F c → F d → Beside x c d) (legal : ∀ v, F v → Legal (solids shape) v) :
+    ∀ D, solids shape D → ∃ b, D b ∧ ∀ c, F c → b.Holds c := by
+  rintro D ⟨p, q, c, d, ne, hc, hd, rfl⟩
+  refine Classical.byContradiction fun no => ?_
+  have meet : ∀ x, ∃ g, F g ∧ g p x + c x = g q x + d x := by
+    intro x
+    obtain ⟨g, hg, i⟩ : ∃ g, F g ∧ ¬ g p x + (c x + 1 - d x) ≤ g q x :=
+      Classical.byContradiction fun k => no ⟨⟨p, q, x, _⟩, Or.inl ⟨rfl, rfl, rfl⟩, fun g hg =>
+        Classical.byContradiction fun i => k ⟨g, hg, i⟩⟩
+    obtain ⟨h, hh, j⟩ : ∃ g, F g ∧ ¬ g q x + (d x + 1 - c x) ≤ g p x :=
+      Classical.byContradiction fun k => no ⟨⟨q, p, x, _⟩, Or.inr ⟨rfl, rfl, rfl⟩, fun g hg =>
+        Classical.byContradiction fun i => k ⟨g, hg, i⟩⟩
+    have near : h p x + c x = h q x + d x ∨ g p x + c x = g q x + d x := by
+      rcases pair x hg hh with b | b
+      · have := b p
+        have := b q
+        omega
+      · have := b p
+        have := b q
+        omega
+    exact near.elim (fun e => ⟨h, hh, e⟩) fun e => ⟨g, hg, e⟩
+  obtain ⟨g, hg⟩ := Classical.axiomOfChoice meet
+  exact legal_whole.1 (legal _ (prod g fun x => (hg x).1)) p q c d ne hc hd fun x => (hg x).2
+
+theorem corner_prod [Line T] {M : P → Prop} {a : P → A → T} (c : A → P → A → Int)
+    (h : ∀ x, Corner M a (c x)) : Corner M a fun p x => c x p x :=
+  ⟨fun b hb => (h b.axis).1 b hb, fun p x => (h x).2.1 p x, fun p np => funext fun x =>
+    congrFun ((h x).2.2 p np) x⟩
+
+/-- **An arrangement of solids is legal exactly when all corners of its cell are legal.** So the
+legal arrangements are the full complex on the legal whole arrangements. -/
+theorem legal_iff_corners [Continuum T] {shape : P → (A → Int) → Prop} {M : P → Prop}
+    {a : P → A → T} (seat : ∀ p, ¬ M p → ∀ x, le (a p x) (mark (whole (a p x)))) :
+    Legal (solids shape) a ↔ ∀ v, Corner M a v → Legal (solids shape) v := by
+  have pairs : ∀ {c d} x, Corner M a c → Corner M a d → Beside x c d :=
+    fun x => (corner_flock (R := fun _ => False) (a := a) fun _ h => h.elim).pair x
+  refine ⟨fun ok v c D hD => let ⟨b, hb, h⟩ := ok D hD; ⟨b, hb, c.1 b h⟩, fun ok D hD => ?_⟩
+  obtain ⟨b, hb, h⟩ := full corner_prod pairs ok D hD
+  exact ⟨b, hb, (holds_iff_corners seat).2 h⟩
+
+theorem Beside.same {x : A} {c d : P → A → Int} (h : ∀ p, d p x = c p x) : Beside x c d :=
+  Or.inl fun p => Or.inl (h p)
+
+/-- For solids a triangle with legal corners is legal. -/
+theorem triangle_shared {shape : P → (A → Int) → Prop} {M : P → Prop} {x : A}
+    {g h k : P → A → Int} (gh : Along M x g h) (hk : Along M x h k) (gk : Along M x g k)
+    (og : Legal (solids shape) g) (oh : Legal (solids shape) h) (ok : Legal (solids shape) k) :
+    Shared (solids shape) [g, h, k] := by
+  have off : ∀ c, c ∈ [g, h, k] → ∀ p y, y ≠ x → c p y = g p y := by
+    intro c m p y yx
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at m
+    rcases m with rfl | rfl | rfl
+    · rfl
+    · exact gh.1 p y yx
+    · exact gk.1 p y yx
+  refine full (F := (· ∈ [g, h, k])) (fun c m => ?_) (fun {c d} y mc md => ?_) fun v m => ?_
+  · have e : (fun p y => c y p y) = c x := by
+      funext p y
+      by_cases yx : y = x
+      · rw [yx]
+      · rw [off _ (m y) p y yx, off _ (m x) p y yx]
+    rw [e]
+    exact m x
+  · by_cases yx : y = x
+    · subst yx
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at mc md
+      rcases mc with rfl | rfl | rfl <;> rcases md with rfl | rfl | rfl
+      · exact .same fun _ => rfl
+      · exact gh.2.1
+      · exact gk.2.1
+      · exact gh.2.1.symm
+      · exact .same fun _ => rfl
+      · exact hk.2.1
+      · exact gk.2.1.symm
+      · exact hk.2.1.symm
+      · exact .same fun _ => rfl
+    · exact .same fun p => (off d md p y yx).trans (off c mc p y yx).symm
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at m
+    rcases m with rfl | rfl | rfl
+    · exact og
+    · exact oh
+    · exact ok
+
+/-- For solids a square with legal corners is legal. -/
+theorem square_shared {shape : P → (A → Int) → Prop} {M : P → Prop} {x y : A}
+    {g h j k : P → A → Int} (xy : x ≠ y) (gh : Along M x g h) (hk : Along M y h k)
+    (gj : Along M y g j) (jk : Along M x j k) (og : Legal (solids shape) g)
+    (oh : Legal (solids shape) h) (oj : Legal (solids shape) j) (ok : Legal (solids shape) k) :
+    Shared (solids shape) [g, h, j, k] := by
+  have jx : ∀ p, j p x = g p x := fun p => gj.1 p x xy
+  have kx : ∀ p, k p x = h p x := fun p => hk.1 p x xy
+  have hy : ∀ p, h p y = g p y := fun p => gh.1 p y (Ne.symm xy)
+  have ky : ∀ p, k p y = j p y := fun p => jk.1 p y (Ne.symm xy)
+  have off : ∀ c, c ∈ [g, h, j, k] → ∀ p z, z ≠ x → z ≠ y → c p z = g p z := by
+    intro c m p z zx zy
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at m
+    rcases m with rfl | rfl | rfl | rfl
+    · rfl
+    · exact gh.1 p z zx
+    · exact gj.1 p z zy
+    · rw [hk.1 p z zy, gh.1 p z zx]
+  have sides : ∀ c, c ∈ [g, h, j, k] → ((∀ p, c p x = g p x) ∨ ∀ p, c p x = h p x) ∧
+      ((∀ p, c p y = g p y) ∨ ∀ p, c p y = j p y) := by
+    intro c m
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at m
+    rcases m with rfl | rfl | rfl | rfl
+    · exact ⟨Or.inl fun _ => rfl, Or.inl fun _ => rfl⟩
+    · exact ⟨Or.inr fun _ => rfl, Or.inl hy⟩
+    · exact ⟨Or.inl jx, Or.inr fun _ => rfl⟩
+    · exact ⟨Or.inr kx, Or.inr ky⟩
+  refine full (F := (· ∈ [g, h, j, k])) (fun c m => ?_) (fun {c d} z mc md => ?_) fun v m => ?_
+  · have e : ∀ w : P → A → Int, (∀ p, c x p x = w p x) → (∀ p, c y p y = w p y) →
+        (∀ p z, z ≠ x → z ≠ y → w p z = g p z) → (fun p z => c z p z) = w := by
+      intro w a b o
+      funext p z
+      by_cases zx : z = x
+      · rw [zx, a]
+      · by_cases zy : z = y
+        · rw [zy, b]
+        · rw [off _ (m z) p z zx zy, o p z zx zy]
+    rcases (sides _ (m x)).1 with a | a <;> rcases (sides _ (m y)).2 with b | b
+    · rw [e g a b fun _ _ _ _ => rfl]
+      simp
+    · rw [e j (fun p => (a p).trans (jx p).symm) b (off j (by simp))]
+      simp
+    · rw [e h a (fun p => (b p).trans (hy p).symm) (off h (by simp))]
+      simp
+    · rw [e k (fun p => (a p).trans (kx p).symm) (fun p => (b p).trans (ky p).symm)
+        (off k (by simp))]
+      simp
+  · by_cases zx : z = x
+    · subst zx
+      rcases (sides c mc).1 with a | a <;> rcases (sides d md).1 with b | b
+      · exact .same fun p => by rw [a, b]
+      · have := gh.2.1
+        unfold Beside at this ⊢
+        simpa only [a, b] using this
+      · have := gh.2.1.symm
+        unfold Beside at this ⊢
+        simpa only [a, b] using this
+      · exact .same fun p => by rw [a, b]
+    · by_cases zy : z = y
+      · subst zy
+        rcases (sides c mc).2 with a | a <;> rcases (sides d md).2 with b | b
+        · exact .same fun p => by rw [a, b]
+        · have := gj.2.1
+          unfold Beside at this ⊢
+          simpa only [a, b] using this
+        · have := gj.2.1.symm
+          unfold Beside at this ⊢
+          simpa only [a, b] using this
+        · exact .same fun p => by rw [a, b]
+      · exact .same fun p => by rw [off d md p z zx zy, off c mc p z zx zy]
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at m
+    rcases m with rfl | rfl | rfl | rfl
+    · exact og
+    · exact oh
+    · exact oj
+    · exact ok

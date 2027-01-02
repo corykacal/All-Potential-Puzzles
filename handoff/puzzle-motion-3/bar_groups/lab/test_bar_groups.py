@@ -109,6 +109,53 @@ class Pieces(unittest.TestCase):
         self.assertFalse(x.realize(3)['embedded'])
         self.assertTrue(x.realize(2)['piece'])
 
+    def test_random_complexes(self):
+        """Random connected parts of finite covers, closed up under squares. Whenever the two properties
+        of the proof of Theorem 3 hold for m = 2, the piece is the cover. Sometimes m = 2 is not enough."""
+        rng, done, shallow = random.Random(4), 0, 0
+        while done < 60:
+            letters = 'abc'[:rng.choice((2, 3, 3))]
+            joined = [u + v for u, v in itertools.combinations(letters, 2) if rng.random() < .6]
+            q = bg.Quotient(letters, joined, rng.choice((2, 3)))
+            x = random_part(q, letters, rng.choice((3, 5, 8, 12)), rng)
+            self.assertTrue(x.local_isometry())
+            r = x.realize(2)
+            if r['embedded'] and r['clean']:
+                self.assertTrue(r['piece'])
+                done += 1
+            else:
+                shallow += 1
+        self.assertGreater(shallow, 5)
+
+
+def random_part(q, letters, tries, rng):
+    """A connected set of edges of the cover for q that contains every square two of whose edges
+    with a common corner it contains."""
+    corners, edges = {q.one}, set()
+
+    def end(x, v, s):
+        return q.mul(x, q.gen(v, s))
+
+    def edge(x, v, s):
+        return (x, v) if s > 0 else (end(x, v, s), v)
+
+    def add(x, v, s):
+        new = edge(x, v, s) not in edges
+        edges.add(edge(x, v, s))
+        corners.update((x, end(x, v, s)))
+        return new
+    for _ in range(tries):
+        add(rng.choice(sorted(corners)), rng.choice(letters), rng.choice((1, -1)))
+    grown = True
+    while grown:
+        grown = False
+        for x in list(corners):
+            out = [(v, s) for v in letters for s in (1, -1) if edge(x, v, s) in edges]
+            for (u, a), (v, b) in itertools.combinations(out, 2):
+                if u != v and frozenset((u, v)) in q.joined:
+                    grown |= add(end(x, u, a), v, b) | add(end(x, v, b), u, a)
+    return bg.Labelled([(x, v, end(x, v, 1)) for x, v in edges], [''.join(sorted(p)) for p in q.joined])
+
 
 class Squares(unittest.TestCase):
     def shuffled(self, squares, seed):
@@ -147,6 +194,125 @@ class Squares(unittest.TestCase):
         strip = [(0, 1, 11, 10), (1, 2, 12, 11), (2, 10, 0, 12)]
         self.assertIn('a wall has one side', bg.Complex(strip).faults())
         self.assertEqual(bg.Complex([(0, 1, 2, 3)]).faults(), set())
+
+
+class Factors(unittest.TestCase):
+    """Lemma 5 on random straight bars: if a closed play has independent factors, each factor is closed."""
+
+    def test_factors_of_closed_plays(self):
+        rng, split, seen = random.Random(11), 0, 0
+        for _ in range(60):
+            sizes = [3, 3, 3, 3]
+            pairs = list(itertools.combinations(range(4), 2))
+            bad = {(0, 1): {(1, 1)}, (2, 3): {(1, 1)}}
+            for e in pairs:
+                for _ in range(rng.choice((0, 0, 0, 1))):
+                    bad.setdefault(e, set()).add((rng.randrange(3), rng.randrange(3)))
+            legal = [p for p in itertools.product(*map(range, sizes))
+                     if all((p[i], p[j]) not in bad.get((i, j), ()) for i, j in pairs)]
+            if not legal:
+                continue
+            ok = set(legal)
+
+            def joined(u, v):
+                (i, a), (j, b) = sorted((u, v))
+                return i != j and all((x, y) not in bad.get((i, j), ()) for x in (a, a + 1) for y in (b, b + 1))
+
+            def walk(p, word):
+                for (i, a), s in word:
+                    p = p[:i] + (a + (s > 0),) + p[i + 1:] if p[i] == a + (s < 0) else None
+                    if p is None or p not in ok:
+                        return None
+                return p
+            for _ in range(40):
+                p = q = rng.choice(legal)
+                word = []
+                for _ in range(rng.choice((40, 80, 120, 200))):
+                    i, s = rng.randrange(4), rng.choice((1, -1))
+                    r = q[:i] + (q[i] + s,) + q[i + 1:]
+                    if r in ok:
+                        word.append(((i, min(q[i], r[i])), s))
+                        q = r
+                back = self.path(ok, q, p)
+                if back is None:
+                    continue
+                word = self.shorten(word + back, joined)
+                self.assertEqual(walk(p, word), p)
+                front = []
+                while True:                      # move first letters that cancel at the end into the conjugator
+                    k = self.end_pair(word, joined)
+                    if k is None:
+                        break
+                    front.append(word[k[0]])
+                    word = [x for n, x in enumerate(word) if n not in k]
+                start = walk(p, front)
+                self.assertIsNotNone(start)
+                self.assertEqual(walk(start, word), start)
+                letters = {v for v, _ in word}
+                groups = []
+                while letters:
+                    g, todo = set(), [letters.pop()]
+                    while todo:
+                        v = todo.pop()
+                        g.add(v)
+                        near = {u for u in letters if not joined(u, v)}
+                        letters -= near
+                        todo += near
+                    groups.append(g)
+                seen += bool(word)
+                split += len(groups) > 1
+                for g in groups:
+                    self.assertEqual(walk(start, [x for x in word if x[0] in g]), start)
+        self.assertGreater(seen, 200)
+        self.assertGreater(split, 50)
+
+    @staticmethod
+    def path(ok, q, p):
+        from collections import deque
+        come, todo = {q: None}, deque([q])
+        while todo:
+            a = todo.popleft()
+            if a == p:
+                out = []
+                while come[a]:
+                    a, step = come[a]
+                    out.append(step)
+                return out[::-1]
+            for i in range(len(a)):
+                for s in (1, -1):
+                    b = a[:i] + (a[i] + s,) + a[i + 1:]
+                    if b in ok and b not in come:
+                        come[b] = a, ((i, min(a[i], b[i])), s)
+                        todo.append(b)
+
+    @staticmethod
+    def shorten(word, joined):
+        row = []
+        for v, s in word:
+            for k in range(len(row) - 1, -1, -1):
+                if row[k][0] == v:
+                    if row[k][1] == -s:
+                        del row[k]
+                    else:
+                        row.append((v, s))
+                    break
+                if not joined(row[k][0], v):
+                    row.append((v, s))
+                    break
+            else:
+                row.append((v, s))
+        return row
+
+    @staticmethod
+    def end_pair(word, joined):
+        for k, (v, s) in enumerate(word):
+            if all(u != v and joined(u, v) for u, _ in word[:k]):
+                for n in range(len(word) - 1, k, -1):
+                    if word[n] == (v, -s):
+                        return k, n
+                    if word[n][0] == v or not joined(word[n][0], v):
+                        break
+        return None
 
 
 if __name__ == '__main__':

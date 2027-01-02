@@ -260,7 +260,8 @@ def reserve(box, play=0.0):
     """Degrees by which every fan edge may be off before the proof stops, with every point of
     every part up to `play` mm away from its place. Negative means that the sizes do not work."""
     s = box.sizes
-    if 2 * play > min(s.thick, 2 * s.reach - s.height):
+    if (2 * play > min(s.thick, 2 * s.reach - s.height)
+            or 2 * play >= min(s.height - s.reach - s.axle, s.pitch - 2 * s.reach)):
         return -inf
     grow, shrink = s.grow(play), s.shrink(play)
     room = [s.rule_half - shrink - 60, 120 - s.rule_half - grow]

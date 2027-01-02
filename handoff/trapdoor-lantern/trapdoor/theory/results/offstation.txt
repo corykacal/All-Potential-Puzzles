@@ -1,0 +1,36 @@
+# node offstation.js <layouts> --d 1/4
+seed10_easy.json     stations 11 (file 11) off-station a=3/4 d=1/4: 11 holds 62475 poses 194 ms
+seed10_expert.json   stations 25 (file 25) off-station a=3/4 d=1/4: 25 holds 95824 poses 471 ms
+seed10_hard.json     stations 20 (file 20) off-station a=3/4 d=1/4: 20 holds 134108 poses 1143 ms
+seed11_medium.json   stations 14 (file 14) off-station a=3/4 d=1/4: 14 holds 66777 poses 457 ms
+seed12_easy.json     stations 12 (file 12) off-station a=3/4 d=1/4: 12 holds 142525 poses 1856 ms
+seed1_expert.json    stations 28 (file 28) off-station a=3/4 d=1/4: 28 holds 79583 poses 773 ms
+seed2_hard.json      stations 22 (file 22) off-station a=3/4 d=1/4: 22 holds 101052 poses 431 ms
+seed3_easy.json      stations 11 (file 11) off-station a=3/4 d=1/4: 11 holds 205310 poses 2420 ms
+seed4_easy.json      stations 11 (file 11) off-station a=3/4 d=1/4: 11 holds 30870 poses 94 ms
+seed5_hard.json      stations 20 (file 20) off-station a=3/4 d=1/4: 20 holds 101670 poses 601 ms
+seed5_medium.json    stations 15 (file 15) off-station a=3/4 d=1/4: 15 holds 68584 poses 433 ms
+seed6_hard.json      stations 20 (file 20) off-station a=3/4 d=1/4: 20 holds 82984 poses 389 ms
+seed7_expert.json    stations 26 (file 26) off-station a=3/4 d=1/4: 26 holds 125435 poses 1112 ms
+seed7_medium.json    stations 15 (file 15) off-station a=3/4 d=1/4: 15 holds 84475 poses 364 ms
+seed8_expert.json    stations 25 (file 25) off-station a=3/4 d=1/4: 25 holds 172919 poses 1058 ms
+seed9_medium.json    stations 16 (file 16) off-station a=3/4 d=1/4: 16 holds 115008 poses 767 ms
+# variant_c layouts
+seed1_easy.json      stations 8 (file 8) off-station a=3/4 d=1/4: 8 holds 1339971 poses 17827 ms
+seed1_expert.json    stations 39 (file 39) off-station a=3/4 d=1/4: 39 holds 392853 poses 6623 ms
+seed1_hard.json      stations 18 (file 18) off-station a=3/4 d=1/4: 18 holds 202762 poses 2288 ms
+seed1_medium.json    stations 14 (file 14) off-station a=3/4 d=1/4: 14 holds 375041 poses 3004 ms
+seed2_easy.json      stations 8 (file 8) off-station a=3/4 d=1/4: 8 holds 2669761 poses 35127 ms
+seed2_expert.json    stations 32 (file 32) off-station a=3/4 d=1/4: 32 holds 41164 poses 160 ms
+seed2_hard.json      stations 22 (file 22) off-station a=3/4 d=1/4: 22 holds 71348 poses 725 ms
+seed2_medium.json    stations 11 (file 11) off-station a=3/4 d=1/4: 11 holds 234469 poses 2461 ms
+seed3_easy.json      stations 7 (file 7) off-station a=3/4 d=1/4: 7 holds 853018 poses 12925 ms
+seed3_expert.json    stations 39 (file 39) off-station a=3/4 d=1/4: 39 holds 186050 poses 2218 ms
+seed3_hard.json      stations 22 (file 22) off-station a=3/4 d=1/4: 22 holds 46827 poses 467 ms
+seed3_medium.json    stations 14 (file 14) off-station a=3/4 d=1/4: 14 holds 443076 poses 9564 ms
+seed4_easy.json      stations 7 (file 7) off-station a=3/4 d=1/4: 7 holds 442651 poses 5794 ms
+seed4_expert.json    stations 31 (file 31) off-station a=3/4 d=1/4: 31 holds 80995 poses 950 ms
+seed4_hard.json      stations 22 (file 22) off-station a=3/4 d=1/4: 22 holds 84386 poses 989 ms
+seed4_medium.json    stations 12 (file 12) off-station a=3/4 d=1/4: 12 holds 1347543 poses 28907 ms
+# node tools/pool.js ../../lantern/final/logic/wip/pool2.jsonl 200
+{ holds: 86, beat: 0, stationMismatch: 0, ms: 65713 } []

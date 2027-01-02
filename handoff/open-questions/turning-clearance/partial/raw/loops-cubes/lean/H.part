@@ -1,0 +1,49 @@
+import GridMotion
+
+/-!
+Whole steps keep the loops.
+
+Take solids made of unit cubes that slide and never turn. The fixed box is one more solid.
+`GridMotion.lean` shows that continuous motion and whole steps reach the same arrangements. This
+file compares the motions themselves. In a whole step one group of parts slides by one cell along
+one axis. When can one motion be deformed into another while both ends stay where they are? Exactly
+when their whole steps can be exchanged by two rules:
+
+* triangle: two steps along the same axis, first one group and then another, are the same as one
+  step of both groups, if all three arrangements are legal and differ by whole steps;
+* square: two steps along different axes can change their order, if all four arrangements are legal.
+
+Nothing has to be deformed to see this. The space of legal arrangements already is a complex. Its
+corners are whole arrangements, its edges are whole steps, its faces are triangles and squares.
+
+What is proved:
+* `corner_flock`: every legal arrangement lies in a cell. The corners of the cell are legal whole
+  arrangements and any two of them differ by at most one whole step along every axis.
+* `holds_iff_corners`, `legal_iff_corners`: for solids, an arrangement is legal exactly when all
+  corners of its cell are legal. So the whole arrangements alone decide the whole space.
+* `triangle_shared`, `square_shared`, `cell_filled`: a triangle or a square of whole steps of solids
+  with legal corners is filled by legal arrangements.
+* `trace_exists`, `Trace.unique`: every continuous motion of finitely many parts has a trace, a
+  route of whole steps, and the trace is unique up to triangles and squares.
+* `trace_film`: the trace does not change when the motion is deformed with its ends held still.
+* `loops_kept`: if two motions run through whole steps and one can be deformed into the other, then
+  the two lists of steps differ by triangles and squares only. With equal ends this is a statement
+  about loops. `slide_on_edge` shows that the slides of `GridMotion.step_slides` are such motions.
+* `play_piece`: with a small gap between all neighbours, any list of demands can be met together
+  exactly when it can be met without the gap. The bound on the gap is the one of `GridMotion`.
+
+How the proof works. Near every arrangement `a` all arrangements have the rounded arrangement of `a`
+as a corner of their cell. So a motion can be cut into pieces, and during each piece one whole
+arrangement `v` is a corner all the time. The trace goes from the rounded start of the piece to `v`
+and on to its rounded end. Another choice of `v` changes the trace by triangles and squares only,
+because both choices are corners of one cell, and a cell is a product of simplices.
+
+Not formalized: that a motion can be deformed into its trace, and that exchanging steps by a
+triangle or a square is a deformation. Both follow from straight lines inside one legal cell, see
+research/universal/whole_step_loops.md. The statement about all dimensions is also only there.
+Turning is not covered.
+
+This file imports GridMotion.lean. Compile that first:
+  lean -o GridMotion.olean GridMotion.lean
+  LEAN_PATH=. lean StepCells.lean
+-/

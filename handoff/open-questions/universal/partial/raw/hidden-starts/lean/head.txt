@@ -1,0 +1,55 @@
+/-!
+A puzzle with a hidden start.
+
+A player sees a reading, and the true state behind it stays hidden. Play starts in a state that the
+player does not know. In each round the keeper asks for a move that is allowed at the present
+reading, and the player answers with one command. A command may be blocked in some states, and it
+may have several outcomes. The player loses when the command is blocked or when its outcome does
+not show a reading that the request allows. Play has no end. A strategy sees the first reading, the
+requests, its own commands and the later readings. It wins from a set of states if it never loses,
+whichever state of the set is the true one.
+
+The note is `research/universal/hidden_start_games.md`. Its second reading is
+`research/universal/hidden_start_games_review.md`.
+
+What is proved:
+
+* `know_exact`. After any past the states that are still possible are exactly the set `Know`, which
+  is computed from the past by following the commands.
+* `solve` and `memory`. Some strategy wins from a set of states with one reading exactly when the
+  set belongs to the greatest closed family (`good_closed`, `good_greatest`). One rule that looks
+  only at the set of possible states and the request then wins from every such set.
+* `nothing_learned` and `eyes_closed`. If a request names exactly one next reading, the readings
+  teach a winning player nothing. She can win with closed eyes, hearing only the requests.
+* `resume`, `star_rule` and `foresight`. If play may start at any reading, some strategy wins
+  exactly when for each reading and request one command is safe for all states with this reading.
+  Then a rule that looks only at the present reading wins. Knowing all requests in advance does
+  not help.
+* `equal_fibers`, `onto_fiber` and `stays_whole`. For commands that never join two states, with
+  readings that lead to each other, this local condition makes all sets of states with one
+  reading equally large, and a safe command maps such a set onto the next one.
+* `home_star` and `home_smallest`. For play from a home reading the same condition decides when all
+  these sets are equally large. Otherwise the home set must be a smallest one.
+* `silent_useless`. Commands that keep the reading cannot help such a player.
+* `few_sets`. In winning play with such commands the set of possible states is determined by one
+  command for each step of a way home. This bounds the sets to compare by `|C| ^ k`.
+* `same_strategies` and `same_knowledge`. A machine has the same winning strategies as the puzzle
+  and teaches the same, if every motion is a move and every move can be made from **every** pose
+  that shows its start. `some_pose_is_not_enough` shows that some pose is not enough.
+* `cups_part`, `cups_all`, `second_press`, `four_needed` and `three_with_choice`. The two puzzles of
+  the note, and the exact number of states for a failure at a later move.
+* `token_game`. A program with registers and two players becomes a puzzle with a hidden start. The
+  player wins exactly when the program can go on forever. One command goes home from everywhere.
+* `exact_return`. The same for the harder goal of bringing every hidden state back at each visit
+  home. Here every command only flips bits, so that commands commute and can be undone, and it
+  works from all states with its reading or from none (`blocked_or_onto`, `commute`). All readings
+  lead to each other (`exact_joined`), and without the harder goal the puzzle is easy
+  (`exact_star`). `return_matters` gives one program of each kind.
+
+A loss happens after finitely many rounds. So `Wins` speaks about every finite piece of play, and
+`wins_iff_streams` says the same for every endless list of requests.
+
+What is not here: complexity classes. Alternating machines with polynomial space are such programs
+with registers, and for them the question `Lives` is EXPTIME-complete by published theorems. The
+file proves that the two constructions are correct, and it does not count their size.
+-/

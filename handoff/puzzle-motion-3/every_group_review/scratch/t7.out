@@ -1,0 +1,7 @@
+N=7 pairs 75600 classes 15
+order 6, element orders 1:1 2:3 3:2 hits 42642 longest 6 X 1 2 4 3 6 7 5 Y 1 5 6 7 3 4 2 lengths 0 2 3 4 5 6
+order 10, element orders 1:1 2:5 5:4 hits 17610 longest 48 X 1 2 3 5 6 7 4 Y 1 2 4 6 7 3 5 lengths 0 3 10 12 15 22 24 27 36 48
+order 12, element orders 1:1 2:1 3:2 4:6 6:2 hits 9072 longest 50 X 1 2 4 5 6 7 3 Y 3 4 1 7 6 2 5 lengths 0 5 6 10 15 16 20 26 30 36 40 50
+order 8, element orders 1:1 2:5 4:2 hits 984 longest 74 X 1 3 2 5 6 7 4 Y 2 4 5 1 6 3 7 lengths 0 11 21 32 42 53 63 74
+order 21, element orders 1:1 3:14 7:6 hits 20832 longest 180 X 2 1 4 5 6 7 3 Y 3 4 5 1 6 2 7 lengths 0 10 11 20 21 30 40 41 50 51 60 70 71 81 90 101 111 120 141 150 180
+order 12, element orders 1:1 2:7 3:2 6:2 hits 1296 longest 39 X 2 1 4 3 6 7 5 Y 3 5 7 6 1 2 4 lengths 0 4 7 11 14 18 21 25 28 32 35 39

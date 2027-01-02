@@ -6,7 +6,8 @@ from pathlib import Path
 
 NOTES = Path(__file__).resolve().parents[1] / "research"
 INDEX = NOTES / "open_questions.md"
-LINK = re.compile(r"\[([^\]]+)\]\(([\w/-]+\.md)\)")
+# A link may carry an anchor or lead out of research/. Web addresses contain a colon and do not match.
+LINK = re.compile(r"\[([^\]]+)\]\(([\w./-]+)(?:#[^)]*)?\)")
 # These phrases are leads only. "Open" alone mostly finds open sets or gates.
 MARKER = re.compile(
     r"\b(?:conjectur\w*|(?:open|unresolved|unanswered) (?:question|problem|case|bound)"
@@ -70,7 +71,8 @@ def verify():
         for _, ref in LINK.findall(line):
             if not (NOTES / ref).is_file():
                 raise ValueError(f"Missing {ref} at {INDEX.name}:{n}")
-            sources.add(ref)
+            if ref.endswith(".md"):
+                sources.add((NOTES / ref).resolve())
     if not seen:
         raise ValueError("Empty question index")
     print(f"{len(seen)} questions, {len(sources)} linked notes. Structure and local files checked.")

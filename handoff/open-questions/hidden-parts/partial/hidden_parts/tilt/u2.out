@@ -1,0 +1,11 @@
+OPTIMAL m=2 n=4 mode=0 trees=0 length=20 cases=196 core=33 states=15744 word=RRDRURRDLDLDLDRRRURD
+OPTIMAL m=2 n=4 mode=0 trees=1 length=20 cases=124 core=27 states=13284 word=RDLDRRURLULURRRDLDRR
+OPTIMAL m=2 n=4 mode=3 trees=0 length=20 cases=197 core=32 states=19807 word=RDRURDLLDRRRULULURRR
+OPTIMAL m=2 n=4 mode=4 trees=0 length=10 cases=234 core=6 states=23 word=DRDRDRDLLL
+TOO MANY CASES, lower bound 23
+TOO MANY CASES, lower bound 27
+TOO MANY CASES, lower bound 25
+TOO MANY CASES, lower bound 26
+TOO MANY CASES, lower bound 25
+OPTIMAL m=2 n=5 mode=4 trees=0 length=13 cases=1197 core=9 states=31 word=DRDRDRDRDLLLL
+TOO MANY CASES, lower bound 27

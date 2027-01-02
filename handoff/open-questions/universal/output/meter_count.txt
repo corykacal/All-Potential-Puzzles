@@ -1,0 +1,13 @@
+rows, triangle boundary: 1440 claims tested, 78 true
+rows, mixed complex: 4680 claims tested, 22 true
+rows, projective plane: 11160 claims tested, 43 true
+corrected heights: all charges within bounds
+homology, two points: [2] with 1 levels, None with one level fewer
+homology, triangle boundary: [1, 1] with 2 levels, [6] with one level fewer
+homology, mixed complex: [2, 1] with 3 levels, [2, 7] with one level fewer
+homology, two-sphere: [1, 0, 1] with 3 levels, [1, 23] with one level fewer
+homology, projective plane: [1, 1, 1] with 3 levels, [1, 60] with one level fewer
+homology, torus: [1, 2, 1] with 3 levels, [1, 85] with one level fewer
+solid, two points: 5 meters, 4 stages, height 56; 30 canonical plays, 30 disturbed plays, 270 deformed plays
+solid, triangle boundary: 7 meters, 15 stages, height 270; 12 canonical plays, 12 disturbed plays, 108 deformed plays
+solid, mixed complex: 9 meters, 45 stages, height 990; 2 canonical plays, 2 disturbed plays, 18 deformed plays

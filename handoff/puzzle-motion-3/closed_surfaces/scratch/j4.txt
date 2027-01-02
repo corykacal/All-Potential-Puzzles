@@ -1,0 +1,1 @@
+k 4 chi -3 walls 272 vars 44122 clauses 88020 0.1

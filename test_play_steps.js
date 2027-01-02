@@ -69,7 +69,7 @@ assert.match(check("blackout"),/3 loose plates.*flip.*straight through.*no hole/
 assert.match(check("relay"),/outer two rails.*facing the center.*whole ring is free/);
 assert.match(check("relay",undefined,{},"name"),/reset map.*at the dot/);
 assert.match(check("snake"),/solid brick, 4 × 3 × 3.*stays on the cord.*pull that joint one cube apart.*Win when all 36 cubes make the heart/);
-assert.match(check("stopper"),/hole.*under the lid.*top is flat/);
+assert.match(check("stopper"),/hole.*under the lid.*level with the white rim/);
 assert.match(check("keybunch"),/gold key.*one at a time.*in your hand/);
 assert.deepEqual(covered,new Set(Object.keys(PuzzleLab.engines)));
 console.log("Four spoiler-free play steps checked for all "+covered.size+" families and their rule variants.");

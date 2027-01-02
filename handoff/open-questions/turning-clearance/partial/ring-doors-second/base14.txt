@@ -1,0 +1,268 @@
+a=3 i=1 b=3 j=1 states=12 placements=9 good=9 disagree=2 [A1 B2 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000]
+a=3 i=1 b=4 j=1 states=30 placements=12 good=12 disagree=5 [A0 B2 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000]
+a=3 i=1 b=4 j=2 states=30 placements=12 good=8 disagree=8 [A0 B0 ok=0 comps=2 big=0.800] [A0 B1 ok=0 comps=2 big=0.800] [A0 B2 ok=0 comps=2 big=0.800] [A0 B3 ok=0 comps=2 big=0.800] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000]
+a=3 i=1 b=5 j=1 states=60 placements=15 good=15 disagree=8 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000]
+a=3 i=1 b=5 j=2 states=60 placements=15 good=15 disagree=7 [A0 B3 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000]
+a=4 i=1 b=4 j=1 states=90 placements=16 good=0 disagree=7 [A0 B0 ok=0 comps=2 big=0.667] [A0 B1 ok=0 comps=2 big=0.667] [A0 B3 ok=0 comps=2 big=0.667] [A1 B0 ok=0 comps=2 big=0.667] [A1 B1 ok=0 comps=2 big=0.667] [A3 B0 ok=0 comps=2 big=0.667] [A3 B3 ok=0 comps=2 big=0.667]
+a=4 i=1 b=4 j=2 states=90 placements=16 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.867] [A0 B1 ok=0 comps=2 big=0.867] [A0 B2 ok=0 comps=2 big=0.867] [A0 B3 ok=0 comps=2 big=0.867]
+a=4 i=2 b=4 j=1 states=90 placements=16 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.867] [A1 B0 ok=0 comps=2 big=0.867] [A2 B0 ok=0 comps=2 big=0.867] [A3 B0 ok=0 comps=2 big=0.867]
+a=4 i=2 b=4 j=2 states=90 placements=16 good=0 disagree=8 [A0 B0 ok=0 comps=6 big=0.267] [A0 B3 ok=0 comps=6 big=0.267] [A1 B1 ok=0 comps=6 big=0.267] [A1 B2 ok=0 comps=6 big=0.267] [A2 B1 ok=0 comps=6 big=0.267] [A2 B2 ok=0 comps=6 big=0.267] [A3 B0 ok=0 comps=6 big=0.267] [A3 B3 ok=0 comps=6 big=0.267]
+a=3 i=1 b=6 j=1 states=105 placements=18 good=18 disagree=11 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000] [A2 B4 ok=1 comps=1 big=1.000]
+a=3 i=1 b=6 j=2 states=105 placements=18 good=12 disagree=12 [A0 B0 ok=0 comps=2 big=0.771] [A0 B1 ok=0 comps=2 big=0.771] [A0 B2 ok=0 comps=2 big=0.771] [A0 B5 ok=0 comps=2 big=0.771] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000] [A2 B4 ok=1 comps=1 big=1.000]
+a=3 i=1 b=6 j=3 states=105 placements=18 good=12 disagree=12 [A0 B0 ok=0 comps=3 big=0.686] [A0 B2 ok=0 comps=3 big=0.686] [A0 B3 ok=0 comps=3 big=0.686] [A0 B5 ok=0 comps=3 big=0.686] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000] [A2 B4 ok=1 comps=1 big=1.000]
+a=4 i=1 b=5 j=1 states=210 placements=20 good=7 disagree=0
+a=4 i=1 b=5 j=2 states=210 placements=20 good=8 disagree=0
+a=4 i=2 b=5 j=1 states=210 placements=20 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.905] [A1 B0 ok=0 comps=2 big=0.905] [A2 B0 ok=0 comps=2 big=0.905] [A3 B0 ok=0 comps=2 big=0.905]
+a=4 i=2 b=5 j=2 states=210 placements=20 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.857] [A1 B1 ok=0 comps=2 big=0.857] [A2 B1 ok=0 comps=2 big=0.857] [A3 B0 ok=0 comps=2 big=0.857]
+a=3 i=1 b=7 j=1 states=168 placements=21 good=21 disagree=14 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000] [A2 B4 ok=1 comps=1 big=1.000]
+a=3 i=1 b=7 j=2 states=168 placements=21 good=21 disagree=13 [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000] [A2 B4 ok=1 comps=1 big=1.000] [A2 B5 ok=1 comps=1 big=1.000]
+a=3 i=1 b=7 j=3 states=168 placements=21 good=21 disagree=13 [A0 B1 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000] [A2 B4 ok=1 comps=1 big=1.000] [A2 B5 ok=1 comps=1 big=1.000]
+a=4 i=1 b=6 j=1 states=420 placements=24 good=7 disagree=0
+a=4 i=1 b=6 j=2 states=420 placements=24 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.857] [A0 B1 ok=0 comps=2 big=0.857] [A0 B2 ok=0 comps=2 big=0.857] [A0 B5 ok=0 comps=2 big=0.857]
+a=4 i=1 b=6 j=3 states=420 placements=24 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.557] [A0 B2 ok=0 comps=3 big=0.557] [A0 B3 ok=0 comps=3 big=0.557] [A0 B5 ok=0 comps=3 big=0.557]
+a=4 i=2 b=6 j=1 states=420 placements=24 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.929] [A1 B0 ok=0 comps=2 big=0.929] [A2 B0 ok=0 comps=2 big=0.929] [A3 B0 ok=0 comps=2 big=0.929]
+a=4 i=2 b=6 j=2 states=420 placements=24 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.893] [A1 B1 ok=0 comps=2 big=0.893] [A2 B1 ok=0 comps=2 big=0.893] [A3 B0 ok=0 comps=2 big=0.893]
+a=4 i=2 b=6 j=3 states=420 placements=24 good=0 disagree=8 [A0 B0 ok=0 comps=6 big=0.457] [A0 B5 ok=0 comps=6 big=0.457] [A1 B2 ok=0 comps=6 big=0.457] [A1 B3 ok=0 comps=6 big=0.457] [A2 B2 ok=0 comps=6 big=0.457] [A2 B3 ok=0 comps=6 big=0.457] [A3 B0 ok=0 comps=6 big=0.457] [A3 B5 ok=0 comps=6 big=0.457]
+a=5 i=1 b=5 j=1 states=560 placements=25 good=7 disagree=0
+a=5 i=1 b=5 j=2 states=560 placements=25 good=8 disagree=0
+a=5 i=2 b=5 j=1 states=560 placements=25 good=8 disagree=0
+a=5 i=2 b=5 j=2 states=560 placements=25 good=8 disagree=0
+a=3 i=1 b=8 j=1 states=252 placements=24 good=24 disagree=17 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000]
+a=3 i=1 b=8 j=2 states=252 placements=24 good=16 disagree=16 [A0 B0 ok=0 comps=2 big=0.762] [A0 B1 ok=0 comps=2 big=0.762] [A0 B2 ok=0 comps=2 big=0.762] [A0 B7 ok=0 comps=2 big=0.762] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000]
+a=3 i=1 b=8 j=3 states=252 placements=24 good=24 disagree=16 [A0 B1 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000]
+a=3 i=1 b=8 j=4 states=252 placements=24 good=16 disagree=16 [A0 B0 ok=0 comps=6 big=0.381] [A0 B3 ok=0 comps=6 big=0.381] [A0 B4 ok=0 comps=6 big=0.381] [A0 B7 ok=0 comps=6 big=0.381] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000] [A2 B3 ok=1 comps=1 big=1.000]
+a=4 i=1 b=7 j=1 states=756 placements=28 good=7 disagree=0
+a=4 i=1 b=7 j=2 states=756 placements=28 good=8 disagree=0
+a=4 i=1 b=7 j=3 states=756 placements=28 good=8 disagree=0
+a=4 i=2 b=7 j=1 states=756 placements=28 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.944] [A1 B0 ok=0 comps=2 big=0.944] [A2 B0 ok=0 comps=2 big=0.944] [A3 B0 ok=0 comps=2 big=0.944]
+a=4 i=2 b=7 j=2 states=756 placements=28 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.917] [A1 B1 ok=0 comps=2 big=0.917] [A2 B1 ok=0 comps=2 big=0.917] [A3 B0 ok=0 comps=2 big=0.917]
+a=4 i=2 b=7 j=3 states=756 placements=28 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.889] [A1 B2 ok=0 comps=2 big=0.889] [A2 B2 ok=0 comps=2 big=0.889] [A3 B0 ok=0 comps=2 big=0.889]
+a=5 i=1 b=6 j=1 states=1260 placements=30 good=7 disagree=0
+a=5 i=1 b=6 j=2 states=1260 placements=30 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.905] [A0 B1 ok=0 comps=2 big=0.905] [A0 B2 ok=0 comps=2 big=0.905] [A0 B5 ok=0 comps=2 big=0.905]
+a=5 i=1 b=6 j=3 states=1260 placements=30 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.524] [A0 B2 ok=0 comps=3 big=0.524] [A0 B3 ok=0 comps=3 big=0.524] [A0 B5 ok=0 comps=3 big=0.524]
+a=5 i=2 b=6 j=1 states=1260 placements=30 good=8 disagree=0
+a=5 i=2 b=6 j=2 states=1260 placements=30 good=8 disagree=0
+a=5 i=2 b=6 j=3 states=1260 placements=30 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.571] [A0 B5 ok=0 comps=3 big=0.571] [A1 B2 ok=0 comps=3 big=0.571] [A1 B3 ok=0 comps=3 big=0.571]
+a=3 i=1 b=9 j=1 states=360 placements=27 good=27 disagree=20 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000]
+a=3 i=1 b=9 j=2 states=360 placements=27 good=27 disagree=19 [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000]
+a=3 i=1 b=9 j=3 states=360 placements=27 good=18 disagree=18 [A0 B0 ok=0 comps=3 big=0.675] [A0 B2 ok=0 comps=3 big=0.675] [A0 B3 ok=0 comps=3 big=0.675] [A0 B8 ok=0 comps=3 big=0.675] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000] [A2 B2 ok=1 comps=1 big=1.000]
+a=3 i=1 b=9 j=4 states=360 placements=27 good=27 disagree=19 [A0 B1 ok=1 comps=1 big=1.000] [A0 B2 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000]
+a=4 i=1 b=8 j=1 states=1260 placements=32 good=7 disagree=0
+a=4 i=1 b=8 j=2 states=1260 placements=32 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.857] [A0 B1 ok=0 comps=3 big=0.857] [A0 B2 ok=0 comps=3 big=0.857] [A0 B7 ok=0 comps=3 big=0.857]
+a=4 i=1 b=8 j=3 states=1260 placements=32 good=8 disagree=0
+a=4 i=1 b=8 j=4 states=1260 placements=32 good=4 disagree=4 [A0 B0 ok=0 comps=6 big=0.533] [A0 B3 ok=0 comps=6 big=0.533] [A0 B4 ok=0 comps=6 big=0.533] [A0 B7 ok=0 comps=6 big=0.533]
+a=4 i=2 b=8 j=1 states=1260 placements=32 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.956] [A1 B0 ok=0 comps=2 big=0.956] [A2 B0 ok=0 comps=2 big=0.956] [A3 B0 ok=0 comps=2 big=0.956]
+a=4 i=2 b=8 j=2 states=1260 placements=32 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.933] [A1 B1 ok=0 comps=2 big=0.933] [A2 B1 ok=0 comps=2 big=0.933] [A3 B0 ok=0 comps=2 big=0.933]
+a=4 i=2 b=8 j=3 states=1260 placements=32 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.911] [A1 B2 ok=0 comps=2 big=0.911] [A2 B2 ok=0 comps=2 big=0.911] [A3 B0 ok=0 comps=2 big=0.911]
+a=4 i=2 b=8 j=4 states=1260 placements=32 good=0 disagree=8 [A0 B0 ok=0 comps=6 big=0.381] [A0 B7 ok=0 comps=6 big=0.381] [A1 B3 ok=0 comps=6 big=0.381] [A1 B4 ok=0 comps=6 big=0.381] [A2 B3 ok=0 comps=6 big=0.381] [A2 B4 ok=0 comps=6 big=0.381] [A3 B0 ok=0 comps=6 big=0.381] [A3 B7 ok=0 comps=6 big=0.381]
+a=5 i=1 b=7 j=1 states=2520 placements=35 good=7 disagree=0
+a=5 i=1 b=7 j=2 states=2520 placements=35 good=8 disagree=0
+a=5 i=1 b=7 j=3 states=2520 placements=35 good=8 disagree=0
+a=5 i=2 b=7 j=1 states=2520 placements=35 good=8 disagree=0
+a=5 i=2 b=7 j=2 states=2520 placements=35 good=8 disagree=0
+a=5 i=2 b=7 j=3 states=2520 placements=35 good=8 disagree=0
+a=6 i=1 b=6 j=1 states=3150 placements=36 good=7 disagree=0
+a=6 i=1 b=6 j=2 states=3150 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.933] [A0 B1 ok=0 comps=2 big=0.933] [A0 B2 ok=0 comps=2 big=0.933] [A0 B5 ok=0 comps=2 big=0.933]
+a=6 i=1 b=6 j=3 states=3150 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.614] [A0 B2 ok=0 comps=3 big=0.614] [A0 B3 ok=0 comps=3 big=0.614] [A0 B5 ok=0 comps=3 big=0.614]
+a=6 i=2 b=6 j=1 states=3150 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.933] [A1 B0 ok=0 comps=2 big=0.933] [A2 B0 ok=0 comps=2 big=0.933] [A5 B0 ok=0 comps=2 big=0.933]
+a=6 i=2 b=6 j=2 states=3150 placements=36 good=8 disagree=0
+a=6 i=2 b=6 j=3 states=3150 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.495] [A0 B5 ok=0 comps=3 big=0.495] [A1 B2 ok=0 comps=3 big=0.495] [A1 B3 ok=0 comps=3 big=0.495]
+a=6 i=3 b=6 j=1 states=3150 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.614] [A2 B0 ok=0 comps=3 big=0.614] [A3 B0 ok=0 comps=3 big=0.614] [A5 B0 ok=0 comps=3 big=0.614]
+a=6 i=3 b=6 j=2 states=3150 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.495] [A2 B1 ok=0 comps=3 big=0.495] [A3 B1 ok=0 comps=3 big=0.495] [A5 B0 ok=0 comps=3 big=0.495]
+a=6 i=3 b=6 j=3 states=3150 placements=36 good=0 disagree=8 [A0 B0 ok=0 comps=10 big=0.203] [A0 B5 ok=0 comps=10 big=0.203] [A2 B2 ok=0 comps=10 big=0.203] [A2 B3 ok=0 comps=10 big=0.203] [A3 B2 ok=0 comps=10 big=0.203] [A3 B3 ok=0 comps=10 big=0.203] [A5 B0 ok=0 comps=10 big=0.203] [A5 B5 ok=0 comps=10 big=0.203]
+a=3 i=1 b=10 j=1 states=495 placements=30 good=30 disagree=23 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000]
+a=3 i=1 b=10 j=2 states=495 placements=30 good=20 disagree=20 [A0 B0 ok=0 comps=2 big=0.758] [A0 B1 ok=0 comps=2 big=0.758] [A0 B2 ok=0 comps=2 big=0.758] [A0 B9 ok=0 comps=2 big=0.758] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A1 B9 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000]
+a=3 i=1 b=10 j=3 states=495 placements=30 good=30 disagree=22 [A0 B1 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000]
+a=3 i=1 b=10 j=4 states=495 placements=30 good=20 disagree=20 [A0 B0 ok=0 comps=2 big=0.758] [A0 B3 ok=0 comps=2 big=0.758] [A0 B4 ok=0 comps=2 big=0.758] [A0 B9 ok=0 comps=2 big=0.758] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A1 B9 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000]
+a=3 i=1 b=10 j=5 states=495 placements=30 good=20 disagree=20 [A0 B0 ok=0 comps=9 big=0.242] [A0 B4 ok=0 comps=9 big=0.242] [A0 B5 ok=0 comps=9 big=0.242] [A0 B9 ok=0 comps=9 big=0.242] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A1 B9 ok=1 comps=1 big=1.000] [A2 B1 ok=1 comps=1 big=1.000]
+a=4 i=1 b=9 j=1 states=1980 placements=36 good=7 disagree=0
+a=4 i=1 b=9 j=2 states=1980 placements=36 good=8 disagree=0
+a=4 i=1 b=9 j=3 states=1980 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.545] [A0 B2 ok=0 comps=4 big=0.545] [A0 B3 ok=0 comps=3 big=0.545] [A0 B8 ok=0 comps=3 big=0.545]
+a=4 i=1 b=9 j=4 states=1980 placements=36 good=8 disagree=0
+a=4 i=2 b=9 j=1 states=1980 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.964] [A1 B0 ok=0 comps=2 big=0.964] [A2 B0 ok=0 comps=2 big=0.964] [A3 B0 ok=0 comps=2 big=0.964]
+a=4 i=2 b=9 j=2 states=1980 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.945] [A1 B1 ok=0 comps=2 big=0.945] [A2 B1 ok=0 comps=2 big=0.945] [A3 B0 ok=0 comps=2 big=0.945]
+a=4 i=2 b=9 j=3 states=1980 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.927] [A1 B2 ok=0 comps=2 big=0.927] [A2 B2 ok=0 comps=2 big=0.927] [A3 B0 ok=0 comps=2 big=0.927]
+a=4 i=2 b=9 j=4 states=1980 placements=36 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.909] [A1 B3 ok=0 comps=2 big=0.909] [A2 B3 ok=0 comps=2 big=0.909] [A3 B0 ok=0 comps=2 big=0.909]
+a=5 i=1 b=8 j=1 states=4620 placements=40 good=7 disagree=0
+a=5 i=1 b=8 j=2 states=4620 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.909] [A0 B1 ok=0 comps=2 big=0.909] [A0 B2 ok=0 comps=2 big=0.909] [A0 B7 ok=0 comps=2 big=0.909]
+a=5 i=1 b=8 j=3 states=4620 placements=40 good=8 disagree=0
+a=5 i=1 b=8 j=4 states=4620 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=5 big=0.571] [A0 B3 ok=0 comps=5 big=0.571] [A0 B4 ok=0 comps=5 big=0.571] [A0 B7 ok=0 comps=5 big=0.571]
+a=5 i=2 b=8 j=1 states=4620 placements=40 good=8 disagree=0
+a=5 i=2 b=8 j=2 states=4620 placements=40 good=8 disagree=0
+a=5 i=2 b=8 j=3 states=4620 placements=40 good=8 disagree=0
+a=5 i=2 b=8 j=4 states=4620 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.519] [A0 B7 ok=0 comps=4 big=0.519] [A1 B3 ok=0 comps=4 big=0.519] [A1 B4 ok=0 comps=4 big=0.519]
+a=6 i=1 b=7 j=1 states=6930 placements=42 good=7 disagree=0
+a=6 i=1 b=7 j=2 states=6930 placements=42 good=8 disagree=0
+a=6 i=1 b=7 j=3 states=6930 placements=42 good=8 disagree=0
+a=6 i=2 b=7 j=1 states=6930 placements=42 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.952] [A1 B0 ok=0 comps=2 big=0.952] [A2 B0 ok=0 comps=2 big=0.952] [A5 B0 ok=0 comps=2 big=0.952]
+a=6 i=2 b=7 j=2 states=6930 placements=42 good=8 disagree=0
+a=6 i=2 b=7 j=3 states=6930 placements=42 good=8 disagree=0
+a=6 i=3 b=7 j=1 states=6930 placements=42 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.682] [A2 B0 ok=0 comps=3 big=0.682] [A3 B0 ok=0 comps=3 big=0.682] [A5 B0 ok=0 comps=3 big=0.682]
+a=6 i=3 b=7 j=2 states=6930 placements=42 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.582] [A2 B1 ok=0 comps=3 big=0.582] [A3 B1 ok=0 comps=3 big=0.582] [A5 B0 ok=0 comps=3 big=0.582]
+a=6 i=3 b=7 j=3 states=6930 placements=42 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.485] [A2 B2 ok=0 comps=3 big=0.485] [A3 B2 ok=0 comps=3 big=0.485] [A5 B0 ok=0 comps=3 big=0.485]
+a=3 i=1 b=11 j=1 states=660 placements=33 good=33 disagree=26 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000]
+a=3 i=1 b=11 j=2 states=660 placements=33 good=33 disagree=25 [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000]
+a=3 i=1 b=11 j=3 states=660 placements=33 good=33 disagree=25 [A0 B1 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000]
+a=3 i=1 b=11 j=4 states=660 placements=33 good=33 disagree=25 [A0 B1 ok=1 comps=1 big=1.000] [A0 B2 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000]
+a=3 i=1 b=11 j=5 states=660 placements=33 good=33 disagree=25 [A0 B1 ok=1 comps=1 big=1.000] [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000]
+a=4 i=1 b=10 j=1 states=2970 placements=40 good=7 disagree=0
+a=4 i=1 b=10 j=2 states=2970 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.859] [A0 B1 ok=0 comps=2 big=0.859] [A0 B2 ok=0 comps=2 big=0.859] [A0 B9 ok=0 comps=2 big=0.859]
+a=4 i=1 b=10 j=3 states=2970 placements=40 good=8 disagree=0
+a=4 i=1 b=10 j=4 states=2970 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.859] [A0 B3 ok=0 comps=2 big=0.859] [A0 B4 ok=0 comps=2 big=0.859] [A0 B9 ok=0 comps=2 big=0.859]
+a=4 i=1 b=10 j=5 states=2970 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=11 big=0.283] [A0 B4 ok=0 comps=11 big=0.283] [A0 B5 ok=0 comps=11 big=0.283] [A0 B9 ok=0 comps=11 big=0.283]
+a=4 i=2 b=10 j=1 states=2970 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.970] [A1 B0 ok=0 comps=2 big=0.970] [A2 B0 ok=0 comps=2 big=0.970] [A3 B0 ok=0 comps=2 big=0.970]
+a=4 i=2 b=10 j=2 states=2970 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.955] [A1 B1 ok=0 comps=2 big=0.955] [A2 B1 ok=0 comps=2 big=0.955] [A3 B0 ok=0 comps=2 big=0.955]
+a=4 i=2 b=10 j=3 states=2970 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.939] [A1 B2 ok=0 comps=2 big=0.939] [A2 B2 ok=0 comps=2 big=0.939] [A3 B0 ok=0 comps=2 big=0.939]
+a=4 i=2 b=10 j=4 states=2970 placements=40 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.924] [A1 B3 ok=0 comps=2 big=0.924] [A2 B3 ok=0 comps=2 big=0.924] [A3 B0 ok=0 comps=2 big=0.924]
+a=4 i=2 b=10 j=5 states=2970 placements=40 good=0 disagree=8 [A0 B0 ok=0 comps=6 big=0.485] [A0 B9 ok=0 comps=6 big=0.485] [A1 B4 ok=0 comps=6 big=0.485] [A1 B5 ok=0 comps=6 big=0.485] [A2 B4 ok=0 comps=6 big=0.485] [A2 B5 ok=0 comps=6 big=0.485] [A3 B0 ok=0 comps=6 big=0.485] [A3 B9 ok=0 comps=6 big=0.485]
+a=5 i=1 b=9 j=1 states=7920 placements=45 good=7 disagree=0
+a=5 i=1 b=9 j=2 states=7920 placements=45 good=8 disagree=0
+a=5 i=1 b=9 j=3 states=7920 placements=45 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.545] [A0 B2 ok=0 comps=3 big=0.545] [A0 B3 ok=0 comps=3 big=0.545] [A0 B8 ok=0 comps=3 big=0.545]
+a=5 i=1 b=9 j=4 states=7920 placements=45 good=8 disagree=0
+a=5 i=2 b=9 j=1 states=7920 placements=45 good=8 disagree=0
+a=5 i=2 b=9 j=2 states=7920 placements=45 good=8 disagree=0
+a=5 i=2 b=9 j=3 states=7920 placements=45 good=8 disagree=0
+a=5 i=2 b=9 j=4 states=7920 placements=45 good=8 disagree=0
+a=6 i=1 b=8 j=1 states=13860 placements=48 good=7 disagree=0
+a=6 i=1 b=8 j=2 states=13860 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.939] [A0 B1 ok=0 comps=2 big=0.939] [A0 B2 ok=0 comps=2 big=0.939] [A0 B7 ok=0 comps=2 big=0.939]
+a=6 i=1 b=8 j=3 states=13860 placements=48 good=8 disagree=0
+a=6 i=1 b=8 j=4 states=13860 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=5 big=0.558] [A0 B3 ok=0 comps=5 big=0.558] [A0 B4 ok=0 comps=5 big=0.558] [A0 B7 ok=0 comps=5 big=0.558]
+a=6 i=2 b=8 j=1 states=13860 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.964] [A1 B0 ok=0 comps=2 big=0.964] [A2 B0 ok=0 comps=2 big=0.964] [A5 B0 ok=0 comps=2 big=0.964]
+a=6 i=2 b=8 j=2 states=13860 placements=48 good=8 disagree=0
+a=6 i=2 b=8 j=3 states=13860 placements=48 good=8 disagree=0
+a=6 i=2 b=8 j=4 states=13860 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.563] [A0 B7 ok=0 comps=4 big=0.563] [A1 B3 ok=0 comps=4 big=0.563] [A1 B4 ok=0 comps=4 big=0.563]
+a=6 i=3 b=8 j=1 states=13860 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.733] [A2 B0 ok=0 comps=3 big=0.733] [A3 B0 ok=0 comps=3 big=0.733] [A5 B0 ok=0 comps=3 big=0.733]
+a=6 i=3 b=8 j=2 states=13860 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.648] [A2 B1 ok=0 comps=3 big=0.648] [A3 B1 ok=0 comps=3 big=0.648] [A5 B0 ok=0 comps=3 big=0.648]
+a=6 i=3 b=8 j=3 states=13860 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.566] [A2 B2 ok=0 comps=3 big=0.566] [A3 B2 ok=0 comps=3 big=0.566] [A5 B0 ok=0 comps=3 big=0.566]
+a=6 i=3 b=8 j=4 states=13860 placements=48 good=0 disagree=8 [A0 B0 ok=0 comps=10 big=0.277] [A0 B7 ok=0 comps=10 big=0.277] [A2 B3 ok=0 comps=10 big=0.277] [A2 B4 ok=0 comps=10 big=0.277] [A3 B3 ok=0 comps=10 big=0.277] [A3 B4 ok=0 comps=10 big=0.277] [A5 B0 ok=0 comps=10 big=0.277] [A5 B7 ok=0 comps=10 big=0.277]
+a=7 i=1 b=7 j=1 states=16632 placements=49 good=7 disagree=0
+a=7 i=1 b=7 j=2 states=16632 placements=49 good=8 disagree=0
+a=7 i=1 b=7 j=3 states=16632 placements=49 good=8 disagree=0
+a=7 i=2 b=7 j=1 states=16632 placements=49 good=8 disagree=0
+a=7 i=2 b=7 j=2 states=16632 placements=49 good=8 disagree=0
+a=7 i=2 b=7 j=3 states=16632 placements=49 good=8 disagree=0
+a=7 i=3 b=7 j=1 states=16632 placements=49 good=8 disagree=0
+a=7 i=3 b=7 j=2 states=16632 placements=49 good=8 disagree=0
+a=7 i=3 b=7 j=3 states=16632 placements=49 good=8 disagree=0
+a=3 i=1 b=12 j=1 states=858 placements=36 good=36 disagree=29 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000]
+a=3 i=1 b=12 j=2 states=858 placements=36 good=24 disagree=24 [A0 B0 ok=0 comps=2 big=0.755] [A0 B1 ok=0 comps=2 big=0.755] [A0 B2 ok=0 comps=2 big=0.755] [A0 B11 ok=0 comps=2 big=0.755] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A1 B9 ok=1 comps=1 big=1.000] [A1 B10 ok=1 comps=1 big=1.000]
+a=3 i=1 b=12 j=3 states=858 placements=36 good=24 disagree=24 [A0 B0 ok=0 comps=3 big=0.671] [A0 B2 ok=0 comps=3 big=0.671] [A0 B3 ok=0 comps=3 big=0.671] [A0 B11 ok=0 comps=3 big=0.671] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A1 B9 ok=1 comps=1 big=1.000] [A1 B10 ok=1 comps=1 big=1.000]
+a=3 i=1 b=12 j=4 states=858 placements=36 good=24 disagree=24 [A0 B0 ok=0 comps=6 big=0.378] [A0 B3 ok=0 comps=6 big=0.378] [A0 B4 ok=0 comps=6 big=0.378] [A0 B11 ok=0 comps=6 big=0.378] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A1 B9 ok=1 comps=1 big=1.000] [A1 B10 ok=1 comps=1 big=1.000]
+a=3 i=1 b=12 j=5 states=858 placements=36 good=36 disagree=28 [A0 B1 ok=1 comps=1 big=1.000] [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B6 ok=1 comps=1 big=1.000]
+a=3 i=1 b=12 j=6 states=858 placements=36 good=24 disagree=24 [A0 B0 ok=0 comps=14 big=0.168] [A0 B5 ok=0 comps=14 big=0.168] [A0 B6 ok=0 comps=14 big=0.168] [A0 B11 ok=0 comps=14 big=0.168] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B7 ok=1 comps=1 big=1.000] [A1 B8 ok=1 comps=1 big=1.000] [A1 B9 ok=1 comps=1 big=1.000] [A1 B10 ok=1 comps=1 big=1.000]
+a=4 i=1 b=11 j=1 states=4290 placements=44 good=7 disagree=0
+a=4 i=1 b=11 j=2 states=4290 placements=44 good=8 disagree=0
+a=4 i=1 b=11 j=3 states=4290 placements=44 good=8 disagree=0
+a=4 i=1 b=11 j=4 states=4290 placements=44 good=8 disagree=0
+a=4 i=1 b=11 j=5 states=4290 placements=44 good=8 disagree=0
+a=4 i=2 b=11 j=1 states=4290 placements=44 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.974] [A1 B0 ok=0 comps=2 big=0.974] [A2 B0 ok=0 comps=2 big=0.974] [A3 B0 ok=0 comps=2 big=0.974]
+a=4 i=2 b=11 j=2 states=4290 placements=44 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.962] [A1 B1 ok=0 comps=2 big=0.962] [A2 B1 ok=0 comps=2 big=0.962] [A3 B0 ok=0 comps=2 big=0.962]
+a=4 i=2 b=11 j=3 states=4290 placements=44 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.949] [A1 B2 ok=0 comps=2 big=0.949] [A2 B2 ok=0 comps=2 big=0.949] [A3 B0 ok=0 comps=2 big=0.949]
+a=4 i=2 b=11 j=4 states=4290 placements=44 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.936] [A1 B3 ok=0 comps=2 big=0.936] [A2 B3 ok=0 comps=2 big=0.936] [A3 B0 ok=0 comps=2 big=0.936]
+a=4 i=2 b=11 j=5 states=4290 placements=44 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.923] [A1 B4 ok=0 comps=2 big=0.923] [A2 B4 ok=0 comps=2 big=0.923] [A3 B0 ok=0 comps=2 big=0.923]
+a=5 i=1 b=10 j=1 states=12870 placements=50 good=7 disagree=0
+a=5 i=1 b=10 j=2 states=12870 placements=50 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.913] [A0 B1 ok=0 comps=2 big=0.913] [A0 B2 ok=0 comps=2 big=0.913] [A0 B9 ok=0 comps=2 big=0.913]
+a=5 i=1 b=10 j=3 states=12870 placements=50 good=8 disagree=0
+a=5 i=1 b=10 j=4 states=12870 placements=50 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.913] [A0 B3 ok=0 comps=2 big=0.913] [A0 B4 ok=0 comps=2 big=0.913] [A0 B9 ok=0 comps=2 big=0.913]
+a=5 i=1 b=10 j=5 states=12870 placements=50 good=4 disagree=4 [A0 B0 ok=0 comps=8 big=0.311] [A0 B4 ok=0 comps=8 big=0.311] [A0 B5 ok=0 comps=8 big=0.311] [A0 B9 ok=0 comps=8 big=0.311]
+a=5 i=2 b=10 j=1 states=12870 placements=50 good=8 disagree=0
+a=5 i=2 b=10 j=2 states=12870 placements=50 good=8 disagree=0
+a=5 i=2 b=10 j=3 states=12870 placements=50 good=8 disagree=0
+a=5 i=2 b=10 j=4 states=12870 placements=50 good=8 disagree=0
+a=5 i=2 b=10 j=5 states=12870 placements=50 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.559] [A0 B9 ok=0 comps=4 big=0.559] [A1 B4 ok=0 comps=4 big=0.559] [A1 B5 ok=0 comps=4 big=0.559]
+a=6 i=1 b=9 j=1 states=25740 placements=54 good=7 disagree=0
+a=6 i=1 b=9 j=2 states=25740 placements=54 good=8 disagree=0
+a=6 i=1 b=9 j=3 states=25740 placements=54 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.645] [A0 B2 ok=0 comps=3 big=0.645] [A0 B3 ok=0 comps=3 big=0.645] [A0 B8 ok=0 comps=3 big=0.645]
+a=6 i=1 b=9 j=4 states=25740 placements=54 good=8 disagree=0
+a=6 i=2 b=9 j=1 states=25740 placements=54 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.972] [A1 B0 ok=0 comps=2 big=0.972] [A2 B0 ok=0 comps=2 big=0.972] [A5 B0 ok=0 comps=2 big=0.972]
+a=6 i=2 b=9 j=2 states=25740 placements=54 good=8 disagree=0
+a=6 i=2 b=9 j=3 states=25740 placements=54 good=8 disagree=0
+a=6 i=2 b=9 j=4 states=25740 placements=54 good=8 disagree=0
+a=6 i=3 b=9 j=1 states=25740 placements=54 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.773] [A2 B0 ok=0 comps=3 big=0.773] [A3 B0 ok=0 comps=3 big=0.773] [A5 B0 ok=0 comps=3 big=0.773]
+a=6 i=3 b=9 j=2 states=25740 placements=54 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.701] [A2 B1 ok=0 comps=3 big=0.701] [A3 B1 ok=0 comps=3 big=0.701] [A5 B0 ok=0 comps=3 big=0.701]
+a=6 i=3 b=9 j=3 states=25740 placements=54 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.629] [A2 B2 ok=0 comps=3 big=0.629] [A3 B2 ok=0 comps=3 big=0.629] [A5 B0 ok=0 comps=3 big=0.629]
+a=6 i=3 b=9 j=4 states=25740 placements=54 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.559] [A2 B3 ok=0 comps=3 big=0.559] [A3 B3 ok=0 comps=3 big=0.559] [A5 B0 ok=0 comps=3 big=0.559]
+a=7 i=1 b=8 j=1 states=36036 placements=56 good=7 disagree=0
+a=7 i=1 b=8 j=2 states=36036 placements=56 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.958] [A0 B1 ok=0 comps=2 big=0.958] [A0 B2 ok=0 comps=2 big=0.958] [A0 B7 ok=0 comps=2 big=0.958]
+a=7 i=1 b=8 j=3 states=36036 placements=56 good=8 disagree=0
+a=7 i=1 b=8 j=4 states=36036 placements=56 good=4 disagree=4 [A0 B0 ok=0 comps=5 big=0.524] [A0 B3 ok=0 comps=5 big=0.524] [A0 B4 ok=0 comps=5 big=0.524] [A0 B7 ok=0 comps=5 big=0.524]
+a=7 i=2 b=8 j=1 states=36036 placements=56 good=8 disagree=0
+a=7 i=2 b=8 j=2 states=36036 placements=56 good=8 disagree=0
+a=7 i=2 b=8 j=3 states=36036 placements=56 good=8 disagree=0
+a=7 i=2 b=8 j=4 states=36036 placements=56 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.559] [A0 B7 ok=0 comps=4 big=0.559] [A1 B3 ok=0 comps=4 big=0.559] [A1 B4 ok=0 comps=4 big=0.559]
+a=7 i=3 b=8 j=1 states=36036 placements=56 good=8 disagree=0
+a=7 i=3 b=8 j=2 states=36036 placements=56 good=8 disagree=0
+a=7 i=3 b=8 j=3 states=36036 placements=56 good=8 disagree=0
+a=7 i=3 b=8 j=4 states=36036 placements=56 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.559] [A0 B7 ok=0 comps=4 big=0.559] [A2 B3 ok=0 comps=4 big=0.559] [A2 B4 ok=0 comps=4 big=0.559]
+a=3 i=1 b=13 j=1 states=1092 placements=39 good=39 disagree=32 [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A0 B11 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000]
+a=3 i=1 b=13 j=2 states=1092 placements=39 good=39 disagree=31 [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A0 B11 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000]
+a=3 i=1 b=13 j=3 states=1092 placements=39 good=39 disagree=31 [A0 B1 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A0 B11 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B4 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000]
+a=3 i=1 b=13 j=4 states=1092 placements=39 good=39 disagree=31 [A0 B1 ok=1 comps=1 big=1.000] [A0 B2 ok=1 comps=1 big=1.000] [A0 B5 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A0 B11 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B5 ok=1 comps=1 big=1.000]
+a=3 i=1 b=13 j=5 states=1092 placements=39 good=39 disagree=31 [A0 B1 ok=1 comps=1 big=1.000] [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B6 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A0 B11 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000]
+a=3 i=1 b=13 j=6 states=1092 placements=39 good=39 disagree=31 [A0 B1 ok=1 comps=1 big=1.000] [A0 B2 ok=1 comps=1 big=1.000] [A0 B3 ok=1 comps=1 big=1.000] [A0 B4 ok=1 comps=1 big=1.000] [A0 B7 ok=1 comps=1 big=1.000] [A0 B8 ok=1 comps=1 big=1.000] [A0 B9 ok=1 comps=1 big=1.000] [A0 B10 ok=1 comps=1 big=1.000] [A0 B11 ok=1 comps=1 big=1.000] [A1 B0 ok=1 comps=1 big=1.000] [A1 B1 ok=1 comps=1 big=1.000] [A1 B2 ok=1 comps=1 big=1.000] [A1 B3 ok=1 comps=1 big=1.000]
+a=4 i=1 b=12 j=1 states=6006 placements=48 good=7 disagree=0
+a=4 i=1 b=12 j=2 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.860] [A0 B1 ok=0 comps=2 big=0.860] [A0 B2 ok=0 comps=2 big=0.860] [A0 B11 ok=0 comps=2 big=0.860]
+a=4 i=1 b=12 j=3 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=5 big=0.539] [A0 B2 ok=0 comps=5 big=0.539] [A0 B3 ok=0 comps=4 big=0.539] [A0 B11 ok=0 comps=4 big=0.539]
+a=4 i=1 b=12 j=4 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=10 big=0.503] [A0 B3 ok=0 comps=10 big=0.503] [A0 B4 ok=0 comps=6 big=0.539] [A0 B11 ok=0 comps=6 big=0.539]
+a=4 i=1 b=12 j=5 states=6006 placements=48 good=8 disagree=0
+a=4 i=1 b=12 j=6 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=24 big=0.168] [A0 B5 ok=0 comps=24 big=0.168] [A0 B6 ok=0 comps=24 big=0.168] [A0 B11 ok=0 comps=24 big=0.168]
+a=4 i=2 b=12 j=1 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.978] [A1 B0 ok=0 comps=2 big=0.978] [A2 B0 ok=0 comps=2 big=0.978] [A3 B0 ok=0 comps=2 big=0.978]
+a=4 i=2 b=12 j=2 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.967] [A1 B1 ok=0 comps=2 big=0.967] [A2 B1 ok=0 comps=2 big=0.967] [A3 B0 ok=0 comps=2 big=0.967]
+a=4 i=2 b=12 j=3 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.956] [A1 B2 ok=0 comps=2 big=0.956] [A2 B2 ok=0 comps=2 big=0.956] [A3 B0 ok=0 comps=2 big=0.956]
+a=4 i=2 b=12 j=4 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.945] [A1 B3 ok=0 comps=2 big=0.945] [A2 B3 ok=0 comps=2 big=0.945] [A3 B0 ok=0 comps=2 big=0.945]
+a=4 i=2 b=12 j=5 states=6006 placements=48 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.934] [A1 B4 ok=0 comps=2 big=0.934] [A2 B4 ok=0 comps=2 big=0.934] [A3 B0 ok=0 comps=2 big=0.934]
+a=4 i=2 b=12 j=6 states=6006 placements=48 good=0 disagree=8 [A0 B0 ok=0 comps=6 big=0.559] [A0 B11 ok=0 comps=6 big=0.559] [A1 B5 ok=0 comps=6 big=0.559] [A1 B6 ok=0 comps=6 big=0.559] [A2 B5 ok=0 comps=6 big=0.559] [A2 B6 ok=0 comps=6 big=0.559] [A3 B0 ok=0 comps=6 big=0.559] [A3 B11 ok=0 comps=6 big=0.559]
+a=5 i=1 b=11 j=1 states=20020 placements=55 good=7 disagree=0
+a=5 i=1 b=11 j=2 states=20020 placements=55 good=8 disagree=0
+a=5 i=1 b=11 j=3 states=20020 placements=55 good=8 disagree=0
+a=5 i=1 b=11 j=4 states=20020 placements=55 good=8 disagree=0
+a=5 i=1 b=11 j=5 states=20020 placements=55 good=8 disagree=0
+a=5 i=2 b=11 j=1 states=20020 placements=55 good=8 disagree=0
+a=5 i=2 b=11 j=2 states=20020 placements=55 good=8 disagree=0
+a=5 i=2 b=11 j=3 states=20020 placements=55 good=8 disagree=0
+a=5 i=2 b=11 j=4 states=20020 placements=55 good=8 disagree=0
+a=5 i=2 b=11 j=5 states=20020 placements=55 good=8 disagree=0
+a=6 i=1 b=10 j=1 states=45045 placements=60 good=7 disagree=0
+a=6 i=1 b=10 j=2 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.944] [A0 B1 ok=0 comps=2 big=0.944] [A0 B2 ok=0 comps=2 big=0.944] [A0 B9 ok=0 comps=2 big=0.944]
+a=6 i=1 b=10 j=3 states=45045 placements=60 good=8 disagree=0
+a=6 i=1 b=10 j=4 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.944] [A0 B3 ok=0 comps=2 big=0.944] [A0 B4 ok=0 comps=2 big=0.944] [A0 B9 ok=0 comps=2 big=0.944]
+a=6 i=1 b=10 j=5 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=7 big=0.413] [A0 B4 ok=0 comps=7 big=0.413] [A0 B5 ok=0 comps=7 big=0.413] [A0 B9 ok=0 comps=7 big=0.413]
+a=6 i=2 b=10 j=1 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.978] [A1 B0 ok=0 comps=2 big=0.978] [A2 B0 ok=0 comps=2 big=0.978] [A5 B0 ok=0 comps=2 big=0.978]
+a=6 i=2 b=10 j=2 states=45045 placements=60 good=8 disagree=0
+a=6 i=2 b=10 j=3 states=45045 placements=60 good=8 disagree=0
+a=6 i=2 b=10 j=4 states=45045 placements=60 good=8 disagree=0
+a=6 i=2 b=10 j=5 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=5 big=0.519] [A0 B9 ok=0 comps=5 big=0.519] [A1 B4 ok=0 comps=5 big=0.519] [A1 B5 ok=0 comps=5 big=0.519]
+a=6 i=3 b=10 j=1 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.805] [A2 B0 ok=0 comps=3 big=0.805] [A3 B0 ok=0 comps=3 big=0.805] [A5 B0 ok=0 comps=3 big=0.805]
+a=6 i=3 b=10 j=2 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.742] [A2 B1 ok=0 comps=3 big=0.742] [A3 B1 ok=0 comps=3 big=0.742] [A5 B0 ok=0 comps=3 big=0.742]
+a=6 i=3 b=10 j=3 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.680] [A2 B2 ok=0 comps=3 big=0.680] [A3 B2 ok=0 comps=3 big=0.680] [A5 B0 ok=0 comps=3 big=0.680]
+a=6 i=3 b=10 j=4 states=45045 placements=60 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.619] [A2 B3 ok=0 comps=3 big=0.619] [A3 B3 ok=0 comps=3 big=0.619] [A5 B0 ok=0 comps=3 big=0.619]
+a=6 i=3 b=10 j=5 states=45045 placements=60 good=0 disagree=8 [A0 B0 ok=0 comps=10 big=0.298] [A0 B9 ok=0 comps=10 big=0.298] [A2 B4 ok=0 comps=10 big=0.298] [A2 B5 ok=0 comps=10 big=0.298] [A3 B4 ok=0 comps=10 big=0.298] [A3 B5 ok=0 comps=10 big=0.298] [A5 B0 ok=0 comps=10 big=0.298] [A5 B9 ok=0 comps=10 big=0.298]
+a=7 i=1 b=9 j=1 states=72072 placements=63 good=7 disagree=0
+a=7 i=1 b=9 j=2 states=72072 placements=63 good=8 disagree=0
+a=7 i=1 b=9 j=3 states=72072 placements=63 good=4 disagree=4 [A0 B0 ok=0 comps=3 big=0.719] [A0 B2 ok=0 comps=3 big=0.719] [A0 B3 ok=0 comps=3 big=0.719] [A0 B8 ok=0 comps=3 big=0.719]
+a=7 i=1 b=9 j=4 states=72072 placements=63 good=8 disagree=0
+a=7 i=2 b=9 j=1 states=72072 placements=63 good=8 disagree=0
+a=7 i=2 b=9 j=2 states=72072 placements=63 good=8 disagree=0
+a=7 i=2 b=9 j=3 states=72072 placements=63 good=8 disagree=0
+a=7 i=2 b=9 j=4 states=72072 placements=63 good=8 disagree=0
+a=7 i=3 b=9 j=1 states=72072 placements=63 good=8 disagree=0
+a=7 i=3 b=9 j=2 states=72072 placements=63 good=8 disagree=0
+a=7 i=3 b=9 j=3 states=72072 placements=63 good=8 disagree=0
+a=7 i=3 b=9 j=4 states=72072 placements=63 good=8 disagree=0
+a=8 i=1 b=8 j=1 states=84084 placements=64 good=7 disagree=0
+a=8 i=1 b=8 j=2 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.970] [A0 B1 ok=0 comps=2 big=0.970] [A0 B2 ok=0 comps=2 big=0.970] [A0 B7 ok=0 comps=2 big=0.970]
+a=8 i=1 b=8 j=3 states=84084 placements=64 good=8 disagree=0
+a=8 i=1 b=8 j=4 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=5 big=0.484] [A0 B3 ok=0 comps=5 big=0.484] [A0 B4 ok=0 comps=5 big=0.484] [A0 B7 ok=0 comps=5 big=0.484]
+a=8 i=2 b=8 j=1 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=2 big=0.970] [A1 B0 ok=0 comps=2 big=0.970] [A2 B0 ok=0 comps=2 big=0.970] [A7 B0 ok=0 comps=2 big=0.970]
+a=8 i=2 b=8 j=2 states=84084 placements=64 good=8 disagree=0
+a=8 i=2 b=8 j=3 states=84084 placements=64 good=8 disagree=0
+a=8 i=2 b=8 j=4 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.534] [A0 B7 ok=0 comps=4 big=0.534] [A1 B3 ok=0 comps=4 big=0.534] [A1 B4 ok=0 comps=4 big=0.534]
+a=8 i=3 b=8 j=1 states=84084 placements=64 good=8 disagree=0
+a=8 i=3 b=8 j=2 states=84084 placements=64 good=8 disagree=0
+a=8 i=3 b=8 j=3 states=84084 placements=64 good=8 disagree=0
+a=8 i=3 b=8 j=4 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.559] [A0 B7 ok=0 comps=4 big=0.559] [A2 B3 ok=0 comps=4 big=0.559] [A2 B4 ok=0 comps=4 big=0.559]
+a=8 i=4 b=8 j=1 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=5 big=0.484] [A3 B0 ok=0 comps=5 big=0.484] [A4 B0 ok=0 comps=5 big=0.484] [A7 B0 ok=0 comps=5 big=0.484]
+a=8 i=4 b=8 j=2 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.534] [A3 B1 ok=0 comps=4 big=0.534] [A4 B1 ok=0 comps=4 big=0.534] [A7 B0 ok=0 comps=4 big=0.534]
+a=8 i=4 b=8 j=3 states=84084 placements=64 good=4 disagree=4 [A0 B0 ok=0 comps=4 big=0.559] [A3 B2 ok=0 comps=4 big=0.559] [A4 B2 ok=0 comps=4 big=0.559] [A7 B0 ok=0 comps=4 big=0.559]
+a=8 i=4 b=8 j=4 states=84084 placements=64 good=0 disagree=8 [A0 B0 ok=0 comps=13 big=0.320] [A0 B7 ok=0 comps=13 big=0.320] [A3 B3 ok=0 comps=13 big=0.320] [A3 B4 ok=0 comps=13 big=0.320] [A4 B3 ok=0 comps=13 big=0.320] [A4 B4 ok=0 comps=13 big=0.320] [A7 B0 ok=0 comps=13 big=0.320] [A7 B7 ok=0 comps=13 big=0.320]
+TOTAL placements 11504 good 2342 disagree 1288
