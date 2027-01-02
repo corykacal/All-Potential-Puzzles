@@ -1479,6 +1479,144 @@ theorem shortest_price (hT : K.Tall) (h : ∃ α, Legal K v α w) :
 
 end Classes
 
+section Reduced
+
+variable [DecidableEq C] {K : Rules V C I} {v w x : V} {l : Letter C} {α β : List (Letter C)}
+
+/-- Put one command in front of a word. If the word starts with the reverse command, then
+the two cancel. -/
+def push (l : Letter C) : List (Letter C) → List (Letter C)
+  | [] => [l]
+  | k :: β => if k = opp l then β else l :: k :: β
+
+/-- The free reduction of a word. Neighbours that undo each other are removed until there
+are none left. -/
+def reduce (α : List (Letter C)) : List (Letter C) := α.foldr push []
+
+/-- A word is reduced when no command is followed at once by its reverse. -/
+def Reduced : List (Letter C) → Prop
+  | [] => True
+  | [_] => True
+  | l :: k :: β => k ≠ opp l ∧ Reduced (k :: β)
+
+theorem push_reduced (l : Letter C) (h : Reduced β) : Reduced (push l β) := by
+  cases β with
+  | nil => trivial
+  | cons k β =>
+    by_cases hk : k = opp l
+    · have e : push l (k :: β) = β := if_pos hk
+      rw [e]
+      cases β with
+      | nil => trivial
+      | cons j β => exact h.2
+    · have e : push l (k :: β) = l :: k :: β := if_neg hk
+      rw [e]
+      exact ⟨hk, h⟩
+
+/-- The free reduction is a reduced word. -/
+theorem reduce_reduced (α : List (Letter C)) : Reduced (reduce α) := by
+  induction α with
+  | nil => trivial
+  | cons l α ih => exact push_reduced l ih
+
+/-- A reduced word is its own free reduction. -/
+theorem reduce_of_reduced : ∀ {α : List (Letter C)}, Reduced α → reduce α = α
+  | [], _ => rfl
+  | [_], _ => rfl
+  | l :: k :: β, h => by
+    show push l (reduce (k :: β)) = _
+    rw [reduce_of_reduced h.2]
+    exact if_neg h.1
+
+theorem push_push (l : Letter C) (h : Reduced β) : push l (push (opp l) β) = β := by
+  cases β with
+  | nil => exact if_pos rfl
+  | cons k β =>
+    by_cases hk : k = opp (opp l)
+    · have e : push (opp l) (k :: β) = β := if_pos hk
+      rw [e]
+      rw [opp_opp] at hk
+      subst hk
+      cases β with
+      | nil => rfl
+      | cons j β => exact if_neg h.1
+    · have e : push (opp l) (k :: β) = opp l :: k :: β := if_neg hk
+      rw [e]
+      exact if_pos rfl
+
+/-- Inserting or deleting a cancelling pair does not change the free reduction. -/
+theorem reduce_pair (α β : List (Letter C)) (l : Letter C) :
+    reduce (α ++ l :: opp l :: β) = reduce (α ++ β) := by
+  unfold reduce
+  rw [List.foldr_append, List.foldr_append]
+  exact congrArg (fun z => List.foldr push z α) (push_push l (reduce_reduced β))
+
+theorem push_length (l : Letter C) (β : List (Letter C)) :
+    (push l β).length ≤ β.length + 1 := by
+  cases β with
+  | nil => exact Nat.le_refl _
+  | cons k β =>
+    by_cases hk : k = opp l
+    · have e : push l (k :: β) = β := if_pos hk
+      rw [e]
+      simp only [List.length_cons]
+      omega
+    · have e : push l (k :: β) = l :: k :: β := if_neg hk
+      rw [e]
+      exact Nat.le_refl _
+
+/-- The free reduction is never longer than the word. -/
+theorem reduce_length (α : List (Letter C)) : (reduce α).length ≤ α.length := by
+  induction α with
+  | nil => exact Nat.le_refl _
+  | cons l α ih => exact Nat.le_trans (push_length l _) (Nat.succ_le_succ ih)
+
+theorem push_legal (hs : K.step l v = some x) (h : Legal K x β w) :
+    Legal K v (push l β) w ∧ Same K v (l :: β) (push l β) := by
+  cases β with
+  | nil => exact ⟨.cons hs h, .refl _⟩
+  | cons k β =>
+    by_cases hk : k = opp l
+    · have e : push l (k :: β) = β := if_pos hk
+      rw [e]
+      subst hk
+      cases h with
+      | cons h1 h2 =>
+        cases K.coarse.det h1 (K.undo hs)
+        exact ⟨h2, Deform.pair (X := K.coarse) hs β⟩
+    · have e : push l (k :: β) = l :: k :: β := if_neg hk
+      rw [e]
+      exact ⟨.cons hs h, .refl _⟩
+
+/-- The free reduction of a legal word is legal between the same states, and it is
+equivalent to the word. -/
+theorem reduce_legal (h : Legal K v α w) :
+    Legal K v (reduce α) w ∧ Same K v α (reduce α) := by
+  induction h with
+  | nil => exact ⟨.nil _, .refl _⟩
+  | cons hs _ ih =>
+    obtain ⟨h1, h2⟩ := push_legal hs ih.1
+    exact ⟨h1, (Deform.step (X := K.coarse) hs ih.2).trans h2⟩
+
+/-- (a) and (b) for the free reduction of the decoded word. It is a reduced word, it is
+legal from `v` to `w`, it lies in the class of the fine walk, and if the cells are high
+enough, then it is not longer than the price. -/
+theorem decode_reduced {g : List (Move V C I)} (h : FineWalk K v g w) :
+    Reduced (reduce (decode K g)) ∧ Legal K v (reduce (decode K g)) w ∧
+      FineSame K v g (play K v (reduce (decode K g))) ∧
+      (K.Tall → (reduce (decode K g)).length ≤ K.price g) := by
+  obtain ⟨h1, h2⟩ := reduce_legal (decode_legal h)
+  exact ⟨reduce_reduced _, h1, (decode_same h).trans (play_deform h2),
+    fun hT => Nat.le_trans (reduce_length _) (decode_price hT h)⟩
+
+/-- (c) for the free reduction. The fine walk that plays a legal word decodes to the free
+reduction of the word. -/
+theorem play_reduced (h : Legal K v α w) :
+    reduce (decode K (play K v α)) = reduce α := by
+  rw [(play_exact h).2.2]
+
+end Reduced
+
 /-! ## 6. The controller sees only labels -/
 
 /-- Forget the state at a point of the fine space. -/
@@ -1844,6 +1982,18 @@ theorem step_walk {m : M} (h : T.body.go m p q) :
   | none => rw [T.read_stay h e]; exact .nil _
   | some s => exact .one (T.read_move h e)
 
+/-- Different states have different seats. -/
+theorem seat_inj (h : T.seat (.state v) = T.seat (.state w)) : v = w := by
+  have e := congrArg T.spot h
+  rw [T.seat_spot (.state v), T.seat_spot (.state w)] at e
+  cases e
+  rfl
+
+/-- The controller shows the same at every seat of a state. -/
+theorem seat_label (v : V) : (T.spot (T.seat (.state v))).forget = .state () := by
+  rw [T.seat_spot (.state v)]
+  rfl
+
 /-- A play from one pose to another reads as a fine walk between their points. -/
 theorem reading_walk {γ : List M} (h : Walk T.body.go p γ q) :
     Walk K.fine.go (T.spot p) (T.reading γ) (T.spot q) := by
@@ -1898,6 +2048,16 @@ theorem play_word (hp : T.spot p = .state v) (hq : T.spot q = .state w) {γ : Li
   have h1 := T.reading_walk h
   rw [hp, hq] at h1
   exact ⟨decode_legal h1, decode_same h1, fun hT => decode_price hT h1⟩
+
+/-- (a) and (b) for plays, with the free reduction of the word in place of the word. -/
+theorem play_word_reduced [DecidableEq C] (hp : T.spot p = .state v)
+    (hq : T.spot q = .state w) {γ : List M} (h : Walk T.body.go p γ q) :
+    Reduced (reduce (T.word γ)) ∧ Legal K v (reduce (T.word γ)) w ∧
+      FineSame K v (T.reading γ) (play K v (reduce (T.word γ))) ∧
+      (K.Tall → (reduce (T.word γ)).length ≤ T.price γ) := by
+  have h1 := T.reading_walk h
+  rw [hp, hq] at h1
+  exact decode_reduced h1
 
 /-- (c) for plays. Every legal word from `v` to `w` is played between any two poses over
 `v` and `w`, for a price that is exactly the length of the word. -/
