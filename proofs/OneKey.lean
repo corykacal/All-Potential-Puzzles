@@ -814,6 +814,82 @@ theorem five_plates [DecidableEq V] (same : SamePuzzle OneOrTwo M S) (q : M.Quie
     · rcases hb with rfl | rfl <;> rcases he with rfl | rfl <;> assumption
     · rcases hc with rfl | rfl <;> rcases hd with rfl | rfl <;> assumption
 
+/-! ### Which steps keep the height -/
+
+/-- Three different plates slide along the axis `a`. -/
+def Crowded (M : Machine V) (a : Axis) : Prop :=
+  ∃ i j k, i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ M.axis i = a ∧ M.axis j = a ∧ M.axis k = a
+
+/-- When single parts move, the key never moves along a crowded axis. -/
+theorem level_alone [DecidableEq V] (q : M.Quiet) (ok : ∀ x h, M.Legal x h → OneOrTwo x)
+    (short : ∀ i, M.stroke i = 1 ∨ M.stroke i = -1) {a : Axis} (three : Crowded M a)
+    {x y : V → Bool} {h g : Place} (lx : M.Legal x h) (ly : M.Legal y g) (s : Alone x h y g) :
+    g.along a = h.along a ∧ (g.flat a = h.flat a ∨ Near (h.flat a) (g.flat a)) := by
+  obtain ⟨i, j, k, hij, hik, hjk, ai, aj, ak⟩ := three
+  rcases s with ⟨rfl, b, t, ht, e⟩ | ⟨_, rfl⟩
+  · by_cases hb : b = a
+    · subst hb
+      exact (Machine.no_slide q ok short ht e lx ly hij hik hjk ai aj ak).elim
+    · rw [e]
+      exact ⟨(slide_flat h ht hb).1, Or.inr (slide_flat h ht hb).2⟩
+  · exact ⟨rfl, Or.inl rfl⟩
+
+theorem slide_inj {p : Place} {a b : Axis} {s t : Int} (hs : s ≠ 0)
+    (e : p.slide a s = p.slide b t) : a = b ∧ s = t := by
+  cases a <;> cases b <;> simp only [Place.slide, Place.mk.injEq] at e <;>
+    first
+      | exact ⟨rfl, by omega⟩
+      | exact absurd e.1 (by omega)
+      | exact absurd e.2.1 (by omega)
+      | exact absurd e.2.2 (by omega)
+
+/-- When groups of parts move together, the key still never moves along a crowded axis, as long as
+every chosen plate on that axis has a companion that moves the same way. -/
+theorem level_together [DecidableEq V] (q : M.Quiet) (ok : ∀ x h, M.Legal x h → OneOrTwo x)
+    (short : ∀ i, M.stroke i = 1 ∨ M.stroke i = -1) {a : Axis} (three : Crowded M a)
+    {m : Nat} (p : Fin m → V)
+    (friend : ∀ n, M.axis (p n) = a →
+      ∃ u, u ≠ p n ∧ M.axis u = M.axis (p n) ∧ M.stroke u = M.stroke (p n))
+    {x y : V → Bool} {h g : Place} (lx : M.Legal x h) (ly : M.Legal y g)
+    (s : Together M x h y g) (near : Touch p x y) :
+    g.along a = h.along a ∧ (g.flat a = h.flat a ∨ Near (h.flat a) (g.flat a)) := by
+  obtain ⟨i, j, k, hij, hik, hjk, ai, aj, ak⟩ := three
+  obtain ⟨b, t, ht, e | e, move⟩ := s
+  · rw [e]
+    exact ⟨rfl, Or.inl rfl⟩
+  by_cases hb : b = a
+  · subst hb
+    exfalso
+    rcases near with rfl | ⟨n, hn, rest⟩
+    · exact Machine.no_slide q ok short ht e lx ly hij hik hjk ai aj ak
+    · have mv := (move (p n)).resolve_left hn
+      have nz : M.stroke (p n) ≠ 0 := by have := short (p n); omega
+      cases hx : x (p n) <;> cases hy : y (p n)
+      · exact hn (by rw [hx, hy])
+      · -- The plate goes in and carries the key along.
+        rw [hx, hy] at mv
+        obtain ⟨e1, e2⟩ := slide_inj nz mv
+        obtain ⟨u, hu, au, su⟩ := friend n e1
+        rw [← e1, ← e2] at e
+        exact Machine.no_carry q ok hu au su lx ly e hx hy rest
+      · -- The plate comes out and carries the key along.
+        rw [hx, hy] at mv
+        have back : Place.slide ⟨0, 0, 0⟩ (M.axis (p n)) (M.stroke (p n)) =
+            Place.slide ⟨0, 0, 0⟩ b (-t) := by
+          have mv' : (⟨0, 0, 0⟩ : Place) =
+              (Place.slide ⟨0, 0, 0⟩ (M.axis (p n)) (M.stroke (p n))).slide b t := mv
+          have := slide_slide (Place.slide ⟨0, 0, 0⟩ (M.axis (p n)) (M.stroke (p n))) b t
+          rw [← mv'] at this
+          exact this.symm
+        obtain ⟨e1, e2⟩ := slide_inj nz back
+        obtain ⟨u, hu, au, su⟩ := friend n e1
+        have e' : h = g.slide (M.axis (p n)) (M.stroke (p n)) := by
+          rw [e1, e2, e, slide_slide]
+        exact Machine.no_carry q ok hu au su ly lx e' hy hx fun j hj => (rest j hj).symm
+      · exact hn (by rw [hx, hy])
+  · rw [e]
+    exact ⟨(slide_flat h ht hb).1, Or.inr (slide_flat h ht hb).2⟩
+
 end Trace
 
 end OneKey
