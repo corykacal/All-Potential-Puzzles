@@ -2,8 +2,10 @@ import PlatesOnRods
 import CompactMachine
 
 /-!
-WORK IN PROGRESS. Everything stated below is proved. The theorem about motions in which every part
-goes its own way at its own speed is not written yet.
+WORK IN PROGRESS. Unfinished. Everything stated below is proved. Missing is the last theorem, which
+puts `machine` and `push_joined` into one box. Next step: take the rules for `Code` from
+`every_puzzle` of `CompactMachine.lean` and the box from `rules_box` of `PlatesOnRods.lean`. Then
+treat motions in which every part goes its own way at its own speed.
 
 A hand that pushes several parts at once cannot jump over a position.
 
@@ -152,8 +154,153 @@ theorem push_joined {Z : Puzzle P} (undo : Z.Undoable) {read : (Fin (size P) →
   · exact joined undo names lb lc lc h fun _ u => u
   · exact joined undo names lb lc lb (fun _ u => u) h
 
+/-! ### The plates play the puzzle -/
+
+theorem alone (Z : Puzzle P) (p : P) : Code Z (pair p p) := ⟨p, p, .inl rfl, rfl⟩
+
+theorem read_alone {Z : Puzzle P} {read : (Fin (size P) → Bool) → P} (names : Names Z read)
+    (p : P) : read (pair p p) = p :=
+  (pair_up.mp (names _ (alone Z p))).elim id id
+
+/-- Plate `q` goes down and only plate `p` stays up. -/
+theorem drop (p q : P) : pair p q = pair p p ∨ OneMove (pair p q) (pair p p) := by
+  by_cases e : p = q
+  · subst e
+    exact .inl rfl
+  · refine .inr ⟨plate q, ?_, fun j hj => ?_⟩
+    · rw [pair_up.mpr (.inr rfl)]
+      intro h
+      exact e ((pair_up.mp h).elim Eq.symm Eq.symm)
+    · exact decide_eq_decide.mpr
+        ⟨fun h => .inl (h.elim id id), fun h => .inl (h.resolve_right hj)⟩
+
+/-- From every legal setting one slide or none leads to the plate that the reading names. -/
+theorem rest {Z : Puzzle P} {read : (Fin (size P) → Bool) → P} (names : Names Z read)
+    {x : Fin (size P) → Bool} (cx : Code Z x) :
+    x = pair (read x) (read x) ∨ OneMove x (pair (read x) (read x)) := by
+  have up := names x cx
+  obtain ⟨p, q, _, rfl⟩ := cx
+  rcases pair_up.mp up with e | e
+  · rw [e]
+    exact drop p q
+  · rw [e, pair_comm p q]
+    exact drop q p
+
 end code
+
+section turns
+
+variable {I : Type} {L : (I → Bool) → Prop} {read : (I → Bool) → P} {s t u : I → Bool}
+
+theorem turns_trans {k m j n : Nat} (p : Turns L read s k m t) (q : Turns L read t j n u) :
+    Turns L read s (k + j) (m + n) u := by
+  induction q with
+  | stay _ => exact p
+  | still _ move ok e ih => exact .still ih move ok e
+  | turn _ move ok e ih => exact .turn ih move ok e
+
+theorem move_symm (h : OneMove s t) : OneMove t s :=
+  let ⟨i, ne, same⟩ := h
+  ⟨i, Ne.symm ne, fun j hj => (same j hj).symm⟩
+
+/-- One slide or none that keeps the reading. -/
+theorem hop (ls : L s) (lt : L t) (near : s = t ∨ OneMove s t) (e : read t = read s) :
+    ∃ m, Turns L read s 0 m t := by
+  rcases near with rfl | move
+  · exact ⟨0, .stay ls⟩
+  · exact ⟨1, .still (.stay ls) move lt e⟩
+
+/-- One slide that changes the reading. -/
+theorem skip (ls : L s) (lt : L t) (near : s = t ∨ OneMove s t) (e : read t ≠ read s) :
+    ∃ m, Turns L read s 1 m t := by
+  rcases near with rfl | move
+  · exact absurd rfl e
+  · exact ⟨1, .turn (.stay ls) move lt e⟩
+
+theorem move_order (h : OneMove s t) : Under s t ∨ Under t s := by
+  obtain ⟨i, _, same⟩ := h
+  cases e : t i with
+  | true =>
+    refine .inl fun j hj => ?_
+    by_cases c : j = i
+    · rw [c, e]
+    · rw [same j c, hj]
+  | false =>
+    refine .inr fun j hj => ?_
+    by_cases c : j = i
+    · rw [c, e] at hj
+      exact absurd hj (by decide)
+    · rw [← same j c, hj]
+
+end turns
+
+section machine
+
+variable [Listed P] {Z : Puzzle P} {read : (Fin (size P) → Bool) → P}
+
+/-- A route of `k` moves is played with exactly `k` changes of the reading. -/
+theorem route_turns (names : Names Z read) {s : Fin (size P) → Bool} (ls : Code Z s) {k : Nat}
+    {q : P} (r : Z.Route (read s) k q) :
+    ∀ t, Code Z t → read t = q → ∃ m, Turns (Code Z) read s k m t := by
+  induction r with
+  | stay =>
+    intro t lt e
+    obtain ⟨m, one⟩ := hop (L := Code Z) (read := read) ls (alone Z _) (rest names ls)
+      (read_alone names _)
+    obtain ⟨n, two⟩ := hop (L := Code Z) (read := read) (alone Z _) lt
+      ((rest names lt).imp Eq.symm move_symm) (read_alone names _).symm
+    rw [e] at two
+    exact ⟨_, turns_trans one two⟩
+  | @move k q r _ step ih =>
+    intro t lt e
+    obtain ⟨m, before⟩ := ih (pair q q) (alone Z q) (read_alone names q)
+    have mid : Code Z (pair q r) := ⟨q, r, .inr step, rfl⟩
+    have rise : pair q q = pair q r ∨ OneMove (pair q q) (pair q r) :=
+      (drop q r).imp Eq.symm move_symm
+    have fall : pair q r = pair r r ∨ OneMove (pair q r) (pair r r) := by
+      rw [pair_comm q r]
+      exact drop r q
+    have ne : r ≠ q := fun h => Z.changes q (by rw [h] at step; exact step)
+    have cross : ∃ m, Turns (Code Z) read (pair q q) 1 m (pair r r) := by
+      have eq := read_alone names q
+      have er := read_alone names r
+      rcases pair_up.mp (names _ mid) with c | c
+      · obtain ⟨m, one⟩ := hop (L := Code Z) (read := read) (alone Z q) mid rise (by rw [c, eq])
+        obtain ⟨n, two⟩ := skip (L := Code Z) (read := read) mid (alone Z r) fall
+          (by rw [c, er]; exact ne)
+        exact ⟨_, turns_trans one two⟩
+      · obtain ⟨m, one⟩ := skip (L := Code Z) (read := read) (alone Z q) mid rise
+          (by rw [c, eq]; exact ne)
+        obtain ⟨n, two⟩ := hop (L := Code Z) (read := read) mid (alone Z r) fall (by rw [c, er])
+        exact ⟨_, turns_trans one two⟩
+    obtain ⟨n, cross⟩ := cross
+    obtain ⟨j, last⟩ := hop (L := Code Z) (read := read) (alone Z _) lt
+      ((rest names lt).imp Eq.symm move_symm) (read_alone names _).symm
+    rw [e] at last
+    have whole := turns_trans (turns_trans before cross) last
+    exact ⟨_, whole⟩
+
+/-- **The plates with this code are the puzzle.** Plays with exactly `k` changes of the reading
+match routes of exactly `k` moves. -/
+theorem machine (undo : Z.Undoable) (names : Names Z read) : Machine (Code Z) read Z := by
+  refine ⟨fun p => ⟨pair p p, alone Z p, read_alone names p⟩, fun k s t ls lt => ⟨?_, fun r =>
+    route_turns names ls r t lt rfl⟩⟩
+  rintro ⟨m, p⟩
+  clear lt
+  induction p with
+  | stay _ => exact .stay
+  | still _ _ _ e ih =>
+    rw [e]
+    exact ih
+  | @turn k m t u before move ok e ih =>
+    refine .move ih (Or.resolve_left ?_ (Ne.symm e))
+    rcases move_order move with h | h
+    · exact joined undo names before.finish ok ok h fun _ up => up
+    · exact joined undo names before.finish ok before.finish (fun _ up => up) h
+
+end machine
 
 end NoSkips
 
 #print axioms NoSkips.push_joined
+#print axioms NoSkips.machine

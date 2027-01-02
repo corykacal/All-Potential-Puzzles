@@ -81,6 +81,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 |---|---|
 | Can identical fastest solutions hide different rules? | [Language census](background/behavior.md) · [Independent witnesses](boards/discriminators.md) · [The missing track](observation/diagnosis.md) · [Probing at different scales](background/stretch.md) |
 | Which puzzles deserve more work? | [Scores for 36 puzzles from model judges](puzzles/puzzle_ranking.md) |
+| What are the Chinese rings or Hanoi as a box of plates and hidden rods? | [Ten classic puzzles, rule by rule](puzzles/classic_rod_boxes.md) · [Program](../lab/classic_rod_boxes.py) |
 | Which puzzles are worked out but not built? | [Seventeen that turn, tip, roll or fold](puzzles/puzzle_ideas_turning.md) · [Twelve that slide or lock](puzzles/puzzle_ideas_sliding.md) |
 | Which puzzle ideas were dropped, and what did they teach? | [Dropped ideas and print numbers](puzzles/puzzle_dead_ends.md) |
 | How often must one ring turn back to free several claws? | [At most the number of claws minus two](travel/claw_ring.md) · [Checks](../lab/test_claw_ring.py) |

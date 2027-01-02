@@ -878,6 +878,10 @@ for unit in OneBody PlatesOnRods PlateTurns PlateReverse PlateTilt PlateMargin; 
 done
 ```
 
+A second, separate build of PlateTurns, PlateReverse, PlateTilt and PlateMargin
+with Lean 4.12.0 gave no errors. Each file uses at most the axioms `propext`,
+`Classical.choice` and `Quot.sound`. None uses `sorry` or `native_decide`.
+
 [Exact fixture checks](../../lab/test_plate_turns.py) run with
 `python3 -B lab/test_plate_turns.py -v`. They use rational rotations of
 both signs, check all starting cubes for the two active clauses of the

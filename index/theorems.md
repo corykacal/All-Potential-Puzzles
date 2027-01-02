@@ -108,7 +108,7 @@
 
 ### plates_on_rods
 - status: lean
-- where: proofs/PlatesOnRods.lean `rules_box` `every_box` `circuit_box` `machine_box` `box_iff_undoable` `undoable_of_box` `pushes_play` `steps_route` `box_opens`; research/universal/puzzles.md
+- where: proofs/PlatesOnRods.lean `rules_box` `every_box` `circuit_box` `machine_box` `box_iff_undoable` `undoable_of_box` `pushes_play` `steps_route` `box_opens`; research/universal/puzzles.md; lab/rod_box.py
 - says: Every list of m rules of at most three pieces each on N two-place pieces is a closed box of loose unit-cube solids with one flat plate for each piece and one rod for each rule. It shows exactly the legal positions, and plays with exactly k visible slides match solutions with exactly k moves. Pushing several parts at once gains nothing when plate slides are counted. The walls are one connected piece and so is every part, and the outside measures 8m+N+3 by 3N+2m+3 by N+7 cubes. One level cut through the walls and the plates opens the box. Then every piece lifts straight up past the pieces that are still in place, so the box is filled from above. From a circuit with g gates on n switches the box has 37n+40g+19 parts. A finite puzzle whose moves change many parts at once is such a box under a reading of the plates exactly when every move can be undone. Its length is then the number of changes of the reading by single slides. With `grid_motion`, continuous sliding joins two full arrangements exactly when the puzzle has a solution, also for printed parts a little smaller than their cubes when one gap for each part and one more add up to less than a cube.
 - limits: Parts are whole cubes and never turn, and a rod has room to tilt in its windows. To put the box together every plate is cut in two, and how its halves are joined is not treated. Friction, larger gaps and a way for the hand to reach the plates are not treated. Hidden slides are not counted and loops are not treated. That the hidden settings have to be joined and shared is known (`solution_graphs` in known.md).
 - for: M
@@ -116,9 +116,9 @@
 
 ### no_skips
 - status: lean
-- where: proofs/NoSkips.lean `push_joined`
-- says: Take a finite puzzle whose moves can be undone and give every position its own plate. One plate is up in a position, and the two plates of its ends are up in the middle of a move. In a box of plates and rods with these legal settings a push of any number of parts in one direction changes the shown position by at most one move.
-- limits: Work in progress. The box itself, the match of plays and routes of every length, and motions in which every part goes its own way are not written yet.
+- where: proofs/NoSkips.lean `push_joined` `machine`
+- says: Take a finite puzzle whose moves can be undone and give every position its own plate. One plate is up in a position, and the two plates of its ends are up in the middle of a move. Plays of the plates with exactly k changes of the shown position match routes of exactly k moves. In a box of plates and rods with these legal settings a push of any number of parts in one direction changes the shown position by at most one move.
+- limits: Unfinished. The last theorem that puts both statements into one box is missing, and so are motions in which every part goes its own way.
 - for: M
 - needs: plates_on_rods compact_lean
 
