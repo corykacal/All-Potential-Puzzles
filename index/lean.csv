@@ -47,6 +47,7 @@ FilteredDiagram,to_level trimmed_projection,Filtered diagrams of preorders keep 
 FiveSurvival,every_length first_failure,For a projected five-coordinate distribution the stated estimates certify the first missed horizon and survive convex mixtures,Survival,limit
 FlatLattice,embedding_bound rank_embedding_iff,Fewest binary coordinates into which a label lattice embeds,FlatOrders,C
 FlatOrders,short_upgrade same_rows,Binary orders forced once the first coordinates are known,,C
+FlatRules,floor_cases,"Unfinished: every list of rules on two-place pieces as a flat tray of loose tiles in one layer, with one visible tile for each piece; so far the tiles, their rooms, the free floor and the contact conditions",PlatesOnRods,M
 FoldBound,physical_reset physical_change,Arithmetic of the swapped blocks in two-opening undecidability,,limit
 ForkBound,commutes simplicial one_more,One extra budget axis suffices when roots below each stage form an interval,,C
 ForkGap,no_two_axes three_exact,The marked subdivided fork needs exactly three axes,,C
