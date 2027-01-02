@@ -4,7 +4,7 @@
 
 ## Design and print
 
-1. Choose a family. Ferry offers three physical versions. Where available, choose a difficulty, then use **New challenge** or **New puzzle** to change the seed. Small catalogs can repeat designs. Toggles has a rule selector instead.
+1. Choose a puzzle. **Relay** opens by default. Where available, choose a difficulty, then use **New challenge** or **New puzzle** to change the seed. Small catalogs can repeat designs.
 2. **Expert** difficulty selects a demanding preset. **Expert controls** exposes the seed and generation settings. Choose difficulty first because changing it reloads the preset. **3D print settings** adjusts size and clearances. **Auto** tries Medium on a 220 × 220 mm bed, then Small if needed. Check the actual plate dimensions.
 3. Compare **Start state** and **Win state**. Drag to rotate and scroll or pinch to zoom. Press **Play** under **How to solve**. Press **Next** during a move to finish it immediately. Rapid clicks advance one step each. **Previous** works in reverse.
 4. Inspect **Print plate**. Download the plate or individual parts as STL or 3MF. The 3MF preserves named objects. Slice at 100% in millimeters. Check bed size, supports, gaps and first layers. Physical fit remains untested.
@@ -13,15 +13,17 @@
 
 ## Choose a challenge
 
+Ferry, Breakwater, Crossgrain, Toggles, Blackout, Loop and Quilt are no longer offered on the website, because [judges found their goals unclear or not worth chasing](finding_good_puzzles.md#why-the-weak-ones-failed). Their engines and tests stay, and saved recipes and full puzzle links still open them. The links below use such a link.
+
 | Family | Play and settings |
 | --- | --- |
-| [Ferry](../research/puzzles/ferry.md) | **Corner gap** opens by default. Move the empty square from the single notch to the opposite corner at the three notches. Choose 4–7 cells per side and 6–26 tiles, subject to fit. In **Grips**, lift the smooth key and slide the ribbed pieces. **Key lid** checks the tall key’s new berth with a lid. Both key versions offer three 5 × 5 kits or generated boards with 4–7 cells per side and 4–11 sliders plus the key. |
+| [Ferry](../research/puzzles/ferry.md) | **Corner gap** is the first version. Move the empty square from the single notch to the opposite corner at the three notches. Choose 4–7 cells per side and 6–26 tiles, subject to fit. In **Grips**, lift the smooth key and slide the ribbed pieces. **Key lid** checks the tall key’s new berth with a lid. Both key versions offer three 5 × 5 kits or generated boards with 4–7 cells per side and 4–11 sliders plus the key. |
 | [Sliders](../systems.py) | Align the raised grip with the single tactile V-notches on top and left. Slide one bar one square lengthwise per move. Bring the grip bar to the three right-hand notches. Choose 4–9 cells per side and 3–26 bars of length 2–4. |
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start on the single dot with 1 up. Tip across the bridges. Finish on six dots with 6 up. Any side can face you. Choose an even minimum from 8 to 32 rolls. |
 | [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Put a puck on each circle. Lower one edge at a time until every puck stops. Cover all four flags at once. Choose 4–18 tilts and filter the number of shortest routes. |
-| [Loop](https://corykacal.github.io/All-Potential-Puzzles/#loop) | Start on six dots. Turn one handle a quarter turn. Keep the track in one loop after every turn. Finish with two handles at flags and four at dots. |
-| [Quilt](https://corykacal.github.io/All-Potential-Puzzles/#quilt) | Flip whole rows or columns to match the notches on the goal sheet. Use **Try it** to see the two kinds of flips. All tiles are identical. |
-| [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#blackout) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
+| [Loop](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22loop%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Start on six dots. Turn one handle a quarter turn. Keep the track in one loop after every turn. Finish with two handles at flags and four at dots. |
+| [Quilt](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22quilt%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip whole rows or columns to match the notches on the goal sheet. Use **Try it** to see the two kinds of flips. All tiles are identical. |
+| [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22blackout%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
 | [Breakwater](../docs/breakwater.js) | Match every domino and the raised dot to the goal diagram. Turn two parallel dominoes a quarter turn in a 2 × 2 square. **Fixed dot** keeps the dot in the center and requires an open path after each turn. Under **Protected**, avoid edges that were open before the turn. **[Moving dot](dot.md)** allows swapping the dot tile with a domino and drops the open-path rule. |
 | [Dials](../research/tracks/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. Difficulty counts the fewest disc turns, one spoke at a time. The [walkthrough](../research/gates/convex_words.md#a-network-of-sliding-passages) first minimizes pin crossings. Among equally short routes it picks the fewest disc turns, then the least total rotation. A longer route can still take fewer turns. Choose 2–6 discs, 5–13 intervals and 1–5 turn pairs per disc. **Research 57** fixes the reference tracks. |
 | [Interlocks](../research/puzzles/false_twin.md) | Join groups with straight axial slides. **False Twin** uses four identical pieces in a 4 × 4 × 2 block. Its second locked packing is specific to that design. **Change pieces** opens **Custom box** with 2–12 pieces of potentially different shapes, width and depth of 4–10 cells and height of 2–8. |
@@ -104,7 +106,7 @@ The [digital drop test](../test_tilt_drop.js) recovers the starts and goals from
 
 ## How Loop makes you borrow turns
 
-[Open Loop](https://corykacal.github.io/All-Potential-Puzzles/#loop) and choose **Try it**. Tap a handle. If the turn splits the track in two, it turns back. On a printed board, trace one continuous line from any point. Go straight across each bridge. If you get back to the start without covering every track, undo the turn. A wrong turn costs nothing once undone.
+[Open Loop](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22loop%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) and choose **Try it**. Tap a handle. If the turn splits the track in two, it turns back. On a printed board, trace one continuous line from any point. Go straight across each bridge. If you get back to the start without covering every track, undo the turn. A wrong turn costs nothing once undone.
 
 Start with all six handles pointing to dots. The two flagged handles must change direction. All four others must finish on their dots. Turning either flag first breaks the loop. Try another handle, then see whether a flag can turn. **Hint** uses your current position. **How to solve** starts from the printed setup.
 
@@ -114,7 +116,7 @@ On Expert seed 42 with one overpass, both flags need all four helpers. The faste
 
 ## How Quilt turns a single tile
 
-[Open Quilt](https://corykacal.github.io/All-Potential-Puzzles/#quilt). Put the tray notch at the top and start every tile with its notch on the upper edge toward the left. Choose **Try it**. The gold squares in the goal need their notches on the bottom edge toward the right.
+[Open Quilt](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22quilt%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D). Put the tray notch at the top and start every tile with its notch on the upper edge toward the left. Choose **Try it**. The gold squares in the goal need their notches on the bottom edge toward the right.
 
 1. Sweep **Row 1**. Flip each tile in the top row top to bottom, keeping it in its own square.
 2. Sweep **Column 1**. Pinch the bottom-left and top-right corners of each tile in that column and flip it over the diagonal between your fingers.

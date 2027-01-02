@@ -419,7 +419,7 @@ footer .source{font-size:14px}
   .head .tools>*{flex:1;width:auto}
   .picker .bar{display:none}
   .bar{font-size:16px}
-  #families{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px}
+  #families{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px}
   #families strong{font-size:12px;letter-spacing:-.02em}
   #stats{grid-template-columns:1fr 1fr}
   #views{flex:1 0 100%}
@@ -445,7 +445,6 @@ footer .source{font-size:14px}
   #turnPanel button{flex:1}
 }
 @media(max-width:350px){
-  #families{grid-template-columns:repeat(4,minmax(0,1fr))}
   #fields,#printFields{grid-template-columns:minmax(0,1fr)}
   #walkControls{gap:6px}
   #walkControls>button{padding-inline:6px}

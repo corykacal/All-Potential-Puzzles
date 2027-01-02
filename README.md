@@ -28,18 +28,12 @@ The puzzle on the cover is [Relay](https://corykacal.github.io/All-Potential-Puz
 Each picture is rendered from the puzzle's own 3D parts. Click one to open it.
 
 <p align="center">
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#corners"><img width="256" src="art/puzzles/corners.png" alt="Ferry. Move the gap."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#relay"><img width="256" src="art/puzzles/relay.png" alt="Relay. Free the ring."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#sliders"><img width="256" src="art/puzzles/sliders.png" alt="Sliders. Clear a lane."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#dials"><img width="256" src="art/puzzles/dials.png" alt="Dials. Synchronized tracks."></a>
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#breakwater"><img width="256" src="art/puzzles/posts.png" alt="Breakwater. Match the pattern."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10"><img width="256" src="art/puzzles/blocks.png" alt="Interlocks. Pack solid blocks."></a>
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#comb"><img width="256" src="art/puzzles/comb.png" alt="Crossgrain. Turn all nine tiles."></a>
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#toggles"><img width="256" src="art/puzzles/toggles.png" alt="Toggles. Turn all six pegs away."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#roll"><img width="256" src="art/puzzles/roll.png" alt="Roll. One up to six up."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#tilt"><img width="256" src="art/puzzles/tilt.png" alt="Tilt. Cover four flags."></a>
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#blackout"><img width="256" src="art/puzzles/blackout.png" alt="Blackout. Block the light."></a>
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#loop"><img width="256" src="art/puzzles/loop.png" alt="Loop. Keep one loop."></a>
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#quilt"><img width="256" src="art/puzzles/quilt.png" alt="Quilt. Match the notches."></a>
 </p>
 
 Every puzzle has a question behind it. Follow the link to see what we found.
@@ -47,18 +41,11 @@ Every puzzle has a question behind it. Follow the link to see what we found.
 | Puzzle | Your goal | The question behind it | Engine |
 | --- | --- | --- | --- |
 | **Relay** | Free the ring from the frame. | [Which gaps can't the ring avoid?](research/puzzles/wire_projection.md) | [relay.js](docs/relay.js) |
-| **Ferry** | Slide the tiles until the gap reaches the opposite corner. | [Which packings leave room to move?](research/puzzles/ferry.md) | [corners.js](docs/corners.js) |
 | **Sliders** | Slide the bars to bring the grip across the tray. | [What's the fewest slides that can free a bar?](systems.py) | [sliders.js](docs/sliders.js) |
 | **Dials** | Turn the discs and guide one pin out through all of them. | [Can turning discs follow the same rules as a straight track?](research/tracks/dial_transfer.md) | [dials.js](docs/dials.js) |
-| **Breakwater** | Turn pairs of dominoes to match the picture. | [Which posts still hold a puck after one breaks?](research/puzzles/breakwater.md) | [breakwater.js](docs/breakwater.js) |
 | **Interlocks** | Slide pieces together into a solid block. | [Can the pieces fit, yet never come apart?](research/puzzles/false_twin.md) | [blocks.js](docs/blocks.js) |
-| **Crossgrain** | Turn over all nine tiles with at most four off the tray. | [Why are three not enough?](research/puzzles/comb_puzzle.md) | [comb.js](docs/comb.js) |
-| **Toggles** | Turn six pegs away from you in six turns. | [What happens when only the rule changes?](guides/workshop_concepts.md) | [toggles.js](docs/toggles.js) |
 | **Roll** | Roll a die from 1 up to 6 up. | [How does each roll limit the next?](research/puzzles/rolling_mission.md) | [roll.js](docs/roll.js) |
 | **Tilt** | Tilt the tray until four pucks cover four flags at once. | [What does it cost to land every piece together?](research/travel/three_clocks.md) | [tilt.js](docs/tilt.js) |
-| **Blackout** | Stack the plates so no light gets through. | [When do holes line up?](research/observation/mirror_budget.md) | [blackout.js](docs/blackout.js) |
-| **Loop** | Turn two handles to the flags and keep the track in one loop. | [Which extra turns must you borrow?](research/puzzles/weave_puzzle.md) | [loop.js](docs/loop.js) |
-| **Quilt** | Flip whole rows and columns to match the notches. | [Can you turn one tile without touching it alone?](research/puzzles/hand_probe.md) | [quilt.js](docs/quilt.js) |
 
 ## Print one
 

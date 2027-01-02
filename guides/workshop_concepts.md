@@ -51,7 +51,7 @@ Restricted permits a mixed position only with one peg on in each row. A six-turn
 
 ### Try a different pair
 
-In [Toggles](https://corykacal.github.io/All-Potential-Puzzles/#toggles), choose **Restricted → How to solve → Try all 9 peg pairs**. Pick a pair to see the board after turn three, or pick a turn order and press **Play from start**. Look for the same two inward pegs on your tray.
+In [Toggles](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22toggles%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D), choose **Restricted → How to solve → Try all 9 peg pairs**. Pick a pair to see the board after turn three, or pick a turn order and press **Play from start**. Look for the same two inward pegs on your tray.
 
 For example, choose **A1 + B2**. Turn A2 and A3 outward in either order, then B2 inward. Only A1 and B2 point inward. Turn A1 outward, then B1 and B3 inward in either order.
 

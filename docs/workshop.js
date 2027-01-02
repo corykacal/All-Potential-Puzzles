@@ -8,7 +8,9 @@
   const tiltPlay=new TiltPlay(player);
   const turnPlay=new TurnPlay(player,viewer);
   const quiltPlay=new QuiltPlay(player);
-  let family="ferry", form="corners", level=1, size=1, autoSize=true, expert=false, view="start", result;
+  // Kept for old recipes and shared links, but not offered in the list. Delete an id to bring it back.
+  const retired=new Set(["ferry","breakwater","comb","toggles","blackout","loop","quilt"]);
+  let family="relay", form, level=1, size=1, autoSize=true, expert=false, view="start", result;
   let legacy=false;
   const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
   const versionName=id=>({freight:"grips",harbor:"posts",canopy:"posts",lid:"posts",switches:"posts",crossgrain:"comb"}[id]||id);
@@ -24,7 +26,9 @@
     if (family==="quilt") { viewer.yaw=0;viewer.pitch=1.32;viewer.factor=1.18; }
   }
   const subtitle=id=>id==="ferry"?"Move the gap":engines[id].subtitle;
-  for (const [id,e] of Object.entries(engines)) {
+  const offered=["relay",...Object.keys(engines).filter(id=>id!=="relay" && !retired.has(id))];
+  for (const id of offered) {
+    const e=engines[id];
     const b=document.createElement("button");
     b.dataset.val=id; b.dataset.icon=Object.keys(PuzzleForms.forms[id]||{})[0]||id;
     b.innerHTML='<div><strong>'+e.title+'</strong><span>'+subtitle(id)+'</span></div>';
@@ -124,7 +128,8 @@
     const engine=currentEngine();
     if (family==="breakwater") values={...values,mode:dotMode};
     showDesignChoices();
-    $("families").querySelector('[data-val="'+family+'"]').dataset.icon=form||family;
+    const listed=$("families").querySelector('[data-val="'+family+'"]');
+    if (listed) listed.dataset.icon=form||family;
     if (physical()) {
       if ($("versions").dataset.family!==family) {
         $("versions").dataset.family=family;
@@ -161,7 +166,9 @@
   // Bring the chosen puzzle into the list's window without moving the page.
   function showChosen() {
     const list=$("families"), box=list.getBoundingClientRect();
-    const chosen=list.querySelector('[data-val="'+family+'"]').getBoundingClientRect();
+    const button=list.querySelector('[data-val="'+family+'"]');
+    if (!button) return;
+    const chosen=button.getBoundingClientRect();
     if (chosen.top<box.top+8) list.scrollTop-=box.top+8-chosen.top;
     else if (chosen.bottom>box.bottom-8) list.scrollTop+=chosen.bottom-box.bottom+8;
   }
@@ -173,6 +180,7 @@
   }
   // Keep the address on the chosen puzzle, so a reload or bookmark returns to it.
   function address(name) {
+    if (retired.has(family)) return;
     try { history.replaceState(null,"","#"+name); } catch {}
   }
   function refresh() {
@@ -642,6 +650,13 @@
       const name=versionName(location.hash.slice(1));
       const id=Object.keys(PuzzleForms.forms).find(key=>Object.hasOwn(PuzzleForms.forms[key],name))||
         (name==="interlocks-expert" || name==="interlocks-10"?"blocks":name);
+      if (retired.has(id)) {
+        toast(engines[id].title+" is no longer in the Workshop. Here is Relay instead.");
+        family="relay"; form=undefined; legacy=false; level=1; size=1; autoSize=true; view="start"; expert=false;
+        $("seed").value=42; $("labelChoice").value="name";
+        resetView(); address("relay"); preset();
+        return;
+      }
       if (Object.hasOwn(engines,id)) {
         legacy=false;
         family=id; toggleRule="Restricted";dotMode="Moving dot";level=name.startsWith("interlocks-")?3:1; size=1; autoSize=true; view="start"; expert=false;
