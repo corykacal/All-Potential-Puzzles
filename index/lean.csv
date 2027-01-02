@@ -17,6 +17,7 @@ BranchedTracks,straight_bars straight_bars_play replace_part,"Every machine of p
 BranchSlots,equal_budget four_readings works_iff,Which slot capacities let readings survive branching (majorization criterion and sharp width),,O
 Budgets,five indivisible,Which pairs of budgets reach a state when two resources are spent; weights do not recover the frontier,,cost
 BypassBoard,price,The Bypass boards cost exactly min(3(k+1) and H+2k) for every H at least three,CornerSlope CornerBlock LatticeBoard PlanarBoard,B
+CamShaft,Stand.next,"Unfinished: with pushes of two or more cells, plates in closed rings around one loose shaft with cams; the cams let the shaft stand only in rows and columns of allowed positions, and no step of any group of parts breaks the rules; that every allowed move can be played, the solids and the way of the shaft into the rings are not proved in this file yet",UniversalBox,M A
 CentralPairs,transport transported_readout,Central probes that read a word exactly with two conjugate involutions,GraphReadout ShiftReadout,word
 ChainGrid,eventual eventual_linear,Subsequence grid cost of blind followers becomes linear in the omission budget,,B
 CircuitBox,circuit_box one_small_box undoable_simple stickers_simple sticker_box cube_box universal,One box set once by switches plays every undoable puzzle whose moves a circuit of g gates can check on pictures of n bits; at most N^2 switches and 9N^2 pieces and 21N^2 rules for N=2n+g+1; a box of 783481 pieces covers sticker puzzles of the size of the Rubik's Cube,UniversalPuzzle,M A
