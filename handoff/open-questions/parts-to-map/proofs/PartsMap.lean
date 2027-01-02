@@ -1,6 +1,82 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import Lean
 
+/-!
+# The map of a puzzle is exact
+
+A puzzle is a set of solid parts. The parts can move continuously, many at once and in any
+direction. This file proves when a finite map answers the question "can this position be reached from
+that one?" without any sampling and without missing a narrow gap.
+
+The map. For every pair of parts (or of pieces of parts) the legal positions are cut into finitely
+many closed convex cells. A label picks one cell for every pair. Its room is the set of positions
+that lie in all the picked cells. The legal space is the union of the rooms.
+
+What is proved:
+
+* `chain_of_time` and `chain_of_motion`: if finitely many closed rooms cover the legal space, every
+  continuous legal motion gives a chain of rooms in which neighbours share a legal position. The first
+  form needs only a time that cannot be split into two closed parts. `unit_unsplit` proves that the
+  real interval from 0 to 1 is such a time.
+* `joined_iff_chain`: if the rooms are also convex, a legal motion exists exactly when a chain exists.
+  The motion follows one straight segment in each room.
+* `single_flips`: if two rooms share a position, changing one pair at a time leads from one label to
+  the other, and all rooms on the way hold that position.
+* `search_exact`: a search that changes one pair at a time finds exactly the positions that can be
+  reached. `search_finishes`: the search stops.
+* `outer_blocks`, `inner_solves` and `sandwich`: if the map is only known to contain the legal space,
+  a finished list of rooms without the goal still proves that the goal cannot be reached. If the map is
+  only known to lie inside the legal space, a chain in it is still a real motion.
+* `trust_region` and `trust_blocks`: the outer map may even be known only for small tilts. If every
+  room that the search finds keeps the tilt strictly below the limit, no real motion ever reaches the
+  limit.
+* `union_apart`, `brick_apart` and `solids_apart`: two solids made of closed pieces overlap exactly
+  when two of their pieces do. Two boxes are apart exactly when on some axis one ends before the other
+  begins. `solids_outer`, `solids_inner` and `plane_apart` are the matching tools for pieces of any
+  shape that may also tilt.
+* `legal_iff_map`: for parts made of boxes that slide, the legal space is exactly the union of the
+  rooms of finitely many systems of difference constraints.
+* `box_puzzle_decided`: for such puzzles with whole sizes, a program that is written in this file
+  answers exactly whether a continuous motion leads from the start to the goal.
+* `joined_more`, `joined_same`, `critical_gap` and `box_critical_gap`: when the gap grows, ways only
+  open. This happens at finitely many gaps, and each of them comes from a cycle of constraints
+  (`steps_are_cycles`). So there is an exact smallest gap. `worn_down` says when moving the faces of
+  the boxes is the same as wearing down the whole part.
+* `Real`: the real numbers are constructed here from whole numbers, with products and least upper
+  bounds. So none of this is about an empty case. `narrow_stays` and `square_trades` are two small
+  puzzles that the program decides inside Lean.
+
+How the proof works. A continuous path lies in a closed room during a closed set of times. Take all
+rooms that a chain from the start can reach, and all other rooms. If the path met both kinds, the
+interval would be covered by two closed sets, so they would have a common time, and at that time a
+room of one kind and a room of the other kind share a position. That contradicts the choice. The
+trust region uses one more closed set: the times at which the tilt is at least the limit.
+
+A system of difference constraints is solved by removing one coordinate after the other. Two
+constraints that meet at the removed coordinate are added. What remains in the end are numbers, one
+for each cycle that appeared, and the system has a solution exactly when all of them pass.
+
+A warning for programs. A flip of one pair has to be tested on the common part of the two rooms. Two
+rooms can both be nonempty and differ in one pair without touching each other.
+
+What is not covered. Cells for tilted or turned parts have to be supplied from outside, with a reason
+why they contain the legal space or lie in it. Only positions in one system of coordinates are
+treated, so large turns need several maps that are glued. The program for boxes is correct but slow.
+It is a reference, not a tool for large puzzles. The goal is a system of difference constraints, and
+"out of the box" has to be stated as such a system.
+
+Earlier work. That the free positions form finitely many cells and that motion is a walk in the graph
+of cells goes back to Schwartz and Sharir, "On the piano movers' problem II" (1983),
+https://www.math.tau.ac.il/~michas/ss2.pdf. The nearest formal proof that was found is Bertot and
+Portet, "Formally Verifying a Vertical Cell Decomposition Algorithm" (2025),
+https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITP.2025.24. It treats a point among
+segments in the plane and proves that the cells are safe. It names the covering of the space as not
+yet proved. Here the covering and both directions for motions are proved.
+
+The ordered ring `Num` with its tactics `ring` and `lin` is copied from `OneBodyLoops.lean`. The form
+of the statement about continuous motion follows `GridMotion.lean`, and `greatest` is copied from it.
+Core Lean 4.12.0, no Mathlib. Check with: lean proofs/PartsMap.lean
+-/
 
 set_option linter.unusedVariables false
 
@@ -1740,4 +1816,2128 @@ theorem trust_blocks [RealField R] [Listed Q] {cells : Q → List C} {cell : Q �
 
 end
 
+/-! ## Cells given by linear inequalities -/
+
+section
+variable {R : Type} [Fld R] {K : Type}
+
+/-- The sum of `c * x k` over a list of pairs `(k, c)`. -/
+def weigh : List (K × R) → (K → R) → R
+  | [], _ => 0
+  | (k, c) :: l, x => c * x k + weigh l x
+
+/-- A linear inequality: the weighted sum of some coordinates is at most `bound`. Seen in space this
+is a half-space. -/
+structure Half (K R : Type) where
+  weights : List (K × R)
+  bound : R
+
+def Half.Holds (h : Half K R) (x : K → R) : Prop := weigh h.weights x ≤ h.bound
+
+/-- A convex piece or cell given by finitely many half-spaces. -/
+def Poly (hs : List (Half K R)) (x : K → R) : Prop := ∀ h, h ∈ hs → h.Holds x
+
+theorem continuous_weigh : ∀ l : List (K × R), ContinuousSize (weigh l)
+  | [] => fun _ e he => ⟨1, one_pos, fun _ _ => .refl he _⟩
+  | (k, c) :: l => fun x e he => by
+    obtain ⟨d, hd, g⟩ := scale_near c (half_pos he)
+    obtain ⟨d', hd', g'⟩ := continuous_weigh l x (half e) (half_pos he)
+    obtain ⟨m, hm, a, b⟩ := both_pos hd hd'
+    have h2 := two_half e
+    refine ⟨m, hm, fun y n => ?_⟩
+    obtain ⟨u, v⟩ := g _ _ ((n k).mono a)
+    obtain ⟨u', v'⟩ := g' y (n.mono b)
+    exact ⟨by show c * x k + weigh l x < c * y k + weigh l y + e; lin,
+      by show c * y k + weigh l y < c * x k + weigh l x + e; lin⟩
+
+theorem weigh_mix (a b : R) (x y : K → R) : ∀ l : List (K × R),
+    weigh l (fun k => a * x k + b * y k) = a * weigh l x + b * weigh l y
+  | [] => by show (0 : R) = a * 0 + b * 0; ring
+  | (k, c) :: l => by
+    show c * (a * x k + b * y k) + weigh l (fun k => a * x k + b * y k) =
+      a * (c * x k + weigh l x) + b * (c * y k + weigh l y)
+    rw [weigh_mix a b x y l]
+    ring
+
+theorem closed_below {s : (K → R) → R} (cont : ContinuousSize s) (W : R) :
+    Closed fun x => s x ≤ W := fun x h => by
+  have h := not_le h
+  obtain ⟨d, hd, g⟩ := cont x (s x - W) (pos_sub h)
+  refine ⟨d, hd, fun y c k => ?_⟩
+  have := (g y c).1
+  lin
+
+theorem Closed.of_list {I : Type} {C : I → (K → R) → Prop} (l : List I)
+    (h : ∀ i, i ∈ l → Closed (C i)) : Closed fun x => ∀ i, i ∈ l → C i x := fun x n => by
+  obtain ⟨i, hi⟩ := Classical.not_forall.1 n
+  obtain ⟨m, hi⟩ := Classical.not_forall.1 hi
+  obtain ⟨e, he, g⟩ := h i m x hi
+  exact ⟨e, he, fun y c k => g y c (k i m)⟩
+
+/-- **Every cell given by finitely many linear inequalities is closed and convex.** -/
+theorem poly_closed (hs : List (Half K R)) : Closed (Poly hs) :=
+  .of_list hs fun h _ => closed_below (continuous_weigh h.weights) h.bound
+
+theorem poly_convex (hs : List (Half K R)) : Convex (Poly hs) := by
+  intro x y hx hy a b ha hb e h m
+  show weigh h.weights _ ≤ h.bound
+  rw [weigh_mix]
+  have u := mul_le_left ha (hx h m)
+  have v := mul_le_left hb (hy h m)
+  have w := mulEQ e h.bound
+  lin
+
+/-! ## Solids
+
+A part is a union of finitely many closed pieces in space. Two parts may touch but not overlap:
+the interiors of the two whole unions have no common point. -/
+
+/-- The union of some pieces. -/
+def Union {I : Type} (piece : I → (K → R) → Prop) (l : List I) (z : K → R) : Prop :=
+  ∃ i, i ∈ l ∧ piece i z
+
+/-- The interiors of two solids have no common point. Faces may touch. -/
+def Apart (B C : (K → R) → Prop) : Prop := ¬ ∃ z, Interior B z ∧ Interior C z
+
+/-- A point close to `x` has room around it that is also close to `x`. -/
+theorem Close.room [Listed K] {e : R} {x y : K → R} (h : Close e x y) :
+    ∃ d : R, 0 < d ∧ ∀ z, Close d y z → Close e x z := by
+  obtain ⟨d, hd, g⟩ := all_small (Q := fun k d => ∀ z : R, Near d (y k) z → Near e (x k) z)
+    (Listed.all : List K) (fun _ _ _ q de z n => q z (n.mono de)) fun k _ => by
+      obtain ⟨u, v⟩ := h k
+      obtain ⟨d, hd, a, b⟩ := both_pos (a := y k + e - x k) (b := x k + e - y k) (by lin) (by lin)
+      exact ⟨d, hd, fun z ⟨p, q⟩ => ⟨by lin, by lin⟩⟩
+  exact ⟨d, hd, fun z n k => g k (Listed.mem k) (z k) (n k)⟩
+
+/-- If finitely many closed pieces fill a neighbourhood together, one of them fills a smaller
+neighbourhood inside it. -/
+theorem one_is_thick [Listed K] {I : Type} {piece : I → (K → R) → Prop} : ∀ (l : List I),
+    (∀ i, i ∈ l → Closed (piece i)) → ∀ (x : K → R) (e : R), 0 < e →
+    (∀ y, Close e x y → Union piece l y) →
+    ∃ i, i ∈ l ∧ ∃ (y : K → R) (d : R), 0 < d ∧ ∀ z, Close d y z → Close e x z ∧ piece i z
+  | [], _, x, e, he, fill => let ⟨_, m, _⟩ := fill x (.refl he x); nomatch m
+  | i :: l, closed, x, e, he, fill => by
+    by_cases c : ∀ y, Close e x y → piece i y
+    · exact ⟨i, List.mem_cons_self _ _, x, e, he, fun z n => ⟨n, c z n⟩⟩
+    · obtain ⟨y, c⟩ := Classical.not_forall.1 c
+      obtain ⟨n, c⟩ := Classical.not_forall.1 c
+      obtain ⟨d, hd, g⟩ := closed i (List.mem_cons_self _ _) y c
+      obtain ⟨d', hd', g'⟩ := n.room
+      obtain ⟨m, hm, a, b⟩ := both_pos hd hd'
+      obtain ⟨j, hj, z, r, hr, h⟩ := one_is_thick l (fun j k => closed j (List.mem_cons_of_mem _ k))
+        y m hm fun z k => by
+          obtain ⟨j, hj, p⟩ := fill z (g' z (k.mono b))
+          exact (List.mem_cons.1 hj).elim (fun q => absurd (q ▸ p) (g z (k.mono a))) fun hj => ⟨j, hj, p⟩
+      exact ⟨j, List.mem_cons_of_mem _ hj, z, r, hr, fun w k => ⟨g' w ((h w k).1.mono b), (h w k).2⟩⟩
+
+/-- **Two parts overlap exactly when two of their pieces do.** The interior of a union can be larger
+than the union of the interiors, for example where two pieces share a face. This makes no difference
+here. Pieces only have to be closed, so this holds for pieces given by half-spaces. -/
+theorem union_apart [Listed K] {I J : Type} {piece : I → (K → R) → Prop} {piece' : J → (K → R) → Prop}
+    {l : List I} {m : List J} (closed : ∀ i, i ∈ l → Closed (piece i))
+    (closed' : ∀ j, j ∈ m → Closed (piece' j)) :
+    Apart (Union piece l) (Union piece' m) ↔
+      ∀ i, i ∈ l → ∀ j, j ∈ m → Apart (piece i) (piece' j) := by
+  constructor
+  · exact fun h i hi j hj ⟨z, a, b⟩ =>
+      h ⟨z, a.mono fun x p => ⟨i, hi, p⟩, b.mono fun x p => ⟨j, hj, p⟩⟩
+  · rintro h ⟨z, a, b⟩
+    obtain ⟨d, hd, g⟩ := a
+    obtain ⟨d', hd', g'⟩ := b
+    obtain ⟨e, he, p, q⟩ := both_pos hd hd'
+    obtain ⟨i, hi, y, r, hr, k⟩ := one_is_thick l closed z e he fun x n => g x (n.mono p)
+    obtain ⟨j, hj, w, s, hs, k'⟩ := one_is_thick m closed' y r hr
+      fun x n => g' x ((k x n).1.mono q)
+    exact h i hi j hj ⟨w, ⟨s, hs, fun x n => (k x (k' x n).1).2⟩, ⟨s, hs, fun x n => (k' x n).2⟩⟩
+
+/-- A box with faces parallel to the axes. -/
+def Brick (lo hi : K → R) (z : K → R) : Prop := ∀ a, lo a ≤ z a ∧ z a ≤ hi a
+
+theorem brick_inside {lo hi z : K → R} (h : Interior (Brick lo hi) z) (a : K) :
+    lo a < z a ∧ z a < hi a := by
+  obtain ⟨e, he, g⟩ := h
+  have h2 := two_half e
+  have hp := half_pos he
+  have u := (g (fun k => z k + half e) fun k => ⟨by lin, by lin⟩ : Brick lo hi _) a
+  have v := (g (fun k => z k - half e) fun k => ⟨by lin, by lin⟩ : Brick lo hi _) a
+  obtain ⟨_, u⟩ := u
+  obtain ⟨v, _⟩ := v
+  exact ⟨by lin, by lin⟩
+
+/-- **Two boxes are apart exactly when on some axis one ends before the other begins.** They may
+touch there. Both boxes need a positive size along every axis. -/
+theorem brick_apart [Listed K] {lo hi lo' hi' : K → R} (thick : ∀ a, lo a < hi a)
+    (thick' : ∀ a, lo' a < hi' a) :
+    Apart (Brick lo hi) (Brick lo' hi') ↔ ∃ a, hi a ≤ lo' a ∨ hi' a ≤ lo a := by
+  constructor
+  · intro h
+    refine Classical.byContradiction fun no => h ?_
+    have mid : ∀ a, ∃ z d : R, 0 < d ∧ ∀ w, Near d z w →
+        (lo a ≤ w ∧ w ≤ hi a) ∧ lo' a ≤ w ∧ w ≤ hi' a := by
+      intro a
+      have p : lo' a < hi a := not_le fun c => no ⟨a, .inl c⟩
+      have q : lo a < hi' a := not_le fun c => no ⟨a, .inr c⟩
+      have t := thick a
+      have t' := thick' a
+      obtain ⟨l, l1, l2, hl⟩ : ∃ l, lo a ≤ l ∧ lo' a ≤ l ∧ (l < hi a ∧ l < hi' a) :=
+        (le_total (lo a) (lo' a)).elim (fun c => ⟨lo' a, c, le_refl _, p, t'⟩)
+          fun c => ⟨lo a, le_refl _, c, t, q⟩
+      obtain ⟨d, hd, d1, d2⟩ := both_pos (pos_sub hl.1) (pos_sub hl.2)
+      have h2 := two_half d
+      have hp := half_pos hd
+      exact ⟨l + half d, half d, hp, fun w ⟨u, v⟩ => ⟨⟨by lin, by lin⟩, by lin, by lin⟩⟩
+    let z : K → R := fun a => Classical.choose (mid a)
+    have hz : ∀ a, ∃ d : R, 0 < d ∧ ∀ w, Near d (z a) w →
+        (lo a ≤ w ∧ w ≤ hi a) ∧ lo' a ≤ w ∧ w ≤ hi' a := fun a => Classical.choose_spec (mid a)
+    obtain ⟨d, hd, g⟩ := all_small (Q := fun a d => ∀ w, Near d (z a) w →
+        (lo a ≤ w ∧ w ≤ hi a) ∧ lo' a ≤ w ∧ w ≤ hi' a) (Listed.all : List K)
+      (fun _ _ _ q de w n => q w (n.mono de)) fun a _ => hz a
+    exact ⟨z, ⟨d, hd, fun y n a => (g a (Listed.mem a) _ (n a)).1⟩,
+      ⟨d, hd, fun y n a => (g a (Listed.mem a) _ (n a)).2⟩⟩
+  · rintro ⟨a, h⟩ ⟨z, u, v⟩
+    obtain ⟨u1, u2⟩ := brick_inside u a
+    obtain ⟨v1, v2⟩ := brick_inside v a
+    rcases h with h | h <;> lin
+
+theorem closed_coord (a : K) (c : R) : Closed (fun z : K → R => c ≤ z a) := fun z h => by
+  have h := not_le h
+  exact ⟨c - z a, pos_sub h, fun y n k => by
+    obtain ⟨_, v⟩ := n a
+    lin⟩
+
+theorem closed_coord' (a : K) (c : R) : Closed (fun z : K → R => z a ≤ c) := fun z h => by
+  have h := not_le h
+  exact ⟨z a - c, pos_sub h, fun y n k => by
+    obtain ⟨v, _⟩ := n a
+    lin⟩
+
+theorem brick_closed (lo hi : K → R) : Closed (Brick lo hi) :=
+  .all fun a => (closed_coord a (lo a)).and (closed_coord' a (hi a))
+
+/-- **The legal positions of solid parts, piece by piece.** The parts may slide, turn or even bend:
+`piece x i` is the piece `i` in the position `x`, any closed set. The parts in the position `x` are
+pairwise apart exactly when every two pieces of different parts are. -/
+theorem solids_apart [Listed K] {P I X : Type} (pieces : P → List I) (piece : X → I → (K → R) → Prop)
+    (closed : ∀ x i, Closed (piece x i)) (x : X) :
+    (∀ p q, p ≠ q → Apart (Union (piece x) (pieces p)) (Union (piece x) (pieces q))) ↔
+      ∀ p q, p ≠ q → ∀ i, i ∈ pieces p → ∀ j, j ∈ pieces q → Apart (piece x i) (piece x j) :=
+  ⟨fun h p q n => (union_apart (fun i _ => closed x i) fun j _ => closed x j).1 (h p q n),
+    fun h p q n => (union_apart (fun i _ => closed x i) fun j _ => closed x j).2 (h p q n)⟩
+
+/-! ## Whole numbers inside the real line -/
+
+/-- The whole number `n` on the line. -/
+def num : Int → R
+  | .ofNat n => nat n
+  | .negSucc n => -nat (n + 1)
+
+theorem num_split (m n : Nat) : ∀ a : Int, a = m - n → (num a : R) = nat m - nat n
+  | .ofNat k, h => by
+    have h : ((k : Nat) : Int) = m - n := h
+    have : m = k + n := by omega
+    show (nat k : R) = _
+    rw [this, nat_add]
+    ring
+  | .negSucc k, h => by
+    have h : -((k + 1 : Nat) : Int) = m - n := h
+    have : n = m + (k + 1) := by omega
+    show -(nat (k + 1) : R) = _
+    rw [this, nat_add m (k + 1)]
+    lin
+
+theorem split_int : ∀ a : Int, ∃ m n : Nat, a = m - n
+  | .ofNat k => ⟨k, 0, by show (k : Int) = k - (0 : Nat); omega⟩
+  | .negSucc k => ⟨0, k + 1, by show -((k + 1 : Nat) : Int) = (0 : Nat) - ((k + 1 : Nat) : Int); omega⟩
+
+theorem num_zero : (num 0 : R) = 0 := rfl
+
+theorem num_add (a b : Int) : (num (a + b) : R) = num a + num b := by
+  obtain ⟨m, n, h⟩ := split_int a
+  obtain ⟨p, q, g⟩ := split_int b
+  rw [num_split (m + p) (n + q) (a + b) (by omega), num_split m n a h, num_split p q b g, nat_add,
+    nat_add]
+  ring
+
+theorem num_neg (a : Int) : (num (-a) : R) = -num a := by
+  have h := num_add (R := R) a (-a)
+  rw [Int.add_right_neg, num_zero] at h
+  lin
+
+theorem num_sub (a b : Int) : (num (a - b) : R) = num a - num b := by
+  rw [Int.sub_eq_add_neg, num_add, num_neg]
+  ring
+
+theorem num_nonneg {a : Int} (h : 0 ≤ a) : (0 : R) ≤ num a := by
+  obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h
+  exact nat_nonneg n
+
+theorem num_pos {a : Int} (h : 0 < a) : (0 : R) < num a := by
+  obtain ⟨n, e⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ a - 1)
+  obtain rfl : a = (n + 1 : Nat) := by omega
+  exact nat_pos n
+
+theorem num_le {a b : Int} : (num a : R) ≤ num b ↔ a ≤ b := by
+  constructor
+  · intro h
+    refine Int.not_lt.1 fun c => ?_
+    have := num_pos (R := R) (by omega : 0 < a - b)
+    rw [num_sub] at this
+    lin
+  · intro h
+    have := num_nonneg (R := R) (by omega : 0 ≤ b - a)
+    rw [num_sub] at this
+    lin
+
+theorem num_lt {a b : Int} : (num a : R) < num b ↔ a < b :=
+  ⟨fun h => Int.not_le.1 fun c => h (num_le.2 c), fun h c => Int.not_le.2 h (num_le.1 c)⟩
+
+end
+
+/-! ## Difference constraints
+
+For boxes that slide, every cell is a list of inequalities of one kind: one coordinate is at most
+another coordinate plus a whole number. One side may be the fixed frame, which stays at zero. The
+gap `e` enters with a whole factor, the slack, because every face gives way by a multiple of `e`. -/
+
+/-- `front ≤ back + gap + slack * e`. Here `none` is the fixed frame at zero. -/
+structure Diff (K : Type) where
+  front : Option K
+  back : Option K
+  gap : Int
+  slack : Nat
+deriving DecidableEq
+
+/-- The place of a coordinate or of the frame. -/
+def spot {R K : Type} [Fld R] (t : K → R) : Option K → R
+  | none => 0
+  | some k => t k
+
+section
+variable {R : Type} [Fld R] {K : Type}
+
+def Diff.Holds (e : R) (t : K → R) (d : Diff K) : Prop :=
+  spot t d.front ≤ spot t d.back + num d.gap + nat d.slack * e
+
+/-- All inequalities of a list hold. -/
+def Meets (e : R) (c : List (Diff K)) (t : K → R) : Prop := ∀ d, d ∈ c → d.Holds e t
+
+theorem spot_mix (a b : R) (x y : K → R) : ∀ k : Option K,
+    spot (fun k => a * x k + b * y k) k = a * spot x k + b * spot y k
+  | none => by show (0 : R) = a * 0 + b * 0; ring
+  | some k => rfl
+
+theorem closed_diff (e : R) (d : Diff K) : Closed fun t : K → R => d.Holds e t := fun t h => by
+  have h := not_le h
+  have p := pos_sub h
+  have hp := half_pos p
+  have h2 := two_half (spot t d.front - (spot t d.back + num d.gap + nat d.slack * e))
+  refine ⟨_, hp, fun y n k => ?_⟩
+  have near : ∀ k : Option K, Near (half (spot t d.front -
+      (spot t d.back + num d.gap + nat d.slack * e))) (spot t k) (spot y k) := fun k =>
+    match k with
+    | none => .refl hp _
+    | some k => n k
+  obtain ⟨u, _⟩ := near d.front
+  obtain ⟨_, v⟩ := near d.back
+  have k : spot y d.front ≤ spot y d.back + num d.gap + nat d.slack * e := k
+  lin
+
+theorem convex_diff (e : R) (d : Diff K) : Convex fun t : K → R => d.Holds e t := by
+  intro x y hx hy a b ha hb s
+  show spot _ d.front ≤ spot _ d.back + num d.gap + nat d.slack * e
+  rw [spot_mix, spot_mix]
+  have u := mul_le_left ha (show spot x d.front ≤ _ from hx)
+  have v := mul_le_left hb (show spot y d.front ≤ _ from hy)
+  have w := mulEQ s (num d.gap + nat d.slack * e)
+  lin
+
+theorem closed_meets (e : R) (c : List (Diff K)) : Closed (Meets e c) :=
+  .of_list c fun d _ => closed_diff e d
+
+theorem convex_meets (e : R) (c : List (Diff K)) : Convex (Meets e c) :=
+  fun x y hx hy a b ha hb s d m => convex_diff e d x y (hx d m) (hy d m) a b ha hb s
+
+/-- More gap makes every inequality easier. -/
+theorem Meets.more {e e' : R} (h : e ≤ e') {c : List (Diff K)} {t : K → R} (m : Meets e c t) :
+    Meets e' c t := fun d k => by
+  have u : spot t d.front ≤ spot t d.back + num d.gap + nat d.slack * e := m d k
+  have v := mul_le_left (nat_nonneg (R := R) d.slack) h
+  show spot t d.front ≤ spot t d.back + num d.gap + nat d.slack * e'
+  lin
+
+/-! ### Cycles decide whether a system has a solution
+
+A cycle of inequalities returns to the coordinate where it began. Its gaps and slacks add up to an
+inequality `0 ≤ gap + slack * e` between numbers. The system has a solution exactly when a finite
+list of cycles passes this test. The list comes from removing one coordinate after the other. -/
+
+/-- A walk along the inequalities of `L` adds them up. -/
+inductive Path (L : List (Diff K)) : Option K → Option K → Int → Nat → Prop
+  | one {d : Diff K} : d ∈ L → Path L d.front d.back d.gap d.slack
+  | join {i j k : Option K} {c c' : Int} {m m' : Nat} : Path L i j c m → Path L j k c' m' →
+      Path L i k (c + c') (m + m')
+
+variable [DecidableEq K]
+
+/-- Removes the coordinate `v`. Every inequality with `v` behind is joined to every one with `v` in
+front. -/
+def remove (v : Option K) (L : List (Diff K)) : List (Diff K) :=
+  (L.filter fun d => decide (d.front ≠ v) && decide (d.back ≠ v)) ++
+    (L.filter fun d => decide (d.front ≠ v) && decide (d.back = v)).bind fun d =>
+      (L.filter fun f => decide (f.front = v) && decide (f.back ≠ v)).map fun f =>
+        ⟨d.front, f.back, d.gap + f.gap, d.slack + f.slack⟩
+
+/-- The sums of the inequalities that compare `v` with itself. -/
+def loops (v : Option K) (L : List (Diff K)) : List (Int × Nat) :=
+  (L.filter fun d => decide (d.front = v) && decide (d.back = v)).map fun d => (d.gap, d.slack)
+
+/-- The cycles that appear while the coordinates in the list are removed one after the other. -/
+def cycles : List (Option K) → List (Diff K) → List (Int × Nat)
+  | [], _ => []
+  | v :: vs, L => loops v L ++ cycles vs (remove v L)
+
+theorem mem_remove {v : Option K} {L : List (Diff K)} {d : Diff K} : d ∈ remove v L ↔
+    (d ∈ L ∧ d.front ≠ v ∧ d.back ≠ v) ∨ ∃ f, (f ∈ L ∧ f.front ≠ v ∧ f.back = v) ∧
+      ∃ g, (g ∈ L ∧ g.front = v ∧ g.back ≠ v) ∧
+        (⟨f.front, g.back, f.gap + g.gap, f.slack + g.slack⟩ : Diff K) = d := by
+  unfold remove
+  simp only [List.mem_append, List.mem_filter, List.mem_bind, List.mem_map, Bool.and_eq_true,
+    decide_eq_true_eq]
+
+theorem mem_loops {v : Option K} {L : List (Diff K)} {c : Int × Nat} : c ∈ loops v L ↔
+    ∃ d, (d ∈ L ∧ d.front = v ∧ d.back = v) ∧ (d.gap, d.slack) = c := by
+  unfold loops
+  simp only [List.mem_filter, List.mem_map, Bool.and_eq_true, decide_eq_true_eq]
+
+theorem Path.of_remove {v : Option K} {L : List (Diff K)} {i j : Option K} {c : Int} {m : Nat}
+    (h : Path (remove v L) i j c m) : Path L i j c m := by
+  induction h with
+  | one h =>
+    rcases mem_remove.1 h with ⟨h, _⟩ | ⟨f, ⟨hf, _, e⟩, g, ⟨hg, e', _⟩, rfl⟩
+    · exact .one h
+    · have p := Path.one hf
+      rw [e, ← e'] at p
+      exact p.join (.one hg)
+  | join _ _ h g => exact h.join g
+
+/-- Every number that decides about a system is the sum along a cycle of its inequalities. -/
+theorem cycles_are_cycles : ∀ (vs : List (Option K)) (L : List (Diff K)) (c : Int) (m : Nat),
+    (c, m) ∈ cycles vs L → ∃ i, Path L i i c m
+  | [], _, _, _, h => nomatch h
+  | v :: vs, L, c, m, h => by
+    rcases List.mem_append.1 h with h | h
+    · obtain ⟨d, ⟨hd, e, e'⟩, q⟩ := mem_loops.1 h
+      cases q
+      have p := Path.one hd
+      rw [e, e'] at p
+      exact ⟨v, p⟩
+    · obtain ⟨i, p⟩ := cycles_are_cycles vs (remove v L) c m h
+      exact ⟨i, p.of_remove⟩
+
+/-- All inequalities hold for the places `s`, where the frame may be anywhere. -/
+def Fits (e : R) (L : List (Diff K)) (s : Option K → R) : Prop :=
+  ∀ d, d ∈ L → s d.front ≤ s d.back + num d.gap + nat d.slack * e
+
+/-- A cycle passes the test at the gap `e`. -/
+def Passes (e : R) (c : Int × Nat) : Prop := 0 ≤ num c.1 + nat c.2 * e
+
+omit [DecidableEq K] in
+theorem Fits.path {e : R} {L : List (Diff K)} {s : Option K → R} (h : Fits e L s) {i j : Option K}
+    {c : Int} {m : Nat} (p : Path L i j c m) : s i ≤ s j + num c + nat m * e := by
+  induction p with
+  | one m => exact h _ m
+  | join _ _ u v => rw [num_add, nat_add]; lin
+
+/-- Finitely many lower bounds and finitely many upper bounds leave room for a number if every lower
+bound is at most every upper bound. -/
+theorem between (l u : List R) (h : ∀ a, a ∈ l → ∀ b, b ∈ u → a ≤ b) :
+    ∃ x : R, (∀ a, a ∈ l → a ≤ x) ∧ ∀ b, b ∈ u → x ≤ b := by
+  induction l with
+  | nil =>
+    clear h
+    induction u with
+    | nil => exact ⟨0, (fun _ m => nomatch m), fun _ m => nomatch m⟩
+    | cons b u ih =>
+      obtain ⟨x, _, h⟩ := ih
+      rcases le_total x b with c | c
+      · exact ⟨x, (fun _ m => nomatch m), fun a m =>
+          (List.mem_cons.1 m).elim (fun e => e ▸ c) (h a)⟩
+      · exact ⟨b, (fun _ m => nomatch m), fun a m =>
+          (List.mem_cons.1 m).elim (fun e => e ▸ le_refl _) fun m => le_trans c (h a m)⟩
+  | cons a l ih =>
+    obtain ⟨x, p, q⟩ := ih fun a m => h a (List.mem_cons_of_mem _ m)
+    rcases le_total a x with c | c
+    · exact ⟨x, fun b m => (List.mem_cons.1 m).elim (fun e => e ▸ c) (p b), q⟩
+    · exact ⟨a, fun b m => (List.mem_cons.1 m).elim (fun e => e ▸ le_refl _)
+        fun m => le_trans (p b m) c, h a (List.mem_cons_self _ _)⟩
+
+theorem fits_remove (e : R) (v : Option K) (L : List (Diff K)) :
+    (∃ s, Fits e L s) ↔ (∀ c, c ∈ loops v L → Passes e c) ∧ ∃ s, Fits e (remove v L) s := by
+  constructor
+  · rintro ⟨s, h⟩
+    refine ⟨fun c m => ?_, s, fun d m => h.path (Path.one m).of_remove⟩
+    obtain ⟨d, ⟨hd, p, q⟩, rfl⟩ := mem_loops.1 m
+    have := h d hd
+    rw [p, q] at this
+    show 0 ≤ num d.gap + nat d.slack * e
+    lin
+  · rintro ⟨h, s, g⟩
+    obtain ⟨x, lo, hi⟩ := between
+      ((L.filter fun d => decide (d.front ≠ v) && decide (d.back = v)).map fun d =>
+        s d.front - num d.gap - nat d.slack * e)
+      ((L.filter fun d => decide (d.front = v) && decide (d.back ≠ v)).map fun d =>
+        s d.back + num d.gap + nat d.slack * e) (by
+      intro a ha b hb
+      simp only [List.mem_filter, List.mem_map, Bool.and_eq_true, decide_eq_true_eq] at ha hb
+      obtain ⟨d, hd, rfl⟩ := ha
+      obtain ⟨f, hf, rfl⟩ := hb
+      have := g _ (mem_remove.2 (.inr ⟨d, hd, f, hf, rfl⟩))
+      simp only [num_add, nat_add] at this
+      lin)
+    refine ⟨fun k => if k = v then x else s k, fun d m => ?_⟩
+    dsimp only
+    by_cases p : d.front = v
+    · by_cases q : d.back = v
+      · have : Passes e (d.gap, d.slack) := h _ (mem_loops.2 ⟨d, ⟨m, p, q⟩, rfl⟩)
+        have : 0 ≤ num d.gap + nat d.slack * e := this
+        rw [if_pos p, if_pos q]
+        lin
+      · rw [if_pos p, if_neg q]
+        refine hi _ (List.mem_map.2 ⟨d, List.mem_filter.2 ⟨m, ?_⟩, rfl⟩)
+        simp [p, q]
+    · by_cases q : d.back = v
+      · rw [if_neg p, if_pos q]
+        have := lo _ (List.mem_map.2 ⟨d, List.mem_filter.2 ⟨m, by simp [p, q]⟩, rfl⟩)
+        lin
+      · rw [if_neg p, if_neg q]
+        exact g d (mem_remove.2 (.inl ⟨m, p, q⟩))
+
+theorem fits_iff (e : R) : ∀ (vs : List (Option K)) (L : List (Diff K)),
+    (∀ d, d ∈ L → d.front ∈ vs ∧ d.back ∈ vs) →
+    ((∃ s, Fits e L s) ↔ ∀ c, c ∈ cycles vs L → Passes e c)
+  | [], L, h => ⟨(fun _ _ m => nomatch m), fun _ => ⟨fun _ => 0, fun d m => nomatch (h d m).1⟩⟩
+  | v :: vs, L, h => by
+    have ih := fits_iff e vs (remove v L) fun d m => by
+      rcases mem_remove.1 m with ⟨m, p, q⟩ | ⟨f, ⟨hf, p, _⟩, g, ⟨hg, _, q⟩, rfl⟩
+      · exact ⟨(List.mem_cons.1 (h d m).1).resolve_left p, (List.mem_cons.1 (h d m).2).resolve_left q⟩
+      · exact ⟨(List.mem_cons.1 (h f hf).1).resolve_left p, (List.mem_cons.1 (h g hg).2).resolve_left q⟩
+    rw [fits_remove e v L, ih]
+    exact ⟨fun ⟨a, b⟩ c m => (List.mem_append.1 m).elim (a c) (b c), fun a =>
+      ⟨fun c m => a c (List.mem_append.2 (.inl m)), fun c m => a c (List.mem_append.2 (.inr m))⟩⟩
+
+instance [Listed K] : Listed (Option K) where
+  all := none :: Listed.all.map some
+  mem
+    | none => List.mem_cons_self _ _
+    | some k => List.mem_cons_of_mem _ (List.mem_map.2 ⟨k, Listed.mem k, rfl⟩)
+
+/-- **A system of difference constraints has a solution exactly when its cycles pass.** -/
+theorem meets_iff [Listed K] (e : R) (L : List (Diff K)) :
+    (∃ t, Meets e L t) ↔ ∀ c, c ∈ cycles Listed.all L → Passes e c := by
+  rw [← fits_iff e Listed.all L fun d _ => ⟨Listed.mem _, Listed.mem _⟩]
+  constructor
+  · exact fun ⟨t, h⟩ => ⟨spot t, h⟩
+  · rintro ⟨s, h⟩
+    refine ⟨fun k => s (some k) - s none, fun d m => ?_⟩
+    have at' : ∀ k, spot (fun k => s (some k) - s none) k = s k - s none := fun k =>
+      match k with
+      | none => by show (0 : R) = _; ring
+      | some k => rfl
+    have := h d m
+    show spot _ d.front ≤ spot _ d.back + num d.gap + nat d.slack * e
+    rw [at', at']
+    lin
+
+/-! ### Whole gaps are decided by whole numbers -/
+
+omit [DecidableEq K] in
+theorem nat_num (m : Nat) (E : Int) : (nat m * num E : R) = num (m * E) := by
+  induction m with
+  | zero =>
+    have : ((0 : Nat) : Int) * E = 0 := by omega
+    rw [this]
+    exact zero_mul _
+  | succ m ih =>
+    have : ((m + 1 : Nat) : Int) * E = m * E + E := by
+      rw [Int.natCast_add, Int.add_mul]
+      omega
+    rw [this, num_add, ← ih, nat_add]
+    show (nat m + nat 1) * num E = _
+    rw [show (nat 1 : R) = 1 from rfl]
+    ring
+
+/-- The bound of a constraint at the whole gap `E`. -/
+def Diff.at (E : Int) (d : Diff K) : Int := d.gap + d.slack * E
+
+/-- Adds a constraint and keeps only the tightest one between the same two coordinates. -/
+def put (E : Int) (d : Diff K) : List (Diff K) → List (Diff K)
+  | [] => [d]
+  | f :: l => if d.front = f.front ∧ d.back = f.back then
+      (if d.at E ≤ f.at E then d :: l else f :: l) else f :: put E d l
+
+/-- Keeps only the tightest constraint between any two coordinates. -/
+def tidy (E : Int) : List (Diff K) → List (Diff K)
+  | [] => []
+  | d :: l => put E d (tidy E l)
+
+theorem mem_put {E : Int} {d g : Diff K} : ∀ {l : List (Diff K)}, g ∈ put E d l → g = d ∨ g ∈ l
+  | [], h => (List.mem_cons.1 h).imp id id
+  | f :: l, h => by
+    unfold put at h
+    split at h
+    · split at h
+      · exact (List.mem_cons.1 h).imp id (List.mem_cons_of_mem _)
+      · exact .inr h
+    · rcases List.mem_cons.1 h with h | h
+      · exact .inr (List.mem_cons.2 (.inl h))
+      · exact (mem_put h).imp id (List.mem_cons_of_mem _)
+
+theorem mem_tidy {E : Int} {g : Diff K} : ∀ {l : List (Diff K)}, g ∈ tidy E l → g ∈ l
+  | [], h => h
+  | d :: l, h => (mem_put h).elim (fun e => List.mem_cons.2 (.inl e))
+      fun h => List.mem_cons_of_mem _ (mem_tidy h)
+
+omit [DecidableEq K] in
+theorem fits_cons {e : R} {d : Diff K} {l : List (Diff K)} {s : Option K → R} :
+    Fits e (d :: l) s ↔ (s d.front ≤ s d.back + num d.gap + nat d.slack * e) ∧ Fits e l s :=
+  ⟨fun h => ⟨h d (List.mem_cons_self _ _), fun f m => h f (List.mem_cons_of_mem _ m)⟩,
+    fun ⟨h, g⟩ f m => (List.mem_cons.1 m).elim (fun e => e ▸ h) (g f)⟩
+
+omit [DecidableEq K] in
+theorem at_num (E : Int) (d : Diff K) : (num d.gap + nat d.slack * num E : R) = num (d.at E) := by
+  rw [nat_num, ← num_add]
+  rfl
+
+theorem fits_put {E : Int} {d : Diff K} {s : Option K → R} : ∀ {l : List (Diff K)},
+    Fits (num E) (put E d l) s ↔ Fits (num E) (d :: l) s
+  | [] => Iff.rfl
+  | f :: l => by
+    have hd := at_num (R := R) E d
+    have hf := at_num (R := R) E f
+    unfold put
+    split
+    · rename_i same
+      obtain ⟨p, q⟩ := same
+      split
+      · rename_i c
+        have c := (num_le (R := R)).2 c
+        rw [fits_cons, fits_cons, fits_cons]
+        exact ⟨fun ⟨u, v⟩ => ⟨u, by rw [← p, ← q]; lin, v⟩, fun ⟨u, _, v⟩ => ⟨u, v⟩⟩
+      · rename_i c
+        have c := (num_le (R := R)).2 (Int.le_of_lt (Int.not_le.1 c))
+        rw [fits_cons, fits_cons, fits_cons]
+        exact ⟨fun ⟨u, v⟩ => ⟨by rw [p, q]; lin, u, v⟩, fun ⟨_, u, v⟩ => ⟨u, v⟩⟩
+    · rw [fits_cons, fits_put, fits_cons, fits_cons, fits_cons]
+      exact ⟨fun ⟨u, v, w⟩ => ⟨v, u, w⟩, fun ⟨u, v, w⟩ => ⟨v, u, w⟩⟩
+
+theorem fits_tidy {E : Int} {s : Option K → R} : ∀ {l : List (Diff K)},
+    Fits (num E) (tidy E l) s ↔ Fits (num E) l s
+  | [] => Iff.rfl
+  | d :: l => by
+    show Fits (num E) (put E d (tidy E l)) s ↔ _
+    rw [fits_put, fits_cons, fits_cons, fits_tidy]
+
+/-- Removes the coordinates one after the other and tests every cycle that appears. -/
+def passes (E : Int) : List (Option K) → List (Diff K) → Bool
+  | [], _ => true
+  | v :: vs, L => ((loops v L).all fun c => decide (0 ≤ c.1 + c.2 * E)) &&
+      passes E vs (tidy E (remove v L))
+
+theorem passes_iff (E : Int) : ∀ (vs : List (Option K)) (L : List (Diff K)),
+    (∀ d, d ∈ L → d.front ∈ vs ∧ d.back ∈ vs) →
+    (passes E vs L = true ↔ ∃ s : Option K → R, Fits (num E) L s)
+  | [], L, h => ⟨fun _ => ⟨fun _ => 0, fun d m => nomatch (h d m).1⟩, fun _ => rfl⟩
+  | v :: vs, L, h => by
+    have ih := passes_iff E vs (tidy E (remove v L)) fun d m => by
+      rcases mem_remove.1 (mem_tidy m) with ⟨m, p, q⟩ | ⟨f, ⟨hf, p, _⟩, g, ⟨hg, _, q⟩, rfl⟩
+      · exact ⟨(List.mem_cons.1 (h d m).1).resolve_left p, (List.mem_cons.1 (h d m).2).resolve_left q⟩
+      · exact ⟨(List.mem_cons.1 (h f hf).1).resolve_left p, (List.mem_cons.1 (h g hg).2).resolve_left q⟩
+    unfold passes
+    rw [fits_remove (num E) v L, Bool.and_eq_true, List.all_eq_true, ih]
+    refine and_congr (forall_congr' fun c => forall_congr' fun _ => ?_) (exists_congr fun s => fits_tidy)
+    rw [decide_eq_true_eq]
+    show _ ↔ (0 : R) ≤ num c.1 + nat c.2 * num E
+    rw [nat_num, ← num_add, ← num_zero, num_le]
+
+/-- Does the system have a solution at the whole gap `E`? -/
+def solvable [Listed K] (E : Int) (L : List (Diff K)) : Bool := passes E Listed.all (tidy E L)
+
+theorem solvable_iff [Listed K] (E : Int) (L : List (Diff K)) :
+    solvable E L = true ↔ ∃ t : K → R, Meets (num E) L t := by
+  rw [meets_iff, ← fits_iff (num E) Listed.all L fun d _ => ⟨Listed.mem _, Listed.mem _⟩]
+  unfold solvable
+  rw [passes_iff (R := R) E _ _ fun d _ => ⟨Listed.mem _, Listed.mem _⟩]
+  exact exists_congr fun s => fits_tidy
+
+end
+
+/-! ## Maps made of difference constraints
+
+Such a map is a list of demands. A demand is a list of cells, and a cell is a list of difference
+constraints. In a legal position every demand has a cell whose constraints all hold. The demands play
+the part of the pairs of parts. -/
+
+/-- The numbers below `n`. -/
+def below : (n : Nat) → List (Fin n)
+  | 0 => []
+  | n + 1 => 0 :: (below n).map Fin.succ
+
+theorem mem_below : ∀ {n : Nat} (i : Fin n), i ∈ below n
+  | 0, i => i.elim0
+  | n + 1, ⟨0, _⟩ => List.mem_cons_self _ _
+  | n + 1, ⟨i + 1, h⟩ => List.mem_cons_of_mem _
+      (List.mem_map.2 ⟨⟨i, Nat.lt_of_succ_lt_succ h⟩, mem_below _, rfl⟩)
+
+instance (n : Nat) : Listed (Fin n) := ⟨below n, mem_below⟩
+
+instance (P A : Type) [Listed P] [Listed A] : Listed (P × A) where
+  all := (Listed.all : List P).bind fun p => (Listed.all : List A).map fun a => (p, a)
+  mem | (p, a) => List.mem_bind.2 ⟨p, Listed.mem p, List.mem_map.2 ⟨a, Listed.mem a, rfl⟩⟩
+
+instance {Q C : Type} [Listed Q] [DecidableEq C] : DecidableEq (Q → C) := fun f g =>
+  if h : ∀ q, q ∈ (Listed.all : List Q) → f q = g q then
+    isTrue (funext fun q => h q (Listed.mem q))
+  else isFalse fun e => h fun q _ => e ▸ rfl
+
+section
+variable {R : Type} [Fld R] {K : Type}
+
+abbrev Demands (K : Type) := List (List (List (Diff K)))
+
+/-- The cells of the demand number `q`. -/
+def cellsOf (D : Demands K) (q : Fin D.length) : List (List (Diff K)) := D.get q
+
+/-- A cell holds the positions that meet all its constraints at the gap `e`. -/
+def cellAt (D : Demands K) (e : R) (_ : Fin D.length) (c : List (Diff K)) (t : K → R) : Prop :=
+  Meets e c t
+
+/-- The legal positions of the map at the gap `e`. -/
+def MapSpace (D : Demands K) (e : R) : (K → R) → Prop := Space (cellsOf D) (cellAt D e)
+
+theorem mapSpace_iff {D : Demands K} {e : R} {t : K → R} :
+    MapSpace D e t ↔ ∀ d, d ∈ D → ∃ c, c ∈ d ∧ Meets e c t := by
+  constructor
+  · intro h d m
+    obtain ⟨n, hn, rfl⟩ := List.mem_iff_getElem.1 m
+    exact h ⟨n, hn⟩
+  · exact fun h q => h _ (List.getElem_mem _ _ _)
+
+/-- All constraints of a label. -/
+def wallsOf {D : Demands K} (a : Fin D.length → List (Diff K)) : List (Diff K) :=
+  (Listed.all : List (Fin D.length)).bind a
+
+theorem room_iff {D : Demands K} {e : R} {a : Fin D.length → List (Diff K)} {t : K → R} :
+    Room (cellAt D e) a t ↔ Meets e (wallsOf a) t :=
+  ⟨fun h d m => let ⟨q, _, m⟩ := List.mem_bind.1 m; h q d m,
+    fun h q d m => h d (List.mem_bind.2 ⟨q, Listed.mem q, m⟩)⟩
+
+theorem meets_append {e : R} {c c' : List (Diff K)} {t : K → R} :
+    Meets e (c ++ c') t ↔ Meets e c t ∧ Meets e c' t :=
+  ⟨fun h => ⟨fun d m => h d (List.mem_append.2 (.inl m)), fun d m => h d (List.mem_append.2 (.inr m))⟩,
+    fun ⟨h, g⟩ d m => (List.mem_append.1 m).elim (h d) (g d)⟩
+
+/-- Two rooms share a position exactly when their constraints together have a solution. -/
+theorem share_iff {D : Demands K} {e : R} {a b : Fin D.length → List (Diff K)} :
+    Share (Room (cellAt D e)) a b ↔ ∃ t : K → R, Meets e (wallsOf a ++ wallsOf b) t :=
+  exists_congr fun t => by rw [room_iff, room_iff, meets_append]
+
+/-! ### A program that decides -/
+
+variable [DecidableEq K] [Listed K]
+
+/-- Do the rooms of two labels share a position at the whole gap `E`? -/
+def touch {D : Demands K} (E : Int) (a b : Fin D.length → List (Diff K)) : Bool :=
+  solvable E (wallsOf a ++ wallsOf b)
+
+/-- The number of labels. -/
+def count (D : Demands K) : List (Fin D.length) → Nat
+  | [] => 1
+  | q :: l => count D l * (cellsOf D q).length
+
+theorem length_bind_same {α β : Type} {f : α → List β} {m : Nat} : ∀ {l : List α},
+    (∀ a, a ∈ l → (f a).length = m) → (l.bind f).length = l.length * m
+  | [], _ => by simp
+  | a :: l, h => by
+    rw [List.bind_cons, List.length_append, h a (List.mem_cons_self _ _),
+      length_bind_same fun b k => h b (List.mem_cons_of_mem _ k), List.length_cons, Nat.succ_mul,
+      Nat.add_comm]
+
+omit [DecidableEq K] [Listed K] in
+theorem labels_length (D : Demands K) (a : Fin D.length → List (Diff K)) :
+    ∀ l, (labels (cellsOf D) a l).length = count D l
+  | [] => rfl
+  | q :: l => by
+    unfold labels count
+    rw [length_bind_same fun b _ => List.length_map _ _, labels_length D a l]
+
+/-- All labels that can be reached from `a` at the whole gap `E`. -/
+def reach (D : Demands K) (E : Int) (a : Fin D.length → List (Diff K)) :
+    List (Fin D.length → List (Diff K)) :=
+  search (cellsOf D) Listed.all (touch E) (count D Listed.all) [a]
+
+/-- A whole position meets a constraint at the whole gap `E`. -/
+def Diff.ok (E : Int) (t : K → Int) (d : Diff K) : Bool :=
+  decide (d.front.elim 0 t ≤ d.back.elim 0 t + d.gap + d.slack * E)
+
+/-- For every demand the first cell that holds the whole position `t`. -/
+def labelAt (D : Demands K) (E : Int) (t : K → Int) : Option (Fin D.length → List (Diff K)) :=
+  if (Listed.all : List (Fin D.length)).all fun q => (cellsOf D q).any fun c => c.all (Diff.ok E t) then
+    some fun q => ((cellsOf D q).find? fun c => c.all (Diff.ok E t)).getD []
+  else none
+
+/-- **The whole program.** Starting at the whole position `t`, can a position be reached that meets
+all constraints of the goal? -/
+def decideGoal (D : Demands K) (E : Int) (t : K → Int) (goal : List (Diff K)) : Bool :=
+  match labelAt D E t with
+  | none => false
+  | some a => (reach D E a).any fun b => solvable E (wallsOf b ++ goal)
+
+omit [DecidableEq K] [Listed K] in
+theorem ok_iff {E : Int} {t : K → Int} {d : Diff K} :
+    d.ok E t = true ↔ d.Holds (num E : R) fun k => num (t k) := by
+  have s : ∀ k : Option K, spot (fun k => (num (t k) : R)) k = num (k.elim 0 t) := fun k =>
+    match k with
+    | none => num_zero.symm
+    | some _ => rfl
+  unfold Diff.ok Diff.Holds
+  rw [decide_eq_true_eq, s, s, nat_num, ← num_add, ← num_add, num_le]
+
+omit [DecidableEq K] [Listed K] in
+theorem all_ok {E : Int} {t : K → Int} {c : List (Diff K)} :
+    c.all (Diff.ok E t) = true ↔ Meets (num E : R) c fun k => num (t k) := by
+  rw [List.all_eq_true]
+  exact forall_congr' fun d => forall_congr' fun _ => ok_iff
+
+omit [DecidableEq K] [Listed K] in
+theorem labelAt_spec {D : Demands K} {E : Int} {t : K → Int} :
+    match labelAt D E t with
+    | none => ¬ MapSpace D (num E : R) fun k => num (t k)
+    | some a => Label (cellsOf D) a ∧ Room (cellAt D (num E : R)) a fun k => num (t k) := by
+  unfold labelAt
+  by_cases h : ((Listed.all : List (Fin D.length)).all fun q =>
+      (cellsOf D q).any fun c => c.all (Diff.ok E t)) = true
+  · rw [if_pos h]
+    have each : ∀ q, ∃ c, ((cellsOf D q).find? fun c => c.all (Diff.ok E t)) = some c := by
+      intro q
+      obtain ⟨c, m, k⟩ := List.any_eq_true.1 (List.all_eq_true.1 h q (Listed.mem q))
+      cases e : (cellsOf D q).find? fun c => c.all (Diff.ok E t) with
+      | none => exact absurd k (List.find?_eq_none.1 e c m)
+      | some c => exact ⟨c, rfl⟩
+    refine ⟨fun q => ?_, fun q => ?_⟩
+    · obtain ⟨c, e⟩ := each q
+      dsimp only
+      rw [e]
+      exact List.mem_of_find?_eq_some e
+    · obtain ⟨c, e⟩ := each q
+      dsimp only
+      rw [e]
+      have k : c.all (Diff.ok E t) = true := List.find?_some (p := fun c : List (Diff K) => c.all (Diff.ok E t)) e
+      exact all_ok.1 k
+  · rw [if_neg h]
+    intro s
+    refine h (List.all_eq_true.2 fun q _ => ?_)
+    obtain ⟨c, m, k⟩ := s q
+    exact List.any_eq_true.2 ⟨c, m, all_ok.2 k⟩
+
+end
+
+/-- **The program is right.** For every map made of difference constraints, every whole gap, every
+whole start and every goal given by difference constraints, the program answers `true` exactly when a
+continuous legal motion leads from the start to a position in the goal. -/
+theorem decideGoal_iff {R : Type} [RealField R] {K : Type} [DecidableEq K] [Listed K]
+    (D : Demands K) (E : Int) (t : K → Int) (goal : List (Diff K)) :
+    decideGoal D E t goal = true ↔
+      ∃ y : K → R, Meets (num E) goal y ∧ Joined (MapSpace D (num E)) (fun k => num (t k)) y := by
+  have spec := labelAt_spec (R := R) (D := D) (E := E) (t := t)
+  unfold decideGoal
+  cases e : labelAt D E t with
+  | none =>
+    rw [e] at spec
+    exact ⟨(fun h => nomatch h), fun ⟨y, _, h⟩ => absurd h.start spec⟩
+  | some a =>
+    rw [e] at spec
+    obtain ⟨la, ra⟩ := spec
+    obtain ⟨col, fin⟩ := search_finishes (cells := cellsOf D) (cell := cellAt D (num E : R))
+      (test := touch E) (fun b c => by rw [share_iff]; exact solvable_iff E _) la
+      (Nat.le_of_eq (labels_length D a _))
+    have exact := (search_exact (fun _ c => closed_meets _ c) (fun _ c => convex_meets _ c) la ra
+      col fin).1
+    dsimp only
+    rw [List.any_eq_true]
+    constructor
+    · rintro ⟨b, hb, h⟩
+      obtain ⟨y, h⟩ := (solvable_iff (R := R) E _).1 h
+      obtain ⟨h, g⟩ := meets_append.1 h
+      exact ⟨y, g, (exact y).2 ⟨b, hb, room_iff.2 h⟩⟩
+    · rintro ⟨y, g, h⟩
+      obtain ⟨b, hb, rb⟩ := (exact y).1 h
+      exact ⟨b, hb, (solvable_iff (R := R) E _).2 ⟨y, meets_append.2 ⟨room_iff.1 rb, g⟩⟩⟩
+
+/-! ## Puzzles made of boxes -/
+
+/-- A box with whole corners and a positive size along every axis. -/
+structure Box (A : Type) where
+  lo : A → Int
+  hi : A → Int
+  thick : ∀ a, lo a < hi a
+
+/-- A puzzle of parts that slide. Every part is a union of boxes, drawn in a common frame. Some parts
+are fixed. At the gap `e` every face of every box of the part `p` is moved inward by
+`shave p * e`. -/
+structure BoxPuzzle (P A : Type) where
+  boxes : P → List (Box A)
+  fixed : P → Bool
+  shave : P → Nat
+
+section
+variable {R : Type} [Fld R] {P A : Type}
+
+/-- The solid body of the part `p` at the gap `e`. The number `t (p, a)` is the shift of the part `p`
+along the axis `a`. -/
+def BoxPuzzle.Body (B : BoxPuzzle P A) (e : R) (t : P × A → R) (p : P) : (A → R) → Prop :=
+  Union (fun b : Box A => Brick (fun a => num (b.lo a) + nat (B.shave p) * e + t (p, a))
+    (fun a => num (b.hi a) - nat (B.shave p) * e + t (p, a))) (B.boxes p)
+
+/-- **What legal means.** Fixed parts do not move, and no two parts overlap: the interiors of their
+whole bodies have no common point. Parts may touch. -/
+def BoxPuzzle.Legal (B : BoxPuzzle P A) (e : R) (t : P × A → R) : Prop :=
+  (∀ p a, B.fixed p = true → t (p, a) = 0) ∧
+    ∀ p q, p ≠ q → Apart (B.Body e t p) (B.Body e t q)
+
+/-- Every box keeps a positive size at the gap `e`. -/
+def BoxPuzzle.Thick (B : BoxPuzzle P A) (e : R) : Prop :=
+  ∀ p b, b ∈ B.boxes p → ∀ a, num (b.lo a) + nat (B.shave p) * e < num (b.hi a) - nat (B.shave p) * e
+
+theorem BoxPuzzle.thick_zero (B : BoxPuzzle P A) : B.Thick (0 : R) := fun p b _ a => by
+  have := num_lt (R := R).2 (b.thick a)
+  have z := mul_zero (nat (B.shave p) : R)
+  lin
+
+/-- Every two members of a list, each pair once. -/
+def twos {I : Type} : List I → List (I × I)
+  | [] => []
+  | i :: l => l.map (fun j => (i, j)) ++ twos l
+
+theorem mem_twos {I : Type} {i j : I} : ∀ {l : List I}, i ∈ l → j ∈ l → i ≠ j →
+    (i, j) ∈ twos l ∨ (j, i) ∈ twos l
+  | [], h, _, _ => nomatch h
+  | k :: l, hi, hj, n => by
+    rcases List.mem_cons.1 hi with rfl | hi'
+    · have := (List.mem_cons.1 hj).resolve_left n.symm
+      exact .inl (List.mem_append.2 (.inl (List.mem_map.2 ⟨j, this, rfl⟩)))
+    · rcases List.mem_cons.1 hj with rfl | hj'
+      · exact .inr (List.mem_append.2 (.inl (List.mem_map.2 ⟨i, hi', rfl⟩)))
+      · exact (mem_twos hi' hj' n).imp (fun m => List.mem_append.2 (.inr m))
+          fun m => List.mem_append.2 (.inr m)
+
+variable [Listed P] [Listed A]
+
+/-- Fixed parts have the shift zero. -/
+def BoxPuzzle.pins (B : BoxPuzzle P A) : List (Diff (P × A)) :=
+  (Listed.all : List (P × A)).bind fun k =>
+    if B.fixed k.1 then [⟨some k, none, 0, 0⟩, ⟨none, some k, 0, 0⟩] else []
+
+/-- The ways in which the box `b` of `p` and the box `c` of `q` can be apart: on some axis one ends
+before the other begins. Each way is one difference constraint. -/
+def BoxPuzzle.sides (B : BoxPuzzle P A) (p : P) (b : Box A) (q : P) (c : Box A) :
+    List (List (Diff (P × A))) :=
+  (Listed.all : List A).bind fun a =>
+    [[⟨some (p, a), some (q, a), c.lo a - b.hi a, B.shave p + B.shave q⟩],
+      [⟨some (q, a), some (p, a), b.lo a - c.hi a, B.shave p + B.shave q⟩]]
+
+/-- The map of a box puzzle: one demand for the fixed parts, and one for every two boxes of different
+parts. -/
+def BoxPuzzle.demands [DecidableEq P] (B : BoxPuzzle P A) : Demands (P × A) :=
+  [B.pins] :: (((twos Listed.all).filter fun u => decide (u.1 ≠ u.2)).bind fun u =>
+    (B.boxes u.1).bind fun b => (B.boxes u.2).map fun c => B.sides u.1 b u.2 c)
+
+omit [Listed P] in
+theorem sides_iff {B : BoxPuzzle P A} {e : R} {t : P × A → R} {p q : P} {b c : Box A} :
+    (∃ s, s ∈ B.sides p b q c ∧ Meets e s t) ↔
+      ∃ a, num (b.hi a) - nat (B.shave p) * e + t (p, a) ≤
+          num (c.lo a) + nat (B.shave q) * e + t (q, a) ∨
+        num (c.hi a) - nat (B.shave q) * e + t (q, a) ≤
+          num (b.lo a) + nat (B.shave p) * e + t (p, a) := by
+  have one : ∀ (d : Diff (P × A)), Meets e [d] t ↔ d.Holds e t := fun d =>
+    ⟨fun h => h d (List.mem_cons_self _ _), fun h f m =>
+      (List.mem_cons.1 m).elim (fun e => e ▸ h) fun m => nomatch m⟩
+  unfold BoxPuzzle.sides
+  constructor
+  · rintro ⟨s, m, h⟩
+    obtain ⟨a, _, m⟩ := List.mem_bind.1 m
+    refine ⟨a, ?_⟩
+    rcases List.mem_cons.1 m with rfl | m
+    · have h : t (p, a) ≤ t (q, a) + num (c.lo a - b.hi a) + nat (B.shave p + B.shave q) * e :=
+        (one _).1 h
+      rw [num_sub, nat_add] at h
+      exact .inl (by lin)
+    · obtain rfl := (List.mem_cons.1 m).resolve_right fun m => nomatch m
+      have h : t (q, a) ≤ t (p, a) + num (b.lo a - c.hi a) + nat (B.shave p + B.shave q) * e :=
+        (one _).1 h
+      rw [num_sub, nat_add] at h
+      exact .inr (by lin)
+  · rintro ⟨a, h | h⟩
+    · refine ⟨_, List.mem_bind.2 ⟨a, Listed.mem a, List.mem_cons_self _ _⟩, (one _).2 ?_⟩
+      show t (p, a) ≤ t (q, a) + num (c.lo a - b.hi a) + nat (B.shave p + B.shave q) * e
+      rw [num_sub, nat_add]
+      lin
+    · refine ⟨_, List.mem_bind.2 ⟨a, Listed.mem a, List.mem_cons_of_mem _ (List.mem_cons_self _ _)⟩,
+        (one _).2 ?_⟩
+      show t (q, a) ≤ t (p, a) + num (b.lo a - c.hi a) + nat (B.shave p + B.shave q) * e
+      rw [num_sub, nat_add]
+      lin
+
+theorem pins_iff {B : BoxPuzzle P A} {e : R} {t : P × A → R} :
+    Meets e B.pins t ↔ ∀ p a, B.fixed p = true → t (p, a) = 0 := by
+  unfold BoxPuzzle.pins
+  have z : (num 0 : R) = 0 := rfl
+  have z' : (nat 0 : R) = 0 := rfl
+  have y := zero_mul e
+  constructor
+  · intro h p a f
+    have u := h ⟨some (p, a), none, 0, 0⟩ (List.mem_bind.2 ⟨(p, a), Listed.mem _, by
+      rw [if_pos f]; exact List.mem_cons_self _ _⟩)
+    have v := h ⟨none, some (p, a), 0, 0⟩ (List.mem_bind.2 ⟨(p, a), Listed.mem _, by
+      rw [if_pos f]; exact List.mem_cons_of_mem _ (List.mem_cons_self _ _)⟩)
+    have u : t (p, a) ≤ 0 + num 0 + nat 0 * e := u
+    have v : (0 : R) ≤ t (p, a) + num 0 + nat 0 * e := v
+    rw [z, z'] at u v
+    lin
+  · intro h d m
+    obtain ⟨⟨p, a⟩, _, m⟩ := List.mem_bind.1 m
+    dsimp only at m
+    by_cases f : B.fixed p = true
+    · rw [if_pos f] at m
+      have h := h p a f
+      rcases List.mem_cons.1 m with rfl | m
+      · show t (p, a) ≤ 0 + num 0 + nat 0 * e
+        rw [z, z']
+        lin
+      · obtain rfl := (List.mem_cons.1 m).resolve_right fun m => nomatch m
+        show (0 : R) ≤ t (p, a) + num 0 + nat 0 * e
+        rw [z, z']
+        lin
+    · rw [if_neg f] at m
+      exact nomatch m
+
+/-- **The legal space of a box puzzle is exactly the space of its map.** So it is the union of the
+rooms of finitely many systems of difference constraints. -/
+theorem legal_iff_map [DecidableEq P] {B : BoxPuzzle P A} {e : R} (thick : B.Thick e)
+    (t : P × A → R) : B.Legal e t ↔ MapSpace B.demands e t := by
+  have pair : ∀ p q, Apart (B.Body e t p) (B.Body e t q) ↔
+      ∀ b, b ∈ B.boxes p → ∀ c, c ∈ B.boxes q → ∃ s, s ∈ B.sides p b q c ∧ Meets e s t := by
+    intro p q
+    refine (union_apart (fun _ _ => brick_closed _ _) fun _ _ => brick_closed _ _).trans ?_
+    refine forall_congr' fun b => forall_congr' fun hb => forall_congr' fun c =>
+      forall_congr' fun hc => ?_
+    rw [sides_iff]
+    exact brick_apart (fun a => by have := thick p b hb a; lin) fun a => by
+      have := thick q c hc a
+      lin
+  have flip : ∀ {p q}, Apart (B.Body e t p) (B.Body e t q) → Apart (B.Body e t q) (B.Body e t p) :=
+    fun h ⟨z, a, b⟩ => h ⟨z, b, a⟩
+  rw [mapSpace_iff]
+  unfold BoxPuzzle.Legal BoxPuzzle.demands
+  constructor
+  · rintro ⟨f, h⟩ d m
+    rcases List.mem_cons.1 m with rfl | m
+    · exact ⟨_, List.mem_cons_self _ _, pins_iff.2 f⟩
+    · obtain ⟨⟨p, q⟩, w, k⟩ := List.mem_bind.1 m
+      obtain ⟨b, hb, k⟩ := List.mem_bind.1 k
+      obtain ⟨c, hc, rfl⟩ := List.mem_map.1 k
+      have n : p ≠ q := of_decide_eq_true (List.mem_filter.1 w).2
+      exact (pair p q).1 (h p q n) b hb c hc
+  · intro h
+    refine ⟨?_, fun p q n => ?_⟩
+    · obtain ⟨s, m, k⟩ := h _ (List.mem_cons_self _ _)
+      obtain rfl := (List.mem_cons.1 m).resolve_right fun m => nomatch m
+      exact pins_iff.1 k
+    · have go : ∀ {p q : P}, p ≠ q → (p, q) ∈ twos Listed.all → Apart (B.Body e t p) (B.Body e t q) :=
+        fun {p q} n m => (pair p q).2 fun b hb c hc => h _ (List.mem_cons_of_mem _ (List.mem_bind.2
+          ⟨(p, q), List.mem_filter.2 ⟨m, by exact decide_eq_true (p := p ≠ q) n⟩, List.mem_bind.2
+            ⟨b, hb, List.mem_map.2 ⟨c, hc, rfl⟩⟩⟩))
+      exact (mem_twos (Listed.mem p) (Listed.mem q) n).elim (go n) fun m => flip (go n.symm m)
+
+end
+
+theorem Joined.congr {R K : Type} [Fld R] {L M : (K → R) → Prop} (h : ∀ x, L x ↔ M x) {x y : K → R} :
+    Joined L x y ↔ Joined M x y := ⟨.mono fun x => (h x).1, .mono fun x => (h x).2⟩
+
+/-- **Box puzzles are decided.** Take any finite number of parts, each a union of boxes with whole
+corners, in any finite number of axes, with any parts fixed. They slide continuously, all at once,
+in any directions. The program answers `true` exactly when such a motion leads from the whole start
+`t` to a position in the goal. Nothing is sampled, and no gap is too small to be seen. -/
+theorem box_puzzle_decided {R : Type} [RealField R] {P A : Type} [Listed P] [Listed A]
+    [DecidableEq P] [DecidableEq A] (B : BoxPuzzle P A) (E : Int) (thick : B.Thick (num E : R))
+    (t : P × A → Int) (goal : List (Diff (P × A))) :
+    decideGoal B.demands E t goal = true ↔
+      ∃ y : P × A → R, Meets (num E) goal y ∧ Joined (B.Legal (num E)) (fun k => num (t k)) y := by
+  rw [decideGoal_iff (R := R)]
+  exact exists_congr fun y => and_congr Iff.rfl (Joined.congr fun x => (legal_iff_map thick x).symm)
+
+/-! ## The gap ladder
+
+Let the gap `e` grow. Rooms and passages only open, and each of them opens when its last cycle
+passes the test `0 ≤ gap + slack * e`. So the answer changes only at finitely many gaps, and each of
+them is the solution of one equation that belongs to a cycle of constraints. -/
+
+section
+variable {R : Type} [Fld R] {K : Type}
+
+/-- The gap at which a cycle with a positive slack begins to pass. -/
+def opening (c : Int × Nat) : R := -num c.1 * Fld.inv (nat c.2)
+
+theorem opening_spec (c : Int) (k : Nat) :
+    num c + nat (k + 1) * (opening (c, k + 1) : R) = 0 := by
+  have i := Fld.mul_inv' (nat (k + 1) : R) fun h => ne_of_lt (nat_pos k) h.symm
+  show num c + nat (k + 1) * (-num c * Fld.inv (nat (k + 1))) = 0
+  have := mulEQ i (num c)
+  lin only [this]
+
+theorem passes_same {c : Int × Nat} {e e' : R}
+    (no : 0 < c.2 → ¬ (e < opening c ∧ opening c ≤ e')) (h : Passes e' c) : Passes e c := by
+  obtain ⟨c, k⟩ := c
+  cases k with
+  | zero =>
+    have h : 0 ≤ num c + nat 0 * e' := h
+    show 0 ≤ num c + nat 0 * e
+    have u : (nat 0 : R) * e' = 0 := zero_mul _
+    have v : (nat 0 : R) * e = 0 := zero_mul _
+    rw [v]
+    rwa [u] at h
+  | succ k =>
+    have h : 0 ≤ num c + nat (k + 1) * e' := h
+    refine Classical.byContradiction fun n => no (Nat.succ_pos k) ?_
+    have n : num c + nat (k + 1) * e < 0 := n
+    have s := opening_spec (R := R) c k
+    have p := nat_pos (R := R) k
+    constructor
+    · intro g
+      have := mul_le_left (le_of_lt p) g
+      lin
+    · refine Classical.byContradiction fun g => ?_
+      have := mul_lt_left p (not_le g)
+      lin
+
+theorem passes_more {c : Int × Nat} {e e' : R} (h : e ≤ e') (p : Passes e c) : Passes e' c := by
+  have p : 0 ≤ num c.1 + nat c.2 * e := p
+  have := mul_le_left (nat_nonneg (R := R) c.2) h
+  show 0 ≤ num c.1 + nat c.2 * e'
+  lin
+
+variable [DecidableEq K] [Listed K]
+
+/-- All cycles of all pairs of rooms. A room paired with itself gives the cycles of that room. -/
+def allCycles (D : Demands K) : List (Int × Nat) :=
+  let all := labels (cellsOf D) (fun _ => []) Listed.all
+  all.bind fun a => all.bind fun b => cycles Listed.all (wallsOf a ++ wallsOf b)
+
+/-- The gaps at which something can change. -/
+def steps (D : Demands K) : List R :=
+  ((allCycles D).filter fun c => decide (0 < c.2)).map opening
+
+/-- **Every step of the ladder comes from a cycle.** It is the gap `v` with `gap + slack * v = 0`,
+where `gap` and `slack` are the sums along a cycle of constraints of at most two rooms. -/
+theorem steps_are_cycles {D : Demands K} {v : R} (h : v ∈ steps D) :
+    ∃ (a b : Fin D.length → List (Diff K)) (i : Option K) (c : Int) (k : Nat),
+      Path (wallsOf a ++ wallsOf b) i i c (k + 1) ∧ num c + nat (k + 1) * v = 0 := by
+  obtain ⟨⟨c, k⟩, m, rfl⟩ := List.mem_map.1 h
+  obtain ⟨m, p⟩ := List.mem_filter.1 m
+  obtain ⟨a, _, m⟩ := List.mem_bind.1 m
+  obtain ⟨b, _, m⟩ := List.mem_bind.1 m
+  obtain ⟨i, w⟩ := cycles_are_cycles _ _ _ _ m
+  cases k with
+  | zero => exact absurd (of_decide_eq_true p) (Nat.lt_irrefl 0)
+  | succ k => exact ⟨a, b, i, c, k, w, opening_spec c k⟩
+
+theorem mem_allCycles {D : Demands K} {a b : Fin D.length → List (Diff K)}
+    (la : Label (cellsOf D) a) (lb : Label (cellsOf D) b) {c : Int × Nat}
+    (m : c ∈ cycles Listed.all (wallsOf a ++ wallsOf b)) : c ∈ allCycles D :=
+  List.mem_bind.2 ⟨a, mem_labels_all _ la, List.mem_bind.2 ⟨b, mem_labels_all _ lb, m⟩⟩
+
+theorem share_same {D : Demands K} {e e' : R} (no : ∀ v, v ∈ steps D → ¬ (e < v ∧ v ≤ e'))
+    {a b : Fin D.length → List (Diff K)} (la : Label (cellsOf D) a) (lb : Label (cellsOf D) b)
+    (h : Share (Room (cellAt D e')) a b) : Share (Room (cellAt D e)) a b := by
+  rw [share_iff, meets_iff] at h ⊢
+  exact fun c m => passes_same (fun p => no _ (List.mem_map.2
+    ⟨c, List.mem_filter.2 ⟨mem_allCycles la lb m, by exact decide_eq_true p⟩, rfl⟩)) (h c m)
+
+omit [DecidableEq K] [Listed K] in
+theorem space_more {D : Demands K} {e e' : R} (h : e ≤ e') (x : K → R) (s : MapSpace D e x) :
+    MapSpace D e' x := fun q => let ⟨c, m, k⟩ := s q; ⟨c, m, k.more h⟩
+
+omit [DecidableEq K] [Listed K] in
+/-- **More gap never closes a way.** -/
+theorem joined_more {D : Demands K} {e e' : R} (h : e ≤ e') {x y : K → R}
+    (j : Joined (MapSpace D e) x y) : Joined (MapSpace D e') x y := j.mono (space_more h)
+
+end
+
+section
+variable {R : Type} [RealField R] {K : Type} [DecidableEq K] [Listed K]
+
+/-- **Between two steps nothing changes.** If no step lies above `e` and at most at `e'`, then two
+positions that are legal at the gap `e` are joined at the gap `e` exactly when they are joined at the
+gap `e'`. -/
+theorem joined_same {D : Demands K} {e e' : R} (h : e ≤ e')
+    (no : ∀ v, v ∈ steps D → ¬ (e < v ∧ v ≤ e')) {x y : K → R} (hx : MapSpace D e x)
+    (hy : MapSpace D e y) : Joined (MapSpace D e) x y ↔ Joined (MapSpace D e') x y := by
+  refine ⟨joined_more h, fun j => ?_⟩
+  obtain ⟨a, la, ra⟩ := space_iff_room.1 hx
+  obtain ⟨b, lb, rb⟩ := space_iff_room.1 hy
+  have c := flips_of_motion (fun _ c => closed_meets e' c) j la lb (fun q => (ra q).more h)
+    fun q => (rb q).more h
+  have c' : Chain (Open (cellsOf D) (cellAt D e)) a b := by
+    clear rb lb hy j
+    induction c with
+    | stay => exact .stay
+    | step c o ih => exact .step ih ⟨o.1, o.2.1, share_same no (c.label la) o.1 o.2.2⟩
+  exact motion_of_flips (fun _ c => convex_meets e c) la c' ra rb
+
+/-- **The critical gap.** Two positions are legal at the gap `e₀` but not joined there, and they are
+joined at the larger gap `e₁`. Then there is an exact smallest gap `v` at which they are joined. It is
+one of the finitely many steps, so a cycle of constraints gives it. -/
+theorem critical_gap {D : Demands K} {e₀ e₁ : R} (h : e₀ ≤ e₁) {x y : K → R}
+    (hx : MapSpace D e₀ x) (hy : MapSpace D e₀ y) (not : ¬ Joined (MapSpace D e₀) x y)
+    (yes : Joined (MapSpace D e₁) x y) :
+    ∃ v, v ∈ steps D ∧ e₀ < v ∧ v ≤ e₁ ∧ Joined (MapSpace D v) x y ∧
+      ∀ e, e₀ ≤ e → e < v → ¬ Joined (MapSpace D e) x y := by
+  -- whenever they are joined at `e`, they are joined at some step up to `e`
+  have some_step : ∀ e, e₀ ≤ e → Joined (MapSpace D e) x y →
+      ∃ v, v ∈ steps D ∧ e₀ < v ∧ v ≤ e ∧ Joined (MapSpace D v) x y := by
+    intro e he j
+    -- the greatest step between
+    have greatest : ∀ l : List R, (∀ v, v ∈ l → ¬ (e₀ < v ∧ v ≤ e)) ∨
+        ∃ v, v ∈ l ∧ e₀ < v ∧ v ≤ e ∧ ∀ w, w ∈ l → ¬ (v < w ∧ w ≤ e) := by
+      intro l
+      induction l with
+      | nil => exact .inl fun _ m => nomatch m
+      | cons w l ih =>
+        by_cases c : e₀ < w ∧ w ≤ e
+        · rcases ih with ih | ⟨v, m, a, b, g⟩
+          · refine .inr ⟨w, List.mem_cons_self _ _, c.1, c.2, fun u m k => ?_⟩
+            rcases List.mem_cons.1 m with rfl | m
+            · exact lt_irrefl _ k.1
+            · exact ih u m ⟨lt_of_lt_of_le c.1 (le_of_lt k.1), k.2⟩
+          · rcases le_total v w with d | d
+            · refine .inr ⟨w, List.mem_cons_self _ _, c.1, c.2, fun u m k => ?_⟩
+              rcases List.mem_cons.1 m with rfl | m
+              · exact lt_irrefl _ k.1
+              · exact g u m ⟨lt_of_le_of_lt d k.1, k.2⟩
+            · refine .inr ⟨v, List.mem_cons_of_mem _ m, a, b, fun u m k => ?_⟩
+              rcases List.mem_cons.1 m with rfl | m
+              · exact k.1 d
+              · exact g u m k
+        · rcases ih with ih | ⟨v, m, a, b, g⟩
+          · refine .inl fun u m => ?_
+            rcases List.mem_cons.1 m with rfl | m
+            · exact c
+            · exact ih u m
+          · refine .inr ⟨v, List.mem_cons_of_mem _ m, a, b, fun u m k => ?_⟩
+            rcases List.mem_cons.1 m with rfl | m
+            · exact c ⟨lt_of_lt_of_le a (le_of_lt k.1), k.2⟩
+            · exact g u m k
+    rcases greatest (steps D) with g | ⟨v, m, a, b, g⟩
+    · exact absurd ((joined_same he g hx hy).2 j) not
+    · exact ⟨v, m, a, b, (joined_same b g (space_more (le_of_lt a) x hx)
+        (space_more (le_of_lt a) y hy)).2 j⟩
+  let Good : R → Prop := fun v => e₀ < v ∧ Joined (MapSpace D v) x y
+  have least : ∀ l : List R, (∀ v, v ∈ l → ¬ Good v) ∨
+      ∃ v, v ∈ l ∧ Good v ∧ ∀ w, w ∈ l → Good w → v ≤ w := by
+    intro l
+    induction l with
+    | nil => exact .inl fun _ m => nomatch m
+    | cons w l ih =>
+      by_cases c : Good w
+      · rcases ih with ih | ⟨v, m, a, g⟩
+        · refine .inr ⟨w, List.mem_cons_self _ _, c, fun u m k => ?_⟩
+          rcases List.mem_cons.1 m with rfl | m
+          · exact le_refl _
+          · exact absurd k (ih u m)
+        · rcases le_total v w with d | d
+          · refine .inr ⟨v, List.mem_cons_of_mem _ m, a, fun u m k => ?_⟩
+            rcases List.mem_cons.1 m with rfl | m
+            · exact d
+            · exact g u m k
+          · refine .inr ⟨w, List.mem_cons_self _ _, c, fun u m k => ?_⟩
+            rcases List.mem_cons.1 m with rfl | m
+            · exact le_refl _
+            · exact le_trans d (g u m k)
+      · rcases ih with ih | ⟨v, m, a, g⟩
+        · refine .inl fun u m => ?_
+          rcases List.mem_cons.1 m with rfl | m
+          · exact c
+          · exact ih u m
+        · refine .inr ⟨v, List.mem_cons_of_mem _ m, a, fun u m k => ?_⟩
+          rcases List.mem_cons.1 m with rfl | m
+          · exact absurd k c
+          · exact g u m k
+  obtain ⟨u, mu, au, bu, ju⟩ := some_step e₁ h yes
+  rcases least (steps D) with g | ⟨v, m, a, g⟩
+  · exact absurd ⟨au, ju⟩ (g u mu)
+  · refine ⟨v, m, a.1, le_trans (g u mu ⟨au, ju⟩) bu, a.2, fun e he ev j => ?_⟩
+    obtain ⟨w, mw, aw, bw, jw⟩ := some_step e he j
+    exact ev (le_trans (g w mw ⟨aw, jw⟩) bw)
+
+end
+
+/-! ### The gap in a box puzzle -/
+
+section
+variable {R : Type} [Fld R] {P A : Type}
+
+theorem BoxPuzzle.Thick.less {B : BoxPuzzle P A} {e e' : R} (h : e ≤ e') (t : B.Thick e') :
+    B.Thick e := fun p b m a => by
+  have := t p b m a
+  have := mul_le_left (nat_nonneg (R := R) (B.shave p)) h
+  lin
+
+/-- **What moving the faces means.** Suppose the list of boxes of a part is full: every box inside
+the part lies in a listed box. Then moving every face of every listed box inward by `w` is the same
+as wearing the whole part down by `w`: a point stays exactly when the cube of half width `w` around it
+lies in the part. Without this condition, an edge where two listed boxes meet would wear down too. -/
+theorem worn_down {B : BoxPuzzle P A} {p : P} {e : R} (pos : 0 ≤ nat (B.shave p) * e)
+    (full : ∀ lo hi : A → R, (∀ a, lo a ≤ hi a) →
+      (∀ z, Brick lo hi z → B.Body 0 (fun _ => 0) p z) →
+      ∃ b, b ∈ B.boxes p ∧ ∀ a, num (b.lo a) ≤ lo a ∧ hi a ≤ num (b.hi a))
+    (t : P × A → R) (z : A → R) :
+    B.Body e t p z ↔ ∀ y, (∀ a, z a - nat (B.shave p) * e ≤ y a ∧ y a ≤ z a + nat (B.shave p) * e) →
+      B.Body 0 t p y := by
+  have o := mul_zero (nat (B.shave p) : R)
+  constructor
+  · rintro ⟨b, m, h⟩ y n
+    refine ⟨b, m, fun a => ?_⟩
+    obtain ⟨u, v⟩ := h a
+    obtain ⟨u', v'⟩ := n a
+    exact ⟨by lin, by lin⟩
+  · intro h
+    obtain ⟨b, m, k⟩ := full (fun a => z a - nat (B.shave p) * e - t (p, a))
+      (fun a => z a + nat (B.shave p) * e - t (p, a)) (fun a => by lin) fun w n => by
+        obtain ⟨b, m, k⟩ := h (fun a => w a + t (p, a)) fun a => by
+          obtain ⟨u, v⟩ := n a
+          exact ⟨by lin, by lin⟩
+        refine ⟨b, m, fun a => ?_⟩
+        obtain ⟨u, v⟩ := k a
+        exact ⟨by lin, by lin⟩
+    refine ⟨b, m, fun a => ?_⟩
+    obtain ⟨u, v⟩ := k a
+    exact ⟨by lin, by lin⟩
+
+end
+
+/-- **The critical gap of a box puzzle is exact.** Two positions are legal at the gap `e₀` and not
+joined there, and they are joined at a larger gap `e₁` that leaves every box a positive size. Then
+there is a smallest gap at which a continuous motion joins them, and it is one of finitely many
+numbers that cycles of constraints give (`steps_are_cycles`). -/
+theorem box_critical_gap {R : Type} [RealField R] {P A : Type} [Listed P] [Listed A]
+    [DecidableEq P] [DecidableEq A] (B : BoxPuzzle P A) {e₀ e₁ : R} (h : e₀ ≤ e₁)
+    (thick : B.Thick e₁) {x y : P × A → R} (hx : B.Legal e₀ x) (hy : B.Legal e₀ y)
+    (not : ¬ Joined (B.Legal e₀) x y) (yes : Joined (B.Legal e₁) x y) :
+    ∃ v, v ∈ steps B.demands ∧ e₀ < v ∧ v ≤ e₁ ∧ Joined (B.Legal v) x y ∧
+      ∀ e, e₀ ≤ e → e < v → ¬ Joined (B.Legal e) x y := by
+  have same : ∀ e, e ≤ e₁ → ∀ x, B.Legal e x ↔ MapSpace B.demands e x :=
+    fun e k x => legal_iff_map (thick.less k) x
+  obtain ⟨v, m, a, b, j, k⟩ := critical_gap h ((same _ h x).1 hx) ((same _ h y).1 hy)
+    (fun j => not ((Joined.congr (same _ h)).2 j)) ((Joined.congr (same _ (le_refl _))).1 yes)
+  exact ⟨v, m, a, b, (Joined.congr (same _ b)).2 j, fun e he ev j =>
+    k e he ev ((Joined.congr (same _ (le_trans (le_of_lt ev) b))).1 j)⟩
+
+/-! ## The real numbers exist
+
+Nothing above is about an empty case. Here is a `RealField`, built from whole numbers. A real number
+is given by a sequence of whole numbers that are its multiples by 1, 2, 4, 8 and so on, each up to an
+error that stays bounded. Two sequences give the same number if they differ by a bounded amount. -/
+
+/-- The whole numbers as an ordered ring. It is only switched on inside proofs. -/
+def intNum : Num Int where
+  add := (· + ·)
+  mul := (· * ·)
+  neg := fun a => -a
+  sub := (· - ·)
+  le := (· ≤ ·)
+  zero := 0
+  one := 1
+  add_assoc' := Int.add_assoc
+  add_comm' := Int.add_comm
+  add_zero' := Int.add_zero
+  add_neg' := Int.add_right_neg
+  sub_eq' := fun _ _ => Int.sub_eq_add_neg
+  mul_assoc' := Int.mul_assoc
+  mul_comm' := Int.mul_comm
+  mul_one' := Int.mul_one
+  mul_add' := Int.mul_add
+  le_total' := Int.le_total
+  le_trans' := fun _ _ _ => Int.le_trans
+  le_antisymm' := fun _ _ => Int.le_antisymm
+  add_le' := fun _ _ c h => Int.add_le_add_right h c
+  mul_pos' := fun a b ha hb => Int.not_le.2 (Int.mul_pos (Int.not_le.1 ha) (Int.not_le.1 hb))
+  zero_ne_one' := by decide
+
+local macro "zlin" : tactic => `(tactic| (letI := intNum; lin))
+
+/-- The powers of two. -/
+def pow2 : Nat → Int
+  | 0 => 1
+  | n + 1 => 2 * pow2 n
+
+theorem pow2_add (m : Nat) : ∀ n, pow2 (m + n) = pow2 m * pow2 n
+  | 0 => (Int.mul_one _).symm
+  | n + 1 => by
+    show 2 * pow2 (m + n) = pow2 m * (2 * pow2 n)
+    rw [pow2_add m n]
+    exact Int.mul_left_comm _ _ _
+
+theorem pow2_big : ∀ n : Nat, (n : Int) + 1 ≤ pow2 n
+  | 0 => by decide
+  | n + 1 => by
+    have := pow2_big n
+    show ((n + 1 : Nat) : Int) + 1 ≤ 2 * pow2 n
+    omega
+
+theorem pow2_pos (n : Nat) : 1 ≤ pow2 n := by
+  have := pow2_big n
+  omega
+
+theorem pow2_unbounded (C : Int) (N : Nat) : ∃ n, N ≤ n ∧ C < pow2 n := by
+  refine ⟨N + C.toNat, by omega, ?_⟩
+  have := pow2_big (N + C.toNat)
+  have := Int.self_le_toNat C
+  omega
+
+theorem pow2_mono {m n : Nat} (h : m ≤ n) : pow2 m ≤ pow2 n := by
+  obtain ⟨k, rfl⟩ := Nat.le.dest h
+  rw [pow2_add]
+  have a := pow2_pos m
+  have b := pow2_pos k
+  have := Int.mul_le_mul_of_nonneg_left b (by omega : 0 ≤ pow2 m)
+  omega
+
+/-- `f` stays below `g` up to a bounded error. -/
+def Below (f g : Nat → Int) : Prop := ∃ C : Int, 0 ≤ C ∧ ∀ n, f n ≤ g n + C
+
+theorem Below.refl (f : Nat → Int) : Below f f := ⟨0, by omega, fun n => by omega⟩
+
+theorem Below.trans {f g h : Nat → Int} : Below f g → Below g h → Below f h
+  | ⟨C, hC, a⟩, ⟨D, hD, b⟩ => ⟨C + D, by omega, fun n => by
+    have := a n
+    have := b n
+    omega⟩
+
+/-- A sequence that doubles in every step up to a bounded error. -/
+structure Seq where
+  f : Nat → Int
+  doubles : ∃ C : Int, 0 ≤ C ∧ ∀ n, f (n + 1) ≤ 2 * f n + C ∧ 2 * f n ≤ f (n + 1) + C
+
+/-- The size of a sequence grows at most like a multiple of the powers of two. -/
+theorem Seq.size (s : Seq) : ∃ K : Int, 0 ≤ K ∧ ∀ n, -(K * pow2 n) ≤ s.f n ∧ s.f n ≤ K * pow2 n := by
+  obtain ⟨C, hC, h⟩ := s.doubles
+  obtain ⟨A, a, b⟩ : ∃ A : Int, s.f 0 ≤ A ∧ -A ≤ s.f 0 := ⟨(s.f 0).natAbs, by omega, by omega⟩
+  have go : ∀ n, -((A + C) * pow2 n) + C ≤ s.f n ∧ s.f n ≤ (A + C) * pow2 n - C := by
+    intro n
+    induction n with
+    | zero =>
+      show -((A + C) * 1) + C ≤ _ ∧ _ ≤ (A + C) * 1 - C
+      omega
+    | succ n ih =>
+      obtain ⟨u, v⟩ := ih
+      obtain ⟨p, q⟩ := h n
+      show -((A + C) * (2 * pow2 n)) + C ≤ _ ∧ _ ≤ (A + C) * (2 * pow2 n) - C
+      rw [Int.mul_left_comm]
+      omega
+  exact ⟨A + C, by omega, fun n => by have := go n; omega⟩
+
+/-- From some place on, a sequence moves by at most its error when it is scaled. -/
+theorem Seq.ahead (s : Seq) : ∃ C : Int, 0 ≤ C ∧ ∀ n k,
+    (s.f n - C) * pow2 k + C ≤ s.f (n + k) ∧ s.f (n + k) ≤ (s.f n + C) * pow2 k - C := by
+  obtain ⟨C, hC, h⟩ := s.doubles
+  refine ⟨C, hC, fun n k => ?_⟩
+  induction k with
+  | zero =>
+    show (s.f n - C) * 1 + C ≤ s.f n ∧ s.f n ≤ (s.f n + C) * 1 - C
+    omega
+  | succ k ih =>
+    obtain ⟨u, v⟩ := ih
+    obtain ⟨p, q⟩ := h (n + k)
+    show (s.f n - C) * (2 * pow2 k) + C ≤ s.f (n + k + 1) ∧
+      s.f (n + k + 1) ≤ (s.f n + C) * (2 * pow2 k) - C
+    rw [Int.mul_left_comm, Int.mul_left_comm (s.f n + C)]
+    omega
+
+theorem below_total (s t : Seq) : Below s.f t.f ∨ Below t.f s.f := by
+  refine Classical.or_iff_not_imp_left.2 fun no => ?_
+  obtain ⟨C, hC, h⟩ := s.ahead
+  obtain ⟨D, hD, g⟩ := t.ahead
+  obtain ⟨N, big⟩ : ∃ N, t.f N + (C + D) < s.f N := Classical.byContradiction fun c =>
+    no ⟨C + D, by omega, fun n => Int.not_lt.1 fun k => c ⟨n, k⟩⟩
+  have late : ∀ k, t.f (N + k) ≤ s.f (N + k) := fun k => by
+    obtain ⟨u, _⟩ := h N k
+    obtain ⟨_, v⟩ := g N k
+    have := Int.mul_le_mul_of_nonneg_right (by omega : t.f N + D ≤ s.f N - C)
+      (by have := pow2_pos k; omega : 0 ≤ pow2 k)
+    omega
+  have early : ∀ N, ∃ E : Int, 0 ≤ E ∧ ∀ n, n < N → t.f n ≤ s.f n + E := by
+    intro N
+    induction N with
+    | zero => exact ⟨0, by omega, fun n h => nomatch h⟩
+    | succ N ih =>
+      obtain ⟨E, hE, h⟩ := ih
+      refine ⟨E + (t.f N - s.f N).natAbs, by omega, fun n k => ?_⟩
+      by_cases e : n = N
+      · subst e; omega
+      · have := h n (by omega); omega
+  obtain ⟨E, hE, k⟩ := early N
+  refine ⟨E, hE, fun n => ?_⟩
+  by_cases c : n < N
+  · exact k n c
+  · obtain ⟨m, rfl⟩ := Nat.le.dest (Nat.not_lt.1 c)
+    have := late m
+    omega
+
+/-- A sequence that is not below zero grows at least like a multiple of the powers of two. -/
+theorem Seq.grows {s : Seq} (no : ¬ Below s.f fun _ => 0) :
+    ∃ (N : Nat) (S : Int), 1 ≤ S ∧ ∀ n, N ≤ n → pow2 n ≤ S * s.f n ∧ 1 ≤ s.f n := by
+  obtain ⟨C, hC, h⟩ := s.ahead
+  obtain ⟨N, big⟩ : ∃ N, C < s.f N := Classical.byContradiction fun c =>
+    no ⟨C, hC, fun n => by have := Int.not_lt.1 fun k => c ⟨n, k⟩; dsimp only; omega⟩
+  refine ⟨N, pow2 N, pow2_pos N, fun n hn => ?_⟩
+  obtain ⟨k, rfl⟩ := Nat.le.dest hn
+  have p := pow2_pos k
+  have q := pow2_pos N
+  have a := Int.mul_le_mul_of_nonneg_right (by omega : 1 ≤ s.f N - C) (by omega : 0 ≤ pow2 k)
+  have u := (h N k).1
+  have b : pow2 k ≤ s.f (N + k) := by omega
+  rw [pow2_add]
+  exact ⟨Int.mul_le_mul_of_nonneg_left b (by omega), by omega⟩
+
+theorem cancel {a b T : Int} (h : a * T ≤ b * T) (hT : 1 ≤ T) : a ≤ b :=
+  Int.le_of_mul_le_mul_right h (by omega)
+
+theorem mul_size {x y X Y : Int} (a : -X ≤ x) (b : x ≤ X) (c : -Y ≤ y) (d : y ≤ Y) :
+    x * y ≤ X * Y ∧ -(X * Y) ≤ x * y := by
+  have p := Int.mul_nonneg (by omega : 0 ≤ X - x) (by omega : 0 ≤ Y + y)
+  have q := Int.mul_nonneg (by omega : 0 ≤ X + x) (by omega : 0 ≤ Y - y)
+  have r := Int.mul_nonneg (by omega : 0 ≤ X - x) (by omega : 0 ≤ Y - y)
+  have s := Int.mul_nonneg (by omega : 0 ≤ X + x) (by omega : 0 ≤ Y + y)
+  constructor
+  · zlin
+  · zlin
+
+/-- `h` is the product of `f` and `g` up to a bounded error. -/
+def Times (f g h : Nat → Int) : Prop := ∃ C : Int, 0 ≤ C ∧ ∀ n,
+  h n * pow2 n ≤ f n * g n + C * pow2 n ∧ f n * g n ≤ h n * pow2 n + C * pow2 n
+
+theorem Times.symm {f g h : Nat → Int} : Times f g h → Times g f h
+  | ⟨C, hC, k⟩ => ⟨C, hC, fun n => by rw [Int.mul_comm (g n)]; exact k n⟩
+
+theorem Times.below {s t s' t' : Seq} {h h' : Nat → Int} (a : Times s.f t.f h)
+    (b : Times s'.f t'.f h') (p : Below s.f s'.f) (p' : Below s'.f s.f) (q : Below t.f t'.f)
+    (q' : Below t'.f t.f) : Below h h' := by
+  obtain ⟨A, hA, a⟩ := a
+  obtain ⟨B, hB, b⟩ := b
+  obtain ⟨P, hP, p⟩ := p
+  obtain ⟨P', hP', p'⟩ := p'
+  obtain ⟨Q, hQ, q⟩ := q
+  obtain ⟨Q', hQ', q'⟩ := q'
+  obtain ⟨K, hK, k⟩ := s.size
+  obtain ⟨L, hL, l⟩ := t'.size
+  have n1 := Int.mul_nonneg hK (by omega : 0 ≤ Q + Q')
+  have n2 := Int.mul_nonneg hL (by omega : 0 ≤ P + P')
+  refine ⟨A + B + K * (Q + Q') + L * (P + P'), by omega, fun n => cancel ?_ (pow2_pos n)⟩
+  have a := (a n).1
+  have b := (b n).2
+  have k := k n
+  have l := l n
+  have u := (mul_size k.1 k.2 (y := t.f n - t'.f n) (Y := Q + Q') (by have := q' n; omega)
+    (by have := q n; omega)).1
+  have v := (mul_size l.1 l.2 (y := s.f n - s'.f n) (Y := P + P') (by have := p' n; omega)
+    (by have := p n; omega)).1
+  zlin
+
+theorem Times.doubles {s t : Seq} {h : Nat → Int} (a : Times s.f t.f h) :
+    ∃ C : Int, 0 ≤ C ∧ ∀ n, h (n + 1) ≤ 2 * h n + C ∧ 2 * h n ≤ h (n + 1) + C := by
+  obtain ⟨A, hA, a⟩ := a
+  obtain ⟨P, hP, p⟩ := s.doubles
+  obtain ⟨Q, hQ, q⟩ := t.doubles
+  obtain ⟨K, hK, k⟩ := s.size
+  obtain ⟨L, hL, l⟩ := t.size
+  have n1 := Int.mul_nonneg hK hQ
+  have n2 := Int.mul_nonneg hL hP
+  refine ⟨3 * A + K * Q + L * P, by omega, fun n => ?_⟩
+  have T := pow2_pos n
+  have k := k n
+  have l := l (n + 1)
+  have p := p n
+  have q := q n
+  have a0 := a n
+  have a1 := a (n + 1)
+  have e : pow2 (n + 1) = 2 * pow2 n := rfl
+  rw [e] at l a1
+  have u := mul_size k.1 k.2 (y := t.f (n + 1) - 2 * t.f n) (Y := Q) (by omega) (by omega)
+  have v := mul_size l.1 l.2 (y := s.f (n + 1) - 2 * s.f n) (Y := P) (by omega) (by omega)
+  exact ⟨cancel (by zlin) T, cancel (by zlin) T⟩
+
+/-- The product of two sequences. -/
+def Seq.mul (s t : Seq) : Nat → Int := fun n => s.f n * t.f n / pow2 n
+
+theorem Seq.times (s t : Seq) : Times s.f t.f (s.mul t) := by
+  refine ⟨1, by omega, fun n => ?_⟩
+  have T := pow2_pos n
+  have a := Int.ediv_add_emod (s.f n * t.f n) (pow2 n)
+  have b := Int.emod_nonneg (s.f n * t.f n) (by omega : pow2 n ≠ 0)
+  have c := Int.emod_lt_of_pos (s.f n * t.f n) (by omega : 0 < pow2 n)
+  show s.f n * t.f n / pow2 n * pow2 n ≤ _ ∧ _ ≤ s.f n * t.f n / pow2 n * pow2 n + _
+  rw [Int.mul_comm _ (pow2 n)]
+  omega
+
+theorem Times.assoc {s t u p r : Seq} {q v : Nat → Int} (a : Times s.f t.f p.f) (b : Times p.f u.f q)
+    (c : Times t.f u.f r.f) (d : Times s.f r.f v) : Below q v ∧ Below v q := by
+  obtain ⟨A, hA, a⟩ := a
+  obtain ⟨B, hB, b⟩ := b
+  obtain ⟨C, hC, c⟩ := c
+  obtain ⟨D, hD, d⟩ := d
+  obtain ⟨K, hK, k⟩ := u.size
+  obtain ⟨L, hL, l⟩ := s.size
+  have n1 := Int.mul_nonneg hK hA
+  have n2 := Int.mul_nonneg hL hC
+  have both : ∀ n, q n ≤ v n + (B + D + K * A + L * C) ∧ v n ≤ q n + (B + D + K * A + L * C) := by
+    intro n
+    have T := pow2_pos n
+    have a := a n
+    have b := b n
+    have c := c n
+    have d := d n
+    have k := k n
+    have l := l n
+    have x := mul_size k.1 k.2 (y := p.f n * pow2 n - s.f n * t.f n) (Y := A * pow2 n) (by omega)
+      (by omega)
+    have y := mul_size l.1 l.2 (y := r.f n * pow2 n - t.f n * u.f n) (Y := C * pow2 n) (by omega)
+      (by omega)
+    have b1 := Int.mul_le_mul_of_nonneg_right b.1 (by omega : 0 ≤ pow2 n)
+    have b2 := Int.mul_le_mul_of_nonneg_right b.2 (by omega : 0 ≤ pow2 n)
+    have d1 := Int.mul_le_mul_of_nonneg_right d.1 (by omega : 0 ≤ pow2 n)
+    have d2 := Int.mul_le_mul_of_nonneg_right d.2 (by omega : 0 ≤ pow2 n)
+    exact ⟨cancel (cancel (by zlin) T) T, cancel (cancel (by zlin) T) T⟩
+  exact ⟨⟨_, by omega, fun n => (both n).1⟩, ⟨_, by omega, fun n => (both n).2⟩⟩
+
+instance seqSetoid : Setoid Seq where
+  r s t := Below s.f t.f ∧ Below t.f s.f
+  iseqv := ⟨fun s => ⟨.refl _, .refl _⟩, fun h => ⟨h.2, h.1⟩, fun h g =>
+    ⟨h.1.trans g.1, g.2.trans h.2⟩⟩
+
+/-- **The real numbers.** -/
+def Real : Type := Quotient seqSetoid
+
+namespace Real
+
+def mk (s : Seq) : Real := Quotient.mk seqSetoid s
+
+theorem eq {s t : Seq} (h : Below s.f t.f) (g : Below t.f s.f) : mk s = mk t := Quotient.sound ⟨h, g⟩
+
+theorem out (r : Real) : ∃ s, mk s = r := Quotient.exists_rep r
+
+def le : Real → Real → Prop := Quotient.lift₂ (fun s t => Below s.f t.f) fun _ _ _ _ p q =>
+  propext ⟨fun h => (p.2.trans h).trans q.1, fun h => (p.1.trans h).trans q.2⟩
+
+def addSeq (s t : Seq) : Seq := ⟨fun n => s.f n + t.f n, by
+  obtain ⟨C, hC, h⟩ := s.doubles
+  obtain ⟨D, hD, g⟩ := t.doubles
+  exact ⟨C + D, by omega, fun n => by have := h n; have := g n; dsimp only; omega⟩⟩
+
+def negSeq (s : Seq) : Seq := ⟨fun n => -s.f n, by
+  obtain ⟨C, hC, h⟩ := s.doubles
+  exact ⟨C, hC, fun n => by have := h n; dsimp only; omega⟩⟩
+
+def zeroSeq : Seq := ⟨fun _ => 0, 0, by omega, fun _ => by dsimp only; omega⟩
+
+def oneSeq : Seq := ⟨pow2, 0, by omega, fun n => by show 2 * pow2 n ≤ _ ∧ _ ≤ 2 * pow2 n + 0; omega⟩
+
+def mulSeq (s t : Seq) : Seq := ⟨s.mul t, (s.times t).doubles⟩
+
+theorem below_add {f g f' g' : Nat → Int} (h : Below f f') (k : Below g g') :
+    Below (fun n => f n + g n) fun n => f' n + g' n := by
+  obtain ⟨C, hC, h⟩ := h
+  obtain ⟨D, hD, k⟩ := k
+  exact ⟨C + D, by omega, fun n => by have := h n; have := k n; dsimp only; omega⟩
+
+theorem below_neg {f g : Nat → Int} (h : Below f g) : Below (fun n => -g n) fun n => -f n := by
+  obtain ⟨C, hC, h⟩ := h
+  exact ⟨C, hC, fun n => by have := h n; dsimp only; omega⟩
+
+theorem below_eq {f g : Nat → Int} (h : ∀ n, f n = g n) : Below f g :=
+  ⟨0, by omega, fun n => by have := h n; omega⟩
+
+def add : Real → Real → Real := Quotient.lift₂ (fun s t => mk (addSeq s t)) fun _ _ _ _ p q =>
+  eq (below_add p.1 q.1) (below_add p.2 q.2)
+
+def neg : Real → Real := Quotient.lift (fun s => mk (negSeq s)) fun _ _ p =>
+  eq (below_neg p.2) (below_neg p.1)
+
+def mul : Real → Real → Real := Quotient.lift₂ (fun s t => mk (mulSeq s t)) fun s t s' t' p q =>
+  eq ((s.times t).below (s'.times t') p.1 p.2 q.1 q.2)
+    ((s'.times t').below (s.times t) p.2 p.1 q.2 q.1)
+
+theorem mul_eq {s t u : Seq} (h : Times s.f t.f u.f) : mul (mk s) (mk t) = mk u :=
+  eq ((s.times t).below h (.refl _) (.refl _) (.refl _) (.refl _))
+    (h.below (s.times t) (.refl _) (.refl _) (.refl _) (.refl _))
+
+instance : Num Real where
+  add := add
+  mul := mul
+  neg := neg
+  sub a b := add a (neg b)
+  le := le
+  zero := mk zeroSeq
+  one := mk oneSeq
+  add_assoc' a b c := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b; obtain ⟨c, rfl⟩ := out c
+    exact eq (below_eq fun n => Int.add_assoc _ _ _) (below_eq fun n => (Int.add_assoc _ _ _).symm)
+  add_comm' a b := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b
+    exact eq (below_eq fun n => Int.add_comm _ _) (below_eq fun n => Int.add_comm _ _)
+  add_zero' a := by
+    obtain ⟨a, rfl⟩ := out a
+    exact eq (below_eq fun n => Int.add_zero _) (below_eq fun n => (Int.add_zero _).symm)
+  add_neg' a := by
+    obtain ⟨a, rfl⟩ := out a
+    exact eq (below_eq fun n => Int.add_right_neg _) (below_eq fun n => (Int.add_right_neg _).symm)
+  sub_eq' _ _ := rfl
+  mul_assoc' a b c := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b; obtain ⟨c, rfl⟩ := out c
+    have h := Times.assoc (p := mulSeq a b) (r := mulSeq b c) (a.times b) ((mulSeq a b).times c)
+      (b.times c) (a.times (mulSeq b c))
+    exact eq h.1 h.2
+  mul_comm' a b := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b
+    exact mul_eq (u := mulSeq b a) (b.times a).symm
+  mul_one' a := by
+    obtain ⟨a, rfl⟩ := out a
+    refine mul_eq ⟨0, by omega, fun n => ?_⟩
+    show a.f n * pow2 n ≤ a.f n * pow2 n + 0 * pow2 n ∧ a.f n * pow2 n ≤ a.f n * pow2 n + 0 * pow2 n
+    omega
+  mul_add' a b c := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b; obtain ⟨c, rfl⟩ := out c
+    refine mul_eq (u := addSeq (mulSeq a b) (mulSeq a c)) ?_
+    obtain ⟨C, hC, h⟩ := a.times b
+    obtain ⟨D, hD, g⟩ := a.times c
+    refine ⟨C + D, by omega, fun n => ?_⟩
+    have h := h n
+    have g := g n
+    show (a.mul b n + a.mul c n) * pow2 n ≤ a.f n * (b.f n + c.f n) + (C + D) * pow2 n ∧
+      a.f n * (b.f n + c.f n) ≤ (a.mul b n + a.mul c n) * pow2 n + (C + D) * pow2 n
+    rw [Int.add_mul, Int.add_mul, Int.mul_add]
+    omega
+  le_total' a b := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b
+    exact below_total a b
+  le_trans' a b c := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b; obtain ⟨c, rfl⟩ := out c
+    exact Below.trans
+  le_antisymm' a b := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b
+    exact eq
+  add_le' a b c := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b; obtain ⟨c, rfl⟩ := out c
+    exact fun h => below_add h (.refl _)
+  mul_pos' a b := by
+    obtain ⟨a, rfl⟩ := out a; obtain ⟨b, rfl⟩ := out b
+    intro ha hb h
+    obtain ⟨N, S, hS, p⟩ := Seq.grows ha
+    obtain ⟨M, U, hU, q⟩ := Seq.grows hb
+    obtain ⟨C, hC, h⟩ : Below (a.mul b) fun _ => 0 := h
+    obtain ⟨D, hD, t⟩ := a.times b
+    obtain ⟨n, hn, big⟩ := pow2_unbounded (S * U * (C + D)) (N + M)
+    have p := p n (by omega)
+    have q := q n (by omega)
+    have t := (t n).2
+    have h := h n
+    dsimp only at h
+    have T := pow2_pos n
+    have x := Int.mul_le_mul p.1 q.1 (by omega) (by omega)
+    have SU := Int.mul_nonneg (by omega : 0 ≤ S) (by omega : 0 ≤ U)
+    have y := Int.mul_le_mul_of_nonneg_left t SU
+    have z := Int.mul_le_mul_of_nonneg_right (by omega : a.mul b n ≤ C) (by omega : 0 ≤ pow2 n)
+    have z := Int.mul_le_mul_of_nonneg_left z SU
+    exact Int.not_le.2 big (cancel (by zlin) T)
+  zero_ne_one' h := by
+    obtain ⟨C, hC, h⟩ : Below pow2 fun _ => 0 := (Quotient.exact h).2
+    obtain ⟨n, _, big⟩ := pow2_unbounded C 0
+    have := h n
+    dsimp only at this
+    omega
+
+open Classical in
+/-- Positive numbers have an inverse. -/
+theorem inverse_pos {a : Real} (h : ¬ a ≤ 0) : ∃ b : Real, a * b = 1 := by
+  obtain ⟨a, rfl⟩ := out a
+  have h : ¬ Below a.f fun _ => 0 := h
+  obtain ⟨N, S, hS, p⟩ := Seq.grows h
+  obtain ⟨K, hK, k⟩ := a.size
+  obtain ⟨C, hC, c⟩ := a.doubles
+  let g : Nat → Int := fun n => if N ≤ n then pow2 n * pow2 n / a.f n else 0
+  have late : ∀ n, N ≤ n → g n * a.f n ≤ pow2 n * pow2 n ∧ pow2 n * pow2 n ≤ g n * a.f n + a.f n ∧
+      0 ≤ g n ∧ g n ≤ S * pow2 n := by
+    intro n hn
+    have q := p n hn
+    have T := pow2_pos n
+    have e : g n = pow2 n * pow2 n / a.f n := if_pos hn
+    have x := Int.ediv_add_emod (pow2 n * pow2 n) (a.f n)
+    have y := Int.emod_nonneg (pow2 n * pow2 n) (by omega : a.f n ≠ 0)
+    have z := Int.emod_lt_of_pos (pow2 n * pow2 n) (by omega : 0 < a.f n)
+    rw [← e, Int.mul_comm (a.f n)] at x
+    have TT := Int.mul_nonneg (by omega : 0 ≤ pow2 n) (by omega : 0 ≤ pow2 n)
+    have pos : 0 ≤ g n := by
+      rw [e]
+      exact Int.ediv_nonneg TT (by omega)
+    refine ⟨by omega, by omega, pos, cancel (T := a.f n) ?_ q.2⟩
+    have w := Int.mul_le_mul_of_nonneg_right q.1 (by omega : 0 ≤ pow2 n)
+    have v : g n * a.f n ≤ pow2 n * pow2 n := by omega
+    zlin
+  have early : ∀ n, ¬ N ≤ n → g n = 0 := fun n hn => if_neg hn
+  have doubles : ∃ C : Int, 0 ≤ C ∧ ∀ n, g (n + 1) ≤ 2 * g n + C ∧ 2 * g n ≤ g (n + 1) + C := by
+    have n1 := Int.mul_nonneg hC (by omega : 0 ≤ S)
+    have n2 := Int.mul_nonneg (by omega : 0 ≤ 2 * K + C * S) (by omega : 0 ≤ S)
+    have n3 := Int.mul_nonneg (by omega : 0 ≤ S) (by have := pow2_pos N; omega : 0 ≤ pow2 N)
+    refine ⟨(2 * K + C * S) * S + S * pow2 N, by omega, fun n => ?_⟩
+    have T := pow2_pos n
+    by_cases hn : N ≤ n
+    · obtain ⟨u1, u2, u3, u4⟩ := late n hn
+      obtain ⟨v1, v2, v3, v4⟩ := late (n + 1) (by omega)
+      have q := p n hn
+      have k0 := k n
+      have k1 := k (n + 1)
+      have c := c n
+      have e : pow2 (n + 1) = 2 * pow2 n := rfl
+      rw [e] at v1 v2 v4 k1
+      have w := mul_size (by omega : -(S * (2 * pow2 n)) ≤ g (n + 1)) v4
+        (y := a.f (n + 1) - 2 * a.f n) (Y := C) (by omega) (by omega)
+      have r := Int.mul_le_mul_of_nonneg_left q.1 (by omega : 0 ≤ 2 * K + C * S)
+      have key : (g (n + 1) - 2 * g n) * a.f n ≤ ((2 * K + C * S) * S) * a.f n ∧
+          (2 * g n - g (n + 1)) * a.f n ≤ ((2 * K + C * S) * S) * a.f n := by
+        constructor
+        · zlin
+        · zlin
+      have k1 := cancel key.1 q.2
+      have k2 := cancel key.2 q.2
+      omega
+    · rw [early n hn]
+      by_cases hm : N ≤ n + 1
+      · obtain ⟨_, _, v3, v4⟩ := late (n + 1) hm
+        have : n + 1 = N := by omega
+        rw [this] at v3 v4 ⊢
+        omega
+      · rw [early _ hm]
+        omega
+  refine ⟨mk ⟨g, doubles⟩, ?_⟩
+  have one : (1 : Real) = mk oneSeq := one_eq
+  rw [one]
+  refine mul_eq (s := a) (t := ⟨g, doubles⟩) (u := oneSeq) ⟨K + pow2 N, by have := pow2_pos N; omega,
+    fun n => ?_⟩
+  have T := pow2_pos n
+  have TN := pow2_pos N
+  have n1 := Int.mul_nonneg hK (by omega : 0 ≤ pow2 n)
+  have n2 := Int.mul_nonneg (by omega : 0 ≤ pow2 N) (by omega : 0 ≤ pow2 n)
+  show pow2 n * pow2 n ≤ a.f n * g n + (K + pow2 N) * pow2 n ∧
+    a.f n * g n ≤ pow2 n * pow2 n + (K + pow2 N) * pow2 n
+  rw [Int.mul_comm (a.f n), Int.add_mul]
+  by_cases hn : N ≤ n
+  · obtain ⟨u1, u2, u3, u4⟩ := late n hn
+    have k := k n
+    omega
+  · rw [early n hn]
+    have := Int.mul_le_mul_of_nonneg_right (pow2_mono (by omega : n ≤ N)) (by omega : 0 ≤ pow2 n)
+    have TT := Int.mul_nonneg (by omega : 0 ≤ pow2 n) (by omega : 0 ≤ pow2 n)
+    omega
+
+theorem inverse {a : Real} (h : a ≠ 0) : ∃ b : Real, a * b = 1 := by
+  by_cases p : a ≤ 0
+  · have q : ¬ -a ≤ 0 := fun q => h (by lin)
+    obtain ⟨b, e⟩ := inverse_pos q
+    exact ⟨-b, by rw [← e]; ring⟩
+  · exact inverse_pos p
+
+open Classical in
+noncomputable instance : Fld Real where
+  inv a := if h : ∃ b : Real, a * b = 1 then choose h else 0
+  mul_inv' a h := by
+    dsimp only
+    rw [dif_pos (inverse h)]
+    exact choose_spec (inverse h)
+
+/-- The fraction `m / 2 ^ n` is not above `s`. -/
+def Under (m : Int) (n : Nat) (f : Nat → Int) : Prop :=
+  ∃ C : Int, ∀ k, m * pow2 k ≤ f (n + k) + C
+
+theorem Under.mono {m : Int} {n : Nat} {f g : Nat → Int} (h : Under m n f) (b : Below f g) :
+    Under m n g := by
+  obtain ⟨C, h⟩ := h
+  obtain ⟨D, _, b⟩ := b
+  exact ⟨C + D, fun k => by have := h k; have := b (n + k); omega⟩
+
+theorem Under.bound (u : Seq) : ∃ C : Int, 0 ≤ C ∧ ∀ m n, Under m n u.f → m ≤ u.f n + C := by
+  obtain ⟨C, hC, h⟩ := u.ahead
+  refine ⟨C, hC, fun m n ⟨D, d⟩ => Int.not_lt.1 fun c => ?_⟩
+  obtain ⟨k, _, big⟩ := pow2_unbounded D 0
+  have a := d k
+  have b := (h n k).2
+  have := Int.mul_le_mul_of_nonneg_right (by omega : u.f n + C + 1 ≤ m)
+    (by have := pow2_pos k; omega : 0 ≤ pow2 k)
+  rw [Int.add_mul (u.f n + C)] at this
+  omega
+
+theorem under_self (s : Seq) : ∃ C : Int, 0 ≤ C ∧ ∀ n, Under (s.f n - C) n s.f := by
+  obtain ⟨C, hC, h⟩ := s.ahead
+  exact ⟨C, hC, fun n => ⟨0, fun k => by have := (h n k).1; omega⟩⟩
+
+theorem Under.finer {m : Int} {n : Nat} {f : Nat → Int} (h : Under m n f) : Under (2 * m) (n + 1) f := by
+  obtain ⟨C, h⟩ := h
+  refine ⟨C, fun k => ?_⟩
+  have := h (k + 1)
+  have e : m * pow2 (k + 1) = 2 * m * pow2 k := by
+    show m * (2 * pow2 k) = _
+    rw [Int.mul_left_comm, Int.mul_assoc]
+  rw [e, (by omega : n + (k + 1) = n + 1 + k)] at this
+  exact this
+
+theorem Under.coarser {x : Int} {n : Nat} {f : Nat → Int} (h : Under x (n + 1) f) :
+    Under (x / 2) n f := by
+  obtain ⟨C, h⟩ := h
+  refine ⟨C.natAbs + (x / 2 - f n).natAbs, fun k => ?_⟩
+  cases k with
+  | zero =>
+    show x / 2 * 1 ≤ f n + _
+    omega
+  | succ k =>
+    have a := h k
+    rw [(by omega : n + 1 + k = n + (k + 1))] at a
+    have b := Int.mul_le_mul_of_nonneg_right (by omega : 2 * (x / 2) ≤ x)
+      (by have := pow2_pos k; omega : 0 ≤ pow2 k)
+    show x / 2 * (2 * pow2 k) ≤ _
+    rw [Int.mul_left_comm, ← Int.mul_assoc]
+    omega
+
+/-- A set of whole numbers with a member and an upper bound has a greatest member. This lemma is
+copied from `GridMotion.lean`. -/
+theorem greatest {Q : Int → Prop} (some : ∃ n, Q n) (bound : ∃ b, ∀ n, Q n → n ≤ b) :
+    ∃ n, Q n ∧ ∀ m, Q m → m ≤ n := by
+  obtain ⟨n, hn⟩ := some
+  obtain ⟨b, hb⟩ := bound
+  have climb : ∀ (k : Nat) (n : Int), Q n → b ≤ n + k → ∃ n, Q n ∧ ∀ m, Q m → m ≤ n := by
+    intro k
+    induction k with
+    | zero => exact fun n hn h => ⟨n, hn, fun m hm => by have := hb m hm; omega⟩
+    | succ k ih =>
+      intro n hn h
+      by_cases c : ∃ m, Q m ∧ n < m
+      · obtain ⟨m, hm, nm⟩ := c
+        exact ih m hm (by omega)
+      · exact ⟨n, hn, fun m hm => Int.not_lt.1 fun i => c ⟨m, hm, i⟩⟩
+  exact climb (b - n).toNat n hn (by have := Int.self_le_toNat (b - n); omega)
+
+theorem has_sup (S : Real → Prop) (some : ∃ t, S t) (bound : ∃ u, ∀ t, S t → t ≤ u) :
+    ∃ m, (∀ t, S t → t ≤ m) ∧ ∀ u, (∀ t, S t → t ≤ u) → m ≤ u := by
+  let Q : Nat → Int → Prop := fun n x => ∃ s, S (mk s) ∧ Under x n s.f
+  have cap : ∀ u : Seq, (∀ t, S t → t ≤ mk u) → ∃ C : Int, 0 ≤ C ∧ ∀ n x, Q n x → x ≤ u.f n + C := by
+    intro u hu
+    obtain ⟨C, hC, h⟩ := Under.bound u
+    exact ⟨C, hC, fun n x ⟨s, hs, k⟩ => h x n (k.mono (hu _ hs))⟩
+  have top : ∀ n, ∃ x, Q n x ∧ ∀ y, Q n y → y ≤ x := by
+    intro n
+    obtain ⟨t, ht⟩ := some
+    obtain ⟨s, rfl⟩ := out t
+    obtain ⟨u, hu⟩ := bound
+    obtain ⟨u, rfl⟩ := out u
+    obtain ⟨C, _, h⟩ := under_self s
+    obtain ⟨D, _, d⟩ := cap u hu
+    exact greatest ⟨_, s, ht, h n⟩ ⟨_, d n⟩
+  let m : Nat → Int := fun n => Classical.choose (top n)
+  have hm : ∀ n, Q n (m n) ∧ ∀ y, Q n y → y ≤ m n := fun n => Classical.choose_spec (top n)
+  let M : Seq := ⟨m, 1, by omega, fun n => by
+    obtain ⟨⟨s, hs, h⟩, _⟩ := hm n
+    obtain ⟨⟨t, ht, g⟩, _⟩ := hm (n + 1)
+    have a := (hm (n + 1)).2 _ ⟨s, hs, h.finer⟩
+    have b := (hm n).2 _ ⟨t, ht, g.coarser⟩
+    omega⟩
+  refine ⟨mk M, fun t ht => ?_, fun u hu => ?_⟩
+  · obtain ⟨s, rfl⟩ := out t
+    obtain ⟨C, hC, h⟩ := under_self s
+    exact ⟨C, hC, fun n => by
+      have := (hm n).2 _ ⟨s, ht, h n⟩
+      show s.f n ≤ m n + C
+      omega⟩
+  · obtain ⟨u, rfl⟩ := out u
+    obtain ⟨C, hC, h⟩ := cap u hu
+    exact ⟨C, hC, fun n => h n _ (hm n).1⟩
+
+/-- **The real numbers are an ordered field without gaps.** -/
+noncomputable instance : RealField Real where
+  sup := has_sup
+
+end Real
+
+/-! ## From solids to cells
+
+These two lemmas are for parts of any shape that slide, tilt or turn. A list `name` of pairs of
+pieces is given, and every pair has finitely many cells. If the cells of a pair hold every position in
+which its pieces are apart, the map holds every legal position. If the pieces are apart in every cell,
+every position of the map is legal. With both, the map is the legal space. -/
+
+section
+variable {R : Type} [Fld R] {A P I X Q C : Type} [Listed A] {pieces : P → List I}
+  {piece : X → I → (A → R) → Prop} {cells : Q → List C} {cell : Q → C → X → Prop}
+  {name : Q → (P × I) × (P × I)}
+
+theorem solids_outer (closed : ∀ x i, Closed (piece x i))
+    (only : ∀ k, (name k).1.1 ≠ (name k).2.1 ∧ (name k).1.2 ∈ pieces (name k).1.1 ∧
+      (name k).2.2 ∈ pieces (name k).2.1)
+    (cut : ∀ k x, Apart (piece x (name k).1.2) (piece x (name k).2.2) → ∃ c, c ∈ cells k ∧ cell k c x)
+    (x : X) (legal : ∀ p q, p ≠ q → Apart (Union (piece x) (pieces p)) (Union (piece x) (pieces q))) :
+    Space cells cell x := fun k =>
+  cut k x ((solids_apart pieces piece closed x).1 legal _ _ (only k).1 _ (only k).2.1 _ (only k).2.2)
+
+theorem solids_inner (closed : ∀ x i, Closed (piece x i))
+    (every : ∀ p q, p ≠ q → ∀ i, i ∈ pieces p → ∀ j, j ∈ pieces q →
+      ∃ k, name k = ((p, i), (q, j)) ∨ name k = ((q, j), (p, i)))
+    (cut : ∀ k x c, c ∈ cells k → cell k c x → Apart (piece x (name k).1.2) (piece x (name k).2.2))
+    (x : X) (h : Space cells cell x) :
+    ∀ p q, p ≠ q → Apart (Union (piece x) (pieces p)) (Union (piece x) (pieces q)) := by
+  refine (solids_apart pieces piece closed x).2 fun p q n i hi j hj => ?_
+  obtain ⟨k, e | e⟩ := every p q n i hi j hj
+  · obtain ⟨c, m, r⟩ := h k
+    have := cut k x c m r
+    rwa [e] at this
+  · obtain ⟨c, m, r⟩ := h k
+    have := cut k x c m r
+    rw [e] at this
+    exact fun ⟨z, a, b⟩ => this ⟨z, b, a⟩
+
+/-- **A separating plane keeps two pieces apart.** One piece lies on one side of a plane and the other
+piece on the other side. The direction `v` shows that the plane is a real plane, with a weight that
+is not zero. This is how a cell for two convex pieces is checked, also when they are tilted. -/
+theorem plane_apart {B C : (A → R) → Prop} (w : List (A × R)) (c : R) {v : A → R}
+    (real : 0 < weigh w v) (one : ∀ z, B z → weigh w z ≤ c) (other : ∀ z, C z → c ≤ weigh w z) :
+    Apart B C := by
+  rintro ⟨z, ⟨e, he, g⟩, ⟨e', he', g'⟩⟩
+  have shift : ∀ e : R, 0 < e → ∃ d : R, 0 < d ∧ ∀ a, Near e (v a * 0) (v a * d) ∧
+      Near e (v a * 0) (v a * -d) := by
+    intro e he
+    obtain ⟨d, hd, h⟩ := all_small
+      (Q := fun a d => ∀ s t, Near d s t → Near e (v a * s) (v a * t)) (Listed.all : List A)
+      (fun _ _ _ q de s t n => q s t (n.mono de)) fun a _ => scale_near (v a) he
+    have h2 := two_half d
+    have hp := half_pos hd
+    exact ⟨half d, hp, fun a => ⟨h a (Listed.mem a) _ _ ⟨by lin, by lin⟩,
+      h a (Listed.mem a) _ _ ⟨by lin, by lin⟩⟩⟩
+  obtain ⟨d, hd, h⟩ := shift e he
+  obtain ⟨d', hd', h'⟩ := shift e' he'
+  have move : ∀ t : R, weigh w (fun a => 1 * z a + t * v a) = weigh w z + t * weigh w v := fun t => by
+    rw [weigh_mix]
+    ring
+  have p := one _ (g (fun a => 1 * z a + d * v a) fun a => by
+    obtain ⟨⟨x, y⟩, _⟩ := h a
+    exact ⟨by lin, by lin⟩)
+  have q := other _ (g' (fun a => 1 * z a + -d' * v a) fun a => by
+    obtain ⟨_, x, y⟩ := h' a
+    exact ⟨by lin, by lin⟩)
+  rw [move] at p q
+  have u := mul_pos hd real
+  have u' := mul_pos hd' real
+  lin
+
+end
+
+/-! ## Two small puzzles, checked by the kernel
+
+The program runs inside Lean here. A tray holds two square blocks of side 1. In a tray of length 3
+and width 1 they cannot change their order. In a tray of length 2 and width 2 they can trade places. The
+statements are about continuous motion with real numbers. -/
+
+section Examples
+
+open Lean Elab Tactic in
+/-- Proves `t = true` or `t = false` by asking the kernel to compute `t`. -/
+elab "compute" : tactic => do
+  let goal ← getMainGoal
+  let some (_, _, b) := (← instantiateMVars (← goal.getType)).consumeMData.eq? | throwError "compute"
+  goal.assign (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) b)
+  replaceMainGoal []
+
+/-- A box in the plane from `(a, c)` to `(b, d)`. -/
+def flat (a b c d : Int) (h : a < b ∧ c < d := by decide) : Box Bool :=
+  ⟨fun i => cond i c a, fun i => cond i d b, fun i => match i with | false => h.1 | true => h.2⟩
+
+/-- The names of the parts: the tray and two blocks. -/
+inductive Piece
+  | tray
+  | red
+  | blue
+deriving DecidableEq
+
+instance : Listed Piece := ⟨[.tray, .red, .blue], fun p => by cases p <;> simp⟩
+instance : Listed Bool := ⟨[false, true], fun p => by cases p <;> simp⟩
+
+/-- A tray of inner length `l` and inner width `w` with two unit squares. -/
+def twoBlocks (walls : List (Box Bool)) : BoxPuzzle Piece Bool where
+  boxes | .tray => walls | _ => [flat 0 1 0 1]
+  fixed | .tray => true | _ => false
+  shave _ := 0
+
+def narrow : BoxPuzzle Piece Bool :=
+  twoBlocks [flat (-1) 0 (-1) 2, flat 3 4 (-1) 2, flat (-1) 4 (-1) 0, flat (-1) 4 1 2]
+
+def square : BoxPuzzle Piece Bool :=
+  twoBlocks [flat (-1) 0 (-1) 3, flat 2 3 (-1) 3, flat (-1) 3 (-1) 0, flat (-1) 3 2 3]
+
+/-- Red at the left end, blue one unit to the right. -/
+def seat : Piece × Bool → Int
+  | (.blue, false) => 1
+  | _ => 0
+
+/-- Blue is at least one unit to the left of red. -/
+def traded : List (Diff (Piece × Bool)) := [⟨some (.blue, false), some (.red, false), -1, 0⟩]
+
+theorem narrow_program : decideGoal narrow.demands 0 seat traded = false := by compute
+
+theorem square_program : decideGoal square.demands 0 seat traded = true := by compute
+
+/-- In the narrow tray no continuous motion trades the blocks. -/
+theorem narrow_stays : ¬ ∃ y : Piece × Bool → Real, Meets (num 0) traded y ∧
+    Joined (narrow.Legal (num 0)) (fun k => num (seat k)) y := fun h => by
+  have := (box_puzzle_decided narrow 0 narrow.thick_zero seat traded).2 h
+  rw [narrow_program] at this
+  exact nomatch this
+
+/-- In the square tray a continuous motion trades them. There is no room to spare. -/
+theorem square_trades : ∃ y : Piece × Bool → Real, Meets (num 0) traded y ∧
+    Joined (square.Legal (num 0)) (fun k => num (seat k)) y :=
+  (box_puzzle_decided square 0 square.thick_zero seat traded).1 square_program
+
+end Examples
+
 end PartsMap
+
+#print axioms PartsMap.chain_of_time
+#print axioms PartsMap.unit_unsplit
+#print axioms PartsMap.chain_of_motion
+#print axioms PartsMap.joined_iff_chain
+#print axioms PartsMap.single_flips
+#print axioms PartsMap.search_finishes
+#print axioms PartsMap.search_exact
+#print axioms PartsMap.outer_blocks
+#print axioms PartsMap.inner_solves
+#print axioms PartsMap.trust_region
+#print axioms PartsMap.trust_blocks
+#print axioms PartsMap.union_apart
+#print axioms PartsMap.brick_apart
+#print axioms PartsMap.solids_outer
+#print axioms PartsMap.solids_inner
+#print axioms PartsMap.plane_apart
+#print axioms PartsMap.legal_iff_map
+#print axioms PartsMap.box_puzzle_decided
+#print axioms PartsMap.joined_same
+#print axioms PartsMap.critical_gap
+#print axioms PartsMap.box_critical_gap
+#print axioms PartsMap.steps_are_cycles
+#print axioms PartsMap.worn_down
+#print axioms PartsMap.Real.instRealField
+#print axioms PartsMap.narrow_stays
+#print axioms PartsMap.square_trades

@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 
 /-- The poses of a row can be pushed to its left end: first back from `x = 1`, then down to the
 line `z = 3j`, then along this line. -/

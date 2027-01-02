@@ -1,5 +1,5 @@
 from pathlib import Path
-src = Path('/home/user/swarm/manifold_bars/research/manifold_bars.md').read_text()
+src = Path('/home/user/lib/research/universal/manifold_bars.md').read_text()
 out = src
 changes = []
 def rep(a, b):
@@ -22,12 +22,16 @@ rep("because $2|I|$ still bounds the number of straight bars involved.",
     "because $2|I|$ still bounds the number of straight bars involved. (For $k\\le c$ there is nothing to prove, since $c\\le(N+c)/2$.) Equality again gives only tori, so a wheel counts as two bars. A bar with only two positions counts nothing ([second reading, repair 3](manifold_bars_review.md#repair-3-wheels-count-twice-two-position-bars-count-nothing)).")
 rep("All surfaces found are orientable. The checker below confirms the examples and does not repeat the search.",
     "All surfaces found are orientable. A second search with another program gave the same genera and the same least numbers for three positions on each bar, also for surfaces that are only a separate piece of the space. The checker below confirms the examples and does not repeat the search. With bars alone no closed surface of genus at least two has fewer than 15 positions in all. With two wheels and one bar, 11 positions and 38 poses are enough for genus two ([second reading](manifold_bars_review.md)).")
+rep("Which closed surfaces without orientation occur? Four bars give none by Theorem 2.",
+    "Which closed surfaces without orientation occur? Some do. Eight bars with three positions each have one of Euler characteristic $-24$ as their space of poses, and up to homotopy every genus from six on occurs ([second reading, Theorem B](manifold_bars_review.md#the-count-as-one-theorem)). Four bars give none by Theorem 2.")
 rep("The searches above found no surface without orientation.",
-    "The searches above found no surface without orientation. On branched tracks two parts suffice from genus six on, by a theorem of Cauty ([Koyama, Krasinkiewicz and Spież, Theorem 1.4](https://arxiv.org/pdf/0712.3470)).")
+    "The searches above with five bars found no surface without orientation. So the least number of bars lies between 5 and 8.")
 rep("Theorem 1 is known mathematics in another language. Spaces of this kind and their groups go back to Davis.",
     "Theorem 1 is known mathematics in another language. Spaces of this kind and their groups go back to Davis. The surface of the ring of $n$ bars, with its genus, was found by [Servatius, Droms and Servatius](https://users.wpi.edu/~bservat/surface.pdf) in 1989 as a set of squares of the $n$-cube.")
 rep("Theorem 2 answers a small part of the corresponding question for a fixed number of straight bars.",
     "Theorem 2 answers a small part of the corresponding question for a fixed number of straight bars. The number five belongs to straight tracks. By a theorem of Kuperberg every closed orientable surface except the sphere embeds in a product of two graphs ([Theorem 1.3 there](https://arxiv.org/pdf/0712.3470)), so two parts on branched tracks give every genus from one on.")
+rep("The theorems are written proofs without a second reading.",
+    "The theorems are written proofs. A [second reading](manifold_bars_review.md) confirmed them, and its repairs are included here.")
 Path('/home/user/swarm/manifold_bars_review/patched/manifold_bars.md').write_text(out)
 text = ["## (h) Every change in manifold_bars.md", "", "Each old text occurs exactly once. `patched/manifold_bars.md` has all of them applied.", ""]
 for k, (a, b) in enumerate(changes, 1):

@@ -4,7 +4,6 @@ import LongPlays
 import StepGraphs
 import Unwind
 import UnwindBars
-import IdleLoop
 /-!
 When a helpful move is never wrong.
 
@@ -18,8 +17,9 @@ Straight bars with rules between pairs, as in PairGates.lean.
   is at or beyond some place and another bar is at or beyond some place.
 * `two_place_moves`: it holds for all rules between pairs when every bar has at most two places.
 * `same_kind`: in both cases any two plays with the same ends deform into each other.
-* `corner_no_seven`, `two_place_no_seven`: so such machines, with any number of hidden bars, never
-  allow exactly seven of the eight settings of three switches.
+* `majority`, `no_lock`: if each visible bar is on above one cut, the settings that such a machine
+  shows are closed under majority. So with any number of hidden bars it is never a lock for "at
+  least one of k is on" with k at least 3.
 
 `Moves` and `Distance` are those of LongPlays.lean and `Homotopic` is that of StepGraphs.lean.
 See research/bars/three_positions.md.
@@ -474,24 +474,55 @@ theorem same_kind (nd : bars.Nodup) (all : ∀ i, i ∈ bars) (mc : Medians M)
   obtain ⟨γ,d⟩ := down nd all mc h.last _ p h.first (steps_of h) rfl
   exact (shrink_down nd all mc h γ d).trans (shrink_down nd all mc k γ d).symm
 
-/-- So such a machine never allows exactly seven of the eight settings of three switches, with any
-number of hidden bars and for any choice of the on places. -/
-theorem no_seven {W : Type} (nd : bars.Nodup) (all : ∀ i, i ∈ bars) (mc : Medians M)
-    {d : View W I} {A : (W → Bool) → Prop} {a b c : W} {z : W → Bool}
-    (h : IdleLoop.Corner A a b c z) : ¬ Realizes M d A := by
+/-- The state that at least two of three switches have. -/
+def most (x y z : Bool) : Bool := (x && y) || (y && z) || (x && z)
+
+/-- **Majority.** Let medians of legal poses be legal and let each visible bar be off up to one
+cut and on above it. Then the majority of three allowed settings is allowed. Hidden bars do not
+matter, and nothing is asked about moves. -/
+theorem majority {W : Type} (mc : Medians M) {d : View W I} {cut : W → Nat}
+    (one : ∀ v x, d.on v x = decide (cut v < x)) {A : (W → Bool) → Prop} (ex : Realizes M d A)
+    {s t u : W → Bool} (hs : A s) (ht : A t) (hu : A u) : A fun v => most (s v) (t v) (u v) := by
+  obtain ⟨p,lp,hp⟩ := ex.full hs
+  obtain ⟨q,lq,hq⟩ := ex.full ht
+  obtain ⟨r,lr,hr⟩ := ex.full hu
+  have : d.read (med p q r) = fun v => most (s v) (t v) (u v) := by
+    subst hp; subst hq; subst hr
+    funext v
+    show d.on v (mid _ _ _) = most (d.on v _) (d.on v _) (d.on v _)
+    simp only [one]
+    by_cases a : cut v < p (d.bar v) <;> by_cases b : cut v < q (d.bar v) <;>
+      by_cases c : cut v < r (d.bar v) <;> simp only [a,b,c,decide_True,decide_False] <;>
+      simp only [most,Bool.and_true,Bool.and_false,Bool.or_true,Bool.or_false,Bool.and_self,
+        decide_eq_true_eq,decide_eq_false_iff_not] <;>
+      unfold mid <;> (repeat' split) <;> omega
+  exact this ▸ ex.sound (mc p q r lp lq lr)
+
+/-- **No lock.** So such a machine never realizes "at least one is on" for three or more switches,
+with any number of hidden bars. -/
+theorem no_lock {W : Type} (mc : Medians M) {d : View W I} {cut : W → Nat}
+    (one : ∀ v x, d.on v x = decide (cut v < x)) {a b c : W} (ab : a ≠ b) (ac : a ≠ c)
+    (bc : b ≠ c) : ¬ Realizes M d Some := by
+  letI : DecidableEq W := Classical.typeDecidableEq W
   intro ex
-  obtain ⟨⟨p,α,hp,k,s⟩,no,_⟩ := IdleLoop.idle_bars ex h
-  exact no p α hp k s (same_kind nd all mc k (.stop k.first))
+  have lone : ∀ v : W, Some fun w : W => decide (w = v) := fun v => ⟨v,by simp⟩
+  obtain ⟨v,hv⟩ := majority mc one ex (lone a) (lone b) (lone c)
+  by_cases e1 : v = a
+  · subst e1; simp [most,ab,ac] at hv
+  · by_cases e2 : v = b
+    · subst e2; simp [most,e1,bc] at hv
+    · simp [most,e1,e2] at hv
 
-theorem corner_no_seven {W : Type} (top : I → Nat) (S : Contact I → Prop) (nd : bars.Nodup)
-    (all : ∀ i, i ∈ bars) {d : View W I} {A : (W → Bool) → Prop} {a b c : W} {z : W → Bool}
-    (h : IdleLoop.Corner A a b c z) : ¬ Realizes (corners top S) d A :=
-  no_seven nd all (corner_medians top S) h
+/-- Two places on every bar, hidden ones included, never make a lock. -/
+theorem two_places_no_lock {W : Type} (two : ∀ i, M.top i ≤ 1) {d : View W I} {cut : W → Nat}
+    (one : ∀ v x, d.on v x = decide (cut v < x)) {a b c : W} (ab : a ≠ b) (ac : a ≠ c)
+    (bc : b ≠ c) : ¬ Realizes M d Some := no_lock (two_medians two) one ab ac bc
 
-theorem two_place_no_seven {W : Type} (two : ∀ i, M.top i ≤ 1) (nd : bars.Nodup)
-    (all : ∀ i, i ∈ bars) {d : View W I} {A : (W → Bool) → Prop} {a b c : W} {z : W → Bool}
-    (h : IdleLoop.Corner A a b c z) : ¬ Realizes M d A :=
-  no_seven nd all (two_medians two) h
+/-- Corner contacts never make a lock, with tracks of any length. -/
+theorem corners_no_lock {W : Type} (top : I → Nat) (S : Contact I → Prop) {d : View W I}
+    {cut : W → Nat} (one : ∀ v x, d.on v x = decide (cut v < x)) {a b c : W} (ab : a ≠ b)
+    (ac : a ≠ c) (bc : b ≠ c) : ¬ Realizes (corners top S) d Some :=
+  no_lock (corner_medians top S) one ab ac bc
 
 end
 

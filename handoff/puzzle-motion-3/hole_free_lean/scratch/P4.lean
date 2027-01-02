@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 
 /-! ## Every simple graph with three visible bars -/
 
@@ -227,8 +228,3 @@ theorem mark_ends {i j : Nat} (hi : i < n) (hj : j < n) (k : mark i j) {a : Nat}
   · show mark ((3 * i + 1) / 3) ((3 * j + 1) / 3)
     rw [show (3 * i + 1) / 3 = i by omega, show (3 * j + 1) / 3 = j by omega]
     exact k
-
-/-- The step of one bar that lowers its position. -/
-theorem lower (b : Bar) (p : Bar → Nat) (h : p b ≠ 0) : Slide b p (put b (p b - 1) p) := by
-  have := put_slide (i := b) (a := p b) (b := p b - 1) (by omega) p
-  rwa [put_self] at this

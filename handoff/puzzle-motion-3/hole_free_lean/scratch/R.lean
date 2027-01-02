@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import PairGates
 import StandIn
 namespace HoleFreeBars
@@ -48,6 +49,11 @@ theorem put_slide_self (a : Nat) (m : Slide h p q) : put h a p = put h a q := by
   by_cases e : j = h
   · rw [e, put_same, put_same]
   · rw [put_other e, put_other e]; exact (m.rest j e).symm
+
+/-- The step of one bar that lowers its position. -/
+theorem lower (b : J) (p : J → Nat) (h : p b ≠ 0) : Slide b p (put b (p b - 1) p) := by
+  have := put_slide (i := b) (a := p b) (b := p b - 1) (by omega) p
+  rwa [put_self] at this
 
 /-- In a square every other bar belongs to one of the two directions. -/
 theorem square_sides {x y : J} (xy : x ≠ y) (ne : i ≠ j) (m1 : Slide i p q) (m2 : Slide j q r)
@@ -851,6 +857,7 @@ theorem attached_walls (M : Machine (Fin n)) : ∃ (k : Nat) (N : Machine (Fin n
   ⟨_, attach M, looseLines_length M, fun _ => rfl, fun _ => rfl, attach_onePiece M, attach_same M⟩
 
 end Count
+
 /-! ## Every simple graph with three visible bars -/
 
 /-- **Sliding down a rank.** Every pose of `S` except `t` can move by `f` to a pose of lower rank.
@@ -897,6 +904,189 @@ theorem simple_of_rank {A : Table X} {S : X → Prop} {t : X} (rank : X → Nat)
           exact .inr (.inl ⟨trivial, trivial⟩)
   exact (all N).congr fun x => ⟨fun h => h.1, fun h => ⟨h, bound x h⟩⟩
 
+/-- The three visible bars. -/
+inductive Bar
+  | x | y | z
+deriving DecidableEq
+
+/-- The card with `n` columns and `n` rows. At `x = 0` the peg is in a row: `z` is `3j` or `3j+1`
+and `y` runs. At `x = 2` it is in a column: `y` is `3i` or `3i+1` and `z` runs. The position
+`x = 1` needs `y = 3i+1` and `z = 3j+1`, and this cell of the board between `y` and `z` is open
+only for a mark. -/
+def card (n : Nat) (mark : Nat → Nat → Prop) : Machine Bar where
+  top
+    | .x => 2
+    | .y => 3 * n - 2
+    | .z => 3 * n - 2
+  ok
+    | .x, .y => fun a b => a = 0 ∨ b % 3 = 1 ∨ (a = 2 ∧ b % 3 = 0)
+    | .x, .z => fun a b => a = 2 ∨ b % 3 = 1 ∨ (a = 0 ∧ b % 3 = 0)
+    | .y, .z => fun a b => a % 3 = 1 → b % 3 = 1 → mark (a / 3) (b / 3)
+    | _, _ => fun _ _ => True
+
+section Card
+
+variable {n : Nat} {mark : Nat → Nat → Prop} {p q r s : Bar → Nat} {b c : Bar}
+
+/-- The legal poses of the card. -/
+structure Good (n : Nat) (mark : Nat → Nat → Prop) (p : Bar → Nat) : Prop where
+  low : p .x ≤ 2 ∧ p .y ≤ 3 * n - 2 ∧ p .z ≤ 3 * n - 2
+  xy : p .x = 0 ∨ p .y % 3 = 1 ∨ (p .x = 2 ∧ p .y % 3 = 0)
+  xz : p .x = 2 ∨ p .z % 3 = 1 ∨ (p .x = 0 ∧ p .z % 3 = 0)
+  yz : p .y % 3 = 1 → p .z % 3 = 1 → mark (p .y / 3) (p .z / 3)
+
+theorem card_legal : (card n mark).Legal p ↔ Good n mark p := by
+  constructor
+  · intro h
+    exact ⟨⟨h.low .x, h.low .y, h.low .z⟩, h.fit .x .y (by decide), h.fit .x .z (by decide),
+      h.fit .y .z (by decide)⟩
+  · intro h
+    constructor
+    · rintro (_ | _ | _)
+      · exact h.low.1
+      · exact h.low.2.1
+      · exact h.low.2.2
+    · rintro (_ | _ | _) (_ | _ | _) ne
+      · exact absurd rfl ne
+      · exact h.xy
+      · exact h.xz
+      · trivial
+      · exact absurd rfl ne
+      · exact h.yz
+      · trivial
+      · trivial
+      · exact absurd rfl ne
+
+/-- Rows are `(false, j)` and columns are `(true, i)`. They are joined at the marks. -/
+def grid (n : Nat) (mark : Nat → Nat → Prop) : Table (Bool × Nat) where
+  ok v := v.2 < n
+  step u v := (u.1 = false ∧ v.1 = true ∧ mark v.2 u.2) ∨ (u.1 = true ∧ v.1 = false ∧ mark u.2 v.2)
+  square _ _ _ _ := False
+  sym h := by
+    rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
+    · exact .inr ⟨h2, h1, h3⟩
+    · exact .inl ⟨h2, h1, h3⟩
+  irr h := by
+    rcases h with ⟨h1, h2, _⟩ | ⟨h1, h2, _⟩
+    · rw [h1] at h2; exact Bool.noConfusion h2
+    · rw [h1] at h2; exact Bool.noConfusion h2
+  sides h := h.elim
+
+/-- The row or column of a pose. The middle position `x = 1` counts to its row. -/
+def place (p : Bar → Nat) : Bool × Nat := if p .x = 2 then (true, p .y / 3) else (false, p .z / 3)
+
+theorem place_column (h : p .x = 2) : place p = (true, p .y / 3) := if_pos h
+
+theorem place_row (h : p .x ≠ 2) : place p = (false, p .z / 3) := if_neg h
+
+/-- A pose is known by its three positions. -/
+theorem bar_ext (h1 : p .x = q .x) (h2 : p .y = q .y) (h3 : p .z = q .z) : p = q := by
+  funext b; cases b <;> assumption
+
+/-- What a step does to the three positions. -/
+theorem slide_cases (m : Slide b p q) :
+    (b = .x ∧ (q .x = p .x + 1 ∨ p .x = q .x + 1) ∧ q .y = p .y ∧ q .z = p .z) ∨
+    (b = .y ∧ q .x = p .x ∧ (q .y = p .y + 1 ∨ p .y = q .y + 1) ∧ q .z = p .z) ∨
+    (b = .z ∧ q .x = p .x ∧ q .y = p .y ∧ (q .z = p .z + 1 ∨ p .z = q .z + 1)) := by
+  cases b with
+  | x => exact .inl ⟨rfl, m.one, m.rest .y (by decide), m.rest .z (by decide)⟩
+  | y => exact .inr (.inl ⟨rfl, m.rest .x (by decide), m.one, m.rest .z (by decide)⟩)
+  | z => exact .inr (.inr ⟨rfl, m.rest .x (by decide), m.rest .y (by decide), m.one⟩)
+
+/-- In a column the remainder of `y` is 0 or 1. -/
+theorem Good.column (h : Good n mark p) (c : p .x = 2) : p .y % 3 ≠ 2 := by
+  have := h.xy; omega
+
+/-- In a row the remainder of `z` is 0 or 1. -/
+theorem Good.row (h : Good n mark p) (c : p .x ≠ 2) : p .z % 3 ≠ 2 := by
+  have := h.xz; omega
+
+/-- The middle position of `x` needs the two cells of a mark. -/
+theorem Good.middle (h : Good n mark p) (c : p .x = 1) : p .y % 3 = 1 ∧ p .z % 3 = 1 := by
+  have h1 := h.xy; have h2 := h.xz
+  constructor
+  · omega
+  · omega
+
+/-- A step of `y` or `z` stays in its row or column. -/
+theorem stay (hp : Good n mark p) (hq : Good n mark q) (m : Slide b p q) (ne : b ≠ .x) :
+    place q = place p := by
+  rcases slide_cases m with ⟨e, _⟩ | ⟨-, e1, e2, e3⟩ | ⟨-, e1, e2, e3⟩
+  · exact absurd e ne
+  · by_cases c : p .x = 2
+    · have h1 := hp.column c
+      have h2 := hq.column (e1.trans c)
+      rw [place_column c, place_column (e1.trans c)]
+      have : q .y / 3 = p .y / 3 := by omega
+      rw [this]
+    · rw [place_row c, place_row (by rw [e1]; exact c), e3]
+  · by_cases c : p .x = 2
+    · rw [place_column c, place_column (e1.trans c), e2]
+    · have c' : q .x ≠ 2 := by rw [e1]; exact c
+      have h1 := hp.row c
+      have h2 := hq.row c'
+      rw [place_row c, place_row c']
+      have : q .z / 3 = p .z / 3 := by omega
+      rw [this]
+
+/-- At `x = 1` no other bar can move. -/
+theorem alone (hp : Good n mark p) (hq : Good n mark q) (m : Slide b p q) (ne : b ≠ .x)
+    (c : p .x = 1) : False := by
+  obtain ⟨h1, h2⟩ := hp.middle c
+  rcases slide_cases m with ⟨e, _⟩ | ⟨-, e1, e2, e3⟩ | ⟨-, e1, e2, e3⟩
+  · exact ne e
+  · have := (hq.middle (e1.trans c)).1; omega
+  · have := (hq.middle (e1.trans c)).2; omega
+
+/-- No legal square contains a step of `x`. -/
+theorem no_x (hp : Good n mark p) (hq : Good n mark q) (hr : Good n mark r) (hs : Good n mark s)
+    (m1 : Slide .x p q) (ne : c ≠ .x) (m2 : Slide c q r) (m3 : Slide c p s) : False := by
+  have l1 := hp.low.1; have l2 := hq.low.1; have o : q .x = p .x + 1 ∨ p .x = q .x + 1 := m1.one
+  have : p .x = 1 ∨ q .x = 1 := by omega
+  rcases this with h | h
+  · exact alone hp hs m3 ne h
+  · exact alone hq hr m2 ne h
+
+/-- A step between a row and a column is the step of `x` at a mark. -/
+theorem crossing_at (hp : Good n mark p) (hq : Good n mark q) (m : Slide b p q)
+    (ne : place q ≠ place p) : ((p .x = 1 ∧ q .x = 2) ∨ (p .x = 2 ∧ q .x = 1)) ∧ q .y = p .y ∧
+      q .z = p .z ∧ p .y % 3 = 1 ∧ p .z % 3 = 1 ∧ mark (p .y / 3) (p .z / 3) := by
+  have l1 := hp.low.1; have l2 := hq.low.1
+  rcases slide_cases m with ⟨-, a1, a2, a3⟩ | ⟨e, _⟩ | ⟨e, _⟩
+  · have x2 : p .x = 2 ∨ q .x = 2 := by
+      refine Classical.byContradiction fun no => ne ?_
+      rw [place_row fun z => no (.inl z), place_row fun z => no (.inr z), a3]
+    have both : (p .x = 1 ∧ q .x = 2) ∨ (p .x = 2 ∧ q .x = 1) := by omega
+    have yz : p .y % 3 = 1 ∧ p .z % 3 = 1 := by
+      rcases both with ⟨h, _⟩ | ⟨_, h⟩
+      · exact hp.middle h
+      · rw [← a2, ← a3]; exact hq.middle h
+    exact ⟨both, a2, a3, yz.1, yz.2, hp.yz yz.1 yz.2⟩
+  · exact absurd (stay hp hq m (by rw [e]; decide)) ne
+  · exact absurd (stay hp hq m (by rw [e]; decide)) ne
+
+/-- The pose with the given positions. -/
+def at3 (a b c : Nat) : Bar → Nat
+  | .x => a
+  | .y => b
+  | .z => c
+
+theorem slide_x {a a' b c : Nat} (h : a' = a + 1 ∨ a = a' + 1) :
+    Slide .x (at3 a b c) (at3 a' b c) :=
+  ⟨h, fun j ne => by cases j <;> first | exact absurd rfl ne | rfl⟩
+
+/-- Both ends of a mark. -/
+theorem mark_ends {i j : Nat} (hi : i < n) (hj : j < n) (k : mark i j) {a : Nat} (h : a ≤ 2) :
+    Good n mark (at3 a (3 * i + 1) (3 * j + 1)) := by
+  refine ⟨⟨h, ?_, ?_⟩, .inr (.inl ?_), .inr (.inl ?_), fun _ _ => ?_⟩
+  · show 3 * i + 1 ≤ 3 * n - 2; omega
+  · show 3 * j + 1 ≤ 3 * n - 2; omega
+  · show (3 * i + 1) % 3 = 1; omega
+  · show (3 * j + 1) % 3 = 1; omega
+  · show mark ((3 * i + 1) / 3) ((3 * j + 1) / 3)
+    rw [show (3 * i + 1) / 3 = i by omega, show (3 * j + 1) / 3 = j by omega]
+    exact k
+end Card
 
 /-! ## Two bars with attached walls have no loops -/
 
@@ -967,20 +1157,19 @@ theorem faithful {A : Table X} {x : X} (hx : A.ok x) :
     fun ⟨_, w⟩ oz m => ⟨_, w.append (.move w.last m (.stop oz))⟩
   let f : X → X → Quotient s → Quotient s := fun y z =>
     if h : (∃ a, Walk A x a y) ∧ A.ok z ∧ A.step y z then
-      Quotient.map (fun a => (g y).1 ++ z :: ((g z).2 ++ a)) fun a b d =>
-        Deform.left ((hg y).2 h.1).1 (.cons h.2.1 h.2.2
-          (Deform.left ((hg z).2 (next h.1 h.2.1 h.2.2)).2.1 d))
+      Quotient.lift (fun a => Quotient.mk s ((g y).1 ++ z :: ((g z).2 ++ a))) fun a b d =>
+        Quotient.sound (Deform.left ((hg y).2 h.1).1 (.cons h.2.1 h.2.2
+          (Deform.left ((hg z).2 (next h.1 h.2.1 h.2.2)).2.1 d)))
     else id
   have f1 : ∀ {y z}, (∃ a, Walk A x a y) → A.ok z → A.step y z → ∀ a,
       f y z (Quotient.mk s a) = Quotient.mk s ((g y).1 ++ z :: ((g z).2 ++ a)) := by
     intro y z h oz m a
-    have : f y z = Quotient.map (fun a => (g y).1 ++ z :: ((g z).2 ++ a)) _ :=
-      dif_pos ⟨h, oz, m⟩
-    rw [this]; rfl
+    show (if h : _ then _ else _ : Quotient s → Quotient s) _ = _
+    rw [dif_pos ⟨h, oz, m⟩]; rfl
   have f2 : ∀ {y z}, (¬ ∃ a, Walk A x a y) → ∀ k, f y z k = k := by
     intro y z h k
-    have : f y z = id := dif_neg fun z => h z.1
-    rw [this]; rfl
+    show (if h : _ then _ else _ : Quotient s → Quotient s) _ = _
+    rw [dif_neg fun z => h z.1]; rfl
   -- going to `z`, home and back to `z` is the same as going to `z`
   have pass : ∀ {y z} b, (∃ a, Walk A x a y) → A.ok z → A.step y z →
       Deform A x ((g y).1 ++ z :: ((g z).2 ++ ((g z).1 ++ b))) ((g y).1 ++ z :: b) := by
@@ -1011,12 +1200,12 @@ theorem faithful {A : Table X} {x : X} (hx : A.ok x) :
         act f y a (Quotient.mk s b) = Quotient.mk s ((g y).1 ++ (a ++ ((g z).2 ++ b))) := by
       intro y z a w
       induction w with
-      | @stop y o =>
+      | @stop y _ =>
         intro h b
         have := ((hg y).2 h).2.2.1.right b
         rw [List.append_assoc, List.nil_append] at this
         exact Quotient.sound this.symm
-      | @move y t z a o m w ih =>
+      | @move y t z a _ m w ih =>
         intro h b
         show f y t (act f t a _) = _
         rw [ih (next h w.first m) b, f1 h w.first m]
@@ -1033,110 +1222,126 @@ section Plane
 variable {S : (J → Nat) → Prop} {c : J → Nat} {i j : J} {C : Type}
 
 open Classical in
-/-- Two bars `i` and `j`. Suppose that the pose `c` has at most one neighbour in `S` along `i`. Then
-every action on `S` without `c` is part of an action on `S`. -/
-theorem extend (ij : i ≠ j) (two : ∀ k, k = i ∨ k = j) {e : Nat}
-    (miss : ∀ u, S u → Slide i c u → u i = e) {f : (J → Nat) → (J → Nat) → C → C}
+/-- Two bars `i` and `j` and a pose `c`. Along `i` it has at most the neighbours at `α` and `α'`, along
+`j` at most those at `β` and `β'`. Suppose that the square with the corner `c` and the sides `α'` and
+`β'` is not full. Then every action on `S` without `c` is part of an action on `S`. -/
+theorem extend (ij : i ≠ j) (two : ∀ k, k = i ∨ k = j) {α α' β β' : Nat} (αα : α ≠ α') (ββ : β ≠ β')
+    (hi : ∀ u, S u → Slide i c u → u i = α ∨ u i = α')
+    (hj : ∀ u, S u → Slide j c u → u j = β ∨ u j = β')
+    (miss : ∀ u v w, S u → S v → S w → Slide i c u → Slide j u v → Slide j c w → Slide i w v →
+      u i = α' → w j = β' → False) {f : (J → Nat) → (J → Nat) → C → C}
     (h : Action (poses fun p => S p ∧ p ≠ c) f) :
     ∃ f', Action (poses S) f' ∧ ∀ y z, y ≠ c → z ≠ c → f' y z = f y z := by
-  have moved : ∀ {k u v}, Slide k u v → u ≠ v := by
+  have moved : ∀ {k : J} {u v : J → Nat}, Slide k u v → u ≠ v := by
     rintro k u v m rfl; have := m.one; omega
   have ext : ∀ {u v : J → Nat}, u i = v i → u j = v j → u = v := by
     intro u v h1 h2; funext k
     rcases two k with rfl | rfl <;> assumption
-  -- the neighbour along `i`, the neighbours along `j` and the corners between them
-  let n0 : J → Nat := put i e c
-  let side : Nat → J → Nat := fun t => put j t c
-  let corner : Nat → J → Nat := fun t => put i e (put j t c)
-  let Full : Nat → Prop := fun t => S n0 ∧ S (corner t) ∧ S (side t) ∧ Slide i c n0 ∧ Slide j c (side t)
-  let M : Nat → C → C := fun t k =>
-    if Full t then f n0 (corner t) (f (corner t) (side t) k) else k
-  let M' : Nat → C → C := fun t k =>
-    if Full t then f (side t) (corner t) (f (corner t) n0 k) else k
-  let m : (J → Nat) → C → C := fun u k => if u j = c j then k else M (u j) k
-  let m' : (J → Nat) → C → C := fun u k => if u j = c j then k else M' (u j) k
-  have steps : ∀ {t}, Full t → Slide j n0 (corner t) ∧ Slide i (side t) (corner t) ∧ n0 ≠ c ∧
-      side t ≠ c ∧ corner t ≠ c := by
-    rintro t ⟨-, -, -, h1, h2⟩
-    have a1 := h1.one
-    have a2 := h2.one
-    have e1 : n0 i = e := put_same _ _ _
-    have e2 : side t j = t := put_same _ _ _
-    have e3 : corner t i = e := put_same _ _ _
-    have e4 : corner t j = t := (put_other (Ne.symm ij) _ _).trans (put_same _ _ _)
-    have e5 : n0 j = c j := put_other (Ne.symm ij) _ _
-    have e6 : side t i = c i := put_other ij _ _
-    refine ⟨⟨by omega, fun k ne => ?_⟩, ⟨by omega, fun k ne => ?_⟩, (moved h1).symm, (moved h2).symm,
-      fun z => by rw [z] at e3; omega⟩
-    · rcases two k with rfl | rfl
-      · omega
-      · exact absurd rfl ne
-    · rcases two k with rfl | rfl
-      · exact absurd rfl ne
-      · omega
-  have inv1 : ∀ t k, M t (M' t k) = k := by
-    intro t k
-    by_cases full : Full t
-    · obtain ⟨s1, s2, n1, n2, n3⟩ := steps full
-      show (if Full t then _ else _) = k
-      rw [if_pos full]
-      show f _ _ (f _ _ (if Full t then _ else _)) = k
-      rw [if_pos full, h.back ⟨full.2.1, n3⟩ ⟨full.2.2.1, n2⟩ ⟨i, s2.back⟩,
-        h.back ⟨full.1, n1⟩ ⟨full.2.1, n3⟩ ⟨j, s1⟩]
-    · show (if Full t then _ else _) = k
-      rw [if_neg full]
-      exact if_neg full
-  have inv2 : ∀ t k, M' t (M t k) = k := by
-    intro t k
-    by_cases full : Full t
-    · obtain ⟨s1, s2, n1, n2, n3⟩ := steps full
-      show (if Full t then _ else _) = k
-      rw [if_pos full]
-      show f _ _ (f _ _ (if Full t then _ else _)) = k
-      rw [if_pos full, h.back ⟨full.2.1, n3⟩ ⟨full.1, n1⟩ ⟨j, s1.back⟩,
-        h.back ⟨full.2.2.1, n2⟩ ⟨full.2.1, n3⟩ ⟨i, s2⟩]
-    · show (if Full t then _ else _) = k
-      rw [if_neg full]
-      exact if_neg full
-  have mi1 : ∀ u k, m u (m' u k) = k := by
-    intro u k
-    by_cases z : u j = c j
-    · show (if _ then _ else _) = k
-      rw [if_pos z]; exact if_pos z
-    · show (if _ then _ else M _ (if _ then _ else _)) = k
-      rw [if_neg z, if_neg z]; exact inv1 _ _
-  have mi2 : ∀ u k, m' u (m u k) = k := by
-    intro u k
-    by_cases z : u j = c j
-    · show (if _ then _ else _) = k
-      rw [if_pos z]; exact if_pos z
-    · show (if _ then _ else M' _ (if _ then _ else _)) = k
-      rw [if_neg z, if_neg z]; exact inv2 _ _
+  have ji := Ne.symm ij
+  -- carry an action from one neighbour of `c` to the next around a square
+  let Sq : (J → Nat) → (J → Nat) → (J → Nat) → Prop := fun u v w =>
+    (S u ∧ u ≠ c) ∧ (S v ∧ v ≠ c) ∧ (S w ∧ w ≠ c) ∧ (∃ a, Slide a u v) ∧ ∃ a, Slide a v w
+  let go : (C → C) → (J → Nat) → (J → Nat) → (J → Nat) → C → C := fun m u v w k =>
+    if Sq u v w then m (f u v (f v w k)) else m k
+  let un : (C → C) → (J → Nat) → (J → Nat) → (J → Nat) → C → C := fun m' u v w k =>
+    if Sq u v w then f w v (f v u (m' k)) else m' k
+  have flip : ∀ {u v : J → Nat}, (∃ a, Slide a u v) → ∃ a, Slide a v u := fun ⟨a, s⟩ => ⟨a, s.back⟩
+  have pair : ∀ {m m' : C → C} (u v w), ((∀ k, m (m' k) = k) ∧ ∀ k, m' (m k) = k) →
+      (∀ k, go m u v w (un m' u v w k) = k) ∧ ∀ k, un m' u v w (go m u v w k) = k := by
+    intro m m' u v w ⟨h1, h2⟩
+    by_cases q : Sq u v w
+    · have g1 : ∀ k, go m u v w k = m (f u v (f v w k)) := fun _ => if_pos q
+      have g2 : ∀ k, un m' u v w k = f w v (f v u (m' k)) := fun _ => if_pos q
+      obtain ⟨su, sv, sw, e1, e2⟩ := q
+      constructor
+      · intro k; rw [g1, g2, h.back sv sw e2, h.back su sv e1, h1]
+      · intro k; rw [g1, g2, h2, h.back sv su (flip e1), h.back sw sv (flip e2)]
+    · have g1 : ∀ k, go m u v w k = m k := fun _ => if_neg q
+      have g2 : ∀ k, un m' u v w k = m' k := fun _ => if_neg q
+      exact ⟨fun k => by rw [g1, g2, h1], fun k => by rw [g1, g2, h2]⟩
+  have law : ∀ (m : C → C) {u v w}, Sq u v w → ∀ k, go m u v w (f w v k) = m (f u v k) := by
+    intro m u v w q k
+    have g1 : ∀ k, go m u v w k = m (f u v (f v w k)) := fun _ => if_pos q
+    rw [g1, h.back q.2.1 q.2.2.1 q.2.2.2.2]
+  -- the neighbours in their order around `c`, starting at the gap
+  let n0 : J → Nat := put j β' c
+  let n1 : J → Nat := put i α c
+  let n2 : J → Nat := put j β c
+  let n3 : J → Nat := put i α' c
+  let v1 : J → Nat := put i α (put j β' c)
+  let v2 : J → Nat := put i α (put j β c)
+  let v3 : J → Nat := put i α' (put j β c)
+  let r0 : C → C := fun k => k
+  let r1 := go r0 n0 v1 n1
+  let r2 := go r1 n1 v2 n2
+  let r3 := go r2 n2 v3 n3
+  let l1 := un r0 n0 v1 n1
+  let l2 := un l1 n1 v2 n2
+  let l3 := un l2 n2 v3 n3
+  have i0 : (∀ k, r0 (r0 k) = k) ∧ ∀ k, r0 (r0 k) = k := ⟨fun _ => rfl, fun _ => rfl⟩
+  have i1 : (∀ k, r1 (l1 k) = k) ∧ ∀ k, l1 (r1 k) = k := pair n0 v1 n1 i0
+  have i2 : (∀ k, r2 (l2 k) = k) ∧ ∀ k, l2 (r2 k) = k := pair n1 v2 n2 i1
+  have i3 : (∀ k, r3 (l3 k) = k) ∧ ∀ k, l3 (r3 k) = k := pair n2 v3 n3 i2
+  let m : (J → Nat) → C → C := fun u =>
+    if u j = c j then (if u i = α then r1 else r3) else if u j = β' then r0 else r2
+  let m' : (J → Nat) → C → C := fun u =>
+    if u j = c j then (if u i = α then l1 else l3) else if u j = β' then r0 else l2
+  have both : ∀ u, (∀ k, m u (m' u k) = k) ∧ ∀ k, m' u (m u k) = k := by
+    intro u
+    by_cases a1 : u j = c j
+    · by_cases a2 : u i = α
+      · have e1 : m u = r1 := (if_pos a1).trans (if_pos a2)
+        have e2 : m' u = l1 := (if_pos a1).trans (if_pos a2)
+        rw [e1, e2]; exact i1
+      · have e1 : m u = r3 := (if_pos a1).trans (if_neg a2)
+        have e2 : m' u = l3 := (if_pos a1).trans (if_neg a2)
+        rw [e1, e2]; exact i3
+    · by_cases a2 : u j = β'
+      · have e1 : m u = r0 := (if_neg a1).trans (if_pos a2)
+        have e2 : m' u = r0 := (if_neg a1).trans (if_pos a2)
+        rw [e1, e2]; exact i0
+      · have e1 : m u = r2 := (if_neg a1).trans (if_neg a2)
+        have e2 : m' u = l2 := (if_neg a1).trans (if_neg a2)
+        rw [e1, e2]; exact i2
+  have mi1 := fun u => (both u).1
+  have mi2 := fun u => (both u).2
   -- the law for a square that starts at `c` with a step along `i`
   have star0 : ∀ {u v w}, S u → S v → S w → Slide i c u → Slide j u v → Slide j c w → Slide i w v →
       ∀ k, m u (f u v k) = m w (f w v k) := by
-    intro u v w su sv sw m1 m2 m3 m4 k
-    have a1 := miss u su m1
-    have a2 := m1.rest j (Ne.symm ij)
-    have a3 := m2.rest i ij
-    have a4 := m3.rest i ij
-    have a5 := m4.rest j (Ne.symm ij)
-    have a6 := m3.one
-    obtain rfl : u = n0 := ext (a1.trans (put_same _ _ _).symm)
-      (a2.trans (put_other (Ne.symm ij) _ _).symm)
-    obtain rfl : v = corner (w j) := ext ((a3.trans a1).trans (put_same _ _ _).symm)
-      (a5.trans ((put_other (Ne.symm ij) _ _).trans (put_same _ _ _)).symm)
-    have ew : w = side (w j) := ext (a4.trans (put_other ij _ _).symm) (put_same _ _ _).symm
-    have full : Full (w j) := ⟨su, sv, ew ▸ sw, m1, ew ▸ m3⟩
-    obtain ⟨_, s2, _, n2, n3⟩ := steps full
-    have l : m n0 (f n0 (corner (w j)) k) = f n0 (corner (w j)) k := if_pos a2
-    have r : m w (f w (corner (w j)) k) =
-        f n0 (corner (w j)) (f (corner (w j)) (side (w j)) (f w (corner (w j)) k)) :=
-      (if_neg (by omega)).trans (if_pos full)
-    have b : f (corner (w j)) (side (w j)) (f w (corner (w j)) k) = k := by
-      have := h.back ⟨full.2.1, n3⟩ ⟨full.2.2.1, n2⟩ ⟨i, s2.back⟩ k
-      rwa [← ew] at this ⊢
-    rw [l, r, b]
+    intro u v w su sv sw s1 s2 s3 s4 k
+    have a2 := s1.rest j ji
+    have a3 := s2.rest i ij
+    have a4 := s3.rest i ij
+    have a5 := s4.rest j ji
+    have a6 := s3.one
+    have a7 := s1.one
+    have nu := (moved s1).symm
+    have nw := (moved s3).symm
+    have nv : v ≠ c := fun z => by have := congrFun z i; omega
+    have eu : ∀ {t}, u i = t → u = put i t c := fun {t} e => ext (by rw [put_same, e])
+      (by rw [put_other ji, a2])
+    have ew : ∀ {t}, w j = t → w = put j t c := fun {t} e => ext (by rw [put_other ij, a4])
+      (by rw [put_same, e])
+    have ev : ∀ {t t'}, u i = t → w j = t' → v = put i t (put j t' c) := fun {t t'} e e' =>
+      ext (by rw [put_same, a3, e]) (by rw [put_other ji, put_same, a5, e'])
+    have hu : m u = if u i = α then r1 else r3 := if_pos a2
+    have hw : m w = if w j = β' then r0 else r2 := if_neg (by omega)
+    have sq1 : Sq u v w := ⟨⟨su, nu⟩, ⟨sv, nv⟩, ⟨sw, nw⟩, ⟨j, s2⟩, ⟨i, s4.back⟩⟩
+    have sq2 : Sq w v u := ⟨⟨sw, nw⟩, ⟨sv, nv⟩, ⟨su, nu⟩, ⟨i, s4⟩, ⟨j, s2.back⟩⟩
+    rcases hi u su s1 with b1 | b1 <;> rcases hj w sw s3 with b2 | b2
+    · rw [hu, hw, if_pos b1, if_neg (by omega)]
+      have := law r1 sq1 k
+      rw [eu b1, ew b2, ev b1 b2] at this ⊢
+      exact this.symm
+    · rw [hu, hw, if_pos b1, if_pos b2]
+      have := law r0 sq2 k
+      rw [eu b1, ew b2, ev b1 b2] at this ⊢
+      exact this
+    · rw [hu, hw, if_neg (by omega), if_neg (by omega)]
+      have := law r2 sq2 k
+      rw [eu b1, ew b2, ev b1 b2] at this ⊢
+      exact this
+    · exact (miss u v w su sv sw s1 s2 s3 s4 b1 b2).elim
   have star : ∀ {u v w a b}, a ≠ b → S u → S v → S w → Slide a c u → Slide b u v → Slide b c w →
       Slide a w v → ∀ k, m u (f u v k) = m w (f w v k) := by
     intro u v w a b ne su sv sw m1 m2 m3 m4 k

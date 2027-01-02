@@ -1,7 +1,3 @@
-State: unfinished. Plan fixed, Lean in progress.
-
-Found before starting: half of the l1 distance on a simplicial complex agrees with the edge distance at vertices (arXiv 1309.0981, Lemma 2.4).
-
-Plan: replace the triangulated height surface of fewer_selectors.md by an explicit height
-G(t) = t1+t2+t3 + sum of narrow bumps on the three pairs + H min(t1,t2,t3).
-The stroke region of a pair is then an explicit polygon and both kinds of spur get an explicit length.
+State: proofs/FourMovers.lean is accepted by Lean with the standard axioms. `four_movers` proves for every finite
+complex of dimension at most two that directions and sizes exist, and that the poses passing all tests are exactly the
+copy of the complex and a finite list of attached arms. Travel prices are being added. The note and entries follow.

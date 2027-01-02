@@ -1,4 +1,4 @@
--- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+-- WORK IN PROGRESS. State: the general range-slider theorem dial_plays, composition and transfer of graph readings are accepted by Lean. Concrete bars, two posts, lower bounds and the graph theorem follow.
 import StepGraphs
 
 namespace HiddenSlider
@@ -33,7 +33,7 @@ structure Plays (sX : X → X → Prop) (LX : X → Prop) (sY : Y → Y → Prop
   settings : ∀ {c d}, LX c → LX d → read c = read d →
     Path sX (fun x => LX x ∧ read x = read c) c d
   /-- hidden moves cannot be exchanged for visible ones: a visible step determines its setting -/
-  rigid : ∀ {c c' d}, sX c d → sX c' d → read c = read c' → read c ≠ read d → c = c'
+  rigid : ∀ {c c' d}, LX c → LX c' → LX d → sX c d → sX c' d → read c = read c' → read c ≠ read d → c = c'
   /-- In every part `S` of the board two plays with the same ends deform into each other exactly
       when the visible plays do. -/
   loops : ∀ (S : Y → Prop) {c d α β}, Play sX (fun x => LX x ∧ S (read x)) c α d →
@@ -107,13 +107,13 @@ section One
 variable {X Y : Type} {D : Dial X Y} {sY : Y → Y → Prop} {M : Y → Prop} {lo hi : Y → Nat}
 
 /-- What is needed: visible steps are symmetric and change the place, and the ranges over the
-    corners of a legal step or square meet pairwise. On a line they then have a common position. -/
+    corners of a legal step or of a legal square with four corners meet pairwise. On a line they then have a common position. -/
 structure Fits (sY : Y → Y → Prop) (M : Y → Prop) (lo hi : Y → Nat) : Prop where
   sym : ∀ {y z}, sY y z → sY z y
   irr : ∀ y, ¬ sY y y
   edge : ∀ {y z}, Dial.shown M lo hi y → Dial.shown M lo hi z → sY y z → lo y ≤ hi z
   square : ∀ {c d e f}, Dial.shown M lo hi c → Dial.shown M lo hi d → Dial.shown M lo hi e →
-    Dial.shown M lo hi f → sY c d → sY d e → sY c f → sY f e → lo c ≤ hi e
+    Dial.shown M lo hi f → sY c d → sY d e → sY c f → sY f e → d ≠ f → lo c ≤ hi e
 
 theorem Fits.part (F : Fits sY M lo hi) (S : Y → Prop) : Fits sY (fun y => M y ∧ S y) lo hi :=
   ⟨F.sym, F.irr, fun a b => F.edge ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩,
@@ -228,7 +228,7 @@ theorem cut {P : X → Prop} {c d α} (h : Play (D.step sY) P c α d) : ∀ {y �
 /-! ### Hidden moves slide past visible steps -/
 
 /-- The dial can be turned before a visible step or after it, with the same result. -/
-theorem swap (F : Fits sY M lo hi) {y z : Y} (my : M y) (mz : M z) (s : sY y z) (w' : Nat)
+theorem swap {y z : Y} (my : M y) (mz : M z) (s : sY y z) (w' : Nat)
     (b1 : lo y ≤ w') (b2 : w' ≤ hi y) (b3 : lo z ≤ w') (b4 : w' ≤ hi z) : ∀ n w, (w ≤ w' ∧ w' = w + n ∨
       w = w' + n) → lo y ≤ w → w ≤ hi y → lo z ≤ w → w ≤ hi z → ∃ γ γ',
       Play (D.step sY) (fun x => D.legal M lo hi x ∧ D.read x = y) (D.put y w) γ (D.put y w') ∧
@@ -294,7 +294,7 @@ theorem head (F : Fits sY M lo hi) {c e : X} {α β y μ ν}
   have mc : M (D.read c) := la.2 ▸ la.1.1
   have near : (D.dial a ≤ D.dial b ∧ D.dial b = D.dial a + ((D.dial b - D.dial a) + (D.dial a - D.dial b)) ∨
       D.dial a = D.dial b + ((D.dial b - D.dial a) + (D.dial a - D.dial b))) := by omega
-  obtain ⟨γ, γ', g1, g2, g3⟩ := swap F mc pa.1 s (D.dial b) rb.1 rb.2 pb.2.1 pb.2.2 _ (D.dial a) near
+  obtain ⟨γ, γ', g1, g2, g3⟩ := swap mc pa.1 s (D.dial b) rb.1 rb.2 pb.2.1 pb.2.2 _ (D.dial a) near
     ra.1 ra.2 pa.2.1 pa.2.2
   rw [ea, eb] at g1
   rw [ea] at g3
@@ -387,11 +387,56 @@ theorem homotopic_play {A : Type} {adj : A → A → Prop} {P : A → Prop}
     constructor
     · intro h; cases h with | move _ _ h => cases h with | move _ _ h => exact h
     · intro h; exact .move p a (.move pd (sym a) h)
-  | square α pd pe pf a b a' b' =>
+  | square α pd _ pf a b a' b' =>
     intro p d
     constructor
     · intro h; cases h with | move _ _ h => cases h with | move _ _ h => exact .move p a' (.move pf b' h)
     · intro h; cases h with | move _ _ h => cases h with | move _ _ h => exact .move p a (.move pd b h)
+
+/-- A visible step that is undone at once can be left out. -/
+theorem up_back (F : Fits sY M lo hi) {z : Y} {μ} {c e : X} {α β} (pz : Dial.shown M lo hi z)
+    (s : sY (D.read c) z) (h : Play (D.step sY) (D.legal M lo hi) c α e)
+    (k : Play (D.step sY) (D.legal M lo hi) c β e)
+    (t : watch D.read (D.read c) α = z :: D.read c :: μ) (t' : watch D.read (D.read c) β = μ) :
+    Homotopic (D.step sY) (D.legal M lo hi) c α β := by
+  have drop : ∀ {z : Y} c, D.legal M lo hi c ∧ D.read c = z → D.legal M lo hi c := fun _ h => h.1
+  have keep : ∀ {P : X → Prop} c d, P c → P d → D.step sY c d → D.step sY c d :=
+    fun _ _ _ _ h => h
+  have across : ∀ {y z} w, sY y z → D.step sY (D.put y w) (D.put z w) := fun w s =>
+    Or.inl (by rw [D.read_put, D.read_put, D.dial_put, D.dial_put]; exact ⟨s, rfl⟩)
+  have new : ∀ {y z} w α, sY y z → watch D.read y (D.put z w :: α) = z :: watch D.read z α := by
+    intro y z w α s
+    have : z ≠ y := fun e => F.irr y (by rw [e] at s; exact s)
+    rw [watch_new _ (by rw [D.read_put]; exact this), D.read_put]
+  have py := legal_shown h.first
+  have b1 := F.edge py pz s
+  have b2 := F.edge pz py (F.sym s)
+  have m := py.2
+  have m1 := pz.2
+  -- turn to a common setting, go and come back, turn back
+  have l : D.legal M lo hi (D.put (D.read c) (max (lo (D.read c)) (lo z))) :=
+    put_legal py.1 (by omega) (by omega)
+  have l1 : D.legal M lo hi (D.put z (max (lo (D.read c)) (lo z))) :=
+    put_legal pz.1 (by omega) (by omega)
+  generalize max (lo (D.read c)) (lo z) = u at l l1
+  obtain ⟨γ, g⟩ := (fibre_tree F py).joined ⟨h.first, rfl⟩ ⟨l, D.read_put _ _⟩
+  obtain ⟨δ, d1, d2, _⟩ := g.reverse (step_symm F)
+  have p1 : Play (D.step sY) (D.legal M lo hi) (D.put (D.read c) u)
+      (D.put z u :: D.put (D.read c) u :: (δ ++ β)) e :=
+    .move l (across u s) (.move l1 (across u (F.sym s)) ((d1.mono drop keep).append k))
+  have seen : watch D.read (D.read c)
+      (γ ++ D.put z u :: D.put (D.read c) u :: (δ ++ β)) = z :: D.read c :: μ := by
+    have := watch_append β d1
+    rw [D.read_put, watch_hidden d1, t', List.nil_append] at this
+    rw [watch_append _ g, watch_hidden g, D.read_put, new u _ s, new u _ (F.sym s), this]
+    rfl
+  have e1 := same_seen F _ h ((g.mono drop keep).append p1) t seen
+  have e2 : Homotopic (D.step sY) (D.legal M lo hi) c
+      (γ ++ D.put z u :: D.put (D.read c) u :: (δ ++ β)) (γ ++ (δ ++ β)) :=
+    Homotopic.left (g.mono drop keep) (.back _ l1 (across u s))
+  have e3 := (d2.mono drop keep ⟨h.first, rfl⟩).right β
+  rw [List.append_assoc] at e3
+  exact e1.trans (e2.trans e3)
 
 /-- Plays are homotopic when their visible plays are. -/
 theorem up (F : Fits sY M lo hi) {y μ ν} (H : Homotopic sY (Dial.shown M lo hi) y μ ν) :
@@ -423,41 +468,22 @@ theorem up (F : Fits sY M lo hi) {y μ ν} (H : Homotopic sY (Dial.shown M lo hi
   | @back y z μ pz s =>
     intro c e α β r h k t t'
     subst r
-    have py := legal_shown h.first
-    have b1 := F.edge py pz s
-    have b2 := F.edge pz py (F.sym s)
-    have m := py.2
-    have m1 := pz.2
-    -- turn to a common setting, go and come back, turn back
-    have l : D.legal M lo hi (D.put (D.read c) (max (lo (D.read c)) (lo z))) :=
-      put_legal py.1 (by omega) (by omega)
-    have l1 : D.legal M lo hi (D.put z (max (lo (D.read c)) (lo z))) :=
-      put_legal pz.1 (by omega) (by omega)
-    generalize max (lo (D.read c)) (lo z) = u at l l1
-    obtain ⟨γ, g⟩ := (fibre_tree F py).joined ⟨h.first, rfl⟩ ⟨l, D.read_put _ _⟩
-    obtain ⟨δ, d1, d2, _⟩ := g.reverse (step_symm F)
-    have p1 : Play (D.step sY) (D.legal M lo hi) (D.put (D.read c) u)
-        (D.put z u :: D.put (D.read c) u :: (δ ++ β)) e :=
-      .move l (across u s) (.move l1 (across u (F.sym s)) ((d1.mono drop keep).append k))
-    have seen : watch D.read (D.read c)
-        (γ ++ D.put z u :: D.put (D.read c) u :: (δ ++ β)) = z :: D.read c :: μ := by
-      have := watch_append β d1
-      rw [D.read_put, watch_hidden d1, t', List.nil_append] at this
-      rw [watch_append _ g, watch_hidden g, D.read_put, new u _ s, new u _ (F.sym s), this]
-      rfl
-    have e1 := same_seen F _ h ((g.mono drop keep).append p1) t seen
-    have e2 : Homotopic (D.step sY) (D.legal M lo hi) c
-        (γ ++ D.put z u :: D.put (D.read c) u :: (δ ++ β)) (γ ++ (δ ++ β)) :=
-      Homotopic.left (g.mono drop keep) (.back _ l1 (across u s))
-    have e3 := (d2.mono drop keep ⟨h.first, rfl⟩).right β
-    rw [List.append_assoc] at e3
-    exact e1.trans (e2.trans e3)
+    exact up_back F pz s h k t t'
   | @square y a z b μ pa pz pb s1 s2 s3 s4 =>
     intro c e α β r h k t t'
     subst r
     have py := legal_shown h.first
     have q := project h
     rw [t] at q
+    by_cases ab : a = b
+    · subst ab; exact same_seen F _ h k t t'
+    by_cases cz : D.read c = z
+    · subst cz
+      cases q with
+      | move _ _ q => cases q with
+        | move _ _ q =>
+          obtain ⟨γ, g, t2⟩ := lift_play F q h.first h.last rfl rfl
+          exact (up_back F pa s1 h g t t2).trans (up_back F pb s3 k g t' t2).symm
     cases q with
     | move _ _ q => cases q with
       | move _ _ q =>
@@ -469,10 +495,10 @@ theorem up (F : Fits sY M lo hi) {y μ ν} (H : Homotopic sY (Dial.shown M lo hi
         have c6 := F.edge pb py (F.sym s3)
         have c7 := F.edge pb pz s4
         have c8 := F.edge pz pb (F.sym s4)
-        have c9 := F.square py pa pz pb s1 s2 s3 s4
-        have d1 := F.square pz pa py pb (F.sym s2) (F.sym s1) (F.sym s4) (F.sym s3)
-        have d2 := F.square pa py pb pz (F.sym s1) s3 s2 (F.sym s4)
-        have d3 := F.square pb py pa pz (F.sym s3) s1 s4 (F.sym s2)
+        have c9 := F.square py pa pz pb s1 s2 s3 s4 ab
+        have d1 := F.square pz pa py pb (F.sym s2) (F.sym s1) (F.sym s4) (F.sym s3) ab
+        have d2 := F.square pa py pb pz (F.sym s1) s3 s2 (F.sym s4) cz
+        have d3 := F.square pb py pa pz (F.sym s3) s1 s4 (F.sym s2) cz
         have e1 := py.2
         have e2 := pa.2
         have e3 := pz.2
@@ -513,17 +539,17 @@ theorem down (F : Fits sY M lo hi) {c : X} {α β}
   | symm _ ih => intro l; exact (ih l).symm
   | trans _ _ ih1 ih2 => intro l; exact (ih1 l).trans (ih2 l)
   | @cons c d α β ld s _ ih =>
-    intro l
+    intro _
     by_cases k : D.read d = D.read c
     · rw [watch_same _ k, watch_same _ k, ← k]; exact ih ld
     · rw [watch_new _ k, watch_new _ k]; exact .cons (legal_shown ld) (steps_read s k).1 (ih ld)
   | @back c d α ld s =>
-    intro l
+    intro _
     by_cases k : D.read d = D.read c
     · rw [watch_same _ k, watch_same _ rfl]; exact .refl _ _
     · rw [watch_new _ k, watch_new _ (Ne.symm k)]; exact back α ld s k
   | @square c d e f α ld le lf s1 s2 s3 s4 =>
-    intro l
+    intro _
     by_cases k1 : D.read d = D.read c
     · by_cases k3 : D.read f = D.read c
       · rw [watch_same _ k1, watch_same _ k3]; exact .refl _ _
@@ -600,7 +626,7 @@ theorem dial_plays (F : Fits sY M lo hi) :
     exact ⟨s, rfl⟩
   · intro c d hc hd e
     exact (fibre_tree F (legal_shown hc)).joined ⟨hc, rfl⟩ ⟨hd, e.symm⟩
-  · intro c c' d s s' e ne
+  · intro c c' d _ _ _ s s' e ne
     have a := steps_read s (Ne.symm ne)
     have b := steps_read s' (by rw [← e]; exact Ne.symm ne)
     exact D.ext e (a.2.trans b.2.symm)
@@ -613,7 +639,6 @@ theorem dial_plays (F : Fits sY M lo hi) :
       fun _ h => ⟨⟨h.1.1, h.2⟩, h.1.2⟩
     have j2 : ∀ y, Dial.shown (fun y => M y ∧ S y) lo hi y → Dial.shown M lo hi y ∧ S y :=
       fun _ h => ⟨⟨h.1.1, h.2⟩, h.1.2⟩
-    have same : ∀ {y z : Y} {P : Y → Prop}, P y → P z → sY y z → sY y z := fun _ _ h => h
     constructor
     · intro H
       exact (down (F.part S) (H.mono i1 keep h.first) (i1 _ h.first)).mono j2
@@ -623,4 +648,262 @@ theorem dial_plays (F : Fits sY M lo hi) :
         rfl (h.mono i1 keep) (k.mono i1 keep) rfl rfl).mono i2 keep (i1 _ h.first)
 
 end One
+/-! ## Part 3. Machines played by machines -/
+
+section Compose
+variable {X Y Z : Type} {sX : X → X → Prop} {sY : Y → Y → Prop} {sZ : Z → Z → Prop}
+variable {LX LX' : X → Prop} {LY LY' : Y → Prop} {LZ : Z → Prop} {read : X → Y} {r : Y → Z}
+
+theorem Plays.congr (P : Plays sX LX sY LY read) (x : ∀ c, LX c ↔ LX' c) (y : ∀ c, LY c ↔ LY' c) :
+    Plays sX LX' sY LY' read := by
+  have a : LX = LX' := funext fun c => propext (x c)
+  have b : LY = LY' := funext fun c => propext (y c)
+  rw [← a, ← b]; exact P
+
+/-- A path of visible places lifts. -/
+theorem Plays.path (P : Plays sX LX sY LY read) {S : Y → Prop} {y z α}
+    (h : Play sY (fun y => LY y ∧ S y) y α z) : ∀ {c}, LX c → read c = y →
+      ∃ d, Path sX (fun x => LX x ∧ S (read x)) c d ∧ read d = z := by
+  induction h with
+  | stop h => intro c hc e; exact ⟨c, .here ⟨hc, by rw [e]; exact h.2⟩, e⟩
+  | move p a q ih =>
+    intro c hc e
+    obtain ⟨c', d, h1, h2, h3, h4⟩ := P.lift hc q.first.1 (e.symm ▸ a)
+    obtain ⟨d', k, e'⟩ := ih h3 h4
+    have sy : S (read c) := e.symm ▸ p.2
+    have h1' : Path sX (fun x => LX x ∧ S (read x)) c c' :=
+      h1.mono (fun x h => ⟨h.1, by rw [h.2]; exact sy⟩)
+    obtain ⟨β, j⟩ := h1
+    have l := j.last
+    exact ⟨d', h1'.trans (.step ⟨l.1, l.2.symm ▸ sy⟩ h2 k), e'⟩
+
+theorem Plays.project (P : Plays sX LX sY LY read) {S : Y → Prop} {c d α}
+    (h : Play sX (fun x => LX x ∧ S (read x)) c α d) :
+    Play sY (fun y => LY y ∧ S y) (read c) (watch read (read c) α) (read d) := by
+  induction h with
+  | stop h => exact .stop ⟨P.sound h.1, h.2⟩
+  | @move c x e α p a q ih =>
+    by_cases k : read x = read c
+    · simp only [watch, if_pos k]; rw [← k]; exact ih
+    · simp only [watch, if_neg k]
+      refine .move ⟨P.sound p.1, p.2⟩ ((P.step p.1 q.first.1 a).resolve_left (Ne.symm k)) ih
+
+theorem watch_comp (α : List X) : ∀ y, watch (fun x => r (read x)) (r y) α =
+    watch r (r y) (watch read y α) := by
+  induction α with
+  | nil => intro y; rfl
+  | cons x α ih =>
+    intro y
+    by_cases h : read x = y
+    · have h' : r (read x) = r y := by rw [h]
+      simp only [watch, if_pos h, if_pos h']; exact ih y
+    · by_cases k : r (read x) = r y
+      · simp only [watch, if_neg h, if_pos k]; rw [← k]; exact ih _
+      · simp only [watch, if_neg h, if_neg k]; rw [ih]
+
+/-- Hidden parts can be added one after the other. -/
+theorem Plays.trans (P : Plays sX LX sY LY read) (Q : Plays sY LY sZ LZ r) :
+    Plays sX LX sZ LZ (fun x => r (read x)) := by
+  refine ⟨fun h => Q.sound (P.sound h), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro z h
+    obtain ⟨y, hy, rfl⟩ := Q.every h
+    obtain ⟨c, hc, rfl⟩ := P.every hy
+    exact ⟨c, hc, rfl⟩
+  · intro c d hc hd s
+    rcases P.step hc hd s with e | s
+    · exact Or.inl (by rw [e])
+    · exact Q.step (P.sound hc) (P.sound hd) s
+  · intro c z hc hz s
+    obtain ⟨y, y', ⟨α, h1⟩, h2, h3, h4⟩ := Q.lift (P.sound hc) hz s
+    obtain ⟨d, h5, e⟩ := P.path h1 hc rfl
+    obtain ⟨β, h5'⟩ := h5
+    have hd := h5'.last
+    obtain ⟨d', d'', h6, h7, h8, h9⟩ := P.lift hd.1 h3 (e.symm ▸ h2)
+    refine ⟨d', d'', Path.trans ⟨β, h5'⟩ (h6.mono fun x h => ⟨h.1, ?_⟩), h7, h8, by rw [h9, h4]⟩
+    rw [h.2]; exact hd.2
+  · intro c d hc hd e
+    obtain ⟨α, h⟩ := Q.settings (P.sound hc) (P.sound hd) e
+    obtain ⟨d', h1, e1⟩ := P.path h hc rfl
+    obtain ⟨β, h1'⟩ := h1
+    refine Path.trans ⟨β, h1'⟩ ((P.settings h1'.last.1 hd e1).mono fun x h => ⟨h.1, ?_⟩)
+    rw [h.2]; exact h1'.last.2
+  · intro c c' d hc hc' hd s s' e ne
+    have n1 : read c ≠ read d := fun h => ne (by rw [h])
+    have n2 : read c' ≠ read d := fun h => ne (by rw [e, h])
+    have t1 := (P.step hc hd s).resolve_left n1
+    have t2 := (P.step hc' hd s').resolve_left n2
+    exact P.rigid hc hc' hd s s' (Q.rigid (P.sound hc) (P.sound hc') (P.sound hd) t1 t2 e ne) n1
+  · intro S c d α β h k
+    have e1 := watch_comp (read := read) (r := r) α (read c)
+    have e2 := watch_comp (read := read) (r := r) β (read c)
+    rw [e1, e2]
+    exact (P.loops (fun y => S (r y)) h k).trans
+      (Q.loops S (P.project (S := fun y => S (r y)) h) (P.project (S := fun y => S (r y)) k))
+
+/-- A machine plays itself. -/
+theorem Plays.self (irr : ∀ c, ¬ sX c c) : Plays sX LX sX LX (fun x => x) := by
+  have all : ∀ {P : X → Prop} {c d α}, Play sX P c α d → watch (fun x => x) c α = α := by
+    intro P c d α h
+    induction h with
+    | stop _ => rfl
+    | @move c x e α _ a _ ih =>
+      have : x ≠ c := fun e => irr c (by rw [e] at a; exact a)
+      simp only [watch, if_neg this, ih]
+  refine ⟨fun h => h, fun h => ⟨_, h, rfl⟩, fun _ _ s => Or.inr s, ?_, ?_, ?_, ?_⟩
+  · intro c y hc hy s
+    exact ⟨c, y, .here ⟨hc, rfl⟩, s, hy, rfl⟩
+  · rintro c d hc _ rfl; exact .here ⟨hc, rfl⟩
+  · intro c c' d _ _ _ _ _ e _; exact e
+  · intro S c d α β h k
+    rw [all h, all k]
+
+/-! ### Graphs -/
+
+/-- If the visible machine is a graph and the setting at the mouths of the edges is forced, then the
+    machine with its hidden parts is the same graph. `even` is any two-colouring of the visible
+    places that changes with every step. -/
+theorem Plays.reading {G : Graph} (P : Plays sX LX sY LY read) (symX : ∀ {a b}, sX a b → sX b a)
+    (irrX : ∀ a, ¬ sX a a) (even : Y → Bool) (flips : ∀ {a b}, sY a b → even a ≠ even b)
+    (R : Reading sY LY G) (ex : R.Exact)
+    (single : ∀ {e b c d}, LX c → LX d → read c = R.inner e b → read d = R.inner e b → c = d) :
+    ∃ R' : Reading sX LX G, R'.Exact ∧ ∀ q c, R'.cells q c ↔ LX c ∧ R.cells q (read c) := by
+  have i : ∀ e b, ∃ c, LX c ∧ read c = R.inner e b := fun e b => P.every (R.legal (R.inner_mem e b))
+  have o : ∀ e b, ∃ d, sX (Classical.choose (i e b)) d ∧ LX d ∧ read d = R.outer e b := by
+    intro e b
+    have k := Classical.choose_spec (i e b)
+    obtain ⟨c', d, ⟨α, h1⟩, h2, h3, h4⟩ := P.lift k.1 (R.legal (R.outer_mem e b))
+      (k.2.symm ▸ R.mouth e b)
+    have := single h1.last.1 k.1 (h1.last.2.trans k.2) k.2
+    exact ⟨d, this ▸ h2, h3, h4⟩
+  have far : ∀ e b, R.inner e b ≠ R.outer e b := fun e b h =>
+    Place.noConfusion (R.apart (h ▸ R.inner_mem e b) (R.outer_mem e b))
+  -- the two poses at a mouth are forced by what is seen
+  have hit : ∀ {c d e b}, LX c → LX d → sX c d → read c = R.inner e b → read d = R.outer e b →
+      c = Classical.choose (i e b) ∧ d = Classical.choose (o e b) := by
+    intro c d e b hc hd s h k
+    have k1 := Classical.choose_spec (i e b)
+    have k2 := Classical.choose_spec (o e b)
+    have a := single hc k1.1 h k1.2
+    refine ⟨a, P.rigid hd k2.2.1 hc (symX s) (symX (a ▸ k2.1)) (k.trans k2.2.2.symm) ?_⟩
+    rw [h, k]; exact (far e b).symm
+  have sound : ∀ {q r c d}, LX c ∧ R.cells q (read c) → LX d ∧ R.cells r (read d) → sX c d →
+      q = r ∨ (∃ e b, c = Classical.choose (i e b) ∧ d = Classical.choose (o e b)) ∨
+        ∃ e b, c = Classical.choose (o e b) ∧ d = Classical.choose (i e b) := by
+    intro q r c d h k s
+    rcases P.step h.1 k.1 s with e | t
+    · exact Or.inl (R.apart h.2 (e ▸ k.2))
+    · rcases R.sound h.2 k.2 t with e | ⟨e, b, e1, e2⟩ | ⟨e, b, e1, e2⟩
+      · exact Or.inl e
+      · exact Or.inr (Or.inl ⟨e, b, hit h.1 k.1 s e1 e2⟩)
+      · exact Or.inr (Or.inr ⟨e, b, (hit k.1 h.1 (symX s) e2 e1).symm⟩)
+  let R' : Reading sX LX G := {
+    cells := fun q c => LX c ∧ R.cells q (read c)
+    inner := fun e b => Classical.choose (i e b)
+    outer := fun e b => Classical.choose (o e b)
+    legal := fun h => h.1
+    cover := fun h => let ⟨q, k⟩ := R.cover (P.sound h); ⟨q, h, k⟩
+    apart := fun h k => R.apart h.2 k.2
+    inner_mem := fun e b => by
+      have k := Classical.choose_spec (i e b)
+      exact ⟨k.1, k.2.symm ▸ R.inner_mem e b⟩
+    outer_mem := fun e b => by
+      have k := Classical.choose_spec (o e b)
+      exact ⟨k.2.1, k.2.2.symm ▸ R.outer_mem e b⟩
+    mouth := fun e b => (Classical.choose_spec (o e b)).1
+    sound := sound
+    ends := fun e h => by
+      have a := (Classical.choose_spec (i e true)).2
+      have b := (Classical.choose_spec (i e false)).2
+      have c := (Classical.choose_spec (o e true)).2.2
+      have d := (Classical.choose_spec (o e false)).2.2
+      exact R.ends e ⟨a.symm.trans ((congrArg read h.1).trans b),
+        c.symm.trans ((congrArg read h.2).trans d)⟩ }
+  refine ⟨R', ⟨?_, ?_⟩, fun q c => Iff.rfl⟩
+  · intro q
+    have sub : ∀ y, R.cells q y → LY y ∧ R.cells q y := fun y h => ⟨R.legal h, h⟩
+    have keep : ∀ {S : Y → Prop} c d, S c → S d → sY c d → sY c d := fun _ _ _ _ h => h
+    refine ⟨?_, ?_, ?_⟩
+    · obtain ⟨y, h⟩ := (ex.simple q).some
+      obtain ⟨c, hc, e⟩ := P.every (R.legal h)
+      exact ⟨c, hc, e.symm ▸ h⟩
+    · intro c d hc hd
+      obtain ⟨α, h⟩ := (ex.simple q).joined hc.2 hd.2
+      obtain ⟨d', h1, e⟩ := P.path (S := R.cells q) (h.mono sub keep) hc.1 rfl
+      obtain ⟨β, h1'⟩ := h1
+      refine Path.trans ⟨β, h1'⟩ ((P.settings h1'.last.1 hd.1 e).mono fun x h => ⟨h.1, ?_⟩)
+      rw [h.2]; exact h1'.last.2
+    · intro c d α β h k
+      have p1 := (P.project (S := R.cells q) h).mono (fun _ h => h.2) keep
+      have p2 := (P.project (S := R.cells q) k).mono (fun _ h => h.2) keep
+      exact (P.loops (R.cells q) h k).mpr (((ex.simple q).same p1 p2).mono sub keep h.first.2)
+  · -- no edge of a square passes a mouth
+    have stay : ∀ {c d e f}, LX c → LX d → LX e → LX f → sX c d → sX d e → sX c f → sX f e →
+        c ≠ e → d ≠ f → ∀ {q}, R.cells q (read c) → R.cells q (read d) := by
+      intro c d e f hc hd he hf s1 s2 s3 s4 n1 n2 q qc
+      obtain ⟨r', rd⟩ := R.cover (P.sound hd)
+      refine Classical.byContradiction fun no => ?_
+      have qr : q ≠ r' := fun h => no (h ▸ rd)
+      have ne : read c ≠ read d := fun h => qr (R.apart qc (h ▸ rd))
+      have only : ∀ {c2 d2}, LX c2 → LX d2 → sX c2 d2 → read c2 = read c → read d2 = read d →
+          c2 = c ∧ d2 = d := by
+        intro c2 d2 h2 k2 t e1 e2
+        rcases sound ⟨hc, qc⟩ ⟨hd, rd⟩ s1 with h | ⟨e, b, h, _⟩ | ⟨e, b, _, h'⟩
+        · exact absurd h qr
+        · have a := (Classical.choose_spec (i e b)).2
+          have := single h2 hc (by rw [e1, h, a]) (by rw [h, a])
+          exact ⟨this, P.rigid k2 hd hc (symX (this ▸ t)) (symX s1) e2 (by rw [e2]; exact ne.symm)⟩
+        · have a := (Classical.choose_spec (i e b)).2
+          have := single k2 hd (by rw [e2, h', a]) (by rw [h', a])
+          exact ⟨P.rigid h2 hc hd (this ▸ t) s1 e1 (by rw [e1]; exact ne), this⟩
+      have t1 := flips ((P.step hc hd s1).resolve_left ne)
+      have t2 := P.step hd he s2
+      have t3 := P.step hc hf s3
+      have t4 := P.step hf he s4
+      by_cases a : read d = read e
+      · rcases t3 with b | t3
+        · obtain ⟨h1, _⟩ := only hf he s4 b.symm a.symm
+          exact irrX c (by rw [h1] at s3; exact s3)
+        · rcases t4 with b' | t4
+          · exact n2 (P.rigid hd hf hc (symX s1) (symX s3) (by rw [a, b']) ne.symm)
+          · have t3 := flips t3
+            have t4 := flips t4
+            rw [← a] at t4
+            exfalso; revert t1 t3 t4
+            cases even (read c) <;> cases even (read d) <;> cases even (read f) <;> decide
+      · have t2 := t2.resolve_left a
+        by_cases b : read c = read e
+        · exact n1 (P.rigid hc he hd s1 (symX s2) b ne)
+        · have t2' := flips t2
+          have u3 : sY (read c) (read f) := by
+            rcases t3 with b' | t3
+            · rcases t4 with b'' | t4
+              · exact absurd (b'.trans b'') b
+              · have t4 := flips t4
+                rw [← b'] at t4
+                exfalso; revert t1 t2' t4
+                cases even (read c) <;> cases even (read d) <;> cases even (read e) <;> decide
+            · exact t3
+          have u4 : sY (read f) (read e) := by
+            rcases t4 with b'' | t4
+            · have t3 := flips u3
+              rw [b''] at t3
+              exfalso; revert t1 t2' t3
+              cases even (read c) <;> cases even (read d) <;> cases even (read e) <;> decide
+            · exact t4
+          rcases ex.square (P.sound hc) (P.sound hd) (P.sound he) (P.sound hf)
+            ((P.step hc hd s1).resolve_left ne) t2 u3 u4 with h | h | ⟨p, h1, h2, _⟩
+          · exact b h
+          · exact n2 (P.rigid hd hf hc (symX s1) (symX s3) h ne.symm)
+          · exact no (R.apart h1 qc ▸ h2)
+    intro c d e f hc hd he hf s1 s2 s3 s4
+    refine Classical.byContradiction fun no => ?_
+    have n1 : c ≠ e := fun h => no (Or.inl h)
+    have n2 : d ≠ f := fun h => no (Or.inr (Or.inl h))
+    obtain ⟨q, qc⟩ := R.cover (P.sound hc)
+    have qd := stay hc hd he hf s1 s2 s3 s4 n1 n2 qc
+    have qf := stay hc hf he hd s3 s4 s1 s2 n1 n2.symm qc
+    have qe := stay hd he hf hc s2 (symX s4) (symX s1) s3 n2 n1.symm qd
+    exact no (Or.inr (Or.inr ⟨q, ⟨hc, qc⟩, ⟨hd, qd⟩, ⟨he, qe⟩, ⟨hf, qf⟩⟩))
+
+end Compose
 end HiddenSlider
