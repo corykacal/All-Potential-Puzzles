@@ -26,7 +26,7 @@ Searched without a match: a cube that is solved when all its bars are flush, sli
 
 **Only rules between two bars.** Bars that slide without turning are free of each other exactly when every pair is, and whether two bars overlap depends on their two stops alone. So three rigid bars never make a rule that needs all three at once, even when they share a volume as in a burr. Such a rule needs an extra loose piece.
 
-**Every pair has its own maze.** The three pairs of plates meet in three separate squares. Each square holds the maze of one plate and the peg of the next. With mazes cut right through, a table of allowed stops can be made exactly when all its walls reach the edge ([windows](../../research/universal/crossbar_windows.md), Theorem 3). Blind pockets carry every table ([crossbar](../../research/universal/crossbar.md)). Theorems 1 and 2 of the windows note, no half moves and exact push counts, only use that each rule involves two bars. They hold here unchanged.
+**Every pair has its own maze.** The three pairs of plates meet in three separate squares. Each square holds the maze of one plate and the peg of the next. Any table of forbidden pairs of stops can be made there ([crossbar](../../research/universal/crossbar.md)), and a maze cut right through works when all its walls reach the edge ([windows](../../research/universal/crossbar_windows.md), Theorem 3).
 
 **What the third direction adds.** Two parallel bars feel only their relative position, which is one number. So with three bars in two directions one of the three rules is not free: it sees the difference of two stops, or their sum when the bars stick out on opposite sides. Along x, y and z all three tables are free. One rule that needs the third direction is "no two bars at their middle stop at once":
 
@@ -36,32 +36,43 @@ Searched without a match: a cube that is solved when all its bars are flush, sli
 
 **When blind pushing always works.** Suppose every wall is a box cut from a corner of its maze or a whole band of stops. Then pushing bars inwards in any order solves the puzzle. Such tables are closed under the median of three positions, taken bar by bar. Take any path p0, p1, ... home and replace it by r0 = p0, r(i) = median(r(i-1), p(i), home). Each r(i) is allowed and either equals the one before or is one stop closer to home, so no bar ever moves outwards. A puzzle therefore needs a wall that sticks in from the middle of an edge.
 
+## The mazes
+
+Each plate has three to five stops. Stop 0 is flat. A maze is a few straight lanes cut through a plate, and the peg in it belongs to another plate and has its colour. A plate moves as long as a lane leads on for every peg it touches.
+
+**Thin walls, not whole cells.** The first version closed whole squares of a maze. Now every two neighbouring stops are either joined by a lane or parted by a wall. The same number of stops says much more that way: with whole squares closed, three stops never need more than 10 pushes (`limits.js` tries every design), with lanes the maker finds 19.
+
+**No half moves.** While a plate is between two stops, every peg it touches is inside a straight lane that runs along its slide. The sides of that lane hold the other plate. So no plate that touches it can move until it stands at a stop, and a counted push is a real push.
+
+**Few lanes, one tree.** A ring of lanes would cut a loose piece out of the plate, so the lanes of a maze form a tree. Few straight lanes make a maze that reads at a glance, and the maker pays for every lane too many.
+
+**Two mazes are better than three.** With three mazes of five lanes and four stops the maker finds 12 pushes, but only a fifth of the steps offer a choice that leads at least three pushes astray. Two such mazes give 11 pushes and a choice at almost half of the steps. The third plate stays plain.
+
 ## Measured
 
-- **Three stops gain nothing.** `limits.js` tries every design with three bars and three stops. The longest solution is 10 pushes in two and in three directions.
-- **More stops do.** With the same search effort `deep.js` finds 16 pushes in two directions and 20 in three for four stops, and 25 against 35 for five stops. These are the best finds and not proven limits.
-- **Four levels**, seeds 1 to 3, `node make.js LEVEL SEED`:
+Means of seeds 1 to 6, `node make.js table`. The last column is the first version: three mazes, whole squares, five or six stops.
 
-| Level | Pushes | Positions | Simulated player, median pushes |
-| --- | --- | --- | --- |
-| 0 | 10 | 49 to 63 | 23 to 27 |
-| 1 | 17 | 52 to 63 | 42 to 112 |
-| 2 | 23 | 70 to 83 | 187 to 691 |
-| 3 | 25 to 28 | 65 to 102 | 66 to 966 |
+| Level | Stops | Lanes per maze | Pushes | Positions | Simulated player, median pushes | Steps with a real choice | First version: pushes, real choice |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 3 | 4.9 | 8 | 23 | 12 | 52% | 10, 78% |
+| 1 | 4 | 5.3 | 11 | 38 | 27 | 43% | 17, 68% |
+| 2 | 4 | 7.1 | 15 | 53 | 65 | 50% | 23, 66% |
+| 3 | 5 | 9.0 | 19 | 103 | 370 | 54% | 26, 53% |
 
-- **Pushing inwards only never closes a start that is handed out.** An inward push always makes less stick out, so one pass through the positions in that order settles every sequence exactly. Share of hand scrambles (60 random pushes, mean of seeds 1 to 6) that inward pushes can close:
+**What calm mazes cost:** a fifth of the pushes at the lowest level and a third above it, and some of the choices on levels 0 to 2. The simulated player needs about half as long on level 0 and 1 and a fifth on level 2. The top level stays hard.
+
+**Pushing inwards only never closes a start that is handed out.** An inward push always makes less stick out, so one pass through the positions in that order settles every sequence exactly. Share of hand scrambles (60 random pushes) that inward pushes can close:
 
 | Level | Any inward pushes, best order and lengths | Each plate as far in as it goes, best order | Random inward pushes | Handed out starts, all three ways |
 | --- | --- | --- | --- | --- |
-| 0 | 6% | 6% | 5% | 0% |
-| 1 | 12% | 11% | 10% | 0% |
+| 0 | 27% | 23% | 16% | 0% |
+| 1 | 22% | 14% | 12% | 0% |
 | 2 | 16% | 15% | 12% | 0% |
-| 3 | 17% | 17% | 14% | 0% |
+| 3 | 29% | 20% | 17% | 0% |
 
-  `scrambles` in make.js throws the easy ones away. `test.js` lets an independent player push inwards at random and as far as possible: it wins at the rates above on unfiltered scrambles and never on filtered ones.
-- **Scrambling by hand works but is mild.** After 60 random pushes the cube is typically 6 to 14 pushes from solved, well short of the farthest start.
+`scrambles` in make.js throws the easy ones away. `test.js` lets an independent player push inwards at random and as far as possible: it wins now and then on unfiltered scrambles and never on filtered ones. The same player floods every design from the cube and agrees with the solver on all distances.
 
-The pictures show level 1, seed 1: 17 pushes, 52 positions, and only the yellow plate can move first.
+**Scrambling by hand works but is mild.** After 60 random pushes the cube is typically 5 to 8 pushes from solved.
 
 ## Solid model
 

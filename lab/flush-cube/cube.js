@@ -1,31 +1,36 @@
-// Flush Cube: bars along x, y and z that hold each other, solved when the block is a cube.
+// Flush Cube: plates along x, y and z that hold each other, solved when the block is a cube.
 //
-// A design is {n, m, home, pairs, rule}. Every bar stops at 0..m-1 and home is
+// A design is {n, m, home, pairs, lanes}. Every bar stops at 0..m-1 and home is
 // the stop where it is flat. pairs[k] = [a, b] are two bars that touch: bar a
-// has a maze in its side and bar b carries the pin in it. rule[k][u * m + v] is
-// 1 when the pin may stand there with bar a at stop u and bar b at stop v.
-// One move is one push of one bar, any distance, ending on a stop. Nothing here
-// uses a clock or Math.random, so a seed means the same puzzle everywhere.
+// has lanes cut into it and bar b carries the peg that runs in them. The peg is
+// in cell (i, j) when bar a is at stop i and bar b at stop j. lanes[k].u[i * m + j]
+// is 1 when a lane leads from cell (i, j) to (i + 1, j), lanes[k].v when one
+// leads to (i, j + 1). One move is one push of one bar, any distance, ending on
+// a stop. Nothing here uses a clock or Math.random, so a seed means the same
+// puzzle everywhere.
 "use strict";
 const R = require("../flush-drawers/rules.js");
 
-/** Which bars touch. three: one bar per direction. six: two per direction.
- *  Bars are listed x, y, z (three) or x, x, y, y, z, z (six). In both, the maze
- *  of each pair lies in a face of the cube, where the player can see it. */
+/** Which bars touch. Bars are listed x, y, z. With two mazes the y plate stays plain. */
 const LAYOUT = {
+  two: {n: 3, pairs: [[0, 1], [2, 0]]},
   three: {n: 3, pairs: [[0, 1], [1, 2], [2, 0]]},
-  six: {n: 6, pairs: [0, 1].flatMap(i => [0, 1].flatMap(j => [[i, 4 + j], [2 + i, j], [4 + i, 2 + j]]))},
 };
 
-/** Every position as one number in base m, first bar most significant, and which are legal. */
+/** Every position as one number in base m, first bar most significant. out[i][s] says whether
+ *  bar i can go one stop further out from position s. */
 function space(d) {
   const {n, m} = d, step = Array.from({length: n}, (_, i) => m ** (n - 1 - i)), size = m ** n;
-  const ok = new Uint8Array(size).fill(1);
+  const out = step.map(w => Uint8Array.from({length: size}, (_, s) => +((s / w | 0) % m < m - 1)));
   d.pairs.forEach(([a, b], k) => {
-    const r = d.rule[k], p = step[a], q = step[b];
-    for (let s = 0; s < size; s++) if (!r[(s / p | 0) % m * m + (s / q | 0) % m]) ok[s] = 0;
+    const {u, v} = d.lanes[k], p = step[a], q = step[b];
+    for (let s = 0; s < size; s++) {
+      const c = (s / p | 0) % m * m + (s / q | 0) % m;
+      if (!u[c]) out[a][s] = 0;
+      if (!v[c]) out[b][s] = 0;
+    }
   });
-  return {n, m, step, size, ok};
+  return {n, m, step, size, out};
 }
 const code = (g, list) => list.reduce((s, v, i) => s + v * g.step[i], 0);
 const stops = (g, s) => g.step.map(w => (s / w | 0) % g.m);
@@ -34,13 +39,14 @@ const stops = (g, s) => g.step.map(w => (s / w | 0) % g.m);
  *  [position, bar]. left counts the pushes to home, seen how far the bars are from flat. */
 function graph(d) {
   const g = space(d), home = code(g, d.home), id = new Int32Array(g.size).fill(-1), order = [], left = [], next = [];
-  if (!g.ok[home]) return null;
   id[home] = 0; order.push(home); left.push(0);
   for (let h = 0; h < order.length; h++) {
     const s = order[h], out = [];
     for (let i = 0; i < g.n; i++) {
-      const w = g.step[i], at = (s / w | 0) % g.m;
-      for (const e of [-1, 1]) for (let v = at + e, t = s + e * w; v >= 0 && v < g.m && g.ok[t]; v += e, t += e * w) {
+      const w = g.step[i], free = g.out[i], reach = [];
+      for (let t = s - w, v = (s / w | 0) % g.m; v > 0 && free[t]; v--, t -= w) reach.push(t);
+      for (let t = s; free[t];) reach.push(t += w);
+      for (const t of reach) {
         if (id[t] < 0) { id[t] = order.length; order.push(t); left.push(left[h] + 1); }
         out.push([id[t], i]);
       }
@@ -69,12 +75,12 @@ function solve(d, start = d.start, G = graph(d)) {
 /** Follow a solution one unit at a time. Returns the last position, or throws where a step is blocked. */
 function replay(d, start, path) {
   const g = space(d), at = start.slice();
-  if (!g.ok[code(g, at)]) throw Error("The start is blocked");
   path.forEach(([i, a, b], k) => {
     if (at[i] !== a) throw Error("Step " + (k + 1) + " starts from the wrong stop");
     while (at[i] !== b) {
-      at[i] += b > at[i] ? 1 : -1;
-      if (!g.ok[code(g, at)]) throw Error("Step " + (k + 1) + " is blocked");
+      const e = b > at[i] ? 1 : -1, low = at.map((v, j) => j === i && e < 0 ? v - 1 : v);
+      if (!g.out[i][code(g, low)]) throw Error("Step " + (k + 1) + " is blocked");
+      at[i] += e;
     }
   });
   return at;
@@ -195,6 +201,16 @@ function quality(G, start = G.size - 1, tries = 4, deep = 3) {
   return {live: steps ? live / steps : 0, dull: dull / tries, counter: counter / tries};
 }
 
+/** How many straight lanes it takes to draw one maze. A calm maze needs few. */
+function strokes({u, v}, m) {
+  let n = 0;
+  for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+    if (u[i * m + j] && !(i && u[(i - 1) * m + j])) n++;
+    if (v[i * m + j] && !(j && v[i * m + j - 1])) n++;
+  }
+  return n;
+}
+
 /** The numbers we compare designs with. mixed: pushes back to the cube after a hand scramble of
  *  20 and of 60 pushes, as [easy tenth, middle, hard tenth]. blind: the shares of those scrambles
  *  that pushing inwards closes, see above. effort: from the start and from a typical scramble. */
@@ -208,7 +224,7 @@ function measure(d, runs = 200) {
   const typical = G.left.findIndex(x => x === mixed[60][1]);
   return {depth: G.left[start], states: G.size, mixed, blind: blinds, ...quality(G, start),
     effort: effort(G, start, runs), typical: effort(G, typical, runs),
-    corners: d.rule.map(r => R.corners(r, d.m)).reduce((a, b) => a + b)};
+    strokes: d.lanes.map(l => strokes(l, d.m))};
 }
 
-module.exports = {R, LAYOUT, space, code, stops, graph, find, solve, replay, scramble, settled, inward, blind, quantile, from, effort, quality, measure};
+module.exports = {R, LAYOUT, space, code, stops, graph, find, solve, replay, scramble, settled, inward, blind, quantile, from, effort, quality, strokes, measure};

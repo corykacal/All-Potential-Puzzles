@@ -1,5 +1,5 @@
 // Flush Cube as an engine for lab/engine: rules, maker, solids and moving model.
-// Still missing: 30 of 270 forbidden moves do not pass the shared checker yet.
+// Still missing: this file and the mesh show the first version and do not fit the lanes of make.js yet.
 //
 //   node lab/engine/check.js lab/flush-cube 42 --level 1
 //   node lab/engine/look.js lab/flush-cube 42 --poses start,win

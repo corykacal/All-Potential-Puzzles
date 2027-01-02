@@ -5,15 +5,37 @@
 "use strict";
 const assert = require("node:assert"), C = require("./cube.js"), M = require("./make.js");
 
-/** May this bar go to this stop in one push? Walks there stop by stop through the mazes. */
+/** The lanes of maze k as a set of steps between cells, each written in both directions. */
+const steps = new Map();
+function lanes(d, k) {
+  const L = d.lanes[k];
+  if (!steps.has(L)) {
+    const set = new Set(), both = (a, b) => set.add(a + ">" + b).add(b + ">" + a);
+    for (let i = 0; i < d.m; i++) for (let j = 0; j < d.m; j++) {
+      if (L.u[i * d.m + j]) both([i, j], [i + 1, j]);
+      if (L.v[i * d.m + j]) both([i, j], [i, j + 1]);
+    }
+    steps.set(L, set);
+  }
+  return steps.get(L);
+}
+/** May this plate go to this stop in one push? Walks there stop by stop. In every maze that the
+ *  plate takes part in, as the plate with the lanes or as the one with the peg, a lane must lead on. */
 function free(d, at, bar, to) {
-  const now = at.slice();
-  if (to === now[bar]) return false;
-  while (now[bar] !== to) {
-    now[bar] += Math.sign(to - now[bar]);
-    for (let k = 0; k < d.pairs.length; k++) if (!d.rule[k][now[d.pairs[k][0]] * d.m + now[d.pairs[k][1]]]) return false;
+  if (to === at[bar]) return false;
+  for (let now = at; now[bar] !== to;) {
+    const next = now.map((v, i) => i === bar ? v + Math.sign(to - v) : v);
+    if (d.pairs.some(([a, b], k) => (a === bar || b === bar) && !lanes(d, k).has([now[a], now[b]] + ">" + [next[a], next[b]]))) return false;
+    now = next;
   }
   return true;
+}
+/** Is this maze one tree that holds the home cell? Then it cuts no loose piece out of the plate. */
+function tree(d, k) {
+  const set = lanes(d, k), seen = new Set(["0,0"]);
+  for (const at of seen) for (const step of set) if (step.startsWith(at + ">")) seen.add(step.split(">")[1]);
+  const cells = new Set([...set].map(step => step.split(">")[0]));
+  return [...cells].every(c => seen.has(c)) && set.size / 2 === seen.size - 1;
 }
 const pushes = (d, at) => at.flatMap((_, bar) => Array.from({length: d.m}, (_, to) => [bar, to]).filter(([b, to]) => free(d, at, b, to)));
 const after = (at, [bar, to]) => at.map((v, i) => i === bar ? to : v);
@@ -48,7 +70,8 @@ for (const [level, goal] of M.LEVELS.entries()) {
     assert(at[bar] === from && free(d, at, bar, to));
     return after(at, [bar, to]);
   }, d.start), d.home);
-  assert.equal(M.flaws(d), 0);
+  assert(d.lanes.every((_, k) => tree(d, k)));
+  assert(!tree({...d, m: 2, lanes: [{u: [1, 1, 0, 0], v: [1, 0, 1, 0]}]}, 0)); // a ring must not pass
 
   // Nobody closes a handed out scramble by pushing inwards. On scrambles that were not filtered
   // the same player must win now and then, about as often as the exact sum says.
