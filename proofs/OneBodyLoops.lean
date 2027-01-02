@@ -2517,4 +2517,80 @@ theorem no_center {j q : Nat} (hj : j ≤ m) (hq : q < n) (hS : S j q = true) {Q
 
 end Strips
 
+
+section Walls
+
+variable {R : Type} [Fld R] {G : Type} [Grp G] {n m : Nat} {S : Nat → Nat → Bool}
+
+theorem cast_lt' {a b : Nat} (h : a < b) : (nat a : R) < nat b := by
+  have t := nat_lt (R := R) h
+  lin only [t, zero_lt_one (R := R)]
+
+theorem strip_good {x : Nat → G} {j : Nat} (hj : j ≤ m) (e : Nat) :
+    Good (Part (Free n m S) (box j (half (nat e)) (half (nat e) + half 1) (bottom m + 1) 0 0 (half 1)).list)
+      (rough n m S (R := R) x) := by
+  have z := zero_lt_one (R := R)
+  have two (P Q : Co → R) (hP : Part (Free n m S) (box j (half (nat e)) (half (nat e) + half 1) (bottom m + 1) 0 0 (half 1)).list P)
+      (hQ : Part (Free n m S) (box j (half (nat e)) (half (nat e) + half 1) (bottom m + 1) 0 0 (half 1)).list Q)
+      (_ : Low P) (q : ¬ Low Q) : count n m S x P Q = pr x (fun k => S j k = true ∧ 2 * col m j k + 1 ≤ e) n := by
+    have a := in_box.mp hP.2
+    have b := in_box.mp hQ.2
+    rw [count_page hj b.1 q]
+    have hd : Q .d = half 1 := Num.le_antisymm' _ _ b.2.2.2.2.2.2 (Classical.byContradiction q)
+    have t1 := two_half (nat e : R)
+    have t2 := two_half (1 : R)
+    have b1 := b.2.1
+    have b2 := b.2.2.1
+    have b3 := b.2.2.2.1
+    have b4 := b.2.2.2.2.1
+    have a3 := a.2.2.2.1
+    have a4 := a.2.2.2.2.1
+    have c (k : Nat) : (nat (2 * col m j k + 1) : R) = 2 * nat (col m j k) + 1 := by rw [nat_succ, nat_mul]; rfl
+    refine pr_congr _ fun k hk => ⟨fun h => ⟨h.1, ?_⟩, fun h => ⟨h.1, ?_, .inr ⟨?_, ?_⟩⟩⟩
+    · rcases h.2.2 with ⟨u, _⟩ | ⟨_, u⟩
+      · exact (show False by lin only [u, a4, z]).elim
+      · apply Nat.le_of_lt_succ
+        apply cast_lt (R := R)
+        rw [c, show (nat e.succ : R) = nat e + 1 from nat_succ e]
+        lin only [u, b2, t1, t2]
+    · intro u; exact (show False by lin only [u, a3, z]).elim
+    · intro u; exact (show False by lin only [u, a4, z]).elim
+    · have u := nat_le (R := R) h.2
+      rw [c] at u
+      rcases lt_or_ge (2 * nat (col m j k) + 1) (2 * Q .x) with v | v
+      · exact v
+      · exact (no_center hj hk h.1 hQ.1 b.1 hd b4 b3 (Num.le_antisymm' _ _ v (by lin only [u, b1, t1]))).elim
+  refine flat_good _ (fun P Q hP _ u _ => ?_) two
+  have a4 := (in_box.mp hP.2).2.2.2.2.1
+  exact (show False by lin only [u, a4, z]).elim
+
+theorem side_good {x : Nat → G} {A : (Co → R) → Prop} {j a : Nat} (hj : j ≤ m) (c : Nat → Prop)
+    (h1 : ∀ q, q < n → (col m 0 q < a ↔ c q)) (h2 : ∀ q, q < n → (col m j q < a ↔ c q)) (d0 d1 : R) :
+    Good (Part A (box j (nat a) (nat a) (bottom m + 1) 1 d0 d1).list) (rough n m S x) := by
+  have z := zero_lt_one (R := R)
+  have low : ∀ P, In (box j (nat a) (nat a) (bottom m + 1) 1 d0 d1).list P → P .x = nat a := fun P h =>
+    have h := in_box.mp h
+    Num.le_antisymm' _ _ h.2.2.1 h.2.1
+  refine flat_good (pr x (fun k => S j k = true ∧ c k) n) (fun P Q hP hQ _ _ => (low P hP.2).trans (low Q hQ.2).symm)
+    fun P Q hP hQ _ q => ?_
+  rw [count_page hj (in_box.mp hQ.2).1 q]
+  have a3 := (in_box.mp hP.2).2.2.2.1
+  refine pr_congr _ fun k hk => ⟨fun h => ⟨h.1, ?_⟩, fun h => ⟨h.1, ?_, ?_⟩⟩
+  · rcases h.2.2 with ⟨_, u⟩ | ⟨_, u⟩
+    · rw [low P hP.2] at u
+      exact (h1 k hk).mp (cast_lt u)
+    · rw [low Q hQ.2] at u
+      refine (h2 k hk).mp (cast_lt (R := R) ?_)
+      exact lt_or_ge (nat (col m j k) : R) (nat a) |>.elim id fun v => (show False by lin only [u, v, z]).elim
+  · intro u; exact (show False by lin only [u, a3, z]).elim
+  · rw [low P hP.2, low Q hQ.2]
+    by_cases u : P .y = 1
+    · exact .inl ⟨u, cast_lt' ((h1 k hk).mpr h.2)⟩
+    · refine .inr ⟨u, ?_⟩
+      have v := nat_le (R := R) (Nat.succ_le_of_lt ((h2 k hk).mpr h.2))
+      rw [nat_succ] at v
+      lin only [v, z]
+
+end Walls
+
 end OneBodyLoops
