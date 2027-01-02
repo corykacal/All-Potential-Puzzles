@@ -1,12 +1,39 @@
 # Which puzzles deserve more work?
 
-**Eight puzzles are worth finishing first: Shape Snake, Freewheel, Key Bunch, Latchkey, Lantern, Pockets, Flower Bed and Cageball. A second look with solved pictures adds Moonlock and Stopper, narrowly, and puts Cageball in doubt. Key Bunch and Latchkey are the best first prints, since they score well on both appeal and printing.** No puzzle comes close to the Rubik's Cube. The best reaches 7.8 where the cube is 10.
+**Finish first: Stopper, Shape Snake, Landslide, Key Bunch, Drawers, Loom and Latchkey. Key Bunch, Stopper and Latchkey are the best first prints.** No puzzle comes close to the Rubik's Cube. The best score between 6 and 7.5 where the cube is 10.
 
 These are scores from language models that looked at computer pictures. Nobody has held or played any of these puzzles. Use them to choose what to work on, not to claim that people like something.
 
 The lessons are in [Find a puzzle worth building](../../guides/finding_good_puzzles.md).
 
-## Ranking
+## Where each puzzle stands
+
+These are the latest scores. Later rounds replace the first table, which is kept below as the record of the first round.
+
+| Puzzle | Appeal | Decision | Next change |
+| --- | ---: | --- | --- |
+| Stopper | **7.4** | Finish | Give the ragged hole a bright rim, and ship graded block sets. |
+| Shape Snake | **7.3** | Finish | Graded target shapes. Test the cord. |
+| Landslide | **6.8** | Finish | Keep boards that random shaking does not open. Show the tipping. |
+| Lantern, Pockets | **6.7** | Finish | First round only, from one picture. Judge again. |
+| Key Bunch | **6.6** | Finish | Give each of the three keys its own bright colour. |
+| Drawers | **6.6** | Finish | Fewer, bolder bars in matching colours. |
+| Interlocks | **6.6** | On the website | More shapes to build. |
+| Loom | **6.4** | Finish | Stop the fish backing out. An older style. |
+| Latchkey | **6.3** | Finish | Make the exit read as a keyhole, not as a second key. |
+| Sliders, Tilt | **6.3**, **6.2** | On the website | A real exit for Sliders. Larger goals for Tilt. |
+| Freewheel | **6.1** | Finish, on the line | Fewer, larger pegs. Grey pins. Larger doorways. |
+| Dials | **6.0** | On the website | Mark the exit. |
+| Moonlock | **5.9** | Fix once | A treasure under the lid, bright bites, and the harder set as standard. |
+| Flush Cube | **5.9** | Fix once | A reward for closing it. Clearer pegs. |
+| Relay, Roll | **5.9**, **5.7** | On the website | A longer Relay. Bridges that block the die in Roll. |
+| Flower Bed | **5.1** | Fix once | Plain lawns, grooves for the streets, and more petals away at the start. |
+| Cageball | **3.8** | Last try | Clear walls and a globe or face on the ball. Judge the picture before any more work. |
+| Give Way | **4.8** | Drop | Nobody can tell that the slab moves. |
+
+Crosstown, Deadlock, Trapdoor, Tumble, Dome, Sinkers and the dropped puzzles have not changed since the tables below.
+
+## First round
 
 Appeal is the mean of obvious, want and depth. Print is a separate score, because a good idea can be printed badly and a dull one well. Names with a star are on the website.
 
@@ -135,6 +162,23 @@ The heart now has a red front on a blue body, and a heart-shaped tray lies besid
 - Two of the three called the blocky heart crude, and all three worried that 36 loose cubes feel floppy. Test the cord tension in the first print.
 - The biggest fix is now a graded set of target shapes, easy ones first, with the number of solutions on each.
 - Flower Bed has scored 6.2, 6.6, 7.8 and 5.4 in four rounds, so one round can be off by more than a point. Its mean is 6.5.
+
+## Eight puzzles with new pictures
+
+Six fresh judges, two in each role, scored new start and solved pictures. Each pair was drawn from one camera.
+
+| Puzzle | Obvious | Want | Depth | Appeal | Three judges, other three | What they said |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Stopper | 9.0 | 6.7 | 6.7 | **7.4** | 7.3, 7.6 | The goal is plain. All six said the ragged hole, its one clever idea, hardly shows. |
+| Key Bunch | 7.5 | 6.8 | 5.5 | **6.6** | 6.6, 6.7 | The older picture with three colours also got 6.6. The gold star key reads well, but the two grey keys blur together. |
+| Latchkey | 6.7 | 6.2 | 6.0 | **6.3** | 6.2, 6.3 | Three said the yellow dock looks like a second key. Walls on the underside cannot be seen. |
+| Freewheel | 5.8 | 5.7 | 6.7 | **6.1** | 6.3, 5.8 | Too many pegs. The doorways are the best part and get lost. Green pins are not explained. |
+| Moonlock | 6.0 | 6.5 | 5.0 | **5.8** | 6.1, 5.6 | Seven turns are soon over, and it is not clear why a moon is stuck. With the earlier 6.1 its mean is 5.9. |
+| Flower Bed | 4.8 | 5.3 | 5.2 | **5.1** | 5.2, 5.0 | The bright green lawns look like more flowers to solve. Start and solved look too alike. |
+| Give Way | 4.0 | 4.3 | 6.2 | **4.8** | 4.9, 4.8 | It looks like a mechanism, and nobody would guess the slab moves. |
+| Cageball | 2.0 | 4.0 | 5.3 | **3.8** | 4.0, 3.6 | All six said the cage hides the ball, even when it is solved. |
+
+For comparison, Sliders scored 5.9 and Relay 4.9. The two groups of three differed by at most half a point, so six judges give a steadier score than three.
 
 ## How it was scored
 

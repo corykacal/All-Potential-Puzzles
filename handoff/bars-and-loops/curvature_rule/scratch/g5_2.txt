@@ -1,0 +1,1 @@
+n 5 rules tried 1833668 best multi crossing count 2

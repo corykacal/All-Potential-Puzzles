@@ -39,15 +39,18 @@ Every answer below should be yes.
 | Flush | Level bar ends are not much of a reward. | Let something open, drop out or become whole. |
 | Sinkers | Clear once the solved state is shown, but people see the Tower of Hanoi. | Clear is not enough. Ask whether anyone wants it. |
 | Crosstown | The link between its parts is the idea, and a still picture cannot show it. | The key idea must be visible. |
-| Cageball, Tumble | A frame or bar covers the picture you are trying to complete. | Never hide the goal behind the mechanism. |
+| Cageball, Tumble | A frame or bar covers the picture you are trying to complete. Thinner bars did not save Cageball. | Never hide the goal behind the mechanism. |
+| Give Way | Two things move, the knobs and the whole slab, and only one of them looks as if it can. | Everything that moves must look as if it moves. |
+| Flower Bed, green lawns | Fixed blocks were painted as brightly as the flowers, so they looked like part of the goal. | Keep bright colours for what moves and what wins. Make the rest plain. |
 | Gear Maze, Heartbreak | Solved almost at once. | Check the depth before you model the parts. |
 
 Two habits caused most of this. We started from a theorem and looked for an object to carry it, so the goal made sense only to someone who knew the theorem. And we built the solver, parts and checks before anyone saw a picture. Start from an object people already want to fix, free or open, then find the theorem that makes it deep.
 
 ## What the good ones share
 
-- **Freewheel, Flower Bed, Shape Snake:** something is mixed up or broken, and the finished form is easy to recognise.
-- **Key Bunch, Latchkey:** something is trapped, and the object looks like a thing people know.
+- **Stopper:** the clearest of all, 9 for obvious. An empty box, loose blocks, and a lid that must end up flat. Everyone knows the goal at once, and one false way to pack it gives the depth.
+- **Freewheel, Shape Snake:** something is mixed up or broken, and the finished form is easy to recognise.
+- **Key Bunch, Latchkey:** something is trapped, and the object looks like a thing people know. When all but one key were painted grey, the grey ones blurred together. Colour every piece the player has to tell apart.
 - **Landslide:** a star coin is shut in a box, and a cup with the same star waits outside. The matching shapes state the goal without a word. It beat Sliders by nearly two points with much the same bars, because something gets out.
 - **Flush Cube:** the same goal as Flush, which scored 3.9, but here the plates close up a cube. It scored 5.9. A whole shape is a better reward than a row of level ends, but two judges still asked for more: a picture that comes together, or a lid that pops open.
 - **Drawers:** the first version scored 5.4. With a ruby in a barred drawer inside something that looks like furniture, it scored 6.6 and every judge named the goal. The mechanism is the same kind. The treasure and the familiar object made the difference.
@@ -61,7 +64,7 @@ Two habits caused most of this. We started from a theorem and looked for an obje
 - Use fresh judges each time. Give them pictures before text, and no names.
 - Show the start and solved states side by side. The solved picture must show the win plainly: the key fully out, the lid fully off.
 - Include the Rubik's Cube and two puzzles that were judged before. If those move, the judges changed and not the puzzle.
-- Treat differences under about one point as noise. One puzzle ranged from 5.4 to 7.8 over four rounds, so judge anything near a cut-off twice.
+- Treat differences under about one point as noise. One puzzle ranged from 5.4 to 7.8 over four rounds, so use six judges for a decision that matters, two in each role. Two groups of three agreed within half a point on eight puzzles.
 - Language models have done all the judging so far, from pictures. They can rule out an unclear idea. Only people with a print in hand can show that one is good.
 
 After each round, add what it taught to this page. Change a lesson that turns out wrong.
