@@ -31,4 +31,4 @@ a manual to understand the goal. Keep the challenge in finding the solution.
   separate. Verify the one-page handout in grayscale.
 - Grade difficulty with measured solver results at a fixed size. Keep
   dimensions and tolerances in print settings. Follow the [engine guide](docs/AGENTS.md),
-  [style guide](WORKSHOP_STYLE.md) and [reusable kit workflow](WORKSHOP_KITS.md).
+  [style guide](guides/workshop_style.md) and [reusable kit workflow](guides/workshop_kits.md).

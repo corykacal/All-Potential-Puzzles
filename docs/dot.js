@@ -1,4 +1,4 @@
-// A moving square and two kinds of domino moves. See DOT.md.
+// A moving square and two kinds of domino moves. See guides/dot.md.
 (() => {
   "use strict";
   const valid=(n,x,y)=>Number.isInteger(x) && Number.isInteger(y) && x>=1 && x<=n && y>=1 && y<=n;

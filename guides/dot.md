@@ -15,7 +15,7 @@ On a checkerboard every domino covers one square of each color. On an odd board 
 
 ## Shortest solutions
 
-The [generator](docs/dot.js) chooses a different starting dot cell and records a legal route to the goal. It splits the requested shortest lengths across four disjoint levels whenever at least four lengths are allowed. For example, with a 7 × 7 board and the default minimum of two moves the bands are 2–4, 5–8, 9–11 and 12–15. The rating measures the fewest moves required. It does not predict solving time.
+The [generator](../docs/dot.js) chooses a different starting dot cell and records a legal route to the goal. It splits the requested shortest lengths across four disjoint levels whenever at least four lengths are allowed. For example, with a 7 × 7 board and the default minimum of two moves the bands are 2–4, 5–8, 9–11 and 12–15. The rating measures the fewest moves required. It does not predict solving time.
 
 | Board | Supported shortest lengths | Verification |
 | --- | --- | --- |

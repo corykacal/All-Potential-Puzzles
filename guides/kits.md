@@ -1,6 +1,6 @@
 # Reusing a printed kit
 
-Save the [Workshop](WORKSHOP.md) recipe with your parts. Match the physical version and print dimensions, including the actual millimeters chosen by **Auto**. For a compatible challenge, choose **Print how to play** or **Download challenge PDF**. Keep the one-page picture with the pieces so anyone can reset the kit after a spill.
+Save the [Workshop](workshop.md) recipe with your parts. Match the physical version and print dimensions, including the actual millimeters chosen by **Auto**. For a compatible challenge, choose **Print how to play** or **Download challenge PDF**. Keep the one-page picture with the pieces so anyone can reset the kit after a spill.
 
 | Standard kit | What the challenge PDF can change | When to 3D print parts |
 | --- | --- | --- |
@@ -8,8 +8,8 @@ Save the [Workshop](WORKSHOP.md) recipe with your parts. Match the physical vers
 | Ferry · Corner gap | Rearrange nine squares, eight doubles, two triples and one four-cell bar on the 6 × 6 tray. | For custom boards, check the tray size and the count of each length. |
 | Ferry · Grips | Repack the same six sliders and key P on the 5 × 5 tray. You can turn or flip pieces during setup. | Changing piece sets can require different shapes. Check every piece for a Generated layout. |
 | Ferry · Key lid | Change the start. The standard puzzles share the tall key, six sliders, tray and goal lid. | A different key destination needs a matching lid. Check slider shapes when changing sets. |
-| Breakwater · Posts | Point the tray notch away from you. The standard 7 × 7 kit has one tray, 24 identical dominoes and one square tile with a raised dot. Use the same 26 parts for [Moving dot](DOT.md) and Fixed dot. | A new diagram needs only the matching sheet. A different board size changes the tray and tile count. |
-| [Toggles](workshop_concepts.md) | Change the rule on the sheet. Look at the pegs after each turn. | One tray and six identical tiles play all three rules. The four checking bars are optional. Print them separately at the same tile pitch. |
+| Breakwater · Posts | Point the tray notch away from you. The standard 7 × 7 kit has one tray, 24 identical dominoes and one square tile with a raised dot. Use the same 26 parts for [Moving dot](dot.md) and Fixed dot. | A new diagram needs only the matching sheet. A different board size changes the tray and tile count. |
+| [Toggles](guides/workshop_concepts.md) | Change the rule on the sheet. Look at the pegs after each turn. | One tray and six identical tiles play all three rules. The four checking bars are optional. Print them separately at the same tile pitch. |
 | [Quilt](https://corykacal.github.io/All-Potential-Puzzles/#quilt) | Every tile starts with its notch on the top edge toward the left. The goal picture and allowed sweeps belong on the sheet. | Keep the same tray and tiles for new targets. A fourth column needs a wider tray and three extra tiles. Reuse the first nine at the same pitch. |
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start on the single dot with 1 up. Roll over bridges to the six dots with 6 up. Any side can face you. | A new track changes the bridges. Reuse the die if its edge length stays the same. |
 | [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Place one puck on each circle. Lower one edge at a time. Cover all four flags together. | Print a new tray for new mazes. Keep the four pucks if lane width and clearance stay the same. |

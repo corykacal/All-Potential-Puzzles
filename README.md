@@ -53,7 +53,7 @@ Every puzzle has a question behind it. Follow the link to see what we found.
 | **Breakwater** | Turn pairs of dominoes to match the picture. | [Which posts still hold a puck after one breaks?](research/puzzles/breakwater.md) | [breakwater.js](docs/breakwater.js) |
 | **Interlocks** | Slide pieces together into a solid block. | [Can the pieces fit, yet never come apart?](research/puzzles/false_twin.md) | [blocks.js](docs/blocks.js) |
 | **Crossgrain** | Turn over all nine tiles with at most four off the tray. | [Why are three not enough?](research/puzzles/comb_puzzle.md) | [comb.js](docs/comb.js) |
-| **Toggles** | Turn six pegs away from you in six turns. | [What happens when only the rule changes?](workshop_concepts.md) | [toggles.js](docs/toggles.js) |
+| **Toggles** | Turn six pegs away from you in six turns. | [What happens when only the rule changes?](guides/workshop_concepts.md) | [toggles.js](docs/toggles.js) |
 | **Roll** | Roll a die from 1 up to 6 up. | [How does each roll limit the next?](research/puzzles/rolling_mission.md) | [roll.js](docs/roll.js) |
 | **Tilt** | Tilt the tray until four pucks cover four flags at once. | [What does it cost to land every piece together?](research/travel/three_clocks.md) | [tilt.js](docs/tilt.js) |
 | **Blackout** | Stack the plates so no light gets through. | [When do holes line up?](research/observation/mirror_budget.md) | [blackout.js](docs/blackout.js) |
@@ -62,9 +62,9 @@ Every puzzle has a question behind it. Follow the link to see what we found.
 
 ## Print one
 
-Print a kit once, then reset it with a new challenge sheet whenever you like. [See which kits can be reused](KITS.md).
+Print a kit once, then reset it with a new challenge sheet whenever you like. [See which kits can be reused](guides/kits.md).
 
-- **In your browser.** Open the [Workshop](https://corykacal.github.io/All-Potential-Puzzles/), choose size and fit under **3D print settings** and save the parts. The [Workshop guide](WORKSHOP.md) explains every option.
+- **In your browser.** Open the [Workshop](https://corykacal.github.io/All-Potential-Puzzles/), choose size and fit under **3D print settings** and save the parts. The [Workshop guide](guides/workshop.md) explains every option.
 - **Without internet.** Download the [Puzzle Research Kit](https://github.com/corykacal/All-Potential-Puzzles/raw/refs/heads/main/downloads/Puzzle-Research-Kit.zip), extract it and open `Puzzle Research Kit.html` for [five experiments](maker/README.md). The Workshop also runs offline from [`docs/index.html`](docs/index.html).
 - **The cover puzzle.** [Print Relay or Switchback](THEORY.md#print-a-split-ring-puzzle), which needs nine crossings where Relay needs five.
 
@@ -112,7 +112,7 @@ New here? [Follow Crossgrain from proof to parts](CONTRIBUTING.md#follow-one-exa
 | [`proofs/`](proofs) | Lean proofs. |
 | [`maker/`](maker/README.md) | The offline Research Kit. |
 | [`Relay/`](Relay) · [`Switchback/`](Switchback) | Print files, CAD and illustrated solutions. |
-| [`art/`](art) | The pictures on this page and the [scripts that render them](WORKSHOP_STYLE.md#render-pictures-from-the-parts). |
+| [`art/`](art) | The pictures on this page and the [scripts that render them](guides/workshop_style.md#render-pictures-from-the-parts). |
 
 ## For AI agents
 
@@ -125,7 +125,7 @@ Read [AGENTS.md](AGENTS.md) before you change anything. Run commands from the re
 | Find an open question | [Open questions](research/open_questions.md) | `python -B lab/open_questions.py --detail cone` | Matching questions and next tests |
 | Change a Workshop puzzle | [Engine guide](docs/AGENTS.md) | `node --test --test-concurrency=1 "test_*.js"` | `# fail 0` |
 | Change the offline kit | [Kit contract](maker/CONTRACT.md) | `node --test --test-concurrency=1 "tests/*.test.js"` | `# fail 0` |
-| Change a picture or page | [Style guide](WORKSHOP_STYLE.md) | Look at it at desktop and phone widths | Nothing cut off or overlapping |
+| Change a picture or page | [Style guide](guides/workshop_style.md) | Look at it at desktop and phone widths | Nothing cut off or overlapping |
 
 Generate a puzzle without a browser. The same version, settings and seed always give the same puzzle.
 
