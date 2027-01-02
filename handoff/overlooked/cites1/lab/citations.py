@@ -1,6 +1,6 @@
 """List the papers cited in the notes and check their ids without the network.
 
-Reads every Markdown and CSV file. Knows three kinds of id: arXiv numbers,
+Reads every Markdown and CSV file outside handoff/. Knows three kinds of id: arXiv numbers,
 DOIs, and the article numbers in ScienceDirect links (pii).
 
 index/citations.csv holds one row per id. Its last column says how the title
@@ -98,7 +98,7 @@ def files():
     out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "*.md", "*.csv"],
                          cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True)
     return sorted(name for name in set(out.stdout.splitlines())
-                  if name != TABLE and (ROOT / name).is_file())
+                  if name != TABLE and not name.startswith("handoff/") and (ROOT / name).is_file())
 
 
 def scan():

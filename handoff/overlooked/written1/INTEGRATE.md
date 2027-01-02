@@ -1,5 +1,7 @@
 # Two written proofs are now in Lean
 
+**The changes to existing files are now part of `../merged.patch`.** The older patch that this page calls `changes.patch` is kept as `../raw/old_patches/written1.patch`. It was made for an older commit.
+
 ButtonColors.lean and PocketCube.lean are Lean-accepted. Each proves the whole claim of its row in research/families.csv, so both rows change from proof to lean. No gap was found in either written proof.
 
 Base: origin/main at 8bc63da. changes.patch holds every edit of an existing file.

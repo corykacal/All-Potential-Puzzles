@@ -1,0 +1,190 @@
+diff --git a/index/lean.csv b/index/lean.csv
+index 46742d8..8bc6760 100644
+--- a/index/lean.csv
++++ b/index/lean.csv
+@@ -175,6 +175,7 @@ TowerNorm,three_large three_margin,Local norm estimates for the pair and triple
+ TowerProduct,frontier seven_commands,Global product bound and the 14-state bound for 24 words of length seven,,cost
+ TriangleWords,equality_transfer universal_equality,Triangle fillings transfer equality of powers between groups,ThreePass,word
+ TwoCopy,two_copies written_rules rules_iff,Two copies of a rule give a machine with the same solutions with 2d+2 hidden pieces and 2m+1 rules,,M
++TwoDecks,two_decks decks_exact two_decks_count two_decks_steps two_decks_fewest two_decks_cost,Every machine of straight bars with rules between pairs is exact for two decks: the old bars side by side without contact and across them one bar with two places for each old place; the fewest moves of old bars stay the same and m moves become 3m,PairGates LongPlays,M cost limit
+ TwoPositions,three_needed threshold,With only two positions on the third bar the three houses and three wells graph is impossible so three is the least number that serves every graph,StepGraphs OneMaze,M limit
+ TwoQuaternions,one_pass,"One pass of two fixed elements of a finite group returns the product of two quaternion groups of order eight, products included",ThreePass,word
+ TwoScans,two_scans,Two opposed scans in some group accept a language exactly when it obeys the rectangle condition,ThreePass ProbeInversion OppositeScans,word
+diff --git a/index/plain_words.md b/index/plain_words.md
+index 7c342ca..683f4db 100644
+--- a/index/plain_words.md
++++ b/index/plain_words.md
+@@ -9,7 +9,7 @@ Each line gives everyday words and the entries worth reading for them. `python -
+ - dead, end, mistake, trap, undo, safe: never_stuck corner_contacts three_position_hardness OneLatch rush_hour_errors knot_cube one_way_moves
+ - one-way, oneway, ratchet, irreversible, return: OneLatch one_way_moves door_gadgets directed_price arc_price first_reverse prices_lean
+ - shortest, fewest, longest, long, moves: few_rectangles shortest_words smallest_blocks rush_hour_hardest ziggu_moves nested night_law forced_edit farthest_state never_stuck
+-- slide, sliding, push, slider, block: sliding_hardness sliding_squares few_rectangles smallest_blocks grid_motion plates_on_rods punched_card OneMaze two_corner_friction unit_robots blanks_needed push_one
++- slide, sliding, push, slider, block: sliding_hardness sliding_squares few_rectangles smallest_blocks grid_motion plates_on_rods punched_card OneMaze two_decks two_corner_friction unit_robots blanks_needed push_one
+ - turn, twist, rotate, dial, wheel, roll, spin: never_stuck two_disc_jumbling jumbling_solids two_axis_rotations hemisphere_shuffling cyclic_shifts one_polygon_turning turned_packing turn_puzzle rolling_mission solid_mission hand_gap smallest_blocks
+ - loop, loops, ring, knot, rope, string, cord: knot_cube small_cubes weave_puzzle last_domino rope_station hand_thread tree_shadow_knots arc_index idle_loop loops_kept one_body
+ - sort, order, swap, shuffle, permute, arrange: cyclic_shifts shortest_words hand_echo echo_price echo_table hand_spokes unit_robots universal_sequences swap_if_friends token_swapping blanks_needed
+diff --git a/index/theorems.md b/index/theorems.md
+index ed28495..b35ccde 100644
+--- a/index/theorems.md
++++ b/index/theorems.md
+@@ -489,6 +489,13 @@
+ - says: The smallest three-bar lock for "any two, never all three" has eight positions and three studs. Three bars realize all 256 rules on three switches and four bars all 65,536 rules on four, with nothing hidden.
+ - for: M example
+ 
++### two_decks
++- status: lean
++- where: proofs/TwoDecks.lean `two_decks` `decks_exact` `two_decks_count` `two_decks_steps` `two_decks_fewest` `two_decks_cost`; research/bars/relay_bars.md; lab/two_decks.py; lab/test_two_decks.py
++- says: Every machine of straight bars with rules between pairs can be rebuilt in two decks. Its bars lie side by side and never touch. Across them lies one bar with two positions for each place of each bar, which reserves that place. The old bars keep their poses, their plays move for move and their fewest moves. A play of m moves becomes one of 3m.
++- limits: Lean treats the rules and the plays. That the filled cubes keep their homotopy type, that the crossbar realizes the two decks in ideal solid parts and that such crossbars are PSPACE-complete is written. Nothing is printed.
++- for: M cost limit
++
+ ### three_position_hardness
+ - status: written
+ - where: research/bars/three_positions.md
+diff --git a/research/README.md b/research/README.md
+index 9122a58..57a8e85 100644
+--- a/research/README.md
++++ b/research/README.md
+@@ -101,6 +101,7 @@ Read the [universal framework](background/universal.md) for the general model, [
+ | Can a board show the missing moves of any puzzle as posts? | [A board that shows its own rules](bars/weave_board.md) · [Constructor](../lab/weave_board.py) · [Checker](../lab/test_weave_board.py) |
+ | What does it cost to keep at least one bar in? | [Keep one bar in](bars/keep_one_in.md) · [Checker](../lab/test_keep_one_in.py) |
+ | How many bars and how much travel does a universal machine need? | [Long bars or many bars](bars/relay_bars.md) · [Checker](../lab/test_relay_bars.py) |
++| Can every machine of bars that collide in pairs be laid out in two directions? | [Two decks are enough](bars/relay_bars.md#two-decks-are-enough) · [Build the decks](../lab/two_decks.py) · [Lean](../proofs/TwoDecks.lean) |
+ | Can a machine be built so that no two moves can ever be exchanged? | [Puzzles on rails](bars/on_rails.md) · [Checker](../lab/test_on_rails.py) |
+ | Can one object be every small puzzle? | [One machine for every small puzzle](bars/one_plate.md) · [Checker](../lab/test_one_plate.py) |
+ | Can three flat mazes in one piece play every graph? | [Mazes that do not fall apart](universal/hole_free.md) · [The smallest cubes](universal/hole_free_small.md) · [Knotted ones](universal/knot_cube.md) |
+@@ -147,6 +148,7 @@ Read the [universal framework](background/universal.md) for the general model, [
+ | When does a mechanism have a loop that its switches do not show? | [The loop that changes nothing](bars/idle_loop.md) |
+ | Is a forbidden corner the only reason for a hidden loop? | [Two gates on one bridge](universal/curvature_rule.md) · [Checker](../lab/test_curvature_rule.py) |
+ | How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |
++| Is my bar puzzle too easy? | [Check a contact list](bars/three_positions.md#check-a-contact-list) · [Program](../lab/greedy_warning.py) |
+ | How long can a puzzle be when parts touch only in pairs? | [Long plays](bars/long_plays.md) · [Lean for the rings](../proofs/LongPlays.lean) · [Lean for the chain](../proofs/ContactChain.lean) · [Checker](../lab/test_long_plays.py) |
+ | Which statements about bars that collide in pairs are formal? | [What Lean has checked](bars/pair_gates_lean.md) · [Least number of hidden bars](../proofs/HiddenTeams.lean) · [Arrow chain](../proofs/ArrowChain.lean) |
+ | How many switches move a token on a board for any graph? | [Two rows of lamps](bars/pair_gates_lean.md#try-a-price-on-paper) · [Lean](../proofs/PairBoard.lean) · [Board without hidden bars](../proofs/ArrowBoard.lean) |
+diff --git a/research/bars/relay_bars.md b/research/bars/relay_bars.md
+index cee44b8..940e2fd 100644
+--- a/research/bars/relay_bars.md
++++ b/research/bars/relay_bars.md
+@@ -78,16 +78,53 @@ Now let every bar have two places. If three poses are legal, so is the pose in w
+ 
+ So two places never give a cycle, three always suffice, and three bars always suffice while two do not. With three bars the latch also needs its three places. [Lean checks](three_mazes_lean.md#two-positions-are-not-enough) that three houses and three wells are impossible as soon as one of three bars has only two.
+ 
++## Two decks are enough
++
++Two bars that slide side by side feel only the difference of their shifts. So the [crossbar](../universal/crossbar.md) takes rules between a lower and an upper bar and no others. Bars that reserve a place remove this limit.
++
++**Try it.** Put three coins A, B, C on three tracks with the places 0, 1, 2. No two coins may be at 1 at the same time. All three go from 0 to 2 in six moves. Now forget this rule and lay out two switches, both off. A may be at 1 only while switch 1 is on, and B and C may not be at 1 while it is on. B may be at 1 only while switch 2 is on, and C may not be at 1 while it is on. No rule names two coins any more, and the coins can still do exactly what they could before. The trip now takes ten moves. Switch 1 on, A twice, switch 1 off, switch 2 on, B twice, switch 2 off, C twice.
++
++Without switches this rule needs [three directions of bars](../../lab/flush-cube/README.md#what-three-directions-can-carry). With them the coins are three parallel bars and the switches two bars across.
++
++**Theorem 5.** Take any finite machine of straight bars with rules between pairs. Put its bars side by side in the lower deck. For every place of every bar lay one bar with two positions across them in the upper deck. At 0 it blocks its place. At 1 it blocks every position of another bar that may not occur together with this place. Then no two bars of one deck touch, and the following holds.
++
++1. The lower bars have the same legal poses as before, and they can make the same plays, move for move, with moves of upper bars in between. The fewest moves of lower bars from one pose to another stay the same, whatever the upper bars show at both ends.
++2. A play of $m$ moves becomes one of $3m$ moves. Reserve the next place, move, release the old one.
++3. The complex $|P|$ of all filled cubes keeps its homotopy type.
++
++*Proof.* Let a pose of the lower bars be given. An upper bar has no legal position exactly when its own bar stands at its place and another bar at a position that may not occur with it. So the lower bars have the same legal poses as before. Upper bars do not touch each other, so behind a fixed pose each can be set on its own.
++
++Take a filled cube of the old machine, for instance a single move. Suppose some upper bar has no position that is legal at all corners of the cube. Then its place is taken at one corner, and at another corner some other bar $j$ stands at a position that may not occur with this place. The owner of the place and $j$ are different bars, so some corner of the cube has both. That corner is not legal, a contradiction. For a move this says that the upper bars can first be set to positions that are right before and after it. This proves 1. For 2, a place that is about to be entered can be reserved, because the next pose is legal.
++
++For 3 let $F(C)$ be the set of positions of the upper bars that are legal at all corners of a filled cube $C$, filled in where both positions of a bar are legal. It is a product of points and intervals, hence contractible, and it is not empty. The new complex is the union of all $C\times F(C)$, and $F(C)\subseteq F(D)$ for a face $D$ of $C$. Build both complexes by adding cubes in the order of their dimension. In each step $C\times F(C)$ is glued along $\partial C\times F(C)$ where the old complex gets $C$ along $\partial C$, so the projection stays a homotopy equivalence. ∎
++
++**Fewer upper bars.** Every contact has to be served once only. Choose bars that together take part in all contacts. Their places need an upper bar, the other bars need none. A place without contacts needs none either, and places with the same contacts can share one. In the example two are enough.
++
++**In solid parts.** The two decks are a crossbar, and its [studs and probes](../universal/crossbar.md#a-universal-construction-for-pairwise-rules) realize any such list with one slider for each bar. Under the conditions of the [retraction theorem](../universal/crossbar_retract.md) the continuous motions have the homotopy type of the old $|P|$ too. So every machine of bars with rules between pairs, for any number of directions, has a twin with two.
++
++**Hard crossbars.** For a crossbar with bars of at most three places in one deck and of two in the other it is PSPACE-complete to decide whether one legal pose can be reached from another. Apply Theorem 5 to the [hard machines](three_positions.md#three-positions-are-hard), which have no layout of their own. With $N$ bars there this takes at most $3N$ upper bars. Every contact has a bar with two positions on one side, so no stud joins two middle positions.
++
++~~~sh
++python -B lab/two_decks.py
++python -B lab/two_decks.py --crossbar
++~~~
++
++The program turns a list of blocked pairs into the two decks, with few upper bars, and into the input of the [crossbar layout](../../lab/crossbar.py).
++
+ ## Reproduce
+ 
+ ~~~sh
+ python -B lab/test_relay_bars.py
++python -B lab/test_two_decks.py
++python -B lab/check_station.py --quiet --only TwoDecks
+ ~~~
+ 
+ The checker rebuilds stations, corridors and ranks over the field with two elements. It uses all labelled graphs with at most four states and a sample with five for three bars, and every number of bars from 3 to $6n-1$ for $n\le4$. For five and six states it goes up to $2n+2$ bars. For Theorem 2 it compares the number of cubes of each dimension and the ranks on more than one hundred random machines. It also tests the shorter form for all graphs with at most five states, random machines with two places per bar, and the corollary in numbers for $n<90$.
+ 
++Lean has checked parts 1 and 2 of Theorem 5 in [TwoDecks.lean](../../proofs/TwoDecks.lean), with any choice of upper bars that serves all contacts (`two_decks`, `decks_exact`, `two_decks_fewest`, `two_decks_cost`). Part 3 and the two paragraphs on solid parts and hardness are proved here by hand. The second command compares poses, moves, lengths and Betti numbers over the field with two elements on random machines with three and four bars.
++
+ ## Scope
+ 
+ The theorems concern rigid guided bars that move one at a time. They count places and not the length of a play. Two bars that touch must not slide in parallel, since a contact would then see only the difference of their shifts. For the board of short bars it is enough that neighbours use different directions. Nothing has been printed or played.
+ 
+-The second half of Theorem 4 is essentially known. It holds for any number of places when every contact blocks only a corner, see [corner contacts](three_positions.md#corner-contacts-greedy-play). [Bénéteau, Chalopin, Chepoi and Vaxès](https://arxiv.org/abs/1907.10398) recall in Section 1 that the solution sets of pair rules on two values are exactly the sets closed under majorities, and that the cube complexes of median graphs are the CAT(0) ones. The step from two to three values also separates easy from PSPACE-complete reconfiguration with pair rules, by [Hatanaka, Ito and Zhou](https://ar5iv.arxiv.org/html/1812.10629). A long bar can be written as a row of two-place bars, as in the [domain-wall encoding](https://arxiv.org/abs/2108.12004). But then two bars together show one place, and a contact at that place would concern three. The [two-deck ball maze](../universal/realization.md) also plays every finite graph, with one row for each move. We did not find the law or the relay in a targeted search, and we claim no priority.
++The second half of Theorem 4 is essentially known. It holds for any number of places when every contact blocks only a corner, see [corner contacts](three_positions.md#corner-contacts-greedy-play). [Bénéteau, Chalopin, Chepoi and Vaxès](https://arxiv.org/abs/1907.10398) recall in Section 1 that the solution sets of pair rules on two values are exactly the sets closed under majorities, and that the cube complexes of median graphs are the CAT(0) ones. The step from two to three values also separates easy from PSPACE-complete reconfiguration with pair rules, by [Hatanaka, Ito and Zhou](https://ar5iv.arxiv.org/html/1812.10629). A long bar can be written as a row of two-place bars, as in the [domain-wall encoding](https://arxiv.org/abs/2108.12004). But then two bars together show one place, and a contact at that place would concern three. The [two-deck ball maze](../universal/realization.md) also plays every finite graph, with one row for each move. We did not find the law or the relay in a targeted search, and we claim no priority. The same holds for Theorem 5. Writing a rule with [hidden variables](https://arxiv.org/abs/1109.5714) is a common step, but the usual form [loses moves](../universal/crossbar.md#a-universal-construction-for-pairwise-rules).
+diff --git a/research/bars/three_positions.md b/research/bars/three_positions.md
+index aea4f61..bb9b451 100644
+--- a/research/bars/three_positions.md
++++ b/research/bars/three_positions.md
+@@ -30,6 +30,29 @@ For two-position bars the link between median graphs and rules on pairs is class
+ 
+ So the number of positions alone makes nothing hard. The lock for three switches in the next section has a single contact that is not a corner, the one between two middle positions. If a move may take a bar to any position at once, the greedy play is due to [Kimura and Suzuki, Section 3](https://arxiv.org/abs/1911.02786).
+ 
++## Check a contact list
++
++**Greedy play solves every puzzle whose contacts are all corners. One command tells a designer whether this is the case.**
++
++~~~console
++python -B lab/greedy_warning.py --help
++python -B lab/greedy_warning.py cam_bank slider_3
++~~~
++
++The program reads a list of blocked pairs of positions and names every contact that is not a corner. With a start it also decides whether these contacts matter for the poses that can be reached. Then it warns that greedy play solves the puzzle, or it shows a pose and a goal where no helpful step is left. With a goal it counts the moves back. These are the moves of a shortest play that take a bar away from its last position. A puzzle with corners alone has none.
++
++| Puzzle | Contacts that are not corners | Shortest play | Moves back |
++| --- | --- | --- | --- |
++| Six bars with two positions in a row | none | 6 | 0 |
++| [Cam Bank with four straight bars](idle_loop.md) | 4 blocked pairs | 9 | 2 |
++| Four rings with three positions, [LongPlays.lean](../../proofs/LongPlays.lean) | in all 6 pairs of bars | 30 | 14 |
++| Slider puzzle of the website, number 42, level 0 | in 12 of 29 pairs of bars | 5 | 0 |
++| level 1 | the same board | 12 | 0 |
++| level 2 | the same board | 25 | 4 |
++| level 3 | the same board | 43 | 13 |
++
++All four slider levels use one board, and it has traps. Still no bar goes back in some shortest play of levels 0 and 1. So the moves back tell more about a start than the contact list does. On this board the player sees the goal of one slider only. Greedy play needs the goal position of every bar, so a puzzle with corners alone can still hide its goal.
++
+ ## Every rule on any number of switches
+ 
+ A *clause* names some switches and a wanted state for each, and asks that at least one of them be as wanted. Every set of allowed settings is described by clauses, for instance by one clause for each forbidden setting.
+@@ -71,6 +94,7 @@ An edge bar meets at most two bars for each of its two ends, and a hidden bar me
+ 
+ ~~~console
+ python -B lab/test_pair_gates.py
++python -B lab/test_greedy_warning.py
+ ~~~
+ 
+ The checker tests machines made from random clauses, both translations of random AND/OR graphs with up to four vertices and no loops against a direct list of legal configurations, and the greedy theorems on random machines with two-position bars and with corner contacts. For corner contacts it also collapses the filled cubes of every piece to a point and rebuilds every piece from the corners it avoids. Everything is recomputed from the list of studs.
+diff --git a/research/families.csv b/research/families.csv
+index 8e6c651..3bd25ff 100644
+--- a/research/families.csv
++++ b/research/families.csv
+@@ -973,6 +973,8 @@ keep_board,Adjacency board without any hidden part,bars/keep_one_in.md,The compl
+ relay_rulers,Three bars for every simple graph,bars/relay_bars.md,The machine is the puzzle,motion,two rulers and a latch,slide one bar by one place,ruler mark that the latch holds,realize every finite simple graph,places,proof,two bars with 3n-1 places and one with three are any puzzle with n states and the shape is exact,a pair list fixes one contact table and loops need an extra state,relay_bars relay_law decks
+ relay_bars,A long bar replaced by bars that take turns,bars/relay_bars.md,Bars that take turns,motion,pieces of a track with waiting and done places,hand over between two pieces,place of the old bar,shorten every bar of a pair machine,places per bar,proof,any track can be cut with the cube complex kept up to subdivision so three places per bar always suffice,each crossing of a cut costs one more step,relay_rulers relay_law weave_board
+ relay_law,Bars times places for all puzzles with n states,bars/relay_bars.md,with one reading for all,motion,pair machines with one reading,change the contacts,state named by the pose,play every graph on n named states,bars times places of the longest bar,proof,the product is at least n and 24n is enough for every number of bars from 3 to 6n-1,stations chosen anew for each puzzle are covered only on rails,rails_law relay_rulers relay_bars weave_board
++two_decks,Every pair machine of bars in two decks,../proofs/TwoDecks.lean,theorem two_decks,motion,parallel bars and crossing bars with two positions that reserve places,move one bar by one position,positions of the old bars,keep poses and plays of any machine with rules between pairs,moves of old bars and of all bars,lean,one crossing bar for each place is enough and the fewest moves of the old bars stay and m moves become at most 3m,rules and plays only and the layout in solid parts is a written construction,crossbar relay_bars two_decks_shape three_position_hard
++two_decks_shape,Shape and hardness of two decks,bars/relay_bars.md,Two decks are enough,motion,filled cubes of the two decks,step or move continuously,positions of the old bars,keep the homotopy type and the hardness,homotopy type,proof,the two decks have the homotopy type of the old machine and crossbars with three places below and two above are PSPACE-complete,ideal crossbar and cited constraint logic,two_decks crossbar contact_cube three_position_hard
+ relay_two,Two bars or two places are not enough,bars/relay_bars.md,"Too few bars, too few places",motion,pair machines,slide one bar by one place,homotopy type of a connected piece,find the least travel for a cycle,places per bar,proof,two bars give planar puzzles only and two places on every bar give contractible pieces,pair contacts only,relay_bars guide_rank
+ rails_board,Three bars on rails for every simple graph,bars/on_rails.md,This machine runs on rails,motion,two rulers and a latch,slide one bar by one place,ruler mark that the latch holds,realize every finite simple graph while no two moves can be exchanged,places,proof,rulers with 3n-1 and 4n-1 places and a latch with three have no legal square and every station is a tree,loops and a third parallel move need an extra state,relay_rulers one_maze_lean play_walk_lean
+ rails_law,The law of bars and places without a reading,bars/on_rails.md,The law without a reading,motion,pair machines without legal squares,change the contacts and choose new stations,stations chosen anew for each puzzle,play every simple graph with n states,bars times places of the longest bar,proof,the product is at least 0.4n for large n and 26n is enough for every number of bars from 3 to 6n-1,machines in which two moves can be exchanged are not covered,relay_law rails_board relay_bars
+diff --git a/research/universal/crossbar.md b/research/universal/crossbar.md
+index ffdf814..e92d37f 100644
+--- a/research/universal/crossbar.md
++++ b/research/universal/crossbar.md
+@@ -18,7 +18,7 @@ Discrete validity only needs $0<\alpha<1$. To preserve continuous connectivity u
+ 
+ **Why this is a useful form of universality.** The same physical medium implements every finite collection of two-variable relations across a bipartition. New rules change local relief, and their effects combine through shared rigid sliders. For example two rules can use the same position as a phase, an ordering threshold or a permission. There is no requirement that two rules have similar meanings. At the level of final settings a general finite constraint table can also be represented by a second-deck selector for each constraint, with one address for each allowed tuple and pair tests that its coordinates equal the first-deck settings. A full consistent assignment determines the selected tuples uniquely after deduplication. This is the familiar [hidden variable encoding](https://arxiv.org/abs/1109.5714). Empty tables represent impossibility.
+ 
+-**An important failure of that last extension.** For a free bit with allowed tuples 0 and 1, adding a selector required to equal the bit gives legal settings 00 and 11. A direct change of the original bit was possible. The two new settings are isolated. Preserving final fit alone does not certify a path puzzle. For that purpose every legal original move needs a realizable lift. This distinction is related to the [model transfer criterion](../background/model_transfer.md) and the classical [state complex of local moves](https://www2.math.upenn.edu/~ghrist/preprints/statecpx.pdf).
++**An important failure of that last extension.** For a free bit with allowed tuples 0 and 1, adding a selector required to equal the bit gives legal settings 00 and 11. A direct change of the original bit was possible. The two new settings are isolated. Preserving final fit alone does not certify a path puzzle. For that purpose every legal original move needs a realizable lift. If all rules concern two variables, [crossing bars that reserve places](../bars/relay_bars.md#two-decks-are-enough) give it, and no bipartition is needed. This distinction is related to the [model transfer criterion](../background/model_transfer.md) and the classical [state complex of local moves](https://www2.math.upenn.edu/~ghrist/preprints/statecpx.pdf).
+ 
+ ## The four local rules
+ 

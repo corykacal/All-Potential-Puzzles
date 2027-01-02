@@ -1,74 +1,61 @@
-# Citation check: partial save
+# A table of all cited papers
 
-Work continues. Not yet compared with the paper:
+**Partial work.** `index/citations.csv` has one row for each of the 715 papers that the repository cites by arXiv number, DOI or publisher number: title, first author, year and how the row was checked. `lab/citations.py --check` fails if a note cites a paper without a row, so a wrong number is noticed.
 
+| How checked | Rows |
+|---|---|
+| first page read | 495 |
+| title found; id not seen with it | 60 |
+| title in a reference list | 39 |
+| no | 35 |
+| title and id in search results | 32 |
+| publisher page | 26 |
+| Crossref record | 15 |
+| OpenAlex record | 10 |
+| title in the publisher address | 3 |
+
+"no" means that title and author were not yet compared. A title match says that the number belongs to the named paper. It does not say that the paper proves what the note claims.
+
+Six wrong citations in `index/known.md` and one in `research/universal/departure_limits.md` were corrected. They are in `../merged.patch`.
+
+## Left to do
+
+Open these 35 papers, fill in the row and compare with the note:
+
+- arXiv:0802.3414
+- arXiv:1009.0452
+- arXiv:1710.05140
+- arXiv:1905.00134
+- arXiv:2210.09408
+- arXiv:2307.14143
+- arXiv:2405.15724
+- arXiv:2412.20079
+- arXiv:2504.16762
+- arXiv:2603.02796
 - arXiv:2612.23692
 - arXiv:2612.35195
 - arXiv:2612.45855
 - arXiv:2612.46944
-- doi:10.1016/0021-8693(69)90111-2
-- doi:10.1016/j.disc.2006.04.027
-- doi:10.1070/rm1984v039n05abeh004088
-- doi:10.1073/pnas.36.1.48
-- doi:10.1080/0025570x.1998.11996658
-- doi:10.1080/0305215x.2011.646264
-- doi:10.1109/tit.1967.1054010
-- doi:10.1112/jlms.70062
-- doi:10.1112/jlms/s1-28.1.104
-- doi:10.1142/s0218216511008978
-- doi:10.1177/02783649231154674
-- doi:10.1214/aoms/1177728069
-- doi:10.12775/tmna.2025.003
-- doi:10.1371/journal.pcbi.1014945
-- doi:10.2307/2372655
-- doi:10.2478/rmm-2026-0004
-- doi:10.3389/fpsyg.2016.02077
-- doi:10.3934/dcds.2009.25.777
+- arXiv:cs/9910024
+- arXiv:math/0612050
+- doi:10.1007/bf01189068
+- doi:10.1007/bf01736688
+- doi:10.1016/0020-0190(95)00083-o
+- doi:10.1137/0219033
+- doi:10.2478/rmm-2025-0007
 - doi:10.4230/lipics.concur.2026.37
-- doi:10.4230/lipics.cp.2024.9
-- doi:10.4230/lipics.cp.2025.21
-- doi:10.4230/lipics.esa.2022.3
-- doi:10.4230/lipics.fscd.2022.16
-- doi:10.4230/lipics.fun.2022.6
-- doi:10.4230/lipics.fun.2026.22
-- doi:10.4230/lipics.icalp.2019.102
-- doi:10.4230/lipics.icalp.2022.120
-- doi:10.4230/lipics.icalp.2025.122
-- doi:10.4230/lipics.lics.2026.5
-- doi:10.4230/lipics.mfcs.2017.19
-- doi:10.4230/lipics.mfcs.2025.86
-- doi:10.4230/lipics.mfcs.2025.92
-- doi:10.4230/lipics.sat.2025.8
-- doi:10.4230/lipics.socg.2022.52
-- doi:10.4230/lipics.socg.2025.39
 - doi:10.4230/lipics.stacs.2013.574
-- pii:0012365X77901315
-- pii:0012365X79900608
-- pii:0012365X83901607
-- pii:0094114X9500002G
-- pii:0097316586900890
-- pii:016686419390116U
-- pii:030439758690174X
-- pii:S0004370202003740
 - pii:S0004370206000075
-- pii:S0012365X11002627
-- pii:S0012365X15003945
-- pii:S0020019016300904
-- pii:S0020019017302065
-- pii:S0021869306005023
-- pii:S0022000076800451
 - pii:S0022000096900033
 - pii:S0022039602000219
-- pii:S0022509621000727
 - pii:S0094114X12002212
 - pii:S0095895685710118
 - pii:S009784932030056X
-- pii:S0195669804000502
 - pii:S0195669818300325
 - pii:S0377221707012106
 - pii:S0890540185711340
 - pii:S0925772115000280
 - pii:S092664100400103X
-- pii:S0959475221000554
 - pii:S1570866717300370
-- pii:S1574013708000178
+
+Web addresses without a number are not in the table. `../raw/citation_notes/ids_oth.txt` lists them with the notes that use them. Nobody compared them yet.

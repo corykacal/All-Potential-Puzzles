@@ -1,6 +1,6 @@
 # Can you take a puzzle apart in the wrong order?
 
-**No, if its parts are plain loose solids.** A part that has come off never has to go back in, and no choice of order can trap the player. This holds for burrs, packings, trick boxes, wire puzzles and any other set of rigid parts, also when many parts first have to be shifted or turned. It fails as soon as one part serves as a tool or one catch works one way only. Every statement in bold below is checked in Lean, in [TakeApart.lean](../../proofs/TakeApart.lean).
+**No, if its parts are plain loose solids.** A part that has come off never has to go back in, and no choice of order can trap the player. This holds for burrs, packings, trick boxes, wire puzzles and any other set of rigid parts, also when many parts first have to be shifted or turned. It fails as soon as one part serves as a tool or one catch works one way only. Every statement in bold below is checked in Lean, in [TakeOrders.lean](../../proofs/TakeOrders.lean).
 
 ## The two assumptions
 
@@ -47,5 +47,5 @@ Goldwasser and Motwani, [Complexity measures for assembly sequences](https://cs.
 Friction, bending and weight are not covered. In an order the parts come off one at a time. For parts that leave together the first four rows of the table hold, and the last two do not apply.
 
 ```text
-lean proofs/TakeApart.lean
+lean proofs/TakeOrders.lean
 ```

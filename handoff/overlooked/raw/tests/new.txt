@@ -1,0 +1,83 @@
+FAIL        0.7 s  lab/engine/keybunch/test_site.js  (exit code 1)
+pass       21.8 s  lab/engine/keybunch/test.js
+FAIL       13.0 s  lab/flush-drawers/test_drawers_parts.js  (exit code 1)
+FAIL       29.7 s  lab/flush-drawers/test_kit_drawers.js  (exit code 1)
+pass        1.2 s  lab/landslide/test_quick_reset.js
+pass        3.1 s  lab/latch/test.js
+pass       54.3 s  lab/snake-cube/pockets/test_pockets.js
+pass       10.2 s  lab/snake-cube/pockets/test_pockets_mesh.js
+FAIL      204.6 s  lab/engine/test_ready.js  (exit code 1)
+pass        1.1 s  lab/test_axioms.py
+pass       73.3 s  lab/snake-cube/site/test_pockets_site.js
+pass        0.8 s  lab/test_citations.py
+pass        1.8 s  lab/test_check_station.py
+pass        1.0 s  lab/test_greedy_warning.py
+pass        4.8 s  lab/test_find.py
+pass        9.8 s  lab/test_physical_algorithms.py
+pass        0.1 s  lab/test_puzzle_holes.py
+pass        5.6 s  lab/test_run_tests.py
+pass        0.3 s  lab/test_two_decks.py
+pass       20.7 s  lab/test_push_force.py
+pass       29.9 s  lab/trapdoor-lantern/shared/test.py
+not run     0.1 s  lab/trapdoor-lantern/trapdoor/cad/verify.js  (needs Node package manifold-3d)
+pass       44.1 s  lab/trapdoor-lantern/trapdoor/play/test.js
+pass      134.3 s  lab/trapdoor-lantern/lantern/play/test_page.js
+pass      111.1 s  lab/trapdoor-lantern/trapdoor/theory/test_edge_retract.py
+
+== lab/engine/keybunch/test_site.js: exit code 1
+   AssertionError [ERR_ASSERTION]: the website builds no puzzle from Expert seed 2749: Cannot read properties of undefined (reading 'slice')
+       at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+       at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+       at node:internal/main/run_main_module:36:49 {
+     generatedMessage: false,
+     code: 'ERR_ASSERTION',
+     actual: false,
+     expected: true,
+     operator: '==',
+     diff: 'simple'
+   }
+   
+   Node.js v22.24.0
+
+== lab/engine/test_ready.js: exit code 1
+   FAIL lab/flush-cube  11.2 s
+   ok   lab/engine/keybunch  4.5 s
+   ok   lab/engine/latchkey  7.0 s
+   ok   lab/engine/moonlock  18.3 s
+   ok   lab/engine/nolast  3.1 s
+   ok   lab/engine/roundblock  6.4 s
+   ok   lab/engine/sinkers  6.3 s
+   ok   lab/engine/stopper  1.6 s
+   ok   lab/engine/tumble  6.0 s
+   ok   classics/bridges  2.7 s
+   ok   classics/gears  42.3 s
+   left out lab/landslide: its README lists the parts that are still to be built
+   17 of 18 puzzles print and move.
+
+== lab/flush-drawers/test_drawers_parts.js: exit code 1
+   not ok 1 - every part of every level is one closed solid
+     error: |-
+       Expected values to be loosely deep-equal:
+       
+       [
+   not ok 2 - one print serves every level
+     error: |-
+       The expression evaluated to a falsy value:
+       
+         assert.ok(solids(set) === solids(first))
+   not ok 3 - nothing overlaps shut or at the end of a solution
+     error: 'Middle drawer in Gem'
+
+== lab/flush-drawers/test_kit_drawers.js: exit code 1
+   not ok 1 - the stored kits keep every promise
+     error: |-
+       seed 2
+       + actual - expected
+       
+   not ok 5 - a spoiled kit is refused
+     error: "Cannot read properties of undefined (reading '0')"
+
+Not run:
+   lab/trapdoor-lantern/trapdoor/cad/verify.js: needs Node package manifold-3d
+
+20 passed, 4 failed, 1 not run.

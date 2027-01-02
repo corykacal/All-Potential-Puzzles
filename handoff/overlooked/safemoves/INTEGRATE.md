@@ -1,5 +1,7 @@
 # Filing safemoves
 
+**The changes to existing files are now part of `../merged.patch`.** The older patch that this page calls `changes.patch` is kept as `../raw/old_patches/safemoves.patch`. It was made for an older commit.
+
 What is left after comparing with `handoff/puzzle-motion-3/corner_contacts/`. That folder keeps the theorem on corner contacts, its converse and its correction. The file `handoff/overlooked/safemoves/proofs/CornerContacts.lean` in the repository is a second proof of the same theorem. Delete it.
 
 | File here | Place | Status |

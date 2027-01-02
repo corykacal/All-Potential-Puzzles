@@ -1,6 +1,13 @@
 # Two written proofs in Lean: the ring of claws and nested tracks
 
-Draft of this page. Files in proofs/ were saved while the work was going on.
+**Finished.** Lean 4.12 accepts both files without `sorry`, and the axioms are `propext`, `Classical.choice` and `Quot.sound`. All rows and links are in `../merged.patch`.
+
+| File | Claim | What Lean proves |
+|---|---|---|
+| `proofs/ClawRing.lean` | `claw_ring` | A solvable ring of K claws needs at most K-2 changes of direction from any start, for any number of teeth. Nested rings need exactly that many. |
+| `proofs/NestedTracks.lean` | `nested` | n tracks that turn in nested places have a shortest escape of an exact length, which is 2*3^n-1 beats for three runs each. |
+
+Not covered: the distance that the ring turns, pegs that change lanes, slots and pins with clearance. For nested tracks the number of runs of the bar and the single simple route stay on paper.
 
 ## Good next candidates, tilt to puzzles
 

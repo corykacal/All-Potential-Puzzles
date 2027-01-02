@@ -1,14 +1,16 @@
 # Taking loose parts off: what to file
 
-**Read this first. Two other files use the same name.** `open-questions/other-motion/proofs/unfinished/TakeApart.lean` and the link in `open-questions/take-apart/research/apart/universal_take_apart.md` mean a different file called `TakeApart.lean`, with the same namespace. This one is finished and that one says that it is not. File this one as `proofs/TakeApart.lean` and give the other a new name and a new link, or rename this one to `TakeOrders.lean` with its namespace. Do not let one copy replace the other.
+**The changes to existing files are now part of `../merged.patch`.** The older patch that this page calls `changes.patch` is kept as `../raw/old_patches/kinds.patch`. It was made for an older commit.
+
+**The file was called `TakeApart.lean` before.** Two other files carry that name, in `open-questions/other-motion/proofs/` and in `open-questions/take-apart/proofs/`. So this one is now `proofs/TakeOrders.lean` with the namespace `TakeOrders`. Nothing else in it changed, and Lean accepted it again.
 
 | File | Status |
 |---|---|
-| `proofs/TakeApart.lean` | Accepted by Lean 4.12. It imports nothing and has no `sorry`. Axioms: propext, Classical.choice and Quot.sound. `rods_stay`, `tool_returns` and `catch_traps` use none. |
+| `proofs/TakeOrders.lean` | Accepted by Lean 4.12. It imports nothing and has no `sorry`. Axioms: propext, Classical.choice and Quot.sound. `rods_stay`, `tool_returns` and `catch_traps` use none. |
 | `research/background/take_apart.md` | Note to the Lean file. The cabinet has no solid shape yet. |
 | `changes.patch` | Rows for `index/` and `research/README.md`. It applies to commits 75584c7 and 467cc77. |
 
-The patch adds one row to `index/lean.csv`, one entry `take_apart` to `index/theorems.md`, one row to `research/README.md` and the id to two lines of `index/plain_words.md`. Append this row to `research/families.csv` by hand.
+The patch adds one row to `index/lean.csv`, one entry `take_apart` to `index/theorems.md`, one row to `research/README.md` and the id to two lines of `index/plain_words.md`. This row of `research/families.csv` is in the merged patch too.
 
 ```text
 take_apart,Taking loose parts off has no wrong order,background/take_apart.md,Why it holds,motion,arrangement of the parts that are still in,move any parts together and take parts off,whole arrangement,take all parts off,number of motions,lean,no part that is off has to go back in and the orders are exactly the finite antimatroids,every motion runs backward and a part that is off is never needed while friction and weight are left out and the cabinet has no solid shape yet,twin interlocks never_stuck
@@ -19,7 +21,7 @@ The patch adds nothing to `index/known.md`. The sources are the entries `burr_an
 ## Check
 
 ```text
-lean proofs/TakeApart.lean
+lean proofs/TakeOrders.lean
 git apply changes.patch
 python -B lab/index.py --check
 python -B lab/catalog.py --check

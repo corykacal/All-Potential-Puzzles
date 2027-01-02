@@ -12,7 +12,7 @@ lake build
 python -B lab/axioms.py
 ~~~
 
-@TIMING@
+The first build took 8 minutes with three threads on a machine with four cores. The report on all axioms then took 12 seconds (`python -B lab/axioms.py --no-build --jobs 4`). On January 2, 2027 it listed 669 main theorems in 215 files and nothing beyond the three usual axioms.
 
 `lake build` compiles `Puzzle.lean` and every file in `proofs/`. `lab/axioms.py` asks Lean for the axioms of each theorem named in [index/lean.csv](../index/lean.csv). To see one statement, run `python -B lab/index.py --lean UniversalPuzzle machine_iff_undoable`. `python -B lab/check_station.py` is a second, slower route that checks every theorem, helpers included, without Lake.
 

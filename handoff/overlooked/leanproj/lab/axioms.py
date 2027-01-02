@@ -13,12 +13,20 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
 import os
+import re
 import shutil
 import subprocess
 
 import check_station as station
 
 ROOT = station.ROOT
+DEFINITION = re.compile(r'^(?:def|structure|inductive|abbrev)\s+', re.M)
+
+# `#print axioms` cannot name a private theorem of another file. Its internal name can be built.
+PRIVATE = '''run_cmd do
+  let used ← Lean.collectAxioms (.num `_private.{module} 0 ++ `{name})
+  Lean.logInfo m!"'{name}' depends on axioms: {{used.toList}}"
+'''
 
 
 def rows():
@@ -31,8 +39,8 @@ def resolve(module, mains):
     """Full names of the theorems a row means, and the names that no theorem has.
 
     A row may leave out the namespace. `Module.name` wins. Otherwise every theorem
-    with this ending is meant."""
-    declared, full, missing = station.theorems(station.read(module)), [], []
+    with this ending is meant. A row of an unfinished file may name definitions."""
+    declared, full, missing = station.theorems(DEFINITION.sub('theorem ', station.read(module))), [], []
     for main in mains:
         exact = f'{module}.{main}'
         found = [exact] if exact in declared else [
@@ -51,7 +59,11 @@ def audit(lean, module, mains):
     problems = [f'{module}: no theorem {name}' for name in missing]
     if not names:
         return [], problems or [f'{module}: lean.csv names no theorem']
-    source = f'import {module}\n' + ''.join(f'#print axioms {name}\n' for name in names)
+    private = [name for name in names if re.search(
+        rf'\bprivate theorem {re.escape(name.removeprefix(module + "."))}\b', station.read(module))]
+    source = ('import Lean\n' if private else '') + f'import {module}\n' + ''.join(
+        PRIVATE.format(module=module, name=name) if name in private else f'#print axioms {name}\n'
+        for name in names)
     run = subprocess.run([lean, '-j1', '--stdin'], cwd=ROOT, input=source.encode(),
                          env=os.environ | {'LEAN_PATH': str(ROOT / '.lake/build/lib')},
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
