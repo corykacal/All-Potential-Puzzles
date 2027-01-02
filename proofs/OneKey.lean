@@ -1,9 +1,85 @@
 /-!
 # One loose key is not enough
 
-WORK IN PROGRESS. The theorem `one_key` is proved: with seven or more plates that slide by one cell
-and one loose key of any shape, no box is the puzzle in which one or two pieces are pushed in. Still
-open here: what changes when the plates slide by more than one cell.
+WORK IN PROGRESS. Everything in the list below is proved. The remark on longer pushes at the end of
+this text is not proved here yet.
+
+A box holds plates that the player slides. One more part, the key, lies loose inside. All parts are
+solids made of unit cubes. The only rule is that two parts never share a cell and no part leaves the
+room of the box. Each plate slides along an axis of its own and has two places, one cell apart. The
+plates show a position of a puzzle that has one piece with two places for every plate.
+
+Two loose parts are always enough. `universal_box` in UniversalBox.lean gives one box with plates, a
+comb and a key that makes every puzzle with two-place pieces. This file shows that one loose part is
+not enough. Take seven pieces and allow a position exactly when one or two of them are pushed in. No
+box with seven plates and one key is this puzzle, whatever shapes the parts have. So two is the exact
+number for plates that slide by one cell.
+
+The box is the same puzzle when two things hold. The plates can show exactly the allowed positions.
+For every number k, a play with exactly k plate moves joins two arrangements exactly when the puzzle
+has a solution with k moves. Moves of the key alone are free and are not counted.
+
+## What is proved
+
+* `one_key`: the theorem above, for seven or more plates. Every part may have any shape and may even
+  fall into several pieces. The theorem also covers steps in which a group of parts slides together,
+  such as the key and some plates. A step that moves m plates counts as m moves. A key without cells
+  is allowed too, so a box without loose parts is covered.
+* `one_key_two_axes`: when the plates use only two of the three axes, five plates are enough for the
+  same conclusion. Here parts move one at a time.
+* `five_regions`: in the plane grid there are no five connected regions that are joined two by two by
+  ten connected regions which avoid all others. This lemma stands on its own and uses no boxes.
+* `no_drawing`: the same for five points and ten walks.
+* `one_or_two_iff`: the puzzle is the one that its name says.
+
+## Why it is true
+
+1. Every two plates show all four joint positions in the puzzle. So the plates never touch each other
+   or the box, and only the key decides which positions are legal (`quiet`).
+2. The key never leaves two plates free at once. Otherwise both could be pulled out and both could be
+   pushed in, and one of the two results has no piece in or three pieces in (`two_free`).
+3. Let the key slide one cell along the axis of a plate that stands still. A plate and the key keep
+   their contact when both move together. So the plate is free in both places before the step or after
+   it (`free_twice`). With three plates on this axis two of them are free at once. So the key never
+   slides along an axis with three plates (`no_slide`). If a plate carries the key along, another
+   plate with the same direction leads to the same contradiction (`no_carry`).
+4. Seven plates on three axes put three plates on one axis. So the key stays in one plane while one
+   piece or none moves (`level_together`).
+5. Take five plates. The places of the key with one of them in are five connected regions of the
+   plane. The places with two of them in join these regions two by two. Regions for positions without
+   a common piece never meet (`apart_pairs`). Such a drawing does not exist (`five_plates`).
+
+## What was known
+
+Steps 4 and 5 end in the classical fact that five points cannot all be joined in the plane without a
+crossing. The proof here counts crossings with rays modulo two, in the spirit of van Kampen, Hanani
+(1934) and Tutte (1970). A. Skopenkov, Invariants of graph drawings in the plane (2018,
+https://arxiv.org/abs/1805.10237), Section 1.4, gives a short proof of this kind for polygonal lines.
+No version for walks in a grid was found. P. Nguyen and S. Cook, The complexity of proving the
+discrete Jordan curve theorem (2010, https://arxiv.org/abs/1002.2954), use a related count of
+crossings in grid columns.
+
+Graphs that describe which connected sets of the plane meet are called string graphs. F. W. Sinden,
+Topology of thin film RC-circuits (1966, https://doi.org/10.1002/j.1538-7305.1966.tb01713.x), and
+G. Ehrlich, S. Even and R. E. Tarjan, Intersection graphs of curves in the plane (1976,
+https://doi.org/10.1016/0095-8956(76)90022-8), show that not every graph is one. Put a new point on
+every edge of a graph. The result is a string graph exactly when the graph can be drawn without
+crossings. This was read in a summary and not in the papers. `five_regions` is the case of five points
+with all ten edges.
+
+No earlier theorem was found on how many loose parts a puzzle needs. In this library
+`one_hidden_bar` in PairGates.lean is the neighbour in one dimension. One hidden straight bar never
+enforces that at least one of three or more two-place switches is on.
+
+## What is not covered
+
+Turning parts and gaps between the parts are not covered. Continuous sliding is not treated here.
+`glide_iff_whole` in GridMotion.lean turns it into whole steps of groups of parts, and `one_key`
+allows such steps. The proof uses only plays in which one piece or none moves.
+
+Plates that slide by more than one cell are not covered, and the answer changes there. With pushes of
+three cells one loose key is enough for every set of allowed positions. A construction has passed a
+program check for all puzzles with at most three pieces. Its proof is not written here yet.
 -/
 
 namespace OneKey
@@ -283,6 +359,47 @@ def OneOrTwo (x : V → Bool) : Prop :=
 /-- Exactly `m` pieces differ between two positions. -/
 def Differ (m : Nat) (x y : V → Bool) : Prop :=
   ∃ l : List V, l.Nodup ∧ l.length = m ∧ ∀ i, i ∈ l ↔ y i ≠ x i
+
+/-- `OneOrTwo` means what its name says. Exactly one piece or exactly two pieces are in. -/
+theorem one_or_two_iff (x : V → Bool) :
+    OneOrTwo x ↔ Differ 1 (fun _ => false) x ∨ Differ 2 (fun _ => false) x := by
+  constructor
+  · rintro ⟨⟨i, hi⟩, three⟩
+    by_cases c : ∃ j, j ≠ i ∧ x j = true
+    · obtain ⟨j, ji, hj⟩ := c
+      refine Or.inr ⟨[i, j], by simp [Ne.symm ji], rfl, fun k => ?_⟩
+      simp only [List.mem_cons, List.not_mem_nil, or_false, ne_eq, Bool.not_eq_false]
+      constructor
+      · rintro (rfl | rfl) <;> assumption
+      · intro hk
+        by_cases ki : k = i
+        · exact Or.inl ki
+        · by_cases kj : k = j
+          · exact Or.inr kj
+          · exact (three i j k (Ne.symm ji) (Ne.symm ki) (Ne.symm kj) hi hj hk).elim
+    · refine Or.inl ⟨[i], by simp, rfl, fun k => ?_⟩
+      simp only [List.mem_singleton, ne_eq, Bool.not_eq_false]
+      constructor
+      · rintro rfl
+        exact hi
+      · intro hk
+        exact Classical.byContradiction fun ki => c ⟨k, ki, hk⟩
+  · rintro (⟨l, _, len, mem⟩ | ⟨l, _, len, mem⟩)
+    · match l, len with
+      | [i], _ =>
+        simp only [List.mem_singleton, ne_eq, Bool.not_eq_false] at mem
+        refine ⟨⟨i, (mem i).1 rfl⟩, fun a b c ab _ _ ha hb _ => ab ?_⟩
+        rw [(mem a).2 ha, (mem b).2 hb]
+    · match l, len with
+      | [i, j], _ =>
+        simp only [List.mem_cons, List.not_mem_nil, or_false, ne_eq, Bool.not_eq_false] at mem
+        refine ⟨⟨i, (mem i).1 (Or.inl rfl)⟩, fun a b c ab ac bc ha hb hc => ?_⟩
+        rcases (mem a).2 ha with rfl | rfl <;> rcases (mem b).2 hb with rfl | rfl <;>
+          rcases (mem c).2 hc with rfl | rfl <;>
+          first
+            | exact ab rfl
+            | exact ac rfl
+            | exact bc rfl
 
 end Puzzles
 
@@ -1007,6 +1124,13 @@ theorem leaveOut_inj {n : Nat} (h : 6 ≤ n) (b : Fin n) (i j : Fin 5) (ij : i �
   simp only [leaveOut] at this
   split at this <;> split at this <;> omega
 
+theorem third_plate {n : Nat} (hn : 3 ≤ n) (i j : Fin n) : ∃ k, i ≠ k ∧ j ≠ k := by
+  by_cases h0 : i.val ≠ 0 ∧ j.val ≠ 0
+  · exact ⟨⟨0, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
+  · by_cases h1 : i.val ≠ 1 ∧ j.val ≠ 1
+    · exact ⟨⟨1, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
+    · exact ⟨⟨2, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
+
 /-- **One loose key is not enough.** Take seven or more plates of any shapes. Each slides by one
 cell along an axis of its own. Add one loose key of any shape. Then the box is not the puzzle in
 which one or two pieces are pushed in. It does not matter whether parts move one at a time or in
@@ -1016,14 +1140,8 @@ theorem one_key {n : Nat} (hn : 7 ≤ n) (M : Machine (Fin n))
     (group : ∀ x h y g, S x h y g → Together M x h y g) : ¬ SamePuzzle OneOrTwo M S := by
   intro same
   have ok : ∀ x h, M.Legal x h → OneOrTwo x := fun x h l => (same.positions x).2 ⟨h, l⟩
-  have third : ∀ i j : Fin n, ∃ k, i ≠ k ∧ j ≠ k := by
-    intro i j
-    by_cases h0 : i.val ≠ 0 ∧ j.val ≠ 0
-    · exact ⟨⟨0, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
-    · by_cases h1 : i.val ≠ 1 ∧ j.val ≠ 1
-      · exact ⟨⟨1, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
-      · exact ⟨⟨2, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
-  have q : M.Quiet := Machine.quiet (fun x hx => (same.positions x).1 hx) third
+  have q : M.Quiet :=
+    Machine.quiet (fun x hx => (same.positions x).1 hx) (third_plate (by omega))
   obtain ⟨a, three⟩ := crowded M ([⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩,
     ⟨4, by omega⟩, ⟨5, by omega⟩, ⟨6, by omega⟩] : List (Fin n)) (by simp) (Or.inl (by simp))
   obtain ⟨b, hb⟩ := friends short three
@@ -1031,6 +1149,24 @@ theorem one_key {n : Nat} (hn : 7 ≤ n) (M : Machine (Fin n))
     fun x h y g lx ly s near => level_together q ok short three (leaveOut (by omega) b)
       (fun i hi => hb _ (leaveOut_ne _ b i) hi) lx ly (group x h y g s) near
 
+/-- **Fewer axes need fewer plates.** When no plate slides along one of the three axes, five plates
+are enough for the same conclusion. Here parts move one at a time. -/
+theorem one_key_two_axes {n : Nat} (hn : 5 ≤ n) (M : Machine (Fin n))
+    (short : ∀ i, M.stroke i = 1 ∨ M.stroke i = -1) {b : Axis} (unused : ∀ i, M.axis i ≠ b) :
+    ¬ SamePuzzle OneOrTwo M Alone := by
+  intro same
+  have ok : ∀ x h, M.Legal x h → OneOrTwo x := fun x h l => (same.positions x).2 ⟨h, l⟩
+  have q : M.Quiet :=
+    Machine.quiet (fun x hx => (same.positions x).1 hx) (third_plate (by omega))
+  obtain ⟨a, three⟩ := crowded M ([⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩,
+    ⟨4, by omega⟩] : List (Fin n)) (by simp) (Or.inr ⟨by simp, b, unused⟩)
+  exact five_plates same q a (fun i => ⟨i.val, by omega⟩)
+    (fun i j e h => e (Fin.ext (by have := congrArg Fin.val h; exact this)))
+    fun _ _ _ _ lx ly s _ => level_alone q ok short three lx ly s
+
 end OneKey
 
 #print axioms OneKey.one_key
+#print axioms OneKey.one_key_two_axes
+#print axioms OneKey.five_regions
+#print axioms OneKey.one_or_two_iff

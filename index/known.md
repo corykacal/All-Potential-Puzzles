@@ -218,6 +218,23 @@ Search the web before proving something, then record here what was found. `says`
 - for: M limit
 - where: research/travel/lever_prior.md
 
+### plane_drawing_parity
+- cite: Skopenkov, Invariants of graph drawings in the plane, https://arxiv.org/abs/1805.10237, after van Kampen, Hanani 1934 and Tutte 1970 (https://en.wikipedia.org/wiki/Hanani%E2%80%93Tutte_theorem)
+- says: Draw the complete graph on five points in the plane in general position. Then edges without a common end cross an odd number of times in all (Lemma 1.4.3). So five points cannot all be joined without such a crossing.
+- read: Sections 1.3 and 1.4. The papers from 1934 and 1970 were not read.
+- gives: The idea behind `five_regions` and `no_drawing` in OneKey.lean, which prove the statement for walks of unit steps in the plane grid by counting crossings with rays modulo two. No version for walks in a grid was found. Nguyen and Cook (https://arxiv.org/abs/1002.2954) use a related count in grid columns for the discrete Jordan curve theorem.
+- use: Whenever the hidden places of a mechanism lie in one plane, five settings that are joined two by two show that it is not enough.
+- for: M limit
+- where: proofs/OneKey.lean
+
+### string_graphs
+- cite: Sinden, Topology of thin film RC-circuits, https://doi.org/10.1002/j.1538-7305.1966.tb01713.x; Ehrlich, Even and Tarjan, Intersection graphs of curves in the plane, https://doi.org/10.1016/0095-8956(76)90022-8
+- says: A string graph tells which of finitely many connected sets in the plane meet. Put a new point on every edge of a graph. The result is a string graph exactly when the graph can be drawn without crossings.
+- read: A summary only (https://en.wikipedia.org/wiki/String_graph).
+- gives: Limits for hidden parts with two free directions. If the places of a hidden part over the positions of a puzzle are connected sets in one plane, their pattern of contacts has to be a string graph. `five_regions` in OneKey.lean is the case of five points with all ten edges.
+- for: M limit
+- where: proofs/OneKey.lean
+
 ## Solution graphs and counts of moves
 
 ### median_contacts

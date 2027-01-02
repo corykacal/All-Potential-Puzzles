@@ -77,6 +77,14 @@
 - limits: Parts slide by whole cells, one at a time, and do not turn. The size follows the number of positions, and by counting some key needs 2^n cells. The box has to be opened to exchange the key. What holds its layers together is not treated.
 - for: M A
 
+### one_key
+- status: lean
+- where: proofs/OneKey.lean `one_key` `one_key_two_axes` `five_regions` `no_drawing`; research/universal/two_keys.md
+- says: One loose part is not enough for plates that slide by one cell. Take seven pieces with two places each and allow a position exactly when one or two of them are pushed in. No box of unit-cube solids with one plate for each piece and one loose key of any shape is the same puzzle, also when groups of parts slide together. With `universal_box` two is the exact number of loose parts for such plates. When the plates use only two of the three axes, five plates are enough for the same conclusion. The lemma `five_regions` stands on its own: five connected regions of the plane grid cannot be joined two by two by ten connected regions that avoid all others.
+- limits: Every push is one cell long. With pushes of three cells one key is enough for every set of legal settings, by a construction that passed a program check for at most three pieces and has no Lean proof yet. Parts do not turn and have no gaps.
+- for: M limit
+- needs: plane_drawing_parity universal_box
+
 ### grid_motion
 - status: lean
 - where: proofs/GridMotion.lean `glide_iff_rounded` `glide_iff_whole` `whole_steps` `glide_iff_single` `hook_needs_groups` `printed_iff_whole`; research/universal/two_keys.md
