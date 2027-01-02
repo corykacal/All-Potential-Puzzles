@@ -14,10 +14,33 @@ Run `python -B lab/catalog.py --check` to verify the local index.
 
 ## Keep the library in order
 
-[INDEX.md](INDEX.md) is the map. Start there and look up single entries with
-`python -B lab/index.py <words>`. You rarely need to read a whole note.
+[INDEX.md](INDEX.md) is the map. `lab/find.py` searches everything behind it:
+index entries, notes, Lean statements and programs. It needs only Python.
 
-**Before you work something out,** search the index, then do a quick web search
+**Searching first is required.** Before you start a proof, a search or a design,
+and again before you record a result, run
+
+```
+python -B lab/find.py --new "the claim or idea in one sentence"
+```
+
+It shows the closest theorems, Lean files, claims, published results, failed
+routes and open questions. Build on what it finds. Then read only what you need:
+
+| Need | Command |
+| --- | --- |
+| Ranked passages on a question | `python -B lab/find.py how loose may the bars be` |
+| The best passages in full, up to a size | add `--pack --budget 3000` |
+| One section, entry, claim or Lean theorem | `--read research/bars/or_bars.md:40` or `--read compact_topology` |
+| What a long note contains | `--outline research/universal/two_keys.md` |
+| What a result rests on and what uses it | `--links compact_topology` |
+| Every line with an exact phrase | `--exact "travel meter"` |
+
+Narrow with `--kind`, `--in research/bars`, `--step M` or `--status lean`. Do not
+load `research/families.csv`, `index/known.md` or a whole long note to look for
+something. If two searches in different words find nothing, treat it as new here.
+
+**Before you work something out,** also do a quick web search
 for an existing theorem. If one exists, read the paper, record it in
 `index/known.md` with what it leaves open, and build on it. Prove only what is
 new. Use a result marked `lean` without checking it again.

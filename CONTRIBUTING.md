@@ -2,6 +2,16 @@
 
 The research collection is for finding and testing rules. The offline maker is for people who want to turn a supported rule into parts they can hold. A theorem is welcome even when there is no print design yet.
 
+## Search before you start
+
+This step is required for every contribution. The library holds thousands of pages, and much of what looks new is already proved, published or known to fail. Describe your idea in one sentence:
+
+```sh
+python -B lab/find.py --new "two hidden bars are enough for three switches"
+```
+
+Read the closest results with `--read <name>` and follow what they rest on with `--links <name>`. Search again in other words if nothing fits. Name the closest earlier result in your note and say what yours adds. Run the same search before you hand off, because the library may have grown. [AGENTS.md](AGENTS.md#keep-the-library-in-order) lists the other commands. Python is the only requirement.
+
 ## Research
 
 1. Read [the topic index](research/README.md) and the last few changes to the papers closest to your question. Search titles and section headings before loading an entire file. Check the [atlas](research/background/atlas.md) for neighboring models that might challenge your assumptions.
