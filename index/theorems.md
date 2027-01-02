@@ -114,6 +114,14 @@
 - for: M
 - needs: compact_lean universal_puzzle_lean grid_motion
 
+### flat_puzzles
+- status: written
+- where: research/universal/flat_puzzles.md; lab/flat_puzzles.py; lab/test_flat_puzzles.py
+- says: Every list of m rules on n two-place pieces is a flat tray with n + 2nm loose tiles in one layer, one visible tile for each piece. Tiles only slide and none leaves its room. From home arrangements the visible tiles show exactly the legal positions, and plays with exactly k visible slides match solutions with exactly k moves. Pushing several tiles at once gains nothing. Rules may have any length, so a set of legal positions on n pieces needs at most one rule for each forbidden position. One square tile that slides in both directions carries two signals, so no crossing network is needed.
+- limits: Written proof, and a program that moves the actual tiles for all puzzles on two pieces and random rules on three. Not in Lean yet. Tiles do not turn. Arrangements made by lifting tiles out are not covered. Friction and strength are not treated and nothing has been made.
+- for: M
+- needs: plates_on_rods
+
 ### one_latch
 - status: lean
 - where: proofs/OneLatch.lean `one_latch` `every_puzzle` `goals_alike` `one_way_needed` `switches_least`
