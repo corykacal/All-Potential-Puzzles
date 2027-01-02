@@ -38,6 +38,7 @@ Docking,criterion lineCost overlap,When two machines can be joined at a station 
 DockRank,five_three selected_only sharp,Memory needed at a two-sided join; rank bound is sharp,,O
 Exchange,shortest census,The Exchange board has shortest solution six moves with the listed census,,example
 FaceLift,geodesic_size incident alternates,Distances between faces under single membership flips,,M
+FallingLatch,at_rest falling_latch push_back,"Three dominoes in a hollow of eight cubes are a latch: the hand slides the bolt and the button, the third domino falls whenever it can, and then the bolt goes in at any time and comes out only while the button is in; without a part that prefers one direction every push of solid parts of any shape can be undone",UniversalBox,M limit
 FifthFlow,spectrum tight_spectrum,Possible values of order-five circulations on a small complex,TorsionVertex,bound
 FifthPatch,incidence_face no_fourfold,No fourfold edge at equality in the order-five bound,,bound
 FilteredDiagram,to_level trimmed_projection,Filtered diagrams of preorders keep their levels after trimming,,C

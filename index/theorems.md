@@ -114,6 +114,14 @@
 - for: M
 - needs: compact_lean universal_puzzle_lean grid_motion
 
+### falling_latch
+- status: lean
+- where: proofs/FallingLatch.lean `at_rest` `falling_latch` `push_back`
+- says: Three dominoes in a hollow of eight cubes are a latch. The hand slides two of them, the bolt and the button, by one cube. The third, the pawl, goes down whenever there is room below it. At rest there are exactly four arrangements, one for each choice of bolt out or in and button out or in. A push followed by the fall leads from one to another exactly when one hand part changes its place and the bolt does not come out while the button is out. This is the latch that `OneLatch.lean` needs for puzzles with one-way moves. Solid parts of any shape without a preferred direction can undo every push. So some part has to prefer one direction, and one small part that does is enough.
+- limits: The proof uses only that the pawl goes down whenever it can. Weight does this while the box stands upright. A spring above the pawl does it in every position of the box, but it has to bend. The latch is not yet joined to the plates of the box in `OneLatch.lean`. Parts are whole cubes and never turn. How the hand reaches the bolt and the button is not treated.
+- for: M limit
+- needs: universal_box
+
 ### free_rules
 - status: written
 - where: research/universal/free_plate.md
