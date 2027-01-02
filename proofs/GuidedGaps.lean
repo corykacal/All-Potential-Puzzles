@@ -1,10 +1,14 @@
 import GridMotion
+import PlatesOnRods
 
 /-!
 # One gap for every size
 
-WORK IN PROGRESS. Everything in this file is proved. Two parts are not in the file yet: an example
-which shows that the gap cannot be larger, and the use for the box of `PlatesOnRods.lean`.
+UNFINISHED. Everything in this file is proved. One part is missing: an example in Lean which shows
+that the gap cannot be larger than a quarter of a cell. Next step: the box of the two rules "the
+first piece is off or the second is on" and "the first piece is on or the second is off". With a
+play of exactly a quarter of a cell a motion leads from both off to both on, but no single piece
+can move. This was found by hand and is not checked yet.
 
 Printed parts need gaps, and with gaps they can move by small amounts that the drawing does not
 show. `GridMotion.lean` proves that this does not help the player if one gap for every moving part
@@ -23,15 +27,22 @@ What is proved:
   shapes and the number of axes are free.
 * `guided_walk`: the same with two different gaps, `r` between moving parts and `w` between a part
   and the housing, if `2 * (r + w)` is less than one cell. The motion may start and end anywhere.
+* `guided_printed`: the same for parts made of fine cubes that are trimmed on all sides.
 * `turned_walk`, `turned_held_walk`: the same for parts that are trimmed and may turn or bend a
   little. It is enough that every part keeps filling the middles of the cells of a copy that is
   only shifted. `fills_of_turn` says when a turned part does so.
+* `box_guided`, `box_one_gap`, `box_printed`: the housing of the box in `PlatesOnRods.lean` guides
+  all plates and rods. So one gap, less than a quarter of a cube, is enough for every list of
+  rules with at most three choices each. A continuous motion joins two full arrangements exactly
+  when the puzzle can be solved from the one position to the other.
 
 The idea is to round every place to the nearest cell, but to allow both numbers near the middle
 between two cells. Every rounded arrangement is then legal, because along each axis at most one of
 two touching parts can be far from its cell. Numbers that are allowed stay allowed for a short
 time, and two allowed arrangements at one time are joined by changing one number after the other
 (`reading_walk`).
+
+The housing is everything outside the hollow, as in the two other files, so parts cannot leave it.
 
 What is not covered: how far guided parts can turn, loops, and the number of steps.
 -/
@@ -677,6 +688,271 @@ theorem turned_held_walk {w : Int} (cover : ∀ p, M p → p ∈ movers) (all : 
 
 end Turned
 
+/-! ### Printed parts
+
+Here the parts are made of fine cubes, `N` of them along a cell, as in `printed_iff_whole`. The
+trims may differ from part to part, and the housing may have its own trim or none. -/
+
+theorem Apart.mono [Line T] {N r r' : Int} (wider : r ≤ r') {s t : T} {c d : Int}
+    (h : Apart N r s t c d) : Apart N r' s t c d :=
+  h.imp (fun h => le_trans h (shift_le _ (by omega))) fun h => le_trans h (shift_le _ (by omega))
+
+/-- Two printed parts that do not overlap are apart up to a play of both trims together. -/
+theorem apart_of_fine [Continuum T] {N : Int} {shape fine : P → (A → Int) → Prop} {trim : P → Int}
+    (filled : ∀ p d, shape p d → ∀ c,
+      (∀ x, N * d x + trim p ≤ c x ∧ c x < N * d x + N - trim p) → fine p c)
+    (thick : ∀ p, 2 * trim p < N) {a : P → A → T} (ok : Legal (solids fine) a) {p q : P}
+    (ne : p ≠ q) {c d : A → Int} (hc : shape p c) (hd : shape q d) :
+    ∃ x, Apart N (trim p + trim q) (a p x) (a q x) (c x) (d x) := by
+  refine Classical.byContradiction fun none => ?_
+  have pick := fun x => overlap (s := a p x) (t := a q x) (D := N * c x) (E := N * d x)
+    (thick p) (thick q) (Int.le_refl _)
+    (fun h => none ⟨x, Or.inl (by rwa [Int.mul_add, Int.mul_one])⟩)
+    (fun h => none ⟨x, Or.inr (by rwa [Int.mul_add, Int.mul_one])⟩)
+  obtain ⟨i, hi⟩ := Classical.axiomOfChoice pick
+  obtain ⟨j, hj⟩ := Classical.axiomOfChoice hi
+  obtain ⟨x, h | h⟩ := legal_solids.1 ok p q i j ne (filled p c hc i fun x => (hj x).1)
+    (filled q d hd j fun x => (hj x).2.1)
+  · exact (hj x).2.2.1 h
+  · exact (hj x).2.2.2 h
+
+/-- Parts that stay inside their full cells can go wherever the full solids can go. -/
+theorem fine_of_full [Continuum T] {N : Int} (pos : 0 < N) {shape fine : P → (A → Int) → Prop}
+    (inside : ∀ p c, fine p c → shape p fun x => c x / N) {a : P → A → T}
+    (ok : Legal (loose N 0 (solids shape)) a) : Legal (solids fine) a := by
+  have room : ∀ c : Int, c + 1 ≤ N * (c / N + 1) ∧ N * (c / N) + 0 ≤ c := fun c => by
+    have l := Int.lt_ediv_add_one_mul_self c pos
+    have u := Int.mul_ediv_self_le (x := c) (k := N) (by omega)
+    rw [Int.mul_comm] at l
+    omega
+  refine legal_solids.2 fun p q c d ne hc hd => ?_
+  obtain ⟨x, h | h⟩ := legal_loose.1 ok p q _ _ ne (inside p c hc) (inside q d hd)
+  · exact ⟨x, Or.inl (le_trans (shift_le _ (room _).1) (le_trans h (shift_le _ (room _).2)))⟩
+  · exact ⟨x, Or.inr (le_trans (shift_le _ (room _).1) (le_trans h (shift_le _ (room _).2)))⟩
+
+/-- **One gap for every size, for printed parts.** Every part stays inside its full cells and
+contains each of its cells trimmed on all sides by its own `trim`. The trims of two moving parts
+add up to at most `r`, and the trims of a moving part and of the housing to at most `w`. The
+housing guides the parts, and `2 * (r + w)` is less than one cell. Then continuous motion joins two
+whole arrangements exactly when whole steps of single parts do. The number of parts does not
+matter. -/
+theorem guided_printed [Continuum T] {movers : List P} {axes : List A} {M : P → Prop}
+    (cover : ∀ p, M p → p ∈ movers) (all : ∀ x, x ∈ axes) {N r w : Int} (hr : 0 ≤ r) (hw : 0 ≤ w)
+    (small : 2 * (r + w) < N) {shape fine : P → (A → Int) → Prop} {trim : P → Int}
+    (inside : ∀ p c, fine p c → shape p fun x => c x / N)
+    (filled : ∀ p d, shape p d → ∀ c,
+      (∀ x, N * d x + trim p ≤ c x ∧ c x < N * d x + N - trim p) → fine p c)
+    (thick : ∀ p, 2 * trim p < N) (between : ∀ p q, M p → M q → p ≠ q → trim p + trim q ≤ r)
+    (side : ∀ p f, M p → ¬ M f → trim p + trim f ≤ w) {g h : P → A → Int}
+    (guided : Guided shape M g) :
+    Glide (solids fine) M (cells N g : P → A → T) (cells N h) ↔
+      ∃ k, Walk (solids shape) (Solo M) g k h := by
+  constructor
+  · rintro ⟨path, cont, ok, rest, s, e, hs, he⟩
+    have apart : ∀ t p q c d, p ≠ q → shape p c → shape q d →
+        ∃ x, Apart N (trim p + trim q) (path t p x) (path t q x) (c x) (d x) :=
+      fun t p q c d ne hc hd => apart_of_fine filled thick (ok t) ne hc hd
+    have still : ∀ p, ¬ M p → h p = g p := by
+      intro p np
+      funext x
+      have a := congrFun (rest p np e) x
+      rw [he] at a
+      have b : N * h p x = N * g p x := by
+        have := congrArg whole a
+        unfold cells at this
+        rwa [whole_mark, whole_mark] at this
+      exact Int.eq_of_mul_eq_mul_left (by omega) b
+    refine guided_walk (s := s) (e := e) cover all hr hw small guided (fun p x _ => cont p x) still
+      (fun f f' nf nf' ne => ?_) (fun t p f c d mp nf hc hd => ?_)
+      (fun t p q c d mp mq ne hc hd => ?_) (fun p x _ => ?_) fun p x _ => ?_
+    · rintro ⟨c, d, hc, hd, same⟩
+      obtain ⟨x, i⟩ := apart s f f' c d ne hc hd
+      have e : N * g f x + N * c x = N * g f' x + N * d x := by
+        rw [← Int.mul_add, ← Int.mul_add, same x]
+      have tf := thick f
+      have tf' := thick f'
+      unfold Apart at i
+      rw [rest f nf, rest f' nf'] at i
+      unfold cells at i
+      rw [shift_mark, shift_mark, shift_mark, shift_mark, mark_le_mark, mark_le_mark, Int.mul_add,
+        Int.mul_add] at i
+      omega
+    · obtain ⟨x, i⟩ := apart t p f c d (fun c => nf (c ▸ mp)) hc hd
+      rw [rest f nf t] at i
+      exact ⟨x, i.mono (side p f mp nf)⟩
+    · obtain ⟨x, i⟩ := apart t p q c d ne hc hd
+      exact ⟨x, i.mono (between p q mp mq ne)⟩
+    · rw [hs]
+      exact mark_reads (by omega) _
+    · rw [he]
+      exact mark_reads (by omega) _
+  · rintro ⟨k, walk⟩
+    obtain ⟨path, cont, ok, rest⟩ := walk_play (T := T) (Int.le_refl 0) (by omega : 0 < N)
+      (walk.mono fun _ _ => Solo.step)
+    exact ⟨path, cont, fun t => fine_of_full (by omega) inside (ok t), rest⟩
+
+/-! ### The box of plates and rods
+
+The box of `PlatesOnRods.lean` has one plate for every piece of a puzzle and one rod for every
+rule. Plates slide along the second axis only, each in its own chamber. Rods slide along the first
+and the third axis only, each in its own windows. So the housing guides all of them. -/
+
+section Box
+
+open PlatesOnRods (Box Listed Rule Written SamePuzzle Solid Covers along grid plate_place rod_place
+  plates_apart rods_apart number number_lt number_inj)
+
+variable {V H : Type}
+
+/-- The shift along the three axes as one triple. -/
+def triple (a : PlatesOnRods.Axis → Int) : PlatesOnRods.Place := (a .first, a .second, a .third)
+
+/-- A place that the walls have room for keeps the part inside the hollow. -/
+theorem inside_of_fits {B : Box V} {a : B.Part → PlatesOnRods.Place} {p : B.Part}
+    {b : PlatesOnRods.Axis → Int} (h : Fits B.solid (· ≠ none) (grid a) (some p) b) :
+    ∀ x y z, Covers (B.shape p) (triple b) x y z → B.hollow x y z := by
+  intro x y z cover
+  refine Classical.byContradiction fun wall => h none (fun c => c rfl)
+    ⟨along (x - b .first, y - b .second, z - b .third), along (x, y, z), cover, wall, fun k => ?_⟩
+  cases k <;> simp only [grid, along] <;> omega
+
+/-- Two parts of a box that share a cell cover a common cube. -/
+theorem covers_of_share {B : Box V} {p q : B.Part} {a b : PlatesOnRods.Axis → Int}
+    (h : Share (B.solid (some p)) (B.solid (some q)) a b) :
+    ∃ x y z, Covers (B.shape p) (triple a) x y z ∧ Covers (B.shape q) (triple b) x y z := by
+  obtain ⟨c, d, hc, hd, same⟩ := h
+  exact ⟨a .first + c .first, a .second + c .second, a .third + c .third,
+    PlatesOnRods.covers_of hc rfl rfl rfl,
+    PlatesOnRods.covers_of hd (same .first).symm (same .second).symm (same .third).symm⟩
+
+/-- **The housing of the box guides all plates and rods.** -/
+theorem box_guided [Listed V] [Listed H] (F : List (Rule (V ⊕ H)))
+    (a : (PlatesOnRods.box F).Part → PlatesOnRods.Place) :
+    Guided (PlatesOnRods.box F).solid (· ≠ none) (grid a) := by
+  let D := PlatesOnRods.plan number (PlatesOnRods.size (V ⊕ H)) F
+  have plate : ∀ (i : V ⊕ H) b, Fits (PlatesOnRods.box F).solid (· ≠ none) (grid a)
+      (some (.inl i)) b → b .first = 0 ∧ (b .second = 0 ∨ b .second = 1) ∧ b .third = 0 :=
+    fun i b h => plate_place D (number i) (Int.ofNat_nonneg _)
+      (Int.ofNat_lt.2 (number_lt i)) (triple b) (inside_of_fits h)
+  have rod : ∀ (r : Fin F.length) b, Fits (PlatesOnRods.box F).solid (· ≠ none) (grid a)
+      (some (.inr r)) b → (b .first = 0 ∨ b .first = 1) ∧ b .second = 0 ∧
+        (b .third = 0 ∨ b .third = 1) ∧ ¬ D.spoiled r.val :=
+    fun r b h => rod_place D r.val (Int.ofNat_nonneg _) (Int.ofNat_lt.2 r.isLt) (triple b)
+      (inside_of_fits h)
+  refine guided_of_tracks fun p q mp mq ne => ?_
+  match p, q with
+  | none, _ => exact absurd rfl mp
+  | some _, none => exact absurd rfl mq
+  | some (.inl i), some (.inl j) =>
+    refine .inl fun b c hb hc share => ?_
+    obtain ⟨x, y, z, one, two⟩ := covers_of_share share
+    obtain ⟨b1, b2, b3⟩ := plate i b hb
+    obtain ⟨c1, c2, c3⟩ := plate j c hc
+    unfold triple at one two
+    rw [b1, b3] at one
+    rw [c1, c3] at two
+    exact plates_apart D (number i) (number j)
+      (fun e => ne (by rw [number_inj i j (Int.ofNat.inj e)])) _ _ b2 c2 x y z one two
+  | some (.inr r), some (.inr s) =>
+    refine .inl fun b c hb hc share => ?_
+    obtain ⟨x, y, z, one, two⟩ := covers_of_share share
+    obtain ⟨b1, b2, _, b4⟩ := rod r b hb
+    obtain ⟨c1, c2, _, c4⟩ := rod s c hc
+    unfold triple at one two
+    rw [b2] at one
+    rw [c2] at two
+    exact rods_apart D r.val s.val (fun e => ne (by rw [Fin.ext (Int.ofNat.inj e)])) _ _ _ _ b1 c1
+      b4 c4 x y z one two
+  | some (.inl i), some (.inr r) =>
+    refine .inr fun x => ?_
+    cases x with
+    | first => exact .inl fun b c hb hc => (plate i b hb).1.trans (plate i c hc).1.symm
+    | second => exact .inr fun b c hb hc => (rod r b hb).2.1.trans (rod r c hc).2.1.symm
+    | third => exact .inl fun b c hb hc => (plate i b hb).2.2.trans (plate i c hc).2.2.symm
+  | some (.inr r), some (.inl i) =>
+    refine .inr fun x => ?_
+    cases x with
+    | first => exact .inr fun b c hb hc => (plate i b hb).1.trans (plate i c hc).1.symm
+    | second => exact .inl fun b c hb hc => (rod r b hb).2.1.trans (rod r c hc).2.1.symm
+    | third => exact .inr fun b c hb hc => (plate i b hb).2.2.trans (plate i c hc).2.2.symm
+
+/-- The walks of `PlatesOnRods.lean` are the walks of `GridMotion.lean`. -/
+theorem steps_walk {K : Type} {shape : P → (K → Int) → Prop} {M : P → Prop} {g h : P → K → Int} :
+    (∃ k, Walk (solids shape) (Step M) g k h) ↔ PlatesOnRods.Steps shape M g h := by
+  constructor
+  · rintro ⟨k, walk⟩
+    induction walk with
+    | stay ok => exact .stay (legal_whole.1 ok)
+    | step _ s ok ih => exact .step ih s (legal_whole.1 ok)
+  · intro steps
+    induction steps with
+    | stay ok => exact ⟨0, .stay (legal_whole.2 ok)⟩
+    | step _ s ok ih => exact ih.imp' (· + 1) fun _ w => .step w s (legal_whole.2 ok)
+
+/-- All parts of a box, without the walls. -/
+theorem parts_cover (B : Box V) [Listed B.Part] :
+    ∀ p : Option B.Part, p ≠ none → p ∈ (Listed.all : List B.Part).map some
+  | none, h => absurd rfl h
+  | some p, _ => List.mem_map_of_mem some (Listed.complete p)
+
+theorem axes_cover : ∀ x : PlatesOnRods.Axis, x ∈ [PlatesOnRods.Axis.first, .second, .third] := by
+  intro x
+  cases x <;> simp
+
+/-- **One gap for plates and rods of every size.** Take any list of rules with at most three
+choices each, and give all parts of its box the same play, less than a quarter of a cube. All parts
+may move continuously and at the same time. Then such a motion joins two full arrangements exactly
+when the puzzle can be solved from the one position to the other. The play does not depend on the
+number of pieces and rules. -/
+theorem box_one_gap [Continuum T] {N r : Int} (nonneg : 0 ≤ r) (small : 4 * r < N) [Listed V]
+    [Listed H] {R : (V → Bool) → Prop} (F : List (Rule (V ⊕ H)))
+    (short : ∀ c, c ∈ F → c.length ≤ 3) (same : SamePuzzle R (Written F))
+    {a b : (PlatesOnRods.box F).Part → PlatesOnRods.Place} {x y : V → Bool}
+    (fa : (PlatesOnRods.box F).Fits a) (fb : (PlatesOnRods.box F).Fits b)
+    (ra : (PlatesOnRods.box F).Reads a x) (rb : (PlatesOnRods.box F).Reads b y) :
+    Glide (loose N r (solids (PlatesOnRods.box F).solid)) (· ≠ none)
+      (cells N (grid a) : _ → _ → T) (cells N (grid b)) ↔ ∃ k, PlatesOnRods.Route R x k y :=
+  have ⟨puzzle, single, _⟩ := PlatesOnRods.rules_box F short same
+  (guided_iff_whole (parts_cover _) axes_cover nonneg small (box_guided F a)).trans
+    (steps_walk.trans (PlatesOnRods.steps_route puzzle single fa fb ra rb))
+
+/-- **The same for printed plates and rods.** The parts are made of fine cubes, `N` of them along a
+cube of the plan. Every part is trimmed, and the walls may be trimmed as well. Two moving parts
+have a gap of at most `r`, and a part and the walls a gap of at most `w`, where `2 * (r + w)` is
+less than one cube of the plan. -/
+theorem box_printed [Continuum T] {N r w : Int} (hr : 0 ≤ r) (hw : 0 ≤ w)
+    (small : 2 * (r + w) < N) [Listed V] [Listed H] {R : (V → Bool) → Prop}
+    (F : List (Rule (V ⊕ H))) (short : ∀ c, c ∈ F → c.length ≤ 3) (same : SamePuzzle R (Written F))
+    {fine : Option (PlatesOnRods.box F).Part → (PlatesOnRods.Axis → Int) → Prop}
+    {trim : Option (PlatesOnRods.box F).Part → Int}
+    (inside : ∀ p c, fine p c → (PlatesOnRods.box F).solid p fun x => c x / N)
+    (filled : ∀ p d, (PlatesOnRods.box F).solid p d → ∀ c,
+      (∀ x, N * d x + trim p ≤ c x ∧ c x < N * d x + N - trim p) → fine p c)
+    (thick : ∀ p, 2 * trim p < N) (between : ∀ p q, p ≠ q → trim (some p) + trim (some q) ≤ r)
+    (side : ∀ p, trim (some p) + trim none ≤ w)
+    {a b : (PlatesOnRods.box F).Part → PlatesOnRods.Place} {x y : V → Bool}
+    (fa : (PlatesOnRods.box F).Fits a) (fb : (PlatesOnRods.box F).Fits b)
+    (ra : (PlatesOnRods.box F).Reads a x) (rb : (PlatesOnRods.box F).Reads b y) :
+    Glide (solids fine) (· ≠ none) (cells N (grid a) : _ → _ → T) (cells N (grid b)) ↔
+      ∃ k, PlatesOnRods.Route R x k y := by
+  obtain ⟨puzzle, single, _⟩ := PlatesOnRods.rules_box F short same
+  have guided := box_guided F a
+  refine ((guided_printed (parts_cover _) axes_cover hr hw small inside filled thick
+    (fun p q mp mq ne => ?_) (fun p f mp nf => ?_) guided).trans
+    (guided_iff_single (T := T) (N := N) (parts_cover _) axes_cover (Int.le_refl 0) (by omega)
+      guided).symm).trans ((guided_iff_whole (parts_cover _) axes_cover (Int.le_refl 0) (by omega)
+      guided).trans (steps_walk.trans (PlatesOnRods.steps_route puzzle single fa fb ra rb)))
+  · match p, q with
+    | none, _ => exact absurd rfl mp
+    | some _, none => exact absurd rfl mq
+    | some p, some q => exact between p q fun e => ne (by rw [e])
+  · match p, f with
+    | none, _ => exact absurd rfl mp
+    | some p, none => exact side p
+    | some _, some _ => exact absurd (fun c => nomatch c) nf
+
+end Box
+
 #print axioms reading_walk
 #print axioms held_walk
 #print axioms guided_walk
@@ -685,5 +961,9 @@ end Turned
 #print axioms turned_walk
 #print axioms turned_held_walk
 #print axioms fills_of_turn
+#print axioms guided_printed
+#print axioms box_guided
+#print axioms box_one_gap
+#print axioms box_printed
 
 end GuidedGaps
