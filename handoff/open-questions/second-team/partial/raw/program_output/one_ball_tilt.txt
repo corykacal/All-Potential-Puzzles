@@ -1,0 +1,3 @@
+maze: 590 graphs exact; rest cells = 2N + 5M in each; last example {'positions': 5, 'moves': 18, 'rests': 100, 'open_cells': 972, 'box': (23, 48, 23)}
+plane, undercut nozzle: {'corners': 23, 'directions': 924, 'states': 2320, 'passes_forward': True, 'passes_back': False, 'stuck': 0}
+plane, ordinary cone  : {'corners': 23, 'directions': 932, 'states': 2292, 'passes_forward': True, 'passes_back': True, 'stuck': 0}

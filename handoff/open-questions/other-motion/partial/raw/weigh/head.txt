@@ -1,0 +1,70 @@
+/-!
+Two jugs of water, and what a balance saves.
+
+Prepend `Motion.lean`.
+
+Two jugs stand between a tap and a sink. The player fills a jug to the rim, empties it, or pours
+from one into the other until the giver is empty or the taker is full. Both jugs are empty at first.
+This is a puzzle with two parts. Its positions are the contents of the jugs.
+
+What is proved:
+
+* `small_iff`. Two jugs are like a mechanism with finitely many states exactly when some number of
+  fillings of one jug is as much as some number of fillings of the other. This holds for amounts on
+  any scale: whole numbers, fractions or real numbers.
+* `silver_not_small`. Jugs that hold 1 and `√2` are an example that is not finite. Filling the left
+  jug, pouring it over and emptying the right jug whenever it is full never leads back to the same
+  contents (`walk_ne`). No box with finitely many arrangements imitates them, with a latch or
+  without.
+* `fair_iff`. Every move of two jugs can be taken back by one move exactly when the jugs have the
+  same size.
+* `two_jugs`. Let the jugs hold `p` and `q` whole units without a common divisor. The contents that
+  can be reached are `2 (p + q)`. All but one lie on a ring of `2 (p + q) - 1` places, and
+  neighbors are joined both ways. The last one is both jugs full. Every other move ends in a corner,
+  which means that both jugs are full or empty. The fewest moves to a place are its distance along
+  the ring from both empty.
+* `measure`. The fewest moves to have `d` units in the right jug, `0 < d < q`, are exactly
+  `2 min (k, p + q - 1 - k)`, where `k p` leaves the remainder `d` after division by `p + q`.
+
+* `compare`. Two rows of `n` plates show two numbers, and the left one shall be at most the right
+  one. One balance does this. Without hidden pieces rods need exactly `2 ^ n - 1`, even if a rod may
+  look at any number of plates.
+* `even_rule`. An even number of `n + 1` plates shall be on. Side by side this takes `2 ^ n`
+  balances, and as many rods are enough. So here a balance is no better than a rod.
+* `balances_needed` and `rods_needed` are the two counting lemmas behind this, for any rule.
+* `beam_fair`. A beam falls at once when the load is large enough and stays where it was while the
+  load is in a dead zone. Every step can be taken back exactly when no single step of the player
+  leads out of the dead zone.
+* `no_memory`. Without a dead zone the side of the beam follows from the weights, and every step can
+  be taken back. `beam_small`: with finitely many settings of the weights a beam is like a finite
+  mechanism.
+* `rocker_moves` and `rocker_one_way`. One weight with the places left pan, table and right pan, and
+  one beam with a dead zone. The beam leaves the left side only through the weight in the right pan.
+  This is the one-way part that `OneLatch.lean` calls a latch, with the weight as the button.
+
+How it works. Pouring keeps the total. For each total the jugs have only two contents with a jug
+that is full or empty, one with as much as possible in the left jug and one with as much as possible
+in the right. Pouring goes back and forth between them. Filling the left jug adds `p` to the total
+and emptying the right one takes `q` away. So the total goes around like a hand that moves `p` marks
+at a time on a dial with `p + q` marks. A rod that forbids two settings forbids every mixture of
+them. A balance that forbids two settings forbids one setting of each pair that uses the same plates
+together. For two numbers the settings `(k, k - 1)` show that rods can't share. For the even rule
+all odd settings show that balances can't share.
+
+What was known. That amounts are measured exactly when the greatest common divisor divides them is
+classical, and so is the way around the ring. Boldi, Santini and Vigna, Measuring with jugs
+(Theoretical Computer Science, 2002), and later work with sharper bounds for any number of jugs
+(https://ir.lib.nycu.edu.tw/bitstream/11536/9338/1/000256199100005.pdf) count the steps up to
+small constants. The full list of moves and the exact dividing line between finite and infinite were
+not found in a short search. The count for the even rule is due to Jeroslow (Discrete Mathematics,
+1975), see the introduction of https://arxiv.org/abs/1311.3255. Balances as computers were proposed
+in Balance machines: computing = balancing
+(https://www.cs.auckland.ac.nz/~cristian/crispapers/balance_machines.pdf).
+
+What is not covered. Amounts are exact, and the player cannot stop a pour in between. Nothing is
+spilled. More than two jugs are not treated. The beam has no weight and no swing of its own, and
+it stops
+nothing. If the beam also blocks other parts, it can be one-way without a dead zone. The beam is not
+joined to the box of `OneLatch.lean`. With hidden pieces far fewer rods can do for `compare`.
+-/
+

@@ -1,0 +1,18 @@
+E
+======================================================================
+ERROR: test_slider_pool (unittest.loader._FailedTest.test_slider_pool)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_slider_pool
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/root/chk3/lab/test_slider_pool.py", line 6, in <module>
+    from slider_pool import (READERS, TEN, counterexample, false_pose, legal, obeys_rules, poses,
+                             random_pattern, random_system, truth, weak_spot)
+ModuleNotFoundError: No module named 'slider_pool'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

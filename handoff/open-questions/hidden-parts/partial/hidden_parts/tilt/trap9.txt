@@ -1,0 +1,27 @@
+== 9 cells dim 2 shapes 1285 mazes 6025
+trap fail sizes silent 2 click 2 dist 2 over=0 : 702
+  level 0
+    o-o-o 
+    | |   
+    o-G # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+trap fail sizes silent 2 click 2 dist 2 over=1 : 881
+  level 0
+    o-o-o 
+    | |   
+    o-G # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 

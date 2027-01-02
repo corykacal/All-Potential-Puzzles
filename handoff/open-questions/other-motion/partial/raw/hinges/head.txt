@@ -1,0 +1,66 @@
+/-!
+What one lever adds to sliding blocks.
+
+Prepend `Motion.lean`.
+
+A box holds loose solid blocks that slide by whole cubes. Some of them are plates with two places.
+The player reads the position of the puzzle directly on the plates. There is no code between what
+is seen and what is meant. One push may move many parts at once. This file says exactly which
+puzzles such a box can be, with or without one lever and with or without one latch.
+
+A lever is a bar that turns about a pin. Its ends hold two parts. One end goes down while the other
+one goes up. A latch is a part that goes up at any time and goes down only while a button is up.
+
+What is proved:
+
+* `only_allowed`. This is what no box can do. The solids may have any shape and number. Without a
+  latch every move can be reversed. Without a lever all plates that change in one move go the same
+  way, and all one-way moves go the way of the latch.
+* `which_puzzles`. The other direction holds too. So for finite puzzles the four lists are exact.
+  Sliding blocks alone are the puzzles with reversible moves in which every move pushes all its
+  plates the same way, for one choice of how each plate is mounted. With a lever the last condition
+  falls away (`one_lever`). With a latch and no lever the moves may be one-way, but all one-way
+  moves go the same way. With one lever and one latch the box can be every finite puzzle
+  (`every_puzzle`).
+* `builds`. The box for these puzzles is made of cubes. Its walls and every part are connected
+  blocks. It has one part for each plate, one for each position, three for each move and seven more
+  (`parts_count`). A move that can be reversed counts twice, once for each direction.
+* `one_of_three`. Of three plates exactly one is up, and one push puts any other one in its place.
+  No box of sliding blocks is this puzzle, also not with a latch. One lever is enough.
+* `Plan.meet_iff`, `Plan.shape_whole` and `Plan.wall_whole`. This is a tool for other boxes. Write
+  down any finite list of forbidden displacements between parts that slide in one plane. Connected
+  blocks between a floor and a lid collide exactly when the list says so.
+
+Why blocks can't do it. When blocks with square faces push each other, all of them go the same way
+by the same amount. So in one push one plate can't go up while another one goes down. In a plan
+with three plates, where each pair swaps, two of the three are mounted alike, and these two can't
+swap.
+
+How the box works. For every position there is a bar that holds all plates still while it is in.
+For every move there is a bar that holds the plates that rest, a grip that ties the plates that go
+up to one end of the lever, and a grip that ties the plates that go down to the other end. Two
+sliders and a bolt see to it that one of these bars is always in. A slider has a pocket for every
+bar and can enter it only while the bar is in. The bolt lets only one slider at a time leave its
+pocket. To make a move, push its bar and grips in, let both sliders go there, pull the old bar out
+and push the lever. A one-way move also takes the latch along. The latch can't come back before the
+button goes up, and the button can't go up while the bar of this move is in.
+
+The lever needs no exact rule of its own beyond "the two ends move against each other". It is the
+same lever for all moves.
+
+What was known. `PlatesOnRods.lean` and `OneLatch.lean` give every finite puzzle under a reading.
+There a position is a code on many plates, and single plates move. So a lever adds no new puzzle. It
+adds that the plates themselves are the picture. That a lever turns a push around is very old.
+A search in this library found no earlier exact list. No web search was possible at the time of
+writing. So nothing is claimed about priority.
+
+What is not covered. The lever is a rule and not a solid. It needs slotted ends or short travel, and
+it lies outside the layers of the blocks. The latch is a rule too, as in `OneLatch.lean`. Faces are
+square. A slanted face (a wedge) also turns a push around, so it can take the place of the lever.
+Parts move by whole cubes. For boxes without a lever `GridMotion.lean` says that free sliding adds
+nothing. Parts don't turn. The box can be put together in every position by hypothesis, and how its
+layers are assembled is not treated. Hidden pushes are not counted. Force and friction are left out.
+-/
+
+set_option linter.unusedVariables false
+

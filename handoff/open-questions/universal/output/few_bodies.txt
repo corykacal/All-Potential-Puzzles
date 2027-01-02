@@ -1,0 +1,60 @@
+1. Betti numbers of X(R) over GF(2)
+   pairs(1):  n= 2  betti=[2]  expected [2^1]
+   pairs(2):  n= 4  betti=[4]  expected [2^2]
+   pairs(3):  n= 6  betti=[8]  expected [2^3]
+   pairs(4):  n= 8  betti=[16]  expected [2^4]
+   parity(2): betti=[2]  expected [2^1]
+   parity(3): betti=[4]  expected [2^2]
+   parity(4): betti=[8]  expected [2^3]
+   parity(5): betti=[16]  expected [2^4]
+   parity(6): betti=[32]  expected [2^5]
+   parity(7): betti=[64]  expected [2^6]
+   one_off(2): n= 4 faces={0: 12, 1: 16, 2: 4} betti=[1, 1, 0]  expected [1, 1, 0]
+   one_off(3): n= 6 faces={0: 32, 1: 48, 2: 12} betti=[1, 5, 0]  expected [1, 5, 0]
+   one_off(4): n= 8 faces={0: 80, 1: 128, 2: 32} betti=[1, 17, 0]  expected [1, 17, 0]
+   one_off(5): n=10 faces={0: 192, 1: 320, 2: 80} betti=[1, 49, 0]  expected [1, 49, 0]
+   nae(1):  n=3  betti=[1, 1]  (torus of dimension 1)
+   nae(2):  n=6  betti=[1, 2, 1]  (torus of dimension 2)
+   nae(3):  n=9  betti=[1, 3, 3, 1]  (torus of dimension 3)
+   one_or_two(1): n=4 betti=[1, 3]
+   one_or_two(2): n=8 betti=[1, 6, 9]
+2. NAND circuits
+   pairs(1): 7 gates = 7p, right on all 4 inputs; box parts 37n+40g+19 = 373 = 354p+19
+   pairs(2): 14 gates = 7p, right on all 16 inputs; box parts 37n+40g+19 = 727 = 354p+19
+   pairs(3): 21 gates = 7p, right on all 64 inputs; box parts 37n+40g+19 = 1081 = 354p+19
+   pairs(4): 28 gates = 7p, right on all 256 inputs; box parts 37n+40g+19 = 1435 = 354p+19
+   pairs(5): 35 gates = 7p, right on all 1024 inputs; box parts 37n+40g+19 = 1789 = 354p+19
+   pairs(6): 42 gates = 7p, right on all 4096 inputs; box parts 37n+40g+19 = 2143 = 354p+19
+   one_off(1): 7 gates, right on all 4 inputs
+   one_off(2): 14 gates, right on all 16 inputs
+   one_off(3): 25 gates, right on all 64 inputs
+   one_off(4): 36 gates, right on all 256 inputs
+   one_off(5): 47 gates, right on all 1024 inputs
+   one_off(6): 58 gates, right on all 4096 inputs
+   one_off gates grow by {11} per pair (linear)
+3. Closed forms
+   all four closed forms hold for m in 1, 2, 4, 7 and sizes up to 10^6
+   rule of pairs: log2 F >= n/(24m) - 4
+   n=  1000  m=1:     37.7  m=4:      6.4  m=10:      0.2
+   n= 10000  m=1:    412.7  m=4:    100.2  m=10:     37.7
+   n=100000  m=1:   4162.7  m=4:   1037.7  m=10:    412.7
+   exact sum: least log2 F for four bodies
+   n=  1000  log2 F >= 8
+   n= 10000  log2 F >= 101
+   readings: n free switches with one marker and plane each
+   n=   50: at least 1 bodies
+   n=  100: at least 2 bodies
+   n= 1000: at least 11 bodies
+4. Chamber machine
+   room [1, 1, 1] cells: 1 components of translations (expected 1)
+   room [2, 1, 1] cells: 2 components of translations (expected 2)
+   room [2, 2, 1] cells: 4 components of translations (expected 4)
+   room [2, 2, 2] cells: 8 components of translations (expected 8)
+   room [4, 2, 1] cells: 8 components of translations (expected 8)
+   n=  100 m=   4: N =         1200 tetrahedra, log2 N =   10.2; lower bound for log2 F   -3.0; upper p/(3m)+log2 m+6 =   12.2
+   n=  100 m=  10: N =          700 tetrahedra, log2 N =    9.5; lower bound for log2 F   -3.6; upper p/(3m)+log2 m+6 =   11.0
+   n= 1000 m=  40: N =        12000 tetrahedra, log2 N =   13.6; lower bound for log2 F   -3.0; upper p/(3m)+log2 m+6 =   15.5
+   n= 1000 m= 100: N =         7000 tetrahedra, log2 N =   12.8; lower bound for log2 F   -3.6; upper p/(3m)+log2 m+6 =   14.3
+5. First contacts
+   69 contacts on 400 random motions; the least polynomial was at most 1.4e-15 each time
+all checks passed

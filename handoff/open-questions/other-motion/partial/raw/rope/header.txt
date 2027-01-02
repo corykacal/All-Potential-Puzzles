@@ -1,0 +1,48 @@
+/-!
+What a rope with thickness and a fixed length adds to a puzzle.
+
+Prepend `Motion.lean`.
+
+A rope can lie in infinitely many shapes. This file asks what a puzzle gains from it.
+
+What is proved:
+
+* `finite_between`. Take a strict mechanism and a looser one that can do at least the same. Let the
+  states of the strict one fall into finitely many cells, such that the looser one can pass between
+  any two states of a cell without a visible change. Then a finite mechanism lies in between. It can
+  do all that the strict one can do, and the looser one can do all that it can do. If the strict
+  steps can be taken back, so can those of the finite one. For a rope in a closed room a little less
+  thickness and a little more room are enough to find such cells. That geometric step is a written
+  proof in `research/motion/thick_rope.md` and is not in Lean.
+* `tolerant_small`. If the looser one does nothing new, the strict one plays like a finite one.
+* `slack_needed`. Without the slack this fails. The example has corridors of every length.
+* `ring_on_rope`. A ring on a rope that is pulled out of a hole plays exactly the finite connected
+  puzzles that can be reversed and have no round tour. The rule that says where the rope fits does
+  not matter for this, and a thick rope that fits once into each place is enough.
+* `ropes_at_most`, `every_rope_counts` and `rope_memory`. In a room with at most d doors at each
+  place a rope through L doors has at most (d + 1)^L states. If all places look different and the
+  rope is thick, nothing with fewer states than the rope has can replace it. In a room with n posts
+  in a row and 3 n + 1 places, a rope through 2 n doors needs at least 2^n states. `same_place` says
+  that 2^n of them show the ring at the same place.
+* `tied_rope`. Tie both ends of a rope and let it pass each of n posts above or below. The 2^n ropes
+  have at most 5 n + 1 grid points each. No play turns one of them into another one, even if the
+  rope may stretch without end and run through itself.
+
+How the proof for the loops works. The rope remembers the way of the ring. The ring can go back only
+by pulling the rope in. If a puzzle had a round tour, each of its positions would have two different
+neighbors on the tour. At most one of them is where the rope came from. So the ring could always go
+on to the other one and the rope would grow for ever, but it has a fixed length.
+
+What was known. Ozawa (Ropelength-Filtered Knot Spaces, 2026, https://arxiv.org/abs/2604.17905)
+studies all thick shapes of one closed knot up to a given length. Corollary 6.22 says that only
+finitely many components stay apart after a little relaxation. Whether the number is finite without
+relaxation is asked there as Question 6.28. Rooms, solid parts, signs and plays are not treated.
+Kim, Bhattacharya and Kumar (Path Planning for a Tethered Mobile Robot,
+https://www.lehigh.edu/~sub216/local-files/tethered_robot_ICRA14_a2c0f.pdf) search a graph whose
+states are a place and the way of the cable. Their cable has no thickness, and they don't say which
+graphs can arise. No earlier source for the exact theorem was found in a short search.
+
+What is not covered. The ring stands on places and goes through doors. The rope is pulled in behind
+it without friction, and it can't fold up in a corridor. In `tied_rope` the rope lies in a plane and
+can't be lifted over a post. Curves in space, bending and the exact thickness are not in Lean.
+-/

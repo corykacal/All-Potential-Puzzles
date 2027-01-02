@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/root/w/check/run/marble_block.py", line 290, in <module>
+    for name, M in MACHINES.items(): print(name, compare(M)[0], flush=True)
+                                                 ~~~~~~~^^^
+  File "/root/w/check/run/marble_block.py", line 230, in compare
+    B = compile_machine(machine); worst = validate(B); least = check_moves(B)
+  File "/root/w/check/run/marble_block.py", line 120, in compile_machine
+    N = (cq[0] - cp[0]) // STEP; assert cp[1:] == cq[1:] and (cq[0] - cp[0]) % STEP == 0 and N >= 1
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

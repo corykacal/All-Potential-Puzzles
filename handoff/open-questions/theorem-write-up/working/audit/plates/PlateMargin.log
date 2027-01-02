@@ -1,0 +1,6 @@
+'PlateMargin.near_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateMargin.tab_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateMargin.Frame.interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateMargin.side_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateMargin.vertical_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateMargin.separated_probes' depends on axioms: [propext, Classical.choice, Quot.sound]

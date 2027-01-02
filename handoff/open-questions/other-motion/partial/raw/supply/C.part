@@ -1,0 +1,104 @@
+
+/-! ### A shelf beside the box -/
+
+section shelf
+
+variable {n : Nat} {A S : Type}
+
+/-- Where the parts are as the box feels it. A part on the shelf has no place in the box. -/
+def felt (s : Fin n → A ⊕ S) : Fin n → Option A := fun i =>
+  match s i with
+  | .inl a => some a
+  | .inr _ => none
+
+/-- A box with `n` parts that may also lie on a shelf outside. `A` are the places in the box and
+`S` are the spots on the shelf. The rules `law` of the box know only who is inside and where. What
+lies on the shelf may be moved about on the shelf at any time. -/
+def shelf (law : (Fin n → Option A) → (Fin n → Option A) → Prop) (look : (Fin n → Option A) → P) :
+    Mech P :=
+  ⟨Fin n → A ⊕ S, fun s t => law (felt s) (felt t) ∨ felt t = felt s, fun s => look (felt s)⟩
+
+/-- The closed box in which every part has one more place, called `none`. -/
+def closed (law : (Fin n → Option A) → (Fin n → Option A) → Prop) (look : (Fin n → Option A) → P) :
+    Mech P := ⟨Fin n → Option A, law, look⟩
+
+/-- **A shelf adds nothing.** A box with finitely many parts that are taken out and put back plays
+like the closed box in which every part has one more place. With `a` places the closed box has
+`(a + 1) ^ n` arrangements. If the moves of the box can be reversed, all moves can. -/
+theorem shelf_adds_nothing [Listed A] (spot : S)
+    (law : (Fin n → Option A) → (Fin n → Option A) → Prop) (look : (Fin n → Option A) → P) :
+    Alike (shelf (S := S) law look) (closed law look) ∧
+    (∃ l : Listed (closed law look).State, @size _ l = (size A + 1) ^ n) ∧
+    (shelf (S := S) law look).Small ∧
+    ((∀ s t, law s t → law t s) → (shelf (S := S) law look).Fair ∧ (closed law look).Fair) := by
+  let put (x : Fin n → Option A) : Fin n → A ⊕ S := fun i =>
+    match x i with
+    | some a => .inl a
+    | none => .inr spot
+  have put_felt : ∀ x, felt (put x) = x := by
+    intro x
+    funext i
+    simp only [felt, put]
+    cases x i <;> rfl
+  have alike : Alike (shelf (S := S) law look) (closed law look) := by
+    refine ⟨fun s x => felt s = x, Match.of_steps ?_ ?_ ?_, fun s => ⟨_, rfl⟩,
+      fun x => ⟨put x, put_felt x⟩⟩
+    · intro s x r
+      rw [← r]; rfl
+    · intro s x s' r h
+      subst r
+      rcases h with h | h
+      · obtain ⟨k, p, o⟩ := Mech.Play.one (M := closed law look) h
+        exact ⟨k, _, p, rfl, fun e => o.elim And.left fun o => absurd e o.2,
+          fun e => o.elim (fun o => absurd o.2 e) And.left⟩
+      · exact ⟨0, _, .stay, h, fun _ => rfl, fun e => absurd (congrArg look h) e⟩
+    · intro s x x' r h
+      subst r
+      have h : (shelf (S := S) law look).step s (put x') := .inl (by rw [put_felt]; exact h)
+      obtain ⟨k, p, o⟩ := Mech.Play.one h
+      have e' : (shelf (S := S) law look).look (put x') = look x' := congrArg look (put_felt x')
+      rw [e'] at o
+      exact ⟨k, _, p, put_felt x', fun e => o.elim And.left fun o => absurd e o.2,
+        fun e => o.elim (fun o => absurd o.2 e) And.left⟩
+  have list : ∃ l : Listed (closed law look).State, @size _ l = (size A + 1) ^ n := by
+    refine ⟨⟨funs (none :: Listed.all.map some) n, fun x => mem_funs fun i => ?_⟩, ?_⟩
+    · cases x i with
+      | none => exact List.mem_cons_self _ _
+      | some a => exact List.mem_cons_of_mem _ (List.mem_map.2 ⟨a, Listed.complete a, rfl⟩)
+    · show (funs _ _).length = _
+      rw [length_funs, List.length_cons, List.length_map]
+      rfl
+  exact ⟨alike, list, ⟨_, ⟨list.choose⟩, alike⟩,
+    fun h => ⟨fun _ _ m => m.imp (h _ _) Eq.symm, fun _ _ => h _ _⟩⟩
+
+/-- **Equal parts are twins.** If the rules and the look stay the same whenever the parts change
+places by `f`, then no play can tell an arrangement from the one with the parts exchanged. So of
+equal parts only the number at each place matters. -/
+theorem equal_parts {I B : Type} (law : (I → B) → (I → B) → Prop) (look : (I → B) → P)
+    (f g : I → I) (gf : ∀ i, f (g i) = i)
+    (same : ∀ s, look (fun i => s (f i)) = look s)
+    (there : ∀ s t, law s t → law (fun i => s (f i)) fun i => t (f i))
+    (back : ∀ s t, law (fun i => s (f i)) (fun i => t (f i)) → law s t) (s : I → B) :
+    Twins ⟨I → B, law, look⟩ s fun i => s (f i) := by
+  refine ⟨fun s t => t = fun i => s (f i), Match.of_steps ?_ ?_ ?_, rfl⟩
+  · intro s t r
+    rw [r]; exact same s
+  · intro s t s' r h
+    subst r
+    obtain ⟨k, p, o⟩ := Mech.Play.one (M := ⟨I → B, law, look⟩) (there _ _ h)
+    have o : (k = 0 ∧ look (fun i => s' (f i)) = look (fun i => s (f i))) ∨
+      (k = 1 ∧ look (fun i => s' (f i)) ≠ look (fun i => s (f i))) := o
+    rw [same, same] at o
+    exact ⟨k, _, p, rfl, fun e => o.elim And.left fun o => absurd e o.2,
+      fun e => o.elim (fun o => absurd o.2 e) And.left⟩
+  · intro s t t' r h
+    subst r
+    have e : t' = fun i => (fun j => t' (g j)) (f i) := by
+      funext i
+      have inj : g (f i) = i := by
+        -- needs `g` to be the inverse on both sides
+        sorry
+      exact (congrArg t' inj).symm
+    sorry
+
+end shelf

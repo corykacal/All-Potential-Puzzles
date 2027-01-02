@@ -1,0 +1,53 @@
+/-!
+One ball in a tilted tray plays every finite puzzle.
+
+Prepend `Motion.lean`.
+
+A flat tray is made of square cells. Some cells are wall and the others are open. One ball lies in
+it. The player tilts the tray to the left, to the right, down or up, and the ball rolls until a
+wall stops it. Nothing else moves. The tray is painted with stripes, and the stripe in which the
+ball rests is the position of the puzzle.
+
+What is proved:
+
+* `one_ball`. For every puzzle with finitely many positions, also with one-way moves, there is such
+  a tray that is the puzzle. It shows every position. From every place where the ball can come to
+  rest, the plays in which the stripe changes exactly k times lead exactly to the positions that
+  the puzzle reaches with k moves. All four tilts are allowed at all times, and useless or silly
+  tilts are covered too. There is no latch and no hidden part.
+* `few_tilts`. With N positions each move takes at most 4 N + 6 tilts, from every resting place of
+  its first position. Nothing that is seen changes before the last of them.
+* `size_of_tray`. The tray has 10 N - 1 by 8 N - 1 cells, and walls around them.
+* `door_iff` and `only_doors`. All puzzles with N positions use the same tray. Only one cell for
+  each ordered pair of positions, its door, differs. The door is open exactly when the puzzle has
+  this move.
+* `tray_small`. The tray does nothing that a finite mechanism can't do.
+* `hand_reverses`. Let the tray lie flat and push the ball by hand from cell to cell, so that it can
+  stop anywhere. Then no tray and no painting gives a puzzle with a one-way move. So the one-way
+  moves come from the rolling.
+
+How the tray works. Each position p has a lane, three cells high, that runs from left to right.
+Each position q has a shaft, a straight corridor from the top of the tray to the bottom. Both ends
+of the shaft belong to q. Where the lane of p crosses the shaft of q, the ball just rolls across.
+But behind an open door the ball stops inside the shaft, because there is a wall on the other side.
+It still rests in the stripe of p. From there both up and down lead to an end of the shaft, and so
+to q. Only left leads back into the lane. This is the one-way move. From both ends of the shaft
+corridors lead back to the start of the lane of q. In the lane the ball can go around forever and
+passes all its doors. Between two doors it has to stop at a fork, where up leads to the door and
+down leads on. So it never has to take a door, and it misses none.
+
+What was known. Fekete, Kramer, Reinhardt, Rieck and Scheffer, Tilt Automata (2026,
+https://arxiv.org/abs/2603.02796), section 4, build flat trays of quadratic size in which one ball
+follows a finite automaton with two letters, with four tilts for each letter. They also treat all
+other rows of tilts that lead from one marked cell to another. An automaton has exactly two arrows
+from each state, and only the marked cells count there. Here each position may have any number of
+moves or none, every resting place counts, and the count is the number of visible changes. A
+targeted search found no earlier source for this form. That is not a proof that none exists.
+
+What is not covered. The ball is a point that fills one cell. It rolls until it is stopped, and the
+next tilt comes only after it rests. Bouncing, friction, diagonal tilts, holes and a ball that is
+stopped half way by a quick hand are not modelled. A place counts as a resting place if the ball
+can roll there from another open cell. The bound on the tilts is not claimed to be the best one for
+every tray.
+-/
+

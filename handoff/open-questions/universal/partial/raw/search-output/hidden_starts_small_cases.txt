@@ -1,0 +1,25 @@
+Second Press: no common plan, fails at press 2
+no delayed failure with three states and two commands
+Cups: every proper subset wins, the whole fiber loses, k=2..7
+history-dependent win without a fiber rule
+3SAT reduction: unsatisfiable, satisfiable [65, 235]
+
+real	0m0.405s
+user	0m0.390s
+sys	0m0.000s
+n=2 inj=False cmds=2: 360 instances, 130 won, 34 won though fiber test fails, 4 individually winnable but no common prescription, direct-reset algorithm compared 0; latest failure (1, ((0, 0), ((None, 0), (0, None)), ([{0}],)))
+n=3 inj=False cmds=2: 38304 instances, 9822 won, 5014 won though fiber test fails, 1391 individually winnable but no common prescription, direct-reset algorithm compared 0; latest failure (1, ((0, 0, 0), ((None, None, 0), (0, 0, None)), ([{0}],)))
+n=3 inj=True cmds=2: 10659 instances, 1659 won, 1158 won though fiber test fails, 514 individually winnable but no common prescription, direct-reset algorithm compared 5049; latest failure (1, ((0, 0, 0), ((None, None, 0), (0, 1, None)), ([{0}],)))
+n=2 inj=True cmds=3: 350 instances, 175 won, 29 won though fiber test fails, 8 individually winnable but no common prescription, direct-reset algorithm compared 175; latest failure (1, ((0, 0), ((None, None), (None, 0), (0, None)), ([{0}],)))
+nondeterministic random sample 20000 won 8688
+
+real	0m14.263s
+user	0m14.231s
+sys	0m0.016s
+machines won/lost and exact-reset comparisons: {'exact': 295, False: 329, True: 71}
+
+real	0m5.161s
+user	0m5.155s
+sys	0m0.004s
+
+[exited with code 0]

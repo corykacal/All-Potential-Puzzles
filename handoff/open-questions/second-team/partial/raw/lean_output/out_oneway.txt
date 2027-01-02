@@ -1,0 +1,12 @@
+'OneWayCost.trap_lost' does not depend on any axioms
+'OneWayCost.history_lift' depends on axioms: [propext, Quot.sound]
+'OneWayCost.history_same' depends on axioms: [propext, Quot.sound]
+'OneWayCost.pruned_same' depends on axioms: [propext, Quot.sound]
+'OneWayCost.sat_same' depends on axioms: [propext, Quot.sound]
+'OneWayCost.layered_wrong' does not depend on any axioms
+'OneWayCost.faithful_needs_history' depends on axioms: [propext, Quot.sound]
+'OneWayCost.history_faithful' depends on axioms: [propext]
+'OneWayCost.pruned_not_faithful' depends on axioms: [propext]
+'OneWayCost.spread_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneWayCost.ratchet3_lift' does not depend on any axioms
+'OneWayCost.falls_bounded' depends on axioms: [propext, Quot.sound]

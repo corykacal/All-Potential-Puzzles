@@ -1,0 +1,2121 @@
+===== COMMAND
+cd /root/app && python3 -B lab/find.py --new "A number of travel meters linear in the dimension realizes every finite simplicial complex as the solution space of a point in a solid housing" | head -40; ls handoff/open-questions | head; mkdir -p /root/work/meters
+cat > /root/work/meters/meter_count.md <<'EOF'
+> The [index](../../index/theorems.md) gives the current status of each statement.
+
+**Status: written. Complete proof, no second reading. The finite part is in Lean ([MeterCount](../../proofs/MeterCount.lean)) and tested by [a program](../../lab/meter_count.py).**
+
+# 2n + 5 travel meters are enough in dimension n
+
+A point moves in a closed solid in three-space from a fixed start to a fixed finish. Each meter adds up how far one linear projection of the point travels, forward and back, and each meter has a cap. **For every finite simplicial complex K of dimension n there is such a solid with 2n + 5 capped meters whose space of affordable plays is homotopy equivalent to K.** Every cap can move on its own inside an open interval without changing the answer.
+
+The earlier count was 2(n + 1)(n − 1) + 5 from [full flags](universal_layers.md), which is quadratic. In dimension two the count falls from eleven to nine, in dimension three from 21 to 11. The [lower bound](travel_meters.md) is at least (n − 7)/2 meters, so the true number grows linearly.
+
+## Why the old count was quadratic, and the idea
+
+The old design lets the player pick a chain of faces and compares every pair of ranks. That needs about 2h rows for each of h − 1 lower ranks, with h = n + 1.
+
+Here the faces are never compared with each other. Each is compared with a common witness, a position p(v) in [0, h] for each vertex v of K. Level k reads from the witness the set {v : p(v) ≥ k}. The player may claim "at level k the set is F" for a nonempty face F. Two rows check a claim, since a set is determined by its binary code and an equality of codes is two inequalities. There are h levels, so 2h rows. One more row asks for at least one claim. Two meters keep the motion in order. The total is 2h + 1 + 2 = 2n + 5.
+
+A level is unreadable while some p(v) lies strictly between k − 1 and k. A point of K has at most h positive coordinates and one of them can be held at h, so at most h − 1 levels are unreadable at once. This is why h levels are enough.
+
+## Part 1. A system of 2n + 3 inequalities with solution set K
+
+Let K be nonempty with vertices 0, …, N − 1. Write code(F) = Σ_{v∈F} 2^v and W = 2^N − 1. A *label* is a pair (k, F) with 1 ≤ k ≤ h and F a nonempty face. Let L be the number of labels. For each level define two functions of a real number p.
+
+* up_k is 0 for p ≤ k − 1, rises linearly to 1 on [k − 1, k − 2/3] and stays 1.
+* down_k is 1 for p ≤ k − 1/3, falls linearly to 0 on [k − 1/3, k] and stays 0.
+
+At every p at least one of them is 1. The variables are p(v) ∈ [0, h] for each vertex and y(k, F) ∈ [0, 1] for each label. The conditions are, for every level k,
+
+* (vote) Σ_{labels} down_1(y) ≤ L − 1 + e,
+* (k+) Σ_v 2^v up_k(p(v)) + Σ_F up_1(y(k, F)) (W − code F) ≤ W + e,
+* (k−) Σ_v 2^v down_k(p(v)) + Σ_F up_1(y(k, F)) code F ≤ W + e.
+
+The allowance e may be a different number in [0, 1/4) in each condition. Let Z be the set of solutions.
+
+**Theorem 1.** Z is homotopy equivalent to K.
+
+**Claims are exact.** For a label let C(k, F) be the set of p with Σ_{v∉F} 2^v up_k(p(v)) ≤ e and Σ_{v∈F} 2^v down_k(p(v)) ≤ e, with the e of (k+) and (k−). In C(k, F) each v outside F has p(v) ≤ k − 1 + 1/12 and each v in F has p(v) ≥ k − 1/12.
+
+*Lemma 1.* Suppose y(k, F) ≥ 1/3. Then a solution has p ∈ C(k, F). Conversely, if p ∈ C(k, F), and F is the only label of level k with y > 0, then (k+) and (k−) hold. They also hold when no label of level k has y > 0.
+
+*Proof.* If y(k, F) ≥ 1/3 then up_1(y) = 1. So Σ 2^v up_k ≤ code F + e and Σ 2^v down_k ≤ W − code F + e. Let G be the set of v with down_k(p(v)) < 1. There up_k = 1. So code G ≤ code F + e, and W − code G ≤ W − code F + e. The codes are integers and e < 1, so they agree and G = F. Subtract the full terms from both sums. For the converse, in (k+) the members of F pay at most code F, the others at most e and the claim at most W − code F. The same count works for (k−). Without claims both sums are at most W. ∎
+
+**Which labels can hold together.** Call a nonempty set of labels *descending* if its levels are distinct and k < k' implies F ⊇ F'.
+
+*Lemma 2.* For a set σ of labels the intersection C(σ) of its C(k, F) is nonempty exactly when σ is descending, and then it is contractible.
+
+*Proof.* A point p of C(k, F) determines F, as the v with p(v) ≥ k − 1/12. For k < k' every v in F' has p(v) ≥ k' − 1/12 > k − 1 + 1/12, so it lies in F. Conversely let the levels be k_1 < … < k_s. Put k_0 = 0, F_0 = all vertices and F_{s+1} = ∅. Let B(σ) be the box where p(v) ∈ [k_j, k_{j+1} − 1] for v ∈ F_j ∖ F_{j+1}, with upper end h when j = s. It is nonempty and lies in C(σ). Move each p(v) in a straight line to the nearest point of its interval. Raising p(v) to k_j lowers the functions down_k with k = k_1, …, k_j, which are those checked for v ∈ F_1, …, F_j, and up_k stays 0 for k = k_{j+1}, …. Lowering p(v) to k_{j+1} − 1 lowers up_k for those later levels and keeps the earlier down_k at 0. So the motion stays in C(σ) and ends in a convex box. ∎
+
+Let Δ be the simplicial complex whose simplices are the descending sets.
+
+*Lemma 3.* Z is homotopy equivalent to Δ.
+
+*Proof.* Let Z_0 be the set of pairs (p, w) with w a point of Δ in barycentric coordinates and p ∈ C(supp w). Its projection to Δ is a homotopy equivalence, because Z_0 is glued from the products C(σ) × σ and every C(σ) is contractible (Hatcher, Section 4.G). It remains to compare Z and Z_0. Put g = 1 − down_1, which is positive exactly for y > 2/3.
+
+From Z to Z_0 send (p, y) to (p, g(y)/Σ g(y)). The vote gives Σ g ≥ 1 − e > 0. A label with g > 0 has y > 2/3, so it holds at p by Lemma 1, and the support is descending.
+
+From Z_0 to Z send (p, w) to (p, y'') with y'' = min(1, L w). Some w is at least 1/L, so some y'' is 1 and the vote holds. Labels with y'' > 0 hold at p, so at most one per level occurs and Lemma 1 gives the other rows.
+
+Starting in Z, go from y to max(y, y'') and then down to y'', linearly. In the first step only labels with y > 2/3 change, so up_1 stays 1 and g grows. In the second step all terms up_1 fall, and a label with y'' = 1 stays at 1. So all conditions hold throughout. Starting in Z_0, the new weights have their support in supp w, and linear interpolation stays in Z_0. ∎
+
+*Lemma 4.* Δ is homotopy equivalent to K.
+
+*Proof.* Let A be the set of p ∈ [0, h]^N whose positive coordinates form a face of K and whose largest coordinate is h. Dividing by the sum of the coordinates is a homeomorphism from A to K. Let A(k, F) be the part of A where p(v) ≥ k on F and p(v) ≤ k − 1 off F. These sets cover A. Indeed p has at most h positive coordinates, one of them h. The others number at most h − 1, so one of the h open intervals (k − 1, k) contains no coordinate. Then F = {v : p(v) ≥ k} is nonempty and lies in a face.
+
+An intersection of these sets over σ is empty unless σ is descending, as before. If σ is descending it is contractible. First shrink the coordinates outside F_1 to zero. They are at most h − 1, so the maximum is untouched, and the support only shrinks. What remains is a product of intervals and of {q ∈ [k_s, h]^{F_s} : max q = h}. The last factor contracts to (h, …, h) along straight lines. By the nerve theorem A is equivalent to Δ. ∎
+
+This proves Theorem 1. With fewer than h levels the cover in Lemma 4 misses points of A.
+
+## Part 2. The solid
+
+Each variable becomes a *stage*. A vertex stage has the interval J = [0, h] and pays 2^v up_k/2^N on row k+ and 2^v down_k/2^N on row k−. A claim stage has J = [0, 1] and pays down_1 on the vote, up_1 (W − code F)/2^N on k+ and up_1 code F/2^N on k−. All other charges are 0, so all charges lie in [0, 1]. Let b_j be the right sides, divided by 2^N except for the vote.
+
+Order the rows as vote, 1−, …, h−, 1+, …, h+. In a claim stage the vote charge never increases with y and all later charges never decrease. In a vertex stage the charges up to h− never increase with p and the later ones never decrease. So **in each stage the rows that prefer a large value come before the rows that prefer a small one.** This order lets one meter protect the value.
+
+**Shape.** A stage is a stack of pieces of height two: an entrance, a run of *slots*, an exit. The run is: the vote slot, a blank slot, the slots of 1−, …, h−, a second blank slot, the slots of 1+, …, h+. Blank slots charge nothing. There are q = 2h + 3 slots, and the l-th has slope s_l = 3l. The entrance has slope 1 and the exit slope S = 3q + 3. Stack all stages, M in number, in height z from 0 to H = 2M(q + 2). Let B(z) be the continuous function with B(0) = 0 and these slopes, and write y' = y − B(z).
+
+Give stage i the range x ∈ o_i + J, called its *strip*, with gaps at least one between consecutive ranges, increasing in i. Let x run over [0, X] in all, with room at both ends. At distance t from the bottom of a piece put d = min(t, 2 − t) and allow
+
+* entrance: 0 ≤ x ≤ X and κ − 1 ≤ y' ≤ κ with κ = 1 − t/2,
+* slot with charge c: x ∈ o_i + J and max(−1, c(x − o_i) − 2(1 − d)) ≤ y' ≤ 2d,
+* exit: as the entrance with κ = t/2, and with κ = 0 throughout the last exit.
+
+At a shared height both descriptions are allowed. They agree in y' there. This is a compact polyhedron with connected interior. The y' range always has length at least one. The start is (0, 0, 0) and the finish (X, B(H), H).
+
+**Meters.** x, z, and y − s_l z for the 2h + 1 slots that are not blank. For row j in slot l put C_j = 2M(S − 1 + Σ_m |s_m − s_l|). The caps are
+
+ V_x ≤ X + 2ξ, V_z ≤ H + 2ζ, V_j ≤ C_j + 2b_j, with 0 ≤ ξ ≤ 1/12 and 0 ≤ ζ < 1.
+
+**Theorem 2.** The space of all continuous timed plays within these caps, with waiting, contact and reversal allowed, is homotopy equivalent to Z and therefore to K.
+
+*Canonical plays.* For a solution u = (u_i) of Part 1 let z rise at constant speed, hold x = o_i + u_i through the strip of stage i, move x linearly between strips, and put y' = d · c(u_i) in slots and y' = 0 elsewhere. This is legal, because d c − c + 2(1 − d) = (1 − d)(2 − c) ≥ 0. The functional y − s_l z falls before slot l, rises by c and falls by c inside it, and rises after it, since other slopes differ from s_l by at least three. So V_j = C_j + 2 Σ_i c_j(u_i), which is within the cap. Call this play S(u).
+
+*Reading a value.* Let R(t) be the largest height up to time t. Downward travel in z is at most ζ, so z ≥ R − ζ. In stage i use the blank slot that separates its two kinds of rows, the first one for claims and the second for vertices. Say it starts at height m. Let t_i be the mean time, weighted by a fixed bump function of R supported in (m + 1, m + 2). It depends continuously on the play, and R(t_i) lies in (m + 1, m + 2). So z(t_i) is in the blank slot and x(t_i) − o_i ∈ J. Before t_i the height is below m + 2 and after t_i it is above m. So **no later row is met before t_i and no earlier row after t_i.**
+
+Downward travel in x is at most ξ. So the value p = x(t_i) − o_i and the value p' at a visit to another slot of the stage satisfy p' ≤ p + ξ before t_i and p' ≥ p − ξ after. To absorb ξ use the map η of J to itself given on each [k − 1, k] by
+
+* η(p) = max(k − 1, p − ξ) for p ≤ k − 2/3 + ξ,
+* η(p) = min(k, p + ξ) for p ≥ k − 1/3 − ξ, and linear between.
+
+It is continuous and nondecreasing. It satisfies up_k(η(p)) ≤ up_k(p − ξ) and down_k(η(p)) ≤ down_k(p + ξ) for every k. Put E(γ)_i = η(x(t_i) − o_i).
+
+*E(γ) is a solution.* Take the first visits to the bottom of each stage, to the bottom, middle and top of slot l in each stage, and to the finish. First visits are ordered by height. Alternate signs in the differences of y − s_l z. Stage bottoms have y' ≥ 0 and positive sign, slot bottoms and tops have y' ≤ 0 and negative sign, and slot middles have y' ≥ c(x − o_i) and positive sign. So V_j ≥ C_j + 2 Σ_i c_j(p'_i), where p'_i is the value at the middle. By the choice of η this is at least C_j + 2 Σ_i c_j(u_i) for u = E(γ).
+
+*E S is homotopic to the identity.* E(S(u)) = η(u). On the segment from u to η(u) every charge is at most its value at u, since each charge is monotone and is no larger at η(u). So the segment stays in Z.
+
+*S E is homotopic to the identity.* Let γ be a play and u = E(γ). Each step is continuous in γ and stays within the caps.
+
+1. Let x̂(z) be the function that equals o_i + u_i from the bottom of the slots of stage i to one unit above their top, is linear between, and goes from 0 to X. Move x(t) linearly to x̂(R(t)). Both ends cost at most the cap in x and variation is convex. While z is in strip i, R exceeds z by less than one, so the target is o_i + u_i. In a slot before t_i the charge at any value between p' and u_i is at most the charge at p', again by monotonicity and the choice of η. The same holds after t_i. So the lower bound on y' only relaxes. No other meter sees x.
+2. Now x depends on R alone. Write the remaining bounds as lower(z) ≤ y ≤ upper(z), with u fixed. Both are continuous and nondecreasing in z, because slot slopes are at least three and the added terms have slope at most two. For 0 ≤ a ≤ 1 replace y and z at time t by their maxima over [t − a, t]. The bounds survive, by taking maxima. The height stays between z(t) and R(t), so x still fits. The [sliding maximum lemma](../spaces/stable_diagrams.md#a-sliding-maximum-lemma) says that no V_j and not V_z increases. It applies since y and z are largest at the finish. At a = 1 the height is nondecreasing.
+3. Move y' linearly to its canonical value at the present height. Sections in y are intervals, V_j is convex, and its final value C_j + 2 Σ c_j(u_i) is within the cap.
+4. Change the clock linearly to constant speed in z. This gives S(u).
+
+So S and E are inverse up to homotopy. ∎
+
+The number of meters is 2 + (2h + 1) = 2n + 5. The number of convex pieces is polynomial in the number of faces of K. The numbers in the charges have about N binary digits, so caps on the code rows need relative precision about 2^{−N}.
+
+## What is checked by machine
+
+MeterCount.lean states the integer form, with charges in units of 1/T. It proves that a claim passes both rows exactly when it is true up to the allowance, that true claims are descending, that every descending set has a common witness, that every point of K in normal form has a readable level with a nonempty face, and the count 2n + 5 against the old one. Homotopy and continuous plays are not in Lean.
+
+The program builds the system for small complexes, tests the rows against all claims in exact arithmetic, compares the homology of Δ and K, builds the solid and measures canonical and perturbed plays.
+
+## What remains
+
+1. **The factor two.** With D = 3 the proved lower bound is (n − 7)/2, and an argument in the [second reading](travel_meters_review.md) would give n − 2. An equality test costs two rows per level here. It is open whether n plus a constant is enough.
+2. **Precision.** Codes of N bits force fine tolerances. The older designs in dimension two have thirteen or fifteen meters with quadratic or linear denominators.
+3. **Filtrations.** The older designs also realize prescribed filtrations with one extra meter per grade. That has not been carried over.
+
+## Prior work
+
+The plan follows a pattern known from superpositions of functions of one variable, where a family of 2n + 1 partitions is read through sums of one-variable functions (Kolmogorov, Ostrand). Searches for a linear bound on the number of additive tests, or of capped total variations, that realize every n-dimensional homotopy type found no earlier result.
+EOF
+R=/mnt/project-files/handoff/open-questions/universal
+cp /root/work/meters/meter_count.md $R/research/universal/meter_count.md
+cat > $R/filing/meters.md <<'EOF'
+State: first version. Written proof complete in research/universal/meter_count.md. Lean file and checker still to come.
+
+### linear_meters (for index/theorems.md)
+- status: written
+- where: research/universal/meter_count.md
+- says: For every finite complex of dimension n there is a solid and 2n+5 capped linear travel meters whose affordable plays of one point form a space of the same homotopy type, for an open set of caps.
+- for: C M
+EOF
+sleep 10; wc $R/research/universal/meter_count.md $R/filing/meters.md
+===== PRINTED
+== Proved here
+index/theorems.md:706  no_fixed_meters  (theorem reviewed [C limit], 105 tokens)
+  A closed hyperbolic n-manifold is the solution space of a point in a housing with m capped travel meters only if m is at least (n-7)/2. So no fixed number of meters reaches every finite homotopy type.
+index/theorems.md:714  minimum_travel  (theorem draft [C], 72 tokens)
+  With every meter at its exact minimum the solution space has only aspherical components with poly-free groups. Near the minimum higher homotopy dies. Four meters with three at the minimum already give every sphere.
+index/theorems.md:188  two_readings  (theorem reviewed [A-], 85 tokens)
+  Every finite connected complex of any dimension has two piecewise linear readings whose joint variation gives the exact edge distance between vertices. Two is the least number in general.
+== Checked by Lean
+proofs/ScalarMeter.lean:1  ScalarMeter header  (lean, 652 tokens)
+  prelude import Init /-! One travel meter cannot report the distances of a filled square. This is the finite form of Theorem 3 in research/universal/one_machine.md. A machine has a region of poses. A meter shows one number for every pose, like the height of a ...
+proofs/PeakBudget.lean:1  PeakBudget header  (lean, 113 tokens)
+  /-! Peak meters from research/universal/loose_path.md. Time may be any linear order. There is no bound on the number of pauses, reversals or excursions. A finite witness alternates high samples with intervening low samples. The hypotheses below isolate metric ...
+proofs/LoopsKept.lean:51  LoopsKept header  (lean, 761 tokens)
+  ... So some part needs a second direction. We know of no earlier proof of `every_puzzle_keeps_loops`. Which loops occur. This paragraph is not proved in Lean. Let K be a finite simplicial complex. Take one piece for each corner of K, and call a position legal ...
+== Claims in the catalog
+research/families.csv:467  projection_surface  (claim proof, 154 tokens)
+  one contractible surface realizes every complex on a fixed vertex set by changing only limits. Limit: number of meters can grow and axial caps are exact
+research/families.csv:428  stable_diagrams  (claim proof, 166 tokens)
+  all limits tolerate independent perturbations and a longest chain removes redundant fixed rows. Limit: monotone settings for inclusion maps and exact geometry
+research/families.csv:444  two_meter_sphere  (claim proof, 152 tokens)
+  all spheres occur over an open region of travel limits and a weighted version realizes threshold complexes. Limit: exact stepped geometry and no height charge
+== Published results
+index/known.md:727  concurrent_programs  (known [C], 115 tokens)
+  Every finite simplicial complex is up to homotopy a component of the execution space of such a program, with a number of processes that grows with the complex.
+index/known.md:734  trace_models  (known [C], 88 tokens)
+  Gives finite models of trace spaces with a dimension bound from the number of processes and locks.
+index/known.md:922  small_complex_of_a_set  (known [M], 120 tokens)
+  From a description by closed tests one can build a simplicial complex that agrees with the set up to dimension l. For fixed l its size is singly exponential in the number of variables (Theorems 1 and 1').
+== Routes that failed
+index/dead_ends.md:68  fixed_meter_count  (dead end [C], 72 tokens)
+  Show that a constant number of capped travel meters reaches every finite homotopy type. Closed hyperbolic manifolds of growing dimension need ever more meters.
+index/dead_ends.md:138  every_polyhedron_by_contacts  (dead end [A], 142 tokens)
+  Cut out an arbitrary compact polyhedron in pose space by finitely many contacts and get all complexes of dimension three at once from their embedding in six-space. On the screws q = omega every station reads an invertible linear map, so the centre of a small ...
+index/dead_ends.md:61  one_meter_exact  (dead end [A-], 59 tokens)
+  Read exact prices from one scalar travel meter. A filled square already breaks the four-point inequality.
+== Open questions
+research/open_questions.md:22  How many travel meters a dimension needs  (open [C], 102 tokens)
+  ... [How many travel meters a dimension needs](universal/travel_meters.md) | No fixed number of meters serves every finite complex. Complexes of dimension n need at least about (n − 7)/2 meters, and 2(n + 1)(n − 1) + 5 are enough. | (C) Close the gap between ...
+research/open_questions.md:126  One travel reading for mergers  (open [C cost], 123 tokens)
+  | [One travel reading for mergers](spaces/single_meter.md) | [Two meters](spaces/twin_bound.md) suffice for all finite graph filtrations. With one vertical meter and at most one hole per critical section component, a finite collection of solution components ...
+Traceback (most recent call last):
+  File "/root/app/lab/find.py", line 543, in <module>
+    main()
+    ~~~~^^
+  File "/root/app/lab/find.py", line 532, in main
+    return run_new(db, text, args)
+  File "/root/app/lab/find.py", line 397, in run_new
+    show(h, words)
+    ~~~~^^^^^^^^^^
+  File "/root/app/lab/find.py", line 372, in show
+    print(f"{h['path']}:{h['first']}  {name}  ({tag}, {h['size']} tokens)\n  {snippet(h, words)}")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+README.md
+departure-travel
+fewest-parts
+finite
+other-motion
+parts-to-map
+turning-clearance
+turning-theorem
+universal
+  130  3098 15863 /mnt/project-files/handoff/open-questions/universal/research/universal/meter_count.md
+    7    68   438 /mnt/project-files/handoff/open-questions/universal/filing/meters.md
+  137  3166 16301 total
+
+===== COMMAND
+cd /root/app && sed -n 1,60p proofs/ScalarMeter.lean; tail -20 proofs/ScalarMeter.lean; cat $(which lean4); ls handoff/open-questions/universal handoff/open-questions/departure-travel | head -60; grep -rl "travel_meters\|no_fixed_meters" handoff | head
+===== PRINTED
+prelude
+import Init
+
+/-!
+One travel meter cannot report the distances of a filled square.
+This is the finite form of Theorem 3 in research/universal/one_machine.md.
+
+A machine has a region of poses. A meter shows one number for every pose,
+like the height of a float. The travel of a motion is the total up and down
+movement of that number. D x y is the least travel of any motion from x
+to y. We say that the region has no hole if every closed motion can be
+shrunk to a point and any two poses are joined by a motion.
+
+What is proved.
+1. If the region has no hole, then for any four poses x, y, z and w
+   D x z + D y w <= max (D x y + D z w) (D y z + D x w).
+   See `four_point`.
+2. Take two commands that commute, each used at most once. Their four
+   states are the corners of a square. The word distance is 1 along each
+   side and 2 along each diagonal. If the region has no hole, no single
+   meter reports these distances. Changing the scale does not help, and
+   neither does rounding.
+   See `diagonal_le_side`, `square_no_meter` and `square_no_scale`.
+3. The same holds for the corners of a filled polygon with four or more
+   sides. See `polygon_no_scale`, `polygon_no_readout`, `polygon_no_meter`
+   and `filled_polygon_no_meter`.
+4. Two meters are enough for the filled square if their travels are added.
+   See `one_meter_fails` and `two_meters`.
+5. The result can fail when the region has a hole. Around a hole one meter
+   can report every distance of a polygon, doubled.
+   See `hole_breaks_four_point`, `square_with_hole` and `hole_meter`.
+
+Why it is true. Put two poses on one shelf if a motion with no travel joins
+them. A filled triangle meets at most two shelves. So if the region has no
+hole, all motions between two poses leave the same trail of shelves, once
+steps forth and back are removed. See `run_unique`. It helps to picture the
+shelves as a tree. Lean does not state that they form a tree. It proves the
+inequality directly from the trails.
+
+What is not covered.
+Lean sees the region as vertices, edges and filled triangles. A motion is a
+walk along edges. A reading is an integer that changes by at most one along
+each edge. Outside Lean, any rational piecewise linear reading on a finite
+rational complex gets this form after cutting along level sets and
+rescaling. That step is not checked here.
+Lean does not check that the region of a real machine has no hole. That has
+to be shown for each machine.
+The theorem is about the total travel of one reading. It does not exclude a
+single number of another kind, such as a count of events.
+-/
+
+namespace ScalarMeter
+
+universe u
+
+/-- A triangulated region. The vertices are poses. `Adj a b` says that an
+edge joins a and b. `Tri a b c` says that the triangle a b c is filled. -/
+structure Region (V : Type u) where
+  Adj : V → V → Prop
+  Tri : V → V → V → Prop
+
+end ScalarMeter
+
+#print axioms ScalarMeter.four_point_layered
+#print axioms ScalarMeter.four_point
+#print axioms ScalarMeter.diagonal_le_side
+#print axioms ScalarMeter.square_no_meter
+#print axioms ScalarMeter.square_no_scale
+#print axioms ScalarMeter.polygon_no_scale
+#print axioms ScalarMeter.polygon_no_readout
+#print axioms ScalarMeter.polygon_no_meter
+#print axioms ScalarMeter.cone_simply_connected
+#print axioms ScalarMeter.filled_polygon_no_meter
+#print axioms ScalarMeter.one_meter_fails
+#print axioms ScalarMeter.two_meters
+#print axioms ScalarMeter.two_meters_together
+#print axioms ScalarMeter.hole_meter
+#print axioms ScalarMeter.square_with_hole
+#print axioms ScalarMeter.hole_breaks_four_point
+#print axioms ScalarMeter.ring_not_simply_connected
+#!/bin/bash
+# lean4 FILE.lean [lean options]  - runs Lean 4.12.0 on one file, at most 3 at once on this machine, 5 GB, 9 minutes
+export LEAN_PATH=/root/olean:${LEAN_PATH:-}
+i=0
+while :; do for s in 1 2 3; do exec 9>/tmp/lean.slot.$s; if flock -n 9; then
+ nice -n 5 timeout ${LEAN_TIMEOUT:-540} /root/lean-4.12.0-linux/bin/lean -j1 -M 5000 "$@"; r=$?; [ $r = 124 ] && echo "TIMEOUT"; echo "lean exit $r"; exit $r; fi; done; sleep 1; done
+handoff/open-questions/departure-travel:
+filing
+lab
+proofs
+research
+
+handoff/open-questions/universal:
+filing
+lab
+proofs
+research
+handoff/overlooked/cites2/changes.patch
+
+===== COMMAND
+mkdir -p /root/work/meters && cat > /root/work/meters/MeterCount.lean <<'EOF'
+prelude
+import Init
+
+/-!
+2n + 5 travel meters are enough for complexes of dimension n.
+This is the finite part of research/universal/meter_count.md.
+
+A witness gives every vertex v of a complex a height p v between 0 and h
+levels. One level is 3 R units long. Level k reads the set of vertices
+whose height is at least k levels. It can be read if no height lies
+strictly between level k - 1 and level k. The player may claim "at level
+k the set is F" for a face F. Two rows of additive charges check all
+claims of one level, and one more row asks for at least one claim.
+Charges are counted in units of 1/R. Every row may have an allowance e
+with e < R on top of its exact cap.
+
+What is proved.
+1. A claim made in full passes its two rows only if it is true up to the
+   allowance: `claim_exact`. True claims pass: `claims_pass`. Without
+   allowance a true claim is exactly the reading: `holds_zero`.
+2. The rows force at least one true claim: `some_claim_holds`.
+3. Claims that are true of one witness are descending, which means that
+   higher levels carry smaller faces and equal levels equal faces:
+   `holds_descending`. Every descending choice of claims has a witness
+   and solves the whole system: `descending_solves`. Both directions
+   together: `solvable_iff_descending`.
+4. A witness with at most h positive heights, one of them at the top, has
+   a level that can be read, and that reading is nonempty and lies inside
+   the support: `readable_level`. So h levels are enough for faces with at
+   most h vertices. With h - 1 levels the reading can fail:
+   `fewer_levels_fail`.
+5. Heights can be corrected by a small amount so that no charge grows when
+   an earlier row saw a slightly larger height or a later row a slightly
+   smaller one: `settle_up` and `settle_down`.
+6. The count is 2 n + 5, and it is below 2 (n + 1) (n - 1) + 5 from n = 2
+   on: `meters_linear` and `fewer_meters`.
+7. The boundary of a triangle is worked out as an example.
+
+What is not covered. Lean does not speak about homotopy, about continuous
+motions or about the solid. Those arguments are in the note.
+-/
+
+namespace MeterCount
+
+/-- The sum of f 0, ..., f (n - 1). -/
+def sum : Nat → (Nat → Nat) → Nat
+  | 0, _ => 0
+  | n + 1, f => sum n f + f n
+
+theorem sum_le {f g : Nat → Nat} : ∀ n, (∀ v, v < n → f v ≤ g v) → sum n f ≤ sum n g
+  | 0, _ => Nat.le_refl _
+  | n + 1, h => Nat.add_le_add (sum_le n fun v hv => h v (Nat.lt_succ_of_lt hv)) (h n (Nat.lt_succ_self n))
+
+theorem sum_add (f g : Nat → Nat) : ∀ n, sum n (fun v => f v + g v) = sum n f + sum n g
+  | 0 => rfl
+  | n + 1 => by simp only [sum, sum_add f g n]; omega
+
+theorem sum_mul (r : Nat) (f : Nat → Nat) : ∀ n, sum n (fun v => r * f v) = r * sum n f
+  | 0 => rfl
+  | n + 1 => by simp only [sum, sum_mul r f n, Nat.mul_add]
+
+theorem sum_congr {f g : Nat → Nat} : ∀ n, (∀ v, v < n → f v = g v) → sum n f = sum n g
+  | 0, _ => rfl
+  | n + 1, h => by
+    simp only [sum, sum_congr n fun v hv => h v (Nat.lt_succ_of_lt hv), h n (Nat.lt_succ_self n)]
+
+theorem sum_zero : ∀ n, sum n (fun _ => 0) = 0
+  | 0 => rfl
+  | n + 1 => by simp only [sum, sum_zero n]
+
+theorem le_sum {f : Nat → Nat} : ∀ n v, v < n → f v ≤ sum n f
+  | 0, v, h => absurd h (Nat.not_lt_zero v)
+  | n + 1, v, h => by
+    by_cases hv : v = n
+    · subst hv; exact Nat.le_add_left _ _
+    · have := le_sum (f := f) n v (by omega)
+      simp only [sum]; omega
+
+/-- A sum with one term that can be nonzero. -/
+theorem sum_single {f : Nat → Nat} : ∀ n i, i < n → (∀ j, j < n → j ≠ i → f j = 0) → sum n f = f i
+  | 0, i, h, _ => absurd h (Nat.not_lt_zero i)
+  | n + 1, i, h, hz => by
+    by_cases hi : i = n
+    · subst hi
+      have : sum i f = 0 := by
+        rw [sum_congr (g := fun _ => 0) i fun v hv => hz v (by omega) (by omega)]
+        exact sum_zero i
+      simp only [sum, this]; omega
+    · have h1 := sum_single (f := f) n i (by omega) fun j hj hne => hz j (by omega) hne
+      have h2 := hz n (by omega) (by omega)
+      simp only [sum, h1, h2]; omega
+
+/-- The binary code of a set of vertices below n. -/
+def code (n : Nat) (F : Nat → Bool) : Nat := sum n fun v => if F v then 2 ^ v else 0
+
+/-- The code of the set of all vertices below n. -/
+def top (n : Nat) : Nat := sum n fun v => 2 ^ v
+
+theorem top_lt : ∀ n, top n < 2 ^ n
+  | 0 => by decide
+  | n + 1 => by
+    have := top_lt n
+    have h2 : 2 ^ (n + 1) = 2 ^ n * 2 := rfl
+    simp only [top, sum] at *; omega
+
+theorem code_le_top (n : Nat) (F : Nat → Bool) : code n F ≤ top n := by
+  apply sum_le; intro v _; show (if F v then 2 ^ v else 0) ≤ 2 ^ v
+  cases F v <;> simp
+
+/-- Equal codes mean equal sets. -/
+theorem code_inj {F G : Nat → Bool} : ∀ n, code n F = code n G → ∀ v, v < n → F v = G v
+  | 0, _, v, hv => absurd hv (Nat.not_lt_zero v)
+  | n + 1, h, v, hv => by
+    have hF := Nat.lt_of_le_of_lt (code_le_top n F) (top_lt n)
+    have hG := Nat.lt_of_le_of_lt (code_le_top n G) (top_lt n)
+    have h' : code n F + (if F n then 2 ^ n else 0) = code n G + (if G n then 2 ^ n else 0) := h
+    have hn : F n = G n := by
+      cases hf : F n <;> cases hg : G n <;> simp [hf, hg] at h' <;> first | rfl | omega
+    have hr : code n F = code n G := by
+      rw [hn] at h'; exact Nat.add_right_cancel h'
+    by_cases e : v = n
+    · subst e; exact hn
+    · exact code_inj n hr v (by omega)
+
+/-- Code of a set plus code of its complement. -/
+theorem code_compl (n : Nat) (F : Nat → Bool) : code n F + code n (fun v => !F v) = top n := by
+  unfold code top
+  rw [← sum_add]
+  apply sum_congr; intro v _
+  cases F v <;> simp
+
+/-! ## The charges -/
+
+/-- Charge on the row k+. It rises from 0 to R just above level k - 1. -/
+def up (R k q : Nat) : Nat := min R (q - 3 * R * (k - 1))
+
+/-- Charge on the row k-. It falls from R to 0 just below level k. -/
+def down (R k q : Nat) : Nat := min R (3 * R * k - q)
+
+theorem level_step {R k : Nat} (hk : 1 ≤ k) : 3 * R * k = 3 * R * (k - 1) + 3 * R := by
+  have h : k = (k - 1) + 1 := by omega
+  rw [h, Nat.mul_add, Nat.mul_one, Nat.add_sub_cancel]
+
+/-- At every height one of the two charges is full. -/
+theorem up_or_down (R k q : Nat) (hk : 1 ≤ k) : up R k q = R ∨ down R k q = R := by
+  have := level_step (R := R) hk
+  unfold up down; omega
+
+theorem up_mono {R k q r : Nat} (h : q ≤ r) : up R k q ≤ up R k r := by unfold up; omega
+theorem down_anti {R k q r : Nat} (h : q ≤ r) : down R k r ≤ down R k q := by unfold down; omega
+
+/-- The complex, as a list of m faces on n vertices, with h levels. -/
+structure Design where
+  n : Nat
+  m : Nat
+  h : Nat
+  face : Nat → Nat → Bool
+  R : Nat
+  e : Nat
+
+variable (D : Design)
+
+/-- Row k+. Heights are p, and y k i is how far the claim "at level k the
+set is face i" is made, from 0 to 3 R. -/
+def RowPlus (p : Nat → Nat) (y : Nat → Nat → Nat) (k : Nat) : Prop :=
+  sum D.n (fun v => 2 ^ v * up D.R k (p v)) +
+    sum D.m (fun i => up D.R 1 (y k i) * (top D.n - code D.n (D.face i))) ≤ D.R * top D.n + D.e
+
+/-- Row k-. -/
+def RowMinus (p : Nat → Nat) (y : Nat → Nat → Nat) (k : Nat) : Prop :=
+  sum D.n (fun v => 2 ^ v * down D.R k (p v)) +
+    sum D.m (fun i => up D.R 1 (y k i) * code D.n (D.face i)) ≤ D.R * top D.n + D.e
+
+/-- The vote. The charge of a claim falls from R to 0 as y goes from 2 R to
+3 R, and the cap is one full charge below the number of claims. -/
+def Vote (y : Nat → Nat → Nat) : Prop :=
+  sum D.h (fun k => sum D.m (fun i => down D.R 1 (y (k + 1) i))) + D.R ≤ D.R * (D.h * D.m) + D.e
+
+/-- All 2 h + 1 rows. -/
+def Solves (p : Nat → Nat) (y : Nat → Nat → Nat) : Prop :=
+  Vote D y ∧ ∀ k, 1 ≤ k → k ≤ D.h → RowPlus D p y k ∧ RowMinus D p y k
+
+/-- The claim "at level k the set is F" is true up to the allowance. -/
+def Holds (p : Nat → Nat) (k : Nat) (F : Nat → Bool) : Prop :=
+  sum D.n (fun v => if F v then 0 else 2 ^ v * up D.R k (p v)) ≤ D.e ∧
+  sum D.n (fun v => if F v then 2 ^ v * down D.R k (p v) else 0) ≤ D.e
+
+/-- A full claim that passes its two rows is true up to the allowance. -/
+theorem claim_exact {p : Nat → Nat} {y : Nat → Nat → Nat} {k i : Nat}
+    (he : D.e < D.R) (hk : 1 ≤ k) (hi : i < D.m) (hy : D.R ≤ y k i)
+    (hp : RowPlus D p y k) (hm : RowMinus D p y k) : Holds D p k (D.face i) := by
+  have hup : up D.R 1 (y k i) = D.R := by unfold up; omega
+  have a1 := le_sum (f := fun i => up D.R 1 (y k i) * (top D.n - code D.n (D.face i))) D.m i hi
+  have a2 := le_sum (f := fun i => up D.R 1 (y k i) * code D.n (D.face i)) D.m i hi
+  simp only [hup] at a1 a2
+  have hct := code_le_top D.n (D.face i)
+  have b : D.R * (top D.n - code D.n (D.face i)) + D.R * code D.n (D.face i) = D.R * top D.n := by
+    rw [← Nat.mul_add, Nat.sub_add_cancel hct]
+  have P : sum D.n (fun v => 2 ^ v * up D.R k (p v)) ≤ D.R * code D.n (D.face i) + D.e := by
+    unfold RowPlus at hp; omega
+  have M : sum D.n (fun v => 2 ^ v * down D.R k (p v)) ≤
+      D.R * (top D.n - code D.n (D.face i)) + D.e := by
+    unfold RowMinus at hm; omega
+  -- the vertices with a charge on k- that is not full
+  let G : Nat → Bool := fun v => decide (down D.R k (p v) < D.R)
+  have g1 : D.R * code D.n G ≤ sum D.n (fun v => 2 ^ v * up D.R k (p v)) := by
+    unfold code; rw [← sum_mul]; apply sum_le; intro v _
+    by_cases hd : down D.R k (p v) < D.R
+    · have : up D.R k (p v) = D.R := by
+        cases up_or_down D.R k (p v) hk with
+        | inl h => exact h
+        | inr h => omega
+      simp [G, hd, this, Nat.mul_comm]
+    · simp [G, hd]
+  have g2 : D.R * code D.n (fun v => !G v) ≤ sum D.n (fun v => 2 ^ v * down D.R k (p v)) := by
+    unfold code; rw [← sum_mul]; apply sum_le; intro v _
+    by_cases hd : down D.R k (p v) < D.R
+    · simp [G, hd]
+    · have : down D.R k (p v) = D.R := by
+        have : down D.R k (p v) ≤ D.R := by unfold down; omega
+        omega
+      simp [G, this, Nat.mul_comm]
+  have hcc := code_compl D.n G
+  have small : ∀ a b, D.R * a ≤ D.R * b + D.e → a ≤ b := by
+    intro a b hab
+    by_cases hlt : b < a
+    · have h1 : D.R * (b + 1) ≤ D.R * a := Nat.mul_le_mul_left _ hlt
+      rw [Nat.mul_add, Nat.mul_one] at h1; omega
+    · omega
+  have c1 := small _ _ (Nat.le_trans g1 P)
+  have c2 := small _ _ (Nat.le_trans g2 M)
+  have ceq : code D.n G = code D.n (D.face i) := by omega
+  have GF := code_inj D.n ceq
+  have split1 : sum D.n (fun v => 2 ^ v * up D.R k (p v)) =
+      D.R * code D.n (D.face i) +
+      sum D.n (fun v => if D.face i v then 0 else 2 ^ v * up D.R k (p v)) := by
+    unfold code; rw [← sum_mul, ← sum_add]; apply sum_congr; intro v hv
+    have hg := GF v hv
+    cases hf : D.face i v
+    · simp
+    · rw [hf] at hg
+      have hd : down D.R k (p v) < D.R := of_decide_eq_true hg
+      have : up D.R k (p v) = D.R := by
+        cases up_or_down D.R k (p v) hk with
+        | inl h => exact h
+        | inr h => omega
+      simp [this, Nat.mul_comm]
+  have hc2 : top D.n - code D.n (D.face i) = code D.n (fun v => !D.face i v) := by
+    have := code_compl D.n (D.face i); omega
+  have split2 : sum D.n (fun v => 2 ^ v * down D.R k (p v)) =
+      D.R * (top D.n - code D.n (D.face i)) +
+      sum D.n (fun v => if D.face i v then 2 ^ v * down D.R k (p v) else 0) := by
+    rw [hc2]; unfold code; rw [← sum_mul, ← sum_add]; apply sum_congr; intro v hv
+    have hg := GF v hv
+    cases hf : D.face i v
+    · rw [hf] at hg
+      have hd : ¬ down D.R k (p v) < D.R := of_decide_eq_false hg
+      have hle : down D.R k (p v) ≤ D.R := by unfold down; omega
+      have : down D.R k (p v) = D.R := by omega
+      simp [this, Nat.mul_comm]
+    · simp
+  constructor <;> omega
+
+/-- True claims pass, if no other claim is started at their level. -/
+theorem claims_pass {p : Nat → Nat} {y : Nat → Nat → Nat} {k i : Nat} (hi : i < D.m)
+    (hone : ∀ j, j < D.m → j ≠ i → y k j = 0) (hold : Holds D p k (D.face i)) :
+    RowPlus D p y k ∧ RowMinus D p y k := by
+  have hct := code_le_top D.n (D.face i)
+  have hc2 : top D.n - code D.n (D.face i) = code D.n (fun v => !D.face i v) := by
+    have := code_compl D.n (D.face i); omega
+  have b : D.R * (top D.n - code D.n (D.face i)) + D.R * code D.n (D.face i) = D.R * top D.n := by
+    rw [← Nat.mul_add, Nat.sub_add_cancel hct]
+  have hz : ∀ j, j < D.m → j ≠ i → up D.R 1 (y k j) = 0 := by
+    intro j hj hne; rw [hone j hj hne]; unfold up; omega
+  have hu : up D.R 1 (y k i) ≤ D.R := by unfold up; omega
+  have s1 := sum_single (f := fun i => up D.R 1 (y k i) * (top D.n - code D.n (D.face i)))
+    D.m i hi (fun j hj hne => by simp [hz j hj hne])
+  have s2 := sum_single (f := fun i => up D.R 1 (y k i) * code D.n (D.face i))
+    D.m i hi (fun j hj hne => by simp [hz j hj hne])
+  have t1 := Nat.mul_le_mul_right (top D.n - code D.n (D.face i)) hu
+  have t2 := Nat.mul_le_mul_right (code D.n (D.face i)) hu
+  have q1 : sum D.n (fun v => 2 ^ v * up D.R k (p v)) ≤ D.R * code D.n (D.face i) +
+      sum D.n (fun v => if D.face i v then 0 else 2 ^ v * up D.R k (p v)) := by
+    unfold code; rw [← sum_mul, ← sum_add]; apply sum_le; intro v _
+    have : up D.R k (p v) ≤ D.R := by unfold up; omega
+    have := Nat.mul_le_mul_left (2 ^ v) this
+    cases D.face i v <;> simp [Nat.mul_comm D.R] <;> omega
+  have q2 : sum D.n (fun v => 2 ^ v * down D.R k (p v)) ≤
+      D.R * (top D.n - code D.n (D.face i)) +
+      sum D.n (fun v => if D.face i v then 2 ^ v * down D.R k (p v) else 0) := by
+    rw [hc2]; unfold code; rw [← sum_mul, ← sum_add]; apply sum_le; intro v _
+    have : down D.R k (p v) ≤ D.R := by unfold down; omega
+    have := Nat.mul_le_mul_left (2 ^ v) this
+    cases D.face i v <;> simp [Nat.mul_comm D.R] <;> omega
+  have := hold.1; have := hold.2
+  unfold RowPlus RowMinus
+  constructor
+  · rw [s1]; show _ + up D.R 1 (y k i) * (top D.n - code D.n (D.face i)) ≤ _; omega
+  · rw [s2]; show _ + up D.R 1 (y k i) * code D.n (D.face i) ≤ _; omega
+
+/-- A level without claims passes. -/
+theorem no_claims_pass {p : Nat → Nat} {y : Nat → Nat → Nat} {k : Nat}
+    (hz : ∀ j, j < D.m → y k j = 0) : RowPlus D p y k ∧ RowMinus D p y k := by
+  have hu : ∀ j, j < D.m → up D.R 1 (y k j) = 0 := by
+    intro j hj; rw [hz j hj]; unfold up; omega
+  have s1 : sum D.m (fun i => up D.R 1 (y k i) * (top D.n - code D.n (D.face i))) = 0 := by
+    rw [sum_congr (g := fun _ => 0) D.m fun v hv => by simp [hu v hv]]; exact sum_zero _
+  have s2 : sum D.m (fun i => up D.R 1 (y k i) * code D.n (D.face i)) = 0 := by
+    rw [sum_congr (g := fun _ => 0) D.m fun v hv => by simp [hu v hv]]; exact sum_zero _
+  have q1 : sum D.n (fun v => 2 ^ v * up D.R k (p v)) ≤ D.R * top D.n := by
+    unfold top; rw [← sum_mul]; apply sum_le; intro v _
+    have : up D.R k (p v) ≤ D.R := by unfold up; omega
+    rw [Nat.mul_comm D.R]; exact Nat.mul_le_mul_left _ this
+  have q2 : sum D.n (fun v => 2 ^ v * down D.R k (p v)) ≤ D.R * top D.n := by
+    unfold top; rw [← sum_mul]; apply sum_le; intro v _
+    have : down D.R k (p v) ≤ D.R := by unfold down; omega
+    rw [Nat.mul_comm D.R]; exact Nat.mul_le_mul_left _ this
+  unfold RowPlus RowMinus; rw [s1, s2]; constructor <;> omega
+
+/-- What a true claim says about one vertex. -/
+theorem holds_vertex {p : Nat → Nat} {k : Nat} {F : Nat → Bool} (h : Holds D p k F)
+    (he : D.e < D.R) {v : Nat} (hv : v < D.n) :
+    (F v = false → p v ≤ 3 * D.R * (k - 1) + D.e) ∧ (F v = true → 3 * D.R * k ≤ p v + D.e) := by
+  have h1 := Nat.le_trans (le_sum (f := fun v => if F v then 0 else 2 ^ v * up D.R k (p v)) D.n v hv) h.1
+  have h2 := Nat.le_trans (le_sum (f := fun v => if F v then 2 ^ v * down D.R k (p v) else 0) D.n v hv) h.2
+  have pos : 1 ≤ 2 ^ v := Nat.pos_pow_of_pos v (by decide)
+  constructor
+  · intro hf
+    simp only [hf] at h1
+    have := Nat.mul_le_mul_right (up D.R k (p v)) pos
+    simp at h1
+    unfold up at *; omega
+  · intro hf
+    simp only [hf] at h2
+    have := Nat.mul_le_mul_right (down D.R k (p v)) pos
+    simp at h2
+    unfold down at *; omega
+
+/-- Without allowance a claim is true exactly if no height lies strictly
+between the two levels and the set is the reading. -/
+theorem holds_zero {p : Nat → Nat} {k : Nat} {F : Nat → Bool} (hR : 0 < D.R) (he : D.e = 0) :
+    Holds D p k F ↔ ∀ v, v < D.n →
+      (F v = false → p v ≤ 3 * D.R * (k - 1)) ∧ (F v = true → 3 * D.R * k ≤ p v) := by
+  constructor
+  · intro h v hv
+    have := holds_vertex D h (by omega) hv
+    rw [he] at this; exact this
+  · intro h
+    have z1 : sum D.n (fun v => if F v then 0 else 2 ^ v * up D.R k (p v)) = 0 := by
+      rw [sum_congr (g := fun _ => 0) D.n]
+      · exact sum_zero _
+      · intro v hv
+        cases hf : F v
+        · have := (h v hv).1 hf
+          have : up D.R k (p v) = 0 := by unfold up; omega
+          simp [this]
+        · simp
+    have z2 : sum D.n (fun v => if F v then 2 ^ v * down D.R k (p v) else 0) = 0 := by
+      rw [sum_congr (g := fun _ => 0) D.n]
+      · exact sum_zero _
+      · intro v hv
+        cases hf : F v
+        · simp
+        · have := (h v hv).2 hf
+          have : down D.R k (p v) = 0 := by unfold down; omega
+          simp [this]
+    exact ⟨by omega, by omega⟩
+
+/-- The vote forces one claim beyond two thirds. -/
+theorem vote_claim {y : Nat → Nat → Nat} (he : D.e < D.R) (hv : Vote D y) :
+    ∃ k i, 1 ≤ k ∧ k ≤ D.h ∧ i < D.m ∧ 2 * D.R < y k i := by
+  apply Classical.byContradiction
+  intro hno
+  have full : ∀ k, k < D.h → ∀ i, i < D.m → down D.R 1 (y (k + 1) i) = D.R := by
+    intro k hk i hi
+    have : ¬ 2 * D.R < y (k + 1) i := fun h => hno ⟨k + 1, i, by omega, by omega, hi, h⟩
+    unfold down; omega
+  have const : ∀ c n, sum n (fun _ => c) = c * n := by
+    intro c n; induction n with
+    | zero => rfl
+    | succ n ih => simp only [sum, ih, Nat.mul_add, Nat.mul_one]
+  have s : sum D.h (fun k => sum D.m (fun i => down D.R 1 (y (k + 1) i))) = D.R * (D.h * D.m) := by
+    rw [sum_congr (g := fun _ => D.R * D.m) D.h fun k hk => by
+      rw [sum_congr (g := fun _ => D.R) D.m fun i hi => full k hk i hi, const]]
+    rw [const, Nat.mul_assoc, Nat.mul_comm D.m]
+  unfold Vote at hv; omega
+
+/-- Every solution of the rows contains a true claim. -/
+theorem some_claim_holds {p : Nat → Nat} {y : Nat → Nat → Nat} (he : D.e < D.R)
+    (hs : Solves D p y) : ∃ k i, 1 ≤ k ∧ k ≤ D.h ∧ i < D.m ∧ Holds D p k (D.face i) := by
+  obtain ⟨k, i, h1, h2, h3, h4⟩ := vote_claim D he hs.1
+  have r := hs.2 k h1 h2
+  exact ⟨k, i, h1, h2, h3, claim_exact D he h1 h3 (by omega) r.1 r.2⟩
+
+/-- Two true claims are equal at equal levels and nested otherwise. -/
+theorem holds_descending {p : Nat → Nat} {k k' : Nat} {F F' : Nat → Bool}
+    (he : 2 * D.e < D.R) (hk : 1 ≤ k) (h : Holds D p k F) (h' : Holds D p k' F') :
+    (k < k' → ∀ v, v < D.n → F' v = true → F v = true) ∧
+    (k = k' → ∀ v, v < D.n → F v = F' v) := by
+  have key : ∀ {a b : Nat} {A B : Nat → Bool}, 1 ≤ a → a ≤ b → Holds D p a A → Holds D p b B →
+      ∀ v, v < D.n → B v = true → A v = true := by
+    intro a b A B ha hab hA hB v hv hb
+    have x := (holds_vertex D hB (by omega) hv).2 hb
+    cases haf : A v
+    · have z := (holds_vertex D hA (by omega) hv).1 haf
+      have s := level_step (R := D.R) ha
+      have m := Nat.mul_le_mul_left (3 * D.R) hab
+      omega
+    · rfl
+  constructor
+  · intro hlt; exact key hk (by omega) h h'
+  · intro heq v hv; subst heq
+    cases hf : F v <;> cases hf' : F' v
+    · rfl
+    · have := key hk (Nat.le_refl _) h h' v hv hf'; rw [hf] at this; exact this
+    · have := key hk (Nat.le_refl _) h' h v hv hf; rw [hf'] at this; exact this.symm
+    · rfl
+
+/-! ## Descending claims have a witness -/
+
+/-- A choice of claims, c k i says that face i is claimed at level k.
+It is descending if there is at most one claim per level and higher levels
+carry smaller faces. -/
+def Descending (c : Nat → Nat → Bool) : Prop :=
+  (∃ k i, 1 ≤ k ∧ k ≤ D.h ∧ i < D.m ∧ c k i = true) ∧
+  (∀ k i j, 1 ≤ k → k ≤ D.h → i < D.m → j < D.m → c k i = true → c k j = true → i = j) ∧
+  (∀ k k' i j, 1 ≤ k → k < k' → k' ≤ D.h → i < D.m → j < D.m → c k i = true → c k' j = true →
+    ∀ v, v < D.n → D.face j v = true → D.face i v = true)
+
+/-- Is there a claim at level k whose face contains v? -/
+def carries (c : Nat → Nat → Bool) (k v : Nat) : Nat → Bool
+  | 0 => false
+  | m + 1 => carries c k v m || (c k m && D.face m v)
+
+theorem carries_iff (c : Nat → Nat → Bool) (k v : Nat) :
+    ∀ m, carries D c k v m = true ↔ ∃ i, i < m ∧ c k i = true ∧ D.face i v = true
+  | 0 => by
+    constructor
+    · intro h; exact Bool.noConfusion h
+    · intro ⟨i, hi, _⟩; exact absurd hi (Nat.not_lt_zero i)
+  | m + 1 => by
+    simp only [carries, Bool.or_eq_true, Bool.and_eq_true, carries_iff c k v m]
+    constructor
+    · intro h
+      cases h with
+      | inl h => obtain ⟨i, hi, h⟩ := h; exact ⟨i, by omega, h⟩
+      | inr h => exact ⟨m, by omega, h⟩
+    · intro ⟨i, hi, h⟩
+      by_cases e : i = m
+      · subst e; exact Or.inr h
+      · exact Or.inl ⟨i, by omega, h⟩
+
+/-- The highest level up to h at which a claimed face contains v. -/
+def height (c : Nat → Nat → Bool) (v : Nat) : Nat → Nat
+  | 0 => 0
+  | h + 1 => if carries D c (h + 1) v D.m then h + 1 else height c v h
+
+theorem height_le (c : Nat → Nat → Bool) (v : Nat) : ∀ h, height D c v h ≤ h
+  | 0 => Nat.le_refl _
+  | h + 1 => by
+    have := height_le c v h
+    unfold height; split <;> omega
+
+theorem height_ge (c : Nat → Nat → Bool) (v : Nat) {k : Nat} (hc : carries D c k v D.m = true) (hk : 1 ≤ k) :
+    ∀ h, k ≤ h → k ≤ height D c v h
+  | 0, hh => by omega
+  | h + 1, hh => by
+    unfold height; split
+    · exact hh
+    · rename_i hn
+      by_cases e : k = h + 1
+      · subst e; exact absurd hc hn
+      · exact height_ge c v hc hk h (by omega)
+
+theorem height_carries (c : Nat → Nat → Bool) (v : Nat) :
+    ∀ h, 0 < height D c v h → carries D c (height D c v h) v D.m = true
+  | 0, hh => absurd hh (Nat.lt_irrefl 0)
+  | h + 1, hh => by
+    unfold height at hh ⊢
+    split
+    · assumption
+    · rename_i hn
+      simp only [hn] at hh
+      exact height_carries c v h hh
+
+/-- Every descending choice of claims is made true by one witness. The
+witness and the claims solve all rows, already without allowance. -/
+theorem descending_solves {c : Nat → Nat → Bool} (hd : Descending D c) :
+    Solves D (fun v => 3 * D.R * height D c v D.h) (fun k i => if c k i then 3 * D.R else 0) := by
+  have holds : ∀ k i, 1 ≤ k → k ≤ D.h → i < D.m → c k i = true →
+      Holds D (fun v => 3 * D.R * height D c v D.h) k (D.face i) := by
+    intro k i h1 h2 hi hc
+    have each : ∀ v, v < D.n → (D.face i v = false → height D c v D.h ≤ k - 1) ∧
+        (D.face i v = true → k ≤ height D c v D.h) := by
+      intro v hv; constructor
+      · intro hf
+        apply Classical.byContradiction; intro hgt
+        have hpos : 0 < height D c v D.h := by omega
+        obtain ⟨j, hj, hcj, hfj⟩ := (carries_iff D c _ v D.m).1 (height_carries D c v D.h hpos)
+        have hle := height_le D c v D.h
+        by_cases e : height D c v D.h = k
+        · rw [e] at hcj
+          have := hd.2.1 k i j h1 h2 hi hj hc hcj
+          subst this; rw [hf] at hfj; exact Bool.noConfusion hfj
+        · have := hd.2.2 k _ i j h1 (by omega) hle hi hj hc hcj v hv hfj
+          rw [hf] at this; exact Bool.noConfusion this
+      · intro hf
+        exact height_ge D c v ((carries_iff D c k v D.m).2 ⟨i, hi, hc, hf⟩) h1 D.h h2
+    have z1 : sum D.n (fun v => if D.face i v then 0 else
+        2 ^ v * up D.R k (3 * D.R * height D c v D.h)) = 0 := by
+      rw [sum_congr (g := fun _ => 0) D.n]
+      · exact sum_zero _
+      · intro v hv
+        cases hf : D.face i v
+        · have := Nat.mul_le_mul_left (3 * D.R) ((each v hv).1 hf)
+          have : up D.R k (3 * D.R * height D c v D.h) = 0 := by unfold up; omega
+          simp [this]
+        · simp
+    have z2 : sum D.n (fun v => if D.face i v then
+        2 ^ v * down D.R k (3 * D.R * height D c v D.h) else 0) = 0 := by
+      rw [sum_congr (g := fun _ => 0) D.n]
+      · exact sum_zero _
+      · intro v hv
+        cases hf : D.face i v
+        · simp
+        · have := Nat.mul_le_mul_left (3 * D.R) ((each v hv).2 hf)
+          have : down D.R k (3 * D.R * height D c v D.h) = 0 := by unfold down; omega
+          simp [this]
+    exact ⟨by rw [z1]; exact Nat.zero_le _, by rw [z2]; exact Nat.zero_le _⟩
+  constructor
+  · -- the vote: all charges are at most R and one is zero
+    obtain ⟨k, i, h1, h2, hi, hc⟩ := hd.1
+    have bound : ∀ (f : Nat → Nat) (n j b : Nat), j < n → (∀ l, l < n → f l ≤ b) →
+        sum n f + b ≤ b * n + f j := by
+      intro f n j b hj hb
+      induction n with
+      | zero => exact absurd hj (Nat.not_lt_zero j)
+      | succ n ih =>
+        have hn := hb n (by omega)
+        rw [Nat.mul_add, Nat.mul_one]
+        by_cases e : j = n
+        · subst e
+          have all : sum j f ≤ b * j := by
+            have := sum_le (f := f) (g := fun _ => b) j fun l hl => hb l (by omega)
+            have hc : ∀ n, sum n (fun _ => b) = b * n := by
+              intro n; induction n with
+              | zero => rfl
+              | succ n ih => simp only [sum, ih, Nat.mul_add, Nat.mul_one]
+            rw [hc] at this; exact this
+          simp only [sum]; omega
+        · have := ih (by omega) fun l hl => hb l (by omega)
+          simp only [sum]; omega
+    have inner : ∀ l, l < D.h →
+        sum D.m (fun i => down D.R 1 (if c (l + 1) i then 3 * D.R else 0)) ≤ D.R * D.m := by
+      intro l _
+      have hc : ∀ n, sum n (fun _ => D.R) = D.R * n := by
+        intro n; induction n with
+        | zero => rfl
+        | succ n ih => simp only [sum, ih, Nat.mul_add, Nat.mul_one]
+      rw [← hc]; apply sum_le; intro i _; unfold down; omega
+    have hk : k - 1 + 1 = k := by omega
+    have at_k := bound (fun i => down D.R 1 (if c k i then 3 * D.R else 0)) D.m i D.R hi
+      (by intro l _; show down _ _ _ ≤ _; unfold down; omega)
+    have zero : down D.R 1 (if c k i then 3 * D.R else 0) = 0 := by rw [hc]; simp [down]
+    have outer := bound (fun l => sum D.m (fun i => down D.R 1 (if c (l + 1) i then 3 * D.R else 0)))
+      D.h (k - 1) (D.R * D.m) (by omega) inner
+    simp only [hk] at outer
+    simp only [zero] at at_k
+    have comm : D.R * (D.h * D.m) = D.R * D.m * D.h := by
+      rw [Nat.mul_comm D.h, Nat.mul_assoc]
+    unfold Vote; rw [comm]
+    show sum D.h (fun l => sum D.m (fun i => down D.R 1 (if c (l + 1) i then 3 * D.R else 0))) + D.R ≤ _
+    omega
+  · intro k h1 h2
+    by_cases hex : ∃ i, i < D.m ∧ c k i = true
+    · obtain ⟨i, hi, hc⟩ := hex
+      refine claims_pass D hi ?_ (holds k i h1 h2 hi hc)
+      intro j hj hne
+      have : c k j = false := by
+        cases hcj : c k j
+        · rfl
+        · exact absurd (hd.2.1 k j i h1 h2 hj hi hcj hc) hne
+      simp [this]
+    · refine no_claims_pass D ?_
+      intro j hj
+      have : c k j = false := by
+        cases hcj : c k j
+        · rfl
+        · exact absurd ⟨j, hj, hcj⟩ hex
+      simp [this]
+
+/-- Two indices with the same face are equal. -/
+def Distinct : Prop :=
+  ∀ i j, i < D.m → j < D.m → (∀ v, v < D.n → D.face i v = D.face j v) → i = j
+
+/-- The sets of claims that can be made in full at the same time are
+exactly the descending ones. -/
+theorem solvable_iff_descending (c : Nat → Nat → Bool) (hdist : Distinct D) (he : 2 * D.e < D.R) :
+    (∃ p, Solves D p fun k i => if c k i then 3 * D.R else 0) ↔ Descending D c := by
+  constructor
+  · intro ⟨p, hs⟩
+    have true_of : ∀ k i, 1 ≤ k → k ≤ D.h → i < D.m → c k i = true → Holds D p k (D.face i) := by
+      intro k i h1 h2 hi hc
+      have r := hs.2 k h1 h2
+      refine claim_exact D (by omega) h1 hi ?_ r.1 r.2
+      show D.R ≤ if c k i then 3 * D.R else 0
+      rw [hc]; simp; omega
+    refine ⟨?_, ?_, ?_⟩
+    · obtain ⟨k, i, h1, h2, hi, hy⟩ := vote_claim D (by omega) hs.1
+      refine ⟨k, i, h1, h2, hi, ?_⟩
+      cases hc : c k i
+      · simp [hc] at hy
+      · rfl
+    · intro k i j h1 h2 hi hj hci hcj
+      apply hdist i j hi hj
+      exact (holds_descending D he h1 (true_of k i h1 h2 hi hci) (true_of k j h1 h2 hj hcj)).2 rfl
+    · intro k k' i j h1 hlt h2 hi hj hci hcj
+      exact (holds_descending D he h1 (true_of k i h1 (by omega) hi hci)
+        (true_of k' j (by omega) h2 hj hcj)).1 hlt
+  · intro hd; exact ⟨_, descending_solves D hd⟩
+
+/-! ## h levels are enough -/
+
+/-- How many v below n satisfy P. -/
+def count (P : Nat → Bool) (n : Nat) : Nat := sum n fun v => if P v then 1 else 0
+
+theorem count_mono {P Q : Nat → Bool} (n : Nat) (h : ∀ v, v < n → P v = true → Q v = true) :
+    count P n ≤ count Q n := by
+  apply sum_le; intro v hv
+  show (if P v then 1 else 0) ≤ if Q v then 1 else 0
+  cases hp : P v
+  · simp
+  · rw [h v hv hp]; simp
+
+theorem count_lt {P Q : Nat → Bool} : ∀ n u, u < n → (∀ v, v < n → P v = true → Q v = true) →
+    P u = false → Q u = true → count P n + 1 ≤ count Q n
+  | 0, u, hu, _, _, _ => absurd hu (Nat.not_lt_zero u)
+  | n + 1, u, hu, h, hp, hq => by
+    have step : (if P n then 1 else 0) ≤ if Q n then 1 else 0 := by
+      cases hpn : P n
+      · simp
+      · rw [h n (by omega) hpn]; simp
+    show count P n + (if P n then 1 else 0) + 1 ≤ count Q n + if Q n then 1 else 0
+    by_cases e : u = n
+    · subst e
+      have := count_mono u fun v hv => h v (by omega)
+      rw [hp, hq]; simp; omega
+    · have := count_lt n u (by omega) (fun v hv => h v (by omega)) hp hq
+      omega
+
+/-- Level k can be read if no height lies strictly between k - 1 and k. -/
+def Readable (L n : Nat) (p : Nat → Nat) (k : Nat) : Prop :=
+  ∀ v, v < n → p v ≤ L * (k - 1) ∨ L * k ≤ p v
+
+theorem unreadable_count {L n : Nat} {p : Nat → Nat} : ∀ h,
+    (∀ k, 1 ≤ k → k ≤ h → ¬ Readable L n p k) →
+    h ≤ count (fun v => decide (0 < p v) && decide (p v < L * h)) n
+  | 0, _ => Nat.zero_le _
+  | h + 1, hbad => by
+    have ih := unreadable_count h fun k h1 h2 => hbad k h1 (by omega)
+    have hb := hbad (h + 1) (by omega) (Nat.le_refl _)
+    have : ∃ u, u < n ∧ L * h < p u ∧ p u < L * (h + 1) := by
+      apply Classical.byContradiction; intro hno
+      apply hb; intro v hv
+      simp only [Nat.add_sub_cancel]
+      by_cases h1 : p v ≤ L * h
+      · exact Or.inl h1
+      · by_cases h2 : L * (h + 1) ≤ p v
+        · exact Or.inr h2
+        · exact absurd ⟨v, hv, by omega, by omega⟩ hno
+    obtain ⟨u, hu, h1, h2⟩ := this
+    have hm : L * h ≤ L * (h + 1) := Nat.mul_le_mul_left _ (by omega)
+    have := count_lt (P := fun v => decide (0 < p v) && decide (p v < L * h))
+      (Q := fun v => decide (0 < p v) && decide (p v < L * (h + 1))) n u hu
+      (by intro v _ hv; simp at hv ⊢; omega) (by simp; omega) (by simp; omega)
+    omega
+
+/-- A witness with at most h positive heights, one of them at the top, has
+a level that can be read. The reading is nonempty and lies in the support. -/
+theorem readable_level {L n h : Nat} {p : Nat → Nat} (hL : 0 < L) (hh : 1 ≤ h)
+    (hsupp : count (fun v => decide (0 < p v)) n ≤ h) (htop : ∃ u, u < n ∧ p u = L * h) :
+    ∃ k, 1 ≤ k ∧ k ≤ h ∧ Readable L n p k ∧ (∃ u, u < n ∧ L * k ≤ p u) ∧
+      ∀ v, L * k ≤ p v → 0 < p v := by
+  obtain ⟨u, hu, hp⟩ := htop
+  have hpos : 0 < L * h := Nat.mul_pos hL hh
+  have : ∃ k, 1 ≤ k ∧ k ≤ h ∧ Readable L n p k := by
+    apply Classical.byContradiction; intro hno
+    have a := unreadable_count (L := L) (n := n) (p := p) h
+      fun k h1 h2 h3 => hno ⟨k, h1, h2, h3⟩
+    have b := count_lt (P := fun v => decide (0 < p v) && decide (p v < L * h))
+      (Q := fun v => decide (0 < p v)) n u hu (by intro v _ hv; simp at hv ⊢; omega)
+      (by simp; omega) (by simp; omega)
+    omega
+  obtain ⟨k, h1, h2, h3⟩ := this
+  refine ⟨k, h1, h2, h3, ⟨u, hu, ?_⟩, ?_⟩
+  · rw [hp]; exact Nat.mul_le_mul_left _ h2
+  · intro v hv
+    have := Nat.mul_pos hL h1
+    omega
+
+/-- Two positive heights and a single level: nothing can be read. So the
+number of levels cannot be lowered in this argument. -/
+theorem fewer_levels_fail : ∃ p : Nat → Nat,
+    count (fun v => decide (0 < p v)) 2 ≤ 2 ∧ (∃ u, u < 2 ∧ p u = 3 * 1) ∧
+    ∀ k, 1 ≤ k → k ≤ 1 → ¬ Readable 3 2 p k := by
+  refine ⟨fun v => if v = 0 then 3 else 1, by decide, ⟨0, by decide, rfl⟩, ?_⟩
+  intro k h1 h2 hr
+  have : k = 1 := by omega
+  subst this
+  have := hr 1 (by decide)
+  simp at this
+
+/-! ## Correcting a height -/
+
+/-- The correction inside one level, r below 3 R is the height above the
+level. Near the lower level it moves down by x, near the upper level up. -/
+def settle (R x r : Nat) : Nat :=
+  if r < R + x then r - x
+  else if 2 * R ≤ r + x then min (3 * R) (r + x)
+  else R + (r - (R + x)) * R / (R - 2 * x)
+
+theorem settle_between {R x r : Nat} (hx : 4 * x ≤ R) (hR : 0 < R) (h1 : R + x ≤ r) (h2 : r + x < 2 * R) :
+    R ≤ settle R x r ∧ settle R x r ≤ 2 * R := by
+  have n1 : ¬ r < R + x := by omega
+  have n2 : ¬ 2 * R ≤ r + x := by omega
+  simp only [settle, n1, n2, if_false]
+  refine ⟨Nat.le_add_right _ _, ?_⟩
+  have : (r - (R + x)) * R / (R - 2 * x) ≤ R := by
+    apply Nat.div_le_of_le_mul
+    exact Nat.mul_le_mul_right R (by omega)
+  omega
+
+theorem settle_le {R x r : Nat} (hx : 4 * x ≤ R) (hR : 0 < R) (hr : r ≤ 3 * R) :
+    settle R x r ≤ 3 * R := by
+  by_cases h1 : r < R + x
+  · simp only [settle, h1, if_true]; omega
+  · by_cases h2 : 2 * R ≤ r + x
+    · simp only [settle, h1, h2, if_false, if_true]; omega
+    · have := settle_between hx hR (by omega) (by omega : r + x < 2 * R); omega
+
+/-- The charge on k+ at the corrected height is at most the charge at a
+height lower by x. Here j + 1 is the level above the height. -/
+theorem settle_up {R x r j k : Nat} (hx : 4 * x ≤ R) (hR : 0 < R) (hr : r ≤ 3 * R) (hk : 1 ≤ k) :
+    up R k (3 * R * j + settle R x r) ≤ up R k (3 * R * j + r - x) := by
+  have hs := settle_le hx hR hr
+  by_cases c : k - 1 < j
+  · -- both heights are above the rise
+    have := Nat.mul_le_mul_left (3 * R) (show k - 1 + 1 ≤ j by omega)
+    rw [Nat.mul_add, Nat.mul_one] at this
+    unfold up; omega
+  · by_cases c2 : k - 1 = j
+    · subst c2
+      by_cases h1 : r < R + x
+      · simp only [settle, h1, if_true]; unfold up; omega
+      · unfold up; omega
+    · have := Nat.mul_le_mul_left (3 * R) (show j + 1 ≤ k - 1 by omega)
+      rw [Nat.mul_add, Nat.mul_one] at this
+      unfold up; omega
+
+/-- The charge on k- at the corrected height is at most the charge at a
+height larger by x. -/
+theorem settle_down {R x r j k : Nat} (hx : 4 * x ≤ R) (hR : 0 < R) (hr : r ≤ 3 * R) :
+    down R k (3 * R * j + settle R x r) ≤ down R k (3 * R * j + r + x) := by
+  have hs := settle_le hx hR hr
+  by_cases c : k ≤ j
+  · have := Nat.mul_le_mul_left (3 * R) c
+    unfold down; omega
+  · by_cases c2 : k = j + 1
+    · subst c2
+      have e : 3 * R * (j + 1) = 3 * R * j + 3 * R := by rw [Nat.mul_add, Nat.mul_one]
+      by_cases h1 : 2 * R ≤ r + x
+      · have h0 : ¬ r < R + x := by omega
+        simp only [settle, h0, h1, if_false, if_true]; unfold down; omega
+      · unfold down; omega
+    · have := Nat.mul_le_mul_left (3 * R) (show j + 1 + 1 ≤ k by omega)
+      rw [Nat.mul_add, Nat.mul_one, Nat.mul_add, Nat.mul_one] at this
+      unfold down; omega
+
+/-! ## The count -/
+
+/-- Two meters for order, one for the vote and two for each level. -/
+def meters (levels : Nat) : Nat := 2 + (2 * levels + 1)
+
+theorem meters_linear (n : Nat) : meters (n + 1) = 2 * n + 5 := by unfold meters; omega
+
+/-- From dimension two on this is less than the earlier count. -/
+theorem fewer_meters {n : Nat} (hn : 2 ≤ n) : meters (n + 1) < 2 * (n + 1) * (n - 1) + 5 := by
+  rw [meters_linear]
+  have h : 2 * (n + 1) * 1 ≤ 2 * (n + 1) * (n - 1) := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+/-! ## Example: the boundary of a triangle -/
+
+/-- Three vertices 0, 1, 2. The faces are 0, 1, 2, 01, 12 and 02. -/
+def triangle : Design where
+  n := 3
+  m := 6
+  h := 2
+  face := fun i v => match i with
+    | 0 => v == 0
+    | 1 => v == 1
+    | 2 => v == 2
+    | 3 => v == 0 || v == 1
+    | 4 => v == 1 || v == 2
+    | _ => v == 0 || v == 2
+  R := 4
+  e := 1
+
+/-- Claim the edge 01 at level one and the vertex 1 at level two. -/
+def pick : Nat → Nat → Bool := fun k i => (k == 1 && i == 3) || (k == 2 && i == 1)
+
+theorem pick_descending : Descending triangle pick := by
+  refine ⟨⟨1, 3, by decide, by decide, by decide, rfl⟩, ?_, ?_⟩
+  · have : ∀ k, k < 3 → ∀ i, i < 6 → ∀ j, j < 6 → pick k i = true → pick k j = true → i = j := by decide
+    intro k i j _ h2 hi hj
+    exact this k (Nat.lt_succ_of_le h2) i hi j hj
+  · have : ∀ k, k < 3 → ∀ k', k' < 3 → ∀ i, i < 6 → ∀ j, j < 6 → 1 ≤ k → k < k' → pick k i = true →
+        pick k' j = true → ∀ v, v < 3 → triangle.face j v = true → triangle.face i v = true := by decide
+    intro k k' i j h1 hlt h2 hi hj a b
+    have h2' : k' ≤ 2 := h2
+    exact this k (by omega) k' (by omega) i hi j hj h1 hlt a b
+
+/-- The rows of the triangle have a solution with these two claims. -/
+theorem triangle_solution : ∃ p, Solves triangle p fun k i => if pick k i then 3 * triangle.R else 0 :=
+  ⟨_, descending_solves triangle pick_descending⟩
+
+theorem triangle_distinct : Distinct triangle := by
+  have : ∀ i, i < 6 → ∀ j, j < 6 → (∀ v, v < 3 → triangle.face i v = triangle.face j v) → i = j := by decide
+  intro i j hi hj
+  exact this i hi j hj
+
+end MeterCount
+
+#print axioms MeterCount.claim_exact
+#print axioms MeterCount.claims_pass
+#print axioms MeterCount.holds_zero
+#print axioms MeterCount.some_claim_holds
+#print axioms MeterCount.holds_descending
+#print axioms MeterCount.descending_solves
+#print axioms MeterCount.solvable_iff_descending
+#print axioms MeterCount.readable_level
+#print axioms MeterCount.fewer_levels_fail
+#print axioms MeterCount.settle_up
+#print axioms MeterCount.settle_down
+#print axioms MeterCount.fewer_meters
+#print axioms MeterCount.triangle_solution
+#print axioms MeterCount.triangle_distinct
+EOF
+cd /root/work/meters && time lean4 MeterCount.lean 2>&1 | head -120
+===== PRINTED
+MeterCount.lean:103:9: warning: unused variable `h2`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:126:93: error: unsolved goals
+case a.false
+n : Nat
+F : Nat → Bool
+v : Nat
+a✝ : v < n
+⊢ F v = true → 0 = 2 ^ v
+
+case a.true
+n : Nat
+F : Nat → Bool
+v : Nat
+a✝ : v < n
+⊢ F v = false → 2 ^ v = 0
+MeterCount.lean:256:4: error: unsolved goals
+case a.false
+D : Design
+p : Nat → Nat
+y : Nat → Nat → Nat
+k i : Nat
+he : D.e < D.R
+hk : 1 ≤ k
+hi : i < D.m
+hy : D.R ≤ y k i
+hp : RowPlus D p y k
+hm : RowMinus D p y k
+hup : up D.R 1 (y k i) = D.R
+a1 : D.R * (top D.n - code D.n (D.face i)) ≤ sum D.m fun i => up D.R 1 (y k i) * (top D.n - code D.n (D.face i))
+a2 : D.R * code D.n (D.face i) ≤ sum D.m fun i => up D.R 1 (y k i) * code D.n (D.face i)
+hct : code D.n (D.face i) ≤ top D.n
+b : D.R * (top D.n - code D.n (D.face i)) + D.R * code D.n (D.face i) = D.R * top D.n
+P : (sum D.n fun v => 2 ^ v * up D.R k (p v)) ≤ D.R * code D.n (D.face i) + D.e
+M : (sum D.n fun v => 2 ^ v * down D.R k (p v)) ≤ D.R * (top D.n - code D.n (D.face i)) + D.e
+G : Nat → Bool := fun v => decide (down D.R k (p v) < D.R)
+g1 : D.R * code D.n G ≤ sum D.n fun v => 2 ^ v * up D.R k (p v)
+g2 : (D.R * code D.n fun v => !G v) ≤ sum D.n fun v => 2 ^ v * down D.R k (p v)
+hcc : (code D.n G + code D.n fun v => !G v) = top D.n
+small : ∀ (a b : Nat), D.R * a ≤ D.R * b + D.e → a ≤ b
+c1 : code D.n G ≤ code D.n (D.face i)
+c2 : (code D.n fun v => !G v) ≤ top D.n - code D.n (D.face i)
+ceq : code D.n G = code D.n (D.face i)
+GF : ∀ (v : Nat), v < D.n → G v = D.face i v
+split1 :
+  (sum D.n fun v => 2 ^ v * up D.R k (p v)) =
+    D.R * code D.n (D.face i) + sum D.n fun v => if D.face i v = true then 0 else 2 ^ v * up D.R k (p v)
+hc2 : top D.n - code D.n (D.face i) = code D.n fun v => !D.face i v
+v : Nat
+hv : v < D.n
+hg : G v = false
+hf : D.face i v = false
+hd : ¬down D.R k (p v) < D.R
+hle : down D.R k (p v) ≤ D.R
+this : down D.R k (p v) = D.R
+⊢ D.R * 2 ^ v = D.R * if D.face i v = false then 2 ^ v else 0
+MeterCount.lean:261:4: error: unsolved goals
+case a.true
+D : Design
+p : Nat → Nat
+y : Nat → Nat → Nat
+k i : Nat
+he : D.e < D.R
+hk : 1 ≤ k
+hi : i < D.m
+hy : D.R ≤ y k i
+hp : RowPlus D p y k
+hm : RowMinus D p y k
+hup : up D.R 1 (y k i) = D.R
+a1 : D.R * (top D.n - code D.n (D.face i)) ≤ sum D.m fun i => up D.R 1 (y k i) * (top D.n - code D.n (D.face i))
+a2 : D.R * code D.n (D.face i) ≤ sum D.m fun i => up D.R 1 (y k i) * code D.n (D.face i)
+hct : code D.n (D.face i) ≤ top D.n
+b : D.R * (top D.n - code D.n (D.face i)) + D.R * code D.n (D.face i) = D.R * top D.n
+P : (sum D.n fun v => 2 ^ v * up D.R k (p v)) ≤ D.R * code D.n (D.face i) + D.e
+M : (sum D.n fun v => 2 ^ v * down D.R k (p v)) ≤ D.R * (top D.n - code D.n (D.face i)) + D.e
+G : Nat → Bool := fun v => decide (down D.R k (p v) < D.R)
+g1 : D.R * code D.n G ≤ sum D.n fun v => 2 ^ v * up D.R k (p v)
+g2 : (D.R * code D.n fun v => !G v) ≤ sum D.n fun v => 2 ^ v * down D.R k (p v)
+hcc : (code D.n G + code D.n fun v => !G v) = top D.n
+small : ∀ (a b : Nat), D.R * a ≤ D.R * b + D.e → a ≤ b
+c1 : code D.n G ≤ code D.n (D.face i)
+c2 : (code D.n fun v => !G v) ≤ top D.n - code D.n (D.face i)
+ceq : code D.n G = code D.n (D.face i)
+GF : ∀ (v : Nat), v < D.n → G v = D.face i v
+split1 :
+  (sum D.n fun v => 2 ^ v * up D.R k (p v)) =
+    D.R * code D.n (D.face i) + sum D.n fun v => if D.face i v = true then 0 else 2 ^ v * up D.R k (p v)
+hc2 : top D.n - code D.n (D.face i) = code D.n fun v => !D.face i v
+v : Nat
+hv : v < D.n
+hg : G v = D.face i v
+hf : D.face i v = true
+⊢ (D.R * if D.face i v = false then 2 ^ v else 0) = 0
+MeterCount.lean:294:53: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a_1 ≥ 0
+  z ≥ 0
+  z - a_1 ≥ 1
+  x ≥ 0
+  x - z ≥ 0
+  w ≥ 0
+  u ≥ 0
+  t ≥ 0
+  t - u ≥ 1
+  s ≥ 0
+  r ≥ 0
+  q ≥ 0
+  o ≥ 0
+  n ≥ 0
+  m ≥ 0
+  l ≥ 0
+  j ≥ 0
+  j - l ≥ 0
+  j - w ≥ 0
+  g ≥ 0
+  f ≥ 0
+  f - g ≤ 0
+  f - g + o ≤ 0
+  f - q ≥ 0
+  f + r - s ≥ 0
+
+real	0m12.003s
+user	0m11.829s
+sys	0m0.164s
+
+===== COMMAND
+cd /root/work/meters && python3 - <<'EOF'
+s=open('MeterCount.lean').read()
+s=s.replace("""  rw [← sum_add]
+  apply sum_congr; intro v _
+  cases F v <;> simp
+""","""  rw [← sum_add]
+  apply sum_congr; intro v _
+  cases h : F v <;> simp [h]
+""")
+s=s.replace("""      have : down D.R k (p v) = D.R := by omega
+      simp [this, Nat.mul_comm]
+    · simp
+  constructor <;> omega""","""      have : down D.R k (p v) = D.R := by omega
+      simp [hf, this, Nat.mul_comm]
+    · simp [hf]
+  constructor <;> omega""")
+s=s.replace("cases D.face i v <;> simp [Nat.mul_comm D.R] <;> omega","cases hf : D.face i v <;> simp [hf, Nat.mul_comm D.R] <;> omega")
+open('MeterCount.lean','w').write(s)
+EOF
+cp MeterCount.lean /mnt/project-files/handoff/open-questions/universal/proofs/MeterCount.lean
+lean4 MeterCount.lean 2>&1 | grep -v "^ \|^[a-zA-Z']* :" | head -80; sed -n 285,300p MeterCount.lean
+===== PRINTED
+MeterCount.lean:103:9: warning: unused variable `h2`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:672:9: warning: unused variable `hm`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:722:38: warning: unused variable `hx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:722:55: warning: unused variable `hR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:743:84: warning: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:818:98: error: failed to synthesize
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'MeterCount.claim_exact' depends on axioms: [propext, Quot.sound]
+'MeterCount.claims_pass' depends on axioms: [propext, Quot.sound]
+'MeterCount.holds_zero' depends on axioms: [propext, Quot.sound]
+'MeterCount.some_claim_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.holds_descending' depends on axioms: [propext, Quot.sound]
+'MeterCount.descending_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.solvable_iff_descending' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.readable_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.fewer_levels_fail' depends on axioms: [propext, Quot.sound]
+'MeterCount.settle_up' depends on axioms: [propext, Quot.sound]
+'MeterCount.settle_down' depends on axioms: [propext, Quot.sound]
+'MeterCount.fewer_meters' depends on axioms: [propext, Quot.sound]
+'MeterCount.triangle_solution' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'MeterCount.triangle_distinct' does not depend on any axioms
+lean exit 1
+    have : up D.R k (p v) ≤ D.R := by unfold up; omega
+    have := Nat.mul_le_mul_left (2 ^ v) this
+    cases hf : D.face i v <;> simp [hf, Nat.mul_comm D.R] <;> omega
+  have q2 : sum D.n (fun v => 2 ^ v * down D.R k (p v)) ≤
+      D.R * (top D.n - code D.n (D.face i)) +
+      sum D.n (fun v => if D.face i v then 2 ^ v * down D.R k (p v) else 0) := by
+    rw [hc2]; unfold code; rw [← sum_mul, ← sum_add]; apply sum_le; intro v _
+    have : down D.R k (p v) ≤ D.R := by unfold down; omega
+    have := Nat.mul_le_mul_left (2 ^ v) this
+    cases hf : D.face i v <;> simp [hf, Nat.mul_comm D.R] <;> omega
+  have := hold.1; have := hold.2
+  unfold RowPlus RowMinus
+  constructor
+  · rw [s1]; show _ + up D.R 1 (y k i) * (top D.n - code D.n (D.face i)) ≤ _; omega
+  · rw [s2]; show _ + up D.R 1 (y k i) * code D.n (D.face i) ≤ _; omega
+
+===== COMMAND
+cd /root/work/meters && python3 - <<'EOF'
+s=open('MeterCount.lean').read()
+a=s.index("theorem pick_descending"); b=s.index("/-- The rows of the triangle have a solution")
+s=s[:a]+"""theorem pick_cases {k i : Nat} (h : pick k i = true) : (k = 1 ∧ i = 3) ∨ (k = 2 ∧ i = 1) := by
+  simpa [pick] using h
+
+theorem pick_descending : Descending triangle pick := by
+  refine ⟨⟨1, 3, by decide, by decide, by decide, rfl⟩, ?_, ?_⟩
+  · intro k i j _ _ _ _ a b
+    have := pick_cases a; have := pick_cases b; omega
+  · intro k k' i j _ hlt _ _ _ a b
+    have ha := pick_cases a; have hb := pick_cases b
+    have e1 : i = 3 := by omega
+    have e2 : j = 1 := by omega
+    subst e1; subst e2
+    decide
+
+"""+s[b:]
+s=s.replace("""/-- Two positive heights and a single level""","""/-- The faces form a complex: every nonempty part of a face is a face. -/
+def Closed : Prop :=
+  ∀ i, i < D.m → ∀ G : Nat → Bool, (∃ v, v < D.n ∧ G v = true) →
+    (∀ v, v < D.n → G v = true → D.face i v = true) → ∃ j, j < D.m ∧ ∀ v, v < D.n → D.face j v = G v
+
+/-- Let the positive heights of p form a face with at most h vertices, and
+let one of them be at the top. Then some claim is true of p. This is why
+h levels are enough for a complex of dimension h - 1. -/
+theorem point_has_claim (hcl : Closed D) (hR : 0 < D.R) (hh : 1 ≤ D.h) {p : Nat → Nat} {i : Nat}
+    (hi : i < D.m) (hface : ∀ v, v < D.n → (0 < p v ↔ D.face i v = true))
+    (hsize : count (D.face i) D.n ≤ D.h) (htop : ∃ u, u < D.n ∧ p u = 3 * D.R * D.h) :
+    ∃ k j, 1 ≤ k ∧ k ≤ D.h ∧ j < D.m ∧ Holds D p k (D.face j) := by
+  have hL : 0 < 3 * D.R := by omega
+  have hsupp : count (fun v => decide (0 < p v)) D.n ≤ D.h :=
+    Nat.le_trans (count_mono D.n fun v hv h => (hface v hv).1 (of_decide_eq_true h)) hsize
+  obtain ⟨k, h1, h2, hread, ⟨u, hu, hpu⟩, hpos⟩ := readable_level hL hh hsupp htop
+  obtain ⟨j, hj, hjv⟩ := hcl i hi (fun v => decide (3 * D.R * k ≤ p v)) ⟨u, hu, decide_eq_true hpu⟩
+    fun v hv h => (hface v hv).1 (hpos v (of_decide_eq_true h))
+  refine ⟨k, j, h1, h2, hj, ?_⟩
+  have strong : Holds { D with e := 0 } p k (D.face j) := by
+    refine (holds_zero { D with e := 0 } hR rfl).2 ?_
+    intro v hv
+    have e := hjv v hv
+    constructor
+    · intro hf; rw [hf] at e
+      cases hread v hv with
+      | inl h => exact h
+      | inr h => exact absurd h (of_decide_eq_false e.symm)
+    · intro hf; rw [hf] at e; exact of_decide_eq_true e.symm
+  exact ⟨Nat.le_trans strong.1 (Nat.zero_le _), Nat.le_trans strong.2 (Nat.zero_le _)⟩
+
+/-- Two positive heights and a single level""")
+s=s.replace("""end MeterCount
+
+#print""","""theorem triangle_closed : Closed triangle := by
+  have key : ∀ a b c : Bool, (a || b || c) = true → (a && b && c) = false →
+      ∃ j, j < 6 ∧ triangle.face j 0 = a ∧ triangle.face j 1 = b ∧ triangle.face j 2 = c := by
+    intro a b c
+    cases a <;> cases b <;> cases c <;> intro h1 h2
+    · exact absurd h1 (by decide)
+    · exact ⟨2, by decide, rfl, rfl, rfl⟩
+    · exact ⟨1, by decide, rfl, rfl, rfl⟩
+    · exact ⟨4, by decide, rfl, rfl, rfl⟩
+    · exact ⟨0, by decide, rfl, rfl, rfl⟩
+    · exact ⟨5, by decide, rfl, rfl, rfl⟩
+    · exact ⟨3, by decide, rfl, rfl, rfl⟩
+    · exact absurd h2 (by decide)
+  have proper : ∀ i, i < 6 →
+      (triangle.face i 0 && triangle.face i 1 && triangle.face i 2) = false := by decide
+  intro i hi G ⟨v, hv, hG⟩ hsub
+  have three : ∀ w, w < 3 → w = 0 ∨ w = 1 ∨ w = 2 := by omega
+  have h1 : (G 0 || G 1 || G 2) = true := by
+    rcases three v hv with h | h | h <;> subst h <;> simp [hG]
+  have h2 : (G 0 && G 1 && G 2) = false := by
+    have hp := proper i hi
+    have s0 := hsub 0 (by decide); have s1 := hsub 1 (by decide); have s2 := hsub 2 (by decide)
+    cases h0 : G 0 <;> cases h1 : G 1 <;> cases h2 : G 2 <;> simp
+    rw [s0 h0, s1 h1, s2 h2] at hp; exact absurd hp (by decide)
+  obtain ⟨j, hj, e0, e1, e2⟩ := key _ _ _ h1 h2
+  refine ⟨j, hj, ?_⟩
+  intro w hw
+  rcases three w hw with h | h | h <;> subst h <;> assumption
+
+/-- The same picture for a point of the triangle: height 2 levels at
+vertex 0 and half a level at vertex 1. Level two can be read. -/
+theorem triangle_point : ∃ k j, 1 ≤ k ∧ k ≤ 2 ∧ j < 6 ∧
+    Holds triangle (fun v => if v = 0 then 24 else if v = 1 then 6 else 0) k (triangle.face j) := by
+  refine point_has_claim triangle triangle_closed (by decide) (by decide) (i := 3) (by decide) ?_
+    (by decide) ⟨0, by decide, rfl⟩
+  have : ∀ v, v < 3 → (0 < (if v = 0 then 24 else if v = 1 then 6 else 0) ↔ triangle.face 3 v = true) := by
+    decide
+  exact this
+
+end MeterCount
+
+#print""")
+s=s.replace("#print axioms MeterCount.fewer_levels_fail","#print axioms MeterCount.point_has_claim\n#print axioms MeterCount.fewer_levels_fail")
+s+="#print axioms MeterCount.triangle_closed\n#print axioms MeterCount.triangle_point\n"
+s=s.replace("""   most h vertices. With h - 1 levels the reading can fail:
+   `fewer_levels_fail`.""","""   most h vertices: `point_has_claim`. With h - 1 levels the reading can
+   fail: `fewer_levels_fail`.""")
+open('MeterCount.lean','w').write(s)
+EOF
+lean4 MeterCount.lean 2>&1 | head -60; sed -n '103p' MeterCount.lean; grep -n "hm : L \* h" MeterCount.lean
+===== PRINTED
+MeterCount.lean:103:9: warning: unused variable `h2`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:672:9: warning: unused variable `hm`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:753:38: warning: unused variable `hx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:753:55: warning: unused variable `hR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:774:84: warning: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'MeterCount.claim_exact' depends on axioms: [propext, Quot.sound]
+'MeterCount.claims_pass' depends on axioms: [propext, Quot.sound]
+'MeterCount.holds_zero' depends on axioms: [propext, Quot.sound]
+'MeterCount.some_claim_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.holds_descending' depends on axioms: [propext, Quot.sound]
+'MeterCount.descending_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.solvable_iff_descending' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.readable_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.point_has_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.fewer_levels_fail' depends on axioms: [propext, Quot.sound]
+'MeterCount.settle_up' depends on axioms: [propext, Quot.sound]
+'MeterCount.settle_down' depends on axioms: [propext, Quot.sound]
+'MeterCount.fewer_meters' depends on axioms: [propext, Quot.sound]
+'MeterCount.triangle_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.triangle_distinct' does not depend on any axioms
+'MeterCount.triangle_closed' depends on axioms: [propext, Quot.sound]
+'MeterCount.triangle_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 0
+    have h2 : 2 ^ (n + 1) = 2 ^ n * 2 := rfl
+672:    have hm : L * h ≤ L * (h + 1) := Nat.mul_le_mul_left _ (by omega)
+
+===== COMMAND
+cd /root/work/meters && python3 - <<'EOF'
+s=open('MeterCount.lean').read()
+s=s.replace("    have h2 : 2 ^ (n + 1) = 2 ^ n * 2 := rfl\n","    have : 2 ^ (n + 1) = 2 ^ n * 2 := rfl\n")
+s=s.replace("    have hm : L * h ≤ L * (h + 1) := Nat.mul_le_mul_left _ (by omega)\n","")
+open('MeterCount.lean','w').write(s)
+EOF
+lean4 MeterCount.lean 2>&1 | grep -v "depends on\|does not" ; cp MeterCount.lean /mnt/project-files/handoff/open-questions/universal/proofs/MeterCount.lean
+cat > /root/work/meters/meter_count.py <<'EOF'
+"""Checks for research/universal/meter_count.md.
+
+A complex K of dimension n is given by its facets. The note turns it into
+2n + 3 inequalities and a solid with 2n + 5 travel meters. This program
+tests, in exact arithmetic,
+
+1. the two rows of a level against every claim at random witnesses,
+2. that the complex of descending claims has the homology of K over the
+   field with two elements with n + 1 levels, and not in general with n,
+3. canonical plays in the solid: legal, and with the stated travel,
+4. disturbed plays with reversals in x and z: the value read from the play
+   solves the rows, and all steps of the deformation stay legal and within
+   the caps at the sampled moments.
+
+Run  python3 -B lab/meter_count.py
+"""
+from fractions import Fraction as Q
+from itertools import combinations
+import random
+
+TRIANGLE = [(0, 1), (1, 2), (0, 2)]
+TWO_POINTS = [(0,), (1,)]
+MIXED = [(0, 1, 2), (2, 3), (3, 4), (2, 4), (5,)]
+SPHERE = [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)]
+PLANE = [(0, 1, 2), (0, 1, 3), (0, 2, 4), (0, 3, 5), (0, 4, 5),
+         (1, 2, 5), (1, 3, 4), (1, 4, 5), (2, 3, 4), (2, 3, 5)]
+TORUS = [tuple(sorted(((i) % 7, (i + a) % 7, (i + 3) % 7))) for i in range(7) for a in (1, 2)]
+
+
+def faces(facets):
+    out = {c for f in facets for r in range(1, len(f) + 1) for c in combinations(sorted(f), r)}
+    return sorted(out, key=lambda f: (len(f), f))
+
+
+def up(k, p):
+    return max(Q(0), min(Q(1), 3 * (Q(p) - k + 1)))
+
+
+def down(k, p):
+    return max(Q(0), min(Q(1), 3 * (k - Q(p))))
+
+
+def settle(h, xi, p):
+    """The map called eta in the note."""
+    k = min(h, int(p) + 1)
+    lo, hi = k - Q(2, 3) + xi, k - Q(1, 3) - xi
+    if p <= lo:
+        return max(Q(k - 1), p - xi)
+    if p >= hi:
+        return min(Q(k), p + xi)
+    return k - Q(2, 3) + (p - lo) * Q(1, 3) / (hi - lo)
+
+
+def code(f):
+    return sum(2 ** v for v in f)
+
+
+# ---------------------------------------------------------------- homology
+def rank2(rows):
+    pivots = {}
+    r = 0
+    for row in rows:
+        while row:
+            b = row.bit_length() - 1
+            if b in pivots:
+                row ^= pivots[b]
+            else:
+                pivots[b] = row
+                r += 1
+                break
+    return r
+
+
+def betti(simplices):
+    """simplices: list by size of lists of tuples, closed under faces."""
+    ranks = [0]
+    for a in range(1, len(simplices)):
+        index = {s: i for i, s in enumerate(simplices[a - 1])}
+        ranks.append(rank2([sum(1 << index[s[:i] + s[i + 1:]] for i in range(len(s)))
+                            for s in simplices[a]]))
+    ranks.append(0)
+    return [len(s) - ranks[i] - ranks[i + 1] for i, s in enumerate(simplices)]
+
+
+def by_size(all_faces):
+    top = max(map(len, all_faces))
+    return [[f for f in all_faces if len(f) == r] for r in range(1, top + 1)]
+
+
+def descending(all_faces, levels):
+    """Simplices of the complex of descending claims, as tuples (k, F)."""
+    sets = {f: frozenset(f) for f in all_faces}
+    layers = [[((k, f),) for k in range(1, levels + 1) for f in all_faces]]
+    while True:
+        new = [s + ((k, f),) for s in layers[-1] for k in range(s[-1][0] + 1, levels + 1)
+               for f in all_faces if sets[f] <= sets[s[-1][1]]]
+        if not new:
+            return layers
+        layers.append(new)
+
+
+def trim(b):
+    while len(b) > 1 and b[-1] == 0:
+        b = b[:-1]
+    return b
+
+
+# ------------------------------------------------------------------- rows
+def test_rows(facets, rounds, rng):
+    fs = faces(facets)
+    h = max(map(len, fs))
+    n = 1 + max(v for f in fs for v in f)
+    W = 2 ** n - 1
+    seen = [0, 0]
+    for _ in range(rounds):
+        e = Q(rng.randrange(0, 25), 100)
+        near = rng.random() < 0.7
+        p = [rng.randrange(0, h + 1) + Q(rng.randrange(-8, 9), 400) if near else
+             Q(rng.randrange(0, 120 * h + 1), 120) for _ in range(n)]
+        p = [min(Q(h), max(Q(0), x)) for x in p]
+        for k in range(1, h + 1):
+            ups = [2 ** v * up(k, p[v]) for v in range(n)]
+            downs = [2 ** v * down(k, p[v]) for v in range(n)]
+            for f in fs:
+                passes = sum(ups) + W - code(f) <= W + e and sum(downs) + code(f) <= W + e
+                true = (sum(ups[v] for v in range(n) if v not in f) <= e and
+                        sum(downs[v] for v in f) <= e)
+                assert passes == true
+                seen[true] += 1
+    assert min(seen) > 0
+    return seen
+
+
+# ------------------------------------------------------------------ solid
+class Solid:
+    def __init__(self, facets):
+        fs = faces(facets)
+        h = self.h = max(map(len, fs))
+        n = self.n = 1 + max(v for f in fs for v in f)
+        W, D = 2 ** n - 1, 2 ** n
+        self.labels = [(k, f) for k in range(1, h + 1) for f in fs]
+        zero = lambda x: Q(0)
+        # slots: vote, blank, 1-..h-, blank, 1+..h+
+        names = ["vote", None] + [(k, "-") for k in range(1, h + 1)] + [None] + [(k, "+") for k in range(1, h + 1)]
+        self.names = names
+        self.q = len(names)
+        self.slopes = [3 * (l + 1) for l in range(self.q)]
+        self.S = 3 * self.q + 3
+        self.stages = []
+        for v in range(n):
+            ch = []
+            for s in names:
+                if s in ("vote", None):
+                    ch.append(zero)
+                elif s[1] == "-":
+                    ch.append(lambda x, k=s[0], v=v: Q(2 ** v, D) * down(k, x))
+                else:
+                    ch.append(lambda x, k=s[0], v=v: Q(2 ** v, D) * up(k, x))
+            self.stages.append((h, ch, h + 2))
+        for k0, f in self.labels:
+            ch = []
+            for s in names:
+                if s == "vote":
+                    ch.append(lambda x: down(1, x))
+                elif s is None or s[0] != k0:
+                    ch.append(zero)
+                else:
+                    w = Q(W - code(f) if s[1] == "+" else code(f), D)
+                    ch.append(lambda x, w=w: w * up(1, x))
+            self.stages.append((1, ch, 1))
+        self.M = len(self.stages)
+        self.off, o = [], Q(1)
+        for width, _, _ in self.stages:
+            self.off.append(o)
+            o += width + 1
+        self.X = o
+        self.P = self.q + 2                       # pieces per stage
+        self.H = 2 * self.P * self.M
+        self.meters = [l for l in range(self.q) if names[l] is not None]
+        self.C = {l: 2 * self.M * (self.S - 1 + sum(abs(s - self.slopes[l]) for s in self.slopes))
+                  for l in self.meters}
+        self.allow = {l: (Q(len(self.labels) - 1) if names[l] == "vote" else Q(W, D)) for l in self.meters}
+        self.base = [Q(0)]
+        for _ in range(self.M):
+            for s in [1] + self.slopes + [self.S]:
+                self.base.append(self.base[-1] + 2 * s)
+        assert len(self.meters) + 2 == 2 * (h - 1) + 5
+
+    def place(self, z):
+        """Stage, piece and distance from the bottom of the piece."""
+        j = min(int(z / 2), self.P * self.M - 1)
+        return j // self.P, j % self.P, z - 2 * j
+
+    def slope(self, piece):
+        return 1 if piece == 0 else self.S if piece == self.P - 1 else self.slopes[piece - 1]
+
+    def B(self, z):
+        i, a, t = self.place(z)
+        return self.base[i * self.P + a] + t * self.slope(a)
+
+    def bounds(self, z, x):
+        """Allowed range of y - B(z), or None if x is not allowed."""
+        i, a, t = self.place(z)
+        d = min(t, 2 - t)
+        if 1 <= a <= self.q:
+            width, ch, _ = self.stages[i]
+            p = x - self.off[i]
+            if not 0 <= p <= width:
+                return None
+            return max(Q(-1), ch[a - 1](p) - 2 * (1 - d)), 2 * d
+        if not 0 <= x <= self.X:
+            return None
+        kappa = 1 - t / 2 if a == 0 else Q(0) if i == self.M - 1 else t / 2
+        return kappa - 1, kappa
+
+    def legal(self, play):
+        for x, y, z in play:
+            b = self.bounds(z, x)
+            if b is None or not b[0] <= y - self.B(z) <= b[1]:
+                return False
+        return True
+
+    def travel(self, play):
+        out = {"x": 0, "z": 0, **{l: 0 for l in self.meters}}
+        for (x, y, z), (x1, y1, z1) in zip(play, play[1:]):
+            out["x"] += abs(x1 - x)
+            out["z"] += abs(z1 - z)
+            for l in self.meters:
+                out[l] += abs(y1 - y - self.slopes[l] * (z1 - z))
+        return out
+
+    def target_x(self, u, z):
+        """The function called x-hat in the note."""
+        i, a, t = self.place(z)
+        bottom = 2 * self.P * i + 2
+        top = bottom + 2 * self.q + 1
+        here = self.off[i] + u[i]
+        if bottom <= z <= top:
+            return here
+        if z < bottom:
+            z0 = Q(0) if i == 0 else Q(bottom - 3)
+            x0 = Q(0) if i == 0 else self.off[i - 1] + u[i - 1]
+            return x0 + (here - x0) * (z - z0) / (bottom - z0)
+        z1 = Q(self.H) if i == self.M - 1 else Q(top + 3)
+        x1 = self.X if i == self.M - 1 else self.off[i + 1] + u[i + 1]
+        return here + (x1 - here) * (z - top) / (z1 - top)
+
+    def canon_y(self, u, z):
+        i, a, t = self.place(z)
+        if 1 <= a <= self.q:
+            return self.B(z) + min(t, 2 - t) * self.stages[i][1][a - 1](u[i])
+        return self.B(z)
+
+    def canonical(self, u):
+        """All break points, and a few more."""
+        zs = [Q(j, 2) for j in range(2 * self.H + 1)]
+        return [(self.target_x(u, z), self.canon_y(u, z), z) for z in zs]
+
+    def charge(self, l, u):
+        return sum(self.stages[i][1][l](u[i]) for i in range(self.M))
+
+
+def solution(S, p, full):
+    """Variables of all stages: heights p and the labels in `full` at 1."""
+    return [Q(x) for x in p] + [Q(1) if lab in full else Q(0) for lab in S.labels]
+
+
+def solves(S, u, e=Q(0)):
+    return all(S.charge(l, u) <= S.allow[l] + (e if S.names[l] == "vote" else e / 2 ** S.n) for l in S.meters)
+
+
+def disturbed(S, u, xi, zeta, rng):
+    """A legal play near u. x moves only at the ends of pieces. Height runs
+    back a little inside some pieces. The total backward travel is at most
+    xi in x and zeta in z."""
+    play = [(Q(0), Q(0), Q(0))]
+    x = Q(0)
+    left_x, left_z = xi, zeta
+    for i, (width, ch, mem) in enumerate(S.stages):
+        x = S.off[i] + u[i]
+        for a in range(S.P):
+            z0 = 2 * (S.P * i + a)
+            if 1 <= a <= S.q and rng.random() < 0.3:
+                # move x inside the strip, forward or back
+                r = Q(rng.randrange(-10, 11), 100)
+                new = min(S.off[i] + width, max(S.off[i], x + r))
+                back = max(Q(0), x - new)
+                if back <= left_x:
+                    left_x -= back
+                    x = new
+                    play.append((x, S.B(Q(z0)), Q(z0)))
+            if a in (0, S.P - 1):
+                lift = Q(0)
+            else:
+                lift = ch[a - 1](x - S.off[i])
+            extra = Q(rng.randrange(0, 3), 10) if 1 <= a <= S.q and rng.random() < 0.1 else Q(0)
+            ts = [Q(j, 4) for j in range(1, 9)]
+            if rng.random() < 0.1:
+                b = Q(rng.randrange(1, 4), 4)
+                if b <= left_z:
+                    left_z -= b
+                    c = rng.randrange(3, 8)
+                    ts = ts[:c + 1] + [ts[c] - j * Q(1, 4) for j in range(1, int(4 * b) + 1)] + ts[c - int(4 * b) + 1:]
+            for t in ts:
+                z = z0 + t
+                d = min(t, 2 - t)
+                xx = x
+                if a == S.P - 1 and t > 1:            # leave the strip
+                    nxt = S.off[i + 1] + u[i + 1] if i + 1 < S.M else S.X
+                    xx = x if nxt < x else x + (nxt - x) * (t - 1)
+                play.append((xx, S.B(z) + min(d * (lift + extra), 2 * d), z))
+    x, y, z = play[-1]
+    play.append((S.X, y, z))
+    return play
+
+
+def read(S, play, xi, rng):
+    """Values read from a play, at a random moment that the note allows."""
+    R, top = [], Q(0)
+    for _, _, z in play:
+        top = max(top, z)
+        R.append(top)
+    out, moment = [], []
+    for i, (width, ch, mem) in enumerate(S.stages):
+        m = 2 * (S.P * i + 1 + mem)
+        times = [t for t in range(len(play)) if m + 1 < R[t] < m + 2]
+        t = rng.choice(times)
+        moment.append(t)
+        out.append(settle(width, xi, play[t][0] - S.off[i]))
+    return out, R
+
+
+def within(travel, caps):
+    return all(travel[j] <= caps[j] for j in caps)
+
+
+def deform(S, play, u, R, caps, rng):
+    lerp = lambda a, b, s: a + (b - a) * s
+    goal = [S.target_x(u, r) for r in R]
+    checks = 0
+    for s in (Q(1, 3), Q(1, 2), Q(1)):
+        now = [(lerp(x, g, s), y, z) for (x, y, z), g in zip(play, goal)]
+        assert S.legal(now) and within(S.travel(now), caps)
+        checks += 1
+    size = len(play)
+    for a in (1, 2, rng.randrange(3, 30), size):
+        ys, zs = [], []
+        for t in range(size):
+            win = now[max(0, t - a):t + 1]
+            ys.append(max(w[1] for w in win))
+            zs.append(max(w[2] for w in win))
+        slid = [(g, y, z) for g, y, z in zip(goal, ys, zs)]
+        assert S.legal(slid) and within(S.travel(slid), caps)
+        checks += 1
+    for s in (Q(1, 2), Q(1)):
+        last = [(x, lerp(y, S.canon_y(u, z), s), z) for x, y, z in slid]
+        assert S.legal(last) and within(S.travel(last), caps)
+        checks += 1
+    return checks
+
+
+def test_solid(facets, rounds, rng):
+    S = Solid(facets)
+    fs = faces(facets)
+    xi, zeta = Q(1, 12), Q(3, 4)
+    stats = [0, 0, 0]
+    for _ in range(rounds):
+        # a random point of K: a face, a top vertex, other heights
+        f = rng.choice(fs)
+        p = [Q(0)] * S.n
+        for v in f:
+            p[v] = Q(rng.randrange(1, 12 * S.h + 1), 12)
+        p[rng.choice(f)] = Q(S.h)
+        true = [(k, g) for k, g in S.labels
+                if all(p[v] >= k for v in g) and all(p[v] <= k - 1 for v in range(S.n) if v not in g)]
+        assert true                                # h levels are enough
+        full = [lab for lab in true if rng.random() < 0.6] or [rng.choice(true)]
+        u = solution(S, p, full)
+        assert solves(S, u)
+        play = S.canonical(u)
+        t = S.travel(play)
+        assert S.legal(play) and t["x"] == S.X and t["z"] == S.H
+        assert all(t[l] == S.C[l] + 2 * S.charge(l, u) for l in S.meters)
+        stats[0] += 1
+        wild = disturbed(S, u, xi, zeta, rng)
+        assert S.legal(wild)
+        tr = S.travel(wild)
+        assert tr["x"] <= S.X + 2 * xi and tr["z"] <= S.H + 2 * zeta
+        v, R = read(S, wild, xi, rng)
+        assert all(tr[l] >= S.C[l] + 2 * S.charge(l, v) for l in S.meters)
+        stats[1] += 1
+        caps = {**tr, "x": S.X + 2 * xi, "z": S.H + 2 * zeta}
+        stats[2] += deform(S, wild, v, R, caps, rng)
+    return S, stats
+
+
+def main():
+    rng = random.Random(7)
+    for name, K in (("triangle boundary", TRIANGLE), ("mixed complex", MIXED), ("projective plane", PLANE)):
+        seen = test_rows(K, 120, rng)
+        print(f"rows, {name}: {sum(seen)} claims tested, {seen[1]} true")
+    for h in (1, 2, 3):
+        xi = Q(1, 12)
+        for j in range(0, 240 * h + 1):
+            p = Q(j, 240)
+            e = settle(h, xi, p)
+            for k in range(1, h + 1):
+                assert up(k, e) <= up(k, p - xi) and down(k, e) <= down(k, p + xi)
+    print("corrected heights: all charges within bounds")
+    for name, K in (("two points", TWO_POINTS), ("triangle boundary", TRIANGLE), ("mixed complex", MIXED),
+                    ("two-sphere", SPHERE), ("projective plane", PLANE), ("torus", TORUS)):
+        fs = faces(K)
+        h = max(map(len, fs))
+        want = trim(betti(by_size(fs)))
+        got = trim(betti(descending(fs, h)))
+        assert want == got
+        less = trim(betti(descending(fs, h - 1))) if h > 1 else None
+        print(f"homology, {name}: {want} with {h} levels, {less} with one level fewer")
+    for name, K, rounds in (("two points", TWO_POINTS, 30), ("triangle boundary", TRIANGLE, 12),
+                            ("mixed complex", MIXED, 2)):
+        S, stats = test_solid(K, rounds, rng)
+        print(f"solid, {name}: {len(S.meters) + 2} meters, {S.M} stages, height {S.H}; "
+              f"{stats[0]} canonical plays, {stats[1]} disturbed plays, {stats[2]} deformed plays")
+
+
+if __name__ == "__main__":
+    main()
+EOF
+timeout 600 python3 -B meter_count.py
+===== PRINTED
+Exit code 1
+MeterCount.lean:752:38: warning: unused variable `hx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:752:55: warning: unused variable `hR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:773:84: warning: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+lean exit 0
+rows, triangle boundary: 1440 claims tested, 78 true
+rows, mixed complex: 4680 claims tested, 22 true
+rows, projective plane: 11160 claims tested, 43 true
+corrected heights: all charges within bounds
+homology, two points: [2] with 1 levels, None with one level fewer
+homology, triangle boundary: [1, 1] with 2 levels, [6] with one level fewer
+homology, mixed complex: [2, 1] with 3 levels, [2, 7] with one level fewer
+homology, two-sphere: [1, 0, 1] with 3 levels, [1, 23] with one level fewer
+homology, projective plane: [1, 1, 1] with 3 levels, [1, 60] with one level fewer
+homology, torus: [1, 2, 1] with 3 levels, [1, 85] with one level fewer
+Traceback (most recent call last):
+  File "/root/work/meters/meter_count.py", line 427, in <module>
+    main()
+    ~~~~^^
+  File "/root/work/meters/meter_count.py", line 421, in main
+    S, stats = test_solid(K, rounds, rng)
+               ~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/root/work/meters/meter_count.py", line 388, in test_solid
+    assert tr["x"] <= S.X + 2 * xi and tr["z"] <= S.H + 2 * zeta
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+===== COMMAND
+cd /root/work/meters && sed -i 's/            if rng.random() < 0.1:\n                b = /&/; s/^            if rng.random() < 0.1:$/            if a < S.P - 1 and rng.random() < 0.1:/' meter_count.py && time timeout 600 python3 -B meter_count.py | tail -4; cp meter_count.py /mnt/project-files/handoff/open-questions/universal/lab/meter_count.py
+===== PRINTED
+homology, torus: [1, 2, 1] with 3 levels, [1, 85] with one level fewer
+solid, two points: 5 meters, 4 stages, height 56; 30 canonical plays, 30 disturbed plays, 270 deformed plays
+solid, triangle boundary: 7 meters, 15 stages, height 270; 12 canonical plays, 12 disturbed plays, 108 deformed plays
+solid, mixed complex: 9 meters, 45 stages, height 990; 2 canonical plays, 2 disturbed plays, 18 deformed plays
+
+real	0m46.097s
+user	0m45.955s
+sys	0m0.032s
+
+===== COMMAND
+cd /root/work/meters && python3 - <<'EOF'
+s=open('MeterCount.lean').read()
+s=s.replace("theorem settle_between {R x r : Nat} (hx : 4 * x ≤ R) (hR : 0 < R) (h1","theorem settle_between {R x r : Nat} (h1")
+s=s.replace("have := settle_between hx hR (by omega)","have := settle_between (by omega : R + x ≤ r)")
+s=s.replace("(hR : 0 < R) (hr : r ≤ 3 * R) (hk : 1 ≤ k) :\n    up R k","(hR : 0 < R) (hr : r ≤ 3 * R) :\n    up R k")
+open('MeterCount.lean','w').write(s)
+EOF
+lean4 MeterCount.lean 2>&1 | grep -v "depends on\|does not"
+===== PRINTED
+MeterCount.lean:763:50: warning: unused variable `hR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+lean exit 0
+
+===== COMMAND
+cd /root/work/meters && python3 - <<'EOF'
+s=open('MeterCount.lean').read()
+s=s.replace("theorem settle_le {R x r : Nat} (hx : 4 * x ≤ R) (hR : 0 < R) (hr","theorem settle_le {R x r : Nat} (hx : 4 * x ≤ R) (hr")
+s=s.replace("settle_le hx hR hr","settle_le hx hr")
+open('MeterCount.lean','w').write(s)
+EOF
+lean4 MeterCount.lean 2>&1 | grep -v "depends on\|does not"
+python3 - <<'EOF'
+p='/root/work/meters/meter_count.md'
+s=open(p).read()
+def r(a,b,c=1):
+    global s
+    assert s.count(a)==c,(a,s.count(a)); s=s.replace(a,b)
+r("""**Status: written. Complete proof, no second reading. The finite part is in Lean ([MeterCount](../../proofs/MeterCount.lean)) and tested by [a program](../../lab/meter_count.py).**""",
+"""**Status: written. Complete proof, no second reading. The finite part is in Lean ([MeterCount](../../proofs/MeterCount.lean)). [A program](../../lab/meter_count.py) tests the rest on small complexes.**""")
+r("**For every finite simplicial complex K of dimension n there is","**For every nonempty finite simplicial complex K of dimension n there is")
+r("The [lower bound](travel_meters.md) is at least (n − 7)/2 meters, so the true number grows linearly.","Some complexes of dimension n need at least [(n − 7)/2 meters](travel_meters.md), so the true number grows linearly.")
+a=s.index("## What is checked by machine"); 
+s=s[:a]+"""## What is checked by machine
+
+MeterCount.lean has Part 1 in integers, with charges in units of 1/R. A full claim passes its rows only if it is true up to the allowance, and true claims pass. The sets of full claims that solve the system are exactly the descending ones. A point of K with its largest coordinate at the top has a true claim. The map η does what is stated. The count is 2n + 5, below the old one from n = 2 on. Homotopy, continuous plays and the solid are not in Lean.
+
+The program works in exact fractions. It tests both rows of a level against all claims at random witnesses. It finds that Δ has the homology of K for two points, a circle, a two-sphere, the projective plane, a torus and a mixed complex, and that one level fewer gives other homology in each case of dimension one or two. It builds the solid for the first two and the mixed complex and measures canonical plays. It also measures plays disturbed by reversals in x and z and follows their deformation at sampled moments. All were legal and within the caps.
+
+## What remains
+
+1. **The factor two.** It is open whether n plus a constant is enough. An argument in the [second reading](travel_meters_review.md) would raise the lower bound to n − 2. In the present pattern rows cannot be saved by putting tests of several levels in one row at different scales. A level without a claim must be free, and its freedom swamps every test at a smaller scale in that row. Up to h − 1 levels can be unreadable, so any level may be the only one with a claim, and both its tests must come first in some row. That gives 2h rows. Other patterns are not excluded.
+2. **Precision.** The older designs in dimension two have thirteen or fifteen meters with quadratic or linear denominators, where this one needs about N digits.
+3. **Filtrations.** The older designs also realize prescribed filtrations with one extra meter per grade. That has not been carried over.
+
+## Prior work
+
+The pattern of several readings, each blind in a few places but never all at once, is that of the superposition theorems of Kolmogorov and Ostrand. There 2n + 1 readings recover every continuous function on a compact metric space of dimension n, and Sternfeld showed that fewer do not suffice (see [Basic embeddings and Hilbert's 13th problem](https://arxiv.org/pdf/1003.1586) and [Spaces with a finite family of basic functions](https://arxiv.org/pdf/0809.4733)). These theorems are not used here, and the lower bound does not transfer, since only the homotopy type is prescribed. [Minkowski complexes](https://arxiv.org/pdf/1607.07814) extend threshold complexes and represent every complex in a dimension equal to the number of its facets. Searches found no earlier bound, linear in the dimension, for the number of additive tests or capped variations.
+"""
+r("""This proves Theorem 1. With fewer than h levels the cover in Lemma 4 misses points of A.
+
+""","""This proves Theorem 1. With fewer than h levels the sets in Lemma 4 miss points of A.
+
+""")
+open(p,'w').write(s)
+EOF
+wc -w meter_count.md; sed -n 20,60p meter_count.md
+===== PRINTED
+lean exit 0
+3318 meter_count.md
+
+Let K be nonempty with vertices 0, …, N − 1. Write code(F) = Σ_{v∈F} 2^v and W = 2^N − 1. A *label* is a pair (k, F) with 1 ≤ k ≤ h and F a nonempty face. Let L be the number of labels. For each level define two functions of a real number p.
+
+* up_k is 0 for p ≤ k − 1, rises linearly to 1 on [k − 1, k − 2/3] and stays 1.
+* down_k is 1 for p ≤ k − 1/3, falls linearly to 0 on [k − 1/3, k] and stays 0.
+
+At every p at least one of them is 1. The variables are p(v) ∈ [0, h] for each vertex and y(k, F) ∈ [0, 1] for each label. The conditions are, for every level k,
+
+* (vote) Σ_{labels} down_1(y) ≤ L − 1 + e,
+* (k+) Σ_v 2^v up_k(p(v)) + Σ_F up_1(y(k, F)) (W − code F) ≤ W + e,
+* (k−) Σ_v 2^v down_k(p(v)) + Σ_F up_1(y(k, F)) code F ≤ W + e.
+
+The allowance e may be a different number in [0, 1/4) in each condition. Let Z be the set of solutions.
+
+**Theorem 1.** Z is homotopy equivalent to K.
+
+**Claims are exact.** For a label let C(k, F) be the set of p with Σ_{v∉F} 2^v up_k(p(v)) ≤ e and Σ_{v∈F} 2^v down_k(p(v)) ≤ e, with the e of (k+) and (k−). In C(k, F) each v outside F has p(v) ≤ k − 1 + 1/12 and each v in F has p(v) ≥ k − 1/12.
+
+*Lemma 1.* Suppose y(k, F) ≥ 1/3. Then a solution has p ∈ C(k, F). Conversely, if p ∈ C(k, F), and F is the only label of level k with y > 0, then (k+) and (k−) hold. They also hold when no label of level k has y > 0.
+
+*Proof.* If y(k, F) ≥ 1/3 then up_1(y) = 1. So Σ 2^v up_k ≤ code F + e and Σ 2^v down_k ≤ W − code F + e. Let G be the set of v with down_k(p(v)) < 1. There up_k = 1. So code G ≤ code F + e, and W − code G ≤ W − code F + e. The codes are integers and e < 1, so they agree and G = F. Subtract the full terms from both sums. For the converse, in (k+) the members of F pay at most code F, the others at most e and the claim at most W − code F. The same count works for (k−). Without claims both sums are at most W. ∎
+
+**Which labels can hold together.** Call a nonempty set of labels *descending* if its levels are distinct and k < k' implies F ⊇ F'.
+
+*Lemma 2.* For a set σ of labels the intersection C(σ) of its C(k, F) is nonempty exactly when σ is descending, and then it is contractible.
+
+*Proof.* A point p of C(k, F) determines F, as the v with p(v) ≥ k − 1/12. For k < k' every v in F' has p(v) ≥ k' − 1/12 > k − 1 + 1/12, so it lies in F. Conversely let the levels be k_1 < … < k_s. Put k_0 = 0, F_0 = all vertices and F_{s+1} = ∅. Let B(σ) be the box where p(v) ∈ [k_j, k_{j+1} − 1] for v ∈ F_j ∖ F_{j+1}, with upper end h when j = s. It is nonempty and lies in C(σ). Move each p(v) in a straight line to the nearest point of its interval. Raising p(v) to k_j lowers the functions down_k with k = k_1, …, k_j, which are those checked for v ∈ F_1, …, F_j, and up_k stays 0 for k = k_{j+1}, …. Lowering p(v) to k_{j+1} − 1 lowers up_k for those later levels and keeps the earlier down_k at 0. So the motion stays in C(σ) and ends in a convex box. ∎
+
+Let Δ be the simplicial complex whose simplices are the descending sets.
+
+*Lemma 3.* Z is homotopy equivalent to Δ.
+
+*Proof.* Let Z_0 be the set of pairs (p, w) with w a point of Δ in barycentric coordinates and p ∈ C(supp w). Its projection to Δ is a homotopy equivalence, because Z_0 is glued from the products C(σ) × σ and every C(σ) is contractible (Hatcher, Section 4.G). It remains to compare Z and Z_0. Put g = 1 − down_1, which is positive exactly for y > 2/3.
+
+From Z to Z_0 send (p, y) to (p, g(y)/Σ g(y)). The vote gives Σ g ≥ 1 − e > 0. A label with g > 0 has y > 2/3, so it holds at p by Lemma 1, and the support is descending.
+
+From Z_0 to Z send (p, w) to (p, y'') with y'' = min(1, L w). Some w is at least 1/L, so some y'' is 1 and the vote holds. Labels with y'' > 0 hold at p, so at most one per level occurs and Lemma 1 gives the other rows.
+
+Starting in Z, go from y to max(y, y'') and then down to y'', linearly. In the first step only labels with y > 2/3 change, so up_1 stays 1 and g grows. In the second step all terms up_1 fall, and a label with y'' = 1 stays at 1. So all conditions hold throughout. Starting in Z_0, the new weights have their support in supp w, and linear interpolation stays in Z_0. ∎
+
+*Lemma 4.* Δ is homotopy equivalent to K.
+
+===== COMMAND
+cd /root/app && python3 - <<'EOF'
+import re
+s=open('/root/work/meters/meter_count.md').read()
+print(len([w for w in s.split() if re.search('[A-Za-z]{2,}',w)]))
+EOF
+grep -n -i "meter" research/universal/subtheorems.md INDEX.md index/plain_words.md README.md THEORY.md | cut -c1-300; grep -n "universal_layers\|travel_meters" research/README.md research/families.csv | cut -c1-500; sed -n '/two_readings/,/^$/p' index/theorems.md; cat /mnt/project-files/handoff/open-questions/universal/filing/riders.md | head -60; grep -n "Growth rate" -A3 research/universal/travel_meters.md
+===== PRINTED
+2356
+research/universal/subtheorems.md:79:- **Travel.** How far things move, with loose parts (`windowed_distance`, `true_prices_loose`, step E), and the sharp number of travel meters (step C).
+INDEX.md:39:| C | Travel meters | `no_fixed_meters` | The sharp number |
+THEORY.md:11:The supplied route goes through each required opening once. At a pose (a, angle), the ring center is at radius a + L, where L is the ring centerline radius. The opening points inward. Each leg changes only angle or radius. For a frame point at radius R and angular offset b, the squared 
+research/README.md:74:To see where universality stops, compare [eleven, thirteen and fifteen readings](universal/universal_layers.md#exact-examples-and-limits) with [one vertical reading](spaces/roof_gates.md) and the [obstruction for nested rooms](spaces/roof_forests.md). The [switch count](spaces/loop_panel.md#exact-price-of-the-product-tests) links loops to hypergraph coloring. Other links to combinatorics include [chains of subsets](words/word_resources.md#maximal-chains-and-prior-work) and 
+research/README.md:430:| How far do four orders on flags reduce the cost? | [Eleven travel limits](universal/universal_layers.md) · [Constructor](../lab/universal_layers.py) |
+research/README.md:533:| How many travel meters reach every solution space? | [No fixed number](universal/travel_meters.md) · [Review](universal/travel_meters_review.md) · [At minimum travel](universal/exact_travel.md) |
+research/families.csv:361:layer_axes,Eleven readings for all finite two dimensional complexes,universal/universal_layers.md,Four orders on the full flags,motion,flags of nonempty faces,prescribe admissible supports,all timed solutions up to homotopy,realize arbitrary finite two dimensional complexes,total travel readings,proof,parity lists reduce the general h bound to 2h(h-2)+5 for h at least two and eleven in dimension two,precision may be exponential and global minimum outside these assignmen
+research/families.csv:362:layer_precision,Precision versus travel count,universal/universal_layers.md,Thirteen readings with quadratic denominators,motion,double subdivision of a two dimensional complex,share an edge test with a triangle test,admissible supports,keep all flag labels,readings and denominator,proof,thirteen readings achieve quadratic denominators and fifteen achieve linear denominators,does not imply printable precision,layer_axes row_precision linear_rows
+research/families.csv:363:layer_order,Nonembedding bounds on groups of support tests,universal/universal_layers.md,A matching lower bound with assigned comparisons,graph,rank pairs of flags on complete skeletons,assign groups of additive tests,all required rank comparisons,prove minimum rows under assignment,number of disjoint comparison rows,proof,eleven or fifteen total readings are sharp in dimension two with the corresponding assigned duties,assumes exact flags and designated responsibilitie
+### two_readings
+- status: reviewed
+- where: research/universal/one_dial.md; research/universal/one_dial_review.md; proofs/ScalarMeter.lean `two_meters`
+- says: Every finite connected complex of any dimension has two piecewise linear readings whose joint variation gives the exact edge distance between vertices. Two is the least number in general.
+- for: A-
+
+- needs: one_machine_four two_readings
+
+# riders: filing sheet (sections 1 to 4 final, section 5 in progress)
+
+## 1. State
+- Question "A hidden piece carried by a switch": answered by handoff/puzzle-motion-3/riding_pieces. Second reading done: research/bars/riding_pieces_review.md. File the note together with the corrections below.
+- The Lean file of that folder fails in Lean 4.12.0. Use proofs/RidingPieces.lean of this delivery in its place. proofs/HiddenRiders.lean is an addition.
+151:1. **Growth rate.** Linear lower bound (n−7)/2 against the quadratic upper bound 2(n+1)(n−1)+5 for n-dimensional complexes.
+152-2. **Sharper constant.** Cutting by a clock that advances with time plus spent budget should make consecutive states close, replace 2d by d+1 in Step 5, and give n ≤ D+m+2. This is NOT proved here.
+153-3. **Restricted classes.** The obstruction lives in π_1. Whether a constant m suffices for all simply connected finite complexes, all products of spheres, or all joins is untouched. No new positive class is proved here.
+154-4. **Uncapped or non-additive readings.** Meters that are not additive under concatenation are not covered.
+
+===== COMMAND
+cd /root/work/meters && R=/mnt/project-files/handoff/open-questions/universal && cp meter_count.md $R/research/universal/ && cp MeterCount.lean $R/proofs/ && cp meter_count.py $R/lab/ && sleep 10 && for f in research/universal/meter_count.md proofs/MeterCount.lean lab/meter_count.py; do cmp $R/$f $(basename $f) && echo ok; done; lean4 $R/proofs/MeterCount.lean | tail -3
+===== PRINTED
+ok
+ok
+ok
+'MeterCount.triangle_closed' depends on axioms: [propext, Quot.sound]
+'MeterCount.triangle_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 0

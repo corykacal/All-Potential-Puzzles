@@ -1,0 +1,10 @@
+
+end OneBall
+
+#print axioms OneBall.one_ball
+#print axioms OneBall.few_tilts
+#print axioms OneBall.size_of_tray
+#print axioms OneBall.door_iff
+#print axioms OneBall.only_doors
+#print axioms OneBall.hand_reverses
+#print axioms OneBall.tray_small

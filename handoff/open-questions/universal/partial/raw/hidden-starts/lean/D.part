@@ -1,0 +1,384 @@
+
+/-! ### Machines that show a puzzle with a hidden start -/
+
+section Machines
+
+variable {P : Type} {H : Game P O M C} {G : Game Q O M C} {see : P → Q} {σ : Strategy O M C}
+
+/-- The machine `H` shows the puzzle `G` through `see`. Every motion of the machine is a move of
+the puzzle, and every move of the puzzle can be made from **every** pose of the machine that shows
+its start. -/
+structure Shows (H : Game P O M C) (G : Game Q O M C) (see : P → Q) : Prop where
+  read : ∀ s, H.read s = G.read (see s)
+  asks : ∀ o m, H.asks o m ↔ G.asks o m
+  allow : ∀ o m o', H.allow o m o' ↔ G.allow o m o'
+  down : ∀ {c s t}, H.step c s t → G.step c (see s) (see t)
+  up : ∀ {c s p}, G.step c (see s) p → ∃ t, H.step c s t ∧ see t = p
+
+/-- The states of the puzzle that are shown by a pose in `B`. -/
+def Shown (see : P → Q) (B : P → Prop) : Q → Prop := fun q => ∃ s, B s ∧ see s = q
+
+theorem Shows.play_down (sh : Shows H G see) {s₀ s : P} {h : Past O M C} (w : Play H σ s₀ h s) :
+    Play G σ (see s₀) h (see s) := by
+  induction w with
+  | start => exact .start
+  | move _ a s ih =>
+    rw [sh.read] at a s ⊢
+    rw [sh.read]
+    exact ih.move ((sh.asks _ _).1 a) (sh.down s)
+
+theorem Shows.play_up (sh : Shows H G see) {s₀ : P} {q₀ q : Q} {h : Past O M C}
+    (e : see s₀ = q₀) (w : Play G σ q₀ h q) : ∃ s, see s = q ∧ Play H σ s₀ h s := by
+  subst e
+  induction w with
+  | start => exact ⟨s₀, rfl, .start⟩
+  | move _ a s ih =>
+    obtain ⟨s₁, rfl, w₁⟩ := ih
+    obtain ⟨t, st, rfl⟩ := sh.up s
+    refine ⟨t, rfl, ?_⟩
+    rw [← sh.read] at a st ⊢
+    rw [← sh.read]
+    exact w₁.move ((sh.asks _ _).2 a) st
+
+theorem Shows.safe (sh : Shows H G see) {m : M} {c : C} {s : P} :
+    Safe H m c s ↔ Safe G m c (see s) := by
+  constructor
+  · rintro ⟨⟨t, st⟩, f⟩
+    refine ⟨⟨_, sh.down st⟩, fun p k => ?_⟩
+    obtain ⟨t, st, rfl⟩ := sh.up k
+    have := (sh.allow _ _ _).1 (f t st)
+    rw [sh.read, sh.read] at this
+    exact this
+  · rintro ⟨⟨p, k⟩, f⟩
+    obtain ⟨t, st, rfl⟩ := sh.up k
+    refine ⟨⟨t, st⟩, fun t' st' => ?_⟩
+    rw [sh.read, sh.read]
+    exact (sh.allow _ _ _).2 (f _ (sh.down st'))
+
+/-- The machine and the puzzle have the same winning strategies. -/
+theorem same_strategies (sh : Shows H G see) (B : P → Prop) :
+    Wins H σ B ↔ Wins G σ (Shown see B) := by
+  constructor
+  · rintro w _ ⟨s₀, b, rfl⟩ h q v m a
+    obtain ⟨s, rfl, v'⟩ := sh.play_up rfl v
+    have := w s₀ b h s v' m ((sh.asks _ _).2 (by rw [sh.read]; exact a))
+    rw [sh.safe, sh.read] at this
+    exact this
+  · intro w s₀ b h s v m a
+    have := w _ ⟨s₀, b, rfl⟩ h _ (sh.play_down v) m ((sh.asks _ _).1 (by rw [← sh.read]; exact a))
+    rw [sh.safe, sh.read]
+    exact this
+
+/-- After every past the player knows the same about the puzzle. -/
+theorem same_knowledge (sh : Shows H G see) (B : P → Prop) :
+    ∀ (h : Past O M C) (q : Q), Shown see (Know H B h) q ↔ Know G (Shown see B) h q
+  | [], _ => Iff.rfl
+  | (_, c, o) :: h, q => by
+    constructor
+    · rintro ⟨t, ⟨s, k, st, r⟩, rfl⟩
+      exact ⟨see s, (same_knowledge sh B h _).1 ⟨s, k, rfl⟩, sh.down st, by rw [← sh.read]; exact r⟩
+    · rintro ⟨p, k, st, r⟩
+      obtain ⟨s, k', rfl⟩ := (same_knowledge sh B h _).2 k
+      obtain ⟨t, st', rfl⟩ := sh.up st
+      exact ⟨t, ⟨s, k', st', by rw [sh.read]; exact r⟩, rfl⟩
+
+end Machines
+
+/-! ### Examples -/
+
+theorem wins_by {G : Game Q O M C} {σ : Strategy O M C} {B : Q → Prop} {o₀ : O}
+    (I : Past O M C → Q → Prop) (one : ∀ q, B q → G.read q = o₀) (start : ∀ q, B q → I [] q)
+    (next : ∀ h q m, I h q → G.asks (G.read q) m → Safe G m (σ o₀ h m) q ∧
+      ∀ p, G.step (σ o₀ h m) q p → I ((m, σ o₀ h m, G.read p) :: h) p) : Wins G σ B := by
+  have key : ∀ q₀, B q₀ → ∀ h q, Play G σ q₀ h q → I h q := by
+    intro q₀ b h q w
+    have r := one q₀ b
+    subst r
+    induction w with
+    | start => exact start _ b
+    | move _ a s ih => exact (next _ _ _ ih a).2 _ s
+  intro q₀ b h q w m a
+  rw [one q₀ b]
+  exact (next h q m (key q₀ b h q w) a).1
+
+/-- A bead is under one of `k` cups. Knob `i` jams when the bead is under cup `i`. Otherwise it
+blinks a lamp and nothing moves. The lamp has to blink forever. -/
+def cups (k : Nat) : Game (Fin k) Unit Unit (Fin k) where
+  read _ := ()
+  step c q p := q ≠ c ∧ p = q
+  asks _ _ := True
+  allow _ _ _ := True
+  busy _ := ⟨(), trivial⟩
+
+theorem cups_part {k : Nat} {B : Fin k → Prop} {i : Fin k} (no : ¬ B i) :
+    Wins (cups k) (fun _ _ _ => i) B := by
+  refine wins_by (o₀ := ()) (fun _ q => B q) (fun _ _ => rfl) (fun _ b => b) fun h q m b _ => ?_
+  have ne : q ≠ i := fun e => no (e ▸ b)
+  exact ⟨⟨⟨q, ne, rfl⟩, fun _ _ => trivial⟩, fun p s => s.2 ▸ b⟩
+
+theorem cups_all {k : Nat} (pos : 0 < k) : ¬ ∃ σ, Wins (cups k) σ (fun _ => True) := by
+  rintro ⟨σ, w⟩
+  obtain ⟨p, s, _⟩ := (w ⟨0, pos⟩ trivial [] _ .start () trivial).1
+  obtain ⟨p, s, _⟩ := (w (σ () [] ()) trivial [] _ .start () trivial).1
+  exact s rfl
+
+/-- The same lamp without cups. Every knob works. -/
+def lamp (k : Nat) : Game Unit Unit Unit (Fin k) where
+  read _ := ()
+  step _ _ _ := True
+  asks _ _ := True
+  allow _ _ _ := True
+  busy _ := ⟨(), trivial⟩
+
+/-- It is not enough that every move works from some pose. The cups show the lamp in this weaker
+sense, and every pose can be played when it is known. Still no strategy works for all poses. -/
+theorem some_pose_is_not_enough :
+    (∀ c s t, (cups 2).step c s t → (lamp 2).step c () ()) ∧
+    (∀ c, ∃ s t, (cups 2).step c s t) ∧
+    (∀ s, ∃ σ, Wins (cups 2) σ (fun q => q = s)) ∧
+    (∃ σ, Wins (lamp 2) σ (fun _ => True)) ∧
+    ¬ ∃ σ, Wins (cups 2) σ (fun _ => True) := by
+  refine ⟨fun _ _ _ _ => trivial, ?_, ?_, ⟨fun _ _ _ => 0, ?_⟩, cups_all (by decide)⟩
+  · intro c
+    refine ⟨1 - c, 1 - c, ?_, rfl⟩
+    revert c; decide
+  · intro s
+    refine ⟨_, cups_part (i := 1 - s) ?_⟩
+    revert s; decide
+  · intro _ _ _ _ _ _ _
+    exact ⟨⟨(), trivial⟩, fun _ _ => trivial⟩
+
+/-- Second Press. A pocket is `(blue, second)`. Knob `true` moves between the pockets of the same
+number and jams at the second blue pocket. Knob `false` moves from there to the first green pocket
+and jams elsewhere. -/
+def pressed : Bool → Bool × Bool → Option (Bool × Bool)
+  | true, (false, n) => some (true, n)
+  | true, (true, false) => some (false, false)
+  | true, (true, true) => none
+  | false, (true, true) => some (false, false)
+  | false, _ => none
+
+def press : Game (Bool × Bool) Bool Unit Bool where
+  read q := q.1
+  step c q p := pressed c q = some p
+  asks _ _ := True
+  allow o _ o' := o' = !o
+  busy _ := ⟨(), trivial⟩
+
+theorem press_first : Wins press (fun _ _ _ => true) (fun q => q = (false, false)) := by
+  refine wins_by (o₀ := false) (fun _ q => q.2 = false) (fun q e => e ▸ rfl) (fun q e => e ▸ rfl) ?_
+  rintro h ⟨b, n⟩ m rfl _
+  cases b
+  · exact ⟨⟨⟨_, rfl⟩, fun p s => by cases s; rfl⟩, fun p s => by cases s; rfl⟩
+  · exact ⟨⟨⟨_, rfl⟩, fun p s => by cases s; rfl⟩, fun p s => by cases s; rfl⟩
+
+theorem press_second :
+    Wins press (fun _ h _ => h.length != 1) (fun q => q = (false, true)) := by
+  refine wins_by (o₀ := false)
+    (fun h q => (h.length = 0 ∧ q = (false, true)) ∨ (h.length = 1 ∧ q = (true, true)) ∨
+      (2 ≤ h.length ∧ q.2 = false)) (fun q e => e ▸ rfl) (fun q e => .inl ⟨rfl, e⟩) ?_
+  rintro h q m (⟨l, rfl⟩ | ⟨l, rfl⟩ | ⟨l, e⟩) _
+  · simp only [l]
+    exact ⟨⟨⟨(true, true), rfl⟩, fun p s => by cases s; rfl⟩,
+      fun p s => by cases s; exact .inr (.inl ⟨by simp [l], rfl⟩)⟩
+  · simp only [l]
+    exact ⟨⟨⟨(false, false), rfl⟩, fun p s => by cases s; rfl⟩,
+      fun p s => by cases s; exact .inr (.inr ⟨by simp [l], rfl⟩)⟩
+  · have ne : (h.length != 1) = true := by simp; omega
+    simp only [ne]
+    obtain ⟨b, n⟩ := q
+    cases e
+    cases b
+    · exact ⟨⟨⟨_, rfl⟩, fun p s => by cases s; rfl⟩,
+        fun p s => by cases s; exact .inr (.inr ⟨by simp; omega, rfl⟩)⟩
+    · exact ⟨⟨⟨_, rfl⟩, fun p s => by cases s; rfl⟩,
+        fun p s => by cases s; exact .inr (.inr ⟨by simp; omega, rfl⟩)⟩
+
+/-- Each green pocket wins when it is known, and one first press is safe for both. Still no
+strategy works for an unknown green pocket. -/
+theorem second_press :
+    (∀ q, press.read q = false → ∃ σ, Wins press σ (fun p => p = q)) ∧
+    (∃ c, ∀ q, press.read q = false → Safe press () c q) ∧
+    ¬ ∃ σ, Wins press σ (Fiber press false) := by
+  refine ⟨?_, ⟨true, ?_⟩, ?_⟩
+  · rintro ⟨_, n⟩ rfl
+    cases n
+    · exact ⟨_, press_first⟩
+    · exact ⟨_, press_second⟩
+  · rintro ⟨_, n⟩ rfl
+    exact ⟨⟨_, rfl⟩, fun p s => by cases s; rfl⟩
+  · rintro ⟨σ, w⟩
+    have first := w (false, false) rfl [] _ .start () trivial
+    have e : σ false [] () = true := by
+      obtain ⟨⟨p, s⟩, _⟩ := first
+      change pressed (σ false [] ()) (false, false) = some p at s
+      cases c : σ false [] ()
+      · rw [c] at s; cases s
+      · rfl
+    have a := w (false, false) rfl _ (true, false) (.move .start (m := ()) trivial
+      (show pressed (σ false [] ()) _ = _ by rw [e]; rfl)) () trivial
+    have b := w (false, true) rfl _ (true, true) (.move .start (m := ()) trivial
+      (show pressed (σ false [] ()) _ = _ by rw [e]; rfl)) () trivial
+    obtain ⟨⟨p, s⟩, _⟩ := a
+    obtain ⟨⟨p', s'⟩, _⟩ := b
+    change pressed (σ false [((), σ false [] (), true)] ()) (true, false) = some p at s
+    change pressed (σ false [((), σ false [] (), true)] ()) (true, true) = some p' at s'
+    cases c : σ false [((), σ false [] (), true)] ()
+    · rw [c] at s; cases s
+    · rw [c] at s'; cases s'
+
+/-! ### Four states are needed -/
+
+section Four
+
+variable {G : Game Q O M C} {all : List Q} (every : ∀ q, q ∈ all)
+
+include every in
+theorem few {l : List Q} (nd : l.Nodup) : l.length ≤ all.length := short nd fun x _ => every x
+
+include every in
+/-- With at most three states and prescribed readings there is no delayed failure. If every home
+state can be won when it is known and every first request has a command that is safe for all home
+states, then one strategy wins for an unknown home state. -/
+theorem four_needed (le : all.length ≤ 3) (fixed : Fixed G) {h : O} (n : ∃ q, G.read q = h)
+    (known : ∀ q, G.read q = h → ∃ σ, Wins G σ (fun p => p = q))
+    (first : ∀ m, G.asks h m → ∃ c, ∀ q, G.read q = h → Safe G m c q) :
+    ∃ σ, Wins G σ (Fiber G h) := by
+  have known' : ∀ q, G.read q = h → Good G (fun p => p = q) := fun q r =>
+    (solve (B := fun p => p = q) (o₀ := h) ⟨q, rfl⟩ fun _ e => e ▸ r).1 (known q r)
+  by_cases pair : ∀ q q', G.read q = h → G.read q' = h → q' = q
+  · obtain ⟨q, r⟩ := n
+    exact (known q r).imp fun σ w => w.mono fun q' r' => pair q q' r r'
+  by_cases other : ∃ z, G.read z ≠ h
+  · obtain ⟨z, rz⟩ := other
+    -- besides `z` there are at most two states
+    refine (solve (o₀ := h) n fun _ r => r).2 ?_
+    refine ⟨fun B => Good G B ∨ B = Fiber G h, ?_, .inr rfl⟩
+    rintro B (g | rfl)
+    · obtain ⟨n, o, one, f⟩ := good_closed _ g
+      exact ⟨n, o, one, fun m a => (f m a).imp fun c k => ⟨k.1, fun o' x => .inl (k.2 o' x)⟩⟩
+    · refine ⟨n, h, fun _ r => r, fun m a => ?_⟩
+      obtain ⟨c, s⟩ := first m a
+      refine ⟨c, s, ?_⟩
+      rintro o ⟨p, q, r, st, e⟩
+      have t : G.allow h m o := by
+        have := (s q r).2 p st
+        rw [show G.read q = h from r, e] at this
+        exact this
+      by_cases oh : o = h
+      · subst oh
+        by_cases whole : ∀ p', G.read p' = o → After G c (Fiber G o) o p'
+        · exact .inr (funext fun p' => propext ⟨fun k => k.choose_spec.2.2, whole p'⟩)
+        · obtain ⟨y, ry, no⟩ : ∃ y, G.read y = o ∧ ¬ After G c (Fiber G o) o y :=
+            Classical.byContradiction fun none => whole fun y ry =>
+              Classical.byContradiction fun no => none ⟨y, ry, no⟩
+          -- then `p` is the only result
+          refine .inl ?_
+          have : After G c (Fiber G o) o = fun p' => p' = p := by
+            funext p'
+            refine propext ⟨fun k => ?_, fun e' => e' ▸ ⟨q, r, st, e⟩⟩
+            refine Classical.byContradiction fun ne => ?_
+            have yp' : y ≠ p' := fun e => no (e ▸ k)
+            have yp : y ≠ p := fun e' => no (e' ▸ ⟨q, r, st, e⟩)
+            have rp' : G.read p' = o := k.choose_spec.2.2
+            have := few every (l := [z, y, p', p]) (by
+              simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+                List.nodup_nil, not_false_eq_true, and_true]
+              exact ⟨⟨fun e' => rz (e' ▸ ry), fun e' => rz (e' ▸ rp'), fun e' => rz (e' ▸ e)⟩,
+                ⟨yp', yp⟩, ne⟩)
+            simp only [List.length_cons, List.length_nil] at this
+            omega
+          rw [this]
+          exact known' p e
+      · -- all results are the same state, and a known start passes through it
+        refine .inl ?_
+        have two : ∃ q', G.read q' = h ∧ q' ≠ q := Classical.byContradiction fun no => by
+          refine pair fun a b ra rb => ?_
+          have eq : ∀ x, G.read x = h → x = q := fun x rx =>
+            Classical.byContradiction fun ne => no ⟨x, rx, ne⟩
+          rw [eq a ra, eq b rb]
+        obtain ⟨q', r', ne⟩ := two
+        have only : ∀ y, G.read y = o → y = p := by
+          intro y ry
+          refine Classical.byContradiction fun yp => ?_
+          have := few every (l := [q, q', y, p]) (by
+            simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+              List.nodup_nil, not_false_eq_true, and_true]
+            have r : G.read q = h := r
+            exact ⟨⟨fun e => ne e.symm, fun e' => oh (by rw [← ry, ← e', r]),
+              fun e' => oh (by rw [← e, ← e', r])⟩,
+              ⟨fun e' => oh (by rw [← ry, ← e', r']), fun e' => oh (by rw [← e, ← e', r'])⟩, yp⟩)
+          simp only [List.length_cons, List.length_nil] at this
+          omega
+        obtain ⟨_, o', one, f⟩ := good_closed _ (known' q r)
+        obtain rfl : o' = h := (one q rfl).symm.trans r
+        obtain ⟨d, sd, w⟩ := f m a
+        obtain ⟨y, sy⟩ := (sd q rfl).1
+        have ry : G.read y = o := fixed _ _ _ _ (by
+          have := (sd q rfl).2 y sy
+          rw [show G.read q = o' from r] at this
+          exact this) t
+        have g := w o ⟨y, q, rfl, sy, ry⟩
+        refine good_mono g ⟨p, q, r, st, e⟩ fun p' k => ?_
+        rw [only p' k.choose_spec.2.2, ← only y ry]
+        exact ⟨q, rfl, sy, ry⟩
+  · have home : ∀ q, G.read q = h := fun q => Classical.byContradiction fun ne => other ⟨q, ne⟩
+    refine (solve (o₀ := h) n fun _ r => r).2 ⟨fun B => ∃ q, B q, ?_, n⟩
+    intro B n
+    refine ⟨n, h, fun q _ => home q, fun m a => ?_⟩
+    obtain ⟨c, s⟩ := first m a
+    exact ⟨c, fun q _ => s q (home q), fun _ x => x⟩
+
+end Four
+
+/-- Four states are needed only because the next reading is prescribed. Here the keeper allows two
+readings. State `0` and `1` are home and `2` is a dead end with the other reading. Each home state
+can be won when it is known, one first command is safe for both, and no strategy works for an
+unknown home state. No command joins two states. -/
+def forked : Fin 3 → Fin 3 → Option (Fin 3)
+  | 0, 0 => some 0
+  | 1, 1 => some 1
+  | 2, 0 => some 2
+  | 2, 1 => some 1
+  | _, _ => none
+
+def fork : Game (Fin 3) Bool Unit (Fin 3) where
+  read q := q == 2
+  step c q p := forked c q = some p
+  asks _ _ := True
+  allow _ _ _ := True
+  busy _ := ⟨(), trivial⟩
+
+theorem fork_safe {c q : Fin 3} : Safe fork () c q ↔ (forked c q).isSome = true :=
+  ⟨fun k => Option.isSome_iff_exists.2 k.1,
+    fun k => ⟨Option.isSome_iff_exists.1 k, fun _ _ => trivial⟩⟩
+
+theorem three_with_choice :
+    (∀ c q q' p, fork.step c q p → fork.step c q' p → q = q') ∧
+    (∀ q, fork.read q = false → ∃ σ, Wins fork σ (fun p => p = q)) ∧
+    (∃ c, ∀ q, fork.read q = false → Safe fork () c q) ∧
+    ¬ ∃ σ, Wins fork σ (Fiber fork false) := by
+  have inj : ∀ c q q' p, forked c q = some p → forked c q' = some p → q = q' := by decide
+  have stay : ∀ q : Fin 3, (q == 2) = false → forked q q = some q := by decide
+  have both : ∀ q : Fin 3, (q == 2) = false → (forked 2 q).isSome = true := by decide
+  have only : ∀ c, (forked c 0).isSome = true → (forked c 1).isSome = true → c = 2 := by decide
+  have dead : ∀ c, (forked c 2).isSome = false := by decide
+  refine ⟨inj, ?_, ⟨2, fun q r => fork_safe.2 (both q r)⟩, ?_⟩
+  · intro q r
+    refine ⟨fun _ _ _ => q, wins_by (o₀ := false) (fun _ p => p = q) (fun _ e => e ▸ r)
+      (fun _ e => e) ?_⟩
+    rintro h p m e _
+    subst e
+    refine ⟨⟨⟨p, stay p r⟩, fun _ _ => trivial⟩, fun p' s => ?_⟩
+    have s : forked p p = some p' := s
+    rw [stay p r] at s
+    exact (Option.some.inj s).symm
+  · rintro ⟨σ, w⟩
+    have e : σ false [] () = 2 := only _ (fork_safe.1 (w 0 rfl [] _ .start () trivial))
+      (fork_safe.1 (w 1 rfl [] _ .start () trivial))
+    have s : fork.step (σ (fork.read 0) [] ()) 0 2 := by
+      show forked (σ false [] ()) 0 = some 2
+      rw [e]; rfl
+    have t := fork_safe.1 (w 0 rfl _ 2 (.move .start (m := ()) trivial s) () trivial)
+    rw [dead] at t
+    cases t

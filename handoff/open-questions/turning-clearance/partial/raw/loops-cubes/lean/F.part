@@ -1,0 +1,279 @@
+
+/-! ### Motions that run through whole steps -/
+
+theorem Trace.append {path : T → P → A → T} {s t t' : T} {r r' : List (P → A → Int)}
+    (h : Trace M axes path s t r) (h' : Trace M axes path t t' r') :
+    Trace M axes path s t' (r ++ r') := by
+  induction h' with
+  | start => rwa [List.append_nil]
+  | go v _ i c ih =>
+    rw [← List.append_assoc]
+    exact ih.go v i c
+
+/-- As long as a motion stays inside one product of simplices, its trace is the direct route from
+the start to the end. -/
+theorem Trace.direct (nd : axes.Nodup) (all : ∀ x, x ∈ axes) {F : (P → A → Int) → Prop}
+    (f : Flock R M F) {path : T → P → A → T} {s t : T} {r : List (P → A → Int)}
+    (h : Trace M axes path s t r) (inside : ∀ u, le s u → le u t → ∀ v, Corner M (path u) v → F v)
+    (w : List (P → A → Int)) : Same R M (wholes (path s) :: (r ++ w))
+      (wholes (path s) :: (turn (wholes (path s)) (wholes (path t)) axes ++ w)) := by
+  have any : ∀ c d : P → A → Int, Agree axes c d := fun _ _ _ x m => absurd (all x) m
+  induction h generalizing w with
+  | start => exact (turn_self (R := R) (M := M) _ axes [] w).symm
+  | @go t t' r v h i c ih =>
+    have st := h.after
+    have i₀ := inside s (le_self _) (le_trans st i) _ (corner_wholes M _)
+    have i₁ := inside t st i _ (corner_wholes M _)
+    have i₂ := inside t st i _ (c t (le_self _) i)
+    have i₃ := inside t' (le_trans st i) (le_self _) _ (corner_wholes M _)
+    have a := ih (fun u a b => inside u a (le_trans b i)) (hop axes (path t) v (path t') ++ w)
+    have b := turn_turn f axes nd i₀ i₁ i₂ (any _ _) (any _ _) [] (turn v (wholes (path t')) axes ++ w)
+    have d := turn_turn f axes nd i₀ i₂ i₃ (any _ _) (any _ _) [] w
+    simp only [hop, List.append_assoc, List.nil_append] at a b d ⊢
+    exact a.trans (b.trans d)
+
+/-- The direct route along one step is the step. -/
+theorem turn_step {c d : P → A → Int} {x : A} (off : ∀ p y, y ≠ x → d p y = c p y) :
+    ∀ l : List A, x ∈ l → ∀ u w, Same R M (u ++ c :: (turn c d l ++ w)) (u ++ c :: d :: w)
+  | y :: l, m, u, w => by
+    show Same R M (u ++ c :: put c d y :: (turn (put c d y) d l ++ w)) _
+    by_cases yx : y = x
+    · have e : put c d y = d := by
+        funext p z
+        by_cases zy : z = y
+        · rw [zy, put_at]
+        · rw [put_off _ _ zy, off p z (yx ▸ zy)]
+      rw [e]
+      simpa using turn_self (R := R) (M := M) d l (u ++ [c]) w
+    · have e : put c d y = c := by
+        funext p z
+        by_cases zy : z = y
+        · rw [zy, put_at, off p y yx]
+        · rw [put_off _ _ zy]
+      rw [e]
+      exact (Same.rest u c _).trans
+        (turn_step off l ((List.mem_cons.1 m).resolve_left (Ne.symm yx)) u w)
+
+/-- The motion runs through the whole arrangements of the list, one whole step after the other.
+During a step from `c` to `d` every arrangement lies on the edge from `c` to `d`: its cell has no
+other corners. The start is left out of the list. -/
+inductive Follows (R : Rules P A) (M : P → Prop) (path : T → P → A → T) (s : T) :
+    T → List (P → A → Int) → Prop
+  | start : Follows R M path s s []
+  | go {t t' l c d x} : Follows R M path s t l → le t t' → wholes (path t) = c →
+      wholes (path t') = d → Along M x c d → Shared R [c, d] →
+      (∀ u, le t u → le u t' → ∀ v, Corner M (path u) v → v = c ∨ v = d) →
+      Follows R M path s t' (l ++ [d])
+
+theorem edge_flock {c d : P → A → Int} {x : A} (a : Along M x c d) (sh : Shared R [c, d]) :
+    Flock R M fun v => v = c ∨ v = d where
+  mix := by
+    have off : ∀ y, y ≠ x → ∀ p, d p y = c p y := fun y yx p => a.1 p y yx
+    have one : ∀ y, put c d y = c ∨ put c d y = d := by
+      intro y
+      by_cases yx : y = x
+      · refine Or.inr (funext fun p => funext fun z => ?_)
+        by_cases zy : z = y
+        · rw [zy, put_at]
+        · rw [put_off _ _ zy, off z (yx ▸ zy)]
+      · refine Or.inl (funext fun p => funext fun z => ?_)
+        by_cases zy : z = y
+        · rw [zy, put_at, off y yx]
+        · rw [put_off _ _ zy]
+    have two : ∀ y, put d c y = c ∨ put d c y = d := by
+      intro y
+      by_cases yx : y = x
+      · refine Or.inl (funext fun p => funext fun z => ?_)
+        by_cases zy : z = y
+        · rw [zy, put_at]
+        · rw [put_off _ _ zy, off z (yx ▸ zy)]
+      · refine Or.inr (funext fun p => funext fun z => ?_)
+        by_cases zy : z = y
+        · rw [zy, put_at, off y yx]
+        · rw [put_off _ _ zy]
+    have idle : ∀ (e : P → A → Int) y, put e e y = e := fun e y =>
+      funext fun p => funext fun z => ite_self _
+    rintro _ _ y (rfl | rfl) (rfl | rfl)
+    · exact Or.inl (idle _ y)
+    · exact one y
+    · exact two y
+    · exact Or.inr (idle _ y)
+  pair := by
+    have b : ∀ y, Beside y c d := fun y => by
+      by_cases yx : y = x
+      · exact yx ▸ a.2.1
+      · exact .same fun p => a.1 p y yx
+    rintro _ _ y (rfl | rfl) (rfl | rfl)
+    · exact .same fun _ => rfl
+    · exact b y
+    · exact (b y).symm
+    · exact .same fun _ => rfl
+  still := by
+    rintro _ _ p (rfl | rfl) (rfl | rfl) np
+    · rfl
+    · exact a.2.2 p np
+    · exact (a.2.2 p np).symm
+    · rfl
+  shared := fun D hD => let ⟨b, hb, h⟩ := sh D hD
+    ⟨b, hb, fun v hv => h v (by simpa using hv)⟩
+
+/-- The trace of a motion that runs through whole steps is the list of these steps. -/
+theorem Follows.trace {parts : List P} (allp : ∀ p, p ∈ parts) (nd : axes.Nodup)
+    (all : ∀ x, x ∈ axes) {path : T → P → A → T} (cont : ∀ p x, Continuous fun t => path t p x)
+    (ok : ∀ t, Legal R (path t)) (still : ∀ p, ¬ M p → ∀ t t', path t p = path t' p) {s t : T}
+    {l : List (P → A → Int)} (h : Follows R M path s t l) : ∃ r, Trace M axes path s t r ∧
+      ∀ w, Same R M (wholes (path s) :: (r ++ w)) (wholes (path s) :: (l ++ w)) := by
+  induction h with
+  | start => exact ⟨[], .start, fun _ => .refl _⟩
+  | @go t t' l c d x _ i hc hd a sh on ih =>
+    obtain ⟨r, hr, e⟩ := ih
+    obtain ⟨r', hr'⟩ := trace_exists allp nd all cont ok still i
+    refine ⟨_, hr.append hr', fun w => ?_⟩
+    obtain ⟨v, hv⟩ := hr.ends all
+    have j := hr'.direct nd all (edge_flock a sh) on w
+    have k := turn_step (R := R) (M := M) a.1 axes (all x) [] w
+    have j := (j.trans (by rw [hc, hd]; exact k)).inside v []
+    have e := e (d :: w)
+    rw [List.append_assoc, List.append_assoc]
+    refine Same.trans ?_ e
+    rw [← List.cons_append, ← List.cons_append, hv]
+    simpa [hc] using j
+
+/-- **Whole steps keep the loops.** Two motions run through whole steps, from a common start to a
+common end. If one can be deformed into the other with the ends held still, then the two lists of
+steps differ by rests, triangles and squares only. -/
+theorem loops_kept {parts : List P} (allp : ∀ p, p ∈ parts) (nd : axes.Nodup)
+    (all : ∀ x, x ∈ axes) {film : T → T → P → A → T}
+    (cont : ∀ p x, Continuous₂ fun s t => film s t p x) (ok : ∀ s t, Legal R (film s t))
+    (still : ∀ p, ¬ M p → ∀ s t s' t', film s t p = film s' t' p) {a b : T} (ab : le a b)
+    (start : ∀ s s', film s a = film s' a) (finish : ∀ s s', film s b = film s' b) {s s' : T}
+    {l l' : List (P → A → Int)} (h : Follows R M (film s) a b l)
+    (h' : Follows R M (film s') a b l') :
+    Same R M (wholes (film s a) :: l) (wholes (film s a) :: l') := by
+  have slice : ∀ s p x, Continuous fun t => film s t p x := fun s p x t u => by
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · obtain ⟨_, _, l, r, i, j, q⟩ := (cont p x s t u).1 h
+      exact ⟨l, r, j.1, j.2, fun w c d => q s w i.1 i.2 c d⟩
+    · obtain ⟨_, _, l, r, i, j, q⟩ := (cont p x s t u).2 h
+      exact ⟨l, r, j.1, j.2, fun w c d => q s w i.1 i.2 c d⟩
+  obtain ⟨r, hr, e⟩ := h.trace allp nd all (slice s) (ok s) fun p np t t' => still p np s t s t'
+  obtain ⟨r', hr', e'⟩ := h'.trace allp nd all (slice s') (ok s') fun p np t t' =>
+    still p np s' t s' t'
+  have t := trace_film allp nd all cont ok still ab start finish hr hr'
+  have e := e []
+  have e' := e' []
+  rw [start s' s] at e'
+  simp only [List.append_nil] at e e'
+  exact e.symm.trans (t.trans e')
+
+end films
+
+/-- While a group slides by one cell, every arrangement lies on the edge between the two whole
+arrangements. So the motions that `GridMotion.step_slides` builds run through whole steps. -/
+theorem slide_on_edge [Continuum T] {M : P → Prop} {c d : P → A → Int} {S : P → Prop} {x : A}
+    {e : Int} (unit : e = 1 ∨ e = -1) (go : ∀ p, S p → d p x = c p x + e)
+    (rest : ∀ p y, (S p → y ≠ x) → d p y = c p y) {t : T} (on : Between e t) {v : P → A → Int}
+    (h : Corner M (slide c S x t) v) : v = c ∨ v = d := by
+  obtain ⟨bonds, near, _⟩ := h
+  have idle : ∀ p y, ¬ (S p ∧ y = x) → v p y = c p y := by
+    intro p y n
+    have e : slide c S x t p y = mark (c p y) := if_neg n
+    have := near p y
+    rw [e, whole_mark] at this
+    exact this.resolve_right fun k => k.1 (le_self _)
+  have same : ∀ p q, S p → S q → v p x - c p x = v q x - c q x := by
+    have one : ∀ p q, S p → S q → v p x + (c q x - c p x) ≤ v q x := by
+      intro p q sp sq
+      refine bonds ⟨p, q, x, _⟩ ?_
+      show le (shift (slide c S x t p x) (c q x - c p x)) (slide c S x t q x)
+      unfold slide
+      rw [if_pos ⟨sp, rfl⟩, if_pos ⟨sq, rfl⟩, shift_shift]
+      exact shift_le _ (by omega)
+    intro p q sp sq
+    have := one p q sp sq
+    have := one q p sq sp
+    omega
+  have each : ∀ p, S p → v p x = c p x ∨ v p x = c p x + e := by
+    intro p sp
+    have i : slide c S x t p x = shift t (c p x) := if_pos ⟨sp, rfl⟩
+    have n := near p x
+    rw [i, whole_shift] at n
+    have z : whole (mark e : T) = e := whole_mark _
+    have high : ∀ k : Int, le t (mark k) → whole t = k → ¬ ¬ le (shift t (c p x))
+        (mark (k + c p x)) := by
+      intro k a _ b
+      refine b ?_
+      have := shift_mono (c p x) a
+      rwa [shift_mark] at this
+    rcases on with ⟨a, b⟩ | ⟨a, b⟩
+    · have wa := whole_mono a
+      have wb := whole_mono b
+      rw [whole_zero] at wa
+      rw [z] at wb
+      rcases unit with rfl | rfl
+      · by_cases k : whole t = 1
+        · rcases n with n | ⟨n, _⟩
+          · omega
+          · exact absurd (by rwa [k] at n) (high 1 b k)
+        · omega
+      · omega
+    · have wa := whole_mono a
+      have wb := whole_mono b
+      rw [z] at wa
+      rw [whole_zero] at wb
+      rcases unit with rfl | rfl
+      · omega
+      · by_cases k : whole t = 0
+        · rcases n with n | ⟨n, _⟩
+          · omega
+          · exact absurd (by rwa [k] at n) (high 0 (by rwa [mark_zero]) k)
+        · omega
+  by_cases some : ∃ p, S p ∧ v p x = d p x
+  · obtain ⟨p, sp, hp⟩ := some
+    refine Or.inr (funext fun q => funext fun y => ?_)
+    by_cases k : S q ∧ y = x
+    · obtain ⟨sq, rfl⟩ := k
+      have := same p q sp sq
+      have := go p sp
+      have := go q sq
+      omega
+    · rw [idle q y k, rest q y fun s yx => k ⟨s, yx⟩]
+  · refine Or.inl (funext fun q => funext fun y => ?_)
+    by_cases k : S q ∧ y = x
+    · obtain ⟨sq, rfl⟩ := k
+      exact (each q sq).resolve_right fun m => some ⟨q, sq, by rw [m, go q sq]⟩
+    · exact idle q y k
+
+/-! ### The same pieces with and without play -/
+
+/-- **Play changes no piece.** Choose any set of bonds, finite or not. Loosen each of them by `r`
+units, where a cell is `N` units wide. If one gap for every moving part and one more add up to less
+than a cell, then some arrangement meets all loosened bonds exactly when some whole arrangement
+meets all bonds without play. Parts that cannot move sit at whole places. So the convex pieces of
+the legal arrangements meet in the same way with and without play. -/
+theorem play_piece [Continuum T] {movers : List P} {M : P → Prop} (cover : ∀ p, M p → p ∈ movers)
+    {N r : Int} (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < N)
+    {B : Bond P A → Prop} {g : P → A → Int} :
+    (∃ a : P → A → T, (∀ p, ¬ M p → a p = cells N g p) ∧
+      ∀ b, B b → (⟨b.back, b.front, b.axis, N * b.gap - r⟩ : Bond P A).Holds a) ↔
+    ∃ h : P → A → Int, (∀ p, ¬ M p → h p = g p) ∧ ∀ b, B b → b.Holds h := by
+  have pos : 0 < N := by
+    have := Int.mul_nonneg (by omega : (0 : Int) ≤ movers.length + 1) nonneg
+    omega
+  constructor
+  · rintro ⟨a, seat, h⟩
+    obtain ⟨s, c⟩ := clear_exists cover nonneg small seat
+    exact ⟨snap N s a, fun p np => snap_cells nonneg c (seat p np), fun b hb =>
+      snap_holds pos c (h b hb)⟩
+  · rintro ⟨h, seat, k⟩
+    refine ⟨cells N h, fun p np => ?_, fun b hb => ?_⟩
+    · funext x
+      show mark _ = mark _
+      rw [seat p np]
+    · show le (shift (mark (N * h b.back b.axis)) (N * b.gap - r)) (mark (N * h b.front b.axis))
+      rw [shift_mark]
+      refine mark_le ?_
+      have i : h b.back b.axis + b.gap ≤ h b.front b.axis := k b hb
+      have := Int.mul_le_mul_of_nonneg_left i (by omega : 0 ≤ N)
+      rw [Int.mul_add] at this
+      omega

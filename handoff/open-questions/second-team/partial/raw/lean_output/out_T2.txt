@@ -1,0 +1,14 @@
+/tmp/tmp.obuURr4zRy/F.lean:301:53: error: application type mismatch
+  step ih
+argument
+  ih
+has type
+  Run S a q q✝ → Run S (a + k✝) q r✝ : Prop
+but is expected to have type
+  Run S (a + k✝) q r✝ : Prop
+/tmp/tmp.obuURr4zRy/F.lean:448:28: warning: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.obuURr4zRy/F.lean:448:44: warning: unused variable `hj`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.obuURr4zRy/F.lean:490:44: warning: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`

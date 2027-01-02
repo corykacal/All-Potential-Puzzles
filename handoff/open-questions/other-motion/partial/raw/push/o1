@@ -1,0 +1,13 @@
+'Motion.Mech.is_iff' does not depend on any axioms
+'Motion.Mech.Small.twins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.carried_nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.carried_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.one_track' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.one_track_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.snapped_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.wells_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.every_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.carried_shelves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.pushes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.force_plays_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitedPush.force_on_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

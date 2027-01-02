@@ -1,0 +1,7 @@
+`fewest_cords` is Theorem 3 of V. Chvatal and P. L. Hammer, Aggregation of inequalities in integer
+programming (Annals of Discrete Mathematics 1, 1977, 145-162, report STAN-CS-75-518). They count
+inequalities with the same solutions in zeros and ones, and for graphs without triangles the number
+is that of the vertices minus the largest set without an edge. Their bound from above holds for all
+graphs. The Lean proof here is a separate one. For the other theorems a short search found no
+earlier source. That is not a proof that none exists.
+

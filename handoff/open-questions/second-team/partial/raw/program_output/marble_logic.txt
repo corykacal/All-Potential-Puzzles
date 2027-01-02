@@ -1,0 +1,7 @@
+clauses: 150 random systems, 0 faults, up to 918 legal states, at most 2 clashes per station, 3 neighbors per ball
+circuits: 60 random circuits, 0 faults, up to 3890 legal states, at most 3 clashes per station, 3 neighbors per ball
+control, a clause with a switch and its opposite: ['wrong shown moves']
+control, the clause ball on a straight track: ['the hidden states of one reading are not joined']
+control, a ball on the way is counted nowhere, clause broken: True
+many balls at once: 40 random motions follow legal plays, up to 5 balls on the way together
+ok

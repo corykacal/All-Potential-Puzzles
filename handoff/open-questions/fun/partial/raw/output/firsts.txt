@@ -1,0 +1,1 @@
+29 [('Yananose', 5), ('Latussek', 3), ('Goh', 2), ('Young', 2), ('Toulouzas', 2), ('Hashimoto', 1)] by repeat winners 13

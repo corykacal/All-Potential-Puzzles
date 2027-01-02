@@ -1,0 +1,90 @@
+'UniversalPuzzle.small_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.one_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.machine_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+f.lean:1655:10: error: failed to synthesize
+  Decidable (i ∈ l)
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+f.lean:1656:4: error: tactic 'split' failed, consider using `set_option trace.split.failure true`
+case refine_1
+I : Type
+F : List (Rule I)
+s : I ⊕ I → Bool
+h : Built F s
+l : List I
+i : I
+on : s (Sum.inr i) = true
+⊢ sorryAx Bool true = true
+f.lean:1660:33: error: failed to synthesize
+  Decidable (i ∈ l)
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+f.lean:1661:4: error: tactic 'split' failed, consider using `set_option trace.split.failure true`
+case refine_2
+I : Type
+F : List (Rule I)
+s : I ⊕ I → Bool
+h : Built F s
+l : List I
+i : I
+⊢ ¬(s (Sum.inl i) = true ∧ sorryAx Bool true = true)
+f.lean:1689:12: error: unsolved goals
+case neg
+I P : Type
+F : List (Rule I)
+law : (I → Bool) → (I → Bool) → Prop
+read : (I → Bool) → P
+inst✝ : Listed I
+s : I ⊕ I → Bool
+h : Built F s
+a : I
+l : List I
+ih :
+  Run (Moves (lawOn law) (Built F)) (fun s => read (base s)) s 0 (part s l) ∧
+    Run (Moves (lawOn law) (Built F)) (fun s => read (base s)) (part s l) 0 s
+same : part s (a :: l) (Sum.inr a) = part s l (Sum.inr a)
+i : I
+ia : ¬i = a
+⊢ (if i ∈ a :: l then !s (Sum.inl i) else s (Sum.inr i)) = if i ∈ l then !s (Sum.inl i) else s (Sum.inr i)
+f.lean:1696:18: error: unsolved goals
+case inr
+I P : Type
+F : List (Rule I)
+law : (I → Bool) → (I → Bool) → Prop
+read : (I → Bool) → P
+inst✝ : Listed I
+s : I ⊕ I → Bool
+h : Built F s
+a : I
+l : List I
+ih :
+  Run (Moves (lawOn law) (Built F)) (fun s => read (base s)) s 0 (part s l) ∧
+    Run (Moves (lawOn law) (Built F)) (fun s => read (base s)) (part s l) 0 s
+same : ¬part s (a :: l) (Sum.inr a) = part s l (Sum.inr a)
+i : I
+hj : Sum.inr i ≠ Sum.inr a
+ia : i ≠ a
+⊢ (if i ∈ a :: l then !s (Sum.inl i) else s (Sum.inr i)) = if i ∈ l then !s (Sum.inl i) else s (Sum.inr i)
+f.lean:1701:10: error: application type mismatch
+  ⟨Run.still ih.left ⟨part_built h l, ⟨part_built h (a :: l), ⟨go, Or.inl rfl⟩⟩⟩ rfl,
+    Run.trans (Run.still Run.stay ?m.195915 rfl) ih.right⟩
+argument
+  Run.trans (Run.still Run.stay ?m.195915 rfl) ih.right
+has type
+  Run (Moves (lawOn law) (Built F)) (fun s => read (base s)) (part s l) (0 + 0) s : Prop
+but is expected to have type
+  Run (Moves (lawOn law) (Built F)) (fun s => read (base s)) (part s (a :: l)) 0 s : Prop
+f.lean:1701:60: error: application type mismatch
+  And.intro (OneMove.symm go)
+argument
+  OneMove.symm go
+has type
+  OneMove (part s (a :: l)) (part s l) : Prop
+but is expected to have type
+  OneMove (part s l) (part s l) : Prop
+f.lean:1750:11: warning: unused variable `ia`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'FourBlocks.helpers_same' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'FourBlocks.condition_needed' depends on axioms: [propext]
+'FourBlocks.law_useless' depends on axioms: [propext, Quot.sound]
+'FourBlocks.helpers_same' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'FourBlocks.law_useless' depends on axioms: [propext, Quot.sound]
+'FourBlocks.condition_needed' depends on axioms: [propext]

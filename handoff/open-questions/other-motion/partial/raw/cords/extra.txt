@@ -1,0 +1,8 @@
+* `cords_iff_closed`. When every plate that is out leaves the cords alone, the rules that cords can
+  make are exactly those that pulling a plate out never breaks.
+* `Cord.trade`. One cord cannot forbid two settings if swapping the places of some parts between
+  them gives two legal settings.
+* `fewest_cords`. Some pairs of plates may not be in together, and no three plates are forbidden
+  pairwise. Then the fewest cords are the fewest plates that meet all forbidden pairs.
+* `pairs_cords`. For `k` separate pairs these are exactly `k` cords.
+

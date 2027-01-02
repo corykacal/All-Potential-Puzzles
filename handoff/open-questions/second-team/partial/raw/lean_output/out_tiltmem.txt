@@ -1,0 +1,95 @@
+/tmp/tmp.zDSRpbdDam/F.lean:225:17: error: unsolved goals
+P B : Type
+inst✝ : DecidableEq B
+k : Block P B
+pc : P
+e : Bool
+mem : B → Bit
+d : Dir
+h4 : d = (exitDir (k.code pc) e).opp
+hi : 0 ≤ k.len pc e
+hd : ¬AtDoor k { pc := pc, spot := Spot.wire e 0, mem := mem } d
+h1 : 0 < k.len pc e
+h2 : ¬d = k.turn pc e 0
+⊢ (if (exitDir (k.code pc) e).opp = k.turn pc e 0 then (pc, Spot.wire e (0 + 1)) else (pc, origin (k.code pc) e)).fst =
+    pc
+/tmp/tmp.zDSRpbdDam/F.lean:226:18: error: unsolved goals
+P B : Type
+inst✝ : DecidableEq B
+k : Block P B
+pc : P
+e : Bool
+mem : B → Bit
+d : Dir
+h4 : d = (exitDir (k.code pc) e).opp
+hi : 0 ≤ k.len pc e
+hd : ¬AtDoor k { pc := pc, spot := Spot.wire e 0, mem := mem } d
+h1 : 0 < k.len pc e
+h2 : ¬d = k.turn pc e 0
+⊢ (if (exitDir (k.code pc) e).opp = k.turn pc e 0 then (pc, Spot.wire e (0 + 1)) else (pc, origin (k.code pc) e)).snd =
+    origin (k.code pc) e
+/tmp/tmp.zDSRpbdDam/F.lean:294:12: error: unsolved goals
+case mk.mk.set.intro.ahead.false.xm.refine_1.inr
+P B : Type
+inst✝ : DecidableEq B
+k : Block P B
+m : B → Bool
+pc : P
+mem : B → Bit
+t : B
+q : P
+others : ∀ (b : B), ¬b = t → calm m mem b
+hc : k.code pc = Instr.set false t q
+hd : ¬AtDoor k { pc := pc, spot := Spot.ahead, mem := mem } Dir.xm
+others' : ∀ (b : B), ¬b = t → calm m (fun b => { low := (mem b).low, col := Col.L }) b
+ok : (mem t).low = true ∧ (mem t).col = Col.J
+⊢ m t = true
+
+case mk.mk.set.intro.ahead.true.xm.refine_1.inr
+P B : Type
+inst✝ : DecidableEq B
+k : Block P B
+m : B → Bool
+pc : P
+mem : B → Bit
+t : B
+q : P
+others : ∀ (b : B), ¬b = t → calm m mem b
+hc : k.code pc = Instr.set true t q
+hd : ¬AtDoor k { pc := pc, spot := Spot.ahead, mem := mem } Dir.xm
+others' : ∀ (b : B), ¬b = t → calm m (fun b => { low := (mem b).low, col := Col.L }) b
+ok : (mem t).low = false ∧ (mem t).col = Col.J
+⊢ m t = false
+/tmp/tmp.zDSRpbdDam/F.lean:338:9: error: tactic 'generalize' failed, result is not type correct
+  ∀ (x : Bit), m t = decide (x = { low := true, col := Col.R })
+case mk.mk.test.intro.hall.true.yp.refine_1
+P B : Type
+inst✝ : DecidableEq B
+k : Block P B
+m : B → Bool
+pc : P
+mem : B → Bit
+t : B
+n : Bool → P
+hc : k.code pc = Instr.test t n
+all : ∀ (b : B), calm m mem b
+h1 : (mem t).low = m t
+ok : (mem t).col = Col.R
+hd : ¬AtDoor k { pc := pc, spot := Spot.hall true, mem := mem } Dir.yp
+⊢ m t = decide (mem t = { low := true, col := Col.R })
+/tmp/tmp.zDSRpbdDam/F.lean:333:13: error: unsolved goals
+case mk.mk.test.intro.hall.true.yp.refine_1
+P B : Type
+inst✝ : DecidableEq B
+k : Block P B
+m : B → Bool
+pc : P
+mem : B → Bit
+t : B
+n : Bool → P
+hc : k.code pc = Instr.test t n
+all : ∀ (b : B), calm m mem b
+h1 : (mem t).low = m t
+ok : (mem t).col = Col.R
+hd : ¬AtDoor k { pc := pc, spot := Spot.hall true, mem := mem } Dir.yp
+⊢ m t = decide (mem t = { low := true, col := Col.R })

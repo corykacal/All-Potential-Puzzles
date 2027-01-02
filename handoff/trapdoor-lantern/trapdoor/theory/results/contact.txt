@@ -1,0 +1,8 @@
+bar 0 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases
+bar 1 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases
+bar 2 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases
+bar 3 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases
+bar 3.5 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases
+bar 4 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases
+bar 4.5 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases
+bar 5 mm off its stop: contact from 45.00 to 45.00 degrees before the station, 35 cases

@@ -20,7 +20,7 @@ Place the first after `minimum_travel` and the second after `windowed_distance`.
 ### least_travel_words
 - status: lean
 - where: proofs/ExactTravel.lean `least_travel` `least_length` `budget` `caps` `play_word` `word_play` `raw_short`; research/universal/exact_travel_review.md
-- says: On tracks for commands that act as partial one-to-one maps, the least travel over all plays between two seats is the price of a letter times the length of the shortest word. The same holds for every budget and for separate caps on several meters. Plays may turn back, jitter, change tracks below the slits and cut across the tip above them. A meter that also counts near the tip lets a cheaper play through.
+- says: On tracks for commands that act as partial one-to-one maps, the least travel over all plays between two seats is the price of a letter times the length of the shortest word. The same holds for every budget and for separate caps on several meters. Plays may turn back, jitter, change tracks below the slits and cut across the tip above them. A meter that also counts near the tip lets a cheaper play through. `class_price` has the equality for walks that pay one for every step, also class by class.
 - limits: Plays are finite lists of positions with whole-number heights. Loops of plays and solid parts are not treated. `windowed_distance` has them in a written proof.
 - for: E
 ```
@@ -44,16 +44,16 @@ ExactTravel,least_travel least_length budget caps play_word word_play raw_short 
 - where: research/universal/exact_travel.md; research/universal/exact_travel_review.md
 
 ### cube_chains
-- cite: Ziemiański, Spaces of directed paths on pre-cubical sets II, https://arxiv.org/abs/1901.05206
-- says: The space of directed paths between two corners of a cubical complex is homotopy equivalent to the complex of its cube chains (Theorem 7.6). Raussen, https://vbn.aau.dk/ws/files/15013329/R-2008-11.pdf, Proposition 3.14, shows by other means that directed path spaces of complexes without self-links have the shape of a complex.
+- cite: Ziemiański, Spaces of directed paths on pre-cubical sets II, https://arxiv.org/abs/1901.05206, and Directed path spaces via discrete vector fields, https://arxiv.org/abs/1708.02055
+- says: The space of directed paths between two corners of a cubical complex is homotopy equivalent to the complex of its cube chains (Theorem 7.6 of the first). For a complex in a finite grid it is equivalent to a complex with finitely many cells, which are counted (Theorem 8.10 of the second). Raussen and Ziemiański computed the homology for grids without solid cells, quoted as Theorem 1.1 in https://arxiv.org/abs/1512.05978.
 - read: statements
-- gives: A finite model of the solution space of any housing made of cubes when x, y and z are at their minimum. It makes the assumption of minimum_travel automatic there. Neither source states that the components are aspherical in dimension three.
+- gives: A finite model of the solution space of any housing made of cubes when x, y and z are at their minimum. It makes the assumption of minimum_travel automatic there. None of these sources states that the components are aspherical in dimension three.
 - use: Compute solution spaces at minimum travel exactly, as lab/exact_travel_check.py does.
 - for: C
 - where: research/universal/exact_travel_review.md
 
 ### poly_free_subgroups
-- cite: https://arxiv.org/abs/math/0505666, Proposition 2.2
+- cite: Hermiller and Šunić, Poly-free constructions for right-angled Artin groups, https://arxiv.org/abs/math/0505666, Proposition 2.2
 - says: A subgroup of a poly-free group of length N is poly-free of length at most N.
 - read: definition and Proposition 2.2
 - gives: The last step of minimum_travel. The groups have no torsion, and every nontrivial one maps onto the integers.
@@ -75,7 +75,7 @@ ExactTravel,least_travel least_length budget caps play_word word_play raw_short 
 ### small_surplus_as_minimum
 - tried: Treat every surplus below some fixed size like the exact minimum of travel.
 - why: Shrinking a housing shrinks its surplus. For every positive surplus and every sphere some housing has that sphere as its solution space.
-- where: research/universal/exact_travel_review.md, repair 4; research/universal/exact_travel.md, section 5
+- where: research/universal/exact_travel_review.md; research/universal/exact_travel.md
 - instead: minimum_travel, where the distance from the minimum depends on the housing.
 - for: C
 ```

@@ -1,5 +1,7 @@
 # Corrections to the first half of the published results
 
+**The changes to existing files are now part of `../merged.patch`.** The older patch that this page calls `changes.patch` is kept as `../raw/old_patches/cites2.patch`. It was made for an older commit.
+
 The first 87 entries of `index/known.md` were compared with the papers. Five were wrong, five left out a condition, 28 took less than the paper gives, 32 were right, and 17 could not be opened. Nothing proved in the repository rests on a wrong sentence.
 
 | File | Status |

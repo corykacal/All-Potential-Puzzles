@@ -1,0 +1,432 @@
+/-! ### Every move can be made -/
+
+open Classical in
+/-- If all mixtures of two states are good and look the same, one leads to the other. -/
+theorem morph {I : Type} {law : (I → Bool) → (I → Bool) → Prop} {R : (I → Bool) → Prop}
+    {read : (I → Bool) → P} {s t : I → Bool} {p : P} (all : List I) (every : ∀ i, i ∈ all)
+    (good : ∀ x, (∀ i, x i = s i ∨ x i = t i) → R x ∧ read x = p)
+    (ok : ∀ x y, (∀ i, x i = s i ∨ x i = t i) → (∀ i, y i = s i ∨ y i = t i) → law x y) :
+    Run (Moves law R) read s 0 t := by
+  have mix : ∀ (l : List I) i, (if i ∈ l then t i else s i) = s i ∨
+      (if i ∈ l then t i else s i) = t i := fun l i => by
+    by_cases h : i ∈ l
+    · exact .inr (if_pos h)
+    · exact .inl (if_neg h)
+  have go : ∀ l : List I, Run (Moves law R) read s 0 fun i => if i ∈ l then t i else s i := by
+    intro l
+    induction l with
+    | nil =>
+      have e : (fun i => if i ∈ ([] : List I) then t i else s i) = s := by
+        funext i
+        exact if_neg (List.not_mem_nil i)
+      rw [e]
+      exact .stay
+    | cons j l ih =>
+      have other : ∀ i, i ≠ j → (if i ∈ j :: l then t i else s i) = if i ∈ l then t i else s i := by
+        intro i hi
+        by_cases h : i ∈ l
+        · rw [if_pos h, if_pos (List.mem_cons_of_mem _ h)]
+        · rw [if_neg h, if_neg fun h' => (List.mem_cons.1 h').elim hi h]
+      by_cases e : (if j ∈ j :: l then t j else s j) = if j ∈ l then t j else s j
+      · have e' : (fun i => if i ∈ j :: l then t i else s i) = fun i => if i ∈ l then t i else s i := by
+          funext i
+          by_cases h : i = j
+          · rw [h]; exact e
+          · exact other i h
+        rw [e']
+        exact ih
+      · exact .still ih ⟨(good _ (mix l)).1, (good _ (mix (j :: l))).1, ⟨j, e, other⟩,
+          ok _ _ (mix l) (mix (j :: l))⟩ ((good _ (mix (j :: l))).2.trans (good _ (mix l)).2.symm)
+  have e : (fun i => if i ∈ all then t i else s i) = t := funext fun i => if_pos (every i)
+  have r := go all
+  rwa [e] at r
+
+/-- The first plate that is on stays the first one when later ones are turned off. -/
+theorem first_less {f g : Fin (n + 3) → Bool} (less : ∀ u, g u = true → f u = true)
+    (on : g (first f) = true) (some : ∃ u, f u = true) : first g = first f := by
+  have find : ∀ l : List (Fin (n + 3)), ∀ u, l.find? f = .some u → g u = true →
+      l.find? g = .some u := by
+    intro l u
+    induction l with
+    | nil => intro h _; exact h
+    | cons v l ih =>
+      intro h hu
+      cases e : f v with
+      | true =>
+        rw [List.find?_cons_of_pos _ e] at h
+        cases h
+        exact List.find?_cons_of_pos _ hu
+      | false =>
+        have e' : ¬ g v = true := fun h => by rw [less v h] at e; exact absurd e (by simp)
+        rw [List.find?_cons_of_neg _ (by rw [e]; simp)] at h
+        rw [List.find?_cons_of_neg _ e']
+        exact ih h hu
+  obtain ⟨u, hu⟩ := some
+  cases e : (fins (n + 3)).find? f with
+  | none => exact absurd hu (List.find?_eq_none.1 e u (fins_complete _ u))
+  | some v =>
+    have fv : first f = v := by unfold first; rw [e]; rfl
+    rw [fv] at on ⊢
+    unfold first
+    rw [find _ v e on]
+    rfl
+
+instance {A B : Type} [Listed A] [Listed B] : Listed (A × B) :=
+  ⟨(Listed.all : List A).bind fun a => (Listed.all : List B).map fun b => (a, b), fun (a, b) =>
+    List.mem_bind.2 ⟨a, Listed.complete a, List.mem_map.2 ⟨b, Listed.complete b, rfl⟩⟩⟩
+
+theorem size_prod {A B : Type} [Listed A] [Listed B] : size (A × B) = size A * size B := by
+  have go : ∀ l : List A, (l.bind fun a => (Listed.all : List B).map fun b => (a, b)).length =
+      l.length * size B := by
+    intro l
+    induction l with
+    | nil => simp
+    | cons a l ih =>
+      rw [List.bind_cons, List.length_append, ih, List.length_map, List.length_cons, Nat.succ_mul,
+        Nat.add_comm]
+      rfl
+  exact go _
+
+instance : Listed (Piece n k) :=
+  ⟨(fins k).map .part ++ ((fins (k + 1)).map .idle ++
+    (Listed.all : List (Fin (k + 1) × Fin (n + 3))).map fun x => .cell x.1 x.2), by
+    intro x
+    cases x with
+    | part i => exact List.mem_append.2 (.inl (List.mem_map.2 ⟨i, fins_complete _ i, rfl⟩))
+    | idle l =>
+      exact List.mem_append.2 (.inr (List.mem_append.2 (.inl
+        (List.mem_map.2 ⟨l, fins_complete _ l, rfl⟩))))
+    | cell l u =>
+      exact List.mem_append.2 (.inr (List.mem_append.2 (.inr
+        (List.mem_map.2 ⟨(l, u), Listed.complete _, rfl⟩))))⟩
+
+open Classical in
+/-- A state put together from its parts. -/
+noncomputable def build (l : Nat) (idle : Fin (k + 1) → Prop)
+    (on : Fin (k + 1) → Fin (n + 3) → Prop) : Piece n k → Bool
+  | .part i => decide (i.val < l)
+  | .idle m => decide (idle m)
+  | .cell m u => decide (on m u)
+
+section build
+
+variable {l : Fin (k + 1)} {idle : Fin (k + 1) → Prop} {on : Fin (k + 1) → Fin (n + 3) → Prop}
+  {Z : Motion.Puzzle P} {name : Fin (n + 3) → P} {s t : Piece n k → Bool}
+
+theorem build_at : At (build (n := n) l.val idle on) l := fun _ => decide_eq_true_iff _
+
+theorem build_cell {m u} : build (k := k) l.val idle on (.cell m u) = true ↔ on m u := by
+  simp [build]
+
+theorem build_idle {m} : build (k := k) l.val idle on (.idle m) = true ↔ idle m := by
+  simp [build]
+
+theorem build_good
+    (tied : ∀ m u v, on m u → on m v → Tied Z (name u) (name v) ∧ Room Z (name u) (k - m.val))
+    (next : ∀ (i : Fin k) u v, on i.castSucc u → on i.succ v → Falls Z (name u) (name v))
+    (off : ¬ idle l) (some : ∀ m, idle m ∨ ∃ u, on m u) :
+    Good Z name (build l.val idle on) where
+  level := ⟨l, build_at⟩
+  tied m u v a b := tied m u v (build_cell.1 a) (build_cell.1 b)
+  next i u v a b := next i u v (build_cell.1 a) (build_cell.1 b)
+  idle _ a h := off (h.one build_at ▸ build_idle.1 a)
+  some x := (some x).imp build_idle.2 fun ⟨u, h⟩ => ⟨u, build_cell.2 h⟩
+
+/-- The position shown belongs to a plate that is on. -/
+theorem build_shows (some : ∃ u, on l u) :
+    ∃ u, on l u ∧ shows name (build l.val idle on) = name u := by
+  obtain ⟨u, hu⟩ := some
+  have h := first_on (f := fun u => build l.val idle on (.cell l u)) ⟨u, build_cell.2 hu⟩
+  exact ⟨_, build_cell.1 h, by unfold shows; rw [build_at.row]⟩
+
+/-- Only the plate of the position `u` in row `l` is on, and all other rows are idle. -/
+noncomputable def calm (l : Fin (k + 1)) (u : Fin (n + 3)) : Piece n k → Bool :=
+  build l.val (fun m => m ≠ l) fun m w => m = l ∧ w = u
+
+theorem calm_good {u : Fin (n + 3)} (room : Room Z (name u) (k - l.val)) :
+    Good Z name (calm l u) := by
+  refine build_good ?_ ?_ (fun h => h rfl) fun m => ?_
+  · rintro m v w ⟨rfl, rfl⟩ ⟨_, rfl⟩
+    exact ⟨.inl rfl, room⟩
+  · rintro i v w ⟨a, _⟩ ⟨b, _⟩
+    have := congrArg Fin.val (a.trans b.symm)
+    simp at this
+  · by_cases h : m = l
+    · exact .inr ⟨u, h, rfl⟩
+    · exact .inl h
+
+theorem calm_shows {u : Fin (n + 3)} : shows name (calm l u) = name u := by
+  obtain ⟨v, ⟨_, e⟩, h⟩ := build_shows (name := name) (l := l) (idle := fun m => m ≠ l)
+    (on := fun m w => m = l ∧ w = u) ⟨u, rfl, rfl⟩
+  rw [e] at h
+  exact h
+
+/-- Every state can be tidied up without a change of the position. -/
+theorem settle (h : Good Z name s) : ∃ l u, Room Z (name u) (k - l.val) ∧
+    shows name s = name u ∧
+    Run (Moves (Once Piece.part) (Good Z name)) (shows name) s 0 (calm l u) := by
+  obtain ⟨l, hl⟩ := h.level
+  have on := h.on hl
+  have idle : s (.idle l) = false := by
+    cases e : s (.idle l) with
+    | false => rfl
+    | true => exact absurd hl (h.idle l e)
+  refine ⟨l, first fun u => s (.cell l u), (h.tied l _ _ on on).2, by
+    unfold shows; rw [hl.row], ?_⟩
+  -- First all other rows become idle.
+  let t : Piece n k → Bool := fun
+    | .part i => s (.part i)
+    | .idle m => if m = l then false else true
+    | .cell m u => s (.cell m u)
+  have same : ∀ {x y : Piece n k → Bool}, (∀ i, x (.part i) = s (.part i)) →
+      Once Piece.part x y ∨ ¬ ∀ i, y (.part i) = s (.part i) := fun {x y} a => by
+    by_cases b : ∀ i, y (.part i) = s (.part i)
+    · exact .inl fun i hi => by rw [b i, ← a i]; exact hi
+    · exact .inr b
+  have one : Run (Moves (Once Piece.part) (Good Z name)) (shows name) s 0 t := by
+    have parts : ∀ {x : Piece n k → Bool}, (∀ i, x i = s i ∨ x i = t i) →
+        ∀ i, x (.part i) = s (.part i) := fun hx i => (hx (.part i)).elim id id
+    refine morph (p := shows name s) Listed.all Listed.complete (fun x hx => ?_)
+      fun x y hx hy => (same (parts hx)).resolve_right fun c => c (parts hy)
+    have cells : ∀ m u, x (.cell m u) = s (.cell m u) := fun m u => (hx (.cell m u)).elim id id
+    have xl : At x l := fun i => by rw [parts hx i]; exact hl i
+    refine ⟨⟨⟨l, xl⟩, fun m u v a b => h.tied m u v (cells m u ▸ a) (cells m v ▸ b),
+      fun i u v a b => h.next i u v (cells _ u ▸ a) (cells _ v ▸ b), fun m a b => ?_, fun m => ?_⟩, ?_⟩
+    · have e := b.one xl
+      subst e
+      rcases hx (.idle m) with c | c
+      · rw [c, idle] at a; exact absurd a (by simp)
+      · rw [c] at a; simp [t] at a
+    · by_cases e : m = l
+      · exact .inr ⟨_, by rw [cells, e]; exact on⟩
+      · rcases hx (.idle m) with c | c
+        · rcases h.some m with d | ⟨u, d⟩
+          · exact .inl (c.trans d)
+          · exact .inr ⟨u, (cells m u).trans d⟩
+        · exact .inl (by rw [c]; simp [t, e])
+    · unfold shows
+      rw [xl.row, hl.row]
+      simp only [cells]
+  -- Then all plates but one are turned off.
+  refine one.then (morph (p := shows name s) Listed.all Listed.complete (fun x hx => ?_)
+    fun x y hx hy => ?_)
+  all_goals
+    have parts : ∀ {x : Piece n k → Bool}, (∀ i, x i = t i ∨ x i = calm l _ i) →
+        ∀ i, x (.part i) = s (.part i) := fun hx i => (hx (.part i)).elim id fun e => by
+      have : (calm l (first fun u => s (.cell l u)) (.part i) = true) ↔ s (.part i) = true :=
+        (decide_eq_true_iff _).trans (hl i).symm
+      rw [e]
+      exact Bool.eq_iff_iff.2 this
+  · have less : ∀ m u, x (.cell m u) = true → s (.cell m u) = true := fun m u a => by
+      rcases hx (.cell m u) with e | e
+      · exact e.symm.trans a
+      · rw [e] at a
+        obtain ⟨rfl, rfl⟩ := build_cell.1 a
+        exact on
+    have keep : x (.cell l (first fun u => s (.cell l u))) = true := by
+      rcases hx (.cell l (first fun u => s (.cell l u))) with e | e
+      · exact e.trans on
+      · exact e.trans (build_cell.2 ⟨rfl, rfl⟩)
+    have idles : ∀ m, x (.idle m) = decide (m ≠ l) := fun m => by
+      rcases hx (.idle m) with e | e
+      · rw [e]; by_cases c : m = l <;> simp [t, c]
+      · rw [e]; by_cases c : m = l <;> simp [calm, build, c]
+    have xl : At x l := fun i => by rw [parts hx i]; exact hl i
+    refine ⟨⟨⟨l, xl⟩, fun m u v a b => h.tied m u v (less _ _ a) (less _ _ b),
+      fun i u v a b => h.next i u v (less _ _ a) (less _ _ b), fun m a b => ?_, fun m => ?_⟩, ?_⟩
+    · rw [idles] at a
+      exact of_decide_eq_true a (b.one xl)
+    · by_cases e : m = l
+      · exact .inr ⟨_, by rw [e]; exact keep⟩
+      · exact .inl ((idles m).trans (decide_eq_true e))
+    · unfold shows
+      rw [xl.row, hl.row]
+      exact congrArg name (first_less (less l) keep ⟨_, on⟩)
+  · exact (same (parts hx)).resolve_right fun c => c (parts hy)
+
+/-- One more plate changes, and the position stays. -/
+theorem Run.step {law : (Piece n k → Bool) → (Piece n k → Bool) → Prop}
+    {R : (Piece n k → Bool) → Prop} {read : (Piece n k → Bool) → P} {a b : Piece n k → Bool}
+    (h : Moves law R a b) :
+    (read b = read a → Run (Moves law R) read a 0 b) ∧
+      (read b ≠ read a → Run (Moves law R) read a 1 b) :=
+  ⟨Run.one h, fun e => .turn .stay h e⟩
+
+/-- From every state every move of the puzzle can be made. -/
+theorem good_go (onto : ∀ p, ∃ u, name u = p) (h : Good Z name s) {q : P}
+    (m : Z.move (shows name s) q) : ∃ t, Good Z name t ∧ shows name t = q ∧
+      Run (Moves (Once Piece.part) (Good Z name)) (shows name) s 1 t := by
+  obtain ⟨l, u, room, e, run⟩ := settle h
+  obtain ⟨v, rfl⟩ := onto q
+  rw [e] at m
+  have ne : name v ≠ name u := fun e => Z.changes _ (e ▸ m)
+  have uv : v ≠ u := fun e => ne (e ▸ rfl)
+  by_cases back : Z.move (name v) (name u)
+  · have room' : Room Z (name v) (k - l.val) := room.both m back
+    let duo : Piece n k → Bool := build l.val (fun m => m ≠ l) fun m w => m = l ∧ (w = u ∨ w = v)
+    have good : Good Z name duo := by
+      refine build_good ?_ ?_ (fun h => h rfl) fun m => ?_
+      · rintro m w x ⟨rfl, a⟩ ⟨_, b⟩
+        rcases a with rfl | rfl <;> rcases b with rfl | rfl
+        · exact ⟨.inl rfl, room⟩
+        · exact ⟨.inr ⟨m, back⟩, room⟩
+        · exact ⟨.inr ⟨back, m⟩, room'⟩
+        · exact ⟨.inl rfl, room'⟩
+      · rintro i w x ⟨a, _⟩ ⟨b, _⟩
+        have := congrArg Fin.val (a.trans b.symm)
+        simp at this
+      · by_cases h : m = l
+        · exact .inr ⟨u, h, .inl rfl⟩
+        · exact .inl h
+    have a : Moves (Once Piece.part) (Good Z name) (calm l u) duo := by
+      refine ⟨calm_good room, good, ⟨.cell l v, ?_, fun j hj => ?_⟩, fun i h => h⟩
+      · simp [calm, duo, build, uv]
+      · cases j with
+        | part i => rfl
+        | idle i => rfl
+        | cell m w =>
+          have : ¬ (m = l ∧ w = v) := fun ⟨a, b⟩ => hj (by rw [a, b])
+          refine Bool.eq_iff_iff.2 (build_cell.trans (Iff.trans ?_ build_cell.symm))
+          exact ⟨fun ⟨a, b⟩ => ⟨a, b.resolve_right fun b => this ⟨a, b⟩⟩, fun ⟨a, b⟩ => ⟨a, .inl b⟩⟩
+    have b : Moves (Once Piece.part) (Good Z name) duo (calm l v) := by
+      refine ⟨good, calm_good room', ⟨.cell l u, ?_, fun j hj => ?_⟩, fun i h => h⟩
+      · simp [calm, duo, build, uv.symm]
+      · cases j with
+        | part i => rfl
+        | idle i => rfl
+        | cell m w =>
+          have : ¬ (m = l ∧ w = u) := fun ⟨a, b⟩ => hj (by rw [a, b])
+          refine Bool.eq_iff_iff.2 (build_cell.trans (Iff.trans ?_ build_cell.symm))
+          exact ⟨fun ⟨a, b⟩ => ⟨a, .inr b⟩, fun ⟨a, b⟩ => ⟨a, b.resolve_left fun b => this ⟨a, b⟩⟩⟩
+    refine ⟨calm l v, calm_good room', calm_shows, ?_⟩
+    have cu : shows name (calm l u) = name u := calm_shows
+    have cv : shows name (calm l v) = name v := calm_shows
+    obtain ⟨w, ⟨_, hw⟩, hs⟩ := build_shows (name := name) (l := l) (idle := fun m => m ≠ l)
+      (on := fun m w => m = l ∧ (w = u ∨ w = v)) ⟨u, rfl, .inl rfl⟩
+    have hs : shows name duo = name w := hs
+    rcases hw with rfl | rfl
+    · have r := (run.trans ((Run.step a).1 (hs.trans cu.symm))).trans
+        ((Run.step b).2 (by rw [cv, hs]; exact ne))
+      exact r
+    · have r := (run.trans ((Run.step a).2 (by rw [hs, cu]; exact ne))).trans
+        ((Run.step b).1 (cv.trans hs.symm))
+      exact r
+  · obtain ⟨lt, room'⟩ := room.once m back
+    let i : Fin k := ⟨l.val, lt⟩
+    have hl : i.castSucc = l := Fin.ext rfl
+    have differ : i.succ ≠ l := fun e => by
+      have := congrArg Fin.val e
+      simp [i] at this
+    let on : Fin (k + 1) → Fin (n + 3) → Prop := fun m w => (m = l ∧ w = u) ∨ (m = i.succ ∧ w = v)
+    have tied : ∀ m w x, on m w → on m x →
+        Tied Z (name w) (name x) ∧ Room Z (name w) (k - m.val) := by
+      rintro m w x (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) (⟨a, rfl⟩ | ⟨a, rfl⟩)
+      · exact ⟨.inl rfl, room⟩
+      · exact absurd a.symm differ
+      · exact absurd a differ
+      · exact ⟨.inl rfl, room'⟩
+    have next : ∀ (j : Fin k) w x, on j.castSucc w → on j.succ x → Falls Z (name w) (name x) := by
+      rintro j w x (⟨a, rfl⟩ | ⟨a, rfl⟩) (⟨b, rfl⟩ | ⟨b, rfl⟩)
+      · have := congrArg Fin.val (a.trans b.symm)
+        simp at this
+      · exact ⟨m, back⟩
+      · have a := congrArg Fin.val a
+        have b := congrArg Fin.val b
+        simp [i] at a b
+        omega
+      · have := congrArg Fin.val (a.trans b.symm)
+        simp at this
+    let x : Piece n k → Bool := build l.val (fun m => m ≠ l) on
+    let y : Piece n k → Bool := build l.val (fun m => m ≠ l ∧ m ≠ i.succ) on
+    let z : Piece n k → Bool := build i.succ.val (fun m => m ≠ l ∧ m ≠ i.succ) on
+    have full : ∀ m, (m ≠ l ∧ m ≠ i.succ) ∨ ∃ w, on m w := fun m => by
+      by_cases a : m = l
+      · exact .inr ⟨u, .inl ⟨a, rfl⟩⟩
+      · by_cases b : m = i.succ
+        · exact .inr ⟨v, .inr ⟨b, rfl⟩⟩
+        · exact .inl ⟨a, b⟩
+    have gx : Good Z name x := build_good tied next (fun h => h rfl) fun m =>
+      (full m).imp And.left id
+    have gy : Good Z name y := build_good tied next (fun h => h.1 rfl) full
+    have gz : Good Z name z := build_good tied next (fun h => h.2 rfl) full
+    have shown : ∀ idle, shows name (build l.val idle on) = name u := fun idle => by
+      obtain ⟨w, hw, hs⟩ := build_shows (name := name) (l := l) (idle := idle) (on := on)
+        ⟨u, .inl ⟨rfl, rfl⟩⟩
+      rcases hw with ⟨_, rfl⟩ | ⟨a, _⟩
+      · exact hs
+      · exact absurd a.symm differ
+    have sz : shows name z = name v := by
+      obtain ⟨w, hw, hs⟩ := build_shows (name := name) (l := i.succ)
+        (idle := fun m => m ≠ l ∧ m ≠ i.succ) (on := on) ⟨v, .inr ⟨rfl, rfl⟩⟩
+      rcases hw with ⟨a, _⟩ | ⟨_, rfl⟩
+      · exact absurd a differ
+      · exact hs
+    have a : Moves (Once Piece.part) (Good Z name) (calm l u) x := by
+      refine ⟨calm_good room, gx, ⟨.cell i.succ v, ?_, fun j hj => ?_⟩, fun i h => h⟩
+      · simp [calm, x, build, on, differ]
+      · cases j with
+        | part i => rfl
+        | idle i => rfl
+        | cell m w =>
+          have : ¬ (m = i.succ ∧ w = v) := fun ⟨a, b⟩ => hj (by rw [a, b])
+          refine Bool.eq_iff_iff.2 (build_cell.trans (Iff.trans ?_ build_cell.symm))
+          exact ⟨fun a => a.resolve_right this, .inl⟩
+    have b : Moves (Once Piece.part) (Good Z name) x y := by
+      refine ⟨gx, gy, ⟨.idle i.succ, ?_, fun j hj => ?_⟩, fun i h => h⟩
+      · simp [x, y, build, differ]
+      · cases j with
+        | part i => rfl
+        | cell m w => rfl
+        | idle m =>
+          have : m ≠ i.succ := fun e => hj (by rw [e])
+          simp [x, y, build, this]
+    have c : Moves (Once Piece.part) (Good Z name) y z := by
+      refine ⟨gy, gz, ⟨.part i, ?_, fun j hj => ?_⟩, fun j h => ?_⟩
+      · simp [y, z, build, i]
+      · cases j with
+        | idle m => rfl
+        | cell m w => rfl
+        | part j =>
+          have : j.val ≠ l.val := fun e => hj (congrArg Piece.part (Fin.ext e))
+          refine Bool.eq_iff_iff.2 ((decide_eq_true_iff _).trans
+            (Iff.trans ?_ (decide_eq_true_iff _).symm))
+          show j.val < l.val + 1 ↔ j.val < l.val
+          omega
+      · have h : j.val < l.val := of_decide_eq_true h
+        refine decide_eq_true ?_
+        show j.val < l.val + 1
+        omega
+    have cu : shows name (calm l u) = name u := calm_shows
+    have sx : shows name x = name u := shown _
+    have sy : shows name y = name u := shown _
+    refine ⟨z, gz, sz, ?_⟩
+    exact ((run.trans ((Run.step a).1 (sx.trans cu.symm))).trans
+      ((Run.step b).1 (sy.trans sx.symm))).trans ((Run.step c).2 (by rw [sz, sy]; exact ne))
+
+/-- Every solution can be played. -/
+theorem good_route (onto : ∀ p, ∃ u, name u = p) (h : Good Z name s) {j : Nat} {q : P}
+    (r : Z.Route (shows name s) j q) : ∃ t, Good Z name t ∧ shows name t = q ∧
+      Run (Moves (Once Piece.part) (Good Z name)) (shows name) s j t := by
+  induction r with
+  | stay => exact ⟨s, h, rfl, .stay⟩
+  | move _ m ih =>
+    obtain ⟨t, ht, e, run⟩ := ih
+    rw [← e] at m
+    obtain ⟨t', ht', e', run'⟩ := good_go onto ht m
+    exact ⟨t', ht', e', run.trans run'⟩
+
+/-- Every play is a solution. -/
+theorem good_run {j : Nat}
+    (r : Run (Moves (Once Piece.part) (Good Z name)) (shows name) s j t) :
+    Z.Route (shows name s) j (shows name t) := by
+  induction r with
+  | stay => exact .stay
+  | still _ _ e ih => rw [e]; exact ih
+  | turn _ h e ih =>
+    refine .move ih ?_
+    rcases good_step h.1 h.2.1 h.2.2.1 h.2.2.2 with ⟨_, a⟩ | ⟨_, a⟩
+    · exact (a.resolve_left fun x => e x.symm).1
+    · exact a.1
+
+end build
+

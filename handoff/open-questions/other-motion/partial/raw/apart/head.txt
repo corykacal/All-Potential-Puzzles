@@ -1,0 +1,67 @@
+/-!
+Take-apart puzzles: a part that is out never has to go back in.
+
+Prepend `Motion.lean`.
+
+A take-apart puzzle is a handful of loose parts, maybe in a box. The player sees which parts are out.
+A move takes a part out or puts one back. This file says exactly which puzzles of this kind exist,
+and why they are easier than they look.
+
+The reason behind everything is short. Parts only block. Take a part away, and whatever was possible
+is still possible. This holds for every shape and every motion, also when parts turn, move in groups
+or first shift around inside.
+
+What is proved:
+
+* `never_back`. Whatever the player has done so far, the remaining parts can come out without any
+  part going back in. So a puzzle of parts that only block has no dead end that costs a return.
+  `Kit.blocks` shows that this covers parts in any space with any motion, also hidden parts that
+  never come out.
+* `only_in`. If all parts can come out, then every reachable position is put together from the loose
+  parts without taking one out again.
+* `take_apart_iff`. The main theorem. Take any puzzle on the sets of `n` parts that are out, in
+  which every move takes one part out or puts one back. Loose parts can show it exactly when it
+  keeps one law: moves can be reversed, and a move stays possible when more parts are out. And
+  every such puzzle is a box with `n` straight bars. The box and every bar are connected solids made
+  of unit cubes, and the bars only slide.
+* `leaves_iff`. How the box works, for every choice of pins and teeth. A bar can come out exactly
+  when one of its lanes is free.
+* `no_wrong_move`, `out_first` and `short`. What the law means for solutions. Any order of taking
+  out what is free works. A shortest solution may first take parts out and then put parts back, so
+  each part goes out at most once and in at most once. With `n` parts it has fewer than `2 n` moves.
+* `single_families` and `union_families`. Look at the sets of parts that can be taken out without
+  putting anything back. When parts leave one by one, these are exactly the antimatroids. When
+  groups may leave together, they are exactly the families closed under union.
+* `must_go_back`. The theorem needs parts that only block. With a key that also pushes a bolt, every
+  step can be reversed, and still the key must go out and in again before the bolt comes out.
+
+How the box works. The bars lie side by side at different heights, each with one pin at the back and
+teeth in front. Behind them is an empty half. In front of them stand upright slats with gaps
+between them, and behind the slats is a shaft that is open only at the top. A bar goes back, shifts
+lengthwise to choose a lane, goes down below all others, comes forward under the slats and rises in
+the shaft. On this way up its pin runs in the gap between two slats. There the teeth of the other
+bars stick out. So a bar passes exactly when no bar that is still at home has a tooth in its lane.
+Every lane is one way to satisfy the rules of this bar.
+
+What was known. Goldwasser and Motwani, Complexity measures for assembly sequences (1999,
+https://cs.slu.edu/~goldwasser/publications/IJCGA1999.pdf), Observations 2 and 3, say that the
+removal of a part never spoils a later removal, for parts that leave one after the other by given
+motions. Here parts may also move inside, in groups and by any motion, and the player may already
+have made moves. Eppstein, Parts assembly and the burr puzzle antimatroid (2008,
+https://11011110.github.io/blog/2008/12/02/parts-assembly-and.html), lists the 24 states of a
+burr with six pieces and finds that they form an antimatroid. Antimatroids are due to Dilworth, and
+Korte, Lovász and Schrader, Greedoids (1991), is the standard book. Dietrich, A circuit set
+characterization of antimatroids (1987), describes them by rules of the kind used here. A targeted
+search found no earlier statement of the exact class or of the box. That is no proof that none
+exists.
+
+What is not covered. The box has a house rule: bring a bar all the way out or all the way home
+before you touch the next one. Without this rule the box can play more. The law itself needs no
+house rule, and `pair_is` plays every lawful puzzle in free play by parts that block in pairs. But
+these parts live in an abstract space and are not solids. Groups of parts that leave together are
+treated in the theorems on any parts and not in the box. A bar that is out is taken away and needs
+no room. Gravity, friction and gaps are not treated. The box of `planOf` has a lane for every set of
+parts, so its length grows like `2 ^ n`. With `leaves_iff` one lane for every way to satisfy the
+rules is enough.
+-/
+

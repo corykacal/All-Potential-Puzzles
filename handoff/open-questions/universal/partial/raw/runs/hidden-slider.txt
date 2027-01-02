@@ -1,0 +1,76 @@
+===== COMMAND
+cd /root/app; for q in "one hidden slider with two positions closes two separate posts on a diagonal" "number of hidden settings is at least n by a fooling set of open cells" "logarithmically many hidden sliders serve every graph with three positions" "travel of one rod must grow when all three mazes are in one piece"; do echo "== $q"; python3 -B lab/find.py --new "$q" | cut -c1-500 | head -14; done; grep -n "### hidden_variables" -A10 index/known.md; diff <(sed -n 1,200p research/universal/hole_free.md) /dev/null | grep -n "travel\|grow" | head
+===== PRINTED
+== one hidden slider with two positions closes two separate posts on a diagonal
+== Proved here
+index/theorems.md:339  hidden_slider  (theorem written [M T], 182 tokens)
+  Any set of rows crossed with a set of columns of closed cells in a flat maze can be opened and replaced by one hidden slider with two positions. The legal places, the visible steps from every setting, the least numbers of visible steps and the homotopy type ...
+index/theorems.md:109  plates_on_rods  (theorem lean [M], 441 tokens)
+  Every list of m rules of at most three pieces each on N two-place pieces is a closed box of loose unit-cube solids with one flat plate for each piece and one rod for each rule. It shows exactly the legal positions, and plays with exactly k visible slides ...
+index/theorems.md:415  two_thirds_hidden  (theorem lean [M O bound], 168 tokens)
+  For k two-position switches with k at least 3, "not all off" with pair contacts needs exactly two thirds of k hidden bars, rounded up.
+== Checked by Lean
+proofs/PairSwitches.lean:1  PairSwitches header  (lean, 172 tokens)
+  import PairGates /-! Switches with two positions and any number of hidden bars. * `Settles.meet`: machines on the same switches with separate hidden bars are together exact for both rules. * `Settles.hide`: one more switch can become a hidden bar if every ...
+proofs/BoxReadings.lean:1  BoxReadings header  (lean, 192 tokens)
+  prelude import Init /-! An interval constrains a slider at one crossing of a prescribed word. A threshold sees a forced high, a forced low or a free bit. Hold its previous bit when free. All threshold choices are simultaneously attained by clamping the ...
+proofs/PuzzleLimits.lean:329  PuzzleLimits.shown_closed  (lean, 71 tokens)
+  /-- The positions of some visible pieces that a machine can show are closed under majority. The hidden pieces may be as many as you like. -/ theorem shown_closed {F : List (Rule K)} (two : Width 2 F) (vis : V → K) : Closed fun x : V → Bool => ∃ s, Meets F s ∧ ...
+== number of hidden settings is at least n by a fooling set of open cells
+== Proved here
+index/theorems.md:339  hidden_slider  (theorem written [M T], 182 tokens)
+  Any set of rows crossed with a set of columns of closed cells in a flat maze can be opened and replaced by one hidden slider with two positions. The legal places, the visible steps from every setting, the least numbers of visible steps and the homotopy type ...
+index/theorems.md:7  compact_circuit  (theorem written [M], 160 tokens)
+  If a circuit C decides which settings of n switches are legal, there are O(n+|C|) hidden bits and O(n+|C|) clauses of at most three literals whose solutions show exactly the legal settings, have connected hidden fibers, join two settings exactly when the ...
+index/theorems.md:80  universal_box  (theorem lean [M A], 229 tokens)
+  For every n there is one fixed closed box of unit-cube solids with n two-place plates and one loose comb. For every set of legal settings one exchanged loose key makes it the same puzzle, and plays with exactly k plate moves match solutions with exactly k ...
+== Checked by Lean
+proofs/StationMemory.lean:106  StationMemory.Fooling  (lean, 80 tokens)
+  /-- A list of n admissible pairs with at least one forbidden cross for any two distinct entries. The two crosses need not both fail. -/ structure Fooling (R : A → B → Prop) (n : Nat) where pre : Fin n → A post : Fin n → B yes : ∀ i, R (pre i) (post i) cross : ...
+proofs/PairSwitches.lean:1  PairSwitches header  (lean, 172 tokens)
+  ... * `ring_settles`: two hidden bars serve "at least one of three literals holds". * `or_chain`: 3n+2 hidden bars serve n+3 literals. This is not the least number. * `every_rule`: every set of settings of finitely many switches has an exact machine. -/ namespace ...
+proofs/SwitchCount.lean:1  SwitchCount header  (lean, 963 tokens)
+  ... A box for M chosen puzzles needs just enough switches to give every puzzle its own setting. And some puzzles need an enormous machine, however cleverly its hidden pieces are arranged. What is proved about switches: * `least_switches`. Let N be at least 1. A ...
+== logarithmically many hidden sliders serve every graph with three positions
+== Proved here
+index/theorems.md:306  three_positions_needed  (theorem lean [M limit], 65 tokens)
+  With only two positions on the third bar some graph, such as three houses and three wells, has no such machine. Three is the least number that serves all graphs.
+index/theorems.md:44  clique_box  (theorem written [M bound], 210 tokens)
+  For N at least four, one list of rules on at most three pieces serves every puzzle on N positions whose moves can be undone. It has a switch for each pair of positions and 2N-3 other pieces, in N(N-1)/2 + N-2 rules. Two positions may be on together only when ...
+index/theorems.md:339  hidden_slider  (theorem written [M T], 182 tokens)
+  Any set of rows crossed with a set of columns of closed cells in a flat maze can be opened and replaced by one hidden slider with two positions. The legal places, the visible steps from every setting, the least numbers of visible steps and the homotopy type ...
+== Checked by Lean
+proofs/PairSwitches.lean:1  PairSwitches header  (lean, 172 tokens)
+  ... * `Settles.hide`: one more switch can become a hidden bar if every wanted single change is possible at some common position of it. * `ring_settles`: two hidden bars serve "at least one of three literals holds". * `or_chain`: 3n+2 hidden bars serve n+3 ...
+index/lean.csv:178  TwoPositions  (lean [M limit], 59 tokens)
+  With only two positions on the third bar the three houses and three wells graph is impossible so three is the least number that serves every graph
+index/lean.csv:90  OneMaze  (lean [M], 66 tokens)
+  Every finite graph is exactly the map of moves of three sliding bars with rules only between pairs; two rules are one fixed comb and only one flat maze depends on the graph; the third bar has three positions
+== travel of one rod must grow when all three mazes are in one piece
+== Proved here
+index/theorems.md:299  one_maze  (theorem lean [M example], 113 tokens)
+  Every finite graph is played exactly by three bars with rules between pairs. Two rules are one fixed comb and only one flat maze depends on the graph. The third bar has three positions, and each play deforms to one reduced walk.
+index/theorems.md:109  plates_on_rods  (theorem lean [M], 441 tokens)
+  Every list of m rules of at most three pieces each on N two-place pieces is a closed box of loose unit-cube solids with one flat plate for each piece and one rod for each rule. It shows exactly the legal positions, and plays with exactly k visible slides ...
+index/theorems.md:312  three_mazes  (theorem lean [M example], 43 tokens)
+  Every finite graph is played exactly by three pages, two free mazes and one fixed gate.
+== Checked by Lean
+index/lean.csv:111  PlatesOnRods  (lean [M], 150 tokens)
+  Every list of rules on at most three pieces each is a closed box of loose solid blocks with one plate for each piece and one hidden rod for each rule; solutions keep their lengths; pushing several parts at once gains nothing; one level cut opens the box and ...
+proofs/LoopsKept.lean:1031  LoopsKept.instance  (lean, 136 tokens)
+  ... Rods Every rule names three literals and gets one rod. A rod has two hidden bits, so it has four places. In each place it stands for one literal of its rule, and it can only be there when that literal is true. So each condition is about one rod and one ...
+proofs/PlatesOnRods.lean:1  PlatesOnRods header  (lean, 898 tokens)
+  /-! Plates and rods make every puzzle. Every puzzle that is written with short rules is a closed box of loose solid blocks. The box has one flat plate for every piece of the puzzle and one rod for every rule. All parts are made of unit cubes. They slide and ...
+67:### hidden_variables
+68-- cite: Dechter, On the expressiveness of networks with hidden variables, AAAI 1990, https://cdn.aaai.org/AAAI/1990/AAAI90-084.pdf
+69-- says: Two-valued hidden variables never help pair constraints express a relation (Theorem 2). One hidden variable with as many values as the relation has tuples always does. "Exactly one of n" needs n values in a single hidden variable (Theorem 3). With k > 2 values, about |R|/(k-2) hidden variables suffice (Theorem 4).
+70-- read: theorems and proofs
+71-- gives: The static half of the two-position lemma behind `arrow_chain`. Straight tracks, connected hidden poses and every allowed move are left, and those set the count in `two_thirds_hidden`.
+72-- use: A floor for any compiler with pair contacts. Every useful hidden part needs at least three positions.
+73-- for: M bound limit
+74-- where: research/bars/or_bars.md
+75-
+76-### pair_expressiveness
+77-- cite: Cohen, Jeavons, Živný, The expressive power of valued constraints: hierarchies and collapses, TCS 409 (2008) 137-153, https://repository.royalholloway.ac.uk/items/e6c5aeca-b5f7-6ecb-07a3-e11350f69a19/7/cjz08tcs_preprint.pdf
+78:< For a simple graph with $n$ vertices the three faces together have $9n^2+12n-5$ cells in that version and $26n^2+10n-5$ in the pocket cube. The travel of x grows from a constant to $2n+3$. We do not know whether it has to grow. With at most $n-1$ [hidden sliders](hole_free_bars.md#how-many-sliders) three positions of x are enough again.
+90:< * **A floor, a clear plate or an arch over the slot** must stay clear of the rod tip. The tip moves in and out with the third coordinate. If that travel is $T$, a groove needs depth at least $T/2$ to keep one end of the rod engaged at all times and at least $T$ for both ends. An opaque floor hides the tip. A clear plate keeps the view, but the rods can no longer stick out as handles.

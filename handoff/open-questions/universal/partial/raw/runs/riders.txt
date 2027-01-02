@@ -1,0 +1,2162 @@
+===== COMMAND
+cd /root/work/riders; export LEAN_PATH=/root/work/riders:/root/olean; ls /root/olean | tr '\n' ' '; (timeout 300 lean4 RigB.lean -o RigB.olean 2>&1 | head -60); find /root/app/handoff/puzzle-motion-3/riding_pieces -type f | xargs wc
+===== PRINTED
+ArrowChain.olean CompactMachine.olean Departure.olean EverythingLoopsKept.olean EverythingNoIdleLoops.olean FourSelectors.olean GateBoundary.olean GateParity.olean GateTiming.olean GridMotion.olean HiddenTeams.olean HiddenThirds.olean LongPlays.olean PairGates.olean PlatesOnRods.olean StandIn.olean StepGraphs.olean UniversalBox.olean UniversalPuzzle.olean RigB.lean:78:17: warning: unused variable `v`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+RigB.lean:121:19: error: unknown constant 'Fin.eq_zero'
+RigB.lean:121:13: error: tactic 'induction' failed, major premise type is not an inductive type 
+  ?m.5354
+case inr
+V H : Type
+h : H
+P : V ⊕ H → Nat
+p : V ⊕ Fin 1 → Nat
+b : Fin 1
+x✝ : ?m.5354
+⊢ spread h P p (pick h (Sum.inr b)) = p (Sum.inr b)
+RigB.lean:186:7: warning: unused variable `i`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+RigB.lean:186:25: warning: unused variable `i`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+RigB.lean:186:27: warning: unused variable `j`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+RigB.lean:263:23: error: unknown constant 'Fin.eq_zero'
+RigB.lean:263:17: error: tactic 'induction' failed, major premise type is not an inductive type 
+  ?m.10678
+case intro.inr
+H : Type
+k : Nat
+R : Rig (Fin k) H
+on : Fin k → Nat → Bool
+flat : Flat R
+apart : Apart R
+two : ∀ (v : Fin k), R.top (Sum.inl v) ≤ 1
+h : Fits R on
+big : ¬k ≤ 3
+third : ∀ (i j : Fin k), ∃ k_1, k_1 ≠ i ∧ k_1 ≠ j
+v0 : Fin k
+none : ¬∃ b, ∀ (p : Fin k ⊕ Fin 1 → Nat), (alone R flat b).Legal p → Some ((switches (Fin 1) on).read p)
+each : ∀ (b : H), ∃ p, (alone R flat b).Legal p ∧ ∀ (v : Fin k), on v (p (Sum.inl v)) = false
+z : Fin k ⊕ H → Nat :=
+  fun x =>
+    match x with
+    | Sum.inl v => Classical.choose ⋯ (Sum.inl v)
+    | Sum.inr b => Classical.choose ⋯ (Sum.inr 0)
+zl : ∀ (v : Fin k), on v (z (Sum.inl v)) = false ∧ ∃ r, R.Legal r ∧ z (Sum.inl v) = r (Sum.inl v)
+agree : ∀ {r : Fin k ⊕ H → Nat}, R.Legal r → ∀ (v : Fin k), on v (r (Sum.inl v)) = false → z (Sum.inl v) = r (Sum.inl v)
+some_legal : ∃ r, R.Legal r ∧ on v0 (r (Sum.inl v0)) = true
+b : H
+lp : (alone R flat b).Legal (Classical.choose ⋯)
+off : ∀ (v : Fin k), on v (Classical.choose ⋯ (Sum.inl v)) = false
+c : Fin 1
+x✝ : ?m.10678
+⊢ z (pick b (Sum.inr c)) = Classical.choose ⋯ (Sum.inr c)
+RigB.lean:355:32: error: unknown constant 'Fin.eq_zero'
+RigB.lean:355:26: error: tactic 'induction' failed, major premise type is not an inductive type 
+  ?m.16136
+case pos.intro.inr.inr
+H : Type
+k✝ : Nat
+R : Rig (Fin k✝) H
+on : Fin k✝ → Nat → Bool
+flat : Flat R
+apart : Apart R
+  200  4296 23131 /root/app/handoff/puzzle-motion-3/riding_pieces/research/riding_pieces.md
+  931  8213 41956 /root/app/handoff/puzzle-motion-3/riding_pieces/proofs/RidingPieces.lean
+  148   773  6639 /root/app/handoff/puzzle-motion-3/riding_pieces/lab/test_riding_pieces.py
+  536  3660 24209 /root/app/handoff/puzzle-motion-3/riding_pieces/lab/riding_pieces.py
+   30   116  1022 /root/app/handoff/puzzle-motion-3/riding_pieces/scratch/puzzle.py
+ 1845 17058 96957 total
+
+===== COMMAND
+cd /root/work/riders; python3 - <<'E'
+s=open('RigB.lean').read()
+s=s.replace("namespace HiddenRiders\nopen PairGates\n","namespace HiddenRiders\nopen PairGates\n\ntheorem only_zero (c : Fin 1) : c = 0 := Fin.ext (by omega)\n",1)
+s=s.replace("Fin.eq_zero","only_zero")
+open('RigB.lean','w').write(s)
+E
+(timeout 300 lean4 RigB.lean -o RigB.olean 2>&1 | grep -v linter | head -70)
+===== PRINTED
+RigB.lean:1:0: error: unknown module prefix 'RigA'
+
+No directory 'RigA' or file 'RigA.olean' in the search path entries:
+/root/olean
+
+/root/lean-4.12.0-linux/lib/lean
+lean exit 1
+
+===== COMMAND
+cd /root/work/riders; mkdir -p rp; cp -r /root/app/handoff/puzzle-motion-3/riding_pieces/* rp/; (cd /root/app/proofs; [ -f /root/olean/OneKey.olean ] || LEAN_PATH=/root/olean lean4 OneKey.lean -o /root/olean/OneKey.olean) ; cd rp; echo '#print axioms Riding.hands_exact
+#print axioms Riding.no_five
+#print axioms Riding.two_fifths
+#print axioms Riding.crew_exact
+#print axioms Riding.least_riders' >> proofs/RidingPieces.lean; (time timeout 500 lean4 proofs/RidingPieces.lean) 2>&1 | tail -20; sed -n 440,470p proofs/RidingPieces.lean; sed -n 300,360p proofs/RidingPieces.lean; sed -n 636,730p proofs/RidingPieces.lean; sed -n 860,931p proofs/RidingPieces.lean
+===== PRINTED
+'OneKey.one_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneKey.one_key_two_axes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneKey.five_regions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneKey.one_or_two_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 0
+                                    (Lean.Omega.LinearCombo.add_eval { const := 0, coeffs := [2] }
+                                      { const := 4, coeffs := [] }
+                                      (Lean.Omega.Coeffs.ofList [↑k, ↑m, ↑(2 * k + 4) / 5])))))
+                              (id (Eq.refl 1)))
+                            (Eq.symm
+                              (Lean.Omega.LinearCombo.add_eval { const := 4, coeffs := [2] }
+                                { const := 1, coeffs := [] } (Lean.Omega.Coeffs.ofList [↑k, ↑m, ↑(2 * k + 4) / 5])))))
+                        (Eq.symm
+                          (Lean.Omega.LinearCombo.sub_eval { const := 5, coeffs := [0, 0, 5] }
+                            { const := 5, coeffs := [2] } (Lean.Omega.Coeffs.ofList [↑k, ↑m, ↑(2 * k + 4) / 5])))))))))⟩
+'Riding.hands_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.crew_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+proofs/RidingPieces.lean:936:14: error: unknown constant 'Riding.least_riders'
+lean exit 1
+
+real	0m8.707s
+user	0m8.494s
+sys	0m0.142s
+        rw [us g,us g'] at this
+        rw [uo g,uo g']; exact this
+    obtain ⟨v,hv⟩ := h.sound (p := (fun _ => false,y)) all
+    cases hv
+
+/-! ## Riding on switches: two fifths -/
+
+/-- The rules of a piece see its own place only, not the places of other hidden pieces. So no hidden
+piece rides on another. -/
+structure Flat (R : Ride V H) : Prop where
+  meet : ∀ h v y z c b, y h = z h → R.meet h v y c b → R.meet h v z c b
+  touch : ∀ h g y z c d, y h = z h → y g = z g → R.touch h g y c d → R.touch h g z c d
+
+/-- The switches that carry nothing. -/
+def Plain (R : Ride V H) : Type := {v : V // ∀ h, R.seat h ≠ some v}
+
+/-- The machine that remains when every switch that carries something is held off. All its rules are
+rules for pairs on fixed tracks. -/
+def rails (R : Ride V H) : PairGates.Machine (Plain R ⊕ H) where
+  top
+    | .inl _ => 1
+    | .inr h => R.top h
+  ok
+    | .inr h, .inl v => fun x a => R.meet h v.1 (fun _ => x) false (decide (a = 1)) ∧
+        ∀ c g, R.seat g = some c → R.meet h c (fun _ => x) false false
+    | .inr h, .inr g => fun x y => ∀ z : H → Nat, z h = x → z g = y → R.touch h g z false false
+    | _, _ => fun _ _ => True
+
+def lamp (_ : Plain R) (a : Nat) : Bool := decide (a = 1)
+
+/-- A setting of the plain switches with all seats off. -/
+  | @step q r f n a ih =>
+    have b : B q := by cases f <;> assumption
+    have n' : OneKey.Near r q := by unfold OneKey.Near at n ⊢; omega
+    exact (OneKey.Reach.step (.stop a) n' b).trans ih
+
+/-- The points that are legal with at most the switches `i` and `j` on. -/
+def Zone (R : Ride V (Fin 2)) (i j : V) (p : OneKey.Pt) : Prop :=
+  ∃ s y, R.Legal s y ∧ (∀ e, s e = true → e = i ∨ e = j) ∧ p = point y
+
+theorem drift_zone {R : Ride V (Fin 2)} {i j : V} {p q : (V → Bool) × (Fin 2 → Nat)}
+    (d : Drift R.play p q) (lp : R.Legal p.1 p.2) (few : ∀ e, p.1 e = true → e = i ∨ e = j) :
+    OneKey.Reach (Zone R i j) (point p.2) (point q.2) := by
+  induction d with
+  | stop p => exact .stop ⟨p.1,p.2,lp,few,rfl⟩
+  | @step p q r h _ ih =>
+    obtain ⟨_,lq,e,i',m⟩ := h
+    have few' : ∀ e, q.1 e = true → e = i ∨ e = j := fun x hx => few x (by rw [e]; exact hx)
+    exact (OneKey.Reach.step (.stop ⟨p.1,p.2,lp,few,rfl⟩) (point_step m)
+      ⟨q.1,q.2,lq,few',rfl⟩).trans (ih lq few')
+
+/-- From `only i` to `i and j` inside the zone. -/
+theorem zone_half {R : Ride V (Fin 2)} (h : R.Realizes Some) {i j a b : V} (ij : i ≠ j)
+    (ha : a = i ∨ a = j) (hb : b = i ∨ b = j) (ab : a ≠ b)
+    {s t : V → Bool} {y z : Fin 2 → Nat} (ls : R.Legal s y) (lt : R.Legal t z)
+    (hs : ∀ e, s e = true ↔ e = a) (ht : ∀ e, t e = true ↔ e = i ∨ e = j) :
+    OneKey.Reach (Zone R i j) (point y) (point z) := by
+  have cover : ∀ e, e = i ∨ e = j → e = a ∨ e = b := by
+    intro e he
+    rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases he with he | he <;> subst ha <;>
+      subst he <;> first | exact Or.inl rfl | exact Or.inr hb.symm | exact (ab hb.symm).elim
+  have f : Flip b s t := by
+    refine ⟨?_,?_⟩
+    · have h1 : t b = true := (ht b).mpr hb
+      have h2 : s b ≠ true := fun e => ab ((hs b).mp e).symm
+      rw [h1]; exact fun e => h2 e.symm
+    · intro w ne
+      by_cases e : w = a
+      · rw [(hs w).mpr e,(ht w).mpr (e ▸ ha)]
+      · have h1 : s w ≠ true := fun c => e ((hs w).mp c)
+        have h2 : t w ≠ true := fun c => (cover w ((ht w).mp c)).elim e ne
+        rw [Bool.eq_false_iff.mpr h1,Bool.eq_false_iff.mpr h2]
+  obtain ⟨p,q,lp,lq,hp,hq,_,_,_,same⟩ :=
+    h.exits (s := s) (l := b) (t := t) ⟨h.sound (p := (s,y)) ls,h.sound (p := (t,z)) lt,f⟩
+  have hp : p.1 = s := hp
+  have hq : q.1 = t := hq
+  have d1 := drift_zone (i := i) (j := j) (h.joined (p := (s,y)) (q := p) ls lp hp.symm) ls
+    (fun e he => by rw [(hs e).mp he]; exact ha)
+  have d2 := drift_zone (i := i) (j := j) (h.joined (p := q) (q := (t,z)) lq lt hq) lq
+    (fun e he => (ht e).mp (by rw [← hq]; exact he))
+  rw [same] at d2
+  exact d1.trans d2
+
+/-- **Five switches besides the seat are too many for two hidden pieces.** Both pieces sit, directly
+or one on the other, on the same switch `c`, or `c` is absent. Each rule may see both hidden places. -/
+theorem no_five {R : Ride V (Fin 2)} (h : R.Realizes Some) (same : R.seat 0 = R.seat 1)
+    (f : Fin 5 → V) (inj : ∀ i j, f i = f j → i = j) (off : ∀ i, R.seat 0 ≠ some (f i)) : False := by
+  have third : ∀ i j : V, ∃ l, l ≠ i ∧ l ≠ j := by
+    intro i j
+    apply Classical.byContradiction
+    intro n
+    have all : ∀ x : Fin 5, f x = i ∨ f x = j := by
+      | inl w =>
+        show (if t w = true then 1 else 0) = if s w = true then 1 else 0
+        rw [f.2 w (fun e => ne (by rw [e]; rfl))]
+
+/-- **Two hidden pieces for every five switches.** Let hidden pieces slide on the room or on
+switches, in any direction, so that a rule may see the place of a piece, of its carrier and of one
+more part. If the machine is exact for "at least one of `k` switches is on" and `k` is at least
+four, then `2k ≤ 5m`. -/
+theorem two_fifths {k m : Nat} (four : 4 ≤ k) (R : Ride (Fin k) (Fin m)) (flat : Flat R)
+    (h : R.Realizes Some) : 2*k ≤ 5*m := by
+  have third : ∀ i j : Fin k, ∃ l, l ≠ i ∧ l ≠ j := by
+    intro i j
+    by_cases a : i.val ≠ 0 ∧ j.val ≠ 0
+    · exact ⟨⟨0,by omega⟩,fun e => a.1 (by rw [← e]),fun e => a.2 (by rw [← e])⟩
+    by_cases b : i.val ≠ 1 ∧ j.val ≠ 1
+    · exact ⟨⟨1,by omega⟩,fun e => b.1 (by rw [← e]),fun e => b.2 (by rw [← e])⟩
+    · refine ⟨⟨2,by omega⟩,fun e => ?_,fun e => ?_⟩
+      · have : i.val = 2 := by rw [← e]
+        omega
+      · have : j.val = 2 := by rw [← e]
+        omega
+  letI : DecidablePred fun v : Fin k => ∀ h, R.seat h ≠ some v := fun _ => Classical.propDecidable _
+  let free := (every k).filter fun v => decide (∀ h, R.seat h ≠ some v)
+  have isfree : ∀ v, v ∈ free → ∀ h, R.seat h ≠ some v := fun v hv =>
+    of_decide_eq_true (List.mem_filter.mp hv).2
+  have count : k ≤ free.length + m := by
+    have := length_le_of_nodup (every k) (free ++ (every m).filterMap R.seat) (every_once k) (by
+      intro v _
+      rw [List.mem_append]
+      by_cases c : ∀ h, R.seat h ≠ some v
+      · exact Or.inl (List.mem_filter.mpr ⟨mem_every v,decide_eq_true c⟩)
+      · refine Or.inr (List.mem_filterMap.mpr ?_)
+        apply Classical.byContradiction
+        intro n
+        exact c fun g e => n ⟨g,mem_every g,e⟩)
+    rw [every_length,List.length_append] at this
+    have le := List.length_filterMap_le R.seat (every m)
+    rw [every_length] at le
+    omega
+  by_cases small : free.length ≤ 2
+  · omega
+  let plain : List (Plain R) := free.pmap Subtype.mk isfree
+  have len : plain.length = free.length := List.length_pmap
+  have nd : plain.Nodup := by
+    have : free.Nodup := (every_once k).filter _
+    exact List.Pairwise.pmap this _ fun _ _ _ _ ne e => ne (congrArg Subtype.val e)
+  have third' : ∀ i j : Plain R, ∃ l, l ≠ i ∧ l ≠ j := by
+    intro i j
+    apply Classical.byContradiction
+    intro n
+    have := length_le_of_nodup plain [i,j] nd (by
+      intro x _
+      apply Classical.byContradiction
+      intro c
+      simp only [List.mem_cons,List.mem_nil_iff,or_false,not_or] at c
+      exact n ⟨x,c.1,c.2⟩)
+    simp only [List.length_cons,List.length_nil] at this
+    omega
+  have v0 : Plain R := by
+    cases e : plain with
+    | nil => rw [e] at len; simp only [List.length_nil] at len; omega
+    | cons v _ => exact v
+  have := (exact_frame (M := rails R) (fun _ => Nat.le_refl 1) third'
+    (rails_exact flat third h v0)).count third' plain nd (every m) mem_every
+  rw [len,every_length] at this
+  omega
+
+/-! ## The machine with two fifths -/
+
+/-- The first `m+m/2` switches and the pieces form the two teams of `arms`. Each further switch
+carries one piece, and while it is on this piece may stand at its top place N. -/
+def crew (k m : Nat) : Ride (Fin k) (Fin m) where
+  top b := peak m b.val
+  seat b := if h : m + m/2 + b.val < k then some ⟨m + m/2 + b.val,h⟩ else none
+  meet b v y c x := (v.val = b.val → y b = peak m b.val → c = true ∨ x = true) ∧
+    (v.val = m + b.val/2 → v.val < m + m/2 → y b = 0 → x = true) ∧
+    (y b = 0 → m + b.val/2 < m + m/2)
+  touch b c y _ _ := (b.val%2 ≠ c.val%2 → y b = 1 → y c ≠ 1) ∧
+    (b.val%2 = c.val%2 → y b + (2 - b.val/2) = 4 →
+      (c.val/2 = b.val/2+1 → y c + (2 - c.val/2) ≠ 3) ∧ (c.val/2 = b.val/2+2 → y c ≠ 2))
+  pair _ _ _ _ := True
+
+theorem crew_flat (k m : Nat) : Flat (crew k m) where
+  meet h v y z c b e l := by
+    show (v.val = h.val → z h = peak m h.val → c = true ∨ b = true) ∧ _ ∧ _
+    rw [← e]; exact l
+  touch h g y z c d e f l := by
+    show (h.val%2 ≠ g.val%2 → z h = 1 → z g ≠ 1) ∧ _
+    rw [← e,← f]; exact l
+
+section
+variable {k m : Nat}
+
+/-- The teams see whether a switch or the carrier that stands in for it is on. -/
+def mix (le : m + m/2 ≤ k) (s : Fin k → Bool) (v : Fin (m + m/2)) : Bool :=
+    · intro b c ne
+      exact l.fit (.inr b) (.inr c) (fun e => ne (Sum.inr.inj e))
+
+/-- **The machine is exact** for `k` switches whenever `m` is at least two and `k` lies between
+`m+m/2` and `2m+m/2`. -/
+theorem crew_exact (two : 2 ≤ m) (le : m + m/2 ≤ k) (ge : k ≤ m + m/2 + m) :
+    (crew k m).Realizes Some := by
+  have base : PairGates.Realizes (arms (m + m/2) m) (lights (m + m/2) m) Some :=
+    arms_exact two (by omega) (by omega)
+  have mono : ∀ s t y, (∀ v, s v = true → t v = true) → (crew k m).Legal s y →
+      (crew k m).Legal t y := by
+    intro s t y up l
+    refine ⟨l.low,fun b v => ?_,l.touch,l.pair⟩
+    have h := l.meet b v
+    refine ⟨fun e x => (h.1 e x).elim (fun c => Or.inl ?_) fun c => Or.inr (up v c),
+      fun e lt x => up v (h.2.1 e lt x),h.2.2⟩
+    obtain ⟨lt,on⟩ := crew_up.mp c
+    exact crew_up.mpr ⟨lt,up _ on⟩
+  have full : ∀ s : Fin k → Bool, Some s → ∃ y, (crew k m).Legal s y := by
+    intro s hs
+    obtain ⟨p,lp,hp⟩ := base.full (s := mix le s) ((mix_some ge).mpr hs)
+    have lp : (arms (m + m/2) m).Legal p := lp
+    rw [posed_self lp hp] at lp
+    exact ⟨_,(crew_legal le).mpr lp⟩
+  refine exact_of ?_ full ?_ (exits_up mono full)
+  · intro s y l
+    have := base.sound (p := posed (mix le s) y) ((crew_legal le).mp l)
+    have this : Some ((lights (m + m/2) m).read (posed (mix le s) y)) := this
+    rw [posed_read] at this
+    exact (mix_some ge).mp this
+  · intro s y z ly lz
+    have move : ∀ {p q}, Drift ((arms (m + m/2) m).play (lights (m + m/2) m)) p q →
+        (arms (m + m/2) m).Legal p → (lights (m + m/2) m).read p = mix le s →
+        Drift (crew k m).play (s,fun b => p (.inr b)) (s,fun b => q (.inr b)) := by
+      intro p q d
+      induction d with
+      | stop => intro _ _; exact .stop _
+      | @step p q r h _ ih =>
+        intro lp e
+        obtain ⟨_,lq,⟨i,sl⟩,same⟩ := h
+        have e' := same.symm.trans e
+        have a := posed_self lp e
+        have b := posed_self lq e'
+        refine .step ⟨(crew_legal le).mpr (a ▸ lp),(crew_legal le).mpr (b ▸ lq),rfl,?_⟩ (ih lq e')
+        cases i with
+        | inl v =>
+          exfalso
+          have one := sl.one
+          have h1 := congrFun a (.inl v)
+          have h2 := congrFun b (.inl v)
+          have h3 : p (.inl v) = q (.inl v) := h1.trans h2.symm
+          omega
+        | inr b => exact ⟨b,sl.one,fun c ne => sl.rest (.inr c) (fun x => ne (Sum.inr.inj x))⟩
+    have l1 := (crew_legal le).mp ly
+    have l2 := (crew_legal le).mp lz
+    exact move (base.joined (p := posed (mix le s) y) (q := posed (mix le s) z) l1 l2
+      ((posed_read _ _).trans (posed_read _ _).symm)) l1 (posed_read _ _)
+
+end
+
+/-- **The least number of riders.** Let `k` be at least four. Hidden pieces slide on the room or on
+switches, and a rule may see the place of a hidden piece and of its carrier. The least number of
+hidden pieces with which some machine is exact for "at least one of `k` switches is on" is `2k/5`,
+rounded up. -/
+theorem least_riders {k : Nat} (four : 4 ≤ k) :
+    Least (fun m => ∃ R : Ride (Fin k) (Fin m), Flat R ∧ R.Realizes Some) ((2*k+4)/5) := by
+  refine ⟨⟨crew k _,crew_flat k _,crew_exact (by omega) (by omega) (by omega)⟩,?_⟩
+  intro m ⟨R,flat,h⟩
+  have := two_fifths four R flat h
+  omega
+
+end Riding
+
+===== COMMAND
+cd /root/work/riders/rp; (time timeout 300 python3 -B lab/riding_pieces.py) 2>&1 | tail -60; (time timeout 500 python3 -B lab/test_riding_pieces.py) 2>&1 | tail -40
+===== PRINTED
+across k=3 places=1 no
+across k=3 places=2 yes
+across k=3 places=3 yes
+across k=3 places=4 yes
+across k=4 places=1 no
+across k=4 places=2 no
+across k=4 places=3 no
+along  k=3 places=1 no
+along  k=3 places=2 no
+along  k=3 places=3 no
+along  k=3 places=4 no
+along  k=4 places=1 no
+along  k=4 places=2 no
+along  k=4 places=3 no
+three    pieces 1 places [2] poses 12 exact ranks [1]
+teams 4  pieces 2 places [2, 2] poses 45 exact ranks [1]
+teams 5  pieces 2 places [3, 3] poses 194 exact ranks [1]
+teams 6  pieces 3 places [3, 2, 3] poses 739 exact 
+teams 7  pieces 3 places [4, 3, 3] poses 2838 exact 
+hands 3  pieces 3 places [2, 3, 3] poses 72 exact ranks [1]
+hands 4  pieces 3 places [2, 4, 4] poses 256 exact ranks [1]
+hands 5  pieces 3 places [2, 5, 5] poses 800 exact ranks [1]
+plate    pieces 2 places [3, 3] poses 216 exact ranks [1]
+three    blocks 4 one piece each True legal poses 12 same poses True least overlap 1 drops together True
+hands 3  blocks 6 one piece each True legal poses 120 same poses True least overlap 1 drops together True
+hands 4  blocks 7 one piece each True legal poses 448 same poses True least overlap 1 drops together True
+
+real	0m1.958s
+user	0m1.905s
+sys	0m0.028s
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 2.450s
+
+OK
+
+real	0m2.604s
+user	0m2.553s
+sys	0m0.026s
+
+===== COMMAND
+cd /root/work/riders/rp; timeout 500 lean4 proofs/RidingPieces.lean > lean.out 2>&1; grep -n "error\|warning" lean.out | head -20; grep -n "error" -A25 lean.out | cut -c1-220 | head -90
+===== PRINTED
+1:proofs/RidingPieces.lean:744:9: error: unknown constant 'Bool.or_eq_true_iff.mp'
+2:proofs/RidingPieces.lean:744:39: error: rcases tactic failed: x✝ : ?m.57554 is not an inductive datatype
+3:proofs/RidingPieces.lean:750:0: error: invalid occurrence of universe level 'u_1' at 'Riding.mix_some', it does not occur at the declaration type, nor it is explicit universe level provided by the user, occurring at expression
+761:proofs/RidingPieces.lean:798:2: error: type mismatch
+775:proofs/RidingPieces.lean:796:63: error: unsolved goals
+784:proofs/RidingPieces.lean:827:14: error: tactic 'subst' failed, 'v' occurs at
+806:proofs/RidingPieces.lean:880:52: error: unknown identifier 'mix_some'
+807:proofs/RidingPieces.lean:889:11: error: unknown identifier 'mix_some'
+808:proofs/RidingPieces.lean:903:88: error: application type mismatch
+816:proofs/RidingPieces.lean:903:72: error: invalid `▸` notation, expected result type of cast is 
+823:proofs/RidingPieces.lean:912:28: error: application type mismatch
+832:proofs/RidingPieces.lean:912:47: error: type mismatch
+838:proofs/RidingPieces.lean:920:0: error: invalid occurrence of universe level 'u_1' at 'Riding.least_riders', it does not occur at the declaration type, nor it is explicit universe level provided by the user, occurring at expression
+2467:proofs/RidingPieces.lean:936:14: error: unknown constant 'Riding.least_riders'
+1:proofs/RidingPieces.lean:744:9: error: unknown constant 'Bool.or_eq_true_iff.mp'
+2:proofs/RidingPieces.lean:744:39: error: rcases tactic failed: x✝ : ?m.57554 is not an inductive datatype
+3:proofs/RidingPieces.lean:750:0: error: invalid occurrence of universe level 'u_1' at 'Riding.mix_some', it does not occur at the declaration type, nor it is explicit universe level provided by the user, occurring at ex
+4-  mix_cases.{u_1} hv
+5-at declaration body
+6-  fun {k m : ⋯} {le : ⋯} (ge : ⋯) {s : ⋯} =>
+7-    {
+8-      mp := fun (h : Some (mix le s)) =>
+9-        match h with
+10-        | Exists.intro v hv =>
+11-          Or.casesOn (mix_cases hv)
+12-            (fun
+13-                (h :
+14-                  s
+15-                      ⟨↑v,
+16-                        Decidable.byContradiction fun (a : ¬↑v < k) =>
+17-                          Lean.Omega.Constraint.not_sat'_of_isImpossible (of_decide_eq_true (id (Eq.refl true)))
+18-                            (Lean.Omega.Constraint.combine_sat'
+19-                              (Lean.Omega.tidy_sat
+20-                                (Lean.Omega.combo_sat' { lowerBound := some 0, upperBound := none }
+21-                                  { lowerBound := none, upperBound := some 0 } 1 [1, -1, -1] (-1) [1, 0, 0, -1]
+22-                                  (Lean.Omega.Coeffs.ofList [↑k, ↑m, ↑m / 2, ↑↑v])
+23-                                  (Lean.Omega.Constraint.addInequality_sat
+24-                                    (le_of_le_of_eq (Int.sub_nonneg_of_le (Lean.Omega.Int.ofNat_le_of_le le))
+25-                                      (Eq.trans
+26-                                        (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_0)
+27-                                          (Eq.trans (Int.ofNat_add m (m / 2))
+28-                                            (Eq.trans
+--
+761:proofs/RidingPieces.lean:798:2: error: type mismatch
+762-  this
+763-has type
+764-  (match if h : m + m / 2 + ↑b < k then some ⟨m + m / 2 + ↑b, h⟩ else none with
+765-      | none => false
+766-      | some v => s v) =
+767-      true ↔
+768-    ?m.66435 : Prop
+769-but is expected to have type
+770-  (match (crew k m).seat b with
+771-      | none => false
+772-      | some v => s v) =
+773-      true ↔
+774-    ∃ h, s ⟨m + m / 2 + ↑b, h⟩ = true : Prop
+775:proofs/RidingPieces.lean:796:63: error: unsolved goals
+776-k m : Nat
+777-s : Fin k → Bool
+778-b : Fin m
+779-⊢ (match (crew k m).seat b with
+780-      | none => false
+781-      | some v => s v) =
+782-      true ↔
+783-    ∃ h, s ⟨m + m / 2 + ↑b, h⟩ = true
+784:proofs/RidingPieces.lean:827:14: error: tactic 'subst' failed, 'v' occurs at
+785-  ⟨↑b, ⋯⟩
+786-case mp.refine_2.inl.inr.refine_1.inl.intro
+787-k m : Nat
+788-le : m + m / 2 ≤ k
+789-s : Fin k → Bool
+790-y : Fin m → Nat
+791-l : (crew k m).Legal s y
+792-v : Fin (m + m / 2)
+793-b : Fin m
+794-ne : Sum.inl v ≠ Sum.inr b
+795-h : (crew k m).meet b ⟨↑v, ⋯⟩ y ((crew k m).up s b) (s ⟨↑v, ⋯⟩)
+796-a✝ : posed (mix le s) y (Sum.inl v) = 0
+797-a : (if mix le s v = true then 1 else 0) = 0
+798-off : mix le s v ≠ true
+799-e : ↑v = ↑b
+800-x : posed (mix le s) y (Sum.inr b) = peak m ↑b
+801-c : (crew k m).up s b = true
+802-lt : m + m / 2 + ↑b < k
+803-on : s ⟨m + m / 2 + ↑b, lt⟩ = true
+804-e' : v = ⟨↑b, ⋯⟩
+805-⊢ False
+806:proofs/RidingPieces.lean:880:52: error: unknown identifier 'mix_some'
+807:proofs/RidingPieces.lean:889:11: error: unknown identifier 'mix_some'
+808:proofs/RidingPieces.lean:903:88: error: application type mismatch
+809-  Drift.step ⟨(crew_legal le).mpr (a ▸ lp), ⟨(crew_legal le).mpr ?m.76744, ⟨rfl, ?m.76757⟩⟩⟩ (ih lq e')
+810-argument
+811-  ih lq e'
+812-has type
+813-  Drift (crew k m).play (s, fun b => q (Sum.inr b)) (s, fun b => r (Sum.inr b)) : Prop
+814-but is expected to have type
+815-  Drift (crew k m).play (s, fun b => p (Sum.inr b)) (s, fun b => r (Sum.inr b)) : Prop
+816:proofs/RidingPieces.lean:903:72: error: invalid `▸` notation, expected result type of cast is 
+817-  (arms (m + m / 2) m).Legal (posed (mix le (s, fun b => p (Sum.inr b)).fst) (s, fun b => p (Sum.inr b)).snd)
+818-however, the equality 
+819-  b
+820-of type 
+821-  q = posed (mix le s) fun b => q (Sum.inr b)
+
+===== COMMAND
+cd /root/work/riders/rp; sed -n 726,862p proofs/RidingPieces.lean; sed -n 895,912p proofs/RidingPieces.lean; U=/mnt/project-files/handoff/open-questions/universal; cat > $U/filing/riders.md <<'E'
+# riders: state of the work (in progress)
+
+- The question about hidden pieces carried by switches was answered in handoff/puzzle-motion-3/riding_pieces. A second derivation made without seeing it gave the same numbers: 1 for k = 3, 2k/5 rounded up from k = 4 on switches, 1, 2, 2, 3, 3, ... when pieces ride on each other.
+- FOUND: proofs/RidingPieces.lean of that folder does NOT pass Lean 4.12.0. `two_fifths`, `hands_exact` and `no_five` pass; `mix_cases`, `mix_some`, `crew_up`, `crew_legal`, `crew_exact` and `least_riders` have errors. A repair is being made here as proofs/RidingPieces.lean.
+- Next: research/bars/riding_pieces_review.md, then the row "Fewest hidden sliders".
+E
+===== PRINTED
+section
+variable {k m : Nat}
+
+/-- The teams see whether a switch or the carrier that stands in for it is on. -/
+def mix (le : m + m/2 ≤ k) (s : Fin k → Bool) (v : Fin (m + m/2)) : Bool :=
+  s ⟨v.val,by omega⟩ || (if h : v.val < m ∧ m + m/2 + v.val < k then s ⟨m + m/2 + v.val,h.2⟩ else false)
+
+theorem mix_low {le : m + m/2 ≤ k} {s : Fin k → Bool} {v : Fin (m + m/2)}
+    (h : s ⟨v.val,by omega⟩ = true) : mix le s v = true := by unfold mix; rw [h]; rfl
+
+theorem mix_high {le : m + m/2 ≤ k} {s : Fin k → Bool} {v : Fin (m + m/2)} (a : v.val < m)
+    (b : m + m/2 + v.val < k) (h : s ⟨m + m/2 + v.val,b⟩ = true) : mix le s v = true := by
+  unfold mix; rw [dif_pos ⟨a,b⟩,h,Bool.or_true]
+
+theorem mix_cases {le : m + m/2 ≤ k} {s : Fin k → Bool} {v : Fin (m + m/2)}
+    (h : mix le s v = true) : s ⟨v.val,by omega⟩ = true ∨
+      ∃ (_ : v.val < m) (b : m + m/2 + v.val < k), s ⟨m + m/2 + v.val,b⟩ = true := by
+  unfold mix at h
+  rcases Bool.or_eq_true_iff.mp h with h | h
+  · exact Or.inl h
+  · by_cases c : v.val < m ∧ m + m/2 + v.val < k
+    · rw [dif_pos c] at h; exact Or.inr ⟨c.1,c.2,h⟩
+    · rw [dif_neg c] at h; cases h
+
+theorem mix_some {le : m + m/2 ≤ k} (ge : k ≤ m + m/2 + m) {s : Fin k → Bool} :
+    Some (mix le s) ↔ Some s := by
+  constructor
+  · intro ⟨v,hv⟩
+    rcases mix_cases hv with h | ⟨_,_,h⟩
+    · exact ⟨_,h⟩
+    · exact ⟨_,h⟩
+  · intro ⟨v,hv⟩
+    by_cases c : v.val < m + m/2
+    · exact ⟨⟨v.val,c⟩,mix_low hv⟩
+    · refine ⟨⟨v.val - (m + m/2),by omega⟩,mix_high (by show v.val - (m+m/2) < m; omega)
+        (by show m + m/2 + (v.val - (m+m/2)) < k; omega) ?_⟩
+      have e : (⟨m + m/2 + (v.val - (m + m/2)),by omega⟩ : Fin k) = v := Fin.ext (by
+        show m + m/2 + (v.val - (m+m/2)) = v.val; omega)
+      show s ⟨m + m/2 + (v.val - (m + m/2)),_⟩ = true
+      rw [e]; exact hv
+
+/-- A pose of the two teams. -/
+def posed (s : Fin (m + m/2) → Bool) (y : Fin m → Nat) : Fin (m + m/2) ⊕ Fin m → Nat
+  | .inl v => if s v = true then 1 else 0
+  | .inr b => y b
+
+theorem posed_read (s : Fin (m + m/2) → Bool) (y : Fin m → Nat) :
+    (lights (m + m/2) m).read (posed s y) = s := by
+  funext v
+  show decide ((if s v = true then 1 else 0) = 1) = s v
+  by_cases h : s v = true
+  · exact (decide_eq_true (if_pos h)).trans h.symm
+  · have : ¬(if s v = true then 1 else 0) = 1 := by rw [if_neg h]; decide
+    exact (decide_eq_false this).trans (Bool.eq_false_iff.mpr h).symm
+
+theorem posed_self {p : Fin (m + m/2) ⊕ Fin m → Nat} (l : (arms (m + m/2) m).Legal p)
+    {s : Fin (m + m/2) → Bool} (e : (lights (m + m/2) m).read p = s) :
+    p = posed s (fun b => p (.inr b)) := by
+  funext i
+  cases i with
+  | inr b => rfl
+  | inl v =>
+    have le : p (.inl v) ≤ 1 := l.low (.inl v)
+    have hv : decide (p (.inl v) = 1) = s v := congrFun e v
+    show p (.inl v) = if s v = true then 1 else 0
+    by_cases c : p (.inl v) = 1
+    · rw [if_pos (hv.symm.trans (decide_eq_true c))]; exact c
+    · rw [if_neg (by rw [← hv,decide_eq_false c]; decide)]; omega
+
+theorem crew_up {s : Fin k → Bool} {b : Fin m} : (crew k m).up s b = true ↔
+    ∃ h : m + m/2 + b.val < k, s ⟨m + m/2 + b.val,h⟩ = true := by
+  unfold Ride.up
+  show (match (if h : m + m/2 + b.val < k then some (⟨m + m/2 + b.val,h⟩ : Fin k) else none) with
+    | none => false
+    | some v => s v) = true ↔ _
+  by_cases c : m + m/2 + b.val < k
+  · rw [dif_pos c]; exact ⟨fun h => ⟨c,h⟩,fun h => h.2⟩
+  · rw [dif_neg c]; exact ⟨(fun h => by cases h),fun h => absurd h.1 c⟩
+
+theorem crew_legal (le : m + m/2 ≤ k) {s : Fin k → Bool} {y : Fin m → Nat} :
+    (crew k m).Legal s y ↔ (arms (m + m/2) m).Legal (posed (mix le s) y) := by
+  constructor
+  · intro l
+    refine ⟨?_,?_⟩
+    · intro i
+      cases i with
+      | inl v => show (if mix le s v = true then 1 else 0) ≤ 1; split <;> omega
+      | inr b => exact l.low b
+    · intro i j ne
+      cases i with
+      | inl v => cases j with
+        | inl w => trivial
+        | inr b =>
+          have h := l.meet b ⟨v.val,by omega⟩
+          refine ⟨h.2.2,fun a => ?_⟩
+          have a : (if mix le s v = true then 1 else 0) = 0 := a
+          have off : mix le s v ≠ true := fun c => by rw [if_pos c] at a; cases a
+          refine ⟨fun e x => ?_,fun e x => ?_⟩
+          · rcases h.1 e x with c | c
+            · obtain ⟨lt,on⟩ := crew_up.mp c
+              have e' : v = ⟨b.val,by omega⟩ := Fin.ext e
+              subst e'
+              exact off (mix_high b.isLt lt on)
+            · exact off (mix_low c)
+          · exact off (mix_low (h.2.1 e v.isLt x))
+      | inr b => cases j with
+        | inl v => trivial
+        | inr c => exact l.touch b c (fun e => ne (by rw [e]))
+  · intro l
+    have at' : ∀ v b, _ := fun v b => l.fit (.inl v) (.inr b) (fun e => by cases e)
+    have on : ∀ v : Fin (m + m/2), mix le s v ≠ true → posed (m := m) (mix le s) y (.inl v) = 0 :=
+      fun v c => if_neg c
+    refine ⟨fun b => l.low (.inr b),fun b v => ⟨?_,?_,?_⟩,?_,fun _ _ _ => trivial⟩
+    · intro e x
+      apply Classical.byContradiction
+      intro n
+      have off : mix le s ⟨b.val,by omega⟩ ≠ true := by
+        intro c
+        rcases mix_cases c with c | ⟨_,lt,c⟩
+        · have e' : v = ⟨b.val,by omega⟩ := Fin.ext e
+          exact n (Or.inr (by rw [e']; exact c))
+        · exact n (Or.inl (crew_up.mpr ⟨lt,c⟩))
+      exact ((at' ⟨b.val,by omega⟩ b).2 (on _ off)).1 rfl x
+    · intro e lt x
+      apply Classical.byContradiction
+      intro n
+      have off : mix le s ⟨v.val,lt⟩ ≠ true := by
+        intro c
+        rcases mix_cases c with c | ⟨c,_,_⟩
+        · exact n c
+        · have c : v.val < m := c
+          omega
+      exact ((at' ⟨v.val,lt⟩ b).2 (on _ off)).2 e x
+    · exact (at' ⟨b.val,by omega⟩ b).1
+    · intro b c ne
+      exact l.fit (.inr b) (.inr c) (fun e => ne (Sum.inr.inj e))
+
+      induction d with
+      | stop => intro _ _; exact .stop _
+      | @step p q r h _ ih =>
+        intro lp e
+        obtain ⟨_,lq,⟨i,sl⟩,same⟩ := h
+        have e' := same.symm.trans e
+        have a := posed_self lp e
+        have b := posed_self lq e'
+        refine .step ⟨(crew_legal le).mpr (a ▸ lp),(crew_legal le).mpr (b ▸ lq),rfl,?_⟩ (ih lq e')
+        cases i with
+        | inl v =>
+          exfalso
+          have one := sl.one
+          have h1 := congrFun a (.inl v)
+          have h2 := congrFun b (.inl v)
+          have h3 : p (.inl v) = q (.inl v) := h1.trans h2.symm
+          omega
+        | inr b => exact ⟨b,sl.one,fun c ne => sl.rest (.inr c) (fun x => ne (Sum.inr.inj x))⟩
+
+===== COMMAND
+cd /root/work/riders/rp; python3 - <<'E'
+s=open('proofs/RidingPieces.lean').read()
+s=s.replace("  rcases Bool.or_eq_true_iff.mp h with h | h\n","  rw [Bool.or_eq_true] at h\n  rcases h with h | h\n")
+s=s.replace('''  unfold Ride.up
+  show (match (if h : m + m/2 + b.val < k then some (⟨m + m/2 + b.val,h⟩ : Fin k) else none) with
+    | none => false
+    | some v => s v) = true ↔ _
+  by_cases c : m + m/2 + b.val < k
+  · rw [dif_pos c]; exact ⟨fun h => ⟨c,h⟩,fun h => h.2⟩
+  · rw [dif_neg c]; exact ⟨(fun h => by cases h),fun h => absurd h.1 c⟩
+''','''  by_cases c : m + m/2 + b.val < k
+  · have e : (crew k m).seat b = some ⟨m + m/2 + b.val,c⟩ := dif_pos c
+    unfold Ride.up; rw [e]; exact ⟨fun h => ⟨c,h⟩,fun h => h.2⟩
+  · have e : (crew k m).seat b = none := dif_neg c
+    unfold Ride.up; rw [e]; exact ⟨(fun h => by cases h),fun h => absurd h.1 c⟩
+''')
+s=s.replace('''              have e' : v = ⟨b.val,by omega⟩ := Fin.ext e
+              subst e'
+              exact off (mix_high b.isLt lt on)
+''','''              have lt' : m + m/2 + v.val < k := by rw [e]; exact lt
+              have same : (⟨m + m/2 + v.val,lt'⟩ : Fin k) = ⟨m + m/2 + b.val,lt⟩ :=
+                Fin.ext (by show m + m/2 + v.val = m + m/2 + b.val; rw [e])
+              exact off (mix_high (by rw [e]; exact b.isLt) lt' (by rw [same]; exact on))
+''')
+s=s.replace('''        refine .step ⟨(crew_legal le).mpr (a ▸ lp),(crew_legal le).mpr (b ▸ lq),rfl,?_⟩ (ih lq e')
+''','''        have lp' : (crew k m).Legal s (fun b => p (.inr b)) :=
+          (crew_legal le).mpr (by rw [← a]; exact lp)
+        have lq' : (crew k m).Legal s (fun b => q (.inr b)) :=
+          (crew_legal le).mpr (by rw [← b]; exact lq)
+        refine Drift.step (q := (s,fun b => q (.inr b))) ⟨lp',lq',rfl,?_⟩ (ih lq e')
+''')
+open('proofs/RidingPieces.lean','w').write(s)
+E
+timeout 500 lean4 proofs/RidingPieces.lean > lean.out 2>&1; grep -n "error" -A25 lean.out | cut -c1-200 | head -90; tail -6 lean.out
+===== PRINTED
+'Riding.hands_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.crew_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.least_riders' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 0
+
+===== COMMAND
+cd /root/work/riders; export LEAN_PATH=/root/work/riders; sed -i 's/^import Grid$//' RigA.lean; timeout 300 lean4 RigA.lean -o RigA.olean 2>&1 | grep -v linter | head; (timeout 300 lean4 RigB.lean -o RigB.olean 2>&1 | grep -v linter | head -70)
+===== PRINTED
+RigA.lean:127:10: warning: unused variable `k`
+lean exit 0
+RigB.lean:80:17: warning: unused variable `v`
+RigB.lean:188:7: warning: unused variable `i`
+RigB.lean:188:25: warning: unused variable `i`
+RigB.lean:188:27: warning: unused variable `j`
+RigB.lean:257:9: warning: unused variable `some_legal`
+RigB.lean:319:16: warning: unused variable `k`
+lean exit 0
+
+===== COMMAND
+cd /root/work/riders/rp; python3 - <<'E'
+s=open('proofs/RidingPieces.lean').read()
+i=s.index("end Riding")
+add='''/-! ## Riding on each other: two pieces are too few for six switches -/
+
+/-- `Below under g h`: piece `g` is `h` itself or carries it, directly or through others. -/
+inductive Below {H : Type} (under : H → Option H) (g : H) : H → Prop where
+  | self : Below under g g
+  | up {h i} : under h = some i → Below under g i → Below under g h
+
+/-- The hidden pieces are seated. `under h` is the hidden piece on which `h` rides, if there is one.
+Then both sit on the same switch or on none. No piece carries itself. A rule sees the places of its
+own pieces and of the pieces that carry them, and of no others. -/
+structure Seated (R : Ride V H) : Prop where
+  ex : ∃ (under : H → Option H) (deep : H → Nat),
+    (∀ h g, under h = some g → deep g < deep h ∧ R.seat h = R.seat g) ∧
+    (∀ h v y z c b, (∀ g, Below under g h → y g = z g) → R.meet h v y c b → R.meet h v z c b) ∧
+    ∀ h i y z c d, (∀ g, Below under g h ∨ Below under g i → y g = z g) →
+      R.touch h i y c d → R.touch h i z c d
+
+/-- Pieces that ride on nothing hidden are seated. -/
+theorem Flat.seated {R : Ride V H} (f : Flat R) : Seated R :=
+  ⟨fun _ => none,fun _ => 0,fun _ _ e => by cases e,
+    fun h v y z c b e => f.meet h v y z c b (e h .self),
+    fun h i y z c d e => f.touch h i y z c d (e h (Or.inl .self)) (e i (Or.inr .self))⟩
+
+/-- The two hands ride on their base. -/
+theorem hands_seated (k : Nat) : Seated (hands k) := by
+  refine ⟨fun h => if h = 0 then none else some 0,fun h => if h = 0 then 0 else 1,?_,?_,?_⟩
+  · intro h g e
+    by_cases c : h = 0
+    · subst c; cases e
+    · have e : (some 0 : Option (Fin 3)) = some g := by rw [← e]; exact (if_neg c).symm
+      cases e
+      refine ⟨?_,rfl⟩
+      show (if (0 : Fin 3) = 0 then 0 else 1) < if h = 0 then 0 else 1
+      rw [if_pos rfl,if_neg c]; decide
+  · intro h v y z c b e m
+    have at' := e h .self
+    refine ⟨fun a b' c' => ?_,fun a b' c' => ?_⟩
+    · subst a
+      have base := e 0 (.up (i := 0) rfl .self)
+      exact m.1 rfl (base.trans b') (at'.trans c')
+    · subst a
+      have base := e 0 (.up (i := 0) rfl .self)
+      exact m.2 rfl (base.trans b') (at'.trans c')
+  · intro _ _ _ _ _ _ _ _; trivial
+
+/-- Two seated pieces either ride on nothing hidden or sit on the same switch or on none. -/
+theorem seated_two {R : Ride V (Fin 2)} (h : Seated R) : Flat R ∨ R.seat 0 = R.seat 1 := by
+  obtain ⟨under,deep,order,meet,touch⟩ := h
+  have two : ∀ g : Fin 2, g = 0 ∨ g = 1 := by decide
+  cases e0 : under 0 with
+  | some g =>
+    have o := order 0 g e0
+    rcases two g with e | e
+    · rw [e] at o; omega
+    · rw [e] at o; exact Or.inr o.2
+  | none => cases e1 : under 1 with
+    | some g =>
+      have o := order 1 g e1
+      rcases two g with e | e
+      · rw [e] at o; exact Or.inr o.2.symm
+      · rw [e] at o; omega
+    | none =>
+      have none : ∀ h, under h = none := fun h => (two h).elim (fun e => e ▸ e0) fun e => e ▸ e1
+      have only : ∀ {g h}, Below under g h → g = h := by
+        intro g h b
+        cases b with
+        | self => rfl
+        | up e _ => rw [none] at e; cases e
+      exact Or.inl ⟨fun h v y z c b e => meet h v y z c b fun g w => by rw [only w]; exact e,
+        fun h i y z c d e f => touch h i y z c d fun g w => w.elim (fun w => by rw [only w]; exact e)
+          fun w => by rw [only w]; exact f⟩
+
+/-- **Three hidden pieces from six switches on.** Hidden pieces may slide on the room, on switches or
+on each other. For six or more switches the least number with which some machine is exact for "at
+least one switch is on" is three. -/
+theorem least_stacked {k : Nat} (six : 6 ≤ k) :
+    Least (fun m => ∃ R : Ride (Fin k) (Fin m), Seated R ∧ R.Realizes Some) 3 := by
+  refine ⟨⟨hands k,hands_seated k,hands_exact (by omega)⟩,?_⟩
+  intro m ⟨R,seated,h⟩
+  apply Classical.byContradiction
+  intro few
+  have bound : Flat R → False := fun f => by have := two_fifths (by omega) R f h; omega
+  by_cases two : m = 2
+  · subst two
+    rcases seated_two seated with f | same
+    · exact bound f
+    -- five switches besides the seat
+    · cases e : R.seat 0 with
+      | none => exact no_five h same (fun i => ⟨i.val,by omega⟩)
+          (fun i j x => Fin.ext (Fin.mk.inj x)) (fun i x => by rw [e] at x; cases x)
+      | some c =>
+        refine no_five h same (fun i => ⟨if i.val < c.val then i.val else i.val+1,by split <;> omega⟩)
+          (fun i j x => ?_) (fun i x => ?_)
+        · have x : (if i.val < c.val then i.val else i.val+1) =
+            if j.val < c.val then j.val else j.val+1 := Fin.mk.inj x
+          apply Fin.ext
+          by_cases a : i.val < c.val <;> by_cases b : j.val < c.val
+          · rw [if_pos a,if_pos b] at x; exact x
+          · rw [if_pos a,if_neg b] at x; omega
+          · rw [if_neg a,if_pos b] at x; omega
+          · rw [if_neg a,if_neg b] at x; omega
+        · rw [e] at x
+          have x := congrArg Fin.val (Option.some.inj x)
+          have x : c.val = if i.val < c.val then i.val else i.val+1 := x
+          by_cases a : i.val < c.val
+          · rw [if_pos a] at x; omega
+          · rw [if_neg a] at x; omega
+  · -- at most one piece
+    apply bound
+    have one : ∀ g h : Fin m, g = h := fun g h => Fin.ext (by omega)
+    have ext : ∀ {h : Fin m} {y z : Fin m → Nat}, y h = z h → y = z := fun {h y z} e => by
+      funext g; rw [one g h]; exact e
+    exact ⟨fun h v y z c b e l => by rw [← ext e]; exact l,
+      fun h g y z c d e _ l => by rw [← ext e]; exact l⟩
+
+'''
+s=s[:i]+add+s[i:]+"#print axioms Riding.least_stacked\n"
+open('proofs/RidingPieces.lean','w').write(s)
+E
+timeout 500 lean4 proofs/RidingPieces.lean > lean.out 2>&1; grep -n "error" -A25 lean.out | cut -c1-200 | head -90; tail -7 lean.out
+===== PRINTED
+1:proofs/RidingPieces.lean:955:32: error: unknown identifier 'h'
+2:proofs/RidingPieces.lean:955:34: error: unknown identifier 'v'
+3:proofs/RidingPieces.lean:955:36: error: unknown identifier 'y'
+4:proofs/RidingPieces.lean:956:46: error: function expected at
+5-  e
+6-term has type
+7-  ?m.81072 h i y z c d
+8:proofs/RidingPieces.lean:956:67: error: function expected at
+9-  e
+10-term has type
+11-  ?m.81072 h i y z c d
+12:proofs/RidingPieces.lean:954:44: error: eliminator must be provided when multiple targets are used (use 'using <eliminator-name>'), and no default eliminator has been registered using attribute `[e
+13:proofs/RidingPieces.lean:1023:16: error: type mismatch
+14-  no_five h same fun i =>
+15-    ⟨↑i,
+16-      Decidable.byContradiction fun a =>
+17-        Lean.Omega.Constraint.not_sat'_of_isImpossible (of_decide_eq_true (id (Eq.refl true)))
+18-          (Lean.Omega.Constraint.combine_sat'
+19-            (Lean.Omega.combo_sat' { lowerBound := some 6, upperBound := none }
+20-              { lowerBound := none, upperBound := some 0 } 1 [1] (-1) [1, -1] (Lean.Omega.Coeffs.ofList [↑k, ↑↑i])
+21-              (Lean.Omega.Constraint.addInequality_sat
+22-                (le_of_le_of_eq (Int.sub_nonneg_of_le (Lean.Omega.Int.ofNat_le_of_le six))
+23-                  (Eq.trans
+24-                    (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_0) (id (Eq.refl ↑6)))
+25-                    (Eq.symm
+26-                      (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [1] } { const := 6, coeffs := [] }
+27-                        (Lean.Omega.Coeffs.ofList [↑k, ↑↑i]))))))
+28-              (Lean.Omega.tidy_sat
+29-                (Lean.Omega.Constraint.addInequality_sat
+30-                  (le_of_le_of_eq (Int.sub_nonneg_of_le (Lean.Omega.Int.ofNat_le_of_le (Nat.le_of_not_lt a)))
+31-                    (Eq.trans
+32-                      (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_1)
+33-                        (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_0))
+34-                      (Eq.symm
+35-                        (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [0, 1] } { const := 0, coeffs := [1] }
+36-                          (Lean.Omega.Coeffs.ofList [↑k, ↑↑i]))))))))
+37-            (Lean.Omega.Constraint.combine_sat'
+38-              (Lean.Omega.tidy_sat
+--
+57:proofs/RidingPieces.lean:1023:6: error: alternative 'some' has not been provided
+58:proofs/RidingPieces.lean:1011:81: error: unsolved goals
+59-case neg
+60-k : Nat
+61-six : 6 ≤ k
+62-m : Nat
+63-R : Ride (Fin k) (Fin m)
+64-seated : Seated R
+65-h : R.Realizes Some
+66-few : ¬3 ≤ m
+67-bound : Flat R → False
+68-two : ¬m = 2
+69-⊢ False
+70:proofs/RidingPieces.lean:1024:10: error: unexpected token '('; expected command
+71-'Riding.hands_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+72-'Riding.no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+73-'Riding.two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+74-'Riding.crew_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+75-'Riding.least_riders' depends on axioms: [propext, Classical.choice, Quot.sound]
+76-'Riding.least_stacked' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+77-lean exit 1
+'Riding.hands_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.crew_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.least_riders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.least_stacked' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+lean exit 1
+
+===== COMMAND
+cd /root/work/riders/rp; python3 - <<'E'
+s=open('proofs/RidingPieces.lean').read()
+s=s.replace("⟨fun _ => none,fun _ => 0,fun _ _ e => by cases e,","⟨fun _ => none,fun _ => 0,(fun _ _ e => by cases e),")
+s=s.replace('''      | none => exact no_five h same (fun i => ⟨i.val,by omega⟩)
+          (fun i j x => Fin.ext (Fin.mk.inj x)) (fun i x => by rw [e] at x; cases x)
+''','''      | none =>
+        refine no_five h same (fun i => ⟨i.val,by omega⟩) (fun i j x => ?_) (fun i x => ?_)
+        · exact Fin.ext (congrArg (fun v : Fin k => v.val) x)
+        · rw [e] at x; cases x
+''')
+s=s.replace("if j.val < c.val then j.val else j.val+1 := Fin.mk.inj x","if j.val < c.val then j.val else j.val+1 := congrArg (fun v : Fin k => v.val) x")
+open('proofs/RidingPieces.lean','w').write(s)
+E
+LEAN_PATH= timeout 500 lean4 proofs/RidingPieces.lean > lean.out 2>&1; grep -n "error" -A25 lean.out | cut -c1-200 | head -60; tail -7 lean.out
+cd ..; python3 - <<'E'
+a=open('RigA.lean').read(); b=open('RigB.lean').read()
+b=b[b.index("theorem only_zero"):]
+a=a.replace("import HiddenTeams\n","import HiddenThirds\n")
+a=a[:a.rindex("end HiddenRiders")]
+doc='''/-!
+Hidden pieces that ride on switches and never meet each other serve at most three switches.
+
+`Rig` is a general model of pieces that carry pieces: each piece slides on the frame or on another
+piece, and whether two pieces collide depends on their places and on the places of whatever carries
+them. Results:
+
+* `never_meet`: if nothing rides on a hidden piece and no two hidden pieces ever meet, a machine
+  that is exact for "at least one of k switches is on" has k at most 3, whatever the number of
+  hidden pieces.
+* `flat_bound`: if nothing rides on a hidden piece, then k at least 4 forces 2k at most 5m for m
+  hidden pieces. This is `two_fifths` of RidingPieces.lean in a second model with its own proof.
+* `middle_exact`: the rider for three switches is such a machine, so `never_meet` is sharp.
+
+See research/bars/riding_pieces.md and research/bars/riding_pieces_review.md.
+-/
+'''
+i=a.index("namespace HiddenRiders")
+mid='''
+/-! ## The rider for three switches -/
+
+/-- Switch 0 carries the rider. While it is off the rider needs switch 1 on at its place 0 and
+switch 2 on at its place 1. While it is on the rider needs nothing. -/
+def middle : Rig (Fin 3) (Fin 1) where
+  top _ := 1
+  seat _ := some (.inl 0)
+  deep _ := 0
+  under _ _ e := by cases e
+  ok
+    | .inl v, .inr r => fun p => p (.inl 0) = 1 ∨
+        ((v = 1 → p (.inr r) = 0 → p (.inl v) = 1) ∧ (v = 2 → p (.inr r) = 1 → p (.inl v) = 1))
+    | _, _ => fun _ => True
+  seen i j p q same g := by
+    cases i with
+    | inr a => cases j <;> trivial
+    | inl v => cases j with
+      | inl w => trivial
+      | inr r =>
+        have a := same (.inl 0) (Or.inr (.up (g := .inl 0) rfl .self))
+        have b := same (.inl v) (Or.inl .self)
+        have c := same (.inr r) (Or.inr .self)
+        show q (.inl 0) = 1 ∨ _
+        rw [← a,← b,← c]; exact g
+
+def isOn (_ : Fin 3) (a : Nat) : Bool := decide (a = 1)
+
+theorem middle_legal {p : Fin 3 ⊕ Fin 1 → Nat} : middle.Legal p ↔ (∀ i, p i ≤ 1) ∧
+    (p (.inl 0) = 1 ∨ ((p (.inr 0) = 0 → p (.inl 1) = 1) ∧ (p (.inr 0) = 1 → p (.inl 2) = 1))) := by
+  constructor
+  · intro l
+    refine ⟨l.low,?_⟩
+    rcases l.fit (.inl 1) (.inr 0) with a | a
+    · exact Or.inl a
+    · rcases l.fit (.inl 2) (.inr 0) with b | b
+      · exact Or.inl b
+      · exact Or.inr ⟨a.1 rfl,b.2 rfl⟩
+  · intro ⟨low,h⟩
+    refine ⟨low,fun i j => ?_⟩
+    cases i with
+    | inr a => cases j <;> trivial
+    | inl v => cases j with
+      | inl w => trivial
+      | inr r =>
+        cases only_zero r
+        rcases h with h | h
+        · exact Or.inl h
+        · exact Or.inr ⟨fun e => by subst e; exact h.1,fun e => by subst e; exact h.2⟩
+
+theorem middle_exact : Fits middle isOn := by
+  have three : ∀ v : Fin 3, v = 0 ∨ v = 1 ∨ v = 2 := by decide
+  have on_iff : ∀ {p : Fin 3 ⊕ Fin 1 → Nat} {v}, (switches (Fin 1) isOn).read p v = true ↔ p (.inl v) = 1 :=
+    fun {p v} => decide_eq_true_iff
+  -- the pose with setting `s` and the rider at `x`
+  let pose : (Fin 3 → Bool) → Nat → Fin 3 ⊕ Fin 1 → Nat := fun s x i => match i with
+    | .inl v => if s v = true then 1 else 0
+    | .inr _ => x
+  have pose_read : ∀ s x, (switches (Fin 1) isOn).read (pose s x) = s := by
+    intro s x; funext v
+    show decide ((if s v = true then 1 else 0) = 1) = s v
+    cases s v <;> rfl
+  have pose_on : ∀ {s x v}, pose s x (.inl v) = 1 ↔ s v = true := by
+    intro s x v
+    show (if s v = true then 1 else 0) = 1 ↔ _
+    cases s v <;> decide
+  have pose_legal : ∀ s x, x ≤ 1 → (s 0 = true ∨ ((x = 0 → s 1 = true) ∧ (x = 1 → s 2 = true))) →
+      middle.Legal (pose s x) := by
+    intro s x hx h
+    refine middle_legal.mpr ⟨fun i => ?_,?_⟩
+    · cases i with
+      | inl v => show (if s v = true then 1 else 0) ≤ 1; split <;> decide
+      | inr _ => exact hx
+    · rcases h with h | h
+      · exact Or.inl (pose_on.mpr h)
+      · exact Or.inr ⟨fun e => pose_on.mpr (h.1 e),fun e => pose_on.mpr (h.2 e)⟩
+  have place : ∀ s, Some s → ∃ x, x ≤ 1 ∧ (s 0 = true ∨ ((x = 0 → s 1 = true) ∧ (x = 1 → s 2 = true))) := by
+    intro s ⟨v,hv⟩
+    rcases three v with e | e | e <;> subst e
+    · exact ⟨0,by decide,Or.inl hv⟩
+    · exact ⟨0,by decide,Or.inr ⟨fun _ => hv,fun e => by cases e⟩⟩
+    · exact ⟨1,by decide,Or.inr ⟨(fun e => by cases e),fun _ => hv⟩⟩
+  refine fits ?_ ?_ ?_ ?_
+  · intro p lp
+    obtain ⟨low,h⟩ := middle_legal.mp lp
+    rcases h with h | h
+    · exact ⟨0,on_iff.mpr h⟩
+    · have := low (.inr 0)
+      by_cases e : p (.inr 0) = 0
+      · exact ⟨1,on_iff.mpr (h.1 e)⟩
+      · exact ⟨2,on_iff.mpr (h.2 (by omega))⟩
+  · intro s hs
+    obtain ⟨x,hx,h⟩ := place s hs
+    exact ⟨_,pose_legal s x hx h,pose_read s x⟩
+  · intro p q lp lq e
+    have same : ∀ v, p (.inl v) = q (.inl v) := by
+      intro v
+      have a := (middle_legal.mp lp).1 (.inl v)
+      have b := (middle_legal.mp lq).1 (.inl v)
+      have c : p (.inl v) = 1 ↔ q (.inl v) = 1 := by rw [← on_iff,← on_iff,e]
+      by_cases k : p (.inl v) = 1
+      · rw [k,c.mp k]
+      · have := fun h => k (c.mpr h); omega
+    have a := (middle_legal.mp lp).1 (.inr 0)
+    have b := (middle_legal.mp lq).1 (.inr 0)
+    by_cases k : p (.inr 0) = q (.inr 0)
+    · have : p = q := by
+        funext i
+        cases i with
+        | inl v => exact same v
+        | inr r => cases only_zero r; exact k
+      rw [this]; exact .stop _
+    · refine .step ⟨lp,lq,⟨.inr 0,by omega,fun j ne => ?_⟩,e⟩ (.stop _)
+      cases j with
+      | inl v => exact (same v).symm
+      | inr r => cases only_zero r; exact (ne rfl).elim
+  · intro s t v hs _ f off
+    obtain ⟨x,hx,h⟩ := place s hs
+    have on : t v = true := by
+      cases k : t v with
+      | true => rfl
+      | false => exact (f.1 (k.trans off.symm)).elim
+    have up : ∀ w, s w = true → t w = true := by
+      intro w hw
+      by_cases e : w = v
+      · rw [e]; exact on
+      · rw [f.2 w e]; exact hw
+    refine ⟨pose s x,pose t x,pose_legal s x hx h,pose_legal t x hx ?_,pose_read _ _,pose_read _ _,?_,?_⟩
+    · rcases h with h | h
+      · exact Or.inl (up 0 h)
+      · exact Or.inr ⟨fun e => up 1 (h.1 e),fun e => up 2 (h.2 e)⟩
+    · left
+      show (if t v = true then 1 else 0) = (if s v = true then 1 else 0) + 1
+      rw [on,off]; rfl
+    · intro j ne
+      cases j with
+      | inr r => rfl
+      | inl w =>
+        show (if t w = true then 1 else 0) = if s w = true then 1 else 0
+        rw [f.2 w fun e => ne (by rw [e]; rfl)]
+
+/-- The rider for three switches rides on a switch, and there is no second hidden piece. -/
+theorem middle_flat : Flat middle := fun _ _ e => by cases e
+theorem middle_apart : Apart middle := fun _ _ _ _ => trivial
+
+end HiddenRiders
+#print axioms HiddenRiders.never_meet
+#print axioms HiddenRiders.flat_bound
+#print axioms HiddenRiders.middle_exact
+'''
+b=b[:b.rindex("end HiddenRiders")]
+open('HiddenRiders.lean','w').write(a[:i]+doc+a[i:]+b+mid)
+E
+timeout 500 lean4 HiddenRiders.lean 2>&1 | grep -v linter | cut -c1-200| head -60
+===== PRINTED
+'Riding.hands_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.crew_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.least_riders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.least_stacked' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 0
+HiddenRiders.lean:143:10: warning: unused variable `k`
+HiddenRiders.lean:436:17: warning: unused variable `v`
+HiddenRiders.lean:544:7: warning: unused variable `i`
+HiddenRiders.lean:544:25: warning: unused variable `i`
+HiddenRiders.lean:544:27: warning: unused variable `j`
+HiddenRiders.lean:613:9: warning: unused variable `some_legal`
+HiddenRiders.lean:675:16: warning: unused variable `k`
+HiddenRiders.lean:790:17: error: type mismatch
+  decide_eq_true_iff
+has type
+  ∀ (p : Prop) [inst : Decidable p], decide p = true ↔ p : Prop
+but is expected to have type
+  (switches (Fin 1) isOn).read p v = true ↔ p (Sum.inl v) = 1 : Prop
+HiddenRiders.lean:798:4: error: tactic 'generalize' failed, result is not type correct
+  ∀ (x_1 : Bool), decide ((if x_1 = true then 1 else 0) = 1) = x_1
+case h
+three : ∀ (v : Fin 3), v = 0 ∨ v = 1 ∨ v = 2
+on_iff : ∀ {p : Fin 3 ⊕ Fin 1 → Nat} {v : Fin 3}, (switches (Fin 1) isOn).read p v = true ↔ p (Sum.inl v) = 1
+pose : (Fin 3 → Bool) → Nat → Fin 3 ⊕ Fin 1 → Nat :=
+  fun s x i =>
+    match i with
+    | Sum.inl v => if s v = true then 1 else 0
+    | Sum.inr val => x
+s : Fin 3 → Bool
+x : Nat
+v : Fin 3
+⊢ decide ((if s v = true then 1 else 0) = 1) = s v
+HiddenRiders.lean:815:17: error: application type mismatch
+  three v
+argument
+  v
+has type
+  Nat : Type
+but is expected to have type
+  Fin 3 : Type
+HiddenRiders.lean:816:32: error: application type mismatch
+  Or.inl hv
+argument
+  hv
+has type
+  s v = true : Prop
+but is expected to have type
+  s 0 = true : Prop
+HiddenRiders.lean:817:42: error: type mismatch
+  hv
+has type
+  s v = true : Prop
+but is expected to have type
+  s 1 = true : Prop
+HiddenRiders.lean:818:64: error: type mismatch
+  hv
+has type
+  s v = true : Prop
+but is expected to have type
+  s 2 = true : Prop
+HiddenRiders.lean:829:29: error: application type mismatch
+  place s
+argument
+  s
+has type
+
+===== COMMAND
+cd /root/work/riders; python3 - <<'E'
+s=open('HiddenRiders.lean').read()
+s=s.replace("fun {p v} => decide_eq_true_iff\n","fun {p v} => decide_eq_true_iff _\n")
+s=s.replace('''    show decide ((if s v = true then 1 else 0) = 1) = s v
+    cases s v <;> rfl
+''','''    have all : ∀ b : Bool, decide ((if b = true then 1 else 0) = 1) = b := by decide
+    exact all (s v)
+''')
+s=s.replace("have place : ∀ s, Some s →","have place : ∀ s : Fin 3 → Bool, Some s →")
+open('HiddenRiders.lean','w').write(s)
+E
+timeout 500 lean4 HiddenRiders.lean 2>&1 | grep -v "linter\|warning" | cut -c1-200| head -50
+U=/mnt/project-files/handoff/open-questions/universal
+python3 - <<'E'
+s=open('/root/work/riders/rp/proofs/RidingPieces.lean').read()
+s=s.replace("-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.\n","")
+s=s.replace('''carrier moves it goes along and keeps its own place. A rule of a piece may see its own place, the
+places of the pieces below it and whether the switch below it is on.
+-/''','''carrier moves it goes along and keeps its own place. A rule of a piece may see its own place, the
+places of the pieces below it and whether the switch below it is on.
+
+* `least_riders`: if nothing rides on a hidden piece, the least number of hidden pieces for k switches
+  is 2k/5 rounded up, for every k from four on.
+* `least_stacked`: if hidden pieces may ride on each other, the least number is three for every k
+  from six on.
+* `hands_exact`, `hands_seated`: the machine with three pieces, two of them riding on the third.
+* `no_five`: two pieces, one riding on the other, do not serve five switches besides their seat.
+-/''')
+open('/mnt/project-files/handoff/open-questions/universal/proofs/RidingPieces.lean','w').write(s)
+E
+LEAN_PATH= timeout 500 lean4 $U/proofs/RidingPieces.lean | tail -7
+===== PRINTED
+HiddenRiders.lean:811:22: error: don't know how to synthesize implicit argument 'a'
+  @Iff.mpr (pose s ?m.36939 (Sum.inl 0) = 1) (s 0 = true) pose_on h
+context:
+three : ∀ (v : Fin 3), v = 0 ∨ v = 1 ∨ v = 2
+on_iff : ∀ {p : Fin 3 ⊕ Fin 1 → Nat} {v : Fin 3}, (switches (Fin 1) isOn).read p v = true ↔ p (Sum.inl v) = 1
+pose : (Fin 3 → Bool) → Nat → Fin 3 ⊕ Fin 1 → Nat :=
+  fun s x i =>
+    match i with
+    | Sum.inl v => if s v = true then 1 else 0
+    | Sum.inr val => x
+pose_read : ∀ (s : Fin 3 → Bool) (x : Nat), (switches (Fin 1) isOn).read (pose s x) = s
+pose_on : ∀ {s : Fin 3 → Bool} {x : Nat} {v : Fin 3}, pose s x (Sum.inl v) = 1 ↔ s v = true
+s : Fin 3 → Bool
+x : Nat
+hx : x ≤ 1
+h : s 0 = true
+⊢ Prop
+HiddenRiders.lean:811:30: error: don't know how to synthesize placeholder
+context:
+three : ∀ (v : Fin 3), v = 0 ∨ v = 1 ∨ v = 2
+on_iff : ∀ {p : Fin 3 ⊕ Fin 1 → Nat} {v : Fin 3}, (switches (Fin 1) isOn).read p v = true ↔ p (Sum.inl v) = 1
+pose : (Fin 3 → Bool) → Nat → Fin 3 ⊕ Fin 1 → Nat :=
+  fun s x i =>
+    match i with
+    | Sum.inl v => if s v = true then 1 else 0
+    | Sum.inr val => x
+pose_read : ∀ (s : Fin 3 → Bool) (x : Nat), (switches (Fin 1) isOn).read (pose s x) = s
+pose_on : ∀ {s : Fin 3 → Bool} {x : Nat} {v : Fin 3}, pose s x (Sum.inl v) = 1 ↔ s v = true
+s : Fin 3 → Bool
+x : Nat
+hx : x ≤ 1
+h : s 0 = true
+⊢ Nat
+HiddenRiders.lean:876:42: error: no goals to be solved
+'HiddenRiders.never_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenRiders.flat_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenRiders.middle_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+lean exit 1
+'Riding.hands_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.no_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.crew_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.least_riders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Riding.least_stacked' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 0
+
+===== COMMAND
+cd /root/work/riders; python3 - <<'E'
+s=open('HiddenRiders.lean').read()
+s=s.replace("have pose_on : ∀ {s x v}, pose s x (.inl v) = 1","have pose_on : ∀ s x v, pose s x (.inl v) = 1")
+s=s.replace("pose_on.mpr h)","(pose_on s x 0).mpr h)").replace("pose_on.mpr (h.1 e)","(pose_on s x 1).mpr (h.1 e)").replace("pose_on.mpr (h.2 e)","(pose_on s x 2).mpr (h.2 e)")
+s=s.replace("      rw [on,off]; rfl\n    · intro j ne","      rw [on,off]; try rfl\n    · intro j ne")
+open('HiddenRiders.lean','w').write(s)
+E
+sed -n 868,880p HiddenRiders.lean
+timeout 500 lean4 HiddenRiders.lean 2>&1 | grep -v "linter\|warning" | cut -c1-200| head -50
+===== PRINTED
+    · left
+      show (if t v = true then 1 else 0) = (if s v = true then 1 else 0) + 1
+      rw [on,off]; try rfl
+    · intro j ne
+      cases j with
+      | inr r => rfl
+      | inl w =>
+        show (if t w = true then 1 else 0) = if s w = true then 1 else 0
+        rw [f.2 w fun e => ne (by rw [e]; rfl)]
+
+/-- The rider for three switches rides on a switch, and there is no second hidden piece. -/
+theorem middle_flat : Flat middle := fun _ _ e => by cases e
+theorem middle_apart : Apart middle := fun _ _ _ _ => trivial
+HiddenRiders.lean:876:42: error: no goals to be solved
+'HiddenRiders.never_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenRiders.flat_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenRiders.middle_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 1
+
+===== COMMAND
+cd /root/work/riders; sed -i '876s/rw \[e\]; rfl/rw [e]/' HiddenRiders.lean; timeout 500 lean4 HiddenRiders.lean 2>&1 | grep -v "linter\|warning" | cut -c1-200| head -50; cp HiddenRiders.lean /mnt/project-files/handoff/open-questions/universal/proofs/HiddenRiders.lean
+cd rp; sed -n 1,140p lab/riding_pieces.py
+===== PRINTED
+'HiddenRiders.never_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenRiders.flat_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenRiders.middle_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+lean exit 0
+#!/usr/bin/env python3
+"""Hidden pieces that ride on switches or on each other.  Proofs in research/bars/riding_pieces.md.
+
+A machine has k switches with places 0 (off) and 1 (on) and some hidden pieces.  A hidden piece slides on the room, on a
+switch or on another hidden piece, its carrier, in a fixed direction.  Its place in the room is its own place plus the
+places of everything below it, added as vectors.  If a rider moves in the direction of its carrier only the sum is seen
+(along).  In another direction both are seen (across).  A rule between two pieces is a set of pairs of room places that
+collide.  A rule of one piece with the room is a set of room places.  One step moves one piece by one place, and
+everything that rides on it goes with it.
+
+  three()            at least one of 3 switches, one rider with two places
+  teams(k)           at least one of k, with ceil(2k/5) pieces that ride on switches, k >= 4
+  hands(k)           at least one of k, with three hidden pieces, two of them riding side by side on the third
+  plate()            at least one of 5, with two hidden pieces, one riding on the other
+  clause_riders(..)  any list of clauses with at most three literals, one rider for each clause of three
+  one_rider(k, n, along)  complete search for one hidden piece with n places
+  solids()           the machine for three switches as blocks of unit cubes in a closed housing
+  hand_solids(k)     the same for hands(k)
+"""
+import argparse
+from itertools import combinations, product
+
+ROOM = None
+AXES = 3
+
+
+class Machine:
+    """carrier[h] is ROOM, ("x", j) for switch j or ("h", g) for a hidden piece g < h.  axis[h] and switch_axis[j] are
+    directions 0, 1, 2.  hits(a, place a, b, place b) tells whether the pieces a and b collide."""
+
+    def __init__(self, k, places, carrier, axis, switch_axis, pairs, room=(), names=None):
+        self.k, self.places, self.carrier = k, list(places), list(carrier)
+        self.axis, self.switch_axis = list(axis), list(switch_axis)
+        self.pairs = {p: frozenset(s) for p, s in pairs.items() if s}
+        self.room = {p: frozenset(s) for p, s in dict(room).items() if s}
+        self.names = names
+
+    def spots(self, pose):
+        """Room places of all pieces as vectors."""
+        k, out = self.k, {}
+        for j in range(k):
+            v = [0] * AXES
+            v[self.switch_axis[j]] = pose[j]
+            out["x", j] = tuple(v)
+        for h, c in enumerate(self.carrier):
+            v = list(out[c]) if c else [0] * AXES
+            v[self.axis[h]] += pose[k + h]
+            out["h", h] = tuple(v)
+        return out
+
+    def legal(self, pose):
+        s = self.spots(pose)
+        return not (any(s[a] in bad for a, bad in self.room.items())
+                    or any((s[a], s[b]) in bad for (a, b), bad in self.pairs.items()))
+
+    def poses(self):
+        return [p for p in product(*[(0, 1)] * self.k, *map(range, self.places)) if self.legal(p)]
+
+
+def faults(machine, allowed):
+    """An independent test of exactness.  Returns the list of everything that is wrong."""
+    k, wrong = machine.k, []
+    poses = set(machine.poses())
+    over = {}
+    for p in poses:
+        over.setdefault(p[:k], set()).add(p)
+    for s in product((0, 1), repeat=k):
+        if (s in over) != bool(allowed(s)):
+            wrong.append(("setting", s))
+    for s, here in over.items():
+        start = min(here)
+        seen, todo = {start}, [start]
+        while todo:
+            p = todo.pop()
+            for i in range(k, len(p)):
+                for d in (-1, 1):
+                    q = p[:i] + (p[i] + d,) + p[i + 1:]
+                    if q in here and q not in seen:
+                        seen.add(q)
+                        todo.append(q)
+        if seen != here:
+            wrong.append(("split", s))
+        for j in range(k):
+            t = s[:j] + (1 - s[j],) + s[j + 1:]
+            if t in over and not any(p[:j] + (1 - p[j],) + p[j + 1:] in poses for p in here):
+                wrong.append(("no flip", s, j))
+    return wrong
+
+
+# ------------------------------------------------------------------------------------------------ tables to rules
+
+def spot(axis, own, below=None):
+    v = list(below) if below else [0] * AXES
+    v[axis] += own
+    return tuple(v)
+
+
+def riders(k, places, carrier, demand, clash=lambda h, a, g, b: False, names=None, lift=True):
+    """Pieces that ride across on switches.  demand(h, own place, carrier on) is the set of switches that must be on.  Two
+    pieces at clashing places collide, with lift only while both carriers are off."""
+    sx = [1 if j in carrier else 2 for j in range(k)]
+    pairs = {}
+    for h, n in enumerate(places):
+        for a, c in product(range(n), (0, 1)):
+            at = spot(0, a, spot(1, c))
+            for j in demand(h, a, c):
+                pairs.setdefault((("h", h), ("x", j)), set()).add((at, spot(sx[j], 0)))
+            for g in range(h):
+                for b, d in product(range(places[g]), (0, 1)):
+                    if clash(h, a, g, b) and not (lift and (c or d)):
+                        pairs.setdefault((("h", h), ("h", g)), set()).add((at, spot(0, b, spot(1, d))))
+    return Machine(k, places, [("x", c) for c in carrier], [0] * len(places), sx, pairs, names=names)
+
+
+def three():
+    """Switch 2 carries a rider with two places.  While 2 is off the rider needs 1 at one place and 3 at the other."""
+    return riders(3, [2], [1], lambda h, a, c: () if c else ((0,), (2,))[a])
+
+
+def teams(k, lift=True):
+    """At least one of k >= 4 with m = ceil(2k/5) hidden pieces, each riding across on a switch of its own.  With all these
+    carriers off the pieces form the two teams of research/bars/hidden_two_thirds.md for the other switches.  A piece whose
+    carrier is on is out of reach of everything.  Without lift it can only stand at N freely, and the pieces still meet."""
+    m = -(-2 * k // 5)
+    if k < 4:
+        raise ValueError("three switches have their own machine")
+    base = k - m                                        # switches that carry nothing
+    order = [list(range(0, m, 2)), list(range(1, m, 2))]
+    names = {}
+    for team in order:
+        n = len(team)
+        for i, h in enumerate(team, 1):
+            chain = (["S"] if i >= 3 else []) + (["L"] if i >= 2 else []) + (["R"] if i < n else [])
+            names[h] = (["P"] if m + i - 1 < base else []) + ["E"] + chain + ["N"]
+
+    def demand(h, a, c):
+        name = names[h][a]
+        if c and (lift or name == "N"):
+            return ()
+        # switch h is the own switch of piece h, switch m+i is shared by the two pieces with number i+1 in their teams
+
+===== COMMAND
+cd /root/work/riders; cat > review.py <<'E'
+# independent check of the statements of riding_pieces.md, written from its text only
+import sys
+sys.path.insert(0,'/root/work/riders/rp/lab')
+from itertools import product
+from collections import deque
+def exact(k, sizes, legal):
+    P=set(p for p in product(*[(0,1)]*k,*map(range,sizes)) if legal(p[:k],p[k:]))
+    over={}
+    for p in P: over.setdefault(p[:k],[]).append(p[k:])
+    if set(over)!=set(s for s in product((0,1),repeat=k) if any(s)): return False,len(P)
+    for s,h in over.items():
+        H=set(h); q=[h[0]]; seen={h[0]}
+        while q:
+            a=q.pop()
+            for i in range(len(a)):
+                for d in(-1,1):
+                    b=a[:i]+(a[i]+d,)+a[i+1:]
+                    if b in H and b not in seen: seen.add(b); q.append(b)
+        if seen!=H: return False,len(P)
+        for j in range(k):
+            t=s[:j]+(1-s[j],)+s[j+1:]
+            if t in over and not H&set(over[t]): return False,len(P)
+    return True,len(P)
+def team_machine(k, away=True):
+    m=-(-2*k//5); n=k-m
+    A=list(range((m+1)//2)); B=list(range((m+1)//2,m))
+    num={}; tm={}
+    for T,name in((A,0),(B,1)):
+        for i,b in enumerate(T,1): num[b]=i; tm[b]=name
+    size={0:len(A),1:len(B)}
+    pl={}
+    for b in range(m):
+        i=num[b]; N=size[tm[b]]
+        pl[b]=(['P'] if m+i<=n else [])+['E']+(['S'] if i>=3 else [])+(['L'] if i>=2 else [])+(['R'] if i<N else [])+['N']
+    def legal(s,h):
+        x=[pl[b][h[b]] for b in range(m)]
+        car=s[n:]   # carrier of b is switch n+b
+        for b in range(m):
+            if away and car[b]: continue
+            if x[b]=='N' and not s[b] and not(not away and car[b]): return False
+            if x[b]=='P' and not s[m+num[b]-1]: return False
+        for a in range(m):
+            for b in range(m):
+                if a==b or (away and (car[a] or car[b])): continue
+                if tm[a]!=tm[b] and x[a]==x[b]=='E': return False
+                if tm[a]==tm[b] and x[a]=='R' and ((num[b]==num[a]+1 and x[b]=='L') or (num[b]==num[a]+2 and x[b]=='S')): return False
+        return True
+    return exact(k,[len(pl[b]) for b in range(m)],legal),[len(pl[b]) for b in range(m)]
+for k in range(4,10):
+    print('teams',k,team_machine(k), team_machine(k,False)[0], flush=True)
+for k in range(3,7):
+    print('hands',k,exact(k,[2,k,k],lambda s,h: s[h[1+h[0]]]))
+M=((1,1,1),(2,4,3),(2,2,3))
+print('map4',exact(4,[3,3],lambda s,h:s[M[h[0]][h[1]]-1]),'map5',exact(5,[3,3],lambda s,h:s[4] or s[M[h[0]][h[1]]-1]))
+three=lambda s,h: s[1] or s[0 if h[0]==0 else 2]
+print('three',exact(3,[2],three))
+# flag example
+def sq(p,mv):
+    from itertools import combinations
+    import itertools
+    res={}
+    for r in range(len(mv)+1):
+        for c in combinations(mv,r):
+            q=list(p)
+            for i in c: q[i]^=1
+            res[c]=bool(three(q[:3],q[3:]))
+    return res
+print('note example', sq((1,0,1,0),(2,3,0)))
+print('my example', sq((1,1,1,1),(0,1,3)))
+import riding_pieces as R
+print('loops lift', R.betti(R.teams(5).poses()), 'no lift', R.betti(R.teams(5,lift=False).poses()))
+for k in(3,4): print('hands comb',k,R.betti(R.hands(k,True).poses()), 'plain', R.betti(R.hands(k).poses()))
+# five switches puzzle
+A=(3,'E',1); B=(3,'E',2)
+def leg(st):
+    s,a,b=st[:5],A[st[5]],B[st[6]]
+    if not any(s): return False
+    if not s[3] and a!='E' and not s[a-1]: return False
+    if not s[4] and b!='E' and not s[b-1]: return False
+    return not(not s[3] and not s[4] and a==b=='E')
+start=(0,1,0,0,0,1,2)
+dist={start:0}; ways={start:1}; q=deque([start])
+while q:
+    u=q.popleft()
+    nb=[u[:i]+(1-u[i],)+u[i+1:] for i in range(5)]+[u[:i]+(u[i]+d,)+u[i+1:] for i in(5,6) for d in(-1,1) if 0<=u[i]+d<3]
+    for v in nb:
+        if leg(v):
+            if v not in dist: dist[v]=dist[u]+1; ways[v]=ways[u]; q.append(v)
+            elif dist[v]==dist[u]+1: ways[v]+=ways[u]
+goal=[v for v in dist if v[:5]==(1,0,0,0,0)]
+d=min(dist[v] for v in goal); print('puzzle',d,sum(ways[v] for v in goal if dist[v]==d), leg(start))
+E
+timeout 600 python3 -B review.py; grep -n "theorem printed_iff_whole" -B12 -A14 /root/app/proofs/GridMotion.lean
+===== PRINTED
+teams 4 ((True, 45), [2, 2]) (True, 33)
+teams 5 ((True, 194), [3, 3]) (True, 138)
+teams 6 ((True, 739), [3, 3, 2]) (True, 447)
+teams 7 ((True, 2838), [4, 3, 3]) (True, 1734)
+teams 8 ((True, 12089), [3, 3, 3, 3]) (True, 5841)
+teams 9 ((True, 41002), [4, 3, 4, 3]) (True, 20298)
+hands 3 (True, 72)
+hands 4 (True, 256)
+hands 5 (True, 800)
+hands 6 (True, 2304)
+map4 (True, 72) map5 (True, 216)
+three (True, 12)
+note example {(): True, (2,): True, (3,): True, (0,): False, (2, 3): False, (2, 0): False, (3, 0): True, (2, 3, 0): False}
+my example {(): True, (0,): True, (1,): True, (3,): True, (0, 1): True, (0, 3): True, (1, 3): True, (0, 1, 3): False}
+loops lift [1] no lift [1, 1]
+hands comb 3 [1, 4] plain [1]
+hands comb 4 [1, 9] plain [1]
+puzzle 4 1 True
+1903-      omega
+1904-  obtain ⟨j, k⟩ : ∃ j, (D + e ≤ j + n ∧ j + n < D + N - e) ∧ (E + f ≤ j ∧ j < E + N - f) := by
+1905-    by_cases c : E + f ≤ D + e - n
+1906-    · exact ⟨D + e - n, by omega, by omega⟩
+1907-    · exact ⟨E + f, by omega, by omega⟩
+1908-  refine ⟨j + n, j, k.1, k.2, ?_, ?_⟩
+1909-  · rwa [shift_le_shift, show j + n + 1 - j = n + 1 by omega]
+1910-  · rwa [turn, show j + n - (j + 1) = n - 1 by omega]
+1911-
+1912-/-- **The same for printed parts.** Every part is made of fine cubes, `N` of them along a cell. It
+1913-stays inside its full cells, and it contains each of its cells trimmed on all sides by its own
+1914-`trim`. The trims of two parts add up to at most `r` fine cubes. -/
+1915:theorem printed_iff_whole [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+1916-    (all : ∀ x, x ∈ axes) {movers : List P} {M : P → Prop} (cover : ∀ p, M p → p ∈ movers)
+1917-    {N r : Int} (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < N)
+1918-    {shape fine : P → (A → Int) → Prop} {trim : P → Int}
+1919-    (inside : ∀ p c, fine p c → shape p fun x => c x / N)
+1920-    (filled : ∀ p d, shape p d → ∀ c,
+1921-      (∀ x, N * d x + trim p ≤ c x ∧ c x < N * d x + N - trim p) → fine p c)
+1922-    (thick : ∀ p, 2 * trim p < N) (gap : ∀ p q, p ≠ q → trim p + trim q ≤ r)
+1923-    {g h : P → A → Int} :
+1924-    Glide (solids fine) M (cells N g : P → A → T) (cells N h) ↔
+1925-      ∃ k, Walk (solids shape) (Step M) g k h := by
+1926-  have pos : 0 < N := by
+1927-    have := Int.mul_nonneg (by omega : (0 : Int) ≤ movers.length + 1) nonneg
+1928-    omega
+1929-  have room : ∀ c : Int, c + 1 ≤ N * (c / N + 1) ∧ N * (c / N) + 0 ≤ c := fun c => by
+
+===== COMMAND
+cd /root/work/riders; cat > pitch.py <<'E'
+import sys
+sys.path.insert(0,'/root/work/riders/rp/lab')
+from riding_pieces import *
+def solids1(k):
+    wide=k-1
+    plate=box((-1,wide+1),(-1,4),(1,1))-box((0,wide),(0,0),(1,1))-box((0,wide),(3,3),(1,1))
+    def rider(y): return box((0,0),(y,y),(0,2))|box((0,0),(y-1,y+1),(2,2))
+    hollow=(box((-1,wide+1),(-1,5),(1,1))|box((0,wide),(-1,5),(2,2))|box((0,wide),(1,1),(0,0))|box((0,wide),(3,3),(0,0)))
+    parts={}
+    for j in range(k):
+        x=(j,j)
+        parts["x",j]=box(x,(0,0),(-3,0))|box(x,(4,4),(-3,0))|box(x,(0,4),(-3,-3))|box(x,(2,2),(-9,-3))
+        hollow|=box(x,(0,0),(-4,0))|box(x,(4,4),(-4,0))|box(x,(0,4),(-4,-3))|box(x,(2,2),(-6,-3))
+    parts["h",0],parts["h",1],parts["h",2]=plate,rider(0),rider(3)
+    parts["housing"]=box((-3,wide+3),(-3,7),(-6,4))-hollow
+    return parts
+for k in(3,4):
+    m=hands(k); parts=solids1(k); names=[("x",j) for j in range(k)]+[("h",h) for h in range(3)]
+    print(k,test_solids(m,parts,names,lambda p,k=k:hand_state(k,p)), all(map(joined,parts.values())), betti(m.poses()),flush=True)
+    walls,at=layers(parts,names,(-2,2),hand_state(k,(1,)+(0,)*(k+2)))
+    print(all(map(joined,walls)) and drops([walls[0]]+[at["x",j] for j in range(k)]+[walls[1]]+[at["h",h] for h in range(3)]+[walls[2]]))
+E
+timeout 500 python3 -B pitch.py
+===== PRINTED
+3 (72, 1, True) True [1]
+True
+4 (256, 1, True) True [1]
+True
+
+===== COMMAND
+U=/mnt/project-files/handoff/open-questions/universal; cat > $U/research/bars/riding_pieces_review.md <<'E'
+# Second reading of "Hidden pieces that ride"
+
+**The counts in [hidden pieces that ride](riding_pieces.md) hold: one rider for three switches, two fifths of k rounded up when pieces ride on switches only, and three for every k from six on when they may ride on each other. Lean now checks the last two for every k. Four things need a correction. The Lean file as handed over stops with errors in its second half, the example in the section on idle loops is wrong, the blocks for two hands do have idle loops, and Theorem 6 needs clauses on three different switches. Each has a short repair, given below.**
+
+The note, its program and its Lean file were read line by line. The machines were also built again from the text alone by a separate program, without using the code of the note. The counts were derived a second time before the note was seen, and the numbers agree.
+
+## Verdict for each statement
+
+| Statement | Verdict |
+|---|---|
+| Three switches, one rider, 12 legal poses | Right. In Lean as `middle_exact` of [HiddenRiders](../../proofs/HiddenRiders.lean) |
+| Theorem 1, along the carrier nothing is gained | Right. One sentence should be added for long strokes, see below |
+| Theorem 2, at least 2k/5 for k ≥ 4 | Right, and in Lean twice: `two_fifths` of [RidingPieces](../../proofs/RidingPieces.lean) and, in another model with its own proof, `flat_bound` of HiddenRiders |
+| Theorem 3, the machine with 2k/5 riders | Right. Built again from the text for k = 4 to 9 and exact in each case. The number is in Lean for every k as `least_riders`. The Lean machine is the variant in which riders still meet while their carriers are on |
+| Theorem 4, three pieces for every k | Right, in Lean as `hands_exact` |
+| Theorem 4, two pieces serve at most five switches | Right, now in Lean as `least_stacked` |
+| Theorem 4, one piece | Right. "Exactly for k ≤ 3" is meant for a piece that may ride on a switch. On the room one piece fails already for k = 3, as the table says |
+| Lemma and Theorem 5, no idle loop | Right for the machines of Theorems 3 and 4. It does not cover the blocks for two hands |
+| Example before the lemma | Wrong, repaired below |
+| Theorem 6, one rider for each clause | Right if the three literals of a clause belong to three different switches |
+| Theorem 7, four blocks | Right. The flood gives the 12 poses again, and the formula for the space of continuous positions was derived again from the coordinates |
+| Two hands as blocks | Right as a statement about poses. Checked by flood for k = 3 and 4 with 120 and 448 arrangements, which agrees with the count $k2^k(2k-1)$ |
+| Searches with one hidden piece | Rerun with the same answers. The list of cases is complete |
+| The puzzle with five switches | Right. Four moves, one way |
+
+## The lower bound 2k/5
+
+The step that carries the proof is the restriction to poses in which all carriers are off. Three points were checked with care.
+
+1. *The smaller machine is exact.* A hidden step keeps every switch. So the path that joins two poses of one setting stays inside the restriction. A change of a switch that carries nothing keeps the carriers off as well.
+2. *All its rules are rules for pairs.* A rule of a rider with a third part sees the rider, its carrier and that part, and the carrier is held at 0. A rule of two riders on different switches sees two carriers, both held. A rule between a rider and its own carrier, or the room, becomes a condition on the place of the rider alone.
+3. *Few switches left.* The count for fixed tracks needs three switches. If at most two are left, then $m\ge k-2\ge2k/5$ for $k\ge4$. For $k=3$ this fails, and there one rider is indeed enough.
+
+The bound counts all hidden pieces, those on fixed tracks too. It does not ask whether two riders on different switches may meet. That matters, as the next paragraph shows.
+
+**An addition.** If nothing rides on a hidden piece and no two hidden pieces ever meet, then k is at most 3, whatever the number of hidden pieces (`never_meet` of HiddenRiders). With all switches off some piece must have no place at all, since otherwise the free places of all pieces together would be a legal pose. That piece alone is then exact for the whole rule, and `flat_bound` with $m=1$ gives $k\le3$. So every machine of Theorem 3 needs contacts between riders, each of which sees four parts. Two hands need no such contact.
+
+## The machine with three pieces
+
+At base 0 the rider $v$ must be at a switch that is on and $u$ is free, at base 1 the other way round. All off is impossible in both cases. A switch that is on blocks nothing. From any pose the free rider can go to a fixed switch $j$ that is on, the base changes, the other rider goes to $j$ too. So all poses of a setting are joined to one. Both rules see the base, one rider and one switch, which is allowed because the riders sit on the base. Nothing in the argument depends on k. That two pieces are too few needs six switches: one may be the carrier, and five points of a plane grid cannot all be joined without crossing.
+
+## Corrections
+
+**The Lean file.** With Lean 4.12.0 `hands_exact`, `no_five` and `two_fifths` pass. `mix_cases`, `mix_some`, `crew_up`, `crew_legal`, `crew_exact` and `least_riders` stop with errors. A lemma `Bool.or_eq_true_iff` does not exist in this version, one `subst` is refused, and two rewritings have the wrong target. None of this touches the idea. The repaired file is [RidingPieces.lean](../../proofs/RidingPieces.lean). It also has the new theorem `least_stacked`, which states what it means for hidden pieces to ride on each other and proves that three is the least number for every k from six on. All its theorems depend only on propext, Classical.choice and Quot.sound.
+
+**The example before the lemma.** The note says that with 1 and 3 on, 2 off and the rider at 0 the three steps "turn off 3, move the rider, turn off 1" span squares in pairs and no cube. But the last step is illegal there, because the rider at 0 needs switch 1 while 2 is off. An example that works has all three switches on and the rider at 1. The steps are "turn off 1", "turn off 2" and "move the rider to 0". Any two of them span a legal square. All three together lead to the rider at 0 with 1 and 2 off, which is illegal. The rule that forbids it sees the rider, its carrier and one switch.
+
+**Idle loops in the blocks for two hands.** The opening says that the machines given have no idle loop. The blocks for two hands have closed places between the locks, and these make loops. With all switches on, the rider in the locks can only stand at one of the k locks, so the remaining space is k segments at base 0 and k at base 1, joined by $k^2$ edges. That leaves $(k-1)^2$ idle loops. The program confirms 4 for k = 3 and 9 for k = 4.
+
+The repair is to leave the closed places out. Put fork $j$ and its locks into column $x=j$ instead of $x=2j$, and let windows and hollows end at $k-1$ instead of $2k-2$. Then the blocks have exactly the 72 and 256 poses of two hands for k = 3 and 4, in the same flood with all group steps. All parts are still in one piece and drop in from above, and the space is the one of Theorem 5, without idle loops. The box is shorter too. For larger k this rests on the same argument as in the note: the forks fill their row completely, so none can move sideways.
+
+**Long strokes in Theorem 1.** The fact about intervals is used for poses with all switches but $i$ and $j$ off. If the stroke of a switch is longer than one place, a value of $z_b$ may be taken only while this switch is on its way. So for long strokes these in-between positions have to be counted among the poses. All other facts remain true for them. For strokes of one place nothing is missing.
+
+**Theorem 6.** A clause that names one switch twice is either always true or a shorter clause. It has to be simplified first. Otherwise the rider would sit on a switch that it also meets.
+
+## What was not read
+
+The drawings of other notes, the theorem `printed_iff_whole` behind the sizes for printing, and the theorem on idle loops for fixed tracks were used as stated in the library. Nothing has been built. Tilting, friction and how a hidden rider is moved by hand are open, as the note says.
+
+## Reproduce
+
+~~~console
+python -B lab/riding_pieces.py
+python -B lab/test_riding_pieces.py
+lean proofs/RidingPieces.lean
+lean proofs/HiddenRiders.lean
+~~~
+E
+cat > $U/filing/riders.md <<'E'
+# riders: filing sheet (sections 1 to 4 final, section 5 in progress)
+
+## 1. State
+- Question "A hidden piece carried by a switch": answered by handoff/puzzle-motion-3/riding_pieces. Second reading done: research/bars/riding_pieces_review.md. File the note together with the corrections below.
+- The Lean file of that folder fails in Lean 4.12.0. Use proofs/RidingPieces.lean of this delivery in its place. proofs/HiddenRiders.lean is an addition.
+E
+sed -n '/two_thirds_hidden/,/^$/p' /root/app/index/theorems.md; ls -la $U/research/bars
+===== PRINTED
+### two_thirds_hidden
+- status: lean
+- where: proofs/HiddenThirds.lean `two_thirds`; proofs/HiddenTeams.lean `least_hidden`; research/bars/hidden_two_thirds.md
+- says: For k two-position switches with k at least 3, "not all off" with pair contacts needs exactly two thirds of k hidden bars, rounded up.
+- limits: Both bounds are in Lean for hidden bars on their own straight tracks with arbitrary pair rules and unrestricted travel. One hidden cam with three angles replaces two bars for k = 3. If only the legal settings matter and not the motion, one hidden variable with k values is enough (`hidden_variables` in known.md). A hidden piece carried by a switch is not covered.
+- for: M O bound
+
+total 12
+
+===== COMMAND
+pip download python-sat 2>&1 | tail -2; python3 -c "import pysat" 2>&1; which minisat cadical kissat glucose z3 cryptominisat5; pip install python-sat 2>&1 | tail -2; uptime
+===== PRINTED
+Saved ./six-1.17.0-py2.py3-none-any.whl
+Successfully downloaded python-sat six
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import pysat
+ModuleNotFoundError: No module named 'pysat'
+Successfully installed python-sat-1.9.dev28
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+ 11:44:19 up 13 min,  0 user,  load average: 1.69, 1.67, 1.05
+
+===== COMMAND
+mkdir -p /root/work/riders/fs; cd /root/work/riders/fs; cat > one.py <<'E'
+import sys,time
+from pysat.solvers import Cadical153
+from itertools import product,combinations
+def loose(n,m,P):
+    wall=set(product(range(n),range(m)))-P
+    st=[c for c in wall if c[0] in(0,n-1) or c[1] in(0,m-1)]; wall-=set(st)
+    while st:
+        r,c=st.pop()
+        for q in((r-1,c),(r+1,c),(r,c-1),(r,c+1)):
+            if q in wall: wall.remove(q); st.append(q)
+    return wall
+class S:
+    def __init__(s): s.n=0; s.cl=[]
+    def v(s): s.n+=1; return s.n
+    def a(s,*c): s.cl.append(list(c))
+def face(s,X,a,b,K):
+    # X[i,j] true=open; every closed cell reaches rim by closed cells in <=K steps
+    prev={}
+    for i in range(a):
+        for j in range(b):
+            if i in(0,a-1) or j in(0,b-1): prev[i,j]=-X[i,j]
+            else: prev[i,j]=None
+    for k in range(K):
+        new={}
+        for i in range(a):
+            for j in range(b):
+                if i in(0,a-1) or j in(0,b-1): new[i,j]=prev[i,j]; continue
+                src=[prev[q] for q in((i-1,j),(i+1,j),(i,j-1),(i,j+1),(i,j)) if prev[q] is not None]
+                if not src: new[i,j]=None; continue
+                r=s.v(); new[i,j]=r
+                s.a(-r,-X[i,j]); s.a(-r,*src)
+        prev=new
+    for c,r in prev.items():
+        if c[0] in(0,a-1) or c[1] in(0,b-1): continue
+        if r is None: s.a(X[c])
+        else: s.a(X[c],r)
+def one(n,m,P,T,K=8,att=True):
+    P=set(P); L=loose(n,m,P)
+    s=S()
+    Y={(v,w):s.v() for v in range(n) for w in range(T)}
+    Z={(u,w):s.v() for u in range(m) for w in range(T)}
+    for (v,u) in L:
+        for w in range(T): s.a(-Y[v,w],-Z[u,w])
+    A={}
+    for (v,u) in P:
+        for w in range(T):
+            x=A[v,u,w]=s.v(); s.a(-x,Y[v,w]); s.a(-x,Z[u,w]); s.a(x,-Y[v,w],-Z[u,w])
+        s.a(*[A[v,u,w] for w in range(T)])
+        # contiguity: once ended never again
+        e=[s.v() for _ in range(T)]
+        for w in range(1,T):
+            s.a(-A[v,u,w-1],A[v,u,w],e[w]); s.a(-e[w-1],e[w]); s.a(-e[w],-A[v,u,w])
+        s.a(-e[0])
+    for (v,u) in P:
+        for q in((v+1,u),(v,u+1)):
+            if q in P:
+                xs=[]
+                for w in range(T):
+                    x=s.v(); s.a(-x,A[v,u,w]); s.a(-x,A[q[0],q[1],w]); xs.append(x)
+                s.a(*xs)
+    if att: face(s,Y,n,T,K); face(s,Z,m,T,K)
+    with Cadical153(bootstrap_with=s.cl) as sol:
+        if not sol.solve(): return None
+        M=set(x for x in sol.get_model() if x>0)
+    return [[1 if Y[v,w] in M else 0 for w in range(T)] for v in range(n)],[[1 if Z[u,w] in M else 0 for w in range(T)] for u in range(m)]
+def grid(n,m,L): return set(product(range(n),range(m)))-set(L)
+def show(r):
+    if not r: print('none'); return
+    for X in r: print('\n'.join(''.join('#.'[c] for c in row) for row in X)); print()
+if __name__=='__main__':
+    tests={'two far':(5,5,[(1,1),(3,3)]),'two adj':(4,4,[(1,1),(2,2)]),'three diag':(7,7,[(1,1),(3,3),(5,5)]),
+     'grid2':(5,5,[(1,1),(1,3),(3,1),(3,3)]),'three perm':(7,7,[(1,3),(3,5),(5,1)]),'corner3':(5,5,[(1,1),(1,3),(3,3)]),'L':(5,5,[(1,1),(2,1),(3,1),(3,2),(3,3)])}
+    for name,(n,m,L) in tests.items():
+        for T in range(2,9):
+            t=time.time(); r=one(n,m,grid(n,m,L),T)
+            print(name,T,bool(r),round(time.time()-t,2),flush=True)
+            if r: show(r); break
+E
+timeout 900 python3 one.py
+===== PRINTED
+two far 2 True 0.0
+..
+.#
+..
+#.
+..
+
+..
+#.
+..
+.#
+..
+
+two adj 2 False 0.0
+two adj 3 False 0.0
+two adj 4 False 0.0
+two adj 5 False 0.0
+two adj 6 False 0.01
+two adj 7 False 0.02
+two adj 8 False 0.1
+three diag 2 False 0.0
+three diag 3 False 0.0
+three diag 4 False 0.01
+three diag 5 False 0.02
+three diag 6 False 0.12
+three diag 7 False 0.18
+three diag 8 False 0.21
+grid2 2 True 0.0
+..
+.#
+..
+.#
+..
+
+..
+#.
+..
+#.
+..
+
+three perm 2 False 0.0
+three perm 3 False 0.0
+three perm 4 False 0.01
+three perm 5 False 0.02
+three perm 6 False 0.08
+three perm 7 False 0.2
+three perm 8 False 0.25
+corner3 2 False 0.0
+corner3 3 True 0.0
+...
+##.
+...
+#.#
+..#
+
+#..
+#.#
+...
+.##
+...
+
+L 2 False 0.0
+L 3 True 0.0
+...
+..#
+..#
+.##
+...
+
+...
+##.
+#..
+#..
+...
+
+===== COMMAND
+cd /root/work/riders/fs; cat > t2.py <<'E'
+from one import *
+import sys
+tests={'two adj':(4,4,[(1,1),(2,2)]),'three diag':(7,7,[(1,1),(3,3),(5,5)]),'three perm':(7,7,[(1,3),(3,5),(5,1)])}
+for name,(n,m,L) in tests.items():
+    for T in(8,10,12,14):
+        t=time.time(); r=one(n,m,grid(n,m,L),T,K=16); print(name,T,bool(r),round(time.time()-t,2),flush=True)
+        if r: show(r); break
+        t=time.time(); r=one(n,m,grid(n,m,L),T,att=False); print('  no att',T,bool(r),round(time.time()-t,2),flush=True)
+E
+timeout 1000 python3 t2.py
+===== PRINTED
+two adj 8 False 0.15
+  no att 8 True 0.0
+two adj 10 False 0.56
+  no att 10 True 0.0
+two adj 12 False 1.71
+  no att 12 True 0.0
+two adj 14 False 2.65
+  no att 14 True 0.0
+three diag 8 False 0.33
+  no att 8 True 0.0
+three diag 10 False 0.48
+  no att 10 True 0.01
+three diag 12 False 0.93
+  no att 12 True 0.01
+three diag 14 False 1.65
+  no att 14 True 0.01
+three perm 8 False 0.32
+  no att 8 True 0.0
+three perm 10 False 0.59
+  no att 10 True 0.01
+three perm 12 False 1.28
+  no att 12 True 0.01
+three perm 14 False 3.32
+  no att 14 True 0.01
+
+===== COMMAND
+cd /root/work/riders/fs; cat > two.py <<'E'
+from one import *
+def two(n,m,P,T1,T2,K=6,D=6,mutual=True,att=True,tl=None):
+    P=set(P); L=loose(n,m,P); s=S(); T=(T1,T2)
+    Y=[{(v,w):s.v() for v in range(n) for w in range(t)} for t in T]
+    Z=[{(u,w):s.v() for u in range(m) for w in range(t)} for t in T]
+    H={(a,b):s.v() for a in range(T1) for b in range(T2)}
+    if not mutual:
+        for x in H.values(): s.a(x)
+    nb={h:[q for q in((h[0]+1,h[1]),(h[0]-1,h[1]),(h[0],h[1]+1),(h[0],h[1]-1)) if q in H] for h in H}
+    W={}
+    for p in set(product(range(n),range(m))):
+        v,u=p
+        if p not in P and p not in L: continue
+        for (a,b),h in H.items():
+            lits=[Y[0][v,a],Z[0][u,a],Y[1][v,b],Z[1][u,b],h]
+            if p in L: s.a(*[-x for x in lits])
+            else:
+                x=W[p,(a,b)]=s.v()
+                for l in lits: s.a(-x,l)
+                s.a(x,*[-l for l in lits])
+        if p in P:
+            # root and levels
+            R={h:s.v() for h in H}; s.a(*R.values())
+            hs=list(H)
+            # at most one root, sequential
+            pre=None
+            for h in hs:
+                if pre is not None: s.a(-R[h],-pre)
+                q=s.v(); s.a(-R[h],q)
+                if pre is not None: s.a(-pre,q)
+                pre=q
+                s.a(-R[h],W[p,h])
+            lev=R
+            for d in range(D):
+                new={h:s.v() for h in H}
+                for h in H:
+                    s.a(-new[h],W[p,h]); s.a(-new[h],lev[h],*[lev[q] for q in nb[h]])
+                lev=new
+            for h in H: s.a(-W[p,h],lev[h])
+    for (v,u) in P:
+        for q in((v+1,u),(v,u+1)):
+            if q in P:
+                xs=[]
+                for h in H:
+                    x=s.v(); s.a(-x,W[(v,u),h]); s.a(-x,W[q,h]); xs.append(x)
+                s.a(*xs)
+    if att:
+        for i in(0,1): face(s,Y[i],n,T[i],K); face(s,Z[i],m,T[i],K)
+        face(s,H,T1,T2,min(K,T1*T2))
+    with Cadical153(bootstrap_with=s.cl) as sol:
+        if not sol.solve(): return None
+        M=set(x for x in sol.get_model() if x>0)
+    f=lambda X,a,b:[[1 if X[i,j] in M else 0 for j in range(b)] for i in range(a)]
+    return f(Y[0],n,T1),f(Z[0],m,T1),f(Y[1],n,T2),f(Z[1],m,T2),f(H,T1,T2)
+if __name__=='__main__':
+    def diag(k): return (k+2,k+2,[(i,i) for i in range(1,k+1)])
+    for k in(2,3,4,5):
+        n,m,L=diag(k)
+        for t in(2,3,4):
+            for mut in(False,True):
+                t0=time.time(); r=two(n,m,grid(n,m,L),t,t,mutual=mut); print('adj diag',k,t,'mutual' if mut else 'free',bool(r),round(time.time()-t0,1),flush=True)
+                if r and mut: show(r)
+            if r: break
+E
+timeout 590 python3 two.py
+===== PRINTED
+adj diag 2 2 free True 0.0
+adj diag 2 2 mutual True 0.0
+.#
+..
+#.
+..
+
+..
+..
+.#
+..
+
+..
+#.
+..
+..
+
+..
+.#
+..
+#.
+
+..
+..
+
+adj diag 3 2 free True 0.0
+adj diag 3 2 mutual True 0.0
+..
+..
+#.
+..
+..
+
+..
+..
+.#
+..
+..
+
+..
+#.
+..
+.#
+..
+
+..
+.#
+..
+#.
+..
+
+..
+..
+
+adj diag 4 2 free True 0.0
+adj diag 4 2 mutual True 0.0
+..
+..
+#.
+..
+.#
+..
+
+..
+..
+.#
+..
+#.
+..
+
+..
+#.
+..
+.#
+..
+..
+
+..
+.#
+..
+#.
+..
+..
+
+..
+..
+
+adj diag 5 2 free False 0.0
+adj diag 5 2 mutual False 0.0
+adj diag 5 3 free False 0.1
+adj diag 5 3 mutual False 0.4
+adj diag 5 4 free False 15.3
+adj diag 5 4 mutual False 53.2
+
+===== COMMAND
+cd /root/work/riders/fs; cat > star.py <<'E'
+# r=2 hidden bars with a mutual rule H. m posts on a diagonal, free lines between them, contacts intervals.
+from one import *
+import sys
+def star(m,T1,T2,D,full=False,pairs=None):
+    s=S(); H={(a,b):s.v() for a in range(T1) for b in range(T2)}
+    if full:
+        for x in H.values(): s.a(x)
+    T=(T1,T2)
+    def interval(t):
+        x=[s.v() for _ in range(t)]
+        for a in range(t):
+            for c in range(a+2,t):
+                for b in range(a+1,c): s.a(-x[a],-x[c],x[b])
+        return x
+    I=[[interval(t) for t in T] for _ in range(m)]; J=[[interval(t) for t in T] for _ in range(m)]
+    nb={h:[q for q in((h[0]+1,h[1]),(h[0]-1,h[1]),(h[0],h[1]+1),(h[0],h[1]-1)) if q in H] for h in H}
+    hs=list(H)
+    def conn(lits_of):
+        W={}
+        for h in hs:
+            ls=lits_of(h); x=W[h]=s.v()
+            for l in ls: s.a(-x,l)
+            s.a(x,*[-l for l in ls])
+        R={h:s.v() for h in hs}; s.a(*R.values()); pre=None
+        for h in hs:
+            if pre is not None: s.a(-R[h],-pre)
+            q=s.v(); s.a(-R[h],q)
+            if pre is not None: s.a(-pre,q)
+            pre=q; s.a(-R[h],W[h])
+        lev=R
+        for d in range(D):
+            new={h:s.v() for h in hs}
+            for h in hs:
+                s.a(-new[h],W[h]); s.a(-new[h],lev[h],*[lev[q] for q in nb[h]])
+            lev=new
+        for h in hs: s.a(-W[h],lev[h])
+    conn(lambda h:[H[h]])
+    for k in range(m):
+        conn(lambda h:[H[h],I[k][0][h[0]],I[k][1][h[1]]]); conn(lambda h:[H[h],J[k][0][h[0]],J[k][1][h[1]]])
+        for l in range(m):
+            f=lambda h:[H[h],I[k][0][h[0]],I[k][1][h[1]],J[l][0][h[0]],J[l][1][h[1]]]
+            if k==l or (pairs and (k,l) in pairs):
+                for h in hs: s.a(*[-x for x in f(h)])
+            else: conn(f)
+    # hole free: closed cells of H attached
+    face(s,H,T1,T2,T1+T2)
+    with Cadical153(bootstrap_with=s.cl) as sol:
+        if not sol.solve(): return None
+        M=set(x for x in sol.get_model() if x>0)
+    g=lambda X:''.join('#.'[x in M] for x in X)
+    return dict(H=[''.join('#.'[H[a,b] in M] for b in range(T2)) for a in range(T1)],I=[(g(i[0]),g(i[1])) for i in I],J=[(g(i[0]),g(i[1])) for i in J])
+if __name__=='__main__':
+    for m,T,D in((4,2,4),(5,3,6),(5,4,8),(5,5,9),(6,5,9)):
+        t=time.time(); r=star(m,T,T,D); print(m,T,D,bool(r),round(time.time()-t,1),flush=True)
+        if r: print('\n'.join(r['H'])); print('I',r['I']); print('J',r['J'],flush=True)
+E
+timeout 590 python3 star.py
+===== PRINTED
+4 2 4 True 0.0
+..
+..
+I [('..', '.#'), ('..', '#.'), ('.#', '..'), ('#.', '..')]
+J [('..', '#.'), ('..', '.#'), ('#.', '..'), ('.#', '..')]
+5 3 6 False 1.8
+5 4 8 False 115.6
+Session cwd remains /home/user; directory changes made by the backgrounded command do not apply to subsequent commands.

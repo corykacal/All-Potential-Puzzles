@@ -1,0 +1,8 @@
+plate pieces 1 volume 121.8 cm3
+  plate: 1 shell(s), 180x156x8 mm, thinnest wall 0.6000000000000001, widest bridge 0: thin x10, worst 0.6 at [-22.4, -77.9, 2.3] mm wide, 5.6 mm2
+  bar, feet up: 1 shell(s), 52x14x12 mm, thinnest wall None, widest bridge 0: no fault
+route sweep with 0.35 mm per side: 406 poses, smallest gap 0.20 mm, touching 0
+route sweep with 0.2 mm per side: 406 poses, smallest gap 0.20 mm, touching 0
+route sweep with 0.0 mm per side: 406 poses, smallest gap 0.00 mm, touching 404
+
+[exited with code 144]

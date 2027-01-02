@@ -1,0 +1,715 @@
+
+/-! ### Bringing every hidden state back -/
+
+/-- The strategy wins, and whenever the reading is `h` the hidden state is the one at the start. -/
+def Returns (G : Game Q O M C) (σ : Strategy O M C) (h : O) : Prop :=
+  Wins G σ (Fiber G h) ∧
+    ∀ q₀, G.read q₀ = h → ∀ past q, Play G σ q₀ past q → G.read q = h → q = q₀
+
+/-- Commands that flip bits. A hidden state names one place `i` and its bit. Command `c` works at
+the reading `src c` only, leads to `dst c` and flips the bits at the places of `vec c`. -/
+structure Flips (O M I C : Type) where
+  asks : O → M → Prop
+  busy : ∀ o, ∃ m, asks o m
+  target : O → M → O
+  src : C → O
+  dst : C → O
+  vec : C → I → Bool
+
+namespace Flips
+
+variable {I : Type} (F : Flips O M I C)
+
+def game : Game (O × I × Bool) O M C where
+  read q := q.1
+  step c q p := q.1 = F.src c ∧ p = (F.dst c, q.2.1, xor q.2.2 (F.vec c q.2.1))
+  asks := F.asks
+  allow o m o' := o' = F.target o m
+  busy := F.busy
+
+/-- On each fiber a command is blocked everywhere, or it maps the fiber one-to-one onto one fiber. -/
+theorem blocked_or_onto (c : C) (o : O) :
+    (∀ q p, F.game.read q = o → ¬ F.game.step c q p) ∨
+    ∃ o' : O, (∀ q, F.game.read q = o → ∃ p, F.game.step c q p ∧ F.game.read p = o' ∧
+        ∀ p', F.game.step c q p' → p' = p) ∧
+      ∀ p, F.game.read p = o' → ∃ q, (F.game.read q = o ∧ F.game.step c q p) ∧
+        ∀ q', F.game.read q' = o ∧ F.game.step c q' p → q' = q := by
+  by_cases e : o = F.src c
+  · refine .inr ⟨F.dst c, fun q r => ⟨_, ⟨r.trans e, rfl⟩, rfl, fun p' s => s.2⟩, ?_⟩
+    rintro ⟨_, i, b⟩ rfl
+    refine ⟨(o, i, xor b (F.vec c i)), ⟨rfl, e, ?_⟩, ?_⟩
+    · show _ = (F.dst c, i, xor (xor b (F.vec c i)) (F.vec c i))
+      rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
+    · rintro ⟨_, i', b'⟩ ⟨rfl, _, s⟩
+      cases s
+      show (_, i', b') = (_, i', xor (xor b' (F.vec c i')) (F.vec c i'))
+      rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
+      rfl
+  · exact .inl fun q p r s => e (r.symm.trans s.1)
+
+/-- The effects of two commands on the places and bits can be exchanged. -/
+theorem commute (c d : C) (i : I) (b : Bool) :
+    xor (xor b (F.vec c i)) (F.vec d i) = xor (xor b (F.vec d i)) (F.vec c i) := by
+  rw [Bool.xor_assoc, Bool.xor_assoc, Bool.xor_comm (F.vec c i)]
+
+/-- All flips so far. -/
+def total : Past O M C → I → Bool
+  | [] => fun _ => false
+  | (_, c, _) :: h => fun i => xor (total h i) (F.vec c i)
+
+variable {F} {σ : Strategy O M C}
+
+theorem ends {q₀ q : O × I × Bool} {h : Past O M C} (w : Play F.game σ q₀ h q) :
+    q.2 = (q₀.2.1, xor q₀.2.2 (F.total h q₀.2.1)) := by
+  induction w with
+  | start =>
+    show q₀.2 = (q₀.2.1, xor q₀.2.2 false)
+    rw [Bool.xor_false]
+  | move _ _ s ih =>
+    obtain ⟨_, rfl⟩ := s
+    show (_, _) = (_, xor _ (xor _ _))
+    rw [ih, Bool.xor_assoc]
+
+/-- The course of play is the same for all hidden states. -/
+theorem shared {o : O} {i : I} {b : Bool} {q : O × I × Bool} {h : Past O M C}
+    (w : Play F.game σ (o, i, b) h q) (i' : I) (b' : Bool) :
+    Play F.game σ (o, i', b') h (q.1, i', xor b' (F.total h i')) := by
+  generalize e : (o, i, b) = q₀ at w
+  induction w with
+  | start =>
+    subst e
+    show Play _ _ _ _ (o, i', xor b' false)
+    rw [Bool.xor_false]
+    exact .start
+  | @move h q m p _ a s ih =>
+    subst e
+    obtain ⟨r, rfl⟩ := s
+    have := ih.move (m := m) a (p := (F.dst (σ o h m), i', xor b' (F.total ((m, σ o h m, o) :: h) i')))
+      ⟨r, by
+        show _ = (_, i', xor (xor b' (F.total h i')) _)
+        rw [Bool.xor_assoc]
+        rfl⟩
+    exact this
+
+open Classical in
+/-- Winning with every hidden state brought back is a question about the flips alone. This is the
+greatest family with maps in place of sets. -/
+theorem solve_flips [Nonempty I] [Nonempty C] (F : Flips O M I C) (h : O) :
+    (∃ σ, Returns F.game σ h) ↔ ∃ X : O → (I → Bool) → Prop, X h (fun _ => false) ∧
+      (∀ s, X h s → s = fun _ => false) ∧
+      ∀ o s, X o s → ∀ m, F.asks o m →
+        ∃ c, F.src c = o ∧ F.dst c = F.target o m ∧ X (F.dst c) (fun i => xor (s i) (F.vec c i)) := by
+  have i₀ : I := Classical.choice inferInstance
+  constructor
+  · rintro ⟨σ, w, back⟩
+    refine ⟨fun o s => ∃ past q, Play F.game σ (h, i₀, false) past q ∧ q.1 = o ∧ s = F.total past,
+      ⟨[], _, .start, rfl, rfl⟩, ?_, ?_⟩
+    · rintro _ ⟨past, q, v, r, rfl⟩
+      funext i
+      have := back (h, i, false) rfl past _ (shared v i false) r
+      have := congrArg (·.2.2) this
+      simpa using this
+    · rintro _ _ ⟨past, q, v, rfl, rfl⟩ m a
+      obtain ⟨⟨p, s⟩, al⟩ := w (h, i₀, false) rfl past q v m a
+      have t := al p s
+      obtain ⟨r, rfl⟩ := s
+      exact ⟨σ h past m, r.symm, t, _, _, v.move a ⟨r, rfl⟩, rfl, rfl⟩
+  · rintro ⟨X, x₀, zero, go⟩
+    let σ : Strategy O M C := fun o₀ past m =>
+      if k : ∃ c, F.src c = now o₀ past ∧ F.dst c = F.target (now o₀ past) m ∧
+        X (F.dst c) (fun i => xor (F.total past i) (F.vec c i)) then k.choose
+      else Classical.choice inferInstance
+    have pick : ∀ past m, X (now h past) (F.total past) → F.asks (now h past) m →
+        F.src (σ h past m) = now h past ∧ F.dst (σ h past m) = F.target (now h past) m ∧
+        X (F.dst (σ h past m)) (fun i => xor (F.total past i) (F.vec (σ h past m) i)) := by
+      intro past m x a
+      have k := go _ _ x m a
+      have e : σ h past m = k.choose := dif_pos k
+      rw [e]
+      exact k.choose_spec
+    have inv : ∀ q₀, F.game.read q₀ = h → ∀ past q, Play F.game σ q₀ past q →
+        X (now h past) (F.total past) := by
+      intro q₀ r past q v
+      subst r
+      induction v with
+      | start => exact x₀
+      | @move past q m p v a s ih =>
+        have n := v.now_eq
+        have := pick past m ih (by rw [n]; exact a)
+        obtain ⟨_, rfl⟩ := s
+        exact this.2.2
+    refine ⟨σ, ?_, ?_⟩
+    · intro q₀ r past q v m a
+      have x := inv q₀ r past q v
+      have n := v.now_eq
+      have r' : F.game.read q₀ = h := r
+      rw [r'] at n ⊢
+      obtain ⟨e, t, _⟩ := pick past m x (by rw [n]; exact a)
+      refine ⟨⟨_, by rw [e, n]; rfl, rfl⟩, ?_⟩
+      rintro _ ⟨_, rfl⟩
+      show F.dst _ = F.target q.1 m
+      rw [t, n]
+      rfl
+    · intro q₀ r past q v r'
+      have x := inv q₀ r past q v
+      have n := v.now_eq
+      have e : F.game.read q₀ = h := r
+      rw [e, r'] at n
+      rw [n] at x
+      have z := zero _ x
+      have := ends v
+      rw [z, Bool.xor_false] at this
+      obtain ⟨o, i, b⟩ := q
+      obtain ⟨o', i', b'⟩ := q₀
+      have h1 : o = h := r'
+      have h2 : o' = h := r
+      cases this
+      rw [h1, h2]
+
+end Flips
+
+/-! #### Every program as a game of flips -/
+
+inductive Stage (n : Nat)
+  | home
+  | work
+  | mid (x : Bool)
+  | full (k : Fin (n + 1))
+  | part (k : Fin (n + 1))
+
+inductive Ask
+  | turn (x : Bool)
+  | check
+  | on
+
+/-- The commands. `load` writes the start values. `mark` announces a transition and `run` makes it.
+The other commands serve the two checks. -/
+inductive Key (n : Nat) (V T : Type) (offer : Bool → T → Prop)
+  | load
+  | mark (x : Bool) (t : T) (o : offer x t)
+  | run (x : Bool) (t : T)
+  | audit
+  | clear (k : Fin n) (v : V)
+  | passed
+  | probe (x : Bool) (t : T)
+  | wipe (k : Fin n) (v : Option V)
+  | fits
+
+namespace Program
+
+variable {n : Nat} {V T : Type} [DecidableEq V] [DecidableEq T] (P : Program (Fin n) V T)
+
+/-- One place for every register and value, and one for every transition. -/
+abbrev Place (n : Nat) (V T : Type) := (Fin n × V) ⊕ T
+
+/-- The place of a transition. -/
+def flag (t : T) : Place n V T → Bool
+  | .inl _ => false
+  | .inr t' => decide (t = t')
+
+/-- The places of the values that `f` names. -/
+def vals (f : Fin n → Option V) : Place n V T → Bool
+  | .inl (j, u) => decide (f j = some u)
+  | .inr _ => false
+
+/-- The bits that write down the values `κ`. -/
+def bits (κ : Fin n → V) : Place n V T → Bool := vals fun j => some (κ j)
+
+def only (k : Fin n) (w : Option V) : Fin n → Option V := fun j => if k = j then w else none
+
+def below {n : Nat} (k : Fin (n + 1)) : Fin (n + 1) := ⟨k.val - 1, by omega⟩
+
+def exact : Flips (Stage n) Ask (Place n V T) (Key n V T P.offer) where
+  asks
+    | .work, .turn _ => True
+    | .work, .check => True
+    | .work, .on => False
+    | .mid _, .turn _ => False
+    | .mid _, _ => True
+    | _, .on => True
+    | _, _ => False
+  busy
+    | .home => ⟨.on, trivial⟩
+    | .work => ⟨.check, trivial⟩
+    | .mid _ => ⟨.on, trivial⟩
+    | .full _ => ⟨.on, trivial⟩
+    | .part _ => ⟨.on, trivial⟩
+  target
+    | .home, _ => .work
+    | .work, .turn x => .mid x
+    | .work, _ => .full (Fin.last n)
+    | .mid _, .check => .part (Fin.last n)
+    | .mid _, _ => .work
+    | .full k, _ => if k.val = 0 then .home else .full (below k)
+    | .part k, _ => if k.val = 0 then .home else .part (below k)
+  src
+    | .load => .home
+    | .mark _ _ _ => .work
+    | .run x _ => .mid x
+    | .audit => .work
+    | .clear k _ => .full k.succ
+    | .passed => .full 0
+    | .probe x _ => .mid x
+    | .wipe k _ => .part k.succ
+    | .fits => .part 0
+  dst
+    | .load => .work
+    | .mark x _ _ => .mid x
+    | .run _ _ => .work
+    | .audit => .full (Fin.last n)
+    | .clear k _ => .full k.castSucc
+    | .passed => .home
+    | .probe _ _ => .part (Fin.last n)
+    | .wipe k _ => .part k.castSucc
+    | .fits => .home
+  vec
+    | .load => bits P.start
+    | .mark _ t _ => flag t
+    | .run _ t => fun i => xor (xor (flag t i) (vals (P.old t) i)) (vals (P.new t) i)
+    | .clear k v => vals (only k (some v))
+    | .probe _ t => fun i => xor (flag t i) (vals (P.old t) i)
+    | .wipe k w => vals (only k w)
+    | .audit => fun _ => false
+    | .passed => fun _ => false
+    | .fits => fun _ => false
+
+/-- No transition is marked, registers from `k` on are empty, and each other register holds
+exactly one value, or at most one if `loose`. -/
+def Tidy (loose : Bool) (k : Nat) (s : Place n V T → Bool) : Prop :=
+  (∀ t, s (.inr t) = false) ∧ (∀ j : Fin n, k ≤ j.val → ∀ u, s (.inl (j, u)) = false) ∧
+  ∀ j : Fin n, j.val < k → ∃ w : Option V, (loose = false → w.isSome = true) ∧
+    ∀ u, s (.inl (j, u)) = decide (w = some u)
+
+omit [DecidableEq T] in
+theorem tidy_up {loose : Bool} {k : Fin n} {w : Option V} (lw : loose = false → w.isSome = true)
+    {s : Place n V T → Bool}
+    (t : Tidy loose k.val fun i => xor (s i) (vals (only k w) i)) : Tidy loose (k.val + 1) s := by
+  obtain ⟨m, e, f⟩ := t
+  have other : ∀ j, j ≠ k → ∀ u, xor (s (.inl (j, u))) (vals (T := T) (only k w) (.inl (j, u))) =
+      s (.inl (j, u)) := by
+    intro j ne u
+    have : only k w j = none := if_neg fun e => ne e.symm
+    simp [vals, this]
+  refine ⟨fun t => by simpa [vals] using m t, fun j l u => ?_, fun j l => ?_⟩
+  · have := (other j (fun e => by subst e; omega) u).symm.trans (e j (by omega) u)
+    exact this
+  · by_cases h : j = k
+    · subst h
+      refine ⟨w, lw, fun u => ?_⟩
+      have := e j (Nat.le_refl _) u
+      have o : only j w j = w := if_pos rfl
+      simp only [vals, o] at this
+      revert this
+      cases s (.inl (j, u)) <;> cases decide (w = some u) <;> decide
+    · obtain ⟨w', l', g⟩ := f j (by have := fun e => h (Fin.ext e); omega)
+      refine ⟨w', l', fun u => ?_⟩
+      exact (other j h u).symm.trans (g u)
+
+omit [DecidableEq T] in
+theorem tidy_down {loose : Bool} {k : Fin n} {s : Place n V T → Bool}
+    (t : Tidy loose (k.val + 1) s) : ∃ w : Option V, (loose = false → w.isSome = true) ∧
+      Tidy loose k.val fun i => xor (s i) (vals (only k w) i) := by
+  obtain ⟨m, e, f⟩ := t
+  obtain ⟨w, lw, g⟩ := f k (Nat.lt_succ_self _)
+  have other : ∀ j, j ≠ k → ∀ u, xor (s (.inl (j, u))) (vals (T := T) (only k w) (.inl (j, u))) =
+      s (.inl (j, u)) := by
+    intro j ne u
+    have : only k w j = none := if_neg fun e => ne e.symm
+    simp [vals, this]
+  refine ⟨w, lw, fun t => by simpa [vals] using m t, fun j l u => ?_, fun j l => ?_⟩
+  · by_cases h : j = k
+    · subst h
+      have o : only j w j = w := if_pos rfl
+      simp only [vals, o, g u, Bool.xor_self]
+    · show xor _ _ = false
+      rw [other j h]
+      exact e j (by have := fun e => h (Fin.ext e); omega) u
+  · obtain ⟨w', l', g'⟩ := f j (by omega)
+    refine ⟨w', l', fun u => ?_⟩
+    show xor _ _ = _
+    rw [other j fun e => by subst e; omega]
+    exact g' u
+
+omit [DecidableEq T] in
+theorem tidy_zero {loose : Bool} {s : Place n V T → Bool} : Tidy loose 0 s ↔ s = fun _ => false := by
+  constructor
+  · rintro ⟨m, e, _⟩
+    funext i
+    cases i with
+    | inl p => exact e p.1 (Nat.zero_le _) p.2
+    | inr t => exact m t
+  · rintro rfl
+    exact ⟨fun _ => rfl, fun _ _ _ => rfl, fun j l => absurd l (Nat.not_lt_zero _)⟩
+
+theorem below_succ (k : Fin n) : below k.succ = k.castSucc := Fin.ext (by simp [below])
+
+section Checks
+
+variable {P} {X : Stage n → (Place n V T → Bool) → Prop}
+  (zero : ∀ s, X .home s → s = fun _ => false)
+  (go : ∀ o s, X o s → ∀ m, P.exact.asks o m → ∃ c, P.exact.src c = o ∧
+    P.exact.dst c = P.exact.target o m ∧ X (P.exact.dst c) fun i => xor (s i) (P.exact.vec c i))
+
+include zero go
+
+theorem tidy_full : ∀ (k : Nat) (hk : k < n + 1) s, X (.full ⟨k, hk⟩) s → Tidy false k s
+  | 0, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | clear k v => cases e
+    | passed =>
+      have := zero _ y
+      refine tidy_zero.2 ?_
+      funext i
+      have := congrFun this i
+      simpa [exact] using this
+    | _ => cases e
+  | k + 1, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | clear k' v =>
+      have e : k'.succ = ⟨k + 1, hk⟩ := by injection e
+      have e : k'.val = k := by have := congrArg Fin.val e; simpa using this
+      subst e
+      exact tidy_up (w := some v) (fun _ => rfl) (tidy_full k'.val _ _ y)
+    | passed => cases e
+    | _ => cases e
+
+theorem tidy_part : ∀ (k : Nat) (hk : k < n + 1) s, X (.part ⟨k, hk⟩) s → Tidy true k s
+  | 0, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | wipe k v => cases e
+    | fits =>
+      have := zero _ y
+      refine tidy_zero.2 ?_
+      funext i
+      have := congrFun this i
+      simpa [exact] using this
+    | _ => cases e
+  | k + 1, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | wipe k' v =>
+      have e : k'.succ = ⟨k + 1, hk⟩ := by injection e
+      have e : k'.val = k := by have := congrArg Fin.val e; simpa using this
+      subst e
+      exact tidy_up (fun h => by cases h) (tidy_part k'.val _ _ y)
+    | fits => cases e
+    | _ => cases e
+
+end Checks
+
+theorem bits_next {t : T} {κ : Fin n → V} (a : P.Applies t κ) (i : Place n V T) :
+    xor (xor (bits κ i) (flag t i)) (xor (xor (flag t i) (vals (P.old t) i)) (vals (P.new t) i)) =
+      bits (P.next t κ) i := by
+  cases i with
+  | inr t' => simp [bits, vals, flag]
+  | inl p =>
+    obtain ⟨j, u⟩ := p
+    simp only [bits, vals, flag, next, Option.some.injEq]
+    have sm := P.same t j
+    cases h : P.old t j with
+    | none =>
+      rw [h] at sm
+      cases h' : P.new t j with
+      | none => simp
+      | some => rw [h'] at sm; cases sm
+    | some v =>
+      rw [h] at sm
+      cases h' : P.new t j with
+      | none => rw [h'] at sm; cases sm
+      | some w =>
+        rw [a j v h]
+        simp
+
+/-- **Exact return is as hard as a program with two players.** The commands only flip bits. The
+player can bring every hidden state back at every visit home and never stop exactly when the
+program can go on forever. -/
+theorem exact_return (pos : 0 < n) :
+    (∃ σ, Returns P.exact.game σ .home) ↔ P.Lives P.start := by
+  have : Nonempty (Place n V T) := ⟨.inl (⟨0, pos⟩, P.start ⟨0, pos⟩)⟩
+  have : Nonempty (Key n V T P.offer) := ⟨.load⟩
+  rw [Flips.solve_flips]
+  constructor
+  · rintro ⟨X, x₀, zero, go⟩
+    have full := tidy_full zero go
+    have part := tidy_part zero go
+    refine ⟨fun κ => X .work (bits κ), ?_, ?_⟩
+    · intro κ x₁ x
+      obtain ⟨c, e, d, y⟩ := go _ _ x₁ (.turn x) trivial
+      cases c with
+      | audit => cases d
+      | mark x' t o =>
+        cases d
+        -- the keeper could check whether the transition applies
+        have a : P.Applies t κ := by
+          obtain ⟨c, e, d, z⟩ := go _ _ y .check trivial
+          cases c with
+          | run => cases d
+          | probe x' t' =>
+            have td := part n (Nat.lt_succ_self _) _ z
+            have same : t' = t := by
+              have := td.1 t
+              simpa [exact, bits, vals, flag] using this
+            subst same
+            intro j v h
+            obtain ⟨w, _, f⟩ := td.2.2 j j.isLt
+            refine Classical.byContradiction fun ne => ?_
+            have f1 := f (κ j)
+            have f2 := f v
+            simp [exact, bits, vals, flag, h, ne, Ne.symm ne] at f1 f2
+            have f1 : w = some (κ j) := by first | exact f1 | exact f1.symm
+            have f2 : w = some v := by first | exact f2 | exact f2.symm
+            rw [f1] at f2
+            exact ne (Option.some.inj f2)
+          | _ => cases e
+        refine ⟨t, o, a, ?_⟩
+        obtain ⟨c, e, d, z⟩ := go _ _ y .on trivial
+        cases c with
+        | probe => cases d
+        | run x' t' =>
+          -- the keeper could check whether the same transition was made
+          have same : t' = t := by
+            obtain ⟨c, e, d, u⟩ := go _ _ z .check trivial
+            cases c with
+            | mark => cases d
+            | audit =>
+              have := (full n (Nat.lt_succ_self _) _ u).1 t
+              simpa [exact, bits, vals, flag] using this
+            | _ => cases e
+          subst same
+          have : (bits (P.next t' κ) : Place n V T → Bool) = fun i =>
+              xor (xor (bits κ i) (flag t' i))
+                (xor (xor (flag t' i) (vals (P.old t') i)) (vals (P.new t') i)) :=
+            funext fun i => (P.bits_next a i).symm
+          show X .work (bits _)
+          rw [this]
+          exact z
+        | _ => cases e
+      | _ => cases e
+    · obtain ⟨c, e, _, y⟩ := go _ _ x₀ .on trivial
+      cases c with
+      | load =>
+        have : (bits P.start : Place n V T → Bool) = fun i => xor false (bits P.start i) := by
+          funext i; rw [Bool.false_xor]
+        show X .work (bits _)
+        rw [this]
+        exact y
+      | _ => cases e
+  · rintro ⟨Y, live, y₀⟩
+    refine ⟨fun o s => match o with
+      | .home => s = fun _ => false
+      | .work => ∃ κ, Y κ ∧ s = bits κ
+      | .mid x => ∃ κ t, P.offer x t ∧ P.Applies t κ ∧ Y (P.next t κ) ∧
+          s = fun i => xor (bits κ i) (flag t i)
+      | .full k => Tidy false k.val s
+      | .part k => Tidy true k.val s, rfl, fun _ e => e, ?_⟩
+    intro o s x m a
+    cases o with
+    | home =>
+      cases m with
+      | on =>
+        refine ⟨.load, rfl, rfl, P.start, y₀, ?_⟩
+        have x : s = _ := x
+        subst x
+        funext i
+        exact Bool.false_xor _
+      | _ => cases a
+    | work =>
+      obtain ⟨κ, k, rfl⟩ := x
+      cases m with
+      | on => cases a
+      | turn x =>
+        obtain ⟨t, o, ap, y⟩ := live κ k x
+        exact ⟨.mark x t o, rfl, rfl, κ, t, o, ap, y, rfl⟩
+      | check =>
+        refine ⟨.audit, rfl, rfl, ?_⟩
+        refine ⟨fun _ => rfl, fun j l => absurd j.isLt (Nat.not_lt.2 l), fun j _ =>
+          ⟨some (κ j), fun _ => rfl, fun u => Bool.xor_false _⟩⟩
+    | mid x =>
+      obtain ⟨κ, t, o, ap, y, rfl⟩ := x
+      cases m with
+      | turn => cases a
+      | check =>
+        refine ⟨.probe x t, rfl, rfl, ?_⟩
+        refine ⟨fun t' => by simp [exact, bits, vals, flag],
+          fun j l => absurd j.isLt (Nat.not_lt.2 l), fun j _ => ?_⟩
+        cases h : P.old t j with
+        | none =>
+          refine ⟨some (κ j), fun h => (by cases h), fun u => ?_⟩
+          simp [exact, bits, vals, flag, h]
+        | some v =>
+          refine ⟨none, fun h => (by cases h), fun u => ?_⟩
+          simp [exact, bits, vals, flag, h, ap j v h]
+      | on =>
+        refine ⟨.run x t, rfl, rfl, P.next t κ, y, ?_⟩
+        funext i
+        exact P.bits_next ap i
+    | full k =>
+      cases m with
+      | on =>
+        obtain ⟨k, hk⟩ := k
+        cases k with
+        | zero =>
+          refine ⟨.passed, rfl, rfl, ?_⟩
+          have := tidy_zero.1 x
+          subst this
+          rfl
+        | succ k =>
+          obtain ⟨w, lw, d⟩ := tidy_down (k := ⟨k, Nat.lt_of_succ_lt_succ hk⟩) x
+          obtain ⟨v, rfl⟩ := Option.isSome_iff_exists.1 (lw rfl)
+          exact ⟨.clear ⟨k, Nat.lt_of_succ_lt_succ hk⟩ v, rfl, rfl, d⟩
+      | _ => cases a
+    | part k =>
+      cases m with
+      | on =>
+        obtain ⟨k, hk⟩ := k
+        cases k with
+        | zero =>
+          refine ⟨.fits, rfl, rfl, ?_⟩
+          have := tidy_zero.1 x
+          subst this
+          rfl
+        | succ k =>
+          obtain ⟨w, _, d⟩ := tidy_down (k := ⟨k, Nat.lt_of_succ_lt_succ hk⟩) x
+          exact ⟨.wipe ⟨k, Nat.lt_of_succ_lt_succ hk⟩ w, rfl, rfl, d⟩
+      | _ => cases a
+
+/-- The ordinary game on the same commands is easy. One command per reading and request is safe for
+every hidden state, as soon as some transition is offered on each branch. -/
+theorem exact_star (some : ∀ x, ∃ t, P.offer x t) : Star P.exact.game := by
+  have key : ∀ o m, P.exact.asks o m → ∃ c, P.exact.src c = o ∧ P.exact.dst c = P.exact.target o m := by
+    intro o m a
+    obtain ⟨t₀, _⟩ := some false
+    match o, m, a with
+    | .home, .on, _ => exact ⟨.load, rfl, rfl⟩
+    | .work, .turn x, _ => exact ⟨.mark x (some x).choose (some x).choose_spec, rfl, rfl⟩
+    | .work, .check, _ => exact ⟨.audit, rfl, rfl⟩
+    | .mid x, .on, _ => exact ⟨.run x t₀, rfl, rfl⟩
+    | .mid x, .check, _ => exact ⟨.probe x t₀, rfl, rfl⟩
+    | .full ⟨0, _⟩, .on, _ => exact ⟨.passed, rfl, rfl⟩
+    | .full ⟨k + 1, hk⟩, .on, _ =>
+      exact ⟨.clear ⟨k, Nat.lt_of_succ_lt_succ hk⟩ (P.start ⟨k, Nat.lt_of_succ_lt_succ hk⟩), rfl, rfl⟩
+    | .part ⟨0, _⟩, .on, _ => exact ⟨.fits, rfl, rfl⟩
+    | .part ⟨k + 1, hk⟩, .on, _ => exact ⟨.wipe ⟨k, Nat.lt_of_succ_lt_succ hk⟩ none, rfl, rfl⟩
+  intro o m a
+  obtain ⟨c, e, d⟩ := key o m a
+  refine ⟨c, fun q r => ⟨⟨_, r.trans e.symm, rfl⟩, ?_⟩⟩
+  rintro _ ⟨_, rfl⟩
+  show P.exact.dst c = P.exact.target q.1 m
+  rw [d, show q.1 = o from r]
+
+/-- The keeper can lead the reading from every place to every other place. -/
+theorem exact_joined (a b : Stage n) : Leads P.exact.game a b := by
+  have trans : ∀ {a b c}, Leads P.exact.game a b → Leads P.exact.game b c →
+      Leads P.exact.game a c := by
+    intro a b c l r
+    induction l with
+    | here => exact r
+    | go as al _ ih => exact .go as al (ih r)
+  have one : ∀ {a : Stage n} (m : Ask), P.exact.asks a m →
+      Leads P.exact.game a (P.exact.target a m) := fun m as => .go (m := m) as rfl (.here _)
+  have full : ∀ k (hk : k < n + 1), Leads P.exact.game (.full ⟨k, hk⟩) .home ∧
+      Leads P.exact.game (.full (Fin.last n)) (.full ⟨n - k, by omega⟩) := by
+    intro k
+    induction k with
+    | zero => exact fun _ => ⟨one (a := .full _) .on trivial, .here _⟩
+    | succ k ih =>
+      intro hk
+      obtain ⟨u, v⟩ := ih (by omega)
+      refine ⟨trans (one (a := .full ⟨k + 1, hk⟩) .on trivial) u, trans v ?_⟩
+      have := one (a := .full ⟨n - k, by omega⟩) .on trivial
+      have t : P.exact.target (.full ⟨n - k, by omega⟩) .on = .full ⟨n - (k + 1), by omega⟩ := by
+        show (if n - k = 0 then _ else _) = _
+        rw [if_neg (by omega)]
+        exact congrArg Stage.full (Fin.ext (by show n - k - 1 = n - (k + 1); omega))
+      rw [t] at this
+      exact this
+  have part : ∀ k (hk : k < n + 1), Leads P.exact.game (.part ⟨k, hk⟩) .home ∧
+      Leads P.exact.game (.part (Fin.last n)) (.part ⟨n - k, by omega⟩) := by
+    intro k
+    induction k with
+    | zero => exact fun _ => ⟨one (a := .part _) .on trivial, .here _⟩
+    | succ k ih =>
+      intro hk
+      obtain ⟨u, v⟩ := ih (by omega)
+      refine ⟨trans (one (a := .part ⟨k + 1, hk⟩) .on trivial) u, trans v ?_⟩
+      have := one (a := .part ⟨n - k, by omega⟩) .on trivial
+      have t : P.exact.target (.part ⟨n - k, by omega⟩) .on = .part ⟨n - (k + 1), by omega⟩ := by
+        show (if n - k = 0 then _ else _) = _
+        rw [if_neg (by omega)]
+        exact congrArg Stage.part (Fin.ext (by show n - k - 1 = n - (k + 1); omega))
+      rw [t] at this
+      exact this
+  have work : Leads P.exact.game .home .work := one (a := .home) .on trivial
+  have mid : ∀ x, Leads P.exact.game .work (.mid x) := fun x => one (a := .work) (.turn x) trivial
+  have lastF : Leads P.exact.game .work (.full (Fin.last n)) := one (a := .work) .check trivial
+  have lastP : Leads P.exact.game (.mid true) (.part (Fin.last n)) :=
+    one (a := .mid true) .check trivial
+  have toHome : ∀ a, Leads P.exact.game a .home := by
+    intro a
+    cases a with
+    | home => exact .here _
+    | work => exact trans lastF (full n (Nat.lt_succ_self n)).1
+    | mid x => exact trans (one (a := .mid x) .on trivial) (trans lastF (full n (Nat.lt_succ_self n)).1)
+    | full k => exact (full k.val k.isLt).1
+    | part k => exact (part k.val k.isLt).1
+  refine trans (toHome a) ?_
+  cases b with
+  | home => exact .here _
+  | work => exact work
+  | mid x => exact trans work (mid x)
+  | full k =>
+    refine trans work (trans lastF ?_)
+    have := (full (n - k.val) (by omega)).2
+    have e : (⟨n - (n - k.val), by omega⟩ : Fin (n + 1)) = k := Fin.ext (by
+      show n - (n - k.val) = k.val
+      have := k.isLt
+      omega)
+    rw [e] at this
+    exact this
+  | part k =>
+    refine trans work (trans (mid true) (trans lastP ?_))
+    have := (part (n - k.val) (by omega)).2
+    have e : (⟨n - (n - k.val), by omega⟩ : Fin (n + 1)) = k := Fin.ext (by
+      show n - (n - k.val) = k.val
+      have := k.isLt
+      omega)
+    rw [e] at this
+    exact this
+
+/-! #### Two small programs -/
+
+/-- One register with two values. The only transition turns `false` into `true`. -/
+def flick : Program (Fin 1) Bool Unit where
+  start _ := false
+  old _ _ := some false
+  new _ _ := some true
+  same _ _ := rfl
+  offer _ _ := True
+
+/-- The same register. The only transition changes nothing. -/
+def still : Program (Fin 1) Bool Unit where
+  start _ := false
+  old _ _ := some false
+  new _ _ := some false
+  same _ _ := rfl
+  offer _ _ := True
+
+/-- Both games have a command for every request that is safe for all hidden states. Only in the
+second can the player also bring every hidden state back. -/
+theorem return_matters :
+    (Star flick.exact.game ∧ ¬ ∃ σ, Returns flick.exact.game σ .home) ∧
+    (Star still.exact.game ∧ ∃ σ, Returns still.exact.game σ .home) := by
+  refine ⟨⟨flick.exact_star fun _ => ⟨(), trivial⟩, fun h => ?_⟩,
+    still.exact_star fun _ => ⟨(), trivial⟩, (still.exact_return (by decide)).2 ?_⟩
+  · obtain ⟨X, f, x⟩ := (flick.exact_return (by decide)).1 h
+    obtain ⟨t, _, _, y⟩ := f _ x true
+    obtain ⟨t', _, a, _⟩ := f _ y true
+    exact Bool.noConfusion (a 0 false rfl)
+  · refine ⟨fun κ => κ = fun _ => false, ?_, rfl⟩
+    rintro _ rfl x
+    exact ⟨(), trivial, fun _ v h => Option.some.inj h, rfl⟩
+
+end Program

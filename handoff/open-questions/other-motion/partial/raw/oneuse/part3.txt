@@ -1,0 +1,543 @@
+/-! ### Short rules -/
+
+/-- The hidden helper plates, one list for every row. -/
+abbrev Help (n k : Nat) := Fin (k + 1) × Fin (n + 1)
+
+/-- All plates. -/
+abbrev Plate (n k : Nat) := Piece n k ⊕ Help n k
+
+open Classical in
+/-- If `b` fails, the two plates are not on together. If `b` holds, the rule says nothing. -/
+noncomputable def ban {I : Type} (b : Prop) (x y : I) : Rule I :=
+  if b then [(x, true), (x, false)] else [(x, false), (y, false)]
+
+theorem ban_holds {I : Type} {b : Prop} {x y : I} {s : I → Bool} :
+    Holds (ban b x y) s ↔ (s x = true → s y = true → b) := by
+  unfold ban
+  by_cases h : b
+  · rw [if_pos h]
+    refine ⟨fun _ _ _ => h, fun _ => ?_⟩
+    cases e : s x with
+    | true => exact ⟨(x, true), by simp, e⟩
+    | false => exact ⟨(x, false), by simp, e⟩
+  · rw [if_neg h]
+    constructor
+    · rintro ⟨l, hl, e⟩ a b'
+      simp only [List.mem_cons, List.mem_nil_iff, or_false] at hl
+      rcases hl with rfl | rfl
+      · have e : s x = false := e
+        rw [a] at e; exact absurd e (by simp)
+      · have e : s y = false := e
+        rw [b'] at e; exact absurd e (by simp)
+    · intro a
+      cases ex : s x with
+      | false => exact ⟨(x, false), by simp, ex⟩
+      | true =>
+        cases ey : s y with
+        | false => exact ⟨(y, false), by simp, ey⟩
+        | true => exact absurd (a ex ey) h
+
+/-- The plates of a row, the idle plate first. -/
+def full (l : Fin (k + 1)) (u : Fin (n + 1 + 3)) : Piece n k :=
+  if h : u.val = 0 then .idle l else .cell l ⟨u.val - 1, by omega⟩
+
+theorem full_on {s : Piece n k → Bool} {l : Fin (k + 1)} : (∃ u, s (full l u) = true) ↔
+    s (.idle l) = true ∨ ∃ u, s (.cell l u) = true := by
+  constructor
+  · intro ⟨u, h⟩
+    unfold full at h
+    by_cases c : u.val = 0
+    · rw [dif_pos c] at h; exact .inl h
+    · rw [dif_neg c] at h; exact .inr ⟨_, h⟩
+  · rintro (h | ⟨u, h⟩)
+    · exact ⟨⟨0, by omega⟩, h⟩
+    · refine ⟨⟨u.val + 1, by omega⟩, ?_⟩
+      unfold full
+      rw [dif_neg (by simp)]
+      exact h
+
+theorem full_inj {l : Fin (k + 1)} {u v : Fin (n + 1 + 3)}
+    (h : full (k := k) l u = full l v) : u = v := by
+  unfold full at h
+  by_cases a : u.val = 0 <;> by_cases b : v.val = 0
+  · exact Fin.ext (a.trans b.symm)
+  · rw [dif_pos a, dif_neg b] at h; exact absurd h (by simp)
+  · rw [dif_neg a, dif_pos b] at h; exact absurd h (by simp)
+  · rw [dif_neg a, dif_neg b] at h
+    have := congrArg Fin.val (Piece.cell.inj h).2
+    simp only at this
+    exact Fin.ext (by omega)
+
+/-- The number of a rule. -/
+abbrev Name (n k : Nat) := Fin k ⊕ ((Fin (k + 1) × (Fin (n + 3) × Fin (n + 3))) ⊕
+  ((Fin k × (Fin (n + 3) × Fin (n + 3))) ⊕ (Fin (k + 1) ⊕ (Fin (k + 1) × Fin (n + 1 + 1)))))
+
+/-- The rules, three plates at most in each. -/
+noncomputable def rule (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) : Name n k → Rule (Plate n k)
+  -- The single-use plates go in one after the other.
+  | .inl i => if h : 0 < i.val then
+      [(.inl (.part i), false), (.inl (.part ⟨i.val - 1, by omega⟩), true)]
+    else [(.inl (.part i), false), (.inl (.part i), true)]
+  | .inr (.inl (l, u, v)) => ban (Tied Z (name u) (name v) ∧ Room Z (name u) (k - l.val))
+      (.inl (.cell l u)) (.inl (.cell l v))
+  | .inr (.inr (.inl (i, u, v))) => ban (Falls Z (name u) (name v))
+      (.inl (.cell i.castSucc u)) (.inl (.cell i.succ v))
+  -- An idle row is not the row that counts.
+  | .inr (.inr (.inr (.inl l))) => [(.inl (.idle l), false),
+      (if h : 0 < l.val then (.inl (.part ⟨l.val - 1, by omega⟩), false)
+        else (.inl (.idle l), false)),
+      (if h : l.val < k then (.inl (.part ⟨l.val, h⟩), true) else (.inl (.idle l), false))]
+  | .inr (.inr (.inr (.inr (l, i)))) =>
+      chain (fun u => .inl (full l u)) (fun i => .inr (l, i)) i
+
+/-- All rules. -/
+noncomputable def ruleList (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) :
+    List (Rule (Plate n k)) :=
+  (Listed.all : List (Name n k)).map (rule Z name)
+
+theorem rule_small (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) :
+    ∀ c, c ∈ ruleList (k := k) Z name → c.length ≤ 3 := by
+  intro c hc
+  obtain ⟨j, _, rfl⟩ := List.mem_map.1 hc
+  have short : ∀ (b : Prop) (x y : Plate n k), (ban b x y).length ≤ 3 := fun b x y => by
+    unfold ban; split <;> simp
+  rcases j with i | ⟨l, u, v⟩ | ⟨i, u, v⟩ | l | ⟨l, i⟩
+  · show (dite _ _ _ : Rule _).length ≤ 3
+    split <;> simp
+  · exact short _ _ _
+  · exact short _ _ _
+  · exact Nat.le_refl 3
+  · exact Nat.le_refl 3
+
+section rules
+
+variable {Z : Motion.Puzzle P} {name : Fin (n + 3) → P} {s t : Piece n k → Bool}
+  {h g : Help n k → Bool}
+
+/-- If every plate that is in has its neighbour in, the plates are in up to some number. -/
+theorem level_of : ∀ {k : Nat} (f : Fin k → Bool),
+    (∀ i : Fin k, ∀ _ : 0 < i.val, f i = true → f ⟨i.val - 1, by omega⟩ = true) →
+    ∃ l : Fin (k + 1), ∀ i, f i = true ↔ i.val < l.val
+  | 0, _, _ => ⟨0, fun i => i.elim0⟩
+  | k + 1, f, down => by
+    obtain ⟨l, hl⟩ := level_of (fun i : Fin k => f i.castSucc) fun i h e => down i.castSucc h e
+    by_cases e : l.val = k ∧ f (Fin.last k) = true
+    · refine ⟨⟨k + 1, by omega⟩, fun i => ⟨fun _ => i.isLt, fun _ => ?_⟩⟩
+      by_cases c : i.val < k
+      · exact (hl ⟨i.val, c⟩).2 (by simp only; omega)
+      · have : i = Fin.last k := Fin.ext (by simp only [Fin.val_last]; omega)
+        rw [this]; exact e.2
+    · refine ⟨⟨l.val, by omega⟩, fun i => ?_⟩
+      by_cases c : i.val < k
+      · exact hl ⟨i.val, c⟩
+      · have : i = Fin.last k := Fin.ext (by simp only [Fin.val_last]; omega)
+        subst this
+        constructor
+        · intro on
+          refine absurd ⟨?_, on⟩ e
+          by_cases pos : 0 < k
+          · have := (hl ⟨k - 1, by omega⟩).1 (down (Fin.last k) pos on)
+            simp only at this
+            omega
+          · omega
+        · intro lt
+          simp only [Fin.val_last] at lt
+          omega
+
+theorem written_iff : Written (ruleList Z name) s h ↔
+    Good Z name s ∧ ∀ l, Links (fun u => s (full l u)) fun i => h (l, i) := by
+  have on : ∀ {b : Bool}, b ≠ false ↔ b = true := by decide
+  have all : Written (ruleList Z name) s h ↔ ∀ j, Holds (rule Z name j) (join s h) :=
+    ⟨fun a j => a _ (List.mem_map.2 ⟨j, Listed.complete j, rfl⟩), fun a c hc => by
+      obtain ⟨j, _, rfl⟩ := List.mem_map.1 hc
+      exact a j⟩
+  have order : ∀ i : Fin k, Holds (rule Z name (.inl i)) (join s h) ↔
+      ∀ _ : 0 < i.val, s (.part i) = true → s (.part ⟨i.val - 1, by omega⟩) = true := by
+    intro i
+    show Holds (dite _ _ _) _ ↔ _
+    by_cases c : 0 < i.val
+    · rw [dif_pos c]
+      constructor
+      · rintro ⟨l, hl, e⟩ _ a
+        simp only [List.mem_cons, List.mem_nil_iff, or_false] at hl
+        rcases hl with rfl | rfl
+        · have e : s (.part i) = false := e
+          rw [a] at e; exact absurd e (by simp)
+        · exact e
+      · intro a
+        cases e : s (.part i) with
+        | false => exact ⟨_, List.mem_cons_self _ _, e⟩
+        | true => exact ⟨_, List.mem_cons_of_mem _ (List.mem_cons_self _ _), a c e⟩
+    · rw [dif_neg c]
+      refine ⟨fun _ c' => absurd c' c, fun _ => ?_⟩
+      cases e : s (.part i) with
+      | false => exact ⟨_, List.mem_cons_self _ _, e⟩
+      | true => exact ⟨_, List.mem_cons_of_mem _ (List.mem_cons_self _ _), e⟩
+  have idle : ∀ {l m : Fin (k + 1)}, At s m →
+      (Holds (rule Z name (.inr (.inr (.inr (.inl l))))) (join s h) ↔
+        (s (.idle l) = true → l ≠ m)) := by
+    intro l m hm
+    show Holds [_, _, _] _ ↔ _
+    rw [holds_if]
+    constructor
+    · intro a b e
+      subst e
+      by_cases c : l.val < k
+      · rw [dif_pos c] at a
+        have : s (.part ⟨l.val, c⟩) = true := a (on.2 b) (by
+          by_cases d : 0 < l.val
+          · rw [dif_pos d]; exact on.2 ((hm _).2 (by simp only; omega))
+          · rw [dif_neg d]; exact on.2 b)
+        exact absurd ((hm _).1 this) (Nat.lt_irrefl _)
+      · rw [dif_neg c] at a
+        have : s (.idle l) = false := a (on.2 b) (by
+          by_cases d : 0 < l.val
+          · rw [dif_pos d]; exact on.2 ((hm _).2 (by simp only; omega))
+          · rw [dif_neg d]; exact on.2 b)
+        rw [b] at this; exact absurd this (by simp)
+    · intro a b c
+      have b : s (.idle l) = true := on.1 b
+      have ne : l.val ≠ m.val := fun e => a b (Fin.ext e)
+      by_cases d : l.val < m.val
+      · rw [dif_pos (by omega : l.val < k)]
+        exact (hm _).2 d
+      · rw [dif_pos (by omega : 0 < l.val)] at c
+        have := (hm _).1 (on.1 c)
+        simp only at this
+        omega
+  rw [all]
+  constructor
+  · intro a
+    obtain ⟨m, hm⟩ := level_of (fun i => s (.part i)) fun i => (order i).1 (a (.inl i))
+    have links : ∀ l, Links (fun u => s (full l u)) fun i => h (l, i) := fun l =>
+      chain_links.1 fun i => a (.inr (.inr (.inr (.inr (l, i)))))
+    exact ⟨⟨⟨m, hm⟩, fun l u v => (ban_holds (s := join s h)).1 (a (.inr (.inl (l, u, v)))),
+      fun i u v => (ban_holds (s := join s h)).1 (a (.inr (.inr (.inl (i, u, v))))),
+      fun l b c => (idle hm).1 (a (.inr (.inr (.inr (.inl l))))) b (At.one c hm),
+      fun l => full_on.1 (links l).some⟩, links⟩
+  · intro ⟨good, links⟩ j
+    obtain ⟨m, hm⟩ := good.level
+    rcases j with i | ⟨l, u, v⟩ | ⟨i, u, v⟩ | l | ⟨l, i⟩
+    · refine (order i).2 fun c e => (hm _).2 ?_
+      have := (hm i).1 e
+      simp only
+      omega
+    · exact ban_holds.2 (good.tied l u v)
+    · exact ban_holds.2 (good.next i u v)
+    · exact (idle hm).2 fun b e => good.idle l b (e ▸ hm)
+    · exact (chain_links (R := fun u => (.inl (full l u) : Plate n k))
+        (M := fun i => .inr (l, i)) (s := join s h)).2 (links l) i
+
+open Classical in
+/-- The same position with other helpers is reached by moves of helpers alone. -/
+theorem helpers_joined (a : Written (ruleList Z name) s h) (b : Written (ruleList Z name) s g) :
+    Play (Written (ruleList Z name)) s h 0 s g := by
+  obtain ⟨good, _⟩ := written_iff.1 a
+  obtain ⟨_, bl⟩ := written_iff.1 b
+  -- One row at a time.
+  have one : ∀ (f : Help n k → Bool), (∀ l, Links (fun u => s (full l u)) fun i => f (l, i)) →
+      ∀ l, Play (Written (ruleList Z name)) s f 0 s fun x => if x.1 = l then g x else f x := by
+    intro f hf l
+    obtain ⟨j, r⟩ := links_joined (hf l) (bl l)
+    have fits : ∀ c, Links (fun u => s (full l u)) c →
+        Written (ruleList Z name) s fun x => if x.1 = l then c x.2 else f x := fun c hc =>
+      written_iff.2 ⟨good, fun m => by
+        by_cases e : m = l
+        · subst e; simp only [if_true]; exact hc
+        · simp only [if_neg e]; exact hf m⟩
+    have e1 : (fun x : Help n k => if x.1 = l then (fun i => f (l, i)) x.2 else f x) = f := by
+      funext ⟨m, i⟩
+      by_cases e : m = l
+      · subst e; simp
+      · simp [e]
+    have e2 : (fun x : Help n k => if x.1 = l then (fun i => g (l, i)) x.2 else f x) =
+        fun x => if x.1 = l then g x else f x := by
+      funext ⟨m, i⟩
+      by_cases e : m = l
+      · subst e; simp
+      · simp [e]
+    rw [← e2]
+    have go : ∀ {c d : Fin (n + 1) → Bool} {j : Nat}, Route (Links fun u => s (full l u)) c j d →
+        Play (Written (ruleList Z name)) s (fun x => if x.1 = l then c x.2 else f x) 0 s
+          fun x => if x.1 = l then d x.2 else f x := by
+      intro c d j r
+      induction r with
+      | stay ok => exact .stay (fits _ ok)
+      | move _ m ok ih =>
+        obtain ⟨i, hi, same⟩ := m
+        refine .hidden ih ⟨(l, i), by simpa using hi, fun (m, x) hx => ?_⟩ (fits _ ok)
+        by_cases e : m = l
+        · subst e
+          simp [same x fun e => hx (by rw [e])]
+        · simp [e]
+    have p := go r
+    rwa [e1] at p
+  have many : ∀ L : List (Fin (k + 1)), Play (Written (ruleList Z name)) s h 0 s
+      fun x => if x.1 ∈ L then g x else h x := by
+    intro L
+    induction L with
+    | nil => simpa using Play.stay a
+    | cons l L ih =>
+      have p := ih.trans (one _ (written_iff.1 ih.finish).2 l)
+      have e : (fun x : Help n k => if x.1 = l then g x else if x.1 ∈ L then g x else h x) =
+          fun x => if x.1 ∈ l :: L then g x else h x := by
+        funext x
+        by_cases c : x.1 = l
+        · rw [if_pos c, if_pos (by rw [c]; exact List.mem_cons_self _ _)]
+        · rw [if_neg c]
+          by_cases d : x.1 ∈ L
+          · rw [if_pos d, if_pos (List.mem_cons_of_mem _ d)]
+          · rw [if_neg d, if_neg fun e => (List.mem_cons.1 e).elim c d]
+      rw [e] at p
+      exact p
+  have p := many (fins (k + 1))
+  have e : (fun x : Help n k => if x.1 ∈ fins (k + 1) then g x else h x) = g :=
+    funext fun x => if_pos (fins_complete _ _)
+  rwa [e] at p
+
+/-- **The rules say the same as `Good`, and the hidden plates never get in the way.** -/
+theorem rules_same : SamePuzzle (Good (n := n) (k := k) Z name) (Written (ruleList Z name)) := by
+  have shared : ∀ {s t : Piece n k → Bool}, Good Z name s → Good Z name t → OneMove s t →
+      ∃ h, Written (ruleList Z name) s h ∧ Written (ruleList Z name) t h := by
+    intro s t a b ⟨i, _, same⟩
+    have pick : ∀ l, ∃ u, s (full l u) = true ∧ t (full l u) = true := fun l =>
+      row_shared (f := fun u => s (full l u)) (g := fun u => t (full l u))
+        (full_on.2 (a.some l)) (full_on.2 (b.some l)) fun u v hu hv => by
+          have eu : full l u = i := Classical.byContradiction fun ne => hu (same _ ne).symm
+          have ev : full l v = i := Classical.byContradiction fun ne => hv (same _ ne).symm
+          exact full_inj (eu.trans ev.symm)
+    refine ⟨fun x => toward (Classical.choose (pick x.1)) x.2, written_iff.2 ⟨a, fun l => ?_⟩,
+      written_iff.2 ⟨b, fun l => ?_⟩⟩
+    · exact links_toward (f := fun u => s (full l u)) (Classical.choose_spec (pick l)).1
+    · exact links_toward (f := fun u => t (full l u)) (Classical.choose_spec (pick l)).2
+  have fill : ∀ {s : Piece n k → Bool}, Good Z name s → ∃ h, Written (ruleList Z name) s h := by
+    intro s a
+    have pick := fun l => full_on.2 (a.some l)
+    exact ⟨fun x => toward (Classical.choose (pick x.1)) x.2, written_iff.2 ⟨a, fun l =>
+      links_toward (f := fun u => s (full l u)) (Classical.choose_spec (pick l))⟩⟩
+  have finish : ∀ {s t : Piece n k → Bool} {j : Nat}, Route (Good Z name) s j t →
+      Good Z name t := by
+    intro s t j r
+    cases r <;> assumption
+  refine ⟨fun s => ⟨fill, fun ⟨_, a⟩ => (written_iff.1 a).1⟩, ?_⟩
+  intro j s h t g a b
+  constructor
+  · intro p
+    clear b
+    induction p with
+    | stay a => exact .stay (written_iff.1 a).1
+    | hidden _ _ _ ih => exact ih
+    | visible _ m ok ih => exact .move ih m (written_iff.1 ok).1
+  · intro r
+    induction r generalizing g with
+    | stay _ => exact helpers_joined a b
+    | move r m ok ih =>
+      obtain ⟨f, fs, ft⟩ := shared (finish r) ok m
+      exact (Play.visible (ih f fs) m ft).trans (helpers_joined ft b)
+
+end rules
+
+/-! ### The box of solid blocks -/
+
+/-- The box of a puzzle with `k` single-use plates. -/
+noncomputable def onceBox (k : Nat) (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) :
+    Box (Piece n k) := box (ruleList Z name)
+
+noncomputable instance (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) :
+    Listed (onceBox k Z name).Part := inferInstanceAs (Listed (box (ruleList Z name)).Part)
+
+/-- The box as a mechanism. -/
+noncomputable def onceMech (k : Nat) (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) : Mech P :=
+  boxMech (onceBox k Z name) Piece.part (shows name)
+
+/-- Its single-use plates. -/
+noncomputable def onceKit (k : Nat) (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) :
+    Kit (onceMech k Z name) fun _ : Fin k => 1 := boxKit _ _ _
+
+theorem once_same (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) :
+    (onceBox k Z name).Same (Good Z name) :=
+  (rules_box (ruleList Z name) (rule_small Z name) rules_same).1
+
+/-- Plays of a box as a mechanism and as walks. -/
+theorem run_play {V : Type} {B : Box V} {once : Fin k → V} {read : (V → Bool) → P}
+    {a : B.Part → Place} (fa : B.Fits a) {j : Nat} {b : B.Part → Place}
+    (r : Run (Box.Slides B (Once once)) (fun a => read (B.look a)) a j b) :
+    ∃ fb : B.Fits b, (boxMech B once read).Play ⟨a, fa⟩ j ⟨b, fb⟩ := by
+  induction r with
+  | stay => exact ⟨fa, .stay⟩
+  | still _ h e ih =>
+    obtain ⟨_, p⟩ := ih
+    exact ⟨h.2.1, .still p ⟨h.2.2.1, h.2.2.2⟩ e⟩
+  | turn _ h e ih =>
+    obtain ⟨_, p⟩ := ih
+    exact ⟨h.2.1, .turn p ⟨h.2.2.1, h.2.2.2⟩ e⟩
+
+theorem play_run {V : Type} {B : Box V} {once : Fin k → V} {read : (V → Bool) → P}
+    {a b : (boxMech B once read).State} {j : Nat} (p : (boxMech B once read).Play a j b) :
+    Run (Box.Slides B (Once once)) (fun a => read (B.look a)) a.1 j b.1 := by
+  induction p with
+  | stay => exact .stay
+  | @still j b c _ h e ih => exact .still ih ⟨b.2, c.2, h.1, h.2⟩ e
+  | @turn j b c _ h e ih => exact .turn ih ⟨b.2, c.2, h.1, h.2⟩ e
+
+theorem once_is {Z : Motion.Puzzle P} {name : Fin (n + 3) → P} (onto : ∀ p, ∃ u, name u = p)
+    (w : Within Z k) : (onceMech k Z name).Is Z := by
+  have same := once_same (k := k) Z name
+  have refl : ∀ x : Piece n k → Bool, Once Piece.part x x := fun _ _ h => h
+  constructor
+  · intro p
+    obtain ⟨u, rfl⟩ := onto p
+    have good : Good Z name (calm (0 : Fin (k + 1)) u) := calm_good fun j m q t => w _ j m q t
+    obtain ⟨a, fits, shown⟩ := (same.positions _).1 good
+    refine ⟨⟨a, fits⟩, ?_⟩
+    show shows name ((onceBox k Z name).look a) = _
+    rw [look_of shown, calm_shows]
+  · intro a j q
+    have ga := (look_legal same a.2).2
+    constructor
+    · rintro ⟨b, p, rfl⟩
+      exact good_run ((slides_iff (read := shows name) same refl a.2 b.2).1 (play_run p))
+    · intro r
+      obtain ⟨t, gt, e, run⟩ := good_route onto ga r
+      obtain ⟨b, fb, shown⟩ := (same.positions t).1 gt
+      rw [← look_of shown] at run e
+      obtain ⟨fb, p⟩ := run_play a.2 ((slides_iff (read := shows name) same refl a.2 fb).2 run)
+      exact ⟨⟨b, fb⟩, p, e⟩
+
+theorem total_tick : ∀ {k : Nat} (f : Fin k → Bool) (l : Nat), l ≤ k →
+    (∀ i, f i = true ↔ i.val < l) → total (fun i => (f i).toNat) = l
+  | 0, _, l, le, _ => by show 0 = l; omega
+  | k + 1, f, l, le, h => by
+    show (f 0).toNat + total (fun i : Fin k => (f i.succ).toNat) = l
+    rw [total_tick (fun i : Fin k => f i.succ) (l - 1) (by omega) fun i => by
+      rw [h i.succ, Fin.val_succ]; omega]
+    cases e : f 0 with
+    | true =>
+      have := (h 0).1 e
+      have : 0 < l := this
+      show 1 + (l - 1) = l
+      omega
+    | false =>
+      have : ¬ 0 < l := fun c => by rw [(h 0).2 c] at e; exact absurd e (by simp)
+      show 0 + (l - 1) = l
+      omega
+
+/-- **The box wastes nothing.** A play with `m` one-way moves pushes in exactly `m` single-use
+plates. So this is the number of plates to pull out again for a reset. -/
+theorem once_price {Z : Motion.Puzzle P} {name : Fin (n + 3) → P}
+    {a b : (onceMech k Z name).State} {j m : Nat} (p : Shown Z (onceMech k Z name) a j m b) :
+    (onceKit k Z name).spent b = (onceKit k Z name).spent a + m := by
+  have same := once_same (k := k) Z name
+  have count : ∀ a : (onceMech k Z name).State,
+      (onceKit k Z name).spent a = inside ((onceBox k Z name).look a.1) := fun a => by
+    obtain ⟨l, hl⟩ := (look_legal same a.2).2.level
+    unfold inside
+    rw [hl.row]
+    exact total_tick (fun i => (onceBox k Z name).look a.1 (.part i)) l.val (by omega) hl
+  have step : ∀ {b c : (onceMech k Z name).State}, (onceMech k Z name).step b c →
+      ((onceKit k Z name).spent c = (onceKit k Z name).spent b ∧
+        Tied Z ((onceMech k Z name).look b) ((onceMech k Z name).look c)) ∨
+      ((onceKit k Z name).spent c = (onceKit k Z name).spent b + 1 ∧
+        Falls Z ((onceMech k Z name).look b) ((onceMech k Z name).look c)) := by
+    intro b c ⟨⟨q, move⟩, ok⟩
+    rw [count, count]
+    by_cases shown : ∃ v, (onceBox k Z name).shown v = q
+    · obtain ⟨v, rfl⟩ := shown
+      have r := route_one ((same.solutions 1 b.1 c.1 _ _ b.2 c.2 (look_legal same b.2).1
+        (look_legal same c.2).1).mp (.visible (.stay b.2) move c.2))
+      exact good_step (look_legal same b.2).2 r.2 r.1 ok
+    · left
+      have e := look_same move fun v hv => shown ⟨v, hv⟩
+      refine ⟨by rw [e], .inl ?_⟩
+      show shows name _ = shows name _
+      rw [e]
+  induction p with
+  | stay => rfl
+  | still _ h e ih =>
+    rcases step h with ⟨a, _⟩ | ⟨_, a⟩
+    · omega
+    · rw [e] at a; exact absurd a.1 (Z.changes _)
+  | both _ h _ w ih =>
+    rcases step h with ⟨a, _⟩ | ⟨_, a⟩
+    · omega
+    · exact absurd w a.2
+  | once _ h e w ih =>
+    rcases step h with ⟨_, a⟩ | ⟨a, _⟩
+    · exact absurd (a.resolve_left fun x => e x.symm).2 w
+    · omega
+
+theorem once_parts (Z : Motion.Puzzle P) (name : Fin (n + 3) → P) :
+    size (onceBox k Z name).Part + 1 =
+      (2 * k + 1) * ((n + 3) * (n + 3)) + 3 * ((k + 1) * (n + 3)) + k := by
+  have h := (rules_box (ruleList (k := k) Z name) (rule_small Z name) rules_same).2.2.2
+  have pieces : size (Piece n k) = k + ((k + 1) + (k + 1) * (n + 3)) := by
+    show ((fins k).map _ ++ ((fins (k + 1)).map _ ++ (Listed.all : List _).map _)).length = _
+    rw [List.length_append, List.length_append, List.length_map, List.length_map, List.length_map,
+      fins_length, fins_length]
+    have := size_prod (A := Fin (k + 1)) (B := Fin (n + 3))
+    rw [size_fin, size_fin] at this
+    rw [← this]
+    rfl
+  have rules : (ruleList (k := k) Z name).length = size (Name n k) := List.length_map _ _
+  have e : size (onceBox k Z name).Part =
+      size (Piece n k) + size (Help n k) + (ruleList (k := k) Z name).length := h
+  have names : size (Name n k) = k + ((k + 1) * ((n + 3) * (n + 3)) +
+      (k * ((n + 3) * (n + 3)) + ((k + 1) + (k + 1) * (n + 1 + 1)))) := by
+    unfold Name
+    rw [size_sum, size_sum, size_sum, size_sum, size_prod, size_prod, size_prod, size_prod]
+    simp only [size_fin]
+  have helps : size (Help n k) = (k + 1) * (n + 1) := by
+    unfold Help
+    rw [size_prod, size_fin, size_fin]
+  rw [e, pieces, rules, names, helps]
+  generalize (n + 3) * (n + 3) = q
+  have e1 : (k + 1) * (n + 3) = (k + 1) * n + 3 * (k + 1) := by rw [Nat.mul_add]; omega
+  have e2 : (k + 1) * (n + 1) = (k + 1) * n + (k + 1) := by rw [Nat.mul_add]; omega
+  have e3 : (k + 1) * (n + 1 + 1) = (k + 1) * n + 2 * (k + 1) := by
+    rw [Nat.add_assoc, Nat.mul_add]; omega
+  have e4 : (2 * k + 1) * q = 2 * (k * q) + q := by rw [Nat.add_mul, Nat.mul_assoc]; omega
+  have e5 : (k + 1) * q = k * q + q := Nat.succ_mul _ _
+  rw [e1, e2, e3, e4, e5]
+  omega
+
+/-- **The box.** Take a puzzle with at most `N = n + 3` positions in which no route has more than `k`
+one-way moves. A closed box of loose solid blocks with `k` single-use plates plays it. It has
+`(2k + 1) N^2 + 3 (k + 1) N + k - 1` parts, and it can be made. -/
+theorem single_use_box {Z : Motion.Puzzle P} {name : Fin (n + 3) → P}
+    (onto : ∀ p, ∃ u, name u = p) (w : Within Z k) :
+    (boxMech (onceBox k Z name) Piece.part (shows name)).Is Z ∧
+      (∃ lo hi, (onceBox k Z name).Made lo hi) ∧
+      size (onceBox k Z name).Part + 1 =
+        (2 * k + 1) * ((n + 3) * (n + 3)) + 3 * ((k + 1) * (n + 3)) + k :=
+  ⟨once_is onto w, ⟨_, _, (rules_box (ruleList Z name) (rule_small Z name) rules_same).2.2.1⟩,
+    once_parts Z name⟩
+
+/-- **Single-use parts of a box of solid blocks.** A finite puzzle is a box of sliding solid blocks
+with `k` single-use parts exactly when none of its routes has more than `k` one-way moves. In one
+direction the parts may have any shape and number, and the reading is free. In the other direction
+the box is made of plates and rods. -/
+theorem box_iff [Motion.Listed P] (p : P) (Z : Motion.Puzzle P) (k : Nat) :
+    (∃ (V : Type) (B : Box V) (_ : Listed B.Part) (lo hi : Place) (once : Fin k → V)
+      (read : (V → Bool) → P), B.Made lo hi ∧ (boxMech B once read).Is Z) ↔ Within Z k := by
+  constructor
+  · intro ⟨_, B, _, _, _, once, read, _, is⟩
+    have := (boxKit B once read).within is
+    rwa [total_one] at this
+  · intro w
+    let N := Motion.size P
+    have onto : ∀ q, ∃ u : Fin (N + 3), ((Motion.Listed.all : List P).get? u.val).getD p = q := by
+      intro q
+      obtain ⟨i, hi⟩ := List.mem_iff_get?.mp (Motion.Listed.complete q)
+      have lt : i < N := (List.get?_eq_some.mp hi).1
+      refine ⟨⟨i, by omega⟩, ?_⟩
+      show ((Motion.Listed.all : List P).get? i).getD p = q
+      rw [hi]
+      rfl
+    obtain ⟨is, ⟨lo, hi, made⟩, _⟩ := single_use_box onto w
+    exact ⟨_, _, inferInstance, lo, hi, _, _, made, is⟩
+
+end SingleUseBox
+
+#print axioms SingleUseBox.single_use_box
+#print axioms SingleUseBox.box_iff
+#print axioms SingleUseBox.once_price

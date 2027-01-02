@@ -1,0 +1,51 @@
+diff --git a/lab/engine/keybunch/test.js b/lab/engine/keybunch/test.js
+index 71a44e1..e4bd6fd 100644
+--- a/lab/engine/keybunch/test.js
++++ b/lab/engine/keybunch/test.js
+@@ -10,7 +10,9 @@
+ //   6. cases that must fail do fail
+ "use strict";
+ const assert=require("node:assert"),{load,rigOf}=require("../load.js");
+-const engine=seed=>level=>load(__dirname,{seed,level}).result;
++// test_site.js runs the same checks on the files of the website.
++const from=process.argv.includes("--site")?"keybunch":__dirname;
++const engine=seed=>level=>load(from,{seed,level}).result;
+ 
+ // ---- 1. Second solver. Places are strings, heights are Sets, and a key moves
+ // half a stop at a time. At a half stop the ring touches both stops. The third
+@@ -79,7 +81,7 @@ function leaning(q,{gap=.35,worn=.3,slack=.76,most=30,steel=false}={}) {
+ }
+ 
+ const copy=q=>JSON.parse(JSON.stringify(q)),{solve,recut,ready,sturdy,levels,bases,read}=KeyBunchOf();
+-function KeyBunchOf() { load(__dirname,{seed:42,level:0}); return globalThis.KeyBunch; }
++function KeyBunchOf() { load(from,{seed:42,level:0}); return globalThis.KeyBunch; }
+ let count=0; const rows=[];
+ const same=q=>{ const n=solve(q).slides; assert(Number.isFinite(n),"no way out"); assert.equal(second(q).slides,n,"two solvers"); count++; return n; };
+ bases.map(read).forEach(same);
+diff --git a/lab/flush-drawers/test_drawers_parts.js b/lab/flush-drawers/test_drawers_parts.js
+index 315d01f..442ad17 100644
+--- a/lab/flush-drawers/test_drawers_parts.js
++++ b/lab/flush-drawers/test_drawers_parts.js
+@@ -10,7 +10,8 @@ const test = require("node:test"), assert = require("node:assert");
+ const {straight, turn, resting} = require("../engine/sweep.js");
+ const D = require("./drawers-parts.js"), R = require("./rules.js"), {shift} = require("./dump.js");
+ const G = globalThis.PuzzleGeometry;
+-const kit = require("./sample-drawers.json"), kits = require("./kits-drawers.json"), {nx, ny, m} = kit;
++// drawers-parts.js still builds the form with three side bars, so it is tested with kits of that form.
++const kit = require("./sample-drawers.json"), kits = require("./kits-drawers-three.json"), {nx, ny, m} = kit;
+ 
+ const range = n => Array.from({length: n}, (_, i) => i);
+ 
+diff --git a/lab/snake-cube/site/pockets/install.js b/lab/snake-cube/site/pockets/install.js
+index 93f6b1a..4fced34 100644
+--- a/lab/snake-cube/site/pockets/install.js
++++ b/lab/snake-cube/site/pockets/install.js
+@@ -56,7 +56,7 @@ const edits=[
+   ["workshop.js","if (playingPockets) return;",after,/^    if \(tiltPlay\.render\(result,view\).*\) return;$/,
+     "    if (playingPockets) return;"],
+   // Never hide the Try it tab here, not even for a moment: it would lose focus.
+-  ["tilt-play.js",'family!=="pockets"',"extend",/data-val="try"\]'\)\.hidden=.*;$/,' && r.recipe.family!=="pockets"'],
++  ["tilt-play.js",'family!=="pockets"',"extend",/^ +!\(r\.recipe\.family==="dials" && r\.layout\.branched\).*;$/,' && r.recipe.family!=="pockets"'],
+   ["workshop.js",'family==="pockets"?l.side',before,/^      family==="quilt"\?l\.rows/,
+     '      family==="pockets"?l.side+" × "+l.side+" board · 6 pegs · "+engines.pockets.posts(l)+(engines.pockets.posts(l)===1?" post":" posts"):'],
+   ["workshop.js","engines.pockets.paint(r)",before,/^    if \(family==="tilt"\) \{$/,

@@ -1,0 +1,59 @@
+### points_that_hold |weak|
+- says: Three points on the edges hold any polygon without parallel edges (Theorem 2.5), and four hold every polygon (Corollary 2.2) and every flat shape that is not a disc (Theorem 3.4). Theorem 2.3 tests three given points exactly, and Theorem 2.7 finds them in O(n log n). In space six points hold every polyhedron (Theorem 4.1), and four are enough when any three outward face directions are independent (Theorem 4.3). In dimension d the number 2d always suffices and is sometimes needed (Theorem 4.2).
+- read: theorems, through a digest
+- gives: How few contacts stop a part from sliding and turning, flat or solid. Cheong, van der Stappen, Goldberg, Overmars and Rimon hold a chain of n hinged polygons with n+2 or n+3 points, apart from one open case. Rimon and Burdick (IEEE Transactions on Robotics and Automation, 1998) give a second-order test for solids. Both were read as abstracts.
+- use: Stops for plates, rods and blocks that could tilt. A block needs at most six.
+### turned_packing |confirmed|
+- says: Packing convex polygons with at most seven corners into a square is as hard as solving polynomial inequalities over the reals once the pieces may turn. If they may only slide, this hardness is known when the pieces or the container have curved sides.
+### many_hands |weak|
+- says: Convex parts, and even star-shaped ones, always come apart when every part has its own hand and all slide at once. Among at most five convex parts one can always slide out alone. In the plane one convex part can always be slid out, and there is a flat assembly of other shapes that needs five hands when parts only slide (Figure 8).
+- limits: Open there: fewer than 30 convex parts that resist two hands with all rigid motions, how many hands n parts can need, and a practical search with three hands. The six parts of `two_hands_fail` come apart with two hands once turning is allowed.
+### transverse_knots |confirmed|
+- says: In dimension at least four, transverse knots and regular horizontal knots are classified by smooth and formal data (Theorems 1.4 and 1.8). In dimension three this fails for contact structures. Loops and immersed curves follow formal data in every dimension (Theorems 1.6 and 1.7).
+### three_manifold_framings |confirmed|
+- says: Every smooth closed orientable 3-manifold has three independent tangent fields (Stiefel's theorem, proved again there from a Heegaard splitting).
+- read: theorem
+### immersion_dimension |strong|
+- says: Every closed d-manifold with d at least two immerses in Euclidean space of dimension 2d minus the number of ones in the binary form of d. Among all such manifolds no smaller number works.
+- limits: The circle is the exception, since it does not immerse in a line. For orientable manifolds the number is also best when d leaves rest 1 after division by 4 (Davis and Wilson, Theorem 1.1).
+### universal_sequences |weak|
+- says: One fixed infinite list of words in a and b takes any prescribed list of permutations of an infinite set as its values for suitable a and b (Galvin). Written out, one such list is a^-1 (a^n b a^-n) b^-1 (a^n b^-1 a^-n) b a. The list a b a^(n+1) b^2 does the same for all maps of an infinite set to itself and uses no inverses (Banach). Which lists work does not depend on the size of the infinite set for permutations and partial bijections (Corollaries 2.3 and 2.4).
+- read: introduction and section 2 of the second. The first is secondary.
+- gives: The infinite-set form of `power_tape`, also for moves that merge places. Finite hosts with a slot count, periodic tables, one power formula and restored slots are ours.
+### toleranced_assembly |weak|
+- cite: Latombe, Wilson, Cazals, Assembly sequencing with toleranced parts, Computer-Aided Design 29 (1997), https://members.loria.fr/HEverett/McGill-ISA/Bellairs-2009/background/assembly-latombe-wilson-cazals.pdf
+- says: For planar polygons whose edges keep their angles and only shift, it is decided in polynomial time whether one order of straight removals, with two groups parted in one direction at each step, works for every part within tolerance. With three or more parts the largest parts need not be the worst case. The extension to solids is described but was not built.
+- read: body, through a digest. Theorems have no numbers.
+- limits: Edges keep perfect angles, which the authors call the main limit. The places of the parts relative to each other are given by exact relations that form a tree.
+### two_handed_assembly |weak|
+- says: Deciding whether some group of parts can be removed from a planar polygon assembly is NP-complete (Theorem 1), also when parts only slide and when each part has few corners. It is polynomial for a single translation, in the plane and for solids, and for infinitesimal motions, there even when both halves must hold together.
+- limits: Asking for both halves to hold together under one translation was open there and is hard by `connected_partition`.
+### connected_partition |weak|
+- says: Splitting an assembly by one translation in a given direction with both halves connected is NP-complete even for unit grid squares (Theorems 8 and 14). For a moving group of at most k parts it takes O(2^k n^2) after preprocessing (Theorem 15). If the squares form one connected shape and from each square a path that never steps left leads to a rightmost square, one vertical shift always splits it into two connected halves, found in linear time (Theorem 24).
+- read: theorems
+- gives: Hardness remains on the unit grid once each half must hold together, but not for shapes without hooks as in Theorem 24.
+### two_hands_fail |weak|
+- says: Six equal sticks, which are tetrahedra, that two hands cannot separate by translation (Theorem 4), and thirty convex sticks that two hands cannot separate by any rigid motion (Theorem 13). Twelve tetrahedra can sit so that none can start to move alone (Theorem 12). Among at most five convex parts one can always slide out alone (Theorem 7).
+- read: theorems, through a digest
+- gives: Convex parts can still lock. One hand for each part always suffices, and how far fewer hands can do is open.
+### small_polyomino_interlock |confirmed|
+- says: Polyominoes of at most five squares on a grid never interlock and come apart by shifts in one direction, hexominoes can interlock, and deciding it is PSPACE-hard with pieces of at most six squares (Theorems 1 to 3).
+- read: theorems
+### ziggu_moves |wrong|
+- says: The n-digit puzzle has a shortest solution of 6*2^n-3n-5 states (Theorem 4.3) and a longest without repeats of (3^(n+1)-1)/2 states (Theorem 4.4). The moves are one fewer. Both are unique, and the longest passes every state.
+- read: theorems. The preprint prints the second formula in the abstract and in Table 7, not in the theorem.
+### learned_interlocking |confirmed|
+- says: A learned search cuts a voxel shape into interlocking pieces while an exact checker confirms each step. It reports 25 pieces in a 6 by 6 by 6 cube, fails for 9 pieces in a 4 by 4 by 4 cube and promises no solution in general.
+### tight_assembly_planner |confirmed|
+- says: A sampling planner that stays near poses where parts touch. If some path exists with a fixed clearance around it, where the planner may allow a small overlap, the chance to miss it falls exponentially with the number of samples (Theorem 4.3). It solves the Elk disentanglement puzzle.
+- read: theorem and abstract
+- limits: The overlap that is allowed has to be chosen, so a path found with it still needs an exact check.
+### interlocking_foundations |strong|
+- says: If the linearized contact inequalities allow only the zero motion for every finite set of free blocks, no motion with a nonzero first derivative at the start exists with the frame fixed (Definition 2.3 and Proposition 3.10). Contacts are faces cut into triangles.
+- read: definition and proposition
+- gives: Parts in exact contact only. A printed gap needs its own argument. Motions that start with zero speed are not treated there. The isolation argument in the note on motion covers them.
+- where: research/puzzles/cage_tolerance.md; research/background/motion.md
+### chained_gate_error |weak|
+- says: In simulation, chains of two and three mechanical gates that are driven all at once give errors of 4.6% and 12.9%, and stiffness falls with length. Driven one after another, four gates in a chain made no error in 60,000 runs at up to three times room temperature. A chain of n gates then needs n+1 separate drives.
+- read: sections on chaining and phased driving
+- use: Put a detent at every stage of a relay, or move the stages one after another, so that play does not add up.

@@ -1,0 +1,241 @@
+
+/-! ### Commands that never join two states -/
+
+def OneToOne (G : Game Q O M C) : Prop :=
+  ∀ c q q' p, G.read q = G.read q' → G.step c q p → G.step c q' p → q = q'
+
+/-- `Leads G a b`: requests can take the reading from `a` to `b`. -/
+inductive Leads (G : Game Q O M C) : O → O → Prop
+  | here (o) : Leads G o o
+  | go {a b c m} : G.asks a m → G.allow a m b → Leads G b c → Leads G a c
+
+section Later
+
+variable {G : Game Q O M C} {σ : Strategy O M C} {B : Q → Prop} {o₀ : O}
+
+theorem know_reading (inB : ∀ q, B q → G.read q = o₀) {q₀ q p : Q} {past : Past O M C} (b : B q₀)
+    (v : Play G σ q₀ past q) (k : Know G B past p) : G.read p = G.read q := by
+  obtain ⟨q₁, b₁, v₁⟩ := (know_exact inB ⟨q₀, q, b, v⟩ p).1 k
+  rw [← v₁.now_eq, ← v.now_eq, inB _ b, inB _ b₁]
+
+/-- The command of a winning strategy is safe for every state that is still possible. -/
+theorem know_safe (inB : ∀ q, B q → G.read q = o₀) (w : Wins G σ B) {q₀ q p : Q}
+    {past : Past O M C} (b : B q₀) (v : Play G σ q₀ past q) {m : M} (a : G.asks (G.read q) m)
+    (k : Know G B past p) : Safe G m (σ (G.read q₀) past m) p := by
+  obtain ⟨q₁, b₁, v₁⟩ := (know_exact inB ⟨q₀, q, b, v⟩ p).1 k
+  have := w q₁ b₁ past p v₁ m (by rw [know_reading inB b v k]; exact a)
+  rw [show G.read q₁ = G.read q₀ from (inB _ b₁).trans (inB _ b).symm] at this
+  exact this
+
+/-- In winning play the set of possible states is always a winning set. -/
+theorem know_good (inB : ∀ q, B q → G.read q = o₀) (w : Wins G σ B) {q₀ q : Q}
+    {past : Past O M C} (b : B q₀) (v : Play G σ q₀ past q) : Good G (Know G B past) := by
+  refine ⟨fun K => ∃ q₀ past q, B q₀ ∧ Play G σ q₀ past q ∧ K = Know G B past, ?_,
+    q₀, past, q, b, v, rfl⟩
+  rintro _ ⟨q₀, past, q, b, v, rfl⟩
+  refine ⟨⟨q, know_of_play b v⟩, G.read q, fun p k => know_reading inB b v k, fun m a =>
+    ⟨σ (G.read q₀) past m, fun p k => know_safe inB w b v a k, ?_⟩⟩
+  rintro o ⟨p, q', k, s, rfl⟩
+  obtain ⟨q₁, b₁, v₁⟩ := (know_exact inB ⟨q₀, q, b, v⟩ q').1 k
+  have e : G.read q₁ = G.read q₀ := (inB _ b₁).trans (inB _ b).symm
+  rw [← e] at s ⊢
+  exact ⟨q₁, _, p, b₁, v₁.move (by rw [know_reading inB b v k]; exact a) s, rfl⟩
+
+end Later
+
+section Counting
+
+variable {G : Game Q O M C} {σ : Strategy O M C} {B : Q → Prop} {o₀ : O}
+  {all : List Q} (once : all.Nodup) (every : ∀ q, q ∈ all)
+
+theorem after_all (fixed : Fixed G) {a b : O} {m : M} {c : C} (inB : ∀ q, B q → G.read q = a)
+    (t : G.allow a m b) (s : ∀ q, B q → Safe G m c q) {q p : Q} (k : B q) (st : G.step c q p) :
+    G.read p = b :=
+  fixed _ _ _ _ (inB q k ▸ (s q k).2 p st) t
+
+theorem into_after (fixed : Fixed G) (inj : OneToOne G) {a b : O} {m : M} {c : C}
+    (inB : ∀ q, B q → G.read q = a) (t : G.allow a m b) (s : ∀ q, B q → Safe G m c q) :
+    Into (G.step c) B (After G c B b) :=
+  ⟨fun q k => by
+    obtain ⟨p, st⟩ := (s q k).1
+    exact ⟨p, st, q, k, st, after_all fixed inB t s k st⟩,
+   fun q q' p k k' st st' => inj c q q' p ((inB q k).trans (inB q' k').symm) st st'⟩
+
+include once every
+
+/-- A winning set can be carried to every reading that the keeper can ask for, and it never gets
+smaller on the way. -/
+theorem good_carried (fixed : Fixed G) (inj : OneToOne G) {a b : O} (l : Leads G a b) :
+    ∀ {B : Q → Prop}, Good G B → (∀ q, B q → G.read q = a) →
+      ∃ B', Good G B' ∧ (∀ q, B' q → G.read q = b) ∧ size all B ≤ size all B' := by
+  induction l with
+  | here o => exact fun {B} g inB => ⟨B, g, inB, Nat.le_refl _⟩
+  | @go a b c m as t _ ih =>
+    intro B g inB
+    obtain ⟨⟨q, k⟩, o, one, f⟩ := good_closed _ g
+    obtain rfl : o = a := (one q k).symm.trans (inB q k)
+    obtain ⟨d, s, w⟩ := f m as
+    have i := into_after fixed inj inB t s
+    obtain ⟨p, st, k'⟩ := i.some q k
+    obtain ⟨B', g', in', le⟩ := ih (w b ⟨p, k'⟩) fun p k => k.choose_spec.2.2
+    exact ⟨B', g', in', Nat.le_trans (size_le once every i) le⟩
+
+theorem star_carried (fixed : Fixed G) (inj : OneToOne G) (star : Star G)
+    {a b : O} (l : Leads G a b) : size all (Fiber G a) ≤ size all (Fiber G b) := by
+  induction l with
+  | here o => exact Nat.le_refl _
+  | @go a b c m as t _ ih =>
+    obtain ⟨d, s⟩ := star a m as
+    have i := into_after (B := Fiber G a) fixed inj (fun _ h => h) t s
+    exact Nat.le_trans (Nat.le_trans (size_le once every i)
+      (size_mono once every fun p k => k.choose_spec.2.2)) ih
+
+theorem equal_fibers (fixed : Fixed G) (inj : OneToOne G) (joined : ∀ a b, Leads G a b)
+    (star : Star G) (a b : O) : size all (Fiber G a) = size all (Fiber G b) :=
+  Nat.le_antisymm (star_carried once every fixed inj star (joined a b))
+    (star_carried once every fixed inj star (joined b a))
+
+/-- A command that is safe on a whole fiber maps it onto the whole next fiber. -/
+theorem onto_fiber (fixed : Fixed G) (inj : OneToOne G) {a b : O} {m : M} {c : C}
+    (le : size all (Fiber G b) ≤ size all (Fiber G a)) (t : G.allow a m b)
+    (s : ∀ q, G.read q = a → Safe G m c q) :
+    ∀ p, After G c (Fiber G a) b p ↔ G.read p = b := by
+  have i := into_after (B := Fiber G a) fixed inj (fun _ h => h) t s
+  intro p
+  refine ⟨fun k => k.choose_spec.2.2, fun r => ?_⟩
+  exact size_all once every (A := After G c (Fiber G a) b) (B := Fiber G b)
+    (fun p k => k.choose_spec.2.2) (Nat.le_trans le (size_le once every i)) p r
+
+/-- With a winning strategy from the home reading, no reading has fewer hidden states. -/
+theorem home_smallest (fixed : Fixed G) (inj : OneToOne G) {h : O} (n : ∃ q, G.read q = h)
+    (w : ∃ σ, Wins G σ (Fiber G h)) {o : O} (l : Leads G h o) :
+    size all (Fiber G h) ≤ size all (Fiber G o) := by
+  have g := (solve (o₀ := h) n fun _ r => r).1 w
+  obtain ⟨B', _, in', le⟩ := good_carried once every fixed inj l g fun _ r => r
+  exact Nat.le_trans le (size_mono once every in')
+
+theorem home_star (fixed : Fixed G) (inj : OneToOne G) {h : O} (n : ∃ q, G.read q = h)
+    (reach : ∀ o, Leads G h o) (equal : ∀ o, size all (Fiber G o) ≤ size all (Fiber G h)) :
+    (∃ σ, Wins G σ (Fiber G h)) ↔ Star G := by
+  constructor
+  · intro w o m a
+    have g := (solve (o₀ := h) n fun _ r => r).1 w
+    obtain ⟨B', g', in', le⟩ := good_carried once every fixed inj (reach o) g fun _ r => r
+    have whole := size_all once every (A := B') (B := Fiber G o) in' (Nat.le_trans (equal o) le)
+    obtain ⟨⟨q, k⟩, o', one, f⟩ := good_closed _ g'
+    obtain rfl : o' = o := (one q k).symm.trans (in' q k)
+    obtain ⟨c, s, _⟩ := f m a
+    exact ⟨c, fun q r => s q (whole q r)⟩
+  · intro s
+    obtain ⟨rule, w⟩ := star_rule s
+    exact ⟨_, w.mono fun _ _ => trivial⟩
+
+theorem know_size (fixed : Fixed G) (inj : OneToOne G) (inB : ∀ q, B q → G.read q = o₀)
+    (w : Wins G σ B) {q₀ q : Q} {past : Past O M C} (b : B q₀) (v : Play G σ q₀ past q) :
+    (∀ p, Know G B past p → G.read p = G.read q) ∧ size all B ≤ size all (Know G B past) := by
+  refine ⟨fun p k => know_reading inB b v k, ?_⟩
+  induction v with
+  | start => exact Nat.le_refl _
+  | @move past q m p v a s ih =>
+    exact Nat.le_trans ih (size_le once every (into_after fixed inj
+      (fun q' k => know_reading inB b v k) ((w q₀ b past q v m a).2 p s)
+      fun q' k => know_safe inB w b v a k))
+
+/-- Winning play from a whole fiber always leaves a whole fiber possible. -/
+theorem stays_whole (fixed : Fixed G) (inj : OneToOne G) {h : O}
+    (equal : ∀ o, size all (Fiber G o) ≤ size all (Fiber G h))
+    (w : Wins G σ (Fiber G h)) {q₀ q : Q} {past : Past O M C} (b : G.read q₀ = h)
+    (v : Play G σ q₀ past q) :
+    ∀ p, Know G (Fiber G h) past p ↔ G.read p = G.read q := by
+  obtain ⟨one, le⟩ := know_size once every fixed inj (fun _ r => r) w b v
+  exact fun p => ⟨one p, size_all once every (B := Fiber G (G.read q)) one
+    (Nat.le_trans (equal _) le) p⟩
+
+/-! ### Silent commands and the way home -/
+
+omit once every in
+/-- The states after command `c`. -/
+def Push (G : Game Q O M C) (c : C) (B : Q → Prop) : Q → Prop := fun p => ∃ q, B q ∧ G.step c q p
+
+def Pushes (G : Game Q O M C) : List C → (Q → Prop) → Q → Prop
+  | [], B => B
+  | c :: w, B => Pushes G w (Push G c B)
+
+/-- Every command of the word works from all possible states and keeps the reading `o`. -/
+def Quiet (G : Game Q O M C) (o : O) : List C → (Q → Prop) → Prop
+  | [], _ => True
+  | c :: w, B => (∀ q, B q → (∃ p, G.step c q p) ∧ ∀ p, G.step c q p → G.read p = o) ∧
+      Quiet G o w (Push G c B)
+
+/-- Silent commands cannot help a player who knows only the reading. -/
+theorem silent_useless (inj : OneToOne G) {o : O} (w : List C) (quiet : Quiet G o w (Fiber G o)) :
+    Pushes G w (Fiber G o) = Fiber G o := by
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    obtain ⟨one, rest⟩ := quiet
+    have e : Push G c (Fiber G o) = Fiber G o := by
+      funext p
+      refine propext ⟨fun ⟨q, k, s⟩ => (one q k).2 p s, fun r => ?_⟩
+      have i : Into (G.step c) (Fiber G o) (Fiber G o) :=
+        ⟨fun q k => (one q k).1.imp fun p s => ⟨s, (one q k).2 p s⟩,
+         fun q q' p k k' s s' => inj c q q' p (Eq.trans k (Eq.symm k')) s s'⟩
+      exact size_onto once every i (Nat.le_refl _) p r
+    show Pushes G w (Push G c (Fiber G o)) = _
+    rw [e] at rest ⊢
+    exact ih rest
+
+/-- The states with reading `o` at the start of the way home, where `ws` lists the commands and the
+readings before them, and `H` is the set at the end. -/
+def Back (G : Game Q O M C) (H : Q → Prop) : List (C × O) → Q → Prop
+  | [] => H
+  | (c, o) :: ws => fun q => G.read q = o ∧ ∃ p, G.step c q p ∧ Back G H ws p
+
+omit once every in
+/-- A route of requests. The list `r` holds the readings before the requests. -/
+inductive Route (G : Game Q O M C) : O → List O → O → Prop
+  | here (o) : Route G o [] o
+  | go {a b c m r} : G.asks a m → G.allow a m b → Route G b r c → Route G a (a :: r) c
+
+theorem back_size (inj : OneToOne G) (H : Q → Prop) :
+    ∀ ws : List (C × O), size all (Back G H ws) ≤ size all H
+  | [] => Nat.le_refl _
+  | (c, o) :: ws =>
+    Nat.le_trans (size_le once every (r := G.step c) (A := Back G H ((c, o) :: ws))
+      ⟨fun _ k => k.2, fun q q' p k k' => inj c q q' p (k.1.trans k'.1.symm)⟩)
+      (back_size inj H ws)
+
+theorem way_home (fixed : Fixed G) (inj : OneToOne G) {a h : O} {r : List O} (l : Route G a r h) :
+    ∀ {K : Q → Prop}, Good G K → (∀ q, K q → G.read q = a) →
+      size all (Fiber G h) ≤ size all K →
+      ∃ ws : List (C × O), ws.map (·.2) = r ∧ ∀ q, K q ↔ Back G (Fiber G h) ws q := by
+  induction l with
+  | here o =>
+    intro K _ inK le
+    exact ⟨[], rfl, fun q => ⟨inK q, size_all once every (B := Fiber G o) inK le q⟩⟩
+  | @go a b h m r as t _ ih =>
+    intro K g inK le
+    obtain ⟨⟨q, k⟩, o, one, f⟩ := good_closed _ g
+    obtain rfl : o = a := (one q k).symm.trans (inK q k)
+    obtain ⟨c, s, w⟩ := f m as
+    have i := into_after fixed inj inK t s
+    obtain ⟨p, st, k'⟩ := i.some q k
+    obtain ⟨ws, e, same⟩ := ih (w b ⟨p, k'⟩) (fun p k => k.choose_spec.2.2)
+      (Nat.le_trans le (size_le once every i))
+    have sub : ∀ q, K q → Back G (Fiber G h) ((c, o) :: ws) q := fun q k => by
+      obtain ⟨p, st, k'⟩ := i.some q k
+      exact ⟨inK q k, p, st, (same p).1 k'⟩
+    refine ⟨(c, o) :: ws, by simp [e], fun q => ⟨sub q, ?_⟩⟩
+    exact size_all once every sub (Nat.le_trans (back_size once every inj _ _) le) q
+
+/-- In winning play the possible states are determined by one command for each step of a route
+home. So at most `|C| ^ k` sets have to be compared at a reading that is `k` requests from home. -/
+theorem few_sets (fixed : Fixed G) (inj : OneToOne G) {h : O} (w : Wins G σ (Fiber G h))
+    {q₀ q : Q} {past : Past O M C} (b : G.read q₀ = h) (v : Play G σ q₀ past q) {r : List O}
+    (l : Route G (G.read q) r h) :
+    ∃ ws : List (C × O), ws.map (·.2) = r ∧
+      ∀ p, Know G (Fiber G h) past p ↔ Back G (Fiber G h) ws p := by
+  obtain ⟨one, le⟩ := know_size once every fixed inj (fun _ r => r) w b v
+  exact way_home once every fixed inj l (know_good (fun _ r => r) w b v) one le
+
+end Counting

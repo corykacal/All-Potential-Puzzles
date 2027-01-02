@@ -1,0 +1,891 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+import Motion
+namespace Flexagon
+
+open Motion
+
+/-! ### Stacks, rings and flexes -/
+
+/-- A stack of paper triangles between two neighboring spokes of the ring. A sheet has a color on
+its upper and on its lower side. A bigger stack consists of two stacks that lie on each other and
+hang together at the rim. -/
+inductive Pat where
+  | sheet (up down : Nat)
+  | pile (top bottom : Pat)
+
+/-- The stack turned over. -/
+def Pat.turn : Pat → Pat
+  | .sheet u d => .sheet d u
+  | .pile t b => .pile b.turn t.turn
+
+/-- The color that is seen from above. -/
+def Pat.up : Pat → Nat
+  | .sheet u _ => u
+  | .pile t _ => t.up
+
+/-- The color that is seen from below. -/
+def Pat.down : Pat → Nat
+  | .sheet _ d => d
+  | .pile _ b => b.down
+
+/-- The number of sheets. -/
+def Pat.sheets : Pat → Nat
+  | .sheet _ _ => 1
+  | .pile t b => t.sheets + b.sheets
+
+/-- The colors between the layers, from top to bottom. -/
+def Pat.inner : Pat → List Nat
+  | .sheet _ _ => []
+  | .pile t b => t.inner ++ t.down :: b.inner
+
+/-- Layers that touch have the same color there. -/
+def Pat.Painted : Pat → Prop
+  | .sheet _ _ => True
+  | .pile t b => t.down = b.up ∧ t.Painted ∧ b.Painted
+
+/-- A hexaflexagon lying flat. Going around there are six stacks, `one two one two one two`. -/
+structure Ring where
+  one : Pat
+  two : Pat
+
+/-- What a hand can do. `around` turns the ring by one sixth of a full turn. `down` is the pinch
+flex. Three spokes are folded down such that each stack `two` comes to lie under its neighbor
+`one`. The ring opens in the middle, inside the stacks `one`. `up` is the same flex with the spokes
+folded up. -/
+inductive Step : Ring → Ring → Prop
+  | around (p q) : Step ⟨p, q⟩ ⟨q, p⟩
+  | down (t b q) : Step ⟨.pile t b, q⟩ ⟨t.turn, .pile b q.turn⟩
+  | up (p t b) : Step ⟨p, .pile t b⟩ ⟨.pile p.turn t, b.turn⟩
+
+/-- The color on the upper face of the ring and the color on its lower face. -/
+def Ring.seen (r : Ring) : Nat × Nat := (r.one.up, r.one.down)
+
+/-- The number of sheets in each third of the ring. This is the number of faces. -/
+def Ring.faces (r : Ring) : Nat := r.one.sheets + r.two.sheets
+
+/-- Each face of the ring has one color, and different faces have different colors. -/
+structure Ring.Painted (r : Ring) : Prop where
+  one : r.one.Painted
+  two : r.two.Painted
+  up : r.two.up = r.one.up
+  down : r.two.down = r.one.down
+  different : (r.one.up :: r.one.down :: (r.one.inner ++ r.two.inner)).Nodup
+
+/-- What can be reached by hand. -/
+inductive Reach (r : Ring) : Ring → Prop
+  | stay : Reach r r
+  | step {s t} : Reach r s → Step s t → Reach r t
+
+/-- The ring as a mechanism. `name` says how the seen pair of faces is read. -/
+def Ring.mech {P : Type} (r : Ring) (name : Nat × Nat → P) : Mech P where
+  State := {s : Ring // Reach r s}
+  step s t := Step s.1 t.1
+  look s := name s.1.seen
+
+/-! ### The strip -/
+
+/-- The sheets in the order in which they hang together in the strip of paper, each with its two
+colors. The layers of a stack alternate between the two directions. -/
+def Pat.strip : Bool → Pat → List (Nat × Nat)
+  | true, .sheet u d => [(u, d)]
+  | false, .sheet u d => [(d, u)]
+  | true, .pile t b => t.strip false ++ b.strip false
+  | false, .pile t b => b.strip true ++ t.strip true
+
+/-- One third of the strip. The whole ring is this piece three times, closed to a loop. -/
+def Ring.strip (r : Ring) : List (Nat × Nat) := r.one.strip true ++ r.two.strip true
+
+section turning
+
+theorem turn_turn : ∀ p : Pat, p.turn.turn = p
+  | .sheet _ _ => rfl
+  | .pile t b => by simp only [Pat.turn, turn_turn t, turn_turn b]
+
+theorem up_turn : ∀ p : Pat, p.turn.up = p.down
+  | .sheet _ _ => rfl
+  | .pile _ b => up_turn b
+
+theorem down_turn : ∀ p : Pat, p.turn.down = p.up
+  | .sheet _ _ => rfl
+  | .pile t _ => down_turn t
+
+theorem sheets_turn : ∀ p : Pat, p.turn.sheets = p.sheets
+  | .sheet _ _ => rfl
+  | .pile t b => by simp only [Pat.turn, Pat.sheets, sheets_turn t, sheets_turn b, Nat.add_comm]
+
+theorem sheets_pos : ∀ p : Pat, 0 < p.sheets
+  | .sheet _ _ => Nat.one_pos
+  | .pile t b => Nat.add_pos_left (sheets_pos t) _
+
+theorem painted_turn : ∀ p : Pat, p.Painted → p.turn.Painted
+  | .sheet _ _, _ => trivial
+  | .pile t b, ⟨e, x, y⟩ =>
+    ⟨by rw [down_turn, up_turn, e], painted_turn b y, painted_turn t x⟩
+
+theorem inner_turn : ∀ p : Pat, p.Painted → p.turn.inner.Perm p.inner
+  | .sheet _ _, _ => .nil
+  | .pile t b, ⟨e, x, y⟩ => by
+    simp only [Pat.turn, Pat.inner, down_turn, ← e]
+    refine (List.Perm.append (inner_turn b y) ((inner_turn t x).cons _)).trans ?_
+    refine List.perm_middle.trans ?_
+    exact ((List.perm_append_comm).cons _).trans List.perm_middle.symm
+
+theorem strip_turn : ∀ (p : Pat) (s : Bool), p.turn.strip (!s) = p.strip s
+  | .sheet _ _, true => rfl
+  | .sheet _ _, false => rfl
+  | .pile t b, true => by
+    have := strip_turn t false; have := strip_turn b false
+    simp_all [Pat.turn, Pat.strip]
+  | .pile t b, false => by
+    have := strip_turn t true; have := strip_turn b true
+    simp_all [Pat.turn, Pat.strip]
+
+end turning
+
+/-- **No flex cuts the strip.** The sheets keep their order along the strip and their colors. The
+loop may be read from another sheet on. -/
+theorem strip_kept {r s : Ring} (h : Step r s) :
+    ∃ x y, r.strip = x ++ y ∧ s.strip = y ++ x := by
+  cases h with
+  | around p q => exact ⟨_, _, rfl, rfl⟩
+  | down t b q =>
+    refine ⟨[], _, (List.nil_append _).symm, ?_⟩
+    have a := strip_turn t false
+    have c := strip_turn q true
+    simp only [Bool.not_false, Bool.not_true] at a c
+    simp only [Ring.strip, Pat.strip, a, c, List.append_assoc, List.append_nil]
+  | up p t b =>
+    refine ⟨[], _, (List.nil_append _).symm, ?_⟩
+    have a := strip_turn b false
+    have c := strip_turn p true
+    simp only [Bool.not_false, Bool.not_true] at a c
+    simp only [Ring.strip, Pat.strip, a, c, List.append_assoc, List.append_nil]
+
+/-- **Every flex can be taken back.** -/
+theorem step_back {r s : Ring} (h : Step r s) : Step s r := by
+  cases h with
+  | around p q => exact .around q p
+  | down t b q => simpa only [turn_turn] using Step.up t.turn b q.turn
+  | up p t b => simpa only [turn_turn] using Step.down p.turn t b.turn
+
+theorem reach_trans {r s t : Ring} (h : Reach r s) (k : Reach s t) : Reach r t := by
+  induction k with
+  | stay => exact h
+  | step _ m ih => exact .step ih m
+
+theorem reach_back {r s : Ring} (h : Reach r s) : Reach s r := by
+  induction h with
+  | stay => exact .stay
+  | step _ m ih => exact reach_trans (.step .stay (step_back m)) ih
+
+/-- No flex changes the number of faces. -/
+theorem faces_kept {r s : Ring} (h : Step r s) : s.faces = r.faces := by
+  cases h <;> simp only [Ring.faces, Pat.sheets, sheets_turn] <;> omega
+
+theorem painted_kept {r s : Ring} (h : Step r s) (good : r.Painted) : s.Painted := by
+  cases h with
+  | around p q =>
+    obtain ⟨a, b, c, d, e⟩ := good
+    refine ⟨b, a, c.symm, d.symm, ?_⟩
+    simp only at c d ⊢
+    rw [c, d]
+    exact (((List.perm_append_comm).cons _).cons _).nodup_iff.1 e
+  | down t b q =>
+    obtain ⟨⟨m, a, a'⟩, b', c, d, e⟩ := good
+    simp only [Pat.up, Pat.down, Pat.inner] at c d e m
+    refine ⟨painted_turn t a, ⟨?_, a', painted_turn q b'⟩, ?_, ?_, ?_⟩
+    · rw [up_turn, d]
+    · simp only [Pat.up, up_turn, m]
+    · simp only [Pat.down, down_turn, c]
+    · refine (List.Perm.nodup_iff (List.perm_iff_count.2 fun x => ?_)).1 e
+      have h1 := (inner_turn t a).count_eq x
+      have h2 := (inner_turn q b').count_eq x
+      simp only [Pat.inner, up_turn, down_turn, List.count_append, List.count_cons, h1, h2]
+      omega
+  | up p t b =>
+    obtain ⟨b', ⟨m, a, a'⟩, c, d, e⟩ := good
+    simp only [Pat.up, Pat.down, Pat.inner] at c d e m
+    refine ⟨⟨?_, painted_turn p b', a⟩, painted_turn b a', ?_, ?_, ?_⟩
+    · rw [down_turn, c]
+    · simp only [Pat.up, up_turn, d]
+    · simp only [Pat.down, down_turn, m]
+    · refine (List.Perm.nodup_iff (List.perm_iff_count.2 fun x => ?_)).1 e
+      have h1 := (inner_turn p b').count_eq x
+      have h2 := (inner_turn b a').count_eq x
+      simp only [Pat.inner, Pat.up, Pat.down, up_turn, down_turn, List.count_append,
+        List.count_cons, h1, h2]
+      omega
+
+/-! ### Trees of triangles -/
+
+/-- Three positions that are joined by moves in pairs. -/
+abbrev Tri (P : Type) := P × P × P
+
+/-- `e` is a corner of the triangle. -/
+def On {P : Type} (e : P) (T : Tri P) : Prop := e = T.1 ∨ e = T.2.1 ∨ e = T.2.2
+
+/-- The positions of a picture with the first position `a` and the triangles `l`. -/
+def Place {P : Type} (a : P) (l : List (Tri P)) (e : P) : Prop := e = a ∨ ∃ T, T ∈ l ∧ On e T
+
+/-- Two different corners of one triangle. -/
+def Joined {P : Type} (l : List (Tri P)) (e f : P) : Prop := e ≠ f ∧ ∃ T, T ∈ l ∧ On e T ∧ On f T
+
+/-- At most one triangle has the corner `e`. -/
+def Free {P : Type} (l : List (Tri P)) (e : P) : Prop :=
+  ∀ T T', T ∈ l → T' ∈ l → On e T → On e T' → T = T'
+
+/-- **How a tree of triangles grows.** It starts with one position. Again and again a triangle with
+two new positions is hung on an old position, which until then lies on at most one triangle. -/
+inductive Grown {P : Type} (a : P) : List (Tri P) → Prop
+  | start : Grown a []
+  | grow {l e x y} : Grown a l → Place a l e → Free l e → ¬ Place a l x → ¬ Place a l y → x ≠ y →
+      Grown a ((e, x, y) :: l)
+
+/-- The puzzle is a tree of `t` triangles. Two positions are joined by a move exactly when they are
+corners of one triangle. -/
+def TriangleTree {P : Type} (t : Nat) (Z : Puzzle P) : Prop :=
+  ∃ a l, Grown a l ∧ l.length = t ∧ (∀ e, Place a l e) ∧ ∀ e f, Z.move e f ↔ Joined l e f
+
+/-! ### The triangles of a ring -/
+
+/-- The pair of faces that is seen when the stack is a whole stack of the ring. Layers inside a
+stack lie upside down in turn, and `s` keeps track of that. -/
+def Pat.place (s : Bool) (p : Pat) : Nat × Nat := if s then (p.up, p.down) else (p.down, p.up)
+
+/-- One triangle for every pair of stacks that hang together at the rim. -/
+def Pat.tris : Bool → Pat → List (Tri (Nat × Nat))
+  | _, .sheet _ _ => []
+  | s, .pile t b => b.tris (!s) ++ (t.tris (!s) ++
+      [(Pat.place s (.pile t b), t.place (!s), b.place (!s))])
+
+/-- All triangles of the ring. -/
+def Ring.tris (r : Ring) : List (Tri (Nat × Nat)) := r.two.tris true ++ r.one.tris true
+
+theorem tris_length : ∀ (p : Pat) (s : Bool), (p.tris s).length + 1 = p.sheets
+  | .sheet _ _, _ => rfl
+  | .pile t b, s => by
+    have := tris_length t (!s); have := tris_length b (!s)
+    simp only [Pat.tris, Pat.sheets, List.length_append, List.length_cons, List.length_nil]
+    omega
+
+theorem ring_tris_length (r : Ring) : r.tris.length + 2 = r.faces := by
+  have := tris_length r.one true; have := tris_length r.two true
+  simp only [Ring.tris, Ring.faces, List.length_append]
+  omega
+
+theorem place_turn (p : Pat) (s : Bool) : p.turn.place (!s) = p.place s := by
+  cases s <;> simp [Pat.place, up_turn, down_turn]
+
+/-- A stack that is turned over has the same triangles. -/
+theorem tris_turn : ∀ (p : Pat) (s : Bool) (T), T ∈ p.tris s →
+    ∃ T', T' ∈ p.turn.tris (!s) ∧ ∀ e, On e T ↔ On e T'
+  | .sheet _ _, _, _, h => absurd h (List.not_mem_nil _)
+  | .pile t b, s, T, h => by
+    simp only [Pat.tris, List.mem_append, List.mem_singleton, Pat.turn] at h ⊢
+    rcases h with h | h | h
+    · obtain ⟨T', m, e⟩ := tris_turn b _ T h
+      exact ⟨T', .inr (.inl m), e⟩
+    · obtain ⟨T', m, e⟩ := tris_turn t _ T h
+      exact ⟨T', .inl m, e⟩
+    · refine ⟨_, .inr (.inr rfl), fun e => ?_⟩
+      rw [h, place_turn b (!s), place_turn t (!s)]
+      have : Pat.place (!s) (.pile b.turn t.turn) = Pat.place s (.pile t b) :=
+        place_turn (.pile t b) s
+      rw [this]
+      simp only [On]
+      constructor <;> rintro (h | h | h) <;> simp [h]
+
+/-- A step keeps every triangle. -/
+theorem tris_kept {r s : Ring} (h : Step r s) (good : r.Painted) (T) (m : T ∈ r.tris) :
+    ∃ T', T' ∈ s.tris ∧ ∀ e, On e T ↔ On e T' := by
+  cases h with
+  | around p q =>
+    simp only [Ring.tris, List.mem_append] at m ⊢
+    exact ⟨T, m.symm, fun _ => Iff.rfl⟩
+  | down t b q =>
+    obtain ⟨⟨m', _, _⟩, _, c, d, _⟩ := good
+    simp only [Pat.up, Pat.down] at c d m'
+    simp only [Ring.tris, Pat.tris, List.mem_append, List.mem_singleton] at m ⊢
+    rcases m with m | m | m | m
+    · obtain ⟨T', m, e⟩ := tris_turn q _ T m
+      exact ⟨T', .inl (.inl m), e⟩
+    · exact ⟨T, .inl (.inr (.inl m)), fun _ => Iff.rfl⟩
+    · obtain ⟨T', m, e⟩ := tris_turn t _ T m
+      exact ⟨T', .inr m, e⟩
+    · refine ⟨_, .inl (.inr (.inr rfl)), fun e => ?_⟩
+      rw [m, show (!true) = false from rfl]
+      simp only [On, Pat.place, Pat.up, Pat.down, up_turn, down_turn, c, d, m', if_true, if_false,
+        Bool.false_eq_true]
+      constructor <;> rintro (h | h | h) <;> simp [h]
+  | up p t b =>
+    obtain ⟨_, ⟨m', _, _⟩, c, d, _⟩ := good
+    simp only [Pat.up, Pat.down] at c d m'
+    simp only [Ring.tris, Pat.tris, List.mem_append, List.mem_singleton] at m ⊢
+    rcases m with (m | m | m) | m
+    · obtain ⟨T', m, e⟩ := tris_turn b _ T m
+      exact ⟨T', .inl m, e⟩
+    · exact ⟨T, .inr (.inl m), fun _ => Iff.rfl⟩
+    · refine ⟨_, .inr (.inr (.inr rfl)), fun e => ?_⟩
+      rw [m, show (!true) = false from rfl]
+      simp only [On, Pat.place, Pat.up, Pat.down, up_turn, down_turn, c, d, m', if_true, if_false,
+        Bool.false_eq_true]
+      constructor <;> rintro (h | h | h) <;> simp [h]
+    · obtain ⟨T', m, e⟩ := tris_turn p _ T m
+      exact ⟨T', .inr (.inr (.inl m)), e⟩
+
+/-- All pairs of faces that the ring can show. -/
+def Ring.Shows (r : Ring) (e : Nat × Nat) : Prop := Place r.seen r.tris e
+
+theorem root_on (t b : Pat) (s : Bool) : On (Pat.place s (.pile t b))
+    (Pat.place s (.pile t b), t.place (!s), b.place (!s)) := .inl rfl
+
+theorem shows_step {r s : Ring} (h : Step r s) (good : r.Painted) {e} (m : r.Shows e) :
+    s.Shows e := by
+  rcases m with m | ⟨T, m, o⟩
+  · cases h with
+    | around p q => exact .inl (by simp only [m, Ring.seen, good.up.symm, good.down.symm])
+    | down t b q =>
+      have : On e (Pat.place true (.pile t b), t.place false, b.place false) := .inl m
+      obtain ⟨T, m, o⟩ := tris_kept (.down t b q) good _ (List.mem_append_right _
+        (List.mem_append_right _ (List.mem_append_right _ (List.mem_singleton.2 rfl))))
+      exact .inr ⟨T, m, (o _).1 this⟩
+    | up p t b =>
+      have : On e (Pat.place true (.pile t b), t.place false, b.place false) := by
+        refine .inl (m.trans ?_)
+        have a := good.up; have b := good.down
+        simp only [Ring.seen, Pat.place, if_true] at a b ⊢
+        rw [a, b]
+      obtain ⟨T, m, o⟩ := tris_kept (.up p t b) good _ (List.mem_append_left _
+        (List.mem_append_right _ (List.mem_append_right _ (List.mem_singleton.2 rfl))))
+      exact .inr ⟨T, m, (o _).1 this⟩
+  · obtain ⟨T', m, o'⟩ := tris_kept h good T m
+    exact .inr ⟨T', m, (o' _).1 o⟩
+
+theorem joined_step {r s : Ring} (h : Step r s) (good : r.Painted) {e f} (m : Joined r.tris e f) :
+    Joined s.tris e f := by
+  obtain ⟨ne, T, m, a, b⟩ := m
+  obtain ⟨T', m, o⟩ := tris_kept h good T m
+  exact ⟨ne, T', m, (o _).1 a, (o _).1 b⟩
+
+/-- Everything about a ring that stays when it is flexed. -/
+structure Kept (r s : Ring) : Prop where
+  painted : s.Painted
+  faces : s.faces = r.faces
+  shows : ∀ e, s.Shows e ↔ r.Shows e
+  joined : ∀ e f, Joined s.tris e f ↔ Joined r.tris e f
+
+theorem kept {r s : Ring} (good : r.Painted) (h : Reach r s) : Kept r s := by
+  induction h with
+  | stay => exact ⟨good, rfl, fun _ => Iff.rfl, fun _ _ => Iff.rfl⟩
+  | step _ m ih =>
+    have good' := painted_kept m ih.painted
+    exact ⟨good', (faces_kept m).trans ih.faces,
+      fun e => ⟨fun h => (ih.shows e).1 (shows_step (step_back m) good' h),
+        fun h => shows_step m ih.painted ((ih.shows e).2 h)⟩,
+      fun e f => ⟨fun h => (ih.joined e f).1 (joined_step (step_back m) good' h),
+        fun h => joined_step m ih.painted ((ih.joined e f).2 h)⟩⟩
+
+/-! ### Different stacks show different faces -/
+
+/-- All colors of a stack. -/
+def Pat.colors (p : Pat) : List Nat := p.up :: p.down :: p.inner
+
+theorem colors_pile {t b : Pat} (e : t.down = b.up) (x : Nat) :
+    x ∈ Pat.colors (.pile t b) ↔ x ∈ t.colors ∨ x ∈ b.colors := by
+  simp only [Pat.colors, Pat.up, Pat.down, Pat.inner, List.mem_cons, List.mem_append, e]
+  constructor
+  · rintro (h | h | h | h | h) <;> simp [h]
+  · rintro ((h | h | h) | (h | h | h)) <;> simp [h]
+
+theorem place_colors (p : Pat) (s : Bool) :
+    (p.place s).1 ∈ p.colors ∧ (p.place s).2 ∈ p.colors := by
+  cases s <;> simp [Pat.place, Pat.colors]
+
+/-- A corner of a triangle inside a stack shows colors of this stack. Unless it is the place of the
+whole stack, it shows a color from between the layers. -/
+theorem on_tris : ∀ (p : Pat) (s : Bool), p.Painted → ∀ {T e}, T ∈ p.tris s → On e T →
+    (e.1 ∈ p.colors ∧ e.2 ∈ p.colors) ∧ (e = p.place s ∨ e.1 ∈ p.inner ∨ e.2 ∈ p.inner)
+  | .sheet _ _, _, _, _, _, h, _ => absurd h (List.not_mem_nil _)
+  | .pile t b, s, ⟨c, x, y⟩, T, e, h, o => by
+    have here : ∀ {q : Pat}, (q = t ∨ q = b) → ((e.1 ∈ q.colors ∧ e.2 ∈ q.colors) ∧
+        (e = q.place (!s) ∨ e.1 ∈ q.inner ∨ e.2 ∈ q.inner)) →
+        (e.1 ∈ Pat.colors (.pile t b) ∧ e.2 ∈ Pat.colors (.pile t b)) ∧
+        (e = Pat.place s (.pile t b) ∨ e.1 ∈ Pat.inner (.pile t b) ∨
+          e.2 ∈ Pat.inner (.pile t b)) := by
+      intro q hq ⟨⟨a, a'⟩, w⟩
+      rw [colors_pile c, colors_pile c]
+      simp only [Pat.inner, List.mem_append, List.mem_cons]
+      rcases hq with rfl | rfl
+      · refine ⟨⟨.inl a, .inl a'⟩, .inr ?_⟩
+        rcases w with w | w | w
+        · cases s <;> simp [w, Pat.place]
+        · exact .inl (.inl w)
+        · exact .inr (.inl w)
+      · refine ⟨⟨.inr a, .inr a'⟩, .inr ?_⟩
+        rcases w with w | w | w
+        · cases s <;> simp [w, Pat.place, c]
+        · exact .inl (.inr (.inr w))
+        · exact .inr (.inr (.inr w))
+    simp only [Pat.tris, List.mem_append, List.mem_singleton] at h
+    rcases h with h | h | h
+    · exact here (.inr rfl) (on_tris b _ y h o)
+    · exact here (.inl rfl) (on_tris t _ x h o)
+    · rw [h] at o
+      rcases o with o | o | o
+      · exact ⟨by rw [o]; exact place_colors _ s, .inl o⟩
+      · exact here (.inl rfl) ⟨by rw [o]; exact place_colors _ _, .inl o⟩
+      · exact here (.inr rfl) ⟨by rw [o]; exact place_colors _ _, .inl o⟩
+
+/-- The place of the whole stack lies only on its outermost triangle. -/
+theorem root_only {t b : Pat} {s : Bool} (good : Pat.Painted (.pile t b))
+    (diff : (Pat.colors (.pile t b)).Nodup) {T} (h : T ∈ Pat.tris s (.pile t b))
+    (o : On (Pat.place s (.pile t b)) T) :
+    T = (Pat.place s (.pile t b), t.place (!s), b.place (!s)) := by
+  obtain ⟨c, x, y⟩ := good
+  simp only [Pat.colors, Pat.up, Pat.down, Pat.inner, List.nodup_cons, List.mem_cons,
+    List.mem_append, not_or] at diff
+  obtain ⟨⟨n1, n2, n3, n4⟩, ⟨n5, n6, n7⟩, _⟩ := diff
+  simp only [Pat.tris, List.mem_append, List.mem_singleton] at h
+  rcases h with h | h | h
+  · obtain ⟨_, w⟩ := on_tris b _ y h o
+    cases s <;> simp [Pat.place, Pat.up, Pat.down, n1, Ne.symm n1, n4, n7, ← c, n3, n6, Ne.symm n3,
+      Ne.symm n6] at w
+  · obtain ⟨_, w⟩ := on_tris t _ x h o
+    cases s <;> simp [Pat.place, Pat.up, Pat.down, n1, Ne.symm n1, n2, n5, n3, n6, Ne.symm n3,
+      Ne.symm n6] at w
+  · exact h
+/-! ### Flexing walks along the triangles -/
+
+/-- A change of what is seen is a move along a triangle. -/
+theorem step_joined {r s : Ring} (h : Step r s) (good : r.Painted) :
+    s.seen = r.seen ∨ Joined r.tris r.seen s.seen := by
+  by_cases e : s.seen = r.seen
+  · exact .inl e
+  · refine .inr ⟨Ne.symm e, ?_⟩
+    cases h with
+    | around p q => exact absurd (by simp only [Ring.seen, good.up, good.down]) e
+    | down t b q =>
+      refine ⟨_, List.mem_append_right _
+        (List.mem_append_right _ (List.mem_append_right _ (List.mem_singleton.2 rfl))),
+        .inl rfl, .inr (.inl ?_)⟩
+      simp [Ring.seen, Pat.place, up_turn, down_turn]
+    | up p t b =>
+      refine ⟨_, List.mem_append_left _
+        (List.mem_append_right _ (List.mem_append_right _ (List.mem_singleton.2 rfl))),
+        .inl ?_, .inr (.inr ?_)⟩
+      · simp only [Ring.seen, Pat.place, if_true, good.up, good.down]
+      · have m : t.down = b.up := good.two.1
+        have c : b.down = p.down := good.down
+        simp [Ring.seen, Pat.place, Pat.up, Pat.down, up_turn, m, c]
+
+theorem diff_one {r : Ring} (good : r.Painted) : r.one.colors.Nodup := by
+  refine List.Nodup.sublist ?_ good.different
+  exact ((List.sublist_append_left _ _).cons₂ _).cons₂ _
+
+theorem diff_two {r : Ring} (good : r.Painted) : r.two.colors.Nodup := by
+  refine List.Nodup.sublist ?_ good.different
+  rw [Pat.colors, good.up, good.down]
+  exact ((List.sublist_append_right _ _).cons₂ _).cons₂ _
+
+/-- One flex, if need be after turning the ring by one sixth. -/
+def Flex (r s : Ring) : Prop := Step r s ∨ ∃ m, Step r m ∧ m.seen = r.seen ∧ Step m s
+
+/-- **Every move along a triangle is a single flex.** -/
+theorem joined_flex {r : Ring} (good : r.Painted) {f} (h : Joined r.tris r.seen f) :
+    ∃ s, Flex r s ∧ s.seen = f := by
+  obtain ⟨p, q⟩ := r
+  obtain ⟨ne, T, m, o, o'⟩ := h
+  have d1 := diff_one good
+  have d2 := diff_two good
+  have g1 := good.one
+  have g2 := good.two
+  have turn : Ring.seen ⟨q, p⟩ = Ring.seen ⟨p, q⟩ := by
+    simp only [Ring.seen]; rw [show q.up = p.up from good.up, show q.down = p.down from good.down]
+  have back : Step ⟨p, q⟩ ⟨q, p⟩ := .around p q
+  rcases List.mem_append.1 m with m | m
+  · cases q with
+    | sheet => exact absurd m (List.not_mem_nil _)
+    | pile t b =>
+      have o2 : On (Pat.place true (.pile t b)) T := by
+        have : Pat.place true (.pile t b) = Ring.seen ⟨p, .pile t b⟩ := turn
+        rw [this]; exact o
+      rw [root_only g2 d2 m o2] at o'
+      have c : t.down = b.up := g2.1
+      have d : b.down = p.down := good.down
+      rcases o' with o' | o' | o'
+      · exact absurd (turn.symm.trans o'.symm) ne
+      · refine ⟨_, .inr ⟨_, back, turn, .down t b p⟩, ?_⟩
+        rw [o']; simp [Ring.seen, Pat.place, up_turn, down_turn]
+      · refine ⟨_, .inl (.up p t b), ?_⟩
+        rw [o']; simp [Ring.seen, Pat.place, Pat.up, Pat.down, up_turn, c, d]
+  · cases p with
+    | sheet => exact absurd m (List.not_mem_nil _)
+    | pile t b =>
+      rw [root_only g1 d1 m o] at o'
+      have c : t.down = b.up := g1.1
+      have d : q.down = b.down := good.down
+      rcases o' with o' | o' | o'
+      · exact absurd o'.symm ne
+      · refine ⟨_, .inl (.down t b q), ?_⟩
+        rw [o']; simp [Ring.seen, Pat.place, up_turn, down_turn]
+      · refine ⟨_, .inr ⟨_, back, turn, .up q t b⟩, ?_⟩
+        rw [o']; simp [Ring.seen, Pat.place, Pat.up, Pat.down, up_turn, c, d]
+
+/-- Every pair of faces in the list comes up. -/
+theorem find : ∀ (n : Nat) (p q : Pat), p.sheets ≤ n → ∀ {T e}, T ∈ p.tris true → On e T →
+    ∃ s, Reach ⟨p, q⟩ s ∧ s.seen = e
+  | 0, p, _, le, _, _, _, _ => absurd (sheets_pos p) (by omega)
+  | _ + 1, .sheet _ _, _, _, _, _, m, _ => absurd m (List.not_mem_nil _)
+  | n + 1, .pile t b, q, le, T, e, m, o => by
+    have ht := sheets_pos t
+    have hb := sheets_pos b
+    simp only [Pat.sheets] at le
+    have goT : Reach ⟨.pile t b, q⟩ ⟨t.turn, .pile b q.turn⟩ := .step .stay (.down t b q)
+    have goB : Reach ⟨.pile t b, q⟩ ⟨b.turn, .pile q.turn t⟩ :=
+      .step (.step (.step .stay (.around _ _)) (.up q t b)) (.around _ _)
+    have seeT : Ring.seen ⟨t.turn, .pile b q.turn⟩ = t.place false := by
+      simp [Ring.seen, Pat.place, up_turn, down_turn]
+    have seeB : Ring.seen ⟨b.turn, .pile q.turn t⟩ = b.place false := by
+      simp [Ring.seen, Pat.place, up_turn, down_turn]
+    simp only [Pat.tris, List.mem_append, List.mem_singleton] at m
+    rcases m with m | m | m
+    · obtain ⟨T', m, o'⟩ := tris_turn b _ T m
+      obtain ⟨s, r, e⟩ := find n b.turn (.pile q.turn t) (by rw [sheets_turn]; omega) m ((o' _).1 o)
+      exact ⟨s, reach_trans goB r, e⟩
+    · obtain ⟨T', m, o'⟩ := tris_turn t _ T m
+      obtain ⟨s, r, e⟩ := find n t.turn (.pile b q.turn) (by rw [sheets_turn]; omega) m ((o' _).1 o)
+      exact ⟨s, reach_trans goT r, e⟩
+    · rw [m] at o
+      rcases o with o | o | o
+      · exact ⟨_, .stay, by rw [o]; simp [Ring.seen, Pat.place]⟩
+      · exact ⟨_, goT, by rw [o]; exact seeT⟩
+      · exact ⟨_, goB, by rw [o]; exact seeB⟩
+
+/-- **The ring shows exactly the pairs of faces in the list.** -/
+theorem shows_iff {r : Ring} (good : r.Painted) (e) : r.Shows e ↔ ∃ s, Reach r s ∧ s.seen = e := by
+  constructor
+  · rintro (h | ⟨T, m, o⟩)
+    · exact ⟨r, .stay, h.symm⟩
+    · obtain ⟨p, q⟩ := r
+      rcases List.mem_append.1 m with m | m
+      · obtain ⟨s, r, e⟩ := find _ q p (Nat.le_refl _) m o
+        exact ⟨s, reach_trans (.step .stay (.around p q)) r, e⟩
+      · exact find _ p q (Nat.le_refl _) m o
+  · rintro ⟨s, h, w⟩
+    exact ((kept good h).shows e).1 (.inl w.symm)
+
+/-- **The ring is the puzzle of its triangles.** -/
+theorem ring_is {P : Type} {r : Ring} (good : r.Painted) {name : Nat × Nat → P}
+    (apart : ∀ e f, r.Shows e → r.Shows f → name e = name f → e = f) {Z : Puzzle P}
+    (all : ∀ z, ∃ e, r.Shows e ∧ name e = z)
+    (moves : ∀ z w, Z.move z w ↔ ∃ e f, Joined r.tris e f ∧ name e = z ∧ name f = w) :
+    (r.mech name).Is Z := by
+  have here : ∀ s : (r.mech name).State, r.Shows s.1.seen := fun s =>
+    (shows_iff good _).2 ⟨s.1, s.2, rfl⟩
+  refine ⟨fun z => ?_, fun s k z => ⟨?_, fun h => ?_⟩⟩
+  · obtain ⟨e, h, rfl⟩ := all z
+    obtain ⟨s, h', rfl⟩ := (shows_iff good e).1 h
+    exact ⟨⟨s, h'⟩, rfl⟩
+  · rintro ⟨t, p, rfl⟩
+    induction p with
+    | stay => exact .stay
+    | @still k b c _ h e ih => rw [e]; exact ih
+    | @turn k b c _ h e ih =>
+      refine .move ih ((moves _ _).2 ⟨b.1.seen, c.1.seen, ?_, rfl, rfl⟩)
+      have K := kept good b.2
+      rcases step_joined (show Step b.1 c.1 from h) K.painted with w | w
+      · exact absurd (by simp only [Ring.mech, w]) e
+      · exact (K.joined _ _).1 w
+  · induction h with
+    | stay => exact ⟨s, .stay, rfl⟩
+    | @move k z w _ m ih =>
+      obtain ⟨t, p, hz⟩ := ih
+      obtain ⟨e, f, j, he, hf⟩ := (moves _ _).1 m
+      have K := kept good t.2
+      have back : ∀ {e f}, Joined r.tris e f → r.Shows e := by
+        rintro e f ⟨_, T, m, a, _⟩
+        exact .inr ⟨T, m, a⟩
+      have e0 : e = t.1.seen := apart _ _ (back j) (here t) (he.trans hz.symm)
+      have f0 : r.Shows f := by
+        obtain ⟨_, T, m, _, b⟩ := j
+        exact .inr ⟨T, m, b⟩
+      have j' : Joined t.1.tris t.1.seen f := (K.joined _ _).2 (e0 ▸ j)
+      obtain ⟨u, flex, hu⟩ := joined_flex K.painted j'
+      have seen : ∀ v : (r.mech name).State, v.1.seen = f → (r.mech name).look v = w :=
+        fun v h => by rw [← hf, ← h]; rfl
+      have new : name f ≠ name t.1.seen := fun h => j'.1 (apart _ _ f0 (here t) h).symm
+      rcases flex with h | ⟨m, h, e1, h'⟩
+      · refine ⟨⟨u, .step t.2 h⟩, .turn p h ?_, seen _ hu⟩
+        show name u.seen ≠ name t.1.seen
+        rw [hu]; exact new
+      · refine ⟨⟨u, .step (.step t.2 h) h'⟩, .turn (.still (c := ⟨m, .step t.2 h⟩) p h ?_) h' ?_,
+          seen _ hu⟩
+        · show name m.seen = name t.1.seen
+          rw [e1]
+        · show name u.seen ≠ name m.seen
+          rw [hu, e1]; exact new
+/-! ### Every ring gives a tree of triangles -/
+
+theorem place_cons {P : Type} {a : P} {l : List (Tri P)} {T e} (h : Place a (T :: l) e) :
+    Place a l e ∨ On e T := by
+  rcases h with h | ⟨T', m, o⟩
+  · exact .inl (.inl h)
+  · rcases List.mem_cons.1 m with rfl | m
+    · exact .inr o
+    · exact .inl (.inr ⟨T', m, o⟩)
+
+theorem place_more {P : Type} {a : P} {l l' : List (Tri P)} {e} (h : Place a l e) :
+    Place a (l' ++ l) e := by
+  rcases h with h | ⟨T, m, o⟩
+  · exact .inl h
+  · exact .inr ⟨T, List.mem_append_right _ m, o⟩
+
+theorem place_append {P : Type} {a : P} {l l' : List (Tri P)} {e} (h : Place a (l' ++ l) e) :
+    Place a l e ∨ ∃ T, T ∈ l' ∧ On e T := by
+  rcases h with h | ⟨T, m, o⟩
+  · exact .inl (.inl h)
+  · rcases List.mem_append.1 m with m | m
+    · exact .inr ⟨T, m, o⟩
+    · exact .inl (.inr ⟨T, m, o⟩)
+
+theorem nodup_parts {l l' : List Nat} (h : (l ++ l').Nodup) :
+    l.Nodup ∧ l'.Nodup ∧ ∀ {x}, x ∈ l → x ∈ l' → False := by
+  obtain ⟨a, b, c⟩ := List.pairwise_append.1 h
+  exact ⟨a, b, fun h h' => c _ h _ h' rfl⟩
+
+/-- The triangles of a stack can be hung on its place one after the other. -/
+theorem grow_pat {a : Nat × Nat} : ∀ (p : Pat) (s : Bool) (l : List (Tri (Nat × Nat))),
+    p.Painted → p.colors.Nodup → Grown a l → Place a l (p.place s) → Free l (p.place s) →
+    (∀ e, Place a l e → e.1 ∉ p.inner ∧ e.2 ∉ p.inner) → Grown a (p.tris s ++ l)
+  | .sheet _ _, _, _, _, _, g, _, _, _ => g
+  | .pile t b, s, l, ⟨c, gt, gb⟩, diff, g, at', free, fresh => by
+    have d := diff
+    simp only [Pat.colors, Pat.up, Pat.down, Pat.inner, List.nodup_cons, List.mem_cons,
+      List.mem_append, not_or] at d
+    obtain ⟨⟨n1, n2, n3, n4⟩, ⟨n5, n6, n7⟩, rest⟩ := d
+    obtain ⟨dt, db, tb⟩ := nodup_parts rest
+    obtain ⟨ct, db⟩ := List.nodup_cons.1 db
+    have tc : t.down ∉ t.inner := fun h => tb h (List.mem_cons_self _ _)
+    have mid : t.down ∈ Pat.inner (.pile t b) := by simp [Pat.inner]
+    have freshX : ¬ Place a l (t.place (!s)) := fun h => by
+      have := fresh _ h
+      cases s <;> simp [Pat.place, mid] at this
+    have freshY : ¬ Place a l (b.place (!s)) := fun h => by
+      have := fresh _ h
+      cases s <;> simp [Pat.place, ← c, mid] at this
+    have ne : t.place (!s) ≠ b.place (!s) := by
+      cases s <;> simp [Pat.place, ← c, n3, n6, Ne.symm n3, Ne.symm n6]
+    have g1 := Grown.grow g at' free freshX freshY ne
+    have root : ∀ {e}, On e (Pat.place s (.pile t b), t.place (!s), b.place (!s)) →
+        (e.1 ∉ t.inner ∧ e.2 ∉ t.inner) ∧ (e.1 ∉ b.inner ∧ e.2 ∉ b.inner) := by
+      rintro e (o | o | o) <;> rw [o] <;> cases s <;>
+        simp [Pat.place, Pat.up, Pat.down, ← c, n2, n4, n5, n7, tc, ct]
+    have old : ∀ {e}, Place a l e →
+        (e.1 ∉ t.inner ∧ e.2 ∉ t.inner) ∧ (e.1 ∉ b.inner ∧ e.2 ∉ b.inner) := by
+      intro e h
+      have := fresh _ h
+      simp only [Pat.inner, List.mem_append, List.mem_cons, not_or] at this
+      exact ⟨⟨this.1.1, this.2.1⟩, this.1.2.2, this.2.2.2⟩
+    have g2 := grow_pat t (!s) _ gt
+      (by simp only [Pat.colors, List.nodup_cons, List.mem_cons, not_or]
+          exact ⟨⟨n3, n2⟩, tc, dt⟩) g1
+      (.inr ⟨_, List.mem_cons_self _ _, .inr (.inl rfl)⟩)
+      (by
+        intro T T' m m' o o'
+        rcases List.mem_cons.1 m with rfl | m
+        · rcases List.mem_cons.1 m' with rfl | m'
+          · rfl
+          · exact absurd (.inr ⟨_, m', o'⟩) freshX
+        · exact absurd (.inr ⟨_, m, o⟩) freshX)
+      (fun e h => (place_cons h).elim (fun h => (old h).1) fun o => (root o).1)
+    have stay : ∀ {T e}, T ∈ t.tris (!s) → On e T →
+        (e = t.place (!s) ∨ e.1 ∈ t.inner ∨ e.2 ∈ t.inner) ∧ e.1 ∉ b.inner ∧ e.2 ∉ b.inner := by
+      intro T e m o
+      obtain ⟨⟨h1, h2⟩, w⟩ := on_tris t _ gt m o
+      have out : ∀ x, x ∈ t.colors → x ∉ b.inner := by
+        intro x hx hb
+        rcases List.mem_cons.1 hx with rfl | hx
+        · exact n4 hb
+        · rcases List.mem_cons.1 hx with rfl | hx
+          · exact ct hb
+          · exact tb hx (List.mem_cons_of_mem _ hb)
+      exact ⟨w, out _ h1, out _ h2⟩
+    have g3 := grow_pat b (!s) _ gb
+      (by simp only [Pat.colors, List.nodup_cons, List.mem_cons, not_or, ← c]
+          exact ⟨⟨Ne.symm n6, ct⟩, n7, db⟩) g2
+      (place_more (.inr ⟨_, List.mem_cons_self _ _, .inr (.inr rfl)⟩))
+      (by
+        have only : ∀ {T}, T ∈ t.tris (!s) ++
+            (Pat.place s (.pile t b), t.place (!s), b.place (!s)) :: l → On (b.place (!s)) T →
+            T = (Pat.place s (.pile t b), t.place (!s), b.place (!s)) := by
+          intro T m o
+          rcases List.mem_append.1 m with m | m
+          · have h := (stay m o).1
+            have h' := (root (.inr (.inr rfl) : On (b.place (!s)) _)).1
+            rcases h with h | h | h
+            · exact absurd h.symm ne
+            · exact absurd h h'.1
+            · exact absurd h h'.2
+          · rcases List.mem_cons.1 m with m | m
+            · exact m
+            · exact absurd (.inr ⟨_, m, o⟩) freshY
+        intro T T' m m' o o'
+        rw [only m o, only m' o'])
+      (fun e h => (place_append h).elim
+        (fun h => (place_cons h).elim (fun h => (old h).2) fun o => (root o).2)
+        fun ⟨_, m, o⟩ => (stay m o).2)
+    simpa only [Pat.tris, List.append_assoc, List.singleton_append, List.cons_append,
+      List.nil_append] using g3
+
+theorem ring_grown {r : Ring} (good : r.Painted) : Grown r.seen r.tris := by
+  obtain ⟨p, q⟩ := r
+  have d := good.different
+  simp only [List.nodup_cons, List.mem_cons, List.mem_append, not_or] at d
+  obtain ⟨⟨n1, n2, n3⟩, ⟨n4, n5⟩, rest⟩ := d
+  obtain ⟨_, _, apart⟩ := nodup_parts rest
+  have g := grow_pat (a := Ring.seen ⟨p, q⟩) p true [] good.one (diff_one good) .start
+    (.inl (by simp [Ring.seen, Pat.place])) (fun _ _ m => absurd m (List.not_mem_nil _))
+    (by
+      rintro e (h | ⟨_, m, _⟩)
+      · rw [h]; exact ⟨n2, n4⟩
+      · exact absurd m (List.not_mem_nil _))
+  rw [List.append_nil] at g
+  have same : q.place true = p.place true := by
+    simp only [Pat.place, if_true]
+    rw [show q.up = p.up from good.up, show q.down = p.down from good.down]
+  refine grow_pat q true _ good.two (diff_two good) g ?_ ?_ ?_
+  · exact .inl same
+  · rw [same]
+    cases p with
+    | sheet => exact fun _ _ m => absurd m (List.not_mem_nil _)
+    | pile t b =>
+      intro T T' m m' o o'
+      rw [root_only good.one (diff_one good) m o, root_only good.one (diff_one good) m' o']
+  · rintro e (h | ⟨T, m, o⟩)
+    · rw [h]; exact ⟨n3, n5⟩
+    · obtain ⟨⟨h1, h2⟩, _⟩ := on_tris p _ good.one m o
+      have out : ∀ x, x ∈ p.colors → x ∉ q.inner := by
+        intro x hx hb
+        rcases List.mem_cons.1 hx with rfl | hx
+        · exact n3 hb
+        · rcases List.mem_cons.1 hx with rfl | hx
+          · exact n5 hb
+          · exact apart hx hb
+      exact ⟨out _ h1, out _ h2⟩
+
+/-- New names for the corners of a triangle. -/
+def Tri.map {P Q : Type} (g : P → Q) (T : Tri P) : Tri Q := (g T.1, g T.2.1, g T.2.2)
+
+theorem on_map {P Q : Type} {g : P → Q} {T : Tri P} {z : Q} :
+    On z (Tri.map g T) ↔ ∃ e, On e T ∧ g e = z := by
+  constructor
+  · rintro (h | h | h)
+    · exact ⟨_, .inl rfl, h.symm⟩
+    · exact ⟨_, .inr (.inl rfl), h.symm⟩
+    · exact ⟨_, .inr (.inr rfl), h.symm⟩
+  · rintro ⟨e, h | h | h, rfl⟩
+    · exact .inl (by rw [h]; rfl)
+    · exact .inr (.inl (by rw [h]; rfl))
+    · exact .inr (.inr (by rw [h]; rfl))
+
+theorem place_map {P Q : Type} {g : P → Q} {a : P} {l : List (Tri P)} {z : Q} :
+    Place (g a) (l.map (Tri.map g)) z ↔ ∃ e, Place a l e ∧ g e = z := by
+  constructor
+  · rintro (h | ⟨T, m, o⟩)
+    · exact ⟨a, .inl rfl, h.symm⟩
+    · obtain ⟨T, m', rfl⟩ := List.mem_map.1 m
+      obtain ⟨e, o, h⟩ := on_map.1 o
+      exact ⟨e, .inr ⟨T, m', o⟩, h⟩
+  · rintro ⟨e, h | ⟨T, m, o⟩, rfl⟩
+    · exact .inl (by rw [h])
+    · exact .inr ⟨_, List.mem_map_of_mem _ m, on_map.2 ⟨e, o, rfl⟩⟩
+
+theorem grown_map {P Q : Type} {g : P → Q} {a : P} {l : List (Tri P)} (h : Grown a l) :
+    (∀ e f, Place a l e → Place a l f → g e = g f → e = f) →
+    Grown (g a) (l.map (Tri.map g)) := by
+  induction h with
+  | start => exact fun _ => .start
+  | @grow l e x y _ at' free nx ny ne ih =>
+    intro inj
+    have more : ∀ {f}, Place a l f → Place a ((e, x, y) :: l) f := fun h => place_more (l' := [_]) h
+    have px : Place a ((e, x, y) :: l) x := .inr ⟨_, List.mem_cons_self _ _, .inr (.inl rfl)⟩
+    have py : Place a ((e, x, y) :: l) y := .inr ⟨_, List.mem_cons_self _ _, .inr (.inr rfl)⟩
+    refine .grow (ih fun f f' h h' => inj f f' (more h) (more h')) (place_map.2 ⟨e, at', rfl⟩)
+      ?_ ?_ ?_ fun h => ne (inj _ _ px py h)
+    · intro T T' m m' o o'
+      obtain ⟨T, n, rfl⟩ := List.mem_map.1 m
+      obtain ⟨T', n', rfl⟩ := List.mem_map.1 m'
+      clear m m'
+      obtain ⟨f, o, h⟩ := on_map.1 o
+      obtain ⟨f', o', h'⟩ := on_map.1 o'
+      have h := inj _ _ (more (.inr ⟨T, n, o⟩)) (more at') h
+      have h' := inj _ _ (more (.inr ⟨T', n', o'⟩)) (more at') h'
+      rw [free T T' n n' (h ▸ o) (h' ▸ o')]
+    · intro h
+      obtain ⟨f, h, e'⟩ := place_map.1 h
+      exact nx (inj _ _ (more h) px e' ▸ h)
+    · intro h
+      obtain ⟨f, h, e'⟩ := place_map.1 h
+      exact ny (inj _ _ (more h) py e' ▸ h)
+
+theorem joined_map {P Q : Type} {g : P → Q} {a : P} {l : List (Tri P)}
+    (inj : ∀ e f, Place a l e → Place a l f → g e = g f → e = f) {z w : Q} :
+    Joined (l.map (Tri.map g)) z w ↔ ∃ e f, Joined l e f ∧ g e = z ∧ g f = w := by
+  constructor
+  · rintro ⟨ne, T, m, o, o'⟩
+    obtain ⟨T, n, rfl⟩ := List.mem_map.1 m
+    obtain ⟨e, q, rfl⟩ := on_map.1 o
+    obtain ⟨f, q', rfl⟩ := on_map.1 o'
+    exact ⟨e, f, ⟨fun h => ne (by rw [h]), T, n, q, q'⟩, rfl, rfl⟩
+  · rintro ⟨e, f, ⟨ne, T, m, o, o'⟩, rfl, rfl⟩
+    exact ⟨fun h => ne (inj _ _ (.inr ⟨T, m, o⟩) (.inr ⟨T, m, o'⟩) h), _, List.mem_map_of_mem _ m,
+      on_map.2 ⟨e, o, rfl⟩, on_map.2 ⟨f, o', rfl⟩⟩
+
+/-! ### Every tree of triangles is a ring -/
+
+theorem fresh_color : ∀ l : List Nat, ∃ c, ∀ x, x ∈ l → x < c
+  | [] => ⟨0, fun _ h => absurd h (List.not_mem_nil _)⟩
+  | a :: l => by
+    obtain ⟨c, h⟩ := fresh_color l
+    refine ⟨a + c + 1, fun x m => ?_⟩
+    rcases List.mem_cons.1 m with rfl | m
+    · omega
+    · have := h x m; omega
+
+/-- The single sheet of a stack is slit into two layers, with a new color between them. -/
+def Ring.slit (p : Pat) (c : Nat) : Ring := ⟨p, .pile (.sheet p.up c) (.sheet c p.down)⟩
+
+/-- Every triangle that is hung on a free place of the ring is the slitting of one sheet. -/
+theorem slit_ring {p : Pat} {u d : Nat} (good : Ring.Painted ⟨p, .sheet u d⟩) :
+    ∃ c, (Ring.slit p c).Painted ∧ (Ring.slit p c).faces = p.sheets + 2 ∧
+      (Ring.slit p c).tris = ((p.up, p.down), (c, p.up), (p.down, c)) :: p.tris true ∧
+      ¬ Ring.Shows ⟨p, .sheet u d⟩ (c, p.up) ∧ ¬ Ring.Shows ⟨p, .sheet u d⟩ (p.down, c) ∧
+      (c, p.up) ≠ (p.down, c) := by
+  obtain ⟨c, hc⟩ := fresh_color p.colors
+  have new : c ∉ p.colors := fun h => Nat.lt_irrefl _ (hc c h)
+  have diff := diff_one good
+  have n := new
+  simp only [Pat.colors, List.mem_cons, not_or] at n
+  have out : ∀ e, Ring.Shows ⟨p, .sheet u d⟩ e → e.1 ∈ p.colors ∧ e.2 ∈ p.colors := by
+    rintro e (h | ⟨T, m, o⟩)
+    · rw [h]; exact ⟨by simp [Ring.seen, Pat.colors], by simp [Ring.seen, Pat.colors]⟩
+    · exact (on_tris p _ good.one m o).1
+  refine ⟨c, ⟨good.one, ⟨rfl, trivial, trivial⟩, rfl, rfl, ?_⟩, rfl, ?_, ?_, ?_, ?_⟩
+  · refine (List.Perm.nodup_iff (l₁ := c :: p.colors) ?_).1 (List.nodup_cons.2 ⟨new, diff⟩)
+    refine List.perm_iff_count.2 fun x => ?_
+    simp only [Ring.slit, Pat.colors, Pat.inner, Pat.down, List.count_cons, List.count_append,
+      List.count_nil, List.nil_append]
+    omega
+  · simp [Ring.slit, Ring.tris, Pat.tris, Pat.place, Pat.up, Pat.down]
+  · exact fun h => new (out _ h).1
+  · exact fun h => new (out _ h).2
+  · intro h
+    exact n.2.1 (congrArg Prod.fst h)
+
+/-- A ring that plays a given picture. -/
+structure Draws {P : Type} (r : Ring) (g : Nat × Nat → P) (a : P) (l : List (Tri P)) : Prop where
+  painted : r.Painted
+  faces : r.faces = l.length + 2
+  apart : ∀ e f, r.Shows e → r.Shows f → g e = g f → e = f
+  shows : ∀ z, Place a l z ↔ ∃ e, r.Shows e ∧ g e = z
+  moves : ∀ z w, Joined l z w ↔ ∃ e f, Joined r.tris e f ∧ g e = z ∧ g f = w

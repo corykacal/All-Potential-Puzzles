@@ -1,0 +1,10 @@
+19: df 5b 72 42 42 42  two=2
+n=6 climb best 19 evals 1706886
+17: 8a 5d 6d 60 57 53  two=3
+n=6 climb best 17 evals 1321106
+23: 26 26 37 35 25 69 9f  two=2
+n=7 climb best 23 evals 212942
+21: 25 36 75 2f 7f fd 34  two=3
+n=7 climb best 21 evals 175396
+
+[exited with code 0]

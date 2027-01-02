@@ -1,0 +1,4 @@
+'PlatePaths.read_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatePaths.every_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatePaths.path_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatePaths.loop_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]

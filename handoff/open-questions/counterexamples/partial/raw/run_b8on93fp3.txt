@@ -1,0 +1,17 @@
+one vertex 7 {'legal': 1, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+one vertex 11 {'legal': 1, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+one vertex 1009 {'legal': 1, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+two vertices 7 {'legal': 2, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+two vertices 11 {'legal': 2, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+two vertices 1009 {'legal': 2, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+edge 7 {'legal': 4, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+edge 11 {'legal': 4, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+edge 1009 {'legal': 4, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+edge+vertex 1009 {'legal': 6, 'extra': 0, 'illegal': 0, 'arms': 0, 'records': (0, 0, 0), 'triangles': 1, 'eps': 0.5} 0.0
+two edges 1009 {'legal': 24, 'extra': 0, 'illegal': 11, 'arms': 0, 'records': (1, 0, 0), 'triangles': 3, 'eps': 0.26336303283541307} 0.0
+circle 1009 {'legal': 42, 'extra': 0, 'illegal': 18, 'arms': 0, 'records': (2, 0, 0), 'triangles': 5, 'eps': 0.1615002096778122} 0.0
+triangle 1009 {'legal': 57, 'extra': 1, 'illegal': 17, 'arms': 1, 'records': (1, 0, 0), 'triangles': 3, 'eps': 0.3077417137213808} 0.0
+triangle+vertex 1009 {'legal': 186, 'extra': 1, 'illegal': 167, 'arms': 1, 'records': (6, 0, 0), 'triangles': 13, 'eps': 0.35521481331965926} 0.1
+triangle+edge tail 1009 {'legal': 290, 'extra': 1, 'illegal': 388, 'arms': 1, 'records': (13, 0, 0), 'triangles': 27, 'eps': 0.3597830853602077} 0.4
+
+[exited with code 124]

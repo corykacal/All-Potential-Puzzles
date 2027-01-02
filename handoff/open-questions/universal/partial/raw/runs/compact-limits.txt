@@ -1,0 +1,202 @@
+===== COMMAND
+which g++ python3; python3 -c "import numpy, networkx; print('ok')" 2>&1; nproc; free -g | head -2
+===== PRINTED
+/usr/bin/g++
+/usr/local/bin/python3
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import numpy, networkx; print('ok')
+    ^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'networkx'
+4
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          14           0           1          15
+
+===== COMMAND
+cd /root/work/compact-limits && timeout 900 python3 -I cl.py
+===== PRINTED
+n=4 non-3CSP sets failing counted-least: 1440 39.52901101112366
+7 ['1000', '0100', '1100', '0010', '0110', '0001', '1001']
+7 ['1000', '0100', '0010', '1010', '0110', '0001', '1001']
+7 ['0000', '0100', '1100', '1010', '1110', '0001', '1001']
+7 ['0000', '1100', '0010', '1010', '1110', '0001', '1001']
+7 ['1000', '0100', '1100', '0010', '1010', '0001', '0101']
+7 ['1000', '0100', '0010', '1010', '0110', '0001', '0101']
+7 ['0000', '1000', '1100', '0110', '1110', '0001', '0101']
+7 ['0000', '1100', '0010', '0110', '1110', '0001', '0101']
+7 ['1000', '0100', '0010', '1010', '0001', '1001', '0101']
+7 ['1000', '0100', '0010', '0110', '0001', '1001', '0101']
+
+===== COMMAND
+cd /root/work/compact-limits && cat > snake5.py <<'EOF'
+import sys
+sys.path.insert(0, '.')
+from cl import closure, counted_least_ok
+n = 5
+found = []
+# enumerate induced paths (snakes) starting at 0, up to 6 vertices
+def rec(p, S):
+    if len(p) >= 2:
+        if closure(p, n, 3) != set(p):
+            found.append(list(p)); return True
+    if len(p) == 6: return False
+    u = p[-1]
+    for i in range(n):
+        v = u ^ (1 << i)
+        if v in S: continue
+        # induced: v adjacent only to u among p
+        if any(bin(v ^ w).count('1') == 1 for w in p[:-1]): continue
+        p.append(v); S.add(v)
+        r = rec(p, S)
+        p.pop(); S.discard(v)
+    return False
+rec([0], {0})
+print("snakes on 5 switches with <=6 settings that are not 3-rule sets:", len(found))
+print(found[:5])
+EOF
+timeout 300 python3 -I snake5.py
+===== PRINTED
+snakes on 5 switches with <=6 settings that are not 3-rule sets: 0
+[]
+
+===== COMMAND
+D=/mnt/project-files/handoff/open-questions/universal; mkdir -p $D/research/universal/ $D/proofs/ $D/lab/ $D/filing/; cat > $D/research/universal/compact_limits.md <<'EOF'
+State: UNFINISHED first save. Results so far are computed only.
+
+# Limits of one small machine with every property
+
+Computed (lab/compact_limits.py, to follow): on four switches, 1440 sets of legal settings that are not
+described by rules on three switches have a pair of settings whose shortest solution cannot be played
+without a hidden move, when hidden moves are counted. The smallest such set has seven settings: a path
+that visits the four settings with one switch on and never the setting with all switches off.
+
+Planned: (A) counted hidden moves break exact lengths at any size (Lean); (B) a machine whose reading
+covers every legal face of the rule gives a short certificate that a face is legal, so such a machine of
+polynomial size for the family f(a) = 0 would put coNP in NP/poly.
+EOF
+sleep 5; head -3 $D/research/universal/compact_limits.md
+===== PRINTED
+State: UNFINISHED first save. Results so far are computed only.
+
+# Limits of one small machine with every property
+
+===== COMMAND
+cd /root/work/compact-limits && timeout 600 python3 -I -c "
+import time, search as s
+t=time.time()
+D2=s.csp2_sets(); print(len(D2), time.time()-t)
+R=frozenset(x for x in range(16) if x!=0)
+cl3=s.closure(R,3)
+cand=set(cl3&D for D in D2 if (cl3&D)<=R); print('cand',len(cand))
+import itertools
+cnt=0; t=time.time()
+for A0 in cand:
+  for A1 in cand:
+    if A0|A1==R:
+      cnt+=1
+      if cnt<=50:
+        M=s.Machine(R,{0:A0,1:A1},1); r=s.evaluate(M)
+print(cnt, time.time()-t)
+"
+===== PRINTED
+Exit code 1
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    import time, search as s
+ModuleNotFoundError: No module named 'search'
+
+===== COMMAND
+cd /root/work/compact-limits && timeout 600 python3 -c "
+import time, search as s
+t=time.time()
+D2=s.csp2_sets(); print(len(D2), time.time()-t)
+R=frozenset(x for x in range(16) if x!=0)
+cl3=s.closure(R,3)
+cand=set(cl3&D for D in D2 if (cl3&D)<=R); print('cand',len(cand))
+cnt=0; t=time.time()
+for A0 in cand:
+  for A1 in cand:
+    if A0|A1==R:
+      cnt+=1
+      if cnt<=50:
+        M=s.Machine(R,{0:A0,1:A1},1); r=s.evaluate(M)
+print(cnt, time.time()-t)
+"
+===== PRINTED
+4170 4.961886882781982
+cand 2728
+3798 4.187325716018677
+
+===== COMMAND
+cd /root/work/compact-limits && python3 - <<'EOF'
+src = open('search.py').read()
+start = src.index('if __name__ == "__main__":')
+main = '''
+def best_combos(R, cand, h1=True):
+    R = frozenset(R)
+    best = {cb: False for cb in COMBOS}
+    nmach = 0
+    facesR = faces(R, n)
+    for A0 in cand:
+        for A1 in cand:
+            if tomask(A0) > tomask(A1): continue
+            if A0 | A1 != R: continue
+            nmach += 1
+            todo = [cb for cb in COMBOS if not best[cb]]
+            if not todo: return best, nmach
+            M = Machine(R, {0: A0, 1: A1}, 1)
+            memo = {'F': True}
+            def get(p):
+                if p not in memo:
+                    if p == 'C': memo[p] = M.C()
+                    elif p == 'counted': memo[p] = M.counted_least()
+                    elif p == 'zero_work': memo[p] = M.zero_work()
+                    elif p == 'onto': memo[p] = all(M.fiber_of_face(y, f) for (y, f) in facesR)
+                    elif p == 'strongH': memo[p] = get('onto')  # h=1: fibers nonempty => contractible
+                    elif p == 'strongPi': memo[p] = all(M.fiber_of_face(y, f) for (y, f) in facesR if popc(f) <= 2)
+                    elif p == 'bettiEq': memo[p] = M.bettiEq()
+                    elif p == 'blind': memo[p] = M.blind()
+                return memo[p]
+            for cb in todo:
+                if all(get(p) for p in cb):
+                    best[cb] = True
+    return best, nmach
+
+if __name__ == "__main__":
+    t0 = time.time()
+    D2 = csp2_sets()
+    print("sets closed under rules on two switches (incl. empty):", len(D2))
+    classes = {}
+    for m in range(1, 1 << NV):
+        S = [x for x in range(NV) if m >> x & 1]
+        c = canon(S)
+        classes.setdefault(c, S)
+    print("classes of nonempty sets:", len(classes), time.time() - t0)
+    reps = [S for S in classes.values() if closure(S, 3) != frozenset(S)]
+    print("classes not described by rules on three switches:", len(reps))
+    summary = {cb: [0, 0] for cb in COMBOS}
+    rows = []
+    for R in sorted(reps, key=lambda S: (len(S), tomask(S))):
+        R = frozenset(R)
+        cl3 = closure(R, 3)
+        cand = list(set(frozenset(cl3 & D) for D in D2 if (cl3 & D) <= R))
+        best, nmach = best_combos(R, cand)
+        rows.append((R, nmach, best))
+        for cb in COMBOS:
+            summary[cb][0 if best[cb] else 1] += 1
+        print(len(R), sorted(R), nmach, [ '+'.join(cb) for cb in COMBOS if not best[cb]], round(time.time() - t0), flush=True)
+    for cb in COMBOS:
+        print(" + ".join(cb), ": one hidden piece enough for", summary[cb][0], "classes, not enough for", summary[cb][1])
+    import pickle
+    pickle.dump(rows, open('/root/work/compact-limits/h1rows.pkl', 'wb'))
+'''
+open('search.py', 'w').write(src[:start] + main)
+EOF
+timeout 3000 python3 search.py > h1.log 2>&1 &
+sleep 60; tail -5 h1.log
+===== PRINTED
+11 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12] 489 ['F+counted', 'F+C+counted', 'F+zero_work'] 58
+11 [0, 1, 2, 3, 5, 6, 7, 8, 9, 11, 12] 617 ['F+counted', 'F+C+counted', 'F+zero_work'] 58
+11 [0, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12] 565 ['F+counted', 'F+C+counted', 'F+zero_work'] 59
+11 [0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 12] 133 ['F+counted', 'F+C+counted', 'F+zero_work'] 59
+11 [0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 12] 73 ['F+C', 'F+C+blind', 'F+C+strongPi', 'F+C+strongH', 'F+C+bettiEq', 'F+C+strongH+blind', 'F+counted', 'F+C+counted', 'F+zero_work'] 60

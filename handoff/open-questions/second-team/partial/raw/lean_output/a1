@@ -1,0 +1,4 @@
+== OneBallTilt.lean
+'OneBallTilt.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneBallTilt.never_stuck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneBallTilt.exact_later' depends on axioms: [propext, Classical.choice, Quot.sound]

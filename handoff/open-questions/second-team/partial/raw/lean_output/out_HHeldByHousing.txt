@@ -1,0 +1,6 @@
+/tmp/tmp.rV10HFKOpQ/F.lean:470:7: warning: unused variable `sx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.rV10HFKOpQ/F.lean:473:7: warning: unused variable `N0`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.rV10HFKOpQ/F.lean:537:9: warning: unused variable `lbx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`

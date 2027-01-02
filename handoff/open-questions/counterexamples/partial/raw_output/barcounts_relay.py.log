@@ -1,0 +1,9 @@
+relay n 1 N 3.. 5 ok 3
+relay n 2 N 3.. 11 ok 21
+relay n 3 N 3.. 17 ok 141
+relay n 4 N 3.. 23 ok 411
+rails n 1 N 3.. 5 ok 414
+rails n 2 N 3.. 11 ok 432
+rails n 3 N 3.. 17 ok 552
+rails n 4 N 3.. 23 ok 822
+constants ok to n=399

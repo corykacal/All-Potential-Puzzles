@@ -1,14 +1,16 @@
 # The four-sphere hypothesis is not needed in dimension five
 
-Can the [section theorem](section_links.md#the-section-theorem) drop its assumption that certain four-dimensional links are standard spheres? In target dimension five it can, if the hidden state may have a few more dimensions than the target: the link test alone then decides which targets have a mechanism with a standard setup and exact timing. If the hidden state must have the same dimension as the target, the assumption cannot be dropped, and a version of the same difficulty remains for cones with a boundary.
+Can the [section theorem](section_links.md#the-section-theorem) drop its assumption that certain four-dimensional links are standard spheres? In target dimension five it can, if the hidden state may have a few more dimensions than the target: the link test alone then decides which targets have a mechanism with a standard setup and exact timing. If the hidden state must have the same dimension as the target, dropping the assumption is equivalent to the PL four-dimensional Poincaré conjecture, and a version of the same difficulty remains for cones with a boundary.
 
 Status:
 
-* Theorem 1 (a source for cones on arbitrary homotopy four-spheres, and for many targets in every dimension from five on): written.
-* Corollary 2 (the section theorem is unconditional in dimension five): written.
-* Theorem 3 (equal dimension with a boundary, in terms of invertible homotopy four-spheres): written.
+* Theorem 1 (a source for cones on arbitrary homotopy four-spheres, and for many targets in every dimension from five on): reviewed.
+* Corollary 2 (the section theorem is unconditional in dimension five): reviewed.
+* Theorem 3 (equal dimension with a boundary, in terms of invertible homotopy four-spheres): reviewed.
 * General targets in dimension six and above: open. What stops the proof is stated at the end.
-* Nothing here is in Lean.
+* The exact algebra of the device over a cone and the connected sum calculation in Theorem 3: Lean-accepted, in [PushLift.lean](../../proofs/PushLift.lean). Continuity, limits and all statements about manifolds are outside Lean.
+
+[The second reading](four_sphere_bypass_review.md) found the three results sound after small repairs to Step 2, Step 5 and Theorem 3, which are in the text below. It also gives a second proof of Step 1.
 
 ## Terms
 
@@ -54,9 +56,9 @@ Let $\Sigma$ be a homotopy four-sphere, $B\subset\Sigma$ a PL ball, $W$ the clos
 
 By [Kervaire and Milnor](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor-ocr.pdf) ($\Theta_4=0$) $\Sigma$ bounds a contractible five-manifold $V$. Read $\partial V=\Sigma=W\cup B$ with the ball $B$ now playing the part of $B'$. All of $V,W,B'$ are contractible, so $V$ is an h-cobordism from $W$ to $B'$ relative to their common boundary $S^3$. Multiply by $S^1$. The result has dimension six and fundamental group $\mathbb Z$, whose Whitehead group is zero. The relative s-cobordism theorem gives $V\times S^1\cong W\times S^1\times[0,1]$, extending the given product structure along $S^3\times S^1$. Now $V\times D^2$ is a simply connected relative h-cobordism of dimension seven from $W\times D^2$ to $B'\times D^2$. Its side is $S^3\times[0,1]\times D^2\cup V\times S^1$, and there we have compatible product structures already. Extend them over $V\times D^2$. This gives $B'\times D^2\cong W\times D^2$, equal to the identity on $S^3\times D^2$ and carrying $B'\times S^1$ to $W\times S^1$. Add the identity on $B\times D^2$. ∎
 
-The circle step alone is the known fact $\Sigma\times S^1\cong S^4\times S^1$, see for instance [Verjovsky, Corollary 17](https://arxiv.org/pdf/2612.09805).
+The circle step alone is the known fact $\Sigma\times S^1\cong S^4\times S^1$. The same argument is the proof of [Verjovsky, Corollary 17](https://arxiv.org/pdf/2612.09805), which is worded for particular manifolds. Nothing here is taken from that paper.
 
-Write $h=(h_1,h_2)$. Extend it radially to $S^4\times\mathbb R^2\to\Sigma\times\mathbb R^2$ by $h(u,r\omega)=(h_1(u,\omega),\,r\,h_2(u,\omega))$ for $r\ge1$, $|\omega|=1$. This is a semialgebraic homeomorphism. It has $|h_2(u,w)|=|w|$ when $|w|\ge1$, $|h_2|\le1$ when $|w|\le1$, and $h(u,w)=(u,w)$ for $u\in B$.
+In the claim $D^2$ is a polygon. Carry it radially to the round disk, which is a semialgebraic change. Write $h=(h_1,h_2)$. Extend it radially to $S^4\times\mathbb R^2\to\Sigma\times\mathbb R^2$ by $h(u,r\omega)=(h_1(u,\omega),\,r\,h_2(u,\omega))$ for $r\ge1$, $|\omega|=1$. This is a semialgebraic homeomorphism. It has $|h_2(u,w)|=|w|$ when $|w|\ge1$, $|h_2|\le1$ when $|w|\le1$, and $h(u,w)=(u,w)$ for $u\in B$.
 
 ### Step 2. A push from a ball onto almost everything
 
@@ -64,7 +66,7 @@ Triangulate $\Sigma$ and take the barycentric subdivision. Its vertices name the
 
 Put $A=\{s\ge1/2\}$, and let $q:A\to\Sigma$ replace $s$ by $2s-1$. Since $|\chi_r(s)-(2s-1)|\le1/(2r)$ on $[1/2,1]$, $\psi_r\to q$ uniformly on $A$. The map $q$ restricts to a homeomorphism from $\{s>1/2\}$ onto $\Sigma\setminus T$.
 
-**We may take $A$ inside the ball $B$.** $\Sigma$ is simply connected, so the inclusion of the graph $\Gamma$ is homotopic to a PL embedding into a small ball $B_0$. For a one-dimensional $\Gamma$ in a four-manifold a generic homotopy is an embedding at every time, since double points at a time form a set of dimension $1+1+1-4<0$. The codimension is three, so this isotopy is induced by an ambient PL isotopy. Hence $\Gamma$ lies in the interior of a ball. A homeomorphism of $\Sigma$ that only changes $s$ shrinks $A$ into any neighborhood of $\Gamma$. Its inverse carries the ball to a ball containing $A$. Use that ball in Step 1.
+**We may take $A$ inside the ball $B$.** $\Sigma$ is simply connected, so the inclusion of the graph $\Gamma$ is homotopic to a PL embedding into a small ball $B_0$. For a one-dimensional $\Gamma$ in a four-manifold a generic homotopy is an embedding at every time, since double points at a time form a set of dimension $1+1+1-4<0$. The codimension is three, so this isotopy is induced by an ambient PL isotopy. Hence $\Gamma$ lies in the interior of a PL ball $B_1$. For $0<t<1$ star every simplex that meets both $\Gamma$ and $T$ at an interior point with $s=t$, in order of decreasing dimension. In the resulting subdivision no simplex meets both $\Gamma$ and $T$, so $\{s\ge t\}$ is exactly the union of the simplices spanned by vertices of $\Gamma$ and starring points. The subdivisions for two values of $t$ are isomorphic by matching the starring points. This isomorphism is a PL homeomorphism of $\Sigma$ that carries $\{s\ge1/2\}$ to $\{s\ge1-\varepsilon\}$. For small $\varepsilon$ the latter lies in $B_1$. The inverse carries $B_1$ to a PL ball that contains $A$. Use that ball in Step 1. (Changing $s$ alone along the join lines is semialgebraic but not PL, and Step 1 needs a PL ball.)
 
 Define
 $$\delta(u,w)=\psi_{\max(1,|w|)}\big(h_1(u,w)\big)\in\Sigma,\qquad u\in S^4,\ w\in\mathbb R^2 .$$
@@ -114,9 +116,11 @@ The section uses the one tip pose $w_0=0$, $c_0=0$, and bounded values of $w/\rh
 
 ### Step 5. Gluing
 
+Replace each neighborhood by its part $\rho\le1/2$ and rescale $\rho$. The neighborhoods are then disjoint from $D$: a point of $S_i\times C\Sigma_i$ with $\rho<1$ has the local homology of a $d$-manifold, an interior point of a boundary ridge has none in degree $d$, and $D$ is the closure of such points. Use one small $b$ for all $\Sigma_i$.
+
 First let $K$ have no boundary ridges. Remove the open cones $\{\rho<1\}$ from $S_i\times C\Sigma_i$ and call the rest $K_0$. Glue $K_0\times D^2\times D_b$ to $S_i\times E_i$ along $\rho=1$ by the trivialization of Step 4. That trivialization holds for all $\rho>0$, so over $K\setminus S$ the result is the product with $D^2\times D_b$. The result $Y$ is a compact connected manifold with boundary of dimension $d+7$, with a finite semialgebraic atlas and a reading onto $K$.
 
-A path in $K$ meets $S$ in a compact set. Cover that set by finitely many disjoint closed time intervals on each of which the path stays in one $S_i\times\{\rho<1\}$. On these copy the $S_i$ coordinate and use Step 4. On the others use the product with a convex fiber. Poses at the finitely many division times are free. So $Y\to K$ has both ends. The section $(x,0,0)$ off $S$ extends the section of Step 4.
+A path in $K$ meets $S$ in a compact set. Cover that set by finitely many disjoint closed time intervals on each of which the path stays in one $S_i\times\{\rho<1\}$, with the visits to $S$ in their interiors relative to the clock. On these copy the $S_i$ coordinate and use Step 4. On the others use the product with a convex fiber. Poses at the finitely many division times are free. So $Y\to K$ has both ends. The section $(x,0,0)$ off $S$ extends the section of Step 4.
 
 The interior of $Y$ is an open source of dimension $d+7$. The same proof works there, with references in the interior.
 
@@ -134,7 +138,7 @@ By [the cone theorem](cone_fold.md) and [its branched cover form](cone_fold.md#a
 $$S^4\cong 5DL\# Q_5\longrightarrow DL\#S^4=DL .$$
 Over $DL\setminus\operatorname{int}B_2$ it is five disjoint copies. This contains the first half $L$, so there is a section over $L$.
 
-**2.** A five-dimensional source gives a fold $S^4\to L$ with a simplicial section, by the cone theorem. The section is a PL embedding $L\subset S^4$. Its boundary $S^3$ also bounds the closure of the complement. Cap both sides with balls to get $S^4\cong\Sigma\#Q'$. Here $DL=\Sigma\#(-\Sigma)$, so $DL\#(Q'\#(-Q'))\cong S^4$, which is the condition in 1. Conversely that condition makes $\Sigma$ invertible.
+**2.** A five-dimensional source gives a fold $S^4\to L$ with a simplicial section, by the cone theorem. The section is a PL embedding $L\subset S^4$. Its boundary $S^3$ also bounds the closure of the complement. This closure is a connected PL manifold: it is connected by Alexander duality, and at a boundary point the link of $\partial L$ is a PL two-sphere in a three-sphere, which bounds a ball on each side by Alexander's theorem. Cap both sides with balls to get $S^4\cong\Sigma\#Q'$. Here $DL=\Sigma\#(-\Sigma)$, so $DL\#(Q'\#(-Q'))\cong S^4$, which is the condition in 1. Conversely that condition makes $\Sigma$ invertible.
 
 **3.** If every homotopy four-sphere is invertible then so is every $DL$, and 1 applies. Conversely apply 2 to each punctured homotopy four-sphere. ∎
 
@@ -147,16 +151,18 @@ Over $DL\setminus\operatorname{int}B_2$ it is five disjoint copies. This contain
 | With a section, target dimension five, source dimension free | None, Corollary 2 |
 | With a section, no boundary ridges, source dimension $d\ge5$ | Equivalent to SPC4, [Theorem 5](../universal/departure_limits.md) |
 | Five-dimensional source for all cones on compact contractible four-manifolds | Equivalent to invertibility of all homotopy four-spheres, Theorem 3 |
-| Source dimension $d+1$ with a section, boundary ridges and a nonstandard interior link | Not settled. Theorem 1 gives $d+9$ |
+| Source dimension $d+1$ with a section, boundary ridges and a nonstandard interior link | Not settled. Theorem 1 gives $d+9$ for its targets |
 | With a section, source dimension free, $d\ge6$, singular set not as in Theorem 1 | Open. SPC4 implies it |
 
 The [compact family](section_extension.md) and [finite parameter](finite_lifts.md) dimensions keep the hypothesis on interior links. Theorem 1 lifts single paths, not families, and its source is larger than those sharp bounds.
 
-SPC4 should be treated as open. [Verjovsky](https://arxiv.org/pdf/2612.09805) derives consequences of a December 2026 preprint that claims homotopy four-spheres which are not standard and not invertible, and states that he knows of no independent verification. Nothing here uses that claim. If it is right, the row with SPC4 and the row with invertibility are false statements, while Corollary 2 is unaffected.
+No proof in this note depends on whether SPC4 is true. In December 2026 manuscripts were posted that claim it is false. One of them also claims homotopy four-spheres that have no inverse under connected sum. [Verjovsky](https://arxiv.org/pdf/2612.09805) derives consequences of that one and knew of no published independent verification on December 6, 2026. A separate Lean proof of the bare statement that the smooth conjecture fails in dimension four is [reported to build without gaps](https://isitsolved.com/lean/receipts/d02985e9d68f) and to [pass a comparison with its intended statement](https://web.stanford.edu/~qren18/blog/s4pc/2026-12-05-initial-thoughts.html). The second report also says that the manuscript with the claim on inverses remains unverified. These are second-hand reports. Neither the manuscripts nor that Lean proof were read for this note.
+
+If SPC4 fails, then for every $d\ge5$ some target without boundary ridges satisfies the link conditions and has no source of dimension $d$ with a section, while Corollary 2 is unaffected. If some homotopy four-sphere is not invertible, then some cone in Theorem 3 needs source dimension six.
 
 ## What was checked by program
 
-[tip_push.py](../../lab/tip_push.py) uses the boundary of the 5-simplex carried to the round four-sphere, with the identity for $h$. It follows a direction path that tours about 36 random targets, many of them on the 2-skeleton, one in each interval $[2^{-j-1},2^{-j}]$, with $\rho=t$. At the sampled times the reading was exact up to $10^{-12}$ and $|c-c_0|\le2t$. [Its tests](../../lab/test_tip_push.py) also compare $\psi_r$ with its limit and identify $T$ with the level $s=0$. Run `python3 -B lab/test_tip_push.py`, about one second, with numpy. This tests Steps 2 to 4 only where $\Sigma$ is standard. It says nothing about Step 1.
+[tip_push.py](../../lab/tip_push.py) uses the boundary of the 5-simplex carried to the round four-sphere, with the identity for $h$. It follows a direction path that tours about 36 random targets, many of them on the 2-skeleton, one in each interval $[2^{-j-1},2^{-j}]$, with $\rho=t$. At the sampled times the reading was exact up to $10^{-12}$ and $|c-c_0|\le2t$. [Its tests](../../lab/test_tip_push.py) also compare $\psi_r$ with its limit and identify $T$ with the level $s=0$. Run `python3 -B lab/test_tip_push.py`, about one second, with numpy. [A separate test](../../lab/test_push_twist.py) shares no code with it and uses an $h$ that is far from the identity over a small cap. It checks the bundle off the tip, the section, joins with both ends prescribed, and tip lifts whose references lie on the boundary of $E$, with errors below $10^{-10}$. Run `python3 -B lab/test_push_twist.py`, about seven seconds, with numpy. Both programs test Steps 2 to 4 only where $\Sigma$ is standard. They say nothing about Step 1.
 
 ## What stops the proof from dimension six on
 
@@ -164,11 +170,17 @@ Let $K$ have a vertex whose link $L$ has dimension five and itself contains isol
 
 Raising the dimension by a product does not help by itself. If $K$ is not a PL manifold at a point, neither is $K\times\mathbb R^k$, because a join of $\Sigma$ with a sphere still has $\Sigma$ as the link of a face.
 
+## Open steps
+
+* Dimension six and above in general. The missing piece is a family of controls on the device over a five-dimensional link with one nonstandard point, as described above.
+* The least source dimension for the suspension of a nonstandard four-sphere lies between 6 and 12. Replacing the disk plane by a line in this construction is impossible with a semialgebraic identification $h$, as shown in [the second reading](four_sphere_bypass_review.md#what-was-tried-beyond-the-note).
+* Whether source dimension $d+1$ suffices with boundary ridges and a nonstandard interior link.
+
 ## Sources
 
 * M. Kervaire and J. Milnor, [Groups of homotopy spheres I](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kervaire-milnor-ocr.pdf). Used: $\Theta_4=\Theta_5=0$.
 * M. Iori and R. Piergallini, [4-manifolds as covers of the 4-sphere branched over non-singular surfaces](https://arxiv.org/pdf/math/0203087). Main theorem.
-* A. Verjovsky, [Conditional consequences of the proposed exotic four-spheres](https://arxiv.org/pdf/2612.09805). Corollary 17 for the product with a circle, Remarks 3 and 13 for invertibility.
+* A. Verjovsky, [Conditional consequences of the proposed exotic four-spheres](https://arxiv.org/pdf/2612.09805). Corollary 17 for the product with a circle, Remarks 3 and 13 for invertibility. Background only, no proof here uses it.
 * The relative s-cobordism theorem, the vanishing of the Whitehead group of $\mathbb Z$, PL general position with isotopy extension in codimension three, and Whitehead triangulation are quoted as standard.
 
 A short search found no earlier result on the question for timed path lifting. No priority is claimed.

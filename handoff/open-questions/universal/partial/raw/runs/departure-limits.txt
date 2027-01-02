@@ -1,0 +1,651 @@
+===== COMMAND
+cat > /mnt/project-files/handoff/open-questions/universal/research/universal/departure_limits_review.md <<'EOF'
+> State: verdicts complete, reasons being written out. The [index](../../index/theorems.md) gives the current status.
+
+# Second reading of [departure_limits](departure_limits.md)
+
+| Statement | Verdict |
+|---|---|
+| Theorem 1 (necessary conditions, every dimension) | Correct. Equivalent to condition (*) of departure_criterion.md, so by that note it is also sufficient |
+| Theorem 2 (suspensions of links with positive Ricci curvature) | Correct after three small repairs: the energy of the shortened path is at most s E(w), not s^2 E(w); the set X is semialgebraic because it is a union of connected components of {E~ <= c}; the covering map for M not simply connected must be taken semialgebraic, for example simplicial |
+| Theorem 3 (no algorithm in dimension five and up) | Correct |
+| Corollary (threshold five) | Correct given the two procedures it quotes |
+| Theorem 4 (with a section) | Correct. Its dimension-five half speaks only of devices of dimension five |
+| Theorem 5 (link with the smooth four-dimensional Poincare conjecture) | Correct after one repair: the two triangulations near z are compared through a small polyhedral neighborhood, not through the image of the chart ball. That conjecture was reported false in December 2026 with two machine-checked proofs, whose written arguments were not yet refereed in the sources read |
+| "Why the version without a dimension bound is different" | The dimension count is correct |
+| "Remaining", items 1 and 2 | Out of date. departure_criterion.md answers both: finite group of a closed PL link is enough, and Theorem 1 is complete |
+EOF
+cd /root/app/handoff/open-questions; cat README.md; cat departure-travel/research/universal/departure_dimension.md; cat departure-travel/filing/departure_dimension.md; diff -r departure-travel/research/universal/departure_dimension.md /mnt/project-files/handoff/open-questions/departure-travel/research/universal/departure_dimension.md && echo same
+===== PRINTED
+(output truncated: the command printed 29.9KB; only the start was returned, and a saved copy of this result holds only that start. The command's whole output is in the file /root/.claude/projects/-home-user/aac544ed-28b3-4d32-b3b5-e0a207cb7de3/tool-results/bnzq4qv5q.txt. If the file is gone, run the command again with head, tail or grep, if that is safe.)
+# Unfinished work on open questions
+
+**This is a backup of work in progress. Nothing here has been filed or confirmed, and the index does not list it.** Each folder takes up questions from [the list of open questions](../../research/open_questions.md).
+
+Inside each folder, `research/`, `proofs/` and `lab/` mirror the places the files are meant for, and links in the notes assume those places. The first line of each Lean file marks it as unfiled. To finish, take one folder at a time, check it, file its pieces, update the index, and delete the folder in the same commit.
+# How large a device for departure must be
+
+**Question.** A device is a space of poses with a reading, and departure means that every requested path of readings can be followed on time from every hidden pose. How many dimensions of poses does this need, first for the cone on $S^2\times S^2$, and then for an arbitrary complex?
+
+**Answer.** For the cone on $S^2\times S^2$ the least number is exactly six, one more than the cone itself. For an arbitrary finite complex that has a device at all, a bound depends only on the dimension $d$ of the complex: $(9\cdot5^{d-2}-1)/2$ pose dimensions suffice for $d\ge2$, so the number of loose movers is also bounded by $d$ alone.
+
+Status: Theorem 1 (exactly six) written. Theorem 2 (seven, with the final pose prescribed too) written. Theorem 3 (a bound from $d$ alone) written, and it uses the reviewed Theorem 2 of [departure_criterion.md](departure_criterion.md). The saddle identity of Lemma 2 for integers and the arithmetic of the recursion in Theorem 3 are Lean-accepted in [DepartureSize.lean](../../proofs/DepartureSize.lean). No topological step is in Lean.
+
+## Definitions and statements
+
+The model is that of [departure_criterion.md](departure_criterion.md). A device for a polyhedron $K$ is a nonempty manifold $X$ without boundary with a continuous reading $r:X\to K$, semialgebraic in an atlas of Euclidean charts. *Departure*: every path in $K$ lifts on its own clock from every pose over its start. *Both ends*: the final pose may be prescribed as well. $C^\circ L$ is the open cone on $L$ and $CL$ the closed one. Points of a cone are written $[y,\rho]$ with direction $y$ and radius $\rho$. All paths are only assumed continuous.
+
+Let $L=S^2\times S^2$ and let $\eta:S^3\times S^3\to L$ be the product of two Hopf maps, where $S^3\subset\mathbb C^2$ and the Hopf map forgets a common phase.
+
+**Theorem 1.** Every device with departure for $C^\circ L$ or $CL$ has dimension at least six near the tip. Dimension six is enough: $\mathbb R^6$ is a device for $C^\circ L$ and $S^6$ is one for $CL$. Explicitly, the set
+$$M=\{(z,w)\in S^3\times S^3:\ \operatorname{Re}(z_1+w_1-z_1w_1+z_2w_2)=0\}$$
+is a five-sphere, $f=\eta|_M:M\to L$ lifts every path from every start, and the device is $\mathbb R^6\to C^\circ L$, $\rho u\mapsto[f(u),\rho]$ for $u\in M\cong S^5$.
+
+**Theorem 2.** $\mathbb R^7$ is a device for $C^\circ L$ with both ends.
+
+**Theorem 3.** Let $K$ be a finite connected simplicial complex of dimension $d\ge2$ that has a device with departure. Then it has one with both ends whose source is a closed connected manifold of dimension at most
+$$D(d)=\frac{9\cdot5^{\,d-2}-1}{2},\qquad D(2)=4,\ D(3)=22,\ D(4)=112,\ D(5)=562.$$
+Consequently at most $3D(d)-1+\lceil D(d)(D(d)+1)/6\rceil$ connected loose polyhedral movers in one fixed enclosure suffice. For $d\le1$ dimension $d+2$ is enough.
+
+**Theorem 4 (lower bound for other links).** Let $L$ be a closed connected oriented PL manifold of dimension $\ell\ge2$ with $H^j(L;\mathbb Q)\ne0$ for some $0<j<\ell$. Every device with departure for the cone on $L$ has dimension at least $\ell+2$.
+
+## 1. The lower bound
+
+Proof of Theorem 4, which contains the lower bound of Theorem 1. Let $n=\ell+1$ be the dimension of the cone and let the device have dimension $N$ near a pose $p$ over the tip. By the exit estimate of [exit_links.md](../departure/exit_links.md), the poses near $p$ that read a given point have dimension at most $N-n$, since any point can be made a vertex. So $N\ge n$. Suppose $N=n$. Then all fibers near $p$ are discrete. Departure also makes $r$ open, by the same note.
+
+Let $B$ be a closed chart ball about $p$, small enough that $r(B)$ lies in the open cone and that $p$ is its only point over the tip. Let $\varepsilon$ be less than the least radius read on $\partial B$, and let $U$ be the component containing $p$ of the poses in $B$ with radius less than $\varepsilon$. Then $r:U\setminus p\to L\times(0,\varepsilon)$ is a proper open semialgebraic map with finite fibers between connected oriented $n$-manifolds.
+
+*Its degree is not zero.* Let $S$ be the closed semialgebraic set of points where the map is not a local homeomorphism. At a generic point of a part of $S$ of dimension $n-1$, the set $S$ and its image are smooth hypersurfaces, $S$ maps to its image by a local homeomorphism, and each side of $S$ maps homeomorphically to one side of the image. Openness forces the two sides to go to different sides, so the map is a local homeomorphism there, which is a contradiction. Parts of dimension $n$ cannot occur, because the fibers are finite. So $\dim S\le n-2$, the complement of $S$ is connected, and the local degree is the same sign at all its points. The degree is, up to sign, the number of preimages of a generic point, and it is positive because $r$ is open and proper.
+
+A proper map of nonzero degree between oriented manifolds is injective on rational cohomology: for a class $\alpha\ne0$ choose $\beta$ with compact support and $\int\alpha\beta=1$, and then $\int r^*\alpha\,r^*\beta\ne0$. But the direction map is defined on all of $\operatorname{int}B\setminus p$, which has the homotopy type of $S^{\ell}$. So a class of degree $j$ with $0<j<\ell$ is zero already on $\operatorname{int} B\setminus p$, hence on $U\setminus p$. This contradicts injectivity. $\square$
+
+For $L=S^2\times S^2$ take $j=2$: the dimension is at least six.
+
+## 2. The five-sphere
+
+**Lemma 1.** $M$ is semialgebraically homeomorphic to $S^5$, and $X=\{\operatorname{Re}(z_1+w_1-z_1w_1+z_2w_2)\le0\}\subset S^3\times S^3$ to the closed six-ball with boundary $M$.
+
+*Proof.* In real coordinates $z=(x_0,x_1,x_2,x_3)$ with $z_1=x_0+ix_1$, $z_2=x_2+ix_3$, and likewise for $w$, the function is $x_0+\langle w,v(z)\rangle$ with $v(z)=(1-x_0,\,x_1,\,x_2,\,-x_3)$. Its length is $|v|=\sqrt{2-2x_0}$. For fixed $z$ the points $w\in S^3$ with $\langle w,v\rangle\le-x_0$ form a closed round cap about $-v/|v|$, as follows. The cap is empty when $x_0>|v|$, that is when $x_0>x^*:=\sqrt3-1$. It is the single point $-v/|v|$ when $x_0=x^*$. For $x_0<x^*$ it is a ball of positive radius and not the whole sphere, because $-x_0\ge|v|$ never holds. So $X$ lies over the ball $\{z\in S^3:x_0\le x^*\}\cong B^3$, and each fiber is a three-ball that shrinks to a point exactly on the boundary sphere. The first coordinate of $v/|v|$ is $\sqrt{(1-x_0)/2}>0$, so the rotation that takes $(1,0,0,0)$ to $v/|v|$ in their common plane depends continuously on $z$ and identifies all the caps. Hence $X\cong\{(b,c)\in B^3\times\mathbb R^3:|c|^2\le1-|b|^2\}=B^6$, and $M$ corresponds to $|c|^2=1-|b|^2$. All maps are semialgebraic. $\square$
+
+**The fibers.** Over $y=\eta(z,w)$ the fiber of $\eta$ is the torus of points $(e^{is}z,e^{it}w)$, and on it the defining function is
+$$F(s,t)=\operatorname{Re}\big(Ae^{is}+Be^{it}+De^{i(s+t)}\big),\qquad A=z_1,\ B=w_1,\ D=z_2w_2-z_1w_1 .$$
+$A$, $B$, $D$ are never all zero: $z_1=w_1=0$ gives $|D|=|z_2w_2|=1$. With $P=\partial_s^2+\partial_t^2-\partial_s\partial_t$, an elliptic operator with constant coefficients, $PF=-F$. Each of the three waves satisfies this equation separately. This common equation is the whole idea: a function with $PF=-F$ has no local maximum or minimum of value zero, so its zero set never begins or ends.
+
+**Lemma 2.** At a point where $F=0$ and $F_s=F_t=0$, either the second derivatives form a nondegenerate form of mixed sign, or in suitable signs $F=\mp4a\sin\frac{s'}2\sin\frac{t'}2\sin\frac{s'+t'}2$ with $a>0$, in coordinates $s',t'$ centered there. In both cases finitely many curves of zeros leave the point, along which the gradient is not zero and which cross small circles about the point transversally.
+
+*Proof.* Let $x,y,z$ be the real parts of the three terms at the point, so $x+y+z=F=0$. The second derivatives are $F_{ss}=-(x+z)$, $F_{tt}=-(y+z)$ and $F_{st}=-z$. The determinant is
+$$(x+z)(y+z)-z^2=xy+yz+zx=-\tfrac12(x^2+y^2+z^2).$$
+It is negative unless $x=y=z=0$. In that case the three terms are $ia_1,ib_1,id_1$ with real numbers, and the gradient conditions read $a_1+d_1=b_1+d_1=0$. So $a_1=b_1=-d_1=\pm a$, not zero, and $F=\mp a(\sin s'+\sin t'-\sin(s'+t'))$, which is the stated product. Its zeros near the point are the lines $s'=0$, $t'=0$, $s'+t'=0$. $\square$
+
+The second case does occur, for example at $z_1=w_1=i/\sqrt3$, $z_2w_2=-\frac13-\frac i{\sqrt3}$.
+
+**Lemma 3.** Let $D_0$ be a small closed disc in the $(s,t)$-plane and $F\not\equiv0$ a function of the above kind. Every component of $\{F=0\}\cap D_0$ meets $\partial D_0$.
+
+*Proof.* Let $\psi=\cos(s-s_0)+\cos(t-t_0)+\cos(s+t-s_0-t_0)$ with $(s_0,t_0)$ the center. It is positive on $D_0$ when $D_0$ is small, and $P\psi=-\psi$. So $u=F/\psi$ satisfies an elliptic equation without a term of order zero and obeys the maximum principle. If $F=0$ on the boundary of a region inside $D_0$, then $F=0$ on that region and hence everywhere, which is excluded. Now let $Q$ be a component of the zero set that misses $\partial D_0$. By the above it encloses no region. So arbitrarily small connected neighborhoods of $Q$ remain connected after $Q$ is removed, and they contain no further zeros when small. On such a set $F$ has one sign. Then the points of $Q$ are local extrema of value zero. By Lemma 2, and trivially at regular points, there are none. $\square$
+
+**Lemma 4 (leaving a singular pose).** Let $\pi:E\to L$ be a continuous map, $p\in E$, and $\sigma:[0,1]\to\pi^{-1}(\pi(p))$ a path from $p$ such that for each $r>0$ nearby readings have a continuous choice of poses near $\sigma(r)$, continuous in $r$ as well. Then every path that starts at $\pi(p)$ lifts from $p$ for a short time.
+
+*Proof.* The choice is a map $\Sigma(y,r)$ defined for $|y-\pi(p)|<\delta(r)$, with $\Sigma(\pi(p),r)=\sigma(r)$ and $\delta$ positive, continuous and increasing. Shrinking $\delta$ makes $\Sigma(y,r)$ within $r$ of $\sigma(r)$. Given a path $\gamma$, choose a continuous increasing $r(\tau)$ with $r(0)=0$, positive for $\tau>0$, and $\delta(r(\tau))>\sup_{\tau'\le\tau}|\gamma(\tau')-\gamma(0)|$. This is possible because the right side tends to zero. The lift is $\Sigma(\gamma(\tau),r(\tau))$. $\square$
+
+**Proposition 5.** $f:M\to L$ is onto and lifts every path from every start.
+
+*Proof.* *Onto.* $F$ has mean zero on the torus and is not identically zero, so it has a zero.
+
+*Uniform local lifting.* We show that every $p_0\in M$ has neighborhoods $V\ni p_0$ in $M$ and $W\ni f(p_0)$ such that every path in $W$ lifts, for its whole duration, from every start in $V$. Use a local semialgebraic section of $\eta$, so that near $p_0$ the set $M$ is $\{(y,s,t):F_y(s,t)=0\}$ with $F_y$ depending continuously on $y$. If the gradient of $F$ at $p_0$ is not zero this is the implicit function theorem. Otherwise let $D_0$ be a small disc about the coordinates $(s_0,t_0)$ of $p_0$. By Lemma 2 the zeros of $F$ over $f(p_0)$ in $D_0$ are four or six arcs from the center, which cross $\partial D_0$ transversally. Choose $W$ small. Then for $y\in W$ the zeros of $F_y$ on $\partial D_0$ are exactly four or six points $e_j(y)$, continuous in $y$. Let $V$ be the set of poses over $W$ with $(s,t)\in D_0$.
+
+Let $\gamma$ be a path in $W$ and $p\in V$ a pose over its start. If $p$ lies over $\partial D_0$ it is some $e_j(\gamma(0))$, and $e_j(\gamma(\tau))$ is a lift. Otherwise Lemma 2 and Lemma 4 give a lift for a short time $[0,\tau_0)$ within $D_0$. By Hardt's theorem there is a finite partition of $W$ into connected semialgebraic pieces over each of which the family $\{F_y=0\}\cap D_0$, together with its part on $\partial D_0$, is a product. It can be chosen so that the closure of a piece adds only pieces of smaller dimension. Let $m$ be the largest dimension of a piece that $\gamma$ visits during $(0,\tau_0)$. The times spent in pieces of dimension $m$ form an open set, and each such piece is open in their union. So there is an open interval $I\subset(0,\tau_0)$ during which $\gamma$ stays in one piece. Follow the short lift until a time in $I$. By Lemma 3 the component of the zero set that contains the pose reaches $\partial D_0$. Over the piece the family is a product, so during $I$ the pose can move along that component to some $e_j(\gamma(\tau))$. Follow $e_j(\gamma(\tau))$ from then on.
+
+*Global lifting.* $M$ is compact. So finitely many of the sets $V$ cover it, and there is one $\epsilon>0$ such that from every pose each path that stays within $\epsilon$ of its start lifts. Cut a given path into finitely many such parts. $\square$
+
+**Proof of Theorem 1.** Read $[f(u),\rho]$ at $\rho u\in\mathbb R^6$. Let $(y(\tau),\rho(\tau))$ be a path with a prescribed start. On each component $J$ of $\{\rho>0\}$ lift $y$ by Proposition 5, from the prescribed start if $J$ contains it, and otherwise from any pose at an interior time, forward and backward along compact intervals that exhaust $J$. Put $0$ where $\rho=0$. The lift $\rho u$ is continuous because $|\rho u|=\rho$, however often the path visits the tip. For $CL$ use $S^6=\{(\omega,h)\in\mathbb R^6\times\mathbb R:|\omega|^2+h^2=1\}$ with the same reading of $\omega$, and $h=\pm\sqrt{1-\rho^2}$ with the sign of the start. $\square$
+
+With [collar_lift.md](../departure/collar_lift.md) applied to $S^6$, the closed cone on $S^2\times S^2$ has a mechanism with departure and at most $17+7=24$ loose movers.
+
+## 3. Prescribing the final pose as well
+
+**Lemma 6.** Let $r:X\to K$ be a continuous semialgebraic map of semialgebraic sets with departure. It has both ends exactly when all its fibers are connected.
+
+*Proof.* A constant path with arbitrary ends shows that connected fibers are necessary. Conversely let a path $\gamma$ and two end poses be given. As in Proposition 5, Hardt's theorem gives an open time interval $I$ during which $\gamma$ stays in one piece over which $r$ is a product with a fiber $\Phi$. Lift $\gamma$ from the first pose up to a time in $I$, and backward from the last pose down to a later time in $I$. Between these times join the two points of $\Phi$ by a path in $\Phi$, which is connected and semialgebraic, hence path connected. $\square$
+
+**Lemma 7.** On every torus fiber, $\{F\le0\}$ is connected.
+
+*Proof.* This is the argument of Courant. The form $k^2+l^2-kl$ has least nonzero value 1 on integer pairs, attained at $\pm(1,0),\pm(0,1),\pm(1,1)$ only. So on functions of mean zero the energy $q(u)=\int(u_s^2+u_t^2-u_su_t)$ is at least $\int u^2$, with equality only for functions with $Pu=-u$, which are trigonometric polynomials. Suppose $\{F<0\}$ had two components. Let $u_1,u_2$ be $F$ restricted to them and extended by zero. Then $q(u_i)=\int u_i^2$, and a combination $u=c_1u_1+c_2u_2\ne0$ has mean zero and $q(u)=\int u^2$. So $u$ is a trigonometric polynomial. It vanishes on the open set $\{F>0\}$, which is not empty, hence everywhere, a contradiction. So $\{F<0\}$ is connected. By Lemma 2 every zero of $F$ is a limit of points with $F<0$, so $\{F\le0\}$ is connected. $\square$
+
+**Proof of Theorem 2.** Let $G$ be the function that defines $M$, and $Y=\{(z,w,k)\in S^3\times S^3\times\mathbb R:k^2=-G(z,w)\}$. This is the double of the six-ball $X$ of Lemma 1, so $Y\cong S^6$. Read $\eta(z,w)$. *Departure:* given a path in $L$ and a start $(x,k)$, lift the path to $S^3\times S^3$ from $x$ by the bundle $\eta$, and use this lift until $G$ first vanishes, if ever. From then on use the lift in $M$ given by Proposition 5. This is a path in $X$. Put $k=\pm\sqrt{-G}$ with the sign of the start. *Fibers:* the fiber is the double of $\{F\le0\}$ along $\{F=0\}$, which is not empty. By Lemma 7 it is connected. The cone of this map, as in the proof of Theorem 1, has source $\mathbb R^7$. It has departure and connected fibers, the tip fiber being one point. Lemma 6 gives both ends. $\square$
+
+For $CL$ with both ends add two coordinates as in the last step of Theorem 1, with $h\in\mathbb R^2$. The source is $S^8$.
+
+## 4. A bound from the dimension of the complex
+
+The earlier construction glues in, over each face of codimension at least three, a bundle with fiber $\mathbb R^{k+1}$ over the slice $N$, where $k$ depended on the manifold $N$. Only this has to be improved.
+
+**Proposition 8.** Let $N$ be a closed connected semialgebraic manifold of dimension $n\ge2$ with finite fundamental group, and $k\ge4n+1$. There is a semialgebraic homeomorphism over $S^k$
+$$\Theta:N\times S^k\to N\times S^k,\qquad \Theta(x,u)=(P_{c(u)}x,\,u),$$
+such that $N\times\mathbb R^{k+1}\to C^\circ N$, $(x,w)\mapsto\big[P_{c(w/|w|)}x,\ |w|\big]$, has both ends.
+
+*Proof.* Let $M\to N$ be the universal cover, which is compact, and $G$ its group.
+
+*Moves.* Cover $N$ by evenly covered charts $U_j\cong(-2,2)^n$ with the larger charts $(-3,3)^n$ still evenly covered, such that the closed cubes $[-1,1]^n$ already cover $N$. For $|v|_\infty\le\frac12$ the map $x\mapsto x+(1-|x|_\infty/2)v$ of $U_j$, extended by the identity, is a homeomorphism of $N$ as in Section 2 of [departure_criterion.md](departure_criterion.md). It is joined to the identity by scaling $v$, so it lifts to a homeomorphism of $M$ that commutes with $G$. The lift moves all copies of $U_j$ in $M$ at the same time. A list $c$ of parameters for several rounds through all $j$ gives $P_c$ on $N$ and $\tilde P_c$ on $M$. Lists form a cube $C$, and $P_0$ is the identity. In the earlier construction different copies of $U_j$ had separate parameters. That is not needed, and dropping it makes the bundle over $N$ a product.
+
+*Following a homotopy.* (i) *Let $T$ be a compact semialgebraic set and $H:T\times[0,1]\to M$ a semialgebraic homotopy from $a_0$ to $a_1$. There is a continuous semialgebraic $e:T\to C$, for some number of rounds, with $\tilde P_{e(\tau)}a_0(\tau)=a_1(\tau)$, and $e(\tau)=0$ wherever $H(\tau,\cdot)$ is constant.* By cutting $[0,1]$ into short pieces we may assume that $a_0$ and $a_1$ are as close as we like, and equal where $H$ is constant. Embed $M$ in a Euclidean space with a semialgebraic neighborhood retraction. Retracting segments gives short paths $\Pi(x,x',\cdot)$ from $x$ to $x'$, constant when $x=x'$. Take a semialgebraic partition of unity $\mu_j$ on $N$ with $\mu_j$ supported in the closed cube $[-1,1]^n$ of $U_j$. Put $b_j=\Pi\big(a_0,a_1,\sum_{i\le j}\mu_i(a_0)\big)$, where $\mu_i$ is read through $M\to N$. The $j$-th move has to take $b_{j-1}$ to $b_j$. Where $\mu_j(a_0)=0$ these agree, and the parameter is zero. Elsewhere $a_0$ lies in one copy of the closed cube of $U_j$ and the short path stays in a slightly larger cube, so the parameter is the difference of $b_j$ and $b_{j-1}$ in the chart divided by $1-|b_{j-1}|_\infty/2\ge\frac14$. It is small, and it is continuous because it tends to zero where $\mu_j(a_0)$ does.
+
+*A set with connected fibers.* (ii) *For each $m\in M$ there are a compact polyhedron $A$ of dimension $n$ and a semialgebraic $\alpha:A\to C$ such that $q(a)=\tilde P_{\alpha(a)}m$ maps $A$ onto $M$ with connected fibers.* Triangulate $M$ semialgebraically. For each top simplex $s$ the inclusion $s\to M$ is homotopic to the constant map $m$, so (i) gives $\sigma_s:s\to C$ with $\tilde P_{\sigma_s(y)}m=y$. For each pair $s\ne s'$ with $t=s\cap s'$ not empty, consider for $y\in t$ the loop
+$$\lambda_y(r)=\tilde P_{(1-r)\sigma_s(y)+r\sigma_{s'}(y)}\,m,\qquad0\le r\le1,$$
+based at $y$. Because $M$ is simply connected and $t$ is contractible, these loops contract to the constant loops $y$ by a homotopy over $t\times[0,1]$ that is constant at $r=0,1$. It can be taken semialgebraic with the same boundary values. Apply (i) to it and append the resulting parameters. This gives $\gamma:t\times[0,1]\to C$ with $\tilde P_{\gamma(y,r)}m=y$ for all $r$, equal to $\sigma_s(y)$ at $r=0$ and to $\sigma_{s'}(y)$ at $r=1$, up to unused parameters that are zero. Let $A$ be the disjoint union of the top simplices with all $t\times[0,1]$ attached at their ends, and let $\alpha$ be given by the $\sigma_s$ and $\gamma$. Since $\dim t\le n-1$, $\dim A=n$. The fiber over $y$ consists of one point for each $s$ containing $y$, and an arc joining each pair of them. It is connected.
+
+*All base points together.* Write $N$ as a finite union of closed simplices $O_i$ of a semialgebraic triangulation, with lifts $\tilde O_i\subset M$ and points $m_i\in\tilde O_i$. Contracting $\tilde O_i$ in itself to $m_i$ and applying (i) gives $e_i:O_i\to C$ with $\tilde P_{e_i(x)}\tilde x=m_i$, where $\tilde x\in\tilde O_i$ lies over $x$. Let $A_i,\alpha_i,q_i$ be as in (ii) for $m_i$. On $\hat A=\bigsqcup_iO_i\times A_i$ put $c(x,a)=(e_i(x),\alpha_i(a))$, first $e_i$ and then $\alpha_i$. Then
+$$\tilde P_{c(x,a)}\tilde x=q_i(a),$$
+so for each $x$ the map $a\mapsto\tilde P_{c(x,a)}\tilde x$ takes the slice $\{x\}\times A_i$ onto $M$ with connected fibers. $\hat A$ is a compact polyhedron of dimension $2n$. It embeds in $\mathbb R^{4n+1}$, hence in $S^k$. Extend $c$ to a semialgebraic map $S^k\to C$ coordinate by coordinate.
+
+*Both ends.* $\Theta$ is a homeomorphism, with inverse $(y,u)\mapsto(P_{c(u)}^{-1}y,u)$. So off the tip the source is $N\times(0,\infty)\times S^k$ with the first two factors read and the third free. Near the tip argue as in Section 2 of [departure_criterion.md](departure_criterion.md). Fix a tip pose $x\in N$ and its lift $\tilde x$. On a component $J$ of the times of positive radius $\rho$, lift the direction to $\tilde\theta:J\to M$. By Lemma A there, applied to the slice over $x$, there is a path $u(\tau)$ in $\hat A\subset S^k$ such that $\tilde P_{c(u)}\tilde x$ is so close to $\tilde\theta$ that $\tilde P_{c(u)}^{-1}\tilde\theta$ stays within $\rho$ of $\tilde x$. Project this point to $N$ and take $w=\rho u$. The reading is exact, and the pose tends to $(x,0)$ as $\rho\to0$. Changes of reference and prescribed ends are handled on compact parts of components, where the $S^k$ coordinate is free, as there. $\square$
+
+**Proof of Theorem 3.** By the criterion, $K$ satisfies condition (*) of [departure_criterion.md](departure_criterion.md). Follow its Section 4 with Proposition 8 in place of Proposition B. That section uses from Proposition B only the homeomorphism $\Theta$ onto $N\times S^k$ over $N$ on the positive radii, both ends, a proper reading with tip fiber $N$ locally flat of codimension $k+1\ge3$, and a finite semialgebraic atlas. All hold for $N\times\mathbb R^{k+1}$. The first stage has dimension $d+2$. At the step for faces of dimension $i$, running down from $d-3$ to $0$, every slice has the same dimension $n_i=D_i-i-1$, where $D_i$ is the dimension of the current source, and the step adds $k_i=4n_i+1$. Hence
+$$n_{d-3}=4,\qquad n_{i-1}=5n_i+2,$$
+so $2n_i+1=9\cdot5^{\,d-3-i}$. After the step for $i=0$ the slice is the whole source, and $2D+1=9\cdot5^{\,d-2}$. For $d=2$ the first stage is already the source, of dimension four. The source is a closed connected manifold with a finite semialgebraic atlas, so Corollary 5 of [departure_criterion.md](departure_criterion.md) gives the stated number of movers. $\square$
+
+For a cone on one closed $n$-manifold with finite fundamental group, Proposition 8 gives an open-cone device of dimension $5n+2$. This is 22 for every such four-manifold.
+
+## What was checked by program
+
+[test_departure_sphere_map.py](../../lab/test_departure_sphere_map.py) takes about two seconds and uses [departure_sphere_map.py](../../lab/departure_sphere_map.py). It checks the explicit chart of Lemma 1 at 3000 points, compares the determinant of Lemma 2 at 2390 critical points found by search on random fibers, and floods $\{F<0\}$ and $\{F>0\}$ on a grid for 150 triples of coefficients, one third of them near the most singular kind. It follows 40 rapidly oscillating requests from the most singular poses by the rule of Lemma 4, with reading error below $10^{-12}$. It recomputes the recursion for $d\le11$. These are illustrations and prove nothing in general. Lean checks the determinant identity with its sign for integers, and the closed form of the recursion. It does not check any statement about paths, manifolds or devices.
+
+## What remains open
+
+* With both ends, is the least dimension for the cone on $S^2\times S^2$ six or seven? A six-dimensional source needs connected fibers by Lemma 6, and the fibers of $f$ are not all connected: where $|D|<|B|$ and $A=0$ there are two circles.
+* The bound $D(d)$ grows like $5^d$. No lower bound beyond $d+1$ is known here, so a linear bound is possible.
+
+## Sources
+
+[Departure criterion](departure_criterion.md) and [exit links](../departure/exit_links.md) supply the model, the exit estimate and the gluing. Hardt, *Semi-algebraic local-triviality in semi-algebraic mappings*, American Journal of Mathematics 102 (1980), 291-302, is used in the form that respects finitely many semialgebraic subsets. Lemma 7 is the classical nodal domain argument of Courant, written out above. [Saeki, Elimination of definite fold II](https://arxiv.org/abs/1709.03804) removes definite folds for maps of closed manifolds of dimension at least three to the two-sphere and the projective plane, and quotes the Gay-Kirby condition for other surfaces. It does not treat targets of dimension four. [Walsh, Monotone and open mappings on manifolds](https://www.ams.org/tran/1975-209-00/S0002-9947-1975-0375326-0/) concerns topological maps and gives no semialgebraic one. No earlier result on the least source dimension for departure, and no earlier appearance of this map from the five-sphere, was found in a short search.
+# Filing for departure_dimension
+
+Files: research/universal/departure_dimension.md, proofs/DepartureSize.lean, lab/departure_sphere_map.py, lab/test_departure_sphere_map.py.
+
+## research/open_questions.md, section "Exact departure and affordable paths"
+
+Replace the row "Departure beyond dimension four" by:
+
+| [Departure beyond dimension four](universal/departure_dimension.md) | A [test on links](universal/departure_criterion.md) decides departure in every dimension (`departure_all_dimensions`). The least source dimension for the cone on a product of two 2-spheres is exactly six (`departure_six`). When a complex of dimension d has a device, one of dimension (9·5^(d-2)-1)/2 exists, so the number of movers is bounded by d alone (`departure_size`). Both are written proofs without a second reading. | (D) With the final pose prescribed too, decide between six and seven for the same cone. Then replace the exponential bound by a linear one, or show a complex of dimension d that needs more than d+1. |
+
+## index/theorems.md, section "Departure"
+
+Add after `departure_all_dimensions`:
+
+### departure_six
+- status: draft
+- where: research/universal/departure_dimension.md
+- says: The cone on S^2 x S^2 has a device with departure of dimension six and none of smaller dimension. The reading off the tip is an explicit map from the five-sphere onto S^2 x S^2 that lifts every timed path from every start. With the final pose prescribed too, dimension seven is enough.
+- limits: Written proof without a second reading. Whether six is enough with both ends is open.
+- for: D
+- needs: departure_all_dimensions
+
+### departure_size
+- status: draft
+- where: research/universal/departure_dimension.md; proofs/DepartureSize.lean `source_size`
+- says: If a finite complex of dimension d at least two has a device with departure, it has one with both ends and a closed source of dimension at most (9*5^(d-2)-1)/2. So the number of loose movers is bounded by d alone.
+- limits: Written proof without a second reading. Lean covers only the arithmetic of the recursion. The bound is exponential in d and not claimed sharp.
+- for: D
+- needs: departure_all_dimensions
+
+In `departure_all_dimensions` replace the sentences "The size of the device is not bounded in terms of the complex. For the cone on S^2 x S^2 the source has dimension at most 11." by "See `departure_size` and `departure_six` for the size of the device."
+
+## research/families.csv
+
+departure_dimension,Smallest devices for departure,universal/departure_dimension.md,Definitions and statements,motion,finite simplicial complex of any dimension,follow every continuous timed path,semialgebraic reading of full pose,leave every hidden pose on time,source dimension and loose movers,proof,the cone on a product of two 2-spheres needs exactly six pose dimensions and every complex needs at most a number of movers fixed by its dimension,written without a second reading and the general bound is exponential,departure_criterion exit_links collar_lift
+
+In the row departure_criterion replace "read twice and not in Lean with no bound on movers from the dimension alone" by "read twice and not in Lean and for the size see departure_dimension".
+
+## index/lean.csv
+
+DepartureSize,flat_saddle source_size,A wave on a hexagonal torus has only saddles at critical points of value zero (determinant identity for integers) and the source of the departure construction has dimension (9*5^(d-2)-1)/2,,D bound
+
+## index/known.md
+
+Nothing to add.
+
+## index/dead_ends.md
+
+### remove_folds_locally
+- tried: Get a departure
+
+===== COMMAND
+mkdir -p /root/work/departure-limits && cat > /root/work/departure-limits/DepartureLimits.lean <<'EOF'
+import Departure
+
+/-!
+Finite and point-set steps behind research/universal/departure_limits.md and
+research/universal/departure_limits_movers.md. Topological spaces, continuity and
+connectedness are those of Departure.lean.
+
+* `preimage_connected`: a closed onto reading with connected fibers pulls connected sets
+  back to connected sets. This is the first half of the approximate lifting lemma.
+* `glued_lift`: poses chosen off some exceptional readings, each with a single pose,
+  extend to a continuous lift at all times, however often the request returns to them.
+* `few_sheets`: near one pose a lift can visit at most as many sheets of a covering over
+  one direction as the poses of that direction have connected pieces. `no_endless_winding`
+  is the contradiction used for the finite group condition.
+* `change_charts`: along a walk through simplices, each a face of the next or the other
+  way around, one can pass from any vertex of the first to any vertex of the last through
+  vertices of the simplex in use.
+* `slice_bordered`, `slice_closed`, `enough_parts`: arithmetic of the dimension recursion
+  and of the count of loose parts.
+
+The dimension estimate, general position, the manifolds and the mechanisms themselves are
+in the notes and not here.
+-/
+namespace DepartureLimits
+open Departure Departure.Top
+
+variable {X Y K W L I : Type} [Top X] [Top Y] [Top K] [Top W] [Top L] [Top I]
+
+/-! ### Closed readings -/
+
+/-- A map is closed when the readings all of whose poses lie in an open set form an open set. -/
+def ClosedMap (r : X → K) := ∀ U, Op U → Op fun k => ∀ x, r x = k → U x
+
+theorem empty_open : Op (fun _ : X => False) := around fun _ h => h.elim
+
+theorem preimage_connected {r : X → K} (closed : ClosedMap r) (onto : ∀ k, ∃ x, r x = k)
+    (fibers : ∀ k, Connected fun x => r x = k) {V : K → Prop} (hV : Connected V) :
+    Connected fun x => V (r x) := by
+  intro A B oA oB cover apart a b ha hb hA hB
+  -- each fiber over V lies in A or in B
+  have side (k : K) (hk : V k) : (∀ x, r x = k → A x) ∨ (∀ x, r x = k → B x) := by
+    by_cases all : ∀ x, r x = k → A x
+    · exact .inl all
+    refine .inr fun y hy => ?_
+    obtain ⟨z,hz⟩ := Classical.not_forall.mp all
+    obtain ⟨ez,nz⟩ := Classical.not_imp.mp hz
+    have bz : B z := (cover z (show V (r z) from ez.symm ▸ hk)).resolve_left nz
+    rcases cover y (show V (r y) from hy.symm ▸ hk) with ay | h
+    · exact (fibers k A B oA oB (fun x hx => cover x (show V (r x) from hx.symm ▸ hk))
+        (fun x hx => apart x (show V (r x) from hx.symm ▸ hk)) y z hy ez ay bz).elim
+    · exact h
+  refine hV _ _ (closed A oA) (closed B oB) side ?_ (r a) (r b) ha hb ?_ ?_
+  · intro k hk h h'
+    obtain ⟨x,hx⟩ := onto k
+    exact apart x (show V (r x) from hx.symm ▸ hk) (h x hx) (h' x hx)
+  · rcases side _ ha with h | h
+    · exact h
+    · exact (apart a ha hA (h a rfl)).elim
+  · rcases side _ hb with h | h
+    · exact (apart b hb (h b rfl) hB).elim
+    · exact h
+
+/-- Continuity of a function on an open set of arguments. -/
+def ContOn (J : I → Prop) (f : I → X) := ∀ U, Op U → Op fun t => J t ∧ U (f t)
+
+/-- The glued lift. `tips` are readings with a single pose. The request `γ` may meet them at
+any closed set of times. Off those times a lift `β` is given and continuous. -/
+theorem glued_lift {r : X → K} (closed : ClosedMap r) (tips : K → Prop)
+    (single : ∀ x y, tips (r x) → r y = r x → y = x) {γ : I → K} (cγ : Cont γ)
+    {β : I → X} (lift : ∀ t, r (β t) = γ t)
+    (off : ContOn (fun t => ¬ tips (γ t)) β) : Cont β := by
+  intro U oU
+  apply around
+  intro t ht
+  by_cases tip : tips (γ t)
+  · refine ⟨_,cγ _ (closed U oU),?_,fun s hs => hs (β s) (lift s)⟩
+    intro x hx
+    have : x = β t := single (β t) x (by rw [lift]; exact tip) (by rw [hx,lift])
+    exact this ▸ ht
+  · exact ⟨_,off U oU,⟨tip,ht⟩,fun s hs => hs.2⟩
+
+/-! ### Winding and sheets -/
+
+/-- The poses of `N`, near a given pose, carry a continuous choice `g` of a sheet. The
+poses over the direction `q` consist of `n` connected pieces. In the note `N` is the
+complement of the deleted poses in a small ball and finiteness comes from algebra. -/
+structure Sheets (g : X → W) (p : W → L) (N : X → Prop) (q : L) (n : Nat) where
+  cont : ContOn N g
+  pieces : Fin n → X → Prop
+  connected : ∀ d, Connected (pieces d)
+  inside : ∀ d x, pieces d x → N x ∧ p (g x) = q
+  cover : ∀ x, N x → p (g x) = q → ∃ d, pieces d x
+
+/-- What is used of a covering with a transitive deck group. -/
+structure Cover (p : W → L) where
+  inj : ∀ w, ∃ U, Op U ∧ U w ∧ ∀ a b, U a → U b → p a = p b → a = b
+  separate : ∀ a b, p a = p b → a ≠ b → ∃ U V, Op U ∧ Op V ∧ U a ∧ V b ∧ ∀ w, U w → V w → False
+  deck : ∀ a b, p a = p b → ∃ d : W → W, Cont d ∧ (∀ w, p (d w) = p w) ∧
+    (∀ w w', d w = d w' → w = w') ∧ d a = b
+
+theorem Sheets.constant {g : X → W} {p : W → L} {N : X → Prop} {q : L} {n : Nat}
+    (S : Sheets g p N q n) (C : Cover p) (d : Fin n) {x y : X}
+    (hx : S.pieces d x) (hy : S.pieces d y) : g x = g y := by
+  apply Classical.byContradiction
+  intro ne
+  obtain ⟨O,oO,hO,inj⟩ := C.inj (g x)
+  let other := fun w => ∃ V, Op V ∧ V w ∧ ∀ a, V a → p a = q → a = g x → False
+  have oOther : Op other := around fun w ⟨V,oV,hV,no⟩ => ⟨V,oV,hV,fun a ha => ⟨V,oV,ha,no⟩⟩
+  refine S.connected d _ _ (S.cont O oO) (S.cont other oOther) ?_ ?_ x y hx hy
+    ⟨(S.inside d x hx).1,hO⟩ ⟨(S.inside d y hy).1,?_⟩
+  · intro z hz
+    have iz := S.inside d z hz
+    by_cases e : g z = g x
+    · exact .inl ⟨iz.1,e.symm ▸ hO⟩
+    obtain ⟨V,V',oV,_,hV,hV',dis⟩ := C.separate (g z) (g x)
+      (iz.2.trans (S.inside d x hx).2.symm) e
+    exact .inr ⟨iz.1,V,oV,hV,fun a ha _ e' => dis a ha (e' ▸ hV')⟩
+  · rintro z hz ⟨_,h⟩ ⟨_,V,_,hV,no⟩
+    have iz := S.inside d z hz
+    exact no (g z) hV iz.2 (inj _ _ h hO (iz.2.trans (S.inside d x hx).2.symm))
+  · obtain ⟨V,V',oV,_,hV,hV',dis⟩ := C.separate (g y) (g x)
+      ((S.inside d y hy).2.trans (S.inside d x hx).2.symm) (Ne.symm ne)
+    exact ⟨V,oV,hV,fun a ha _ e' => dis a ha (e' ▸ hV')⟩
+
+/-- Two lifts of one path through a covering that agree at one time agree at all times. -/
+theorem unique_lift {p : W → L} (C : Cover p) {J : I → Prop} (hJ : Connected J)
+    {u v : I → W} (cu : ContOn J u) (cv : ContOn J v) (same : ∀ t, J t → p (u t) = p (v t))
+    {s : I} (hs : J s) (start : u s = v s) : ∀ t, J t → u t = v t := by
+  intro t ht
+  apply Classical.byContradiction
+  intro ne
+  have oE : Op fun t => J t ∧ u t = v t := by
+    apply around
+    rintro a ⟨ha,e⟩
+    obtain ⟨U,oU,hU,inj⟩ := C.inj (u a)
+    exact ⟨_,inter (cu U oU) (cv U oU),⟨⟨ha,hU⟩,ha,e ▸ hU⟩,
+      fun b hb => ⟨hb.1.1,inj _ _ hb.1.2 hb.2.2 (same b hb.1.1)⟩⟩
+  have oD : Op fun t => J t ∧ u t ≠ v t := by
+    apply around
+    rintro a ⟨ha,e⟩
+    obtain ⟨U,V,oU,oV,hU,hV,dis⟩ := C.separate _ _ (same a ha) e
+    refine ⟨_,inter (cu U oU) (cv V oV),⟨⟨ha,hU⟩,ha,hV⟩,fun b hb => ⟨hb.1.1,fun e' => ?_⟩⟩
+    exact dis (u b) hb.1.2 (e'.symm ▸ hb.2.2)
+  exact hJ _ _ oE oD (fun a ha => (Classical.em (u a = v a)).imp (⟨ha,·⟩) (⟨ha,·⟩))
+    (fun _ _ h h' => h'.2 h.2) s t hs ht ⟨hs,start⟩ ⟨ht,ne⟩
+
+theorem small_nodup : ∀ (n : Nat) (l : List Nat), l.Nodup → (∀ i, i ∈ l → i < n) → l.length ≤ n
+  | 0, l, _, h => by
+    cases l with
+    | nil => exact Nat.le_refl _
+    | cons a l => exact absurd (h a (List.mem_cons_self _ _)) (Nat.not_lt_zero _)
+  | n+1, l, nd, h => by
+    have small : (l.erase n).length ≤ n := by
+      refine small_nodup n _ (nd.erase n) fun i hi => ?_
+      have := (List.Nodup.mem_erase_iff nd).mp hi
+      have := h i this.2
+      omega
+    by_cases m : n ∈ l
+    · have := List.length_erase_of_mem m
+      have := List.length_pos_of_mem m
+      omega
+    · rw [List.erase_of_not_mem m] at small
+      omega
+
+theorem nodup_map_on {A B : Type} {f : A → B} {l : List A} (nd : l.Nodup)
+    (inj : ∀ a b, a ∈ l → b ∈ l → f a = f b → a = b) : (l.map f).Nodup := by
+  induction l with
+  | nil => exact List.nodup_nil
+  | cons a l ih =>
+    obtain ⟨out,nd⟩ := List.nodup_cons.mp nd
+    rw [List.map_cons,List.nodup_cons]
+    refine ⟨fun h => ?_,ih nd fun x y hx hy => inj x y (List.mem_cons_of_mem _ hx)
+      (List.mem_cons_of_mem _ hy)⟩
+    obtain ⟨b,hb,e⟩ := List.mem_map.mp h
+    exact out (inj b a (List.mem_cons_of_mem _ hb) (List.mem_cons_self _ _) e ▸ hb)
+
+/-- The bound on visited sheets. `J` is a connected set of times during which the lift `e`
+stays in `N`, and `w` is any path in the covering with the requested directions. Distinct
+sheets over `q` that `w` visits during `J` number at most `n`. -/
+theorem few_sheets {g : X → W} {p : W → L} {N : X → Prop} {q : L} {n : Nat}
+    (S : Sheets g p N q n) (C : Cover p) {J : I → Prop} (hJ : Connected J) (oJ : Op J)
+    {e : I → X} (ce : Cont e) {w : I → W} (cw : ContOn J w)
+    (near : ∀ t, J t → N (e t)) (dir : ∀ t, J t → p (g (e t)) = p (w t))
+    (times : List I) (visit : ∀ t, t ∈ times → J t ∧ p (w t) = q)
+    (distinct : (times.map w).Nodup) : times.length ≤ n := by
+  cases times with
+  | nil => exact Nat.zero_le _
+  | cons s rest =>
+    obtain ⟨hs,_⟩ := visit s (List.mem_cons_self _ _)
+    obtain ⟨d,cd,pd,inj,start⟩ := C.deck (w s) (g (e s)) (dir s hs).symm
+    have cu : ContOn J fun t => g (e t) := by
+      intro U oU
+      refine around fun t ht => ⟨_,inter oJ (ce _ (S.cont U oU)),⟨ht.1,near t ht.1,ht.2⟩,
+        fun t' h => ⟨h.1,h.2.2⟩⟩
+    have cv : ContOn J fun t => d (w t) := fun U oU => cw _ (cd U oU)
+    have agree := unique_lift C hJ cu cv (fun t ht => (dir t ht).trans (pd _).symm) hs start.symm
+    have pick (t : I) (ht : t ∈ s::rest) : ∃ i : Fin n, S.pieces i (e t) := by
+      obtain ⟨jt,qt⟩ := visit t ht
+      exact S.cover _ (near t jt) ((dir t jt).trans qt)
+    let f : I → Nat := fun t => if h : t ∈ s::rest then (Classical.choose (pick t h)).val else 0
+    have fval (t : I) (h : t ∈ s::rest) :
+        ∃ i : Fin n, f t = i.val ∧ S.pieces i (e t) :=
+      ⟨Classical.choose (pick t h),dif_pos h,Classical.choose_spec (pick t h)⟩
+    have nd : (s::rest).Nodup := by
+      rw [List.Nodup, List.pairwise_map] at distinct
+      exact distinct.imp fun h e => h (congrArg w e)
+    have winj : ∀ a b, a ∈ s::rest → b ∈ s::rest → w a = w b → a = b := by
+      intro a b ha hb eq
+      apply Classical.byContradiction
+      intro ne
+      rw [List.Nodup, List.pairwise_map] at distinct
+      have := List.Pairwise.forall_of_forall (R := fun a b => a ≠ b → w a ≠ w b)
+        (fun h n e => h (Ne.symm n) e.symm) (fun _ _ n => (n rfl).elim)
+        (distinct.imp fun h _ => h) ha hb
+      exact this ne eq
+    have := small_nodup n ((s::rest).map f) (nodup_map_on nd (by
+        intro a b ha hb eq
+        obtain ⟨i,ei,pi⟩ := fval a ha
+        obtain ⟨j,ej,pj⟩ := fval b hb
+        have ij : i = j := Fin.ext (by omega)
+        subst ij
+        have := S.constant C i pi pj
+        have ga := agree a (visit a ha).1
+        have gb := agree b (visit b hb).1
+        exact winj a b ha hb (inj _ _ (ga.symm.trans (this.trans gb))))) (by
+        intro k hk
+        obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hk
+        obtain ⟨i,ei,_⟩ := fval t ht
+        exact ei ▸ i.isLt)
+    rwa [List.length_map] at this
+
+/-- So a request that runs through arbitrarily many sheets in every short time has no exact
+lift from the given pose. -/
+theorem no_endless_winding {g : X → W} {p : W → L} {N : X → Prop} {q : L} {n : Nat}
+    (S : Sheets g p N q n) (C : Cover p) {J : I → Prop} (hJ : Connected J) (oJ : Op J)
+    {w : I → W} (cw : ContOn J w)
+    (endless : ∀ m, ∃ times : List I, times.length = m ∧ (∀ t, t ∈ times → J t ∧ p (w t) = q) ∧
+      (times.map w).Nodup) :
+    ¬ ∃ e : I → X, Cont e ∧ (∀ t, J t → N (e t)) ∧ ∀ t, J t → p (g (e t)) = p (w t) := by
+  rintro ⟨e,ce,near,dir⟩
+  obtain ⟨times,len,visit,nd⟩ := endless (n+1)
+  have := few_sheets S C hJ oJ ce cw near dir times visit nd
+  omega
+
+/-! ### Changing charts along a walk through simplices -/
+
+/-- A state is a stage of the walk and a vertex of the simplex used at that stage. One may go
+on with the same vertex if the next simplex has it too, or change to another vertex of the
+same simplex along an edge. -/
+inductive Steps {V : Type} (face : Nat → V → Prop) : Nat × V → Nat × V → Prop
+  | rest (s) : Steps face s s
+  | go {s i v} : Steps face s (i,v) → face i v → face (i+1) v → Steps face s (i+1,v)
+  | turn {s i v w} : Steps face s (i,v) → face i v → face i w → Steps face s (i,w)
+
+theorem change_charts {V : Type} (face : Nat → V → Prop) (some : ∀ i, ∃ v, face i v)
+    (nested : ∀ i, (∀ v, face i v → face (i+1) v) ∨ (∀ v, face (i+1) v → face i v))
+    (m : Nat) {a b : V} (ha : face 0 a) (hb : face m b) : Steps face (0,a) (m,b) := by
+  induction m generalizing b with
+  | zero => exact .turn (.rest _) ha hb
+  | succ m ih =>
+    rcases nested m with up | down
+    · obtain ⟨c,hc⟩ := some m
+      exact .turn (.go (ih hc) hc (up c hc)) (up c hc) hb
+    · exact .go (ih (down b hb)) (down b hb) hb
+
+/-! ### Arithmetic of the recursion and of the parts -/
+
+/-- One step replaces a slice of dimension `n` by one of dimension `n + 2 n + 1`. -/
+def slice (start : Nat) : Nat → Nat
+  | 0 => start
+  | m+1 => slice start m + 2 * slice start m + 1
+
+theorem slice_closed_form (start m : Nat) :
+    2 * slice start m + 1 = (2 * start + 1) * 3 ^ m := by
+  induction m with
+  | zero => simp [slice]
+  | succ m ih =>
+    have e : slice start (m+1) = slice start m + 2 * slice start m + 1 := rfl
+    rw [e,Nat.pow_succ,← Nat.mul_assoc,← ih]
+    omega
+
+/-- With boundary ridges the first slice has dimension four. -/
+theorem slice_bordered (d : Nat) : 2 * slice 4 d + 1 = 3 ^ (d+2) := by
+  rw [slice_closed_form,Nat.pow_add,Nat.mul_comm]
+
+/-- Without boundary ridges the first slice has dimension two. -/
+theorem slice_closed (d : Nat) : 2 * slice 2 d + 1 = 5 * 3 ^ d := slice_closed_form 2 d
+
+/-- One loose part gives the graph and three scalars, every further part six. So
+`(D+8)/6`, which is `(D+3)/6` rounded up, parts give `D` scalars. -/
+theorem enough_parts (D : Nat) :
+    D ≤ 3 + 6 * ((D+8)/6 - 1) ∧ ∀ q, D ≤ 3 + 6 * q → (D+8)/6 ≤ q + 1 := by
+  refine ⟨by omega,fun q h => by omega⟩
+
+example : slice 4 3 = 121 ∧ slice 2 3 = 67 ∧ (121+8)/6 = 21 ∧ (67+8)/6 = 12 ∧ (13+8)/6 = 3 := by
+  decide
+
+/-! ### Examples satisfying the hypotheses -/
+
+section Examples
+
+/-- The discrete topology on any type. -/
+@[reducible] def discrete (A : Type) : Top A where
+  Op := fun _ => True
+  whole := True.intro
+  inter := fun _ _ => True.intro
+  around := fun _ => True.intro
+
+theorem point_connected [Top X] (a : X) : Connected fun x => x = a :=
+  fun U V _ _ _ dis x y hx hy u v => dis a rfl (hx ▸ u) (hy ▸ v)
+
+/-- A two-sheeted covering of a point, read by a device whose poses are the two sheets. -/
+def flipCover : @Cover Bool Unit (discrete Bool) (fun _ => ()) :=
+  letI := discrete Bool
+  { inj := fun w => ⟨fun x => x = w,True.intro,rfl,fun a b ha hb _ => ha.trans hb.symm⟩
+    separate := fun a b _ ne => ⟨fun x => x = a,fun x => x = b,True.intro,True.intro,rfl,rfl,
+      fun w h h' => ne (h.symm.trans h')⟩
+    deck := fun a b _ => ⟨fun x => xor x (xor a b),fun _ _ => True.intro,fun _ => rfl,
+      by intro w w' h; cases w <;> cases w' <;> cases a <;> cases b <;> simp_all,
+      by cases a <;> cases b <;> rfl⟩ }
+
+def flipSheets : @Sheets Bool Bool Unit (discrete Bool) (discrete Bool) id (fun _ => ())
+    (fun _ => True) () 2 :=
+  letI := discrete Bool
+  { cont := fun _ _ => True.intro
+    pieces := fun d x => x = (d == 1)
+    connected := fun d => point_connected _
+    inside := fun _ _ _ => ⟨True.intro,rfl⟩
+    cover := fun x _ _ => by cases x; exact ⟨0,rfl⟩; exact ⟨1,rfl⟩ }
+
+/-- Both sheets are visited on a clock with a single time each, and the bound two is met by
+two clocks. Here the visited list has length one. -/
+example : ([()] : List Unit).length ≤ 2 :=
+  letI := discrete Bool
+  letI := discrete Unit
+  few_sheets flipSheets flipCover (J := fun _ : Unit => True)
+    (fun _ _ _ _ _ dis x y _ _ u v => dis x True.intro u (show _ from v)) True.intro
+    (e := fun _ => true) (fun _ _ => True.intro) (w := fun _ => false) (fun _ _ => True.intro)
+    (fun _ _ => True.intro) (fun _ _ => rfl) [()] (fun _ _ => ⟨True.intro,rfl⟩) (by simp)
+
+/-- A path through the edge {0,1}, its vertex 1, and the edge {1,2}. -/
+example : Steps (fun i v => (i = 0 ∧ v ≤ 1) ∨ (i = 1 ∧ v = 1) ∨ (2 ≤ i ∧ 1 ≤ v ∧ v ≤ 2))
+    (0,0) (2,2) :=
+  change_charts _ (fun i => ⟨1,by omega⟩) (fun i => by
+    rcases i with _|_|i
+    · exact .inr fun v h => by omega
+    · exact .inl fun v h => by omega
+    · exact .inl fun v h => by omega) 2 (by omega) (by omega)
+
+/-- The identity reading meets the hypotheses of the two lifting statements, with every
+reading allowed as a tip. -/
+example (γ : I → K) (c : Cont γ) : Cont γ :=
+  glued_lift (r := fun k : K => k) (fun U oU => around fun k h =>
+      ⟨U,oU,h k rfl,fun _ h' _ e => e.symm ▸ h'⟩)
+    (fun _ => True) (fun _ _ _ e => e) c (β := γ) (fun _ => rfl)
+    (fun _ _ => around fun _ h => (h.1 True.intro).elim)
+
+example {V : K → Prop} (h : Connected V) : Connected fun k : K => V k :=
+  preimage_connected (r := fun k : K => k) (fun U oU => around fun k h' =>
+      ⟨U,oU,h' k rfl,fun _ h'' _ e => e.symm ▸ h''⟩) (fun k => ⟨k,rfl⟩)
+    (fun k => point_connected k) h
+
+end Examples
+
+end DepartureLimits
+
+#print axioms DepartureLimits.preimage_connected
+#print axioms DepartureLimits.glued_lift
+#print axioms DepartureLimits.few_sheets
+#print axioms DepartureLimits.no_endless_winding
+#print axioms DepartureLimits.change_charts
+#print axioms DepartureLimits.slice_bordered
+#print axioms DepartureLimits.slice_closed
+#print axioms DepartureLimits.enough_parts
+EOF
+cd /root/work/departure-limits && lean4 DepartureLimits.lean 2>&1 | head -80
+===== PRINTED
+DepartureLimits.lean:108:35: error: unknown free variable '_fvar.2701'
+DepartureLimits.lean:126:0: warning: automatically included section variable(s) unused in theorem 'DepartureLimits.unique_lift':
+  [Top L]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Top L] in theorem ...
+note: this linter can be disabled with `set_option linter.unusedSectionVars false`
+DepartureLimits.lean:200:32: error: failed to synthesize
+  Decidable (t ∈ s :: rest)
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+DepartureLimits.lean:203:35: error: application type mismatch
+  And.intro (dif_pos h)
+argument
+  dif_pos h
+has type
+  dite (t ∈ s :: rest) ?m.7834 ?m.7835 = ?m.7834 h : Prop
+but is expected to have type
+  f t = ↑(Classical.choose ⋯) : Prop
+DepartureLimits.lean:212:14: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  List.Pairwise
+has type
+  (?m.8395 → ?m.8395 → Prop) → List ?m.8395 → Prop
+DepartureLimits.lean:180:0: warning: automatically included section variable(s) unused in theorem 'DepartureLimits.few_sheets':
+  [Top L]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Top L] in theorem ...
+note: this linter can be disabled with `set_option linter.unusedSectionVars false`
+DepartureLimits.lean:309:0: warning: automatically included section variable(s) unused in theorem 'DepartureLimits.point_connected':
+  [Top X]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Top X] in theorem ...
+note: this linter can be disabled with `set_option linter.unusedSectionVars false`
+DepartureLimits.lean:310:6: warning: unused variable `U`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+DepartureLimits.lean:310:8: warning: unused variable `V`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+DepartureLimits.lean:310:20: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+DepartureLimits.lean:310:22: warning: unused variable `y`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+DepartureLimits.lean:354:36: error: invalid `▸` notation, expected result type of cast is 
+  U x✝
+however, the equality 
+  Eq.symm e
+of type 
+  x✝¹ = (fun k => k) x✝
+does not contain the expected result type on either the left or the right hand side
+DepartureLimits.lean:360:38: error: invalid `▸` notation, expected result type of cast is 
+  U x✝
+however, the equality 
+  Eq.symm e
+of type 
+  x✝¹ = (fun k => k) x✝
+does not contain the expected result type on either the left or the right hand side
+'DepartureLimits.preimage_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DepartureLimits.glued_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DepartureLimits.few_sheets' depends on axioms: [sorryAx]
+'DepartureLimits.no_endless_winding' depends on axioms: [propext, sorryAx, Quot.sound]
+'DepartureLimits.change_charts' does not depend on any axioms
+'DepartureLimits.slice_bordered' depends on axioms: [propext, Quot.sound]
+'DepartureLimits.slice_closed' depends on axioms: [propext, Quot.sound]
+'DepartureLimits.enough_parts' depends on axioms: [propext, Quot.sound]
+lean exit 1

@@ -1,0 +1,53 @@
+10.1016/j.addma.2018.02.004|Additive manufacturing of non-assembly mechanisms|Cuellar|2018|crossref
+10.1016/j.disc.2006.04.027|Small surface trades in triangular embeddings|Bennett|2006|crossref
+10.1070/rm1984v039n05abeh004088|Absolute extensors in dimension n and dimension-raising n-soft maps|Dranishnikov|1984|crossref
+10.1112/jlms.70062|ℓp metrics on cell complexes|Haettel|2025|crossref
+10.1371/journal.pcbi.1014945|Rollout models of human planning with exact action probabilities|Olieslagers|2026|crossref
+10.12775/tmna.2025.003|Directed topological complexity of poset-stratified spaces|Tanaka|2025|crossref
+10.1214/aoms/1177728069|On a measure of the information provided by an experiment|Lindley|1956|crossref
+10.4230/lipics.fun.2022.6|Rolling polyhedra on tessellations|Baes|2022|page
+10.4230/lipics.cp.2024.9|Pseudo-Boolean reasoning about states and transitions to certify dynamic programming and decision diagram algorithms|Demirović|2024|page
+10.1142/s0218216511008978|Construction of a lattice knot whose three shadows are all trees|Kawamura|2011|crossref
+10.4230/lipics.cp.2025.21|Practically feasible proof logging for pseudo-Boolean optimization|Koops|2025|page
+10.4230/lipics.esa.2022.3|Hardness of token swapping on trees|Aichholzer|2022|page
+10.1016/0021-8693(69)90111-2|Monomial representations under integral similarity|Conlon|1969|openalex
+S0020019017302065|Memoryless determinacy of finite parity games: Another simple proof|Haddad|2018|page
+10.1073/pnas.36.1.48|Equilibrium points in n-person games|Nash|1950|openalex
+10.1080/0305215x.2011.646264|Topological and parametric optimization of gear trains|Swantner|2012|openalex
+10.4230/lipics.fscd.2022.16|Certified decision procedures for two-counter machines|Dudenhefner|2022|page
+10.4230/lipics.fun.2026.22|The quaternary Gray code and Ziggu puzzles|Goertz|2026|page
+0012365X77901315|Generating all graph coverings by permutation voltage assignments|Gross|1977|page
+0012365X79900608|Characterizations of outerplanar graphs|Sysło|1979|page
+0012365X83901607|Vertex-to-vertex pursuit in a graph|Nowakowski|1983|crossref
+10.1080/0025570x.1998.11996658|Turning lights out with linear algebra|Anderson|1998|openalex
+10.1109/tit.1967.1054010|Error bounds for convolutional codes and an asymptotically optimum decoding algorithm|Viterbi|1967|openalex
+10.4230/lipics.icalp.2019.102|On the complexity of value iteration|Balaji|2019|page
+10.4230/lipics.icalp.2022.120|Hiding pebbles when the output alphabet is unary|Douéneau-Tabot|2022|page
+0094114X9500002G|A configuration space analysis of bodies in contact—I. 1st order mobility|Rimon|1995|page
+0097316586900890|Minimum dimension embedding of finite metric spaces|Witsenhausen|1986|page
+016686419390116U|Topology of special generic maps of manifolds into Euclidean spaces|Saeki|1993|crossref
+10.1112/jlms/s1-28.1.104|On certain sets of integers|Roth|1953|openalex
+10.1177/02783649231154674|A sampling and learning framework to prove motion planning infeasibility|Li|2023|openalex
+10.4230/lipics.icalp.2025.122|Yet another simple proof of the PCRP theorem|Ohsaka|2025|page
+10.4230/lipics.lics.2026.5|A complexity bound for determinisation of min-plus weighted automata|Almagor|2026|page
+S0012365X11002627|Boxicity of line graphs|Chandran|2011|page
+S0012365X15003945|Constructing new covering arrays from LFSR sequences over finite fields|Tzanakis|2016|page
+030439758690174X|Random generation of combinatorial structures from a uniform distribution|Jerrum|1986|crossref
+10.2307/2372655|Number of points of varieties in finite fields|Lang|1954|openalex
+10.4230/lipics.mfcs.2017.19|Comparison of max-plus automata and joint spectral radius of tropical matrices|Daviaud|2017|page
+S0195669804000502|Universal partial order represented by means of oriented trees and other simple graphs|Hubička|2005|page
+S0004370202003740|Weak, strong, and strong cyclic planning via symbolic model checking|Cimatti|2003|crossref
+10.2478/rmm-2026-0004|Louis Gros's theory of the Chinese rings|Hinz|2026|openalex
+10.4230/lipics.mfcs.2025.86|Probabilistic finite automaton emptiness is undecidable for a fixed automaton|Rote|2025|page
+10.4230/lipics.mfcs.2025.92|On piecewise affine reachability with Bellman operators|Varonka|2025|page
+S0020019016300904|A tight upper bound on the number of cyclically adjacent transpositions to sort a permutation|van Zuylen|2016|page
+S0021869306005023|Embeddings in finitely presented groups which preserve the center|Ould Houcine|2007|page
+S0022000076800451|Testing for the consecutive ones property, interval graphs, and graph planarity using PQ-tree algorithms|Booth|1976|crossref
+10.3934/dcds.2009.25.777|Minimal dynamical systems on a discrete valuation domain|Chabert|2009|openalex
+10.4230/lipics.sat.2025.8|Certifying projected knowledge compilation|Bryant|2025|page
+10.4230/lipics.socg.2022.52|Point separation and obstacle removal by finding and hitting odd cycles|Kumar|2022|page
+S0022509621000727|Delayed bifurcation in elastic snap-through instabilities|Liu|2021|page
+10.3389/fpsyg.2016.02077|What about false insights? Deconstructing the Aha! experience along its multiple dimensions for correct and incorrect solutions separately|Danek|2017|crossref
+10.4230/lipics.socg.2025.39|Tiling with three polygons is undecidable|Demaine|2025|web
+S0959475221000554|Enhancing spatial skills through mechanical problem solving|Munoz-Rubke|2021|title
+S1574013708000178|Locally constrained graph homomorphisms — structure, complexity, and applications|Fiala|2008|title

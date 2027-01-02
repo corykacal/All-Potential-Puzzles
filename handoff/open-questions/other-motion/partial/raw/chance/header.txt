@@ -1,0 +1,63 @@
+/-!
+Moves that nobody chooses. One falling coin is enough for all of them.
+
+Prepend `Motion.lean`.
+
+In the other files the player chooses every step. Here an action of the player may have several
+outcomes, and nobody chooses which one comes. A ball on a ridge falls left or right, a die shows
+some side, a shaken part lands somewhere. `Game` is a mechanism with such actions. An action is a
+collection of outcomes. Nothing is said about how likely they are.
+
+A plan (`Game.Plan`) says what the player does next after everything that has happened, and it comes
+to a stop whatever happens. Two games are alike (`Like`) when the plans of each are answered by
+plans of the other one with the same numbers of visible changes. The answer can't end anywhere new.
+With `Like True` it can also be lucky in the same ways. `Like False` leaves this out. It is the right
+comparison for a player who never relies on luck. For ordinary mechanisms both are the same as
+`Alike` in `Motion.lean` (`like_iff`).
+
+What is proved:
+
+* `every_outcome`. A game can't be told apart from an ordinary mechanism exactly when the player can
+  have every outcome of every action for sure. `some_outcome`: for a player who never relies on luck
+  it is enough that the player can have some outcome of every action for sure.
+* `no_die`. So no ordinary mechanism is a die that is thrown once. This covers every box of solids
+  with any number of latches.
+* `shaking_no_die`. A coin that is shaken where it lies, and may come to lie as before, is no die
+  either. The player shakes again until it suits. Latches elsewhere don't help.
+* `one_coin`. Take a box with finitely many positions in which the hand can take back every step,
+  and add one coin that stands on a ridge and falls to either side. These boxes are exactly the
+  finite games. Nobody who finishes every move can tell the box from the game.
+* `coin_as_latch`. The same box plays every finite puzzle with one-way moves. So no latch is needed
+  beside the coin.
+* `three_sides`. The words "who finishes every move" are needed. If the player may rest between two
+  throws and see where the game stands, then actions with two outcomes never make one with three.
+* `best_plan`. In a finite game one list of actions, one for each state, is best for the player and
+  one list of outcomes is worst. Either the player surely reaches the goal, and the two lists agree
+  on the number of actions, which is smaller than the number of states. Or the second list keeps
+  every player away from the goal for ever. `must_iff` joins this to `Game.Must`.
+* `may_not_must`. With luck one throw shows the wanted side. No plan is sure of it.
+* `only_delay`. If after every outcome the player may, with luck, get back to where the action
+  began, then a goal that can be reached with luck can be reached with patience. Luck decides
+  something for good only where an outcome can't be taken back.
+
+How the box works. The coin has three places. It stands on the ridge or lies left or right of it.
+To throw among several outcomes the control goes to a place where the coin is free. The coin falls.
+Left means the first outcome on the list. Right means one of the others, and then the control goes
+on, lifts the coin and frees it once more with a shorter list. With one outcome left both sides
+mean the same. Where the coin is free the hand can't lift it. So nobody can repeat a throw, although
+every step of the hand can be taken back. The fall is the only step that can't.
+
+What was known. Comparing systems in which one side chooses and the other side answers is alternating
+refinement (Alur, Henzinger, Kupferman, Vardi 1998,
+https://www.cs.huji.ac.il/~ornak/publications/concur98.pdf). Plans that may, must or with patience
+do reach a goal are the weak, strong and strong cyclic plans of Cimatti, Pistore, Roveri and
+Traverso (2003, https://cris.fbk.eu/handle/11582/353). The backward collections in `best_plan` are
+the standard way to solve games on graphs. `FallingLatch.lean` has a falling part that is a latch. A
+targeted search found no earlier source for one coin in all. That is not a proof that none exists.
+
+What is not covered. No part has a shape here. The steps of the hand form a finite puzzle that can
+be reversed, and such a puzzle is a box of solids by `UniversalPuzzle.lean`. The joint between that
+box and a real coin on a ridge is not built. That the coin really can fall both ways, and how often
+it does, is a matter of making. Chances are not computed. The player sees everything, so outcomes
+that stay hidden are not treated. The number of positions of the control is not small.
+-/

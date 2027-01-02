@@ -1,0 +1,16 @@
+Jugs (8, 5, 3)         opt   7 states    16 random           solved 0.03 med >140 beforequit 0.02 undo 0.33
+Jugs (8, 5, 3)         opt   7 states    16 wanderer         solved 0.14 med >140 beforequit 0.09 undo 0.07
+Jugs (8, 5, 3)         opt   7 states    16 improver         solved 0.07 med >140 beforequit 0.05 undo 0.06
+Jugs (8, 5, 3)         opt   7 states    16 planner          solved 1.00 med 20 beforequit 0.92 undo 0.04
+Hanoi 3                opt   7 states    27 random           solved 0.64 med 96 beforequit 0.51 undo 0.34
+Hanoi 3                opt   7 states    27 wanderer         solved 0.97 med 38 beforequit 0.85 undo 0.06
+Hanoi 3                opt   7 states    27 improver         solved 0.99 med 20 beforequit 0.89 undo 0.06
+Hanoi 3                opt   7 states    27 planner          solved 1.00 med 14 beforequit 0.97 undo 0.04
+Hanoi 4                opt  15 states    81 random           solved 0.26 med >300 beforequit 0.13 undo 0.34
+Hanoi 4                opt  15 states    81 wanderer         solved 0.75 med 162 beforequit 0.46 undo 0.06
+Hanoi 4                opt  15 states    81 improver         solved 0.54 med 260 beforequit 0.27 undo 0.07
+Hanoi 4                opt  15 states    81 planner          solved 0.96 med 80 beforequit 0.68 undo 0.05
+Rush Hour easy         opt   8 states  1247 random           solved 0.08 med >160 beforequit 0.06 undo 0.09
+Rush Hour easy         opt   8 states  1247 wanderer         solved 0.08 med >160 beforequit 0.06 undo 0.01
+Rush Hour easy         opt   8 states  1247 improver         solved 0.92 med 59 beforequit 0.80 undo 0.02
+Rush Hour easy         opt   8 states  1247 planner          solved 0.96 med 49 beforequit 0.86 undo 0.01

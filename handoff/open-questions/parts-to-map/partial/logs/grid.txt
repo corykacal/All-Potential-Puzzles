@@ -1,0 +1,84 @@
+## bolt_keyhole | expect solvable True | rc 0 | 0.0 s
+repo/lab/parts_map/examples/bolt_keyhole.json {"cell": 10000, "placements": 5, "single_group_links": 9, "complete": true, "falls_apart": true, "theorem_applies": true, "solvable": true, "seconds": 0.001, "level": 2}
+## bolt_slot | expect solvable True | rc 0 | 0.0 s
+repo/lab/parts_map/examples/bolt_slot.json {"cell": 10000, "placements": 4, "single_group_links": 7, "complete": true, "falls_apart": true, "theorem_applies": true, "solvable": true, "seconds": 0.0, "level": 1}
+## bolt_slot_closed | expect solvable False | rc 0 | 0.1 s
+repo/lab/parts_map/examples/bolt_slot_closed.json {"cell": 10000, "placements": 3, "single_group_links": 4, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": false, "seconds": 0.0}
+## burr_cube_in_cage | expect solvable None | rc timeout | 60 s
+
+## burr_dereks_dozen | expect solvable None | rc timeout | 60 s
+
+## burr_glar | expect solvable None | rc timeout | 60 s
+
+## burr_pelikan | expect solvable None | rc timeout | 60 s
+
+## burr_six_solid | expect solvable None | rc timeout | 60 s
+
+## false_twin_a | expect solvable True | rc timeout | 60 s
+
+## false_twin_b | expect solvable False | rc 0 | 0.1 s
+repo/lab/parts_map/examples/false_twin_b.json {"cell": 10000, "placements": 1, "single_group_links": 0, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": false, "seconds": 0.0}
+## ferry | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/ferry.json {"cell": 10000, "placements": 61, "single_group_links": 250, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 12, "seconds": 0.018, "moves": 7}
+## ferry_gap | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/ferry_gap.json {"cell": 10000, "placements": 61, "single_group_links": 250, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 12, "seconds": 0.022, "moves": 7}
+## hook | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/hook.json {"cell": 10000, "placements": 6, "single_group_links": 14, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 3, "seconds": 0.0, "moves": 2}
+## hook_gap | expect solvable True | rc 0 | 0.0 s
+repo/lab/parts_map/examples/hook_gap.json {"cell": 10000, "placements": 6, "single_group_links": 14, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 3, "seconds": 0.0, "moves": 2}
+## klotski_small | expect solvable True | rc 0 | 0.4 s
+repo/lab/parts_map/examples/klotski_small.json {"cell": 10000, "placements": 334, "single_group_links": 1308, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 32, "seconds": 0.124, "moves": 25}
+## klotski_small_gap | expect solvable True | rc 0 | 0.3 s
+repo/lab/parts_map/examples/klotski_small_gap.json {"cell": 10000, "placements": 334, "single_group_links": 1308, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 32, "seconds": 0.117, "moves": 25}
+## packing_alpackino | expect solvable None | rc timeout | 60 s
+
+## plates_rods_1 | expect solvable True | rc 0 | 0.9 s
+repo/lab/parts_map/examples/plates_rods_1.json {"cell": 10000, "placements": 8, "single_group_links": 20, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 3, "seconds": 0.001, "moves": 3}
+## plates_rods_2_apart | expect solvable False | rc 0 | 2.8 s
+repo/lab/parts_map/examples/plates_rods_2_apart.json {"cell": 10000, "placements": 3, "single_group_links": 4, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": false, "seconds": 0.0}
+## plates_rods_3 | expect solvable True | rc 0 | 1.8 s
+repo/lab/parts_map/examples/plates_rods_3.json {"cell": 10000, "placements": 16, "single_group_links": 52, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 3, "seconds": 0.002, "moves": 3}
+## punched_card_1 | expect solvable True | rc 0 | 0.2 s
+repo/lab/parts_map/examples/punched_card_1.json {"cell": 10000, "placements": 11, "single_group_links": 20, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 2, "seconds": 0.001, "moves": 1}
+## punched_card_1_blank | expect solvable False | rc 0 | 0.2 s
+repo/lab/parts_map/examples/punched_card_1_blank.json {"cell": 10000, "placements": 4, "single_group_links": 6, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": false, "seconds": 0.0}
+## punched_card_2 | expect solvable True | rc 0 | 0.5 s
+repo/lab/parts_map/examples/punched_card_2.json {"cell": 10000, "placements": 27, "single_group_links": 52, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 13, "seconds": 0.007, "moves": 7}
+## slant_como3 | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_como3.json: no grid, skipped
+## slant_como3_flat | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_como3_flat.json: no grid, skipped
+## slant_como4 | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_como4.json: no grid, skipped
+## slant_como6 | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_como6.json: no grid, skipped
+## slant_dovetail | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_dovetail.json: no grid, skipped
+## slant_half_cells | expect solvable False | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_half_cells.json: no grid, skipped
+## slant_six_sticks | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_six_sticks.json: no grid, skipped
+## slant_tunnel | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/slant_tunnel.json: no grid, skipped
+## three_at_once | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/three_at_once.json: no grid, skipped
+## three_at_once_barb | expect solvable False | rc 0 | 0.1 s
+repo/lab/parts_map/examples/three_at_once_barb.json: no grid, skipped
+## three_at_once_two_hands | expect solvable False | rc 0 | 0.1 s
+repo/lab/parts_map/examples/three_at_once_two_hands.json: no grid, skipped
+## tiles_2x2 | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/tiles_2x2.json {"cell": 10000, "placements": 12, "single_group_links": 24, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 6, "seconds": 0.001, "moves": 6}
+## tiles_2x2_gap | expect solvable True | rc 0 | 0.1 s
+repo/lab/parts_map/examples/tiles_2x2_gap.json {"cell": 10000, "placements": 12, "single_group_links": 24, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 6, "seconds": 0.001, "moves": 6}
+## tiles_2x2_odd | expect solvable False | rc 0 | 0.1 s
+repo/lab/parts_map/examples/tiles_2x2_odd.json {"cell": 10000, "placements": 12, "single_group_links": 24, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": false, "seconds": 0.001}
+## tiles_3x2 | expect solvable True | rc 0 | 0.3 s
+repo/lab/parts_map/examples/tiles_3x2.json {"cell": 10000, "placements": 360, "single_group_links": 1080, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 18, "seconds": 0.08, "moves": 18}
+## tiles_3x2_gap | expect solvable True | rc 0 | 0.3 s
+repo/lab/parts_map/examples/tiles_3x2_gap.json {"cell": 10000, "placements": 360, "single_group_links": 1080, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 18, "seconds": 0.085, "moves": 18}
+## universal_box_1 | expect solvable True | rc 0 | 1.9 s
+repo/lab/parts_map/examples/universal_box_1.json {"cell": 10000, "placements": 60, "single_group_links": 202, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 6, "seconds": 0.009, "moves": 4}
+## universal_box_1_stuck | expect solvable False | rc 0 | 1.8 s
+repo/lab/parts_map/examples/universal_box_1_stuck.json {"cell": 10000, "placements": 13, "single_group_links": 30, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": false, "seconds": 0.001}
+## universal_box_2_path | expect solvable True | rc 0 | 19.6 s
+repo/lab/parts_map/examples/universal_box_2_path.json {"cell": 10000, "placements": 238, "single_group_links": 730, "complete": true, "falls_apart": false, "theorem_applies": true, "solvable": true, "unit_steps": 11, "seconds": 0.041, "moves": 7}

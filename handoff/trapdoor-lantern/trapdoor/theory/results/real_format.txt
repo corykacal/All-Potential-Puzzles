@@ -1,0 +1,10 @@
+# node offstation.js results/board_four_wheels.json --d 1/4, then --d 1/6
+board_four_wheels.json stations 10 (file 10) off-station a=3/4 d=1/4: 9 BEATEN by 1 15968 poses 171 ms
+board_four_wheels.json stations 10 (file 10) off-station a=3/4 d=1/6: 10 holds 807545 poses 26793 ms
+# node tools/random_boards.js 4 240 11 1/4
+{ K: 4, d: '1/4', n: 176, same: 148, none: 27, beat: 1, route: 0 }
+[10,9,{"n":6,"m":3,"sites":[0,2,4],"solid":[42,9,36,46],"teeth":[[1,3,6],[2,5,5],[6,6,2],[3,2,3]],"pocket":[0,5,1,1],"exit":3,"start":{"w":[0,0,0,0],"b":[0,0,0]}}]
+# node tools/random_boards.js 3 90 1 1/4
+{ K: 3, d: '1/4', n: 993, same: 725, none: 266, beat: 2, route: 0 }
+[7,6,{"n":6,"m":3,"sites":[0,2,4],"solid":[35,40,40],"teeth":[[4,1,5],[1,5,5],[5,6,2]],"pocket":[1,4,0],"exit":3,"start":{"w":[0,0,0],"b":[0,0,0]}}]
+[6,5,{"n":6,"m":3,"sites":[0,2,4],"solid":[41,12,16],"teeth":[[6,3,5],[3,2,2],[3,6,0]],"pocket":[3,5,2],"exit":3,"start":{"w":[0,0,0],"b":[0,0,0]}}]
