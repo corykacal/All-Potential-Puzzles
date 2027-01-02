@@ -35,7 +35,7 @@ Every answer below should be yes.
 | Ferry | The thing you move is an empty square. | Give the player an object to bring home. |
 | Crossgrain | It looks finished at the start, and a limit on loose tiles is never enforced. | Start from visible disorder. |
 | Blackout | Nothing shows that blocking light is the goal, and play is trial and error. | Let progress show while you play. |
-| Dials | 73 crossings along one path. | Count decisions, not moves. |
+| Dials, first design | 73 crossings along one path. | Count decisions, not moves. |
 | Flush | Level bar ends are not much of a reward. | Let something open, drop out or become whole. |
 | Sinkers | Clear once the solved state is shown, but people see the Tower of Hanoi. | Clear is not enough. Ask whether anyone wants it. |
 | Crosstown | The link between its parts is the idea, and a still picture cannot show it. | The key idea must be visible. |

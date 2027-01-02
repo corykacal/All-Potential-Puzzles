@@ -95,7 +95,7 @@ function checkThread(spindle,cap,seat,spec) {
 }
 
 function verify(params,mark) {
-  const r=PuzzleLab.generate("dials",1,1,42,params,mark);
+  const r=PuzzleLab.generate("dials",1,1,42,params,mark,undefined,true);
   const {thickness,play,diameter,gap}=r.recipe.params;
   const meshes=r.plate.map(assembled), discs=meshes.slice(0,-3);
   const [spindle,cap,pin]=meshes.slice(-3);

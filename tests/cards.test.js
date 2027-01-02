@@ -131,7 +131,7 @@ function checkGeometry(result) {
 
 function test(level,size,seed,options={},expected) {
   const result=KitSession.generate("cards",level,size,seed,options);
-  const dials=lab.engines.dials;
+  const dials=lab.engines.dials.legacy;
   const other=dials.build({...dials.defaults(level,size),...options},level,seed);
   assert.deepEqual(result.layout,other.layout);
   assert.deepEqual(result.path,other.path);

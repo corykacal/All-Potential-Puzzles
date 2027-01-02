@@ -63,7 +63,9 @@
     const poses=new Set([result.parts,...result.walkthrough.map(s=>s.parts)]);
     for (const parts of poses) parts.splice(i,1,shaft,lid);
     recipe.fastener={hand:"right",pitch,length,boreDepth,radialClearance,axialPlay};
-    result.print="Print the spindle and pin on their wide ends, discs flat and cap opening up. Trace each slot outward from its closed end. The first bend should turn clockwise. Stack the discs with the most edge notches first and one notch on top. Screw the cap on clockwise by hand until it rests on the shoulder. Check that every disc turns freely. Align the closed ends and insert the loose pin from above.";
+    result.print="Print the spindle and pin on their wide ends, discs flat and cap opening up. "+
+      (result.layout.branched?"Find the wide round hole in each slot. From above, the slot leaves it clockwise.":
+        "Trace each slot outward from its closed end. The first bend should turn clockwise.")+" Stack the discs with the most edge notches first and one notch on top. Screw the cap on clockwise by hand until it rests on the shoulder. Check that every disc turns freely. "+(result.layout.branched?"Line up the round holes":"Align the closed ends")+" and insert the loose pin from above.";
   }
   globalThis.fitSpindle=fitSpindle;
 })();

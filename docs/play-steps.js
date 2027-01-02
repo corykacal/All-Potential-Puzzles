@@ -123,8 +123,9 @@
         ];
       }
       case "dials": return [
-        "Stack the discs on the spindle, most notches at the bottom and one on top. From the center, the first bend goes clockwise.",
-        (result.recipe.fastener?"Screw on the cap. ":"")+"Line up the closed ends of the slots. Put the pin through them from above, wide end up.",
+        "Stack the discs on the spindle, most notches at the bottom and one on top. "+
+          (result.layout.branched?"From its wide round hole, each slot runs clockwise.":"From the center, the first bend goes clockwise."),
+        (result.recipe.fastener?"Screw on the cap. ":"")+"Line up the "+(result.layout.branched?"round holes":"closed ends of the slots")+". Put the pin through them from above, wide end up.",
         "Turn one disc at a time by its tab. Slide the pin toward or away from the center wherever the slots let it move.",
         "Keep the pin upright and the stack together. Slide the pin past every rim to win. Never lift it."
       ];

@@ -151,11 +151,14 @@
   function ears(loop,emit) {
     loop=loop.slice();
     while (loop.length>=3) {
-      const i=loop.findIndex((b,i)=>{
+      const ear=least=>loop.findIndex((b,i)=>{
         const a=loop[(i+loop.length-1)%loop.length], c=loop[(i+1)%loop.length];
-        return orient(a,b,c)>0 && !loop.some(p=>p!==a && p!==b && p!==c &&
+        return orient(a,b,c)>least && !loop.some(p=>p!==a && p!==b && p!==c &&
           orient(a,b,p)>=0 && orient(b,c,p)>=0 && orient(c,a,p)>=0);
       });
+      // A sliver could collapse in the exported file, so cut it only if forced.
+      let i=ear(1e9);
+      if (i<0) i=ear(0);
       if (i<0) throw Error("The slot could not be triangulated. Increase its spacing.");
       emit(loop[(i+loop.length-1)%loop.length],loop[i],loop[(i+1)%loop.length]);
       loop.splice(i,1);

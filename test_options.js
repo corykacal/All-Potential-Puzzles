@@ -3,7 +3,7 @@
 const assert=require("node:assert/strict");
 for (const name of ["geometry","core","ferry","corners","breakwater","blocks","dials","sliders","options","relay"])
   require("./docs/"+name+".js");
-const {ferry,breakwater,blocks,dials,sliders}=PuzzleLab.engines;
+const {ferry,breakwater,blocks,sliders,dials:{legacy:dials}}=PuzzleLab.engines;
 const {editor}=PuzzleOptions, seed=42;
 const sorted=values=>[...new Set(values)].sort((a,b)=>a-b);
 const ints=(first,last)=>Array.from({length:last-first+1},(_,i)=>i+first);

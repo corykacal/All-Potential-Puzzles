@@ -26,7 +26,7 @@ Ferry, Breakwater, Crossgrain, Toggles, Blackout, Loop and Quilt are no longer o
 | [Quilt](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22quilt%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip whole rows or columns to match the notches on the goal sheet. Use **Try it** to see the two kinds of flips. All tiles are identical. |
 | [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22blackout%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
 | [Breakwater](../docs/breakwater.js) | Match every domino and the raised dot to the goal diagram. Turn two parallel dominoes a quarter turn in a 2 × 2 square. **Fixed dot** keeps the dot in the center and requires an open path after each turn. Under **Protected**, avoid edges that were open before the turn. **[Moving dot](dot.md)** allows swapping the dot tile with a domino and drops the open-path rule. |
-| [Dials](../research/tracks/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. Difficulty counts the fewest disc turns, one spoke at a time. The [walkthrough](../research/gates/convex_words.md#a-network-of-sliding-passages) first minimizes pin crossings. Among equally short routes it picks the fewest disc turns, then the least total rotation. A longer route can still take fewer turns. Choose 2–6 discs, 5–13 intervals and 1–5 turn pairs per disc. **Research 57** fixes the reference tracks. |
+| [Dials](../research/tracks/dial_transfer.md) | Turn the tabs and guide the shared pin through every rim without lifting. The slots branch, and many branches are dead ends. Difficulty counts the fewest disc turns, one disc at a time between crossings. The [walkthrough](../research/gates/convex_words.md#a-network-of-sliding-passages) first minimizes pin crossings. Among equally short routes it picks the fewest disc turns, then the least total rotation. A longer route can still take fewer turns. Choose 2 or 3 discs, 5 or 6 rings and a range of crossings. Saved links to the first design, one unbranched slot per disc, still open it. |
 | [Interlocks](../research/puzzles/false_twin.md) | Join groups with straight axial slides. **False Twin** uses four identical pieces in a 4 × 4 × 2 block. Its second locked packing is specific to that design. **Change pieces** opens **Custom box** with 2–12 pieces of potentially different shapes, width and depth of 4–10 cells and height of 2–8. |
 | [Relay](../research/puzzles/wire_projection.md) | Free the split ring through gates in 2–4 rails and 3–4 sectors. Count each gate crossed. Rail spacing of 18–30 mm scales both parts. **Expert** at seed 42 gives Relay. For Switchback use **Expert controls** with 3 rails, 4 sectors, 9 crossings and rank 1. |
 | [Crossgrain](../research/puzzles/comb_puzzle.md) | Start with plain letters up in rows ABC, DEF, GHI. Find the other complete fit with the underlined letters up. Lift or place one tile at a time and keep at most four loose, including the one in your hand. Changing the tooth pattern requires a matching set of nine tiles. |
@@ -43,7 +43,7 @@ Shortest length has predicted human time on sliding-block puzzles and much less 
 | Breakwater · Moving dot, minimum moves | 2 | 8 | 9 | 12 |
 | Breakwater · Fixed dot, minimum flips | 2 | 9 | 11 | 15 |
 | Relay, minimum crossings | 2 | 3 | 4 | 5 |
-| Dials, minimum single-spoke turns | 18 | 54 | 90 | 342 |
+| Dials, minimum disc turns | 19 | 32 | 53 | 59 |
 | Roll, minimum edge turns | 8 | 16 | 20 | 32 |
 | Tilt, minimum full tilts | 4 | 8 | 12 | 18 |
 | Snake, dead ends folding blind, heart, seed 42 | 679 | 2,545 | 4,839 | 11,785 |
@@ -65,7 +65,7 @@ The digital recovery tests shuffle intact, uncolored parts. They check setup mar
 
 Preview Ferry's **Key lid** with **Check fit**. Print lip up. Seat the tall key and lower the lid lip down with its V-notch at the back. Never force it.
 
-Use **Reassemble** for Dials too. Print the spindle and pin wide ends down and cap opening up. Stack the most-notched disc first with the one-notch disc on top. Each slot should bend clockwise from its closed end. Hand-tighten clockwise to the shoulder. Check free rotation, align the closed ends and insert the loose pin from above.
+Use **Reassemble** for Dials too. Print the spindle and pin wide ends down and cap opening up. Stack the most-notched disc first with the one-notch disc on top. Each slot should leave its wide round hole clockwise. Hand-tighten clockwise to the shoulder. Check free rotation, line up the round holes and insert the loose pin from above.
 
 The [MIT-licensed thread generator](../docs/fastener.js) draws on the [BOSL2 trapezoidal thread reference](https://github.com/BelfrySCAD/BOSL2/wiki/threading.scad#module-trapezoidal_threaded_rod). The right-hand screw uses a 2.4 mm pitch, 8.4 mm thread length, 0.32 mm radial clearance and 0.45 mm stack play.
 
@@ -76,7 +76,7 @@ Scores apply to the stated rules. Human difficulty varies. An unsuccessful sampl
 - **Ferry** counts single-square slides. Corner gap samples up to 320 layouts, or 960 for 26 tiles on 7 × 7, with a 100-slide cutoff. Key kits enumerate packings. Generated key boards sample 48 layouts, up to 192 with nine sliders on 7 × 7. Their 40-slide limit applies to the pictured start.
 - **Sliders** enumerates the positions reachable in the standard kit's lane arrangement. Other settings try 160 layouts with 6,000 states each. Above six cells per side or 13 bars the search tries 48 with 2,500 expansions each and searches through 100 slides.
 - **Breakwater** searches backward from the target on 5 × 5, and on 7 × 7 with the fixed dot. For larger boards it checks a route against a lower bound. With the moving dot, a swap counts as one move.
-- **Dials** considers up to 100 candidates with 50,000 states each and 600,000 per batch. **Nested** requires at least twice the disc count plus one interval, with at most 4,096 radial runs.
+- **Dials** tries up to 12 stacks and changes one disc at a time, 400 times each, to reach the requested crossings with enough choices. It rejects a disc when cutting its narrow necks would free a piece of 5% of the disc area or more. Easy and Medium use two discs, Hard and Expert three. The [branch test](../test_dial_branches.js) solves the exported shapes again without using the generator's answer. Nobody has printed or played this version yet.
 - **Interlocks** enumerates four-copy packings. Custom boxes rank nine partitions, or 18 at Expert, by required group size and initial splits.
 - **Relay** enumerates gate trees for two or three rails. Four rails search only routes visiting every pocket once. Clearance assumes ideal rigid parts.
 - **Crossgrain** has two complete fits. The transfer takes 18 lifts and placements with four tiles off the tray at peak. The proof assumes one action at a time.

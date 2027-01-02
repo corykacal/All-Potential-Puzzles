@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 for (const file of ["geometry","core","dials","fastener"]) require("./docs/"+file+".js");
-const {engines:{dials},generate}=PuzzleLab;
+const {engines:{dials:{legacy:dials}},generate}=PuzzleLab;
 
 // Independent search on physical configurations. Each action either slides
 // the pin one interval or turns one disc at a bend, keeping the pin still.
@@ -64,7 +64,7 @@ function trace(tracks,path) {
 }
 
 function generated(seed,levels,pairs,expected) {
-  const r=generate("dials",1,1,seed,{levels,pairs,discs:3,samples:1},"none");
+  const r=generate("dials",1,1,seed,{levels,pairs,discs:3,samples:1},"none",undefined,true);
   const {tracks}=r.layout, {pitch}=r.recipe.params;
   assert.deepEqual(r.path,dials.solve(tracks));
   const {cost,moves}=trace(tracks,r.path);

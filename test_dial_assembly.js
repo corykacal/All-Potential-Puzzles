@@ -7,7 +7,7 @@ const G=PuzzleGeometry, eps=1e-7;
 const bottom=p=>p.center[2]-p.size[2]/2, top=p=>p.center[2]+p.size[2]/2;
 
 function verify(params,mark) {
-  const game=PuzzleLab.generate("dials",1,1,42,params,mark);
+  const game=PuzzleLab.generate("dials",1,1,42,params,mark,undefined,true);
   const home=game.walkthrough[0].parts, n=game.layout.tracks.length;
   const [shaft,cap,pin]=home.slice(n), {pitch,length,axialPlay}=game.recipe.fastener;
   const poses=home.map(p=>[...p.center,p.rotate,p.invert]);

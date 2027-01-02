@@ -2,7 +2,7 @@
 // Load after geometry.js, core.js and dials.js. Units are millimetres.
 (() => {
   "use strict";
-  const G=PuzzleGeometry, {engines,colors,dark}=PuzzleLab, dials=engines.dials;
+  const G=PuzzleGeometry, {engines,colors,dark}=PuzzleLab, dials=engines.dials.legacy;
   const stride=7.2, start=14, guard=8, rail=7.5, tab=17, guideRadius=2.2;
   const name=i=>"ABC"[i];
   const quarter=G.range(11).map(j=>j*G.tau/40);

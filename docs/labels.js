@@ -58,7 +58,8 @@
     } else if (family==="sliders") {
       lines.push("SLIDE LENGTHWISE","GRIP TO 3 CUTS","NO LIFT OR TURN");
     } else if (family==="dials") {
-      lines.push("1 NOTCH ON TOP","FIRST BEND CW","MATCH INNER ENDS","PIN OUT / NO LIFT");
+      lines.push("1 NOTCH ON TOP",...result.layout.branched?["SLOT RUNS CW","MATCH ROUND HOLES"]:
+        ["FIRST BEND CW","MATCH INNER ENDS"],"PIN OUT / NO LIFT");
     } else if (recipe.form==="corners") {
       lines.push("SLIDE THE GAP","1 CUT TO 3 CUTS","NO LIFT OR TURN");
     } else if (family==="ferry") {

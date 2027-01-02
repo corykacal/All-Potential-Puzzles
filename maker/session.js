@@ -10,7 +10,8 @@
   function object(o) { return o !== null && typeof o === "object" && !Array.isArray(o); }
   function engine(id) {
     check(families.includes(id) && Object.hasOwn(lab.engines,id), "This edition cannot build that family.");
-    return lab.engines[id];
+    // The kit keeps the original track discs, which its cards share.
+    return lab.engines[id].legacy ?? lab.engines[id];
   }
   function initial(id, level=1, size=1, seed=42) {
     const params = engine(id).defaults(level, size);
@@ -65,7 +66,8 @@
       keys.every(k=>Object.hasOwn(params,k) && ["number","string"].includes(typeof params[k])),
       "The recipe has missing or unrecognized settings.");
     // Unmarked v1 exports predate the Workshop's optional engraving field.
-    const result=lab.generate(family,level,size,seed,params,"none");
+    const result=lab.generate(family,level,size,seed,params,"none",undefined,
+      Boolean(lab.engines[family].legacy));
     delete result.recipe.mark;
     return result;
   }

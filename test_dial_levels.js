@@ -3,7 +3,7 @@
 const assert=require("node:assert/strict");
 for (const file of ["geometry","lettering","engrave","labels","core","options","dials","fastener"])
   require("./docs/"+file+".js");
-const {engines:{dials},generate}=PuzzleLab;
+const {engines:{dials:{legacy:dials}},generate}=PuzzleLab;
 
 // Independent 0/1 search. Unlike minimumTurns this explicitly retains pin
 // height. Closure within each cost layer walks one radial interval at a time.
@@ -80,7 +80,7 @@ for (const [seed,size] of [[0,0],[42,0],[42,1],[42,2],[999999,2]]) {
     assert.ok(options.profile.includes("Generated"));
     assert.ok(options.minimum.includes(expectedCrossings[level]));
     assert.ok(options.maximum.includes(expectedCrossings[level]));
-    const game=generate("dials",level,size,seed,params,"specs");
+    const game=generate("dials",level,size,seed,params,"specs",undefined,true);
     const {tracks}=game.layout;
     assert.equal(tracks.length,3);
     assert.ok(tracks.every(t=>t.levels.at(-1)===7 && t.ticks.length===7));
@@ -109,7 +109,7 @@ for (const overrides of [
   {minimum:25,maximum:25},{samples:24,levels:5,pairs:2},
   {profile:"Research 57"},{profile:"Nested",pairs:1,levels:7}
 ]) {
-  const r=generate("dials",1,1,42,overrides,"none");
+  const r=generate("dials",1,1,42,overrides,"none",undefined,true);
   assert.equal(r.difficulty.value,turnsByHeight(r.layout.tracks));
   assert.equal(r.metric[0],overrides.minimum??(overrides.profile==="Research 57"?57:
     overrides.profile==="Nested"?53:21));

@@ -37,8 +37,8 @@ function verifyPlate(result) {
   assert.equal(recipe.parts.length,plate.length);
 }
 function repeat(result) {
-  const {family,level,size,seed,params,mark}=JSON.parse(JSON.stringify(result.recipe));
-  const again=generate(family,level,size,seed,params,mark);
+  const {version,family,level,size,seed,params,mark}=JSON.parse(JSON.stringify(result.recipe));
+  const again=generate(family,level,size,seed,params,mark,undefined,version===1 && !!engines[family].legacy);
   assert.deepEqual(again.recipe,result.recipe);
   assert.deepEqual(G.stl(result.plate),G.stl(again.plate));
   assert.deepEqual(puzzle3mf(result.plate),puzzle3mf(again.plate));
@@ -158,16 +158,17 @@ assert.equal(packings.filter(a=>a.cost===2).length,74);
 assert.equal(generate("blocks",2,1,42,{assembly:"False Twin"}).secondary[0],"Pair");
 assert.equal(generate("breakwater",1,1,42,{board:"Turn the Tide"}).metric[0],8);
 assert.equal(generate("breakwater",1,1,42,{board:"Turn the Tide",rule:"Free"}).metric[0],6);
-const reference=generate("dials",2,1,42,{profile:"Research 57"});
+const reference=generate("dials",2,1,42,{profile:"Research 57"},"none",undefined,true);
 assert.equal(reference.metric[0],57);
 replayDiscs(reference);
-assert.equal(generate("dials",1,1,42,{profile:"Nested",pairs:1,levels:7}).metric[0],53);
-assert.throws(()=>generate("dials",1,1,42,{profile:"Nested",levels:5}));
+assert.equal(generate("dials",1,1,42,{profile:"Nested",pairs:1,levels:7},"none",undefined,true).metric[0],53);
+assert.throws(()=>generate("dials",1,1,42,{profile:"Nested",levels:5},"none",undefined,true));
 assert.throws(()=>generate("sliders",0,1,42,{side:4,count:12}));
 for (const [id,replay] of Object.entries({sliders:replaySliders,dials:replayDiscs,
                                          breakwater:replayFlips,blocks:replayBlocks})) {
   for (let level=0;level<3;level++) {
-    const r=generate(id,level,level,42);
+    // The original track discs remain for saved links and the Research Kit.
+    const r=id==="dials"?generate(id,level,level,42,{},"none",undefined,true):generate(id,level,level,42);
     verifyPlate(r); replay(r);
     if (level===1) repeat(r);
   }
@@ -208,12 +209,12 @@ const scaled={
   dials:{profile:"Nested",discs:6,levels:13,pairs:1}
 };
 for (const [id,p] of Object.entries(scaled)) {
-  const e=engines[id], generation=e.generationFields||e.fields;
+  const original=id==="dials", e=original?engines[id].legacy:engines[id], generation=e.generationFields||e.fields;
   const names=[...generation,...e.printFields].map(a=>a[0]);
   assert.deepEqual(names.sort(),Object.keys(e.defaults(0,0)).sort());
-  const r=generate(id,2,0,42,p,"specs");
+  const r=generate(id,2,0,42,p,"specs",undefined,original);
   const fit=Object.fromEntries(e.printFields.map(([key,,min])=>[key,min]));
-  const other=generate(id,2,0,42,{...p,...fit},"none");
+  const other=generate(id,2,0,42,{...p,...fit},"none",undefined,original);
   assert.deepEqual(r.layout,other.layout);
   assert.deepEqual(r.path,other.path);
   assert.ok(r.walkthrough.length>=2 && r.startText && r.winText);
