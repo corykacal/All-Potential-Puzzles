@@ -332,4 +332,209 @@ theorem no_loops [Listed I] {S : (I → Bool) → Prop} (M : Major S) {x y : I �
     {a b : List (I → Bool)} (h : Walk S x a y) (k : Walk S x b y) : Deform S x a b :=
   same_of_closed (fun w => closed_loops M _ _ _ (Nat.lt_succ_self _) w) h k
 
+/-! ### What a walk shows, and machines built on machines -/
+
+section Seen
+
+variable {e : V → I} {s t : I → Bool}
+
+theorem seen_same (h : look e t = look e s) (a : List (I → Bool)) :
+    seen e s (t :: a) = seen e t a := by
+  simp only [seen, if_pos h]
+
+theorem seen_new (h : look e t ≠ look e s) (a : List (I → Bool)) :
+    seen e s (t :: a) = look e t :: seen e t a := by
+  simp only [seen, if_neg h]
+
+theorem seen_comp (e : V → I) (f : I → M) : ∀ (a : List (M → Bool)) (s : M → Bool),
+    seen (fun v => f (e v)) s a = seen e (look f s) (seen f s a)
+  | [], _ => rfl
+  | t :: a, s => by
+    have ih := seen_comp e f a t
+    by_cases h : look f t = look f s
+    · have k : look (fun v => f (e v)) t = look (fun v => f (e v)) s := congrArg (look e) h
+      rw [seen_same h, seen_same k, ih, h]
+    · rw [seen_new h]
+      by_cases k : look (fun v => f (e v)) t = look (fun v => f (e v)) s
+      · rw [seen_same k, ih]
+        exact (seen_same (e := e) (s := look f s) (t := look f t) k _).symm
+      · rw [seen_new k, ih]
+        exact (seen_new (e := e) (s := look f s) (t := look f t) k _).symm
+
+/-- A machine for a machine for a puzzle is a machine for the puzzle. -/
+theorem SameLoops.comp {f : I → M} {R : (V → Bool) → Prop} {S : (I → Bool) → Prop}
+    {T : (M → Bool) → Prop} (A : SameLoops e R S) (B : SameLoops f S T) :
+    SameLoops (fun v => f (e v)) R T where
+  fit s h := A.fit _ (B.fit s h)
+  fill x h := by
+    obtain ⟨s, hs, es⟩ := A.fill x h
+    obtain ⟨t, ht, et⟩ := B.fill s hs
+    exact ⟨t, ht, by rw [← es, ← et]; rfl⟩
+  play h := by
+    rw [seen_comp]
+    exact A.play (B.play h)
+  lift hs ht w := by
+    obtain ⟨a, ha, ea⟩ := A.lift (B.fit _ hs) (B.fit _ ht) w
+    obtain ⟨b, hb, eb⟩ := B.lift hs ht ha
+    exact ⟨b, hb, by rw [seen_comp, eb, ea]⟩
+  loops h k := by
+    rw [seen_comp e f, seen_comp e f]
+    exact (B.loops h k).trans (A.loops (B.play h) (B.play k))
+
+/-- **The same solutions.** Between any two states of the machine there is a play with exactly
+`k` visible moves exactly when the puzzle has a solution with `k` moves. -/
+theorem SameLoops.solutions {R : (V → Bool) → Prop} {S : (I → Bool) → Prop}
+    (A : SameLoops e R S) (hs : S s) (ht : S t) (k : Nat) :
+    (∃ a, Walk S s a t ∧ (seen e s a).length = k) ↔
+      ∃ w, Walk R (look e s) w (look e t) ∧ w.length = k := by
+  constructor
+  · intro ⟨a, h, n⟩
+    exact ⟨_, A.play h, n⟩
+  · intro ⟨w, h, n⟩
+    obtain ⟨a, k, q⟩ := A.lift hs ht h
+    exact ⟨a, k, by rw [q, n]⟩
+
+end Seen
+
+/-! ### Machines with visible and hidden pieces -/
+
+/-- Visible and hidden pieces side by side. -/
+def join (x : V → Bool) (h : H → Bool) : V ⊕ H → Bool
+  | .inl v => x v
+  | .inr i => h i
+
+/-- The states of the machine in which visible position and hidden setting fit together. -/
+def Full (L : (V → Bool) → (H → Bool) → Prop) (s : V ⊕ H → Bool) : Prop :=
+  L (look .inl s) (look .inr s)
+
+section Machines
+
+variable {L : (V → Bool) → (H → Bool) → Prop} {x y : V → Bool} {h g : H → Bool}
+  {a b c : List (H → Bool)}
+
+theorem join_look (s : V ⊕ H → Bool) : join (look .inl s) (look .inr s) = s := by
+  funext i
+  cases i <;> rfl
+
+theorem Flip.hidden {i : H} (x : V → Bool) (f : Flip i h g) :
+    Flip (.inr i) (join x h) (join x g) := by
+  refine ⟨f.1, fun j n => ?_⟩
+  cases j with
+  | inl _ => rfl
+  | inr j => exact f.2 j fun e => n (congrArg _ e)
+
+theorem Flip.visible {v : V} (h : H → Bool) (f : Flip v x y) :
+    Flip (.inl v) (join x h) (join y h) := by
+  refine ⟨f.1, fun j n => ?_⟩
+  cases j with
+  | inl j => exact f.2 j fun e => n (congrArg _ e)
+  | inr _ => rfl
+
+/-- A move of the machine moves a hidden piece or a visible one. -/
+theorem step_cases {s t : V ⊕ H → Bool} (m : OneMove s t) :
+    (look .inl t = look .inl s ∧ OneMove (look .inr s) (look .inr t)) ∨
+    (look .inr t = look .inr s ∧ OneMove (look .inl s) (look .inl t)) := by
+  obtain ⟨i, a, b⟩ := m
+  cases i with
+  | inl v =>
+    exact Or.inr ⟨funext fun i => b (.inr i) (by simp), v, a,
+      fun j n => b (.inl j) fun e => n (Sum.inl.inj e)⟩
+  | inr i =>
+    exact Or.inl ⟨funext fun v => b (.inl v) (by simp), i, a,
+      fun j n => b (.inr j) fun e => n (Sum.inr.inj e)⟩
+
+/-- Hidden moves over one visible position are moves of the machine. -/
+theorem Walk.inside (w : Walk (L x) h a g) :
+    Walk (Full L) (join x h) (a.map (join x)) (join x g) := by
+  induction w with
+  | stop ok => exact .stop ok
+  | move ok m _ ih =>
+    obtain ⟨i, f⟩ := m
+    exact .move ok ⟨.inr i, Flip.hidden x f⟩ ih
+
+theorem Deform.inside (d : Deform (L x) h a b) :
+    Deform (Full L) (join x h) (a.map (join x)) (b.map (join x)) := by
+  induction d with
+  | refl _ _ => exact .refl _ _
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+  | cons ok m _ ih =>
+    obtain ⟨i, f⟩ := m
+    exact .cons ok ⟨.inr i, Flip.hidden x f⟩ ih
+  | back _ ok m =>
+    obtain ⟨i, f⟩ := m
+    exact .back _ ok ⟨.inr i, Flip.hidden x f⟩
+  | square _ n oy oz ou f g f' g' =>
+    exact .square _ (fun e => n (Sum.inr.inj e)) oy oz ou (f.hidden x) (g.hidden x)
+      (f'.hidden x) (g'.hidden x)
+
+/-- Hidden moves show nothing. -/
+theorem seen_inside (w : Walk (L x) h a g) (b : List (V ⊕ H → Bool)) :
+    seen .inl (join x h) (a.map (join x) ++ b) = seen .inl (join x g) b := by
+  induction w with
+  | stop _ => rfl
+  | @move h k g a _ _ _ ih =>
+    exact (seen_same (e := Sum.inl) (s := join x h) (t := join x k) rfl _).trans ih
+
+/-- A visible move can be made before or after a row of hidden moves, when all of them are
+possible on both sides. -/
+theorem slide {v : V} (f : Flip v x y) (w : Walk (fun k => L x k ∧ L y k) h a g)
+    (b : List (V ⊕ H → Bool)) :
+    Deform (Full L) (join x h) (join y h :: (a.map (join y) ++ b))
+      (a.map (join x) ++ join y g :: b) := by
+  induction w with
+  | stop _ => exact .refl _ _
+  | @move h k g a ok m w ih =>
+    obtain ⟨i, c⟩ := m
+    have okk := w.first
+    refine Deform.trans (.square (y := join y h) (z := join y k) (u := join x k) (i := .inl v)
+      (j := .inr i) (a.map (join y) ++ b) (by simp) ok.2 okk.2 okk.1 (f.visible h)
+      (Flip.hidden y c) (Flip.hidden x c) (f.visible k)) ?_
+    exact .cons (y := join x k) okk.1 ⟨.inr i, Flip.hidden x c⟩ ih
+
+/-- A walk that shows nothing stays over one visible position. -/
+theorem quiet {s t : V ⊕ H → Bool} {a : List (V ⊕ H → Bool)} (w : Walk (Full L) s a t) :
+    seen .inl s a = [] → look .inl t = look .inl s ∧ ∃ c, a = c.map (join (look .inl s)) ∧
+      Walk (L (look .inl s)) (look .inr s) c (look .inr t) := by
+  induction w with
+  | stop ok => exact fun _ => ⟨rfl, [], rfl, .stop ok⟩
+  | @move s r t a ok m _ ih =>
+    intro e
+    rcases step_cases m with ⟨p, q⟩ | ⟨_, q⟩
+    · rw [seen_same p] at e
+      obtain ⟨u, c, k, l⟩ := ih e
+      rw [p] at u k l
+      refine ⟨u, look .inr r :: c, ?_, .move ok q l⟩
+      rw [k, List.map_cons, ← p, join_look]
+    · rw [seen_new q.ne] at e
+      exact absurd e (List.cons_ne_nil _ _)
+
+/-- Cut a walk at its first visible move. -/
+theorem crossing {s t : V ⊕ H → Bool} {a : List (V ⊕ H → Bool)} (w : Walk (Full L) s a t) :
+    ∀ {y w}, seen .inl s a = y :: w → OneMove (look .inl s) y ∧ ∃ c g b,
+      a = c.map (join (look .inl s)) ++ join y g :: b ∧
+      Walk (L (look .inl s)) (look .inr s) c g ∧ L y g ∧ Walk (Full L) (join y g) b t ∧
+      seen .inl (join y g) b = w := by
+  induction w with
+  | stop _ => intro y w e; exact absurd e (List.cons_ne_nil _ _).symm
+  | @move s r t a ok m w ih =>
+    intro y u e
+    rcases step_cases m with ⟨p, q⟩ | ⟨p, q⟩
+    · rw [seen_same p] at e
+      obtain ⟨o, c, g, b, k1, k2, k3, k4, k5⟩ := ih e
+      rw [p] at o k1 k2
+      refine ⟨o, look .inr r :: c, g, b, ?_, .move ok q k2, k3, k4, k5⟩
+      rw [k1, List.map_cons, List.cons_append, ← p, join_look]
+    · rw [seen_new q.ne] at e
+      injection e with e1 e2
+      subst e1
+      have jr : join (look .inl r) (look .inr s) = r := by rw [← p, join_look]
+      refine ⟨q, [], look Sum.inr s, a, ?_, .stop ok, ?_, ?_, ?_⟩
+      · rw [jr]; rfl
+      · rw [← p]; exact w.first
+      · rw [jr]; exact w
+      · rw [jr]; exact e2
+
+end Machines
+
 end LoopsKept
