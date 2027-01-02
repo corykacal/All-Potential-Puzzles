@@ -12,7 +12,10 @@ play deforms into another by cutting a corner across a filled triangle of free p
 
 What is proved so far:
 
-* Basic facts about segments, triangles and plays over every ordered field.
+* `total_deforms`. Give every step a label in a group so that the labels multiply along every
+  filled triangle. Then deformed plays have the same product of labels.
+* `split_good`. A label that is good on both sides of a flat wall becomes good everywhere once
+  every step is cut at the wall.
 
 What is still missing:
 
@@ -913,5 +916,386 @@ theorem tri_mono {A B : (ι → R) → Prop} {P Q T : ι → R} (h : ∀ X, A X 
   fun a b c ha hb hc e => h _ (t a b c ha hb hc e)
 
 end Plays
+
+/-! ## Groups -/
+
+/-- A group. Some of the laws follow from the others. -/
+class Grp (G : Type) extends Mul G where
+  one : G
+  inv : G → G
+  mul_assoc' : ∀ a b c : G, a * b * c = a * (b * c)
+  one_mul' : ∀ a : G, one * a = a
+  mul_one' : ∀ a : G, a * one = a
+  inv_mul' : ∀ a : G, inv a * a = one
+  mul_inv' : ∀ a : G, a * inv a = one
+
+instance (G : Type) [Grp G] : OfNat G 1 := ⟨Grp.one⟩
+postfix:max "⁻¹" => Grp.inv
+
+namespace Grp
+variable {G : Type} [Grp G]
+theorem mul_assoc (a b c : G) : a * b * c = a * (b * c) := Grp.mul_assoc' a b c
+theorem one_mul (a : G) : 1 * a = a := Grp.one_mul' a
+theorem mul_one (a : G) : a * 1 = a := Grp.mul_one' a
+theorem inv_mul (a : G) : a⁻¹ * a = 1 := Grp.inv_mul' a
+theorem mul_inv (a : G) : a * a⁻¹ = 1 := Grp.mul_inv' a
+theorem inv_mul_left (a b : G) : a⁻¹ * (a * b) = b := by rw [← mul_assoc, inv_mul, one_mul]
+theorem mul_inv_left (a b : G) : a * (a⁻¹ * b) = b := by rw [← mul_assoc, mul_inv, one_mul]
+theorem left_cancel {a b c : G} (h : a * b = a * c) : b = c := by rw [← inv_mul_left a b, h, inv_mul_left]
+theorem right_cancel {a b c : G} (h : b * a = c * a) : b = c := by
+  have e : b * a * a⁻¹ = c * a * a⁻¹ := by rw [h]
+  rwa [mul_assoc, mul_assoc, mul_inv, mul_one, mul_one] at e
+theorem eq_inv {a b : G} (h : a * b = 1) : b = a⁻¹ := left_cancel (a := a) (by rw [h, mul_inv])
+theorem inv_rev (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ :=
+  (eq_inv (by rw [mul_assoc, mul_inv_left, mul_inv])).symm
+theorem inv_inv (a : G) : a⁻¹⁻¹ = a := (eq_inv (inv_mul a)).symm
+theorem inv_one : (1 : G)⁻¹ = 1 := (eq_inv (mul_one 1)).symm
+theorem self_one {a : G} (h : a * a = a) : a = 1 := left_cancel (a := a) (by rw [h, mul_one])
+end Grp
+
+/-- Puts a product of letters and inverse letters into shortest form. -/
+macro "grp" : tactic => `(tactic| simp only [Grp.mul_assoc, Grp.one_mul, Grp.mul_one, Grp.inv_mul,
+  Grp.mul_inv, Grp.inv_mul_left, Grp.mul_inv_left, Grp.inv_rev, Grp.inv_inv, Grp.inv_one])
+
+/-! ## Labels
+
+A label gives every ordered pair of positions an element of a group. It is good on `A` if the
+labels multiply along every filled triangle in `A`. Then deformed plays have equal products. -/
+
+section Labels
+
+variable {R : Type} [Fld R] {ι : Type} {G : Type} [Grp G]
+
+/-- The labels multiply along every filled triangle in `A`. -/
+def Good (A : (ι → R) → Prop) (l : (ι → R) → (ι → R) → G) : Prop :=
+  ∀ P Q T, Tri A P Q T → l P Q * l Q T = l P T
+
+/-- The product of the labels along a play. -/
+def total (l : (ι → R) → (ι → R) → G) : (ι → R) → List (ι → R) → G
+  | _, [] => 1
+  | P, X :: L => l P X * total l X L
+
+theorem good_self {A : (ι → R) → Prop} {l : (ι → R) → (ι → R) → G} (h : Good A l) {P : ι → R} (p : A P) :
+    l P P = 1 := Grp.self_one (h P P P (tri_self p))
+
+theorem good_back {A : (ι → R) → Prop} {l : (ι → R) → (ι → R) → G} (h : Good A l) {P Q : ι → R} (s : Seg A P Q) :
+    l P Q * l Q P = 1 := by
+  rw [h P Q P (seg_tri s (in3_fst _ _ _) (in3_snd _ _ _) (in3_fst _ _ _)), good_self h (seg_left s)]
+
+theorem total_deforms {A : (ι → R) → Prop} {l : (ι → R) → (ι → R) → G} (h : Good A l) {P : ι → R}
+    {L M : List (ι → R)} (d : Deforms A P L M) : total l P L = total l P M := by
+  induction d with
+  | refl => rfl
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih ih' => exact ih.trans ih'
+  | cut L t =>
+    show l _ _ * (l _ _ * _) = l _ _ * _
+    rw [← Grp.mul_assoc, h _ _ _ t]
+  | stay L p =>
+    show l _ _ * _ = _
+    rw [good_self h p, Grp.one_mul]
+  | step _ ih =>
+    show l _ _ * _ = l _ _ * _
+    rw [ih]
+
+theorem total_append (l : (ι → R) → (ι → R) → G) {A : (ι → R) → Prop} {Q : ι → R} (M : List (ι → R)) :
+    ∀ (L : List (ι → R)) (P : ι → R), Walk A P L Q → total l P (L ++ M) = total l P L * total l Q M
+  | [], P, h => by
+    have e : P = Q := h
+    subst e; exact (Grp.one_mul _).symm
+  | X :: L, P, h => by
+    show l P X * total l X (L ++ M) = l P X * total l X L * total l Q M
+    rw [total_append l M L X h.2, Grp.mul_assoc]
+
+theorem walk_append {A : (ι → R) → Prop} {Q T : ι → R} {M : List (ι → R)} (g : Walk A Q M T) :
+    ∀ (L : List (ι → R)) (P : ι → R), Walk A P L Q → Walk A P (L ++ M) T
+  | [], P, h => by
+    have e : P = Q := h
+    subst e; exact g
+  | X :: L, P, h => ⟨h.1, walk_append g L X h.2⟩
+
+theorem walk_back {A : (ι → R) → Prop} {Q : ι → R} :
+    ∀ (L : List (ι → R)) (P : ι → R), Walk A P L Q → Walk A Q (back P L) P
+  | [], P, h => (show P = Q from h).symm
+  | X :: L, P, h => walk_append (A := A) (M := [P]) ⟨seg_symm h.1, rfl⟩ _ _ (walk_back L X h.2)
+
+theorem back_append {A : (ι → R) → Prop} {Q : ι → R} (M : List (ι → R)) :
+    ∀ (L : List (ι → R)) (P : ι → R), Walk A P L Q → back P (L ++ M) = back Q M ++ back P L
+  | [], P, h => by
+    have e : P = Q := h
+    subst e; exact (List.append_nil _).symm
+  | X :: L, P, h => by
+    show back X (L ++ M) ++ [P] = back Q M ++ (back X L ++ [P])
+    rw [back_append M L X h.2, List.append_assoc]
+
+theorem back_back {A : (ι → R) → Prop} {Q : ι → R} :
+    ∀ (L : List (ι → R)) (P : ι → R), Walk A P L Q → back Q (back P L) = L
+  | [], _, _ => rfl
+  | X :: L, P, h => by
+    show back Q (back X L ++ [P]) = X :: L
+    rw [back_append [P] _ _ (walk_back L X h.2), back_back L X h.2]
+    rfl
+
+theorem deforms_left {A : (ι → R) → Prop} {Q : ι → R} {M N : List (ι → R)} (d : Deforms A Q M N) :
+    ∀ (L : List (ι → R)) (P : ι → R), Walk A P L Q → Deforms A P (L ++ M) (L ++ N)
+  | [], P, h => by
+    have e : P = Q := h
+    subst e; exact d
+  | X :: L, P, h => .step (deforms_left d L X h.2)
+
+theorem deforms_right {A : (ι → R) → Prop} {P : ι → R} {L M : List (ι → R)} (N : List (ι → R))
+    (d : Deforms A P L M) : Deforms A P (L ++ N) (M ++ N) := by
+  induction d with
+  | refl => exact .refl _ _
+  | symm _ ih => exact .symm ih
+  | trans _ _ ih ih' => exact .trans ih ih'
+  | cut L t => exact .cut _ t
+  | stay L p => exact .stay _ p
+  | step _ ih => exact .step ih
+
+/-- A play followed by the same play backwards deforms to rest. -/
+theorem deforms_back {A : (ι → R) → Prop} {Q : ι → R} :
+    ∀ (L : List (ι → R)) (P : ι → R), Walk A P L Q → Deforms A P (L ++ back P L) []
+  | [], _, _ => .refl _ _
+  | X :: L, P, h => by
+    have e : (X :: L) ++ back P (X :: L) = X :: ((L ++ back X L) ++ [P]) := by
+      show X :: (L ++ (back X L ++ [P])) = _
+      rw [List.append_assoc]
+    rw [e]
+    have t : Tri A P X P := seg_tri h.1 (in3_fst _ _ _) (in3_snd _ _ _) (in3_fst _ _ _)
+    exact .trans (.step (deforms_right [P] (deforms_back L X h.2))) (.trans (.cut [] t) (.stay [] (seg_left h.1)))
+
+end Labels
+
+/-! ## Cutting a label along a wall
+
+A number that depends on the position in a straight way is called affine here. Its zero set is
+a flat wall. A label that is good on both sides of the wall gives one that is good everywhere.
+Every step that crosses the wall is first cut at the crossing point. -/
+
+section Cells
+
+variable {R : Type} [Fld R] {ι : Type} {G : Type} [Grp G]
+
+/-- `φ` depends on the position in a straight way. -/
+def Affine (φ : (ι → R) → R) : Prop :=
+  ∀ a b c P Q T, a + b + c = 1 → φ (mix3 a b c P Q T) = a * φ P + b * φ Q + c * φ T
+
+theorem affine_mix {φ : (ι → R) → R} (h : Affine φ) {a b : R} (e : a + b = 1) (P Q : ι → R) :
+    φ (mix a b P Q) = a * φ P + b * φ Q := by
+  rw [mix_eq, h a b 0 P Q Q (by lin)]; ring
+
+/-- `P` and `Q` lie strictly on different sides of the wall of `φ`. -/
+def Opp (φ : (ι → R) → R) (P Q : ι → R) : Prop := (0 < φ P ∧ φ Q < 0) ∨ (φ P < 0 ∧ 0 < φ Q)
+
+/-- The point where the segment from `P` to `Q` crosses the wall of `φ`. -/
+def cross (φ : (ι → R) → R) (P Q : ι → R) : ι → R :=
+  mix (-(φ Q) * Fld.inv (φ P - φ Q)) (φ P * Fld.inv (φ P - φ Q)) P Q
+
+theorem cross_spec {φ : (ι → R) → R} (h : Affine φ) {P Q : ι → R} (o : Opp φ P Q) :
+    ∃ a b : R, 0 ≤ a ∧ 0 ≤ b ∧ a + b = 1 ∧ cross φ P Q = mix a b P Q ∧ φ (cross φ P Q) = 0 := by
+  have ne : φ P - φ Q ≠ 0 := by
+    intro k
+    rcases o with ⟨p, q⟩ | ⟨p, q⟩
+    · exact (show False by lin)
+    · exact (show False by lin)
+  have e := Fld.mul_inv' _ ne
+  have s : 0 ≤ -(φ Q) * Fld.inv (φ P - φ Q) ∧ 0 ≤ φ P * Fld.inv (φ P - φ Q) := by
+    rcases o with ⟨p, q⟩ | ⟨p, q⟩
+    · have i := le_of_lt (inv_pos (a := φ P - φ Q) (by lin))
+      exact ⟨mul_nonneg (by lin) i, mul_nonneg (by lin) i⟩
+    · have i := le_of_lt (inv_neg (a := φ P - φ Q) (by lin))
+      have j : 0 ≤ -Fld.inv (φ P - φ Q) := by lin
+      have k1 := mul_nonneg (a := φ Q) (by lin) j
+      have k2 := mul_nonneg (a := -φ P) (by lin) j
+      exact ⟨by lin only [k1], by lin only [k2]⟩
+  have t : -(φ Q) * Fld.inv (φ P - φ Q) + φ P * Fld.inv (φ P - φ Q) = 1 := by lin only [e]
+  refine ⟨_, _, s.1, s.2, t, rfl, ?_⟩
+  show φ (mix _ _ P Q) = 0
+  rw [affine_mix h t]; ring
+
+open Classical in
+/-- Cut a step where it crosses the wall of `φ`. -/
+noncomputable def split (φ : (ι → R) → R) (l : (ι → R) → (ι → R) → G) (P Q : ι → R) : G :=
+  if Opp φ P Q then l P (cross φ P Q) * l (cross φ P Q) Q else l P Q
+
+theorem split_yes {φ : (ι → R) → R} {P Q : ι → R} (h : Opp φ P Q) (l : (ι → R) → (ι → R) → G) :
+    split φ l P Q = l P (cross φ P Q) * l (cross φ P Q) Q := if_pos h
+theorem split_no {φ : (ι → R) → R} {P Q : ι → R} (h : ¬ Opp φ P Q) (l : (ι → R) → (ι → R) → G) :
+    split φ l P Q = l P Q := if_neg h
+
+/-- `P` is on the side `s` of the wall of `φ` or on the wall. -/
+def On (s : Bool) (φ : (ι → R) → R) (P : ι → R) : Prop := if s then 0 ≤ φ P else φ P ≤ 0
+
+/-- `P` is strictly on the side `s` of the wall of `φ`. -/
+def Str (s : Bool) (φ : (ι → R) → R) (P : ι → R) : Prop := if s then 0 < φ P else φ P < 0
+
+/-- The part of `A` on one side of the wall. -/
+def Side (s : Bool) (φ : (ι → R) → R) (A : (ι → R) → Prop) (P : ι → R) : Prop := A P ∧ On s φ P
+
+theorem str_on {s : Bool} {φ : (ι → R) → R} {P : ι → R} (h : Str s φ P) : On s φ P := by
+  cases s
+  · exact le_of_lt (show φ P < 0 from h)
+  · exact le_of_lt (show 0 < φ P from h)
+
+theorem zero_on (s : Bool) {φ : (ι → R) → R} {P : ι → R} (h : φ P = 0) : On s φ P := by
+  cases s
+  · exact le_of_eq h
+  · exact le_of_eq h.symm
+
+theorem opp_str {φ : (ι → R) → R} {P Q : ι → R} (o : Opp φ P Q) : ∃ s, Str s φ P ∧ Str (!s) φ Q := by
+  rcases o with ⟨p, q⟩ | ⟨p, q⟩
+  · exact ⟨true, p, q⟩
+  · exact ⟨false, p, q⟩
+
+theorem str_opp {s : Bool} {φ : (ι → R) → R} {P Q : ι → R} (h : Str s φ P) (k : Str (!s) φ Q) : Opp φ P Q := by
+  cases s
+  · exact .inr ⟨h, k⟩
+  · exact .inl ⟨h, k⟩
+
+theorem on_or {φ : (ι → R) → R} (s : Bool) (P : ι → R) : On s φ P ∨ Str (!s) φ P := by
+  cases s
+  · rcases lt_or_ge (0 : R) (φ P) with k | k
+    · exact .inr k
+    · exact .inl k
+  · rcases lt_or_ge (φ P) (0 : R) with k | k
+    · exact .inr k
+    · exact .inl k
+
+theorem opp_symm {φ : (ι → R) → R} {P Q : ι → R} (o : Opp φ P Q) : Opp φ Q P := by
+  rcases o with ⟨p, q⟩ | ⟨p, q⟩
+  · exact .inr ⟨q, p⟩
+  · exact .inl ⟨q, p⟩
+
+theorem str_unique {s s' : Bool} {φ : (ι → R) → R} {P : ι → R} (h : Str s φ P) (k : Str s' φ P) : s = s' := by
+  cases s <;> cases s'
+  · rfl
+  · exact absurd (lt_of_le_of_lt (le_of_lt (show φ P < 0 from h)) (show 0 < φ P from k)) (lt_irrefl _)
+  · exact absurd (lt_of_le_of_lt (le_of_lt (show φ P < 0 from k)) (show 0 < φ P from h)) (lt_irrefl _)
+  · rfl
+
+theorem not_opp_on {s : Bool} {φ : (ι → R) → R} {P Q : ι → R} (h : Str s φ P) (k : ¬ Opp φ P Q) : On s φ Q :=
+  (on_or s Q).elim id fun q => absurd (str_opp h q) k
+
+theorem side_tri {φ : (ι → R) → R} (h : Affine φ) {A : (ι → R) → Prop} {P Q T X Y Z : ι → R} (t : Tri A P Q T)
+    (hX : In3 P Q T X) (hY : In3 P Q T Y) (hZ : In3 P Q T Z) (s : Bool)
+    (sX : On s φ X) (sY : On s φ Y) (sZ : On s φ Z) : Tri (Side s φ A) X Y Z := by
+  intro a b c ha hb hc e
+  refine ⟨tri_sub t hX hY hZ a b c ha hb hc e, ?_⟩
+  unfold On at *
+  rw [h a b c X Y Z e]
+  cases s
+  · simp only [Bool.false_eq_true, if_false] at *
+    have f1 := mul_nonneg ha (show 0 ≤ -φ X by lin)
+    have f2 := mul_nonneg hb (show 0 ≤ -φ Y by lin)
+    have f3 := mul_nonneg hc (show 0 ≤ -φ Z by lin)
+    lin only [f1, f2, f3]
+  · simp only [if_true] at *
+    exact add3_nonneg (mul_nonneg ha sX) (mul_nonneg hb sY) (mul_nonneg hc sZ)
+
+/-- Three positions in a triangle have a common weak side if no two of them are opposite. -/
+theorem same_side {φ : (ι → R) → R} {P Q T : ι → R} (h1 : ¬ Opp φ P Q) (h2 : ¬ Opp φ Q T) (h3 : ¬ Opp φ P T) :
+    ∃ s, On s φ P ∧ On s φ Q ∧ On s φ T := by
+  rcases on_or (φ := φ) true P with p | p
+  · rcases on_or (φ := φ) true Q with q | q
+    · rcases on_or (φ := φ) true T with t | t
+      · exact ⟨true, p, q, t⟩
+      · exact ⟨false, not_opp_on t (fun o => h3 (opp_symm o)), not_opp_on t (fun o => h2 (opp_symm o)), str_on t⟩
+    · exact ⟨false, not_opp_on q (fun o => h1 (opp_symm o)), str_on q, not_opp_on q h2⟩
+  · exact ⟨false, str_on p, not_opp_on p h1, not_opp_on p h3⟩
+
+theorem cross_in {φ : (ι → R) → R} (h : Affine φ) {P Q : ι → R} (o : Opp φ P Q) {A B C : ι → R}
+    (k : ∀ a b : R, 0 ≤ a → 0 ≤ b → a + b = 1 → In3 A B C (mix a b P Q)) :
+    In3 A B C (cross φ P Q) ∧ ∀ s, On s φ (cross φ P Q) := by
+  obtain ⟨a, b, ha, hb, e, f, z⟩ := cross_spec h o
+  exact ⟨f ▸ k a b ha hb e, fun s => zero_on s z⟩
+
+/-- A label that is good on both sides of a wall becomes good everywhere once every step is
+cut at the wall. -/
+theorem split_good {φ : (ι → R) → R} (h : Affine φ) {A : (ι → R) → Prop} {l : (ι → R) → (ι → R) → G}
+    (g : ∀ s, Good (Side s φ A) l) : Good A (split φ l) := by
+  intro P Q T t
+  have iP := in3_fst P Q T
+  have iQ := in3_snd P Q T
+  have iT := in3_thd P Q T
+  have m : ∀ (s : Bool) {X Y Z : ι → R}, In3 P Q T X → In3 P Q T Y → In3 P Q T Z → On s φ X → On s φ Y → On s φ Z →
+      l X Y * l Y Z = l X Z := fun s _ _ _ a b c d e f => g s _ _ _ (side_tri h t a b c s d e f)
+  have c12 := fun o : Opp φ P Q => cross_in h o (A := P) (B := Q) (C := T) (fun _ _ ha hb e => in3_12 P Q T ha hb e)
+  have c23 := fun o : Opp φ Q T => cross_in h o (A := P) (B := Q) (C := T) (fun _ _ ha hb e => in3_23 P Q T ha hb e)
+  have c13 := fun o : Opp φ P T => cross_in h o (A := P) (B := Q) (C := T) (fun _ _ ha hb e => in3_13 P Q T ha hb e)
+  by_cases h1 : Opp φ P Q <;> by_cases h2 : Opp φ Q T <;> by_cases h3 : Opp φ P T
+  · obtain ⟨s, p, q⟩ := opp_str h1
+    obtain ⟨s', q', t1⟩ := opp_str h2
+    obtain ⟨s'', p', t2⟩ := opp_str h3
+    have e1 := str_unique q q'
+    have e2 := str_unique p p'
+    have e3 := str_unique t1 t2
+    subst e1; subst e2
+    cases s <;> exact absurd e3 (by decide)
+  · obtain ⟨s, p, q⟩ := opp_str h1
+    have t1 := not_opp_on p h3
+    have hX := c12 h1
+    have hY := c23 h2
+    rw [split_yes h1, split_yes h2, split_no h3]
+    generalize cross φ P Q = X at *
+    generalize cross φ Q T = Y at *
+    have a1 := m (!s) hX.1 iQ hY.1 (hX.2 _) (str_on q) (hY.2 _)
+    have a2 := m s hX.1 hY.1 iT (hX.2 _) (hY.2 _) t1
+    have a3 := m s iP hX.1 iT (str_on p) (hX.2 _) t1
+    rw [← a3, ← a2, ← a1]; grp
+  · obtain ⟨s, p, q⟩ := opp_str h1
+    have t1 := not_opp_on q h2
+    have hX := c12 h1
+    have hY := c13 h3
+    rw [split_yes h1, split_no h2, split_yes h3]
+    generalize cross φ P Q = X at *
+    generalize cross φ P T = Y at *
+    have a1 := m (!s) hX.1 iQ iT (hX.2 _) (str_on q) t1
+    have a2 := m s iP hX.1 hY.1 (str_on p) (hX.2 _) (hY.2 _)
+    have a3 := m (!s) hX.1 hY.1 iT (hX.2 _) (hY.2 _) t1
+    rw [← a2, Grp.mul_assoc, a1, ← a3]; grp
+  · obtain ⟨s, p, q⟩ := opp_str h1
+    have t1 := not_opp_on p h3
+    have t2 := not_opp_on q h2
+    have hX := c12 h1
+    rw [split_yes h1, split_no h2, split_no h3]
+    generalize cross φ P Q = X at *
+    have a1 := m (!s) hX.1 iQ iT (hX.2 _) (str_on q) t2
+    have a2 := m s iP hX.1 iT (str_on p) (hX.2 _) t1
+    rw [Grp.mul_assoc, a1, a2]
+  · obtain ⟨s, q, t1⟩ := opp_str h2
+    have p := not_opp_on q (fun o => h1 (opp_symm o))
+    have hX := c23 h2
+    have hY := c13 h3
+    rw [split_no h1, split_yes h2, split_yes h3]
+    generalize cross φ Q T = X at *
+    generalize cross φ P T = Y at *
+    have a1 := m s iP iQ hX.1 p (str_on q) (hX.2 _)
+    have a2 := m s iP hY.1 hX.1 p (hY.2 _) (hX.2 _)
+    have a3 := m (!s) hY.1 hX.1 iT (hY.2 _) (hX.2 _) (str_on t1)
+    rw [← Grp.mul_assoc, a1, ← a2, ← a3]; grp
+  · obtain ⟨s, q, t1⟩ := opp_str h2
+    have p := not_opp_on q (fun o => h1 (opp_symm o))
+    have p' := not_opp_on t1 (fun o => h3 (opp_symm o))
+    have hX := c23 h2
+    rw [split_no h1, split_yes h2, split_no h3]
+    generalize cross φ Q T = X at *
+    have a1 := m s iP iQ hX.1 p (str_on q) (hX.2 _)
+    have a2 := m (!s) iP hX.1 iT p' (hX.2 _) (str_on t1)
+    rw [← Grp.mul_assoc, a1, a2]
+  · obtain ⟨s, p, t1⟩ := opp_str h3
+    have q := not_opp_on p h1
+    have q' := not_opp_on t1 (fun o => h2 (opp_symm o))
+    have hY := c13 h3
+    rw [split_no h1, split_no h2, split_yes h3]
+    generalize cross φ P T = Y at *
+    have a1 := m s iP iQ hY.1 (str_on p) q (hY.2 _)
+    have a2 := m (!s) iQ hY.1 iT q' (hY.2 _) (str_on t1)
+    rw [← a1, ← a2]; grp
+  · obtain ⟨s, p, q, t1⟩ := same_side h1 h2 h3
+    rw [split_no h1, split_no h2, split_no h3]
+    exact m s iP iQ iT p q t1
+
+end Cells
 
 end OneBodyLoops
