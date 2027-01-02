@@ -1,0 +1,146 @@
+'PlatesOnRods.rules_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.every_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.circuit_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.machine_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.box_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.undoable_of_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.pushes_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.build_made' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.box_opens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.steps_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.one_latch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.every_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.goals_alike' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.one_way_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.switches_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.latch_plays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.free_plays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.rules_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OneLatch.slides_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@rules_box : ∀ {V H : Type} [inst : Listed V] [inst_1 : Listed H] {R : (V → Bool) → Prop} (F : List (Rule (V ⊕ H))),
+  (∀ (c : Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+    SamePuzzle R (Written F) →
+      (box F).Same R ∧
+        (box F).Single ∧
+          (box F).Made (low (size (V ⊕ H)) F.length) (high (size (V ⊕ H)) F.length) ∧
+            size (box F).Part = size V + size H + F.length
+@machine_box : ∀ {I P : Type} [inst : Listed I] (F : List (Rule I)),
+  (∀ (c : Rule I), c ∈ F → List.length c ≤ 3) →
+    ∀ {read : (I → Bool) → P} {Z : Puzzle P},
+      Machine (Meets F) read Z →
+        (box (List.map lift F)).Plays read Z ∧
+          (box (List.map lift F)).Made (low (size I) F.length) (high (size I) F.length) ∧
+            size (box (List.map lift F)).Part = size I + F.length
+@pushes_play : ∀ {V H : Type} {code : V ⊕ H → Nat},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    ∀ {N : Nat},
+      (∀ (i : V ⊕ H), code i < N) →
+        ∀ {F : List (Rule (V ⊕ H))},
+          (∀ (c : Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+            ∀ (all : List H),
+              (∀ (e : H), e ∈ all) →
+                ∀ {a b : (V ⊕ H) ⊕ Fin F.length → Place} {k : Nat},
+                  (build code N F).Pushes a k b → (build code N F).Play a k b
+@build_single : ∀ {V H : Type} {code : V ⊕ H → Nat},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    ∀ {N : Nat},
+      (∀ (i : V ⊕ H), code i < N) →
+        ∀ {F : List (Rule (V ⊕ H))},
+          (∀ (c : Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+            ∀ (all : List H), (∀ (e : H), e ∈ all) → (build code N F).Single
+@steps_route : ∀ {V : Type} [inst : Listed V] {B : Box V} {R : (V → Bool) → Prop},
+  B.Same R →
+    B.Single →
+      ∀ {a b : B.Part → Place} {x y : V → Bool},
+        B.Fits a →
+          B.Fits b →
+            B.Reads a x → B.Reads b y → (Steps B.solid (fun x => x ≠ none) (grid a) (grid b) ↔ ∃ k, Route R x k y)
+@build_made : ∀ {V H : Type} {code : V ⊕ H → Nat} {N : Nat},
+  (∀ (i : V ⊕ H), code i < N) →
+    ∀ {F : List (Rule (V ⊕ H))},
+      (∀ (c : Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) → (build code N F).Made (low N F.length) (high N F.length)
+@box_opens : ∀ {V H : Type} [inst : Listed V] [inst_1 : Listed H] {F : List (Rule (V ⊕ H))},
+  (∀ (c : Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+    ∀ {a : (box F).Part → Place},
+      (box F).Fits a → (∀ (p : Piece (V ⊕ H) (Fin F.length)), Whole (piece F a p)) ∧ Lifts (piece F a) Piece.turn
+@fits_iff : ∀ {V H : Type} {code : V ⊕ H → Nat},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    ∀ {N : Nat},
+      (∀ (i : V ⊕ H), code i < N) →
+        ∀ {F : List (Rule (V ⊕ H))},
+          (∀ (c : Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+            ∀ (a : (V ⊕ H) ⊕ Fin F.length → Place),
+              (build code N F).Fits a ↔
+                ∃ s w, a = PlatesOnRods.place s w ∧ ∀ (r : Fin F.length), Allowed (F.get r) s (w r)
+@undoable_of_box : ∀ {V P : Type} {B : Box V} {read : (V → Bool) → P} {Z : Puzzle P}, B.Plays read Z → Z.Undoable
+one_latch : ∀ (n : Nat),
+  size (latchBox n).Part = 3 * ((n + 3) * (n + 3)) + 4 * n + 4 ∧
+    (∃ lo hi, (latchBox n).Made lo hi) ∧
+      (∀ (a : (latchBox n).Part → Place),
+          (latchBox n).Fits a →
+            (∀ (p : Piece (Shown n ⊕ Helper n) (Fin (rules n).length)), Whole (piece (rules n) a p)) ∧
+              Lifts (piece (rules n) a) Piece.turn) ∧
+        ∀ (P : Type) (name : Fin (n + 3) → P),
+          (∀ (p : P), ∃ u, name u = p) →
+            ∀ (Z : Puzzle P),
+              ∃ σ,
+                (∀ (law : (Shown n → Bool) → (Shown n → Bool) → Prop),
+                    (∀ (s t : Shown n → Bool), Wheel s t → law s t) →
+                      (∀ (s t : Shown n → Bool), law s t → Latch s t) → Becomes law σ name Z) ∧
+                  Becomes Kept σ name (both Z) ∧ (Becomes Kept σ name Z ↔ Z.Undoable)
+@every_puzzle : ∀ {P : Type} [inst : Listed P], P → ∀ (Z : Puzzle P), ∃ n name σ, n = size P ∧ Becomes Latch σ name Z
+@goals_alike : ∀ {P : Type} {n : Nat} {law : (Shown n → Bool) → (Shown n → Bool) → Prop}
+  {σ : Fin (n + 3) → Fin (n + 2) → Bool} {name : Fin (n + 3) → P} {Z : Puzzle P},
+  Becomes law σ name Z →
+    ∀ (goal : P → Prop) {a : (latchBox n).Part → Place},
+      Ready σ a →
+        ∀ (k : Nat),
+          (∃ b,
+              Ready σ b ∧
+                goal (OneLatch.place name b) ∧ Run (Box.Slides (latchBox n) law) (OneLatch.place name) a k b) ↔
+            ∃ q, goal q ∧ Z.Route (OneLatch.place name a) k q
+@one_way_needed : ∀ {P V : Type} {B : Box V} {law : (V → Bool) → (V → Bool) → Prop},
+  (∀ (s t : V → Bool), law s t → law t s) →
+    ∀ {ready : (B.Part → Place) → Prop} {read : (B.Part → Place) → P} {Z : Puzzle P},
+      (∀ (p : P), ∃ a, ready a ∧ read a = p) →
+        (∀ (k : Nat) (a b : B.Part → Place),
+            ready a → ready b → (Run (Box.Slides B law) read a k b ↔ Z.Route (read a) k (read b))) →
+          Z.Undoable
+@switches_least : ∀ {S : Type} {n : Nat} [inst : Listed S] (plays : (S → Bool) → Puzzle (Fin (n + 3)) → Prop),
+  (∀ {σ : S → Bool} {Y Z : Puzzle (Fin (n + 3))},
+      plays σ Y → plays σ Z → ∀ (p q : Fin (n + 3)), Y.move p q → Z.move p q) →
+    (∀ (Z : Puzzle (Fin (n + 3))), ∃ σ, plays σ Z) → (n + 3) * (n + 2) ≤ size S
+@latch_plays : ∀ {P : Type} {n : Nat} {law : (Shown n → Bool) → (Shown n → Bool) → Prop},
+  (∀ (s t : Shown n → Bool), Wheel s t → law s t) →
+    (∀ (s t : Shown n → Bool), law s t → Latch s t) →
+      ∀ {name : Fin (n + 3) → P},
+        (∀ (p : P), ∃ u, name u = p) →
+          ∀ (Z : Puzzle P) {s t : Shown n → Bool},
+            Legal s →
+              Legal t →
+                Set (code name Z) s →
+                  Set (code name Z) t →
+                    ∀ (k : Nat),
+                      Run (Moves law Legal) (reading name) s k t ↔ Z.Route (reading name s) k (reading name t)
+@free_plays : ∀ {P : Type} {n : Nat} {name : Fin (n + 3) → P},
+  (∀ (p : P), ∃ u, name u = p) →
+    ∀ (Z : Puzzle P) {s t : Shown n → Bool},
+      Legal s →
+        Legal t →
+          Set (code name Z) s →
+            Set (code name Z) t →
+              ∀ (k : Nat),
+                Run (Moves Kept Legal) (reading name) s k t ↔ (both Z).Route (reading name s) k (reading name t)
+@rules_same : ∀ {n : Nat}, SamePuzzle Legal (Written (rules n))
+@slides_iff : ∀ {P V : Type} {B : Box V} {law : (V → Bool) → (V → Bool) → Prop} {read : (V → Bool) → P}
+  {a b : B.Part → Place} {k : Nat} {R : (V → Bool) → Prop},
+  B.Same R →
+    (∀ (x : V → Bool), law x x) →
+      B.Fits a →
+        B.Fits b →
+          (Run (Box.Slides B law) (fun a => read (B.look a)) a k b ↔ Run (Moves law R) read (B.look a) k (B.look b))
+
+real	0m24.090s
+user	0m23.895s
+sys	0m0.132s

@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import PairGates
 import StandIn
 set_option profiler true

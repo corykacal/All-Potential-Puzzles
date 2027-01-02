@@ -1,0 +1,40 @@
+'LoopsKept.every_puzzle_keeps_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.SameLoops.solutions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.rods_keep_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.split_keeps_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.same_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.no_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.two_places_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@LoopsKept.no_loops : ∀ {I : Type} [inst : LoopsKept.Listed I] {S : (I → Bool) → Prop},
+  LoopsKept.Major S →
+    ∀ {x y : I → Bool} {a b : List (I → Bool)},
+      LoopsKept.Walk S x a y → LoopsKept.Walk S x b y → LoopsKept.Deform S x a b
+@LoopsKept.SameLoops.comp : ∀ {I M V : Type} {e : V → I} {f : I → M} {R : (V → Bool) → Prop} {S : (I → Bool) → Prop}
+  {T : (M → Bool) → Prop},
+  LoopsKept.SameLoops e R S → LoopsKept.SameLoops f S T → LoopsKept.SameLoops (fun v => f (e v)) R T
+@LoopsKept.SameLoops.solutions : ∀ {I V : Type} {e : V → I} {s t : I → Bool} {R : (V → Bool) → Prop}
+  {S : (I → Bool) → Prop},
+  LoopsKept.SameLoops e R S →
+    S s →
+      S t →
+        ∀ (k : Nat),
+          (∃ a, LoopsKept.Walk S s a t ∧ (LoopsKept.seen e s a).length = k) ↔
+            ∃ w, LoopsKept.Walk R (LoopsKept.look e s) w (LoopsKept.look e t) ∧ w.length = k
+@LoopsKept.same_loops : ∀ {V H : Type} {R : (V → Bool) → Prop} {L : (V → Bool) → (H → Bool) → Prop},
+  LoopsKept.Tight R L → LoopsKept.SameLoops Sum.inl R (LoopsKept.Full L)
+@LoopsKept.rods_keep_loops : ∀ {V Q : Type} [inst : LoopsKept.Listed Q] (G : Q → Fin 3 → V × Bool),
+  (∀ (r : Q) (k k' : Fin 3), (G r k).fst = (G r k').fst → (G r k).snd = (G r k').snd) →
+    LoopsKept.SameLoops Sum.inl (fun x => ∀ (r : Q), ∃ k, x (G r k).fst = (G r k).snd)
+      (LoopsKept.Full (LoopsKept.Rods G))
+@LoopsKept.split_keeps_loops : ∀ {J V : Type} [inst : LoopsKept.Listed J] {m : Nat}
+  (rule : J → Fin (m + 1) → List (V × Bool)),
+  LoopsKept.Sharp rule →
+    LoopsKept.SameLoops Sum.inl (LoopsKept.Written rule)
+      (LoopsKept.Full fun x => LoopsKept.Chain (LoopsKept.Holds rule x))
+@LoopsKept.every_puzzle_keeps_loops : ∀ {n : Nat} (R : (Fin n → Bool) → Prop),
+  ∃ fits,
+    LoopsKept.SameLoops (fun i => Sum.inl (Sum.inl i)) R fun s =>
+      ∀ (plate : Fin n ⊕ LoopsKept.Bad R × Fin (n + 1)) (rod : LoopsKept.Bad R × Fin (n + 2)),
+        fits plate rod (s (Sum.inl plate)) (s (Sum.inr (rod, false))) (s (Sum.inr (rod, true)))
+@LoopsKept.two_places_fail : ∀ {I J : Type} [inst : LoopsKept.Listed I] (C : J → Bool → Bool → Prop) (p q : J → I)
+  (e : Fin 3 → I), ¬LoopsKept.SameLoops e LoopsKept.Mixed fun s => ∀ (j : J), C j (s (p j)) (s (q j))

@@ -1,0 +1,62 @@
+# doi | title | first author | year | basis (ref=reference list of an arXiv paper giving DOI; web=search result carrying the DOI; title=search finds the named paper, DOI itself not shown) 
+10.1002/j.1538-7305.1953.tb01433.x|A study of non-blocking switching networks|Clos|1953|ref
+10.1002/j.1538-7305.1966.tb01713.x|Topology of thin film RC circuits|Sinden|1966|title
+10.1002/mcda.1780|Exact algorithms for multiobjective linear optimization problems with integer variables: A state of the art survey|Halffmann|2022|title
+10.1002/net.3230010302|The Steiner problem in graphs|Dreyfus|1971|title
+10.1002/net.3230100403|A dual algorithm for the constrained shortest path problem|Handler|1980|title
+10.1002/rob.20081|Kinetostatic modeling of the clearance-affected prismatic pair|Parenti-Castelli|2005|web
+10.1007/3-540-57322-4_3|On the topological structure of configuration spaces|Sellen|1993|title
+10.1007/978-1-4684-2001-2_9|Reducibility among Combinatorial Problems|Karp|1972|ref
+10.1007/978-3-031-53472-0_19|Unified Logic Maze Generation Using Network Science|Henke|2024|web
+10.1007/978-3-032-22749-2_20|Deconstructing Subset Construction|Nicol|2026|title
+10.1007/978-3-642-59830-2|Formal Concept Analysis|Ganter|1999|web
+10.1007/978-3-662-12494-9|Metric Spaces of Non-Positive Curvature|Bridson|1999|ref
+10.1007/BF00340776|How small can a lattice of order-dimension n be?|Ganter|1987|title
+10.1007/BF01171114|Ein Satz über Untermengen einer endlichen Menge|Sperner|1928|web
+10.1007/BF01180647|Über das Produkt von zwei abelschen Gruppen|Itô|1955|title
+10.1007/BF01190687|An embedding theorem for profinite groups|Lubotzky|1984|crossref
+10.1007/BF01293535|Embedding theorems for residually finite groups|Wilson|1980|ref
+10.1007/BF01405351|Smooth equivariant triangulations of G-manifolds for G a finite group|Illman|1978|web
+10.1007/BF01475864|Über die Gleichverteilung von Zahlen mod. Eins|Weyl|1916|title
+10.1007/BF02570703|Spaces of domino tilings|Saldanha|1995|web
+10.1007/BF02574386|Objects that cannot be taken apart with two hands|Snoeyink|1994|crossref
+10.1007/BF02829752|Two-dimensional weak pseudomanifolds on eight vertices|Datta|2002|web
+10.1007/PL00009336|Lower bounds on the distortion of embedding finite metric spaces in graphs|Rabinovich|1998|web
+10.1007/PL00009462|Configuration spaces of mechanical linkages|Jordan|1999|ref
+10.1007/s001860000084|The combinatorial complexity of masterkeying|Espelage|2000|web
+10.1007/s00224-013-9516-6|Computational Complexity of Certain Problems Related to Carefully Synchronizing Words for Partial Automata and Directing Words for Nondeterministic Automata|Martyugin|2014|web
+10.1007/s002240010011|On the flattest common supersequence method for deadlock-free routing in arbitrary networks|Laing|2000|title
+10.1007/s00446-021-00418-2|Equivalence classes and conditional hardness in massively parallel computations|Nanongkai|2022|web
+10.1007/s00453-024-01233-4|Sample-Based Distance-Approximation for Subsequence-Freeness|Cohen Sidon|2024|title
+10.1007/s004539910025|A General Framework for Assembly Planning: The Motion Space Approach|Halperin|2000|ref
+10.1007/s00454-024-00700-7|Decomposition of zero-dimensional persistence modules via rooted subsets|Alonso|2024|title
+10.1007/s10009-014-0357-7|Adaptive homing and distinguishing experiments for nondeterministic finite state machines|Kushik|2014|title
+10.1007/s10514-021-09969-6|Partial caging: a clearance-based definition, datasets, and deep learning|Welle|2021|web
+10.1007/s40869-018-0057-8|Eighteen Months of Meeple Like Us: An Exploration into the State of Board Game Accessibility|Heron|2018|web
+10.1007/s41468-019-00040-z|Spaces of directed paths on pre-cubical sets II|Ziemiański|2020|web
+10.1007/s41468-023-00139-4|Random Simple-Homotopy Theory|Benedetti|2023|web
+10.1016/0001-8708(78)90058-0|Homotopy properties of the poset of nontrivial p-subgroups of a group|Quillen|1978|ref
+10.1016/0004-3702(91)90115-z|Computational kinematics|Joskowicz|1991|title
+10.1016/0016-0032(65)90340-6|On the degrees of the vertices of a directed graph|Hakimi|1965|title
+10.1016/0095-8956(76)90022-8|Intersection graphs of curves in the plane|Ehrlich|1976|web
+10.1016/0097-3165(95)90016-0|Simple games and magic squares|Taylor|1995|title
+10.1016/0304-3975(94)90229-1|Computability with low-dimensional dynamical systems|Koiran|1994|web
+10.1016/0378-3758(86)90131-X|On the structure of (v, k, t) trades|Hwang|1986|ref
+10.1016/S0024-3795(03)00483-X|Which graphs are determined by their spectrum?|van Dam|2003|ref
+10.1016/S0024-3795(98)10126-X|Hardness results and spectral techniques for combinatorial problems on circulant graphs|Codenotti|1998|title
+10.1016/S0747-7171(88)80024-5|The word problem for free partially commutative groups|Wrathall|1988|web
+10.1016/j.addma.2018.02.004|Additive manufacturing of non-assembly mechanisms|Cuellar|2018|title
+10.1016/j.jcss.2015.05.002|Length of polynomials over finite groups|Horváth|2015|title
+10.1017/S0004972700012338|Embedding up to homotopy type in Euclidean space|Dranišnikov|1993|web
+10.1023/A:1018963923924|On the topological structure of configuration spaces|Sellen|1997|title
+10.1098/rspa.1961.0132|Subgroups of finitely presented groups|Higman|1961|ref
+10.1098/rsos.190476|Peg-hole disassembly using active compliance|Zhang|2019|web
+10.1103/PhysRevLett.56.1518|Mathematical Models of Hysteresis|Mayergoyz|1986|title
+10.1112/jlms/51.2.230|Generating countable sets of permutations|Galvin|1995|web
+10.1112/jlms/s1-10.37.26|On representatives of subsets|Hall|1935|ref
+10.1137/16M1065288|Shortest reconfiguration paths in the solution space of Boolean formulas|Mouawad|2017|ref
+10.1177/027836498600400403|Motion of Objects in Contact|Hopcroft|1986|title
+10.4310/jdg/1214432674|Fibre bundles and the Euler characteristic|Gottlieb|1975|web
+10.4230/LIPIcs.STACS.2017.23|Shortest paths / see title|Chistikov|2017|ref
+10.4230/LIPIcs.SoCG.2024.77|A topological version of Schaefer's dichotomy theorem|Schnider|2024|ref
+10.4230/LIPIcs.SoCG.2026.44|Tilt automata: Gathering particles with uniform external control|Fekete|2026|ref

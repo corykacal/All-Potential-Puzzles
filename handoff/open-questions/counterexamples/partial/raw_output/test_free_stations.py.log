@@ -1,0 +1,9 @@
+24 labelled puzzles with at most four states, at most 17884 poses
+5 states 5 moves 8194 poses
+5 states 3 moves 22100 poses
+5 states 10 moves 20927 poses
+longest bar at most 2.415 n^(2/3) for sampled n from 1000 to 200000
+n = 10000  bars times longest bar: 16 * 1103 = 17648  at least 40 for every machine
+n = 100000  bars times longest bar: 16 * 4979 = 79664  at least 88 for every machine
+n = 1000000  bars times longest bar: 16 * 22513 = 360208  at least 190 for every machine
+n = 10000000  bars times longest bar: 16 * 102251 = 1636016  at least 410 for every machine

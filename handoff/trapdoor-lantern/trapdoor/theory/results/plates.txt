@@ -1,0 +1,40 @@
+# easy
+h0 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.67 mm in x and y together
+h0 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.66 mm in x and y together
+h1 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.67 mm in x and y together
+h1 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.66 mm in x and y together
+smallest allowed play 2.66 mm. With play 0.55 mm clicks may be counted with any catch range from 0.99 mm
+# medium
+h0 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.67 mm in x and y together
+h0 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.66 mm in x and y together
+h0 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+smallest allowed play 2.66 mm. With play 0.55 mm clicks may be counted with any catch range from 0.99 mm
+# hard
+h0 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.67 mm in x and y together
+h1 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.66 mm in x and y together
+smallest allowed play 2.66 mm. With play 0.55 mm clicks may be counted with any catch range from 0.99 mm
+# expert
+h0 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h0 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v0 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v0 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.75 mm in x and y together
+h1 v1 z=31.05: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.67 mm in x and y together
+h1 v1 z=32.80: pin 4.00 mm, open lanes clear by 0.39 mm, walls hold with play up to 2.66 mm in x and y together
+smallest allowed play 2.66 mm. With play 0.55 mm clicks may be counted with any catch range from 0.99 mm

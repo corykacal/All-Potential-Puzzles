@@ -33,6 +33,9 @@ const D PI=3.14159265358979323846, INF=1e300;
 // evaluation is wrong by less than 1e4*100*2^-52 < 3e-10. ROUND is over ten times that.
 const D ROUND=4e-9;
 
+// Rooms that come from one split overlap by this much (mm), so that a motion can cross from one to the next.
+const D LAP=.02;
+
 struct Row { D a[MX]; D b; };    // a.x <= b
 static long lpCount=0, lpFail=0;
 
@@ -105,7 +108,7 @@ struct Piece { int layer; D eps; vector<array<D,2>> v,nrm; vector<D> h,ang; D cx
 struct Part { string name; int sx,sy; D tx,ty,a0; vector<pair<int,D>> turn; };
 struct Goal { string name; D lo[MX],hi[MX]; };
 int nd; vector<Dof> dof; vector<Part> parts; vector<Piece> pc; vector<pair<int,int>> prs; vector<Goal> goals;
-D startX[MX]; D minArc=1e-4, maxSec=600; long maxCells=200000; int mode=0, verbose=0; D grow=0;
+D startX[MX]; D minArc=1e-4, maxSec=600; long maxCells=200000; int mode=0, verbose=0, crowd=4; D side=0; D grow=0;
 
 struct Cell { D lo[MX],hi[MX]; int kid[2]; int dim; bool open; vector<int> rooms; };
 vector<Cell> cells;
@@ -128,7 +131,7 @@ Ang angleOf(int p,const Cell&c) {
 }
 
 // The signed distance g of vertex q of piece B from edge e of piece A, over one cell, between planes.
-struct Plane { Form up[2],low[2],mid; int nu,nl; };
+struct Plane { Form up[2],low[2],mid; int nu,nl; D err; };   // err: most that mid can lie under up
 struct Ctx { const Cell*c; vector<Ang> an; };
 // s: range of the coordinate along the edge, a: range across it, both used for the error terms.
 void planes(const Ctx&C,const Piece&A,int e,const Piece&B,int vi,const Box&box,const Item*it,Plane&P,Form*side=nullptr,Form*across=nullptr) {
@@ -153,14 +156,14 @@ void planes(const Ctx&C,const Piece&A,int e,const Piece&B,int vi,const Box&box,c
   if (side) *side=S0; if (across) *across=A0;
   for (int k=0;k<nd;k++) base.a[k]+=A0.a[k]; base.c+=A0.c;
   D W=i.w;
-  if (W==0) { P.nu=P.nl=1; P.up[0]=P.low[0]=P.mid=base; P.up[0].c+=eup; P.low[0].c-=elow; P.mid.c-=elow; return; }
+  if (W==0) { P.nu=P.nl=1; P.err=eup+elow; P.up[0]=P.low[0]=P.mid=base; P.up[0].c+=eup; P.low[0].c-=elow; P.mid.c-=elow; return; }
   D al,ah,sl,sh; range(A0,box,al,ah); range(S0,box,sl,sh);
   if (it) { al=max(al,it->a0); ah=min(ah,it->a1); sl=max(sl,it->s0); sh=min(sh,it->s1); if (sl>sh) sl=sh=(sl+sh)/2; }
   D k=1-W*W/8,er=(W*W*W/24+W*W*W*W*W/120)*max(fabs(sl),fabs(sh));
   eup+=max(0.,-al)*W*W/2+er; elow+=max(0.,ah)*W*W/2+er;
   auto mk=[&](D cs,D cw,D c0)->Form { Form f=base; for (int q=0;q<nd;q++) f.a[q]+=k*(cs*S0.a[q]+cw*i.f.a[q]); f.c+=k*(cs*S0.c+cw*i.f.c+c0); return f; };
   D sm=(sl+sh)/2,ds=(sh-sl)/2;
-  P.mid=mk(0,sm,-ds*W); P.mid.c-=elow;
+  P.mid=mk(0,sm,-ds*W); P.mid.c-=elow; P.err=eup+elow+2*ds*W;
   if (ds*W<1e-7) { P.nu=P.nl=1; P.up[0]=mk(0,sm,ds*W); P.up[0].c+=eup; P.low[0]=P.mid; return; }
   P.nu=P.nl=2;
   P.up[0]=mk(W,sl,-W*sl); P.up[1]=mk(-W,sh,W*sh); P.low[0]=mk(-W,sl,W*sl); P.low[1]=mk(W,sh,-W*sh);
@@ -203,7 +206,7 @@ struct Work {
         int v0=vs[0]; D lead=0; if (vs.size()>1) { // largest g(v0)-g(v) over the cell, first order bound
           D best=INF; for (int c:vs) { D m=0; for (int v:vs) m=max(m,gap(a,t.edge,b,c,v)); if (m<best) { best=m; v0=c; } } lead=best;
         }
-        planes(C,a,t.edge,b,v0,N.box,&t,P); for (int q=0;q<P.nl;q++) { Row r; zero(r.a); for (int j=0;j<nd;j++) r.a[j]=P.low[q].a[j]; r.b=lead+a.eps+b.eps+grow-P.low[q].c; out.push_back(r); }
+        planes(C,a,t.edge,b,v0,N.box,&t,P); for (int q=0;q<P.nl;q++) { Row r; zero(r.a); for (int j=0;j<nd;j++) r.a[j]=P.low[q].a[j]; r.b=lead+a.eps+b.eps+grow+P.err+LAP-P.low[q].c; out.push_back(r); }
       }
     }
     for (auto&r:out) norm(r); if (in) for (auto&r:*in) norm(r);
@@ -260,12 +263,26 @@ struct Work {
     }
     return true;
   }
+  // no position of the box is apart by this edge, judged by ranges alone
+  bool never(const Node&N,int p,int e,bool flip) { Item t=item(p,e,flip,false); const Piece&a=A(t),&b=B(t); nearest(C,a,e,b,vs); Plane P; for (int v:vs) { planes(C,a,e,b,v,N.box,nullptr,P); D l,h; range(P.up[0],N.box,l,h); if (h<-ROUND) return true; } return false; }
   void run(int cell) {
     ci=cell; C.c=&cells[cell]; C.an.clear(); for (size_t p=0;p<parts.size();p++) C.an.push_back(angleOf(p,cells[cell]));
     Node R; for (int j=0;j<nd;j++) { R.box.lo[j]=dof[j].turn?cells[cell].lo[j]:dof[j].lo; R.box.hi[j]=dof[j].turn?cells[cell].hi[j]:dof[j].hi; } R.done.assign(prs.size(),0);
     stack.clear(); stack.push_back(R); vector<Row> r,in; long steps=0;
     while (!stack.empty()) {
       Node N=move(stack.back()); stack.pop_back(); if (++steps>2000000) { fprintf(stderr,"too many rooms in one arc\n"); exit(3); }
+      if (N.items.empty()) { // first cut the plane into boxes, without linear programs
+        D x[MX]; for (int j=0;j<nd;j++) x[j]=(N.box.lo[j]+N.box.hi[j])/2; int left=0; bool dead=false;
+        for (size_t p=0;p<prs.size()&&!dead;p++) if (!N.done[p]) { if (far(N,p)) { N.done[p]=1; continue; }
+          const Piece&a=pc[prs[p].first],&b=pc[prs[p].second]; D best=-INF; int e=0; bool f=false;
+          for (size_t k=0;k<a.v.size();k++) { D g=gAt(a,k,b,x); if (g>best) { best=g; e=k; f=false; } } for (size_t k=0;k<b.v.size();k++) { D g=gAt(b,k,a,x); if (g>best) { best=g; e=k; f=true; } }
+          if (best>0 && apartEverywhere(N,p,e,f,false)) { N.done[p]=1; continue; }
+          if (best<0) { bool may=false; for (size_t k=0;k<a.v.size()+b.v.size()&&!may;k++) if (!never(N,p,k<a.v.size()?k:k-a.v.size(),k>=a.v.size())) may=true; if (!may) dead=true; }
+          left++; }
+        if (dead) continue;
+        int d=-1; D w=side; for (int j=0;j<nd;j++) if (!dof[j].turn && N.box.hi[j]-N.box.lo[j]>w) { w=N.box.hi[j]-N.box.lo[j]; d=j; }
+        if (d>=0 && left>crowd) { Node K=N; D m=(N.box.lo[d]+N.box.hi[d])/2; N.box.hi[d]=m+LAP/2; K.box.lo[d]=m-LAP/2; stack.push_back(move(N)); stack.push_back(move(K)); continue; }
+      }
       rows(N,r,nullptr); D x[MX],slack; if (!deep(r,N.box,x,slack)) continue;
       if (!tighten(N,r,1)) continue;
       if (!deep(r,N.box,x,slack)) continue;
@@ -298,9 +315,9 @@ struct Work {
       for (auto&q:e) {
         Node K=base; K.items.push_back(item(bad,(int)q[1],q[2]>0,false)); 
         // skip an edge that can never do it
-        Item t=K.items.back(); const Piece&pa=A(t),&pb=B(t); nearest(C,pa,t.edge,pb,vs); Plane P; bool never=false; vector<int> w=vs;
-        for (int v:w) { planes(C,pa,t.edge,pb,v,N.box,nullptr,P); D l,h; range(P.up[0],N.box,l,h); if (h<-ROUND) { never=true; break; } D m=most(P.up[0],1); if (m<0) { never=true; break; } }
-        if (never) continue;
+        Item t=K.items.back(); const Piece&pa=A(t),&pb=B(t); nearest(C,pa,t.edge,pb,vs); Plane P; bool no=false; vector<int> w=vs;
+        for (int v:w) { planes(C,pa,t.edge,pb,v,N.box,nullptr,P); D l,h; range(P.up[0],N.box,l,h); if (h<-ROUND) { no=true; break; } D m=most(P.up[0],1); if (m<0) { no=true; break; } }
+        if (no) continue;
         kids.push_back(K); base.items.push_back(item(bad,(int)q[1],q[2]>0,true));
       }
       for (size_t k=kids.size();k-->0;) stack.push_back(move(kids[k]));
@@ -384,7 +401,7 @@ int main(int argc,char**argv) {
     else if (w=="piece") { Piece p; int n; cin>>p.part>>p.layer>>p.eps>>n; p.v.resize(n); for (auto&v:p.v) cin>>v[0]>>v[1]; pc.push_back(p); }
     else if (w=="start") for (int j=0;j<nd;j++) cin>>startX[j];
     else if (w=="goal") { Goal g; cin>>g.name; for (int j=0;j<nd;j++) cin>>g.lo[j]>>g.hi[j]; goals.push_back(g); }
-    else if (w=="minarc") cin>>minArc; else if (w=="maxsec") cin>>maxSec; else if (w=="maxcells") cin>>maxCells; else if (w=="mode") cin>>mode; else if (w=="grow") cin>>grow; else if (w=="verbose") cin>>verbose;
+    else if (w=="minarc") cin>>minArc; else if (w=="maxsec") cin>>maxSec; else if (w=="maxcells") cin>>maxCells; else if (w=="mode") cin>>mode; else if (w=="grow") cin>>grow; else if (w=="verbose") cin>>verbose; else if (w=="crowd") cin>>crowd; else if (w=="side") cin>>side;
     else { fprintf(stderr,"unknown word %s\n",w.c_str()); return 2; }
   }
   for (auto&p:pc) { int n=p.v.size(); D x0=INF,x1=-INF,y0=INF,y1=-INF; for (auto&v:p.v) { x0=min(x0,v[0]); x1=max(x1,v[0]); y0=min(y0,v[1]); y1=max(y1,v[1]); } p.cx=(x0+x1)/2; p.cy=(y0+y1)/2; p.rad=0; D far=0;
@@ -396,6 +413,7 @@ int main(int argc,char**argv) {
   // The error bounds need arcs of half width at most one radian for every part and every pair.
   { int nt=0; for (auto&d:dof) nt+=d.turn; for (int j=0;j<nd;j++) if (dof[j].turn) { D r=0; for (auto&p:parts) for (auto&t:p.turn) if (t.first==j) r=max(r,fabs(t.second)); dof[j].cells=max(dof[j].cells,(int)ceil((dof[j].hi-dof[j].lo)*r*nt)); } }
   vector<array<int,2>> ix(nd,{0,1}); for (int j=0;j<nd;j++) if (dof[j].turn) ix[j]={0,dof[j].cells}; root=build(ix);
+  if (side<=0) for (auto&d:dof) if (!d.turn) side=max(side,(d.hi-d.lo)/50);
   // mode 0: does the start reach goal 0?  mode 1: the whole map.
   string verdict="undecided"; int round=0; vector<D> goalx(MX); vector<int> todo; { D lo[MX],hi[MX]; for (int j=0;j<nd;j++) { lo[j]=dof[j].lo; hi[j]=dof[j].hi; } if (mode==1) touching(root,lo,hi,todo); else { vector<int> o; touching(root,startX,startX,o); todo=o; } }
   vector<int> path; vector<D> gx(MX); D widest=-1;

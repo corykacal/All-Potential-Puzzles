@@ -1,0 +1,4 @@
+[3, 3, 3] () no one-sided surface with boundary, complete 1 0.3 s
+[4, 3, 3] () no one-sided surface with boundary, complete 1 11.5 s
+[4, 4, 3] () FOUND 1 15.3 s {(0, 1): {(1, 2), (0, 0)}, (0, 2): {(2, 0), (3, 0)}, (1, 2): {(1, 2), (2, 2)}} [(27, 'surface', 'chi', 0, 'NOT orientable', 'rim edges', 26)]
+[4, 4, 4] () FOUND 1 6.9 s {(0, 1): {(1, 1)}, (0, 2): {(3, 2), (3, 3), (0, 0)}, (1, 2): {(3, 3), (2, 1), (0, 0)}} [(38, 'surface', 'chi', -1, 'NOT orientable', 'rim edges', 32)]

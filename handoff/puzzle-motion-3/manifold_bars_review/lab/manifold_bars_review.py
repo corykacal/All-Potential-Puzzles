@@ -8,6 +8,7 @@ Nothing here comes from lab/manifold_bars.py.  A machine is a list of tracks and
     python -B lab/manifold_bars_review.py --genus 2      five bars, rules 1 to 4 of the note
     python -B lab/manifold_bars_review.py --wheels 2     two wheels and one bar, the same genus
     python -B lab/manifold_bars_review.py --dodecahedron Betti numbers from components alone
+    python -B lab/manifold_bars_review.py --one-sided    three bars with a Moebius band, eight with a closed surface
 """
 import argparse
 from itertools import combinations, product
@@ -50,6 +51,33 @@ def one_wheel_three_bars(g):
              (0, 3, lambda c, e: e != 1 or c % 4 != 2),
              (1, 3, lambda b, e: e != 1 or b <= 1)]
     return tracks, rules
+
+
+def studs(*names):
+    """Rules from stud names such as a0b2: bar a at 0 and bar b at 2 may not happen together."""
+    return [(ord(n[0]) - 97, ord(n[2]) - 97, lambda x, y, n=n: (x, y) != (int(n[1]), int(n[3]))) for n in names]
+
+
+def moebius_band():
+    """Three bars and five studs."""
+    return [('bar', 4), ('bar', 4), ('bar', 3)], studs('a0b0', 'a1b2', 'a3b3', 'a2c0', 'b1c2')
+
+
+def mirrored(tracks, rules, boxes):
+    """One three-position bar for each box.  It may be halfway only while the other parts are in the box."""
+    n = len(tracks)
+    out = list(rules)
+    for t, box in enumerate(boxes):
+        out += [(i, n + t, lambda x, e, ok=ok: e != 1 or x in ok) for i, ok in enumerate(box)]
+    return tracks + [('bar', 3)] * len(boxes), out
+
+
+def one_sided_surface():
+    """A Moebius band on four bars, and four more bars that close it along four pieces of its rim."""
+    band = studs('a0b2', 'a2c2', 'a0d2', 'b1c1', 'b0d0', 'b1d2', 'b2d2', 'c0d0', 'c0d2', 'c2d2')
+    boxes = [((0, 1), (1, 2), (0, 1), (1,)), ((1,), (0, 1, 2), (1, 2), (1, 2)),
+             ((0, 1, 2), (0, 1, 2), (1, 2), (0, 2)), ((0, 2), (0, 1, 2), (0, 1, 2), (0, 1, 2))]
+    return [('bar', 3)] * 4, band, boxes
 
 
 # ------------------------------------------------------------------ the space, by flooding
@@ -144,6 +172,47 @@ def surface_report(tracks, P):
     return V - E + len(F), good
 
 
+def band_report(tracks, P):
+    """For a surface with rim: (Euler characteristic, number of rim edges, orientable), or None."""
+    assert len(pieces(tracks, P)) == 1
+    n = len(tracks)
+    for p in P:
+        out = [(i, d) for i in range(n) for d in (1, -1) if step(tracks, p, i, d) in P]
+        joined = {s: [t for t in out if t[0] != s[0]
+                      and step(tracks, step(tracks, p, *s), *t) in P] for s in out}
+        if not out or any(len(v) not in (1, 2) for v in joined.values()):
+            return None
+        seen, todo = {out[0]}, [out[0]]
+        while todo:
+            new = set(joined[todo.pop()]) - seen
+            seen |= new
+            todo += new
+        if len(seen) != len(out):
+            return None
+    E, F = cells(tracks, P, 1), cells(tracks, P, 2)
+    sides = {e: [] for e in E}
+    for k, (p, (i, j)) in enumerate(F):
+        for e, s in (((p, (i,)), 1), ((step(tracks, p, i, 1), (j,)), 1),
+                     ((step(tracks, p, j, 1), (i,)), -1), ((p, (j,)), -1)):
+            sides[e].append((k, s))
+    near = {k: [] for k in range(len(F))}
+    for x in sides.values():
+        if len(x) == 2:
+            (k, s), (l, t) = x
+            near[k].append((l, -s * t))
+            near[l].append((k, -s * t))
+    sign, todo, good = {0: 1}, [0], True
+    while todo:
+        k = todo.pop()
+        for l, w in near[k]:
+            if l not in sign:
+                sign[l] = sign[k] * w
+                todo.append(l)
+            good &= sign[l] == sign[k] * w
+    assert len(sign) == len(F)
+    return len(P) - len(E) + len(F), sum(len(x) == 1 for x in sides.values()), good
+
+
 def rank2(columns):
     """Rank over the field with two elements, columns are integers read as bit sets."""
     pivot, r = {}, 0
@@ -176,6 +245,39 @@ def betti2(tracks, P):
         ranks.append(rank2(cols))
     ranks.append(0)
     return [len(C[k]) - ranks[k] - ranks[k + 1] for k in range(n + 1)]
+
+
+# ------------------------------------------------------------------ plays
+
+def left_over(tracks, rules, start, play):
+    """Number of steps left when a closed play is unwound by exchanges and cancellations.  A play is a list of
+    (part, +1 or -1).  Nothing is left exactly when the play can be shrunk."""
+    def legal(q):
+        return all(f(q[i], q[j]) for i, j, f in rules)
+
+    def commute(a, b):
+        if a[0] == b[0]:
+            return False
+        (i, x, _), (j, y, _) = sorted((a, b))
+        ends = [(u % tracks[i][1], v % tracks[j][1]) for u in (x, x + 1) for v in (y, y + 1)]
+        return all(f(u, v) for k, l, f in rules if (k, l) == (i, j) for u, v in ends)
+
+    p, word = tuple(start), []
+    assert legal(p)
+    for i, d in play:
+        q = step(tracks, p, i, d)
+        assert q is not None and legal(q)
+        gap = p[i] if d == 1 else q[i]
+        k = len(word) - 1
+        while k >= 0 and word[k] != (i, gap, -d) and commute(word[k], (i, gap, d)):
+            k -= 1
+        if k >= 0 and word[k] == (i, gap, -d):
+            word.pop(k)
+        else:
+            word.append((i, gap, d))
+        p = q
+    assert p == tuple(start)
+    return len(word)
 
 
 # ------------------------------------------------------------------ twelve bars
@@ -220,6 +322,7 @@ def main():
     ap.add_argument('--genus', type=int)
     ap.add_argument('--wheels', type=int)
     ap.add_argument('--dodecahedron', action='store_true')
+    ap.add_argument('--one-sided', action='store_true')
     a = ap.parse_args()
     for g, build in ((a.genus, five_bars), (a.wheels, two_wheels_one_bar)):
         if g:
@@ -229,6 +332,13 @@ def main():
             print(tracks)
             print(len(P), 'poses, every link one circle, Euler characteristic', chi, 'orientable' if good else 'not orientable',
                   ', genus', 1 - chi // 2)
+    if a.one_sided:
+        tracks, rules = moebius_band()
+        P = legal_poses(tracks, rules)
+        print('three bars:', len(P), 'poses, (Euler characteristic, rim edges, orientable)', band_report(tracks, P))
+        tracks, rules = mirrored(*one_sided_surface())
+        P = legal_poses(tracks, rules)
+        print('eight bars:', len(P), 'poses, (Euler characteristic, orientable)', surface_report(tracks, P))
     if a.dodecahedron:
         print('first Betti number', gap_sum(dodecahedron_faces()))
 

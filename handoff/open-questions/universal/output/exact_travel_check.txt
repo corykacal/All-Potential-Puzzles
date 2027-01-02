@@ -1,0 +1,18 @@
+least travel of w is twice the sum of the arch heights: n=1,2,3
+affordable arch choices have the homology of S^(n-1): n=1..6
+control: for two full squares the rim as a window gives H_2(E',W) of rank 1
+convex windows {'no loops': 38, 'loops': 22} all with H_2(E') = H_2(E',W) = 0
+grids without solid cells agree with the published ranks
+all housings 2x1x1 with every edge: {'point': 10402, 'loops': 66}
+random housings (2, 2, 1) components {'point': 386, 'loops': 27} largest H_2 0
+random housings (2, 2, 2) components {'loops': 45, 'point': 693} largest H_2 0
+random housings (3, 2, 1) components {'loops': 28, 'point': 637} largest H_2 0
+random housings (3, 2, 2) components {'point': 1170, 'loops': 87, 'H_2': 3} largest H_2 2
+control in dimension 4 (1, 1, 1, 1) violations 6 of 150
+control in dimension 4 (2, 1, 1, 1) violations 6 of 150
+hollow cube: circle in dimension 3, sphere in dimension 4
+dimension 3 (2, 2, 2) least H_1 beside higher homology: [2, 2, 2, 2]
+dimension 3 (3, 2, 2) least H_1 beside higher homology: [2, 2, 2, 2]
+dimension 3 (3, 3, 2) least H_1 beside higher homology: [2, 2, 2, 2]
+dimension 4 (2, 1, 1, 1) least H_1 beside higher homology: [(0, 1), (0, 1)]
+dimension 4 (2, 2, 1, 1) least H_1 beside higher homology: [(0, 1), (0, 1)]

@@ -1,0 +1,17 @@
+F1.lean:96:8: warning: declaration uses 'sorry'
+F1.lean:411:8: warning: declaration uses 'sorry'
+cumulative profiling times:
+	attribute application 0.142ms
+	compilation 106ms
+	dsimp 0.914ms
+	elaboration 160ms
+	fix level params 2.37ms
+	instantiate metavars 135ms
+	linting 36.1ms
+	parsing 26.6ms
+	process pre-definitions 29.8ms
+	share common exprs 28.8ms
+	simp 28.9ms
+	tactic execution 598ms
+	type checking 175ms
+	typeclass inference 75.7ms
