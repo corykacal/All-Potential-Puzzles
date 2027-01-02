@@ -871,6 +871,26 @@ Search the web before proving something, then record here what was found. `says`
 - for: M word cost
 - where: research/universal/universal_realization.md
 
+### any_machine_as_graph
+- cite: Liu, Teunisse, Korovin, Vermaire, Jin, Bense, van Hecke, Controlled pathways and sequential information processing in serially coupled mechanical hysterons, PNAS 121(22), 2024, https://doi.org/10.1073/pnas.2308414121
+- says: A box rests at one input, and each letter is a push to its own height and back. For every finite machine there is an up and down response graph that plays it, with one resting state per machine state and a raised state for each state and letter. Independent snapping parts give only eight machines with two letters, of at most four states. Three snapping parts in a row, squeezed together, give 27, of at most five states (counts found by sampling).
+- read: theorems and main text, not the supplement
+- gives: As an abstract graph, every finite rule table fits one knob, moves that cannot be undone included. Turning the graph into real snapping parts is a separate step.
+- limits: Parts for the graph are given only for one letter. Every machine is left open. Four small graphs were built. The paper counts N times L graph states, but a two-state toggle with one letter needs four. By our count N(L + 1) always suffice.
+- use: Treat each push depth of a one-knob lock as a letter and write its rule table. Give the states up and down labels, then test them with `response_graphs` before shaping a beam.
+- for: M word limit example
+- where: research/universal/compact_compiler.md research/travel/lever_prior.md
+
+### beam_stroke_counter
+- cite: Kwakernaak, van Hecke, Counting and sequential information processing in mechanical metamaterials, Physical Review Letters 130, 268204 (2023), https://arxiv.org/abs/2302.06947
+- says: Experiment. A soft strip of eleven cells with bending beams is pressed between two heights. Each stroke copies a bent cell one place further, so the strip counts strokes up to its length and then stays full. With cells tuned to different depths, several strips read together single out one chosen order of three stroke depths among all strings of three.
+- read: abstract and main text
+- gives: A working counter with no sliding parts, where the count is visible as a row of bent beams.
+- limits: No theorem says which stroke orders can be told apart. A longer string can fool some sets of strips. Letting the strip relax far enough clears the count.
+- use: A lock that opens after k squeezes or after strokes of the right depths in the right order. Two stops keep the strokes in range, and full release is the reset.
+- for: word example C
+- where: research/travel/lever_prior.md
+
 ## Solution graphs and counts of moves
 
 ### clique_reconfiguration
@@ -1913,6 +1933,226 @@ Search the web before proving something, then record here what was found. `says`
 - limits: The even case is not decided. For the n by n by n grid and large n only bounds are known, above 0.7172 n^2 (Theorem 3.6) and about 0.75 n^2 (Theorem 3.1).
 - use: A runner that may slide any free distance needs a wall of chasers. On 5 by 5 use four pawns, since three always fail.
 - for: bound example
+- where: research/background/games.md
+
+### chain_three_stations
+- cite: Domshlak, Dinitz, Multi-Agent Off-Line Coordination: Structure and Complexity, European Conference on Planning 2001, https://aitopics.org/doc/conferences:F3A973EC
+- says: Parts stand in a row. Each move changes the value of one part and may ask only for values of that part and of the part just before it. With three values per part there are solvable cases whose shortest plans are exponentially long in the number of parts.
+- read: secondary
+- gives: Three stations per part are enough for exponentially long plays in a row with one-way influence. With two stations each of n parts needs at most n moves, see `unary_graph_shapes`.
+- limits: Read only as reported by Giménez and Jonsson (2009), see `chain_five_places`. Whether a plan exists was still open there for three and four values.
+- use: For a long play from a row of bars, give each bar three stations and gate the passages between them by the bar before. With two stations, a long play needs a part that influences another along more than one route.
+- for: M cost limit bound
+- where: research/bars/long_plays.md
+
+### hanoi_move_graphs
+- cite: Berend, Sapir, Exponential vs. Subexponential Tower of Hanoi Variants, J. Graph Algorithms Appl. 20(2), 2016, https://doi.org/10.7155/jgaa.00403
+- says: The pegs are points of a strongly connected directed graph with at least three points, and disks move only along arrows. The moves needed in the worst case grow slower than every exponential in the number of disks exactly when, after taking away some one peg, at least three others can still all reach each other (Theorem 2). So three pegs are always exponential. With four or more, the exponential graphs are one directed cycle through all pegs, with or without some reversed arrows, no two adjacent (Proposition 2).
+- read: theorems
+- gives: A test by eye for which one-way layouts of posts keep a stacking puzzle long, for any number of posts.
+- limits: It sorts growth rates and gives no exact counts for a given graph.
+- use: Put channels with one-way gates between posts. A ring of four posts with one-way channels stays exponential. A further post beside three that reach each other makes long towers much cheaper. Choose the layout by the theorem, then count with the solver.
+- for: M cost bound example
+- where: research/background/reconfiguration.md
+
+### four_peg_hanoi
+- cite: Bousch, La quatrième tour de Hanoï, Bull. Belg. Math. Soc. Simon Stevin 21(5), 2014, https://doi.org/10.36045/bbms/1420071861 and Bousch, La Tour de Stockmeyer, Sém. Lothar. Combin. 77, 2017, B77d, https://www.mat.univie.ac.at/~slc/wpapers/s77bousch.pdf
+- says: With four pegs, moving N disks from one peg to another takes at least the sum over k from 0 to N-1 of 2^t(k), where t(k) is the largest p with p(p+1)/2 at most k. The known method reaches this, so the count is exact. In the star, where each move must start or end on the middle peg, moving N disks between two outer pegs takes exactly twice the sum of the N smallest numbers of the form 2^a 3^b.
+- read: introduction of the 2017 paper, which also reports the 2014 result
+- gives: Exact counts for two four-post layouts. Eight disks need 33 moves with free moves, and four disks on the star need 20.
+- limits: Only whole towers from one peg to another. Five or more pegs are not settled by these papers.
+- use: A star of three outer posts and one middle post forces a visit to the middle by its channels alone. The printed sheet can state the exact fewest moves for each number of disks.
+- for: cost example
+- where: research/background/reconfiguration.md
+
+### inglenook_shunting
+- cite: Blackburn, Inglenook Shunting Puzzles, Electron. J. Combin. 26(2), 2019, P2.8, https://arxiv.org/abs/1810.07970
+- says: There are w different wagons, s dead-end sidings with room m_1 to m_s, and an engine track with room for h. A move shifts a block of end wagons between the engine track and one siding. For w, s and h above 1, every arrangement can be reached exactly when (h-1) + m_1 + ... + m_s is at least w plus the largest of h-1, m_1, ..., m_s (Theorem 1). Then 2w^2 + 12w - 10 moves are enough. In one family with h = 1 some starts need at least (w^2-1)/2 (Theorem 7).
+- read: theorems
+- gives: An exact rule for how much free room a sorting yard needs, with worst cases of order w squared. In the classic yard with eight wagons, sidings of 3, 3, 5 and h = 3, some starts need 18 moves to line up five chosen wagons.
+- limits: The figure of 18 is stated without proof and allows starts with wagons on the engine track. Wagons do not turn, and no siding is open at both ends.
+- use: Sliding pieces in three blind channels off one shared channel. Choose channel lengths at equality, so that everything can be reached with no spare room, and let the goal picture be an order.
+- for: M cost limit bound example
+- where: research/puzzles/puzzle_ideas_sliding.md
+
+### lit_only_classes
+- cite: Huang, Lit-only sigma-game on nondegenerate graphs, J. Algebraic Combin. 41, 2015, 385-395, https://doi.org/10.1007/s10801-014-0540-7 , read at https://arxiv.org/abs/1209.1233
+- says: Lights sit on the points of a connected graph. Pressing a lit point flips its neighbors and not itself. Unlit points cannot be pressed. Suppose the neighbor matrix is invertible mod 2 and the graph is not a line graph. Then patterns fall into exactly three classes that cannot be left: all dark, and two more told apart by a quadratic form mod 2 (Theorem 3.1). Every pattern can be brought down to at most two lights (Theorem 3.2).
+- read: theorems
+- gives: One bit decides which lit patterns reach each other, for any layout of buttons that meets the two conditions. If the graph is also bipartite and some point has an even number of neighbors, one light is always enough (Corollary 3.3).
+- limits: No count of presses. Line graphs are treated in other papers, and graphs with a singular matrix are left open here.
+- use: Draw a button layout, check both conditions, and compute the bit for start and goal, neither all dark. If the bits agree, the goal can be reached. If they differ, it is proved impossible.
+- for: M limit example
+- where: research/background/algebra.md
+
+### hanoi_one_way
+- cite: Azriel, Berend, On a question of Leiss regarding the Hanoi Tower problem, Theoret. Comput. Sci. 369, 2006, https://doi.org/10.1016/j.tcs.2006.09.019
+- says: Disks move only along the arrows of a directed graph on n pegs, from a start peg to a goal peg. For some graphs any number of disks can be moved. For the others there is a largest number. Let g(n) be the biggest of these largest numbers over all such graphs with n pegs and all choices of start and goal. Then g(n) is at most C n^((1/2) log2 n), and for each e > 0 it is at least C_e n^((1/2 - e) log2 n).
+- read: abstract
+- gives: One-way layouts where play is possible up to a fixed number of disks and impossible with one more. That number can grow faster than every power of n.
+- limits: No exact g(n) for small n was seen. The test for graphs that take any number of disks is due to Leiss and is not stated here.
+- use: With one-way gates in the channels, the number of disks alone can turn a solvable kit into an impossible one. Find the limit for a small layout by search before printing.
+- for: M limit bound
+- where: research/background/reconfiguration.md
+
+### hanoi_first_choice
+- cite: Romik, Shortest Paths in the Tower of Hanoi Graph and Finite Automata, SIAM J. Discrete Math. 20, 2006, https://arxiv.org/abs/math/0310109
+- says: Take three pegs and any two arrangements of the same disks. On a shortest play the largest disk that must move does so once or twice. A machine with finitely many states that reads the pegs of the disks in both arrangements, from that disk down, decides which, or finds a tie. For random arrangements the average number of disks it has to read tends to 63/38 from below (Theorem 3).
+- read: theorems
+- gives: A quick rule for the main choice in a shortest play between any two arrangements. On average fewer than two disks must be read to settle it.
+- limits: Three pegs with free moves only.
+- use: Challenge cards with odd starts and goals instead of full towers. Pick pairs where the machine must read many disks before it decides, since there the small disks settle which way the largest should go.
+- for: cost example
+- where: research/background/human.md
+
+### nary_without_long_key
+- cite: Goh, The Design of N-ary Mechanical Puzzles, designer's article, updated 2014, https://puzzles.schwandtner.info/compendium/extras/Design%20of%20N-ary%20Mechanical%20Puzzles%2015122014.pdf
+- says: Designs with m similar stages of n states whose move count grows like n^m, without a key piece that grows with m. The Power Tower burr, by Krijnen and Goh, uses one piece per stage, in two mirrored shapes. Bases may differ between stages, with a recursion for the count. Slots and Pins, two states per stage, takes 5, 13, 29 and 61 moves for one to four stages. Without short stops at the track ends many designs grow only like m^2.
+- read: full text, figures not seen
+- gives: Physical forms for long forced play. The Slots and Pins counts are those of our five-place chain, 4(2^n-1), plus one. Only the counts were compared, not the slots with the chain's five places.
+- limits: Formulas come with designs and computer solutions, not proofs. Clearances are not given.
+- use: Model one Slots and Pins stage as a table of allowed place pairs and compare it with the chain. If they match, its pieces are a tested layout for the chain.
+- for: M cost example
+- where: research/bars/long_plays.md
+
+### chinese_rings_forms
+- cite: Schwandtner, Compendium of Chinese-Rings-Like Puzzles, online catalogue, https://puzzles.schwandtner.info/compendium/definition.html
+- says: A puzzle is in the class if it has m similar pieces with n places each, at least two, extends to other m, and follows one uniform rule: a piece changes place only when the others stand in certain places. The number of places does not fix the growth. Crazy Elephant Dance has three places and is listed with 3(2^m-1)-2m moves. Listed growth runs from a square in m, through powers of the golden ratio, to 2*15^(m-1) and (m-2)!.
+- read: definition page and the printed list searched for lengths
+- gives: One checklist for naming such a puzzle, and many built forms to compare, among them rings, mazes, sliders, burrs and boxes.
+- limits: A catalogue without proofs. Some lengths are only growth rates guessed by analogy. In the (m-2)! design the number of places grows with m.
+- use: Look up a new recursive design here before calling it new. State places per part and growth of the solution as two separate numbers.
+- for: cost example
+- where: research/bars/long_plays.md research/background/precedents.md
+
+### panex_counts
+- cite: Manasse, Sleator, Wei, Baxter, The Panex Puzzle, written 1983, in A Tribute to a Mathemagician, A K Peters, 2004, https://mail.puzzleworld.org/SlidingBlockPuzzles/panex/panex5.pdf
+- says: Two towers of n tiles in side tracks trade places through a middle track. Tile i can sink only to depth i. Moving one tower to the middle needs exactly T(n) moves for n at least 3, which grows like (1+sqrt 2)^n. For n at least 5 a swap needs at least 4(T(n)+T(n-1)-2) moves, and a given method takes U(n). For ten tiles these are 27,564 and 31,537. Search shows U(n) is best for n from 5 to 8.
+- read: full
+- gives: A plain start and goal where hidden tongues enforce the rule, and a lower bound from positions that no play can avoid.
+- limits: U(n) is not proved best for every n. The puzzle's web page (https://www.baxterweb.com/puzzles/panex/) reports later searches that confirm it for nine to thirteen tiles.
+- use: Stops of different depth enforce order by shape alone. Small versions with three or four tiles need 42 and 128 moves. Use unavoidable positions to prove lower bounds for stacked sliders.
+- for: bound cost example
+- where: research/bars/long_plays.md
+
+### helpers_keep_memory
+- cite: Sethna, Dahmen, Kartha, Krumhansl, Roberts, Shore, Hysteresis and hierarchies: dynamics of disorder-driven first-order phase transformations, Physical Review Letters 70, 3347 (1993), https://arxiv.org/abs/cond-mat/9210018
+- says: Two-state parts share one slow push, and a part that switches up only ever makes the others easier to switch up. Then order is kept: a lower state under a lower push stays lower (Middleton's no passing rule). It follows that a trip from push A to push B that never leaves the range between them ends in a state that depends only on B, not on the route. Returning to a turning point restores the state it had.
+- read: proof
+- gives: Such a box tells no stroke from one, but cannot count repeats of the same stroke. Any counter on one knob needs a part that hinders another.
+- limits: Enough, not necessary. Computed chains of parts that hinder each other also return exactly from the fully switched state ([Deutsch, Dhar and Narayan](https://arxiv.org/abs/cond-mat/0310484)).
+- use: Check a one-knob latch design by signs. If every snap helps its neighbours, wiggling inside a range is harmless and one full stroke resets it. Add a hindering link only where repeats should matter.
+- for: limit O
+- where: research/background/physics.md research/travel/claw_ring.md
+
+### loops_make_trees
+- cite: Mungan, Terzi, The structure of state transition graphs in systems with return point memory: I. General theory, Annales Henri Poincaré 20, 2819 to 2872 (2019), https://arxiv.org/abs/1802.03096
+- says: Finitely many states, one knob. Suppose that within every loop, coming back to an end of the loop restores the state there. Then each loop splits into two or at most three separate smaller loops, so loops nest as an ordered tree (Theorem 3.12). The states reachable inside a loop form a planar graph (3.14). If parts also keep order, as in `helpers_keep_memory`, periodic turning is caught in a loop by the end of its first period (5.9).
+- read: theorems
+- gives: A shape test. A map whose loops do not nest this way cannot come from parts that only help each other.
+- limits: It does not say how separate loops join, or which trees real springs realize. Without kept order the lead-in can be as long as one likes and the response can take several periods to repeat.
+- use: Draw the wanted map of a one-knob lock first. If its loops cross, or the part inside a loop cannot be drawn flat, plan a hindering part from the start.
+- for: limit bound O
+- where: research/background/folding.md research/background/physics.md
+
+### states_from_return_order
+- cite: Terzi, Mungan, State transition graph of the Preisach model and the role of return-point memory, Physical Review E 102, 012122 (2020), https://arxiv.org/abs/2001.08486
+- says: n independent two-threshold parts share one knob, all thresholds different. Number them in the order they switch on and list the order in which they switch off. That list fixes the graph of states reachable from all off, and the graph gives back the list, so there are n! graphs. The number of reachable states is the number of increasing subsequences of the list, the empty one included. For a random list its mean grows like exp(2 sqrt(n)) / n^(1/4), up to a constant.
+- read: theorems
+- gives: An exact count. It runs from n + 1 states when the last part on is the first off, to 2^n when the first on is the first off.
+- limits: Independent parts only. That the length of the subsequence counts the needed reversals is used here and proved in another paper.
+- use: Choose the release order of n detents on one knob to set how many positions a solver can meet and how many turns back the deepest one needs.
+- for: bound cost word
+- where: research/background/folding.md research/travel/claw_ring.md
+
+### two_snap_graphs
+- cite: van Hecke, Profusion of transition pathways for interacting hysterons, Physical Review E 104, 054608 (2021), https://arxiv.org/abs/2107.06556
+- says: Two parts with an on and an off threshold share one knob, and the state of each shifts the thresholds of the other by fixed amounts. Exactly 11 response graphs occur when only the resting ends of a cascade count, and Table I gives exact inequalities for each. Without the shifts there are two. With three parts, sampling found more than 15,000 graphs against six, and over 62 percent break return memory.
+- read: theorems and main text
+- gives: The full menu for two coupled snaps, each with a recipe for its thresholds.
+- limits: The figures for three parts are computed and still growing. The model gives no answer when two parts are ready at once or a cascade never ends. It does not say which shifts real springs can make.
+- use: Pick one of the 11 graphs as a small one-knob lock, read off its inequalities, and cut two coupled detents with the widest margins.
+- for: bound limit example
+- where: research/background/physics.md research/tracks/detents.md
+
+### springs_line_or_plane
+- cite: Shohat, van Hecke, Geometric control and memory in networks of hysteretic elements, Physical Review Letters 134, 188201 (2025), https://arxiv.org/abs/2409.07804
+- says: Springs that snap between two branches share one slow pull. In a row they hinder each other. Side by side, with one shared spring, they help each other (formulas 3 and 4, for springs equally stiff on both branches). Both layouts fix the order of thresholds, so no state needs several pull cycles to return. Three such springs meeting at a free point in the plane can need two cycles. For small jumps the sign and size of each link there follow from the angles between springs and to the pull (5).
+- read: main text, not the supplement
+- gives: A way to choose the sign and strength of a link by layout alone.
+- limits: The two-cycle hub is simulated. A [random search](https://arxiv.org/abs/2101.01240) found no such repeat with two parts, none with three whose links are equal both ways, and repeats of up to five cycles with up to nine. No general bound was found.
+- use: Put snaps in a row where one should delay another, side by side where one should trigger the next. Use a three-armed hub for a lock that opens on every second pull.
+- for: example limit
+- where: research/background/folding.md research/background/physics.md
+
+### lower_bound_certificates
+- cite: Dold, Helmert, Nordström, Röger, Schindler, Pseudo-Boolean Proof Logging for Optimal Classical Planning, ICAPS 2025, https://arxiv.org/abs/2504.18443, and Traytel, Lower_Bound_Certificates_Planning, Archive of Formal Proofs, 2026, https://www.isa-afp.org/entries/Lower_Bound_Certificates_Planning.html
+- says: A planner can write a certificate that every plan costs at least B. With no bound on cost, the same method certifies that no plan exists. A separate checker tests it with linear inequalities over yes or no variables and never sees the planner. The Isabelle theory proves that a valid certificate implies the bound. It also proves that a suitable record of a finished A* search, with pattern database or max heuristics, gives a valid certificate.
+- read: abstract of the paper, description of the formal theory
+- gives: A way to show that a stated shortest solution is shortest without trusting the solver. The checker and the encoding of the puzzle must still be trusted.
+- limits: For plans with yes or no facts and action costs, one agent, full information. The certificate from A* grows with the number of settings searched. We found no such certificate for a hidden state puzzle.
+- use: Ship each puzzle with its solution and a certificate that no shorter one exists. Our own check then replaces a second full search.
+- for: E cost
+- where: research/background/verification.md
+
+### hanoi_rocq
+- cite: Théry, Proof Pearl: Playing with the Tower of Hanoi Formally, ITP 2021, https://doi.org/10.4230/LIPIcs.ITP.2021.31, with Rocq code at https://github.com/thery/hanoi
+- says: Rocq checks exact shortest counts between two full towers. With four pegs and n discs the count is the sum over i from 0 to n-1 of 2^t(i), where t(i) is the largest m with m(m+1)/2 at most i. The proof follows Bousch. A second file gives the exact count with four pegs when every move must start or end at one centre peg, between two outer pegs. Three pegs in a row are also treated.
+- read: theorem statements in the code for the results with four pegs and with three in a row, README, parts of the paper
+- gives: The machine check of Bousch's two theorems, lower bound included. It is a model of an optimality proof for every size at once.
+- limits: Full towers on single pegs. Five or more pegs are not settled by these files. The lower bound needs a special potential, not a general method.
+- use: Use the two formulas as tests of our shortest path solvers. Copy the pattern of a potential on settings when a family needs an exact count for all sizes.
+- for: cost example
+- where: research/background/verification.md
+
+### empty_hexagon_lean
+- cite: Subercaseaux, Nawrocki, Gallicchio, Codel, Carneiro, Heule, Formal Verification of the Empty Hexagon Number, ITP 2024, https://doi.org/10.4230/LIPIcs.ITP.2024.35
+- says: Any 30 points in the plane with no three on a line include six that form a convex hexagon with no other point inside. Lean proves this from one stated premise: a certain yes or no formula has no solution. The Lean part covers the step from points to signs of turns and the removal of symmetric cases. The authors refuted the formula that Lean produced in about 25,900 processor hours, and a verified checker tested each part.
+- read: introduction, sections on symmetry and on the solver run, and the theorem statement in the Lean code
+- gives: A clean split of a geometric claim into a proved translation and a solver run.
+- limits: The solver result enters Lean as an axiom, so Lean alone does not prove the theorem. Only the upper bound of 30 is covered. Nothing about motion.
+- use: Prove in Lean that the legal plays of a board up to N moves satisfy a formula. Then a solver with a checked refutation can rule out shorter solutions or unwanted shortcuts.
+- for: bound example
+- where: research/background/verification.md
+
+### covering_lifts_lean
+- cite: Mathlib community, Mathlib.Topology.Homotopy.Lifting, Lean 4 library, https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Homotopy/Lifting.html
+- says: For a covering map, every path below lifts to exactly one path above once its start is chosen. Every homotopy lifts too. Two paths with the same ends that can be deformed into each other lift to paths with the same end. Loops therefore permute the points above the base point. A map from a simply connected and locally path connected space lifts uniquely once one point is chosen.
+- read: theorem list and statements in the library documentation
+- gives: The continuous form of the lifting that `StepGraphs.lean` proves for discrete walks.
+- limits: The page read does not state the full classification of covering spaces. It gives no test that a motion space of solids is a covering.
+- use: A hidden counter that records how a loop was travelled is a lift. Cite these theorems for the continuous motion, and prove only that the printed tracks form a covering.
+- for: M O
+- where: research/background/topology.md research/universal/unwind.md
+
+### any_resting_graph
+- cite: Domokos, Lángi, Szabó, A topological classification of convex bodies, Geometriae Dedicata 182, 2016, https://arxiv.org/abs/1204.5494; Lángi, Várkonyi, Centroids and equilibrium points of convex bodies, survey preprint, 2024, https://arxiv.org/abs/2407.19177
+- says: Mark on a convex solid its steady rests, the saddles between them, and its peaks. Theorem 1: every pattern of this kind that topology allows on the sphere comes from a smooth convex solid of one material. In the survey's short form the pattern is a planar graph, loops and repeated edges allowed, with steady rests as vertices and saddles as edges. Euler's formula then gives the number of peaks.
+- read: theorems
+- gives: A plain solid of one material can have any connected planar graph as its map of rests and lowest tips.
+- limits: The solid is built by many tiny cuts, so some rests may be very shallow. No size, depth or print tolerance is given.
+- use: Design a tumbling puzzle from the graph. Draw the state map first, then look for a solid whose rests are the states and whose tips are the moves. Check the depth of each rest before printing.
+- for: example M T
+- where: research/background/physics.md research/background/motion.md
+
+### tips_from_any_polyhedron
+- cite: Domokos, Kovács, Lángi, Regős, Varga, Balancing polyhedra, Ars Mathematica Contemporanea 19, 2020, https://arxiv.org/abs/1810.05382; Lángi, Centering Koebe polyhedra via Möbius transformations, Groups, Geometry, and Dynamics 15, 2021, https://arxiv.org/abs/1804.07572
+- says: Every convex polyhedron type has a version, with a suitably placed centre of mass, that can balance on each face, each edge and each vertex (first paper, Section 5.1). All its edges touch one sphere and the centre of mass is the sphere's centre. The second paper, Theorem 3, shows that this centre can also be the centre of mass of equal points at the vertices, of a uniform wire frame, or of a uniform thin skin. For a uniform full solid the question is left open there.
+- read: theorems
+- gives: Each face is a steady rest and each edge is one direct tip between two rests, so the tipping graph is the face graph of the polyhedron.
+- limits: The full solid needs ballast. The skin result is for a vanishing wall thickness, so a real wall shifts the balance a little. Depth of the rests is not bounded.
+- use: Choose a planar graph of states that cannot be cut by removing two vertices. Take the edge-tangent polyhedron whose faces are those states and build it as a thin hollow shell or with ballast. Its direct tips are the graph's edges.
+- for: example M
+- where: research/puzzles/rolling_mission.md research/background/physics.md
+
+### tower_parity
+- cite: Zwick, Jenga, 13th ACM-SIAM Symposium on Discrete Algorithms, 2002, https://www.cs.tau.ac.il/~zwick/papers/jenga-SODA.pdf; Carvalho, Neto, Santos, Combinatorics of jenga, Australasian Journal of Combinatorics 76, 2020, https://ajc-new.maths.uq.edu.au/pdf/76/ajc_v76_p087.pdf
+- says: Players take a block from below the highest full level and put it on top. Whoever topples the tower loses. Assume blocks move without disturbing the rest. With three blocks to a level and n full levels at the start, the first player wins exactly when n = 2, or n is at least 4 and leaves remainder 1 or 2 on division by 3. The second paper computes the value of a tower inside a sum of several towers.
+- read: theorems
+- gives: Balance reduces to a few allowed patterns in each level, and the game becomes small counting.
+- limits: Perfect hands and equal blocks. Real friction and block errors are ignored. Even widths are a second player win. Odd widths of five or more are left open.
+- use: A model for a removal puzzle where the fall rule is local. A direct calculation for 1 to 39 levels agreed with the rule. The usual 18 levels are a second player win.
+- for: example word
 - where: research/background/games.md
 
 ## How hard puzzles are for a computer
@@ -2963,6 +3203,146 @@ Search the web before proving something, then record here what was found. `says`
 - for: cost limit example
 - where: research/background/complexity.md
 
+### river_boat_size
+- cite: Csorba, Hurkens, Woeginger, The Alcuin Number of a Graph and Its Connections to the Vertex Cover Number, SIAM J. Discrete Math. 24(3), 2010, https://doi.org/10.1137/080736661 and Balachandran, Dargad, Larsson, Misra, Shankar, Ferry Cover with Connectivity Constraints, FUN 2026, https://doi.org/10.4230/LIPIcs.FUN.2026.6
+- says: Some pairs of items may not be left together without the ferryman. The smallest boat that works holds the vertex cover number of the graph of bad pairs, or one more. A boat of size b works exactly when five sets of items with simple conditions exist (2010, Theorem 3.1). If instead both banks must stay connected in a given connected graph, a boat for one works exactly when the block-cut tree is a path (2026, Theorem 27), checked in linear time.
+- read: theorems of the 2026 paper, which quotes the 2010 theorem
+- gives: Solvability from a small certificate, with no search over states, for a whole family of pair bans with a shared carrier.
+- limits: The smallest boat is NP-hard to find, so finding the certificate can be slow. Fewest trips are not given.
+- use: A carrier with b seats moves pieces between two trays. The lid of a tray closes only if no banned pair is inside, and both lids must be shut while the carrier travels. Pick the bans, then the theorem gives the fewest seats.
+- for: M limit example
+- where: research/background/planning.md
+
+### peg_row_language
+- cite: Moore, Eppstein, One-Dimensional Peg Solitaire, and Duotaire, in More Games of No Chance, MSRI Publ. 42, 2002, https://arxiv.org/abs/math/0008172
+- says: In a single row with an empty hole at each end, the peg solitaire positions that can be brought down to one peg form an explicit regular language, so a machine with finitely many states reading the row from left to right decides them (Theorem 1). For any such row a plan that leaves the fewest pegs is found in linear time (Theorem 2). In two or more dimensions the game is NP-complete, a result the paper quotes from Uehara and Iwata.
+- read: theorems
+- gives: An exact list of solvable starts for every length of a one-row jumping puzzle.
+- limits: The paper leaves the fewest pegs open for strips of fixed width above two.
+- use: Make challenge cards for a one-row jumping board straight from the regular expression. Every card can then be brought down to one peg, without a search.
+- for: limit example
+- where: research/background/complexity.md
+
+### solitaire_clobber
+- cite: E. Demaine, M. Demaine, Fleischer, Solitaire Clobber, Theoret. Comput. Sci. 313, 2004, 325-338, https://arxiv.org/abs/cs/0204017
+- says: Black and white stones fill a board. A move puts a stone on a neighboring stone of the other color and removes that one. Colors take turns. On a row of n stones with alternating colors the fewest left is n/4 rounded up, plus one if n leaves remainder 3 on division by 4 (Theorems 1 and 2). On a checkerboard filling with both sides at least 2, the fewest is two if 3 divides the number of squares and one otherwise (Theorem 5). Reaching one stone is NP-complete in general (Theorem 6).
+- read: theorems
+- gives: Exact best results for every rectangle, with a mod 3 invariant as the reason (Theorem 3).
+- limits: Captured stones leave the board, so this is a game with removal and not a reversible mechanism.
+- use: A tray of two-color stones where each captured stone is lifted out. Use sizes not divisible by 3 and ask for a single stone. A size divisible by 3 gives a proved impossible twin.
+- for: limit example
+- where: research/background/complexity.md
+
+### rolling_labelled_die
+- cite: Buchin, Buchin, Demaine, Demaine, El-Khechen, Fekete, Knauer, Schulz, Taslakian, On Rolling Cube Puzzles, CCCG 2007, https://erikdemaine.org/papers/DiceRolling_CCCG2007/paper.pdf
+- says: A die tips over its edges on a square board. On a labelled cell the top face must match the label. Blocked cells are closed and free cells accept any face. If labelled cells may be visited again, the puzzle is solved in polynomial time (Proposition 1). If every labelled cell must be visited exactly once, deciding is NP-complete, with free and blocked cells (Theorem 2) and with free cells alone (Theorem 3).
+- read: theorems
+- gives: With free cells, the exact visit count makes the puzzle hard, not the rolling. A die can never return to a cell turned by a quarter.
+- limits: The case without free cells was left open. The visit rule needs a record that the die does not keep.
+- use: For a physical version let each visited cell change, by a peg or flap the die pushes down. Without such a record a search of die states solves it quickly.
+- for: limit example
+- where: research/puzzles/rolling_mission.md
+
+### slow_settling
+- cite: Haken, Luby, Steepest descent can take exponential time for symmetric connection networks, Complex Systems 2, 191 to 196 (1988), https://content.wolfram.com/sites/13/2018/02/02-2-3.pdf
+- says: Two-state parts act on each other in pairs, equally both ways. The unhappy part under the strongest influence always flips next. Every run settles, but a chain of k modules with a given start takes more than 2^k flips. Its strengths grow exponentially with k. With whole strengths of polynomial size this rule settles in polynomial time. If each unhappy part is equally likely to flip next, the same family settles in expected polynomial time.
+- read: proof
+- gives: One touch can start an exponentially long cascade, but only with very unequal strengths and the right order of flips.
+- limits: No real magnets or springs are built. Finding some resting state is polynomial for links without crossings (Theorem 3.1) and PLS-complete with at most three links per part (4.2), by [Parberry and Tseng](https://proceedings.neurips.cc/paper_files/paper/1996/file/68a83eeb494a308fe5295da69428a507-Paper.pdf).
+- use: Keep the pair strengths of a magnet or flipper toy within a narrow range to rule out very long cascades. Chain unequal modules to show a self-running counter.
+- for: cost bound limit
+- where: research/background/physics.md
+
+### constraint_logic_lean
+- cite: Peng, Constraint logic and self-closing doors in CSLib Frontier, Lean 4 library, 2026, https://github.com/cslib-community/cslib-frontier
+- says: Lean checks that constraint logic on finite graphs of AND and OR vertices is PSPACE-complete in three forms: reach a given full configuration from another, reverse a given edge from a given configuration, and get from some configuration with one edge set to one with another edge set. The same three hold for planar graphs, both as graphs and as drawings coded as words. Also PSPACE-complete: one player reaching a place in a network of directed symmetric self-closing doors, with given starting states and free final states. That network need not be planar.
+- read: theorem statements and file headers for the graph, plane and door versions, not the proofs
+- gives: The hard starting problems that our gadget proofs quote are now checked. Main names: `AndOrNCL_pspaceComplete`, `PlaneWordAndOrNCL_pspaceComplete` and, for doors, `Reachability_pspaceComplete`.
+- limits: Needs Mathlib, while our files use core Lean only. No planar door network and no solid parts. Planar crossings for one player still need their own proof.
+- use: To prove a printed puzzle family hard in Lean, build its AND and OR parts, prove what each part does, and reduce from the plane version. Only the gadget step remains ours.
+- for: M limit
+- where: research/background/complexity.md research/universal/universal_puzzle_prior.md
+
+### push_puzzles_lean
+- cite: Peng, Push and PushPush Puzzles Are PSPACE-Complete, Theorems 1 and 2, Hexagon preprint, November 2026, https://hexagonmath.org/2611.01244v1, with Lean 4 proofs at https://github.com/Galuisss/push-puzzles-lean
+- says: A walker on a grid pushes a line of at most k boxes, one cell at a time (Push) or until they stop (PushPush). A star means no limit on k. Filling a given set of target cells, as many as there are boxes, is PSPACE-complete for every fixed k from 1 on and for star, in both versions, with or without fixed walls. Only reaching a cell is PSPACE-complete for Push-star and PushPush-star without walls, and for PushPush-star with walls.
+- read: abstract, introduction, theorem list and the README of the Lean code
+- gives: Hardness with no fixed walls even when the walker may push any number of boxes. The repository states that its Lean proofs use only the three standard axioms.
+- limits: A preprint without peer review. Its page says most of the text was written by AI. Boxes are never pulled. It counts no moves and gives no distances.
+- use: A tray of loose square blocks and one pusher needs no fixed walls to be hard. For short puzzles, use the gadgets as rooms and measure difficulty by search.
+- for: M limit example
+- where: research/background/complexity.md
+
+### undecidability_library
+- cite: Forster, Larchey-Wendling, Dudenhefner, Heiter, Kirst, Kunze, Smolka, Spies, Wehr, Wuttke, A Coq Library of Undecidable Problems, CoqPL 2020, https://github.com/uds-psl/coq-library-undecidability
+- says: A Rocq library with checked reductions from Turing machine halting to many problems. Among them are Post correspondence, halting of counter machines with two counters, string rewriting in one and both directions, stack machines and integer equations. Undecidable means here that a decider would let one list the machines that never halt. It also checks that some neighbours are decidable. One is halting of two-counter machines in which no setting is reached from two different ones.
+- read: README and problem list of the Rocq 9.2 branch, workshop page
+- gives: Checked starting problems for unbounded puzzles, and a checked warning that two counters do not suffice when each setting has at most one predecessor.
+- limits: No tiling problem and no word problem for groups in its list. Rocq proofs do not load in Lean.
+- use: Before claiming that an endless puzzle is undecidable, match it to one listed problem. If each setting can arise in only one way, do not start from two counters.
+- for: limit word
+- where: research/background/universal_limits.md research/background/verification.md
+
+### domino_problem_lean
+- cite: Demaine, Langerman and others, lean-wang, two Lean 4 proofs that the domino problem is undecidable, 2026, https://github.com/edemaine/lean-wang
+- says: No algorithm decides whether a finite set of square tiles with coloured edges, never turned, covers the whole plane with equal colours touching. Lean checks this in two independent ways, one built on a self-similar frame of 104 tiles and one by affine maps of numbers. The sets that do cover the plane are also co-r.e. complete. A short file states the result for readers.
+- read: README, and the statement file of the version in CSLib Frontier
+- gives: A checked starting point for undecidability of layouts that must fill an unbounded board. Main name: `LeanWang.domino_problem_undecidable`.
+- limits: Says nothing about a finite tray, where the question is decidable. The version in CSLib Frontier asserts neither an aperiodic set nor co-r.e. completeness.
+- use: For a modular kit that can be extended forever, turn each square tile into a plate with matching edges, keyed so that it cannot be turned. If plates can copy every tile set, no general test tells whether a set can fill an endless board.
+- for: limit
+- where: research/background/universal_limits.md research/background/packing.md
+
+### unload_in_order
+- cite: Fekete, von Höveling, Mitchell, Rieck, Scheffer, Schmidt, Zuber, Don't Rock the Boat: Algorithms for Balanced Dynamic Loading and Unloading, LATIN 2018, https://arxiv.org/abs/1712.06498
+- says: Equal unit-length items at given places on a line are removed one at a time. The order must keep the centre of gravity inside a span of given length. Deciding this is NP-complete (Theorem 4 and Corollary 5). A fast method gets within 2.7 times the best span (Corollary 14). If the places are free and at most m items may be stacked on one spot, loading can keep the centre within a span of 1/(1 + m), and this is best for more than m items (Theorems 16 and 17).
+- read: theorems
+- gives: Ordering is hard even with equal weights on one line. Reversing the order gives the same fact for loading at given places.
+- limits: The plank's own weight is not part of the model. Only the span is scored. Hardness is for long lists and says nothing about a small board.
+- use: A plank on a flat-topped post that must never tip while its equal pegs are pulled one by one. Count the safe orders by search to choose the peg places.
+- for: limit bound example
+- where: research/background/complexity.md research/background/planning.md
+
+### weights_on_a_rim
+- cite: Barba, Cheong, Dobbins, Fleischer, Kawamura, Korman, Okamoto, Pach, Tang, Tokuyama, Verdonschot, Weight balancing on boundaries, Journal of Computational Geometry 13, 2022, https://arxiv.org/abs/1511.04123
+- says: Given weights must be placed on the edge of a flat plate so that they balance over a marked point of it. Theorem 1: if the heaviest weight is no more than all others together, a placement exists for every polygon or closed bounded shape that contains the point. For a disc with the point at its centre the condition is also necessary. If the heaviest weight exceeds the rest, deciding is NP-hard, already for one fixed six-sided plate that is not convex (Proposition 1).
+- read: theorems
+- gives: One inequality that guarantees a solution whatever the plate's shape, and a fast way to find a placement on a polygon. Failing it does not rule a solution out.
+- limits: The plate itself must balance at the point. Weights are points, may share a spot and may sit anywhere on the edge. Slots or pegs at set places are not covered.
+- use: Check the one inequality to promise a solution for any plate outline. For a harder version try one overweight piece on a waisted plate, and check by search.
+- for: example limit
+- where: research/background/physics.md research/background/complexity.md
+
+### mobile_hardness
+- cite: Popa, Popa, Strong NP-Completeness of Unrestricted Balanced Mobiles, preprint, 2026, https://arxiv.org/abs/2609.24654
+- says: Hang given whole-number weights from a mobile in which every rod has two arms. Each rod is charged the difference between the weights on its two sides. Choosing both the shape of the mobile and the places of the weights so that the total charge is at most K is strongly NP-complete (Theorem 1). The paper cites Ardevol Martinez, Rizzi and Sikora for strong NP-hardness when the shape is given and only the weights are placed.
+- read: theorems, secondary for the fixed shape
+- gives: Hanging mobiles are hard to optimise even when the weights are not huge numbers, with the shape free or fixed.
+- limits: A preprint. Arms are equal. The charge is a sum of differences. Asking for charge zero is easy: each weight must then be the total halved once per level above it.
+- use: A mobile with set rods and loose weights, scored by the total charge. All rods level is easy to see but makes an easy puzzle, so a hard one needs a charge the player can read.
+- for: limit example
+- where: research/background/complexity.md
+
+### mixed_block_stacks
+- cite: Gmeiner, Schulz, Block Stacking, Airplane Refueling, and Robust Appointment Scheduling, preprint, 2026, https://arxiv.org/abs/2602.11366
+- says: Blocks have their own widths and weights, one block per level. The order and shifts are free and the goal is the greatest reach past the table edge. With blocks used as counterweights, finding the best stack is NP-hard (Theorem 8). Without counterweights the task is the same as the Airplane Refueling Problem (Theorem 9). It can be solved as closely as wished in polynomial time (Corollary 10), and its exact difficulty is open.
+- read: theorems
+- gives: Unequal blocks turn the classic stack into an ordering puzzle. Once the order and the protruding block are chosen, the best shifts follow (Theorem 1).
+- limits: A preprint. Side view, one block per level. The hardness comes from number partition, so it is shown only for weights with large numbers.
+- use: Give a few blocks of different width and weight and a reach line to pass. The player finds the order and which blocks serve as counterweights.
+- for: limit example
+- where: research/background/complexity.md research/background/physics.md
+
+### safe_unstacking
+- cite: Gordon, Lezberg, Williams, Unstacking Slabs Safely in Megalit is NP-Hard, Canadian Conference on Computational Geometry, 2022, https://www.ryerson.ca/content/dam/canadian-conference-computational-geometry-2022/papers/CCCG2022_paper_61.pdf
+- says: A pile of long slabs is seen from the side on a grid. A walker climbs on it and pulls out one slab at a time. No slab may fall two or more cells, and all must end on the floor. Deciding whether this can be done is NP-hard (Theorem 1). Every pile has at least one slab with a free path out that holds up no other slab (Lemma 2). If enough extra slabs surround the pile, it can always be flattened (Theorem 3).
+- read: theorems
+- gives: The difficulty is in reaching the slabs. Without that limit a simple order always works.
+- limits: A slab counts as held if anything lies under any of its cells, which is not true balance. Membership in NP is left open.
+- use: In a take-down puzzle, limit which pieces the hand can reach. In this model, free access from above and the side always leaves a safe next piece.
+- for: limit
+- where: research/background/complexity.md research/puzzles/assembly_budget.md
+
 ## Shapes made by mechanisms
 
 ### linkage_universality
@@ -3510,6 +3890,16 @@ Search the web before proving something, then record here what was found. `says`
 - for: M cost bound
 - where: research/universal/hole_free.md
 
+### snap_through_shaky
+- cite: Nawratil, Snappability and singularity-distance of pin-jointed body-bar frameworks, Mechanism and Machine Theory 167, 104510 (2022), https://arxiv.org/abs/2101.02490
+- says: Pinned bodies and bars may stretch, with one chosen elastic energy. A cheapest snap out of a stable shape passes a shape that holds stress without load (Theorem 2). If the frame is minimally rigid and has bars only, that shape is shaky: it has an infinitesimal motion (Corollary 1). With bodies and no spare bars it is shaky or a body is flattened (4). Also with no spare bars, if the start is not shaky, the snap measure is at most the distance to the nearest shaky shape (5).
+- read: proof
+- gives: Snapping between assemblies is tied to a geometric distance that can be computed.
+- limits: No joint play, contact or friction. The distance depends on the chosen energy. Bodies are taken to deform evenly. The preprint was read.
+- use: Before printing a frame, find its nearest shaky shape. Close by, a small force may snap it into a wrong assembly. That can be a flaw to design out or the trick of the puzzle.
+- for: T limit
+- where: research/background/physics.md research/background/motion.md
+
 ## Turning parts and finite maps of rigid motion
 
 ### two_disc_jumbling
@@ -3903,6 +4293,46 @@ Search the web before proving something, then record here what was found. `says`
 - use: Choose the three flat mazes of a rod cube with one loop. Two can be single corridors without side branches, and the third then needs at least four dead ends.
 - for: M limit example
 - where: research/universal/hole_free_small.md
+
+### one_way_push
+- cite: Coulais, Sounas, Alù, Static non-reciprocity in mechanical metamaterials, Nature 542, 461 to 464 (2017), https://arxiv.org/abs/1704.03305
+- says: By the theorem of Maxwell and Betti, in an elastic body whose response is proportional to load, a steady push at A moves B as far as the same push at B moves A, however lopsided the body is. Passing motion better one way needs a lopsided shape and a response that is not proportional. Cast rubber strips do it, most strongly when a push from one end makes the strip snap. For small pushes the difference grows as the square of the force.
+- read: main text, not the supplement
+- gives: A limit for one-way parts made by gentle bending, and two ingredients that get past it.
+- limits: Measured and simulated samples. The strip passes less motion one way. It is not shown to forbid a move, so it is no latch.
+- use: Two handles on one soft strip, where the left one moves the right one but hardly the reverse. Use snaps or large rotations, since small bending cannot do it.
+- for: limit example
+- where: research/background/physics.md
+
+### loose_end_count
+- cite: Kane, Lubensky, Topological boundary modes in isostatic lattices, Nature Physics 10, 39 (2014), https://arxiv.org/abs/1308.0554
+- says: Points joined by springs, small motions only. In d dimensions, free motions, moves of the whole frame included, minus independent self stresses equals d times the points minus the springs (1). In a repeating frame where the counts match and the inside has no free motion, the same difference for an edge region is a local count plus a whole number set by the repeating pattern (3). A chain of leaning rotors has one free motion. Which end it sits at depends on which way the rotors lean.
+- read: theorems, not the proof in the supplement
+- gives: Which end of a repeating chain is loose follows from a whole number, so small errors in size do not change it while every lever still leans the same way.
+- limits: First order motions of repeating frames. It does not describe how far a real chain moves.
+- use: A row of linked levers that feels stiff at one end and loose at the other. Lean all levers the other way to swap the ends.
+- for: limit example
+- where: research/travel/lever_prior.md research/background/motion.md
+
+### real_elimination_proved
+- cite: Vermande, Cylindrical Algebraic Decomposition in Coq/Rocq, CPP 2026, https://doi.org/10.1145/3779031.3779100, and Kosaian, Tan, Platzer, A First Complete Algorithm for Real Quantifier Elimination in Isabelle/HOL, CPP 2023, https://doi.org/10.1145/3573105.3575672
+- says: Rocq: for every finite set of polynomials in n variables over a real closed field there is a cylindrical decomposition of the space into cells on which each polynomial keeps its sign. Finitely many sample points then decide whether some point makes all of them positive. Isabelle: an algorithm turns every first-order formula of real arithmetic into an equivalent one without quantifiers, in any number of variables.
+- read: abstracts, and the theorem statements in the Rocq code at https://github.com/math-comp/cad
+- gives: Checked foundations for every exact question about solids described by polynomials, with turns coded by rational or algebraic coordinates.
+- limits: Cost grows doubly exponentially with the number of variables for the decomposition. Neither is meant for large contact problems. Our Lean files have no counterpart.
+- use: Settle one small clearance question exactly, such as one turning bar and one stop, where sampling leaves doubt. Keep to two or three variables.
+- for: T E
+- where: research/background/motion.md research/background/verification.md
+
+### noperthedron_lean
+- cite: Reed, Renshaw and others, Noperthedron, Lean 4 proof, 2026, https://github.com/jcreedcmu/Noperthedron, and Murphy, noperts, Lean proofs and printable models, 2026, https://github.com/tom7/noperts
+- says: Lean checks the theorem of Steininger and Yurkevich: some convex polyhedron has no straight tunnel through which an equal copy passes. The proof splits pairs of orientations, reduced by symmetry, into boxes, 86,088 in one run. Exact integer arithmetic rules out a tunnel in each box or shows the box is not needed. The second repository proves that the snub cube, the snub dodecahedron, two Catalan solids and a solid with seven vertices have no such tunnel. Every convex polyhedron with at most six vertices has one.
+- read: both READMEs, not the proof files
+- gives: The best checked example of a claim about every rotation of a real solid, closed by finitely many boxes in exact arithmetic.
+- limits: Straight passage without turning on the way. Exact shapes, so no allowance for print error is stated. The READMEs say the proofs are complete, and we did not rebuild them.
+- use: Prove that a leaning bar cannot pass a stop the same way: split angles and offsets into boxes, give each box one separating inequality, and let Lean check the list.
+- for: T limit example
+- where: research/background/rotations.md research/background/verification.md
 
 ## Distances from readings
 
@@ -4420,6 +4850,16 @@ Search the web before proving something, then record here what was found. `says`
 - for: B O cost
 - where: research/puzzles/overlays.md
 
+### one_sided_memory
+- cite: Lindeman, Jalowiec, Keim, Generalizing multiple memories from a single drive: the hysteron latch, Science Advances 11, eadr5933 (2025), https://arxiv.org/abs/2306.07177
+- says: Parts with return memory that are always pushed from zero and let back to zero remember only the largest push. Two parts that hinder each other, with thresholds that satisfy the listed inequalities (Eq. 2 and supplement), can also keep a later and smaller push. In simulation such pairs appear to cause most of the effect in groups of up to nine parts, and many different pairs together hold a falling list of pushes.
+- read: main text and part of the supplement
+- gives: A two-part memory that tells the latest push from the deepest one when the knob can only be pushed.
+- limits: Simulated, not built. Several pushes are shown to be kept only when each is smaller than the one before.
+- use: A push-only dial with two hidden hindering snaps. The solver finds the last setting by pushing slowly and feeling where the response changes.
+- for: O limit example
+- where: research/background/hidden_state.md research/background/physics.md
+
 ## Readings of surfaces by hidden bodies
 
 ### transverse_maps
@@ -4813,6 +5253,26 @@ Search the web before proving something, then record here what was found. `says`
 - use: Print one cam strip or move card with the endless pattern cut at the longest size. Every smaller kit uses its beginning. The digit rule makes a short solution sheet for all sizes.
 - for: word example
 - where: research/background/algebra.md
+
+### rubik_lean
+- cite: vihdzp, rubik-lean4, Lean 4 proof, 2024 to 2025, https://github.com/vihdzp/rubik-lean4
+- says: A sticker arrangement of the 3 by 3 by 3 cube, built from real pieces, can be solved by face turns iff three totals vanish: the flips of the edges, the twists of the corners, and the combined parity of edge and corner permutations. So exactly 43,252,003,274,489,856,000 arrangements can be reached from the solved one. Lean states both as theorems.
+- read: README with the main theorem names, not the proof files
+- gives: A checked example of the full pattern for a twisty puzzle: totals that no turn changes, and a proof that nothing else stands in the way. Main name: `PRubik.isSolvable_iff_isValid`.
+- limits: Fixed centres without orientation. No shortest counts and no other sizes.
+- use: Follow the same two halves for our turning puzzles: name each total that turns preserve, then show that turns reach everything those totals allow. The result tells which reassemblies can be solved.
+- for: M example
+- where: research/background/rotations.md
+
+### load_without_tipping
+- cite: Bárány, On the power of linear dependencies, survey, https://users.renyi.hu/~barany/cikkek/steinitz.pdf; Ambrus, Heck, A note on the Steinitz Lemma, Mathematika 72, 2026, https://arxiv.org/abs/2505.09465
+- says: Take any finite list of vectors in d dimensions, each of length at most 1, with sum zero. They can be put in an order in which every partial sum has length at most d. This holds for every norm. In the ordinary plane the best constant is √5/2, about 1.12. In ordinary d-dimensional space some lists need at least half the square root of d + 3. Growth like the square root of d is conjectured.
+- read: proof, secondary for the plane constant
+- gives: A safe order exists however many pieces there are. In a given dimension the limit depends on the largest piece only.
+- limits: The full load must balance. Both papers cite the plane value: the survey credits Bergström, the newer paper credits Banaszczyk and gives Bergström only (1 + √5)/2.
+- use: Put weights at fixed places on a plate centred on a round post. A safe loading order exists if the post radius is at least 1.12 times the largest weight times distance, divided by the plate's own weight.
+- for: bound T
+- where: research/background/physics.md research/background/planning.md
 
 ## Taking parts apart, and how they fit
 
@@ -5386,6 +5846,76 @@ Search the web before proving something, then record here what was found. `says`
 - for: example
 - where: research/background/precedents.md
 
+### joint_opening_cone
+- cite: Bell, An Initial Attempt at a Mathematical Treatment of Translational Coordinate-Motion Puzzles, Bridges 2024, https://archive.bridgesmathart.org/2024/bridges2024-187.pdf
+- says: Give each part a fixed direction and speed. Parts that open with at least three different velocities move in coordinate motion. If joint openings can be added, all of them form a cone, and its number of independent parameters D counts the ways to start. The Platonic solids, cut as in the paper, have D=1 except the octahedron, which has D=3. The Maze Pennyhedron has four parts and D=2. A pin in a maze on its faces turns opening into a walk in a plane.
+- read: full
+- gives: A built solid whose joint opening has two free parameters, with a hidden maze choosing the route through them.
+- limits: Translations only, no numbered theorems. That openings add up must be checked for each puzzle and fails for one shown. First order uniqueness is in the related entry `all_parts_at_once`.
+- use: Put a small planar map from our library into the opening plane of a four-part solid. The parts show the opening, and the hidden pin decides the route.
+- for: M D example
+- where: research/background/motion.md research/puzzles/false_twin.md
+
+### fewest_pieces_no_slide
+- cite: Amano, Nakano, Yamazaki, Anti-Slide, Journal of Information Processing 23(3), 2015, 252-257, https://www.jstage.jst.go.jp/article/ipsjjip/23/3/23_252/_pdf
+- says: Pieces of 2 by 2 by 1 cells lie on the grid in a box so that no single piece can slide along an axis, without friction. The fewest are 12 in a 4 by 4 by 4 box, 24 in 5 by 5 by 5 and 12 in 6 by 6 by 2. As cubic boxes grow, the least filling is at most 2/3 (Theorem 2) and at least 0.288 (Theorem 4). Large boxes cannot have an empty inner block of 5 by 5 by 2 (Lemma 3).
+- read: full
+- gives: A goal that hands can test: shake the box and nothing moves. A box one quarter empty can still hold every piece.
+- limits: Small cases and lower bounds rest on integer programs. Each piece is tested alone, so groups might still slide together. Pieces off the grid and real gaps are not treated.
+- use: Give twelve equal slabs and a clear 4 by 4 by 4 box. The win is silence when shaken. Check joint slides of groups before printing.
+- for: bound example T
+- where: research/background/packing.md
+
+### ribs_of_120_cell
+- cite: Schleimer, Segerman, Puzzling the 120-cell, long version of Notices Amer. Math. Soc. 62(11), 2015, 1309-1316, https://arxiv.org/abs/1310.3549
+- says: Curved ribs are cut from a projection of the 120-cell, a four-dimensional body, and joined into burrs. Any such puzzle uses at most six inner ribs, at most six outer ribs and at most ten of both (Theorem 7.3). Listed examples reach the bounds. The proof counts the equal cells in each layer, since cells of different layers are not congruent.
+- read: theorems, construction and catalogue
+- gives: One set of a few rib shapes builds many different burrs, and a counting bound limits the search for more.
+- limits: No theorem says which sets can be put together. One plastic puzzle seems to need slight bending, and the authors could not solve a similar one in metal.
+- use: Offer one box of ribs with several goal pictures. Sizes by layer act as a built-in key for where a rib belongs. Test fit in the printing material.
+- for: limit example T
+- where: research/puzzles/cage_tolerance.md
+
+### six_piece_burr_counts
+- cite: Cutler, A Computer Analysis of All 6-Piece Burrs, 1994, https://billcutlerpuzzles.com/docs/CA6PB/index.html
+- says: A computer count of all six-piece burrs cut from standard sticks. There are 837 pieces and 35,657,131,235 assemblies up to symmetry, of which about 5.95 billion come at least partly apart. The level is the number of moves until the first part comes off. It is at most 12, and at most 10 if the assembly is the only solution for its pieces. With the 59 pieces that simple notches can make, these limits are 10 and 5, and 139 burrs have level 5 and one solution.
+- read: main tables and parts of the text
+- gives: A finished count for the best known interlocking form, with a ceiling on its level.
+- limits: A computer result, not a proof. Only straight moves of cube-built sticks count. Full disassembly was checked only for high levels and samples.
+- use: Spend design time on other frames or on burrs with a goal beyond taking apart. Use the level limits as a yardstick for Interlocks.
+- for: limit example
+- where: research/background/precedents.md
+
+### cell_decomposition_rocq
+- cite: Bertot, Portet, Formally Verifying a Vertical Cell Decomposition Algorithm, ITP 2025, https://doi.org/10.4230/LIPIcs.ITP.2025.24
+- says: A point moves in a box among straight segments. None is vertical, and they meet only at their ends. Rocq checks a program that cuts the free space into triangles and trapezoids with openings on the sides. No segment meets the inside of a cell or an opening, and each cell contains its chosen centre. Positions in special alignment are handled. The result holds over every ordered field of the needed kind, so exact fractions suffice.
+- read: full, apart from the details of the longer lemmas
+- gives: A checked safe map of rooms and openings for a flat motion, from exact coordinates.
+- limits: Not proved: that the cells cover all free space, or that neighbours with a safe passage share an opening. So a missing route proves nothing. A point only, with no turning. We found no formal proof for the swept area of a turning part.
+- use: Shrink a sliding pin to a point and widen the walls to outlines with straight sides, none vertical. The map then certifies each route that the solution uses. Closed routes need a separate argument.
+- for: M T
+- where: research/background/motion.md research/background/planning.md
+
+### woven_stick_frames
+- cite: Millar, Schulze, Theran, On weavings, grillages, tensegrities, and frameworks, preprint, 2026, https://arxiv.org/abs/2606.02397
+- says: Straight sticks cross in a plane with a fixed over and under pattern. It is flat if no small lifting keeps the pattern, other than moving the whole plane. Theorem 4.6: this holds exactly when no lifting exists with the sticks joined at the crossings, and some balanced set of contact forces presses at every crossing. Theorem 4.8 turns this into stiffness of a matching cable and strut frame. A flat weave of n sticks needs at least 2n - 2 crossings. Theorem 4.9: flatness survives small changes.
+- read: theorems
+- gives: A linear test for whether bare sticks lock each other flat. At exactly 2n - 2 crossings no single crossing can be spared, by the count.
+- limits: A preprint. Ideal straight lines and small liftings. Sliding along the sticks is not treated.
+- use: Start from a crossing pattern that is flat when joined and has 2n - 2 crossings. If its one force balance is nonzero at every crossing, its signs give the over and under pattern. The frame locks flat only when the last crossing is right.
+- for: example bound T
+- where: research/puzzles/weave_puzzle.md research/bars/weave_board.md
+
+### brick_overhang
+- cite: Paterson, Zwick, Overhang, American Mathematical Monthly 116, 2009, https://arxiv.org/abs/0710.2357; Paterson, Peres, Thorup, Winkler, Zwick, Maximum Overhang, American Mathematical Monthly 116, 2009, https://arxiv.org/abs/0707.0093
+- says: Equal bricks of length 1 lie flat in side view, without friction. A balanced stack of n bricks reaches at most 6 times the cube root of n past the edge (second paper, Theorem 2.3). Some stack reaches at least the cube root of 3n/16, less 1/4 (first paper, Theorem 4.4). If a single column carries the top brick, the reach is below ln n + 1, even with counterweights (Corollary 3.7). Whether a given stack balances is a linear system of size proportional to n (Theorem 2.2).
+- read: theorems
+- gives: The right growth of the reach, and a fast exact balance test. Best reach found by numerical search for 3, 4, 5 and 10 bricks: 1, 1.168, 1.305 and 1.787. A stack of 111 bricks reaches 3.
+- limits: Side view only. Balanced does not mean steady against a push. The laying order is a separate matter, and the best shapes need small changes to be laid one by one.
+- use: Run the linear test after each placement in a block building puzzle. To force two bricks onto one level, ask for a reach above half of 1 + 1/2 + ... + 1/n, the best with one brick per level. Three bricks reaching 1 is the smallest case.
+- for: bound cost
+- where: research/background/physics.md research/puzzles/puzzle_ranking.md
+
 ## Difficulty and generating puzzles
 
 ### sokoban_decomposition
@@ -5922,6 +6452,16 @@ Search the web before proving something, then record here what was found. `says`
 - use: Generate a groove plate whose solved route draws a picture, so the player recognizes success at a glance. Use the same doubling to lead a groove past every cell of any connected region.
 - for: example
 - where: research/background/synthesis.md
+
+### puzzle_class_list
+- cite: Dalgety, Hordern, Classification of Mechanical Puzzles and Physical Objects Related to Puzzles, 1999, https://www.woodpuzzles.com/puzzles_class_dalgety.html
+- says: Fourteen main classes: dexterity, route finding, tangles, opening, interlocking, jigsaw, loose assembly, pattern, folding and hinged, sequential movement, jugs and vessels, other (such as balance and measuring), ambiguous pictures and puzzling objects, and printed matter that is no puzzle. Most classes have finer groups. A puzzle is placed by the problem its designer meant the solver to meet.
+- read: class definitions and group names, in a copy on another site
+- gives: A map to check our families against. A word search found no family here for jugs and vessels or for folding springy wire.
+- limits: A way to sort objects, not a theory of what a puzzle does. No group is named for boxes solved with tools found inside.
+- use: Before a design round, pick one class we lack and ask which theorem it could show.
+- for: example
+- where: research/background/manifestations.md
 
 ## Puzzles on sale or on screen that are close to ours
 
