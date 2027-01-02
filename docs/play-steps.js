@@ -126,8 +126,8 @@
         "Stack the discs on the spindle, most notches at the bottom and one on top. "+
           (result.layout.branched?"From its wide round hole, each slot runs clockwise.":"From the center, the first bend goes clockwise."),
         (result.recipe.fastener?"Screw on the cap. ":"")+"Line up the "+(result.layout.branched?"round holes":"closed ends of the slots")+". Put the pin through them from above, wide end up.",
-        "Turn one disc at a time by its tab. Slide the pin toward or away from the center wherever the slots let it move.",
-        "Keep the pin upright and the stack together. Slide the pin past every rim to win. Never lift it."
+        "Turn one disc at a time by its "+(result.layout.branched?"two-horned gate":"tab")+". Slide the pin toward or away from the center wherever the slots let it move.",
+        "Keep the pin upright and the stack together. "+(result.layout.branched?"Bring all the gates together and slide the pin out between the horns to win.":"Slide the pin past every rim to win. Never lift it.")
       ];
       case "relay": return [
         result.recipe.engraving?"Hold the frame flat side down. Match its cuts to the reset map. Stand the ring upright with its tips at the dot.":

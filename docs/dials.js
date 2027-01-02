@@ -542,79 +542,65 @@
   // branches, and the pin can cross a ring only where every disc lets it.
   // Two such trees always share an escape, which the search then lengthens.
   const ring=24, wrap=t=>((t%ring)+ring)%ring;
+  // Slots meet on a regular web: every ring, every 30 degrees. Each place on
+  // the web is used, so a disc reads as a round maze with no empty patches.
+  const cell=2, arcSpan=8;
   // Long parallel arcs leave thin flexible walls between them.
-  const wallRun=5, arcSpan=6;
-  function tree(pick,levels,trunk,fill) {
-    const owner=G.range(levels).map(()=>Array(ring).fill(-1)), arcs=[], spokes=[];
-    let cells=0;
-    const taken=(l,t)=>owner[l]?.[wrap(t)]>=0;
+  const wallRun=3, unused=2;
+  function tree(pick,levels) {
+    const arcs=[{level:0,from:0,to:0}], spokes=[], used=new Set([0]), edges=new Set();
+    const at=(l,t)=>l*ring+wrap(t);
     function sturdy(l,t) {
       return [l-1,l+1].every(k=>{
-        if (!owner[k]) return true;
-        const both=u=>(u===t || taken(l,u)) && taken(k,u);
+        if (k<0 || k>=levels) return true;
+        const both=u=>(u===t || edges.has(at(l,u))) && edges.has(at(k,u));
         if (!both(t)) return true;
-        let a=t,b=t;
-        while (b-a<ring && both(a-1)) a--;
-        while (b-a<ring && both(b+1)) b++;
-        return b-a<wallRun;
+        let n=1;
+        for (const d of [-cell,cell]) for (let u=t+d;n<wallRun && both(u);u+=d) n++;
+        return n<wallRun;
       });
     }
-    function open(level,tick,depth) {
-      owner[level][wrap(tick)]=arcs.length;
-      cells++;
-      return arcs.push({level,from:tick,to:tick,depth})-1;
+    // Headings are 0 outward, 1 clockwise, 2 inward, 3 back.
+    function grow({level,tick,id},h) {
+      const a=arcs[id];
+      if (h%2) {
+        const t=tick+(h===1?cell:-cell), from=Math.min(t,tick);
+        // The pin starts at the closed end that runs clockwise only.
+        if ((!id && h===3) || used.has(at(level,t)) || a.to-a.from>=arcSpan || !sturdy(level,from)) return null;
+        edges.add(at(level,from));
+        used.add(at(level,t));
+        if (h===1) a.to=t; else a.from=t;
+        return {level,tick:t,id};
+      }
+      const l=level+1-h;
+      if (l<0 || l>=levels || used.has(at(l,tick)) || (!id && !tick)) return null;
+      const next=arcs.push({level:l,from:tick,to:tick})-1;
+      used.add(at(l,tick));
+      spokes.push({level:Math.min(l,level),tick,inner:h?next:id,outer:h?id:next});
+      return {level:l,tick,id:next};
     }
-    function extend(id,d) {
-      const a=arcs[id], t=(d>0?a.to:a.from)+d;
-      // The pin starts at the closed end that runs clockwise only.
-      if ((!id && d<0) || a.to-a.from>=arcSpan || taken(a.level,t) ||
-          taken(a.level,t+d) || !sturdy(a.level,t)) return false;
-      owner[a.level][wrap(t)]=id;
-      if (d>0) a.to=t; else a.from=t;
-      cells++;
-      return true;
+    const live=[grow({level:0,tick:0,id:0},1)];
+    // Mostly go on from the newest place. That gives long winding corridors.
+    while (live.length) {
+      const i=pick(10)<8?live.length-1:pick(live.length), ways=[0,1,2,3];
+      let next=null;
+      while (ways.length && !next) next=grow(live[i],ways.splice(pick(ways.length),1)[0]);
+      if (next) live.push(next); else live.splice(i,1);
     }
-    function branch(id,d,tick) {
-      const a=arcs[id], l=a.level+d;
-      if ((!id && !tick) || l<0 || l>=levels || [-1,0,1].some(k=>taken(l,tick+k)) ||
-          !sturdy(l,tick)) return -1;
-      const next=open(l,tick,a.depth+1);
-      spokes.push({level:Math.min(l,a.level),tick,inner:d>0?id:next,outer:d>0?next:id});
-      return next;
-    }
-    open(0,0,0);
-    for (let n=2+pick(3);n;n--) extend(0,1);
-    // Wander in and out first. This gives the two discs different detours.
-    let at=0, way=1;
-    for (let misses=0;arcs.length<trunk && misses<40;) {
-      const d=at && pick(2)?-1:1;
-      if (at) for (let n=1+pick(4);n;n--) extend(at,d);
-      if (pick(10)<3) way=-way;
-      const tick=d>0?arcs[at].to:arcs[at].from;
-      let next=branch(at,way,tick);
-      if (next<0) { way=-way; next=branch(at,way,tick); }
-      if (next<0) misses++; else { at=next; misses=0; }
-    }
-    const exits=G.range(arcs.length).filter(i=>arcs[i].level===levels-1)
-      .sort((a,b)=>arcs[b].depth-arcs[a].depth);
-    if (!exits.length) return null;
-    const last=arcs[exits[0]], tick=pick(2)?last.from:last.to;
+    if (used.size<levels*ring/cell-unused) return null;
     // Leave the rim clear for the seam and the index notches.
-    if (wrap(tick)<2 || wrap(tick)>21) return null;
-    spokes.push({level:levels-1,tick,inner:exits[0],outer:-1});
-    for (let misses=0;misses<300 && cells<fill;) {
-      const id=pick(arcs.length), a=arcs[id];
-      const grew=pick(2)?extend(id,pick(2)?1:-1):
-        branch(id,pick(2)?1:-1,a.from+pick(a.to-a.from+1))>=0;
-      misses=grew?0:misses+1;
-    }
+    const exits=arcs.flatMap(({level,from,to},id)=>level<levels-1?[]:
+      G.range((to-from)/cell+1).map(k=>[id,from+k*cell]).filter(([,t])=>wrap(t)>=4 && wrap(t)<=20));
+    if (!exits.length) return null;
+    const [inner,tick]=exits[pick(exits.length)];
+    spokes.push({level:levels-1,tick,inner,outer:-1});
     // Each spoke's tick is stored on the unwrapped scale of both its arcs,
     // because a new arc takes the tick of the arc it grew from.
-    return {levels:[0,levels],arcs:arcs.map(({level,from,to})=>({level,from,to})),spokes};
+    return {levels:[0,levels],arcs,spokes};
   }
   // Cut every narrow wall between neighbouring rings. Whatever then falls off
   // the main body hangs on those walls alone, so it must be a small piece.
-  const flap=.05;
+  const flap=.1;
   function sound({levels,arcs,spokes}) {
     const H=levels[1], at=(l,t)=>l*ring+wrap(t), slot=new Set(), taken=new Set(), radial=new Set();
     for (const {level,from,to} of arcs) for (let t=from;t<=to;t++) {
@@ -652,30 +638,49 @@
   }
   // One crossing changes the level of every disc together. Two stations are
   // the same when each disc holds the pin in the same arc.
+  // A station is packed into one number, because the search compares many.
   function explore(tracks) {
-    const doors=tracks.map(links), home=tracks.map(()=>0);
-    const seen=new Map([[home.join(),{at:home,depth:0}]]), queue=[seen.get(home.join())];
-    let goal;
-    for (const node of queue) {
-      const ways=new Set();
-      for (const d of [1,-1]) for (const to of product(node.at.map((a,i)=>[...new Set(doors[i][a][d].map(x=>x.to))]))) {
-        const out=to.filter(x=>x<0).length;
-        if (out && out<to.length) continue;
-        const key=to.join();
-        ways.add(key);
-        if (out) { goal??={at:to,depth:node.depth+1,prev:node}; continue; }
-        if (seen.has(key)) continue;
-        const next={at:to,depth:node.depth+1,prev:node};
-        seen.set(key,next);
-        queue.push(next);
+    const size=tracks.map(t=>t.arcs.length), total=size.reduce((a,b)=>a*b,1);
+    // Every way from an arc, as its share of the packed number. -1 leaves.
+    let unit=1;
+    const discs=tracks.map((track,i)=>{
+      const u=unit, ways=links(track).map(d=>[1,-1].map(k=>
+        [...new Set(d[k].map(x=>x.to))].map(to=>to<0?-1:to*u)));
+      unit*=size[i];
+      return {u,n:size[i],ways};
+    });
+    const depth=new Int32Array(total).fill(-1), prev=new Int32Array(total), count=new Int32Array(total);
+    const queue=[0];
+    let goal=-1;
+    depth[0]=0;
+    for (const at of queue) {
+      let ways=0;
+      for (const k of [0,1]) {
+        let next=[0], out=true;
+        for (const {u,n,ways:all} of discs) {
+          const to=all[Math.floor(at/u)%n][k], more=[];
+          out&&=to.includes(-1);
+          for (const a of next) for (const b of to) if (b>=0) more.push(a+b);
+          next=more;
+        }
+        ways+=next.length;
+        if (out) { ways++; if (goal<0) goal=at; }
+        for (const b of next) if (depth[b]<0) {
+          depth[b]=depth[at]+1;
+          prev[b]=at;
+          queue.push(b);
+        }
       }
-      node.ways=ways.size;
+      count[at]=ways;
     }
-    if (!goal) return null;
+    if (goal<0) return null;
     let choices=0;
-    for (let p=goal.prev;p;p=p.prev) if (p.ways-(p.prev?1:0)>=2) choices++;
-    return {crossings:goal.depth,choices,stations:seen.size,
-      ends:queue.filter(n=>n.ways===1 && n.prev).length};
+    for (let p=goal;;p=prev[p]) {
+      if (count[p]-(p?1:0)>=2) choices++;
+      if (!p) break;
+    }
+    return {crossings:depth[goal]+1,choices,stations:queue.length,
+      ends:queue.filter(p=>p && count[p]===1).length};
   }
   // Exact lexicographic shortest path. Costs are crossings, disc turns and
   // ticks turned, in the given order. A node also records each heading.
@@ -734,7 +739,7 @@
   // the route and dead ends beside it. The same seed repeats the same search.
   const decisions=crossings=>Math.floor(crossings*.4);
   // Crossings and disc turns that each difficulty level asks for.
-  const lengths=[[10,14],[20,25],[24,30],[36,46]], efforts=[[0,24],[26,40],[42,57],[59,200]];
+  const lengths=[[11,15],[20,25],[26,33],[34,46]], efforts=[[0,18],[20,32],[34,46],[48,200]];
   function compose({discs,levels,minimum,maximum},level,seed) {
     if (minimum>maximum) throw Error("Minimum crossings must be no greater than maximum crossings.");
     const pick=random(seed+level*1000003), middle=(minimum+maximum)/2;
@@ -742,22 +747,29 @@
     const preset=minimum===lengths[level][0] && maximum===lengths[level][1];
     const draw=()=>{
       for (;;) {
-        const t=tree(pick,levels,2*levels+Math.min(8,2+2*level),Math.round(.46*levels*ring));
+        const t=tree(pick,levels);
         if (t && sound(t)) return t;
       }
     };
-    const rate=r=>!r?-Infinity:
+    // Gates that stood in line from the start would look like a finished puzzle.
+    const exit=t=>wrap(t.spokes.find(s=>s.outer<0).tick);
+    const spread=tracks=>tracks.every((a,i)=>tracks.slice(i+1).every(b=>Math.abs(exit(a)-exit(b))>=4));
+    const rate=(tracks,r=explore(tracks))=>!r?-Infinity:-(spread(tracks)?0:99)
       -4*Math.max(0,minimum-r.crossings,r.crossings-maximum)-.1*Math.abs(r.crossings-middle)
       +2*Math.min(r.choices,decisions(r.crossings))+.3*Math.min(r.ends,2*discs*levels);
-    for (let round=0;round<12;round++) {
-      let tracks=G.range(discs).map(draw), found=explore(tracks), score=rate(found);
-      for (let i=0;i<400;i++) {
-        const trial=tracks.slice();
-        trial[i%discs]=draw();
-        const r=explore(trial), s=rate(r);
-        if (s>=score) { tracks=trial; found=r; score=s; }
+    for (let round=0;round<20;round++) {
+      // A shelf of discs is quick to fill. Swap one disc of the stack at a time.
+      const shelf=G.range(48).map(draw);
+      let chosen=G.range(discs), score=-Infinity;
+      for (let i=0;i<2*discs;i++) for (let j=0;j<shelf.length;j++) {
+        if (chosen.includes(j)) continue;
+        const trial=chosen.slice();
+        trial[i%discs]=j;
+        const s=rate(trial.map(i=>shelf[i]));
+        if (s>score) { chosen=trial; score=s; }
       }
-      if (found && found.crossings>=minimum && found.crossings<=maximum &&
+      const tracks=chosen.map(i=>shelf[i]), found=explore(tracks);
+      if (found && spread(tracks) && found.crossings>=minimum && found.crossings<=maximum &&
           found.choices>=decisions(found.crossings)) {
         const turns=escape(tracks,[1,0,2]).turns;
         if (!preset || turns>=efforts[level][0] && turns<=efforts[level][1]) return {tracks,...found,turns};
@@ -768,8 +780,28 @@
 
   // Trace the slot with its wall on the right, from one side of the exit to
   // the other. Headings are 0 outward, 1 clockwise, 2 inward, 3 back.
-  const startHole=.9;
-  function branchedDisc({levels,arcs,spokes},index,D,pitch,w,bore,thickness,grip) {
+  const startHole=.9, ease=.8;
+  // Half of the gate at the exit, from the slot out to the rim. Two horns
+  // stand out from the disc. They show the way out and turn the disc.
+  function gateSide(D,w) {
+    const tip=2.8, flare=1.4, root=2, X=w+flare+2*tip, y=D+gripRise-tip;
+    const cy=Math.sqrt((D+root)**2-(X+root)**2), foot=Math.atan2(X+root,cy), out=[[w,D]];
+    for (let k=0;k<=16;k++) {
+      const u=Math.PI*k/16;
+      out.push([w+flare+tip*(1-Math.cos(u)),y+tip*Math.sin(u)]);
+    }
+    for (let k=0;k<=8;k++) {
+      const u=Math.PI-(Math.PI/2-foot)*k/8;
+      out.push([X+root+root*Math.cos(u),cy-root*Math.sin(u)]);
+    }
+    return out;
+  }
+  // Slot walls stay within .02 mm of a true circle.
+  function bend(r,a,b) {
+    const n=Math.ceil(Math.abs(b-a)/(2*Math.acos(1-.02/r)));
+    return G.range(n+1).map(i=>point(a+(b-a)*i/n,r));
+  }
+  function branchedDisc({levels,arcs,spokes},index,D,pitch,w,bore,thickness) {
     const H=levels[1], cells=new Map(), key=(l,t)=>l+","+wrap(t);
     for (const {level,from,to} of arcs) for (let t=from;t<=to;t++) {
       const c=cells.get(key(level,t))??Array(4).fill(false);
@@ -781,11 +813,11 @@
       cells.get(key(level,tick))[0]=true;
       if (level+1<H) cells.get(key(level+1,tick))[2]=true;
     }
-    const exit=wrap(spokes.find(s=>s.outer<0).tick), lip=Math.asin(w/D);
-    const wall=[point(exit*tick,Math.sqrt(D*D-w*w),-w)];
+    const exit=wrap(spokes.find(s=>s.outer<0).tick), gate=gateSide(D,w);
+    const wall=gate.slice().reverse().map(([x,y])=>point(exit*tick,y,-x));
     let l=H-1, t=exit, h=2, cut, other;
     const around=(a,R,radius,from,to)=>{
-      const n=Math.max(1,Math.ceil(Math.abs(to-from)/(G.tau/40)-1e-9));
+      const n=Math.max(1,Math.ceil(Math.abs(to-from)/(G.tau/28)-1e-9));
       for (let k=0;k<=n;k++) {
         const u=from+(to-from)*k/n;
         wall.push(point(a,R+radius*Math.sin(u),radius*Math.cos(u)));
@@ -800,10 +832,16 @@
       const c=cells.get(key(l,t)), a=t*tick, R=start+l*pitch, theta=-h*G.tau/4;
       const turn=[1,0,3,2].find(k=>c[(h+k)%4]), g=(h+turn)%4;
       if (turn===1) {
-        // Two straight walls meet at an inner corner.
+        // Two straight walls meet at a corner. Round it for the pin.
         const arcwise=h%2?h:g, side=h%2?g:h;
         const rho=arcwise===1?R-w:R+w, x=side===0?w:-w;
-        wall.push(point(a,Math.sqrt(rho*rho-w*w),x));
+        const step=g=>[[0,1],[1,0],[0,-1],[-1,0]][g], y=Math.sqrt(rho*rho-w*w);
+        const end=(g,s)=>step(g)[0]?[x+s*ease*step(g)[0],Math.sqrt(rho*rho-(w+ease)**2)]:[x,y+s*ease*step(g)[1]];
+        const [p,q]=[end(h,-1),end(g,1)];
+        for (let k=0;k<=4;k++) {
+          const t=k/4, mix=i=>(1-t)**2*p[i]+2*t*(1-t)*[x,y][i]+t*t*q[i];
+          wall.push(point(a,mix(1),mix(0)));
+        }
       } else if (turn===0) {
         if (h%2) wall.push(point(a,h===1?R-w:R+w));
       } else if (turn===3) around(a,R,w,theta,theta+G.tau/4);
@@ -822,10 +860,10 @@
       if (h%2) {
         // The corner at the far end supplies its own point.
         const d=h===1?1:-1, rho=h===1?R-w:R+w;
-        const near=turn===1?Math.asin(w/rho):!l && !t?Math.asin(mouth(rho)[0]/rho):0;
-        const ahead=cells.get(key(l,t+d)), far=ahead[(h+1)%4]?Math.asin(w/rho):
+        const near=turn===1?Math.asin((w+ease)/rho):!l && !t?Math.asin(mouth(rho)[0]/rho):0;
+        const ahead=cells.get(key(l,t+d)), far=ahead[(h+1)%4]?Math.asin((w+ease)/rho):
           !l && !wrap(t+d)?Math.asin(mouth(rho)[0]/rho):0;
-        wall.push(...arc(rho,a+d*near,a+d*(tick-far)).slice(1,-1));
+        wall.push(...bend(rho,a+d*near,a+d*(tick-far)).slice(1,-1));
         t=wrap(t+d);
         if (!l && t===1 && d===1) other=wall.length;
       } else {
@@ -833,22 +871,12 @@
         if (l===H) break;
       }
     }
-    wall.push(point(exit*tick,Math.sqrt(D*D-w*w),w));
-    const rim=[], from=exit*tick+lip, half=tick/12;
-    let angle=from;
-    const tab=grip<from?grip+G.tau:grip;
-    const notches=G.range(index+1).reverse().map(i=>G.tau-i*tick/3);
-    for (const [at,notch] of [...notches.map(a=>[a,true]),[tab,false]].sort((a,b)=>a[0]-b[0])) {
-      if (!notch) {
-        // Stop midway so the tab and its fillets sit inside one stretch.
-        const stop=at+2*Math.asin(8/(D+1.2));
-        if (stop<G.tau+exit*tick-lip && !notches.some(a=>a>at && a<stop)) {
-          rim.push(...gripRim(D,angle,stop,at)); angle=stop;
-        } else throw Error("No clear rim position for this grip.");
-      } else {
-        rim.push(...arc(D,angle,at-half),point(at,D-.8));
-        angle=at+half;
-      }
+    wall.push(...gate.map(([x,y])=>point(exit*tick,y,x)));
+    const rim=[], [x,y]=gate.at(-1), lip=Math.atan2(x,y), half=tick/12;
+    let angle=exit*tick+lip;
+    for (const at of G.range(index+1).reverse().map(i=>G.tau-i*tick/3)) {
+      rim.push(...arc(D,angle,at-half),point(at,D-.8));
+      angle=at+half;
     }
     rim.push(...arc(D,angle,G.tau+exit*tick-lip));
     // The bore needs two cuts to the slot. Both end at the start arc.
@@ -859,32 +887,8 @@
       const q=s[(i+1)%s.length];
       return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-5;
     }));
-    // The first layer spreads on the bed. Keep that lip off the spindle.
-    return G.bevel(G.extrude(sectors,thickness),([x,y])=>Math.hypot(x,y)<bore+1e-3,sectors);
-  }
-  function branchedGrips(tracks,path,D) {
-    const n=tracks.length, ideal=ring/n, chosen=[];
-    const width=2*Math.asin(8/(D+1.2))/tick, apart=(a,b)=>Math.abs(wrap(a-b+12)-12);
-    tracks.forEach(({spokes},i)=>{
-      const exit=wrap(spokes.find(s=>s.outer<0).tick);
-      let best=-Infinity, centre;
-      for (let k=2;k<=20;k++) {
-        const a=k+(i+.5)/n;
-        if (apart(a,exit)<2.2) continue;
-        const spacing=Math.min(ideal,...chosen.map(b=>apart(a,b)));
-        if (spacing<1.3) continue;
-        let overlaps=0;
-        for (let j=0;j<i;j++) for (const {heading} of path) {
-          const d=apart(a-heading[i],chosen[j]-heading[j]);
-          if (d<width) overlaps+=1-d/width;
-        }
-        const score=spacing/ideal-overlaps/path.length;
-        if (score>best+1e-9) { best=score; centre=a; }
-      }
-      if (centre===undefined) throw Error("No clear rim position for this grip.");
-      chosen.push(centre);
-    });
-    return chosen.map(t=>t*tick);
+    // The first layer spreads on the bed. Keep that lip off spindle and pin.
+    return G.bevel(G.extrude(sectors,thickness),undefined,sectors);
   }
   function branchedSteps(path,pitch,parts) {
     const moves=[];
@@ -897,7 +901,7 @@
       Object.assign(moves.at(-1),{count:moves.at(-1).count+1,level:b.level});
     }
     const startText="Line up the round starting holes of all the slots. Stand the pin in them.";
-    const winText="The pin has left every slot and cleared every rim. The stack stays on the spindle.";
+    const winText="The gates are in line and the pin has left between them. The stack stays on the spindle.";
     const walkthrough=[{caption:startText,parts}];
     for (const {changes,sign,heading,count,level} of moves)
       walkthrough.push({caption:(changes.length?"From above, turn "+changes.join(", ")+". ":"")+
@@ -909,27 +913,75 @@
     return {walkthrough,startText,winText,solution:"Look from above and keep the pin on one straight line from the spindle. CW means clockwise, CCW counterclockwise. One ring is "+pitch+" mm.\n\n"+
       moves.map(({changes,sign,count},i)=>(i+1)+". "+[...changes,(sign>0?"out ":"in ")+count].join(", ")).join("\n")};
   }
+  // Play one move at a time. A disc turns by one place of the web while the
+  // pin stays in its arc. The pin slides only where every slot lets it.
+  const practice={
+    names:n=>n===2?["Top disc","Bottom disc"]:["Top disc","Middle disc","Bottom disc"],
+    start:tracks=>({level:0,at:tracks.map(()=>0),heading:tracks.map(()=>0)}),
+    solved:state=>state.at[0]<0,
+    act(tracks,state,{disc,turn,slide}) {
+      const names=this.names(tracks.length), fail=why=>({state,why});
+      if (this.solved(state)) return fail("The pin is already free.");
+      if (!slide) {
+        const heading=state.heading.slice(), {from,to}=tracks[disc].arcs[state.at[disc]];
+        heading[disc]+=turn*cell;
+        if (heading[disc]<from || heading[disc]>to)
+          return fail("The pin stops the "+names[disc].toLowerCase()+". Its slot ends here on that side.");
+        return {state:{...state,heading}};
+      }
+      const ways=tracks.map((track,i)=>links(track)[state.at[i]][slide].find(x=>x.tick===state.heading[i]));
+      const shut=names.filter((_,i)=>!ways[i]);
+      if (shut.length) return fail("The pin cannot slide "+(slide>0?"out":"in")+" here. "+
+        (shut.length===1?"The "+shut[0].toLowerCase()+" blocks it.":"More than one disc blocks it."));
+      const at=ways.map(x=>x.to), out=at.filter(x=>x<0).length;
+      if (out && out<at.length) return fail("Not every gate is at the pin. Bring all the gates together first.");
+      return {state:{...state,level:state.level+slide,at}};
+    },
+    // The fewest moves of this kind from any position to the way out.
+    route(tracks,from) {
+      const name=s=>s.at.join()+":"+s.heading.join(), seen=new Set([name(from)]), queue=[{state:from}];
+      const moves=[{slide:1},{slide:-1},...tracks.flatMap((_,disc)=>[{disc,turn:1},{disc,turn:-1}])];
+      for (const node of queue) {
+        if (this.solved(node.state)) {
+          const path=[];
+          for (let p=node;p.prev;p=p.prev) path.push(p.move);
+          return path.reverse();
+        }
+        for (const move of moves) {
+          const {state,why}=this.act(tracks,node.state,move);
+          if (why || seen.has(name(state))) continue;
+          seen.add(name(state));
+          queue.push({state,move,prev:node});
+        }
+      }
+      return null;
+    },
+    frame(result,state,caption) {
+      const radius=start+state.level*result.recipe.params.pitch+(this.solved(state)?7+gripRise:0);
+      return {parts:pose(result.walkthrough[0].parts,state.heading,radius),caption,duration:this.solved(state)?800:420};
+    }
+  };
   engines.dials={
-    title:"Dials", subtitle:"Branching slots", legacy, solve:tracks=>escape(tracks).path, explore, escape, sound,
+    title:"Dials", subtitle:"Branching slots", legacy, practice, solve:tracks=>escape(tracks).path, explore, escape, sound,
     generationFields:[["discs","Disc count",2,3],["levels","Rings",5,6],
       ["minimum","Minimum crossings",8,60],["maximum","Maximum crossings",8,60]],
     printFields:[["pitch","Ring spacing (mm)",7,10,.2],
-      ["thickness","Disc thickness (mm)",2.4,4,.2],...legacy.printFields.slice(2)],
+      ["thickness","Disc thickness (mm)",2.4,4,.2],...legacy.printFields.slice(2,4),
+      ["play","Axle clearance per side (mm)",.2,.4,.05]],
     get fields() { return [...this.generationFields,...this.printFields]; },
     defaults(level,size) {
-      return {discs:level<2?2:3,levels:5,minimum:lengths[level][0],maximum:lengths[level][1],
-        pitch:[7,8,9.2][size],thickness:3,diameter:3.6,gap:.4,play:.2};
+      return {discs:level<2?2:3,levels:level<3?5:6,minimum:lengths[level][0],maximum:lengths[level][1],
+        pitch:[7,8,9.2][size],thickness:3,diameter:3.6,gap:.4,play:.3};
     },
     build(params,level,seed) {
       const {tracks,choices,ends,turns}=compose(params,level,seed);
       const {pitch,thickness,diameter,gap,play}=params;
       const {path,crossings}=escape(tracks);
       const H=tracks[0].levels[1], D=start+H*pitch-1, stack=thickness*tracks.length;
-      const grips=branchedGrips(tracks,path,D);
       const parts=tracks.map((track,i)=>{
-        const mesh=branchedDisc(track,i,D,pitch,diameter/2+gap,axle+play,thickness,grips[i]);
+        const mesh=branchedDisc(track,i,D,pitch,diameter/2+gap,axle+play,thickness);
         const {lo,hi}=G.bounds(mesh.v);
-        return G.part("Disc "+"ABC"[i],mesh,colors[i+1],
+        return G.part("Disc "+"ABC"[i],mesh,colors[[1,3,5][i]],
           [(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,foot+stack-(i+.5)*thickness]);
       });
       const height=foot+stack+2, pinLength=stack+1.6+cap;
@@ -939,9 +991,9 @@
       return {parts,layout:{tracks,branched:true},metric:[crossings,"crossings"],
         secondary:[choices,"choices on the way"],
         difficulty:{value:turns,unit:"turns",metric:"Shortest solution"},
-        rules:"Free the pin. Turn the discs by their tabs and slide the pin along the slots, in or out, until it leaves the rim. Every slot branches, and "+
+        rules:"Free the pin. Bring the two-horned gates of all the discs together and slide the pin out between them. Turn the discs by their gates and slide the pin along the slots, in or out. Every slot branches, and "+
           ends+" places are dead ends. Never lift the pin. A crossing moves the pin by one ring.",
-        print:"Print the discs flat and both pegs on their wide ends. Each slot runs clockwise from its round starting hole when the disc is the right way up. Put the disc with two edge notches on the spindle first and the disc with one notch on top. Line up the round holes and stand the pin in them, wide end up.",
+        print:"Print the discs flat and both pegs on their wide ends. Each slot runs clockwise from its round starting hole when the disc is the right way up. Put the disc with two edge notches on the spindle first and the disc with one notch on top. Line up the round holes and stand the pin in them, wide end up. Use strongly different colors for the discs. The slots of the lower disc then show through the upper one. Clear filament for the top disc makes an easier game.",
         path,...branchedSteps(path,pitch,parts)};
     }
   };

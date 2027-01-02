@@ -60,7 +60,7 @@
     const point=draw(canvas,parts,camera(Math.PI/2,.92),[38,98,W-76,H-142]);
     const [x,y,z]=pin.center;
     callout(ctx,"PIN",point([x,y,z+pin.size[2]/2]));
-    return goal?"Goal · Pin clear of every rim":"Start · Pin through all slots";
+    return goal?(r.layout.branched?"Goal · Gates together, pin free":"Goal · Pin clear of every rim"):"Start · Pin through all slots";
   }
 
   function relay(r,goal,canvas,ctx) {

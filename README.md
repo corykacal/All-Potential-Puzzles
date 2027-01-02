@@ -30,7 +30,7 @@ Each picture is rendered from the puzzle's own 3D parts. Click one to open it.
 <p align="center">
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#relay"><img width="256" src="art/puzzles/relay.png" alt="Relay. Free the ring."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#sliders"><img width="256" src="art/puzzles/sliders.png" alt="Sliders. Clear a lane."></a>
-<a href="https://corykacal.github.io/All-Potential-Puzzles/#dials"><img width="256" src="art/puzzles/dials.png" alt="Dials. Synchronized tracks."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#dials"><img width="256" src="art/puzzles/dials.png" alt="Dials. Branching slots."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#interlocks-10"><img width="256" src="art/puzzles/blocks.png" alt="Interlocks. Pack solid blocks."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#roll"><img width="256" src="art/puzzles/roll.png" alt="Roll. One up to six up."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#tilt"><img width="256" src="art/puzzles/tilt.png" alt="Tilt. Cover four flags."></a>

@@ -239,6 +239,16 @@ aside{grid-column:2;grid-row:1/3}
 #turnTargets button.suggested{outline-color:var(--gold)}
 #turnPanel{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:10px}
 #turnPanel button{flex:0 1 92px;padding:6px}
+#dialPanel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;gap:8px;margin-bottom:10px}
+#dialTurns{display:grid;gap:4px}
+#dialTurns div{display:grid;grid-template-columns:52px 104px 52px;gap:4px;align-items:center;text-align:center}
+#dialTurns span{border-bottom:5px solid;padding:3px 0;font-weight:700}
+#dialTurns button{min-height:40px;padding:2px;font-size:22px;line-height:1}
+#dialSlide{display:grid;gap:4px}
+#dialSlide button{min-height:40px;min-width:92px}
+#dialActions{display:grid;grid-template-columns:repeat(3,auto);gap:4px}
+#dialCount{grid-column:1/-1;font-weight:700;text-align:center}
+#dialPanel .suggested{background:var(--gold);border-color:#a86f00}
 #tiltOrigin{max-width:340px;margin:0 auto 10px}
 #tiltPanel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;gap:8px;margin-bottom:10px}
 #tiltPad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}

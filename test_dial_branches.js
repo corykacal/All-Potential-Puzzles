@@ -182,6 +182,67 @@ for (const seed of [3,42,999999]) {
   }
 }
 
+// The thinnest wall through the solid, measured straight across from each edge.
+function thinnest(shape) {
+  let least=Infinity;
+  for (const [a,b] of shape.segments) {
+    const m=[(a[0]+b[0])/2,(a[1]+b[1])/2], l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    let d=[(b[1]-a[1])/l,(a[0]-b[0])/l];
+    if (!solid([m[0]+d[0]*.01,m[1]+d[1]*.01],shape)) d=d.map(x=>-x);
+    for (const [p,q] of shape.segments) {
+      const e=[q[0]-p[0],q[1]-p[1]], det=d[1]*e[0]-d[0]*e[1];
+      if (Math.abs(det)<1e-9) continue;
+      const v=[p[0]-m[0],p[1]-m[1]], t=(v[1]*e[0]-v[0]*e[1])/det, u=(d[0]*v[1]-d[1]*v[0])/det;
+      if (t>1e-4 && u>=0 && u<=1) least=Math.min(least,t);
+    }
+  }
+  return least;
+}
+const thin=[[0,{}],[0,{diameter:3.8,gap:.5}],[1,{}],[2,{}]].map(([size,extra])=>{
+  const r=dials.build({...dials.defaults(1,size),...extra},1,42);
+  return Math.min(...r.parts.slice(0,2).map(p=>thinnest(walls(p))));
+});
+console.log("Thinnest walls",thin.map(x=>x.toFixed(2)).join(", "),"mm");
+assert.ok(thin.every(x=>x>1.2));
+
+// Every move in Try it stays inside the real walls, and a refused move would
+// not. The suggested route wins, and no gates stand in line at the start.
+const {practice}=dials;
+for (const [level,seed] of [[0,3],[1,42],[3,7]]) {
+  const r=generate("dials",level,1,seed), {tracks}=r.layout, n=tracks.length;
+  const home=r.walkthrough[0].parts, flat=home.slice(0,n).map(walls), pin=r.recipe.params.diameter/2;
+  const before=JSON.stringify(r.layout), actions=[{slide:1},{slide:-1},...tracks.flatMap((_,disc)=>[{disc,turn:1},{disc,turn:-1}])];
+  const free=(from,to)=>PuzzleGeometry.range(13).every(k=>{
+    const parts=PuzzleMotion.pose({recipe:r.recipe,walkthrough:[from,to]},1,k/12), [x,y]=parts.at(-1).center;
+    return flat.every((shape,i)=>{
+      const a=home[i].rotate-parts[i].rotate, c=Math.cos(a), t=Math.sin(a), p=[x*c-y*t,x*t+y*c];
+      return !solid(p,shape) && room(p,shape)>=pin;
+    });
+  });
+  const exits=tracks.map(t=>t.spokes.find(s=>s.outer<0).tick);
+  exits.forEach((a,i)=>exits.slice(i+1).forEach(b=>assert.ok(Math.abs(((a-b)%24+36)%24-12)>=4)));
+  let state=practice.start(tracks), refused=0;
+  const route=practice.route(tracks,state);
+  for (const move of route) {
+    assert.ok(!practice.solved(state));
+    const from=practice.frame(r,state,"");
+    for (const action of actions) {
+      const {state:next,why}=practice.act(tracks,state,action);
+      if (!why) { assert.ok(free(from,practice.frame(r,next,""))); continue; }
+      refused++;
+      assert.equal(next,state);
+      const wrong={...state,heading:state.heading.map((h,i)=>h+(i===action.disc?2*action.turn:0)),level:state.level+(action.slide||0)};
+      assert.ok(!free(from,practice.frame(r,wrong,"")),"Try it refuses a move that the parts allow.");
+    }
+    state=practice.act(tracks,state,move).state;
+  }
+  assert.ok(practice.solved(state) && refused>0);
+  assert.equal(JSON.stringify(r.layout),before);
+  const [end,goal]=[practice.frame(r,state,"").parts,r.walkthrough.at(-1).parts].map(p=>p.at(-1).center);
+  end.forEach((x,i)=>assert.ok(Math.abs(x-goal[i])<1e-9));
+  console.log("Try it, level",level,"takes",route.length,"moves.");
+}
+
 // A saved link to the first design still opens that design.
 const old=generate("dials",1,1,42,{},"name",undefined,true);
 assert.equal(old.recipe.version,1);

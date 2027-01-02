@@ -72,6 +72,7 @@
   <script defer src="tilt-play.js"></script>
   <script defer src="turn-play.js"></script>
   <script defer src="quilt-play.js"></script>
+  <script defer src="dial-play.js"></script>
   <script defer src="snake-play.js"></script>
   <script defer src="diagrams.js"></script>
   <script defer src="diagram-style.js"></script>
@@ -162,6 +163,17 @@
           <strong id="turnCount"></strong>
           <button id="turnUndo">Undo</button><button id="turnHint">Hint</button>
           <button id="turnRestart">Restart</button>
+        </div>
+        <div id="dialPanel" hidden>
+          <div id="dialTurns" role="group" aria-label="Turn a disc"></div>
+          <div id="dialSlide" role="group" aria-label="Slide the pin">
+            <button id="dialIn">Pin in</button><button id="dialOut">Pin out</button>
+          </div>
+          <div id="dialActions">
+            <strong id="dialCount"></strong>
+            <button id="dialUndo">Undo</button><button id="dialHint">Hint</button>
+            <button id="dialRestart">Restart</button>
+          </div>
         </div>
         <p id="instruction" aria-live="polite"></p>
         <dialog id="tiltPicker" aria-labelledby="tiltTitle" aria-describedby="tiltHelp">

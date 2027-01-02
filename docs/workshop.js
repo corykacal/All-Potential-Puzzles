@@ -8,6 +8,7 @@
   const tiltPlay=new TiltPlay(player);
   const turnPlay=new TurnPlay(player,viewer);
   const quiltPlay=new QuiltPlay(player);
+  const dialPlay=new DialPlay(player);
   const snakePlay=new SnakePlay(()=>{if (!["exploded","plate"].includes(view)) view="win";fields(read("printFields"));resetView();schedule(20);});
   // Kept for old recipes and shared links, but not offered in the list. Delete an id to bring it back.
   const retired=new Set(["ferry","breakwater","comb","toggles","blackout","loop","quilt"]);
@@ -59,7 +60,7 @@
     relay:"Free the split ring. Expert and seed 42 recreate Relay. For Switchback choose 3 rails, 4 sectors, 9 crossings and rank 1.",
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
-    dials:"Try 2–6 discs. A crossing is one radial interval shared by every disc.",
+    dials:"Slots branch and many branches are dead ends. Try 2 or 3 discs.",
     blocks:"Custom box accepts 2–12 pieces. The four-copy designs use identical shapes.",
     breakwater:"Keep a path open. Protected edges cannot be touched while open.",
     comb:"The seed changes the tile teeth. Each set has exactly two complete fits. Keep all nine tiles together."
@@ -293,6 +294,7 @@
     view=v;
     refresh(); resetView();
     if (view==="reassemble" && family==="dials") viewer.pitch=.27;
+    if (view==="try" && family==="dials") { viewer.yaw=0; viewer.pitch=1.25; }
     if (view==="label" || family==="blackout" && view==="win") viewer.top();
     render();
   }
@@ -398,7 +400,8 @@
     $("lightCheck").hidden=true;
     const playingTurns=turnPlay.render(result,view);
     const playingQuilt=quiltPlay.render(result,view);
-    if (tiltPlay.render(result,view) || playingTurns || playingQuilt) return;
+    const playingDials=dialPlay.render(result,view);
+    if (tiltPlay.render(result,view) || playingTurns || playingQuilt || playingDials) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
@@ -465,7 +468,7 @@
       family==="loop"?"New tracks need a new board. Reuse the six knobs at the same cell width and clearance.":
       family==="snake"?r.kitNote:
       family==="comb"?"Reuse the tray. A new pattern needs all nine matching tiles.":
-      family==="dials"?"New tracks need new discs. Keep the spindle and cap for the same stack.":
+      family==="dials"?(r.layout.branched?"Nobody has test-printed this design yet. ":"")+"New tracks need new discs. Keep the spindle and cap for the same stack.":
       family==="relay"?"New openings need a matching frame. Keep the ring at the same size.":
       "Match the parts to this design before reusing a kit.";
     return {hardware,challenge,shared};

@@ -153,8 +153,14 @@
     while (loop.length>=3) {
       const ear=least=>loop.findIndex((b,i)=>{
         const a=loop[(i+loop.length-1)%loop.length], c=loop[(i+1)%loop.length];
-        return orient(a,b,c)>least && !loop.some(p=>p!==a && p!==b && p!==c &&
-          orient(a,b,p)>=0 && orient(b,c,p)>=0 && orient(c,a,p)>=0);
+        if (orient(a,b,c)<=least) return false;
+        // Most points lie outside the box of a small ear.
+        const left=Math.min(a[0],b[0],c[0]), right=Math.max(a[0],b[0],c[0]);
+        const low=Math.min(a[1],b[1],c[1]), high=Math.max(a[1],b[1],c[1]);
+        for (const p of loop) if (p[0]>=left && p[0]<=right && p[1]>=low && p[1]<=high &&
+          p!==a && p!==b && p!==c &&
+          orient(a,b,p)>=0 && orient(b,c,p)>=0 && orient(c,a,p)>=0) return false;
+        return true;
       });
       // A sliver could collapse in the exported file, so cut it only if forced.
       let i=ear(1e9);
