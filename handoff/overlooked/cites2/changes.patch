@@ -1,5 +1,5 @@
 diff --git a/index/known.md b/index/known.md
-index b1bb65f..2a22fdd 100644
+index b1bb65f..a035f84 100644
 --- a/index/known.md
 +++ b/index/known.md
 @@ -6,15 +6,17 @@ Search the web before proving something, then record here what was found. `says`
@@ -234,7 +234,7 @@ index b1bb65f..2a22fdd 100644
 -- gives: A test for easy machines. If every contact blocks only a corner of two bars' positions, `corner_contacts` applies.
 +- says: Rules of the form "x is beyond c or y is beyond d" are kept by taking medians coordinate by coordinate. On a finite ordered range, every rule kept by medians is a conjunction of such pair rules (Theorem 2.1, after Jeavons, Cohen and Cooper, 1998). For real coordinates with straight edges, the pair rules kept by medians are exactly the conjunctions of "x is beyond c, or a slanted inequality in x and y holds, or y is beyond d" (Theorem 3.2).
 +- read: theorems. The 1998 paper is secondary.
-+- gives: A test for easy machines. If every contact blocks only a corner of two bars' positions, `corner_contacts` applies. The corner may be cut off by a slanted edge.
++- gives: A test for easy machines. If every contact blocks only a corner of two bars' positions, `corner_contacts` applies. By Theorem 3.2 medians also keep corners that are cut by a slanted edge, which `corner_contacts` does not state.
  - use: Keep at least one contact that is not a corner in a puzzle meant to be hard. Use corners alone where play has to stay easy.
  - for: M A limit
  - where: research/bars/relay_bars.md

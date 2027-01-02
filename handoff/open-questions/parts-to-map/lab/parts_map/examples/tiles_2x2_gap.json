@@ -1,0 +1,80 @@
+{
+ "name": "tiles_2x2_gap",
+ "unit": "um",
+ "note": "Sliding tiles in a closed tray, the goal is as far away as possible.",
+ "grid": {
+  "cell": 10000,
+  "gap": 400
+ },
+ "parts": [
+  {
+   "name": "Tray",
+   "fixed": true,
+   "boxes": [
+    [-9800,-9800,10200,29800,29800,19800],
+    [-9800,-9800,-9800,29800,29800,-200],
+    [20200,-9800,-9800,29800,29800,19800],
+    [-9800,-9800,-9800,-200,29800,19800],
+    [-9800,20200,-9800,29800,29800,19800],
+    [-9800,-9800,-9800,29800,-200,19800]
+   ]
+  },
+  {
+   "name": "1",
+   "boxes": [
+    [200,200,200,9800,9800,9800]
+   ]
+  },
+  {
+   "name": "2",
+   "boxes": [
+    [200,200,200,9800,9800,9800]
+   ]
+  },
+  {
+   "name": "3",
+   "boxes": [
+    [200,200,200,9800,9800,9800]
+   ]
+  }
+ ],
+ "start": {
+  "1": [0,10000,0],
+  "2": [10000,10000,0],
+  "3": [0,0,0]
+ },
+ "goal": {
+  "in": {
+   "1": [
+    [7500,-2500,-2500],
+    [12500,2500,2500]
+   ],
+   "2": [
+    [-2500,-2500,-2500],
+    [2500,2500,2500]
+   ],
+   "3": [
+    [7500,7500,-2500],
+    [12500,12500,2500]
+   ]
+  }
+ },
+ "expect": {
+  "mode": "slide",
+  "source": "by hand: three tiles go round, 12 places in one ring",
+  "solvable": true,
+  "placements": 12,
+  "single_cell_moves": 6,
+  "grid": {
+   "cell": 10000,
+   "placements": 12,
+   "single_group_links": 24,
+   "complete": true,
+   "falls_apart": false,
+   "theorem_applies": true,
+   "solvable": true,
+   "unit_steps": 6,
+   "moves": 6
+  }
+ }
+}

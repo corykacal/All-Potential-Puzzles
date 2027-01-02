@@ -1,0 +1,53 @@
+{
+ "name": "bolt_slot",
+ "unit": "um",
+ "note": "A T-bolt in a slot that is open at one end. It can only leave through that end.",
+ "grid": {
+  "cell": 10000,
+  "gap": 0
+ },
+ "parts": [
+  {
+   "name": "Block",
+   "fixed": true,
+   "boxes": [
+    [0,-20000,0,50000,30000,10000],
+    [0,10000,20000,50000,30000,40000],
+    [0,-20000,20000,50000,0,40000],
+    [0,-20000,0,10000,30000,40000],
+    [0,20000,0,50000,30000,40000],
+    [0,-20000,0,50000,-10000,40000]
+   ]
+  },
+  {
+   "name": "Bolt",
+   "boxes": [
+    [10000,0,10000,20000,10000,60000],
+    [10000,-10000,10000,20000,20000,20000]
+   ]
+  }
+ ],
+ "start": {
+  "Bolt": [0,0,0]
+ },
+ "goal": {
+  "out": [
+   "Bolt"
+  ]
+ },
+ "expect": {
+  "mode": "slide",
+  "source": "by hand: four places in the slot, then free",
+  "solvable": true,
+  "grid": {
+   "cell": 10000,
+   "placements": 4,
+   "single_group_links": 7,
+   "complete": true,
+   "falls_apart": true,
+   "theorem_applies": true,
+   "solvable": true,
+   "level": 1
+  }
+ }
+}

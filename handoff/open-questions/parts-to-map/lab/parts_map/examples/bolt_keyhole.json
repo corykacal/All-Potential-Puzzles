@@ -1,0 +1,54 @@
+{
+ "name": "bolt_keyhole",
+ "unit": "um",
+ "note": "A keyhole. The head fits through the wide end of the slot only.",
+ "grid": {
+  "cell": 10000,
+  "gap": 0
+ },
+ "parts": [
+  {
+   "name": "Block",
+   "fixed": true,
+   "boxes": [
+    [0,-20000,0,50000,30000,10000],
+    [40000,-20000,0,50000,30000,40000],
+    [0,-20000,0,10000,30000,40000],
+    [0,20000,0,50000,30000,40000],
+    [0,-20000,0,50000,-10000,40000],
+    [0,10000,20000,30000,30000,40000],
+    [0,-20000,20000,30000,0,40000]
+   ]
+  },
+  {
+   "name": "Bolt",
+   "boxes": [
+    [10000,0,10000,20000,10000,60000],
+    [10000,-10000,10000,20000,20000,20000]
+   ]
+  }
+ ],
+ "start": {
+  "Bolt": [0,0,0]
+ },
+ "goal": {
+  "out": [
+   "Bolt"
+  ]
+ },
+ "expect": {
+  "mode": "slide",
+  "source": "by hand",
+  "solvable": true,
+  "grid": {
+   "cell": 10000,
+   "placements": 5,
+   "single_group_links": 9,
+   "complete": true,
+   "falls_apart": true,
+   "theorem_applies": true,
+   "solvable": true,
+   "level": 2
+  }
+ }
+}

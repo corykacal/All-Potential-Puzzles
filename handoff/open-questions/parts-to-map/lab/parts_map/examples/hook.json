@@ -1,0 +1,71 @@
+{
+ "name": "hook",
+ "unit": "um",
+ "note": "Two hooked parts of GridMotion.lean (`hook`) in a closed tray. Neither can move alone.",
+ "grid": {
+  "cell": 10000,
+  "gap": 0
+ },
+ "parts": [
+  {
+   "name": "Tray",
+   "fixed": true,
+   "boxes": [
+    [-10000,-10000,10000,60000,50000,20000],
+    [-10000,-10000,-10000,60000,50000,0],
+    [-10000,40000,-10000,60000,50000,20000],
+    [-10000,-10000,-10000,60000,0,20000],
+    [50000,-10000,-10000,60000,50000,20000],
+    [-10000,-10000,-10000,0,50000,20000]
+   ]
+  },
+  {
+   "name": "Ring",
+   "boxes": [
+    [0,0,0,30000,10000,10000],
+    [0,0,0,10000,30000,10000],
+    [20000,0,0,30000,20000,10000],
+    [0,20000,0,20000,30000,10000]
+   ]
+  },
+  {
+   "name": "Peg",
+   "boxes": [
+    [10000,10000,0,20000,20000,10000]
+   ]
+  }
+ ],
+ "start": {
+  "Ring": [0,0,0],
+  "Peg": [0,0,0]
+ },
+ "goal": {
+  "in": {
+   "Ring": [
+    [17500,7500,-2500],
+    [22500,12500,2500]
+   ],
+   "Peg": [
+    [17500,7500,-2500],
+    [22500,12500,2500]
+   ]
+  }
+ },
+ "expect": {
+  "mode": "slide",
+  "source": "proofs/GridMotion.lean, hook_together: both parts always move together, so 3 by 2 places",
+  "solvable": true,
+  "placements": 6,
+  "grid": {
+   "cell": 10000,
+   "placements": 6,
+   "single_group_links": 14,
+   "complete": true,
+   "falls_apart": false,
+   "theorem_applies": true,
+   "solvable": true,
+   "unit_steps": 3,
+   "moves": 2
+  }
+ }
+}

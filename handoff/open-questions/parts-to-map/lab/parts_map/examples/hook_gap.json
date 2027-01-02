@@ -1,0 +1,71 @@
+{
+ "name": "hook_gap",
+ "unit": "um",
+ "note": "The same with a gap of 0.4 mm between neighbouring cells. The peg still cannot leave the ring.",
+ "grid": {
+  "cell": 10000,
+  "gap": 400
+ },
+ "parts": [
+  {
+   "name": "Tray",
+   "fixed": true,
+   "boxes": [
+    [-9800,-9800,10200,59800,49800,19800],
+    [-9800,-9800,-9800,59800,49800,-200],
+    [-9800,40200,-9800,59800,49800,19800],
+    [-9800,-9800,-9800,59800,-200,19800],
+    [50200,-9800,-9800,59800,49800,19800],
+    [-9800,-9800,-9800,-200,49800,19800]
+   ]
+  },
+  {
+   "name": "Ring",
+   "boxes": [
+    [200,200,200,29800,9800,9800],
+    [200,200,200,9800,29800,9800],
+    [20200,200,200,29800,19800,9800],
+    [200,20200,200,19800,29800,9800]
+   ]
+  },
+  {
+   "name": "Peg",
+   "boxes": [
+    [10200,10200,200,19800,19800,9800]
+   ]
+  }
+ ],
+ "start": {
+  "Ring": [0,0,0],
+  "Peg": [0,0,0]
+ },
+ "goal": {
+  "in": {
+   "Ring": [
+    [17500,7500,-2500],
+    [22500,12500,2500]
+   ],
+   "Peg": [
+    [17500,7500,-2500],
+    [22500,12500,2500]
+   ]
+  }
+ },
+ "expect": {
+  "mode": "slide",
+  "source": "proofs/GridMotion.lean, hook_together with printed_iff_whole",
+  "solvable": true,
+  "placements": 6,
+  "grid": {
+   "cell": 10000,
+   "placements": 6,
+   "single_group_links": 14,
+   "complete": true,
+   "falls_apart": false,
+   "theorem_applies": true,
+   "solvable": true,
+   "unit_steps": 3,
+   "moves": 2
+  }
+ }
+}

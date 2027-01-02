@@ -1,0 +1,54 @@
+{
+ "name": "bolt_slot_closed",
+ "unit": "um",
+ "note": "The same slot with both ends closed. The bolt has three places and never leaves.",
+ "grid": {
+  "cell": 10000,
+  "gap": 0
+ },
+ "parts": [
+  {
+   "name": "Block",
+   "fixed": true,
+   "boxes": [
+    [0,-20000,0,50000,30000,10000],
+    [0,10000,20000,50000,30000,40000],
+    [0,-20000,20000,50000,0,40000],
+    [40000,-20000,0,50000,30000,40000],
+    [0,-20000,0,10000,30000,40000],
+    [0,20000,0,50000,30000,40000],
+    [0,-20000,0,50000,-10000,40000]
+   ]
+  },
+  {
+   "name": "Bolt",
+   "boxes": [
+    [10000,0,10000,20000,10000,60000],
+    [10000,-10000,10000,20000,20000,20000]
+   ]
+  }
+ ],
+ "start": {
+  "Bolt": [0,0,0]
+ },
+ "goal": {
+  "out": [
+   "Bolt"
+  ]
+ },
+ "expect": {
+  "mode": "slide",
+  "source": "by hand",
+  "solvable": false,
+  "placements": 3,
+  "grid": {
+   "cell": 10000,
+   "placements": 3,
+   "single_group_links": 4,
+   "complete": true,
+   "falls_apart": false,
+   "theorem_applies": true,
+   "solvable": false
+  }
+ }
+}
