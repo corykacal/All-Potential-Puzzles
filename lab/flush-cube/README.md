@@ -56,7 +56,7 @@ The pictures show level 1, seed 1: 17 pushes, 52 positions, and only the yellow 
 
 ## Solid model
 
-A cube of 66.5 mm from ten parts in four shapes: an inner block, three covers, three plates and three pegs. The pegs go in last through the windows and keep the plates from falling out. A new puzzle needs three new plates.
+A cube of 66.5 mm from ten parts in four shapes: an inner block, three covers, three plates and three pegs. The pegs go in last through the windows. They are meant to keep the plates from falling out, which still needs its own test. A new puzzle needs three new plates.
 
 `node lab/engine/check.js lab/flush-cube 1 --level 1 --quick 1` says:
 
@@ -72,6 +72,6 @@ How the clicks feel, whether a plate jams when pushed at one end, how stiff the 
 
 ## Verdict so far
 
-Worth one prototype once the motion check is clean. The goal is clear at a glance and every block can be seen. Two things speak against it. Its positions are those of Oskar's Cube, so the body and the goal are new and the maze is not. And it has at most about a hundred positions, so it is a good maze in the hand and not a second Rubik's Cube. New plates give the variety, scrambling gives less.
+Worth one prototype once the motion check is clean. The goal is clear at a glance, and the windows show all of each maze except a strip of about 4 mm at the edge. Two things speak against it. Its positions are those of Oskar's Cube, so the body and the goal are new and the maze is not. And the measured puzzles have only 49 to 102 positions, so it is a good maze in the hand and not a second Rubik's Cube. New plates give the variety, scrambling gives less.
 
 Next: clear up the failed check, add a second solver as an independent test, try six plates, and show the pictures to people who know nothing about it.
