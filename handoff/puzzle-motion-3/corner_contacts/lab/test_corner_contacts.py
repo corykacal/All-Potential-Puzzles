@@ -3,8 +3,8 @@ import random
 import unittest
 from itertools import combinations, permutations, product
 
-from corner_contacts import (closed, corners_of, cut_by_corners, flood, greedy, hits, legal_poses, median, pieces,
-                             steps, studs_of, surrounded, trap)
+from corner_contacts import (bars_of, closed, corners_of, cut_by_corners, flood, greedy, hits, is_median, legal_poses,
+                             median, pieces, steps, studs_of, surrounded, trap)
 
 
 def compositions(total):
@@ -152,6 +152,54 @@ class ManyBars(unittest.TestCase):
         ring = set(product((0, 1), repeat=3)) - {(0, 0, 0), (1, 1, 1)}
         self.assertIsNone(trap(ring))
         self.assertNotIn(median((0, 0, 1), (0, 1, 0), (1, 0, 0)), ring)
+
+
+class MedianGraphs(unittest.TestCase):
+    def rebuild(self, graph):
+        """The poses and steps of the machine are the vertices and edges of the graph."""
+        sides, studs = bars_of(graph)
+        name = {tuple(int(v in s) for s in sides): v for v in graph}
+        self.assertEqual(len(name), len(graph))
+        poses = legal_poses([2] * len(sides), studs)
+        self.assertEqual(poses, set(name))
+        for p, v in name.items():
+            self.assertEqual({name[q] for _, q in steps(p) if q in poses}, graph[v])
+
+    def test_every_small_graph(self):
+        """All graphs on up to five vertices: the recipe works exactly for the median graphs."""
+        counts = []
+        for n in range(1, 6):
+            pairs, good = list(combinations(range(n), 2)), 0
+            for bits in range(2 ** len(pairs)):
+                graph = {v: set() for v in range(n)}
+                for k, (x, y) in enumerate(pairs):
+                    if bits >> k & 1:
+                        graph[x].add(y)
+                        graph[y].add(x)
+                if is_median(graph):
+                    good += 1
+                    self.rebuild(graph)
+            counts.append(good)
+        # trees, then the square, then the square with one more edge
+        self.assertEqual(counts, [1, 1, 3, 16 + 3, 125 + 60])
+
+    def test_pieces_of_machines(self):
+        """Pieces with long tracks come back as machines with two positions per bar."""
+        rng, done = random.Random(8), 0
+        for _ in range(400):
+            sizes = [rng.randint(2, 4) for _ in range(3)]
+            corners = []
+            for _ in range(5):
+                i, j = rng.sample(range(3), 2)
+                corners.append((i, rng.random() < .5, rng.randrange(sizes[i]), j, rng.random() < .5,
+                                rng.randrange(sizes[j])))
+            for piece in pieces(legal_poses(sizes, studs_of(sizes, corners))):
+                graph = {p: {q for _, q in steps(p) if q in piece} for p in piece}
+                if 4 < len(piece) < 20:
+                    self.assertTrue(is_median(graph))
+                    self.rebuild(graph)
+                    done += 1
+        self.assertGreater(done, 100)
 
 
 class ProtectedOr(unittest.TestCase):

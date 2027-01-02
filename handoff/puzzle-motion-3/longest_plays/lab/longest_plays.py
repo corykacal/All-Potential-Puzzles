@@ -94,6 +94,56 @@ def account(play, k):
             sum(paid.values()), max(paid.values(), default=0))
 
 
+def four_places(n):
+    """Forbidden pairs (i, j, a, b) with i < j, start and goal of the long machine with four places.
+
+    Each new bar answers the marks of the earlier bars: place 0 is closed at every mark B and place 1
+    at every mark A. Place 2 needs the old goal and place 3 is free."""
+    a_marks, b_marks, bad, start, goal = {(0, 2)}, {(0, 0)}, set(), (0,), (3,)
+    for z in range(1, n):
+        bad |= {(i, z, a, 0) for i, a in b_marks} | {(i, z, a, 1) for i, a in a_marks}
+        bad |= {(i, z, a, 2) for i in range(z) for a in range(4) if a != goal[i]}
+        a_marks, b_marks = a_marks | {(z, 0)}, b_marks | {(z, 2)}
+        start, goal = start + (1,), start + (3,)
+    return bad, start, goal
+
+
+# Three bars with four places whose shortest play has 28 moves, the most that is possible.
+NINE = ({(0, 1, 0, 1), (0, 1, 1, 3), (0, 1, 2, 1), (0, 1, 2, 2), (0, 2, 1, 1), (0, 2, 2, 0),
+         (0, 2, 3, 2), (1, 2, 0, 2), (1, 2, 2, 1)}, (0, 0, 1), (2, 0, 1))
+
+# Four bars with four places whose shortest play has 70 moves.
+SEVENTY = ({(0, 1, a, b) for a, b in ((0, 1), (1, 2), (3, 2))} |
+           {(0, 2, a, b) for a, b in ((1, 1), (3, 1), (1, 2), (2, 3))} |
+           {(1, 2, a, b) for a, b in ((3, 1), (1, 2))} |
+           {(0, 3, a, b) for a, b in ((0, 1), (2, 2), (1, 3))} |
+           {(1, 3, a, b) for a, b in ((0, 1), (2, 1), (2, 2), (1, 3))} |
+           {(2, 3, a, b) for a, b in ((0, 0), (1, 1), (2, 1), (1, 2), (2, 2))},
+           (0, 0, 1, 0), (0, 2, 1, 0))
+
+
+def snake(k):
+    """Most moves for two bars of k places: the longest induced path in the k by k grid."""
+    size, best = k * k, 0
+    near = [[y for y in (x - 1 if x % k else -1, x + 1 if x % k < k - 1 else -1, x - k, x + k)
+             if 0 <= y < size] for x in range(size)]
+
+    def grow(here, closed, moves, left):
+        nonlocal best
+        best = max(best, moves)
+        new = [y for y in near[here] if not closed >> y & 1]
+        if moves + left <= best:
+            return
+        for y in new:
+            closed |= 1 << y
+        for y in new:
+            grow(y, closed, moves + 1, left - len(new))
+    for x in range(size):
+        if 2 * (x % k) <= k - 1 and x // k <= x % k:
+            grow(x, 1 << x, 0, size - 1)
+    return best
+
+
 if __name__ == "__main__":
     for n, k in ((1, 3), (2, 3), (3, 3), (1, 4), (2, 4), (2, 5)):
         table = [account(p, k) for p in plays(n, k)]

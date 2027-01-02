@@ -7,7 +7,10 @@ beyond a while bar j is at or beyond b, where beyond means higher if the flag is
 
 The theorems are in research/bars/three_positions.md and proofs/CornerContacts.lean.
 
-Run  python -B lab/corner_contacts.py        every single contact of two short bars that defeats greedy play
+bars_of(graph) turns a finite median graph into bars with two positions and a list of studs whose poses and steps
+are the vertices and edges of the graph (proofs/MedianGraphs.lean).
+
+Run  python -B lab/corner_contacts.py        small contacts of two short bars that defeat greedy play
 """
 from collections import deque
 from itertools import combinations, product
@@ -128,6 +131,48 @@ def cut_by_corners(sizes, piece):
                 for i, j in combinations(range(len(sizes)), 2) for u in (False, True) for v in (False, True)):
             return False
     return True
+
+
+def distances(graph):
+    """graph: vertex -> set of neighbors."""
+    far = {}
+    for v in graph:
+        far[v], queue = {v: 0}, deque([v])
+        while queue:
+            x = queue.popleft()
+            for y in graph[x]:
+                if y not in far[v]:
+                    far[v][y] = far[v][x] + 1
+                    queue.append(y)
+    return far
+
+
+def is_median(graph):
+    """Connected, and for every three vertices exactly one vertex on shortest paths between each two of them."""
+    far = distances(graph)
+    if any(len(row) < len(graph) for row in far.values()):
+        return False
+
+    def on(x, m, y):
+        return far[x][m] + far[m][y] == far[x][y]
+
+    return all(sum(on(x, m, y) and on(y, m, z) and on(x, m, z) for m in graph) == 1
+               for x, y, z in combinations(graph, 3))
+
+
+def bars_of(graph):
+    """(sides, studs) for a median graph.  There is one bar with two positions for each way to cut the graph in two
+    along an edge.  It stands at 1 for the vertices in its side.  The studs are the pairs that no vertex uses."""
+    far = distances(graph)
+    base = min(graph)
+    walls = {frozenset(v for v in graph if far[a][v] < far[b][v])
+             for a in graph for b in graph[a] if far[base][b] < far[base][a]}
+    sides, studs = sorted(walls, key=lambda w: (len(w), sorted(w))), {}
+    for i, j in combinations(range(len(sides)), 2):
+        unused = set(product((0, 1), repeat=2)) - {(int(v in sides[i]), int(v in sides[j])) for v in graph}
+        if unused:
+            studs[i, j] = unused
+    return sides, studs
 
 
 def main():

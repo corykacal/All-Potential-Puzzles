@@ -1,0 +1,16 @@
+cutc.lean:96:8: warning: declaration uses 'sorry'
+cumulative profiling times:
+	attribute application 0.125ms
+	compilation 78.1ms
+	dsimp 0.859ms
+	elaboration 119ms
+	fix level params 2.25ms
+	instantiate metavars 136ms
+	linting 34.5ms
+	parsing 21.9ms
+	process pre-definitions 25.1ms
+	share common exprs 27.7ms
+	simp 26.6ms
+	tactic execution 541ms
+	type checking 146ms
+	typeclass inference 59.2ms
