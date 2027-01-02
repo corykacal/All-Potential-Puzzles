@@ -1,5 +1,7 @@
 """Product pictures of a Keyed Cube board, from the export meshes.
 
+This script needs an older lighting kit and no longer runs. It is kept as a record.
+
 python render_keyed.py [--shot hero|tip|solved|steps|all]
     [--board ID] [--backdrop white|retro] [--samples 14]
 
