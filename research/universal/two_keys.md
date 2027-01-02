@@ -29,6 +29,21 @@ A dock is a pair of positions that are equal or one move apart. Number the docks
 3. While one part holds the plates, the other one can travel to every dock with slots that shows the same position. Then the two swap roles. So moves of the comb and the key join all arrangements that show the same position.
 4. For a legal move of a plate, put both parts in the dock of that move. The plate is then free to slide, and no other plate is.
 
+## Putting it together
+
+Two flat cuts divide the walls into a base, a ring and a lid. Each of these layers is one connected piece. Lay the layers and the loose parts as far apart as you like. Then they can be put together by sliding one solid at a time, and the closed box can show any position in R. This is part of `universal_box`.
+
+The order is easiest to see backwards, starting from the closed box with the comb in a dock and the key pulled back:
+
+1. Lift the lid off. Only the stop of the key hangs down from it.
+2. Lift the key out.
+3. Slide the comb back by one cell, so that it lets go of the plates. Lift the plates out of their slots.
+4. Slide the comb into its dock again. Lift the ring off, then the comb.
+
+So only the lid has to come off when the key is exchanged.
+
+Whether given parts can be put together at all is a hard question in general. Wilson, Latombe and Lozano-Pérez showed that it is NP-complete to decide whether an assembly can be split by sliding ([Two-handed assembly sequencing](https://people.csail.mit.edu/tlp/publications/two-handed-sequencing.pdf), only the summary was read). Here the order of the steps is known in advance.
+
 ## Size
 
 The proof uses 2ⁿ(n + 1) docks. A list that names each move once has 2ⁿ + n 2ⁿ⁻¹ docks, which is 20 for three plates. The box for three plates then fills about 40 by 22 by 46 cells and makes all 256 puzzles with three two-place pieces.
@@ -38,16 +53,16 @@ No kit of this kind stays small. There are 2^(2ⁿ) sets of positions and each n
 ## How many loose parts are needed
 
 - None: two solids only exclude pairs of places. Then every rule is about two pieces, and a rule about three pieces is out of reach.
-- One: [OneKey.lean](../../proofs/OneKey.lean) works on the claim that one loose part is not enough for a puzzle with seven plates. The step about the plane grid is proved. The theorem about the boxes is unconfirmed.
+- One: not enough when every push is one cell long. [OneKey.lean](../../proofs/OneKey.lean) proves it for the puzzle with seven pieces in which one or two are pushed in. Longer pushes change the answer, see [One loose key](../open_questions.md#universal-theorem) among the open questions.
 - Two: always enough, by the theorem above.
 
 ## Checks
 
-[check_universal_box.py](../../lab/check_universal_box.py) builds the solids for small n, plays all arrangements and compares them with the puzzle. It also checks that the walls of the box and the parts are one piece each.
+[check_universal_box.py](../../lab/check_universal_box.py) builds the solids for small n, plays all arrangements and compares them with the puzzle. It also checks that the walls of the box and the parts are one piece each, and it takes the box apart step by step.
 
 ## Not covered
 
-Turning, friction and clearance are not covered. The key is exchanged with the box open, and the order of assembly is not treated.
+Turning, friction and clearance are not covered. The box has to be opened to exchange the key. What holds the three layers together, such as screws or a frame, is not treated.
 
 ## Nearest published work
 
