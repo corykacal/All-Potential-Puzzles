@@ -10,9 +10,12 @@ test("one bar per ring has the same position graph as Chinese rings", () => {
   for (let n = 1; n <= 6; n++) assert.equal(C.compare(C.rings(n), C.ringsGraph(n)), "", n + " rings");
 });
 
-test("one card and two bars have the same position graph as three discs of Hanoi with neighbour moves", () => {
-  for (const shift of [0, 1, 2, 3]) assert.equal(C.compare(C.hanoi(shift), C.hanoiGraph()), "", "shift " + shift);
-  assert.equal(C.hanoiGraph().size, 29);
+test("one card has the same position graph as the Tower of Hanoi with neighbour moves", () => {
+  for (const n of [2, 3, 4, 5]) for (const shift of [0, 1, 2]) {
+    const original = C.hanoiGraph(n);
+    assert.equal(original.size, 3 ** n + 2);
+    assert.equal(C.compare(C.hanoi(n, shift), original), "", n + " discs, rods " + shift + " columns apart");
+  }
 });
 
 test("one bar per car has the same position graph as a sliding block level", () => {
@@ -22,7 +25,7 @@ test("one bar per car has the same position graph as a sliding block level", () 
 });
 
 test("solutions replay one stop at a time", () => {
-  for (const p of [C.rings(4), C.hanoi(2), C.cars(level)]) {
+  for (const p of [C.rings(4), C.hanoi(4), C.cars(level)]) {
     const path = R.solve(p);
     assert.ok(p.won(R.replay(p, path)));
     assert.equal(path.length, R.graph(p).left[0]);

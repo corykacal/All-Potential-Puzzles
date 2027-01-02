@@ -26,37 +26,41 @@
   }
 
   // ---- Tower of Hanoi, moves between neighbour pegs only ----------------------
-  // Three discs on one card. The card is the middle disc. Pin 0 is the small disc
-  // on rows A B C. Pin 1 is the large disc on rows A, crossing, B, crossing, C.
-  // Column by column the middle disc is: on A with everything (the way in), on A
-  // with the small disc, on A, crossing, on B, crossing, on C, on C with the small
-  // disc, on C with everything (the way out).
+  // Any number of discs on one card. The card is the second smallest disc and every
+  // other disc is a bead with its own three rows, peg A B C. Along the card the second
+  // disc stands on peg A, B or C. Next to each end of the card are small rooms: in
+  // room i all smaller discs are held on that peg, so disc i+2 may change between the
+  // other two. That is the whole rule of the game, and the way out is the goal.
 
-  function hanoi(shift = 0) {
-    const small = ["....#.#.#", "###.###.#", "#.#.#...."].map(s => [...s]), large = Array.from({length: 5}, () => [..."#########"]);
-    for (let c = 0; c < 9; c++) {
-      for (let r = 0; r < 3; r++) small[r][c] = (c === 0 || c === 1 || c === 5 ? r === 0 : c === 3 || c === 7 || c === 8 ? r === 2 : true) ? "." : "#";
-      for (let r = 0; r < 5; r++) large[r][c] = (c === 0 ? r === 0 : c === 8 ? r === 4 : r === 1 ? c === 7 : r === 3 ? c === 1 : true) ? "." : "#";
-    }
-    // Pins stand apart, so the front pin gets a straight lead-in and the back pin a straight way out.
-    const lay = (rows, before, after) => rows.map(r => r[0].repeat(before) + r.join("") + r[8].repeat(after));
-    const card = {shift, tracks: [lay(small, shift, 0), lay(large, 0, shift)]}, p = R.weave(card), last = p.stops[0] - 1;
-    return {...p, card, label: ([u, s, l]) => {
-      if (u <= shift) return "before";
-      if (u >= last - shift) return "after";
-      const middle = [0, 0, 0, null, 1, null, 2, 2, 2][u - 1 - shift], big = [0, null, 1, null, 2][l];
-      return middle === null || big === null ? null : "ABC"[s] + "ABC"[middle] + "ABC"[big];
+  function hanoi(n, shift = 2) {
+    const beads = n - 1, rows = 3 * beads, length = 2 * n - 1 + shift * (beads - 1), A = 0, C = 2;
+    // x counts columns from the middle one, where disc 2 stands on peg B. Bead i enters shift*i columns later.
+    const x = (i, column) => column - shift * (beads - 1 - i) - (n - 1);
+    const across = range(rows * (length + 1)).map(k => {
+      const r = k / (length + 1) | 0, i = r / 3 | 0, peg = r % 3, at = x(i, k % (length + 1) - 1);
+      if (!i && at === -1) return +(peg === C);
+      if (!i && at === 0) return +(peg === A);
+      return +(at < -1 - i ? peg === A : at > i ? peg === C : true);
+    });
+    const down = range((rows - 1) * length).map(k => {
+      const r = k / length | 0, i = r / 3 | 0, peg = r % 3, at = x(i, k % length);
+      return +(peg < 2 && (i ? at === (peg ? -1 - i : 1 + i) : Math.abs(at) < 2));
+    });
+    const card = {map: R.draw({length, rows, across, down}), beads, shift, band: 3, start: range(beads).map(i => 3 * i)}, p = R.weave(card);
+    return {...p, card, label: ([u, ...beadRows]) => {
+      const at = x(0, u - 1), peg = beadRows.map(v => "ABC"[v % 3]);
+      return at < 1 - n ? "before" : at > n - 1 ? "after" : peg[0] + (at < 0 ? "A" : at ? "C" : "B") + peg.slice(1).join("");
     }};
   }
   /** The original with one extra state before and after, because the card is then out. */
-  function hanoiGraph() {
-    const near = {A: "B", B: "AC", C: "B"};
+  function hanoiGraph(n) {
+    const near = {A: "B", B: "AC", C: "B"}, first = "A".repeat(n), last = "C".repeat(n);
     return walk("before", s => {
-      if (s === "before") return ["AAA"];
-      if (s === "after") return ["CCC"];
-      const out = range(3).flatMap(d => [...near[s[d]]].filter(to => !s.slice(0, d).includes(s[d]) && !s.slice(0, d).includes(to))
+      if (s === "before") return [first];
+      if (s === "after") return [last];
+      const out = range(n).flatMap(d => [...near[s[d]]].filter(to => !s.slice(0, d).includes(s[d]) && !s.slice(0, d).includes(to))
         .map(to => s.slice(0, d) + to + s.slice(d + 1)));
-      return s === "AAA" ? [...out, "before"] : s === "CCC" ? [...out, "after"] : out;
+      return s === first ? [...out, "before"] : s === last ? [...out, "after"] : out;
     });
   }
 
@@ -105,13 +109,7 @@
    *  Returns "" or the first difference. */
   function compare(p, original) {
     const g = R.space(p), start = R.code(g, p.start), seen = new Uint8Array(g.size), order = [start], label = [];
-    const near = s => {
-      const out = [];
-      for (let i = 0; i < g.n; i++) { const v = (s / g.step[i] | 0) % g.stops[i];
-        if (v && g.ok[s - g.step[i]]) out.push(s - g.step[i]);
-        if (v < g.stops[i] - 1 && g.ok[s + g.step[i]]) out.push(s + g.step[i]); }
-      return out;
-    };
+    const near = s => range(2 * g.n).filter(k => g.free[s] & 1 << k).map(k => s + (k % 2 ? 1 : -1) * g.step[k >> 1]);
     seen[start] = 1;
     for (let h = 0; h < order.length; h++) for (const t of near(order[h])) if (!seen[t]) { seen[t] = 1; order.push(t); }
     for (const s of order) label[s] = p.label(R.read(g, s));

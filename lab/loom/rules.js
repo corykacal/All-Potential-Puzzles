@@ -1,57 +1,94 @@
-// Loom: a card slides under cross bars, and the goal is to get it out the other side.
-// Rules, shortest solutions and measures. Still missing: seeded generator, solid model, sample cards.
-//
-// Every puzzle here is a set of sliders with whole stops. Each rule is a table
-// for two sliders: t[u*mb+v] is 1 when slider a at u and slider b at v fit
-// together. One push moves one slider any distance and ends on a stop.
+// Loom: a maze card slides under a few beads on cross rods. Each bead can only move
+// across, the card only along, and a pin under each bead stands in the maze. Goal: get
+// the card out at the other side. Rules, shortest solutions and measures.
+// Still missing: generator, solid model, sample cards.
 (() => {
   "use strict";
   const Crossed = typeof require === "function" ? require("../flush-drawers/rules.js") : globalThis.CrossedRules;
   const range = n => Array.from({length: n}, (_, i) => i);
 
   // ---- A card -------------------------------------------------------------
-  // card = {shift, tracks}. tracks[i] is the road for bar i, drawn as one string
-  // per row of the bar, "." for groove and "#" for wall. All strings are as long
-  // as the card, and their first letter is at the edge that goes in first. Pins
-  // stand `shift` columns apart, so pin i is `shift*i` columns behind pin 0.
+  // card = {map, beads, shift}. The map is drawn with one line per row and one line
+  // between rows:
+  //     -o-o o-      "-" joins two columns. The first and last one are openings in the
+  //       | |        card's edges. The left edge goes in first.
+  //      o-o-o       "|" joins two rows.
+  // The rods stand `shift` columns apart. Bead i is `shift*i` columns behind bead 0.
 
-  /** The card as slider 0 and the bars as sliders 1 and up. Stop 0 is fully out on the entry side. */
-  function weave({shift, tracks}) {
-    const length = tracks[0][0].length, last = length + shift * (tracks.length - 1) + 1;
-    const rules = tracks.map((track, i) => ({a: 0, b: i + 1, t: range((last + 1) * track.length).map(k => {
-      const depth = (k / track.length | 0) - 1 - shift * i;
-      return depth < 0 || depth >= length || track[k % track.length][depth] === "." ? 1 : 0;
-    })}));
-    return {stops: [last + 1, ...tracks.map(t => t.length)], rules, start: [0, ...tracks.map(() => 0)],
-      won: list => list[0] === last, far: list => last - list[0]};
+  /** A map as zeros and ones: across[row*(length+1)+edge] and down[row*length+column]. */
+  function roads(map) {
+    const length = map[0].length - 1 >> 1, rows = map.length + 1 >> 1;
+    return {length, rows,
+      across: Uint8Array.from(range(rows * (length + 1)), k => map[2 * (k / (length + 1) | 0)][2 * (k % (length + 1))] === "-" ? 1 : 0),
+      down: Uint8Array.from(range((rows - 1) * length), k => map[2 * (k / length | 0) + 1][2 * (k % length) + 1] === "|" ? 1 : 0)};
+  }
+  /** The way back from lists to a drawing. */
+  function draw({length, rows, across, down}) {
+    return range(2 * rows - 1).map(r => r % 2
+      ? range(length).map(c => " " + (down[(r >> 1) * length + c] ? "|" : " ")).join("") + " "
+      : range(length + 1).map(e => (across[(r >> 1) * (length + 1) + e] ? "-" : " ") + (e < length ? "o" : "")).join(""));
+  }
+
+  /** The card as slider 0 and the beads as sliders 1 and up. At stop 0 the card is fully out on
+   *  the entry side. Bead i is over column c - 1 - shift*i. Outside the card it is free, or stays
+   *  in its own band of rows when the card has one band for each bead. */
+  function weave({map, beads, shift, start, band}) {
+    const {length, rows, across, down} = map.across ? map : roads(map), last = length + shift * (beads - 1) + 1;
+    // Beads wait in front of the first opening unless the card says otherwise
+    const door = Math.max(0, range(rows).findIndex(r => across[r * (length + 1)]));
+    return {stops: [last + 1, ...range(beads).map(() => rows)], start: [0, ...(start || range(beads).map(() => door))],
+      won: list => list[0] === last, far: list => last - list[0],
+      // May the card go from stop c to c+1 while bead i is on this row? May bead i go from this row to the next?
+      pass: (c, i, row) => { const edge = c - shift * i; return edge < 0 || edge > length || across[row * (length + 1) + edge] === 1; },
+      turn: (c, i, row) => { const at = c - 1 - shift * i; return at < 0 || at >= length ? !band || (row + 1) % band > 0 : down[row * length + at] === 1; }};
   }
 
   // ---- Positions ----------------------------------------------------------
+  // A puzzle is {stops, start, won, far} with either pass and turn (a card) or rules,
+  // a list of {a, b, t}: sliders a and b may stand at stops u and v when t[u*stops[b]+v] is 1.
 
-  /** Every position as one number, and which of them are legal. */
+  /** Every position as one number. free holds two bits per slider: can it step down, can it step up? */
   function space(p) {
-    const n = p.stops.length, step = Array(n).fill(1);
-    for (let i = n - 2; i >= 0; i--) step[i] = step[i + 1] * p.stops[i + 1];
-    const size = step[0] * p.stops[0], ok = new Uint8Array(size).fill(1);
-    for (const {a, b, t} of p.rules) for (let s = 0; s < size; s++)
-      if (!t[(s / step[a] | 0) % p.stops[a] * p.stops[b] + (s / step[b] | 0) % p.stops[b]]) ok[s] = 0;
-    return {n, step, size, ok, stops: p.stops};
+    const {stops} = p, n = stops.length, step = Array(n).fill(1);
+    for (let i = n - 2; i >= 0; i--) step[i] = step[i + 1] * stops[i + 1];
+    const size = step[0] * stops[0], ok = new Uint8Array(size).fill(1), free = new Uint16Array(size);
+    const at = (s, i) => (s / step[i] | 0) % stops[i];
+    if (p.rules) {
+      for (const {a, b, t} of p.rules) for (let s = 0; s < size; s++) if (!t[at(s, a) * stops[b] + at(s, b)]) ok[s] = 0;
+      for (let s = 0; s < size; s++) if (ok[s]) for (let i = 0; i < n; i++) {
+        const v = at(s, i);
+        if (v && ok[s - step[i]]) free[s] |= 1 << 2 * i;
+        if (v < stops[i] - 1 && ok[s + step[i]]) free[s] |= 2 << 2 * i;
+      }
+    } else for (let s = 0; s < size; s++) {
+      const c = s / step[0] | 0;
+      let go = c < stops[0] - 1;
+      for (let i = 1; i < n; i++) {
+        const v = at(s, i);
+        if (go && !p.pass(c, i - 1, v)) go = false;
+        if (v < stops[i] - 1 && p.turn(c, i - 1, v)) { free[s] |= 2 << 2 * i; free[s + step[i]] |= 1 << 2 * i; }
+      }
+      if (go) { free[s] |= 2; free[s + step[0]] |= 1; }
+    }
+    return {n, step, size, ok, free, stops};
   }
   const code = (g, list) => list.reduce((s, v, i) => s + v * g.step[i], 0);
   const read = (g, s) => g.step.map((w, i) => (s / w | 0) % g.stops[i]);
 
-  /** Every position a player can reach, each with its [position, slider] pushes. Same form as in flush-drawers. */
-  function graph(p) {
-    const g = space(p), id = new Int32Array(g.size).fill(-1), order = [code(g, p.start)], next = [];
+  /** Every position a player can reach, each with its [position, slider] pushes. One push moves one
+   *  slider any distance and ends on a stop. Same form as in flush-drawers. */
+  function graph(p, g = space(p)) {
+    const id = new Int32Array(g.size).fill(-1), order = [code(g, p.start)], next = [];
     if (!g.ok[order[0]]) throw Error("The start is blocked");
     id[order[0]] = 0;
     for (let h = 0; h < order.length; h++) {
-      const s = order[h], out = [];
-      for (let i = 0; i < g.n; i++) for (const e of [-1, 1]) {
-        const w = g.step[i], at = (s / w | 0) % g.stops[i];
-        for (let v = at + e, t = s + e * w; v >= 0 && v < g.stops[i] && g.ok[t]; v += e, t += e * w) {
-          if (id[t] < 0) { id[t] = order.length; order.push(t); }
-          out.push([id[t], i]);
+      const out = [];
+      for (let i = 0; i < g.n; i++) for (const e of [0, 1]) {
+        const w = e ? g.step[i] : -g.step[i], bit = 1 << 2 * i + e;
+        for (let s = order[h]; g.free[s] & bit;) {
+          s += w;
+          if (id[s] < 0) { id[s] = order.length; order.push(s); }
+          out.push([id[s], i]);
         }
       }
       next.push(out);
@@ -74,21 +111,66 @@
     return path;
   }
 
-  /** Follow pushes one stop at a time. Returns the last position, or throws where a step is blocked. */
+  /** Follow pushes one step at a time. Returns the last position, or throws where a step is blocked. */
   function replay(p, path) {
-    const at = p.start.slice(), fits = () => p.rules.every(({a, b, t}) => t[at[a] * p.stops[b] + at[b]]);
-    if (!fits()) throw Error("The start is blocked");
+    const g = space(p), at = p.start.slice();
     path.forEach(([i, from, to], k) => {
       if (at[i] !== from) throw Error("Step " + (k + 1) + " starts from the wrong stop");
       while (at[i] !== to) {
-        at[i] += to > at[i] ? 1 : -1;
-        if (at[i] < 0 || at[i] >= p.stops[i] || !fits()) throw Error("Step " + (k + 1) + " is blocked");
+        const e = to > at[i] ? 1 : 0;
+        if (!(g.free[code(g, at)] & 1 << 2 * i + e)) throw Error("Step " + (k + 1) + " is blocked");
+        at[i] += e ? 1 : -1;
       }
     });
     return at;
   }
 
-  const api = {range, weave, space, code, read, graph, solve, replay, random: Crossed.random, play: Crossed.play};
+  // ---- How it plays ---------------------------------------------------------
+
+  /** Pushes the simulated person of flush-drawers needs: the quickest tenth, the middle, the slowest tenth. */
+  function effort(G, runs = 200, seed = 9) {
+    const dice = Crossed.random(seed), all = Array.from({length: runs}, () => Crossed.play(G, dice)).sort((a, b) => a - b);
+    return [.1, .5, .9].map(p => all[Math.min(runs - 1, Math.floor(p * runs))]);
+  }
+
+  /** The measures of flush-drawers, taken from a graph. They average a few shortest solutions.
+   *  live: share of steps with a wrong push that leads at least three pushes astray.
+   *  dull: longest run of steps without one. counter: steps that look like going backwards. */
+  function quality(G, tries = 4, deep = 3) {
+    const {next, left, seen, size} = G, depth = left[0], dice = Crossed.random(5);
+    let live = 0, dull = 0, counter = 0, steps = 0;
+    if (depth < 1) return {depth, states: size, live: 0, dull: 0, counter: 0};
+    for (let k = 0; k < tries; k++) {
+      const path = [0], last = [-1], on = new Uint8Array(size);
+      on[0] = 1;
+      for (let s = 0; left[s] > 0;) {
+        const good = next[s].filter(x => left[x[0]] === left[s] - 1), pick = good[dice(good.length)];
+        if (seen[pick[0]] > seen[s]) counter++;
+        s = pick[0]; on[s] = 1; path.push(s); last.push(pick[1]);
+      }
+      const away = new Int32Array(size).fill(-1), todo = path.slice(), part = new Int32Array(size).fill(-1), reach = [];
+      for (const s of path) away[s] = 0;
+      for (let h = 0; h < todo.length; h++) for (const [t] of next[todo[h]]) if (away[t] < 0) { away[t] = away[todo[h]] + 1; todo.push(t); }
+      for (let i = 0; i < size; i++) if (!on[i] && part[i] < 0) {
+        const c = reach.length, list = [i];
+        part[i] = c; reach.push(0);
+        for (let h = 0; h < list.length; h++) {
+          if (away[list[h]] > reach[c]) reach[c] = away[list[h]];
+          for (const [t] of next[list[h]]) if (!on[t] && part[t] < 0) { part[t] = c; list.push(t); }
+        }
+      }
+      let run = 0, longest = 0;
+      for (let t = 1; t < path.length - 1; t++) {
+        steps++;
+        if (next[path[t]].some(([u, i]) => i !== last[t] && !on[u] && left[u] >= left[path[t]] && reach[part[u]] >= deep)) { live++; run = 0; }
+        else if (++run > longest) longest = run;
+      }
+      dull += longest;
+    }
+    return {depth, states: size, live: steps ? live / steps : 0, dull: dull / tries, counter: counter / tries};
+  }
+
+  const api = {range, roads, draw, weave, space, code, read, graph, solve, replay, effort, quality, random: Crossed.random, play: Crossed.play};
   globalThis.LoomRules = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
