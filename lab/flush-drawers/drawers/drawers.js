@@ -68,7 +68,7 @@
       stop("lift the front of the lid", {}, {Lid: {axis: [-1, 0, 0], pivot: [0, q.y1, q.zB], rotate: 8 * degree}});
       stop("push the lid out at the front", {}, {Lid: {dy: -60}});
       for (const d of [-1, 1]) stop("push the lid to the " + (d < 0 ? "left" : "right"), {}, {Lid: {dx: 30 * d}});
-      const lidTurn = {pivot: [0, 0], rotate: turn};
+      const lidTurn = {pivot: [0, (q.y0 + q.y1) / 2], rotate: turn}; // turned about its own middle, so it would end on its seat
       stop("slide the lid in back to front", {Lid: {...lidTurn, dy: 200}}, {Lid: lidTurn});
       const lidOver = {axis: [0, 1, 0], pivot: [0, 0, q.zB + q.cover / 2], rotate: turn};
       stop("slide the lid in upside down", {Lid: {...lidOver, dy: 200}}, {Lid: lidOver});
