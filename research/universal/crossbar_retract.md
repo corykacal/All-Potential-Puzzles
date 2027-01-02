@@ -1,6 +1,6 @@
 # When the legal grid captures every continuous route
 
-**Mathematical result.** For the slider model below, the continuous legal space strongly deformation retracts onto the cubes with legal corners. Every legal motion between integer states can be deformed into that complex with its endpoints fixed. The retraction fixes *every point* of the complex throughout the deformation. It can change the distance traveled.
+**Mathematical result.** For the slider model below, the continuous legal space strongly deformation retracts onto the cubes with legal corners. Every legal motion between integer states can be deformed into that complex with its endpoints fixed. The retraction fixes *every point* of the complex throughout the deformation. It can change the distance traveled. Any of the coordinates may be [a wheel instead of a slider](#wheels-as-well-as-sliders).
 
 The [crossbar construction](crossbar.md) concerns realization. Here we assume the sliders are independent coordinates except for the stated collision sets. We prove a result about the resulting configuration space.
 
@@ -91,6 +91,18 @@ The same formula works simultaneously for every fixed perturbation obeying the s
 **Rounded corners.** For a circular open collision disk at an integer pair, midpoint pivots require $\sqrt{2}/2<r\le1$. More generally the disk must contain its closed pivot box and avoid the neighboring integer lines. At radius $0.6$ the projections on both axes have half-width greater than $1/2$, yet four such disks at the corners of the unit square leave its center legal while the grid has no legal vertex. Even equality at $r=\sqrt2/2$ leaves the center legal for open disks. Axis projections alone do not establish inner coverage.
 
 **A second obstruction inside a cell.** In the unit square use the forbidden corner $(0,0)$ and put $m=\max(x,y)$. Forbid $m<0.6$ and $0.7<m<0.8$ together as one set. It satisfies inner coverage and outer exclusion for midpoint pivots. The extra band breaks convexity and separates a legal inner region from the connected top and right grid edges.
+
+## Wheels as well as sliders
+
+**The theorem holds when any axis is a circle with at least two stations.** A wheel with $m\ge2$ clicks a turn has the coordinate circle $\mathbb R/m\mathbb Z$ and the cells $[k,k+1]$ with $k$ taken mod $m$. Read $J_a(q)$ and $(q-1,q+1)$ as arcs, and $|\phi_a(x_a)-q|$ as distance round the circle. The pivots and the three conditions stay as they are.
+
+The proof carries over because each step takes place inside one closed cell. For $m\ge2$ the two ends of a cell are different stations, so a cell is still an ordinary unit interval. A specified integer is an end of the smallest cell exactly when the point lies in its open arc $(q-1,q+1)$. The expansion formulas agree at every station, also where the circle closes. Two cells that meet share a vertex, so reachability by unit edges follows as below. With a single station the two ends coincide and no collision set meets the conditions.
+
+**When does a notched wheel qualify?** Let a tooth slide parallel to the axle past a wheel whose rim has the same outline at every height. Measure angles in clicks. If a tooth is $w$ wide and a single notch is $n$ wide, a solid click blocks the tooth up to $1-(n-w)/2$ on either side. Midpoint pivots work when the play $n-w$ is positive and less than one click. Along the axle, half the sum of the thickness of tooth and wheel, divided by the tooth spacing, must lie strictly between one half and one. Teeth 5 mm tall, wheels 6 mm thick and a spacing of 6.5 mm give 0.846.
+
+`test_wheels` in [`test_crossbar.py`](../../lab/test_crossbar.py) compares the continuous space with the whole steps on 75 random mixtures of lines and circles. At radius 3/4 the components and the Euler numbers always agree. At radius 1/2 some do not.
+
+**This covers parts moved separately.** It says nothing about one action that moves several parts to their stops, such as turning a toy over so that every loose bar falls. A wheel halfway between two clicks holds a bar when either click would hold it. It can therefore hold two bars that no single click holds together, and a flip can end in a position no whole click gives. [Hourglass](../puzzles/puzzle_ideas_turning.md#hourglass) shows both sides. With wheels allowed to rest halfway its shortest solution stays at 14 moves. If a wheel can also be spun past a click before a bar drops, it falls to 11, while either freedom alone leaves it at 14. These figures come from one program, [`hourglass_half.py`](../../lab/engine/search/hourglass_half.py). A detent that never rests between clicks removes the shortcut.
 
 ## Reachability, loops and cost
 

@@ -58,8 +58,8 @@
 ### crossbar_grid
 - status: written
 - where: research/universal/crossbar_retract.md
-- says: For crossed sliders with collision radius between one half and one pitch the continuous legal space strongly deformation retracts onto the grid cells with legal corners.
-- limits: Sliders are ideal and travel distance can change.
+- says: For crossed sliders and notched wheels, each with at least two stations, and with collision radius between one half and one pitch the continuous legal space strongly deformation retracts onto the grid cells with legal corners.
+- limits: Parts are ideal and move separately, so a flip that drops several parts at once is not covered. Travel distance can change.
 - for: M T
 
 ### compact_solid
