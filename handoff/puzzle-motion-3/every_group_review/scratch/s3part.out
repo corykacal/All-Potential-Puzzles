@@ -1,0 +1,5 @@
+S3 part index<=6 38 good 0 ms 750
+S3 part index<=7 48 good 0 ms 941
+S3 part index<=8 68 good 0 ms 1813
+S3 part index<=9 103 good 1 ms 6866
+[ 9, (1,2,4,7,8,9,6,5,3), (4,8)(7,9), (2,3)(7,9), (3,6)(7,9) ] size 181440

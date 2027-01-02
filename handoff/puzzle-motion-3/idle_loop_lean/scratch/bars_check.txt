@@ -1,0 +1,5 @@
+exit 0; theorems audited: 7; nonstandard: 0
+
+real	0m59.344s
+user	0m46.296s
+sys	0m0.280s

@@ -1,0 +1,3 @@
+['K2,3', 'K3,3', 'K2,3'] vars 1576 clauses 16797
+UNSAT after 1
+0 {}

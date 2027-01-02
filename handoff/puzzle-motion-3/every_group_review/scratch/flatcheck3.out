@@ -1,0 +1,4 @@
+order 20160
+classes 10
+84 noncommuting pairs
+translations commute in all of them: True orders {(1, 7, 7, 7, 7, 1): 84}

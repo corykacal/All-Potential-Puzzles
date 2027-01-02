@@ -1,0 +1,12 @@
+C3 lengths 0 4 12 index<=8: 242 subgroups, 0 keep h, ms 1107
+C3 lengths 0 4 6 index<=8: 68 subgroups, 0 keep h, ms 1369
+C3 lengths 0 4 12 index<=10: 829 subgroups, 0 keep h, ms 10760
+C3 lengths 0 4 6 index<=10: 147 subgroups, 27 keep h, ms 17669
+[ 9, (1,2,3)(4,6,9)(5,7,8), (3,8,9), (1,4,5)(2,6,7)(3,9,8) ] orders 3 3 
+9 size 81
+[ 9, (3,9,6), (1,2,6,4,7,9,5,8,3), (1,4,5)(2,7,8)(3,6,9) ] orders 3 9 3 size 
+81
+[ 9, (3,6,9), (1,2,6,5,8,9,4,7,3), (1,4,5)(2,7,8)(3,9,6) ] orders 3 9 9 size 
+81
+[ 9, (2,6,7)(3,8,9), (1,2,3)(4,6,8)(5,7,9), (1,4,5)(2,6,7)(3,8,9) ] orders 3 
+3 9 size 81

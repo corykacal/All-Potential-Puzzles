@@ -1,0 +1,1365 @@
+/-!
+Prepend `CompactMachine.lean` and `LoopsKept.lean`.
+-/
+
+namespace ThreeCopies
+
+open LoopsKept
+
+variable {I V D : Type}
+
+/-! ### Walking straight to a fixed state -/
+
+/-- Put the pieces of the list in their places in `r`, one after the other. -/
+noncomputable def straight (r : I → Bool) : List I → (I → Bool) → List (I → Bool)
+  | [], _ => []
+  | i :: l, s =>
+    open Classical in
+    if s i = r i then straight r l s else put s i (r i) :: straight r l (put s i (r i))
+
+/-- In the set `Q` the pieces of the list can be put in their places in `r` one after the other.
+Each time all pieces outside the rest of the list are already in place. -/
+def Falls (Q : (I → Bool) → Prop) (r : I → Bool) : List I → Prop
+  | [] => True
+  | i :: l => (∀ s, Q s → (∀ j, s j ≠ r j → j ∈ i :: l) → s i ≠ r i → Q (put s i (r i))) ∧
+      Falls Q r l
+
+theorem falls_append {Q : (I → Bool) → Prop} {r : I → Bool} {k : List I} (fk : Falls Q r k) :
+    ∀ l : List I, (∀ i, i ∈ l → ∀ s, Q s → (∀ j, s j ≠ r j → j ∈ l ∨ j ∈ k) → s i ≠ r i →
+      Q (put s i (r i))) → Falls Q r (l ++ k)
+  | [], _ => fk
+  | i :: l, h => by
+    refine ⟨fun s qs cover ne => h i (List.mem_cons_self _ _) s qs (fun j hj => ?_) ne,
+      falls_append fk l fun i' hi s qs cover ne => h i' (List.mem_cons_of_mem _ hi) s qs
+        (fun j hj => (cover j hj).imp_left (List.mem_cons_of_mem _)) ne⟩
+    rcases List.mem_cons.1 (cover j hj) with e | e
+    · exact Or.inl (e ▸ List.mem_cons_self _ _)
+    · exact (List.mem_append.1 e).imp_left (List.mem_cons_of_mem _)
+
+section Straight
+
+variable {L Q : (I → Bool) → Prop} {r s t : I → Bool}
+
+theorem put_rest {i : I} {l : List I} (cover : ∀ j, s j ≠ r j → j ∈ i :: l) :
+    ∀ j, put s i (r i) j ≠ r j → j ∈ l := by
+  intro j hj
+  by_cases e : j = i
+  · rw [e, put_same] at hj
+    exact absurd rfl hj
+  · rw [put_other s _ e] at hj
+    exact (List.mem_cons.1 (cover j hj)).resolve_left e
+
+theorem skip_rest {i : I} {l : List I} (cover : ∀ j, s j ≠ r j → j ∈ i :: l) (h : s i = r i) :
+    ∀ j, s j ≠ r j → j ∈ l := fun j hj =>
+  (List.mem_cons.1 (cover j hj)).resolve_left fun e => hj (e ▸ h)
+
+theorem straight_skip {i : I} (l : List I) (h : s i = r i) :
+    straight r (i :: l) s = straight r l s := if_pos h
+
+theorem straight_put {i : I} (l : List I) (h : s i ≠ r i) :
+    straight r (i :: l) s = put s i (r i) :: straight r l (put s i (r i)) := if_neg h
+
+/-- The straight walk ends at `r` and stays in `Q`. -/
+theorem straight_walk : ∀ (l : List I) {s : I → Bool}, Falls Q r l →
+    Q s → (∀ j, s j ≠ r j → j ∈ l) → Walk Q s (straight r l s) r
+  | [], s, _, qs, cover => by
+    have e : s = r := funext fun j => Classical.byContradiction fun h =>
+      absurd (cover j h) (List.not_mem_nil j)
+    rw [← e]
+    exact .stop qs
+  | i :: l, s, falls, qs, cover => by
+    by_cases h : s i = r i
+    · rw [straight_skip l h]
+      exact straight_walk l falls.2 qs (skip_rest cover h)
+    · rw [straight_put l h]
+      exact .move qs ⟨i, put_flip fun e => h e.symm⟩
+        (straight_walk l falls.2 (falls.1 s qs cover h) (put_rest cover))
+
+/-- **One step does not matter.** When `s` and `t` differ in one piece, the straight walk from `s`
+deforms into the step to `t` followed by the straight walk from `t`. -/
+theorem straight_step (legal : ∀ s, Q s → L s) : ∀ (l : List I) {s t : I → Bool}, Falls Q r l →
+    Q s → Q t → (∀ j, s j ≠ r j → j ∈ l) → (∀ j, t j ≠ r j → j ∈ l) → OneMove s t →
+    Deform L s (straight r l s) (t :: straight r l t)
+  | [], s, t, _, _, _, cs, ct, m => by
+    obtain ⟨k, hk, _⟩ := m
+    have es : s k = r k := Classical.byContradiction fun h => absurd (cs k h) (List.not_mem_nil k)
+    have et : t k = r k := Classical.byContradiction fun h => absurd (ct k h) (List.not_mem_nil k)
+    exact absurd (et.trans es.symm) hk
+  | i :: l, s, t, falls, qs, qt, cs, ct, m => by
+    have m' := m
+    obtain ⟨k, hk, rest⟩ := m
+    by_cases ki : k = i
+    · subst ki
+      by_cases h : s k = r k
+      · have h' : t k ≠ r k := fun e => hk (e.trans h.symm)
+        have e : put t k (r k) = s := by
+          funext j
+          by_cases jk : j = k
+          · rw [jk, put_same]; exact h.symm
+          · rw [put_other t _ jk]; exact rest j jk
+        rw [straight_skip l h, straight_put l h', e]
+        exact (Deform.back _ (legal t qt) m').symm
+      · have h' : t k = r k := by
+          revert hk h
+          cases s k <;> cases t k <;> cases r k <;> simp
+        have e : put s k (r k) = t := by
+          funext j
+          by_cases jk : j = k
+          · rw [jk, put_same]; exact h'.symm
+          · rw [put_other s _ jk]; exact (rest j jk).symm
+        rw [straight_skip l h', straight_put l h, e]
+        exact .refl _ _
+    · have same : t i = s i := rest i fun e => ki e.symm
+      by_cases h : s i = r i
+      · rw [straight_skip l h, straight_skip l (same.trans h)]
+        exact straight_step legal l falls.2 qs qt (skip_rest cs h) (skip_rest ct (same.trans h)) m'
+      · have h' : t i ≠ r i := fun e => h (same.symm.trans e)
+        have qs' := falls.1 s qs cs h
+        have qt' := falls.1 t qt ct h'
+        have f : Flip k (put s i (r i)) (put t i (r i)) := by
+          refine ⟨by rw [put_other t _ ki, put_other s _ ki]; exact hk, fun j jk => ?_⟩
+          by_cases ji : j = i
+          · rw [ji, put_same, put_same]
+          · rw [put_other t _ ji, put_other s _ ji]; exact rest j jk
+        have ih := straight_step legal l falls.2 qs' qt' (put_rest cs) (put_rest ct) ⟨k, f⟩
+        rw [straight_put l h, straight_put l h']
+        exact (Deform.cons (legal _ qs') ⟨i, put_flip fun e => h e.symm⟩ ih).trans
+          (.square _ (fun e => ki e.symm) (legal _ qs') (legal _ qt') (legal _ qt)
+            (put_flip fun e => h e.symm) f ⟨hk, rest⟩ (put_flip fun e => h' e.symm))
+
+/-- If all pieces can be put in place one after the other, all walks in `Q` with the same ends
+deform into each other. -/
+theorem falls_flat (legal : ∀ s, Q s → L s) {l : List I} (falls : Falls Q r l)
+    (cover : ∀ s, Q s → ∀ j, s j ≠ r j → j ∈ l) {a b : List (I → Bool)} (h : Walk Q s a t)
+    (k : Walk Q s b t) : Deform L s a b := by
+  have pull : ∀ {s t a}, Walk Q s a t → Deform L s (straight r l s) (a ++ straight r l t) := by
+    intro s t a w
+    induction w with
+    | stop _ => exact .refl _ _
+    | move qs m w ih =>
+      exact (straight_step legal l falls qs w.first (cover _ qs) (cover _ w.first) m).trans
+        (.cons (legal _ w.first) m ih)
+  have both := (pull h).symm.trans (pull k)
+  have down := (straight_walk l falls h.last (cover _ h.last)).mono legal
+  obtain ⟨c, _, e, _⟩ := down.reverse
+  have h1 := Deform.left (h.mono legal) e
+  have h2 := Deform.left (k.mono legal) e
+  have h3 := both.right c
+  rw [List.append_assoc, List.append_assoc] at h3
+  rw [List.append_nil] at h1 h2
+  exact (h1.symm.trans h3).trans h2
+
+theorem falls_joined {l : List I} (falls : Falls Q r l)
+    (cover : ∀ s, Q s → ∀ j, s j ≠ r j → j ∈ l) (qs : Q s) (qt : Q t) : ∃ a, Walk Q s a t := by
+  obtain ⟨c, w, _, _⟩ := (straight_walk l falls qt (cover _ qt)).reverse
+  exact ⟨_, (straight_walk l falls qs (cover _ qs)).append w⟩
+
+end Straight
+
+/-! ### Two sets without loops that meet in connected pieces -/
+
+/-- Let every move of `S` stay in `A` or stay in `B`. Let walks in `A` and walks in `B` make no
+loops. Whenever a walk in `B` joins two states of `A`, let some walk in both sets join them. Then
+every walk between states of `A` deforms into a walk in `A`. -/
+theorem glue {S A B : (I → Bool) → Prop} (AS : ∀ s, A s → S s)
+    (cover : ∀ s t, S s → S t → OneMove s t → (A s ∧ A t) ∨ (B s ∧ B t))
+    (flatB : ∀ {s t a b}, Walk B s a t → Walk B s b t → Deform S s a b)
+    (meet : ∀ {s t a}, Walk B s a t → A s → A t → ∃ b, Walk (fun u => A u ∧ B u) s b t)
+    {c t : I → Bool} {a : List (I → Bool)} (w : Walk S c a t) : A t →
+    (A c → ∃ b, Walk A c b t ∧ Deform S c a b) ∧
+    (∀ s p, A s → Walk B s p c → ∃ b, Walk A s b t ∧ Deform S s (p ++ a) b) := by
+  induction w with
+  | stop _ =>
+    intro ht
+    refine ⟨fun hc => ⟨[], .stop hc, .refl _ _⟩, fun s p hs wp => ?_⟩
+    obtain ⟨b, wb⟩ := meet wp hs ht
+    refine ⟨b, wb.mono fun _ h => h.1, ?_⟩
+    rw [List.append_nil]
+    exact flatB wp (wb.mono fun _ h => h.2)
+  | @move c c' t a' hc m w ih =>
+    intro ht
+    have ih := ih ht
+    rcases cover c c' hc w.first m with ⟨h, h'⟩ | ⟨h, h'⟩
+    · obtain ⟨b, wb, db⟩ := ih.1 h'
+      have first : Walk A c (c' :: b) t := .move h m wb
+      have same : Deform S c (c' :: a') (c' :: b) := .cons w.first m db
+      refine ⟨fun _ => ⟨_, first, same⟩, fun s p hs wp => ?_⟩
+      obtain ⟨q, wq⟩ := meet wp hs h
+      have wq' : Walk A s q c := wq.mono fun _ h => h.1
+      refine ⟨q ++ (c' :: b), wq'.append first, ?_⟩
+      exact ((flatB wp (wq.mono fun _ h => h.2)).right _).trans
+        (Deform.left (wq'.mono AS) same)
+    · refine ⟨fun hA => ih.2 c [c'] hA (.move h m (.stop h')), fun s p hs wp => ?_⟩
+      have := ih.2 s (p ++ [c']) hs (wp.append (.move h m (.stop h')))
+      simpa only [List.append_assoc, List.cons_append, List.nil_append] using this
+
+/-- Under the conditions of `glue` the whole set has no loops, when walks in `A` make no loops
+and every state can walk to `A`. -/
+theorem glue_flat {S A B : (I → Bool) → Prop} (AS : ∀ s, A s → S s)
+    (cover : ∀ s t, S s → S t → OneMove s t → (A s ∧ A t) ∨ (B s ∧ B t))
+    (flatA : ∀ {s t a b}, Walk A s a t → Walk A s b t → Deform S s a b)
+    (flatB : ∀ {s t a b}, Walk B s a t → Walk B s b t → Deform S s a b)
+    (meet : ∀ {s t a}, Walk B s a t → A s → A t → ∃ b, Walk (fun u => A u ∧ B u) s b t)
+    (home : ∀ s, S s → ∃ t a, A t ∧ Walk S s a t)
+    {s t : I → Bool} {a b : List (I → Bool)} (h : Walk S s a t) (k : Walk S s b t) :
+    Deform S s a b := by
+  refine same_of_closed (fun {x a} w => ?_) h k
+  obtain ⟨z, c, hz, wc⟩ := home x w.first
+  obtain ⟨c', wc', e1, _⟩ := wc.reverse
+  have loop : Walk S z (c' ++ (a ++ c)) z := wc'.append (w.append wc)
+  obtain ⟨b, wb, db⟩ := (glue AS cover flatB meet loop hz).1 hz
+  have none : Deform S z (c' ++ (a ++ c)) [] := db.trans (flatA wb (.stop hz))
+  have h1 : Deform S x (c ++ ((c' ++ (a ++ c)) ++ c')) (c ++ ([] ++ c')) :=
+    Deform.left wc (none.right c')
+  have h2 : Deform S x (c ++ ((c' ++ (a ++ c)) ++ c')) a := by
+    have p1 : Deform S x ((c ++ c') ++ (a ++ (c ++ c'))) ([] ++ (a ++ (c ++ c'))) := e1.right _
+    have p2 : Deform S x (a ++ (c ++ c')) (a ++ []) := Deform.left w e1
+    have p3 := p1.trans p2
+    simpa only [List.append_assoc, List.nil_append, List.append_nil] using p3
+  exact (h2.symm.trans h1).trans e1
+
+/-! ### The machine with three copies -/
+
+/-- The hidden pieces: a switch for each copy and the pieces of each copy. -/
+abbrev Hid (D : Type) := Fin 3 ⊕ (Fin 3 × D)
+
+/-- What is written in copy `c`. -/
+def copy (h : Hid D → Bool) (c : Fin 3) : D → Bool := fun d => h (.inr (c, d))
+
+/-- At least one switch is on. A copy that is switched on is correct. Two copies that are switched
+on are nested in the order of the copies. -/
+structure Three (Good : (D → Bool) → Prop) (Le : (D → Bool) → (D → Bool) → Prop)
+    (h : Hid D → Bool) : Prop where
+  some : ∃ c, h (.inl c) = true
+  good : ∀ c, h (.inl c) = true → Good (copy h c)
+  nest : ∀ c c', c < c' → h (.inl c) = true → h (.inl c') = true → Le (copy h c) (copy h c')
+
+section Copies
+
+variable {Good : (D → Bool) → Prop} {Le : (D → Bool) → (D → Bool) → Prop}
+variable {h s t : Hid D → Bool} {p q e : D → Bool} {c : Fin 3} {K : Prop}
+
+/-- The states in which copy 0 may be switched on with `p` in it. If `K` holds, then `p` is
+already there. -/
+structure Room (Good : (D → Bool) → Prop) (Le : (D → Bool) → (D → Bool) → Prop) (K : Prop)
+    (p : D → Bool) (h : Hid D → Bool) : Prop where
+  legal : Three Good Le h
+  low : h (.inl 0) = true → copy h 0 = p
+  above : ∀ c, 0 < c → h (.inl c) = true → Le p (copy h c)
+  fixed : K → copy h 0 = p
+
+theorem copy_put_bit {c c' : Fin 3} (n : c' ≠ c) (d : D) (b : Bool) :
+    copy (put h (.inr (c, d)) b) c' = copy h c' :=
+  funext fun d' => put_other h b (by simp [n])
+
+theorem copy_put_switch (c c' : Fin 3) (b : Bool) : copy (put h (.inl c) b) c' = copy h c' :=
+  funext fun d => put_other h b (by simp)
+
+/-- A copy that is switched off can be rewritten. -/
+theorem room_bit (a : Room Good Le K p h) (off : h (.inl c) = false) (nk : c = 0 → ¬ K) (d : D)
+    (b : Bool) : Room Good Le K p (put h (.inr (c, d)) b) := by
+  have sw : ∀ c', put h (.inr (c, d)) b (.inl c') = h (.inl c') := fun c' => put_other h b (by simp)
+  have on : ∀ {c'}, put h (.inr (c, d)) b (.inl c') = true → h (.inl c') = true ∧ c' ≠ c := by
+    intro c' k
+    rw [sw] at k
+    exact ⟨k, fun e => by rw [e, off] at k; exact Bool.noConfusion k⟩
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+  · obtain ⟨c', k⟩ := a.legal.some
+    exact ⟨c', (sw c').trans k⟩
+  · intro c' k
+    rw [copy_put_bit (on k).2]
+    exact a.legal.good c' (on k).1
+  · intro c' c'' l k k'
+    rw [copy_put_bit (on k).2, copy_put_bit (on k').2]
+    exact a.legal.nest c' c'' l (on k).1 (on k').1
+  · intro k
+    rw [copy_put_bit (on k).2]
+    exact a.low (on k).1
+  · intro c' l k
+    rw [copy_put_bit (on k).2]
+    exact a.above c' l (on k).1
+  · intro k
+    rw [copy_put_bit fun e => nk e.symm k]
+    exact a.fixed k
+
+/-- While copy 0 is on the others can be switched off. -/
+theorem room_off (a : Room Good Le K p h) (on : h (.inl 0) = true) (n : c ≠ 0) :
+    Room Good Le K p (put h (.inl c) false) := by
+  have sw : ∀ {c'}, put h (.inl c) false (.inl c') = true → h (.inl c') = true := by
+    intro c' k
+    by_cases e : c' = c
+    · rw [e, put_same] at k; exact Bool.noConfusion k
+    · rw [put_other h _ (by simp [e])] at k; exact k
+  refine ⟨⟨⟨0, ?_⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+  · rw [put_other h _ (by simp [n.symm])]; exact on
+  · intro c' k; rw [copy_put_switch]; exact a.legal.good c' (sw k)
+  · intro c' c'' l k k'; rw [copy_put_switch, copy_put_switch]
+    exact a.legal.nest c' c'' l (sw k) (sw k')
+  · intro k; rw [copy_put_switch]; exact a.low (sw k)
+  · intro c' l k; rw [copy_put_switch]; exact a.above c' l (sw k)
+  · intro k; rw [copy_put_switch]; exact a.fixed k
+
+/-- When `p` is in copy 0 this copy can be switched on. -/
+theorem room_on (a : Room Good Le K p h) (gp : Good p) (e : copy h 0 = p) :
+    Room Good Le K p (put h (.inl 0) true) := by
+  have sw : ∀ {c'}, c' ≠ 0 → put h (.inl 0) true (.inl c') = h (.inl c') :=
+    fun n => put_other h _ (by simp [n])
+  refine ⟨⟨⟨0, put_same _ _ _⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+  · intro c' k; rw [copy_put_switch]
+    by_cases z : c' = 0
+    · rw [z, e]; exact gp
+    · exact a.legal.good c' ((sw z).symm.trans k)
+  · intro c' c'' l k k'; rw [copy_put_switch, copy_put_switch]
+    have z'' : c'' ≠ 0 := fun z => by rw [z] at l; exact absurd l (Fin.not_lt_zero c')
+    have k'' := (sw z'').symm.trans k'
+    by_cases z : c' = 0
+    · rw [z, e]; exact a.above c'' (z ▸ l) k''
+    · exact a.legal.nest c' c'' l ((sw z).symm.trans k) k''
+  · intro _; rw [copy_put_switch]; exact e
+  · intro c' l k; rw [copy_put_switch]
+    exact a.above c' l ((sw fun z => by rw [z] at l; exact absurd l (Fin.not_lt_zero 0)).symm.trans k)
+  · intro _; rw [copy_put_switch]; exact e
+
+/-- The state of rest. Copy 0 is on, the others are off, and `p` is in every copy. -/
+def rest (p : D → Bool) : Hid D → Bool
+  | .inl c => decide (c = 0)
+  | .inr (_, d) => p d
+
+/-- The pieces of copy `c`. -/
+def bits [Listed D] (c : Fin 3) : List (Hid D) := (Listed.all : List D).map fun d => .inr (c, d)
+
+theorem mem_bits [Listed D] {c : Fin 3} {i : Hid D} : i ∈ bits c ↔ ∃ d, i = .inr (c, d) :=
+  ⟨fun h => let ⟨d, _, e⟩ := List.mem_map.1 h; ⟨d, e.symm⟩,
+    fun ⟨d, e⟩ => List.mem_map.2 ⟨d, Listed.complete d, e.symm⟩⟩
+
+/-- The order in which the pieces are put to rest. -/
+def order (D : Type) [Listed D] : List (Hid D) :=
+  bits 0 ++ ([.inl 0] ++ ([.inl 1, .inl 2] ++ (bits 1 ++ (bits 2 ++ []))))
+
+theorem fin3 : ∀ c : Fin 3, c = 0 ∨ c = 1 ∨ c = 2 := by decide
+
+theorem last_two : ∀ c c' : Fin 3, c < c' → c ≠ 0 → c = 1 ∧ c' = 2 := by decide
+
+theorem mem_order [Listed D] (i : Hid D) : i ∈ order D := by
+  simp only [order, List.mem_append, mem_bits, List.mem_cons, List.mem_nil_iff, or_false]
+  rcases i with c | ⟨c, d⟩ <;> rcases fin3 c with e | e | e <;> subst e
+  · exact .inr (.inl rfl)
+  · exact .inr (.inr (.inl (.inl rfl)))
+  · exact .inr (.inr (.inl (.inr rfl)))
+  · exact .inl ⟨d, rfl⟩
+  · exact .inr (.inr (.inr (.inl ⟨d, rfl⟩)))
+  · exact .inr (.inr (.inr (.inr ⟨d, rfl⟩)))
+
+theorem room_falls [Listed D] (gp : Good p) : Falls (Room Good Le K p) (rest p) (order D) := by
+  have sit : ∀ {s : Hid D → Bool} {c : Fin 3}, ¬ s (.inl c) ≠ rest p (.inl c) →
+      s (.inl c) = decide (c = 0) := fun h => Classical.byContradiction h
+  have none : Falls (Room Good Le K p) (rest p) [] := trivial
+  refine falls_append (falls_append (falls_append (falls_append (falls_append none _ ?_) _ ?_) _
+    ?_) _ ?_) _ ?_
+  · intro i hi s a cover _
+    obtain ⟨d, e⟩ := mem_bits.1 hi
+    have off : s (.inl 2) = false := sit fun k => by
+      have := cover _ k
+      simp [mem_bits] at this
+    rw [e]
+    exact room_bit a off (by simp) d _
+  · intro i hi s a cover _
+    obtain ⟨d, e⟩ := mem_bits.1 hi
+    have off : s (.inl 1) = false := sit fun k => by
+      have := cover _ k
+      simp [mem_bits] at this
+    rw [e]
+    exact room_bit a off (by simp) d _
+  · intro i hi s a cover _
+    have on : s (.inl 0) = true := sit fun k => by
+      have := cover _ k
+      simp [mem_bits] at this
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at hi
+    rcases hi with e | e <;> rw [e]
+    · exact room_off a on (by simp)
+    · exact room_off a on (by simp)
+  · intro i hi s a cover _
+    rw [List.mem_singleton.1 hi]
+    refine room_on a gp (funext fun d => Classical.byContradiction fun k => ?_)
+    have := cover (.inr (0, d)) k
+    simp [mem_bits] at this
+  · intro i hi s a _ ne
+    obtain ⟨d, e⟩ := mem_bits.1 hi
+    subst e
+    have nk : ¬ K := fun k => ne (congrFun (a.fixed k) d)
+    have off : s (.inl 0) = false := by
+      cases k : s (.inl 0) with
+      | false => rfl
+      | true => exact absurd (congrFun (a.low k) d) ne
+    exact room_bit a off (fun _ => nk) d _
+
+theorem room_flat [Listed D] (gp : Good p) {a b : List (Hid D → Bool)}
+    (w : Walk (Room Good Le K p) s a t) (v : Walk (Room Good Le K p) s b t) :
+    Deform (Three Good Le) s a b :=
+  falls_flat (fun _ k => k.legal) (room_falls gp) (fun _ _ j _ => mem_order j) w v
+
+theorem room_joined [Listed D] (gp : Good p) (hs : Room Good Le K p s) (ht : Room Good Le K p t) :
+    ∃ a, Walk (Room Good Le K p) s a t :=
+  falls_joined (room_falls gp) (fun _ _ j _ => mem_order j) hs ht
+
+/-! ### Two copies are connected
+
+Copy 0 is off and holds `p`. The other two copies hold proofs above `p`. -/
+
+/-- Copy 0 is off and holds `p`, and what the other copies show is above `p`. -/
+structure Off (Good : (D → Bool) → Prop) (Le : (D → Bool) → (D → Bool) → Prop)
+    (p : D → Bool) (h : Hid D → Bool) : Prop where
+  legal : Three Good Le h
+  off : h (.inl 0) = false
+  above : ∀ c, 0 < c → h (.inl c) = true → Le p (copy h c)
+  fixed : copy h 0 = p
+
+/-- The state `h` with `q` written in copy `c`. -/
+def fill (h : Hid D → Bool) (c : Fin 3) (q : D → Bool) : Hid D → Bool
+  | .inl c' => h (.inl c')
+  | .inr (c', d) => if c' = c then q d else h (.inr (c', d))
+
+theorem fill_same : copy (fill h c q) c = q := funext fun _ => if_pos rfl
+
+theorem fill_other {c' : Fin 3} (n : c' ≠ c) : copy (fill h c q) c' = copy h c' :=
+  funext fun _ => if_neg n
+
+/-- Hidden moves can write anything in a copy, if all ways to fill this copy are legal. -/
+theorem rewrite [Listed D] {S : (Hid D → Bool) → Prop} (c : Fin 3) (q : D → Bool)
+    (ok : ∀ k : Hid D → Bool, (∀ c', k (.inl c') = h (.inl c')) →
+      (∀ c', c' ≠ c → copy k c' = copy h c') → S k) : ∃ a, Walk S h a (fill h c q) := by
+  let Q : (Hid D → Bool) → Prop := fun k => (∀ c', k (.inl c') = h (.inl c')) ∧
+    ∀ c', c' ≠ c → copy k c' = copy h c'
+  have falls : Falls Q (fill h c q) (bits c ++ []) := by
+    refine falls_append (show Falls Q (fill h c q) [] from trivial) _ ?_
+    intro i hi s a _ _
+    obtain ⟨d, e⟩ := mem_bits.1 hi
+    rw [e]
+    exact ⟨fun c' => (put_other s _ (by simp)).trans (a.1 c'),
+      fun c' n => (copy_put_bit n d _).trans (a.2 c' n)⟩
+  have w : Walk Q h _ (fill h c q) := straight_walk _ falls ⟨fun _ => rfl, fun _ _ => rfl⟩ (by
+    intro j hj
+    rw [List.append_nil]
+    rcases j with c' | ⟨c', d⟩
+    · exact absurd rfl hj
+    · by_cases n : c' = c
+      · exact mem_bits.2 ⟨d, by rw [n]⟩
+      · exact absurd (if_neg n).symm hj)
+  exact ⟨_, w.mono fun k a => ok k a.1 a.2⟩
+
+theorem off_fill (a : Off Good Le p h) (off : h (.inl c) = false) (pos : c ≠ 0)
+    (k : Hid D → Bool) (sw : ∀ c', k (.inl c') = h (.inl c'))
+    (same : ∀ c', c' ≠ c → copy k c' = copy h c') : Off Good Le p k := by
+  have on : ∀ {c'}, k (.inl c') = true → h (.inl c') = true ∧ c' ≠ c := by
+    intro c' k
+    rw [sw] at k
+    exact ⟨k, fun e => by rw [e, off] at k; exact Bool.noConfusion k⟩
+  refine ⟨⟨?_, ?_, ?_⟩, (sw 0).trans a.off, ?_, (same 0 pos.symm).trans a.fixed⟩
+  · obtain ⟨c', k⟩ := a.legal.some
+    exact ⟨c', (sw c').trans k⟩
+  · intro c' k
+    rw [same c' (on k).2]
+    exact a.legal.good c' (on k).1
+  · intro c' c'' l k k'
+    rw [same c' (on k).2, same c'' (on k').2]
+    exact a.legal.nest c' c'' l (on k).1 (on k').1
+  · intro c' l k
+    rw [same c' (on k).2]
+    exact a.above c' l (on k).1
+
+/-- Copy 1 is on, the other copies are off, and `p` is in every copy. -/
+def door (p : D → Bool) : Hid D → Bool
+  | .inl c => decide (c = 1)
+  | .inr (_, d) => p d
+
+theorem flip_switch {b : Bool} (n : b ≠ h (.inl c)) : OneMove h (put h (.inl c) b) :=
+  ⟨_, put_flip n⟩
+
+/-- First case. Copy 1 is off. Write `p` in it, switch it on, switch copy 2 off and write `p`. -/
+theorem off_first [Listed D] (gp : Good p) (self : ∀ q, Good q → Le q q) (a : Off Good Le p h)
+    (o1 : h (.inl 1) = false) : ∃ w, Walk (Off Good Le p) h w (door p) := by
+  have o2 : h (.inl 2) = true := by
+    obtain ⟨c, k⟩ := a.legal.some
+    rcases fin3 c with e | e | e <;> rw [e] at k
+    · rw [a.off] at k; exact Bool.noConfusion k
+    · rw [o1] at k; exact Bool.noConfusion k
+    · exact k
+  obtain ⟨w1, k1⟩ := rewrite (S := Off Good Le p) 1 p (off_fill a o1 (by simp))
+  have a1 := k1.last
+  have b1 : fill h 1 p (.inl 1) = false := o1
+  have c1 : copy (fill h 1 p) 1 = p := fill_same
+  -- switch copy 1 on
+  have a2 : Off Good Le p (put (fill h 1 p) (.inl 1) true) := by
+    have sw : ∀ {c'}, c' ≠ 1 → put (fill h 1 p) (.inl 1) true (.inl c') = fill h 1 p (.inl c') :=
+      fun n => put_other _ _ (by simp [n])
+    refine ⟨⟨⟨1, put_same _ _ _⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+    · intro c' k; rw [copy_put_switch]
+      by_cases z : c' = 1
+      · rw [z, c1]; exact gp
+      · exact a1.legal.good c' ((sw z).symm.trans k)
+    · intro c' c'' l k k'; rw [copy_put_switch, copy_put_switch]
+      have n0 : c' ≠ 0 := fun z => by
+        rw [z, sw (by simp), a1.off] at k; exact Bool.noConfusion k
+      have e' := last_two c' c'' l n0
+      rw [e'.1, e'.2, c1]
+      rw [e'.2, sw (by simp)] at k'
+      exact a1.above 2 (by decide) k'
+    · rw [sw (by simp)]; exact a1.off
+    · intro c' l k; rw [copy_put_switch]
+      by_cases z : c' = 1
+      · rw [z, c1]; exact self p gp
+      · exact a1.above c' l ((sw z).symm.trans k)
+    · rw [copy_put_switch]; exact a1.fixed
+  have m2 : OneMove (fill h 1 p) (put (fill h 1 p) (.inl 1) true) :=
+    flip_switch (by rw [b1]; simp)
+  generalize hk : put (fill h 1 p) (.inl 1) true = k at a2 m2
+  have k1on : k (.inl 1) = true := by rw [← hk]; exact put_same _ _ _
+  have k2on : k (.inl 2) = true := by rw [← hk, put_other _ _ (by simp)]; exact o2
+  have kcopy : copy k 1 = p := by rw [← hk, copy_put_switch]; exact c1
+  -- switch copy 2 off
+  have a3 : Off Good Le p (put k (.inl 2) false) := by
+    have sw : ∀ {c'}, put k (.inl 2) false (.inl c') = true → k (.inl c') = true := by
+      intro c' j
+      by_cases e : c' = 2
+      · rw [e, put_same] at j; exact Bool.noConfusion j
+      · rw [put_other k _ (by simp [e])] at j; exact j
+    refine ⟨⟨⟨1, ?_⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+    · rw [put_other k _ (by simp)]; exact k1on
+    · intro c' j; rw [copy_put_switch]; exact a2.legal.good c' (sw j)
+    · intro c' c'' l j j'; rw [copy_put_switch, copy_put_switch]
+      exact a2.legal.nest c' c'' l (sw j) (sw j')
+    · rw [put_other k _ (by simp)]; exact a2.off
+    · intro c' l j; rw [copy_put_switch]; exact a2.above c' l (sw j)
+    · rw [copy_put_switch]; exact a2.fixed
+  have m3 : OneMove k (put k (.inl 2) false) := flip_switch (by rw [k2on]; simp)
+  obtain ⟨w4, k4⟩ := rewrite (S := Off Good Le p) 2 p
+    (off_fill a3 (put_same _ _ _) (by simp))
+  have last : fill (put k (.inl 2) false) 2 p = door p := by
+    funext i
+    rcases i with c | ⟨c, d⟩
+    · show put k (.inl 2) false (.inl c) = decide (c = 1)
+      rcases fin3 c with e | e | e <;> rw [e]
+      · rw [put_other k _ (by simp), a2.off]; rfl
+      · rw [put_other k _ (by simp), k1on]; rfl
+      · rw [put_same]; rfl
+    · rcases fin3 c with e | e | e <;> rw [e]
+      · exact congrFun a3.fixed d
+      · show put k (.inl 2) false (.inr (1, d)) = p d
+        rw [put_other k _ (by simp)]; exact congrFun kcopy d
+      · exact congrFun fill_same d
+  rw [last] at k4
+  exact ⟨_, k1.append (.move a1 m2 (.move a2 m3 k4))⟩
+
+/-- From every state there is a walk to the door. -/
+theorem off_door [Listed D] (gp : Good p) (self : ∀ q, Good q → Le q q) (a : Off Good Le p h) :
+    ∃ w, Walk (Off Good Le p) h w (door p) := by
+  -- Second case. Copies 1 and 2 are both on. Switch copy 1 off.
+  have second : ∀ {h : Hid D → Bool}, Off Good Le p h → h (.inl 1) = true → h (.inl 2) = true →
+      ∃ w, Walk (Off Good Le p) h w (door p) := by
+    intro h a o1 o2
+    have sw : ∀ {c'}, put h (.inl 1) false (.inl c') = true → h (.inl c') = true := by
+      intro c' j
+      by_cases e : c' = 1
+      · rw [e, put_same] at j; exact Bool.noConfusion j
+      · rw [put_other h _ (by simp [e])] at j; exact j
+    have a1 : Off Good Le p (put h (.inl 1) false) := by
+      refine ⟨⟨⟨2, ?_⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+      · rw [put_other h _ (by simp)]; exact o2
+      · intro c' j; rw [copy_put_switch]; exact a.legal.good c' (sw j)
+      · intro c' c'' l j j'; rw [copy_put_switch, copy_put_switch]
+        exact a.legal.nest c' c'' l (sw j) (sw j')
+      · rw [put_other h _ (by simp)]; exact a.off
+      · intro c' l j; rw [copy_put_switch]; exact a.above c' l (sw j)
+      · rw [copy_put_switch]; exact a.fixed
+    obtain ⟨w, k⟩ := off_first gp self a1 (put_same _ _ _)
+    exact ⟨_, .move a (flip_switch (by rw [o1]; simp)) k⟩
+  cases o1 : h (.inl 1) with
+  | false => exact off_first gp self a o1
+  | true =>
+    cases o2 : h (.inl 2) with
+    | true => exact second a o1 o2
+    | false =>
+      -- Third case. Only copy 1 is on. Copy it to copy 2 and switch copy 2 on.
+      obtain ⟨w1, k1⟩ := rewrite (S := Off Good Le p) 2 (copy h 1) (off_fill a o2 (by simp))
+      have a1 := k1.last
+      have c2 : copy (fill h 2 (copy h 1)) 2 = copy h 1 := fill_same
+      have c1 : copy (fill h 2 (copy h 1)) 1 = copy h 1 := fill_other (by simp)
+      have g1 := a.legal.good 1 o1
+      have sw : ∀ {c'}, c' ≠ 2 → put (fill h 2 (copy h 1)) (.inl 2) true (.inl c') =
+          fill h 2 (copy h 1) (.inl c') := fun n => put_other _ _ (by simp [n])
+      have a2 : Off Good Le p (put (fill h 2 (copy h 1)) (.inl 2) true) := by
+        refine ⟨⟨⟨2, put_same _ _ _⟩, ?_, ?_⟩, ?_, ?_, ?_⟩
+        · intro c' k; rw [copy_put_switch]
+          by_cases z : c' = 2
+          · rw [z, c2]; exact g1
+          · exact a1.legal.good c' ((sw z).symm.trans k)
+        · intro c' c'' l k k'; rw [copy_put_switch, copy_put_switch]
+          have n0 : c' ≠ 0 := fun z => by
+            rw [z, sw (by simp), a1.off] at k; exact Bool.noConfusion k
+          have e' := last_two c' c'' l n0
+          rw [e'.1, e'.2, c1, c2]
+          exact self _ g1
+        · rw [sw (by simp)]; exact a1.off
+        · intro c' l k; rw [copy_put_switch]
+          by_cases z : c' = 2
+          · rw [z, c2]; exact a.above 1 (by decide) o1
+          · exact a1.above c' l ((sw z).symm.trans k)
+        · rw [copy_put_switch]; exact a1.fixed
+      obtain ⟨w, k⟩ := second a2 (by rw [sw (by simp)]; exact o1) (put_same _ _ _)
+      have b2 : fill h 2 (copy h 1) (.inl 2) = false := o2
+      exact ⟨_, k1.append (.move a1 (flip_switch (by rw [b2]; simp)) k)⟩
+
+theorem off_joined [Listed D] (gp : Good p) (self : ∀ q, Good q → Le q q) (hs : Off Good Le p s)
+    (ht : Off Good Le p t) : ∃ w, Walk (Off Good Le p) s w t := by
+  obtain ⟨a, wa⟩ := off_door gp self hs
+  obtain ⟨b, wb⟩ := off_door gp self ht
+  obtain ⟨c, wc, _, _⟩ := wb.reverse
+  exact ⟨_, wa.append wc⟩
+
+/-! ### Three copies are connected and have no loops -/
+
+/-- Copy 0 holds a correct proof and may be switched on. -/
+def Lies (Good : (D → Bool) → Prop) (Le : (D → Bool) → (D → Bool) → Prop)
+    (h : Hid D → Bool) : Prop :=
+  Three Good Le h ∧ Good (copy h 0) ∧ ∀ c, 0 < c → h (.inl c) = true → Le (copy h 0) (copy h c)
+
+theorem copy_move (m : OneMove s t) (c : Fin 3) :
+    copy t c = copy s c ∨ OneMove (copy s c) (copy t c) := by
+  obtain ⟨i, n, o⟩ := m
+  by_cases h : ∃ d, i = .inr (c, d)
+  · obtain ⟨d, e⟩ := h
+    subst e
+    exact Or.inr ⟨d, n, fun d' k => o _ (by simp [k])⟩
+  · exact Or.inl (funext fun d => o _ fun e => h ⟨d, e.symm⟩)
+
+/-- A correct proof in copy 0 cannot change as long as it may be switched on. -/
+theorem lies_room (apart : ∀ p q, Good p → Good q → ¬ OneMove p q) {a : List (Hid D → Bool)}
+    (w : Walk (Lies Good Le) s a t) : Walk (Room Good Le True (copy s 0)) s a t := by
+  have room : ∀ {u}, Lies Good Le u → ∀ {p}, copy u 0 = p → Room Good Le True p u := by
+    intro u a p e
+    subst e
+    exact ⟨a.1, fun _ => rfl, a.2.2, fun _ => rfl⟩
+  induction w with
+  | stop a => exact .stop (room a rfl)
+  | move a m w ih =>
+    have e := (copy_move m 0).resolve_right (apart _ _ a.2.1 w.first.2.1)
+    rw [e] at ih
+    exact .move (room a rfl) m ih
+
+/-- **Three copies make one class.** Let correct proofs never differ in one piece. Let every
+correct proof be above itself, and let `e` be a correct proof below all others. Then hidden moves
+join any two states of the machine with three copies, and hidden moves with the same ends deform
+into each other. -/
+theorem one_class [Listed D] (apart : ∀ p q, Good p → Good q → ¬ OneMove p q)
+    (self : ∀ p, Good p → Le p p) (ge : Good e) (least : ∀ p, Good p → Le e p) :
+    (∀ {s t}, Three Good Le s → Three Good Le t → ∃ a, Walk (Three Good Le) s a t) ∧
+    (∀ {s t a b}, Walk (Three Good Le) s a t → Walk (Three Good Le) s b t →
+      Deform (Three Good Le) s a b) := by
+  have inA : ∀ {u}, Three Good Le u → u (.inl 0) = false → Room Good Le False e u := by
+    intro u a off
+    exact ⟨a, fun on => by rw [off] at on; exact Bool.noConfusion on,
+      fun c _ on => least _ (a.good c on), False.elim⟩
+  have inB : ∀ {u}, Three Good Le u → u (.inl 0) = true → Lies Good Le u := fun a on =>
+    ⟨a, a.good 0 on, fun c l k => a.nest 0 c l on k⟩
+  have beside : ∀ {s t : Hid D → Bool}, OneMove s t → s (.inl 0) = true → t (.inl 0) = false →
+      (∀ c, 0 < c → t (.inl c) = s (.inl c)) ∧ ∀ c, copy t c = copy s c := by
+    intro s t m on off
+    obtain ⟨i, n, o⟩ := m
+    have e : .inl 0 = i := Classical.byContradiction fun k => by
+      have := o (.inl 0) k
+      rw [on, off] at this
+      exact Bool.noConfusion this
+    subst e
+    refine ⟨fun c l => o _ fun e => ?_, fun c => funext fun d => o _ (by simp)⟩
+    rw [Sum.inl.inj e] at l
+    exact absurd l (Fin.not_lt_zero 0)
+  have cover : ∀ s t, Three Good Le s → Three Good Le t → OneMove s t →
+      (Room Good Le False e s ∧ Room Good Le False e t) ∨ (Lies Good Le s ∧ Lies Good Le t) := by
+    intro s t hs ht m
+    cases s0 : s (.inl 0) with
+    | true =>
+      refine Or.inr ⟨inB hs s0, ?_⟩
+      cases t0 : t (.inl 0) with
+      | true => exact inB ht t0
+      | false =>
+        obtain ⟨b1, b2⟩ := beside m s0 t0
+        have bs := inB hs s0
+        refine ⟨ht, by rw [b2]; exact bs.2.1, fun c l on => ?_⟩
+        rw [b2, b2]
+        exact bs.2.2 c l ((b1 c l).symm.trans on)
+    | false =>
+      cases t0 : t (.inl 0) with
+      | true =>
+        refine Or.inr ⟨?_, inB ht t0⟩
+        obtain ⟨b1, b2⟩ := beside m.symm t0 s0
+        have bt := inB ht t0
+        refine ⟨hs, by rw [b2]; exact bt.2.1, fun c l on => ?_⟩
+        rw [b2, b2]
+        exact bt.2.2 c l ((b1 c l).symm.trans on)
+      | false => exact Or.inl ⟨inA hs s0, inA ht t0⟩
+  have meet : ∀ {s t a}, Walk (Lies Good Le) s a t → Room Good Le False e s →
+      Room Good Le False e t → ∃ b, Walk (fun u => Room Good Le False e u ∧ Lies Good Le u) s b t := by
+    intro s t a w hs ht
+    have r := lies_room apart w
+    by_cases pe : copy s 0 = e
+    · refine ⟨a, r.mono fun u k => ?_⟩
+      have ce := (k.fixed trivial).trans pe
+      refine ⟨⟨k.legal, fun _ => ce, fun c l on => pe ▸ k.above c l on, False.elim⟩, k.legal, ?_, ?_⟩
+      · rw [ce]; exact ge
+      · intro c l on; rw [ce]; exact pe ▸ k.above c l on
+    · have gs := w.first.2.1
+      have os : Off Good Le (copy s 0) s := by
+        refine ⟨hs.legal, ?_, w.first.2.2, rfl⟩
+        cases k : s (.inl 0) with
+        | false => rfl
+        | true => exact absurd (hs.low k) pe
+      have ct := r.last.fixed trivial
+      have ot : Off Good Le (copy s 0) t := by
+        refine ⟨ht.legal, ?_, r.last.above, ct⟩
+        cases k : t (.inl 0) with
+        | false => rfl
+        | true => exact absurd (ct.symm.trans (ht.low k)) pe
+      obtain ⟨b, wb⟩ := off_joined gs self os ot
+      refine ⟨b, wb.mono fun u k => ⟨inA k.legal k.off, k.legal, ?_, ?_⟩⟩
+      · rw [k.fixed]; exact gs
+      · intro c l on; rw [k.fixed]; exact k.above c l on
+  have home : ∀ s, Three Good Le s → ∃ t a, Room Good Le False e t ∧ Walk (Three Good Le) s a t := by
+    intro s hs
+    cases s0 : s (.inl 0) with
+    | false => exact ⟨s, [], inA hs s0, .stop hs⟩
+    | true =>
+      have gs := hs.good 0 s0
+      let m : Hid D → Bool := fun i => match i with
+        | .inl c => decide (c ≠ 2)
+        | .inr (_, d) => copy s 0 d
+      have rm : Room Good Le True (copy s 0) m :=
+        ⟨⟨⟨0, rfl⟩, fun _ _ => gs, fun _ _ _ _ _ => self _ gs⟩, fun _ => rfl,
+          fun _ _ _ => self _ gs, fun _ => rfl⟩
+      obtain ⟨a, w⟩ := room_joined gs (⟨hs, fun _ => rfl, fun c l on => hs.nest 0 c l s0 on,
+        fun _ => rfl⟩ : Room Good Le True (copy s 0) s) rm
+      have ld : Three Good Le (door (copy s 0)) :=
+        ⟨⟨1, rfl⟩, fun _ _ => gs, fun _ _ _ _ _ => self _ gs⟩
+      have step : OneMove m (door (copy s 0)) := by
+        refine ⟨.inl 0, by simp [m, door], fun j n => ?_⟩
+        rcases j with c | ⟨c, d⟩
+        · rcases fin3 c with e | e | e <;> subst e
+          · exact absurd rfl n
+          · rfl
+          · rfl
+        · rfl
+      exact ⟨_, _, inA ld rfl, (w.mono fun _ k => k.legal).append (.move rm.legal step (.stop ld))⟩
+  constructor
+  · intro s t hs ht
+    obtain ⟨s', a, as', wa⟩ := home s hs
+    obtain ⟨t', b, bt', wb⟩ := home t ht
+    obtain ⟨c, wc⟩ := room_joined ge as' bt'
+    obtain ⟨b', wb', _, _⟩ := wb.reverse
+    exact ⟨_, wa.append ((wc.mono fun _ k => k.legal).append wb')⟩
+  · intro s t a b wa wb
+    exact glue_flat (A := Room Good Le False e) (B := Lies Good Le) (fun _ k => k.legal) cover
+      (fun h k => room_flat ge h k)
+      (fun h k => room_flat h.first.2.1 (lies_room apart h) (lies_room apart k)) meet home wa wb
+
+end Copies
+
+/-! ### The machine plays the puzzle with its loops -/
+
+/-- What the written proofs must satisfy. `Good x d` says that `d` is a correct proof for the
+visible position `x`. `Le d d'` says that `d'` is correct wherever `d` is, as for two faces of
+which the first lies in the second.
+
+* `accept`: a correct proof exists only for a legal position.
+* `apart`: two correct proofs for one position never differ in just one piece.
+* `self`: every correct proof is above itself.
+* `point`: every legal position has a correct proof below all its correct proofs.
+* `edge`: every legal move has a proof that is correct before and after the move and lies below
+  all proofs of this kind.
+* `square`: every legal square has a proof that is correct at its four corners. -/
+structure Proofs (R : (V → Bool) → Prop) (Good : (V → Bool) → (D → Bool) → Prop)
+    (Le : (D → Bool) → (D → Bool) → Prop) : Prop where
+  accept : ∀ x d, Good x d → R x
+  apart : ∀ x p q, Good x p → Good x q → ¬ OneMove p q
+  self : ∀ x p, Good x p → Le p p
+  point : ∀ x, R x → ∃ e, Good x e ∧ ∀ d, Good x d → Le e d
+  edge : ∀ x y, R x → R y → OneMove x y →
+    ∃ e, (Good x e ∧ Good y e) ∧ ∀ d, Good x d ∧ Good y d → Le e d
+  square : ∀ x y z u i j, i ≠ j → R x → R y → R z → R u → Flip i x y → Flip j y z →
+    Flip j x u → Flip i u z → ∃ d, Good x d ∧ Good y d ∧ Good z d ∧ Good u d
+
+theorem three_both {G G' : (D → Bool) → Prop} {Le : (D → Bool) → (D → Bool) → Prop}
+    (h : Hid D → Bool) : Three (fun d => G d ∧ G' d) Le h ↔ Three G Le h ∧ Three G' Le h :=
+  ⟨fun a => ⟨⟨a.some, fun c k => (a.good c k).1, a.nest⟩, ⟨a.some, fun c k => (a.good c k).2, a.nest⟩⟩,
+    fun ⟨a, b⟩ => ⟨a.some, fun c k => ⟨a.good c k, b.good c k⟩, a.nest⟩⟩
+
+/-- All switches are on and every copy holds `d`. -/
+def full (d : D → Bool) : Hid D → Bool
+  | .inl _ => true
+  | .inr (_, i) => d i
+
+theorem three_full {G : (D → Bool) → Prop} {Le : (D → Bool) → (D → Bool) → Prop} {d : D → Bool}
+    (g : G d) (self : Le d d) : Three G Le (full d) :=
+  ⟨⟨0, rfl⟩, fun _ _ => g, fun _ _ _ _ _ => self⟩
+
+/-- The hidden pieces of the machine with three copies keep the loops. -/
+theorem three_tight [Listed D] {R : (V → Bool) → Prop} {Good : (V → Bool) → (D → Bool) → Prop}
+    {Le : (D → Bool) → (D → Bool) → Prop} (P : Proofs R Good Le) :
+    Tight R fun x => Three (Good x) Le where
+  fit x _ a := by
+    obtain ⟨c, k⟩ := a.some
+    exact P.accept x _ (a.good c k)
+  fill x r := by
+    obtain ⟨e, g, _⟩ := P.point x r
+    exact ⟨full e, three_full g (P.self x e g)⟩
+  joined x h g a b := by
+    obtain ⟨c, k⟩ := a.some
+    obtain ⟨e, ge, least⟩ := P.point x (P.accept x _ (a.good c k))
+    exact (one_class (P.apart x) (P.self x) ge least).1 a b
+  flat x h g a b wa wb := by
+    obtain ⟨c, k⟩ := wa.first.some
+    obtain ⟨e, ge, least⟩ := P.point x (P.accept x _ (wa.first.good c k))
+    exact (one_class (P.apart x) (P.self x) ge least).2 wa wb
+  edge x y rx ry m := by
+    obtain ⟨e, ⟨gx, gy⟩, _⟩ := P.edge x y rx ry m
+    exact ⟨full e, three_full gx (P.self x e gx), three_full gy (P.self x e gx)⟩
+  edge_joined x y h g m a b := by
+    obtain ⟨c, k⟩ := a.1.some
+    obtain ⟨e, ge, least⟩ := P.edge x y (P.accept x _ (a.1.good c k))
+      (P.accept y _ (a.2.good c k)) m
+    obtain ⟨w, hw⟩ := (one_class (Good := fun d => Good x d ∧ Good y d) (Le := Le)
+      (fun p q gp gq => P.apart x p q gp.1 gq.1) (fun p gp => P.self x p gp.1) ge least).1
+      ((three_both h).2 a) ((three_both g).2 b)
+    exact ⟨w, hw.mono fun k => (three_both k).1⟩
+  square x y z u i j n rx ry rz ru f g f' g' := by
+    obtain ⟨d, gx, gy, gz, gu⟩ := P.square x y z u i j n rx ry rz ru f g f' g'
+    have self := P.self x d gx
+    exact ⟨full d, three_full gx self, three_full gy self, three_full gz self, three_full gu self⟩
+
+/-- **Three copies keep the loops.** Let written proofs be as in `Proofs`. Then the machine with
+three copies shows exactly the legal positions. Every solution can be played between any two
+states that show its ends, with no extra visible move. Two plays with the same ends deform into
+each other exactly when the solutions that they show do. -/
+theorem three_copies [Listed D] {R : (V → Bool) → Prop} {Good : (V → Bool) → (D → Bool) → Prop}
+    {Le : (D → Bool) → (D → Bool) → Prop} (P : Proofs R Good Le) :
+    SameLoops Sum.inl R (Full fun x => Three (Good x) Le) := same_loops (three_tight P)
+
+/-! ### Written faces of dimension at most two
+
+The puzzle is given by rules `F` on `n` visible pieces and hidden pieces `W`, for instance by a
+circuit with one hidden piece for each gate. A written proof names two settings. The settings
+between them form a face. Two counters make sure that each of the two settings has at most one
+piece up that the other has down. So the face has dimension at most two, and its corners are the
+two settings, the setting `low` where both are up and the setting `high` where one is up. All four
+corners are checked against the rules. -/
+
+section Faces
+
+open CompactMachine (Rule Meets Readable Clean)
+
+variable {n : Nat} {W : Type} {F : List (Rule (Fin n ⊕ W))} {x y z u p q : Fin n → Bool}
+
+/-- The pieces of one written proof. The pieces with `twin = true` repeat the others. -/
+inductive Sheet (n : Nat) (W : Type)
+  | low (v : Fin n)
+  | high (v : Fin n)
+  | mid (twin side : Bool) (v : Fin n)
+  | count (twin side : Bool) (j : Fin (n + 1))
+  | work (corner : Fin 4) (w : W)
+
+/-- The four corners. -/
+def corner : Fin 4 → Fin n → Sheet n W
+  | 0, v => .low v
+  | 1, v => .mid false false v
+  | 2, v => .mid false true v
+  | 3, v => .high v
+
+/-- What a correct proof `d` for the position `x` has to satisfy. -/
+structure Checked (F : List (Rule (Fin n ⊕ W))) (x : Fin n → Bool) (d : Sheet n W → Bool) :
+    Prop where
+  above : ∀ v, d (.low v) = true → x v = true
+  below : ∀ v, x v = true → d (.high v) = true
+  under : ∀ b v, d (.low v) = true → d (.mid false b v) = true
+  both : ∀ v, d (.mid false false v) = true → d (.mid false true v) = true → d (.low v) = true
+  over : ∀ b v, d (.mid false b v) = true → d (.high v) = true
+  either : ∀ v, d (.high v) = true → d (.mid false false v) = true ∨ d (.mid false true v) = true
+  keeps : ∀ b (v : Fin n), d (.count false b v.castSucc) = true → d (.count false b v.succ) = true
+  marks : ∀ b v, d (.mid false b v) = true → d (.mid false (!b) v) = true ∨
+    d (.count false b v.succ) = true
+  once : ∀ b v, d (.count false b v.castSucc) = true → d (.mid false b v) = true →
+    d (.mid false (!b) v) = true
+  twins : ∀ b v, d (.mid false b v) = d (.mid true b v)
+  counts : ∀ b j, d (.count false b j) = d (.count true b j)
+  passes : ∀ k, Meets F (CompactMachine.join (fun v => d (corner k v)) fun w => d (.work k w))
+
+/-- The face of `d` lies in the face of `d'`. -/
+def Inside (d d' : Sheet n W → Bool) : Prop :=
+  ∀ v, (d' (.low v) = true → d (.low v) = true) ∧ (d (.high v) = true → d' (.high v) = true)
+
+/-- Once a counter is up it stays up. -/
+theorem stays_up {d : Sheet n W → Bool} (ok : Checked F x d) {b : Bool} {i : Nat} (hi : i < n + 1)
+    (up : d (.count false b ⟨i, hi⟩) = true) :
+    ∀ k (hk : i + k < n + 1), d (.count false b ⟨i + k, hk⟩) = true
+  | 0, _ => up
+  | k + 1, hk => by
+    have small : i + k < n := by omega
+    exact ok.keeps b ⟨i + k, small⟩ (stays_up ok hi up k (by omega))
+
+/-- Each of the two settings has at most one piece up that the other has down. -/
+theorem one_mark {d : Sheet n W → Bool} (ok : Checked F x d) {b : Bool} {i j : Fin n}
+    (hi : d (.mid false b i) = true) (li : d (.mid false (!b) i) = false)
+    (hj : d (.mid false b j) = true) (lj : d (.mid false (!b) j) = false) : i = j := by
+  have no : ∀ a c : Fin n, a.val < c.val → d (.mid false b a) = true →
+      d (.mid false (!b) a) = false → d (.mid false b c) = true →
+      d (.mid false (!b) c) = false → False := by
+    intro a c ac ha la hc lc
+    have up := (ok.marks b a ha).resolve_left (by rw [la]; simp)
+    have far := stays_up ok (i := a.val + 1) (by omega) up (c.val - (a.val + 1)) (by omega)
+    have e : (⟨a.val + 1 + (c.val - (a.val + 1)), by omega⟩ : Fin (n + 1)) = c.castSucc := by
+      apply Fin.ext
+      show a.val + 1 + (c.val - (a.val + 1)) = c.val
+      omega
+    rw [e] at far
+    have := ok.once b c far hc
+    rw [lc] at this
+    exact Bool.noConfusion this
+  apply Fin.ext
+  rcases Nat.lt_trichotomy i.val j.val with h | h | h
+  · exact (no i j h hi li hj lj).elim
+  · exact h
+  · exact (no j i h hj lj hi li).elim
+
+/-- A position in a checked face is one of its corners, so it is legal. -/
+theorem checked_accept {d : Sheet n W → Bool} (ok : Checked F x d) : Readable F x := by
+  have side : ∀ b, (∀ v, d (.mid false b v) = true → d (.mid false (!b) v) = false → x v = true) ∨
+      (∀ v, d (.mid false b v) = true → d (.mid false (!b) v) = false → x v = false) := by
+    intro b
+    by_cases h : ∃ v, d (.mid false b v) = true ∧ d (.mid false (!b) v) = false ∧ x v = true
+    · obtain ⟨v, h1, h2, h3⟩ := h
+      exact Or.inl fun u k1 k2 => by rw [one_mark ok k1 k2 h1 h2]; exact h3
+    · refine Or.inr fun u k1 k2 => ?_
+      cases e : x u with
+      | false => rfl
+      | true => exact absurd ⟨u, k1, k2, e⟩ h
+  have is : ∀ k, (∀ v, d (corner k v) = x v) → Readable F x := by
+    intro k e
+    have := ok.passes k
+    rw [show (fun v => d (corner k v)) = x from funext e] at this
+    exact ⟨_, this⟩
+  rcases side false with h | h <;> rcases side true with h' | h'
+  · refine is 3 fun v => ?_
+    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = true := h v
+    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = true := h' v
+    have a := ok.below v
+    have b := ok.either v
+    have c := ok.above v
+    have e := ok.both v
+    show d (.high v) = x v
+    revert h h' a b c e
+    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+      cases d (.low v) <;> cases x v <;> simp
+  · refine is 1 fun v => ?_
+    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = true := h v
+    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = false := h' v
+    have a := ok.below v
+    have b := ok.either v
+    have c := ok.above v
+    have e := ok.both v
+    show d (.mid false false v) = x v
+    revert h h' a b c e
+    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+      cases d (.low v) <;> cases x v <;> simp
+  · refine is 2 fun v => ?_
+    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = false := h v
+    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = true := h' v
+    have a := ok.below v
+    have b := ok.either v
+    have c := ok.above v
+    have e := ok.both v
+    show d (.mid false true v) = x v
+    revert h h' a b c e
+    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+      cases d (.low v) <;> cases x v <;> simp
+  · refine is 0 fun v => ?_
+    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = false := h v
+    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = false := h' v
+    have a := ok.below v
+    have b := ok.either v
+    have c := ok.above v
+    have e := ok.both v
+    show d (.low v) = x v
+    revert h h' a b c e
+    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+      cases d (.low v) <;> cases x v <;> simp
+
+/-- The four corners of the face between `p` and `q`. -/
+def four (p q : Fin n → Bool) : Fin 4 → Fin n → Bool
+  | 0, v => p v && q v
+  | 1, v => p v
+  | 2, v => q v
+  | 3, v => p v || q v
+
+/-- The setting `p` for `side = false` and the setting `q` for `side = true`. -/
+def pair (p q : Fin n → Bool) : Bool → Fin n → Bool
+  | false => p
+  | true => q
+
+open Classical in
+/-- The face between `p` and `q` can be written down, when its corners are legal and each of the
+two settings has at most one piece up that the other has down. -/
+theorem write_face (one : ∀ b u v, pair p q b u = true → pair p q (!b) u = false →
+      pair p q b v = true → pair p q (!b) v = false → u = v)
+    (legal : ∀ k, Readable F (four p q k)) : ∃ d : Sheet n W → Bool,
+      (∀ v, d (.low v) = (p v && q v)) ∧ (∀ v, d (.high v) = (p v || q v)) ∧
+      ∀ x : Fin n → Bool, (∀ v, p v = true → q v = true → x v = true) →
+        (∀ v, x v = true → p v = true ∨ q v = true) → Checked F x d := by
+  let w : Fin 4 → W → Bool := fun k => (legal k).choose
+  have hw : ∀ k, Meets F (CompactMachine.join (four p q k) (w k)) := fun k => (legal k).choose_spec
+  let d : Sheet n W → Bool := fun i => match i with
+    | .low v => p v && q v
+    | .high v => p v || q v
+    | .mid _ b v => pair p q b v
+    | .count _ b j => decide (∃ v : Fin n, v.val < j.val ∧ pair p q b v = true ∧
+        pair p q (!b) v = false)
+    | .work k i => w k i
+  refine ⟨d, fun _ => rfl, fun _ => rfl, fun x h1 h2 => ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ => rfl, fun _ _ => rfl, ?_⟩
+  · intro v h
+    have h : (p v && q v) = true := h
+    rw [Bool.and_eq_true] at h
+    exact h1 v h.1 h.2
+  · intro v h
+    show (p v || q v) = true
+    rw [Bool.or_eq_true]
+    exact h2 v h
+  · intro b v h
+    have h : (p v && q v) = true := h
+    rw [Bool.and_eq_true] at h
+    cases b
+    · exact h.1
+    · exact h.2
+  · intro v h h'
+    show (p v && q v) = true
+    rw [Bool.and_eq_true]
+    exact ⟨h, h'⟩
+  · intro b v h
+    show (p v || q v) = true
+    rw [Bool.or_eq_true]
+    cases b
+    · exact Or.inl h
+    · exact Or.inr h
+  · intro v h
+    have h : (p v || q v) = true := h
+    rw [Bool.or_eq_true] at h
+    exact h
+  · intro b v h
+    obtain ⟨u, l, k⟩ := of_decide_eq_true h
+    have l : u.val < v.val := l
+    exact decide_eq_true ⟨u, show u.val < v.val + 1 by omega, k⟩
+  · intro b v h
+    cases e : pair p q (!b) v with
+    | true => exact Or.inl e
+    | false => exact Or.inr (decide_eq_true ⟨v, show v.val < v.val + 1 by omega, h, e⟩)
+  · intro b v h h'
+    obtain ⟨u, l, k1, k2⟩ := of_decide_eq_true h
+    have l : u.val < v.val := l
+    cases e : pair p q (!b) v with
+    | true => exact e
+    | false =>
+      have := one b u v k1 k2 h' e
+      rw [this] at l
+      exact absurd l (Nat.lt_irrefl _)
+  · intro k
+    have : (fun v => d (corner k v)) = four p q k := by
+      funext v
+      match k with
+      | 0 => rfl
+      | 1 => rfl
+      | 2 => rfl
+      | 3 => rfl
+    rw [this]
+    exact hw k
+
+/-- No two hidden settings that pass the rules at one position differ in just one piece. This is
+so for a circuit, because its gates have only one right value. -/
+def Firm (F : List (Rule (Fin n ⊕ W))) : Prop :=
+  ∀ x w w', Meets F (CompactMachine.join x w) → Meets F (CompactMachine.join x w') → ¬ OneMove w w'
+
+/-- Two correct proofs for one position never differ in just one piece. -/
+theorem checked_apart (firm : Firm F) {a b : Sheet n W → Bool} (ha : Checked F x a)
+    (hb : Checked F x b) : ¬ OneMove a b := by
+  intro ⟨i, ne, o⟩
+  have mids : (∀ t c v, i ≠ .mid t c v) → ∀ t c v, b (.mid t c v) = a (.mid t c v) :=
+    fun h t c v => o _ fun e => h t c v e.symm
+  cases i with
+  | low v =>
+    have m := mids (by simp)
+    apply ne
+    have a1 := ha.under false v
+    have a2 := ha.under true v
+    have a3 := ha.both v
+    have b1 := hb.under false v
+    have b2 := hb.under true v
+    have b3 := hb.both v
+    rw [m] at b1 b2 b3
+    rw [m] at b3
+    revert a1 a2 a3 b1 b2 b3
+    cases a (.low v) <;> cases b (.low v) <;> cases a (.mid false false v) <;>
+      cases a (.mid false true v) <;> simp
+  | high v =>
+    have m := mids (by simp)
+    apply ne
+    have a1 := ha.over false v
+    have a2 := ha.over true v
+    have a3 := ha.either v
+    have b1 := hb.over false v
+    have b2 := hb.over true v
+    have b3 := hb.either v
+    rw [m] at b1 b2 b3
+    rw [m] at b3
+    revert a1 a2 a3 b1 b2 b3
+    cases a (.high v) <;> cases b (.high v) <;> cases a (.mid false false v) <;>
+      cases a (.mid false true v) <;> simp
+  | mid t c v =>
+    have h := o (.mid (!t) c v) (by cases t <;> simp)
+    have ea := ha.twins c v
+    have eb := hb.twins c v
+    cases t
+    · exact ne (eb.trans (h.trans ea.symm))
+    · exact ne (eb.symm.trans (h.trans ea))
+  | count t c j =>
+    have h := o (.count (!t) c j) (by cases t <;> simp)
+    have ea := ha.counts c j
+    have eb := hb.counts c j
+    cases t
+    · exact ne (eb.trans (h.trans ea.symm))
+    · exact ne (eb.symm.trans (h.trans ea))
+  | work k w =>
+    have same : (fun v => b (corner k v)) = fun v => a (corner k v) := by
+      funext v
+      match k with
+      | 0 => exact o _ (by simp [corner])
+      | 1 => exact o _ (by simp [corner])
+      | 2 => exact o _ (by simp [corner])
+      | 3 => exact o _ (by simp [corner])
+    have pb := hb.passes k
+    rw [same] at pb
+    exact firm _ _ _ (ha.passes k) pb ⟨w, ne, fun w' n' => o _ (by simp [n'])⟩
+
+theorem not_of_ne {a b : Bool} (h : a ≠ b) : a = !b := by cases a <;> cases b <;> simp_all
+
+/-- Written faces are proofs in the sense of `Proofs`. -/
+theorem faces_proofs (firm : Firm F) : Proofs (Readable F) (Checked F) Inside where
+  accept _ _ ok := checked_accept ok
+  apart _ _ _ ha hb := checked_apart firm ha hb
+  self _ _ _ := fun _ => ⟨id, id⟩
+  point x rx := by
+    obtain ⟨d, lo, hi, good⟩ := write_face (F := F) (p := x) (q := x)
+      (by intro b u v h1 h2; cases b <;> exact absurd (h1.symm.trans h2) (by simp))
+      (by
+        intro k
+        have : four x x k = x := by
+          funext v
+          match k with
+          | 0 => exact Bool.and_self _
+          | 1 => rfl
+          | 2 => rfl
+          | 3 => exact Bool.or_self _
+        rw [this]; exact rx)
+    refine ⟨d, good x (fun _ h _ => h) (fun _ h => Or.inl h), fun d' ok v => ⟨fun h => ?_, fun h => ?_⟩⟩
+    · rw [lo, ok.above v h]; rfl
+    · rw [hi, Bool.or_self] at h
+      exact ok.below v h
+  edge x y rx ry m := by
+    obtain ⟨i, ni, o⟩ := m
+    have only : ∀ b u, pair x y b u = true → pair x y (!b) u = false → u = i := by
+      intro b u h1 h2
+      refine Classical.byContradiction fun n => ?_
+      have e := o u n
+      cases b
+      · have h1 : x u = true := h1
+        have h2 : y u = false := h2
+        rw [e, h1] at h2; exact Bool.noConfusion h2
+      · have h1 : y u = true := h1
+        have h2 : x u = false := h2
+        rw [e, h2] at h1; exact Bool.noConfusion h1
+    have yi := not_of_ne ni
+    obtain ⟨d, lo, hi, good⟩ := write_face (F := F) (p := x) (q := y)
+      (fun b u v h1 h2 h3 h4 => (only b u h1 h2).trans (only b v h3 h4).symm)
+      (by
+        intro k
+        match k with
+        | 1 => exact rx
+        | 2 => exact ry
+        | 0 =>
+          cases xi : x i with
+          | true =>
+            have : four x y 0 = y := funext fun v => by
+              show (x v && y v) = y v
+              by_cases e : v = i
+              · rw [e, xi, Bool.true_and]
+              · rw [o v e, Bool.and_self]
+            rw [this]; exact ry
+          | false =>
+            have : four x y 0 = x := funext fun v => by
+              show (x v && y v) = x v
+              by_cases e : v = i
+              · rw [e, xi, Bool.false_and]
+              · rw [o v e, Bool.and_self]
+            rw [this]; exact rx
+        | 3 =>
+          cases xi : x i with
+          | true =>
+            have : four x y 3 = x := funext fun v => by
+              show (x v || y v) = x v
+              by_cases e : v = i
+              · rw [e, xi, Bool.true_or]
+              · rw [o v e, Bool.or_self]
+            rw [this]; exact rx
+          | false =>
+            have : four x y 3 = y := funext fun v => by
+              show (x v || y v) = y v
+              by_cases e : v = i
+              · rw [e, xi, Bool.false_or]
+              · rw [o v e, Bool.or_self]
+            rw [this]; exact ry)
+    refine ⟨d, ⟨good x (fun _ h _ => h) (fun _ h => Or.inl h),
+      good y (fun _ _ h => h) (fun _ h => Or.inr h)⟩, fun d' ok v => ⟨fun h => ?_, fun h => ?_⟩⟩
+    · rw [lo, ok.1.above v h, ok.2.above v h]; rfl
+    · rw [hi, Bool.or_eq_true] at h
+      rcases h with h | h
+      · exact ok.1.below v h
+      · exact ok.2.below v h
+  square x y z u i j ij rx ry rz ru f g f' g' := by
+    have ji : j ≠ i := fun e => ij e.symm
+    have yi := not_of_ne f.1
+    have yj := f.2 j ji
+    have yv := f.2
+    have uj := not_of_ne f'.1
+    have ui := f'.2 i ij
+    have uv := f'.2
+    have zi : z i = !x i := (g.2 i ij).trans yi
+    have zj : z j = !x j := by rw [not_of_ne g.1, yj]
+    have zv : ∀ v, v ≠ i → v ≠ j → z v = x v := fun v h1 h2 => (g.2 v h2).trans (f.2 v h1)
+    have cases3 : ∀ {P : Fin n → Prop}, P i → P j → (∀ v, v ≠ i → v ≠ j → P v) → ∀ v, P v := by
+      intro P pi pj pv v
+      by_cases e : v = i
+      · rw [e]; exact pi
+      · by_cases e' : v = j
+        · rw [e']; exact pj
+        · exact pv v e e'
+    -- It is enough to name the two middle corners.
+    have done : ∀ p q : Fin n → Bool, Readable F p → Readable F q →
+        (Readable F fun v => p v && q v) → (Readable F fun v => p v || q v) →
+        p i = (!q i) → p j = (!q j) → p i = (!p j) → (∀ v, v ≠ i → v ≠ j → p v = x v) →
+        (∀ v, v ≠ i → v ≠ j → q v = x v) →
+        ∃ d, Checked F x d ∧ Checked F y d ∧ Checked F z d ∧ Checked F u d := by
+      intro p q rp rq rl rh ei ej ep pv qv
+      obtain ⟨d, _, _, good⟩ := write_face (F := F) (p := p) (q := q)
+        (by
+          have only : ∀ b v, pair p q b v = true → pair p q (!b) v = false →
+              (v = i ∧ p i = !b) ∨ (v = j ∧ p i = b) := by
+            intro b
+            refine cases3 ?_ ?_ ?_
+            · intro h1 h2
+              refine Or.inl ⟨rfl, ?_⟩
+              cases b
+              · exact h1
+              · exact h2
+            · intro h1 h2
+              refine Or.inr ⟨rfl, ?_⟩
+              rw [ep]
+              cases b
+              · have h1 : p j = true := h1
+                rw [h1]; rfl
+              · have h2 : p j = false := h2
+                rw [h2]; rfl
+            · intro v n1 n2 h1 h2
+              have a := pv v n1 n2
+              have b' := qv v n1 n2
+              cases b
+              · have h1 : p v = true := h1
+                have h2 : q v = false := h2
+                rw [h1] at a; rw [h2, ← a] at b'; exact Bool.noConfusion b'
+              · have h1 : q v = true := h1
+                have h2 : p v = false := h2
+                rw [h2] at a; rw [h1, ← a] at b'; exact Bool.noConfusion b'
+          intro b v w h1 h2 h3 h4
+          rcases only b v h1 h2 with ⟨e, k⟩ | ⟨e, k⟩ <;> rcases only b w h3 h4 with ⟨e', k'⟩ | ⟨e', k'⟩
+          · exact e.trans e'.symm
+          · rw [k] at k'; cases b <;> exact Bool.noConfusion k'
+          · rw [k] at k'; cases b <;> exact Bool.noConfusion k'
+          · exact e.trans e'.symm)
+        (by
+          intro k
+          match k with
+          | 0 => exact rl
+          | 1 => exact rp
+          | 2 => exact rq
+          | 3 => exact rh)
+      have fits : ∀ t : Fin n → Bool, (∀ v, v ≠ i → v ≠ j → t v = x v) → Checked F t d := by
+        intro t tv
+        refine good t (cases3 ?_ ?_ ?_) (cases3 ?_ ?_ ?_)
+        · intro h1 h2; rw [ei, h2] at h1; exact Bool.noConfusion h1
+        · intro h1 h2; rw [ej, h2] at h1; exact Bool.noConfusion h1
+        · intro v n1 n2 h1 _; rw [tv v n1 n2, ← pv v n1 n2]; exact h1
+        · intro _; rw [ei]; cases q i <;> simp
+        · intro _; rw [ej]; cases q j <;> simp
+        · intro v n1 n2 h; rw [pv v n1 n2, ← tv v n1 n2]; exact Or.inl h
+      exact ⟨d, fits x fun _ _ _ => rfl, fits y fun v n1 _ => yv v n1, fits z zv,
+        fits u fun v _ n2 => uv v n2⟩
+    have swap : ∀ {a b : Fin n → Bool}, (∀ v, a v = b v) → Readable F b → Readable F a :=
+      fun h r => by rw [funext h]; exact r
+    cases xi : x i <;> cases xj : x j
+    · refine done y u ry ru (swap ?_ rx) (swap ?_ rz) ?_ ?_ ?_ (fun v n1 _ => yv v n1)
+        fun v _ n2 => uv v n2
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [yi, ui, xi]
+        · simp [yj, uj, xj]
+        · simp [yv v n1, uv v n2]
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [yi, ui, zi, xi]
+        · simp [yj, uj, zj, xj]
+        · simp [yv v n1, uv v n2, zv v n1 n2]
+      · simp [yi, ui]
+      · simp [yj, uj]
+      · simp [yi, yj, xi, xj]
+    · refine done x z rx rz (swap ?_ ru) (swap ?_ ry) ?_ ?_ ?_ (fun _ _ _ => rfl) zv
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [zi, ui, xi]
+        · simp [zj, uj, xj]
+        · simp [zv v n1 n2, uv v n2]
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [zi, yi, xi]
+        · simp [zj, yj, xj]
+        · simp [zv v n1 n2, yv v n1]
+      · simp [zi]
+      · simp [zj]
+      · simp [xi, xj]
+    · refine done x z rx rz (swap ?_ ry) (swap ?_ ru) ?_ ?_ ?_ (fun _ _ _ => rfl) zv
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [zi, yi, xi]
+        · simp [zj, yj, xj]
+        · simp [zv v n1 n2, yv v n1]
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [zi, ui, xi]
+        · simp [zj, uj, xj]
+        · simp [zv v n1 n2, uv v n2]
+      · simp [zi]
+      · simp [zj]
+      · simp [xi, xj]
+    · refine done y u ry ru (swap ?_ rz) (swap ?_ rx) ?_ ?_ ?_ (fun v n1 _ => yv v n1)
+        fun v _ n2 => uv v n2
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [yi, ui, zi, xi]
+        · simp [yj, uj, zj, xj]
+        · simp [yv v n1, uv v n2, zv v n1 n2]
+      · refine cases3 ?_ ?_ fun v n1 n2 => ?_
+        · simp [yi, ui, xi]
+        · simp [yj, uj, xj]
+        · simp [yv v n1, uv v n2]
+      · simp [yi, ui]
+      · simp [yj, uj]
+      · simp [yi, yj, xi, xj]
+
+end Faces
+
+end ThreeCopies
