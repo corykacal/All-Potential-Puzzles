@@ -515,7 +515,7 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | Can any checkable rule become a small machine? | [Compact compiler](universal/compact_compiler.md) · [Prior work](universal/compact_machine_prior.md) |
 | Can one box make every puzzle when only one part is exchanged? | [Two loose parts](universal/two_keys.md) |
 | What does the universal theorem for puzzles still lack? | [Missing pieces and how far along it is](universal/subtheorems.md) · [Earlier work on the machine theorems](universal/universal_puzzle_prior.md) · [Clique box check](../lab/clique_box_check.py) |
-| Can one loose bar and a punched card play any list of rules? | [One bar and a punched card](universal/punched_card.md) |
+| Can one loose bar and a punched card play any list of rules? | [One bar and a punched card](universal/punched_card.md), [second reading](universal/punched_card_review.md) |
 | Can one machine keep rules, solutions, prices and departure together? | [One machine](universal/one_machine.md) |
 | How many readings does an exact price need? | [One dial and two](universal/one_dial.md) · [Review](universal/one_dial_review.md) |
 | When does one command work from every hidden pose? | [Tracking fibers](universal/tracking_fibers.md) · [Hidden starts in finite machines](universal/hidden_start_games.md) |

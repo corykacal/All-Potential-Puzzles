@@ -101,7 +101,7 @@
 
 ### punched_card
 - status: written
-- where: research/universal/punched_card.md; lab/manifest/punchcard/exact.js; lab/manifest/punchcard/test.js; lab/manifest/punchcard/meshes.py
+- where: research/universal/punched_card.md; research/universal/punched_card_review.md; lab/check_punched_card.py; lab/manifest/punchcard/exact.js; lab/manifest/punchcard/test.js; lab/manifest/punchcard/meshes.py
 - says: Every list of rules of the form "slider i moves between two neighboring places while the others stand in given sets" is a tray with one slider for each piece, one loose bar and one fixed card. A hole in the card switches on one rule. Plays with k pushes match solutions with k moves. The sliders and the bar are the same for all cards. The tray grows by one dock for each rule.
 - limits: The bar stays level and does not turn. Bar travel is not counted. A tray that takes every card for n two-place sliders has n 2^(n-1) docks. Moves can be undone and change one slider. No print has been made.
 - for: M T
