@@ -81,6 +81,8 @@ The first equivalence is the universal property of the presentation. For the nex
 
 There is a version with finite vertex groups. For $m$ large enough that $P$ remains Sidon with distinct entries modulo $m$, add $X^m=Y^m=Z^m=1$. Condition (1) is equivalent to **some** such quotient having a torsion-free subgroup of finite index. In one direction choose $m$ also divisible by the three orders in a witness. Combine the witness with the map to $(\mathbb Z/m)^2$ sending $X,Y$ to the basis vectors, $Z$ to their negative sum and $H$ to zero. This protects all three cyclic vertex groups. The midpoint construction now uses cyclic groups of order $m$ there. Its link proof is unchanged by the modular Sidon assumption. All torsion lies in conjugates of the four vertex groups, so the joint kernel is torsion-free. The coset argument proves the converse. Compare [Essert, Theorem 5.8](https://arxiv.org/pdf/0908.2713#page=25) for cyclic vertex groups and perfect difference sets. Developability alone supplies no finite quotient in this argument.
 
+When the lengths other than 0 and 1 are multiples of 4 and carry different elements other than 1, a finite quotient always exists by the written proof in [every finite group](every_group.md).
+
 ## Reproduce the eight-slot exclusion
 
 Up to simultaneous relabeling of slots the first move can be chosen by its cycle partition. Enumerate every second move. The successive counts of noncommuting pairs before filtering and after imposing the hits at three, eight and thirty are **843834, 1114, 14, 0**. A smaller kit would extend to eight by adding fixed points.

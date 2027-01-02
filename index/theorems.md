@@ -791,8 +791,31 @@
 - for: example
 
 ### quaternion_table
-- status: computed
-- where: lab/two_quaternions.py
-- says: An exact one-pass table for the group Q8 x Q8 on 264 slots passes its checker.
-- limits: Unconfirmed whether its selected addresses meet the terms of the open question.
+- status: lean
+- where: research/words/two_quaternions.md; proofs/TwoQuaternions.lean `one_pass`; lab/two_quaternions.py
+- says: One pass with two fixed controls returns all 64 elements of the product of two quaternion groups of order eight, products included, at lengths of our choice. A model has 264 slots.
+- limits: Lengths reach 12.5 million. Least slots and lengths are unknown. The step from matrices to slots is a written argument and is not in Lean.
+- for: word example
+
+### one_pass_every_group
+- status: written
+- where: research/words/every_group.md
+- says: For every finite group there are two permutations X, Y such that X^t Y^t (XY)^(-t) returns every element at its own length, products included. The lengths 0, 4, 12, 36, ... serve all groups of the same order.
+- limits: Not read a second time. Uses `virtual_haken` and gives no bound on the number of slots. Lengths prescribed without the Sidon condition are not covered.
+- for: word limit
+- needs: virtual_haken
+
+### tables_to_order_26
+- status: written
+- where: research/words/two_quaternions.md
+- says: Every group with at most 26 elements has an explicit table in one pass. A matrix block can be merged with a clock, which settles the Pauli, modular and semidihedral groups of order 16 on 96, 192 and 640 slots.
+- limits: No explicit table is written for the two nonabelian groups of order 27.
+- for: word example
+- needs: cyclic_sylow_pass
+
+### cyclic_sylow_pass
+- status: written
+- where: research/words/swapped_blocks.md
+- says: Every finite group whose Sylow subgroups are cyclic is returned by one pass at the even lengths below twice its order, each element exactly once. Order 21 needs 14 slots and can be tried by hand.
+- limits: Two such tables side by side are not independent if their orders share an odd prime.
 - for: word example

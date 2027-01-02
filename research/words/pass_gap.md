@@ -13,7 +13,7 @@ There is an exact boundary for the following family. In each coordinate take a p
 * With lines alone the possible groups are exactly the subgroups of finite products of cyclic, dihedral, $A_4,S_4,A_5$ groups.
 * With both options one may additionally include **one** binary factor, the double cover of a dihedral group, $A_4,S_4$ or $A_5$ specified below. This list is exact even with arbitrarily many vector coordinates.
 
-In particular $Q_8$ works on 48 slots, but $Q_8\times Q_8$ is impossible in this family. The [unrestricted finite-host problem](power_barrier.md) remains open here. Its prescribed six lengths present a separate question. No claim about other controls or historical priority follows.
+In particular $Q_8$ works on 48 slots, but $Q_8\times Q_8$ is impossible in this family. Controls of smaller order do read it, see [two quaternion groups](two_quaternions.md). With arbitrary controls a written proof, which awaits a second reading, gives [every finite group](every_group.md) a table. The [six prescribed lengths](power_barrier.md) present a separate question, which remains open here. No claim about other controls or historical priority follows.
 
 ## One coordinate
 

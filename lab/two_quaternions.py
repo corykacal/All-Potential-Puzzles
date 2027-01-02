@@ -54,17 +54,13 @@ def order(a, p):
 
 
 def period(p, x, z):
-    """The least T with D(t+T) = -D(t) for all t, if the three controls give one."""
-    a, b, c = controls(p, x, z)
-    sizes = []
-    for g in (a, b, c):
-        n = order(g, p)
-        sizes.append(n//2 if power(g, n//2, p) == negate(ONE, p) and n % 2 == 0 else n)
+    """The least T for which X^T, Y^T and Z^T are all 1 or -1, so that D(t+T) is D(t) or -D(t)."""
     t = 1
-    for n in sizes:
+    for g in controls(p, x, z):
+        n = order(g, p)
+        if n % 2 == 0:                          # the only element of order two is -1
+            n //= 2
         t *= n // gcd(t, n)
-    if readout(p, x, z, t) != negate(ONE, p):
-        raise ValueError("these controls do not reverse the sign")
     return t
 
 
@@ -168,13 +164,23 @@ def kit():
     return tuple(join(*(s.action(m[i]) for s, m in zip(planes, moves))) for i in (0, 1))
 
 
-# A second kit merges the two signs. Its answers are the sixteen products of 1, i, j, k by powers of
-# one further square root e of -1, the group of Pauli matrices with scalars 1, e, -1, -e.
-PAULI = ((7, 1, 3, (0, 32, 42, 74), (84, 116, 126, 158)), (23, 4, 9, (0, 46), (254, 300)))
+# Merging the sign with a clock. The clock has two rows of n slots, n even. Its half turn is identified
+# with the sign of a matrix block, so the answers form the group (Z/n x B)/<(n/2, -1)>.
+PAULI = (11, 1, 3, 4)                           # p, traces x and z, n
+MODULAR = (11, 1, 3, 8)
+SEMIDIHEDRAL = (79, 5, 30, 4)
+FOUR = ((3, 10, 10, 8), (5, 7, 1, 6))           # i and j modulo 11
+EIGHT = ((30, 78, 78, 58), (1, 30, 21, 78))     # u and f modulo 79, u^4 = f^2 = -1, f u f^-1 = u^-1
+
+
+def clock(n):
+    """At length 2j the pass turns the first row by j and the second row by -j."""
+    swap = [n+q for q in range(n)] + list(range(n))
+    return tuple([n + (q+1) % n for q in range(n)] + list(range(n))), tuple(swap)
 
 
 def pairs(f, g, flip, flop):
-    """Act on pairs of slots, where changing both signs leaves a pair unchanged."""
+    """Act on pairs of slots, where flipping both parts leaves a pair unchanged."""
     names, index = [], {}
     for a in range(len(f)):
         for b in range(len(g)):
@@ -184,20 +190,33 @@ def pairs(f, g, flip, flop):
     return tuple(index[f[a], g[b]] for a, b in names)
 
 
-def pauli_kit():
-    """The two permutations of 384 slots."""
-    planes = [Plane(row[0]) for row in PAULI]
-    signs = [s.action(negate(ONE, s.p)) for s in planes]
-    moves = [controls(*row[:3]) for row in PAULI]
-    return tuple(pairs(planes[0].action(moves[0][i]), planes[1].action(moves[1][i]), *signs)
-                 for i in (0, 1))
+def merged_kit(p, x, z, n):
+    """The two permutations for the clock of n merged with the matrix block."""
+    plane = Plane(p)
+    half = tuple(q//n*n + (q+n//2) % n for q in range(2*n))
+    sign = plane.action(negate(ONE, p))
+    return tuple(pairs(f, plane.action(g), half, sign)
+                 for f, g in zip(clock(n), controls(p, x, z)))
 
 
-def pauli_address(a, turns):
-    """Where the 384-slot kit returns the signed unit a times e to the power turns."""
-    sizes = [2*period(*row[:3]) for row in PAULI]
-    sign, e = divmod(turns % 4, 2)
-    return combine(local(PAULI[0], a), sizes[0], local(PAULI[1], (sign, e)), sizes[1])
+def even_places(p, x, z):
+    """The first even length of every matrix that occurs at an even length."""
+    steps = [mul(g, g, p) for g in controls(p, x, z)]
+    row, out = [ONE]*3, {}
+    for t in range(0, 2*period(p, x, z), 2):
+        out.setdefault(mul(mul(row[0], row[1], p), row[2], p), t)
+        row = [mul(r, g, p) for r, g in zip(row, steps)]
+    return out
+
+
+def merged_address(block, turn, g, places=None):
+    """An even length whose answer is the class of (turn, g)."""
+    p, x, z, n = block
+    places = places or even_places(p, x, z)
+    if g not in places:
+        g, turn = negate(g, p), turn + n//2
+    return combine(places[g], 2*period(p, x, z), 2*turn % (2*n), 2*n)
+
 
 if __name__ == "__main__":
     import argparse

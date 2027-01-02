@@ -501,6 +501,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Does the window obstruction survive odd twists? | [Sharp windows and exact elementary traffic for both parities](words/clasp_power.md) |
 | Can three passes output every even permutation of five objects? | [110 counters](words/power_simple.md) · [Lookup](../lab/power_simple.py) |
 | Which finite tables can share a single run length per request? | [Synchronizing rotation groups and arbitrary abelian tables](words/pass_gap.md) |
+| Does every finite group have a table with one run length per request? | [A written proof by a complex of squares](words/every_group.md) · [Two quaternion groups on 264 slots](words/two_quaternions.md) · [Two exchanged rows](words/swapped_blocks.md) |
 | How long can a single run cycle through an entire answer group? | [Sharp bound and every optimum](words/power_single.md) · [Checks](../lab/test_power_single.py) |
 | Can two moves read any finite permutation table and clear every other slot? | [Square grid](words/power_tape.md) · [Compiler](../lab/power_tape.py) |
 | How short a cyclic line can read arbitrary permutations? | [Interference criterion](words/power_line.md) · [Constructor](../lab/power_line.py) |

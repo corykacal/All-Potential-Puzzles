@@ -1216,10 +1216,10 @@ Search the web before proving something, then record here what was found. `says`
 - cite: Agol, The virtual Haken conjecture, Doc. Math. 18 (2013), https://arxiv.org/abs/1204.2810
 - says: A hyperbolic group acting properly and cocompactly on a CAT(0) cube complex has a finite-index subgroup that acts specially (Theorem 1.1). It is then linear and residually finite (Corollary 1.2).
 - read: theorems
-- gives: A way from an infinite negatively curved host to a finite permutation host.
-- use: Build a square complex for the groups in the note, then quote this theorem to get a finite host. See the open questions.
+- gives: A way from an infinite negatively curved host to a finite permutation host. A square complex of this kind is built in `one_pass_every_group`, which turns it into a finite kit without a bound on its size.
+- use: Build a square complex without flat planes, then quote this theorem to get a finite host.
 - for: word
-- where: research/words/pass_gap.md
+- where: research/words/pass_gap.md; research/words/every_group.md
 
 ### improper_actions
 - cite: Groves, Manning, Hyperbolic groups acting improperly, https://arxiv.org/abs/1808.02325

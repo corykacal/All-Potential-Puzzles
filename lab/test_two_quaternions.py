@@ -1,4 +1,4 @@
-"""Check the one-pass table of Q8 x Q8 on 264 slots, a merged table, and the signed occurrence test."""
+"""Check the one-pass table of Q8 x Q8 on 264 slots, three merged tables, and the signed occurrence test."""
 
 from itertools import product
 import unittest
@@ -47,40 +47,72 @@ class TwoQuaternions(unittest.TestCase):
         # One sign period is even and the other is odd, so the second minus one sits at an even place.
         self.assertEqual([s//2 % 2 for s in sizes], [0, 1])
         for row in (q.FIRST, q.SECOND):
+            p, x, z = row[:3]
             self.assertTrue(all(t % 2 == 0 for t in row[3]+row[4]))
+            self.assertEqual(q.readout(p, x, z, q.period(p, x, z)), q.negate(q.ONE, p))
 
-    def test_merged_signs_on_384_slots(self):
-        first, second = q.pauli_kit()
-        self.assertEqual(len(first), 384)
-        table = {}
-        for a, turns in product(SIGNED, range(4)):
-            value = q.scan(first, second, q.pauli_address(a, turns))
-            key = (a[0] + turns//2) % 2, a[1], turns % 2
+    def test_merged_signs_on_96_slots(self):
+        """Q8 and a central square root of -1: the sixteen Pauli matrices with scalars 1, e, -1, -e."""
+        p, x, z, n = q.PAULI
+        first, second = q.merged_kit(*q.PAULI)
+        self.assertEqual(len(first), 96)
+        i, j = q.FOUR
+        units = (q.ONE, i, j, q.mul(i, j, p))
+        places, table = q.even_places(p, x, z), {}
+        for a, turn in product(SIGNED, range(4)):
+            g = q.negate(units[a[1]], p) if a[0] else units[a[1]]
+            t = q.merged_address(q.PAULI, turn, g, places)
+            self.assertLess(t, 1320)
+            value = q.scan(first, second, t)
+            key = (a[0] + turn//2) % 2, a[1], turn % 2
             self.assertEqual(table.setdefault(key, value), value)
         self.assertEqual(len(set(table.values())), 16)
+        names = {vector(a): a for a in SIGNED}
         for (s, u, e), (r, v, f) in product(table, repeat=2):
-            sign, unit = q.times((s, u), (r, v))
+            sign, unit = names[hamilton(vector((s, u)), vector((r, v)))]
             goal = (sign + (e+f)//2) % 2, unit, (e+f) % 2
             self.assertEqual(q.compose(table[s, u, e], table[r, v, f]), table[goal])
-        centre = [x for x in table.values() if all(q.compose(x, y) == q.compose(y, x)
-                                                   for y in table.values())]
-        self.assertEqual(len(centre), 4)
         self.assertEqual(q.compose(table[0, 0, 1], table[0, 0, 1]), table[1, 0, 0])
 
+    def test_order_sixteen(self):
+        """The modular and the semidihedral group: x^8 = y^2 = 1 and y x y = x^5 or x^3."""
+        cases = ((q.MODULAR, q.FOUR, (1, 2), 5, 192, 2640), (q.SEMIDIHEDRAL, q.EIGHT, (1, 1), 3, 640, 123240))
+        for block, (g, h), (turn, other), exponent, size, bound in cases:
+            p, n = block[0], block[3]
+            first, second = q.merged_kit(*block)
+            self.assertEqual((len(first), sorted(first), sorted(second)),
+                             (size, list(range(size)), list(range(size))))
+            places = q.even_places(*block[:3])
+            table = {}
+            for k, l in product(range(8), range(2)):
+                value = q.mul(q.power(g, k, p), q.power(h, l, p), p)
+                t = q.merged_address(block, (turn*k + other*l) % n, value, places)
+                self.assertLess(t, bound)
+                table[k, l] = q.scan(first, second, t)
+            self.assertEqual(len(set(table.values())), 16)
+            one, a, b = tuple(range(size)), table[1, 0], table[0, 1]
+            powers = [one]
+            for _ in range(7):
+                powers.append(q.compose(powers[-1], a))
+            self.assertEqual(len(set(powers)), 8)
+            self.assertEqual(q.compose(powers[7], a), one)
+            self.assertEqual(q.compose(b, b), one)
+            self.assertEqual(q.compose(q.compose(b, a), b), powers[exponent])
+            for (k, l), answer in table.items():
+                self.assertEqual(answer, q.compose(powers[k], b) if l else powers[k])
+
     def test_move_by_move(self):
-        first, second = q.pauli_kit()
-        t, a, turns = min((q.pauli_address(a, e), a, e) for a in SIGNED for e in range(4)
-                          if (a, e) not in (((0, 0), 0), ((1, 0), 2)))
+        first, second = q.merged_kit(*q.PAULI)
         back = (q.invert(first), q.invert(second))
-        slots = list(range(384))
-        for _ in range(t):                      # the rightmost power acts first
-            slots = [back[0][i] for i in slots]
-            slots = [back[1][i] for i in slots]
-        for f in (second, first):
-            for _ in range(t):
-                slots = [f[i] for i in slots]
-        self.assertEqual(tuple(slots), q.scan(first, second, t))
-        self.assertNotEqual(slots, list(range(384)))
+        for t in (2, 51, 102, 330):
+            slots = list(range(96))
+            for _ in range(t):                      # the rightmost power acts first
+                slots = [back[0][i] for i in slots]
+                slots = [back[1][i] for i in slots]
+            for f in (second, first):
+                for _ in range(t):
+                    slots = [f[i] for i in slots]
+            self.assertEqual(tuple(slots), q.scan(first, second, t))
 
     def test_signed_occurrence(self):
         """Even addresses against the two conditions Q(w) = 1 and Q(v+w) a nonzero square."""
@@ -133,38 +165,6 @@ class TwoQuaternions(unittest.TestCase):
             elif b:
                 for d in range(p):
                     yield a, b, -pow(b, -1, p) % p, d
-
-    def test_order_sixteen_relations(self):
-        """Semidihedral and modular groups of order 16 inside merged products, in SL2(97) x SL2(97)."""
-        p = 97
-        r = next(pow(u, 12, p) for u in range(2, p) if pow(u, 48, p) == p-1)
-        turn = (r, 0, 0, pow(r, -1, p))         # order eight
-        quarter = q.mul(turn, turn, p)
-        flip = (0, p-1, 1, 0)
-
-        def name(x):
-            return min(x, tuple(q.negate(y, p) for y in x))
-
-        def times(x, y):
-            return name(tuple(q.mul(a, b, p) for a, b in zip(x, y)))
-
-        def generate(*gens):
-            out = [name((q.ONE, q.ONE))]
-            for x in out:
-                out.extend(y for g in gens if (y := times(x, name(g))) not in out)
-            return out
-        one = name((q.ONE, q.ONE))
-        for a, b, exponent in (((turn, quarter), (flip, quarter), 3), ((turn, quarter), (quarter, flip), 5)):
-            group = generate(a, b)
-            self.assertEqual(len(group), 16)
-            a, b = name(a), name(b)
-            powers = [one]
-            while (c := times(powers[-1], a)) != one:
-                powers.append(c)
-            self.assertEqual(len(powers), 8)
-            self.assertNotIn(b, powers)
-            self.assertEqual(times(b, b), one)
-            self.assertEqual(times(times(b, a), b), powers[exponent])
 
 
 if __name__ == "__main__":
