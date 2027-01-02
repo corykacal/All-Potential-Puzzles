@@ -2443,4 +2443,78 @@ theorem right_good {x : Nat → G} {A : (Co → R) → Prop} {j : Nat} (hj : j �
 
 end LowCells
 
+
+section Strips
+
+variable {R : Type} [Fld R] {G : Type} [Grp G] {n m : Nat} {S : Nat → Nat → Bool}
+
+theorem odd_even {a b : Nat} (h : 2 * (nat a : R) + 1 = 2 * nat b) : False := by
+  have e : (nat (2*a+1) : R) = nat (2*b) := by
+    rw [nat_succ, nat_mul, nat_mul]; exact h
+  have := cast_eq e
+  omega
+
+/-- The middle of an open window is not free. -/
+theorem no_center {j q : Nat} (hj : j ≤ m) (hq : q < n) (hS : S j q = true) {Q : Co → R} (f : Free n m S Q) (h : OfPage j Q)
+    (d : Q .d = half 1) (y0 : Q .y ≤ 0) (y1 : bottom m + 1 ≤ Q .y) : ¬ 2 * Q .x = 2 * nat (col m j q) + 1 := by
+  intro c
+  have hh := half_half (R := R)
+  have hp := half_pos (R := R)
+  have z := zero_lt_one (R := R)
+  rcases free_pt f with ⟨x, y, e, _⟩ | ⟨i, x, y, t, _, t0, _, e, _, r⟩
+  · have e' : Q .d = 0 := congrFun (e j) .d
+    rw [d] at e'
+    exact ne_of_lt hp e'.symm
+  · have e1 : Q .x = x := congrFun e .x
+    have e2 : Q .y = y := congrFun e .y
+    have e3 : Q .d = t := congrFun e .d
+    have k : i = j := ofPage_one (by rw [e]; rfl) h (by rw [e3]; exact t0)
+    subst k
+    rw [e1] at c; rw [e2] at y0 y1
+    have t' : t = half 1 := by rw [← e3, d]
+    rcases r with r | ⟨w, nh⟩
+    · rw [t'] at r
+      exact (show False by lin only [r, hh, z]).elim
+    · have cl : nat (col m i q) < x := by lin only [c, z]
+      have cr : x < nat (col m i q) + 1 := by lin only [c, z]
+      have u : y = ceil m (col m i q) x := by
+        rcases wall_cases w with ⟨_, _, b⟩ | ⟨b | b, _, _⟩ | ⟨a, _, l, r, b⟩ | ⟨p, _, _, _, _, _, b | b | b⟩
+        · exact (show False by lin only [b, y1, z]).elim
+        · rw [b] at c
+          exact (show False by lin only [c, nat_nonneg (R := R) (col m i q), z]).elim
+        · exact (odd_even (R := R) (a := col m i q) (b := n*(m+2)+1) (by rw [nat_succ]; lin only [c, b])).elim
+        · rw [← one_column l r cl cr]; exact b
+        · exact (odd_even (R := R) (a := col m i q) (b := col m 0 p) (by lin only [c, b])).elim
+        · exact (odd_even (R := R) (a := col m i q) (b := col m (m+1) p) (by lin only [c, b])).elim
+        · exact (show False by lin only [b, y0, z]).elim
+      have st := step_height (R := R) (m := m) (p := q) hj 1 x
+      have u' : y + nat i * nat i = 0 := by
+        rw [u]; unfold ceil; rw [st]
+        have v : 2 * x - (2 * nat (col m i q) + 1) * 1 = 0 := by lin only [c]
+        rw [v]; ring
+      refine nh q hq hS ?_
+      have v1 : 2 * x - (2 * nat (col m i q) + 1) * 1 = 0 := by lin only [c]
+      have v2 : 1 - 2 * t = 0 := by rw [t']; lin only [two_half (1 : R)]
+      have v3 : y + nat i * nat i * 1 = 0 := by lin only [u']
+      have a1 : 8 * ((nat m + 1) * (nat m + 1)) * (2 * x - (2 * nat (col m i q) + 1) * 1) + 2 * nat i * (1 - 2 * t) = 0 := by
+        rw [v1, v2]; ring
+      have a2 : 2 * (8 * ((nat m + 1) * (nat m + 1))) * (y + nat i * nat i * 1) + 1 - 2 * t = 0 := by
+        rw [v3]; lin only [v2]
+      refine ⟨?_, ?_, u, ?_, ?_, ?_, ?_, ?_⟩
+      · show nat (col m i q) * 1 ≤ x; lin only [le_of_lt cl]
+      · show x ≤ (nat (col m i q) + 1) * 1; lin only [le_of_lt cr]
+      · show 4 * (nat m + 1) * (8 * ((nat m + 1) * (nat m + 1)) * (2 * x - (2 * nat (col m i q) + 1) * 1) + 2 * nat i * (1 - 2 * t)) < 2 * 1
+        rw [a1]; lin only [z]
+      · show -(2 * 1) < 4 * (nat m + 1) * (8 * ((nat m + 1) * (nat m + 1)) * (2 * x - (2 * nat (col m i q) + 1) * 1) + 2 * nat i * (1 - 2 * t))
+        rw [a1]; lin only [z]
+      · show 4 * (nat m + 1) * (2 * (8 * ((nat m + 1) * (nat m + 1))) * (y + nat i * nat i * 1) + 1 - 2 * t) < 2 * 1
+        rw [a2]; lin only [z]
+      · show -(2 * 1) < 4 * (nat m + 1) * (2 * (8 * ((nat m + 1) * (nat m + 1))) * (y + nat i * nat i * 1) + 1 - 2 * t)
+        rw [a2]; lin only [z]
+      · show 2 * (8 * ((nat m + 1) * (nat m + 1))) * (4 * (nat m + 1)) * t < (8 * ((nat m + 1) * (nat m + 1)) * (4 * (nat m + 1)) + 2) * 1
+        have v4 : 2 * t = 1 := by lin only [v2]
+        lin only [mulEQ v4 (8 * ((nat m + 1) * (nat m + 1)) * (4 * (nat m + 1))), z]
+
+end Strips
+
 end OneBodyLoops
