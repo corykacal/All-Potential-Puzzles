@@ -27,10 +27,10 @@ shows which rows are absent and which belong to entries that are gone.
 
 ## What was measured
 
-Two sets of questions were written for the test. Agents wrote 160 queries. The
-other 45 are in everyday words. Half of the 160 were held out and not used to
-set the weights. The questions in `asked.csv` were written by agents too, so
-people may see a smaller gain.
+Two sets of questions were written for the test: 160 queries, and 45 more in
+everyday words. Half of the 160 were held out and not used to set the weights.
+All of these questions, and those in `asked.csv`, were written by language
+models, so people may see a smaller gain.
 
 | Questions | Right entry | Words only | With questions and tags |
 | --- | --- | --- | --- |
@@ -51,9 +51,9 @@ It was not added.
 
 ## Partial
 
-- The tags were given by agents. Two that tagged the same 120 entries often
-  disagreed, and ten tags with poor agreement were dropped. Use tags to narrow
-  a search. Do not use them to show that nothing exists.
+- Tags are a matter of judgment. Two independent taggings of the same 120
+  entries often disagreed, and ten tags with poor agreement were dropped. Use
+  tags to narrow a search. Do not use them to show that nothing exists.
 - `--links` does not follow imports between programs or Lean files.
 - `--read` takes one name at a time.
 - Files in `handoff/` rank low, so a program that exists only there is easy to
@@ -64,7 +64,7 @@ the measure. If tokens do not fall, try a smaller default `--limit`.
 
 ## Seen in the library and not checked
 
-Agents reported these while they wrote the questions. Nobody has confirmed
+These were noticed while the questions were written. Nobody has confirmed
 them. Check each against its source, correct it, and delete the line here.
 
 - Possible errors: the number of blanks for a cycle in `blanks_needed`; the
