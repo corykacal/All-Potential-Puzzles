@@ -1,0 +1,28 @@
+/-- Two bars with three positions each. The cells `(0, 0)` and `(1, 1)` are closed. -/
+def corner : Machine Bool where
+  top _ := 2
+  ok _ _ a b := ¬ (a = b ∧ a ≤ 1)
+
+/-- A loose cell need not give a loop: here `(1, 1)` touches the other wall at a corner only. -/
+theorem corner_loose : ¬ OnePiece corner ∧ ¬ HasLoop (table corner) := by
+  have shut : ∀ {a b}, Closed corner false true a b → a = b ∧ a ≤ 1 := by
+    intro a b c
+    exact Classical.byContradiction fun n => c.2.2 ⟨n, fun h => n ⟨h.1.symm, by omega⟩⟩
+  have c0 : Closed corner false true 0 0 := ⟨by decide, by decide, fun h => h.1 ⟨rfl, by decide⟩⟩
+  have c1 : Closed corner false true 1 1 := ⟨by decide, by decide, fun h => h.1 ⟨rfl, by decide⟩⟩
+  constructor
+  · intro whole
+    cases whole false true (by decide) 1 1 c1 with
+    | rim _ r => rcases r with r | r | r | r <;> exact absurd r (by decide)
+    | next _ s t => have := shut t.closed; unfold Beside at s; omega
+  · intro l
+    obtain ⟨a, b, c, n⟩ :=
+      (two_bars_loop corner (x := false) (y := true) (by decide) (by decide)).1 l
+    obtain ⟨rfl, h⟩ := shut c
+    refine n ?_
+    by_cases e : a = 0
+    · subst e; exact .rim c0 (.inl rfl)
+    · obtain rfl : a = 1 := by omega
+      exact .next c1 (.inr ⟨by omega, by omega⟩) (.rim c0 (.inl rfl))
+
+end Island

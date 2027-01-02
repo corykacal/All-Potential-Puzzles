@@ -1,0 +1,18 @@
+ADEFG 6 on paper, 5 false ones tried , fewest 9 ok 0.1 s
+ACEFH 8 on paper, 7 false ones tried , fewest 8 ok 0.1 s
+ACEFG 18 on paper, 17 false ones tried , fewest 8 ok 0.1 s
+BDEFG 81 on paper, 80 false ones tried , fewest 9 ok 0.1 s
+ACFGH 17 on paper, 16 false ones tried , fewest 8 ok 0.0 s
+CDFGH 17 on paper, 16 false ones tried , fewest 8 ok 0.0 s
+ABDFG 42 on paper, 41 false ones tried , fewest 9 ok 0.1 s
+ABEFG 95 on paper, 94 false ones tried , fewest 9 ok 0.1 s
+AEFGH 36 on paper, 35 false ones tried , fewest 9 ok 0.0 s
+CDEFH 23 on paper, 22 false ones tried , fewest 8 ok 0.0 s
+BCDFH 50 on paper, 49 false ones tried , fewest 8 ok 0.1 s
+ADFGH 38 on paper, 37 false ones tried , fewest 9 ok 0.1 s
+DEFGH 51 on paper, 50 false ones tried , fewest 9 ok 0.2 s
+BCFGH 83 on paper, 82 false ones tried , fewest 8 ok 0.1 s
+ABCFH 51 on paper, 50 false ones tried , fewest 8 ok 0.1 s
+BCEFH 88 on paper, 87 false ones tried , fewest 8 ok 0.1 s
+ABEFH 222 on paper, 221 false ones tried , fewest 8 ok 0.1 s
+all 17 agree

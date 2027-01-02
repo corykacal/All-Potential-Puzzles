@@ -1,0 +1,59 @@
+Sizes as in dims.js
+           move                                 worst case                                                  locks  margin  force
+jam   FAIL slide a bar                          foot in niche, head in roof, faces 0.15 fat: +0.00 a side left   0.00    0.0x  no room left
+jam   FAIL push the core in                     hexagon in socket and roof, faces 0.15 fat: -0.05 a side left   0.00    0.0x  order of 1327 N to force it
+jam   FAIL drop the door in                     door in its slot, faces 0.15 fat: -0.05 a side left          0.00    0.0x  no room left
+jam   FAIL put the click ring on                ring on base, faces 0.15 fat: +0.00 a side left              0.00    0.0x  no room left
+jam   FAIL core arms through the throat         arms in throat, faces 0.15 fat: +0.00 a side left            0.00    0.0x  no room left
+jam   ok   push a bar at the pad middle         0 deg off line, bar at stop 0 (contact model)                0.95    1.9x  none at any force
+jam   ok   push a bar at the pad middle         30 deg off line, bar at stop 0 (contact model)               0.76    1.5x  none at any force
+feel  ok   push a bar at the pad middle         45 deg off line, bar at stop 1 (contact model)               0.56    1.1x  none at any force
+jam   ok   push a bar at the pad edge           0 deg off line, bar at stop 0 (contact model)                0.93    1.9x  none at any force
+jam   ok   push a bar at the pad edge           30 deg off line, bar at stop 2 (contact model)               0.73    1.5x  none at any force
+feel  weak push a bar at the pad edge           45 deg off line, bar at stop 0 (contact model)               0.47    0.9x  
+jam   ok   push a bar at the top                0 deg off line, bar at stop 0 (contact model)                0.94    1.9x  none at any force
+jam   ok   push a bar at the top                30 deg off line, bar at stop 2 (contact model)               0.66    1.3x  none at any force
+feel  weak push a bar at the top                45 deg off line, bar at stop 2 (contact model)               0.46    0.9x  
+jam   ok   push a bar at the tooth              0 deg off line, bar at stop 0 (contact model)                0.93    1.9x  none at any force
+jam   ok   push a bar at the tooth              30 deg off line, bar at stop 1 (contact model)               0.64    1.3x  none at any force
+feel  weak push a bar at the tooth              45 deg off line, bar at stop 0 (contact model)               0.42    0.8x  
+jam   FAIL turn a floor                         push 30 deg inward, rim on two bars                          0.39    0.8x  
+jam   FAIL turn a floor                         push 45 deg inward, rim on two bars                          0.34    0.7x  
+feel  weak turn a floor                         dragged by skin 0.45, pressed inward, rim on two bars        0.22    0.4x  
+jam   FAIL turn a floor                         30 deg inward, pressed down as hard, rim on two bars         0.31    0.6x  
+feel  weak turn a floor                         dragged by skin 0.45, pressed down, rim on two bars          0.24    0.5x  
+jam   FAIL slide a bar with a flat thumb        skin 0.45 drives, guides brake with the same press           0.45    0.9x  press needed, as drawn: 11 N at 0.2, 38 N at 0.35
+      thumb press that bends a bar until a tooth tip meets a floor edge: 2.8 N as drawn, 2.8 N thin, 2.8 N fat (0.071 mm per N); its 0.7 bevel is used up 10 N later
+      air between rim and bar with a 10 N sideways finger and the bar leaning in: -0.66 thin, -0.26 as drawn, -0.16 fat; across its springs a floor gives 1 mm per 22 N
+feel  weak bar drawn home by its click          45 deg flank, wall behind: needs tan(45 - f) > mu            0.41    0.8x  
+      click forces thin     friction 0.2: bar  0.0 N, floor 0.2 N at the rim; friction 0.35: bar  0.0 N, floor 0.2 N at the rim; friction 0.5: bar  0.0 N, floor 0.3 N at the rim
+      click forces as drawn friction 0.2: bar  2.7 N, floor 1.1 N at the rim; friction 0.35: bar  3.8 N, floor 1.5 N at the rim; friction 0.5: bar  5.5 N, floor 1.9 N at the rim
+      click forces fat      friction 0.2: bar 11.9 N, floor 3.2 N at the rim; friction 0.35: bar 16.9 N, floor 4.1 N at the rim; friction 0.5: bar 24.4 N, floor 5.2 N at the rim
+feel  weak floor springs home from a tooth      15 deg off: needs tan 15 > mu                                0.27    0.5x  
+      floor returns by itself from within 19 deg at friction 0.2, 11 deg at friction 0.35, 3 deg at friction 0.5
+      hand on the roof: each newton adds 0.10 N at 0.2, 0.18 N at 0.35, 0.26 N at 0.5 at the rim; own weight of the stack adds under 0.6 N
+      floor carried past its click if hub faces differ by 0.1 in friction: roof press 6 N, thin
+      floor carried past its click if hub faces differ by 0.1 in friction: roof press 43 N, as drawn
+      floor carried past its click if hub faces differ by 0.1 in friction: roof press 122 N, fat
+jam   ok   turn a floor back off a tooth        flush side faces: bore lever against tooth lever               >3    8.5x  bar springs the floor back
+      a floor up to 15 deg off its click, or a bar up to 2.75 mm off, touches nothing. Beyond that flat meets flat: a hard stop, no wedge
+info  weak if 45 deg lead-ins were added        bar nudges floor home                                        0.46    0.9x  
+info  weak                                      floor nudges bar home                                        0.41    0.8x  
+info  ok   if 60 deg lead-ins were added        bar nudges floor home                                        0.63    1.3x  
+info  weak                                      floor nudges bar home                                        0.27    0.5x  
+jam   ok   cheek pushes marble over flat floor  wall at right angles to floor: tan 45                        1.00    2.0x  weight of the marble only, 0.05 N
+known FAIL turn back with the marble half down  hole edge and cheek face each other                          0.00    0.0x  locks for the last 1.2 deg at 0.2, 3.4 deg at 0.35, 7.6 deg at 0.5 before the fall; turning on frees it
+jam   ok   snap the core in                     24 deg ramp on the arms: tan(66)                             2.25    4.5x  19 N, fat 43 N, plus 8 floor springs
+jam   ok   snap the click ring on               33 deg ramp on the hooks: tan(57)                            1.54    3.1x  11 N, fat 26 N, all three at once
+info  weak lift a floor on the core by its rim  drawer: hub length / (2 x rim radius)                        0.38    0.8x  only when parts are tried out loose: push at the hub
+
+FAIL at friction 0.5: 9 of 21 jam rows lock; 7 of 8 feel rows are weak; the marble row is known and no shape cures it
+   slide a bar: foot in niche, head in roof, faces 0.15 fat: +0.00 a side left | no room left
+   push the core in: hexagon in socket and roof, faces 0.15 fat: -0.05 a side left | order of 1327 N to force it
+   drop the door in: door in its slot, faces 0.15 fat: -0.05 a side left | no room left
+   put the click ring on: ring on base, faces 0.15 fat: +0.00 a side left | no room left
+   core arms through the throat: arms in throat, faces 0.15 fat: +0.00 a side left | no room left
+   turn a floor: push 30 deg inward, rim on two bars | 
+   turn a floor: push 45 deg inward, rim on two bars | 
+   turn a floor: 30 deg inward, pressed down as hard, rim on two bars | 
+   slide a bar with a flat thumb: skin 0.45 drives, guides brake with the same press | press needed, as drawn: 11 N at 0.2, 38 N at 0.35

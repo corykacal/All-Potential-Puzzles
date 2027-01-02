@@ -3,7 +3,8 @@ import random
 import unittest
 from collections import deque
 
-from longest_plays import account, cells, distance, plays, used
+from longest_plays import (NINE, SEVENTY, account, cells, distance, four_places, plays, snake,
+                           used)
 
 
 def flood(legal, k, start):
@@ -67,6 +68,29 @@ class LongestPlays(unittest.TestCase):
                 self.assertEqual(distance(used(track), 3, track[0], track[-1], 10 ** 6),
                                  2 * (2 ** n - 1))
                 self.assertEqual(len(set(cells(track))), 2 ** n)
+
+    def walk(self, bad, k, start, goal):
+        """Flood the legal poses. Return the number of moves and whether they form one track."""
+        n = len(start)
+        back, _ = flood(lambda q: all((i, j, q[i], q[j]) not in bad
+                                      for j in range(n) for i in range(j)), k, start)
+        play, p = [], goal
+        while p is not None:
+            play.append(p)
+            p = back[p]
+        self.account(play, k)
+        return len(play) - 1, len(back)
+
+    def test_four_places(self):
+        for n in range(1, 7):
+            moves, poses = self.walk(four_places(n)[0], 4, *four_places(n)[1:])
+            self.assertEqual(moves, (n + 4) * 2 ** (n - 1) - 2)
+            self.assertEqual(poses, moves + 1)
+        self.assertEqual(self.walk(NINE[0], 4, *NINE[1:]), (28, 34))
+        self.assertEqual(self.walk(SEVENTY[0], 4, *SEVENTY[1:])[0], 70)
+
+    def test_two_bars(self):
+        self.assertEqual([snake(k) for k in range(2, 8)], [2, 6, 10, 16, 23, 32])
 
 
 if __name__ == "__main__":

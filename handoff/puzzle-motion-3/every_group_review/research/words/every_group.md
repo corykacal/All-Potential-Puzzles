@@ -4,9 +4,11 @@
 
 $$D(t)=X^tY^tZ^t,\qquad Z=(XY)^{-1},$$
 
-**returns at the length $t_g$ the permutation belonging to $g$, for all $g\in G$ at once. Different elements give different permutations, and the answers multiply as the elements do.** This answers the question "Every finite answer group in one pass at selected addresses?" from [finite tables in one pass](pass_gap.md) with yes.
+**returns at the length $t_g$ the permutation belonging to $g$, for all $g\in G$ at once. Different elements give different permutations, and the answers multiply as the elements do.** This answers with yes the question left by [finite tables in one pass](pass_gap.md), whether every finite group has such a table at lengths of our choice.
 
-The lengths can be fixed before the group is known. For a group of order $n$ one may take $0,4,12,36,\ldots,4\cdot3^{n-2}$, with $0$ for the identity and the others in any order. Much shorter lists work too, and there is always one below $8n^2$. The proof gives a finite set of slots but no bound on its size. Explicit tables for small groups are in [two quaternion groups](two_quaternions.md) and [groups with cyclic Sylow subgroups](swapped_blocks.md). A [second reading](every_group_review.md) has checked every step.
+The lengths can be fixed before the group is known. For a group of order $n$ one may take $0,4,12,36,\ldots,4\cdot3^{n-2}$, with $0$ for the identity and the others in any order. Much shorter lists work too, and there is always one below $4n^2$. The proof gives a finite set of slots but no upper bound on its size. A lower bound and the smallest tables of fourteen groups are [below](#how-many-slots). More explicit tables are in [two quaternion groups](two_quaternions.md) and [groups with cyclic Sylow subgroups](swapped_blocks.md).
+
+A [second reading](every_group_review.md) has checked the theorem for lengths that are multiples of 4. The wider condition on the lengths and the sections on short lists and on slots were added with that reading and have been read once.
 
 ## Try it on six slots
 
@@ -21,7 +23,15 @@ Choose a length $t$. Undo "first $Y$, then $X$" $t$ times, which is the move $Z:
 |---|---|---|---|---|---|---|
 | Upper row | unchanged | $1\leftrightarrow3$ | $2\leftrightarrow3$ | $1\to3\to2\to1$ | $1\to2\to3\to1$ | $1\leftrightarrow2$ |
 
-These are all six orders of three tokens. At the three exchanges $5$ and $6$ change places as well. The run with $t=3$ followed by the run with $t=2$ has the same effect as the run with $t=4$, and so on for all 36 products. This is a table in one pass for the group $S_3$.
+These are all six orders of three tokens. At the three exchanges $5$ and $6$ change places as well. The run with $t=3$ followed by the run with $t=2$ has the same effect as the run with $t=4$, and so on for all 36 products. This is a table in one pass for the group $S_3$. No table for a group of order 6 has a smaller longest length, because $D(0)=D(1)=1$ and the five other answers need five different lengths from $2$ on.
+
+**The quaternion units on eight slots.** Put tokens on $1,\ldots,8$. Move $X$ turns $3\to4\to5\to3$ and $6\to7\to8\to6$. Move $Y$ sends $1\to3\to4\to2\to6\to7\to1$ and exchanges $5$ and $8$. The move $Z$ is then $1\to7\to2\to4\to1,\ 3\to8\to6\to5\to3$.
+
+| Answer | $1$ | $i$ | $j$ | $k$ | $-1$ | $-i$ | $-j$ | $-k$ |
+|---|---|---|---|---|---|---|---|---|
+| $t$ | 0 | 2 | 3 | 5 | 6 | 8 | 9 | 11 |
+
+Here $i$ is $1\to6\to2\to3\to1,\ 4\to5\to7\to8\to4$, and $j$ is $1\to7\to2\to4\to1,\ 3\to8\to6\to5\to3$. At $t=6$ every token changes places with its partner in the pairs $1\,2$, $3\,6$, $4\,7$, $5\,8$. That is $-1$, and adding $6$ to any length changes the sign. Every length shows one of the eight units. Fewer than eight slots are impossible, since the quaternion group of order eight cannot move fewer points faithfully.
 
 ## The theorem
 
@@ -125,13 +135,40 @@ The condition of the theorem says that $0$, $1$ and the other lengths are the ma
 | 6 | 0, 4, 10, 18, 23, 25 |
 | 8 | 0, 5, 12, 25, 27, 35, 41, 44 |
 
-**For every order $n\ge2$ there is a list below $8n^2$.** Take a prime $p$ with $n<p<2n$ and
+**For every order $n\ge2$ there is a list below $4n^2$.** Take a power of two $q$ with $n\le q<2n$ and put $v=q^2+q+1$. By a theorem of Singer there is a set $S$ of $q+1$ residues modulo $v$ in which every residue other than $0$ is the difference of exactly one ordered pair. One pair has difference $1$. Shift $S$ so that this pair is $0,1$. If $3$ is in $S$, replace $S$ by $1-S$. This set also contains $0$ and $1$. It does not contain $3$, since otherwise $-2$ would be in $S$, and $2=3-1=0-(-2)$ would be a difference of two pairs. Write the residues as integers from $0$ to $v-1$. Two pairs with the same sum would give two pairs with the same difference, so all pair sums are different. Leave out $1$ and keep $0$ and any $n-1$ of the others. All are at most $q^2+q<4n^2$.
 
-$$s_i=i+2p\,\bigl(i(i-1)\bmod p\bigr),\qquad 0\le i<p .$$
+For large $n$ take a prime $q\ge n$ close to $n$. Then the longest length is $n^2$ up to a factor that tends to $1$. The theorem allows nothing better, because $n+1$ integers from $0$ to $M$ with different pair sums satisfy $n\le\sqrt{M+1}+\sqrt[4]{M+1}$ by [Lindström's bound](https://arxiv.org/pdf/2103.15850).
 
-Then $s_0=0$, $s_1=1$ and $s_i\ge2+2p$ for the others. A sum $s_i+s_j$ gives $i+j$ by reduction modulo $2p$, then $i(i-1)+j(j-1)$ modulo $p$, hence $ij$ modulo $p$ and the pair. So all pair sums are different. Leave out $s_1$ and keep $0$ and any $n-1$ of the others. All are below $2p^2<8n^2$.
+## How many slots
 
-Two questions are separate here. A short list bounds the length of a run. It says nothing about the number of slots.
+**Lower bound.** *If a group of order $n$ has a table in one pass on $N$ slots, then $n<g(3N)$. Here $g(M)$ is the largest order of a permutation of $M$ things, which is Landau's function. In particular*
+
+$$3N\ln(3N)>0.9\,(\ln n)^2 .$$
+
+*Proof.* Let $L$ be the least common multiple of the orders of $X$, $Y$ and $XY$. The answers repeat after $L$ lengths and $D(0)=D(1)$, so $n\le L-1$. Let $X$, $Y$ and $XY$ act side by side on three copies of the slots. This is one permutation of $3N$ things and its order is $L$. So $n<L\le g(3N)$. The second statement follows from $\ln g(M)\le1.0532\sqrt{M\ln M}$, a theorem of [Massias](https://arxiv.org/pdf/0803.2160), by squaring. $\square$
+
+So slots are dearer than points. The group of $k$ independent switches moves $2k$ points, but its tables need $N$ slots with $3N\ln(3N)>0.43\,k^2$, which is more than any fixed multiple of $k$ when $k$ is large. For the positions of a Rubik's cube the first statement gives at least 122 slots, while the cube has 48 moving stickers. No upper bound is known here that holds for all groups.
+
+**Smallest tables.** A complete search over all pairs $X,Y$ on at most nine slots found every nonabelian group that is generated by two elements and has a table there. These are the fourteen groups below. The lengths belong to the table with the smallest longest length on that number of slots.
+
+| Group | Order | Least slots | Longest length | $X$ | $Y$ |
+|---|---:|---:|---:|---|---|
+| $S_3$ | 6 | 5 | 13 | $(3\,4\,5)$ | $(1\,2\,3\,4\,5)$ |
+| $D_5$ | 10 | 5 | 48 | $(2\,3\,4\,5)$ | $(1\,2\,4)(3\,5)$ |
+| $D_6$ | 12 | 7 | 39 | $(1\,2)(3\,4)(5\,6\,7)$ | $(1\,3\,7\,4\,6\,2\,5)$ |
+| $\mathrm{Dic}_3$ | 12 | 7 | 50 | $(3\,4\,5\,6\,7)$ | $(1\,3)(2\,4\,7\,5\,6)$ |
+| $D_4$ | 8 | 7 | 74 | $(2\,3)(4\,5\,6\,7)$ | $(1\,2\,4)(3\,5\,6)$ |
+| $C_7$ with a turn of order 3 | 21 | 7 | 180 | $(1\,2)(3\,4\,5\,6\,7)$ | $(1\,3\,5\,6\,2\,4)$ |
+| $Q_8$ | 8 | 8 | 11 | $(3\,4\,5)(6\,7\,8)$ | $(1\,3\,4\,2\,6\,7)(5\,8)$ |
+| $C_2^2$ with a turn of order 4 | 16 | 8 | 56 | $(2\,3)(4\,5\,6\,7\,8)$ | $(1\,4\,7\,5\,8)(2\,3\,6)$ |
+| $A_4$ | 12 | 8 | 151 | $(3\,4\,5\,6\,7\,8)$ | $(1\,2\,3\,6\,8\,4\,7)$ |
+| $C_5$ with a turn of order 4 | 20 | 8 | 336 | $(2\,3)(4\,5\,6\,7\,8)$ | $(1\,2\,4)(5\,6\,8\,7)$ |
+| $C_3\times D_5$ | 30 | 8 | 392 | $(2\,3\,4\,5\,6\,7\,8)$ | $(1\,2\,3\,8)(4\,7)$ |
+| $D_7$ | 14 | 9 | 48 | $(3\,4\,5\,6\,7\,8\,9)$ | $(1\,3\,7\,6\,2\,5\,8\,9)$ |
+| $D_{10}$ | 20 | 9 | 54 | $(2\,3)(4\,5\,6)(7\,8\,9)$ | $(1\,4)(2\,5\,8\,3\,7\,6)$ |
+| $D_9$ | 18 | 9 | 60 | $(3\,4\,5\,6\,7\,8\,9)$ | $(1\,2\,3\,5\,8\,4\,6)$ |
+
+Here $D_k$ has order $2k$, and the lists of lengths are in [the program](../../lab/every_group_review.py). So $S_4$ and the nonabelian groups of order 27 need at least ten slots.
 
 ## What the result says and what it does not say
 
@@ -145,10 +182,10 @@ Two questions are separate here. A short list bounds the length of a run. It say
 
 `python -B lab/test_every_group.py` builds the links for groups of order 2, 3, 4, 6 and 8 at multiples of 4, with a smaller modulus that suffices for them, and checks by listing all short closed walks that none is shorter than four and that none of length four contains a turn. It also checks the word identity $X^{t-1}Y^tZ^{t-1}Y^{-1}=X^{-1}D(t)X$ in the free group and in random permutations, and it confirms that lengths violating the hypothesis are detected. [The program](../../lab/every_group.py) uses the standard library.
 
-`python -B lab/test_every_group_review.py` is an independent check. It builds the links from the four corner words alone, compares the condition on the lengths with the links for every short list, checks the table above and other complete small tables against the definition one move at a time, and checks finite quotients of $\Gamma$ itself in the smallest cases. [That program](../../lab/every_group_review.py) uses the standard library too.
+`python -B lab/test_every_group_review.py` is an independent check. It builds the links from the four corner words alone, compares the condition on the lengths with the links for every short list, checks all tables above against the definition one move at a time, and checks finite quotients of $\Gamma$ itself in the smallest cases. [That program](../../lab/every_group_review.py) uses the standard library too. The complete search on at most nine slots is [a separate program in C](../../lab/every_group_tables.c). It takes about a minute for nine slots.
 
 The passage to a finite quotient in general rests on the cited theorem and is not checked by a program. There is no Lean proof of the theorem.
 
 ## Prior work
 
-The theorems on complexes of groups and on flat planes are in the book of Bridson and Haefliger, and the finite quotient comes from Agol's theorem, which rests on work of Haglund, Wise and others. The statement about flat planes is also the main theorem of [Bridson 1995](https://www.ams.org/journals/proc/1995-123-01/S0002-9939-1995-1273477-8). The [substitution theorem](power_relations.md#the-substitution-theorem) had already produced infinite groups with the required equations, out of triangles and with any list of answers. What is new here is the choice of relations $R_g$. They let $Y$ commute with the answer group and cut the pieces into squares, and that is the form to which Agol's theorem applies. We did not find the statement about one pass in a targeted search.
+The theorems on complexes of groups and on flat planes are in the book of Bridson and Haefliger, and the finite quotient comes from Agol's theorem, which rests on work of Haglund, Wise and others. The statement about flat planes is also the main theorem of [Bridson 1995](https://www.ams.org/journals/proc/1995-123-01/S0002-9939-1995-1273477-8). The [substitution theorem](power_relations.md#the-substitution-theorem) had already produced infinite groups with the required equations, out of triangles and with any list of answers. This note adds the choice of relations $R_g$. They let $Y$ commute with the answer group and cut the pieces into squares, and that is the form to which Agol's theorem applies. Singer's difference sets are from 1938, and the bound on Golomb rulers is due to Erdős, Turán and Lindström. We did not find the statement about one pass in a targeted search.

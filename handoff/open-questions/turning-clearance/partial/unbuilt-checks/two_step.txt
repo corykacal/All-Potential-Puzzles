@@ -1,0 +1,22 @@
+slack 0.05: places 84, moves 232, start to goal 36, start turned round 10, goal turned round 42, reached 84
+slack 0.35: places 84, moves 232, start to goal 36, start turned round 10, goal turned round 42, reached 84
+slack 0.8: places 84, moves 232, start to goal 36, start turned round 10, goal turned round 42, reached 84
+route [(14, 10), (10, 11), (10, 15), (14, 18), (13, 17), (13, 16), (13, 12), (13, 8), (14, 9), (10, 9), (10, 5)] length 10 moves with both feet 4
+friction 0.0
+   single swings, one finger on the moving foot {'done': 6, 'wall force': 4.39}
+   both feet, one finger at the big end {'astray': 3, 'stuck': 1, 'wall force': 0.0}
+   both feet, one finger at the middle {'done': 3, 'astray': 1, 'wall force': 0.64}
+   both feet, one finger at the small end {'stuck': 2, 'astray': 2, 'wall force': 0.0}
+   every move, a finger on each end {'done': 10, 'wall force': 0.0}
+friction 0.3
+   single swings, one finger on the moving foot {'stuck': 2, 'done': 4, 'wall force': 0.3}
+   both feet, one finger at the big end {'astray': 3, 'stuck': 1, 'wall force': 0.0}
+   both feet, one finger at the middle {'done': 3, 'stuck': 1, 'wall force': 0.69}
+   both feet, one finger at the small end {'stuck': 2, 'astray': 2, 'wall force': 0.0}
+   every move, a finger on each end {'done': 10, 'wall force': 0.0}
+friction 0.6
+   single swings, one finger on the moving foot {'stuck': 2, 'done': 4, 'wall force': 0.33}
+   both feet, one finger at the big end {'astray': 3, 'stuck': 1, 'wall force': 0.0}
+   both feet, one finger at the middle {'done': 3, 'stuck': 1, 'wall force': 0.84}
+   both feet, one finger at the small end {'stuck': 2, 'astray': 2, 'wall force': 0.0}
+   every move, a finger on each end {'done': 10, 'wall force': 0.0}

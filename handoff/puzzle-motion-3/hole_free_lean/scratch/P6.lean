@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 
 /-- The poses of a column can be pushed to its upper end: first to the line `y = 3i`, then along
 this line. -/

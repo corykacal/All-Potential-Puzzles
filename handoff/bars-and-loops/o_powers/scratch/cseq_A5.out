@@ -1,8 +1,0 @@
-group order 60, automorphisms used 120
-pair orbits 44
-orbit 0/44 size 1 tot 12960000 pass1 302520 sols 5820 nonabelian 0
-orbit 10/44 size 24 tot 142560000 pass1 2534669 sols 9282 nonabelian 0
-orbit 20/44 size 20 tot 272160000 pass1 4778233 sols 9988 nonabelian 0
-orbit 30/44 size 120 tot 401760000 pass1 7020364 sols 10150 nonabelian 0
-orbit 40/44 size 120 tot 531360000 pass1 9282999 sols 10662 nonabelian 0
-DONE tot 570240000 pass1 9943041 sols 10918 nonabelian 0
