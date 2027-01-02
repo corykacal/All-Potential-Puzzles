@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 Status: PROVED (on top of the cited construction and zero-trim theorem of `loose_path.md`). The meter is a windowed reading of one tracked point; the same statement with the raw, unwindowed travel is REFUTED at nominal prices.
 

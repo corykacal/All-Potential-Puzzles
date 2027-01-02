@@ -1,7 +1,7 @@
 """R8 check 6, driver. Exports one rung to tables and runs the lattice flood fill of r8_brute.cpp.
 rails='one' drops the barred sliders, which for a constant reading touch nothing but each other."""
 import subprocess, sys
-from r8_core import *
+from B3_r8_core import *
 H = 8      # handle pitch 1/8
 def export(R, rails, path, starts):
     keep = [i for i in range(1, R.N) if rails == 'two' or R.var[i - 1][0] in 'xyd']; new = {0: 0, **{v: j + 1 for j, v in enumerate(keep)}}

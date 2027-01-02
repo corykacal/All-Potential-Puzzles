@@ -13,7 +13,7 @@ subcomplex on the other vertices.  Preimages of open edges of T' are smaller (th
 
 Control: on the 7-vertex torus the same search finds maps to a circle all of whose fibre components have cyclic image,
 so the test is able to fail.
-Run: python3 -I review_R1_fibres.py
+Run: python3 -I C1_review_R1_fibres.py
 """
 import itertools
 import random

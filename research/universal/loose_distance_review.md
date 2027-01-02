@@ -1,6 +1,6 @@
-> Unconfirmed in Lean. This is one agent's written check of another agent's proof.
+> A second written check of the proof, not in Lean. The [index](../../index/theorems.md) gives the current status.
 
-# Review R7 of E1/NOTE.md and E2/NOTE.md
+# Review R7 of [loose_distance](loose_distance.md) and [loose_recipe](loose_recipe.md)
 
 **Verdict.**
 
@@ -46,7 +46,7 @@ Everything here is about ideal rigid bodies and an ideal reading. Force, assembl
 | Contractible components for raw travel at true prices on a loose spatial device | Both notes call this open. Neither uses it. |
 | The word "window" | It means slit levels in E1 and a bad range of budgets in E2. A joint text should say "slit" and "bad interval". |
 
-I also compared with other notes. A2's limit on a single reading concerns filled relations. The universal cover of a graph is a tree, so Theorem 1 of E1 is not excluded. Theorem 3 of E1 promises no word length, so it is not touched either. E1 supplies the lemma that `F/NOTE.md` lists as missing for target E.
+I also compared with other notes. A2's limit on a single reading concerns filled relations. The universal cover of a graph is a tree, so Theorem 1 of E1 is not excluded. Theorem 3 of E1 promises no word length, so it is not touched either. E1 supplies the lemma that [shared_steps](shared_steps.md) lists as missing for target E.
 
 ## 3. Which meters and budgets are safe
 
@@ -240,7 +240,7 @@ For ideal rigid bodies and ideal readings, and relying on the standard theorems 
 
 ## 8. Machine checks and sources
 
-`python3 -B /home/user/unified/E1/review_R7_checks.py` takes about two minutes and passes. These are tests, not proofs. They use floating point except where stated.
+`python3 -B lab/unified/E1_review_R7_checks.py` takes about two minutes and passes. These are tests, not proofs. They use floating point except where stated.
 
 1. Ring argument for R = 1000: with walls relaxed by 1e-4, 1e-5, 1e-6 the bar can turn by at most 0.14/R, 0.014/R, 0.0014/R. The plate's tilt tends to zero and its yaw stays within 0.5/R.
 2. Bank for the smallest graph (two seats, one transition): 17 cubes, 788 fields. All 3966 sampled points off the graph lie inside a patch. f equals the distance below 0.0128.

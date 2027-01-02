@@ -9,7 +9,7 @@ was not checked.  This script checks it: all products are compared with the r13 
 modulo the prime 2^31-1, and every modular coincidence is then decided exactly.  It also
 checks that every three of the directions are independent.
 
-Usage: python3 -B concurrency_check.py
+Usage: python3 -B R5_concurrency_check.py
 """
 import io
 import contextlib
@@ -18,7 +18,7 @@ from fractions import Fraction as Fr
 import numpy as np
 
 with contextlib.redirect_stdout(io.StringIO()):
-    ns = runpy.run_path('/home/user/unified/A1/check.py')
+    ns = runpy.run_path(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'A1_check.py'))
 rat = ns['rat']
 P = 2**31-1
 

@@ -1,6 +1,6 @@
 """Referee R3: literal test of Lemma C(b) of NOTE.md (local continuous choice of a path inside a control fiber).
 
-Follows the text of the proof, not the shortcut used in review_R3_propB.py:
+Follows the text of the proof, not the shortcut used in D1_review_R3_propB.py:
   z0 = (c, c', m) with P_c m = P_c' m = y; c, c' begin with rounds of dense random parameters and then carry m to y along two
   unrelated routes, so that the loop below is long;
   lambda(s) = P_{(1-s)c+sc'} m, a loop at y;
@@ -12,7 +12,7 @@ Then the SAME extra parameters e(s) are used for nearby z = (c1, c1', m1) in Z a
 Checked: every parameter is in the open box (-1,1); all extra parameters vanish at s = 0, 1; for z0 the extra rounds end at
 the constant loop y; for z near z0 the full parameter path gamma(z,.) satisfies P_gamma(z,s) m1 = y_z for all s."""
 import numpy as np
-import review_R3_propB as B
+import D1_review_R3_propB as B
 
 
 def dense(X, c, c2, s, y):

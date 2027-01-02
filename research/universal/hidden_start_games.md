@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 # B2. One prescription for a player who sees only the reading (finite mechanisms)
 
@@ -124,10 +124,10 @@ These are ideal rules with no built prototype. If a jam were harmless and felt b
 
 ## 6. Machine checks
 
-Run `python3 -B` in this directory (under a minute in total). `solver.py` is the exact solver.
-* `check_small.py` compares the solver with a direct search over history-dependent plans. That search simulates each hidden start separately, without sets or memoisation, to a depth equal to the number of possible sets. Cases, with home reading 0 and every deterministic request menu: all pairs of distinct partial functions on 2 states (360 instances) and 3 states (38,304); all pairs of distinct partial injections on 3 states (10,659); all triples on 2 states (350). The reading maps are those with one or two readings, up to relabelling within a fiber. A further 20,000 random nondeterministic three-state instances also agree. Theorem 2(a) was asserted on every exhaustive instance, 2(c) on the equal-fiber strongly connected injective ones, and the one-command reset algorithm of 3(d) on 5,224 injective instances.
-* `check_reductions.py` compiles 400 random alternating machines (2 or 3 states, 1 to 3 cells) through the constructions for 3b, 3c and 3e'', and 295 of them through Theorem 4. All agree with direct play (71 won, 329 lost). Machines there need not halt; "continue forever" is compared directly.
-* `check_examples.py` checks both puzzles, the memory example, the 3SAT reduction on 300 random formulas, and the absence of delayed failures with three states and two commands.
+Run `python3 -B` in this directory (under a minute in total). `B2_solver.py` is the exact solver.
+* `B2_check_small.py` compares the solver with a direct search over history-dependent plans. That search simulates each hidden start separately, without sets or memoisation, to a depth equal to the number of possible sets. Cases, with home reading 0 and every deterministic request menu: all pairs of distinct partial functions on 2 states (360 instances) and 3 states (38,304); all pairs of distinct partial injections on 3 states (10,659); all triples on 2 states (350). The reading maps are those with one or two readings, up to relabelling within a fiber. A further 20,000 random nondeterministic three-state instances also agree. Theorem 2(a) was asserted on every exhaustive instance, 2(c) on the equal-fiber strongly connected injective ones, and the one-command reset algorithm of 3(d) on 5,224 injective instances.
+* `B2_check_reductions.py` compiles 400 random alternating machines (2 or 3 states, 1 to 3 cells) through the constructions for 3b, 3c and 3e'', and 295 of them through Theorem 4. All agree with direct play (71 won, 329 lost). Machines there need not halt; "continue forever" is compared directly.
+* `B2_check_examples.py` checks both puzzles, the memory example, the 3SAT reduction on 300 random formulas, and the absence of delayed failures with three states and two commands.
 
 Theorems 3(e), 3(f) and the silent-move remark were not machine checked. The checks support the proofs and do not replace them.
 

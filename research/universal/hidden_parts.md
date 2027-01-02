@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 **Status: PROVED UNDER HYPOTHESES.** The hypotheses are ideal translation guides and the no-jam rule (NJ) in section 2. The abstract puzzle that the mechanism matches is not the usual command puzzle but a corrected one, P\*, which charges for and reports partial strokes. The usual contract is refuted in general (Theorem 3). Hiding the followers of `lane_plate.md` fails (Theorem 4).
 
@@ -155,9 +155,9 @@ So `free_plate.md` and `lane_plate.md` are correct for visible followers the pla
 
 ## 6. Machine checks
 
-* `python3 check_rung.py 10` tests the inequality model of section 3 in exact rational arithmetic with ε=1/16 and the largest slack. It covers all partial injections on n≤2 states with constant or injective readings, w=2, and uniform stop depths 0, 1, 2 on each side (162 designs), then 10 random designs with n=3 and 8 with n=4 with mixed depths. From every seat label at both ends, and after every possible turn back, exactly one sign pattern continues, the far label is right, and dead ends stop at their lines.
-* `python3 check_mutants.py` confirms that the checker rejects three broken designs (no X–Y tie, no display tie, no stop cliffs) and checks the thresholds of Theorem 4 for n≤6.
-* `python3 check_games.py 400` solves P\* by exact belief iteration. On 400 random puzzles (n≤5, at most 3 commands) the value with t=0 equals the directly coded menu puzzle, and with t=w the directly coded puzzle with blocked cost 2w. The example gives 3/2 against 3. None of the 400 random puzzles showed a strict gap at t=w/2, so the gap is real but not common in that sample.
+* `python3 B3_check_rung.py 10` tests the inequality model of section 3 in exact rational arithmetic with ε=1/16 and the largest slack. It covers all partial injections on n≤2 states with constant or injective readings, w=2, and uniform stop depths 0, 1, 2 on each side (162 designs), then 10 random designs with n=3 and 8 with n=4 with mixed depths. From every seat label at both ends, and after every possible turn back, exactly one sign pattern continues, the far label is right, and dead ends stop at their lines.
+* `python3 B3_check_mutants.py` confirms that the checker rejects three broken designs (no X–Y tie, no display tie, no stop cliffs) and checks the thresholds of Theorem 4 for n≤6.
+* `python3 B3_check_games.py 400` solves P\* by exact belief iteration. On 400 random puzzles (n≤5, at most 3 commands) the value with t=0 equals the directly coded menu puzzle, and with t=w the directly coded puzzle with blocked cost 2w. The example gives 3/2 against 3. None of the 400 random puzzles showed a strict gap at t=w/2, so the gap is real but not common in that sample.
 
 Not machine checked: solids, seams, wiring, the lifting lemma, the strategy translation. No Lean. No prototype.
 

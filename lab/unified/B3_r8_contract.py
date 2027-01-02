@@ -8,8 +8,8 @@ w <= beta <= 2w.  Gadget for one command f with bounce prices bp (forward) and b
  every other blocked push stops at depth 0.
 The P* value of the gadget puzzle is compared with the contract for random puzzles, by two solvers."""
 import sys, random, importlib.util, time
-from r8_core import *
-from r8_kinematics import injections
+from B3_r8_core import *
+from B3_r8_kinematics import injections
 def gadget(n, r, cmds, beta):
     """returns (N, reading, commands) ; cmds: list of (f,w)"""
     N = n; rd = [('S', x) for x in r]; out = []
@@ -30,7 +30,7 @@ def gadget(n, r, cmds, beta):
                 for q in dom: tp[rb[q]] = w
             out.append(dict(f=g, w=pr, tm=tm, tp=tp))
     return N, rd, out
-spec = importlib.util.spec_from_file_location('author_games', '/home/user/unified/B3/check_games.py'); ag = importlib.util.module_from_spec(spec); spec.loader.exec_module(ag)
+spec = importlib.util.spec_from_file_location('author_games', __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), 'B3_check_games.py')); ag = importlib.util.module_from_spec(spec); spec.loader.exec_module(ag)
 def author_pstar(n, r, cmds, I, G): return ag.pstar(n, [(c['f'], c['w']) for c in cmds], r, set(I), G, [(c['tm'], c['tp']) for c in cmds])
 if __name__ == '__main__':
     t0 = time.time()

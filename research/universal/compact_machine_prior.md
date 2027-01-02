@@ -7,9 +7,8 @@ realization) is PARTLY KNOWN, and only at the level of reachability.
 
 
 
-Subject: /home/user/unified/PC_universal/compact_compiler.md (Theorems 1 and 2, Lemma 1, mechanism Corollary) and the
-note it relies on, research/universal/triangle_selector.md. I copied that note from the PC, read only, because it is not in the
-snapshot.
+Subject: compact_compiler.md (Theorems 1 and 2, Lemma 1, mechanism Corollary) and the
+note it relies on, [triangle_selector](triangle_selector.md).
 
 ## How the sources were read (read this first)
 
@@ -21,8 +20,6 @@ myself. Before any of these is cited in print, a person should check each number
   first 100,000 characters were read; those are marked "(first 100k)".
 - **Abstract** (landing page only).
 - **Secondary** (known to me or seen only as a search result or a citation; not opened).
-
-arXiv downloads through curl are blocked in this container (proxy 403). The fetch tool worked for arxiv.org.
 
 ## Question 1. Encodings into 3-CNF that keep connectivity or topology
 
@@ -296,5 +293,5 @@ size bound is due to Schnider and Weber; the new content of Theorem 2 is the siz
 
 ## Dependencies
 
-compact_compiler.md (read, not rechecked), triangle_selector.md (copied read only from the PC), TARGETS.md files. No
-checker scripts: this task has no computation.
+compact_compiler.md (read, not rechecked), triangle_selector.md (read, not rechecked). There are no
+checker scripts.

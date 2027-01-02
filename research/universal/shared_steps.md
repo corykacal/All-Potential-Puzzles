@@ -1,10 +1,10 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 # F. Evidence ladder for targets A to E
 
 **Status: PARTIAL.** This is an inventory. None of the targets A to E is proved or refuted in the repository. Each has strong partial ingredients, almost all of them written proofs that nobody outside the project has reviewed.
 
-The full table is `ladder.csv` (75 rows, columns target, ingredient, note, evidence_class, real_status, missing). Each ingredient starts with its catalogue id. Evidence class and note name are copied from `research/families.csv` by `build_ladder.py`. Rows named LIMIT-x are results that bound target x.
+The full table is `F_ladder.csv` (75 rows, columns target, ingredient, note, evidence_class, real_status, missing). Each ingredient starts with its catalogue id. Evidence class and note name are copied from `research/families.csv` by `F_build_ladder.py`. Rows named LIMIT-x are results that bound target x.
 
 ## 1. What the evidence labels mean
 
@@ -93,7 +93,7 @@ I found no ladder row labelled lean whose statement goes beyond its stated limit
 
 ## 5. What was machine checked
 
-**Lean 4.12.0.** Command `python3 -I /home/user/unified/F/lean_audit.py <lean> "<Puzzle Model root>"`. It recompiles each file and prints the axioms of every theorem listed in `lab/check_station.py`. Twenty files passed, with every listed theorem compiled and no `sorryAx` or custom axiom. Only `propext`, `Classical.choice` and `Quot.sound` appear. A text search found no sorry, axiom declaration or native_decide. The files are AxisGraph, BranchSlots, Departure, ForkBound, ForkGap, FourSettings, LaneDecoder, MeterProduct, PanelRanks, PeakBudget, PeakCharge, PeakPath, PeakRecovery, RoofGates, SectionLinks, SharedPrecision, ShellLift, SignedReturn, SurfaceCore and UniversalPanel. `Puzzle.lean` compiled, but its axioms were not queried.
+**Lean 4.12.0.** Command `python3 -I lab/unified/F_lean_audit.py <lean> "<Puzzle Model root>"`. It recompiles each file and prints the axioms of every theorem listed in `lab/check_station.py`. Twenty files passed, with every listed theorem compiled and no `sorryAx` or custom axiom. Only `propext`, `Classical.choice` and `Quot.sound` appear. A text search found no sorry, axiom declaration or native_decide. The files are AxisGraph, BranchSlots, Departure, ForkBound, ForkGap, FourSettings, LaneDecoder, MeterProduct, PanelRanks, PeakBudget, PeakCharge, PeakPath, PeakRecovery, RoofGates, SectionLinks, SharedPrecision, ShellLift, SignedReturn, SurfaceCore and UniversalPanel. `Puzzle.lean` compiled, but its axioms were not queried.
 
 Not audited are FaceLift, Interfaces, Lifting and StableRows, which I had but did not check, and every Lean file I did not copy, including SpineTravel.
 
@@ -101,7 +101,7 @@ Not audited are FaceLift, Interfaces, Lifting and StableRows, which I had but di
 
 Three did not run because my partial copy lacks the modules `face_atlas` and `face_meters`. They are test_universal_realization, test_universal_layers and test_universal_axes. This is not a failure of the repository.
 
-**The ladder.** `build_ladder.py` checks that every id exists in the catalogue, no cell is empty and no id repeats within a target.
+**The ladder.** `F_build_ladder.py` checks that every id exists in the catalogue, no cell is empty and no id repeats within a target.
 
 ## 6. Nearest published universality theorems
 

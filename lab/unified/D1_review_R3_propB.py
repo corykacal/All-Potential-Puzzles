@@ -20,7 +20,7 @@ Checked, with the reading evaluated by a separate routine on randomly changed re
      S(V) gives jumps proportional to the interval, down to rounding noise.
 The tolerance in Lemma A is rho/L.  The proof only says "close enough, by uniform continuity of (c,y) -> P_c^-1 y"; for the
 Poincare sphere S^3/2I the value L = 100 is NOT enough (ratio 3.9) and L = 1000, 10000 give ratios .08, .007.
-Usage: python3 review_R3_propB.py [names...]      (names: RP2 RP3 L31 Q8 2I RP2xRP2)"""
+Usage: python3 D1_review_R3_propB.py [names...]      (names: RP2 RP3 L31 Q8 2I RP2xRP2)"""
 import sys
 import time
 import numpy as np

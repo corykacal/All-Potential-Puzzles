@@ -1,7 +1,7 @@
 """Referee R1. Consistency of  n <= 2(D+m)+1  (NOTE.md) and of the addendum's  n <= D+m-1  with the repository's
 positive constructions.  Only constructions whose output contains a closed hyperbolic n-manifold (n>=2) as a homotopy
 retract can contradict either bound; the others are listed with the reason why no such retract exists.
-Run: python3 -I review_R1_table.py
+Run: python3 -I C1_review_R1_table.py
 """
 
 

@@ -1,5 +1,5 @@
 """Writes ladder.csv. Evidence labels and note names are read from the catalogue, never typed here.
-usage: python3 -I build_ladder.py <research/families.csv> <ladder.csv>"""
+usage: python3 -I F_build_ladder.py <research/families.csv> <ladder.csv>"""
 import csv,sys
 cat={r['id']:r for r in csv.DictReader(open(sys.argv[1],encoding='utf-8'))}
 W="Full written proof in the note"; R=[]

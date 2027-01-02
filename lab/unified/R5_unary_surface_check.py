@@ -9,13 +9,13 @@ one piece per apex, the least value of the linear form l_F0 (one on F0) on
 conv(0,F0) n conv(a_1,F_1) n ... must be 1 (or the intersection empty).
 Linear programs in floating point (HiGHS), tolerance 1e-7; apices are exact rationals.
 
-Usage: python3 -B unary_surface_check.py
+Usage: python3 -B R5_unary_surface_check.py
 """
 import sys
 import numpy as np
 from fractions import Fraction as Fr
 from scipy.optimize import linprog
-from four_exact import make, EX, bary
+from R5_four_exact import make, EX, bary
 
 TOL = 1e-7
 

@@ -1,9 +1,9 @@
 """R8 check 9. Small claims."""
 import random, itertools, time
 from fractions import Fraction as F
-from r8_core import *
-from r8_kinematics import injections, check
-from r8_contract import author_pstar
+from B3_r8_core import *
+from B3_r8_kinematics import injections, check
+from B3_r8_contract import author_pstar
 t0 = time.time(); rng = random.Random(77)
 def rand_puzzle(nmax=5, kmax=3):
     n = rng.randint(2, nmax); cm = []

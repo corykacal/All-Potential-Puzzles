@@ -22,11 +22,11 @@ import itertools as it
 from collections import deque
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from r10_lib import (build_machine, split_clauses, cnf_for_legality, var_order, legal_faces,
+from R10_r10_lib import (build_machine, split_clauses, cnf_for_legality, var_order, legal_faces,
                      cube_faces_of_set, betti, face_circuit, theorem1_circuit, normalize, Circuit,
                      AND, OR, NAND, XOR, XNOR, ANDN, NOTU)
-from r10_reduced import Reduced, reading_fibres, fibre_facets, fibre_dim
-from r10_cw import betti_generic, check_boundary_squared
+from R10_r10_reduced import Reduced, reading_fibres, fibre_facets, fibre_dim
+from R10_r10_cw import betti_generic, check_boundary_squared
 
 
 def subsets(n):
@@ -189,7 +189,7 @@ def split_shared_pairs(C, N, lay):
 
 
 def direct(R, n, m, g, o, enc="tt", normalize_first=True, order="given", seed=0, shared=False):
-    from r10_cdrive import c_betti
+    from R10_r10_cdrive import c_betti
     C, N, lay = build_machine(n, m, g, o, enc=enc)
     if shared:
         S, N2 = split_shared_pairs(C, N, lay)
@@ -259,7 +259,7 @@ def mode_direct():
 
 
 def mode_euler():
-    from r10_cdrive import c_count
+    from R10_r10_cdrive import c_count
     full2 = set(it.product((0, 1), repeat=2))
     cases = [("n=1 m=3 R={0}", {(0,)}, 1, 3, face_circuit({(0,)}, 1), "tt", None),
              ("n=1 m=3 R={1}", {(1,)}, 1, 3, face_circuit({(1,)}, 1), "tt", None),

@@ -1,7 +1,7 @@
 """Driver for r10_faces.c: writes the formula to the binary's stdin, reads survivors of collapse,
 and computes Betti numbers over GF(2) and Q of the surviving core.  Writes nothing to disk."""
 import subprocess, os
-from r10_lib import betti
+from R10_r10_lib import betti
 
 BIN = os.environ.get("R10_FACES_BIN", "/tmp/r10/r10_faces")
 

@@ -31,7 +31,7 @@ With a second argument the decoder is weakened on purpose, to test the detector:
 (cap8 is expected to pass: on the flat cylinder every path is at least as long as the arc
 between its feet, so any cap height between eps and H gives a correct decoder.)
 
-Usage: python3 -B decoder_sim.py [samples per example] [cap0|cap8|nocap|long]
+Usage: python3 -B R5_decoder_sim.py [samples per example] [cap0|cap8|nocap|long]
 """
 import math
 import random

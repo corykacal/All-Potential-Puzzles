@@ -1,7 +1,7 @@
 """Cross-check against the definition, without beliefs or memo: a policy is a map from request/reading histories to commands;
 each hidden start is simulated separately.  Histories up to length T=(number of nonempty same-reading sets) decide the game."""
 import itertools,sys,random
-from solver import *
+from B2_solver import *
 def brute(r,cmds,req,start,T):
     # runs: list of current poses of separately simulated plays sharing one visible history
     def go(runs,o,t):

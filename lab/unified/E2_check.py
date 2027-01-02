@@ -1,7 +1,7 @@
-"""Checks for NOTE.md. python3 check.py"""
+"""Checks for NOTE.md. python3 E2_check.py"""
 import sys, math, heapq, random
 from fractions import Fraction as Q
-sys.path.insert(0,"/mnt/user-data/uploads/Puzzle Model/lab")
+sys.path.insert(0,__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..'))
 from lane_plate import compile_tracks, inside, sub, cross, dot
 
 # ---------- 1. free_plate: the special rod, exact rationals ----------

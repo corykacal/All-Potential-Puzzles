@@ -1,8 +1,8 @@
-> Unconfirmed in Lean. This is one agent's written check of another agent's proof.
+> A second written check of the proof, not in Lean. The [index](../../index/theorems.md) gives the current status.
 
-# Review R4 of D1/NOTE.md: Sections 3, 4 and 5
+# Review R4 of [departure_criterion](departure_criterion.md): Sections 3, 4 and 5
 
-**Verdict: SOUND AFTER REPAIR, with Proposition B of Section 2 taken as given.** Proposition B is refereed separately and everything below on sufficiency depends on it. Two repairs are needed and both are one line: a device must be nonempty, and hypothesis $H_i$ must carry the semialgebraic atlas of the slices. I found no false step in Sections 3 to 5, and no complex on which criterion (*) disagrees with the repo's criteria or with D2/NOTE.md.
+**Verdict: SOUND AFTER REPAIR, with Proposition B of Section 2 taken as given.** Proposition B is refereed separately and everything below on sufficiency depends on it. Two repairs are needed and both are one line: a device must be nonempty, and hypothesis $H_i$ must carry the semialgebraic atlas of the slices. I found no false step in Sections 3 to 5, and no complex on which criterion (*) disagrees with the repo's criteria or with [departure_limits](departure_limits.md).
 
 ## 1. The statement I certify
 
@@ -88,11 +88,11 @@ I do not certify Proposition B, any bound on the source dimension, or any unifor
 | Cones and suspensions of $S^2,\mathbb{RP}^2,T^2$, Klein bottle, disk, Möbius band, annulus | lab/exit_links.py | agree. $\mathbb{RP}^2$ passes, $T^2$ fails |
 | 29 named 4-complexes | condition 4 of bridge_atlas.md, programmed separately with a different group computation | agree |
 | Cones on all 145 gluings of one tetrahedron and on 409 random gluings of two | the same | agree, none undecided |
-| 10 named 5-complexes, 6,225 groups (`review_R4_high.py 5`) | D2 Theorem 1(a),(b) with $T$ empty, full and random | agree |
+| 10 named 5-complexes, 6,225 groups (`D1_review_R4_high.py 5`) | D2 Theorem 1(a),(b) with $T$ empty, full and random | agree |
 
 Named outcomes: cones on $\mathbb{RP}^3$, $L(3,1)$, $L(5,2)$ pass; the suspension of $T^3$ and the cones on $S^2\times S^1$ and $\mathbb{RP}^3\#\mathbb{RP}^3$ fail. **Interacting links:** the cone on $\Sigma\mathbb{RP}^2\#\Sigma\mathbb{RP}^2$ fails although that link is simply connected and every smaller link passes. The same happens with an edge in place of the cone point, and in dimension five for $(\mathbb{RP}^2*S^1)\#(\mathbb{RP}^2*S^1)$. Replacing one summand by a sphere makes them pass.
 
-**D2/NOTE.md.** The two notes are consistent, and their conditions are equivalent. D2's purity, ridge condition and (a) with $T$ empty are the first clauses of (*), and D2(b) with $T=L^{(l-3)}$ is the last. Conversely, assume (*). D2(a) follows by removing open faces of codimension at least two in increasing dimension, all with connected links of positive dimension. For D2(b), put back the faces of $L^{(l-3)}\setminus T$ in decreasing dimension. Each time van Kampen's theorem replaces the group by a quotient, since the punctured star is homotopic to a connected link. D2's undecidability uses "trivial or infinite" and D1's uses "finite or not". Both are right. Given Proposition B, D1 answers D2's remaining question 1: yes, finite $\pi_1$ of a closed PL link is enough for its cone.
+**[departure_limits](departure_limits.md).** The two notes are consistent, and their conditions are equivalent. D2's purity, ridge condition and (a) with $T$ empty are the first clauses of (*), and D2(b) with $T=L^{(l-3)}$ is the last. Conversely, assume (*). D2(a) follows by removing open faces of codimension at least two in increasing dimension, all with connected links of positive dimension. For D2(b), put back the faces of $L^{(l-3)}\setminus T$ in decreasing dimension. Each time van Kampen's theorem replaces the group by a quotient, since the punctured star is homotopic to a connected link. D2's undecidability uses "trivial or infinite" and D1's uses "finite or not". Both are right. Given Proposition B, D1 answers D2's remaining question 1: yes, finite $\pi_1$ of a closed PL link is enough for its cone.
 
 ## 7. Corollary 4 and the cited theorems
 
@@ -110,11 +110,11 @@ I read these sources through a page-reading tool, not in full.
 
 ## 8. Machine checks
 
-Run in /home/user/unified/D1, single process: `review_R4_compare.py` (7 s), `review_R4_high.py 4 sub 5 susp` (66 s), `review_R4_random4.py one 1 540` and `two 3 420`, `review_R4_gluing.py`, `review_R4_skeleton.py`, `review_R4_edge.py`. The group engine was first tested on known groups and 3-manifolds. It reports "unknown" when it cannot decide, and that never occurred above. These tests check the criterion and the formulas. They do not check that devices exist.
+Run from `lab/unified/`, single process: `D1_review_R4_compare.py` (7 s), `D1_review_R4_high.py 4 sub 5 susp` (66 s), `D1_review_R4_random4.py one 1 540` and `two 3 420`, `D1_review_R4_gluing.py`, `D1_review_R4_skeleton.py`, `D1_review_R4_edge.py`. The group engine was first tested on known groups and 3-manifolds. It reports "unknown" when it cannot decide, and that never occurred above. These tests check the criterion and the formulas. They do not check that devices exist.
 
 ## 9. Outside my task, for the referee of Section 2
 
-"Controls" takes arbitrary charts $\varphi_j:U_j\cong(-2,2)^n$ and says the displacement vanishes at the edge, so the map is a homeomorphism. That is false for an arbitrary chart. If $\varphi_j^{-1}$ blows up an edge point, for example $(a,b)\mapsto(b/\rho,\rho)$ with $\rho=\sqrt{a^2+b^2}$ and $a$ the distance to the edge, the displacement in $M$ does not tend to zero (`review_R4_chart.py`). Repair: take each $\varphi_j$ to be the restriction of a chart onto $(-3,3)^n$. I read the rest of Section 2 once and saw no other problem, but I did not referee it.
+"Controls" takes arbitrary charts $\varphi_j:U_j\cong(-2,2)^n$ and says the displacement vanishes at the edge, so the map is a homeomorphism. That is false for an arbitrary chart. If $\varphi_j^{-1}$ blows up an edge point, for example $(a,b)\mapsto(b/\rho,\rho)$ with $\rho=\sqrt{a^2+b^2}$ and $a$ the distance to the edge, the displacement in $M$ does not tend to zero (`D1_review_R4_chart.py`). Repair: take each $\varphi_j$ to be the restriction of a chart onto $(-3,3)^n$. I read the rest of Section 2 once and saw no other problem, but I did not referee it.
 
 ## 10. Remaining doubt
 

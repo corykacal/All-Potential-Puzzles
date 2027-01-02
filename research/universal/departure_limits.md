@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 **STATUS: PROVED** for the undecidability theorem (every n >= 5), for the stated necessary conditions, and for the equivalence with the PL/smooth four-dimensional Poincare conjecture at source dimension d. The proofs use published theorems listed below and are not in Lean. **The threshold "exactly five"** also uses the repository's decision procedures for n <= 4. **PARTIAL** as a classification in dimension five and up: sufficiency is proved only for a class of links. No claim of priority is made.
 
@@ -127,7 +127,7 @@ For n = 5 let L be a closed connected PL four-manifold and K its suspension. If 
 
 ## Checks and attacks
 
-* `python3 /home/user/unified/D2/check_index.py` evaluates the finite-dimensional energy Hessian numerically on round spheres of dimension m = 2,3,4, with 9 segments and lengths 2.5, 4, 5.5, 7, 8.5. The index was (m-1)*floor(length/pi) in all 15 cases. This is a sanity check of Step 2 item 3 only, not a proof.
+* `python3 lab/unified/D2_check_index.py` evaluates the finite-dimensional energy Hessian numerically on round spheres of dimension m = 2,3,4, with 9 segments and lengths 2.5, 4, 5.5, 7, 8.5. The index was (m-1)*floor(length/pi) in all 15 cases. This is a sanity check of Step 2 item 3 only, not a proof.
 * Could the yes-instances fail the necessary test? No. #_R(S^2 x S^2) is simply connected, and removing a subset of dimension at most 1 keeps it simply connected.
 * Does Theorem 2 conflict with Theorem 1 for an infinite group? No. Myers' theorem excludes positive Ricci curvature there. In the proof, item 4 uses simple connectivity and the universal cover would not be compact.
 * Is undecidability only an effect of large local groups? No. It comes from trivial versus infinite, as in the classical manifold results.

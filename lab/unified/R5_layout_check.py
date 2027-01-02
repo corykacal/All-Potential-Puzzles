@@ -17,7 +17,7 @@ With a second argument one clause of the recipe is broken on purpose (L: banks t
 post: posts in the plane of the trunks, shaft: no central hole big enough, rod: H too small)
 and the check must fail.
 
-Usage: python3 -B layout_check.py [trials] [L|post|shaft|rod]
+Usage: python3 -B R5_layout_check.py [trials] [L|post|shaft|rod]
 """
 import random
 import sys

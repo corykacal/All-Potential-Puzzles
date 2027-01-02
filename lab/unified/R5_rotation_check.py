@@ -4,7 +4,7 @@ Floating point, random plus local search; it looks for violations of
   (a) corner test => |U-I| <= 6/R and |q| <= 1+8/R   (sup norms, R > 100, |U-I| <= 1/8),
   (b) |P(U-I)|_inf >= |U-I|_inf / 3 for every rank-two orthogonal projection P,
   (c) |P|_inf <= 2.
-Usage: python3 -B rotation_check.py
+Usage: python3 -B R5_rotation_check.py
 """
 import numpy as np
 rng = np.random.default_rng(3)

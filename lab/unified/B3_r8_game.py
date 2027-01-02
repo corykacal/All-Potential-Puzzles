@@ -1,8 +1,8 @@
 """R8 check 3. The physical game on a fine handle grid against P*.  Hidden states are sign patterns derived from the
 inequality model, never the labels of P*.  Arguments: number of random puzzles with n=2,k=2 and with n=3."""
 import sys, random, itertools, time
-from r8_core import *
-from r8_kinematics import injections
+from B3_r8_core import *
+from B3_r8_kinematics import injections
 def design(rng, n, den=4, ws=(F(1, 2), F(1), F(3, 2), F(2))):
     f = rng.choice(list(injections(n))); w = rng.choice(ws); D = [w * F(j, den) for j in range(den + 1)]
     D = [d for d in D if (4 * d).denominator == 1]

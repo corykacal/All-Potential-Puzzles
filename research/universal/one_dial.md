@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 # What cannot coexist in one machine (target A, obstruction side)
 
@@ -150,7 +150,7 @@ No row implies another. The square row concerns a count of readings and disappea
 
 ## Checks
 
-`python3 -B /home/user/unified/A2/check.py`, about 30 seconds. It computed exact one-reading travel for 300 random PL readings on a triangulated $5\times5$ square. All four-point tests held. With the centre square removed, 91 of the 300 readings violated the condition, so filling matters. It ran shortest paths on a grid in the collar of Theorem 2 for relation lengths 1 to 12, with the centre made free as a worst case, and found the boundary metric exact. It checked the cycle inequalities for $n\le40$. These are sanity checks and carry no part of the proof.
+`python3 -B lab/unified/A2_check.py`, about 30 seconds. It computed exact one-reading travel for 300 random PL readings on a triangulated $5\times5$ square. All four-point tests held. With the centre square removed, 91 of the 300 readings violated the condition, so filling matters. It ran shortest paths on a grid in the collar of Theorem 2 for relation lengths 1 to 12, with the centre made free as a worst case, and found the boundary metric exact. It checked the cycle inequalities for $n\le40$. These are sanity checks and carry no part of the proof.
 
 ## Weak points and prior work
 

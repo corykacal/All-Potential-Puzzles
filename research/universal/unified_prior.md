@@ -11,7 +11,7 @@ Nothing here checks whether the notes' proofs are correct. Date of search: 2027-
 * **[S]** seen only as a search hit or through another paper's citation.
 * **[I]** my own inference, not stated by the source.
 
-Direct PDF download was blocked by the session's network settings, so no source was text-searched locally.
+No source was searched as a full PDF.
 
 ## Summary
 

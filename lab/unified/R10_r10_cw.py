@@ -1,7 +1,7 @@
 """Generic regular cell complexes given by facet lists: elementary collapses and exact Betti
 numbers over GF(2) and Q.  Used for the reduced machine (inactive copies' data forgotten).
 Writes nothing."""
-from r10_lib import rank_gf2, rank_q
+from R10_r10_lib import rank_gf2, rank_q
 
 
 def collapse_generic(cells, facets):

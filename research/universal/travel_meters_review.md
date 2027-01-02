@@ -1,6 +1,6 @@
-> Unconfirmed in Lean. This is one agent's written check of another agent's proof.
+> A second written check of the proof, not in Lean. The [index](../../index/theorems.md) gives the current status.
 
-# Referee report R1 on C1/NOTE.md
+# Referee report R1 on [travel_meters](travel_meters.md)
 
 **Verdict: SOUND AFTER REPAIR.** The repair is one constant. In Step 2 the mesh of T must be below ε/2, not below ε. I found no counterexample and no other gap. The theorem n ≤ 2(D+m)+1 and its corollary stand as stated.
 
@@ -137,18 +137,18 @@ Only a construction whose output has a closed hyperbolic n-manifold, n≥2, as a
 
 The case n=2 includes the closed surface of genus 2, and n=3 includes every closed hyperbolic 3-manifold. Script 5 checks the universal_layers and universal_sublevels families for all n from 2 to 1999. There is no contradiction. The constructions with bounded m and unbounded dimension are treated in section 2.
 
-C2/NOTE.md is compatible. It shows, under its hypotheses, that at or near minimum travel only aspherical types occur. Its section 8 leans, with stated low confidence, toward a constant number of meters for all types. The theorem refereed here refutes that guess. No theorem of C2 is affected.
+[exact_travel](exact_travel.md) is compatible. It shows, under its hypotheses, that at or near minimum travel only aspherical types occur. Its section 8 leans, with stated low confidence, toward a constant number of meters for all types. The theorem refereed here refutes that guess. No theorem of C2 is affected.
 
 ## 7. Computations
 
-All in /home/user/unified/C1, single process, run with `python3 -I`. All assertions pass.
+All in `lab/unified/`, single process, run with `python3 -I`. All assertions pass.
 
-1. `review_R1_splice.py` (40 s). A family in which V_x is discontinuous in y: 1.000 for the limit path, about 1.572 for paths converging to it. Splice formulas continuous with correct ends for all i including 0, r−1, r. Largest distance in the closeness list 0.085, 0.037, 0.024, 0.015 for r=10, 20, 40, 80, against the bound 2χ(ε+osc(1/r)) = 0.980, 0.508, 0.256, 0.128.
-2. `review_R1_complex.py` (1 s). 240 random simplicial maps of a 76-vertex genus 2 surface to a triangle and to a 2-sphere. Each fibre component retracts to exactly one component over each face, functorially.
-3. `review_R1_fibres.py` (10 s). 1800 random maps of genus 2 and 3 surfaces to four graphs. In every one some fibre component has noncyclic image. This is the case n=2, k=1 of the sharper vanishing used in the addendum.
-4. `review_R1_degree.py` (10 s). The same claim under attack: simulated annealing tries to make all fibre images cyclic, for degree one maps from surfaces of genus 2, 4, 6 to genus 2. The image is computed in π_1 with Dehn's algorithm. 36 searches, none succeeds. The same search on a torus, where cyclic fibre images are possible, succeeds in 7 of 9 runs, so the search is able to succeed. Two independent tests for "noncyclic" agree on 3714 subcomplexes.
-5. `review_R1_table.py`. The table above and the first excluded dimension for given m.
-6. `review_R1_clock.py` (3 s). Steps A1 and A2 of the addendum in exact rationals on 1500 random paths.
+1. `C1_review_R1_splice.py` (40 s). A family in which V_x is discontinuous in y: 1.000 for the limit path, about 1.572 for paths converging to it. Splice formulas continuous with correct ends for all i including 0, r−1, r. Largest distance in the closeness list 0.085, 0.037, 0.024, 0.015 for r=10, 20, 40, 80, against the bound 2χ(ε+osc(1/r)) = 0.980, 0.508, 0.256, 0.128.
+2. `C1_review_R1_complex.py` (1 s). 240 random simplicial maps of a 76-vertex genus 2 surface to a triangle and to a 2-sphere. Each fibre component retracts to exactly one component over each face, functorially.
+3. `C1_review_R1_fibres.py` (10 s). 1800 random maps of genus 2 and 3 surfaces to four graphs. In every one some fibre component has noncyclic image. This is the case n=2, k=1 of the sharper vanishing used in the addendum.
+4. `C1_review_R1_degree.py` (10 s). The same claim under attack: simulated annealing tries to make all fibre images cyclic, for degree one maps from surfaces of genus 2, 4, 6 to genus 2. The image is computed in π_1 with Dehn's algorithm. 36 searches, none succeeds. The same search on a torus, where cyclic fibre images are possible, succeeds in 7 of 9 runs, so the search is able to succeed. Two independent tests for "noncyclic" agree on 3714 subcomplexes.
+5. `C1_review_R1_table.py`. The table above and the first excluded dimension for given m.
+6. `C1_review_R1_clock.py` (3 s). Steps A1 and A2 of the addendum in exact rationals on 1500 random paths.
 
 ## 8. Sources checked
 
@@ -189,7 +189,7 @@ Call cap j *tight* if b_j = |φ_j(e)−φ_j(a)|. Under a tight cap φ_j∘γ is 
 
 **Theorem A.** Let M be a closed hyperbolic n-manifold, n≥2. If f:M→P_b and g:P_b→M are continuous with gf homotopic to the identity, then n ≤ D+m_s−1. In particular n ≤ D+m−1.
 
-*Consequences for D=3.* n ≤ m_s+2. Eleven caps fail from n=14 on. Realizing all finite n-dimensional complexes needs at least n−2 caps with surplus. With every cap at its minimum, no closed hyperbolic manifold of dimension three or more is a homotopy retract, however many caps there are. This adds to C2/NOTE.md, which does not exclude fibred closed hyperbolic 3-manifolds. Their groups are poly-free: the commutator subgroup of the fibre group is free and normal, and the quotient is poly-Z. Theorem A would replace item 2 of "What remains" in the note.
+*Consequences for D=3.* n ≤ m_s+2. Eleven caps fail from n=14 on. Realizing all finite n-dimensional complexes needs at least n−2 caps with surplus. With every cap at its minimum, no closed hyperbolic manifold of dimension three or more is a homotopy retract, however many caps there are. This adds to [exact_travel](exact_travel.md), which does not exclude fibred closed hyperbolic 3-manifolds. Their groups are poly-free: the commutator subgroup of the fibre group is free and normal, and the quotient is poly-Z. Theorem A would replace item 2 of "What remains" in the note.
 
 ## Proof
 

@@ -1,4 +1,4 @@
-"""Exact finite checks for NOTE.md (A1). Usage: python3 -B check.py
+"""Exact finite checks for NOTE.md (A1). Usage: python3 -B A1_check.py
 Example: two commuting one-way commands a:(0,y)->(1,y), b:(x,0)->(x,1), one square 2-cell.
 K0 = 3x3 grid of triangulated squares; Q0 = its quotient torus."""
 from itertools import combinations

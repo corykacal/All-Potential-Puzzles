@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 # Loose parts and every budget on raw travel
 
@@ -130,7 +130,7 @@ Replacing 0.01 by any overlap 0<g<0.0279 gives the window [0,2g), by the same pr
 
 ## What was checked
 
-`python3 /home/user/unified/E2/check.py` (about one second).
+`python3 lab/unified/E2_check.py` (about one second).
 
 1. Exact rationals: c_i retained, special rays at least 8mh from T and every loop, for four rule tables with n <= 3. Also 160 random ordinary centres near loops were rerouted with clearance 4h. The full field was not enumerated.
 2. A grid search including theta and winding gives puck costs 0,5,9,...,29 for j=0..7. The safe set was recomputed on a 0.1 grid to b=150. 20,000 sampled combing polygons were legal and monotone.

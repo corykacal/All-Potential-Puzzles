@@ -1,6 +1,6 @@
-> Unconfirmed in Lean. This is one agent's written check of another agent's proof.
+> A second written check of the proof, not in Lean. The [index](../../index/theorems.md) gives the current status.
 
-# Referee report R8 on `B3/NOTE.md`
+# Referee report R8 on [hidden_parts](hidden_parts.md)
 
 **Verdict: SOUND AFTER REPAIR.** Theorem 1 is correct as a statement about guaranteed cost, given ideal guides and the no-jam rule (NJ). I tried to break it on small cases, found no counterexample, and re-proved both directions. But one solid is wrong as drawn, NJ is a much stronger assumption than section 2 says, and one claim in section 5 is false for a range of prices. Full repairs are in section 4. Two of them together allow NJ to be replaced by a weaker, frictionless rule.
 
@@ -181,19 +181,19 @@ I also certify Corollary 2, Theorem 3 with R3 and R5 for continuous cost, and Th
 
 ## 7. What I ran
 
-All scripts are in `/home/user/unified/B3/R8/`, run with `python3 -B`. They use exact arithmetic except `r8_passive.py`. Only the contract, Night Crossing and misc checks load an author file, and only to cross-check.
+All scripts are in `lab/unified/`, run with `python3 -B`. They use exact arithmetic except `B3_r8_passive.py`. Only the contract, Night Crossing and misc checks load an author file, and only to cross-check.
 
 | Script | Range | Result |
 |---|---|---|
-| author's `check_rung.py 10`, `check_mutants.py`, `check_games.py 400` | as in the note | reproduced |
-| `r8_wallcrack.py` | one rung wall, groove edges, other rungs | slit at the lower edge only, closed by R1 |
-| `r8_kinematics.py 2` | 458 drawn and 294 repaired rungs, n ≤ 3 | strand rules and stops hold |
-| `r8_game.py 25 8` | 896 games per shape set; k ≤ 2 | grid value equals P\* in all |
-| `r8_jam.py 4` | face table, 120 repaired rungs, 48 games under FR | as in R2 |
-| `r8_brute.py` (compile `r8_brute.cpp` to `/tmp/r8_brute` first) | n ≤ 3, 5 to 7 sliders | one component per label; slit scrambles all signs |
-| `r8_solids.py 1500`, `r8_solids_mutants.py` | 30,000 displacements, 20 families | exact agreement; removed pieces detected |
-| `r8_passive.py` | pushed sliders only | drawn shapes jam at s = 8, repaired shapes run |
-| `r8_contract.py 300`, `r8_night.py` | 300 puzzles, k = 3 to 6 | as in R3 |
-| `r8_misc.py` | 1500 puzzles per claim | solvers agree, Corollary 2, Theorem 4, price-0 rungs |
+| author's `B3_check_rung.py 10`, `B3_check_mutants.py`, `B3_check_games.py 400` | as in the note | reproduced |
+| `B3_r8_wallcrack.py` | one rung wall, groove edges, other rungs | slit at the lower edge only, closed by R1 |
+| `B3_r8_kinematics.py 2` | 458 drawn and 294 repaired rungs, n ≤ 3 | strand rules and stops hold |
+| `B3_r8_game.py 25 8` | 896 games per shape set; k ≤ 2 | grid value equals P\* in all |
+| `B3_r8_jam.py 4` | face table, 120 repaired rungs, 48 games under FR | as in R2 |
+| `B3_r8_brute.py` (compile `B3_r8_brute.cpp` to `/tmp/r8_brute` first) | n ≤ 3, 5 to 7 sliders | one component per label; slit scrambles all signs |
+| `B3_r8_solids.py 1500`, `B3_r8_solids_mutants.py` | 30,000 displacements, 20 families | exact agreement; removed pieces detected |
+| `B3_r8_passive.py` | pushed sliders only | drawn shapes jam at s = 8, repaired shapes run |
+| `B3_r8_contract.py 300`, `B3_r8_night.py` | 300 puzzles, k = 3 to 6 | as in R3 |
+| `B3_r8_misc.py` | 1500 puzzles per claim | solvers agree, Corollary 2, Theorem 4, price-0 rungs |
 
-The kinematic, game and flood-fill checks treat one active rung at a time and take the rest of the handle region as constant. `r8_solids.py` covers the whole region.
+The kinematic, game and flood-fill checks treat one active rung at a time and take the rest of the handle region as constant. `B3_r8_solids.py` covers the whole region.

@@ -16,7 +16,7 @@ and a cone in every disc).  It checks, for every label combination,
      under lambda, so the collapse c with c m = lambda r1 is well defined.
 
 Part B (full exact solution sets) for small simplicial K0 -> Q0 with an identification:
-  the four-mover solution set of four_exact.py is computed, W1 and W2 are solved for by
+  the four-mover solution set of R5_four_exact.py is computed, W1 and W2 are solved for by
   brute force at points of every spur and of registered simplices, and 3, 4 are checked on
   the actual spurs, including equality of image points.
 
@@ -24,7 +24,7 @@ Part C: the literal recipe of A1 (cone each disc of K and Q, then two barycentri
 subdivisions of both in parallel) gives genuine simplicial complexes and a map with all
 the hypotheses of item 1, on the same list of command complexes.
 
-Usage: python3 -B six_exact.py [A|B|C|all]
+Usage: python3 -B R5_six_exact.py [A|B|C|all]
 """
 import random
 import sys
@@ -32,7 +32,7 @@ import time
 from fractions import Fraction as Fr
 from itertools import combinations, product
 
-from four_exact import Machine, NotGeneric, PAIRS, EX, kernel, neg, scaled, ZERO, ONE, faces
+from R5_four_exact import Machine, NotGeneric, PAIRS, EX, kernel, neg, scaled, ZERO, ONE, faces
 
 
 # ---------------------------------------------------------------- part A

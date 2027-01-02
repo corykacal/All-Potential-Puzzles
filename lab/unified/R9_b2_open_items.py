@@ -3,7 +3,7 @@
 2. Exact return at EVERY reading (not only home), strongly connected reference: the online game equals one global choice of maps.
 3. That problem contains graph colouring: 3 colours with one known hidden state, 4 colours with commuting shifts of {1,2} x Z_2."""
 import random, itertools, collections, sys
-from machines import beliefs_win, injective
+from R9_machines import beliefs_win, injective
 sys.setrecursionlimit(10000)
 def rand_inj(rnd,n,p):
     v=list(range(n)); rnd.shuffle(v); return {i:{v[i]} for i in range(n) if rnd.random()<p}

@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 **Status: REFUTED (the universal constant does not exist). Written proof, not Lean checked, not machine checked, not refereed.**
 

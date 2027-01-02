@@ -3,7 +3,7 @@
 Membership in the interior: some t in [0,20B] puts p-te strictly inside all faces of Q'."""
 import random, sys, time
 from fractions import Fraction as F
-from r8_core import taus, strands, left_end, right_end
+from B3_r8_core import taus, strands, left_end, right_end
 EPS, EG, B, h = F(1, 16), F(1, 32), 1000, F(1, 4)
 def inside(p, Q, e):
     lo, hi, lop, hop = F(0), F(20 * B), False, False

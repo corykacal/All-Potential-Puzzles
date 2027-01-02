@@ -1,6 +1,6 @@
 """The solids test must notice broken shapes."""
 import random
-import r8_solids as S
+import B3_r8_solids as S
 from fractions import Fraction as F
 cmds = [dict(f={0: 1}, w=F(1), tm={1: F(1, 2)}, tp={0: F(1, 4)}), dict(f={0: 1, 1: 0}, w=F(1, 2), tm={}, tp={})]
 M = S.Machine(2, [0, 1], cmds)

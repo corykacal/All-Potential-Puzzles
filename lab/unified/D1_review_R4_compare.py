@@ -1,9 +1,9 @@
 """Referee R4. Criterion (*) of D1 against the repo's criteria (d<=3: lab/exit_links.py, d=4: bridge_atlas.md
 condition 4, reimplemented here by a different group computation) and against D2 Theorem 1(a),(b)."""
 import importlib.util, random, sys, time
-from review_R4_criterion import *
-from review_R4_examples import *
-LAB = "/mnt/user-data/uploads/Puzzle Model/lab/exit_links.py"
+from D1_review_R4_criterion import *
+from D1_review_R4_examples import *
+LAB = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..','exit_links.py')
 spec = importlib.util.spec_from_file_location("repo_exit_links", LAB); repo = importlib.util.module_from_spec(spec); spec.loader.exec_module(repo)
 
 def order_group(L, T=frozenset()):

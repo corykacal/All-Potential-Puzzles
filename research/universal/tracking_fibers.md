@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 **Status: PROVED UNDER HYPOTHESES** (tracking criterion, feedback, listed exclusions and constructions). **PARTIAL** for the full list of readings K for a fixed G such as SE(3)^n.
 
@@ -8,7 +8,6 @@
 
 * `hidden_control.md`: G = R^n x T^m acting on itself.
 * `advance_control.md`, Theorem 3: the translate criterion for **compact** G. `spine_control.md`: resets for compact G.
-  These two notes were not in the snapshot; they were copied from the owner's PC.
 
 New here: noncompact G (in particular SE(3)^n), the exact property that replaces commutativity and compactness, the possible readings K, feedback, and failures.
 
@@ -120,7 +119,7 @@ The reset condition is genuinely weaker if hidden marks are fixed by N. A hidden
 
 ## 7. What was machine checked
 
-`python3 -B /home/user/unified/B1/check.py` passes. It samples 20000 random cases each for Examples 1 and 2, the Heisenberg reading and its commands, and legality of the annulus probe. It also samples 3000 points of the Klein bottle immersion for rank, and 2001 points of its double curve for distinct normal lines (largest |n·n'| is 0.6). These are floating-point samples, not proofs. Nothing was checked in Lean.
+`python3 -B lab/unified/B1_check.py` passes. It samples 20000 random cases each for Examples 1 and 2, the Heisenberg reading and its commands, and legality of the annulus probe. It also samples 3000 points of the Klein bottle immersion for rank, and 2001 points of its double curve for distinct normal lines (largest |n·n'| is 0.6). These are floating-point samples, not proofs. Nothing was checked in Lean.
 
 ## 8. What remains, and the weakest steps
 

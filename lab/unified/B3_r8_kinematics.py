@@ -3,7 +3,7 @@ For every seat label at either end: how many sign patterns are reachable per int
 and where the handle can be stopped. Compared with the strand rules of P*.  Arguments: number of random n=3 designs."""
 import sys, random, itertools, time
 from fractions import Fraction as F
-from r8_core import *
+from B3_r8_core import *
 def injections(n):
     for k in range(n + 1):
         for d in itertools.combinations(range(n), k):

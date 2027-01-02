@@ -1,5 +1,5 @@
-"""Referee R6: checks on explicit complexes, companion to REVIEW_R6.md.   Usage: python3 -B review_R6_examples.py   (about 35 s, one process)
-Optional: python3 -B review_R6_examples.py --cross PATH_TO_BINARY   compares this solver, review_R6_metric.cpp and the author's check.py.
+"""Referee R6: checks on explicit complexes, companion to REVIEW_R6.md.   Usage: python3 -B A2_review_R6_examples.py   (about 35 s, one process)
+Optional: python3 -B A2_review_R6_examples.py --cross PATH_TO_BINARY   compares this solver, review_R6_metric.cpp and the author's A2_check.py.
 Integers and Fractions throughout, except the linear programs (HiGHS, compared with a closed formula) and the torus sampling (floats)."""
 import heapq, itertools, math, os, random, subprocess, sys
 from collections import deque, defaultdict
@@ -228,8 +228,8 @@ def directed_filled():
 
 # ---- optional: three separately written exact solvers ------------------------------------------------------------------------------------
 def cross(binary):
-    src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'check.py')).read(); ns={}
-    exec(compile(src[:src.index("one_reading(); collar(); cycles()")],'check.py','exec'),ns); rnd=random.Random(11); num=0
+    src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'A2_check.py')).read(); ns={}
+    exec(compile(src[:src.index("one_reading(); collar(); cycles()")],'A2_check.py','exec'),ns); rnd=random.Random(11); num=0
     for trial in range(160):
         N,T=ns['grid'](rnd.choice((3,4,5,6)),rnd.random()<.5); used=sorted({a for t in T for a in t}); P=rnd.sample(used,8)
         g=rnd.sample(range(N),N) if trial%2 else [rnd.randint(0,rnd.choice((3,9))) for _ in range(N)]

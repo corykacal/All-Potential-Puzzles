@@ -1,6 +1,6 @@
 """Referee R4. Explicit complexes used in the comparison tests (standard triangulations and simple operations)."""
 from itertools import combinations, permutations, product
-from review_R4_criterion import *
+from D1_review_R4_criterion import *
 
 def ints(F, key=None):
     """Integer labels 0..n-1. Returns (facets, old -> new)."""

@@ -1,5 +1,5 @@
 """The rung checker must reject broken designs."""
-import check_rung as c
+import B3_check_rung as c
 from fractions import Fraction as F
 ok=dict(n=2,f={0:1},r=[0,1],tm={1:1},tp={0:1},w=2); c.Rung(**ok).check()
 def mut(name,patch):

@@ -1,8 +1,8 @@
-> Unconfirmed in Lean. This is one agent's written check of another agent's proof.
+> A second written check of the proof, not in Lean. The [index](../../index/theorems.md) gives the current status.
 
 # Review R6: the metric results
 
-Reviewed: `A1/NOTE.md` Theorem 3 with its consequence, and the planar price. `A2/NOTE.md` Theorems 1 to 6 and the Minimal list.
+Reviewed: [one_machine](one_machine.md) Theorem 3 with its consequence, and the planar price. [one_dial](one_dial.md) Theorems 1 to 6 and the Minimal list.
 Not reviewed: the hardware, the rest of A1, and A2 Theorem 7 beyond its use of Theorem 2.
 
 ## Verdict: SOUND AFTER REPAIR
@@ -141,13 +141,13 @@ Now let X run through the compact sets {dist(x,K^1) ≥ 1/k}. By Tietze, restric
 
 ## Independent program
 
-`g++ -O2 -std=c++17 -o metric review_R6_metric.cpp && ./metric 1`, about one minute, one thread. D is found by a zero-one breadth-first search whose nodes are simplices, edges and vertices at integer levels. No tree or component is used. Moving inside one simplex at one level is free, and one level costs one. *It is exact.* Every step is a segment. Conversely the distance, extended between levels by min(ψ_t + f - t, ψ_{t+1} + t + 1 - f), is well defined on shared faces and is a 1-Lipschitz function of f in each simplex. So no continuous path is cheaper.
+`g++ -O2 -std=c++17 -o metric A2_review_R6_metric.cpp && ./metric 1`, about one minute, one thread. D is found by a zero-one breadth-first search whose nodes are simplices, edges and vertices at integer levels. No tree or component is used. Moving inside one simplex at one level is free, and one level costs one. *It is exact.* Every step is a segment. Conversely the distance, extended between levels by min(ψ_t + f - t, ψ_{t+1} + t + 1 - f), is well defined on shared faces and is a 1-Lipschitz function of f in each simplex. So no continuous path is cheaper.
 
 * Seeds 1, 2, 3. Discs up to 28,800 triangles (random diagonals or random edge flips), a sphere, a solid cube, the projective plane, and the cell with a³ filled. Readings: independent values with many ties, permutations, smoothed noise. 9,782,760 quadruples per seed with b_1 = 0, **no violation**.
 * Controls (annulus, Möbius band, torus): 16,901, 37,166 and 29,828 violations in the three seeds. On a solid torus the random readings gave none. Positive b_1 permits a violation but does not force one.
 * Edge incidence and Euler characteristic of every surface are asserted before use.
 
-`python3 -B review_R6_examples.py`, about 35 seconds: the counterexample in R4; E1 on triangulated discs for n ≤ 12, the explicit tree for n ≤ 80, and linear programs over all planar trees for n ≤ 11; all 995 connected graphs on 2 to 7 vertices (four-point condition if and only if block graph; 142 of the 898 others are not covered by A1's polygon); the relation a³; directed identities; R2 in dimensions 2 and 3, where a depth that is too small does produce shortcuts; essential zero-travel loops for random readings on T³. With `--cross ./metric` both programs and the author's own routine agree on 10,240 distances. The linear programs and the torus sampling use floating point. Both authors' checkers run and print what their notes say.
+`python3 -B A2_review_R6_examples.py`, about 35 seconds: the counterexample in R4; E1 on triangulated discs for n ≤ 12, the explicit tree for n ≤ 80, and linear programs over all planar trees for n ≤ 11; all 995 connected graphs on 2 to 7 vertices (four-point condition if and only if block graph; 142 of the 898 others are not covered by A1's polygon); the relation a³; directed identities; R2 in dimensions 2 and 3, where a depth that is too small does produce shortcuts; essential zero-travel loops for random readings on T³. With `--cross ./metric` both programs and the author's own routine agree on 10,240 distances. The linear programs and the torus sampling use floating point. Both authors' checkers run and print what their notes say.
 
 | n | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|

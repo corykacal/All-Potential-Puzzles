@@ -3,7 +3,7 @@ slider vector is projected (least squares) onto the legal set of the new handle 
 sweeping process. No adversary, start exactly at the canonical seat. A jam is an end-on face: the next interval carries a
 constraint the present slider positions violate by more than 1e-6 units while the handle stands at the common end."""
 import random, sys, time
-from r8_core import *
+from B3_r8_core import *
 def project(v, S):
     lam = [0.0] * len(S)
     for it in range(4000):

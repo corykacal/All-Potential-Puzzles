@@ -1,7 +1,7 @@
 """Referee R9. Theorem 4 of B2/NOTE.md rebuilt from its text.  Every command is a shift of {1..N} x Z_2, so the information map pi
 is a vector s in Z_2^N (an int).  At reading h the player must have s = 0.  Also compares with the |C|^k algorithm on the same kind of data."""
 import random, collections, itertools
-from machines import atm_forever
+from R9_machines import atm_forever
 def build(D,U,nq,n,init):
     T=[(q,p,x,q2,p+d,x2,i) for (q,x),l in D.items() for p in range(n) for i,(q2,x2,d) in enumerate(l) if 0<=p+d<n]
     names=[('H',q,p) for q in range(nq) for p in range(n)]+[('C',i,x) for i in range(n) for x in (0,1)]+[('T',j) for j in range(len(T))]

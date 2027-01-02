@@ -11,8 +11,8 @@ with the first nontrivial one (centralizers of nontrivial elements are infinite 
 
 Search.  N0 = subdivision of M with k handles added inside triangles (degree one).  Simulated annealing on s tries to make
 every fibre image cyclic.  Control: the same search on a torus, with rank in Z^2 in place of commutation, must succeed.
-Cross-check: for p = identity the answer is compared with the Euler characteristic criterion of review_R1_fibres.py.
-Run: python3 -I review_R1_degree.py
+Cross-check: for p = identity the answer is compared with the Euler characteristic criterion of C1_review_R1_fibres.py.
+Run: python3 -I C1_review_R1_degree.py
 """
 import itertools
 import math

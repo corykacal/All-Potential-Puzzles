@@ -9,8 +9,8 @@ the data cube of copy i to a point is a homotopy equivalence, and cell legality 
 the actual clauses of M evaluated on the cube cell with the inactive data put at 0.
 """
 import itertools as it
-from r10_lib import cnf_for_legality, normalize, cube_faces_of_set
-from r10_cw import betti_generic, collapse_generic, check_boundary_squared
+from R10_r10_lib import cnf_for_legality, normalize, cube_faces_of_set
+from R10_r10_cw import betti_generic, collapse_generic, check_boundary_squared
 
 
 def copy_data_vars(cp):

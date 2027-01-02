@@ -12,7 +12,7 @@ Checks
     and eta -> 0 as r grows with eps = 1/r;
  4. an approximate splice can exceed the cap by a fixed amount while being uniformly near an exact legal one
     (so "near P_b in the uniform metric" is really needed, legality of G_i is false in general).
-Run: python3 -I review_R1_splice.py
+Run: python3 -I C1_review_R1_splice.py
 """
 import math, random
 

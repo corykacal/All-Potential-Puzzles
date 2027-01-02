@@ -7,9 +7,9 @@
     sliders (Lemma J of the review).
 (c) The game of check 3 when nature may also hold the handle at any face met end-on (rule FR)."""
 import sys, random, itertools, time
-from r8_core import *
-from r8_kinematics import injections
-from r8_game import design, build
+from B3_r8_core import *
+from B3_r8_kinematics import injections
+from B3_r8_game import design, build
 def faces(R):
     f = R.f; inv = {v: k for k, v in f.items()}; table = {}; strict = True; cells = set()
     for side in (0, 1):

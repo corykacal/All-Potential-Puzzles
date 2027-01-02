@@ -1,5 +1,5 @@
 """Recompile the staged Lean files and list axioms of every CLAIMS entry (Lean 4.12.0, one thread).
-usage: lean_audit.py <lean binary> <Puzzle Model root>"""
+usage: F_lean_audit.py <lean binary> <Puzzle Model root>"""
 import ast, re, subprocess, sys, pathlib
 lean, root = sys.argv[1], pathlib.Path(sys.argv[2])
 tree = ast.parse((root/'lab/check_station.py').read_text(encoding='utf-8'))

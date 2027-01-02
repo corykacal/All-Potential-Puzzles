@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 Status: PROVED UNDER HYPOTHESES. The hypotheses are the repository's written hardware theorem, four-mover theorem and small-trim collapse, which are not Lean checked or refereed. Given those, Theorems 1 and 2 are proved below. Theorem 3 (impossibility) depends on none of them except in its application to these machines.
 
@@ -129,7 +129,7 @@ Let δ tend to zero. ∎
 
 ## 6. What was machine checked
 
-Command: `python3 -B /home/user/unified/A1/check.py` (under one second, exact integers). One example only: two commuting commands on four states with the square filled, K0 a 3 by 3 triangulated grid (16, 33, 18 faces), Q0 its quotient torus (9, 27, 18 faces).
+Command: `python3 -B lab/unified/A1_check.py` (under one second, exact integers). One example only: two commuting commands on four states with the square filled, K0 a 3 by 3 triangulated grid (16, 33, 18 faces), Q0 its quotient torus (9, 27, 18 faces).
 
 * λ is simplicial, injective on simplices and on triangles, and locally injective.
 * All 54 kind-12 and 148 kind-23 label triples that could carry a spur have controller labels not forming a chain.

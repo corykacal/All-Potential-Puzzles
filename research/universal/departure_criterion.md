@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 # Exact departure for finite complexes of every dimension
 
@@ -119,7 +119,7 @@ At $i=-1$: $X_{-1}\to K$ is proper, so $X_{-1}$ is a closed manifold, and it has
 
 ## 6. What was checked, and limits
 
-* `python3 /home/user/unified/D1/check_s2xs2.py` (about 5 s): Theorem 1 numerically for 2 random starts at the tip and a direction path making full tours through the collapse point of both factors in each of 5 dyadic time scales. Reading error below $10^{-12}$ and $|a(t)-a_*|/t\le0.42$ at the sampled times. It is an illustration only. Nothing in Sections 2 to 5 is machine checked.
+* `python3 lab/unified/D1_check_s2xs2.py` (about 5 s): Theorem 1 numerically for 2 random starts at the tip and a direction path making full tours through the collapse point of both factors in each of 5 dyadic time scales. Reading error below $10^{-12}$ and $|a(t)-a_*|/t\le0.42$ at the sampled times. It is an illustration only. Nothing in Sections 2 to 5 is machine checked.
 * Consistency with known cases. For $d=3$, (*) says links are spheres, disks or projective planes, as in exit_links.md. For $d=4$, (*) is condition 4 of bridge_atlas.md, since puncturing a 3-manifold at manifold points does not change $\pi_1$. The torus suspension is excluded: simple connectivity is used in Lemma C(b), and finiteness of $\pi_1$ to have a compact universal cover.
 * Places a referee should press hardest: Lemma C(b), the local continuous choice of fiber paths; and the extension of the $\Lambda_\tau$ actions in Section 4, which is what makes $X_i$ a product near $\sigma^\circ$.
 * Open: least source dimension (11 for $S^2\times S^2$ is only an upper bound), a mover bound depending on $d$ alone, continuous choice of lifts.

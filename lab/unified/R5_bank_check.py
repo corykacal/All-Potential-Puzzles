@@ -5,7 +5,7 @@ track_dimension.md ("An exception in every dimension") turns a test T = union of
 polytopes with a common point c into finitely many opposed rod pairs.  Here they are built
 in exact rational arithmetic, every field, for
   * all tests of the complete four-mover machine of the smallest nontrivial complex (an edge),
-    which is then assembled with the layout of layout_check.py,
+    which is then assembled with the layout of R5_layout_check.py,
   * some harder small tests (three rays, two triangles and a ray, a fan, two tetrahedra with
     an apex that is not zero).
 For every field: the patch has interior; its direction e lies in the cone; every vertex of
@@ -24,9 +24,9 @@ pair of rotated rods with an explicit common interior point, in exact arithmetic
 lever arm L far too short the same argument must fail (control).
 
 Part M: the same membership comparison for the real tests U_i - U_j of larger machines from
-four_exact.py (fields generated on demand).
+R5_four_exact.py (fields generated on demand).
 
-Usage: python3 -B bank_check.py [S|R|M|all]
+Usage: python3 -B R5_bank_check.py [S|R|M|all]
 """
 import random
 import sys
@@ -36,8 +36,8 @@ from itertools import combinations, product
 from math import gcd
 import numpy as np
 from scipy.optimize import linprog
-from four_exact import EX, PAIRS, make
-from layout_check import layout
+from R5_four_exact import EX, PAIRS, make
+from R5_layout_check import layout
 
 AX = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
 O = (Fr(0),)*3

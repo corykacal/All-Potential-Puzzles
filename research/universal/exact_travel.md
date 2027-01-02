@@ -1,4 +1,4 @@
-> Provisional. Written by one author and not independently reviewed. Do not cite as settled.
+> The [index](../../index/theorems.md) gives the current status of each statement.
 
 # C2. Meters at minimum travel give only aspherical solution spaces, however many there are
 
@@ -99,7 +99,7 @@ Open. My estimate leans slightly to YES, with low confidence.
 
 ## 9. Check and sources
 
-`python3 check_two_gates.py 2 60`, `... 3 30`, `... 5 40`, `... 6 150` (grid size, number of cases per setting, seed 1). These use exact F_2 homology of {(a,b) in P1xP2: |b-a|_inf<=1} for random unions of grid cells. For planar sets with simply connected components the lemma makes pi_1 free, so H_2=H_3=H_4=0. With holes allowed, H_3=H_4=0. All assertions passed. H_2 did occur with holes, so the test can detect it. This checks a consequence for two sections only. It does not verify the lemma.
+`python3 C2_check_two_gates.py 2 60`, `... 3 30`, `... 5 40`, `... 6 150` (grid size, number of cases per setting, seed 1). These use exact F_2 homology of {(a,b) in P1xP2: |b-a|_inf<=1} for random unions of grid cells. For planar sets with simply connected components the lemma makes pi_1 free, so H_2=H_3=H_4=0. With holes allowed, H_3=H_4=0. All assertions passed. H_2 did occur with holes, so the test can detect it. This checks a consequence for two sections only. It does not verify the lemma.
 
 Repository results used for comparison, not in the proofs: universal_axes.md (one meter, additive rows), two_meter_sphere.md, roof_gates.md, universal_layers.md. families.csv has height_fibers (one meter near the minimum) and no entry I found for several meters.
 

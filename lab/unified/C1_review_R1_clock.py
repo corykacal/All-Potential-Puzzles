@@ -8,7 +8,7 @@ Checks, exactly in rationals, for random nondecreasing piecewise linear v (flat 
  2. midpoints in the new coordinates are again legal; midpoints in the OLD coordinates (t,h) can be illegal;
  3. along the interpolated clock: v(t(s)) <= h(s)+Lambda/r and v(1)-v(t(s)) <= b-h(s)+Lambda/r;
  4. two paths with the same (position,budget) at clocks s, s' splice at total cost <= b+2*Lambda/r.
-Run: python3 -I review_R1_clock.py
+Run: python3 -I C1_review_R1_clock.py
 """
 import random
 from fractions import Fraction as Fr

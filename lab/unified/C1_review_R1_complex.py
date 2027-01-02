@@ -7,7 +7,7 @@ Checks
  1. each component over delta retracts into exactly one component over every face delta' < delta, and the assignment is
     functorial (delta'' < delta' < delta), so X(s)/Gamma is a well defined complex of dimension <= dim T';
  2. Euler characteristic bookkeeping: chi(M) = sum over cells of (-1)^dim(delta) * chi(fibre component);
-Run: python3 -I review_R1_complex.py
+Run: python3 -I C1_review_R1_complex.py
 """
 import itertools
 import random

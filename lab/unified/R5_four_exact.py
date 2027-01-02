@@ -23,7 +23,7 @@ and at four points of up to n spurs, plus points just off the spur line.
 --mutant flat|eps13|eps23 weakens the construction on purpose; the solver must then find
 isolated extras or broken intervals (a test of the detector, not of the theorem).
 
-Usage: python3 -B four_exact.py [name ...] [--seeds n] [--deep n] [--mutant kind]
+Usage: python3 -B R5_four_exact.py [name ...] [--seeds n] [--deep n] [--mutant kind]
 """
 import random
 import sys

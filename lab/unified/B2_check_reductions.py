@@ -1,6 +1,6 @@
 """Compile tiny random alternating machines into mechanisms; compare 'play forever' in the machine with the compiled puzzles."""
 import random,sys,collections
-from solver import solve
+from B2_solver import solve
 def machine(rnd,nq,n):
     U=[rnd.random()<.5 for _ in range(nq)]; D={}
     for q in range(nq):

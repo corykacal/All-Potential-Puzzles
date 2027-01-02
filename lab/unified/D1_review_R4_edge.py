@@ -1,6 +1,6 @@
 """Referee R4. Edge cases of criterion (*) in dimensions zero to six: interacting links at an edge, D2's family, products."""
 import sys; sys.argv = ['x']
-from review_R4_high import *
+from D1_review_R4_high import *
 XX=double_susp_rp2(); R,s=rp2_join_circle(3)
 def rep(name,K,want=None):
     a=star(K); say(f"{name:52s} d={dim(K)} facets={len(K)} (*): {a[0]} {a[1]}"); assert want is None or a[0] is want

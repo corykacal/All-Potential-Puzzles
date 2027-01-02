@@ -3,7 +3,7 @@ tetrahedra in every / in random ways (second barycentric subdivision). Criterion
 and against D2 Theorem 1(b) at the cone point with T empty and T = all singular tips."""
 import sys, time
 from collections import Counter
-from review_R4_compare import *
+from D1_review_R4_compare import *
 SUB = [fs(c) for k in range(1, 5) for c in combinations(range(4), k)]
 CH = []
 def grow(c):

@@ -1,6 +1,6 @@
 import itertools,random
-from solver import *
-from check_small import dets
+from B2_solver import *
+from B2_check_small import dets
 # Second Press: pockets 0,1 show green; 2,3 show blue.  X: 3->0 only.  Y: 0->2, 1->3, 2->0, jams at 3.
 r=(0,0,1,1); X=(None,None,None,0); Y=(2,3,0,None); req=[[{1}],[{0}]]
 a,_,rd,_=solve(r,(X,Y),req,F(r,0)); assert not a and rd==2 and individually(r,(X,Y),req,F(r,0)); print("Second Press: no common plan, fails at press",rd)

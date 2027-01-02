@@ -1,7 +1,7 @@
 """Referee R4. Dimension four against bridge_atlas.md condition 4, dimensions five and six against D2 Theorem 1,
 invariance of (*) under subdivision, and the suspension family of Corollary 4."""
 import random, sys, time
-from review_R4_compare import *
+from D1_review_R4_compare import *
 
 def product_cx(A, B):
     A, B = ints(A)[0], ints(B)[0]; return ints(staircase(A, B))[0]

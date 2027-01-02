@@ -494,7 +494,7 @@
     $("shuffle").textContent=info.shared?"New challenge":"New puzzle";
     $("labelChoice").options[1].textContent=info.shared?"Add print settings":"Add seed & settings";
     const kits=document.createElement("a");
-    kits.href="https://github.com/corykacal/All-Potential-Puzzles/blob/main/KITS.md";
+    kits.href="https://github.com/corykacal/All-Potential-Puzzles/blob/main/guides/kits.md";
     kits.textContent="Kit guide";
     $("kitNote").replaceChildren((legacy?"Original kit. Reset for a new board. ":"")+info.challenge+" ",kits);
     const name=engines[family].title;

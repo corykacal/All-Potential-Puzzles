@@ -1,5 +1,5 @@
 """Checks behind REVIEW_R7.md (referee of E1 and E2). Single process, about two minutes.
-    python3 -B review_R7_checks.py
+    python3 -B E1_review_R7_checks.py
 Written independently of E2/check.py. Floating point unless stated. These are tests, not proofs.
   1  loose_path ring argument: which rotations fit the zero-trim trays
   2  loose_path bank for the smallest command graph (2 seats, 1 transition, 4 segments): coverage, f = distance
@@ -18,7 +18,7 @@ import numpy as np
 from scipy.optimize import linprog
 from scipy.spatial import ConvexHull, HalfspaceIntersection
 from scipy.ndimage import label
-sys.path.insert(0, "/mnt/user-data/uploads/Puzzle Model/lab")
+sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..'))
 from lane_plate import compile_tracks, inside, sub, cross, dot
 T0 = time.time()
 def say(*a): print("[%3ds]" % (time.time()-T0), *a, flush=True)
