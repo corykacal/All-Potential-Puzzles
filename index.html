@@ -91,26 +91,26 @@
     <section id="preview" class="window" aria-label="3D model">
       <div class="caption bar">
         <span id="caption">Puzzle Workshop</span>
-        <div id="viewTools">
-          <button id="minus" aria-label="Zoom out" title="Zoom out"></button>
-          <button id="plus" aria-label="Zoom in" title="Zoom in"></button>
-          <button id="top" title="Top view" aria-label="Top view"></button>
-          <button id="resetView" title="Reset view" aria-label="Reset view"></button>
-        </div>
       </div>
-      <div class="stage">
+      <div class="viewbar">
         <div id="views" class="switch" role="group" aria-label="Preview">
           <button data-val="start">Start state</button><button data-val="try" hidden>Try it</button>
           <button data-val="win">Win state</button><button data-val="solve">How to solve</button>
         </div>
+        <div id="extras" role="group" aria-label="Part views">
+          <button data-val="reassemble" hidden>Reassemble</button>
+          <button data-val="fit" hidden>Check fit</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
+        </div>
+      </div>
+      <div class="stage">
         <canvas id="scene" tabindex="0" role="application" aria-label="3D puzzle preview. Drag or use the arrow keys to turn it. Scroll, pinch or press plus and minus to zoom. Press 0 to reset."></canvas>
         <div id="turnTargets" role="group" aria-label="Turn a piece" hidden></div>
-        <div class="viewbar">
-          <span class="hint">Drag to rotate · Scroll to zoom</span>
-          <div id="extras" role="group" aria-label="Part views">
-            <button data-val="reassemble" hidden>Reassemble</button>
-            <button data-val="fit" hidden>Check fit</button><button data-val="exploded">Exploded</button><button data-val="plate">Print plate</button><button data-val="label">Label</button>
-          </div>
+        <span class="hint">Drag to rotate · Scroll to zoom</span>
+        <div id="viewTools" role="group" aria-label="Camera">
+          <button id="top" title="View from above">Top view</button>
+          <button id="minus" aria-label="Zoom out" title="Zoom out"></button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in"></button>
+          <button id="resetView" title="Reset view" aria-label="Reset view"></button>
         </div>
         <div id="wait" role="status">Building your puzzle…</div>
       </div>
