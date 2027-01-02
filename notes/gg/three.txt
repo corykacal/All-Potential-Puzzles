@@ -1,0 +1,4 @@
+three L guided True
+whole 1 [((0, 0, 0), (0, 0, 0), (0, 0, 0))]
+4 1 1 2(r+w)<N False (36800, True)
+5 1 1 2(r+w)<N True (13824, False)

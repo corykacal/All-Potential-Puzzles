@@ -1,0 +1,138 @@
+/-! ### Runs and walks -/
+
+theorem Run.trans {S : Type} {q l : S → S → Prop} {a b c : S} {m k : Nat} (h : Run q l a m b)
+    (g : Run q l b k c) : Run q l a (m + k) c := by
+  induction g with
+  | start => exact h
+  | quiet _ s ih => exact ih.quiet s
+  | loud _ s ih => exact ih.loud s
+
+theorem Run.after {S : Type} {q l : S → S → Prop} {a b c : S} {k : Nat} (h : Run q l a k b)
+    (g : Run q l b 0 c) : Run q l a k c := h.trans g
+
+theorem Run.before {S : Type} {q l : S → S → Prop} {a b c : S} {k : Nat} (h : Run q l a 0 b)
+    (g : Run q l b k c) : Run q l a k c := by
+  have := h.trans g
+  rwa [Nat.zero_add] at this
+
+/-- A play without counted steps stays one when more steps are called quiet. -/
+theorem Run.widen {S : Type} {q l q' l' : S → S → Prop} {good : S → Prop} {a b : S}
+    (more : ∀ x y, good x → q x y → good y ∧ q' x y) (ha : good a) (h : Run q l a 0 b) :
+    Run q' l' a 0 b := by
+  have : ∀ k b, Run q l a k b → k = 0 → good b ∧ Run q' l' a 0 b := by
+    intro k b h
+    induction h with
+    | start => exact fun _ => ⟨ha, .start⟩
+    | quiet _ s ih =>
+      intro e
+      obtain ⟨g, r⟩ := ih e
+      obtain ⟨g', s'⟩ := more _ _ g s
+      exact ⟨g', r.quiet s'⟩
+    | loud _ _ _ => intro e; exact absurd e (Nat.succ_ne_zero _)
+  exact (this 0 b h rfl).2
+
+/-- Steps between neighbors on a line join to a play without counted steps. -/
+theorem along {S : Type} {q l : S → S → Prop} (f : Int → S) {lo hi : Int}
+    (step : ∀ m n, lo ≤ m → m ≤ hi → lo ≤ n → n ≤ hi → (n = m + 1 ∨ n = m - 1) → q (f m) (f n))
+    {m n : Int} (hm : lo ≤ m) (hm' : m ≤ hi) (hn : lo ≤ n) (hn' : n ≤ hi) :
+    Run q l (f m) 0 (f n) := by
+  have : ∀ (d : Nat) (m : Int), lo ≤ m → m ≤ hi → (n - m).natAbs = d → Run q l (f m) 0 (f n) := by
+    intro d
+    induction d with
+    | zero =>
+      intro m _ _ e
+      have : m = n := by omega
+      subst this
+      exact .start
+    | succ d ih =>
+      intro m h1 h2 e
+      by_cases c : m < n
+      · exact (Run.quiet .start (step m (m + 1) h1 h2 (by omega) (by omega) (.inl rfl))).before
+          (ih (m + 1) (by omega) (by omega) (by omega))
+      · exact (Run.quiet .start (step m (m - 1) h1 h2 (by omega) (by omega) (.inr rfl))).before
+          (ih (m - 1) (by omega) (by omega) (by omega))
+  exact this _ m hm hm' rfl
+
+/-- The frame of all counts below. Quiet steps keep the reading and counted steps make a move of `T`.
+Every arrangement is joined to the home of its reading and back without counted steps. Every move is
+possible from home. Then the plays with `k` counted steps are exactly the walks of `k` moves. -/
+theorem plays_match {S L : Type} {q l : S → S → Prop} {good : S → Prop} {read : S → L}
+    {home : L → S} {T : L → L → Prop}
+    (still : ∀ {a b}, good a → q a b → good b ∧ read b = read a)
+    (moves : ∀ {a b}, good a → l a b → good b ∧ T (read a) (read b))
+    (back : ∀ {a}, good a → Run q l a 0 (home (read a)))
+    (out : ∀ {a}, good a → Run q l (home (read a)) 0 a)
+    (play : ∀ {a j}, good a → T (read a) j →
+      ∃ b, good b ∧ read b = j ∧ Run q l (home (read a)) 1 b)
+    {a b : S} (ha : good a) (hb : good b) (k : Nat) :
+    Run q l a k b ↔ Walk T (read a) k (read b) := by
+  constructor
+  · intro h
+    have : good b ∧ Walk T (read a) k (read b) := by
+      clear hb
+      induction h with
+      | start => exact ⟨ha, .start⟩
+      | quiet _ s ih =>
+        obtain ⟨g, w⟩ := ih
+        obtain ⟨g', e⟩ := still g s
+        exact ⟨g', e ▸ w⟩
+      | loud _ s ih =>
+        obtain ⟨g, w⟩ := ih
+        obtain ⟨g', t⟩ := moves g s
+        exact ⟨g', w.move t⟩
+    exact this.2
+  · intro w
+    have all : ∀ {k j}, Walk T (read a) k j → ∃ c, good c ∧ read c = j ∧ Run q l a k c := by
+      intro k j w
+      induction w with
+      | start => exact ⟨a, ha, rfl, .start⟩
+      | move _ t ih =>
+        obtain ⟨c, gc, e, r⟩ := ih
+        subst e
+        obtain ⟨d, gd, e', r'⟩ := play gc t
+        exact ⟨d, gd, e', (r.after (back gc)).trans r'⟩
+    obtain ⟨c, gc, e, r⟩ := all w
+    have last := out hb
+    rw [← e] at last
+    exact (r.after (back gc)).after last
+
+/-- The table of a puzzle whose positions carry different numbers below `N`. -/
+def table {P : Type} {N : Nat} (num : P → Fin N) (M : P → P → Prop) (i j : Int) : Prop :=
+  ∃ p q, ((num p).val : Int) = i ∧ ((num q).val : Int) = j ∧ M p q
+
+/-- A table of moves between the numbers 0 to `N - 1`. -/
+def Within (N : Int) (T : Int → Int → Prop) : Prop :=
+  ∀ i j, T i j → (0 ≤ i ∧ i < N) ∧ 0 ≤ j ∧ j < N
+
+theorem table_within {P : Type} {N : Nat} (num : P → Fin N) (M : P → P → Prop) :
+    Within N (table num M) := by
+  rintro i j ⟨p, q, rfl, rfl, _⟩
+  have := (num p).isLt
+  have := (num q).isLt
+  omega
+
+theorem table_walk {P : Type} {N : Nat} {num : P → Fin N} (inj : ∀ p q, num p = num q → p = q)
+    {M : P → P → Prop} (p q : P) (k : Nat) :
+    Walk (table num M) ((num p).val : Int) k ((num q).val : Int) ↔ Walk M p k q := by
+  have same : ∀ p q : P, ((num p).val : Int) = ((num q).val : Int) → p = q := fun p q e =>
+    inj p q (Fin.ext (by omega))
+  constructor
+  · intro w
+    have : ∀ {k j}, Walk (table num M) ((num p).val : Int) k j →
+        ∃ q, ((num q).val : Int) = j ∧ Walk M p k q := by
+      intro k j w
+      induction w with
+      | start => exact ⟨p, rfl, .start⟩
+      | move _ t ih =>
+        obtain ⟨r, e, w⟩ := ih
+        obtain ⟨r', s, e', e'', m⟩ := t
+        have : r' = r := same _ _ (e'.trans e.symm)
+        subst this
+        exact ⟨s, e'', w.move m⟩
+    obtain ⟨r, e, w⟩ := this w
+    rw [← same _ _ e]
+    exact w
+  · intro w
+    induction w with
+    | start => exact .start
+    | move _ m ih => exact ih.move ⟨_, _, rfl, rfl, m⟩

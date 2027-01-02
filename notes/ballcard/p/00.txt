@@ -1,0 +1,45 @@
+import FallingLatch
+
+/-!
+WORK IN PROGRESS. Unfinished. The definitions are final. Proved so far: the counting frame
+(`plays_match`), the table of a puzzle (`table_walk`), that the ball never leaves, the card cannot move
+and the lift only goes up and down by two cells, whatever group of parts the hand pushes
+(`ball_stays`), and all turns in numbers (`turn_data`, `turn_still`). Missing: the theorems named at the
+end of this comment. The next step is that every turn keeps the lane or makes one move of the table.
+
+One ball plays every puzzle. Only a punched card is exchanged.
+
+A puzzle has positions with the numbers 0, 1, ... and a table. The table says from which position to
+which position one move leads. Here the table itself is the machine. A box has lower lanes in one
+direction and upper lanes across them. A flat card lies between the two levels. It has a hole where
+upper lane i crosses lower lane j exactly when the puzzle has the move from i to j. One ball runs in
+the lanes. Lane number i, upper or lower, means position i.
+
+**The flat box, without weight.** N upper lanes `x = 2i` at height 2, N lower lanes `y = 2j` at height
+0, the card at height 1. The card also has every hole (i, i). The box measures 2N+3 by 2N+3 by 5 and the
+card 2N+2 by 2N+1 by 1.
+
+**The falling box, with weight.** The third axis points up. All numbers are cells of a cube grid.
+
+* The block is -2 ≤ x ≤ 3N, -2 ≤ y ≤ 2N, -5 ≤ z ≤ 3. This is 3N+3 by 2N+3 by 9.
+* Upper lane i is the row x = 3i, 0 ≤ y ≤ 2N-2 at z = 2. At every crossing it has a bay of one cell
+  at x = 3i+1, y = 2j. The ball passes a crossing in the lane and goes into the bay only on purpose.
+* The card fills z = 1, -2 ≤ x ≤ 3N-1, -1 ≤ y ≤ 2N-1. This is 3N+2 by 2N+1 by 1. It goes in through a
+  slot at x = -2. Its table holes are at (3i+1, 2j), under the bays. Every card also has the N holes
+  (3j, 2j) for the lift.
+* Lower lane j is the row y = 2j, 0 ≤ x ≤ 3N-2 at z = 0.
+* Under (3j, 2j) a shaft goes down from every lower lane into the room of the lift at -4 ≤ z ≤ -2.
+* The lift is one loose piece. It is a plate at z = -4 with N posts of height 4 at (3j, 2j) and a
+  handle that leaves the box at y = 0, x < 0. It goes up by two cells. Then the ball that lay on post j
+  in lower lane j lies in upper lane j.
+* A strip at x = -3, z = 1 closes the slot after the card is in.
+
+The hand pushes the ball sideways or moves the lift. The ball falls whenever it can.
+
+Theorems to come: `flat_ball`, `falling_ball`, `every_puzzle`, `one_piece_box`, `card_goes_in`,
+`ball_stays`, `weight_needed`.
+
+Checked by program for N up to 4: every table for N up to 3, and every table without moves from a
+position to itself for N = 4.
+-/
+

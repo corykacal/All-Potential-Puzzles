@@ -1,0 +1,30 @@
+import OneBodyLoops
+
+/-!
+# Carrying one loose part to the floor of a page
+
+WORK IN PROGRESS. This file continues `OneBodyLoops.lean`. It works towards the second half of
+the theorem about one loose part: every closed play deforms into a product of loops around rooms,
+and the product over the open rooms of a page deforms into nothing.
+
+What is proved here:
+
+* `piece_free`. The list `Piece` names flat convex pieces on each page: the bottom, the two ends,
+  the pieces of the ceiling, the sides of the open rooms, and the filled floor of the page. Around
+  a window a wall has five pieces. Every piece listed by `Has` is free.
+* `low_pick` and `cut_or_hole`. The five pieces around a window cover the free part of the wall
+  there.
+* `sweep`. Fix a label that is good on the free positions. Carry a point of a piece to the floor
+  of its page and home along the bottom. This gives the point a value. Along every step inside
+  one piece the value changes by the label of the step.
+
+What is still missing:
+
+* The pieces cover all free positions.
+* The values of one point on two pages differ by a product of room loops.
+* The product of the room loops over the open rooms of a page is `1`.
+* The combination with `cells_seg`, `total_closed` and `count_label`.
+-/
+
+namespace OneBodyLoops
+

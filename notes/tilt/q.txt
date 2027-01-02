@@ -1,0 +1,3 @@
+has a sharp uniform bound. | (M T) Is inverse maximum dimension
+=====
+has a sharp uniform bound. Hidden rods that [move when the box is tilted](../lab/tilt_rods.py) work in all small cases, and the proof for every size is unfinished. | (M T) Is inverse maximum dimension

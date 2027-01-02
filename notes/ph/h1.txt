@@ -1,0 +1,12 @@
+/-!
+# Handles for the plates and the rods
+
+Unfinished. Proved so far: the general theorem about slots and handles, that the box with handles
+is the same puzzle as the closed box, and that the walls with slots and every part with its handle
+are still one block each. Not proved yet: different handles never touch, the box can be put
+together, and a description of what is seen from outside. These are the next steps, in this order.
+
+`PlatesOnRods.lean` builds a closed box of loose solids for every list of short rules. Nobody can
+reach the plates in it. Here the walls get slots, and the plates and rods get handles that stick
+out through the slots. A handle is part of the solid that it moves.
+-/

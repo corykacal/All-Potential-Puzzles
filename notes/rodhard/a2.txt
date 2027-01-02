@@ -1,0 +1,4 @@
+echo,"sliders whose string gets tangled so the quick solution fails
+=====
+easy_rule_kinds,"which sorts of constraints make stepping between answers simple | tight and safely tight relation sets with a dichotomy for st-connectivity and diameter | when are ways between answers short and when can they be exponentially long",hardness criterion switch circuit moves
+echo,"sliders whose string gets tangled so the quick solution fails

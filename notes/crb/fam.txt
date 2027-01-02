@@ -1,0 +1,4 @@
+hanoi_cost,Linear cost of Hanoi switches,
+=====
+classic_rod_boxes,Classic puzzles as plates and rods,puzzles/classic_rod_boxes.md,,graph,ten classic puzzles written with two-place plates and rules on at most three plates,slide one plate,readings of the plates,same positions and same number of visible moves as the puzzle,plates and rods,census,a full search of all settings confirms each box and every rod but those of the 2 by 3 tiles is shown to be needed,unfinished: shortest rule lists are not yet proved and no box was built,
+hanoi_cost,Linear cost of Hanoi switches,

@@ -1,0 +1,8 @@
+### distributive_polyhedra
+- cite: Felsner, Knauer, Distributive lattices, polyhedra, and generalized flow, European Journal of Combinatorics 32 (2011) 45-59, https://arxiv.org/abs/0811.1541
+- says: A polyhedron that contains the smaller and the larger of any two of its points, taken coordinate by coordinate, is a distributive lattice. Its bounding hyperplanes are characterized.
+- read: abstract and definitions.
+- gives: The legal places of parts that slide along one line are of this kind, since every contact compares two places. This is the reason why such puzzles are easy.
+- use: `one_direction` adds the solids, the hidden parts and the exact lengths of plays.
+- for: M limit
+- where: research/universal/directions.md

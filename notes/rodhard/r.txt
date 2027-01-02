@@ -1,0 +1,4 @@
+| How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |
+=====
+| How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |
+| Is there a quick test for whether a box of plates and rods can be solved? | [Not in general, but some kinds of box are quick](universal/rod_box_hardness.md) |

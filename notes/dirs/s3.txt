@@ -1,0 +1,4 @@
+one_hidden_bar,can a single secret slider
+=====
+one_direction,"toy where every block moves left or right only, can it be tricky | do hidden blocks help when all blocks run on parallel tracks | monotone shortest paths in difference constraint polyhedra, no backtracking",exact never moves hidden order plate
+one_hidden_bar,can a single secret slider

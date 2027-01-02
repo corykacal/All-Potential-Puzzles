@@ -1,0 +1,3 @@
+[Pure sliding](universal/plate_paths.md#a-sharp-bound-for-trimming-boxes) has a sharp uniform bound.
+=====
+[Pure sliding](universal/plate_paths.md#a-sharp-bound-for-trimming-boxes) has a sharp uniform bound. [Lean](../proofs/GuidedGaps.lean) checks it for reachability in every housing that guides its parts.

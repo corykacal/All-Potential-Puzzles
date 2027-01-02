@@ -1,0 +1,3 @@
+A separate latch of three dominoes, where one falls whenever it can, is proved (`falling_latch`).
+=====
+A separate latch of three dominoes, where one falls whenever it can, is proved (`falling_latch`). A side pocket with a falling pawl and a lifter for the box with one exchanged key is begun ([UniversalLatchBox.lean](../proofs/UniversalLatchBox.lean), unfinished: its header lists the missing steps).

@@ -1,0 +1,7 @@
+### one_direction
+- status: lean
+- where: proofs/Directions.lean `joined_iff` `pushes_exact` `slides_exact` `visible_exact` `three_off`; research/universal/directions.md
+- says: Let all parts of a box be solids of any shape that slide along one line, hidden parts and walls included. Two arrangements are joined exactly when no part has to pass another. The least number of pushes is the largest rise plus the largest fall when groups may move together. With one part at a time every part makes exactly as many moves as its distance, so the least number of visible moves is the sum of the visible distances and no part ever turns back. If each of three pieces can be on alone, all three can be off together, so "at least one of three" cannot be built.
+- limits: Places are whole numbers of cells. Gravity, springs and turning are not treated. That two directions are enough is not proved yet.
+- for: M limit
+- needs: distributive_polyhedra

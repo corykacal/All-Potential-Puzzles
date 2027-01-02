@@ -1,0 +1,116 @@
+/-! ## A latch of two parts -/
+
+/-- The parts of the small latch. The hand moves the knob. The pawl falls. -/
+inductive Two
+  | knob
+  | pawl
+  deriving DecidableEq
+
+open Two
+
+/-- The hollow of the housing has eight cells in one upright plane. -/
+def Hollow (x y z : Int) : Prop :=
+  y = 0 ∧ ((x = -1 ∧ -1 ≤ z ∧ z ≤ 0) ∨ (x = 0 ∧ -1 ≤ z ∧ z ≤ 2) ∨ (x = 1 ∧ 1 ≤ z ∧ z ≤ 2))
+
+/-- The pawl: two cubes upright, and a third cube beside the upper one. -/
+def Hook (x y z : Int) : Prop := y = 0 ∧ ((x = 0 ∧ 0 ≤ z ∧ z ≤ 1) ∨ (x = 1 ∧ z = 1))
+
+/-- The small latch. The knob is one cube. -/
+def two : Box Two where
+  room := Hollow
+  shape
+    | knob => fun x y z => x = 0 ∧ y = 0 ∧ z = 0
+    | pawl => Hook
+  falls
+    | knob => False
+    | pawl => True
+
+theorem two_ok {a : Two → Place} : Ok two a ↔
+    Hollow (a knob).x (a knob).y (a knob).z ∧ (a pawl).y = 0 ∧
+    (((a pawl).x = 0 ∧ 0 ≤ (a pawl).z ∧ (a pawl).z ≤ 1) ∨ ((a pawl).x = -1 ∧ (a pawl).z = -1)) ∧
+    ¬ Hook ((a knob).x - (a pawl).x) ((a knob).y - (a pawl).y) ((a knob).z - (a pawl).z) := by
+  constructor
+  · rintro ⟨fits, apart⟩
+    have k : Hollow _ _ _ := fits knob 0 0 0 ⟨rfl, rfl, rfl⟩
+    have w1 : Hollow _ _ _ := fits pawl 0 0 0 ⟨rfl, .inl ⟨rfl, by omega, by omega⟩⟩
+    have w2 : Hollow _ _ _ := fits pawl 0 0 1 ⟨rfl, .inl ⟨rfl, by omega, by omega⟩⟩
+    have w3 : Hollow _ _ _ := fits pawl 1 0 1 ⟨rfl, .inr ⟨rfl, rfl⟩⟩
+    have h : ¬ Hook ((a knob).x - (a pawl).x) ((a knob).y - (a pawl).y)
+        ((a knob).z - (a pawl).z) :=
+      apart knob pawl (by decide) _ _ _ ⟨Int.sub_self _, Int.sub_self _, Int.sub_self _⟩
+    simp only [Int.zero_add] at k
+    refine ⟨k, ?_, ?_, h⟩ <;> unfold Hollow at w1 w2 w3 <;> omega
+  · rintro ⟨k, w, s, h⟩
+    unfold Hook at h
+    refine ⟨fun p x y z c => ?_, fun p q ne x y z c c' => ?_⟩
+    · cases p with
+      | knob =>
+        have c' : x = 0 ∧ y = 0 ∧ z = 0 := c
+        rw [c'.1, c'.2.1, c'.2.2, Int.zero_add, Int.zero_add, Int.zero_add]; exact k
+      | pawl =>
+        have c' : Hook x y z := c
+        unfold Hook at c'
+        show Hollow _ _ _
+        unfold Hollow; omega
+    · cases p <;> cases q
+      · exact ne rfl
+      · have e : x - (a knob).x = 0 ∧ y - (a knob).y = 0 ∧ z - (a knob).z = 0 := c
+        have e' : Hook (x - (a pawl).x) (y - (a pawl).y) (z - (a pawl).z) := c'
+        unfold Hook at e'; omega
+      · have e : x - (a knob).x = 0 ∧ y - (a knob).y = 0 ∧ z - (a knob).z = 0 := c'
+        have e' : Hook (x - (a pawl).x) (y - (a pawl).y) (z - (a pawl).z) := c
+        unfold Hook at e'; omega
+      · exact ne rfl
+
+def bit (b : Bool) : Int := if b then 1 else 0
+
+theorem bit01 (b : Bool) : bit b = 0 ∨ bit b = 1 := by
+  cases b
+  · exact .inl rfl
+  · exact .inr rfl
+
+/-- The knob at `(x, z)` and the pawl at height `h`. -/
+def stand (x z h : Int) : Two → Place
+  | knob => ⟨x, 0, z⟩
+  | pawl => ⟨0, 0, h⟩
+
+theorem stand_ok {x z h : Int} : Ok two (stand x z h) ↔
+    Hollow x 0 z ∧ 0 ≤ h ∧ h ≤ 1 ∧ ¬ (x = 0 ∧ h ≤ z ∧ z ≤ h + 1) ∧ ¬ (x = 1 ∧ z = h + 1) := by
+  refine two_ok.trans ?_
+  show (Hollow x 0 z ∧ (0 : Int) = 0 ∧ (((0 : Int) = 0 ∧ 0 ≤ h ∧ h ≤ 1) ∨ ((0 : Int) = -1 ∧ h = -1)) ∧
+    ¬ Hook (x - 0) (0 - 0) (z - h)) ↔ _
+  unfold Hook
+  constructor
+  · rintro ⟨h1, h2⟩; exact ⟨h1, by omega⟩
+  · rintro ⟨h1, h2⟩; exact ⟨h1, by omega⟩
+
+/-- The height of the pawl at rest: it lies on the knob in the first arrangement only. -/
+def low (l b : Bool) : Int := if l || b then 0 else 1
+
+/-- The four arrangements at rest. With `l` the knob is on the left, with `b` it is at the bottom. -/
+def settled (l b : Bool) : Two → Place := stand (-bit l) (-bit b) (low l b)
+
+theorem rest_settled {c : Two → Place} {l b : Bool} (r : Rest two c)
+    (k : c knob = ⟨-bit l, 0, -bit b⟩) (x : (c pawl).x = 0) : c = settled l b := by
+  have ok := two_ok.1 r.1
+  have y := ok.2.1
+  have e : c = stand (-bit l) (-bit b) (c pawl).z := by
+    funext p
+    cases p with
+    | knob => exact k
+    | pawl => exact place_eq x y rfl
+  have ok' := r.1
+  rw [e, stand_ok] at ok'
+  have no : ¬ Ok two (stand (-bit l) (-bit b) ((c pawl).z - 1)) := by
+    intro ok2
+    refine r.2 _ ⟨r.1, ok2, fun p => ?_, pawl, fun h => ?_⟩
+    · cases p with
+      | knob => exact .inl k.symm
+      | pawl => exact .inr ⟨trivial, place_eq x.symm y.symm rfl⟩
+    · have := pz h; simp only [stand] at this; omega
+  rw [stand_ok] at no
+  have h : (c pawl).z = low l b := by
+    unfold Hollow at ok' no
+    cases l <;> cases b <;> simp only [bit, low] at * <;> simp at * <;> omega
+  rw [e, h]; rfl
+

@@ -1,0 +1,7 @@
+### guided_gaps
+- status: lean
+- where: proofs/GuidedGaps.lean `guided_iff_whole` `guided_iff_single` `guided_walk` `guided_printed` `turned_walk` `turned_held_walk` `fills_of_turn` `box_guided` `box_one_gap` `box_printed`
+- says: Let the housing guide the parts, so that of any two parts that can touch at most one moves along each axis. If the gap is less than a quarter of a cell, continuous sliding of all parts at once joins two whole arrangements exactly when whole steps do. The number of parts, their shapes and the number of axes are free, so the gap does not shrink as the puzzle grows. With one gap between moving parts and another to the housing, both together have to be less than half a cell. The box of plates and rods is such a case for every list of rules with at most three pieces each. Parts may also turn or bend a little, as long as each keeps filling the middles of its cells.
+- limits: Parts that turn freely need a gap that shrinks with their length (`plate_turn_gaps`). Loops and the number of steps are not treated. For the box of plates and rods `plate_trim` has the same bound in writing, with loops and with an example which shows that the bound is sharp. That example is not checked in Lean.
+- for: M T
+- needs: grid_motion plates_on_rods

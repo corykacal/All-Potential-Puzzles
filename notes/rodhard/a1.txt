@@ -1,0 +1,4 @@
+roll,"tipping a block around corners until its arrow points upright again
+=====
+rod_box_hardness,"is there a shortcut to tell if a case of flat sheets and hidden sticks can be opened at all | which stick designs are always simple to check | reconfiguration of ternary clauses as solid blocks with Horn and 2-SAT cases polynomial",hardness criterion plate bar circuit moves
+roll,"tipping a block around corners until its arrow points upright again

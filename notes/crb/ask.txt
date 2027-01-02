@@ -1,0 +1,4 @@
+hanoi_cost,"tower of rings puzzle stored
+=====
+classic_rod_boxes,"how many parts does a mechanical box need to behave like the baguenaudier or the river crossing riddle | small CNF encodings of Rush Hour, fifteen puzzle and Hanoi state graphs on two-position sliders | can I print a box that plays the fox goose and corn puzzle",example exact plate rod graph
+hanoi_cost,"tower of rings puzzle stored

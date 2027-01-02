@@ -1,0 +1,4 @@
+clique_box,One box of cliques for all puzzles of one size,
+=====
+rod_box,The box of plates and rods as solid cells,../lab/rod_box.py,def differences,motion,places of N plates and M rods on whole cells,slide any group of parts by one cell,places of the plates,play exactly the given rules,number of plates and rods,census,the arrangements of the box were all listed for the 259 lists of at most three literals on three pieces and for five sets of rules on four or five pieces and the plates make exactly the moves of the rules,unfinished: handles and pegs and gaps and STL files are missing and nothing has been printed,plate_reversal plate_safe clique_box
+clique_box,One box of cliques for all puzzles of one size,

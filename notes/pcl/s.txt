@@ -1,0 +1,15 @@
+<<<
+      · intro m m0 x y z w w'
+        have := w.2
+        have := w'.2
+        simp only at *
+        omega
+      · omega
+===
+      · intro m m0 x y z w w'
+        have w := w.2
+        have w' := w'.2
+        simp only [closed] at w w'
+        omega
+      · omega
+>>>

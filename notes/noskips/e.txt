@@ -1,0 +1,7 @@
+### no_skips
+- status: lean
+- where: proofs/NoSkips.lean `no_skips` `group_plays` `push_joined` `one_plate` `machine`
+- says: A push of several parts at once cannot jump over a step of the puzzle. A finite puzzle has a closed box of plates and hidden rods that plays it move by move under a reading of the plates, both when one part slides at a time and when any number of parts are pushed together in one direction, exactly when every move can be undone. In both cases plays with exactly k changes of the shown position match routes of exactly k moves. Every position has its own shown plate. One plate is up in a position, and the two plates of its ends are up in the middle of a move. A push only raises or only lowers shown plates, so both of its settings lie below one legal setting with at most two plates up. It never moves two shown plates.
+- limits: Parts that go different ways at the same moment are not treated. The number of hidden parts is not bounded and hidden slides are not counted.
+- for: M
+- needs: plates_on_rods compact_lean

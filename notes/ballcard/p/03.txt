@@ -1,0 +1,174 @@
+/-! ### Where the parts of the falling box fit -/
+
+/-- The places of the ball while the lift is raised by `h`: an upper lane or bay, a hole of the card, a
+lower lane. It is never inside a post of the lift. -/
+def Spot (N : Int) (T : Int → Int → Prop) (h : Int) (p : Place) : Prop :=
+  (0 ≤ p.x ∧ p.x ≤ 3 * N - 2 ∧ 0 ≤ p.y ∧ p.y ≤ 2 * N - 2) ∧
+  ((p.z = 2 ∧ (p.x % 3 = 0 ∨ (p.x % 3 = 1 ∧ p.y % 2 = 0))) ∨
+    (p.z = 1 ∧ ((p.x % 3 = 1 ∧ p.y % 2 = 0 ∧ T (p.x / 3) (p.y / 2)) ∨ 2 * p.x = 3 * p.y)) ∨
+    (p.z = 0 ∧ p.y % 2 = 0)) ∧
+  (2 * p.x = 3 * p.y → h ≤ p.z)
+
+theorem room_of_hollow {N x y z : Int} (h : Hollow N x y z) : room N x y z := by
+  refine ⟨fun b => b.2 h, fun s => ?_⟩
+  have : x = -3 := s.1
+  unfold Hollow at h
+  omega
+
+/-- A free cell of the block lies in the hollow. -/
+theorem hollow_of_room {N x y z : Int} (r : room N x y z) (hx : -2 ≤ x ∧ x ≤ 3 * N)
+    (hy : -2 ≤ y ∧ y ≤ 2 * N) (hz : -5 ≤ z ∧ z ≤ 3) : Hollow N x y z :=
+  Classical.byContradiction fun n => r.1 ⟨⟨hx.1, hx.2, hy.1, hy.2, hz.1, hz.2⟩, n⟩
+
+theorem spot_hollow {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (s : Spot N T h p) :
+    Hollow N p.x p.y p.z := by
+  obtain ⟨b, c, _⟩ := s
+  unfold Hollow
+  rcases c with ⟨z, c⟩ | ⟨z, _⟩ | ⟨z, c⟩
+  · exact .inl ⟨z, b.1, b.2.1, b.2.2.1, b.2.2.2, c⟩
+  · exact .inr (.inl (by omega))
+  · exact .inr (.inr (.inl (by omega)))
+
+theorem ball_cell {p : Place} {x y z : Int} (h : Ball (x - p.x) (y - p.y) (z - p.z)) :
+    x = p.x ∧ y = p.y ∧ z = p.z := by
+  obtain ⟨a, b, c⟩ := h
+  omega
+
+/-- A ball in a lane, the lift in its room and the card in its slot do not touch. -/
+theorem legal_of_spot {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (h0 : 0 ≤ h)
+    (h2 : h ≤ 2) (s : Spot N T h p) : Ok N T (stand p h) := by
+  have bl : Apart Ball p (Lift N) ⟨0, 0, h⟩ := by
+    intro x y z b l
+    obtain ⟨ex, ey, ez⟩ := ball_cell b
+    obtain ⟨_, c, k⟩ := s
+    have l : Lift N (x - 0) (y - 0) (z - h) := l
+    unfold Lift at l
+    have z0 : 0 ≤ p.z := by
+      rcases c with c | c | c
+      · have := c.1; omega
+      · have := c.1; omega
+      · have := c.1; omega
+    clear c b
+    rcases l with l | l | l
+    · omega
+    · have := k (by omega); omega
+    · omega
+  have bc : Apart Ball p (Card N T) ⟨0, 0, 0⟩ := by
+    intro x y z b l
+    obtain ⟨ex, ey, ez⟩ := ball_cell b
+    obtain ⟨b', c, _⟩ := s
+    have l : Card N T (x - 0) (y - 0) (z - 0) := l
+    obtain ⟨l, n⟩ := l
+    rcases c with c | c | c
+    · have := c.1; omega
+    · refine n ⟨by omega, by omega, by omega, by omega, ?_⟩
+      have e1 : x - 0 = p.x := by omega
+      have e2 : y - 0 = p.y := by omega
+      rw [e1, e2]
+      exact c.2
+    · have := c.1; omega
+  have lc : Apart (Lift N) ⟨0, 0, h⟩ (Card N T) ⟨0, 0, 0⟩ := by
+    intro x y z l c
+    have l : Lift N (x - 0) (y - 0) (z - h) := l
+    have c : Card N T (x - 0) (y - 0) (z - 0) := c
+    obtain ⟨c, n⟩ := c
+    unfold Lift at l
+    rcases l with l | l | l
+    · omega
+    · exact n ⟨by omega, by omega, by omega, by omega, .inr (by omega)⟩
+    · omega
+  constructor
+  · intro q
+    cases q
+    · rintro x y z ⟨rfl, rfl, rfl⟩
+      show room N (0 + p.x) (0 + p.y) (0 + p.z)
+      rw [Int.zero_add, Int.zero_add, Int.zero_add]
+      exact room_of_hollow (spot_hollow s)
+    · intro x y z l
+      show room N (x + 0) (y + 0) (z + h)
+      rw [Int.add_zero, Int.add_zero]
+      have l : Lift N x y z := l
+      unfold Lift at l
+      by_cases c : x = -3
+      · refine ⟨fun b => ?_, fun t => ?_⟩
+        · have := b.1.1; omega
+        · have : z + h = 1 := t.2.2.2
+          omega
+      · apply room_of_hollow
+        unfold Hollow
+        rcases l with l | l | l
+        · exact .inr (.inr (.inr (.inr (.inl (by omega)))))
+        · by_cases e1 : z + h = 1
+          · exact .inr (.inl (by omega))
+          · by_cases e2 : z + h = 0
+            · exact .inr (.inr (.inl (by omega)))
+            · by_cases e3 : z + h = -1
+              · exact .inr (.inr (.inr (.inl (by omega))))
+              · exact .inr (.inr (.inr (.inr (.inl (by omega)))))
+        · exact .inr (.inr (.inr (.inr (.inr (by omega)))))
+    · intro x y z c
+      show room N (x + 0) (y + 0) (z + 0)
+      rw [Int.add_zero, Int.add_zero, Int.add_zero]
+      exact room_of_hollow (.inr (.inl c.1))
+  · intro q r ne
+    cases q <;> cases r
+    · exact absurd rfl ne
+    · exact bl
+    · exact bc
+    · exact bl.symm
+    · exact absurd rfl ne
+    · exact lc
+    · exact bc.symm
+    · exact lc.symm
+    · exact absurd rfl ne
+
+/-- The card cannot move while the slot is closed. -/
+theorem card_still {N : Int} {T : Int → Int → Prop} (hN : 1 ≤ N) {dx dy dz : Int}
+    (one : dx.natAbs + dy.natAbs + dz.natAbs = 1)
+    (f : Fits (room N) (Card N T) ⟨dx, dy, dz⟩) : False := by
+  have cell : ∀ x y, (x < 0 ∨ x = 3 * N - 1) → -2 ≤ x → -1 ≤ y → y ≤ 2 * N - 1 →
+      room N (x + dx) (y + dy) (1 + dz) := fun x y a b c d =>
+    f x y 1 ⟨⟨rfl, b, by omega, c, d⟩, fun h => by
+      have := h.1; have := h.2.1; omega⟩
+  by_cases c1 : dx = -1
+  · have r := cell (-2) (-1) (by omega) (by omega) (by omega) (by omega)
+    exact r.2 ⟨by omega, by omega, by omega, by omega⟩
+  by_cases c2 : dx = 1
+  · have r := hollow_of_room (cell (3 * N - 1) (-1) (by omega) (by omega) (by omega) (by omega))
+      (by omega) (by omega) (by omega)
+    unfold Hollow at r
+    omega
+  by_cases c3 : dy = 1
+  · have r := hollow_of_room (cell (-2) (2 * N - 1) (by omega) (by omega) (by omega) (by omega))
+      (by omega) (by omega) (by omega)
+    unfold Hollow at r
+    omega
+  have r := hollow_of_room (cell (-2) (-1) (by omega) (by omega) (by omega) (by omega))
+    (by omega) (by omega) (by omega)
+  unfold Hollow at r
+  omega
+
+/-- The lift goes only up and down, and by two cells in all. -/
+theorem lift_still {N h : Int} (hN : 1 ≤ N) (h0 : 0 ≤ h) (h2 : h ≤ 2) {dx dy dz : Int}
+    (one : dx.natAbs + dy.natAbs + dz.natAbs = 1)
+    (f : Fits (room N) (Lift N) ⟨dx, dy, h + dz⟩) :
+    dx = 0 ∧ dy = 0 ∧ 0 ≤ h + dz ∧ h + dz ≤ 2 := by
+  by_cases c1 : dz = 0
+  · have r : room N (0 + dx) (0 + dy) ((-1 - h) + (h + dz)) :=
+      f 0 0 (-1 - h) (.inr (.inl (by omega)))
+    have r := hollow_of_room r (by omega) (by omega) (by omega)
+    unfold Hollow at r
+    omega
+  refine ⟨by omega, by omega, ?_, ?_⟩
+  · apply Classical.byContradiction
+    intro n
+    have r : room N (0 + dx) (0 + dy) (-4 + (h + dz)) := f 0 0 (-4) (.inl (by omega))
+    have r := hollow_of_room r (by omega) (by omega) (by omega)
+    unfold Hollow at r
+    omega
+  · apply Classical.byContradiction
+    intro n
+    have r : room N (-1 + dx) (0 + dy) (-4 + (h + dz)) := f (-1) 0 (-4) (.inr (.inr (by omega)))
+    have r := hollow_of_room r (by omega) (by omega) (by omega)
+    unfold Hollow at r
+    omega

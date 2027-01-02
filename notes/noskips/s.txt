@@ -1,0 +1,3 @@
+Its length is then the number of changes of the reading by single slides.
+=====
+Its length is then the number of changes of the reading by single slides, and `no_skips` gives a box in which joint pushes count the same.

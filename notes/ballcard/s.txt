@@ -1,0 +1,3 @@
+ | (M limit) Join the falling latch to the plates
+=====
+ A different box, in which one falling ball, one lift and one exchanged punched card play every table of moves, is unfinished: it passes a program check up to 4 positions and the proof of its plays is missing ([BallCard.lean](../proofs/BallCard.lean)). | (M limit) Finish the list of turns in BallCard.lean. Join the falling latch to the plates

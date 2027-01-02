@@ -1,0 +1,12 @@
+/-!
+Unfinished. Proved so far: the count of falls and lifts, that one direction has no memory, and what
+a latch with a release needs. Missing: the smallest such latch. Next step: prove the latch of two
+parts that a search found, a loose cube and a falling part of three cubes in a housing of eight
+cells.
+
+# What a falling part costs
+
+Some parts of a puzzle fall. After every push of the hand they go down while they can. So a push
+and the fall after it can be a move that cannot be undone. This file says what that costs. It holds
+for any number of solids of unit cubes of any shape in any housing.
+-/

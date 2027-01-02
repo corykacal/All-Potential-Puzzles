@@ -1,0 +1,4 @@
+| How loose may crossed bars be before they cheat or jam
+=====
+| In how many directions must the parts slide? | [One is too few, two are planned](universal/directions.md) · [Lean](../proofs/Directions.lean) |
+| How loose may crossed bars be before they cheat or jam

@@ -1,0 +1,1 @@
+FlatRules,floor_cases,"Unfinished: every list of rules on two-place pieces as a flat tray of loose tiles in one layer, with one visible tile for each piece; so far the tiles, their rooms, the free floor and the contact conditions",PlatesOnRods,M

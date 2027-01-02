@@ -1,0 +1,4 @@
+| [How hard is a box of plates and rods?](universal/rod_box_hardness.md) |
+=====
+| [Are two directions of sliding enough?](universal/directions.md) | If all parts slide along one line, no part ever has to turn back and "at least one of three" cannot be built (`one_direction`). `plates_on_rods` uses three directions. | (M) Unfinished: check by program and then in Lean the planned box with two directions, in which each rule gets two upright rods that only shift sideways. |
+| [How hard is a box of plates and rods?](universal/rod_box_hardness.md) |

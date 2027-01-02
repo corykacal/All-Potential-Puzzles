@@ -1,0 +1,3 @@
+unfinished: one direction and the fewest parts are missing). The box
+=====
+unfinished: the fewest parts are missing). If all pushes are along one line, every move can be undone. The box

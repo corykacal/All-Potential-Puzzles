@@ -1,0 +1,41 @@
+import Lean
+
+/-!
+# The loops of one loose part
+
+WORK IN PROGRESS. The goal is a proof that one loose rigid part can carry every finitely
+presented group. The file `OneBody.lean` gives an explicit list of contacts and proves which
+positions they leave free. This file studies the closed plays in that free set.
+
+A play is a list of positions. Every step moves along a straight segment of free positions. One
+play deforms into another by cutting a corner across a filled triangle of free positions.
+
+What is proved here:
+
+* `total_deforms`. Give every step a label in a group so that the labels multiply along every
+  filled triangle. Then deformed plays have the same product of labels.
+* `split_good`. A label that is good on both sides of a flat wall becomes good everywhere once
+  every step is cut at the wall.
+* `cells_good`. The same for a space that is covered by finitely many flat cells. A label that
+  is good inside each cell gives one that is good everywhere.
+* `stepLoop_good` and `total_closed`. The closed plays up to deformation form a group. Its
+  elements are the products of one particular good label.
+* `free_pt`, `free_low`, `free_full` and `free_sheet` list the free positions. `in_cell` describes a
+  convex cell on one page by linear readings.
+* `count_label`. Take a group with an element `x p` for each room `p` such that the product over
+  the open rooms of every page is `1`. Then there is a good label on all free positions that
+  counts the rooms on the lower half of every page.
+
+What is still missing:
+
+* The loop around room `p` reads `x p` under the label of `count_label`.
+* Every closed play deforms into a product of loops around rooms, and the product over the open
+  rooms of a page deforms into nothing. Plan: use `stepLoop` as the label. Raise a wall point to
+  the floor of its page, or lower it where a window is in the way. Show that two such readings of
+  one point differ by a product of room loops, and carry this along every step with `cells_seg`.
+  The file `OneBodyPieces.lean` begins this part.
+* With `total_closed` and `total_deforms` these parts give the group with one generator for
+  each room and one relation for each page. `RoomsAndPages.lean` proves that every finite
+  presentation can be brought into this form.
+-/
+

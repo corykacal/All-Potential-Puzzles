@@ -1,0 +1,7 @@
+### hidden_pushes
+- status: lean
+- where: proofs/HiddenWork.lean `few_pushes` `few_pushes_each` `two_needed` `three_quarters` `rod_step` `run_tour`
+- says: How much a person has to push that nobody sees, in the box of plates and rods. Before a move of a piece each rod whose rule names the piece is pushed at most twice and no other rod is pushed. Over a long solution three quarters of a push for each move and each such rule are enough, plus five quarters for every rule once. If every piece is in at most d rules, a solution with k moves costs at most (2d+1)k pushes in all, and at most (3d+4)k/4 plus five quarters for every rule. Both are reached. With three pieces, the rule that at least one is on, and this rule written d times, a goal one move away takes 2d+1 pushes, and tours of 4j+1 moves take exactly d(3j+2) hidden pushes.
+- limits: The long tours are given and not forced by a goal. Unfinished: the box with two hidden parts for every puzzle, and a law for all boxes with few hidden parts.
+- for: M cost
+- needs: plates_on_rods

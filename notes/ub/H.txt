@@ -1,0 +1,28 @@
+import GridMotion
+import UniversalBox
+
+/-!
+# The one box moved smoothly and printed with gaps
+
+WORK IN PROGRESS. Everything in this file is proved. The final statement about the printed box is
+not in the file yet.
+
+UniversalBox.lean proves that one box becomes every puzzle on `n` pieces with two places each when
+only its key is swapped. It counts in whole cells, and its parts move one cell at a time. A real box
+is moved smoothly, and its parts are printed a little smaller than their cells, so that they can
+slide. GridMotion.lean shows for solids in general that smooth motion and small gaps reach nothing
+new. This file joins the two results.
+
+What is proved:
+* `legal_grid`: for any finite or infinite set of solids, an arrangement is legal in the sense of
+  GridMotion.lean exactly when no two pieces share a cell in the sense of UniversalBox.lean.
+* `walk_iff_play`: for the box with its walls held still, the walks of GridMotion.lean and the plays
+  of UniversalBox.lean join the same arrangements. The held walls are the three layers of the box.
+* `real_steps`: take a motion with play between any two real arrangements, not only whole ones.
+  If one gap for every moving part and one more add up to less than one cell, then whole steps join
+  the rounded ends.
+
+Still open: the statement for the printed parts of the box, with the parts trimmed by a small gap,
+and the statement that the trimmed parts stay in one piece.
+-/
+

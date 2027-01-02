@@ -1,0 +1,4 @@
+| [Idle loops in the small machine](universal/plate_paths.md) |
+=====
+| [How hard is a box of plates and rods?](universal/rod_box_hardness.md) | With three plates for each rod it is PSPACE-complete to tell whether one state can be reached from another (`rod_box_hardness`). Boxes with two plates for each rod and boxes with one marked side for every plate are quick. | (M limit) Unfinished: settle boxes in which every plate is read by at most two rods, and show that three rods for each plate are already hard. |
+| [Idle loops in the small machine](universal/plate_paths.md) |

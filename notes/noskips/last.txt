@@ -1,0 +1,143 @@
+/-- **A push of any number of parts moves at most one shown plate.** One setting lies below the
+other, both have a plate up, and at most two are up in the larger one. -/
+theorem one_plate {B : Box (Fin (size P))} (same : B.Same (Code Z)) {S : B.Part → Prop}
+    {b c : B.Part → Place} (fb : B.Fits b) (fc : B.Fits c) (push : Push S b c) :
+    B.look b = B.look c ∨ OneMove (B.look b) (B.look c) := by
+  have step : ∀ {x y : Fin (size P) → Bool}, Code Z x → Code Z y → Under x y →
+      x = y ∨ OneMove x y := by
+    rintro _ _ ⟨p, q, _, rfl⟩ ⟨r, s, _, rfl⟩ under
+    have up := pair_up.mp (under _ (pair_up.mpr (.inl rfl)))
+    have also := pair_up.mp (under _ (pair_up.mpr (.inr rfl)))
+    have near : ∀ t u : P, pair t t = pair t u ∨ OneMove (pair t t) (pair t u) :=
+      fun t u => (drop t u).imp Eq.symm move_symm
+    rcases up with rfl | rfl <;> rcases also with rfl | rfl
+    · exact near _ _
+    · exact .inl rfl
+    · exact .inl (pair_comm _ _)
+    · rw [pair_comm r]
+      exact near _ _
+  have lb := (look_legal same fb).2
+  have lc := (look_legal same fc).2
+  rcases push_order same fb fc push with h | h
+  · exact step lb lc h
+  · exact (step lc lb h).imp Eq.symm move_symm
+
+/-- **Joint pushes play the same puzzle.** When single slides play the puzzle move by move, so
+do pushes of any number of parts. -/
+theorem group_plays (undo : Z.Undoable) (names : Names Z read) {B : Box (Fin (size P))}
+    (same : B.Same (Code Z)) (plays : B.Plays read Z) : GroupPlays B read Z := by
+  refine ⟨plays.shows, fun k a b fa fb => ⟨fun g => ?_, fun r =>
+    group_of_turns ((plays.same k a b fa fb).mpr r)⟩⟩
+  clear fb
+  induction g with
+  | stay _ => exact .stay
+  | still _ _ _ _ e ih =>
+    rw [e]
+    exact ih
+  | turn _ before push ok e ih =>
+    exact .move ih ((push_joined undo names same before.finish ok push).resolve_left (Ne.symm e))
+
+end machine
+
+/-! ### The box
+
+`CompactMachine.lean` writes every set of legal settings with short rules. Its definitions are
+copies of those in `PlatesOnRods.lean`. -/
+
+section box
+
+variable {H : Type}
+
+theorem route_iff {R : (V → Bool) → Prop} {x y : V → Bool} {k : Nat} :
+    CompactMachine.Route R x k y ↔ Route R x k y := by
+  constructor <;> intro r <;> induction r with
+  | stay ok => exact .stay ok
+  | move _ step ok ih => exact .move ih step ok
+
+theorem play_iff {L M : (V → Bool) → (H → Bool) → Prop} (e : ∀ x h, L x h ↔ M x h)
+    {x y : V → Bool} {h g : H → Bool} {k : Nat} :
+    CompactMachine.Play L x h k y g ↔ Play M x h k y g := by
+  constructor
+  · intro p
+    induction p with
+    | stay ok => exact .stay ((e _ _).mp ok)
+    | hidden _ step ok ih => exact .hidden ih step ((e _ _).mp ok)
+    | visible _ step ok ih => exact .visible ih step ((e _ _).mp ok)
+  · intro p
+    induction p with
+    | stay ok => exact .stay ((e _ _).mpr ok)
+    | hidden _ step ok ih => exact .hidden ih step ((e _ _).mpr ok)
+    | visible _ step ok ih => exact .visible ih step ((e _ _).mpr ok)
+
+theorem written_iff (G : List (Rule (V ⊕ H))) (x : V → Bool) (h : H → Bool) :
+    CompactMachine.Written G x h ↔ Written G x h := by
+  have e : CompactMachine.join x h = join x h := by
+    funext i
+    cases i <;> rfl
+  show CompactMachine.Meets G (CompactMachine.join x h) ↔ Meets G (join x h)
+  rw [e]
+  exact Iff.rfl
+
+/-- Every set of legal settings is written with short rules. -/
+theorem every_rules {n : Nat} (R : (Fin n → Bool) → Prop) :
+    ∃ (K : Type) (_ : Listed K) (G : List (Rule (Fin n ⊕ K))),
+      (∀ c, c ∈ G → c.length ≤ 3) ∧ SamePuzzle R (Written G) := by
+  obtain ⟨K, list, G, small, same⟩ := CompactMachine.every_puzzle R
+  refine ⟨K, ⟨list.all, list.complete⟩, G, small, fun x => ?_, fun k x h y g lx ly => ?_⟩
+  · rw [same.positions x]
+    exact exists_congr fun h => written_iff G x h
+  · rw [← play_iff (written_iff G), ← route_iff]
+    exact same.solutions k x h y g ((written_iff G x h).mpr lx) ((written_iff G y g).mpr ly)
+
+variable [Listed P]
+
+/-- The reading. It names the first plate of the list that is up. -/
+def first (start : P) (x : Fin (size P) → Bool) : P :=
+  ((Listed.all : List P).find? fun p => x (plate p)).getD start
+
+theorem first_names (start : P) (Z : Puzzle P) : Names Z (first start) := by
+  rintro _ ⟨p, q, _, rfl⟩
+  cases e : (Listed.all : List P).find? fun r => pair p q (plate r) with
+  | none =>
+    have no := List.find?_eq_none.mp e p (Listed.complete p)
+    exact absurd (pair_up.mpr (.inl rfl)) no
+  | some r =>
+    have up := List.find?_some e
+    show pair p q (plate (((Listed.all : List P).find? fun r => pair p q (plate r)).getD start)) =
+      true
+    rw [e]
+    exact up
+
+/-- **A finite puzzle is a box in which no push skips a step exactly when its moves can be
+undone.** The box has one shown plate for every position. Plays by single slides with exactly `k`
+changes of the reading match routes of exactly `k` moves. The same holds when any number of parts
+may be pushed together, and then no push moves two shown plates. -/
+theorem no_skips (start : P) (Z : Puzzle P) :
+    Z.Undoable ↔ ∃ (B : Box (Fin (size P))) (_ : Listed B.Part) (lo hi : Place)
+      (read : (Fin (size P) → Bool) → P),
+      B.Made lo hi ∧ B.Plays read Z ∧ GroupPlays B read Z ∧
+        ∀ (S : B.Part → Prop) b c, B.Fits b → B.Fits c → Push S b c →
+          B.look b = B.look c ∨ OneMove (B.look b) (B.look c) := by
+  constructor
+  · intro undo
+    obtain ⟨K, _, G, small, same⟩ := every_rules (Code Z)
+    obtain ⟨one, _, made, _⟩ := rules_box G small same
+    have names := first_names start Z
+    have plays : (box G).Plays (first start) Z := by
+      refine ⟨fun p => ?_, fun k a b fa fb => ?_⟩
+      · obtain ⟨a, fa, ra⟩ := (one.positions _).mp (alone Z p)
+        exact ⟨a, fa, by rw [look_of ra, read_alone names]⟩
+      · rw [turns_iff one _ fa fb]
+        exact (machine undo names).same k _ _ (look_legal one fa).2 (look_legal one fb).2
+    exact ⟨_, inferInstance, _, _, _, made, plays, group_plays undo names one plays,
+      fun _ _ _ fb fc push => one_plate one fb fc push⟩
+  · rintro ⟨_, _, _, _, _, _, plays, _⟩
+    exact undoable_of_box plays
+
+end box
+
+end NoSkips
+
+#print axioms NoSkips.push_joined
+#print axioms NoSkips.machine
+#print axioms NoSkips.no_skips

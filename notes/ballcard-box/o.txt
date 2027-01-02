@@ -1,0 +1,3 @@
+where one falls whenever it can, is proved (`falling_latch`).
+=====
+where one falls whenever it can, is proved (`falling_latch`). A printable marble box, in which an exchanged card of holes is the table of moves, is unfinished: its meshes are closed, and the check of its geometry is missing ([ball_card.py](../lab/ball_card.py)).

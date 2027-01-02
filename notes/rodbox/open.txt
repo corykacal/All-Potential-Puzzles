@@ -1,0 +1,3 @@
+Handles and joining the plate halves after [assembly](../proofs/PlatesOnRods.lean) are also open. |
+=====
+Joining the plate halves after [assembly](../proofs/PlatesOnRods.lean) is also open. [Handles](../proofs/PlateHandles.lean) are partly proved. [A program](../lab/rod_box.py) builds and checks the solids, and its handles, pegs and print files are unfinished. |

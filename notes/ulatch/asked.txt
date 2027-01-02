@@ -1,0 +1,4 @@
+UniversalBox,"single puzzle case where changing a cartridge gives a completely new challenge | universal polycube mechanism programmable by an interchangeable rigid insert, arbitrary Boolean constraint sets | 3D printable locker with replaceable insert, how is it assembled",build exact key plate shape parts
+=====
+UniversalBox,"single puzzle case where changing a cartridge gives a completely new challenge | universal polycube mechanism programmable by an interchangeable rigid insert, arbitrary Boolean constraint sets | 3D printable locker with replaceable insert, how is it assembled",build exact key plate shape parts
+UniversalLatchBox,"one container that turns into any small game by swapping one insert, even when a step is a trap | irreversible transition systems realized by translating polycubes with a single gravity-driven pawl",build key plate shape parts

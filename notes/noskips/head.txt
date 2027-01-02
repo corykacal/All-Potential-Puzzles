@@ -1,0 +1,29 @@
+/-!
+A hand that pushes several parts at once cannot skip a step of the puzzle.
+
+`PlatesOnRods.lean` turns every finite puzzle whose moves can be undone into a closed box of plates
+and hidden rods. The player looks at a reading of the plates, and the changes of this reading are
+the moves of the puzzle. There one part slides at a time. In a real box a hand can push two plates
+at once, and the reading could jump from one position to another that is several moves away. This
+file gives every such puzzle a box in which this cannot happen.
+
+Every position has its own shown plate. In a position this plate is up and all others are down. In
+the middle of a move the two plates of its ends are up. No other setting of the shown plates is
+legal (`Code`). The reading names the first plate of the list that is up (`first`).
+
+A push goes one way, so it only raises or only lowers shown plates (`push_order`). One of its two
+settings therefore lies below the other, and at most two plates are up in the larger one. Both
+readings name one of these two plates, so they are equal or joined by one move (`push_joined`). No
+push moves two shown plates (`one_plate`).
+
+The main theorem is `no_skips`. A finite puzzle has such a box exactly when its moves can be
+undone. Plays with exactly `k` changes of the reading match routes of exactly `k` moves, both by
+single slides and by pushes of any number of parts.
+
+The rules for the hidden parts come from `every_puzzle` of `CompactMachine.lean` and the box from
+`rules_box` of `PlatesOnRods.lean`. Giving one raised bit to each vertex and two to each edge is a
+known way to place a graph with divided edges in a cube (Beaudou, Gravier and Meslem, 2008).
+
+Not covered: parts that go different ways at the same moment. The file does not count hidden
+slides and does not bound the number of hidden parts.
+-/

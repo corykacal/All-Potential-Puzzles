@@ -1,0 +1,1 @@
+Directions,joined_iff pushes_exact slides_exact visible_exact three_off,"If all parts slide along one line, hidden ones included, then two arrangements are joined exactly when no part has to pass another, the shortest play moves every part straight to its place, and ""at least one of three"" cannot be built; the two-direction box is unfinished",,M limit

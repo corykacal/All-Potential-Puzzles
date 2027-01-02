@@ -1,0 +1,152 @@
+/-! ## How many falls a play can have -/
+
+/-- A push moves a part up only together with a hand part. -/
+theorem lift_needs_hand {b c : P → Place} (h : Push B b c) {p : P} (up : (b p).z < (c p).z) :
+    ∃ q, ¬ B.falls q ∧ (c q).z = (b q).z + 1 := by
+  obtain ⟨-, -, ⟨dx, dy, dz, one, each⟩, q, hand, moved⟩ := h
+  refine ⟨q, hand, ?_⟩
+  rcases each q with e | e
+  · exact absurd e moved
+  · rcases each p with e' | e'
+    · have := pz e'; omega
+    · have h1 := pz e; have h2 := pz e'; simp only at h1 h2; omega
+
+theorem push_one_up {b c : P → Place} (h : Push B b c) (p : P) : (c p).z ≤ (b p).z + 1 := by
+  obtain ⟨-, -, ⟨dx, dy, dz, one, each⟩, -⟩ := h
+  rcases each p with e | e
+  · have := pz e; omega
+  · have := pz e; simp only at this; omega
+
+theorem drop_low {b c : P → Place} (h : Drop B b c) (p : P) :
+    (c p).z ≤ (b p).z ∧ (b p).z ≤ (c p).z + 1 := by
+  rcases h.2.2.1 p with e | ⟨-, e⟩
+  · have := pz e; omega
+  · have := pz e; simp only at this; omega
+
+theorem down_zero (L : List P) {b c : P → Place} (h : ∀ p, (b p).z ≤ (c p).z) :
+    down L b c = 0 := by
+  induction L with
+  | nil => rfl
+  | cons p L ih =>
+    have e := way_down (b p).z (c p).z
+    have := h p
+    simp only [down]
+    split at e <;> omega
+
+theorem down_le (L : List P) {b c : P → Place} (h : ∀ p, (b p).z ≤ (c p).z + 1) :
+    down L b c ≤ L.length := by
+  induction L with
+  | nil => exact Nat.le_refl _
+  | cons p L ih =>
+    have e := way_down (b p).z (c p).z
+    have := h p
+    simp only [down, List.length_cons]
+    split at e <;> omega
+
+theorem down_pos {L : List P} {b c : P → Place} {p : P} (mem : p ∈ L) (h : (c p).z < (b p).z) :
+    1 ≤ down L b c := by
+  induction L with
+  | nil => exact absurd mem (List.not_mem_nil _)
+  | cons q L ih =>
+    simp only [down]
+    rcases List.mem_cons.1 mem with e | m
+    · subst e
+      have e := way_down (b p).z (c p).z
+      split at e <;> omega
+    · have := ih m; omega
+
+/-- Every fall costs the falling parts at least one cube of height. -/
+theorem drop_pays {L : List P} (all : ∀ p, B.falls p → p ∈ L) {b c : P → Place}
+    (h : Drop B b c) : 1 ≤ down L b c := by
+  obtain ⟨p, moved⟩ := h.2.2.2
+  rcases h.2.2.1 p with e | ⟨f, e⟩
+  · exact absurd e moved
+  · refine down_pos (all p f) ?_
+    have := pz e; simp only at this; omega
+
+/-- Without a push in which a hand part moves up, no part moves up. In general every such push
+lifts each part by at most one cube. -/
+theorem rise_at_most {L : List P} {a b : P → Place} {n u f r : Nat} (h : Play B L a n u f r b) :
+    r ≤ u * L.length := by
+  induction h with
+  | start => exact Nat.zero_le _
+  | @fall _ u _ _ b c _ d ih =>
+    have := down_zero L (fun p => (drop_low d p).1); omega
+  | @lift _ u _ _ b c _ p _ ih =>
+    have := down_le L (push_one_up p)
+    rw [Nat.succ_mul]; omega
+  | @push _ u _ _ b c _ p low ih =>
+    have : down L c b = 0 := down_zero L fun p' => by
+      by_cases up : (b p').z < (c p').z
+      · obtain ⟨q, hand, e⟩ := lift_needs_hand p up
+        have := low q hand; omega
+      · omega
+    omega
+
+theorem falls_pay {L : List P} (all : ∀ p, B.falls p → p ∈ L) {a b : P → Place}
+    {n u f r : Nat} (h : Play B L a n u f r b) : n ≤ f := by
+  induction h with
+  | start => exact Nat.le_refl _
+  | fall _ d ih => have := drop_pays all d; omega
+  | lift _ _ _ ih => omega
+  | push _ _ _ ih => omega
+
+/-- **The number of falls.** Let `L` list the falling parts, and let `H` be the height they can
+lose together. Then a play has at most `H` falls, plus one for each falling part and each push in
+which a hand part moves up. If the hand never lifts, it has at most `H` falls. -/
+theorem falls_at_most {L : List P} (all : ∀ p, B.falls p → p ∈ L) {a b : P → Place}
+    {H : Int} (room : height L a - height L b ≤ H) {n u f r : Nat} (h : Play B L a n u f r b) :
+    (n : Int) ≤ H + (u * L.length : Nat) := by
+  have := height_law h
+  have := rise_at_most h
+  have := falls_pay all h
+  omega
+
+/-- **A play that returns to its start.** The parts went down as many cubes as they went up. The
+falls are at most the lifting pushes times the falling parts. So a play with a fall returns only
+if some hand part moves up. -/
+theorem return_law {L : List P} (all : ∀ p, B.falls p → p ∈ L) {a : P → Place}
+    {n u f r : Nat} (h : Play B L a n u f r a) :
+    f = r ∧ n ≤ u * L.length ∧ (0 < n → 0 < u) := by
+  have h1 := height_law h
+  have h2 := rise_at_most h
+  have h3 := falls_pay all h
+  refine ⟨by omega, by omega, fun pos => ?_⟩
+  rcases Nat.eq_zero_or_pos u with e | e
+  · subst e; rw [Nat.zero_mul] at h2; omega
+  · exact e
+
+theorem fall_head {a b c : P → Place} (d : Drop B a b) (h : Fall B b c) : Fall B a c := by
+  induction h with
+  | stop => exact .drop .stop d
+  | drop _ d' ih => exact .drop ih d'
+
+/-- If the falling parts are finitely many and have a floor, then they always come to rest. -/
+theorem comes_to_rest {L : List P} (all : ∀ p, B.falls p → p ∈ L) {m : Int}
+    (floor : ∀ b, Ok B b → m ≤ height L b) {a : P → Place} (ok : Ok B a) :
+    ∃ c, Fall B a c ∧ Rest B c := by
+  have key : ∀ k : Nat, ∀ a, Ok B a → height L a ≤ m + k → ∃ c, Fall B a c ∧ Rest B c := by
+    intro k
+    induction k with
+    | zero =>
+      intro a ok le
+      refine ⟨a, .stop, ok, fun b d => ?_⟩
+      have h1 := height_step L a b
+      have h2 := down_zero L (fun p => (drop_low d p).1)
+      have h3 := drop_pays all d
+      have h4 := floor b d.2.1
+      omega
+    | succ k ih =>
+      intro a ok le
+      by_cases r : ∃ b, Drop B a b
+      · obtain ⟨b, d⟩ := r
+        have h1 := height_step L a b
+        have h2 := down_zero L (fun p => (drop_low d p).1)
+        have h3 := drop_pays all d
+        obtain ⟨c, f, rest⟩ := ih b d.2.1 (by omega)
+        exact ⟨c, fall_head d f, rest⟩
+      · exact ⟨a, .stop, ok, fun b d => r ⟨b, d⟩⟩
+  have := floor a ok
+  exact key (height L a - m).toNat a ok (by
+    have := Int.toNat_of_nonneg (show 0 ≤ height L a - m by omega); omega)
+

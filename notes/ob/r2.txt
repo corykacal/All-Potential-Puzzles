@@ -1,0 +1,1 @@
+OneBodyPieces,piece_free cut_or_hole sweep,"Unfinished. Convex pieces of the free positions of one loose part, five of them around each window. A value for each point, read along the way up to the floor of its page and home, changes by the step label along every step inside a piece. Missing: the values on two pages differ by loops around rooms",OneBodyLoops,A

@@ -1,0 +1,151 @@
+/-! ## One direction has no memory -/
+
+/-- A vertical step. A group of parts moves up by one cube or down by one cube. -/
+def Step (B : Box P) (a b : P → Place) : Prop :=
+  Ok B a ∧ Ok B b ∧ ∃ d : Int, (d = 1 ∨ d = -1) ∧
+    ∀ p, b p = a p ∨ b p = ⟨(a p).x, (a p).y, (a p).z + d⟩
+
+/-- Any number of vertical steps. -/
+inductive Line (B : Box P) (a : P → Place) : (P → Place) → Prop
+  | start : Line B a a
+  | step {b c} : Line B a b → Step B b c → Line B a c
+
+theorem step_back {a b : P → Place} (h : Step B a b) : Step B b a := by
+  obtain ⟨ok, ok', d, one, each⟩ := h
+  refine ⟨ok', ok, -d, by omega, fun p => ?_⟩
+  rcases each p with e | e
+  · exact .inl e.symm
+  · refine .inr (place_eq ?_ ?_ ?_)
+    · have := px e; simp only at this ⊢; omega
+    · have := py e; simp only at this ⊢; omega
+    · have := pz e; simp only at this ⊢; omega
+
+theorem line_trans {a b c : P → Place} (h : Line B a b) (h' : Line B b c) : Line B a c := by
+  induction h' with
+  | start => exact h
+  | step _ s ih => exact .step ih s
+
+theorem line_back {a b : P → Place} (h : Line B a b) : Line B b a := by
+  induction h with
+  | start => exact .start
+  | step _ s ih => exact line_trans (.step .start (step_back s)) ih
+
+theorem line_ok {a b : P → Place} (h : Line B a b) (ok : Ok B a) : Ok B b := by
+  cases h with
+  | start => exact ok
+  | step _ s => exact s.2.1
+
+theorem line_side {a b : P → Place} (h : Line B a b) (p : P) :
+    (b p).x = (a p).x ∧ (b p).y = (a p).y := by
+  induction h with
+  | start => exact ⟨rfl, rfl⟩
+  | step _ s ih =>
+    obtain ⟨-, -, d, -, each⟩ := s
+    rcases each p with e | e
+    · rw [e]; exact ih
+    · rw [e]; exact ih
+
+theorem drop_step {a b : P → Place} (h : Drop B a b) : Step B a b := by
+  refine ⟨h.1, h.2.1, -1, .inr rfl, fun p => ?_⟩
+  rcases h.2.2.1 p with e | ⟨-, e⟩
+  · exact .inl e
+  · exact .inr e
+
+theorem fall_line {a b : P → Place} (h : Fall B a b) : Line B a b := by
+  induction h with
+  | stop => exact .start
+  | drop _ d ih => exact .step ih (drop_step d)
+
+/-- A number that changes by at most one in each step takes every value on the way. -/
+theorem between {g : (P → Place) → Int}
+    (slow : ∀ b c, Step B b c → g c ≤ g b + 1 ∧ g b ≤ g c + 1) {a c : P → Place}
+    (h : Line B a c) : ∀ v, (g a ≤ v ∧ v ≤ g c ∨ g c ≤ v ∧ v ≤ g a) →
+      ∃ b, Line B a b ∧ g b = v := by
+  induction h with
+  | start => exact fun v h => ⟨a, .start, by omega⟩
+  | @step b c l s ih =>
+    intro v h
+    by_cases e : g c = v
+    · exact ⟨c, .step l s, e⟩
+    · have := slow b c s
+      exact ih v (by omega)
+
+theorem slow_height (p : P) : ∀ b c, Step B b c →
+    (c p).z ≤ (b p).z + 1 ∧ (b p).z ≤ (c p).z + 1 := by
+  intro b c ⟨_, _, d, one, each⟩
+  rcases each p with e | e
+  · have := pz e; omega
+  · have := pz e; simp only at this; omega
+
+theorem slow_gap (p q : P) : ∀ b c, Step B b c →
+    (c p).z - (c q).z ≤ (b p).z - (b q).z + 1 ∧ (b p).z - (b q).z ≤ (c p).z - (c q).z + 1 := by
+  intro b c ⟨_, _, d, one, each⟩
+  rcases each p with e | e <;> rcases each q with e' | e' <;>
+    (have h1 := pz e; have h2 := pz e'; simp only at h1 h2; omega)
+
+/-- Whether two solids overlap depends only on the place of one relative to the other. -/
+theorem apart_move {C D : Cells} {p q p' q' : Place} (h : Apart C p D q)
+    (hx : p'.x - q'.x = p.x - q.x) (hy : p'.y - q'.y = p.y - q.y) (hz : p'.z - q'.z = p.z - q.z) :
+    Apart C p' D q' := by
+  intro x y z hc hd
+  refine h (x - p'.x + p.x) (y - p'.y + p.y) (z - p'.z + p.z) ?_ ?_
+  · rw [show x - p'.x + p.x - p.x = x - p'.x by omega, show y - p'.y + p.y - p.y = y - p'.y by omega,
+      show z - p'.z + p.z - p.z = z - p'.z by omega]
+    exact hc
+  · rw [show x - p'.x + p.x - q.x = x - q'.x by omega, show y - p'.y + p.y - q.y = y - q'.y by omega,
+      show z - p'.z + p.z - q.z = z - q'.z by omega]
+    exact hd
+
+theorem apart_symm {C D : Cells} {p q : Place} (h : Apart C p D q) : Apart D q C p :=
+  fun x y z hd hc => h x y z hc hd
+
+open Classical in
+/-- The arrangement `a` with the parts in `G` lowered by one cube. -/
+noncomputable def lowered (G : P → Prop) (a : P → Place) : P → Place := fun p =>
+  if G p then ⟨(a p).x, (a p).y, (a p).z - 1⟩ else a p
+
+/-- **The lowest place.** Let `a` be at rest and let `c` be reached from `a` by vertical steps. If
+no hand part is more than `k` cubes higher in `a` than in `c`, then no part is. -/
+theorem rest_low {a c : P → Place} (rest : Rest B a) (l : Line B a c) {k : Int} (k0 : 0 ≤ k)
+    (hand : ∀ q, ¬ B.falls q → (a q).z ≤ (c q).z + k) (p : P) : (a p).z ≤ (c p).z + k := by
+  by_cases hp : (a p).z ≤ (c p).z + k
+  · exact hp
+  exfalso
+  let G : P → Prop := fun p => (c p).z + k < (a p).z
+  have inn : ∀ p, G p → lowered G a p = ⟨(a p).x, (a p).y, (a p).z - 1⟩ := fun p h => if_pos h
+  have out : ∀ p, ¬ G p → lowered G a p = a p := fun p h => if_neg h
+  have mix : ∀ p q, p ≠ q → G p → ¬ G q →
+      Apart (B.shape p) (lowered G a p) (B.shape q) (lowered G a q) := by
+    intro p q ne gp gq
+    obtain ⟨b, lb, e⟩ := between (slow_gap p q) l ((a p).z - (a q).z - 1) (by omega)
+    have sp := line_side lb p
+    have sq := line_side lb q
+    have ap := (line_ok lb rest.1).2 p q ne
+    rw [inn p gp, out q gq]
+    exact apart_move ap (by simp only; omega) (by simp only; omega) (by simp only; omega)
+  refine rest.2 (lowered G a) ⟨rest.1, ⟨fun p => ?_, fun p q ne => ?_⟩, fun p => ?_, p, ?_⟩
+  · by_cases gp : G p
+    · obtain ⟨b, lb, e⟩ := between (slow_height p) l ((a p).z - 1) (by omega)
+      have sp := line_side lb p
+      have := (line_ok lb rest.1).1 p
+      rw [inn p gp, ← show b p = ⟨(a p).x, (a p).y, (a p).z - 1⟩ from place_eq sp.1 sp.2 e]
+      exact this
+    · rw [out p gp]; exact rest.1.1 p
+  · by_cases gp : G p
+    · by_cases gq : G q
+      · rw [inn p gp, inn q gq]
+        exact apart_move (rest.1.2 p q ne) (by simp only) (by simp only) (by simp only; omega)
+      · exact mix p q ne gp gq
+    · by_cases gq : G q
+      · exact apart_symm (mix q p (Ne.symm ne) gq gp)
+      · rw [out p gp, out q gq]; exact rest.1.2 p q ne
+  · by_cases gp : G p
+    · refine .inr ⟨?_, inn p gp⟩
+      by_cases f : B.falls p
+      · exact f
+      · have := hand p f; omega
+    · exact .inl (out p gp)
+  · have gp : G p := by show (c p).z + k < (a p).z; omega
+    rw [inn p gp]
+    intro e; have := pz e; simp only at this; omega
+

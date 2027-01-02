@@ -1,0 +1,4 @@
+For five bars every place of every bar would have to forbid something, which shortens the search. |
+=====
+For five bars every place of every bar would have to forbid something, which shortens the search. |
+| [The smallest box with a long solution](../proofs/LongPuzzles.lean) | Unfinished. As plates with two places, hidden latches and hidden flags, n rings take 8n - 14 plates and rods, and a rod reads at most three plates. `lab/long_puzzles.py` checks for up to seven rings that the shortest solution changes the rings 2^n - 1 times and that every smaller length occurs. | (M bound) Prove these lengths in Lean for every n. Then look for a box that needs fewer than eight parts for each doubling. |

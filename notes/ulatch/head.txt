@@ -1,0 +1,35 @@
+import UniversalBox
+
+/-!
+# One closed box with one falling part for all small puzzles
+
+WORK IN PROGRESS. UniversalBox.lean has one closed box of loose solid blocks for all puzzles of one
+size. Only one loose key is exchanged from puzzle to puzzle. All its moves can be undone. This file
+adds a side pocket with two small parts to the box. One of them, the pawl, falls whenever it can.
+The other one, the lifter, lifts the pawl. Then the box is to play every finite puzzle with at most
+N positions, also puzzles with moves that cannot be undone.
+
+Proved so far, for every box of solid parts with a place for the pocket (`Port`):
+
+* `chamber`. While the box stands, play with the falling pawl is play without the small parts under
+  one law: the latch goes out only while the button is in. With the box on its head there is no law.
+  The plays have the same number of visible moves, for every way to read the other parts.
+* `legal_put`. The small parts hinder the two plates at the pocket in exactly two ways. The pawl can
+  be down only while the latch is in and the lifter is down. The lifter can be up only while the
+  button is in.
+* `stowed_slide`. No push takes a small part out of the pocket.
+
+Not proved yet:
+
+* This one law and moves that can be undone play every finite puzzle with at most N positions, with
+  exact lengths.
+* The box of UniversalBox.lean has a place for the pocket, and the whole box can be put together.
+
+Both open steps were tested by a program: the first one on all puzzles with one or two positions and
+on 120 random puzzles with four positions, the second one on the real blocks for two plates.
+-/
+
+namespace UniversalLatchBox
+
+open UniversalBox
+

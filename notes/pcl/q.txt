@@ -1,0 +1,3 @@
+With longer pushes one loose bar that stays level and a fixed card play every list of single moves (`punched_card`, written and not in Lean).
+=====
+With longer pushes one loose bar that stays level and a fixed card play every list of single moves (`punched_card`; the plays are proved in `proofs/PunchedCard.lean`, that the tray can be put together is unfinished there).

@@ -1,0 +1,188 @@
+/-! ### One push of the hand -/
+
+theorem spot_height {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (s : Spot N T h p) :
+    0 ≤ p.z ∧ p.z ≤ 2 := by
+  obtain ⟨_, c, _⟩ := s
+  rcases c with c | c | c
+  · have := c.1; omega
+  · have := c.1; omega
+  · have := c.1; omega
+
+/-- A ball near the lanes that touches nothing is in a lane, a bay, a hole or above a post. -/
+theorem spot_of_ok {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (h0 : 0 ≤ h) (h2 : h ≤ 2)
+    (ok : Ok N T (stand p h)) (bx : -1 ≤ p.x ∧ p.x ≤ 3 * N - 1) (bv : -1 ≤ p.y ∧ p.y ≤ 2 * N - 1)
+    (bz : -1 ≤ p.z ∧ p.z ≤ 3) : Spot N T h p := by
+  have own : Ball (p.x - p.x) (p.y - p.y) (p.z - p.z) := ⟨by omega, by omega, by omega⟩
+  have fit : Hollow N p.x p.y p.z := by
+    have t : room N (0 + p.x) (0 + p.y) (0 + p.z) := ok.1 .ball 0 0 0 ⟨rfl, rfl, rfl⟩
+    rw [Int.zero_add, Int.zero_add, Int.zero_add] at t
+    exact hollow_of_room t (by omega) (by omega) (by omega)
+  have nl : ¬ Lift N (p.x - 0) (p.y - 0) (p.z - h) :=
+    ok.2 .ball .lift (by decide) p.x p.y p.z own
+  have nc : ¬ Card N T (p.x - 0) (p.y - 0) (p.z - 0) :=
+    ok.2 .ball .card (by decide) p.x p.y p.z own
+  rw [Int.sub_zero, Int.sub_zero] at nl
+  rw [Int.sub_zero, Int.sub_zero, Int.sub_zero] at nc
+  have post : 0 ≤ p.x ∧ p.x ≤ 3 * N - 3 → 2 * p.x = 3 * p.y → p.z < h → False := fun b e l =>
+    nl (.inr (.inl ⟨by omega, by omega, b.1, b.2, e⟩))
+  rcases fit with f | f | f | f | f | f
+  · exact ⟨⟨by omega, by omega, by omega, by omega⟩, .inl ⟨f.1, f.2.2.2.2.2⟩, fun _ => by omega⟩
+  · have o : Hole N T p.x p.y :=
+      Classical.byContradiction fun n => nc ⟨⟨f.1, by omega, by omega, by omega, by omega⟩, n⟩
+    obtain ⟨b1, b2, b3, b4, o⟩ := o
+    exact ⟨⟨b1, b2, b3, b4⟩, .inr (.inl ⟨f.1, o⟩), fun e =>
+      Classical.byContradiction fun n => post (by omega) e (by omega)⟩
+  · exact ⟨⟨by omega, by omega, by omega, by omega⟩, .inr (.inr ⟨f.1, by omega⟩), fun e =>
+      Classical.byContradiction fun n => post (by omega) e (by omega)⟩
+  · exact (post (by omega) (by omega) (by omega)).elim
+  · omega
+  · omega
+
+/-- One push in numbers: the ball, the lift or both go one cell along one axis, the lift only up or
+down. -/
+def Step (p : Place) (h : Int) (p' : Place) (h' : Int) : Prop :=
+  ∃ dx dy dz : Int, dx.natAbs + dy.natAbs + dz.natAbs = 1 ∧
+    (p' = p ∨ p' = ⟨p.x + dx, p.y + dy, p.z + dz⟩) ∧
+    (h' = h ∨ (dx = 0 ∧ dy = 0 ∧ h' = h + dz))
+
+theorem slide_of_step {p p' : Place} {h h' : Int} (s : Step p h p' h') :
+    Slide (stand p h) (stand p' h') := by
+  obtain ⟨dx, dy, dz, one, b, l⟩ := s
+  refine ⟨dx, dy, dz, one, fun q => ?_⟩
+  cases q
+  · exact b
+  · rcases l with rfl | ⟨rfl, rfl, rfl⟩
+    · exact .inl rfl
+    · exact .inr rfl
+  · exact .inl rfl
+
+/-- Whatever group of parts the hand pushes, the ball stays in the lanes, the lift in its room and the
+card in its slot. -/
+theorem slide_cases {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (h0 : 0 ≤ h) (h2 : h ≤ 2)
+    (s : Spot N T h p) {b : Part → Place} (ok : Ok N T b) (sl : Slide (stand p h) b) :
+    ∃ p' h', b = stand p' h' ∧ 0 ≤ h' ∧ h' ≤ 2 ∧ Spot N T h' p' ∧ Step p h p' h' := by
+  obtain ⟨dx, dy, dz, one, m⟩ := sl
+  have sz := spot_height s
+  have hN : 1 ≤ N := by have := s.1; omega
+  have card : b .card = ⟨0, 0, 0⟩ := by
+    rcases m .card with e | e
+    · exact e
+    · have e : b .card = ⟨0 + dx, 0 + dy, 0 + dz⟩ := e
+      rw [Int.zero_add, Int.zero_add, Int.zero_add] at e
+      have f := ok.1 .card
+      rw [e] at f
+      exact (card_still hN one f).elim
+  have lift : ∃ h', b .lift = ⟨0, 0, h'⟩ ∧ 0 ≤ h' ∧ h' ≤ 2 ∧
+      (h' = h ∨ (dx = 0 ∧ dy = 0 ∧ h' = h + dz)) := by
+    rcases m .lift with e | e
+    · exact ⟨h, e, h0, h2, .inl rfl⟩
+    · have e : b .lift = ⟨0 + dx, 0 + dy, h + dz⟩ := e
+      rw [Int.zero_add, Int.zero_add] at e
+      have f := ok.1 .lift
+      rw [e] at f
+      obtain ⟨rfl, rfl, l0, l2⟩ := lift_still hN h0 h2 one f
+      exact ⟨h + dz, e, l0, l2, .inr ⟨rfl, rfl, rfl⟩⟩
+  obtain ⟨h', el, l0, l2, l⟩ := lift
+  have eb : b = stand (b .ball) h' := by
+    funext q
+    cases q
+    · rfl
+    · exact el
+    · exact card
+  have mb : b .ball = p ∨ b .ball = ⟨p.x + dx, p.y + dy, p.z + dz⟩ := m .ball
+  have near : (-1 ≤ (b .ball).x ∧ (b .ball).x ≤ 3 * N - 1) ∧
+      (-1 ≤ (b .ball).y ∧ (b .ball).y ≤ 2 * N - 1) ∧ -1 ≤ (b .ball).z ∧ (b .ball).z ≤ 3 := by
+    have := s.1
+    rcases mb with e | e
+    · rw [e]; omega
+    · rw [e]
+      show (-1 ≤ p.x + dx ∧ p.x + dx ≤ 3 * N - 1) ∧ (-1 ≤ p.y + dy ∧ p.y + dy ≤ 2 * N - 1) ∧
+        -1 ≤ p.z + dz ∧ p.z + dz ≤ 3
+      omega
+  rw [eb] at ok
+  exact ⟨b .ball, h', eb, l0, l2, spot_of_ok l0 l2 ok near.1 near.2.1 near.2.2,
+    dx, dy, dz, one, mb, l⟩
+
+/-- The ball never leaves, with or without weight: after any number of pushes of any groups of parts it
+is in a lane, a bay, a hole or above a post, the lift is in its room and the card is in its slot. -/
+theorem ball_stays {N : Int} {T : Int → Int → Prop} {a b : Part → Place} {k : Nat}
+    (r : Run (fun a b => Ok N T b ∧ Slide a b) (fun a b => Ok N T b ∧ Slide a b) a k b)
+    (ha : ∃ p h, a = stand p h ∧ 0 ≤ h ∧ h ≤ 2 ∧ Spot N T h p) :
+    ∃ p h, b = stand p h ∧ 0 ≤ h ∧ h ≤ 2 ∧ Spot N T h p := by
+  induction r with
+  | start => exact ha
+  | quiet _ s ih =>
+    obtain ⟨p, h, rfl, h0, h2, sp⟩ := ih
+    obtain ⟨p', h', e, a, b, c, _⟩ := slide_cases h0 h2 sp s.1 s.2
+    exact ⟨p', h', e, a, b, c⟩
+  | loud _ s ih =>
+    obtain ⟨p, h, rfl, h0, h2, sp⟩ := ih
+    obtain ⟨p', h', e, a, b, c, _⟩ := slide_cases h0 h2 sp s.1 s.2
+    exact ⟨p', h', e, a, b, c⟩
+
+/-! ### One turn: a push and a fall -/
+
+theorem lower_stand (p : Place) (h : Int) : lower (stand p h) = stand ⟨p.x, p.y, p.z - 1⟩ h := by
+  funext q
+  cases q <;> rfl
+
+theorem ok_below {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (h0 : 0 ≤ h) (h2 : h ≤ 2)
+    (s : Spot N T h p) (ok : Ok N T (lower (stand p h))) : Spot N T h ⟨p.x, p.y, p.z - 1⟩ := by
+  rw [lower_stand] at ok
+  have := spot_height s
+  have := s.1
+  exact spot_of_ok h0 h2 ok (by show -1 ≤ p.x ∧ p.x ≤ 3 * N - 1; omega)
+    (by show -1 ≤ p.y ∧ p.y ≤ 2 * N - 1; omega) (by show -1 ≤ p.z - 1 ∧ p.z - 1 ≤ 3; omega)
+
+/-- The ball lies still when the cell below it is not free. -/
+theorem rest_iff {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (h0 : 0 ≤ h) (h2 : h ≤ 2)
+    (s : Spot N T h p) : Rest N T (stand p h) ↔ ¬ Spot N T h ⟨p.x, p.y, p.z - 1⟩ := by
+  constructor
+  · intro r t
+    refine r.2 ?_
+    rw [lower_stand]
+    exact legal_of_spot h0 h2 t
+  · exact fun n => ⟨legal_of_spot h0 h2 s, fun ok => n (ok_below h0 h2 s ok)⟩
+
+/-- A falling ball passes free cells only. -/
+theorem fall_spots {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (h0 : 0 ≤ h) (h2 : h ≤ 2)
+    (s : Spot N T h p) {c : Part → Place} (f : Fall N T (stand p h) c) :
+    ∃ z, c = stand ⟨p.x, p.y, z⟩ h ∧ z ≤ p.z ∧
+      ∀ m, z ≤ m → m ≤ p.z → Spot N T h ⟨p.x, p.y, m⟩ := by
+  induction f with
+  | stay =>
+    refine ⟨p.z, rfl, Int.le_refl _, fun m a b => ?_⟩
+    have e : m = p.z := by omega
+    subst e
+    exact s
+  | drop _ ok ih =>
+    obtain ⟨z, rfl, l, all⟩ := ih
+    have low := ok_below h0 h2 (all z (Int.le_refl _) l) ok
+    refine ⟨z - 1, lower_stand _ _, by omega, fun m a b => ?_⟩
+    by_cases c : z ≤ m
+    · exact all m c b
+    · have e : m = z - 1 := by omega
+      subst e
+      exact low
+
+/-- All turns from an arrangement in numbers. -/
+theorem turn_data {N : Int} {T : Int → Int → Prop} {h : Int} {p : Place} (h0 : 0 ≤ h) (h2 : h ≤ 2)
+    (s : Spot N T h p) {c : Part → Place} (t : Turn N T (stand p h) c) :
+    ∃ p' h' z, c = stand ⟨p'.x, p'.y, z⟩ h' ∧ 0 ≤ h' ∧ h' ≤ 2 ∧ Step p h p' h' ∧
+      (p'.z ≠ p.z → h' ≠ h) ∧ z ≤ p'.z ∧
+      (∀ m, z ≤ m → m ≤ p'.z → Spot N T h' ⟨p'.x, p'.y, m⟩) ∧
+      ¬ Spot N T h' ⟨p'.x, p'.y, z - 1⟩ := by
+  obtain ⟨b, ⟨_, okb, sl, w⟩, f, r⟩ := t
+  obtain ⟨p', h', rfl, a, b, s', st⟩ := slide_cases h0 h2 s okb sl
+  obtain ⟨z, rfl, l, all⟩ := fall_spots a b s' f
+  refine ⟨p', h', z, rfl, a, b, st, fun n e => w n ?_, l, all, ?_⟩
+  · subst e; rfl
+  · exact (rest_iff a b (all z (Int.le_refl _) l)).1 r
+
+/-- A push after which the ball does not fall is a turn. -/
+theorem turn_still {N : Int} {T : Int → Int → Prop} {h h' : Int} {p p' : Place} (h0 : 0 ≤ h)
+    (h2 : h ≤ 2) (s : Spot N T h p) (h0' : 0 ≤ h') (h2' : h' ≤ 2) (s' : Spot N T h' p')
+    (st : Step p h p' h') (w : p'.z ≠ p.z → h' ≠ h) (r : ¬ Spot N T h' ⟨p'.x, p'.y, p'.z - 1⟩) :
+    Turn N T (stand p h) (stand p' h') :=
+  ⟨_, ⟨legal_of_spot h0 h2 s, legal_of_spot h0' h2' s', slide_of_step st,
+    fun n e => w n (congrArg Place.z e)⟩, .stay, (rest_iff h0' h2' s').2 r⟩

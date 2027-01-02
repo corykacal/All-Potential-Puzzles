@@ -1,0 +1,142 @@
+theorem fall_hand {a b : P → Place} (h : Fall B a b) {q : P} (hand : ¬ B.falls q) :
+    b q = a q := by
+  induction h with
+  | stop => rfl
+  | drop _ d ih =>
+    rcases d.2.2.1 q with e | ⟨f, -⟩
+    · exact e.trans ih
+    · exact absurd f hand
+
+theorem fall_low {a b : P → Place} (h : Fall B a b) (p : P) : (b p).z ≤ (a p).z := by
+  induction h with
+  | stop => exact Int.le_refl _
+  | drop _ d ih => have := (drop_low d p).1; omega
+
+theorem fall_strict {a b : P → Place} (h : Fall B a b) :
+    b = a ∨ ∃ p, B.falls p ∧ (b p).z < (a p).z := by
+  cases h with
+  | stop => exact .inl rfl
+  | drop l d =>
+    obtain ⟨p, moved⟩ := d.2.2.2
+    rcases d.2.2.1 p with e | ⟨f, e⟩
+    · exact absurd e moved
+    · have h1 := pz e; have h2 := fall_low l p
+      exact .inr ⟨p, f, by simp only at h1; omega⟩
+
+/-- Two arrangements at rest that are joined by vertical steps are equal when their hand parts
+have the same heights. -/
+theorem same_hand {a c : P → Place} (ra : Rest B a) (rc : Rest B c) (l : Line B a c)
+    (hand : ∀ q, ¬ B.falls q → (c q).z = (a q).z) : c = a := by
+  funext p
+  have h1 := rest_low ra l (Int.le_refl 0) (fun q h => by have := hand q h; omega) p
+  have h2 := rest_low rc (line_back l) (Int.le_refl 0) (fun q h => by have := hand q h; omega) p
+  have h3 := line_side l p
+  exact place_eq h3.1 h3.2 (by omega)
+
+/-- **One way to fall.** The parts come to rest in the same arrangement in whatever order they
+fall. -/
+theorem one_end {b c c' : P → Place} (f : Fall B b c) (f' : Fall B b c') (r : Rest B c)
+    (r' : Rest B c') : c' = c :=
+  same_hand r r' (line_trans (line_back (fall_line f)) (fall_line f')) fun q h => by
+    rw [fall_hand f h, fall_hand f' h]
+
+theorem push_back {a b : P → Place} (h : Push B a b) : Push B b a := by
+  obtain ⟨ok, ok', ⟨dx, dy, dz, one, each⟩, q, hand, moved⟩ := h
+  refine ⟨ok', ok, ⟨-dx, -dy, -dz, by omega, fun p => ?_⟩, q, hand, Ne.symm moved⟩
+  rcases each p with e | e
+  · exact .inl e.symm
+  · refine .inr (place_eq ?_ ?_ ?_)
+    · have := px e; simp only at this ⊢; omega
+    · have := py e; simp only at this ⊢; omega
+    · have := pz e; simp only at this ⊢; omega
+
+/-- No part moves sideways. -/
+def Upright (a b : P → Place) : Prop := ∀ p, (b p).x = (a p).x ∧ (b p).y = (a p).y
+
+/-- No part changes its height. -/
+def Level (a b : P → Place) : Prop := ∀ p, (b p).z = (a p).z
+
+theorem push_kind {a b : P → Place} (h : Push B a b) : Upright a b ∨ Level a b := by
+  obtain ⟨-, -, ⟨dx, dy, dz, one, each⟩, -⟩ := h
+  by_cases z : dz = 0
+  · refine .inr fun p => ?_
+    rcases each p with e | e
+    · rw [e]
+    · have := pz e; simp only at this; omega
+  · refine .inl fun p => ?_
+    rcases each p with e | e
+    · rw [e]; exact ⟨rfl, rfl⟩
+    · have h1 := px e; have h2 := py e; simp only at h1 h2; omega
+
+theorem upright_step {a b : P → Place} (h : Push B a b) (v : Upright a b) : Step B a b := by
+  obtain ⟨ok, ok', ⟨dx, dy, dz, one, each⟩, q, -, moved⟩ := h
+  have v' := v q
+  have e : b q = ⟨(a q).x + dx, (a q).y + dy, (a q).z + dz⟩ := (each q).resolve_left moved
+  have h1 := px e; have h2 := py e; simp only at h1 h2
+  refine ⟨ok, ok', dz, by omega, fun p => (each p).imp id fun e => ?_⟩
+  rw [e]
+  exact place_eq (by simp only; omega) (by simp only; omega) rfl
+
+/-- **One direction has no memory.** A push along the vertical line, with the fall after it, can be
+undone by one push. -/
+theorem one_direction {a b c : P → Place} (rest : Rest B a) (h : Push B a b) (v : Upright a b)
+    (f : Fall B b c) (r : Rest B c) : Turn B c a := by
+  have l : Line B a c := line_trans (.step .start (upright_step h v)) (fall_line f)
+  obtain ⟨-, -, d, one, each⟩ := upright_step h v
+  have hand : ∀ q, ¬ B.falls q → (c q).z = (a q).z ∨ (c q).z = (a q).z + d := fun q n => by
+    rw [fall_hand f n]
+    rcases each q with e | e
+    · exact .inl (pz e)
+    · exact .inr (pz e)
+  have all : ∀ p, (c p).z = (a p).z ∨ (c p).z = (a p).z + d := by
+    intro p
+    rcases one with e | e
+    · have h1 := rest_low rest l (Int.le_refl 0) (fun q n => by have := hand q n; omega) p
+      have h2 := rest_low r (line_back l) (k := 1) (by omega)
+        (fun q n => by have := hand q n; omega) p
+      omega
+    · have h1 := rest_low rest l (k := 1) (by omega) (fun q n => by have := hand q n; omega) p
+      have h2 := rest_low r (line_back l) (Int.le_refl 0)
+        (fun q n => by have := hand q n; omega) p
+      omega
+  obtain ⟨-, -, -, q, n, moved⟩ := h
+  refine ⟨a, ⟨r.1, rest.1, ⟨0, 0, -d, by omega, fun p => ?_⟩, q, n, fun e => moved ?_⟩, .stop, rest⟩
+  · have s := line_side l p
+    rcases all p with e | e
+    · exact .inl (place_eq s.1.symm s.2.symm e.symm)
+    · refine .inr (place_eq ?_ ?_ ?_) <;> simp only <;> omega
+  · rw [← fall_hand f n]; exact e.symm
+
+/-- `n` turns, one after the other. -/
+inductive Turns (B : Box P) (a : P → Place) : Nat → (P → Place) → Prop
+  | start : Turns B a 0 a
+  | turn {n b c} : Turns B a n b → Turn B b c → Turns B a (n + 1) c
+
+theorem turns_head {a b c : P → Place} {n : Nat} (t : Turn B a b) (h : Turns B b n c) :
+    Turns B a (n + 1) c := by
+  induction h with
+  | start => exact .turn .start t
+  | turn _ t' ih => exact .turn ih t'
+
+theorem turns_rest {a c : P → Place} {n : Nat} (h : Turns B a n c) (r : Rest B a) : Rest B c := by
+  cases h with
+  | start => exact r
+  | turn _ t => obtain ⟨_, -, -, r'⟩ := t; exact r'
+
+/-- **A machine with one direction.** If every push is along the vertical line, then `n` turns can
+be taken back by `n` turns. And the places of the falling parts follow from the places of the hand
+parts: if the hand parts are back where they were, then all parts are. -/
+theorem no_memory (line : ∀ x y, Push B x y → Upright x y) {a c : P → Place} {n : Nat}
+    (r : Rest B a) (h : Turns B a n c) :
+    Turns B c n a ∧ ((∀ q, ¬ B.falls q → c q = a q) → c = a) := by
+  have both : Turns B c n a ∧ Line B a c := by
+    induction h with
+    | start => exact ⟨.start, .start⟩
+    | turn t s ih =>
+      have rb := turns_rest t r
+      obtain ⟨b', p, f, rc⟩ := s
+      have v := line _ _ p
+      exact ⟨turns_head (one_direction rb p v f rc) ih.1,
+        line_trans ih.2 (line_trans (.step .start (upright_step p v)) (fall_line f))⟩
+  exact ⟨both.1, fun e => same_hand r (turns_rest h r) both.2 fun q n => by rw [e q n]⟩
+

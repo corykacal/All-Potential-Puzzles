@@ -1,0 +1,110 @@
+/-! ## What a latch needs -/
+
+theorem turn_hand {a c : P → Place} (t : Turn B a c) : ∃ b, Push B a b ∧
+    (∀ q, ¬ B.falls q → c q = b q) ∧ (∀ p, (c p).z ≤ (b p).z) ∧ Upright b c := by
+  obtain ⟨b, h, f, -⟩ := t
+  exact ⟨b, h, fun q n => fall_hand f n, fall_low f, line_side (fall_line f)⟩
+
+/-- **A move that one turn cannot undo.** Its push is sideways, and some falling part ends lower. -/
+theorem sideways {a c : P → Place} (rest : Rest B a) (t : Turn B a c) (no : ¬ Turn B c a) :
+    (∀ q, ¬ B.falls q → (c q).z = (a q).z) ∧ (∃ q, ¬ B.falls q ∧ c q ≠ a q) ∧
+      ∃ p, B.falls p ∧ (c p).z < (a p).z := by
+  obtain ⟨b, h, f, r⟩ := t
+  rcases push_kind h with v | v
+  · exact absurd (one_direction rest h v f r) no
+  · refine ⟨fun q n => by rw [fall_hand f n]; exact v q, ?_, ?_⟩
+    · obtain ⟨-, -, -, q, n, moved⟩ := h
+      exact ⟨q, n, by rw [fall_hand f n]; exact moved⟩
+    · rcases fall_strict f with e | ⟨p, n, low⟩
+      · subst e; exact absurd ⟨a, push_back h, .stop, rest⟩ no
+      · exact ⟨p, n, by have := v p; omega⟩
+
+/-- A turn that ends with some part higher has a push along the vertical line, and a hand part moves
+up in it. -/
+theorem turn_up {a c : P → Place} (t : Turn B a c) {p : P} (up : (a p).z < (c p).z) :
+    Upright a c ∧ ∃ q, ¬ B.falls q ∧ (a q).z < (c q).z := by
+  obtain ⟨b, h, hand, low, side⟩ := turn_hand t
+  have := low p
+  obtain ⟨q, n, e⟩ := lift_needs_hand h (p := p) (by omega)
+  refine ⟨?_, q, n, by rw [hand q n]; omega⟩
+  rcases push_kind h with v | v
+  · exact fun p => ⟨(side p).1.trans (v p).1, (side p).2.trans (v p).2⟩
+  · have := v p; omega
+
+/-- On a way that ends with some part higher there is a turn in which this part and a hand part
+both end higher. -/
+theorem way_up {a c : P → Place} {n : Nat} (h : Turns B a n c) {p : P} (up : (a p).z < (c p).z) :
+    ∃ m x y k, Turns B a m x ∧ Turn B x y ∧ Turns B y k c ∧ m + 1 + k = n ∧ (x p).z < (y p).z ∧
+      ∃ q, ¬ B.falls q ∧ (x q).z < (y q).z := by
+  induction h with
+  | start => omega
+  | @turn n b c l t ih =>
+    by_cases e : (a p).z < (b p).z
+    · obtain ⟨m, x, y, k, h1, h2, h3, h4, h5⟩ := ih e
+      exact ⟨m, x, y, k + 1, h1, h2, .turn h3 t, by omega, h5⟩
+    · have up' : (b p).z < (c p).z := by omega
+      exact ⟨n, b, c, 0, l, t, .start, rfl, up', (turn_up t up').2⟩
+
+/-- **The law of the release.** Suppose a turn from `a` to `c` cannot be undone by one turn, and
+`n` turns lead back from `c` to `a`. Then a hand part moves sideways in the first turn and some
+falling part ends lower. On the way back one turn lifts this part together with a hand part. And
+the way back has at least three turns. -/
+theorem release {a c : P → Place} {n : Nat} (rest : Rest B a) (t : Turn B a c)
+    (no : ¬ Turn B c a) (back : Turns B c n a) :
+    3 ≤ n ∧ (∃ q, ¬ B.falls q ∧ (c q).z = (a q).z ∧ c q ≠ a q) ∧
+      ∃ p, B.falls p ∧ (c p).z < (a p).z ∧ ∃ m x y k, Turns B c m x ∧ Turn B x y ∧
+        Turns B y k a ∧ m + 1 + k = n ∧ (x p).z < (y p).z ∧
+          ∃ q, ¬ B.falls q ∧ (x q).z < (y q).z := by
+  obtain ⟨flat, ⟨q, hq, moved⟩, p, hp, low⟩ := sideways rest t no
+  refine ⟨?_, ⟨q, hq, flat q hq, moved⟩, p, hp, low, way_up back low⟩
+  cases back with
+  | start => omega
+  | @turn n x _ l t1 =>
+    cases l with
+    | start => exact absurd t1 no
+    | @turn n y _ l t2 =>
+      cases l with
+      | turn _ _ => omega
+      | start =>
+        exfalso
+        by_cases e : (c p).z < (x p).z
+        · obtain ⟨v, q', h', up⟩ := turn_up t2 e
+          obtain ⟨b, h, hand, -, -⟩ := turn_hand t1
+          rcases push_kind h with w | w
+          · refine moved (place_eq ?_ ?_ (flat q hq))
+            · rw [hand q hq, (w q).1, (v q).1]
+            · rw [hand q hq, (w q).2, (v q).2]
+          · have h1 := flat q' h'
+            have h2 := w q'
+            rw [hand q' h'] at h1; omega
+        · have up : (x p).z < (a p).z := by omega
+          obtain ⟨v, q', h', up'⟩ := turn_up t1 up
+          obtain ⟨b, h, hand, -, -⟩ := turn_hand t2
+          rcases push_kind h with w | w
+          · refine moved (place_eq ?_ ?_ (flat q hq))
+            · rw [(v q).1, hand q hq, (w q).1]
+            · rw [(v q).2, hand q hq, (w q).2]
+          · have h1 := flat q' h'
+            have h2 := w q'
+            rw [hand q' h'] at up'; omega
+
+/-- **Three parts.** Suppose every hand part slides along one line: either it never changes its
+height, or it never moves sideways. Then a turn that one turn cannot undo, but that can be undone by
+a longer way, needs two different hand parts besides a falling part. -/
+theorem three_parts
+    (straight : ∀ q, ¬ B.falls q → (∀ x y, Push B x y → (y q).z = (x q).z) ∨
+      (∀ x y, Push B x y → (y q).x = (x q).x ∧ (y q).y = (x q).y))
+    {a c : P → Place} {n : Nat} (rest : Rest B a) (t : Turn B a c) (no : ¬ Turn B c a)
+    (back : Turns B c n a) :
+    ∃ p q q', B.falls p ∧ ¬ B.falls q ∧ ¬ B.falls q' ∧ q ≠ q' := by
+  obtain ⟨-, ⟨q, hq, flat, moved⟩, p, hp, -, m, x, y, k, -, t', -, -, -, q', hq', up⟩ :=
+    release rest t no back
+  refine ⟨p, q, q', hp, hq, hq', fun e => ?_⟩
+  subst e
+  obtain ⟨b, h, hand, -⟩ := turn_hand t
+  obtain ⟨b', h', hand', -⟩ := turn_hand t'
+  rcases straight q hq with s | s
+  · have := s _ _ h'; rw [hand' q hq] at up; omega
+  · have := s _ _ h
+    exact moved (place_eq (by rw [hand q hq]; exact this.1) (by rw [hand q hq]; exact this.2) flat)
+

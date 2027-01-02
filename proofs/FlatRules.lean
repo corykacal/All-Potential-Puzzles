@@ -1,0 +1,316 @@
+import PlatesOnRods
+
+/-!
+WORK IN PROGRESS. Unfinished.
+
+Every finite puzzle whose moves can be undone is a flat tray: loose tiles in one layer that only
+slide, with one visible tile for each two-place piece. The written proof and a program that moves
+the actual tiles are in `research/universal/flat_puzzles.md` and `lab/flat_puzzles.py`.
+
+Done here: the tiles, their rooms, the free floor and the conditions `Good` that describe the
+contacts.
+
+Missing here: that an arrangement in which every tile is in its room fits exactly when it is
+`Good`, that no slide leaves the rooms, and that the plays are the solutions of the rules with the
+same number of moves. Next step: `Good` and `Box.Fits` say the same about such an arrangement.
+-/
+
+namespace FlatRules
+set_option linter.unusedVariables false
+set_option profiler true
+set_option profiler.threshold 700
+open PlatesOnRods
+
+/-! ### The tiles
+
+The first coordinate of a cell counts upward in the plane, the second counts to the right, and the
+third is the height above the table, which is always 0. Rules stand side by side as columns of
+width 3. Pieces lie above each other as rows of height 7. -/
+
+/-- The loose tiles: one frame for each piece, one crossing and one push bar for each piece and
+each rule. -/
+inductive Tile (N M : Nat)
+  | frame (k : Fin N)
+  | cross (k : Fin N) (r : Fin M)
+  | bar (k : Fin N) (r : Fin M)
+  deriving DecidableEq
+
+variable {N M : Nat}
+
+/-- The frame of piece `k` runs around all lower frames: two arms in row `7 * k + 2`, two legs
+and a bar below. -/
+def frame (M k : Nat) : Solid := fun y x z => z = 0 ∧
+  ((y = 7 * k + 2 ∧ (-3 * k - 3 ≤ x ∧ x ≤ -1 ∨ 3 * M + 1 ≤ x ∧ x ≤ 3 * M + 3 * k + 3)) ∨
+   (-2 * k - 2 ≤ y ∧ y ≤ 7 * k + 2 ∧ (x = -3 * k - 3 ∨ x = 3 * M + 3 * k + 3)) ∨
+   (y = -2 * k - 2 ∧ -3 * k - 3 ≤ x ∧ x ≤ 3 * M + 3 * k + 3))
+
+/-- The crossing of row `k` and column `r` is a square of side 3. Its lower left corner is cut off
+if the rule names the piece in place 1, its lower right corner if it names it in place 0. -/
+def cross (c : Rule (Fin N)) (k : Fin N) (r : Nat) : Solid := fun y x z => z = 0 ∧
+  7 * k.val ≤ y ∧ y ≤ 7 * k.val + 2 ∧ 3 * r ≤ x ∧ x ≤ 3 * r + 2 ∧
+  (y = 7 * k.val → x = 3 * r → (k, true) ∉ c) ∧
+  (y = 7 * k.val → x = 3 * r + 2 → (k, false) ∉ c)
+
+/-- The push bar above the crossing of row `k` and column `r`, with a bump on its right side. -/
+def bar (k r : Nat) : Solid := fun y x z => z = 0 ∧
+  ((x = 3 * r + 2 ∧ 7 * k + 3 ≤ y ∧ y ≤ 7 * k + 6) ∨ (x = 3 * r + 3 ∧ y = 7 * k + 4))
+
+/-- The cells of a tile at its drawn place. -/
+def shape (F : Fin M → Rule (Fin N)) : Tile N M → Solid
+  | .frame k => frame M k.val
+  | .cross k r => cross (F r) k r.val
+  | .bar k r => bar k.val r.val
+
+/-- The places of a tile in its own room: a frame goes one step to the right, a crossing two steps
+to the right and one step up, a push bar one step up. -/
+def InRoom : Tile N M → Place → Prop
+  | .frame _, d => d.1 = 0 ∧ 0 ≤ d.2.1 ∧ d.2.1 ≤ 1 ∧ d.2.2 = 0
+  | .cross _ _, d => 0 ≤ d.1 ∧ d.1 ≤ 1 ∧ 0 ≤ d.2.1 ∧ d.2.1 ≤ 2 ∧ d.2.2 = 0
+  | .bar _ _, d => 0 ≤ d.1 ∧ d.1 ≤ 1 ∧ d.2.1 = 0 ∧ d.2.2 = 0
+
+/-- The free floor is what the tiles cover in their rooms. Everything from row `7 * N` up is wall,
+and a fixed pin stands at the bottom of each column. -/
+def floor (F : Fin M → Rule (Fin N)) : Solid := fun y x z =>
+  y < 7 * N ∧ (∀ r : Fin M, ¬ (y = 0 ∧ x = 3 * r.val + 2)) ∧
+  ∃ t d, InRoom t d ∧ Covers (shape F t) d y x z
+
+/-- The flat tray for the rules `F`. Only the frames are marked as visible pieces. -/
+def tray (F : Fin M → Rule (Fin N)) : Box (Fin N) where
+  Part := Tile N M
+  hollow := floor F
+  shape := shape F
+  shown := .frame
+
+/-- Every tile is in its own room. -/
+def Home (a : Tile N M → Place) : Prop := ∀ t, InRoom t (a t)
+
+/-- The same floor, described by rows. -/
+theorem floor_cases {F : Fin M → Rule (Fin N)} {y x z : Int} (h : floor F y x z) :
+    z = 0 ∧ ∃ k : Nat, k < N ∧
+      ((7 * k ≤ y ∧ y ≤ 7 * k + 3 ∧ 0 ≤ x ∧ x ≤ 3 * M + 1) ∨
+       (∃ r : Nat, r < M ∧ ((7 * k + 4 ≤ y ∧ y ≤ 7 * k + 5 ∧ 3 * r + 2 ≤ x ∧ x ≤ 3 * r + 3) ∨
+         (y = 7 * k + 6 ∧ x = 3 * r + 2) ∨ (y = 7 * k + 7 ∧ x = 3 * r + 2 ∧ k + 1 < N))) ∨
+       (y = 7 * k + 2 ∧ (-3 * k - 3 ≤ x ∧ x ≤ 0 ∨ 3 * M + 1 ≤ x ∧ x ≤ 3 * M + 3 * k + 4)) ∨
+       (-2 * k - 2 ≤ y ∧ y ≤ 7 * k + 2 ∧ (-3 * k - 3 ≤ x ∧ x ≤ -3 * k - 2 ∨
+         3 * M + 3 * k + 3 ≤ x ∧ x ≤ 3 * M + 3 * k + 4)) ∨
+       (y = -2 * k - 2 ∧ -3 * k - 3 ≤ x ∧ x ≤ 3 * M + 3 * k + 4)) := by
+  obtain ⟨top, -, t, d, room, cover⟩ := h
+  cases t with
+  | frame k =>
+    have hk := k.isLt
+    simp only [InRoom] at room
+    simp only [Covers, shape, frame] at cover
+    obtain ⟨r0, r1, r2, r3⟩ := room
+    rcases cover with ⟨c0, ⟨c1, ⟨c2, c3⟩ | ⟨c2, c3⟩⟩ | ⟨c1, c2, c3 | c3⟩ | ⟨c1, c2, c3⟩⟩
+    all_goals refine ⟨by omega, k.val, hk, ?_⟩
+    · exact .inr (.inr (.inl ⟨by omega, .inl ⟨by omega, by omega⟩⟩))
+    · exact .inr (.inr (.inl ⟨by omega, .inr ⟨by omega, by omega⟩⟩))
+    · exact .inr (.inr (.inr (.inl ⟨by omega, by omega, .inl ⟨by omega, by omega⟩⟩)))
+    · exact .inr (.inr (.inr (.inl ⟨by omega, by omega, .inr ⟨by omega, by omega⟩⟩)))
+    · exact .inr (.inr (.inr (.inr ⟨by omega, by omega, by omega⟩)))
+  | cross k r =>
+    have hk := k.isLt
+    have hr := r.isLt
+    simp only [InRoom] at room
+    simp only [Covers, shape, cross] at cover
+    obtain ⟨c0, c1, c2, c3, c4, -, -⟩ := cover
+    exact ⟨by omega, k.val, hk, .inl (by omega)⟩
+  | bar k r =>
+    have hk := k.isLt
+    have hr := r.isLt
+    simp only [InRoom] at room
+    simp only [Covers, shape, bar] at cover
+    refine ⟨by omega, k.val, hk, ?_⟩
+    by_cases low : y ≤ 7 * k.val + 3
+    · exact .inl (by omega)
+    · exact .inr (.inl ⟨r.val, hr, by omega⟩)
+
+/-! ### What the contacts say -/
+
+/-- A notch of the crossing stands over the push bar below it. This happens only when the piece
+is in a place that the rule names. -/
+def Swallow (F : Fin M → Rule (Fin N)) (k : Fin N) (r : Fin M) (p : Int) : Prop :=
+  (p = 2 ∧ (k, true) ∈ F r) ∨ (p = 0 ∧ (k, false) ∈ F r)
+
+/-- The conditions for an arrangement in which every tile is in its room. -/
+structure Good (F : Fin M → Rule (Fin N)) (a : Tile N M → Place) : Prop where
+  home : Home a
+  left : ∀ k r, r.val = 0 → (a (.frame k)).2.1 ≤ (a (.cross k r)).2.1
+  step : ∀ k r s, r.val + 1 = s.val → (a (.cross k r)).2.1 ≤ (a (.cross k s)).2.1
+  right : ∀ k r, r.val + 1 = M → (a (.cross k r)).2.1 ≤ (a (.frame k)).2.1 + 1
+  pin : ∀ k r, k.val = 0 → (a (.cross k r)).1 = 1 ∨ Swallow F k r (a (.cross k r)).2.1
+  lift : ∀ j k r, j.val + 1 = k.val → (a (.bar j r)).1 = 1 →
+    (a (.cross k r)).1 = 1 ∨ Swallow F k r (a (.cross k r)).2.1
+  push : ∀ k r, (a (.cross k r)).1 ≤ (a (.bar k r)).1
+  top : ∀ k r, k.val + 1 = N → (a (.bar k r)).1 = 0
+
+section contacts
+variable {F : Fin M → Rule (Fin N)} {a : Tile N M → Place}
+
+/-- Under these conditions no two tiles meet. -/
+theorem Good.apart (g : Good F a) : ∀ s t, s ≠ t → ∀ y x z,
+    Covers (shape F s) (a s) y x z → Covers (shape F t) (a t) y x z → False := by
+  have ff : ∀ j k : Fin N, j.val < k.val → ∀ y x z, Covers (shape F (.frame j)) (a (.frame j)) y x z →
+      Covers (shape F (.frame k)) (a (.frame k)) y x z → False := by
+    intro j k jk y x z c d
+    have hj := g.home (.frame j)
+    have hk := g.home (.frame k)
+    simp only [InRoom] at hj hk
+    simp only [Covers, shape, frame] at c d
+    obtain ⟨h1, h2, h3, h4⟩ := hj
+    obtain ⟨e1, e2, e3, e4⟩ := hk
+    rcases c with ⟨c0, ⟨c1, ⟨c2, c3⟩ | ⟨c2, c3⟩⟩ | ⟨c1, c2, c3 | c3⟩ | ⟨c1, c2, c3⟩⟩ <;>
+    rcases d with ⟨d0, ⟨d1, ⟨d2, d3⟩ | ⟨d2, d3⟩⟩ | ⟨d1, d2, d3 | d3⟩ | ⟨d1, d2, d3⟩⟩ <;> omega
+  have fc : ∀ j k r y x z, Covers (shape F (.frame j)) (a (.frame j)) y x z →
+      Covers (shape F (.cross k r)) (a (.cross k r)) y x z → False := by
+    intro j k r y x z c d
+    have hj := g.home (.frame j)
+    have hk := g.home (.cross k r)
+    have hr := r.isLt
+    simp only [InRoom] at hj hk
+    simp only [Covers, shape, frame, cross] at c d
+    obtain ⟨-, d1, d2, d3, d4, -, -⟩ := d
+    obtain ⟨h1, h2, h3, h4⟩ := hj
+    obtain ⟨e1, e2, e3, e4, e5⟩ := hk
+    by_cases jk : j = k
+    · subst jk
+      have hl := g.left j r
+      have hR := g.right j r
+      rcases c with ⟨c0, ⟨c1, ⟨c2, c3⟩ | ⟨c2, c3⟩⟩ | ⟨c1, c2, c3 | c3⟩ | ⟨c1, c2, c3⟩⟩ <;> omega
+    · have jk' : j.val ≠ k.val := fun e => jk (Fin.ext e)
+      rcases c with ⟨c0, ⟨c1, ⟨c2, c3⟩ | ⟨c2, c3⟩⟩ | ⟨c1, c2, c3 | c3⟩ | ⟨c1, c2, c3⟩⟩ <;> omega
+  have fb : ∀ j k r y x z, Covers (shape F (.frame j)) (a (.frame j)) y x z →
+      Covers (shape F (.bar k r)) (a (.bar k r)) y x z → False := by
+    intro j k r y x z c d
+    have hj := g.home (.frame j)
+    have hk := g.home (.bar k r)
+    have hr := r.isLt
+    simp only [InRoom] at hj hk
+    simp only [Covers, shape, frame, bar] at c d
+    obtain ⟨h1, h2, h3, h4⟩ := hj
+    obtain ⟨e1, e2, e3, e4⟩ := hk
+    rcases c with ⟨c0, ⟨c1, ⟨c2, c3⟩ | ⟨c2, c3⟩⟩ | ⟨c1, c2, c3 | c3⟩ | ⟨c1, c2, c3⟩⟩ <;>
+    rcases d with ⟨d0, ⟨d1, d2, d3⟩ | ⟨d1, d2⟩⟩ <;> omega
+  have cc : ∀ j r k s, Tile.cross j r ≠ .cross k s → ∀ y x z,
+      Covers (shape F (.cross j r)) (a (.cross j r)) y x z →
+      Covers (shape F (.cross k s)) (a (.cross k s)) y x z → False := by
+    intro j r k s ne y x z c d
+    have hj := g.home (.cross j r)
+    have hk := g.home (.cross k s)
+    simp only [InRoom] at hj hk
+    simp only [Covers, shape, cross] at c d
+    obtain ⟨-, c1, c2, c3, c4, -, -⟩ := c
+    obtain ⟨-, d1, d2, d3, d4, -, -⟩ := d
+    by_cases jk : j = k
+    · subst jk
+      have rs : r.val ≠ s.val := fun e => ne (by rw [Fin.ext e])
+      have h1 := g.step j r s
+      have h2 := g.step j s r
+      omega
+    · have jk' : j.val ≠ k.val := fun e => jk (Fin.ext e)
+      omega
+  have cb : ∀ k r j s y x z, Covers (shape F (.cross k r)) (a (.cross k r)) y x z →
+      Covers (shape F (.bar j s)) (a (.bar j s)) y x z → False := by
+    intro k r j s y x z c d
+    have hk := g.home (.cross k r)
+    have hj := g.home (.bar j s)
+    simp only [InRoom] at hj hk
+    simp only [Covers, shape, cross, bar] at c d
+    obtain ⟨-, c1, c2, c3, c4, c5, c6⟩ := c
+    have rs : r = s := Fin.ext (by omega)
+    subst rs
+    by_cases jk : j = k
+    · subst jk
+      have := g.push j r
+      omega
+    · have jk' : j.val ≠ k.val := fun e => jk (Fin.ext e)
+      have below : j.val + 1 = k.val := by omega
+      have up : (a (.bar j r)).1 = 1 := by omega
+      rcases g.lift j k r below up with h | ⟨h, m⟩ | ⟨h, m⟩
+      · omega
+      · exact c5 (by omega) (by omega) m
+      · exact c6 (by omega) (by omega) m
+  have bb : ∀ j r k s, Tile.bar j r ≠ .bar k s → ∀ y x z,
+      Covers (shape F (.bar j r)) (a (.bar j r)) y x z →
+      Covers (shape F (.bar k s)) (a (.bar k s)) y x z → False := by
+    intro j r k s ne y x z c d
+    have hj := g.home (.bar j r)
+    have hk := g.home (.bar k s)
+    simp only [InRoom] at hj hk
+    simp only [Covers, shape, bar] at c d
+    have jk : j = k := Fin.ext (by omega)
+    have rs : r = s := Fin.ext (by omega)
+    exact ne (by rw [jk, rs])
+  intro s t ne y x z c d
+  cases s with
+  | frame j =>
+    cases t with
+    | frame k =>
+      have jk : j.val ≠ k.val := fun e => ne (by rw [Fin.ext e])
+      by_cases lt : j.val < k.val
+      · exact ff j k lt y x z c d
+      · exact ff k j (by omega) y x z d c
+    | cross k r => exact fc j k r y x z c d
+    | bar k r => exact fb j k r y x z c d
+  | cross j r =>
+    cases t with
+    | frame k => exact fc k j r y x z d c
+    | cross k s => exact cc j r k s ne y x z c d
+    | bar k s => exact cb j r k s y x z c d
+  | bar j r =>
+    cases t with
+    | frame k => exact fb k j r y x z d c
+    | cross k s => exact cb k s j r y x z d c
+    | bar k s => exact bb j r k s ne y x z c d
+
+/-- Under these conditions every tile lies on the free floor. -/
+theorem Good.inside (g : Good F a) : ∀ t y x z, Covers (shape F t) (a t) y x z →
+    floor F y x z := by
+  intro t y x z cover
+  have room := g.home t
+  refine ⟨?_, ?_, t, a t, room, cover⟩
+  · cases t with
+    | frame k =>
+      have hk := k.isLt
+      simp only [InRoom] at room
+      simp only [Covers, shape, frame] at cover
+      rcases cover with ⟨c0, ⟨c1, ⟨c2, c3⟩ | ⟨c2, c3⟩⟩ | ⟨c1, c2, c3 | c3⟩ | ⟨c1, c2, c3⟩⟩ <;> omega
+    | cross k r =>
+      have hk := k.isLt
+      simp only [InRoom] at room
+      simp only [Covers, shape, cross] at cover
+      obtain ⟨-, c1, c2, -⟩ := cover
+      omega
+    | bar k r =>
+      have hk := k.isLt
+      have := g.top k r
+      simp only [InRoom] at room
+      simp only [Covers, shape, bar] at cover
+      omega
+  · rintro s ⟨y0, xs⟩
+    cases t with
+    | frame k =>
+      have hs := s.isLt
+      simp only [InRoom] at room
+      simp only [Covers, shape, frame] at cover
+      rcases cover with ⟨c0, ⟨c1, ⟨c2, c3⟩ | ⟨c2, c3⟩⟩ | ⟨c1, c2, c3 | c3⟩ | ⟨c1, c2, c3⟩⟩ <;> omega
+    | cross k r =>
+      simp only [InRoom] at room
+      simp only [Covers, shape, cross] at cover
+      obtain ⟨-, c1, c2, c3, c4, c5, c6⟩ := cover
+      have rs : r = s := Fin.ext (by omega)
+      subst rs
+      rcases g.pin k r (by omega) with h | ⟨h, m⟩ | ⟨h, m⟩
+      · omega
+      · exact c5 (by omega) (by omega) m
+      · exact c6 (by omega) (by omega) m
+    | bar k r =>
+      simp only [InRoom] at room
+      simp only [Covers, shape, bar] at cover
+      omega
+
+theorem Good.fits (g : Good F a) : (tray F).Fits a := ⟨g.inside, g.apart⟩
+
+end contacts
+
+end FlatRules

@@ -1,0 +1,3 @@
+[Handles](../proofs/PlateHandles.lean) through the floor keep the puzzle and leave every piece one block; assembly with them is unfinished.
+=====
+[Handles](../proofs/PlateHandles.lean) through the floor keep the puzzle and show every plate's position; a cut of the walls that lets whole plates in is unfinished.

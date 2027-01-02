@@ -1,0 +1,10 @@
+## Travel meters and infinite tests
+
+| Question | What has been established | Next test |
+| --- | --- | --- |
+=====
+## Travel meters and infinite tests
+
+| Question | What has been established | Next test |
+| --- | --- | --- |
+| [How many meters a ring of positions needs](../proofs/PolygonMeters.lean) | Unfinished. Meters judged one by one need at least m/2 readings for m positions in a ring without a hole, checked by Lean. Two readings are enough when one play moves them all. | (M) Prove in Lean that m/2 readings, rounded up, are enough, and count dials by their positions. |

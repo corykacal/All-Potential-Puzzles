@@ -1,0 +1,3 @@
+Programs checked it for at most three pieces, and it has no complete proof.
+=====
+Programs checked it for at most three pieces. Its Lean proof is unfinished: `CamShaft` shows that no step breaks the rules, and the other direction, the solids and the way of the shaft into the rings are missing.
