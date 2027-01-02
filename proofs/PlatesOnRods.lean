@@ -1,6 +1,7 @@
 /-!
-WORK IN PROGRESS. So far this file holds the definitions, the places of the parts and the
-contacts of plates and rods. Still unproved: the play and the theorem itself.
+WORK IN PROGRESS. So far this file holds the definitions, the places of the parts, the
+contacts of plates and rods, and the places that a rule allows its rod. Still unproved: the
+play and the theorem itself.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -431,5 +432,147 @@ theorem contact (D : Plan) (sound : D.Sound) (r i : Int) (r0 : 0 ≤ r) (rM : r 
       · simp only; omega
       · simp only [Int.sub_zero, hr5]
         exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨by omega, trivial, stop⟩)))))))
+
+/-! ### The places that a rule allows -/
+
+/-- The choice that a rod uses when its two coordinates are the two bits. -/
+def use (w : Bool × Bool) : Nat := if w.2 then 2 else if w.1 then 1 else 0
+
+theorem pick_bit (w : Bool × Bool) : pick (bit w.1) (bit w.2) = use w := by
+  obtain ⟨p, q⟩ := w
+  cases p <;> cases q <;> rfl
+
+theorem use_le (w : Bool × Bool) : use w ≤ 2 := by
+  obtain ⟨p, q⟩ := w
+  cases p <;> cases q <;> decide
+
+/-- The rod of rule `c` may be in place `w` when the pieces are in position `s`. The rod
+looks at one choice of the rule in every place, and this choice has to be met. A rule that
+names a piece in both positions always holds, and its rod is free. -/
+def Allowed (c : Rule I) (s : I → Bool) (w : Bool × Bool) : Prop :=
+  c ≠ [] ∧ (Sharp c → ∃ l, choice c (use w) = some l ∧ s l.1 = l.2)
+
+theorem choice_mem {c : Rule I} {k : Nat} {l : I × Bool} (h : choice c k = some l) : l ∈ c := by
+  have := List.get?_mem h
+  simpa using this
+
+theorem choice_some {c : Rule I} (ne : c ≠ []) {k : Nat} (hk : k ≤ 2) :
+    ∃ l, choice c k = some l := by
+  have long : k < (c ++ c ++ c).length := by
+    have : 0 < c.length := List.length_pos.mpr ne
+    simp only [List.length_append]
+    omega
+  exact ⟨_, List.get?_eq_get long⟩
+
+theorem choice_all {c : Rule I} (small : c.length ≤ 3) {l : I × Bool} (h : l ∈ c) :
+    choice c 0 = some l ∨ choice c 1 = some l ∨ choice c 2 = some l := by
+  match c, small, h with
+  | [a], _, h =>
+    simp only [List.mem_singleton] at h
+    exact .inl (by rw [h]; rfl)
+  | [a, b], _, h =>
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
+    rcases h with h | h
+    · exact .inl (by rw [h]; rfl)
+    · exact .inr (.inl (by rw [h]; rfl))
+  | [a, b, d], _, h =>
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
+    rcases h with h | h | h
+    · exact .inl (by rw [h]; rfl)
+    · exact .inr (.inl (by rw [h]; rfl))
+    · exact .inr (.inr (by rw [h]; rfl))
+  | _ :: _ :: _ :: _ :: _, small, _ =>
+    simp only [List.length_cons] at small
+    omega
+
+theorem choice_use {c : Rule I} (small : c.length ≤ 3) {l : I × Bool} (h : l ∈ c) :
+    ∃ w, choice c (use w) = some l := by
+  rcases choice_all small h with h | h | h
+  · exact ⟨(false, false), h⟩
+  · exact ⟨(true, false), h⟩
+  · exact ⟨(false, true), h⟩
+
+/-- If the rod has a place, then the rule holds. -/
+theorem allowed_holds {c : Rule I} {s : I → Bool} {w : Bool × Bool} (h : Allowed c s w) :
+    Holds c s := by
+  by_cases sharp : Sharp c
+  · obtain ⟨l, hl, e⟩ := h.2 sharp
+    exact ⟨l, choice_mem hl, e⟩
+  · refine Classical.byContradiction fun no => sharp fun i yes' no' => no ?_
+    cases e : s i
+    · exact ⟨_, no', e⟩
+    · exact ⟨_, yes', e⟩
+
+/-- If the rule holds, then the rod has a place. -/
+theorem holds_allowed {c : Rule I} (small : c.length ≤ 3) {s : I → Bool} (h : Holds c s) :
+    ∃ w, Allowed c s w := by
+  obtain ⟨l, hl, e⟩ := h
+  obtain ⟨w, hw⟩ := choice_use small hl
+  exact ⟨w, List.ne_nil_of_mem hl, fun _ => ⟨l, hw, e⟩⟩
+
+/-- If one piece changes and the rule holds before and after the change, then the rod has a
+place that is allowed before and after the change. -/
+theorem allowed_shared {c : Rule I} (small : c.length ≤ 3) {s t : I → Bool} (move : OneMove s t)
+    (hs : Holds c s) (ht : Holds c t) : ∃ w, Allowed c s w ∧ Allowed c t w := by
+  by_cases sharp : Sharp c
+  · have both : ∃ l, l ∈ c ∧ s l.1 = l.2 ∧ t l.1 = l.2 := by
+      obtain ⟨i, change, rest⟩ := move
+      obtain ⟨l, hl, e⟩ := hs
+      obtain ⟨m, hm, f⟩ := ht
+      by_cases li : l.1 = i
+      · by_cases mi : m.1 = i
+        · exfalso
+          obtain ⟨_, a⟩ := l
+          obtain ⟨_, b⟩ := m
+          simp only at li mi e f
+          subst li
+          subst mi
+          rw [e, f] at change
+          cases a <;> cases b
+          · exact change rfl
+          · exact sharp _ hm hl
+          · exact sharp _ hl hm
+          · exact change rfl
+        · exact ⟨m, hm, by rw [← rest _ mi, f], f⟩
+      · exact ⟨l, hl, e, by rw [rest _ li, e]⟩
+    obtain ⟨l, hl, e, f⟩ := both
+    obtain ⟨w, hw⟩ := choice_use small hl
+    have ne := List.ne_nil_of_mem hl
+    exact ⟨w, ⟨ne, fun _ => ⟨l, hw, e⟩⟩, ⟨ne, fun _ => ⟨l, hw, f⟩⟩⟩
+  · obtain ⟨l, hl, -⟩ := hs
+    have ne := List.ne_nil_of_mem hl
+    exact ⟨(false, false), ⟨ne, fun h => absurd h sharp⟩, ⟨ne, fun h => absurd h sharp⟩⟩
+
+/-- One of the two bits changes. -/
+def Hop (w v : Bool × Bool) : Prop := (v.1 ≠ w.1 ∧ v.2 = w.2) ∨ (v.1 = w.1 ∧ v.2 ≠ w.2)
+
+/-- A walk through places that satisfy `A`. -/
+inductive Walk (A : Bool × Bool → Prop) (w : Bool × Bool) : Bool × Bool → Prop
+  | stay : A w → Walk A w w
+  | hop {u v} : Walk A w u → Hop u v → A v → Walk A w v
+
+/-- While the pieces stand still, the rod can walk between any two allowed places. -/
+theorem allowed_joined {c : Rule I} {s : I → Bool} {w v : Bool × Bool} (hw : Allowed c s w)
+    (hv : Allowed c s v) : Walk (Allowed c s) w v := by
+  obtain ⟨p, q⟩ := w
+  obtain ⟨p', q'⟩ := v
+  have upper : ∀ a b, Allowed c s (a, true) → Allowed c s (b, true) := fun _ _ h => h
+  by_cases hp : p' = p
+  · by_cases hq : q' = q
+    · subst hp
+      subst hq
+      exact .stay hw
+    · exact .hop (.stay hw) (.inr ⟨hp, hq⟩) hv
+  · by_cases hq : q' = q
+    · exact .hop (.stay hw) (.inl ⟨hp, hq⟩) hv
+    · cases q
+      · have : q' = true := by simpa using hq
+        subst this
+        have first : Walk (Allowed c s) (p, false) (p, true) :=
+          .hop (.stay hw) (.inr ⟨rfl, hq⟩) (upper p' p hv)
+        exact .hop first (.inl ⟨hp, rfl⟩) hv
+      · have first : Walk (Allowed c s) (p, true) (p', true) :=
+          .hop (.stay hw) (.inl ⟨hp, rfl⟩) (upper p p' hw)
+        exact .hop first (.inr ⟨rfl, hq⟩) hv
 
 end PlatesOnRods
