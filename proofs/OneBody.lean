@@ -1480,6 +1480,186 @@ theorem floors_free (hN : 0 < N) (hT : ∀ c, bot + 1 ≤ T c ∧ T c ≤ 0) (h0
 
 end Columns
 
+/-! ## Group 3, the floor plan -/
+
+theorem nat_zero : (nat 0 : R) = 0 := rfl
+
+/-- The top side of the hall stays between the bottom and height zero. -/
+theorem top_bounds (m c : Nat) : (bottom m : R) + 1 ≤ top m c ∧ (top m c : R) ≤ 0 := by
+  have h : (c-1) % (m+2) ≤ m + 1 := Nat.le_of_lt_succ (Nat.mod_lt _ (Nat.succ_pos _))
+  unfold top bottom
+  generalize (c-1) % (m+2) = i at h
+  have h1 := nat_le (R := R) h
+  rw [nat_succ] at h1
+  have h0 := nat_nonneg (R := R) i
+  have m0 := nat_nonneg (R := R) m
+  constructor
+  · have p := mul_nonneg (sub_nonneg h1) (show (0 : R) ≤ nat m + nat i by lin only [h0, m0])
+    lin only [p]
+  · rcases Nat.eq_zero_or_pos i with z | z
+    · subst z
+      rw [nat_zero]
+      lin
+    · have g := nat_lt (R := R) z
+      rw [nat_zero] at g
+      have p := mul_nonneg h0 (show (0 : R) ≤ nat i - 1 by lin only [g])
+      lin only [p]
+
+theorem isRoom_zero (m : Nat) : isRoom m 0 = false := by simp [isRoom]
+theorem isRoom_last (n m : Nat) : isRoom m (n * (m+2)) = false := by simp [isRoom]
+theorem isOpen_zero (m : Nat) (S : Nat → Nat → Bool) (j : Nat) : isOpen m S j 0 = false := by
+  simp [isOpen, isRoom_zero]
+theorem isOpen_last (n m : Nat) (S : Nat → Nat → Bool) (j : Nat) :
+    isOpen m S j (n * (m+2)) = false := by
+  simp [isOpen, isRoom_last]
+
+theorem flat_blocks (N : R) (P : Pose R) (t : List (Half R)) :
+    (⟨1, 0, 0, 0, t.map (fun h => ⟨h.a, h.b, 0, h.k⟩), 0, 0, -1⟩ : Field R).blocks N P ↔
+      Has N P.x P.y t := by
+  have h1 : (⟨1, 0, 0, 0, t.map (fun h => ⟨h.a, h.b, 0, h.k⟩), 0, 0, -1⟩ : Field R).v1 P = P.x := by
+    show 1 * P.x + P.w2 * 0 - P.w3 * 0 = P.x
+    ring
+  have h2 : (⟨1, 0, 0, 0, t.map (fun h => ⟨h.a, h.b, 0, h.k⟩), 0, 0, -1⟩ : Field R).v2 P = P.y := by
+    show 1 * P.y + P.w3 * 0 - P.w1 * 0 = P.y
+    ring
+  unfold Field.blocks Has Half.has
+  rw [h1, h2]
+  simp only [List.forall_mem_map]
+  constructor
+  · intro h a ha
+    have g := h a ha
+    lin only [g]
+  · intro h a ha
+    have g := h a ha
+    lin only [g]
+
+theorem low_blocks (N : R) (P : Pose R) (t : List (Half R)) :
+    (⟨1, 0, 0, 0, ⟨0, 0, 1, 1⟩ :: t.map (fun h => ⟨h.a, h.b, 0, h.k⟩), 0, 0, -1⟩ : Field R).blocks N P ↔
+      P.d < N ∧ Has N P.x P.y t := by
+  rw [← flat_blocks]
+  unfold Field.blocks
+  simp only [List.forall_mem_cons]
+  refine and_congr ?_ Iff.rfl
+  show 0 * (1 * P.x + P.w2 * 0 - P.w3 * 0) + 0 * (1 * P.y + P.w3 * 0 - P.w1 * 0) +
+    1 * (1 * P.d + P.w1 * 0 - P.w2 * 0) < 1 * N ↔ _
+  constructor <;> intro h <;> lin only [h]
+
+/-- The contacts of group 3 leave free exactly the positions in the plan that are at full
+height or on a wall. -/
+theorem ground_free {N : R} (hN : 0 < N) (n m : Nat) (P : Pose R) :
+    (∀ F ∈ (ground n m : List (Field R)), ¬ F.blocks N P) ↔
+      InPlan n m N P.x P.y ∧ (P.d < N → OnWall n m N P.x P.y) := by
+  have a := outside_free (K := n * (m+2)) (x := P.x) (y := P.y) hN (top_bounds (R := R) m)
+    (isRoom_zero m) (isRoom_last n m)
+  simp only [ground, List.forall_mem_append, List.forall_mem_map, flat_blocks, low_blocks]
+  constructor
+  · rintro ⟨h1, h2⟩
+    have i := a.mp h1
+    refine ⟨i, fun k => ?_⟩
+    exact (floors_free hN (top_bounds (R := R) m) (isRoom_zero m) (isRoom_last n m) i).mp
+      fun t ht g => h2 t ht ⟨k, g⟩
+  · rintro ⟨i, h⟩
+    refine ⟨a.mpr i, fun t ht g => ?_⟩
+    exact (floors_free hN (top_bounds (R := R) m) (isRoom_zero m) (isRoom_last n m) i).mpr
+      (h g.1) t ht g.2
+
+/-! ## Group 4, the discs -/
+
+theorem scale_lt {a b c : R} (hc : 0 < c) : c * a < c * b ↔ a < b := by
+  constructor
+  · intro h k
+    exact h (mul_le_left (le_of_lt hc) k)
+  · exact mul_lt_left hc
+
+/-- Two different whole numbers are at least one apart. -/
+theorem apart {i j : Nat} (h : i ≠ j) : (1 : R) ≤ (nat i - nat j) * (nat i - nat j) := by
+  rcases Nat.lt_or_gt_of_ne h with g | g
+  · have a := nat_lt (R := R) g
+    have b := mul_nonneg (sub_nonneg a) (show (0 : R) ≤ nat j - nat i + 1 by lin only [a, zero_lt_one (R := R)])
+    lin only [b]
+  · have a := nat_lt (R := R) g
+    have b := mul_nonneg (sub_nonneg a) (show (0 : R) ≤ nat i - nat j + 1 by lin only [a, zero_lt_one (R := R)])
+    lin only [b]
+
+/-- Under the tie, a contact for page `j` sees `s x + y` and `k y`, where `s` and `k` are
+positive. So it can hold any region of the plan. Its first half space adds the condition
+that the body shows page `j` and is above height zero. -/
+theorem disc_blocks {N s k : R} (j i : Nat) (P : Pose R) (t : List (Half R))
+    (hs : s = 2 * (nat j * nat j) + 1) (hk : k = 2 * (nat j * nat j) - 2 * nat j + 1)
+    (tied : P.y + 2 * P.w3 = 0) (d0 : 0 ≤ P.d) (page : OnPage i P) :
+    (⟨s, 4 * nat j, 2, 0,
+      ⟨-(4 * nat j * k), 4 * nat j - 2 * s, s * k, 0⟩ ::
+        t.map (fun h => ⟨h.a * k, h.b * s - h.a, 0, h.k * s * k⟩), 0, 0, -1⟩ : Field R).blocks N P ↔
+      (i = j ∧ 0 < P.d) ∧ Has N P.x P.y t := by
+  have j0 := nat_nonneg (R := R) j
+  have jj := mul_nonneg j0 j0
+  have sp : 0 < s := by lin only [hs, jj, zero_lt_one (R := R)]
+  have kp : 0 < k := by
+    rcases Nat.eq_zero_or_pos j with z | z
+    · subst z; rw [hk, nat_zero]; lin only [zero_lt_one (R := R)]
+    · have g := nat_lt (R := R) z
+      rw [nat_zero] at g
+      have p := mul_nonneg j0 (show (0 : R) ≤ nat j - 1 by lin only [g])
+      lin only [hk, p, zero_lt_one (R := R)]
+  have sk := mul_pos sp kp
+  have e1 : P.w1 = P.y - (1 - nat i * nat i) * P.d := by lin only [page.2]
+  have e2 : P.w2 = nat i * P.d - P.x := by lin only [page.1]
+  have tj := mulEQ tied (nat j)
+  unfold Field.blocks Has Half.has
+  simp only [List.forall_mem_cons, List.forall_mem_map, Field.v1, Field.v2, Field.v3]
+  have f1 : s * P.x + P.w2 * 0 - P.w3 * 2 = s * P.x + P.y := by lin only [tied]
+  have f2 : s * P.y + P.w3 * (4 * nat j) - P.w1 * 0 = k * P.y := by rw [hs, hk]; lin only [tj]
+  rw [f1, f2]
+  refine and_congr ?_ ?_
+  · have e : -(4 * nat j * k) * (s * P.x + P.y) + (4 * nat j - 2 * s) * (k * P.y) +
+        s * k * (s * P.d + P.w1 * 2 - P.w2 * (4 * nat j)) =
+        (s * k) * ((2 * ((nat i - nat j) * (nat i - nat j)) - 1) * P.d) := by
+      rw [e1, e2, hs]; ring
+    rw [e]
+    constructor
+    · intro h
+      by_cases ij : i = j
+      · refine ⟨ij, fun d1 => h ?_⟩
+        have d2 : P.d = 0 := by lin only [d0, d1]
+        rw [d2]
+        lin
+      · have a := mul_nonneg (sub_nonneg (apart (R := R) ij)) d0
+        have b := mul_nonneg (le_of_lt sk)
+          (show 0 ≤ (2 * ((nat i - nat j) * (nat i - nat j)) - 1) * P.d by lin only [a, d0])
+        exact absurd h fun k => by lin only [k, b]
+    · rintro ⟨ij, d1⟩
+      subst ij
+      have a := mul_pos sk d1
+      lin only [a]
+  · constructor
+    · intro h a ha
+      refine (scale_lt sk).mp ?_
+      have g := h a ha
+      lin only [g]
+    · intro h a ha
+      have g := (scale_lt sk).mpr (h a ha)
+      lin only [g]
+
+/-- On page `i`, the contacts of group 4 ask for one thing. Above height zero the point is
+in the hall or in a room that page `i` opens. -/
+theorem discs_free {N : R} (hN : 0 < N) (n m : Nat) (S : Nat → Nat → Bool) (P : Pose R) (i : Nat)
+    (hi : i ≤ m) (tied : P.y + 2 * P.w3 = 0) (d0 : 0 ≤ P.d) (page : OnPage i P) :
+    (∀ F ∈ (List.range (m+1)).bind (disc n m S), ¬ F.blocks N P) ↔
+      (0 < P.d → InPage n m S i N P.x P.y) := by
+  have a := outside_free (K := n * (m+2)) (x := P.x) (y := P.y) hN (top_bounds (R := R) m)
+    (isOpen_zero m S i) (isOpen_last n m S i)
+  constructor
+  · intro h d1
+    refine a.mp fun t ht g => ?_
+    exact h _ (List.mem_bind.mpr ⟨i, List.mem_range.mpr (Nat.lt_succ_of_le hi),
+      List.mem_map.mpr ⟨t, ht, rfl⟩⟩) ((disc_blocks i i P t rfl rfl tied d0 page).mpr ⟨⟨rfl, d1⟩, g⟩)
+  · intro h F hF b
+    obtain ⟨j, _, hj⟩ := List.mem_bind.mp hF
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hj
+    obtain ⟨⟨ij, d1⟩, g⟩ := (disc_blocks j i P t rfl rfl tied d0 page).mp b
+    subst ij
+    exact a.mpr (h d1) t ht g
+
 /-! ## Whole numbers are an example -/
 
 instance : Num Int where
@@ -1506,8 +1686,8 @@ example : (contacts (R := Int) 3 3 fun j p => j != 0 && (p != (j+1) % 3)).length
 
 /-! ## What is missing
 
-1. Groups 3, 4 and 5 leave free exactly the positions that their comments name. Groups 1
-   and 2 are done, in `tie_free` and `pages_free`.
+1. Each window of group 5 removes only points of its own wall and its own page. Groups 1
+   to 4 are done, in `tie_free`, `pages_free`, `ground_free` and `discs_free`.
 2. All contacts together leave free exactly the positions in `Space`.
 3. Every contact is open in its escape direction, so two opposing rods can carry it out.
 -/
