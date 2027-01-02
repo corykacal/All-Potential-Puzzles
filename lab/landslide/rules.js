@@ -294,12 +294,12 @@
     return out ? k / out : 2 * cap;
   }
 
-  /** Lay bars of the given lengths and the coin at random. Null when they do not fit. */
-  function scatter(w, h, slot, lengths, dice) {
+  /** Lay the coin and the bars, given as [axis, cells], at random. Null when they do not fit. */
+  function scatter(w, h, slot, bars, dice) {
     const used = new Uint8Array(w * h), d = {w, h, slot, coin: [0, 0], bars: []};
-    for (const n of lengths) for (let t = 0; ; t++) {
+    for (const [axis, n] of bars) for (let t = 0; ; t++) {
       if (t === 60) return null;
-      const axis = dice(2) ? "x" : "y", x = dice(axis === "x" ? w - n + 1 : w), y = dice(axis === "y" ? h - n + 1 : h);
+      const x = dice(axis === "x" ? w - n + 1 : w), y = dice(axis === "y" ? h - n + 1 : h);
       const c = Array.from({length: n}, (_, k) => axis === "x" ? y * w + x + k : (y + k) * w + x);
       if (c.some(i => used[i])) continue;
       for (const i of c) used[i] = 1;
@@ -316,9 +316,12 @@
     return {...d, coin: [s[0] % d.w, s[0] / d.w | 0], bars};
   }
 
-  // One set of bars serves all four levels. Tilts of the shortest solution, least share of
-  // live steps, longest dull run, strokes a shaker needs, finds to pick the best from.
-  const kit = {w: 6, h: 6, slot: 5, bars: [3, 3, 2, 2, 2, 2, 2, 2]}, grades = [
+  // One set of pieces serves every level and every seed: four bars that lie across and four
+  // that lie upright. The slot is in the front right corner.
+  const kit = {w: 6, h: 6, slot: 5, bars: [["x", 3], ["y", 3], ["x", 2], ["y", 2], ["x", 2], ["y", 2], ["x", 2], ["y", 2]]};
+  // Tilts of the shortest solution, least share of live steps, longest dull run, strokes a
+  // shaker needs, finds to pick the best from.
+  const grades = [
     {lo: 5, hi: 8, live: .3, dull: 2, strokes: 0, finds: 3},
     {lo: 9, hi: 13, live: .4, dull: 2, strokes: 600, finds: 3},
     {lo: 14, hi: 19, live: .45, dull: 3, strokes: 1500, finds: 3},
