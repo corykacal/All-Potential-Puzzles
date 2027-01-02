@@ -50,8 +50,10 @@
   /** Every position as one number. free holds two bits per slider: can it step down, can it step up? */
   function space(p) {
     const {stops} = p, n = stops.length, step = Array(n).fill(1);
+    // Two bits each in a 32-bit number
+    if (n > 16) throw Error("At most 16 sliders");
     for (let i = n - 2; i >= 0; i--) step[i] = step[i + 1] * stops[i + 1];
-    const size = step[0] * stops[0], ok = new Uint8Array(size).fill(1), free = new Uint16Array(size);
+    const size = step[0] * stops[0], ok = new Uint8Array(size).fill(1), free = new Uint32Array(size);
     const at = (s, i) => (s / step[i] | 0) % stops[i];
     if (p.rules) {
       for (const {a, b, t} of p.rules) for (let s = 0; s < size; s++) if (!t[at(s, a) * stops[b] + at(s, b)]) ok[s] = 0;
