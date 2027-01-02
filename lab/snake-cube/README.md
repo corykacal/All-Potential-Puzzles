@@ -17,7 +17,7 @@ If a board can be won, no roll can spoil it. One printed kit plays every board, 
 | Rules, solver, boards | Typical shortest solutions of 12, 18, 23 and 28 rolls. A second solver agrees on 16 boards | `pockets.js`, `boards.json`, `test_pockets.js`, `verify_pockets.py` |
 | Full search | Code that searched 4 × 4 boards with up to 4 posts | `search/` |
 | Solids | Digital checks pass at 40 mm. Wrong pegs are blocked by at least 0.79 mm. About 142 g | `pockets-mesh.js`, `pockets-shapes.js`, `pockets_fit.py`, `test_pockets_mesh.js` |
-| Theorem | `Pockets.lean` has no `sorry`. A script checks the statements that are not in Lean | `THEOREM.md`, `Pockets.lean`, `check_theorem.py` |
+| Theorem | `Pockets.lean` has no `sorry`. A script checks the statements that are not in Lean | `THEOREM.md`, [Pockets.lean](../../proofs/Pockets.lean), `check_theorem.py` |
 | Website page | Won at the shortest length in Chromium by keyboard and touch | `../site/pockets/` |
 
 **Limits.** At 34 mm the peg springs fail their strain check. At 46 mm the rolling sweep has not been run. The 213 × 234 mm plate needs splitting on a 220 mm bed. Seeds start to repeat after a few hundred to a few thousand boards, depending on level. The longest Expert boards can freeze the page for about 2.6 seconds. Only a print can show the real click, the wear and whether the cube tips cleanly. Print the small test plate first.

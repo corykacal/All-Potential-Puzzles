@@ -178,22 +178,23 @@ theorem block_theorem {s : State} (F : Fair floor s) (x y w h : Int)
 
 `Fair` says that the set-up is legal: the cube stands on a bare cell, and the pegs have different cells, different shapes and empty pockets waiting for them. `room_theorem` says the same for both kinds of room, `turning_theorem` for every region in which all 12 stances occur.
 
-[Pockets.lean](Pockets.lean) needs only core Lean 4.12.0 and has no `sorry`. Its last lines print the axioms: `propext`, `Quot.sound` and, for B, `Classical.choice`. The board there is any predicate on ℤ × ℤ, so infinite boards are included, and the pegs are any finite list with different cells and different shapes.
+[Pockets.lean](../../../proofs/Pockets.lean) needs only core Lean 4.12.0 and has no `sorry`. Its last lines print the axioms: `propext`, `Quot.sound` and, for B, `Classical.choice`. The board there is any predicate on ℤ × ℤ, so infinite boards are included, and the pegs are any finite list with different cells and different shapes.
 
 [check_theorem.py](check_theorem.py) has its own exact solver over cell, stance and pegs left, which knows nothing of the theorem. In a separate one-time comparison it gave the same shortest solutions as `pockets.js` on 24 boards with all four twists.
 
 ```sh
-lean Pockets.lean                        # about half a minute
+lean ../../../proofs/Pockets.lean        # under a minute
 python3 -B check_theorem.py              # about half a minute
 python3 -B check_theorem.py --deep       # about a minute, needs g++
 ```
 
 ## Prior work
 
-The parity of rolls and the 12 stances per cell are standard and already used in [rolling_mission](../../../research/puzzles/rolling_mission.md). Three short web searches found these relatives.
+The parity of rolls and the 12 stances per cell are standard and already used in [rolling_mission](../../../research/puzzles/rolling_mission.md). Short web searches found these relatives.
 
 - Simon Tatham's [Cube](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/cube.html) rolls a cube to gather six blue squares. Any face can take any square and can lose it again.
 - De Biasi, [Rolling a Cube can be Tricky](https://www.nearly42.org/vdisk/cstheory/rollingcubenpc3.pdf), shows that rolling a die over a labeled board with blocked cells and no free cells is NP-complete. Here it is easy to decide whether a board can be won, because a cell is free for good once its peg is gone.
+- Holzer and Jakobi, [On the complexity of rolling block and Alice mazes](https://jlupub.ub.uni-giessen.de/bitstream/jlupub/7581/1/Ifig_report1202.pdf), Theorem 3, note that mazes for a rolling cube without labels are trivial. Here the faces matter.
 - Baes and others, [Rolling Polyhedra on Tessellations](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FUN.2022.6), study which part of the plane a rolling polyhedron can reach. Only the abstract was read.
 - [Path planning for the Platonic solids on prescribed grids by edge-rolling](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8171926/) treats open grids without obstacles.
 

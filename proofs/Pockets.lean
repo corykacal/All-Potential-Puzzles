@@ -1,10 +1,11 @@
 /-
 Pockets: a cube with six pockets rolls over a board and collects up to six pegs.
-Core Lean 4.12, no Mathlib.   Check:  lean Pockets.lean
+Core Lean 4.12, no Mathlib.   Check:  lean proofs/Pockets.lean
 
 The board is any predicate on Int x Int, so it may have any size and shape,
 even an infinite one. The pegs are any finite list with different cells and
-different shapes. The words and pictures are in THEOREM.md.
+different shapes. The words and pictures are in
+lab/snake-cube/pockets/THEOREM.md.
 -/
 namespace Pockets
 

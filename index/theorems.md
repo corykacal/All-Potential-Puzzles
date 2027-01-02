@@ -446,6 +446,13 @@
 - for: cost bound
 - needs: night_frame
 
+### never_stuck
+- status: lean
+- where: proofs/Pockets.lean `never_stuck` `room_theorem` `block_theorem` `turning_theorem` `shapes_never_matter` `block_is_not_enough` `ring_is_not_enough`; lab/snake-cube/pockets/THEOREM.md
+- says: A cube with six pockets rolls over a board and picks up pegs. If the start can be won, every position reached from it can be won. If bare cells lead the cube to a bare 2 by 3 block, the board can be won exactly when no peg is walled off. Shapes and the first twist then make no difference. A 2 by 2 block or a ring around a post is not enough.
+- limits: At most six pegs with different shapes, and pegs never return to the board. It is about the rules. No printed cube has been tried.
+- for: example limit
+
 ### lean_backing
 - status: written
 - where: handoff/universal-research/lean_audit/research/lean_audit.md; handoff/universal-research/lean_audit/research/lean_coverage.md
