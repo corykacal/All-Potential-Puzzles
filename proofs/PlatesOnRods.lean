@@ -1,7 +1,6 @@
 /-!
-WORK IN PROGRESS. So far this file holds the definitions, the places of the parts, the
-contacts of plates and rods, and the places that a rule allows its rod. Still unproved: the
-play and the theorem itself.
+WORK IN PROGRESS. So far this file holds the definitions and a full list of the arrangements
+of plates and rods in the box. Still unproved: the play and the theorem itself.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -574,5 +573,168 @@ theorem allowed_joined {c : Rule I} {s : I → Bool} {w v : Bool × Bool} (hw : 
       · have first : Walk (Allowed c s) (p, true) (p', true) :=
           .hop (.stay hw) (.inl ⟨hp, rfl⟩) (upper p p' hw)
         exact .hop first (.inr ⟨rfl, hq⟩) hv
+
+/-! ### The full arrangements -/
+
+theorem nth_small {F : List (Rule I)} (small : ∀ c, c ∈ F → c.length ≤ 3) (r : Int) :
+    (nth F r).length ≤ 3 := by
+  show ((F.get? r.toNat).getD []).length ≤ 3
+  cases e : F.get? r.toNat with
+  | none => exact Nat.zero_le _
+  | some c => exact small c (List.get?_mem e)
+
+/-- The arms of a choice lie in the layer where the plate of its piece is wrong. -/
+theorem layer_iff (m n : Nat) (a b : Bool) :
+    3 * (m : Int) + 1 + bit a = 3 * n + (if b then 1 else 2) ↔ m = n ∧ b ≠ a := by
+  cases a <;> cases b <;> simp [bit] <;> omega
+
+theorem plan_sound {code : I → Nat} {N : Nat} (lt : ∀ i, code i < N) {F : List (Rule I)}
+    (small : ∀ c, c ∈ F → c.length ≤ 3) : (plan code N F).Sound := by
+  constructor
+  · rintro r y ⟨-, l, -, hy⟩
+    have := lt l.1
+    simp only [plan]
+    split at hy <;> omega
+  · rintro r i s hs ⟨-, l, hl, hy⟩
+    have hi : (code l.1 : Int) = i := by split at hy <;> omega
+    rcases choice_all (nth_small small r) hl with h | h | h
+    · exact .inl ⟨l, h, hi⟩
+    · exact .inr (.inl ⟨l, h, hi⟩)
+    · exact .inr (.inr ⟨l, h, hi⟩)
+
+/-- A rod is free of all plates exactly in the places that its rule allows. -/
+theorem free_iff {code : I → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+    {F : List (Rule I)} {r : Int} {s : I → Bool} {w : Bool × Bool} (ne : nth F r ≠ []) :
+    Allowed (nth F r) s w ↔ ∀ j, ¬ ((plan code N F).arm r (3 * code j + 1 + bit (s j)) ∧
+      (plan code N F).stop r (use w) (code j)) := by
+  constructor
+  · rintro ⟨-, h⟩ j ⟨⟨sharp, l, hl, hy⟩, m, hm, mj⟩
+    obtain ⟨k, hk, e⟩ := h sharp
+    have km : k = m := Option.some.inj (hk.symm.trans hm)
+    subst km
+    have hk := choice_mem hk
+    obtain ⟨jl, wrong⟩ := (layer_iff _ _ _ _).mp hy
+    have mj := inj _ _ (Int.ofNat.inj mj)
+    have lj := inj _ _ jl
+    obtain ⟨_, a⟩ := k
+    obtain ⟨_, b⟩ := l
+    simp only at mj lj e wrong
+    subst mj
+    subst lj
+    rw [e] at wrong
+    cases a <;> cases b
+    · exact wrong rfl
+    · exact sharp _ hl hk
+    · exact sharp _ hk hl
+    · exact wrong rfl
+  · intro free
+    refine ⟨ne, fun sharp => ?_⟩
+    obtain ⟨l, hl⟩ := choice_some ne (use_le w)
+    exact ⟨l, hl, Classical.byContradiction fun wrong => free l.1
+      ⟨⟨sharp, l, choice_mem hl, (layer_iff _ _ _ _).mpr ⟨rfl, fun e => wrong e.symm⟩⟩,
+        l, hl, rfl⟩⟩
+
+/-- The arrangement that belongs to a position of the plates and a place of every rod. -/
+def place {m : Nat} (s : I → Bool) (w : Fin m → Bool × Bool) : I ⊕ Fin m → Place
+  | .inl i => (0, bit (s i), 0)
+  | .inr r => (bit (w r).1, 0, bit (w r).2)
+
+theorem bit_or (b : Bool) : bit b = 0 ∨ bit b = 1 := by
+  cases b
+  · exact .inl rfl
+  · exact .inr rfl
+
+theorem bit_inj {a b : Bool} (h : bit a = bit b) : a = b := by
+  cases a <;> cases b <;> simp [bit] at h ⊢
+
+theorem bit_of {d : Int} (h : d = 0 ∨ d = 1) : d = bit (decide (d = 1)) := by
+  rcases h with rfl | rfl <;> rfl
+
+theorem nth_get (F : List (Rule I)) (r : Fin F.length) : nth F (r.val : Int) = F.get r := by
+  show (F.get? r.val).getD [] = F.get r
+  rw [List.get?_eq_get r.isLt]
+  rfl
+
+/-- The full arrangements of the box are known. Every plate is in one of its two places,
+every rod is in one of its four places, and every rule allows the place of its rod. -/
+theorem fits_iff {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+    (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3)
+    (a : (V ⊕ H) ⊕ Fin F.length → Place) :
+    (build code N F).Fits a ↔
+      ∃ s w, a = place s w ∧ ∀ r : Fin F.length, Allowed (F.get r) s (w r) := by
+  have sound := plan_sound lt small
+  have touch := contact (plan code N F) sound
+  constructor
+  · intro fits
+    have hp : ∀ i, (a (.inl i)).1 = 0 ∧ ((a (.inl i)).2.1 = 0 ∨ (a (.inl i)).2.1 = 1) ∧
+        (a (.inl i)).2.2 = 0 := fun i =>
+      plate_place (plan code N F) (code i) (by omega) (Int.ofNat_lt.mpr (lt i)) _
+        (fits.inside (.inl i))
+    have hr : ∀ r : Fin F.length, ((a (.inr r)).1 = 0 ∨ (a (.inr r)).1 = 1) ∧
+        (a (.inr r)).2.1 = 0 ∧ ((a (.inr r)).2.2 = 0 ∨ (a (.inr r)).2.2 = 1) ∧
+        ¬ (plan code N F).spoiled r.val := fun r =>
+      rod_place (plan code N F) r.val (by omega) (Int.ofNat_lt.mpr r.isLt) _
+        (fits.inside (.inr r))
+    have shape : a = place (fun i => decide ((a (.inl i)).2.1 = 1))
+        (fun r => (decide ((a (.inr r)).1 = 1), decide ((a (.inr r)).2.2 = 1))) := by
+      funext p
+      cases p with
+      | inl i =>
+        obtain ⟨h1, h2, h3⟩ := hp i
+        exact Prod.ext h1 (Prod.ext (bit_of h2) h3)
+      | inr r =>
+        obtain ⟨h1, h2, h3, -⟩ := hr r
+        exact Prod.ext (bit_of h1) (Prod.ext h2 (bit_of h3))
+    refine ⟨_, _, shape, fun r => ?_⟩
+    have good := (hr r).2.2.2
+    rw [← nth_get]
+    refine (free_iff inj (N := N) good).mpr fun j hit => ?_
+    rw [← pick_bit] at hit
+    obtain ⟨x, y, z, h, g⟩ := (touch r.val (code j) (by omega) (Int.ofNat_lt.mpr r.isLt)
+      (by omega) (Int.ofNat_lt.mpr (lt j)) good _ _ _ (bit_or _) (bit_or _) (bit_or _)).mpr hit
+    refine fits.apart (.inr r) (.inl j) (by simp) x y z ?_ ?_
+    · rw [shape]
+      exact h
+    · rw [shape]
+      exact g
+  · rintro ⟨s, w, rfl, ok⟩
+    have good : ∀ r : Fin F.length, ¬ (plan code N F).spoiled r.val := fun r empty =>
+      (ok r).1 (nth_get F r ▸ empty)
+    have free : ∀ (r : Fin F.length) (j : V ⊕ H) (x y z : Int),
+        Covers ((plan code N F).rod r.val) (bit (w r).1, 0, bit (w r).2) x y z →
+        Covers ((plan code N F).plate (code j)) (0, bit (s j), 0) x y z → False := by
+      intro r j x y z h g
+      have hit := (touch r.val (code j) (by omega) (Int.ofNat_lt.mpr r.isLt)
+        (by omega) (Int.ofNat_lt.mpr (lt j)) (good r) _ _ _ (bit_or _) (bit_or _)
+        (bit_or _)).mp ⟨x, y, z, h, g⟩
+      rw [pick_bit] at hit
+      have ok' := ok r
+      rw [← nth_get] at ok'
+      exact (free_iff inj (N := N) (good r)).mp ok' j hit
+    constructor
+    · intro p x y z h
+      cases p with
+      | inl i =>
+        exact plate_fits (plan code N F) (code i) (by omega) (Int.ofNat_lt.mpr (lt i)) _
+          (bit_or _) x y z h
+      | inr r =>
+        exact rod_fits (plan code N F) sound r.val (by omega) (Int.ofNat_lt.mpr r.isLt)
+          (good r) _ _ (bit_or _) (bit_or _) x y z h
+    · intro p q ne x y z h g
+      cases p with
+      | inl i =>
+        cases q with
+        | inl j =>
+          exact plates_apart (plan code N F) (code i) (code j)
+            (fun e => ne (congrArg Sum.inl (inj _ _ (Int.ofNat.inj e)))) _ _
+            (bit_or _) (bit_or _) x y z h g
+        | inr r => exact free r i x y z g h
+      | inr r =>
+        cases q with
+        | inl j => exact free r j x y z h g
+        | inr t =>
+          exact rods_apart (plan code N F) r.val t.val
+            (fun e => ne (congrArg Sum.inr (Fin.ext (Int.ofNat.inj e)))) _ _ _ _
+            (bit_or _) (bit_or _) (good r) (good t) x y z h g
 
 end PlatesOnRods
