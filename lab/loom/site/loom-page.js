@@ -165,9 +165,14 @@
       to===game.last?"Pull the fish out.":(to>from?"Pull the fish on ":"Push the fish back ")+count(n,"step")+".";
   };
 
+  // A level without a fish of its own takes the nearest one that has some.
+  const ofLevel=level=>{
+    const all=fish.map((f,k)=>k), far=k=>Math.abs(levelOf(k)-level), least=Math.min(...all.map(far));
+    return all.filter(k=>far(k)===least);
+  };
   // The fish with this number. Any other number picks one of the same level.
   function pick(level,seed) {
-    const same=fish.map((f,k)=>k).filter(k=>levelOf(k)===level), own=same.find(k=>fish[k].seed===seed);
+    const same=ofLevel(level), own=same.find(k=>fish[k].seed===seed);
     return own??same[seed%same.length];
   }
   /** The next fish in the list, easiest first. After the last one it starts again. */
@@ -177,7 +182,7 @@
     title:"Loom", subtitle:"Free the fish",
     fields:[], printFields:[], defaults:()=>({}),
     nextSeed:(p,seed,fresh,level)=>{
-      const same=fish.filter((f,k)=>levelOf(k)===level), k=same.findIndex(f=>f.seed===seed);
+      const same=ofLevel(level).map(k=>fish[k]), k=same.findIndex(f=>f.seed===seed);
       return same[(k<0?seed%same.length:k)+1]?.seed??same[0].seed;
     },
     build(p,level,seed) {

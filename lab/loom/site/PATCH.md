@@ -39,9 +39,17 @@ If a shared file has changed so much that the script can't find the line it look
 
 Nothing else in the shared scripts changes. `loom-play.js` wraps the play list, the solution player and the picture maker from outside and passes every other puzzle on untouched.
 
+## Tests
+
+```sh
+node lab/loom/site/test_loom_site.js              # patches docs/ in memory and plays there
+node lab/loom/site/test_loom_site.js --serve 8123 # shows the patched website without writing a file
+```
+
+The test checks 200 random pushes on two fish against `rules.js` and against the walls read straight from the map, and notices one missing wall. It plays every stored solution, checks that no fish can back out past the latches, and that a leg in the drawing meets a wall exactly where the rules stop it. It drags the fish and the floats on a stand-in for the page. How a real finger or a real print feels is not tested.
+
 ## Unfinished
 
 - **Parts to print.** `loom-mesh.js` draws a frame for six rows, the fish has five. Until it has five, only the fish is a solid and the page offers no download. Next step: once `LoomMesh.rows` is 5, return the whole kit from `build` in `loom-page.js`.
 - **Fish.** Eight dealt fish are stored in `loom-page.js`. If `LoomFish.samples` exists, the page takes that list instead.
-- **Test.** `test_loom_site.js` is not written yet. Next step: compare 200 random moves with `rules.js`.
 - **Look.** The page has not been seen in a browser or on paper yet. Next step: 320, 390 and desktop width, then the printed How to play in gray.
