@@ -10,7 +10,7 @@
     if (!globalThis.LoomMesh) require("./loom-mesh.js");
   }
   const R=LoomRules, {range}=R, rows=LoomMesh.rows;
-  const levels=[{beads:2,pushes:12},{beads:3,pushes:20},{beads:3,pushes:32},{beads:4,pushes:45}];
+  const levels=[{beads:2,pushes:12},{beads:3,pushes:20},{beads:3,pushes:32},{beads:4,pushes:40}];
   // Every second hole gets a rod.
   const rodsOf=beads=>range(beads).map(i=>2*i);
 
@@ -79,7 +79,7 @@
     }
     // Walls and rims, lifting anything, and the card the wrong side up.
     function blocked(at) {
-      const out=[], here=names.reduce((o,_,i)=>({...o,...put(i,at[i])}),{});
+      const out=[], here=pose(at);
       names.forEach((name,i)=>{
         for (const e of [0,1]) if (!open(at,i,e) && (i?over(at,i):e?at[0]<end:at[0]>0)) out.push({id:name+(e?"+":"-"),path:[{},put(i,at[i]+(e?1:-1))]});
         out.push({id:"lift "+name,path:[{},{[name]:{...here[name],dz:3}}]});
@@ -87,11 +87,10 @@
       if (!at[0]) { const over={rotate:Math.PI,axis:[1,0,0],pivot:[0,0,s.floor+s.thick/2]}; out.push({id:"upside down",path:[{Card:{...over,dx:25}},{Card:{...over,dx:0}}]}); }
       return out;
     }
-    let at=home;
-    const solution=path.map(([i,,to])=>{ at=step(at,i,to-at[i]); return (i?"bead "+i:"card")+" to "+to; });
-    return {start:home,solution,moves,blocked,won:x=>x[0]===end,
-      pose:x=>names.reduce((o,_,i)=>({...o,...put(i,x[i])}),{}),
-      show:{start:{},win:names.reduce((o,_,i)=>({...o,...put(i,at[i])}),{})},
+    const way=[home], pose=at=>names.reduce((o,_,i)=>({...o,...put(i,at[i])}),{});
+    for (const [i,from,to] of path) way.push(step(way.at(-1),i,to-from));
+    return {start:home,solution:path.map(([i,,to])=>(i?"bead "+i:"card")+" to "+to),moves,blocked,won:x=>x[0]===end,pose,
+      show:{start:{},mid:pose(way[way.length>>1]),win:pose(way.at(-1))},
       press:{"Rod*|Frame":.3},directions:["+x","-x","-y","+z"]};
   }
 
