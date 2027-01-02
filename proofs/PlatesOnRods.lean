@@ -1,7 +1,7 @@
 /-!
 WORK IN PROGRESS. All theorems are proved: build_same, build_made, pushes_play, rules_box,
-every_box, circuit_box, machine_box and box_iff_undoable. Still to do: the final text at the top
-of this file.
+every_box, circuit_box, machine_box, box_iff_undoable and steps_route. Still to do: the final
+text at the top of this file.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -1968,5 +1968,266 @@ theorem box_iff_undoable {Z : Puzzle P}
     exact ⟨K, _, inferInstance, _, _, read, two, one⟩
   · rintro ⟨_, _, _, _, _, _, _, plays⟩
     exact undoable_of_box plays
+
+/-! ### Continuous sliding
+
+`GridMotion.lean` treats solids that slide without steps, many at once and at different speeds.
+Its theorem `glide_iff_whole` says that such a motion joins two whole arrangements exactly when
+a walk of whole steps does. Here we show that these walks are the pushes of this file, so
+continuous sliding solves nothing new. `Step` is copied from that file. `Clear` is what `Legal`
+means there, by its theorem `legal_whole`. -/
+
+/-- The three axes. -/
+inductive Axis
+  | first | second | third
+
+/-- How far a shift goes along one axis. -/
+def along (d : Place) : Axis → Int
+  | .first => d.1
+  | .second => d.2.1
+  | .third => d.2.2
+
+/-- The solids of a box. The walls are one more solid, called `none`. -/
+def Box.solid (B : Box V) : Option B.Part → (Axis → Int) → Prop
+  | none => fun c => ¬ B.hollow (c .first) (c .second) (c .third)
+  | some p => fun c => B.shape p (c .first) (c .second) (c .third)
+
+/-- An arrangement of the parts together with the walls, which are not shifted. -/
+def grid (a : P → Place) : Option P → Axis → Int
+  | none => fun _ => 0
+  | some p => along (a p)
+
+/-- No two solids share a cube. -/
+def Clear (shape : P → (K → Int) → Prop) (g : P → K → Int) : Prop :=
+  ∀ p q c d, p ≠ q → shape p c → shape q d → ¬ ∀ x, g p x + c x = g q x + d x
+
+/-- A whole step. A group of parts in `M` slides by one cube along one axis. -/
+def Step (M : P → Prop) (g h : P → K → Int) : Prop :=
+  ∃ (S : P → Prop) (x : K) (e : Int), (e = 1 ∨ e = -1) ∧ (∃ p, S p) ∧ (∀ p, S p → M p) ∧
+    (∀ p, S p → h p x = g p x + e) ∧ ∀ p y, (S p → y ≠ x) → h p y = g p y
+
+/-- A walk of whole steps from `g` that stops only at clear arrangements. -/
+inductive Steps (shape : P → (K → Int) → Prop) (M : P → Prop) (g : P → K → Int) :
+    (P → K → Int) → Prop
+  | stay : Clear shape g → Steps shape M g g
+  | step {h k} : Steps shape M g h → Step M h k → Clear shape k → Steps shape M g k
+
+theorem covers_of {s : Solid} {d : Place} {c : Axis → Int} (h : s (c .first) (c .second) (c .third))
+    {x y z : Int} (hx : d.1 + c .first = x) (hy : d.2.1 + c .second = y) (hz : d.2.2 + c .third = z) :
+    Covers s d x y z := by
+  have ex : x - d.1 = c .first := by omega
+  have ey : y - d.2.1 = c .second := by omega
+  have ez : z - d.2.2 = c .third := by omega
+  show s (x - d.1) (y - d.2.1) (z - d.2.2)
+  rw [ex, ey, ez]
+  exact h
+
+theorem clear_iff {B : Box V} {a : B.Part → Place} : Clear B.solid (grid a) ↔ B.Fits a := by
+  constructor
+  · intro clear
+    constructor
+    · intro p x y z cover
+      refine Classical.byContradiction fun wall => ?_
+      refine clear none (some p) (along (x, y, z))
+        (along (x - (a p).1, y - (a p).2.1, z - (a p).2.2)) (by simp) wall cover fun k => ?_
+      cases k <;> simp only [grid, along] <;> omega
+    · intro p q ne x y z one two
+      refine clear (some p) (some q) (along (x - (a p).1, y - (a p).2.1, z - (a p).2.2))
+        (along (x - (a q).1, y - (a q).2.1, z - (a q).2.2)) (by simpa using ne) one two
+        fun k => ?_
+      cases k <;> simp only [grid, along] <;> omega
+  · intro fits p q c d ne one two same
+    have sx := same .first
+    have sy := same .second
+    have sz := same .third
+    cases p with
+    | none =>
+      cases q with
+      | none => exact ne rfl
+      | some q =>
+        simp only [grid, along, Int.zero_add] at sx sy sz
+        exact one (fits.inside q _ _ _ (covers_of two sx.symm sy.symm sz.symm))
+    | some p =>
+      cases q with
+      | none =>
+        simp only [grid, along, Int.zero_add] at sx sy sz
+        exact two (fits.inside p _ _ _ (covers_of one sx sy sz))
+      | some q =>
+        simp only [grid, along] at sx sy sz
+        exact fits.apart p q (fun e => ne (by rw [e])) _ _ _ (covers_of one sx sy sz)
+          (covers_of two rfl rfl rfl)
+
+theorem grid_inj {a b : P → Place} (h : grid a = grid b) : a = b := by
+  funext p
+  have e : ∀ x, along (a p) x = along (b p) x := fun x => congrFun (congrFun h (some p)) x
+  exact Prod.ext (e .first) (Prod.ext (e .second) (e .third))
+
+theorem push_step {S : P → Prop} {a b : P → Place} (push : Push S a b) (one : ∃ p, S p) :
+    Step (· ≠ none) (grid a) (grid b) := by
+  obtain ⟨d, near, go, rest⟩ := push
+  have axis : ∃ (x : Axis) (e : Int), (e = 1 ∨ e = -1) ∧ along d x = e ∧
+      ∀ y, y ≠ x → along d y = 0 := by
+    unfold Near at near
+    simp only at near
+    rcases near with ⟨h, h', h''⟩ | ⟨h, h', h''⟩ | ⟨h, h', h''⟩
+    · refine ⟨.first, d.1, by omega, rfl, fun y ne => ?_⟩
+      cases y
+      · exact absurd rfl ne
+      · exact h'
+      · exact h''
+    · refine ⟨.second, d.2.1, by omega, rfl, fun y ne => ?_⟩
+      cases y
+      · exact h
+      · exact absurd rfl ne
+      · exact h''
+    · refine ⟨.third, d.2.2, by omega, rfl, fun y ne => ?_⟩
+      cases y
+      · exact h
+      · exact h'
+      · exact absurd rfl ne
+  obtain ⟨x, e, unit, hx, hy⟩ := axis
+  refine ⟨fun q => ∃ p, q = some p ∧ S p, x, e, unit, ?_, ?_, ?_, ?_⟩
+  · obtain ⟨p, hp⟩ := one
+    exact ⟨some p, p, rfl, hp⟩
+  · rintro _ ⟨p, rfl, _⟩
+    simp
+  · rintro _ ⟨p, rfl, hp⟩
+    show along (b p) x = along (a p) x + e
+    rw [go p hp, ← hx]
+    cases x <;> rfl
+  · intro q y h
+    cases q with
+    | none => rfl
+    | some p =>
+      show along (b p) y = along (a p) y
+      by_cases hp : S p
+      · have zero := hy y (h ⟨p, rfl, hp⟩)
+        rw [go p hp]
+        cases y <;> simp only [along] at zero ⊢ <;> omega
+      · rw [rest p hp]
+
+theorem step_push {a : P → Place} {h : Option P → Axis → Int}
+    (step : Step (· ≠ none) (grid a) h) :
+    ∃ (S : P → Prop) (b : P → Place), h = grid b ∧ Push S a b := by
+  obtain ⟨S, x, e, unit, _, moves, go, rest⟩ := step
+  refine ⟨fun p => S (some p), fun p => (h (some p) .first, h (some p) .second, h (some p) .third), ?_, ?_⟩
+  · funext q y
+    cases q with
+    | none => exact rest none y fun s => absurd rfl (moves none s)
+    | some p => cases y <;> rfl
+  · have still : ∀ p y, (S (some p) → y ≠ x) → h (some p) y = along (a p) y :=
+      fun p => rest (some p)
+    have moved : ∀ p, S (some p) → h (some p) x = along (a p) x + e := fun p => go (some p)
+    cases x with
+    | first =>
+      refine ⟨(e, 0, 0), .inl ⟨by show e = 0 + 1 ∨ e = 0 - 1; omega, rfl, rfl⟩,
+        fun p s => ?_, fun p s => ?_⟩
+      · have hx := moved p s
+        have hy := still p .second fun _ => by simp
+        have hz := still p .third fun _ => by simp
+        simp only [along] at hx hy hz
+        simp only [hx, hy, hz, Int.add_zero]
+      · have hx := still p .first fun t => absurd t s
+        have hy := still p .second fun t => absurd t s
+        have hz := still p .third fun t => absurd t s
+        simp only [along] at hx hy hz
+        simp only [hx, hy, hz]
+    | second =>
+      refine ⟨(0, e, 0), .inr (.inl ⟨rfl, by show e = 0 + 1 ∨ e = 0 - 1; omega, rfl⟩),
+        fun p s => ?_, fun p s => ?_⟩
+      · have hx := still p .first fun _ => by simp
+        have hy := moved p s
+        have hz := still p .third fun _ => by simp
+        simp only [along] at hx hy hz
+        simp only [hx, hy, hz, Int.add_zero]
+      · have hx := still p .first fun t => absurd t s
+        have hy := still p .second fun t => absurd t s
+        have hz := still p .third fun t => absurd t s
+        simp only [along] at hx hy hz
+        simp only [hx, hy, hz]
+    | third =>
+      refine ⟨(0, 0, e), .inr (.inr ⟨rfl, rfl, by show e = 0 + 1 ∨ e = 0 - 1; omega⟩),
+        fun p s => ?_, fun p s => ?_⟩
+      · have hx := still p .first fun _ => by simp
+        have hy := still p .second fun _ => by simp
+        have hz := moved p s
+        simp only [along] at hx hy hz
+        simp only [hx, hy, hz, Int.add_zero]
+      · have hx := still p .first fun t => absurd t s
+        have hy := still p .second fun t => absurd t s
+        have hz := still p .third fun t => absurd t s
+        simp only [along] at hx hy hz
+        simp only [hx, hy, hz]
+
+theorem count_some [Listed V] (Q : V → Prop) : ∃ m, Count Q m := by
+  have part : ∀ l : List V, ∃ k : List V, k.Nodup ∧ ∀ v, v ∈ k ↔ v ∈ l ∧ Q v := by
+    intro l
+    induction l with
+    | nil => exact ⟨[], List.nodup_nil, fun v => by simp⟩
+    | cons v l ih =>
+      obtain ⟨k, once, mem⟩ := ih
+      by_cases new : Q v ∧ v ∉ k
+      · refine ⟨v :: k, List.nodup_cons.mpr ⟨new.2, once⟩, fun u => ?_⟩
+        rw [List.mem_cons, List.mem_cons, mem]
+        constructor
+        · rintro (rfl | ⟨h, q⟩)
+          · exact ⟨.inl rfl, new.1⟩
+          · exact ⟨.inr h, q⟩
+        · rintro ⟨rfl | h, q⟩
+          · exact .inl rfl
+          · exact .inr ⟨h, q⟩
+      · refine ⟨k, once, fun u => ?_⟩
+        rw [List.mem_cons]
+        constructor
+        · intro h
+          exact ⟨.inr ((mem u).mp h).1, ((mem u).mp h).2⟩
+        · rintro ⟨rfl | h, q⟩
+          · exact Classical.byContradiction fun no => new ⟨q, no⟩
+          · exact (mem u).mpr ⟨h, q⟩
+  obtain ⟨k, once, mem⟩ := part Listed.all
+  exact ⟨k.length, k, once, rfl, fun v =>
+    ⟨fun h => ((mem v).mp h).2, fun h => (mem v).mpr ⟨Listed.complete v, h⟩⟩⟩
+
+/-- Walks of whole steps are the same as play with pushes. This holds for every box. -/
+theorem steps_iff [Listed V] {B : Box V} {a b : B.Part → Place} :
+    Steps B.solid (· ≠ none) (grid a) (grid b) ↔ ∃ k, B.Pushes a k b := by
+  constructor
+  · intro walk
+    have reach : ∀ h, Steps B.solid (· ≠ none) (grid a) h →
+        ∃ c k, h = grid c ∧ B.Pushes a k c := by
+      intro h walk
+      induction walk with
+      | stay clear => exact ⟨a, 0, rfl, .stay (clear_iff.mp clear)⟩
+      | step _ step clear ih =>
+        obtain ⟨c, k, rfl, p⟩ := ih
+        obtain ⟨S, d, rfl, push⟩ := step_push step
+        obtain ⟨m, count⟩ := count_some fun v => S (B.shown v)
+        exact ⟨d, k + m, rfl, .push S p push count (clear_iff.mp clear)⟩
+    obtain ⟨c, k, e, p⟩ := reach _ walk
+    rw [grid_inj e]
+    exact ⟨k, p⟩
+  · rintro ⟨k, p⟩
+    induction p with
+    | stay fits => exact .stay (clear_iff.mpr fits)
+    | @push _ _ b c S _ push _ fits ih =>
+      by_cases one : ∃ p, S p
+      · exact .step ih (push_step push one) (clear_iff.mpr fits)
+      · obtain ⟨_, _, _, rest⟩ := push
+        rw [show c = b from funext fun p => rest p fun s => one ⟨p, s⟩]
+        exact ih
+
+/-- **Continuous sliding solves nothing new.** In a box of plates and rods, walks of whole steps
+join two full arrangements exactly when the puzzle can be solved from the one position to the
+other. By `glide_iff_whole` of `GridMotion.lean` the same holds for continuous sliding. -/
+theorem steps_route [Listed V] {B : Box V} {R : (V → Bool) → Prop} (same : B.Same R)
+    (single : B.Single) {a b : B.Part → Place} {x y : V → Bool} (fa : B.Fits a) (fb : B.Fits b)
+    (ra : B.Reads a x) (rb : B.Reads b y) :
+    Steps B.solid (· ≠ none) (grid a) (grid b) ↔ ∃ k, Route R x k y := by
+  rw [steps_iff]
+  constructor
+  · rintro ⟨k, p⟩
+    exact ⟨k, (same.solutions k a b x y fa fb ra rb).mp ((single a k b).mp p)⟩
+  · rintro ⟨k, r⟩
+    exact ⟨k, (single a k b).mpr ((same.solutions k a b x y fa fb ra rb).mpr r)⟩
 
 end PlatesOnRods
