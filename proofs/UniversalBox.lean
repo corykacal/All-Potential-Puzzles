@@ -695,4 +695,230 @@ theorem to_rest {t : State n} (ok : Ok V D good t) {e : Int} (e0 : 0 ≤ e) (e1 
 
 end Machine
 
+/-! ## Playing the box is playing the puzzle -/
+
+section Game
+
+variable {n : Nat} {V : Int} {D : Int → Fin n → Bool → Prop} {R : (Fin n → Bool) → Prop}
+
+/-- A hidden step moves the comb or the key by one cell. -/
+theorem Near.slide {t u : State n} (h : Near t u) : Slide (arr t) (arr u) := by
+  obtain ⟨x, h1, c, s, k⟩ := t
+  obtain ⟨x', h1', c', s', k'⟩ := u
+  obtain ⟨ex, e⟩ := h
+  simp only at ex e
+  subst ex
+  by_cases a : h1' = h1 ∧ c' = c
+  · obtain ⟨rfl, rfl⟩ := a
+    refine ⟨0, k - k', s' - s, by omega, fun p => ?_⟩
+    cases p with
+    | plate i => exact Or.inl rfl
+    | comb => exact Or.inl rfl
+    | key =>
+      refine Or.inr ?_
+      show (⟨0, -k', s'⟩ : Place) = ⟨0 + 0, -k + (k - k'), s + (s' - s)⟩
+      congr 1 <;> omega
+  · refine ⟨h1' - h1, c' - c, 0, by omega, fun p => ?_⟩
+    have a2 : s' = s ∧ k' = k := by omega
+    obtain ⟨rfl, rfl⟩ := a2
+    cases p with
+    | plate i => exact Or.inl rfl
+    | key => exact Or.inl rfl
+    | comb =>
+      refine Or.inr ?_
+      show (⟨h1', c', 0⟩ : Place) = ⟨h1 + (h1' - h1), c + (c' - c), 0 + 0⟩
+      congr 1 <;> omega
+
+theorem Hid.play {good : Int → Prop} (hV : 1 ≤ V) {t u : State n} (h : Hid V D good t u) :
+    Play (room n V) (shape V D good) (arr t) 0 (arr u) := by
+  induction h with
+  | refl ok => exact .stay ((legal_iff hV _).2 ⟨_, ok, rfl⟩)
+  | step _ m ok ih =>
+    refine .hidden ih m.slide ((legal_iff hV _).2 ⟨_, ok, rfl⟩) fun i => ?_
+    show (⟨bit _, 0, 0⟩ : Place) = ⟨bit _, 0, 0⟩
+    rw [m.1]
+
+/-- In a state where everything fits, the plates show an allowed position. -/
+theorem Ok.fit {t : State n} (ok : Ok V D (Good D R) t) : R t.x := by
+  by_cases h : t.k = 0
+  · have c1 : t.c = 1 := by
+      have := ok.held.1
+      have := ok.c01
+      omega
+    exact (ok.held.2 (by omega)).2 _ (ok.docked c1).2
+  · exact (ok.pushed h).1 _ (ok.pushed h).2
+
+/-- A good dock that shows `x` and `y`, for two allowed positions that are equal or one move
+apart. -/
+theorem Docks.pair (d : Docks V D) {x y : Fin n → Bool} (rx : R x) (ry : R y)
+    (m : y = x ∨ OneMove x y) :
+    ∃ e, 0 ≤ e ∧ e < V ∧ Good D R e ∧ (∀ i, D e i (x i)) ∧ ∀ i, D e i (y i) := by
+  obtain ⟨e, e0, e1, h⟩ := d.all x y m
+  refine ⟨e, e0, e1, fun z hz => ?_, (h x).2 (Or.inl rfl), (h y).2 (Or.inr rfl)⟩
+  rcases (h z).1 hz with rfl | rfl
+  · exact rx
+  · exact ry
+
+/-- At rest everything fits. -/
+theorem rest_ok {good : Int → Prop} {e : Int} (e0 : 0 ≤ e) (e1 : e < V) (ge : good e)
+    {x : Fin n → Bool} (de : ∀ i, D e i (x i)) : Ok V D good (rest e x) := by
+  have he : 2 * e % 2 = 0 ∧ 2 * e / 2 = e := by omega
+  exact ⟨by simp only [rest]; omega, by simp only [rest]; omega, Or.inr rfl, e0, e1,
+    Or.inr (Or.inr rfl), fun _ => ⟨he.1, by simpa only [rest, he.2] using de⟩,
+    fun _ => ⟨ge, de⟩, by simp [rest], fun h => absurd h (by simp [rest])⟩
+
+/-- A step that moves a plate is a legal move of the puzzle, even if other parts move with it. -/
+theorem slide_move (d : Docks V D) {t u : State n} (ot : Ok V D (Good D R) t)
+    (ou : Ok V D (Good D R) u) (s : Slide (arr t) (arr u)) (ne : ∃ i, u.x i ≠ t.x i) :
+    OneMove t.x u.x := by
+  obtain ⟨dx, dy, dz, one, go⟩ := s
+  obtain ⟨i, hi⟩ := ne
+  -- the plate moves to the left or to the right
+  have hx : dx ≠ 0 := by
+    rcases go (.plate i) with h | h
+    · exact absurd (bit_inj (congrArg Place.x h)) hi
+    · intro e
+      refine hi (bit_inj ?_)
+      have : bit (u.x i) = bit (t.x i) + dx := congrArg Place.x h
+      omega
+  have hy : dy = 0 ∧ dz = 0 := by omega
+  obtain ⟨rfl, rfl⟩ := hy
+  -- so the key stays
+  have hk : u.k = t.k ∧ u.s = t.s := by
+    rcases go .key with h | h
+    · have a : -u.k = -t.k := congrArg Place.y h
+      have b : u.s = t.s := congrArg Place.z h
+      omega
+    · have a : (0 : Int) = 0 + dx := congrArg Place.x h
+      omega
+  -- and the comb stays docked or stays free
+  have hc : u.c = t.c ∧ (u.h = t.h ∨ u.h = t.h + dx) := by
+    rcases go .comb with h | h
+    · have a : u.h = t.h := congrArg Place.x h
+      have b : u.c = t.c := congrArg Place.y h
+      omega
+    · have a : u.h = t.h + dx := congrArg Place.x h
+      have b : u.c = t.c + 0 := congrArg Place.y h
+      omega
+  by_cases k0 : t.k = 0
+  · -- the comb is docked at the same place before and after
+    have c1 : t.c = 1 := by
+      have := ot.held.1
+      have := ot.c01
+      omega
+    have a := ot.docked c1
+    have b := ou.docked (by omega)
+    have e : u.h = t.h := by omega
+    rw [e] at b
+    exact d.near (by have := ot.h0; omega) (by have := ot.h1; omega) a.2 b.2 ⟨i, hi⟩
+  · have a := ot.pushed k0
+    have b := ou.pushed (by omega)
+    rw [hk.2] at b
+    exact d.near ot.s0 ot.s1 a.2 b.2 ⟨i, hi⟩
+
+/-- Every play of the box is a solution of the puzzle with the same number of moves. -/
+theorem play_route (d : Docks V D) {t : State n} (ot : Ok V D (Good D R) t) {k : Nat}
+    {b : Part n → Place} (p : Play (room n V) (shape V D (Good D R)) (arr t) k b) :
+    ∃ u, Ok V D (Good D R) u ∧ b = arr u ∧ Route R t.x k u.x := by
+  induction p with
+  | stay _ => exact ⟨t, ot, rfl, .stay ot.fit⟩
+  | hidden _ _ ok same ih =>
+    obtain ⟨u, _, rfl, r⟩ := ih
+    obtain ⟨w, ow, rfl⟩ := (legal_iff d.pos _).1 ok
+    have e : w.x = u.x := funext fun i => bit_inj (congrArg Place.x (same i))
+    exact ⟨w, ow, rfl, e ▸ r⟩
+  | visible _ s ok new ih =>
+    obtain ⟨u, ou, rfl, r⟩ := ih
+    obtain ⟨w, ow, rfl⟩ := (legal_iff d.pos _).1 ok
+    have ne : ∃ i, w.x i ≠ u.x i := by
+      obtain ⟨i, h⟩ := new
+      refine ⟨i, fun e => h ?_⟩
+      show (⟨bit (w.x i), 0, 0⟩ : Place) = ⟨bit (u.x i), 0, 0⟩
+      rw [e]
+    exact ⟨w, ow, rfl, .move r (slide_move d ou ow s ne) ow.fit⟩
+
+/-- Any two settings that show the same position are joined by hidden moves. -/
+theorem joined (d : Docks V D) {t u : State n} (ot : Ok V D (Good D R) t)
+    (ou : Ok V D (Good D R) u) (e : t.x = u.x) :
+    Play (room n V) (shape V D (Good D R)) (arr t) 0 (arr u) := by
+  obtain ⟨r, r0, r1, g, a, b⟩ := d.pair ot.fit ou.fit (Or.inl e.symm)
+  have h := to_rest ot r0 r1 g a
+  have h' := to_rest ou r0 r1 g b
+  rw [← e] at h'
+  exact (h.trans h'.symm).play d.pos
+
+/-- One step of a plate, with the comb and the key at rest at a dock that shows both positions. -/
+theorem rest_slide {x y : Fin n → Bool} (m : OneMove x y) (e : Int) :
+    Slide (arr (rest e x)) (arr (rest e y)) := by
+  obtain ⟨i, hi, same⟩ := m
+  have hb : bit (y i) - bit (x i) = 1 ∨ bit (y i) - bit (x i) = -1 := by
+    have h1 := bit_cases (x i)
+    have h2 := bit_cases (y i)
+    have h3 : bit (y i) ≠ bit (x i) := fun h => hi (bit_inj h)
+    omega
+  refine ⟨bit (y i) - bit (x i), 0, 0, by omega, fun p => ?_⟩
+  cases p with
+  | comb => exact Or.inl rfl
+  | key => exact Or.inl rfl
+  | plate j =>
+    by_cases h : j = i
+    · subst h
+      refine Or.inr ?_
+      show (⟨bit (y j), 0, 0⟩ : Place) = ⟨bit (x j) + (bit (y j) - bit (x j)), 0 + 0, 0 + 0⟩
+      congr 1
+      omega
+    · refine Or.inl ?_
+      show (⟨bit (y j), 0, 0⟩ : Place) = ⟨bit (x j), 0, 0⟩
+      rw [same j h]
+
+/-- Every solution of the puzzle can be played on the box with the same number of moves, from
+every setting to every setting. -/
+theorem route_play (d : Docks V D) {t : State n} (ot : Ok V D (Good D R) t) {k : Nat}
+    {y : Fin n → Bool} (r : Route R t.x k y) : ∀ u, Ok V D (Good D R) u → u.x = y →
+    Play (room n V) (shape V D (Good D R)) (arr t) k (arr u) := by
+  induction r with
+  | stay _ => exact fun u ou e => joined d ot ou e.symm
+  | @move k y z r m rz ih =>
+    rintro u ou rfl
+    obtain ⟨e, e0, e1, g, a, b⟩ := d.pair r.finish rz (Or.inr m)
+    have oa := rest_ok e0 e1 g a
+    have ob := rest_ok e0 e1 g b
+    have p := ih (rest e y) oa rfl
+    have q : Play (room n V) (shape V D (Good D R)) (arr t) (k + 1) (arr (rest e u.x)) := by
+      refine .visible p (rest_slide m e) ((legal_iff d.pos _).2 ⟨_, ob, rfl⟩) ?_
+      obtain ⟨i, hi, _⟩ := m
+      exact ⟨i, fun h => hi (bit_inj (congrArg Place.x h))⟩
+    exact q.trans (joined d ob ou rfl)
+
+/-- The plates show the position `x`. -/
+def Reads (a : Part n → Place) (x : Fin n → Bool) : Prop := ∀ i, a (.plate i) = ⟨bit (x i), 0, 0⟩
+
+/-- The box with the key for `R` is the same puzzle as `R`. -/
+theorem same_puzzle (d : Docks V D) (R : (Fin n → Bool) → Prop) :
+    (∀ a, Legal (room n V) (shape V D (Good D R)) a → ∃ x, R x ∧ Reads a x) ∧
+    (∀ x, R x → ∃ a, Legal (room n V) (shape V D (Good D R)) a ∧ Reads a x) ∧
+    ∀ a b x y k, Legal (room n V) (shape V D (Good D R)) a →
+      Legal (room n V) (shape V D (Good D R)) b → Reads a x → Reads b y →
+      (Play (room n V) (shape V D (Good D R)) a k b ↔ Route R x k y) := by
+  have read : ∀ {t : State n} {x}, Reads (arr t) x → t.x = x := fun h =>
+    funext fun i => bit_inj (congrArg Place.x (h i))
+  refine ⟨fun a la => ?_, fun x rx => ?_, fun a b x y k la lb hx hy => ?_⟩
+  · obtain ⟨t, ok, rfl⟩ := (legal_iff d.pos _).1 la
+    exact ⟨t.x, ok.fit, fun _ => rfl⟩
+  · obtain ⟨e, e0, e1, g, a, _⟩ := d.pair rx rx (Or.inl rfl)
+    exact ⟨arr (rest e x), (legal_iff d.pos _).2 ⟨_, rest_ok e0 e1 g a, rfl⟩, fun _ => rfl⟩
+  · obtain ⟨t, ot, rfl⟩ := (legal_iff d.pos _).1 la
+    obtain ⟨u, ou, rfl⟩ := (legal_iff d.pos _).1 lb
+    obtain rfl := read hx
+    obtain rfl := read hy
+    constructor
+    · intro p
+      obtain ⟨w, _, e, r⟩ := play_route d ot p
+      have : w.x = u.x := funext fun i => bit_inj (congrArg (fun q : Part n → Place =>
+        (q (.plate i)).x) e).symm
+      exact this ▸ r
+    · exact fun r => route_play d ot r u ou rfl
+
+end Game
+
 end UniversalBox
