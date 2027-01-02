@@ -5,7 +5,7 @@ Two puzzles from one idea. Upper bars slide left and right, lower bars slide fro
 - **Flush**: bars stick out all around. Push every end level with the frame.
 - **Drawers**: a gem stands in a closed cabinet. Open its drawer all the way and lift the gem out.
 
-**Status:** the rules, the windows and two test kits work. Parts, generators, checker, pictures and theory are being built, so some files below are still missing. Nothing has been printed yet.
+**Status:** Flush is finished as a study. Its parts pass `node lab/engine/check.js lab/flush-drawers/flush` at three clearances, and `kits-flush.json` holds four kits. Levels 3 and 4 need fewer pushes than planned (14 to 23 instead of 28 and 40). [Blind judges](../../research/puzzles/puzzle_ranking.md) found level bar ends a weak goal, so it goes no further without a better one. Drawers is being redesigned as a small chest. Nothing has been printed yet.
 
 ## Files
 
