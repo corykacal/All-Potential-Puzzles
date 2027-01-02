@@ -1,7 +1,7 @@
 /-!
-WORK IN PROGRESS. So far this file holds the definitions, a full list of the arrangements of
-plates and rods in the box, and the walks of the rods while the plates stand still. Still
-unproved: the play with plates and the theorem itself.
+WORK IN PROGRESS. The theorem build_same is proved: the box of plates and rods is the same
+puzzle as its list of rules. Still unproved: every part is one connected block, the box is
+finite, and the step from any finite puzzle to such a box.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -873,6 +873,184 @@ theorem rods_joined {s : V ⊕ H → Bool} {w w' : Fin F.length → Bool × Bool
     funext r
     rw [hu, if_pos r.isLt]
   exact this ▸ play
+
+end play
+
+theorem join_parts (s : V ⊕ H → Bool) : s = join (fun v => s (.inl v)) (fun e => s (.inr e)) := by
+  funext i
+  cases i <;> rfl
+
+theorem place_pieces {m : Nat} {s t : I → Bool} {w u : Fin m → Bool × Bool}
+    (h : place s w = place t u) : s = t := by
+  funext i
+  have : (0, bit (s i), 0) = ((0, bit (t i), 0) : Place) := congrFun h (.inl i)
+  exact bit_inj (congrArg (fun d : Place => d.2.1) this)
+
+/-- A slide of a plate changes the position of its piece and nothing else. -/
+theorem slide_plate {m : Nat} {s t : I → Bool} {w u : Fin m → Bool × Bool} {i : I}
+    (h : Slide (.inl i) (place s w) (place t u)) : t i ≠ s i ∧ ∀ j, j ≠ i → t j = s j := by
+  refine ⟨fun e => ?_, fun j ne => ?_⟩
+  · have near : Near (0, bit (s i), 0) (0, bit (t i), 0) := h.1
+    rw [e] at near
+    simp only [Near] at near
+    omega
+  · have : (0, bit (t j), 0) = ((0, bit (s j), 0) : Place) :=
+      h.2 (.inl j) (fun e => ne (Sum.inl.inj e))
+    exact bit_inj (congrArg (fun d : Place => d.2.1) this)
+
+/-- A slide of a rod does not change the position of any piece. -/
+theorem slide_rod {m : Nat} {s t : I → Bool} {w u : Fin m → Bool × Bool} {r : Fin m}
+    (h : Slide (.inr r) (place s w) (place t u)) : t = s := by
+  funext j
+  have : (0, bit (t j), 0) = ((0, bit (s j), 0) : Place) := h.2 (.inl j) (by simp)
+  exact bit_inj (congrArg (fun d : Place => d.2.1) this)
+
+/-- A plate slides when its piece changes and the rods stand still. -/
+theorem plate_slides {m : Nat} {s t : I → Bool} (w : Fin m → Bool × Bool) {i : I}
+    (change : t i ≠ s i) (rest : ∀ j, j ≠ i → t j = s j) :
+    Slide (.inl i) (place s w) (place t w) := by
+  refine ⟨.inr (.inl ⟨rfl, bit_step change, rfl⟩), fun q hq => ?_⟩
+  cases q with
+  | inl j =>
+    show (0, bit (t j), 0) = ((0, bit (s j), 0) : Place)
+    rw [rest j fun e => hq (congrArg Sum.inl e)]
+  | inr _ => rfl
+
+section play
+
+variable {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+  (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3)
+include inj lt small
+
+/-- Every play with the box is a play with the rules. -/
+theorem play_rules {a b : (V ⊕ H) ⊕ Fin F.length → Place} {k : Nat}
+    (p : (build code N F).Play a k b) {x : V → Bool} {h : H → Bool}
+    {w : Fin F.length → Bool × Bool} (ha : a = place (join x h) w) :
+    ∃ y g u, b = place (join y g) u ∧ Play (Written F) x h k y g := by
+  have known := fits_iff inj lt small
+  have written : ∀ {y g u}, (build code N F).Fits (place (join y g) u) → Written F y g := by
+    intro y g u fits
+    obtain ⟨s, u', e, ok⟩ := (known _).mp fits
+    rw [Written, place_pieces e]
+    exact seated_meets ok
+  induction p with
+  | stay fits =>
+    subst ha
+    exact ⟨x, h, w, rfl, .stay (written fits)⟩
+  | @hidden k b c p _ other move fits ih =>
+    obtain ⟨y, g, u, rfl, play⟩ := ih
+    obtain ⟨t, u', rfl, -⟩ := (known _).mp fits
+    rw [join_parts t] at move fits ⊢
+    refine ⟨_, _, _, rfl, ?_⟩
+    cases p with
+    | inl i =>
+      cases i with
+      | inl v => exact absurd rfl (other v)
+      | inr e =>
+        obtain ⟨change, rest⟩ := slide_plate move
+        have hy : (fun v => t (.inl v)) = y := funext fun v => rest (.inl v) (by simp)
+        have := written fits
+        rw [hy] at this ⊢
+        exact .hidden play ⟨e, change, fun j ne => rest (.inr j) (by simpa using ne)⟩ this
+    | inr r =>
+      have same := slide_rod move
+      have hy : (fun v => t (.inl v)) = y := funext fun v => congrFun same (.inl v)
+      have hg : (fun e => t (.inr e)) = g := funext fun e => congrFun same (.inr e)
+      rw [hy, hg]
+      exact play
+  | @visible k b c v _ move fits ih =>
+    obtain ⟨y, g, u, rfl, play⟩ := ih
+    obtain ⟨t, u', rfl, -⟩ := (known _).mp fits
+    rw [join_parts t] at move fits ⊢
+    refine ⟨_, _, _, rfl, ?_⟩
+    obtain ⟨change, rest⟩ := slide_plate move
+    have hg : (fun e => t (.inr e)) = g := funext fun e => rest (.inr e) (by simp)
+    have := written fits
+    rw [hg] at this ⊢
+    exact .visible play ⟨v, change, fun j ne => rest (.inl j) (by simpa using ne)⟩ this
+
+/-- Every play with the rules can be played with the box. It starts and ends at any places
+of the rods that the rules allow. -/
+theorem rules_play {x : V → Bool} {h : H → Bool} {k : Nat} {y : V → Bool} {g : H → Bool}
+    (p : Play (Written F) x h k y g) {w : Fin F.length → Bool × Bool}
+    (start : Seated F (join x h) w) {u : Fin F.length → Bool × Bool}
+    (finish : Seated F (join y g) u) :
+    (build code N F).Play (place (join x h) w) k (place (join y g) u) := by
+  have fits : ∀ {s : V ⊕ H → Bool} {u : Fin F.length → Bool × Bool}, Seated F s u →
+      (build code N F).Fits (place s u) := fun ok => (fits_iff inj lt small _).mpr ⟨_, _, rfl, ok⟩
+  induction p generalizing u with
+  | stay _ => exact rods_joined inj lt small start finish
+  | @hidden k y g g' before move ok ih =>
+    obtain ⟨e, change, rest⟩ := move
+    have change' : join y g' (.inr e) ≠ join y g (.inr e) := change
+    have rest' : ∀ j, j ≠ .inr e → join y g' j = join y g j := by
+      intro j ne
+      cases j with
+      | inl v => rfl
+      | inr i => exact rest i fun same => ne (congrArg Sum.inr same)
+    obtain ⟨m, here, there⟩ := seated_shared small ⟨_, change', rest'⟩ before.finish ok
+    have := Box.Play.hidden (B := build code N F) (p := Sum.inl (Sum.inr e)) (ih here)
+      (fun v => by simp [build]) (plate_slides m change' rest') (fits there)
+    exact this.trans (rods_joined inj lt small there finish)
+  | @visible k y g z before move ok ih =>
+    obtain ⟨v, change, rest⟩ := move
+    have change' : join z g (.inl v) ≠ join y g (.inl v) := change
+    have rest' : ∀ j, j ≠ .inl v → join z g j = join y g j := by
+      intro j ne
+      cases j with
+      | inl i => exact rest i fun same => ne (congrArg Sum.inl same)
+      | inr e => rfl
+    obtain ⟨m, here, there⟩ := seated_shared small ⟨_, change', rest'⟩ before.finish ok
+    have := Box.Play.visible (B := build code N F) (v := v) (ih here)
+      (plate_slides m change' rest') (fits there)
+    exact this.trans (rods_joined inj lt small there finish)
+
+/-- The box of a list of short rules is the same puzzle as the list. -/
+theorem build_same {R : (V → Bool) → Prop} (same : SamePuzzle R (Written F)) :
+    (build code N F).Same R := by
+  have known := fits_iff inj lt small
+  have reads : ∀ {x x' : V → Bool} {h : H → Bool} {w : Fin F.length → Bool × Bool},
+      (build code N F).Reads (place (join x h) w) x' → x' = x := by
+    intro x x' h w r
+    funext v
+    have : (0, bit (x v), 0) = ((0, bit (x' v), 0) : Place) := r v
+    exact (bit_inj (congrArg (fun d : Place => d.2.1) this)).symm
+  constructor
+  · intro a fits
+    obtain ⟨s, w, rfl, -⟩ := (known a).mp fits
+    exact ⟨fun v => s (.inl v), fun v => rfl⟩
+  · intro x
+    rw [same.positions]
+    constructor
+    · rintro ⟨h, legal⟩
+      obtain ⟨w, ok⟩ := meets_seated small legal
+      exact ⟨place (join x h) w, (known _).mpr ⟨_, _, rfl, ok⟩, fun v => rfl⟩
+    · rintro ⟨a, fits, shows⟩
+      obtain ⟨s, w, rfl, ok⟩ := (known a).mp fits
+      rw [join_parts s] at shows ok
+      have := reads shows
+      subst this
+      exact ⟨_, seated_meets ok⟩
+  · intro k a b x y fa fb ra rb
+    obtain ⟨s, w, rfl, oka⟩ := (known a).mp fa
+    obtain ⟨t, u, rfl, okb⟩ := (known b).mp fb
+    rw [join_parts s] at ra oka ⊢
+    rw [join_parts t] at rb okb ⊢
+    have ex := reads ra
+    have ey := reads rb
+    subst ex
+    subst ey
+    rw [← same.solutions k _ _ _ _ (seated_meets oka) (seated_meets okb)]
+    constructor
+    · intro p
+      obtain ⟨y, g, u', e, play⟩ := play_rules inj lt small p rfl
+      have e := place_pieces e
+      have ey : (fun v => t (.inl v)) = y := funext fun v => congrFun e (.inl v)
+      have eg : (fun i => t (.inr i)) = g := funext fun i => congrFun e (.inr i)
+      rw [ey, eg]
+      exact play
+    · intro p
+      exact rules_play inj lt small p oka okb
 
 end play
 
