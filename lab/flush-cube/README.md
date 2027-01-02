@@ -2,7 +2,11 @@
 
 A block with bars sticking out of it along all three directions. Push the bars until every face is flat and the block is a perfect cube.
 
-**Status:** concept study in progress. Rules, solver and a first generator work. The theory write-up, tuned examples, solid parts, picture and verdict are still missing. Nothing has been printed.
+<img src="start.png" width="49%" alt="A dark cube with a blue, a yellow and a red plate sticking out of three faces"> <img src="win.png" width="49%" alt="The same cube with every plate flat">
+
+Three plates lie on the block, one along each direction. Each has a maze cut through it and a peg that runs in the maze of the next plate. Look through the windows to see what holds a plate.
+
+**Status:** concept study. Rules, solver, seeded generator and a first solid model work on screen. One digital check still fails (see below) and nothing has been printed.
 
 ## What exists already
 
@@ -17,3 +21,57 @@ Searched before any of this was worked out, in January 2027. Each line says what
 - **[Japanese secret boxes](https://puzzleworld.org/PuzzleWorld/puz/japanese_trick_box.htm)** slide panels in a fixed order, from a handful of moves to over sixty. The order is hidden and mostly a single line.
 
 Searched without a match: a cube that is solved when all its bars are flush, sliders along x, y and z with a maze at each crossing, a theory of which rules three directions of rigid bars can carry, and generators for three-bar mazes.
+
+## What three directions can carry
+
+**Only rules between two bars.** Bars that slide without turning are free of each other exactly when every pair is, and whether two bars overlap depends on their two stops alone. So three rigid bars never make a rule that needs all three at once, even when they share a volume as in a burr. Such a rule needs an extra loose piece.
+
+**Every pair has its own maze.** The three pairs of plates meet in three separate squares. Each square holds the maze of one plate and the peg of the next. With mazes cut right through, a table of allowed stops can be made exactly when all its walls reach the edge ([windows](../../research/universal/crossbar_windows.md), Theorem 3). Blind pockets carry every table ([crossbar](../../research/universal/crossbar.md)). Theorems 1 and 2 of the windows note, no half moves and exact push counts, only use that each rule involves two bars. They hold here unchanged.
+
+**What the third direction adds.** Two parallel bars feel only their relative position, which is one number. So with three bars in two directions one of the three rules is not free: it sees the difference of two stops, or their sum when the bars stick out on opposite sides. Along x, y and z all three tables are free. One rule that needs the third direction is "no two bars at their middle stop at once":
+
+- In two directions two of the bars are parallel. Put the third bar at an end stop. The parallel bars may then be pushed right around the middle, one after the other, and their relative position takes every value between its extremes.
+- The value for middle and middle lies in between, so these two cannot block each other there.
+- The third bar cannot block them either, because it must let each of them stand in the middle alone.
+
+**When blind pushing always works.** Suppose every wall is a box cut from a corner of its maze or a whole band of stops. Then pushing bars inwards in any order solves the puzzle. Such tables are closed under the median of three positions, taken bar by bar. Take any path p0, p1, ... home and replace it by r0 = p0, r(i) = median(r(i-1), p(i), home). Each r(i) is allowed and either equals the one before or is one stop closer to home, so no bar ever moves outwards. A puzzle therefore needs a wall that sticks in from the middle of an edge.
+
+## Measured
+
+- **Three stops gain nothing.** `limits.js` tries every design with three bars and three stops. The longest solution is 10 pushes in two and in three directions.
+- **More stops do.** With the same search effort `deep.js` finds 16 pushes in two directions and 20 in three for four stops, and 25 against 35 for five stops. These are the best finds and not proven limits.
+- **Four levels**, seeds 1 to 3, `node make.js LEVEL SEED`:
+
+| Level | Pushes | Positions | Simulated player, median pushes |
+| --- | --- | --- | --- |
+| 0 | 10 | 49 to 63 | 23 to 27 |
+| 1 | 17 | 52 to 63 | 42 to 112 |
+| 2 | 23 | 70 to 83 | 187 to 691 |
+| 3 | 25 to 28 | 65 to 102 | 66 to 966 |
+
+- **Pushing in whatever moves** solves 3 to 20 percent of positions scrambled with 60 random pushes.
+- **Scrambling by hand works but is mild.** After 60 random pushes the cube is typically 6 to 14 pushes from solved, well short of the farthest start.
+
+The pictures show level 1, seed 1: 17 pushes, 52 positions, and only the yellow plate can move first.
+
+## Solid model
+
+A cube of 66.5 mm from ten parts in four shapes: an inner block, three covers, three plates and three pegs. The pegs go in last through the windows and keep the plates from falling out. A new puzzle needs three new plates.
+
+`node lab/engine/check.js lab/flush-cube 1 --level 1 --quick 1` says:
+
+- Yes: every shape prints without supports, and the parts go together one by one.
+- Yes: all 60 legal pushes are free and the solution wins.
+- **No:** 240 of 270 forbidden moves are stopped well enough. The twelve failures it lists are tilts and twists, caught by 0.36 to 0.48 mm of plastic where 0.6 is asked. The test turns in small steps and that may be the reason, which is not confirmed. Other gaps than 0.3 mm are not checked yet.
+
+Forms that were dropped: bars held by headed pins could be lifted by about 4 mm and the heads hid the maze. A frame in one piece needs long bridges in every print direction.
+
+## What only a print can show
+
+How the clicks feel, whether a plate jams when pushed at one end, how stiff the window frames are, whether the covers can be glued on straight, and whether a stranger reads it as "make it a cube" and not as three separate mazes.
+
+## Verdict so far
+
+Worth one prototype once the motion check is clean. The goal is clear at a glance and every block can be seen. Two things speak against it. Its positions are those of Oskar's Cube, so the body and the goal are new and the maze is not. And it has at most about a hundred positions, so it is a good maze in the hand and not a second Rubik's Cube. New plates give the variety, scrambling gives less.
+
+Next: clear up the failed check, add a second solver as an independent test, try six plates, and show the pictures to people who know nothing about it.

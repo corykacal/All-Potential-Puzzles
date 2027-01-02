@@ -1,5 +1,5 @@
 // Flush Cube: bars along x, y and z that hold each other, solved when the block is a cube.
-// Still missing: the printed parts, tuned examples and the written verdict.
+// Still missing: a second solver as an independent test.
 //
 // A design is {n, m, home, pairs, rule}. Every bar stops at 0..m-1 and home is
 // the stop where it is flat. pairs[k] = [a, b] are two bars that touch: bar a
