@@ -2350,4 +2350,97 @@ theorem rough_good {x : Nat → G} {A : (Co → R) → Prop} (f : (Co → R) →
 
 end Counting
 
+
+/-! ## The count is good on each piece -/
+
+section LowCells
+
+variable {R : Type} [Fld R] {G : Type} [Grp G] {n m : Nat} {S : Nat → Nat → Bool}
+
+/-- A box on page `j`. -/
+def box (j : Nat) (x0 x1 y0 y1 d0 d1 : R) : Cell R := ⟨j, x0, x1, 0, y0, 0, y1, d0, d1, 0, 0, 0⟩
+
+theorem in_box {j : Nat} {x0 x1 y0 y1 d0 d1 : R} {P : Co → R} : In (box j x0 x1 y0 y1 d0 d1).list P ↔
+    OfPage j P ∧ x0 ≤ P .x ∧ P .x ≤ x1 ∧ y0 ≤ P .y ∧ P .y ≤ y1 ∧ d0 ≤ P .d ∧ P .d ≤ d1 := by
+  rw [in_cell]
+  show OfPage j P ∧ (x0 ≤ P .x ∧ P .x ≤ x1 ∧ 0 * P .x + y0 ≤ P .y ∧ P .y ≤ 0 * P .x + y1 ∧ d0 ≤ P .d ∧ P .d ≤ d1 ∧
+    (0 : R) ≤ 0 * P .x + 0 * P .d + 0) ↔ _
+  constructor
+  · rintro ⟨h, a, b, c, d, e, f, _⟩
+    exact ⟨h, a, b, by lin only [c], by lin only [d], e, f⟩
+  · rintro ⟨h, a, b, c, d, e, f⟩
+    exact ⟨h, a, b, by lin only [c], by lin only [d], e, f, by lin only []⟩
+
+open Classical in
+/-- On a piece where roof points do not differ in `x`, one constant is enough. -/
+theorem flat_good {x : Nat → G} {A : (Co → R) → Prop} (v : G)
+    (one : ∀ P Q, A P → A Q → P .y = 1 → Q .y = 1 → P .x = Q .x)
+    (two : ∀ P Q, A P → A Q → Low P → ¬ Low Q → count n m S x P Q = v) : Good A (rough n m S x) := by
+  refine rough_good (fun _ => v) (fun P Q hP hQ _ _ => ?_) two
+  by_cases h : P .y = 1 ∧ Q .y = 1
+  · rw [if_pos h]
+    have e : roofs n m x P = roofs n m x Q := by unfold roofs; rw [one P Q hP hQ h.1 h.2]
+    rw [e]; grp
+  · rw [if_neg h]; grp
+
+theorem bottom_low (m : Nat) : (bottom m : R) ≤ -2 := by
+  have a := mul_nonneg (nat_nonneg (R := R) m) (nat_nonneg (R := R) (m+1))
+  rw [nat_succ] at a
+  unfold bottom
+  lin only [a]
+
+theorem half_half : half 1 + half 1 = (1 : R) := by lin only [two_half (1 : R)]
+
+theorem up_good {x : Nat → G} {C : List ((Co → R) → R)} {A : (Co → R) → Prop} (h : ∀ P, In C P → ¬ Low P) :
+    Good (Part A C) (rough n m S x) :=
+  rough_good (fun _ => 1) (fun P _ hP _ p _ => (h P hP.2 p).elim) fun P _ hP _ p _ => (h P hP.2 p).elim
+
+theorem bot_good {x : Nat → G} {A : (Co → R) → Prop} {j : Nat} (hj : j ≤ m) (x0 x1 d0 d1 : R) :
+    Good (Part A (box j x0 x1 (bottom m) (bottom m) d0 d1).list) (rough n m S x) := by
+  have low : ∀ P, In (box j x0 x1 (bottom m) (bottom m) d0 d1).list P → P .y = bottom m := fun P h =>
+    have h := in_box.mp h
+    Num.le_antisymm' _ _ h.2.2.2.2.1 h.2.2.2.1
+  refine flat_good 1 (fun P Q hP _ a _ => ?_) fun P Q hP hQ _ q => ?_
+  · have b := low P hP.2
+    exact (show False by lin only [a, b, bottom_low (R := R) m, zero_lt_one (R := R)]).elim
+  · rw [count_page hj (in_box.mp hQ.2).1 q]
+    exact pr_none _ fun _ _ h => h.2.1 (low P hP.2)
+
+theorem left_good {x : Nat → G} {A : (Co → R) → Prop} {j : Nat} (hj : j ≤ m) (y0 y1 d0 d1 : R) :
+    Good (Part A (box j 0 0 y0 y1 d0 d1).list) (rough n m S x) := by
+  have low : ∀ P, In (box j 0 0 y0 y1 d0 d1).list P → P .x = 0 := fun P h =>
+    have h := in_box.mp h
+    Num.le_antisymm' _ _ h.2.2.1 h.2.1
+  refine flat_good 1 (fun P Q hP hQ _ _ => (low P hP.2).trans (low Q hQ.2).symm) fun P Q hP hQ _ q => ?_
+  rw [count_page hj (in_box.mp hQ.2).1 q]
+  refine pr_none _ fun k _ h => ?_
+  rcases h.2.2 with ⟨_, h⟩ | ⟨_, h⟩
+  · rw [low P hP.2] at h
+    exact h (nat_nonneg _)
+  · rw [low Q hQ.2] at h
+    exact (show False by lin only [h, nat_nonneg (R := R) (col m j k), zero_lt_one (R := R)]).elim
+
+theorem right_good {x : Nat → G} {A : (Co → R) → Prop} {j : Nat} (hj : j ≤ m) (rel : pr x (fun q => S j q = true) n = 1)
+    (y0 y1 d0 d1 : R) :
+    Good (Part A (box j (nat (n*(m+2)) + 1) (nat (n*(m+2)) + 1) y0 y1 d0 d1).list) (rough n m S x) := by
+  have low : ∀ P, In (box j (nat (n*(m+2)) + 1) (nat (n*(m+2)) + 1) y0 y1 d0 d1).list P → P .x = nat (n*(m+2)) + 1 := fun P h =>
+    have h := in_box.mp h
+    Num.le_antisymm' _ _ h.2.2.1 h.2.1
+  refine flat_good 1 (fun P Q hP hQ _ _ => (low P hP.2).trans (low Q hQ.2).symm) fun P Q hP hQ _ q => ?_
+  rw [count_page hj (in_box.mp hQ.2).1 q]
+  by_cases b : P .y = bottom m
+  · exact pr_none _ fun _ _ h => h.2.1 b
+  · rw [← rel]
+    refine pr_congr _ fun k hk => ⟨fun h => h.1, fun h => ⟨h, b, ?_⟩⟩
+    rw [low P hP.2, low Q hQ.2]
+    by_cases u : P .y = 1
+    · refine .inl ⟨u, ?_⟩
+      have t : (nat (col m 0 k) : R) ≤ nat (n*(m+2)) := nat_le (Nat.le_trans (by unfold col; omega) (col_last (m := m) hk))
+      lin only [t, zero_lt_one (R := R)]
+    · refine .inr ⟨u, ?_⟩
+      have t : (nat (col m j k) : R) ≤ nat (n*(m+2)) := nat_le (Nat.le_trans (by unfold col; omega) (col_last (m := m) hk))
+      lin only [t, zero_lt_one (R := R)]
+
+end LowCells
+
 end OneBodyLoops
