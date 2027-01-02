@@ -1,0 +1,91 @@
+== f 14.71 hard 8 states 188 dead 0 p60 0.1615 nshort 1 from_slot 0 t2 route F -x B -z +x -z -x +z 
+.d.AA  exit col 3
+.CC$#
+.QBBB
+.....
+-- at the slot
+AA...  exit col 3
+.CC$#
+.qBBB
+.d...
+== f 15.97 hard 9 states 128 dead 0 p60 0.1291 nshort 1 from_slot 0 t3 route -x B +z +x +z -x -z +x +z 
+..CCC  exit col 0
+BB@..
+AAAd.
+$.#d.
+-- at the slot
+..CCC  exit col 0
+$BB..
+AAAd.
+..#d.
+== f 18.19 hard 11 states 147 dead 0 p60 0.1015 nshort 1 from_slot 0 t6 route -x +z +x F +z B -x F -z +x +z 
+...CC  exit col 1
+#o.d.
+BBQd.
+.$.AA
+-- at the slot
+..CC.  exit col 1
+#$...
+.BBd.
+AA.d.
+== f 17.23 hard 10 states 123 dead 0 p60 0.0968 nshort 1 from_slot 0 t9 route +x B +z F -x +z +x -z -x +z 
+CCC@.  exit col 3
+BB...
+dAAA#
+d..$.
+-- at the slot
+CCCo.  exit col 3
+BB.$.
+dAAA#
+d....
+== f 17.20 hard 10 states 113 dead 0 p60 0.1001 nshort 1 from_slot 0 t10 route -x F +z B +x +z -x -z +x +z 
+.QAAA  exit col 1
+...d.
+.CCd#
+.$.BB
+-- at the slot
+.qAAA  exit col 1
+.$.d.
+.CCd#
+..BB.
+== f 17.20 hard 10 states 133 dead 0 p60 0.1001 nshort 1 from_slot 0 t18 route -x B +z F +x +z -x -z +x +z 
+.@BBB  exit col 1
+.....
+.AAAd
+#$CCd
+-- at the slot
+.oBBB  exit col 1
+.$...
+.AAAd
+#.CCd
+== f 18.30 hard 11 states 92 dead 0 p60 0.0870 nshort 1 from_slot 0 t20 route -x +z +x F +z B -x F -z +x +z 
+..CCC  exit col 1
+.o.d.
+AAQd.
+.$.#B
+-- at the slot
+..CCC  exit col 1
+.$.d.
+.AAd.
+...#B
+== f 18.30 hard 11 states 109 dead 0 p60 0.0870 nshort 1 from_slot 0 t38 route +x +z -x F +z B +x F -z -x +z 
+AAB..  exit col 3
+...o.
+.dQCC
+#d.$.
+-- at the slot
+AA..B  exit col 3
+...$.
+.dQCC
+#d...
+== f 18.19 hard 11 states 148 dead 0 p60 0.1015 nshort 1 from_slot 0 t39 route -x +z +x B +z F -x B -z +x +z 
+...BB  exit col 1
+#q.d.
+AA@d.
+.$.CC
+-- at the slot
+..BB.  exit col 1
+#$...
+AAod.
+.CCd.
+evals 37219 best 18.30

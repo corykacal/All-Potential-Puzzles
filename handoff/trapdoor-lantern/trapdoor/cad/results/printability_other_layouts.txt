@@ -1,0 +1,14 @@
+PASS  easy_h0.stl  size=[88.2, 52.25, 13.5]  first_layer_mm2=2950.59  6  downfaces_gross_mm2=4.94
+PASS  easy_h1.stl  size=[88.2, 52.25, 13.5]  first_layer_mm2=3078.74  6  downfaces_gross_mm2=8.03
+PASS  easy_v0.stl  size=[66.18, 70.7, 16.8]  first_layer_mm2=2065.57    downfaces_gross_mm2=212.92
+PASS  easy_v1.stl  size=[66.18, 70.7, 16.8]  first_layer_mm2=2065.57    downfaces_gross_mm2=212.92
+PASS  expert_h0.stl  size=[88.2, 52.25, 13.5]  first_layer_mm2=2496.511.6  downfaces_gross_mm2=4.94
+PASS  expert_h1.stl  size=[88.2, 52.25, 13.5]  first_layer_mm2=2541.541.6  downfaces_gross_mm2=8.03
+PASS  expert_v0.stl  size=[66.18, 70.7, 16.8]  first_layer_mm2=2065.57.6  downfaces_gross_mm2=212.92
+PASS  expert_v1.stl  size=[66.18, 70.7, 16.8]  first_layer_mm2=2065.57.6  downfaces_gross_mm2=212.92
+PASS  hard_h0.stl  size=[88.2, 52.25, 13.5]  first_layer_mm2=2582.16  6  downfaces_gross_mm2=4.94
+PASS  hard_h1.stl  size=[88.2, 52.25, 13.5]  first_layer_mm2=2501.49  6  downfaces_gross_mm2=8.03
+PASS  hard_v0.stl  size=[66.18, 70.7, 16.8]  first_layer_mm2=2065.57    downfaces_gross_mm2=212.92
+PASS  hard_v1.stl  size=[66.18, 70.7, 16.8]  first_layer_mm2=2065.57    downfaces_gross_mm2=212.92
+
+OK: 12/12 parts printable

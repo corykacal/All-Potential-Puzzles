@@ -4,7 +4,7 @@
 // A key lies along x, its bow at x < 0, stop s from s*pitch to (s+1)*pitch.
 // Teeth point to +y and -y. Keys are stacked in z and ride on each other in
 // dovetails along y = 0, so they can only slide lengthwise. The gold key lies on
-// top. The two steel keys end in one tooth too tall for the ring, so they stay.
+// top. The other two keys end in one tooth too tall for the ring, so they stay.
 (() => {
   "use strict";
   if (!globalThis.PuzzleSolid && typeof require==="function") require("../../../docs/solid.js");
@@ -40,10 +40,13 @@
     }
     return [out];
   }
+  // A clover, a square and a star, so that the keys differ in one colour too. The
+  // clover stands high enough to show behind the star.
   // No hole may cross the groove, or strands of its roof would end in mid air.
+  const clover=[90,210,330].map(d=>[11*Math.cos(d*Math.PI/180),11*Math.sin(d*Math.PI/180)]);
   const bows=[
-    {at:[-26,17],neck:-24,make:()=>[disc(0,0,18,48),disc(-1,3,7.5,32)]},
-    {at:[-26,-11],neck:-30,make:()=>[pill(0,0,36,42,7,8),pill(-1,-5,15,15,3.5)]},
+    {at:[-24,26],neck:-24,make:()=>[union(disc(0,0,8,24),...clover.map(([x,y])=>disc(x,y,10.5,40))),clover.flatMap(([x,y])=>disc(x,y,5.2,28))]},
+    {at:[-26,-12],neck:-30,make:()=>[pill(0,0,38,38,3),pill(-1,-5,17,17,1.5)]},
     {at:[-47,0],neck:-62,make:()=>[star(27,13,2.4),[]]}
   ];
   // Teeth in one walk: out along the upper edge, back along the lower one. Tooth
@@ -59,7 +62,7 @@
     return out;
   }
   function outline(key,i,levels) {
-    // The last tooth of a steel key, up on one and down on the other. The ring
+    // The last tooth of the other two keys, up on one and down on the other. The ring
     // would have to go one step further than any key allows.
     const n=key.lo.length,x0=range(n+1).map(s=>s*D.pitch),tall=D.core+levels*D.step+D.end.extra,last=up=>i===2?[]:[(i===0)===up?tall:D.core],xs=i===2?x0:[...x0,n*D.pitch+D.end.length];
     const up=edge([...key.lo.map(l=>D.core+l*D.step),...last(true)],xs,D.cut),low=edge([...key.hi.map(h=>D.core+(levels-1-h)*D.step),...last(false)],xs,D.cut).map(([x,y])=>[x,-y]);
@@ -115,11 +118,12 @@
     }
     return stack(slabs,{creases});
   }
-  const names=["Round key","Square key","Gold key","Ring","Clip"];
+  const names=["Clover key","Square key","Gold key","Ring","Clip"];
   function parts(layout,c) {
-    const hue=["#7c92a3","#a9b8c4",PuzzleLab.colors[0]],mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
+    // Matte red and blue stay quieter than the gold, and the ring is plain.
+    const hue=["#b3543f","#4a7ea6",PuzzleLab.colors[0]],pale="#c3cad0",mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
     const keys=range(3).map(i=>{ const m=key(layout,i,c),[x,y,z]=mid(m); return PuzzleGeometry.part(names[i],m,hue[i],[x-D.pitch/2,y,z+layer(i)]); });
-    return [...keys,...[false,true].map(q=>{ const m=half(layout,c,q); return PuzzleGeometry.part(names[q?4:3],m,PuzzleLab.dark,mid(m)); })];
+    return [...keys,...[false,true].map(q=>{ const m=half(layout,c,q); return PuzzleGeometry.part(names[q?4:3],m,pale,mid(m)); })];
   }
   // The ring stands upright round the keys, its middle over x = 0.
   const ring=(layout,h)=>({rotate:Math.PI/2,axis:[0,1,0],pivot:[0,0,0],dx:-D.throat/2,dy:shift(layout.levels,h),dz:(3*D.thick+2*D.air)/2});

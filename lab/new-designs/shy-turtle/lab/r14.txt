@@ -1,0 +1,6 @@
+best 6 sweeps 9 sidesteps, 162 states, runs 1, score 9.41
+ without leg 0: 6; without leg 1: 6; without leg 2: 4; without leg 3: 3; alone: 1 1 3 4
+  leg 0 start 2 V: S: 2,0
+  leg 1 start 2 V: S: 2,0
+  leg 2 start 1 V: 2,0 3,0 S: 1,0 2,1
+  leg 3 start 2 V: 1,0 2,1 3,0 3,1 S: 1,0 1,1 2,2

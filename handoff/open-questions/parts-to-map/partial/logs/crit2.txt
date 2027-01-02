@@ -1,0 +1,8 @@
+== --critical --map 0
+{"name": "universal_box_1_stuck", "unit": "um", "solvable": false, "decision": {"rooms": 8, "tree": 25, "phases": 1, "seconds": 0.002511}, "stuck_parts": ["Box", "Plate 0", "Comb", "Key"], "critical": {"solvable_from": 1250, "start_fits_from": 0, "solves": 23, "seconds": 0.08246}, "seconds": 0.085046}
+== --map 0 --certificate u.cert
+RuntimeError: boxes stopped with -11
+"critical": {"solvable_from": 1250, "start_fits_from": 0, "solves": 23, "seconds": 0.035618}, "seconds": 0.036174}
+"critical": {"solvable_from": 1050, "start_fits_from": -200, "solves": 22, "seconds": 0.007604}, "seconds": 0.007885}
+"critical": {"solvable_from": 1250, "start_fits_from": 0, "solves": 27, "seconds": 0.087163}, "seconds": 0.090023}
+"critical": {"solvable_from": 1250, "start_fits_from": 0, "solves": 22, "seconds": 0.157415}, "seconds": 0.159277}

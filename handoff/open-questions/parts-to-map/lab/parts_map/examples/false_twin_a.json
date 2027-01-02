@@ -64,8 +64,8 @@
   "solvable": true,
   "grid": {
    "cell": 10000,
-   "placements": 313202,
-   "single_group_links": 1154710,
+   "placements_seen": 313202,
+   "links_seen": 1154710,
    "complete": false,
    "falls_apart": true,
    "theorem_applies": true,

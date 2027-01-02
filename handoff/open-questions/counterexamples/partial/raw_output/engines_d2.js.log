@@ -1,0 +1,11 @@
+30 webs; bad plane 1 bad ball 0 smallest/largest 0.0027622833937448214
+plane [
+  [
+    'v36-v39 v36-v38 v5-v39 v5-v11 v5-v38 v39-v30 v33-v20 v33-v22 v33-v14 v33-v27 v16-v20 v16-v22 v16-v12 v16-v23 v16-v31 v16-v2 v20-v4 v28-v11 v28-v19 v38-v6 v38-v29 v0-v30 v0-v4 v30-v25 v30-v31 v30-v29 v4-v23 v22-v12 v22-v15 v22-v37 v12-v31 v12-v1 v15-v7 v15-v37 v23-v2 v24-v25 v24-v31 v24-v32 v25-v6 v25-v3 v25-v32 v31-v1 v19-v6 v19-v17 v19-v34 v19-v21 v19-v10 v14-v27 v14-v37 v14-v34 v14-v35 v27-v8 v6-v18 v6-v37 v6-v34 v3-v32 v18-v32 v18-v26 v18-v7 v18-v37 v17-v10 v7-v26 v7-v37 v8-v13 v8-v34 v8-v10 v8-v9 v13-v35 v13-v34 v37-v34 v34-v21 v10-v9',
+    'Two circles overlap by 0.5391048216050085 without being neighbours'
+  ]
+]
+ball []
+{
+  'plane | Two circles overlap by 0.5391048216050085 without being neighbours': 1
+}

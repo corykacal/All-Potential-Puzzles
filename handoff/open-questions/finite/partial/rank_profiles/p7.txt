@@ -1,0 +1,1 @@
+n=7 lifted=930302 failed=0 mean tries=1.01; tries below 2^k: 1:924637 2:5509 3:155 4:1

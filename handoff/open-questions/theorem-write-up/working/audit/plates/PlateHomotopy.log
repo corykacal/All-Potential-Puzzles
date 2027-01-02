@@ -1,0 +1,3 @@
+'PlateHomotopy.plate_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateHomotopy.stop_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateHomotopy.fiber_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -524,6 +524,9 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | Question | Notes |
 | --- | --- |
 | Can every puzzle become a physical object? Start here | [Any puzzle as a box of sliding parts](universal/puzzles.md) |
+| Which few parts make every puzzle, and which kinds of puzzle does nobody seem to have made? | [The raw parts of all puzzles](universal/puzzle_space.md) · Combinations no known puzzle uses: [first half, unfinished](puzzles/unused_combinations_1.md), [second half](puzzles/unused_combinations_2.md), [whole table](puzzles/unused_combinations_3.md) |
+| Does smooth sliding add ways around? | [Smooth sliding has the loops of whole steps](universal/smooth_loops.md) |
+| Which universal results are only partly done? | [Unfinished work](universal/in_progress.md) |
 | Which properties can a machine keep? | [Levels](universal/levels.md) |
 | Can any checkable rule become a small machine? | [Compact compiler](universal/compact_compiler.md) · [Prior work](universal/compact_machine_prior.md) |
 | Do sliding rods keep loops and different ways of solving? | [Plate and rod paths](universal/plate_paths.md) · [Lean proof for fixed endpoints](../proofs/PlatePaths.lean) · [Sharp gap bound](universal/plate_paths.md#a-sharp-bound-for-trimming-boxes) |
@@ -564,6 +567,15 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | Which invariants and replacements are valid? | [Algebra](background/algebra.md) · [Topology](background/topology.md) · [Replacement](background/replacement.md) |
 | What can a player infer and force? | [Information](background/information.md) · [Control](background/control.md) · [Games](background/games.md) |
 | How do we discover and test new designs? | [Synthesis](background/synthesis.md) · [Human difficulty](background/human.md) |
+
+## What makes a puzzle fun
+
+| Question | Notes |
+| --- | --- |
+| What does this area hold, and what is still missing? Start here | [Fun and good difficulty](fun/fun_overview.md) · [Twelve rules for designers](../guides/fun_and_difficulty.md) |
+| Which numbers can a solver compute? | [Ten measures](fun/measures.md) · [Players with short memories](fun/people_like_solvers.md) · [Easy, medium and hard from one design](fun/difficulty_levels.md) |
+| Why do people go on, and why do they stop? | [Insight, getting stuck and breaks](fun/solving_and_quitting.md) |
+| What do designers and buyers say? | [Designers and prizes](fun/what_designers_say.md) · [Shop reviews and sales](fun/what_buyers_say.md) |
 
 ## Physical fit and movement
 

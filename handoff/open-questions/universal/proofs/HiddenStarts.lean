@@ -931,8 +931,9 @@ theorem cups_part {k : Nat} {B : Fin k → Prop} {i : Fin k} (no : ¬ B i) :
   have ne : q ≠ i := fun e => no (e ▸ b)
   exact ⟨⟨⟨q, ne, rfl⟩, fun _ _ => trivial⟩, fun p s => s.2 ▸ b⟩
 
-theorem cups_all {k : Nat} (pos : 0 < k) : ¬ ∃ σ, Wins (cups k) σ (fun _ => True) := by
+theorem cups_all {k : Nat} : ¬ ∃ σ, Wins (cups k) σ (fun _ => True) := by
   rintro ⟨σ, w⟩
+  -- the bead may be under the cup of the first knob
   obtain ⟨p, s, _⟩ := (w (σ () [] ()) trivial [] _ .start () trivial).1
   exact s rfl
 
@@ -952,7 +953,7 @@ theorem some_pose_is_not_enough :
     (∀ s, ∃ σ, Wins (cups 2) σ (fun q => q = s)) ∧
     (∃ σ, Wins (lamp 2) σ (fun _ => True)) ∧
     ¬ ∃ σ, Wins (cups 2) σ (fun _ => True) := by
-  refine ⟨fun _ _ _ _ => trivial, ?_, ?_, ⟨fun _ _ _ => 0, ?_⟩, cups_all (by decide)⟩
+  refine ⟨fun _ _ _ _ => trivial, ?_, ?_, ⟨fun _ _ _ => 0, ?_⟩, cups_all⟩
   · intro c
     refine ⟨1 - c, 1 - c, ?_, rfl⟩
     revert c; decide

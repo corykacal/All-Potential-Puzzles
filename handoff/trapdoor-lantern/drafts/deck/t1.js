@@ -1,0 +1,1 @@
+const D=require("/home/user/work/lantern/final/deck/deck.js");const box=D.unpack(process.argv[2]);let t=Date.now();const c=D.choose(box,+process.argv[3]||1);const n=[0,0,0,0];c.forEach(x=>n[x.level]++);console.log(n.join(" "),Date.now()-t,"ms");for(const x of c.slice(-3).concat(c.slice(0,2)))console.log(JSON.stringify(D.card(x)));

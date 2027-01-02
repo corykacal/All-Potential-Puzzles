@@ -1,6 +1,6 @@
 # Filing for four_sphere_bypass
 
-Files: research/departure/four_sphere_bypass.md, lab/tip_push.py, lab/test_tip_push.py. No Lean file, so no row for index/lean.csv.
+Files: research/departure/four_sphere_bypass.md, research/departure/four_sphere_bypass_review.md, lab/tip_push.py, lab/test_tip_push.py, lab/test_push_twist.py, proofs/PushLift.lean.
 
 ## research/open_questions.md: replace the row "Can the extra four-sphere hypothesis be bypassed?" by
 
@@ -13,18 +13,18 @@ Files: research/departure/four_sphere_bypass.md, lab/tip_push.py, lab/test_tip_p
 ## index/theorems.md, section Departure
 
 ### section_five
-- status: written
-- where: research/departure/four_sphere_bypass.md; lab/tip_push.py
+- status: reviewed
+- where: research/departure/four_sphere_bypass.md; research/departure/four_sphere_bypass_review.md; lab/tip_push.py; proofs/PushLift.lean `bundle` `lift_reads` `section_reads`
 - says: A finite complex of dimension five has a device with a standard setup for every reading and exact timed lifts between any two poses exactly when its links pass the connectivity test. No assumption on four-spheres is used. The same holds in higher dimensions when the points where the complex is not a manifold form closed manifolds with product neighborhoods.
-- limits: The source has dimension up to 14, more than the target. With equal dimensions the statement is equivalent to the PL four-dimensional Poincare conjecture. General complexes from dimension six on are open. Single paths only, not families. No second reading and nothing in Lean.
+- limits: The source has dimension up to 14, more than the target. With equal dimensions the statement is equivalent to the PL four-dimensional Poincare conjecture. General complexes from dimension six on are open. Single paths only, not families. Lean covers only the exact algebra of the cone device.
 - for: D
 - needs: section_links departure_necessary
 
 ### invertible_spheres
-- status: written
-- where: research/departure/four_sphere_bypass.md
+- status: reviewed
+- where: research/departure/four_sphere_bypass.md; research/departure/four_sphere_bypass_review.md; proofs/PushLift.lean `double_iff`
 - says: Every cone on a compact contractible PL four-manifold has a five-dimensional source with a section and timed lifts from each start exactly when every homotopy four-sphere is invertible under connected sum. It is enough that the double of the four-manifold is invertible. The double need not be standard.
-- limits: Cones only. Uses the published five-fold branched covers of the four-sphere. No second reading and nothing in Lean.
+- limits: Cones only. Uses the published five-fold branched covers of the four-sphere. Lean covers only the connected sum calculation.
 - for: D limit
 - needs: cone_fold
 
@@ -32,6 +32,10 @@ Files: research/departure/four_sphere_bypass.md, lab/tip_push.py, lab/test_tip_p
 
 section_five,Standard setups without the four-sphere assumption,departure/four_sphere_bypass.md,The device over a cone,motion,finite five-complex or manifold singular set with product neighborhoods,move continuously from any hidden start,decoder with standard setup for each reading,remove the PL four-sphere proviso,source dimension,proof,link conditions suffice in dimension five with a closed source of dimension at most fourteen,source larger than target and general complexes from dimension six open,section_links cone_fold exit_links
 invertible_spheres,Equal dimension cones and invertible homotopy four-spheres,departure/four_sphere_bypass.md,Proof of Theorem 3,motion,cone over a compact contractible four-manifold,follow any path from prescribed starting pose,open semialgebraic decoder with section,realize departure at equal dimension,source dimension,proof,all such cones pass exactly when every homotopy four-sphere is invertible under connected sum,cones only with free final pose,cone_fold finite_lifts
+
+## index/lean.csv
+
+PushLift,bundle lift_reads section_reads double_iff,Off the tip the corrected reading of the cone device is a bijection with exact lifts and a section and a punctured sphere has an invertible double exactly when it is invertible,,D
 
 ## index/known.md, section "Departure and open maps"
 
@@ -47,7 +51,7 @@ invertible_spheres,Equal dimension cones and invertible homotopy four-spheres,de
 - cite: Kervaire and Milnor, Groups of homotopy spheres I (1963); Verjovsky, https://arxiv.org/abs/2612.09805, Corollary 17
 - says: Every homotopy four-sphere bounds a contractible five-manifold. Its product with a circle is the product of the standard sphere with a circle.
 - read: secondary
-- gives: The first step of `section_five`. The second paper also discusses a December 2026 preprint claiming nonstandard four-spheres, which its author had not seen verified. No result here rests on that claim.
+- gives: The first step of `section_five`. The second paper is background only. It discusses a December 2026 manuscript claiming nonstandard and noninvertible four-spheres. A separate Lean proof that the smooth conjecture fails in dimension four is reported to build. Neither was read and no result here rests on them.
 - for: D
 - where: research/departure/four_sphere_bypass.md
 
@@ -58,6 +62,13 @@ invertible_spheres,Equal dimension cones and invertible homotopy four-spheres,de
 - why: The product still has the same four-sphere as the link of a face. Also a device whose tip fiber has large codimension cannot have a section over such a link.
 - where: research/departure/four_sphere_bypass.md
 - instead: section_five. Multiply only the link by a disk, scale the disk with the radius and correct small errors with five controls.
+- for: D
+
+### line_in_place_of_disk
+- tried: Save a dimension in the cone device by multiplying the nonstandard four-sphere by a line in place of a disk.
+- why: A semialgebraic homeomorphism between the two products with a line would extend over the cone tips and make the four-sphere standard.
+- where: research/departure/four_sphere_bypass_review.md
+- instead: section_five. The disk allows a radial and hence semialgebraic extension.
 - for: D
 
 ## Small changes in existing notes
