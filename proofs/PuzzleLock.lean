@@ -1,10 +1,10 @@
 import PlatesOnRods
 
 /-!
-WORK IN PROGRESS. Unfinished. The shapes, the places and the moves of all parts are proved. Not yet
-proved here: the count of moves until the bolt comes out, the start with every slider pushed in, and
-the step from lists of rules to every finite puzzle. The next step is to put `without`, `within`,
-`bolt_step` and `bolt_out` together along a whole play.
+WORK IN PROGRESS. Unfinished. The lock is proved for every list of short rules, for a goal that fixes
+some or all of the visible pieces. Not yet proved here: the start with every slider pushed in, and
+the step from lists of rules to every finite puzzle. The next step is to turn and reorder the rules
+so that the start setting becomes the one with every slider in.
 
 # Every finite puzzle can be the lock of a box
 
@@ -17,16 +17,22 @@ fixes, in the layer where this plate stands while it is wrong.
 
 What is proved so far:
 
+* `lock_opens`. Take any list of short rules, any legal start and any goal that fixes some of the
+  visible pieces. The fewest visible slides after which the bolt can move is the length of the
+  shortest solution. So is the fewest visible slides after which the whole bolt is outside the block.
+  Groups of parts may slide at once. So the bolt can move exactly when the puzzle can be solved.
+  `lock_setting` is the same for a goal that is one setting of all visible pieces.
+* `nothing_leaves`. As long as the goal has not been shown, the bolt is at rest in its first place and
+  the other parts stand as in the box without the bolt. So nothing leaves the box before the goal.
+* `out_of_solved`. Any solution can be played one slide after the other while the bolt is in. Then the
+  bolt can be pulled out to any distance without moving another part.
+* `without`. Leave out the bolt, and every play of the lock is a play of the old box, wherever the
+  bolt is. `within` is the converse while the bolt is in.
 * `hold_fits`. While the bolt is in, it touches nothing. So the other parts have all their old
-  places. While the goal is shown, the bolt also fits at every distance on its way out.
-* `kept`. The slots and notches give the other parts no new place, wherever the bolt is.
+  places. `kept` says that the slots and notches give them no new place, wherever the bolt is.
 * `comb_step`. From its first place a bolt with a tooth can only start outwards. `comb_blocked` says
-  that it cannot start while one of its plates is wrong.
-* `comb_far`. After three steps the whole bolt is outside the block.
-* `without`. Leave out the bolt, and every play of the lock is a play of the old box, also when
-  groups of parts slide at once. `within` is the converse while the bolt is in.
-* `bolt_step`. The bolt leaves its first place only while the goal is shown. `bolt_out` says that it
-  can then be pulled out to any distance without moving another part.
+  that it cannot start while one of its plates is wrong. `comb_far` says that the whole bolt is
+  outside the block after three steps.
 -/
 
 namespace PuzzleLock
@@ -479,7 +485,7 @@ theorem within {a b : (V ⊕ H) ⊕ Fin F.length → Place} {k : Nat}
       (rest_fits inj lt small ok)
   | visible _ move ok ih => exact .visible ih (hold_slide move) (rest_fits inj lt small ok)
 
-omit small in
+omit inj small in
 /-- **The bolt leaves its first place only while the goal is shown.** -/
 theorem bolt_step {s t : V ⊕ H → Bool} {w u : Fin F.length → Bool × Bool} {d : Place}
     {S : (lock code N F G).Part → Prop}
@@ -524,6 +530,251 @@ theorem bolt_out {s : V ⊕ H → Bool} {w : Fin F.length → Bool × Bool} (ok 
 
 end fits
 
+/-! ### The lock opens exactly when the puzzle is solved -/
+
+/-- The smallest number of the kind `Q` is `k`. -/
+def Fewest (Q : Nat → Prop) (k : Nat) : Prop := Q k ∧ ∀ j, Q j → k ≤ j
+
+/-- Two kinds of numbers have the same smallest member if each member of one has a member of the
+other that is at most as large. -/
+theorem fewest_same {Q R : Nat → Prop} (there : ∀ k, Q k → ∃ j, j ≤ k ∧ R j)
+    (back : ∀ k, R k → ∃ j, j ≤ k ∧ Q j) (k : Nat) : Fewest Q k ↔ Fewest R k := by
+  have one : ∀ {Q R : Nat → Prop}, (∀ k, Q k → ∃ j, j ≤ k ∧ R j) →
+      (∀ k, R k → ∃ j, j ≤ k ∧ Q j) → Fewest Q k → Fewest R k := by
+    intro Q R there back ⟨hk, least⟩
+    obtain ⟨j, jk, hj⟩ := there k hk
+    obtain ⟨i, ij, hi⟩ := back j hj
+    have := least i hi
+    have e : j = k := by omega
+    subst e
+    refine ⟨hj, fun m hm => ?_⟩
+    obtain ⟨n, nm, hn⟩ := back m hm
+    exact Nat.le_trans (least n hn) nm
+  exact ⟨one there back, one back there⟩
+
+/-- The whole bolt is outside the block. -/
+def Away (D : Plan) (T : Int → Prop) (d : Place) : Prop :=
+  ∀ x y z, Covers (comb D T) d x y z → ¬ Block D x y z
+
+/-- A rule on visible pieces as a rule on all pieces. -/
+def seen (H : Type) (G : Rule V) : Rule (V ⊕ H) := G.map fun l => (.inl l.1, l.2)
+
+theorem shows_seen {G : Rule V} {x : V → Bool} {h : H → Bool} :
+    Shows (seen H G) (join x h) ↔ Shows G x := by
+  constructor
+  · intro all l hl
+    exact all _ (List.mem_map.mpr ⟨l, hl, rfl⟩)
+  · intro all l hl
+    obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hl
+    exact all m hm
+
+section opens
+
+variable {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+  (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3)
+  {G : Rule (V ⊕ H)}
+
+include inj lt small
+
+omit inj small in
+/-- In its first place the bolt is not outside the block, because its teeth are in the wall. -/
+theorem away_moved {l : (V ⊕ H) × Bool} (hl : l ∈ G) :
+    ¬ Away (plan code N F) (wrong code G) (0, 0, 0) := by
+  intro away
+  have := lt l.1
+  refine away (8 * F.length + 1) (3 * code l.1 + (if l.2 then 1 else 2)) 1 ?_ ?_
+  · show comb _ _ (8 * F.length + 1 - 0) (_ - 0) (1 - 0)
+    rw [Int.sub_zero, Int.sub_zero, Int.sub_zero]
+    exact .inr ⟨⟨l, hl, rfl⟩, .inr ⟨rfl, .inl rfl⟩⟩
+  · show Inside (low N F.length) (high N F.length) _ _ _
+    simp only [Inside, low, high]
+    split <;> omega
+
+/-- **Before the bolt leaves its first place, the other parts have shown the goal.** -/
+theorem before_bolt {c : (V ⊕ H) ⊕ Fin F.length → Place} (fc : (build code N F).Fits c)
+    {b : (lock code N F G).Part → Place} {k : Nat}
+    (p : (lock code N F G).Pushes (hold (0, 0, 0) c) k b) :
+    b none = (0, 0, 0) ∨ ∃ j s w, j ≤ k ∧ (build code N F).Pushes c j (place s w) ∧ Shows G s := by
+  induction p with
+  | stay _ => exact .inl rfl
+  | @push k m b d S before go count ok ih =>
+    rcases ih with rest | ⟨j, s, w, le, q, goal⟩
+    · by_cases still : d none = (0, 0, 0)
+      · exact .inl still
+      · have old := without inj lt small (a := hold (0, 0, 0) c) fc before
+        obtain ⟨s, w, hb, _⟩ := (fits_iff inj lt small _).mp (finish old)
+        have new := without inj lt small (a := hold (0, 0, 0) c) fc (.push S before go count ok)
+        obtain ⟨t, u, hd, _⟩ := (fits_iff inj lt small _).mp (finish new)
+        have eb : b = hold (0, 0, 0) (place s w) := by
+          funext p
+          cases p with
+          | none => exact rest
+          | some p => exact congrFun hb p
+        have ed : d = hold (d none) (place t u) := by
+          funext p
+          cases p with
+          | none => rfl
+          | some p => exact congrFun hd p
+        rw [eb, ed] at go
+        rw [ed] at ok
+        refine .inr ⟨k, s, w, Nat.le_add_right k m, ?_, bolt_step lt go ok still⟩
+        rw [← hb]
+        exact old
+    · exact .inr ⟨j, s, w, Nat.le_trans le (Nat.le_add_right k m), q, goal⟩
+
+/-- **Nothing leaves before the goal.** As long as the goal has not been shown, the bolt is at rest
+in its first place and the other parts stand as in the box without the bolt. -/
+theorem nothing_leaves {c : (V ⊕ H) ⊕ Fin F.length → Place} (fc : (build code N F).Fits c)
+    {b : (lock code N F G).Part → Place} {k : Nat}
+    (p : (lock code N F G).Pushes (hold (0, 0, 0) c) k b)
+    (never : ∀ j s w, j ≤ k → (build code N F).Pushes c j (place s w) → ¬ Shows G s) :
+    b none = (0, 0, 0) ∧ (build code N F).Fits fun p => b (some p) := by
+  refine ⟨(before_bolt inj lt small fc p).resolve_right ?_, 
+    finish (without inj lt small (a := hold (0, 0, 0) c) fc p)⟩
+  rintro ⟨j, s, w, le, q, goal⟩
+  exact never j s w le q goal
+
+/-- **Who moves the bolt has solved the puzzle.** Groups of parts may slide at once. -/
+theorem solved_of_moved [Listed H] {R : (V → Bool) → Prop} (same : SamePuzzle R (Written F))
+    {G : Rule V} {x : V → Bool} {h : H → Bool} {w : Fin F.length → Bool × Bool}
+    (start : Seated F (join x h) w) {b : (lock code N F (seen H G)).Part → Place} {k : Nat}
+    (p : (lock code N F (seen H G)).Pushes (hold (0, 0, 0) (place (join x h) w)) k b)
+    (moved : b none ≠ (0, 0, 0)) : ∃ j, j ≤ k ∧ ∃ y, Route R x j y ∧ Shows G y := by
+  have fc : (build code N F).Fits (place (join x h) w) :=
+    (fits_iff inj lt small _).mpr ⟨_, _, rfl, start⟩
+  rcases before_bolt inj lt small fc p with rest | ⟨j, s, u, le, q, goal⟩
+  · exact absurd rest moved
+  · obtain ⟨y, g, v, e, r⟩ := play_rules inj lt small
+      ((build_single inj lt small Listed.all Listed.complete _ _ _).mp q) rfl
+    have hs := place_pieces e
+    subst hs
+    exact ⟨j, le, y, (same.solutions j x h y g (seated_meets start) r.finish).mp r,
+      shows_seen.mp goal⟩
+
+/-- **Who has solved the puzzle can pull the bolt out.** The bolt goes to any distance. The plates
+move as often as the solution says, one after the other. -/
+theorem out_of_solved {R : (V → Bool) → Prop} (same : SamePuzzle R (Written F))
+    {G : Rule V} {x : V → Bool} {h : H → Bool} {w : Fin F.length → Bool × Bool}
+    (start : Seated F (join x h) w) {y : V → Bool} {k : Nat} (r : Route R x k y)
+    (goal : Shows G y) : ∃ g u, Seated F (join y g) u ∧ ∀ n : Nat,
+      (lock code N F (seen H G)).Play (hold (0, 0, 0) (place (join x h) w)) k
+        (hold (n, 0, 0) (place (join y g) u)) := by
+  have legal : R y := by cases r <;> assumption
+  obtain ⟨g, ok⟩ := (same.positions y).mp legal
+  obtain ⟨u, seat⟩ := meets_seated small ok
+  refine ⟨g, u, seat, fun n => ?_⟩
+  exact (within inj lt small (rules_play inj lt small
+    ((same.solutions k x h y g (seated_meets start) ok).mpr r) start seat)).trans
+    (bolt_out inj lt small seat (shows_seen.mpr goal) n)
+
+end opens
+
+/-- From the arrangement `a` a play with exactly `k` visible slides moves the bolt from its first
+place. Groups of parts may slide at once. Then every shown plate that moves is counted. -/
+def Moved (code : V ⊕ H → Nat) (N : Nat) (F : List (Rule (V ⊕ H))) (G : Rule (V ⊕ H))
+    (a : Option ((V ⊕ H) ⊕ Fin F.length) → Place) (k : Nat) : Prop :=
+  ∃ b : (lock code N F G).Part → Place, (lock code N F G).Pushes a k b ∧ b none ≠ (0, 0, 0)
+
+/-- From the arrangement `a` a play with exactly `k` visible slides takes the whole bolt out of the
+block. -/
+def Out (code : V ⊕ H → Nat) (N : Nat) (F : List (Rule (V ⊕ H))) (G : Rule (V ⊕ H))
+    (a : Option ((V ⊕ H) ⊕ Fin F.length) → Place) (k : Nat) : Prop :=
+  ∃ b : (lock code N F G).Part → Place,
+    (lock code N F G).Pushes a k b ∧ Away (plan code N F) (wrong code G) (b none)
+
+/-- A solution with exactly `k` moves from `x` to a position that shows the goal. -/
+def Solved (R : (V → Bool) → Prop) (G : Rule V) (x : V → Bool) (k : Nat) : Prop :=
+  ∃ y, Route R x k y ∧ Shows G y
+
+section opens
+
+variable {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+  (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3)
+
+include inj lt small
+
+/-- **The bolt is the lock of the puzzle.** The goal `G` fixes some of the visible pieces. The
+fewest visible slides after which the bolt can move is the length of the shortest solution. So is
+the fewest visible slides after which the whole bolt is outside the block. In particular, the bolt
+can move exactly when the puzzle can be solved from the start. -/
+theorem lock_opens [Listed H] {R : (V → Bool) → Prop} (same : SamePuzzle R (Written F))
+    {G : Rule V} {x : V → Bool} {h : H → Bool} {w : Fin F.length → Bool × Bool}
+    (start : Seated F (join x h) w) :
+    (∀ k, Fewest (Moved code N F (seen H G) (hold (0, 0, 0) (place (join x h) w))) k ↔
+      Fewest (Solved R G x) k) ∧
+    (∀ k, Fewest (Out code N F (seen H G) (hold (0, 0, 0) (place (join x h) w))) k ↔
+      Fewest (Solved R G x) k) ∧
+    ((∃ k, Moved code N F (seen H G) (hold (0, 0, 0) (place (join x h) w)) k) ↔
+      ∃ k, Solved R G x k) ∧
+    ((∃ k, Out code N F (seen H G) (hold (0, 0, 0) (place (join x h) w)) k) ↔
+      ∃ k, Solved R G x k) := by
+  have pushed := fun {a b k} (p : (lock code N F (seen H G)).Play a k b) =>
+    play_pushes (fun _ _ e => Sum.inl.inj (Sum.inl.inj (Option.some.inj e))) p
+  have moved : ∀ k, Moved code N F (seen H G) (hold (0, 0, 0) (place (join x h) w)) k →
+      ∃ j, j ≤ k ∧ Solved R G x j := by
+    rintro k ⟨b, p, ne⟩
+    exact solved_of_moved inj lt small same start p ne
+  have out : ∀ k, Out code N F (seen H G) (hold (0, 0, 0) (place (join x h) w)) k →
+      ∃ j, j ≤ k ∧ Solved R G x j := by
+    rintro k ⟨b, p, away⟩
+    cases G with
+    | nil =>
+      have legal : R x := (same.positions x).mpr ⟨h, seated_meets start⟩
+      exact ⟨0, Nat.zero_le k, x, .stay legal, fun l hl => absurd hl (List.not_mem_nil l)⟩
+    | cons l G =>
+      refine solved_of_moved inj lt small same start p fun rest => ?_
+      rw [rest] at away
+      exact away_moved lt (l := (.inl l.1, l.2)) (List.mem_cons_self _ _) away
+  have solved : ∀ k, Solved R G x k →
+      Moved code N F (seen H G) (hold (0, 0, 0) (place (join x h) w)) k ∧
+      Out code N F (seen H G) (hold (0, 0, 0) (place (join x h) w)) k := by
+    rintro k ⟨y, r, goal⟩
+    obtain ⟨g, u, _, go⟩ := out_of_solved inj lt small same start r goal
+    refine ⟨⟨_, pushed (go 1), fun e => ?_⟩, _, pushed (go 3), ?_⟩
+    · exact absurd (show (1 : Int) = 0 from congrArg (fun d : Place => d.1) e) (by omega)
+    · intro x y z h
+      exact comb_far (plan code N F) _ 3 (Nat.le_refl 3) x y z h
+  refine ⟨fun k => fewest_same moved (fun k h => ⟨k, Nat.le_refl k, (solved k h).1⟩) k,
+    fun k => fewest_same out (fun k h => ⟨k, Nat.le_refl k, (solved k h).2⟩) k, ?_, ?_⟩
+  · exact ⟨fun ⟨k, h⟩ => let ⟨j, _, h⟩ := moved k h; ⟨j, h⟩, fun ⟨k, h⟩ => ⟨k, (solved k h).1⟩⟩
+  · exact ⟨fun ⟨k, h⟩ => let ⟨j, _, h⟩ := out k h; ⟨j, h⟩, fun ⟨k, h⟩ => ⟨k, (solved k h).2⟩⟩
+
+end opens
+
+/-- The goal that fixes every piece. Only the setting `z` shows it. -/
+def setting [Listed I] (z : I → Bool) : Rule I := Listed.all.map fun i => (i, z i)
+
+theorem shows_setting [Listed I] {z y : I → Bool} : Shows (setting z) y ↔ y = z := by
+  constructor
+  · intro all
+    funext i
+    exact all _ (List.mem_map.mpr ⟨i, Listed.complete i, rfl⟩)
+  · rintro rfl l hl
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hl
+    rfl
+
+theorem solved_setting [Listed V] {R : (V → Bool) → Prop} {x z : V → Bool} :
+    Solved R (setting z) x = fun k => Route R x k z := by
+  funext k
+  refine propext ⟨?_, fun r => ⟨z, r, shows_setting.mpr rfl⟩⟩
+  rintro ⟨y, r, goal⟩
+  rwa [shows_setting.mp goal] at r
+
+/-- **One goal setting.** The bolt has a tooth for every visible plate. It can leave after as many
+visible slides as the shortest way from `x` to `z` has moves, and not before. -/
+theorem lock_setting [Listed V] [Listed H] {code : V ⊕ H → Nat}
+    (inj : ∀ i j, code i = code j → i = j) {N : Nat} (lt : ∀ i, code i < N)
+    {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3) {R : (V → Bool) → Prop}
+    (same : SamePuzzle R (Written F)) {x z : V → Bool} {h : H → Bool}
+    {w : Fin F.length → Bool × Bool} (start : Seated F (join x h) w) (k : Nat) :
+    (Fewest (Moved code N F (seen H (setting z)) (hold (0, 0, 0) (place (join x h) w))) k ↔
+      Fewest (fun k => Route R x k z) k) ∧
+    (Fewest (Out code N F (seen H (setting z)) (hold (0, 0, 0) (place (join x h) w))) k ↔
+      Fewest (fun k => Route R x k z) k) := by
+  have all := lock_opens inj lt small same (G := setting z) start
+  rw [solved_setting] at all
+  exact ⟨all.1 k, all.2.1 k⟩
+
 end PuzzleLock
 
 #print axioms PuzzleLock.comb_step
@@ -533,3 +784,6 @@ end PuzzleLock
 #print axioms PuzzleLock.within
 #print axioms PuzzleLock.bolt_step
 #print axioms PuzzleLock.bolt_out
+#print axioms PuzzleLock.nothing_leaves
+#print axioms PuzzleLock.lock_opens
+#print axioms PuzzleLock.lock_setting

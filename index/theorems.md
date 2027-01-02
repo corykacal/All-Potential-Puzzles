@@ -178,6 +178,14 @@
 - for: M limit
 - needs: universal_box
 
+### puzzle_lock
+- status: lean
+- where: proofs/PuzzleLock.lean `lock_opens` `lock_setting` `nothing_leaves` `out_of_solved`
+- says: Every list of short rules can be the lock of a box. The box of plates and rods gets one more part, a bolt. It is a comb with one tooth for every plate that the goal fixes. Each tooth goes through a slot and fills a notch in the edge of its plate. While the bolt is in, it touches nothing and changes no play of the other parts. The fewest visible slides after which the bolt can move is the length of the shortest solution. So is the fewest visible slides after which the whole bolt is outside the block. Before the goal nothing leaves the box. So a player needs no picture of the goal. The goal may fix some of the visible plates or all of them, and groups of parts may slide at once.
+- limits: Unfinished. The start with every slider pushed in and the step from lists of rules to every finite puzzle are not written yet. Parts are made of whole cubes, and nothing turns. How the hand reaches the plates is not part of the proof. Nothing has been printed.
+- for: M
+- needs: plates_on_rods
+
 ### plate_equivalence
 - status: lean
 - where: proofs/SlidingPlates.lean `sliding_iff` `Cubes.choice_on_face`; proofs/PlateHomotopy.lean `plate_equivalence` `stop_fixed` `fiber_contracts`; proofs/PlatePaths.lean `read_path` `every_class` `path_classes` `loop_contracts`; research/universal/plate_paths.md
