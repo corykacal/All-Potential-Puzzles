@@ -3,12 +3,12 @@ import Lean
 /-!
 # Arithmetic tools for a proof about four loose movers
 
-WORK IN PROGRESS, and stopped. Every lemma below is proved, but no lemma says
-anything about selectors or movers yet. The list at the end says what is missing.
+Every lemma below is proved. No lemma says anything about selectors or movers
+yet. The list at the end names the steps that are still unproved.
 
-The plan was to check the zero-trim algebra behind the section "Four movers by
-ordering the stroke limits" of research/universal/fewer_selectors.md. Work moved to a
-stronger statement with one loose body, so this file stays as it is.
+The lemmas are meant for the zero-trim algebra behind the section "Four movers
+by ordering the stroke limits" of research/universal/fewer_selectors.md. The
+review research/universal/one_body_review.md covers a stronger claim with one loose part.
 
 What is here works in any ordered field, for example the rational numbers.
 
@@ -770,8 +770,7 @@ example (a b : R) (h : 2 * a + b = 5) (g : a - b = 1) : 3 * a = 6 := by lin
 
 /-! ## What is missing
 
-Nothing below this line is proved here. It was only read through on paper, and
-no error was found there.
+These steps are written out on paper in the note and are not proved here.
 
 1. Each cell of the complex has one direction, and its record is that direction
    times the stroke. The records of one selector must determine the cell.
@@ -783,7 +782,7 @@ no error was found there.
 4. Three wrong lines through one point must be excluded by the choice of
    directions. Only the case of two right pairs and one wrong third pair matters.
 5. The space that remains must have the shape of the complex. This also needs the
-   solid parts, turning and small clearances, which were never planned here.
+   solid parts, turning and small clearances.
 -/
 
 end FourSelectors

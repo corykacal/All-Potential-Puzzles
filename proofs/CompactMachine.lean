@@ -35,6 +35,14 @@ a copy that is on must be correct. One copy holds the visible position in place
 while the other is rewritten, one piece at a time. A single check covers both
 ends of a visible move, which is why the move itself is never blocked.
 
+What was known. Gopalan, Kolaitis, Maneva and Papadimitriou, The connectivity
+of Boolean satisfiability (https://arxiv.org/abs/cs/0609072), Definition 3.1,
+ask the same of their hidden variables as `Faithful` does below: every legal
+position is shown, its hidden positions are connected, and neighbours share one.
+Their Lemma 3.5 gives rules on three pieces for every set of positions, so
+`every_puzzle` is a checked version of their result. The note
+research/universal/compact_machine_prior.md compares the sizes.
+
 This file covers the logic only. It does not cover solid parts, friction,
 tolerance or how the rules are built from wood or plastic.
 -/
