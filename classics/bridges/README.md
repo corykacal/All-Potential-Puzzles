@@ -1,6 +1,7 @@
 # Bridges
 
-> **Do not print yet.** An unfinished check suggests the rings may jam. See [what comes next](../NEXT.md).
+> **Dropped. Do not print.** The rings jam in simulation. [What went wrong](#why-it-was-dropped)
+> explains the evidence. The files stay as a record of the generator and solver.
 
 ![Bridges at the start](picture.png)
 
@@ -54,6 +55,21 @@ Print the parts as they lie, without supports. The plate is 193 x 195 mm at
 20 mm spacing. Turn the left ring half a place to line up a puck with the wide
 gap, drop it in and turn it away. Pass pucks to the right ring at a crossing.
 
+## Why it was dropped
+
+Twelve loose pucks push one another round a ring, so friction adds up from puck to puck.
+A flat contact simulation played random moves with perfect parts and friction from 0.2 to 0.4.
+It gave up on 95 to 100 percent of ring turns after 12 pushes. Pucks of 9.3 and 8.5 mm
+with a 0.45 mm gap still failed on 40 to 91 percent. This is one simulation. No second
+method and no print has confirmed it.
+
+The same simulation pushed 18 pucks around the outside of both rings together. The solver
+does not know that move, so its solution lengths may be too long. A separately
+written model with the solver's own moves agreed with it on 48 generated puzzles.
+
+A new attempt should carry the pucks on a driven ring, so that they never push one another,
+and should block the outer loop.
+
 ## Checked by computer
 
 Run `node --test classics/bridges/test.js` from the repository root.
@@ -68,7 +84,7 @@ Run `node --test classics/bridges/test.js` from the repository root.
 
 ## Only a printed copy can show
 
-- How smoothly twelve pucks push each other round a ring. This is the main risk.
+- How smoothly twelve pucks push each other round a ring.
 - How often a puck must be nudged straight before the other ring turns.
 - Whether pegs and bridges stay seated and survive a hard shove.
 - Whether the puzzle is fun. Nobody has played it yet.

@@ -104,6 +104,13 @@ The [map](../INDEX.md) says what each step asks for. Names in `code` are entries
 | [Leading cost of odd torsion](travel/thread_bound.md) | For odd order d in first homology, the excess triangle incidence count divided by log₂ d tends to three for cactus branch graphs. For unrestricted graphs the limiting bounds are about 1.413 and three. | (cost) Can sharing edges of cycles beat the cactus constant? Try a chain of theta graphs. Track the order of a specific element in homology as well as the full determinant. |
 | [Do 25 triangles force 33 edges at order seven?](spaces/seven_bounds.md) | Nine vertices, 33 edges and 25 triangles are least. Counts 9, 34 and 25 are not excluded by the written proof. | (bound) Enumerate branch flows with incidence excess seven, nine vertices and one extra independent cycle. Exclude each, or find a second support. |
 
+## Classic puzzles with a generator
+
+| Question | What has been established | Next test |
+| --- | --- | --- |
+| [Does the Gear Maze work in the hand?](background/manifestations.md) | A finished study. Four AI judges gave its picture a low score for appeal. In the [generator](../classics/gears/README.md), two solvers and the part shapes agree. Every maze is a new print. Nobody has printed or played it. | (example) Only if it is taken up again: print one pair of gears and the puck. Then count the mazes that one set of wheels with swappable discs can give. |
+| [Is a tilt cube worth building?](background/manifestations.md) | The rules, [generator and solver](../classics/tiltcube/tiltcube.js) work. Three balls on three faces answer to the same tilts, and at least one must leave its target again. At lengths 7 to 12 all 60 tested seeds gave different cubes. | (example) Draw it and judge its appeal first. If it passes, design the trays, lids and ball loading and follow a whole solution with the real shapes. |
+
 ## Avoid reopening these narrower cases
 
 - [Cheap blind tilts](tilt/tilt_corner.md) admit a single test. For ordinary minimum L ≥ 2, attaining L + 2k at k = L − 2 is equivalent to attaining it for every k. The [wall stability result](tilt/tilt_tolerance.md) protects the chamber reading after a sufficient hold, while exact finite-time rest can fail.
