@@ -136,6 +136,7 @@
     const posts=family==="breakwater" && form==="posts";
     if ((posts || family==="tilt" || family==="loop" || family==="quilt" || (family==="roll" && r.layout.generated)) && svgs.length!==2)
       throw Error(engine.title+" needs both Start and Win diagrams. Regenerate the challenge sheet.");
+    if (family==="snake" && svgs.length!==2) throw Error("Snake needs both Start and Win pictures. Regenerate the challenge sheet.");
     if (family==="blackout" && svgs.length!==2) throw Error("Blackout needs the tray and sightline diagrams. Regenerate the challenge sheet.");
     let rules=r.rules.replace(r.startText,"").replace(r.winText,"").trim();
     if (family==="sliders" || family==="ferry") rules=rules.replaceAll("gold key","key");

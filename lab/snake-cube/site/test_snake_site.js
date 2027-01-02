@@ -19,9 +19,13 @@ function copy(name) {
 }
 const snapshot=dir=>fs.readdirSync(dir,{recursive:true}).sort().filter(f=>fs.statSync(path.join(dir,f)).isFile())
   .map(f=>f+" "+fs.readFileSync(path.join(dir,f)).toString("base64"));
-const docs=copy("docs");
-{
-  assert.equal(install(docs).length,edits.length+own.length);
+const docs=copy("docs"), before=snapshot(docs), written=install(docs).length;
+if (!written) {
+  // The site already has the Snake page, with the same files as here.
+  assert.deepEqual(snapshot(docs),before);
+  console.log("Installer: the site is up to date, and a run changes nothing.");
+} else {
+  assert.equal(written,edits.length+own.length);
   const once=snapshot(docs);
   assert.deepEqual(install(docs),[]);
   assert.deepEqual(snapshot(docs),once);

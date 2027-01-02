@@ -163,6 +163,7 @@ button,.source{--cell:26px}
 [data-icon=blackout]{--icon:url("icons/blackout.png")}
 [data-icon=loop]{--icon:url("icons/loop.png")}
 [data-icon=quilt]{--icon:url("icons/quilt.png")}
+[data-icon=snake]{--icon:url("icons/snake.png")}
 #families{display:grid}
 #families button{justify-content:flex-start;gap:10px;padding:2px 8px 2px 10px;border-width:1px 0;border-radius:0;text-align:left;width:100%}
 #families button:focus-visible{outline-offset:-3px}

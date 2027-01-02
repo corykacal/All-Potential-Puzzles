@@ -1,19 +1,19 @@
 /* Snake: the picture menu and the drawing grid in the Design window. */
 #snakeShapes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 #snakeShapes button{padding:3px;min-height:0}
-#snakeShapes button:not(:disabled):active{padding:4px 2px 2px 4px}
 #snakeShapes svg{display:block;width:100%;height:auto;aspect-ratio:1}
 #snakeShapes button:last-child{grid-column:1/-1;min-height:38px;padding:8px 12px}
 #snakeShapes button[data-shape][aria-pressed=true]{outline-offset:-6px}
 #snakeDraw{margin-top:10px}
-#snakeGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:1px;max-width:324px;margin:6px auto;padding:4px;background:#808080;box-shadow:var(--inset);touch-action:none}
-#snakeGrid button,#snakeGrid button:not(:disabled):is(:hover,:active){display:block;aspect-ratio:1;min-height:0;padding:0;box-shadow:none;background:#fff}
-#snakeGrid button[aria-pressed=true],#snakeGrid button[aria-pressed=true]:not(:disabled):is(:hover,:active){background:#e5402f;box-shadow:inset 2px 2px #ff9d8f,inset -2px -2px #8e2117}
+#snakeGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:1px;max-width:324px;margin:6px auto;padding:1px;background:#b4bcc6;border:1px solid var(--edge);border-radius:var(--round);overflow:hidden;touch-action:none}
+#snakeGrid button,#snakeGrid button:not(:disabled):is(:hover,:active){display:block;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff}
+#snakeGrid button[aria-pressed=false]:hover{background:#dce8f5}
+#snakeGrid button[aria-pressed=true],#snakeGrid button[aria-pressed=true]:not(:disabled):is(:hover,:active){background:linear-gradient(#e5513f,#cf3a2b);box-shadow:inset 0 1px #ffffff59}
 #snakeGrid button.bad{position:relative}
-#snakeGrid button.bad::after{content:"";position:absolute;inset:25%;background:#fff;border:2px solid #000;transform:rotate(45deg)}
-#snakeGrid button:focus-visible{outline:2px solid #0000c8;outline-offset:-3px}
+#snakeGrid button.bad::after{content:"";position:absolute;inset:25%;background:#fff;border:2px solid var(--ink);transform:rotate(45deg)}
+#snakeGrid button:focus-visible{outline:2px solid var(--deep);outline-offset:-3px}
 #snakeVerdict{min-height:3em;margin:6px 0;font-size:14px;line-height:1.5}
-#snakeBar{appearance:none;display:block;width:100%;height:20px;margin:0 0 8px;border:0;padding:4px;background:#fff;box-shadow:var(--inset)}
+#snakeBar{appearance:none;display:block;width:100%;height:12px;margin:0 0 8px;border:1px solid var(--edge);border-radius:6px;overflow:hidden;background:#fff;box-shadow:var(--inset)}
 #snakeBar::-webkit-progress-bar{background:none}
 #snakeBar::-webkit-progress-value{background:var(--blue)}
 #snakeBar::-moz-progress-bar{background:var(--blue)}

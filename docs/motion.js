@@ -90,6 +90,7 @@
 
   function pose(result,step,t) {
     const {walkthrough,recipe}=result;
+    if (recipe.family==="snake") return PuzzleLab.engines.snake.pose(result,step,t);
     const after=walkthrough[step].parts;
     if (step===0 || t>=1) return after;
     const before=walkthrough[step-1].parts;

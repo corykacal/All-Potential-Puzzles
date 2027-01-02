@@ -182,7 +182,7 @@
   function threading(e,params,{the}) {
     const c=SnakeMesh.cord(e,params), marks=c.marks.map(m=>m.at);
     const order=e.turns.match(/E|S+|C+/g).map(s=>s[0]==="E"?"end":plural(s.length,s[0]==="S"?"straight":"corner")).join(", ");
-    return "Print the parts as they lie, without supports. The number in a cube’s name is its place on the cord. Full rows on the print plate run in that order too, left to right from the front. "+
+    return "This puzzle has been checked on the computer but not test-printed yet. Print one cube of each kind first to check the cord and the fit. Print the parts as they lie, without supports. The number in a cube’s name is its place on the cord. Full rows on the print plate run in that order too, left to right from the front. "+
       "The front of the picture is red and the rest is blue. With one filament at a time, print the red cubes and the blue cubes in two runs. All in one color makes a harder puzzle. "+
       "Cut "+c.cut+" mm of round elastic cord, "+params.cord+" mm thick. "+
       "Tie a double overhand knot in one end. Ink the slack cord at "+marks.join(", ")+" and "+Math.round(c.relaxed)+" mm from it. "+
@@ -390,7 +390,7 @@
         picture:name,
         info:entry.shape+" · "+thick+" · 36 cubes",
         scoreNote:plural(n,"way")+" to fold it · "+number(entry.deadEnds)+" dead ends",
-        kitNote:"Keep the cubes. Another snake needs them threaded in another order, and may need a few more of one kind.",
+        kitNote:"Nobody has test-printed this puzzle yet. Keep the cubes. Another snake needs them threaded in another order, and may need a few more of one kind.",
         startText,winText,setupText:startText,diagrams:["Solid brick, 4 × 3 × 3 cubes",entry.shape+", "+thick],
         // The pictures get the filled cells in a fixed order, never the chain.
         solids:[entry.brick,entry.target].map(path=>[...path].sort((p,q)=>p[2]-q[2]||p[1]-q[1]||p[0]-q[0])),

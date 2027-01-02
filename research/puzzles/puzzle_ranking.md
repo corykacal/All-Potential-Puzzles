@@ -111,16 +111,28 @@ Retire means leave it off the website. The theorem, code and research stay.
 - The player won all four without hints. Tilt was the best to play, 6 of 10 for fun. Quilt had 5, Loop 4 and Toggles 2.
 - Problems found in play: Tilt has no Undo. Loop leaves out half its goal at the start. Quilt's goal picture shows white where the board shows red.
 
-## Ideas judged before they are finished
+## Ideas and redesigns judged before they are finished
 
 | Puzzle | Obvious | Want | Depth | Appeal | Decision | What the judges said |
 | --- | ---: | ---: | ---: | ---: | --- | --- |
 | Loom | 4.7 | 5.7 | 5.0 | **5.1** | Fix once | All three named the goal from the pictures alone. Two said it looks like a machine part. Make the beads round and bright, show which way the card goes, and supply several cards. |
 | Landslide | 7.3 | 6.7 | 6.3 | **6.8** | Finish | All three guessed the goal and the tilting from the pictures alone. Show the tipping in the shape of the box, and include easier starts. One sticking bar would spoil a 22-tilt solution, so test the slide with a print first. |
+| Flush Cube | 5.2 | 6.3 | 6.3 | **5.9** | Fix once | Mean of two rounds, 6.1 and 5.8. All three named the goal from the pictures alone. The pegs and mazes look busy. Make the pegs bigger and brighter, coloured like the plate they belong to, and simplify the cut-outs. Give closing the cube a reward, such as a picture that runs across the closed faces. |
+| Drawers, redesigned | 6.7 | 7.3 | 5.7 | **6.6** | Finish | All three wanted the ruby out of its barred drawer before reading anything. All three also said the grey mazes on top are too busy. Use fewer, bolder bars, each in its own colour with a ring to match. |
 
-For comparison, in the Loom round Key Bunch scored 6.9, Sliders 5.1 and Dials 4.9. In the Landslide round Key Bunch scored 7.0, Tilt 5.7, Sliders 5.0 and Dials 4.6.
+For comparison, in the Loom round Key Bunch scored 6.9, Sliders 5.1 and Dials 4.9. In the Landslide round Key Bunch scored 7.0, Tilt 5.7, Sliders 5.0 and Dials 4.6. In the Flush Cube round Key Bunch scored 6.9, Sliders 5.2, Relay 5.2 and Tilt 4.6. In the Drawers round Key Bunch scored 6.6, Flush Cube 5.8, Sliders 5.1 and Relay 5.0. The first Drawers scored 5.4 from its start picture alone.
 
 The judges did not see that random shaking can sometimes open Landslide. Measure how often that happens at each level, and choose boards where it is rare.
+They also did not see that pushing every plate inwards without thinking solves 3 to 20 percent of random Flush Cube scrambles. Keep only scrambles that resist it. Flush Cube is related to Oskar's Cube (1984).
+
+## Shape Snake with two colours and a tray
+
+The heart now has a red front on a blue body, and a heart-shaped tray lies beside the brick. Three fresh judges gave it 7.7 for obvious, 7.3 for want and 7.0 for depth, or **7.3** in all. It was the best puzzle in the round, and it stays at Finish.
+
+- The change helped the goal more than the score. All three said from the pictures alone that the chain refolds into a heart that fits the tray, and one added that red goes on top. The first score was 7.8, and these judges were stricter: Key Bunch had 6.2 and Flower Bed 5.4. So there is no sign that the new look made people want it more.
+- Two of the three called the blocky heart crude, and all three worried that 36 loose cubes feel floppy. Test the cord tension in the first print.
+- The biggest fix is now a graded set of target shapes, easy ones first, with the number of solutions on each.
+- Flower Bed has scored 6.2, 6.6, 7.8 and 5.4 in four rounds, so one round can be off by more than a point. Its mean is 6.5.
 
 ## How it was scored
 
@@ -135,4 +147,4 @@ The judges did not see that random shaking can sometimes open Landslide. Measure
 - The pictures are not fully alike. Most new puzzles are shown at the start, which hurts those whose win looks good, such as Moonlock and Sinkers. Website puzzles use their smaller gallery pictures, some in the middle of play. Shape Snake alone shows its finished shape. Trapdoor and Lantern are drawn in another style.
 - Each puzzle was shown at one seed and a middle level.
 
-Not ranked, because they have no parts to draw yet: the tilt cube, Flush Cube, Landslide and Loom.
+Not ranked, because it has no parts to draw yet: the tilt cube. Loom, Landslide and Flush Cube were judged later and have their own table above.

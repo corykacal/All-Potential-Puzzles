@@ -17,6 +17,7 @@
     const {family,params,level,size,seed,mark}=recipe;
     if (mark==="none") return;
     if (family==="blackout") return BlackoutMesh.identify(result,recipe);
+    if (family==="snake") return PuzzleLab.engines.snake.identify(result,recipe);
     const shared=recipe.form==="posts" || family==="toggles" || result.reusable ||
       (family==="ferry" && (recipe.form==="corners"?params.side===6 && params.count===20:recipe.form && params.kit!=="Generated"));
     const title=params.assembly==="False Twin"?"FALSE TWIN":params.board==="Turn the Tide" && !shared?"TURN THE TIDE":

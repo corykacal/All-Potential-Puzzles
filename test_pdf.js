@@ -332,6 +332,7 @@ function rollPoses() {
     ["dials"],["relay"],["blocks"],["roll"],["tilt"],["loop"],["loop",undefined,{bridges:2}]];
   for (const family of ["toggles","comb"]) if (PuzzleLab.engines[family]) jobs.push([family]);
   jobs.push(["toggles",undefined,{rule:"Shell"}]);
+  jobs.push(["snake"],["snake",undefined,{shape:"Giraffe"}],["snake",undefined,{shape:"Chair"}]);
   jobs.push(["breakwater","posts",{mode:"Moving dot"}]);
   for (const [side,count] of [[5,3],[6,4],[8,5]]) jobs.push(["blackout",undefined,{side,count}]);
   for (const cols of [3,4]) for (const sweeps of ["Single","Neighbors"]) jobs.push(["quilt",undefined,{cols,sweeps}]);

@@ -56,6 +56,7 @@
       this.seek(0);
     }
     measure(result) {
+      if (this.family==="snake") return PuzzleLab.engines.snake.bounds(result);
       const frames=[this.steps[0].parts,this.steps.at(-1).parts];
       if (this.family==="comb") frames.push(PuzzleLab.engines.comb.frameParts(result));
       if (this.family==="quilt") frames.push(QuiltMotion.frameParts(result));
@@ -129,6 +130,7 @@
       this.viewer.set(parts.map((p,j)=>{
         const mesh=G.assemble(p);
         if (i && !samePose(prior.parts[j],frame.parts[j])) mesh.color=brighten(p.color);
+        if (this.family==="snake") mesh.color=PuzzleLab.engines.snake.shade(this.result,i,t,j);
         return mesh;
       }),this.frame);
       $("progress").textContent=i?"Step "+i+" / "+this.last:"Start · "+this.last+" steps";

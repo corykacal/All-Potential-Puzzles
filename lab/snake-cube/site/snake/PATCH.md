@@ -73,14 +73,14 @@ The script leaves these files alone.
 | **Snake** | Unfold a brick of 36 cubes on one cord and fold it into a heart. | [Can one chain close into two given shapes?](research/background/folding.md) | [snake.js](docs/snake.js) |
 ```
 
-`WORKSHOP.md`, the list and the table of levels:
+`guides/workshop.md`, the list and the table of levels:
 
 ```md
 | [Snake](https://corykacal.github.io/All-Potential-Puzzles/#snake) | Turn the chain where two cubes meet until the brick becomes the picture. Pick one of 23 pictures or draw your own with 18 squares. |
 | Snake, dead ends folding blind, heart, seed 42 | 679 | 2,545 | 4,839 | 11,785 |
 ```
 
-`KITS.md`:
+`guides/kits.md`:
 
 ```md
 | [Snake](https://corykacal.github.io/All-Potential-Puzzles/#snake) | Start from the solid brick, 4 × 3 × 3 cubes, or from a loose snake. The goal picture belongs on the sheet. | Each picture needs its own threading order. Keep the cubes at the same cube size, clearance and cord. A new snake may need a few more straight or corner cubes. The tray fits one picture. |

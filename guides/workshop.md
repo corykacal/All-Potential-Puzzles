@@ -21,6 +21,7 @@ Ferry, Breakwater, Crossgrain, Toggles, Blackout, Loop and Quilt are no longer o
 | [Sliders](../systems.py) | Align the raised grip with the single tactile V-notches on top and left. Slide one bar one square lengthwise per move. Bring the grip bar to the three right-hand notches. Choose 4–9 cells per side and 3–26 bars of length 2–4. |
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start on the single dot with 1 up. Tip across the bridges. Finish on six dots with 6 up. Any side can face you. Choose an even minimum from 8 to 32 rolls. |
 | [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Put a puck on each circle. Lower one edge at a time until every puck stops. Cover all four flags at once. Choose 4–18 tilts and filter the number of shortest routes. |
+| [Snake](https://corykacal.github.io/All-Potential-Puzzles/#snake) | Turn the chain where two cubes meet until the brick becomes the picture. Pick one of 23 pictures or draw your own with 18 squares. |
 | [Loop](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22loop%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Start on six dots. Turn one handle a quarter turn. Keep the track in one loop after every turn. Finish with two handles at flags and four at dots. |
 | [Quilt](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22quilt%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip whole rows or columns to match the notches on the goal sheet. Use **Try it** to see the two kinds of flips. All tiles are identical. |
 | [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22blackout%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
@@ -45,6 +46,7 @@ Shortest length has predicted human time on sliding-block puzzles and much less 
 | Dials, minimum single-spoke turns | 18 | 54 | 90 | 342 |
 | Roll, minimum edge turns | 8 | 16 | 20 | 32 |
 | Tilt, minimum full tilts | 4 | 8 | 12 | 18 |
+| Snake, dead ends folding blind, heart, seed 42 | 679 | 2,545 | 4,839 | 11,785 |
 | Loop, minimum quarter turns | 4 | 6 | 8 | 10 |
 | Quilt, minimum sweeps on 3 × 3 with neighbors | 4 | 7 | 8 | 10 |
 | Blackout, winning alignments out of 512 | 16 | 8 | 4 | 1 |

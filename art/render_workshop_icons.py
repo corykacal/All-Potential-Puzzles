@@ -29,6 +29,7 @@ COATS = dict(re.findall(r'"(#[0-9a-f]{6})":"(#[0-9a-f]{6})"', VIEWER[VIEWER.inde
 # One colour per row, where the tiles are all alike.
 SETS = {"quilt": ["#33446f"] + ["#1fb8a2"]*3 + ["#ffc226"]*3 + ["#e5402f"]*3}
 ANGLES = {  # tilt toward the camera, roll, spin on the table, all in degrees
+    "snake": (17, 0, -27),
     "relay": (62, -14, -25), "corners": (52, 0, -24), "grips": (52, 0, 24), "gate": (50, 0, -22),
     "sliders": (52, 0, 24), "dials": (58, 0, -20), "posts": (50, 0, -22), "blocks": (26, 0, -28),
     "comb": (54, 0, 22), "toggles": (50, 0, -22), "roll": (50, 0, 24), "loop": (56, 0, -20),

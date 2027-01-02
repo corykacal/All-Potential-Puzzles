@@ -394,6 +394,7 @@
   }
   globalThis.PuzzleDiagrams=(r,container)=>{
     const family=r.recipe.family;
+    if (family==="snake") {SnakePictures.show(r,container);return;}
     if (family==="roll" || family==="blackout" || family==="loop" || family==="quilt" || (family==="tilt" && r.layout.generated)) {
       container.replaceChildren();
       const examples=family==="quilt"?quilt(r):

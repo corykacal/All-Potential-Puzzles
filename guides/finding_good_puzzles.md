@@ -19,8 +19,9 @@ Every answer below should be yes.
 | Is something trapped, broken, mixed up or unfinished at the start? | People want to put it right without being told. |
 | Do the start and solved pictures look clearly different? | If they look alike, winning means nothing. |
 | Does the object itself enforce every rule? | A rule on paper is forgotten, or broken by accident. |
-| Can you see what stops a move? | Hidden causes turn play into random pushing. |
+| Can you see what stops a move? | Hidden causes turn play into random pushing. Showing every maze at once is as bad: it reads as clutter. Use few, bold parts, and colour each blocker like the piece it belongs to. |
 | Does it take real choices, with wrong turns you can learn from? | A long corridor is a chore, and a short one is over in a minute. |
+| Does careless play fail? Try random moves, and the one obvious push. | If shaking or shoving often solves it, there is no puzzle. |
 | Is there a next challenge after the first solve? | One short answer wears out fast. |
 | Can you start and reset it without a card? | Setup is the first thing a player meets. |
 
@@ -48,6 +49,8 @@ Two habits caused most of this. We started from a theorem and looked for an obje
 - **Freewheel, Flower Bed, Shape Snake:** something is mixed up or broken, and the finished form is easy to recognise.
 - **Key Bunch, Latchkey:** something is trapped, and the object looks like a thing people know.
 - **Landslide:** a star coin is shut in a box, and a cup with the same star waits outside. The matching shapes state the goal without a word. It beat Sliders by nearly two points with much the same bars, because something gets out.
+- **Flush Cube:** the same goal as Flush, which scored 3.9, but here the plates close up a cube. It scored 5.9. A whole shape is a better reward than a row of level ends, but two judges still asked for more: a picture that comes together, or a lid that pops open.
+- **Drawers:** the first version scored 5.4. With a ruby in a barred drawer inside something that looks like furniture, it scored 6.6 and every judge named the goal. The mechanism is the same kind. The treasure and the familiar object made the difference.
 - **Lantern:** there is a small reward at the end. A marble falls out.
 - **Moonlock:** scored 4.1 from its start picture and 6.1 once people saw the lid come off. Show the win.
 
@@ -56,7 +59,7 @@ Two habits caused most of this. We started from a theorem and looked for an obje
 - Use fresh judges each time. Give them pictures before text, and no names.
 - Show the start and solved states side by side. The solved picture must show the win plainly: the key fully out, the lid fully off.
 - Include the Rubik's Cube and two puzzles that were judged before. If those move, the judges changed and not the puzzle.
-- Treat differences under about one point as noise.
+- Treat differences under about one point as noise. One puzzle ranged from 5.4 to 7.8 over four rounds, so judge anything near a cut-off twice.
 - Language models have done all the judging so far, from pictures. They can rule out an unclear idea. Only people with a print in hand can show that one is good.
 
 After each round, add what it taught to this page. Change a lesson that turns out wrong.
