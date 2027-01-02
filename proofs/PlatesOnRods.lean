@@ -1,8 +1,8 @@
 /-!
 WORK IN PROGRESS. The theorem build_same is proved: the box of plates and rods is the same
-puzzle as its list of rules. The theorems plate_whole and rod_whole are proved: every part is
-one connected block. Still unproved: the box is finite, and the step from any finite puzzle to
-such a box.
+puzzle as its list of rules. The theorem build_made is proved: every part is one connected
+block, and the walls are one closed connected block. Still unproved: the step from any finite
+puzzle to such a box.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -1215,5 +1215,134 @@ theorem rod_whole (D : Plan) (sound : D.Sound) (r : Int) (r0 : 0 ≤ r) (rM : r 
     · by_cases f : t ≤ 8 * r + 4
       · exact ⟨rfl, .inr (.inl ⟨.inl hy, by omega⟩)⟩
       · exact ⟨rfl, .inr (.inr (.inr ⟨sp, hy, by omega⟩))⟩
+
+/-! ### The box can be made -/
+
+/-- The cube lies in the block between two corner cubes. -/
+def Inside (low high : Place) (x y z : Int) : Prop :=
+  low.1 ≤ x ∧ x ≤ high.1 ∧ low.2.1 ≤ y ∧ y ≤ high.2.1 ∧ low.2.2 ≤ z ∧ z ≤ high.2.2
+
+/-- The box is one block with a hollow in it. The hollow is closed on all sides, the walls
+are one connected block, every part is one connected block, and the drawing of every part
+fits between the same corner cubes. -/
+structure Box.Made (B : Box V) (low high : Place) : Prop where
+  closed : ∀ x y z, B.hollow x y z → low.1 < x ∧ x < high.1 ∧ low.2.1 < y ∧ y < high.2.1 ∧
+    low.2.2 < z ∧ z < high.2.2
+  walls : Whole fun x y z => Inside low high x y z ∧ ¬ B.hollow x y z
+  parts : ∀ p, Whole (B.shape p)
+  drawn : ∀ p x y z, B.shape p x y z → Inside low high x y z
+
+/-- The first corner cube of the box for `N` plates and `M` rods. -/
+def low (N M : Nat) : Place := (-1 - N, -1 - M, -2)
+
+/-- The last corner cube of the box for `N` plates and `M` rods. -/
+def high (N M : Nat) : Place := (8 * M + 1, 3 * N + M + 1, N + 4)
+
+theorem hollow_closed (D : Plan) {x y z : Int} (h : D.hollow x y z) :
+    -1 - D.plates < x ∧ x < 8 * D.rods + 1 ∧ -1 - D.rods < y ∧
+      y < 3 * D.plates + D.rods + 1 ∧ -2 < z ∧ z < D.plates + 4 := by
+  unfold Plan.hollow Plan.window at h
+  rcases h with h | h | h | h | h <;> omega
+
+/-- In every upright column of cubes the hollow is one piece. -/
+theorem hollow_between (D : Plan) {x y t z u : Int} (h : D.hollow x y t) (h' : D.hollow x y u)
+    (tz : t ≤ z) (zu : z ≤ u) : D.hollow x y z := by
+  unfold Plan.hollow Plan.window at h h' ⊢
+  rcases h with h | h | h | h | h
+  · rcases h' with h' | h' | h' | h' | h'
+    · exact .inl (by omega)
+    all_goals exact absurd h' (by omega)
+  · rcases h' with h' | h' | h' | h' | h'
+    · exact absurd h' (by omega)
+    · exact .inr (.inl (by omega))
+    all_goals exact absurd h' (by omega)
+  · rcases h' with h' | h' | h' | h' | h'
+    · exact absurd h' (by omega)
+    · exact absurd h' (by omega)
+    · exact .inr (.inr (.inl (by omega)))
+    all_goals exact absurd h' (by omega)
+  · rcases h' with h' | h' | h' | h' | h'
+    · exact absurd h' (by omega)
+    · exact absurd h' (by omega)
+    · exact absurd h' (by omega)
+    · exact .inr (.inr (.inr (.inl (by omega))))
+    · exact absurd h' (by omega)
+  · rcases h' with h' | h' | h' | h' | h'
+    · exact absurd h' (by omega)
+    · exact absurd h' (by omega)
+    · exact absurd h' (by omega)
+    · exact absurd h' (by omega)
+    · exact .inr (.inr (.inr (.inr (by omega))))
+
+/-- The walls are one block. From every wall cube a straight way through the wall leads down
+to the floor or up to the lid, and one side wall joins the floor and the lid. -/
+theorem walls_whole (D : Plan) :
+    Whole fun x y z => Inside (low D.plates D.rods) (high D.plates D.rods) x y z ∧
+      ¬ D.hollow x y z := by
+  have outer : ∀ {x y z : Int}, x = -1 - D.plates ∨ z = -2 ∨ z = D.plates + 4 →
+      ¬ D.hollow x y z := by
+    intro x y z h h'
+    have := hollow_closed D h'
+    omega
+  have corner : ∀ x y z : Int, Inside (low D.plates D.rods) (high D.plates D.rods) x y z ↔
+      -1 - D.plates ≤ x ∧ x ≤ 8 * D.rods + 1 ∧ -1 - D.rods ≤ y ∧
+        y ≤ 3 * D.plates + D.rods + 1 ∧ -2 ≤ z ∧ z ≤ D.plates + 4 := fun _ _ _ => Iff.rfl
+  refine whole_of_root (-1 - D.plates, 0, -2)
+    ⟨(corner (-1 - D.plates) 0 (-2)).2 (by omega), outer (.inl rfl)⟩ ?_
+  rintro ⟨x, y, z⟩ ⟨inside, solid⟩
+  have b := (corner x y z).1 inside
+  have sheet : ∀ z : Int, z = -2 ∨ z = D.plates + 4 →
+      Way (fun x y z => Inside (low D.plates D.rods) (high D.plates D.rods) x y z ∧
+        ¬ D.hollow x y z) (x, y, z) (-1 - D.plates, 0, -2) := by
+    intro z hz
+    refine ((way_x (a := x) (b := -1 - D.plates) fun t ht => ?_).trans
+      (way_y (a := y) (b := 0) fun t ht => ?_)).trans
+      (way_z (a := z) (b := -2) fun t ht => ?_)
+    · exact ⟨(corner _ _ _).2 (by omega), outer (.inr hz)⟩
+    · exact ⟨(corner _ _ _).2 (by omega), outer (.inl rfl)⟩
+    · exact ⟨(corner _ _ _).2 (by omega), outer (.inl rfl)⟩
+  by_cases down : ∃ t, t ≤ z ∧ D.hollow x y t
+  · obtain ⟨t, tz, ht⟩ := down
+    refine Way.trans (way_z (a := z) (b := D.plates + 4) fun u hu => ?_) (sheet _ (.inr rfl))
+    have zu : z ≤ u := by
+      clear solid ht
+      omega
+    exact ⟨(corner _ _ _).2 (by omega), fun h => solid (hollow_between D ht h tz zu)⟩
+  · refine Way.trans (way_z (a := z) (b := -2) fun u hu => ?_) (sheet _ (.inl rfl))
+    exact ⟨(corner _ _ _).2 (by omega), fun h => down ⟨u, by omega, h⟩⟩
+
+/-- The box of a list of rules can be made. -/
+theorem build_made {code : V ⊕ H → Nat} {N : Nat} (lt : ∀ i, code i < N)
+    {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3) :
+    (build code N F).Made (low N F.length) (high N F.length) := by
+  have sound := plan_sound lt small
+  have corner : ∀ x y z : Int, Inside (low N F.length) (high N F.length) x y z ↔
+      -1 - (N : Int) ≤ x ∧ x ≤ 8 * F.length + 1 ∧ -1 - (F.length : Int) ≤ y ∧
+        y ≤ 3 * N + F.length + 1 ∧ -2 ≤ z ∧ z ≤ N + 4 := fun _ _ _ => Iff.rfl
+  refine ⟨fun x y z h => hollow_closed (plan code N F) h, walls_whole (plan code N F), ?_, ?_⟩
+  · rintro (i | r)
+    · have := lt i
+      exact plate_whole (plan code N F) (code i) (by omega) (by show (code i : Int) < N; omega)
+    · have := r.isLt
+      exact rod_whole (plan code N F) sound r.val (by omega)
+        (by show (r.val : Int) < F.length; omega)
+  · rintro (i | r) x y z h
+    · have := lt i
+      have h : (plan code N F).plate (code i) x y z := h
+      obtain ⟨hy, h1, h2, h3, h4, -⟩ := h
+      have e1 : ((plan code N F).plates : Int) = N := rfl
+      have e2 : ((plan code N F).rods : Int) = F.length := rfl
+      exact (corner _ _ _).2 (by omega)
+    · have := r.isLt
+      have h : (plan code N F).rod r.val x y z := h
+      have e1 : ((plan code N F).plates : Int) = N := rfl
+      have e2 : ((plan code N F).rods : Int) = F.length := rfl
+      obtain ⟨hz, h⟩ := h
+      rcases h with h | h | ⟨arm, h⟩ | ⟨-, h⟩
+      · exact (corner _ _ _).2 (by omega)
+      · exact (corner _ _ _).2 (by omega)
+      · have := sound.layer _ _ arm
+        exact (corner _ _ _).2 (by omega)
+      · exact (corner _ _ _).2 (by omega)
 
 end PlatesOnRods
