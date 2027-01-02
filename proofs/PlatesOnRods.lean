@@ -1,6 +1,7 @@
 /-!
 WORK IN PROGRESS. All theorems are proved: build_same, build_made, pushes_play, rules_box,
-every_box and circuit_box. Still to do: the final text at the top of this file.
+every_box, circuit_box, machine_box and box_iff_undoable. Still to do: the final text at the top
+of this file.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -1647,5 +1648,312 @@ theorem circuit_box {n g : Nat} [Listed K] {R : (Fin n → Bool) → Prop}
   refine ⟨one, two, ?_⟩
   rw [three, size_fin, inner, rules]
   omega
+
+/-! ### Puzzles in which a move changes many parts at once
+
+`Puzzle`, `Puzzle.Undoable`, `Puzzle.Route` and `Turns` are copied from `UniversalPuzzle.lean`,
+where `Turns` is called `Play`. -/
+
+/-- A puzzle is a collection of positions with moves between them. A move may change as many
+parts at once as it likes. It only has to change the position. -/
+structure Puzzle (P : Type) where
+  move : P → P → Prop
+  changes : ∀ p, ¬ move p p
+
+/-- Every move can be undone. -/
+def Puzzle.Undoable (Z : Puzzle P) : Prop := ∀ p q, Z.move p q → Z.move q p
+
+/-- A solution with exactly `k` moves. -/
+inductive Puzzle.Route (Z : Puzzle P) (p : P) : Nat → P → Prop
+  | stay : Puzzle.Route Z p 0 p
+  | move {k q r} : Puzzle.Route Z p k q → Z.move q r → Puzzle.Route Z p (k + 1) r
+
+/-- A play from `s` that moves one piece at a time and stays legal. The first number counts how
+often the reading changes. The second number counts all moves of pieces. -/
+inductive Turns (L : (I → Bool) → Prop) (read : (I → Bool) → P) (s : I → Bool) :
+    Nat → Nat → (I → Bool) → Prop
+  | stay : L s → Turns L read s 0 0 s
+  | still {k m t u} : Turns L read s k m t → OneMove t u → L u → read u = read t →
+      Turns L read s k (m + 1) u
+  | turn {k m t u} : Turns L read s k m t → OneMove t u → L u → read u ≠ read t →
+      Turns L read s (k + 1) (m + 1) u
+
+/-- The machine with legal states `L` and reading `read` is the puzzle `Z`. This is `Plays` of
+`UniversalPuzzle.lean` without its bound on the number of all moves. -/
+structure Machine (L : (I → Bool) → Prop) (read : (I → Bool) → P) (Z : Puzzle P) : Prop where
+  shows : ∀ p, ∃ s, L s ∧ read s = p
+  same : ∀ k s t, L s → L t → ((∃ m, Turns L read s k m t) ↔ Z.Route (read s) k (read t))
+
+/-- What the shown parts say. A part says `true` after one step along the second axis. -/
+def Box.look (B : Box V) (a : B.Part → Place) (v : V) : Bool :=
+  decide ((a (B.shown v)).2.1 = 1)
+
+/-- Playing with the box. One part after the other slides by one cube. The number counts how
+often the reading of the shown parts changes. -/
+inductive Box.Turns (B : Box V) (read : (V → Bool) → P) (a : B.Part → Place) :
+    Nat → (B.Part → Place) → Prop
+  | stay : B.Fits a → B.Turns read a 0 a
+  | still {k b c p} : B.Turns read a k b → Slide p b c → B.Fits c →
+      read (B.look c) = read (B.look b) → B.Turns read a k c
+  | turn {k b c p} : B.Turns read a k b → Slide p b c → B.Fits c →
+      read (B.look c) ≠ read (B.look b) → B.Turns read a (k + 1) c
+
+/-- The box with the reading `read` is the puzzle `Z`. It can show every position. Between two
+full arrangements there is a play in which the reading changes exactly `k` times exactly when
+the puzzle has a solution with exactly `k` moves. -/
+structure Box.Plays (B : Box V) (read : (V → Bool) → P) (Z : Puzzle P) : Prop where
+  shows : ∀ p, ∃ a, B.Fits a ∧ read (B.look a) = p
+  same : ∀ k a b, B.Fits a → B.Fits b →
+    (B.Turns read a k b ↔ Z.Route (read (B.look a)) k (read (B.look b)))
+
+theorem Turns.finish {L : (I → Bool) → Prop} {read : (I → Bool) → P} {s t : I → Bool}
+    {k m : Nat} (p : Turns L read s k m t) : L t := by
+  cases p <;> assumption
+
+section turns
+
+variable {B : Box V} {read : (V → Bool) → P} {a b c : B.Part → Place} {k m : Nat}
+
+theorem Box.Turns.finish (p : B.Turns read a k b) : B.Fits b := by
+  cases p <;> assumption
+
+theorem Box.Turns.trans (p : B.Turns read a k b) (q : B.Turns read b m c) :
+    B.Turns read a (k + m) c := by
+  induction q with
+  | stay _ => exact p
+  | still _ move ok e ih => exact .still ih move ok e
+  | turn _ move ok e ih => exact .turn ih move ok e
+
+theorem slide_symm {p : P} {a b : P → Place} (h : Slide p a b) : Slide p b a := by
+  refine ⟨?_, fun q hq => (h.2 q hq).symm⟩
+  have near := h.1
+  unfold Near at near ⊢
+  omega
+
+/-- A play with a box can be played backwards. -/
+theorem Box.Turns.symm (p : B.Turns read a k b) : B.Turns read b k a := by
+  induction p with
+  | stay ok => exact .stay ok
+  | still before move ok e ih =>
+    have back := (Box.Turns.still (.stay ok) (slide_symm move) before.finish e.symm).trans ih
+    rwa [Nat.zero_add] at back
+  | turn before move ok e ih =>
+    have back := (Box.Turns.turn (.stay ok) (slide_symm move) before.finish
+      fun h => e h.symm).trans ih
+    rwa [Nat.zero_add, Nat.add_comm] at back
+
+/-- A box can only be a puzzle whose moves can be undone. This holds for every box and every
+reading. -/
+theorem undoable_of_box {Z : Puzzle P} (h : B.Plays read Z) : Z.Undoable := by
+  intro p q pq
+  obtain ⟨a, fa, ra⟩ := h.shows p
+  obtain ⟨b, fb, rb⟩ := h.shows q
+  have go : Z.Route (read (B.look a)) 1 (read (B.look b)) := by
+    rw [ra, rb]
+    exact .move .stay pq
+  have back := (h.same 1 b a fb fa).mp ((h.same 1 a b fa fb).mpr go).symm
+  rw [ra, rb] at back
+  cases back with
+  | move r step =>
+    cases r with
+    | stay => exact step
+
+theorem look_of {x : V → Bool} (h : B.Reads a x) : B.look a = x := by
+  funext v
+  show decide ((a (B.shown v)).2.1 = 1) = x v
+  rw [h v]
+  cases x v <;> rfl
+
+/-- A slide of a part that is not shown changes nothing that is shown. -/
+theorem look_same {p : B.Part} (h : Slide p b c) (other : ∀ v, B.shown v ≠ p) :
+    B.look c = B.look b := by
+  funext v
+  show decide ((c (B.shown v)).2.1 = 1) = decide ((b (B.shown v)).2.1 = 1)
+  rw [h.2 _ (other v)]
+
+/-- Without visible slides the reading never changes. -/
+theorem play_still (read : (V → Bool) → P) (p : B.Play a k b) (zero : k = 0) :
+    B.Turns read a 0 b ∧ B.look b = B.look a := by
+  induction p with
+  | stay ok => exact ⟨.stay ok, rfl⟩
+  | hidden _ other move ok ih =>
+    obtain ⟨t, e⟩ := ih zero
+    have same := look_same move other
+    exact ⟨.still t move ok (by rw [same]), same.trans e⟩
+  | visible _ _ _ _ => exact absurd zero (Nat.succ_ne_zero _)
+
+/-- With one visible slide the reading changes once or not at all. -/
+theorem play_turn (read : (V → Bool) → P) (p : B.Play a k b) (one : k = 1) :
+    (read (B.look b) = read (B.look a) → B.Turns read a 0 b) ∧
+      (read (B.look b) ≠ read (B.look a) → B.Turns read a 1 b) := by
+  induction p with
+  | stay _ => exact absurd one (by omega)
+  | hidden _ other move ok ih =>
+    obtain ⟨t, t'⟩ := ih one
+    have same := look_same move other
+    rw [same]
+    exact ⟨fun e => .still (t e) move ok (by rw [same]),
+      fun e => .still (t' e) move ok (by rw [same])⟩
+  | visible before move ok _ =>
+    obtain ⟨t, e⟩ := play_still read before (by omega)
+    rw [← e]
+    exact ⟨fun h => .still t move ok h, fun h => .turn t move ok h⟩
+
+theorem look_legal {R : (V → Bool) → Prop} (same : B.Same R) (fa : B.Fits a) :
+    B.Reads a (B.look a) ∧ R (B.look a) := by
+  obtain ⟨x, hx⟩ := same.shows a fa
+  rw [look_of hx]
+  exact ⟨hx, (same.positions x).mpr ⟨a, fa, hx⟩⟩
+
+theorem route_one {R : (V → Bool) → Prop} {x y : V → Bool} (r : Route R x 1 y) :
+    OneMove x y ∧ R y := by
+  cases r with
+  | move r step ok =>
+    cases r with
+    | stay _ => exact ⟨step, ok⟩
+
+open Classical in
+/-- **The reading can be anything.** A box that is the same puzzle as `R` is still the same
+puzzle when the player looks at a reading of the shown parts and counts its changes. -/
+theorem turns_iff {R : (V → Bool) → Prop} (same : B.Same R) (read : (V → Bool) → P)
+    (fa : B.Fits a) (fb : B.Fits b) :
+    B.Turns read a k b ↔ ∃ m, Turns R read (B.look a) k m (B.look b) := by
+  have shown_step : ∀ {b c : B.Part → Place} {v : V}, B.Fits b → B.Fits c →
+      Slide (B.shown v) b c → OneMove (B.look b) (B.look c) ∧ R (B.look c) := by
+    intro b c v fb fc move
+    exact route_one ((same.solutions 1 b c _ _ fb fc (look_legal same fb).1
+      (look_legal same fc).1).mp (.visible (.stay fb) move fc))
+  constructor
+  · intro p
+    clear fb
+    induction p with
+    | stay ok => exact ⟨0, .stay (look_legal same ok).2⟩
+    | @still k b c p before move ok e ih =>
+      obtain ⟨m, t⟩ := ih
+      by_cases h : ∃ v, B.shown v = p
+      · obtain ⟨v, rfl⟩ := h
+        obtain ⟨step, good⟩ := shown_step before.finish ok move
+        exact ⟨m + 1, .still t step good e⟩
+      · rw [look_same move fun v hv => h ⟨v, hv⟩]
+        exact ⟨m, t⟩
+    | @turn k b c p before move ok e ih =>
+      obtain ⟨m, t⟩ := ih
+      by_cases h : ∃ v, B.shown v = p
+      · obtain ⟨v, rfl⟩ := h
+        obtain ⟨step, good⟩ := shown_step before.finish ok move
+        exact ⟨m + 1, .turn t step good e⟩
+      · exact absurd (by rw [look_same move fun v hv => h ⟨v, hv⟩]) e
+  · rintro ⟨m, p⟩
+    have reach : ∀ {k m t}, Turns R read (B.look a) k m t → ∀ b, B.Fits b → B.look b = t →
+        B.Turns read a k b := by
+      intro k m t p
+      induction p with
+      | stay _ =>
+        intro b fb e
+        have r : Route R (B.look a) 0 (B.look b) := by
+          rw [e]
+          exact .stay (look_legal same fa).2
+        exact (play_still read ((same.solutions 0 a b _ _ fa fb (look_legal same fa).1
+          (look_legal same fb).1).mpr r) rfl).1
+      | @still k m t u before step good e ih =>
+        intro c fc ec
+        obtain ⟨b, fb, rb⟩ := (same.positions t).mp before.finish
+        have one := (same.solutions 1 b c t u fb fc rb (ec ▸ (look_legal same fc).1)).mpr
+          (.move (.stay before.finish) step good)
+        exact (ih b fb (look_of rb)).trans
+          ((play_turn read one rfl).1 (by rw [ec, look_of rb]; exact e))
+      | @turn k m t u before step good e ih =>
+        intro c fc ec
+        obtain ⟨b, fb, rb⟩ := (same.positions t).mp before.finish
+        have one := (same.solutions 1 b c t u fb fc rb (ec ▸ (look_legal same fc).1)).mpr
+          (.move (.stay before.finish) step good)
+        exact (ih b fb (look_of rb)).trans
+          ((play_turn read one rfl).2 (by rw [ec, look_of rb]; exact e))
+    exact reach p b fb rfl
+
+end turns
+
+/-- The same rule when every piece is visible. -/
+def lift (c : Rule I) : Rule (I ⊕ Empty) := c.map fun l => (.inl l.1, l.2)
+
+instance : Listed Empty := ⟨[], fun e => e.elim⟩
+
+theorem lift_holds {c : Rule I} {x : I → Bool} {h : Empty → Bool} :
+    Holds (lift c) (join x h) ↔ Holds c x := by
+  constructor
+  · rintro ⟨l, hl, e⟩
+    obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hl
+    exact ⟨m, hm, e⟩
+  · rintro ⟨l, hl, e⟩
+    exact ⟨_, List.mem_map.mpr ⟨l, hl, rfl⟩, e⟩
+
+theorem lift_written {F : List (Rule I)} {x : I → Bool} {h : Empty → Bool} :
+    Written (F.map lift) x h ↔ Meets F x := by
+  constructor
+  · intro all c hc
+    exact lift_holds.mp (all _ (List.mem_map.mpr ⟨c, hc, rfl⟩))
+  · intro all c hc
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    exact lift_holds.mpr (all d hd)
+
+theorem lift_same (F : List (Rule I)) : SamePuzzle (Meets F) (Written (F.map lift)) := by
+  constructor
+  · intro x
+    exact ⟨fun ok => ⟨fun e => e.elim, lift_written.mpr ok⟩, fun ⟨_, ok⟩ => lift_written.mp ok⟩
+  · intro k x h y g _ last
+    clear last
+    constructor
+    · intro p
+      induction p with
+      | stay ok => exact .stay (lift_written.mp ok)
+      | hidden _ move _ _ => exact move.choose.elim
+      | visible _ move ok ih => exact .move ih move (lift_written.mp ok)
+    · intro r
+      have one : g = h := funext fun e => e.elim
+      subst one
+      induction r with
+      | stay ok => exact .stay (lift_written.mpr ok)
+      | move _ step ok ih => exact .visible ih step (lift_written.mpr ok)
+
+/-- **A machine with any reading is a box of plates and rods.** There is one plate for every
+piece and one rod for every rule. -/
+theorem machine_box [Listed I] (F : List (Rule I)) (small : ∀ c, c ∈ F → c.length ≤ 3)
+    {read : (I → Bool) → P} {Z : Puzzle P} (machine : Machine (Meets F) read Z) :
+    (box (F.map lift)).Plays read Z ∧
+      (box (F.map lift)).Made (low (size I) F.length) (high (size I) F.length) ∧
+      size (box (F.map lift)).Part = size I + F.length := by
+  have short : ∀ c, c ∈ F.map lift → c.length ≤ 3 := by
+    intro c hc
+    obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+    rw [lift, List.length_map]
+    exact small d hd
+  obtain ⟨one, two, three⟩ := rules_box (F.map lift) short (lift_same F)
+  have total : size (I ⊕ Empty) = size I := by
+    rw [size_sum]
+    rfl
+  rw [total, List.length_map] at two
+  rw [List.length_map] at three
+  refine ⟨⟨fun p => ?_, fun k a b fa fb => ?_⟩, two, three⟩
+  · obtain ⟨s, ok, e⟩ := machine.shows p
+    obtain ⟨a, fa, ra⟩ := (one.positions s).mp ok
+    exact ⟨a, fa, by rw [look_of ra, e]⟩
+  · rw [turns_iff one read fa fb]
+    exact machine.same k _ _ (look_legal one fa).2 (look_legal one fb).2
+
+/-- **A finite puzzle is a box of sliding solid blocks exactly when its moves can be undone.**
+A move of the puzzle may change many parts at once, like a turn of the Rubik's Cube. The
+hypothesis is one half of `machine_iff_undoable` of `UniversalPuzzle.lean`. -/
+theorem box_iff_undoable {Z : Puzzle P}
+    (machine : Z.Undoable → ∃ (K : Type) (_ : Listed K) (F : List (Rule K))
+      (read : (K → Bool) → P), (∀ c, c ∈ F → c.length ≤ 3) ∧ Machine (Meets F) read Z) :
+    Z.Undoable ↔ ∃ (K : Type) (B : Box K) (_ : Listed B.Part) (lo hi : Place)
+      (read : (K → Bool) → P), B.Made lo hi ∧ B.Plays read Z := by
+  constructor
+  · intro undo
+    obtain ⟨K, _, F, read, small, same⟩ := machine undo
+    obtain ⟨one, two, _⟩ := machine_box F small same
+    exact ⟨K, _, inferInstance, _, _, read, two, one⟩
+  · rintro ⟨_, _, _, _, _, _, _, plays⟩
+    exact undoable_of_box plays
 
 end PlatesOnRods
