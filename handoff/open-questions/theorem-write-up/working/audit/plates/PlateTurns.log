@@ -1,0 +1,6 @@
+'PlateTurns.slot_lock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTurns.end_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTurns.stop_blocks_roll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTurns.arm_lane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTurns.unroll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTurns.unrolled' depends on axioms: [propext, Classical.choice, Quot.sound]

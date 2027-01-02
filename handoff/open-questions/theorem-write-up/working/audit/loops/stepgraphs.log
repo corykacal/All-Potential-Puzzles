@@ -1,0 +1,61 @@
+@StepGraphs.Reading.project : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {G : StepGraphs.Graph}
+  (R : StepGraphs.Reading adj P G) {c d : X} {α : List X} {u v : G.V},
+  StepGraphs.Play adj P c α d → R.home u c → R.home v d → G.Walk u (R.trace c α) v
+@StepGraphs.Reading.lift : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {G : StepGraphs.Graph}
+  {R : StepGraphs.Reading adj P G},
+  R.Exact →
+    (∀ {a b : X}, adj a b → adj b a) →
+      ∀ {u v : G.V} {w : List G.Dart},
+        G.Walk u w v → ∀ {c d : X}, R.home u c → R.home v d → ∃ α, StepGraphs.Play adj P c α d ∧ R.trace c α = w
+@StepGraphs.Reading.reach : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {G : StepGraphs.Graph}
+  {R : StepGraphs.Reading adj P G},
+  R.Exact →
+    (∀ {a b : X}, adj a b → adj b a) →
+      ∀ {c d : X} {u v : G.V}, R.home u c → R.home v d → (StepGraphs.Path adj P c d ↔ ∃ w, G.Walk u w v)
+@StepGraphs.Reading.exits : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {G : StepGraphs.Graph}
+  {R : StepGraphs.Reading adj P G},
+  R.Exact →
+    (∀ {a b : X}, adj a b → adj b a) →
+      ∀ (e : G.E) (b : Bool) {c : X},
+        R.cells (StepGraphs.Place.station (G.tip e b)) c →
+          StepGraphs.Path adj (R.cells (StepGraphs.Place.station (G.tip e b))) c (R.outer e b) ∧
+            adj (R.outer e b) (R.inner e b) ∧
+              StepGraphs.Path adj (R.cells (StepGraphs.Place.corridor e)) (R.inner e b) (R.inner e !b) ∧
+                adj (R.inner e !b) (R.outer e !b) ∧ R.cells (StepGraphs.Place.station (G.tip e !b)) (R.outer e !b)
+@StepGraphs.Reading.neighbours : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {G : StepGraphs.Graph}
+  {R : StepGraphs.Reading adj P G},
+  R.Exact →
+    (∀ {a b : X}, adj a b → adj b a) →
+      ∀ {c d : X} {u v : G.V},
+        R.cells (StepGraphs.Place.station u) c →
+          R.cells (StepGraphs.Place.station v) d →
+            (StepGraphs.Path adj (fun x => P x ∧ ∀ (w : G.V), R.cells (StepGraphs.Place.station w) x → w = u ∨ w = v) c
+                d ↔
+              u = v ∨ ∃ e, G.tail e = u ∧ G.head e = v ∨ G.tail e = v ∧ G.head e = u)
+@StepGraphs.Reading.homotopy : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {G : StepGraphs.Graph}
+  {R : StepGraphs.Reading adj P G},
+  R.Exact →
+    (∀ {a b : X}, adj a b → adj b a) →
+      ∀ {c d : X} {α β : List X} {u : G.V},
+        R.home u c →
+          StepGraphs.Play adj P c α d →
+            StepGraphs.Play adj P c β d → (StepGraphs.Homotopic adj P c α β ↔ G.Homotopic u (R.trace c α) (R.trace c β))
+@StepGraphs.Reading.unique_play : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {G : StepGraphs.Graph}
+  {R : StepGraphs.Reading adj P G},
+  R.Sharp →
+    (∀ {a b : X}, adj a b → adj b a) →
+      ∀ {u v : G.V} {w : List G.Dart} {c d : X},
+        R.home u c →
+          R.home v d →
+            G.Walk u w v →
+              G.NoTurn w →
+                ∃ α,
+                  (StepGraphs.Play adj P c α d ∧ StepGraphs.Straight (c :: α) ∧ R.trace c α = w) ∧
+                    ∀ (β : List X), StepGraphs.Play adj P c β d ∧ StepGraphs.Straight (c :: β) ∧ R.trace c β = w → β = α
+@StepGraphs.Strands.merge_sharp : ∀ {X : Type} {adj : X → X → Prop} {P : X → Prop} {H G : StepGraphs.Graph},
+  (∀ {a b : X}, adj a b → adj b a) →
+    ∀ (S : StepGraphs.Strands H G) {R : StepGraphs.Reading adj P H}, R.Sharp → (S.merge R).Sharp
+'StepGraphs.Reading.homotopy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StepGraphs.Reading.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StepGraphs.Reading.unique_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StepGraphs.Strands.merge_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]

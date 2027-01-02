@@ -2,9 +2,14 @@
 
 # Review of [every finite group has a table in one pass](every_group.md)
 
-**Verdict: RIGHT AFTER REPAIRS.** The theorem is true as it was stated, and every step of the proof holds or is repaired below. The repairs are small: one quoted corollary carries a hypothesis that was left out, the passage over elements of finite order needs a paragraph, one sentence on flat planes needs its reason, and one remark about six prescribed lengths gave only half of the obstruction. The status is `reviewed`.
+**Verdict: RIGHT AFTER REPAIRS.** The theorem is true as it was stated, for lengths that are multiples of 4, and every step of the proof holds or is repaired below. The repairs are small: one quoted corollary carries a hypothesis that was left out, the passage over elements of finite order needs a paragraph, one sentence on flat planes needs its reason, and one remark about six prescribed lengths gave only half of the obstruction. The status is `reviewed`.
 
-The reading also gives three things the note did not have. The lengths need not be multiples of 4, and lists below $8n^2$ serve all groups of order $n$. The two theorems quoted from a book can be replaced by one count of angles. And there is a complete table for $S_3$ on six slots that can be played by hand.
+The reading also adds four things to the note. They have been read once, so their status is `written`, and `computed` for the complete search.
+
+* The lengths need not be multiples of 4. Lists below $4n^2$ serve all groups of order $n$, and for large $n$ the best longest length in this theorem is $n^2$ up to a factor that tends to $1$.
+* The two theorems quoted from a book can be replaced by one count of angles.
+* A table for a group of order $n$ on $N$ slots needs $n<g(3N)$, where $g$ is Landau's function.
+* The smallest tables of fourteen nonabelian groups are known. The quaternion units fit on eight slots with lengths up to 11, where the earlier table had 48 slots.
 
 ## The statement in my own words
 
@@ -80,7 +85,7 @@ The rest of the proof is unchanged. $\square$
 
 Multiples of 4 with different pair sums satisfy the condition, because $1+t$ and $1+1$ are not multiples of 4. By a complete search the longest length is least in the lists $0,4$ for order 2, $0,4,6$ for order 3, $0,4,9,11$ for order 4, $0,4,10,12,17$ for order 5 and $0,4,10,18,23,25$ for order 6.
 
-**A list below $8n^2$ for every $n\ge2$.** Take a prime $p$ with $n<p<2n$ and $s_i=i+2p\,(i(i-1)\bmod p)$ for $0\le i<p$. This is the list used in [power relations](power_relations.md#upper-bound). It has different pair sums, $s_0=0$, $s_1=1$, and the other terms are at least $2+2p$, so $3$ does not occur. Leave out $s_1$ and keep $0$ and $n-1$ others. All are below $2p^2<8n^2$.
+**Lists below $4n^2$.** Singer's difference set for a power of two $q$ with $n\le q<2n$ has $q+1$ residues modulo $q^2+q+1$ with every difference once. After a shift it contains $0$ and $1$, after a reflection it does not contain $3$, and leaving out $1$ gives the list. The full argument and the reason why $n^2$ is best for large $n$ are in [the note](every_group.md#short-lists-of-lengths). The program builds the sets for $q$ up to 32 and checks the lists for every order up to 32.
 
 ## The two book theorems replaced by one count
 
@@ -109,11 +114,13 @@ Each table was checked against the definition by following every slot one move a
 | $C_3$ | 27 | $s\mapsto a^2s$ on the field with 27 elements, $a^3=a+2$ | $s\mapsto(a^2+a)s+1$ | 0, 4, 12 |
 | $S_3$ | 5 | $(3\,4\,5)$ | $(1\,2\,3\,4\,5)$ | 0, 3, 5, 8, 10, 13 |
 | $S_3$ | 6 | $(2\,3)(4\,5\,6)$ | $(1\,4\,2\,5\,3\,6)$ | 0, 2, 3, 4, 5, 6 |
+| $Q_8$ | 8 | $(3\,4\,5)(6\,7\,8)$ | $(1\,3\,4\,2\,6\,7)(5\,8)$ | 0, 2, 3, 5, 6, 8, 9, 11 |
 | $Q_8$ | 48 | [from the earlier note](pass_gap.md#small-certificates) | | 0, 32, 43, 74, 84, 116, 127, 158 |
 
 * **These hosts come from $\Gamma$ itself:** the first two rows, and a host on nine slots for the three elements $1,a,b$ of $S_3$ at the lengths $0,4,6$, where $a,b$ are two exchanges and $X,Y$ generate all even permutations of nine slots. In each the answers stay different while $Y$ commutes with $G$ and every relation $R_g$ holds, so the passage to a finite quotient can be seen at work.
 * In the group for $C_2$ with $m=12$ the actions on at most nine slots together already show $X,Y,Z$ with their full order 12 and all 24 elements of $U$ different. So nothing collapses there.
-* The tables for $S_3$ and $Q_8$ use other lengths than the theorem. They illustrate the definition and are not quotients of $\Gamma$. A complete search shows that three or four slots never suffice for $S_3$.
+* The tables for $S_3$ and $Q_8$ use other lengths than the theorem. They illustrate the definition and are not quotients of $\Gamma$.
+* A complete search on at most nine slots gives the least number of slots for [fourteen nonabelian groups](every_group.md#how-many-slots). The fourteen tables found were checked again against the definition by a second program. That nothing smaller exists rests on the search alone.
 * The links were checked for $C_2,C_3,C_4,C_2^2,C_5,C_6,S_3,D_4,Q_8$.
 
 No explicit table is known here for a nonabelian group at the lengths of the theorem. The theorem says that it exists.
@@ -140,15 +147,15 @@ The two book theorems are also replaced by the count above, so nothing depends o
 
 ## What stays unproved
 
-* There is no bound on the number of slots. Agol's theorem gives none.
+* There is no upper bound on the number of slots. Agol's theorem gives none, and the lower bound $n<g(3N)$ may be far from the truth.
 * The proof rests on the theorems of Agol and of Haglund and Wise, which were quoted and not checked. There is no Lean proof.
 * The condition on the lengths is exact for this complex. Other tables exist at other lengths, such as $0,2,3,4,5,6$ for $S_3$, so it is not a necessary condition for tables.
 * The challenge with six prescribed lengths remains open.
 
 ## What it means for a puzzle reader
 
-Take any finite group, for example the 24 rotations of a cube or the 43,252,003,274,489,856,000 positions of a Rubik's cube. Then there is a paper puzzle with finitely many numbered seats, one token on each, and two fixed shuffles $X$ and $Y$, each drawn as one arrow per seat. The player chooses a single number $t$. Undo "$Y$ then $X$" $t$ times, do $Y$ $t$ times, do $X$ $t$ times, and look at the board. Every element of the group has its own number, and at that number the board shows exactly this element. Doing the run for one element and then the run for another shows their product. Nothing else is set and the arrows never change. The numbers can be printed on the box before anyone says which group of that size is inside. For the six orders of three tokens the board has six seats and the numbers are $0,2,3,4,5,6$. For large groups the theorem promises the puzzle but does not say how many seats it has, so for most groups nobody can draw it yet.
+Take any finite group, for example the 24 rotations of a cube or the 43,252,003,274,489,856,000 positions of a Rubik's cube. Then there is a paper puzzle with finitely many numbered seats, one token on each, and two fixed shuffles $X$ and $Y$, each drawn as one arrow per seat. The player chooses a single number $t$. Undo "$Y$ then $X$" $t$ times, do $Y$ $t$ times, do $X$ $t$ times, and look at the seats. Every element of the group has its own number, and at that number the seats show exactly this element. Doing the run for one element and then the run for another shows their product. Nothing else is set and the arrows never change. The numbers can be printed on the box before anyone says which group of that size is inside. Two of these puzzles fit on a card. Six seats and the numbers $0,2,3,4,5,6$ give all six orders of three tokens. Eight seats and the numbers $0,2,3,5,6,8,9,11$ give the quaternion units $1,i,j,k,-1,-i,-j,-k$ in this order, so that adding $6$ changes the sign. For large groups the theorem promises the puzzle but does not say how many seats it has. The Rubik's cube group needs at least 122.
 
 ## Reproduce
 
-`python -B lab/test_every_group_review.py` runs in about two seconds and uses only the standard library. [The program](../../lab/every_group_review.py) builds the links from the four corner words, finds the shortest closed walk through each kind of corner, compares the links with the condition on the lengths for every short list, and checks all tables and finite quotients above. The tests of the note, `python -B lab/test_every_group.py`, pass as well.
+`python -B lab/test_every_group_review.py` runs in about two seconds and uses only the standard library. [The program](../../lab/every_group_review.py) builds the links from the four corner words, finds the shortest closed walk through each kind of corner, compares the links with the condition on the lengths for every short list, and checks all tables and finite quotients above. The complete search on at most nine slots is [a program in C](../../lab/every_group_tables.c) that takes about a minute for nine slots. The tests of the note, `python -B lab/test_every_group.py`, pass as well.

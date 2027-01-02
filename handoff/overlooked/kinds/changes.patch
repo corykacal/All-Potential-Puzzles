@@ -1,0 +1,59 @@
+diff --git a/index/lean.csv b/index/lean.csv
+index 65282dd..8d7e9d7 100644
+--- a/index/lean.csv
++++ b/index/lean.csv
+@@ -157,6 +157,7 @@ SurfaceCore,x_separate transverse,Five-coordinate core of the one-body reading o
+ Survival,first_failure every_length,Finite survival from zero in a convex relation encodes an automaton,,limit
+ SwitchCount,least_switches pair_box switches_needed switches_for_collection sets_need_rules some_set_needs_many_rules some_set_needs_heavy_rules every_set third_root puzzles_need_rules,A box for all undoable puzzles on N positions with one fixed reading needs exactly N(N-1)/2 switches; some sets of n visible pieces need more than 2^n/(3n) rules; the hidden pieces the worst set needs grow like the cube root of 2^n,UniversalPuzzle,M limit
+ SwitchTimes,increment,Every list of switch times occurs as the marginal price of an omission,CornerSlope CornerBlock LatticeBoard PlanarBoard BypassBoard BoardProduct,B
++TakeApart,others_home never_back no_trap no_return easier exchange greedy order_of_play next_iff every_antimatroid tool_returns catch_traps,For loose rigid parts whose motions run backward a part that is off never has to go back in and no order of taking off can trap the player; putting a part back never saves a motion; the orders form an antimatroid and every finite antimatroid is the order in which the keys of a cabinet with one captive rod for each key come off; a tool or a one-way catch breaks this,,M limit
+ TapeAction,commute endpoints,Two commuting tape motions isolate one table entry,ThreePass,word
+ TapeEnumeration,exact_once range_iff,Which sets of outputs are ranges of exact tape readouts,ThreePass TapeAction TapeSupport TapePeriod TapeReadout TapeRange,word
+ TapePeriod,stride_six stride_lower,Stride six is least for the fourteen tape visits on a torus,TapeSupport,word
+diff --git a/index/plain_words.md b/index/plain_words.md
+index 7c342ca..c7315aa 100644
+--- a/index/plain_words.md
++++ b/index/plain_words.md
+@@ -3,10 +3,10 @@
+ Each line gives everyday words and the entries worth reading for them. `python -B lab/index.py trapped` shows these entries first. Add an id to a line when you file a result that helps someone design a puzzle. Keep a line to about a dozen ids.
+ 
+ - trapped, stuck, caged, captive, jam, jammed: many_hands two_hands_fail small_polyomino_interlock interlocking_foundations points_that_hold tight_assembly_planner never_stuck corner_contacts two_corner_friction twin_gap one_body
+-- escape, free, remove, release, extract, apart: many_hands two_handed_assembly connected_partition toleranced_assembly tight_assembly_planner interlocking_user_study few_rectangles learned_interlocking tunnel_measure flat_puzzle
++- escape, free, remove, release, extract, apart: take_apart many_hands two_handed_assembly connected_partition toleranced_assembly tight_assembly_planner interlocking_user_study few_rectangles learned_interlocking tunnel_measure flat_puzzle
+ - lock, locked, key, keys, latch, unlock: smallest_lock OneLatch conditional_locking masterkey_hardness one_key night_line night_keys hand_switch flat_puzzle two_corner_friction interlocking_tests
+ - hidden, secret, blind, unseen, feel: hidden_games opaque_box opaque_limits blind_counters blind_bartender tilt_beacon two_thirds_hidden no_hidden_bars one_hidden_bar hide_plate_followers silent_block long_blind_words careful_words adaptive_synchronizing
+-- dead, end, mistake, trap, undo, safe: never_stuck corner_contacts three_position_hardness OneLatch rush_hour_errors knot_cube one_way_moves
++- dead, end, mistake, trap, undo, safe: take_apart never_stuck corner_contacts three_position_hardness OneLatch rush_hour_errors knot_cube one_way_moves
+ - one-way, oneway, ratchet, irreversible, return: OneLatch one_way_moves door_gadgets directed_price arc_price first_reverse prices_lean
+ - shortest, fewest, longest, long, moves: few_rectangles shortest_words smallest_blocks rush_hour_hardest ziggu_moves nested night_law forced_edit farthest_state never_stuck
+ - slide, sliding, push, slider, block: sliding_hardness sliding_squares few_rectangles smallest_blocks grid_motion plates_on_rods punched_card OneMaze two_corner_friction unit_robots blanks_needed push_one
+diff --git a/index/theorems.md b/index/theorems.md
+index 20fe10a..978b4a8 100644
+--- a/index/theorems.md
++++ b/index/theorems.md
+@@ -507,6 +507,13 @@
+ - limits: At most six pegs with different shapes, and pegs never return to the board. It is about the rules. No printed cube has been tried.
+ - for: example limit
+ 
++### take_apart
++- status: lean
++- where: proofs/TakeApart.lean `others_home` `never_back` `no_trap` `no_return` `easier` `exchange` `greedy` `order_of_play` `next_iff` `every_antimatroid` `tool_returns` `catch_traps`; research/background/take_apart.md
++- says: Loose rigid parts come apart without a wrong order. If every motion runs backward and a part that is off is never needed, then what the other parts could reach before they can still reach with it off, no part has to go back in, and putting one back never saves a motion. The orders of taking parts off one at a time form an antimatroid, and every finite antimatroid is the order in which the keys of some cabinet come off. The cabinet has one captive rod for each key and rules between one key and one rod only. With a tool or a one-way catch the law fails.
++- limits: Friction and weight are left out. The cabinet is a list of places and rules, with no solid shape and no claim of least size. An order takes off one part at a time. Straight removals are known to have no dead ends, and one six-piece burr with the other pieces at rest was known to be an antimatroid. The sources are in the note.
++- for: M limit
++
+ ### lean_backing
+ - status: written
+ - where: audit/lean_audit.md; audit/lean_coverage.md
+diff --git a/research/README.md b/research/README.md
+index 669c26e..bd8ba9a 100644
+--- a/research/README.md
++++ b/research/README.md
+@@ -543,6 +543,7 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
+ |---|---|
+ | How hard is the problem as it grows? | [Complexity](background/complexity.md) · [Logic and constraints](background/logic.md) · [Verification](background/verification.md) |
+ | Which pieces fit, reconfigure or fold? | [Packing](background/packing.md) · [Reconfiguration](background/reconfiguration.md) · [Folding](background/folding.md) |
++| Can a puzzle be taken apart in the wrong order? | [Taking loose parts off](background/take_apart.md) · [Lean](../proofs/TakeApart.lean) |
+ | Which motions are possible? | [Motion](background/motion.md) · [Planning](background/planning.md) · [Physical effects](background/physics.md) |
+ | Which invariants and replacements are valid? | [Algebra](background/algebra.md) · [Topology](background/topology.md) · [Replacement](background/replacement.md) |
+ | What can a player infer and force? | [Information](background/information.md) · [Control](background/control.md) · [Games](background/games.md) |

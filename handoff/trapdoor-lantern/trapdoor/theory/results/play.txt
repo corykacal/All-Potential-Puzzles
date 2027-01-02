@@ -1,0 +1,58 @@
+{
+  pitch: 9.5,
+  slotR: 2.4,
+  pinD: 4,
+  soften: 0.8,
+  pocketR: 4,
+  sq: 3.85,
+  half: 14.25,
+  Ax: 18.475,
+  Ay: 30.75,
+  guide: 0.3
+}
+h0 goes past its end stations by 0.349 0.349 mm
+h1 goes past its end stations by 0.349 0.349 mm
+v0 goes past its end stations by 0.349 0.349 mm
+v1 goes past its end stations by 0.349 0.349 mm
+h0 0 {
+  yaw: [ 0.475, 0.483 ],
+  side: [ 0.299, 0.299 ],
+  lift: 0.398,
+  rx: 0.513,
+  ry: 0.234
+}
+h0 1.5 {
+  yaw: [ 0.475, 0.483 ],
+  side: [ 0.299, 0.299 ],
+  lift: 0.398,
+  rx: 0.513,
+  ry: 0.305
+}
+h0 3 {
+  yaw: [ 0.475, 0.495 ],
+  side: [ 0.299, 0.299 ],
+  lift: 0.398,
+  rx: 0.513,
+  ry: 0.305
+}
+v0 0 {
+  yaw: [ 0.498, 0.498 ],
+  side: [ 0.299, 0.299 ],
+  lift: 5.698,
+  rx: 0.325,
+  ry: 0.721
+}
+v0 1.5 {
+  yaw: [ 0.498, 0.498 ],
+  side: [ 0.299, 0.299 ],
+  lift: 5.698,
+  rx: 0.325,
+  ry: 0.721
+}
+v0 3 {
+  yaw: [ 0.498, 0.498 ],
+  side: [ 0.299, 0.299 ],
+  lift: 5.698,
+  rx: 0.325,
+  ry: 0.721
+}
