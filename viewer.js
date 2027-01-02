@@ -459,7 +459,7 @@
       const wide=Math.max(box[0],.91*box[0]+.42*box[1]);
       const tall=Math.max(box[1],.35*box[0]+.76*box[1]+.55*box[2]);
       const near=clamp(Math.min(w/wide,h/tall)/Math.min(w,h),1,1.2);
-      const scale=.92*this.factor*near*Math.min(w,h);
+      const scale=this.scale=.92*this.factor*near*Math.min(w,h);
       const offset=[0,0];
       const camera={right:right.map(x=>2*x*scale/w),up:up.map(y=>2*y*scale/h),
         eye,offset,pixel,w,h};

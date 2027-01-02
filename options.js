@@ -70,7 +70,7 @@
   // Explicit recovery only. Probe at most three replacement batches, keeping
   // the seed, print settings and board size. Never edit the original inputs.
   function suggest(engine,level,size,seed,params) {
-    const {sliders,dials}=PuzzleLab.engines;
+    const {sliders}=PuzzleLab.engines, dials=PuzzleLab.engines.dials?.legacy;
     if (engine!==sliders && engine!==dials) return null;
     const p={...engine.defaults(level,size),...params};
     if (engine===dials && p.profile!=="Generated") return null;

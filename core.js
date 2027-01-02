@@ -40,7 +40,7 @@
         throw Error(label+" must be "+min+"–"+max+" in steps of "+step+".");
     }
     if (!["name","specs","none"].includes(mark)) throw Error("Unknown engraving setting.");
-    const result=engine.build(params,level,seed);
+    const result=engine.build(params,level,seed,globalThis.PuzzleBuild?.take(family,params,level,seed));
     // Preserve old links and recipes for previously printed fixed boards.
     const recipe={version:current.legacy && !legacy?2:1,family,level,size,seed,params,layout:result.layout,units:"mm",mark};
     if (form) {recipe.form=form; PuzzleForms.prepare(result,recipe);}

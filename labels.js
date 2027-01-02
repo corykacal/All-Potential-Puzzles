@@ -58,7 +58,8 @@
     } else if (family==="sliders") {
       lines.push("SLIDE LENGTHWISE","GRIP TO 3 CUTS","NO LIFT OR TURN");
     } else if (family==="dials") {
-      lines.push("1 NOTCH ON TOP","FIRST BEND CW","MATCH INNER ENDS","PIN OUT / NO LIFT");
+      lines.push("1 NOTCH ON TOP",...result.layout.branched?["SLOT RUNS CW","MATCH ROUND HOLES"]:
+        ["FIRST BEND CW","MATCH INNER ENDS"],"PIN OUT / NO LIFT");
     } else if (recipe.form==="corners") {
       lines.push("SLIDE THE GAP","1 CUT TO 3 CUTS","NO LIFT OR TURN");
     } else if (family==="ferry") {
@@ -83,7 +84,10 @@
       if (!shared && params.rule==="Protected") lines.push("NO FLIP MAY TOUCH","AN OPEN EDGE");
       if (!recipe.form) lines.push("LARGE PUCK IS A TEST");
     }
-    if (mark==="specs" && family==="roll") {
+    const {page}=PuzzleLab.engines[family];
+    if (page) lines.push(...(page.label||[]));
+    if (mark==="specs" && page) lines.push("SEED "+seed);
+    else if (mark==="specs" && family==="roll") {
       if (result.layout.generated) lines.push("SEED "+seed,result.metric[0]+" ROLLS");
       lines.push("DIE "+params.pitch+" MM");
     } else if (mark==="specs" && family==="loop") {
@@ -111,5 +115,11 @@
     result.print+=" The underside of the "+labeled.name.toLowerCase()+" carries the puzzle name and All Potential Puzzles. Check the first layers for the "+pitch+" mm strokes."+
       (mark==="specs" && family!=="roll"?" P gives pitch and G gives gap in millimeters.":"");
   }
-  globalThis.identifyPuzzle=identify;
+  globalThis.identifyPuzzle=(result,recipe)=>{
+    if (!PuzzleLab.engines[recipe.family].page || recipe.family==="snake") return identify(result,recipe);
+    // A base with holes through it has no clear space for lettering. page.label is
+    // the list of extra lines, or false for such a base.
+    if (PuzzleLab.engines[recipe.family].page.label===false) return;
+    try { identify(result,recipe); } catch { /* The kit stays unlabelled. */ }
+  };
 })();

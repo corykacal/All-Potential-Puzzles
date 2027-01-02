@@ -36,22 +36,25 @@
     parts[n+1]=park({...striped,rotate:angle});
     parts[n+2]=park(pin);
 
+    const branched=result.layout.branched, holes=branched?"round holes":"closed ends of the slots";
     const walkthrough=[];
     function step(caption,duration) {
       walkthrough.push({caption,parts:parts.slice(),duration});
     }
-    step("Set the spindle on its wide base. From above, trace each slot outward from its closed end. The first bend should turn clockwise.");
+    step("Set the spindle on its wide base. "+(branched?
+      "Find the wide round hole in each slot. From above, the slot leaves it clockwise.":
+      "From above, trace each slot outward from its closed end. The first bend should turn clockwise."));
     for (let i=n-1;i>=0;i--) {
       parts[i]=home[i];
       const notches=i?i+1+" edge notches":"one edge notch";
       step("Lower "+home[i].name+" ("+notches+") onto the spindle. "+
-        (i===n-1?"Start with the most notches.":"Line up the closed ends of the slots."));
+        (i===n-1?"Start with the most notches.":"Line up the "+holes+"."));
     }
     parts[n+1]=raise(striped,length,angle);
     step("Lower the cap onto the thread with the opening facing down. The gold stripe shows how the cap turns.");
     parts[n+1]=striped;
     step("Turn clockwise by hand until the cap rests on the shoulder. Check that each disc still turns freely.",4600);
-    walkthrough.push({parts:home,caption:"Align the closed ends of all the slots. Insert the pin from above, wide end up. The puzzle is ready."});
+    walkthrough.push({parts:home,caption:"Line up the "+holes+". Insert the pin from above, wide end up. The puzzle is ready."});
     return {...result,assembly:true,walkthrough};
   }
 

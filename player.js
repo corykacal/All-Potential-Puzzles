@@ -46,7 +46,7 @@
     start(result) {
       this.stop();
       this.lastStepAt=-Infinity;
-      const reuse=["tilt","loop","quilt"].includes(result.recipe.family) && this.result?.recipe===result.recipe;
+      const reuse=["tilt","loop","quilt","dials"].includes(result.recipe.family) && this.result?.recipe===result.recipe;
       this.result=result;
       this.family=result.recipe.family;
       this.steps=result.walkthrough;
@@ -57,7 +57,9 @@
     }
     measure(result) {
       if (this.family==="snake") return PuzzleLab.engines.snake.bounds(result);
+      if (result.rig) return result.frame||PuzzleRigPlay.prepare(result).frame;
       const frames=[this.steps[0].parts,this.steps.at(-1).parts];
+      if (result.goal) frames.push(result.goal);
       if (this.family==="comb") frames.push(PuzzleLab.engines.comb.frameParts(result));
       if (this.family==="quilt") frames.push(QuiltMotion.frameParts(result));
       if (this.family==="ferry") frames.push(this.steps[1].parts);
@@ -129,7 +131,8 @@
       const parts=PuzzleMotion.pose(this.result,i,t);
       this.viewer.set(parts.map((p,j)=>{
         const mesh=G.assemble(p);
-        if (i && !samePose(prior.parts[j],frame.parts[j])) mesh.color=brighten(p.color);
+        const lead=frame.lit||frame.lead;
+        if (lead?lead.includes(p.name):i && !samePose(prior.parts[j],frame.parts[j])) mesh.color=brighten(p.color);
         if (this.family==="snake") mesh.color=PuzzleLab.engines.snake.shade(this.result,i,t,j);
         return mesh;
       }),this.frame);

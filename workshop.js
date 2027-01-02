@@ -8,7 +8,9 @@
   const tiltPlay=new TiltPlay(player);
   const turnPlay=new TurnPlay(player,viewer);
   const quiltPlay=new QuiltPlay(player);
+  const dialPlay=new DialPlay(player);
   const snakePlay=new SnakePlay(()=>{if (!["exploded","plate"].includes(view)) view="win";fields(read("printFields"));resetView();schedule(20);});
+  const rigPlay=new RigPlay(player,viewer);
   // Kept for old recipes and shared links, but not offered in the list. Delete an id to bring it back.
   const retired=new Set(["ferry","breakwater","comb","toggles","blackout","loop","quilt"]);
   let family="relay", form, level=1, size=1, autoSize=true, expert=false, view="start", result;
@@ -20,6 +22,7 @@
   const isTransfer=()=>family==="toggles";
   function resetView() {
     viewer.reset();
+    Object.assign(viewer,engines[family].page?.view);
     // Match the edge names on the sheet and show the depth of the lanes.
     if (isTransfer()) { viewer.yaw=0; viewer.pitch=1.25; viewer.factor=1.16; }
     if (family==="tilt") { viewer.yaw=0; viewer.pitch=1.19; }
@@ -59,7 +62,7 @@
     relay:"Free the split ring. Expert and seed 42 recreate Relay. For Switchback choose 3 rails, 4 sectors, 9 crossings and rank 1.",
     ferry:"Choose Generated to set the board size and slider count, or a research kit to filter starting packings.",
     sliders:"Choose a 4–9 cell board and 3–26 bars. Leave room for the grip bar and a short blocker.",
-    dials:"Try 2–6 discs. A crossing is one radial interval shared by every disc.",
+    dials:"Slots branch and many branches are dead ends. Try 2 or 3 discs.",
     blocks:"Custom box accepts 2–12 pieces. The four-copy designs use identical shapes.",
     breakwater:"Keep a path open. Protected edges cannot be touched while open.",
     comb:"The seed changes the tile teeth. Each set has exactly two complete fits. Keep all nine tiles together."
@@ -167,7 +170,7 @@
       form==="corners"?"One square stays empty. Choose a board and the number of tiles that fit around the gap.":
       p.profile==="Nested"?"Nested tracks need at least two intervals per disc plus one. The walkthrough supports up to 4,096 radial runs.":
       p.kit==="Generated"?"Use 4–7 cells per side and 4–11 sliders plus the key. The solution starts from the pictured packing.":
-      p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–12 pieces. Custom pieces can differ in shape.":notes[family];
+      p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–12 pieces. Custom pieces can differ in shape.":notes[family]||engine.page?.note;
   }
   // Bring the chosen puzzle into the list's window without moving the page.
   function showChosen() {
@@ -209,17 +212,21 @@
   function schedule(delay=180,seedChanged=false) {
     player.stop();
     $("walk").hidden=true;
-    clearTimeout(timer); refresh(); busy(true); $("error").hidden=true;
+    clearTimeout(timer); PuzzleBuild.stop(); refresh(); busy(true); $("error").hidden=true;
     $("recover").hidden=true;
-    timer=setTimeout(()=>{
+    timer=setTimeout(function build() {
       try {
         if (seedChanged && expert) fields(preserve());
         const input=params(), seed=isTransfer()?42:$("seed").valueAsNumber, label=$("labelChoice").value;
+        const wait=PuzzleBuild.find(family,level,size,seed,input);
+        if (wait) { wait.then(build); return; }
         const r=autoSize?PrintFit.choose(family,level,seed,input,label,form,legacy):
           generate(family,level,size,seed,input,label,form,legacy);
         size=r.recipe.size;
-        $("printFields").querySelector('[name=pitch]').value=r.recipe.params.pitch;
-        show(r);
+        const pitch=$("printFields").querySelector('[name=pitch]');
+        if (pitch) pitch.value=r.recipe.params.pitch;
+        // Let the page breathe before the heavier views of a rig.
+        if (engines[family].page) timer=setTimeout(()=>show(r)); else show(r);
       }
       catch (e) {
         $("error").textContent=e.message; $("error").hidden=false;
@@ -293,6 +300,7 @@
     view=v;
     refresh(); resetView();
     if (view==="reassemble" && family==="dials") viewer.pitch=.27;
+    if (view==="try" && family==="dials") { viewer.yaw=0; viewer.pitch=1.25; }
     if (view==="label" || family==="blackout" && view==="win") viewer.top();
     render();
   }
@@ -328,7 +336,7 @@
   function exploded(p,i) {
     const q=G.assemble(p), span=Math.max(...result.parts[0].size);
     const discs=result.layout.tracks?.length;
-    const shift=family==="dials"?[0,0,(p.name==="Pin"?discs+2:p.name==="Cap"?discs+1:p.name==="Spindle"?0:discs-i)*span*.21]:
+    const shift=engines[family].page?PuzzleRigPlay.explode(result,p,span):family==="dials"?[0,0,(p.name==="Pin"?discs+2:p.name==="Cap"?discs+1:p.name==="Spindle"?0:discs-i)*span*.21]:
       [p.center[0]*.25,p.center[1]*.25,i===0?0:span*.17];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
   }
@@ -398,7 +406,9 @@
     $("lightCheck").hidden=true;
     const playingTurns=turnPlay.render(result,view);
     const playingQuilt=quiltPlay.render(result,view);
-    if (tiltPlay.render(result,view) || playingTurns || playingQuilt) return;
+    const playingDials=dialPlay.render(result,view);
+    const playingRig=rigPlay.render(result,view);
+    if (tiltPlay.render(result,view) || playingTurns || playingQuilt || playingDials || playingRig) return;
     if (view==="reassemble") {
       player.start(family==="dials"?DialAssembly.reassemble(result):RelayMotion.reassemble(result));
       return;
@@ -453,10 +463,11 @@
     const ferry=family==="ferry";
     const hardware=[$("presetInfo").textContent,p.kit && form!=="corners"?p.kit:null,
       form==="posts"?p.mode:null,
-      p.pitch+" mm pitch",isTransfer()?"7 parts":r.parts.length+" parts"].filter(Boolean).join(" · ");
+      p.pitch?p.pitch+" mm pitch":null,isTransfer()?"7 parts":r.parts.length+" parts"].filter(Boolean).join(" · ");
     const shared=isTransfer() || r.reusable || form==="posts" ||
       (ferry && (form==="corners"?p.side===6 && p.count===20:p.kit!=="Generated"));
-    const challenge=isTransfer()?"The tray and six tiles play all three rules. Check by eye or use the optional bars.":
+    const {page}=engines[family];
+    const challenge=page?page.kit(r):isTransfer()?"The tray and six tiles play all three rules. Check by eye or use the optional bars.":
       family==="quilt"?"Keep the kit and print a new goal sheet. Changing the column count needs a different tray.":
       family==="blackout"?"Each new pattern needs its matching tray and plates. Keep the set together.":
       shared?"Print once. With this kit, a new seed or difficulty only changes the challenge sheet.":
@@ -465,7 +476,7 @@
       family==="loop"?"New tracks need a new board. Reuse the six knobs at the same cell width and clearance.":
       family==="snake"?r.kitNote:
       family==="comb"?"Reuse the tray. A new pattern needs all nine matching tiles.":
-      family==="dials"?"New tracks need new discs. Keep the spindle and cap for the same stack.":
+      family==="dials"?(r.layout.branched?"Nobody has test-printed this design yet. ":"")+"New tracks need new discs. Keep the spindle and cap for the same stack.":
       family==="relay"?"New openings need a matching frame. Keep the ring at the same size.":
       "Match the parts to this design before reusing a kit.";
     return {hardware,challenge,shared};
@@ -476,7 +487,7 @@
       "Print dimensions affect fit and leave the solution unchanged.";
     const l=r.layout;
     $("pieceCount").hidden=family!=="blocks";
-    $("presetInfo").textContent=family==="comb"?"3 × 3 · 9 tiles · 2 complete fits":
+    $("presetInfo").textContent=engines[family].page?engines[family].page.info(r):family==="comb"?"3 × 3 · 9 tiles · 2 complete fits":
       family==="blackout"?r.recipe.params.side+" × "+r.recipe.params.side+" · tray + "+(r.parts.length-1)+" plates":
       family==="roll"?(l.generated?new Set(l.edges.flat()).size+" squares · "+l.edges.length+" bridges":"19 squares · 3 paths"):
       family==="tilt"?"4 mazes · 4 pucks":
@@ -492,6 +503,7 @@
       (l.side||5)+" × "+(l.side||5)+" · "+l.packing.length+(form==="corners"?" tiles · 1 gap":" sliders + key");
     const {engraving}=r.recipe;
     document.querySelector('[data-val="fit"]').hidden=!r.checker;
+    $("sizeLabel").hidden=$("size").hidden=$("sizeNote").hidden=!!engines[family].page && !PuzzleRigPlay.sized(family);
     document.querySelector('[data-val="reassemble"]').hidden=family!=="relay" && family!=="dials";
     document.querySelector('[data-val="label"]').textContent=family==="relay"?"Reset map":"Label";
     if (engraving) {
@@ -595,6 +607,7 @@
   $("pdf").onclick=async()=>{
     const r=result;
     try {
+      playPictures.finish();
       const bytes=await challengePDF(r,{...kit(r),diagrams:$("diagrams")});
       const suffix=isTransfer()?r.recipe.params.rule.toLowerCase():["easy","medium","hard","expert"][r.recipe.level];
       if (r===result) save(bytes,"application/pdf","-"+(family==="comb"?"":suffix+"-")+"challenge.pdf");
@@ -648,7 +661,9 @@
       const file=$("recipe").files[0];
       if (!file) return;
       if (file.size>100000) throw Error("Choose a workshop recipe under 100 KB.");
-      restore(JSON.parse(await file.text()));toast("Recipe opened");
+      const recipe=JSON.parse(await file.text());
+      busy(true); await PuzzleBuild.recipe(recipe); busy(false);
+      restore(recipe);toast("Recipe opened");
     } catch (e) {toast(e.message);}
     finally { $("recipe").value=""; }
   };
@@ -681,7 +696,11 @@
         else preset();
         return;
       }
-      try { restore(JSON.parse(decodeURIComponent(location.hash.slice(1))));return; }
+      try {
+        const recipe=JSON.parse(decodeURIComponent(location.hash.slice(1))), wait=PuzzleBuild.recipe(recipe);
+        if (wait) { busy(true); wait.then(openLink); return; }
+        restore(recipe);return;
+      }
       catch {toast("Could not open this link. Showing the current settings.");}
     }
     preset();
