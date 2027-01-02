@@ -500,6 +500,167 @@ def reach(adj, w, v):
     return sum(1 << u for u in seen)
 
 
+# ---------------------------------------------------------------- studs with real sizes
+
+# All lengths in tenths of a millimetre.
+PITCH = 100        # from place to place
+PIN = 25           # half the side of a square pin
+REACH = 75         # a block stops the middle of a pin this far before the closed place
+RIM = 10           # plate beyond the outermost block
+GAP = 20           # between the fields of two crossings on one plate
+RIB = 40           # wall between two plates
+AIR = 5            # on each side of a bar
+STRIP = 50         # half the width of an upper bar
+TAIL = 30          # upper bar beyond its outermost pin
+HEIGHTS = {'plate': (0, 40), 'block': (40, 80), 'rib': (0, 84), 'pin': (46, 84), 'upper bar': (84, 124)}
+
+
+def layout(tops, contacts, side):
+    """Studs for bars in two directions. Bars of side 0 are plates that slide along x and carry blocks.
+    Bars of side 1 lie across them, slide along y and carry one pin for every plate they touch.
+    Everything is drawn with all bars at place 0. A box is (x0, x1, y0, y1)."""
+    low = [i for i, s in enumerate(side) if s == 0]
+    high = [k for k, s in enumerate(side) if s == 1]
+    if any(side[c[0]] == side[c[3]] for c in contacts):
+        raise ValueError("two bars of one direction touch")
+    a = PITCH*max(tops[i] for i in low)
+    b = PITCH*max(tops[k] for k in high)
+    X = {k: r*(a+2*PIN+GAP) for r, k in enumerate(high)}
+    Y = {i: r*(b+2*PIN+2*RIM+2*AIR+RIB) for r, i in enumerate(low)}
+    plates, bars, blocks, pins = {}, {}, [], {}
+    for i in low:
+        plates[i] = (-PITCH*tops[i]-PIN-RIM, max(X.values())+PIN+RIM, Y[i]-PIN-RIM, Y[i]+b+PIN+RIM)
+    for k in high:
+        bars[k] = (X[k]-STRIP, X[k]+STRIP, -PIN-TAIL, max(Y.values())+PIN+TAIL)
+    for c in contacts:
+        (i, s, p), (k, t, q) = sorted((c[:3], c[3:]), key=lambda e: side[e[0]])
+        # where the middle of the pin may not be, seen from the plate, then made smaller by the pin
+        u = (-PITCH*tops[i]-PIN, -PITCH*p+REACH-PIN) if s == '>' else (-PITCH*(p-1)-REACH+PIN, PIN)
+        v = (PITCH*q-REACH+PIN, PITCH*tops[k]+PIN) if t == '>' else (-PIN, PITCH*(q-1)+REACH-PIN)
+        blocks.append((i, k, (X[k]+u[0], X[k]+u[1], Y[i]+v[0], Y[i]+v[1])))
+        pins[i, k] = (X[k]-PIN, X[k]+PIN, Y[i]-PIN, Y[i]+PIN)
+    return {'plates': plates, 'bars': bars, 'blocks': blocks, 'pins': pins}
+
+
+def shift(box, dx, dy):
+    return box[0]+dx, box[1]+dx, box[2]+dy, box[3]+dy
+
+
+def room(a, b):
+    """The gap between two boxes along the better axis. Negative means that they overlap by so much."""
+    return max(a[0]-b[1], b[0]-a[1], a[2]-b[3], b[2]-a[3])
+
+
+def check_layout(tops, contacts, side, parts):
+    """Least gap of every pin during every legal step, least overlap in every closed position, and the
+    least gap of any pin from blocks that are not meant for it. Plates and bars stay apart."""
+    free, closed, strange = [], [], []
+    for (i, k), pin in parts['pins'].items():
+        mine = [b for j, l, b in parts['blocks'] if (j, l) == (i, k)]
+        other = [b for j, l, b in parts['blocks'] if (j, l) != (i, k)]
+        mix = [c if c[0] == i else c[3:]+c[:3] for c in contacts if {c[0], c[3]} == {i, k}]
+        shut = {(x, y) for x in range(tops[i]+1) for y in range(tops[k]+1)
+                if any(hit(s, a, x) and hit(t, b, y) for _, s, a, _, t, b in mix)}
+        for x in range(tops[i]+1):
+            for y in range(tops[k]+1):
+                here = shift(pin, -PITCH*x, PITCH*y)     # as seen from the plate
+                if (x, y) in shut:
+                    closed.append(-min(room(here, b) for b in mine))
+                    continue
+                for dx, dy in ((0, 0), (1, 0), (0, 1)):
+                    if x+dx <= tops[i] and y+dy <= tops[k] and (x+dx, y+dy) not in shut:
+                        end = shift(here, -PITCH*dx, PITCH*dy)
+                        path = (min(here[0], end[0]), max(here[1], end[1]),
+                                min(here[2], end[2]), max(here[3], end[3]))
+                        free += [room(path, b) for b in mine]
+        sweep = (pin[0]-PITCH*tops[i], pin[1], pin[2], pin[3]+PITCH*tops[k])
+        plate = parts['plates'][i]
+        assert plate[0] < sweep[0] and sweep[1] < plate[1] and plate[2] < sweep[2] and sweep[3] < plate[3]
+        for j, l, b in parts['blocks']:
+            if (j, l) != (i, k):
+                if j == i:
+                    strange.append(room(sweep, b))
+                else:                                    # another plate, which slides by itself
+                    strange.append(room((pin[0], pin[1], pin[2], sweep[3]), (b[0], b[1]+PITCH*tops[j], b[2], b[3])))
+    wide = [room(p, q) for p, q in combinations([(0, 1, p[2], p[3]) for p in parts['plates'].values()], 2)]
+    wide += [room(p, q) for p, q in combinations([(p[0], p[1], 0, 1) for p in parts['bars'].values()], 2)]
+    return {'free': min(free), 'closed': min(closed, default=None), 'strange': min(strange, default=None),
+            'apart': min(wide, default=None)}
+
+
+def drift(tops, parts, side, error=1):
+    """How far a pin can be from its place on the plate, along x and along y, when every surface is off by
+    at most `error`, and bars shift and turn in their channels as far as they can. In the plane only."""
+    p = AIR+2*error
+    plate = min(b[1]-b[0] for b in parts['plates'].values())
+    half = max(b[3]-b[2] for b in parts['plates'].values())/2
+    bar = min(b[3]-b[2] for b in parts['bars'].values())
+    far = max(b[1]-b[0] for b in parts['plates'].values())+PITCH*max(tops)
+    long = max(b[3]-b[2] for b in parts['bars'].values())+PITCH*max(tops)
+    turn, lean = 2*p/plate, 2*p/bar
+    return p+half*turn+far*turn*turn+2*error, p+long*lean*lean+2*error
+
+
+# ---------------------------------------------------------------- worked example
+
+# Four bars with four places. Bars A and B slide along x, bars C and D along y. One block at each crossing.
+DEMO_TOPS = [3, 3, 3, 3]
+DEMO_SIDE = [0, 0, 1, 1]
+DEMO = [(0, '<', 2, 2, '>', 1), (0, '>', 3, 3, '<', 2), (1, '>', 2, 2, '<', 2), (1, '<', 2, 3, '>', 1)]
+
+
+def board(tops, contacts, side, names="ABCDEFGH"):
+    """Every crossing as a small map. Places of the upper bar go up, places of the plate go right."""
+    low = [i for i, s in enumerate(side) if s == 0]
+    high = [k for k, s in enumerate(side) if s == 1]
+    lines = []
+    for i in reversed(low):
+        for y in reversed(range(max(tops[k] for k in high)+1)):
+            row = []
+            for k in high:
+                mix = [c if c[0] == i else c[3:]+c[:3] for c in contacts if {c[0], c[3]} == {i, k}]
+                row.append(" ".join(' ' if y > tops[k] else '#' if any(
+                    hit(s, a, x) and hit(t, b, y) for _, s, a, _, t, b in mix) else '.'
+                    for x in range(tops[i]+1)))
+            lines.append("  %d  " % y+"     ".join(row))
+        lines.append("     "+"     ".join((names[i]+" right, "+names[k]+" up").ljust(2*tops[i]+1)
+                                          for k in high))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def demo():
+    tops, contacts, side = DEMO_TOPS, DEMO, DEMO_SIDE
+    P = poses(tops, contacts)
+    at = {p: v for v, p in enumerate(P)}
+    adj = [{at[q] for q in steps(p, at)} for p in P]
+    H = halves(adj)
+    out = ["%d poses, %d steps. Median graph: %s. Fewest bars for this graph: %d." % (
+        len(P), sum(map(len, adj))//2, "no" if not_median(adj) else "yes", len(fewest_bars(H)))]
+    d = distances(adj)[at[0, 0, 0, 0]]
+    out.append("From all bars at 0 to all bars at 3: %d steps, the farthest pair of poses: %s." % (
+        d[at[3, 3, 3, 3]], "yes" if max(map(max, distances(adj))) == d[at[3, 3, 3, 3]] else "no"))
+    out += [say(c, "ABCD") for c in contacts]+["", board(tops, contacts, side)]
+    parts = layout(tops, contacts, side)
+    mm = lambda b: "x %6.1f to %6.1f   y %6.1f to %6.1f" % tuple(v/10 for v in b)
+    for i, b in parts['plates'].items():
+        out.append("plate %s    %s" % ("ABCD"[i], mm(b)))
+    for i, k, b in parts['blocks']:
+        out.append("block %s%s   %s   on plate %s" % ("ABCD"[i], "ABCD"[k], mm(b), "ABCD"[i]))
+    for k, b in parts['bars'].items():
+        out.append("bar %s      %s" % ("ABCD"[k], mm(b)))
+    for (i, k), b in sorted(parts['pins'].items()):
+        out.append("pin %s%s     %s   under bar %s" % ("ABCD"[i], "ABCD"[k], mm(b), "ABCD"[k]))
+    out.append("heights    "+", ".join("%s %.1f to %.1f" % (n, a/10, b/10) for n, (a, b) in HEIGHTS.items()))
+    r = check_layout(tops, contacts, side, parts)
+    out.append("least gap on legal steps %.1f, least overlap when closed %.1f, other blocks at least %.1f away, "
+               "neighbouring bars %.1f apart" % tuple(r[k]/10 for k in ('free', 'closed', 'strange', 'apart')))
+    dx, dy = drift(tops, parts, side)
+    out.append("drift with 0.1 mm error at most %.2f along x and %.2f along y, allowed %.1f" % (
+        dx/10, dy/10, min(REACH-PITCH/2, PITCH-REACH)/10))
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- reading and printing
 
 def say(c, names=None):
@@ -545,7 +706,9 @@ def report(adj):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    if args:
+    if args == ['--demo']:
+        print(demo())
+    elif args:
         print(report(graph([tuple(map(int, e.split('-'))) for e in args])))
     else:
         print(__doc__)

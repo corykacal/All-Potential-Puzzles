@@ -1,0 +1,3 @@
+'CompactMachine.compact_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.circuit_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.every_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]

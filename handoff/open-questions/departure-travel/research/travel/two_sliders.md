@@ -2,7 +2,7 @@
 
 Two devices get the same sequence of openings, and each one moves its own sliders as little as it can. How large can the difference of their bills per crossing become, and does some repeating sequence reach the maximum? With three sliders per device there are examples where [no repeating sequence does](price_handles.md). **Two sliders per device are already enough**, with six triangular openings on each device, integer corners and unit prices. In one version the best difference is 100 per crossing, in another it is the irrational number 100 + log 2 / (2 log 6). Both are approached and never reached by repeating routes. The device with the larger bill cannot do with one slider, so for that device two is the exact minimum.
 
-Status: theorem 1 for the version with maximum 100 is Lean-accepted for all closed routes with rational poses ([TwoSliders.lean](../../proofs/TwoSliders.lean)). Theorem 1 for the irrational version is written. Theorem 2 (one slider on the device with the larger bill) is written.
+Status: for the version with maximum 100, the strict bound $P-Q<100n$ on all closed routes and the fact that 100 is approached are Lean-accepted, for rational poses ([TwoSliders.lean](../../proofs/TwoSliders.lean)). The rest of theorem 1 (the bound on $Q-P$, the passage to limits of all routes, the limiting bills and the whole irrational version) is reviewed. Theorem 2 (one slider on the device with the larger bill) is reviewed. The [second reading](two_sliders_review.md) lists what was checked.
 
 ## Model
 
@@ -29,7 +29,7 @@ Put $\theta=\log 2/\log 6$ and $D=100+r\theta/2$. The number $\theta$ is irratio
 
 **The idea.** The word is meant to go around one of two loops, ABCD or ABFG, in this direction. On Q every segment carries a *reading* $x$. The cheapest step from one opening to the next keeps one of the two coordinates unchanged, and this copies the reading. Around ABCD the reading at A doubles, around ABFG it is divided by three. Readings at A stay between 1 and 6, so a good route must mix the loops in the irrational proportion that balances doubling and dividing by three. A closed route cannot do it exactly, since $2^a\ne3^b$. P punishes every other way of walking: it saves 40 whenever the route turns back.
 
-The [planar obstruction](price_handles.md#why-the-same-orbit-cannot-simply-be-flattened) for the three-opening example does not apply. There the four matching conditions force all segments to lie on rays from one common point, so that travel is proportional to the reading. Here the six segments grow from six different corners of a rectangle.
+The [planar obstruction](price_handles.md#why-the-same-orbit-cannot-simply-be-flattened) for the three-opening example does not apply. There the four matching conditions force all segments to lie on rays from one common point, so that travel is proportional to the reading. Here the six segments grow from six different points, the corners of two squares with a common side.
 
 ## Step prices
 
@@ -73,7 +73,7 @@ where $m^0$ is $m$ for $r=0$ and the *error* $e$ is
 
 Equality holds when $e=0$ and both poses lie on the long sides. For the proof take the vector $p$ in the last row. It has one entry $\pm1$ and one smaller entry $p_i$. Replace $p_i$ by $p_i+(1-|p_i|)$ or by $p_i-(1-|p_i|)$. The entries stay in $[-1,1]$, so the product of either vector with the difference of the poses is at most the Manhattan distance. On the long sides these two products are (2) with $e$ replaced by $\pm e$ without absolute value. An outward displacement does not lower either product. Both sides are affine in each pose, so it suffices to check corners, which is a finite list.
 
-Reversing a step changes no distance. On a side step P pays $m_{XY}$ between the middles, and Q pays at least $m^0_{XY}-48$. Indeed the corners of the rectangle from which the segments of Q grow have distance exactly $m^0_{XY}$ for side steps, each pose of A or B is within 24 of its corner, and poses of C, D, F, G are within 15, 21, 20, 12.
+Reversing a step changes no distance. On a side step P pays $m_{XY}$ between the middles, and Q pays at least $m^0_{XY}-48$. Indeed the six points from which the segments of Q grow (reading 0) have distance exactly $m^0_{XY}$ for side steps, each pose of A or B is within 24 of its corner, and poses of C, D, F, G are within 15, 21, 20, 12.
 
 Write $\ell$ for the logarithm of the reading. In all seven cases
 
@@ -138,13 +138,13 @@ With rational openings and prices this maximum is rational. So in every example 
 
 ## What was checked
 
-[TwoSliders.lean](../../proofs/TwoSliders.lean) treats $r=0$ with the triangles of the table. `never` says that for every lap and every rational choice of poses in Q there are poses in P for which the difference is strictly below 100 per crossing. `nearly` says that there are arbitrarily long laps and poses of Q for which every rational choice in P leads to a difference of at least 100 per crossing minus 20 in total. `dear_apart` and `cheap_apart` say that the openings of each device are disjoint. Since the least travel on a lap is the value of a linear program with rational data, rational poses lose nothing. The passage from laps to limits of all routes, the version $r=1$ and theorem 2 are not in Lean.
+[TwoSliders.lean](../../proofs/TwoSliders.lean) treats $r=0$ with the triangles of the table. `never` says that for every lap and every rational choice of poses in Q there are poses in P for which the difference is strictly below 100 per crossing. `nearly` says that there are arbitrarily long laps and poses of Q for which every rational choice in P leads to a difference of at least 100 per crossing minus 20 in total. `dear_apart` and `cheap_apart` say that the openings of each device are disjoint. Since the least travel on a lap is the value of a linear program with rational data, rational poses lose nothing. The bound $Q-P\le88n$, the passage from laps to limits of all routes, the limiting bills, the version $r=1$ and theorem 2 are not in Lean.
 
 [test_two_sliders.py](../../lab/test_two_sliders.py) runs in about ten seconds with exact fractions. It checks the supporting vectors at all corners, the side steps, both separate minimizations on every lap with at most four crossings up to rotation and reversal, two longer one-way laps, 400 loops of the unattained route, and three small instances of theorem 2. A separate floating point run covered all 1972 laps with at most six crossings, all one-way laps with up to eight loops and 600 random laps with up to 24 crossings, without exception.
 
 ## What is open
 
-* The cheaper device might do with one slider. Theorem 2 says nothing about it, because walking a piece forth and back can lower the bill of P.
+* The cheaper device might do with one slider. Theorem 2 says nothing about it, because walking a piece forth and back can lower the bill of P. A [device with five openings](rotation_carrier.md) whose own bill carries the irrational balance is a possible half of an example.
 * Six openings are not claimed to be minimal. [Three are necessary](price_gap.md), and three suffice with three sliders.
 * No mechanism, tolerance or hands-on trial is claimed.
 

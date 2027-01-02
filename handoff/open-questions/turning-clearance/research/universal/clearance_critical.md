@@ -148,7 +148,7 @@ If a set does fit exactly and stands in a row from wall to wall, no direction op
 
 *Example.* Along one axis, three blocks of lengths 2, 3 and 4 in a tray of length 8 behave like blocks of lengths 10, 11 and 12 in a tray of length 30. In both cases any two fit in a row and all three do not.
 
-**Print errors.** Every block may have its own errors. The shape is kept as long as every row that should fit still fits and every row that should not still does not.
+**Print errors.** Every face may be shifted by its own amount. The shape is kept as long as every row that should fit still fits and every row that should not still does not. The faces have to stay flat and parallel to the axes. Rough faces are different: [small tabs can add loops](plate_paths.md#small-tabs-can-add-loops), however small they are.
 
 With fixed obstacles the same holds with more rows: between an obstacle and a wall, between two obstacles, or inside one part that has arms.
 
@@ -162,7 +162,7 @@ Let the parts be finite unions of unit cubes, in any number of axes, $k$ of them
 2. The ideal position space, without gaps, is contained in the printed one, and the inclusion is a homotopy equivalence.
 3. The ideal position space is a finite simplicial complex. Its corners are the whole legal arrangements. Its edges are legal moves of one group of parts by one cell, along one or several axes at once.
 
-So the printed puzzle has the same connected pieces, loops and holes as a finite list of whole arrangements with group steps. The bound is sharp: $k$ cubes in a row fit into a tray of $k-1$ cells as soon as $(k+1)g\ge1$.
+So the trimmed puzzle has the same connected pieces, loops and holes as a finite list of whole arrangements with group steps. This holds for an even trim of each part. A rough print that only lies between the trimmed and the full cubes can have [extra loops](plate_paths.md#small-tabs-can-add-loops). The bound is sharp: $k$ cubes in a row fit into a tray of $k-1$ cells as soon as $(k+1)g\ge1$.
 
 *Proof.* Two cubes of different parts are apart when along some axis one is at least $1-g$ ahead of the other. For gaps below half a cell this describes the trimmed parts exactly. If the insides of two trimmed parts share a point, a small box around it, as wide as the trim, lies in both full parts. Where the point is so close to the end of its cube that the two cubes would be nearly a cell apart, the box reaches into the next cube, and that cube can be used along this axis. So two full cubes overlap by more than the gap along every axis. The other direction is clear.
 
@@ -170,7 +170,7 @@ Theorem `opening` in the Lean file gives for every legal position a whole arrang
 
 The Lean theorems use whole numbers of arbitrarily small units. For real places round every place down to whole units in which the cell and the gap are whole numbers. That keeps all demands and all contacts.
 
-[GridMotion.lean](../../proofs/GridMotion.lean) proves under the same bound that gaps do not change what can be *reached*. Theorem 7 adds the shape: loops survive, and no new ones appear. For equal squares in a rectangle part 3 is close to the cubical complex of [Alpert and others](https://arxiv.org/abs/2010.14480).
+[GridMotion.lean](../../proofs/GridMotion.lean) proves under the same bound that gaps do not change what can be *reached*. Theorem 7 adds the shape: loops survive, and no new ones appear. For equal squares in a rectangle part 3 is close to the cubical complex of [Alpert and others](https://arxiv.org/abs/2010.14480). For the special box of plates and rods, [plate_paths.md](plate_paths.md#a-sharp-bound-for-trimming-boxes) has a bound that does not depend on the number of parts.
 
 ## Theorem 8. An exact test for sliding parts
 
@@ -212,7 +212,7 @@ Larger gaps are left out here. The list is complete for possible changes. Only t
 
 - For gaps with $0<g<18/7$ all position spaces are ambient isotopic (Theorem 6). Theorem 7 alone, which counts only the number of parts, gives this up to $18/12=1.5$ mm.
 - The nominal puzzle with $g=0$ is contained in each of them by a homotopy equivalence (Theorem 5).
-- At the default gap of 0.5 mm every printed face, of the bars and of the tray, may be off by any amount below $1/6$ mm, each in its own way, and the space still has the same shape. The tightest row is the two bars of three cells end to end. With a gap of 0.75 mm the limit is 0.25 mm. This agrees with the 0.16 mm that the [print guide](../../guides/print_fit.md) gives for two long bars.
+- At the default gap of 0.5 mm every printed face, of the bars and of the tray, may be shifted by any amount below $1/6$ mm, each in its own way, and the space still has the same shape. The faces must stay flat and upright. The tightest row is the two bars of three cells end to end. With a gap of 0.75 mm the limit is 0.25 mm. This agrees with the 0.16 mm that the [print guide](../../guides/print_fit.md) gives for two long bars.
 - No other Sliders setting is at risk. With a tray of $n$ cells the first value is at least $p/(n+1)$ for cells of $p$ mm, because a row that is too long by $m$ cells has at most $n+m$ bars. With at most 9 cells of at least 12 mm this is 1.2 mm, more than the largest gap of 1 mm.
 
 **Round corners.** The real bars have corners of radius 1.5 mm. A round bar contains the sharp bar that is 0.44 mm smaller on every side. So at the default gap the real space $Y$ lies between the sharp ones for gaps 0.5 and 1.38 mm, both inside the safe interval. Hence the inclusion of $F_{0.5}$ into $Y$ has a left inverse up to homotopy. No two separate pieces of $F_{0.5}$ get joined and no loop gets filled. The argument does not exclude extra pieces of $Y$ that no sharp bar can reach.
@@ -235,10 +235,11 @@ Larger gaps are left out here. The list is complete for possible changes. Only t
 - [Plachta](https://doi.org/10.2140/agt.2021.21.1445) finds the critical sizes of equal squares in a rectangle, which are row values (abstract and statements seen in an extract). Theorem 6 is the version for blocks of different sizes. No earlier statement of it was found.
 - [Dover and Özaydin](https://arxiv.org/abs/1301.5693) show that restricted configuration spaces of points on a graph are isotopic as long as the vertex patterns of all cells stay the same.
 - [Donev, Torquato, Stillinger and Connelly](https://arxiv.org/abs/cond-mat/0208502) test packings of hard spheres for jamming by a linear program.
+- [plate_turns.md](plate_turns.md#small-clearances-with-independent-face-retreats) proves for the box of plates and rods, with free turns, that all small enough trims keep the shape from nominal size on. The theorem has no number. The results here go between two positive clearances and, for sliding, down to zero.
 - [Davis](https://cs.nyu.edu/~ed1/papers/path.pdf) shows that some positive tolerance is always harmless, without a size (`kinematic_tolerance`).
 
 ## What is open
 
-1. **Turning within small gaps.** In a real tray the bars tilt a little. For cubes and bars with a small gap $g$ and turns below some angle, is there an explicit bound below which the linear test of Theorem 2 never fails? A first try is the trip to a whole arrangement from Theorem 7, with all turns undone on the way. A rough estimate, not a proof, says that it opens every contact when the turns are well below $g$ divided by the distance traveled. Bars can tilt by about $g$ divided by their length, which is not clearly small enough.
+1. **A number for turning parts.** Theorem 3 says that the turning list is finite, but not how to compute it or how far the first value is from zero. [plate_turn_bounds.md](plate_turn_bounds.md) gives a number for one design, the box of plates and rods: trims below $1/(10^6L)$, with $L$ about the length of the longest part, never merge two routes. It does not exclude new ones. The order $1/L$ is right, because at a trim of $5/(8m+2)$ [a tilt](plate_turns.md#why-the-gap-must-depend-on-the-design) in a box with $m$ rods already joins two pieces or kills a loop. So no bound can depend on the number of parts alone, as it does for sliding in Theorem 7. Open: for loose bars in a tray such as Sliders, a bound in terms of length and number of parts below which the test of Theorem 2 never fails at small tilts. The straight trip to a whole arrangement, with all turns undone on the way, is a candidate for the opening direction. Whether it opens every contact is not known, because a tilted bar that slides far can press sideways.
 2. **Which critical values really change the shape?** For Sliders this needs the attachment at the row of seven bars. The complex of Theorem 5 decides it in principle, but it is too large for 11 bars.
 3. A second reading of Theorems 1, 2, 3 and 5.

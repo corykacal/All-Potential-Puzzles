@@ -1,0 +1,42 @@
+want 6 7 1 :: .CCABC.B.ACCABC.BBAACABB.BBAA.AA.A.. joint=1 paper 7 built 1 capped 0 own -9 states<=238331
+want 6 7 1 :: CAACAA..BCAACAA.BBCCACBA.BB....BB.BB joint=1 paper 7 built 1 capped 0 own -9 states<=547961
+want 6 6 1 :: .BBABCACC.BBABBAAC.BB.BBAAC...AA.AA. joint=1 paper 6 built 1 capped 0 own -9 states<=224787
+want 6 6 1 :: .BBCAACAA.BBCAA.AA.BBCBACCA.BB.BB... joint=1 paper 6 built 1 capped 0 own -9 states<=544776
+want 6 6 1 :: .BBCABCAA.BBCBBCCA.BB.BB.CA...CC.CC. joint=1 paper 6 built 1 capped 0 own -9 states<=571556
+want 6 4 1 :: ...ACCACC.BBACCAAC.BBBBCAACBBBBB.... joint=1 paper 4 built 1 capped 0 own -9 states<=222227
+want 6 3 1 :: .BBBBB..ACBBCCB.AACCBCCAAAA....AAAAA joint=1 paper 3 built 1 capped 0 own -9 states<=219289
+want 6 3 1 :: BBABAA...BBACAA..CBBACBACCC...CC.CCC joint=1 paper 3 built 1 capped 0 own -9 states<=211000
+want 5 4 1 :: CCCBB.BB.CCCBBABB.CCCBAABA....AAA.AA joint=1 paper 4 built 1 capped 0 own -9 states<=61517
+want 5 4 1 :: CCCCBABBACCCCCABB.C..CCA.AA...AAAAAA joint=1 paper 4 built 1 capped 0 own -9 states<=166724
+want 5 3 1 :: BAABAABB.BAACAABB.CA.CCACB.C..CC.CC. joint=1 paper 3 built 1 capped 0 own -9 states<=225043
+want 5 3 1 :: CCB.BB.AAC.BCCBCAACBBCABCA..AA.AA.AA joint=1 paper 3 built 1 capped 0 own -9 states<=147162
+want 6 3 1 :: .C.BAABBA.C.BAABAA.CCBCCBAA.CC.CC.C. joint=1 paper 3 built 1 capped 0 own -9 states<=295071
+want 6 3 1 :: BB.BC.CC.BB.BBACAABB.CAACAA....AA.AA joint=1 paper 3 built 1 capped 0 own -9 states<=629185
+want 6 8 1 :: TIME
+want 6 8 1 :: AAAAAACC.AADCDDCCC.DDBDD.BC...BBBBBB joint=1 paper 8 built 1 capped 0 own -9 states<=875283
+want 7 8 1 :: TIME
+want 6 8 1 :: ABBABBABB..BAABAAD.DDCADCADCC.CC.CC. joint=1 paper 8 built 1 capped 0 own -9 states<=85843
+want 6 6 1 :: A.DACCACCAADAACACC.ADBBDB.DBB.BB.BB. joint=1 paper 6 built 1 capped 0 own -9 states<=138845
+want 7 5 1 :: B..BCCBBCBDDBCCBBCADDAADAACA..AA.AA. joint=1 paper 5 built 0 capped 1 own -9 states<=6165
+want 6 5 1 :: BAABAAB.DBAABAABDDCA.CCA.CDCC.CC.CC. joint=1 paper 5 built 1 capped 0 own -9 states<=128678
+want 7 5 1 :: TIME
+want 6 4 1 :: AA.AADBBBAADBBDBBBAADB.D.CC...CCDCCC joint=1 paper 4 built 1 capped 0 own -9 states<=860778
+want 6 4 1 :: B.AB.ABBACCACDABBACCDCDD.BD.DD.DD.BD joint=1 paper 4 built 1 capped 0 own -9 states<=863324
+want 6 4 1 :: CCCBBAAAACCCBCCBAADDDBD.B..DDDBDD... joint=1 paper 4 built 1 capped 0 own -9 states<=85217
+want 7 6 1 :: TIME
+want 8 12 1 :: ..DAADAA.CDDCBDAABCCDCBDABB....BBBBB joint=1 paper 12 built 0 capped 2 own -9 states<=652
+want 8 11 1 :: .AACBBCBB.AACBBCCB.AADDACCCDD.DDD... joint=1 paper 11 built 0 capped 1 own -9 states<=3083
+want 8 7 1 :: .BBDBB.CCDBBDBB.ACDDBDABAAC...DAAAA. joint=1 paper 7 built 0 capped 2 own -9 states<=4391
+want 8 21 1 :: CB.CBD.DDCBBCCDAADCBBCBDAA....AAAAA. joint=1 paper 21 built 0 capped 2 own -9 states<=4387
+want 8 12 1 :: CCADDADDBCAA..ADBBCAACBADB.....BB.BB joint=1 paper 12 built 0 capped 2 own -9 states<=332
+want 10 6 1 :: CCDCADBA.CCDAADBB..ADAADBB..AD.AD... joint=1 paper 6 built 0 capped 1 own -9 states<=16531
+want 9 9 1 :: DCC.ACBAADCCBAABAADDCD..BBADDCDD.... joint=1 paper 9 built 0 capped 1 own -9 states<=6917
+want 9 15 1 :: DD.BBABB.DDACBACBADDACDAC.A.DACCA..A joint=1 paper 15 built 1 capped 0 own -9 states<=1949072
+want 11 2 1 :: A.DADDCCDADDAADC.DAADAADCA.BB.BB.CC. joint=1 paper 2 built 1 capped 0 own -9 states<=372732
+want 9 3 1 :: .CCBBCBDD.ACB.CBDD.ACADDBDDAA.AD.B.. joint=1 paper 3 built 0 capped 1 own -9 states<=2925
+want 9 4 1 :: .DBAABACCDD..DBACCDD.DDBACB....BB.CB joint=1 paper 4 built 0 capped 2 own -9 states<=3
+want 9 2 1 :: BCCACCAD.BCCBCCADD..CBBCADD...BDDADD joint=1 paper 2 built 1 capped 0 own -9 states<=523549
+want 8 4 1 :: .D.ADC.ACDDBAACAACDDBAACAACDBB.BB... joint=1 paper 4 built 0 capped 1 own -9 states<=331
+want 8 4 1 :: CC.ADDAA.CCBADDAD.CCBADBADD.CB.DB.D. joint=1 paper 4 built 0 capped 1 own -9 states<=1
+want 10 3 1 :: .CCDDBDDB.CCDBBDDB.CCABBAAB.CCABB.A. joint=1 paper 3 built 0 capped 1 own -9 states<=329
+want 9 4 1 :: 

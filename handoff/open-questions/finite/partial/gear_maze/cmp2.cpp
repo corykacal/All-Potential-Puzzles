@@ -1,0 +1,3 @@
+#include "fast.h"
+int main(){ Tray y; u32 P[6]; int lv,seed,h; static Solver S; static Fast F; long n=0,bad=0; vector<pair<Tray,array<u32,6>>> all; while(cin>>lv>>seed>>h){ readTray(cin,y,P); array<u32,6> a; memcpy(&a,P,sizeof P); all.push_back({y,a}); bad+=F.solve(y,P)!=h; n++; } Rng r{99}; 
+  for(int i=0;i<200000;i++){ auto&p=all[r(all.size())]; u32 Q[6]; for(int k=0;k<p.first.n;k++) Q[k]=randDisc(r,p.first.t[k],3+r(5)); n++; bad+=F.solve(p.first,Q)!=S.solve(p.first,Q);} printf("n %ld bad %ld\n",n,bad); clock_t c=clock(); long s=0; for(int i=0;i<200000;i++){auto&p=all[1200+i%480]; s+=F.solve(p.first,p.second.data());} printf("%.2f us five gears\n",(clock()-c)/0.2/1e6); }

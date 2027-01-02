@@ -1,0 +1,14 @@
+one-way step 0>1 tilts compared 1500
+two-way step 0=1 tilts compared 1493
+one-way ring of three tilts compared 1496
+random 0 [(0, 1), (1, 2), (2, 0), (2, 1), (2, 3)]: 2 bits, 37 gates, 135 balls (bound 155), 408 places, 336883 states, EXACT
+322
+random 1 [(0, 2), (1, 2), (3, 0)]: 2 bits, 7 gates, 23 balls (bound 35), 68 places, 1195 states, EXACT
+323
+random 2 [(0, 2), (3, 2)]: 2 bits, 7 gates, 25 balls (bound 35), 74 places, 1251 states, EXACT
+324
+random 3 [(0, 3), (2, 3), (3, 0)]: 2 bits, 5 gates, 17 balls (bound 27), 50 places, 1114 states, EXACT
+324
+random 4 [(0, 2), (1, 2), (2, 0)]: 2 bits, 7 gates, 23 balls (bound 35), 68 places, 1511 states, EXACT
+325
+

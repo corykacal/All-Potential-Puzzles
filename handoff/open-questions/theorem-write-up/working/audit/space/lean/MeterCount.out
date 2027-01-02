@@ -1,0 +1,39 @@
+MeterCount.lean:103:9: warning: unused variable `h2`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:672:9: warning: unused variable `hm`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:722:38: warning: unused variable `hx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:722:55: warning: unused variable `hR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:743:84: warning: unused variable `hk`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+MeterCount.lean:818:98: error: failed to synthesize
+  Decidable
+    (∀ (k : Nat),
+      k < 3 →
+        ∀ (k' : Nat),
+          k' < 3 →
+            ∀ (i : Nat),
+              i < 6 →
+                ∀ (j : Nat),
+                  j < 6 →
+                    1 ≤ k →
+                      k < k' →
+                        pick k i = true →
+                          pick k' j = true → ∀ (v : Nat), v < 3 → triangle.face j v = true → triangle.face i v = true)
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+'MeterCount.claim_exact' depends on axioms: [propext, Quot.sound]
+'MeterCount.claims_pass' depends on axioms: [propext, Quot.sound]
+'MeterCount.holds_zero' depends on axioms: [propext, Quot.sound]
+'MeterCount.some_claim_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.holds_descending' depends on axioms: [propext, Quot.sound]
+'MeterCount.descending_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.solvable_iff_descending' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.readable_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MeterCount.fewer_levels_fail' depends on axioms: [propext, Quot.sound]
+'MeterCount.settle_up' depends on axioms: [propext, Quot.sound]
+'MeterCount.settle_down' depends on axioms: [propext, Quot.sound]
+'MeterCount.fewer_meters' depends on axioms: [propext, Quot.sound]
+'MeterCount.triangle_solution' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'MeterCount.triangle_distinct' does not depend on any axioms

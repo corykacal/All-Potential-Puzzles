@@ -1,0 +1,123 @@
+diff --git a/audit/lean_audit.md b/audit/lean_audit.md
+index 6998acf..28628a9 100644
+--- a/audit/lean_audit.md
++++ b/audit/lean_audit.md
+@@ -1,6 +1,6 @@
+ # One verdict for every Lean file
+ 
+-**All 122 Lean files that existed before this comparison prove what the repository says about them. The fifteen new files at the end prove steps that were on paper before.**
++**All 122 Lean files that existed before this comparison prove what the repository says about them. The seventeen files at the end prove steps that were on paper before.**
+ 
+ This is the table behind [Which puzzle proofs has a computer checked?](lean_coverage.md). There is one line for each file, or for two files that prove one result together.
+ 
+@@ -148,3 +148,5 @@ The comparison is a reading by one reviewer. To repeat it for one file, open the
+ | [LongAmbush](../proofs/LongAmbush.lean) | early_last; final_last | long_ambush | for every size at least two one machine needs n(n+1)/2-1 readings when stopping is optional and for every h at least one another needs h(h+1)/2 when ends are final (directed moves and as many different reports as the construction needs) | matches | - |
+ | [DelaySlots](../proofs/DelaySlots.lean) | exact; possible; one_more; challenge | delay_lean | the least number of slots is the number of states plus the sum of worst deficits and every further press finally costs as many slots as one letter has missing moves and a nonempty list of wins is possible exactly when such a partial machine has it (the folding procedure that finds the partial machine is a written argument) | matches | - |
+ | [DetentTheorem](../proofs/DetentTheorem.lean) | readings; possible; four; five | detent_lean | the fewest readings equal the fewest chains that partition all trials and pass the product test and six readings for four labels need four positions and eight ticks while ten for five labels need five and seventeen (additive nonnegative whole scores with a fixed scale on every reading and the solid that carries them is a separate argument) | matches | - |
++| [ButtonColors](../proofs/ButtonColors.lean) | exact; region; same_iff; last_button | delay_colors | coarsening the remaining suffix partition gives simultaneous minima for all colors (finite horizon with complete commands and no external memory) | matches | same_iff joins the class test to "no word of the remaining length tells the states apart". The rule has finitely many states. The closed pattern formula and the growth rates stay on paper. |
++| [PocketCube](../proofs/PocketCube.lean) | table_cube; whole_faces; simple_plain; every_graph | whole_faces | 2n+3 and 4n-1 and 3n-1 positions suffice for a simple graph with n vertices and two faces depend only on n (ideal rods and exact cells with no claim of least size and nothing printed) | matches | every_graph adds loops and parallel edges with n+m in place of n. A triangle satisfies the hypotheses. The smaller tables and "nothing but graphs" stay on paper. |
+diff --git a/index/lean.csv b/index/lean.csv
+index b198f46..f6c5d4a 100644
+--- a/index/lean.csv
++++ b/index/lean.csv
+@@ -15,6 +15,7 @@ BoxReadings,box_optimal fifth,Fewest readings that an interval slider needs at o
+ BranchedTracks,straight_bars straight_bars_play replace_part,"Every machine of parts on finite graphs with conditions on single parts and pairs has an exact stand-in of straight bars with at most four places; n+m bars per part, n without triangles",StandIn StraightBars,M
+ BranchSlots,equal_budget four_readings works_iff,Which slot capacities let readings survive branching (majorization criterion and sharp width),,O
+ Budgets,five indivisible,Which pairs of budgets reach a state when two resources are spent; weights do not recover the frontier,,cost
++ButtonColors,exact region same_iff last_button,"A color rule followed for H presses of reversible buttons: one count for each class of states that the remaining presses cannot tell apart gives the fewest slots of every color, and one machine attains all of them at once; showing which of two buttons was pressed last takes exactly 2^(H-1) slots of each color for H at least one",,O cost
+ BypassBoard,price,The Bypass boards cost exactly min(3(k+1) and H+2k) for every H at least three,CornerSlope CornerBlock LatticeBoard PlanarBoard,B
+ CentralPairs,transport transported_readout,Central probes that read a word exactly with two conjugate involutions,GraphReadout ShiftReadout,word
+ ChainGrid,eventual eventual_linear,Subsequence grid cost of blind followers becomes linear in the omission budget,,B
+@@ -115,6 +116,7 @@ PlateReverse,reversal same_shapes must_read_true other_assembly,Installing the s
+ PlateTilt,start finish footprint chamber left_arm right_arm common_gap,The rigid tilt sweep of a long plate keeps its footprints and chamber bounds and clears the two end arms at full tilt,PlateTurns,M T limit
+ PlateTurns,slot_lock end_patch stop_blocks_roll arm_lane unroll unrolled,A flush patch locks a rotation row and an engaged arm cannot roll while the clearance intervals for a free rod expand as it unrolls,OneBody,M T
+ PlatesOnRods,rules_box every_box circuit_box machine_box box_iff_undoable pushes_play steps_route box_opens,Every list of rules on at most three pieces each is a closed box of loose solid blocks with one plate for each piece and one hidden rod for each rule; solutions keep their lengths; pushing several parts at once gains nothing when plate slides are counted; one level cut opens the box and every piece then lifts straight up; a circuit with n pieces and g gates needs 37n+40g+19 parts; a finite puzzle is such a box read through a table exactly when its moves can be undone and its length is the number of changes of the reading by single slides,CompactMachine UniversalPuzzle GridMotion,M
++PocketCube,table_cube whole_faces simple_plain every_graph,"Every finite graph is exactly the map of moves of three joined rods whose three flat mazes are each in one piece; n vertices of a simple graph need 2n+3, 4n-1 and 3n-1 positions and only one maze depends on the edges",StepGraphs,M T
+ Pockets,never_stuck room_theorem block_theorem,A rolling cube that collects pegs can never get stuck and wins every board on which a bare 2 by 3 block is in reach and no peg is walled off,,example limit
+ PowerClosure,no_twelve contextual_twelve,Obstruction to reading twelve addresses in a metabelian group,ThreePass,word
+ PowerWeights,act_scan infinite_order,Weight criterion for reading powers and a counter action of infinite order,ThreePass TriangleWords,word
+diff --git a/index/theorems.md b/index/theorems.md
+index 5dd8127..c8fba59 100644
+--- a/index/theorems.md
++++ b/index/theorems.md
+@@ -412,10 +412,10 @@
+ - for: M example
+ 
+ ### whole_faces
+-- status: written
+-- where: research/universal/hole_free.md; lab/hole_free.py
++- status: lean
++- where: proofs/PocketCube.lean `table_cube` `whole_faces` `simple_plain` `every_graph`; research/universal/hole_free.md; lab/hole_free.py
+ - says: Every finite graph is the map of moves of three joined rods in a cube whose three faces are each one piece. With n vertices 2n+3, 4n-1 and 3n-1 positions suffice, and two faces depend only on n. If just one face has no hole, nothing but graphs occurs.
+-- limits: The third face has one open room. The sizes are not claimed to be least.
++- limits: The third face has one open room. The sizes are not claimed to be least. With loops or parallel edges the Lean theorem puts the number of vertices plus edges in place of n. The last sentence, that nothing but graphs occurs, is written and not in Lean.
+ - for: M T
+ 
+ ### knot_cube
+diff --git a/research/README.md b/research/README.md
+index ac987e7..229191c 100644
+--- a/research/README.md
++++ b/research/README.md
+@@ -103,7 +103,7 @@ Read the [universal framework](background/universal.md) for the general model, [
+ | How many bars and how much travel does a universal machine need? | [Long bars or many bars](bars/relay_bars.md) · [Checker](../lab/test_relay_bars.py) |
+ | Can a machine be built so that no two moves can ever be exchanged? | [Puzzles on rails](bars/on_rails.md) · [Checker](../lab/test_on_rails.py) |
+ | Can one object be every small puzzle? | [One machine for every small puzzle](bars/one_plate.md) · [Checker](../lab/test_one_plate.py) |
+-| Can three flat mazes in one piece play every graph? | [Mazes that do not fall apart](universal/hole_free.md) · [The smallest cubes](universal/hole_free_small.md) · [Knotted ones](universal/knot_cube.md) |
++| Can three flat mazes in one piece play every graph? | [Mazes that do not fall apart](universal/hole_free.md) · [Lean proof](../proofs/PocketCube.lean) · [The smallest cubes](universal/hole_free_small.md) · [Knotted ones](universal/knot_cube.md) |
+ | Can a hidden part hold a loose wall? | [A hidden slider in place of a loose wall](universal/hole_free_bars.md) · [Tests](../lab/test_hole_free_bars.py) |
+ | Which papers connect two models? | [Claims by family](families.csv) · [Connections and Route audit](background/connections.md) |
+ | When do comparisons transfer to a player's strategy? | [Ordered interfaces in Lean](boards/interfaces_lean.md) |
+@@ -469,7 +469,7 @@ Read the [universal framework](background/universal.md) for the general model, [
+ | How far do four passes go in a fixed presentation? | [All enumerable languages](words/run_universal.md) · [Equations between outputs](words/run_universal.md#all-equations-between-probes) |
+ | How many slots reproduce a rule up to a move limit? | [Exact single-goal cost](boards/delay_slots.md) · [Compiler](../lab/delay_slots.py) |
+ | Does duplicated input make every enumerable rule testable in two scans? | [Payload length and direction](words/opposite.md#how-much-extra-input-buys-two-opposite-scans) |
+-| Can each outcome color achieve its own minimum at once? | [Finite memory prices](boards/delay_colors.md) · [Compiler](../lab/delay_colors.py) |
++| Can each outcome color achieve its own minimum at once? | [Finite memory prices](boards/delay_colors.md) · [Compiler](../lab/delay_colors.py) · [Lean proof](../proofs/ButtonColors.lean) |
+ | Can two differently hinged sweeps draw any target? | [Notched Quilt](puzzles/hand_probe.md) · [Solver](../lab/hand_probe.py) |
+ | Which counts can three scans accept? | [Missing triangles and seven-cycles](words/three_scans.md) · [Search](../lab/test_seven_cycles.py) |
+ | Can two fixed loops give independent failures of infinite order? | [Power equality](words/free_powers.md) |
+diff --git a/research/boards/delay_colors.md b/research/boards/delay_colors.md
+index 1081b43..caa077e 100644
+--- a/research/boards/delay_colors.md
++++ b/research/boards/delay_colors.md
+@@ -104,4 +104,4 @@ The [worst-case theorem](slot_peak.md) computes the maximum over all tables at a
+ 
+ Every table has a witness in this range. Both color minima among the enumerated machines occur together and match the recurrence. At horizon three, the recurrence on all 32,768 tables gives a maximum of 12 slots, attained by 16 tables. Only 463 tables permit exactly one green goal, with the same cost histogram as the [independent folding solver](../../lab/test_delay_slots.py). The tests also replay the compiler and check the closed form on all 126 binary patterns of lengths one through six for ten horizons each.
+ 
+-[Câmpeanu, Sântean and Yu, §§2–3](https://cs.smu.ca/~nic.santean/art/covertcs.pdf#page=3) study finite cover automata with bounded suffix tests and ordinary deterministic transitions. [Lavado and Prigioniero, Algorithm 2](https://air.unimi.it/retrieve/dfa8b9a3-31c8-748b-e053-3a05fe0a3a96/concise_revdfa.pdf#page=14) use incoming multiplicities and a component order for reversible automata recognizing a language at all lengths with partial transitions. [Nayak, Theorem 2.1 and proof of Theorem 4.5](https://arxiv.org/pdf/quant-ph/9904093#page=6) already obtains exponential lower bounds from the last-symbol test in a quantum model. Here complete permutations must meet a prescribed finite horizon, and each output color has a sharp simultaneous minimum. Historical priority is unverified. The evidence is mathematical and computational, with no formal proof or physical trial.
++[Câmpeanu, Sântean and Yu, §§2–3](https://cs.smu.ca/~nic.santean/art/covertcs.pdf#page=3) study finite cover automata with bounded suffix tests and ordinary deterministic transitions. [Lavado and Prigioniero, Algorithm 2](https://air.unimi.it/retrieve/dfa8b9a3-31c8-748b-e053-3a05fe0a3a96/concise_revdfa.pdf#page=14) use incoming multiplicities and a component order for reversible automata recognizing a language at all lengths with partial transitions. [Nayak, Theorem 2.1 and proof of Theorem 4.5](https://arxiv.org/pdf/quant-ph/9904093#page=6) already obtains exponential lower bounds from the last-symbol test in a quantum model. Here complete permutations must meet a prescribed finite horizon, and each output color has a sharp simultaneous minimum. Historical priority is unverified. [ButtonColors.lean](../../proofs/ButtonColors.lean) proves the recurrence, the simultaneous minimum and the last-button example for every rule and every horizon. The closed formula for patterns and the growth rates are proved on paper only. There is no physical trial.
+diff --git a/research/families.csv b/research/families.csv
+index 611b6f7..d3aa495 100644
+--- a/research/families.csv
++++ b/research/families.csv
+@@ -302,7 +302,7 @@ scan_seven,Seven-cycle tradeoff,words/three_scans.md,What one fewer counter cost
+ hand_probe,Notched Quilt,puzzles/hand_probe.md,Make the nine tiles,motion,marked squares kept in their grid positions,flip tiles along two different axes,individual notch positions,half turn the diagonal,sweeps,census,eight sweeps with sixteen shortest scripts and nine with 288 scripts after a transposition,ideal fixed slots and no trial with physical tiles,quilt_cover quilt_rank run_marker
+ quilt_rank,Interleaved sweeps,puzzles/hand_probe.md,When any number of parallel lines can move together,graph,nonempty binary target of rank r,choose subsets of lines to reflect,half turns,realize the matrix,number of sweeps,proof,minimum twice the rank plus two with two choices of starting axis and one basis count per axis,unrestricted simultaneous masks and asymmetric notches,hand_probe quilt_cover
+ quilt_cover,Path cover by paired sweeps,puzzles/hand_probe.md,Pairs turn optimization into path cover,graph,row and column pair graphs,flip single lines or permitted pairs,diagonal of half turns,minimize sweeps and handling,sweeps,proof,minimum twice n plus twice path cover for a shared graph and at the rank bound scripts count common Hamilton paths,one pair or single per sweep and same graph needed for the full minimum formula,hand_probe quilt_rank
+-delay_colors,Minimum number of positions per color,boards/delay_colors.md,Count by remaining suffixes,control,one token with a fixed color per slot,permutation buttons,output on every word through H,simulate an arbitrary deterministic rule,positions of each color,proof,coarsening the remaining suffix partition gives simultaneous minima for all colors,finite horizon with complete commands and no external memory,delay_slots delay_growth delay_pattern flip_colors slot_peak
++delay_colors,Minimum number of positions per color,boards/delay_colors.md,Count by remaining suffixes,control,one token with a fixed color per slot,permutation buttons,output on every word through H,simulate an arbitrary deterministic rule,positions of each color,lean,coarsening the remaining suffix partition gives simultaneous minima for all colors,finite horizon with complete commands and no external memory,delay_slots delay_growth delay_pattern flip_colors slot_peak
+ delay_growth,Memory growth of permutation simulations,boards/delay_colors.md,How the minimum grows,graph,minimized deterministic machine,propagate incoming counts over components,total slots,classify costs at long horizons,growth rate,proof,an internal merge yields exponential growth and otherwise the component graph gives a polynomial degree,asymptotic classification for a fixed finite reference machine,delay_colors delay_pattern flip_growth
+ delay_pattern,Exact memory cost of ordered patterns,boards/delay_colors.md,Exact price of an ordered pattern,control,pattern of prescribed run lengths,track a subsequence with reversible buttons,token color,detect the ordered letters,total slots,proof,closed binomial counts give degree equal to number of runs,subsequence rather than contiguous detection and fixed finite horizon,delay_growth delay_colors
+ opposite_center,Central opposing scans,words/opposite.md,Central outputs collapse to one commuting scan,graph,opposing scans with central outputs,add letter values,identity of the output,classify possible languages,two scans,proof,exactly fibers of additive letter counts in finitely generated abelian groups with affine parity for order-two failure,centrality required on every input and identity target,opposite_scans run_universal
+@@ -1035,7 +1035,7 @@ prices_lean,When prices can keep the cheap plays of a directed network in Lean,.
+ lifting_lean,Lifted routes certify minima in Lean,../proofs/Lifting.lean,theorem exact_by_potential,graph,fine states over a coarse graph,lift one coarse route,coarse potential,certify a physical minimum,steps,lean,one lifted route and a potential on the coarse graph prove the exact minimum between two sets of fine states,the map from motion to the coarse graph is an assumption,route_lift layer_price
+ readout_lean,One hidden graph decides every batch of pairs in Lean,../proofs/GraphReadout.lean,theorem batch_detect,graph,two families of involutions and an edge predicate,multiply the four-letter words of distinct pairs,equality with the identity,read many adjacency questions at once,number of pairs,lean,the word of a pair is trivial on an edge and has order two otherwise and a batch of distinct pairs is trivial exactly when all of them are edges,an embedding of this group into a finitely presented host is separate,run_universal shift_readout central_pairs
+ gate_flips,Gates that must all change certify a shortest solution in Lean,../Puzzle.lean,theorem concrete_optimum,graph,puzzle with a list of two-state gates,change exactly one gate at each step,parity of every gate,change all gates,steps,lean,k gates that must all change need k steps so a concrete solution with k steps is shortest,that a real step changes one gate is a geometric argument outside Lean,layer_price route_lift
+-whole_faces,Every finite graph from three flat faces in one piece,universal/hole_free.md,The pocket cube,motion,three joined rods in a box with three flat mazes,move the rods by one step,all three positions,play any finite graph with no loose piece of wall,positions in each direction,proof,2n+3 and 4n-1 and 3n-1 positions suffice for a simple graph with n vertices and two faces depend only on n,ideal rods and exact cells with no claim of least size and nothing printed,one_maze_lean knot_cube small_cubes
++whole_faces,Every finite graph from three flat faces in one piece,universal/hole_free.md,The pocket cube,motion,three joined rods in a box with three flat mazes,move the rods by one step,all three positions,play any finite graph with no loose piece of wall,positions in each direction,lean,2n+3 and 4n-1 and 3n-1 positions suffice for a simple graph with n vertices and two faces depend only on n,ideal rods and exact cells with no claim of least size and nothing printed,one_maze_lean knot_cube small_cubes
+ knot_cube,Every knot and spatial graph in such a cube,universal/knot_cube.md,every knot,motion,three flat mazes in one piece,move the rods by one step,space of positions,realize a given knot or link or spatial graph,positions in each direction,proof,every finite graph drawn in space is the position space up to dead ends and a deformation of space with each vertex drawn out to a segment,ideal rods and exact cells with no claim of least size,whole_faces small_cubes
+ small_cubes,The smallest cubes with loops,universal/hole_free_small.md,Scope and prior work,motion,three flat mazes in one piece,move the rods by one step,all three positions,find the least box with a given number of loops,positions,census,one loop needs 2 by 3 by 3 and two loops need 2 by 3 by 5 or 3 by 4 by 4 while K4 and the first nonplanar graph need 50 positions,complete enumeration in the listed boxes only,whole_faces knot_cube
+ punched_card,Punchcard,universal/punched_card.md,The theorem,motion,sliders in a tray under one loose bar and a fixed punched card,sink the bar at a hole and push one slider,slider positions,play exactly a chosen list of single moves,pushes,proof,one dock for each rule and one hole switches it on with the same sliders and bar for every card,bar stays level with travel uncounted and a leaning bar slips past a stop at 0.4 mm of lost height so the parts should not be printed,crossbar lane_plate
+diff --git a/research/universal/hole_free.md b/research/universal/hole_free.md
+index b1d3f23..f51fe3a 100644
+--- a/research/universal/hole_free.md
++++ b/research/universal/hole_free.md
+@@ -101,6 +101,8 @@ The [checker](../../lab/test_hole_free.py) reads only the printed drawings. It f
+ 
+ ## Scope and prior work
+ 
++[PocketCube.lean](../../proofs/PocketCube.lean) proves in Lean that the three faces of the pocket cube are in one piece and play exactly the graph of the table, for every table, and that every finite graph occurs, with $2n+3$, $4n-1$ and $3n-1$ positions for a simple graph. The smaller tables, the cost of attached walls and the section "Nothing but graphs" are proved on paper only.
++
+ The theorem concerns ideal rods and exact cells. It does not claim that the sizes are minimal. The third face contains one open room. The complete graph $K_4$ also has three faces made only of [corridors](hole_free_small.md#corridors-only), and we do not know whether every graph does.
+ 
+ [Bose, De Carufel, Dobbins, Kim and Viglietta](https://arxiv.org/abs/1507.02355) describe the cube and observe that its mazes cannot contain cycles. They report the closed curve with three tree shadows found by John R. Rickard, prove that the three shadows cannot all be paths, and build spheres with contractible shadows. We opened this paper. A targeted search found no treatment of general graphs, and we make no claim of priority.

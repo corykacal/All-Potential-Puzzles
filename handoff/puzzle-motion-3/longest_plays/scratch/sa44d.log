@@ -1,0 +1,70 @@
+best 1 t=0.0 start 1100 end 2100 masks 01:fbfd 02:63b2 03:69ff 12:fd1c 13:68da 23:273d
+best 2 t=0.0 start 1100 end 0000 masks 01:7cbd 02:4279 03:2f11 12:f193 13:1077 23:1ea1
+best 3 t=0.0 start 1100 end 2201 masks 01:66bd 02:43f4 03:4bd1 12:b951 13:277 23:1e2b
+best 5 t=0.0 start 1100 end 1301 masks 01:cfb8 02:1f71 03:fbf8 12:9951 13:b317 23:e3b
+best 7 t=0.0 start 1100 end 1213 masks 01:ee68 02:b73 03:3f8 12:5f5d 13:2f17 23:deb1
+best 8 t=0.0 start 1100 end 2211 masks 01:ce78 02:a73 03:8378 12:4f5f 13:2e37 23:dfb1
+best 9 t=0.0 start 1100 end 0212 masks 01:7767 02:cc17 03:e15f 12:e6df 13:85f7 23:f6f5
+best 10 t=0.0 start 1100 end 0303 masks 01:85ef 02:fc33 03:13f 12:dfd3 13:88df 23:92f9
+best 11 t=0.0 start 1100 end 0311 masks 01:64fe 02:1fbf 03:bb76 12:31fe 13:e45f 23:5a75
+best 12 t=0.0 start 1100 end 0020 masks 01:87fd 02:3fbe 03:e71d 12:7f5e 13:2ff5 23:b32f
+best 13 t=0.0 start 1100 end 2021 masks 01:c574 02:8fbd 03:3f1 12:bfdc 13:a793 23:3faf
+best 14 t=0.0 start 1100 end 1313 masks 01:3ed 02:35f8 03:9fd6 12:b75c 13:8bbf 23:fd3
+best 15 t=0.0 start 1100 end 1202 masks 01:9be6 02:15f9 03:fd2 12:af55 13:8fbe 23:2ff7
+best 22 t=0.0 start 1100 end 0013 masks 01:bb67 02:15fb 03:fde 12:4f5f 13:8fbe 23:6ff7
+best 26 t=0.0 start 1100 end 0002 masks 01:336f 02:4f75 03:bfde 12:ef5d 13:e7be 23:efd7
+best 27 t=0.0 start 1100 end 1002 masks 01:eebd 02:f9be 03:dd77 12:b6fd 13:ffd5 23:afdd
+best 30 t=0.0 start 1100 end 0022 masks 01:eebd 02:f9fe 03:dd77 12:b6fd 13:f7d5 23:afdd
+best 32 t=0.0 start 1100 end 0031 masks 01:eabd 02:397e 03:dd77 12:36fc 13:7fd6 23:2fdd
+best 34 t=0.0 start 1100 end 1122 masks 01:ffad 02:357e 03:fbf7 12:3e71 13:d7dd 23:7ddf
+best 36 t=0.0 start 1100 end 2123 masks 01:ffad 02:b57e 03:f9d7 12:3e71 13:d7dd 23:7d5d
+best 37 t=0.0 start 1100 end 2023 masks 01:ffbd 02:b57e 03:f9f7 12:3e7d 13:f7f9 23:7d5d
+best 38 t=0.0 start 1100 end 3311 masks 01:e7eb 02:7abe 03:eff9 12:fdf9 13:f8d7 23:f17f
+best 39 t=0.0 start 1100 end 3312 masks 01:e7bf 02:b2bf 03:dff9 12:fbfd 13:f8d7 23:fb7d
+best 42 t=0.0 start 1100 end 3300 masks 01:e7bf 02:babf 03:fff9 12:fbf9 13:f8d7 23:f37d
+best 43 t=0.0 start 1100 end 2201 masks 01:f7af 02:ddbe 03:fbfb 12:fffa 13:fad7 23:f19f
+best 44 t=0.0 start 1100 end 3102 masks 01:fcbe 02:f2be 03:7a75 12:e4fb 13:7e57 23:753f
+best 45 t=0.0 start 1100 end 3103 masks 01:feff 02:f2be 03:f6fd 12:e4fb 13:f4d7 23:f53f
+best 48 t=0.0 start 1100 end 3313 masks 01:faff 02:f6be 03:f6f5 12:e6fb 13:fed7 23:f5bf
+best 50 t=0.0 start 1100 end 3001 masks 01:f4ff 02:f79f 03:f2fd 12:f3f9 13:fed7 23:7553
+best 54 t=0.0 start 1100 end 3001 masks 01:f4fe 02:f59f 03:f6fd 12:f3f9 13:fadf 23:fdd3
+best 56 t=0.0 start 1100 end 3001 masks 01:feff 02:f39f 03:7e7d 12:f9f9 13:fad7 23:77db
+best 58 t=0.0 start 1100 end 3001 masks 01:feff 02:f39f 03:7e7d 12:f9fb 13:f8df 23:7ddb
+best 60 t=0.0 start 1100 end 3001 masks 01:f4fa 02:f7bf 03:f2fd 12:f1fd 13:fa9f 23:fb9b
+best 62 t=0.0 start 1100 end 3100 masks 01:f9fb 02:f3df 03:f1fd 12:f1be 13:fc7d 23:f9d5
+best 64 t=0.1 start 1100 end 3100 masks 01:f9eb 02:d79f 03:f975 12:f19f 13:f67d 23:fddd
+best 66 t=0.1 start 1100 end 3100 masks 01:fdeb 02:d79f 03:fb7d 12:f7bf 13:fe7f 23:f9dd
+best 68 t=0.1 start 1100 end 3100 masks 01:fdeb 02:d79f 03:fb7d 12:f5bf 13:fe7d 23:f9dd
+restart end cur 68 best 68
+restart end cur 61 best 68
+restart end cur 64 best 68
+restart end cur 61 best 68
+restart end cur 68 best 68
+restart end cur 64 best 68
+restart end cur 64 best 68
+restart end cur 68 best 68
+restart end cur 63 best 68
+restart end cur 64 best 68
+restart end cur 64 best 68
+restart end cur 60 best 68
+restart end cur 61 best 68
+restart end cur 66 best 68
+restart end cur 66 best 68
+restart end cur 64 best 68
+restart end cur 64 best 68
+restart end cur 66 best 68
+restart end cur 66 best 68
+restart end cur 65 best 68
+restart end cur 60 best 68
+best 70 t=4.1 start 0010 end 0210 masks 01:bfbd 02:d79f 03:fb7d 12:dfbf 13:f97d 23:f9de
+restart end cur 70 best 70
+restart end cur 62 best 70
+restart end cur 64 best 70
+restart end cur 64 best 70
+restart end cur 66 best 70
+restart end cur 61 best 70
+restart end cur 66 best 70
+restart end cur 64 best 70
+restart end cur 60 best 70
+restart end cur 66 best 70
+restart end cur 63 best 70

@@ -1,0 +1,169 @@
+
+/-! ### One hand -/
+
+/-- So many shifts at most are spoiled by the falls from the top floor down to floor `g`. -/
+def spoiled (K D X : Nat) : Nat → Nat
+  | 0 => 0
+  | g + 1 => spoiled K D X g + if g + 1 < K then D else X
+
+theorem spoiled_before {K D X : Nat} : ∀ g, g < K → spoiled K D X g = g * D
+  | 0, _ => by simp [spoiled]
+  | g + 1, h => by rw [spoiled, if_pos h, spoiled_before g (by omega), Nat.succ_mul]
+
+theorem spoiled_all (K D X : Nat) : spoiled K D X K ≤ (K - 1) * D + X := by
+  cases K with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    rw [spoiled, if_neg (by omega), spoiled_before k (by omega), Nat.add_sub_cancel]
+    exact Nat.le_refl _
+
+/-- While a part moves by one tick its station stays or moves by one. -/
+theorem rounded_step {N B : Nat} (pos : 0 < N) {y z : Places K M} {p : Part K M} {up : Bool}
+    (c : Int) (m : Moves p up y z) :
+    rounded N B c z = rounded N B c y ∨ Moves p up (rounded N B c y) (rounded N B c z) := by
+  have rest : ∀ q, q ≠ p → rounded N B c z q = rounded N B c y q := by
+    intro q qp
+    rw [rounded_eq, rounded_eq, m.2 q qp]
+  have a := floor_spec pos (y p + shift B c p)
+  have b := floor_spec pos (z p + shift B c p)
+  have e := m.1
+  have self : rounded N B c z p = rounded N B c y p ∨
+      rounded N B c z p = rounded N B c y p + step up := by
+    rw [rounded_eq, rounded_eq]
+    generalize (y p + shift B c p) / N = i at a ⊢
+    generalize (z p + shift B c p) / N = j at b ⊢
+    have one : j < i + 2 := less_of_ticks (N := N) (by
+      rw [Int.add_mul]; cases up <;> simp only [step] at e <;> simp at e <;> omega)
+    have two : i < j + 2 := less_of_ticks (N := N) (by
+      rw [Int.add_mul]; cases up <;> simp only [step] at e <;> simp at e <;> omega)
+    cases up
+    · have : j < i + 1 := less_of_ticks (N := N) (by
+        rw [Int.add_mul]; simp only [step] at e; simp at e; omega)
+      simp only [step]; simp; omega
+    · have : i < j + 1 := less_of_ticks (N := N) (by
+        rw [Int.add_mul]; simp only [step] at e; simp at e; omega)
+      simp only [step]; simp; omega
+  rcases self with same | on
+  · left
+    funext q
+    by_cases qp : q = p
+    · rw [qp]; exact same
+    · exact rest q qp
+  · exact .inr ⟨on, rest⟩
+
+/-- Except for few shifts, the rounded lantern follows a loose play with no more hand moves. -/
+theorem follow {L : Lantern K M} {N A B D E : Nat} (wheels : N < 2 * A) (wheels' : A ≤ N)
+    (bars : N < 2 * B) (bars' : B ≤ N) {s y : Places K M} {f g k : Nat} {held}
+    (play : Play (L.loose N A B D E) False (ticks N s) f k held y g) :
+    (L.loose N A B D E).fits y ∧ ∃ l : List Int,
+      l.length + spoiled K D (E - (N - A)) f ≤ spoiled K D (E - (N - A)) g ∧
+      ∀ c : Int, (N : Int) - A ≤ c → c < A → c ∉ l → ∃ m now,
+        Play L.stations False s f m now (rounded N B c y) g ∧ (m < k ∨ m = k ∧ now = held) := by
+  have pos : 0 < N := by omega
+  induction play with
+  | start fit =>
+    refine ⟨fit, [], by simp, fun c c0 c1 _ => ⟨0, none, ?_, .inr ⟨rfl, rfl⟩⟩⟩
+    have close := rounded_near (x := ticks N s) pos bars c0 c1
+    have e := near_ticks wheels' bars' close
+    rw [e] at close ⊢
+    exact .start (fits_near bars' fit close)
+  | @push k held y g p up z _ _ move fit ih =>
+    obtain ⟨_, l, len, ok⟩ := ih
+    refine ⟨fit, l, len, fun c c0 c1 free => ?_⟩
+    obtain ⟨m, now, play, count⟩ := ok c c0 c1 free
+    rcases rounded_step (B := B) pos c move with e | moved
+    · rw [e]; exact ⟨m, now, play, by omega⟩
+    · have fit' := fits_near bars' fit (rounded_near (x := z) pos bars c0 c1)
+      refine ⟨m + 1, _, .push play (fun no => no.elim) moved fit', ?_⟩
+      by_cases e : m = k
+      · exact .inr ⟨by omega, rfl⟩
+      · exact .inl (by omega)
+  | @on k y g p up z _ _ move fit ih =>
+    obtain ⟨_, l, len, ok⟩ := ih
+    refine ⟨fit, l, len, fun c c0 c1 free => ?_⟩
+    obtain ⟨m, now, play, count⟩ := ok c c0 c1 free
+    rcases rounded_step (B := B) pos c move with e | moved
+    · rw [e]; exact ⟨m, now, play, count⟩
+    · have fit' := fits_near bars' fit (rounded_near (x := z) pos bars c0 c1)
+      rcases count with less | ⟨rfl, rfl⟩
+      · refine ⟨m + 1, _, .push play (fun no => no.elim) moved fit', ?_⟩
+        by_cases e : m + 1 = k
+        · exact .inr ⟨e, rfl⟩
+        · exact .inl (by omega)
+      · exact ⟨m, _, .on play (fun no => no.elim) moved fit', .inr ⟨rfl, rfl⟩⟩
+  | @fall k held y g _ hg fl ih =>
+    obtain ⟨fit, l, len, ok⟩ := ih
+    obtain ⟨l', len', ok'⟩ := few_spoiled pos wheels' fl hg
+    refine ⟨fit, l ++ l', by rw [List.length_append, spoiled]; omega, fun c c0 c1 free => ?_⟩
+    obtain ⟨m, now, play, count⟩ := ok c c0 c1 fun h => free (List.mem_append.2 (.inl h))
+    exact ⟨m, now, .fall play hg (ok' c c0 c1 fun h => free (List.mem_append.2 (.inr h))), count⟩
+
+/-! ### A marble that never waits -/
+
+section Eager
+
+variable {R : Rules K M} {x y : Places K M} {f g k : Nat} {held : Option (Part K M × Bool)}
+
+theorem Play.patient {e : Prop} (p : Play R e x f k held y g) : Play R False x f k held y g := by
+  induction p with
+  | start h => exact .start h
+  | push _ _ m h ih => exact .push ih (fun no => no.elim) m h
+  | on _ _ m h ih => exact .on ih (fun no => no.elim) m h
+  | fall _ h fl ih => exact .fall ih h fl
+
+/-- The marble falls as far as it can. -/
+theorem Play.sink {e : Prop} : ∀ (n : Nat) {g : Nat}, K - g ≤ n → Play R e x f k held y g →
+    ∃ g', g ≤ g' ∧ Play R e x f k held y g' ∧ (g' < K → ¬ R.falls y g')
+  | 0, g, h, p => ⟨g, Nat.le_refl _, p, fun no => by omega⟩
+  | n + 1, g, h, p => by
+    by_cases more : g < K ∧ R.falls y g
+    · obtain ⟨g', a, b, c⟩ := Play.sink n (by omega) (Play.fall p more.1 more.2)
+      exact ⟨g', by omega, b, c⟩
+    · exact ⟨g, Nat.le_refl _, p, fun lt fl => more ⟨lt, fl⟩⟩
+
+/-- Waiting never helps the marble. -/
+theorem Play.eager (p : Play R False x f k held y g) :
+    ∃ g', g ≤ g' ∧ Play R True x f k held y g' ∧ (g' < K → ¬ R.falls y g') := by
+  induction p with
+  | start h => exact Play.sink K (by omega) (.start h)
+  | push _ _ m h ih =>
+    obtain ⟨g', a, b, c⟩ := ih
+    obtain ⟨g'', a', b', c'⟩ := Play.sink K (by omega) (.push b (fun _ => c) m h)
+    exact ⟨g'', by omega, b', c'⟩
+  | on _ _ m h ih =>
+    obtain ⟨g', a, b, c⟩ := ih
+    obtain ⟨g'', a', b', c'⟩ := Play.sink K (by omega) (.on b (fun _ => c) m h)
+    exact ⟨g'', by omega, b', c'⟩
+  | @fall k held y g _ h fl ih =>
+    obtain ⟨g', a, b, c⟩ := ih
+    refine ⟨g', ?_, b, c⟩
+    by_cases same : g' = g
+    · rw [same] at c; exact (c h fl).elim
+    · omega
+
+theorem Play.floor {e : Prop} (p : Play R e x f k held y g) (h : f ≤ K) : g ≤ K := by
+  induction p with
+  | start _ => exact h
+  | push _ _ _ _ ih => exact ih
+  | on _ _ _ _ ih => exact ih
+  | fall _ lt _ _ => exact lt
+
+/-- Whether the marble waits or not makes no difference to getting it out. -/
+theorem out_eager (e e' : Prop) (h : Out R e x k) : Out R e' x k := by
+  obtain ⟨m, held, y, le, p⟩ := h
+  obtain ⟨g, a, b, _⟩ := p.patient.eager
+  have top := b.floor (Nat.zero_le K)
+  rw [show g = K by omega] at b
+  refine ⟨m, held, y, le, ?_⟩
+  clear a top p
+  -- an eager play is a play under either rule
+  have any : ∀ {k held y g}, Play R True x 0 k held y g → Play R e' x 0 k held y g := by
+    intro k held y g p
+    induction p with
+    | start h => exact .start h
+    | push _ r m h ih => exact .push ih (fun _ => r trivial) m h
+    | on _ r m h ih => exact .on ih (fun _ => r trivial) m h
+    | fall _ h fl ih => exact .fall ih h fl
+  exact any b
+
+end Eager

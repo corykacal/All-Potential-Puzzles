@@ -6,7 +6,9 @@ python3 exact_travel_check.py chains [trials] [seed]
     Theorem 7.6): a chain runs through cubes that touch at their last and first corner, and a cube of
     dimension n contributes a cell of dimension n-1. By Theorem 1 a component with H_1 = 0 has a
     fundamental group with finite abelianization, which is trivial, so all its homology must vanish.
-    The same test in a four-dimensional grid must fail. That is the control.
+    The same test in a four-dimensional grid must fail. That is the control. The program first compares
+    the grids without their solid cells with the published ranks of Raussen and Ziemianski, quoted as
+    Theorem 1.1 in arXiv 1512.05978.
 python3 exact_travel_check.py hunt [steps] [seed]
     Looks for a violation by local search instead of by chance, in dimension 3 and in dimension 4.
 python3 exact_travel_check.py windows [trials] [seed]
@@ -19,6 +21,7 @@ python3 exact_travel_check.py spheres
 """
 import heapq, itertools, random, sys
 from collections import Counter
+from math import comb
 
 
 def rank(rows):
@@ -153,7 +156,22 @@ def random_housing(size, rng):
     return close(c for c in grid_cubes(size) if rng.random() < dens[bin(c[1]).count("1")] * .8)
 
 
+def run_known():
+    for size in ((1, 1, 1), (2, 1, 1), (2, 2, 1), (2, 2, 2), (3, 2, 2), (3, 3, 2), (1, 1, 1, 1), (2, 2, 1, 1)):
+        n = len(size)
+        (b,) = shapes({c for c in grid_cubes(size) if c[1] != (1 << n) - 1}, size)
+        want = [0] * len(b)
+        for m in range(min(size) + 1):
+            r = 1
+            for k in size:
+                r *= comb(k, m)
+            want[m * (n - 2)] = r
+        assert b == want, (size, b, want)
+    print("grids without solid cells agree with the published ranks")
+
+
 def run_chains(trials, seed):
+    run_known()
     rng = random.Random(seed)
     # every housing between the edges and the full 2 x 1 x 1 block
     size = (2, 1, 1)

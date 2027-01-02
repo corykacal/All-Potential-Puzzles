@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 namespace ThreeRooms
 open StepGraphs
 
@@ -124,7 +125,7 @@ theorem rule_width {x y : Nat} {h : Track} (r : Rule N m S x y h) : x ≤ 4*N :=
 
 /-- Every good label of the machine comes from `label v S`. -/
 theorem label_richest {G : Type} [Grp G] {v : Nat → G} (free : Free N m S v) :
-    Richest (plate N m S) (label v S) := by
+    Machine.Richest (plate N m S) (label v S) := by
   intro H _ L g
   obtain ⟨f, mul, fv⟩ := free H (handle L) (handle_relation g)
   have f1 : f 1 = 1 := Grp.self_one (by rw [← mul, Grp.one_mul])
@@ -203,37 +204,46 @@ theorem label_richest {G : Type} [Grp G] {v : Nat → G} (free : Free N m S v) :
 
 /-! ## Every value occurs -/
 
-/-- Some play from `c` to `d` has the product `a`. -/
-def Goes {G : Type} [Grp G] (M : Machine) (l : M.Pose → M.Pose → G) (c d : M.Pose) (a : G) : Prop :=
-  ∃ α, M.Play c α d ∧ total l c α = a
+/-- The play `α` leads from `c` to `d` and has the product `a`. -/
+def Goes {G : Type} [Grp G] (M : Machine) (l : M.Pose → M.Pose → G) (α : List M.Pose) (c d : M.Pose) (a : G) : Prop :=
+  M.Play c α d ∧ total l c α = a
 
-theorem Goes.trans {G : Type} [Grp G] {M : Machine} {l : M.Pose → M.Pose → G} {c d e : M.Pose} {a b : G}
-    (h : Goes M l c d a) (k : Goes M l d e b) : Goes M l c e (a * b) := by
-  obtain ⟨α, p, rfl⟩ := h
-  obtain ⟨β, q, rfl⟩ := k
-  exact ⟨α ++ β, p.append q, total_append l p β⟩
+theorem Goes.trans {G : Type} [Grp G] {M : Machine} {l : M.Pose → M.Pose → G} {α β : List M.Pose} {c d e : M.Pose}
+    {a b : G} (h : Goes M l α c d a) (k : Goes M l β d e b) : Goes M l (α ++ β) c e (a * b) :=
+  ⟨h.1.append k.1, by rw [total_append l h.1, h.2, k.2]⟩
 
 theorem Goes.back {G : Type} [Grp G] {M : Machine} {l : M.Pose → M.Pose → G} (g : Good M.Step M.Legal l)
-    {c d : M.Pose} {a : G} (h : Goes M l c d a) : Goes M l d c a⁻¹ := by
-  obtain ⟨α, p, rfl⟩ := h
-  refine ⟨ThreeRooms.back c α, play_back M.undo p, ?_⟩
-  have e := total_deforms g (back_right p) p.first
-  rw [total_append l p] at e
+    {α : List M.Pose} {c d : M.Pose} {a : G} (h : Goes M l α c d a) : Goes M l (ThreeRooms.back c α) d c a⁻¹ := by
+  refine ⟨play_back M.undo h.1, ?_⟩
+  have e := total_deforms g (back_right h.1) h.1.first
+  rw [total_append l h.1, h.2] at e
   exact Grp.eq_inv e
 
-theorem handle_goes {G : Type} [Grp G] {v : Nat → G} (rel : ∀ j, j < m → prodTo v (S j) N = 1) {q : Nat}
-    (hq : q < N) : Goes (plate N m S) (label v S) (plate N m S).base (plate N m S).base (v q) := by
+/-- Along the lowest row of the strip from the left end to column `x`. -/
+def along : Nat → List Pose
+  | 0 => []
+  | x+1 => along x ++ [⟨x+1, 2, .hub⟩]
+
+/-- From the left end of the strip to handle `q`, once around it, and back. -/
+def around (q : Nat) : List Pose :=
+  along (4*q+1) ++ ([⟨4*q+1, 1, .hub⟩, ⟨4*q+1, 0, .hub⟩, ⟨4*q+2, 0, .hub⟩, ⟨4*q+3, 0, .hub⟩, ⟨4*q+3, 1, .hub⟩,
+    ⟨4*q+3, 2, .hub⟩] ++ back ⟨0, 2, .hub⟩ (along (4*q+3)))
+
+/-- The play around handle `q` is legal and its product is the value of room `q`. -/
+theorem around_goes {G : Type} [Grp G] {v : Nat → G} (rel : ∀ j, j < m → prodTo v (S j) N = 1) {q : Nat}
+    (hq : q < N) : Goes (plate N m S) (label v S) (around q) (plate N m S).base (plate N m S).base (v q) := by
   have g := label_good rel
   have one : ∀ {x y x' y'}, Hall N x y → Hall N x' y' → Beside x y x' y' →
-      Goes (plate N m S) (label v S) (⟨x, y, .hub⟩ : Pose) (⟨x', y', .hub⟩ : Pose) (cut v x y x' y') := by
+      Goes (plate N m S) (label v S) [(⟨x', y', .hub⟩ : Pose)] (⟨x, y, .hub⟩ : Pose) (⟨x', y', .hub⟩ : Pose)
+        (cut v x y x' y') := by
     intro x y x' y' p q b
-    refine ⟨[(⟨x', y', .hub⟩ : Pose)], .move p (.inl ⟨rfl, b⟩) (.stop q), ?_⟩
+    refine ⟨.move p (.inl ⟨rfl, b⟩) (.stop q), ?_⟩
     show cut v x y x' y' * 1 = _
     rw [Grp.mul_one]
-  have along : ∀ x, x ≤ 4*N → Goes (plate N m S) (label v S) (plate N m S).base (⟨x, 2, .hub⟩ : Pose) 1 := by
+  have row : ∀ x, x ≤ 4*N → Goes (plate N m S) (label v S) (along x) (plate N m S).base (⟨x, 2, .hub⟩ : Pose) 1 := by
     intro x
     induction x with
-    | zero => intro _; exact ⟨[], .stop (plate N m S).start, rfl⟩
+    | zero => intro _; exact ⟨.stop (plate N m S).start, rfl⟩
     | succ x ih =>
       intro h
       have a := (ih (by omega)).trans (one (x := x) (y := 2) (x' := x+1) (y' := 2) (.inl (by omega)) (.inl (by omega)) (bR _ _))
@@ -248,9 +258,10 @@ theorem handle_goes {G : Type} [Grp G] {v : Nat → G} (rel : ∀ j, j < m → p
   rw [cut_right _ (by omega)] at h3
   rw [cut_bottom _ (by omega), show (4*q+2)/4 = q by omega] at h4
   rw [cut_up] at h5 h6
-  have a := ((along (4*q+1) (by omega)).trans (h1.trans (h2.trans (h3.trans (h4.trans (h5.trans h6)))))).trans
-    ((along (4*q+3) (by omega)).back g)
-  simpa only [Grp.one_mul, Grp.mul_one, Grp.inv_one] using a
+  have a := (row (4*q+1) (by omega)).trans ((h1.trans (h2.trans (h3.trans (h4.trans (h5.trans h6))))).trans
+    ((row (4*q+3) (by omega)).back g))
+  refine ⟨a.1, a.2.trans ?_⟩
+  simp only [Grp.one_mul, Grp.mul_one, Grp.inv_one]
 
 end Assemble
 
@@ -264,7 +275,7 @@ def Machine.value {G : Type} [Grp G] {M : Machine} {l : M.Pose → M.Pose → G}
 theorem Machine.value_mul {G : Type} [Grp G] {M : Machine} {l : M.Pose → M.Pose → G}
     (g : Good M.Step M.Legal l) (a b : M.Loops) : value g (a * b) = value g a * value g b := by
   induction a using induct with | h α ha =>
-  induction b using induct with | h β hb =>
+  induction b using induct with | h β _ =>
   exact total_append l ha β
 
 /-- If the values of the rooms satisfy the relations of the pages, nothing more, and generate `G`,
@@ -282,9 +293,9 @@ theorem closed_plays {G : Type} [Grp G] {N m : Nat} {S : Nat → Nat → Bool} {
     intro e
     exact Machine.cls_eq (Machine.deforms_of_total (label_richest free) ha hb e)
   · intro c
-    have : Goes (plate N m S) (label v S) (plate N m S).base (plate N m S).base c :=
-      gen _ ⟨[], .stop (plate N m S).start, rfl⟩ (fun _ _ h k => h.trans k) (fun _ h => h.back (label_good rel))
-        (fun p hp => handle_goes rel hp) c
+    have : ∃ α, Goes (plate N m S) (label v S) α (plate N m S).base (plate N m S).base c :=
+      gen _ ⟨[], .stop (plate N m S).start, rfl⟩ (fun _ _ ⟨_, h⟩ ⟨_, k⟩ => ⟨_, h.trans k⟩)
+        (fun _ ⟨_, h⟩ => ⟨_, h.back (label_good rel)⟩) (fun p hp => ⟨_, around_goes rel hp⟩) c
     obtain ⟨α, p, e⟩ := this
     exact ⟨Machine.cls α p, e⟩
 

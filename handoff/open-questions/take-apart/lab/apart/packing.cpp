@@ -1,0 +1,15 @@
+// all tilings of WxDxH by blocks with x<=w,y<=d ; window [a,a+w)x[b,b+d) in top. which cannot be emptied?
+#include <bits/stdc++.h>
+using namespace std; typedef array<int,6> B; // x0,y0,z0,sx,sy,sz
+int W,D,H,a,b,w,d; long long total=0,bad=0,hard=0,undec=0; size_t LIM=2000000; int showmax=3; int minbad=99;
+bool okpos(const B&p){ if(p[0]<0||p[1]<0||p[2]<0||p[0]+p[3]>W||p[1]+p[4]>D)return false; if(p[2]+p[5]>H){ if(p[0]<a||p[1]<b||p[0]+p[3]>a+w||p[1]+p[4]>b+d)return false;} return true;}
+bool hit(const B&p,const B&q){for(int i=0;i<3;i++) if(p[i]+p[3+i]<=q[i]||q[i]+q[3+i]<=p[i])return false; return true;}
+int dirs[6][3]={{0,0,1},{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,-1}};
+// try remove one block moving alone
+bool alone(vector<B>&s){ for(size_t i=0;i<s.size();i++){ set<B> seen; vector<B> st={s[i]}; seen.insert(s[i]); while(!st.empty()){B p=st.back();st.pop_back(); if(p[2]>=H){s.erase(s.begin()+i);return true;} for(auto&v:dirs){B q=p;for(int k=0;k<3;k++)q[k]+=v[k]; if(q[2]<H && !okpos(q))continue; if(q[2]>=H && !okpos(q))continue; bool c=false;for(size_t j=0;j<s.size();j++)if(j!=i&&hit(q,s[j])){c=true;break;} if(c||!seen.insert(q).second)continue; st.push_back(q);} } } return false;}
+// BFS joint: 1 removed,0 locked,-1 limit
+int joint(vector<B>&s){ set<vector<B>> seen; deque<vector<B>> Q; Q.push_back(s);seen.insert(s); while(!Q.empty()){auto t=Q.front();Q.pop_front(); vector<B> u=t; if(alone(u)){s=u;return 1;} for(size_t i=0;i<t.size();i++)for(auto&v:dirs){auto r=t;for(int k=0;k<3;k++)r[i][k]+=v[k]; if(!okpos(r[i]))continue; bool c=false;for(size_t j=0;j<t.size();j++)if(j!=i&&hit(r[i],t[j])){c=true;break;} if(c)continue; sort(r.begin(),r.end()); if(seen.insert(r).second)Q.push_back(r);} if(seen.size()>LIM)return -1;} return 0;}
+vector<B> cur; vector<char> occ; 
+void test(){ total++; auto s=cur; bool h=false; while(!s.empty()){ if(alone(s))continue; h=true; sort(s.begin(),s.end()); int r=joint(s); if(r==1)continue; if(r<0){undec++;return;} bad++; if((int)s.size()<minbad){minbad=s.size(); printf("locked core %zu blocks (of %zu):",s.size(),cur.size()); for(auto&p:s)printf(" [%d%d%d+%d%d%d]",p[0],p[1],p[2],p[3],p[4],p[5]); puts(""); fflush(stdout);} if(h)hard++; return;} if(h)hard++; }
+void rec(int c){ while(c<W*D*H&&occ[c])c++; if(c==W*D*H){test();return;} int z=c/(W*D),y=(c/W)%D,x=c%W; for(int sx=1;sx<=w&&x+sx<=W;sx++)for(int sy=1;sy<=d&&y+sy<=D;sy++)for(int sz=1;z+sz<=H;sz++){ bool ok=true; for(int k=0;k<sz&&ok;k++)for(int j=0;j<sy&&ok;j++)for(int i=0;i<sx;i++)if(occ[(z+k)*W*D+(y+j)*W+x+i]){ok=false;break;} if(!ok)break; for(int k=0;k<sz;k++)for(int j=0;j<sy;j++)for(int i=0;i<sx;i++)occ[(z+k)*W*D+(y+j)*W+x+i]=1; cur.push_back({x,y,z,sx,sy,sz}); rec(c+1); cur.pop_back(); for(int k=0;k<sz;k++)for(int j=0;j<sy;j++)for(int i=0;i<sx;i++)occ[(z+k)*W*D+(y+j)*W+x+i]=0; } }
+int main(int c,char**v){W=atoi(v[1]);D=atoi(v[2]);H=atoi(v[3]);a=atoi(v[4]);b=atoi(v[5]);w=atoi(v[6]);d=atoi(v[7]); occ.assign(W*D*H,0); rec(0); printf("box %dx%dx%d window [%d+%d]x[%d+%d]: tilings %lld not packable %lld need more than lone moves %lld undecided %lld\n",W,D,H,a,w,b,d,total,bad,hard,undec);}

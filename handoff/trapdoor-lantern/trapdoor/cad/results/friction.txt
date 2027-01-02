@@ -1,0 +1,7 @@
+h0 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+h1 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+v0 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+v1 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+h0 leaves home, marble standing on both v plates | sits from 0.3 mm | can jam: {0.3: 'never', 0.4: 'never', 0.5: 'never'}
+h0 leaves home, only v0 away | sits from 0.3 mm | can jam: {0.3: 'never', 0.4: 'never', 0.5: 'never'}
+v0 moves, only h0 away | sits from 0.3 mm | can jam: {0.3: 'never', 0.4: 'never', 0.5: 'never'}
