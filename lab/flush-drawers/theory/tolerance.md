@@ -26,6 +26,8 @@ Too little air and a bar binds. Too much and the bars can shift and turn togethe
 
 *Now* is what the parts files use. *Better* is 0.5 mm of air on each side of the bars, in Flush together with lane 7, pin 5.6 and home radius 4.8. *Error* is how far a printed side may be off. Heights may be off by 0.05 mm. *Safe clearance* is the air on each side of a bar for which neither end is reached. *Hold* is explained under [Friction](#friction). Flush needs an odd number of stops, because home is the middle one.
 
+Flush 3x3 is a size for the bound only. With three bars each way four of the eight hooks of the lid stand at a middle channel, where there is no wall. They have to move before such a puzzle can be built.
+
 - **The jam end is the tighter one in every row.** With 0.35 mm of air and sides 0.2 mm off, a bar can be 0.1 mm too thick for its channel.
 - **Do not raise `clear` alone in Flush.** Lane, pin and home radius follow it. At 0.5 mm and an error of 0.2 mm the guarantee is then gone (-0.02 mm for 2x2). The weakest spot is the wall beside the round home place. A smaller home place and a thicker pin repair it.
 - More bars or more stops are a little safer, because longer bars are guided better.
