@@ -116,9 +116,9 @@
 
 ### no_skips
 - status: lean
-- where: proofs/NoSkips.lean `push_joined`
-- says: Take a finite puzzle whose moves can be undone and give every position its own plate. One plate is up in a position, and the two plates of its ends are up in the middle of a move. In a box of plates and rods with these legal settings a push of any number of parts in one direction changes the shown position by at most one move.
-- limits: Work in progress. The box itself, the match of plays and routes of every length, and motions in which every part goes its own way are not written yet.
+- where: proofs/NoSkips.lean `push_joined` `machine`
+- says: Take a finite puzzle whose moves can be undone and give every position its own plate. One plate is up in a position, and the two plates of its ends are up in the middle of a move. Plays of the plates with exactly k changes of the shown position match routes of exactly k moves. In a box of plates and rods with these legal settings a push of any number of parts in one direction changes the shown position by at most one move.
+- limits: Unfinished. The last theorem that puts both statements into one box is missing, and so are motions in which every part goes its own way.
 - for: M
 - needs: plates_on_rods compact_lean
 
