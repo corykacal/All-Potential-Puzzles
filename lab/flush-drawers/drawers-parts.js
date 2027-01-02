@@ -1,4 +1,4 @@
-// STILL MISSING: a test file, strength numbers, lighter tray. Dimensions are not checked against each other yet.
+// STILL MISSING: gem, tolerance and strength checks, and a run of the shared checker in lab/engine.
 //
 // The printable solids of Drawers, in millimetres.
 //
@@ -133,7 +133,12 @@
       slab(zB, zB + .6, lips), slab(zB + .6, zB + 1.4, lips), slab(zB + 1.4, q.top, lips)], (x, y, z) => {
       const up = z - zB, side = Math.sign(x);
       if (up < -1e-6) return [x, y, z];
-      if (Math.abs(side * x - face(y)) < .003) return [side * Math.min(side * x, g + 1.4 - up + .01 * (side * x - g)), y, z]; // the last term keeps points apart
+      if (Math.abs(side * x - face(y)) < .003) {
+        const to = Math.min(side * x, g + 1.4 - up + .01 * (side * x - g)); // the last term keeps points apart
+        // The corners of the notch slide along its flanks, so that its roof leans too and stays wide enough for the bump.
+        const along = side * x > g + 1.3 ? Math.min(side * x - to, .99 * 1.35) * Math.sign(y - q.click + .4) : 0;
+        return [side * to, y + along, z];
+      }
       const rail = gapsX.find(c => Math.abs(x - c) < 1.51);
       if (rail !== undefined && y < q.railEnd + .01 && up > 1.4) return [x + Math.sign(x - rail) * (up - 1.4), y, z];
       return [x, y, z];
