@@ -1,0 +1,10 @@
+9 : 75,75,285,270,315  can move 5 dragons, 23 placings, 4 good; take 1 by 15
+8 : 75,90,285,270,315  can move 5 dragons, 31 placings, 3 good; take 4 by 15
+7 : 75,90,285,270,330  can move 5 dragons, 35 placings, 2 good; take 2 by -105
+6 : 75,90,180,270,330  can move 5 dragons, 38 placings, 2 good; take 3 by -105
+5 : 75,90,180,165,330  can move 5 dragons, 36 placings, 3 good; take 4 by -105
+4 : 75,90,180,165,225  can move 5 dragons, 30 placings, 1 good; take 0 by -105
+3 : 330,90,180,165,225  can move 5 dragons, 23 placings, 3 good; take 4 by 15
+2 : 330,90,180,165,240  can move 5 dragons, 17 placings, 3 good; take 3 by 15
+1 : 330,90,180,180,240  can move 4 dragons, 12 placings, 2 good; take 1 by -30
+0 : 330,60,180,180,240  can move 4 dragons, 8 placings, 0 good; take 0 by 0

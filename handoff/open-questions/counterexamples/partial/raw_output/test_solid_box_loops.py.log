@@ -1,0 +1,15 @@
+continuous positions agree with whole corners: 2 plates 0 rods 2016 points
+continuous positions agree with whole corners: 1 plates 1 rods 2064 points
+continuous positions agree with whole corners: 1 plates 1 rods 2064 points
+continuous positions agree with whole corners: 2 plates 1 rods 3144 points
+continuous positions agree with whole corners: 2 plates 2 rods 4528 points
+continuous positions agree with whole corners: 3 plates 2 rods 5688 points
+the same for 12 random pairs of cube solids in random hollows: 65386 points
+boxes whose space has exactly the loops of their rules: 486
+two orders are one play: fewest plates and rods (2, 0) rules () shown (0, 1) | box sizes [(2, 0), (2, 1), (2, 2), (3, 0), (3, 1), (3, 2)]
+idle loop: fewest plates and rods (3, 2) rules (((0, 0), (1, 0), (2, 0)), ((0, 1), (1, 1), (2, 1))) shown () | box sizes [(3, 2)]
+idle loop, one plate shown: fewest plates and rods (3, 2) rules (((0, 0), (1, 0), (2, 0)), ((0, 1), (1, 1), (2, 1))) shown (0,) | box sizes [(3, 2)]
+sentence true although a square is legal: fewest plates and rods (3, 2) rules (((0, 0), (1, 0), (2, 0)), ((0, 1), (1, 1), (2, 1))) shown (0, 1) | box sizes [(3, 2)]
+one plate, one rod. loops with squares of one part: [(0, 0)] without: [(1, 0)]
+two plates, no rod, pushes of groups. with triangles: [(0, 0)] without: [(1, 0)]
+steps of one part with all squares have the loops of the whole space in the samples

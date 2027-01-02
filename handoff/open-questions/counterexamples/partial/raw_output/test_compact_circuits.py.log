@@ -1,0 +1,16 @@
+1. clause (p or p or not p or not p): before splitting one edge, after splitting the two points [(0, 1), (1, 0)]
+   all clauses of length 4 and 5 on one and two variables and of length 4 on three, every closed legal face:
+   no opposite pair, repeats allowed: 650 keep the shape, 0 fail
+   with an opposite pair: 992 keep the shape, 982 fail
+2. every face legal (circuit of constant size), m = n + 1. Hidden bits split alone, shared, and m(n+1):
+   n= 1:     12    12     4   ratio   3.0  3.0
+   n= 2:     39    35     9   ratio   4.3  3.9
+   n= 4:    167   119    25   ratio   6.7  4.8
+   n= 8:    879   431    81   ratio  10.9  5.3
+   n=16:   5471  1631   289   ratio  18.9  5.6
+   n=32:  38079  6335  1089   ratio  35.0  5.8
+3. one switch, two copies, split 3-CNF: 18 preimages, at most 3435 faces, points or empty as they should be
+4. copies with switches, all legal sets for n = 1, 2 and 24 for n = 3: 280 preimages collapse to a point
+   control with m = dim: all 10 legal sets of positive dimension for n = 1, 2 leave a preimage that does not
+5. face tests from 500 random circuits, by dimension {0: 143, 1: 116, 2: 129, 3: 112}, all faces right; gates at most 4.5 (2^k (|C|+1) + n(k+1))
+ALL CHECKS PASSED

@@ -1,0 +1,25 @@
+L 5 5 shapes 5*1 1*2 2*2 1*2 comps 12 pred 1
+L 5 5 shapes 5*1 2*2 1*2 1*2 comps 12 pred 1
+m=2 checked 5734 wrong 266
+m=3 checked 62286 wrong 0
+m=3 checked 8540 wrong 0
+L 5 5 shapes 5*1 1*2 2*2 1*2 comps 12 pred 1
+L 5 5 shapes 5*1 2*2 1*2 1*2 comps 12 pred 1
+m=2 checked 8434 wrong 473
+L 5 5 shapes 5*1 1*2 2*2 1*2 comps 12 pred 1
+L 5 5 shapes 5*1 2*2 1*2 1*2 comps 12 pred 1
+m=2 checked 12570 wrong 317
+L 2 2 6 shapes 2*0 1*0 3*7 2*7 comps 2 pred 1
+L 2 2 6 shapes 2*0 1*0 4*7 1*7 comps 2 pred 1
+m=3 checked 95478 wrong 38
+m=3 checked 12084 wrong 0
+L 5 5 shapes 5*1 1*2 2*2 1*2 comps 12 pred 1
+L 5 5 shapes 5*1 2*2 1*2 1*2 comps 12 pred 1
+m=2 checked 18450 wrong 573
+L 7 8 shapes 4*1 2*1 8*2 comps 15 pred 1
+L 7 8 shapes 5*1 1*1 8*2 comps 6 pred 1
+L 7 8 shapes 7*1 1*2 6*2 comps 7 pred 1
+L 7 8 shapes 7*1 6*2 1*2 comps 7 pred 1
+m=2 checked 26750 wrong 357
+
+[exited with code 0]

@@ -1,0 +1,4 @@
+pass       69.8 s  lab/trapdoor-lantern/trapdoor/cad/verify.js
+pass      174.4 s  lab/snake-cube/site/test_pockets_site.js
+
+2 passed, 0 failed, 0 not run.

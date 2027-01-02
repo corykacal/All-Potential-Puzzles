@@ -1,0 +1,65 @@
+best 7 t=0.0 start 1110 end 0231 masks 01:9bee 02:f77f 03:fddb 12:fb2b 13:577b 23:bb76
+best 8 t=0.0 start 1110 end 3330 masks 01:9bae 02:f77f 03:fddb 12:fb2b 13:577b 23:bb76
+best 10 t=0.0 start 1110 end 0230 masks 01:3daf 02:cfba 03:ed5d 12:ff2a 13:35fb 23:3b36
+best 12 t=0.0 start 1110 end 0230 masks 01:bdaf 02:cfba 03:ad5d 12:bf2a 13:35fb 23:1b36
+best 13 t=0.0 start 1110 end 0222 masks 01:fdbd 02:32a6 03:d675 12:b767 13:4d77 23:ef7f
+best 14 t=0.0 start 1110 end 3222 masks 01:ccf3 02:7a6b 03:71f0 12:6561 13:f479 23:8712
+best 15 t=0.0 start 1110 end 3212 masks 01:c8fb 02:7a6f 03:71f4 12:6761 13:f478 23:8752
+best 16 t=0.0 start 1110 end 3202 masks 01:c8f2 02:7afd 03:71f0 12:e7e0 13:f476 23:1f54
+best 17 t=0.0 start 1110 end 3223 masks 01:c9f4 02:6bee 03:f5f9 12:64f4 13:7c57 23:1fb0
+best 18 t=0.0 start 1110 end 3213 masks 01:c9f4 02:63ee 03:f1f9 12:66fc 13:7c57 23:fb0
+best 19 t=0.0 start 1110 end 3001 masks 01:f47c 02:faf0 03:f67f 12:aafd 13:2ed7 23:3f73
+best 20 t=0.0 start 1110 end 2302 masks 01:7fe0 02:71bc 03:df19 12:d72f 13:cdff 23:c39f
+best 21 t=0.0 start 1110 end 2301 masks 01:7fe0 02:71fd 03:df11 12:932f 13:edff 23:c79f
+best 22 t=0.0 start 1110 end 2030 masks 01:e9fd 02:eea7 03:3576 12:bbfb 13:7671 23:b2b8
+best 25 t=0.0 start 1110 end 3223 masks 01:fcf7 02:ffa2 03:bd77 12:bef5 13:fa35 23:fd30
+best 27 t=0.0 start 1110 end 3313 masks 01:fcf7 02:ffa2 03:bd77 12:aef5 13:fa35 23:fdba
+best 28 t=0.0 start 1110 end 3103 masks 01:fcf7 02:ffa2 03:bd77 12:aef5 13:fab4 23:fdba
+best 29 t=0.0 start 1110 end 3102 masks 01:f1be 02:fefb 03:f2fd 12:eabc 13:b5f3 23:76f5
+best 31 t=0.0 start 1110 end 3102 masks 01:f1be 02:f6fb 03:f2fd 12:eabc 13:b5f3 23:76f6
+best 32 t=0.0 start 1110 end 2001 masks 01:f1be 02:f7eb 03:3bf9 12:efbd 13:b537 23:323b
+best 34 t=0.0 start 1110 end 2212 masks 01:fdbf 02:f6ef 03:7c75 12:fbad 13:b5fe 23:7678
+best 35 t=0.0 start 1110 end 2202 masks 01:f5bf 02:f5ef 03:7c75 12:fbad 13:35fe 23:7675
+best 36 t=0.0 start 1110 end 3112 masks 01:6abe 02:b7fd 03:7dff 12:f9bc 13:dbd7 23:df5d
+best 37 t=0.0 start 1110 end 2103 masks 01:cbbf 02:1f7d 03:2f7d 12:7dbd 13:d9bf 23:bf7d
+best 40 t=0.0 start 1110 end 2003 masks 01:a9bf 02:5f7d 03:5c7d 12:f9bd 13:db9f 23:9fbd
+best 41 t=0.0 start 1110 end 3102 masks 01:b9bf 02:5f7d 03:5e7d 12:ffbd 13:dbdf 23:bfbd
+best 42 t=0.0 start 1110 end 3103 masks 01:b9bf 02:577d 03:de7d 12:ffbd 13:d9df 23:bfbd
+best 43 t=0.0 start 1110 end 3113 masks 01:b9bf 02:777d 03:de7d 12:ffbd 13:d99f 23:bfbd
+best 44 t=0.0 start 1110 end 3222 masks 01:79bf 02:777d 03:ff5f 12:ffbd 13:ddbf 23:bfbd
+best 48 t=0.0 start 1110 end 3222 masks 01:79bf 02:77fd 03:cf5d 12:7fbd 13:dd9f 23:9fbd
+best 50 t=0.0 start 1110 end 3202 masks 01:79be 02:dfbb 03:efdb 12:fffb 13:bebb 23:fefd
+best 52 t=0.0 start 1110 end 3202 masks 01:79be 02:dfab 03:ef9b 12:fffb 13:bebb 23:befd
+best 53 t=0.0 start 1110 end 3001 masks 01:5dbf 02:fabb 03:fdbd 12:bfeb 13:9d5f 23:f5d6
+best 54 t=0.0 start 1110 end 3002 masks 01:dbaf 02:f9ba 03:fbd5 12:bff9 13:ddfe 23:fdfd
+best 56 t=0.0 start 1110 end 3002 masks 01:dbaf 02:f9ba 03:fbd5 12:bff9 13:d5fe 23:fffd
+best 58 t=0.0 start 1110 end 3002 masks 01:dbae 02:fdbb 03:fb9d 12:befd 13:d5fe 23:dffd
+best 59 t=0.0 start 1110 end 1012 masks 01:e9bf 02:fdbd 03:dfdd 12:dd7e 13:9f7f 23:9f5d
+best 60 t=0.0 start 1110 end 2003 masks 01:e9bf 02:fdbd 03:dffd 12:dd7f 13:9f7f 23:9f5d
+best 61 t=0.0 start 1110 end 2002 masks 01:e9bf 02:fdbd 03:dfbd 12:d57f 13:9f7f 23:9f5d
+best 62 t=0.0 start 1110 end 2012 masks 01:edbf 02:fabd 03:d5fd 12:bd7f 13:d9d7 23:fd5d
+best 63 t=0.1 start 1110 end 1012 masks 01:6dbe 02:7dbd 03:ffdb 12:f5fe 13:babf 23:dfdf
+best 64 t=0.1 start 1110 end 1112 masks 01:e9bf 02:febd 03:d75d 12:bd7c 13:d9d7 23:df5f
+best 66 t=0.1 start 1110 end 1112 masks 01:f9af 02:d77d 03:bd5f 12:ddbf 13:dbff 23:af5d
+restart end cur 63 best 66
+best 68 t=0.3 start 0000 end 0022 masks 01:dbef 02:dbaf 03:fd97 12:bfbd 13:be9f 23:bfdf
+restart end cur 62 best 68
+restart end cur 68 best 68
+restart end cur 57 best 68
+restart end cur 64 best 68
+restart end cur 60 best 68
+restart end cur 64 best 68
+restart end cur 62 best 68
+restart end cur 60 best 68
+restart end cur 60 best 68
+restart end cur 66 best 68
+restart end cur 64 best 68
+restart end cur 66 best 68
+restart end cur 64 best 68
+restart end cur 63 best 68
+restart end cur 65 best 68
+restart end cur 64 best 68
+restart end cur 66 best 68
+restart end cur 65 best 68
+restart end cur 67 best 68
+restart end cur 68 best 68

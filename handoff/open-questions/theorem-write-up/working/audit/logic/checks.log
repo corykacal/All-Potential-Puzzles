@@ -1,0 +1,182 @@
+'UniversalPuzzle.small_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.one_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.machine_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircuitBox.universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircuitBox.circuit_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircuitBox.one_small_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircuitBox.undoable_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircuitBox.stickers_simple' depends on axioms: [propext, Quot.sound]
+'CircuitBox.sticker_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CircuitBox.cube_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlimBox.slim_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlimBox.slim_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlimBox.one_slim_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlimBox.switches_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlimBox.order_of_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.least_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.pair_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.switches_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.switches_for_collection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.sets_need_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.piece_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.some_set_needs_many_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.some_set_needs_heavy_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.every_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.third_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.puzzles_need_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.some_puzzle_needs_many_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SwitchCount.puzzles_need_pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FreeLabels.merge' depends on axioms: [propext, Quot.sound]
+'FreeLabels.one_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FreeLabels.labels_need_switches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FreeLabels.free_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopy.two_copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopy.written_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.compact_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.circuit_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.every_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]
+@machine_plays : ∀ {P S V : Type} {g : Nat} {C : Gates (Input V S) g} {out : Input V S ⊕ Fin g} {σ : S → Bool}
+  {pos : (V → Bool) → P} [inst : Listed V] {Z : Puzzle P},
+  Z.Undoable →
+    (∀ (p : P), ∃ (x : V → Bool), pos x = p) →
+      Right C out σ pos Z →
+        Plays (Fits C out σ) (fun (s : Piece V g → Bool) => pos (shown s)) Z (4 * size V + 6 * g + 6)
+@small_machine : ∀ {P V : Type} {g : Nat} [inst : Listed V] {Z : Puzzle P},
+  Z.Undoable →
+    ∀ {pos : (V → Bool) → P},
+      (∀ (p : P), ∃ (x : V → Bool), pos x = p) →
+        ∀ (C : Gates (Input V Empty) g) (out : Input V Empty ⊕ Fin g),
+          Right C out (fun (e : Empty) => e.elim) pos Z →
+            ∃ (F : List (Rule (Piece V g))),
+              Short F ∧
+                F.length = 10 * size V + 7 * g + 3 ∧
+                  size (Piece V g) = 4 * size V + 3 * g + 4 ∧
+                    Plays (Meets F) (fun (s : Piece V g → Bool) => pos (shown s)) Z (4 * size V + 6 * g + 6)
+one_box : ∀ (P : Type) [inst : Listed P],
+  P →
+    ∃ (K : Type),
+      ∃ (x : Listed K),
+        ∃ (F : List (Rule (P × P ⊕ K))),
+          ∃ (read : (K → Bool) → P),
+            Short F ∧
+              F.length = 28 * (size P * size P) + 66 * size P + 3 ∧
+                size K = 12 * (size P * size P) + 28 * size P + 4 ∧
+                  ∀ (Z : Puzzle P),
+                    Z.Undoable →
+                      ∃ (σ : P × P → Bool), Plays (Setting F σ) read Z (24 * (size P * size P) + 52 * size P + 6)
+@CircuitBox.box_plays : ∀ {V P : Type} {g : Nat} {S : Type} [inst : UniversalPuzzle.Listed V] {G : Nat}
+  {U : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) G} {w : UniversalPuzzle.Input V S ⊕ Fin G} {σ : S → Bool}
+  {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V Empty) g} {out : UniversalPuzzle.Input V Empty ⊕ Fin g},
+  (∀ (z : UniversalPuzzle.Input V S → Bool),
+      (∀ (s : S), z (Sum.inr s) = σ s) →
+        UniversalPuzzle.join z (U.value z) w =
+          UniversalPuzzle.join (fun (j : UniversalPuzzle.Input V Empty) => z (CircuitBox.bits j))
+            (C.value fun (j : UniversalPuzzle.Input V Empty) => z (CircuitBox.bits j)) out) →
+    ∀ {Z : UniversalPuzzle.Puzzle P} {pos : (V → Bool) → P},
+      UniversalPuzzle.Right C out (fun (e : Empty) => e.elim) pos Z →
+        ((Z.Undoable ∧ ∀ (p : P), ∃ (x : V → Bool), pos x = p) ↔
+          UniversalPuzzle.Plays (UniversalPuzzle.Setting (UniversalPuzzle.rules U w) σ)
+            (fun (s : UniversalPuzzle.Piece V G → Bool) => pos (UniversalPuzzle.shown s)) Z
+            (4 * UniversalPuzzle.size V + 6 * G + 6))
+@CircuitBox.stickers_simple : ∀ {n : Nat},
+  Fin n →
+    ∀ (T : List (Fin n → Fin n)),
+      (∀ (t : Fin n → Fin n), t ∈ T → ∃ (u : Fin n → Fin n), u ∈ T ∧ ∀ (v : Fin n), t (u v) = v) →
+        CircuitBox.Simple n (T.length * (7 * n + 3) + 3) (CircuitBox.stickers T) id
+@FreeLabels.merge : ∀ {I P X : Type} {L : (I → Bool) → Prop} {read : (I → Bool) → X} {W : UniversalPuzzle.Puzzle X}
+  {d : Nat},
+  UniversalPuzzle.Plays L read W d →
+    ∀ {Z : UniversalPuzzle.Puzzle P} (ρ : X → P) (lift : P → X),
+      (∀ (p : P), ρ (lift p) = p) →
+        (∀ (u v : X), W.move u v → ρ u = ρ v ∨ Z.move (ρ u) (ρ v)) →
+          (∀ (p q : P), Z.move p q → W.move (lift p) (lift q)) →
+            ∀ (D : Nat),
+              (∀ (u : X), ∃ (j : Nat), j ≤ D ∧ FreeLabels.Quiet W ρ u j (lift (ρ u))) →
+                UniversalPuzzle.Plays L (fun (s : I → Bool) => ρ (read s)) Z ((2 * D + 2) * (4 * d))
+SwitchCount.sets_need_rules : ∀ (n K m : Nat),
+  0 < n + K →
+    (∀ (R : (Fin n → Bool) → Prop),
+        ∃ (F : List (UniversalPuzzle.Rule (Fin n ⊕ Fin K))),
+          UniversalPuzzle.Short F ∧ F.length ≤ m ∧ ∀ (x : Fin n → Bool), SwitchCount.Allows F x ↔ R x) →
+      2 ^ 2 ^ n ≤ (2 * (n + K) + 1) ^ (3 * m)
+structure CircuitBox.Simple : {P : Type} → (n : Nat) → Nat → UniversalPuzzle.Puzzle P → ((Fin n → Bool) → P) → Prop
+number of parameters: 5
+constructor:
+CircuitBox.Simple.mk : ∀ {P : Type} {n g : Nat} {Z : UniversalPuzzle.Puzzle P} {pos : (Fin n → Bool) → P},
+  Z.Undoable →
+    (∀ (p : P), ∃ (x : Fin n → Bool), pos x = p) →
+      (∃ (g' : Nat),
+          g' ≤ g ∧
+            ∃ (C : UniversalPuzzle.Gates (UniversalPuzzle.Input (Fin n) Empty) g'),
+              ∃ (out : UniversalPuzzle.Input (Fin n) Empty ⊕ Fin g'),
+                UniversalPuzzle.Right C out (fun (e : Empty) => e.elim) pos Z) →
+        CircuitBox.Simple n g Z pos
+fields:
+undo : Z.Undoable
+onto : ∀ (p : P), ∃ (x : Fin n → Bool), pos x = p
+test : ∃ (g' : Nat),
+  g' ≤ g ∧
+    ∃ (C : UniversalPuzzle.Gates (UniversalPuzzle.Input (Fin n) Empty) g'),
+      ∃ (out : UniversalPuzzle.Input (Fin n) Empty ⊕ Fin g'),
+        UniversalPuzzle.Right C out (fun (e : Empty) => e.elim) pos Z
+def UniversalPuzzle.Right : {P S V : Type} →
+  {g : Nat} →
+    UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g →
+      UniversalPuzzle.Input V S ⊕ Fin g → (S → Bool) → ((V → Bool) → P) → UniversalPuzzle.Puzzle P → Prop :=
+fun {P S V : Type} {g : Nat} (C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g)
+    (out : UniversalPuzzle.Input V S ⊕ Fin g) (σ : S → Bool) (pos : (V → Bool) → P) (Z : UniversalPuzzle.Puzzle P) =>
+  ∀ (x y : V → Bool), x ≠ y → (UniversalPuzzle.Says C out σ x y ↔ pos x = pos y ∨ Z.move (pos x) (pos y))
+(462756954, 260967)
+@TwoCopy.two_copies : ∀ {V D : Type} [inst : TwoCopy.Listed D] {R : (V → Bool) → Prop}
+  {Good : (V → Bool) → (D → Bool) → Prop},
+  (∀ (x : V → Bool) (d : D → Bool), Good x d → R x) →
+    (∀ (x : V → Bool), R x → ∃ (d : D → Bool), Good x d) →
+      (∀ (x y : V → Bool), R x → R y → TwoCopy.OneMove x y → ∃ (d : D → Bool), Good x d ∧ Good y d) →
+        TwoCopy.SamePuzzle R (TwoCopy.Machine Good)
+@TwoCopy.written_rules : ∀ {V D : Type} [inst : TwoCopy.Listed D] {R : (V → Bool) → Prop}
+  (F : List (TwoCopy.Rule (V ⊕ D))) {w : Nat},
+  1 ≤ w →
+    (∀ (c : TwoCopy.Rule (V ⊕ D)), c ∈ F → List.length c ≤ w) →
+      (∀ (x : V → Bool) (d : D → Bool), TwoCopy.Written F x d → R x) →
+        (∀ (x : V → Bool), R x → ∃ (d : D → Bool), TwoCopy.Written F x d) →
+          (∀ (x y : V → Bool),
+              R x → R y → TwoCopy.OneMove x y → ∃ (d : D → Bool), TwoCopy.Written F x d ∧ TwoCopy.Written F y d) →
+            TwoCopy.SamePuzzle R (TwoCopy.Written (TwoCopy.rules F)) ∧
+              (TwoCopy.rules F).length = 2 * F.length + 1 ∧
+                (∀ (c : TwoCopy.Rule (V ⊕ TwoCopy.Hid D)), c ∈ TwoCopy.rules F → List.length c ≤ w + 1) ∧
+                  TwoCopy.Listed.all.length = 2 * TwoCopy.Listed.all.length + 2
+@CompactMachine.compact_machine : ∀ {n : Nat} {W : Type} [inst : CompactMachine.Listed W]
+  (F : List (CompactMachine.Rule (Fin n ⊕ W))),
+  CompactMachine.Clean F →
+    (∀ (c : CompactMachine.Rule (Fin n ⊕ W)), c ∈ F → List.length c ≤ 3) →
+      CompactMachine.SamePuzzle (CompactMachine.Readable F) (CompactMachine.Written (CompactMachine.compact F)) ∧
+        (∀
+            (c :
+              CompactMachine.Rule
+                (Fin n ⊕
+                  CompactMachine.Hid (CompactMachine.Part n W) ⊕
+                    CompactMachine.Link (CompactMachine.rules (CompactMachine.checker F)))),
+            c ∈ CompactMachine.compact F → List.length c ≤ 3) ∧
+          (CompactMachine.compact F).length = 20 * n + 8 * F.length + 2 ∧
+            CompactMachine.size (CompactMachine.Inner F) = 16 * n + 4 * CompactMachine.size W + 4 * F.length + 5
+@CompactMachine.circuit_machine : ∀ {n g : Nat} (C : CompactMachine.Circuit n g),
+  CompactMachine.SamePuzzle C.Accepts (CompactMachine.Written (CompactMachine.compact C.wiring)) ∧
+    (∀
+        (c :
+          CompactMachine.Rule
+            (Fin n ⊕
+              CompactMachine.Hid (CompactMachine.Part n (Fin g)) ⊕
+                CompactMachine.Link (CompactMachine.rules (CompactMachine.checker C.wiring)))),
+        c ∈ CompactMachine.compact C.wiring → List.length c ≤ 3) ∧
+      (CompactMachine.compact C.wiring).length = 20 * n + 24 * g + 10 ∧
+        CompactMachine.size (CompactMachine.Inner C.wiring) = 16 * n + 16 * g + 9
+@CompactMachine.every_puzzle : ∀ {n : Nat} (R : (Fin n → Bool) → Prop),
+  ∃ (K : Type),
+    ∃ (x : CompactMachine.Listed K),
+      ∃ (G : List (CompactMachine.Rule (Fin n ⊕ K))),
+        (∀ (c : CompactMachine.Rule (Fin n ⊕ K)), c ∈ G → List.length c ≤ 3) ∧
+          CompactMachine.SamePuzzle R (CompactMachine.Written G)
+
+real	0m24.671s
+user	0m24.466s
+sys	0m0.168s

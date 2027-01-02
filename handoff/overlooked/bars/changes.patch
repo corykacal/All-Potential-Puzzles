@@ -1,0 +1,142 @@
+diff --git a/index/lean.csv b/index/lean.csv
+index 38548ab..c0ee168 100644
+--- a/index/lean.csv
++++ b/index/lean.csv
+@@ -4,6 +4,7 @@ ArrowChain,arrows_exact arrows_positions arrows_short,k visible bars with at mos
+ AxisGraph,span_between rigid_heights,Integer tests for which graphs of stages an axis can realize and when stage heights are forced,,C
+ BallCard,Box Card Lift Turn Falls FlatBox Changes,"Unfinished: the solids of one fixed box with N lower lanes, N upper lanes across them and one exchanged card whose hole (i, j) is the move from i to j, one ball and one lift, and the count of falls through table holes; that the falls are exactly the moves of the table, also of one-way moves, is checked by program for N up to 4 and not yet proved here",FallingLatch UniversalBox,M limit
+ BandBarrier,scheduled_peak example_prices,Lower bound on the extra crossings at the peak of fixed-cut play in two-band braids,,cost
++BarsTimesPlaces,law places_needed bars_times_places few_bars three_bars_universal station corridor,Bars that can be every puzzle with n named states by a change of contacts have at least n places in all so bars times places of the longest bar is at least n; three bars with 6n+3 places in all are enough,UniversalPuzzle SwitchCount,M bound
+ BeaconRate,board endpoints,Exact budget of the twelve-chamber Blind Beacon board at every number of omitted calls,BlindTilt,B
+ BlindPlay,blind_play blind_play_short no_short_program blind_strategy blind_box blind_box_short blind_iff_undoable not_every_machine solve_blind solve_puzzle one_list,One fixed list of pushes plays any chosen route of the machine with exact counts while the hidden pieces stay unseen; the general search can need 2^n pushes; some machines with short rules cannot be played blind; if only the goal matters one list reaches it from every state from which it can be reached,UniversalPuzzle,B M
+ BlindTilt,required sharp,Least script length for blind reset when up to k calls are silently dropped,,B
+@@ -35,6 +36,7 @@ DelayProfile,optimum minimum_profile,Fewest shared slots when each letter has a
+ DelaySlots,exact,Fewest slots for a finite move limit equal the states plus the sum of worst deficits,DelayProfile,O
+ Departure,no_fork obstructed paused factor,A local fork forbids immediate departure; with waiting allowed the decoder is a homotopy equivalence,,D
+ DetentTheorem,readings,Fewest adjustable readings equal the fewest chains that partition all trials and pass the product test,MeterProduct,O
++DirectedPrice,cost_split four_round_trips square_no_gauge two_gauges there_and_back no_one_way_ring filled_ring open_ring,One reading with different prices up and down gives a symmetric distance plus a potential difference; it cannot price a filled square and no readings or dials make a filled ring one-way; one dial does it on an open ring,ScalarMeter,A- cost
+ Docking,criterion lineCost overlap,When two machines can be joined at a station and what the join costs,,O
+ DockRank,five_three selected_only sharp,Memory needed at a two-sided join; rank bound is sharp,,O
+ Exchange,shortest census,The Exchange board has shortest solution six moves with the listed census,,example
+diff --git a/index/plain_words.md b/index/plain_words.md
+index 356e050..4cad7bd 100644
+--- a/index/plain_words.md
++++ b/index/plain_words.md
+@@ -7,7 +7,7 @@ Each line gives everyday words and the entries worth reading for them. `python -
+ - lock, locked, key, keys, latch, unlock: smallest_lock OneLatch conditional_locking masterkey_hardness one_key night_line night_keys hand_switch flat_puzzle two_corner_friction interlocking_tests
+ - hidden, secret, blind, unseen, feel: hidden_games opaque_box opaque_limits blind_counters blind_bartender tilt_beacon two_thirds_hidden no_hidden_bars one_hidden_bar hide_plate_followers silent_block long_blind_words careful_words adaptive_synchronizing
+ - dead, end, mistake, trap, undo, safe: never_stuck corner_contacts three_position_hardness OneLatch rush_hour_errors knot_cube one_way_moves
+-- one-way, oneway, ratchet, irreversible, return: OneLatch one_way_moves door_gadgets directed_price arc_price first_reverse prices_lean
++- one-way, oneway, ratchet, irreversible, return: OneLatch one_way_moves door_gadgets directed_price one_way_ring arc_price first_reverse prices_lean
+ - shortest, fewest, longest, long, moves: few_rectangles shortest_words smallest_blocks rush_hour_hardest ziggu_moves nested night_law forced_edit farthest_state never_stuck
+ - slide, sliding, push, slider, block: sliding_hardness sliding_squares few_rectangles smallest_blocks grid_motion plates_on_rods plate_equivalence plate_trim punched_card OneMaze two_corner_friction unit_robots blanks_needed push_one
+ - turn, twist, rotate, dial, wheel, roll, spin: plate_turns plate_turn_gaps never_stuck two_disc_jumbling jumbling_solids two_axis_rotations hemisphere_shuffling cyclic_shifts one_polygon_turning turned_packing turn_puzzle rolling_mission solid_mission hand_gap smallest_blocks
+diff --git a/index/theorems.md b/index/theorems.md
+index 3edfe4c..81c44dc 100644
+--- a/index/theorems.md
++++ b/index/theorems.md
+@@ -312,8 +312,16 @@
+ 
+ ### directed_price
+ - status: reviewed
+-- where: research/universal/one_dial.md; research/universal/one_dial_review.md
++- where: research/universal/one_dial.md; research/universal/one_dial_review.md; proofs/DirectedPrice.lean `cost_split` `four_round_trips` `square_no_gauge`
+ - says: A price from one reading with different rates up and down is a symmetric distance plus a potential difference, so directed prices obey the same four-point limit.
++- limits: Lean checks the form with walks on a triangulated region. The limit is for the price of a round trip and needs a region without a hole.
++- for: A- cost
++
++### one_way_ring
++- status: lean
++- where: proofs/DirectedPrice.lean `there_and_back` `no_one_way_ring` `filled_ring` `open_ring`; research/universal/one_dial.md
++- says: No number of readings makes a ring of commands cheaper in one direction, whatever they charge for up and for down. Dials that go around cannot do it either when the ring is filled. On a ring of n states that stays open one dial that charges 1 forward and n-1 back shows the one-way distances exactly.
++- limits: Walks on a triangulated region with whole prices. The step from continuous motion is written in the note.
+ - for: A- cost
+ 
+ ### departure_shape
+@@ -499,10 +507,17 @@
+ - limits: The version with the shape of the puzzle and its price 4d is a written proof in the note.
+ - for: M O
+ 
++### places_per_state
++- status: lean
++- where: proofs/BarsTimesPlaces.lean `places_needed` `bars_times_places` `law` `three_bars_universal`; research/bars/relay_bars.md
++- says: Bars that can be every puzzle with n named states by a change of contacts have at least n places in all. So the number of bars times the places of the longest bar is at least n. There are at least as many pairs of places on different bars as pairs of states. Three bars with 3n, 3n and 3 places are enough, and their stations and corridors are exact.
++- limits: For n at least 2. The way to read the state is fixed for all puzzles. Loops, parallel moves and the shape of the space of poses are not in Lean.
++- for: M bound
++
+ ### bars_times_places
+ - status: written
+ - where: research/bars/relay_bars.md
+-- says: To play every graph on n named states the number of bars times the places of the longest bar is at least n, and 24n suffices for every number of bars from 3 to 6n-1. Two bars give only planar puzzles and bars with two places give only contractible pieces. So do bars of any length when every contact blocks only a corner (`corner_contacts`).
++- says: To play every graph on n named states the number of bars times the places of the longest bar is at least n (in Lean, `places_per_state`), and 24n suffices for every number of bars from 3 to 6n-1. Two bars give only planar puzzles and bars with two places give only contractible pieces. So do bars of any length when every contact blocks only a corner (`corner_contacts`).
+ - for: M bound
+ 
+ ### bars_without_names
+diff --git a/research/README.md b/research/README.md
+index a791e29..a3e6f61 100644
+--- a/research/README.md
++++ b/research/README.md
+@@ -100,7 +100,7 @@ Read the [universal framework](background/universal.md) for the general model, [
+ | Which graphs can become physical mazes? | [Two-deck construction](universal/realization.md) |
+ | Can a board show the missing moves of any puzzle as posts? | [A board that shows its own rules](bars/weave_board.md) · [Constructor](../lab/weave_board.py) · [Checker](../lab/test_weave_board.py) |
+ | What does it cost to keep at least one bar in? | [Keep one bar in](bars/keep_one_in.md) · [Checker](../lab/test_keep_one_in.py) |
+-| How many bars and how much travel does a universal machine need? | [Long bars or many bars](bars/relay_bars.md) · [Checker](../lab/test_relay_bars.py) |
++| How many bars and how much travel does a universal machine need? | [Long bars or many bars](bars/relay_bars.md) · [Checker](../lab/test_relay_bars.py) · [Lean](../proofs/BarsTimesPlaces.lean) |
+ | Can a machine be built so that no two moves can ever be exchanged? | [Puzzles on rails](bars/on_rails.md) · [Checker](../lab/test_on_rails.py) |
+ | Can one object be every small puzzle? | [One machine for every small puzzle](bars/one_plate.md) · [Checker](../lab/test_one_plate.py) |
+ | Can three flat mazes in one piece play every graph? | [Mazes that do not fall apart](universal/hole_free.md) · [The smallest cubes](universal/hole_free_small.md) · [Knotted ones](universal/knot_cube.md) |
+@@ -531,7 +531,7 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
+ | Can one loose bar and a punched card play any list of rules? | [One bar and a punched card](universal/punched_card.md), [second reading](universal/punched_card_review.md) |
+ | Can every puzzle lie flat in one layer? | [One flat layer is enough](universal/flat_puzzles.md) |
+ | Can one machine keep rules, solutions, prices and departure together? | [One machine](universal/one_machine.md) |
+-| How many readings does an exact price need? | [One dial and two](universal/one_dial.md) · [Review](universal/one_dial_review.md) |
++| How many readings does an exact price need? | [One dial and two](universal/one_dial.md) · [Review](universal/one_dial_review.md) · [Lean for one-way prices](../proofs/DirectedPrice.lean) |
+ | When does one command work from every hidden pose? | [Tracking fibers](universal/tracking_fibers.md) · [Hidden starts in finite machines](universal/hidden_start_games.md) |
+ | Can strategies survive hidden parts? | [Hidden parts](universal/hidden_parts.md) · [Review](universal/hidden_parts_review.md) |
+ | How many travel meters reach every solution space? | [No fixed number](universal/travel_meters.md) · [Review](universal/travel_meters_review.md) · [At minimum travel](universal/exact_travel.md) |
+diff --git a/research/bars/relay_bars.md b/research/bars/relay_bars.md
+index cee44b8..32b4a2f 100644
+--- a/research/bars/relay_bars.md
++++ b/research/bars/relay_bars.md
+@@ -60,6 +60,8 @@ A *reading* says which state a pose shows, or that it shows none. Then the conta
+ 
+ *Proof.* There are $N(N-1)/2$ pairs of bars with at most $2^{\ell^2}$ sets of contacts each, and $2^{n(n-1)/2}$ puzzles without loops and parallel moves. This is the first inequality. If $N\ell\le n-1$, then $N(N-1)\ell^2<(n-1)^2$, a contradiction. The labels add a factor $A^{N\ell}$. With $X=N\ell$ and $a=\log_2A$ this gives $X^2+2aX\ge n(n-1)$. So $(X+a)^2\ge(n-1)^2$. ∎
+ 
++[Lean checks](../../proofs/BarsTimesPlaces.lean) the first part in a slightly stronger form. Let $P$ be the number of places of all bars together, and let $n\ge2$. There are at least as many pairs of places on different bars as pairs of states. So $P\ge n$, and $P\ge n+1$ if every bar can move. This gives $N\ell\ge n$ again. Also $N\,n(n-1)\le(N-1)P^2$. Lean also checks a machine as in Theorem 1 with three bars and $6n+3$ places in all, so the least $P$ lies between $n$ and $4n+7$ by the shorter form above. The labels, the cutting of bars and the bound $24n$ are not in Lean.
++
+ **Corollary.** For every $N$ from 3 to $6n-1$ there are machines with one reading and $N\ell\le24n$, and $N\ell\le12n+8$ if $N\le2n+2$. So for any fixed number $N\ge3$ of bars the least possible number of places of the longest bar grows in proportion to $n$.
+ 
+ *Proof.* Cut the rulers into $\lfloor N/2\rfloor$ and $b=\lfloor(N-1)/2\rfloor$ nearly equal pieces. Then $N\le2b+2$. For $b=1$ no bar has more than $3n-1$ places. For $b\ge2$ no bar has more than $(3n-2)/b+3$, so $N\ell\le2(3n-2)(1+1/b)+6b+6$. This function of $b$ is convex. At $b=2$ it is $9n+12$, at $b=n$ less than $12n+8$ and at $b=3n-1$ less than $24n$. ∎
+diff --git a/research/families.csv b/research/families.csv
+index fbfd3ad..d628feb 100644
+--- a/research/families.csv
++++ b/research/families.csv
+@@ -43,6 +43,7 @@ surface_limit,Optimal relative lifting for bordered surfaces,departure/surface_l
+ surface_product,Products of bordered surfaces and intervals,departure/surface_limit.md,Products of surface readings,motion,ordered rigid frames with a section,track q dimensional families,prescribed lifts on a closed subset,find sharp mover number,pose dimensions,proof,round d plus the larger of h and q plus one up to a multiple of six where h counts nonorientable factors,requires ordered poses and continuous setup with free hidden travel,surface_limit surface_twist
+ escape_gap,A diagonal with six hidden sliders,departure/escape_gap.md,The mechanism,motion,pinned offset and two direct readings,move sliders with pauses,visible diagonal,trace every offset,hidden sliders,proof,six are necessary and sufficient with dense pauses and bounded variation,closed pair constraints of unrestricted geometric complexity with unregistered clock,slider_pause slider_menu slider_static
+ single_meter,A finite set of solution components that cannot merge,spaces/single_meter.md,The obstruction to finite mergers,motion,polyhedral housing,translate and reverse,whole timed path,count and merge path components,vertical variation,proof,finite counts forbid later mergers for critical sections with compatible generators and infinite counts may alternate,includes at most one hole per critical component while general case remains open,twin_bound slider_escape
++one_way_lean,One-way prices from readings and dials,../proofs/DirectedPrice.lean,theorem filled_ring,motion,walks on a triangulated region with filled triangles,step along an edge,readings or dials with one price forward and one back,least price between two poses,total price,lean,one reading gives a symmetric distance plus a potential difference and no readings or dials make a filled ring one-way while one dial does on an open ring,whole prices and the step from continuous motion is not in Lean,single_meter potential arc_price
+ tilt_tolerance,Reading a finite bead with rough walls,tilt/tilt_tolerance.md,A sufficient certificate,motion,bead and perturbed chamber walls,turn and hold,timed cell readings,preserve any tilt sequence,error margin,proof,uniform bounds for wall and chamber and drive perturbations independent of board size,overdamped projected motion with explicit hypotheses and no hardware measurements,tilt_turn tilt_solid
+ tilt_rest,The difference between reading and rest,tilt/tilt_tolerance.md,Arbitrarily small shape error can prevent finite rest,motion,perturbed stop,hold a direction,exact stationary position,determine if rest is guaranteed,hold time,proof,arbitrarily small perturbations can prevent finite rest while finite cone conditions certify stopping,projected dynamics with a separate local tip condition,tilt_tolerance tilt_turn
+ surface_core,Verify the tetrahedral support formulas and band collapse for a nonorientable surface in Lean,../proofs/SurfaceCore.lean,theorem both_tests,motion,integer parabola vertices with cleared denominators,join two support polygons,active cell labels,certify a twisted strip,integer supports and minors,lean,exact support tests intersection and transverse minors with collapse and an orientation contradiction,one band only excluding arbitrary real weights sector isolation caps and physical realization,surface_twist surface_min
+@@ -994,6 +995,7 @@ keep_board,Adjacency board without any hidden part,bars/keep_one_in.md,The compl
+ relay_rulers,Three bars for every simple graph,bars/relay_bars.md,The machine is the puzzle,motion,two rulers and a latch,slide one bar by one place,ruler mark that the latch holds,realize every finite simple graph,places,proof,two bars with 3n-1 places and one with three are any puzzle with n states and the shape is exact,a pair list fixes one contact table and loops need an extra state,relay_bars relay_law decks
+ relay_bars,A long bar replaced by bars that take turns,bars/relay_bars.md,Bars that take turns,motion,pieces of a track with waiting and done places,hand over between two pieces,place of the old bar,shorten every bar of a pair machine,places per bar,proof,any track can be cut with the cube complex kept up to subdivision so three places per bar always suffice,each crossing of a cut costs one more step,relay_rulers relay_law weave_board
+ relay_law,Bars times places for all puzzles with n states,bars/relay_bars.md,with one reading for all,motion,pair machines with one reading,change the contacts,state named by the pose,play every graph on n named states,bars times places of the longest bar,proof,the product is at least n and 24n is enough for every number of bars from 3 to 6n-1,stations chosen anew for each puzzle are covered only on rails,rails_law relay_rulers relay_bars weave_board
++places_lean,As many places as states,../proofs/BarsTimesPlaces.lean,theorem places_needed,motion,bars with contacts between pairs and one fixed reading,change the contacts and slide one bar by one place,state named by the pose,play every graph on n named states,places of all bars together,lean,at least n places in all are needed and three bars with 6n+3 places are every simple graph with connected stations and one pose for each move,named states and no loops or parallel moves and no solid geometry,relay_law relay_rulers relay_bars rails_law
+ relay_two,Two bars or two places are not enough,bars/relay_bars.md,"Too few bars, too few places",motion,pair machines,slide one bar by one place,homotopy type of a connected piece,find the least travel for a cycle,places per bar,proof,two bars give planar puzzles only and two places on every bar give contractible pieces,pair contacts only,relay_bars guide_rank
+ rails_board,Three bars on rails for every simple graph,bars/on_rails.md,This machine runs on rails,motion,two rulers and a latch,slide one bar by one place,ruler mark that the latch holds,realize every finite simple graph while no two moves can be exchanged,places,proof,rulers with 3n-1 and 4n-1 places and a latch with three have no legal square and every station is a tree,loops and a third parallel move need an extra state,relay_rulers one_maze_lean play_walk_lean
+ rails_law,The law of bars and places without a reading,bars/on_rails.md,The law without a reading,motion,pair machines without legal squares,change the contacts and choose new stations,stations chosen anew for each puzzle,play every simple graph with n states,bars times places of the longest bar,proof,the product is at least 0.4n for large n and 26n is enough for every number of bars from 3 to 6n-1,machines in which two moves can be exchanged are not covered,relay_law rails_board relay_bars
+diff --git a/research/universal/one_dial.md b/research/universal/one_dial.md
+index 70237d6..bae5e51 100644
+--- a/research/universal/one_dial.md
++++ b/research/universal/one_dial.md
+@@ -78,6 +78,8 @@ Let a directional meter charge $\sum_i a_iV^+(g_i\gamma)+b_iV^-(g_i\gamma)$ with
+ 
+ *Sharpness.* If the cycle is not filled, one circle-valued angle with price 1 forward and $n-1$ backward per step realizes the directed cycle exactly. A ratchet counter therefore works exactly when the relation stays open. Property 2 is the known condition for a weightable quasi-metric.
+ 
++*Lean.* [DirectedPrice.lean](../../proofs/DirectedPrice.lean) checks all four parts and the sharpness for walks on a triangulated region with whole prices. It also proves that one reading which charges $a$ up and $b$ down has $2D(p,q)=(a+b)\,\delta(p,q)+(a-b)(g(q)-g(p))$, where $\delta$ is the plain travel distance. So in a region without a hole the round trips $D(p,q)+D(q,p)$ obey the four-point inequality, and no single reading prices a filled square of commands.
++
+ ## Theorem 4. Immediate departure limits the shape of $K$
+ 
+ Cited from the repository. Let $M$ be a manifold without boundary with a semialgebraic decoder.

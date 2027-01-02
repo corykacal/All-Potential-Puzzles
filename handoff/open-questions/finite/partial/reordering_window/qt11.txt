@@ -1,0 +1,8 @@
+reorder 1400 of 2670 states 4  6:{2} 7:{5} 10:{2,6}{1,7}
+reorder 1402 of 1944 states 4  6:{2} 7:{5} 9:{2,6}{1,7} 11:{9}
+reorder 1400 of 1942 states 4  6:{2} 7:{5} 9:{2,6}{1,7} 11:{1,9}
+n 11 rules examined 3220105 too long 0 most states 800 found 3
+
+real	4m56.124s
+user	0m21.770s
+sys	0m0.059s

@@ -1,0 +1,28 @@
+limit by arithmetic, both halves off the same way: 0.33 degrees; only one half off: 0.65
+chamfer 0.0: ring off 0.25 deg: first touch at None deg of the flip, halves would be forced 0.00 mm apart
+chamfer 0.0: ring off 0.35 deg: first touch at 159 deg of the flip, halves would be forced 0.04 mm apart
+chamfer 0.0: ring off 0.5 deg: first touch at 123 deg of the flip, halves would be forced 0.27 mm apart
+chamfer 0.0: ring off 1.0 deg: first touch at 96 deg of the flip, halves would be forced 1.04 mm apart
+chamfer 0.0: ring off 2.0 deg: first touch at 96 deg of the flip, halves would be forced 2.57 mm apart
+chamfer 0.8: ring off 0.25 deg: first touch at None deg of the flip, halves would be forced 0.00 mm apart
+chamfer 0.8: ring off 0.35 deg: first touch at 162 deg of the flip, halves would be forced 0.03 mm apart
+chamfer 0.8: ring off 0.5 deg: first touch at 126 deg of the flip, halves would be forced 0.26 mm apart
+chamfer 0.8: ring off 1.0 deg: first touch at 102 deg of the flip, halves would be forced 1.01 mm apart
+chamfer 0.8: ring off 2.0 deg: first touch at 99 deg of the flip, halves would be forced 2.52 mm apart
+ring error still free of contact, by angle of the flip: {90: 4.0, 100: 0.76, 110: 0.63, 120: 0.52, 130: 0.43, 140: 0.4, 150: 0.37, 160: 0.34, 170: 0.32, 180: 0.32}
+chamfer 0.0, ring off 1.0: bite in mm from 90 degrees in steps of 2: [0.0, 0.0, 0.0, 0.12, 0.14, 0.17, 0.19, 0.22, 0.25, 0.27, 0.3, 0.33, 0.36, 0.39, 0.44, 0.47] largest step 0.12
+chamfer 0.0, ring off 2.0: bite in mm from 90 degrees in steps of 2: [0.0, 0.0, 0.0, 0.73, 0.78, 0.83, 0.88, 0.92, 0.98, 1.03, 1.09, 1.16, 1.22, 1.28, 1.36, 1.44] largest step 0.73
+chamfer 0.8, ring off 1.0: bite in mm from 90 degrees in steps of 2: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.16, 0.19, 0.2, 0.23, 0.27, 0.28, 0.31, 0.34, 0.39, 0.42] largest step 0.16
+chamfer 0.8, ring off 2.0: bite in mm from 90 degrees in steps of 2: [0.0, 0.0, 0.0, 0.0, 0.0, 0.45, 0.81, 0.86, 0.91, 0.95, 1.02, 1.06, 1.12, 1.19, 1.27, 1.33] largest step 0.45
+tongues against the other flange, ring off 0.0: {(0.0, 0.0): (None, 0.0), (0.5, 0.5): (None, 0.0), (0.8, 0.8): (None, 0.0)}
+tongues against the other flange, ring off 0.5: {(0.0, 0.0): (None, 0.0), (0.5, 0.5): (None, 0.0), (0.8, 0.8): (None, 0.0)}
+tongues against the other flange, ring off 1.0: {(0.0, 0.0): (6, 0.0), (0.5, 0.5): (9, 0.001), (0.8, 0.8): (9, 0.0)}
+tongues against the other flange, ring off 2.0: {(0.0, 0.0): (3, 0.473), (0.5, 0.5): (6, 0.46), (0.8, 0.8): (6, 0.006)}
+ring in the hub: gap 0.21 mm; hub halves with the second half tipped 0.5 and 1 degree: [0.15, 0.0]
+  half hub, cut face down: 1 shell(s), 34x34x17 mm, thinnest wall None, widest bridge 0: no fault
+  30 degree slice in one piece, standing on a cut face: 1 shell(s), 34x32x21 mm, thinnest wall None, widest bridge 0: no fault
+  60 degree slice in one piece, standing on a cut face: 1 shell(s), 38x32x37 mm, thinnest wall None, widest bridge 0: slope x5, worst 59 at [7.1, 5.5, 8.2] degrees from upright over 20 mm2
+  90 degree slice in one piece, standing on a cut face: 1 shell(s), 44x32x44 mm, thinnest wall None, widest bridge 6.2: slope x14, worst 87 at [0.9, 5.3, 10.9] degrees from upright over 40 mm2; overhang x5, worst 1.6 at [1.2, -5.3, 10.8] mm past its support, nothing on the far side
+  120 degree slice in one piece, standing on a cut face: 1 shell(s), 65x32x44 mm, thinnest wall None, widest bridge 5.8: slope x14, worst 87 at [-8, 15.8, 15.5] degrees from upright over 39 mm2; island x1, worst 6.4 at [-4.5, -5.3, 10] mm2 begins in mid air; overhang x8, worst 13 at [0.1, -5.3, 10.8] mm past its support, nothing on the far side
+  30 degree slice, upper half on the middle plane: 1 shell(s), 34x21x16 mm, thinnest wall None, widest bridge 0: no fault
+  120 degree slice, upper half on the middle plane: 1 shell(s), 65x44x16 mm, thinnest wall None, widest bridge 0: no fault

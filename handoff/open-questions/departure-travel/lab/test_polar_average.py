@@ -73,6 +73,33 @@ class PolarAverage(unittest.TestCase):
             total += 2*angle(polar(x, pole), polar(y, pole))/h
         self.assertAlmostEqual(total/n, 15*pi/32, delta=.03)
 
+    def test_label_near_singular_point(self):
+        """The first column is the smooth vector (Z, 1) times the opposite direction quaternion."""
+        for _ in range(20):
+            z = [self.rng.gauss(0, 1) for _ in range(4)]
+            size = sqrt(dot(z, z))
+            n = sqrt(1 + size*size)
+            smooth = [t/n for t in z] + [1/n, 0, 0, 0]
+            column = scale(smooth, [z[0]/size] + [-t/size for t in z[1:]])
+            want = polar(point(smooth), [1.0] + [0.0]*7)
+            for a, b in zip(column, want):
+                self.assertAlmostEqual(a, b, 9)
+
+    def test_great_circle(self):
+        """The cost tends to length plus one sudden half-turn from below."""
+        n, costs = 20000, []
+        for gap in (pi/2, .01, .0025):
+            # Pole opposite to a singular point at distance gap from the circle.
+            pole = over([-cos(gap), 0, -sin(gap), 0, 0])
+            row = [polar([cos(2*pi*i/n), sin(2*pi*i/n), 0, 0, 0], pole) for i in range(n)]
+            chord = lambda a, b: sqrt(sum((s - t)**2 for s, t in zip(a, b)))
+            costs.append(2*sum(chord(row[i-1], row[i]) for i in range(n)))
+        self.assertAlmostEqual(costs[0], 2*sqrt(2)*pi, 4)
+        self.assertLess(costs[1], costs[2])
+        self.assertLess(costs[2], 4*pi)
+        # The saving of a nearby singular point shrinks like the square root of the gap.
+        self.assertAlmostEqual((4*pi - costs[1])/(4*pi - costs[2]), 2, delta=.1)
+
     def test_point(self):
         w = normal(self.rng, 8)
         self.assertAlmostEqual(dot(point(w), point(w)), 1, 12)

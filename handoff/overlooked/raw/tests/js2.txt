@@ -1,0 +1,40 @@
+pass        0.3 s  lab/cube_shapes/test.js
+pass       31.8 s  lab/flush-drawers/test_drawers_parts.js
+pass        0.1 s  lab/landslide/test_landslide_parts.js
+FAIL       33.5 s  lab/flush-drawers/test_kit_drawers.js  (exit code 1)
+pass        7.5 s  test_dial_assembly.js
+pass       61.4 s  lab/trapdoor-lantern/trapdoor/play/test.js
+pass       12.5 s  test_dial_levels.js
+pass        2.1 s  test_dial_routes.js
+pass       20.5 s  test_fastener.js
+pass        7.4 s  test_play_steps.js
+pass       12.1 s  test_print_fit.js
+pass        0.3 s  test_rig_play.js
+pass      118.2 s  test_dial_branches.js
+pass        0.6 s  test_slider_clearance.js
+pass       12.2 s  test_roll.js
+pass        0.1 s  test_three_mf.js
+pass        2.7 s  test_slider_levels.js
+pass        3.8 s  test_tilt_drop.js
+pass        7.4 s  test_tilt.js
+pass        1.3 s  test_tilt_mistake.js
+pass        0.4 s  test_tilt_play.js
+pass        0.9 s  test_toggle_readings.js
+pass       14.9 s  test_tilt_generated.js
+pass        0.7 s  tests/aspect.test.js
+pass       13.1 s  test_toggles.js
+pass        2.2 s  tests/cards.test.js
+pass        1.9 s  tests/channel.test.js
+pass        4.8 s  tests/facets.test.js
+pass        5.3 s  tests/ghost.test.js
+pass        2.4 s  tests/pack.test.js
+pass        4.4 s  tests/session.test.js
+pass        6.7 s  tests/rings.test.js
+
+== lab/flush-drawers/test_kit_drawers.js: exit code 1
+   not ok 1 - the stored kits keep every promise
+     error: |-
+   not ok 5 - a spoiled kit is refused
+     error: "Cannot read properties of undefined (reading '0')"
+
+31 passed, 1 failed, 0 not run.
