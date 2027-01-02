@@ -1,7 +1,6 @@
 // Loom: a maze card slides under a few beads on cross rods. Each bead can only move
 // across, the card only along, and a pin under each bead stands in the maze. Goal: get
 // the card out at the other side. Rules, shortest solutions and measures.
-// Still missing: generator, solid model, sample cards.
 (() => {
   "use strict";
   const Crossed = typeof require === "function" ? require("../flush-drawers/rules.js") : globalThis.CrossedRules;
