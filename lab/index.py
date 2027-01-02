@@ -31,7 +31,8 @@ STEPS = {"M", "A", "A-", "B", "C", "D", "E", "O", "T",
 COVERED = (r"research/universal/(?:compact_compiler|two_keys|one_machine|one_dial|tracking_fibers|hidden_start_games"
            r"|hidden_parts|travel_meters|exact_travel|departure_criterion|departure_limits|loose_distance|loose_recipe"
            r"|shared_steps|\w+_review|compact_machine_prior|unified_prior)\.md",
-           r"handoff/universal-research/[^/]+/research/[^/]+\.md")
+           r"research/universal/(?:one_body|hole_free|hole_free_small|knot_cube)\.md", r"research/bars/\w+\.md",
+           r"research/travel/night_gap\.md", r"audit/lean_\w+\.md")
 # Where files may stand. AGENTS.md gives the same rules in words.
 ROOT_NOTES = {"README.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "THEORY.md", "INDEX.md"}
 RESEARCH_TOP = {"README.md", "open_questions.md", "papers.md", "families.csv", "track_census.csv"}
@@ -70,7 +71,7 @@ def lean_files():
     """File stem to path. The copy in proofs/ wins over a copy still waiting in handoff/."""
     found = {}
     for p in sorted(tracked(), key=lambda p: not p.startswith("proofs/")):
-        if re.fullmatch(r"proofs/\w+\.lean|handoff/universal-research/\w+/proofs/\w+\.lean", p):
+        if re.fullmatch(r"proofs/\w+\.lean|handoff/(?:\w[\w-]*/)+proofs/\w+\.lean", p):
             found.setdefault(Path(p).stem, p)
     return found
 

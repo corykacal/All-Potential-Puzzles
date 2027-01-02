@@ -32,7 +32,7 @@ For a short path from theory to geometric parts, follow [Blind Beacon](tilt/tilt
 | All signed histories or every available undo | [Two buttons](boards/branch_back.md) separate these costs by an unbounded factor. [Lean](../proofs/SignedReturn.lean) verifies that family. In general [signed width feasibility](travel/trace_price.md) is PSPACE-complete even for [two total buttons and one color](boards/trace_binary.md). With two colors [one spare seat already makes width two hard](boards/trace_narrow.md). | Branch numbers are hidden and every physical seat is forward accessible in the trace model. |
 | A prescribed shortest length and solution count | [Fewest states](universal/solution_size.md) gives one plan and [two 3D realizations](universal/solution_size.md#two-physical-realizations-of-every-optimum). | Winning words correspond to continuous motion families. Individual hand motions need not agree. |
 | Each command on a binary table | [Six tilts per bit](tilt/tilt_depth.md) attain optimal volume for any binary table. [Three tilts per arc](tilt/tilt_three.md) attain optimal volume with a known starting pad and at most two incoming and two outgoing arcs. [Four tilts suffice at degree three](tilt/tilt_degree.md), or [three with at most three neighbors in total](tilt/tilt_sharp.md). [Eight tilts](tilt/tilt_router.md) handle permutations even with several balls. | The six-tilt words work from every pad. The three-tilt words can depend on the pad. [Settled mistakes and restarts](tilt/attempt_transfer.md) and [continuous drives for a finite bead](tilt/tilt_turn.md) have separate assumptions. |
-| A bead that must reach one chamber despite missed calls | [Bypass](tilt/tilt_corner.md) chooses when the best strategy changes. [An eleven-cell maze](tilt/corner_slope.md) always benefits from one move away from the goal. | [Lean proves the slope gap](../proofs/CornerSlope.lean) for abstract commands. A real bead must satisfy the motion assumptions, including [wall tolerances](tilt/tilt_tolerance.md). |
+| A bead that must reach one chamber despite missed calls | [Bypass](tilt/tilt_corner.md) chooses when the best strategy changes. [An eleven-cell maze](tilt/corner_slope.md) always benefits from one move away from the goal. | Lean proves [the slope gap for every finite board](../proofs/LatticeBoard.lean), [both prices of the maze](../proofs/RetreatBoard.lean) and [the whole Bypass family](../proofs/BypassBoard.lean). A real bead must satisfy the motion assumptions, including [wall tolerances](tilt/tilt_tolerance.md). |
 | Three travel limits on directed choices | A [reversible maze](universal/universal_compile.md) works for [rigid pieces](universal/round_compiler.md) of prescribed dimensions. | Acyclic programs, a bounded vertical allowance and fixed orientation. [Turning a key](travel/rotor.md) can introduce an ellipse of prices. |
 | Solution spaces and their maps at specified readings | [Stable finite diagrams](spaces/stable_diagrams.md) tolerate errors in all travel limits. [Two axis readings](spaces/two_meter_sphere.md) give spheres of any dimension. [Three ordinary axes](spaces/axis_graph.md) realize a growing graph. | Fixed orientation and exact geometry. The number of fixed comparisons for general diagrams can grow with [chain height](spaces/incidence_limits.md). |
 | Which controls can change the solution space | [One adjustable reading per input coordinate](spaces/face_meters.md#one-adjustable-reading-per-grade-coordinate) suffices for finite diagrams. There are sharp counts for [labeled trials](spaces/face_meters.md), [finite precision](spaces/detent_width.md) and [network mergers](spaces/flat_orders.md) and [fixed position counts](spaces/flat_packing.md). | The lower bounds depend on which trials or maps must agree. The drawing criterion tests equality at rank. |
@@ -98,6 +98,12 @@ Read the [universal framework](background/universal.md) for the general model, [
 | How do moving barriers become coupled tracks? | [Barrier transfer](tilt/barrier_models.md) |
 | How can I compare two finite models? | [Executable checker](background/compare.md) |
 | Which graphs can become physical mazes? | [Two-deck construction](universal/realization.md) |
+| Can a board show the missing moves of any puzzle as posts? | [A board that shows its own rules](bars/weave_board.md) · [Constructor](../lab/weave_board.py) · [Checker](../lab/test_weave_board.py) |
+| What does it cost to keep at least one bar in? | [Keep one bar in](bars/keep_one_in.md) · [Checker](../lab/test_keep_one_in.py) |
+| How many bars and how much travel does a universal machine need? | [Long bars or many bars](bars/relay_bars.md) · [Checker](../lab/test_relay_bars.py) |
+| Can a machine be built so that no two moves can ever be exchanged? | [Puzzles on rails](bars/on_rails.md) · [Checker](../lab/test_on_rails.py) |
+| Can one object be every small puzzle? | [One machine for every small puzzle](bars/one_plate.md) · [Checker](../lab/test_one_plate.py) |
+| Can three flat mazes in one piece play every graph? | [Mazes that do not fall apart](universal/hole_free.md) · [The smallest cubes](universal/hole_free_small.md) · [Knotted ones](universal/knot_cube.md) |
 | Which papers connect two models? | [Claims by family](families.csv) · [Connections and Route audit](background/connections.md) |
 | When do comparisons transfer to a player's strategy? | [Ordered interfaces in Lean](boards/interfaces_lean.md) |
 | Can a single sheet change the puzzle without changing any move-type counts? | [Ring Census](puzzles/rings.md) |
@@ -105,9 +111,9 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can equal record counts conceal a different coverage challenge? | [Lean proof of record counts](travel/counts_lean.md) |
 | What can a single movable marker change? | [Counterweight](puzzles/overlays.md) |
 | When can one mark replace a higher motion price? | [The fork with one marked row](background/sprint_links.md) |
-| How long can an ambiguous sensor record hide? | [Lean proof of sensor bounds](observation/sensors_lean.md) |
+| How long can an ambiguous sensor record hide? | [Lean proof of sensor bounds](observation/sensors_lean.md) and of [machines that need all of them](../proofs/LongAmbush.lean) |
 | What is the price of excluding every backward shortcut? | [Minimum tolls](travel/price_limits.md) |
-| When can a reversible board implement a directed program without copies? | [Symmetric price theorem](universal/prices.md) |
+| When can a reversible board implement a directed program without copies? | [Symmetric price theorem](universal/prices.md) · [Lean](../proofs/PriceTheorem.lean) |
 | When do layers exactly preserve a directed algorithm? | [Lean proof of the layered construction](boards/layers_lean.md) |
 | Can an actual travel distance replace written tolls? | [Scoring physical motion](universal/stroke_cost.md) |
 | How much information must an observer remember? | [Passive sensor limits](observation/sensor_bounds.md) |
@@ -120,7 +126,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | How far can a station visit count underestimate board size? | [Station bounds](boards/spine_bounds.md) |
 | When does an identical dial stop being interchangeable? | [Context and tactile layouts](boards/context_models.md) |
 | How much can adaptive motion save with five marks? | [Optimal adaptive and preset costs for five marks](travel/reader_bound.md) |
-| What is the smallest board that implements every affordable solution? | [Minimum station theorem](boards/spine.md) · [Compiler](../lab/spine.py) |
+| What is the smallest board that implements every affordable solution? | [Minimum station theorem](boards/spine.md) · [Compiler](../lab/spine.py) · [Lean](../proofs/StationTheorem.lean) |
 | How many small graphs force additional station copies? | [Independent census](boards/spine_census.md) · [Checker](../lab/spine_census.py) |
 | Which parts of station minimization already appear in compilers? | [Scheduling precedents and a proof connecting the searches](boards/spine_prior.md) |
 | When can extra stations lower the required price cap? | [Integer tradeoffs](boards/spine_tradeoff.md) |
@@ -134,6 +140,13 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can stopping a slider halfway save a push, and which slotted plates print in one piece? | [Crossbar windows](universal/crossbar_windows.md) · [Tests](../lab/test_crossbar_windows.py) |
 | How loose may crossed bars be before they cheat or jam? | [Crossbar tolerance](universal/crossbar_tolerance.md) · [Tests](../lab/flush-drawers/theory/test_tolerance.py) |
 | Can a rotating shaft enforce any choice of three slider conditions? | [Cam Bank](puzzles/cam_bank.md) · [Layout and replay](../lab/cam_bank.py) |
+| Can rigid parts that collide only in pairs forbid a three-way combination? | [Two fit, three never do](bars/two_fit.md) · [Windows for any rule](../lab/pair_gates.py) |
+| Can a whole row of bars forbid only "all off" without a hidden part? | [Arrows that cannot all be wrong](bars/or_bars.md) · [Checker](../lab/test_pair_gates.py) |
+| How many hidden bars do plain switches need? | [Two hidden bars for every three switches](bars/hidden_two_thirds.md) |
+| When does a mechanism have a loop that its switches do not show? | [The loop that changes nothing](bars/idle_loop.md) |
+| How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |
+| Which statements about bars that collide in pairs are formal? | [What Lean has checked](bars/pair_gates_lean.md) · [Least number of hidden bars](../proofs/HiddenTeams.lean) · [Arrow chain](../proofs/ArrowChain.lean) |
+| How many switches move a token on a board for any graph? | [Two rows of lamps](bars/pair_gates_lean.md#try-a-price-on-paper) · [Lean](../proofs/PairBoard.lean) · [Board without hidden bars](../proofs/ArrowBoard.lean) |
 | Can two mechanisms force extra moves that neither requires alone? | [Handoff](departure/handoff.md) · [Layout and audit](../lab/handoff.py) |
 | Can a physical test avoid adding a spurious loop? | [Triangular selector plates](universal/triangle_selector.md) · [Contact geometry](../lab/triangle_selector.py) |
 | Can one rigid selector enforce a list of any length? | [Crossed arms](spaces/face_selector.md) |
@@ -286,6 +299,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | What is the ambient dimension threshold for the loop problem? | [Four box coordinates and a nine-mover construction](universal/loose_prior.md) |
 | How many loose solids for an entire captive space? | [Four in dimension two and $3d-1$ thereafter](universal/fewer_selectors.md) · [Hardware](universal/ray_hardware.md) |
 | How many moving bodies for just the reachable space? | [Four suffice through dimension two](universal/four_bodies.md) |
+| Can one loose part keep every loop and patch of a finite complex? | [One body for every two-dimensional complex](universal/one_body.md) |
 | Can the four movers keep the whole captive topology? | [Ordered stroke limits and a smaller construction in higher dimensions](universal/fewer_selectors.md) |
 | Can every hidden pose take every exit on cue? | [A sharp fork obstruction and a paused lifting theorem](departure/departure.md) |
 | How can a player solve a priced fork puzzle? | [Eleven Bells](puzzles/hand_resume.md) |
@@ -330,6 +344,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can one dial sweep reach each seat from a common home? | [Sections and infinite variation](universal/dial_sweep.md) |
 | Which universal dial paths have bounded variation of order p? | [A sharp variation threshold and separate linear range construction](spaces/dial_gap.md) |
 | What does one-dimensional motion rule out? | [Sharp torus bound and a two-cube sphere](universal/guide_limit.md) |
+| Can three sliders that touch only in pairs play any map? | [One flat maze and one comb used twice](bars/three_mazes_lean.md) · [Lean](../proofs/OneMaze.lean) · [Two positions fail](../proofs/TwoPositions.lean) · [Board printer](../lab/three_mazes_lean.py) |
 | How much memory can spare reversible paths save? | [Reset costs](boards/branch_slots.md) · [Compiler](../lab/branch_slots.py) |
 | When does a single win bit force an extra branch? | [Minimum witnesses](boards/branch_dfa.md) · [Tests](../lab/test_branch_dfa.py) |
 | What does it cost to preserve returns? | [Signed traces and choices](boards/branch_back.md) · [Tests](../lab/test_branch_back.py) |
@@ -362,7 +377,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can one more move save many states? | [The maximum drop](boards/state_drop.md) |
 | Can a finite contact test prove clearance? | [Six shift theorem](universal/probe_tips.md#what-lean-certifies) |
 | How many limits must change to select any complex? | [Sharp count for labeled trials](spaces/face_meters.md) · [Constructor](../lab/face_meters.py) |
-| How precise must the travel readings be? | [Detents and dynamic range](tracks/detents.md) · [Exact search](../lab/detents.py) |
+| How precise must the travel readings be? | [Detents and dynamic range](tracks/detents.md) · [Exact search](../lab/detents.py) · [Lean](../proofs/DetentTheorem.lean) |
 | When does the drawing predict the minimum number of controls? | [Outerplanarity and binary flats](spaces/flat_orders.md) · [Lean](../proofs/FlatOrders.lean) |
 | Are the minimum tick weights forced? | [Mixed radix uniqueness](tracks/detents.md#uniqueness-and-lean-verification) · [Lean](../proofs/MeterProduct.lean) |
 | Can every reading have slack at once? | [Stable diagrams in 3D](spaces/stable_diagrams.md) · [Tests](../lab/test_stable_diagrams.py) |
@@ -398,6 +413,8 @@ Read the [universal framework](background/universal.md) for the general model, [
 | What changes with three or more keys? | [A growth law for every key count and a six-row price puzzle](puzzles/night_three.md) |
 | How many shortest scripts fit a Night Line board? | [A counting recurrence and the optimal washer supply](travel/night_count.md) |
 | How large an edit separates two shortest scripts? | [An exponential jump at three washers](travel/night_frame.md) |
+| How far apart can two shortest scripts be? | [The exact maximum and the rules that reach it](travel/night_gap.md) · [Lean](../proofs/NightReach.lean) |
+| Which Night Line theorems has a computer checked? | [Every price and the largest edit](travel/night_formal.md) · [Lean](../proofs/NightLine.lean) |
 | Can a single height meter produce holes of arbitrary dimension? | [Annular rooms](spaces/roof_gates.md) · [Constructor](../lab/roof_gates.py) |
 | What can a trace certify about changing windings? | [Sample arithmetic](../proofs/RoofGates.lean) · [Rooms](spaces/roof_gates.md#finite-trace-certificates) |
 | Can the topology recover every post height? | [Integral persistence](spaces/roof_persistence.md) · [Inverse constructor](../lab/roof_persistence.py) |
@@ -486,6 +503,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | How many repetitions are necessary if every move generates a finite p-group together? | [Sharp prime theorem](words/power_prime.md) |
 | Can we minimize slots for a specified prime-power period? | [Sharp bound](words/prime_slots.md) · [Replay](../lab/test_power_prime.py) |
 | When does a physical route preserve an abstract optimum? | [Lifting with Lean](background/lifting.md) · [Base theorems](../Puzzle.lean) |
+| Which claims has a computer checked? | [Every Lean file and where it stops](../audit/lean_coverage.md) · [One verdict for each file](../audit/lean_audit.md) |
 
 ## Toward one universal theorem
 

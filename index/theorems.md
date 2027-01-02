@@ -197,9 +197,9 @@
 
 ### one_body
 - status: reviewed
-- where: handoff/universal-research/o_movers/research/one_body.md; research/universal/one_body_review.md
+- where: research/universal/one_body.md; research/universal/one_body_review.md
 - says: For every nonempty finite complex of dimension at most two there are one connected polyhedral body and one connected room whose whole captive region strongly deformation retracts onto a copy of it. So every finitely presented group is the group of closed motions of one loose body, and one fixed body in one fixed room has an undecidable loop question.
-- limits: Holds after three small repairs given in the review. Lean has the explicit contact list and its exact free set (`one_body_contacts`). The rods, the true rotation and the shape of the free space are only in the written proof. Prices are not treated.
+- limits: The three small repairs of the review are part of the note. Lean has the explicit contact list and its exact free set (`one_body_contacts`). The rods, the true rotation and the shape of the free space are only in the written proof. Prices and a bound on size are not treated.
 - for: A limit
 - needs: one_body_contacts
 
@@ -212,7 +212,7 @@
 
 ### exact_projection
 - status: lean
-- where: handoff/universal-research/lean_mazes/proofs/StepGraphs.lean `project` `lift` `reach` `exits` `neighbours` `homotopy`
+- where: proofs/StepGraphs.lean `project` `lift` `reach` `exits` `neighbours` `homotopy`
 - says: If a machine maps to a graph with connected fibers that can use every exit, every play projects, every walk lifts from every pose, and two plays are deformable into each other exactly when their walks are.
 - limits: Graphs only, so the puzzle has no filled squares.
 - for: A M
@@ -221,69 +221,77 @@
 
 ### one_maze
 - status: lean
-- where: handoff/universal-research/lean_mazes/proofs/OneMaze.lean `one_maze`; handoff/universal-research/lean_mazes/research/three_mazes_lean.md
+- where: proofs/OneMaze.lean `one_maze`; research/bars/three_mazes_lean.md
 - says: Every finite graph is played exactly by three bars with rules between pairs. Two rules are one fixed comb and only one flat maze depends on the graph. The third bar has three positions, and each play deforms to one reduced walk.
 - limits: The number of positions on two bars grows with the graph. Loose islands in the maze are not excluded.
 - for: M example
 
 ### three_positions_needed
 - status: lean
-- where: handoff/universal-research/lean_mazes/proofs/TwoPositions.lean `three_needed` `threshold`
+- where: proofs/TwoPositions.lean `three_needed` `threshold`
 - says: With only two positions on the third bar some graph, such as three houses and three wells, has no such machine. Three is the least number that serves all graphs.
 - for: M limit
 
 ### three_mazes
 - status: lean
-- where: handoff/universal-research/lean_mazes/proofs/ThreeMazes.lean `three_mazes`
+- where: proofs/ThreeMazes.lean `three_mazes`
 - says: Every finite graph is played exactly by three pages, two free mazes and one fixed gate.
 - for: M example
 
 ### whole_faces
 - status: written
-- where: handoff/universal-research/hole_free/research/hole_free.md
+- where: research/universal/hole_free.md
 - says: Every finite graph is the map of moves of three joined rods in a cube whose three faces are each one piece. With n vertices 2n+3, 4n-1 and 3n-1 positions suffice, and two faces depend only on n.
 - for: M T
 
 ### knot_cube
 - status: written
-- where: handoff/universal-research/hole_free/research/knot_cube.md
+- where: research/universal/knot_cube.md
 - says: Every knot, link and finite graph drawn in space is the position space of such a cube up to dead ends and a deformation of space.
 - for: example
 
 ### small_cubes
 - status: computed
-- where: handoff/universal-research/hole_free/research/hole_free_small.md
+- where: research/universal/hole_free_small.md
 - says: The smallest cube with a loop has 2 by 3 by 3 positions, which is also proved. Two loops need 2 by 3 by 5 or 3 by 4 by 4, and K4 and the first nonplanar graph need 50 positions. With two positions in one direction at most floor((b-1)/2) floor((c-1)/2) loops occur.
 - for: example bound
 
 ### missing_moves
-- status: written
-- where: handoff/universal-research/weave_board/research/weave_board.md
-- says: With a post where two states are not joined, states at distance d are exactly 2d+2 bar moves apart, or 4d with posts inside the sides. The space of the board keeps the shape of the graph exactly when short cycles are absent.
-- limits: If no side of the board may be empty, crossing boards reach every finite homotopy type (`universal_hom` in known.md).
+- status: lean
+- where: proofs/PairBoard.lean `board_distance` `board_connected`; research/bars/weave_board.md
+- says: Keep a set of states in on each of two sides, at least one per side, with a post where two states are not joined. Different states of a simple graph at distance d are then exactly 2d+2 single changes apart, and the board connects two states exactly when the graph does.
+- limits: Travel is not measured and the player keeps one bar in on each side. If no side of the board may be empty, crossing boards reach every finite homotopy type (`universal_hom` in known.md).
 - for: M cost
 
-### no_hidden_bars
+### missing_moves_shape
 - status: written
-- where: handoff/universal-research/weave_board/research/keep_one_in.md
-- says: Any puzzle with n states is played by 2n bars with at most four places each and no hidden part.
+- where: research/bars/weave_board.md
+- says: With posts inside the two sides as well, states at distance d are exactly 4d changes apart. The space of the board keeps the shape of the graph exactly when short cycles are absent.
+- for: M cost
+- needs: missing_moves
+
+### no_hidden_bars
+- status: lean
+- where: research/bars/keep_one_in.md; proofs/ArrowBoard.lean `arrow_board` `arrow_board_short` `arrow_board_price`
+- says: Any simple graph on n states is played by 2n bars with at most four places each and no hidden part. The machine is exact for the settings of the board with a post at every missing move, and different states at distance d are 2d+2 changes apart.
+- limits: The version with the shape of the puzzle and its price 4d is a written proof in the note.
 - for: M O
 
 ### bars_times_places
 - status: written
-- where: handoff/universal-research/weave_board/research/relay_bars.md
+- where: research/bars/relay_bars.md
 - says: To play every graph on n named states the number of bars times the places of the longest bar is at least n, and 24n suffices for every number of bars from 3 to 6n-1. Two bars give only planar puzzles and bars with two places give only contractible pieces. So do bars of any length when every contact blocks only a corner (`corner_contacts`).
 - for: M bound
 
 ### bars_without_names
 - status: written
-- where: handoff/universal-research/weave_board/research/on_rails.md
+- where: research/bars/on_rails.md
 - says: Without assuming how states are read the same product is at least 0.4n for large n when no two moves commute, and 26n suffices.
 - for: M bound
 
 ### one_plate
 - status: written
-- where: handoff/universal-research/weave_board/research/one_plate.md
+- where: research/bars/one_plate.md
 - says: Two bars, a latch, a pin and 28 settable posts play all puzzles on eight states. If nothing can be set, a board with N bars that contains all puzzles on n states needs a longest bar of about 2^(n(n-1)/(2N)) places within a factor 4n^2.
 - for: M bound
 
@@ -291,52 +299,60 @@
 
 ### pair_relay
 - status: lean
-- where: handoff/universal-research/lean_gates/proofs/PairGates.lean `relay_exact` `orThree_exact` `two_short_bars` `one_hidden_bar`
+- where: proofs/PairGates.lean `relay_exact` `orThree_exact` `two_short_bars` `one_hidden_bar`
 - says: A row of 2m+3 three-position bars with m of them hidden is exactly "at least one of m+3". Bars with 2, 3 and 3 positions do it for three with nothing hidden. Two short bars cannot, and one hidden bar on its own fixed straight track never does it for three or more two-position switches.
 - for: M O
 
 ### exact_cost
 - status: lean
-- where: handoff/universal-research/lean_gates/proofs/PairGates.lean `cheapest` `distance`
+- where: proofs/PairGates.lean `cheapest` `distance`
 - says: On an exact machine every price list for visible changes has the same least value as on paper.
 - limits: Hidden moves are free.
 - for: cost M
 
 ### two_thirds_hidden
-- status: written
-- where: handoff/universal-research/pair_gates/research/hidden_two_thirds.md
-- says: For k two-position switches with k at least 3, "not all off" with pair contacts needs exactly two thirds of k hidden bars on straight tracks, rounded up. One cam with three angles replaces two bars for k = 3.
-- limits: If only the legal settings matter and not the motion, one hidden variable with k values is enough (`hidden_variables` in known.md). A hidden piece carried by a switch is not covered.
+- status: lean
+- where: proofs/HiddenThirds.lean `two_thirds`; proofs/HiddenTeams.lean `least_hidden`; research/bars/hidden_two_thirds.md
+- says: For k two-position switches with k at least 3, "not all off" with pair contacts needs exactly two thirds of k hidden bars, rounded up.
+- limits: Both bounds are in Lean for hidden bars on their own straight tracks with arbitrary pair rules and unrestricted travel. One hidden cam with three angles replaces two bars for k = 3. If only the legal settings matter and not the motion, one hidden variable with k values is enough (`hidden_variables` in known.md). A hidden piece carried by a switch is not covered.
 - for: M O bound
 
 ### arrow_chain
-- status: written
-- where: handoff/universal-research/pair_gates/research/or_bars.md
-- says: k bars with at most four positions and 4k-4 positions in all enforce "not all off" with nothing hidden. Three positions suffice only through k=4.
-- limits: The least off positions 2, 5, 8, 11, 14, 16 for k from 2 to 7 are computed.
+- status: lean
+- where: proofs/ArrowChain.lean `arrows_exact` `arrows_positions` `arrows_short`; research/bars/or_bars.md
+- says: k bars with at most four positions and 4k-4 positions in all enforce "not all off" with nothing hidden.
+- limits: Lean covers exactness for every k, the 4k-4 positions for k at least 2 and the four places per bar. Three positions per bar suffice only through k=4. That limit and the least off positions 2, 5, 8, 11, 14, 16 for k from 2 to 7 are computed.
 - for: M bound
+
+### every_rule
+- status: lean
+- where: proofs/PairSwitches.lean `every_rule` `or_chain`; research/bars/pair_gates_lean.md; research/bars/three_positions.md
+- says: Every set of legal settings of finitely many two-position switches has an exact machine with finitely many hidden straight bars and contacts between pairs only.
+- limits: The number of hidden bars is finite and not small. One condition on k switches uses 3k-7 of them, and a rule can need exponentially many conditions.
+- for: M
 
 ### idle_loop
 - status: written
-- where: handoff/universal-research/pair_gates/research/idle_loop.md
+- where: research/bars/idle_loop.md
 - says: If parts with one coordinate each and pair contacts realize exactly seven of the eight settings of some three switches, there is a closed play that changes nothing visible and cannot be shrunk.
 - for: M limit
 
 ### smallest_lock
 - status: computed
-- where: handoff/universal-research/pair_gates/research/two_fit.md
+- where: research/bars/two_fit.md
 - says: The smallest three-bar lock for "any two, never all three" has eight positions and three studs. Three bars realize all 256 rules on three switches and four bars all 65,536 rules on four, with nothing hidden.
 - for: M example
 
 ### three_position_hardness
 - status: written
-- where: handoff/universal-research/pair_gates/research/three_positions.md
+- where: research/bars/three_positions.md
 - says: With two positions per bar every helpful move is safe. With three positions, at most four contacts per bar and a planar contact graph of bounded bandwidth, reaching a pose is PSPACE-complete. The hard machines need a contact between two middle positions (`corner_contacts`). Hidden straight bars realize every set of legal settings of n switches.
+- limits: The hardness is written and the bars are not laid out in space. Lean covers only the last sentence, see every_rule.
 - for: M limit
 
 ### corner_contacts
 - status: written
-- where: handoff/universal-research/pair_gates/research/three_positions.md; handoff/universal-research/pair_gates/lab/test_pair_gates.py
+- where: research/bars/three_positions.md; lab/test_pair_gates.py
 - says: If every contact blocks only a corner of two bars' positions, the shortest play between joined poses is the sum of the distances of the bars, and any legal step toward the goal is safe. Every connected piece, with all its cubes filled, is contractible. The number of positions is free. The graphs of such machines are exactly the finite median graphs, and the fewest bars is the lattice dimension (`lattice_dimension` in known.md).
 - limits: Bars move one position at a time and every step can be undone. Checked on random machines with up to four bars.
 - for: M limit
@@ -457,7 +473,7 @@
 
 ### forced_edit
 - status: lean
-- where: handoff/universal-research/o_night/proofs/NightGap.lean `widest` `six` `four`; handoff/universal-research/o_night/proofs/NightReach.lean `width_exact` `far_exact`; handoff/universal-research/o_night/research/night_formal.md; handoff/universal-research/o_night/research/night_gap.md
+- where: proofs/NightGap.lean `widest` `six` `four`; proofs/NightReach.lean `width_exact` `far_exact`; research/travel/night_formal.md; research/travel/night_gap.md
 - says: For hereditary permission rules on n rows at unit prices the largest stretch in which neighboring shortest solutions must differ is exactly 2^(n-3) for n at least 7, and three washers suffice. It is 0 through n=4 and 2 for n=5 and 6.
 - for: cost bound
 - needs: night_frame
@@ -471,13 +487,13 @@
 
 ### lean_backing
 - status: written
-- where: handoff/universal-research/lean_audit/research/lean_audit.md; handoff/universal-research/lean_audit/research/lean_coverage.md
+- where: audit/lean_audit.md; audit/lean_coverage.md
 - says: Maps catalog claims to the Lean files that support them. At that count 122 of 949 claims had one and none of them said more than its Lean theorem.
 - for: example
 
 ### quaternion_table
 - status: computed
-- where: handoff/universal-research/o_powers/lab/two_quaternions.py
+- where: lab/two_quaternions.py
 - says: An exact one-pass table for the group Q8 x Q8 on 264 slots passes its checker.
 - limits: Unconfirmed whether its selected addresses meet the terms of the open question.
 - for: word example

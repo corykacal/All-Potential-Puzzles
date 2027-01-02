@@ -53,12 +53,12 @@ Other codes: `O` what is observed, `T` tolerance, `cost` prices and shortest cou
 
 | Place | Holds |
 |---|---|
-| `research/<area>/` | Notes by subject: `universal`, `departure`, `spaces`, `travel`, `gates`, `words`, `boards`, `tilt`, `observation`, `tracks`, `puzzles`, `background` |
+| `research/<area>/` | Notes by subject: `universal`, `bars`, `departure`, `spaces`, `travel`, `gates`, `words`, `boards`, `tilt`, `observation`, `tracks`, `puzzles`, `background` |
 | `proofs/` | Lean files |
 | `lab/` | Checkers and searches |
-| `audit/` | Second readings of catalog claims |
+| `audit/` | Second readings of catalog claims and [what the Lean files cover](audit/lean_coverage.md) |
 | `guides/`, `docs/`, `maker/`, `classics/` | How-to guides, the website, printable kits and classic puzzles |
-| `handoff/` | Results waiting to be filed. [Universal research](handoff/universal-research/README.md) is indexed already |
+| `handoff/` | Results waiting to be filed |
 
 ## Adding to the index
 

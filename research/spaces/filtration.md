@@ -89,7 +89,7 @@ The switch `--show input` prints the input format. Each level is a grade followe
 
 ## What Lean checks
 
-[FilteredDiagram.lean](../../proofs/FilteredDiagram.lean) proves that the projection commutes with increases, is a retraction of the level section and gives the chain comparisons needed for the prism argument. It also proves finite price and trimming statements, including a positive binary encoding of a finite order. The [dependency check](../../lab/check_station.py) audits six named conclusions. The continuous path cut, the homotopies on realizations and the linkage interpretation are mathematical arguments outside this formalization.
+[FilteredDiagram.lean](../../proofs/FilteredDiagram.lean) proves that the projection commutes with increases, is a retraction of the level section and gives the chain comparisons needed for the prism argument. It also proves finite price and trimming statements, including a positive binary encoding of a finite order. The [dependency check](../../lab/check_station.py) audits every theorem in the file. The continuous path cut, the homotopies on realizations and the linkage interpretation are mathematical arguments outside this formalization.
 
 ## Physical interpretation and prior work
 

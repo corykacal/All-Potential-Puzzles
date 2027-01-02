@@ -5,6 +5,7 @@ This is a check of the 949 rows that `research/families.csv` held on that date. 
 - **First look:** all 949 rows in `batches/`. 939 confirmed, 4 weaker, 6 unresolved, none broken.
 - **Second look at hand-checked rows:** 143 rows in `second/`. 138 confirmed, 5 weaker. The `foundations` and `panels` groups had no second look.
 - **Lean 4.12.0:** all 122 files compile with no `sorry`, using only `propext`, `Quot.sound` and `Classical.choice`.
+- **Lean and the notes:** [every Lean file and where it stops](lean_coverage.md), with [one verdict for each file](lean_audit.md).
 - **Python:** all 271 `lab/test_*.py` files pass. The JavaScript tests and the root `test_model.py` were not run.
 
 Many proof rows still rest on one reader's hand derivation. These are model checks and say nothing about printed parts.

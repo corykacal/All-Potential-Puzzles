@@ -215,7 +215,7 @@ A separate in-memory check of the sharper price inequality used a single edge, s
 
 ## What Lean checks
 
-[PeakRecovery.lean](../../proofs/PeakRecovery.lean) proves the surviving mass bound, price inequalities, replacement and normalization for finite traces. It checks the refined inequality with a unique cheapest control and sharp examples for the cutoff. The data use nonnegative integers and support commonly scaled rational samples. The [dependency check](../../lab/check_station.py) audits nine named conclusions. Passage to arbitrary real continuous trajectories, continuity of the deformation and the physical realization are separate mathematical arguments.
+[PeakRecovery.lean](../../proofs/PeakRecovery.lean) proves the surviving mass bound, price inequalities, replacement and normalization for finite traces. It checks the refined inequality with a unique cheapest control and sharp examples for the cutoff. The data use nonnegative integers and support commonly scaled rational samples. The [dependency check](../../lab/check_station.py) audits every theorem in the file. Passage to arbitrary real continuous trajectories, continuity of the deformation and the physical realization are separate mathematical arguments.
 
 ## Relation to earlier work and to hardware
 

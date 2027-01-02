@@ -62,7 +62,7 @@ For any retained arc u→v, take a successful record using the arc. Compare its 
 | `compile` | Construct a potential and positive symmetric prices from any increasing rank. |
 | `dichotomy`, `exact_records`, `unique_encoding` | Check a price certificate on all walks. Successful board records are the unique forward encodings of successful directed walks. |
 
-The first-hit reduction for the negative theorem, trimming, the necessity of a potential and finite graph sorting above are handwritten. [Layers.lean](../../proofs/Layers.lean) handles a different construction with copies and first-hit padding. The mapping between these discrete results and a ball traveling through real channels has its own [geometric hypotheses](realization.md).
+[PriceTheorem.lean](../../proofs/PriceTheorem.lean) proves both theorems of this page completely, with trimming, both stopping conventions, the sorting of a finite graph and the forced potential. [Layers.lean](../../proofs/Layers.lean) handles a different construction with copies and first-hit padding. The mapping between these discrete results and a ball traveling through real channels has its own [geometric hypotheses](realization.md).
 
 ## Prior work and scope
 

@@ -76,7 +76,7 @@ All boards in this family have ordinary optimum three. At $k=H-3$ the two strate
 
 ## Reproduction and limits
 
-[CornerBlock in Lean](../../proofs/CornerBlock.lean) proves the compression bound, alternating upper bound and exact minimum with an ordinary three-call solution. It assumes two independent deficits, one positive repair per deficit, absorption of repeated calls on an axis and preservation of the goal under positive commands. The derivation of these hypotheses and of the specific value of H from the chamber list is mathematical. See also [the enumeration](../spaces/bypass_count.md) and [higher-dimensional slope proof](corner_slope.md).
+[CornerBlock in Lean](../../proofs/CornerBlock.lean) proves the compression bound, alternating upper bound and exact minimum with an ordinary three-call solution. It assumes two independent deficits, one positive repair per deficit, absorption of repeated calls on an axis and preservation of the goal under positive commands. [PlanarBoard](../../proofs/PlanarBoard.lean) derives these hypotheses from full slides on every board in which both axes vary and proves the one-budget test. [LatticeBoard](../../proofs/LatticeBoard.lean) says when H is finite, and [BypassBoard](../../proofs/BypassBoard.lean) proves the price of the family above for every $H\ge3$. Removing axes that never vary, the solver and the enumerations are outside Lean. See also [the enumeration](../spaces/bypass_count.md) and [higher-dimensional slope proof](corner_slope.md).
 
 ~~~sh
 python -B lab/tilt_corner.py 5 -k 3

@@ -41,7 +41,7 @@ A rejected anchor triple $abu$ with private vertex $u$ forces every rejected cro
 
 In the $3\times3$ table of forbidden cross pairs a doubly anchored row therefore covers at most one cell. Any row covers at most a star of three, since two disjoint cross pairs decompose into two legal within-plane edges. If different rows lack anchors on opposite planes they cover a row and a column, at most five cells together, leaving only three doubly anchored rows. Otherwise four doubly anchored rows and at most one star cover at most seven cells. Neither covers all nine. Restricting to two copies gives the lower bound for every $p$.
 
-The [Lean file](../../proofs/PlaneMinimum.lean) formalizes the nine-stage case. **Price.at_least_six** uses an associative commutative score addition with identity and a separation rule forbidding the same total for two accepted and two rejected scores. Ordinary additive caps satisfy this rule. **six_exact** uses the six explicit integer rows above. The precision argument and the remaining constructions below are separate written proofs.
+The [Lean file](../../proofs/PlaneMinimum.lean) formalizes the nine-stage case. **Price.at_least_six** uses an associative commutative score addition with identity and a separation rule forbidding the same total for two accepted and two rejected scores. Ordinary additive caps satisfy this rule. **six_exact** uses the six explicit integer rows above. [PlaneRows.lean](../../proofs/PlaneRows.lean) proves that six is the minimum for every $p\ge2$, with the rows of the next section. The precision argument and the constructions after it are separate written proofs.
 
 ### Six suffice for all copies
 

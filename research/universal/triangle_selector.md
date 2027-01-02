@@ -92,3 +92,5 @@ The default is the four-condition bank of [Cam Bank](../puzzles/cam_bank.md). It
 ## What remains distinctive to test
 
 The underlying cubical model already appears in [*A Topological Version of Schaefer's Dichotomy Theorem*](https://doi.org/10.4230/LIPIcs.SoCG.2024.77). General universality by linkages has a much longer history, including [King's full-space result for cabled linkages](https://arxiv.org/pdf/math/9811138#page=3). The question here is narrower. Can bounded-degree tests made of translating plates and perpendicular rigid bars simultaneously preserve physical topology and a specified record of slider actions? The ideal contact construction above answers that mathematical question for this family. Historical priority and physical validation remain open.
+
+A part with two coordinates is necessary here. Parts with one coordinate each always leave [a loop that changes nothing](../bars/idle_loop.md) when exactly one of the eight settings of three switches is forbidden.

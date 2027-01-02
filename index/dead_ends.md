@@ -33,21 +33,21 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 ### one_hidden_bar
 - tried: Enforce "at least one of k" with one hidden bar on its own straight track.
 - why: One bar never suffices for three or more two-position switches. Exactly two thirds of k, rounded up, are needed. A hidden piece carried by a switch is not covered.
-- where: handoff/universal-research/lean_gates/proofs/PairGates.lean `one_hidden_bar`; handoff/universal-research/pair_gates/research/hidden_two_thirds.md
+- where: proofs/PairGates.lean `one_hidden_bar`; proofs/HiddenTeams.lean `least_hidden`; research/bars/hidden_two_thirds.md
 - instead: pair_relay, two_thirds_hidden or arrow_chain
 - for: M
 
 ### no_idle_loops_by_pairs
 - tried: Remove every idle loop by a better arrangement of parts with one coordinate each and contacts between pairs.
 - why: A rule that forbids one of eight settings of three switches always leaves a loop that cannot be shrunk.
-- where: handoff/universal-research/pair_gates/research/idle_loop.md
+- where: research/bars/idle_loop.md
 - instead: Contacts of three parts or parts with two coordinates, as in clause_mechanism.
 - for: M
 
 ### short_third_bar
 - tried: Play every graph with a third bar of two positions.
 - why: Three houses and three wells already fail.
-- where: handoff/universal-research/lean_mazes/proofs/TwoPositions.lean `three_needed`
+- where: proofs/TwoPositions.lean `three_needed`
 - instead: one_maze with three positions.
 - for: M
 

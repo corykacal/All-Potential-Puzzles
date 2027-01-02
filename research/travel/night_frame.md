@@ -47,7 +47,7 @@ Let $p\ge3$, $n=p+6$ and $M=2^{p+1}$. Keep all singletons and exactly the subset
 | First pair | $p+2,\ p+4$ |
 | Second pair | $p-1,\ p+1$ |
 
-These are hereditary permissions with at most three centers. For this board the home optimum has length $23M+34$ and exactly two scripts. They require width $2M+8$. This gives the largest possible exponential order in $n$ for any hereditary rule, since a one-washer script of length $2^{n+1}-2$ always works, and replacing a whole optimum suffices.
+These are hereditary permissions with at most three centers. For this board the home optimum has length $23M+34$ and exactly two scripts. They require width $2M+8$. This gives the largest possible exponential order in $n$ for any hereditary rule, since a one-washer script of length $2^{n+1}-2$ always works, and replacing a whole optimum suffices. The [exact maximum](night_gap.md) over all hereditary rules is $2^{n-3}$ from seven rows on.
 
 ### Why there are exactly two
 

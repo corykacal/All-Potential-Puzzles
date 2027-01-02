@@ -105,7 +105,7 @@ for $m$ boards. This allows any finite multiset of positive switch times. The pr
 
 ## Evidence and scope
 
-[CornerSlope in Lean](../../proofs/CornerSlope.lean) proves trimming, monotone excess, the repeated-round upper bound and the sink dichotomy. It assumes distinct positive commands, one repair for each deficit, idleness without a deficit and a bounded decreasing rank on productive positive moves. The reduction to lattice corners, enumeration on eleven cells, tower construction and product rule are separate mathematical arguments.
+[CornerSlope in Lean](../../proofs/CornerSlope.lean) proves trimming, monotone excess, the repeated-round upper bound and the sink dichotomy. It assumes distinct positive commands, one repair for each deficit, idleness without a deficit and a bounded decreasing rank on productive positive moves. [LatticeBoard](../../proofs/LatticeBoard.lean) derives these laws from full slides on every finite list of cells and proves the theorem above for boards. [RetreatBoard](../../proofs/RetreatBoard.lean) proves both prices of the eleven chambers and the single retreat, [BoardProduct](../../proofs/BoardProduct.lean) the product rule and [SwitchTimes](../../proofs/SwitchTimes.lean) every list of positive switch times. The number of shortest scripts and the tower remain separate mathematical arguments.
 
 Run the [generator and independent checks](../../lab/test_corner_slope.py) with
 

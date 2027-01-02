@@ -9,7 +9,7 @@ A puzzle referee can score every complete play from sensor readings exactly when
 
 Count states **after** incorporating the mission's memory, hidden sheet choice and any other history affecting legality or the verdict. Include length zero in each test. An initially finished puzzle can already be ambiguous.
 
-[The standalone proof](../../proofs/Sensors.lean) checks both upper bounds, the five-step example, a transfer rule and the Matchgate reader and memory lower bounds. The families attaining both bounds at arbitrary sizes are proved on this page.
+[The standalone proof](../../proofs/Sensors.lean) checks both upper bounds, the five-step example, a transfer rule and the Matchgate reader and memory lower bounds. [LongAmbush.lean](../../proofs/LongAmbush.lean) checks the families that attain both bounds at every size.
 
 ## Complete records and the paired test
 

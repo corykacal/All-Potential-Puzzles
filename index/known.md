@@ -63,7 +63,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: The static half of the two-position lemma behind `arrow_chain`. Straight tracks, connected hidden poses and every allowed move are left, and those set the count in `two_thirds_hidden`.
 - use: A floor for any compiler with pair contacts. Every useful hidden part needs at least three positions.
 - for: M bound limit
-- where: handoff/universal-research/pair_gates/research/or_bars.md
+- where: research/bars/or_bars.md
 
 ### pair_expressiveness
 - cite: Cohen, Jeavons, Živný, The expressive power of valued constraints: hierarchies and collapses, TCS 409 (2008) 137-153, https://repository.royalholloway.ac.uk/items/e6c5aeca-b5f7-6ecb-07a3-e11350f69a19/7/cjz08tcs_preprint.pdf
@@ -72,7 +72,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: The jump in expressive power behind `three_position_hardness`. Motion and connected hidden poses are left.
 - use: Test a stock of contact shapes. If every contact keeps some operation that the wanted rule breaks, no machine from that stock enforces the rule.
 - for: M limit
-- where: handoff/universal-research/pair_gates/research/three_positions.md
+- where: research/bars/three_positions.md
 
 ### door_gadgets
 - cite: Bosboom, Demaine, Diomidova, Hendrickson, Layers, Lynch, Walking through doors is hard, even without staircases, 2020, https://arxiv.org/abs/2006.01256
@@ -180,7 +180,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: A contrast to `two_thirds_hidden`. Energies between pairs need far fewer hidden parts than rigid contacts.
 - use: A lock with springs or magnets and about log2(k) hidden flippers in place of two thirds of k hidden bars.
 - for: M bound example
-- where: handoff/universal-research/pair_gates/research/hidden_two_thirds.md
+- where: research/bars/hidden_two_thirds.md
 
 ### fewer_contacts
 - cite: Przybocki, Subercaseaux, Heule, Automated reencoding meets graph theory, 2026, https://arxiv.org/abs/2603.27774
@@ -189,7 +189,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Two-position hidden bars add no rule, and they can still save contacts.
 - use: Cut the number of studs in a large board by adding relay bars.
 - for: M bound
-- where: handoff/universal-research/weave_board/research/weave_board.md
+- where: research/bars/weave_board.md
 
 ### pair_shape_synthesis
 - cite: Kyung, Sacks, Parameter synthesis of higher kinematic pairs, 2002, https://www.cs.purdue.edu/cgvlab/papers/eps/sacks-kyung03.pdf
@@ -244,7 +244,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: A test for easy machines. If every contact blocks only a corner of two bars' positions, `corner_contacts` applies.
 - use: Keep at least one contact that is not a corner in a puzzle meant to be hard. Use corners alone where play has to stay easy.
 - for: M A limit
-- where: handoff/universal-research/weave_board/research/relay_bars.md
+- where: research/bars/relay_bars.md
 
 ### two_variable_systems
 - cite: Kimura, Suzuki, Trichotomy for the reconfiguration problem of integer linear systems, 2019, https://arxiv.org/abs/1911.02786
@@ -262,7 +262,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: The fewest straight bars that show every state by one pose at its exact distance. Only isometric subgraphs of hypercubes have such a set.
 - use: Count the bars before drawing a machine without hidden parts. For a median graph that many bars with corner contacts are also enough (`corner_contacts`).
 - for: M A cost bound
-- where: handoff/universal-research/weave_board/research/weave_board.md
+- where: research/bars/weave_board.md
 
 ### tree_products
 - cite: Bandelt, Chepoi, Eppstein, Combinatorics and geometry of finite and infinite squaregraphs, https://arxiv.org/abs/0905.4537
@@ -271,7 +271,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: The version of `lattice_dimension` for branched tracks.
 - use: Five beads on branched tracks play any squaregraph.
 - for: M cost bound
-- where: handoff/universal-research/weave_board/research/weave_board.md
+- where: research/bars/weave_board.md
 
 ### cat0_planning
 - cite: Ardila, CAT(0) geometry, robots, and society, https://arxiv.org/abs/1912.10007
@@ -298,7 +298,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Crossing boards with the extra rule that no side is empty reach every finite homotopy type. Pair contacts on tracks alone do not, by `guide_limit`.
 - use: A generator for a board of any shape. Its one cost is a part that enforces the extra rule.
 - for: M A example
-- where: handoff/universal-research/weave_board/research/weave_board.md
+- where: research/bars/weave_board.md
 
 ### square_free_targets
 - cite: Wrochna, Homomorphism reconfiguration via homotopy, https://arxiv.org/abs/1408.2812 and Matsushita, Hom complexes of graphs whose codomains are square-free, https://arxiv.org/abs/2412.19144
@@ -316,7 +316,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Three positions per bar are not hard as such. The contact shapes decide.
 - use: Test a table of contacts for such operations before searching for long solutions.
 - for: bound cost
-- where: handoff/universal-research/pair_gates/research/three_positions.md
+- where: research/bars/three_positions.md
 
 ### shortest_path_switches
 - cite: Gajjar, Jha, Kumar, Lahiri, Reconfiguring shortest paths in graphs, https://arxiv.org/abs/2112.07499
@@ -325,7 +325,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Background for `forced_edit`, which asks for the least largest change under night rules. They call the problem MinMaxSPR.
 - use: Report both the largest forced change and the number of changes.
 - for: cost bound
-- where: handoff/universal-research/o_night/research/night_gap.md
+- where: research/travel/night_gap.md
 
 ### many_small_edits
 - cite: Kamiński, Medvedev, Milanič, Shortest paths between shortest paths and independent sets, https://arxiv.org/abs/1008.4563
@@ -334,7 +334,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: The opposite extreme of `forced_edit`. Every change is small and very many are needed.
 - use: A seed for puzzles in which the player turns one best solution into another.
 - for: cost example
-- where: handoff/universal-research/o_night/research/night_gap.md
+- where: research/travel/night_gap.md
 
 ### unary_planning
 - cite: A. Jonsson, P. Jonsson, Lööw, Limitations of acyclic causal graphs for planning, Artif. Intell. 2014, https://www.ida.liu.se/~petjo00/Research/Papers/Journal/J42/J42.pdf and Edelkamp, Fink, Gregor, A. Jonsson, Nebel, Intermediate results on the complexity of STRIPS with one precondition and one effect, 2026, https://arxiv.org/abs/2602.08708
@@ -426,7 +426,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: A sign that the fewest studs for a given rule are hard to find in general.
 - use: Use integer programming or SAT for small locks. The full paper may supply the reduction.
 - for: cost limit
-- where: handoff/universal-research/pair_gates/research/two_fit.md
+- where: research/bars/two_fit.md
 
 ### friction_machines
 - cite: Reif, Sun, On frictional mechanical systems and their computational power, SIAM J. Comput. 32 (2003) 1449-1474
@@ -515,7 +515,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: A limit for `knot_cube`. A cube that carries a loop has a branching face.
 - use: A quick test. If all three faces of a cube are mazes without branches, it has no loop.
 - for: M limit example
-- where: handoff/universal-research/hole_free/research/knot_cube.md
+- where: research/universal/knot_cube.md
 
 ### tree_shadow_knots
 - cite: Kawamura, Construction of a lattice knot whose three shadows are all trees, J. Knot Theory Ramifications 20 (2011) 775-785, https://doi.org/10.1142/S0218216511008978
@@ -524,7 +524,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Stronger than `knot_cube` for that family. All knots, and deformation alone, are ours as far as we found.
 - use: Read the full text before publishing `knot_cube`.
 - for: example bound
-- where: handoff/universal-research/hole_free/research/knot_cube.md
+- where: research/universal/knot_cube.md
 
 ### arc_index
 - cite: Lee, No, Oh, Arc index of spatial graphs, https://arxiv.org/abs/1711.08116
@@ -533,7 +533,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Cube sizes in terms of crossings. With `hole_free` they come to about 2c+7, 4c+7 and 3c+5 positions.
 - use: State the printed size of a knot cube from its crossing number.
 - for: bound example
-- where: handoff/universal-research/hole_free/research/knot_cube.md
+- where: research/universal/knot_cube.md
 
 ## Distances from readings
 
@@ -958,7 +958,7 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Earlier work for analysing a machine pair by pair. Our pair machines ask which puzzles can be made that way.
 - use: A worst-case clearance check for a finished kit, one contact pair at a time.
 - for: M T
-- where: handoff/universal-research/SPEC_pair_machines.md
+- where: research/bars/three_mazes_lean.md
 
 ### tolerance_topology
 - cite: Baryshnikov, Bubenik, Kahle, Min-type Morse theory for configuration spaces of hard spheres, IMRN 2014, https://arxiv.org/abs/1108.3061

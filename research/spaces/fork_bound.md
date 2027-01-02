@@ -98,7 +98,7 @@ The [fifteen-setting counterexample](forced_minima.md) shows the pattern in this
 
 ## What Lean checks
 
-[ForkBound.lean](../../proofs/ForkBound.lean) proves the extra-coordinate construction given bounded root ranks and the consecutive condition. It derives the condition for a planar layout with incomparable roots, verifies both composition cases, extends the original maps and proves simplicial preservation. The [dependency checker](../../lab/check_station.py) audits eleven named conclusions. The empty prefix, the census, and the passage to paid continuous motion remain separate.
+[ForkBound.lean](../../proofs/ForkBound.lean) proves the extra-coordinate construction given bounded root ranks and the consecutive condition. It derives the condition for a planar layout with incomparable roots, verifies both composition cases, extends the original maps and proves simplicial preservation. The [dependency checker](../../lab/check_station.py) audits every theorem in the file. The empty prefix, the census, and the passage to paid continuous motion remain separate.
 
 ## When first-coordinate order fails
 

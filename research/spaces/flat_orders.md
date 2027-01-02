@@ -86,7 +86,7 @@ For four labels this raises the lower bound from three to four. For the full fam
 
 [FlatLattice.lean](../../proofs/FlatLattice.lean) now proves the passage between a product embedding and the order tests, binary separation, the first entries spanning, the rank lower bound and the change of basis. Its `rank_embedding_iff` proves both directions of the laminar basis criterion from the original columns without assuming such a basis. Use the full list of independent ambient coordinates and a nonempty enumerated family spanning that binary space. The row list has the same length as the coordinate list at equality. Both lists are duplicate-free. The proof represents scores by natural numbers.
 
-[The audit](../../lab/check_station.py) prepends the coordinate file in memory and checks 55 named conclusions across both files with Lean 4.12. The graph characterization, recognition algorithm, topology and physical realizations are outside these proofs.
+[The audit](../../lab/check_station.py) prepends the coordinate file in memory and checks every theorem of both files with Lean 4.12. The graph characterization, recognition algorithm, topology and physical realizations are outside these proofs.
 
 ## Reproduce
 

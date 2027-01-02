@@ -70,7 +70,7 @@ Cut just before the Z having exactly $k$ later Zs. Erasing those later Zs forces
 
 ## A lower bound for arbitrary tilt boards
 
-For a single bead with a fixed goal cell, arbitrary hidden start set and ordinary optimum $L_0\ge2$, even a branching maze requires $L_k\ge L_0+2k$. Suppose a shorter program exists. Keep its first $L_0-2$ commands. Some remaining possible cell differs from the goal in at least one coordinate. The suffix must contain at least $k+1$ copies of the signed tilt toward the goal on that axis, or deleting all of them blocks that start. At most $k$ other instructions remain in the suffix. Delete them instead. Repeating a settled command has the effect of just one tilt, contradicting $L_0$. An alternating XY chain attains this bound because its periodic extension adds just $2k$ commands.
+For a single bead with a fixed goal cell, arbitrary hidden start set and ordinary optimum $L_0\ge2$, even a branching maze requires $L_k\ge L_0+2k$. Suppose a shorter program exists. Keep its first $L_0-2$ commands. Some remaining possible cell differs from the goal in at least one coordinate. The suffix must contain at least $k+1$ copies of the signed tilt toward the goal on that axis, or deleting all of them blocks that start. At most $k$ other instructions remain in the suffix. Delete them instead. Repeating a settled command has the effect of just one tilt, contradicting $L_0$. An alternating XY chain attains this bound because its periodic extension adds just $2k$ commands. Lean checks the lower bound for every finite board and every set of starts as `two_more_from` in [LatticeBoard](../../proofs/LatticeBoard.lean).
 
 ## Reproduce
 

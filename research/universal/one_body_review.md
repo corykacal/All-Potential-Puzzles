@@ -1,6 +1,6 @@
-> A second written check of the proof, not in Lean. The [index](../../index/theorems.md) gives the current status.
+> A second written check of the proof, not in Lean. The note now contains the three repairs and the reference from section 2. The [index](../../index/theorems.md) gives the current status.
 
-# Referee report on [one_body](../../handoff/universal-research/o_movers/research/one_body.md)
+# Referee report on [one_body](one_body.md)
 
 **Verdict: RIGHT, after three small repairs of wording.** I worked through every step and tried to break it. No step is wrong, and I found no counterexample. The theorem stands as stated: one loose rigid part in one room is enough for every finite complex of dimension at most two.
 
