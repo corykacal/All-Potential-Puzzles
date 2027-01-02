@@ -240,6 +240,29 @@
 - limits: A contact at s sees the exact motion q + w x s, the limit of long levers. Rods of finite size, true rotations and the homotopy type of the free set are not in Lean.
 - for: A
 
+### four_space_body
+- status: written
+- where: research/universal/one_body_three.md; lab/one_body_three.py; lab/test_one_body_three.py
+- says: For every nonempty compact polyhedron in four-dimensional space there is one loose polyhedral body in one room whose whole captive region is homotopy equivalent to it. For a finite union of closed lattice cells an explicit finite contact list leaves an exact copy at zero clearance.
+- limits: Shape only, no bound on lever arm or clearance. The finite contact lists were checked exactly on three sets. Torsion in H_2 is excluded, so the suspension of the projective plane is not covered.
+- for: A limit
+- needs: one_body stallings_embedding
+
+### screw_trap
+- status: written
+- where: research/universal/one_body_three.md; lab/test_one_body_three.py
+- says: No family of contact fields leaves a set of poses that contains a small hollow tetrahedron of right-handed screw motions (q = omega), or a slightly changed one, without its centre, because the centre stays enclosed in the reading of every station.
+- limits: Concerns contacts given by rays of escape in the long lever limit. It does not exclude other placements of the same shape.
+- for: A limit
+
+### mover_dimension
+- status: written
+- where: research/universal/one_body_three.md
+- says: If the captive region of N loose bodies is homotopy equivalent to the product of d figure eights then 6N is at least 2d. So one body cannot serve all complexes of dimension four, and N bodies can serve all complexes of dimension d only if N is at least d/3. For d = 3 one body realizes the product.
+- limits: A lower bound only. Whether one body serves every complex of dimension three is open.
+- for: A limit
+- needs: action_dimension
+
 ### exact_projection
 - status: lean
 - where: proofs/StepGraphs.lean `project` `lift` `reach` `exits` `neighbours` `homotopy`
@@ -270,21 +293,46 @@
 
 ### whole_faces
 - status: written
-- where: research/universal/hole_free.md
-- says: Every finite graph is the map of moves of three joined rods in a cube whose three faces are each one piece. With n vertices 2n+3, 4n-1 and 3n-1 positions suffice, and two faces depend only on n.
+- where: research/universal/hole_free.md; lab/hole_free.py
+- says: Every finite graph is the map of moves of three joined rods in a cube whose three faces are each one piece. With n vertices 2n+3, 4n-1 and 3n-1 positions suffice, and two faces depend only on n. If just one face has no hole, nothing but graphs occurs.
+- limits: The third face has one open room. The sizes are not claimed to be least.
 - for: M T
 
 ### knot_cube
 - status: written
-- where: research/universal/knot_cube.md
-- says: Every knot, link and finite graph drawn in space is the position space of such a cube up to dead ends and a deformation of space.
+- where: research/universal/knot_cube.md; lab/hole_free.py
+- says: Every knot, link and finite graph drawn in space is the position space of such a cube up to dead ends and a deformation of space, with every vertex of the graph drawn out to a segment.
 - for: example
+- needs: whole_faces arc_presentations
 
 ### small_cubes
 - status: computed
-- where: research/universal/hole_free_small.md
+- where: research/universal/hole_free_small.md; lab/test_hole_free_small.py
 - says: The smallest cube with a loop has 2 by 3 by 3 positions, which is also proved. Two loops need 2 by 3 by 5 or 3 by 4 by 4, and K4 and the first nonplanar graph need 50 positions. With two positions in one direction at most floor((b-1)/2) floor((c-1)/2) loops occur.
+- limits: With corridors only and no open two by two block, a loop is known in 5 by 5 by 5, two loops in 7 by 9 by 9 and K4 in 11 by 13 by 13. Least boxes for these are not known. A loop is excluded for 3 by 3 by 9 and 3 by 4 by 8.
 - for: example bound
+
+### hidden_slider
+- status: written
+- where: research/universal/hole_free_bars.md; lab/hole_free_bars.py
+- says: Any set of rows crossed with a set of columns of closed cells in a flat maze can be opened and replaced by one hidden slider with two positions. The legal places, the visible steps from every setting, the least numbers of visible steps and the homotopy type stay the same. So loose cells of walls are never needed, at the price of at most one slider for each line that holds them.
+- limits: Moves of the hidden slider are free. Within one maze the number of sliders is not claimed to be least. For the rule alone a hidden part with two positions never adds anything (`hidden_variables` in known.md).
+- for: M T
+- needs: quillen_fibre
+
+### groups_of_bars
+- status: written
+- where: research/universal/hole_free_bars.md; lab/hole_free_bars.py
+- says: If the space of positions of bars with rules between pairs has a hole of dimension k, there are k disjoint groups of bars, each a pair whose maze has a hole or at least three bars. So k-dimensional holes need 2k bars, and 3k bars when every maze is in one piece. Both numbers are sharp.
+- limits: Bars on intervals only.
+- for: M limit bound
+
+### attached_walls
+- status: written
+- where: research/universal/hole_free_bars.md; lab/hole_free_bars.py
+- says: With every maze in one piece, m commuting independent loops need 3m bars, and every group given by generators some pairs of which commute appears with 3 bars for each generator.
+- for: M limit
+- needs: hidden_slider
 
 ### missing_moves
 - status: lean

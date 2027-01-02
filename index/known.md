@@ -610,6 +610,22 @@ Search the web before proving something, then record here what was found. `says`
 - for: M A
 - where: research/universal/one_body_review.md
 
+### stallings_embedding
+- cite: Stallings, The embedding of homotopy types into manifolds (1965), with a short proof in Dranišnikov and Repovš, Embedding up to homotopy type in Euclidean space, Bull. Austral. Math. Soc. 47 (1993) 145-148, https://doi.org/10.1017/S0004972700012338
+- says: Every finite complex of dimension n is homotopy equivalent to a polyhedron in Euclidean space of dimension 2n.
+- read: abstract
+- gives: With `four_space_body` a second proof that one body serves every finite complex of dimension two. For n = 3 the target has all six dimensions of pose space, which contacts cannot cut out freely (`screw_trap`). Nothing is said about rules between pairs of parts.
+- for: M A
+- where: research/universal/one_body_three.md
+
+### action_dimension
+- cite: Bestvina, Kapovich and Kleiner, Van Kampen's embedding obstruction for discrete groups, https://arxiv.org/abs/math/0010141
+- says: A group of obstructor dimension m cannot act properly discontinuously on a contractible manifold of dimension below m. The product of n nonabelian free groups needs dimension 2n.
+- read: abstract, Theorem 1 with its example
+- gives: The lower bound mover_dimension.
+- for: A limit
+- where: research/universal/one_body_three.md
+
 ### concurrent_programs
 - cite: Ziemiański, execution spaces of concurrent programs with locks, https://arxiv.org/abs/1502.04498
 - says: Every finite simplicial complex is up to homotopy a component of the execution space of such a program, with a number of processes that grows with the complex.
@@ -848,6 +864,34 @@ Search the web before proving something, then record here what was found. `says`
 - use: See `two_hands_fail`.
 - for: limit
 - where: research/background/motion.md
+
+### tree_shadows
+- cite: Bose, De Carufel, Dobbins, Kim and Viglietta, The shadows of a cycle cannot all be paths, https://arxiv.org/abs/1507.02355
+- says: A closed curve in space can have three shadows that are trees, found by John R. Rickard, but the three shadows cannot all be paths. They also build spheres with contractible shadows.
+- gives: The loop of three flat mazes in one piece. It does not treat general graphs or knots.
+- for: example
+- where: research/universal/hole_free.md
+
+### arc_presentations
+- cite: Henrich and Kauffman, Unknotting unknots, https://arxiv.org/abs/1006.4176
+- says: Every knot has a diagram of horizontal and vertical segments in which the vertical ones pass over, credited to Dynnikov.
+- gives: The table of marks from which knot_cube is cut.
+- for: example
+- where: research/universal/knot_cube.md
+
+### polyhedral_products
+- cite: Bahri, Bendersky and Cohen, Polyhedral products and features of their homotopy theory, https://arxiv.org/abs/1903.04114
+- says: Unions of products of pairs of spaces indexed by a simplicial complex. For circles and points such a union is aspherical exactly when the complex is determined by its edges, and its group then has one generator per vertex with the edges commuting.
+- gives: The name and the standard facts for the spaces in attached_walls.
+- for: M
+- where: research/universal/hole_free_bars.md
+
+### interlock_pin
+- cite: US patent 4856362, Transmission shift rail interlock, https://patents.google.com/patent/US4856362
+- says: Tapered pins between three parallel shift rails let only one rail leave neutral. Earlier pins and balls for the same purpose are cited there.
+- gives: A working part that does what the hidden slider does when both sets are everything except neutral.
+- for: T
+- where: research/universal/hole_free_bars.md
 
 ## Distances from readings
 

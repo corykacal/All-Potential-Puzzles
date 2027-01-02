@@ -307,16 +307,34 @@ class Drawings(unittest.TestCase):
         self.assertTrue(all(sum(q in loop for q in around(p)) == 2 for p in loop))
 
     def test_two_loops_from_three_corridor_mazes(self):
-        cube = (("####o#ooo", "####o###o", "####ooooo", "ooooo###o",
-                 "##o#ooo#o", "o#o#o####", "o#o######", "ooooo####"),
-                ("####ooooo", "######o#o", "####o#o#o", "o#ooo#o##",
-                 "o###ooooo", "ooooo####", "o###o####", "ooo#o####"),
-                ("ooooo####", "##o#o####", "o#o#o####", "o#o######", "ooooo#ooo",
-                 "####o###o", "####ooooo", "####o###o", "####ooo#o"))
-        *single, large = self.corridors(cube, (32, 32, 33))
-        self.assertEqual(([len(s) for s in single], len(large)), ([1]*6, 94))
+        cube = (("####o#ooo", "####o###o", "o#ooooooo", "o###o###o",
+                 "ooooooo#o", "o###o####", "ooo#o####"),
+                ("####ooooo", "######o#o", "ooooo#o#o", "##o#o#o##",
+                 "o#o#ooooo", "o#o######", "ooooo####"),
+                ("o#ooo####", "o###o####", "ooooo####", "o###o####",
+                 "ooo#o#ooo", "####o###o", "####ooooo", "####o###o",
+                 "####ooo#o"))
+        *single, large = self.corridors(cube, (31, 31, 33))
+        self.assertEqual(([len(s) for s in single], len(large)), ([1]*6, 93))
         self.assertEqual(core_graph(large)[0], 2)
         self.assertEqual(loops(large), 2)
+
+    def test_k4_from_three_corridor_mazes(self):
+        cube = (("######o#ooo", "######o###o", "##o#ooooooo", "##o###o###o",
+                 "o#ooooooo#o", "o#o###o#o##", "o#ooo#o#o##", "o#######o##",
+                 "ooooooooo##", "o#######o##", "o#######o##", "o#######o##",
+                 "ooooo###o##"),
+                ("####ooooo####", "######o#o####", "ooooo#o#o####", "##o#o#o######",
+                 "o#o#ooooooooo", "o#o#####o###o", "ooooo###o###o", "########o###o",
+                 "####o###o###o", "####o###o####", "####o###o####", "####o###o####",
+                 "####ooooooooo"),
+                ("####o###ooooo", "####o#######o", "o#ooo#######o", "o###o#######o",
+                 "ooooooooooooo", "o###o#######o", "ooo#o#ooo###o", "####o###o###o",
+                 "####ooooo###o", "####o###o####", "####ooo#o####"))
+        *single, large = self.corridors(cube, (59, 59, 55))
+        self.assertEqual(([len(s) for s in single], len(large)), ([1]*14, 192))
+        self.assertEqual(core_graph(large),
+                         (4, {e: 1 for e in combinations(range(4), 2)}))
 
 
 @unittest.skipUnless(sys.argv[1:] == ["census"], "run with the word census")

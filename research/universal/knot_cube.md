@@ -2,7 +2,7 @@
 
 A cube maze has a single closed route. You steer three joined rods through three flat slots, one pair of coordinates per slot. No slot runs around a piece of wall. If you could draw the path of the joint in space, it would be a knotted curve that cannot be untied.
 
-**Every knot and every link occurs in this way.** More generally every finite graph drawn in space, with any knots and tangles, is the space of positions of a cube with [all three faces in one piece](hole_free.md), up to dead ends and a deformation of space.
+**Every knot and every link occurs in this way.** More generally take any finite graph drawn in space, with any knots and tangles, and draw every vertex out to a short segment. The result is the space of positions of a cube with [all three faces in one piece](hole_free.md), up to dead ends and a deformation of space.
 
 ## A trefoil
 
@@ -34,9 +34,9 @@ Use the pocket cube of a table with $p$ columns and $q$ rows from [the construct
 
 Seen from large $x$ the columns are in front of the rows. So the figure is the drawing in which vertical segments pass over horizontal ones.
 
-**Every link has such a drawing.** Draw any diagram with horizontal and vertical segments. Where a horizontal segment passes over a vertical one, turn a small disc around the crossing by a quarter turn and let the four strands follow in a thin ring around it. They turn together and do not cross. In the disc the upper strand is now vertical. Redraw the ring with horizontal and vertical segments and shift segments until no two share a line. Every vertical segment is now a column, every horizontal one a row, and every corner a mark. For a graph in space, use a horizontal segment for every vertex and attach the edges to it. The same turn works.
+**Every link has such a drawing.** Draw any diagram with horizontal and vertical segments. Where a horizontal segment passes over a vertical one, turn a small disc around the crossing by a quarter turn and let the four strands follow in a thin ring around it. They turn together and do not cross. In the disc the upper strand is now vertical. Redraw the ring with horizontal and vertical segments and shift segments until no two share a line. Every vertical segment is now a column, every horizontal one a row, and every corner a mark. For a graph in space, use a horizontal segment for every vertex and attach the edges to it. The same turn works. In the position space each vertex is then a segment, and shrinking it gives the graph.
 
-These are the grid diagrams, or arc presentations, of knot theory. A knot with a $k\times k$ grid needs a cube with $2k+3$, $4k-1$ and $3k-1$ positions.
+These are the grid diagrams, or arc presentations, of knot theory. That every knot has one is [Proposition 1 of Henrich and Kauffman](https://arxiv.org/abs/1006.4176), who credit Dynnikov and use the same convention that vertical lines pass over. A knot with a $k\times k$ grid needs a cube with $2k+3$, $4k-1$ and $3k-1$ positions.
 
 ## Three shadows without holes
 
@@ -44,7 +44,7 @@ The pocket cube has one open room in its yz face, and its legal positions do not
 
 **Corollary.** Every finite graph is homotopy equivalent to a compact set in space whose three axis-parallel shadows are all contractible.
 
-The same holds with the graph replaced by a knot or link together with one disc attached at a point. We do not know whether every graph itself, with no sheet added, can be placed in space with three contractible shadows.
+We do not know whether every graph itself, with no sheet added, can be placed in space with three contractible shadows. For $K_4$ the large part of the [corridor cube](hole_free_small.md#corridors-only) is such a placement, because its shadows are connected pieces of trees.
 
 ## Reproduce
 

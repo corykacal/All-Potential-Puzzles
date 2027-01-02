@@ -2,7 +2,7 @@
 
 Three joined rods move through three flat mazes, and no maze may contain a circle, because [its middle would fall out](hole_free.md). How small can the cube be if the rods together can still go round?
 
-**The smallest box with a loop has $2\times3\times3$ positions, every box with a loop has room for it, and its faces are unique up to symmetry.** Two independent loops need $2\times3\times5$ or $3\times4\times4$. The complete graph $K_4$ and the first nonplanar graph both need a box of 50 positions, and $2\times5\times5$ suffices for each.
+**The smallest box with a loop has $2\times3\times3$ positions, every box with a loop has room for it, and its faces are unique up to symmetry.** Two independent loops need $2\times3\times5$ or $3\times4\times4$. The complete graph $K_4$ and the first nonplanar graph both need a box of 50 positions, and $2\times5\times5$ suffices for each. If the mazes may contain no open two by two room, $K_4$ still exists, in a box of $13\times11\times13$.
 
 | Wanted map | Smallest box | Legal positions | Status of the lower bound |
 | --- | --- | ---: | --- |
@@ -56,7 +56,7 @@ The remaining small boxes were decided by a sweep over **all** triples of hole-f
 
 So two loops need a box that contains $2\times3\times5$ or $3\times4\times4$. Below volume 50 the only boxes with three loops are $2\times3\times7$ and $2\times3\times8$, and they contain no $K_4$. Four loops do not occur below 50. A nonplanar graph contains a subdivision of $K_5$ or $K_{3,3}$, by Kuratowski's theorem, and so has at least four.
 
-As a second method, a C program outside this collection listed all connected hole-free faces and tested every triple in the boxes $3\times3\times3$, $3\times3\times4$, $3\times3\times5$ and $3\times4\times4$. It gave the same maxima. Up to symmetries of the yz face it found 22 examples in $3\times4\times4$ with two loops, and each is three routes between two places.
+A second enumeration, which is not part of the checker, listed all connected hole-free faces and tested every triple in the boxes $3\times3\times3$, $3\times3\times4$, $3\times3\times5$ and $3\times4\times4$. It gave the same maxima. Up to symmetries of the yz face it found 22 examples in $3\times4\times4$ with two loops, and each is three routes between two places.
 
 ## Corridors only
 
@@ -72,7 +72,26 @@ o###o
 ooo#o
 ~~~
 
-Forty-eight legal positions form a single ring, and three more are isolated. John Rickard's cycle has this size. We found ours by a search over faces that are used three times and have not compared the two step by step. Gluing it to a turned copy of itself gives three corridor faces with $8\times9$, $8\times9$ and $9\times9$ cells and three routes between two places. The drawings are in the [checker](../../lab/test_hole_free_small.py). Whether every finite graph has corridor-only faces is open.
+Forty-eight legal positions form a single ring, and three more are isolated. John Rickard's cycle has this size. We found ours by a search over faces that are used three times and have not compared the two step by step. Turned copies of this ring can be glued together. Two copies give three corridor faces in a $7\times9\times9$ box with three routes between two places. **Three copies give the complete graph $K_4$.** Its box has $13\times11\times13$ positions.
+
+~~~
+x down, y right   x down, z right   y down, z right
+######o#ooo       ####ooooo####     ####o###ooooo
+######o###o       ######o#o####     ####o#######o
+##o#ooooooo       ooooo#o#o####     o#ooo#######o
+##o###o###o       ##o#o#o######     o###o#######o
+o#ooooooo#o       o#o#ooooooooo     ooooooooooooo
+o#o###o#o##       o#o#####o###o     o###o#######o
+o#ooo#o#o##       ooooo###o###o     ooo#o#ooo###o
+o#######o##       ########o###o     ####o###o###o
+ooooooooo##       ####o###o###o     ####ooooo###o
+o#######o##       ####o###o####     ####o###o####
+o#######o##       ####o###o####     ####ooo#o####
+o#######o##       ####o###o####
+ooooo###o##       ####ooooooooo
+~~~
+
+One part has 192 legal positions. Remove its dead ends and it is $K_4$ with subdivided edges. Fourteen more positions are isolated. The third copy joins an inner place of one route of the two-copy cube to an inner place of another. We do not claim that the box is the smallest, and we do not know whether every finite graph has corridor-only faces.
 
 ## Reproduce
 

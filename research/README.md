@@ -104,6 +104,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can a machine be built so that no two moves can ever be exchanged? | [Puzzles on rails](bars/on_rails.md) · [Checker](../lab/test_on_rails.py) |
 | Can one object be every small puzzle? | [One machine for every small puzzle](bars/one_plate.md) · [Checker](../lab/test_one_plate.py) |
 | Can three flat mazes in one piece play every graph? | [Mazes that do not fall apart](universal/hole_free.md) · [The smallest cubes](universal/hole_free_small.md) · [Knotted ones](universal/knot_cube.md) |
+| Can a hidden part hold a loose wall? | [A hidden slider in place of a loose wall](universal/hole_free_bars.md) · [Tests](../lab/test_hole_free_bars.py) |
 | Which papers connect two models? | [Claims by family](families.csv) · [Connections and Route audit](background/connections.md) |
 | When do comparisons transfer to a player's strategy? | [Ordered interfaces in Lean](boards/interfaces_lean.md) |
 | Can a single sheet change the puzzle without changing any move-type counts? | [Ring Census](puzzles/rings.md) |
@@ -300,6 +301,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | How many loose solids for an entire captive space? | [Four in dimension two and $3d-1$ thereafter](universal/fewer_selectors.md) · [Hardware](universal/ray_hardware.md) |
 | How many moving bodies for just the reachable space? | [Four suffice through dimension two](universal/four_bodies.md) |
 | Can one loose part keep every loop and patch of a finite complex? | [One body for every two-dimensional complex](universal/one_body.md) |
+| How far does one loose body reach in dimension three? | [Every shape in four-space, a trap, and the dimension count](universal/one_body_three.md) |
 | Can the four movers keep the whole captive topology? | [Ordered stroke limits and a smaller construction in higher dimensions](universal/fewer_selectors.md) |
 | Can every hidden pose take every exit on cue? | [A sharp fork obstruction and a paused lifting theorem](departure/departure.md) |
 | How can a player solve a priced fork puzzle? | [Eleven Bells](puzzles/hand_resume.md) |

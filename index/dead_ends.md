@@ -120,3 +120,24 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 - where: research/universal/punched_card.md; lab/manifest/punchcard/tip.py
 - instead: Let all teeth go in by one turn of a key, or guide both ends of the bar over a long way. Neither is checked.
 - for: M T
+
+### bridge_one_cell
+- tried: Hold a loose island of a three rod maze by a thin wall across one corridor cell.
+- why: The wall closes that cell for every value of the third coordinate, so moves are lost.
+- where: research/universal/hole_free.md
+- instead: whole_faces without loose walls, or hidden_slider with one hidden part.
+- for: M T
+
+### post_between_faces
+- tried: Hold the islands of two opposite faces by a post through the cube.
+- why: The other two rods sweep the inside and hit the post.
+- where: research/universal/hole_free.md
+- instead: whole_faces or hidden_slider.
+- for: T
+
+### every_polyhedron_by_contacts
+- tried: Cut out an arbitrary compact polyhedron in pose space by finitely many contacts and get all complexes of dimension three at once from their embedding in six-space.
+- why: On the screws q = omega every station reads an invertible linear map, so the centre of a small hollow tetrahedron is enclosed everywhere and no contact can forbid it. The failure survives small changes.
+- where: research/universal/one_body_three.md
+- instead: Place the shape in the tied five-space, where no such screw space exists, or use the convex surface of four_space_body.
+- for: A

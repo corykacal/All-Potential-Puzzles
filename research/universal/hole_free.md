@@ -74,17 +74,17 @@ It is enough to give columns to the $p$ vertices of a vertex cover and rows to a
 
 If loose walls are allowed, three positions of x suffice. Let $y$ and $z$ have $3p-1$ and $3q-1$ positions. Modulo three, open all $y$ at $x=0$, only $y\equiv1$ at $x=1$, and $y\equiv0,1$ at $x=2$. Open $z$ in the same way with the order of x reversed. Close the cell $(3i+1,3j+1)$ of the yz face for each unmarked pair. Rows and columns are strips of width two and each mark is a passage at $x=1$. The closed cells are islands, except along the last row and column.
 
-For a simple graph with $n$ vertices the three faces together have $9n^2+12n-5$ cells in that version and $26n^2+10n-5$ in the pocket cube. The travel of x grows from a constant to $2n+3$. We do not know whether it has to grow.
+For a simple graph with $n$ vertices the three faces together have $9n^2+12n-5$ cells in that version and $26n^2+10n-5$ in the pocket cube. The travel of x grows from a constant to $2n+3$. We do not know whether it has to grow. With at most $n-1$ [hidden sliders](hole_free_bars.md#how-many-sliders) three positions of x are enough again.
 
 The quadratic area is necessary. Among graphs with $n$ vertices and $m=\lfloor\frac19\binom n2\rfloor$ edges, all but a vanishing fraction need at least $(\frac12\log_2\frac98-o(1))n^2\approx0.085\,n^2$ cells in every cube without a legal square, loose walls included. To see this, remove the dead ends from one part of $|P|$. A graph of minimum degree three is recovered by choosing which of at most $3(m-n)$ routes between branch points lie inside stations. So $S$ cells give at most $2^{S+3(m-n)}$ graphs up to a factor polynomial in $S$. There are at least $\binom{\binom n2}{m}/n!$ graphs. The bound follows by taking logarithms, and the density $\frac19$ makes it largest.
 
 ## Nothing but graphs
 
-**If just one face has no hole, $|P|$ is homotopy equivalent to a graph.** Say it is the yz face. Each layer of constant $x$ is the intersection of that face with full rectangles, and so is the set of steps to the next layer. Each part of such an intersection is contractible, since a loop in it bounds only cells that belong to both. Shrinking all parts gives a graph. So three bars with attached walls give exactly the graphs, and more bars give more. The loops themselves may be [knotted in any way](knot_cube.md).
+**If just one face has no hole, $|P|$ is homotopy equivalent to a graph.** Say it is the yz face. Each layer of constant $x$ is the intersection of that face with full rectangles, and so is the set of steps to the next layer. Each part of such an intersection is contractible, since a loop in it bounds only cells that belong to both. Shrinking all parts gives a graph. So three bars with attached walls give exactly the graphs, and [more bars](hole_free_bars.md) give more. The loops themselves may be [knotted in any way](knot_cube.md).
 
 ## Other ways to hold an island
 
-* **A thin wall across one corridor cell** closes that cell for every value of the third coordinate, so three rods cannot use it as a bridge. One hidden slider with two positions should repair this exactly. That argument is not written down here, and a [program](../../lab/hole_free_bars.py) tests small cases.
+* **A thin wall across one corridor cell** closes that cell for every value of the third coordinate, so three rods cannot use it as a bridge. [One hidden slider](hole_free_bars.md) with two positions repairs this exactly.
 * **A post between two opposite faces** is hit by the other two rods.
 * **A floor, a clear plate or an arch over the slot** must stay clear of the rod tip. The tip moves in and out with the third coordinate. If that travel is $T$, a groove needs depth at least $T/2$ to keep one end of the rod engaged at all times and at least $T$ for both ends. An opaque floor hides the tip. A clear plate keeps the view, but the rods can no longer stick out as handles.
 
@@ -101,6 +101,6 @@ The [checker](../../lab/test_hole_free.py) reads only the printed drawings. It f
 
 ## Scope and prior work
 
-The theorem concerns ideal rods and exact cells. It does not claim that the sizes are minimal. The third face contains one open room, and we do not know whether every graph has three faces made only of [corridors](hole_free_small.md#corridors-only).
+The theorem concerns ideal rods and exact cells. It does not claim that the sizes are minimal. The third face contains one open room. The complete graph $K_4$ also has three faces made only of [corridors](hole_free_small.md#corridors-only), and we do not know whether every graph does.
 
 [Bose, De Carufel, Dobbins, Kim and Viglietta](https://arxiv.org/abs/1507.02355) describe the cube and observe that its mazes cannot contain cycles. They report the closed curve with three tree shadows found by John R. Rickard, prove that the three shadows cannot all be paths, and build spheres with contractible shadows. We opened this paper. A targeted search found no treatment of general graphs, and we make no claim of priority.

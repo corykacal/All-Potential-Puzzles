@@ -1,4 +1,6 @@
-"""Sliding bars with pair rules and no loose wall. The faces of research/universal/hole_free.md with more bars.
+"""Sliding bars with rules between pairs and no loose wall.
+
+See research/universal/hole_free_bars.md.
 
 A machine is (sizes, rules). Bar i takes the positions 0, ..., sizes[i]-1.
 rules[i, j] with i < j is the set of allowed pairs. A missing entry allows all.
@@ -14,58 +16,69 @@ def legal(machine):
 
 
 def loose_cells(rows, columns, rule):
-    """Groups of closed cells that do not reach the rim, corner contact included."""
+    """Closed cells that do not reach the rim through closed cells sharing sides."""
     wall = set(product(range(-1, rows+1), range(-1, columns+1)))-set(rule)
-    groups = []
-    while wall:
-        group, stack = set(), [wall.pop()]
-        while stack:
-            r, c = stack.pop()
-            group.add((r, c))
-            for q in product((r-1, r, r+1), (c-1, c, c+1)):
-                if q in wall:
-                    wall.remove(q)
-                    stack.append(q)
-        if (-1, -1) not in group:
-            groups.append(group)
-    return groups
+    stack = [(-1, -1)]
+    wall.remove((-1, -1))
+    while stack:
+        r, c = stack.pop()
+        for q in ((r-1, c), (r+1, c), (r, c-1), (r, c+1)):
+            if q in wall:
+                wall.remove(q)
+                stack.append(q)
+    return wall
 
 
-def rectangles(cells):
-    """Cover a set of cells by full rectangles inside it, greedily."""
-    left, out = set(cells), []
-    while left:
-        r, c = min(left)
-        width = 1
-        while (r, c+width) in cells:
-            width += 1
-        height = 1
-        while all((r+height, c+k) in cells for k in range(width)):
-            height += 1
-        box = (range(r, r+height), range(c, c+width))
-        out.append(box)
-        left -= set(product(*box))
-    return out
+def product_sets(cells):
+    """Cover cells by products A x B inside the set, one for each different line.
+
+    Lines or columns are used, whichever have fewer different patterns.
+    """
+    def patterns(first, second):
+        lines, groups = {}, {}
+        for cell in cells:
+            lines.setdefault(cell[first], set()).add(cell[second])
+        for line, row in lines.items():
+            groups.setdefault(frozenset(row), set()).add(line)
+        return groups
+    by_row, by_column = patterns(0, 1), patterns(1, 0)
+    if len(by_row) <= len(by_column):
+        return [(lines, set(cells)) for cells, lines in by_row.items()]
+    return [(set(cells), lines) for cells, lines in by_column.items()]
 
 
-def hide_islands(machine):
-    """Open every loose wall piece and guard it with new two-position bars.
+def attach_walls(machine):
+    """Open every loose cell and replace the loose cells by hidden sliders.
 
-    A bar at 0 keeps the first bar of the pair out of the rectangle's rows, a
-    bar at 1 keeps the second bar out of its columns.
+    A slider at 0 keeps the first bar of its pair out of A. At 1 it keeps the
+    second bar out of B.
     """
     sizes, rules = list(machine[0]), dict(machine[1])
     for (i, j), rule in list(rules.items()):
-        loose = set().union(*loose_cells(sizes[i], sizes[j], rule))
-        for rows, columns in rectangles(loose):
+        loose = loose_cells(sizes[i], sizes[j], rule)
+        for A, B in product_sets(loose):
             new = len(sizes)
             sizes.append(2)
             rules[i, new] = {(a, w) for a in range(sizes[i]) for w in (0, 1)
-                             if w or a not in rows}
+                             if w or a not in A}
             rules[j, new] = {(b, w) for b in range(sizes[j]) for w in (0, 1)
-                             if not w or b not in columns}
+                             if not w or b not in B}
         rules[i, j] = set(rule) | loose
     return tuple(sizes), rules
+
+
+STREETS = ((5, 5), {(0, 1): {(y, z) for y in range(5) for z in range(5)
+                            if y % 2 == 0 or z % 2 == 0}})
+
+
+def side_by_side(*machines):
+    """Machines without any rule between them."""
+    sizes, rules = (), {}
+    for more, own in machines:
+        n = len(sizes)
+        sizes += tuple(more)
+        rules.update({(i+n, j+n): rule for (i, j), rule in own.items()})
+    return sizes, rules
 
 
 def ring_bars(d, missing=()):
