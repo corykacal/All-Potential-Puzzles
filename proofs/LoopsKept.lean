@@ -1,7 +1,7 @@
 /-!
 WORK IN PROGRESS. So far this file holds the definitions, the basic facts about walks and loops,
-and no_loops. Still unproved: same_loops, rods_keep_loops, split_keeps_loops and
-every_puzzle_keeps_loops.
+no_loops, same_loops and the stacking of machines. Still unproved: rods_keep_loops,
+split_keeps_loops and every_puzzle_keeps_loops.
 
 Every puzzle can be rebuilt from parts that only get in each other's way two at a time, and the
 new machine has the same solutions and the same loops.
@@ -430,6 +430,10 @@ theorem Flip.visible {v : V} (h : H → Bool) (f : Flip v x y) :
   | inl j => exact f.2 j fun e => n (congrArg _ e)
   | inr _ => rfl
 
+theorem OneMove.visible (h : H → Bool) (m : OneMove x y) : OneMove (join x h) (join y h) := by
+  obtain ⟨v, f⟩ := m
+  exact ⟨.inl v, Flip.visible h f⟩
+
 /-- A move of the machine moves a hidden piece or a visible one. -/
 theorem step_cases {s t : V ⊕ H → Bool} (m : OneMove s t) :
     (look .inl t = look .inl s ∧ OneMove (look .inr s) (look .inr t)) ∨
@@ -536,5 +540,231 @@ theorem crossing {s t : V ⊕ H → Bool} {a : List (V ⊕ H → Bool)} (w : Wal
       · rw [jr]; exact e2
 
 end Machines
+
+/-! ### Step 2. When hidden pieces keep the loops -/
+
+/-- What the hidden pieces must satisfy.
+
+* Over every legal position there is a hidden setting, hidden moves join any two of them, and
+  hidden moves make no loops of their own.
+* Over every legal move the settings that fit before and after it are joined to each other by
+  hidden moves that fit before and after it, and there is at least one.
+* Over every legal square some setting fits at all four corners. -/
+structure Tight (R : (V → Bool) → Prop) (L : (V → Bool) → (H → Bool) → Prop) : Prop where
+  fit : ∀ x h, L x h → R x
+  fill : ∀ x, R x → ∃ h, L x h
+  joined : ∀ x h g, L x h → L x g → ∃ a, Walk (L x) h a g
+  flat : ∀ x h g a b, Walk (L x) h a g → Walk (L x) h b g → Deform (L x) h a b
+  edge : ∀ x y, R x → R y → OneMove x y → ∃ h, L x h ∧ L y h
+  edge_joined : ∀ x y h g, OneMove x y → L x h ∧ L y h → L x g ∧ L y g →
+    ∃ a, Walk (fun k => L x k ∧ L y k) h a g
+  square : ∀ x y z u i j, i ≠ j → R x → R y → R z → R u → Flip i x y → Flip j y z →
+    Flip j x u → Flip i u z → ∃ h, L x h ∧ L y h ∧ L z h ∧ L u h
+
+section Main
+
+variable {R : (V → Bool) → Prop} {L : (V → Bool) → (H → Bool) → Prop}
+
+/-- The place of the first visible move can be changed at will. -/
+theorem Tight.recross (T : Tight R L) {x y : V → Bool} {h g : H → Bool} {t : V ⊕ H → Bool}
+    {a : List (V ⊕ H → Bool)} {c : List (H → Bool)} {w : List (V → Bool)}
+    (d : Walk (L x) h c g) (ok : L y g) (k : Walk (Full L) (join x h) a t)
+    (e : seen .inl (join x h) a = y :: w) :
+    ∃ b, Walk (Full L) (join y g) b t ∧ seen .inl (join y g) b = w ∧
+      Deform (Full L) (join x h) a (c.map (join x) ++ join y g :: b) := by
+  obtain ⟨m, c', g', b', rfl, k1, k2, k3, k4⟩ := crossing k e
+  have k1 : Walk (L x) h c' g' := k1
+  obtain ⟨v, f⟩ := (show OneMove x y from m)
+  obtain ⟨r, q⟩ := T.edge_joined x y g g' ⟨v, f⟩ ⟨d.last, ok⟩ ⟨k1.last, k2⟩
+  have qx : Walk (L x) g r g' := q.mono fun _ o => o.1
+  have qy : Walk (L y) g r g' := q.mono fun _ o => o.2
+  refine ⟨r.map (join y) ++ b', qy.inside.append k3, (seen_inside qy b').trans k4, ?_⟩
+  have h1 : Deform (Full L) (join x h) (c'.map (join x) ++ join y g' :: b')
+      ((c ++ r).map (join x) ++ join y g' :: b') :=
+    (T.flat x h g' _ _ k1 (d.append qx)).inside.right _
+  have h2 : Deform (Full L) (join x h) (c.map (join x) ++ (r.map (join x) ++ join y g' :: b'))
+      (c.map (join x) ++ join y g :: (r.map (join y) ++ b')) :=
+    Deform.left d.inside (slide f q b').symm
+  rw [List.map_append, List.append_assoc] at h1
+  exact h1.trans h2
+
+/-- Two walks of the machine with the same ends that show the same deform into each other. -/
+theorem Tight.alike (T : Tight R L) : ∀ (w : List (V → Bool)) {x : V → Bool} {h : H → Bool}
+    {t : V ⊕ H → Bool} {a b : List (V ⊕ H → Bool)}, Walk (Full L) (join x h) a t →
+    Walk (Full L) (join x h) b t → seen .inl (join x h) a = w → seen .inl (join x h) b = w →
+    Deform (Full L) (join x h) a b
+  | [], x, h, t, a, b, k, l, e, f => by
+    obtain ⟨_, c, rfl, k1⟩ := quiet k e
+    obtain ⟨_, d, rfl, l1⟩ := quiet l f
+    exact (T.flat x h _ c d k1 l1).inside
+  | y :: w, x, h, t, a, b, k, l, e, f => by
+    obtain ⟨m, c, g, a', rfl, k1, k2, k3, k4⟩ := crossing k e
+    have k1 : Walk (L x) h c g := k1
+    obtain ⟨b', l1, l2, l3⟩ := T.recross k1 k2 l f
+    have m : OneMove x y := m
+    have rest : Deform (Full L) (join x g) (join y g :: a') (join y g :: b') :=
+      .cons (S := Full L) k2 (m.visible g) (T.alike w k3 l1 k4 l2)
+    exact (Deform.left k1.inside rest).trans l3.symm
+
+/-- Every walk of the puzzle can be played between any two states of the machine. -/
+theorem Tight.lifts (T : Tight R L) {x y : V → Bool} {w : List (V → Bool)} (k : Walk R x w y) :
+    ∀ {h g}, L x h → L y g → ∃ a, Walk (Full L) (join x h) a (join y g) ∧
+      seen .inl (join x h) a = w := by
+  induction k with
+  | @stop x _ =>
+    intro h g ok ok'
+    obtain ⟨a, q⟩ := T.joined x h g ok ok'
+    have s := seen_inside q []
+    rw [List.append_nil] at s
+    exact ⟨_, q.inside, s⟩
+  | @move x y z w ok m k ih =>
+    intro h g oh og
+    obtain ⟨r, r1, r2⟩ := T.edge x y ok k.first m
+    obtain ⟨c, q⟩ := T.joined x h r oh r1
+    obtain ⟨b, k1, k2⟩ := ih r2 og
+    refine ⟨c.map (join x) ++ join y r :: b, q.inside.append (.move r1 (m.visible r) k1),
+      (seen_inside q _).trans ?_⟩
+    rw [seen_new (e := Sum.inl) (s := join x r) (t := join y r) m.ne, k2]
+    rfl
+
+/-- Walks of the machine show walks of the puzzle. -/
+theorem Tight.shows (T : Tight R L) {s t : V ⊕ H → Bool} {a : List (V ⊕ H → Bool)}
+    (w : Walk (Full L) s a t) : Walk R (look .inl s) (seen .inl s a) (look .inl t) := by
+  induction w with
+  | stop ok => exact .stop (T.fit _ _ ok)
+  | move ok m _ ih =>
+    rcases step_cases m with ⟨p, _⟩ | ⟨_, q⟩
+    · rw [seen_same p, ← p]; exact ih
+    · rw [seen_new q.ne]; exact .move (T.fit _ _ ok) q ih
+
+/-- A deformation in the machine shows a deformation in the puzzle. -/
+theorem Tight.down (T : Tight R L) {s : V ⊕ H → Bool} {a b : List (V ⊕ H → Bool)}
+    (d : Deform (Full L) s a b) : Deform R (look .inl s) (seen .inl s a) (seen .inl s b) := by
+  induction d with
+  | refl _ _ => exact .refl _ _
+  | symm _ ih => exact ih.symm
+  | trans _ _ ih1 ih2 => exact ih1.trans ih2
+  | cons ok m _ ih =>
+    rcases step_cases m with ⟨p, _⟩ | ⟨_, q⟩
+    · rw [seen_same p, seen_same p, ← p]; exact ih
+    · rw [seen_new q.ne, seen_new q.ne]; exact .cons (T.fit _ _ ok) q ih
+  | @back s t a ok m =>
+    rcases step_cases m with ⟨p, _⟩ | ⟨_, q⟩
+    · rw [seen_same p, seen_same p.symm]; exact .refl _ _
+    · rw [seen_new q.ne, seen_new q.ne.symm]; exact .back _ (T.fit _ _ ok) q
+  | @square s t r u i j a n oy oz ou f g f' g' =>
+    have hid : ∀ {i : H} {s t : V ⊕ H → Bool}, Flip (.inr i) s t → look .inl t = look .inl s :=
+      fun f => funext fun v => f.2 (.inl v) (by simp)
+    have vis : ∀ {v : V} {s t : V ⊕ H → Bool}, Flip (.inl v) s t →
+        Flip v (look .inl s) (look .inl t) :=
+      fun f => ⟨f.1, fun j n => f.2 (.inl j) fun e => n (Sum.inl.inj e)⟩
+    cases i with
+    | inl i =>
+      have f1 := vis f
+      have g1 := vis g'
+      cases j with
+      | inl j =>
+        have f2 := vis f'
+        have g2 := vis g
+        rw [seen_new (OneMove.ne ⟨_, f1⟩), seen_new (OneMove.ne ⟨_, g2⟩),
+          seen_new (OneMove.ne ⟨_, f2⟩), seen_new (OneMove.ne ⟨_, g1⟩)]
+        exact .square _ (fun e => n (congrArg _ e)) (T.fit _ _ oy) (T.fit _ _ oz) (T.fit _ _ ou)
+          f1 g2 f2 g1
+      | inr j =>
+        rw [seen_new (OneMove.ne ⟨_, f1⟩), seen_same (hid g), seen_same (hid f'),
+          seen_new (OneMove.ne ⟨_, g1⟩), hid g]
+        exact .refl _ _
+    | inr i =>
+      cases j with
+      | inl j =>
+        have f2 := vis f'
+        have g2 := vis g
+        rw [seen_same (hid f), seen_new (OneMove.ne ⟨_, g2⟩), seen_new (OneMove.ne ⟨_, f2⟩),
+          seen_same (hid g'), hid g']
+        exact .refl _ _
+      | inr j =>
+        rw [seen_same (hid f), seen_same (hid g), seen_same (hid f'), seen_same (hid g')]
+        exact .refl _ _
+
+/-- A deformation in the puzzle can be played in the machine. -/
+theorem Tight.up (T : Tight R L) {x : V → Bool} {w w' : List (V → Bool)} (d : Deform R x w w') :
+    ∀ {h t a b}, Walk (Full L) (join x h) a t → Walk (Full L) (join x h) b t →
+      seen .inl (join x h) a = w → seen .inl (join x h) b = w' →
+      Deform (Full L) (join x h) a b := by
+  induction d with
+  | refl x w => intro h t a b k l e f; exact T.alike w k l e f
+  | symm _ ih => intro h t a b k l e f; exact (ih l k f e).symm
+  | @trans x w1 w2 w3 d1 _ ih1 ih2 =>
+    intro h t a b k l e f
+    have walk : Walk R x w2 (look .inl t) := (d1.walk _).1 (e ▸ T.shows k)
+    obtain ⟨c, q1, q2⟩ := T.lifts walk k.first (show L (look .inl t) (look .inr t) from k.last)
+    rw [join_look] at q1
+    exact (ih1 k q1 e q2).trans (ih2 q1 l q2 f)
+  | @cons x y w w' _ m _ ih =>
+    intro h t a b k l e f
+    obtain ⟨_, c, g, a', rfl, k1, k2, k3, k4⟩ := crossing k e
+    have k1 : Walk (L x) h c g := k1
+    obtain ⟨b', l1, l2, l3⟩ := T.recross k1 k2 l f
+    have rest : Deform (Full L) (join x g) (join y g :: a') (join y g :: b') :=
+      .cons (S := Full L) k2 (m.visible g) (ih k3 l1 k4 l2)
+    exact (Deform.left k1.inside rest).trans l3.symm
+  | @back x y w oy m =>
+    intro h t a b k l e f
+    have ox := T.fit _ _ k.first
+    -- choose a setting that fits before and after the move, and do both moves there
+    obtain ⟨g, g1, g2⟩ := T.edge x y ox oy m
+    obtain ⟨c, q⟩ := T.joined x h g k.first g1
+    obtain ⟨a1, k1, k2, k3⟩ := T.recross q g2 k e
+    obtain ⟨a2, l1, l2, l3⟩ := T.recross (.stop g2) g1 k1 k2
+    have l3 : Deform (Full L) (join y g) a1 (join x g :: a2) := l3
+    have h1 : Deform (Full L) (join x h) a (c.map (join x) ++ a2) :=
+      k3.trans (Deform.left q.inside
+        ((Deform.cons (S := Full L) (y := join y g) g2 (m.visible g) l3).trans
+          (.back (S := Full L) (y := join y g) a2 g2 (m.visible g))))
+    exact h1.trans (T.alike w (q.inside.append l1) l ((seen_inside q a2).trans l2) f)
+  | @square x y z u i j w n oy oz ou f g f' g' =>
+    intro h t a b k l e e'
+    have ox := T.fit _ _ k.first
+    -- choose a setting that fits at all four corners, and go round the square there
+    obtain ⟨r, r1, r2, r3, r4⟩ := T.square x y z u i j n ox oy oz ou f g f' g'
+    obtain ⟨c, q⟩ := T.joined x h r k.first r1
+    obtain ⟨a1, k1, k2, k3⟩ := T.recross q r2 k e
+    obtain ⟨a2, l1, l2, l3⟩ := T.recross (.stop r2) r3 k1 k2
+    have l3 : Deform (Full L) (join y r) a1 (join z r :: a2) := l3
+    have h1 : Deform (Full L) (join x h) a (c.map (join x) ++ join u r :: join z r :: a2) :=
+      k3.trans (Deform.left q.inside
+        ((Deform.cons (S := Full L) (y := join y r) r2 (OneMove.visible r ⟨i, f⟩) l3).trans
+          (.square (S := Full L) (y := join y r) (z := join z r) (u := join u r) (i := .inl i)
+            (j := .inl j) a2 (fun e => n (Sum.inl.inj e)) r2 r3 r4 (f.visible r) (g.visible r)
+            (f'.visible r) (g'.visible r))))
+    have way : Walk (Full L) (join x r) (join u r :: join z r :: a2) t :=
+      .move (S := Full L) r1 (OneMove.visible r ⟨j, f'⟩)
+        (.move (S := Full L) r4 (OneMove.visible r ⟨i, g'⟩) l1)
+    refine h1.trans (T.alike _ (q.inside.append way) l ((seen_inside q _).trans ?_) e')
+    rw [seen_new (e := Sum.inl) (s := join x r) (t := join u r) (OneMove.ne ⟨_, f'⟩),
+      seen_new (e := Sum.inl) (s := join u r) (t := join z r) (OneMove.ne ⟨_, g'⟩), l2]
+    rfl
+
+/-- **The same loops.** If the hidden pieces are tight, then every walk of the puzzle can be
+played between any two states of the machine, and two walks of the machine with the same ends
+deform into each other exactly when the walks that they show do. -/
+theorem same_loops (T : Tight R L) : SameLoops Sum.inl R (Full L) where
+  fit _ ok := T.fit _ _ ok
+  fill x ok := by
+    obtain ⟨h, k⟩ := T.fill x ok
+    exact ⟨join x h, k, rfl⟩
+  play w := T.shows w
+  lift {s t w} hs ht k := by
+    obtain ⟨a, k1, k2⟩ := T.lifts k hs ht
+    rw [join_look] at k1 k2
+    rw [join_look] at k1
+    exact ⟨a, k1, k2⟩
+  loops {s t a b} h k := by
+    refine ⟨T.down, fun d => ?_⟩
+    have up := T.up d (h := look .inr s) (t := t) (a := a) (b := b)
+    rw [join_look] at up
+    exact up h k rfl rfl
+
+end Main
 
 end LoopsKept
