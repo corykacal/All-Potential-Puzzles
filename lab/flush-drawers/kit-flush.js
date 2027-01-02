@@ -1,5 +1,5 @@
 // A seed becomes one printable Flush puzzle with four graded levels.
-// Still missing: final choice by the full measures, filling unused openings, tuning. The output format is final.
+// Still missing: final choice by the full measures, tuning, better stored kits. The output format is final.
 //
 // One print has two upper bars with two 5 by 5 windows each. Every window is a
 // small maze with a round pocket in the middle. Each upper bar fits in four
@@ -87,6 +87,9 @@
   const HOME = place([2, 2, 2, 2]), ENDS = [];
   for (let k = 0; k < 16; k++) ENDS.push(place([k & 8 ? 4 : 0, k & 4 ? 4 : 0, k & 2 ? 4 : 0, k & 1 ? 4 : 0]));
 
+  // The cell of each window a position stands on, as a bit: bar 1 over lower bar 1 and 2, then bar 2
+  const CELL = [[0, 2], [0, 3], [1, 2], [1, 3]].map(([i, j]) => Int32Array.from({length: 2401}, (_, s) => { const u = (s / STEP[i] | 0) % 7 - 1, v = (s / STEP[j] | 0) % 7 - 1; return u < 0 || v < 0 || u > 4 || v > 4 ? 0 : 1 << u * M + v; }));
+
   /** Fewest pushes from home to every position. Returns how many positions can be reached. */
   function spread(a, b, c, d) {
     ok.fill(0); far.fill(-1);
@@ -164,7 +167,7 @@
   // recently. Values are counted in tenths. A push of value x is taken with weight e^(-x/10).
   const WEIGHT = new Float64Array(160).fill(148.4131591025766);
   for (let i = 1; i < 160; i++) WEIGHT[i] = WEIGHT[i - 1] * .9048374180359595;
-  let STALE = globalThis.STALE || .05;
+  const STALE = .02;
   const seen = new Int16Array(700), look = [new Int16Array(2800), new Int16Array(2800)], pull = [new Float64Array(12000), new Float64Array(12000)];
   const recent = new Int16Array(10), visits = new Uint8Array(700), low = new Int16Array(4);
   /** Typical number of pushes of a simulated player, the median of some runs. */
@@ -208,7 +211,7 @@
 
   // ---- A kit ----------------------------------------------------------------
 
-  const DEFAULTS = {trials: 200000, tuning: 5000, runs: 40, depth: [10, 18, 25, 30], effort: [22, 130, 300, 600]};
+  const DEFAULTS = {trials: 200000, tuning: 20000, runs: 40, depth: [10, 18, 25, 30], effort: [22, 130, 300, 600]};
   const chance = Float64Array.from({length: 1024}, (_, k) => -R.ln((k + .5) / 1024));
 
   /** The four windows of pose p. A genome is two windows of bar 1, two of bar 2 with their pocket sides, and the pose of each level. */
@@ -243,15 +246,42 @@
       const n = spread(...assembly(g, g[6 + l]));
       link(n);
       const pushes = guess(n, id[starts[l]], o.runs, R.random(1), 4 * o.effort[l]);
-      sum += 3 * Math.max(0, Math.abs(R.ln(pushes / o.effort[l])) - .1);
+      // The fast player needs a little longer than the one in rules.js, this line was fitted on 63 puzzles
+      sum += 3 * Math.max(0, Math.abs(.134 + .916 * R.ln(pushes) - R.ln(o.effort[l])) - .1);
       if (sum > limit) return sum;
     }
     return sum;
   }
 
+  /** The four windows as printed: bar 1 as it lies, bar 2 in pose 0. */
+  const printed = g => assembly(g, 0);
+  /** Openings of the printed windows that a pin enters in at least one of the four levels. */
+  function visited(g) {
+    const all = [0, 0, 0, 0];
+    for (let p = 0; p < 4; p++) {
+      const n = spread(...assembly(g, p)), here = [0, 0, 0, 0];
+      for (let h = 0; h < n; h++) { const s = order[h]; for (let k = 0; k < 4; k++) here[k] |= CELL[k][s]; }
+      for (let k = 0; k < 4; k++) {
+        // Turning a bar over twice puts it back, so the same turn leads from the level to the print
+        const bar2 = k > 1, back = bar2 && p > 1 ? 5 - k : k;
+        let w = here[k];
+        if (bar2 && p & 1) w = flipV(w);
+        if (bar2 && p & 2) w = flipU(w);
+        all[back] |= w;
+      }
+    }
+    return all;
+  }
+  /** Fills what no level can reach, except where that would leave a loose piece of wall. */
+  function filled(w, used) {
+    if (sound(w & used)) return w & used;
+    for (let k = 0; k < 25; k++) if (w >> k & 1 && !(used >> k & 1) && sound(w ^ 1 << k)) w ^= 1 << k;
+    return w;
+  }
+
   /** One print with four levels. The same seed and options always give the same kit. */
   function make(seed, options = {}) {
-    const o = {...DEFAULTS, ...options}, {list, near, turned} = windows(), dice = R.random(seed), poses = [0, 1, 2, 3];
+    const o = {...DEFAULTS, ...options}, {list, near} = windows(), dice = R.random(seed), poses = [0, 1, 2, 3];
     for (let i = 3; i; i--) { const j = dice(i + 1); [poses[i], poses[j]] = [poses[j], poses[i]]; }
     let keep = [dice(list.length), dice(list.length), dice(list.length), dice(list.length), dice(2), dice(2), ...poses];
     for (const full of [false, true]) {
@@ -268,10 +298,10 @@
       }
       if (o.log) o.log(full, least, keep);
     }
-    const starts = [], table = w => Array.from({length: 25}, (_, k) => w >> k & 1);
+    const starts = [], used = visited(keep), table = w => Array.from({length: 25}, (_, k) => w >> k & 1);
     cost(keep, o, Infinity, false, starts);
-    const kit = {kind: "flush", nx: 2, ny: 2, m: M, home: [2, 2, 2, 2], seed,
-      bars: [[list[keep[0]], list[keep[1]]], [turned[keep[4]][keep[2]], turned[keep[5]][keep[3]]]].map(pair => ({rules: pair.map(table)})), levels: []};
+    const rules = printed(keep).map((w, k) => table(filled(w, used[k])));
+    const kit = {kind: "flush", nx: 2, ny: 2, m: M, home: [2, 2, 2, 2], seed, options, bars: [{rules: rules.slice(0, 2)}, {rules: rules.slice(2)}], levels: []};
     for (let l = 0; l < 4; l++) {
       const level = {pose: [0, keep[6 + l]], start: starts[l] || [2, 2, 2, 2]}, d = R.design(kit, level), answer = R.solve(d);
       level.depth = answer.depth; level.states = answer.states; level.effort = R.effort(d)[1];
