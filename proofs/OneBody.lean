@@ -988,6 +988,156 @@ def Space (n m : Nat) (S : Nat → Nat → Bool) (N : R) (P : Pose R) : Prop :=
    ∃ j, j ≤ m ∧ 0 < P.d ∧ P.d ≤ N ∧ OnPage j P ∧ InPage n m S j N P.x P.y ∧
      (P.d = N ∨ (OnWall n m N P.x P.y ∧ ∀ p, p < n → S j p = true → ¬ Hole m j p N P)))
 
+/-! ## Small facts about products -/
+
+theorem all_nil {α : Type} {p : α → Prop} : (∀ x ∈ ([] : List α), p x) ↔ True :=
+  ⟨fun _ => trivial, fun _ _ h => absurd h (List.not_mem_nil _)⟩
+
+theorem le_trans {a b c : R} (h : a ≤ b) (g : b ≤ c) : a ≤ c := Num.le_trans' _ _ _ h g
+
+theorem nat_succ (n : Nat) : (nat (n+1) : R) = nat n + 1 := by rw [one_eq]; rfl
+
+theorem nat_le {a b : Nat} (h : a ≤ b) : (nat a : R) ≤ nat b := by
+  obtain ⟨k, rfl⟩ := Nat.le.dest h
+  have e := nat_nonneg (R := R) k
+  rw [nat_add]
+  lin
+
+theorem nat_lt {a b : Nat} (h : a < b) : (nat a : R) + 1 ≤ nat b := by
+  have e := nat_le (R := R) (Nat.succ_le_of_lt h)
+  rw [nat_succ] at e
+  exact e
+
+theorem sq_nonneg (a : R) : 0 ≤ a * a := by
+  rcases Num.le_total' (0 : R) a with h | h
+  · exact mul_nonneg h h
+  · have g : 0 ≤ -a := by lin
+    lin [mul_nonneg g g]
+
+/-- The page point `b k = (k, 1 - k^2)` seen along the normal `(2j, 1)` of step `j`. The
+value is largest exactly at `k = j`. -/
+theorem normal_page (j k : R) : 2 * j * k + (1 - k * k) = 1 + j * j - (k - j) * (k - j) := by ring
+
+/-! ## Group 1, the tie -/
+
+theorem tie_free (N : R) (P : Pose R) :
+    (∀ F ∈ (tie : List (Field R)), ¬ F.blocks N P) ↔ P.y + 2 * P.w3 = 0 := by
+  simp only [tie, List.forall_mem_cons, all_nil, and_true, Field.blocks, Field.v1, Field.v2, Field.v3]
+  constructor
+  · rintro ⟨h1, h2⟩
+    lin
+  · intro h
+    constructor <;> lin
+
+/-! ## Group 2, the pages -/
+
+theorem atTop_blocks (N : R) (P : Pose R) (cuts : List (Cut R)) (e1 e2 e3 : R) :
+    (atTop cuts e1 e2 e3).blocks N P ↔
+      ∀ c ∈ cuts, c.a * (P.x + P.w2) + c.b * (P.y - P.w1) + c.c * P.d < c.k * N := by
+  have h1 : (atTop cuts e1 e2 e3).v1 P = P.x + P.w2 := by
+    show 1 * P.x + P.w2 * 1 - P.w3 * 0 = P.x + P.w2
+    ring
+  have h2 : (atTop cuts e1 e2 e3).v2 P = P.y - P.w1 := by
+    show 1 * P.y + P.w3 * 0 - P.w1 * 1 = P.y - P.w1
+    ring
+  have h3 : (atTop cuts e1 e2 e3).v3 P = P.d := by
+    show 1 * P.d + P.w1 * 0 - P.w2 * 0 = P.d
+    ring
+  unfold Field.blocks
+  rw [h1, h2, h3]
+  exact Iff.rfl
+
+/-- A number between `0` and `m d` that avoids the gaps between multiples of `d` is a
+multiple of `d`. -/
+theorem multiple {u d : R} : ∀ m : Nat, 0 ≤ u → u ≤ nat m * d →
+    (∀ i, i < m → ¬ (nat i * d < u ∧ u < (nat i + 1) * d)) → ∃ j, j ≤ m ∧ u = nat j * d
+  | 0, h, g, _ => ⟨0, Nat.le_refl 0, by
+      have e : (nat 0 : R) * d = 0 := zero_mul d
+      lin⟩
+  | m+1, h, g, k => by
+    rcases lt_or_ge (nat m * d) u with a | a
+    · refine ⟨m+1, Nat.le_refl _, ?_⟩
+      have b := k m (Nat.lt_succ_self m)
+      rw [nat_succ] at g ⊢
+      have c : ¬ u < (nat m + 1) * d := fun c => b ⟨a, c⟩
+      lin
+    · obtain ⟨j, hj, e⟩ := multiple m h a fun i hi => k i (Nat.lt_succ_of_lt hi)
+      exact ⟨j, Nat.le_succ_of_le hj, e⟩
+
+/-- The contacts of group 2 leave free exactly the positions whose height is between `0`
+and `N` and whose tilt shows one of the pages `0, ..., m`. -/
+theorem pages_free (N : R) (m : Nat) (P : Pose R) :
+    (∀ F ∈ (pages m : List (Field R)), ¬ F.blocks N P) ↔
+      0 ≤ P.d ∧ P.d ≤ N ∧ ∃ j, j ≤ m ∧ OnPage j P := by
+  simp only [pages, List.forall_mem_append, List.forall_mem_map, List.forall_mem_cons, all_nil,
+    and_true, atTop_blocks, List.mem_range, OnPage]
+  generalize P.x + P.w2 = u
+  generalize P.y - P.w1 = v
+  generalize P.d = d
+  constructor
+  · rintro ⟨⟨⟨⟨h1, h2, h3, h4, h5, h6, h7⟩, h8⟩, h9⟩, h10⟩
+    have d0 : 0 ≤ d := by lin only [h1]
+    have d1 : d ≤ N := by lin only [h2]
+    refine ⟨d0, d1, ?_⟩
+    rcases lt_or_ge 0 d with hd | hd
+    · have u0 : 0 ≤ u := Classical.byContradiction fun k => h6 ⟨by lin only [hd], by lin only [k]⟩
+      have u1 : u ≤ nat m * d := Classical.byContradiction fun k => h7 ⟨by lin only [hd], by lin only [k]⟩
+      obtain ⟨j, hj, e⟩ := multiple m u0 u1 fun i hi k =>
+        h8 i hi ⟨by lin only [hd], by lin only [k.1], by lin only [k.2]⟩
+      refine ⟨j, hj, e, ?_⟩
+      have e2 := mulEQ e (nat j)
+      have g1 : ¬ (1 + nat j * nat j) * d < 2 * nat j * u + v := fun k =>
+        h9 j (Nat.lt_succ_of_le hj) ⟨by lin only [hd], by lin only [k]⟩
+      have g2 : ¬ 2 * nat j * u + v < (1 + nat j * nat j) * d := fun k =>
+        h10 j (Nat.lt_succ_of_le hj) ⟨by lin only [hd], by lin only [hd, e], by lin only [hd, e], by lin only [k]⟩
+      lin only [g1, g2, e2]
+    · have e : d = 0 := by lin only [hd, d0]
+      refine ⟨0, Nat.zero_le m, ?_⟩
+      have e1 := mulEQ e ((nat m + 1) * (nat m + 1) + 1)
+      have n0 : (nat 0 : R) = 0 := rfl
+      rw [n0, e]
+      constructor
+      · lin only [e1, h3, h4, h5]
+      · lin only [e1, h3, h4, h5]
+  · rintro ⟨d0, d1, j, hj, e, f⟩
+    have j0 := nat_nonneg (R := R) j
+    have m0 := nat_nonneg (R := R) m
+    have j1 := nat_le (R := R) hj
+    have s0 : (0 : R) ≤ nat j + nat m := by lin only [j0, m0]
+    have p0 := mul_nonneg j0 d0
+    have p1 := mul_nonneg (sub_nonneg j1) d0
+    have p2 := mul_nonneg (mul_nonneg (sub_nonneg j1) s0) d0
+    have p3 := mul_nonneg m0 d0
+    have p4 := mul_nonneg (mul_nonneg m0 m0) d0
+    have p5 := mul_nonneg (mul_nonneg j0 j0) d0
+    refine ⟨⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+    · intro k; lin only [k, d0]
+    · intro k; lin only [k, d1]
+    · intro k; lin only [k, e, p1, p3, p4, d0]
+    · intro k; lin only [k, e, f, p0, p5, p3, p4, d0]
+    · intro k; lin only [k, e, f, p0, p2, p3, d0]
+    · intro k; lin only [k.2, e, p0]
+    · intro k; lin only [k.2, e, p1]
+    · rintro i _ ⟨_, a, b⟩
+      rcases Nat.lt_or_ge i j with h | h
+      · have g := mul_nonneg (sub_nonneg (nat_lt (R := R) h)) d0
+        lin only [b, e, g]
+      · have g := mul_nonneg (sub_nonneg (nat_le (R := R) h)) d0
+        lin only [a, e, g]
+    · rintro i _ ⟨_, a⟩
+      have g := mul_nonneg (sq_nonneg (nat i - nat j : R)) d0
+      have e2 := mulEQ e (nat i)
+      lin only [a, e2, f, g]
+    · rintro i _ ⟨_, a, b, c⟩
+      rcases Nat.lt_trichotomy i j with h | h | h
+      · have g := mul_nonneg (sub_nonneg (nat_lt (R := R) h)) d0
+        lin only [b, e, g]
+      · subst h
+        have e2 := mulEQ e (nat i)
+        lin only [c, e2, f]
+      · have g := mul_nonneg (sub_nonneg (nat_lt (R := R) h)) d0
+        lin only [a, e, g]
+
 /-! ## Whole numbers are an example -/
 
 instance : Num Int where
@@ -1014,7 +1164,8 @@ example : (contacts (R := Int) 3 3 fun j p => j != 0 && (p != (j+1) % 3)).length
 
 /-! ## What is missing
 
-1. Each of the five groups leaves free exactly the positions that its comment names.
+1. Groups 3, 4 and 5 leave free exactly the positions that their comments name. Groups 1
+   and 2 are done, in `tie_free` and `pages_free`.
 2. All contacts together leave free exactly the positions in `Space`.
 3. Every contact is open in its escape direction, so two opposing rods can carry it out.
 -/
