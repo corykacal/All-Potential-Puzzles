@@ -3,7 +3,8 @@ WORK IN PROGRESS. Proved: `whole_steps`, the main theorem, for motions in small 
 converse for solids `step_slides`, both together in `small_iff_whole`, the example
 `hook_needs_groups`, and `glide_whole_steps`, the main theorem for continuous motion on any line
 without gaps, and its converse in `glide_iff_whole` and `glide_iff_rounded`. The real numbers are
-built here as such a line. Still missing: single parts for blocks.
+built here as such a line. For rectangular blocks single parts are enough, in `single_steps` and
+`glide_iff_single`. Still missing: the final text of this header.
 
 Whole steps are enough.
 
@@ -1222,7 +1223,7 @@ noncomputable instance : Continuum Real where
     · have h : r.below (m + k * (c + 1) - k * (c + 1)) c := h
       rwa [Int.add_sub_cancel] at h)
 
-/-! ### Groups are needed -/
+/-! ### Blocks move one at a time -/
 
 /-- A whole step of a single part. -/
 def Solo (M : P → Prop) (g h : P → A → Int) : Prop :=
@@ -1232,6 +1233,170 @@ def Solo (M : P → Prop) (g h : P → A → Int) : Prop :=
 theorem Solo.step {M : P → Prop} {g h : P → A → Int} : Solo M g h → Step M g h :=
   fun ⟨p, x, e, unit, m, go, rest⟩ =>
     ⟨(· = p), x, e, unit, ⟨p, rfl⟩, fun _ c => c ▸ m, fun _ c => c ▸ go, rest⟩
+
+theorem Walk.mono {R : Rules P A} {E E' : (P → A → Int) → (P → A → Int) → Prop}
+    (sub : ∀ g h, E g h → E' g h) {g h : P → A → Int} {n : Nat} (w : Walk R E g n h) :
+    Walk R E' g n h := by
+  induction w with
+  | stay ok => exact .stay ok
+  | step _ s ok ih => exact .step ih (sub _ _ s) ok
+
+/-- Every part in `M` is a rectangular block. The cells of `p` fill the box from `lo p` to
+`hi p`. -/
+def Blocks (shape : P → (A → Int) → Prop) (M : P → Prop) (lo hi : P → A → Int) : Prop :=
+  ∀ p, M p → ∀ c, shape p c ↔ ∀ x, lo p x ≤ c x ∧ c x ≤ hi p x
+
+/-- In a finite group some part has the largest value of `r`. -/
+theorem in_front (r : P → Int) (S : P → Prop) :
+    ∀ l : List P, (∃ p, p ∈ l ∧ S p) → ∃ p, S p ∧ ∀ q, q ∈ l → S q → r q ≤ r p
+  | [], ⟨_, h, _⟩ => nomatch h
+  | a :: l, h => by
+    by_cases t : ∃ p, p ∈ l ∧ S p
+    · obtain ⟨p, sp, top⟩ := in_front r S l t
+      by_cases c : S a ∧ r p < r a
+      · refine ⟨a, c.1, fun q m sq => ?_⟩
+        rcases List.mem_cons.1 m with rfl | m
+        · exact Int.le_refl _
+        · have := top q m sq
+          omega
+      · refine ⟨p, sp, fun q m sq => ?_⟩
+        rcases List.mem_cons.1 m with rfl | m
+        · exact Int.not_lt.1 fun d => c ⟨sq, d⟩
+        · exact top q m sq
+    · obtain ⟨p, m, sp⟩ := h
+      have only : ∀ q, q ∈ a :: l → S q → q = a := fun q m sq =>
+        (List.mem_cons.1 m).resolve_right fun m => t ⟨q, m, sq⟩
+      refine ⟨p, sp, fun q m' sq => ?_⟩
+      rw [only q m' sq, only p m sp]
+      exact Int.le_refl _
+
+open Classical in
+/-- When a group of blocks can step, the block that is furthest ahead can step alone. Only a block
+of the group could be in its way, and that block would be further ahead. -/
+theorem first_goes {shape : P → (A → Int) → Prop} {g h k : P → A → Int} {S : P → Prop} {x : A}
+    {e : Int} (ok : Legal (solids shape) g) (ok' : Legal (solids shape) h)
+    (go : ∀ p, S p → h p x = g p x + e) (rest : ∀ p y, (S p → y ≠ x) → h p y = g p y)
+    {lo hi : P → A → Int} (blocks : Blocks shape S lo hi) {r : P → Int}
+    (face : (e = 1 ∧ ∀ q, r q = g q x + hi q x) ∨ (e = -1 ∧ ∀ q, r q = -(g q x + lo q x)))
+    {p : P} (sp : S p) (top : ∀ q, S q → r q ≤ r p) (one : k p x = g p x + e)
+    (others : ∀ q y, (q = p → y ≠ x) → k q y = g q y) : Legal (solids shape) k := by
+  have clear : ∀ q c d, p ≠ q → shape p c → shape q d → ¬ ∀ y, k p y + c y = k q y + d y := by
+    intro q c d ne hc hd same
+    have kq : ∀ y, k q y = g q y := fun y => others q y fun s => absurd s.symm ne
+    have kp : ∀ y, y ≠ x → k p y = g p y := fun y yx => others p y fun _ => yx
+    have s := same x
+    rw [one, kq] at s
+    by_cases sq : S q
+    · have bc := (blocks p sp c).1 hc
+      have inside : lo p x ≤ c x + e ∧ c x + e ≤ hi p x := by
+        have := bc x
+        have := (blocks q sq d).1 hd x
+        have t := top q sq
+        rcases face with ⟨rfl, f⟩ | ⟨rfl, f⟩ <;> rw [f, f] at t <;> omega
+      obtain ⟨c', cx, cy⟩ : ∃ c' : A → Int, c' x = c x + e ∧ ∀ y, y ≠ x → c' y = c y :=
+        ⟨fun y => if y = x then c x + e else c y, if_pos rfl, fun _ yx => if_neg yx⟩
+      refine legal_whole.1 ok p q c' d ne ((blocks p sp _).2 fun y => ?_) hd fun y => ?_ <;>
+        by_cases yx : y = x
+      · rw [yx, cx]
+        exact inside
+      · rw [cy y yx]
+        exact bc y
+      · rw [yx, cx]
+        omega
+      · rw [cy y yx, ← kp y yx, ← kq y]
+        exact same y
+    · refine legal_whole.1 ok' p q c d ne hc hd fun y => ?_
+      rw [rest q y fun s => absurd s sq, ← kq y, ← same y]
+      by_cases yx : y = x
+      · subst yx
+        rw [go p sp, one]
+      · rw [rest p y fun _ => yx, kp y yx]
+  rw [legal_whole]
+  intro q r c d ne hc hd same
+  by_cases qp : q = p
+  · subst qp
+    exact clear r c d ne hc hd same
+  · by_cases rp : r = p
+    · subst rp
+      exact clear q d c (Ne.symm ne) hd hc fun y => (same y).symm
+    · refine legal_whole.1 ok q r c d ne hc hd fun y => ?_
+      rw [← others q y fun s => absurd s qp, ← others r y fun s => absurd s rp]
+      exact same y
+
+open Classical in
+/-- The blocks of a group make one step after another, and the one furthest ahead goes first. -/
+theorem one_by_one {shape : P → (A → Int) → Prop} {M : P → Prop} {lo hi : P → A → Int}
+    (blocks : Blocks shape M lo hi) {h : P → A → Int} (ok' : Legal (solids shape) h) {x : A}
+    {e : Int} (unit : e = 1 ∨ e = -1) (n : Nat) :
+    ∀ (l : List P) (S : P → Prop) (g : P → A → Int), l.length = n → (∀ p, S p → p ∈ l) →
+      (∀ p, S p → M p) → Legal (solids shape) g → (∀ p, S p → h p x = g p x + e) →
+      (∀ p y, (S p → y ≠ x) → h p y = g p y) →
+      ∃ k, k ≤ n ∧ Walk (solids shape) (Solo M) g k h := by
+  induction n with
+  | zero =>
+    intro l S g len cover _ ok _ rest
+    have same : h = g := funext fun p => funext fun y => rest p y fun s => by
+      have := cover p s
+      rw [List.eq_nil_of_length_eq_zero len] at this
+      exact nomatch this
+    exact ⟨0, Nat.le_refl _, by rw [same]; exact .stay ok⟩
+  | succ n ih =>
+    intro l S g len cover mov ok go rest
+    by_cases some : ∃ p, S p
+    · obtain ⟨r, face⟩ : ∃ r : P → Int, (e = 1 ∧ ∀ q, r q = g q x + hi q x) ∨
+          (e = -1 ∧ ∀ q, r q = -(g q x + lo q x)) :=
+        unit.elim (fun u => ⟨_, .inl ⟨u, fun _ => rfl⟩⟩) fun u => ⟨_, .inr ⟨u, fun _ => rfl⟩⟩
+      obtain ⟨p, sp, top⟩ := in_front r S l (some.elim fun p s => ⟨p, cover p s, s⟩)
+      let k : P → A → Int := fun q y => if q = p ∧ y = x then g q y + e else g q y
+      have one : k p x = g p x + e := if_pos ⟨rfl, rfl⟩
+      have others : ∀ q y, (q = p → y ≠ x) → k q y = g q y := fun q y c =>
+        if_neg fun d => c d.1 d.2
+      have okk := first_goes ok ok' go rest (fun q sq => blocks q (mov q sq)) face sp
+        (fun q sq => top q (cover q sq) sq) one others
+      obtain ⟨j, sj, w⟩ := ih (l.erase p) (fun q => S q ∧ q ≠ p) k
+        (by rw [List.length_erase_of_mem (cover p sp), len]; rfl)
+        (fun q s => (List.mem_erase_of_ne s.2).2 (cover q s.1)) (fun q s => mov q s.1) okk
+        (fun q s => by rw [others q x fun c => absurd c s.2]; exact go q s.1)
+        (fun q y c => by
+          by_cases qp : q = p
+          · subst qp
+            by_cases yx : y = x
+            · subst yx
+              rw [go q sp, one]
+            · rw [rest q y fun _ => yx, others q y fun _ => yx]
+          · rw [rest q y fun s => c ⟨s, qp⟩, others q y fun s => absurd s qp])
+      exact ⟨1 + j, by omega,
+        (Walk.step (.stay ok) ⟨p, x, e, unit, mov p sp, one, others⟩ okk).trans w⟩
+    · have same : h = g := funext fun p => funext fun y => rest p y fun s => absurd ⟨p, s⟩ some
+      exact ⟨0, Nat.zero_le _, by rw [same]; exact .stay ok⟩
+
+/-- **Blocks need no groups.** When every part that may move is a rectangular block, every walk of
+group steps can be replaced by a walk of single steps. Each group step becomes at most one step for
+every block. Parts that never move, like the box, can have any shape. -/
+theorem single_steps {movers : List P} {shape : P → (A → Int) → Prop} {M : P → Prop}
+    (cover : ∀ p, M p → p ∈ movers) {lo hi : P → A → Int} (blocks : Blocks shape M lo hi)
+    {g h : P → A → Int} {n : Nat} (walk : Walk (solids shape) (Step M) g n h) :
+    ∃ k, k ≤ movers.length * n ∧ Walk (solids shape) (Solo M) g k h := by
+  induction walk with
+  | stay ok => exact ⟨0, Nat.zero_le _, .stay ok⟩
+  | step w s ok ih =>
+    obtain ⟨i, si, wi⟩ := ih
+    obtain ⟨S, x, e, unit, _, mov, go, rest⟩ := s
+    obtain ⟨k, sk, wk⟩ := one_by_one blocks ok unit movers.length movers S _ rfl
+      (fun p s => cover p (mov p s)) mov w.legal go rest
+    exact ⟨i + k, by rw [Nat.mul_succ]; omega, wi.trans wk⟩
+
+/-- **For blocks, continuous motion reaches exactly what whole steps of single blocks reach.** -/
+theorem glide_iff_single [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {shape : P → (A → Int) → Prop} {M : P → Prop} {lo hi : P → A → Int}
+    (blocks : Blocks shape M lo hi) {g h : P → A → Int} :
+    Glide (solids shape) M (marks g : P → A → T) (marks h) ↔
+      ∃ k, Walk (solids shape) (Solo M) g k h :=
+  (glide_iff_whole allp all).trans
+    ⟨fun ⟨_, w⟩ => let ⟨k, _, u⟩ := single_steps (fun p _ => allp p) blocks w; ⟨k, u⟩,
+      fun ⟨k, w⟩ => ⟨k, w.mono fun _ _ => Solo.step⟩⟩
+
+/-! ### Other parts need groups -/
 
 inductive Hook
   | ring
@@ -1365,5 +1530,7 @@ end GridMotion
 #print axioms GridMotion.glide_whole_steps
 #print axioms GridMotion.glide_iff_whole
 #print axioms GridMotion.glide_iff_rounded
+#print axioms GridMotion.single_steps
+#print axioms GridMotion.glide_iff_single
 #print axioms GridMotion.hook_together
 #print axioms GridMotion.hook_needs_groups
