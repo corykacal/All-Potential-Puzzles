@@ -33,7 +33,7 @@
     shift: 5, rail: 2.4,          // the lid slides this far before it lifts, and its catches hold by this much
     click: .8, bevel: .35         // bumps that keep the lid shut (0 for none), broken edges on the print bed
   };
-  const colors = {body: "#4a3326", top: "#4a3326", drawer: "#f4ead8", gem: "#ff1746", bar: ["#1e6fe0", "#ffc400"]};
+  const colors = {body: "#553a2a", top: "#553a2a", drawer: "#fff3dc", gem: "#ff1746", bar: ["#1e6fe0", "#ffc400"]};
 
   /** Every dimension that follows from a kit and the print settings. Plain numbers and lists only. */
   function frame(kit, settings = {}) {
