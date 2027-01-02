@@ -1,4 +1,4 @@
-// Unfinished: the test does not compute the strength of pegs, struts and maze walls yet.
+// A finished study, set aside. Not tested: the strength of pegs, struts and maze walls, and what only a print can show.
 //
 // The printable solids of Flush, in millimetres.
 //

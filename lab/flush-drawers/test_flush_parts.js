@@ -1,4 +1,4 @@
-// Unfinished: strength of pegs and walls is not computed here yet.
+// Not computed here: the strength of pegs, struts and maze walls.
 //
 // The printable solids of Flush against the rules, on the sample kit.
 //   node --test lab/flush-drawers/test_flush_parts.js
