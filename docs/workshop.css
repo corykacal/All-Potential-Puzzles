@@ -9,7 +9,7 @@
   --press:inset 0 1px 3px #1d2b4040;
   --inset:inset 0 1px 2px #1d2b401f;
   --round:6px;
-  --pad:14px;
+  --pad:14px; --head:164px;
   font:15px/1.5 Tahoma,"Segoe UI",system-ui,sans-serif;
   color:var(--ink);background:#cbd8e1;
 }
@@ -26,7 +26,7 @@ header{
   margin-bottom:14px;border-bottom:1px solid #6f8ba3;
   background:#8fc0e8 url("sky.png") 50% 100%/1920px 200px repeat-x;
 }
-.head{position:relative;height:164px}
+.head{position:relative;height:var(--head)}
 .brand{position:absolute;inset:0;background:url("title.png") 0 100%/640px 200px no-repeat}
 .brand::after{
   content:"";position:absolute;inset:0 136px 0 auto;width:620px;
@@ -349,6 +349,23 @@ footer .source{font-size:14px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tip);border:1px solid #c79a3a;border-radius:8px;box-shadow:0 3px 10px #1d2b4040;
   padding:10px 16px;z-index:4;overflow-wrap:anywhere}
 
+/* The list scrolls inside its own window, which fits under the header and
+   follows the page down. Soft shadows show where more puzzles wait. */
+@media(min-width:1011px){
+  .picker{
+    position:sticky;top:8px;display:flex;flex-direction:column;
+    max-height:max(280px,calc(100svh - var(--head) - 28px));
+  }
+  #families{
+    flex:1;min-height:0;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:#7f93aa #dde2e7;border-radius:0 0 7px 7px;
+    background:
+      linear-gradient(var(--face) 40%,transparent) top/100% 40px no-repeat local,
+      linear-gradient(transparent,var(--face) 60%) bottom/100% 40px no-repeat local,
+      linear-gradient(#1d2b4038,transparent) top/100% 12px no-repeat scroll,
+      linear-gradient(transparent,#1d2b4038) bottom/100% 12px no-repeat scroll;
+  }
+}
 @media(min-width:901px){
   /* Let the sticky preview travel beside the controls only. The guide
      below must never cover the player buttons as the page scrolls. */
@@ -365,7 +382,7 @@ footer .source{font-size:14px}
   #families span{display:none}
 }
 @media(max-height:880px){
-  .head{height:158px}
+  :root{--head:158px}
 }
 /* One column. The list becomes a grid of icons. */
 @media(max-width:1010px){
@@ -388,9 +405,8 @@ footer .source{font-size:14px}
   .brand::after{display:none}
 }
 @media(max-width:600px){
-  :root{--pad:10px}
+  :root{--pad:10px;--head:190px}
   .wrap{width:calc(100% - 12px)}
-  .head{height:190px}
   .brand{background:url("title-small.png") 4px 100%/250px 200px no-repeat}
   .head .tools{top:8px;bottom:auto;left:0;flex-direction:row}
   .head .tools>*{flex:1;width:auto}

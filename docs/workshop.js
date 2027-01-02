@@ -158,8 +158,15 @@
       p.kit==="Generated"?"Use 4–7 cells per side and 4–11 sliders plus the key. The solution starts from the pictured packing.":
       p.assembly==="Custom box"?"Choose the number of cells along each axis and 2–12 pieces. Custom pieces can differ in shape.":notes[family];
   }
+  // Bring the chosen puzzle into the list's window without moving the page.
+  function showChosen() {
+    const list=$("families"), box=list.getBoundingClientRect();
+    const chosen=list.querySelector('[data-val="'+family+'"]').getBoundingClientRect();
+    if (chosen.top<box.top+8) list.scrollTop-=box.top+8-chosen.top;
+    else if (chosen.bottom>box.bottom-8) list.scrollTop+=chosen.bottom-box.bottom+8;
+  }
   function refresh() {
-    mark("families",family); mark("level",level);
+    mark("families",family); showChosen(); mark("level",level);
     const custom=read("printFields").pitch!==currentEngine().defaults(level,size).pitch;
     mark("size",autoSize?"auto":custom?"custom":size);
     mark("mode",expert?"expert":"basic"); mark("views",view);
