@@ -35,6 +35,8 @@ Each picture is rendered from the puzzle's own 3D parts. Click one to open it.
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#roll"><img width="256" src="art/puzzles/roll.png" alt="Roll. One up to six up."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#tilt"><img width="256" src="art/puzzles/tilt.png" alt="Tilt. Cover four flags."></a>
 <a href="https://corykacal.github.io/All-Potential-Puzzles/#snake"><img width="256" src="art/puzzles/snake.png" alt="Snake. Fold a brick into a heart."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#stopper"><img width="256" src="art/puzzles/stopper.png" alt="Stopper. Fill the box, top flat."></a>
+<a href="https://corykacal.github.io/All-Potential-Puzzles/#keybunch"><img width="256" src="art/puzzles/keybunch.png" alt="Key Bunch. Free the gold key."></a>
 </p>
 
 Every puzzle has a question behind it. Follow the link to see what we found.
@@ -48,6 +50,8 @@ Every puzzle has a question behind it. Follow the link to see what we found.
 | **Roll** | Roll a die from 1 up to 6 up. | [How does each roll limit the next?](research/puzzles/rolling_mission.md) | [roll.js](docs/roll.js) |
 | **Tilt** | Tilt the tray until four pucks cover four flags at once. | [What does it cost to land every piece together?](research/travel/three_clocks.md) | [tilt.js](docs/tilt.js) |
 | **Snake** | Unfold a brick of 36 cubes on one cord and fold it into a heart. | [Can one chain close into two given shapes?](research/background/folding.md) | [snake.js](docs/snake.js) |
+| **Stopper** | Slide every block into the box until the top is flat. | [Can pieces that fit still have no way in?](research/background/packing.md) | [stopper.js](docs/stopper.js) |
+| **Key Bunch** | Slide three keys through one tight ring until the gold one comes free. | [How often must parts step back to stay level?](research/travel/height_bounds.md) | [keybunch.js](docs/keybunch.js) |
 
 ## Print one
 
