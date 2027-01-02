@@ -6125,10 +6125,10 @@ Search the web before proving something, then record here what was found. `says`
 
 ### effort_makes_care
 - cite: Zenkri, Bolenz, Pachur, Brock, Human Exploration in Complex Problem-Solving Tasks: More Effortful Interaction Leads to Higher Efficiency, Adaptive Behavior 33, 2025, 321 to 332, https://doi.org/10.1177/10597123251364738
-- says: Measured on 263 people. They opened an on-screen lockbox of sliders that block one another in ways not shown. When each move cost more effort or time, people explored more attentively and searched more efficiently. The institute's summary says the three conditions were a plain mouse, a delayed mouse and a device that had to be pushed and pulled, and that the last had the strongest effect.
-- read: abstract, secondary for the three conditions
+- says: Measured on 263 people, 249 of them analysed. They opened an on-screen lockbox of six sliders that block one another in ways not shown. One group used a plain mouse, one a mouse that froze for 2.5 seconds after each try, and one a device they had to grasp and push against a simulated force. In the two costlier conditions people went back to failed positions less often and became efficient sooner, most of all with the device. All three groups ended at about the same level.
+- read: full manuscript (preprint version)
 - gives: A human study of sliders that lock one another. Results from clicking need not carry over to hands.
-- limits: The lockbox was virtual. Effect sizes were not seen.
+- limits: The lockbox was virtual. Many of the device group came from an earlier study, so people were not all assigned at random. No significance tests or effect sizes are given. Effort and the feel of force cannot be told apart.
 - use: Do not grade a printed slider puzzle from clicks in the web version alone. Test the printed parts, and count repeated failed tries.
 - for: B example
 - where: research/background/human.md
@@ -6462,6 +6462,126 @@ Search the web before proving something, then record here what was found. `says`
 - use: Before a design round, pick one class we lack and ask which theorem it could show.
 - for: example
 - where: research/background/manifestations.md
+
+### overlooked_removal
+- cite: Adams, Converse, Hales, Klotz, People systematically overlook subtractive changes, Nature 592, 2021, 258 to 261, https://doi.org/10.1038/s41586-021-03380-y
+- says: Measured on people. In one experiment 197 people had to steady a roof of toy bricks for a bonus that shrank with each brick added. Taking away the one support was free and best. 41 per cent did it, and 61 per cent when told that removing bricks is free. In a grid puzzle with 299 people, three practice grids without feedback raised the better removing answer from 49 to 63 per cent. Extra mental load lowered it slightly over three more experiments with 1,153 people (g = 0.18).
+- read: main text and tables, not the supplement
+- gives: Taking something away is a step people often fail to think of, even when it is allowed, cheap and in plain view.
+- limits: Mostly samples from the USA. A smaller study in Germany and Japan pointed the same way. Most tasks were design tasks with many answers, not puzzles with one goal.
+- use: To hide a key step, make it a removal or an emptying, not an added piece. To make the same puzzle easier, say on the sheet that pieces may be taken out.
+- for: example
+- where: research/background/human.md
+
+### unseen_tower_state
+- cite: Fansher, Shah, Helie, The effect of mode of presentation on Tower of Hanoi problem solving, Cognition 224, 2022, 105041, https://doi.org/10.1016/j.cognition.2022.105041
+- says: Measured on people with 15 minutes for each tower. With five disks, 93 per cent finished when the screen showed the disks and 63 per cent when they had to keep them in mind (129 students). A planned repeat with 371 people gave 87 and 55 per cent. Those who finished from memory used fewer moves. They also waited longer between moves, about 14 seconds against 5 in the repeat.
+- read: both experiments, in full
+- gives: The same moves and states become much harder when the position is out of sight, and people plan more before each move.
+- limits: Screen against memory, with no wooden tower. The memory groups could ask to see the position. Moves were counted only for those who finished. Doing the first tower from memory raised later completion in the repeat (p = 0.049), not in the first experiment.
+- use: Treat hiding the position as a difficulty setting of its own. Start hidden puzzles at a smaller size than open ones, and give a way to look again.
+- for: cost example
+- where: research/background/hidden_state.md
+
+### movable_sticks_no_gain
+- cite: Spiridonov, Erofeeva, Klowait, Morozov, Ardislamov, The modulating role of sources of difficulty in interactive matchstick algebra, Frontiers in Psychology 16, 2026, 1691864, https://doi.org/10.3389/fpsyg.2025.1691864
+- says: Measured on people with matchstick sums, 5 minutes each. A 2011 study had found success 2.5 times as high on the hardest type when sticks could be moved. Here 105 people, who first laid out each sum themselves, showed no clear gain on any type. Two later experiments had 88 and 73 people. With sums laid out for them, only the type where X must become V gained clearly, 100 against 83 per cent on paper and 96 against 82 in virtual reality. Laying out the sum first gave no clear gain.
+- read: full
+- gives: A large claimed benefit of handling the parts did not repeat. The one clear gain came where a symbol that reads as one shape had to be broken up, and only when the sum was handed over ready laid.
+- limits: A conceptual repeat, not an exact copy. The authors say their data do not prove a zero effect. People moved the sticks little, so solving by hand was hardly tested.
+- use: Do not expect loose parts alone to make an insight easier. If the key step is to split something that looks whole, parts that visibly come apart may help. Test that step with loose and with fixed parts.
+- for: example
+- where: research/fun/solving_and_quitting.md
+
+### nine_dot_practice
+- cite: Kershaw, Ohlsson, Training for Insight: The Case of the Nine-Dot Problem, Proceedings of the Cognitive Science Society 23, 2001, https://conferences.inf.ed.ac.uk/cogsci2001/pdf-files/0489.pdf
+- says: Measured on 90 students, 30 in each group, with 4 minutes for a variant of the nine dots. Six short exercises needed a turn where there is no dot, and six needed crossing lines through inner dots. After them 63 per cent solved it, against 37 per cent without exercises. After exercises that taught the unhelpful habit 27 per cent did, not significantly below no exercises. Of those who missed at most four of the twelve helpful exercises, 17 of 19 solved the puzzle, against 2 of the other 11.
+- read: full
+- gives: An impasse can be opened by practising the missing kinds of move in tiny puzzles first.
+- limits: One variant, one session. The split by exercise score was not random, so it may reflect ability.
+- use: When a puzzle turns on an unusual move, put a few tiny puzzles before it that cannot be solved without that move, and check that players solve them. Leave them out for the expert version.
+- for: example
+- where: research/background/human.md
+
+### easier_played_longer
+- cite: Lomas, Patel, Forlizzi, Koedinger, Optimizing Challenge in an Educational Game Using Large-Scale Design Experiments, Proceedings of CHI, 2013, 89 to 98, https://doi.org/10.1145/2470654.2470668
+- says: Measured on 10,478 and then 69,642 sessions of a free online number game with settings given at random. The idea that middling difficulty holds people longest was not borne out. In the first experiment the largest targets were hit 63 per cent of the time and the smallest 29 per cent, and the largest led to 34 per cent more tries and 18 per cent more time. In the second, easier settings were also played longer in almost all cases. Players with large targets learned more slowly.
+- read: full
+- gives: Assigned difficulty showed no sweet spot for staying with a game. The easiest targets were best for staying and not for learning.
+- limits: A number game of many short tries, not a puzzle with one long solution. Sessions were counted, not people. Learning was compared only among those who passed 30 tries. The authors say the game may never have been easy enough to show a peak.
+- use: Open a set with easy instances and give many different ones, not repeats. Do not judge how well a set teaches by how long people play.
+- for: example
+- where: research/fun/difficulty_levels.md
+
+### knot_strength_guesses
+- cite: Croom, Firestone, Tangled Physics: Knots Strain Intuitive Physical Reasoning, Open Mind 8, 2024, 1170 to 1190, https://doi.org/10.1162/opmi_a_00159
+- says: Measured on people online, who picked the stronger of two knots from four that look alike. Guessing gives 50 per cent. They scored 42 per cent from photographs (49 people), 45 from drawn models (50), 50 from videos that turned the knot (84) and 37 when a line diagram was added (96). All but the video score were significantly below guessing. Another 79 people matched the same photographs to the right diagram 92.5 per cent of the time, where guessing gives 25.
+- read: full
+- gives: People can see how a cord runs and still not foresee what it will do when pulled.
+- limits: Nobody handled a cord. Only four small knots were used, and the study was not registered in advance.
+- use: In cord puzzles let the player pull and find out. Do not expect a picture to tell them which knot holds, and use that gap when a surprise is wanted.
+- for: example
+- where: research/background/human.md
+
+### unasked_help
+- cite: Sierksma, Brummelman, "Here, Let Me Do It for You": Psychological Consequences of Receiving Direct and Indirect Help in Childhood, Child Development 96, 2025, 1660 to 1674, https://doi.org/10.1111/cdev.14259
+- says: Measured on 619 children aged 7 to 9 in three studies with missing piece puzzles. Some were given the answer, some a hint and some nothing, without asking. Over all three, both the answer (B = 0.32) and the hint (B = 0.29) lowered how able they felt at the task. Only the answer clearly lowered liking for it. In the third study both kinds of help made children choose easier puzzles next. Time spent on a puzzle with no solution did not change significantly.
+- read: results and discussion
+- gives: A hint nobody asked for lowered a child's confidence about as much as being told the answer.
+- limits: The help was never requested, so this says nothing against hints a player opens by choice. Effects were modest. The second study, held online, did not repeat them, and the third did not repeat the drop in felt ability at the task.
+- use: Keep hints folded or behind a button that only the player opens. Offer a nudge before the answer, and never show help on a timer.
+- for: example
+- where: research/background/human.md
+
+### unfinished_task_pull
+- cite: Ghibellini, Meier, Interruption, recall and resumption: a meta-analysis of the Zeigarnik and Ovsiankina effects, Humanities and Social Sciences Communications 12, 2025, 962, https://doi.org/10.1057/s41599-025-05000-w
+- says: A joint analysis of 59 publications on interrupted tasks. The well known claim that unfinished tasks are remembered better did not hold. Over 38 publications the ratio of unfinished to finished tasks recalled was 0.99. The claim that people go back to unfinished tasks fared better. They took them up again about 67 per cent of the time over 21 publications.
+- read: results and discussion
+- gives: An unsolved puzzle is not kept in mind by itself, but people tend to return to one they were stopped in.
+- limits: Most studies are old and their methods differ a lot. The authors take 50 per cent as the chance rate, which is a rough yardstick. Being interrupted is not the same as giving up.
+- use: Let a puzzle rest safely in the middle of a solution, so it can be left on a table and taken up again. Do not force a reset when play stops.
+- for: example
+- where: research/background/human.md
+
+### five_lock_birds
+- cite: Auersperg, Kacelnik, von Bayern, Explorative Learning and Functional Inferences on a Five-Step Means-Means-End Problem in Goffin's Cockatoos (Cacatua goffini), PLOS ONE 8, 2013, e68979, https://doi.org/10.1371/journal.pone.0068979
+- says: Measured on ten cockatoos with a food box shut by five different locks, each blocking the next. One bird opened all five without help within 100 minutes. Five more managed it, each after both adding locks step by step and watching another bird. Once a bird had opened a lock, it failed on that lock later in only 7 of 32 cases, and the second opening was much faster. With one lock taken out, birds touched the right remaining lock first more often than by chance.
+- read: full
+- gives: In a chain of different locks the time goes into the first opening of each one. Later openings are much quicker.
+- limits: Ten birds in four small groups. The effects of watching, adding locks and extra time cannot be told apart. Several later tests were not significant, among them the one with all five locks in the usual order.
+- use: To lengthen a chain of locks, try a new kind of lock before another copy. For teaching, make a version where locks can be added one at a time.
+- for: example
+- where: research/background/human.md
+
+### finger_span_lengths
+- cite: Durlach, Delhorne, Wong, Ko, Rabinowitz, Hollerbach, Manual discrimination and identification of length by the finger-span method, Perception and Psychophysics 46, 1989, 29 to 38, https://doi.org/10.3758/bf03208071
+- says: Measured on people holding objects between thumb and forefinger. For lengths of 10 to 20 mm the smallest difference they noticed was about 1 mm, and it grew with length. Naming which length of a set is in the hand was much harder than comparing two. A set spread over 90 mm carried about 2 bits, and a set spread over 18 mm about 1 bit.
+- read: abstract
+- gives: Two bits is what naming four sizes without error would carry, and one bit is two sizes. So a pinch alone names few sizes, even over a wide range.
+- limits: The number of people was not seen. Pinch only. The step from bits to a count of sizes is ours.
+- use: In a kit sorted by feel, use at most four lengths over a 90 mm range, or two over 18 mm. Keep the steps well above 1 mm, and add a notch if more kinds are needed.
+- for: example
+- where: research/puzzles/tactile.md
+
+### child_fingertip_gaps
+- cite: Peters, Goldreich, Tactile Spatial Acuity in Childhood: Effects of Age and Fingertip Size, PLOS ONE 8, 2013, e84650, https://doi.org/10.1371/journal.pone.0084650
+- says: Measured on children aged 6 to 16, with 116 tested and 100 analysed. They felt which way a pattern of grooves ran under a still index finger. The groove width they could just tell averaged 1.45 or 1.63 mm, depending on the test. At a given age, larger fingertips did slightly worse (r = 0.21). Acuity did not change significantly with age.
+- read: results and discussion
+- gives: An average for the finest groove pattern whose direction a child can feel with a resting finger.
+- limits: Fine grooves pressed on a still finger. Children varied a good deal (standard deviation 0.5 to 0.6 mm). A moving finger can notice much finer texture, and printed layers add texture of their own.
+- use: Start with ridges and gaps of any felt mark at least 3 mm wide, about twice the measured average, and test them. Use coarse direction or count as the code, not fine texture.
+- for: example
+- where: research/puzzles/tactile.md
+
+### tablet_to_wooden_tower
+- cite: Tarasuik, Demaria, Kaufman, Transfer of Problem Solving Skills from Touchscreen to 3D Model by 3- to 6-Year-Olds, Frontiers in Psychology 8, 2017, 1586, https://doi.org/10.3389/fpsyg.2017.01586
+- says: Measured on 49 children in Croatia aged 3 to 6, with four tries at a three disk tower set five moves from its goal. One group used only the wooden tower. Two practised on a tablet and ended on the wooden one. The kind of practice made no detectable difference to the number of moves. The older half (4.6 to 6.5 years) improved (d = 0.80). The younger half (3.1 to 4.4 years) did not. This agrees with an earlier Australian study of children aged 4 to 6.
+- read: results and discussion
+- gives: For a very small puzzle, practice on a screen carried over to the real object from about age four and a half.
+- limits: Groups of 16 or 17, so a modest difference could be missed. Children who practised on wood gained more speed per move. The tower has no fiddly hand motion, and the tablet kept the same rules.
+- use: A web version may serve as practice for a printed one when the moves are plain placements. Do not assume it for puzzles with tight or hidden motion, and do not aim a three disk tower at 3 year olds.
+- for: example
+- where: research/background/human.md
 
 ## Puzzles on sale or on screen that are close to ours
 
