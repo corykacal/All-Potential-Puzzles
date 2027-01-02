@@ -1,0 +1,103 @@
+'UniversalPuzzle.small_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.one_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.machine_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.run_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.blind_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.blind_play_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.blind_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.blind_strategy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.blind_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.blind_box_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.blind_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.solve_blind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.solve_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.one_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.turns_keep_apart' does not depend on any axioms
+'BlindPlay.not_every_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlindPlay.no_short_program' depends on axioms: [propext, Classical.choice, Quot.sound]
+@BlindPlay.blind_play : ∀ {P S V : Type} {g : Nat} {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g}
+  {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool} {pos : (V → Bool) → P} [inst : UniversalPuzzle.Listed V]
+  {Z : UniversalPuzzle.Puzzle P},
+  Z.Undoable →
+    (∀ (p : P), ∃ x, pos x = p) →
+      UniversalPuzzle.Right C out σ pos Z →
+        ∀ (p : P) (l : List P),
+          BlindPlay.Walk Z p l →
+            ∃ prog t,
+              List.length prog =
+                  (2 * 2 ^ UniversalPuzzle.size V + l.length + 2) * (2 * UniversalPuzzle.size V + 4 * g + 10) ∧
+                UniversalPuzzle.Fits C out σ t ∧
+                  pos (UniversalPuzzle.shown t) = BlindPlay.final p l ∧
+                    BlindPlay.Blindly (UniversalPuzzle.Fits C out σ) (fun s => pos (UniversalPuzzle.shown s)) prog p l t
+@BlindPlay.blind_play_short : ∀ {P S V : Type} {g : Nat} {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g}
+  {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool} {pos : (V → Bool) → P} [inst : UniversalPuzzle.Listed V]
+  {Z : UniversalPuzzle.Puzzle P},
+  Z.Undoable →
+    (∀ (p : P), ∃ x, pos x = p) →
+      UniversalPuzzle.Right C out σ pos Z →
+        (∀ (x y : V → Bool), pos x = pos y → x = y) →
+          ∀ (p : P) (l : List P),
+            BlindPlay.Walk Z p l →
+              ∃ prog t,
+                List.length prog = (l.length + 2) * (2 * UniversalPuzzle.size V + 4 * g + 10) ∧
+                  UniversalPuzzle.Fits C out σ t ∧
+                    pos (UniversalPuzzle.shown t) = BlindPlay.final p l ∧
+                      BlindPlay.Blindly (UniversalPuzzle.Fits C out σ) (fun s => pos (UniversalPuzzle.shown s)) prog p l
+                        t
+@BlindPlay.blind_solution : ∀ {I P : Type} {L : (I → Bool) → Prop} {read : (I → Bool) → P}
+  {Z : UniversalPuzzle.Puzzle P},
+  BlindPlay.Blind L read Z →
+    ∀ {p q : P} {k : Nat},
+      Z.Route p k q →
+        ∃ prog t,
+          L t ∧
+            read t = q ∧
+              ∀ (s : I → Bool),
+                L s →
+                  read s = p →
+                    BlindPlay.run L prog s = t ∧ ∃ m, m ≤ List.length prog ∧ UniversalPuzzle.Play L read s k m t
+@BlindPlay.blind_strategy : ∀ {I P : Type} {L : (I → Bool) → Prop} {read : (I → Bool) → P}
+  {Z : UniversalPuzzle.Puzzle P},
+  BlindPlay.Blind L read Z →
+    ∀ (f : BlindPlay.Strategy P),
+      f.Fair Z →
+        ∃ player,
+          ∀ (shake : Nat → (I → Bool) → I → Bool),
+            (∀ (n : Nat) (s : I → Bool), L s → L (shake n s) ∧ read (shake n s) = read s) →
+              ∀ (s : I → Bool),
+                L s →
+                  ∀ (n : Nat),
+                    L (BlindPlay.rounds L read player shake s n).fst ∧
+                      (BlindPlay.rounds L read player shake s n).snd = f.visits (read s) n
+BlindPlay.blind_box : ∀ (P : Type) [inst : UniversalPuzzle.Listed P],
+  P →
+    ∃ K x F read,
+      UniversalPuzzle.Short F ∧
+        F.length = 28 * (UniversalPuzzle.size P * UniversalPuzzle.size P) + 66 * UniversalPuzzle.size P + 3 ∧
+          UniversalPuzzle.size K =
+              12 * (UniversalPuzzle.size P * UniversalPuzzle.size P) + 28 * UniversalPuzzle.size P + 4 ∧
+            ∀ (Z : UniversalPuzzle.Puzzle P),
+              Z.Undoable →
+                ∃ σ,
+                  UniversalPuzzle.Plays (UniversalPuzzle.Setting F σ) read Z
+                      (24 * (UniversalPuzzle.size P * UniversalPuzzle.size P) + 52 * UniversalPuzzle.size P + 6) ∧
+                    BlindPlay.Blind (UniversalPuzzle.Setting F σ) read Z
+BlindPlay.blind_iff_undoable : ∀ (P : Type) [inst : UniversalPuzzle.Listed P],
+  P →
+    ∀ (Z : UniversalPuzzle.Puzzle P),
+      Z.Undoable ↔
+        ∃ K x F read d,
+          UniversalPuzzle.Short F ∧
+            UniversalPuzzle.Plays (UniversalPuzzle.Meets F) read Z d ∧ BlindPlay.Blind (UniversalPuzzle.Meets F) read Z
+@BlindPlay.solve_blind : ∀ {I P : Type} [inst : UniversalPuzzle.Listed I] (L : (I → Bool) → Prop)
+  (read : (I → Bool) → P) (goal : I → Bool),
+  L goal → ∃ prog, ∀ (s : I → Bool), (∃ k m, UniversalPuzzle.Play L read s k m goal) → BlindPlay.run L prog s = goal
+@BlindPlay.solve_puzzle : ∀ {I P : Type} {L : (I → Bool) → Prop} {read : (I → Bool) → P}
+  [inst : UniversalPuzzle.Listed I] {Z : UniversalPuzzle.Puzzle P} {d : Nat},
+  UniversalPuzzle.Plays L read Z d →
+    ∀ (q : P),
+      ∃ prog t, L t ∧ read t = q ∧ ∀ (s : I → Bool), L s → (∃ k, Z.Route (read s) k q) → BlindPlay.run L prog s = t
+BlindPlay.one_list : ∀ (I : Type) [inst : UniversalPuzzle.Listed I],
+  ∃ prog,
+    ∀ (P : Type) (L : (I → Bool) → Prop) (read : (I → Bool) → P) (s goal : I → Bool),
+      (∃ k m, UniversalPuzzle.Play L read s k m goal) → BlindPlay.Passes L prog s goal

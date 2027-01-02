@@ -1,9 +1,12 @@
 """Second look at "two gates on one bridge": the rule on seven switches from the picture of its
-board, the walk around the loop, and the search that excludes a double crossing on six switches.
+board, the walk around the loop, the search that excludes a double crossing on six switches, and the
+list of all rules on five switches in which two walls cross and touch.
 
     python -B lab/curvature_rule_review.py
+    python -B lab/curvature_rule_review.py --five     also print the list for five switches
 """
-from itertools import combinations, product
+import sys
+from itertools import combinations, permutations, product
 
 TOP, MIDDLE, BOTTOM = '01100 01101 00101'.split(), '01110 01111 00111'.split(), '01010 01011 00011'.split()
 BRIDGE = '00101 10101 10100 10000 10010 11010 01010'.split()           # from B to D
@@ -179,7 +182,73 @@ def six_switches():
     return tried, found
 
 
-def main():
+# ---------------------------------------------------------------- five switches
+
+def five_switches():
+    """All classes of connected rules on five switches without a seven-of-eight block in which two walls
+    cross and touch.  A setting is a number below 32.  Up to symmetry the walls belong to switches 0 and 1
+    and touch at setting 0, so 0, 1, 2 are allowed and 3 is not."""
+    cubes = []
+    for s in combinations(range(5), 3):
+        a, b, c = (1 << i for i in s)
+        for v in range(32):
+            if not v & (a | b | c):
+                cubes.append(sum(1 << (v | x) for x in (0, a, b, c, a | b, a | c, b | c, a | b | c)))
+
+    def fill(r):
+        going = True
+        while going:
+            going = False
+            for m in cubes:
+                if (r & m) != m and ((r & m) ^ m) & (((r & m) ^ m) - 1) == 0:
+                    r |= m
+                    going = True
+        return r
+
+    def wall(r, i):
+        """Settings with switch i off next to the wall of switch i at setting 0."""
+        seen, todo = {0}, [0]
+        while todo:
+            v = todo.pop()
+            for j in range(5):
+                w = v ^ 1 << j
+                if j != i and w not in seen and r >> w & 1 and r >> (w | 1 << i) & 1:
+                    seen.add(w)
+                    todo.append(w)
+        return seen
+
+    start = fill(0b111)
+    seen, todo, found = {start}, [start], set()
+    while todo:
+        r = todo.pop()
+        h, k = wall(r, 0), wall(r, 1)
+        crosses = [v for v in h & k if r >> (v | 3) & 1]
+        if crosses:
+            found.add(r)
+            more = [1 << (v ^ 1 << j) for v in range(32) if r >> v & 1 for j in range(5)]
+        else:
+            more = [1 << w | 1 << (w | 1) for v in h for w in (v ^ 1 << j for j in range(1, 5))]
+            more += [1 << w | 1 << (w | 2) for v in k for w in (v ^ 1 << j for j in (0, 2, 3, 4))]
+        for m in more:
+            if r & m != m:
+                q = fill(r | m)
+                if not q >> 3 & 1 and q not in seen:
+                    seen.add(q)
+                    todo.append(q)
+    maps = []
+    for p in permutations(range(5)):
+        q = [sum((v >> i & 1) << p[i] for i in range(5)) for v in range(32)]
+        maps += [[1 << (x ^ f) for x in q] for f in range(32)]
+    classes, done = [], set()
+    for r in sorted(found):
+        if r not in done:
+            places = [v for v in range(32) if r >> v & 1]
+            done.update(sum(m[v] for v in places) for m in maps)
+            classes.append(places)
+    return classes, len(found), len(seen)
+
+
+def main(five=False):
     rule = seven_switches()
     print(len(rule), 'settings')
     for start in range(0, len(rule), 10):
@@ -194,7 +263,12 @@ def main():
                                        for k, x in beside])
     tried, found = six_switches()
     print('six switches: %d partial paths, %d complete' % (tried, len(found)))
+    if five:
+        classes, _, _ = five_switches()
+        print('five switches: %d classes with two walls that cross and touch' % len(classes))
+        for places in classes:
+            print('  ', *(''.join(str(v >> i & 1) for i in range(5)) for v in places))
 
 
 if __name__ == '__main__':
-    main()
+    main('--five' in sys.argv[1:])

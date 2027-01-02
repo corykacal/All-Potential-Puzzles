@@ -1,14 +1,14 @@
 # How to merge the second reading of manifold_bars
 
-Files to copy. Nothing existing is replaced.
+Files to copy.
 
-* `research/manifold_bars_review.md` to `research/universal/manifold_bars_review.md` (links are written for that place)
-* `lab/manifold_bars_review.py` and `lab/test_manifold_bars_review.py` to `lab/` (standard library, about 5 seconds)
-* `patched/manifold_bars.md` is the reviewed note with every repair already pasted in. Use it as `research/universal/manifold_bars.md` in place of the copy in `/home/user/swarm/manifold_bars/research/`. Section (h) lists each change, in case the note is edited by hand.
+* `research/manifold_bars_review.md` to `research/universal/manifold_bars_review.md` (new)
+* `lab/manifold_bars_review.py` and `lab/test_manifold_bars_review.py` to `lab/` (new, standard library, about 3 seconds)
+* `patched/manifold_bars.md` over `research/universal/manifold_bars.md`. It is the library's present copy with every repair pasted in. Section (h) lists each change, in case the note was edited since.
 
-There is no Lean file. `scratch/` holds the solver runs and a solver library. Do not copy it.
+There is no Lean file. `scratch/` holds solver runs and a solver library. Do not copy it.
 
-Verdict: RIGHT AFTER REPAIRS. The four entries of `manifold_bars` get status `reviewed`. The new entry `three_parts_every_genus` is `written`.
+Verdict: RIGHT AFTER REPAIRS. The four entries of `manifold_bars` get status `reviewed`. The new entries `surface_count` and `one_sided_surfaces` are `written`.
 
 ## (a) Entries for index/theorems.md (these replace the entries in manifold_bars/INTEGRATE.md)
 
@@ -28,13 +28,21 @@ Verdict: RIGHT AFTER REPAIRS. The four entries of `manifold_bars` get status `re
 - for: M bound example
 - needs: half_the_bars
 
-### three_parts_every_genus
+### surface_count
 - status: written
 - where: research/universal/manifold_bars_review.md; lab/manifold_bars_review.py `two_wheels_one_bar` `one_wheel_three_bars`
-- says: In the bound of half_the_bars a wheel counts as two bars and a bar with only two positions counts nothing. This holds for every shape of collision between two parts and for homotopy retracts. So a closed orientable surface of genus at least two needs bars plus twice the wheels to be at least five, and five bars, three bars with a wheel, and one bar with two wheels each do every genus. From bars alone it needs at least 15 positions in all, which 3,3,3,3,3 attains. Two dials with four settings and a slide with three, with three forbidden pairs, give genus two with 38 poses.
+- says: In the bound of half_the_bars a wheel counts as two bars and a bar with only two positions counts nothing. A closed surface other than the torus needs bars with at least three positions plus twice the wheels to be at least five, with or without orientation, also as a separate piece and for the homotopy type. Every orientable genus from two on occurs for five bars, for three bars with a wheel and for one bar with two wheels. From bars alone it takes at least 15 positions in all, which 3,3,3,3,3 attains. Two dials with four settings and a slide with three, with three forbidden pairs, give genus two with 38 poses. For every other shape of collision the count holds with all bars counted.
 - limits: Straight and circular tracks only. Two parts on branched tracks already give every orientable genus from one on. Not read a second time.
 - for: M bound example
 - needs: half_the_bars guide_limit
+
+### one_sided_surfaces
+- status: written
+- where: research/universal/manifold_bars_review.md; lab/manifold_bars_review.py `moebius_band` `mirrored` `one_sided_surface`
+- says: Three straight bars with 4, 4 and 3 positions and five studs have a Moebius band as pose space. A surface with rim whose rim is cut into k box sections becomes a closed surface by k more three-position bars, and keeps or lacks orientation. So eight bars with three positions and 22 studs have a closed surface without orientation of Euler characteristic -24 as pose space. Up to homotopy every surface without orientation of genus at least six comes from straight bars with at most four positions.
+- limits: The last claim uses Cauty's embedding and tracks_same_shape. Genus one to three are impossible, four and five are not decided. The least number of bars lies between 5 and 8. Not read a second time.
+- for: M example
+- needs: surface_count straight_bars tracks_same_shape
 
 ### halfway_rule
 - status: reviewed
@@ -61,8 +69,9 @@ None.
 Keep the five rows of `manifold_bars/INTEGRATE.md`. In `small_surfaces` replace the limit by: `completeness rests on two separate solver searches and the second also covers surfaces that are only a piece of the space`. Add:
 
 ~~~csv
-wheels_and_short_bars,What counts toward a surface,universal/manifold_bars_review.md,Repair 3: wheels count twice and two-position bars count nothing,motion,straight bars and wheels with rules on pairs,continuous joint motion or unit steps,all positions,find which closed manifolds occur,bars plus twice the wheels,proof,a closed d-manifold needs bars with three positions plus twice the wheels to be at least 2d and equality gives only tori,one coordinate per part and no branched tracks,half_the_bars guide_limit
-two_dials_slide,Two dials and a slide,universal/manifold_bars_review.md,Try it: two dials and a slide,motion,two dials with four settings and a slide with three positions,turn or slide one part by one step,all positions,find a play that cannot be shrunk,number of parts,proof,38 poses form a closed surface of genus two and 4(g-1) settings on one dial give genus g,ideal dials and nothing is built,wheels_and_short_bars bars_every_genus
+wheels_and_short_bars,What counts toward a surface,universal/manifold_bars_review.md,The count as one theorem,motion,straight bars and wheels with rules on pairs,continuous joint motion or unit steps,all positions,find which closed surfaces occur,bars plus twice the wheels,proof,a closed surface other than the torus needs bars with three positions plus twice the wheels to be at least five and all mixtures do every genus,one coordinate per part and no branched tracks,half_the_bars guide_limit
+two_dials_slide,Two dials and a slide,universal/manifold_bars_review.md,Try it: two dials and a slide,motion,two dials with four settings and a slide with three positions,turn or slide one part by one step,all positions,find a play that cannot be shrunk,number of parts,proof,38 poses form a closed surface of genus two and can be played with one token on two boards,ideal dials and nothing is built,wheels_and_short_bars bars_every_genus
+one_sided_bars,Surfaces without orientation from bars,universal/manifold_bars_review.md,The count as one theorem,motion,eight three-position bars with 22 studs,move one bar by one position,all bar positions,make a closed surface without orientation,number of bars,proof,mirror bars close a one-sided band and give Euler characteristic -24 with 664 poses,the least number of bars is between 5 and 8,wheels_and_short_bars
 ~~~
 
 ## (d) Entries for index/known.md (besides coxeter_complexes and state_complexes)
@@ -98,15 +107,15 @@ two_dials_slide,Two dials and a slide,universal/manifold_bars_review.md,Try it: 
 
 ## (f) Changes for research/open_questions.md
 
-Use the three rows of `manifold_bars/INTEGRATE.md` with these changes.
-
-* *Closed surfaces without orientation from straight bars*, middle column, add: "With branched tracks two parts suffice from genus six on (Cauty). A separate search with five bars of three positions, which also looks at pieces of larger spaces, found none."
-* *Fewest straight bars for a hyperbolic three-manifold*, middle column, add: "Bars with two positions do not count. With wheels the bound is bars plus twice the wheels at least seven."
-* New row:
+Replace the row *Closed surfaces without orientation from straight bars* by:
 
 ~~~
-| [Second reading of the count with wheels](universal/manifold_bars_review.md) | A wheel counts as two bars, a two-position bar counts nothing, and five is the least count for genus two or more for every shape of collision. Written proof, one reading. | (M bound) Read Theorem A and repair 3 once more. The point to test is the use of unique roots to pass from a torus of finite index to an abelian group. |
+| [Fewest straight bars for a closed surface without orientation](universal/manifold_bars_review.md) | They occur: eight bars with three positions have one of Euler characteristic −24 (`one_sided_surfaces`). Four bars never do, and five bars with 3, 3, 3, 3 and at most 4 positions do not. Genus one to three are impossible. Up to homotopy every genus from six on occurs. Genus four and five are not decided. | (M bound) A one-sided surface with rim on b bars whose rim splits into k boxes gives b + k bars. Möbius bands on three bars exist. Look for one whose rim splits into two or three boxes. Two boxes with two corners would give Euler characteristic −2. |
 ~~~
+
+In the row *Fewest straight bars for a hyperbolic three-manifold*, middle column, add: "Bars with two positions do not count. With wheels the bound is bars plus twice the wheels at least seven."
+
+In the row *One plate, closed manifolds and hidden loops, second reading* take out the closed manifolds (`half_the_bars`, `five_bars_every_genus`), which are read, and put in `surface_count` and `one_sided_surfaces` instead. The points to test are the use of unique roots in Theorem A and the lemma on mirrors.
 
 ## (g) Entry for index/dead_ends.md (besides the two of manifold_bars)
 
@@ -189,13 +198,21 @@ Each old text occurs exactly once. `patched/manifold_bars.md` has all of them ap
 
 9. Old:
 
+   > Which closed surfaces without orientation occur? Four bars give none by Theorem 2.
+
+   New:
+
+   > Which closed surfaces without orientation occur? Some do. Eight bars with three positions each have one of Euler characteristic $-24$ as their space of poses, and up to homotopy every genus from six on occurs ([second reading, Theorem B](manifold_bars_review.md#the-count-as-one-theorem)). Four bars give none by Theorem 2.
+
+10. Old:
+
    > The searches above found no surface without orientation.
 
    New:
 
-   > The searches above found no surface without orientation. On branched tracks two parts suffice from genus six on, by a theorem of Cauty ([Koyama, Krasinkiewicz and Spież, Theorem 1.4](https://arxiv.org/pdf/0712.3470)).
+   > The searches above with five bars found no surface without orientation. So the least number of bars lies between 5 and 8.
 
-10. Old:
+11. Old:
 
    > Theorem 1 is known mathematics in another language. Spaces of this kind and their groups go back to Davis.
 
@@ -203,10 +220,18 @@ Each old text occurs exactly once. `patched/manifold_bars.md` has all of them ap
 
    > Theorem 1 is known mathematics in another language. Spaces of this kind and their groups go back to Davis. The surface of the ring of $n$ bars, with its genus, was found by [Servatius, Droms and Servatius](https://users.wpi.edu/~bservat/surface.pdf) in 1989 as a set of squares of the $n$-cube.
 
-11. Old:
+12. Old:
 
    > Theorem 2 answers a small part of the corresponding question for a fixed number of straight bars.
 
    New:
 
    > Theorem 2 answers a small part of the corresponding question for a fixed number of straight bars. The number five belongs to straight tracks. By a theorem of Kuperberg every closed orientable surface except the sphere embeds in a product of two graphs ([Theorem 1.3 there](https://arxiv.org/pdf/0712.3470)), so two parts on branched tracks give every genus from one on.
+
+13. Old:
+
+   > The theorems are written proofs without a second reading.
+
+   New:
+
+   > The theorems are written proofs. A [second reading](manifold_bars_review.md) confirmed them, and its repairs are included here.

@@ -164,6 +164,95 @@ def box(x0, y0, x1, y1, **k): return dict(poly=[[x0, y0], [x1, y0], [x1, y1], [x
 def room(x0, y0, x1, y1, wall=5, **k):
     """Four walls round an empty rectangle."""
     w = wall; return [box(x0 - w, y0 - w, x1 + w, y0, **k), box(x0 - w, y1, x1 + w, y1 + w, **k), box(x0 - w, y0, x0, y1, **k), box(x1, y0, x1 + w, y1, **k)]
+def clean(loop):
+    """Counterclockwise and without points on straight lines."""
+    v = [list(map(float, p)) for p in loop]
+    if sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(v, v[1:] + v[:1])) < 0: v.reverse()
+    return v
+def thin(loop, eps):
+    """A convex outline through fewer of its own corners. Returns (poly, largest distance of a dropped corner)."""
+    v = clean(loop); n = len(v); far = 0.
+    def sag(i, k):                                  # corners strictly between i and i+k, distance from the chord
+        a, b = np.array(v[i]), np.array(v[(i + k) % n]); d = (b - a) / np.hypot(*(b - a)); return max([0.] + [abs((v[(i + j) % n][0] - a[0]) * d[1] - (v[(i + j) % n][1] - a[1]) * d[0]) for j in range(1, k)])
+    # start at the sharpest corner, then take the longest chord each time
+    def bend(i): a, b, c = (np.array(v[(i + j) % n]) for j in (-1, 0, 1)); p, q = b - a, c - b; return math.atan2(p[0] * q[1] - p[1] * q[0], p @ q)
+    s = max(range(n), key=bend); v = v[s:] + v[:s]; keep = [0]; i = 0
+    while i < n:
+        k = 1
+        while i + k + 1 <= n and sag(i, k + 1) <= eps: k += 1
+        far = max(far, sag(i, k)); i += k
+        if i < n: keep.append(i)
+    return [v[i] for i in keep], far
+def thin_region(loop, eps):
+    """A simple outline with fewer corners that stays inside the material. Round bulges are cut by chords,
+    round hollows by lines of their own edges. Returns (poly, largest distance of lost material)."""
+    v = [np.array(p) for p in clean(loop)]; n = len(v); cr = lambda a, b: a[0] * b[1] - a[1] * b[0]; far = 0.
+    out = [cr(v[i] - v[i - 1], v[(i + 1) % n] - v[i]) > 0 for i in range(n)]       # corner sticks out
+    if all(out): return thin(loop, eps)
+    s = next(i for i in range(n) if out[i] and not out[i - 1]); v = v[s:] + v[:s]; out = out[s:] + out[:s]; keep = []; i = 0
+    def seg(p, a, b): t = min(1, max(0, (p - a) @ (b - a) / ((b - a) @ (b - a)))); return np.hypot(*(p - a - t * (b - a)))
+    while i < n:
+        j = i
+        while j + 1 < n and out[j + 1] == out[i]: j += 1
+        if out[i]:
+            keep.append(v[i]); k = i
+            while k < j:
+                m = k + 1; d = 0.
+                while m < j:
+                    e = max(seg(v[q], v[k], v[m + 1]) for q in range(k + 1, m + 1))
+                    if e > eps: break
+                    m += 1; d = e
+                far = max(far, d); keep.append(v[m]); k = m
+        else:                                            # edges i-1 .. j, edge e runs from v[e] to v[e+1]
+            w = lambda q: v[q % n]; a = i - 1
+            def cut(a, b):
+                p, r, q, t = w(a), w(a + 1) - w(a), w(b), w(b + 1) - w(b); z = cr(r, t)
+                if z > -1e-12: return None
+                x = p + r * (cr(q - p, t) / z)
+                return x, max([0.] + [min(seg(w(c), w(a + 1), x) if np.hypot(*(x - w(a + 1))) > 1e-12 else np.hypot(*(w(c) - x)), seg(w(c), x, w(b)) if np.hypot(*(x - w(b))) > 1e-12 else np.hypot(*(w(c) - x))) for c in range(a + 1, b + 1)])
+            while a < j:
+                b = a + 1; best = cut(a, b)
+                while b < j:
+                    c = cut(a, b + 1)
+                    if c is None or c[1] > eps: break
+                    best = c; b += 1
+                keep.append(best[0]); far = max(far, best[1]); a = b
+        i = j + 1
+    return [list(map(float, p)) for p in keep], far
+def convex_pieces(loop):
+    """A simple outline as convex pieces without overlap: ears, then merge over every line that can go."""
+    v = clean(loop); n = len(v); cr = lambda a, b, c: (v[b][0] - v[a][0]) * (v[c][1] - v[a][1]) - (v[b][1] - v[a][1]) * (v[c][0] - v[a][0]); left = list(range(n)); tri = []
+    while len(left) > 3:
+        best = None
+        for k in range(len(left)):
+            a, b, c = left[k - 1], left[k], left[(k + 1) % len(left)]; z = cr(a, b, c)
+            if z <= 1e-12 or any(q not in (a, b, c) and cr(a, b, q) >= -1e-12 and cr(b, c, q) >= -1e-12 and cr(c, a, q) >= -1e-12 for q in left): continue
+            d = math.dist(v[a], v[c])
+            if best is None or d < best[0]: best = (d, k, (a, b, c))
+        if best is None: raise ValueError("no ear")
+        tri.append(list(best[2])); left.pop(best[1])
+    tri.append(left); pcs = tri; again = True
+    while again:
+        again = False; edge = {}
+        for k, p in enumerate(pcs):
+            for a, b in zip(p, p[1:] + p[:1]): edge[a, b] = k
+        for (a, b), k in sorted(edge.items(), key=lambda e: -math.dist(v[e[0][0]], v[e[0][1]])):
+            m = edge.get((b, a))
+            if m is None or m == k: continue
+            p, q = pcs[k], pcs[m]; i = p.index(b); j = q.index(a); r = p[i:] + p[:i]; t = q[j:] + q[:j]; u = r + t[1:-1]
+            # r runs b..a, t runs a..b
+            if all(cr(u[x - 1], u[x], u[(x + 1) % len(u)]) > 1e-9 for x in range(len(u))): pcs = [x for y, x in enumerate(pcs) if y not in (k, m)] + [u]; again = True; break
+    area = lambda w: sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(w, w[1:] + w[:1])) / 2
+    out = [[v[i] for i in p] for p in pcs]; assert abs(sum(map(area, out)) - area(v)) < 1e-6 * max(1, abs(area(v))); return out
+def outside(loop, depth=200.):
+    """Everything outside a convex hole, one half plane for each edge."""
+    v = clean(loop); out = []
+    for a, b in zip(v, v[1:] + v[:1]):
+        l = math.hypot(b[0] - a[0], b[1] - a[1]); t = ((b[0] - a[0]) / l, (b[1] - a[1]) / l); n = (t[1], -t[0]); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); D = depth
+        out.append([[m[0] + t[0] * D, m[1] + t[1] * D], [m[0] - t[0] * D, m[1] - t[1] * D], [m[0] - t[0] * D + n[0] * D, m[1] - t[1] * D + n[1] * D], [m[0] + t[0] * D + n[0] * D, m[1] + t[1] * D + n[1] * D]])
+    return out
+def moved(poly, x=0., y=0., a=0.):
+    c, s = math.cos(a), math.sin(a); return [[c * p[0] - s * p[1] + x, s * p[0] + c * p[1] + y] for p in poly]
 
 
 if __name__ == "__main__":
