@@ -69,6 +69,6 @@
       return [...groups.values()].filter(g=>g.length>1); });
     return {rooms,docks,off:[...off],cells:at.length,size:[X.length,H.length]};
   }
-  globalThis.PunchcardExact=exact;
+  globalThis.PunchcardExact=Object.assign(exact,{solids});
   if (typeof module==="object") module.exports=exact;
 })();

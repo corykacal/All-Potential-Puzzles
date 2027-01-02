@@ -2,6 +2,8 @@
 
 Three sliders lie in a tray and a bar is trapped across them. Get the bar off. A red card under the bar decides where it can drop, and another card makes another puzzle out of the same parts.
 
+**Do not print this version.** The bar can lean. Once the parts are about 0.4 mm lower than drawn, one end slips past a slider that should stop it. See [Limits](#limits).
+
 | Start | Solved |
 | --- | --- |
 | The bar is stuck on the tray, all sliders are near | The bar is off, all sliders are away |
@@ -23,7 +25,7 @@ To reset, turn the tray over and push the card out. Pull the sliders near, slide
 
 ## Use it for your own rules
 
-`Punchcard` in [punchcard.js](punchcard.js) takes a list of rules:
+The quickest way is a text file of rules, see [the tools](../README.md). In code, `Punchcard` in [punchcard.js](punchcard.js) takes a list of rules:
 
 ```js
 {places:[2,2,3],                                  // places of each slider
@@ -38,6 +40,7 @@ To reset, turn the tray over and push the card out. Pull the sliders near, slide
 | --- | --- |
 | `node lab/manifest/punchcard/test.js` | Compares the free space of the parts with the rules, for all 4,096 cards and for other lists. Includes failing cases. About 3 s |
 | `node lab/manifest/punchcard/test.js meshes \| py -3 -B lab/manifest/punchcard/meshes.py` | The same for three sliders, read from the finished meshes. About 15 s |
+| `node lab/manifest/punchcard/test.js meshes \| py -3 -B lab/manifest/punchcard/tip.py` | Leans the bar and looks for a pose in which one end slips past a stop. About 25 s |
 | `node lab/engine/check.js lab/manifest/punchcard 42 --level 2` | Printing, assembly, every legal and blocked move, and both again with fatter and thinner parts |
 | `node lab/engine/look.js lab/manifest/punchcard 42 --level 2 --poses start,win` | Draws the pictures |
 
@@ -45,6 +48,9 @@ All pass for levels 0 to 2 with seed 42. That includes the run with fatter and t
 
 ## Limits
 
-- Nothing has been printed. The checks keep the bar level, so they say nothing about tilting or about how the drop feels.
+- **The rules hold for a level bar.** At one stop `tip.py` searched for a leaning bar that gets past it. With the parts as drawn the best pose still has 2.5 mm³ of plastic in the way. With the far slider and the card 0.3 mm lower that shrinks to 0.2 mm³, and at 0.4 mm the end goes through. A print can easily be that far off. Wider side gaps hardly change it. The other stops were not searched.
+- [tilt.js](tilt.js) looks at all stops at once but allows more motions than the plastic does. It agrees with the rules for a level bar and cannot rule out a leaning one.
+- **Suggested fix, not checked:** replace the bar that drops by a key that lies across the sliders and turns a quarter at a dock. All its teeth turn together, so no end can go in alone. Each slider needs a wide tooth that holds it and a second tooth that swings into a deep pocket when the slider may move. The list of moves stays the same.
+- Nothing has been printed.
 - With three sliders that have two places each, no solution needs more than 7 pushes, and only six cards without loops need 7. The top level always picks the same card. Longer puzzles need a fourth slider or a third place.
 - The tray holds the floor with pegs. The card is held by its fit.

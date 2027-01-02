@@ -2,7 +2,14 @@
 // node lab/manifest/punchcard/test.js meshes   the parts as JSON for meshes.py
 "use strict";
 const assert=require("node:assert"),{motion}=require("../../engine/load.js");
-require("./punchcard.js"); const exact=require("./exact.js");
+require("./punchcard.js"); const exact=require("./exact.js"),tilt=require("./tilt.js");
+// Does some dock join other positions than its rule says?
+const leaks=(spec,r)=>r.rooms.size!==spec.places.reduce((a,b)=>a*b,1) || r.docks.some((d,e)=>{
+  const all=[...r.rooms.values()].map(s=>[...s]); if (all.some(s=>s.length!==1)) return true;
+  const have=d.map(g=>g.map(k=>[...r.rooms.get(k)].join()).sort().join("~")).sort().join(" ");
+  const want=new Set(); for (const s of all) { const u=Punchcard.code(spec,[...s[0]].map(Number)); for (const [,v] of Punchcard.pushes(spec,spec.docks.map((_,i)=>+(i===e)),u)) want.add([u,v].map(c=>Punchcard.decode(spec,c).join("")).sort().join("~")); }
+  return have!==[...want].sort().join(" ");
+});
 const {cube,chain,decode,pushes,solve,mazes}=Punchcard,M=PunchcardMesh;
 const many=spec=>spec.places.reduce((a,b)=>a*b,1),str=(spec,u)=>decode(spec,u).join("");
 const only=(spec,e)=>spec.docks.map((_,i)=>+(i===e));
@@ -22,10 +29,14 @@ function same(spec,o) {
 if (process.argv[2]==="meshes") {
   const spec=cube(3),p=M.plan(spec),mx=(p.left+p.right)/2,parts=M.parts(p,spec.docks.map(()=>1));
   const put=(name,pose)=>{ const q=parts.find(q=>q.name===name),mesh=PuzzleCheck.world(q),{m,t}=motion(pose); return {f:mesh.f,v:mesh.v.map(v=>[0,1,2].map(i=>m[3*i]*v[0]+m[3*i+1]*v[1]+m[3*i+2]*v[2]+t[i]))}; };
-  console.log(JSON.stringify({bar:put("Bar",M.stand(p,mx,M.Z.high)),card:put("Card"),sliders:[1,2,3].map(i=>put("Slider "+i)),X:p.X.map(x=>x-mx),step:p.step,pitch:M.PITCH,low:M.Z.low,high:M.Z.high,want:spec.docks.map((_,e)=>paper(spec,e)[0].split("~"))}));
+  console.log(JSON.stringify({bar:put("Bar",M.stand(p,mx,M.Z.high)),card:put("Card"),tray:put("Tray"),floor:put("Floor"),docks:spec.docks,sliders:[1,2,3].map(i=>put("Slider "+i)),X:p.X.map(x=>x-mx),step:p.step,pitch:M.PITCH,low:M.Z.low,high:M.Z.high,want:spec.docks.map((_,e)=>paper(spec,e)[0].split("~"))}));
 } else {
   const box=cube(3);
   for (const slack of [0,.4,.7]) { const r=same(box,{slack}); console.log("3 sliders, slack "+slack+" mm: "+r.cells+" cells, each of 12 holes joins exactly its two positions"); }
+  // tilt.js finds more motions than the plastic has. Held level it must agree with
+  // the rules. Free to lean, it lets one end drop, see the limits in README.md.
+  for (const thin of [0,.2]) { const r=tilt(M.plan(box),{thin,level:true}); assert(!leaks(box,r)); } console.log("tilt.js with a level bar: the same pairs");
+  { const r=tilt(M.plan(box),{thin:0}); assert(leaks(box,r)); console.log("tilt.js with a leaning bar: a dock can join pairs it should not, a known limit"); }
   // A card is a choice of holes, so its puzzle is the union of what they join.
   const r=shapes(box,{slack:.5}),goal=7; let solved=0;
   for (let s=0;s<4096;s++) {

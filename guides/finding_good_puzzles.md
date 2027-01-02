@@ -64,6 +64,8 @@ Every answer below should be yes.
 
 Two habits caused most of this. We started from a theorem and looked for an object to carry it, so the goal made sense only to someone who knew the theorem. And we built the solver, parts and checks before anyone saw a picture. Start from an object people already want to fix, free or open, then find the theorem that makes it deep.
 
+A general construction is an ingredient. Punchcard shows it: a program turned a list of rules straight into parts that follow them, and judges gave it 4.1 overall and 3.2 for how obvious the goal is. The list of rules says nothing about what the player wants. Combine several theories, try a picture, have it judged, change it, and only then build. [The tools in lab/manifest](../lab/manifest/README.md) help with the step after the idea. They turn rules into parts, lay out dials that must touch, and search for deep rules.
+
 ## What the good ones share
 
 - **Stopper:** the clearest of all, 9 for obvious. An empty box, loose blocks, and a lid that must end up flat. Everyone knows the goal at once, and one false way to pack it gives the depth.

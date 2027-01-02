@@ -67,7 +67,7 @@ At 3 mm for a cell the comb and key box measures about 120 × 66 × 138 mm. The 
 
 ## Not covered
 
-The proof and both programs keep the bar level. A real bar can tilt and twist within its gaps. Nothing has been printed yet. One-way rules and pushes that move two sliders at once are outside the method.
+The proof and the programs above keep the bar level. A real bar can lean. [tip.py](../../lab/manifest/punchcard/tip.py) searches the finished meshes at one stop for a leaning bar that slips past it. With the parts as drawn it found none, and the best pose has 2.5 mm³ of plastic in the way. With the far slider and the card 0.4 mm lower the end goes through. So the margin is about 0.3 mm of height, which is too little for a print, and the other stops were not searched. A key that turns a quarter at a dock, instead of a bar that drops, would bring all teeth in together. That is a suggestion and has not been checked. Nothing has been printed yet. One-way rules and pushes that move two sliders at once are outside the method.
 
 ## Earlier work
 

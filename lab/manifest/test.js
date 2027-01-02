@@ -36,3 +36,16 @@ for (const [name,mm] of [["dodecahedron",29],["cube",26]]) {
   }
 }
 console.log("manifest: layouts, solver and outlines agree");
+
+// The two tools. rules.js reads the example and refuses what the tray cannot do.
+{
+  const R=require("./rules.js"),D=require("./dials.js"),text=require("fs").readFileSync(__dirname+"/example.rules","utf8"),list=R.read(text),p=R.play(list);
+  assert.equal(p.length,4); assert.equal(p.reach,9); assert.deepEqual(R.differences(list.spec),[]);
+  for (const [bad,why] of [["A 2\nB 2\nA 0->1",/one-way/],["A 2\nB 3\nB 0-2",/next place/],["A 2\nB 2\nA B 0-1",/one moving slider/],["A 2\nB 2\nA 0-1 when C=1",/no slider/],["A 2\nB 2\nA 0-1 when B=2",/places 0 to 1/],["A 2\nB 2",/no rule/]]) assert.throws(()=>R.read(bad),why);
+  assert.equal(R.play(R.read("A 2\nB 2\nA 0-1 when B=1")).length,undefined);
+  const pairs="A-B A-C A-D B-C C-D D-B D-E C-E".split(" "),l=D.layout(pairs);
+  l.names.forEach((a,i)=>l.names.forEach((b,j)=>{ if (j<=i) return; const d=l.discs[i],e=l.discs[j],gap=Math.hypot(d.x-e.x,d.y-e.y)-d.r-e.r; if (pairs.includes(a+"-"+b) || pairs.includes(b+"-"+a)) assert(Math.abs(gap)<1e-5); else assert(gap>.1); }));
+  assert.throws(()=>D.layout("A-B A-C A-D A-E B-C B-D B-E C-D C-E D-E".split(" ")),/cannot lie flat/);
+  const c=require("./capcube.js"); assert.deepEqual([0,1,2].map(k=>c.puzzle(k).turns),[75,105,117]);
+}
+console.log("manifest: both tools read, refuse and lay out as they should");

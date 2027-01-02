@@ -113,3 +113,10 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 - where: research/universal/crossbar_tolerance.md
 - instead: Round every bar to its nearest stop. All nearest positions are legal, and motions can be reversed.
 - for: T
+
+### bar_dropped_level
+- tried: Drop a long bar straight down into sliders and let every prong test its own slider.
+- why: The proof needs a level bar. A leaning bar brings one end in alone once about 0.4 mm of height is lost.
+- where: research/universal/punched_card.md; lab/manifest/punchcard/tip.py
+- instead: Let all teeth go in by one turn of a key, or guide both ends of the bar over a long way. Neither is checked.
+- for: M T
