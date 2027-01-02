@@ -1,0 +1,871 @@
+870
+3mf.io/spec/ | 3MF Core specifications | export_contract.md:15
+academic.oup.com/blms/article-abstract/41/6/1105/297089 | Owen and Power | dial_sweep.md:61
+academic.oup.com/book/53384/chapter-abstract/422057066 | Wilson on countably based profinite groups | power_prime.md:80
+adacomp.org/wp-content/uploads/2016/01/tro05.pdf | Bridge sampling | motion.md:103
+adacomp.org/wp-content/uploads/2017/01/wafr16b.pdf | Research on manipulation with contact sensing | hidden_state.md:110
+adamsmith.as/papers/fdg2013_shortcuts.pdf | Smith, Butler and Popović | mission_search.md:120
+adamsmith.as/papers/tciaig-asp4pcg.pdf | Smith and Mateas | synthesis.md:75
+agag-jboehm.math.rptu.de/~boehm/lehre/20_CA/ca.pdf#page=54 | Dickson's lemma | universal.md:311
+ai.stanford.edu/~nilsson/OnlinePubs-Nils/PublishedPapers/astar.pdf | A* | planning.md:37
+air.unimi.it/bitstream/2434/422070/2/reversibleDCFSfinal.pdf#page=4 | Lavado, Pighizzini and Prigioniero | branch_slots.md:5
+air.unimi.it/retrieve/dfa8b9a3-31c8-748b-e053-3a05fe0a3a96/concise_revdfa.pdf | Lavado and Prigioniero | slot_peak.md:130
+air.unimi.it/retrieve/dfa8b9a3-31c8-748b-e053-3a05fe0a3a96/concise_revdfa.pdf#page=14 | Lavado and Prigioniero, Algorithm 2 | delay_colors.md:107
+amsacta.unibo.it/id/eprint/3205/1/phom-vec-preprint.pdf#page=9 | Cavazza et al., Theorem 3.3 | gate_margins.md:34
+amsdottorato.unibo.it/id/eprint/5152/1/venanzi_stefano_tesi.pdf | thesis | crossbar_tolerance.md:171
+angusj.com/clipper2/Docs/Units/Clipper.Offset/Classes/ClipperOffset/_Body.htm | Clipper's offset documentation | slot_construction.md:124
+annals.math.princeton.edu/wp-content/uploads/annals-v172-n2-p11-p.pdf#page=41 | Dickson's list, recorded by Guralnick and Zieve, Theorem A.1 | pass_gap.md:100
+api.pageplace.de/preview/DT0400.9783486755183_A22323119/preview-9783486755183_A22323119.pdf#page=31 | Ulmann's account of the drive | turn_puzzle.md:186
+appliedcombinatorics.org/book/s_ramsey_girth.html | random graph and deletion argument | spine_bounds.md:127
+archive.bridgesmathart.org/2023/bridges2023-353.html | ~ign.md ### tunnel_measure - cite: Zhang, Kry, Vouga, On understanding disentanglement puzzles, Bridges 2023,  | known.md:1432
+archive.bridgesmathart.org/2023/bridges2023-353.pdf | ~ exact.py checks this inequality with Z3. The graph needs a geometric realization. ## Reading - <u> - <u> -  | THEORY.md:21
+archives.maths.anu.edu.au/people/Kovacs/K015.pdf | Kovács and Newman | finite_scans.md:122
+argmin.lis.tu-berlin.de/papers/15-kulick-ICRA.pdf | active exploration of joint dependencies | synthesis.md:108
+arpi.unipi.it/handle/11568/900130 | Bonchi and Pous on language equivalence | search_design.md:48
+assembly.csail.mit.edu/ | Tian et al., *Assemble Them All* | guided_robustness.md:15
+authors.library.caltech.edu/records/b1pat-qd236 | Kiely and colleagues on generator spans | rolling_mission.md:123
+authors.library.caltech.edu/records/t60xc-s6g82 | Hebert and colleagues' tactile localization work | information.md:23
+basics.sjtu.edu.cn/~yuxin/publications/ATL.pdf | ~ the state stays partly hidden. *Simulations for multi-agent systems with imperfect information*, Theorem 2,  | unified_prior.md:162
+billcutlerpuzzles.com/stock/program_history.html | Bill Cutler's program history | precedents.md:28
+blog.doingsciencetostuff.com/2020/11/29/a-mazing-cubes/ | ~mbered theorem for it. * Oskar's cube pages: <u> (a cell is open iff it is open in all three projections) and  | universal_puzzle_prior.md:112
+blogs.libraries.indiana.edu/lilly/2026/04/13/mechanical-puzzle-category-spotlight-7-puzzle-vessels/ | Puzzle vessels | model_contract.md:45
+boingboing.net/2018/04/06/watch-how-to-solve-a-maze-hidd.html | Revomaze | puzzle_ideas_sliding.md:147
+burrtools.sourceforge.net/gui-doc/ConceptsandDefinitions.html | BurrTools | precedents.md:28
+caltechconf.library.caltech.edu/180/1/CDThompson.pdf#page=10 | Thompson's VLSI bisection lower bound, Theorem 1 | tilt_bound.md:107
+cbmm.mit.edu/sites/default/files/publications/Physical%20problem%20solving%20Joint%20planning%20with%20symboli | Yildirim et al. | human.md:79
+cdl.engr.uconn.edu/papers/ilies2004equivalence.pdf | Ilieș and Shapiro | surface_prior.md:67
+cdn.aaai.org/AAAI/1987/AAAI87-109.pdf | Joskowicz | exact_rods.md:7
+cdn.aaai.org/AAAI/1990/AAAI90-084.pdf | ~md ### hidden_variables - cite: Dechter, On the expressiveness of networks with hidden variables, AAAI 1990,  | known.md:60
+cdn.aaai.org/AAAI/1994/AAAI94-055.pdf | Régin's matching method | logic.md:69
+cdn.aaai.org/Symposia/Fall/1992/FS-92-03/FS92-03-021.pdf | Caine | exact_rods.md:7
+cdn.aaai.org/ocs/2518/2518-11200-1-PB.pdf | ~transport_difficulty - cite: Jarušek, Pelánek, What determines difficulty of transport puzzles?, FLAIRS 2011,  | known.md:1361
+cdn.aaai.org/ojs/10656/10656-13-14184-1-2-20201228.pdf#page=1 | Funke et al. | three_clocks.md:94
+cdn.aaai.org/ojs/21211/21211-13-25224-1-2-20220628.pdf#page=2 | Kendall distance on an unrestricted Boolean hypercube, Gajjar et al. | face_reroute.md:83
+ceur-ws.org/Vol-2123/paper7.pdf | Jäkel and Schmidt | flat_puzzle.md:174
+cgi.cse.unsw.edu.au/~rvg/pub/spec1.pdf | van Glabbeek | branch_back.md:123
+cgi.cse.unsw.edu.au/~sergeg/papers/Fvst.pdf#page=4 | Paley tournament on seven vertices | tilt_sharp.md:63
+cgl.uwaterloo.ca/jiexu/paper/xu_siggraph07.pdf | ~/track_census.md ### drawn_solution_mazes - cite: Xu, Kaplan, Image-guided maze construction, SIGGRAPH 2007,  | known.md:1494
+cgm.cs.mcgill.ca/~avis/doc/avis/AD00a.pdf | Avis and Deza | algebra.md:112
+cil.csit.carleton.ca/b/wp-content/uploads/2022/01/TEI22-TabletopGameAccessibility.pdf | Bolesnikov, Kang and Girouard | human.md:76
+clickmazes.com/hk/new-hk.htm | hysteresis mazes | puzzle_ideas_turning.md:185
+clickmazes.com/osk34d/new-osk34d.htm | Oskar van Deventer's 4D Maze | dial_transfer.md:100
+codeforces.com/problemset/problem/388/b | Fox and Minimal Path | inverse_growth.md:171
+collection.sciencemuseumgroup.org.uk/objects/co59975/manchester-university-differential-analyser | Manchester Differential Analyser | turn_puzzle.md:186
+combinatorica.hu/~p_erdos/1941-01.pdf | Erdős–Turán construction | power_relations.md:124
+comsoc-community.org/assets/proceedings/comsoc-2018/KawanaMatsuiCOMSOC2018.pdf | Kawana and Matsui | row_trades.md:31
+core.ac.uk/download/484089653.pdf | ~s and superpolynomial distances", MFCS 2007; TCS 410 (2009) (venue from memory). Full text (2007 preprint):  | compact_machine_prior.md:87
+courses.grainger.illinois.edu/cs473/fa2024/notes/G-mincostflow.pdf#page=8 | potential reweighting identity | prices.md:69
+cp4space.hatsya.com/2012/12/12/treefoil/ | Adam Goucher | hole_free_small.md:109
+cris.biu.ac.il/en/publications/pspace-complete-problems-for-subgroups-of-free-groups-and-inverse-3/ | Birget, Margolis, Meakin and Weil | hidden_start_games.md:139
+cris.huji.ac.il/en/publications/kinematic-tolerance-analysis-14/ | Kinematic tolerance analysis | crossbar_tolerance.md:167
+cris.huji.ac.il/en/publications/parametric-kinematic-tolerance-analysis-of-planar-mechanisms/ | parametric version | crossbar_tolerance.md:167
+cris.maastrichtuniversity.nl/ws/portalfiles/portal/141064349/Zanden_2020_On_the_exact_complexity_of.pdf#page=6 | Bodlaender and van der Zanden, Theorem 4 and Corollary 1 | packing.md:150
+cs.baylor.edu/~maurer/aida/tech-reports/da12_88.pdf#page=3 | Maurer, *Scheduling High-Level Blocks for Functional Simulation*, Theorem 4 | spine_prior.md:9
+cs.nyu.edu/~ed1/papers/path.pdf | ~md ### kinematic_tolerance - cite: Davis, Kinematic tolerance and the topology of configuration space, 2007,  | known.md:1332
+cs.nyu.edu/~exact/doc/motion-planning-socg12.pdf | Subdivision motion planning with soft predicates | verification.md:163
+cs.nyu.edu/~mohri/pub/csl01.pdf#page=11 | weight pushing in finite-state transducers | residual_counts.md:144
+cs.nyu.edu/~mohri/pub/hbka.pdf | weighted automata machinery, Mohri, Pereira and Riley, §§2.4 and 3.3 | spine_prior.md:23
+cs.nyu.edu/~mohri/pub/twins.pdf#page=7 | Allauzen and Mohri, §3 | signed_prior.md:9
+cs.smu.ca/~nic.santean/art/covertcs.pdf | Câmpeanu, Sântean and Yu | flip_peak.md:98
+cs.smu.ca/~nic.santean/art/covertcs.pdf#page=1 | Câmpeanu, Sântean and Yu | solution_prior.md:11
+cs.smu.ca/~nic.santean/art/covertcs.pdf#page=3 | Câmpeanu, Sântean and Yu, §§2–3 | delay_colors.md:107
+cs.uwaterloo.ca/journals/JIS/VOL17/Lansing/lansing2.pdf#page=3 | Lansing | solution_prior.md:70
+cs.uwaterloo.ca/~bbonakda/teaching/ECE725/papers/CEGAR.pdf | Clarke and colleagues on abstraction refinement | verification.md:147
+cs.uwaterloo.ca/~vanbeek/Publications/BCvBW02.pdf | Bacchus, Chen, van Beek and Walsh | escape_gap.md:182
+cs.yale.edu/homes/lans/readings/routing/ford-max_flow-1956.pdf#page=1 | Ford and Fulkerson's maximum-flow minimum-cut theorem | universal_realization.md:91
+cse-robotics.engr.tamu.edu/dshell/papers/rss2016set.pdf | Saberifar and colleagues | sensor_synthesis.md:103
+cse.sc.edu/~mgv/csce580sp15/gradPres/korf_IDAStar_1985.pdf | Korf's IDA* | planning.md:41
+d-nb.info/1324086238/34#page=130 | approximate differentiability of BV functions, Theorem 69 | frame_price.md:181
+dehornoy.lmno.cnrs.fr/Papers/Dhx.pdf#page=1 | Autord and Dehornoy | hand_bight.md:85
+demonstrations.wolfram.com/MazesOnACubeGivenBySixViews/ | Oskar's Cube | puzzle_ideas_sliding.md:78
+digicoll.lib.berkeley.edu/record/137426/files/ERL-m-81-95.pdf#page=4 | Berkeley's two-layer channel-routing report | realization.md:156
+digital.library.unt.edu/ark%3A/67531/metadc693181/ | Barrett, Jacob and Marathe, Formal Language Constrained Path Problems | precedents.md:20
+digital.ub.uni-paderborn.de/hsmig/download/pdf/2798#page=30 | Sellmann, *Reduction Techniques in Constraint Programming and Combinatorial Optimization*, 2002 | price_limits.md:71
+dl.acm.org/doi/10.1145/2366145.2366147 | ~7 (2018), <u> and Song, Fu, Cohen-Or, Recursive interlocking puzzles, ACM Transactions on Graphics 31 (2012),  | known.md:1242
+dmf.unicatt.it/~paolini/lincei/2019/wilson.pdf | Wilson's puzzle on graphs | algebra.md:26
+dml.cz/bitstream/handle/10338.dmlcz/134031/MathBohem_126-2001-2_10.pdf#page=4 | stop operator | advance_control.md:119
+docs.gap-system.org/doc/ref/chap43.html | GAP stabilizer-chain reference | algebra.md:131
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CP.2024.9 | Demirović and colleagues | verification.md:147
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.CP.2025.21 | Koops and colleagues | verification.md:147
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2022.3 | NP-hard even on trees | reconfiguration.md:101
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.FUN.2022.6 | Rolling Polyhedra on Tessellations | THEOREM.md:198
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.MFCS.2025.92 | Varonka and Watanabe | two_prior.md:165
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SAT.2025.8 | Bryant, Tan and Heule's SAT 2025 work | logic.md:93
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2022.52 | Kumar and colleagues on separation and obstacle removal | independent_checks.md:78
+drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SoCG.2023.7 | Alonso and Kerber | fork_square.md:51
+drops.dagstuhl.de/storage/00lipics/lipics-vol020-stacs2013/LIPIcs.STACS.2013.574/LIPIcs.STACS.2013.574.pdf#pag | Colcombet and Daviaud, Theorem 4 | rate_prior.md:102
+drops.dagstuhl.de/storage/00lipics/lipics-vol066-stacs2017/LIPIcs.STACS.2017.23/LIPIcs.STACS.2017.23.pdf#page= | Chistikov, Iván, Lubiw and Shallit, §5, Corollary 5 | spine_tradeoff.md:83
+drops.dagstuhl.de/storage/00lipics/lipics-vol083-mfcs2017/LIPIcs.MFCS.2017.19/LIPIcs.MFCS.2017.19.pdf#page=2 | Daviaud, Guillon and Merlet | orbit_prior.md:9
+drops.dagstuhl.de/storage/00lipics/lipics-vol132-icalp2019/LIPIcs.ICALP.2019.102/LIPIcs.ICALP.2019.102.pdf#pag | Balaji et al., Theorems 1 and 4 | two_prior.md:164
+drops.dagstuhl.de/storage/00lipics/lipics-vol228-fscd2022/LIPIcs.FSCD.2022.16/LIPIcs.FSCD.2022.16.pdf | Dudenhefner, Theorem 6 | two_prior.md:163
+drops.dagstuhl.de/storage/00lipics/lipics-vol228-fscd2022/LIPIcs.FSCD.2022.16/LIPIcs.FSCD.2022.16.pdf#page=4 | Dudenhefner, FSCD 2022, Definition 2 and Theorem 6 | two_passages.md:107
+drops.dagstuhl.de/storage/00lipics/lipics-vol229-icalp2022/LIPIcs.ICALP.2022.120/LIPIcs.ICALP.2022.120.pdf#pag | Douéneau-Tabot, Theorems 3.3 and 3.6 | trace_runs.md:138
+drops.dagstuhl.de/storage/00lipics/lipics-vol293-socg2024/LIPIcs.SoCG.2024.77/LIPIcs.SoCG.2024.77.pdf#page=8 | Schnider and Weber, SoCG 2024, Lemmas 13–16 | face_prior.md:17
+drops.dagstuhl.de/storage/00lipics/lipics-vol332-socg2025/html/LIPIcs.SoCG.2025.39/LIPIcs.SoCG.2025.39.html | Tiling with Three Polygons Is Undecidable, Theorem 1.1 | packing.md:153
+drops.dagstuhl.de/storage/00lipics/lipics-vol334-icalp2025/LIPIcs.ICALP.2025.122/LIPIcs.ICALP.2025.122.pdf | ~ bits, connected fibres, or topology. - Ohsaka, "Yet another simple proof of the PCRP theorem", ICALP 2025,  | compact_machine_prior.md:99
+drops.dagstuhl.de/storage/00lipics/lipics-vol345-mfcs2025/LIPIcs.MFCS.2025.86/LIPIcs.MFCS.2025.86.pdf#page=2 | Rote, MFCS 2025, Table 1 and Theorem 1(d) | orbit_gate.md:27
+drops.dagstuhl.de/storage/00lipics/lipics-vol345-mfcs2025/LIPIcs.MFCS.2025.86/LIPIcs.MFCS.2025.86.pdf#page=3 | Rote, MFCS 2025, Table 1 and Theorems 1–2 | orbit_prior.md:16
+drops.dagstuhl.de/storage/00lipics/lipics-vol366-fun2026/LIPIcs.FUN.2026.22/LIPIcs.FUN.2026.22.pdf | Goertz and Williams on Ziggu | night_three.md:203
+drops.dagstuhl.de/storage/00lipics/lipics-vol366-fun2026/html/LIPIcs.FUN.2026.22/LIPIcs.FUN.2026.22.html | ~rch/long_plays.md ### ziggu_puzzles - cite: Goertz and Williams, The Quaternary Gray Code and Ziggu Puzzles,  | INTEGRATE.md:93
+drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/html/LIPIcs.LICS.2026.5/LIPIcs.LICS.2026.5.html | Almagor, Arbel and Sheinvald, §2, Theorem 2.2 | signed_prior.md:9
+drops.dagstuhl.de/storage/16dagstuhl-seminar-proceedings/dsp-vol05021/DagSemProc.05021.18/DagSemProc.05021.18. | Obua's proof of bounds for real linear programs | verification.md:115
+dspace.library.uvic.ca/bitstream/1828/6437/4/Siefken_Jason_PhD_2015.pdf#page=50 | Siefken, Proposition 3.7 | phase_puzzle.md:184
+dspace.mit.edu/entities/publication/b9b90ab6-10d9-4934-8d7e-5eedd65680d6 | Lozano-Pérez | ray_hardware.md:34
+dwest.web.illinois.edu/pubs/ordram.pdf | Milans, Stolee and West | peg_orders.md:89
+econweb.ucsd.edu/~rstarr/ElementarySum.pdf#page=3 | Starr | rotor_prior.md:106
+elischolar.library.yale.edu/computer_science_theses/9/ | Xia’s 2026 thesis | search_design.md:68
+embed-3dwarehouse-classic.sketchup.com/model/88036e1251fc778e33d9eeb165d0d1e2/Spinning-Word-Puzzle | Spinning Word Puzzle | puzzle_ideas_turning.md:100
+emis.de/ft/19321 | Ramharter | adaptive_reader.md:157
+ems.press/content/book-chapter-files/27400?nt=1#page=1 | Mahler's method | slot_dynamics.md:250
+ems.press/content/serial-article-files/29667#page=18 | Bleak and collaborators | v_periods.md:106
+ems.press/content/serial-article-files/29853#page=11 | Bleak and Quick, (2.4) | fixed_v.md:9
+ems.press/content/serial-article-files/31762#page=4 | Sapir and Špakulová | power_relations.md:214
+ems.press/content/serial-article-files/47666#page=3 | Babenko and Moulla, Theorem 1.2 | atlas_prior.md:62
+ems.press/content/serial-article-files/47666#page=5 | Babenko and Moulla, pp. 200–201 | atlas_prior.md:101
+encyclopediaofmath.org/wiki/Federer-Fleming_deformation_theorem | radial deformation method | spine_control.md:112
+encyclopediaofmath.org/wiki/HNN-extension | HNN extension | universal_panel.md:41
+encyclopediaofmath.org/wiki/Vietoris-Begle_theorem | Encyclopedia of Mathematics | travel_meters_review.md:157
+engineeringstatics.org/Chapter_09-slipping-vs--tipping.html | statics derivation of slip versus tip | physics.md:48
+eprints.maths.manchester.ac.uk/1745/1/Bourbaki_Wilkie.pdf#page=10 | Wilkie §5.1 | smooth_dial.md:25
+eprints.maths.manchester.ac.uk/1745/1/Bourbaki_Wilkie.pdf#page=9 | Wilkie §§4.2–4.4 | smooth_dial.md:27
+epubs.siam.org/doi/10.1137/0216062 | Paige and Tarjan | search_design.md:50
+epubs.siam.org/doi/10.1137/040609860 | ~nation_curvature - cite: Ghrist and LaValle, Nonpositive curvature and Pareto optimal coordination of robots,  | INTEGRATE.md:72
+epubs.siam.org/doi/10.1137/070705325 | Bayen | rotor_prior.md:103
+epubs.siam.org/doi/10.1137/16M1065288 | ~econfiguration paths in the solution space of Boolean formulas", ICALP 2015; SIAM J. Discrete Math. 2017, <u>  | compact_machine_prior.md:73
+epubs.siam.org/doi/10.1137/S1052623402416839 | Jansson's rigorous linear programming bounds | verification.md:115
+epubs.siam.org/doi/abs/10.1137/040609860 | Ghrist and LaValle | slider_menu.md:62
+erikdemaine.org/papers/2048_CCCG2020/paper.pdf#page=3 | Akitaya et al., Theorems 4–5 and 7 | three_clocks.md:94
+erikdemaine.org/papers/DiceRolling_CCCG2007/ | rolling-cube puzzles | puzzle_ideas_turning.md:219
+erikdemaine.org/papers/DiceRolling_CCCG2007/paper.pdf | Buchin et al. | hand_motion.md:176
+erikdemaine.org/papers/FewestClues_TCS/ | Demaine et al., The Fewest Clues Problem | complexity.md:113
+erikdemaine.org/papers/FifteenPuzzle_TCS/paper.pdf | Demaine and Rudoy, introduction and reduction | complexity.md:36
+erikdemaine.org/papers/FlatFolder_OSME2024/paper.pdf | Akitaya, Demaine and Ku | folding.md:92
+erikdemaine.org/papers/Gadgets_ITCS2020/ | motion-planning gadgets | atlas.md:53
+erikdemaine.org/papers/Gadgets_ITCS2020/paper.pdf | Demaine, Hendrickson and Lynch, Theorem 2 and Corollary 7 | reconfiguration.md:115
+erikdemaine.org/papers/HingedDissections_DCG/ | Abbott and colleagues | folding.md:80
+erikdemaine.org/papers/HingedDissections_DCG/paper.pdf#page=1 | Abbott et al. | packing.md:133
+erikdemaine.org/papers/InterlockedPolygons_Algorithms/ | ~otone Boolean function can be realized by interlocked polygons", CCCG 2010; Algorithms 5(1) (2012) 148–157,  | compact_machine_prior.md:201
+erikdemaine.org/papers/Jigsaw_GC/ | edge matching and polyomino packing | packing.md:49
+erikdemaine.org/papers/Jigsaw_GC/paper.pdf#page=11 | Demaine and Demaine, §7 | comb_fit.md:97
+erikdemaine.org/papers/Linkage/ | Connelly, Demaine and Rote | folding.md:77
+erikdemaine.org/papers/NCL_Manuscript/paper.pdf | Hearn and Demaine, Theorem 15 | reconfiguration.md:105
+erikdemaine.org/papers/NCL_Manuscript/paper.pdf#page=12 | Hearn and Demaine, Figures 12 and 14 and Lemmas 13–14, 17–18 | face_prior.md:47
+erikdemaine.org/papers/NCL_TCS/paper.pdf#page=11 | Hearn and Demaine, §4.1 | complexity.md:37
+erikdemaine.org/papers/NPReconfiguration_TCS/ | Ito et al. | reconfiguration.md:96
+erikdemaine.org/papers/PictureHanging_TOCS/ | Demaine and colleagues, Picture-Hanging Puzzles | precedents.md:19
+erikdemaine.org/papers/PictureHanging_TOCS/paper.pdf#page=15 | open questions | hand_thread.md:157
+erikdemaine.org/papers/PictureHanging_TOCS/paper.pdf#page=6 | Demaine et al. on picture hanging, §3.2 | tangles.md:26
+erikdemaine.org/papers/PictureHanging_TOCS/paper.pdf#page=7 | Demaine et al., Sections 3 and 4 | hand_thread.md:157
+erikdemaine.org/papers/RigidOrigamiHard_JoCG/paper.pdf | Akitaya et al., Theorem 2.5 | folding.md:96
+erikdemaine.org/papers/RushHour_FUN2020/paper.pdf | 1 × 1 Rush Hour with Fixed Blocks | complexity.md:37
+erikdemaine.org/papers/Tilt_ALGOSENSORS2013/paper.pdf#page=8 | earlier four-tilt permutation layouts | tilt_bound.md:107
+erikdemaine.org/papers/Toggles_FUN2018/ | Demaine, Grosof, Lynch and Rudoy | realization.md:155
+erikdemaine.org/papers/Toggles_FUN2018/paper.pdf | PSPACE-complete in general | puzzle_ideas_turning.md:179
+erikdemaine.org/theses/bhearn.pdf | Hearn's thesis | atlas.md:53
+erikdemaine.org/theses/dhendrickson.pdf | ~ts. * Theorem 5.10 [C, Tables 1 to 3]: the 2-toggle is universal for reversible gizmos. Confirmed in prose in  | universal_puzzle_prior.md:66
+erikdemaine.org/theses/dhendricksonM.pdf | ~<u> The text that could be read stops inside Definition 5.3, also in the HTML version and in the 2021 thesis ( | universal_puzzle_prior.md:61
+escholarship.mcgill.ca/downloads/5q47rt62r?locale=en#page=7 | canonical completion and retraction, Wise, Theorem 3.3 | guide_limit.md:57
+escholarship.org/uc/item/1wr6b29g | ~ffenhagen, Fangmeier, A structural complexity measure for predicting human planning performance, CogSci 2011,  | known.md:1370
+escholarship.org/uc/item/2nx113qk | ~ for: example - where: research/background/human.md ### rush_hour_errors - cite: Li, Bnaya, Ma, CogSci 2019,  | known.md:1387
+escholarship.org/uc/item/94t1t8kw | ~d/human.md ### maze_solving_time - cite: Kadner, Willkomm, Ibs, Rothkopf, Finding your way out, CogSci 2023,  | known.md:1396
+eudml.org/doc/212182 | Levin | one_dial_review.md:163
+fa.ewi.tudelft.nl/~hart/set_theory/material/dushnik_miller-partially_ordered_sets.pdf | Dushnik–Miller dimension | bare_diagrams.md:19
+fa.ewi.tudelft.nl/~hart/set_theory/material/dushnik_miller-partially_ordered_sets.pdf#page=6 | standard example of Dushnik and Miller | resource_dimension.md:26
+faculty.cst.temple.edu/~dfuter/research/determinants.pdf#page=5 | link determinant | topology.md:30
+faculty.utrgv.edu/robert.schweller/papers/soda2020.pdf | full-tilt model for slidable polyominoes | hidden_state.md:43
+fanchung.ucsd.edu/mypaps/fanpap/97_opticalorthocodes.pdf | Chung, Salehi and Wei | mirror_budget.md:173
+fanchung.ucsd.edu/ron/papers/94_04_routing.pdf#page=6 | Alon, Chung and Graham, p. 518 | mask_bank.md:15
+fanchunggraham.ucsd.edu/ron/papers/80_05_constant_weight.pdf#page=1 | Graham–Sloane residue construction | flat_packing.md:102
+fardila.com/Articles/cat0.pdf#page=20 | Ardila, Owen and Sullivant, §6 | return_prior.md:11
+fds.duke.edu/db/pratt/FIP/reif/publications/236911 | ~y and hardness.** Canny and Reif, *New lower bound techniques for robot motion planning problems*, FOCS 1987,  | unified_prior.md:164
+fmv.jku.at/papers/BiereCimattiClarkeZhu-TACAS99.pdf | Bounded model checking | planning.md:63
+gala.gre.ac.uk/id/eprint/34056/1/34056_WEINEL_Worship_the_penguin.pdf#page=3 | Jonathan Weinel, EVA London 2021, figures 3–4 | precedents.md:12
+gamma-web.iacs.umd.edu/papers/documents/articles/2009/tang09.pdf | Controlled conservative advancement | motion.md:158
+geometrica.saclay.inria.fr/team/Fred.Chazal/papers/ccsl-ncaoi-09/ccsl-ncaoi-09.pdf#page=8 | Chazal, Cohen-Steiner and Lieutier | tilt_tolerance.md:529
+geometry.stanford.edu/paper/zc-cph-04/zc-cph-04.pdf | Zomorodian and Carlsson | assembly_budget.md:170
+gki.informatik.uni-freiburg.de/papers/rintanen-icaps04.pdf | Rintanen | hidden_start_games.md:137
+goldberg.berkeley.edu/Orienting-Polygonal-Parts-without-Sensors-Algorithmica-1993.pdf | Goldberg's sensorless parts orienting | precedents.md:54
+grail.cs.washington.edu/wp-content/uploads/2015/08/smith2013qop.pdf | ~ch/tracks/track_census.md ### shortcut_free - cite: Smith, Butler, Popović, Quantifying over play, FDG 2013,  | known.md:1459
+graphics.stanford.edu/courses/cs164-09-spring/Handouts/paper_GJKoriginal.pdf | Gilbert, Johnson and Keerthi | motion.md:156
+groups.csail.mit.edu/tds/papers/Lynch/LSV-hybrid.pdf | Lynch, Segala and Vaandrager's hybrid input/output automata | universal.md:24
+hades.mech.northwestern.edu/images/d/d7/MR-temporary.pdf#page=85 | rigid-body velocity field | surface_body.md:17
+hal.archives-ouvertes.fr/hal-01168493 | Bulteau manuscript | double_plane.md:15
+hcie.csail.mit.edu/research/mixels/mixels.html | Mixels | hidden_state.md:81
+hcie.csail.mit.edu/research/selective/selective.html | Selective self-assembly with programmable magnetic patterns | physics.md:93
+helda.helsinki.fi/server/api/core/bitstreams/86f44fc8-c23f-46d9-88f3-b44dbb932e8d/content#page=7 | Floyd's path lifting theorem | cone_fold.md:37
+help.accuride-europe.com/knowledge/potential-problems-of-using-slides-on-wide-and-deep-drawers-and-ball-migrat | Accuride | crossbar_tolerance.md:170
+hichem-hajaiej.com/wp-content/uploads/2014/12/Discrete.pdf | Hajaiej's polarizations, Section 3 | solution_prior.md:78
+hlma.hanglung.com/assets/A0ABB8C2-4B3B-4C05-B47C-CEBC5B532172/11-Silver.pdf#page=5 | Luo On Ki, §5.1 | word_resources.md:86
+home.cs.colorado.edu/~srirams/papers/cav2013-flowstar.pdf | Chen, Ábrahám and Sankaranarayanan | physics.md:34
+home.cs.colorado.edu/~xich8622/papers/rtss12.pdf | Taylor-model flowpipes | verification.md:169
+homepage.univie.ac.at/johann.cigler/preprints/lattice-paths3.pdf | Cigler's four-height strip | solution_prior.md:98
+homepage.univie.ac.at/johann.cigler/preprints/lattice-paths3.pdf#page=6 | Cigler's four-height strip | solution_prior.md:13
+homepages.abdn.ac.uk/r.hepworth/pages/files/Knots_Notes.pdf | Hepworth on linking numbers | topology.md:29
+homepages.ecs.vuw.ac.nz/~whittle/pubs/weak_maps_of_ternary_matroids.pdf#page=10 | Oxley and Whittle, Theorem 5.3 | ternary_orders.md:122
+homepages.inf.ed.ac.uk/rvangla/MCS/notes.html | van Glabbeek's examples of trace equivalence and deadlock | replacement.md:19
+homes.cs.aau.dk/~srba/files/LLS:CONCUR:14.pdf | ~nchronizing - cite: Larsen, Laursen, Srba, Synchronizing strategies under partial observability, CONCUR 2014,  | known.md:994
+ianparberry.com/techreports/LARC-2011-01.pdf | ~esign.md ### farthest_state - cite: Taylor, Parberry, Procedural generation of Sokoban levels, LARC-2011-01,  | known.md:1477
+ics-archive.science.uu.nl/research/techreps/repo/CS-1990/1990-37.pdf#page=3 | Hershberger and Snoeyink | interface_play.md:211
+ieeexplore.ieee.org/document/1055607/ | Witsenhausen | sensor_bounds.md:83
+ii.uni.wroc.pl/~aje/WordEq2015/papers/Papadimitriou.pdf | small integer solution bound of Papadimitriou | trace_price.md:17
+iiif.library.cmu.edu/file/Simon_box00069_fld05305_bdl0001_doc0001/Simon_box00069_fld05305_bdl0001_doc0001.pdf | Kotovsky and Simon, Chinese Rings | human.md:57
+ijcai.org/proceedings/1983/0194.pdf | Brooks and Lozano-Pérez's subdivision with rotation | motion.md:36
+ijcai.org/proceedings/2009/111 | inconsistent estimate | planning.md:37
+ijcai.org/proceedings/2019/0646.pdf | ~ckward_novelty - cite: Bento, Pereira, Lelis, Procedural generation of initial states of Sokoban, IJCAI 2019,  | known.md:1468
+ijcai.org/proceedings/2021/191 | Gamba, Bogaerts and Guns | logic.md:119
+ijcai.org/proceedings/2023/624 | learned search policy | planning.md:81
+image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/3970314 | US3970314 | puzzle_ideas_turning.md:141
+image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4838058 | US4838058 | punched_card.md:76
+image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5292126 | US5292126 | puzzle_ideas_turning.md:112
+image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/5884511 | US5884511 | punched_card.md:76
+imi.kyushu-u.ac.jp/~saeki/saeki-RIMS.pdf#page=3 | Saeki, Proposition 2.2 | section_links.md:45
+incoherency.co.uk/blog/stories/partypuzzling.html | touch-only bottle maze | puzzle_ideas_sliding.md:147
+ipsj.ixsq.nii.ac.jp/record/225311/files/IPSJ-EC23067008.pdf | ~a geometric realization. ## Reading - <u> - <u> - <u> -  | THEORY.md:22
+ir.amolf.nl/pub/10995/16990publishedVersion.pdf | Liu and colleagues | assembly_memory.md:125
+ir.library.osaka-u.ac.jp/repo/ouka/all/11072/ojm16_01_12.pdf | Nomizu's paper | tracking_fibers.md:134
+isl.stanford.edu/~cover/papers/paper2.pdf | Cover’s function-counting theorem | packing.md:127
+ix.cs.uoregon.edu/~luks/fast.pdf | Babai, Luks and Seress | algebra.md:131
+jeffe.cs.illinois.edu/pubs/pdf/frechet.pdf#page=5 | Chambers et al. | rope_station.md:97
+jeffe.cs.illinois.edu/teaching/comptop/2023/notes/03-homotopy-testing.html | Planar crossing words | model_contract.md:41
+jeremydubut.com/papers/icalp15.pdf | Dubut, Goubault and Goubault-Larrecq | atlas_prior.md:17
+jgaa.info/index.php/jgaa/article/view/3053 | Firman and colleagues | tactile.md:141
+jhanley.biostat.mcgill.ca/bios601/Likelihood/Dorfman1943PooledTests.pdf | Dorfman's group testing work | information.md:102
+jlupub.ub.uni-giessen.de/bitstream/jlupub/7581/1/Ifig_report1202.pdf | ~our logic complexity, 2005, <u> and Holzer, Jakobi, On the complexity of rolling block and Alice mazes, 2012,  | known.md:526
+jocg.org/index.php/jocg/article/view/3094 | rigid folding | model_contract.md:42
+jokane.net/pubs/RahSheOKa21.pdf | Rahmani, Shell and O’Kane | sensor_synthesis.md:103
+journals.aps.org/prl/abstract/10.1103/PhysRevLett.130.268204 | Kwakernaak and van Hecke, counting and sequence recognition | lever_prior.md:17
+journals.sagepub.com/doi/10.1177/02783649231154674 | Li and Dantam | synthesis.md:104
+journals.tubitak.gov.tr/math/vol37/iss3/14/ | Pakianathan and Winfree | universal_axes.md:101
+kam.mff.cuni.cz/~dsemweb/nabidka/1-s2.0-S0095895614001427-main.pdf#page=12 | Kaiser and Stehlík on projective quadrangulations | hand_resume.md:143
+kam.mff.cuni.cz/~klazar/UTC_25_2.pdf#page=1 | Gelfond–Schneider theorem | power_relations.md:142
+karakuri.gr.jp/en/products/rf-4 | Super CUBI | puzzle_ideas_sliding.md:41
+kavrakilab.org/publications/kavraki-svestka1996probabilistic-roadmaps-for.html | probabilistic roadmap | planning.md:87
+kavrakilab.rice.edu/publications/kavraki-svestka1996probabilistic-roadmaps-for.html | Probabilistic roadmaps | motion.md:101
+kconrad.math.uconn.edu/blurbs/grouptheory/group12.pdf | Conrad's classification of groups of order 12 | pass_steps.md:41
+keletita.web.elte.hu/papers/mountain.pdf | Tamás Keleti, The Mountain Climbers’ Problem | height_bounds.md:154
+kerodon.net/tag/0010 | skeletal filtration | station_gap.md:74
+kerodon.net/tag/013C | realization of finite products | station_gap.md:109
+kubiyagames.com/products/labyschloss-lock-maze | Labyschloss | puzzle_ideas_sliding.md:134
+lavalle.pl/papers/ChiOkaLav06.pdf#page=2 | Chitsaz, O’Kane and LaValle, §§II–III | rotor_prior.md:105
+lavalle.pl/papers/GhrLav06.pdf | Ghrist and LaValle, Theorems 5.4–5.5 | interface_play.md:211
+lavalle.pl/papers/GhrLav06.pdf#page=3 | Ghrist and LaValle, Definitions 2.1 and 2.4, Assumption 2.2 | guide_limit.md:29
+lavalle.pl/papers/GhrLav06.pdf#page=4 | Ghrist and LaValle | escape_gap.md:182
+lavalle.pl/papers/GhrLav06.pdf#page=9 | Theorem 4.4 | guide_limit.md:29
+lavalle.pl/papers/OkaLav05.pdf | O'Kane and LaValle | precedents.md:54
+lavalle.pl/planning/ | LaValle's planning framework | atlas.md:18
+lavalle.pl/planning/book.pdf#page=288 | information spaces | model_contract.md:43
+lavalle.pl/planning/node161.html | translational motion planning | probe_tips.md:60
+lean.up.railway.app/ | Machina Mathematica | hand_gap.md:15
+leonard-scott-emeritus.faculty.virginia.edu/sites/leonard_scott_emeritus/files/2020-11/integral_equiv.pdf | review of Scott's later transitive example | fork_twins.md:46
+lib.ysu.am/articles_art/4892d52a0e151740bdd6ab20ffe9b62f.pdf#page=11 | Boone, The Word Problem, Main Theorem, p. 216 | run_universal.md:117
+lib.ysu.am/articles_art/4892d52a0e151740bdd6ab20ffe9b62f.pdf#page=2 | Boone, Result a | stable_audit.md:135
+library.pyramidal-foundational-information.com/books/Analog%20computers%20Truitt%20and%20Rogers.pdf#page=58 | Truitt and Rogers, *Analog Computers*, Fig. 3-3A, p. 1–46 | face_mechanism.md:7
+library.pyramidal-foundational-information.com/books/Analog%20computers%20Truitt%20and%20Rogers.pdf#page=59 | slotted-lever example in Truitt and Rogers, p. 1–47 | sleeve.md:146
+link.springer.com/article/10.1007/BF00340776 | publisher's abstract | flat_prior.md:8
+link.springer.com/article/10.1007/BF01171114 | Sperner's theorem | loop_panel.md:23
+link.springer.com/article/10.1007/s00224-013-9516-6 | Martyugin | hidden_start_games.md:139
+link.springer.com/article/10.1007/s00446-021-00418-2 | Nanongkai and Scquizzato, Lemma 5 | prices.md:69
+link.springer.com/article/10.1007/s00453-024-01233-4 | Cohen Sidon and Ron | tilt_chain.md:30
+link.springer.com/article/10.1007/s00454-024-00700-7 | Alonso and Kerber, §§2.1–2.2 | fork_prior.md:13
+link.springer.com/article/10.1007/s10514-021-09969-6 | Clearance-based caging | precedents.md:44
+link.springer.com/article/10.1007/s40869-018-0057-8 | Heron et al. | human.md:76
+link.springer.com/article/10.1007/s41468-023-00139-4 | Benedetti, Lai, Lofano and Lutz, Conjecture 1 | third_row.md:14
+link.springer.com/book/10.1007/978-3-642-59830-2 | Ganter and Wille, *Formal Concept Analysis*, §6.4 | comb_fit.md:96
+link.springer.com/chapter/10.1007/978-3-031-53472-0_19 | ~us.md ### logic_maze_search - cite: Henke, Mehta, Unified logic maze generation using network science, 2024,  | known.md:1511
+link.springer.com/chapter/10.1007/978-3-032-22749-2_20 | Nicol and Frohme, TACAS 2026, on reducing subsets during determinization | search_design.md:48
+lis.csail.mit.edu/pubs/tlp/spatial-planning.pdf | Lozano-Pérez's configuration-space construction | motion.md:36
+lis.csail.mit.edu/pubs/tlp/two-handed-sequencing.pdf | Subassembly planning | model_contract.md:38
+live.ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/0013aa51920e6d02da1e3630bdc678b3 | Bellman–Ford difference-constraint algorithm | price_limits.md:87
+lmcs.episciences.org/12731/pdf#page=5 | Bell and Semukhin, Theorems 3.1 and 3.2 | two_prior.md:166
+lmcs.episciences.org/908/pdf | Kiefer et al., Proposition 3.1 | orbit_prior.md:8
+londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/jlms.70062 | Haettel, Hoda and Petyt, Theorem 5.18 | return_prior.md:11
+lovasz.web.elte.hu/bookxx/hombook-almost.final.pdf#page=72 | homomorphism and injection relation | ring_observer.md:42
+lsv.ens-paris-saclay.fr/Projects/anr-dots/PUBLIS/CTA-acsd07.pdf | Cassez, Tripakis and Altisen | sensor_synthesis.md:103
+luca.dealfaro.com/papers/07/crg-tcs07.pdf | Concurrent reachability games | games.md:66
+makerspace.uflib.ufl.edu/services/3dprocess/recommended-software-for-3d-printing/designing-for-3d-printing-tol | University of Florida | print_fit.md:88
+marksmath.org/scholarship/papers/edim.pdf | McClure's hyperspace entropy paper | dial_gap.md:168
+martindemaine.org/papers/SODA99c/ | Biedl et al. | topology.md:65
+martindemaine.org/papers/TokenReconfigurationTrees_TCS2015/ | Demaine et al. | reconfiguration.md:102
+mate.dm.uba.ar/~gminian/covtype_surf_finalversion.pdf#page=2 | Borghini and Minian, Theorems 1.1–1.2 and Propositions 3.2, 3.4 | atlas_prior.md:101
+mate.dm.uba.ar/~gminian/covtype_surf_finalversion.pdf#page=5 | Borghini and Minian, Proposition 2.7 | atlas_prior.md:105
+mate.dm.uba.ar/~jbarmak/thmafinal.pdf#page=5 | Barmak, Theorem 4.2 | atlas_cover.md:121
+mate.dm.uba.ar/~jbarmak/thmafinal.pdf#page=7 | Cohen's theorem as stated in Barmak, Theorem 5.1 | curvature_rule.md:72
+matematicas.uam.es/~franciscojavier.cilleruelo/Preprints/Sidon%20in%20Nd.pdf#page=2 | Cilleruelo's Sidon-set asymptotics | word_resources.md:92
+math-musique.pages.math.unistra.fr/biblioth%C3%A8que/2012%20-%20MANDEREAU%2C%20GHISI%2C%20AMIOT%20-%20Z-relati | Mandereau et al., Example 4.2 | unmarked_words.md:167
+math.berkeley.edu/~gbergman/papers/poset_dim.pdf#page=7 | Baker's additivity for bounded products | flat_packing.md:98
+math.berkeley.edu/~jchaidez/materials/reu/lee_smooth_manifolds.pdf#page=65 | smooth closed-set lemma, Lee Theorem 2.29 | smooth_dial.md:39
+math.huji.ac.il/~kalai/japan.pdf#page=18 | Kalai, §3.2 | two_rows.md:139
+math.mit.edu/classes/18.783/2015/LectureNotes8.pdf#page=1 | Hasse's bound | power_simple.md:148
+math.mit.edu/~goemans/18433S09/matching-notes.pdf#page=6 | Hall’s theorem | packing.md:74
+math.mit.edu/~hrm/papers/lectures-905-906.pdf#page=144 | continuous path lifting terminology | section_extension.md:78
+math.mit.edu/~poonen/papers/Qpoints.pdf#page=236 | uniform form of Poonen, Theorem 7.7.1 | pass_gap.md:96
+math.mit.edu/~rstan/papers/snf_survey.pdf | Stanley's survey of Smith normal form | algebra.md:110
+math.osu.edu/sites/default/files/2023-06/what_is_a_cantor_space_0.pdf#page=7 | Hausdorff–Alexandroff theorem | escape_gap.md:136
+math.ou.edu/~nbrady/papers/trees.pdf#page=5 | axis overlap lemma | power_words.md:45
+math.uchicago.edu/~dannyc/books/3manifolds/3_manifolds_chapter_1.pdf#page=15 | Alexander’s sphere theorem in three-space | section_links.md:79
+math.uchicago.edu/~farb/algtop2023/Hatcher.pdf#page=31 | van Kampen and the presentation construction | group_axes.md:18
+math.uchicago.edu/~shmuel/AAT-readings/Robotics/Farber%20robotics%20survey.pdf | ~Linkages: Jordan and Steiner 1999, and Kapovich and Millson 2002, as Theorems 4.1 and 4.2 in Farber's survey,  | universal_puzzle_prior.md:120
+math.umd.edu/~millson/papers/link1.pdf#page=30 | Kapovich and Millson, elementary functional linkages | lever_prior.md:13
+math.univ-lyon1.fr/~borrelli/Articles/Reine_Angew2009.pdf#page=1 | Borrelli and Gil-Medrano | advance_control.md:200
+math.wvu.edu/~jwojciec/research/26gsna3.pdf | ~d ### snakes_in_complete_powers - cite: Wojciechowski, On the length of snakes in powers of complete graphs,  | INTEGRATE.md:100
+mathoverflow.net/questions/499435/reference-request-accessible-points-of-wada-domain-boundaries-in-mathbb-rd | Eremenko’s planar accessibility argument | departure.md:33
+maths-people.anu.edu.au/~john/Assets/Research%20Papers/fractals_self-similarity.pdf#page=18 | Hutchinson's similarity theorem | infinite_detents.md:195
+mathweb.ucsd.edu/~asuk/dilworth.pdf#page=2 | Dilworth's Theorem 1.1 | return_prior.md:49
+mathweb.ucsd.edu/~ronspubs/10_04_liar.pdf | Butler, Mao and Graham | tactile.md:141
+mathweb.ucsd.edu/~ronspubs/94_04_routing.pdf#page=7 | Alon, Chung and Graham | tilt_router.md:115
+mathworld.wolfram.com/EllipticCylindricalCoordinates.html | elliptic coordinates | departure.md:45
+mathworld.wolfram.com/VoltageGraph.html | voltage graph | interaction_search.md:144
+matwbn.icm.edu.pl/ksiazki/fm/fm146/fm14628.pdf | Ziemian | rate_corners.md:68
+mcmil.net/pubs/IC92.pdf | Symbolic model checking | planning.md:61
+medcraveonline.com/IRATJ/shortest-paths-of-trefoil-knot-designs-using-rubikrsquos-snakes.html | Trefoils from a Rubik's Snake | puzzle_ideas_turning.md:283
+members.loria.fr/HEverett/McGill-ISA/Bellairs-2009/background/assembly-latombe-wilson-cazals.pdf | Assembly sequencing with toleranced parts | crossbar_tolerance.md:168
+mht.wtf/proposal-wire-puzzles.pdf | ~is possible. exact.py checks this inequality with Z3. The graph needs a geometric realization. ## Reading -  | THEORY.md:19
+michaelfogleman.com/rush | ~ where: research/background/search_design.md ### rush_hour_mining - cite: Fogleman, Solving Rush Hour, 2018,  | known.md:1441
+midl.tamu.edu/data/papers/aem_voronoodles_2024.pdf | VoroNoodles | packing.md:129
+monge.univ-mlv.fr/~colinde/pub/08helly.pdf#page=2 | topological Helly principle | face_selector.md:105
+motion.cs.illinois.edu/papers/Hauser-2007-MultiModal.pdf#page=4 | Hauser, Ng-Thow-Hing and Gonzalez-Baños, pp. 4–5 | interface_prior.md:23
+mountainscholar.org/items/0873c47a-a65a-4f91-8cbf-9406f139a367 | Repeatable generalized inverse control | drive_opt.md:296
+ms.copernicus.org/articles/15/645/2024/ | Mechanical Sciences 15, 2024 | two_keys.md:102
+msl.cs.illinois.edu/~lavalle/papers/LavHin01.pdf | LaValle and Hinrichsen | games.md:37
+msl.cs.uiuc.edu/~lavalle/papers/Lav98c.pdf | Rapidly exploring random trees | motion.md:102
+msp.org/agt/2005/5-4/agt-v5-n4-p20-s.pdf#page=1 | the sphere characterization of covering dimension | section_extension.md:45
+msp.org/agt/2010/10-3/agt-v10-n3-p15-p.pdf | ~re: research/universal/unified_prior.md ### trace_models - cite: Raussen, Simplicial models of trace spaces,  | known.md:621
+msp.org/agt/2011/11-4/agt-v11-n4-p01-p.pdf | research on thick particles on metric graphs | topology.md:77
+msp.org/gt/2004/8-1/gt-v8-n1-p05-p.pdf#page=18 | Hruska, Theorem 4.6 | power_decide.md:79
+msp.org/gt/2004/8-1/gt-v8-n1-p05-p.pdf#page=19 | combinatorial Gauss–Bonnet, Definition 4.8 and Theorem 4.10 | power_decide.md:95
+msp.org/gt/2008/12-5/gt-v12-n5-p01-s.pdf#page=4 | Colding and Minicozzi, section 1.2 | slider_escape.md:136
+msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf | Minimax | rate_machine.md:54
+msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf#page=5 | Sion's minimax theorem, 3.4 | price_entropy.md:158
+msp.org/pjm/1958/8-4/pjm-v8-n4-p08-p.pdf#page=4 | Fort and Hedlund, *Minimal coverings of pairs by triples*, Theorem 1 | face_atlas_limits.md:78
+msp.org/pjm/1960/10-2/pjm-v10-n2-p17-p.pdf | ~t_fibrations - cite: Milnor, Spanier, Two remarks on fiber homotopy type, Pacific J. Math. 10 (1960) 585-590,  | known.md:1040
+msp.org/pjm/1965/15-3/pjm-v15-n3-p.pdf#page=117 | interval matrix integrality property discussed by Fulkerson and Gross, Section 8 | sliding_returns.md:95
+msp.org/pjm/1984/114-1/p03.xhtml | Delfs and Knebusch 1984 | departure_criterion_section2_review.md:112
+mtm.ufsc.br/~exel/papers/Partial-actions-of-groups-and-actions-of-inverse-semigroups.pdf | Exel gives the distinction and correspondence | algebra.md:32
+mysite.du.edu/~etuttle/rail/lock.htm | ~here: research/universal/hidden_parts.md ### conditional_locking - cite: Tuttle, Principles of interlocking,  | known.md:168
+nanosystems.contact.ms/nanomechanical_computational_systems/ | Drexler, *Nanosystems*, chapter 12, especially §12.5 | lever_prior.md:14
+nbickford.wordpress.com/2013/11/13/sliding-block-puzzles-part-4-of-3/ | Bickford's enumeration | precedents.md:36
+ncatlab.org/nlab/show/ANR | nLab | loose_distance_review.md:257
+obscuritory.com/puzzle/clockwiser/ | Clockwiser | README.md:74
+ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7d7d5c35490f41b7b037cafbda7019ad_MIT6_006S20_ | Johnson reweighting | price_limits.md:30
+ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/a9e76885a78c729f2375e14830caebf2_MIT6 | MIT 6.046J, difference constraints | ferry.md:128
+ojs.aaai.org/index.php/AIIDE/article/download/31873/34040/35942 | Shyne, Facey and Cooper | search_design.md:64
+onlinelibrary.wiley.com/doi/10.1002/mcda.1780 | survey of exact algorithms with integer variables | budgets_lean.md:106
+onlinelibrary.wiley.com/doi/10.1002/net.3230100403 | Lagrangian relaxation for shortest paths | verification.md:27
+onlinelibrary.wiley.com/doi/10.1111/0824-7935.00065 | pattern database | planning.md:47
+onlinelibrary.wiley.com/doi/abs/10.1002/j.1538-7305.1953.tb01433.x | Clos's switching networks | mechanical_router.md:169
+openreview.net/pdf?id=mIKqVWGjwI | BeyondBench | synthesis.md:56
+openstax.org/books/calculus-volume-2/pages/2-6-moments-and-centers-of-mass | first moments | embodiments.md:109
+openstax.org/books/physics/pages/5-4-inclined-planes | OpenStax on inclined planes | hidden_state.md:66
+opg.optica.org/josaa/abstract.cfm?uri=josaa-19-1-64 | Hubig, Suchandt and Adam | advance_control.md:196
+optimization-online.org/wp-content/uploads/2012/12/3701.pdf#page=3 | Gupte, Proposition 1 | detents.md:90
+optimization-online.org/wp-content/uploads/2021/02/8263.pdf#page=2 | Pataki and Touzov | slot_dynamics.md:277
+orb.binghamton.edu/dissertation_and_theses/214/ | Walsh’s thesis abstract | shell_prior.md:92
+orbi.uliege.be/handle/2268/229971 | ~te: Boros, Crama, Rodríguez-Heck, Compact quadratizations for pseudo-Boolean functions, J. Comb. Optim. 2020,  | known.md:177
+oro.open.ac.uk/61909/1/13837580.pdf#page=52 | Open University thesis, chapter 4 | plane_min.md:111
+page.math.tu-berlin.de/~felsner/Paper/ppg-rev.pdf#page=1 | Felsner and Trotter, Definition 1.1 | incidence_limits.md:52
+page.math.tu-berlin.de/~felsner/Paper/ppg-rev.pdf#page=2 | Schnyder's theorem as stated by Felsner and Trotter | incidence_limits.md:58
+page.math.tu-berlin.de/~skutella/KoehlerMoehringSkutella-final.pdf#page=6 | Köhler, Möhring and Skutella | realization.md:158
+pageperso.lis-lab.fr/~victor.chepoi/rectilinear.pdf#page=3 | Bandelt, Chepoi and Laurent, Lemma 2.2 | return_prior.md:47
+pages.uoregon.edu/njp/wg.pdf#page=11 | binary flat definition | flat_orders.md:104
+pages.uoregon.edu/plhersh/after-poin.pdf#page=1 | Hersh on regular CW face posets | group_axes.md:20
+palmer.wellesley.edu/~ivolic/pdf/Papers/RHTSAS-AGTFormat-Ismar-July-2011.pdf#page=12 | Hardt, Lambrechts, Turchin and Volić, Theorem 3.5 | hidden_control.md:63
+papers.neurips.cc/paper_files/paper/2025/hash/058460c719f190500568b341bd06875f-Abstract-Conference.html | Enigmata | synthesis.md:75
+par.nsf.gov/servlets/purl/10179110 | ~thers, Hierarchical shape construction and complexity for slidable polyominoes under uniform external forces,  | known.md:535
+par.nsf.gov/servlets/purl/10262145 | ~chweller, Wylie, Relocating units in robot swarms with uniform control signals is PSPACE-complete, CCCG 2020,  | known.md:544
+patentimages.storage.googleapis.com/b0/92/fa/9613da36809967/US2415157.pdf#page=4 | Bedford, claims 9–10 | smooth_dial.md:98
+patents.google.com/patent/EP0097141A2/en | J. Varga, EP0097141A2, 1983 | precedents.md:12
+patents.google.com/patent/GB2370001A/en | GB2370001A | assembly_budget.md:170
+patents.google.com/patent/US1635022 | US1635022 | puzzle_ideas_turning.md:230
+patents.google.com/patent/US20040046318A1/en | US20040046318A1 | assembly_memory.md:125
+patents.google.com/patent/US20100259000A1/en | US20100259000A1 | solid_mission.md:131
+patents.google.com/patent/US2181116 | US2181116 | puzzle_ideas_turning.md:153
+patents.google.com/patent/US3240114A/en | optical coincidence retrieval | mirror_budget.md:173
+patents.google.com/patent/US332211 | US332211 | puzzle_ideas_sliding.md:172
+patents.google.com/patent/US3637215 | locking discs | README.md:73
+patents.google.com/patent/US4065132 | US4065132 | puzzle_ideas_sliding.md:147
+patents.google.com/patent/US442445 | US442445 | puzzle_ideas_sliding.md:172
+patents.google.com/patent/US4489944 | US4489944 | puzzle_ideas_turning.md:197
+patents.google.com/patent/US4589663 | US4589663 | README.md:75
+patents.google.com/patent/US4595250A/en | US4595250A, background | comb_fit.md:97
+patents.google.com/patent/US4754972 | US4754972 | puzzle_ideas_turning.md:112
+patents.google.com/patent/US4822049 | US4822049 | puzzle_ideas_turning.md:153
+patents.google.com/patent/US4826171 | US4826171 | puzzle_ideas_turning.md:141
+patents.google.com/patent/US4856362 | ~/universal/hole_free_bars.md ### interlock_pin - cite: US patent 4856362, Transmission shift rail interlock,  | INTEGRATE.md:98
+patents.google.com/patent/US4869506 | US4869506 | README.md:75
+patents.google.com/patent/US4869506A/en | Wiggs and Taylor, US4869506A | precedents.md:48
+patents.google.com/patent/US4872682 | US4872682 | puzzle_ideas_sliding.md:41
+patents.google.com/patent/US4889002A/en | Abraham's lost-motion drive, particularly Fig. 4 | rotor_interface.md:38
+patents.google.com/patent/US5100142 | US5100142 | README.md:75
+patents.google.com/patent/US5176382 | US5176382 | puzzle_ideas_turning.md:172
+patents.google.com/patent/US5259619 | US5259619 | puzzle_ideas_sliding.md:146
+patents.google.com/patent/US5286026 | US5286026 | puzzle_ideas_turning.md:141
+patents.google.com/patent/US5944311 | US5944311 | puzzle_ideas_turning.md:153
+patents.google.com/patent/US596633 | US596633 | puzzle_ideas_turning.md:241
+patents.google.com/patent/US6241248 | US6241248 | puzzle_ideas_sliding.md:78
+patents.google.com/patent/US753266 | US753266 | puzzle_ideas_sliding.md:196
+patents.google.com/patent/US766118A/en | Samuel L. Saunders, US766118A, 1904, claim 3 | precedents.md:9
+patents.google.com/patent/US8011662B2/en | two-sided marble maze with openings between faces | realization.md:156
+patents.google.com/patent/US8393623B2/en | patent | puzzle_ideas_turning.md:262
+patents.google.com/patent/US9238170B1/en | mechanical button puzzle with latches | flat_puzzle.md:173
+patents.justia.com/patent/20100109240 | US20100109240 | puzzle_ideas_sliding.md:146
+pbclinear.com/Blog/2012/February/Cantilevered-Loads-and-the-2-1-Ratio | ~friction - cite: Classical. Zhang and others, 2019, <u> crediting Simunovic and Whitney, and the 2 to 1 rule,  | known.md:1341
+people.clas.ufl.edu/henry-adams/files/Thesis_HenryAdams.pdf#page=40 | time-dependent evasion paths in Adams, Chapter 4 | universal_axes.md:64
+people.csail.mit.edu/asolar/papers/Solar-LezamaTBSS06.pdf | Solar-Lezama and collaborators’ counterexample-guided synthesis | search_design.md:24
+people.csail.mit.edu/edemaine/papers/Jigsaw_GC/paper.pdf | Demaine and Demaine | comb_puzzle.md:119
+people.csail.mit.edu/tlp/publications/two-handed-sequencing.pdf | ~ Latombe, Lozano-Pérez, Two-handed assembly sequencing, International Journal of Robotics Research 14 (1995),  | known.md:1197
+people.eecs.berkeley.edu/~anca/AHRI-F2016-dir/notes2.pdf | Berkeley's motion planning notes | dial_transfer.md:102
+people.hamilton.edu/documents/29HypercubeCost.pdf | distinguishing graph symmetries with two labels | context_models.md:52
+people.kth.se/~bjorner/files/Lefschetz.140119.pdf#page=20 | Adiprasito and Björner, Proposition A.2.1 in this version | fold_budget.md:132
+people.kth.se/~bjorner/files/aduality.final.pdf#page=1 | Björner and Tancer, Theorem 1.1 | atlas_cover.md:76
+people.kth.se/~kallej/papers/multiagent_ieeeton16finite.pdf#page=4 | finite-time symmetric gossip bound and construction | hand_spokes.md:130
+people.math.binghamton.edu/zaslav/Oldcourses/510.S18/npc.pdf | signed graph balance | two_cells.md:105
+people.math.binghamton.edu/zaslav/Tpapers/bg1.jctb1989.pdf | Zaslavsky's gain graphs | topological_computation.md:151
+people.math.binghamton.edu/zaslav/Tpapers/ccb.pdf | gain graph balance test | tangles.md:181
+people.math.ethz.ch/~kowalski/expander-graphs.pdf#page=34 | Kowalski, §2.3 | algebra.md:22
+people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf | Shannon on entropy and noisy channels | information.md:19
+people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf#page=4 | Shannon, Theorem 1 | price_entropy.md:194
+people.math.osu.edu/davis.12/exotic.pdf | ~~~~ ## (d) Entries for index/known.md ~~~ ### coxeter_complexes - cite: Davis, Exotic aspherical manifolds,  | INTEGRATE.md:64
+people.math.sc.edu/cooper/pressing.pdf#page=4 | Cooper and Davis, Proposition 1 | weave_puzzle.md:101
+people.maths.ox.ac.uk/bridson/papers/BHowIJAC/BHijac.pdf#page=2 | Bridson and Howie, Theorem A and Sections 7–8 | power_words.md:97
+people.maths.ox.ac.uk/keevash/papers/digraph-girth-chromatic-journal.pdf | Keevash, Li, Mohar and Reed | spine_bounds.md:127
+people.mpi-inf.mpg.de/~mehlhorn/ftp/CertifyingAlgorithms.pdf | certifying algorithms approach | verification.md:85
+people.mpi-sws.org/~joel/publications/skolem_and_positivity_survey26abs.html | Bacik et al., survey of Skolem and Positivity | two_integer.md:275
+people.ohio.edu/williams/html/PDF/NotesBook3011.pdf#page=149 | Ohio University's machine kinematics notes | rotations.md:62
+people.sc.fsu.edu/~jburkardt/classes/imps_2017/11_28/2690705.pdf | Anderson and Feil | algebra.md:54
+perso.uclouvain.be/pierre-emmanuel.caprace/papers_pdf/CATlectures.pdf | convexity of geodesic interpolation | mirror_budget.md:103
+perso.univ-rennes1.fr/goulwen.fichou/RAG5.pdf#page=4 | triangulation of a continuous semialgebraic function, Theorem 1.11 | loose_path.md:63
+perso.univ-rennes1.fr/michel.coste/polyens/OMIN.pdf | Coste, An introduction to o-minimal geometry | loose_distance_review.md:257
+perso.univ-rennes1.fr/michel.coste/polyens/RASroot.pdf#page=9 | triangulation of a function, Coste, Theorem 1.11 | cone_fold.md:21
+perso.univ-rennes1.fr/michel.coste/polyens/SAG.pdf#page=57 | dimension and frontier inequalities | exit_links.md:34
+perso.univ-rennes1.fr/michel.coste/polyens/SAG.pdf#page=63 | compatible form | loose_path.md:69
+personal.colby.edu/~sataylor/KinoshitaGraphKnottedV2.pdf | Ozawa and Taylor's analysis of Kinoshita's theta graph | topology.md:51
+personal.lse.ac.uk/Zambelli/papers/EJ.pdf | Del Pia, Musitelli and Zambelli, introduction | half_detent.md:139
+pi.math.cornell.edu/%7Ehatcher/AT/ATch0.pdf | Hatcher, Chapter 0 | loose_distance_review.md:257
+pi.math.cornell.edu/~Hatcher/VBKT/VB.pdf#page=83 | real projective bundle formula, Hatcher, proof of Theorem 3.1 | surface_limit.md:99
+pi.math.cornell.edu/~hatcher/AT/AT-doublepage.pdf#page=188 | Hatcher, Corollary 4.33 | station_gap.md:93
+pi.math.cornell.edu/~hatcher/AT/AT..pdf#page=95 | universal covering tree | band_width.md:97
+pi.math.cornell.edu/~hatcher/AT/AT.pdf | homotopy extension property and the degree theorem | finite_lifts.md:47
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=186 | simplicial approximation theorem | bare_diagrams.md:111
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=191 | Hatcher, Theorem 2C.5 | next_panel.md:86
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=215 | cup product | pinched_gate.md:62
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=222 | Hatcher, Section 3.2 | universal_axes.md:113
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=227 | cohomology cross product, Hatcher, Theorem 3.15 | dock_rank.md:44
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=24 | Hatcher, Proposition 0.17 | atlas_cover.md:61
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=25 | the contractible subcomplex criterion | arrow_puzzle.md:175
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=259 | mod-two Poincaré duality | plane_min.md:92
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=263 | relative duality | surface_mesh.md:5
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=29 | Hatcher, Chapter 0, Exercise 27 | face_three.md:49
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=351 | covering isomorphism | next_panel.md:82
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=358 | cellular approximation | next_panel.md:93
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=360 | cellular approximation applied to the full cube and its skeleton | universal_interfaces.md:156
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=375 | Hurewicz theorem | universal_interfaces.md:167
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=376 | Hurewicz and Whitehead theorems | face_atlas_limits.md:50
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=385 | homotopy exact sequence of a fibration | universal_axes.md:68
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=47 | free homotopy of loops is conjugacy | power_decide.md:20
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=480 | Hatcher, Theorem 4J.1 | sublevel_prior.md:148
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=533 | Hatcher, Theorem A.6 | roof_forests.md:13
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=70 | Path and homotopy lifting | exact_rods.md:99
+pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=99 | the classification of maps into a $K(G,1)$, Hatcher, Proposition 1B.9 | universal_axes.md:117
+pi.math.cornell.edu/~hatcher/AT/ATch1.pdf | classification of connected coverings, Hatcher, Theorem 1.38 | many_shells.md:122
+pi.math.cornell.edu/~hatcher/AT/ATch1.pdf#page=41 | path and homotopy lifting | slider_escape.md:128
+pi.math.cornell.edu/~hatcher/AT/ATch3.pdf#page=61 | Poincaré duality for open manifolds, Hatcher Theorem 3.35 | surface_limit.md:143
+pi.math.cornell.edu/~hatcher/AT/ATch3.pdf#page=70 | Alexander duality in relative form, Hatcher Theorem 3.44 | surface_limit.md:129
+pi.math.cornell.edu/~hatcher/AT/ATch5.pdf#page=12 | loop-space calculation | universal_interfaces.md:195
+pi.math.cornell.edu/~hatcher/AT/ATpage.html | Hatcher, Algebraic Topology | fold_budget.md:245
+pi.math.cornell.edu/~jfmanning/teaching/notes/graph_of_groups.pdf#page=2 | amalgam normal form | next_panel.md:61
+pi.math.cornell.edu/~justin/Limited2Cornell/thompson_complexity.pdf#page=18 | Birget on table growth in $V$ | run_fork.md:19
+pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT | PKWARE ZIP §§4.3–4.4 | export_contract.md:27
+pmc.ncbi.nlm.nih.gov/articles/PMC1063912/ | Shapley's stochastic games | games.md:20
+pmc.ncbi.nlm.nih.gov/articles/PMC11978448/ | ~_depth - cite: Eluchans and others, Adaptive planning depth in human problem-solving, R. Soc. Open Sci. 2025,  | known.md:1405
+pmc.ncbi.nlm.nih.gov/articles/PMC2930250/ | Diaconis, Holmes and Janson on bipartite threshold graphs | price_tolerance.md:43
+pmc.ncbi.nlm.nih.gov/articles/PMC3845137/ | Abrams et al. | loop_game.md:173
+pmc.ncbi.nlm.nih.gov/articles/PMC4784713/ | Greedy algorithms for simultaneous sparse recovery | joint_rails.md:74
+pmc.ncbi.nlm.nih.gov/articles/PMC5493941/ | Hogan and Kristiansen | physics.md:50
+pmc.ncbi.nlm.nih.gov/articles/PMC6769351/ | A repeatable motion scheme for redundant manipulators | hidden_control.md:163
+pmc.ncbi.nlm.nih.gov/articles/PMC8685682/ | experiments with corrugated sheets | physics.md:83
+posets.tcs.uj.edu.pl/archive/attachements/Papers/112-ORD-DimColor.pdf#page=4 | Felsner and Trotter, §2 and Theorem 2.3 | fork_prior.md:9
+proceedings.iclr.cc/paper_files/paper/2024/hash/46e624c244cff669223d488defd4e835-Abstract-Conference.html | Oren et al. | synthesis.md:56
+proceedings.mlr.press/v202/chen23g/chen23g.pdf | Chen et al., *ED-Batch*, Algorithm 1 and Appendix A.1 | spine_prior.md:11
+proceedings.mlr.press/v306/ammanamanchi26a.html | Ammanamanchi, Bhat and Biderman, ICML 2026 | synthesis.md:97
+proceedings.neurips.cc/paper_files/paper/2024/hash/7d0c6ff18f16797b92e77d7cc95b3c53-Abstract-Conference.html | ACES | synthesis.md:87
+projecteuclid.org/journals/annals-of-statistics/volume-34/issue-4/Optimal-designs-which-are-efficient-for-lack | Bischoff and Miller, p. 6 of the PDF | turn_puzzle.md:187
+projecteuclid.org/journals/journal-of-differential-geometry/volume-33/issue-1/Positive-Ricci-curvature-on-the- | Sha-Yang | departure_limits.md:150
+projecteuclid.org/journals/proceedings-of-the-japan-academy/volume-45/issue-8/On-the-dimension-of-the-product- | the product dimension formula for an interval | section_extension.md:45
+pub.ista.ac.at/~edels/Papers/2016-01-PersDM.pdf#page=7 | lower star filtration | axis_births.md:27
+publications.ri.cmu.edu/an-exploration-of-sensorless-manipulation | sensorless manipulation work of Erdmann and Mason | hidden_state.md:25
+publications.ri.cmu.edu/sensor-based-manipulation-planning-as-a-game-with-nature | Taylor, Mason and Goldberg's planning against uncertain outcomes | hidden_state.md:25
+publications.ri.cmu.edu/stable-pushing-mechanics-controllability-and-planning | Lynch and Mason | physics.md:50
+publikationen.bibliothek.kit.edu/1000171484/153044446#page=3 | Lützow and Althoff, Definition 5 and Lemma 1 | sleeve.md:148
+publish.illinois.edu/ece470-intro-robotics/files/2024/02/ECE470Lec11-2.pdf | planar inverse kinematics | breakwater.md:161
+pubmed.ncbi.nlm.nih.gov/19544059/ | Baweja and colleagues | hidden_state.md:114
+pubmed.ncbi.nlm.nih.gov/21090887/ | Fox, Ericsson and Best's 94-study meta-analysis | human.md:93
+pubmed.ncbi.nlm.nih.gov/25111580/ | Westfall, Kenny and Judd | human.md:99
+pure.rug.nl/ws/portalfiles/portal/14632734/c2.pdf#page=11 | dilation and erosion representation | opposite_tips.md:43
+pure.tue.nl/ws/files/3311129/597493.pdf | van Aardenne-Ehrenfest and de Bruijn last-exit count | hand_motion.md:124
+pure.tue.nl/ws/files/4373475/597494.pdf | de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk chain partition | face_meters.md:48
+pure.tue.nl/ws/portalfiles/portal/4373475/597494.pdf#page=2 | symmetric chain decomposition of de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk | window_parity.md:60
+pure.uva.nl/ws/files/977588/1153_12073y.pdf | Lynch and Vaandrager's forward simulations, §3.2 | lifting.md:5
+purehost.bath.ac.uk/ws/portalfiles/portal/191924388/Johnson_Steinerberger_in_press.pdf | Johnson and Steinerberger | human.md:82
+puzzlemaster.ca/browse/novelty/16501-hysteresis-key | Hysteresis Key | puzzle_ideas_sliding.md:134
+puzzlemaster.ca/browse/wood/13992-wishing-well/quicklook | Wishing Well | README.md:86
+puzzles.schwandtner.info/compendium/definition.html | Chinese Rings rules | hand_trial.md:101
+puzzles.schwandtner.info/compendium/extras/Design%20of%20N-ary%20Mechanical%20Puzzles%2015122014.pdf | Goh Pit Khiam, Design of N-ary Mechanical Puzzles, pp. 26–31 | precedents.md:11
+puzzles.schwandtner.info/compendium/printview.html | Jean-Claude Constantin's N3-Box, entry CR232 | dial_transfer.md:100
+puzzles.schwandtner.info/compendium/puzzles.html | mechanism catalog | hand_trial.md:148
+puzzlewillbeplayed.com/CubePuzzles/5x5x5-C8.html | Ishino's layer diagrams, entry 1972 paired with 2826 | precedents.md:24
+puzzlewillbeplayed.com/CubePuzzles/Rect.html | Ishino's rectangular catalogue, 32 units | precedents.md:24
+questrel.com/puzzles/competition/games/oskars.cube.html | ~dences. This is two-layer wiring as in chip layout. I found no numbered theorem for it. * Oskar's cube pages:  | universal_puzzle_prior.md:112
+raney.seas.upenn.edu/wp-content/uploads/2016/12/Raney-2016-Stable-prop-in-soft-media-using-stored-elastic-ener | Raney et al., mechanical gates with stored elastic energy | lever_prior.md:16
+real.mtak.hu/20801/1/jh2005_reiss_szeszler.pdf#page=6 | Reiss and Szeszlér, Section 3.2 | tilt_depth.md:186
+real.mtak.hu/9875/1/mst2012.pdf#page=17 | Mohar, Simonyi and Tardos, Lemma 6.1 | hand_resume.md:143
+reasoninglab.psych.ucla.edu/wp-content/uploads/sites/273/2021/04/Gick_Holyoak1983_SchemaInduction.pdf | Gick and Holyoak | human.md:70
+repository.royalholloway.ac.uk/items/e6c5aeca-b5f7-6ecb-07a3-e11350f69a19/7/cjz08tcs_preprint.pdf | ~eavons, Živný, The expressive power of valued constraints: hierarchies and collapses, TCS 409 (2008) 137-153,  | known.md:69
+research-explorer.ista.ac.at/download/3858/7872/2010_LPAR_Chatterjee.pdf#page=8 | Chatterjee et al., Theorem 2 | complexity.md:101
+research.tue.nl/nl/publications/nothing-new-about-equiangular-polygons/ | equiangular polygons | puzzle_ideas_turning.md:192
+research.utwente.nl/en/publications/fast-andverified-unsat-certificate-checking/ | unsatisfiability certificate | planning.md:65
+research.vu.nl/en/publications/most-advanced-yet-acceptable-typicality-and-novelty-as-joint-pred/ | Hekkert et al. | human.md:82
+reveng.sourceforge.io/crc-catalogue/17plus.htm#crc.cat.crc-32-iso-hdlc | CRC-32/ISO-HDLC check | export_contract.md:27
+revistas.usp.br/resenhasimeusp/en/article/download/74805/78373/100913#page=12 | Saldanha and Tomei, Theorem 11 | reconfiguration.md:109
+ris.utwente.nl/ws/files/247005786/Tretmans1999automatic.pdf | testing with explicit quiescence | universal_limits.md:29
+rlj.org/papers/agostinelli2024learning | DeepCubeAI | planning.md:81
+robotics.caltech.edu/~jwb/courses/ME132/LaValleBook/Cspace-CH4.pdf | ~over and SO(3) but states no realization result for one free body. LaValle, *Planning Algorithms*, Chapter 4,  | universal_puzzle_prior.md:122
+robotics.ntua.gr/wp-content/uploads/publications/1987_MaragosSchafer_MorphologicFilters-part1_ieeetASSP_%2Bcor | mathematical morphology | probe_tips.md:60
+salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/tr20-138.pdf#page=2 | ordered permutation branching programs, Definition 1.3 | topological_computation.md:151
+schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel | ~ng-3dmodel+xml`. | | `_rels/.rels` | Root `Relationships` in `<u> One `Relationship` with `Id="rel0"`, `Type=" | export_contract.md:20
+schemas.microsoft.com/3dmanufacturing/core/2015/02 | ~hip` with `Id="rel0"`, `Type="<u> and `Target="/3D/3dmodel.model"`. | | `3D/3dmodel.model` | Root `model` in ` | export_contract.md:21
+schemas.openxmlformats.org/package/2006/content-types | ~cess. | ZIP entry | Required content for this profile | |---|---| | `[Content_Types].xml` | Root `Types` in ` | export_contract.md:19
+schemas.openxmlformats.org/package/2006/relationships | ~el` to `application/vnd.ms-package.3dmanufacturing-3dmodel+xml`. | | `_rels/.rels` | Root `Relationships` in ` | export_contract.md:20
+scispace.com/pdf/light-open-and-open-mappings-on-manifolds-ii-49be6dynn8.pdf | ~ith no local condition.** J. J. Walsh, *Light open and open mappings on manifolds II*, Trans. AMS 217 (1976),  | unified_prior.md:89
+scispace.com/pdf/trellis-decoding-complexity-of-linear-block-codes-w2gqkdwu4r.pdf#page=5 | shifted runs of ones | repair_puzzle.md:173
+sicherman.net/ctangle/index.html | Sicherman's Entangled Polycubes | precedents.md:30
+sites.cs.ucsb.edu/~daniello/papers/independentReconSODA18.pdf | Lokshtanov and Mouawad | reconfiguration.md:102
+sites.math.rutgers.edu/~zeilberg/akherim/WilsonSpanningTree.pdf | ~# uniform_mazes - cite: Wilson, Generating random spanning trees more quickly than the cover time, STOC 1996,  | known.md:1485
+staff.fnwi.uva.nl/b.bredeweg/pdf/BSc/20132014/VanAssema.pdf | ~here: guides/workshop.md ### rush_hour_hardest - cite: van Assema, BSc thesis, University of Amsterdam 2014,  | known.md:1450
+stanwagon.com/public/circlesquaringamechanicalview.pdf#page=3 | Circle-Squaring, Fig. 3 | rotor_prior.md:104
+statmath.wu.ac.at/papers/98-01-09.ley-pfs.pdf#page=5 | Hamiltonian outer boundary | flat_orders.md:47
+swarmcontrol.ece.uh.edu/wp-content/papercite-data/pdf/becker2014-reconfiguring-massive-particle.pdf#page=10 | Becker et al., Theorems 2–4 | tilt_depth.md:186
+tartarus.org/~simon/z3cycles/ | A page of animations | hole_free_small.md:109
+theoretics.episciences.org/13474 | Abrahamsen, Miltzow and Seiferth | complexity.md:99
+theory.stanford.edu/~arbrad/papers/IC3.pdf | Bradley's IC3 paper | verification.md:147
+theory.stanford.edu/~tim/w15/l/w15.pdf#page=33 | INDEX argument | universal_limits.md:89
+theory.stanford.edu/~trevisan/cs103-14/lecture15.pdf | distinguishable-suffix test | universal_limits.md:103
+toytales.ca/great-gears-from-tomy-1982/ | Tomy Great Gears | README.md:74
+trotter.math.gatech.edu/papers/100.pdf#page=2 | standard example | axis_gap.md:22
+trotter.math.gatech.edu/papers/118.pdf#page=5 | Felsner and Trotter, Definition 3.1 and Theorem 3.2 | flat_prior.md:10
+trotter.math.gatech.edu/papers/8.pdf | product order dimension | flat_orders.md:104
+trotter.math.gatech.edu/papers/8.pdf#page=5 | Trotter's 1975 extension of Dilworth's theorem, Theorem 7 | detents.md:88
+tsg.ne.jp/TT/cg/ThickRigidOrigami_tachi_5OSME.pdf | Tachi | folding.md:106
+u.cs.biu.ac.il/~margolis/papers/My%20recent%20papers/Pspace%20complete%20problems%20for%20subgroups%20of%20fre | ~xact resets. The contrast is worth stating in B2. **Injective automata.** Birget, Margolis, Meakin and Weil,  | unified_prior.md:192
+uregina.ca/~meagherk/docs/random_const.pdf#page=1 | Meagher | hand_shuttle.md:118
+usaco.org/current/data/sol_prob1_gold_jan21.html | Qi and Yang's USACO analysis | chain_order.md:65
+users.aalto.fi/~rintanj1/papers/Rintanen04icaps.pdf | ~e letters cannot merge states, so the question is different there [I]. **Succinct planning.** Rintanen 2004,  | unified_prior.md:197
+users.cecs.anu.edu.au/~bdm/papers/posets.pdf#page=10 | Brinkmann and McKay, Table 1 | pointed_gap.md:81
+users.monash.edu/~davidwo/papers/BTW-Algo06.pdf | ~(M log N) crossings of edges over the spine, SIAM J. Discrete Math. 1999. Grid drawings: Biedl, Thiele, Wood,  | known.md:642
+users.monash.edu.au/~davidwo/papers/BJSW-GD01.pdf#page=8 | Biedl, Johansen, Shermer and Wood, *Orthogonal Drawings with Few Layers*, §4, p. 304, Theorem 2 and Figure 6 | realization.md:23
+users.monash.edu.au/~davidwo/papers/Wood-GD98.pdf#page=1 | Wood's 3D orthogonal drawing algorithm | mechanical_router.md:170
+users.soe.ucsc.edu/~kolaitis/bio11/papers11/siamjc09.pdf#page=8 | Gopalan, Kolaitis, Maneva and Papadimitriou | face_fibers.md:116
+utw10945.utweb.utexas.edu/sites/default/files/2014-059-Pareek.pdf | Pareek and others, 2014 | print_fit.md:85
+uwaterloo.ca/math/sites/default/files/uploads/documents/gjjalg2009.pdf#page=3 | Goulden and Jackson | hand_echo.md:190
+vadim.sdsu.edu/epy-els-revised.pdf | Ellis, Ponomarenko and Yan on the one-lie Rényi–Ulam game | information.md:80
+vbn.aau.dk/ws/portalfiles/portal/15013329/R-2008-11.pdf#page=10 | Raussen, *Trace spaces in a pre-cubical complex*, Propositions 2.15–2.16 | face_length.md:83
+vigna.di.unimi.it/fibrations/ | Boldi and Vigna's graph fibration | replacement.md:45
+web.cs.ucla.edu/~sherstov/pdf/mfcs-disjointness.pdf | communication complexity | memory_search.md:162
+web.ece.ucsb.edu/~hespanha/ece229/references/JohanssonEgerstedtSCL99.pdf | Johansson and colleagues on Zeno executions | universal_limits.md:234
+web.eecs.umich.edu/~pettie/matching/Edmonds-Johnson-chinese-postman.pdf | Edmonds and Johnson | rings.md:50
+web.eecs.umich.edu/~teneket/pubs/ActiveAcquisition-2007.pdf | Thorsley and Teneketzis | active_probe.md:193
+web.engr.oregonstate.edu/~mjb/cs550/Projects/Papers/CTwistyJoints.pdf#page=8 | Sun and Zheng, *Computational Design of Twisty Joints and Puzzles* | guided_robustness.md:15
+web.math.ku.dk/~imadsen/Notes_for_Categories_and_Topology.pdf#page=66 | gluing lemma for homotopy equivalences, Lemma 6.9 | roof_forests.md:79
+web.mit.edu/deweck/www/PDF_archive/2%20Refereed%20Journal/2_7_SMO_AWS_biobjective.pdf#page=4 | Kim and de Weck, Fig. 3 | rotor_prior.md:105
+web.mit.edu/dimitrib/www/Stochasticsp.pdf | stochastic shortest-path equations | control.md:51
+web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf#page=92 | strictly convex function | embodiments.md:116
+web.stanford.edu/~marykw/classes/CS250_W19/readings/Forney_Introduction_to_Finite_Fields.pdf#page=18 | generator of its multiplicative group | hand_spokes.md:138
+web.stevens.edu/algebraic/alexeim/Teaching/Group%20Theory%20627/Sections/book/ALLBOOK.pdf#page=28 | Commutation of nonidentity elements in a free group is transitive | hand_thread.md:135
+web.vu.lt/mif/s.jukna/EC_Book_2nd/Edmonds-Fulkerson.pdf | Edmonds and Fulkerson’s blocker duality | barrier_models.md:31
+webdoc.sub.gwdg.de/ebook/serien/e/sfb611/342.pdf | Kolmogorov superposition theorem | compact_dial.md:35
+webdoc.sub.gwdg.de/ebook/serien/e/sfb611/342.pdf#page=2 | Kolmogorov superposition theorem | compact_dial.md:9
+webhomes.maths.ed.ac.uk/~v1ranick/papers/bridsonhaefligerx.pdf#page=199 | convexity of distance, II.2.2 | interface_play.md:181
+webhomes.maths.ed.ac.uk/~v1ranick/papers/bridsonhaefligerx.pdf#page=200 | nearest-point projection, II.2.4 | interface_play.md:185
+webhomes.maths.ed.ac.uk/~v1ranick/papers/bridsonhaefligerx.pdf#page=217 | Cartan–Hadamard theorem, Bridson and Haefliger II.4.1 | interface_play.md:179
+webhomes.maths.ed.ac.uk/~v1ranick/papers/bridsonhaefligerx.pdf#page=585 | developability theorem and link test, III.C.4.17–4.18 | power_relations.md:77
+webhomes.maths.ed.ac.uk/~v1ranick/papers/brownvk.pdf | fundamental groupoid gluing method of Brown | single_meter.md:59
+webhomes.maths.ed.ac.uk/~v1ranick/papers/cannon2.pdf | ~y 3-sphere with infinite fundamental group, and K = S^1 * H, its double suspension. * By Cannon, Theorem 1.5,  | unified_prior.md:104
+webhomes.maths.ed.ac.uk/~v1ranick/papers/diecktop.pdf#page=340 | the full homotopy lifting property | spine_control.md:31
+webhomes.maths.ed.ac.uk/~v1ranick/papers/fox1.pdf | Fox's free differential calculus | next_panel.md:143
+webhomes.maths.ed.ac.uk/~v1ranick/papers/hudson.pdf#page=62 | regular neighborhood uniqueness | surface_body.md:33
+webhomes.maths.ed.ac.uk/~v1ranick/papers/jamesred.pdf | James's reduced product construction | universal_sublevels.md:222
+webhomes.maths.ed.ac.uk/~v1ranick/papers/jamesred.pdf#page=15 | James reduced product theorem, §§5–7 | sublevel_prior.md:148
+webhomes.maths.ed.ac.uk/~v1ranick/papers/mayponto.pdf#page=40 | homotopy pullback | universal_interfaces.md:58
+webusers.imj-prg.fr/~max.karoubi/Publications/97.pdf#page=4 | Karoubi and Weibel, Proposition 2.1 and Theorem 2.5 | atlas_prior.md:62
+webusers.imj-prg.fr/~max.karoubi/Publications/97.pdf#page=7 | Karoubi and Weibel, Proposition 4.1 | atlas_prior.md:80
+wpcdn.web.wsu.edu/wp-labs/uploads/sites/3527/2024/12/li2020towards.pdf | Li and colleagues | motion.md:83
+wrap.warwick.ac.uk/id/eprint/108583/1/WRAP_Theses_Leeves_1991.pdf#page=104 | Leeves, Chapter 4 | power_simple.md:56
+www.advgrouptheory.com/journal/Volumes/1/V.H.%20Mikaelian%20-%20On%20some%20residual%20properties%20of%20the%2 | Mikaelian, Theorem 1.1 | power_prime.md:80
+www.ahajournals.org/doi/10.1161/circulationaha.115.017719 | competing events | human.md:97
+www.aiinternational.org/Library/AAAI/1992/aaai92-108.php | On the Qualitative Structure of a Mechanical Assembly | false_twin.md:128
+www.ams.org/journals/proc/1976-060-01/S0002-9939-1976-0425888-6/ | ~pproximable by monotone open maps. D1 reports this correctly. Walsh, *Monotone and open mappings onto ANR's*,  | unified_prior.md:95
+www.ams.org/proc/1973-040-01/S0002-9939-1973-0331311-X/ | Proc. AMS 40 (1973) | loose_distance_review.md:257
+www.ams.org/tran/1975-209-00/S0002-9947-1975-0375326-0/ | Walsh 1975 | departure_criterion.md:41
+www.ams.org/tran/1984-286-02/S0002-9947-1984-0760983-2/ | Shiota-Yokoi | departure_limits.md:150
+www.artofplay.com/products/shutter-puzzle-box | Shutter Puzzle Box | puzzle_ideas_sliding.md:53
+www.babipur.co.uk/collections/toys-learning-puzzle-toys/products/bajo-four-towers-turning-blocks | Turning tower blocks | puzzle_ideas_turning.md:100
+www.bipm.org/documents/20126/2071204/JCGM_106_2012_E.pdf | JCGM 106 | verification.md:186
+www.brics.dk/DS/97/3/BRICS-DS-97-3.pdf#page=70 | Husfeldt on the two-sided Dyck language | tangles.md:40
+www.cambridge.org/core/journals/bulletin-of-the-australian-mathematical-society/article/embedding-up-to-homoto | ~ov and Repovš, Embedding up to homotopy type in Euclidean space, Bull. Austral. Math. Soc. 47 (1993) 145-148,  | INTEGRATE.md:51
+www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/on-the-glug-glug-of-ideal-bottles/5A464 | Bottle-emptying experiments | physics.md:109
+www.cambridge.org/core/journals/journal-of-the-london-mathematical-society/article/abs/harmonious-chromatic-nu | Edwards | loop_dial.md:65
+www.cambridge.org/core/journals/mathematical-gazette/article/chinese-ring-puzzle-the-crazy-elephant-dance-puzz | ~### gray_code_puzzles - cite: Chinese rings, Spin-Out and the Crazy Elephant Dance, The Mathematical Gazette,  | INTEGRATE.md:86
+www.cambridge.org/core/journals/mathematical-proceedings-of-the-cambridge-philosophical-society/article/abs/ho | Thomason's theorem | station_gap.md:64
+www.cambridge.org/core/services/aop-cambridge-core/content/view/24DDEE1D1D12B913D8654773A0DED805/S0008414X0004 | James V. Whittaker, A Mountain-Climbing Problem, 1966 | precedents.md:10
+www.cambridge.org/core/services/aop-cambridge-core/content/view/769A5F1258F0762A573A7CBA9DE00D39/S000843950000 | usual spherical triangle presentations | pass_gap.md:110
+www.cccg.ca/proceedings/2005/78.pdf | Polishchuk and Mitchell, §2 | price_handles.md:186
+www.cccg.ca/proceedings/2005/78.pdf#page=1 | Polishchuk and Mitchell, Touring Convex Bodies | long_returns.md:194
+www.cccg.ca/proceedings/2005/78.pdf#page=2 | Polishchuk and Mitchell, §2.2 | orbit_prior.md:7
+www.chiark.greenend.org.uk/~sgtatham/puzzles/doc/cube.html | Cube | variants.md:67
+www.cis.uoguelph.ca/~sawada/papers/ccr.pdf#page=1 | Gabric and Sawada | hand_shuttle.md:118
+www.combinatorics.org/ojs/index.php/eljc/article/download/v27i4p57/pdf/#page=14 | Cameron and Pike, proof of Theorem 3, pp. 14–15 | face_trade_prior.md:22
+www.cs.auckland.ac.nz/~nies/papersnew/NiesSorbi_wordproblems.pdf#page=4 | Nies and Sorbi, Theorem 2.5 and Corollary 2.6 | power_decide.md:127
+www.cs.brandeis.edu/~storer/JimPuzzles/ZPAGES/zzz3PieceKnotGTPBB.html | three piece version | README.md:18
+www.cs.brandeis.edu/~storer/JimPuzzles/ZPAGES/zzzHingedCubes.html | Storer's Hinged Cubes | puzzle_ideas_turning.md:262
+www.cs.brandeis.edu/~storer/JimPuzzles/ZPAGES/zzzHungarianRingsTriple.html | Three-ring versions | README.md:99
+www.cs.brandeis.edu/~storer/JimPuzzles/ZPAGES/zzzRubikCheese.html | Rubik's Cheese | puzzle_ideas_turning.md:76
+www.cs.brandeis.edu/~storer/JimPuzzles/ZPAGES/zzzSimultaneousMaze.html | Simultaneous Maze | README.md:103
+www.cs.cmu.edu/puzzle/solution12.pdf | CMU, Level with Me | precedents.md:10
+www.cs.cmu.edu/~cdm/resources/Moore1956-gedanken-experiments.pdf | Moore | rope_memory.md:156
+www.cs.cmu.edu/~glmiller/Publications/Papers/KMS.pdf | Kornhauser, Miller and Spirakis | reconfiguration.md:100
+www.cs.cmu.edu/~modelcheck/ed-papers/smctsab.pdf | Burch and colleagues on symbolic model checking | verification.md:138
+www.cs.cmu.edu/~quake/robust.html | adaptive predicates | slot_construction.md:122
+www.cs.columbia.edu/cg/rods/index.html | Bergou et al., Discrete Elastic Rods | folding.md:128
+www.cs.columbia.edu/cg/twisty/ | Twisty joint design | model_contract.md:40
+www.cs.columbia.edu/~cxz/publications/twisty.pdf | twisty joints for any shape | puzzle_ideas_turning.md:76
+www.cs.du.edu/~sturtevant/papers/sturtevant18epcg.pdf | Sturtevant and Ota | synthesis.md:75
+www.cs.huji.ac.il/~ornak/publications/concur98.pdf | Alur and colleagues on alternating refinement | replacement.md:41
+www.cs.jhu.edu/~misha/Spring20/Aurenhammer87.pdf | power diagram | packing.md:113
+www.cs.mcgill.ca/~sue/papers/unfolding.pdf | Alt, Knauer, Rote and Whitesides | folding.md:79
+www.cs.ox.ac.uk/people/james.worrell/DFA-learning.pdf | membership queries | diagnosis.md:26
+www.cs.princeton.edu/courses/archive/fall04/cos576/papers/bennett73.html | Bennett | topological_computation.md:151
+www.cs.princeton.edu/courses/archive/fall05/frs119/papers/fredkin_toffoli82.pdf#page=14 | Fredkin and Toffoli, *Conservative Logic* | lever_prior.md:15
+www.cs.purdue.edu/cgvlab/papers/eps/sacks-kyung03.pdf | ~board.md ### pair_shape_synthesis - cite: Kyung, Sacks, Parameter synthesis of higher kinematic pairs, 2002,  | known.md:195
+www.cs.purdue.edu/cgvlab/papers/eps/sacks-kyung03a.pdf | a later method | crossbar_tolerance.md:167
+www.cs.purdue.edu/cgvlab/www/resources/papers/Joskowicz-Computer_aided_mechanical_design-2004-Robust_kinematic | Joskowicz and Sacks, *Robust Kinematic Design of Planar Assemblies*, pp. 5–7 | guided_robustness.md:13
+www.cs.toronto.edu/~anikolov/CSC473W18/Lectures/koenig.pdf | König's theorem | independent_checks.md:80
+www.cs.ubc.ca/~mack/Publications/AI77.pdf | Mackworth's consistency algorithms | logic.md:65
+www.cs.ubc.ca/~nickhar/papers/Reconfiguration/Reconfiguration-TCS.pdf | ~o, "On the complexity of reconfiguration problems", TCS 412 (2011), ISAAC 2008. Full text (TCS preprint):  | compact_machine_prior.md:83
+www.cs.umd.edu/~gasarch/BLOGPAPERS/BakerHarmanPintz.pdf#page=1 | Baker–Harman–Pintz short-interval theorem | state_drop.md:50
+www.cs.umd.edu/~gasarch/BLOGPAPERS/Karp.pdf#page=15 | Subset Sum problem | price_limits.md:134
+www.cs.umd.edu/~gasarch/TOPICS/floodit/SubsequenceA2.pdf | Räihä and Ukkonen on shortest common supersequence | spine.md:100
+www.cs.uni.edu/~wallingf/teaching/cs3530/resources/knuth-mastermind.pdf | Knuth's deductive search paper | information.md:112
+www.cs.uoi.gr/~loukas/courses/grad/Algorithmic_Graph_Theory/index.files/Booth-Lueker-PQtrees.pdf#page=33 | Booth and Lueker, Section 4 | fork_mechanism.md:63
+www.cs.utexas.edu/~mckinley/papers/tfusion-1993.pdf#page=4 | Kennedy and McKinley, *Typed Fusion*, §§3 and 6 | spine_prior.md:15
+www.cs.virginia.edu/~rmw7my/papers/satplan.pdf | Kautz and Selman's planning formulation | logic.md:85
+www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf#page=12 | universal simulation | two_prior.md:20
+www.cs.yale.edu/homes/lans/readings/routing/dijkstra-routing-1959.pdf | Dijkstra's algorithm | planning.md:25
+www.csc.kth.se/~fpokorny/static/publications/varava2018a.pdf | Varava et al. | surface_prior.md:71
+www.cse.lehigh.edu/~trink/Papers/STijnme96.pdf | Stewart and Trinkle | physics.md:50
+www.cyberrunner.ai/ | CyberRunner | model_contract.md:44
+www.dcc.fc.up.pt/~nam/resources/publica/flan16A.pdf#page=11 | their bitmap construction, Section 5 | memory_cuts.md:113
+www.dcs.gla.ac.uk/~pat/cpM/papers/satVcsp.pdf | ~universal-research/branched_tracks/research/branched_tracks.md ### direct_encoding - cite: Walsh, SAT v CSP,  | INTEGRATE.md:79
+www.dml.cz/handle/10338.dmlcz/500690?show=full | Jarník's lattice point argument | growing_front.md:98
+www.dwest.web.illinois.edu/pubs/intdig.pdf | intersections of Ferrers relations | axis_births.md:98
+www.e-periodica.ch/cntmng?pid=com-001%3A1965%3A40%3A%3A7#page=39 | Sydler’s theorem | packing.md:143
+www.ecma-international.org/wp-content/uploads/Office-Open-XML-White-Paper.pdf#page=13 | OPC example | export_contract.md:23
+www.econstor.eu/bitstream/10419/288939/1/s11590-020-01637-5.pdf#page=3 | Kober and Weltge, §§1–2 | row_trades.md:31
+www.eecs.harvard.edu/shieber/Projects/Transducers/Papers/comon-tata.pdf#page=29 | Myhill–Nerode theorem for trees | universal.md:91
+www.engr.colostate.edu/~aam/pdf/conferences/18.pdf#page=1 | Repeatable robot controls | hidden_control.md:163
+www.ericbutler.net/assets/papers/fdg2017_puzzle.pdf | Butler, Torlak and Popović | logic.md:121
+www.fi.muni.cz/adaptivelearning/documents/sokoban.pdf | ~ban_decomposition - cite: Jarušek, Pelánek, Human problem solving: Sokoban case study, FIMU-RS-2010-01, 2010,  | known.md:1352
+www.fmf.uni-lj.si/en/news/event/2360/malcom-jones-bandaged-rubiks-cubes-and-their-partial-symmetries/ | Jones discusses partial symmetry in bandaged cubes | rotations.md:10
+www.fq.math.ca/Scanned/23-1/zikan.pdf | Zikan and Schmeichel | solution_prior.md:12
+www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.02077/full | Danek and Wiley's magic-trick study | human.md:68
+www.geometrictools.com/Documentation/MethodOfSeparatingAxes.pdf | a separating axis | packing.md:93
+www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf | Eberly's ear clipping | slot_construction.md:122
+www.graham-kendall.com/papers/bhkw2007.pdf | Burke and colleagues | packing.md:85
+www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/ | smaller than drawn | print_fit.md:95
+www.huzzle.eu/product/huzzle-cast-medallion/ | Cast Medallion | dial_transfer.md:100
+www.iana.org/assignments/media-types/model/3mf | model/3mf | export_contract.md:46
+www.iana.org/assignments/media-types/model/stl | model/stl | export_contract.md:46
+www.ibr.cs.tu-bs.de/courses/ws2122/ag/Papers/Ch8/1982-Itai_GridGraphs.pdf#page=6 | Itai, Papadimitriou and Szwarcfiter, Corollary 1 and the observation on unspecified endpoints | hand_probe.md:97
+www.ibr.cs.tu-bs.de/users/fekete/hp/publications/PDF/2007-On_Rolling_Cube_Puzzles.pdf | Buchin and colleagues | rolling_mission.md:123
+www.ibr.cs.tu-bs.de/users/fekete/hp/publications/PDF/2026-tiltautomata_socg.pdf#page=4 | Full-tilt automata | tilt_solid.md:80
+www.ibr.cs.tu-bs.de/users/fekete/hp/publications/PDF/2026-tiltautomata_socg.pdf#page=5 | full-tilt automaton model of Fekete et al. | tilt_turn.md:15
+www.ibr.cs.tu-bs.de/users/fekete/hp/publications/PDF/2026-tiltautomata_socg.pdf#page=9 | Fekete et al., Observation 9 and Lemma 10 | tilt_bound.md:3
+www.ida.liu.se/~petjo00/Research/Papers/Journal/J42/J42.pdf | ~- cite: A. Jonsson, P. Jonsson, Lööw, Limitations of acyclic causal graphs for planning, Artif. Intell. 2014,  | known.md:416
+www.ihes.fr/~gromov/wp-content/uploads/2018/08/KOLMOGOROV-BARZDIN.pdf#page=5 | Gromov and Guth on the Kolmogorov–Barzdin estimates | tilt_depth.md:187
+www.imo.universite-paris-saclay.fr/~frederic.haglund/special(corrected).pdf | ~~ ## (d) Entries for index/known.md ~~~ ### special_cubes - cite: Haglund and Wise, Special cube complexes,  | INTEGRATE.md:86
+www.impan.pl/en/publishing-house/journals-and-series/fundamenta-mathematicae/all/en/publishing-house/journals- | Banach's intersection-count theorem | dial_sweep.md:59
+www.impan.pl/shop/en/publication/transaction/download/product/88964 | Gartside and Greenwood, Theorem 7 | rope_station.md:160
+www.impan.pl/shop/en/publication/transaction/download/product/88964#page=9 | Gartside and Greenwood, Theorem 7 | rope_station.md:152
+www.impan.pl/shop/publication/transaction/download/product/84789#page=1 | Shiota's triangulation theorem | curved_gate.md:54
+www.instructables.com/Oskars-Cube | Oskar's Cube | README.md:16
+www.instructables.com/The-Elastic-Knot-Puzzle | Elastic Knot Puzzle | puzzle_ideas_turning.md:283
+www.iri.upc.edu/people/porta/Docs/tro13a.pdf | AtlasRRT | motion.md:105
+www.its.caltech.edu/~dconlon/EGT1.pdf#page=1 | Mantel's theorem | lever_prior.md:78
+www.jamie.tuckerfoltz.com/Papers/2023-02-ArtGallery/main.pdf#page=2 | Stade and Tucker-Foltz, Theorem 1.1 | face_prior.md:45
+www.jgaa.info/index.php/jgaa/article/download/paper48/2922/2729#page=4 | Schnyder's planarity theorem | group_axes.md:98
+www.jstage.jst.go.jp/article/ipsjjip/21/3/21_378/_article/-char/en | Cull, Merrill and Van | punched_card.md:74
+www.jstor.org/stable/2414348 | Higman's embedding theorem | run_universal.md:34
+www.jstor.org/stable/j.ctt1b7x83g | Miller | power_decide.md:125
+www.karlin.mff.cuni.cz/~barto/Articles/CSPspecialTriads-final.pdf#page=4 | Barto, Kozik, Maróti and Niven, CSP Dichotomy for Special Triads, proof of Lemma 2.1 | height_bounds.md:153
+www.khoury.northeastern.edu/home/lieber/courses/csg260/f06/materials/papers/max-sat/p216-schaefer.pdf | Schaefer's not-all-equal problem, NP2 | sensor_synthesis.md:63
+www.kognition.uni-koeln.de/literature/Knoblich_etal_1999.pdf | Knoblich et al. | human.md:66
+www.komal.hu/kep/abra/2c/1f/39/43dca0a5f04ffc973681258f4/conway-lagarias.pdf | Conway and Lagarias | packing.md:75
+www.labri.fr/perso/anca/Games/Bib/chatterjee-henzinger.pdf | Büchi games | games.md:78
+www.lavalle.pl/planning/node217.html | LaValle on checking path segments | universal_limits.md:228
+www.mat.univie.ac.at/~armin/publ/Gevrey-classes-ext.pdf#page=3 | Denjoy–Carleman criterion | smooth_dial.md:25
+www.mat.univie.ac.at/~kratt/artikel/encylatt.pdf | lattice path reflection principle, Krattenthaler, Theorem 10.3.1 | face_capacity.md:39
+www.mat.univie.ac.at/~maschenbrenner/pdf/VC%20Density,%20II.pdf#page=19 | Dilworth's theorem as stated in Proposition 4.2 | face_meters.md:25
+www.matem.unam.mx/~urrutia/online_papers/IMMOB.pdf | ~rch/background/motion.md ### points_that_hold - cite: Czyzowicz, Stojmenovic, Urrutia, Immobilizing a shape,  | known.md:825
+www.math.cmu.edu/~af1p/Teaching/MCC17/Papers/enumerate.pdf#page=4 | Valiant, problem 14 | complexity.md:67
+www.math.harvard.edu/media/makelov.pdf#page=21 | permutation voltage assignments, chapter 3 | rotations.md:13
+www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/SAKS/KCOVER/JOURNAL/kcover.pdf | Karchmer, Newman, Saks and Wigderson | memory_search.md:162
+www.math.ias.edu/~goresky/pdf/loops.pdf#page=48 | Goresky and Hingston, §14.9 | sublevel_prior.md:152
+www.math.ias.edu/~lurie/papers/cobordism.pdf#page=29 | Lurie, Definition 2.1.13 and following discussion | interface_prior.md:19
+www.math.iitb.ac.in/~mks/papers/lbtk.pdf | de Bruijn–Tengbergen–Kruyswijk symmetric chain decomposition | comb_fit.md:69
+www.math.kth.se/matstat/gru/sf2972/2011/lecture3.pdf#page=3 | Sprague–Grundy theorem | games.md:41
+www.math.lsu.edu/~ding/paper40.pdf#page=1 | excluded minors for outerplanarity are $K_4$ and $K_{2,3}$ | flat_orders.md:49
+www.math.purdue.edu/~gabriea/GV03.pdf#page=1 | bounded semialgebraic complexity | surface_mesh.md:5
+www.math.purdue.edu/~heinzer/preprints/colconf10.pdf | Ratliff–Rush closure, surveyed by Heinzer, Johnston, Lantz and Shah | universal.md:350
+www.math.stonybrook.edu/~jack/hedrick-notices.pdf#page=3 | PL sphere recognition | finite_lifts.md:57
+www.math.stonybrook.edu/~mlyubich/Archive/Topology/Jordan.pdf | Jordan–Schönflies | two_meter_sphere.md:19
+www.math.tau.ac.il/~michas/ss2.pdf | ~cite: Schwartz and Sharir, On the piano movers' problem II, Advances in Applied Mathematics 4 (1983) 298-351,  | known.md:744
+www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/Avis/avis.cutcones.pdf#page=1 | cut cone description of finite Manhattan metrics | return_words.md:60
+www.math.ucdavis.edu/~deloera/MISC/LA-BIBLIO/trunk/ReinerVictor/Reiner26.pdf#page=1 | Reiner and Welker | flat_prior.md:11
+www.math.ucdavis.edu/~hass/Research/Papers/3Manifolds/PhysicalLinks.pdf | Coward and Hass | topology.md:65
+www.math.ucdavis.edu/~kapovich/EPR/KM_2002.pdf | ~d Millson**, "Universality theorems for configuration spaces of planar linkages", Topology 41 (2002), <u> ,  | compact_machine_prior.md:165
+www.math.ucdavis.edu/~kapovich/EPR/KM_2002.pdf#page=2 | Kapovich and Millson, Theorem B | face_prior.md:43
+www.math.ucla.edu/~baker/res/po/undergraduate_thesis.pdf#page=10 | additivity on bounded products, Property 3 | flat_prior.md:7
+www.math.ucla.edu/~baker/res/po/undergraduate_thesis.pdf#page=18 | breadth at most order dimension, Property 6 | flat_prior.md:7
+www.math.ucla.edu/~pak/geompol8.pdf#page=44 | Igor Pak, Lectures on Discrete and Polyhedral Geometry, §5.4 and exercise 5.24 | height_bounds.md:152
+www.math.ucla.edu/~pak/papers/yang-short10.pdf | Pak and Yang, Theorems 1.1 and 1.2 | complexity.md:65
+www.math.uni-kiel.de/algebra/de/weidmann/research/material-research/fold-pdf#page=6 | graph of groups normal form | single_meter.md:96
+www.math.utoronto.ca/vtk/submetry-arxiv.pdf | ~t settled by anything I read. **Metric analogue.** Kapovitch and Lytchak, *Structure of submetries*, <u> and  | unified_prior.md:111
+www.math.uu.nl/publications/preprints/1230.pdf#page=1 | greedy base map | infinite_detents.md:171
+www.math.uwaterloo.ca/~cgodsil/quagmire/QuantumWalks/pdfs/GrfSpc3.pdf#page=64 | equitable partition | rings.md:34
+www.math.wvu.edu/~cqzhang/Publication-files/my-paper/JGT-1998-Frac-Flow.pdf#page=4 | orientation formula of Goddyn, Tarsi and Zhang | hand_resume.md:139
+www.mathematik.tu-darmstadt.de/research/preprint_series/1986_1990/1986_1990.de.jsp | TU Darmstadt preprint list | flat_prior.md:8
+www.mathematik.uni-marburg.de/~welker/preprints/fiber.pdf#page=13 | Björner, Wachs and Welker on inflation, §6 | fold_budget.md:155
+www.mathnet.ru/eng/rm10005 | automaton synchronization | tilt_beacon.md:43
+www.mathnet.ru/eng/sm7617 | Sachkov | physics.md:79
+www.mathnet.ru/php/archive.phtml?jrnid=rm&option_lang=eng&paperid=10232&wshow=paper | Babenko, Example 4.3 | double_plane.md:15
+www.maths.dur.ac.uk/users/dirk.schuetz/d15.pdf | Farber and Schütz | fold_budget.md:245
+www.maths.gla.ac.uk/~mpowell/rushing_topological%20embeddings.pdf#page=171 | PL collar theorem, Rushing, Corollary 4.4.4 | collar_lift.md:21
+www.maths.gla.ac.uk/~mpowell/rushing_topological%20embeddings.pdf#page=35 | Rushing, Regular Neighborhood Theorem 1.6.4 | collar_lift.md:95
+www.mathteachers.ab.ca/wp-content/uploads/2020/04/Delta-K-Vol-33-No-3-Dec-1996.pdf#page=99 | Slocum's taxonomy | model_contract.md:33
+www.mdpi.com/1099-4300/23/7/834 | Han et al. | interface_play.md:147
+www.mdpi.com/2072-666X/11/10/914 | Trapped-air pressure measurements | physics.md:109
+www.mdpi.com/2073-8994/16/3/375 | Coverings of Graphoids, on spanning trees and fundamental walks | algebra.md:38
+www.mdpi.com/2227-7080/13/10/436 | Joints printed in place, 2025 | print_fit.md:86
+www.mdpi.com/2227-9717/11/10/2810 | ~reek and others, Solid Freeform Fabrication Symposium (2014), <u> Grgić and others, Processes 11 (2023) 2810,  | known.md:1278
+www.melissa-zhang.com/Teaching/2024-FA/khnotes.pdf#page=3 | Zhang's knot theory notes | tangles.md:28
+www.michaelfogleman.com/rush/ | Fogleman's Rush Hour database | track_census.md:3
+www.microsoft.com/en-us/research/wp-content/uploads/2016/02/goldberg-sofsem07.pdf#page=3 | Goldberg's stopping rule | planning.md:31
+www.mit.edu/~medard/01019253.pdf | ~c_network_codes - cite: Koetter, Médard, An algebraic approach to network coding, IEEE/ACM Trans. Netw. 2003,  | known.md:1150
+www.ms.uky.edu/~jrge/Papers/BBP.pdf | ~tender - cite: Ehrenborg, Skinner, The blind bartender's problem, J. Combin. Theory Ser. A 70 (1995) 249-266,  | known.md:985
+www.ms.uky.edu/~jrge/Papers/Knots.pdf#page=9 | cubical subdivision by nonempty faces | face_lift.md:31
+www.nanomedicine.com/NMI/10.2.1.htm | Rod logic | README.md:20
+www.nature.com/articles/s41467-023-40989-1 | *In-memory mechanical computing* | lever_prior.md:16
+www.nature.com/articles/s41563-019-0452-y | Choi, Dudte and Mahadevan | folding.md:112
+www.nature.com/articles/s41586-023-06306-y | Trajectoids | physics.md:79
+www.nature.com/articles/s41586-023-06924-6 | FunSearch | synthesis.md:85
+www.ncbi.nlm.nih.gov/pmc/articles/PMC11442531/ | Gajjar, Jha, Kumar and Lahiri | night_gap.md:146
+www.ncbi.nlm.nih.gov/pmc/articles/PMC8171926/ | Path planning for the Platonic solids on prescribed grids by edge-rolling | THEOREM.md:199
+www.nearly42.org/vdisk/cstheory/rollingcubenpc3.pdf | Rolling a Cube can be Tricky | THEOREM.md:196
+www.nist.gov/publications/additive-manufacturing-test-artifact | NIST's additive manufacturing artifact | verification.md:184
+www.numdam.org/article/BSMF_1964__92__117_0.pdf#page=11 | Amice, §§1–2, especially pp. 126 and 131 | range_clock.md:101
+www.numdam.org/article/ITA_2000__34_5_331_0.pdf | Héam's work on reversible finite automata | model_transfer.md:106
+www.numdam.org/article/ITA_2004__38_1_49_0.pdf#page=15 | Silva, Corollary 4.8, crediting Sénizergues | flip_colors.md:99
+www.numdam.org/item/10.1051/ita/2016016.pdf#page=15 | Kutrib et al., proof of Theorem 5.5 | run_stack.md:79
+www.numdam.org/item/ASNSP_1973_3_27_1_167_0.pdf#page=11 | Tognoli, Theorem 3 | surface_prior.md:42
+www.numdam.org/item/ITA_2006__40_1_15_0.pdf#page=2 | lower Christoffel word | overlays.md:55
+www.polytechforum.com/mech/re-linear-slide-design-question-13-.htm | a forum answer | crossbar_tolerance.md:170
+www.puzzleforge.com/wp/?p=157 | Tri-Gears | puzzle_ideas_turning.md:123
+www.puzzlemaster.ca/browse/metalpuzzles/metal/8577-cast-keyhole | Cast Keyhole | puzzle_dead_ends.md:108
+www.puzzlemuseum.com/class/puz-class-2-classification.htm | Hordern and Dalgety | model_contract.md:33
+www.randelshofer.ch/rubik/virtual_cubes/rubik/picture_cubes/maze_cube.html | maze cube | puzzle_ideas_turning.md:88
+www.renyi.hu/~p_erdos/1941-01.pdf#page=1 | Erdős–Turán numbers | word_resources.md:92
+www.renyi.hu/~tardos/fewwitness.pdf#page=3 | Grolmusz–Tardos bound, Lemma 7 | memory_search.md:91
+www.renyi.hu/~tardos/simonyi.pdf#page=12 | Zig-zag theorem of Simonyi and Tardos | hand_resume.md:143
+www.repository.cam.ac.uk/bitstream/1810/246916/1/BridWiltInvent3.pdf#page=1 | Novikov–Boone theorem | loop_space.md:56
+www.research.autodesk.com/app/uploads/2023/03/Physics_Based_Assembly_Planning___SIGGRAPH_Asia_2022.pdf_recKMlE | implementation details on mesh refinement | guided_robustness.md:15
+www.researchgate.net/publication/267666953_The_wonderful_Walecki_construction | Walecki construction | face_atlas_limits.md:93
+www.revomaze.co.uk/phpBB3/viewtopic.php?p=57881 | Mapping Challenge | puzzle_ideas_sliding.md:146
+www.robspuzzlepage.com/sliding.htm | sliding puzzle catalogue | precedents.md:36
+www.schwandtner.info/publications/Kugellager.pdf | G. Schwandtner on J.-C. Constantin's Kugellager, §§2–7 | precedents.md:11
+www.sciencedirect.com/science/article/abs/pii/S009784932030056X | Kita and Saito's centrifugal puzzle study | hidden_state.md:82
+www.sciencedirect.com/science/article/abs/pii/S1574013708000178 | locally surjective graph homomorphisms | branch_back.md:123
+www.sciencedirect.com/science/article/pii/0004370294900485 | Wilson and Latombe | motion.md:116
+www.sciencedirect.com/science/article/pii/001002858590009X | Kotovsky, Hayes and Simon, Tower of Hanoi | human.md:57
+www.sciencedirect.com/science/article/pii/0012365X77901315 | Gross and Tucker | topological_computation.md:151
+www.sciencedirect.com/science/article/pii/0012365X79900608/pdf#page=3 | Sysło (1979), p. 49 | flat_prior.md:9
+www.sciencedirect.com/science/article/pii/0012365X83901607 | vertex pursuit | games.md:37
+www.sciencedirect.com/science/article/pii/0012365X94002214 | Ngọc and Tuza on large odd girth | hand_resume.md:143
+www.sciencedirect.com/science/article/pii/0021869389903190 | Servatius centralizer theorem | guide_limit.md:71
+www.sciencedirect.com/science/article/pii/0022000089900378 | Barrington | finite_scans.md:122
+www.sciencedirect.com/science/article/pii/0094114X9500002G | First-order contact mobility | motion.md:126
+www.sciencedirect.com/science/article/pii/0095895674900987 | Wilson's graph puzzles | rotations.md:13
+www.sciencedirect.com/science/article/pii/0097316586900890 | Witsenhausen | unmarked_words.md:165
+www.sciencedirect.com/science/article/pii/016686419390116U/pdf#page=15 | Saeki, Lemma 5.4, pp. 278–279 | shell_prior.md:90
+www.sciencedirect.com/science/article/pii/0196885883900143 | Schwartz and Sharir, *Piano Movers II* | motion.md:51
+www.sciencedirect.com/science/article/pii/030439758690174X | Jerrum, Valiant and Vazirani | logic.md:95
+www.sciencedirect.com/science/article/pii/0377221784900778 | Martins on multicriteria shortest paths | ferry_family.md:162
+www.sciencedirect.com/science/article/pii/0925772194900108 | Minimum paths in specified homotopy classes | rope_memory.md:156
+www.sciencedirect.com/science/article/pii/S0004370202003740 | strong cyclic planning | planning.md:77
+www.sciencedirect.com/science/article/pii/S0004370206000075 | strong planning under partial observability | planning.md:71
+www.sciencedirect.com/science/article/pii/S0010448598000244 | Sacks and Joskowicz, parametric kinematic tolerance analysis | lever_prior.md:18
+www.sciencedirect.com/science/article/pii/S0012365X11002627 | simply 3-suitable permutation problem | hand_gap.md:59
+www.sciencedirect.com/science/article/pii/S0012365X15003106 | Tomon's work on equal-size chains | flat_packing.md:126
+www.sciencedirect.com/science/article/pii/S0012365X15003945 | maximum-length linear feedback sequence | power_single.md:95
+www.sciencedirect.com/science/article/pii/S0019995863902900 | Rabin's isolated-cutpoint result | universal_limits.md:177
+www.sciencedirect.com/science/article/pii/S0020019016300904 | Cyclic adjacent sorting | tactile.md:141
+www.sciencedirect.com/science/article/pii/S0020019017302065 | finite parity games | games.md:78
+www.sciencedirect.com/science/article/pii/S0021869306005023 | Ould Houcine, Theorem II | run_universal.md:103
+www.sciencedirect.com/science/article/pii/S002200007080006X | Savitch's theorem | complexity.md:30
+www.sciencedirect.com/science/article/pii/S0022000076800451 | Booth and Lueker | fork_bound.md:64
+www.sciencedirect.com/science/article/pii/S0022000096900033 | Baker's parameterized matching | power_words.md:97
+www.sciencedirect.com/science/article/pii/S0022039602000219 | literature on sweeping processes | tilt_solid.md:20
+www.sciencedirect.com/science/article/pii/S0022509621000727 | Delayed bifurcation in elastic snap-through | physics.md:89
+www.sciencedirect.com/science/article/pii/S0094114X12002212 | Constant-breadth cam synthesis | rotor_prior.md:104
+www.sciencedirect.com/science/article/pii/S0095895685710118 | bipartite edge coloring | tilt_degree.md:30
+www.sciencedirect.com/science/article/pii/S0195669804000502 | homomorphisms of oriented paths | stretch.md:7
+www.sciencedirect.com/science/article/pii/S0195669815000487 | Tomon | detent_width.md:83
+www.sciencedirect.com/science/article/pii/S0195669818300325 | daisy cube in the terminology of Klavžar and Mollard | atlas_prior.md:54
+www.sciencedirect.com/science/article/pii/S0196885806001175 | Ghrist and Peterson | face_prior.md:37
+www.sciencedirect.com/science/article/pii/S0377221707012106 | an exact constraint method for biobjective combinatorial problems | budgets_lean.md:106
+www.sciencedirect.com/science/article/pii/S0890540185711340 | Lynch and Vaandrager on forward and backward simulations | universal_limits.md:59
+www.sciencedirect.com/science/article/pii/S0925772115000280 | soft subdivision search | motion.md:87
+www.sciencedirect.com/science/article/pii/S0925772115000577 | tethered planning | rope_memory.md:156
+www.sciencedirect.com/science/article/pii/S092664100400103X | Kaller et al.'s three-move Tower of London tasks | human.md:58
+www.sciencedirect.com/science/article/pii/S0959475221000554 | randomized study of 180 participants | human.md:70
+www.sciencedirect.com/science/article/pii/S1570866717300370 | Bille, Gørtz and Skjoldjensen on subsequence automata | spine.md:100
+www.scribd.com/document/588836735/4-Bar-VT-Locking-Assy-Guide | railway interlocking | README.md:20
+www.shapeways.com/model/504723/switched-maze.html | Switched Maze | puzzle_ideas_turning.md:185
+www.site.uottawa.ca/~ural/publications/C-08-SAC-SE.pdf | adaptive versus preset distinguishing sequences | context_models.md:52
+www.stat.uchicago.edu/~lekheng/courses/302/classics/karmarkar.pdf#page=1 | polynomial-time linear programming | viability_prior.md:56
+www.stevencharlton.net | ~jumbling_solids - cite: A graph theory approach to permutation puzzle design, <u> and talk notes by Charlton,  | known.md:716
+www.tau.ac.il/~nogaa/PDFS/induniv1.pdf | Alon | one_plate.md:71
+www.torontomu.ca/content/dam/canadian-conference-computational-geometry-2022/papers/CCCG2022_paper_14.pdf | Tuggle, Murphy and Lorch | hand_motion.md:176
+www.ub.edu/comb/koljaknauer/connected-covering-numbers-090115.pdf#page=6 | pair covering of triples | lever_prior.md:78
+www.uni-muenster.de/AGKramer/SeminarSS15/CubeCplx-Lecturenotes.pdf#page=13 | Gromov's link condition and Cartan–Hadamard, Schwer, Theorems 2.17 and 1.11 | rope_station.md:86
+www.uni-muenster.de/AGKramer/SeminarSS15/CubeCplx-Lecturenotes.pdf#page=4 | Schwer, Proposition 1.10 | rope_memory.md:69
+www.uni-trier.de/fileadmin/fb4/INF/TechReports/rfsatech190210.pdf#page=10 | disjoint residuals, Theorem 4 | opposite.md:96
+www.vat19.com/item/play-a-maze-gear8-puzzles | Gear8 | README.md:76
+www.wikiwand.com/en/articles/Infinity_cube | infinity cube | puzzle_ideas_turning.md:262
+www.zyvex.com/nanotech/mechano.html | Merkle, *Two Types of Mechanical Reversible Logic* | lever_prior.md:14
+www2.cs.arizona.edu/~alon/papers/parts.pdf | touring ordered geometric targets | barrier_models.md:70
+www2.eecs.berkeley.edu/Pubs/TechRpts/1977/29121.html | cycle mean algorithm of Karp | rate_machine.md:106
+www2.eecs.berkeley.edu/Pubs/TechRpts/1988/6041.html | Canny's generalized movers result | complexity.md:99
+www2.math.upenn.edu/%7Eghrist/preprints/pareto.pdf | Nonpositive curvature and Pareto optimal coordination of robots | branched_tracks.md:186
+www2.math.upenn.edu/%7Eghrist/preprints/statecpx.pdf | ~ifold_bars.md ### state_complexes - cite: Ghrist and Peterson, The geometry and topology of reconfiguration,  | INTEGRATE.md:71
+www2.math.upenn.edu/~ghrist/preprints/IJRR.pdf | Abrams and Ghrist | topology.md:75
+www2.math.upenn.edu/~ghrist/preprints/pareto.pdf | Ghrist and LaValle | planar_part.md:229
+www2.math.upenn.edu/~ghrist/preprints/singaporetutorial.pdf | Ghrist | lane_plate.md:67
+www2.math.upenn.edu/~ghrist/preprints/statecpx.pdf | ~sal/unwind.md ### state_complexes - cite: Ghrist and Peterson, The geometry and topology of reconfiguration,  | INTEGRATE.md:74
+www2.math.upenn.edu/~ghrist/preprints/statecpx.pdf#page=18 | Ghrist and Peterson, Proposition 5.9 | guide_limit.md:29
+www2.oberlin.edu/faculty/jcalcut/Floyd_1950.pdf | ~c departure. **Path lifting for light maps.** E. E. Floyd, *Some characterizations of interior maps* (1950),  | unified_prior.md:99
+www8.cs.fau.de/ext/milius/publications/files/mmu-fossacs2021.pdf#page=11 | Myers, Milius and Urbat, Section 4 | memory_cuts.md:113
+wwwhomes.uni-bielefeld.de/achim/Brauer_on_addition_chains_1939.pdf | Brauer, *On addition chains* | thread_bound.md:99
+wwwmayr.in.tum.de/personen/jacob/Publications/regpath.pdf | Barrett, Jacob and Marathe's formal-language constrained shortest walks | interaction_search.md:99
+wwwmayr.in.tum.de/personen/jacob/Publications/regpath.pdf#page=9 | Barrett, Jacob and Marathe, §5.3 | complexity.md:81
+wwws.loc.gov/preservation/digital/formats/fdd/fdd000505.shtml | Library of Congress binary layout | export_contract.md:39
+xinyazhang.gitlab.io/puzzletunneldiscovery/ | ~sible. exact.py checks this inequality with Z3. The graph needs a geometric realization. ## Reading - <u> -  | THEORY.md:20
+xinyazhang.gitlab.io/puzzletunneldiscovery/assets/MainPaper.pdf | Zhang and collaborators, C-Space Tunnel Discovery for Puzzle Path Planning | wire_projection.md:133
+zenodo.org/records/25116402 | ~d coverings of spheres and exceptional sets of codimension four*, December 2026, possibly relevant to D1) and  | unified_prior.md:207

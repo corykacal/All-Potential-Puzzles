@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 namespace ThreeRooms
 open StepGraphs
 
@@ -72,6 +73,91 @@ theorem step_symm {p q : Pose} (s : Step p q) : Step q p := by
   · exact .inl ⟨h.symm, beside_symm b⟩
   · exact .inr ⟨x.symm, y.symm, slide_symm s⟩
 
+/-- On a board with a slider it is enough to check a label on two kinds of squares: unit squares of
+the board, and squares of one step of the plate and one step of the slider. -/
+theorem good_of_units {G : Type} [Grp G] {Legal : Pose → Prop} {l : Pose → Pose → G}
+    (bk : ∀ {p q}, Legal p → Legal q → Step p q → l p q * l q p = 1)
+    (sq : ∀ x y h, Legal ⟨x, y, h⟩ → Legal ⟨x+1, y, h⟩ → Legal ⟨x+1, y+1, h⟩ → Legal ⟨x, y+1, h⟩ →
+      l ⟨x, y, h⟩ ⟨x+1, y, h⟩ * l ⟨x+1, y, h⟩ ⟨x+1, y+1, h⟩ = l ⟨x, y, h⟩ ⟨x, y+1, h⟩ * l ⟨x, y+1, h⟩ ⟨x+1, y+1, h⟩)
+    (sl : ∀ {x y x' y' h k}, Slide h k → Beside x y x' y' → Legal ⟨x, y, h⟩ → Legal ⟨x', y', h⟩ →
+      Legal ⟨x, y, k⟩ → Legal ⟨x', y', k⟩ → l ⟨x, y, h⟩ ⟨x', y', h⟩ * l ⟨x', y', h⟩ ⟨x', y', k⟩ =
+        l ⟨x, y, h⟩ ⟨x, y, k⟩ * l ⟨x, y, k⟩ ⟨x', y', k⟩) : Good Step Legal l := by
+  have R : ∀ x y h, Step ⟨x, y, h⟩ ⟨x+1, y, h⟩ := fun _ _ _ => .inl ⟨rfl, .inl ⟨rfl, rfl⟩⟩
+  have U : ∀ x y h, Step ⟨x, y, h⟩ ⟨x, y+1, h⟩ := fun _ _ _ => .inl ⟨rfl, .inr (.inr (.inl ⟨rfl, rfl⟩))⟩
+  -- the unit square seen from each of its corners
+  have all : ∀ x y h, Legal ⟨x, y, h⟩ → Legal ⟨x+1, y, h⟩ → Legal ⟨x+1, y+1, h⟩ → Legal ⟨x, y+1, h⟩ →
+      (l ⟨x+1, y, h⟩ ⟨x, y, h⟩ * l ⟨x, y, h⟩ ⟨x, y+1, h⟩ = l ⟨x+1, y, h⟩ ⟨x+1, y+1, h⟩ * l ⟨x+1, y+1, h⟩ ⟨x, y+1, h⟩) ∧
+      (l ⟨x+1, y+1, h⟩ ⟨x, y+1, h⟩ * l ⟨x, y+1, h⟩ ⟨x, y, h⟩ = l ⟨x+1, y+1, h⟩ ⟨x+1, y, h⟩ * l ⟨x+1, y, h⟩ ⟨x, y, h⟩) ∧
+      (l ⟨x, y+1, h⟩ ⟨x+1, y+1, h⟩ * l ⟨x+1, y+1, h⟩ ⟨x+1, y, h⟩ = l ⟨x, y+1, h⟩ ⟨x, y, h⟩ * l ⟨x, y, h⟩ ⟨x+1, y, h⟩) := by
+    intro x y h a b c d
+    have q := sq x y h a b c d
+    rw [Grp.eq_inv (bk a b (R x y h)), Grp.eq_inv (bk d c (R x (y+1) h)), Grp.eq_inv (bk a d (U x y h)),
+      Grp.eq_inv (bk b c (U (x+1) y h))]
+    generalize l ⟨x, y, h⟩ ⟨x+1, y, h⟩ = r at *
+    generalize l ⟨x+1, y, h⟩ ⟨x+1, y+1, h⟩ = s at *
+    generalize l ⟨x, y, h⟩ ⟨x, y+1, h⟩ = t at *
+    generalize l ⟨x, y+1, h⟩ ⟨x+1, y+1, h⟩ = u at *
+    have e : s = r⁻¹ * (t * u) := by rw [← q]; grp
+    subst e
+    refine ⟨?_, ?_, ?_⟩ <;> grp
+  refine ⟨bk, ?_⟩
+  rintro ⟨x, y, h⟩ ⟨x1, y1, h1⟩ ⟨x2, y2, h2⟩ ⟨x3, y3, h3⟩ pc pd pe pf cd de cf fe
+  have bc := bk pc pd cd
+  have bf := bk pc pf cf
+  have near : ∀ {a b : Nat}, ¬ Beside a b a b := by intro a b; unfold Beside; omega
+  rcases cd with ⟨a1, b1⟩ | ⟨a1, b1, c1⟩ <;> rcases de with ⟨a2, b2⟩ | ⟨a2, b2, c2⟩ <;>
+    rcases cf with ⟨a3, b3⟩ | ⟨a3, b3, c3⟩ <;> rcases fe with ⟨a4, b4⟩ | ⟨a4, b4, c4⟩ <;>
+    dsimp only at a1 a2 a3 a4 b1 b2 b3 b4 <;> subst a1 <;> subst a2
+  · -- all four steps move the plate
+    subst a3
+    by_cases e : x1 = x3 ∧ y1 = y3
+    · obtain ⟨rfl, rfl⟩ := e; rfl
+    by_cases e' : x = x2 ∧ y = y2
+    · obtain ⟨rfl, rfl⟩ := e'; rw [bc, bf]
+    unfold Beside at b1 b2 b3 b4
+    rcases b1 with ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ <;>
+      rcases b3 with ⟨g1, g2⟩ | ⟨g1, g2⟩ | ⟨g1, g2⟩ | ⟨g1, g2⟩
+    · omega
+    · omega
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x1 = x+1 ∧ y1 = y ∧ x3 = x ∧ y3 = y+1 ∧ x2 = x+1 ∧ y2 = y+1 := by omega
+      exact sq _ _ _ pc pd pe pf
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x = x3 ∧ y = y3+1 ∧ x1 = x3+1 ∧ y1 = y3+1 ∧ x2 = x3+1 ∧ y2 = y3 := by omega
+      exact (all _ _ _ pf pe pd pc).2.2
+    · omega
+    · omega
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x = x1+1 ∧ y = y1 ∧ x3 = x1+1 ∧ y3 = y1+1 ∧ x2 = x1 ∧ y2 = y1+1 := by omega
+      exact (all _ _ _ pd pc pf pe).1
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x = x2+1 ∧ y = y2+1 ∧ x1 = x2 ∧ y1 = y2+1 ∧ x3 = x2+1 ∧ y3 = y2 := by omega
+      exact (all _ _ _ pe pf pc pd).2.1
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x1 = x ∧ y1 = y+1 ∧ x3 = x+1 ∧ y3 = y ∧ x2 = x+1 ∧ y2 = y+1 := by omega
+      exact (sq _ _ _ pc pf pe pd).symm
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x = x3+1 ∧ y = y3 ∧ x1 = x3+1 ∧ y1 = y3+1 ∧ x2 = x3 ∧ y2 = y3+1 := by omega
+      exact (all _ _ _ pf pc pd pe).1.symm
+    · omega
+    · omega
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x = x1 ∧ y = y1+1 ∧ x3 = x1+1 ∧ y3 = y1+1 ∧ x2 = x1+1 ∧ y2 = y1 := by omega
+      exact (all _ _ _ pd pe pf pc).2.2.symm
+    · obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ : x = x2+1 ∧ y = y2+1 ∧ x1 = x2+1 ∧ y1 = y2 ∧ x3 = x2 ∧ y3 = y2+1 := by omega
+      exact (all _ _ _ pe pd pc pf).2.1.symm
+    · omega
+    · omega
+  · subst a3; exact absurd c4 (slide_irrefl _)
+  · subst a4; exact absurd c3 (slide_irrefl _)
+  · subst a3; subst a4; subst b3; subst b4; rw [bc, bf]
+  · subst a3; subst a4; exact absurd c2 (slide_irrefl _)
+  · subst a3; subst a4; subst b2; subst b4; rfl
+  · subst a3; subst a4; subst b2; subst b3; exact sl c2 b1 pc pd pf pe
+  · subst a3; subst a4; subst b2; subst b3; subst b4; exact absurd b1 near
+  · subst a3; subst a4; exact absurd c1 (slide_irrefl _)
+  · subst a3; subst a4; subst b1; subst b4; exact (sl c1 b3 pc pf pd pe).symm
+  · subst a3; subst a4; subst b1; subst b3; rfl
+  · subst a3; subst a4; subst b1; subst b3; subst b4; exact absurd b2 near
+  · subst a3; subst a4; subst b1; subst b2; rw [bc, bf]
+  · subst a3; subst a4; subst b1; subst b2; subst b4; exact absurd b3 near
+  · subst a3; subst a4; subst b1; subst b2; subst b3; exact absurd b4 near
+  · subst a3; subst b1; subst b2; subst b3
+    cases c1 <;> cases c2 <;> cases c3 <;> cases c4 <;> first | rfl | exact bc.trans bf.symm
+
 /-- The machine with `N` rooms and `m` pages. Page `j` goes around the rooms `p` with `S j p`. -/
 def plate (N m : Nat) (S : Nat → Nat → Bool) : Machine where
   Pose := Pose
@@ -80,6 +166,47 @@ def plate (N m : Nat) (S : Nat → Nat → Bool) : Machine where
   base := ⟨0, 2, .hub⟩
   undo := step_symm
   start := Or.inl ⟨Nat.zero_le _, Nat.le_refl _, by decide⟩
+
+/-- The places of the track with `m` arms. -/
+def OnTrack (m : Nat) : Track → Prop
+  | .hub => True
+  | .half j => j < m
+  | .full j => j < m
+
+/-- The distance of a place from the hub. -/
+def depth : Track → Nat
+  | .hub => 0
+  | .half _ => 1
+  | .full _ => 2
+
+/-- The track is a finite tree with `2 m + 1` places. -/
+theorem track_tree (m : Nat) : Tree Slide (OnTrack m) := by
+  refine Tree.of_rank slide_symm depth .hub trivial ?_ ?_ ?_
+  · intro c hc ne
+    cases c with
+    | hub => exact absurd rfl ne
+    | half j => exact ⟨.hub, trivial, .drop j, Nat.zero_lt_one⟩
+    | full j => exact ⟨.half j, hc, .unturn j, Nat.lt_succ_self 1⟩
+  · intro c d e _ _ _ s t h h'
+    cases s <;> cases t <;> first | rfl | (simp [depth] at h; done) | (simp [depth] at h'; done)
+  · intro c d _ _ s e
+    cases s <;> simp [depth] at e
+
+/-- All legal poses lie on a finite board and a finite track. -/
+theorem legal_finite {N m : Nat} {S : Nat → Nat → Bool} {p : Pose} (h : (plate N m S).Legal p) :
+    p.x ≤ 4*N ∧ p.y ≤ 4 ∧ OnTrack m p.h := by
+  obtain ⟨x, y, k⟩ := p
+  have h : Rule N m S x y k := h
+  cases k with
+  | hub => have h : Hall N x y := h; unfold Hall at h; exact ⟨by show x ≤ _; omega, by show y ≤ _; omega, trivial⟩
+  | half j => obtain ⟨a, h⟩ := h; unfold Rim at h; exact ⟨by show x ≤ _; omega, by show y ≤ _; omega, a⟩
+  | full j => obtain ⟨a, h⟩ := h; unfold Page at h; exact ⟨by show x ≤ _; omega, by show y ≤ _; omega, a⟩
+
+/-- The contact rule can be checked. -/
+instance (N m : Nat) (S : Nat → Nat → Bool) (x y : Nat) : (h : Track) → Decidable (Rule N m S x y h)
+  | .hub => by unfold Rule Hall; infer_instance
+  | .half j => by unfold Rule Rim; infer_instance
+  | .full j => by unfold Rule Page; infer_instance
 
 theorem rim_hall {N : Nat} {S : Nat → Bool} {x y : Nat} (h : Rim N S x y) : Hall N x y := by
   unfold Rim at h; unfold Hall; omega
@@ -252,35 +379,7 @@ theorem label_back (v : Nat → G) (S : Nat → Nat → Bool) {p q : Pose} (s : 
     subst e1; subst e2
     rw [label_slide v S s, label_slide v S (slide_symm s), Grp.one_mul]
 
-/-- A square with four different corners in the hall has no side in the bottom row. -/
-theorem no_bottom {x y x1 y1 x2 y2 x3 y3 : Nat}
-    (h2 : y2 = 1 → x2 % 4 = 1 ∨ x2 % 4 = 3) (h3 : y3 = 1 → x3 % 4 = 1 ∨ x3 % 4 = 3)
-    (a : Beside x y x1 y1) (b : Beside x1 y1 x2 y2) (c : Beside x2 y2 x3 y3) (d : Beside x3 y3 x y)
-    (n : ¬ (x1 = x3 ∧ y1 = y3)) (n' : ¬ (x = x2 ∧ y = y2)) : ¬ (y = 0 ∧ y1 = 0) := by
-  rintro ⟨rfl, rfl⟩
-  unfold Beside at *
-  rcases a with a | a | a | a <;> rcases b with b | b | b | b <;> omega
-
-/-- Inside the hall both ways around a square have the same label. -/
-theorem cut_square (v : Nat → G) {x y x1 y1 x2 y2 x3 y3 : Nat}
-    (h0 : y = 1 → x % 4 = 1 ∨ x % 4 = 3) (h1 : y1 = 1 → x1 % 4 = 1 ∨ x1 % 4 = 3)
-    (h2 : y2 = 1 → x2 % 4 = 1 ∨ x2 % 4 = 3) (h3 : y3 = 1 → x3 % 4 = 1 ∨ x3 % 4 = 3)
-    (a : Beside x y x1 y1) (b : Beside x1 y1 x2 y2) (c : Beside x y x3 y3) (d : Beside x3 y3 x2 y2) :
-    cut v x y x1 y1 * cut v x1 y1 x2 y2 = cut v x y x3 y3 * cut v x3 y3 x2 y2 := by
-  by_cases e : x1 = x3 ∧ y1 = y3
-  · obtain ⟨rfl, rfl⟩ := e; rfl
-  by_cases e' : x = x2 ∧ y = y2
-  · obtain ⟨rfl, rfl⟩ := e'; rw [cut_back, cut_back]
-  have e2 : ¬ (x2 = x ∧ y2 = y) := fun h => e' ⟨h.1.symm, h.2.symm⟩
-  have e3 : ¬ (x3 = x1 ∧ y3 = y1) := fun h => e ⟨h.1.symm, h.2.symm⟩
-  have a' := beside_symm a
-  have b' := beside_symm b
-  have c' := beside_symm c
-  have d' := beside_symm d
-  unfold cut
-  rw [if_neg (no_bottom h2 h3 a b d' c' e e'), if_neg (no_bottom h3 h0 b d' c' a e2 e),
-    if_neg (no_bottom h2 h1 c d b' a' e3 e'), if_neg (no_bottom h1 h0 d b' a' c e2 e3)]
-
+/-- In the hall the row through the rooms meets a handle only at its two sides. -/
 theorem rule_low {x y : Nat} {h : Track} (r : Rule N m S x y h) (f : ∀ j, h ≠ .full j) :
     y = 1 → x % 4 = 1 ∨ x % 4 = 3 := by
   intro e
@@ -305,52 +404,23 @@ theorem label_corner (rel : ∀ j, j < m → prodTo v (S j) N = 1) {x y x' y' : 
 /-- The label is good: both ways around every legal square have the same product. -/
 theorem label_good (rel : ∀ j, j < m → prodTo v (S j) N = 1) :
     Good (plate N m S).Step (plate N m S).Legal (label v S) := by
-  constructor
-  · intro c d _ _ s; exact label_back v S s
-  · rintro ⟨x, y, h⟩ ⟨x1, y1, h1⟩ ⟨x2, y2, h2⟩ ⟨x3, y3, h3⟩ pc pd pe pf cd de cf fe
-    have pc : Rule N m S x y h := pc
-    have pd : Rule N m S x1 y1 h1 := pd
-    have pe : Rule N m S x2 y2 h2 := pe
-    have pf : Rule N m S x3 y3 h3 := pf
-    have bc := label_back v S cd
-    have bf := label_back v S cf
-    have near : ∀ {a b : Nat}, ¬ Beside a b a b := by intro a b; unfold Beside; omega
-    rcases cd with ⟨a1, b1⟩ | ⟨a1, b1, c1⟩ <;> rcases de with ⟨a2, b2⟩ | ⟨a2, b2, c2⟩ <;>
-      rcases cf with ⟨a3, b3⟩ | ⟨a3, b3, c3⟩ <;> rcases fe with ⟨a4, b4⟩ | ⟨a4, b4, c4⟩ <;>
-      dsimp only at a1 a2 a3 a4 b1 b2 b3 b4 <;> subst a1 <;> subst a2
-    · -- all four steps move the plate
-      subst a3
-      cases h with
-      | full j =>
-        show (pageValue v (S j) x y)⁻¹ * pageValue v (S j) x1 y1 * ((pageValue v (S j) x1 y1)⁻¹ * pageValue v (S j) x2 y2) =
-          (pageValue v (S j) x y)⁻¹ * pageValue v (S j) x3 y3 * ((pageValue v (S j) x3 y3)⁻¹ * pageValue v (S j) x2 y2)
-        grp
-      | hub =>
-        have f : ∀ j, Track.hub ≠ .full j := fun j e => by cases e
-        exact cut_square v (rule_low pc f) (rule_low pd f) (rule_low pe f) (rule_low pf f) b1 b2 b3 b4
-      | half i =>
-        have f : ∀ j, Track.half i ≠ .full j := fun j e => by cases e
-        exact cut_square v (rule_low pc f) (rule_low pd f) (rule_low pe f) (rule_low pf f) b1 b2 b3 b4
-    · subst a3; exact absurd c4 (slide_irrefl _)
-    · subst a4; exact absurd c3 (slide_irrefl _)
-    · subst a3; subst a4; subst b3; subst b4; rw [bc, bf]
-    · subst a3; subst a4; exact absurd c2 (slide_irrefl _)
-    · subst a3; subst a4; subst b2; subst b4; rfl
-    · subst a3; subst a4; subst b2; subst b3
-      rw [label_slide v S c2, label_slide v S c3, Grp.mul_one, Grp.one_mul]
-      exact label_corner rel c2 b1 pc pd pf pe
-    · subst a3; subst a4; subst b2; subst b3; subst b4; exact absurd b1 near
-    · subst a3; subst a4; exact absurd c1 (slide_irrefl _)
-    · subst a3; subst a4; subst b1; subst b4
-      rw [label_slide v S c1, label_slide v S c4, Grp.mul_one, Grp.one_mul]
-      exact (label_corner rel c1 b3 pc pf pd pe).symm
-    · subst a3; subst a4; subst b1; subst b3; rfl
-    · subst a3; subst a4; subst b1; subst b3; subst b4; exact absurd b2 near
-    · subst a3; subst a4; subst b1; subst b2; rw [bc, bf]
-    · subst a3; subst a4; subst b1; subst b2; subst b4; exact absurd b3 near
-    · subst a3; subst a4; subst b1; subst b2; subst b3; exact absurd b4 near
-    · subst a3; subst b1; subst b2; subst b3
-      rw [label_slide v S c1, label_slide v S c2, label_slide v S c3, label_slide v S c4]
+  refine good_of_units (Legal := (plate N m S).Legal) (fun _ _ s => label_back v S s) ?_ ?_
+  · intro x y h _ _ _ pd
+    have flat : (∀ j, h ≠ .full j) → cut v x y (x+1) y * cut v (x+1) y (x+1) (y+1) =
+        cut v x y x (y+1) * cut v x (y+1) (x+1) (y+1) := by
+      intro f
+      have h2 := rule_low (x := x) (y := y+1) pd f
+      rw [cut_right v (by omega), cut_right v (by omega), cut_up, cut_up]
+    cases h with
+    | hub => exact flat fun j e => by cases e
+    | half i => exact flat fun j e => by cases e
+    | full j =>
+      show (pageValue v (S j) x y)⁻¹ * pageValue v (S j) (x+1) y * ((pageValue v (S j) (x+1) y)⁻¹ * pageValue v (S j) (x+1) (y+1)) =
+        (pageValue v (S j) x y)⁻¹ * pageValue v (S j) x (y+1) * ((pageValue v (S j) x (y+1))⁻¹ * pageValue v (S j) (x+1) (y+1))
+      grp
+  · intro x y x' y' h k s b pc pd pf pe
+    rw [label_slide v S s, label_slide v S s, Grp.mul_one, Grp.one_mul]
+    exact label_corner rel s b pc pd pf pe
 
 end Label
 

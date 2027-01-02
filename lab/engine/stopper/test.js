@@ -78,9 +78,9 @@ function cellsOf(text) {
   return {blocks,hole};
 }
 
-const sizes=[],texts=new Set();
-for (let level=0;level<4;level++) for (const seed of [42,7,1234]) {
-  const {result}=load(here,{seed,level}),rig=rigOf(result),text=result.layout.cells,{blocks,hole}=cellsOf(text);
+const sizes=[],texts=new Set(),other=[{box:2,blocks:3,minimum:4,ways:8},{box:2,blocks:3,minimum:5},{box:2,minimum:6},{box:2,minimum:8}];
+for (const own of [false,true]) for (let level=0;level<4;level++) for (const seed of [42,7,1234]) {
+  const {result}=load(here,{seed,level,set:own?other[level]:{}}),rig=rigOf(result),text=result.layout.cells,{blocks,hole}=cellsOf(text);
   // 1. List every finished box and try to build each one.
   const {found,solid}=finished(blocks,hole),can=found.map(f=>unbuild(f,solid)),ways=can.filter(n=>n>=0);
   assert.equal(found.length,result.layout.fits,"finished boxes on paper, level "+level+" seed "+seed);
@@ -103,7 +103,7 @@ for (let level=0;level<4;level++) for (const seed of [42,7,1234]) {
   sizes.push("level "+level+" seed "+seed+": "+found.length+" on paper, "+ways.length+" buildable, "+result.metric[0]+" slides"); texts.add(text);
 }
 for (const s of sizes) say(s);
-assert(texts.size>=10,"seeds must give different boxes");
+assert(texts.size>=14,"seeds must give different puzzles");
 
 // 4. The whole table, not only the seeds above. Levels 1 to 3 need false finished boxes to fall for.
 {
@@ -116,6 +116,21 @@ assert(texts.size>=10,"seeds must give different boxes");
   }
   assert.equal(new Set(StopperRule.table.map(r=>r[0])).size,boxes,"every box is listed once");
   say("whole table: "+boxes+" boxes, "+paper+" finished boxes on paper, "+real+" can be built");
+}
+
+// 4b. The shared box: one hole and three blocks for all, one new block each, one buildable finish each.
+{
+  const shape=c=>held(c).map(h=>h.map(p=>p.join("")).sort().join(" ")).sort()[0],boxes=new Set(),three=new Set(),fourth=new Set(),per={};
+  for (const [text,slides,fits,ways,plugs] of StopperRule.kit) {
+    const {blocks,hole}=cellsOf(text),{found,solid}=finished(blocks,hole),can=found.map(f=>unbuild(f,solid)).filter(n=>n>=0);
+    assert.deepEqual([found.length,can.length,Math.min(...can)],[fits,1,slides],"shared box "+text); assert.equal(ways,1); assert(fits>1);
+    boxes.add(hole.join(" ")); three.add(blocks.slice(0,3).map(shape).join("|")); fourth.add(shape(blocks[3])); per[slides]=(per[slides]||0)+1;
+  }
+  assert.equal(boxes.size,1,"one hole"); assert.equal(three.size,1,"the same three blocks"); assert.equal(fourth.size,StopperRule.kit.length,"every fourth block is different");
+  // On screen and on the bed the shared blocks look the same in every puzzle.
+  const looks=new Set([0,1,2,3].flatMap(level=>[1,2,3,4].map(seed=>JSON.stringify(load(here,{seed,level}).result.parts.slice(0,6).map(p=>[p.name,p.color,p.v.length,p.size.map(x=>x.toFixed(3))])))));
+  assert.equal(looks.size,1,"box, floor, rim and three blocks are the same print");
+  say("shared box: "+StopperRule.kit.length+" puzzles with one hole and three shared blocks, by slides "+JSON.stringify(per));
 }
 
 // 5. A wrong claim must be caught: with one wall of the room taken away the count changes.

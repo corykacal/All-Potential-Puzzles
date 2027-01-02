@@ -1,0 +1,11 @@
+closed form pitch 0.015011831368175058 tan half 0.007506056645283926
+solved 0.00s rounds 0 nodes 11 lps 41 evals 66 fallback 0 meets 2 quick 0
+0.9 {'status': 'solved', 'reason': '', 'seconds': 0.0, 'rounds': 0, 'cells': 11, 'leaves': 1, 'reached': 'goal', 'lps': 41, 'hull': [[-0.05474486295133829, -0.008211814798414707, -0.0010004043579101562, -0.9765625, -0.9765625, 1.9253101348876953], [0.05474486295133829, 0.008211814798414707, 0.0010004043579101562, 0.9765625, 0.9765625, 2.5668516159057617]], 'checked': {'pieces': 2, 'signs': 2, 'seconds': 0.0}, 'pieces': 2}
+solved 0.00s rounds 0 nodes 11 lps 41 evals 104 fallback 0 meets 2 quick 0
+0.98 {'status': 'solved', 'reason': '', 'seconds': 0.0, 'rounds': 0, 'cells': 11, 'leaves': 1, 'reached': 'goal', 'lps': 41, 'hull': [[-0.05474486295133829, -0.008211814798414707, -0.0010004043579101562, -0.9765625, -0.9765625, 1.9253101348876953], [0.05474486295133829, 0.008211814798414707, 0.0010004043579101562, 0.9765625, 0.9765625, 2.5668516159057617]], 'checked': {'pieces': 2, 'signs': 2, 'seconds': 0.0}, 'pieces': 2}
+round 0 nodes 13 alive 10 chain 3 worst -0.0059 pair 1 lps 56 t 0.0
+blocked 0.00s rounds 1 nodes 13 lps 181 evals 136 fallback 0 meets 5 quick 0
+1.02 {'status': 'blocked', 'reason': '', 'seconds': 0.0, 'rounds': 1, 'cells': 13, 'leaves': 2, 'reached': 2, 'lps': 56, 'hull': [[-0.05242552887648344, -0.007583197206258774, -0.0010004043579101562, -0.9765625, -0.9765625, 1.9511690139770508], [0.05242552887648344, 0.007583197206258774, 0.0010004043579101562, 0.9765625, 0.9765625, 2.541018486022949]], 'checked': {'proofs': 105, 'leaves': 2, 'joined': 2, 'seconds': 0.01}}
+blocked 0.00s rounds 0 nodes 11 lps 155 evals 4 fallback 0 meets 1 quick 0
+1.1 {'status': 'blocked', 'reason': '', 'seconds': 0.0, 'rounds': 0, 'cells': 11, 'leaves': 1, 'reached': 1, 'lps': 40, 'hull': [[-0.05474486295133829, -0.008211814798414707, -0.0010004043579101562, -0.9765625, -0.9765625, 1.9253101348876953], [0.05474486295133829, 0.008211814798414707, 0.0010004043579101562, 0.9765625, 0.9765625, 2.5668516159057617]], 'checked': {'proofs': 95, 'leaves': 1, 'joined': 1, 'seconds': 0.01}}
+rc 0

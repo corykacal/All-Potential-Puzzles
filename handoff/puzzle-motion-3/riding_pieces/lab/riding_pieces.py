@@ -365,11 +365,12 @@ def solids():
     return {"housing": housing, "1": shift(first, (0, 0, -1)), "2": sleeve, "3": last, "rider": rider}
 
 
-def hand_solids(k):
-    """Housing and k + 3 moving blocks for hands(k, comb=True) at the pose with all pins in and the base and riders at 0.
-    Switch j is a fork along z with prongs in both locks of column 2j.  The base is a plate with two windows along x.  Each
-    rider hangs in a window, with a tooth below the plate and a head above it.  The pose overlaps, since all pins are in."""
-    wide = 2 * k - 2
+def hand_solids(k, pitch=1):
+    """Housing and k + 3 moving blocks for hands(k) at the pose with all pins in and the base and riders at 0.
+    Switch j is a fork along z with prongs in both locks of its column.  The base is a plate with two windows along x.  Each
+    rider hangs in a window, with a tooth below the plate and a head above it.  The pose overlaps, since all pins are in.
+    With pitch 2 there are walls between the locks, for hands(k, comb=True)."""
+    wide = pitch * (k - 1)
     plate = box((-1, wide + 1), (-1, 4), (1, 1)) - box((0, wide), (0, 0), (1, 1)) - box((0, wide), (3, 3), (1, 1))
 
     def rider(y):
@@ -379,7 +380,7 @@ def hand_solids(k):
               | box((0, wide), (1, 1), (0, 0)) | box((0, wide), (3, 3), (0, 0)))
     parts = {}
     for j in range(k):
-        x = (2 * j, 2 * j)
+        x = (pitch * j, pitch * j)
         parts["x", j] = box(x, (0, 0), (-3, 0)) | box(x, (4, 4), (-3, 0)) | box(x, (0, 4), (-3, -3)) | box(x, (2, 2), (-9, -3))
         hollow |= (box(x, (0, 0), (-4, 0)) | box(x, (4, 4), (-4, 0)) | box(x, (0, 4), (-4, -3)) | box(x, (2, 2), (-6, -3)))
     parts["h", 0], parts["h", 1], parts["h", 2] = plate, rider(0), rider(3)
@@ -388,7 +389,7 @@ def hand_solids(k):
 
 
 def hand_state(k, pose):
-    """Shifts of the blocks of hand_solids at a pose of hands(k, comb=True)."""
+    """Shifts of the blocks of hand_solids at a pose of hands."""
     w, v, u = pose[k:]
     return tuple((0, 0, -x) for x in pose[:k]) + ((0, w, 0), (v, w, 0), (u, w, 0))
 
@@ -477,7 +478,7 @@ def layers(parts, names, cuts, state):
     return walls, {n: shift(parts[n], v) for n, v in zip(names, state)}
 
 
-def assembled(k=None):
+def assembled(k=None, pitch=1):
     """Put the blocks of solids(), or of hand_solids(k), together from above.  In solids() the rider is first slid into the
     sleeve along x."""
     if k is None:
@@ -487,7 +488,7 @@ def assembled(k=None):
         order = [walls[0], at["1"], at["3"], walls[1], at["2"] | at["rider"], walls[2]]
         return slide and all(map(joined, walls)) and drops(order)
     names = [("x", j) for j in range(k)] + [("h", h) for h in range(3)]
-    walls, at = layers(hand_solids(k), names, (-2, 2), hand_state(k, (1,) + (0,) * (k + 2)))
+    walls, at = layers(hand_solids(k, pitch), names, (-2, 2), hand_state(k, (1,) + (0,) * (k + 2)))
     return all(map(joined, walls)) and drops(
         [walls[0]] + [at["x", j] for j in range(k)] + [walls[1]] + [at["h", h] for h in range(3)] + [walls[2]])
 
@@ -513,7 +514,7 @@ def main():
     everything = not (args.least or args.families or args.solids)
     if args.least or everything:
         for along in (False, True):
-            for k, top in ((3, 4), (4, 3)):
+            for k, top in ((3, 4), (4, 4)):
                 for n in range(1, top + 1):
                     found = one_rider(k, n, along)
                     print("along " if along else "across", f"k={k} places={n}", "yes" if found else "no")
@@ -524,12 +525,18 @@ def main():
                   "exact" if not faults(m, some) else "WRONG",
                   f"ranks {betti(m.poses())}" if m.k <= 5 else "")
     if args.solids or everything:
-        for name, m, parts, names, place in [("three", three(), solids(), ["1", "2", "3", "rider"], rest_state)] + [
-                (f"hands {k}", hands(k, True), hand_solids(k), [("x", j) for j in range(k)] + [("h", h) for h in range(3)],
-                 lambda p, k=k: hand_state(k, p)) for k in (3, 4)]:
-            count, least, same = test_solids(m, parts, names, place)
-            print(f"{name:8} blocks {len(names)} one piece each {all(map(joined, parts.values()))} legal poses {count}",
-                  f"same poses {same} least overlap {least} drops together {assembled(None if name == 'three' else m.k)}")
+        for k, pitch in ((3, 0), (3, 1), (4, 1), (3, 2), (4, 2)):
+            if pitch:
+                name = f"hands {k}" + " with walls" * (pitch == 2)
+                machine, parts = hands(k, pitch == 2), hand_solids(k, pitch)
+                names = [("x", j) for j in range(k)] + [("h", h) for h in range(3)]
+                place = lambda p, k=k: hand_state(k, p)
+            else:
+                name, machine, parts, names, place = "three", three(), solids(), ["1", "2", "3", "rider"], rest_state
+            count, least, same = test_solids(machine, parts, names, place)
+            print(f"{name:18} blocks {len(names)} one piece each {all(map(joined, parts.values()))} legal poses {count}",
+                  f"same poses {same} least overlap {least} drops together {assembled(k, pitch) if pitch else assembled()}",
+                  f"ranks {betti(machine.poses())}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,160 @@
+
+/-! ## Plain blocks: which block can leave first -/
+
+section Choice
+variable {P : Type}
+
+/-- Among the members of a list with a property one has the greatest value. -/
+theorem best (f : P → Int) (N : P → Prop) (L : List P) (h : ∃ p, p ∈ L ∧ N p) :
+    ∃ p, p ∈ L ∧ N p ∧ ∀ q, q ∈ L → N q → f q ≤ f p := by
+  induction L with
+  | nil => obtain ⟨p, h, _⟩ := h; cases h
+  | cons a L ih =>
+    by_cases k : ∃ p, p ∈ L ∧ N p
+    · obtain ⟨p, hp, np, top⟩ := ih k
+      by_cases better : N a ∧ f p < f a
+      · refine ⟨a, by simp, better.1, fun q hq nq => ?_⟩
+        rcases List.mem_cons.mp hq with e | hq
+        · subst e; omega
+        · have := top q hq nq; omega
+      · refine ⟨p, by simp [hp], np, fun q hq nq => ?_⟩
+        rcases List.mem_cons.mp hq with e | hq
+        · subst e
+          exact Int.not_lt.mp fun l => better ⟨nq, l⟩
+        · exact top q hq nq
+    · obtain ⟨p, hp, np⟩ := h
+      rcases List.mem_cons.mp hp with e | hp
+      · subst e
+        refine ⟨p, by simp, np, fun q hq nq => ?_⟩
+        rcases List.mem_cons.mp hq with e | hq
+        · subst e; omega
+        · exact absurd ⟨q, hq, nq⟩ k
+      · exact absurd ⟨p, hp, np⟩ k
+
+/-- The slot. Blocks have a place along the depth (`l`, length `s`) and along the height (`z`,
+height `h`), and `X p q` says that they are apart along the width. The opening has length `d` and
+starts at `b`. It touches a wall or has length one. Then some block can slide along the depth
+under the opening and go straight up. -/
+theorem slot (L : List P) (nonempty : ∃ p, p ∈ L) (b d D : Int)
+    (touch : b = 0 ∨ b + d = D ∨ d = 1) (l s z h : P → Int) (X : P → P → Prop)
+    (size : ∀ p, p ∈ L → 1 ≤ s p ∧ s p ≤ d ∧ 1 ≤ h p ∧ 0 ≤ l p ∧ l p + s p ≤ D)
+    (apart : ∀ p q, p ∈ L → q ∈ L → p ≠ q → X p q ∨ l p + s p ≤ l q ∨ l q + s q ≤ l p ∨
+      z p + h p ≤ z q ∨ z q + h q ≤ z p) :
+    ∃ p, p ∈ L ∧ ∃ y, b ≤ y ∧ y + s p ≤ b + d ∧ ∀ q, q ∈ L → q ≠ p → X p q ∨
+      (((l p + s p ≤ l q ∧ y + s p ≤ l q) ∨ (l q + s q ≤ l p ∧ l q + s q ≤ y) ∨
+        z p + h p ≤ z q ∨ z q + h q ≤ z p) ∧
+       (y + s p ≤ l q ∨ l q + s q ≤ y ∨ z q + h q ≤ z p)) := by
+  by_cases near : ∃ p, p ∈ L ∧ (l p < b + d ∧ b < l p + s p)
+  · obtain ⟨p, hp, np, top⟩ := best z _ L near
+    obtain ⟨y, hy⟩ : ∃ y, (l p < b ∧ y = b) ∨ (b ≤ l p ∧ l p + s p ≤ b + d ∧ y = l p) ∨
+        (b ≤ l p ∧ b + d < l p + s p ∧ y = b + d - s p) := by
+      by_cases h1 : l p < b
+      · exact ⟨b, .inl ⟨h1, rfl⟩⟩
+      · by_cases h2 : l p + s p ≤ b + d
+        · exact ⟨l p, .inr (.inl ⟨by omega, h2, rfl⟩)⟩
+        · exact ⟨_, .inr (.inr ⟨by omega, by omega, rfl⟩)⟩
+    have sp := size p hp
+    by_cases free : ∀ q, q ∈ L → q ≠ p → X p q ∨
+        ((l p + s p ≤ l q ∧ y + s p ≤ l q) ∨ (l q + s q ≤ l p ∧ l q + s q ≤ y) ∨
+        z p + h p ≤ z q ∨ z q + h q ≤ z p)
+    · refine ⟨p, hp, y, by omega, by omega, fun q hq ne => ?_⟩
+      rcases free q hq ne with x | f
+      · exact .inl x
+      · refine .inr ⟨f, ?_⟩
+        by_cases nq : l q < b + d ∧ b < l q + s q
+        · have := top q hq nq; omega
+        · omega
+    · have ⟨q, hq, ne, block⟩ : ∃ q, q ∈ L ∧ q ≠ p ∧ ¬ (X p q ∨
+          ((l p + s p ≤ l q ∧ y + s p ≤ l q) ∨ (l q + s q ≤ l p ∧ l q + s q ≤ y) ∨
+          z p + h p ≤ z q ∨ z q + h q ≤ z p)) := by
+        refine Classical.byContradiction fun k => free fun q hq ne => ?_
+        exact Classical.byContradiction fun m => k ⟨q, hq, ne, m⟩
+      have sq := size q hq
+      have nx : ¬ X p q := fun x => block (.inl x)
+      have nb := fun f => block (.inr f)
+      have pq := (apart p q hp hq (Ne.symm ne)).resolve_left nx
+      have inside : b ≤ l q ∧ l q + s q ≤ b + d ∧ z p < z q + h q := by omega
+      refine ⟨q, hq, l q, inside.1, inside.2.1, fun r hr nr => ?_⟩
+      rcases apart q r hq hr (Ne.symm nr) with x | f
+      · exact .inl x
+      · refine .inr ⟨by omega, ?_⟩
+        by_cases n' : l r < b + d ∧ b < l r + s r
+        · have := top r hr n'; omega
+        · omega
+  · have far : ∀ q, q ∈ L → b + d ≤ l q ∨ l q + s q ≤ b := by
+      intro q hq
+      by_cases c : b + d ≤ l q
+      · exact .inl c
+      · refine .inr (Int.not_lt.mp fun k => near ⟨q, hq, by omega, k⟩)
+    -- the closest block, measured to the opening
+    obtain ⟨p, hp, _, top⟩ := best (fun p => if b + d ≤ l p then b - l p else l p + s p - b - d)
+      (fun _ => True) L ⟨nonempty.choose, nonempty.choose_spec, trivial⟩
+    have sp := size p hp
+    by_cases c : b + d ≤ l p
+    · refine ⟨p, hp, b + d - s p, by omega, by omega, fun q hq ne => ?_⟩
+      have sq := size q hq
+      have t := top q hq trivial
+      rcases apart p q hp hq (Ne.symm ne) with x | f
+      · exact .inl x
+      · refine .inr ⟨?_, by omega⟩
+        simp only [c, if_true] at t
+        by_cases c' : b + d ≤ l q
+        · simp only [c', if_true] at t; omega
+        · omega
+    · refine ⟨p, hp, b, by omega, by omega, fun q hq ne => ?_⟩
+      have sq := size q hq
+      have fq := far q hq
+      have t := top q hq trivial
+      rcases apart p q hp hq (Ne.symm ne) with x | f
+      · exact .inl x
+      · refine .inr ⟨?_, by omega⟩
+        simp only [c, if_false] at t
+        by_cases c' : b + d ≤ l q
+        · omega
+        · simp only [c', if_false] at t; omega
+
+/-- Among disjoint rectangles in the plane there is one, `p`, whose lower left corner is free: no
+other one starts both left of the right end of `p` and below the upper end of `p`. -/
+theorem free_corner (L : List P) (nonempty : ∃ p, p ∈ L) (x a y b : P → Int)
+    (size : ∀ p, p ∈ L → 1 ≤ a p ∧ 1 ≤ b p ∧ 0 ≤ y p)
+    (apart : ∀ p q, p ∈ L → q ∈ L → p ≠ q → x p + a p ≤ x q ∨ x q + a q ≤ x p ∨
+      y p + b p ≤ y q ∨ y q + b q ≤ y p) :
+    ∃ p, p ∈ L ∧ ∀ q, q ∈ L → q ≠ p → x p + a p ≤ x q ∨ y p + b p ≤ y q := by
+  have walk : ∀ n : Nat, ∀ p, p ∈ L → y p < n →
+      (∀ q, q ∈ L → q ≠ p → x q < x p + a p → y q < y p + b p → y q + b q ≤ y p) →
+      ∃ p, p ∈ L ∧ ∀ q, q ∈ L → q ≠ p → x p + a p ≤ x q ∨ y p + b p ≤ y q := by
+    intro n
+    induction n with
+    | zero => intro p hp h; have := size p hp; omega
+    | succ n ih =>
+      intro p hp hn inv
+      by_cases k : ∃ q, q ∈ L ∧ (q ≠ p ∧ x q < x p + a p ∧ y q < y p + b p)
+      · obtain ⟨r, hr, ⟨nr, xr, yr⟩, least⟩ := best (fun q => - x q) _ L k
+        have below := inv r hr nr xr yr
+        have sr := size r hr
+        have sp := size p hp
+        refine ih r hr (by omega) fun q hq nq xq yq => ?_
+        have sq := size q hq
+        have ap := apart q r hq hr nq
+        by_cases c : x q < x p + a p
+        · by_cases e : q = p
+          · subst e; omega
+          · have := least q hq ⟨e, c, by omega⟩
+            omega
+        · omega
+      · refine ⟨p, hp, fun q hq ne => ?_⟩
+        by_cases c : x q < x p + a p
+        · exact .inr (Int.not_lt.mp fun m => k ⟨q, hq, ne, c, m⟩)
+        · exact .inl (by omega)
+  obtain ⟨p, hp, _, least⟩ := best (fun q => - x q) (fun _ => True) L
+    ⟨nonempty.choose, nonempty.choose_spec, trivial⟩
+  have sp := size p hp
+  refine walk (y p + 1).toNat p hp (by
+    have : ((y p + 1).toNat : Int) = y p + 1 := Int.toNat_of_nonneg (by omega)
+    omega) fun q hq ne xq yq => ?_
+  have sq := size q hq
+  have := least q hq trivial
+  have := apart q p hq hp ne
+  omega
+
+end Choice

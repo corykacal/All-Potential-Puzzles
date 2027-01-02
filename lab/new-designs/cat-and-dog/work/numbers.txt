@@ -1,0 +1,147 @@
+a over: blocked by nobody
+b over: blocked by adAD
+c over: blocked by adAD
+d over: blocked by nobody
+A over: blocked by nobody
+B over: blocked by adAD
+C over: blocked by adAD
+D over: blocked by nobody
+
+ONE SLICE AT A TIME
+solved forms 4, arrangements that can be solved 604224, farthest 50 moves (B.dc./bDACa), average 28.6, choices 4.0
+legal arrangements 653760
+abCD./ABcd. 34 moves
+  34 abCD./ABcd.  legal moves 4, on a shortest way 1
+  33 abCDd/ABc..  legal moves 4, on a shortest way 1
+  32 abCDd/AB..c  legal moves 6, on a shortest way 1
+  31 abCDd/A..Bc  legal moves 4, on a shortest way 2
+  30 ab.Dd/AC.Bc  legal moves 8, on a shortest way 2
+  29 a..Dd/ACbBc  legal moves 6, on a shortest way 2
+  28 .a.Dd/ACbBc  legal moves 5, on a shortest way 1
+  27 Aa.Dd/.CbBc  legal moves 5, on a shortest way 1
+  26 Aa.Dd/C.bBc  legal moves 5, on a shortest way 1
+  25 Aa.Dd/Cb.Bc  legal moves 8, on a shortest way 1
+  24 Aa..d/CbDBc  legal moves 6, on a shortest way 2
+  23 A.a.d/CbDBc  legal moves 4, on a shortest way 1
+  22 .Aa.d/CbDBc  legal moves 4, on a shortest way 1
+  21 CAa.d/.bDBc  legal moves 4, on a shortest way 1
+  20 CAa.d/b.DBc  legal moves 4, on a shortest way 1
+  19 CAa.d/bD.Bc  legal moves 5, on a shortest way 1
+  18 CA..d/bDaBc  legal moves 6, on a shortest way 1
+  17 C..Ad/bDaBc  legal moves 4, on a shortest way 2
+  16 Ca.Ad/bD.Bc  legal moves 8, on a shortest way 1
+  15 Ca.Ad/b.DBc  legal moves 5, on a shortest way 1
+  14 Ca.Ad/.bDBc  legal moves 5, on a shortest way 1
+  13 .a.Ad/CbDBc  legal moves 5, on a shortest way 1
+  12 a..Ad/CbDBc  legal moves 6, on a shortest way 1
+  11 aA..d/CbDBc  legal moves 6, on a shortest way 1
+  10 aA.Dd/Cb.Bc  legal moves 8, on a shortest way 1
+   9 aABDd/Cb..c  legal moves 6, on a shortest way 1
+   8 aABDd/C..bc  legal moves 6, on a shortest way 2
+   7 aABDd/.C.bc  legal moves 5, on a shortest way 1
+   6 .ABDd/aC.bc  legal moves 5, on a shortest way 1
+   5 A.BDd/aC.bc  legal moves 5, on a shortest way 1
+   4 AB.Dd/aC.bc  legal moves 8, on a shortest way 1
+   3 ABCDd/a..bc  legal moves 4, on a shortest way 1
+   2 ABCDd/ab..c  legal moves 6, on a shortest way 1
+   1 ABCDd/abc..  legal moves 4, on a shortest way 1
+   0 ABCD./abcd.  legal moves 4, on a shortest way 0
+  random moves: median 20000, solved within 1000: 1 of 101 (stopped at 20000)
+solved forms 4, arrangements that can be solved 604224, farthest 50 moves (B.dc./bDACa), average 28.6, choices 4.0
+legal arrangements 653760
+abCD./ABcd. 34 moves
+aBcD./AbCd. 23 moves
+aBCd./AbcD. 22 moves
+Abcd./aBCD. 24 moves
+
+PUSHING A ROW COUNTS AS ONE
+solved forms 4, arrangements that can be solved 604224, farthest 39 moves (C.Db./cdaBA), average 22.1, choices 6.5
+legal arrangements 653760
+abCD./ABcd. 25 moves
+  25 abCD./ABcd.  legal moves 6, on a shortest way 1
+  24 abCDd/ABc..  legal moves 6, on a shortest way 1
+  23 abCDd/A..Bc  legal moves 6, on a shortest way 2
+  22 ab.Dd/AC.Bc  legal moves 11, on a shortest way 2
+  21 a..Dd/ACbBc  legal moves 8, on a shortest way 2
+  20 .a.Dd/ACbBc  legal moves 8, on a shortest way 1
+  19 Aa.Dd/.CbBc  legal moves 10, on a shortest way 1
+  18 Aa.Dd/Cb.Bc  legal moves 12, on a shortest way 1
+  17 Aa..d/CbDBc  legal moves 8, on a shortest way 2
+  16 .Aa.d/CbDBc  legal moves 7, on a shortest way 1
+  15 CAa.d/.bDBc  legal moves 9, on a shortest way 1
+  14 CAa.d/bD.Bc  legal moves 8, on a shortest way 1
+  13 CA..d/bDaBc  legal moves 6, on a shortest way 1
+  12 C..Ad/bDaBc  legal moves 6, on a shortest way 1
+  11 C.aAd/bD.Bc  legal moves 8, on a shortest way 1
+  10 C.aAd/.bDBc  legal moves 9, on a shortest way 1
+   9 ..aAd/CbDBc  legal moves 8, on a shortest way 1
+   8 aA..d/CbDBc  legal moves 8, on a shortest way 1
+   7 aA.Dd/Cb.Bc  legal moves 12, on a shortest way 1
+   6 aABDd/Cb..c  legal moves 8, on a shortest way 1
+   5 aABDd/..Cbc  legal moves 8, on a shortest way 1
+   4 .ABDd/a.Cbc  legal moves 9, on a shortest way 1
+   3 AB.Dd/a.Cbc  legal moves 8, on a shortest way 1
+   2 ABCDd/a..bc  legal moves 6, on a shortest way 1
+   1 ABCDd/abc..  legal moves 6, on a shortest way 1
+   0 ABCD./abcd.  legal moves 6, on a shortest way 0
+solved forms 4, arrangements that can be solved 604224, farthest 39 moves (C.Db./cdaBA), average 22.1, choices 6.5
+legal arrangements 653760
+abCD./ABcd. 25 moves
+aBcD./AbCd. 20 moves
+aBCd./AbcD. 17 moves
+Abcd./aBCD. 19 moves
+
+SAME TRAY, ALL SLICES WITHOUT LEGS, HEADS AND TAILS
+solved forms 8, arrangements that can be solved 1814400, farthest 30 moves (CcaBb/.DdA.), average 22.3, choices 4.5
+legal arrangements 1814400
+abCD./ABcd. 23 moves
+aBcD./AbCd. 23 moves
+aBCd./AbcD. 20 moves
+Abcd./aBCD. 24 moves
+pushes:
+solved forms 8, arrangements that can be solved 1814400, farthest 23 moves (.CDAB/dbc.a), average 16.7, choices 8.5
+legal arrangements 1814400
+abCD./ABcd. 19 moves
+aBcD./AbCd. 19 moves
+aBCd./AbcD. 15 moves
+Abcd./aBCD. 17 moves
+
+FOUR PASSAGES, TWO PASSAGES
+solved forms 4, arrangements that can be solved 653760, farthest 35 moves (Dab.C/cd.AB), average 22.0, choices 4.4
+legal arrangements 653760
+abCD./ABcd. 14 moves
+aBcD./AbCd. 17 moves
+aBCd./AbcD. 8 moves
+Abcd./aBCD. 8 moves
+solved forms 4, arrangements that can be solved 66, farthest 4 moves (abc.d/A.BCD), average 2.2, choices 3.4
+legal arrangements 653760
+abCD./ABcd. cannot be solved
+aBcD./AbCd. cannot be solved
+aBCd./AbcD. cannot be solved
+Abcd./aBCD. cannot be solved
+
+FIVE PASSAGES INSTEAD OF THREE
+solved forms 4, arrangements that can be solved 653760, farthest 30 moves (CdbaB/.DcA.), average 17.9, choices 4.9
+legal arrangements 653760
+abCD./ABcd. 7 moves
+aBcD./AbCd. 8 moves
+aBCd./AbcD. 8 moves
+Abcd./aBCD. 8 moves
+
+SLICES MAY STOP HALF WAY BETWEEN PLACES
+solved forms 10, arrangements that can be solved 3487200, farthest 52 moves (dbaC./BDAc.), average 29.1, choices 6.3
+abCD./ABcd. 34 moves
+aBcD./AbCd. 23 moves
+aBCd./AbcD. 22 moves
+Abcd./aBCD. 24 moves
+pushes:
+solved forms 10, arrangements that can be solved 3487200, farthest 40 moves (C.Db./cdaBA), average 22.4, choices 13.0
+abCD./ABcd. 25 moves
+aBcD./AbCd. 20 moves
+aBCd./AbcD. 17 moves
+Abcd./aBCD. 19 moves
+
+
+real	4m30.716s
+user	1m13.209s
+sys	0m0.511s

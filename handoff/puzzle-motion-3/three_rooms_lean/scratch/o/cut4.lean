@@ -1,0 +1,171 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+import Base
+set_option profiler true
+set_option profiler.threshold 500
+namespace ThreeRooms
+open StepGraphs
+
+/-! ## Three rooms by hand
+
+A token stands on a point of a five by five board. At home, which is the hub, it may not enter the
+rooms A = (1, 1), B = (3, 1) and C = (1, 3). Three pages AB, AC and BC can be turned while the token
+stands on their outline. On a turned page the token may go to every point of the page, rooms
+included. Poses and steps are those of a plate and a slider, with another contact rule. -/
+
+/-- The group with two elements. -/
+instance parity : Grp Bool where
+  mul := xor
+  one := false
+  inv := id
+  mul_assoc' := by intro a b c; cases a <;> cases b <;> cases c <;> rfl
+  one_mul' := by intro a; cases a <;> rfl
+  mul_one' := by intro a; cases a <;> rfl
+  inv_mul' := by intro a; cases a <;> rfl
+  mul_inv' := by intro a; cases a <;> rfl
+
+def isRoom (x y : Nat) : Bool := (Nat.beq x 1 && (Nat.beq y 1 || Nat.beq y 3)) || (Nat.beq x 3 && Nat.beq y 1)
+
+/-- The points of the pages AB, AC and BC, which have the numbers 0, 1 and 2. -/
+def onPage : Nat → Nat → Nat → Bool
+  | 0, _, y => Nat.ble y 2
+  | 1, x, _ => Nat.ble x 2
+  | 2, x, y => Nat.ble 2 x || Nat.ble 2 y
+  | _, _, _ => false
+
+/-- The points of their outlines. -/
+def onOutline : Nat → Nat → Nat → Bool
+  | 0, x, y => Nat.ble y 2 && (Nat.beq x 0 || Nat.beq x 4 || Nat.beq y 0 || Nat.beq y 2)
+  | 1, x, y => Nat.ble x 2 && (Nat.beq x 0 || Nat.beq x 2 || Nat.beq y 0 || Nat.beq y 4)
+  | 2, x, y => (Nat.ble 2 x || Nat.ble 2 y) && (Nat.beq x 0 || Nat.beq x 4 || Nat.beq y 0 || Nat.beq y 4 ||
+      (Nat.beq x 2 && Nat.ble y 2) || (Nat.beq y 2 && Nat.ble x 2))
+  | _, _, _ => false
+
+/-- The contact rule of the small board. -/
+def legal3 (p : Pose) : Bool := Nat.ble p.x 4 && Nat.ble p.y 4 && match p.h with
+  | .hub => !isRoom p.x p.y
+  | .half j => onOutline j p.x p.y
+  | .full j => onPage j p.x p.y
+
+/-- The three-room puzzle. The base is the point (2, 2) at home. -/
+def threeRooms : Machine where
+  Pose := Pose
+  Step := Step
+  Legal p := legal3 p = true
+  base := ⟨2, 2, .hub⟩
+  undo := step_symm
+  start := rfl
+
+/-! ### The red steps -/
+
+/-- Red steps from `(x, y)` to `(x + 1, y)`. -/
+def redAcross (h : Track) (x y : Nat) : Bool :=
+  (Nat.beq y 0 && (Nat.beq x 0 || Nat.beq x 3)) || match h with
+  | .full 1 => Nat.beq x 0 && Nat.ble 1 y && Nat.ble y 3
+  | .full 2 => Nat.beq x 3 && Nat.ble 1 y && Nat.ble y 3
+  | _ => false
+
+/-- Red steps from `(x, y)` to `(x, y + 1)`. -/
+def redUp (h : Track) (x y : Nat) : Bool :=
+  (Nat.beq x 0 && Nat.beq y 3) || match h with
+  | .full 0 => Nat.beq y 0 && Nat.ble 1 x && Nat.ble x 3
+  | .full 2 => Nat.beq y 3 && Nat.ble 1 x && Nat.ble x 3
+  | _ => false
+
+/-- Is a step red? Steps of the slider never are. -/
+def red (p q : Pose) : Bool :=
+  if p.x + 1 = q.x then redAcross p.h p.x p.y else if q.x + 1 = p.x then redAcross p.h q.x p.y
+  else if p.y + 1 = q.y then redUp p.h p.x p.y else if q.y + 1 = p.y then redUp p.h p.x q.y else false
+
+/-- The one finite check. Every unit square has an even number of red sides, and turning a page
+keeps the color of every step of the outline. -/
+def even (x y : Nat) (h : Track) : Bool :=
+  let a := legal3 ⟨x, y, h⟩
+  let b := legal3 ⟨x+1, y, h⟩
+  let d := legal3 ⟨x, y+1, h⟩
+  (!(a && b && d && legal3 ⟨x+1, y+1, h⟩) ||
+    xor (xor (redAcross h x y) (redUp h (x+1) y)) (xor (redUp h x y) (redAcross h x (y+1))) == false) &&
+  match h with
+  | .half j => (!(a && b) || redAcross (.full j) x y == redAcross h x y) && (!(a && d) || redUp (.full j) x y == redUp h x y)
+  | _ => true
+
+def places : List Track := [.hub, .half 0, .half 1, .half 2, .full 0, .full 1, .full 2]
+
+def everywhere (f : Nat → Nat → Track → Bool) : Bool :=
+  places.all fun h => (List.range 5).all fun y => (List.range 5).all fun x => f x y h
+
+set_option maxRecDepth 20000 in
+theorem even_everywhere : everywhere even = true := by sorry
+
+theorem place_mem {x y : Nat} {h : Track} (l : legal3 ⟨x, y, h⟩ = true) : x < 5 ∧ y < 5 ∧ h ∈ places := by
+  unfold legal3 at l
+  simp only [Bool.and_eq_true] at l
+  refine ⟨Nat.lt_succ_of_le (Nat.le_of_ble_eq_true l.1.1), Nat.lt_succ_of_le (Nat.le_of_ble_eq_true l.1.2), ?_⟩
+  have l := l.2
+  cases h with
+  | hub => exact .head _
+  | half j =>
+    match j, l with
+    | 0, _ => exact .tail _ (.head _)
+    | 1, _ => exact .tail _ (.tail _ (.head _))
+    | 2, _ => exact .tail _ (.tail _ (.tail _ (.head _)))
+    | _+3, l => exact nomatch l
+  | full j =>
+    match j, l with
+    | 0, _ => exact .tail _ (.tail _ (.tail _ (.tail _ (.head _))))
+    | 1, _ => exact .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))
+    | 2, _ => exact .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))
+    | _+3, l => exact nomatch l
+
+theorem even_at {x y : Nat} {h : Track} (l : legal3 ⟨x, y, h⟩ = true) : even x y h = true := by
+  obtain ⟨hx, hy, hh⟩ := place_mem l
+  have k := List.all_eq_true.1 even_everywhere h hh
+  have k := List.all_eq_true.1 k y (List.mem_range.2 hy)
+  exact List.all_eq_true.1 k x (List.mem_range.2 hx)
+
+theorem red_right (x y : Nat) (h : Track) : red ⟨x, y, h⟩ ⟨x+1, y, h⟩ = redAcross h x y := by
+  unfold red; exact if_pos rfl
+theorem red_left (x y : Nat) (h : Track) : red ⟨x+1, y, h⟩ ⟨x, y, h⟩ = redAcross h x y := by
+  unfold red; rw [if_neg (by show ¬ x+1+1 = x; omega)]; exact if_pos rfl
+theorem red_up (x y : Nat) (h : Track) : red ⟨x, y, h⟩ ⟨x, y+1, h⟩ = redUp h x y := by
+  unfold red; rw [if_neg (by show ¬ x+1 = x; omega), if_neg (by show ¬ x+1 = x; omega)]; exact if_pos rfl
+theorem red_down (x y : Nat) (h : Track) : red ⟨x, y+1, h⟩ ⟨x, y, h⟩ = redUp h x y := by
+  unfold red
+  rw [if_neg (by show ¬ x+1 = x; omega), if_neg (by show ¬ x+1 = x; omega), if_neg (by show ¬ y+1+1 = y; omega)]
+  exact if_pos rfl
+theorem red_slide (x y : Nat) (h k : Track) : red ⟨x, y, h⟩ ⟨x, y, k⟩ = false := by
+  unfold red
+  rw [if_neg (by show ¬ x+1 = x; omega), if_neg (by show ¬ x+1 = x; omega), if_neg (by show ¬ y+1 = y; omega)]
+  exact if_neg (by show ¬ y+1 = y; omega)
+
+/-- The color of a step of the plate does not change when the slider moves. -/
+theorem red_turn {x y x' y' : Nat} {h k : Track} (s : Slide h k) (b : Beside x y x' y')
+    (pa : legal3 ⟨x, y, h⟩ = true) (pb : legal3 ⟨x', y', h⟩ = true) (pc : legal3 ⟨x, y, k⟩ = true)
+    (pd : legal3 ⟨x', y', k⟩ = true) : red ⟨x, y, h⟩ ⟨x', y', h⟩ = red ⟨x, y, k⟩ ⟨x', y', k⟩ := by
+  have half : ∀ {x y x' y' j}, Beside x y x' y' → legal3 ⟨x, y, .half j⟩ = true → legal3 ⟨x', y', .half j⟩ = true →
+      red ⟨x, y, .half j⟩ ⟨x', y', .half j⟩ = red ⟨x, y, .full j⟩ ⟨x', y', .full j⟩ := by
+    intro x y x' y' j b p q
+    have right : ∀ {x y}, legal3 ⟨x, y, .half j⟩ = true → legal3 ⟨x+1, y, .half j⟩ = true →
+        redAcross (.half j) x y = redAcross (.full j) x y := by
+      intro x y p q
+      have e := even_at p
+      simp only [even, p, q, Bool.and_eq_true] at e
+      exact (eq_of_beq e.2.1).symm
+    have up : ∀ {x y}, legal3 ⟨x, y, .half j⟩ = true → legal3 ⟨x, y+1, .half j⟩ = true →
+        redUp (.half j) x y = redUp (.full j) x y := by
+      intro x y p q
+      have e := even_at p
+      simp only [even, p, q, Bool.and_eq_true] at e
+      exact (eq_of_beq e.2.2).symm
+    rcases b with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [red_right, red_right]; exact right p q
+    · rw [red_left, red_left]; exact right q p
+    · rw [red_up, red_up]; exact up p q
+    · rw [red_down, red_down]; exact up q p
+  cases s with
+  | lift j => rfl
+  | drop j => rfl
+  | turn j => exact half b pa pb
+  | unturn j => exact (half b pc pd).symm
+
+
+end ThreeRooms

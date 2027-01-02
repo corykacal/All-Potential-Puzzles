@@ -1,0 +1,9 @@
+check_fibers {'condition forces equal fibers': 1242, 'home win without the condition': 94, 'home win, home smallest': 1336, 'equal fibers False': 1245, 'equal fibers True': 1768, 'silent False': 4904, 'silent True': 6259}
+check_way_home {'way home 1 False': 788, 'way home 1 True': 148, 'way home 2 False': 374, 'way home 2 True': 77, 'way home 3 False': 93, 'way home 3 True': 20}
+check_one_path {'one request per reading False': 1106, 'one request per reading True': 2894}
+check_few_commands {'program on two and three commands False': 168, 'program on two and three commands True': 132, 'two commands with reset False': 1352, 'two commands with reset True': 1648}
+check_exact {'exact return False': 244, 'exact return True': 156}
+check_silent_machine {'silent machine False': 207, 'silent machine True': 93}
+check_clock {'clock program False 1': 6, 'clock program False 2': 4, 'clock program True 1': 10, 'clock program True 2': 4}
+check_everywhere {'same state at every return False': 2185, 'same state at every return True': 815, 'three colors False': 12, 'three colors True': 167}
+check_examples {'examples': 3}

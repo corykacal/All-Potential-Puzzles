@@ -5,7 +5,7 @@
 (() => {
   "use strict";
   if (!globalThis.StopperMesh && typeof require==="function") require("./stopper-mesh.js");
-  const names=["Red","Yellow","Blue","Green","Violet"], paint=[3,0,1,2,4];
+  const names=["Red","Yellow","Blue","Green","Violet"], paint=[3,0,1,2,4], white="#f6f3ea";
   const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], words=["right","left","back","forward","up","down"];
 
   // ---- Table of searched puzzles ----
@@ -83,6 +83,26 @@
     ["DD.DDACC.BB.CAACCABBBCBACCABBB.BA...",8,3,1,0]
   ]/*END*/;
 
+  // One box that serves many puzzles. Hole and blocks A, B, C never change.
+  // Each row has its own block D, and exactly one finished box that can be built.
+  const kit=/*KIT*/[
+    ["DD.AACAACDD.DACAACBD.BB.AACBD.BBB..C",5,4,1,0],
+    ["DB.AACAACDBB.ACAACDBBDBBAACDD.DDD..C",6,2,1,0],
+    ["..DAACAAC.DDBACAACBDDBDDAACBB.BBD..C",6,2,1,0],
+    [".DDAACAAC.DD.ACAACBDDBBDAACBD.BBB..C",6,2,1,0],
+    ["C..BBDBBDCAA.AABBDCA.CAAB.DCA.CAD..D",6,3,1,0],
+    [".B.AACAACDBBDACAACDBBDBBAACDD.DDD..C",6,4,1,0],
+    [".B.AACAACDBB.ACAACDBBDBBAACDD.DDD..C",6,7,1,0],
+    [".B.AACAACDBBDACAAC.BBDBBAACDD.DDD..C",6,8,1,0],
+    [".DDADDACCB.DAADACCBBDAADAACBB.BBD..C",7,2,1,0],
+    [".BBABBACCDDBAABACCDD.AABAACDD.DDD..C",7,5,1,0],
+    ["CC.ABBABBCC.AABA.BCD.AADAABCD.DDD..D",7,13,1,0],
+    [".BBABBACC.DBAABACCDD.AABAACDD.DDD..C",7,15,1,0],
+    ["DCCABBABBDCCAABA.BDC.AADAABDC.DDD..D",8,2,1,0],
+    [".AACBBCBBDAAC.ACBBDAACAA.BDDD.CDD..D",8,2,1,0],
+    [".CCABBABBDCCAABA.BDC.AADAABDC.DDD..D",8,5,1,0]
+  ]/*END KIT*/;
+
   const read=text=>{
     const blocks=[], hole=[];
     [...text].forEach((ch,i)=>{
@@ -90,6 +110,15 @@
       if (ch!==".") { (blocks[ch.charCodeAt(0)-65]||=[]).push(c); if (c[2]===3) hole.push([c[0],c[1]]); }
     });
     return {blocks,hole};
+  };
+  // Corners of the hole. A plain rectangle has four, a ragged hole has more.
+  const corners=hole=>{
+    const on=(x,y)=>hole.some(h=>h[0]===x&&h[1]===y)?1:0; let n=0;
+    for (let x=0;x<4;x++) for (let y=0;y<4;y++) {
+      const a=on(x-1,y-1), b=on(x,y-1), c=on(x-1,y), d=on(x,y), k=a+b+c+d;
+      n+=k%2?1:k===2&&a===d?2:0;
+    }
+    return n;
   };
   // Turn the whole box, or look at it in a mirror: eight different puzzles to print.
   const twist=(text,k)=>{
@@ -179,8 +208,9 @@
       const q=cells.map(c=>mul(m,c)), lo=[0,1,2].map(i=>Math.min(...q.map(c=>c[i]))), r=q.map(c=>c.map((x,i)=>x-lo[i]));
       const has=new Set(r.map(c=>c.join()));
       if (!r.every(c=>!c[2] || has.has([c[0],c[1],c[2]-1].join()))) continue;
-      const score=100*r.filter(c=>!c[2]).length-10*Math.max(...r.map(c=>c[2]))-Math.max(...r.map(c=>c[1]))+(m[2][2]===1?.5:0);
-      if (!best || score>best.score) best={score,m,cells:r};
+      // Ties go to the first shape in the alphabet, so a block lies the same way in every puzzle.
+      const score=100*r.filter(c=>!c[2]).length-10*Math.max(...r.map(c=>c[2]))-Math.max(...r.map(c=>c[1])), key=[...has].sort().join("|");
+      if (!best || score>best.score || score===best.score && key<best.key) best={score,key,m,cells:r};
     }
     return best;
   }
@@ -197,21 +227,24 @@
 
   function build(params,level,seed) {
     const random=PuzzleLab.random(seed), list=choose(params);
-    const pick=list[random(list.length)], text=twist(pick[0],random(8)), layout={cells:text,fits:pick[2],ways:pick[3],plugs:pick[4]}, R=rule(read(text));
+    const pick=list[random(list.length)], shared=params.box===1, text=shared?pick[0]:twist(pick[0],random(8)), layout={cells:text,shared,fits:pick[2],ways:pick[3],plugs:pick[4]}, R=rule(read(text));
     const {pitch:P,clearance}=params, S=StopperMesh.sizes(params), e=clearance/2, {path}=solve(R);
     if (!path) throw Error("This set of blocks cannot be put in.");
 
     const parts=[];
     const boxMesh=StopperMesh.box(R.hole.map(([x,y])=>[x,2-y]),params);
-    parts.push(PuzzleGeometry.part("Box",boxMesh,PuzzleLab.dark,[0,0,S.top/2],0,true));
+    parts.push(PuzzleGeometry.part("Box",boxMesh,PuzzleLab.dark,[0,0,S.deck/2],0,true));
     parts.push(PuzzleGeometry.part("Floor",StopperMesh.floor(params),PuzzleLab.dark,[0,0,StopperMesh.base/2]));
+    const rimMesh=StopperMesh.rim(R.hole.map(([x,y])=>[x,2-y]),params), frame=PuzzleGeometry.bounds(rimMesh.v);
+    parts.push(PuzzleGeometry.part("Rim",rimMesh,white,[frame.lo[0]+frame.size[0]/2,-frame.lo[1]-frame.size[1]/2,S.top-frame.size[2]/2],0,true));
     const turn=[];
-    // Blocks lie beside the box in two rows, the tall ones behind.
+    // Blocks lie close around the box: the tallest beside it, the others in front.
     const lies=R.blocks.map(lying), meshes=lies.map(l=>StopperMesh.cubes(l.cells,P,e)), spans=meshes.map(m=>PuzzleGeometry.bounds(m.v).size);
-    const rows=[...spans.keys()].sort((a,b)=>spans[b][2]-spans[a][2]), behind=rows.slice(0,Math.ceil(R.K/2)), spot=[];
-    for (const row of [behind,rows.slice(behind.length)]) {
-      let x=S.out+20;
-      for (const i of row) { spot[i]=[x+spans[i][0]/2,row===behind?spans[i][1]/2+9:-spans[i][1]/2-9,spans[i][2]/2]; x+=spans[i][0]+18; }
+    const rows=[...spans.keys()].sort((a,b)=>spans[b][2]-spans[a][2]||spans[a][0]-spans[b][0]), spot=[], long=l=>l.reduce((n,i)=>n+spans[i][0]+14,0);
+    const cut=[1,2].map(n=>[n,Math.max(2*S.out+18+long(rows.slice(0,n)),long(rows.slice(n)))]).sort((a,b)=>a[1]-b[1])[0][0];
+    for (const row of [rows.slice(0,cut),rows.slice(cut)]) {
+      const beside=row.length===cut&&row[0]===rows[0]; let x=beside?S.out+18:-S.out;
+      for (const i of row) { spot[i]=[x+spans[i][0]/2,beside?S.out-spans[i][1]/2:-S.out-16-spans[i][1]/2,spans[i][2]/2]; x+=spans[i][0]+14; }
     }
     R.blocks.forEach((cells,i)=>{
       const lie=lies[i], size=spans[i], centre=spot[i];
@@ -225,7 +258,7 @@
     // The same block held another way round, for the tries that must fail.
     const other=(i,T)=>{
       const q=R.blocks[i].map(c=>mul(T,c)), lo=[0,1,2].map(j=>Math.min(...q.map(c=>c[j]))), cells=q.map(c=>c.map((v,j)=>v-lo[j])), lie=lying(R.blocks[i]), centre=turn[i].centre;
-      const M=back(lie.m).map((_,a)=>[0,1,2].map(b=>[0,1,2].reduce((n,k)=>n+T[a][k]*lie.m[b][k],0))), size=parts[i+2].size;
+      const M=back(lie.m).map((_,a)=>[0,1,2].map(b=>[0,1,2].reduce((n,k)=>n+T[a][k]*lie.m[b][k],0))), size=spans[i];
       const from=lie.cells[0].map((c,j)=>centre[j]-size[j]/2-e+(c+.5)*P), arm=mul(M,from.map((v,j)=>v-centre[j])), home=[(cells[0][0]-1)*P,(cells[0][1]-1)*P,StopperMesh.base+(cells[0][2]+.5)*P];
       const t={...spin(M),pivot:centre}, shift=home.map((v,j)=>v-centre[j]-arm[j]);
       return {cells,at:(o,z)=>({...t,dx:shift[0]+o[0]*P,dy:shift[1]+o[1]*P,dz:z===undefined?shift[2]+o[2]*P:z})};
@@ -237,15 +270,40 @@
     const swap=(s,i,o)=>{ const t=s.slice(); t[i]=o; return t; };
     const idIn=(i,o)=>names[i]+" in "+o.join(), idGo=(i,k,n)=>names[i]+" "+words[k]+" "+n;
     const cellsOf=n=>n===1?"1 cube":n+" cubes";
+    // Two ways in are one choice when the block can slide from one to the other.
+    // So every block gets one button per real choice, and the answer's own stops stay.
+    const side=(v,all,low,high)=>{ const k=[...new Set(all)].sort((a,b)=>a-b); return k.length<2?"":v===k[0]?low:v===k[k.length-1]?high:"middle"; };
+    function ways(s,i,g) {
+      const todo=new Map(R.drops(s,i,g).map(o=>[o.join(),o])), list=[], mine=o=>solution.includes(idIn(i,o));
+      while (todo.size) {
+        const group=[], q=[todo.values().next().value], seen=new Set([q[0].join()]);
+        while (q.length) {
+          const o=q.pop(); if (todo.delete(o.join())) group.push(o);
+          for (const d of axes) { const t=o.map((v,j)=>v+d[j]), k=t.join(); if (!seen.has(k) && !R.outside(i,t) && R.fits(i,t,g)) { seen.add(k); q.push(t); } }
+        }
+        list.push(group.find(mine)||group.reduce((a,b)=>b[2]<a[2]?b:a));
+      }
+      return list;
+    }
     function moves(s) {
       const list=[];
       for (let i=0;i<R.K;i++) {
-        const g=R.grid(s,i);
-        if (!s[i]) for (const o of R.drops(s,i,g)) list.push({id:idIn(i,o),to:swap(s,i,o),path:way(i,o),
-          say:"Turn the "+names[i].toLowerCase()+" block as shown and lower it into the hole."});
-        else for (const m of R.slides(s,i,g)) list.push(m.o
-          ?{id:idGo(i,m.k,m.n),to:swap(s,i,m.o),path:[{},{[names[i]]:held(i,m.o)}],say:"Slide the "+names[i].toLowerCase()+" block "+words[m.k]+" by "+cellsOf(m.n)+"."}
-          :{id:names[i]+" out",to:swap(s,i,null),path:[{[names[i]]:held(i,s[i])},...way(i,s[i]).slice(1,4).reverse(),{[names[i]]:{}}],say:"Lift the "+names[i].toLowerCase()+" block out."});
+        const g=R.grid(s,i), name=names[i], small=name.toLowerCase();
+        if (!s[i]) {
+          const all=ways(s,i,g);
+          for (const o of all) {
+            const spot=[side(o[1],all.map(q=>q[1]),"front","back"),side(o[0],all.map(q=>q[0]),"left","right")].filter(Boolean).join(" ");
+            let up=0; while (R.fits(i,[o[0],o[1],o[2]-up-1],g)) up++;
+            list.push({id:idIn(i,o),part:name,to:swap(s,i,o),path:way(i,o),label:name+" in"+(spot?", "+spot:""),
+              say:"Turn the "+small+" block as shown and lower it in."+(up?" Hold it "+cellsOf(up)+" above the bottom.":"")});
+          }
+        } else for (const m of R.slides(s,i,g)) {
+          const key=m.o?idGo(i,m.k,m.n):name+" out";
+          if (!m.o) list.push({id:key,part:name,to:swap(s,i,null),path:[{[name]:held(i,s[i])},...way(i,s[i]).slice(1,4).reverse(),{[name]:{}}],label:name+" out",say:"Lift the "+small+" block out."});
+          // Going down, a block only stops at the bottom, or where the answer holds it.
+          else if (m.k!==5 || solution.includes(key) || !R.fits(i,[m.o[0],m.o[1],m.o[2]-1],g))
+            list.push({id:key,part:name,to:swap(s,i,m.o),path:[{},{[name]:held(i,m.o)}],label:name+" "+words[m.k]+" "+m.n,say:"Slide the "+small+" block "+words[m.k]+" by "+cellsOf(m.n)+"."});
+        }
       }
       return list;
     }
@@ -286,8 +344,8 @@
     // path runs from the finished box outwards, already reversed by solve().
     const start=Array(R.K).fill(null), solution=path.map(({before,after,i,k,n})=>before[i]===null?idIn(i,after[i]):idGo(i,k^1,n));
     const end=path.reduce((s,p)=>p.after,start);
-    const rig={start,solution,won:R.won,pose,moves,blocked,press:{"Box|Floor":.4},
-      show:{start:{},win:pose(end)},directions:["+z","-z"],built:()=>parts.slice(0,2)};
+    const rig={start,solution,won:R.won,pose,moves,blocked,press:{"Box|Floor":.3,"Box|Rim":.3},
+      show:{start:{},win:pose(end)},directions:["+z","-z"],built:()=>parts.slice(0,3)};
     const walkthrough=PuzzleRig.walkthrough(parts,rig,{start:"All blocks are out of the box.",end:"The hole is gone and the top is flat."});
     const last=names[path[path.length-1].i];
     return {layout,parts,rig,walkthrough,path:solution,
@@ -297,29 +355,30 @@
       difficulty:{metric:"slides",value:path.length,unit:"slides"},
       difficultyNote:pick[2]+" finished boxes exist on paper. "+(pick[3]===1?"Only one of them":pick[3]+" of them")+" can be put in through the hole.",
       rules:"Put every block inside the box. Blocks go in through the hole and slide under the lid. You win when the hole is filled and the top is flat. Nothing may stick out.",
-      print:"Box hole side down, floor and blocks as they lie. No supports. Press the floor into the open side of the box for good.",
+      print:"Box and rim top side down, floor and blocks as they lie. No supports. Print the rim in white. Press the rim into the top and the floor into the open side, for good.",
       solution:"The "+last.toLowerCase()+" block goes in last. "+walkthrough.slice(1).map((w,i)=>(i+1)+". "+w.caption).join(" "),reusable:false};
   }
-  const levels=[{blocks:3,minimum:4,ways:8},{blocks:3,minimum:5,ways:1},{blocks:4,minimum:6,ways:1},{blocks:4,minimum:8,ways:1}];
-  function choose({blocks,minimum,ways}) {
-    const list=table.filter(r=>new Set(r[0].replaceAll(".","")).size===blocks && r[1]>=minimum && (ways===1?r[3]===1:r[3]>1&&r[3]<=ways)), low=Math.min(...list.map(r=>r[1]));
-    if (!list.length) throw Error("No box like that in the table. Ask for fewer slides or another number of blocks.");
-    return list.filter(r=>r[1]<=low+(low<8?1:3));          // Long ones are rare, so take a wider band
+  const levels=[5,6,7,8].map(minimum=>({box:1,blocks:4,minimum,ways:1}));
+  function choose({box,blocks,minimum,ways}) {
+    const list=box===1?kit.filter(r=>r[1]>=minimum)
+      :table.filter(r=>new Set(r[0].replaceAll(".","")).size===blocks && corners(read(r[0]).hole)>4 && r[1]>=minimum && (ways===1?r[3]===1:r[3]>1&&r[3]<=ways)), low=Math.min(...list.map(r=>r[1]));
+    if (!list.length) throw Error("No puzzle like that in the table. Ask for fewer slides or another number of blocks.");
+    return list.filter(r=>r[1]<=low+(box===1?0:low<8?1:3));
   }
 
   PuzzleLab.engines.stopper={
     title:"Stopper",subtitle:"Fill the box, top flat",
-    fields:[["blocks","Blocks",3,4,1],["minimum","Fewest slides",3,10,1],["ways","Most ways in",1,8,1]],
+    fields:[["box","Box (1 one box for all, 2 a new box)",1,2,1],["blocks","Blocks (new box)",3,4,1],["minimum","Fewest slides",3,10,1],["ways","Most ways in (new box)",1,8,1]],
     printFields:[["pitch","Cube size (mm)",14,20,1],["clearance","Gap per side (mm)",.15,.6,.05]],
-    defaults:(level,size)=>({...levels[level],pitch:[14,16,18][size],clearance:.35}),
+    defaults:(level,size)=>({...levels[level],pitch:[14,16,18][size],clearance:.45}),
     build,
     page:{
-      note:"The blocks fit the box in many ways on paper. Few can be built, on most levels just one. A block that fits the hole may still be the wrong one to keep for last.",
-      steps:r=>["Start with the box empty and the "+r.secondary[0]+" blocks on the table.","Lower a block through the hole, then slide it under the lid. Tip the box or push with a finger.","Blocks may be turned any way before they go in.","You win when every block is inside and the top is flat under your palm."],
+      note:"The blocks fit the box in several ways on paper, but only one of them can be put in through the hole. A block that fits the hole may still be the wrong one to keep for last. One box serves every level: only the green block changes.",
+      steps:r=>["Start with the box empty and the "+r.secondary[0]+" blocks on the table.","Lower a block through the hole, then slide it under the lid. Tip the box and tap it, or push the block with a fingertip.","Blocks may be turned any way before they go in.","You win when every block is inside and the hole is filled, level with the white rim."],
       info:r=>r.secondary[0]+" blocks · "+r.metric[0]+" slides",
-      kit:()=>"A new seed needs a new box and new blocks. The floor stays the same."
+      kit:r=>r.layout.shared?"One box for every level. Print the box, rim, floor and the red, yellow and blue blocks once. A new level or seed needs only a new green block.":"A new seed needs a new box, rim and blocks. The floor stays the same."
     }
   };
-  globalThis.StopperRule={table,read,twist,rule,solve,turns,mul,lying};
+  globalThis.StopperRule={table,kit,read,corners,twist,rule,solve,turns,mul,lying};
   if (typeof module==="object" && module.exports) module.exports=globalThis.StopperRule;
 })();
