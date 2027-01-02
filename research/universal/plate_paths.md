@@ -627,6 +627,8 @@ done
 ```
 
 The main statements use only `propext`, `Classical.choice` and `Quot.sound`.
+A second, separate build of SlidingPlates, PlateHomotopy and PlatePaths with
+Lean 4.12.0 gave no errors and no warnings and printed the same three axioms.
 The interpretation of the cubical walks, the graph construction in continuous
 space, prices and trim results are written arguments. The numerical examples
 can be replayed with `python3 -B lab/test_plate_paths.py -v`. The
