@@ -5,16 +5,19 @@ Take a puzzle whose parts are solids made of unit cubes. The parts can slide but
 fixed box is one more part. Continuous motion, with many parts moving at once and at different
 speeds, reaches nothing that whole steps cannot reach. In a whole step one group of parts slides
 by one cell along one axis. So a theorem about what whole steps can reach also holds for continuous
-sliding. It still holds for parts with small gaps between them, like printed parts. One gap for
-every moving part and one more must add up to less than one cell.
+sliding. It still holds for printed parts, which are a little smaller than their cells, if the gaps
+are small. One gap for every moving part and one more must add up to less than one cell.
 
-For equal squares in the plane this is known. It is shown inside the proof of Lemma 13 of
+The nearest earlier result is Theorem 3.5 of Alpert, Bauer, Kahle, MacPherson and Spendlove (2023),
+"Homology of configuration spaces of hard squares in a rectangle", https://arxiv.org/abs/2010.14480.
+For equal squares in a rectangle it shrinks the space of all placements onto the whole placements
+and the slides between them. So it keeps the loops and the shape of the whole space, while this
+file only says what can be reached. For equal squares in the plane, the proof of Lemma 13 of
 Abrahamsen, Buchin, Buchin, Kleist, Löffler, Schlipf, Schulz and Stade (2025), "Reconfiguration of
-unit squares and disks: PSPACE-hardness in simple settings", https://arxiv.org/abs/2412.21017, and
-it follows for a rectangular box from Theorem 3.5 of Alpert, Bauer, Kahle, MacPherson and Spendlove
-(2023), "Homology of configuration spaces of hard squares in a rectangle",
-https://arxiv.org/abs/2010.14480. This file adds parts of any shape made of cubes, parts of
-different sizes, any number of axes, play between the parts, and the converse.
+unit squares and disks: PSPACE-hardness in simple settings", https://arxiv.org/abs/2412.21017, also
+turns continuous motion into whole steps. This file adds parts of any shape made of cubes and of
+different sizes, any finite number of axes, hooked parts that have to move in groups, play between
+the parts, and the converse for all of them.
 
 What is proved:
 * `whole_steps`: a motion in `n` small steps becomes a walk of whole steps between the rounded
@@ -34,9 +37,14 @@ What is proved:
 * `hook_together` and `hook_needs_groups`: two hooked parts in the plane for which groups are
   needed. Neither can move alone, and both together can.
 * `play_steps`, `glide_play` and `play_iff_whole`: the same with play. A cell is `N` units wide, and
-  there is a gap of `r` units between neighbours. If one gap for every moving part and one more add
-  up to less than `N`, then motion with play joins exactly the whole arrangements that whole steps
-  join without play. With cells of 10 mm and gaps of 0.4 mm this covers up to 23 moving parts.
+  every cell is trimmed so that there is a gap of `r` units between neighbours. If one gap for every
+  moving part and one more add up to less than `N`, then motion with play joins exactly the whole
+  arrangements that whole steps join without play. With cells of 10 mm and gaps of 0.4 mm this
+  covers up to 23 moving parts.
+* `printed_iff_whole`: the same for printed parts, which are trimmed only on their outside. A part
+  made of fine cubes stays inside its full cells and contains its trimmed cells. Nothing else is
+  asked of its shape, and every part can have its own trim. `play_between` says the same for every
+  rule between full cells and trimmed cells.
 
 Parts that do not move in the motion, like the box, do not move in the steps. Shapes can be
 infinite, like the outside of a box. In `whole_steps` the parts can slide along the real numbers,
@@ -56,18 +64,19 @@ side on which they are apart. Time has no gaps, so finitely many such short stre
 start to the end.
 
 Blocks go one at a time because the block that is furthest ahead has nothing of its own group in
-its way. The paper on unit squares named first puts its squares in the same order.
+its way. The proof of Lemma 13 named above puts its squares in the same order.
 
 With play a part can sit a little short of its whole place, and rounding down can go wrong. So all
 places along an axis are first shifted by the same amount. A shift is spoiled by a part if the play
 could carry the part from there into the next cell. Take the shifts by no gap, one gap, two gaps and
 so on, one more than there are moving parts. Every part spoils at most one of them, so one is good
-for all parts.
+for all parts. A printed part has at least the room of its full cells and at most the room of its
+trimmed cells. Both reach the same whole arrangements, so the printed part does too.
 
 This file covers sliding only. Parts with play can also tilt a little, and that is not covered. The
 fixed parts sit at whole places. The file says which arrangements can be reached. It does not cover
-turning, the number of steps for a continuous motion, travel distance, or loops in the space of
-arrangements.
+turning, the number of steps for a continuous motion, travel distance, or the loops and the shape of
+the space of arrangements.
 -/
 
 namespace GridMotion
@@ -1834,6 +1843,111 @@ theorem legal_loose [Line T] {N r : Int} {shape : P → (A → Int) → Prop} {a
     · exact ⟨⟨p, q, x, _⟩, ⟨_, rfl, Or.inl ⟨rfl, rfl, rfl⟩⟩, (same _ _ _ _).1 h⟩
     · exact ⟨⟨q, p, x, _⟩, ⟨_, rfl, Or.inr ⟨rfl, rfl, rfl⟩⟩, (same _ _ _ _).1 h⟩
 
+/-- **The same for every rule between the two.** What is legal for parts that fill their cells must
+be legal, and what is legal must be legal when every cell is trimmed on its own. -/
+theorem play_between [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {movers : List P} {M : P → Prop} (cover : ∀ p, M p → p ∈ movers)
+    {N r : Int} (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < N)
+    {shape : P → (A → Int) → Prop} {S : Rules P A}
+    (low : ∀ a : P → A → T, Legal (loose N 0 (solids shape)) a → Legal S a)
+    (high : ∀ a : P → A → T, Legal S a → Legal (loose N r (solids shape)) a)
+    {g h : P → A → Int} :
+    Glide S M (cells N g : P → A → T) (cells N h) ↔
+      ∃ k, Walk (solids shape) (Step M) g k h := by
+  constructor
+  · rintro ⟨path, cont, ok, rest⟩
+    exact (play_iff_whole allp all cover nonneg small).1
+      ⟨path, cont, fun t => high _ (ok t), rest⟩
+  · rintro ⟨k, w⟩
+    have pos : 0 < N := by
+      have := Int.mul_nonneg (by omega : (0 : Int) ≤ movers.length + 1) nonneg
+      omega
+    obtain ⟨path, cont, ok, rest⟩ := walk_play (T := T) (Int.le_refl 0) pos w
+    exact ⟨path, cont, fun t => low _ (ok t), rest⟩
+
+/-- Two trimmed cells that overlap along an axis contain fine cubes that overlap along it. -/
+theorem overlap [Continuum T] {s t : T} {D E N e f r : Int} (he : 2 * e < N) (hf : 2 * f < N)
+    (sum : e + f ≤ r) (h : ¬ le (shift s (D + N)) (shift t (E + r)))
+    (h' : ¬ le (shift t (E + N)) (shift s (D + r))) :
+    ∃ i j, (D + e ≤ i ∧ i < D + N - e) ∧ (E + f ≤ j ∧ j < E + N - f) ∧
+      ¬ le (shift s (i + 1)) (shift t j) ∧ ¬ le (shift t (j + 1)) (shift s i) := by
+  have turn : ∀ n m : Int, le (shift t m) (shift s n) ↔ le t (shift s (n - m)) := fun n m => by
+    rw [shift_le_shift, ← shift_zero t, shift_le_shift, shift_shift,
+      show 0 + (m - n) = 0 - (n - m) by omega]
+  rw [shift_le_shift] at h
+  rw [turn] at h'
+  obtain ⟨m, low, up⟩ : ∃ m, le (shift s m) t ∧ ¬ le (shift s (m + 1)) t := by
+    have up : ¬ le (shift s (whole t - whole s + 1)) t := fun c => by
+      have := whole_mono c
+      rw [whole_shift] at this
+      omega
+    have low : le (shift s (whole t - whole s - 1)) t :=
+      (total _ _).resolve_right fun c => by
+        have := whole_mono c
+        rw [whole_shift] at this
+        omega
+    by_cases c : le (shift s (whole t - whole s)) t
+    · exact ⟨_, c, up⟩
+    · exact ⟨_, low, by rwa [Int.sub_add_cancel]⟩
+  have below : m < D + N - (E + r) := Int.not_le.1 fun c => h (le_trans (shift_le _ c) low)
+  have above : D + r - (E + N) ≤ m := Int.not_lt.1 fun c =>
+    h' (le_trans ((total _ _).resolve_left up) (shift_le _ c))
+  obtain ⟨n, a, b, c, d⟩ : ∃ n, ¬ le (shift s (n + 1)) t ∧ ¬ le t (shift s (n - 1)) ∧
+      D + r - (E + N) < n ∧ n < D + N - (E + r) := by
+    by_cases c : D + r - (E + N) = m
+    · refine ⟨m + 1, fun k => up (le_trans (shift_le _ (by omega)) k), ?_, by omega, by omega⟩
+      rwa [Int.add_sub_cancel, ← c]
+    · refine ⟨m, up, fun k => ?_, by omega, below⟩
+      have := whole_mono (le_trans low k)
+      rw [whole_shift, whole_shift] at this
+      omega
+  obtain ⟨j, k⟩ : ∃ j, (D + e ≤ j + n ∧ j + n < D + N - e) ∧ (E + f ≤ j ∧ j < E + N - f) := by
+    by_cases c : E + f ≤ D + e - n
+    · exact ⟨D + e - n, by omega, by omega⟩
+    · exact ⟨E + f, by omega, by omega⟩
+  refine ⟨j + n, j, k.1, k.2, ?_, ?_⟩
+  · rwa [shift_le_shift, show j + n + 1 - j = n + 1 by omega]
+  · rwa [turn, show j + n - (j + 1) = n - 1 by omega]
+
+/-- **The same for printed parts.** Every part is made of fine cubes, `N` of them along a cell. It
+stays inside its full cells, and it contains each of its cells trimmed on all sides by its own
+`trim`. The trims of two parts add up to at most `r` fine cubes. -/
+theorem printed_iff_whole [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {movers : List P} {M : P → Prop} (cover : ∀ p, M p → p ∈ movers)
+    {N r : Int} (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < N)
+    {shape fine : P → (A → Int) → Prop} {trim : P → Int}
+    (inside : ∀ p c, fine p c → shape p fun x => c x / N)
+    (filled : ∀ p d, shape p d → ∀ c,
+      (∀ x, N * d x + trim p ≤ c x ∧ c x < N * d x + N - trim p) → fine p c)
+    (thick : ∀ p, 2 * trim p < N) (gap : ∀ p q, p ≠ q → trim p + trim q ≤ r)
+    {g h : P → A → Int} :
+    Glide (solids fine) M (cells N g : P → A → T) (cells N h) ↔
+      ∃ k, Walk (solids shape) (Step M) g k h := by
+  have pos : 0 < N := by
+    have := Int.mul_nonneg (by omega : (0 : Int) ≤ movers.length + 1) nonneg
+    omega
+  have room : ∀ c : Int, c + 1 ≤ N * (c / N + 1) ∧ N * (c / N) + 0 ≤ c := fun c => by
+    have l := Int.lt_ediv_add_one_mul_self c pos
+    have u := Int.mul_ediv_self_le (x := c) (k := N) (by omega)
+    rw [Int.mul_comm] at l
+    omega
+  refine play_between allp all cover nonneg small (fun a ok => ?_) fun a ok => ?_
+  · refine legal_solids.2 fun p q c d ne hc hd => ?_
+    obtain ⟨x, h | h⟩ := legal_loose.1 ok p q _ _ ne (inside p c hc) (inside q d hd)
+    · exact ⟨x, Or.inl (le_trans (shift_le _ (room _).1) (le_trans h (shift_le _ (room _).2)))⟩
+    · exact ⟨x, Or.inr (le_trans (shift_le _ (room _).1) (le_trans h (shift_le _ (room _).2)))⟩
+  · refine legal_loose.2 fun p q c d ne hc hd => Classical.byContradiction fun none => ?_
+    have pick := fun x => overlap (s := a p x) (t := a q x) (D := N * c x) (E := N * d x)
+      (thick p) (thick q) (gap p q ne)
+      (fun h => none ⟨x, Or.inl (by rwa [Int.mul_add, Int.mul_one])⟩)
+      (fun h => none ⟨x, Or.inr (by rwa [Int.mul_add, Int.mul_one])⟩)
+    obtain ⟨i, hi⟩ := Classical.axiomOfChoice pick
+    obtain ⟨j, hj⟩ := Classical.axiomOfChoice hi
+    obtain ⟨x, h | h⟩ := legal_solids.1 ok p q i j ne (filled p c hc i fun x => (hj x).1)
+      (filled q d hd j fun x => (hj x).2.1)
+    · exact (hj x).2.2.1 h
+    · exact (hj x).2.2.2 h
+
 end GridMotion
 
 #print axioms GridMotion.whole_steps
@@ -1849,3 +1963,5 @@ end GridMotion
 #print axioms GridMotion.play_steps
 #print axioms GridMotion.glide_play
 #print axioms GridMotion.play_iff_whole
+#print axioms GridMotion.play_between
+#print axioms GridMotion.printed_iff_whole

@@ -79,9 +79,9 @@
 
 ### grid_motion
 - status: lean
-- where: proofs/GridMotion.lean `glide_iff_rounded` `glide_iff_whole` `whole_steps` `glide_iff_single` `hook_needs_groups`; research/universal/two_keys.md
-- says: For parts made of unit cubes that only translate, a continuous motion joins two arrangements exactly when steps that slide a group of parts one full cell along one axis join the rounded arrangements. Shapes, sizes and the number of axes are free. Rectangular blocks can move one at a time. A motion in n small steps needs at most 2n whole steps for every axis.
-- limits: Parts only translate and fill their cells exactly. Parts that never move sit at whole places. Hooked parts need group steps. A continuous motion gets no bound on the number of steps, and loops and travel distance are not covered. For equal squares in the plane the rounding argument was published earlier (`sliding_squares` and `hard_squares` in known.md).
+- where: proofs/GridMotion.lean `glide_iff_rounded` `glide_iff_whole` `whole_steps` `glide_iff_single` `hook_needs_groups` `printed_iff_whole`; research/universal/two_keys.md
+- says: For parts made of unit cubes that only translate, a continuous motion joins two arrangements exactly when steps that slide a group of parts one full cell along one axis join the rounded arrangements. Shapes, sizes and the number of axes are free. Rectangular blocks can move one at a time. A motion in n small steps needs at most 2n whole steps for every axis. Printed parts, a little smaller than their cells, reach the same whole arrangements as long as one gap for every moving part and one more add up to less than a cell.
+- limits: Parts only translate, so tilting within the gaps is not covered. Parts that never move sit at whole places. Hooked parts need group steps. A continuous motion gets no bound on the number of steps, and loops and travel distance are not covered. The nearest earlier result is `hard_squares` in known.md. It covers equal squares in a rectangle and keeps the loops and the shape of the whole space, not only what can be reached. `sliding_squares` rounds the motion of equal squares in the plane. Other shapes and sizes, more axes, hooked groups, gaps and the converse for all of them are added here.
 - for: M T
 
 ### free_rules
