@@ -1633,4 +1633,292 @@ theorem total_closed {L M : List (ι → R)} (h : Walk A b L b) (k : Walk A b M 
 
 end Loops
 
+
+/-! ## The free positions of the loose part
+
+These definitions are the ones of `OneBody.lean`. The theorem `free_iff` there says that the
+explicit list of contacts leaves exactly the positions in `Space` free. -/
+
+section Plan
+
+variable {R : Type} [Num R]
+
+/-- A position of the loose body close to its setup position. The body is shifted by
+`(x, y, d) / N` and turned by the small vector `(w1, w2, w3) / N`. The number `N` is a
+common denominator. -/
+structure Pose (R : Type) where
+  x : R
+  y : R
+  d : R
+  w1 : R
+  w2 : R
+  w3 : R
+
+/-- Column `c` lies under a room. -/
+def isRoom (m c : Nat) : Bool := c % (m+2) != 0
+
+/-- The room above column `c`, counted from zero. -/
+def roomOf (m c : Nat) : Nat := (c-1) / (m+2)
+
+/-- The column that carries step `j` of room `p`. -/
+def col (m j p : Nat) : Nat := p * (m+2) + 1 + j
+
+/-- Page `j` opens the room above column `c`. -/
+def isOpen (m : Nat) (S : Nat → Nat → Bool) (j c : Nat) : Bool := isRoom m c && S j (roomOf m c)
+
+/-- Height of the top side of the hall at the line `x = c`. -/
+def top (m c : Nat) : R := -(nat ((c-1) % (m+2)) * (nat ((c-1) % (m+2)) - 1))
+
+/-- Height of the bottom side of the hall. -/
+def bottom (m : Nat) : R := -(nat m * (nat m + 1)) - 2
+
+/-- Height of the top side over column `c`, times `N`. It is straight between the values
+`T c` and `T (c+1)`. -/
+def height (T : Nat → R) (N : R) (c : Nat) (x : R) : R := T c * N + (T (c+1) - T c) * (x - nat c * N)
+
+/-- The point `(x, y) / N` lies in the closed union of the hall and the open rooms. The
+columns are `0, ..., K`. -/
+def Inside (K : Nat) (T : Nat → R) (bot : R) (op : Nat → Bool) (N x y : R) : Prop :=
+  bot * N ≤ y ∧ ∃ c, c ≤ K ∧ nat c * N ≤ x ∧ x ≤ (nat c + 1) * N ∧
+    (y ≤ height T N c x ∨ (op c = true ∧ y ≤ N))
+
+/-- The point `(x, y) / N` lies on a wall. The walls are the bottom, the top side of the
+hall, the tops of the rooms, the two ends of the hall, and the sides of the rooms. -/
+def Wall (K : Nat) (T : Nat → R) (bot : R) (room : Nat → Bool) (N x y : R) : Prop :=
+  (∃ c, c ≤ K ∧ nat c * N ≤ x ∧ x ≤ (nat c + 1) * N ∧
+    (y = bot * N ∨ y = height T N c x ∨ (room c = true ∧ y = N))) ∨
+  ((x = 0 ∨ x = (nat K + 1) * N) ∧ bot * N ≤ y ∧ y ≤ 0) ∨
+  (∃ c, c < K ∧ room c ≠ room (c+1) ∧ x = (nat c + 1) * N ∧ T (c+1) * N ≤ y ∧ y ≤ N)
+
+/-- The point is in the hall or in a room that page `j` opens. -/
+def InPage (n m : Nat) (S : Nat → Nat → Bool) (j : Nat) (N x y : R) : Prop :=
+  Inside (n * (m+2)) (top m) (bottom m) (isOpen m S j) N x y
+
+/-- The point is on a wall of the plan. -/
+def OnWall (n m : Nat) (N x y : R) : Prop := Wall (n * (m+2)) (top m) (bottom m) (isRoom m) N x y
+
+/-- The tilt of the body shows page `j`. The reading `(x + w2, y - w1)` is the height
+times the page point `(j, 1 - j^2)`. -/
+def OnPage (j : Nat) (P : Pose R) : Prop :=
+  P.x + P.w2 = nat j * P.d ∧ P.y - P.w1 = (1 - nat j * nat j) * P.d
+
+/-- The patch that one window takes out of step `j` of room `p`. With `c` the column of this
+step, the center of the patch is `x = c + 1/2`, `y = -j^2`, `d = 1/2`. -/
+def Hole (m j p : Nat) (N : R) (P : Pose R) : Prop :=
+  let E : R := 8 * ((nat m + 1) * (nat m + 1))
+  let q : R := 4 * (nat m + 1)
+  let c : Nat := col m j p
+  let a1 : R := E * (2 * P.x - (2 * nat c + 1) * N) + 2 * nat j * (N - 2 * P.d)
+  let a2 : R := 2 * E * (P.y + nat j * nat j * N) + N - 2 * P.d
+  nat c * N ≤ P.x ∧ P.x ≤ (nat c + 1) * N ∧ P.y = height (top m) N c P.x ∧
+  q * a1 < 2 * N ∧ -(2 * N) < q * a1 ∧ q * a2 < 2 * N ∧ -(2 * N) < q * a2 ∧
+  2 * E * q * P.d < (E * q + 2) * N
+
+/-- The positions that should stay free. At height `0` the point is on a wall. Above that
+the tilt shows one page `j`, and the point stays in the hall and the rooms which this page
+opens. At full height it may be anywhere there. Below that it is on a wall, and not in a
+hole that this page cuts into the wall. -/
+def Space (n m : Nat) (S : Nat → Nat → Bool) (N : R) (P : Pose R) : Prop :=
+  P.y + 2 * P.w3 = 0 ∧
+  ((P.d = 0 ∧ P.x + P.w2 = 0 ∧ P.y - P.w1 = 0 ∧ OnWall n m N P.x P.y) ∨
+   ∃ j, j ≤ m ∧ 0 < P.d ∧ P.d ≤ N ∧ OnPage j P ∧ InPage n m S j N P.x P.y ∧
+     (P.d = N ∨ (OnWall n m N P.x P.y ∧ ∀ p, p < n → S j p = true → ¬ Hole m j p N P)))
+
+theorem all_nil {α : Type} {p : α → Prop} : (∀ x ∈ ([] : List α), p x) ↔ True :=
+  ⟨fun _ => trivial, fun _ _ h => absurd h (List.not_mem_nil _)⟩
+
+theorem le_trans {a b c : R} (h : a ≤ b) (g : b ≤ c) : a ≤ c := Num.le_trans' _ _ _ h g
+
+theorem nat_succ (n : Nat) : (nat (n+1) : R) = nat n + 1 := by rw [one_eq]; rfl
+
+theorem nat_le {a b : Nat} (h : a ≤ b) : (nat a : R) ≤ nat b := by
+  obtain ⟨k, rfl⟩ := Nat.le.dest h
+  have e := nat_nonneg (R := R) k
+  rw [nat_add]
+  lin
+
+theorem nat_lt {a b : Nat} (h : a < b) : (nat a : R) + 1 ≤ nat b := by
+  have e := nat_le (R := R) (Nat.succ_le_of_lt h)
+  rw [nat_succ] at e
+  exact e
+
+theorem sq_nonneg (a : R) : 0 ≤ a * a := by
+  rcases Num.le_total' (0 : R) a with h | h
+  · exact mul_nonneg h h
+  · have g : 0 ≤ -a := by lin
+    lin [mul_nonneg g g]
+
+
+theorem nat_zero : (nat 0 : R) = 0 := rfl
+
+/-- The top side of the hall stays between the bottom and height zero. -/
+theorem top_bounds (m c : Nat) : (bottom m : R) + 1 ≤ top m c ∧ (top m c : R) ≤ 0 := by
+  have h : (c-1) % (m+2) ≤ m + 1 := Nat.le_of_lt_succ (Nat.mod_lt _ (Nat.succ_pos _))
+  unfold top bottom
+  generalize (c-1) % (m+2) = i at h
+  have h1 := nat_le (R := R) h
+  rw [nat_succ] at h1
+  have h0 := nat_nonneg (R := R) i
+  have m0 := nat_nonneg (R := R) m
+  constructor
+  · have p := mul_nonneg (sub_nonneg h1) (show (0 : R) ≤ nat m + nat i by lin only [h0, m0])
+    lin only [p]
+  · rcases Nat.eq_zero_or_pos i with z | z
+    · subst z
+      rw [nat_zero]
+      lin
+    · have g := nat_lt (R := R) z
+      rw [nat_zero] at g
+      have p := mul_nonneg h0 (show (0 : R) ≤ nat i - 1 by lin only [g])
+      lin only [p]
+
+theorem isRoom_zero (m : Nat) : isRoom m 0 = false := by simp [isRoom]
+theorem isRoom_last (n m : Nat) : isRoom m (n * (m+2)) = false := by simp [isRoom]
+theorem isOpen_zero (m : Nat) (S : Nat → Nat → Bool) (j : Nat) : isOpen m S j 0 = false := by
+  simp [isOpen, isRoom_zero]
+theorem isOpen_last (n m : Nat) (S : Nat → Nat → Bool) (j : Nat) :
+    isOpen m S j (n * (m+2)) = false := by
+  simp [isOpen, isRoom_last]
+
+theorem col_mod {m j p : Nat} (hj : j ≤ m) : (col m j p - 1) % (m+2) = j := by
+  have e : col m j p - 1 = j + p * (m+2) := by unfold col; omega
+  rw [e, Nat.add_mul_mod_self_right]
+  exact Nat.mod_eq_of_lt (by omega)
+
+theorem col_mod' {m j p : Nat} (hj : j ≤ m) : col m j p % (m+2) = j + 1 := by
+  have e : col m j p = (j + 1) + p * (m+2) := by unfold col; omega
+  rw [e, Nat.add_mul_mod_self_right]
+  exact Nat.mod_eq_of_lt (by omega)
+
+theorem col_lt {n m j p : Nat} (hj : j ≤ m) (hp : p < n) : col m j p < n * (m+2) := by
+  have e := Nat.mul_le_mul_right (m+2) (Nat.succ_le_of_lt hp)
+  rw [Nat.succ_mul] at e
+  unfold col
+  omega
+
+/-- Over step `j` the top side of the hall is the line with normal `(2j, 1)` through the
+middle point `(c + 1/2, -j^2)`. -/
+theorem step_height {m j p : Nat} (hj : j ≤ m) (N x : R) :
+    height (top m) N (col m j p) x =
+      -(nat j * nat j * N) - nat j * (2 * x - (2 * nat (col m j p) + 1) * N) := by
+  have e1 : (top m (col m j p) : R) = -(nat j * (nat j - 1)) := by
+    unfold top; rw [col_mod hj]
+  have e2 : (top m (col m j p + 1) : R) = -((nat j + 1) * nat j) := by
+    unfold top
+    rw [Nat.add_sub_cancel, col_mod' hj, nat_succ]
+    ring
+  unfold height
+  rw [e1, e2]
+  ring
+
+end Plan
+
+section Points
+
+variable {R : Type} [Fld R] {n m : Nat} {S : Nat → Nat → Bool}
+
+/-- The six coordinates of a position. -/
+inductive Co
+  | x | y | d | w1 | w2 | w3
+
+def pose (P : Co → R) : Pose R := ⟨P .x, P .y, P .d, P .w1, P .w2, P .w3⟩
+
+/-- The free positions. The common denominator is `1`, since `R` has fractions. -/
+def Free (n m : Nat) (S : Nat → Nat → Bool) (P : Co → R) : Prop := Space n m S 1 (pose P)
+
+/-- The position on page `j` with the point `(x, y)` at height `d`. -/
+def pt (j : Nat) (x y d : R) : Co → R
+  | .x => x
+  | .y => y
+  | .d => d
+  | .w1 => y - (1 - nat j * nat j) * d
+  | .w2 => nat j * d - x
+  | .w3 => -half y
+
+theorem pt_low (i j : Nat) (x y : R) : pt i x y 0 = pt j x y 0 := by
+  funext k; cases k <;> first | rfl | exact (by ring : _ = _) | skip
+  · show y - (1 - nat i * nat i) * 0 = y - (1 - nat j * nat j) * 0; ring
+  · show nat i * 0 - x = nat j * 0 - x; ring
+
+/-- The top side of the hall over column `c`. -/
+def ceil (m c : Nat) (x : R) : R := height (top m) 1 c x
+
+theorem ceil_eq (m c : Nat) (x : R) : ceil m c x = (top m (c+1) - top m c) * x + (top m c - (top m (c+1) - top m c) * nat c) := by
+  unfold ceil height; ring
+
+theorem ceil_left (m c : Nat) : ceil m c (nat c : R) = top m c := by unfold ceil height; ring
+theorem ceil_right (m c : Nat) : ceil m c (nat c + 1 : R) = top m (c+1) := by unfold ceil height; ring
+
+theorem ceil_bounds (m c : Nat) {x : R} (h1 : nat c ≤ x) (h2 : x ≤ nat c + 1) :
+    bottom m + 1 ≤ ceil m c x ∧ ceil m c x ≤ 0 := by
+  have a := top_bounds (R := R) m c
+  have b := top_bounds (R := R) m (c+1)
+  have s1 := sub_nonneg h1
+  have s2 := sub_nonneg h2
+  have e := ceil_eq m c x
+  constructor
+  · lin only [e, mul_nonneg (sub_nonneg a.1) s2, mul_nonneg (sub_nonneg b.1) s1]
+  · lin only [e, mul_nonneg (sub_nonneg a.2) s2, mul_nonneg (sub_nonneg b.2) s1]
+
+theorem tie_half (y : R) : y + 2 * -half y = 0 := by lin only [two_half y]
+
+theorem free_low {x y : R} (w : OnWall n m 1 x y) (j : Nat) : Free n m S (pt j x y 0) := by
+  refine ⟨tie_half y, .inl ⟨rfl, ?_, ?_, w⟩⟩
+  · show x + (nat j * 0 - x) = 0; ring
+  · show y - (y - (1 - nat j * nat j) * 0) = 0; ring
+
+theorem on_page (j : Nat) (x y d : R) : OnPage j (pose (pt j x y d)) := by
+  constructor
+  · show x + (nat j * d - x) = nat j * d; ring
+  · show y - (y - (1 - nat j * nat j) * d) = (1 - nat j * nat j) * d; ring
+
+theorem free_full {j : Nat} (hj : j ≤ m) {x y : R} (h : InPage n m S j 1 x y) : Free n m S (pt j x y 1) :=
+  ⟨tie_half y, .inr ⟨j, hj, zero_lt_one, le_refl _, on_page j x y 1, h, .inl rfl⟩⟩
+
+theorem free_sheet {j : Nat} (hj : j ≤ m) {x y d : R} (h : InPage n m S j 1 x y) (w : OnWall n m 1 x y) (d0 : 0 ≤ d)
+    (d1 : d ≤ 1) (nh : ∀ p, p < n → S j p = true → ¬ Hole m j p 1 (pose (pt j x y d))) : Free n m S (pt j x y d) := by
+  rcases lt_or_ge 0 d with a | a
+  · exact ⟨tie_half y, .inr ⟨j, hj, a, d1, on_page j x y d, h, .inr ⟨w, nh⟩⟩⟩
+  · have e : d = 0 := Num.le_antisymm' _ _ a d0
+    subst e; exact free_low w j
+
+/-- The coordinates of a free position. -/
+theorem free_pt {P : Co → R} (h : Free n m S P) :
+    (∃ x y, (∀ j, P = pt j x y 0) ∧ OnWall n m 1 x y) ∨
+    ∃ j x y d, j ≤ m ∧ 0 < d ∧ d ≤ 1 ∧ P = pt j x y d ∧ InPage n m S j 1 x y ∧
+      (d = 1 ∨ (OnWall n m 1 x y ∧ ∀ p, p < n → S j p = true → ¬ Hole m j p 1 (pose (pt j x y d)))) := by
+  obtain ⟨t, h⟩ := h
+  have t' : P .y + 2 * P .w3 = 0 := t
+  have e3 : P .w3 = -half (P .y) := by
+    have a := two_half (P .y)
+    have b : 2 * P .w3 = 2 * -half (P .y) := by lin only [a, t']
+    have i := Fld.mul_inv' (2 : R) (fun k => ne_of_lt (nat_pos 1) k.symm)
+    lin only [mulEQ b (Fld.inv 2), mulEQ i (P .w3), mulEQ i (half (P .y))]
+  rcases h with ⟨d0, a, b, w⟩ | ⟨j, hj, d0, d1, ⟨a, b⟩, h, r⟩
+  · refine .inl ⟨P .x, P .y, fun j => ?_, w⟩
+    have a' : P .x + P .w2 = 0 := a
+    have b' : P .y - P .w1 = 0 := b
+    funext k
+    cases k
+    · rfl
+    · rfl
+    · exact d0
+    · show P .w1 = P .y - (1 - nat j * nat j) * 0; lin only [b']
+    · show P .w2 = nat j * 0 - P .x; lin only [a']
+    · exact e3
+  · have a' : P .x + P .w2 = nat j * P .d := a
+    have b' : P .y - P .w1 = (1 - nat j * nat j) * P .d := b
+    have e : P = pt j (P .x) (P .y) (P .d) := by
+      funext k
+      cases k
+      · rfl
+      · rfl
+      · rfl
+      · show P .w1 = P .y - (1 - nat j * nat j) * P .d; lin only [b']
+      · show P .w2 = nat j * P .d - P .x; lin only [a']
+      · exact e3
+    exact .inr ⟨j, P .x, P .y, P .d, hj, d0, d1, e, h, r.imp id fun r => ⟨r.1, fun p hp hs => e ▸ r.2 p hp hs⟩⟩
+
+end Points
+
 end OneBodyLoops
