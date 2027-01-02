@@ -318,4 +318,381 @@ theorem comb_key {n V h c s k : Int} {good : Int → Prop} (h0 : 0 ≤ h) (h1 : 
     obtain ⟨ey, ez, ck⟩ := pin
     exact slot ⟨by omega, by omega, (e1 ck).1, h0, h1, (e1 ck).2⟩
 
+/-! ## Puzzles -/
+
+/-- One piece changes its place and the others stay. -/
+def OneMove {I : Type} (x y : I → Bool) : Prop :=
+  ∃ i, y i ≠ x i ∧ ∀ j, j ≠ i → y j = x j
+
+/-- A solution of the puzzle `R` with exactly `k` moves. Every position on the way is allowed. -/
+inductive Route {I : Type} (R : (I → Bool) → Prop) (x : I → Bool) : Nat → (I → Bool) → Prop
+  | stay : R x → Route R x 0 x
+  | move {k y z} : Route R x k y → OneMove y z → R z → Route R x (k + 1) z
+
+theorem Route.finish {I : Type} {R : (I → Bool) → Prop} {x y : I → Bool} {k : Nat}
+    (r : Route R x k y) : R y := by
+  cases r <;> assumption
+
+/-! ## The machine -/
+
+/-- The loose parts: `n` plates, the comb and the key. -/
+inductive Part (n : Nat) where
+  | plate (i : Fin n)
+  | comb
+  | key
+
+/-- All parts are inside the room and no two of them share a cell. -/
+def Legal {P : Type} (room : Cells) (shape : P → Cells) (a : P → Place) : Prop :=
+  (∀ p, Fits room (shape p) (a p)) ∧ ∀ p q, p ≠ q → Apart (shape p) (a p) (shape q) (a q)
+
+/-- One step. Any group of parts moves together by one cell along one axis and the others stay. -/
+def Slide {P : Type} (a b : P → Place) : Prop :=
+  ∃ dx dy dz : Int, dx.natAbs + dy.natAbs + dz.natAbs = 1 ∧
+    ∀ p, b p = a p ∨ b p = ⟨(a p).x + dx, (a p).y + dy, (a p).z + dz⟩
+
+/-- A play with exactly `k` visible steps. A step is visible when a plate changes its place. The
+comb and the key are hidden inside the box, and their steps are not counted. -/
+inductive Play {n : Nat} (room : Cells) (shape : Part n → Cells) (a : Part n → Place) :
+    Nat → (Part n → Place) → Prop
+  | stay : Legal room shape a → Play room shape a 0 a
+  | hidden {k b c} : Play room shape a k b → Slide b c → Legal room shape c →
+      (∀ i, c (.plate i) = b (.plate i)) → Play room shape a k c
+  | visible {k b c} : Play room shape a k b → Slide b c → Legal room shape c →
+      (∃ i, c (.plate i) ≠ b (.plate i)) → Play room shape a (k + 1) c
+
+theorem Play.trans {n : Nat} {room : Cells} {shape : Part n → Cells} {a b c : Part n → Place}
+    {k l : Nat} (p : Play room shape a k b) (q : Play room shape b l c) :
+    Play room shape a (k + l) c := by
+  induction q with
+  | stay _ => exact p
+  | hidden _ s ok same ih => exact .hidden ih s ok same
+  | visible _ s ok new ih => exact .visible ih s ok new
+
+/-- The shapes of the parts. -/
+def shape {n : Nat} (V : Int) (D : Int → Fin n → Bool → Prop) (good : Int → Prop) :
+    Part n → Cells
+  | .plate i => plate n V i.val fun v => D v i
+  | .comb => comb n V
+  | .key => key n V good
+
+/-- A state of the machine in numbers. -/
+structure State (n : Nat) where
+  /-- the places of the plates -/
+  x : Fin n → Bool
+  /-- how far the comb has gone along its groove -/
+  h : Int
+  /-- `1` when the comb is docked and `0` when it is free -/
+  c : Int
+  /-- the height of the key -/
+  s : Int
+  /-- how far the key is pushed in -/
+  k : Int
+
+/-- The places of all parts in a state. -/
+def arr {n : Nat} (t : State n) : Part n → Place
+  | .plate i => ⟨bit (t.x i), 0, 0⟩
+  | .comb => ⟨t.h, t.c, 0⟩
+  | .key => ⟨0, -t.k, t.s⟩
+
+/-- The states in which all parts fit together. -/
+structure Ok {n : Nat} (V : Int) (D : Int → Fin n → Bool → Prop) (good : Int → Prop)
+    (t : State n) : Prop where
+  h0 : 0 ≤ t.h
+  h1 : t.h ≤ 2 * V - 2
+  c01 : t.c = 0 ∨ t.c = 1
+  s0 : 0 ≤ t.s
+  s1 : t.s < V
+  k012 : t.k = 0 ∨ t.k = 1 ∨ t.k = 2
+  docked : t.c = 1 → t.h % 2 = 0 ∧ ∀ i, D (t.h / 2) i (t.x i)
+  pushed : t.k ≠ 0 → good t.s ∧ ∀ i, D t.s i (t.x i)
+  held : t.c + t.k ≠ 0 ∧ (t.c + t.k = 1 → t.h % 2 = 0 ∧ good (t.h / 2))
+
+theorem Apart.symm {C E : Cells} {p q : Place} (h : Apart C p E q) : Apart E q C p :=
+  fun x y z e c => h x y z c e
+
+/-- The arrangements in which everything fits are exactly the states above. -/
+theorem legal_iff {n : Nat} {V : Int} {D : Int → Fin n → Bool → Prop} {good : Int → Prop}
+    (hV : 1 ≤ V) (a : Part n → Place) :
+    Legal (room n V) (shape V D good) a ↔ ∃ t, Ok V D good t ∧ a = arr t := by
+  have hi : ∀ i : Fin n, (0 : Int) ≤ i.val ∧ (i.val : Int) < n := fun i => by
+    have := i.isLt
+    omega
+  constructor
+  · rintro ⟨fits, apart⟩
+    have fp := fun i : Fin n => (plate_fits hV (hi i).1 (hi i).2 _).1 (fits (.plate i))
+    have fc := (comb_fits (by omega) hV _).1 (fits .comb)
+    have fk := (key_fits hV _).1 (fits .key)
+    let t : State n := ⟨fun i => decide ((a (.plate i)).x = 1), (a .comb).x, (a .comb).y,
+      (a .key).z, -(a .key).y⟩
+    have same : a = arr t := by
+      funext p
+      cases p with
+      | plate i =>
+        have := fp i
+        show a (.plate i) = ⟨bit (decide ((a (.plate i)).x = 1)), 0, 0⟩
+        rcases h : a (.plate i) with ⟨u, v, w⟩
+        rw [h] at this
+        simp only at this ⊢
+        obtain ⟨e, rfl, rfl⟩ := this
+        rcases e with rfl | rfl <;> rfl
+      | comb =>
+        show a .comb = ⟨(a .comb).x, (a .comb).y, 0⟩
+        rw [← fc.1]
+      | key =>
+        show a .key = ⟨0, - -(a .key).y, (a .key).z⟩
+        rw [Int.neg_neg, ← fk.1]
+    have c01 : t.c = 0 ∨ t.c = 1 := by
+      show (a .comb).y = 0 ∨ (a .comb).y = 1
+      omega
+    have even : t.c = 1 → t.h = 2 * (t.h / 2) := by
+      show (a .comb).y = 1 → (a .comb).x = 2 * ((a .comb).x / 2)
+      omega
+    have k012 : t.k = 0 ∨ t.k = 1 ∨ t.k = 2 := by
+      show -(a .key).y = 0 ∨ -(a .key).y = 1 ∨ -(a .key).y = 2
+      omega
+    have s0 : 0 ≤ t.s := fk.2.1
+    have s1 : t.s < V := by
+      show (a .key).z < V
+      omega
+    have h0 : 0 ≤ t.h := fc.2.1
+    have h1 : t.h ≤ 2 * V - 2 := fc.2.2.1
+    refine ⟨t, ⟨h0, h1, c01, s0, s1, k012, fun e => ⟨by have := even e; omega, fun i => ?_⟩,
+      fun e => ⟨?_, fun i => ?_⟩, ?_⟩, same⟩
+    · have := apart (.plate i) .comb (by simp)
+      rw [same] at this
+      exact (plate_comb (hi i).1 (hi i).2 (by omega) (by omega)
+        (c01.imp id fun e => ⟨e, even e⟩) _).1 this e
+    · rcases fk.2.2.2 with h | h
+      · exact absurd (show -(a .key).y = 0 by omega) e
+      · exact h.2
+    · have := apart (.plate i) .key (by simp)
+      rw [same] at this
+      exact (plate_key (hi i).1 (hi i).2 s0 s1 k012 _).1 this e
+    · have := apart .comb .key (by simp)
+      rw [same] at this
+      exact (comb_key h0 h1 c01 s0 s1 k012).1 this
+  · rintro ⟨t, ok, rfl⟩
+    have pc : ∀ i, Apart (shape V D good (.plate i)) (arr t (.plate i))
+        (shape V D good .comb) (arr t .comb) := fun i =>
+      (plate_comb (w := t.h / 2) (hi i).1 (hi i).2 (by have := ok.h0; omega)
+        (by have := ok.h1; omega)
+        (ok.c01.imp id fun e => ⟨e, by have := (ok.docked e).1; omega⟩) _).2
+        fun e => (ok.docked e).2 i
+    have pk : ∀ i, Apart (shape V D good (.plate i)) (arr t (.plate i))
+        (shape V D good .key) (arr t .key) := fun i =>
+      (plate_key (hi i).1 (hi i).2 ok.s0 ok.s1 ok.k012 _).2 fun e => (ok.pushed e).2 i
+    have ck : Apart (shape V D good .comb) (arr t .comb) (shape V D good .key) (arr t .key) :=
+      (comb_key ok.h0 ok.h1 ok.c01 ok.s0 ok.s1 ok.k012).2 ok.held
+    constructor
+    · intro p
+      cases p with
+      | plate i => exact (plate_fits hV (hi i).1 (hi i).2 _).2 ⟨bit_cases _, rfl, rfl⟩
+      | comb =>
+        refine (comb_fits (by omega) hV _).2 ⟨rfl, ok.h0, ok.h1, ?_⟩
+        exact ok.c01.imp id fun e => ⟨e, (ok.docked e).1⟩
+      | key =>
+        refine (key_fits hV _).2 ⟨rfl, ok.s0, by have := ok.s1; show t.s ≤ V - 1; omega, ?_⟩
+        show -t.k = 0 ∨ (-t.k = -1 ∨ -t.k = -2) ∧ good t.s
+        by_cases e : t.k = 0
+        · exact Or.inl (by omega)
+        · exact Or.inr ⟨by have := ok.k012; omega, (ok.pushed e).1⟩
+    · intro p q ne
+      cases p <;> cases q
+      · rename_i i j
+        refine plates_apart (fun e => ne ?_) _ _
+        rw [Fin.ext (Int.ofNat.inj e)]
+      · exact pc _
+      · exact pk _
+      · exact (pc _).symm
+      · exact absurd rfl ne
+      · exact ck
+      · exact (pk _).symm
+      · exact ck.symm
+      · exact absurd rfl ne
+
+/-! ## The docks -/
+
+/-- Every dock shows one position, or two positions that are one move apart. Every such pair has
+a dock. -/
+structure Docks {n : Nat} (V : Int) (D : Int → Fin n → Bool → Prop) : Prop where
+  pos : 1 ≤ V
+  two : ∀ v, 0 ≤ v → v < V → ∃ x y, (y = x ∨ OneMove x y) ∧
+    ∀ z, (∀ i, D v i (z i)) ↔ z = x ∨ z = y
+  all : ∀ x y, (y = x ∨ OneMove x y) → ∃ v, 0 ≤ v ∧ v < V ∧
+    ∀ z, (∀ i, D v i (z i)) ↔ z = x ∨ z = y
+
+/-- A dock is good when it shows only allowed positions. -/
+def Good {n : Nat} (D : Int → Fin n → Bool → Prop) (R : (Fin n → Bool) → Prop) (v : Int) : Prop :=
+  ∀ z, (∀ i, D v i (z i)) → R z
+
+theorem OneMove.symm {I : Type} {x y : I → Bool} (m : OneMove x y) : OneMove y x := by
+  obtain ⟨i, d, s⟩ := m
+  exact ⟨i, Ne.symm d, fun j h => (s j h).symm⟩
+
+/-- Two different positions in one dock are one move apart. -/
+theorem Docks.near {n : Nat} {V : Int} {D : Int → Fin n → Bool → Prop} (d : Docks V D) {v : Int}
+    (v0 : 0 ≤ v) (v1 : v < V) {x y : Fin n → Bool} (hx : ∀ i, D v i (x i))
+    (hy : ∀ i, D v i (y i)) (ne : ∃ i, y i ≠ x i) : OneMove x y := by
+  obtain ⟨p, q, pq, both⟩ := d.two v v0 v1
+  have differ : y ≠ x := fun e => by
+    obtain ⟨i, h⟩ := ne
+    exact h (congrFun e i)
+  rcases (both x).1 hx with rfl | rfl <;> rcases (both y).1 hy with rfl | rfl
+  · exact absurd rfl differ
+  · exact pq.resolve_left differ
+  · exact (pq.resolve_left (Ne.symm differ)).symm
+  · exact absurd rfl differ
+
+/-! ## Hidden moves -/
+
+section Machine
+
+variable {n : Nat} {V : Int} {D : Int → Fin n → Bool → Prop} {good : Int → Prop}
+
+/-- One hidden step. The comb or the key moves by one. -/
+def Near (t u : State n) : Prop :=
+  u.x = t.x ∧ (u.h - t.h).natAbs + (u.c - t.c).natAbs + (u.s - t.s).natAbs +
+    (u.k - t.k).natAbs = 1
+
+theorem Near.symm {t u : State n} (h : Near t u) : Near u t :=
+  ⟨h.1.symm, by have := h.2; omega⟩
+
+/-- Hidden steps one after the other. -/
+inductive Hid (V : Int) (D : Int → Fin n → Bool → Prop) (good : Int → Prop) (t : State n) :
+    State n → Prop
+  | refl : Ok V D good t → Hid V D good t t
+  | step {u w} : Hid V D good t u → Near u w → Ok V D good w → Hid V D good t w
+
+theorem Hid.finish {t u : State n} (h : Hid V D good t u) : Ok V D good u := by
+  cases h <;> assumption
+
+theorem Hid.trans {t u w : State n} (h : Hid V D good t u) (g : Hid V D good u w) :
+    Hid V D good t w := by
+  induction g with
+  | refl _ => exact h
+  | step _ m ok ih => exact .step ih m ok
+
+theorem Hid.symm {t u : State n} (h : Hid V D good t u) : Hid V D good u t := by
+  induction h with
+  | refl ok => exact .refl ok
+  | step h m ok ih => exact (Hid.step (.refl ok) m.symm h.finish).trans ih
+
+/-- A part can slide through a whole range of places that all fit. -/
+theorem Hid.run (f : Int → State n) (near : ∀ m, Near (f m) (f (m + 1))) {lo hi : Int}
+    (ok : ∀ m, lo ≤ m → m ≤ hi → Ok V D good (f m)) {a b : Int} (a0 : lo ≤ a) (a1 : a ≤ hi)
+    (b0 : lo ≤ b) (b1 : b ≤ hi) : Hid V D good (f a) (f b) := by
+  have up : ∀ (d : Nat) (a : Int), lo ≤ a → a + d ≤ hi → Hid V D good (f a) (f (a + d)) := by
+    intro d
+    induction d with
+    | zero =>
+      intro a h g
+      rw [show a + ((0 : Nat) : Int) = a by omega] at g ⊢
+      exact .refl (ok a h g)
+    | succ d ih =>
+      intro a h g
+      have := ih a h (by omega)
+      rw [show a + ((d + 1 : Nat) : Int) = a + d + 1 by omega] at g ⊢
+      exact .step this (near _) (ok _ (by omega) g)
+  by_cases h : a ≤ b
+  · have e := Int.toNat_of_nonneg (show 0 ≤ b - a by omega)
+    have := up (b - a).toNat a a0 (by omega)
+    rwa [show a + ((b - a).toNat : Int) = b by omega] at this
+  · have e := Int.toNat_of_nonneg (show 0 ≤ a - b by omega)
+    have := up (a - b).toNat b b0 (by omega)
+    rw [show b + ((a - b).toNat : Int) = a by omega] at this
+    exact this.symm
+
+/-- The comb docked at dock `e` and the key pushed in at height `e`. -/
+def rest (e : Int) (x : Fin n → Bool) : State n := ⟨x, 2 * e, 1, e, 2⟩
+
+/-- Hidden moves bring every setting to rest at any good dock that shows the position. -/
+theorem to_rest {t : State n} (ok : Ok V D good t) {e : Int} (e0 : 0 ≤ e) (e1 : e < V)
+    (ge : good e) (de : ∀ i, D e i (t.x i)) : Hid V D good t (rest e t.x) := by
+  obtain ⟨x, h, c, s, k⟩ := t
+  have he : 2 * e % 2 = 0 ∧ 2 * e / 2 = e := by omega
+  have h0 := ok.h0
+  have h1 := ok.h1
+  have s0 := ok.s0
+  have s1 := ok.s1
+  simp only at de h0 h1 s0 s1
+  -- with the key fully in at a dock that shows `x`, the comb can go to dock `e`
+  have carry : ∀ r, 0 ≤ r → r < V → good r → (∀ i, D r i (x i)) → ∀ c, (c = 0 ∨ c = 1) →
+      (c = 1 → h % 2 = 0 ∧ ∀ i, D (h / 2) i (x i)) →
+      Hid V D good ⟨x, h, c, r, 2⟩ ⟨x, 2 * e, 1, r, 2⟩ := by
+    intro r r0 r1 gr dr c hc dock
+    have free : ∀ m, 0 ≤ m → m ≤ 2 * V - 2 → Ok V D good ⟨x, m, 0, r, 2⟩ := fun m m0 m1 =>
+      ⟨m0, m1, Or.inl rfl, r0, r1, Or.inr (Or.inr rfl), fun e => absurd e (by simp),
+        fun _ => ⟨gr, dr⟩, by simp, fun e => absurd e (by simp)⟩
+    have first : Hid V D good ⟨x, h, c, r, 2⟩ ⟨x, h, 0, r, 2⟩ := by
+      rcases hc with rfl | rfl
+      · exact .refl (free h h0 h1)
+      · exact .step (.refl ⟨h0, h1, Or.inr rfl, r0, r1, Or.inr (Or.inr rfl), dock,
+          fun _ => ⟨gr, dr⟩, by simp, fun e => absurd e (by simp)⟩)
+          ⟨rfl, by simp only; omega⟩ (free h h0 h1)
+    have second : Hid V D good ⟨x, h, 0, r, 2⟩ ⟨x, 2 * e, 0, r, 2⟩ :=
+      Hid.run (fun m => ⟨x, m, 0, r, 2⟩) (fun m => ⟨rfl, by simp only; omega⟩) free h0 h1
+        (by omega) (by omega)
+    exact (first.trans second).step ⟨rfl, by simp only; omega⟩
+      ⟨by simp only; omega, by simp only; omega, Or.inr rfl, r0, r1, Or.inr (Or.inr rfl),
+        fun _ => ⟨he.1, by simpa only [he.2] using de⟩, fun _ => ⟨gr, dr⟩, by simp,
+        fun e => absurd e (by simp)⟩
+  -- with the comb docked at a good dock that shows `x`, the key can go to height `e`
+  have lift : ∀ w, 0 ≤ w → w ≤ 2 * V - 2 → w % 2 = 0 → good (w / 2) →
+      (∀ i, D (w / 2) i (x i)) → ∀ r, 0 ≤ r → r < V →
+      Hid V D good ⟨x, w, 1, r, 0⟩ ⟨x, w, 1, e, 2⟩ := by
+    intro w w0 w1 we gw dw r r0 r1
+    have out : ∀ m, 0 ≤ m → m ≤ V - 1 → Ok V D good ⟨x, w, 1, m, 0⟩ := fun m m0 m1 =>
+      ⟨w0, w1, Or.inr rfl, m0, by simp only; omega, Or.inl rfl, fun _ => ⟨we, dw⟩,
+        fun e => absurd rfl e, by simp, fun _ => ⟨we, gw⟩⟩
+    have first : Hid V D good ⟨x, w, 1, r, 0⟩ ⟨x, w, 1, e, 0⟩ :=
+      Hid.run (fun m => ⟨x, w, 1, m, 0⟩) (fun m => ⟨rfl, by simp only; omega⟩) out r0
+        (by omega) e0 (by omega)
+    refine (first.step (w := ⟨x, w, 1, e, 1⟩) ⟨rfl, by simp only; omega⟩ ?_).step
+      ⟨rfl, by simp only; omega⟩ ?_
+    · exact ⟨w0, w1, Or.inr rfl, e0, e1, Or.inr (Or.inl rfl), fun _ => ⟨we, dw⟩,
+        fun _ => ⟨ge, de⟩, by simp, fun e => absurd e (by simp)⟩
+    · exact ⟨w0, w1, Or.inr rfl, e0, e1, Or.inr (Or.inr rfl), fun _ => ⟨we, dw⟩,
+        fun _ => ⟨ge, de⟩, by simp, fun e => absurd e (by simp)⟩
+  by_cases hk : k = 0
+  · -- the key is out, so the comb is docked at a good dock
+    subst hk
+    have hc : c = 1 := by
+      have := ok.held.1
+      have := ok.c01
+      simp only at *
+      omega
+    subst hc
+    have dock := ok.docked rfl
+    have gw := (ok.held.2 rfl).2
+    exact (lift h h0 h1 dock.1 gw dock.2 s s0 s1).trans
+      (carry e e0 e1 ge de 1 (Or.inr rfl) fun _ => dock)
+  · -- the key is in, so its dock is good
+    have push := ok.pushed hk
+    have full : Hid V D good ⟨x, h, c, s, k⟩ ⟨x, h, c, s, 2⟩ := by
+      rcases ok.k012 with e | e | e
+      · exact absurd e hk
+      · simp only at e
+        subst e
+        exact .step (.refl ok) ⟨rfl, by simp only; omega⟩
+          ⟨h0, h1, ok.c01, s0, s1, Or.inr (Or.inr rfl), ok.docked, fun _ => push,
+            by have := ok.c01; simp only at *; omega,
+            fun e => by have := ok.c01; simp only at *; omega⟩
+      · simp only at e
+        subst e
+        exact .refl ok
+    have moved := full.trans (carry s s0 s1 push.1 push.2 c ok.c01 ok.docked)
+    have back : Hid V D good ⟨x, 2 * e, 1, s, 2⟩ ⟨x, 2 * e, 1, s, 0⟩ := by
+      refine (Hid.step (u := ⟨x, 2 * e, 1, s, 2⟩) (w := ⟨x, 2 * e, 1, s, 1⟩)
+        (.refl moved.finish) ⟨rfl, by simp only; omega⟩ ?_).step ⟨rfl, by simp only; omega⟩ ?_
+      · exact ⟨by simp only; omega, by simp only; omega, Or.inr rfl, s0, s1,
+          Or.inr (Or.inl rfl), fun _ => ⟨he.1, by simpa only [he.2] using de⟩, fun _ => push,
+          by simp, fun e => absurd e (by simp)⟩
+      · exact ⟨by simp only; omega, by simp only; omega, Or.inr rfl, s0, s1, Or.inl rfl,
+          fun _ => ⟨he.1, by simpa only [he.2] using de⟩, fun e => absurd rfl e, by simp,
+          fun _ => ⟨he.1, by simpa only [he.2] using ge⟩⟩
+    exact (moved.trans back).trans (lift (2 * e) (by omega) (by omega) he.1
+      (by simpa only [he.2] using ge) (by simpa only [he.2] using de) s s0 s1)
+
+end Machine
+
 end UniversalBox
