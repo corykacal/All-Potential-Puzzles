@@ -10,7 +10,9 @@
   // Heights in the closed box. Above lean the edge of the coin and the shoulders of the door
   // slope in at 45 degrees, so the coin passes and the square edges of a bar do not.
   const Z={floor:2.4,post:5.4,body:5.8,lean:8.6,piece:11.4,lid:11.9,lip:14.1,rim:16.4,hook:9,cup:9.4};
-  const post=4,wall=3.6,groove=1.7,seat=1;
+  // Posts are so wide that a bar of two cells always has two of them on each side of its keel.
+  // lead is how long and how deep the ends of a keel are tapered: flat, so that they do not wedge.
+  const post=8,rib=4,lead=[2.8,1.2],wall=3.6,groove=1.7,seat=1;
   // The foot: half the level part front to back, radius of the rocking edge, angle of the
   // stop, width of the arms, and how far the edge of the box is beveled.
   const rock={flat:21,radius:60,angle:30,arm:10,bevel:.5};
@@ -60,7 +62,7 @@
 
   // The lid carries a window over every cell. No piece fits through a window.
   function lid(d) {
-    const {P,X,Y,w,h,out}=d,e=groove-.2,g=(P-post)/2;
+    const {P,X,Y,w,h,out}=d,e=groove-.2,g=(P-rib)/2;
     return S.layers([{region:S.difference(S.rect(-X-e,-Y-e,out-.1,Y+e),...range(w*h).map(i=>{ const [x,y]=d.at(i%w,Math.floor(i/w)); return round(x-g,y-g,x+g,y+g,2,12); })),z0:0,z1:2}]);
   }
 
@@ -69,7 +71,7 @@
   function cup(d) {
     const {P,Y,door,out,cup}=d,x=out+.3,low=P/2-post/2+.15,high=P/2+.15,deep=5;
     const pan=r=>S.union(S.intersection(S.disc(cup,door,r,72),S.rect(x,-400,400,400)),S.rect(x,door-r,cup,door+r));
-    const keel=pan(low),base=pan(low+.1),whole=pan(high+1.6),slot=hooks(d,.25),away=S.distance(base);
+    const keel=pan(low),base=pan(high-2.4),whole=pan(high+1.6),slot=hooks(d,.25),away=S.distance(base);
     const side=y=>S.rect(x,door+y,x+deep,Y+wall-1);
     return S.stack([{region:S.difference(whole,keel),z0:(px,py)=>S.within(base,px,py)?0:away(px,py),z1:Z.post},
       {region:S.difference(keel,star(cup,door,9.5)),z0:0,z1:Z.floor},{region:S.difference(whole,pan(high)),z0:Z.post,z1:Z.cup},
@@ -91,11 +93,11 @@
   }
 
   // Bars and coin print upside down, so the face that shows is the smooth one. The keel fills
-  // the lane from end to end. Its corners are cut, so it finds its way past the posts, and it
-  // rides on two low runners.
+  // the lane from end to end. Its ends taper, so it finds its way past the posts, and it rides
+  // on two low runners.
   function bar(d,n) {
     const L=n*d.P-.4,high=Z.piece-Z.body,e=L/2-.2,body=box(L,2*d.b,3),line=S.stroke([[-L/2+9,0],[L/2-9,0]],3,24);
-    const keel=[[[-e,1.2-d.k],[1.5-e,-d.k],[e-1.5,-d.k],[e,1.2-d.k],[e,d.k-1.2],[e-1.5,d.k],[1.5-e,d.k],[-e,d.k-1.2]]];
+    const [s,t]=[e-lead[0],d.k-lead[1]],keel=[[[-e,-t],[-s,-d.k],[s,-d.k],[e,-t],[e,t],[s,d.k],[-s,d.k],[-e,t]]];
     const runners=S.union(...[-9,9].map(y=>S.rect(3-e,y-1.5,e-3,y+1.5)));
     return S.stack([{region:S.difference(body,line),z0:0,z1:.6,c0:.6,rim:body},{region:body,z0:.6,z1:high},
       {region:keel,z0:high,z1:Z.piece-Z.floor-.4},{region:runners,z0:Z.piece-Z.floor-.4,z1:Z.piece-Z.floor,c1:.4}]);
@@ -124,6 +126,6 @@
     add("Lid",lid(d),"#d5e4ea",0,0,Z.lid);
     return list;
   }
-  globalThis.LandslideMesh={sizes,parts,Z,rock};
+  globalThis.LandslideMesh={sizes,parts,Z,rock,post};
   if (typeof module==="object" && module.exports) module.exports=globalThis.LandslideMesh;
 })();
