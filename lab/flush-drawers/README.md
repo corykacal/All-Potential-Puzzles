@@ -7,6 +7,8 @@ Two puzzles from one idea. Upper bars slide left and right, lower bars slide fro
 
 **Status:** Flush is finished as a study. Its parts pass `node lab/engine/check.js lab/flush-drawers/flush` at three clearances, and `kits-flush.json` holds four kits. Levels 3 and 4 need fewer pushes than planned (14 to 23 instead of 28 and 40). [Blind judges](../../research/puzzles/puzzle_ranking.md) found level bar ends a weak goal, so it goes no further without a better one. Drawers is being redesigned as a small chest. Nothing has been printed yet.
 
+**Name:** Drawers is too common a name to own. *A Little to the Left: Drawers* is a puzzle app of 2025, and there are *Hyper Drawers* and others by Oskar van Deventer. A quick search found no puzzle called Ruby Chest or Crossbar Chest, which is no trademark check.
+
 ## Files
 
 | File | What it does |
@@ -15,9 +17,10 @@ Two puzzles from one idea. Upper bars slide left and right, lower bars slide fro
 | `window.js` | One window as a rounded maze |
 | `flush-parts.js`, `drawers-parts.js` | Printable solids, each with a test beside it |
 | `kit-flush.js`, `kit-drawers.js` | One print with four graded levels from a seed. `kits-*.json` hold the finished ones |
-| `dump.js`, `check_parts.py` | Writes one level out as plain solids, then checks them without using the generator |
-| `look.js` | Quick pictures of any level |
+| `dump.js` | Writes one level out as plain solids |
+| `check_drawers.py` | Solves the stored Drawers kits again with a second solver |
 | `theory/` | What these sliders can and cannot do |
+| `version-1/` | Three puzzles of the first version, which `test_rules.js` solves again, and the strength estimate for their parts (`dump.js`, then `stress.py`). It has not been adapted to the present parts |
 | `sample-flush.json`, `sample-drawers.json` | Real but dull kits for testing parts |
 
 ## Parts
@@ -60,3 +63,35 @@ A **kit** is one print. A **level** says how to put it together and where to sta
 - Fill any opening that no level can reach. Both samples have some, and they only add noise.
 - In Flush, each pocket opens on one side: left or right on the first bar, front or back on the second.
 - Aim for a tempting wrong push on at least 70% of steps and no dull run over four. `quality` measures both. Version 1 scored 51% and 13 on Flush, 26% and 10 on the first Drawers.
+
+## Learned from version 1
+
+All of this comes from a computer. The player was simulated and never compared with people, and the forces are estimates for solid PLA.
+
+**Starting and closing**
+
+- Scrambling does not work. After 30, 100 or 300 random pushes a Flush puzzle that can be 45 pushes from home was a median of only 3, 4 or 6 pushes away. Use set starts, and only ones that can be reached.
+- Closing the drawers again takes as many pushes as opening them, 24 and 30 in the two puzzles tried. For the simulated player it ranged from easy to a second puzzle, so check that closing costs at most 1.5 times the effort of opening.
+- Simulated effort is too noisy to steer a search. Use it to pick among finished designs.
+
+**Useful depths**, in pushes, with four to six times as many positions:
+
+| Bars | Stops | Depth |
+| --- | --- | --- |
+| 2 by 2 | 4 | 10 to 25 |
+| 2 by 2 | 5 | 15 to 42 |
+| 3 by 2 | 4 | 15 to 45 |
+| 3 by 3 | 4 | 15 to 30 |
+
+**Parts**
+
+- Pegs 5.4 mm thick with a wider root should snap at about 52 to 82 N pushed at the tip. They were 4.6 mm before.
+- The opening one stop early must be clearly narrower than the gem. It once was 10.7 mm for a gem of 10.3 mm.
+- Warping is the biggest risk. A bow of more than 0.4 mm jams a bar 12 mm thick. Only a print shows this, the grip of the pegs and the feel.
+- Gem and loose pegs are small enough to choke on.
+
+**First look without instructions**
+
+- The blocking can be seen, and that was the best part.
+- The goal was unclear in both puzzles, 5 out of 10 each. The win has to be obvious from the closed position.
+- Wall shapes read as loose blobs, and corner squares looked like buttons.

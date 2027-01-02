@@ -1,5 +1,5 @@
-"""Mechanical stress test. python3 stress.py dump.out [...]   Complements check.py.
-Geometry comes from the part meshes (slices / solids). Force figures are beam estimates, not test data."""
+"""Strength and fit estimates for version 1 parts. py -3 -B lab/flush-drawers/version-1/stress.py out.json   (out.json from dump.js beside it)
+Needs numpy, scipy, trimesh, shapely and manifold3d. Geometry comes from the part meshes. Force figures are beam and plate estimates, not test data."""
 import json,sys,itertools,math
 import numpy as np,trimesh,shapely,shapely.affinity as A,manifold3d as m3
 from shapely.geometry import Polygon,box

@@ -1,2 +1,0 @@
-const fs=require('fs'),M=require('./crossed-mesh.js'),G=globalThis.PuzzleGeometry;
-for(const f of['f1','d1'])for(const t of M.parts(JSON.parse(fs.readFileSync(f+'.json')),JSON.parse(fs.readFileSync(f+'.json')).print).parts){try{G.check(t);console.log(f,t.name,'ok')}catch(e){let n=0;for(const[a,b,c]of t.f){try{G.normal(t.v[a],t.v[b],t.v[c])}catch{if(n++<2)console.log(t.v[a],t.v[b],t.v[c])}}console.log(f,t.name,e.message,n)}}

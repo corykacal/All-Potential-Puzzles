@@ -68,8 +68,7 @@ test("walls must reach the edge through shared sides", () => {
 });
 
 test("the version 1 puzzles keep their depths and sizes", () => {
-  const fs = require("fs"), path = require("path"), home = path.join(__dirname, "../../handoff/flush-drawers/mech");
-  if (!fs.existsSync(home)) return;
+  const fs = require("fs"), path = require("path"), home = path.join(__dirname, "version-1");
   for (const [name, depth, states] of [["f1", 45, 228], ["d1", 24, 75], ["d2", 30, 216]]) {
     const d = JSON.parse(fs.readFileSync(path.join(home, name + ".json"), "utf8"));
     d.gem ??= d.ny - 1;
