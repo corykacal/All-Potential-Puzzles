@@ -235,6 +235,24 @@ Search the web before proving something, then record here what was found. `says`
 - for: M limit
 - where: proofs/OneKey.lean
 
+### push_one
+- cite: DeStefano, Liang, Push-1 is PSPACE-complete, and the automated verification of motion planning gadgets, https://arxiv.org/abs/2508.17602
+- says: Walking on a grid and pushing single loose blocks, with no fixed walls, is PSPACE-complete. The proof gives the walker a state and ends in a self-closing door. A program checks each gadget and can build gadgets from small layouts.
+- read: abstract
+- gives: Hard routes from one kind of loose block. It needs a walker that pushes and never pulls.
+- use: Check our own gadgets the same way: compare every reachable state of a small layout with the intended state machine.
+- for: M cost
+- where: research/background/reconfiguration.md
+
+### not_all_equal_flips
+- cite: Cardinal, Demaine, Eppstein, Hearn, Winslow, Reconfiguration of satisfying assignments and subset sums, https://arxiv.org/abs/1805.04055
+- says: Changing one yes-or-no value at a time is PSPACE-complete even for planar rules that only say "these three are not all equal", with no negated value (Theorem 2.2). Finding one solution of such a planar system is easy.
+- read: theorems
+- gives: One simple symmetric rule is enough for hard routes on a flat layout.
+- use: Try one not-all-equal piece as the only clue part of a flat kit.
+- for: A M cost
+- where: research/background/complexity.md
+
 ## Solution graphs and counts of moves
 
 ### clique_reconfiguration
@@ -411,6 +429,60 @@ Search the web before proving something, then record here what was found. `says`
 - use: Draw the wanted response of a one-knob puzzle, test for a cycle, then read off the detent heights.
 - for: O D
 - where: research/travel/lever_prior.md
+
+### shortest_flips
+- cite: Mouawad, Nishimura, Pathak, Raman, Shortest reconfiguration paths in the solution space of Boolean formulas, https://arxiv.org/abs/1404.3801
+- says: Finding the shortest flip sequence between two solutions is easy, NP-complete or PSPACE-complete, and the kinds of rule allowed decide which (Theorem 1). Two-value rules, taken on each connected part, are in the easy class. In some easy families a shortest solution must flip a value that is the same at start and goal.
+- read: theorems
+- gives: A test on the local rules that says whether a player can be given the shortest solution by a fast solver.
+- use: Choose rules from the easy class when a kit must print exact shortest lengths for large sizes.
+- for: cost limit
+- where: research/background/reconfiguration.md
+
+### narrow_reconfiguration
+- cite: Wrochna, Reconfiguration in bounded bandwidth and treedepth, https://arxiv.org/abs/1405.0847
+- says: Several one-change-at-a-time problems stay PSPACE-complete on long narrow graphs of bounded bandwidth. For a fixed digraph of allowed values they become easy when treedepth is bounded, and for one such digraph bounded treedepth is the exact border (Theorem 13, if P differs from PSPACE).
+- read: theorems
+- gives: A narrow strip does not make a puzzle easy. Shallow nesting does.
+- use: Use a strip layout for hard puzzles of fixed width.
+- for: A cost limit
+- where: research/background/complexity.md
+
+### blanks_needed
+- cite: Brunck, Kwan, Books, hallways and social butterflies: a note on sliding block puzzles, https://arxiv.org/abs/2303.09459, extending Wilson, Graph puzzles, homotopy and the alternating group, J. Combin. Theory B 16 (1974) 86-96
+- says: For labelled tokens sliding on any connected graph, the number of blanks that lets every order be reached is one more than the longest hallway, a bare path between cut vertices that lies on no cycle. A cycle needs n-1 blanks. Without cut vertices, a bipartite graph or one exceptional graph on seven vertices needs two. The number of separate parts is given by a formula and two orders can be compared by a fast algorithm.
+- read: abstract and main theorem; Wilson secondary
+- gives: Exactly how much free space a token puzzle needs, with no search.
+- use: Set the number of empty cells of a sliding kit from its map, or use one fewer to make some orders impossible on purpose.
+- for: M example bound
+- where: research/background/reconfiguration.md
+
+### swap_if_friends
+- cite: Defant, Kravitz, Friends and strangers walking on graphs, https://arxiv.org/abs/2009.05040
+- says: Two neighbours on a board X may swap only if a second graph Y calls them friends. On a path the reachable classes correspond one for one to the acyclic orientations of the graph of pairs that may not swap, so every order is reachable only if all pairs may (Theorem 3.1, Corollary 3.2). Theorem 4.1 does the same for a cycle.
+- read: theorems
+- gives: A complete picture of sorting puzzles in which some neighbours refuse to pass.
+- use: Draw the refusing pairs on the pieces. The fixed left-to-right order of each refusing pair is the invariant a player discovers.
+- for: M word
+- where: research/background/algebra.md
+
+### token_swapping
+- cite: Miltzow, Narins, Okamoto, Rote, Thomas, Uno, Approximation and hardness for token swapping, https://arxiv.org/abs/1602.05150
+- says: Sorting tokens on a graph by the fewest swaps of neighbours is NP-complete, even with bounded degree. A simple method is within four times the best on any graph and twice on a tree (Theorems 1 to 3).
+- read: theorems
+- gives: Shortest solutions of swap puzzles are hard to find in general, yet a fair solution is easy.
+- use: Quote the simple solution and its guarantee when exact search is too large.
+- for: cost bound
+- where: research/background/complexity.md
+
+### cube_diameter
+- cite: Demaine, Demaine, Eisenstat, Lubiw, Winslow, Algorithms for solving Rubik's cubes, https://arxiv.org/abs/1106.5736
+- says: The worst position of an n by n by n cube needs a number of turns proportional to n squared over log n, and a method achieves it.
+- read: abstract
+- gives: A counting bound that is met: many parts can be solved at once by shared turns.
+- use: Count positions and moves first to see how long the worst case must be.
+- for: cost bound example
+- where: research/background/algebra.md
 
 ## How hard puzzles are for a computer
 
@@ -600,6 +672,33 @@ Search the web before proving something, then record here what was found. `says`
 - use: State the printed size of a knot cube from its crossing number.
 - for: bound example
 - where: research/universal/knot_cube.md
+
+### simple_curve_linkages
+- cite: Gallet, Koutschan, Li, Regensburger, Schicho, Villamizar, Planar linkages following a prescribed motion, https://arxiv.org/abs/1502.05623
+- says: A bounded rational plane motion is factored into turns and becomes a linkage. When the denominator of the parametrization has degree d and no real root, 3d+2 links suffice (Proposition 7.10). For general curves they credit Abbott and Barton with a best possible bound of order d squared joints. An ellipse needs 8 links and 10 joints, where an unimproved Kempe construction has 158 links. Section 8 shows how to realize these linkages so that the bars do not collide.
+- read: abstract and introduction
+- gives: Small hinged machines that draw a chosen curve. Curves with no rational parametrization are left out.
+- use: Generate a drawing linkage from a parametric curve, then thicken it with the collision test of Section 8.
+- for: M bound
+- where: research/background/folding.md
+
+### linkage_in_a_room
+- cite: Depian, Haase, Nöllenburg, Schulz, Realizing planar linkages in polygonal domains, https://arxiv.org/abs/2604.05786
+- says: Placing a unit-link chain with fixed ends in a polygon with holes, without crossings, is NP-hard (Theorem 3). For general linkages the problem is hard even when the number of joints is the parameter (Theorem 2). Three bars in a convex room take O(n log n) time (Theorem 4).
+- read: theorems
+- gives: A plain chain in a tray with posts is already a hard placement puzzle.
+- use: Try a tray with posts and one chain. The goal is a picture of both ends.
+- for: M cost
+- where: research/background/folding.md
+
+### common_hinged_dissection
+- cite: Abbott, Abel, Charlton, Demaine, Demaine, Kominers, Hinged dissections exist, https://arxiv.org/abs/0712.2094
+- says: Any finite set of polygons of equal area has one hinged chain of pieces that folds into each of them without the pieces crossing (Theorem 1). Two polyhedra with equal volume and equal Dehn invariant also share one (Theorem 2).
+- read: theorems
+- gives: One connected object with several chosen outlines. The number of pieces can be very large.
+- use: Search small hinged dissections by computer. The theorem says one exists, not that it is small.
+- for: M limit
+- where: research/background/folding.md
 
 ## Turning parts and finite maps of rigid motion
 
@@ -1055,6 +1154,33 @@ Search the web before proving something, then record here what was found. `says`
 - use: Look for one gear assignment that survives the loss of any one wheel. Test a small case first.
 - for: T bound
 - where: research/puzzles/hand_spokes.md
+
+### cycle_gives_everything
+- cite: Jones, Primitive permutation groups containing a cycle, https://arxiv.org/abs/1209.5169
+- says: If the moves preserve no grouping of the n pieces and some sequence moves one cycle while three or more pieces stay fixed, then every even order can be reached (Corollary 1.3). Theorem 1.2 lists the exceptions with fewer fixed pieces.
+- read: theorems
+- gives: A quick proof that a turning or sliding puzzle reaches everything, without a group program.
+- use: Test a generator for block systems, find one such cycle, and the position count follows from parity.
+- for: M word
+- where: research/background/algebra.md
+
+### group_diameters
+- cite: Eberhard, Maini, Sabatini, Tracey, Diameter bounds for arbitrary finite groups, https://arxiv.org/abs/2604.15303
+- says: For a soluble group acting transitively on n pieces, every position is within n to the fifth moves, whatever generators are chosen (Theorem 1.7). A polynomial bound for all transitive groups holds exactly if it holds for the alternating groups and for the simple classical groups (Corollary 1.5).
+- read: theorems
+- gives: Puzzles with a soluble group never have exponentially long shortest solutions in the number of pieces.
+- use: For exponential length use restricted moves or one-way parts. Free buttons with a soluble group cannot give it.
+- for: bound word limit
+- where: research/background/algebra.md
+
+### projective_plane_puzzle
+- cite: Conway, Elkies, Martin, The Mathieu group M12 and its pseudogroup extension M13, https://arxiv.org/abs/math/0508630
+- says: Twelve counters and one hole on the 13 points of the projective plane of order 3. Each move fills the hole and swaps two more counters on the same line. Returning the hole to its place gives exactly the Mathieu group M12.
+- read: abstract
+- gives: A puzzle with a small, rare and highly symmetric set of positions.
+- use: Look for a printed form of the swap along a line of four points.
+- for: example word
+- where: research/background/algebra.md
 
 ## Taking parts apart, and how they fit
 
