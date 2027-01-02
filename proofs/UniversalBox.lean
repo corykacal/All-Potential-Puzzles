@@ -1,7 +1,47 @@
 /-!
 # One box for every puzzle
 
-WORK IN PROGRESS. Still unproved here: the full theorem `universal_box`.
+Take a closed box with `n` flat plates. Every plate slides between two places. The plates are the
+pieces that the player sees. Two more parts lie loose inside the box, a comb and a key. The box,
+the plates and the comb never change. Only the key is exchanged.
+
+The theorem `universal_box` says that this one kit makes every puzzle with `n` pieces that have
+two places each. Name any set `R` of allowed positions. Then there is a key for it. The box with
+this key shows exactly the positions in `R`. For every number `k`, the player can get from one
+position to another with exactly `k` plate moves when the puzzle `R` has a route with `k` moves,
+and only then. Moves of the comb and the key are free and are not counted.
+
+All parts are solids made of unit cubes, and every part is one connected piece. Two parts never
+share a cell, and no part leaves the room inside the box. A move slides one part by one cell along
+one axis. Parts do not turn.
+
+## How it works
+
+A dock is a pair of positions that are equal or one move apart. Every plate has one hole for the
+comb and one hole for the key at each dock that allows its place. So the comb can enter dock `v`
+when the plates show one of the two positions of dock `v`, and only then. The same is true of the
+key.
+
+The comb and the key get in each other's way. The comb can only leave the plates while the key is
+pushed in, and the key can only come out while the comb is in. So one of them always holds the
+plates, and the plates always show a position of some dock. While one part holds the plates, the
+other one travels to any other dock that shows the same position. When both are in docks that show
+the same two positions, one plate is free to slide from one position to the other.
+
+The key has two slots for every dock that shows only positions in `R`. Without the first slot the
+key cannot enter the dock. Without the second slot the comb cannot be the only part that holds
+the plates there. These slots are the only thing that depends on `R`.
+
+## The steps of the proof
+
+* `legal_iff`: the parts fit together exactly in the arrangements that the text above describes.
+* `same_puzzle`: playing the box is playing the puzzle, for every list of docks.
+* `docks`: there is a finite list with all the docks.
+* `plate_piece`, `comb_piece` and `key_piece`: every part is one piece.
+
+The list has `2 ^ n * (n + 1)` docks. A list that names each move once has `2 ^ n + n * 2 ^ (n - 1)`
+docks and works as well. No kit of this kind stays small. There are `2 ^ (2 ^ n)` sets of
+positions and each of them needs its own key, so the room must have at least `2 ^ n` cells.
 -/
 
 namespace UniversalBox
@@ -921,4 +961,381 @@ theorem same_puzzle (d : Docks V D) (R : (Fin n → Bool) → Prop) :
 
 end Game
 
+/-! ## The docks exist -/
+
+/-- All plates. -/
+def fins : (n : Nat) → List (Fin n)
+  | 0 => []
+  | n + 1 => 0 :: (fins n).map Fin.succ
+
+theorem fins_complete : ∀ (n : Nat) (i : Fin n), i ∈ fins n
+  | 0, i => i.elim0
+  | n + 1, i => by
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [fins]
+    · simp only [fins, List.mem_cons, List.mem_map]
+      exact Or.inr ⟨j, fins_complete n j, rfl⟩
+
+/-- All positions. -/
+def positions : (n : Nat) → List (Fin n → Bool)
+  | 0 => [fun i => i.elim0]
+  | n + 1 => (positions n).bind fun p =>
+      [fun i => Fin.cases (motive := fun _ => Bool) false p i,
+       fun i => Fin.cases (motive := fun _ => Bool) true p i]
+
+theorem positions_complete : ∀ (n : Nat) (p : Fin n → Bool), p ∈ positions n
+  | 0, p => by
+    have e : p = fun i => i.elim0 := funext fun i => i.elim0
+    rw [e]
+    exact List.mem_cons_self _ _
+  | n + 1, p => by
+    refine List.mem_bind.2 ⟨fun i => p i.succ, positions_complete n _, ?_⟩
+    have e : p = fun i => Fin.cases (motive := fun _ => Bool) (p 0) (fun i => p i.succ) i := by
+      funext i
+      refine Fin.cases ?_ (fun j => ?_) i <;> rfl
+    cases h : p 0 with
+    | false => rw [h] at e; rw [e]; exact List.mem_cons_self _ _
+    | true => rw [h] at e; rw [e]; exact List.mem_cons_of_mem _ (List.mem_cons_self _ _)
+
+/-- The position after plate `i` has moved. -/
+def flip {n : Nat} (x : Fin n → Bool) (i : Fin n) : Fin n → Bool :=
+  fun j => if j = i then !x j else x j
+
+theorem flip_move {n : Nat} (x : Fin n → Bool) (i : Fin n) : OneMove x (flip x i) :=
+  ⟨i, by simp [flip], fun j h => by simp [flip, h]⟩
+
+theorem move_flip {n : Nat} {x y : Fin n → Bool} (m : OneMove x y) : ∃ i, y = flip x i := by
+  obtain ⟨i, d, s⟩ := m
+  refine ⟨i, funext fun j => ?_⟩
+  by_cases h : j = i
+  · subst h
+    revert d
+    simp only [flip, if_true]
+    cases x j <;> cases y j <;> simp
+  · simp only [flip, if_neg h]
+    exact s j h
+
+/-- Every position with itself and with every position one move away. -/
+def pairs (n : Nat) : List ((Fin n → Bool) × (Fin n → Bool)) :=
+  (positions n).bind fun x => (x, x) :: (fins n).map fun i => (x, flip x i)
+
+theorem mem_pairs {n : Nat} (x y : Fin n → Bool) :
+    (x, y) ∈ pairs n ↔ y = x ∨ OneMove x y := by
+  simp only [pairs, List.mem_bind, List.mem_cons, List.mem_map]
+  constructor
+  · rintro ⟨z, _, h | ⟨i, _, h⟩⟩
+    · exact Or.inl ((congrArg Prod.snd h).trans (congrArg Prod.fst h).symm)
+    · have a : z = x := congrArg Prod.fst h
+      have b : flip z i = y := congrArg Prod.snd h
+      subst a
+      exact Or.inr (b ▸ flip_move z i)
+  · rintro (rfl | m)
+    · exact ⟨y, positions_complete n y, Or.inl rfl⟩
+    · obtain ⟨i, rfl⟩ := move_flip m
+      exact ⟨x, positions_complete n x, Or.inr ⟨i, fins_complete n i, rfl⟩⟩
+
+/-- Dock `v` allows plate `i` at both of its places in pair `v`. -/
+def Dock {n : Nat} (v : Int) (i : Fin n) (b : Bool) : Prop :=
+  ∃ p, (pairs n)[v.toNat]? = some p ∧ (b = p.1 i ∨ b = p.2 i)
+
+theorem dock_iff {n : Nat} {v : Int} {x y : Fin n → Bool} (at_ : (pairs n)[v.toNat]? = some (x, y))
+    (m : y = x ∨ OneMove x y) (z : Fin n → Bool) : (∀ i, Dock v i (z i)) ↔ z = x ∨ z = y := by
+  have one : ∀ i b, Dock v i b ↔ b = x i ∨ b = y i := by
+    intro i b
+    constructor
+    · rintro ⟨p, h, c⟩
+      rw [at_] at h
+      cases h
+      exact c
+    · exact fun c => ⟨(x, y), at_, c⟩
+  constructor
+  · intro h
+    have h' := fun i => (one i _).1 (h i)
+    rcases m with rfl | ⟨i, _, s⟩
+    · exact Or.inl (funext fun i => (h' i).elim id id)
+    · rcases h' i with e | e
+      · refine Or.inl (funext fun j => ?_)
+        by_cases c : j = i
+        · rw [c]; exact e
+        · exact (h' j).elim id fun q => q.trans (s j c)
+      · refine Or.inr (funext fun j => ?_)
+        by_cases c : j = i
+        · rw [c]; exact e
+        · exact (h' j).elim (fun q => q.trans (s j c).symm) id
+  · rintro (rfl | rfl) i
+    · exact (one i _).2 (Or.inl rfl)
+    · exact (one i _).2 (Or.inr rfl)
+
+/-- There is a finite list of docks for every number of plates. -/
+theorem docks (n : Nat) : Docks (n := n) (pairs n).length Dock where
+  pos := by
+    have h := (mem_pairs (n := n) (fun _ => false) _).2 (Or.inl rfl)
+    have := List.length_pos_of_mem h
+    omega
+  two := by
+    intro v v0 v1
+    have e := Int.toNat_of_nonneg v0
+    have h : v.toNat < (pairs n).length := by omega
+    refine ⟨((pairs n)[v.toNat]).1, ((pairs n)[v.toNat]).2, ?_, ?_⟩
+    · exact (mem_pairs _ _).1 (List.getElem_mem _ _ h)
+    · exact dock_iff (List.getElem?_eq_getElem h) ((mem_pairs _ _).1 (List.getElem_mem _ _ h))
+  all := by
+    intro x y m
+    obtain ⟨k, h, e⟩ := List.getElem_of_mem ((mem_pairs x y).2 m)
+    refine ⟨k, by omega, by omega, dock_iff ?_ m⟩
+    rw [Int.toNat_ofNat, List.getElem?_eq_getElem h, e]
+
+/-! ## Every part is one piece -/
+
+/-- Two cells share a face. -/
+def Face (a b : Place) : Prop :=
+  (b.x - a.x).natAbs + (b.y - a.y).natAbs + (b.z - a.z).natAbs = 1
+
+/-- A path of cells of `C`. Each cell shares a face with the next one. -/
+inductive Path (C : Cells) (a : Place) : Place → Prop
+  | start : C a.x a.y a.z → Path C a a
+  | step {b c} : Path C a b → Face b c → C c.x c.y c.z → Path C a c
+
+/-- The cells form one connected piece. -/
+def OnePiece (C : Cells) : Prop :=
+  (∃ x y z, C x y z) ∧ ∀ a b : Place, C a.x a.y a.z → C b.x b.y b.z → Path C a b
+
+theorem Path.finish {C : Cells} {a b : Place} (h : Path C a b) : C b.x b.y b.z := by
+  cases h <;> assumption
+
+theorem Path.trans {C : Cells} {a b c : Place} (h : Path C a b) (g : Path C b c) :
+    Path C a c := by
+  induction g with
+  | start _ => exact h
+  | step _ f ok ih => exact .step ih f ok
+
+theorem Path.symm {C : Cells} {a b : Place} (h : Path C a b) : Path C b a := by
+  induction h with
+  | start ok => exact .start ok
+  | step h f ok ih =>
+    exact (Path.step (.start ok) (by unfold Face at f ⊢; omega) h.finish).trans ih
+
+/-- A straight row of cells. -/
+theorem Path.run {C : Cells} (f : Int → Place) (face : ∀ m, Face (f m) (f (m + 1))) {a b : Int}
+    (ok : ∀ m, (a ≤ m ∧ m ≤ b) ∨ (b ≤ m ∧ m ≤ a) → C (f m).x (f m).y (f m).z) :
+    Path C (f a) (f b) := by
+  have up : ∀ (d : Nat) (a : Int), (∀ m, a ≤ m → m ≤ a + d → C (f m).x (f m).y (f m).z) →
+      Path C (f a) (f (a + d)) := by
+    intro d
+    induction d with
+    | zero =>
+      intro a h
+      rw [show a + ((0 : Nat) : Int) = a by omega]
+      exact .start (h a (by omega) (by omega))
+    | succ d ih =>
+      intro a h
+      have := ih a fun m m0 m1 => h m m0 (by omega)
+      rw [show a + ((d + 1 : Nat) : Int) = a + d + 1 by omega]
+      exact .step this (face _) (h _ (by omega) (by omega))
+  by_cases h : a ≤ b
+  · have e := Int.toNat_of_nonneg (show 0 ≤ b - a by omega)
+    have := up (b - a).toNat a fun m m0 m1 => ok m (by omega)
+    rwa [show a + ((b - a).toNat : Int) = b by omega] at this
+  · have e := Int.toNat_of_nonneg (show 0 ≤ a - b by omega)
+    have := up (a - b).toNat b fun m m0 m1 => ok m (by omega)
+    rw [show b + ((a - b).toNat : Int) = a by omega] at this
+    exact this.symm
+
+theorem Path.alongX {C : Cells} {a b y z : Int}
+    (ok : ∀ m, (a ≤ m ∧ m ≤ b) ∨ (b ≤ m ∧ m ≤ a) → C m y z) : Path C ⟨a, y, z⟩ ⟨b, y, z⟩ :=
+  Path.run (fun m => ⟨m, y, z⟩) (fun m => by simp only [Face]; omega) ok
+
+theorem Path.alongY {C : Cells} {a b x z : Int}
+    (ok : ∀ m, (a ≤ m ∧ m ≤ b) ∨ (b ≤ m ∧ m ≤ a) → C x m z) : Path C ⟨x, a, z⟩ ⟨x, b, z⟩ :=
+  Path.run (fun m => ⟨x, m, z⟩) (fun m => by simp only [Face]; omega) ok
+
+theorem Path.alongZ {C : Cells} {a b x y : Int}
+    (ok : ∀ m, (a ≤ m ∧ m ≤ b) ∨ (b ≤ m ∧ m ≤ a) → C x y m) : Path C ⟨x, y, a⟩ ⟨x, y, b⟩ :=
+  Path.run (fun m => ⟨x, y, m⟩) (fun m => by simp only [Face]; omega) ok
+
+/-- Cells that are all joined to one of them form one piece. -/
+theorem one_piece {C : Cells} (b : Place) (hb : C b.x b.y b.z)
+    (h : ∀ x y z, C x y z → Path C ⟨x, y, z⟩ b) : OnePiece C :=
+  ⟨⟨_, _, _, hb⟩, fun _ _ hp hq => (h _ _ _ hp).trans (h _ _ _ hq).symm⟩
+
+theorem hole_place {V : Int} {D : Int → Bool → Prop} {x z : Int} (h : Hole V D x z) :
+    (z = 1 ∧ -1 ≤ x) ∨ (3 ≤ z ∧ (x = -2 ∨ x = -3)) := by
+  obtain ⟨v, b, v0, _, _, h⟩ := h
+  have := bit_cases b
+  omega
+
+/-- A plate is one piece, whatever holes it has. -/
+theorem plate_piece {n V i : Int} (D : Int → Bool → Prop) (hV : 1 ≤ V) (h0 : 0 ≤ i) (h1 : i < n) :
+    OnePiece (plate n V i D) := by
+  have full : ∀ x z, -4 ≤ x → x ≤ 2 * V + 2 + 2 * i → 0 ≤ z → z ≤ V + 3 + n - i →
+      ¬ ((z = 1 ∧ -1 ≤ x) ∨ (3 ≤ z ∧ (x = -2 ∨ x = -3))) → plate n V i D x (4 * i) z :=
+    fun x z x0 x1 z0 z1 no => ⟨⟨rfl, x0, x1, z0, z1⟩, fun h => no (hole_place h)⟩
+  have edge : ∀ z, 0 ≤ z → z ≤ V + 3 + n - i →
+      Path (plate n V i D) ⟨-4, 4 * i, z⟩ ⟨-4, 4 * i, 0⟩ := fun z z0 z1 =>
+    .alongZ fun m hm => full _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
+  have middle : ∀ x z, -1 ≤ x → x ≤ 2 * V + 2 + 2 * i → 2 ≤ z → z ≤ V + 3 + n - i →
+      Path (plate n V i D) ⟨x, 4 * i, z⟩ ⟨-4, 4 * i, 0⟩ := fun x z x0 x1 z0 z1 =>
+    ((Path.alongZ (b := 2) fun m hm =>
+      full _ _ (by omega) (by omega) (by omega) (by omega) (by omega)).trans
+      (.alongX (b := -4) fun m hm =>
+        full _ _ (by omega) (by omega) (by omega) (by omega) (by omega))).trans
+      (edge 2 (by omega) (by omega))
+  have base : plate n V i D (-4) (4 * i) 0 :=
+    full _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
+  refine one_piece ⟨-4, 4 * i, 0⟩ base fun x y z h => ?_
+  have cell := h
+  obtain ⟨⟨rfl, x0, x1, z0, z1⟩, no⟩ := h
+  by_cases low : z ≤ 1
+  · refine (Path.alongZ (b := 0) fun m hm => ?_).trans (.alongX fun m hm =>
+      full _ _ (by omega) (by omega) (by omega) (by omega) (by omega))
+    by_cases e : m = z
+    · rw [e]; exact cell
+    · exact full _ _ x0 x1 (by omega) (by omega) (by omega)
+  · by_cases two : z = 2
+    · subst two
+      exact (Path.alongX (b := -4) fun m hm =>
+        full _ _ (by omega) (by omega) (by omega) (by omega) (by omega)).trans
+        (edge 2 (by omega) z1)
+    · by_cases right : -1 ≤ x
+      · exact middle x z right x1 (by omega) z1
+      · by_cases slot : x = -2
+        · subst slot
+          refine (Path.alongX (b := -1) fun m hm => ?_).trans
+            (middle (-1) z (by omega) (by omega) (by omega) z1)
+          by_cases e : m = -2
+          · rw [e]; exact cell
+          · exact full _ _ (by omega) (by omega) z0 z1 (by omega)
+        · refine (Path.alongX (b := -4) fun m hm => ?_).trans (edge z z0 z1)
+          by_cases e : m = x
+          · rw [e]; exact cell
+          · exact full _ _ (by omega) (by omega) z0 z1 (by omega)
+
+/-- The comb is one piece. -/
+theorem comb_piece {n V : Int} (hn : 0 ≤ n) (hV : 1 ≤ V) : OnePiece (comb n V) := by
+  have spine : ∀ y, -4 ≤ y → y ≤ 4 * n + 4 → Path (comb n V) ⟨0, y, -1⟩ ⟨0, -4, -1⟩ :=
+    fun y y0 y1 => .alongY fun m hm => ⟨rfl, Or.inl (by omega)⟩
+  have arm : ∀ y z, y % 4 = 2 → -2 ≤ y → y ≤ 4 * n - 6 → -1 ≤ z → z ≤ 1 →
+      Path (comb n V) ⟨0, y, z⟩ ⟨0, -4, -1⟩ := fun y z e y0 y1 z0 z1 =>
+    (Path.alongZ (b := -1) fun m hm => ⟨rfl, Or.inr (Or.inl (by omega))⟩).trans
+      (spine y (by omega) (by omega))
+  have post : ∀ z, -1 ≤ z → z ≤ V + 2 →
+      Path (comb n V) ⟨0, 4 * n + 4, z⟩ ⟨0, -4, -1⟩ := fun z z0 z1 =>
+    (Path.alongZ (b := -1) fun m hm =>
+      ⟨rfl, Or.inr (Or.inr (Or.inr (Or.inl (by omega))))⟩).trans (spine _ (by omega) (by omega))
+  have base : comb n V 0 (-4) (-1) := ⟨rfl, Or.inl (by omega)⟩
+  refine one_piece ⟨0, -4, -1⟩ base fun x y z h => ?_
+  obtain ⟨rfl, h | h | h | h | h⟩ := h
+  · obtain ⟨rfl, y0, y1⟩ := h
+    exact spine y y0 y1
+  · exact arm y z h.1 h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2
+  · obtain ⟨e, y0, y1, rfl⟩ := h
+    refine (Path.alongY (b := y - 1) fun m hm => ⟨rfl, ?_⟩).trans
+      (arm (y - 1) 1 (by omega) (by omega) (by omega) (by omega) (by omega))
+    by_cases c : m = y
+    · exact Or.inr (Or.inr (Or.inl (by omega)))
+    · exact Or.inr (Or.inl (by omega))
+  · obtain ⟨rfl, z0, z1⟩ := h
+    exact post z z0 z1
+  · obtain ⟨rfl, rfl⟩ := h
+    refine (Path.alongY (b := 4 * n + 4) fun m hm => ⟨rfl, ?_⟩).trans
+      (post (V + 2) (by omega) (by omega))
+    by_cases c : m = 4 * n + 3
+    · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨c, rfl⟩)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (by omega))))
+
+/-- Every key is one piece. -/
+theorem key_piece {n V : Int} (good : Int → Prop) (hn : 0 ≤ n) (hV : 1 ≤ V) :
+    OnePiece (key n V good) := by
+  have spine : ∀ y, 3 ≤ y → y ≤ 4 * n + 4 → Path (key n V good) ⟨-5, y, 3⟩ ⟨-5, 3, 3⟩ :=
+    fun y y0 y1 => .alongY fun m hm => Or.inl (by omega)
+  have arm : ∀ x y, y % 4 = 3 → 3 ≤ y → y ≤ 4 * n - 1 → -5 ≤ x → x ≤ -2 →
+      Path (key n V good) ⟨x, y, 3⟩ ⟨-5, 3, 3⟩ := fun x y e y0 y1 x0 x1 =>
+    (Path.alongX (b := -5) fun m hm => Or.inr (Or.inl (by omega))).trans
+      (spine y y0 (by omega))
+  -- the cells of the lower sheet that no slot can reach
+  have full : ∀ x z, -5 ≤ x → x ≤ 2 * V - 1 → 3 ≤ z → z ≤ V + 3 → (x ≠ -2 ∨ z = V + 3) →
+      key n V good x (4 * n + 3) z := fun x z x0 x1 z0 z1 c =>
+    Or.inr (Or.inr (Or.inr ⟨⟨x0, x1, z0, z1, Or.inl rfl⟩, by omega, by omega⟩))
+  have side : ∀ z, 3 ≤ z → z ≤ V + 3 → Path (key n V good) ⟨-5, 4 * n + 3, z⟩ ⟨-5, 3, 3⟩ :=
+    fun z z0 z1 => (Path.alongZ (b := 3) fun m hm =>
+      full _ _ (by omega) (by omega) (by omega) (by omega) (by omega)).trans
+      (spine _ (by omega) (by omega))
+  have sheet : ∀ x z, key n V good x (4 * n + 3) z → -5 ≤ x → x ≤ 2 * V - 1 → 3 ≤ z →
+      z ≤ V + 3 → Path (key n V good) ⟨x, 4 * n + 3, z⟩ ⟨-5, 3, 3⟩ := by
+    intro x z cell x0 x1 z0 z1
+    by_cases right : -1 ≤ x
+    · exact ((Path.alongZ (b := V + 3) fun m hm =>
+        full _ _ x0 x1 (by omega) (by omega) (by omega)).trans
+        (.alongX (b := -5) fun m hm =>
+          full _ _ (by omega) (by omega) (by omega) (by omega) (by omega))).trans
+        (side _ (by omega) (by omega))
+    · refine (Path.alongX (b := -5) fun m hm => ?_).trans (side z z0 z1)
+      by_cases e : m = x
+      · rw [e]; exact cell
+      · exact full _ _ (by omega) (by omega) z0 z1 (by omega)
+  have base : key n V good (-5) 3 3 := Or.inl (by omega)
+  refine one_piece ⟨-5, 3, 3⟩ base fun x y z h => ?_
+  have cell := h
+  rcases h with h | h | h | ⟨⟨x0, x1, z0, z1, hy⟩, s1, s2⟩
+  · obtain ⟨rfl, rfl, y0, y1⟩ := h
+    exact spine y y0 y1
+  · obtain ⟨rfl, e, y0, y1, x0, x1⟩ := h
+    exact arm x y e y0 y1 x0 x1
+  · obtain ⟨rfl, rfl, e, y0, y1⟩ := h
+    refine (Path.alongY (b := y + (3 - y % 4)) fun m hm => ?_).trans
+      (arm (-2) (y + (3 - y % 4)) (by omega) (by omega) (by omega) (by omega) (by omega))
+    exact Or.inr (Or.inr (Or.inl (by omega)))
+  · rcases hy with rfl | rfl
+    · exact sheet x z cell x0 x1 z0 z1
+    · have below : key n V good x (4 * n + 3) z :=
+        Or.inr (Or.inr (Or.inr ⟨⟨x0, x1, z0, z1, Or.inl rfl⟩, s1, by omega⟩))
+      refine (Path.alongY (b := 4 * n + 3) fun m hm => ?_).trans (sheet x z below x0 x1 z0 z1)
+      by_cases e : m = 4 * n + 4
+      · rw [e]; exact cell
+      · rw [show m = 4 * n + 3 by omega]; exact below
+
+/-! ## The theorem -/
+
+/-- The parts of the kit: `n` plates, the comb and a key. -/
+def parts {n : Nat} (plates : Fin n → Cells) (comb key : Cells) : Part n → Cells
+  | .plate i => plates i
+  | .comb => comb
+  | .key => key
+
+/-- The cells stay within a finite distance of the middle. -/
+def Bounded (C : Cells) : Prop :=
+  ∃ N : Nat, ∀ x y z, C x y z → x.natAbs < N ∧ y.natAbs < N ∧ z.natAbs < N
+
+theorem room_bound {n V x y z : Int} (hn : 0 ≤ n) (hV : 1 ≤ V) (h : room n V x y z) :
+    -5 ≤ x ∧ x ≤ 2 * V + 2 * n + 3 ∧ -4 ≤ y ∧ y ≤ 4 * n + 5 ∧ -1 ≤ z ∧ z ≤ 2 * V + n + 3 := by
+  rcases h with h | h | h | h | h | h | h <;> omega
+
+theorem universal_box (n : Nat) :
+    ∃ (space : Cells) (plates : Fin n → Cells) (comb : Cells),
+      Bounded space ∧ (∀ i, OnePiece (plates i)) ∧ OnePiece comb ∧
+      ∀ R : (Fin n → Bool) → Prop, ∃ key : Cells, OnePiece key ∧
+        (∀ a, Legal space (parts plates comb key) a → ∃ x, R x ∧ Reads a x) ∧
+        (∀ x, R x → ∃ a, Legal space (parts plates comb key) a ∧ Reads a x) ∧
+        ∀ a b x y k, Legal space (parts plates comb key) a →
+          Legal space (parts plates comb key) b → Reads a x → Reads b y →
+          (Play space (parts plates comb key) a k b ↔ Route R x k y) := by
+  have d := docks n
+  have hV : (1 : Int) ≤ (pairs n).length := by have := d.pos; omega
+  refine ⟨room n (pairs n).length, fun i => plate n (pairs n).length i fun v b => Dock v i b,
+    comb n (pairs n).length, ?_, fun i => plate_piece _ hV (by omega) (by omega),
+    comb_piece (by omega) hV, fun R => ⟨key n (pairs n).length (Good Dock R),
+      key_piece _ (by omega) hV, ?_⟩⟩
+  · refine ⟨2 * (pairs n).length + 4 * n + 10, fun x y z h => ?_⟩
+    have := room_bound (by omega) hV h
+    omega
+  · have e : parts (fun i : Fin n => plate n (pairs n).length i fun v b => Dock v i b)
+        (comb n (pairs n).length) (key n (pairs n).length (Good Dock R)) =
+        shape (n := n) (pairs n).length Dock (Good Dock R) := by
+      funext p
+      cases p <;> rfl
+    rw [e]
+    exact same_puzzle d R
+
 end UniversalBox
+
+#print axioms UniversalBox.universal_box
