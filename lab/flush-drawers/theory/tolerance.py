@@ -1,4 +1,4 @@
-# Missing: the tests and the note tolerance.md with the proofs.
+# Missing: the note tolerance.md with the model and the proofs.
 """Can a crossed-bar puzzle be cheated, and will it jam? Both margins in millimetres.
 
 Upper bars slide along x and carry the mazes. Lower bars slide along y and carry
@@ -82,6 +82,8 @@ def drift(q, error=0.0, layer=0.0, scale=0.0):
     grip = q.get("grip") or 0  # Flush: the lid guides the upper bars, and can turn on its hooks
     lid = math.asin(2 * (grip + 2 * error) / (2 * q["Hx"] - 12.5 - grip - q["slip"])) if grip else 0.0
     turn = yaw + lid
+    if q["B"] / 2 * math.sin(max(yaw, other)) > .9:  # too loose for the millimetre that guides() leaves out
+        return dict(dx=math.inf, dy=math.inf, turn=turn, thin=0.0)
     reach = run / 2 + (q["lane"] - q["pin"]) / 2 + 2 * error  # from the middle line of a maze to a pin
     far_x, far_y = (q["ny"] - 1) / 2 * q["S"], (q["nx"] - 1) / 2 * q["S"]
     # Tilt. All the room in the stack may lie above one lower bar. 1.05 covers sine and tangent.
@@ -158,18 +160,19 @@ def safe(make, size, error=.1, **settings):
 SIZES = [("Flush", flush, (2, 2, 5)), ("Flush", flush, (3, 3, 5)), ("Flush", flush, (4, 4, 5)),
          ("Drawers", drawers, (3, 3, 4)), ("Drawers", drawers, (3, 3, 5)),
          ("Drawers", drawers, (4, 4, 4)), ("Drawers", drawers, (4, 4, 5))]
+BETTER = {flush: dict(clear=.45, lane=7, pin=5.6, socket=4.8), drawers: dict(clear=.5)}
 
 
-def table(clears=(.35, .5), errors=(.1, .2), sizes=SIZES):
-    """Lines of a table: both margins for every size, clearance and printing error."""
-    out = ["| Puzzle | Stops | Clearance | Error | Cheat margin | Jam margin | Drift x, y | Safe clearance | Hold |",
+def table():
+    """Lines of a table: both margins for every size, with the present and with better dimensions."""
+    out = ["| Puzzle | Stops | Dimensions | Cheat, error 0.1 | Jam, error 0.1 | Cheat, error 0.2 | Jam, error 0.2 | Safe clearance, error 0.2 | Hold |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-    for name, make, size in sizes:
-        for c in clears:
-            for e in errors:
-                a, (low, high) = margins(make(*size, clear=c), e), safe(make, size, e)
-                out.append("| %s %dx%d | %d | %.2f | %.1f | %.2f | %.2f | %.2f, %.2f | %.2f to %.2f | %.1f |" % (
-                    name, *size, c, e, a["cheat"], a["jam"], a["dx"], a["dy"], low, high, a["hold"]))
+    for name, make, size in SIZES:
+        for which, settings in (("now", {}), ("better", BETTER[make])):
+            one, two = (margins(make(*size, **settings), e) for e in (.1, .2))
+            low, high = safe(make, size, .2, **settings)
+            out.append("| %s %dx%d | %d | %s | %.2f | %.2f | %.2f | %.2f | %.2f to %.2f | %.1f |" % (
+                name, *size, which, one["cheat"], one["jam"], two["cheat"], two["jam"], low, high, one["hold"]))
     return out
 
 

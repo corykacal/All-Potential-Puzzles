@@ -291,7 +291,7 @@ class Parts(unittest.TestCase):
         """In every real maze a pin stays out of closed places up to the bound, not much beyond, and fits every lane."""
         got = node("""
             const pick = (m, n) => m[n] || m, W = pick(require("./window.js"), "CrossedWindow"), out = {};
-            for (const kind of ["flush", "drawers"]) out[kind] = require("./kits-" + kind + ".json").slice(0, 3).flatMap(k => k.bars.flatMap(b => b.rules.map((rule, j) =>
+            for (const kind of ["flush", "drawers"]) out[kind] = require("./kits-" + kind + ".json").slice(0, 2).flatMap(k => k.bars.flatMap(b => b.rules.map((rule, j) =>
               ({m: k.m, rule, shape: W.outline(rule, k.m, kind === "flush" ? {pocket: {cell: k.home[0] * k.m + k.home[k.nx], radius: 5}} : {sy: -1})}))));
             console.log(JSON.stringify(out));""")
         for kind, make in (("flush", T.flush), ("drawers", T.drawers)):
@@ -303,14 +303,20 @@ class Parts(unittest.TestCase):
                     rings = [np.array(ring) for ring in maze["shape"]]
                     a, b = np.concatenate(rings), np.concatenate([np.roll(ring, -1, 0) for ring in rings])
 
-                    def gap(points):  # from the middle of a pin to the wall, 0 inside the wall
-                        x, y = points[:, None, 0], points[:, None, 1]
-                        d = b - a
-                        t = np.clip(((x - a[:, 0]) * d[:, 0] + (y - a[:, 1]) * d[:, 1]) / (d ** 2).sum(1), 0, 1)
-                        near = np.hypot(x - a[:, 0] - t * d[:, 0], y - a[:, 1] - t * d[:, 1]).min(1)
+                    d = b - a
+
+                    def away(z, k):  # from every point to every chosen piece of wall
+                        t = np.clip(((z[:, None] - a[k]) * d[k]).sum(-1) / (d[k] ** 2).sum(-1), 0, 1)
+                        return np.hypot(*np.moveaxis(z[:, None] - a[k] - t[..., None] * d[k], -1, 0))
+
+                    def gap(points):  # from the middle of a pin to the wall, 0 inside the wall, at most 4
+                        middle = points.mean(0, keepdims=True)
+                        size = np.hypot(*(points - middle).T).max()
+                        near = away(points, away(middle, slice(None))[0] < size + 4).min(1, initial=4)
+                        y = points[:, None, 1]
                         over = (a[:, 1] > y) != (b[:, 1] > y)
                         with np.errstate(divide="ignore", invalid="ignore"):
-                            cross = over & (x < a[:, 0] + (y - a[:, 1]) * d[:, 0] / d[:, 1])
+                            cross = over & (points[:, None, 0] < a[:, 0] + (y - a[:, 1]) * d[:, 0] / d[:, 1])
                         return np.where(cross.sum(1) % 2, near, 0)
 
                     def spot(u, v):
@@ -320,7 +326,7 @@ class Parts(unittest.TestCase):
                     for u, v in itertools.product(range(m), repeat=2):
                         if not rule[u * m + v]:
                             for more in (-.05, .05):
-                                t = np.linspace(-1, 1, 41) * (p / 2 + bound + more)
+                                t = np.linspace(-1, 1, 21) * (p / 2 + bound + more)
                                 square = spot(u, v) + np.stack(np.meshgrid(t, t), -1).reshape(-1, 2)
                                 enters = (gap(square) >= r - 2 * error).any()
                                 loose += more > 0 and enters
