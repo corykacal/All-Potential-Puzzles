@@ -318,6 +318,167 @@ example : rooms 1 [[(0, true), (0, true)]] = 4 ∧
     (List.range (pages 1 [[(0, true), (0, true)]] + 1)).map (fun j => (List.range 4).filter (opens 1 [[(0, true), (0, true)]] j))
       = [[], [0, 1], [1, 2], [1, 3], [2, 3]] := by decide
 
+/-! ## Products over the open rooms -/
+
+theorem pr_none {x : Nat → G} {c : Nat → Prop} : ∀ k, (∀ q, q < k → ¬ c q) → pr x c k = 1
+  | 0, _ => rfl
+  | k+1, h => by
+    rw [pr, if_neg (h k (Nat.lt_succ_self k)), mul_one]
+    exact pr_none k fun q hq => h q (by omega)
+
+/-- When all rooms from `k` on are shut, the product ends at `k`. -/
+theorem pr_stop {x : Nat → G} {c : Nat → Prop} {k : Nat} : ∀ n, k ≤ n → (∀ q, k ≤ q → q < n → ¬ c q) → pr x c n = pr x c k
+  | 0, h, _ => by rw [Nat.le_zero.1 h]
+  | n+1, h, hc => by
+    rcases Nat.lt_or_ge k (n+1) with l | l
+    · rw [pr, if_neg (hc n (by omega) (by omega)), mul_one]
+      exact pr_stop n (by omega) fun q h1 h2 => hc q h1 (by omega)
+    · rw [Nat.le_antisymm h l]
+
+/-- A page with two open rooms. -/
+theorem pr_two {x : Nat → G} {p q n : Nat} (h : p < q) (hq : q < n) : pr x (fun r => two p q r = true) n = x p * x q := by
+  have t : ∀ r, two p q r = true ↔ r = p ∨ r = q := fun r => by simp [two]
+  rw [pr_stop (k := q+1) n hq (fun r h1 _ => by rw [t]; omega), pr, if_pos ((t q).2 (.inr rfl)),
+    pr_stop (k := p+1) q h (fun r h1 h2 => by rw [t]; omega), pr, if_pos ((t p).2 (.inl rfl)),
+    pr_none p (fun r h => by rw [t]; omega), one_mul]
+
+/-- The rooms `a`, `a+1`, ... carry the letters of the word when the generator `g` stands for `v g`. -/
+def Fits (x : Nat → G) (v : α → G) : Nat → Word α → Prop
+  | _, [] => True
+  | a, l :: w => x a = letter v l ∧ Fits x v (a+1) w
+
+theorem fits_append {x : Nat → G} {v : α → G} : ∀ (u w : Word α) (a : Nat),
+    Fits x v a (u ++ w) ↔ Fits x v a u ∧ Fits x v (a + u.length) w
+  | [], w, a => ⟨fun h => ⟨trivial, h⟩, fun h => h.2⟩
+  | l :: u, w, a => by
+    have e : a + (l :: u).length = a + 1 + u.length := by rw [List.length_cons]; omega
+    show (_ ∧ Fits x v (a+1) (u ++ w)) ↔ (_ ∧ _) ∧ _
+    rw [fits_append u w (a+1), e, and_assoc]
+
+theorem fits_get {x : Nat → G} {v : α → G} : ∀ (w : Word α) (a : Nat),
+    Fits x v a w ↔ ∀ i (h : i < w.length), x (a + i) = letter v w[i]
+  | [], a => ⟨fun _ i h => absurd h (Nat.not_lt_zero i), fun _ => trivial⟩
+  | l :: w, a => by
+    show (_ ∧ Fits x v (a+1) w) ↔ _
+    rw [fits_get w (a+1)]
+    constructor
+    · rintro ⟨h0, h⟩ i hi
+      cases i with
+      | zero => exact h0
+      | succ i =>
+        have e := h i (Nat.lt_of_succ_lt_succ hi)
+        rw [Nat.add_assoc, Nat.add_comm 1 i] at e
+        exact e
+    · intro h
+      refine ⟨h 0 (Nat.succ_pos _), fun i hi => ?_⟩
+      have e := h (i+1) (Nat.succ_lt_succ hi)
+      rw [Nat.add_assoc, Nat.add_comm 1 i]
+      exact e
+
+theorem pr_fits {x : Nat → G} {v : α → G} {c : Nat → Prop} : ∀ (w : Word α) (a : Nat), Fits x v a w →
+    (∀ q, a ≤ q → q < a + w.length → c q) → pr x c (a + w.length) = pr x c a * eval v w
+  | [], a, _, _ => (mul_one _).symm
+  | l :: w, a, ⟨h, f⟩, hc => by
+    have e : a + (l :: w).length = a + 1 + w.length := by rw [List.length_cons]; omega
+    rw [e] at hc ⊢
+    rw [pr_fits w (a+1) f (fun q h1 h2 => hc q (by omega) h2), pr, if_pos (hc a (Nat.le_refl a) (by omega)), h, mul_assoc]
+    rfl
+
+/-- A page that opens the rooms of the letters of a word. -/
+theorem pr_run {x : Nat → G} {v : α → G} {w : Word α} {a n : Nat} (f : Fits x v a w) (h : a + w.length ≤ n) :
+    pr x (fun q => run a w.length q = true) n = eval v w := by
+  have t : ∀ r, run a w.length r = true ↔ a ≤ r ∧ r < a + w.length := fun r => by simp [run]
+  rw [pr_stop n h (fun r h1 _ => by rw [t]; omega), pr_fits w a f (fun q h1 h2 => (t q).2 ⟨h1, h2⟩),
+    pr_none a (fun r h => by rw [t]; omega), one_mul]
+
+/-! ## What the pages say -/
+
+/-- The relation of a page holds: the product over its open rooms is trivial. -/
+def Holds (x : Nat → G) (n : Nat) (P : Nat → Bool) : Prop := pr x (fun q => P q = true) n = 1
+
+theorem all_append {β : Type} {p : β → Prop} {u v : List β} : (∀ b ∈ u ++ v, p b) ↔ (∀ b ∈ u, p b) ∧ ∀ b ∈ v, p b :=
+  ⟨fun h => ⟨fun b hb => h b (List.mem_append.2 (.inl hb)), fun b hb => h b (List.mem_append.2 (.inr hb))⟩,
+    fun h b hb => (List.mem_append.1 hb).elim (h.1 b) (h.2 b)⟩
+
+theorem all_cons {β : Type} {p : β → Prop} {a : β} {u : List β} : (∀ b ∈ a :: u, p b) ↔ p a ∧ ∀ b ∈ u, p b :=
+  ⟨fun h => ⟨h a (List.mem_cons_self a u), fun b hb => h b (List.mem_cons_of_mem a hb)⟩,
+    fun h b hb => by
+      rcases List.mem_cons.1 hb with rfl | hb
+      · exact h.1
+      · exact h.2 b hb⟩
+
+/-- The generator pages make the second room of every generator the inverse of the first one. -/
+theorem gen_hold {x : Nat → G} {n : Nat} : ∀ s, 2*s ≤ n →
+    ((∀ P ∈ genPages s, Holds x n P) ↔ ∀ g, g < s → x (2*g+1) = (x (2*g))⁻¹)
+  | 0, _ => ⟨fun _ g h => absurd h (Nat.not_lt_zero g), fun _ P h => absurd h (List.not_mem_nil P)⟩
+  | s+1, h => by
+    rw [genPages, all_append, gen_hold s (by omega), all_cons, Holds, pr_two (by omega) (by omega)]
+    constructor
+    · rintro ⟨h1, h2, -⟩ g hg
+      rcases Nat.lt_or_ge g s with l | l
+      · exact h1 g l
+      · rw [show g = s by omega]; exact inv_of_mul h2
+    · intro h
+      exact ⟨fun g hg => h g (by omega), by rw [h s (by omega), mul_inv], fun P h => absurd h (List.not_mem_nil P)⟩
+
+/-- Then the letter pages make every letter room carry its letter. -/
+theorem letter_hold {s n : Nat} {x : Nat → G} (hx : ∀ g, g < s → x (2*g+1) = (x (2*g))⁻¹) : ∀ (w : Word (Fin s)) (a : Nat),
+    2*s ≤ a → a + w.length ≤ n → ((∀ P ∈ letterPages a w, Holds x n P) ↔ Fits x (fun g => x (2*g.1)) a w)
+  | [], _, _, _ => ⟨fun _ => trivial, fun _ P h => absurd h (List.not_mem_nil P)⟩
+  | (g, e) :: w, a, h, hn => by
+    rw [List.length_cons] at hn
+    have hg := g.2
+    have hl := hx g.1 hg
+    rw [letterPages, all_cons, letter_hold hx w (a+1) (by omega) (by omega), Holds,
+      pr_two (by split <;> omega) (by omega)]
+    refine and_congr ?_ Iff.rfl
+    cases e
+    · show x (2*g.1) * x a = 1 ↔ x a = (x (2*g.1))⁻¹
+      exact ⟨inv_of_mul, fun h => by rw [h, mul_inv]⟩
+    · show x (2*g.1+1) * x a = 1 ↔ x a = x (2*g.1)
+      rw [hl]
+      exact ⟨fun h => by rw [inv_of_mul h, inv_inv], fun h => by rw [h, inv_mul]⟩
+
+/-- Then the relation pages say that the relations hold. -/
+theorem rel_hold {x : Nat → G} {v : α → G} {n : Nat} : ∀ (rels : List (Word α)) (a : Nat), Fits x v a (letters rels) →
+    a + (letters rels).length ≤ n → ((∀ P ∈ relPages a rels, Holds x n P) ↔ ∀ r ∈ rels, eval v r = 1)
+  | [], _, _, _ => ⟨fun _ r h => absurd h (List.not_mem_nil r), fun _ P h => absurd h (List.not_mem_nil P)⟩
+  | r :: rels, a, f, h => by
+    rw [letters, List.length_append] at h
+    have f := (fits_append r (letters rels) a).1 f
+    rw [relPages, all_cons, all_cons, rel_hold rels (a + r.length) f.2 (by omega), Holds, pr_run f.1 (by omega)]
+
+theorem pages_list {s : Nat} {rels : List (Word (Fin s))} {x : Nat → G} {n : Nat} :
+    (∀ j, j ≤ pages s rels → pr x (fun q => opens s rels j q = true) n = 1) ↔ ∀ P ∈ pageList s rels, Holds x n P := by
+  have e : ∀ j (h : j < (pageList s rels).length), opens s rels (j+1) = (pageList s rels)[j] := fun j h => by
+    funext q
+    show (match (pageList s rels)[j]? with | some P => P q | none => false) = _
+    rw [List.getElem?_eq_getElem h]
+  rw [← pageList_length]
+  constructor
+  · intro h P hP
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hP
+    rw [← e j hj]
+    exact h (j+1) hj
+  · intro h j hj
+    cases j with
+    | zero => exact pr_none n fun q _ h => Bool.noConfusion h
+    | succ j =>
+      rw [e j hj]
+      exact h _ (List.getElem_mem _ _ hj)
+
+/-- All pages hold exactly when the second room of every generator carries the inverse of the first
+one, every letter room carries its letter, and the relations hold for the first rooms. -/
+theorem pages_hold {s : Nat} {rels : List (Word (Fin s))} {x : Nat → G} :
+    (∀ j, j ≤ pages s rels → pr x (fun q => opens s rels j q = true) (rooms s rels) = 1) ↔
+      (∀ g, g < s → x (2*g+1) = (x (2*g))⁻¹) ∧ Fits x (fun g : Fin s => x (2*g.1)) (2*s) (letters rels) ∧
+        ∀ r ∈ rels, eval (fun g : Fin s => x (2*g.1)) r = 1 := by
+  rw [pages_list, pageList, all_append, all_append, gen_hold s (show 2*s ≤ rooms s rels from Nat.le_add_right _ _), and_assoc]
+  refine and_congr_right fun hx => ?_
+  rw [letter_hold hx (letters rels) (2*s) (Nat.le_refl _) (show 2*s + (letters rels).length ≤ rooms s rels from Nat.le_refl _)]
+  exact and_congr_right fun f => rel_hold rels (2*s) f (show 2*s + (letters rels).length ≤ rooms s rels from Nat.le_refl _)
+
 end RoomsAndPages
 
 #print axioms RoomsAndPages.same_iff
+#print axioms RoomsAndPages.pages_hold
