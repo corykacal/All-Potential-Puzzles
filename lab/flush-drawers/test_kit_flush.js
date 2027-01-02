@@ -92,7 +92,7 @@ test("four different levels that start as a clear mess and get harder", () => {
 });
 
 test("a seed always gives the same kit, and a stored kit can be made again", () => {
-  const quick = {trials: 3000, tuning: 200};
+  const quick = {stages: [[3000, 2, 0, 0], [1000, 1, 2, 16], [300, .5, 4, 24]], finals: 2};
   assert.deepEqual(K.make(11, quick), K.make(11, quick));
   assert.notDeepEqual(K.make(11, quick).bars, K.make(12, quick).bars);
   assert.deepEqual(K.make(kits[0].seed, kits[0].options), kits[0]);
