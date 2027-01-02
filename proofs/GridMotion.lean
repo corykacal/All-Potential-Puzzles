@@ -2,8 +2,8 @@
 WORK IN PROGRESS. Proved: `whole_steps`, the main theorem, for motions in small steps, its
 converse for solids `step_slides`, both together in `small_iff_whole`, the example
 `hook_needs_groups`, and `glide_whole_steps`, the main theorem for continuous motion on any line
-without gaps, and its converse in `glide_iff_whole`. The real numbers are built here as such a
-line. Still missing: the same for ends that are not whole, and single parts for blocks.
+without gaps, and its converse in `glide_iff_whole` and `glide_iff_rounded`. The real numbers are
+built here as such a line. Still missing: single parts for blocks.
 
 Whole steps are enough.
 
@@ -542,13 +542,14 @@ class Continuum (T : Type) extends Line T where
   dense : ∀ {s t}, ¬ le t s → ∃ r, ¬ le r s ∧ ¬ le t r
   sup : ∀ S : T → Prop, (∃ t, S t) → (∃ u, ∀ t, S t → le t u) →
     ∃ m, (∀ t, S t → le t m) ∧ ∀ u, (∀ t, S t → le t u) → le m u
+  floor_le : ∀ t, le (shift zero (whole t)) t
   neg : T → T
   neg_neg : ∀ t, neg (neg t) = t
   neg_le : ∀ {s t}, le s t → le (neg t) (neg s)
   neg_zero : neg zero = zero
   neg_shift : ∀ t n, neg (shift t n) = shift (neg t) (-n)
 
-open Continuum (total dense antisymm neg neg_neg neg_le neg_zero neg_shift)
+open Continuum (total dense antisymm floor_le neg neg_neg neg_le neg_zero neg_shift)
 
 theorem le_self [Line T] (t : T) : le t t := by
   have h := shift_le t (Int.le_refl 0)
@@ -919,6 +920,80 @@ theorem glide_iff_whole [Continuum T] {parts : List P} {axes : List A} (allp : �
   have w := glide_whole_steps allp all m
   rwa [wholes_marks, wholes_marks] at w
 
+open Classical in
+/-- The lower of two places. -/
+noncomputable def lower [Line T] (s t : T) : T := if le s t then s else t
+
+/-- Every part sinks towards its rounded place, but never below `s` cells above it. This keeps
+every bond, because a bond has a whole gap. -/
+theorem lower_bond [Continuum T] (s : T) {r t : T} {k : Int} (h : le (shift r k) t) :
+    le (shift (lower (shift s (whole r)) r) k) (lower (shift s (whole t)) t) := by
+  have i : le (shift (shift s (whole r)) k) (shift s (whole t)) := by
+    rw [shift_shift]
+    refine shift_le s ?_
+    have := whole_mono h
+    rwa [whole_shift] at this
+  have both : ∀ u v : T, le (lower u v) u ∧ le (lower u v) v := fun u v => by
+    unfold lower
+    by_cases c : le u v
+    · rw [if_pos c]
+      exact ⟨le_self _, c⟩
+    · rw [if_neg c]
+      exact ⟨le_of_lt c, le_self _⟩
+  have l := both (shift s (whole r)) r
+  by_cases c : le (shift s (whole t)) t
+  · rw [show lower (shift s (whole t)) t = _ from if_pos c]
+    exact le_trans (shift_mono k l.1) i
+  · rw [show lower (shift s (whole t)) t = _ from if_neg c]
+    exact le_trans (shift_mono k l.2) h
+
+/-- Every legal arrangement can slide to its rounded arrangement. This holds for all rules. -/
+theorem settle [Continuum T] {R : Rules P A} {M : P → Prop} {a : P → A → T} (ok : Legal R a)
+    (seat : ∀ p, ¬ M p → a p = marks (wholes a) p) : Ride R M a 1 (marks (wholes a)) := by
+  obtain ⟨θ, cont, mid, low, high⟩ := hand (T := T) (e := -1) (Or.inr rfl)
+  refine ⟨fun t p x => lower (shift (shift (θ t) 1) (whole (a p x))) (a p x), fun p x => ?_,
+    fun t D hD => let ⟨b, hb, h⟩ := ok D hD; ⟨b, hb, lower_bond _ h⟩, fun p np t => ?_,
+    fun t h => ?_, fun t h => ?_⟩
+  · have c : Continuous fun w => lower w (a p x) := paste continuous_id (continuous_const _) rfl
+    exact c.comp ((continuous_shift _).comp ((continuous_shift _).comp cont))
+  · funext x
+    have e : a p x = mark (whole (a p x)) := congrFun (seat p np) x
+    show lower (shift (shift (θ t) 1) (whole (a p x))) (a p x) = a p x
+    unfold lower
+    by_cases c : le (shift (shift (θ t) 1) (whole (a p x))) (a p x)
+    · rw [if_pos c]
+      refine antisymm c ?_
+      have l : le (mark (-1)) (θ t) := by
+        rcases mid t with ⟨m, _⟩ | ⟨m, _⟩
+        · refine le_trans ?_ m
+          rw [← mark_zero]
+          exact mark_le (by omega)
+        · exact m
+      have := shift_mono (whole (a p x)) (shift_mono 1 l)
+      rwa [shift_mark, Int.add_left_neg, shift_mark, Int.zero_add, ← e] at this
+    · rw [if_neg c]
+  · funext p x
+    dsimp only
+    rw [low t h]
+    refine if_neg fun c => ?_
+    have := whole_mono c
+    rw [whole_shift, whole_shift, whole_zero] at this
+    omega
+  · funext p x
+    dsimp only
+    rw [high t h, shift_mark, Int.add_left_neg, shift_mark, Int.zero_add]
+    exact if_pos (floor_le _)
+
+/-- **A continuous motion joins two arrangements of solids exactly when whole steps join their
+rounded arrangements.** The parts that never move, like the box, have to sit at whole places. -/
+theorem glide_iff_rounded [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {shape : P → (A → Int) → Prop} {M : P → Prop} {a b : P → A → T}
+    (ok : Legal (solids shape) a) (ok' : Legal (solids shape) b)
+    (seat : ∀ p, ¬ M p → a p = marks (wholes a) p) (seat' : ∀ p, ¬ M p → b p = marks (wholes b) p) :
+    Glide (solids shape) M a b ↔ ∃ k, Walk (solids shape) (Step M) (wholes a) k (wholes b) :=
+  ⟨glide_whole_steps allp all, fun ⟨_, w⟩ =>
+    ((settle ok seat).trans ((walk_ride w).trans (settle ok' seat').symm)).glide⟩
+
 /-! ### The real numbers -/
 
 /-- A real number, given by all the fractions below it. The pair `n`, `d` stands for the fraction
@@ -1106,6 +1181,9 @@ noncomputable instance : Continuum Real where
     exact ⟨.frac m c, fun k => j (k n d u), fun k => Int.lt_irrefl _ (k m c v)⟩
   sup S h b := ⟨.union S h b, fun r hr n d i => ⟨r, hr, i⟩,
     fun u hu n d i => i.elim fun r hr => hu r hr.1 n d hr.2⟩
+  floor_le r n d i := Real.under_floor r n d (by
+    have i : (n - r.floor * (d + 1)) * ((0 : Nat) + 1) < 0 * (d + 1) := i
+    omega)
   neg := Real.neg
   neg_neg r := Real.ext (by
     funext n d
@@ -1286,5 +1364,6 @@ end GridMotion
 #print axioms GridMotion.small_iff_whole
 #print axioms GridMotion.glide_whole_steps
 #print axioms GridMotion.glide_iff_whole
+#print axioms GridMotion.glide_iff_rounded
 #print axioms GridMotion.hook_together
 #print axioms GridMotion.hook_needs_groups
