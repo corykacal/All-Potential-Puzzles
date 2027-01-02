@@ -1,4 +1,4 @@
-// Synchronized lanes. See research/three_clocks.md for full tilts and
+// Synchronized lanes. See research/travel/three_clocks.md for full tilts and
 // the omission test. This board uses its own settled-state graph.
 (() => {
   "use strict";
@@ -107,7 +107,7 @@
       if (Array.isArray(start) && start.length===4 && start.every(Number.isInteger))
         return catalog().states.get(start.join());
     }
-    // Physical slips from research/repair_puzzle.md. Substitute a single
+    // Physical slips from research/tilt/repair_puzzle.md. Substitute a single
     // edge, finish the remaining directions, then count the shortest repair.
     // A blocked tilt is still a command. All 3 * length slips are tested.
     function cost(from,path) {

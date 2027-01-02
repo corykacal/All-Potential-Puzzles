@@ -1,4 +1,4 @@
-// Notched Quilt, research/hand_probe.md. Each local orientation has a
+// Notched Quilt, research/puzzles/hand_probe.md. Each local orientation has a
 // unique form Z^z R^r C^c, applied right to left. Z is a half turn.
 // Store cell bits z first, then shared row bits r and column bits c.
 (() => {

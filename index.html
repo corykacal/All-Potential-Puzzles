@@ -71,6 +71,7 @@
   <script defer src="workshop.js"></script>
 </head>
 <body>
+<button id="skip">Skip to the puzzle</button>
 <header>
   <div class="wrap head">
     <div class="brand"><span>All Potential Puzzles</span><h1>Puzzle Workshop</h1></div>
@@ -102,7 +103,7 @@
           <button data-val="start">Start state</button><button data-val="try" hidden>Try it</button>
           <button data-val="win">Win state</button><button data-val="solve">How to solve</button>
         </div>
-        <canvas id="scene" aria-label="3D puzzle preview. Drag to orbit, scroll or pinch to zoom."></canvas>
+        <canvas id="scene" tabindex="0" role="application" aria-label="3D puzzle preview. Drag or use the arrow keys to turn it. Scroll, pinch or press plus and minus to zoom. Press 0 to reset."></canvas>
         <div id="turnTargets" role="group" aria-label="Turn a piece" hidden></div>
         <div class="viewbar">
           <span class="hint">Drag to rotate · Scroll to zoom</span>
@@ -183,7 +184,7 @@
     </section>
     </div>
     <aside class="window">
-      <div class="bar"><h2>Design</h2><button id="defaults" class="text">Reset</button></div>
+      <div class="bar"><h2>Design</h2><button id="defaults" class="text" title="Reset the design">Reset</button></div>
       <section id="forms" hidden aria-label="Physical design">
         <div class="options" id="versions" role="group" aria-label="Physical version"></div>
         <small id="formHint"></small>

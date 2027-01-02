@@ -1,4 +1,4 @@
-// Notched Quilt. The two mirror actions in research/hand_probe.md
+// Notched Quilt. The two mirror actions in research/puzzles/hand_probe.md
 // are actual half turns about different axes in the plane of the tray.
 (() => {
   "use strict";

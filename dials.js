@@ -101,7 +101,7 @@
     }
     throw Error("No synchronized escape.");
   }
-  // See research/convex_words.md, "A network of sliding passages".
+  // See research/gates/convex_words.md, "A network of sliding passages".
   // A unit crossing fixes every heading. At a bend we can connect those
   // headings directly along the slot. First minimize turns, then total
   // angle, among walks with the fewest crossings. Keep a separate prefix

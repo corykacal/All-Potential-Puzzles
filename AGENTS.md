@@ -1,8 +1,8 @@
 # Working on Workshop engines
 
 Work from the repository root. Read the [project rules](../AGENTS.md) and
-[player guide](../WORKSHOP.md). See [Workshop style](../WORKSHOP_STYLE.md)
-for presentation and [Workshop kits](../WORKSHOP_KITS.md) for reuse.
+[player guide](../guides/workshop.md). See [Workshop style](../guides/workshop_style.md)
+for presentation and [Workshop kits](../guides/workshop_kits.md) for reuse.
 Keep the browser build offline and runnable directly from [index.html](index.html).
 
 ## Make it pick up and play
@@ -35,7 +35,7 @@ If the routes are the puzzle, generate the playable connections from the
 seed. Pass that board to the solver, hints, animation, diagrams and mesh
 builder. Scope cached searches to the board and goal. If the play is about
 rearranging a fixed inventory, as in Breakwater, follow the
-[reusable kit workflow](../WORKSHOP_KITS.md) instead.
+[reusable kit workflow](../guides/workshop_kits.md) instead.
 
 Check both sources of variation separately.
 
@@ -60,7 +60,7 @@ actions are free and what the player must enforce. Test a failure too.
 For each claimed physical move, show how the pieces get into position,
 traverse the move and finish. For a claimed minimum, also consider off-route
 motion. Try lifting, simultaneous motion, reversed parts and partial strokes.
-The [lifting argument](../research/lifting.md) separates those obligations.
+The [lifting argument](../research/background/lifting.md) separates those obligations.
 State where the proof stops and measured fit would be needed.
 
 ## Build one repeatable instance
