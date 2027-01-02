@@ -925,6 +925,15 @@ Search the web before proving something, then record here what was found. `says`
 - for: T
 - where: research/puzzles/comb_fit.md
 
+### pair_spaces
+- cite: Joskowicz, Sacks, Computational kinematics, Artif. Intell. 51 (1991) 381-416, https://doi.org/10.1016/0004-3702(91)90115-z and Parametric kinematic tolerance analysis of general planar systems, 1998, https://doi.org/10.1016/s0010-4485(98)00024-4
+- says: The position space of a mechanism is computed by combining the spaces of its interacting pairs of parts. The 1998 method gives each pair a model of how part tolerances change its motion, combines them by linear programming and detects blocking and undercutting.
+- read: abstracts and digests
+- gives: Earlier work for analysing a machine pair by pair. Our pair machines ask which puzzles can be made that way.
+- use: A worst-case clearance check for a finished kit, one contact pair at a time.
+- for: M T
+- where: handoff/universal-research/SPEC_pair_machines.md
+
 ### tolerance_topology
 - cite: Baryshnikov, Bubenik, Kahle, Min-type Morse theory for configuration spaces of hard spheres, IMRN 2014, https://arxiv.org/abs/1108.3061
 - says: If at a given clearance some direction increases every gap that is at its limit, the shape of the position space does not change there (Lemma 3.2, Corollary 3.4). Critical positions of discs are balanced stress graphs (Theorem 4.2).

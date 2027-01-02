@@ -1,6 +1,6 @@
 # Six populations of synchronized tracks
 
-**Finding.** The most prolonged escape in this study had exactly one path and no choices after excluding the immediate reverse. A designer who wants decisions should measure something besides distance. At height 6 with three tracks, a different set maximizes the contribution of the last track than the one that maximizes distance.
+**Finding.** The most prolonged escape in this study had exactly one path and no choices after excluding the immediate reverse. A designer who wants decisions should measure something besides distance. Size alone misleads too. In [Fogleman's Rush Hour database](https://www.michaelfogleman.com/rush/) the component with the most states, 541,934, needs only 15 moves. At height 6 with three tracks, a different set maximizes the contribution of the last track than the one that maximizes distance.
 
 ## Sampling frame and counting rules
 

@@ -132,3 +132,9 @@ The reset condition is genuinely weaker if hidden marks are fixed by N. A hidden
 ## 9. Prior work
 
 Special Lie algebras: J. Milnor, Curvatures of left invariant metrics on Lie groups, Adv. Math. 21 (1976), as described in [Nomizu's paper](https://ir.library.osaka-u.ac.jp/repo/ouka/all/11072/ojm16_01_12.pdf). Uniqueness of triangulations: [Shiota and Yokoi](https://www.ams.org/tran/1984-286-02/S0002-9947-1984-0760983-2/). Standard results used from memory: Whitney immersion, Nash–Tognoli, Chow, Lefschetz, and PL smoothing theory. One short web search for open-loop control of all initial poses on Lie groups found ensemble control and tracking on homogeneous spaces but not this criterion. That search is too small to support a priority claim.
+
+A later reading found these overlaps.
+
+* Theorem 4(a) needs only an immersion. By Cohen (1985), as stated in [Davis and Wilson](https://arxiv.org/abs/2011.00974), N = 2d - a(d) is enough for d>=2, where a(d) is the number of ones in the binary form of d. So SE(2d-1) is true and not the smallest.
+* The Euler characteristic obstruction is close to [Gottlieb (1975)](https://doi.org/10.4310/jdg/1214432674), who shows that the Euler characteristic annihilates the map in cohomology given by evaluating a group action at a point.
+* When dim G>=4 the main step of Theorem 5 also follows from the classification of horizontal and transverse knots by [Martínez-Aguinaga and del Pino, Theorem 1.8](https://arxiv.org/abs/2210.00582).

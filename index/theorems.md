@@ -38,7 +38,7 @@
 - status: lean
 - where: proofs/UniversalPuzzle.lean `machine_iff_undoable` `one_box` `small_machine`
 - says: A finite puzzle, even one where a move shifts many parts at once, is a machine of two-position pieces moved one at a time with rules of at most three pieces exactly when every move can be undone. Plays with k changes of the reading match solutions with k moves. One box with a switch per pair serves all puzzles on N positions with 12N^2+28N+4 further pieces. With g NAND gates telling same or joined positions it takes 4n+3g+4 pieces and a k-move solution needs at most (k+3)(4n+6g+6) piece moves.
-- limits: Logic only. It does not exclude idle loops and it does not build the pieces. A one-way move excludes every machine of this kind.
+- limits: Logic only. It does not exclude idle loops and it does not build the pieces. A one-way move excludes every machine of this kind. That plans which flip one switch at a time can be hard is known (`unary_planning` in known.md).
 - for: M limit
 
 ### loops_kept

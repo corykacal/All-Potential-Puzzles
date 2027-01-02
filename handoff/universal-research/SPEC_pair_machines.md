@@ -15,6 +15,8 @@ This file fixes the definitions for the "universal" group so that its results co
   legal when all three flat mazes allow it, so its space is the 3D maze whose three shadows are the three flat mazes.
 * Equivalently P is a box with full axis-parallel rods drilled through it, one rod for each forbidden pair.
 
+Computing the position space of a mechanism from the spaces of its pairs of parts is known from Joskowicz and Sacks (`pair_spaces` in index/known.md). The theorems here ask the reverse: which puzzles such pairs can make.
+
 Existing theorem to build on, research/universal/guide_limit.md: for interval sliders with arbitrary pair rules, higher homotopy vanishes, and m commuting independent loops need at least 2m sliders.
 
 ## What "the machine is this puzzle" means
