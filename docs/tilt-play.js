@@ -29,7 +29,8 @@
       $("views").querySelector('[data-val="try"]').hidden=!active && !["loop","toggles","quilt"].includes(r.recipe.family);
       $("tiltPanel").hidden=!trying;
       $("tiltOrigin").hidden=true;
-      $("scene").tabIndex=trying?0:-1;
+      // The tray takes the arrow keys here. Elsewhere they turn the model.
+      this.player.viewer.keys=!trying;
       if ($("tiltPicker").open) $("tiltPicker").close();
       if (!active) { this.game=null; return false; }
       if (!this.game || r.recipe.seed!==this.game.recipe.seed ||

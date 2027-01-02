@@ -126,7 +126,7 @@
     out vec4 result;
     const int tile[16]=int[16](${bayer.join(",")});
     float threshold() {
-      ivec2 cell=ivec2(gl_FragCoord.xy/max(1.,floor(pixel+.5)));
+      ivec2 cell=ivec2(gl_FragCoord.xy/(2.*max(1.,floor(pixel+.5))));
       return (float(tile[(cell.x&3)+4*(cell.y&3)])+.5)/16.;
     }
 
@@ -271,7 +271,8 @@
     const ctx=canvas.getContext("2d");
     const layer=document.createElement("canvas"), paint=layer.getContext("2d");
     // Cache channel quantization for every threshold, avoiding divisions in
-    // the innermost loop. The same 4 × 4 tile repeats at full device pixels.
+    // the innermost loop. The same 4 × 4 tile repeats with dots two page
+    // pixels wide, as in the shader. Stills for paper keep single pixel dots.
     const palette=Uint8ClampedArray.from({length:4096},(_,i)=>{
       const v=i&255, d=(bayer[i>>8]+.5)/16;
       return .32*v+.68*51*Math.floor(v/51+d);
@@ -286,7 +287,7 @@
       }
       depth.fill(-Infinity);
       frame.data.fill(0);
-      const shift=pixel>=1.5?1:0;
+      const shift=single?0:pixel>=1.5?2:1;
       for (const mesh of meshes) {
         const {v,f,normals,color}=mesh, masks=creases(mesh), accent=accents.get(f);
         const points=v.map(p=>[(dot(p,right)+offset[0]+1)*w/2,
@@ -387,11 +388,27 @@
       });
       for (const event of ["pointerup","pointercancel","lostpointercapture"])
         canvas.addEventListener(event,e=>pointers.delete(e.pointerId));
+      // A page already scrolling keeps going. A fresh turn of the wheel zooms.
+      let scrolled=-1e3;
+      addEventListener("scroll",()=>{scrolled=performance.now();},{passive:true});
       canvas.addEventListener("wheel",e=>{
+        if (!e.ctrlKey && performance.now()-scrolled<300) return;
         e.preventDefault();
         this.zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-250,250)*.0015));
       },{passive:false});
       canvas.addEventListener("dblclick",()=>this.reset());
+      this.keys=true;
+      canvas.addEventListener("keydown",e=>{
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        const turn={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]}[e.key];
+        if (turn && this.keys) {
+          this.yaw+=turn[0]; this.pitch=clamp(this.pitch+turn[1],-Math.PI/2,Math.PI/2); this.request();
+        } else if (e.key==="+" || e.key==="=") this.zoom(1.15);
+        else if (e.key==="-") this.zoom(1/1.15);
+        else if (e.key==="0") this.reset();
+        else return;
+        e.preventDefault();
+      });
       this.observer=new ResizeObserver(()=>this.request());
       this.observer.observe(canvas);
       this.reset();

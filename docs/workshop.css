@@ -36,6 +36,10 @@ header{
 .head .tools{position:absolute;top:0;bottom:0;right:0;flex-direction:column;justify-content:center}
 .head .tools>*{width:128px}
 
+/* Appears on the first Tab, ahead of the long list. */
+#skip{position:fixed;top:8px;left:8px;z-index:5}
+#skip:not(:focus){clip-path:inset(50%);pointer-events:none}
+
 /* Controls */
 button,.source,input:not([type=range]),select{
   min-height:40px;min-width:0;margin:0;border:1px solid var(--edge);border-radius:var(--round);
@@ -170,14 +174,14 @@ button,.source{--cell:26px}
 main{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:start;gap:14px}
 .workbench{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,29%,372px);align-items:start;gap:14px}
 .previewTrack{display:contents}
-#preview{grid-row:1;grid-column:1}
+#preview{grid-row:1;grid-column:1;scroll-margin-top:8px}
 aside{grid-column:2;grid-row:1/3}
 .instructions{grid-column:1}
 
 /* 3D view */
 .stage{
-  position:relative;height:clamp(380px,calc(100svh - 430px),640px);
-  display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;overflow:hidden;
+  position:relative;height:clamp(420px,calc(100svh - 400px),660px);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;overflow:hidden;
   background:linear-gradient(#d6e6f3,#f1f6f8 60%,#e3e9ec);
 }
 /* A faint tiled floor that fades out before it reaches the horizon. */
@@ -203,7 +207,10 @@ aside{grid-column:2;grid-row:1/3}
 .hint{font-size:13px;color:var(--quiet);flex:1;pointer-events:none}
 #extras{gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #extras button{font-size:13px;min-height:36px;padding:6px 12px}
-#wait{position:absolute;inset:0;display:grid;place-items:center;background:#eef4f8e6;color:var(--deep);font-size:20px;font-weight:700;z-index:2;text-align:center;padding:20px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;background:#eef4f8e6;color:var(--deep);font-size:20px;font-weight:700;z-index:2;text-align:center;padding:20px;
+  /* Quick builds finish before this shows, so small changes do not flash. */
+  animation:appear .1s .2s both}
+@keyframes appear{from{opacity:0}}
 #walk{padding:0 10px}
 #walk>:last-child:not([hidden]){margin-bottom:10px}
 #barDemo{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
@@ -396,9 +403,9 @@ footer .source{font-size:14px}
 }
 /* Fewer toys fit beside the words. They leave from the right. */
 @media(max-width:1410px){
-  .brand::after{width:505px}
+  .brand::after{width:500px}
 }
-@media(max-width:1285px){
+@media(max-width:1275px){
   .brand::after{width:303px}
 }
 @media(max-width:1085px){
@@ -442,7 +449,11 @@ footer .source{font-size:14px}
 @media(max-width:350px){
   #families{grid-template-columns:repeat(4,minmax(0,1fr))}
   #fields,#printFields{grid-template-columns:minmax(0,1fr)}
-  #views button{padding-inline:7px;font-size:12px}
+  #walkControls{gap:6px}
+  #walkControls>button{padding-inline:6px}
+  #walkControls #play{min-width:0}
+  #views{gap:2px;padding-inline:4px}
+  #views button,#views:has([data-val=try]:not([hidden])) button{padding-inline:4px;font-size:12px}
 }
 /* Fingers need more room than a mouse. */
 @media(pointer:coarse){

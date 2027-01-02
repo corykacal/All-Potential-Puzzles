@@ -23,16 +23,16 @@
     if (family==="loop") { viewer.yaw=0;viewer.pitch=1.29;viewer.factor=1.18; }
     if (family==="quilt") { viewer.yaw=0;viewer.pitch=1.32;viewer.factor=1.18; }
   }
+  const subtitle=id=>id==="ferry"?"Move the gap":engines[id].subtitle;
   for (const [id,e] of Object.entries(engines)) {
     const b=document.createElement("button");
     b.dataset.val=id; b.dataset.icon=Object.keys(PuzzleForms.forms[id]||{})[0]||id;
-    const subtitle=id==="ferry"?"Move the gap":e.subtitle;
-    b.innerHTML='<div><strong>'+e.title+'</strong><span>'+subtitle+'</span></div>';
+    b.innerHTML='<div><strong>'+e.title+'</strong><span>'+subtitle(id)+'</span></div>';
     $("families").append(b);
   }
   function toast(message) {
     clearTimeout(toastTimer); $("toast").textContent=message; $("toast").hidden=false;
-    toastTimer=setTimeout(()=>$("toast").hidden=true,3800);
+    toastTimer=setTimeout(()=>$("toast").hidden=true,Math.max(3800,70*message.length));
   }
   function group(id,action) {
     $(id).onclick=event=>{
@@ -165,6 +165,16 @@
     if (chosen.top<box.top+8) list.scrollTop-=box.top+8-chosen.top;
     else if (chosen.bottom>box.bottom-8) list.scrollTop+=chosen.bottom-box.bottom+8;
   }
+  // Show the model when the choice was made further down the page.
+  function showPreview() {
+    const top=$("preview").getBoundingClientRect().top;
+    if (top>=0 && top<innerHeight*.65) return;
+    $("preview").scrollIntoView();
+  }
+  // Keep the address on the chosen puzzle, so a reload or bookmark returns to it.
+  function address(name) {
+    try { history.replaceState(null,"","#"+name); } catch {}
+  }
   function refresh() {
     mark("families",family); showChosen(); mark("level",level);
     const custom=read("printFields").pitch!==currentEngine().defaults(level,size).pitch;
@@ -172,9 +182,14 @@
     mark("mode",expert?"expert":"basic"); mark("views",view);
     mark("extras",view);
   }
+  // Nothing under a failure message can be reached with the keyboard.
+  function coverPreview(covered) {
+    for (const part of [$("views"),$("scene"),document.querySelector(".viewbar")]) part.inert=covered;
+  }
   function busy(value) {
     for (const id of ["download","pdf","copy","save","guideFile","printGuide","parts","format"]) $(id).disabled=value;
     $("wait").hidden=!value;
+    coverPreview(false);
     $("wait").textContent="Building your puzzle…";
   }
   function schedule(delay=180,seedChanged=false) {
@@ -205,7 +220,8 @@
             if (fix) b.onclick=()=>{fields(fix.params);schedule(20);};
           };
         }
-        $("wait").textContent="Adjust the design settings to generate a model.";
+        $("wait").textContent=e.message;
+        coverPreview(true);
         $("stats").replaceChildren();
         document.querySelector(".instructions").hidden=true;
       }
@@ -215,12 +231,13 @@
   group("families",id=>{
     legacy=false;
     family=id; toggleRule="Restricted"; dotMode="Moving dot"; form=Object.keys(PuzzleForms.forms[id]||{})[0];
-    view="start"; resetView(); preset();
+    view="start"; resetView(); preset(); address(id);
   });
+  $("families").addEventListener("click",event=>{if (event.target.closest("button")) showPreview();});
   group("versions",id=>{
     const shared=form!=="corners" && id!=="corners"?params():read("printFields");
     form=id;
-    view="start"; viewer.reset(); fields(shared);schedule(30);
+    view="start"; viewer.reset(); fields(shared);schedule(30); address(id);
   });
   group("ruleChoice",v=>{
     toggleRule=v;mark("ruleChoice",v);schedule(30);
@@ -288,6 +305,7 @@
     changeSeed(20);
   };
   $("defaults").onclick=()=>{legacy=false;toggleRule="Restricted";dotMode="Moving dot";level=1;size=1;autoSize=true;$("seed").value=42;$("labelChoice").value="name";preset();};
+  $("skip").onclick=()=>{$("scene").focus({preventScroll:true});$("preview").scrollIntoView();};
   $("top").onclick=()=>viewer.top();
   $("resetView").onclick=resetView;
   $("plus").onclick=()=>viewer.zoom(1.22);
@@ -506,7 +524,7 @@
     $("kitNote").replaceChildren((legacy?"Original kit. Reset for a new board. ":"")+info.challenge+" ",kits);
     const name=engines[family].title;
     $("caption").dataset.icon=form||family;
-    $("caption").textContent=name+"  ·  "+(family==="breakwater"?dotMode:physical()?.[0]||"3D preview");
+    $("caption").textContent=name+"  ·  "+(family==="breakwater"?dotMode:physical()?.[0]||subtitle(family));
     const instructions=document.querySelector(".instructions");
     instructions.hidden=false;
     instructions.dataset.tray=["posts","gate"].includes(form)?"notched":"plain";
@@ -560,7 +578,7 @@
       const bytes=await challengePDF(r,{...kit(r),diagrams:$("diagrams")});
       const suffix=isTransfer()?r.recipe.params.rule.toLowerCase():["easy","medium","hard","expert"][r.recipe.level];
       if (r===result) save(bytes,"application/pdf","-"+(family==="comb"?"":suffix+"-")+"challenge.pdf");
-    } catch (e) {toast("Could not make this PDF. Use Print guide below. "+e.message);}
+    } catch (e) {toast("Could not make this PDF. Use Print how to play instead. "+e.message);}
   };
   $("download").onclick=()=>{
     const set=selection(), key=$("parts").value;
