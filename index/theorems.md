@@ -336,6 +336,14 @@
 - limits: A contact at s sees the exact motion q + w x s, the limit of long levers. Rods of finite size, true rotations and the homotopy type of the free set are not in Lean.
 - for: A
 
+### rooms_and_pages
+- status: lean
+- where: proofs/RoomsAndPages.lean `every_presentation` `rooms_and_pages` `pages_and_rooms` `words_match` `pages_hold`
+- says: Every finite presentation of a group can be written as rooms and pages. The rooms stand in a fixed order, a page opens some of them, and its relation says that the product over its open rooms, in the order of the rooms, is trivial. With s generators, t relations and L letters in the relations together there are 2s+L rooms and the pages 0 to s+L+t. Page 0 opens no room. The group with one generator for each room and one relation for each page is the given group, and two maps of words that work letter by letter respect the relations and undo each other.
+- limits: Algebra only. That the closed plays of the one loose part form the group of the rooms and pages is not in Lean yet. The numbers are not the smallest possible. No source was found that states this form.
+- for: A
+- needs: tietze_moves
+
 ### planar_part
 - status: written
 - where: research/universal/planar_part.md; lab/planar_part.py; lab/test_planar_part.py

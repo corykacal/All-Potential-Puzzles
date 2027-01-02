@@ -1,16 +1,40 @@
 /-!
 # Every finite presentation as rooms and pages
 
-WORK IN PROGRESS. The file `OneBodyLoops.lean` studies one loose part in a housing. Its closed
-plays should form a group with one generator for each room and one relation for each page. The
-rooms stand in a fixed order. A page opens some of the rooms. Its relation says that the product
-of the generators of its open rooms, taken in the order of the rooms, is trivial.
+One loose part can sit in a housing with rooms in a fixed order and with pages. A page opens some of
+the rooms. The file `OneBodyLoops.lean` studies the closed plays of this part. Its goal is that they
+form a group with one generator for each room and one relation for each page. The relation says that
+the product of the generators of the open rooms, in the order of the rooms, is trivial.
 
-This file is about the algebra only. The goal is a proof that every finite presentation of a
-group can be brought into this form. Unproved so far: the comparison of the two presentations.
+This file proves the algebra that is left. Every finite presentation of a group can be brought into
+this form. So as soon as the closed plays are known to form the group of the rooms and pages, one
+loose part carries every finitely presented group of loops.
 
-The method is the one of H. Tietze (1908): add a generator together with a relation that
-defines it.
+The rooms and pages are explicit. Let the presentation have `s` generators, `t` relations and `L`
+letters in the relations together.
+
+* There are `2 s + L` rooms. Rooms `2 g` and `2 g + 1` stand for the generator `g` and its inverse.
+  Every letter of every relation has one more room, in the order of the relations.
+* There are the pages `0`, ..., `s + L + t`. Page `0` opens no room. One page for each generator opens
+  its two rooms. One page for each letter opens its room and the room of the opposite letter. One page
+  for each relation opens the rooms of its letters.
+
+What is proved:
+
+* `words_match`. Words in the generators up to the given relations and words in the rooms up to the
+  relations of the pages are the same. Two maps of words, letter by letter, respect the relations
+  and undo each other.
+* `rooms_and_pages`. A group with one generator for each room and one relation for each page is the
+  group of the presentation. The generator `g` is the element of room `2 g`.
+* `pages_and_rooms`. The other direction.
+* `every_presentation` puts both together with the numbers of rooms and pages.
+* `presents_iff`, `presents_iso` and `byPages_iff` compare the ways to say that a group has a given
+  presentation. `pres_presents` shows that every presentation has its group.
+
+The method is the one of H. Tietze (1908): add a generator together with a relation that defines it.
+
+Not covered: that the closed plays of the loose part form the group of the rooms and pages. This is
+the subject of `OneBodyLoops.lean`. The number of rooms and pages is not the smallest possible.
 -/
 
 namespace RoomsAndPages
@@ -478,7 +502,369 @@ theorem pages_hold {s : Nat} {rels : List (Word (Fin s))} {x : Nat → G} :
   rw [letter_hold hx (letters rels) (2*s) (Nat.le_refl _) (show 2*s + (letters rels).length ≤ rooms s rels from Nat.le_refl _)]
   exact and_congr_right fun f => rel_hold rels (2*s) f (show 2*s + (letters rels).length ≤ rooms s rels from Nat.le_refl _)
 
+/-! ## The letter of a room -/
+
+/-- The letter that a room stands for: a generator, its inverse, or a letter of a relation. -/
+def stands {s : Nat} {rels : List (Word (Fin s))} (q : Fin (rooms s rels)) : Fin s × Bool :=
+  if h : q.1 < 2*s then (⟨q.1/2, by omega⟩, q.1 % 2 == 0)
+  else (letters rels)[q.1 - 2*s]'(by have h1 := q.2; unfold rooms at h1; omega)
+
+/-- The value of every room when the generator `g` has the value `v g`. -/
+def put {s : Nat} {rels : List (Word (Fin s))} (v : Fin s → G) (q : Nat) : G :=
+  if h : q < rooms s rels then letter v (stands ⟨q, h⟩) else 1
+
+/-- When all pages hold, every room carries its letter. -/
+theorem room_value {s : Nat} {rels : List (Word (Fin s))} {x : Nat → G}
+    (h : ∀ j, j ≤ pages s rels → pr x (fun q => opens s rels j q = true) (rooms s rels) = 1) (q : Fin (rooms s rels)) :
+    x q.1 = letter (fun g : Fin s => x (2*g.1)) (stands q) := by
+  obtain ⟨hx, f, -⟩ := pages_hold.1 h
+  rw [stands]
+  split
+  · next l =>
+    rcases Nat.mod_two_eq_zero_or_one q.1 with e | e
+    · rw [e]
+      show x q.1 = x (2*(q.1/2))
+      rw [show 2*(q.1/2) = q.1 by omega]
+    · rw [e]
+      show x q.1 = (x (2*(q.1/2)))⁻¹
+      rw [← hx (q.1/2) (by omega), show 2*(q.1/2)+1 = q.1 by omega]
+  · next l =>
+    have e := (fits_get (letters rels) (2*s)).1 f (q.1 - 2*s) (by have h1 := q.2; unfold rooms at h1; omega)
+    rwa [show 2*s + (q.1 - 2*s) = q.1 by omega] at e
+
+theorem stands_first {s : Nat} {rels : List (Word (Fin s))} (g : Fin s) (h : 2*g.1 < rooms s rels) :
+    stands (⟨2*g.1, h⟩ : Fin (rooms s rels)) = (g, true) := by
+  rw [stands, dif_pos (show 2*g.1 < 2*s by omega)]
+  refine Prod.ext (Fin.ext ?_) ?_
+  · show 2*g.1/2 = g.1
+    omega
+  · show (2*g.1 % 2 == 0) = true
+    rw [show 2*g.1 % 2 = 0 by omega]
+    rfl
+
+theorem first_lt {s : Nat} {rels : List (Word (Fin s))} (g : Fin s) : 2*g.1 < rooms s rels := by
+  have hg := g.2
+  unfold rooms
+  omega
+
+theorem put_first {s : Nat} {rels : List (Word (Fin s))} (v : Fin s → G) (g : Fin s) : put (rels := rels) v (2*g.1) = v g := by
+  rw [put, dif_pos (first_lt g), stands_first]
+  rfl
+
+/-- When the relations hold for `v`, all pages hold for the values of the rooms. -/
+theorem put_hold {s : Nat} {rels : List (Word (Fin s))} {v : Fin s → G} (h : ∀ r ∈ rels, eval v r = 1) :
+    ∀ j, j ≤ pages s rels → pr (put (rels := rels) v) (fun q => opens s rels j q = true) (rooms s rels) = 1 := by
+  have e : (fun g : Fin s => put (rels := rels) v (2*g.1)) = v := funext (put_first v)
+  refine pages_hold.2 ⟨fun g hg => ?_, ?_, by rw [e]; exact h⟩
+  · have e1 : 2*g+1 < rooms s rels := by unfold rooms; omega
+    have e2 := put_first (rels := rels) v ⟨g, hg⟩
+    rw [e2, put, dif_pos e1, stands, dif_pos (show 2*g+1 < 2*s by omega)]
+    have e3 : (⟨(2*g+1)/2, by omega⟩ : Fin s) = ⟨g, hg⟩ := Fin.ext (show (2*g+1)/2 = g by omega)
+    show letter v (⟨(2*g+1)/2, _⟩, (2*g+1) % 2 == 0) = _
+    rw [e3, show (2*g+1) % 2 = 1 by omega]
+    rfl
+  · rw [e, fits_get]
+    intro i hi
+    have e1 : 2*s+i < rooms s rels := by unfold rooms; omega
+    rw [put, dif_pos e1, stands, dif_neg (show ¬ 2*s+i < 2*s by omega)]
+    have e2 : 2*s+i-2*s = i := by omega
+    simp only [e2]
+
+/-! ## Two maps of words -/
+
+/-- The open rooms of a page below `k`, in their order, as a word. -/
+def pageWord (n : Nat) (P : Nat → Bool) : ∀ k, k ≤ n → Word (Fin n)
+  | 0, _ => []
+  | k+1, h => pageWord n P k (Nat.le_of_succ_le h) ++ (if P k then [(⟨k, h⟩, true)] else [])
+
+theorem eval_pageWord {n : Nat} (x : Nat → G) (P : Nat → Bool) : ∀ k (h : k ≤ n),
+    eval (fun q : Fin n => x q.1) (pageWord n P k h) = pr x (fun q => P q = true) k
+  | 0, _ => rfl
+  | k+1, h => by
+    rw [pageWord, eval_append, eval_pageWord x P k, pr]
+    congr 1
+    split
+    · exact mul_one _
+    · rfl
+
+/-- The relations between the rooms: one for each page. It is the word of the open rooms. -/
+def PageRel (n m : Nat) (S : Nat → Nat → Bool) (w : Word (Fin n)) : Prop :=
+  ∃ j, j ≤ m ∧ w = pageWord n (S j) n (Nat.le_refl n)
+
+theorem pageRel_hold {n m : Nat} {S : Nat → Nat → Bool} {x : Nat → G} :
+    (∀ r, PageRel n m S r → eval (fun q : Fin n => x q.1) r = 1) ↔ ∀ j, j ≤ m → pr x (fun q => S j q = true) n = 1 := by
+  constructor
+  · intro h j hj
+    rw [← eval_pageWord x (S j) n (Nat.le_refl n)]
+    exact h _ ⟨j, hj, rfl⟩
+  · rintro h r ⟨j, hj, rfl⟩
+    rw [eval_pageWord]
+    exact h j hj
+
+/-- From words in the generators to words in the rooms. A generator becomes its first room. -/
+def toRooms {s : Nat} (rels : List (Word (Fin s))) (u : Word (Fin s)) : Word (Fin (rooms s rels)) :=
+  u.map fun l => (⟨2*l.1.1, first_lt l.1⟩, l.2)
+
+/-- From words in the rooms to words in the generators. A room becomes the letter it stands for. -/
+def ofRooms {s : Nat} {rels : List (Word (Fin s))} (u : Word (Fin (rooms s rels))) : Word (Fin s) :=
+  u.map fun l => ((stands l.1).1, l.2 == (stands l.1).2)
+
+theorem eval_toRooms {s : Nat} {rels : List (Word (Fin s))} (x : Nat → G) : ∀ u : Word (Fin s),
+    eval (fun q : Fin (rooms s rels) => x q.1) (toRooms rels u) = eval (fun g : Fin s => x (2*g.1)) u
+  | [] => rfl
+  | l :: u => congrArg (letter (fun g : Fin s => x (2*g.1)) l * ·) (eval_toRooms x u)
+
+theorem letter_sign (v : α → G) (l : α × Bool) (e : Bool) : letter v (l.1, e == l.2) = letter (fun _ : Unit => letter v l) ((), e) := by
+  obtain ⟨a, d⟩ := l
+  cases e <;> cases d
+  · exact (inv_inv _).symm
+  · rfl
+  · rfl
+  · rfl
+
+theorem eval_ofRooms {s : Nat} {rels : List (Word (Fin s))} {x : Nat → G}
+    (h : ∀ j, j ≤ pages s rels → pr x (fun q => opens s rels j q = true) (rooms s rels) = 1) : ∀ u : Word (Fin (rooms s rels)),
+    eval (fun g : Fin s => x (2*g.1)) (ofRooms u) = eval (fun q : Fin (rooms s rels) => x q.1) u
+  | [] => rfl
+  | l :: u => by
+    show letter _ ((stands l.1).1, l.2 == (stands l.1).2) * eval _ (ofRooms u) = letter _ l * eval _ u
+    rw [eval_ofRooms h u, letter_sign, ← room_value h l.1]
+    rfl
+
+/-- Going to the rooms and back changes nothing. -/
+theorem ofRooms_toRooms {s : Nat} (rels : List (Word (Fin s))) : ∀ u : Word (Fin s), ofRooms (toRooms rels u) = u
+  | [] => rfl
+  | (g, e) :: u => by
+    show ((stands (⟨2*g.1, first_lt g⟩ : Fin (rooms s rels))).1, e == (stands (⟨2*g.1, first_lt g⟩ : Fin (rooms s rels))).2)
+      :: ofRooms (toRooms rels u) = _
+    rw [stands_first, ofRooms_toRooms rels u]
+    cases e <;> rfl
+
+/-- The relations between the rooms that belong to a presentation: one for each page. -/
+def RoomRel (s : Nat) (rels : List (Word (Fin s))) : Word (Fin (rooms s rels)) → Prop :=
+  PageRel (rooms s rels) (pages s rels) (opens s rels)
+
+/-- Values for the first `n` numbers, continued by `1`. -/
+def spread {n : Nat} (x : Fin n → G) (q : Nat) : G := if h : q < n then x ⟨q, h⟩ else 1
+
+theorem spread_eq {n : Nat} (x : Fin n → G) : (fun q : Fin n => spread x q.1) = x :=
+  funext fun q => dif_pos q.2
+
+/-- In the group of the rooms and pages all pages hold. -/
+theorem room_cls {s : Nat} {rels : List (Word (Fin s))} : ∀ j, j ≤ pages s rels →
+    pr (spread fun q => cls (RoomRel s rels) [(q, true)]) (fun q => opens s rels j q = true) (rooms s rels) = 1 :=
+  pageRel_hold.1 fun r hr => by rw [spread_eq]; exact cls_rel hr
+
+/-- The map to the rooms respects the relations. -/
+theorem toRooms_same {s : Nat} {rels : List (Word (Fin s))} {u v : Word (Fin s)} (h : Same (· ∈ rels) u v) :
+    Same (RoomRel s rels) (toRooms rels u) (toRooms rels v) := by
+  have e := same_eval (pages_hold.1 (room_cls (rels := rels))).2.2 h
+  rw [← eval_toRooms, ← eval_toRooms, spread_eq, eval_cls, eval_cls] at e
+  exact cls_eq.1 e
+
+/-- The map back respects the relations. -/
+theorem ofRooms_same {s : Nat} {rels : List (Word (Fin s))} {u v : Word (Fin (rooms s rels))} (h : Same (RoomRel s rels) u v) :
+    Same (· ∈ rels) (ofRooms u) (ofRooms v) := by
+  have hv := put_hold (rels := rels) (v := fun g => cls (· ∈ rels) [(g, true)]) fun r hr => cls_rel hr
+  have e := same_eval (pageRel_hold.2 hv) h
+  rw [← eval_ofRooms hv, ← eval_ofRooms hv, funext (put_first _), eval_cls, eval_cls] at e
+  exact cls_eq.1 e
+
+/-- Going to the generators and back changes a word of rooms only by relations of pages. -/
+theorem toRooms_ofRooms {s : Nat} {rels : List (Word (Fin s))} (w : Word (Fin (rooms s rels))) :
+    Same (RoomRel s rels) (toRooms rels (ofRooms w)) w := by
+  have e := (eval_toRooms (rels := rels) _ (ofRooms w)).trans (eval_ofRooms room_cls w)
+  rw [spread_eq, eval_cls, eval_cls] at e
+  exact cls_eq.1 e
+
+/-- Words in the generators up to the given relations and words in the rooms up to the relations of
+the pages are the same thing. Both maps work letter by letter, both respect the relations, and they
+undo each other up to the relations. -/
+theorem words_match (s : Nat) (rels : List (Word (Fin s))) :
+    (∀ u v, toRooms rels (u ++ v) = toRooms rels u ++ toRooms rels v) ∧
+    (∀ u v, ofRooms (rels := rels) (u ++ v) = ofRooms u ++ ofRooms v) ∧
+    (∀ u v, Same (· ∈ rels) u v ↔ Same (RoomRel s rels) (toRooms rels u) (toRooms rels v)) ∧
+    (∀ u v, Same (RoomRel s rels) u v ↔ Same (· ∈ rels) (ofRooms u) (ofRooms v)) ∧
+    (∀ u, ofRooms (toRooms rels u) = u) ∧
+    ∀ w, Same (RoomRel s rels) (toRooms rels (ofRooms w)) w := by
+  refine ⟨fun u v => List.map_append _ u v, fun u v => List.map_append _ u v, fun u v => ⟨toRooms_same, fun h => ?_⟩,
+    fun u v => ⟨ofRooms_same, fun h => ?_⟩, ofRooms_toRooms rels, toRooms_ofRooms⟩
+  · have e := ofRooms_same h
+    rwa [ofRooms_toRooms, ofRooms_toRooms] at e
+  · exact (toRooms_ofRooms u).symm.trans ((toRooms_same h).trans (toRooms_ofRooms v))
+
+/-! ## Groups given by a presentation -/
+
+/-- `H` is the group with the generators `v a` and the relations `R`. The relations hold, every
+element is the value of a word, and values of the generators in any other group where the relations
+hold come from a map that respects products. -/
+structure Presents (R : Word α → Prop) (v : α → H) : Prop where
+  holds : ∀ r, R r → eval v r = 1
+  made : ∀ h : H, ∃ w, eval v w = h
+  maps : ∀ (K : Type) [Grp K] (y : α → K), (∀ r, R r → eval y r = 1) → ∃ f : H → K, Hom f ∧ ∀ a, f (v a) = y a
+
+/-- Every presentation has its group: the classes of words. -/
+theorem pres_presents : Presents R (fun a => cls R [(a, true)]) where
+  holds _ := cls_rel
+  made := by
+    rintro ⟨w⟩
+    exact ⟨w, eval_cls w⟩
+  maps K _ y h := ⟨Quotient.lift (eval y) fun _ _ s => same_eval h s, by
+    rintro ⟨a⟩ ⟨b⟩
+    exact eval_append y a b, fun a => mul_one (y a)⟩
+
+/-- The same statement in other words: every element is the value of a word, and two words have the
+same value exactly when the relations turn one into the other. -/
+theorem presents_iff {v : α → H} :
+    Presents R v ↔ (∀ h : H, ∃ w, eval v w = h) ∧ ∀ u w, eval v u = eval v w ↔ Same R u w := by
+  constructor
+  · intro h
+    refine ⟨h.made, fun u w => ⟨fun e => ?_, same_eval h.holds⟩⟩
+    obtain ⟨f, hf, hv⟩ := h.maps (Pres R) (fun a => cls R [(a, true)]) fun _ => cls_rel
+    have t : ∀ w, f (eval v w) = cls R w := fun w => by rw [hom_eval hf, funext hv, eval_cls]
+    exact cls_eq.1 (by rw [← t u, ← t w, e])
+  · rintro ⟨made, same⟩
+    refine ⟨fun r hr => ?_, made, fun K _ y hy => ?_⟩
+    · have e := Same.rel (R := R) [] [] hr
+      rw [List.nil_append, List.append_nil] at e
+      exact (same r []).2 e
+    · have t : ∀ w, eval y (Classical.choose (made (eval v w))) = eval y w := fun w =>
+        same_eval hy ((same _ _).1 (Classical.choose_spec (made (eval v w))))
+      refine ⟨fun h => eval y (Classical.choose (made h)), fun a b => ?_, fun a => ?_⟩
+      · obtain ⟨u, rfl⟩ := made a
+        obtain ⟨w, rfl⟩ := made b
+        show eval y (Classical.choose (made (eval v u * eval v w))) = _
+        rw [← eval_append, t, eval_append, ← t u, ← t w]
+      · have e := t [(a, true)]
+        have e1 : eval v [(a, true)] = v a := mul_one (v a)
+        rw [e1] at e
+        exact e.trans (mul_one (y a))
+
+/-- A group with the generators `v a` and the relations `R` is the group of classes of words. -/
+theorem presents_iso {v : α → H} (h : Presents R v) : ∃ (f : H → Pres R) (g : Pres R → H), Hom f ∧ Hom g ∧
+    (∀ a, g (f a) = a) ∧ (∀ c, f (g c) = c) ∧ ∀ w, f (eval v w) = cls R w := by
+  obtain ⟨f, hf, hv⟩ := h.maps (Pres R) (fun a => cls R [(a, true)]) fun _ => cls_rel
+  have t : ∀ w, f (eval v w) = cls R w := fun w => by rw [hom_eval hf, funext hv, eval_cls]
+  refine ⟨f, Quotient.lift (eval v) fun _ _ s => same_eval h.holds s, hf, ?_, fun a => ?_, ?_, t⟩
+  · rintro ⟨a⟩ ⟨b⟩
+    exact eval_append v a b
+  · obtain ⟨w, rfl⟩ := h.made a
+    rw [t]
+    rfl
+  · rintro ⟨w⟩
+    exact t w
+
+/-- `H` is the group with one generator `x q` for each room `q < n` and one relation for each page
+`j ≤ m`. The relation of page `j` says that the product over its open rooms is trivial. -/
+structure ByPages (n m : Nat) (S : Nat → Nat → Bool) (x : Nat → H) : Prop where
+  page : ∀ j, j ≤ m → pr x (fun q => S j q = true) n = 1
+  made : ∀ h : H, ∃ w : Word (Fin n), eval (fun q => x q.1) w = h
+  maps : ∀ (K : Type) [Grp K] (y : Nat → K), (∀ j, j ≤ m → pr y (fun q => S j q = true) n = 1) →
+    ∃ f : H → K, Hom f ∧ ∀ q, q < n → f (x q) = y q
+
+/-- This is the presentation by the words of the open rooms. -/
+theorem byPages_iff {n m : Nat} {S : Nat → Nat → Bool} {x : Nat → H} :
+    ByPages n m S x ↔ Presents (PageRel n m S) (fun q : Fin n => x q.1) := by
+  constructor
+  · intro h
+    refine ⟨pageRel_hold.2 h.page, h.made, fun K _ y hy => ?_⟩
+    obtain ⟨f, hf, e⟩ := h.maps K (spread y) (pageRel_hold.1 (by rw [spread_eq]; exact hy))
+    exact ⟨f, hf, fun q => (e q.1 q.2).trans (dif_pos q.2)⟩
+  · intro h
+    refine ⟨pageRel_hold.1 h.holds, h.made, fun K _ y hy => ?_⟩
+    obtain ⟨f, hf, e⟩ := h.maps K (fun q => y q.1) (pageRel_hold.2 hy)
+    exact ⟨f, hf, fun q hq => e ⟨q, hq⟩⟩
+
+/-! ## The theorem -/
+
+/-- Take the rooms and pages of a presentation. A group with one generator for each room and one
+relation for each page is the group of the presentation. The generator `g` is the element of
+room `2 g`. -/
+theorem rooms_and_pages {s : Nat} {rels : List (Word (Fin s))} {x : Nat → H}
+    (h : ByPages (rooms s rels) (pages s rels) (opens s rels) x) : Presents (· ∈ rels) (fun g : Fin s => x (2*g.1)) where
+  holds := (pages_hold.1 h.page).2.2
+  made a := by
+    obtain ⟨w, rfl⟩ := h.made a
+    exact ⟨ofRooms w, eval_ofRooms h.page w⟩
+  maps K _ y hy := by
+    obtain ⟨f, hf, e⟩ := h.maps K (put (rels := rels) y) (put_hold hy)
+    exact ⟨f, hf, fun g => by rw [e _ (first_lt g), put_first]⟩
+
+/-- The other direction. A group with the given presentation has one generator for each room and one
+relation for each page, when every room carries its letter. -/
+theorem pages_and_rooms {s : Nat} {rels : List (Word (Fin s))} {v : Fin s → H} (h : Presents (· ∈ rels) v) :
+    ByPages (rooms s rels) (pages s rels) (opens s rels) (put (rels := rels) v) where
+  page := put_hold h.holds
+  made a := by
+    obtain ⟨w, rfl⟩ := h.made a
+    exact ⟨toRooms rels w, by rw [eval_toRooms, funext (put_first v)]⟩
+  maps K _ y hy := by
+    obtain ⟨f, hf, e⟩ := h.maps K (fun g => y (2*g.1)) (pages_hold.1 hy).2.2
+    refine ⟨f, hf, fun q hq => ?_⟩
+    rw [put, dif_pos hq, hom_letter hf, funext e, ← room_value hy ⟨q, hq⟩]
+
+/-- Every room is open on some page. -/
+theorem room_opens {s : Nat} {rels : List (Word (Fin s))} {q : Nat} (h : q < rooms s rels) :
+    ∃ j, j ≤ pages s rels ∧ opens s rels j q = true := by
+  have find : ∀ P ∈ pageList s rels, P q = true → ∃ j, j ≤ pages s rels ∧ opens s rels j q = true := by
+    intro P hP hq
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hP
+    refine ⟨j+1, by rw [← pageList_length]; exact hj, ?_⟩
+    show (match (pageList s rels)[j]? with | some P => P q | none => false) = true
+    rw [List.getElem?_eq_getElem hj]
+    exact hq
+  have gen : ∀ k, q < 2*k → ∃ P ∈ genPages k, P q = true := by
+    intro k
+    induction k with
+    | zero => intro h; omega
+    | succ k ih =>
+      intro h
+      rcases Nat.lt_or_ge q (2*k) with l | l
+      · obtain ⟨P, hP, e⟩ := ih l
+        exact ⟨P, List.mem_append.2 (.inl hP), e⟩
+      · refine ⟨two (2*k) (2*k+1), List.mem_append.2 (.inr (List.mem_cons_self _ _)), ?_⟩
+        simp only [two, Bool.or_eq_true, beq_iff_eq]
+        omega
+  have let' : ∀ (w : Word (Fin s)) (a : Nat), a ≤ q → q < a + w.length → ∃ P ∈ letterPages a w, P q = true := by
+    intro w
+    induction w with
+    | nil => intro a h1 h2; exact absurd h2 (Nat.not_lt.2 h1)
+    | cons l w ih =>
+      intro a h1 h2
+      rw [List.length_cons] at h2
+      rcases Nat.lt_or_ge a q with k | k
+      · obtain ⟨P, hP, e⟩ := ih (a+1) k (by omega)
+        exact ⟨P, List.mem_cons_of_mem _ hP, e⟩
+      · refine ⟨_, List.mem_cons_self _ _, ?_⟩
+        simp only [two, Bool.or_eq_true, beq_iff_eq]
+        omega
+  rcases Nat.lt_or_ge q (2*s) with l | l
+  · obtain ⟨P, hP, e⟩ := gen s l
+    exact find P (List.mem_append.2 (.inl (List.mem_append.2 (.inl hP)))) e
+  · obtain ⟨P, hP, e⟩ := let' (letters rels) (2*s) l h
+    exact find P (List.mem_append.2 (.inl (List.mem_append.2 (.inr hP)))) e
+
+/-- Every finite presentation has rooms and pages. Let it have `s` generators and the relations
+`rels` with `L` letters in all. There are `2 s + L` rooms and the pages `0`, ..., `s + L + t`, where
+`t` is the number of relations. Page `0` opens no room, and every room is open on some page. Every
+group with one generator for each room and one relation for each page is the group of the
+presentation, and the group of the presentation has such generators. -/
+theorem every_presentation (s : Nat) (rels : List (Word (Fin s))) : ∃ (n m : Nat) (S : Nat → Nat → Bool),
+    n = 2 * s + (letters rels).length ∧ m = s + (letters rels).length + rels.length ∧
+    (∀ q, S 0 q = false) ∧ (∀ q, q < n → ∃ j, j ≤ m ∧ S j q = true) ∧
+    (∀ (H : Type) [Grp H] (x : Nat → H), ByPages n m S x → Presents (· ∈ rels) fun g : Fin s => x (2*g.1)) ∧
+    ∀ (H : Type) [Grp H] (v : Fin s → H), Presents (· ∈ rels) v → ∃ x : Nat → H, (∀ g : Fin s, x (2*g.1) = v g) ∧ ByPages n m S x :=
+  ⟨rooms s rels, pages s rels, opens s rels, rfl, rfl, fun _ => rfl, fun _ h => room_opens h, fun _ _ _ h => rooms_and_pages h,
+    fun _ _ v h => ⟨put (rels := rels) v, put_first v, pages_and_rooms h⟩⟩
+
 end RoomsAndPages
 
 #print axioms RoomsAndPages.same_iff
 #print axioms RoomsAndPages.pages_hold
+#print axioms RoomsAndPages.words_match
+#print axioms RoomsAndPages.presents_iff
+#print axioms RoomsAndPages.presents_iso
+#print axioms RoomsAndPages.byPages_iff
+#print axioms RoomsAndPages.rooms_and_pages
+#print axioms RoomsAndPages.pages_and_rooms
+#print axioms RoomsAndPages.every_presentation

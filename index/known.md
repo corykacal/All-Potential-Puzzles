@@ -1181,6 +1181,14 @@ Search the web before proving something, then record here what was found. `says`
 - for: A limit
 - where: research/universal/one_machine.md; research/universal/planar_part.md
 
+### tietze_moves
+- cite: Tietze (1908), Über die topologischen Invarianten mehrdimensionaler Mannigfaltigkeiten, Monatshefte für Mathematik und Physik 19, 1-118, https://doi.org/10.1007/BF01736688, and the overview https://en.wikipedia.org/wiki/Tietze_transformations
+- says: Two finite presentations give the same group exactly when finitely many moves turn one into the other. A move adds or drops a relation that follows from the others, or a generator together with a relation that defines it.
+- gives: The method of rooms_and_pages, which adds a generator for the inverse of each generator and one for each letter of a relation.
+- for: A
+- where: proofs/RoomsAndPages.lean
+- read: secondary
+
 ## Hidden information
 
 ### knowledge_sets
