@@ -109,6 +109,7 @@ PairBoard,board_distance board_connected board_machine graph_distance,On a board
 PairGates,relay_exact orThree_exact two_short_bars one_hidden_bar Exact.cheapest Exact.distance,"Pair rules between bars realize ""at least one of k is on"" exactly; 2m+3 three-position bars with m hidden serve m+3 inputs; two short bars or one hidden bar are never enough; every price list keeps its least value",,M A limit
 PairSwitches,every_rule or_chain,Every set of settings of finitely many two-position switches has an exact machine with finitely many hidden bars,PairGates,M
 PanelRanks,mask_idempotent masks_commute,Ranking requirements of universal group panels,UniversalPanel,word
+PartsBag,row_iff stick_iff walls_iff frame_iff plate_iff rod_iff,"Unfinished: a rack of plates and rods made of copies of three shapes, a tile, a bar and a cube, for every list of rules with at most three letters; so far the definitions and the cubes of every solid; the play theorem, the counts and the order of assembly are missing",PlatesOnRods,M
 PassSteps,two_scan contextual,One and two group scans are strictly weaker than three,ThreePass,word
 PeakBudget,collapse class_budget distinct odd_classes,Counting peaks is a budget that retracting motions never raise; each affordable reduced walk is one class,,E
 PeakCharge,odd_value ties,Arithmetic of the extremal slot bound,,cost
