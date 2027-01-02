@@ -1,0 +1,14 @@
+/* Landslide: the tipping pad and the sheet. */
+#landslidePanel:not([hidden]){display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;margin-bottom:8px}
+#landslidePad{display:grid;grid-template-columns:repeat(3,48px);gap:4px}
+#landslidePad button{min-width:0;height:44px;padding:0;font-size:18px;line-height:1}
+#landslidePad [data-side=B],#landslidePad [data-side=F]{grid-column:2}
+#landslidePad [data-side=L]{grid-column:1;grid-row:2}
+#landslidePad [data-side=R]{grid-column:3;grid-row:2}
+#landslidePad [data-side=F]{grid-row:3}
+#landslideActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 220px}
+#landslideActions button{min-height:44px}
+#landslideCount{flex:1 0 100%;font-weight:700}
+#landslidePanel .suggested{background:var(--gold);border-color:#a86f00}
+#landslidePhone[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-4px}
+@media print{#diagrams .landslideStep .board{height:56mm}}
