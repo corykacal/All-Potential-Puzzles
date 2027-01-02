@@ -6586,3 +6586,13 @@ One entry for each known puzzle, with what is the same and what it leaves open. 
 - gives: Pins and mazes between touching blocks were described in 2001. What the patent claims was not checked.
 - for: example
 - where: lab/flush-cube/README.md
+
+### exact_level_graph
+- cite: Chen, Wang, Song, Bickel, Computational Design of High-level Interlocking Puzzles, ACM Transactions on Graphics 41 (4), article 150, 2022, https://doi.org/10.1145/3528223.3530071, code https://github.com/Linsanity81/High-LevelPuzzle
+- says: The level of a burr is the fewest moves that take out the first piece or group. A group moving together in one direction counts as one move. The program builds the graph of all positions reached by grid translations up to the first removal, so the level it reports is exact in that model. A convex voxel shape can only have level 1, so holes must be added. The generator guarantees connected pieces, piece sizes in range and a full way to take the puzzle apart. It does not guarantee the requested level.
+- read: full
+- gives: An exact first-removal count and a generator. Examples have up to 8 pieces and levels from 4 to 30, such as a five-piece cube of side 6 with level 27. Five puzzles were printed.
+- limits: Translations only. A plan found is valid, but failing to find one proves nothing, and its total number of moves need not be least. The paper states no print gap. The entry `interlocking_user_study` covers the play study.
+- use: Score generated burrs and cases by the exact level of their first removal. Reject a convex solid at once when more than one move is wanted. Add empty voxels where a piece needs room for a middle move.
+- for: cost bound example
+- where: research/background/search_design.md research/background/precedents.md research/puzzles/false_twin.md
