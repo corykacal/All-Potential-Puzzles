@@ -108,21 +108,17 @@
     return left;
   }
 
-  /** Every state that clean tilts can reach: next[k] lists the four results, left[k]
-   *  the tilts still needed and stuck counts the states without a way out. */
-  function graph(d, limit = 60000) {
-    const b = plan(d), {N} = b;
+  /** Every state that clean tilts can reach from the start, or from a list of states:
+   *  next[k] lists the four results, left[k] the tilts still needed and stuck counts the
+   *  states without a way out. Null when there are more than limit. */
+  function graph(d, limit = 60000, from) {
+    const b = plan(d), {N} = b, at = [], id = new Map(), next = [];
     if (!fill(b, b.start)) throw Error("Two pieces overlap");
-    const at = [b.start], id = new Map([[code(b, b.start), 0]]), next = [];
+    const find = s => { const key = code(b, s); let n = id.get(key); if (n === undefined) { id.set(key, n = at.length); at.push(s); } return n; };
+    (from || [b.start]).forEach(find);
     for (let k = 0; k < at.length; k++) {
-      const row = [k, k, k, k];
-      if (at[k][0] < N) for (let t = 0; t < 4; t++) {
-        const s = tilt(b, at[k], t), key = code(b, s);
-        let n = id.get(key);
-        if (n === undefined) { if (at.length >= limit) return null; id.set(key, n = at.length); at.push(s); }
-        row[t] = n;
-      }
-      next.push(row);
+      if (at.length > limit) return null;
+      next.push(at[k][0] === N ? [k, k, k, k] : [0, 1, 2, 3].map(t => find(tilt(b, at[k], t))));
     }
     const left = distances(next, k => at[k][0] === N);
     return {b, at, next, left, stuck: left.reduce((a, v) => a + (v < 0), 0)};
@@ -155,19 +151,51 @@
   }
 
   /** The whole world of a box: every position that any handling can lead to, shaking and
-   *  putting the coin back in through the slot included. dead counts the positions from
-   *  which clean tilts can no longer free the coin, mid and max say how many tilts the
-   *  middle and the hardest position need. Null when there are more than limit. */
-  function world(d, limit = 20000) {
-    const b = plan(d), at = [b.start], id = new Map([[code(b, b.start), 0]]), next = [];
-    const find = s => { const key = code(b, s); let n = id.get(key); if (n === undefined) { id.set(key, n = at.length); at.push(s); } return n; };
-    for (let k = 0; k < at.length; k++) {
-      if (at.length > limit) return null;
-      for (const [, s] of nudges(b, at[k])) find(s);
-      next.push(at[k][0] === b.N ? [k] : [0, 1, 2, 3].map(t => find(tilt(b, at[k], t))));
+   *  putting the coin back in through the slot included. size counts them. After a full tilt
+   *  nothing can move any further to that side, so the positions in which the box can come
+   *  to rest are those with such a side. They are returned as a graph. When stuck is 0, clean
+   *  tilts free the coin from everywhere. Null when there are more than limit positions. */
+  function world(d, limit = 1000000) {
+    const b = plan(d), {w, h, N, kind, len, grid} = b, m = len.length, door = b.slot * w + w - 1, unit = kind.map(k => k === 1 ? 1 : w);
+    // A position packs into one number: the coin's cell, then three bits for every bar.
+    const base = b.start.map((c, i) => kind[i] === 1 ? c - c % w : c % w), place = Array(m), rest = [], s = Array(m);
+    for (let i = m - 1, v = 1; i >= 0; i--, v *= 8) place[i] = v;
+    const seen = new Set([b.start.reduce((v, c, i) => i ? v * 8 + (c - base[i]) / unit[i] : c, 0)]), o = place[0];
+    let size = 0;
+    for (const v of seen) {
+      if (seen.size > limit) return null;
+      let u = v, free = 0;                         // one bit for each side to which something can move
+      grid.fill(0);
+      for (let i = m - 1; i; i--) { const p = u % 8; u = (u - p) / 8; let c = s[i] = base[i] + p * unit[i]; for (let k = len[i]; k; k--, c += unit[i]) grid[c] = 1; }
+      const c = s[0] = u;
+      for (let i = 1; i < m; i++) {
+        const p = (s[i] - base[i]) / unit[i], t = kind[i] === 1 ? 1 : 4;
+        if (p && !grid[s[i] - unit[i]] && s[i] - unit[i] !== c) { seen.add(v - place[i]); free |= t; }
+        const e = s[i] + len[i] * unit[i];
+        if (p + len[i] < (t === 1 ? w : h) && !grid[e] && e !== c) { seen.add(v + place[i]); free |= 2 * t; }
+      }
+      if (c === N) { if (!grid[door]) seen.add(v - (N - door) * o); continue; }
+      size++;
+      if (c % w && !grid[c - 1]) { seen.add(v - o); free |= 1; }
+      if (c === door) { seen.add(v + (N - door) * o); free |= 2; } else if (c % w < w - 1 && !grid[c + 1]) { seen.add(v + o); free |= 2; }
+      if (c >= w && !grid[c - w]) { seen.add(v - w * o); free |= 4; }
+      if (c < N - w && !grid[c + w]) { seen.add(v + w * o); free |= 8; }
+      if (free < 15) rest.push(s.slice());
     }
-    const left = distances(next, k => at[k][0] === b.N), inside = [...left].filter((v, k) => at[k][0] < b.N).sort((p, q) => p - q);
-    return {size: inside.length, dead: inside.filter(v => v < 0).length, mid: inside[inside.length >> 1], max: inside[inside.length - 1]};
+    return {...graph(d, Infinity, rest), size, rest: rest.length};
+  }
+
+  /** One list of tilts that frees the coin from every state of a graph without a look. It
+   *  exists exactly when none of them is stuck. Each round takes the state that is closest
+   *  to the way out and plays it, and all the others move along. */
+  function blind(g) {
+    const {next, left} = g; let crowd = [...next.keys()].filter(k => left[k]), word = "";
+    while (crowd.length) {
+      let k = crowd.reduce((p, q) => left[q] < left[p] ? q : p);
+      if (left[k] < 0) return null;
+      while (left[k]) { const t = next[k].findIndex(n => left[n] === left[k] - 1); word += sides[t]; k = next[k][t]; crowd = [...new Set(crowd.map(n => next[n][t]))].filter(n => left[n]); }
+    }
+    return word;
   }
 
   /** Strokes for somebody who could stop every single piece wherever he likes. No trick
@@ -288,37 +316,49 @@
     return {...d, coin: [s[0] % d.w, s[0] / d.w | 0], bars};
   }
 
-  // Bars of two and three cells, tilts of the shortest solution, least share of live steps,
-  // longest dull run, strokes a shaker needs and how many finds the best is picked from.
-  const grades = [
-    {twos: 3, threes: 1, lo: 5, hi: 8, live: .3, dull: 2, strokes: 0, finds: 2},
-    {twos: 4, threes: 1, lo: 9, hi: 13, live: .4, dull: 3, strokes: 500, finds: 3},
-    {twos: 5, threes: 1, lo: 14, hi: 19, live: .4, dull: 3, strokes: 1500, finds: 3},
-    {twos: 6, threes: 2, lo: 20, hi: 30, live: .35, dull: 5, strokes: 4000, finds: 2}];
+  // One set of bars serves all four levels. Tilts of the shortest solution, least share of
+  // live steps, longest dull run, strokes a shaker needs, finds to pick the best from.
+  const kit = {w: 6, h: 6, slot: 5, bars: [3, 3, 2, 2, 2, 2, 2, 2]}, grades = [
+    {lo: 5, hi: 8, live: .3, dull: 2, strokes: 0, finds: 3},
+    {lo: 9, hi: 13, live: .4, dull: 2, strokes: 600, finds: 3},
+    {lo: 14, hi: 19, live: .45, dull: 3, strokes: 1500, finds: 3},
+    {lo: 20, hi: 30, live: .45, dull: 4, strokes: 3000, finds: 3}];
 
-  /** A new box for a level and a seed. Random layouts are tried until enough of them can
-   *  never get stuck, resist shaking and have a start with many tempting wrong sides. */
-  function make(level, seed, tries = 60000) {
-    const G = grades[level], dice = random(seed * 4 + level), finds = [];
-    let count = 0;
-    for (; count < tries && finds.length < G.finds; count++) {
-      const d = scatter(5, 5, 4, [...Array(G.threes).fill(3), ...Array(G.twos).fill(2)], dice), g = d && graph(d, 2000);
-      if (!g || g.stuck) continue;
-      // Everything lies at the front already, so the first tilt is to a side.
-      const fit = [...g.left.keys()].filter(k => g.left[k] >= G.lo && g.left[k] <= G.hi && g.next[k][3] === k);
-      if (!fit.length) continue;
-      const k = fit[dice(fit.length)], q = quality(g, k, 1);
-      if (q.live < G.live || q.dull > G.dull) continue;
-      const e = moved(d, g.at[k]);
-      if (pace(e, 4 * G.strokes) < G.strokes) continue;
-      const all = world(e);
-      if (!all || all.dead) continue;
-      finds.push({d: e, par: g.left[k], states: g.at.length, world: all, ...q, score: q.live + q.trap - q.dull / g.left[k]});
-    }
-    return {...finds.sort((p, q) => q.score - p.score)[0], count};
+  /** True when shaking can lead to a position without a way out. A sample that finds most
+   *  such boxes before the full search of world. */
+  function risky(d, rounds = 1200) {
+    const b = plan(d), dice = random(4), from = []; let s = b.start;
+    for (let k = 1; k <= rounds; k++) { const e = tilt(b, s, dice(4), 1 + dice(b.w - 1)); if (e[0] < b.N) s = e; if (k % 30 === 0) from.push(s); }
+    const g = graph(d, 30000, from);
+    return !g || g.stuck > 0;
   }
 
-  const api = {sides, grades, random, parse, plan, fill, show, tilt, code, graph, solve, replay, nudges, world, least, away, quality, pace, shaken, scatter, moved, make};
+  /** A new box for a level and a seed. Random layouts are tried until enough of them resist
+   *  shaking and have a start with many tempting wrong sides. The best one that can never
+   *  get stuck is taken. */
+  function make(level, seed, tries = 40000) {
+    const G = grades[level], dice = random(seed * 4 + level), finds = [];
+    let count = 0;
+    while (count < tries) {
+      for (; count < tries && finds.length < G.finds; count++) {
+        const d = scatter(kit.w, kit.h, kit.slot, kit.bars, dice), g = d && graph(d, 3000);
+        if (!g || g.stuck) continue;
+        // Everything lies at the front already, so the first tilt is to a side.
+        const fit = [...g.left.keys()].filter(k => g.left[k] >= G.lo && g.left[k] <= G.hi && g.next[k][3] === k);
+        if (!fit.length) continue;
+        const k = fit[dice(fit.length)], q = quality(g, k, 1);
+        if (q.live < G.live || q.dull > G.dull) continue;
+        const e = moved(d, g.at[k]);
+        if (pace(e, 4 * G.strokes) < G.strokes || risky(e)) continue;
+        finds.push({d: e, par: g.left[k], states: g.at.length, ...q, score: q.live + q.trap - q.dull / g.left[k]});
+      }
+      finds.sort((p, q) => q.score - p.score);
+      while (finds.length) { const all = world(finds[0].d); if (all && !all.stuck) return {...finds[0], world: all, count}; finds.shift(); }
+    }
+    return null;
+  }
+
+  const api = {sides, kit, grades, random, parse, plan, fill, show, tilt, code, graph, solve, replay, nudges, world, blind, least, away, quality, pace, shaken, scatter, moved, risky, make};
   globalThis.Landslide = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
