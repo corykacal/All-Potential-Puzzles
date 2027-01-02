@@ -520,6 +520,7 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 
 | Question | Notes |
 | --- | --- |
+| Can every puzzle become a physical object? Start here | [Any puzzle as a box of sliding parts](universal/puzzles.md) |
 | Which properties can a machine keep? | [Levels](universal/levels.md) |
 | Can any checkable rule become a small machine? | [Compact compiler](universal/compact_compiler.md) · [Prior work](universal/compact_machine_prior.md) |
 | Can one box make every puzzle when only one part is exchanged? | [Two loose parts](universal/two_keys.md) |
