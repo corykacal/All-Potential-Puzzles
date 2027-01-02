@@ -1,51 +1,109 @@
-// Solid parts of Landslide in millimetres: a tray with low posts at the corners of the
-// cells, bars and a coin that ride between the posts on a keel, and a flat lid.
-// Still missing: grooves that hold the lid, a print check.
+// Solid parts of Landslide in millimetres: a box with low posts at the corners of the cells,
+// bars and a coin that ride between the posts, a grid lid that slides in from the right, a cup
+// that hooks on to the right wall, and a foot on which the box rocks.
+// Still missing: test_landslide_parts.js (least friction that could wedge a bar, tipping worked
+// out from the meshes), new pictures, and a hold for the foot and the cup when the box is turned
+// over. Next step: write that test, starting with the wedging of each bar length at every place.
 (() => {
   "use strict";
-  const G=PuzzleGeometry,S=PuzzleSolid,range=n=>Array.from({length:n},(_,i)=>i);
-  // Heights in the closed box. The slot is higher than the coin and lower than a bar.
-  const Z={floor:2,post:4,body:4.3,coin:7,slot:7.6,bar:10,lid:10.5,top:12},post=3,wall=4;
-  const round=(x0,y0,x1,y1,r)=>S.offset(S.rect(x0+r,y0+r,x1-r,y1-r),r,24);
+  const G=PuzzleGeometry,S=PuzzleSolid,range=n=>Array.from({length:n},(_,i)=>i),rad=Math.PI/180;
+  // Heights in the closed box. Above lean the edge of the coin and the shoulders of the door
+  // slope in at 45 degrees, so the coin passes and the square edges of a bar do not.
+  const Z={floor:2.4,post:5.4,body:5.8,lean:8.6,piece:11.4,lid:11.9,lip:14.1,rim:16.4,hook:9,cup:9.4};
+  const post=4,wall=3.6,groove=1.7,seat=1;
+  // The foot: half the level part front to back, radius of the rocking edge, angle of the
+  // stop, width of the arms, and how far the edge of the box is beveled.
+  const rock={flat:21,radius:60,angle:30,arm:10,bevel:.5};
+  const round=(x0,y0,x1,y1,r,n=24)=>S.offset(S.rect(x0+r,y0+r,x1-r,y1-r),r,n);
   const box=(w,h,r)=>round(-w/2,-h/2,w/2,h/2,r);
-  const star=(x,y,r)=>[range(10).map(i=>{ const a=Math.PI*(i/5+.5),q=i%2?r*.43:r; return [x+q*Math.cos(a),y+q*Math.sin(a)]; })];
+  const star=(x,y,r)=>[range(10).map(i=>{ const a=Math.PI*(i/5+.5),q=i%2?r*.45:r; return [x+q*Math.cos(a),y+q*Math.sin(a)]; })];
 
+  /** All sizes that the parts share. b and k are half the width of a body and of its keel. */
   function sizes({w,h,slot},P,c) {
-    const X=w*P/2,Y=h*P/2,door=Y-(slot+.5)*P;
-    return {P,c,w,h,X,Y,door,cup:X+wall+P/2+1,body:P-2*c-.1,keel:P-post-2*c,at:(x,y)=>[(x+.5)*P-X,Y-(y+.5)*P]};
+    const X=w*P/2,Y=h*P/2,door=Y-(slot+.5)*P,out=X+wall,cup=out+P/2+.25;
+    // Rise of the rocking edge at a distance past the level part: chords of 5 degrees, then straight.
+    const {flat,radius,angle,bevel}=rock,slope=Math.tan(angle*rad),knots=range(angle/5+1).map(i=>[radius*Math.sin(5*i*rad),radius*(1-Math.cos(5*i*rad))]);
+    const last=knots[knots.length-1],rise=s=>{
+      if (s<=0) return 0;
+      const i=knots.findIndex(k=>k[0]>=s);
+      if (i<0) return last[1]+(s-last[0])*slope;
+      const [a,u]=knots[i-1],[b,v]=knots[i];
+      return u+(v-u)*(s-a)/(b-a);
+    };
+    // The middle of the foot lies half a cell to the right, because the cup makes that side longer.
+    const mid=P/2,height=rise(Y+wall-bevel-flat);
+    return {P,c,w,h,X,Y,door,out,cup,b:P/2-c-.05,k:(P-post)/2-c,at:(x,y)=>[(x+.5)*P-X,Y-(y+.5)*P],
+      foot:{mid,flat:[flat+mid+X-Y,flat],reach:out-mid-2.4,height,rise,knots}};
   }
 
-  const shell=d=>round(-d.X-wall,-d.Y-wall,d.X+wall,d.Y+wall,4);
+  const shell=d=>round(-d.out,-d.Y-wall,d.out,d.Y+wall,3);
+  // Dovetail hooks for the cup on the right wall. grow is the gap around them.
+  const hooks=(d,grow=0)=>[d.door+d.P,d.door+4*d.P].map(y=>[[d.out-.5,y-2.4-grow],[d.out+3+grow,y-4-grow],[d.out+3+grow,y+4+grow],[d.out-.5,y+2.4+grow]]);
+  // The lane that leads out through the wall: half its width, from one x to another.
+  const lane=(d,half,x0,x1)=>S.rect(x0,d.door-half,x1,d.door+half);
+
   function tray(d) {
-    const {P,X,Y,w,h,door}=d,g=P/2+.2,k=(P-post)/2,out=shell(d),past=X+wall+1;
-    const posts=range((w-1)*(h-1)).map(i=>{ const x=(i%(w-1)+1)*P-X,y=(Math.floor(i/(w-1))+1)*P-Y; return round(x-post/2,y-post/2,x+post/2,y+post/2,.7); });
-    const edge=S.rect(-X+post/2,-Y+post/2,X-post/2,Y-post/2),inside=S.rect(-X,-Y,X,Y),lid=S.rect(-X-1.6,-Y-1.6,X+1.6,Y+1.6);
-    return S.layers([{region:out,z0:0,z1:Z.floor},
-      {region:S.union(S.difference(out,edge,S.rect(X-post,door-k,past,door+k)),...posts),z0:Z.floor,z1:Z.post},
-      {region:S.difference(out,inside,S.rect(X-post,door-g,past,door+g)),z0:Z.post,z1:Z.slot},
-      {region:S.difference(out,inside),z0:Z.slot,z1:Z.lid},{region:S.difference(out,lid),z0:Z.lid,z1:Z.top}]);
+    const {P,X,Y,w,h,door,out}=d,full=shell(d),inside=S.rect(-X,-Y,X,Y),hook=hooks(d),far=out+5;
+    const posts=range((w+1)*(h+1)).map(i=>{ const x=i%(w+1)*P-X,y=Math.floor(i/(w+1))*P-Y; return round(x-post/2,y-post/2,x+post/2,y+post/2,.8,12); });
+    const ring=S.difference(full,inside),g=P/2,deep=Z.lid-Z.lean,bed=S.union(full,hook);
+    const sole=S.transform(footprint(d,.2),{dx:d.foot.mid}),slide=m=>S.rect(-X-m,-Y-m,far,Y+m);
+    const side=s=>S.rect(X,door+(s>0?g-deep:-g),out,door+(s>0?g:deep-g));
+    return S.stack([{region:S.difference(bed,sole),z0:0,z1:seat,c0:rock.bevel,rim:bed},{region:bed,z0:seat,z1:Z.floor},
+      {region:S.union(S.difference(ring,lane(d,g-post/2,X-post,far)),...posts.map(p=>S.intersection(p,full)),hook),z0:Z.floor,z1:Z.post},
+      {region:S.union(S.difference(ring,lane(d,g,X-1,far)),hook),z0:Z.post,z1:Z.lean},
+      {region:S.union(S.difference(ring,lane(d,g,X-1,far)),hook),z0:Z.lean,z1:Z.hook},
+      {region:S.difference(ring,lane(d,g,X-1,far)),z0:Z.hook,z1:Z.lid},
+      ...[1,-1].map(s=>({region:side(s),z0:(x,y)=>Z.lean+g-Math.abs(y-door),z1:Z.lid})),
+      {region:S.difference(full,slide(groove)),z0:Z.lid,z1:Z.lip},
+      {region:S.difference(full,slide(0)),z0:Z.lip,z1:Z.rim,c0:groove,rim:slide(0)}]);
   }
 
-  // The open cup in which the coin lands, with a frame around the slot. Its floor shows
-  // the same star as the coin.
+  // The lid carries a window over every cell. No piece fits through a window.
+  function lid(d) {
+    const {P,X,Y,w,h,out}=d,e=groove-.2,g=(P-post)/2;
+    return S.layers([{region:S.difference(S.rect(-X-e,-Y-e,out-.1,Y+e),...range(w*h).map(i=>{ const [x,y]=d.at(i%w,Math.floor(i/w)); return round(x-g,y-g,x+g,y+g,2,12); })),z0:0,z1:2}]);
+  }
+
+  // The cup drops over the hooks from above. Its floor is level with the floor of the box,
+  // and its high side keeps the lid from sliding out.
   function cup(d) {
-    const {P,X,door}=d,g=P/2+.2,x=X+wall,out=shell(d),pan=r=>S.union(S.disc(d.cup,door,r,64),S.rect(x-1,door-r,d.cup,door+r));
-    const full=S.difference(pan(P/2+2.6),out),rim=S.difference(full,pan(P/2+.4)),frame=S.difference(S.rect(x-1,door-g-2.4,x+2.4,door+g+2.4),out);
-    const way=S.rect(x-2,door-g,x+3,door+g);
-    return S.layers([{region:S.union(full,frame),z0:0,z1:Z.floor-.8},{region:S.difference(S.union(full,frame),star(d.cup,door,d.body*.31)),z0:Z.floor-.8,z1:Z.floor},
-      {region:S.difference(S.union(rim,frame),way),z0:Z.floor,z1:5.5},{region:S.difference(frame,way),z0:5.5,z1:Z.slot},{region:frame,z0:Z.slot,z1:Z.lid}]);
+    const {P,Y,door,out,cup}=d,x=out+.3,low=P/2-post/2+.15,high=P/2+.15,deep=5;
+    const pan=r=>S.union(S.intersection(S.disc(cup,door,r,72),S.rect(x,-400,400,400)),S.rect(x,door-r,cup,door+r));
+    const keel=pan(low),base=pan(low+.1),whole=pan(high+1.6),slot=hooks(d,.25),away=S.distance(base);
+    const side=y=>S.rect(x,door+y,x+deep,Y+wall-1);
+    return S.stack([{region:S.difference(whole,keel),z0:(px,py)=>S.within(base,px,py)?0:away(px,py),z1:Z.post},
+      {region:S.difference(keel,star(cup,door,9.5)),z0:0,z1:Z.floor},{region:S.difference(whole,pan(high)),z0:Z.post,z1:Z.cup},
+      {region:S.difference(side(low),slot),z0:0,z1:Z.post},{region:S.difference(side(high),slot),z0:Z.post,z1:Z.hook},
+      {region:side(high),z0:Z.hook,z1:Z.rim}],{creases:base.map(l=>[...l,l[0]])});
   }
 
-  // Bars and coin print upside down, so the face that shows is the smooth one.
+  // The foot: a short bar with two arms at each end. Its underside is level in the middle and
+  // rises towards all four sides, so the box stands level and rocks to a side when pressed.
+  // The arms follow the edges between two of these sides. It prints with the wide side down.
+  function footprint({foot:{flat,reach}},grow=0) {
+    const e=flat[0]-flat[1],far=reach+50,ends=[1,-1].flatMap(a=>[1,-1].map(b=>[[a*e,0],[a*far,b*(far-e)]]));
+    return S.intersection(S.stroke([[[-e,0],[e,0]],...ends],rock.arm+2*grow),S.rect(-reach-grow,e-reach-grow,reach+grow,reach-e+grow));
+  }
+  function foot(d) {
+    const {flat:[a,b],rise,knots,height,reach}=d.foot,top=height+seat,ring=s=>{ const l=S.rect(-a-s,-b-s,a+s,b+s)[0]; return [...l,l[0]]; };
+    const ridges=[1,-1].flatMap(u=>[1,-1].map(v=>[[u*a,v*b],[u*(reach+9),v*(reach+9-a+b)]]));
+    return S.stack([{region:footprint(d),z0:0,z1:(x,y)=>top-rise(Math.max(Math.abs(x)-a,Math.abs(y)-b))}],{creases:[...knots.map(k=>ring(k[0])),...ridges]});
+  }
+
+  // Bars and coin print upside down, so the face that shows is the smooth one. The keel fills
+  // the lane from end to end. Its corners are cut, so it finds its way past the posts, and it
+  // rides on two low runners.
   function bar(d,n) {
-    const L=n*d.P-.4,body=box(L,d.body,2.5),line=S.stroke([[-L/2+6,0],[L/2-6,0]],3,24);
-    return S.stack([{region:S.difference(body,line),z0:0,z1:.6,c0:.6,rim:body},{region:body,z0:.6,z1:Z.bar-Z.body},
-      {region:box(L-3.4,d.keel,2),z0:Z.bar-Z.body,z1:Z.bar-Z.floor}]);
+    const L=n*d.P-.4,high=Z.piece-Z.body,e=L/2-.2,body=box(L,2*d.b,3),line=S.stroke([[-L/2+9,0],[L/2-9,0]],3,24);
+    const keel=[[[-e,1.2-d.k],[1.5-e,-d.k],[e-1.5,-d.k],[e,1.2-d.k],[e,d.k-1.2],[e-1.5,d.k],[1.5-e,d.k],[-e,d.k-1.2]]];
+    const runners=S.union(...[-9,9].map(y=>S.rect(3-e,y-1.5,e-3,y+1.5)));
+    return S.stack([{region:S.difference(body,line),z0:0,z1:.6,c0:.6,rim:body},{region:body,z0:.6,z1:high},
+      {region:keel,z0:high,z1:Z.piece-Z.floor-.4},{region:runners,z0:Z.piece-Z.floor-.4,z1:Z.piece-Z.floor,c1:.4}]);
   }
   function coin(d) {
-    const r=d.body/2,top=Z.coin-Z.body,disc=S.disc(0,0,r,72);
-    return S.stack([{region:S.union(S.difference(disc,S.disc(0,0,r*.74,72)),star(0,0,r*.56)),z0:0,z1:.7},{region:disc,z0:.7,z1:top},
-      {region:box(d.keel,d.keel,2),z0:top,z1:Z.coin-Z.floor}]);
+    const high=Z.piece-Z.body,lean=Z.piece-Z.lean,top=d.b-lean,ring=S.difference(S.disc(0,0,top-1.4,72),star(0,0,9.5));
+    return S.stack([{region:S.difference(S.disc(0,0,d.b,72),ring),z0:0,z1:lean,c0:lean,rim:S.disc(0,0,d.b,72)},{region:ring,z0:.6,z1:lean},
+      {region:S.disc(0,0,d.b,72),z0:lean,z1:high},{region:S.disc(0,0,d.k,72),z0:high,z1:Z.piece-Z.floor,c1:.8}]);
   }
 
   /** Every part where it stands at the start. board is the one from rules.js. */
@@ -56,15 +114,16 @@
       list.push(G.part(name,mesh,color,[x+lo[0]+size[0]/2,y+lo[1]+size[1]/2,z+size[2]/2],rotate,invert));
     };
     add("Tray",tray(d),PuzzleLab.dark,0,0,0);
+    add("Foot",foot(d),PuzzleLab.colors[6],d.foot.mid,0,-d.foot.height,0,true);
     add("Cup",cup(d),amber,0,0,0);
     board.bars.forEach((p,i)=>{
       const [x,y]=d.at(p.x,p.y),s=(p.n-1)/2*pitch,a=p.axis==="x";
       add(names[i],bar(d,p.n),a?blue:teal,x+(a?s:0),y-(a?0:s),Z.floor,a?0:Math.PI/2,true);
     });
     add("Coin",coin(d),amber,...d.at(...board.coin),Z.floor,0,true);
-    add("Lid",S.layers([{region:S.rect(-d.X-1.3,-d.Y-1.3,d.X+1.3,d.Y+1.3),z0:0,z1:Z.top-Z.lid}]),"#d5e4ea",0,0,Z.lid);
+    add("Lid",lid(d),"#d5e4ea",0,0,Z.lid);
     return list;
   }
-  globalThis.LandslideMesh={sizes,parts,Z};
+  globalThis.LandslideMesh={sizes,parts,Z,rock};
   if (typeof module==="object" && module.exports) module.exports=globalThis.LandslideMesh;
 })();
