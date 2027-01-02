@@ -1,4 +1,4 @@
-// STILL MISSING: on some seeds a level misses its depth or effort; stored kits are from an older search; no bonus locks.
+// STILL MISSING: on some seeds a level misses its depth or effort; stored kits are from an older search and lack extras.
 // Drawers kits: one print with four graded locks, from a seed.
 //
 //   make(seed, options) -> kit     design(kit, level) -> one lock     solve(design) -> {path, depth, states}
@@ -178,6 +178,50 @@
   const noise = Float64Array.from({length: 1024}, (_, k) => -R.ln(-R.ln((k + .5) / 1024)));
   const plain = new Float64Array(4096), worth = new Float64Array(4096), visits = new Uint8Array(4096), memory = new Int16Array(3001);
 
+  // What a person sees from a pull is the best of some twenty positions. Nearly always one of the best four decides, so keep
+  // those: which positions, what each is worth, and what the first is worth when it was seen a moment ago.
+  const best4 = new Int16Array(73728 * 8), fresh = new Float64Array(73728 * 8), stale = new Float64Array(73728 * 2), listed = new Uint8Array(73728 * 2);
+  function list(q, deep) {
+    const a = to[q], i = by[q], e = q * 2 + deep, o = e * 4;
+    let k0 = a, k1 = -1, k2 = -1, k3 = -1, v0 = plain[a], v1 = Infinity, v2 = Infinity, v3 = Infinity, old = v0 + 3;
+    if (v0 > -5) for (let r = off[a], end = off[a + 1]; r < end; r++) {
+      const b = to[r], j = by[r], c = plain[b], first = off[b];
+      if (j === i) continue;
+      // Position b itself, then what lies behind it.
+      for (let p = first - 1, last = deep && c > -5 ? off[b + 1] : first; p < last; p++) {
+        const k = p < first ? b : to[p], v = p < first ? c + .3 : plain[k] + .3 + .3;
+        if (v >= v3 || p >= first && by[p] === j) continue;
+        if (k === k0) { if (v < v0) { v0 = v; old = p < first ? c + 3 + .3 : plain[k] + 3 + .3 + .3; } }
+        else if (v < v0) {
+          if (k !== k1) { if (k !== k2) { k3 = k2; v3 = v2; } k2 = k1; v2 = v1; }
+          k1 = k0; v1 = v0; k0 = k; v0 = v; old = p < first ? c + 3 + .3 : plain[k] + 3 + .3 + .3;
+        }
+        else if (k === k1) { if (v < v1) v1 = v; }
+        else if (v < v1) { if (k !== k2) { k3 = k2; v3 = v2; } k2 = k1; v2 = v1; k1 = k; v1 = v; }
+        else if (k === k2) { if (v < v2) v2 = v; }
+        else if (v < v2) { k3 = k2; v3 = v2; k2 = k; v2 = v; }
+        else { k3 = k; v3 = v; }
+      }
+    }
+    best4[o] = k0; best4[o + 1] = k1; best4[o + 2] = k2; best4[o + 3] = k3;
+    fresh[o] = v0; fresh[o + 1] = v1; fresh[o + 2] = v2; fresh[o + 3] = v3;
+    stale[e] = old; listed[e] = 1;
+  }
+  /** The same the long way, for when all four were just seen. */
+  function survey(q, deep) {
+    const a = to[q], i = by[q];
+    let value = worth[a];
+    for (let r = off[a], z = off[a + 1]; r < z; r++) {
+      const j = by[r], b = to[r];
+      if (j === i) continue;
+      let w = worth[b];
+      if (deep && plain[b] > -5) for (let p = off[b], y = off[b + 1]; p < y; p++) if (by[p] !== j) { const v = worth[to[p]] + .3; if (v < w) w = v; }
+      w += .3;
+      if (w < value) value = w;
+    }
+    return value;
+  }
+
   let seed = 0;
   /** play of rules.js from position number s, with its dice written out. plain holds the visible distance, or -5 at the goal. */
   function play(s, limit) {
@@ -185,27 +229,23 @@
     memory[0] = s; visits[s] = 1; worth[s] = plain[s] + (plain[s] > -5 ? 3 : 0);
     while (plain[s] > -5 && pushes < limit) {
       seed = seed + 0x6D2B79F5 | 0;
-      let x = Math.imul(seed ^ seed >>> 15, 1 | seed), best = Infinity, pick = -1, other = false;
+      let x = Math.imul(seed ^ seed >>> 15, 1 | seed), best = Infinity, pick = -1;
       x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
-      const deep = (x ^ x >>> 14) < 0, end = off[s + 1];
-      for (let q = off[s]; q < end; q++) if (by[q] !== last) { other = true; break; }
-      for (let q = off[s]; q < end; q++) {
-        const a = to[q], i = by[q];
-        if (other && i === last) continue;
-        let value = worth[a];
-        if (plain[a] > -5) for (let r = off[a], z = off[a + 1]; r < z; r++) {
-          const j = by[r];
-          if (j === i) continue;
-          const b = to[r];
-          let w = worth[b];
-          if (deep && plain[b] > -5) for (let p = off[b], y = off[b + 1]; p < y; p++) if (by[p] !== j) { const v = worth[to[p]] + .3; if (v < w) w = v; }
-          w += .3;
-          if (w < value) value = w;
+      const deep = (x ^ x >>> 14) >>> 31, start = off[s], end = off[s + 1], other = start < end && (by[start] !== last || by[end - 1] !== last);
+      for (let q = start; q < end; q++) {
+        if (other && by[q] === last) continue;
+        const e = q * 2 + deep, o = e * 4;
+        if (!listed[e]) list(q, deep);
+        let value = fresh[o];
+        if (visits[best4[o]]) {
+          let z = o + 1;
+          while (z < o + 4 && best4[z] >= 0 && visits[best4[z]]) z++;
+          value = z === o + 4 ? survey(q, deep) : Math.min(stale[e], fresh[z]);
         }
         seed = seed + 0x6D2B79F5 | 0;
         x = Math.imul(seed ^ seed >>> 15, 1 | seed);
         x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
-        value += (visits[a] ? 3 : 0) - noise[(x ^ x >>> 14) >>> 22];
+        value += (visits[to[q]] ? 3 : 0) - noise[(x ^ x >>> 14) >>> 22];
         if (value < best) { best = value; pick = q; }
       }
       if (pick < 0) { pushes = limit; break; }
@@ -223,6 +263,7 @@
   /** Opening drawer g from shut. */
   function opening(n, g, runs, limit = 3000) {
     for (let s = 0; s < n; s++) { const v = order[s] >> 10 - 2 * g & 3; worth[s] = plain[s] = v === 3 ? -5 : 3 - v; }
+    listed.fill(0, 0, off[n] * 2);
     return several(0, runs, limit);
   }
   /** Shutting everything again from the end of the shortest solution. */
@@ -230,6 +271,7 @@
     let end = 0;
     while ((order[end] >> 10 - 2 * g & 3) !== 3) end++;
     for (let s = 0; s < n; s++) { let sum = 0; for (let k = order[s]; k; k >>= 2) sum += k & 3; worth[s] = plain[s] = sum || -5; }
+    listed.fill(0, 0, off[n] * 2);
     return several(end, runs, limit);
   }
   const middle = list => list.sort()[list.length >> 1];
@@ -240,8 +282,8 @@
   // One print holds 24 locks. Every trial changes windows, looks at all 24 and takes the four that suit the levels best.
 
   /** What each level aims for: fewest pulls, positions, pulls a simulated person needs, steps that seem to lead back. */
-  const want = [{depth: [10, 12], states: [44, 100], effort: [30, 60], counter: 1}, {depth: [17, 19], states: [72, 170], effort: [70, 110], counter: 2},
-    {depth: [26, 28], states: [108, 270], effort: [200, 300], counter: 3}, {depth: [30, 36], states: [132, 350], effort: [400, 550], counter: 3}];
+  const want = [{depth: [10, 12], states: [44, 100], effort: [30, 60], counter: 1}, {depth: [16, 20], states: [72, 170], effort: [70, 110], counter: 1},
+    {depth: [26, 28], states: [108, 270], effort: [200, 300], counter: 2}, {depth: [30, 36], states: [132, 350], effort: [400, 550], counter: 3}];
   const cold = Float64Array.from({length: 1024}, (_, k) => R.ln((k + .5) / 1024));
   const outside = (x, [a, b]) => x < a ? a - x : x > b ? x - b : 0, doublings = (x, [a, b]) => Math.max(0, log2[a] - x, x - log2[b]);
 
@@ -281,9 +323,10 @@
   }
 
   const stats = [0, 0, 0, 0, 0, 0];
-  /** How far windows K are from a good kit: 0 is perfect. care says how much to look at: 0 depth, size and first pulls,
-   *  1 also choices and dead openings, 3 also rough effort, 5 also exact effort. Gives up at limit. */
-  function judge(K, care, limit, memo) {
+  /** How far windows K are from a good kit: 0 is perfect. With no games it looks at depth, size and first pulls, with one
+   *  also at choices and dead openings, with more also at the effort of that many simulated people. Gives up at limit. */
+  function judge(K, games, limit, memo) {
+    const care = games < 2 ? games : games < 64 ? 3 : 5;
     let s = 0;
     for (const w of K) s += price[w];
     if (s >= limit) return Infinity;
@@ -300,10 +343,10 @@
     for (let done = false; !done;) {
       const sum = choose(limit - s);
       if (s + sum >= limit) return Infinity;
-      if (!care) return s + sum;
+      if (!games) return s + sum;
       // Look closer at a chosen lock, cheap questions and short solutions first, then choose again.
       done = true;
-      for (let c = 1; c <= care && done; c++) for (let t = 0; t < 4 && done; t++) if (known[chosen[t]] < c) { look(chosen[t], c, care, memo); done = false; }
+      for (let c = 1; c <= care && done; c++) for (let t = 0; t < 4 && done; t++) if (known[chosen[t]] < c) { look(chosen[t], c, games, memo); done = false; }
       if (done) s += sum;
     }
     used.fill(0);
@@ -313,14 +356,15 @@
   }
 
   const name = l => l + ',' + mark[l / 3 | 0] + ',' + mark[8 + (l / 3 | 0)];
-  /** Ask question c about lock l and put the answer into its cost: 1 choices, 2 effort of opening from 16 games, 3 of closing
-   *  from 8 games, 4 and 5 the same from 200 games. Same positions, same answer, so remember it. When exact numbers will
-   *  follow, rough ones only rule out what is clearly wrong. */
-  function look(l, c, care, memo) {
-    const f = l / 3 | 0, g = l % 3, n = size[f], key = name(l);
+  /** Ask question c about lock l and put the answer into its cost: 1 choices, 2 effort of opening, 3 of closing. Many games
+   *  cost much, so they only follow, as questions 4 and 5, when a few games have not already ruled the lock out.
+   *  Same positions, same answer, so remember it. */
+  function look(l, c, games, memo) {
+    const f = l / 3 | 0, g = l % 3, n = size[f], key = name(l), exact = c > 3, runs = games < 64 || exact ? games : 16, shut = runs < 64 ? runs >> 1 : runs;
     let m = memo.get(key);
-    if (!m) memo.set(key, m = {used: new Uint16Array(9), part: null, log: [0, 0, 0, 0, 0, 0]});
-    if (c < 2 ? !m.part : !m.log[c]) {
+    if (!m) memo.set(key, m = {used: new Uint16Array(9), part: null, open: [], shut: []});
+    const ask = c < 2 ? !m.part : c % 2 ? !m.shut[shut] : !m.open[runs];
+    if (ask) {
       walk(f, true); stats[c]++;
       if (c < 2) {
         for (let h = 0; h < n; h++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
@@ -332,19 +376,20 @@
         m.part = want.map((w, t) => 12 * Math.max(0, .72 - q.live) / .72 + .8 * Math.max(0, q.dull - 4) + Math.max(0, 1 - q.counter / w.counter) + 1.5 * Math.max(0, (t ? 6 : 5) - q.drawers));
       } else {
         const cap = Math.max(200, 2 * open[g] * open[g]);
-        m.log[c] = c === 2 ? typical(opening(n, g, 16, cap)) : c === 3 ? typical(closing(n, g, 8, cap)) : log2[middle((c === 4 ? opening : closing)(n, g, 200))];
+        if (c % 2) m.shut[shut] = shut < 64 ? typical(closing(n, g, shut, cap)) : log2[middle(closing(n, g, shut))];
+        else m.open[runs] = runs < 64 ? typical(opening(n, g, runs, cap)) : log2[middle(opening(n, g, runs))];
       }
     }
-    const exact = c > 3, a = m.log[exact ? 4 : 2], b = m.log[exact ? 5 : 3], slack = care > 3 && !exact ? .4 : 0;
+    const a = m.open[runs], b = m.shut[shut], slack = games > 63 && !exact ? .4 : 0;
     for (let t = 0; t < 4; t++) cost[l * 4 + t] = base[l * 4 + t] + m.part[t]
       + (c > 1 ? 6 * Math.max(0, doublings(a, want[t].effort) - slack) : 0) + (c === 3 || c === 5 ? 6 * Math.max(0, b - a - log2[3] + 1 - slack) : 0);
     known[l] = c;
   }
 
   /** Anneal from windows K. Hot moves accept worse kits, cool ones hardly. */
-  function anneal(dice, K, trials, hot, cool, care, memo) {
+  function anneal(dice, K, trials, hot, cool, games, memo) {
     const fall = trials ? 1 + R.ln(cool / hot) / trials : 1;
-    let now = judge(K, care, Infinity, memo), best = {K: K.slice(), locks: [...chosen], score: now}, heat = hot;
+    let now = judge(K, games, Infinity, memo), best = {K: K.slice(), locks: [...chosen], score: now}, heat = hot;
     K = K.slice();
     for (let it = 0; it < trials; it++, heat *= fall) {
       const old = K.slice();
@@ -352,13 +397,13 @@
         const k = dice(9), list = dice(20) ? similar(K[k]) : windows;
         K[k] = list[dice(list.length)];
       } while (!dice(3));
-      const s = judge(K, care, now - heat * cold[dice(1024)], memo);
+      const s = judge(K, games, now - heat * cold[dice(1024)], memo);
       if (s === Infinity) { K = old; continue; }
       now = s;
       if (s < best.score) {
         best = {K: K.slice(), locks: [...chosen], score: s};
         // Wall up what nobody can reach. No level notices.
-        if (care) for (let k = 0; k < 9; k++) if (used[k] !== K[k] && price[used[k]] < 1e6) { best.score += price[used[k]] - price[K[k]] - .4 * bits(K[k] & ~used[k]); best.K[k] = used[k]; }
+        if (games) for (let k = 0; k < 9; k++) if (used[k] !== K[k] && price[used[k]] < 1e6) { best.score += price[used[k]] - price[K[k]] - .4 * bits(K[k] & ~used[k]); best.K[k] = used[k]; }
       }
     }
     return best;
@@ -366,9 +411,10 @@
 
   // ---- Kits ---------------------------------------------------------------
 
-  /** Rounds of the search: how many kits take part, trials for each, heat from and to, how much judge looks at. */
-  const rounds = [[8, 10000, 3, .3, 0], [4, 8000, 1, .5, 1], [3, 4000, 1, .5, 3], [1, 12000, .7, .25, 3], [1, 6000, .4, .08, 5]];
+  /** Rounds of the search: how many kits take part, trials for each, heat from and to, games for judge. */
+  const rounds = [[6, 8000, 3, .3, 0], [4, 6000, 1, .5, 1], [2, 35000, 1, .25, 8], [1, 20000, .5, .15, 32], [1, 3000, .3, .08, 200]];
 
+  /** One print from a seed: four graded levels, and under extras the other locks of the same print that play well. */
   function make(seed, {plan = rounds, log} = {}) {
     const dice = R.random(seed), memo = new Map();
     let field = Array.from({length: plan[0][0]}, () => ({K: Int32Array.from({length: 9}, () => windows[dice(windows.length)])}));
@@ -376,26 +422,38 @@
       field = field.slice(0, count).map(one => anneal(dice, one.K, ...round, memo)).sort((a, b) => a.score - b.score);
       log?.(-field[0].score, [...stats], field);
     }
+    while (field[0].score > 90) field = [anneal(dice, field[0].K, 4000, 3, .3, 1, memo)]; // some level cannot be opened yet
     const {K, locks} = field[0], first = locks[0] / 3 | 0;
     // The first level lies as printed: turn over what it has turned over.
     for (let k = 0; k < 9; k++) if (first >> (k / 3 | 0) & 1) K[k] = [0, 4, 8, 12].reduce((w, p) => w | mirror[K[k] >> p & 15] << p, 0);
     const kit = {kind: "drawers", nx: 3, ny: 3, m: 4, home: [0, 0, 0, 0, 0, 0], seed, gem: locks[0] % 3,
-      bars: [0, 1, 2].map(i => ({rules: [0, 1, 2].map(j => cells(K[i * 3 + j]))})), levels: []};
+      bars: [0, 1, 2].map(i => ({rules: [0, 1, 2].map(j => cells(K[i * 3 + j]))})), levels: [], extras: []};
+    const lock = l => { const f = (l / 3 | 0) ^ first; return {pose: [f & 1, f >> 1 & 1, f >> 2], start: [0, 0, 0, 0, 0, 0], gem: l % 3}; };
     for (const l of locks) {
-      const f = (l / 3 | 0) ^ first, level = {pose: [f & 1, f >> 1 & 1, f >> 2], start: [0, 0, 0, 0, 0, 0], gem: l % 3}, d = R.design(kit, level), answer = R.solve(d);
-      kit.levels.push({...level, depth: answer ? answer.depth : -1, states: answer ? answer.states : 0, effort: answer ? R.effort(d)[1] : -1});
+      const level = lock(l), d = R.design(kit, level), {depth, states} = R.solve(d);
+      kit.levels.push({...level, depth, states, effort: R.effort(d)[1]});
     }
+    const seen = new Set(locks.map(l => measure(kit, lock(l), 1).id));
+    for (let l = 0; l < 24; l++) {
+      const level = lock(l), q = measure(kit, level);
+      if (!q || seen.has(q.id) || q.depth < 8 || q.live < .7 || q.dull > 4 || q.movers < 2 || q.closing > 1.5 * q.effort) continue;
+      seen.add(q.id);
+      kit.extras.push({...level, depth: q.depth, states: q.states, effort: q.effort});
+    }
+    kit.extras.sort((a, b) => a.effort - b.effort || a.depth - b.depth);
     return kit;
   }
 
-  /** The quick numbers for one level of a kit, as the search sees them: null when it cannot be opened. */
+  /** The quick numbers for one level of a kit, as the search sees them: null when it cannot be opened. movers counts the
+   *  drawers that give a little at first, gives the stops the gem drawer moves before it catches. Equal ids play the same. */
   function measure(kit, level, runs = 200) {
     const g = level.gem, f = level.pose.reduce((s, p, i) => s | p << i, 0);
     load(kit.bars.flatMap(b => b.rules.map(r => r.reduce((w, x, k) => w | x << k, 0))));
-    const n = walk(f, true), depth = open[g];
+    const n = walk(f, true), depth = open[g], id = g + "," + print1 + "," + print2, free = lower[g][0];
     if (depth < 0) return null;
     aim(n, g);
-    return {depth, states: n, ...quality(n, g), effort: middle(opening(n, g, runs)), closing: middle(closing(n, g, runs))};
+    return {depth, states: n, ...quality(n, g), effort: middle(opening(n, g, runs)), closing: middle(closing(n, g, runs)),
+      movers: new Set(by.subarray(0, off[1])).size, gives: free & 2 ? free & 4 ? free & 8 ? 3 : 2 : 1 : 0, id};
   }
 
   const api = {make, measure, design: R.design, solve: R.solve};

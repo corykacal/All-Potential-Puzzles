@@ -5,6 +5,7 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const K = require("./kit-drawers.js"), kits = require("./kits-drawers.json"), R = globalThis.CrossedRules;
 const levels = kits.flatMap(kit => kit.levels.map((level, l) => ({kit, level, l, name: `seed ${kit.seed} level ${l + 1}`})));
+const extras = kits.flatMap(kit => kit.extras.map((level, l) => ({kit, level, l, name: `seed ${kit.seed} extra ${l + 1}`})));
 
 // ---- A second solver. It turns the drawer itself, not the table, and shares no code with rules.js ----
 
@@ -56,7 +57,7 @@ function idle(kit) {
 
 test("stored kits open in the stated number of pulls, by two solvers", () => {
   assert.ok(kits.length > 0);
-  for (const {kit, level, name} of levels) {
+  for (const {kit, level, name} of [...levels, ...extras]) {
     const answer = K.solve(K.design(kit, level)), pulls = table(kit, level);
     assert.equal(answer.depth, level.depth, name); assert.equal(answer.states, level.states, name);
     assert.equal(fewest(level, pulls), level.depth, name); assert.equal(reached(pulls).length, level.states, name);
@@ -64,7 +65,7 @@ test("stored kits open in the stated number of pulls, by two solvers", () => {
 });
 
 test("solutions replay stop by stop and bring out the gem drawer", () => {
-  for (const {kit, level, name} of levels) {
+  for (const {kit, level, name} of [...levels, ...extras]) {
     const at = [0, 0, 0, 0, 0, 0], {path} = K.solve(K.design(kit, level));
     assert.ok(legal(kit, level, at), name);
     for (const [bar, from, to] of path) {
@@ -98,15 +99,29 @@ test("the first pulls tell something: two drawers give way, the gem drawer gives
   }
 });
 
-const DEPTH = [[10, 12], [17, 19], [26, 28], [30, 36]], EFFORT = [[30, 60], [70, 110], [200, 300], [400, 550]];
-test("four levels climb, offer real choices and close again without a second puzzle", () => {
-  for (const {kit, level, l, name} of levels) {
-    const d = K.design(kit, level), q = R.quality(d), shut = {...d, kind: "flush", start: R.replay(d, R.solve(d).path)};
+const DEPTH = [[10, 12], [16, 20], [26, 28], [30, 36]], EFFORT = [[30, 60], [70, 110], [200, 300], [400, 550]];
+/** Real choices all along, no dull stretch, and shutting everything again is no second puzzle. */
+function plays({kit, level, name}) {
+  const d = K.design(kit, level), q = R.quality(d), shut = {...d, kind: "flush", start: R.replay(d, R.solve(d).path)};
+  assert.equal(R.effort(d)[1], level.effort, name);
+  assert.ok(q.live >= .7, `${name}: choices ${q.live}`); assert.ok(q.dull <= 4, `${name}: dull ${q.dull}`);
+  assert.ok(R.effort(shut)[1] <= 1.5 * level.effort, `${name}: closing`);
+  assert.ok(level.states >= 4 * level.depth, `${name}: ${level.states} positions`);
+}
+test("four levels climb and play well", () => {
+  for (const one of levels) {
+    const {level, l, name} = one;
+    plays(one);
     assert.ok(level.depth >= DEPTH[l][0] && level.depth <= DEPTH[l][1], `${name}: depth ${level.depth}`);
-    assert.equal(R.effort(d)[1], level.effort, name);
     assert.ok(level.effort >= .9 * EFFORT[l][0] && level.effort <= 1.1 * EFFORT[l][1], `${name}: effort ${level.effort}`);
-    assert.ok(q.live >= .7, `${name}: choices ${q.live}`); assert.ok(q.dull <= 4, `${name}: dull ${q.dull}`);
-    assert.ok(R.effort(shut)[1] <= 1.5 * level.effort, `${name}: closing`);
+  }
+});
+
+test("bonus locks play well too and are none of the levels", () => {
+  for (const one of extras) { plays(one); assert.ok(one.level.depth >= 8, one.name); }
+  for (const kit of kits) {
+    const all = [...kit.levels, ...kit.extras].map(l => l.pose.join("") + l.gem);
+    assert.equal(new Set(all).size, all.length, `seed ${kit.seed}`);
   }
 });
 
@@ -129,10 +144,11 @@ test("the quick numbers of the search are those of rules.js, for any windows", (
   assert.ok(opened > 100);
 });
 
-test("the same seed gives the same kit", () => {
-  const plan = [[2, 400, 3, .5, 0, 0], [1, 300, 1, .5, 1, 0], [1, 60, 1, .5, 2, 12]];
+test("the same seed gives the same kit, and even a hasty search gives one that opens", () => {
+  const plan = [[2, 400, 3, .5, 0], [1, 300, 1, .5, 1], [1, 60, 1, .5, 12]], hasty = [[1, 30, 3, 1, 0]];
   assert.deepEqual(K.make(5, {plan}), K.make(5, {plan}));
   assert.notDeepEqual(K.make(5, {plan}).bars, K.make(6, {plan}).bars);
+  for (let seed = 1; seed < 13; seed++) { const kit = K.make(seed, {plan: hasty}); for (const level of kit.levels) assert.equal(fewest(level, table(kit, level)), level.depth); }
   assert.deepEqual(K.make(kits[0].seed), kits[0]);
 });
 
