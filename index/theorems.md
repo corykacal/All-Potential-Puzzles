@@ -38,8 +38,15 @@
 - status: lean
 - where: proofs/UniversalPuzzle.lean `machine_iff_undoable` `one_box` `small_machine`
 - says: A finite puzzle, even one where a move shifts many parts at once, is a machine of two-position pieces moved one at a time with rules of at most three pieces exactly when every move can be undone. Plays with k changes of the reading match solutions with k moves. One box with a switch per pair serves all puzzles on N positions with 12N^2+28N+4 further pieces. With g NAND gates telling same or joined positions it takes 4n+3g+4 pieces and a k-move solution needs at most (k+3)(4n+6g+6) piece moves.
-- limits: Logic only. It does not exclude idle loops and it does not build the pieces. A one-way move excludes every machine of this kind. That plans which flip one switch at a time can be hard is known (`unary_planning` in known.md).
+- limits: Logic only. It does not exclude idle loops and it does not build the pieces. `clique_box` does the work of `one_box` with far fewer pieces. A one-way move excludes every machine of this kind. That plans which flip one switch at a time can be hard is known (`unary_planning` in known.md).
 - for: M limit
+
+### clique_box
+- status: written
+- where: research/universal/universal_puzzle_prior.md; lab/clique_box_check.py
+- says: For N at least four, one list of rules on at most three pieces serves every puzzle on N positions whose moves can be undone. It has a switch for each pair of positions and 2N-3 other pieces, in N(N-1)/2 + N-2 rules. Two positions may be on together only when their switch allows it, at least one is on, and the reading is the least one that is on. From every hidden state a play with k changes of the reading exists exactly when the puzzle has a play with k moves. No box uses fewer switches.
+- limits: Logic only and not in Lean. A program checked all graphs on up to five positions. The long rule is split as a chain, so a move can need about N hidden moves. A balanced split should need about log N and is not checked.
+- for: M bound
 
 ### loops_kept
 - status: lean
@@ -436,18 +443,18 @@
 ## Departure
 
 ### departure_all_dimensions
-- status: draft
-- where: research/universal/departure_criterion.md; research/universal/departure_criterion_review.md
+- status: reviewed
+- where: research/universal/departure_criterion.md; research/universal/departure_criterion_section2_review.md; research/universal/departure_criterion_review.md
 - says: A finite complex of any dimension has a device that departs on time from every hidden pose exactly when a condition on its links holds. For a cone on a compact connected manifold of dimension at least two the condition is a finite fundamental group. The cone on S^2 x S^2 has one.
-- limits: Sections 3 to 5 passed a second reading. They rest on Proposition B in section 2, which needs its charts restricted to a larger cube and is unconfirmed.
+- limits: Both halves passed a second reading after small repairs, which are in the text. Nothing is in Lean. The size of the device is not bounded in terms of the complex. For the cone on S^2 x S^2 the source has dimension at most 11.
 - for: D
 - needs: bridge_atlas section_links
 
 ### departure_undecidable
-- status: draft
-- where: research/universal/departure_criterion.md; research/universal/departure_limits.md
+- status: reviewed
+- where: research/universal/departure_criterion.md; research/universal/departure_criterion_review.md; research/universal/departure_limits.md
 - says: In every fixed dimension from five on no algorithm decides whether a finite complex has such a device. In dimension four it is in NP.
-- limits: The criterion proof depends on Proposition B. The second note gives a separate argument with no second reading.
+- limits: Follows from `departure_all_dimensions` and classical theorems on fundamental groups and three-manifolds that are quoted, not proved. The separate argument in the limits note has no second reading.
 - for: D limit
 - needs: departure_all_dimensions manifold_undecidable
 

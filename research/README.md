@@ -514,13 +514,14 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | Which properties can a machine keep? | [Levels](universal/levels.md) |
 | Can any checkable rule become a small machine? | [Compact compiler](universal/compact_compiler.md) · [Prior work](universal/compact_machine_prior.md) |
 | Can one box make every puzzle when only one part is exchanged? | [Two loose parts](universal/two_keys.md) |
+| What does the universal theorem for puzzles still lack? | [Missing pieces and how far along it is](universal/subtheorems.md) · [Earlier work on the machine theorems](universal/universal_puzzle_prior.md) · [Clique box check](../lab/clique_box_check.py) |
 | Can one loose bar and a punched card play any list of rules? | [One bar and a punched card](universal/punched_card.md) |
 | Can one machine keep rules, solutions, prices and departure together? | [One machine](universal/one_machine.md) |
 | How many readings does an exact price need? | [One dial and two](universal/one_dial.md) · [Review](universal/one_dial_review.md) |
 | When does one command work from every hidden pose? | [Tracking fibers](universal/tracking_fibers.md) · [Hidden starts in finite machines](universal/hidden_start_games.md) |
 | Can strategies survive hidden parts? | [Hidden parts](universal/hidden_parts.md) · [Review](universal/hidden_parts_review.md) |
 | How many travel meters reach every solution space? | [No fixed number](universal/travel_meters.md) · [Review](universal/travel_meters_review.md) · [At minimum travel](universal/exact_travel.md) |
-| Which targets allow departure on time from every pose? | [Criterion](universal/departure_criterion.md) · [Review](universal/departure_criterion_review.md) · [Limits](universal/departure_limits.md) |
+| Which targets allow departure on time from every pose? | [Criterion](universal/departure_criterion.md) · [Review](universal/departure_criterion_review.md) · [Review of the first half](universal/departure_criterion_section2_review.md) · [Limits](universal/departure_limits.md) |
 | Can loose parts keep exact distance budgets? | [Windowed meter](universal/loose_distance.md) · [Review](universal/loose_distance_review.md) · [Where the plain recipe fails](universal/loose_recipe.md) |
 | How many loose bodies can hold a given shape? | [Review of the one body proof](universal/one_body_review.md) · [Four movers](universal/fewer_selectors.md) |
 | Which steps do all these results share? | [Shared steps](universal/shared_steps.md) · [Prior work](universal/unified_prior.md) |

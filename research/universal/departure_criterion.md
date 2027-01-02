@@ -2,9 +2,9 @@
 
 # Exact departure for finite complexes of every dimension
 
-**Status: PROVED** (written proof; not in Lean, not independently refereed). It settles the cone on $S^2\times S^2$ (a device exists) and then target D in all dimensions. Corollaries 4 and 5 also rest on cited theorems named there.
+**Status: PROVED** (written proof, not in Lean). Two second readings cover it: [Sections 1 and 2](departure_criterion_section2_review.md) and [Sections 3 to 5](departure_criterion_review.md). Each found it sound after small repairs, and those repairs are in the text below. It settles the cone on $S^2\times S^2$ (a device exists) and then target D in all dimensions. Corollaries 4 and 5 also rest on cited theorems named there.
 
-Model (exit_links.md): a device for a polyhedron $K$ is a second-countable manifold $X$ without boundary, with a continuous reading $r:X\to K$ that is semialgebraic in a finite atlas of Euclidean charts with semialgebraic transitions. *Departure*: every continuous path in $K$ lifts, on its own clock, from every prescribed pose over its start. *Both ends*: the final pose may be prescribed too. No section, no cost on hidden travel. (Necessity below only needs local semialgebraic charts, as in exit_links.md.)
+Model (exit_links.md): a device for a polyhedron $K$ is a nonempty second-countable manifold $X$ without boundary, with a continuous reading $r:X\to K$ that is semialgebraic in a finite atlas of Euclidean charts with semialgebraic transitions. *Departure*: every continuous path in $K$ lifts, on its own clock, from every prescribed pose over its start. *Both ends*: the final pose may be prescribed too. No section, no cost on hidden travel. (Necessity below only needs local semialgebraic charts, as in exit_links.md.)
 
 ## Statements
 
@@ -48,7 +48,9 @@ Let $N$ be a closed connected semialgebraic manifold of dimension at least two w
 $$\Theta: M\times_G S(V)\to N\times S^k,\qquad \Theta[m,u]=\big([P_{c(u)}m],\ \cdot\ \big)$$
 (here $P_c$, $c$ are defined below and $[\,\cdot\,]$ is the class in $N$), such that the reading $E=M\times_GV\to C^\circ N$, $[m,w]\mapsto\big[[P_{c(w/|w|)}m],|w|\big]$, has both ends. The tip fiber is $M/G=N$.
 
-**Controls.** Take finitely many open sets $U_j\subset M$ with charts $\varphi_j:U_j\cong(-2,2)^n$, such that the translates $gU_j$, $g\in G$, are disjoint and all the $gU_j$ cover $M$. Put $f(x)=1-|x|_\infty/2$ on the cube. For $v=(v_g)\in B^G$, $B=(-1,1)^n$, let $T^j_v$ act on $gU_j$, in the chart $\varphi_jg^{-1}$, by $x\mapsto x+f(x)v_g$, and be the identity elsewhere. The displacement is $1/2|v_g|$-Lipschitz and vanishes at the edge, so this is a homeomorphism, jointly continuous and semialgebraic together with its inverse. With $(hv)_g=v_{h^{-1}g}$ we have $T^j_{hv}=hT^j_vh^{-1}$. A *round* applies all $T^j$ once in order. Let $C$ be the product of the parameter boxes of $Q$ rounds and $P_c$ the composite. So $P_0=\mathrm{id}$, $C$ is convex, $G$ permutes its coordinates, and $P_{gc}=gP_cg^{-1}$. Unused rounds are set to zero.
+A finite semialgebraic atlas of $N$ makes $N$ and $M$ compact semialgebraic sets on which $G$ acts semialgebraically ([7.3 of the second reading](departure_criterion_section2_review.md)). This is used throughout. The finite complex $CN$ needs the closed cone: add two coordinates and take the unit sphere bundle of $E\oplus\mathbb R^2$, as in 7.11 there. For $S^2\times S^2$ this gives the closed 12-manifold $SO(3)^2\times S^6$.
+
+**Controls.** Take finitely many open sets $\hat U_j\subset M$ with semialgebraic charts $\hat\varphi_j:\hat U_j\cong(-3,3)^n$, such that for each $j$ the translates $g\hat U_j$, $g\in G$, are disjoint. Let $U_j=\hat\varphi_j^{-1}((-2,2)^n)$, let $\varphi_j$ be the restriction of $\hat\varphi_j$ to $U_j$, and choose the charts so that the $gU_j$ cover $M$. The larger cube is needed: it makes the closure of $U_j$ in $M$ the compact set $\hat\varphi_j^{-1}([-2,2]^n)$. Put $f(x)=1-|x|_\infty/2$ on the cube. For $v=(v_g)\in B^G$, $B=(-1,1)^n$, let $T^j_v$ act on $gU_j$, in the chart $\varphi_jg^{-1}$, by $x\mapsto x+f(x)v_g$, and be the identity elsewhere. The displacement is $1/2|v_g|$-Lipschitz on the closed cube and vanishes on its boundary, so the two closed pieces paste and this is a homeomorphism of $M$, jointly continuous and semialgebraic together with its inverse. With $(hv)_g=v_{h^{-1}g}$ we have $T^j_{hv}=hT^j_vh^{-1}$. A *round* applies all $T^j$ once in order. Let $C$ be the product of the parameter boxes of $Q$ rounds and $P_c$ the composite. So $P_0=\mathrm{id}$, $C$ is convex, $G$ permutes its coordinates, and $P_{gc}=gP_cg^{-1}$. Unused rounds are set to zero.
 
 **Lemma C.** For suitable $Q$ there are a compact semialgebraic $A$ and a semialgebraic $\alpha:A\to C$ with compact image, a compact $A_0\subset A$, and for each $m\in M$ a compact semialgebraic $A_0\subset A_m\subset A$ such that $q_m:A_m\to M$, $q_m(x)=P_{\alpha(x)}m$, is onto with connected fibers.
 
@@ -85,7 +87,7 @@ Work downwards in $i$ over the open sets $K_i=|K|\setminus|K^{(i)}|$, from $i=d-
 **Inductive hypothesis $H_i$.** $X_i$ is a connected manifold with finite semialgebraic atlas, $X_i\to K_i$ is proper, onto, and has both ends. For every face $\tau$ with $\dim\tau\le i$:
 
 * $\Lambda_\tau$ acts continuously and semialgebraically on the part $X_i|_\tau$ of $X_i$ over $\mathrm{star}^\circ(\tau)\cap K_i$, covering its action on $K$. For $\tau<\tau'$ the actions of $\Lambda_\tau$ and $\Lambda_{\tau'}$ agree over $\mathrm{star}^\circ\tau'$.
-* Fix $w_0\in W_\tau$. The slice $N_{\tau,i}$ of $X_i$ over $\{w_0\}\times(|L_\tau|\setminus|L_\tau^{(i-\dim\tau-1)}|)$ is a connected manifold without boundary, with finite $\pi_1$.
+* Fix $w_0\in W_\tau$. The slice $N_{\tau,i}$ of $X_i$ over $\{w_0\}\times(|L_\tau|\setminus|L_\tau^{(i-\dim\tau-1)}|)$ is a connected manifold without boundary, with a finite semialgebraic atlas compatible with that of $X_i$ and with finite $\pi_1$. (The atlas at each stage is written out in [4.2 of the reading of Sections 3 to 5](departure_criterion_review.md).)
 
 By simple transitivity, $(w,n)\mapsto t_w n$, where $t_ww_0=w$, gives $W_\tau\times N_{\tau,i}\cong X_i|_\tau$, whose reading is $(w,y(n))$ with $y(n)$ the direction in $L_\tau$ read by $n$.
 
@@ -119,9 +121,9 @@ At $i=-1$: $X_{-1}\to K$ is proper, so $X_{-1}$ is a closed manifold, and it has
 
 ## 6. What was checked, and limits
 
-* `python3 lab/unified/D1_check_s2xs2.py` (about 5 s): Theorem 1 numerically for 2 random starts at the tip and a direction path making full tours through the collapse point of both factors in each of 5 dyadic time scales. Reading error below $10^{-12}$ and $|a(t)-a_*|/t\le0.42$ at the sampled times. It is an illustration only. Nothing in Sections 2 to 5 is machine checked.
+* `python3 lab/unified/D1_check_s2xs2.py` (about 5 s): Theorem 1 numerically for 2 random starts at the tip and a direction path making full tours through the collapse point of both factors in each of 5 dyadic time scales. Reading error below $10^{-12}$ and $|a(t)-a_*|/t\le0.42$ at the sampled times. It is an illustration only. Six independent scripts, `lab/unified/departure_review_*.py`, test the device of Section 2 on six manifolds and the closed cone on $S^2\times S^2$. They test formulas on examples and prove nothing in general. Nothing in Sections 3 to 5 is machine checked.
 * Consistency with known cases. For $d=3$, (*) says links are spheres, disks or projective planes, as in exit_links.md. For $d=4$, (*) is condition 4 of bridge_atlas.md, since puncturing a 3-manifold at manifold points does not change $\pi_1$. The torus suspension is excluded: simple connectivity is used in Lemma C(b), and finiteness of $\pi_1$ to have a compact universal cover.
-* Places a referee should press hardest: Lemma C(b), the local continuous choice of fiber paths; and the extension of the $\Lambda_\tau$ actions in Section 4, which is what makes $X_i$ a product near $\sigma^\circ$.
+* Places to press hardest: Lemma C(b) and (c), the local continuous choice of fiber paths and one set $A$ for every start; and the extension of the $\Lambda_\tau$ actions in Section 4, which is what makes $X_i$ a product near $\sigma^\circ$.
 * Open: least source dimension (11 for $S^2\times S^2$ is only an upper bound), a mover bound depending on $d$ alone, continuous choice of lifts.
 * Dependencies: exit_links.md (exit fiber estimate, general position, purity and ridge tests) for necessity; collar_lift.md and bridge_atlas.md for Corollary 5 only. Sufficiency uses no earlier note and not the four-dimensional results.
 * Prior work: a brief web search found no statement of Theorem 2. No priority is claimed.

@@ -1,8 +1,8 @@
 > A second written check of the proof, not in Lean. The [index](../../index/theorems.md) gives the current status.
 
-# Review R4 of [departure_criterion](departure_criterion.md): Sections 3, 4 and 5
+# Review of [departure_criterion](departure_criterion.md): Sections 3, 4 and 5
 
-**Verdict: SOUND AFTER REPAIR, with Proposition B of Section 2 taken as given.** Proposition B is refereed separately and everything below on sufficiency depends on it. Two repairs are needed and both are one line: a device must be nonempty, and hypothesis $H_i$ must carry the semialgebraic atlas of the slices. I found no false step in Sections 3 to 5, and no complex on which criterion (*) disagrees with the repo's criteria or with [departure_limits](departure_limits.md).
+**Verdict: SOUND AFTER REPAIR, with Proposition B of Section 2 taken as given.** Proposition B has [its own second reading](departure_criterion_section2_review.md) and everything below on sufficiency depends on it. Two repairs are needed and both are one line: a device must be nonempty, and hypothesis $H_i$ must carry the semialgebraic atlas of the slices. I found no false step in Sections 3 to 5, and no complex on which criterion (*) disagrees with the repo's criteria or with [departure_limits](departure_limits.md).
 
 ## 1. The statement I certify
 
@@ -118,4 +118,4 @@ Run from `lab/unified/`, single process: `D1_review_R4_compare.py` (7 s), `D1_re
 
 ## 10. Remaining doubt
 
-The most doubtful step is Proposition B, which I was told to assume. Within my sections the delicate point is that the scaling actions survive each gluing, because that alone makes $X_i$ a product near the next faces. I checked it by hand and in exact arithmetic. Corollary 5 and the NP claim are only as good as the notes and theorems they quote.
+The most doubtful step is Proposition B, which this review assumes. Within my sections the delicate point is that the scaling actions survive each gluing, because that alone makes $X_i$ a product near the next faces. I checked it by hand and in exact arithmetic. Corollary 5 and the NP claim are only as good as the notes and theorems they quote.

@@ -6,8 +6,8 @@ Search the web before proving something, then record here what was found. `says`
 
 ### solution_graphs
 - cite: Gopalan, Kolaitis, Maneva, Papadimitriou, The connectivity of Boolean satisfiability, https://arxiv.org/abs/cs/0609072
-- says: Every relation is expressed by clauses of three literals so that connected solutions stay connected, and reachability and connectivity are PSPACE-complete in general. Schwerdtfeger (https://arxiv.org/abs/1312.4524) corrects one composition lemma.
-- gives: The notion of keeping connectivity. It starts from a list of positions, so a circuit at polynomial size and the filled squares are not covered.
+- says: Every relation is expressed by clauses of three literals so that connected solutions stay connected (Lemma 3.5, Definition 3.1), and reachability and connectivity are PSPACE-complete in general. With clauses of two literals each component is closed under majorities (Lemma 4.2), and the distance between two solutions in it is the number of variables in which they differ (Lemma 4.3). Schwerdtfeger (https://arxiv.org/abs/1312.4524) corrects one composition lemma.
+- gives: The notion of keeping connectivity. Lemma 3.5 is `every_puzzle` of TwoCopy.lean without a size, and Lemma 4.3 is `shortest_play` of PuzzleLimits.lean. It starts from a list of positions, so a circuit at polynomial size and the filled squares are not covered.
 - for: M
 - where: research/universal/compact_machine_prior.md
 
@@ -236,6 +236,64 @@ Search the web before proving something, then record here what was found. `says`
 - where: proofs/OneKey.lean
 
 ## Solution graphs and counts of moves
+
+### clique_reconfiguration
+- cite: Ito, Ono, Otachi, Reconfiguration of cliques in a graph, https://arxiv.org/abs/1412.3976
+- says: Cliques that change by adding or removing one vertex form the simplex graph. Sliding one token at a time is the same problem with every distance halved (Theorem 1).
+- read: theorems
+- gives: With `solution_graphs` it gives `clique_box`: the cliques of any graph are a machine with short rules that plays exactly that graph. The paper does not say this.
+- use: Start from the cliques when one box has to serve every puzzle on a given number of positions.
+- for: M bound
+- where: research/universal/universal_puzzle_prior.md
+
+### contracted_solutions
+- cite: Bonsma, Paulusma, Using contracted solution graphs for solving reconfiguration problems, https://arxiv.org/abs/1509.06357
+- says: Solutions that agree on a chosen part and are connected are merged into one point. Small graphs of this kind are passed along a tree of the instance to decide reachability.
+- read: definitions and theorems
+- gives: The published name for the puzzle a machine shows when hidden moves are free. It does not ask which graphs occur. `every_puzzle` and `clique_box` say all do.
+- for: M
+- where: research/universal/universal_puzzle_prior.md
+
+### hypercube_minors
+- cite: Hogan and coauthors, https://arxiv.org/abs/2502.06629
+- says: Every graph with at most c 2^d/d edges and no isolated vertices is a minor of the d-cube, and the bound is tight up to the constant (Theorems 2.2 and 3.1).
+- read: theorems
+- gives: A hint that rules of any width need only about log2 of the number of moves in pieces. A minor may also delete edges, which a machine cannot do for free, so this is not yet a theorem about machines.
+- for: M bound
+- where: research/universal/universal_puzzle_prior.md
+
+### encoding_counts
+- cite: The CNF encoding complexity of Boolean functions, https://arxiv.org/abs/2611.05614
+- says: Clauses of any width with hidden variables describe every function of n bits by about 2^(n/2) clauses, and no fewer suffice in general (Theorem 6). Few functions have encodings with few clauses (Lemma 34).
+- read: part
+- limits: These encodings do not keep solutions connected.
+- gives: The count behind the size bound for the hardest puzzles. The bound 2^n/n of SwitchCount.lean needs rules on at most three pieces.
+- for: M bound
+- where: research/universal/universal_puzzle_prior.md
+
+### cube_complexes_from_local_moves
+- cite: Ghrist, Peterson, The geometry and topology of reconfiguration, https://www2.math.upenn.edu/~ghrist/preprints/statecpx.pdf
+- says: A system of local moves that commute has a cube complex of nonpositive curvature. Every finite CAT(0) cube complex arises this way (Corollary 5.14), and some nonpositively curved ones do not (Corollary 5.6).
+- read: theorems
+- gives: Shapes without hidden pieces. The rules may look at many pieces at once, and there is no bound on their size.
+- for: M A limit
+- where: research/universal/universal_puzzle_prior.md
+
+### median_complexes
+- cite: Chalopin, Chepoi, Hirai, Osajda, Weakly modular graphs and nonpositive curvature, https://arxiv.org/abs/1409.3892
+- says: A graph is median exactly when its cubes form a simply connected complex with the cube condition (Theorem 2.7). In a larger class of graphs, median graphs included, every closed walk shrinks through triangles and squares (Lemma 2.28).
+- read: theorems
+- gives: Why rules on two pieces make no ring of five or more positions. `two_piece_iff` of PuzzleLimits.lean proves this and its converse.
+- for: M limit
+- where: research/universal/universal_puzzle_prior.md
+
+### discrete_loops
+- cite: Barcelo, Kramer, Laubenbacher, Weaver, Foundations of a connectivity theory for simplicial complexes, Adv. Appl. Math. 26 (2001), as quoted in https://arxiv.org/abs/math/0403146
+- says: The discrete fundamental group of a graph is that of the complex in which every closed walk of length three and four is filled (Proposition 5.12).
+- read: secondary
+- gives: The published name for the group that PuzzleLimits.lean tests: rules on two pieces suffice exactly when moves can be undone and this group is trivial.
+- for: M limit
+- where: research/universal/universal_puzzle_prior.md
 
 ### median_contacts
 - cite: Bodirsky, Mamino, A polynomial-time algorithm for median-closed semilinear constraints, https://arxiv.org/abs/1808.10068
@@ -508,8 +566,16 @@ Search the web before proving something, then record here what was found. `says`
 - for: C limit
 - where: research/universal/unified_prior.md; research/universal/travel_meters.md
 
+### three_page_books
+- cite: Enomoto, Miyauchi, Embedding graphs into a three page book with O(M log N) crossings of edges over the spine, SIAM J. Discrete Math. 1999. Grid drawings: Biedl, Thiele, Wood, https://users.monash.edu/~davidwo/papers/BTW-Algo06.pdf
+- says: Every graph fits in a book of three pages when edges may cross the spine, with about log N crossings for each edge. Every graph also has a grid drawing with parallel lines for vertices, one plane for each edge and three bends (Theorem 6 of the second paper).
+- read: secondary for the books, theorem for the drawings
+- gives: Possibly shorter boards than `three_mazes`, whose size grows with the product of positions and moves.
+- for: M cost
+- where: research/universal/universal_puzzle_prior.md
+
 ### curve_shadows
-- cite: Dobbins, Kim, Montejano, Roldán-Pensado, Shadows of a closed curve, https://arxiv.org/abs/1706.02355
+- cite: Dobbins, Kim, Montejano, Roldán-Pensado, Shadows of a closed curve, https://arxiv.org/abs/1706.02355. Three dimensions first: Bose and others, The shadows of a cycle cannot all be paths, https://arxiv.org/abs/1507.02355 (Theorem 5)
 - says: Of the coordinate shadows of a simple closed curve in space, at most two are simple paths (Theorem 1).
 - read: theorem
 - gives: A limit for `knot_cube`. A cube that carries a loop has a branching face.

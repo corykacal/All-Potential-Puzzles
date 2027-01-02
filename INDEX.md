@@ -17,6 +17,7 @@ python -B lab/index.py --lean UniversalPuzzle    exact Lean statements
 | [index/lean.csv](index/lean.csv) | Every Lean file, its main theorems and what they say |
 | [index/known.md](index/known.md) | Published theorems we use, with what each leaves open |
 | [index/dead_ends.md](index/dead_ends.md) | Routes that fail and what to use in their place |
+| [research/universal/subtheorems.md](research/universal/subtheorems.md) | The progress map: what the goal is made of, what is proved and what is missing |
 | [research/open_questions.md](research/open_questions.md) | The only list of open questions and unfinished work |
 | [research/families.csv](research/families.csv) | Every claim of the library, one row each |
 | [research/README.md](research/README.md) | Every note by subject |
@@ -32,10 +33,10 @@ python -B lab/index.py --lean UniversalPuzzle    exact Lean statements
 | A- | Exact prices from few readings | `one_reading_fails`, `two_readings` | Nothing in the abstract statement |
 | B | Hidden information | `opaque_box` with guided parts, `fiber_tracking`, `hidden_games` | Loose parts |
 | C | Travel meters | `no_fixed_meters` | The sharp number |
-| D | Departure on time from every hidden pose | `departure_all_dimensions`, `departure_undecidable` | A confirmed Proposition B |
+| D | Departure on time from every hidden pose | `departure_all_dimensions`, `departure_undecidable`, both reviewed | A bound on the number of movers |
 | E | Exact distance with loose parts | `windowed_distance` | Raw travel with parts that turn freely |
 
-No result joins all steps. To finish, every intended play must lift to a motion, and every permitted motion must project to a legal play with the promised readings, prices and reset. Friction, force, assembly and physical trials are separate.
+No result joins all steps. [What the universal theorem still lacks](research/universal/subtheorems.md) lists the theorems the goal is made of, which ones are proved, and for each missing one its statement, its use and a first step. To finish, every intended play must lift to a motion, and every permitted motion must project to a legal play with the promised readings, prices and reset. Friction, force, assembly and physical trials are separate.
 
 Other codes: `O` what is observed, `T` tolerance, `cost` prices and shortest counts, `word` readings of a sequence, `limit` impossibility or undecidability, `bound` extremal counts, `example` a case worth knowing.
 
