@@ -1138,6 +1138,348 @@ theorem pages_free (N : R) (m : Nat) (P : Pose R) :
       · have g := mul_nonneg (sub_nonneg (nat_lt (R := R) h)) d0
         lin only [a, e, g]
 
+/-! ## Columns -/
+
+section Columns
+
+variable {K : Nat} {T : Nat → R} {bot : R} {op room : Nat → Bool} {N x y : R}
+
+theorem cast_lt (hN : 0 < N) {a b : Nat} (h : (nat a : R) * N < nat b * N) : a < b := by
+  rcases Nat.lt_or_ge a b with g | g
+  · exact g
+  · have e := mul_nonneg (sub_nonneg (nat_le (R := R) g)) (le_of_lt hN)
+    exact (h (by lin only [e])).elim
+
+/-- A point between `0` and `K N` is on a dividing line or strictly inside a column. -/
+theorem column (x N : R) : ∀ K : Nat, 0 ≤ x → x ≤ nat K * N →
+    (∃ c, c ≤ K ∧ x = nat c * N) ∨ (∃ c, c < K ∧ nat c * N < x ∧ x < (nat c + 1) * N)
+  | 0, h, g => Or.inl ⟨0, Nat.le_refl 0, by
+      have e : (nat 0 : R) * N = 0 := zero_mul N
+      lin⟩
+  | K+1, h, g => by
+    rcases lt_or_ge (nat K * N) x with a | a
+    · rcases lt_or_ge x (nat (K+1) * N) with b | b
+      · rw [nat_succ] at b
+        exact Or.inr ⟨K, Nat.lt_succ_self K, a, b⟩
+      · exact Or.inl ⟨K+1, Nat.le_refl _, by lin⟩
+    · rcases column x N K h a with ⟨c, hc, e⟩ | ⟨c, hc, e⟩
+      · exact Or.inl ⟨c, Nat.le_succ_of_le hc, e⟩
+      · exact Or.inr ⟨c, Nat.lt_succ_of_lt hc, e⟩
+
+/-- Only one column has the point strictly inside. -/
+theorem same_column (hN : 0 < N) {a c : Nat} (h1 : nat c * N ≤ x) (h2 : x ≤ (nat c + 1) * N)
+    (g1 : nat a * N < x) (g2 : x < (nat a + 1) * N) : c = a := by
+  have p : c < a + 1 := cast_lt hN (by rw [nat_succ]; lin only [h1, g2])
+  have q : a < c + 1 := cast_lt hN (by rw [nat_succ]; lin only [h2, g1])
+  omega
+
+/-- A point strictly inside two neighboring columns lies in one of them only. -/
+theorem pair_column (hN : 0 < N) {a c : Nat} (h1 : nat c * N ≤ x) (h2 : x ≤ (nat c + 1) * N)
+    (g1 : nat a * N < x) (g2 : x < (nat a + 2) * N) : c = a ∨ c = a + 1 := by
+  have p : c < a + 1 + 1 := cast_lt hN (by rw [nat_succ, nat_succ]; lin only [h1, g2])
+  have q : a < c + 1 := cast_lt hN (by rw [nat_succ]; lin only [h2, g1])
+  omega
+
+theorem height_left {c : Nat} (e : x = nat c * N) : height T N c x = T c * N := by
+  subst e; unfold height; ring
+
+theorem height_right {c : Nat} (e : x = (nat c + 1) * N) : height T N c x = T (c+1) * N := by
+  subst e; unfold height; ring
+
+theorem height_bounds (hT : ∀ c, bot + 1 ≤ T c ∧ T c ≤ 0) {c : Nat} (h1 : nat c * N ≤ x)
+    (h2 : x ≤ (nat c + 1) * N) : (bot + 1) * N ≤ height T N c x ∧ height T N c x ≤ 0 := by
+  have a := hT c
+  have b := hT (c+1)
+  have s1 := sub_nonneg h1
+  have s2 := sub_nonneg h2
+  have p1 := mul_nonneg (sub_nonneg a.1) s2
+  have p2 := mul_nonneg (sub_nonneg b.1) s1
+  have p3 := mul_nonneg (sub_nonneg a.2) s2
+  have p4 := mul_nonneg (sub_nonneg b.2) s1
+  unfold height
+  constructor
+  · lin only [p1, p2]
+  · lin only [p3, p4]
+
+theorem has_nil : Has N x y [] ↔ True := all_nil
+theorem has_cons (h : Half R) (t : List (Half R)) :
+    Has N x y (h :: t) ↔ h.has N x y ∧ Has N x y t := List.forall_mem_cons
+
+theorem has_leftOf (k : R) : (leftOf k).has N x y ↔ x < k * N := by
+  show 1 * x + 0 * y < k * N ↔ _
+  constructor <;> intro h <;> lin only [h]
+theorem has_rightOf (k : R) : (rightOf k).has N x y ↔ k * N < x := by
+  show -1 * x + 0 * y < -k * N ↔ _
+  constructor <;> intro h <;> lin only [h]
+theorem has_below (k : R) : (below k).has N x y ↔ y < k * N := by
+  show 0 * x + 1 * y < k * N ↔ _
+  constructor <;> intro h <;> lin only [h]
+theorem has_above (k : R) : (above k).has N x y ↔ k * N < y := by
+  show 0 * x + -1 * y < -k * N ↔ _
+  constructor <;> intro h <;> lin only [h]
+theorem has_under (c : Nat) : (under T c).has N x y ↔ y < height T N c x := by
+  show -(T (c+1) - T c) * x + 1 * y < (T c - (T (c+1) - T c) * nat c) * N ↔ _
+  unfold height
+  constructor <;> intro h <;> lin only [h]
+theorem has_over (c : Nat) : (over T c).has N x y ↔ height T N c x < y := by
+  show (T (c+1) - T c) * x + -1 * y < -(T c - (T (c+1) - T c) * nat c) * N ↔ _
+  unfold height
+  constructor <;> intro h <;> lin only [h]
+
+/-- The regions in `outside` cover exactly the points that are not in the hall or in an open
+room. They need the two end columns to be closed. -/
+theorem outside_free (hN : 0 < N) (hT : ∀ c, bot + 1 ≤ T c ∧ T c ≤ 0) (h0 : op 0 = false)
+    (hK : op K = false) :
+    (∀ t ∈ outside K T bot op, ¬ Has N x y t) ↔ Inside K T bot op N x y := by
+  simp only [outside, List.forall_mem_append, List.forall_mem_map, List.forall_mem_cons, all_nil,
+    and_true, List.mem_filter, List.mem_range, Bool.and_eq_true, Bool.not_eq_true', has_cons, has_nil,
+    has_leftOf, has_rightOf, has_below, has_above, has_over]
+  constructor
+  · rintro ⟨⟨⟨h1, h2, h3, h4, h5, h6⟩, h7⟩, h8⟩
+    have x0 : 0 ≤ x := by lin only [h1]
+    have x1 : x ≤ nat (K+1) * N := by rw [nat_succ]; lin only [h2]
+    have y1 : y ≤ N := by lin only [h4]
+    refine ⟨not_lt h3, ?_⟩
+    rcases column x N (K+1) x0 x1 with ⟨c, hc, e⟩ | ⟨c, hc, a, b⟩
+    · rcases Nat.eq_zero_or_pos c with c0 | c0
+      · subst c0
+        have z : (nat 0 : R) = 0 := rfl
+        rw [z] at e
+        refine ⟨0, Nat.zero_le K, by rw [z]; lin only [e], by rw [z]; lin only [e, hN], Or.inl ?_⟩
+        exact not_lt fun k => h5 ⟨by lin only [e, hN], k⟩
+      · obtain ⟨a, rfl⟩ : ∃ a, c = a + 1 := ⟨c-1, by omega⟩
+        rw [nat_succ] at e
+        rcases Nat.lt_or_ge a K with g | g
+        · cases o1 : op a with
+          | true => exact ⟨a, Nat.le_of_lt g, by lin only [e, hN], by lin only [e], Or.inr ⟨o1, y1⟩⟩
+          | false =>
+            cases o2 : op (a+1) with
+            | true =>
+              exact ⟨a+1, g, by rw [nat_succ]; lin only [e], by rw [nat_succ]; lin only [e, hN],
+                Or.inr ⟨o2, y1⟩⟩
+            | false =>
+              rcases lt_or_ge (height T N a x) y with q | q
+              · rcases lt_or_ge (height T N (a+1) x) y with r | r
+                · exact (h8 a ⟨g, o1, o2⟩ ⟨by lin only [e, hN], by lin only [e, hN], q, r⟩).elim
+                · exact ⟨a+1, g, by rw [nat_succ]; lin only [e], by rw [nat_succ]; lin only [e, hN],
+                    Or.inl r⟩
+              · exact ⟨a, Nat.le_of_lt g, by lin only [e, hN], by lin only [e], Or.inl q⟩
+        · have g' : a = K := by omega
+          subst g'
+          refine ⟨a, Nat.le_refl a, by lin only [e, hN], by lin only [e], Or.inl ?_⟩
+          exact not_lt fun k => h6 ⟨by lin only [e, hN], k⟩
+    · refine ⟨c, Nat.le_of_lt_succ hc, le_of_lt a, le_of_lt b, ?_⟩
+      cases o : op c with
+      | true => exact Or.inr ⟨rfl, y1⟩
+      | false => exact Or.inl (not_lt fun k => h7 c ⟨hc, o⟩ ⟨a, b, k⟩)
+  · rintro ⟨hy, c, hc, x0, x1, h⟩
+    have hb := height_bounds hT x0 x1
+    have c0 := mul_nonneg (nat_nonneg (R := R) c) (le_of_lt hN)
+    have c1 := mul_nonneg (sub_nonneg (nat_le (R := R) hc)) (le_of_lt hN)
+    have y1 : y ≤ N := by
+      rcases h with h | h
+      · lin only [h, hb.2, hN]
+      · exact h.2
+    have low : op c = false → ¬ height T N c x < y := by
+      intro o k
+      rcases h with h | h
+      · exact k h
+      · rw [o] at h; exact Bool.noConfusion h.1
+    refine ⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
+    · intro k; lin only [k, x0, c0]
+    · intro k; lin only [k, x1, c1]
+    · intro k; lin only [k, hy]
+    · intro k; lin only [k, y1]
+    · rintro ⟨k1, k2⟩
+      have e : c < 1 := cast_lt hN (by rw [nat_succ]; have z : (nat 0 : R) = 0 := rfl; rw [z]; lin only [x0, k1])
+      have e' : c = 0 := by omega
+      subst e'
+      exact low h0 k2
+    · rintro ⟨k1, k2⟩
+      have e : K < c + 1 := cast_lt hN (by rw [nat_succ]; lin only [x1, k1])
+      have e' : c = K := by omega
+      subst e'
+      exact low hK k2
+    · rintro a ⟨_, o⟩ ⟨k1, k2, k3⟩
+      have e := same_column hN x0 x1 k1 k2
+      subst e
+      exact low o k3
+    · rintro a ⟨_, o1, o2⟩ ⟨k1, k2, k3, k4⟩
+      rcases pair_column hN x0 x1 k1 k2 with e | e
+      · subst e; exact low o1 k3
+      · subst e; exact low o2 k4
+
+/-- The regions in `floors` cover exactly the points of the hall and the rooms that are on
+no wall. -/
+theorem floors_free (hN : 0 < N) (hT : ∀ c, bot + 1 ≤ T c ∧ T c ≤ 0) (h0 : room 0 = false)
+    (hK : room K = false) (hin : Inside K T bot room N x y) :
+    (∀ t ∈ floors K T bot room, ¬ Has N x y t) ↔ Wall K T bot room N x y := by
+  simp only [floors, List.forall_mem_append, List.forall_mem_map, List.forall_mem_cons, all_nil,
+    and_true, List.mem_filter, List.mem_range, Bool.and_eq_true, has_cons, has_nil,
+    has_leftOf, has_rightOf, has_below, has_above, has_under, has_over]
+  constructor
+  · rintro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩
+    obtain ⟨hy, i, hi, x0, x1, h⟩ := hin
+    have hb := height_bounds hT x0 x1
+    have i0 := mul_nonneg (nat_nonneg (R := R) i) (le_of_lt hN)
+    have i1 := mul_nonneg (sub_nonneg (nat_le (R := R) hi)) (le_of_lt hN)
+    have y1 : y ≤ N := by
+      rcases h with h | h
+      · lin only [h, hb.2, hN]
+      · exact h.2
+    have low : room i = false → y ≤ height T N i x := by
+      intro o
+      rcases h with h | h
+      · exact h
+      · rw [o] at h; exact Bool.noConfusion h.1
+    have X1 : x ≤ nat (K+1) * N := by rw [nat_succ]; lin only [x1, i1]
+    rcases column x N (K+1) (by lin only [x0, i0]) X1 with ⟨c, hc, e⟩ | ⟨c, hc, a, b⟩
+    · rcases Nat.eq_zero_or_pos c with c0 | c0
+      · subst c0
+        have z : (nat 0 : R) = 0 := rfl
+        rw [z] at e
+        have i2 : i < 1 := cast_lt hN (by rw [nat_succ, z]; lin only [x0, e, hN])
+        have i3 : i = 0 := by omega
+        subst i3
+        exact Or.inr (Or.inl ⟨Or.inl (by lin only [e]), hy, le_trans (low h0) hb.2⟩)
+      · obtain ⟨a, rfl⟩ : ∃ a, c = a + 1 := ⟨c-1, by omega⟩
+        rw [nat_succ] at e
+        rcases Nat.lt_or_ge a K with g | g
+        · have e1 : height T N a x = T (a+1) * N := height_right e
+          have e2 : height T N (a+1) x = T (a+1) * N := height_left (by rw [nat_succ]; exact e)
+          rcases lt_or_ge (bot * N) y with q | q
+          · have r : T (a+1) * N ≤ y := by
+              refine not_lt fun k => h2 a g ⟨by lin only [e, hN], by lin only [e, hN], q, ?_, ?_⟩
+              · rw [e1]; exact k
+              · rw [e2]; exact k
+            by_cases o : room a = room (a+1)
+            · refine Or.inl ⟨a, Nat.le_of_lt g, by lin only [e, hN], by lin only [e], Or.inr ?_⟩
+              cases o1 : room a with
+              | true =>
+                rcases lt_or_ge (T (a+1) * N) y with s | s
+                · rcases lt_or_ge y N with s2 | s2
+                  · refine (h4 a ⟨g, o1, o.symm.trans o1⟩ ⟨by lin only [e, hN], by lin only [e, hN],
+                      ?_, ?_, by lin only [s2]⟩).elim
+                    · rw [e1]; exact s
+                    · rw [e2]; exact s
+                  · exact Or.inr ⟨rfl, by lin only [s2, y1]⟩
+                · exact Or.inl (by rw [e1]; lin only [s, r])
+              | false =>
+                have i2 : i < a + 1 + 1 := cast_lt hN (by rw [nat_succ, nat_succ]; lin only [x0, e, hN])
+                have i3 : a < i + 1 := cast_lt hN (by rw [nat_succ]; lin only [x1, e, hN])
+                refine Or.inl ?_
+                rcases (show i = a ∨ i = a + 1 by omega) with k | k
+                · subst k
+                  have l := low o1
+                  rw [e1] at l ⊢
+                  lin only [l, r]
+                · subst k
+                  have l := low (o.symm.trans o1)
+                  rw [e2] at l
+                  rw [e1]
+                  lin only [l, r]
+            · exact Or.inr (Or.inr ⟨a, g, o, e, r, y1⟩)
+          · exact Or.inl ⟨a, Nat.le_of_lt g, by lin only [e, hN], by lin only [e],
+              Or.inl (by lin only [q, hy])⟩
+        · have g' : a = K := by omega
+          subst g'
+          have i2 : a < i + 1 := cast_lt hN (by rw [nat_succ]; lin only [x1, e, hN])
+          have i3 : i = a := by omega
+          subst i3
+          exact Or.inr (Or.inl ⟨Or.inr e, hy, le_trans (low hK) hb.2⟩)
+    · have ic := same_column hN x0 x1 a b
+      subst ic
+      refine Or.inl ⟨i, hi, x0, x1, ?_⟩
+      rcases lt_or_ge (bot * N) y with q | q
+      · have r : height T N i x ≤ y := not_lt fun k => h1 i hc ⟨a, b, q, k⟩
+        cases o : room i with
+        | true =>
+          rcases lt_or_ge (height T N i x) y with s | s
+          · rcases lt_or_ge y N with s2 | s2
+            · exact (h3 i ⟨hc, o⟩ ⟨a, b, s, by lin only [s2]⟩).elim
+            · exact Or.inr (Or.inr ⟨rfl, by lin only [s2, y1]⟩)
+          · exact Or.inr (Or.inl (by lin only [s, r]))
+        | false => exact Or.inr (Or.inl (by have l := low o; lin only [l, r]))
+      · exact Or.inl (by lin only [q, hy])
+  · rintro (⟨c, hc, x0, x1, h⟩ | ⟨hx, _, _⟩ | ⟨c, _, o, e, l, _⟩)
+    · have hb := height_bounds hT x0 x1
+      have flat : ¬ (bot * N < y ∧ y < height T N c x) := by
+        rintro ⟨p, q⟩
+        rcases h with h | h | h
+        · lin only [h, p]
+        · lin only [h, q]
+        · lin only [h.2, q, hb.2, hN]
+      have high : ¬ (height T N c x < y ∧ y < 1 * N) := by
+        rintro ⟨p, q⟩
+        rcases h with h | h | h
+        · lin only [h, p, hb.1, hN]
+        · lin only [h, p]
+        · lin only [h.2, q]
+      refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+      · rintro a _ ⟨k1, k2, k3, k4⟩
+        have e := same_column hN x0 x1 k1 k2
+        subst e
+        exact flat ⟨k3, k4⟩
+      · rintro a _ ⟨k1, k2, k3, k4, k5⟩
+        rcases pair_column hN x0 x1 k1 k2 with e | e
+        · subst e; exact flat ⟨k3, k4⟩
+        · subst e; exact flat ⟨k3, k5⟩
+      · rintro a _ ⟨k1, k2, k3, k4⟩
+        have e := same_column hN x0 x1 k1 k2
+        subst e
+        exact high ⟨k3, k4⟩
+      · rintro a _ ⟨k1, k2, k3, k4, k5⟩
+        rcases pair_column hN x0 x1 k1 k2 with e | e
+        · subst e; exact high ⟨k3, k5⟩
+        · subst e; exact high ⟨k4, k5⟩
+    · have out1 : ∀ a, a < K + 1 → ¬ (nat a * N < x ∧ x < (nat a + 1) * N) := by
+        rintro a ha ⟨k1, k2⟩
+        rcases hx with e | e
+        · have g := mul_nonneg (nat_nonneg (R := R) a) (le_of_lt hN)
+          lin only [e, k1, g]
+        · have g := mul_nonneg (sub_nonneg (nat_le (R := R) (Nat.le_of_lt_succ ha))) (le_of_lt hN)
+          lin only [e, k2, g]
+      have out2 : ∀ a, a < K → ¬ (nat a * N < x ∧ x < (nat a + 2) * N) := by
+        rintro a ha ⟨k1, k2⟩
+        rcases hx with e | e
+        · have g := mul_nonneg (nat_nonneg (R := R) a) (le_of_lt hN)
+          lin only [e, k1, g]
+        · have g := mul_nonneg (sub_nonneg (nat_lt (R := R) ha)) (le_of_lt hN)
+          lin only [e, k2, g]
+      refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+      · rintro a ha ⟨k1, k2, _⟩; exact out1 a ha ⟨k1, k2⟩
+      · rintro a ha ⟨k1, k2, _⟩; exact out2 a ha ⟨k1, k2⟩
+      · rintro a ha ⟨k1, k2, _⟩; exact out1 a ha.1 ⟨k1, k2⟩
+      · rintro a ha ⟨k1, k2, _⟩; exact out2 a ha.1 ⟨k1, k2⟩
+    · have x0 : nat c * N ≤ x := by lin only [e, hN]
+      have x1 : x ≤ (nat c + 1) * N := by lin only [e]
+      have x2 : nat (c+1) * N ≤ x := by rw [nat_succ]; lin only [e]
+      have x3 : x ≤ (nat (c+1) + 1) * N := by rw [nat_succ]; lin only [e, hN]
+      have out1 : ∀ a, ¬ (nat a * N < x ∧ x < (nat a + 1) * N) := by
+        rintro a ⟨k1, k2⟩
+        have p := same_column hN x0 x1 k1 k2
+        have q := same_column hN x2 x3 k1 k2
+        omega
+      have out2 : ∀ a, nat a * N < x ∧ x < (nat a + 2) * N → a = c := by
+        rintro a ⟨k1, k2⟩
+        have p := pair_column hN x0 x1 k1 k2
+        have q := pair_column hN x2 x3 k1 k2
+        omega
+      refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
+      · rintro a _ ⟨k1, k2, _⟩; exact out1 a ⟨k1, k2⟩
+      · rintro a _ ⟨k1, k2, _, k4, _⟩
+        have p := out2 a ⟨k1, k2⟩
+        subst p
+        rw [height_right e] at k4
+        exact k4 l
+      · rintro a _ ⟨k1, k2, _⟩; exact out1 a ⟨k1, k2⟩
+      · rintro a ⟨_, p1, p2⟩ ⟨k1, k2, _⟩
+        have p := out2 a ⟨k1, k2⟩
+        subst p
+        exact o (p1.trans p2.symm)
+
+end Columns
+
 /-! ## Whole numbers are an example -/
 
 instance : Num Int where
