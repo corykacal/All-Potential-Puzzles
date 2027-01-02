@@ -382,7 +382,7 @@
         const pose=invert?cells.map(([x,y,z])=>[x,dims[1]-1-y,dims[2]-1-z]):cells;
         const occupied=new Set(pose.map(p=>p.join()));
         if (pose.some(([x,y,z])=>z && !occupied.has([x,y,z-1].join()))) support=true;
-        return G.part(labels[i],G.blocks(pose,pitch,gap),palette[i],center,0,invert);
+        return G.part(labels[i],G.bevel(G.blocks(pose,pitch,gap),undefined,undefined,.6),palette[i],center,0,invert);
       });
       const common={parts,metric:[answer.options,answer.options===1?"first split":"first splits"],
         print:(custom?"Print one of each piece. The optional solution shows the layers. ":"Print all four copies or print one four times. Keep their handedness. ")+

@@ -334,7 +334,7 @@
   engines.snake={
     title:"Snake",subtitle:"Fold it into a heart",own,view,fields,
     printFields:[["pitch","Cube size (mm)",16,20,2],["clearance","Gap per side (mm)",.1,.3,.05],["cord","Cord thickness (mm)",2.5,3,.5]],
-    defaults:(level,size)=>({shape:"Heart",drawing:"",pitch:[16,18,20][size],clearance:.1,cord:3}),
+    defaults:(level,size)=>({shape:"Heart",drawing:"",pitch:[16,18,20][size],clearance:.1,cord:2.5}),
     // The picture menu is always on show, so the expert list leaves it out.
     inactive:()=>["shape"],
     writePath,writeRoute,readPath,readRoute,readDrawing,checked,catalog,choices,pick,identify,exploded,

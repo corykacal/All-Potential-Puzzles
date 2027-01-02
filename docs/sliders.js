@@ -376,6 +376,10 @@
     if (target) {
       const grip=G.rectangle(0.85*p,0.4*p,0.18*p);
       rings.push([grip,h],[grip,h+2]);
+    } else {
+      // A dish leads the finger to the middle. Pushed near its edge a bar turns
+      // askew and catches.
+      rings.push([G.rectangle(w-4,d-4,2),h],[G.rectangle(w-5,d-5,2),h-1.2]);
     }
     return G.bevel(G.loft(...rings));
   }

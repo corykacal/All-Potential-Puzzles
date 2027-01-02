@@ -17,7 +17,8 @@
 
   const commands=Object.keys(directions);
   // Lower one edge about the table, moving all five rigid parts in the
-  // same frame. Shorter lanes hit their stops first.
+  // same frame. Shorter lanes hit their stops first. Printed pucks start to
+  // slide at about 27 to 31 degrees, so the tray tips to 40.
   function pose(r,step,t) {
     const after=r.walkthrough[step].parts;
     if (!step || t>=1) return after;
@@ -25,7 +26,7 @@
     if (t<=0) return before;
     const [u,down]=directions[r.path[step-1]], v=-down;
     const ease=x=>x*x*(3-2*x);
-    const angle=Math.PI/20*ease(Math.min(t/.18,(1-t)/.18,1));
+    const angle=Math.PI/4.5*ease(Math.min(t/.18,(1-t)/.18,1));
     const c=Math.cos(angle), s=Math.sin(angle);
     function rotate([x,y,z],pivot) {
       const w=x*u+y*v-pivot, shift=w*(c-1)+z*s;
@@ -201,7 +202,7 @@
         trio+" tilts. All four need "+tilts+".":"Each tilt moves all four pucks that have room to slide."),
       startText,winText,setupText:startText,diagrams:[describe(start),describe(goal)],
       rules:"Lower one edge of the whole tray. Every puck slides straight to a wall or stays blocked. Let them all stop before the next tilt. No diagonal tilts or lifting. "+winText,
-      print:"Print the tray flat and the four identical pucks on either face. Keep the lanes smooth. Try a gentle tilt on each axis. If a puck sticks, nudge it straight to its stop.",
+      print:"Print the tray flat and the four identical pucks on either face. Keep the lanes smooth. Tip the tray steeply, about 40 degrees, and tap the edge. If a puck sticks, nudge it straight to its stop.",
       solution:"Keep the V-notch at the top. Lower each edge in order and wait for the pucks to settle.\n\n"+
         path.map((d,i)=>(i+1)+". "+edge[d]+" edge").join("\n")};
   }
