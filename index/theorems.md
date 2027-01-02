@@ -58,7 +58,7 @@
 - status: written
 - where: research/universal/compact_compiler.md; research/universal/triangle_selector.md
 - says: Every rule with a polynomial circuit has an ideal mechanism of polynomial size with constant clearance that keeps legal settings and connections, and the topology too when legal faces can be tested.
-- limits: Combines two written proofs and was not checked as a whole. Guides forbid turning.
+- limits: Combines two written proofs and was not checked as a whole. Guides forbid turning. The clearance belongs to the ideal model. Whether the closed mechanism can be assembled, and works for every part within a tolerance, is not shown (`two_handed_assembly` and `toleranced_assembly` in known.md).
 - for: M T
 - needs: compact_circuit compact_topology clause_mechanism
 
@@ -73,7 +73,7 @@
 - status: draft
 - where: research/universal/two_keys.md
 - says: For translating parts made of unit cubes every continuous motion between grid positions can be replaced by steps that slide a group of parts one full cell along one axis.
-- limits: Proof sketch.
+- limits: Parts only translate. Steps move groups, and hooked parts need them. Rectangular blocks can move one at a time. For equal squares in the plane the rounding argument was published earlier (`sliding_squares` in known.md).
 - for: M T
 
 ### free_rules

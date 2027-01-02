@@ -1,6 +1,6 @@
 # Published results the project builds on
 
-Search the web before proving something, then record here what was found. `says` is in our own words, `gives` tells what it settles or leaves for this project. [INDEX.md](../INDEX.md) explains the step codes. Longer reading lists are in [papers.md](../research/papers.md) and in the notes whose names end in `_prior.md`.
+Search the web before proving something, then record here what was found. `says` is in our own words, `gives` tells what it settles or leaves for this project, and `use` how it can serve a proof or a generator. `read` tells how much of the source was read. An entry marked abstract or secondary needs the full text before anything rests on it. [INDEX.md](../INDEX.md) explains the step codes. Longer reading lists are in [papers.md](../research/papers.md) and in the notes whose names end in `_prior.md`.
 
 ## Encoding rules in small pieces
 
@@ -39,9 +39,11 @@ Search the web before proving something, then record here what was found. `says`
 - where: research/universal/compact_machine_prior.md
 
 ### sliding_squares
-- cite: Abrahamsen and others, https://arxiv.org/abs/2412.21017
-- says: Compiles reachability problems into motion of simple translating solids.
-- gives: The closest published physical precedent for the compact compiler, for reachability alone.
+- cite: Abrahamsen, Buchin, Buchin, Kleist, Löffler, Schlipf, Schulz, Stade, Reconfiguration of unit squares and disks, SoCG 2025, https://arxiv.org/abs/2412.21017
+- says: Moving equal 8 by 8 squares in a simple grid polygon is PSPACE-complete (Theorem 2). The proof of Lemma 13 replaces any simultaneous continuous motion of the squares by unit steps of single squares.
+- read: proof of Lemma 13, otherwise the statements
+- gives: Covers `grid_motion` for equal squares in the plane. Other shapes, mixed sizes, three axes and the converse are left. The closest physical precedent for the compact compiler, for reachability alone.
+- use: Order the movers by coordinate to move one part at a time. `proofs/GridMotion.lean` does this for rectangular blocks of mixed sizes.
 - for: M T
 - where: research/universal/compact_machine_prior.md
 
@@ -193,3 +195,113 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Limits for puzzles with several players.
 - for: B limit
 - where: research/universal/unified_prior.md
+
+## Taking parts apart, and how they fit
+
+### toleranced_assembly
+- cite: Latombe, Wilson, Cazals, Assembly sequencing with toleranced parts, Computer-Aided Design 29 (1997)
+- says: For planar polygons whose edges keep their angles and only shift, it is decided in polynomial time whether one order of straight removals works for every part within tolerance. With three or more parts the largest parts need not be the worst case.
+- read: proof, in the 1995 report version
+- gives: Limits `compact_solid`, whose constant clearance is that of the ideal model. Testing only the largest and smallest parts is not a proof of fit.
+- use: For each pair of parts intersect the free directions over the whole tolerance range, then test the blocking graph. This certifies fit for kits whose parts only slide.
+- for: T
+- where: research/universal/guided_robustness.md
+
+### two_handed_assembly
+- cite: Wilson, Kavraki, Latombe, Lozano-Pérez, Two-handed assembly sequencing, International Journal of Robotics Research 14 (1995), https://people.csail.mit.edu/tlp/publications/two-handed-sequencing.pdf
+- says: Deciding whether some group of parts can be removed from a planar polygon assembly is NP-complete (Theorem 1). It is polynomial for a single translation and for infinitesimal motions.
+- read: proof, in outline for the variants
+- gives: No general argument shows that a compiled mechanism can be put together.
+- use: Give compiled boxes an explicit order of assembly. Use the single-translation test as a check of each kit.
+- for: M limit
+- where: research/background/complexity.md
+
+### connected_partition
+- cite: Agarwal, Aronov, Geft, Halperin, On two-handed planar assembly partitioning with connectivity constraints, https://arxiv.org/abs/2009.12369
+- says: Splitting an assembly by one translation with both halves connected is NP-complete even for unit grid squares (Theorems 8 and 14). For a moving group of at most k parts it takes O(2^k n^2) after preprocessing (Theorem 15).
+- read: theorem
+- gives: Hardness remains on the unit grid once each half must hold together.
+- use: Search groups of few parts when checking that a player can take a kit apart by hand.
+- for: limit
+- where: research/background/complexity.md
+
+### two_hands_fail
+- cite: Snoeyink, Stolfi, Objects that cannot be taken apart with two hands, Discrete and Computational Geometry 12 (1994), https://doi.org/10.1007/BF02574386
+- says: Six tetrahedra that two hands cannot separate by translation (Theorem 4), and thirty convex sticks that two hands cannot separate by any rigid motion (Theorem 13).
+- read: theorem
+- gives: Convex parts can still lock. How many hands always suffice is open.
+- use: Test cases for an interlocking checker. A disassembly search must try more than two groups at once.
+- for: example limit
+- where: research/puzzles/false_twin.md
+
+### small_polyomino_interlock
+- cite: Dhawan, Abel, Complexity of interlocking polyominoes, https://arxiv.org/abs/1112.4087
+- says: Polyominoes of at most five squares never interlock, hexominoes can, and deciding it is PSPACE-hard with pieces of at most six squares (Theorems 1 to 3).
+- read: theorem
+- gives: Loose pieces can be very small and still hard. Only separability is addressed.
+- use: A lower limit on piece size when searching for flat interlocking kits.
+- for: limit bound
+- where: research/background/complexity.md
+
+### ziggu_moves
+- cite: Goertz, Williams, The quaternary Gray code and Ziggu puzzles, https://arxiv.org/abs/2411.19291
+- says: The n-digit puzzle has a shortest solution of 6*2^n-3n-5 states and a longest of (3^(n+1)-1)/2 (Theorem 4).
+- read: theorem
+- gives: Exact exponential counts for a family that exists as burrs. The physical shape is not part of the proof.
+- use: Known answers for testing a solver, and a baseline before calling a puzzle deep.
+- for: bound example
+- where: research/background/precedents.md
+
+### interlocking_tests
+- cite: Wang, Song, Pauly, DESIA, ACM Transactions on Graphics 37 (2018), https://github.com/KIKI007/DESIA, and Song, Fu, Cohen-Or, Recursive interlocking puzzles, ACM Transactions on Graphics 31 (2012), https://dl.acm.org/doi/10.1145/2366145.2366147
+- says: For sliding parts with axis-aligned contacts an assembly with one key interlocks if each axis has a strongly connected blocking graph, or one that splits only into that key and the rest. The earlier paper carves voxel puzzles that still interlock after each removal.
+- read: abstract, and the test as restated in later papers by the same authors
+- gives: A polynomial test for interlocking. Nothing about gaps or turning, and no control of how many moves a puzzle takes.
+- use: Three graph checks in a kit generator in place of trying every group of parts. Keep a local condition while carving, as the second paper does.
+- for: example T
+- where: research/background/search_design.md
+
+### learned_interlocking
+- cite: Ma, Kim, Zhang, Chen, Wang, Song, RL-Lock, https://arxiv.org/abs/2608.01744
+- says: A learned search cuts a voxel shape into interlocking pieces while an exact checker confirms each step. It reports 25 pieces in a 6 by 6 by 6 cube and promises no solution in general.
+- read: body, which has no theorem
+- gives: A recent benchmark for interlocking voxel designs.
+- use: Compare piece counts, and copy the split between a free search and an exact checker.
+- for: example
+- where: research/background/search_design.md
+
+### tight_assembly_planner
+- cite: Livnat, Bilevich, Kleinbort, Halperin, Manifold-guided motion planning for tight rigid-body assemblies, https://arxiv.org/abs/2607.17898
+- says: A sampling planner that stays near poses where parts touch. It finds a solution with probability one in the limit under a clearance assumption, and solves the Elk disentanglement puzzle.
+- read: abstract
+- gives: Finds escapes that need turning. A failed search proves nothing.
+- use: Attack kits that are proved only for sliding and look for a cheat by turning.
+- for: T
+- where: research/puzzles/cage_tolerance.md
+
+### interlocking_foundations
+- cite: Goertzen, Mathematical foundations of interlocking assemblies, https://arxiv.org/abs/2405.17644
+- says: If the linearized contact inequalities allow only the zero motion for every finite set of free blocks, no continuous motion exists with the frame fixed (Proposition 3.10).
+- read: secondary, a summary of the statement
+- gives: Parts in exact contact only. A printed gap needs its own argument.
+- use: A linear-programming certificate for designs without gaps, paired with a separate check of the gap.
+- for: T
+- where: research/puzzles/cage_tolerance.md
+
+### printed_fits
+- cite: Print-in-place joints, Technologies 13 (2025) 436, https://www.mdpi.com/2227-7080/13/10/436; Pareek and others, Solid Freeform Fabrication Symposium (2014), https://utw10945.utweb.utexas.edu/sites/default/files/2014-059-Pareek.pdf; Grgić and others, Processes 11 (2023) 2810, https://www.mdpi.com/2227-9717/11/10/2810
+- says: Filament prints. Joints of 10 mm printed in place fused below 0.05 mm and turned best at 0.15 to 0.25 mm. Separate 20 mm shafts could not be assembled below 0.25 mm on the diameter. A calibrated printer held 35 mm holes and shafts to a mean difference of 0.054 mm.
+- read: body for the second, a summary for the other two. The last number is a subtraction of two reported means.
+- gives: Sliding gaps of 0.3 to 0.4 mm per side are safe but loose. Each study used one printer. No measured study of flat sliding fits was found.
+- use: State every fit as per side or on the diameter. Offer a tighter calibrated setting. A coupon with flat slides at 0.2, 0.3 and 0.4 mm would answer what the papers do not.
+- for: T
+- where: research/puzzles/comb_fit.md
+
+### nonassembly_review
+- cite: Review of mechanisms printed without assembly, Additive Manufacturing (2018), https://doi.org/10.1016/j.addma.2018.02.004
+- says: Smallest working gaps by process: resin 0.3 mm flat and 0.5 mm round, sintered nylon 0.3 mm, material jetting 0.1 to 0.2 mm, hobby filament printers about 0.3 mm.
+- read: body
+- gives: The only resin figures found in a journal, from older machines.
+- use: Drum-shaped pins where play must be small, tight in the middle and open at the ends.
+- for: T
+- where: research/puzzles/comb_fit.md

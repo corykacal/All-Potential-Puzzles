@@ -21,7 +21,7 @@ INDEX = ROOT / "index"
 BOOKS = {"theorem": "theorems.md", "known": "known.md", "dead end": "dead_ends.md"}
 FIELDS = {
     "theorem": ({"status", "where", "says", "for"}, {"limits", "needs"}),
-    "known": ({"cite", "says", "gives", "for"}, {"limits", "where"}),
+    "known": ({"cite", "says", "gives", "for"}, {"limits", "where", "read", "use"}),
     "dead end": ({"tried", "why", "where", "for"}, {"instead"}),
 }
 STATUS = {"lean", "reviewed", "written", "draft", "computed"}

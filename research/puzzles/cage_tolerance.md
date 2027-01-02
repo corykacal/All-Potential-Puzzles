@@ -4,7 +4,7 @@
 
 The locked packing below cannot be disassembled by **any continuous combination of translations and rotations** of its four rigid pieces from the specified pose, provided each nominal unit voxel still contains its concentric axis-aligned cube of side 0.984 in its piece's reference frame. Contact is allowed. Interpenetration of these retained interiors is forbidden. The argument uses no confining box, friction, glue or fixed piece.
 
-The guaranteed inward allowance per face is $\delta=0.008$ times the voxel pitch. At 20 mm pitch this permits 0.16 mm per face, or a combined 0.32 mm gap for two uniformly recessed neighboring faces. The assumption concerns an entire three-dimensional core in every voxel. A nominal slicer gap or an average measured dimension alone cannot establish it.
+The guaranteed inward allowance per face is $\delta=0.008$ times the voxel pitch. At 20 mm pitch this permits 0.16 mm per face, or a combined 0.32 mm gap for two uniformly recessed neighboring faces. The assumption concerns an entire three-dimensional core in every voxel. A nominal slicer gap or an average measured dimension alone cannot establish it. At 12 mm pitch the allowance is 0.096 mm per face, which is a press fit on a filament printer, so the bound does not cover a freely sliding print of that size.
 
 This is a **caging** result. Limited play inside the cage is allowed. By reversal of continuous rigid motions, a packing trapped this way is also inaccessible from separated pieces under the same assumptions. The locked arrangement is a decoy target for an assembly puzzle. It should not be advertised as a configuration the player can assemble normally.
 

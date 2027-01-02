@@ -35,6 +35,8 @@ Use unit cells (x, y, z). Write a list of V docks. Each dock v stores a small bl
 
 Assembly of the closed box, rotation of parts, friction and tolerance. The number of docks grows with the number of legal positions.
 
-## Companion claim: nothing is gained by moving parts together
+## Companion claim: nothing is gained by continuous motion
 
-For parts made of unit cubes that only translate, any continuous motion between two grid positions can be replaced by steps in which a group of parts slides one full cell along one axis. Sketch: round every coordinate down. Two cubes that do not overlap are at least one unit apart along some axis, and rounding keeps that. When the rounded position changes, move one axis at a time. Unconfirmed, planned for `proofs/GridMotion.lean`.
+For parts made of unit cubes that only translate, any continuous motion between two grid positions can be replaced by steps in which a group of parts slides one full cell along one axis. Sketch: round every coordinate down. Two cubes that do not overlap are at least one unit apart along some axis, and rounding keeps that. When the rounded position changes, move one axis at a time. Hooked parts need such group steps. [GridMotion.lean](../../proofs/GridMotion.lean) covers the claim, its converse, the hooked example and the case of rectangular blocks, where single parts are enough.
+
+The rounding argument is not new. Abrahamsen and others use it for equal squares in the plane, inside the proof of Lemma 13 of [arXiv 2412.21017](https://arxiv.org/abs/2412.21017), and then order the squares so that one moves at a time. What is added here are parts of any shape and different sizes, three axes and the converse.
