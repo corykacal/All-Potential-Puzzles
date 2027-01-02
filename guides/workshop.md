@@ -5,7 +5,7 @@
 ## Design and print
 
 1. Choose a puzzle. **Relay** opens by default. Where available, choose a difficulty, then use **New challenge** or **New puzzle** to change the seed. Small catalogs can repeat designs.
-2. **Expert** difficulty selects a demanding preset. **Expert controls** exposes the seed and generation settings. Choose difficulty first because changing it reloads the preset. **3D print settings** adjusts size and clearances. **Auto** tries Medium on a 220 × 220 mm bed, then Small if needed. Check the actual plate dimensions.
+2. **Expert** difficulty selects a demanding preset. **Expert controls** exposes the seed and generation settings. Choose difficulty first because changing it reloads the preset. **3D print settings** adjusts size and clearances. Choose your **Fit test result** there and the gaps are set for your printer. [How to print the test](print_fit.md). **Auto** tries Medium on a 220 × 220 mm bed, then Small if needed. Check the actual plate dimensions.
 3. Compare **Start state** and **Win state**. Drag to rotate and scroll or pinch to zoom. Press **Play** under **How to solve**. Press **Next** during a move to finish it immediately. Rapid clicks advance one step each. **Previous** works in reverse.
 4. Inspect **Print plate**. Download the plate or individual parts as STL or 3MF. The 3MF preserves named objects. Slice at 100% in millimeters. Check bed size, supports, gaps and first layers. Physical fit remains untested.
 5. **Print how to play** gives you four illustrated steps on one page. **Download challenge PDF** saves the current challenge with its settings, pictures and rules. Both keep the answer hidden. Check [which parts you can reuse](kits.md).

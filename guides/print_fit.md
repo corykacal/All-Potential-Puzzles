@@ -1,6 +1,6 @@
 # Will the parts fit?
 
-Every puzzle here has small gaps between its moving parts. Too little gap and they stick. Too much and they rattle, or slip past a stop. Printers differ, so print one small test first and set the gap from it. If you skip the test, use the loose settings in the table below.
+Every puzzle here has small gaps between its moving parts. Too little gap and they stick. Too much and they rattle, or slip past a stop. Printers differ, so print one small test first and set the gap from it. If you skip the test, the Workshop uses loose settings.
 
 Nobody has recorded a test print of these puzzles yet. The numbers below come from measuring the exported shapes and from published tests on other people's printers. They assume a home filament printer with a 0.4 mm nozzle, 0.2 mm layers and PLA.
 
@@ -22,7 +22,9 @@ If no pin comes out, fix the printer before you print a puzzle. Look for a wide 
 
 ## Set the gap
 
-Open **3D print settings** in the [Workshop](https://corykacal.github.io/All-Potential-Puzzles/). Puzzles do not all count the gap the same way, so read your row.
+Open **3D print settings** in the [Workshop](https://corykacal.github.io/All-Potential-Puzzles/) and choose the number of pins under **Fit test result**. Every puzzle you open then gets gaps that suit your printer, and the saved files use them. The Workshop remembers the result in your browser. **Not tested** gives loose, safe gaps.
+
+You can still set a gap by hand. A shared link keeps the gaps it was made with. The table shows what the Workshop chooses. Puzzles do not all count the gap the same way, so read your row.
 
 | Puzzle | Setting | 5 pins | 4 pins | 3 pins, or not tested | 2 pins | 1 pin |
 | --- | --- | --- | --- | --- | --- | --- |

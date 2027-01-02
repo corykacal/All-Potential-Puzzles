@@ -244,6 +244,20 @@
       </div>
       <details id="printSettings">
         <summary>3D print settings</summary>
+        <div id="fitPanel">
+          <label for="fitTest">Fit test result</label>
+          <select id="fitTest" aria-describedby="fitNote"></select>
+          <small id="fitNote" aria-live="polite"></small>
+          <details id="fitHelp">
+            <summary>How to test your printer</summary>
+            <ol>
+              <li>Get the free <a href="https://github.com/kickstarter/kickstarter-autodesk-3d/tree/master/FDM-protocol" target="_blank" rel="noopener">Kickstarter × Autodesk FDM test</a>. Bambu Studio has it as “ksr FDMTest” and OrcaSlicer as “Autodesk FDM Test”.</li>
+              <li>Print it in the material you will use for the puzzle.</li>
+              <li>Pull the five loose pins with your fingers, no tools. Count the pins that come out.</li>
+              <li>Choose that number above. Every puzzle then gets gaps that suit your printer.</li>
+            </ol>
+          </details>
+        </div>
         <div class="label" id="sizeLabel">Print size</div>
         <div id="size" class="options" role="group" aria-labelledby="sizeLabel">
           <button data-val="auto">Auto</button><button data-val="0">Small</button><button data-val="1">Medium</button><button data-val="2">Large</button>

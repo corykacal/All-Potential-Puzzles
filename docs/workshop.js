@@ -15,6 +15,7 @@
   const retired=new Set(["ferry","breakwater","comb","toggles","blackout","loop","quilt"]);
   let family="relay", form, level=1, size=1, autoSize=true, expert=false, view="start", result;
   let legacy=false;
+  const gaps=new PrintFit.Gaps(()=>localStorage);
   const currentEngine=()=>legacy?engines[family].legacy:PuzzleForms.engine(family,form);
   const versionName=id=>({freight:"grips",harbor:"posts",canopy:"posts",lid:"posts",switches:"posts",crossgrain:"comb"}[id]||id);
   const physical=()=>PuzzleForms.forms[family]?.[form];
@@ -81,6 +82,7 @@
         input.name=key;
         input.oninput=()=>{
           if (key==="pitch") autoSize=false;
+          if (host.id==="printFields") { gaps.changed(family,params(),key); showFit(); }
           if (host.id==="fields") fields(preserve(key));
           schedule(35);
         };
@@ -123,6 +125,14 @@
     }
     return p;
   }
+  function showFit() {
+    const {note,short}=gaps.message(family,params()), list=$("fitTest");
+    $("fitPanel").hidden=retired.has(family);
+    list.replaceChildren(...(gaps.own?[["own","Custom gaps"]]:[]).concat(PrintFit.readings).map(([value,text])=>new Option(text,value)));
+    list.value=gaps.own?"own":gaps.pins;
+    $("fitNote").textContent=note;
+    $("fitNote").classList.toggle("warning",short);
+  }
   function showDesignChoices() {
     $("forms").hidden=family!=="ferry";
     $("ruleLabel").hidden=$("ruleChoice").hidden=!isTransfer();
@@ -152,10 +162,12 @@
       $("formHint").textContent=physical()[1];
     }
     const state=PuzzleOptions.editor(engine,level,size,$("seed").valueAsNumber,values,expert && !isTransfer());
+    state.params=gaps.fill(family,state.params);
     $("expert").hidden=!expert || isTransfer();
     $("seedField").hidden=!expert;
     controls($("fields"),state.generation.filter(([key])=>key!=="mode"),state);
     controls($("printFields"),engine.printFields,state);
+    showFit();
     const p=state.params;
     $("rangeNote").textContent=!state.options.minimum?"":
       "Only verified move counts are shown. Narrow filters can give different levels the same score.";
@@ -248,7 +260,7 @@
       }
     },delay);
   }
-  function preset() { fields(); schedule(30); }
+  function preset() { gaps.own=false; fields(); schedule(30); }
   group("families",id=>{
     legacy=false;
     family=id; toggleRule="Restricted"; dotMode="Moving dot"; form=Object.keys(PuzzleForms.forms[id]||{})[0];
@@ -291,7 +303,11 @@
   });
   group("mode",v=>{expert=v==="expert";fields(read("printFields"));schedule(30);});
   $("resetGeneration").onclick=()=>{fields(read("printFields"));schedule(30);};
-  $("printReset").onclick=()=>{autoSize=true;size=1;$("labelChoice").value="name";fields(read("fields"));schedule(30);};
+  $("fitTest").onchange=()=>{
+    if ($("fitTest").value==="own") return;
+    gaps.choose($("fitTest").value); fields(params()); schedule(30);
+  };
+  $("printReset").onclick=()=>{gaps.own=false;autoSize=true;size=1;$("labelChoice").value="name";fields(read("fields"));schedule(30);};
   $("labelChoice").onchange=()=>{
     if (view==="label" && $("labelChoice").value==="none") {view="start";resetView();}
     schedule(30);
@@ -455,6 +471,11 @@
       !whole?"Over 220 mm. Reduce print size or check your bed.":
       Math.max(...largest.size.slice(0,2))>PrintFit.bed?largest.name+" needs "+displaySize(largest.size.slice(0,2))+" mm. Reduce print size or use a larger bed.":
       "Over 220 mm as laid out. Select individual parts or split the plate in your slicer.";
+    const {note,short}=gaps.message(family,result.recipe.params);
+    if (short && !retired.has(family)) {
+      $("exportNote").classList.add("warning");
+      $("exportNote").append(" "+note);
+    }
   }
   $("parts").onchange=()=>{changeView("plate");exportInfo();};
   $("format").onchange=exportInfo;
@@ -650,7 +671,9 @@
     if (family==="breakwater") dotMode=r.recipe.params.mode;
     const e=currentEngine(), defaults=e.defaults(l,s);
     expert=(e.generationFields||e.fields).some(([k])=>k in p && p[k]!==defaults[k]);
-    $("printSettings").open=e.printFields.some(([k])=>k in p && p[k]!==defaults[k]);
+    gaps.opened(id,r.recipe.params);
+    const fitted=gaps.fit(id,r.recipe.params).settings;
+    $("printSettings").open=e.printFields.some(([k])=>k in p && p[k]!==defaults[k] && p[k]!==fitted[k]);
     if (family==="snake") {snakePlay.restore(r.recipe.params);expert=false;}
     view="start";
     fields(p); resetView(); show(r);
@@ -692,7 +715,7 @@
         form=Object.hasOwn(choices,name)?name:Object.keys(choices)[0];
         $("seed").value=42;$("labelChoice").value="name";
         resetView();
-        if (name==="interlocks-10") {expert=true;fields({assembly:"Custom box",count:10});schedule(30);}
+        if (name==="interlocks-10") {gaps.own=false;expert=true;fields({assembly:"Custom box",count:10});schedule(30);}
         else preset();
         return;
       }

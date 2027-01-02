@@ -21,6 +21,7 @@
   // [value, menu text]. The value is the number of pins that came out.
   const readings=[["","Not tested (loose, safe gaps)"],["5","5 pins came out"],["4","4 pins came out"],
     ["3","3 pins came out"],["2","2 pins came out"],["1","1 pin came out"],["0","No pins came out"]];
+  const known=pins=>readings.some(r=>r[0]===String(pins))?String(pins):"";
   const spare=.1, untested="3";
   // One rule per setting. setting = share * air + add, where air is the space
   // between two facing surfaces. The tightest place has setting / share - less.
@@ -40,7 +41,7 @@
   // that even its largest gap is tighter than the last pin that came out.
   // An engine can carry its own rule as engine.fit(params).
   function fit(family,params={},pins="") {
-    const key=readings.some(r=>r[0]===String(pins))?String(pins):"";
+    const key=known(pins);
     const count=+(key||untested), smallest=round((7-Math.max(1,count))/10), target=round(smallest+spare);
     const engine=PuzzleLab.engines[family], rule=(engine.fit||rules[family])?.(params)||{};
     const settings={};
@@ -60,5 +61,31 @@
       :key?"Gaps set from your test.":"Loose, safe gaps. Print the test for a closer fit.";
     return {settings,air:fixed?null:round(air),short,note};
   }
-  globalThis.PrintFit={bed,choose,gauge,readings,fit};
+
+  // The gaps of the page. They follow the test result until someone sets a gap
+  // by hand or opens a puzzle that came with other gaps. `store` returns the
+  // browser storage, which can be switched off.
+  const saved="fit-test-pins";
+  class Gaps {
+    constructor(store=()=>null) {
+      this.store=store; this.own=false; this.pins="";
+      try { this.pins=known(store()?.getItem(saved)??""); } catch {}
+    }
+    choose(pins) {
+      this.pins=known(pins); this.own=false;
+      try { this.store()?.setItem(saved,this.pins); } catch {}
+    }
+    fit(family,params) { return fit(family,params,this.pins); }
+    fill(family,params) { return this.own?params:{...params,...this.fit(family,params).settings}; }
+    // Keep the gaps a shared puzzle was built with.
+    opened(family,params) {
+      this.own=Object.entries(this.fit(family,params).settings).some(([name,value])=>params[name]!==value);
+    }
+    changed(family,params,name) { if (name in this.fit(family,params).settings) this.own=true; }
+    message(family,params) {
+      if (this.own) return {note:"These gaps were set by hand or came with the puzzle. Choose your test result to fit them to your printer.",short:false};
+      return this.fit(family,params);
+    }
+  }
+  globalThis.PrintFit={bed,choose,gauge,readings,fit,Gaps};
 })();

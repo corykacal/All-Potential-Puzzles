@@ -106,3 +106,35 @@ test("a dial has the promised play round its spindle",()=>{
     assert.ok(Math.abs(free-f.settings.play)<.01,"moves "+free);
   }
 });
+test("the page keeps a test result and leaves hand-set gaps alone",()=>{
+  const memory={},store=()=>({getItem:k=>memory[k]??null,setItem:(k,v)=>{memory[k]=String(v);}});
+  const usual=engines.stopper.defaults(1,1),gaps=new PrintFit.Gaps(store);
+  const gap=()=>gaps.fill("stopper",usual).clearance;
+  assert.equal(gap(),fit("stopper",usual,"").settings.clearance);
+  gaps.choose("5"); assert.equal(gap(),fit("stopper",usual,"5").settings.clearance);
+  assert.equal(new PrintFit.Gaps(store).pins,"5");
+  gaps.changed("stopper",usual,"pitch"); assert.equal(gaps.own,false);
+  gaps.changed("stopper",usual,"clearance"); assert.equal(gaps.own,true);
+  assert.equal(gap(),usual.clearance); assert.equal(gaps.message("stopper",usual).short,false);
+  gaps.choose("2"); assert.equal(gap(),fit("stopper",usual,"2").settings.clearance);
+  assert.equal(gaps.message("stopper",usual).short,fit("stopper",usual,"2").short);
+});
+test("a shared puzzle keeps the gaps it came with",()=>{
+  for (const family of fitted) {
+    const engine=engines[family],usual=engine.defaults(1,1),gaps=new PrintFit.Gaps();
+    gaps.opened(family,usual); assert.equal(gaps.own,true,family);
+    assert.deepEqual(gaps.fill(family,usual),usual,family);
+    const fits={...usual,...fit(family,usual).settings};
+    gaps.opened(family,fits); assert.equal(gaps.own,false,family);
+    assert.deepEqual(gaps.fill(family,usual),fits,family);
+  }
+});
+test("blocked or damaged browser storage gives the safe gaps",()=>{
+  const blocked=new PrintFit.Gaps(()=>{throw Error("blocked");}); blocked.choose("4"); assert.equal(blocked.pins,"4");
+  assert.equal(new PrintFit.Gaps(()=>({getItem:()=>"many"})).pins,"");
+});
+test("the page links the test and names it as the slicers do",()=>{
+  const html=require("node:fs").readFileSync("./docs/index.html","utf8");
+  assert.ok(html.includes('href="'+PrintFit.gauge.url+'"'));
+  for (const names of PrintFit.gauge.slicers) for (const name of names) assert.ok(html.includes(name),name);
+});
