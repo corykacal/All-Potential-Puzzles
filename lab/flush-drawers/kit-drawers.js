@@ -1,4 +1,4 @@
-// STILL MISSING: levels 2 to 4 often miss their depth or effort, no bonus locks, no stored kits.
+// STILL MISSING: on many seeds a level misses its depth or effort, no bonus locks, no test file.
 // Drawers kits: one print with four graded locks, from a seed.
 //
 //   make(seed, options) -> kit     design(kit, level) -> one lock     solve(design) -> {path, depth, states}
@@ -342,15 +342,17 @@
 
   // ---- Kits ---------------------------------------------------------------
 
-  function make(seed, {starts = 4, stages = [[10000, 3, 1, 1, 0], [40000, 1.5, .3, 2, 24], [2000, .3, .1, 2, 200]], log} = {}) {
+  /** Rounds of the search: how many kits take part, trials for each, heat from and to, what judge looks at, simulated people. */
+  const rounds = [[8, 30000, 3, .3, 0, 0], [4, 20000, 1, .5, 1, 0], [3, 8000, 1, .5, 2, 12], [1, 40000, .7, .25, 2, 24], [1, 2000, .25, .08, 2, 200]];
+
+  function make(seed, {plan = rounds, log} = {}) {
     const dice = R.random(seed), memo = new Map();
-    let best;
-    for (let k = 0; k < starts; k++) {
-      const from = {K: Int32Array.from({length: 9}, () => windows[dice(windows.length)]), locks: shuffle(dice)}, found = anneal(dice, from, ...stages[0], memo);
-      if (!k || found.score > best.score) best = found;
+    let field = Array.from({length: plan[0][0]}, () => ({K: Int32Array.from({length: 9}, () => windows[dice(windows.length)]), locks: shuffle(dice)}));
+    for (const [size, ...round] of plan) {
+      field = field.slice(0, size).map(one => anneal(dice, one, ...round, memo)).sort((a, b) => b.score - a.score);
+      log?.(field[0].score, {...stats}, field);
     }
-    log?.(best.score, {...stats});
-    for (const stage of stages.slice(1)) { best = anneal(dice, best, ...stage, memo); log?.(best.score, {...stats}); }
+    const best = field[0];
     // The first level lies as printed: turn over what it has turned over.
     const {K} = best, first = best.locks[0][0];
     for (let k = 0; k < 9; k++) if (first >> (k / 3 | 0) & 1) K[k] = [0, 4, 8, 12].reduce((w, p) => w | mirror[K[k] >> p & 15] << p, 0);
