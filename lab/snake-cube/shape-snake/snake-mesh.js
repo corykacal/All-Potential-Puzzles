@@ -31,7 +31,7 @@
   function measure(params={}) {
     const {cube,gap,cord,tray:dish}={...defaults(1),...params};
     const side=Math.round((cube-gap)*1e6)/1e6, half=side/2, r=(cord+1.2)/2;
-    if (!(cube>=16 && cube<=20 && gap>=0 && gap<=.4 && cord>=2 && cord<=3))
+    if (!(cube>=16 && cube<=20 && gap>=0 && gap<=.6 && cord>=2 && cord<=3))
       throw Error("Use a 16-20 mm cube and 2-3 mm cord.");
     return {pitch:cube,gap,cord,side,half,chamfer:cube/15,r,knot:(cord+.8)/2,
       pocket:Math.min(5,half-3.3),tray:!!dish};
@@ -220,15 +220,15 @@
   // Parts 0..35 are the cubes in chain order, in print orientation, centred
   // where they sit in the brick. Use pose() for turned cubes.
   function kit(entry,params) {
-    const M=measure(params), types=readTurns(entry), counts={};
+    const M=measure(params), types=readTurns(entry);
     const mesh={Straight:straight(M),Corner:corner(M),End:end(M)};
     const mid=centre(entry.brick), low=Math.min(...entry.brick.map(p=>p[2]));
     const paint=params?.color||color;
     const parts=types.map((type,i)=>{
-      counts[type]=(counts[type]||0)+1;
       const p=entry.brick[i];
-      return G.part(type+" "+counts[type],mesh[type],paint,
-        [(p[0]-mid[0])*M.pitch,(p[1]-mid[1])*M.pitch,(p[2]-low)*M.pitch+M.half]);
+      // The number is the place on the cord.
+      return {...G.part(type+" "+String(i+1).padStart(2,"0"),mesh[type],paint,
+        [(p[0]-mid[0])*M.pitch,(p[1]-mid[1])*M.pitch,(p[2]-low)*M.pitch+M.half]),shape:type};
     });
     const dish=M.tray && goalTray(entry.target,M);
     if (dish) {
@@ -285,8 +285,8 @@
       "Ink the slack cord at the marks, measured from a tight double overhand knot. Tape or melt the tip to a point.",
       "Feed the tip into the open pocket of one end cube and out of its side hole. Pull the knot home.",
       "Add the cubes in chain order. Any way round works, since every joint turns.",
-      "At each mark, hold the cubes together and pull until the ink reaches the last hole. Each bend grips the cord, so tension cannot be added all at once at the end.",
-      "Feed the last end cube, pull the cord out of its pocket, clamp it, tie a double overhand knot at the final length, trim and let it snap in.",
+      "At each mark, pull until the ink reaches the last hole and clip a clothes peg on the cord there. It holds the pull while you add the next six. Each bend grips the cord, so tension cannot be added all at once at the end.",
+      "Feed the last end cube, pull the cord out of its pocket, clip the peg on it, tie a double overhand knot at the final length, trim and let it snap in.",
       "Turn both open pockets toward a neighbouring cube."];
     return {path,relaxed,stretch,cut:Math.ceil((relaxed+250)/50)*50,marks,steps};
   }

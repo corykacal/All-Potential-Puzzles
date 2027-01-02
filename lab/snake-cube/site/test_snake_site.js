@@ -138,11 +138,18 @@ const pictures=new Map();
       if (r.recipe.engraving) assert.ok(r.recipe.engraving.pixel>=.44);
       assert.equal(r.metric[0],r.entry.deadEnds.toLocaleString("en-US")); assert.equal(r.secondary[0],r.entry.targetFolds);
       assert.match(r.difficultyNote,r.entry.targetFolds===1?/^One fold makes/:new RegExp("^"+r.entry.targetFolds+" different folds make"));
-      assert.match(r.print,/elastic cord, 3 mm thick.*knot in one end.*Ink the slack cord at (\d+, ){4}\d+ and \d+ mm.*Add the cubes in this order.*second knot at the last mark/);
+      assert.match(r.print,/elastic cord, 3 mm thick.*knot in one end.*Ink the slack cord at (\d+, ){4}\d+ and \d+ mm.*Add the cubes in this order.*clothes peg.*second knot at the last mark/);
+      // Names count along the cord, and the brick hides the front that the picture shows.
+      r.parts.slice(0,36).forEach((p,i)=>assert.equal(+p.name.split(" ")[1],i+1));
+      const front=r.parts.slice(0,36).filter(p=>p.name.endsWith("red")), flat=Math.min(...r.entry.target.map(p=>p[1]));
+      assert.equal(front.length,r.entry.target.filter(p=>p[1]===flat).length); assert.ok(front.every(p=>p.color===front[0].color));
+      // Once the rows are full, the plate follows the cord.
+      const cubesOn=r.plate.slice(0,36), rows=[...cubesOn].sort((a,b)=>a.origin[1]-b.origin[1] || a.origin[0]-b.origin[0]);
+      assert.deepEqual(rows.map(p=>p.name),cubesOn.map(p=>p.name),"threading order on the plate");
       // The stringing order spells the chain.
       const order=r.print.match(/any way round: (.*?)\. After/)[1].split(", ").map(w=>w==="end"?"E":w.split(" ")[1][0].toUpperCase().repeat(+w.split(" ")[0])).join("");
       assert.equal(order,r.entry.turns);
-      assert.doesNotMatch(r.solution,/blue|yellow/i); assert.equal(r.solution.split("\n").length,r.walkthrough.length+1);
+      assert.doesNotMatch(r.solution,/blue|yellow|dark/i); assert.equal(r.solution.split("\n").length,r.walkthrough.length+1);
       // Same choices, same kit. A recipe keeps its layout.
       const again=PuzzleLab.generate("snake",level,r.recipe.size,42,JSON.parse(JSON.stringify(r.recipe.params)),"name");
       assert.equal(JSON.stringify(again.layout),JSON.stringify(r.layout));
@@ -150,8 +157,8 @@ const pictures=new Map();
     }
   }
   assert.ok(widest<=220);
-  for (const size of range(3)) for (const gap of [.2,.3,.4]) for (const cord of [2.5,3]) {
-    const r=PuzzleLab.generate("snake",1,size,42,{gap,cord},"specs"); r.parts.forEach(p=>G.check(p)); kits++;
+  for (const size of range(3)) for (const clearance of [.1,.2,.3]) for (const cord of [2.5,3]) {
+    const r=PuzzleLab.generate("snake",1,size,42,{clearance,cord},"specs"); r.parts.forEach(p=>G.check(p)); kits++;
   }
   console.log(kits+" kits are closed solids with unique names. Widest automatic plate "+widest.toFixed(1)+" mm. Slowest kit "+Math.max(...slow)+" ms.");
 }
@@ -174,7 +181,7 @@ function meet(a,b,half) {
   const some=every?chains:[E.pick(1,42,"Heart"),...shapes.slice(1).map(s=>chains.find(e=>e.shape===s))];
   for (const e of some) {
     const level=range(4).find(l=>range(60).some(s=>E.pick(l,s,e.shape)===e)), seed=range(60).find(s=>E.pick(level,s,e.shape)===e);
-    const r=PuzzleLab.generate("snake",level,1,seed,{shape:e.shape},"none"), {pitch,gap}=r.recipe.params, side=pitch-gap;
+    const r=PuzzleLab.generate("snake",level,1,seed,{shape:e.shape},"none"), {pitch,clearance}=r.recipe.params, gap=2*clearance, side=pitch-gap;
     assert.equal(r.entry,e);
     const steps=r.walkthrough.length-1; longest=Math.max(longest,steps);
     assert.match(r.walkthrough.at(-1).caption,/You win!$/); assert.ok(r.walkthrough.slice(0,-1).every(w=>!/win/i.test(w.caption)));
@@ -187,7 +194,7 @@ function meet(a,b,half) {
     const unit=v=>v.map(x=>x/Math.hypot(...v));
     const frame=(v,m)=>{const a=unit(G.sub(v[m[1]],v[m[0]])), b=G.sub(v[m[2]],v[m[0]]), c=unit(G.cross(a,b)); return [a,G.cross(c,a),c];};
     const rest=r.parts.slice(0,36).map((p,i)=>({f:frame(p.v,marks[i]),o:p.v[marks[i][0]]}));
-    const read=parts=>parts.map((p,i)=>{
+    const read=all=>all.slice(0,36).map((p,i)=>{
       const q=G.assemble(p), f=frame(q.v,marks[i]), g=rest[i];
       const turn=v=>{const k=g.f.map(a=>G.dot(a,v)); return [0,1,2].map(j=>k.reduce((s,x,n)=>s+x*f[n][j],0));};
       const axes=[[1,0,0],[0,1,0],[0,0,1]].map(turn), h=side/2;

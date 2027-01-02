@@ -5,9 +5,9 @@
   "use strict";
   const G=PuzzleGeometry, {engines,colors,dark}=PuzzleLab, {range}=G;
   const own="Your drawing", cubes=36, middle=18, view={yaw:.5,tilt:.42};
-  // Neighbours on the cord get different colours. Both solids then show the
-  // same checkerboard whatever the route is, so the colours give nothing away.
-  const paint=[colors[3],colors[7]], yellow=colors[0], blue=colors[1];
+  // The front of the picture is red and the rest is blue. The brick is a jumble
+  // of both, and a finished picture shows one clean red face.
+  const red=colors[3], blue=colors[1], yellow=colors[0];
   const number=n=>n.toLocaleString("en-US");
 
   // A path is its first cell and then one letter per step.
@@ -132,6 +132,11 @@
     const low=Math.min(...list.map(({R,t})=>t[2]*pitch-side/2*(Math.abs(R[6])+Math.abs(R[7])+Math.abs(R[8]))));
     return list.map(({t})=>[(t[0]-x)*pitch,(t[1]-y)*pitch,t[2]*pitch-low]);
   }
+  // The goal tray lies to the right of the cubes, as the empty shape to fill.
+  function beside(tray,cubesNow) {
+    const {lo,size}=G.bounds(cubesNow.flatMap(p=>p.v.map(v=>v.map((x,k)=>x-p.size[k]/2+p.center[k]))));
+    return {...tray,center:[lo[0]+size[0]+14+tray.size[0]/2,lo[1]+size[1]/2,tray.size[2]/2]};
+  }
   const moves=(m,i)=>m.type==="turn" || (m.side==="end"?i>m.joint:i<=m.joint);
 
   const a=name=>(/^[AEIOU]/i.test(name)?"an ":"a ")+name;
@@ -177,11 +182,13 @@
   function threading(e,params,{the}) {
     const c=SnakeMesh.cord(e,params), marks=c.marks.map(m=>m.at);
     const order=e.turns.match(/E|S+|C+/g).map(s=>s[0]==="E"?"end":plural(s.length,s[0]==="S"?"straight":"corner")).join(", ");
-    return "Print the parts as they lie, without supports. Cut "+c.cut+" mm of round elastic cord, "+params.cord+" mm thick. "+
+    return "Print the parts as they lie, without supports. The number in a cube’s name is its place on the cord. Full rows on the print plate run in that order too, left to right from the front. "+
+      "The front of the picture is red and the rest is blue. With one filament at a time, print the red cubes and the blue cubes in two runs. All in one color makes a harder puzzle. "+
+      "Cut "+c.cut+" mm of round elastic cord, "+params.cord+" mm thick. "+
       "Tie a double overhand knot in one end. Ink the slack cord at "+marks.join(", ")+" and "+Math.round(c.relaxed)+" mm from it. "+
       "Feed the other end into the pocket of an end cube and pull the knot home. "+
       "Add the cubes in this order, any way round: "+order+". "+
-      "After every sixth cube, pull until the next mark reaches the last hole. "+
+      "After every sixth cube, pull until the next mark reaches the last hole and clip a clothes peg on the cord there. It holds the pull while you add the next six. "+
       "Tie the second knot at the last mark, trim it and let it snap into the last pocket. "+
       "Turn both pockets toward a neighboring cube."+
       (SnakeMesh.outline(e.target)?" The tray is optional. It holds the finished "+the.slice(4)+" on its back.":"");
@@ -192,10 +199,10 @@
   function identify(result,recipe) {
     const index=cubes, tray=result.parts[index];
     if (!tray || recipe.mark==="none") return;
-    const {pitch,gap,cord}=recipe.params, {entry}=result, deep=3.1; // wall and clearance outside the cells
+    const {pitch,clearance,cord}=recipe.params, {entry}=result, deep=3.1; // wall and clearance outside the cells
     const flat=new Set(entry.target.map(([x,,z])=>x+","+z)), low=G.bounds(entry.target).lo;
     const title=["SNAKE",entry.shape===own?"OWN DRAWING":entry.shape.toUpperCase()];
-    const more=recipe.mark==="specs"?["SEED "+recipe.seed,"P"+pitch+" G"+gap+" CORD "+cord]:[];
+    const more=recipe.mark==="specs"?["SEED "+recipe.seed,"P"+pitch+" C"+clearance+" CORD "+cord]:[];
     const texts=[[...title,"ALL POTENTIAL","PUZZLES",...more],[title.join(" / "),"ALL POTENTIAL PUZZLES",...more]];
     const raster=lines=>{
       const rows=lines.map(PuzzleLettering.raster), width=Math.max(...rows.map(r=>r[0].length));
@@ -270,25 +277,92 @@
       ...(tray?[G.assemble({...tray,center:[0,0,tray.size[2]/2]})]:[])];
   }
 
+  // The moving model for lab/engine/check.js. Places count moves along the route.
+  // A hand can go on or back. Blocked are the next turn without its pull, and
+  // joints that stay jammed even when they are pulled one cube open. Turns that
+  // only brush a corner are left out, since the bevels and the cord may let them by.
+  function rig(e,parts,seats,pitch) {
+    const list=e.moves, n=list.length, off=Object.fromEntries(parts.slice(cubes).map(p=>[p.name,false]));
+    const tidy=rows=>Object.fromEntries(rows.flatMap(({R,t},i)=>{
+      const M=mul(R,seats[i]), c=act(M,parts[i].center);
+      return [[parts[i].name,{matrix:M,t:t.map((v,k)=>v*pitch-c[k])}]];
+    }));
+    const at=(route,i,t=0)=>tidy(SnakeMotion.pose(e,route,i,t));
+    const only=(pose,m)=>Object.fromEntries(Object.entries(pose).filter((_,i)=>moves(m,i)));
+    // Way-points every 7.5 degrees, and where a pull starts and ends.
+    function path(route,i) {
+      const m=route[i], turns=12*Math.abs(m.k||1);
+      if (m.type==="turn") return [{},at(route,i,1)];
+      const ts=m.s?[.125,.25,...range(turns).map(k=>.25+(k+1)/turns/2),.875,1]:range(turns).map(k=>(k+1)/turns);
+      return [{},...ts.map(t=>only(at(route,i,t),m))];
+    }
+    const routes=list.map((m,i)=>path(list,i));
+    const back=i=>{const p=routes[i], m=list[i], from=m.type==="turn"?at(list,i):only(at(list,i),m); return [{},...p.slice(1,-1).reverse(),from];};
+    function blocked({at:i}) {
+      if (i===n) return [];
+      const out=[], cells=SnakeMotion.pose(e,list,i).map(c=>c.t.map(Math.round)), now=cells.map(p=>G.sub(p,cells[middle]));
+      // Show the spot where the two sides overlap most, and count it only from 3 mm.
+      function attempt(id,m) {
+        const axis=G.sub(now[m.joint+1],now[m.joint]), e1=axis[0]?[0,1,0]:[1,0,0], e2=G.cross(axis,e1);
+        const flat=j=>{const d=G.sub(now[j],now[m.joint]); return [G.dot(d,e1),G.dot(d,e2),G.dot(d,axis)+(j>m.joint?m.s:0)];};
+        const held=range(m.joint+1).map(flat), turned=range(cubes-1-m.joint).map(j=>flat(m.joint+1+j));
+        const clash=t=>Math.max(0,...held.flatMap(a=>turned.filter(b=>b[2]===a[2]).map(b=>SnakeMotion.depth(a[0],a[1],b[0],b[1],m.k*t*Math.PI/2))));
+        const worst=range(13).map(k=>k/12).reduce((a,b)=>clash(b)>clash(a)?b:a);
+        if (clash(worst)*pitch<3) return false;
+        const route=[...list.slice(0,i),m], eased=.5-Math.sin(Math.asin(1-2*worst)/3), t=m.s?.25+eased/2:eased;
+        out.push({id,dense:true,path:[{},only(at(route,i,t),m)]});
+        return true;
+      }
+      const m=list[i];
+      if (m.s && SnakeMotion.stretch(now,m.joint,m.k,0)<0) attempt("turn joint "+(m.joint+1)+" without a pull",{...m,s:0});
+      for (let k=0,found=0;k<cubes-1 && found<2;k++) {
+        const joint=(11*k+7*i)%(cubes-1);
+        if (SnakeMotion.stretch(now,joint,1,1)>=0) continue;
+        found+=attempt("joint "+(joint+1)+" pulled open",{type:"swivel",phase:m.phase,joint,k:1,s:1,side:joint+1>cubes/2?"end":"start"});
+      }
+      return out;
+    }
+    return {start:{at:0},solution:range(n).map(i=>"step "+(i+1)),won:({at:i})=>i===n,pose:({at:i})=>({...at(list,i),...off}),
+      moves:({at:i})=>[...(i<n?[{id:"step "+(i+1),to:{at:i+1},dense:true,path:routes[i]}]:[]),...(i?[{id:"back "+i,to:{at:i-1},dense:true,path:back(i-1)}]:[])],
+      blocked,assembly:false,assemblyNote:"threaded on a cord, so straight pulls do not apply. shape-snake/parts_check.py checks the bore, bends and knots"};
+  }
+
   const fields=[["shape","Shape",[...Object.keys(SnakeCatalog),own]]];
   engines.snake={
     title:"Snake",subtitle:"Fold it into a heart",own,view,fields,
-    printFields:[["pitch","Cube size (mm)",16,20,2],["gap","Clearance (mm)",.2,.4,.1],["cord","Cord thickness (mm)",2.5,3,.5]],
-    defaults:(level,size)=>({shape:"Heart",drawing:"",pitch:[16,18,20][size],gap:.2,cord:3}),
+    printFields:[["pitch","Cube size (mm)",16,20,2],["clearance","Gap per side (mm)",.1,.3,.05],["cord","Cord thickness (mm)",2.5,3,.5]],
+    defaults:(level,size)=>({shape:"Heart",drawing:"",pitch:[16,18,20][size],clearance:.1,cord:3}),
     // The picture menu is always on show, so the expert list leaves it out.
     inactive:()=>["shape"],
     writePath,writeRoute,readPath,readRoute,readDrawing,checked,catalog,choices,pick,identify,exploded,
+    page:{
+      note:"Choose the picture above. The difficulty level picks a group of snakes for it and the seed picks one of them.",
+      steps:result=>[
+        "Start with the solid brick, 4 × 3 × 3 cubes. A loose, half-folded snake is just as good a start.",
+        "Turn the snake where two cubes meet. Every cube stays on the cord and in its place in the line.",
+        "If a turn catches on other cubes, pull that joint one cube apart, turn it there and let it close.",
+        "Win when all 36 cubes make the "+result.picture+" in the Win picture, with no gaps and no cube left over."+
+          (SnakePictures.even(result.solids[1])?"":" The small drawing shows its back.")
+      ],
+      info:result=>result.info,
+      kit:result=>result.kitNote
+    },
     // Another seed is only worth a click if it brings another chain.
     nextSeed({shape},current,fresh,level) {
       if (shape===own) return current;
       const now=pick(level,current,shape);
       return range(200).map(i=>(fresh+i)%1000000).find(seed=>pick(level,seed,shape)!==now)??fresh;
     },
-    build({shape,drawing,pitch,gap,cord},level,seed) {
+    build({shape,drawing,pitch,clearance,cord},level,seed) {
       const entry=shape===own?readDrawing(drawing):pick(level,seed,shape);
-      const params={cube:pitch,gap,cord,tray:1}, text=words(entry), {the,some,thick,name}=text;
+      const params={cube:pitch,gap:2*clearance,cord,tray:1}, text=words(entry), {the,some,thick,name}=text;
       const parts=SnakeMesh.kit(entry,params);
-      parts.forEach((p,i)=>{p.color=i<cubes?paint[i%2]:dark;});
+      const front=Math.min(...entry.target.map(p=>p[1]));
+      parts.forEach((p,i)=>{
+        if (i>=cubes) {p.color=dark; return;}
+        const face=entry.target[i][1]===front;
+        p.color=face?red:blue; p.name+=face?" red":" blue";
+      });
       const side=parts[0].size[0], seats=seat(entry), turned=new Map();
       // At rest a cube has one of 24 poses. Equal poses share their points.
       const points=(i,R)=>{
@@ -298,18 +372,19 @@
       };
       const startText="Start with the solid brick, 4 × 3 × 3 cubes.";
       const winText="Make "+some+", "+thick+", using all 36 cubes.";
-      const says=["Start with the solid brick. Cube 1 is blue here. It is in the "+where(entry.brick[0])+". Count from there. Yellow shows what to turn.",
+      const says=["Start with the solid brick. Cube 1 is dark here. It is in the "+where(entry.brick[0])+". Count from there. Yellow shows what to turn.",
         ...narrate(entry,text)];
       const walkthrough=says.map((caption,i)=>{
         const list=SnakeMotion.pose(entry,entry.moves,i), centers=stand(list,pitch,side), m=entry.moves[i-1];
+        const now=list.map(({R},j)=>({...parts[j],v:points(j,mul(R,seats[j])),center:centers[j]}));
         return {caption,duration:!m?700:m.type==="turn"?1300:m.s?1500:1000,
-          parts:list.map(({R},j)=>({...parts[j],v:points(j,mul(R,seats[j])),center:centers[j]}))};
+          parts:[...now,...parts.slice(cubes).map(p=>beside(p,now))]};
       });
       const n=entry.targetFolds;
       return {parts,walkthrough,path:entry.moves,entry,seats,
         layout:{shape:entry.shape,turns:entry.turns,brick:writePath(entry.brick),picture:writePath(entry.target),
           folds:[n,entry.targetFoldsRot],brickFolds:[entry.brickFolds,entry.brickFoldsRot],deadEnds:entry.deadEnds,route:entry.route},
-        reusable:false,metric:[number(entry.deadEnds),"dead ends, folding blind"],secondary:[n,n===1?"way to fold it":"ways to fold it"],
+        reusable:false,rig:()=>rig(entry,parts,seats,pitch),metric:[number(entry.deadEnds),"dead ends, folding blind"],secondary:[n,n===1?"way to fold it":"ways to fold it"],
         ...(entry.shape===own?{}:{difficulty:{metric:"Folding blind",value:entry.deadEnds,unit:"dead ends"}}),
         difficultyNote:foldNote(entry,text),
         picture:name,
@@ -322,32 +397,36 @@
         rules:"The cubes stay on the cord. Turn the snake where two cubes meet. If a turn catches, pull that joint one cube apart, turn it and let it close. Use every cube and leave no gaps. "+
           "A loose snake is as good a start as the brick, since every turn can be undone. The brick is a puzzle of its own: to get it back, follow How to solve in reverse.",
         print:threading(entry,params,text),
-        solution:says[0].replace(" is blue here. It","").replace(" Yellow shows what to turn.","")+"\n\n"+says.slice(1).map((s,i)=>(i+1)+". "+s).join("\n")};
+        solution:says[0].replace(" is dark here. It","").replace(" Yellow shows what to turn.","")+"\n\n"+says.slice(1).map((s,i)=>(i+1)+". "+s).join("\n")};
     },
     // One rigid move: pull apart, turn about the cord, close.
     pose(result,index,t) {
-      const before=result.walkthrough[index-1]?.parts;
-      if (!before || t>=1) return result.walkthrough[index].parts;
-      if (t<=0) return before;
+      // The tray shows at the start and at the end, and is out of the way between.
+      const last=result.walkthrough.length-1, still=i=>{const {parts}=result.walkthrough[i]; return i && i<last?parts.slice(0,cubes):parts;};
+      if (!index || t>=1) return still(index);
+      if (t<=0) return still(index-1);
+      const before=result.walkthrough[index-1].parts.slice(0,cubes);
       const {entry,seats,parts,recipe}=result, m=entry.moves[index-1], side=parts[0].size[0];
       const list=SnakeMotion.pose(entry,entry.moves,index-1,t), centers=stand(list,recipe.params.pitch,side);
       return before.map((p,i)=>({...p,center:centers[i],v:moves(m,i)?spin(parts[i].v,mul(list[i].R,seats[i]),side/2):p.v}));
     },
     // Fit every pose of the route once, as seen in the default view.
-    bounds({entry,parts,recipe}) {
+    bounds({entry,parts,recipe,walkthrough}) {
       const {yaw,tilt}=view, c=Math.cos(yaw), s=Math.sin(yaw), a=Math.cos(tilt), b=Math.sin(tilt);
       const axes=[[c,s,0],[-s*b,c*b,a],[s*a,-c*a,b]], lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9];
       const {pitch}=recipe.params, side=parts[0].size[0];
       entry.moves.forEach((m,i)=>[0,.3,.5,.7,1].forEach(t=>stand(SnakeMotion.pose(entry,entry.moves,i,t),pitch,side).forEach(p=>
         axes.forEach((d,k)=>{const v=G.dot(p,d); lo[k]=Math.min(lo[k],v); hi[k]=Math.max(hi[k],v);}))));
+      for (const {parts:all} of [walkthrough[0],walkthrough.at(-1)]) for (const p of all.slice(cubes)) for (const x of [-1,1]) for (const y of [-1,1])
+        axes.forEach((d,k)=>{const v=G.dot([p.center[0]+x*(p.size[0]-side)/2,p.center[1]+y*(p.size[1]-side)/2,0],d); lo[k]=Math.min(lo[k],v); hi[k]=Math.max(hi[k],v);});
       const center=range(3).map(i=>axes.reduce((sum,d,k)=>sum+d[i]*(lo[k]+hi[k])/2,0));
       return {center,span:Math.max(hi[0]-lo[0],hi[1]-lo[1])+1.7*side,floor:0};
     },
     // Colours while stepping through. The finished picture shows its own.
-    shade({entry},index,t,i) {
-      const m=entry.moves[index-1];
-      if (index===entry.moves.length && t>=1) return paint[i%2];
-      return !i?blue:m && m.type!=="turn" && moves(m,i)?yellow:paint[i%2];
+    shade({entry,parts},index,t,i) {
+      const m=entry.moves[index-1], own=parts[i].color;
+      if (i>=cubes || index===entry.moves.length && t>=1) return own;
+      return !i?dark:m && m.type!=="turn" && moves(m,i)?yellow:own;
     }
   };
 })();

@@ -29,7 +29,7 @@ node lab/snake-cube/site/test_snake_site.js
 | File | Edit |
 |---|---|
 | index.html | stylesheet and seven script tags |
-| workshop.js | start the panel, camera angle, note, pass the picture on, hide levels where there is one chain, three text lines, exploded view, open a recipe |
+| workshop.js | start the panel, camera angle, note, pass the picture on, menu entries for the red and the blue cubes, hide levels where there is one chain, three text lines, exploded view, open a recipe |
 | player.js | camera for the whole route, colours of the turning cubes |
 | motion.js, labels.js | hand over to the engine |
 | play-steps.js | the four steps |
@@ -43,7 +43,9 @@ node lab/snake-cube/site/test_snake_site.js
 
 - The default picture is the heart. All its chains fold into it in exactly one way, counted up to the heart's own symmetry. Boat, Umbrella, Key and Letter E have two ways. The page says so next to the score.
 - The level takes a quarter of a picture's chains, sorted by dead ends. The seed picks one. A picture with one chain shows no levels.
-- Colours alternate along the cord, so both solids show the same checkerboard whatever the route is. No drawing reads the order of the chain.
+- The front of the picture is red and the rest is blue. The brick is then a jumble, and a finished picture shows one clean red face. The colours are a hint, so printing in one colour makes a harder puzzle. No drawing on the sheet reads the order of the chain.
+- The empty goal tray lies beside the brick in the Start view and beside the picture in the Win view.
+- The number in a cube's name is its place on the cord. The print plate runs in the same order, row by row.
 - Recipes keep the picture name, or for a drawing its rows, the chain and the folding route. Opening one counts the folds again and replays the route. A damaged one is refused.
 
 ## More chains
@@ -88,6 +90,8 @@ The script leaves these files alone.
 
 Fold and dead end counts of every chain by a second search that shares no code with the site. The walkthroughs of all 82 chains, sampled at 12 moments in each step, in millimetres (`--all`, several minutes; the default run takes one chain per picture): rigid cubes, no collisions, straight cord, at most one joint pulled by one cube, turn directions as worded. Closed solids, unique names, plates within 220 mm. Verdicts, search, Stop, saving and opening in a real browser, as a file, at 1440 and 390 pixels.
 
+The checker in `lab/engine/` passes on the patched site (`node lab/engine/check.js snake`): all shapes print without supports, every move of the route runs free in both directions, and turns that should jam do, also with the gap at 0.1 and 0.3 mm per side. It was run on heart chains at two levels, and without the gap changes on giraffe and chair. It does not test threading. `../../shape-snake/parts_check.py` covers the bores and knots.
+
 ## Not checked
 
-Nothing has been printed. Cord tension, knots, how the joints feel, the 0.2 mm clearance and whether 24 or so steps can be followed by hand need a real snake. There is no play mode. The level is a count of dead ends, not a test with people.
+Nothing has been printed. Cord tension, knots, how the joints feel, the gap of 0.1 mm per side and whether 24 or so steps can be followed by hand need a real snake. There is no play mode. The level is a count of dead ends, not a test with people.

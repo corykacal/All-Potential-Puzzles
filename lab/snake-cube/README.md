@@ -26,7 +26,7 @@ If a board can be won, no roll can spoil it. One printed kit plays every board, 
 
 ![Snake: start brick, half open, solved heart](pictures/shape-snake.png)
 
-Thirty-six cubes on one elastic cord. It starts as a 4 × 3 × 3 brick. Unfold it, then fold it into a heart, a dog, a chair or another picture. The goal is the picture itself.
+Thirty-six cubes on one elastic cord. It starts as a 4 × 3 × 3 brick. Unfold it, then fold it into a heart, a dog, a chair or another picture. The front of the picture is red and the rest is blue, so the brick is a jumble and the finished heart shows one clean red face. An empty tray in the shape of the heart waits beside it.
 
 ![The pictures it folds into](pictures/snake-shapes.png)
 
@@ -38,6 +38,8 @@ Thirty-six cubes on one elastic cord. It starts as a 4 × 3 × 3 brick. Unfold i
 | Independent count | A SAT solver agrees on all 132 counts of those 64 chains | `verify_folds.py` |
 | Folding route | Moves replayed for collisions | `snake-motion.js`, `test_motion.js` |
 | Printed parts | Straight, corner and end cubes and a goal tray. Digital checks pass at 16, 18 and 20 mm | `snake-mesh.js`, `parts_check.py`, `test_parts.js` |
+| Build | Cubes are numbered by their place on the cord and lie on the plate in that order. Ink marks and a clothes peg set the tension, six cubes at a time | `snake-mesh.js` |
+| Engine checker | `lab/engine/check.js` passes: no supports, moves run free, jammed turns jam, also with tighter and looser parts | `../site/snake/PATCH.md` |
 | Website page | 82 chains, and a grid to draw your own picture. All 82 walkthroughs replay without a collision | `../site/snake/` |
 
 The website adds chains to the catalog. An independent search confirmed the 22 new ones, but the SAT solver has not counted them.

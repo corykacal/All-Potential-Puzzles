@@ -340,5 +340,5 @@
     if (!r.moves) throw Error(r.state==="locked"?"Locked: no joint moves open this fold.":"No route found in the search limit.");
     return r.moves;
   }
-  globalThis.SnakeMotion={TOL,plan,pose,analyse,verify,stretch,turned,runs,angles,fold,check,steps,unfold,hits};
+  globalThis.SnakeMotion={TOL,plan,pose,analyse,verify,stretch,turned,runs,angles,fold,check,steps,unfold,hits,depth};
 })();

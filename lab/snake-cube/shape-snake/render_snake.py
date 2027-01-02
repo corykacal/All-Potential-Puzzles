@@ -19,7 +19,7 @@ import render_common_sk as R  # noqa: E402
 
 HEART = "heart-12"              # the heart with the shortest known route
 WINDING = ("heart-5", 37)       # a heart, and the move before which its chain lies most open
-CHAIN = ("red", "#f2705c")      # two close tones, so that loose cubes can be told apart
+FRONT, BACK = "red", "blue"     # the front of the picture and the rest, as in the website kit
 SOLIDS = [  # id, toy colour, turn on the table, place on the table in cubes
     ("boat-1", "sky", 14, (-12.2, 6)), ("giraffe-1", "yellow", 16, (-4.4, 6)),
     ("umbrella-1", "purple", 12, (4, 6)), ("chair-1", "blue", 24, (11.6, 6)),
@@ -57,7 +57,10 @@ console.log(JSON.stringify(out));
 def load(name, route=False):
     rows = json.load(open(HERE/"catalog.json"))
     entry = next(e for e in rows if e["id"] == name)
-    return R.run_node(EXPORT, json.dumps(entry), int(route))
+    data = R.run_node(EXPORT, json.dumps(entry), int(route))
+    front = min(y for _, y, _ in entry["target"])
+    data["coats"] = [FRONT if y == front else BACK for _, y, _ in entry["target"]]
+    return data
 
 
 def resting(rows):
@@ -101,6 +104,13 @@ def chain(stage, data, where, coats, turn=np.eye(3), at=(0, 0), tray=None):
     return parts
 
 
+def empty(stage, data, turn, at):
+    """The goal tray with nothing in it."""
+    pose = np.eye(4)
+    pose[:3, :3], pose[:3, 3] = turn, (*at, data["rim"]/2)
+    return stage.put("Tray empty", data["meshes"]["Tray"], "tray", pose)
+
+
 def quarter_turns():
     for p in itertools.permutations(range(3)):
         for s in itertools.product((1, -1), repeat=3):
@@ -134,11 +144,13 @@ def hero():
     stage = R.Set(626, 220, 6.26, edge=.014, lens=4)
     half, way, size = moment(data, WINDING[1], 0), loose(data, WINDING[1], tilt), data["pitch"]
     wide = (np.ptp(half[0] @ way.T, axis=0)[0] + size)/2
-    parts = chain(stage, data, resting(data["brick"]), CHAIN, spun(28), (-wide - 4.3*size, 0))
-    parts += chain(stage, data, half, CHAIN, way)
-    parts += chain(stage, data, resting(data["tray"]), CHAIN[:1], spun(-10), (wide + 4.7*size, 0), "heart")
+    coats = data["coats"]
+    parts = chain(stage, data, resting(data["brick"]), coats, spun(28), (-wide - 4.3*size, 1.6*size))
+    parts.append(empty(stage, data, spun(-10), (-wide - 3.9*size, -4.6*size)))
+    parts += chain(stage, data, half, coats, way)
+    parts += chain(stage, data, resting(data["tray"]), coats, spun(-10), (wide + 4.7*size, 0), "heart")
     R.place(parts, (tilt, 0, 0), 5.9, 1.95)
-    stage.frame(R.PICTURES/"shape-snake.png", "Snake", "One chain of 36 cubes. Unfold the brick, then fold the heart.")
+    stage.frame(R.PICTURES/"shape-snake.png", "Snake", "One chain of 36 cubes. Unfold the brick, then fill the heart.")
 
 
 def shapes():
@@ -162,7 +174,7 @@ def shapes():
 def card():
     """The heart in its goal tray, for the site icon and the readme card."""
     data, stage = load(HEART), R.card_set()
-    parts = chain(stage, data, resting(data["tray"]), CHAIN[:1], tray="heart")
+    parts = chain(stage, data, resting(data["tray"]), data["coats"], tray="heart")
     R.place(parts, (60, 0, -14), 2.06, 1.42, (0, .01))
     R.save_card(stage, "snake", "Snake", "Fold a brick into a heart")
 
@@ -187,7 +199,7 @@ def fold():
     need = np.maximum(reach[:, 0]/1.1, reach[:, 2]/.84)
     need = np.array([need[max(0, k-4):k+5].max() for k in range(len(need))])
     zoom = np.exp(-eased(np.log(need)[:, None], 4))[:, 0]
-    cubes = [stage.put(k, data["meshes"][k], CHAIN[i % 2]) for i, k in enumerate(data["kinds"][:36])]
+    cubes = [stage.put(k, data["meshes"][k], data["coats"][i]) for i, k in enumerate(data["kinds"][:36])]
     back, before, pictures, delays = R.table(w, h), None, [], []
     for (i, _), (points, frames), m, near in zip(stops, poses, middle, zoom):
         points, cords, camera = points - m, [], np.diag((near, near, near, 1)) @ turn
