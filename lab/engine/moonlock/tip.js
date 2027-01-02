@@ -3,7 +3,7 @@
 //   node lab/engine/moonlock/tip.js            both gaps, normal and loose
 //   reach({gap,moons,...})                     every pose the lid can get to
 //
-// The lid is a turned part, so a pose has five numbers: tilt about x and y, shift along x
+// The lid is taken as a turned part, so a pose has five numbers: tilt about x and y, shift along x
 // and y, and height. Starting at rest, this floods through all poses in small steps.
 // The lid is made 0.2 mm smaller all round first. That makes narrow ways wider, so none is
 // lost between two steps, and it stands for wear. The lid is out once it has
@@ -17,11 +17,15 @@
 const tau=2*Math.PI, rad=Math.PI/180, R=20, D=36.25;
 
 // Radius over height of the lid and of the well, as in moonlock-mesh.js. test.js makes sure
-// that they agree with the printed shapes. The skirt counts only down to its bevel.
+// that they agree with the printed shapes. The skirt counts only down to its bevel. The lid
+// counts as an empty tube with a brim: everything within 14.2 mm of its axis, where the
+// windows are, and the handle on top are left out. They could only get in the way, so a lid
+// that stays in without them stays in with them.
+const tube=14.2;
 function shapes(gap,smaller,skirtEnd) {
   const m=smaller, k=m*(Math.SQRT2-1);
   const lid=[[17.5-m,skirtEnd+m],[17.5-m,17.5+k],[20-m,20+k],[20-m,20.3-k],[19.5-k,20.8-m]];
-  const lidR=z=>z<skirtEnd+m?-1:z<17.5+k?17.5-m:z<20+k?17.5-m+(z-17.5-k):z<20.3-k?20-m:z<20.8-m?20-m-(z-20.3+k):z<29?7-m:z<34?7-m+(z-29):12-m;
+  const lidR=z=>z<skirtEnd+m?-1:z<17.5+k?17.5-m:z<20+k?17.5-m+(z-17.5-k):z<20.3-k?20-m:z<20.8-m?20-m-(z-20.3+k):-1;
   const zp=17.4+gap, wellR=z=>z<2.6||z>22?99:z<zp?17.5+gap:z>21.2?20+gap+z-21.2:Math.min(20+gap,17.5+gap+z-zp);
   return {lid,lidR,wellR,edges:[[17.5+gap,zp],[20+gap,21.2],[20.8+gap,22],[17.5+gap,2.6]]};
 }
@@ -45,7 +49,7 @@ function reach({gap=.35,moons=[leaning],smaller=.2,skirtEnd=8.1,step={tilt:.5*ra
     }
     for (const list of [rims,edge]) for (const [u,v,w] of list) {
       const X=u-x,Y=v-y,z=w-Z,p=m0*X+m1*Y+m6*z,q=m1*X+m4*Y+m7*z,r=lidR(m2*X+m5*Y+c*z+20);
-      if (r>0 && p*p+q*q<r*r) return false;
+      const e=p*p+q*q; if (e<r*r && r>0 && e>tube*tube) return false;
     }
     return true;
   }

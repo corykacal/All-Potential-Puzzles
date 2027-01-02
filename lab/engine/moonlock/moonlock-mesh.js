@@ -3,6 +3,7 @@
 // Six moons lie flat on the top plate. Each has a shaft through the plate, a six-sided
 // neck and a foot. Under the plate a ring of six spring forks holds all six necks. The
 // fork catches the foot, and its two fingers click on the flats of the neck.
+// A gem sits in a nest on the floor of the box, under the lid. Four windows show it.
 //
 // Shapes are written as they stand in the finished box. Moons and top plate are then
 // turned over, because they print face down. Everything prints without supports.
@@ -126,7 +127,7 @@
       {region:difference(mouth,tube),z0:z.under,z1:cone},
       {region:difference(tube,disc(0,0,well,72)),z0:z.floor+.2,z1:cone}];
     for (const i of six) {
-      const a=clock(i)+collar.a,q=polar(collar.r,a),peg=union(hexagon(3,a),...[0,120,240].map(t=>at(2.75,a+t,.45,8)));
+      const a=clock(i)+collar.a,q=polar(collar.r,a),peg=union(hexagon(3,a),...[0,120,240].map(t=>at(2.68,a+t,.6,10)));
       s.push({region:disc(...q,collar.w,24),z0:z.ring0,z1:z.under});
       s.push({region:transform(peg,{dx:q[0],dy:q[1]}),z0:4.6,z1:z.ring0,c0:.6});
     }
@@ -147,7 +148,7 @@
     const hub=difference(disc(0,0,24.6,72),disc(0,0,skirt+c+2.5,72));
     const shape=difference(union(hub,...parts),...holes);
     // The first two layers are 0.3 mm smaller all round, so a bulge cannot pinch a neck.
-    return make("Latch ring",[{region:offset(shape,-.3,12),z0:z.ring0,z1:z.ring0+.4},{region:shape,z0:z.ring0+.4,z1:z.ring1}],color);
+    return make("Latch ring",[{region:offset(shape,-.3,4),z0:z.ring0,z1:z.ring0+.4},{region:shape,z0:z.ring0+.4,z1:z.ring1}],color);
   }
 
   // ---- The box ----
@@ -157,33 +158,52 @@
     for (const i of six) {
       const a=clock(i), q=polar(collar.r,a+collar.a);
       low.push(bar(a+40,22,29.5,3.8),intersection(disc(...q,6,28),inside));
-      sockets.push(transform(hexagon(3.1,a+collar.a),{dx:q[0],dy:q[1]}));
+      sockets.push(transform(hexagon(3.18,a+collar.a),{dx:q[0],dy:q[1]}));
       s.push({region:bar(a+40,25,29.5,3.8),z0:z.ring0-.1,z1:z.under-.3,c1:.6});
     }
-    const posts=union(...low);
-    s.push({region:posts,z0:z.floor,z1:4.2},{region:difference(posts,...sockets),z0:4.2,z1:z.ring0-.1});
-    return make("Box",s,color);
+    const posts=union(...low), bored=difference(posts,...sockets);
+    s.push({region:posts,z0:z.floor,z1:4.2},{region:bored,z0:4.2,z1:z.ring0-.1,c1:.5,rim:bored.filter(l=>l.length===6)});
+    // The nest. Its hollow follows the lower half of the gem, 0.3 mm wider.
+    const g=gem, hollow=(x,y)=>g.z0-.05+Math.max(0,eight(x,y)-g.base-.3)*(g.z1-g.z0)/(g.girdle-g.base), lip=g.base+.3+(nest.top-g.z0+.05)*(g.girdle-g.base)/(g.z1-g.z0);
+    s.push({region:difference(disc(0,0,nest.r,60),octagon(lip)),z0:z.floor,z1:nest.top,c1:.6,rim:disc(0,0,nest.r,60)},{region:octagon(lip),z0:z.floor,z1:hollow});
+    return make("Box",s,color,{creases:facets(gem.base+.3,lip)});
+  }
+
+  // ---- The gem ----
+  // Eight sided. base, girdle and table are distances from the middle to a flat. It prints
+  // table down. Its upper half leans out by 45 degrees, its lower half leans in.
+  const gem={base:4.2,girdle:11.4,table:7.4,z0:5,z1:12.6,z2:13.4,z3:17.4}, nest={r:11.3,top:9.4};
+  const octagon=r=>[Array.from({length:8},(_,k)=>polar(r/Math.cos(Math.PI/8),45*k))];
+  const eight=(x,y)=>Math.max(...[0,1,2,3,4,5,6,7].map(k=>x*Math.cos(rad(45*k+22.5))+y*Math.sin(rad(45*k+22.5))));
+  // Edges between facets, from one eight sided outline to the next, and the outlines.
+  const facets=(...r)=>[...r.slice(1).flatMap((q,i)=>octagon(q)[0].map((p,k)=>[octagon(r[i])[0][k],p])),...r.map(q=>[...octagon(q)[0],octagon(q)[0][0]])];
+  function jewel(color) {
+    const g=gem, low=(x,y)=>g.z0+Math.max(0,eight(x,y)-g.base)*(g.z1-g.z0)/(g.girdle-g.base), high=(x,y)=>g.z3-Math.max(0,eight(x,y)-g.table)*(g.z3-g.z2)/(g.girdle-g.table);
+    return make("Gem",[{region:octagon(g.girdle),z0:low,z1:high}],color,{flip:true,creases:facets(g.base,g.table,g.girdle)});
   }
 
   // ---- The lid ----
+  // Windows between the handle and the rim show the gem. The handle says lift me.
   const lidTop=z.face-1.2;         // it can rise 1.6 mm before it meets a moon
   function lid(color) {
     const zs=7.5, neck=17.5, inner=skirt-2, ceiling=18.4, flatR=9.6;
     const roof=(x,y)=>ceiling-Math.max(0,far(x,y)-flatR), under=(x,y)=>neck+Math.max(0,far(x,y)-skirt);
     const a=disc(0,0,skirt,72), b=disc(0,0,inner,72), ring=disc(0,0,flatR,72);
+    const windows=difference(disc(0,0,14.2,72),rect(-20,-6,20,6),rect(-1.8,-20,1.8,20));
+    const grip=[PuzzleGeometry.rectangle(27,9,3)], gate=rect(-8,-9,8,9), top=x=>42-Math.max(0,Math.abs(x)-8), arch=x=>36-Math.max(0,Math.abs(x)-4);
     return make("Lid",[
       {region:difference(a,b),z0:zs,z1:lidTop,c0:.6,rim:a},
       {region:difference(disc(0,0,20,72),a),z0:under,z1:lidTop,c1:.5,rim:disc(0,0,20,72)},
-      {region:difference(b,ring),z0:roof,z1:lidTop},{region:ring,z0:ceiling,z1:lidTop},
-      {region:disc(0,0,7,48),z0:lidTop,z1:33},
-      {region:disc(0,0,12,60),z0:29,z1:41,c0:5,c1:3}],color);
+      {region:difference(b,ring,windows),z0:roof,z1:lidTop},{region:difference(ring,windows),z0:ceiling,z1:lidTop},
+      {region:difference(grip,gate),z0:lidTop-1,z1:top,c1:1.2,rim:grip},
+      {region:intersection(grip,gate),z0:arch,z1:top,c1:1.2,rim:grip}],color,{creases:[-8,-4,4,8].map(x=>[[x,-9],[x,9]])});
   }
 
-  // Only the moons change with the seed. Keep the last set of the other four parts.
+  // Only the moons change with the seed. Keep the last set of the other parts.
   let kept={key:null,list:[]};
   function parts(layout,p) {
-    const [yellow,blue,green,red]=PuzzleLab.colors, key=p.clearance+" "+p.grip;
-    if (kept.key!==key) kept={key,list:[lid(red),plate(p,blue),forks(p,green),tray(p,PuzzleLab.dark)]};
+    const [yellow,blue,teal,red,,green]=PuzzleLab.colors, key=p.clearance+" "+p.grip;
+    if (kept.key!==key) kept={key,list:[lid(red),jewel(green),plate(p,blue),forks(p,teal),tray(p,PuzzleLab.dark)]};
     return [...layout.moons.map((m,i)=>moon("Moon "+(2*i+1),i,m.bites,m.start,p,yellow)),...kept.list.map(q=>({...q}))];
   }
   globalThis.MoonlockMesh={parts,face,craterAt,centre,clock,R,D,z,phi,box,biteGap,skirt,lidTop,flat};

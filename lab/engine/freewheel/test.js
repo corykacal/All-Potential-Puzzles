@@ -100,6 +100,11 @@ test("the page can play every push of a solution, and no two feet meet on the wa
   } }
   assert(near>17.7,"two feet come within "+near.toFixed(2)+" mm"); assert(jump<4,"a peg jumps "+jump.toFixed(1)+" mm between two pictures");
 });
+test("every spacing builds at the tightest and the loosest gap, and seed 7 loads at every size",()=>{
+  make(0,42);
+  for (const pitch of [16,17,18,19,20]) for (const clearance of [.2,.55]) assert.equal(FreewheelMesh.board({pitch,clearance}).parts.length,5);
+  for (const size of [0,1,2]) assert.equal(load(__dirname,{level:3,seed:7,size,set:{clearance:.55}}).result.parts.length,27);
+});
 test("feet keep their distance from each other at every moment",()=>{
   make(0,42); const g=FreewheelMesh.loops(18),foot=2*FreewheelMesh.sizes({pitch:18,clearance:.35}).foot; let inside=Infinity,across=Infinity;
   for (let t=0;t<=1;t+=.01) for (let i=0;i<12;i++) { const p=g.track("A",i,t).at,d=q=>Math.hypot(p[0]-q[0],p[1]-q[1]); inside=Math.min(inside,d(g.track("A",i+1,t).at)); for (const j of [1,2,4,5,6,7,8,9,10,11]) across=Math.min(across,d(g.track("B",j,0).at)); }

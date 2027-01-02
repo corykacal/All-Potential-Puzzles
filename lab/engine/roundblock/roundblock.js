@@ -67,8 +67,9 @@
   const names=["Ray petal","Ring petal"];
   function parts(layout,p) {
     const W=p.W, z=M().z, out=[put("Board",shape("board",p),dark,[0,0,0])];
+    layout.homes.forEach((b,k)=>range(4).forEach(n=>{ const t=n*Math.PI/2; out.push(put((k?"Ring":"Ray")+" loop "+(n+1),shape("loop",p),colors[k?3:0],[1.5*W*(b%2?1:-1)-W*Math.sin(t),1.5*W*(b>1?1:-1)+W*Math.cos(t),z.floor-M().sheet.deep],t)); }));
     range(4).forEach(b=>{ const k=layout.homes.indexOf(b); out.push(put(k<0?"Lawn "+(b>1?2:1):k?"Ring block":"Ray block",shape("block",p,k<0?null:k),k<0?colors[5]:colors[k?3:0],[1.5*W*(b%2?1:-1),1.5*W*(b>1?1:-1),z.floor])); });
-    layout.hedges.forEach((h,i)=>out.push(put("Hedge "+(i+1),shape("hedge",p),colors[5],[(streets[h].x-3)*W,(streets[h].y-3)*W,.3],streets[h].across?Math.PI/2:0,true)));
+    layout.hedges.forEach((h,i)=>out.push(put("Hedge "+(i+1),shape("hedge",p),colors[5],[(streets[h].x-3)*W,(streets[h].y-3)*W,.3],streets[h].across?0:Math.PI/2,true)));
     layout.start.forEach((i,m)=>out.push(put(names[m>>2]+" "+(m%4+1),shape("petal",p,m>>2),colors[m>>2?3:0],[places[i].hinge[0]*W,places[i].hinge[1]*W,z.floor],places[i].turn)));
     return out;
   }
@@ -117,7 +118,7 @@
     const say=id=>{ const [m,to]=id.split(">").map(Number), b=places[to]; return "Move "+name(m).toLowerCase()+" to "+(b.parked?where(layout,to):"a stop half way over a crossing")+"."; };
     return {start,solution:route,won:s=>won(layout,s),moves,say,
       pose:s=>Object.fromEntries(s.map((i,m)=>[name(m),pose(m,i)])),
-      blocked,press:{"*block*|Board":.3,"Lawn*|Board":.3,"Ray block|Board":.3,"Ring block|Board":.3,"Hedge*|Board":.3},directions:["+z",[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]],show:{start:Object.fromEntries(start.map((i,m)=>[name(m),pose(m,i)])),win:Object.fromEntries(layout.end.map((i,m)=>[name(m),pose(m,i)]))}};
+      blocked,press:{"*loop*|Board":.3,"*block*|Board":.3,"Lawn*|Board":.3,"Ray block|Board":.3,"Ring block|Board":.3,"Hedge*|Board":.3},directions:["+z",[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]],show:{start:Object.fromEntries(start.map((i,m)=>[name(m),pose(m,i)])),win:Object.fromEntries(layout.end.map((i,m)=>[name(m),pose(m,i)]))}};
   }
   // Blocks 0 and 3 are the flower middles. Streets 1, 4, 8 and 9 touch neither, so only they carry hedges.
   const homes=[0,3];
@@ -165,13 +166,13 @@
         setupText:"Press in the hedges and slide the petals to the places shown.",
         metric:[n,"moves"],secondary:[hedges.length,hedges.length===1?"hedge":"hedges"],
         difficulty:{metric:"moves",value:n,unit:"moves"},difficultyNote:"One move is one petal, slid as far as you like.",
-        rules:"Slide petals along the streets. A petal keeps its flat side on its block and swings round the corners of that block. It changes blocks only by going straight over a crossing. Bring the four ray petals to the ray block and the four ring petals to the ring block.",
-        print:"Board, blocks and petals print as they stand. Hedges print upside down. No supports."+(p.W>17?" It takes two plates.":""),
+        rules:"Slide petals along the streets. A petal keeps its flat side on its block and swings round the corners of that block. It changes blocks only by going straight over a crossing. Bring the four ray petals to the ray block and the four ring petals to the ring block. Loops in the floor mark their places.",
+        print:"Board, loops, blocks and petals print as they stand. Hedges print upside down. No supports."+(p.W>17?" It takes two plates.":""),
         solution:ids.map((id,i)=>(i+1)+". "+r.say(id)).join("\n"),reusable:true};
     },
     page:{
       note:"A petal can only turn round the block it leans on. Going straight over a crossing is the only way to change blocks.",
-      steps:r=>["Push a petal along its street. At a corner it swings round its own block.","To change blocks, push it straight over a crossing.","Petals never lift out and never turn on the spot.","Win when both raised blocks have four matching petals."],
+      steps:r=>["Push a petal along its street. At a corner it swings round its own block.","To change blocks, push it straight over a crossing.","Petals never lift out and never turn on the spot.","Win when both raised blocks have four matching petals. Loops in the floor show where."],
       info:r=>r.metric[0]+" moves · "+r.layout.hedges.length+" hedges",
       kit:()=>"Nothing new to print. Move the hedges and slide the petals to the new start."
     }

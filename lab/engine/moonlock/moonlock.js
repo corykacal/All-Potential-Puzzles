@@ -17,7 +17,7 @@
   const legal=(V,o)=>six.every(i=>(V[i][o[i]]&NEXT) || (V[after(i)][o[after(i)]]&PREV));
   const open=(V,o)=>six.every(i=>V[i][o[i]]&LID);
 
-  // Distance in turns from every position to the nearest open flower. One turn is any
+  // Distance in turns from every position to the nearest open one. One turn is any
   // number of clicks of one moon.
   const dist=new Int8Array(N), queue=new Int32Array(N);
   function explore(V) {
@@ -46,7 +46,7 @@
   // ---- Generator ----
   // There are 253034 different sets of six moons, if turning or mirroring the whole ring
   // does not count. All were solved. 111740 can open, and the deepest needs 19 turns.
-  // Most need 7 to 13, so random search finds those. The rest are listed here by the turns
+  // Most need 7 to 12, so random search finds those. The rest are listed here by the turns
   // they need. One letter is one moon, six letters are one set. Sets that leave few moons
   // free were left out, except at 18 and 19 turns, where all are listed.
   const necklaces={a:1,b:3,c:5,d:7,e:9,f:11,g:13,h:15,i:21,j:23,k:27,l:31};
@@ -66,6 +66,16 @@
       "djhkhkdjjdjjdjjhhkdjjhjjdjjjdkdjjjhkdjjjjjdkdkdkdkdkhkdkhhhkdkhjhkdkhkhkfhhhhhhhhhhihhhhhjhhhhhk"+
       "hhhhjjhhhjhjhhhjhkhhhjjjhhhkhkhhjhhjhhjhhkhhjhjjhhjjhkhhjjjjhhkhhkhjhjhjhjhjhkhjhjjjhjhkhkhjjhjj"+
       "hjjjhkhjjjjjhkhkhkjjjjjj",
+    13:"bffkejbfgkejbfkkejbgfkejbggkejbgkkejbjbkekbjckbkbjeffkbjefgkbjefkkbjegfkbjeggkbjegkkbjekfkbjekgk"+
+      "bjekkkbjfkekbjgkekbjkekkbjkkekbkejfkbkejgkbkejkkbkekjkbkjekkefffkjeffgkjeffjfkeffjgkeffjkkeffkfj"+
+      "effkgjeffkjkeffkkjefgfkjefggkjefgjfkefgjgkefgjkkefgkfjefgkgjefgkjkefgkkjefjffkefjfgkefjfkkefjgfk"+
+      "efjggkefjgkkefjkfkefjkgkefjkkfefjkkgefjkkkefkffjefkfgjefkfjkefkfkjefkgfjefkggjefkgjkefkgkjefkjfk"+
+      "efkjgkefkjkfefkjkgefkjkkefkkfjefkkgjefkkjfefkkjkefkkkjegffkjegfgkjegfjfkegfjgkegfjkkegfkfjegfkgj"+
+      "egfkjkegfkkjeggfkjegggkjeggjfkeggjgkeggjkkeggkfjeggkgjeggkjkeggkkjegjffkegjfgkegjfkkegjgfkegjggk"+
+      "egjgkkegjkfkegjkgkegjkkfegjkkkegkffjegkfgjegkfjkegkfkjegkgfjegkggjegkgjkegkgkjegkjfkegkjgkegkjkf"+
+      "egkjkkegkkfjegkkgjegkkjkegkkkjejfffkejffgkejffkkejfgfkejfggkejfgkkejfkfkejfkgkejfkkkejgffkejgfgk"+
+      "ejgfkkejggfkejgggkejggkkejgkfkejgkgkejgkkkejkffkejkfgkejkfkkejkgfkejkggkejkgkkejkkfkejkkgkejkkkk"+
+      "ekffjkekfgjkekfjfkekfjgkekfjkkekfkjkekgfjkekggjkekgjfkekgjkkekgkjkekjfkkekjgkkekjkkkekkjkk",
     14:"abjfkkabjgkkabjkfkabjkgkabjkkkablbkkablffkablfgkablfkkablgfkablggkablgkkablkfkablkgkablkkkafbfbj"+
       "afbfblafbgbjafbgblafbkbjafbkblafkbblagbfbjagbfblagbgbjagbgblagbkbjagbkblagkbblajbbkkajbfbkajbgbk"+
       "ajbkbkakbfblakbgblakbkblakkbblbbfkelbbgkelbbjefkbbjegkbbjekkbbjkekbbkeklbbkelkbbkfelbbkgelbbkkel"+
@@ -115,10 +125,10 @@
     return best;
   }
   // [fewest turns, most turns, moons free on average, sets to compare]
-  const levels=[[5,6,0,1],[7,8,2.2,3],[11,12,2.5,3],[15,17,0,1]];
+  const levels=[[7,8,2.8,2],[10,12,2.6,3],[13,15,0,1],[16,19,0,1]];
   function search(lo,hi,loose,want,seed) {
     const rand=random(seed), listed=[]; let best=null,good=0;
-    if (hi<7 || lo>13) for (let n=lo;n<=hi;n++) listed.push(...((rare[n]||"").match(/.{6}/g)||[]));
+    if (hi<7 || lo>12) for (let n=lo;n<=hi;n++) listed.push(...((rare[n]||"").match(/.{6}/g)||[]));
     for (let tries=0;tries<4000;tries++) {
       const moons=listed.length?named(listed[rand(listed.length)],rand(6),rand(2)):
         six.map(()=>{ for (;;) { const b=six.map(()=>rand(2)); if (count(b)>1 && count(b)<5) return b; } });
@@ -142,7 +152,7 @@
     const spot=i=>{ const a=(60-60*i)*Math.PI/180; return [36.25*Math.cos(a),36.25*Math.sin(a),0]; };
     const turned=(i,t,extra=0)=>({rotate:-(t-start[i]+extra)*step,pivot:spot(i)}), name=i=>"Moon "+hour(i);
     const pose=s=>({...Object.fromEntries(six.filter(i=>s.turns[i]!==start[i]).map(i=>[name(i),turned(i,s.turns[i])])),...(s.out&&{Lid:false})});
-    const away=s=>s.out?{Lid:{dx:84,dz:-7.5}}:{};
+    const aside={dx:80,dy:-12,dz:-7.5}, away=s=>s.out?{Lid:aside}:{};
     const moves=s=>{
       if (s.out) return [{id:"back",to:{...s,out:false},say:"Put the lid back.",path:[{Lid:{dz:30}},{Lid:{dz:0}}]}];
       const list=[];
@@ -168,6 +178,7 @@
       // this is slow to sweep. Half-way both show a horn. test.js covers every pair and speed.
       const i=(s.turns[0]+s.turns[2])%6, j=after(i), k=s.turns[1]%2?.5:-.5;
       list.push({id:hour(i)+" and "+hour(j)+" at once "+(k>0?"the same way":"like gears"),dense:true,path:[{},{[name(i)]:turned(i,s.turns[i],.5),[name(j)]:turned(j,s.turns[j],k)}]});
+      if (!s.out) add("take the gem",{},{Gem:{dz:20}});
       if (!s.out && shut) {
         add("pull the lid",{},{Lid:{dz:20}});
         const i=six.find(i=>!(V[i][s.turns[i]]&LID)), [x,y]=spot(i), L=Math.hypot(x,y);
@@ -179,44 +190,45 @@
     const first={turns:start,out:false}; let end=first;
     for (const id of solution.slice(0,-1)) end=moves(end).find(m=>m.id===id).to;
     return {start:first,solution,pose,away,moves,blocked,won:s=>s.out,
-      show:{start:pose(first),half:pose(end),win:{...pose(end),Lid:{dz:26}}},
+      show:{start:pose(first),half:pose(end),win:{...pose(end),Lid:aside}},
       press:{"Moon*|Latch ring":.95,"Top plate|Box":.3},
       twist:{"Latch ring":{rotate:-8.2/36.25,axis:[0,0,1],pivot:[0,0,0]}},directions:["+z","-z"]};
   }
 
-  function build(p,level,seed) {
-    const [,,loose,want]=levels[level], found=search(p.fewest,Math.max(p.fewest,p.most),loose,want,seed);
+  // given: {search,parts} from an earlier call with the same settings, to save time.
+  function build(p,level,seed,given) {
+    const [,,loose,want]=levels[level], found=given?.search||search(p.fewest,Math.max(p.fewest,p.most),loose,want,seed);
     const layout={moons:found.moons.map((bites,i)=>({bites,start:found.start[i]})),turns:found.deepest,choices:found.choices,positions:found.count};
     const V=found.moons.map(views); explore(V);
     const way=route(V,found.start), ids=[...way.map(({i,k})=>hour(i)+(k>0?"+":"")+k),"lift"];
-    const mesh=globalThis.MoonlockMesh, parts=mesh?mesh.parts(layout,p):[], rig=rigFor(layout,ids), n=way.length;
-    return {layout,parts,rig,path:ids,
-      walkthrough:globalThis.PuzzleRig?PuzzleRig.walkthrough(parts,rig,{start:"Six moons lean over the lid.",end:"The moons are open and the lid is free."}):[],
+    const mesh=globalThis.MoonlockMesh, parts=given?.parts||(mesh?mesh.parts(layout,p):[]), rig=rigFor(layout,ids), n=way.length;
+    return {layout,parts,rig,path:ids,keep:{search:found},
+      walkthrough:globalThis.PuzzleRig?PuzzleRig.walkthrough(parts,rig,{start:"Six moons lean over the lid. A gem is locked in under it.",end:"The moons are open. Tip the gem into your hand."}):[],
       startText:"The lid is in and rattles. The moons stand as in the picture, with the star at the top.",
-      winText:"The lid is out of the box.",
-      setupText:"Turn all six bites to the lid and drop it in. Then follow the solution backwards, or just turn moons at random.",
+      winText:"The lid is off and the gem is yours.",
+      setupText:"Put the gem in its nest. Turn all six bites to the lid and drop it in. Then follow the solution backwards, or just turn moons at random.",
       metric:[n,"turns"],secondary:[6,"moons"],
       difficulty:{metric:"turns",value:n,unit:"turns"},
       difficultyNote:"At least "+n+" turns from this start. Along the way about "+Math.round(found.onRoute)+" of the six moons are free each time.",
-      rules:"Turn one moon at a time. It clicks six times a round. A moon turns only while both neighbours show it a bite. Lift the lid out when all six moons show it a bite. Do not force anything.",
-      print:"Print everything as it lies, without supports: moons and top plate face down, lid, ring and box face up. Moons have one to six dots underneath. Dot one goes right of the star, the rest follow clockwise.",
+      rules:"Turn one moon at a time. It clicks six times a round. A moon turns only while both neighbours show it a bite. Lift the lid off when all six moons show it a bite, and take the gem. Do not force anything.",
+      print:"Print two plates, without supports. Plate 1: box, top plate and ring. Plate 2: moons, lid and gem. Moons, top plate and gem lie face down. Moons have one to six dots underneath. Dot one goes right of the star, the rest follow clockwise.",
       solution:way.map(({i,k},j)=>(j+1)+". "+spoken(i,k)).join(" ")+" Lift out the lid.",
       reusable:false};
   }
   engines.moonlock={
-    title:"Moonlock",subtitle:"Free the lid",
+    title:"Moonlock",subtitle:"Get the gem out",
     fields:[["fewest","Fewest turns",5,19,1],["most","Most turns",5,19,1]],
     printFields:[["clearance","Gap per side (mm)",.15,.6,.05],["grip","Click strength (mm)",0,.3,.05]],
     defaults:level=>({fewest:levels[level][0],most:levels[level][1],clearance:.35,grip:.15}),
     build,
     page:{
-      note:"Every seed bites the moons in new places, and the bites are the whole puzzle. More turns make it harder.",
+      note:"Every seed bites the moons in new places, and the bites are the whole puzzle. Six moons can ask for 19 turns at most.",
       steps:r=>["Put a fingertip in a crater and turn. Every moon clicks six times a round.",
         "A moon turns only while both neighbours show it a bite.",
         "Get all six bites to face the lid. The shortest way takes "+r.metric[0]+" turns.",
-        "Then the lid lifts out. Hide something under it for the next player."],
+        "You win when the lid lifts out. Tip the gem into your hand."],
       info:r=>"6 moons · "+r.metric[0]+" turns",
-      kit:()=>"A new seed needs six new moons. Box, ring, plate and lid stay the same."
+      kit:()=>"A full set takes two plates of 220 mm. A new seed needs only six new moons."
     }
   };
   globalThis.Moonlock={views,explore,route,free,legal,open,code,turnsOf,search,named,rare,levels,dist,queue,PREV,LID,NEXT};

@@ -1,9 +1,10 @@
 // Tests for Key Bunch: node lab/engine/keybunch/test.js
 //   1. a second solver, written from the rules in README.md with sets of ring
-//      heights and half steps, agrees with the first on every key set tried
+//      heights and half steps, agrees with the first on every key set there is
+//      for the four levels, and each of them can be solved
 //   2. solutions replay on the rig, backwards too, and only the gold key leaves
 //   3. the real outlines, with a ring that leans and keys that are loose in
-//      their grooves, keep nearly the whole way out
+//      their grooves, keep the whole way out, on a loose print and on a worn one
 //   4. moving two keys as one reaches no new place
 //   5. no leaning or loose play gets a steel key off
 //   6. cases that must fail do fail
@@ -77,16 +78,22 @@ function leaning(q,{gap=.35,worn=.3,slack=.76,most=30,steel=false}={}) {
   return Infinity;
 }
 
-const copy=q=>JSON.parse(JSON.stringify(q)),{solve,recut,levels,bases,read,steps}=KeyBunchOf();
+const copy=q=>JSON.parse(JSON.stringify(q)),{solve,recut,ready,sturdy,levels,bases,read}=KeyBunchOf();
 function KeyBunchOf() { load(__dirname,{seed:42,level:0}); return globalThis.KeyBunch; }
 let count=0; const rows=[];
-for (const q of bases.map(read)) { assert.equal(second(q).slides,solve(q).slides); count++; }
-for (let level=0;level<4;level++) for (const seed of [42,0,7]) {
-  const l=levels[level],{layout,slides}=recut(l.stops,l.levels,l.minimum,seed),flat=solve(layout).slides;
-  assert.equal(second(layout).slides,flat,"two solvers"); assert(slides>=l.minimum && slides<=flat); count++;
-  if (seed===42) { const pair=second(layout,{pairs:true}).slides; assert.deepEqual(second(layout,{pairs:true,whole:true}).places,second(layout,{whole:true}).places,"a pair must reach nothing new"); const fit=leaning(layout,{worn:0}),worn=leaning(layout); rows.push("level "+level+": "+flat+" slides, "+fit+" with a leaning ring and all play used, "+worn+" with 0.3 mm worn off too, "+pair+" when two keys may move as one"); assert(fit>=.9*flat,"lean opens a short cut"); assert(worn>=.75*flat,"worn edges open a short cut"); }
-  if (seed===42 && level===1) assert.equal(leaning(layout,{steel:true,gap:.55,worn:.3,slack:1.31}),Infinity,"a steel key must not come off");
-}
+const same=q=>{ const n=solve(q).slides; assert(Number.isFinite(n),"no way out"); assert.equal(second(q).slides,n,"two solvers"); count++; return n; };
+bases.map(read).forEach(same);
+// Two seeds that once gave keys with no way out, unless the ring tips.
+for (const seed of [2749,8558]) same(recut(9,6,40,seed).layout);
+levels.forEach((l,level)=>{
+  const sets=sturdy[level].length/(3*l.stops),at=seed=>ready(l.stops,l.levels,l.minimum,seed); let low=Infinity,high=0;
+  for (let n=0;n<sets;n++) { const {layout,slides}=at(42+n),flat=same(layout); assert(slides>=l.minimum && slides<=flat); low=Math.min(low,flat); high=Math.max(high,flat); }
+  const loose={gap:.55,slack:1.31},q=at(42).layout,flat=solve(q).slides,pair=second(q,{pairs:true}).slides;
+  assert.deepEqual(second(q,{pairs:true,whole:true}).places,second(q,{whole:true}).places,"a pair must reach nothing new");
+  for (const seed of [42,0,7]) { const k=at(seed).layout,n=solve(k).slides; assert.equal(leaning(k,{...loose,worn:0}),n,"a loose print opens a short cut"); assert.equal(leaning(k),n,"worn edges open a short cut"); }
+  rows.push("level "+level+": "+sets+" key sets, "+low+" to "+high+" slides. Seed 42: "+flat+" slides, loose or worn too, "+leaning(q,loose)+" when loose and worn at once, "+pair+" when two keys may move as one");
+  if (level===1) assert.equal(leaning(q,{...loose,steel:true}),Infinity,"a steel key must not come off");
+});
 // 2. Replay and go back: every slide can be undone, so the way in is the way out.
 for (const level of [0,2]) {
   const r=engine(42)(level),rig=rigOf(r); let s=rig.start; const seen=[s];

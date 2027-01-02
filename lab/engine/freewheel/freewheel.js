@@ -667,7 +667,7 @@
     const lean=name=>{ const c=names.indexOf(name),t=tilts[c]; return c===0||c===C||!t?null:{rotate:t.rotate,axis:t.axis,pivot:t.pivot}; };
     return {start:range(22),won:s=>won(cellsOf(s)),pose,moves,blocked,tilts,
       solution:layout.pushes.flatMap(q=>range(q.steps).map(()=>q.ring+(q.way>0?"+":"-"))),
-      press:{"Tray|Bell home":.3,"Tray|Mushroom home":.3},
+      press:{"Tray|Bell home":.2,"Tray|Mushroom home":.2,"Tray|Bell tile":.2,"Tray|Mushroom tile":.2},
       show:{start:pose(range(22))},directions:["+z",...tilts.map(t=>t.pull)],
       twist:{"Bell*":lean,"Mushroom*":lean,"Pin*":lean}};
   }
@@ -676,7 +676,7 @@
   engines.freewheel={
     title:"Freewheel",subtitle:"Make both rings spin",
     fields:[["minimum","Fewest pushes",1,29]],
-    printFields:[["pitch","Peg spacing (mm)",16,20,1],["clearance","Gap per side (mm)",.15,.6,.05]],
+    printFields:[["pitch","Peg spacing (mm)",16,20,1],["clearance","Gap per side (mm)",.2,.55,.05]],
     defaults:(level,size)=>({minimum:1,pitch:[16,18,20][size],clearance:.35}),
     build(p,level,seed) {
       const layout=pick(level,seed),M=FreewheelMesh,g=M.loops(p.pitch),{parts:fixed}=M.board(p);
@@ -697,12 +697,12 @@
         metric:[n,"pushes"],secondary:[22,"pegs"],difficulty:{metric:"pushes",value:n,unit:"pushes"},
         difficultyNote:"The fewest pushes that bring this start home.",
         rules:"Push any peg and its whole ring slides. Only bells pass the bell door, only mushrooms pass the mushroom door, and pins pass both. A ring can only move while the other ring stands at a stop.",
-        print:"Print the tray, two home plates and 22 pegs as they lie, without supports. Hook each foot under the sloped rim or island and stand the peg up. Then press both home plates down over the pegs.",
+        print:"Two plates of 220 mm: "+(p.pitch>19?"the tray with the yellow plate, then the red plate with the 22 pegs and both tiles":"the tray with both home plates, then the 22 pegs with both tiles")+". No supports. Press the two tiles onto the island: yellow towards the red plate, red towards the yellow plate, because the rings cross there. Hook each foot under the sloped rim or island and stand the peg up. Then press both home plates down over the pegs.",
         solution:layout.pushes.map((q,i)=>(i+1)+". "+say(q)).join(" "),reusable:true};
     },
     page:{
       note:"One print plays every start, and every mix can be solved. To mix, pull the two home plates off by their doorways and shuffle the pegs.",
-      steps:r=>["Push any peg and its whole ring slides along.","Bells pass the bell door, mushrooms pass the mushroom door, pins pass both.","The wrong peg stops at the door, right where the other ring can carry it away.","You win when both rings run all the way round."],
+      steps:r=>["Push any peg and its whole ring slides along. It runs easiest with finger and thumb on opposite pegs.","Bells pass the bell door, mushrooms pass the mushroom door, pins pass both.","The wrong peg stops at the door, right where the other ring can carry it away.","You win when both rings run all the way round."],
       info:r=>"22 pegs · "+r.metric[0]+" pushes",
       kit:r=>"Nothing. Every start uses the same print."
     }

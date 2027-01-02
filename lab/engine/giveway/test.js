@@ -52,17 +52,18 @@ ok(replay===list.length,"the second rule book accepts "+replay+" of "+list.lengt
 for (let l=0;l<4;l++) console.log("     level "+l+", pushes (one knob alone, no bars): "+show.filter(s=>s[0]===l).map(s=>s[1]+" ("+s[2]+", "+s[3]+")").join(", "));
 ok(show.every(s=>s[1]>s[2] && s[1]>s[3]),"both together are deeper than either half alone");
 ok(!hidden,"no bar stands under the closed side of a home");
-// Every bar that could stop a knob can be seen: it crosses a channel or lies under a window.
-{ const M=GiveWayMesh; let blind=0; for (const [,b] of list) { const z=M.sizes(b.N,18,.35),sees=M.openings(z,b); for (const [a,c,d] of b.walls) for (let o=0;o<4;o++) {
-    const p=M.cell(z,a,c),q=M.cell(z,d?a:a+1,d?c+1:c),x=(p[0]+q[0])/2-((o&1)-.5)*z.P,y=(p[1]+q[1])/2+((o>>1)-.5)*z.P,i=(x+z.half)/z.P,j=(z.half-y)/z.P,near=i>-.6&&j>-.6&&i<b.N-.4&&j<b.N-.4;
-    if (near && ![[0,0],[2,0],[-2,0],[0,2],[0,-2]].some(e=>PuzzleSolid.within(sees,x+e[0],y+e[1]))) blind++; } }
-  ok(!blind,"every bar next to a station shows in a channel or in a window"); }
-// Free motion: the slab and both knobs glide on a 2 mm grid, any way the plastic
+// Seen from above, every bar beside a station that a channel leads to crosses a
+// channel or lies under a window, wherever the slab stands.
+const steps=[[16,18,20],[14,15.5,16.5],[12.5,13,13.5],[12.5,13,13.5]];
+{ const M=GiveWayMesh; let blind=0,idle=0; for (const [level,b] of list) for (const P of steps[level]) { const z=M.sizes(b.N,P,.35),sees=M.openings(z,b),used=n=>b.streets.some(([x,y,d])=>""+n===""+[x,y] || ""+n===""+[x+(d?0:1),y+(d?1:0)]);
+    for (const [a,c,d] of b.walls) for (let o=0;o<4;o++) { const u=o&1,v=o>>1,p=M.at(z,a-u+(d?0:.5),c-v+(d?.5:0)); if ((used([a-u,c-v]) || used([a-u+(d?0:1),c-v+(d?1:0)])) && ![[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].some(e=>PuzzleSolid.within(sees,p[0]+e[0],p[1]+e[1]))) blind++; } }
+  ok(!blind,"every bar beside a channel station shows in a channel or in a window"); }
+// Free motion: slab and knobs glide on a grid of a ninth of a step, any way the plastic
 // allows and a little more: feet 0.5 mm slimmer on every side than printed, knobs
 // that may overlap by 0.4 mm. Count gates passed: the middle of a channel step, or
 // the border between two floor places. Every push of the rule passes exactly two.
 // Fewer gates would be a shortcut.
-function freeMotion(b,G=9,P=18) {
+function freeMotion(b,P,G=9) {
   const z=GiveWayMesh.sizes(b.N,P,.35),N=b.N,Q=N+1,n=(N-1)*G+1,F=N*G+1,h=P/G,foot=(P-3)/2-.85,near=i=>Math.floor((2*i+G)/(2*G)),at=new Map(),spots=[];
   for (let j=0;j<n;j++) for (let i=0;i<n;i++) { const s=(x,y,d)=>b.streets.some(e=>e[0]===x&&e[1]===y&&e[2]===d),x=Math.floor(i/G),y=Math.floor(j/G); if (i%G && j%G || i%G && !s(x,y,0) || j%G && !s(x,y,1)) continue; at.set(j*n+i,spots.length); spots.push([i,j]); }
   const K=spots.length,L=(G+1)**2,step=[[1,0],[-1,0],[0,1],[0,-1]],nb=spots.map(([i,j])=>step.map(([x,y])=>i+x<0||i+x>=n?-1:at.get((j+y)*n+i+x)??-1));
@@ -87,10 +88,27 @@ function freeMotion(b,G=9,P=18) {
   for (const v of [0,G]) for (const u of [0,G]) out.push(dist[place(B,A,u,v)]);
   return out;
 }
-{ const save=W.tables[0].map(t=>{ const b=W.read(t),m=W.model(b),{dist}=W.distances(m),g=freeMotion(b); return Math.max(...m.starts.map((p,i)=>dist[p]-g[i]/2)); });
-  ok(Math.max(...save)<=1,"free gliding saves at most "+Math.max(...save)+" push on the "+save.length+" level 0 boards, and nothing on "+save.filter(x=>!x).length); }
+{ const save=list.map(([level,b])=>{ const m=W.model(b),{dist}=W.distances(m),g=freeMotion(b,steps[level][1]); return Math.max(...m.starts.map((p,i)=>dist[p]-g[i]/2)); });
+  ok(save.every(x=>x===0),"stopping half way never saves a push: free gliding passes exactly the gates of the shortest way on "+save.filter(x=>x===0).length+" of "+save.length+" boards"); }
 const b=W.read(W.tables[1][0]),none=b.streets.filter(([x,y,d])=>!(x===b.round[0]&&y===b.round[1]||x===b.round[0]-(d?0:1)&&y===b.round[1]-(d?1:0)));
 ok(second({...b,streets:none}).search(second(b).start([0,0]))<0 && !W.measure({...b,streets:none}),"with the channel to one home closed, both solvers say it cannot be done");
 let round=true; for (const [,b] of list) for (let k=0;k<8;k++) { const t=W.turned(b,k); if (W.write(W.read(W.write(t)))!==W.write(t) || W.measure(t).steps!==W.measure(b).steps) round=false; }
 ok(round,"turned and mirrored boards keep their length");
+// The plastic. Every part against every other in every place that can be reached,
+// at rest, and both print plates, at the largest step of each level and two others.
+{ const {load}=require("../load.js"),{resting}=require("../sweep.js"),{pressOf}=require("../fit.js");
+  const meet=(parts,rig,poses)=>{ const give=pressOf(rig.press),seen=new Map(),hits=[],id=p=>[p?.dx||0,p?.dy||0,p?.dz||0]; // the answer depends only on how two parts stand to each other
+    for (const pose of poses) parts.forEach((a,i)=>parts.slice(i+1).forEach(c=>{ const p=id(pose[a.name]),q=id(pose[c.name]),k=a.name+"|"+c.name+"|"+p.map((x,n)=>Math.round(1e4*(x-q[n])));
+      if (!seen.has(k)) { const w=resting(a,c,{poseA:pose[a.name],poseB:pose[c.name]}); seen.set(k,w); if (w>give(a.name,c.name)+1e-6) hits.push(a.name+" and "+c.name+" "+w); } }));
+    return hits; };
+  let places=0,wide=0; const hits=[]; let control=0;
+  for (const [seed,level,size] of [[42,0,2],[42,1,0],[42,1,1],[42,1,2],[42,2,2],[7,3,0],[42,3,2]]) {
+    const {result:r}=load(__dirname,{seed,level,size}),parts=r.parts.map(PuzzleCheck.world),m=W.model(r.layout),{dist}=W.distances(m),N=r.layout.N,poses=[];
+    for (let p=0;p<m.size;p++) if (dist[p]>=0) { const [k,l,u,v]=m.open(p); poses.push(r.rig.pose({r:[k%N,Math.floor(k/N)],s:[l%N,Math.floor(l/N)],u,v})); }
+    places+=poses.length; hits.push(...meet(parts,r.rig,poses)); wide=Math.max(wide,...GiveWayMesh.plates(r.parts).flatMap(l=>PuzzleGeometry.bounds(l.flatMap(p=>p.v)).size.slice(0,2)));
+    const low=poses[0]; if (meet(parts,r.rig,[{...low,"Round knob":{...low["Round knob"],dz:low["Round knob"].dz-1}}]).length) control++;
+  }
+  ok(!hits.length && control===7,"no two parts overlap in any of "+places+" places on 7 builds"+(hits.length?": "+hits.slice(0,3).join("; "):"")+", and a knob set 1 mm too low is noticed each time");
+  ok(wide<=220,"both plates fit 220 mm, the widest is "+wide.toFixed(0)+" mm"); }
 process.exitCode=bad?1:0;
+

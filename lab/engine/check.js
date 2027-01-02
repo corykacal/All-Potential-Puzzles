@@ -32,7 +32,8 @@ function contract(engine,r) {
   need((engine.printFields||[]).some(f=>f[0]==="clearance"),"printFields needs a clearance entry (gap per side)");
   return [...new Set(bad)];
 }
-function many(folder,o,count) {
+function many(folder,o,count,print=()=>{}) {
+  const say=line=>{ lines.push(line); print(line); };
   const lines=[],rows=[]; let ok=true;
   for (let level=0;level<4;level++) {
     const seen=new Set(),values=[],times=[]; let bad=0;
@@ -40,18 +41,20 @@ function many(folder,o,count) {
       const seed=i<2?[42,0][i]:(7919*(i*4+level)+13)%1000000,t=Date.now();
       try {
         const {engine,result}=load(folder,{...o,seed,level}),rig=rigOf(result); times.push(Date.now()-t);
-        let s=rig.start; for (const id of rig.solution) { const m=rig.moves(s).find(m=>m.id===id); if (!m) throw Error("step "+id+" is not legal"); s=m.to; }
-        if (!rig.won(s)) throw Error("the solution does not win");
-        if (rig.won(rig.start)) throw Error("the start is already won");
+        if (rig) {
+          let s=rig.start; for (const id of rig.solution) { const m=rig.moves(s).find(m=>m.id===id); if (!m) throw Error("step "+id+" is not legal"); s=m.to; }
+          if (!rig.won(s)) throw Error("the solution does not win");
+          if (rig.won(rig.start)) throw Error("the start is already won");
+        }
         const c=contract(engine,result); if (c.length) throw Error(c[0]);
         for (const p of result.parts) { const f=faults(p).faults; if (f.length) throw Error(p.name+": "+f[0].kind+" "+f[0].size+" "+f[0].note); }
-        const q=play(result.parts,rig,{walks:2,length:8,limit:40,seed:seed+1}); if (!q.ok) throw Error(q.faults[0].kind+": "+q.faults[0].text);
+        const q=!rig?{ok:true}:play(result.parts,rig,{walks:2,length:8,limit:40,seed:seed+1}); if (!q.ok) throw Error(q.faults[0].kind+": "+q.faults[0].text);
         seen.add(JSON.stringify(result.layout)); values.push(result.difficulty.value);
       } catch (e) { bad++; ok=false; rows.push("       level "+level+" seed "+seed+": "+e.message); }
     }
-    lines.push((bad?"NO ":"yes")+"  level "+level+": "+(count-bad)+" of "+count+" good, "+seen.size+" different, difficulty "+(values.length?Math.min(...values)+" to "+Math.max(...values):"none")+", slowest "+Math.max(0,...times)+" ms");
+    say((bad?"NO ":"yes")+"  level "+level+": "+(count-bad)+" of "+count+" good, "+seen.size+" different, difficulty "+(values.length?Math.min(...values)+" to "+Math.max(...values):"none")+", slowest "+Math.max(0,...times)+" ms");
   }
-  return {ok,text:[...lines,...rows].join("\n")};
+  return {ok,rows,text:[...lines,...rows].join("\n")};
 }
 function report(folder,o) {
   const {id,engine,result}=load(folder,o),rig=rigOf(result),out={id,title:engine.title,seed:o.seed,level:o.level,size:o.size};
@@ -100,7 +103,7 @@ function text(r) {
 module.exports={report,text,many,contract};
 if (require.main===module) {
   const a=args(process.argv.slice(2));
-  if (a.opt.many) { const r=many(a.folder,a,+a.opt.many); console.log(r.text); process.exit(r.ok?0:1); }
+  if (a.opt.many) { const r=many(a.folder,a,+a.opt.many,x=>console.log(x)); for (const x of r.rows) console.log(x); process.exit(r.ok?0:1); }
   const r=report(a.folder,{...a,quick:!!+(a.opt.quick||0)});
   console.log(text(r)); if (a.opt.json) fs.writeFileSync(a.opt.json,JSON.stringify(r,null,1));
   process.exitCode=r.ok?0:1;

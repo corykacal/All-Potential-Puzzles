@@ -16,18 +16,31 @@
   const outside=region=>{ const d=distance(region); return (x,y)=>within(region,x,y)?0:d(x,y); };
 
   // Relief drawn about the middle of a home block. Kind 0 has rays, kind 1 has rings.
+  // Three rays or two rings fall on each petal. Ridges are 1.5 mm wide or more, apart from tapering ends.
+  const ring=(r,w,n)=>difference(disc(0,0,r+w/2,n),disc(0,0,r-w/2,n));
   const reliefs=[
-    W=>union(...range(24).map(i=>{ const a=i*tau/24,c=Math.cos(a),s=Math.sin(a); return stroke([[W*.62*c,W*.62*s],[3*W*c,3*W*s]],1.6,12); }),difference(disc(0,0,W*.62+.95,64),disc(0,0,W*.62-.95,64))),
-    W=>union(...[.34,.68,1.02,1.36,1.66].map(r=>difference(disc(0,0,W*r+.95,r<.8?40:72),disc(0,0,W*r-.95,r<.8?40:72))))
+    W=>union(...range(20).map(i=>{ const a=i*tau/20,c=Math.cos(a),s=Math.sin(a); return stroke([[W*.62*c,W*.62*s],[3*W*c,3*W*s]],1.6,12); }),ring(W*.62,1.9,64)),
+    W=>union(...[.34,.68,1.02].map(r=>ring(W*r,1.9,r<.8?40:72)),...[1.36,1.57].map(r=>ring(W*r,1.6,72)))
   ];
+  // Flat loops in the colour of the flower press flush into the floor and show where petals belong. Each is
+  // the outline of a petal, with a bar that the block holds down. grow>0 gives the hollow for it.
+  const sheet={thick:1,deep:1.1,wide:2.2,tuck:1.8,gap:.2};
+  function outline(W,grow=0) {
+    const r=W*.695, w=sheet.wide, t=sheet.tuck, half=(r,low)=>intersection(union(disc(0,0,r,64),rect(-r,-t-1,r,0)),rect(-W,low,W,W));
+    const ribs=grow?[]:[30,90,150].map(a=>transform([[[r-.5,-.9],[r+sheet.gap+.1,0],[r-.5,.9]]],{rotate:a*tau/360}));
+    return difference(union(half(r+grow,-t-grow),...ribs),half(r-w-grow,-t+w+grow));
+  }
+  function loop({W}) { return stack([{region:outline(W),z0:0,z1:sheet.thick,c0:.3}]); }
 
   function board({W}) {
     const core=square(5*W/2), e=lipOf(W), inner=offset(core,W,48), lip=offset(core,W-e,48), outer=offset(core,W+rim,48);
     const d=distance(inner), top=z.floor+flatOf(W);
     const posts=union(...[-1,1].flatMap(i=>[-1,1].map(j=>transform(postShape(0),{dx:1.5*W*i,dy:1.5*W*j}))));
     const plain=union(...[-1,1].flatMap(i=>[-1,1].map(j=>transform(square(half),{dx:1.5*W*i,dy:1.5*W*j}))));
+    const slab=difference(outer,...[[1.5,-3],[-1.5,3],[3,-1.5],[-3,1.5]].map(([x,y])=>disc(x*W,y*W,pegR+.15,24)));
     return stack([
-      {region:difference(outer,...[[1.5,-3],[-1.5,3],[3,-1.5],[-3,1.5]].map(([x,y])=>disc(x*W,y*W,pegR+.15,24))),z0:0,z1:z.floor,c0:.6,rim:outer},
+      {region:slab,z0:0,z1:z.floor-sheet.deep,c0:.6,rim:outer},
+      {region:difference(slab,...[-1,1].flatMap(s=>range(4).map(k=>transform(transform(outline(W,sheet.gap),{dy:W}),{rotate:k*tau/4}))).map((r,i)=>transform(r,{dx:1.5*W*(i<4?-1:1),dy:1.5*W*(i<4?-1:1)}))),z0:z.floor-sheet.deep-.4,z1:z.floor},
       {region:difference(outer,inner),z0:z.floor-.4,z1:z.floor+z.edge+z.slack},
       {region:difference(outer,lip),z0:(x,y)=>z.floor+z.edge+z.slack+(within(inner,x,y)?d(x,y):0),z1:top,c1:.8},
       // The ribs stop short of the top, which leaves a plain lead-in.
@@ -87,10 +100,10 @@
   // A hedge fills one street. Printed upside down, its peg presses into the floor.
   const pegR=3;
   function hedge({W}) {
-    const wide=W/2-lipOf(W)-.35, long=W-.3, base=rect(-long,-wide,long,wide), T=flatOf(W)+2.4;
+    const wide=W/2-lipOf(W)-.35, long=W-.3, base=rect(-wide,-long,wide,long), T=flatOf(W)+2.4;
     const ribs=[0,1,2].map(k=>transform([[[pegR-.6,-.8],[pegR+.25,0],[pegR-.6,.8]]],{rotate:(k+.25)*2*Math.PI/3})), peg=union(disc(0,0,pegR,24),...ribs);
     return stack([{region:offset(offset(base,-2.5,32),2.5,32),z0:0,z1:T,c0:1.4,c1:.4},{region:peg,z0:T-1,z1:T+z.floor-.3,c1:.4}]);
   }
-  globalThis.RoundblockMesh={hedge,board,block,petal,z,lipOf,flatOf,rim};
+  globalThis.RoundblockMesh={sheet,loop,hedge,board,block,petal,z,lipOf,flatOf,rim};
   if (typeof module==="object" && module.exports) module.exports=globalThis.RoundblockMesh;
 })();

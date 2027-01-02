@@ -21,12 +21,13 @@ One slide is one key moved one way, any distance.
 | Level | Stops, ring heights | Fewest slides |
 |---|---|---|
 | 0 | 7, 4 | 9 to 13 |
-| 1 | 8, 5 | 15 to 19 |
-| 2 | 9, 5 | 22 to 26 |
+| 1 | 8, 5 | 15 to 18 |
+| 2 | 9, 5 | 22 to 28 |
 | 3 | 9, 6 | 40 to 48 |
 
-A seed picks one of 31 key sets found by a long search, may swap the steel keys and turn the bunch over,
-and then recuts tooth after tooth while the way out stays long enough. The table covers over 120 seeds per level.
+A seed picks one of 64 ready key sets per level. They come from 31 sets found by a long search, recut tooth
+after tooth while the way out stays long enough, and then tried as loose prints and as worn ones (see below).
+Other numbers of teeth or ring heights are cut on the spot, without that last test.
 
 ## Theorem
 
@@ -51,31 +52,32 @@ The ring is 40 to 48 mm across and 7 mm thick, printed lying down in two halves.
 1. Slide the square key onto the rail of the round key, then the gold key onto the square key, bows
    at the same end. Line up the three shoulders.
 2. Push the two halves of the ring together round the keys, next to the shoulders. Two flared pegs on one half
-   press into slots in the other. They pull apart only sideways, and play never pushes that way.
+   press into slots in the other. They have 0.15 mm of air all round and three thin ribs each, which crush by
+   0.1 mm and hold. They pull apart only sideways, and play never pushes that way.
 
 The gap is 0.35 mm per side. If the keys feel stiff, print with 0.4.
 
 ## Checked by computer
 
-- `check.js` says yes on every line for seed 42 at all four levels, with gaps of 0.2, 0.35 and 0.55 mm.
+- `check.js` says yes on every line for seed 42: at level 1 with gaps of 0.2, 0.35 and 0.55 mm, and at the
+  other three levels with the normal gap.
   Legal slides run free. Every blocked move meets at least 1.9 mm of plastic: a key one stop too far at every
   ring height, a steel key past its last tooth, two keys as one, keys lifted, swung, tipped and rolled, the ring one
   step too high or low, and a key left half way. `check.js --many 5` passes for 20 seeds.
 - **Only the gold key leaves.** A search of the real outlines on a grid of 1.5 mm and 2 degrees, with the ring
   leaning up to 30 degrees on a loose and worn print, found no way to get a steel key off. A separate program
-  tried 16 key sets, four per level. `test.js` repeats it for one set at level 1.
+  tried all 256 key sets. `test.js` repeats it for one set at level 1.
 - **A leaning ring.** Loose keys would each find their own height and the lock would be gone. So the
   keys ride in dovetails, the ring is 7 mm deep and one tooth step is 4 mm. The dovetails and the
   sides of the ring fit 0.05 to 0.15 mm closer than the teeth. The same search looked for short cuts,
-  with all play used at once. `test.js` repeats it for one set per level. Of 240 generated key sets, 223
-  kept every slide at the normal gap. The worst at each level went from 10 slides to 8, 15 to 13, 22 to 21 and
-  40 to 36. A loose print (gap 0.55) hurts more: the worst went from 15 to 8 and from 23 to 14. So for a first
-  print take seed 42 at level 1, 2 or 3. Those three keep every slide on a loose print, and
-  with 0.3 mm worn off every edge. Loose and worn together breaks the lock: 16 to 11, 22 to 2 and 43 to 5.
-- **Two keys pushed together** reach no new place. It can save a hand movement.
-- A second solver, written from the rule above, agrees on all 43 key sets in `test.js`.
-- A careless player who slides at random needs about 100 to 200 slides on level 0, 500 to 2,200 on
-  levels 1 and 2, and 1,500 to 2,900 on level 3. From level 1 on, one who mostly pulls outward usually needs more.
+  with all play used at once. About 2,200 key sets were tried. The 256 in the table all keep every slide on a
+  loose print (gap 0.55), and also with 0.3 mm worn off every edge. `test.js` repeats that for three sets per
+  level. In 12 of them even loose and worn at once changes nothing, and seed 42 is one of these at every level.
+  In the others both at once open short cuts. The weakest go from 18 to 12 slides at level 1, 23 to 10 at level 2
+  and 40 to 18 at level 3. So for a first print take seed 42.
+- **Two keys pushed together** reach no new place. It can save a few hand movements.
+- A second solver, written from the rule above, agrees on all 289 key sets in `test.js`. They include
+  every set that the four levels can give.
 
 ## Why there are no clicks
 

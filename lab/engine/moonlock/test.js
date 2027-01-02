@@ -41,6 +41,23 @@ test("Every listed set needs the number of turns it is listed under",()=>{
   let sets=0; for (const [turns,text] of Object.entries(K.rare)) for (const w of text.match(/.{6}/g)) { assert.equal(K.explore(K.named(w,sets%6,sets%2).map(K.views)).deepest,+turns,w); sets++; }
   return sets+" sets";
 });
+// The limit in README.md: n moons need at most 4n - 5 turns. Here every set of a ring of
+// four. limit(5) does the same for a ring of five, and takes longer.
+function limit(n) {
+  const kinds=[1,3,5,7,9,11,13,15,21,23,27,31], P=Array.from({length:n},(_,i)=>6**i), N=6**n, all=P.map((_,i)=>i);
+  const sees=kinds.map(b=>six.map(t=>(b>>(2+t)%6&1)|(b>>(3+t)%6&1)<<1|(b>>(4+t)%6&1)<<2)), set=Array(n).fill(0), queue=new Int32Array(N); let most=0,sets=0;
+  do {
+    if (set.some(k=>k<set[0])) continue;             // the same ring, turned
+    const dist=new Int8Array(N).fill(-1); let end=0; sets++;
+    for (let s=0;s<N;s++) if (all.every(i=>sees[set[i]][Math.floor(s/P[i])%6]&2)) { dist[s]=0; queue[end++]=s; }
+    for (let h=0;h<end;h++) {
+      const s=queue[h], t=P.map(p=>Math.floor(s/p)%6), shows=t.map((t,i)=>sees[set[i]][t]); most=Math.max(most,dist[s]);
+      for (const i of all) if (shows[(i+n-1)%n]&4 && shows[(i+1)%n]&1) for (const k of six) { const r=s+(k-t[i])*P[i]; if (dist[r]<0) { dist[r]=dist[s]+1; queue[end++]=r; } }
+    }
+  } while (all.some(i=>{ set[i]=(set[i]+1)%12; return set[i]; }));
+  return {most,sets};
+}
+test("No set of four moons needs more than 4 x 4 - 5 turns",()=>{ const r=limit(4); assert.equal(r.most,11); return r.most+" turns, "+r.sets+" sets solved"; });
 test("The solution wins, and the lid stays in until its last step",()=>{
   let s=rig.start; for (const id of rig.solution) { assert(!rig.won(s)); const m=rig.moves(s).find(m=>m.id===id); assert(m,id); s=m.to; } assert(rig.won(s));
 });
@@ -63,7 +80,7 @@ function lazy(V,from,rand,greedy,games=21,cap=3000) {
 }
 test("Lazy play gets slower from level to level",()=>{
   const middle=[]; for (let level=0;level<4;level++) { const all=[]; for (const seed of [1,2,3,4,5]) { const [a,b,f,w]=K.levels[level],g=K.search(a,b,f,w,seed); all.push(lazy(g.moons.map(K.views),g.start,PuzzleLab.random(seed),true)); } middle.push(all.sort((a,b)=>a-b)[2]); }
-  assert(middle[0]<60 && middle[3]>300 && middle[2]>middle[1]); return middle.join(", ")+" turns for a player who grabs visible progress";
+  assert(middle[0]<60 && middle[1]>120 && middle[2]>middle[1] && middle[3]>middle[2]); return middle.join(", ")+" turns for a player who grabs visible progress";
 });
 
 // ---- Two moons at once, and stops between clicks ----

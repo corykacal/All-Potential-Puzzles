@@ -84,10 +84,13 @@
   function blank(rand,L,H) {
     for (;;) { const k={lo:[],hi:[]}; for (let s=0;s<L;s++) { const p=rand(H),q=rand(H); k.lo.push(Math.min(p,q)); k.hi.push(Math.max(p,q)); } if (smooth(k)) return k; }
   }
+  // A tipped ring can slip past teeth that no level ring passes, so a way out with
+  // the ring tipped does not promise one by the rule.
+  const open=q=>Number.isFinite(solve(q,{path:false}).slides);
   // Start from random teeth, recut one to three stops at a time and keep what
   // lengthens the shortest way out, then what leaves more places to wander.
   function carve(stops,levels,aim,seed,limit=60000) {
-    const rand=random(seed),score=q=>{ const r=solve(q,{lean:true,path:false}); return !r || !Number.isFinite(r.slides)?-1:r.slides; };
+    const rand=random(seed),score=q=>{ const r=solve(q,{lean:true,path:false}); return !r || !Number.isFinite(r.slides) || !open(q)?-1:r.slides; };
     let best=null,top=-1;
     for (let n=0;n<limit && top<aim;) {
       let now={stops,levels,keys:range(3).map(()=>blank(rand,stops,levels))},s=score(now);
@@ -121,17 +124,39 @@
     // The steel keys may trade places, and the bunch may turn over.
     const swap=rand(2)===1,over=rand(2)===1,turn=k=>over?{lo:k.hi.map(h=>levels-1-h),hi:k.lo.map(l=>levels-1-l)}:k;
     const other={stops,levels,keys:(swap?[1,0,2]:[0,1,2]).map(i=>turn(now.keys[i]))},found=solve(other,{lean:true,path:false}).slides;
-    if (found>=aim && Number.isFinite(found)) { now=other; slides=found; }
+    if (found>=aim && Number.isFinite(found) && open(other)) { now=other; slides=found; }
     for (let n=0;n<tries;n++) {
       const next={stops,levels,keys:now.keys.map(k=>({lo:k.lo.slice(),hi:k.hi.slice()}))},k=next.keys[rand(3)],x=rand(stops),p=rand(levels),q=rand(levels);
       k.lo[x]=Math.min(p,q); k.hi[x]=Math.max(p,q);
       if (!smooth(k)) continue;
-      const r=solve(next,{lean:true,path:false}); if (!r || !Number.isFinite(r.slides) || r.slides<aim) continue;
+      const r=solve(next,{lean:true,path:false}); if (!r || !Number.isFinite(r.slides) || r.slides<aim || !open(next)) continue;
       now=next; slides=r.slides;
     }
     return {layout:now,slides};
   }
   const levels=[{stops:7,levels:4,minimum:9},{stops:8,levels:5,minimum:15},{stops:9,levels:5,minimum:22},{stops:9,levels:6,minimum:40}];
+
+  // ---- key sets for the four levels ----------------------------------------
+  // One letter per stop: six times the lowest plus the highest ring, in base 36.
+  // All were recut like above. Then a search with the real outlines and a leaning
+  // ring kept those that need every slide on a loose print (gap 0.55) and also
+  // with 0.3 mm worn off every edge. The first of each level, which is seed 42,
+  // holds best when both come together.
+  const sturdy=[
+    "eefl931e899l91f203l3082322212018e8919l303l282812f879l991fe20283f282fff978fl91332002e88e32f879l91188303l3011971882e8102f19l31302279f8f9789l91f203f829203281820028f19l313l79198f8182202f923ll30172178f999fl912f303flf978100e2028f23l91023100003f792220073l303l9118789e81029lf883l3012f821879l92ff8303l9l8787819e2022f839l30299f9718812202ff3l39210887289f879fl91f21033882f81118f99l91f2203ll21128fe8flf8188302f9l91719l9e20121993l3030f222897879fl91f2038389129813fl91218f203l30811819ee20011983lf21022899fe79l971928f203l8fe2122989lf20303l93089333138e8102f119l31093f39f8978fl91f82019le82988182779e8f9l303l918f39l172002f19l979l9f22313181012f19l378ef9812289179781f203l30fffff919178f9lf203l30128198189f88f27203l30199fl9211897888f2039le9f9828228982833l303le9f8721818flf88303l91ef22flff8e27993103l30877983789l9718f203ffe212819772022ff13l913le99f92282ef8f93203l3088219992e2102f19l993l9883318l999e91f203f20ff28282f8219112103l3072ff892719987993l303l112039278ee2ef39l913l9f28f998ff911779l303l19fl992899l9813013f30e8899179llf818f2019lf8ff883f202f91719l3039281732f9lfe872f2039l9e2fe8fff298e812023l30718fl9l8eflf819303l338ffef2072102fl93l3e20f82f29792e98f9e203l3077829188f972889l9103l72201988eff2213l918fl281839199lf918f203lf89189178e202e30f3l913002992f829l979f2fl303l22f8f92799lf9123039l92f27388002818f19l313l1889991228118f89l303lff8129f9f98f223023l3019219fl018f8ef13l919l",
+    "amfg9a1a82f202g21ass414s818gggmlg9ggfl91402gs404fmgg811183e379fmasg202asg20018gga78fl911f202a9as812ffmmgge9fl991304gsg20m39allmga78fl911g202f8gsg2011433a78fl919g202gsgef2042fm4a799l919g202gmmsg2033lf9987am917g202gmasg2103l39a78gl918g202ggas9m9llg81733302g918as474s7ama198f2f202g3g4s48104s2gsg8a9g3l9979aa2gsgf210g20143g9978al910g202gm4s3gfmg2f8ag8gsa19mf204s40918fm9fmm9egsa72mf20429m9128aag2gaegsa19m3004m40gff2ff9ma78fl910g202g84s2gs42g9l3l3979mg8gsg914smf813292mf811823f202gs482gsafg9f3lf8799m2asg8440818ge9mge99mm991302gsg20g2001723a799l919l404smml2gsa88g93lf879mf84sg4310m9778f3lm9129l38f202gs48m918f378m911993lg202gs42m9132f29m911833fg202gsaem9189882m9198317g202gs48m9879832m9133932g202gs41m9188918m9792823f202gsgem9138gsmm9172837g202gs40m9712999m919f883g202gs42e379mfmfflasm92g404ssg30m919e371m973113ef202gs42919mamamga8gsg2amf202aalm9102011m9179223g202gs42g2039f2fa79gm918f202g4saml971229m913928fg202gsa8m91319f3m9129l3fg202gs41m9127978m912e8feg202gs48m9773122m9139201f202gs48m9193887ml913929f202gsa19m9102f219e203mm22gs403am9721997m9101978g202gsa7m9181233m91879f9f202gs48m913f382m973888fg202gs41m9181199m913f331f202gs482gsa8gmf3ll979mm3gsg2430m9183l98m9189838g202gs41m918e910m912813fg202gsg8m9193312m9129123f202gs47m9918f92m9189188g202gs47glf8778g2373l9748gs43247m9128823m9183lf9g202gs48m9917292m919f9e3g202gs48m918f293m9128712f202gs47m9128922m9139feff202gs40m9123738mfl91313g202gs402gsafegm3lf979ms2gsgef40m913f830m9132777f302gs40fmf2718f3773l97a8gs4l38gm9133731mf87183fg302gs40m973l9f8mfm91199g202gsa1m9193312m9791818g402gs40",
+    "fmf2811022979l979m2f4sa104s2888fmfg2aml979l91g22028fms812fgffgeg9m979l91822f203as272fgmgfg8fla79l91g22028fgs812egmffeg9m979l91f204sg24s217278g8ggal979l91g8103gsg48182g8fmfg9m979l39g2202glms272gmmgmmg9la79l91f82024sa2212f888g2g9l979l912f204e44s2788fg2g2aml979l91g820474gs27282ggg2agl979l91g810472as8782fg2fgg9la79l91f22048egs811222g9ag9m979l91f2202ffgs3m39fglg918fl97af92gsg202gs27832f83a9m979l332g202gsg20l9719mg98f8gsmg891m304sg210gfg2e89lg919l97af88gsg202gsef2gflm91819l97a792gsg202as818fmmmgm9msml9123g202gsg20918gmggmmmasm979f2g202gsg2021a8gf89f9m979l318f202gsg30gm3223ff8919l978am8gsg204ms2188gssa9g9m979l91f4302glms919llffgflasm98771g202gsg20818fmg8g9fasm91819g202gsg20219mflmmffasm91939g202gsg2083919mg89g8gsmlf81g304sg830l9819mmmmg8gsagf81g304sg82088f202eg8a9979l32094s4001as2979mgm988gsmf913eg302gsg202f2102ggegga79l31994s402gas219mg89fgfasm91193g202gsg20f872018gmma779l32244s402asg389l979mg8flgsmg228404s474s219g977aa9m979l322f203msg20389l979ms888gsggg2f404sg3la99819m9mae8gsm9f81g304sg2108f20122fm789m913f32as402fgs2779mfl99fasm91221g202gsg209319mggmflasm919efg202gsg20ala79l91118f202fgla4s404mml29319maggg8gsmf881g204sgf20729l979ms8gaasg2f22404ss4378f20198fm99lm9729f1as402fms28fl979lm8f8gsg20214044gsae8f20198fm79fm911021as402e4sgm979l912f82202fgf24s402gf8129l97aag88egsg8288404sae40e919lf87a8gsamf8g3efmlf2f202f20188gm79mm912281as4022gsfg9gfasg29m979l991fg2204s4gl9719mf8ag8gsm9f21g304sg2402379l997a8gsa189a8efmfee810l9119mgl9gagsm9f81g204sg2208313l987a8gsmff2egefmf8e82033l979lfg8fgsmg828g204safg28f2018ffm79am918e22as402ggsf20189m9feal91233f2gsg202gsm9979l971f989gsmg24g8404s412f20118fmaf9m913ee2as402fms8919lf97a8gsmmf91aegmf88e20fa78gsgg2fm979l971fg8104sgs230189mf89m97132992gsg202gs83019flmm9mf873e332gsg202gs",
+    "2f202ehsnh9m979l912hz505z50nfnzn9392942gsgegtn305zb75n83l979nlf2gsa7asmt2hzh3205znfegsg28en97asggg2n303m5z5019l979nhe2gsa7amln2hzhm305zfnhegsg22a91asa79n3bzzh205zthegsggf2n97as4a21n302fnz50tgegsg277n97asg24fa302fnz50tgegsg2efn97asg2a1m304gbz5019l979n982gsa7an9b8hz5a205ztgegsg2f3n97asaf24m303btz50tgegsg239n97asa24fn303abz5019l979mhm2gsa788gb2hz50005zngegsg273n97asa824m303lnzb1tgegsg271n97asa8295403mhz5019l979mtm2gsa7aanb25zhn305z223l979nf8hsa7asg2ab302hz50hmgegsg22g41asa79n245zn305ztnhegsg29g31asa79n5ehzn305ztgegsg221n97asamf4n3039bz50813l979nlfata8gsg2as402hz5039l979mnz2gsa7aanm2hzhf205s19l979msh2gsa7amfb9hzh8205z19l979hnl2gsa7aana8hzhg205ztgegsg830n97asg2f4n3039nz57873l979ng9mna7asg2ge302hz5019l979nzn2gsa7af8b4bzhe205ztgegsgg23n97as48244303lnz50379l979n97bta7asg248304tz50tgegsg838n97as4fman3039nz50nheegsg293834sa79n38hzn305zf2202fmhmgam979l9145t504s40mfnznm318sg2gsgegt5815zb75ztgegsg274n97asmf83n303fnz502f2022glghlm979l914hs504s50fn979l9122gsa78att2b202hz50gn979l9122gsa7atmn51202hz50n97asafg4tgegsg920m303lnz502f202htshhan979l9194s504s50hmg87asg24013l97at2hzh202bzbeaaeasg24039l979n2hzh205hzffnzn3313aa8asgegtn315zb7bz8f202hfhffnm979l91h5s504s5032gsgegtnn97asa12193hzn305z2f202hfhfghn979l3l2hs504t40l47asa7an9nznm9719mtge302hza38gsgegtnfnzn3974n305zb122gn979l9712gsa79ant2g302hz50f2gsgegtsn97asa2443m5zn305z9474sa7an9nzn98981ntgg202hz2f2022htahnl979l914ta504s50n97as4f9ftgegsgeg3m3039nz50941asa7an9nznngn91mtg8202hzma1asa79n9nzhnl919ntgf202hzhlga7asg24033l979h2hzh202bt3egsgegtzn97asaf4933nzn305z4ffasa7atbzhhegsg2n3005zn309n979l9102gsa7atnm23202hz5032gsgegtnn97as4ff4l9nzn305z3a1asa79n9nznng8e2ntg8302hz9gta7asg24039m973n2hzh202hzgn979l9722gsa7anageb302hz508ata7asa1g202ggg8h219nnzn302f202hthn9bn979l912gs504s4h"
+  ];
+  function ready(stops,heights,aim,seed) {
+    const text=sturdy[levels.findIndex(q=>q.stops===stops && q.levels===heights)]; if (!text) return null;
+    const n=3*stops,count=text.length/n;
+    for (let k=0;k<count;k++) {
+      const at=(((seed-42+k)%count)+count)%count*n,keys=range(3).map(i=>{ const v=[...text.slice(at+i*stops,at+(i+1)*stops)].map(c=>parseInt(c,36)); return {lo:v.map(x=>Math.floor(x/6)),hi:v.map(x=>x%6)}; });
+      const layout={stops,levels:heights,keys},{slides}=solve(layout,{lean:true,path:false}); if (slides>=aim) return {layout,slides};
+    }
+    return null;
+  }
 
   // ---- rig ---------------------------------------------------------------
   function rigOf(layout,c) {
@@ -204,7 +229,7 @@
     printFields:[["clearance","Gap per side (mm)",.15,.6,.05]],
     defaults:level=>({...levels[level],clearance:.35}),
     build(p,level,seed) {
-      const {layout,slides:tipped}=recut(p.stops,p.levels,p.minimum,seed)||carve(p.stops,p.levels,p.minimum,seed);
+      const {layout,slides:tipped}=ready(p.stops,p.levels,p.minimum,seed)||recut(p.stops,p.levels,p.minimum,seed)||carve(p.stops,p.levels,p.minimum,seed);
       if (tipped<p.minimum) throw Error("The longest way out found with these keys takes "+tipped+" slides. Ask for fewer slides, more teeth or more ring heights.");
       const best=solve(layout),M=KeyBunchMesh;
       const parts=M.parts(layout,p.clearance),rig=rigOf(layout,p.clearance),{ids,end}=solutionIds(layout,rig,best.route),about=survey(layout);
@@ -234,5 +259,5 @@
       kit:()=>"A new seed needs three new keys. The ring stays."
     }
   };
-  globalThis.KeyBunch={solve,survey,heights,pass,steps,carve,recut,read,bases,levels,rigOf,needs,gold:GOLD};
+  globalThis.KeyBunch={solve,survey,heights,pass,steps,carve,recut,ready,read,bases,levels,sturdy,rigOf,needs,gold:GOLD};
 })();

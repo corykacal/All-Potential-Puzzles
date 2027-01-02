@@ -13,7 +13,7 @@
   // core: half height of the bare blade. step: one tooth step. thick: one key.
   const D={pitch:9,step:4,core:5,cut:1.4,bevel:.7,end:{length:7,extra:1.5},thick:6,air:.1,throat:7,
     rib:{half:1.6,straight:.8,top:2,edge:.3},gap:.3,
-    wall:8.5,peg:{neck:1.1,half:2.4,top:4,length:5,fit:.1,in:.5}};
+    wall:8.5,foot:.4,peg:{neck:1.1,half:2.4,top:4,length:5,fit:.15,roof:.2,in:.4,rib:.25,lead:.5}};
   // The dovetails and the sides of the ring fit closer than the teeth do. That is
   // what keeps the three keys level, see README.md.
   const joint=c=>Math.max(.1,c-.05),side=c=>Math.max(.1,c-.15);
@@ -75,7 +75,7 @@
     const d=distance(o),fall=(x,y)=>{ const e=d(x,y); return e>k-.02?0:k-e; },low=fall,top=(x,y)=>T-fall(x,y);
     const slabs=[],creases=offset(o,-k,8).map(l=>[...l,l[0]]),line=y=>creases.push([[-far,y],[far,y]],[[-far,-y],[far,-y]]);
     if (i>0) {
-      const g0=r.half+joint(c),lip=r.straight-D.air,roof=r.top+D.gap,g1=g0+roof-lip,m=.3; line(g0+m);
+      const g0=r.half+joint(c),lip=r.straight-D.air,roof=r.top+D.gap,g1=g0+roof-lip,m=D.foot; line(g0+m);
       slabs.push({region:difference(o,band(g1)),z0:low,z1:top},{region:intersection(o,band(g1)),z0:roof,z1:top},
         {region:intersection(o,strip(g0,g1)),z0:(x,y)=>Math.max(0,m-(Math.abs(y)-g0)),z1:(x,y)=>lip+Math.abs(y)-g0});
     } else slabs.push({region:o,z0:low,z1:top});
@@ -88,21 +88,29 @@
   }
   // ---- ring --------------------------------------------------------------
   // In print: u = -z of the bunch, v = y, height = x. The halves meet at u = 0.
+  // Two flared pegs hold them. Each has loose walls and three thin ribs, which
+  // are wider than the slot and crush a little as the halves go together.
   function half(layout,c,clip) {
-    const {y,z}=open(layout.levels,c),R=y/2+D.wall,t=D.throat,P=D.peg,mid=y/2+D.wall/2-P.in,far=60;
+    const {y,z}=open(layout.levels,c),R=y/2+D.wall,t=D.throat,P=D.peg,mid=y/2+D.wall/2-P.in,far=60,both=[-1,1];
     const outer=disc(0,0,R,120),hole=rect(-z/2,-y/2,z/2,y/2),rim=[...outer,...hole],frame=difference(outer,hole),k=.8;
-    const d=distance(rim),fall=(u,v)=>{ const e=d(u,v); return e>k-.02?0:k-e; },low=fall,top=(u,v)=>t-fall(u,v);
+    const d=distance(rim),fall=(u,v)=>{ const e=d(u,v); return e>k-.02?0:k-e; },top=(u,v)=>t-fall(u,v);
+    // A swollen first layer must not hold the two faces apart.
+    const low=(u,v)=>Math.max(fall(u,v),D.foot-Math.abs(u));
     const mine=intersection(frame,clip?rect(0,-far,far,far):rect(-far,-far,0,far)),slabs=[],creases=offset(frame,-k,8).map(l=>[...l,l[0]]);
-    const arm=(w,len)=>union(...[-1,1].map(s=>[[[clip?-1:-1,s*mid-w],[len-1,s*mid-w],[len,s*mid-w+1],[len,s*mid+w-1],[len-1,s*mid+w],[-1,s*mid+w]]]));
-    const from=v=>Math.abs(Math.abs(v)-mid),line=w=>{ for (const s of [-1,1]) for (const q of [-1,1]) creases.push([[-far,s*mid+q*w],[far,s*mid+q*w]]); };
+    const from=v=>Math.abs(Math.abs(v)-mid),along=w=>{ for (const s of both) for (const q of both) creases.push([[-far,s*mid+q*w],[far,s*mid+q*w]]); },across=u=>creases.push([[u,-far],[u,far]]);
+    across(clip?D.foot:-D.foot);
     if (!clip) {
-      line(P.neck);
-      slabs.push({region:mine,z0:low,z1:top});
-      slabs.push({region:difference(arm(P.half,P.length),rect(-far,-far,0,far)),z0:(u,v)=>Math.max(0,from(v)-P.neck),z1:P.top});
+      const L=P.length,w=P.half,r=P.rib,arm=both.map(s=>[[0,s*mid-w],[L-1,s*mid-w],[L,s*mid-w+1],[L,s*mid+w-1],[L-1,s*mid+w],[0,s*mid+w]]);
+      along(P.neck); along(P.neck+D.foot); across(L-P.lead);
+      slabs.push({region:mine,z0:low,z1:top},{region:union(...arm.map(a=>[a])),z0:(u,v)=>Math.max(0,from(v)-P.neck),z1:u=>P.top-Math.max(0,u-L+P.lead)});
+      // Two ribs on the side of the keys and one on the far side.
+      for (const [q,h] of [[-1,1.95],[-1,3.35],[1,2.65]]) slabs.push({
+        region:union(...both.map(s=>[[[0,s*(mid+q*w)],[L-1,s*(mid+q*w)],[L-1-P.lead,s*(mid+q*(w+r))],[0,s*(mid+q*(w+r))]]])),
+        z0:(u,v)=>h-.4+from(v)-w,z1:(u,v)=>h+.4-from(v)+w});
     } else {
-      const g=P.fit,w=P.half+g,n=P.neck+g,slot=intersection(mine,union(...[-1,1].map(s=>rect(-1,s*mid-w,P.length+.4,s*mid+w))));
-      const lips=difference(slot,union(...[-1,1].map(s=>rect(-1,s*mid-n-.3,far,s*mid+n+.3))));
-      slabs.push({region:difference(mine,slot),z0:low,z1:top},{region:slot,z0:P.top+g,z1:top},
+      const g=P.fit,w=P.half+g,n=P.neck+g*Math.SQRT2,slot=intersection(mine,union(...both.map(s=>rect(-1,s*mid-w,P.length+.4,s*mid+w))));
+      const lips=difference(intersection(slot,rect(P.lead,-far,far,far)),union(...both.map(s=>rect(-1,s*mid-n-.4,far,s*mid+n+.4))));
+      slabs.push({region:difference(mine,slot),z0:low,z1:top},{region:slot,z0:P.top+P.roof,z1:top},
         {region:lips,z0:0,z1:(u,v)=>from(v)-n});
     }
     return stack(slabs,{creases});

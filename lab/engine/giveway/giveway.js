@@ -84,38 +84,38 @@
   }
   // TABLE
   // Boards found by a long search, easiest level first: size, channels, bars, homes.
-  // In each digit 1 means a link to the right and 2 a link downward.
+  // In each digit 1 means a link to the right and 2 a link downward. Channels and
+  // bars that change nothing are left out. Boards where a slab that stops half way,
+  // or twists, would save a push are rejected.
   const tables=[
-    ["3 130212110 0100010000300000 0020",
-     "3 212322010 0000220000300000 0200",
-     "3 212322010 0000220000000000 0200",
-     "3 302232100 0000002200000000 2022",
-     "3 212312010 0000220000000000 0002",
-     "3 322212100 0200002200000000 2022",
-     "3 222132100 0000002200000000 2220",
-     "3 212332000 0000220000000000 0200"],
-    ["4 1230331003101110 0000002000112000100001000 3303",
-     "4 1310312223120100 0120001200003000000000000 0030",
-     "4 1310231233200010 0100001200130000000000000 0030",
-     "4 2302233230221000 0020001222001000000000000 3330",
-     "4 1310230231320100 0100001200130000000000000 0030",
-     "4 2302213031220110 0000000020222000030000000 0300",
-     "4 2302232232320000 0000000200011320000000000 3330",
-     "4 2222222213321000 0000000002013300100000000 3330"],
-    ["5 1223011302231302213210100 002000001100001230000320000102000000 4000",
-     "5 1310211222323322322200000 000000000000001332001100000000000000 4044",
-     "5 3221201310323020131011110 000000002200001200003000001000001100 0444",
-     "5 2301222232333222022201000 000000200000122300011100000000000000 0004",
-     "5 1113022302113101233011010 000300000300001200001200013000000000 4000",
-     "5 2222212222233123032210000 000000000000013322011000000000000000 4440",
-     "5 2223030222323320300011110 000000000000020220013110012000001000 4404"],
-    ["5 1130212230113123130001110 000000000200012320001210003200000000 4000",
-     "5 1331010222131121123011010 012000001000003330032010000000000000 0040",
-     "5 2221221312333002030201110 000000000200223200001200001230000000 0004",
-     "5 1310223332122203223200000 000000012200031120030020110000000000 4044",
-     "5 2131023330322322220200010 000200003200231120010110000000000000 0004",
-     "5 2223022232233223022001010 000000000020013310231010000000000000 0400",
-     "5 2310223332102001231211100 000000002000131200002220012210000000 4004"]
+    ["3 130012000 0100010000300000 0020",
+     "3 200320010 0000220000300000 0200",
+     "3 200320000 0000220000000000 0200",
+     "3 002032000 0000002200000000 2022",
+     "3 200310000 0000220000000000 0002",
+     "3 122012000 0200002200000000 2022",
+     "3 002032000 0000002200000000 2220"],
+    ["4 0000330003001110 0000002000112000100001000 3303",
+     "4 1310012003000000 0120001200003000000000000 0030",
+     "4 1310230011000000 0100001200130000000000000 0030",
+     "4 0302033200020000 0020001222001000000000000 3330",
+     "4 2000200031200110 0000000000222000030000000 0300",
+     "4 0002032210120000 0000000200011320000000000 3330",
+     "4 0022022203120000 0000000002013300100000000 3330"],
+    ["5 1203001302001300013000100 002000001100001230000320000100000000 4000",
+     "5 0000200222003320100200000 000000000000001322001100000000000000 4044",
+     "5 0000001300023000120011110 000000002200001200003000001000001100 0444",
+     "5 2000020020333202020000000 000000200000122300011100000000000000 0004",
+     "5 1113000300013000230001000 000100000300001200001200013000000000 4000",
+     "5 0000202222033120010200000 000000000000013322011000000000000000 4440",
+     "5 0000020200123320300011110 000000000000020220013110012000001000 4404"],
+    ["5 1120212230013120130001100 000000000200012320001210003200000000 4000",
+     "5 1131000222131121120000000 012000001000003330032010000000000000 0040",
+     "5 2000020310313002030200110 000000000200223200001200001230000000 0004",
+     "5 0200203330122203201200000 000000012200031120030020110000000000 4044",
+     "5 2030023320322322000000000 000200003200231120010110000000000000 0004",
+     "5 2020022232233023000000000 000000000020013310231010000000000000 0400",
+     "5 0200223310102000031211100 000000002000131200002220012210000000 4004"]
   ];
   // END TABLE
   function pick(level,seed) {
@@ -173,8 +173,9 @@
 
   engines.giveway={
     title:"Give Way",subtitle:"Swap the two knobs",
-    fields:[],printFields:[["pitch","Step (mm)",16,20,1],["clearance","Gap per side (mm)",.15,.6,.05]],
-    defaults:(level,size)=>({pitch:[16,18,20][size],clearance:.35}),
+    fields:[],printFields:[["pitch","Step (mm)",12.5,20,.5],["clearance","Gap per side (mm)",.15,.6,.05]],
+    // More stations get smaller steps, so that every frame is at most 105 mm wide.
+    defaults:(level,size)=>({pitch:[[16,18,20],[14,15.5,16.5],[12.5,13,13.5],[12.5,13,13.5]][level][size],clearance:.35}),
     build(p,level,seed) {
       const layout=pick(level,seed),s=measure(layout),z=GiveWayMesh.sizes(layout.N,p.pitch,p.clearance),[r,q,u,v]=s.m.open(s.start),N=layout.N;
       const parts=GiveWayMesh.parts(z,layout,{r:[r%N,Math.floor(r/N)],s:[q%N,Math.floor(q/N)],u,v}), moving=rig(layout,s,z);
@@ -184,15 +185,15 @@
         metric:[s.steps,"pushes"],secondary:[layout.walls.length,"bars"],difficulty:{metric:"pushes",value:s.steps,unit:"pushes"},
         difficultyNote:"The fewest pushes that swap the two knobs.",
         rules:"Push a knob one step along a channel, or push an arm of the slab to move the whole slab one step. Knobs ride along with the slab unless you hold them. The bars on the floor stop the feet of the knobs.",
-        print:"Print every part flat side down, without supports.",solution:moving.solution.join(", "),reusable:true};
+        print:"Print every part flat side down, without supports. It takes two plates of 220 mm: bars, frame and rim on one, all the rest on the other.",solution:moving.solution.join(", "),reusable:true};
       result.walkthrough=PuzzleRig.walkthrough(parts,moving,{start:result.startText,end:"Both knobs are home."});
       return result;
     },
     page:{
-      note:"Two knobs, a slab of channels you push by its arms, and bars on the floor that you can see through the windows. Nothing comes out and every push can be undone.",
+      note:"Two knobs, a slab of channels you push by its arms, and bars on the floor that stop the knobs. Nothing comes out and every push can be undone. It prints on two plates.",
       steps:()=>["Each knob stands on the home of the other. Swap them.","Push a knob along its channel, or push an arm to slide the whole slab.","Bars on the floor stop the knobs. A knob against a bar also stops the slab.","A knob sinks only into the home of its own shape. Get both down."],
       info:r=>r.metric[0]+" pushes · "+r.layout.walls.length+" bars · "+r.layout.N+" x "+r.layout.N,
-      kit:()=>"A new seed needs new bars, frame, slab and homes. Keep the rim, knobs and feet if the size stays the same."
+      kit:()=>"A new seed needs new bars, frame, slab and homes. Keep the rim, knobs and feet if the frame and the step stay the same."
     }
   };
   globalThis.GiveWay={model,distances,solve,measure,read,write,turned,pick,tables,idOf};

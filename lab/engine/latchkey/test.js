@@ -1,9 +1,9 @@
 // Latchkey tests. Run: node lab/engine/latchkey/test.js
-//  1 a second solver, written from the README rules, agrees on many puzzles
+//  1 a second solver, written from the README rules, agrees on many puzzles and on every puzzle the page can deal
 //  2 the listed solution replays and wins
 //  3 every turn on one whole plate, and every lift on its route, is swept exactly with the real meshes
 //  4 half-way positions: the real outlines, moved 1 mm and 5 degrees at a time, find no short cut
-//  (lean.js, run by hand, lets a loose key lean over one whole plate)
+//  (passed.js, run by hand, lets a loose key lean over every plate in the list)
 //  5 cases that must fail: one smooth face, a filled keyhole, arms as narrow as the slot
 "use strict";
 const assert=require("node:assert"),path=require("node:path"),{load,rigOf}=require("../load.js"),{straight,turn}=require("../sweep.js");
@@ -37,6 +37,16 @@ for (let level=0;level<4;level++) for (const seed of level===3?[5]:[1,2,3,4]) {
   assert.equal(r.moves,L.solve(b).moves); assert.equal(r.places,around(b)); tried++;
 }
 say("a second solver agrees on "+tried+" puzzles");
+
+// Every puzzle the page can deal: the list, its mirror images and the other starts.
+for (let level=0;level<4;level++) {
+  const [,,least,most]=L.levels[level],all=new Map(); for (let seed=0;;seed++) { const b=L.deal(level,seed),k=L.write(b); if (all.has(k)) break; all.set(k,b); }
+  for (const [k,b] of all) { const r=second(b),n=L.solve(b).moves,{p,z}=L.open(b.start);
+    assert.equal(r.moves,n); assert.equal(r.places,around(b)); assert(n>=least&&n<=most,k+" takes "+n); assert.equal(L.write(L.read(k)),k); assert(!L.wobbles(b),k+" wobbles"); assert.equal(L.solve(L.mirror(b)).moves,n);
+    assert(z===1&&b.slot[p]&&p%b.N%2===1&&Math.floor(p/b.N)%2===1,"a start is a stop, pushed in");
+    for (const q of MESH.marks(b)) assert(!b.slot[q]&&q!==b.k&&!MESH.dockSquares(b).includes(q),"a mark needs solid plastic under it"); }
+  const values=[...all.values()].map(b=>L.solve(b).moves); say("level "+level+" deals "+all.size+" puzzles from "+new Set([...all.keys()].map(k=>k.split("-").slice(0,3).join())).size+" plates, mirror images counted, "+Math.min(...values)+" to "+Math.max(...values)+" moves");
+}
 
 // The dock stands on five squares beside and behind the keyhole. None of them may be slot, on any puzzle.
 for (let level=0;level<4;level++) for (let seed=20;seed<(level===3?22:30);seed++) { const [M,aim]=L.levels[level],b=L.search(M,aim,seed,600),q=MESH.dockSquares(b);
@@ -93,7 +103,7 @@ function halfway(b,c,thin=0) {
   const D=new Map([[b.start,0]]); let rule=null; for (const u of D.keys()) { if (L.exits(b).includes(u)) { rule=D.get(u); break; } L.each(b,u,(t,k,n)=>{ if (n===1&&!D.has(t)) D.set(t,D.get(u)+1); }); }
   return {rule,plastic,poses:cost.size};
 }
-const boards=[b,L.search(3,8,11,3000),L.search(3,22,12,3000),L.search(4,26,13,8000)],half=boards.map(q=>halfway(q,gap));
+const boards=[b,L.deal(0,1),L.deal(2,1),L.deal(3,1)],half=boards.map(q=>halfway(q,gap));
 for (const h of half) assert(h.plastic>=h.rule,"the outline needs "+h.plastic+" steps, the rule "+h.rule);
 say("half-way positions: single steps by the rule "+half.map(h=>h.rule)+", by the real outline "+half.map(h=>h.plastic)+", over "+half.reduce((n,h)=>n+h.poses,0)+" poses");
 const thin=boards.map(q=>halfway(q,gap,2.2)); assert(thin.some(h=>h.plastic<h.rule),"arms 2.2 mm too thin must open short cuts"); say("the same test catches arms 2.2 mm too thin: "+thin.map(h=>h.plastic)+" steps");

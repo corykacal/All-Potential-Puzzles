@@ -50,6 +50,9 @@
     return {moves:D[from],path,reach:Q.length};
   }
 
+  // Stops per side, moves to aim for, fewest and most moves.
+  const levels=[[3,8,7,9],[3,15,14,16],[3,22,18,24],[4,32,28,36]];
+
   // ---- generator ----
   // One stop, called solid, has no slot. The keyhole points at it. Without it the keyhole would end 2 mm
   // from the next slot, a strip that could snap and that the key could hook round and swing out.
@@ -73,15 +76,30 @@
     for (const p of LatchkeyMesh.dockSquares(b)) b.F[1][p]=1;       // The dock stands in front like any wall.
     return b;
   }
+  // Single steps (one square, one quarter, one push or pull) from the keyhole to every position.
+  function steps(b) {
+    const {D}=distances(b),S=new Map(exits(b).filter(u=>D[u]>=0).map(u=>[u,0]));
+    for (const u of S.keys()) each(b,u,(t,k,n)=>{ if (n===1 && !S.has(t)) S.set(t,S.get(u)+1); });
+    return S;
+  }
+  // The keyhole is wide, so a key there can slide and turn at once. With a wall on both corners it slips between
+  // them, where the rule allows neither turn. A plate where that saves a step is refused.
+  function wobbles(b) {
+    const S=steps(b);
+    for (const z of [0,1]) for (const s of [1,3]) for (const [from,to,way] of [[b.k,b.e,b.ed+2&3],[b.e,b.k,b.ed]]) {
+      const u=S.get(pack(from,way,z)),v=S.get(pack(to,way+s&3,z)); if (u!==undefined && v!==undefined && Math.abs(u-v)>2) return true; }
+    return false;
+  }
   const copy=b=>({...b,slot:b.slot.slice(),F:[b.F[0].slice(),b.F[1].slice()]});
   function fresh(rand,M) {
     const N=2*M+1,solid=rand(M*M);
     return tidy(keyhole(rand,{N,M,slot:tree(rand,M,solid),F:[0,1].map(()=>Uint8Array.from({length:N*N},()=>rand(2)))},solid));
   }
   // The start is a full stop (both counts odd) as near the keyhole as the wanted length allows.
+  // It is always pushed in, which is how a plate lies on the table, and its marks never fall on the dock.
   function begin(b,D,Q,aim) {
-    const N=b.N; let best=-1,score=-Infinity;
-    for (const u of Q) { const p=u>>3,x=p%N,y=(p-x)/N; if (!(x&1)||!(y&1)) continue;
+    const N=b.N,dock=LatchkeyMesh.dockSquares(b); let best=-1,score=-Infinity;
+    for (const u of Q) { const p=u>>3,x=p%N,y=(p-x)/N; if (!(u&1)||!(x&1)||!(y&1)||LatchkeyMesh.marks(b,u).some(q=>dock.includes(q))) continue;
       const far=Math.abs(x-b.e%N)+Math.abs(y-Math.floor(b.e/N)),s=-10*Math.abs(D[u]-aim)-far; if (s>score) { score=s; best=u; } }
     return best;
   }
@@ -102,12 +120,54 @@
         else if (rand(2)) keyhole(rand,q,q.solid);
         else { const solid=rand(M*M); q.slot=tree(rand,M,solid); keyhole(rand,q,solid); } }
       tidy(q);
-      const {D,Q}=distances(q); let far=0; for (const u of Q) { const p=u>>3; if (p%N&1 && Math.floor(p/N)&1 && D[u]>far) far=D[u]; }
+      const {D,Q}=distances(q); let far=0; for (const u of Q) { const p=u>>3; if (u&1 && p%N&1 && Math.floor(p/N)&1 && D[u]>far) far=D[u]; }
       const walls=F=>{ let n=0; for (let p=0;p<N*N;p++) n+=F[p]; return Math.min(n,.3*N*N); };
       const score=Math.min(far,aim)+.006*Q.length+.06*Math.min(walls(q.F[0]),walls(q.F[1])); still++;
       if (score>=now) { if (score>now) still=0; now=score; best=q; if (now>topScore) { topScore=now; top=copy(q); } }
     }
     prune(top); const {D,Q}=distances(top); top.start=begin(top,D,Q,aim); return top;
+  }
+
+  // A plate as text. One digit for each square, row by row: 4 slot, 1 wall in front, 2 wall behind, 3 both, 0 none.
+  // Then the square, the way and the start of the keyhole and the key.
+  const write=b=>[[...b.slot].map((s,p)=>s?4:b.F[1][p]+2*b.F[0][p]).join(""),b.e,b.ed,b.start].join("-");
+  function read(text) {
+    const [squares,e,ed,start]=text.split("-"),N=Math.sqrt(squares.length),has=f=>Uint8Array.from(squares,c=>f(+c)?1:0);
+    return {N,M:(N-1)/2,slot:has(c=>c===4),F:[has(c=>c&2),has(c=>c&1)],e:+e,ed:+ed,k:+e+[N,1,-N,-1][+ed],start:+start};
+  }
+
+  // ---- plates that passed the leaning test ----
+  // passed.js made these. On each one a loose key (gap 0.6 mm) that may lean, lift and turn freely wandered everywhere
+  // it could, and never stood at a stop the rule forbids nor came closer to the keyhole than the rule says. That takes
+  // a minute for each plate, too long for a page, so the page only deals plates from this list.
+  const passed=[
+    ["3110323030404221140420444440040004304044403330003-10-3-307"],
+    ["3013103040104024311421444042300404224444423112023-12-3-67"],
+    ["3013203040104004133411404442243412004444403032003-8-1-103",
+     "3302003044431114341010404040242214314444403030013-26-2-199",
+     "3021223240444004143013444113343010104444403020303-40-2-97"],
+    ["301110103040304443142110342044404440303414121044424442142023243244444440311200323-14-3-87"]
+  ];
+  // The same plate seen in a mirror. The key is its own mirror image, so what holds for one holds for the other.
+  function mirror(b) {
+    const N=b.N,at=p=>p-p%N+N-1-p%N,flip=F=>F.map((_,p)=>F[at(p)]),way=d=>4-d&3,u=b.start;
+    return {...b,slot:flip(b.slot),F:b.F.map(flip),e:at(b.e),ed:way(b.ed),k:at(b.k),start:pack(at(u>>3),way(u>>1&3),u&1)};
+  }
+  // All puzzles of a level. The leaning test counts from the keyhole, so it covers every start on a plate. An easier
+  // level also takes nearer starts on the harder plates with 3 stops a side.
+  const dealt=[];
+  function deal(level,seed) {
+    const list=dealt[level]??=(()=>{
+      const [,,least,most]=levels[level],all=(level===3?passed[3]:passed.slice(level,3).flat()).map(read).map(b=>{
+        const {D,Q}=distances(b),N=b.N,dock=LatchkeyMesh.dockSquares(b),seen=new Set(),aim=levels[level][1];
+        // One start for each stop, nearest to the wanted length first.
+        return [...Q].filter(u=>{ const p=u>>3; return u&1 && p%N&1 && Math.floor(p/N)&1 && D[u]>=least && D[u]<=most && !LatchkeyMesh.marks(b,u).some(q=>dock.includes(q)); })
+          .sort((u,v)=>Math.abs(D[u]-aim)-Math.abs(D[v]-aim)||u-v).filter(u=>!seen.has(u>>3) && seen.add(u>>3)).slice(0,3).map(u=>({...b,start:u}));
+      }),out=[];
+      for (let n=0;n<3;n++) for (const turn of [b=>b,mirror]) for (const starts of all) if (starts[n]) out.push(turn(starts[n]));
+      return out;
+    })();
+    return copy(list[seed%list.length]);
   }
 
   // ---- the moving model ----
@@ -136,7 +196,7 @@
       if (gone(u)) return [];
       const list=[],s=open(u);
       each(b,u,(to,kind,n)=>{
-        if (kind===0) list.push({id:s.z?"pull":"push",to,say:s.z?"Pull the key out one click.":"Push the key in.",path:shift(u,0,0,s.z?h:-h)});
+        if (kind===0) list.push({id:s.z?"pull":"push",to,say:s.z?"Pull the key up until it stops.":"Push the key all the way in.",path:shift(u,0,0,s.z?h:-h)});
         else if (kind<4) list.push({id:kind===1?"cw":"ccw",to,say:"Turn the key to point "+ways[to>>1&3]+".",path:turnPath(u,kind),dense:true});
         else list.push({id:ways[kind-4]+n,to,say:"Slide "+ways[kind-4]+(n>1?", "+n+" squares.":"."),path:shift(u,n*U*DX[kind-4],n*U*DY[kind-4],0)});
       });
@@ -167,32 +227,36 @@
     return {start:b.start,solution:ids,won:gone,pose,moves,blocked,built,show:{start:pose(b.start),keyhole:pose(exits(b)[0]),win:pose("out"),out:table()},press:{"Peg*|*plate":.2,"Peg*|Front plate":.2,"Peg*|Back plate":.2,"Dock|*plate":.2,"Dock|Front plate":.2,"Dock|Back plate":.2},directions:["+z","-z"]};
   }
 
-  const levels=[[3,8],[3,15],[3,22],[4,32]];
   engines.latchkey={
     title:"Latchkey",subtitle:"Get the key out",
-    fields:[["stops","Stops per side",3,5],["minimum","Moves to aim for",4,44]],
+    // Level and seed choose a plate that passed the leaning test, so there is nothing else to set.
+    fields:[],
     printFields:[["clearance","Gap per side (mm)",.15,.6,.05]],
-    defaults:(level,size)=>({stops:Math.min(5,levels[level][0]+(size===2?1:0)),minimum:levels[level][1],clearance:.35}),
-    build(p,level,seed) {
-      const b=search(p.stops,p.minimum,seed,[0,0,0,12000,60000,60000][p.stops]),sol=solve(b),parts=LatchkeyMesh.parts(b,p),rig=rigFor(b,parts,p.clearance);
+    defaults:()=>({clearance:.35}),
+    // found holds parts that a page has already made in the background.
+    build(p,level,seed,found) {
+      const b=deal(level,seed),sol=solve(b),parts=found?.parts||LatchkeyMesh.parts(b,p),rig=rigFor(b,parts,p.clearance);
       const count=k=>sol.path.filter(k).length,turns=count(s=>s.kind===1||s.kind===3),switches=count(s=>s.kind===0),slides=count(s=>s.kind>3);
+      let at=rig.start; const says=rig.solution.map(id=>{ const m=rig.moves(at).find(m=>m.id===id); at=m.to; return m.say; });
       const layout={N:b.N,slot:[...b.slot].join(""),front:[...b.F[1]].join(""),back:[...b.F[0]].join(""),hole:[b.e,b.ed],start:b.start};
       const startText="The key is stuck in the slot.",winText="The key is out in your hand.";
       return {layout,board:b,parts,rig,walkthrough:PuzzleRig.walkthrough(parts,rig,{start:startText,end:winText}),path:rig.solution,startText,winText,
-        setupText:"Drop the key in at the dock. Then wander until you no longer know the way back, or follow the list backwards for the exact start.",
+        setupText:"Drop the key in at the dock. Work it round until it is pushed in with its front arm between the two arrowheads, pointing their way.",
         metric:[sol.moves,"moves"],secondary:[switches,"times in or out"],difficulty:{metric:"moves",value:sol.moves,unit:"moves"},
         difficultyNote:"The fewest moves from a complete search. One move is one slide, one quarter turn, or one push or pull.",
         counts:{slides,turns,switches,reach:sol.reach},
         rules:"Slide, turn, push and pull the key. Pushed in, its front arm must fit between the front walls. Pulled out, its back arm must fit between the back walls. It comes out only through the wide keyhole in the dock.",
         print:"Two plates flat with the walls up, the key lying down, the dock face down, four pegs standing. No supports.",
-        solution:rig.solution.join(", "),reusable:false};
+        solution:says.map((w,i)=>(i+1)+". "+w).join(" "),reusable:false};
     },
     page:{
+      // Both plates have a slot through them, so there is no clear place for a name.
+      label:false,view:{yaw:.5,pitch:.85},
       note:"A key trapped in a plate with walls on both sides. Pass a wall on one side by working on the other.",
-      steps:r=>["Press the plates back to back with the four pegs, press the dock in, then drop the key in there.","Slide the key along the slot, turn it, push it in or pull it out.","Pushed in, only the front walls stop it. Pulled out, only the back walls do.","Win: park the key in the dock and it lifts out into your hand."],
+      steps:r=>["Press the plates back to back with the four pegs, press the dock in, then drop the key in there.","Slide the key along the slot, turn it, push it in or pull it out.","Pushed in, only the front walls stop it. Pulled up, only the back walls do.","You win when the key lifts out at the dock. To set it again, drop it in and work it back between the two arrowheads."],
       info:r=>r.board.M+" x "+r.board.M+" stops · "+r.metric[0]+" moves",
       kit:()=>"Print two new plates. The key, the dock and the pegs fit every puzzle of this gap."
     }
   };
-  globalThis.Latchkey={each,prune,distances,solve,exits,search,open,pack,copy,tidy,rigFor,stand,levels,DX,DY};
+  globalThis.Latchkey={wobbles,steps,write,read,mirror,deal,passed,begin,each,prune,distances,solve,exits,search,open,pack,copy,tidy,rigFor,stand,levels,DX,DY};
 })();

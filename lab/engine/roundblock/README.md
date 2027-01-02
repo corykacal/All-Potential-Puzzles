@@ -5,6 +5,9 @@ mixed up in the streets between two flower middles and two lawns. Slide every pe
 
 ![Start](start.png) ![Win](win.png)
 
+An easy start, with one petal caught half way round a corner, and the finished bed. The empty loops show where
+petals are missing. On harder levels other petals cover most of them.
+
 ## How to play
 
 1. Push a petal along its street. Its flat side stays against its own block.
@@ -40,28 +43,31 @@ it may swing round that corner if the square beyond is free. Stops half way over
 
 ## Print and assembly
 
-One board 128 mm square (at the medium size), two flower middles, two lawns, eight petals and up to four hedges. No supports, no glue, no plug.
-Hedges print upside down, the rest as they stand. The small and medium sizes fit one 220 mm plate with all parts. The large size takes two.
+One board 128 mm square (at the medium size), eight flat loops, two flower middles, two lawns, eight petals and up to four hedges.
+No supports, no glue, no plug. Print the ray middle, its petals and four loops in one colour and the ring set in another.
+Hedges print upside down, the rest as they stand. The small and medium sizes fit one 220 mm plate with all parts (217 by 211 mm at the medium size). The large size takes two.
 The bed edges of the middles and lawns have a 0.4 mm chamfer, so a bulging first layer cannot rub the petals.
 
-1. Lay the petals in the streets, flat side to a block, and slide them out under the rim.
-2. Press the two middles and the two lawns straight down on their posts. Their lips now hold every petal in.
-3. Press the hedges into the holes in the floor. A pen from below pushes them out again.
+1. Press the loops into the hollows in the floor, straight side to the middle. They end up 0.1 mm below the floor.
+2. Lay the petals in the streets, flat side to a block, and slide them out under the rim.
+3. Press the two middles and the two lawns straight down on their posts. Their lips now hold every petal in.
+4. Press the hedges into the holes in the floor. A pen from below pushes them out again.
 
 A new puzzle needs no new plastic. Move the hedges and slide the petals to the new start.
 
 ## Checked by computer
 
-- `check.js 42` at levels 1 and 3: prints without supports, goes together by straight pulls, legal moves run free and every blocked
-  move tried is stopped by 2.7 mm of plastic or more, also with every gap 0.15 mm smaller and 0.2 mm larger. At level 0 the same
-  without the gap changes, at five seeds. `check.js --many 5` passes at every level.
+- `check.js 42` at levels 1 and 3, medium size: prints without supports, goes together by straight pulls, legal moves run free and every
+  blocked move tried is stopped by 2.7 mm of plastic or more, also with every gap 0.15 mm smaller and 0.2 mm larger.
+  Level 1 in the small and large sizes passes too, without the gap changes. `check.js --many 2` passes at every level.
 - `test.js`: a second model written from this page allows exactly the same moves along nine solutions. With the straight way
   over a crossing shut, a start cannot be solved.
 - `prove.js`: the second model searches outward from the finished bed and proves every stored start shortest.
 - Tipping: one petal was shaken at random in all six directions inside the real meshes, at 28 places round a corner, a side
   crossing and the middle crossing, in the medium size with gaps of 0.35 and 0.55 mm and in the small and large sizes with 0.55 mm.
   It never came out. It rose 2 mm at most, over the middle crossing. With a lip of 1.6 mm in place of 3.3 mm the same test does tip
-  it out there. This is a search, not a proof.
+  it out there. This is a search, not a proof. The loops came later. With their hollows left empty, the medium size with the loose gap
+  held as well.
 - Corner friction, by simple statics: pushed straight on at the middle of the petal it swings round by itself while friction is under 0.6.
   Pushed close to the block the limit is 0.35. A swing begun up to 1.9 mm too early slides itself into line at friction 0.4. Begun earlier, it can wedge
   until the petal is pushed on a little.

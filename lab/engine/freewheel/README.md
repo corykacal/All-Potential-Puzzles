@@ -5,11 +5,12 @@ pins stand mixed up in them. At the front crossing each ring runs through a door
 shaped like a bell, and a red one shaped like a mushroom.
 
 ## How to play
-1. Push any peg. Its whole ring slides, like beads.
+1. Push any peg. Its whole ring slides, like beads. Finger and thumb on opposite pegs is easiest.
 2. Bells pass the bell doorway, mushrooms pass the mushroom doorway, pins pass both.
 3. A wrong peg stops at the doorway, right on the crossing, where the other ring can carry it off.
-4. You win when both rings run all the way round: every bell on the yellow side, every mushroom on
-   the red side, the two pins on the crossings.
+4. You win when both rings run all the way round: all bells in one ring, all mushrooms in the
+   other, the two pins on the crossings. Where the rings cross, a two-colour tile shows which ring
+   is which: bells run along its yellow half, mushrooms along its red half.
 
 To mix it, pull both home plates off by their doorways, shuffle the pegs any way you like, and press
 the plates back. Every mix can be solved. Mixing by pushing alone stays shallow: 80 random pushes
@@ -41,65 +42,74 @@ The rule also works with fewer. The plastic does not.
 |---:|---|---|---:|---|
 | 16 | all 411,840 | 22, 11.5 | 1.7% | No. No loop of 9 round feet fits. |
 | 18 | all 1,969,110 | 23, 11.8 | 24% | Only with corners so tight that they lock at friction 0.26. |
-| 22 | all 42,678,636 | 29, 14.1 | 0.8% | Yes, with corners of 1.25 peg spacings. |
+| 22 | all 42,678,636 | 29, 14.1 | 0.8% | Yes, with corners of 1.4 peg spacings. |
 
 Feet that push each other must touch, and then the rings have to cross at nearly a right angle and
 run straight for a while on both sides of each crossing. That sets the shortest loop.
 
 ## Print and build
-25 pieces, no supports, all printed as they stand: one tray (127 x 127 mm), two home plates and 22
-pegs. Finished it is about 30 mm tall. No glue, and no small loose pins.
-1. Put the pegs into the tray. The rim and the island in the middle have a sloped lip. Lean a peg
-   about 10 degrees, hook its foot under that lip and stand it up. At the two crossings just drop
-   it in.
-2. With the pegs at their stops, press the yellow and the red plate straight down over them. Each
-   sits on three bosses 8.6 mm wide. Six corners on every boss crush by 0.15 mm, so a hole that
-   prints 0.1 mm too big or too small still holds.
+27 pieces, no supports: one tray (129 x 129 mm), two home plates, two small tiles and 22 pegs. They
+take two plates of 220 x 220 mm: the tray with both home plates on one (206 x 134 mm), the pegs and
+tiles on the other. (At 20 mm spacing the red plate moves to the second one.) Everything prints as it stands, only the tiles lie upside down. Finished it is
+about 28 mm tall. No glue, and no small loose pins.
+1. Press the two tiles onto the island in the middle: yellow towards the red plate, red towards the
+   yellow plate. That is right, because the rings cross there.
+2. Put the pegs into the tray. The rim and the island have a sloped lip. Lean a peg about 10 degrees,
+   hook its foot under that lip and stand it up. At the two crossings just drop it in.
+3. With the pegs at their stops, press the yellow and the red plate straight down over them. Each
+   sits on three round bosses, 8.2 mm wide, with 0.16 to 0.2 mm of air and three thin ribs that crush
+   by 0.1 mm. Pull the plates off by their doorways.
 
 The notches along the plates let them pass the pegs. They also mark the stops.
 
 ## Will a ring jam?
-This is the main risk, so here is the sum. A pushed peg presses the next one against the outer wall
-in every corner. With corners of 1.25 spacings it pushes at most 24 degrees away from the track.
+This is the main risk. These are sums, not measurements, and we assumed that printed PLA on PLA has a
+friction of 0.2 to 0.4.
 
-Push for a whole ring, at the head of a peg:
+**Round the corners.** A pushed peg presses the next one against the outer wall, at most 21 degrees
+away from the track. The corners lock for good at friction 1.1, or 0.69 if the feet rub on each other
+in the worst possible way.
 
-| Friction | Feet free to turn until their forces balance | Feet rub in the worst possible way |
+**Tipping.** A peg pushed high up leans, and its foot wedges between floor and lip. This comes first.
+
+| Where you push | Locks at friction | Room above 0.4 |
+|---|---:|---:|
+| A bell, at its skirt | 0.69 | 1.7 times |
+| A mushroom, at its rim | 0.48 | 1.2 times |
+| Any peg, at the very top | 0.37 | none |
+
+**How hard to push,** at the rim of a mushroom, feet in balance (worst possible rubbing in brackets):
+
+| Friction | One finger | Finger and thumb on opposite pegs, each |
 |---:|---:|---:|
-| 0.2 | 0.1 N | 0.3 N |
-| 0.3 | 0.6 N | 3.3 N |
-| 0.35 | 1.3 N | 14 N |
-| 0.4 | 3.2 N | 78 N, stuck for a finger |
+| 0.2 | 0.1 N (0.3) | under 0.1 N |
+| 0.3 | 0.6 N (3.4) | 0.1 N (0.2) |
+| 0.4 | 4.2 N (96, stuck) | 0.5 N (1.8) |
 
-- The corners lock for good at friction 0.99, or 0.65 in the worst case.
-- These are sums, not measurements. We assumed that printed PLA on PLA has a friction of 0.2 to 0.4.
-  Near 0.4 a ring may already feel stuck. This is the first thing to try on a real print.
-- Two fingers on opposite sides halve the corners each push has to turn, which helps a lot.
-- A peg pushed near its top also tips. The flat lips of the plates catch the back edge of its foot,
-  and it locks only above friction 0.60. That is the first true lock, 1.5 times the roughest plastic
-  we assumed.
-- Smooth the rim of each foot and the outer wall of the tray if a ring feels heavy.
+So turn a ring like a dial, with finger and thumb on opposite pegs, and push low. If a ring feels
+heavy, smooth the rims of the feet and the outer wall, or rub them with candle wax.
 
 ## Checked by computer
-- **Print:** six shapes, no supports, longest ceiling 14.6 mm, everything fits one 191 x 230 mm layout.
-- **Assembly:** all 25 pieces go together one at a time. With all 22 pegs standing, both plates lift
-  straight off and go back on, in either order.
-- **Motion (start 42, level 1):** 91 ring steps run free and 309 of 309 wrong tries are stopped by at
-  least 1.4 mm of plastic. The 18-step solution wins. It also holds with gaps of 0.2 mm and 0.55 mm.
-- **How it stays quick:** a ring step moves 12 pegs, and sweeping them all every time took too long to
-  finish. Pegs of a kind are alike, so each different step (place, direction, kinds of the pegs
-  around it) is swept in full once, and only repeats are left out. The full check takes about two
-  minutes.
-- **Other starts:** two starts at each of the four levels (8 boards) also pass a shorter check of shapes, solution and
-  moves. More starts have not had it. The stored pushes of all 552 starts do bring them home (next line).
-- **`test.js`:** 10 of 10 pass. A second solver replays all 552 stored starts, finds no shorter way for 52
-  near ones, and shows on a small copy that only one arrangement lets both rings spin. The page can
-  play every push of a solution.
+- **Print:** eight shapes, no supports, longest ceiling 14.8 mm. All together they cover 203 x 233 mm, so two plates.
+- **Other sizes:** all five peg spacings (16 to 20 mm) at gaps of 0.2, 0.35 and 0.55 mm print without
+  faults: no wall under 1.2 mm, no long overhang.
+- **Assembly:** all 27 pieces go together one at a time. With all 22 pegs standing, both plates lift straight
+  off and go back on, in either order.
+- **Motion (start 42, level 1):** 91 ring steps run free and 309 of 309 wrong tries are stopped by at least
+  1.3 mm of plastic. The 18-step solution wins. It also holds with gaps of 0.2 mm and 0.55 mm.
+- **How it stays quick:** a ring step moves 12 pegs. Pegs of a kind are alike, so each different step
+  (place, direction, kinds of the pegs around it) is swept in full once, and only repeats are left
+  out.
+- **Other starts:** not checked on this shape. An earlier shape passed a shorter check at all four levels. The
+  stored pushes of all 552 starts do bring them home (next line).
+- **`test.js`:** 11 of 11 pass. A second solver replays all 552 stored starts, finds no shorter way for 52
+  near ones, and shows on a small copy that only one arrangement lets both rings spin. Every spacing
+  builds at the tightest and the loosest gap. The page can play every push of a solution.
 
 ## Not checked
 Nothing has been printed and nobody has played it. Open until someone does: real friction, how far
-the 3.6 mm of slack in a ring puts a peg off centre at a crossing, how well the plates grip after
-many pulls, and how strong the doorways (3.6 mm thick) are as handles.
+the slack in a ring (about 3.6 mm) puts a peg off centre at a crossing, how well the plates and tiles
+grip after many pulls, and how strong the doorways (about 3 mm thick) are as handles.
 
 ## Similar things
 Hungarian Rings and US4509756 have crossing loops of balls, without doorways. We found no ring puzzle
