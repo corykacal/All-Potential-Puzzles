@@ -18,6 +18,8 @@ What is proved so far:
   every step is cut at the wall.
 * `cells_good`. The same for a space that is covered by finitely many flat cells. A label that
   is good inside each cell gives one that is good everywhere.
+* `stepLoop_good` and `total_closed`. The closed plays up to deformation form a group. Its
+  elements are the products of one particular good label.
 
 What is still missing:
 
@@ -1446,5 +1448,176 @@ theorem cells_seg {C : κ → List ((ι → R) → R)} {N : List κ} (aff : ∀ 
   exact aff k hk φ hφ
 
 end Cover
+
+/-! ## The group of closed plays -/
+
+section Loops
+
+variable {R : Type} [Fld R] {ι : Type}
+
+/-- The closed plays at `b`. -/
+def Closed (A : (ι → R) → Prop) (b : ι → R) : Type := { L : List (ι → R) // Walk A b L b }
+
+instance closedSetoid (A : (ι → R) → Prop) (b : ι → R) : Setoid (Closed A b) :=
+  ⟨fun L M => Deforms A b L.1 M.1, fun _ => .refl _ _, .symm, .trans⟩
+
+/-- The closed plays at `b` up to deformation. -/
+def Loops (A : (ι → R) → Prop) (b : ι → R) : Type := Quotient (closedSetoid A b)
+
+variable {A : (ι → R) → Prop} {b : ι → R}
+
+/-- The class of a closed play. -/
+def cls (L : List (ι → R)) (h : Walk A b L b) : Loops A b := Quotient.mk (closedSetoid A b) ⟨L, h⟩
+
+theorem cls_eq {L M : List (ι → R)} {h : Walk A b L b} {k : Walk A b M b} (d : Deforms A b L M) :
+    cls L h = cls M k := Quotient.sound (s := closedSetoid A b) d
+
+theorem eq_of_cls {L M : List (ι → R)} {h : Walk A b L b} {k : Walk A b M b} (e : cls L h = cls M k) :
+    Deforms A b L M := Quotient.exact (s := closedSetoid A b) e
+
+theorem deforms_back' {P Q : ι → R} {L : List (ι → R)} (h : Walk A P L Q) : Deforms A Q (back P L ++ L) [] := by
+  have k := deforms_back _ _ (walk_back L P h)
+  rwa [back_back L P h] at k
+
+theorem deforms_append {P Q : ι → R} {L M L' M' : List (ι → R)} (h : Walk A P L Q)
+    (d : Deforms A P L L') (e : Deforms A Q M M') : Deforms A P (L ++ M) (L' ++ M') :=
+  .trans (deforms_left e L P h) (deforms_right M' d)
+
+theorem deforms_backs {P Q : ι → R} {L M : List (ι → R)} (h : Walk A P L Q) (k : Walk A P M Q) (d : Deforms A P L M) :
+    Deforms A Q (back P L) (back P M) := by
+  have hb := walk_back L P h
+  have s1 : Deforms A Q (back P L ++ (M ++ back P M)) (back P L ++ []) := deforms_left (deforms_back M P k) _ _ hb
+  have s2 : Deforms A Q (back P L ++ (L ++ back P M)) (back P L ++ (M ++ back P M)) :=
+    deforms_left (deforms_right _ d) _ _ hb
+  have s3 : Deforms A Q ((back P L ++ L) ++ back P M) ([] ++ back P M) := deforms_right _ (deforms_back' h)
+  rw [List.append_nil] at s1
+  rw [List.append_assoc] at s3
+  exact .trans (.symm s1) (.trans (.symm s2) s3)
+
+def loopMul : Loops A b → Loops A b → Loops A b :=
+  Quotient.lift₂ (s₁ := closedSetoid A b) (s₂ := closedSetoid A b)
+    (fun L M => cls (L.1 ++ M.1) (walk_append M.2 L.1 b L.2))
+    (fun L _ _ _ h k => cls_eq (deforms_append L.2 h k))
+
+def loopInv : Loops A b → Loops A b :=
+  Quotient.lift (s := closedSetoid A b) (fun L => cls (back b L.1) (walk_back L.1 b L.2))
+    (fun L M h => cls_eq (deforms_backs L.2 M.2 h))
+
+/-- The closed plays form a group. One play is followed by the other. -/
+instance : Grp (Loops A b) where
+  mul := loopMul
+  one := cls [] rfl
+  inv := loopInv
+  mul_assoc' := by
+    intro x y z
+    induction x using Quotient.inductionOn; induction y using Quotient.inductionOn; induction z using Quotient.inductionOn
+    refine cls_eq ?_
+    rw [List.append_assoc]; exact .refl _ _
+  one_mul' := by
+    intro x
+    induction x using Quotient.inductionOn
+    exact cls_eq (.refl _ _)
+  mul_one' := by
+    intro x
+    induction x using Quotient.inductionOn
+    refine cls_eq ?_
+    rw [List.append_nil]; exact .refl _ _
+  inv_mul' := by
+    intro x
+    induction x using Quotient.inductionOn with | h L => ?_
+    exact cls_eq (deforms_back' L.2)
+  mul_inv' := by
+    intro x
+    induction x using Quotient.inductionOn with | h L => ?_
+    exact cls_eq (deforms_back L.1 b L.2)
+
+theorem cls_mul {L M : List (ι → R)} (h : Walk A b L b) (k : Walk A b M b) :
+    cls L h * cls M k = cls (L ++ M) (walk_append k L b h) := rfl
+
+theorem cls_nil : cls (A := A) (b := b) [] rfl = 1 := rfl
+
+open Classical in
+/-- A fixed play from `b` to each position that can be reached. -/
+noncomputable def home (A : (ι → R) → Prop) (b P : ι → R) : List (ι → R) :=
+  if h : ∃ L, Walk A b L P then Classical.choose h else []
+
+theorem home_walk {P : ι → R} (h : ∃ L, Walk A b L P) : Walk A b (home A b P) P := by
+  unfold home
+  rw [dif_pos h]
+  exact Classical.choose_spec h
+
+open Classical in
+/-- The label of a step is the closed play that goes to its start, takes it and comes back. -/
+noncomputable def stepLoop (A : (ι → R) → Prop) (b P Q : ι → R) : Loops A b :=
+  if h : (∃ L, Walk A b L P) ∧ Seg A P Q then
+    cls (home A b P ++ Q :: back b (home A b Q))
+      (walk_append (M := Q :: back b (home A b Q))
+        ⟨h.2, walk_back _ _ (home_walk (h.1.elim fun L k => ⟨L ++ [Q], walk_append (M := [Q]) ⟨h.2, rfl⟩ L b k⟩))⟩ _ b (home_walk h.1))
+  else 1
+
+theorem reach_step {P Q : ι → R} (h : ∃ L, Walk A b L P) (s : Seg A P Q) : ∃ L, Walk A b L Q :=
+  h.elim fun L k => ⟨L ++ [Q], walk_append (M := [Q]) ⟨s, rfl⟩ L b k⟩
+
+theorem stepLoop_good : Good A (stepLoop A b) := by
+  intro P Q T t
+  have sPQ := tri_seg t (in3_fst _ _ _) (in3_snd _ _ _)
+  have sQT := tri_seg t (in3_snd _ _ _) (in3_thd _ _ _)
+  have sPT := tri_seg t (in3_fst _ _ _) (in3_thd _ _ _)
+  by_cases h : ∃ L, Walk A b L P
+  · have hQ := reach_step h sPQ
+    unfold stepLoop
+    rw [dif_pos ⟨h, sPQ⟩, dif_pos ⟨hQ, sQT⟩, dif_pos ⟨h, sPT⟩, cls_mul]
+    refine cls_eq ?_
+    have e1 : Deforms A Q (back b (home A b Q) ++ (home A b Q ++ T :: back b (home A b T))) (T :: back b (home A b T)) := by
+      rw [← List.append_assoc]
+      exact deforms_right _ (deforms_back' (home_walk hQ))
+    have e2 : Deforms A P (Q :: (back b (home A b Q) ++ (home A b Q ++ T :: back b (home A b T)))) (T :: back b (home A b T)) :=
+      .trans (.step e1) (.cut _ t)
+    rw [List.append_assoc]
+    exact deforms_left e2 _ _ (home_walk h)
+  · have hQ : ¬ ∃ L, Walk A b L Q := fun k => h (reach_step k (seg_symm sPQ))
+    unfold stepLoop
+    rw [dif_neg (fun k => h k.1), dif_neg (fun k => hQ k.1), dif_neg (fun k => h k.1)]
+    exact Grp.one_mul _
+
+theorem total_stepLoop {Q : ι → R} (r : ∃ L, Walk A b L Q) : ∀ (L : List (ι → R)) (P : ι → R) (h : Walk A P L Q) (k : ∃ L, Walk A b L P),
+    total (stepLoop A b) P L = cls (home A b P ++ (L ++ back b (home A b Q)))
+      (walk_append (walk_append (walk_back _ _ (home_walk r)) L P h) _ b (home_walk k))
+  | [], P, h, k => by
+    have e : P = Q := h
+    subst e
+    exact (cls_eq (deforms_back _ _ (home_walk k))).symm
+  | X :: L, P, h, k => by
+    have kX := reach_step k h.1
+    show stepLoop A b P X * total (stepLoop A b) X L = _
+    rw [total_stepLoop r L X h.2 kX]
+    unfold stepLoop
+    rw [dif_pos ⟨k, h.1⟩, cls_mul]
+    refine cls_eq ?_
+    rw [List.append_assoc]
+    refine deforms_left ?_ _ _ (home_walk k)
+    refine .step ?_
+    show Deforms A X (back b (home A b X) ++ (home A b X ++ (L ++ back b (home A b Q)))) (L ++ back b (home A b Q))
+    rw [← List.append_assoc]
+    exact deforms_right _ (deforms_back' (home_walk kX))
+
+/-- The product of the step labels along a closed play is conjugate to the play itself. -/
+theorem total_closed {L M : List (ι → R)} (h : Walk A b L b) (k : Walk A b M b)
+    (e : total (stepLoop A b) b L = total (stepLoop A b) b M) : Deforms A b L M := by
+  have r : ∃ L, Walk A b L b := ⟨[], rfl⟩
+  have hb := home_walk r
+  rw [total_stepLoop r L b h r, total_stepLoop r M b k r] at e
+  have d := eq_of_cls e
+  have cut : ∀ {N : List (ι → R)}, Walk A b N b →
+      Deforms A b (back b (home A b b) ++ ((home A b b ++ (N ++ back b (home A b b))) ++ home A b b)) N := by
+    intro N w
+    have a1 : Deforms A b ((back b (home A b b) ++ home A b b) ++ (N ++ (back b (home A b b) ++ home A b b))) ([] ++ (N ++ [])) :=
+      deforms_append (walk_append hb _ _ (walk_back _ _ hb)) (deforms_back' hb) (deforms_left (deforms_back' hb) _ _ w)
+    rw [List.append_nil] at a1
+    simp only [List.append_assoc] at a1 ⊢
+    exact a1
+  exact .trans (.symm (cut h)) (.trans (deforms_left (deforms_right _ d) _ _ (walk_back _ _ hb)) (cut k))
+
+end Loops
 
 end OneBodyLoops
