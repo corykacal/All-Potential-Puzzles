@@ -1,0 +1,16 @@
+cuta.lean:96:8: warning: declaration uses 'sorry'
+cumulative profiling times:
+	attribute application 0.12ms
+	compilation 72.9ms
+	dsimp 0.899ms
+	elaboration 94.5ms
+	fix level params 1.85ms
+	instantiate metavars 123ms
+	linting 31.7ms
+	parsing 18ms
+	process pre-definitions 12.7ms
+	share common exprs 25.9ms
+	simp 25.5ms
+	tactic execution 478ms
+	type checking 122ms
+	typeclass inference 56.2ms

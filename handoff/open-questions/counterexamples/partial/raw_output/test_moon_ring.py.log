@@ -1,0 +1,6 @@
+3 moons, 20000 random sets, most turns by two-sided moons: {0: (0, 0), 1: (3, 4), 2: (7, 7), 3: (5, 5)} (found, bound)
+4 moons, 6000 random sets, most turns by two-sided moons: {0: (0, 0), 1: (5, 6), 2: (11, 11), 3: (9, 9), 4: (7, 7)} (found, bound)
+5 moons, 800 random sets, most turns by two-sided moons: {0: (0, 0), 1: (7, 8), 2: (15, 15), 3: (10, 13), 4: (10, 11), 5: (7, 9)} (found, bound)
+4 moons: one family needs 11 = 4n - 5 turns
+5 moons: one family needs 15 = 4n - 5 turns
+6 moons: one family needs 19 = 4n - 5 turns

@@ -1,0 +1,14 @@
+worst escape: 229 families of tracks, maximum equals the recurrence
+track census: first row reproduced (37, 7770, 5661, 45, 3, 8, 116)
+three tracks: 57/6, 75/1, 91/512, 135/2304 and four more mark tables reproduced
+Night Line: lengths and counts match both recurrences for 1..8 rows and 1..4 washers
+claw rings: 2400 random rings obey the bound K-2, nested rings with 2..8 claws attain it
+three clocks: sharp gap and its exact set of lengths hold for 66 size lists
+cap saving: exhaustive over 127 priced graphs on two or three stations, limits up to 3
+combs: 81 gap lists and 168 equality games match, four contacts give 34 with span 6 against 29
+marked dial: best fixed plan over every placement of five marks matches the formula for 15..21 stops
+lever bank: six minima and their numbers of smallest sets reproduced
+closed formulas: 280 half-step prices, 57 state counts and 60 triangle prices match
+folding arm: seven critical bends reproduced to six decimals
+seven pads: no split into two acyclic classes, no two arrival axes, three-axis table valid
+All searches finished. No counterexample in the ranges above.

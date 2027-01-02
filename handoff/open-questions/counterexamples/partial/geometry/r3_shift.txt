@@ -1,0 +1,1 @@
+shift cases 600 mismatches 0 cubical betti histogram {'[1]': 539, '[]': 15, '[2]': 44, '[1, 1]': 2}

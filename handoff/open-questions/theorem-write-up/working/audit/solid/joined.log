@@ -1,0 +1,62 @@
+'CompactMachine.compact_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.circuit_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.every_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.small_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.one_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.machine_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.whole_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.step_slides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.small_iff_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.glide_whole_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.glide_iff_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.glide_iff_rounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.single_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.glide_iff_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.hook_together' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.hook_needs_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.play_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.glide_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.play_iff_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.play_between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GridMotion.printed_iff_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.rules_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.every_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.circuit_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.machine_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.box_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.undoable_of_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.pushes_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.build_made' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.box_opens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.steps_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Joined.every_box : ∀ (n : Nat) (R : (Fin n → Bool) → Prop), ∃ B x lo hi, B.Same R ∧ B.Single ∧ B.Made lo hi
+@Joined.circuit_box : ∀ {n g : Nat} (C : CompactMachine.Circuit n g),
+  ∃ K x G,
+    (PlatesOnRods.box G).Same C.Accepts ∧
+      (PlatesOnRods.box G).Single ∧
+        (PlatesOnRods.box G).Made (PlatesOnRods.low (17 * n + 16 * g + 9) (20 * n + 24 * g + 10))
+            (PlatesOnRods.high (17 * n + 16 * g + 9) (20 * n + 24 * g + 10)) ∧
+          PlatesOnRods.size (PlatesOnRods.box G).Part = 37 * n + 40 * g + 19
+@Joined.box_iff_undoable : ∀ {P : Type} [inst : UniversalPuzzle.Listed P],
+  P → ∀ (Z : PlatesOnRods.Puzzle P), Z.Undoable ↔ ∃ K B x lo hi read, B.Made lo hi ∧ B.Plays read Z
+@Joined.glide_route : ∀ {V T : Type} [inst : GridMotion.Continuum T] [inst_1 : PlatesOnRods.Listed V]
+  {B : PlatesOnRods.Box V} [inst_2 : PlatesOnRods.Listed B.Part] {R : (V → Bool) → Prop},
+  B.Same R →
+    B.Single →
+      ∀ {a b : B.Part → PlatesOnRods.Place} {x y : V → Bool},
+        B.Fits a →
+          B.Fits b →
+            B.Reads a x →
+              B.Reads b y →
+                (GridMotion.Glide (GridMotion.solids B.solid) (fun x => x ≠ none)
+                    (GridMotion.marks (PlatesOnRods.grid a)) (GridMotion.marks (PlatesOnRods.grid b)) ↔
+                  ∃ k, PlatesOnRods.Route R x k y)
+'Joined.every_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joined.circuit_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joined.box_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Joined.glide_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m33.691s
+user	0m33.386s
+sys	0m0.252s

@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 
 /-! ## Two bars with attached walls have no loops -/
 
@@ -68,20 +69,19 @@ theorem faithful {A : Table X} {x : X} (hx : A.ok x) :
     fun ⟨_, w⟩ oz m => ⟨_, w.append (.move w.last m (.stop oz))⟩
   let f : X → X → Quotient s → Quotient s := fun y z =>
     if h : (∃ a, Walk A x a y) ∧ A.ok z ∧ A.step y z then
-      Quotient.map (fun a => (g y).1 ++ z :: ((g z).2 ++ a)) fun a b d =>
-        Deform.left ((hg y).2 h.1).1 (.cons h.2.1 h.2.2
-          (Deform.left ((hg z).2 (next h.1 h.2.1 h.2.2)).2.1 d))
+      Quotient.lift (fun a => Quotient.mk s ((g y).1 ++ z :: ((g z).2 ++ a))) fun a b d =>
+        Quotient.sound (Deform.left ((hg y).2 h.1).1 (.cons h.2.1 h.2.2
+          (Deform.left ((hg z).2 (next h.1 h.2.1 h.2.2)).2.1 d)))
     else id
   have f1 : ∀ {y z}, (∃ a, Walk A x a y) → A.ok z → A.step y z → ∀ a,
       f y z (Quotient.mk s a) = Quotient.mk s ((g y).1 ++ z :: ((g z).2 ++ a)) := by
     intro y z h oz m a
-    have : f y z = Quotient.map (fun a => (g y).1 ++ z :: ((g z).2 ++ a)) _ :=
-      dif_pos ⟨h, oz, m⟩
-    rw [this]; rfl
+    show (if h : _ then _ else _ : Quotient s → Quotient s) _ = _
+    rw [dif_pos ⟨h, oz, m⟩]; rfl
   have f2 : ∀ {y z}, (¬ ∃ a, Walk A x a y) → ∀ k, f y z k = k := by
     intro y z h k
-    have : f y z = id := dif_neg fun z => h z.1
-    rw [this]; rfl
+    show (if h : _ then _ else _ : Quotient s → Quotient s) _ = _
+    rw [dif_neg fun z => h z.1]; rfl
   -- going to `z`, home and back to `z` is the same as going to `z`
   have pass : ∀ {y z} b, (∃ a, Walk A x a y) → A.ok z → A.step y z →
       Deform A x ((g y).1 ++ z :: ((g z).2 ++ ((g z).1 ++ b))) ((g y).1 ++ z :: b) := by
@@ -140,7 +140,7 @@ theorem extend (ij : i ≠ j) (two : ∀ k, k = i ∨ k = j) {e : Nat}
     (miss : ∀ u, S u → Slide i c u → u i = e) {f : (J → Nat) → (J → Nat) → C → C}
     (h : Action (poses fun p => S p ∧ p ≠ c) f) :
     ∃ f', Action (poses S) f' ∧ ∀ y z, y ≠ c → z ≠ c → f' y z = f y z := by
-  have moved : ∀ {k u v}, Slide k u v → u ≠ v := by
+  have moved : ∀ {k : J} {u v : J → Nat}, Slide k u v → u ≠ v := by
     rintro k u v m rfl; have := m.one; omega
   have ext : ∀ {u v : J → Nat}, u i = v i → u j = v j → u = v := by
     intro u v h1 h2; funext k

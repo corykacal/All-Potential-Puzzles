@@ -1,0 +1,119 @@
+/-! ### Rounding a loose lantern to stations -/
+
+/-- Every part. -/
+def parts (K M : Nat) : List (Part K M) :=
+  ((List.range K).filterMap fun i => if h : i < K then some (.wheel ⟨i, h⟩) else none) ++
+    (List.range M).filterMap fun j => if h : j < M then some (.bar ⟨j, h⟩) else none
+
+theorem mem_parts : ∀ p : Part K M, p ∈ parts K M
+  | .wheel i => List.mem_append.2 (.inl (List.mem_filterMap.2
+      ⟨i.val, List.mem_range.2 i.isLt, by rw [dif_pos i.isLt]⟩))
+  | .bar j => List.mem_append.2 (.inr (List.mem_filterMap.2
+      ⟨j.val, List.mem_range.2 j.isLt, by rw [dif_pos j.isLt]⟩))
+
+/-- How close a part must be to a station to be caught by a crossing there. -/
+def reach (A B : Nat) : Part K M → Nat
+  | .wheel _ => A
+  | .bar _ => B
+
+/-- Every part is caught by the station that `s` gives it. -/
+def Near (N A B : Nat) (x s : Places K M) : Prop :=
+  ∀ p, (x p - s p * N).natAbs < reach A B p
+
+section Rounding
+
+variable {L : Lantern K M} {N A B D E : Nat} {x y s t u v : Places K M} {f g : Nat}
+
+/-- Stations near a loose lantern that fits also fit. -/
+theorem fits_near (bars' : B ≤ N) (fit : (L.loose N A B D E).fits x) (h : Near N A B x s) :
+    L.stations.fits s := by
+  refine ⟨fun j => ?_, fun i j c => fit.2 i j _ _ c ⟨h (.wheel i), h (.bar j)⟩⟩
+  have r := fit.1 j
+  have c : (x (.bar j) - s (.bar j) * N).natAbs < B := h (.bar j)
+  constructor
+  · have : -1 < s (.bar j) := less_of_ticks (N := N) (by omega)
+    omega
+  · have : s (.bar j) < L.top j + 1 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+    omega
+
+/-- Some play from `s` and floor `f` leads to `t` and floor `g`. -/
+def Leads (L : Lantern K M) (s : Places K M) (f : Nat) (t : Places K M) (g : Nat) : Prop :=
+  ∃ k held, Play L.stations False s f k held t g
+
+/-- The places `u` with part `p` put at station `c`. -/
+def put (u : Places K M) (p : Part K M) (c : Int) : Places K M := fun q => if q = p then c else u q
+
+theorem Leads.put (h : Leads L s f u g) (p : Part K M) (c : Int) (close : (c - u p).natAbs ≤ 1)
+    (fit : L.stations.fits (put u p c)) : Leads L s f (put u p c) g := by
+  obtain ⟨k, held, play⟩ := h
+  have rest : ∀ q, q ≠ p → LooseLantern.put u p c q = u q := fun q qp => if_neg qp
+  have self : LooseLantern.put u p c p = c := if_pos rfl
+  have cases : c = u p ∨ c = u p + 1 ∨ c = u p - 1 := by omega
+  rcases cases with e | e | e
+  · have same : LooseLantern.put u p c = u := by
+      funext q
+      by_cases qp : q = p
+      · rw [qp, self, e]
+      · exact rest q qp
+    rw [same]
+    exact ⟨k, held, play⟩
+  · exact ⟨k + 1, some (p, true), .push play (fun no => no.elim) ⟨by rw [self, e]; rfl, rest⟩ fit⟩
+  · exact ⟨k + 1, some (p, false), .push play (fun no => no.elim) ⟨by rw [self, e]; rfl, rest⟩ fit⟩
+
+/-- All stations near one loose position lead to each other, one part at a time. -/
+theorem Leads.near (wheels' : A ≤ N) (bars' : B ≤ N) (fit : (L.loose N A B D E).fits x)
+    (h : Leads L s f u g) (nu : Near N A B x u) (nv : Near N A B x v) : Leads L s f v g := by
+  have small : ∀ p : Part K M, reach A B p ≤ N := by
+    intro p
+    cases p <;> assumption
+  have go : ∀ (l : List (Part K M)) (u : Places K M), Leads L s f u g → Near N A B x u →
+      (∀ p, p ∉ l → v p = u p) → Leads L s f v g := by
+    intro l
+    induction l with
+    | nil =>
+      intro u h _ same
+      rw [show v = u from funext fun p => same p (List.not_mem_nil p)]
+      exact h
+    | cons p l ih =>
+      intro u h nu same
+      have nw : Near N A B x (LooseLantern.put u p (v p)) := by
+        intro q
+        unfold LooseLantern.put
+        split
+        · rename_i qp; rw [qp]; exact nv p
+        · exact nu q
+      have a := nu p
+      have b := nv p
+      have c := small p
+      have one : v p < u p + 2 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+      have two : u p < v p + 2 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+      refine ih _ (h.put p (v p) (by omega) (fits_near bars' fit nw)) nw fun q ql => ?_
+      unfold LooseLantern.put
+      split
+      · rename_i qp; rw [qp]
+      · rename_i qp
+        exact same q fun m => (List.mem_cons.1 m).elim qp ql
+  exact go (parts K M) u h nu fun p no => (no (mem_parts p)).elim
+
+/-- When every part moves by at most one tick, some stations are near before and after. -/
+theorem near_both (wheels : N + 1 < 2 * A) (wheels' : A ≤ N) (bars : N + 1 < 2 * B) (bars' : B ≤ N)
+    (small : ∀ p, (y p - x p).natAbs ≤ 1) : ∃ u, Near N A B x u ∧ Near N A B y u := by
+  have wide : ∀ p : Part K M, N + 1 < 2 * reach A B p := by
+    intro p
+    cases p <;> assumption
+  have le : ∀ p : Part K M, reach A B p ≤ N := by
+    intro p
+    cases p <;> assumption
+  have each : ∀ p, ∃ c : Int, (x p - c * N).natAbs < reach A B p ∧
+      (y p - c * N).natAbs < reach A B p := by
+    intro p
+    have a := small p
+    have b := wide p
+    have pos : 0 < N := by have := le p; omega
+    by_cases up : x p ≤ y p
+    · have h := floor_spec pos (x p + (N + 1 - reach A B p))
+      exact ⟨(x p + (N + 1 - reach A B p)) / N, by omega, by omega⟩
+    · have h := floor_spec pos (y p + (N + 1 - reach A B p))
+      exact ⟨(y p + (N + 1 - reach A B p)) / N, by omega, by omega⟩
+  exact ⟨fun p => Classical.choose (each p), fun p => (Classical.choose_spec (each p)).1,
+    fun p => (Classical.choose_spec (each p)).2⟩

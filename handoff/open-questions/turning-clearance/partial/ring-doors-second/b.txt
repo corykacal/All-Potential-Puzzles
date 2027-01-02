@@ -1,0 +1,39 @@
+L 2 2 2 shapes 1*0 1*0 1*0 1*7 comps 6 pred 1
+L 2 2 2 shapes 1*0 1*0 1*1 1*7 comps 2 pred 1
+L 2 2 2 shapes 1*0 1*0 1*2 1*7 comps 2 pred 1
+L 2 2 2 shapes 1*0 1*0 1*4 1*7 comps 2 pred 1
+L 2 2 2 shapes 1*0 2*0 1*7 comps 3 pred 1
+L 2 2 2 shapes 2*0 1*0 1*7 comps 3 pred 1
+L 2 2 3 shapes 1*0 1*0 1*0 2*7 comps 3 pred 1
+L 2 2 3 shapes 1*0 2*0 2*7 comps 2 pred 1
+L 2 2 3 shapes 2*0 1*0 2*7 comps 2 pred 1
+L 2 2 3 shapes 1*0 2*0 1*7 1*7 comps 2 pred 1
+L 2 2 3 shapes 2*0 1*0 1*7 1*7 comps 2 pred 1
+L 2 2 4 shapes 1*0 1*0 1*0 3*7 comps 3 pred 1
+L 2 2 4 shapes 1*0 2*0 3*7 comps 2 pred 1
+L 2 2 4 shapes 2*0 1*0 3*7 comps 2 pred 1
+L 2 2 4 shapes 1*0 2*0 1*7 2*7 comps 2 pred 1
+L 2 2 4 shapes 1*0 2*0 2*7 1*7 comps 2 pred 1
+L 2 2 4 shapes 2*0 1*0 1*7 2*7 comps 2 pred 1
+L 2 2 4 shapes 2*0 1*0 2*7 1*7 comps 2 pred 1
+L 2 2 5 shapes 1*0 1*0 1*0 4*7 comps 3 pred 1
+L 2 2 5 shapes 1*0 2*0 4*7 comps 2 pred 1
+L 2 2 5 shapes 2*0 1*0 4*7 comps 2 pred 1
+L 2 2 5 shapes 1*0 2*0 1*7 3*7 comps 2 pred 1
+L 2 2 5 shapes 1*0 2*0 2*7 2*7 comps 2 pred 1
+L 2 2 5 shapes 1*0 2*0 3*7 1*7 comps 2 pred 1
+L 2 2 5 shapes 2*0 1*0 1*7 3*7 comps 2 pred 1
+L 2 2 5 shapes 2*0 1*0 2*7 2*7 comps 2 pred 1
+L 2 2 5 shapes 2*0 1*0 3*7 1*7 comps 2 pred 1
+L 2 2 6 shapes 1*0 1*0 1*0 5*7 comps 3 pred 1
+L 2 2 6 shapes 1*0 2*0 5*7 comps 2 pred 1
+L 2 2 6 shapes 2*0 1*0 5*7 comps 2 pred 1
+L 2 2 6 shapes 1*0 2*0 1*7 4*7 comps 2 pred 1
+L 2 2 6 shapes 1*0 2*0 2*7 3*7 comps 2 pred 1
+L 2 2 6 shapes 1*0 2*0 3*7 2*7 comps 2 pred 1
+L 2 2 6 shapes 1*0 2*0 4*7 1*7 comps 2 pred 1
+L 2 2 6 shapes 2*0 1*0 1*7 4*7 comps 2 pred 1
+L 2 2 6 shapes 2*0 1*0 2*7 3*7 comps 2 pred 1
+L 2 2 6 shapes 2*0 1*0 3*7 2*7 comps 2 pred 1
+L 2 2 6 shapes 2*0 1*0 4*7 1*7 comps 2 pred 1
+m=3 checked 95478 wrong 38

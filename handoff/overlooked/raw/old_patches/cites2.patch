@@ -1,0 +1,679 @@
+diff --git a/index/known.md b/index/known.md
+index b1bb65f..a035f84 100644
+--- a/index/known.md
++++ b/index/known.md
+@@ -6,15 +6,17 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### solution_graphs
+ - cite: Gopalan, Kolaitis, Maneva, Papadimitriou, The connectivity of Boolean satisfiability, https://arxiv.org/abs/cs/0609072
+-- says: Every relation is expressed by clauses of three literals so that connected solutions stay connected (Lemma 3.5, Definition 3.1), and reachability and connectivity are PSPACE-complete in general. With clauses of two literals each component is closed under majorities (Lemma 4.2), and the distance between two solutions in it is the number of variables in which they differ (Lemma 4.3). Schwerdtfeger (https://arxiv.org/abs/1312.4524) corrects one composition lemma.
++- says: Every relation is expressed by clauses of three literals so that connected solutions stay connected (Lemma 3.5, Definition 3.1), and reachability and connectivity are PSPACE-complete in general. With clauses of two literals each component is closed under majorities (Lemma 4.1), and the distance between two solutions in it is the number of variables in which they differ (Lemma 4.3). Rules on three values can force a shortest play longer than 2^(n/2) with about n^2 clauses (Theorem 2.10, Lemma 3.7). Schwerdtfeger (https://arxiv.org/abs/1312.4524, Section 3.1) corrects the composition lemma 3.2 when a rule repeats a variable or contains a constant. Plain clauses of two literals are not affected.
++- read: theorems and proofs of Section 3
+ - gives: The notion of keeping connectivity. Lemma 3.5 is `every_puzzle` of TwoCopy.lean without a size, and Lemma 4.3 is `shortest_play` of PuzzleLimits.lean. It starts from a list of positions, so a circuit at polynomial size and the filled squares are not covered.
+ - for: M
+ - where: research/universal/compact_machine_prior.md
+ 
+ ### solution_topology
+ - cite: Schnider and Weber, A topological version of Schaefer's dichotomy theorem, https://arxiv.org/abs/2307.03446
+-- says: Solution spaces of 3-SAT formulas take every homotopy type of a finite complex. NP-completeness alone is not enough: 1-IN-3-SAT is NP-complete and its solution spaces have contractible components.
+-- gives: Universality of shapes. It gives no bound on the size of the formula and does not start from a circuit. Close relatives are https://arxiv.org/abs/2409.12627 and https://arxiv.org/abs/2408.08199.
++- says: Solution spaces of 3-SAT formulas take every homotopy type of a finite complex (Theorem 1.13). NP-completeness alone is not enough for that: the spaces of 1-IN-3-SAT have contractible components (Lemma 3.15). It is enough once some variables are hidden: for every NP-complete kind of two-valued rule the projected spaces take every compact semialgebraic shape up to homeomorphism, and for the easy kinds they do not (Theorem 1.11). Clauses of two literals, Horn and dual Horn rules give no holes in any dimension from one up, with or without hidden variables (Corollary 3.10).
++- read: theorems
++- gives: Universality of shapes. With hidden pieces one NP-complete rule of any kind is enough for every shape. The projection is the plain shadow of the solution set, and hidden moves are not counted as moves. It gives no bound on the size of the formula and does not start from a circuit. Close relatives are https://arxiv.org/abs/2409.12627 and https://arxiv.org/abs/2408.08199.
+ - for: M
+ - where: research/universal/compact_machine_prior.md
+ 
+@@ -26,21 +28,25 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### motion_gadgets
+ - cite: Chung, Demaine and others, Gadgets and gizmos: a formal model of simulation in the gadget framework for motion planning, https://arxiv.org/abs/2612.10147
+-- says: A general theory of which finite gadgets simulate which others in motion planning.
+-- gives: The closest published result to UniversalPuzzle.lean. A gizmo is a set of traversal sequences, so lengths and the topology of the solution space are not addressed. Compare definitions before claiming novelty for a gadget simulation.
++- says: A general theory of which finite gadgets simulate which others for one walking token. One part, the 2-toggle, simulates every finite reversible gadget (Theorem 5.10), and so does the tripwire-lock (Corollary 5.11). A door simulates every finite gadget (Theorem 5.8), and so does a self-closing door (Corollary 5.9). The locking 2-toggle simulates every gadget that is reversible and balanced, which means that at each place entries and exits stay within a fixed difference (Corollary 5.16). Reversible gadgets simulate only reversible ones (Corollary 4.15), and balanced only balanced (4.24).
++- read: definitions and theorems, with the proof of Theorem 5.10
++- gives: The closest published result to UniversalPuzzle.lean: one printable reversible part is enough for every finite reversible puzzle of one token. The proof uses half a 2-toggle for each state and one 2-toggle for each directed move, and a token that makes one intended move passes six tunnels and leaves the rest as it was. So in that construction the number of passages is six times the number of moves that change place or state. The paper does not state this count. A gizmo is a set of traversal sequences, so lengths and the topology of the solution space are not addressed. Compare definitions before claiming novelty for a gadget simulation.
++- limits: The theorems allow crossing tracks, and a universal part in the plane is left open there. Antiparallel 2-toggles do simulate a crossing (Theorem 4.11 under `two_state_toggles`), which should give the plane too. Nobody states this in what we read. A start whose token can stop in a dead end is not reported by a traversal language.
++- use: Design one printable 2-toggle: two lanes that share one sliding or turning part, so that passing either lane reverses both. Then build any one-token puzzle with an undo from copies of it.
+ - for: M limit
+ - where: research/universal/compact_machine_prior.md
+ 
+ ### sliding_hardness
+ - cite: Hearn and Demaine, nondeterministic constraint logic, https://arxiv.org/abs/cs/0205005
+-- says: Sliding blocks and similar puzzles are PSPACE-complete through small planar gadgets.
++- says: Sliding blocks (1 by 2 blocks, Theorem 15), Rush Hour (19) and Sokoban (22) are PSPACE-complete through small planar gadgets. The underlying graph problem is so for planar AND/OR graphs (Theorems 5, 9 and 11).
++- read: theorems
+ - gives: Reachability in physical puzzles. Topology, exact prices and hidden information are not addressed.
+ - for: M limit
+ - where: research/universal/compact_machine_prior.md
+ 
+ ### sliding_squares
+ - cite: Abrahamsen, Buchin, Buchin, Kleist, Löffler, Schlipf, Schulz, Stade, Reconfiguration of unit squares and disks: PSPACE-hardness in simple settings, SoCG 2025, https://arxiv.org/abs/2412.21017
+-- says: Moving equal 8 by 8 squares in a simple grid polygon is PSPACE-complete (Theorem 2). The proof of Lemma 13 replaces any simultaneous continuous motion of the squares by unit steps of single squares.
++- says: Moving equal 8 by 8 squares in a simple grid polygon is PSPACE-complete (Theorem 2). The proof of Lemma 13 replaces any simultaneous continuous motion of the squares by unit steps of single squares. Corollary 3 covers numbered squares.
+ - read: proof of Lemma 13, otherwise the statements
+ - gives: Covers `grid_motion` for equal squares in the plane. Other shapes, mixed sizes, any number of axes and the converse are proved in `proofs/GridMotion.lean`. The closest physical precedent for the compact compiler, for reachability alone.
+ - use: Order the movers by coordinate to move one part at a time. `proofs/GridMotion.lean` does this for rectangular blocks of mixed sizes.
+@@ -49,7 +55,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### hard_squares
+ - cite: Alpert, Bauer, Kahle, MacPherson, Spendlove, Homology of configuration spaces of hard squares in a rectangle, 2023, https://arxiv.org/abs/2010.14480
+-- says: The space of all placements of n numbered unit squares in a rectangle deforms onto a cubical complex made of the whole placements and the slides between them (Theorem 3.5). Wawrykow, https://arxiv.org/abs/2504.10406, Theorem 1.4, does the same for unit squares on some closed surfaces and one-hole surfaces built from squares.
++- says: The space of all placements of n numbered unit squares in a rectangle deforms onto a cubical complex made of the whole placements and the slides between them (Theorem 3.5). Wawrykow, https://arxiv.org/abs/2504.10406, Theorem 1.4, does the same for n unit squares on a surface of genus at least one that is built from at least n unit squares and has no boundary or one boundary curve.
+ - read: proof of Theorem 3.5
+ - gives: Covers `grid_motion` for unit squares in a rectangle and keeps loops too. `proofs/GridMotion.lean` covers other shapes, mixed sizes and any number of axes, for reachability alone. Whether whole steps keep loops for those solids is not shown.
+ - use: Try the cell-by-cell push of Lemma 3.4 for solids made of cubes.
+@@ -76,34 +82,34 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### door_gadgets
+ - cite: Bosboom, Demaine, Diomidova, Hendrickson, Layers, Lynch, Walking through doors is hard, even without staircases, 2020, https://arxiv.org/abs/2006.01256
+-- says: Any door that closes itself when used simulates every finite gadget (Theorem 2.4), also in the plane (2.7). Any door that is opened and closed on purpose does so in the plane (3.7). The smallest base has two states and three ports (Lemma 2.1).
++- says: Any door that closes itself when used simulates every finite gadget (Theorem 2.4), also in the plane (2.7). Any door that is opened and closed on purpose does so in the plane (3.7). Every such door simulates one simplest door with two states and three ports (Lemma 2.1).
+ - read: theorems
+ - gives: The strongest known result that one part suffices, for one walking token. It concerns where the token can go and leaves lengths, topology and rigid parts.
+-- use: Build one printable self-closing door for one captive slider. Every finite puzzle for one token then follows from copies and planar tracks.
++- use: Build one printable self-closing door for one captive slider. Every finite puzzle for one token then follows from copies and planar tracks. For puzzles in which every move can be taken back, a 2-toggle is enough (`motion_gadgets`).
+ - for: M bound
+ - where: research/universal/compact_machine_prior.md
+ 
+ ### interacting_tunnels
+ - cite: Demaine, Hendrickson, Lynch, Toward a general theory of motion planning complexity, ITCS 2020, https://arxiv.org/abs/1812.03592
+-- says: For reversible deterministic gadgets made of tunnels, deciding reachability is easy when no tunnel affects another (Theorem 2). Otherwise the gadget simulates a locking 2-toggle and planar puzzles are PSPACE-complete (3, 9, 10).
++- says: For gadgets made of tunnels, deciding reachability is easy when no tunnel affects another (Theorem 2, reversible or not). A reversible deterministic gadget in which one does simulates a locking 2-toggle, and its planar puzzles are PSPACE-complete (3, 9, 10).
+ - read: theorems
+-- gives: The exact line between trivial and hard parts of this kind.
++- gives: The exact line between trivial and hard parts of this kind. With Corollary 5.16 under `motion_gadgets`, every part on the hard side simulates all gadgets that are reversible and balanced.
+ - use: Drop every passage design in which using one passage never changes another.
+ - for: M limit
+ - where: research/background/reconfiguration.md
+ 
+ ### two_state_toggles
+ - cite: Demaine, Grosof, Lynch, Rudoy, Computational complexity of motion planning of a robot through simple gadgets, FUN 2018, https://arxiv.org/abs/1806.03539
+-- says: 2-toggles, toggle-locks, tripwire-locks and tripwire-toggles all simulate one another (Theorem 5.1). Two-state planar gadgets split into easy and PSPACE-complete ones (7.1). Spinners with four or more arms are PSPACE-complete (6.1).
++- says: 2-toggles, toggle-locks, tripwire-locks and tripwire-toggles all simulate one another, in every planar orientation (Theorem 5.1). Antiparallel 2-toggles simulate a crossing of two tracks (4.11). With branching hallways, planar puzzles of reversible deterministic two-state gadgets made of tunnels are either easy or PSPACE-complete (7.1). With such hallways spinners with four or more arms are PSPACE-complete too (6.1).
+ - read: theorems
+-- gives: A short list of two-state pairs of passages, each enough on its own.
++- gives: A short list of two-state pairs of passages, each enough on its own. Crossing tracks cost only more copies of the same part.
+ - use: Choose the one that is easiest to print. A spinner with four arms is a single rigid part.
+ - for: M bound
+ - where: research/background/complexity.md
+ 
+ ### input_output_gadgets
+ - cite: Ani, Demaine, Hendrickson, Lynch, Trains, games, and complexity, 2020, https://arxiv.org/abs/2005.03192
+-- says: A train on track with no choices and two-state switches is PSPACE-hard to predict (Theorem 2.6). One such switch simulates all deterministic gadgets with separate inputs and outputs (Corollary 2.10) and, for one player, every gadget (2.12, 2.13).
++- says: A train on track with no choices and two-state switches is PSPACE-hard to predict (Theorems 2.6 and 2.9). Take one deterministic switch with two states, separate inputs and outputs and more than one input that matters, which can be used without limit. Such a switch simulates all deterministic gadgets with separate inputs and outputs (Corollary 2.10) and, for one player, every gadget (2.12, 2.13).
+ - read: theorems
+ - gives: One part for machines that run by themselves, such as marbles and trains.
+ - use: A marble kit from one flip-flop tile. The player sets the tiles and the marble checks the answer.
+@@ -112,7 +118,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### reversible_elements
+ - cite: Morita, Reversible logic elements with memory and their universality, EPTCS 2013, https://arxiv.org/abs/1309.1264
+-- says: The rotary element builds every reversible sequential machine (Theorem 1), and so does every non-degenerate two-state element with more than two symbols (Theorem 2). The two-symbol elements 2-2, 2-3 and 2-4 do not (Theorem 3).
++- says: The rotary element builds every reversible sequential machine (Theorem 1), and so does every non-degenerate two-state element with more than two symbols (Theorem 2). The two-symbol elements 2-2, 2-3 and 2-4 do not (Theorem 3). Together, any two of 2-3, 2-4 and 2-17 are enough. Whether 2-17 alone is enough is open there.
+ - read: theorems
+ - gives: A list of sufficient two-state modules. A player who backs up in the middle of a passage is not covered.
+ - use: Realize one two-state element with three ports by `lane_rules` and compose copies, after proving that backing out undoes the last passage.
+@@ -121,9 +127,9 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### reversible_zero_player
+ - cite: Demaine, Hearn, Hendrickson, Lynch, PSPACE-completeness of reversible deterministic systems, https://arxiv.org/abs/2207.07229
+-- says: Planar networks of three reversible modules (a switch, a fan-in and a crossover) with one forced signal are PSPACE-complete to predict (Theorem 1).
++- says: Networks of three reversible modules (a switch, a fan-in and a crossover of two tracks), together with the states these modules take after some passages, are PSPACE-complete to predict with one forced signal (Theorem 1). The network is planar when the crossover counts as one module.
+ - read: theorem
+-- gives: Hardness with fully forced, reversible motion and no crossing tracks.
++- gives: Hardness with fully forced, reversible motion. Tracks cross only inside the crossover module.
+ - use: Three modules are enough for a one-slider puzzle with forced moves.
+ - for: M limit example
+ - where: research/universal/lane_plate.md
+@@ -139,19 +145,20 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### borrowed_symbols
+ - cite: Boykett, Kari, Salo, Strongly universal reversible gate sets, https://arxiv.org/abs/1602.04967
+-- says: Even permutations of words come from even permutations of four letters (Theorem 1). One borrowed letter gives all permutations over every alphabet (Corollary 7). Without it no finite gate set suffices over even alphabets (Theorem 3). Permutations that conserve the letters are never finitely generated (Theorem 4).
++- says: Even permutations of words come from even permutations of four letters (Theorem 1). Over an alphabet with an odd number of letters no spare letter is needed (Corollary 6). One borrowed letter gives all permutations over every alphabet (Corollary 7). Without it no finite gate set suffices over even alphabets (Theorem 3). Permutations that conserve the letters are not finitely generated, even with any number of borrowed letters (Theorem 4). Those that conserve the letters and are even on every set of words with the same letters are finitely generated (Theorem 2).
+ - read: theorems
+-- gives: A limit on fixed kits of local modules that only move pieces around.
+-- use: Add one spare dial in any position to a dial kit. Do not promise a finite module set for tile puzzles that conserve their pieces.
++- gives: A limit on fixed kits of local modules that only move pieces around, and a large class in which a fixed kit does suffice.
++- use: Add one spare dial in any position to a dial kit with an even number of positions. Do not promise a finite module set for all tile puzzles that conserve their pieces. Promise it for the even ones.
+ - for: M cost limit
+ - where: research/universal/lane_plate.md
+ 
+ ### noncrossing_linkages
+ - cite: Abel, E. Demaine, M. Demaine, Eisenstat, Lynch, Schardl, Who needs crossings? Hardness of plane graph rigidity, https://arxiv.org/abs/2510.17737
+-- says: A planar linkage whose bars never cross traces any bounded semialgebraic set. For m variables and degree d its size is polynomial in m^d, d^d and the number of polynomials s. It needs three pins and has explicit feature sizes, and motions lift with finitely many choices (Theorem 2.14).
++- says: Take s polynomials of degree d in m pairs of plane coordinates, with whole coefficients. A planar linkage whose bars never cross draws, up to one shift, a set that lies between their common zeros in a fixed box and all their common zeros (Theorem 2.14). Every motion in the set lifts to the linkage with finitely many choices. Some bars may be welded into rigid trees, and three pins suffice. The size is polynomial in m^d, d^d, s and the largest coefficient, and bars keep a stated distance. The sets that one joint can trace are exactly the compact semialgebraic sets, apart from the whole plane (Theorem 4.8). Bounded sets that are not closed need bars of unit length that may touch (Theorem 7.25).
+ - read: theorem
+ - gives: A second route to a compact compiler, in one layer of hinged bars. Bars with thickness are left.
+-- use: Thicken the bars inside the stated feature size. A proof that this is harmless would give a flat hinged realization of every position space.
++- limits: The theorem controls the traced set. It does not give the homotopy type of the whole position space of the linkage, because several lifts can lie over one traced point.
++- use: Thicken the bars inside the stated feature size. A proof that this is harmless would draw every compact set with a flat hinged machine. A flat hinged realization of a whole position space needs control of the lifts as well.
+ - for: M T
+ - where: research/background/folding.md
+ 
+@@ -160,7 +167,7 @@ Search the web before proving something, then record here what was found. `says`
+ - says: Two four-bar linkages that share a link allow either to move and never both (section 2.2). With a balance and clock phases this builds logic (section 3). There is no formal theorem.
+ - read: sections 2 to 4
+ - gives: A "not both" lock with pivots alone.
+-- use: Replace a sliding lock where friction binds.
++- use: Replace a sliding lock where friction binds. The paper calls this part a lock.
+ - for: M T example
+ - where: research/universal/hidden_parts.md
+ 
+@@ -184,9 +191,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### fewer_contacts
+ - cite: Przybocki, Subercaseaux, Heule, Automated reencoding meets graph theory, 2026, https://arxiv.org/abs/2603.27774
+-- says: Auxiliary variables shrink every two-literal formula on n variables to O(n^2 / log n) clauses (Corollary 1), and some formulas need that order (Proposition 3).
+-- read: statements
++- says: Auxiliary variables shrink every two-literal formula on n variables to O(n^2 / log n) clauses (Corollary 1, with a leading constant of about 0.4), and some formulas need that order (Proposition 3, constant 1/4). When no literal is negated the constant 1/4 is reached (Theorem 7). For "at most one of n" their method gives 3n-6 clauses (Theorems 8 and 11), and 2n + o(n) is known by another one.
++- read: theorems
+ - gives: Two-position hidden bars add no rule, and they can still save contacts.
++- limits: Whether the hidden variables can move without getting stuck is not treated.
+ - use: Cut the number of studs in a large board by adding relay bars.
+ - for: M bound
+ - where: research/bars/weave_board.md
+@@ -212,8 +220,8 @@ Search the web before proving something, then record here what was found. `says`
+ ### flat_origami
+ - cite: Hull, Zakharevich, Flat origami is Turing complete, https://arxiv.org/abs/2309.07932
+ - says: Flat folded states follow the cellular automaton Rule 110 (Theorems 1 and 20).
+-- read: theorems, through a digest
+-- gives: Final flat states alone. Rigid folding motion is left.
++- read: theorems
++- gives: Final flat states alone. Rigid folding motion is left: the authors expect it to work and do not prove it.
+ - use: A compiler to rigid folding would be new.
+ - for: M limit
+ - where: research/travel/lever_prior.md
+@@ -237,8 +245,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### push_one
+ - cite: DeStefano, Liang, Push-1 is PSPACE-complete, and the automated verification of motion planning gadgets, https://arxiv.org/abs/2508.17602
+-- says: Walking on a grid and pushing single loose blocks, with no fixed walls, is PSPACE-complete. The proof gives the walker a state and ends in a self-closing door. A program checks each gadget and can build gadgets from small layouts.
+-- read: abstract
++- says: Walking on a grid and pushing single loose blocks, with no fixed walls, is PSPACE-complete. The proof gives the walker a state and ends in a self-closing door. A program checks each gadget and can build gadgets from small layouts. The authors of `motion_gadgets` mention an independent proof by another group.
++- read: introduction
+ - gives: Hard routes from one kind of loose block. It needs a walker that pushes and never pulls.
+ - use: Check our own gadgets the same way: compare every reachable state of a small layout with the intended state machine.
+ - for: M cost
+@@ -275,17 +283,17 @@ Search the web before proving something, then record here what was found. `says`
+ ### hypercube_minors
+ - cite: Hogan and coauthors, https://arxiv.org/abs/2502.06629
+ - says: Every graph with at most c 2^d/d edges and no isolated vertices is a minor of the d-cube, and the bound is tight up to the constant (Theorems 2.2 and 3.1).
+-- read: theorems
++- read: statements of the theorems
+ - gives: A hint that rules of any width need only about log2 of the number of moves in pieces. A minor may also delete edges, which a machine cannot do for free, so this is not yet a theorem about machines.
+ - for: M bound
+ - where: research/universal/universal_puzzle_prior.md
+ 
+ ### encoding_counts
+ - cite: The CNF encoding complexity of Boolean functions, https://arxiv.org/abs/2611.05614
+-- says: Clauses of any width with hidden variables describe every function of n bits by about 2^(n/2) clauses, and no fewer suffice in general (Theorem 6). Few functions have encodings with few clauses (Lemma 34).
+-- read: part
++- says: Clauses of any width with hidden variables describe every function of n bits by about 2^(n/2) clauses, and no fewer suffice in general (Theorem 6). Few functions have encodings with few clauses (Lemma 34). A function computed in time t with m bits of advice, of which b are read, needs about t + sqrt(mb) clauses (Theorem 2). A formula with k literals in each clause shrinks to n^k / 2^(c sqrt(log n)) clauses for a constant c > 0 when the new clauses may be wide (Theorem 4). "At most one of n" takes 2n + 2 sqrt(2n) + O(n^(1/4)) clauses (Proposition 12).
++- read: theorems
+ - limits: These encodings do not keep solutions connected.
+-- gives: The count behind the size bound for the hardest puzzles. The bound 2^n/n of SwitchCount.lean needs rules on at most three pieces.
++- gives: The count behind the size bound for the hardest puzzles. The bound 2^n/n of SwitchCount.lean needs rules on at most three pieces. Theorem 4 with k = 2 says that wide hidden rules save more contacts than the pair rules of `fewer_contacts`.
+ - for: M bound
+ - where: research/universal/universal_puzzle_prior.md
+ 
+@@ -308,32 +316,32 @@ Search the web before proving something, then record here what was found. `says`
+ ### discrete_loops
+ - cite: Barcelo, Kramer, Laubenbacher, Weaver, Foundations of a connectivity theory for simplicial complexes, Adv. Appl. Math. 26 (2001), as quoted in https://arxiv.org/abs/math/0403146
+ - says: The discrete fundamental group of a graph is that of the complex in which every closed walk of length three and four is filled (Proposition 5.12).
+-- read: secondary
++- read: secondary, through the quotation in the second paper
+ - gives: The published name for the group that PuzzleLimits.lean tests: rules on two pieces suffice exactly when moves can be undone and this group is trivial.
+ - for: M limit
+ - where: research/universal/universal_puzzle_prior.md
+ 
+ ### median_contacts
+ - cite: Bodirsky, Mamino, A polynomial-time algorithm for median-closed semilinear constraints, https://arxiv.org/abs/1808.10068
+-- says: Rules of the form "x is beyond c or y is beyond d" are kept by taking medians coordinate by coordinate. On a finite ordered range, every rule kept by medians is a conjunction of such pair rules (after Jeavons, Cohen and Cooper, 1998).
+-- read: statements. The 1998 paper is secondary.
+-- gives: A test for easy machines. If every contact blocks only a corner of two bars' positions, `corner_contacts` applies.
++- says: Rules of the form "x is beyond c or y is beyond d" are kept by taking medians coordinate by coordinate. On a finite ordered range, every rule kept by medians is a conjunction of such pair rules (Theorem 2.1, after Jeavons, Cohen and Cooper, 1998). For real coordinates with straight edges, the pair rules kept by medians are exactly the conjunctions of "x is beyond c, or a slanted inequality in x and y holds, or y is beyond d" (Theorem 3.2).
++- read: theorems. The 1998 paper is secondary.
++- gives: A test for easy machines. If every contact blocks only a corner of two bars' positions, `corner_contacts` applies. By Theorem 3.2 medians also keep corners that are cut by a slanted edge, which `corner_contacts` does not state.
+ - use: Keep at least one contact that is not a corner in a puzzle meant to be hard. Use corners alone where play has to stay easy.
+ - for: M A limit
+ - where: research/bars/relay_bars.md
+ 
+ ### two_variable_systems
+ - cite: Kimura, Suzuki, Trichotomy for the reconfiguration problem of integer linear systems, 2019, https://arxiv.org/abs/1911.02786
+-- says: With at most two variables in each inequality the solutions are closed under medians (Proposition 3.2), greedy play works (Lemma 3.4, Proposition 3.8) and distances are at most the number of values times the number of variables (3.7, 3.9). One move may change a variable to any value.
++- says: With at most two variables in each inequality the solutions are closed under medians (Proposition 3.2), greedy play works (Lemma 3.4, Proposition 3.8) and distances are at most the number of values times the number of variables (3.9), which is reached up to a constant factor (3.12). The same holds for rows with any number of variables and at most one positive coefficient (Lemma 3.1, Propositions 3.6 and 3.7). A number Z computed from the signs of the coefficients by a small linear program sorts all systems. Below 1 all solutions are connected by short plays (Theorem 5.1). At 1 reachability is easy when the coefficients are 0, 1 and -1 and can be hard only through large numbers (3.5, 3.13, 4.1). Above 1 it is PSPACE-complete in general (6.2, 6.5), and plays can be exponentially long (6.7). One move may change a variable to any value.
+ - read: theorems
+-- gives: The easy side of the line drawn in `three_position_hardness`. Moves by single steps are our `corner_contacts`.
+-- use: Count the contacts that are not corners before claiming a hard machine.
++- gives: The easy side of the line drawn in `three_position_hardness`, and a sign test that also covers contacts among three or more parts. Moves by single steps are our `corner_contacts`.
++- use: Write the contacts as inequalities and compute Z before claiming a hard machine. Z must be above 1, or the numbers must be large.
+ - for: M cost limit
+ - where: research/background/reconfiguration.md
+ 
+ ### lattice_dimension
+ - cite: Eppstein, The lattice dimension of a graph, European J. Combin. 2005, https://arxiv.org/abs/cs/0402028
+-- says: The fewest coordinates that embed a graph in an integer grid with exact distances is its hypercube dimension minus a maximum matching in its semicube graph (Theorem 1). Both are computed in polynomial time (Theorem 2).
++- says: The fewest coordinates that embed a graph in an integer grid with exact distances is its hypercube dimension minus a maximum matching in its semicube graph (Theorem 1). Both are computed in time O(mn + n t^2) for n vertices, m edges and hypercube dimension t (Theorem 2).
+ - read: theorems
+ - gives: The fewest straight bars that show every state by one pose at its exact distance. Only isometric subgraphs of hypercubes have such a set.
+ - use: Count the bars before drawing a machine without hidden parts. For a median graph that many bars with corner contacts are also enough (`corner_contacts`).
+@@ -342,25 +350,26 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### tree_products
+ - cite: Bandelt, Chepoi, Eppstein, Combinatorics and geometry of finite and infinite squaregraphs, https://arxiv.org/abs/0905.4537
+-- says: Every finite squaregraph embeds with exact distances in a product of at most five trees (Theorem 3).
+-- read: theorem
+-- gives: The version of `lattice_dimension` for branched tracks.
+-- use: Five beads on branched tracks play any squaregraph.
++- says: Every finite squaregraph embeds with exact distances in a product of at most five trees, and some need five (Theorem 3). Three trees suffice when it contains no 2 by 2 grid. Two suffice exactly when every inner vertex has an even number of neighbors.
++- read: theorems
++- gives: The version of `lattice_dimension` for branched tracks. Theorem 4 extends the bound of five to median graphs without three forbidden pieces, one of which is the cube.
++- use: Five beads on branched tracks play any squaregraph. Two beads play it when every inner crossing is even.
+ - for: M cost bound
+ - where: research/bars/weave_board.md
+ 
+ ### cat0_planning
+ - cite: Ardila, CAT(0) geometry, robots, and society, https://arxiv.org/abs/1912.10007
+-- says: Nonpositively curved cube complexes match posets with inconsistent pairs (Theorem 8). On them shortest play is computed for the number of moves, the time with moves in parallel and the length (Theorem 5).
++- says: A cube complex with a chosen start that is nonpositively curved and simply connected matches a poset with inconsistent pairs (Theorem 8, after Ardila, Owen and Sullivant). On such a complex shortest play is computed for the number of moves, the time with moves in parallel and the length (Theorem 5).
+ - read: theorems
+-- gives: An exact solver for every machine whose complex is of this kind, such as corner contacts.
+-- use: Build generators from a poset with inconsistent pairs. The shortest solution needs no search.
++- gives: An exact solver for every machine whose complex is of this kind, such as each connected piece of a machine with corner contacts.
++- limits: Nonpositive curvature alone is not enough. A machine whose moves make a loop that cannot be shrunk has no such poset.
++- use: Build generators from a poset with inconsistent pairs. The shortest solution needs no search. Check first that the position space has no loops.
+ - for: A cost example
+ - where: research/travel/return_prior.md
+ 
+ ### reconfiguration_cubes
+ - cite: Abrams, Ghrist, State complexes for metamorphic robots, https://arxiv.org/abs/cs/0307004
+-- says: The cube complex of any local reconfigurable system is nonpositively curved (Theorem 6.2), and each play is shortened to the quickest one in its class (8.5).
++- says: The cube complex of any reconfigurable system whose moves are local is nonpositively curved (Theorem 6.2), and each play is shortened to the quickest one in its class (7.3, 8.5).
+ - read: theorems. Ghrist and Peterson, The geometry and topology of reconfiguration, Adv. Appl. Math. 2007, is secondary.
+ - gives: The published basis of `guide_limit`. Loops in such a puzzle never have finite order.
+ - use: A puzzle whose loop vanishes after going around n times needs rules on three or more moving parts.
+@@ -387,18 +396,18 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### partial_polymorphisms
+ - cite: Kimura, Towards an algebraic approach to the reconfiguration CSP, 2025, https://arxiv.org/abs/2511.22914
+-- says: Partial operations that the rules keep decide how hard reconfiguration is. An ordered partial Maltsev operation makes it polynomial (Theorem 3.8) with plays no longer than about the number of variables times values (Corollary 3.9).
++- says: Partial operations that the rules keep decide how hard reconfiguration is. An ordered partial Maltsev operation makes it polynomial (Theorem 3.8) with plays no longer than about the number of variables times values (Corollary 3.9). Every set of rules that is closed under taking minimums for some order of the values is of this kind (Lemma 3.13). So are linear equations.
+ - read: theorems
+ - gives: Three positions per bar are not hard as such. The contact shapes decide.
+-- use: Test a table of contacts for such operations before searching for long solutions.
++- use: Test a table of contacts for such operations before searching for long solutions. Start with the minimum for each order of the positions.
+ - for: bound cost
+ - where: research/bars/three_positions.md
+ 
+ ### shortest_path_switches
+ - cite: Gajjar, Jha, Kumar, Lahiri, Reconfiguring shortest paths in graphs, https://arxiv.org/abs/2112.07499
+-- says: Changing one shortest path into another with at most k consecutive vertices at a time is PSPACE-complete for k at least 2 (Theorem 5) and can need exponentially many changes (31). The least possible largest change is hard to approximate (38 to 40).
++- says: Changing one shortest path into another with at most k consecutive vertices at a time is PSPACE-complete for every fixed k at least 2 (Theorem 5) and can need 2^(c n/k) changes (31). It is easy when k is at least n/2 (33). When each change has a price given in the input, the least possible largest price is hard to approximate (38 to 40).
+ - read: theorems
+-- gives: Background for `forced_edit`, which asks for the least largest change under night rules. They call the problem MinMaxSPR.
++- gives: Background for `forced_edit`, which asks for the least largest change under night rules. They call the problem MinMaxSPR. When the price is the number of changed vertices, any answer is within a factor n, so the hardness of approximation is about free prices.
+ - use: Report both the largest forced change and the number of changes.
+ - for: cost bound
+ - where: research/travel/night_gap.md
+@@ -414,16 +423,16 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### unary_planning
+ - cite: A. Jonsson, P. Jonsson, Lööw, Limitations of acyclic causal graphs for planning, Artif. Intell. 2014, https://www.ida.liu.se/~petjo00/Research/Papers/Journal/J42/J42.pdf and Edelkamp, Fink, Gregor, A. Jonsson, Nebel, Intermediate results on the complexity of STRIPS with one precondition and one effect, 2026, https://arxiv.org/abs/2602.08708
+-- says: Planning with actions that change one switch is PSPACE-complete with acyclic dependence and two conditions per action (Theorems 1 and 2). It is NP-complete when every switch flips once. Shortest plans reach at least 3 * 2^(n-2) steps for n at least 16 switches (2026, Theorem 1).
+-- read: theorems
+-- gives: The planning form of switch puzzles such as UniversalPuzzle.lean. Physical parts are left.
+-- use: Ready families of switch puzzles with the longest known solutions.
++- says: Planning with actions that change one switch is PSPACE-complete with acyclic dependence and two conditions per action (Theorems 1 and 2 of the first paper). It is NP-complete when, besides, every switch can either never be set back or be set back under the same conditions (Proposition 16). If dependence is acyclic and every switch, looked at alone, can go from each value to each other, every goal can be reached from every start (Lemma 17). The fewest steps are still PSPACE-complete to find (Theorem 3), and they can number 16 * 2^n - 10n - 16 (Section 4.4). With one condition and one effect per action, hardness is open. For n at least 16 a shortest plan of a system in which every switch has one action each way, under conditions that are not opposite, has at most 3 * 2^(n-2) steps (second paper, Theorem 1). That is an upper bound. The longest families found there grow like n^2, and the authors expect no exponential ones. The best found has 39 steps for six switches and 50 for seven.
++- read: theorems of both, the first paper through a digest
++- gives: The planning form of switch puzzles such as UniversalPuzzle.lean. Lemma 17 says when a switch puzzle can never get stuck. Physical parts are left.
++- use: Nest the switches so that each depends only on deeper ones and each can always be freed: the puzzle is then always solvable and can still need exponentially many moves. A switch puzzle in which solvability itself is hard to decide needs a cycle of dependence or a switch that can be lost. One condition per action is not known to give long plays.
+ - for: M cost bound
+ - where: research/travel/night_law.md
+ 
+ ### response_graphs
+ - cite: Teunisse, van Hecke, Transition graphs of interacting hysterons, https://arxiv.org/abs/2404.11344
+-- says: A wanted response to one rising and falling input is realized by thresholds exactly when its inequalities have no cycle, and sorting them gives the thresholds (sections 2.1 to 2.4). Two elements give 117 candidate graphs and 35 possible ones (3.3).
++- says: A wanted response to one rising and falling input is realized by thresholds exactly when its inequalities have no cycle, and sorting them gives the thresholds (sections 2.1 to 2.4). Two elements give 117 candidate graphs and 35 possible ones (3.3). With the order of the thresholds free, a graph in which no flip sets off another can always be realized.
+ - read: sections 1 to 3
+ - gives: An exact test for machines with one knob.
+ - use: Draw the wanted response of a one-knob puzzle, test for a cycle, then read off the detent heights.
+@@ -441,7 +450,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### narrow_reconfiguration
+ - cite: Wrochna, Reconfiguration in bounded bandwidth and treedepth, https://arxiv.org/abs/1405.0847
+-- says: Several one-change-at-a-time problems stay PSPACE-complete on long narrow graphs of bounded bandwidth. For a fixed digraph of allowed values they become easy when treedepth is bounded, and for one such digraph bounded treedepth is the exact border (Theorem 13, if P differs from PSPACE).
++- says: Several one-change-at-a-time problems stay PSPACE-complete on long narrow graphs of bounded bandwidth. For a fixed digraph of allowed values they become easy when treedepth is bounded, and for one such digraph bounded treedepth is the exact border (Theorem 13, if P differs from PSPACE). When the allowed values form a graph without directions, recoloring a tree is easy (Proposition 9).
+ - read: theorems
+ - gives: A narrow strip does not make a puzzle easy. Shallow nesting does.
+ - use: Use a strip layout for hard puzzles of fixed width.
+@@ -450,8 +459,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### blanks_needed
+ - cite: Brunck, Kwan, Books, hallways and social butterflies: a note on sliding block puzzles, https://arxiv.org/abs/2303.09459, extending Wilson, Graph puzzles, homotopy and the alternating group, J. Combin. Theory B 16 (1974) 86-96
+-- says: For labelled tokens sliding on any connected graph, the number of blanks that lets every order be reached is one more than the longest hallway, a bare path between cut vertices that lies on no cycle. A cycle needs n-1 blanks. Without cut vertices, a bipartite graph or one exceptional graph on seven vertices needs two. The number of separate parts is given by a formula and two orders can be compared by a fast algorithm.
+-- read: abstract and main theorem; Wilson secondary
++- says: For labelled tokens sliding on any connected graph, the number of blanks that lets every order be reached is one more than the longest hallway, a bare path between cut vertices that lies on no cycle. A cycle needs n-1 blanks. Without cut vertices, a bipartite graph or one exceptional graph on seven vertices needs two. The number of separate parts is given by a formula and two orders can be compared by a fast algorithm. The authors note that Kornhauser, Miller and Spirakis (1984) already had the criterion.
++- read: Main Theorem and Corollary 6.1; Wilson secondary
+ - gives: Exactly how much free space a token puzzle needs, with no search.
+ - use: Set the number of empty cells of a sliding kit from its map, or use one fewer to make some orders impossible on purpose.
+ - for: M example bound
+@@ -468,7 +477,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### token_swapping
+ - cite: Miltzow, Narins, Okamoto, Rote, Thomas, Uno, Approximation and hardness for token swapping, https://arxiv.org/abs/1602.05150
+-- says: Sorting tokens on a graph by the fewest swaps of neighbours is NP-complete, even with bounded degree. A simple method is within four times the best on any graph and twice on a tree (Theorems 1 to 3).
++- says: Sorting tokens on a graph by the fewest swaps of neighbours is NP-complete, even with bounded degree. A simple method is within four times the best on any graph and twice on a tree (Theorems 1 to 3). Some constant factor is NP-hard to beat, and no algorithm takes 2^(o(n)) steps if 3-SAT needs exponential time.
+ - read: theorems
+ - gives: Shortest solutions of swap puzzles are hard to find in general, yet a fair solution is easy.
+ - use: Quote the simple solution and its guarantee when exact search is too large.
+@@ -477,8 +486,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### cube_diameter
+ - cite: Demaine, Demaine, Eisenstat, Lubiw, Winslow, Algorithms for solving Rubik's cubes, https://arxiv.org/abs/1106.5736
+-- says: The worst position of an n by n by n cube needs a number of turns proportional to n squared over log n, and a method achieves it.
+-- read: abstract
++- says: The worst position of an n by n by n cube needs a number of turns proportional to n squared over log n, and a method achieves it (Theorems 3 and 4; 1 and 2 for n by n by 1). For boxes of size a by b by n with a and b fixed, a shortest solution is found in polynomial time (Theorem 6).
++- read: theorems
+ - gives: A counting bound that is met: many parts can be solved at once by shared turns.
+ - use: Count positions and moves first to see how long the worst case must be.
+ - for: cost bound example
+@@ -497,16 +506,16 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### gadget_reset_hardness
+ - cite: Ani, Demaine, Diomidova, Hendrickson, Lynch, Traversability, reconfiguration, and reachability in the gadget framework, WALCOM 2022, https://arxiv.org/abs/2204.00600
+-- says: Reaching a full configuration is PSPACE-complete whenever reaching a place is (Theorem 4.1), and even for some parts whose states never change the passages (Corollary 4.3). For some parts the reset is easier (4.10).
++- says: For reversible gadgets, reaching a full configuration is PSPACE-complete whenever reaching a place is (Theorem 4.1). It is so even for some parts whose states never change the passages (Corollary 4.3). For one pair of labelled tunnels, each used once, the reset is easy although reaching a place is NP-hard (4.10).
+ - read: theorems
+ - gives: Solving and resetting have separate difficulty.
+-- use: Measure the reset of every kit on its own.
++- use: Measure the reset of every kit on its own. If every move can be taken back, expect the reset to be at least as hard as the solution.
+ - for: M B limit
+ - where: research/background/complexity.md
+ 
+ ### few_rectangles
+ - cite: Kanj, Parsa, On the parameterized complexity of motion planning for rectangular robots, SoCG 2024, https://arxiv.org/abs/2402.17846
+-- says: If k rectangles in a box can be rearranged at all, 2k * 5^(k(k-1)) straight moves suffice (Proposition 4), and the shortest play is tractable for fixed k (Theorem 11).
++- says: If k rectangles in a box can be rearranged at all by moves parallel to the sides, 2k * 5^(k(k-1)) straight moves suffice (Proposition 4), and the shortest play is tractable for fixed k (Theorem 11). Without a box 4k moves always suffice (Proposition 1).
+ - read: theorems
+ - gives: A stopping bound that depends on the number of pieces and not on the grid.
+ - use: End an exhaustive search for a tray with few rectangles with a proof.
+@@ -515,7 +524,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### unit_robots
+ - cite: Solovey, Halperin, On the hardness of unlabeled multi-robot motion planning, https://arxiv.org/abs/1408.2260 and Brocken, van der Heijden, Kostitsyna, Lo-Wong, Surtel, Multi-robot motion planning of k-colored discs is PSPACE-hard, https://arxiv.org/abs/2004.12144
+-- says: Equal unit squares among polygonal walls are PSPACE-hard to rearrange, with and without labels (Theorems 12 and 13 of the first). So are colored discs of two sizes (Theorems 6 and 7 of the second).
++- says: Equal unit squares among polygonal walls are PSPACE-hard to rearrange, with and without labels (Theorems 12 and 13 of the first). So are colored discs of two sizes (Theorems 6 and 7 of the second). Equal unit discs without labels in a polygon with holes are PSPACE-hard as well (Theorem 4 of https://arxiv.org/abs/2412.21017).
+ - read: theorems
+ - gives: One tile shape suffices when the tray carries the variety.
+ - use: Print many equal tiles and a new tray for each puzzle.
+@@ -524,7 +533,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### smallest_blocks
+ - cite: Tromp, Cilibrasi, Limits of Rush Hour logic complexity, 2005, https://arxiv.org/abs/cs/0502068 and Holzer, Jakobi, On the complexity of rolling block and Alice mazes, 2012, https://jlupub.ub.uni-giessen.de/bitstream/jlupub/7581/1/Ifig_report1202.pdf
+-- says: Rush Hour with cars of length two is PSPACE-complete. With unit cars and one hole, a 5 by 5 board needs 199 moves and a 5 by 7 board 699. Rolling 2 by 1 by 1 blocks is PSPACE-complete without forbidden squares. Rolling unlabeled cubes is trivial (Theorem 3 of the second).
++- says: Rush Hour with cars of length two is PSPACE-complete (Theorem 1 of the first). With unit cars and one hole, a 5 by 5 board needs 199 moves and a 5 by 7 board 699. Rolling 2 by 1 by 1 blocks is PSPACE-complete without forbidden squares. Rolling unlabeled cubes is trivial (Theorem 3 of the second).
+ - read: theorems and tables
+ - gives: Ready boards with very long solutions. Cubes whose faces matter are left, see `never_stuck`.
+ - use: Print the 5 by 5 board with 199 moves as a small hard kit.
+@@ -533,10 +542,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### tilt_many_tiles
+ - cite: Avila-Jimenez and others, General computation using slidable tiles with deterministic global forces, ITCS 2026, https://arxiv.org/abs/2512.06574 and Balanza-Martinez and others, Hierarchical shape construction and complexity for slidable polyominoes under uniform external forces, https://par.nsf.gov/servlets/purl/10179110
+-- says: Repeating the same four tilts with many unit tiles simulates a space-bounded Turing machine (Theorem 1 of the first). Free tilts with unit tiles alone are PSPACE-complete.
++- says: Repeating the same four tilts, each until nothing moves, with many unit tiles and one domino simulates a space-bounded Turing machine with a constant number of rounds for each step (Theorem 1 of the first). So it is PSPACE-complete to predict where a tile comes to rest, whether a place is ever filled or emptied, and whether a whole arrangement is reached (Theorem 2). Free tilts with unit tiles alone are PSPACE-complete by earlier papers.
+ - read: theorems
+ - gives: Our tilt puzzles with one bead are in the easy range. The hardness comes from many tiles.
+-- use: A tray with a crank that repeats one cycle computes by itself.
++- use: A tray with a crank that repeats one cycle computes by itself. Plan for one domino among the unit tiles.
+ - for: M example
+ - where: research/background/precedents.md
+ 
+@@ -569,8 +578,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### shortest_words
+ - cite: Jerrum, The complexity of finding minimum-length generator sequences, Theor. Comput. Sci. 36 (1985) 265-289 and Demaine, Eisenstat, Rudoy, Solving the Rubik's Cube optimally is NP-complete, https://arxiv.org/abs/1706.06708
+-- says: A shortest word over given permutations is PSPACE-complete to find. Optimal solution of the n by n by n cube is NP-complete.
+-- read: secondary for the first, abstract for the second
++- says: A shortest word over given permutations is PSPACE-complete to find. Optimal solution of the n by n by n cube is NP-complete (Theorem 5.32 of the second), and so is the n by n by 1 version (Theorem 4.10).
++- read: secondary for the first, theorems for the second
+ - gives: No efficient exact solver works from a short list of button permutations alone.
+ - use: Certify the shortest solution by the construction.
+ - for: cost limit
+@@ -587,7 +596,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### cyclic_shifts
+ - cite: Sai, Uehara, Viglietta, Cyclic shift problems on graphs, WALCOM 2021, https://arxiv.org/abs/2009.10981
+-- says: Two rings that share one place generate all even permutations when both lengths are odd, and otherwise all permutations (Theorem 1). Larger connected arrangements follow the same parity rule (Theorem 3). Two 4-rings that share two adjacent places give only 120 of the 720 orders of six tokens (Theorem 2). Shortest two-color solutions are NP-hard (Theorem 4).
++- says: Two rings that share one place generate all even permutations when both lengths are odd, and otherwise all permutations (Theorem 1). Larger connected arrangements follow the same parity rule (Theorem 3). Two 4-rings that share two adjacent places give only 120 of the 720 orders of six tokens (Theorem 2). Shortest two-color solutions are NP-hard (Theorem 4). About n^2 single shifts suffice for two rings with n tokens, and about n^5 in general.
+ - read: theorems
+ - gives: The exact reachable set of interlocking ring puzzles.
+ - use: A ring generator decides solvability from the ring lengths. The six-token exception is a small puzzle with a surprising unreachable set.
+@@ -598,7 +607,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### linkage_universality
+ - cite: Kapovich and Millson, Universality theorems for configuration spaces of planar linkages, https://arxiv.org/abs/math/9803150
+-- says: Every compact real algebraic set is, up to finitely many copies, the space of a planar linkage.
++- says: Every compact real algebraic set is, up to finitely many copies, the space of a planar linkage (Theorem B). So every smooth compact manifold is a union of components of such a space (Corollary C).
++- read: theorems
+ - gives: Universal topology for hinged linkages. Loose rigid bodies, one connected component and exact commands still need their own proof. See also https://arxiv.org/abs/math/9807023 and https://doi.org/10.1007/PL00009462.
+ - for: A M
+ - where: research/universal/unified_prior.md
+@@ -612,7 +622,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### concurrent_programs
+ - cite: Ziemiański, execution spaces of concurrent programs with locks, https://arxiv.org/abs/1502.04498
+-- says: Every finite simplicial complex is up to homotopy a component of the execution space of such a program, with a number of processes that grows with the complex.
++- says: Every finite simplicial complex is up to homotopy a component of the execution space of such a program (Theorem 5.9). The number of processes is the number n of vertices of the complex, and the whole space is that component together with a sphere of dimension n-2.
++- read: theorem
+ - gives: Sources of every shape with one travel meter per process. No published lower bound was found, and no_fixed_meters supplies one.
+ - for: C
+ - where: research/universal/unified_prior.md
+@@ -626,14 +637,16 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### bounded_loops
+ - cite: Goresky and Hingston, Loop products and closed geodesics, https://arxiv.org/abs/0707.3486
+-- says: Loops of bounded length on a closed manifold have finite models that grow with the bound.
++- says: Loops of bounded length on a closed manifold have finite models that grow with the bound (Section 3, by broken geodesics).
++- read: section 3
+ - gives: Why every length budget gives a finite shape.
+ - for: C E
+ - where: research/universal/unified_prior.md
+ 
+ ### hyperbolic_products
+ - cite: Kotschick and Löh, Fundamental classes not representable by products, https://arxiv.org/abs/0806.4540
+-- says: Closed hyperbolic manifolds are not dominated by nontrivial products.
++- says: Closed oriented hyperbolic manifolds of dimension at least two are not dominated by nontrivial products (Theorems 1.4 and 1.5).
++- read: theorems
+ - gives: The obstruction behind no_fixed_meters. Related tools are in https://arxiv.org/abs/2012.00612.
+ - for: C limit
+ - where: research/universal/unified_prior.md; research/universal/travel_meters.md
+@@ -648,7 +661,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### curve_shadows
+ - cite: Dobbins, Kim, Montejano, Roldán-Pensado, Shadows of a closed curve, https://arxiv.org/abs/1706.02355. Three dimensions first: Bose and others, The shadows of a cycle cannot all be paths, https://arxiv.org/abs/1507.02355 (Theorem 5)
+-- says: Of the coordinate shadows of a simple closed curve in space, at most two are simple paths (Theorem 1).
++- says: Of the coordinate shadows of a simple closed curve in space, at most two are simple paths (Theorem 1). The theorem holds in every dimension and for all sets of independent directions.
+ - read: theorem
+ - gives: A limit for `knot_cube`. A cube that carries a loop has a branching face.
+ - use: A quick test. If all three faces of a cube are mazes without branches, it has no loop.
+@@ -656,35 +669,37 @@ Search the web before proving something, then record here what was found. `says`
+ - where: research/universal/knot_cube.md
+ 
+ ### tree_shadow_knots
+-- cite: Kawamura, Construction of a lattice knot whose three shadows are all trees, J. Knot Theory Ramifications 20 (2011) 775-785, https://doi.org/10.1142/S0218216511008978
+-- says: Every two-bridge torus knot and link has a position in which all three coordinate shadows are trees.
+-- read: abstract
+-- gives: Stronger than `knot_cube` for that family. All knots, and deformation alone, are ours as far as we found.
+-- use: Read the full text before publishing `knot_cube`.
++- cite: Kawamura, Construction of a lattice knot whose three shadows are all trees, J. Knot Theory Ramifications 20 (2011) 775-785, https://doi.org/10.1142/S0218216511008978, and Kobayashi, Construction of spatial graphs whose projections along the three axes are all trees, report on a master's thesis at Waseda University, 2024, in Japanese, https://taniyama.w.waseda.jp/mathsciknot2024/reports/3-kobayashi.pdf
++- says: Every two-bridge torus knot and link has a position in which all three coordinate shadows are trees (Kawamura). Kobayashi states it for every knot, every link and every finite graph in space: each can be deformed without crossing itself until all three shadows are trees. The only exception is a graph of two or more single points without edges.
++- read: abstract for the first, statement and outline through a digest for the second
++- gives: Stronger than `knot_cube` in the shape of the shadows, for all knots. Its faces have no open rooms. The exact sizes, the exact legal positions of the rods and the deformation onto the knot inside a solid cube are what `knot_cube` adds.
++- limits: Kobayashi's report argues with pictures, gives no size, and we do not know whether it was refereed. It was not checked step by step.
++- use: Cite both before publishing `knot_cube`. Ask how large the cube has to be when all three faces are mazes without rooms.
+ - for: example bound
+ - where: research/universal/knot_cube.md
+ 
+ ### arc_index
+ - cite: Lee, No, Oh, Arc index of spatial graphs, https://arxiv.org/abs/1711.08116
+-- says: A prime link with c crossings has arc index at most c+2 (Theorem 1, after Bae and Park). A similar bound holds for graphs in space (Theorem 2).
++- says: A prime link with c crossings has arc index c+2 when it is alternating and at most c+1 otherwise (Theorem 1, after Bae and Park, and Jin and Park). A graph in space with e edges, drawn with c crossings, has arc index at most c+e+b (Theorem 2). Here b counts the one-vertex parts made of loops alone that are left after cutting at cut vertices. This is best possible.
+ - read: theorems
+-- gives: Cube sizes in terms of crossings. With `hole_free` they come to about 2c+7, 4c+7 and 3c+5 positions.
++- gives: Cube sizes in terms of crossings. With `hole_free` they come to about 2c+7, 4c+7 and 3c+5 positions. For prime knots that are not alternating, one line fewer suffices.
+ - use: State the printed size of a knot cube from its crossing number.
+ - for: bound example
+ - where: research/universal/knot_cube.md
+ 
+ ### simple_curve_linkages
+ - cite: Gallet, Koutschan, Li, Regensburger, Schicho, Villamizar, Planar linkages following a prescribed motion, https://arxiv.org/abs/1502.05623
+-- says: A bounded rational plane motion is factored into turns and becomes a linkage. When the denominator of the parametrization has degree d and no real root, 3d+2 links suffice (Proposition 7.10). For general curves they credit Abbott and Barton with a best possible bound of order d squared joints. An ellipse needs 8 links and 10 joints, where an unimproved Kempe construction has 158 links. Section 8 shows how to realize these linkages so that the bars do not collide.
+-- read: abstract and introduction
++- says: A bounded rational plane motion is factored into turns and becomes a linkage (Theorem 7.6). When the denominator of the parametrization has degree d, no real root and a larger degree than the numerators, 3d+2 links and 9d/2+1 joints suffice (Proposition 7.10). For general curves they credit Abbott and Barton with a best possible bound of order d squared joints. An ellipse needs 8 links and 10 joints, where an unimproved Kempe construction has 158 links. Section 8 gives a test for collisions of straight bars. To avoid the collisions it replaces bars by links of other shapes in separate layers.
++- read: theorems and Section 8
+ - gives: Small hinged machines that draw a chosen curve. Curves with no rational parametrization are left out.
++- limits: The linkage can have further positions that do not follow the curve, and it may pass into them where it lies flat (Remark 7.7).
+ - use: Generate a drawing linkage from a parametric curve, then thicken it with the collision test of Section 8.
+ - for: M bound
+ - where: research/background/folding.md
+ 
+ ### linkage_in_a_room
+ - cite: Depian, Haase, Nöllenburg, Schulz, Realizing planar linkages in polygonal domains, https://arxiv.org/abs/2604.05786
+-- says: Placing a unit-link chain with fixed ends in a polygon with holes, without crossings, is NP-hard (Theorem 3). For general linkages the problem is hard even when the number of joints is the parameter (Theorem 2). Three bars in a convex room take O(n log n) time (Theorem 4).
++- says: Placing a unit-link chain with fixed ends in a polygon with holes, without crossings, is NP-hard (Theorem 3). For general linkages with unit links it takes polynomial time for each fixed number of joints (Theorem 1), and the exponent has to grow with that number under the usual assumption (Theorem 2). Three bars in a convex room take O(n log n) time (Theorem 4).
+ - read: theorems
+ - gives: A plain chain in a tray with posts is already a hard placement puzzle.
+ - use: Try a tray with posts and one chain. The goal is a picture of both ends.
+@@ -693,7 +708,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### common_hinged_dissection
+ - cite: Abbott, Abel, Charlton, Demaine, Demaine, Kominers, Hinged dissections exist, https://arxiv.org/abs/0712.2094
+-- says: Any finite set of polygons of equal area has one hinged chain of pieces that folds into each of them without the pieces crossing (Theorem 1). Two polyhedra with equal volume and equal Dehn invariant also share one (Theorem 2).
++- says: Any finite set of polygons of equal area has one hinged set of pieces that folds into each of them, by continuous motion without the pieces crossing (Theorem 1). It can be made a single chain (Theorem 9). Any hinged figure can be cut further so that every two of its positions are joined by such a motion (Theorem 7). For a fixed number of polygons with corners on a grid, the number of pieces is polynomial in the number and size of the grid units. Polyhedra with equal volume and equal Dehn invariant also share a hinged dissection (Theorem 2, and Theorem 12 for more than two). Motion without crossing is not claimed in space.
+ - read: theorems
+ - gives: One connected object with several chosen outlines. The number of pieces can be very large.
+ - use: Search small hinged dissections by computer. The theorem says one exists, not that it is small.
+@@ -723,9 +738,9 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### two_axis_rotations
+ - cite: Radin and Sadun, Subgroups of SO(3) associated with tilings, https://arxiv.org/abs/math/9601202, and On 2-generator subgroups of SO(3), https://arxiv.org/abs/math/9706203
+-- says: Take turns of finite order about two axes that meet at a rational multiple of a half circle. Their group is known exactly. For perpendicular axes and orders p and q it is a free product exactly when both are odd and at least 3 (Theorem 1 and Corollary 1 of the first paper). The second paper gives every other angle (Theorems 3 and 5).
++- says: Take turns of finite order about two axes that meet at a rational multiple of a half circle. Their group is known exactly. For perpendicular axes and orders p and q, both at least 3, it is a free product exactly when both are odd (Theorem 1 and Corollary 1 of the first paper). The second paper gives every other angle (Theorems 2 to 5). There the group can be a free product with an even order too.
+ - read: theorems
+-- gives: Which pairs of turns return to finitely many positions. Apart from small cases such as the turns of a cube the group is infinite.
++- gives: Which pairs of turns return to finitely many positions. For perpendicular axes and orders at least 3 the group is finite only for p = q = 4, the turns of a cube. This follows from Theorem 2 of the second paper.
+ - limits: The turns move the whole body. With shallow cuts a piece can leave a cut region, so an infinite group does not prove jumbling.
+ - use: Check the group first. A finite group never jumbles, by `discrete_turns`.
+ - for: example word
+@@ -733,10 +748,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### hemisphere_shuffling
+ - cite: Smith, Umbanhowar, Lueptow, Ottino, The geometry of cutting and shuffling, Physics Reports 802 (2019) 1-22, and https://arxiv.org/abs/1810.05283 and https://arxiv.org/abs/1906.02807
+-- says: A hemisphere is cut and turned about two axes again and again. The cuts can fill part of the surface and leave round cells that never get cut.
+-- read: abstract
++- says: A hemisphere is cut and turned about two axes again and again. The cuts can fill part of the surface and leave round cells that never get cut. For some equal turns about axes at a suitable angle every piece returns, and the cuts form a finite pattern of polygons (second paper, Section III C and Appendix E).
++- read: abstracts, and the quoted section of the second
+ - gives: The closest studied model of a deep-cut twisty ball.
+-- limits: Mostly computed.
++- limits: Mostly computed. The second paper proves the angle of the polygons, not the whole pattern.
+ - for: example
+ - where: research/background/rotations.md
+ 
+@@ -762,10 +777,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### finitely_many_maps
+ - cite: Hardt, Semi-algebraic local-triviality in semi-algebraic mappings, American Journal of Mathematics 102 (1980) 291-302. Stated as Theorem 2.15 in https://arxiv.org/abs/0709.3283
+-- says: A continuous semialgebraic map cuts its target into finitely many pieces. Over each piece all fibers have one shape, up to homeomorphism. Basu and Vorobjov (https://arxiv.org/abs/math/0605517) bound the number of homotopy types of the fibers by a singly exponential number.
+-- read: secondary for Hardt, abstract for Basu and Vorobjov
++- says: A continuous semialgebraic map cuts its target into finitely many pieces. Over each piece all fibers have one shape, up to homeomorphism. Basu and Vorobjov (https://arxiv.org/abs/math/0605517) bound the number of homotopy types of the fibers by a singly exponential number (Theorem 2.1). For polynomials of degree d in m variables with whole coefficients up to M, the shape near a point of the set no longer changes below radius M^(-d^(cm)), and the shape of the whole no longer changes beyond radius M^(d^(cm)) (Theorems 6.2 and 6.3).
++- read: secondary for Hardt, theorems for Basu and Vorobjov
+ - gives: `small_gap_type`. A family of puzzles with real dimensions has finitely many different motion maps, and every small enough gap gives the same one.
+-- limits: It gives no usable size for a small enough gap. Gap zero can differ from all positive gaps.
++- limits: It gives no stated size for a small enough gap. The method of Theorem 6.2 should give one of the form M^(-d^(cm)), far too small to print, and this is not written down. Gap zero can differ from all positive gaps.
+ - use: Prove a claim for a sequence of gaps going to zero and get it for every small gap.
+ - for: T M
+ - where: research/background/motion.md
+diff --git a/research/background/motion.md b/research/background/motion.md
+index 194cc22..73a9827 100644
+--- a/research/background/motion.md
++++ b/research/background/motion.md
+@@ -70,7 +70,7 @@ Finitely many rigid bodies with semialgebraic shapes have a finite map of their
+ 
+ *Proof.* The pairs of a gap and a legal arrangement form a semialgebraic set. Hardt's theorem ([Theorem 2.15 here](https://arxiv.org/abs/0709.3283)) cuts the gaps into finitely many points and intervals over which the motion space has one type. Take the interval that ends at zero. The gaps at which the start reaches the goal form a semialgebraic set as well, because connected components of a semialgebraic family can be described with finitely many tests. So it is a finite union of points and intervals, and near zero it is everything or nothing. ∎
+ 
+-With more parameters the same argument gives finitely many different motion maps for a whole family of dimensions. It covers turning parts. It gives no size for $\varepsilon_0$, and gap zero can behave differently. To settle every small gap it is enough to settle a sequence of gaps that tends to zero. [Davis](https://cs.nyu.edu/~ed1/papers/path.pdf) proves a related result for shapes that are slightly smaller everywhere.
++With more parameters the same argument gives finitely many different motion maps for a whole family of dimensions. It covers turning parts. It gives no size for $\varepsilon_0$. For whole coefficients, Theorem 6.2 of [Basu and Vorobjov](https://arxiv.org/abs/math/0605517) bounds such a radius near one point, and its method may give one here. It would be far too small to print. We have not worked this out. Gap zero can behave differently. To settle every small gap it is enough to settle a sequence of gaps that tends to zero. [Davis](https://cs.nyu.edu/~ed1/papers/path.pdf) proves a related result for shapes that are slightly smaller everywhere.
+ 
+ ## Topological reductions and negative certificates
+ 
+diff --git a/research/universal/compact_machine_prior.md b/research/universal/compact_machine_prior.md
+index 5c3b816..844e876 100644
+--- a/research/universal/compact_machine_prior.md
++++ b/research/universal/compact_machine_prior.md
+@@ -192,7 +192,8 @@ https://arxiv.org/abs/1404.3801, https://epubs.siam.org/doi/10.1137/16M1065288
+ - **Chung, Demaine, Diomidova, Hendrickson, Hu, Layers, Lynch, Nag**, "Gadgets and gizmos: a formal model of simulation
+   in the gadget framework for motion planning", https://arxiv.org/abs/2612.10147 (first 100k; earlier MIT MEng thesis by
+   Hendrickson 2021). Definition 3.15: simulation is tensor product, quotient and subgizmo. Lemma 3.2: simulation gives
+-  log-space reductions. Theorem 3.29: regular gizmos are closed under finite simulation. **Gizmos are sets of traversal
++  log-space reductions. Theorem 3.29: regular gizmos are closed under finite simulation.
++  Theorem 5.10, read later: copies of one part, the 2-toggle, simulate every finite reversible gizmo. **Gizmos are sets of traversal
+   sequences, so this is a trace-level notion. It does not mention configuration-space topology or lengths.**
+ - **Viglietta**, "Gaming is a hard job, but someone has to do it!", FUN 2012, https://arxiv.org/abs/1201.4995 . Full
+   text. Metatheorems 1 to 5 cover single-use paths, tokens, keys, pressure plates and k-buttons (PSPACE-hard for doors
+diff --git a/research/universal/knot_cube.md b/research/universal/knot_cube.md
+index c0f6a6a..260b58f 100644
+--- a/research/universal/knot_cube.md
++++ b/research/universal/knot_cube.md
+@@ -44,7 +44,7 @@ The pocket cube has one open room in its yz face, and its legal positions do not
+ 
+ **Corollary.** Every finite graph is homotopy equivalent to a compact set in space whose three axis-parallel shadows are all contractible.
+ 
+-The same holds with the graph replaced by a knot or link together with one disc attached at a point. We do not know whether every graph itself, with no sheet added, can be placed in space with three contractible shadows.
++The same holds with the graph replaced by a knot or link together with one disc attached at a point. Without the sheet our construction does not give this. A report by [Kobayashi (2024, in Japanese)](https://taniyama.w.waseda.jp/mathsciknot2024/reports/3-kobayashi.pdf) states more: every finite graph in space, except two or more single points without edges, can be deformed without crossing itself until all three shadows are trees. For connected graphs and for knots and links the sheet is then not needed. The report argues with pictures and gives no size. We have not checked its proof step by step.
+ 
+ ## Reproduce
+ 
+@@ -58,4 +58,4 @@ The [checker](../../lab/test_hole_free.py) builds five torus knots from tables w
+ 
+ The statement is about the set of positions of ideal rods. A player feels the knot only as a long route without shortcuts. We have not built one.
+ 
+-[Adam Goucher's trefoil and linked rings](https://cp4space.hatsya.com/2012/12/12/treefoil/) already have three tree shadows, inside a $9\times9\times9$ box for the trefoil. That is stronger than our result for this one knot, because its shadows contain no room. [Bose, De Carufel, Dobbins, Kim and Viglietta](https://arxiv.org/abs/1507.02355) survey the question of tree shadows and prove which combinations of paths are impossible. We opened both. [Kawamura (2011)](https://doi.org/10.1142/S0218216511008978) places every two-bridge torus knot and link with three tree shadows, which is stronger than our result for that family. We read only the abstract. A targeted search found no statement about all knots, and we claim no priority.
++[Adam Goucher's trefoil and linked rings](https://cp4space.hatsya.com/2012/12/12/treefoil/) already have three tree shadows, inside a $9\times9\times9$ box for the trefoil. That is stronger than our result for this one knot, because its shadows contain no room. [Bose, De Carufel, Dobbins, Kim and Viglietta](https://arxiv.org/abs/1507.02355) survey the question of tree shadows and prove which combinations of paths are impossible. We opened both. [Kawamura (2011)](https://doi.org/10.1142/S0218216511008978) places every two-bridge torus knot and link with three tree shadows, which is stronger than our result for that family. We read only the abstract. Kobayashi's report, cited above, states three tree shadows for all knots, links and graphs in space. That is stronger than our result in the shape of the shadows, and we claim no priority. We found no earlier statement with the sizes given here or with the exact legal positions of a cube.
+diff --git a/research/universal/universal_puzzle_prior.md b/research/universal/universal_puzzle_prior.md
+index d994973..cd0c078 100644
+--- a/research/universal/universal_puzzle_prior.md
++++ b/research/universal/universal_puzzle_prior.md
+@@ -57,13 +57,13 @@ and the simplex graph. It is easier to prove in Lean and easier to build. I foun
+ 
+ ### 1.2 The gizmo framework, compared exactly
+ 
+-*Gadgets and Gizmos*, https://arxiv.org/abs/2612.10147. The text that could be read stops inside Definition 5.3, also in the HTML version and in the 2021 thesis
+-(https://erikdemaine.org/theses/dhendricksonM.pdf). **So Theorems 5.8, 5.10 and 5.11 could not be read.**
++*Gadgets and Gizmos*, https://arxiv.org/abs/2612.10147. A later check opened the PDF and read Section 5 with the proof of Theorem 5.10.
+ * Definition 3.6 [T]: a gizmo is a *set of traversal sequences* on a set of locations, closed under joining a->b, b->c into a->c and under inserting a->a.
+ * Definition 3.15 [T]: simulation = tensor product of gizmos, quotient of locations, restriction to some locations, up to isomorphism. So it is equality of two languages of traversal sequences.
+ * Definition 4.5 [T]: a regular gizmo is reversible if a reversible NFA with one starting state recognises it (each transition a->b: s->s' comes with b->a: s'->s). Definition 4.14 and Theorem 4.13 [T]: equivalently XYZ => XYY^-1YZ and XZ,Y => XX^-1Y.
+ * Corollary 4.15 [T]: reversible gizmos are closed under arbitrary simulation. Corollary 4.10 [T] is the same for finite unions of reversible gizmos. Theorem 4.9 and 4.13 are characterisations, not simulation results.
+-* Theorem 5.10 [C, Tables 1 to 3]: the 2-toggle is universal for reversible gizmos. Confirmed in prose in https://erikdemaine.org/theses/dhendrickson.pdf, Section 2.4 [T]: "the 2-toggle for reversible gizmos". I could not confirm what Theorem 5.11 says.
++* Theorem 5.10 [T]: the 2-toggle is universal for regular reversible prefix-closed gizmos. One part is enough for every finite reversible puzzle of one token. The construction takes half a 2-toggle (a 1-toggle) for each state and one 2-toggle for each directed transition. One intended move passes six tunnels and leaves everything else as it was [I, from Figure 25].
++* Theorem 5.8 [T]: the door is universal for regular prefix-closed gizmos. Corollary 5.9 gives the same for a self-closing door, and Corollary 5.11 gives the result of Theorem 5.10 for the tripwire-lock. Corollary 5.16: the locking 2-toggle is universal for balanced reversible gizmos.
+ * *Walking through Doors is Hard*, https://arxiv.org/abs/2006.01256 [T], Section 1.1 (simulation by legal traversal sequences) and Theorem 2.4: self-closing doors simulate every gadget, with one door per state and two tunnels per transition. Doors are not reversible.
+ 
+ | | gizmos | UniversalPuzzle |
+@@ -71,7 +71,7 @@ and the simplex graph. It is easier to prove in Lean and easier to build. I foun
+ | who moves | one agent walking through a network; its walk selects the gadget change | free flips of any piece |
+ | what is kept | the set of possible traversal sequences | exact number of visible moves between any two states |
+ | every hidden state | not promised: a nondeterministic automaton may have got stuck and the language does not show it [I] | yes, no hidden state is a dead end |
+-| length | not kept; no discussion of timing found | kept exactly |
++| length | not stated; in the construction of Theorem 5.10 each move that changes place or state costs six passages | kept exactly |
+ | size | finite; no bound in the parts read | explicit |
+ | local rule | 2-toggle: 2 states, 4 locations | clauses on 3 binary variables |
+ | same idea | reversible in, reversible out (Cor 4.15), and one reversible gadget generates all reversible behaviour (Thm 5.10) | undoable iff machine |
+@@ -158,6 +158,5 @@ Lower bound: 2^(N(N-1)/2) labelled graphs need that many settings, as in Shannon
+ 6. Shadows of a cycle, Theorem 5: no reversible loop on Oskar's cube if all three face mazes are simple paths.
+ 
+ ## Limits of this check
+-* Theorems 5.8 to 5.11 of 2612.10147 were never visible; only the authors' tables. A person should open the PDF.
+ * 2612.46944 has not been opened. https://arxiv.org/pdf/1409.3892 and 2611.05614 were read only in part.
+ * "No source found" means only what the searches listed above returned.

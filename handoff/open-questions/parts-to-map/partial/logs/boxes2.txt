@@ -1,0 +1,31 @@
+bolt_keyhole.json solvable True expected True rooms 2 slides 2 grid moves 2 places 5 expected 5 0.1 s
+bolt_slot.json solvable True expected True rooms 1 slides 1 grid moves 1 places 3 expected 4 0.1 s
+bolt_slot_closed.json solvable False expected False rooms 1 slides None grid moves None places 2 expected 3 0.1 s
+burr_cube_in_cage.json solvable True expected None rooms 50 slides 4 grid moves 4 places 17 expected None 0.3 s
+burr_dereks_dozen.json timeout 25 s
+burr_glar.json timeout 25 s
+burr_pelikan.json timeout 25 s
+burr_six_solid.json solvable True expected None rooms 1 slides 1 grid moves 1 places 13 expected None 0.2 s
+false_twin_a.json solvable True expected True rooms 1 slides 1 grid moves None places 3 expected None 0.1 s
+false_twin_b.json solvable False expected False rooms 1 slides None grid moves None places 1 expected 1 0.1 s
+ferry.json solvable True expected True rooms 296 slides 7 grid moves 7 places 61 expected 61 0.1 s
+ferry_gap.json solvable True expected True rooms 461 slides 7 grid moves 7 places 61 expected 61 0.1 s
+hook.json solvable True expected True rooms 1 slides 2 grid moves 2 places 6 expected 6 0.1 s
+hook_gap.json solvable True expected True rooms 1 slides 2 grid moves 2 places 6 expected 6 0.1 s
+klotski_small.json solvable True expected True rooms 12044 slides 25 grid moves 25 places 334 expected 334 0.6 s
+klotski_small_gap.json solvable True expected True rooms 22676 slides None grid moves 25 places 20398 expected 334 17.1 s
+packing_alpackino.json timeout 25 s
+plates_rods_1.json solvable True expected True rooms 4 slides 3 grid moves 3 places 8 expected 8 0.1 s
+plates_rods_2_apart.json solvable False expected False rooms 2 slides None grid moves None places 3 expected 3 0.1 s
+plates_rods_3.json solvable True expected True rooms 9 slides 3 grid moves 3 places 16 expected 16 0.1 s
+punched_card_1.json solvable True expected True rooms 6 slides 1 grid moves 1 places 10 expected 11 0.0 s
+punched_card_1_blank.json solvable False expected False rooms 1 slides None grid moves None places 4 expected 4 0.0 s
+punched_card_2.json solvable True expected True rooms 13 slides 7 grid moves 7 places 25 expected 27 0.1 s
+tiles_2x2.json solvable True expected True rooms 12 slides 6 grid moves 6 places 12 expected 12 0.1 s
+tiles_2x2_gap.json solvable True expected True rooms 12 slides 6 grid moves 6 places 12 expected 12 0.0 s
+tiles_2x2_odd.json solvable False expected False rooms 12 slides None grid moves None places 12 expected 12 0.1 s
+tiles_3x2.json solvable True expected True rooms 1952 slides 18 grid moves 18 places 360 expected 360 0.3 s
+tiles_3x2_gap.json solvable True expected True rooms 2736 slides 18 grid moves 18 places 360 expected 360 0.2 s
+universal_box_1.json solvable True expected True rooms 33 slides 4 grid moves 4 places 60 expected 60 0.1 s
+universal_box_1_stuck.json solvable False expected False rooms 8 slides None grid moves None places 13 expected 13 0.1 s
+universal_box_2_path.json solvable True expected True rooms 159 slides 7 grid moves 7 places 238 expected 238 0.1 s

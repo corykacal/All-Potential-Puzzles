@@ -1,0 +1,31 @@
+# full chains in at most S subsets of [d]; and linear extensions of posets with at most S ideals
+import itertools,time,random,math
+Fib=[0,1,1,2,3,5,8,13,21,34]
+from fractions import Fraction as Q
+def CP(d,h):
+    if 2*h<=d: return 2**h,2**h
+    l,r=divmod(4*d-3*h,5); j,r2=divmod(2*h-d,5); assert r==r2
+    if l>=1: v=2**(l-1)*6**j*Fib[r+3]; return v,v
+    c=[Q(1),Q(8,6),Q(14,6),Q(4),Q(6)][r]*6**j; p=[Q(1),Q(8,6),Q(14,6),Q(22,6),Q(6)][r]*6**j
+    return int(c),int(p)
+# posets: naturally labelled, add max element over an ideal; state= ideal list
+t=time.time()
+def canon(d): pass
+cur={(): None}
+# dedupe by sorted ideal family under a cheap invariant is risky, keep labelled but bound the ideals
+posets=[frozenset([0])]
+for d in range(1,9):
+    S=d+1+10; new=set()
+    for I in posets:
+        for base in I:
+            J=set(I)|{i|(1<<(d-1)) for i in I if base&~i==0}
+            if len(J)<=S: new.add(frozenset(J))
+    posets=new; best={}
+    for I in posets:
+        P={0:1}
+        for s in sorted(I,key=lambda s:bin(s).count('1')):
+            if s: P[s]=sum(P[s^(1<<i)] for i in range(d) if s>>i&1 and s^(1<<i) in I)
+        n=P[(1<<d)-1]
+        for h in range(len(I)-d-1,4*d//3+1): best[h]=max(best.get(h,0),n)
+    print('posets',d,len(posets),'mismatch',[(h,best[h],CP(d,h)[1]) for h in best if best[h]!=CP(d,h)[1]],round(time.time()-t),flush=True)
+    if time.time()-t>60 or len(posets)>400000:break
