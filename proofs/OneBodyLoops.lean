@@ -2752,4 +2752,95 @@ theorem wall_cover {j : Nat} (hj : j ≤ m) {x y d : R} (w : OnWall n m 1 x y) (
 
 end Label
 
+
+section Label
+
+variable {R : Type} [Fld R] {G : Type} [Grp G] {n m : Nat} {S : Nat → Nat → Bool}
+
+/-- Two rooms do not share a line `x = t`. -/
+theorem same_room {p q : Nat} {t : R} (a : nat (col m 0 p) ≤ t) (b : t ≤ nat (col m (m+1) p))
+    (c : nat (col m 0 q) ≤ t) (d : t ≤ nat (col m (m+1) q)) : p = q := by
+  have z := zero_lt_one (R := R)
+  rcases Nat.lt_trichotomy p q with h | h | h
+  · have v := nat_lt (R := R) (room_lt (m := m) (i := 0) (k := m+1) (Nat.le_refl _) h)
+    exact (show False by lin only [v, b, c, z]).elim
+  · exact h
+  · have v := nat_lt (R := R) (room_lt (m := m) (i := 0) (k := m+1) (Nat.le_refl _) h)
+    exact (show False by lin only [v, d, a, z]).elim
+
+theorem free_cover (hS : ∀ p, p < n → ∃ j, j ≤ m ∧ S j p = true) {P : Co → R} (f : Free n m S P) :
+    ∃ k : Nat × Kind, Valid n m S k.1 k.2 ∧ In (lowCell n m k.1 k.2).list P := by
+  have hh := half_half (R := R)
+  rcases free_pt f with ⟨x, y, e, w⟩ | ⟨j, x, y, d, hj, d0, d1, e, h, r⟩
+  · have pick : ∃ j, j ≤ m ∧ ∀ p, p < n → nat (col m 0 p) ≤ x → x ≤ nat (col m (m+1) p) → y = 1 → S j p = true := by
+      by_cases u : ∃ p, p < n ∧ nat (col m 0 p) ≤ x ∧ x ≤ nat (col m (m+1) p)
+      · obtain ⟨p, hp, a, b⟩ := u
+        obtain ⟨j, hj, s⟩ := hS p hp
+        exact ⟨j, hj, fun q _ c d _ => by rw [← same_room a b c d]; exact s⟩
+      · exact ⟨0, Nat.zero_le _, fun p hp a b _ => (u ⟨p, hp, a, b⟩).elim⟩
+    obtain ⟨j, hj, t⟩ := pick
+    obtain ⟨k, v, i⟩ := wall_cover hj w (le_refl 0) (le_of_lt half_pos) t
+    exact ⟨(j, k), v, by rw [e j]; exact i⟩
+  · rcases lt_or_ge d (half 1) with u | u
+    · rcases r with r | ⟨w, _⟩
+      · rw [r] at u
+        exact (show False by lin only [u, hh, half_pos (R := R)]).elim
+      · obtain ⟨k, v, i⟩ := wall_cover (S := S) hj w (le_of_lt d0) (le_of_lt u) fun p _ a b c =>
+          open_room h (fun k l l' => by rw [c]; exact under_one (ceil_bounds m k l l').2) a b
+        exact ⟨(j, k), v, by rw [e]; exact i⟩
+    · refine ⟨(j, .up), hj, ?_⟩
+      rw [e]
+      obtain ⟨b, k, hk, l, l', s⟩ := h
+      have a1 := nat_nonneg (R := R) k
+      have a2 := nat_le (R := R) hk
+      refine in_box.mpr ⟨rfl, ?_, ?_, ?_, ?_, u, d1⟩
+      · show (0 : R) ≤ x; lin only [a1, l]
+      · show x ≤ nat (n*(m+2)) + 1; lin only [a2, l']
+      · show bottom m ≤ y; lin only [b]
+      · show y ≤ 1
+        rcases s with s | ⟨_, s⟩
+        · exact le_of_lt (under_one (le_trans s (ceil_bounds m k (by lin only [l]) (by lin only [l'])).2))
+        · exact s
+
+theorem left_of {i k p q : Nat} (hi : i ≤ m+1) (hk : k ≤ m+1) : col m k q < col m i p ↔ q < p ∨ (q = p ∧ k < i) := by
+  constructor
+  · intro h
+    rcases Nat.lt_trichotomy q p with u | u | u
+    · exact .inl u
+    · subst u; unfold col at h; exact .inr ⟨rfl, by omega⟩
+    · have v := room_lt (m := m) (i := k) (k := i) hi u
+      omega
+  · rintro (h | ⟨h, l⟩)
+    · exact room_lt hk h
+    · subst h; unfold col; omega
+
+/-- Give every room a group element such that the product over the open rooms of each page
+is `1`. Then there is a good label on all free positions that is the rough label on each piece. -/
+theorem count_label {x : Nat → G} (rel : ∀ j, j ≤ m → pr x (fun q => S j q = true) n = 1)
+    (hS : ∀ p, p < n → ∃ j, j ≤ m ∧ S j p = true) :
+    ∃ L : (Co → R) → (Co → R) → G, Good (Free n m S) L ∧ ∀ k : Nat × Kind, Valid n m S k.1 k.2 →
+      ∀ P Q, Seg (Free n m S) P Q → In (lowCell n m k.1 k.2).list P → In (lowCell n m k.1 k.2).list Q →
+        L P Q = rough n m S x P Q := by
+  refine cells_good (fun k => cell_affine _) lowNames_all (fun P f => free_cover hS f) ?_
+  rintro ⟨j, k⟩ v
+  cases k with
+  | up => exact up_good fun P h p => p (in_box.mp h).2.2.2.2.2.1
+  | bot => exact bot_good v _ _ _ _
+  | lend => exact left_good v _ _ _ _
+  | rend => exact right_good v (rel j v) _ _ _ _
+  | strip e => exact strip_good v.1 e
+  | sideL p =>
+    have hj : j ≤ m := v.1
+    refine side_good hj (fun q => q < p) (fun q _ => ?_) (fun q _ => ?_) _ _
+    · rw [left_of (by omega) (by omega)]; omega
+    · rw [left_of (by omega) (by omega)]; omega
+  | sideR p =>
+    have hj : j ≤ m := v.1
+    refine side_good hj (fun q => q ≤ p) (fun q _ => ?_) (fun q _ => ?_) _ _
+    · rw [left_of (by omega) (by omega)]; omega
+    · rw [left_of (by omega) (by omega)]; omega
+  | roof p => exact roof_good v.1 v.2.1 v.2.2 _ _
+
+end Label
+
 end OneBodyLoops
