@@ -82,6 +82,8 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can identical fastest solutions hide different rules? | [Language census](background/behavior.md) · [Independent witnesses](boards/discriminators.md) · [The missing track](observation/diagnosis.md) · [Probing at different scales](background/stretch.md) |
 | Which puzzles deserve more work? | [Scores for 36 puzzles from model judges](puzzles/puzzle_ranking.md) |
 | What are the Chinese rings or Hanoi as a box of plates and hidden rods? | [Ten classic puzzles, rule by rule](puzzles/classic_rod_boxes.md) · [Program](../lab/classic_rod_boxes.py) |
+| Which moves will stick in printed plastic? | [When friction stops a move](puzzles/friction.md) · [Website audit](puzzles/friction_audit_site.md) · [Lab audit](puzzles/friction_audit_lab.md) |
+| Do the generated parts have the gaps they promise? | [Measured gaps, walls and plates, partial](puzzles/print_measurements.md) |
 | When can tipping into one corner reset a tray? | [Landslide resets](puzzles/landslide_reset.md) |
 | How long can the way out of a Loom card get? | [Length against choice](puzzles/loom_length.md) |
 | Which puzzles are worked out but not built? | [Seventeen that turn, tip, roll or fold](puzzles/puzzle_ideas_turning.md) · [Twelve that slide or lock](puzzles/puzzle_ideas_sliding.md) |

@@ -2,6 +2,8 @@
 
 **Status.** Sums on shapes, no second reading. Nothing was printed, so every verdict comes from shapes and friction values. It describes the files in `docs/` on 2 January 2027, and none of the proposed changes are in it.
 
+**Since then.** The website now has the wider Dials pin and cap, the 40 degree Tilt, the finger dishes in Sliders and Ferry, the softer Interlocks edges, the Roll advice and the 2.5 mm Snake cord. The table below describes the shapes before those changes. The Dials limits were worked out again: 1.60 at 1 mm up the cap, 0.91 at 4 mm and 0.58 at 8 mm with two discs, and 1.16, 0.75 and 0.51 with three.
+
 **Short answer.** Two puzzles stick. Tilt needs a tilt of about 40 degrees, and the page shows 9. In Dials the pin locks when it is pushed high on its cap. Ferry, Sliders, Interlocks and Snake are tight. Roll and Relay are fine.
 
 The rules behind the sums are in [when friction stops a move](friction.md). The same check for unfinished puzzles is in [the lab audit](friction_audit_lab.md). The programs are packed in [lab/engine/sim](../../lab/engine/sim/README.md).
