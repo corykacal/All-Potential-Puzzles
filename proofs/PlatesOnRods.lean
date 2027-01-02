@@ -1,6 +1,7 @@
 /-!
-WORK IN PROGRESS. So far this file holds the definitions and a full list of the arrangements
-of plates and rods in the box. Still unproved: the play and the theorem itself.
+WORK IN PROGRESS. So far this file holds the definitions, a full list of the arrangements of
+plates and rods in the box, and the walks of the rods while the plates stand still. Still
+unproved: the play with plates and the theorem itself.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -736,5 +737,143 @@ theorem fits_iff {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i 
           exact rods_apart (plan code N F) r.val t.val
             (fun e => ne (congrArg Sum.inr (Fin.ext (Int.ofNat.inj e)))) _ _ _ _
             (bit_or _) (bit_or _) (good r) (good t) x y z h g
+
+/-! ### Playing with plates and rods -/
+
+theorem Box.Play.trans {B : Box V} {a b c : B.Part → Place} {k m : Nat} (p : B.Play a k b)
+    (q : B.Play b m c) : B.Play a (k + m) c := by
+  induction q with
+  | stay _ => exact p
+  | hidden _ other move ok ih => exact .hidden ih other move ok
+  | visible _ move ok ih => exact .visible ih move ok
+
+theorem bit_step {a b : Bool} (h : b ≠ a) : bit b = bit a + 1 ∨ bit b = bit a - 1 := by
+  cases a <;> cases b
+  · exact absurd rfl h
+  · exact .inl rfl
+  · exact .inr rfl
+  · exact absurd rfl h
+
+/-- Every rule allows the place of its rod. -/
+def Seated (F : List (Rule I)) (s : I → Bool) (w : Fin F.length → Bool × Bool) : Prop :=
+  ∀ r, Allowed (F.get r) s (w r)
+
+theorem seated_meets {F : List (Rule I)} {s : I → Bool} {w : Fin F.length → Bool × Bool}
+    (h : Seated F s w) : Meets F s := by
+  intro c hc
+  obtain ⟨r, hr⟩ := List.get_of_mem hc
+  exact hr ▸ allowed_holds (h r)
+
+theorem meets_seated {F : List (Rule I)} (small : ∀ c, c ∈ F → c.length ≤ 3) {s : I → Bool}
+    (h : Meets F s) : ∃ w, Seated F s w := by
+  have each : ∀ r : Fin F.length, ∃ v, Allowed (F.get r) s v := fun r =>
+    holds_allowed (small _ (List.get_mem F r.val r.isLt)) (h _ (List.get_mem F r.val r.isLt))
+  exact ⟨fun r => Classical.choose (each r), fun r => Classical.choose_spec (each r)⟩
+
+/-- All rods together have places that suit both ends of a legal move of one plate. -/
+theorem seated_shared {F : List (Rule I)} (small : ∀ c, c ∈ F → c.length ≤ 3) {s t : I → Bool}
+    (move : OneMove s t) (hs : Meets F s) (ht : Meets F t) :
+    ∃ w, Seated F s w ∧ Seated F t w := by
+  have each : ∀ r : Fin F.length, ∃ v, Allowed (F.get r) s v ∧ Allowed (F.get r) t v := fun r =>
+    allowed_shared (small _ (List.get_mem F r.val r.isLt)) move
+      (hs _ (List.get_mem F r.val r.isLt)) (ht _ (List.get_mem F r.val r.isLt))
+  exact ⟨fun r => Classical.choose (each r), fun r => (Classical.choose_spec (each r)).1,
+    fun r => (Classical.choose_spec (each r)).2⟩
+
+/-- Rod `r` goes to the place `v`. -/
+def put {m : Nat} (w : Fin m → Bool × Bool) (r : Fin m) (v : Bool × Bool) :
+    Fin m → Bool × Bool :=
+  fun t => if t = r then v else w t
+
+theorem put_same {m : Nat} (w : Fin m → Bool × Bool) (r : Fin m) (v : Bool × Bool) :
+    put w r v r = v := if_pos rfl
+
+theorem put_other {m : Nat} (w : Fin m → Bool × Bool) {r t : Fin m} (v : Bool × Bool)
+    (ne : t ≠ r) : put w r v t = w t := if_neg ne
+
+theorem hop_near {u v : Bool × Bool} (h : Hop u v) :
+    Near (bit u.1, 0, bit u.2) (bit v.1, 0, bit v.2) := by
+  rcases h with ⟨h, e⟩ | ⟨e, h⟩
+  · exact .inl ⟨bit_step h, rfl, by rw [e]⟩
+  · exact .inr (.inr ⟨by rw [e], rfl, bit_step h⟩)
+
+section play
+
+variable {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+  (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3)
+include inj lt small
+
+/-- One rod walks while everything else stands still. -/
+theorem rod_walk {s : V ⊕ H → Bool} {w : Fin F.length → Bool × Bool} (ok : Seated F s w)
+    (r : Fin F.length) {v : Bool × Bool} (walk : Walk (Allowed (F.get r) s) (w r) v) :
+    (build code N F).Play (place s w) 0 (place s (put w r v)) ∧ Seated F s (put w r v) := by
+  have seat : ∀ u, Allowed (F.get r) s u → Seated F s (put w r u) := by
+    intro u hu t
+    by_cases e : t = r
+    · subst e
+      rw [put_same]
+      exact hu
+    · rw [put_other _ _ e]
+      exact ok t
+  have fits : ∀ u, Allowed (F.get r) s u → (build code N F).Fits (place s (put w r u)) :=
+    fun u hu => (fits_iff inj lt small _).mpr ⟨s, _, rfl, seat u hu⟩
+  induction walk with
+  | stay h =>
+    have same : put w r (w r) = w := by
+      funext t
+      by_cases e : t = r
+      · subst e
+        exact put_same _ _ _
+      · exact put_other _ _ e
+    refine ⟨?_, seat _ h⟩
+    have := fits _ h
+    rw [same] at this ⊢
+    exact .stay this
+  | @hop u v _ hop hv ih =>
+    refine ⟨.hidden (p := .inr r) ih.1 (fun _ => by simp [build]) ⟨?_, ?_⟩ (fits v hv), seat _ hv⟩
+    · show Near (bit (put w r u r).1, 0, bit (put w r u r).2)
+        (bit (put w r v r).1, 0, bit (put w r v r).2)
+      rw [put_same, put_same]
+      exact hop_near hop
+    · intro q hq
+      cases q with
+      | inl _ => rfl
+      | inr t =>
+        have ne : t ≠ r := fun e => hq (congrArg Sum.inr e)
+        show (bit (put w r v t).1, 0, bit (put w r v t).2) =
+          (bit (put w r u t).1, (0 : Int), bit (put w r u t).2)
+        rw [put_other _ _ ne, put_other _ _ ne]
+
+/-- While the plates stand still, the rods can go from any allowed places to any others. -/
+theorem rods_joined {s : V ⊕ H → Bool} {w w' : Fin F.length → Bool × Bool} (ok : Seated F s w)
+    (ok' : Seated F s w') : (build code N F).Play (place s w) 0 (place s w') := by
+  have part : ∀ k, k ≤ F.length → ∃ u, (∀ r : Fin F.length, u r = if r.val < k then w' r else w r) ∧
+      Seated F s u ∧ (build code N F).Play (place s w) 0 (place s u) := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      exact ⟨w, fun r => by simp, ok, .stay ((fits_iff inj lt small _).mpr ⟨s, _, rfl, ok⟩)⟩
+    | succ k ih =>
+      intro hk
+      obtain ⟨u, hu, seated, play⟩ := ih (by omega)
+      have walk := allowed_joined (seated ⟨k, hk⟩) (ok' ⟨k, hk⟩)
+      obtain ⟨more, seated'⟩ := rod_walk inj lt small seated ⟨k, hk⟩ walk
+      refine ⟨_, fun r => ?_, seated', play.trans more⟩
+      by_cases e : r = ⟨k, hk⟩
+      · subst e
+        rw [put_same, if_pos (by simp only; omega)]
+      · have ne : r.val ≠ k := fun h => e (Fin.ext h)
+        rw [put_other _ _ e, hu]
+        by_cases less : r.val < k
+        · rw [if_pos less, if_pos (by omega)]
+        · rw [if_neg less, if_neg (by omega)]
+  obtain ⟨u, hu, -, play⟩ := part F.length (Nat.le_refl _)
+  have : u = w' := by
+    funext r
+    rw [hu, if_pos r.isLt]
+  exact this ▸ play
+
+end play
 
 end PlatesOnRods
