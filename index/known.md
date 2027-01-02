@@ -19,6 +19,14 @@ Search the web before proving something, then record here what was found. `says`
 - where: proofs/PlatesOnRods.lean
 - read: section 7
 
+### logic_engine
+- cite: The idea of Bhatt, Cosmadakis and of Eades, Whitesides, described in Tikhomirov, On complexity of multidistance graph recognition in R^1, 2017, https://arxiv.org/abs/1710.05140; see also The three dimensional logic engine, https://www.cs.mcgill.ca/~sue/gd04.pdf
+- says: Rods on a shared axle carry flags inside a frame. Each rod can point either way, and each flag can be flipped. The device lies flat without collisions exactly when a list of rules "these three are not all equal" has a solution. It is used to prove that drawing problems are NP-hard.
+- read: secondary, search extracts that describe the device
+- gives: An older picture of rods whose collisions are the rules, close to `plates_on_rods`. It is used to ask whether a flat position exists. `plates_on_rods` also proves which moves join the legal positions, for solid parts in a closed box and for every list of rules.
+- for: M cost example
+- where: proofs/PlatesOnRods.lean; research/background/complexity.md
+
 ### network_counting
 - cite: Riordan, Shannon, The number of two-terminal series-parallel networks, J. Math. Phys. 21, 83-93, 1942, scan at https://oeis.org/A000084/a000084_1.pdf; Dunne, The Complexity of Boolean Networks, Academic Press, 1988
 - says: There are too few small series-parallel networks for all on-off functions of n inputs. Almost every function needs a formula of size above about 2^n / log n (Theorem 4.1 in the book, credited there to the 1942 paper).
@@ -207,6 +215,14 @@ Search the web before proving something, then record here what was found. `says`
 - use: The starting point of the carried rider in the open questions.
 - for: M example
 - where: research/universal/two_keys.md; proofs/PlatesOnRods.lean
+
+### mechanical_card_locks
+- cite: Preddey, Mechanical card lock, US patent 5884511, 1999, https://patents.google.com/patent/US5884511A/en; MacArthur, Sliding logic, https://github.com/jmacarthur/slidinglogic
+- says: In the lock, slots cut in a card set how far each of several plates travels, and the bolt is freed only when all plates match the stored pattern. The second source builds an OR gate from sliding plates after Zuse, driven by a hand lever that runs a fixed cycle.
+- read: secondary, digests of the patent and of the project page
+- gives: Working examples of a card that programs sliders and of plates that compute. The lock tests for one stored pattern, and the gate follows a cycle. `punched_card` lets the card choose every rule about which slider may move next, and neither source claims that.
+- for: M example
+- where: research/universal/punched_card.md
 
 ### puzzle_box_graphs
 - cite: Lin, Wang, Cheng, Hsiao, Structural analysis of traditional Chinese puzzle boxes, Mechanical Sciences 15, 645-651, 2024, https://ms.copernicus.org/articles/15/645/2024/
