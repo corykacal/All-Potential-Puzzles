@@ -1412,4 +1412,103 @@ theorem every_puzzle_keeps_loops {n : Nat} (R : (Fin n → Bool) → Prop) :
   rw [e3] at all
   exact all
 
+/-! ### Two places are not enough
+
+A rod has four places. Suppose that every part of a machine has only two places and every
+condition is about two parts. By step 1 this machine has no loops, so it can only serve a puzzle
+without loops. Three pieces that are never all in the same place are a puzzle with a loop. The six
+legal positions form a ring, and no square of the ring is legal. -/
+
+/-- A machine without loops only serves puzzles without loops. -/
+theorem two_places_lose_loops [Listed I] {e : V → I} {R : (V → Bool) → Prop}
+    {S : (I → Bool) → Prop} (M : Major S) (A : SameLoops e R S) {x y : V → Bool}
+    {a b : List (V → Bool)} (h : Walk R x a y) (k : Walk R x b y) : Deform R x a b := by
+  obtain ⟨s, hs, rfl⟩ := A.fill x h.first
+  obtain ⟨t, ht, rfl⟩ := A.fill y h.last
+  obtain ⟨a', ha, rfl⟩ := A.lift hs ht h
+  obtain ⟨b', hb, rfl⟩ := A.lift hs ht k
+  exact (A.loops ha hb).1 (no_loops M ha hb)
+
+/-- Three pieces that are never all in the same place. -/
+def Mixed (x : Fin 3 → Bool) : Prop := ¬ (x 0 = x 1 ∧ x 1 = x 2)
+
+theorem third : ∀ {i j : Fin 3}, i ≠ j →
+    ∃ k, k ≠ i ∧ k ≠ j ∧ ∀ x, Mixed x → ¬ (x i = x k ∧ x j = x k)
+  | 0, 0, n | 1, 1, n | 2, 2, n => absurd rfl n
+  | 0, 1, _ | 1, 0, _ => ⟨2, by decide, by decide, fun x m e => m (by rw [e.1, e.2]; simp)⟩
+  | 0, 2, _ | 2, 0, _ => ⟨1, by decide, by decide, fun x m e => m (by rw [e.1, e.2]; simp)⟩
+  | 1, 2, _ | 2, 1, _ => ⟨0, by decide, by decide, fun x m e => m (by rw [e.1, e.2]; simp)⟩
+
+/-- Every square has an illegal corner. -/
+theorem no_square {x y z u : Fin 3 → Bool} {i j : Fin 3} (n : i ≠ j) (f : Flip i x y)
+    (g : Flip j y z) (f' : Flip j x u) (g' : Flip i u z) (hx : Mixed x) (hy : Mixed y)
+    (hz : Mixed z) (hu : Mixed u) : False := by
+  obtain ⟨k, ki, kj, alike⟩ := third n
+  have yk := f.2 k ki
+  have uk := f'.2 k kj
+  have zk := (g.2 k kj).trans yk
+  have yj := f.2 j n.symm
+  have ui := f'.2 i n
+  have zi := g.2 i n
+  have zj := g'.2 j n.symm
+  by_cases a : x i = x k
+  · by_cases b : x j = x k
+    · exact alike x hx ⟨a, b⟩
+    · exact alike u hu ⟨by rw [ui, uk, a], by rw [uk]; exact bool_eq f'.1 fun e => b e.symm⟩
+  · have yi : y i = x k := bool_eq f.1 fun e => a e.symm
+    by_cases b : x j = x k
+    · exact alike y hy ⟨by rw [yi, yk], by rw [yj, yk, b]⟩
+    · exact alike z hz ⟨by rw [zi, zk, yi],
+        by rw [zj, zk]; exact bool_eq f'.1 fun e => b e.symm⟩
+
+/-- How often piece 0 is switched on while piece 1 is on, less how often it is switched off. -/
+def turns : (Fin 3 → Bool) → List (Fin 3 → Bool) → Int
+  | _, [] => 0
+  | x, y :: a =>
+    (if x 1 && y 1 then (if y 0 then 1 else 0) - (if x 0 then 1 else 0) else 0) + turns y a
+
+theorem turns_keep {x : Fin 3 → Bool} {a b : List (Fin 3 → Bool)} (d : Deform Mixed x a b) :
+    Mixed x → turns x a = turns x b := by
+  induction d with
+  | refl _ _ => exact fun _ => rfl
+  | symm _ ih => exact fun h => (ih h).symm
+  | trans _ _ ih1 ih2 => exact fun h => (ih1 h).trans (ih2 h)
+  | cons ok _ _ ih => intro _; simp only [turns, ih ok]
+  | @back x y a _ _ =>
+    intro _
+    simp only [turns]
+    cases x 0 <;> cases x 1 <;> cases y 0 <;> cases y 1 <;> simp <;> omega
+  | square _ n oy oz ou f g f' g' => exact fun h => (no_square n f g f' g' h oy oz ou).elim
+
+/-- The position with the given places. -/
+def spot (a b c : Bool) : Fin 3 → Bool
+  | 0 => a
+  | 1 => b
+  | 2 => c
+
+/-- The round trip through all six legal positions. -/
+theorem ring : Walk Mixed (spot true false false)
+    [spot true true false, spot false true false, spot false true true, spot false false true,
+      spot true false true, spot true false false] (spot true false false) := by
+  have m0 : ∀ a b c, OneMove (spot a b c) (spot (!a) b c) := fun a b c =>
+    ⟨0, by cases a <;> simp [spot], fun | 0, n => absurd rfl n | 1, _ => rfl | 2, _ => rfl⟩
+  have m1 : ∀ a b c, OneMove (spot a b c) (spot a (!b) c) := fun a b c =>
+    ⟨1, by cases b <;> simp [spot], fun | 0, _ => rfl | 1, n => absurd rfl n | 2, _ => rfl⟩
+  have m2 : ∀ a b c, OneMove (spot a b c) (spot a b (!c)) := fun a b c =>
+    ⟨2, by cases c <;> simp [spot], fun | 0, _ => rfl | 1, _ => rfl | 2, n => absurd rfl n⟩
+  have ok : ∀ a b c, ¬ (a = b ∧ b = c) → Mixed (spot a b c) := fun _ _ _ h => h
+  exact .move (ok _ _ _ (by decide)) (m1 _ _ _) <| .move (ok _ _ _ (by decide)) (m0 _ _ _) <|
+    .move (ok _ _ _ (by decide)) (m2 _ _ _) <| .move (ok _ _ _ (by decide)) (m1 _ _ _) <|
+    .move (ok _ _ _ (by decide)) (m0 _ _ _) <| .move (ok _ _ _ (by decide)) (m2 _ _ _) <|
+    .stop (ok _ _ _ (by decide))
+
+/-- **Two places are not enough.** Three pieces that are never all in the same place have a round
+trip that does not deform to nothing. No machine of finitely many parts with two places each and
+with conditions about two parts each has the same loops. -/
+theorem two_places_fail [Listed I] (C : J → Bool → Bool → Prop) (p q : J → I) (e : Fin 3 → I) :
+    ¬ SameLoops e Mixed fun s => ∀ j, C j (s (p j)) (s (q j)) := by
+  intro A
+  have d := two_places_lose_loops (pairs_major C p q) A ring (.stop ring.first)
+  exact absurd (turns_keep d ring.first) (by decide)
+
 end LoopsKept
