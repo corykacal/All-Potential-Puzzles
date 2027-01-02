@@ -548,6 +548,23 @@ Search the web before proving something, then record here what was found. `says`
 - for: M example bound
 - where: research/background/reconfiguration.md
 
+### tokens_on_a_cube
+- cite: Beyer, Mereta, Roldán, Voran, Higher-dimensional cubical sliding puzzles, 2023, https://arxiv.org/abs/2307.14143
+- says: Labeled tokens sit on corners of a d-dimensional cube. A token may slide within a k-dimensional face when all other corners of that face are empty. The paper finds the exact number of empty corners needed before every token can move (Theorems 1.9 and 1.11), with a recurrence like the one for binomial coefficients (Theorem 1.14). On the ordinary cube with square faces four empty corners are needed.
+- read: theorem statements
+- gives: A count of blanks for a rule that looks at several places at once, next to the one-blank graph puzzles of `blanks_needed`. Tokens are points with a rule, so solid parts that enforce the rule are left open.
+- use: A ready family of small puzzles with known numbers of blanks.
+- for: bound example
+- where: research/background/reconfiguration.md
+
+### cube_robots
+- cite: Abel, Akitaya, Kominers, Korman, Stock, A universal in-place reconfiguration algorithm for sliding cube-shaped robots in a quadratic number of moves, https://arxiv.org/abs/0802.3414; MIT-NASA Space Robots Team and others, Reconfiguration algorithms for cubic modular robots with realistic movement constraints, 2024, https://arxiv.org/abs/2405.15724
+- says: Any two connected shapes made of n equal unlabeled cubes can be turned into each other by about n^2 slides along the surface, staying connected, and some pairs need that many (first paper, Theorem 1). The second paper forbids squeezing through gaps one cube wide. It then handles every connected shape with helper cubes, and shapes without very small outer features without helpers.
+- read: theorem statements of the first paper, abstract of the second
+- gives: Equal unlabeled cubes with free surface slides have no locked shape, so a puzzle of this kind needs walls, labels or joined cubes. Neither result builds a prescribed map of moves.
+- for: limit
+- where: research/background/reconfiguration.md
+
 ### swap_if_friends
 - cite: Defant, Kravitz, Friends and strangers walking on graphs, https://arxiv.org/abs/2009.05040
 - says: Two neighbours on a board X may swap only if a second graph Y calls them friends. On a path the reachable classes correspond one for one to the acyclic orientations of the graph of pairs that may not swap, so every order is reachable only if all pairs may (Theorem 3.1, Corollary 3.2). Theorem 4.1 does the same for a cycle.
@@ -1413,6 +1430,14 @@ Search the web before proving something, then record here what was found. `says`
 - read: theorem
 - gives: Hardness remains on the unit grid once each half must hold together.
 - use: Search groups of few parts when checking that a player can take a kit apart by hand.
+- for: limit
+- where: research/background/complexity.md
+
+### single_translation_assembly
+- cite: Schweikard, Wilson, Assembly sequences for polyhedra, Algorithmica 13, 539-552, 1995, https://doi.org/10.1007/BF01189068; Kavraki, Kolountzakis, Partitioning a planar assembly into two connected parts is NP-complete, Information Processing Letters 55, 159-165, 1995, https://doi.org/10.1016/0020-0190(95)00083-O
+- says: If a group of polyhedra must leave in one straight move, a direction and a group are found in polynomial time, or it is shown that none exists. If both halves must also be connected, the planar problem is NP-complete.
+- read: abstract of the first, secondary for the second through the paper in `connected_partition`
+- gives: One straight move for a whole group is an easy check for the last step of a kit. Needing both halves to hold together makes it hard, and `connected_partition` shows this already for one translation of unit squares. Neither covers sequences in which several parts shift before one comes free.
 - for: limit
 - where: research/background/complexity.md
 
