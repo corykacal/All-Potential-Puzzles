@@ -1,4 +1,4 @@
-// STILL MISSING: gem, tolerance and strength checks, and a run of the shared checker in lab/engine.
+// STILL MISSING: a last run of lab/engine/check.js on these shapes.
 //
 // The printable solids of Drawers, in millimetres.
 //
@@ -72,7 +72,7 @@
     const {v, f} = S.layers(slabs);
     return {v: bend ? v.map(p => bend(...p)) : v, f};
   }
-  /** Drop points that change an outline by less than tol. Offsets leave thousands of them. */
+  /** Drop points that change an outline by less than tol. */
   function tidy(region, tol = .006) {
     const cut = (p, a, b, keep) => { // the usual split at the farthest point
       const [x, y] = p[a], dx = p[b % p.length][0] - x, dy = p[b % p.length][1] - y, l = Math.hypot(dx, dy);
@@ -97,8 +97,28 @@
     const nx = (b - y) / s, ny = (x - a) / s, mx = (y - e) / t, my = (c - x) / t, f = d / Math.max(.3, 1 + nx * mx + ny * my);
     return [x + (nx + mx) * f, y + (ny + my) * f];
   }));
-  /** Round the outward corners by r and fill the inward ones by s. */
-  const round = (region, r, s) => tidy(S.offset(S.offset(S.offset(region, -r), r + s), -s));
+  /** Upright plate whose edge steps in at some heights, [height, inset]. The first and last outline are equal, so
+   *  one triangulation closes both ends and the sides need no other. */
+  function plate(region, steps) {
+    const {v, f} = S.layers([slab(steps[0][0], steps[steps.length - 1][0], inset(region, steps[0][1]))]);
+    const key = p => p.map(x => Math.round(x * 1e4)).join(), ids = new Map(v.map((p, i) => [key(p), i]));
+    const rings = steps.map(([z, d]) => (d ? inset(region, d) : region).map(loop => loop.map(([x, y]) => ids.get(key([x, y, z])) ?? v.push([x, y, z]) - 1)));
+    const out = f.filter(([a, b, c]) => v[a][2] === v[b][2] && v[a][2] === v[c][2]);
+    rings.slice(1).forEach((ring, k) => ring.forEach((up, l) => up.forEach((_, a) => {
+      const down = rings[k][l], b = (a + 1) % up.length;
+      out.push([down[a], down[b], up[b]], [down[a], up[b], up[a]]);
+    })));
+    return {v, f: out};
+  }
+  /** Round the outward corners by r and fill the inward ones by s, less where an edge is too short. Curves stay as they are. */
+  const round = (region, r, s) => region.map(p => p.flatMap(([x, y], k) => {
+    const [a, b] = p[(k || p.length) - 1], [c, e] = p[(k + 1) % p.length], l = Math.hypot(x - a, y - b), n = Math.hypot(c - x, e - y);
+    const ux = (x - a) / l, uy = (y - b) / l, vx = (c - x) / n, vy = (e - y) / n, turn = Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+    const size = turn > 0 ? r : s, half = Math.tan(Math.abs(turn) / 2), t = Math.min(size * half, .48 * l, .48 * n);
+    if (Math.abs(turn) < .4 || !size) return [[x, y]];
+    const w = Math.sign(turn) * t / half, steps = Math.ceil(Math.abs(turn) / .3), ox = x - ux * t - uy * w, oy = y - uy * t + ux * w;
+    return Array.from({length: steps + 1}, (_, i) => { const g = turn * i / steps, co = Math.cos(g) * w, si = Math.sin(g) * w; return [ox + uy * co + ux * si, oy - ux * co + uy * si]; });
+  }));
 
   // ---- Parts ------------------------------------------------------------------
 
@@ -129,7 +149,7 @@
     const lips = S.union(S.intersection(plan, mirror(lean)), S.intersection(plan, lean, S.union(right, S.rect(g - 1, y0, X, porch))),
       ...gapsX.map(x => S.rect(x - 1.5, y0, x + 1.5, q.railEnd)));
     return solid([slab(0, .2, inset(plan, q.bevel)), slab(.2, .4, inset(plan, q.bevel * .4)), slab(.4, q.floor, plan),
-      slab(q.floor, zA, S.difference(plan, ...channels)), slab(zA, zB, walls),
+      slab(q.floor, zA - 1.2, S.difference(plan, ...channels)), slab(zA - 1.2, zA, S.difference(plan, ...channels, ...q.cy.flatMap((_, i) => [...marks(q, i, 1), ...marks(q, i, -1)]))), slab(zA, zB, walls),
       slab(zB, zB + .6, lips), slab(zB + .6, zB + 1.4, lips), slab(zB + 1.4, q.top, lips)], (x, y, z) => {
       const up = z - zB, side = Math.sign(x);
       if (up < -1e-6) return [x, y, z];
@@ -165,17 +185,18 @@
     });
   }
 
+  /** One, two or three holes name a side drawer, and their corner tells which side is up. The cabinet has the same dents below. */
+  const marks = (q, i, side) => Array.from({length: i + 1}, (_, k) => S.disc(q.ledge + 2.65 + 4 * k, q.cy[i] + side * q.mid * q.pitch, 1.4, 20));
+
   /** One upper drawer in pose 0. It is the same from above and below apart from its mazes. */
   function upper(q, bar, i) {
     const y = q.cy[i], a = q.X, b = q.X + q.pull, n = q.neckWide / 2;
     const grip = [[[a - 1, y - 6], [a + 1.5, y - 6], [b - 1.5, y - 11], [b, y - 11], [b, y + 11], [b - 1.5, y + 11], [a + 1.5, y + 6], [a - 1, y + 6]]];
-    const plan = round(S.union(S.rect(q.left, y - q.B / 2, q.shoulder, y + q.B / 2), S.rect(q.shoulder - 1, y - n, a, y + n), grip), 1.5, 1.2);
-    const mazes = bar.rules.map((rule, j) => S.transform(globalThis.CrossedWindow.outline(rule, q.m,
-      {pitch: q.pitch, lane: q.lane, soft: q.soft, sx: q.sx, sy: q.sy}), {dx: q.cx[j] - q.sx * q.mid * q.pitch, dy: y}));
-    // One, two or three holes name the drawer. Their corner tells which side is up.
-    const marks = Array.from({length: i + 1}, (_, k) => S.disc(q.shoulder + 3.5 + 5 * k, y + q.mid * q.pitch, 1.6, 20));
-    const full = tidy(S.difference(plan, ...mazes, ...marks)), wide = inset(full, q.bevel), some = inset(full, q.bevel * .4), h = q.high;
-    return solid([slab(0, .2, wide), slab(.2, .4, some), slab(.4, h - .4, full), slab(h - .4, h - .2, some), slab(h - .2, h, wide)]);
+    const plan = round(S.union(S.rect(q.left, y - q.B / 2, q.shoulder, y + q.B / 2), S.rect(q.shoulder - 1, y - n, a, y + n), grip), 1.5, .5); // more than .5 would meet the corner of the opening at the last stop
+    const mazes = bar.rules.map((rule, j) => S.transform(round(globalThis.CrossedWindow.outline(rule, q.m,
+      {pitch: q.pitch, lane: q.lane, soft: 0, sx: q.sx, sy: q.sy}), 0, q.soft), {dx: q.cx[j] - q.sx * q.mid * q.pitch, dy: y}));
+    const h = q.high, d = q.bevel;
+    return plate(tidy(S.difference(plan, ...mazes, ...marks(q, i, 1))), [[0, d], [.2, d * .4], [.4, 0], [h - .4, 0], [h - .2, d * .4], [h, d]]);
   }
 
   function lid(q) {
