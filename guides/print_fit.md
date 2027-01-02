@@ -40,7 +40,9 @@ You can still set a gap by hand. A shared link keeps the gaps it was made with. 
 
 The table adds 0.1 mm to the smallest gap that worked, because a puzzle has longer faces than a pin and has to move many times. **Too tight** means that even the loosest build we tested has less air than your printer needs. Tune the printer and print the test again. Relay and Roll have wide gaps at every size.
 
-[print-fit.js](../docs/print-fit.js) holds the same rules, and [test_print_fit.js](../test_print_fit.js) measures the built parts against them. Two places are closer than the table suggests. A Sliders bar in the middle of its lane has half the setting beside the tray wall. The ring of Key Bunch has 0.15 mm less than the setting above and below the keys.
+[print-fit.js](../docs/print-fit.js) holds the same rules, and [test_print_fit.js](../test_print_fit.js) measures the built parts against them. On a Sliders board 4 cells wide with a four-cell bar, one bar fills the lane, so the gap is larger: 0.6, 0.8 and 1.0 for 5, 4 and 3 pins, and too tight below that.
+
+Two places are closer than the table suggests. A Sliders bar in the middle of its lane has half the setting beside the tray wall. The ring of Key Bunch has 0.15 mm less than the setting above and below the keys.
 
 ## A finer test
 
@@ -93,7 +95,7 @@ Each study used its own printer. We found no measured study of flat sliding part
 
 ## Three things that spoil a fit
 
-- **A wide first layer.** The bottom layer spreads by about 0.2 mm. Bars in Sliders have a 0.4 mm slope around the bottom edge to make room for it. Interlocks pieces have square edges, so they need more care. Turn on elephant foot compensation in your slicer as well, and scrape off any lip.
+- **A wide first layer.** The bottom layer spreads by about 0.2 mm. Sliders bars have a 0.4 mm slope around the bottom edge to make room for it, and Interlocks pieces have 0.6 mm. Turn on elephant foot compensation in your slicer as well, and scrape off any lip.
 - **Small round holes.** They come out [smaller than drawn](https://www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/). That is why the gauge has round holes too.
 - **Scaling the file.** Scaling a plate to 90% shrinks its gaps too. Change the size in the settings instead, which keeps the gap.
 
