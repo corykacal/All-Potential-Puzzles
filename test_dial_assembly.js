@@ -74,7 +74,7 @@ for (const level of [0,3]) {
     const parts=DialAssembly.pose(replay,step,k/24), pin=parts.at(-1), lid=parts.at(-2);
     for (let j=1;j<n;j++) assert.ok(top(parts[j])<=bottom(parts[j-1])+eps);
     // The foot stays between the base and the lowest disc.
-    assert.ok(bottom(pin)>=-eps && bottom(pin)+2.4<=4+eps && hub<=eps);
+    assert.ok(bottom(pin)>=-eps && bottom(pin)+2.4<=5.4+eps && hub<=eps);
     assert.ok(bottom(lid)>=top(parts[0])-eps);
     if (step===steps.length-1) {
       const dz=lid.center[2]-home.at(-2).center[2], turns=(lid.rotate-home.at(-2).rotate)/G.tau;

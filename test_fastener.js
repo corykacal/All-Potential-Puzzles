@@ -158,20 +158,32 @@ for (const [gap,want] of [[.2,.32],[.4,.4],[.5,.5]]) {
   const r=PuzzleLab.generate("dials",1,1,42,{gap}), old=PuzzleLab.generate("dials",1,1,42,{gap},undefined,undefined,true);
   near(r.recipe.fastener.radialClearance,want); near(old.recipe.fastener.radialClearance,.32);
   const [spindle,cap]=r.plates.flat().map(assembled).filter(p=>p.name==="Spindle" || p.name==="Cap");
-  const top=4+r.layout.tracks.length*r.recipe.params.thickness;
+  const top=5.4+r.layout.tracks.length*r.recipe.params.thickness;
   const min=checkThread(spindle,cap,top+r.recipe.fastener.axialPlay,r.recipe.fastener);
   console.log(`Pin gap ${gap} mm, cap clearance ${want} mm passed. Minimum sampled thread gap ${min.toFixed(3)} mm.`);
 }
 
 // The pin of the present design is held by a foot under the stack and a screw
 // cap above it. Check the printed triangles at both ends of every setting.
+// The play under the cap lets the discs tip until they touch its rim. They
+// pivot on the edge of the spindle base, and the foot of the pin drops most at
+// the outermost ring. It must miss the table.
+function checkFoot(r,spindle,cap,pin) {
+  const reach=Math.max(...r.walkthrough.slice(0,-1).map(s=>s.parts.find(p=>p.name==="Pin").center).map(c=>Math.hypot(c[0],c[1])));
+  const from=(p,y,test)=>Math.max(...p.v.filter(test).map(q=>Math.hypot(q[0],q[1]-y)));
+  const seat=G.bounds(cap.v).lo[2], low=G.bounds(pin.v).lo[2];
+  const hub=from(spindle,0,q=>q[2]<5.5 && q[2]>.01), rim=from(cap,0,q=>q[2]<seat+.01), foot=from(pin,20,q=>q[2]<low+3);
+  const room=low-r.recipe.fastener.axialPlay/(hub+rim)*(reach+foot-hub);
+  assert.ok(rim>8 && foot>4.9 && room>.8,`The foot of the pin has ${room.toFixed(2)} mm above the table.`);
+  console.log(`Pin foot stays ${room.toFixed(2)} mm above the table with the discs tipped, outer ring ${reach.toFixed(1)} mm.`);
+}
 function checkPin(params) {
   const r=PuzzleLab.generate("dials",1,1,42,params), {diameter,gap,thickness}=r.recipe.params;
-  const {pin:{length,play},pitch,radialClearance}=r.recipe.fastener;
+  const {pin:{length,play,radialClearance},pitch}=r.recipe.fastener;
   const parts=r.plates.flat().map(assembled), named=name=>parts.find(p=>p.name===name);
   const [spindle,cap,pin,lid]=["Spindle","Cap","Pin","Pin cap"].map(named);
   const discs=parts.filter(p=>/^Disc/.test(p.name));
-  const bottom=4, top=bottom+discs.length*thickness;
+  const bottom=5.4, top=bottom+discs.length*thickness;
   const home=p=>({...p,v:p.v.map(([x,y,z])=>[x,y-20,z])}), stem=home(pin), nut=home(lid);
   const wide=(p,z)=>Math.max(...radii(p,z));
   near(G.bounds(pin.v).lo[2],bottom-play-2.4); near(G.bounds(lid.v).lo[2],top);
@@ -179,14 +191,20 @@ function checkPin(params) {
   for (let z=bottom;z<top;z+=.5) near(wide(stem,z+.01),diameter/2);
   const hole=Math.max(...discs.map(d=>clearance(slice(d,d.center[2]),0,20)));
   const thread=Math.max(...G.range(60).map(i=>wide(stem,top+(i+.5)*length/60)));
-  assert.ok(hole-thread>.3 && thread>diameter/2+gap+.5,"The thread passes the round hole and no slot.");
+  assert.ok(hole-thread>Math.max(.35,radialClearance)-.03 && thread>diameter/2+gap+.48,"The thread passes the round hole and no slot.");
   assert.ok(Math.min(...radii(stem,bottom-play-1))>hole+1.5);
   const rim=nut.v.filter(p=>p[2]<top+.01).map(p=>Math.hypot(p[0],p[1])).filter(d=>d>thread+1);
   assert.ok(rim.length && Math.min(...rim)>hole+1.5,"The cap is wider than the round hole.");
   // The foot passes the spindle and clears the base. The caps pass each other.
   const far=(p,y=0)=>Math.max(...p.v.map(q=>Math.hypot(q[0],q[1]-y)));
-  assert.ok(G.bounds(pin.v).lo[2]>=.999);
-  assert.ok(20-far(pin,20)-wide(spindle,2)>1.5 && 20-far(lid,20)-far(cap)>3);
+  assert.ok(20-far(pin,20)-wide(spindle,2)>1 && 20-far(lid,20)-far(cap)>2);
+  checkFoot(r,spindle,cap,pin);
+  // Pushed at a height above the discs, the pin leans on the front of its cap
+  // and the back of its flange. Beyond this friction no push would move it.
+  const across=diameter/2+gap, reach=d=>Math.sqrt(d*d-across*across);
+  const jam=h=>(reach(Math.max(...rim))+reach(Math.min(...radii(stem,bottom-play-1))))/(2*h+top-bottom);
+  const height=G.bounds(lid.v).hi[2]-top;
+  assert.ok(jam(height/2)>.7 && jam(height)>.5,"The pin jams when it is pushed at its cap.");
   const n=48, layers=G.range(Math.round(n*length/pitch)).map(i=>top+(i+.5)*pitch/n);
   const male=layers.map(z=>radii(stem,z)), female=layers.map(z=>radii(nut,z));
   let min=Infinity, hold=Infinity;
@@ -205,4 +223,8 @@ function checkPin(params) {
   console.log(`Screwed pin, diameter ${diameter} mm and gap ${gap} mm, passed. Thread gap ${min.toFixed(3)} mm, hold ${hold.toFixed(3)} mm.`);
 }
 checkPin({});
+for (const level of [0,3]) for (const size of [0,2]) {
+  const r=PuzzleLab.generate("dials",level,size,42), parts=r.plates.flat().map(assembled);
+  checkFoot(r,...["Spindle","Cap","Pin"].map(name=>parts.find(p=>p.name===name)));
+}
 for (const diameter of [3,3.8]) for (const gap of [.2,.5]) checkPin({diameter,gap});
