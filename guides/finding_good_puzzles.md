@@ -42,6 +42,7 @@ Every answer below should be yes.
 | Cageball, Tumble | A frame or bar covers the picture you are trying to complete. Thinner bars did not save Cageball. | Never hide the goal behind the mechanism. |
 | Give Way | Two things move, the knobs and the whole slab, and only one of them looks as if it can. | Everything that moves must look as if it moves. |
 | Flower Bed, green lawns | Fixed blocks were painted as brightly as the flowers, so they looked like part of the goal. | Keep bright colours for what moves and what wins. Make the rest plain. |
+| Punchcard | The parts follow the rules exactly, but all six judges saw a machine part. The card, its best idea, looks like one more strip. | A universal mechanism still needs an object around it. Show the part that makes it special, and free or open something worth having. |
 | Gear Maze, Heartbreak | Solved almost at once. | Check the depth before you model the parts. |
 
 Two habits caused most of this. We started from a theorem and looked for an object to carry it, so the goal made sense only to someone who knew the theorem. And we built the solver, parts and checks before anyone saw a picture. Start from an object people already want to fix, free or open, then find the theorem that makes it deep.

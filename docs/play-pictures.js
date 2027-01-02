@@ -158,21 +158,42 @@
     return "Goal · Solid "+dims.join(" × ")+" block";
   }
 
+  // Any puzzle with a rig. page.view sets the camera.
+  function rig(r,goal,canvas,ctx) {
+    const {yaw=.43,pitch=.99}=PuzzleLab.engines[r.recipe.family].page.view||{};
+    draw(canvas,assemble(r.walkthrough.at(goal?-1:0).parts),camera(yaw,pitch));
+    return (goal?"Win · "+r.winText:"Start · "+r.startText);
+  }
+
+  // A rig can have many faces. Draw its pictures one at a time, or all at once
+  // when something needs them now.
+  let later=[];
+  function next() {
+    const job=later.shift(); if (job?.canvas.isConnected) job.paint();
+  }
+  const finish=()=>{ while (later.length) next(); };
+  globalThis.addEventListener?.("beforeprint",finish);
+
   globalThis.playPictures=(result,container)=>{
-    const render={dials,relay,toggles,comb,blocks}[result.recipe.family];
+    const render={dials,relay,toggles,comb,blocks}[result.recipe.family]||(PuzzleRigPlay.handles(result)?rig:null);
     if (!render) return;
     const pair=[false,true].map(goal=>{
       const figure=document.createElement("figure"), canvas=document.createElement("canvas");
       canvas.className="playPicture"; canvas.width=W; canvas.height=H;
       const ctx=canvas.getContext("2d"), caption=document.createElement("figcaption");
-      caption.textContent=render(result,goal,canvas,ctx);
-      ctx.globalCompositeOperation="destination-over";
-      ctx.fillStyle="white"; ctx.fillRect(0,0,W,H);
-      ctx.globalCompositeOperation="source-over";
+      const paint=()=>{
+        caption.textContent=render(result,goal,canvas,ctx);
+        ctx.globalCompositeOperation="destination-over";
+        ctx.fillStyle="white"; ctx.fillRect(0,0,W,H);
+        ctx.globalCompositeOperation="source-over";
+      };
+      if (render===rig) { caption.textContent=goal?result.winText:result.startText; later.push({canvas,paint}); setTimeout(next,30); }
+      else paint();
       canvas.setAttribute("role","img"); canvas.setAttribute("aria-label",caption.textContent);
       figure.append(canvas,caption);
       return figure;
     });
     container.replaceChildren(...pair);
   };
+  globalThis.playPictures.finish=finish;
 })();

@@ -60,7 +60,8 @@
   }
 
   globalThis.playSteps=function(result) {
-    const {family,form,params}=result.recipe;
+    const {family,form,params}=result.recipe, {page}=PuzzleLab.engines[family];
+    if (page) return page.steps(result);
     switch(family) {
       case "ferry": return ferry(form,params);
       case "breakwater": return breakwater(params);

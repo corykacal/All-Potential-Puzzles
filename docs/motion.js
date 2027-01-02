@@ -95,6 +95,7 @@
     if (step===0 || t>=1) return after;
     const before=walkthrough[step-1].parts;
     if (t<=0) return before;
+    if (PuzzleLab.engines[recipe.family]?.page) return PuzzleRig.pose(result,step,t);
     if (result.assembly) return DialAssembly.pose(result,step,t);
     if (["comb","toggles","roll","blackout","tilt","loop","quilt"].includes(recipe.family))
       return PuzzleLab.engines[recipe.family].pose(result,step,t);

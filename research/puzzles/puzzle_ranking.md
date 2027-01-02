@@ -28,6 +28,7 @@ These are the latest scores. Later rounds replace the first table, which is kept
 | Flush Cube | **5.9** | Fix once | A reward for closing it. Clearer pegs. |
 | Relay, Roll | **5.9**, **5.7** | On the website | A longer Relay. Bridges that block the die in Roll. |
 | Flower Bed | **5.1** | Fix once | Plain lawns, grooves for the streets, and more petals away at the start. |
+| Punchcard | **4.1** | Redraw the object once | A thing worth opening, three bright sliders, a visible swap-in card. No more sliders yet. |
 | Cageball | **3.8** | Last try | Clear walls and a globe or face on the ball. Judge the picture before any more work. |
 | Give Way | **4.8** | Drop | Nobody can tell that the slab moves. |
 
@@ -179,6 +180,22 @@ Six fresh judges, two in each role, scored new start and solved pictures. Each p
 | Cageball | 2.0 | 4.0 | 5.3 | **3.8** | 4.0, 3.6 | All six said the cage hides the ball, even when it is solved. |
 
 For comparison, Sliders scored 5.9 and Relay 4.9. The two groups of three differed by at most half a point, so six judges give a steadier score than three.
+
+## Punchcard
+
+[Punchcard](../../lab/manifest/punchcard/README.md) turns a list of rules straight into parts. Six judges, two in each role, scored card 3 from its start and solved pictures.
+
+| | Obvious | Want | Depth | Appeal |
+| --- | ---: | ---: | ---: | ---: |
+| Punchcard | 3.2 | 3.7 | 5.3 | **4.1** |
+| Stopper | 8.7 | 6.7 | 6.7 | 7.3 |
+| Key Bunch | 6.7 | 6.8 | 5.3 | 6.3 |
+| Sliders | 7.8 | 4.0 | 4.5 | 5.4 |
+| Relay | 8.0 | 4.3 | 2.5 | 4.9 |
+
+- All six saw that the yellow bar has to come off the far end. None could tell that the bar drops into the sliders, or what the red card is for. All six wrote that it looks like a machine part.
+- More sliders are not the answer. Asked after scoring, four wanted it less, or the same or less, with four or five sliders. The two collectors wanted it slightly more with four and less or not with five. All six would rather change how it looks first.
+- The score is about the object. That any list of rules can be built this way stands apart from it.
 
 ## How it was scored
 

@@ -27,7 +27,7 @@
       const active=r.recipe.family==="tilt", trying=active && view==="try";
       const fromPractice=!$("tiltPanel").hidden;
       $("views").querySelector('[data-val="try"]').hidden=!active && !["loop","toggles","quilt"].includes(r.recipe.family) &&
-        !(r.recipe.family==="dials" && r.layout.branched);
+        !(r.recipe.family==="dials" && r.layout.branched) && !(r.rig && PuzzleRigPlay.handles(r));
       $("tiltPanel").hidden=!trying;
       $("tiltOrigin").hidden=true;
       // The tray takes the arrow keys here. Elsewhere they turn the model.

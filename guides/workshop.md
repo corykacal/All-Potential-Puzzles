@@ -22,6 +22,8 @@ Ferry, Breakwater, Crossgrain, Toggles, Blackout, Loop and Quilt are no longer o
 | [Roll](https://corykacal.github.io/All-Potential-Puzzles/#roll) | Start on the single dot with 1 up. Tip across the bridges. Finish on six dots with 6 up. Any side can face you. Choose an even minimum from 8 to 32 rolls. |
 | [Tilt](https://corykacal.github.io/All-Potential-Puzzles/#tilt) | Put a puck on each circle. Lower one edge at a time until every puck stops. Cover all four flags at once. Choose 4–18 tilts and filter the number of shortest routes. |
 | [Snake](https://corykacal.github.io/All-Potential-Puzzles/#snake) | Turn the chain where two cubes meet until the brick becomes the picture. Pick one of 23 pictures or draw your own with 18 squares. |
+| [Stopper](https://corykacal.github.io/All-Potential-Puzzles/#stopper) | Slide the blocks through the hole into the box, one at a time. Win when all of them are inside and the top is flat. A level has 3 or 4 blocks. Use **Try it** to slide them on screen. |
+| [Key Bunch](https://corykacal.github.io/All-Potential-Puzzles/#keybunch) | Slide three jagged keys through one tight ring, one key at a time. Win when the gold key is in your hand. Use **Try it** to slide them on screen. |
 | [Loop](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22loop%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Start on six dots. Turn one handle a quarter turn. Keep the track in one loop after every turn. Finish with two handles at flags and four at dots. |
 | [Quilt](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22quilt%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip whole rows or columns to match the notches on the goal sheet. Use **Try it** to see the two kinds of flips. All tiles are identical. |
 | [Blackout](https://corykacal.github.io/All-Potential-Puzzles/#%7B%22version%22%3A1%2C%22family%22%3A%22blackout%22%2C%22level%22%3A1%2C%22size%22%3A1%2C%22seed%22%3A42%2C%22params%22%3A%7B%7D%7D) | Flip and turn the loose plates until no hole goes straight through the stack. Use every plate. Choose a 5–8 cell grid, 3–5 layers including the tray and 1, 2, 4, 8 or 16 winning alignments. |
@@ -43,10 +45,12 @@ Shortest length has predicted human time on sliding-block puzzles and much less 
 | Breakwater · Moving dot, minimum moves | 2 | 8 | 9 | 12 |
 | Breakwater · Fixed dot, minimum flips | 2 | 9 | 11 | 15 |
 | Relay, minimum crossings | 2 | 3 | 4 | 5 |
-| Dials, minimum disc turns | 19 | 32 | 53 | 59 |
+| Dials, minimum disc turns | 13 | 21 | 39 | 52 |
 | Roll, minimum edge turns | 8 | 16 | 20 | 32 |
 | Tilt, minimum full tilts | 4 | 8 | 12 | 18 |
 | Snake, dead ends folding blind, heart, seed 42 | 679 | 2,545 | 4,839 | 11,785 |
+| Stopper, minimum slides with 3, 3, 4 and 4 blocks | 4 | 6 | 6 | 8 |
+| Key Bunch, minimum slides | 10 | 16 | 22 | 43 |
 | Loop, minimum quarter turns | 4 | 6 | 8 | 10 |
 | Quilt, minimum sweeps on 3 × 3 with neighbors | 4 | 7 | 8 | 10 |
 | Blackout, winning alignments out of 512 | 16 | 8 | 4 | 1 |
