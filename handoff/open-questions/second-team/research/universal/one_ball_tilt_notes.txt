@@ -1,0 +1,5 @@
+valve: rho=1, R=12 (centre sphere), hollow 13; nozzle physical: tube inner radius 1.25, front plane z=4, outer radius at front 4.75, half angle 10deg widening to the mouth; centre front plane h=5; rim zone starts 3.826
+hole axis 145deg from d, radius 1.25. eps=1/40, eta=0.6. sigma=sin2eps=.05
+S: case1 s>=sin eps (h_d>=0), case2 s<=-sin eps, case3 Lyapunov F=x_d-lambda x.g*, lambda=sigma/.7355, H1=2.01 sigma R
+E: exit -> s>=-sin eps; straight flight from |x0|<=5.155; landing within 30deg of g*; cap stays
+negatives: fast hand, balancing ride on C2 boundary, time reversal

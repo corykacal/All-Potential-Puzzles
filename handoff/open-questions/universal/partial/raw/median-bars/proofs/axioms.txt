@@ -1,0 +1,12 @@
+#print axioms MedianBars.builder
+#print axioms MedianBars.poses_median
+#print axioms MedianBars.must_touch
+#print axioms MedianBars.carried_iff
+#print axioms MedianBars.relay_iff
+#print axioms MedianBars.relays_at_least
+#print axioms MedianBars.relay_moves
+#print axioms MedianBars.visible_moves
+#print axioms MedianBars.triples_count
+#print axioms MedianBars.tree_bars
+#print axioms MedianBars.tree_two
+#print axioms MedianBars.star_crosses

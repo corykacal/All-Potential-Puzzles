@@ -1,0 +1,31 @@
+import PairGates
+import CornerContacts
+/-!
+From a median graph to straight bars, and the bars in between that parallel bars need.
+
+A corner contact forbids the poses with one bar at or beyond a place and another bar at or beyond a
+place. `corners top L` is the machine with the corners in the list `L` (CornerContacts.lean).
+
+* `builder`: write a median graph as poses at their exact distances. Every list of corners that no
+  vertex meets and that has every essential corner in it gives bars whose legal poses are the
+  vertices, once each, and whose steps are the edges. `poses_median` is the converse. A corner is
+  essential if no vertex meets it and two vertices at distance two lie on its two sides.
+* `must_touch`: the two bars of an essential corner touch in every machine with rules on pairs that
+  has the same legal poses. `carried_iff`: so bars in given directions that touch only where they
+  cross carry the graph exactly when essential corners join bars of different directions.
+* `relay_iff`: with relay bars, hidden bars whose steps are silent, the graph is carried exactly when
+  there is a schedule, a table of intervals of relay places. `relays_at_least`: one relay never
+  settles two contacts that are free of each other. `relay_moves`: relay steps are extra.
+  `visible_moves`: the number of visible moves between two poses stays what it is on the graph.
+* `triples_count`: for m triples of bars with at most one bar of each on, exactly m relays are needed.
+* `tree_bars`, `tree_two`: every finite tree is carried by bars in two directions with two relays.
+
+`Carries` is `Exact` of PairGates.lean, so plays and least prices carry over as well. Lengths, widths
+and clearances of the bars are not treated. See research/bars/median_bars.md.
+-/
+
+namespace MedianBars
+
+open PairGates CornerContacts
+
+universe u v w x

@@ -1,0 +1,1 @@
+{"engine": "slides", "seed": 1, "drawn": 7, "same": 5, "solvable": 4, "blocked": 1, "out": 1, "skipped": 2, "places": 0, "seconds": 4.7}

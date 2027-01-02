@@ -1,0 +1,67 @@
+diff --git a/index/known.md b/index/known.md
+index b1bb65f..31adcf8 100644
+--- a/index/known.md
++++ b/index/known.md
+@@ -84,7 +84,7 @@ Search the web before proving something, then record here what was found. `says`
+ - where: research/universal/compact_machine_prior.md
+ 
+ ### interacting_tunnels
+-- cite: Demaine, Hendrickson, Lynch, Toward a general theory of motion planning complexity, ITCS 2020, https://arxiv.org/abs/1812.03592
++- cite: Demaine, Hendrickson, Lynch, Toward a general complexity theory of motion planning: characterizing which gadgets make games hard, ITCS 2020, https://arxiv.org/abs/1812.03592
+ - says: For reversible deterministic gadgets made of tunnels, deciding reachability is easy when no tunnel affects another (Theorem 2). Otherwise the gadget simulates a locking 2-toggle and planar puzzles are PSPACE-complete (3, 9, 10).
+ - read: theorems
+ - gives: The exact line between trivial and hard parts of this kind.
+@@ -147,7 +147,7 @@ Search the web before proving something, then record here what was found. `says`
+ - where: research/universal/lane_plate.md
+ 
+ ### noncrossing_linkages
+-- cite: Abel, E. Demaine, M. Demaine, Eisenstat, Lynch, Schardl, Who needs crossings? Hardness of plane graph rigidity, https://arxiv.org/abs/2510.17737
++- cite: Abel, E. Demaine, M. Demaine, Eisenstat, Lynch, Schardl, Who needs crossings?: Noncrossing linkages are universal, and deciding (global) rigidity is hard, https://arxiv.org/abs/2510.17737
+ - says: A planar linkage whose bars never cross traces any bounded semialgebraic set. For m variables and degree d its size is polynomial in m^d, d^d and the number of polynomials s. It needs three pins and has explicit feature sizes, and motions lift with finitely many choices (Theorem 2.14).
+ - read: theorem
+ - gives: A second route to a compact compiler, in one layer of hinged bars. Bars with thickness are left.
+@@ -867,14 +867,14 @@ Search the web before proving something, then record here what was found. `says`
+ - where: research/universal/unified_prior.md
+ 
+ ### folded_maps
+-- cite: Petrunin and Yashinski, Piecewise isometric mappings, https://arxiv.org/abs/1405.6606
++- cite: Petrunin and Yashinski, Lectures on piecewise distance-preserving maps, https://arxiv.org/abs/1405.6606
+ - says: Polyhedral surfaces fold onto the plane while keeping the length of every path.
+ - gives: The two-reading construction in dimension two. For higher dimensions the project uses graph distances between vertices only.
+ - for: A-
+ - where: research/universal/unified_prior.md
+ 
+ ### weighted_distances
+-- cite: Weightable quasi-metrics, https://arxiv.org/abs/1801.05636
++- cite: Shanker and Rani, Weighted quasi-metrics associated with Finsler metrics, https://arxiv.org/abs/1801.05636
+ - says: Describes directed distances that are a symmetric part plus a potential difference.
+ - gives: The form of the prices in directed_price.
+ - for: A- cost
+@@ -1230,7 +1230,7 @@ Search the web before proving something, then record here what was found. `says`
+ - where: research/background/complexity.md
+ 
+ ### ziggu_moves
+-- cite: Goertz, Williams, The quaternary Gray code and Ziggu puzzles, https://arxiv.org/abs/2411.19291
++- cite: Goertz, Williams, The quaternary Gray code and how it can be used to solve Ziggurat and other Ziggu puzzles, https://arxiv.org/abs/2411.19291
+ - says: The n-digit puzzle has a shortest solution of 6*2^n-3n-5 states and a longest of (3^(n+1)-1)/2 (Theorem 4).
+ - read: theorem
+ - gives: Exact exponential counts for a family that exists as burrs. The physical shape is not part of the proof.
+@@ -1257,7 +1257,7 @@ Search the web before proving something, then record here what was found. `says`
+ - where: research/background/search_design.md
+ 
+ ### tight_assembly_planner
+-- cite: Livnat, Bilevich, Kleinbort, Halperin, Manifold-guided motion planning for tight rigid-body assemblies, https://arxiv.org/abs/2607.17898
++- cite: Livnat, Bilevich, Kleinbort, Halperin, Manifold-guided motion planning for tight assemblies, https://arxiv.org/abs/2607.17898
+ - says: A sampling planner that stays near poses where parts touch. It finds a solution with probability one in the limit under a clearance assumption, and solves the Elk disentanglement puzzle.
+ - read: abstract
+ - gives: Finds escapes that need turning. A failed search proves nothing.
+diff --git a/research/universal/departure_limits.md b/research/universal/departure_limits.md
+index b0930ac..86941fa 100644
+--- a/research/universal/departure_limits.md
++++ b/research/universal/departure_limits.md
+@@ -147,4 +147,4 @@ Remaining:
+ 
+ ## Sources
+ 
+-[Small undecidable groups and unrecognizable 4-manifolds](https://arxiv.org/pdf/2609.10461), [Undecidable problems: a sampler](https://arxiv.org/pdf/1204.0299), [Sha-Yang](https://projecteuclid.org/journals/journal-of-differential-geometry/volume-33/issue-1/Positive-Ricci-curvature-on-the-connected-sums-of-Sn-times/10.4310/jdg/1214446032.full) quoted in [arXiv 1705.05055](https://arxiv.org/pdf/1705.05055), [Shiota-Yokoi](https://www.ams.org/tran/1984-286-02/S0002-9947-1984-0760983-2/), [PL and smooth four-manifolds and the open conjecture](https://arxiv.org/pdf/2412.04768).
++[Small undecidable groups and unrecognizable 4-manifolds](https://arxiv.org/pdf/2609.10461), [Undecidable problems: a sampler](https://arxiv.org/pdf/1204.0299), [Sha-Yang](https://projecteuclid.org/journals/journal-of-differential-geometry/volume-33/issue-1/Positive-Ricci-curvature-on-the-connected-sums-of-Sn-times/10.4310/jdg/1214446032.full) quoted in [arXiv 1705.05055](https://arxiv.org/pdf/1705.05055), [Shiota-Yokoi](https://www.ams.org/tran/1984-286-02/S0002-9947-1984-0760983-2/), [Small triangulations of 4-manifolds and the 4-manifold census](https://arxiv.org/pdf/2412.04768).

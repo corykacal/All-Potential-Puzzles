@@ -1,0 +1,5 @@
+s=open('body2.txt').read()
+s=s.replace("rw [h2, wt_rev X Y]","rw [h2]")
+s=s.replace("(have := ab_zero h; simp only [ht, full]; omega)","(simp only [err] at h; have h' := ab_zero h; simp [ht, full]; omega)")
+s=s.replace("    rw [Int.neg_mul]\n    omega","    have h' := Int.neg_mul (100 * N) n\n    omega")
+open('body2.txt','w').write(s)

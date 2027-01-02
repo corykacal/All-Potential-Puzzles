@@ -4,7 +4,7 @@
 
 **Verdict: RIGHT AFTER REPAIRS. Theorems 1, 2 and 3 hold as stated. One choice in the proof of Theorem 2(b) has to be made precise, and the words "with or without clearance" needed a proof that the note did not give. Both are repaired below. The bound also becomes sharper: bars with only two positions do not count at all, and a wheel counts as two bars.**
 
-**So a closed orientable surface of genus two or more needs bars and wheels with (bars with at least three positions) + 2 (wheels) ≥ 5. All three ways to reach five work for every genus: five bars, three bars and a wheel, or one bar and two wheels. Three moving parts are therefore enough.**
+**So a closed orientable surface of genus two or more needs bars and wheels with (bars with at least three positions) + 2 (wheels) ≥ 5. All three ways to reach five work for every genus: five bars, three bars and a wheel, or one bar and two wheels. Three moving parts are therefore enough. Closed surfaces without orientation occur too, which answers a question of the note: eight bars with three positions each have one as their space of poses.**
 
 ## Try it: two dials and a slide
 
@@ -14,7 +14,17 @@ Two dials $C$ and $B$ have the settings 0, 1, 2, 3 in a circle. A slide $E$ has 
 * $E$ at 1 while $C$ is at 2.
 * $E$ at 1 while $B$ is at 2.
 
-There are 38 legal poses and they form a closed surface with two handles. Start with both dials at 2 and the slide at 0. Turn $C$ once around forward, then $B$ once around forward, then $C$ once around back, then $B$ once around back. Everything is where it was. Without the first rule this play could be shrunk to nothing. With it the play can never be shrunk, not even with the help of the slide. *Reason.* Forget the slide. What remains is a torus with one hole, at the place where both dials would be at 0, and the play runs once around the rim of this hole. In a torus with a hole such a loop cannot be shrunk.
+There are 38 legal poses and they form a closed surface with two handles.
+
+**On paper.** Draw two boards of four by four fields and number the columns and the rows 0 to 3. The column is the setting of $C$, the row is the setting of $B$. A token on the left board means that the slide is at 0, on the right board that it is at 2. Cross out the field (0, 0) on both boards. Opposite edges of a board are joined, so a token that leaves column 3 to the right enters column 0. Mark on both boards the eight open fields without a 2, that is (1,0), (3,0), (0,1), (1,1), (3,1), (0,3), (1,3), (3,3). These are the gates. A move is one step to a neighboring field, or a jump from a gate to the same field of the other board. During a jump the slide passes through 1. The 15 + 15 fields and the 8 jumps are the 38 poses.
+
+A walk that returns to its start is a closed play. It may be changed as follows. A step followed by its reverse can be crossed out. Two steps in different directions can be exchanged when the four fields of the small block are all open. A jump and a step can be exchanged when both fields of the step are gates.
+
+* *Shrinks at once.* From (1,1) on the left jump, step to (0,1), jump back, step to (1,1).
+* *Never shrinks.* From (1,1) on the left go once around to the right, jump, go once around to the left, and jump back. That is $C$ four steps forward, $E$ over, $C$ four steps back, $E$ back. Each part has undone all its moves, and still the play cannot be undone by the changes above. The jump would have to be carried through column 2. Without the second rule this is possible and the play shrinks.
+* *Never shrinks.* From (2,2) on the left turn $C$ once forward, $B$ once forward, $C$ once back, $B$ once back. Without the first rule this play shrinks.
+
+*Reason.* Each board is a torus with one hole, and the gates join the two rims by a tube. Forgetting the slide folds both boards onto one. The third play then runs once around the rim of the hole, which cannot be shrunk in a torus with a hole. In the second play the two turns of $C$ belong to different boards. The group of the surface is made of the groups of the two boards, joined along the loop around the hole. The turn of $C$ is not a power of that loop, so the two turns are different elements.
 
 ## The statements in my own words
 
@@ -117,6 +127,51 @@ With $g=2$ the last line is the machine with two dials and a slide. It has 11 po
 
 **Branched tracks.** The number five belongs to straight tracks. On two branched tracks a single pair rule can cut out any closed subset. By a theorem of Kuperberg every closed orientable surface except the sphere embeds in a product of two graphs, and by a theorem of Cauty a closed surface without orientation does so exactly when its genus is at least six (both in [Koyama, Krasinkiewicz and Spież, Theorems 1.3 and 1.4](https://arxiv.org/pdf/0712.3470)). So two parts on branched tracks already give every orientable genus from one on.
 
+## The count as one theorem
+
+**Theorem B.** *Let a machine consist of bars and wheels with studs between pairs. Let $b$ be the number of bars with at least three positions and $w$ the number of wheels. Let a closed connected surface $S$ be its space of poses, or an open and closed piece of it.*
+
+1. *$S$ is not the sphere, the projective plane, the Klein bottle or the surface without orientation of Euler characteristic $-1$, however many parts there are.*
+2. *If $S$ is a torus, then $b+2w\ge4$. For every other surface $b+2w\ge5$.*
+3. *If $S$ has no orientation and $b\ge1$, then also $b+w\ge4$.*
+4. *The torus occurs for $(b,w)=(4,0),(2,1),(0,2)$. Each orientable surface of genus at least two occurs for each of $(5,0),(3,1),(1,2)$.*
+5. *Surfaces without orientation occur. Eight bars with three positions and 22 studs have one of Euler characteristic $-24$ as their space of poses. Up to homotopy every surface without orientation of genus at least six occurs for straight bars with at most four positions.*
+
+Parts 1 and 2 need only the homotopy type of $S$. For other shapes of collision they hold with $b$ the number of all bars, by Theorem A.
+
+**Proof of 1 and 2.** The sphere and the projective plane have a second homotopy group, and the other two groups lie in no right-angled Artin group. Both are excluded by the [guide theorem](guide_limit.md). Delete the bars with one or two positions by repair 3. This keeps the homotopy type of $S$. Theorem A gives $b+2w\ge4$, and equality only for the torus. It uses coefficients modulo two, so orientation plays no role.
+
+**Proof of 3.** When a two-position bar $e$ is deleted, $S$ is changed by shrinking annuli (curve) × [0,1] to their curves. The result is a surface homeomorphic to $S$. So let only parts that count be left. If $b+w\le3$ and $b\ge1$, then the product of the open tracks is $\mathbb R^3$, $\mathbb R^2\times S^1$ or $\mathbb R\times S^1\times S^1$, or has smaller dimension. All of these lie in $\mathbb R^3$, where every closed surface has an orientation.
+
+**Proof of 4.** The torus is a product of two of the following: the ring of two bars, and a free wheel. The rest is Theorem 3 and the table above.
+
+**Proof of 5.** We close a surface with rim by mirrors. A *box* names for every part a set of allowed positions.
+
+**Lemma.** *Let a compact connected surface $\Sigma$ with rim be the space of poses of a machine. Let $B_1,\dots,B_k$ be boxes such that each $\Sigma\cap B_j$ is a nonempty union of rim edges and every rim edge lies in exactly one box. Add a bar $e_j$ with positions 0, 1, 2 for each $j$, which may be at 1 only while all old parts are in $B_j$. Then the space of poses is a closed connected surface. It has an orientation exactly when $\Sigma$ has one. If $c$ rim points lie in two boxes, its Euler characteristic is $2^{k-2}(4\chi(\Sigma)-c)$.*
+
+*Proof.* The new rules are rules on pairs. Let $x$ be the pose of the old parts. Off the rim no $e_j$ can move and the link is the circle it was. On the rim the link of $x$ in $\Sigma$ is a path whose ends are the two rim edges at $x$. Let first all $e_j$ be at 0 or 2. If both rim edges lie in $B_j$, only $e_j$ can move, and its step spans a square exactly with these two edges. This closes the path to a circle. If one lies in $B_j$ and the other in $B_l$, the steps of $e_j$ and $e_l$ span a square with each other and each with its own edge. Again the path is closed. If $e_j=1$, the old parts can only move along rim edges in $B_j$. The link is a circle of four: the two steps of $e_j$, and between them either the two rim edges, or one rim edge and a step of $e_l$, or the two steps of $e_l$. So every link is a circle. The space is connected because every $e_j$ can be moved over at a point of $B_j$.
+
+It contains $\Sigma$, so it has no orientation if $\Sigma$ has none. If $\Sigma$ has one, use it on the copy with $e\in\{0,2\}^k$, reversed when an odd number of the $e_j$ is 2. This extends over the bands. For the Euler characteristic sort the points by the set of $e_j$ that lie strictly between 0 and 2. The empty set gives $2^k\chi(\Sigma)$. One element gives $-2^{k-1}\sum_j\chi(\Sigma\cap B_j)=-2^{k-1}c$, because the rim consists of circles and $c$ of its points are counted twice. Two elements give $2^{k-2}c$. $\square$
+
+Now take bars $a,b,c,d$ with positions 0, 1, 2 and the ten studs
+
+$$a_0b_2,\ a_2c_2,\ a_0d_2,\ b_1c_1,\ b_0d_0,\ b_1d_2,\ b_2d_2,\ c_0d_0,\ c_0d_2,\ c_2d_2 .$$
+
+There are 25 poses and they form a Möbius band with 24 rim edges. Add four bars with these rules.
+
+| Bar | Halfway only if |
+|---|---|
+| $e$ | $a\le1,\ b\ge1,\ c\le1,\ d=1$ |
+| $f$ | $a=1,\ c\ge1,\ d\ge1$ |
+| $g$ | $c\ge1,\ d\ne1$ |
+| $h$ | $a\ne1$ |
+
+The four boxes cut the rim into pieces that meet in $c=6$ points. So the Euler characteristic is $2^2(0-6)=-24$. There are 664 poses. The program lists them and confirms the link of every pose, the boxes and the missing orientation.
+
+For the last claim let $S$ have no orientation and genus at least six. By Cauty's theorem, quoted below, $S$ lies in a product of two graphs. By invariance of domain it contains every open square that it meets, so it is a union of closed squares. After halving every step it is the space of poses of two parts on branched tracks with one pair rule. [Theorem 1 of the note on branched tracks](branched_tracks.md) replaces both parts by straight bars with at most four positions, and by the remark there on the same shape the homotopy type stays. $\square$
+
+**A one-sided band from three bars.** Bars with 4, 4 and 3 positions and the five studs $a_0b_0,\ a_1b_2,\ a_3b_3,\ a_2c_0,\ b_1c_2$ have 31 poses, and they form a Möbius band. Two bars cannot do this, since a plane contains no such band.
+
 ## Repair 4: wording
 
 * In the proof of Theorem 1(a) replace "From any pose move the halfway bars to 0 and then bring the other bars to 0 one at a time." by "From any pose move the halfway bars to the end −1 and then bring the other bars to −1 one at a time."
@@ -139,6 +194,8 @@ With $g=2$ the last line is the machine with two dials and a slide. It has 11 po
 * Genus 2 to 8 for each of the three mixtures: connected, every link one circle, orientable, Euler characteristic $2-2g$. For five bars the poses number 126 for genus 2 and 204 for genus 3.
 * 300 random machines with up to two wheels: no homology above $s/2+w$, and for $s+2w=4$ or $6$ the top Betti number equals the number of free tori.
 * 200 random machines with a two-position bar: the same Betti numbers after the bar is dropped.
+* The Möbius band of three bars, the four boxes on the rim of the other band, and the closed surface of eight bars: every link one circle, no orientation, Euler characteristic $-24$.
+* The two plays on paper that never shrink, with all rules and with each rule left out.
 
 Separate complete searches used a SAT solver and looked for a closed surface of genus at least two as the whole space *or as a separate piece* of it.
 
@@ -155,6 +212,7 @@ Separate complete searches used a SAT solver and looked for a closed surface of 
 ~~~console
 python -B lab/manifold_bars_review.py --genus 2 --wheels 2
 python -B lab/manifold_bars_review.py --dodecahedron
+python -B lab/manifold_bars_review.py --one-sided
 python -B lab/test_manifold_bars_review.py
 ~~~
 
@@ -162,8 +220,8 @@ The searches need an external solver and are not repeated by the test.
 
 ## What stays open
 
-* Theorem A, the equality case for wheels and the deletion of two-position bars are proved here and have had no second reading.
+* Theorems A and B, the equality case for wheels and the deletion of two-position bars are proved here and have had no second reading. Without the shape, the deletion is known for hidden variables with two values ([Dechter, Theorem 2](https://cdn.aaai.org/AAAI/1990/AAAI90-084.pdf)).
 * The statement that a fourth position on two bars adds only genus four rests on one solver run. The example of genus four was checked.
-* Whether straight bars can give a closed surface without orientation. With five bars that have 3, 3, 3, 3 and at most 4 positions they cannot.
+* The least number of straight bars for a closed surface without orientation. It lies between 5 and 8. With five bars that have 3, 3, 3, 3 and at most 4 positions there is none. Genus 4 and 5 are not decided here, not even up to homotopy, and neither is the case of three wheels.
 * The least number of bars for a closed hyperbolic three-manifold. With wheels allowed the bound reads $s+2w\ge7$.
 * Nothing here is checked by Lean or built.

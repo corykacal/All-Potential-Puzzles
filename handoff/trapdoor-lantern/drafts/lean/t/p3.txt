@@ -1,0 +1,129 @@
+
+/-- Every wheel goes `c` ticks forward and then back to the last station. Every bar does the same
+with `B - 1` ticks. -/
+def rounded (N B : Nat) (c : Int) (x : Places K M) : Places K M
+  | .wheel i => (x (.wheel i) + c) / N
+  | .bar j => (x (.bar j) + (B - 1 : Int)) / N
+
+/-- The ticks that part `p` goes forward before it is rounded. -/
+def shift (B : Nat) (c : Int) : Part K M → Int
+  | .wheel _ => c
+  | .bar _ => B - 1
+
+theorem rounded_eq (c : Int) (x : Places K M) (p : Part K M) :
+    rounded N B c x p = (x p + shift B c p) / N := by
+  cases p <;> rfl
+
+theorem rounded_near (pos : 0 < N) (bars : N < 2 * B) {c : Int}
+    (low : (N : Int) - A ≤ c) (high : c < A) : Near N A B x (rounded N B c x) := by
+  intro p
+  rw [rounded_eq]
+  have h := floor_spec pos (x p + shift B c p)
+  cases p <;> simp only [shift, reach] at h ⊢ <;> omega
+
+/-- The shifts at which a fall is no longer seen at the stations are few. -/
+theorem few_spoiled (pos : 0 < N) (wheels' : A ≤ N)
+    (fl : (L.loose N A B D E).falls x g) (hg : g < K) :
+    ∃ l : List Int, l.length ≤ (if g + 1 < K then D else E - (N - A)) ∧
+      ∀ c : Int, (N : Int) - A ≤ c → c < A → c ∉ l → L.stations.falls (rounded N B c x) g := by
+  obtain ⟨n, h⟩ := fl
+  by_cases next : g + 1 < K
+  · rw [if_pos next] at h ⊢
+    simp only [Lantern.out, dif_pos hg, dif_pos next] at h
+    generalize hw : x (.wheel ⟨g, hg⟩) = w at h
+    generalize hv : x (.wheel ⟨g + 1, next⟩) = v at h
+    -- it is enough that both wheels round alike
+    have enough : ∀ c : Int,
+        (v + (w + L.hole ⟨g, hg⟩ * N - (v + L.hole ⟨g + 1, next⟩ * N) - n * L.round * N) + c) / N
+          = (v + c) / N → L.stations.falls (rounded N B c x) g := by
+      intro c e
+      refine ⟨n, ?_⟩
+      simp only [Lantern.out, dif_pos hg, dif_pos next, rounded, hw, hv]
+      have s := floor_spec pos
+        (v + (w + L.hole ⟨g, hg⟩ * N - (v + L.hole ⟨g + 1, next⟩ * N) - n * L.round * N) + c)
+      rw [e] at s
+      have r : (w + c) / N = (v + c) / N + (L.hole ⟨g + 1, next⟩ + n * L.round - L.hole ⟨g, hg⟩) :=
+        by
+          apply floor_eq <;> rw [Int.add_mul, Int.sub_mul, Int.add_mul] <;> omega
+      rw [r]
+      omega
+    generalize w + L.hole ⟨g, hg⟩ * N - (v + L.hole ⟨g + 1, next⟩ * N) - n * L.round * N = d
+      at h enough
+    by_cases sign : 0 ≤ d
+    · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le sign
+      obtain ⟨l, len, ok⟩ := same_floor pos v m
+      exact ⟨l, by omega, fun c c0 c1 free => enough c (ok c (by omega) (by omega) free)⟩
+    · obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ -d by omega)
+      obtain ⟨l, len, ok⟩ := same_floor pos (v + d) m
+      refine ⟨l, by omega, fun c c0 c1 free => enough c ?_⟩
+      have e := ok c (by omega) (by omega) free
+      rw [show v + d + (m : Int) = v by omega] at e
+      exact e.symm
+  · rw [if_neg next] at h ⊢
+    simp only [Lantern.out, dif_pos hg, dif_neg next] at h
+    generalize hw : x (.wheel ⟨g, hg⟩) = w at h
+    have enough : ∀ c : Int,
+        0 ≤ w + L.hole ⟨g, hg⟩ * N - L.door * N - n * L.round * N + c →
+        w + L.hole ⟨g, hg⟩ * N - L.door * N - n * L.round * N + c < N →
+        L.stations.falls (rounded N B c x) g := by
+      intro c a b
+      refine ⟨n, ?_⟩
+      simp only [Lantern.out, dif_pos hg, dif_neg next, rounded, hw]
+      have r : (w + c) / N = L.door + n * L.round - L.hole ⟨g, hg⟩ := by
+        apply floor_eq <;> rw [Int.sub_mul, Int.add_mul] <;> omega
+      rw [r]
+      omega
+    generalize w + L.hole ⟨g, hg⟩ * N - L.door * N - n * L.round * N = d at h enough
+    by_cases sign : 0 ≤ d
+    · refine ⟨(List.range (E - (N - A))).map fun i : Nat => (A : Int) - 1 - i, by simp,
+        fun c c0 c1 free => enough c (by omega) ?_⟩
+      apply Classical.byContradiction
+      intro far
+      obtain ⟨i, hi⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ (A : Int) - 1 - c by omega)
+      exact free (List.mem_map.2 ⟨i, List.mem_range.2 (by omega), by omega⟩)
+    · refine ⟨(List.range (E - (N - A))).map fun i : Nat => (N : Int) - A + i, by simp,
+        fun c c0 c1 free => enough c ?_ (by omega)⟩
+      apply Classical.byContradiction
+      intro far
+      obtain ⟨i, hi⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ c - ((N : Int) - A) by omega)
+      exact free (List.mem_map.2 ⟨i, List.mem_range.2 (by omega), by omega⟩)
+
+/-- Ticks of stations round to the stations. -/
+theorem near_ticks (wheels' : A ≤ N) (bars' : B ≤ N) (h : Near N A B (ticks N s) u) : u = s := by
+  funext p
+  have a := h p
+  have b : reach A B p ≤ N := by cases p <;> assumption
+  simp only [ticks] at a
+  exact station_eq (N := N) (by omega) (by omega)
+
+end Rounding
+
+/-! ### Any number of hands -/
+
+/-- Every station near a loose play is reached at stations, with the marble on the same floor. -/
+theorem follow_together {L : Lantern K M} {N A B D E : Nat}
+    (wheels : N + 1 < 2 * A) (wheels' : A ≤ N) (bars : N + 1 < 2 * B) (bars' : B ≤ N)
+    (drop : D + N < 2 * A) (door : E < A) {s y : Places K M} {f g : Nat}
+    (play : Together (L.loose N A B D E) (ticks N s) f y g) :
+    (L.loose N A B D E).fits y ∧ ∀ u, Near N A B y u → Leads L s f u g := by
+  have pos : 0 < N := by omega
+  induction play with
+  | start fit =>
+    refine ⟨fit, fun u h => ?_⟩
+    have e := near_ticks wheels' bars' h
+    rw [e] at h ⊢
+    exact ⟨0, none, .start (fits_near bars' fit h)⟩
+  | @move y g z _ small fit ih =>
+    refine ⟨fit, fun u h => ?_⟩
+    obtain ⟨c, c1, c2⟩ := near_both wheels wheels' bars bars' small
+    exact (ih.2 c c1).near wheels' bars' fit c2 h
+  | @fall y g _ hg fl ih =>
+    refine ⟨ih.1, fun u h => ?_⟩
+    obtain ⟨l, len, ok⟩ := few_spoiled pos wheels' fl hg
+    obtain ⟨c, c0, c1, free⟩ := unspoiled ((N : Int) - A) (2 * A - N) l (by split at len <;> omega)
+    have close : Near N A B y (rounded N B c y) :=
+      rounded_near pos (by omega) c0 (by omega)
+    obtain ⟨k, held, play⟩ := ih.2 _ close
+    have down : Leads L s f (rounded N B c y) (g + 1) :=
+      ⟨k, held, .fall play hg (ok c c0 (by omega) free)⟩
+    exact down.near wheels' bars' ih.1 close h

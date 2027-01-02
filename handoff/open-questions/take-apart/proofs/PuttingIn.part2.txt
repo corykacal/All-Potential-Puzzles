@@ -1,0 +1,235 @@
+
+/-! ## Filled boxes -/
+
+section Filled
+variable {P : Type}
+
+def InBox (W D H : Int) (c : Cell) : Prop :=
+  0 ≤ c.x ∧ c.x < W ∧ 0 ≤ c.y ∧ c.y < D ∧ 0 ≤ c.z ∧ c.z < H
+
+/-- A box with `W` by `D` by `H` cells inside. Its top has a hole over the columns in `Opening`.
+Above the top everything is free. -/
+def room (W D H : Int) (Opening : Int → Int → Prop) (shape : P → Cell → Prop) : Solid P where
+  wall c := (c.z < H ∧ ¬ InBox W D H c) ∨ (c.z = H ∧ ¬ Opening c.x c.y)
+  inside c := c.z < H
+  shape := shape
+
+/-- The cells of the parts in `G`. -/
+def Cells (B : Solid P) (x : State P Cell) (G : P → Prop) (c : Cell) : Prop :=
+  ∃ p s d, G p ∧ x p = some s ∧ B.shape p d ∧ s.add d = c
+
+theorem go_one_add (s u d : Cell) : (s.go u 1).add d = (s.add d).go u 1 := by
+  simp only [Cell.go, Cell.add, Cell.mk.injEq]; omega
+
+theorem go_add (s u d : Cell) (i : Int) : (s.go u i).add d = (s.add d).go u i := by
+  simp only [Cell.go, Cell.add, Cell.mk.injEq]; omega
+
+/-- A set of cells in the box has a last cell in every direction. -/
+theorem last_cell {W D H : Int} {g : Cell → Prop} (bound : ∀ c, g c → InBox W D H c)
+    {u : Cell} (hu : Dir u) {c : Cell} (hc : g c) : ∃ e, g e ∧ ¬ g (e.go u 1) := by
+  by_cases h : ∃ e, g e ∧ ¬ g (e.go u 1)
+  · exact h
+  have on : ∀ e, g e → g (e.go u 1) := fun e he =>
+    Classical.byContradiction fun k => h ⟨e, he, k⟩
+  have far : ∀ i : Nat, g (c.go u i) := by
+    intro i
+    induction i with
+    | zero => simpa [go_zero] using hc
+    | succ i ih => have := on _ ih; rwa [go_go] at this
+  have a := bound _ hc
+  have b := bound _ (far (W + D + H).toNat)
+  unfold InBox at a b
+  simp only [Cell.go] at b
+  have e : (((W + D + H).toNat : Nat) : Int) = W + D + H := Int.toNat_of_nonneg (by omega)
+  rw [e] at b
+  rcases hu with h | h | h | h | h | h <;> subst h <;> simp at b <;> omega
+
+/-- What a resting part and a moved part cannot share, and the wall. -/
+theorem push_front {B : Solid P} {x : State P Cell} {G : P → Prop} {u : Cell}
+    (legal : Legal B (shift G u 1 x)) {c : Cell} (hc : Cells B x G c) :
+    ¬ B.wall (c.go u 1) ∧ ¬ Cells B x (fun p => ¬ G p) (c.go u 1) := by
+  obtain ⟨p, s, d, gp, xp, sh, e⟩ := hc
+  have hp : shift G u 1 x p = some (s.go u 1) := by simp [shift, gp, xp]
+  constructor
+  · have := legal.1 p _ d hp sh
+    rwa [go_one_add, e] at this
+  · rintro ⟨q, t, f, gq, xq, sq, k⟩
+    have hq : shift G u 1 x q = some t := by simp [shift, gq, xq]
+    have ne : p ≠ q := fun h => gq (h ▸ gp)
+    apply legal.2 p q _ _ d f ne hp hq sh sq
+    rw [go_one_add, e, k]
+
+/-- The last push is straight. The parts fill the box. A group `G` can make a step only straight
+up. Then all columns of `G` are open, nothing outside `G` lies above `G`, and `G` can be lifted
+to any height in one straight push while the others rest. Read backwards, every solution of a
+filled packing ends with a push straight down that could have started far outside. -/
+theorem last_push {W D H : Int} {Opening : Int → Int → Prop} {shape : P → Cell → Prop}
+    {home : State P Cell}
+    (here : Legal (room W D H Opening shape) home)
+    (within : ∀ p s d, home p = some s → shape p d → InBox W D H (s.add d))
+    (full : ∀ c, InBox W D H c → Cells (room W D H Opening shape) home (fun _ => True) c)
+    {G : P → Prop} {u : Cell} (hu : Dir u)
+    (some_cell : ∃ c, Cells (room W D H Opening shape) home G c)
+    (legal : Legal (room W D H Opening shape) (shift G u 1 home)) :
+    u = ⟨0,0,1⟩ ∧
+    (∀ c, Cells (room W D H Opening shape) home G c → Opening c.x c.y ∧
+      ∀ z, c.z ≤ z → z < H → Cells (room W D H Opening shape) home G ⟨c.x, c.y, z⟩) ∧
+    ∀ k : Nat, Legal (room W D H Opening shape) (shift G u k home) := by
+  have bound : ∀ c, Cells (room W D H Opening shape) home G c → InBox W D H c := by
+    rintro c ⟨p, s, d, _, a, b, e⟩; exact e ▸ within p s d a b
+  have next : ∀ c, Cells (room W D H Opening shape) home G c → InBox W D H (c.go u 1) →
+      Cells (room W D H Opening shape) home G (c.go u 1) := by
+    intro c hc hin
+    obtain ⟨q, t, f, _, a, b, e⟩ := full _ hin
+    by_cases gq : G q
+    · exact ⟨q, t, f, gq, a, b, e⟩
+    · exact absurd ⟨q, t, f, gq, a, b, e⟩ (push_front legal hc).2
+  have up : u = ⟨0,0,1⟩ := by
+    obtain ⟨c, hc⟩ := some_cell
+    obtain ⟨e, he, no⟩ := last_cell bound hu hc
+    have out : ¬ InBox W D H (e.go u 1) := fun k => no (next e he k)
+    have b := bound e he
+    have w := (push_front legal he).1
+    unfold InBox at b
+    have low : ¬ (e.go u 1).z < H := fun k => w (.inl ⟨k, out⟩)
+    rcases hu with h | h | h | h | h | h <;> subst h <;>
+      first | rfl | (simp [Cell.go] at low; omega)
+  subst up
+  have col : ∀ c, Cells (room W D H Opening shape) home G c → ∀ n : Nat, c.z + n < H →
+      Cells (room W D H Opening shape) home G ⟨c.x, c.y, c.z + n⟩ := by
+    intro c hc n
+    induction n with
+    | zero => intro _; simpa using hc
+    | succ n ih =>
+      intro hn
+      have a := ih (by omega)
+      have b := bound _ a
+      have := next _ a (by unfold InBox at *; simp [Cell.go] at *; omega)
+      have e : (Cell.go ⟨c.x, c.y, c.z + n⟩ ⟨0,0,1⟩ 1) = ⟨c.x, c.y, c.z + (n+1 : Nat)⟩ := by
+        simp [Cell.go]; omega
+      rwa [e] at this
+  have col' : ∀ c, Cells (room W D H Opening shape) home G c → ∀ z, c.z ≤ z → z < H →
+      Cells (room W D H Opening shape) home G ⟨c.x, c.y, z⟩ := by
+    intro c hc z h1 h2
+    have k : ((z - c.z).toNat : Int) = z - c.z := Int.toNat_of_nonneg (by omega)
+    have := col c hc (z - c.z).toNat (by omega)
+    have e : c.z + ((z - c.z).toNat : Int) = z := by omega
+    rwa [e] at this
+  have op : ∀ c, Cells (room W D H Opening shape) home G c → Opening c.x c.y := by
+    intro c hc
+    have b := bound c hc
+    have top := col' c hc (H-1) (by unfold InBox at b; omega) (by omega)
+    have w := (push_front legal top).1
+    refine Classical.byContradiction fun k => w (.inr ⟨?_, ?_⟩)
+    · simp [Cell.go]
+    · simpa [Cell.go] using k
+  refine ⟨rfl, fun c hc => ⟨op c hc, col' c hc⟩, fun k => ⟨?_, ?_⟩⟩
+  · intro p s d hp sh
+    by_cases gp : G p
+    · obtain ⟨t, ht, e⟩ : ∃ t, home p = some t ∧ s = t.go ⟨0,0,1⟩ k := by
+        simp only [shift, gp, if_true, Option.map_eq_some'] at hp
+        obtain ⟨t, a, b⟩ := hp; exact ⟨t, a, b.symm⟩
+      subst e
+      have hc : Cells (room W D H Opening shape) home G (t.add d) :=
+        ⟨p, t, d, gp, ht, sh, rfl⟩
+      have b := bound _ hc
+      have o := op _ hc
+      rw [go_add]
+      unfold InBox at b
+      rintro (⟨a, n⟩ | ⟨_, n⟩)
+      · apply n; unfold InBox; simp [Cell.go] at *; omega
+      · apply n; simpa [Cell.go] using o
+    · simp only [shift, gp, if_false] at hp
+      exact here.1 p s d hp sh
+  · intro p q s t c d ne hp hq sp sq e
+    have split : ∀ {r v}, shift G ⟨0,0,1⟩ k home r = some v → (G r ∧ ∃ t, home r = some t ∧
+        v = t.go ⟨0,0,1⟩ k) ∨ (¬ G r ∧ home r = some v) := by
+      intro r v h
+      by_cases g : G r
+      · simp only [shift, g, if_true, Option.map_eq_some'] at h
+        obtain ⟨t, a, b⟩ := h; exact .inl ⟨g, t, a, b.symm⟩
+      · simp only [shift, g, if_false] at h; exact .inr ⟨g, h⟩
+    have mixed : ∀ {p q s t c d}, G p → ¬ G q → home p = some s → home q = some t →
+        shape p c → shape q d → (s.go ⟨0,0,1⟩ k).add c ≠ t.add d := by
+      intro p q s t c d gp gq hp hq sp sq e
+      have b := within q t d hq sq
+      rw [← e, go_add] at b
+      have := col (s.add c) ⟨p, s, c, gp, hp, sp, rfl⟩ k
+        (by unfold InBox at b; simp [Cell.go] at b; omega)
+      obtain ⟨r, v, f, gr, hr, sr, e'⟩ := this
+      refine here.2 r q v t f d (fun h => gq (h ▸ gr)) hr hq sr sq ?_
+      rw [e', ← e, go_add]; simp [Cell.go]
+    rcases split hp with ⟨gp, a, ha, ea⟩ | ⟨gp, ha⟩ <;>
+      rcases split hq with ⟨gq, b, hb, eb⟩ | ⟨gq, hb⟩
+    · subst ea; subst eb
+      apply here.2 p q a b c d ne ha hb sp sq
+      rw [go_add, go_add] at e
+      simp only [Cell.go, Cell.add, Cell.mk.injEq] at e ⊢; omega
+    · subst ea; exact mixed gp gq ha hb sp sq e
+    · subst eb; exact mixed gq gp hb ha sq sp e.symm
+    · exact here.2 p q s t c d ne ha hb sp sq e
+
+/-- In a filled box with a fully open top every single part can be pushed in last, with all
+others at rest, exactly when every column of the box belongs to one part. -/
+theorem full_columns {W D H : Int} {shape : P → Cell → Prop} {home : State P Cell}
+    (here : Legal (room W D H (fun _ _ => True) shape) home)
+    (solid : ∀ p, ∃ s d, home p = some s ∧ shape p d)
+    (within : ∀ p s d, home p = some s → shape p d → InBox W D H (s.add d))
+    (full : ∀ c, InBox W D H c →
+      Cells (room W D H (fun _ _ => True) shape) home (fun _ => True) c) :
+    (∀ p, ∃ u, Dir u ∧ Legal (room W D H (fun _ _ => True) shape) (shift (· = p) u 1 home)) ↔
+    ∀ p q s t c d, home p = some s → home q = some t → shape p c → shape q d →
+      (s.add c).x = (t.add d).x → (s.add c).y = (t.add d).y → p = q := by
+  constructor
+  · intro h
+    have main : ∀ p q s t c d, home p = some s → home q = some t → shape p c → shape q d →
+        (s.add c).x = (t.add d).x → (s.add c).y = (t.add d).y →
+        (s.add c).z ≤ (t.add d).z → p = q := by
+      intro p q s t c d hp hq sp sq ex ey ez
+      obtain ⟨u, hu, l⟩ := h p
+      have := (last_push (G := (· = p)) here within full hu ⟨_, p, s, c, rfl, hp, sp, rfl⟩ l).2.1 (s.add c)
+        ⟨p, s, c, rfl, hp, sp, rfl⟩
+      have b := within q t d hq sq
+      obtain ⟨r, v, f, gr, hr, sr, e⟩ := this.2 _ ez (by unfold InBox at b; omega)
+      refine Classical.byContradiction fun ne => here.2 r q v t f d (gr ▸ ne) hr hq sr sq ?_
+      rw [e, ex, ey]
+    intro p q s t c d hp hq sp sq ex ey
+    rcases Int.le_total (s.add c).z (t.add d).z with h | h
+    · exact main p q s t c d hp hq sp sq ex ey h
+    · exact (main q p t s d c hq hp sq sp ex.symm ey.symm h).symm
+  · intro h p
+    refine ⟨⟨0,0,1⟩, by simp [Dir], ?_, ?_⟩
+    · intro q s d hq sh
+      by_cases g : q = p
+      · simp only [shift, g, if_true, Option.map_eq_some'] at hq
+        obtain ⟨t, a, b⟩ := hq
+        subst b; subst g
+        have b := within _ t d a sh
+        rw [go_add]
+        unfold InBox at b
+        rintro (⟨a, n⟩ | ⟨_, n⟩)
+        · apply n; unfold InBox; simp [Cell.go] at *; omega
+        · exact n trivial
+      · simp only [shift, g, if_false] at hq
+        exact here.1 q s d hq sh
+    · have key : ∀ q r s t c d, q = p → r ≠ p → home q = some s → home r = some t →
+          shape q c → shape r d → (s.go ⟨0,0,1⟩ 1).add c ≠ t.add d := by
+        intro q r s t c d hq hr a b sq sr e
+        apply hr
+        rw [← hq]
+        refine (h q r s t c d a b sq sr ?_ ?_).symm <;> rw [← e, go_add] <;> simp [Cell.go]
+      intro q r s t c d ne hq hr sq sr e
+      by_cases g : q = p <;> by_cases k : r = p
+      · exact ne (g.trans k.symm)
+      · simp only [shift, g, k, if_true, if_false, Option.map_eq_some'] at hq hr
+        obtain ⟨v, a, b⟩ := hq
+        subst b
+        exact key q r v t c d g k (g ▸ a) hr sq sr e
+      · simp only [shift, g, k, if_true, if_false, Option.map_eq_some'] at hq hr
+        obtain ⟨v, a, b⟩ := hr
+        subst b
+        exact key r q v s d c k g (k ▸ a) hq sr sq e.symm
+      · simp only [shift, g, k, if_false] at hq hr
+        exact here.2 q r s t c d ne hq hr sq sr e
+
+end Filled

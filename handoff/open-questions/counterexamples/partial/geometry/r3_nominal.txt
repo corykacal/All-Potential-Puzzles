@@ -1,0 +1,1 @@
+nominal cases 146 mismatches 0 cubical betti histogram {'[1]': 133, '[2]': 7, '[]': 6}

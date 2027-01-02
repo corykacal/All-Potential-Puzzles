@@ -1,0 +1,70 @@
+{
+ "fixed pairs": {
+  "tests": 28,
+  "worst_mm3": 0
+ },
+ "plate at stop vs fixed": {
+  "tests": 128,
+  "worst_mm3": 0
+ },
+ "marble in well vs plate": {
+  "tests": 16,
+  "worst_mm3": 0
+ },
+ "plate mid-move vs fixed": {
+  "tests": 416,
+  "worst_mm3": 0
+ },
+ "nub_overlap_midmove_mm3": 11.35,
+ "h0 vs h1": {
+  "tests": 169,
+  "worst_mm3": 0
+ },
+ "v0 vs v1": {
+  "tests": 169,
+  "worst_mm3": 0
+ },
+ "reachable h x v": {
+  "tests": 244,
+  "worst_mm3": 0
+ },
+ "reachable_states": 243,
+ "reachable_moves": 308,
+ "min_gap_h_v_mm": 0.3,
+ "closed_edges": 36,
+ "closed_edges_not_blocked": 0,
+ "solution_clicks": 27,
+ "solution replay": {
+  "tests": 648,
+  "worst_mm3": 0
+ },
+ "marble drop": {
+  "tests": 672,
+  "worst_mm3": 0
+ },
+ "marble run": {
+  "tests": 1008,
+  "worst_mm3": 0
+ },
+ "assembly drop": {
+  "tests": 1647,
+  "worst_mm3": 0
+ },
+ "well up into lid": {
+  "tests": 31,
+  "worst_mm3": 0
+ },
+ "key insert": {
+  "tests": 1632,
+  "worst_mm3": 0
+ },
+ "key turn": {
+  "tests": 320,
+  "worst_mm3": 0
+ },
+ "lift 1mm blocked h0": true,
+ "lift 1mm blocked h1": true,
+ "lift 1mm blocked v0": true,
+ "lift 1mm blocked v1": true,
+  "stand": {},
+  "deck": {},

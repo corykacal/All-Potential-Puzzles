@@ -1,0 +1,20 @@
+== 3x3 connected mazes 431
+one step
+  silent 4 click 4 dist 0 : count 127 seed 639
+  silent 5 click 4 dist 0 : count 212 seed 703
+  silent 5 click 5 dist 0 : count 2 seed 1215
+  silent 6 click 4 dist 0 : count 86 seed 831
+  silent 7 click 4 dist 0 : count 4 seed 1971
+full roll
+  silent 2 click 2 dist 2 : count 55 seed 639
+  silent 3 click 3 dist 3 : count 152 seed 763
+  silent 4 click 3 dist 3 : count 96 seed 766
+  silent 5 click 3 dist 3 : count 32 seed 951
+  silent 6 click 3 dist 3 : count 32 seed 1399
+  silent 255 click 3 dist 3 : count 60 seed 703
+  silent 255 click 4 dist 3 : count 2 seed 1965
+  silent 255 click 255 dist 255 : count 2 seed 1215
+trap over=0 smallest failing start set silent 2 click 2 dist 2 : count 104 seed 767 exit 5
+trap over=0 smallest failing start set silent 99 click 99 dist 99 : count 2119 seed 639 exit 1
+trap over=1 smallest failing start set silent 2 click 2 dist 2 : count 133 seed 767 exit 4
+trap over=1 smallest failing start set silent 99 click 99 dist 99 : count 1256 seed 639 exit 4

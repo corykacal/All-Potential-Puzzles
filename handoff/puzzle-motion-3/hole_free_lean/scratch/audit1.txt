@@ -1,0 +1,15 @@
+/tmp/tmp.sW2RtLeyTu/all.lean:4074:49: warning: unused variable `e3`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.sW2RtLeyTu/all.lean:4074:63: warning: unused variable `e2`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.sW2RtLeyTu/all.lean:4430:22: warning: unused variable `o`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.sW2RtLeyTu/all.lean:4437:9: warning: unused variable `ou`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.sW2RtLeyTu/all.lean:4438:9: warning: unused variable `ov`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+exit 0; theorems audited: 66; nonstandard: 0
+
+real	0m31.476s
+user	0m31.132s
+sys	0m0.322s
