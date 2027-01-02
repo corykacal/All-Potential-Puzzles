@@ -52,6 +52,10 @@
     // Omit hidden thread faces inside the seated cap. The outer knurl,
     // shank and visible foot retain their original geometry.
     if (r.recipe.fastener) for (const part of parts) {
+      if (part.name==="Pin cap") {
+        const [a,b]=part.center, outside=part.v.map(([x,y])=>Math.hypot(x-a,y-b)>4);
+        part.f=part.f.filter(face=>face.some(i=>outside[i]));
+      }
       if (part.name!=="Cap" && part.name!=="Spindle") continue;
       const exterior=part.v.map(([x,y])=>x*x+y*y>4.5**2);
       part.f=part.f.filter(face=>face.some(i=>exterior[i]));
@@ -59,7 +63,7 @@
     const pin=parts.find(p=>p.name==="Pin");
     const point=draw(canvas,parts,camera(Math.PI/2,.92),[38,98,W-76,H-142]);
     const [x,y,z]=pin.center;
-    callout(ctx,"PIN",point([x,y,z+pin.size[2]/2]));
+    callout(ctx,"PIN",point([x,y,z+pin.size[2]/2+(r.layout.branched?2:0)]));
     return goal?(r.layout.branched?"Goal · Gates together, pin free":"Goal · Pin clear of every rim"):"Start · Pin through all slots";
   }
 

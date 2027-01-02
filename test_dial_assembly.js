@@ -62,4 +62,24 @@ function verify(params,mark) {
 verify({profile:"Nested",discs:2,pairs:1,levels:5,thickness:2},"none");
 verify({profile:"Research 57"},"name");
 verify({profile:"Nested",discs:6,pairs:1,levels:13,thickness:4,play:.15,diameter:3.8},"specs");
+// The branching design puts the pin up first and closes it with its own cap.
+for (const level of [0,3]) {
+  const game=PuzzleLab.generate("dials",level,1,42), home=game.walkthrough[0].parts, n=game.layout.tracks.length;
+  const replay=DialAssembly.reassemble(game), steps=replay.walkthrough, {pitch}=game.recipe.fastener;
+  assert.deepEqual(home.slice(n).map(p=>p.name),["Spindle","Cap","Pin cap","Pin"]);
+  assert.equal(steps.length,n+5);
+  assert.ok(steps.at(-1).parts===home);
+  const hub=home[n].center[2]-home[n].size[2]/2;
+  for (let step=0;step<steps.length;step++) for (let k=0;k<=24;k++) {
+    const parts=DialAssembly.pose(replay,step,k/24), pin=parts.at(-1), lid=parts.at(-2);
+    for (let j=1;j<n;j++) assert.ok(top(parts[j])<=bottom(parts[j-1])+eps);
+    // The foot stays between the base and the lowest disc.
+    assert.ok(bottom(pin)>=-eps && bottom(pin)+2.4<=4+eps && hub<=eps);
+    assert.ok(bottom(lid)>=top(parts[0])-eps);
+    if (step===steps.length-1) {
+      const dz=lid.center[2]-home.at(-2).center[2], turns=(lid.rotate-home.at(-2).rotate)/G.tau;
+      assert.ok(Math.abs(turns*pitch-dz)<eps);
+    }
+  }
+}
 console.log("Dials stack order, helical cap motion, pin insertion and playable start passed.");

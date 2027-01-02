@@ -433,7 +433,7 @@
   // angle counterclockwise brings the spoke back to the fixed +Y ray.
   function pose(parts,headings,radius) {
     return parts.map((p,i)=>{
-      if (i===parts.length-1) return {...p,center:[0,radius,p.center[2]]};
+      if (/^Pin/.test(p.name)) return {...p,center:[0,radius,p.center[2]]};
       if (i>=headings.length) return p; // spindle
       const rotate=headings[i]*tick, c=Math.cos(rotate), s=Math.sin(rotate);
       // An open slot makes the bounding-box centre slightly eccentric.
@@ -781,6 +781,9 @@
   // Trace the slot with its wall on the right, from one side of the exit to
   // the other. Headings are 0 outward, 1 clockwise, 2 inward, 3 back.
   const startHole=.9, ease=.8;
+  // The flange of the pin hangs between the stack and the base, so the stack
+  // stands a little higher than in the first design.
+  const lift=4, hub=13;
   // Half of the gate at the exit, from the slot out to the rim. Two horns
   // stand out from the disc. They show the way out and turn the disc.
   function gateSide(D,w) {
@@ -984,18 +987,18 @@
         const mesh=branchedDisc(track,i,D,pitch,diameter/2+gap,axle+play,thickness);
         const {lo,hi}=G.bounds(mesh.v);
         return G.part("Disc "+"ABC"[i],mesh,colors[[1,3,5][i]],
-          [(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,foot+stack-(i+.5)*thickness]);
+          [(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lift+stack-(i+.5)*thickness]);
       });
-      const height=foot+stack+2, pinLength=stack+1.6+cap;
-      parts.push(G.part("Spindle",G.peg(14,axle,foot,height),dark,[0,0,height/2]),
+      const height=lift+stack+2, pinLength=stack+1.6+cap;
+      parts.push(G.part("Spindle",G.peg(hub,axle,lift,height),dark,[0,0,height/2]),
         G.part("Pin",G.peg(6,diameter/2,cap,pinLength),colors[0],
-          [0,start,foot+stack+cap-pinLength/2],0,true));
-      return {parts,bed:216,layout:{tracks,branched:true},metric:[crossings,"crossings"],
+          [0,start,lift+stack+cap-pinLength/2],0,true));
+      return {parts,bed:216,pinHole:diameter/2+gap+startHole,layout:{tracks,branched:true},metric:[crossings,"crossings"],
         secondary:[choices,"choices on the way"],
         difficulty:{value:turns,unit:"turns",metric:"Shortest solution"},
         rules:"Free the pin. Bring the two-horned gates of all the discs together and slide the pin out between them. Turn the discs by their gates and slide the pin along the slots, in or out. Every slot branches, and "+
-          ends+" places are dead ends. Never lift the pin. A crossing moves the pin by one ring.",
-        print:"Print the discs flat and both pegs on their wide ends. Each slot runs clockwise from its round starting hole when the disc is the right way up. Put the disc with two edge notches on the spindle first and the disc with one notch on top. Line up the round holes and stand the pin in them, wide end up. Use strongly different colors for the discs. The slots of the lower disc then show through the upper one. Clear filament for the top disc makes an easier game.",
+          ends+" places are dead ends. The pin has a wide foot under the stack and a screw cap on top, so it leaves only through the gates. A crossing moves the pin by one ring.",
+        print:"Print the discs flat and both pegs on their wide ends, caps opening up. Each slot runs clockwise from its round starting hole when the disc is the right way up. Put the disc with two edge notches on the spindle first and the disc with one notch on top. Lower every disc over the pin as well, through its round hole, then screw the small cap onto the pin. Use strongly different colors for the discs. The slots of the lower disc then show through the upper one. Clear filament for the top disc makes an easier game.",
         path,...branchedSteps(path,pitch,parts)};
     }
   };

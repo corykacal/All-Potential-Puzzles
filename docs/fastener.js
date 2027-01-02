@@ -15,17 +15,17 @@
   // Right-hand single start. Increasing z by one pitch and turning CCW
   // one revolution leaves the profile unchanged. The 0.4 mm lands and
   // roots join 0.8 mm deep flanks inclined at 45 degrees.
-  function thread(a,z) {
+  function thread(a,z,major=3.8) {
     const phase=z/pitch-a/G.tau;
     const distance=pitch*Math.abs(phase-Math.round(phase));
-    return 3.8-Math.min(0.8,Math.max(0,distance-0.2));
+    return major-Math.min(0.8,Math.max(0,distance-0.2));
   }
 
-  function spindle(seat,branded,color) {
-    // Widen downward for engraving. The disc support remains at world z=3.
+  function spindle(foot,hub,seat,branded,color) {
+    // Widen downward for engraving. The disc support remains at world z=foot.
     const base=branded?1.8:0;
     const sections=branded?[[G.circle(36),-base],[G.circle(36),0]]:[];
-    sections.push([G.circle(14),0],[G.circle(14),3],[G.circle(5),3],[G.circle(5),seat]);
+    sections.push([G.circle(hub),0],[G.circle(hub),foot],[G.circle(5),foot],[G.circle(5),seat]);
     // Leave a flat stop on the smooth shank. Taper the last millimetre
     // down to a pilot small enough to enter the bore at any phase.
     for (let j=0;j<=Math.round(length*10);j++) {
@@ -52,23 +52,57 @@
     return G.part("Cap",G.loft(...sections),PuzzleLab.dark,[0,0,seat+capHeight/2],0,true);
   }
 
+  // The pin stands on a flange that hangs below the stack. Its thread rises
+  // through the round starting holes, and a cap closes it above the stack.
+  // Flange and cap are wider than any hole, so the pin leaves at the gates.
+  const stud=6, pinPlay=.6, flange=5, flangeHeight=2.4, grip=6;
+  function pinPair({foot,stack,radius,hole,clearance,color}) {
+    const major=hole-.35, neck=flangeHeight+stack+pinPlay, top=foot+stack, height=stud+2;
+    const shaft=[[G.circle(flange-.4),0],[G.circle(flange),.4],[G.circle(flange),flangeHeight],
+      [G.circle(radius),flangeHeight],[G.circle(radius),neck]];
+    for (let j=1;j<=stud*10;j++) {
+      const z=j/10;
+      shaft.push([ring(a=>Math.min(thread(a,z,major),radius+z,major-1+stud-z)),neck+z]);
+    }
+    const knurl=ring(a=>grip-.3+.3*Math.cos(16*a));
+    const lid=[[G.circle(grip-1.2),0],[knurl,1],[knurl,height-.8],[G.circle(grip-.9),height]];
+    // The tip of the pin meets the blind end, which keeps the cap from
+    // squeezing the stack.
+    for (let j=0;j<=stud*10;j++) {
+      const z=j/10;
+      lid.push([ring(a=>Math.max(major+.52-z,thread(-a,z,major)+clearance)),height-z]);
+    }
+    return [G.part("Pin cap",G.loft(...lid),PuzzleLab.dark,[0,0,top+height/2],0,true),
+      G.part("Pin",G.loft(...shaft),color,[0,0,top+stud-(neck+stud)/2])];
+  }
+
   function fitSpindle(result,recipe) {
     if (recipe.family!=="dials") return;
     const i=result.parts.findIndex(p=>p.name==="Spindle");
     if (i<0 || result.parts[i+1]?.name!=="Pin") throw Error("Expected the Dials spindle and pin.");
-    const seat=3+result.layout.tracks.length*recipe.params.thickness+axialPlay;
-    const shaft=spindle(seat,recipe.mark!=="none",result.parts[i].color);
+    const branched=!!result.layout.branched, foot=branched?4:3;
+    const seat=foot+result.layout.tracks.length*recipe.params.thickness+axialPlay;
+    const shaft=spindle(foot,branched?13:14,seat,recipe.mark!=="none",result.parts[i].color);
     // The cap loosens with the pin. Past 0.5 mm the thread would lose its hold.
     // Version 1 links keep the cap they were shared with.
     const radialClearance=recipe.version===1?.32:Math.min(.5,Math.max(.32,recipe.params.gap));
     const lid=cap(seat,radialClearance);
     // The initial frame shares result.parts. Keep the pin last for motion.
     const poses=new Set([result.parts,...result.walkthrough.map(s=>s.parts)]);
-    for (const parts of poses) parts.splice(i,1,shaft,lid);
-    recipe.fastener={hand:"right",pitch,length,boreDepth,radialClearance,axialPlay};
-    result.print="Print the spindle and pin on their wide ends, discs flat and cap opening up. "+
-      (result.layout.branched?"Find the wide round hole in each slot. From above, the slot leaves it clockwise.":
-        "Trace each slot outward from its closed end. The first bend should turn clockwise.")+" Stack the discs with the most edge notches first and one notch on top. Screw the cap on clockwise by hand until it rests on the shoulder. Check that every disc turns freely. "+(result.layout.branched?"Line up the round holes":"Align the closed ends")+" and insert the loose pin from above.";
+    const pins=branched && pinPair({foot,stack:result.layout.tracks.length*recipe.params.thickness,
+      radius:recipe.params.diameter/2,hole:result.pinHole,clearance:radialClearance,color:result.parts[i+1].color});
+    for (const parts of poses) {
+      if (pins) {
+        const [x,y]=parts[i+1].center;
+        parts.splice(i+1,1,...pins.map(p=>({...p,center:[x,y,p.center[2]]})));
+      }
+      parts.splice(i,1,shaft,lid);
+    }
+    recipe.fastener={hand:"right",pitch,length,boreDepth,radialClearance,axialPlay,...(pins && {pin:{length:stud,play:pinPlay,flange,grip}})};
+    if (branched) result.print="Print the spindle and pin on their wide ends, discs flat and both caps opening up. "+
+      "Find the wide round hole in each slot. From above, the slot leaves it clockwise. Set down the spindle and stand the pin beside it, thread up. Lower the discs over both, the one with the most edge notches first and the one with one notch on top. The pin goes through the round holes. Screw the large cap onto the spindle and the small cap onto the pin, clockwise by hand until they stop. Check that every disc turns freely and the pin slides.";
+    else result.print="Print the spindle and pin on their wide ends, discs flat and cap opening up. "+
+      "Trace each slot outward from its closed end. The first bend should turn clockwise. Stack the discs with the most edge notches first and one notch on top. Screw the cap on clockwise by hand until it rests on the shoulder. Check that every disc turns freely. Align the closed ends and insert the loose pin from above.";
   }
   globalThis.fitSpindle=fitSpindle;
 })();

@@ -124,11 +124,12 @@
         ];
       }
       case "dials": return [
-        "Stack the discs on the spindle, most notches at the bottom and one on top. "+
-          (result.layout.branched?"From its wide round hole, each slot runs clockwise.":"From the center, the first bend goes clockwise."),
-        (result.recipe.fastener?"Screw on the cap. ":"")+"Line up the "+(result.layout.branched?"round holes":"closed ends of the slots")+". Put the pin through them from above, wide end up.",
+        result.layout.branched?"Stand the pin by the spindle. Lower the discs over both, most notches first. Each slot runs clockwise from its round hole.":
+          "Stack the discs on the spindle, most notches at the bottom and one on top. From the center, the first bend goes clockwise.",
+        result.layout.branched?"Screw the large cap onto the spindle and the small cap onto the pin. Now the pin can slide but never fall out.":
+          (result.recipe.fastener?"Screw on the cap. ":"")+"Line up the closed ends of the slots. Put the pin through them from above, wide end up.",
         "Turn one disc at a time by its "+(result.layout.branched?"two-horned gate":"tab")+". Slide the pin toward or away from the center wherever the slots let it move.",
-        "Keep the pin upright and the stack together. "+(result.layout.branched?"Bring all the gates together and slide the pin out between the horns to win.":"Slide the pin past every rim to win. Never lift it.")
+        (result.layout.branched?"Keep both caps on. Bring all the gates together and slide the pin out between the horns to win.":"Keep the pin upright and the stack together. Slide the pin past every rim to win. Never lift it.")
       ];
       case "relay": return [
         result.recipe.engraving?"Hold the frame flat side down. Match its cuts to the reset map. Stand the ring upright with its tips at the dot.":

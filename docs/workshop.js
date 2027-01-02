@@ -336,7 +336,7 @@
   function exploded(p,i) {
     const q=G.assemble(p), span=Math.max(...result.parts[0].size);
     const discs=result.layout.tracks?.length;
-    const shift=engines[family].page?PuzzleRigPlay.explode(result,p,span):family==="dials"?[0,0,(p.name==="Pin"?discs+2:p.name==="Cap"?discs+1:p.name==="Spindle"?0:discs-i)*span*.21]:
+    const shift=engines[family].page?PuzzleRigPlay.explode(result,p,span):family==="dials"?[0,0,(p.name==="Pin"?(result.layout.branched?0:discs+2):p.name==="Pin cap"?discs+2:p.name==="Cap"?discs+1:p.name==="Spindle"?0:discs-i)*span*.21]:
       [p.center[0]*.25,p.center[1]*.25,i===0?0:span*.17];
     return {...q,v:q.v.map(a=>a.map((x,d)=>x+shift[d]))};
   }

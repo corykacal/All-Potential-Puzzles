@@ -22,7 +22,8 @@
     const split=before.some((p,i)=>p.rotate!==after[i].rotate) ? .56 : 0;
     return before.map((a,i)=>{
       const b=after[i];
-      if (t>=split) return i===before.length-1 ? slide(a,b,ease(t,split,1)) : b;
+      // The cap of the pin travels with it.
+      if (t>=split) return /^Pin/.test(a.name) ? slide(a,b,ease(t,split,1)) : b;
       const angle=(b.rotate-a.rotate)*ease(t,0,split);
       return {...a,rotate:a.rotate+angle,center:turn(a.center,angle)};
     });

@@ -51,7 +51,7 @@ for (const rule of ["Open","Shell","Restricted"]) {
 assert.match(check("sliders"),/raised grip.*along its length.*inside the tray/);
 assert.match(check("blocks"),/4 × 4 × 2.*straight line.*six faces/);
 assert.match(check("blocks",undefined,{assembly:"Custom box",width:5,depth:4,height:3,count:5}),/5 pieces.*5 × 4 × 3/);
-assert.match(check("dials"),/notches.*cap.*wide end up.*gates together.*between the horns/);
+assert.match(check("dials"),/notches.*round hole.*small cap onto the pin.*gates together.*between the horns/);
 assert.match(check("comb"),/plain letters up.*at most four.*underlined letters/);
 for (const sweeps of ["Single","Neighbors"]) {
   const text=check("quilt",undefined,{sweeps,cols:4});
