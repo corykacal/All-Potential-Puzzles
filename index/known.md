@@ -49,9 +49,10 @@ Search the web before proving something, then record here what was found. `says`
 
 ### hard_squares
 - cite: Alpert, Bauer, Kahle, MacPherson, Spendlove, Homology of configuration spaces of hard squares in a rectangle, 2023, https://arxiv.org/abs/2010.14480
-- says: The space of all placements of n numbered unit squares in a rectangle deforms onto a cubical complex made of the whole placements and the slides between them (Theorem 3.5).
-- read: theorem
+- says: The space of all placements of n numbered unit squares in a rectangle deforms onto a cubical complex made of the whole placements and the slides between them (Theorem 3.5). Wawrykow, https://arxiv.org/abs/2504.10406, Theorem 1.4, does the same for unit squares on some closed surfaces and one-hole surfaces built from squares.
+- read: proof of Theorem 3.5
 - gives: Covers `grid_motion` for unit squares in a rectangle and keeps loops too. `proofs/GridMotion.lean` covers other shapes, mixed sizes and any number of axes, for reachability alone. Whether whole steps keep loops for those solids is not shown.
+- use: Try the cell-by-cell push of Lemma 3.4 for solids made of cubes.
 - for: M T
 - where: proofs/GridMotion.lean; research/universal/compact_machine_prior.md
 
@@ -336,6 +337,107 @@ Search the web before proving something, then record here what was found. `says`
 - for: O D
 - where: research/travel/lever_prior.md
 
+## How hard puzzles are for a computer
+
+### narrow_constraint_logic
+- cite: van der Zanden, Parameterized complexity of graph constraint logic, IPEC 2015, https://arxiv.org/abs/1509.02683
+- says: Constraint logic is PSPACE-complete on planar AND/OR graphs of bounded bandwidth, also between two given configurations (Theorems 9 and 10). Rush Hour stays so on boards of bounded height (19). With one turn per edge it is tractable in treewidth and degree (12).
+- read: statement and start of the proof of Theorem 9, otherwise statements
+- gives: Hard machines may be long and thin. Our three-position bars replace each vertex and edge by a bounded number of bars, so they stay hard at bounded bandwidth.
+- use: Long narrow boxes keep the full difficulty and print in segments. Use the treewidth solver for puzzles in which each part moves once.
+- for: M limit
+- where: research/background/reconfiguration.md
+
+### gadget_reset_hardness
+- cite: Ani, Demaine, Diomidova, Hendrickson, Lynch, Traversability, reconfiguration, and reachability in the gadget framework, WALCOM 2022, https://arxiv.org/abs/2204.00600
+- says: Reaching a full configuration is PSPACE-complete whenever reaching a place is (Theorem 4.1), and even for some parts whose states never change the passages (Corollary 4.3). For some parts the reset is easier (4.10).
+- read: theorems
+- gives: Solving and resetting have separate difficulty.
+- use: Measure the reset of every kit on its own.
+- for: M B limit
+- where: research/background/complexity.md
+
+### few_rectangles
+- cite: Kanj, Parsa, On the parameterized complexity of motion planning for rectangular robots, SoCG 2024, https://arxiv.org/abs/2402.17846
+- says: If k rectangles in a box can be rearranged at all, 2k * 5^(k(k-1)) straight moves suffice (Proposition 4), and the shortest play is tractable for fixed k (Theorem 11).
+- read: theorems
+- gives: A stopping bound that depends on the number of pieces and not on the grid.
+- use: End an exhaustive search for a tray with few rectangles with a proof.
+- for: cost bound
+- where: research/background/motion.md
+
+### unit_robots
+- cite: Solovey, Halperin, On the hardness of unlabeled multi-robot motion planning, https://arxiv.org/abs/1408.2260 and Brocken, van der Heijden, Kostitsyna, Lo-Wong, Surtel, Multi-robot motion planning of k-colored discs is PSPACE-hard, https://arxiv.org/abs/2004.12144
+- says: Equal unit squares among polygonal walls are PSPACE-hard to rearrange, with and without labels (Theorems 12 and 13 of the first). So are colored discs of two sizes (Theorems 6 and 7 of the second).
+- read: theorems
+- gives: One tile shape suffices when the tray carries the variety.
+- use: Print many equal tiles and a new tray for each puzzle.
+- for: M bound
+- where: research/universal/compact_machine_prior.md
+
+### smallest_blocks
+- cite: Tromp, Cilibrasi, Limits of Rush Hour logic complexity, 2005, https://arxiv.org/abs/cs/0502068 and Holzer, Jakobi, On the complexity of rolling block and Alice mazes, 2012, https://jlupub.ub.uni-giessen.de/bitstream/jlupub/7581/1/Ifig_report1202.pdf
+- says: Rush Hour with cars of length two is PSPACE-complete. With unit cars and one hole, a 5 by 5 board needs 199 moves and a 5 by 7 board 699. Rolling 2 by 1 by 1 blocks is PSPACE-complete without forbidden squares. Rolling unlabeled cubes is trivial (Theorem 3 of the second).
+- read: theorems and tables
+- gives: Ready boards with very long solutions. Cubes whose faces matter are left, see `never_stuck`.
+- use: Print the 5 by 5 board with 199 moves as a small hard kit.
+- for: example limit
+- where: research/background/complexity.md
+
+### tilt_many_tiles
+- cite: Avila-Jimenez and others, General computation using slidable tiles with deterministic global forces, ITCS 2026, https://arxiv.org/abs/2512.06574 and Balanza-Martinez and others, Hierarchical shape construction and complexity for slidable polyominoes under uniform external forces, https://par.nsf.gov/servlets/purl/10179110
+- says: Repeating the same four tilts with many unit tiles simulates a space-bounded Turing machine (Theorem 1 of the first). Free tilts with unit tiles alone are PSPACE-complete.
+- read: theorems
+- gives: Our tilt puzzles with one bead are in the easy range. The hardness comes from many tiles.
+- use: A tray with a crank that repeats one cycle computes by itself.
+- for: M example
+- where: research/background/precedents.md
+
+### tilt_one_step
+- cite: Caballero, Cantu, Gomez, Luchsinger, Schweller, Wylie, Relocating units in robot swarms with uniform control signals is PSPACE-complete, CCCG 2020, https://par.nsf.gov/servlets/purl/10262145
+- says: When every tile moves one step per tilt, bringing a chosen unit tile to a place is PSPACE-complete, and bringing any tile there is polynomial. For dominoes both are hard (Theorem 4, Corollary 5).
+- read: theorem for the tray, abstract for unit tiles
+- gives: One mark on one tile changes the difficulty class.
+- use: Mark one tile as the target.
+- for: B limit
+- where: research/background/precedents.md
+
+### masterkey_hardness
+- cite: Espelage, Wanke, The combinatorial complexity of masterkeying, Math. Methods Oper. Res. 52 (2000) 325-348, https://doi.org/10.1007/s001860000084
+- says: Deciding whether a table of keys and cylinders can be realized is NP-complete, even in very restricted cases.
+- read: abstract
+- gives: A sign that the fewest studs for a given rule are hard to find in general.
+- use: Use integer programming or SAT for small locks. The full paper may supply the reduction.
+- for: cost limit
+- where: handoff/universal-research/pair_gates/research/two_fit.md
+
+### friction_machines
+- cite: Reif, Sun, On frictional mechanical systems and their computational power, SIAM J. Comput. 32 (2003) 1449-1474
+- says: A bounded number of rigid parts with friction simulates a universal Turing machine.
+- read: secondary
+- gives: A bound that follows from the number of parts alone needs finitely many positions and no clamping by friction.
+- use: State both assumptions, and give every part fixed stations or detents.
+- for: limit T
+- where: research/universal/guided_robustness.md
+
+### shortest_words
+- cite: Jerrum, The complexity of finding minimum-length generator sequences, Theor. Comput. Sci. 36 (1985) 265-289 and Demaine, Eisenstat, Rudoy, Solving the Rubik's Cube optimally is NP-complete, https://arxiv.org/abs/1706.06708
+- says: A shortest word over given permutations is PSPACE-complete to find. Optimal solution of the n by n by n cube is NP-complete.
+- read: secondary for the first, abstract for the second
+- gives: No efficient exact solver works from a short list of button permutations alone.
+- use: Certify the shortest solution by the construction.
+- for: cost limit
+- where: research/background/reconfiguration.md
+
+### cyclic_shifts
+- cite: Sai, Uehara, Viglietta, Cyclic shift problems on graphs, WALCOM 2021, https://arxiv.org/abs/2009.10981
+- says: Two rings that share one place generate all even permutations when both lengths are odd, and otherwise all permutations (Theorem 1). Larger connected arrangements follow the same parity rule (Theorem 3). Two 4-rings that share two adjacent places give only 120 of the 720 orders of six tokens (Theorem 2). Shortest two-color solutions are NP-hard (Theorem 4).
+- read: theorems
+- gives: The exact reachable set of interlocking ring puzzles.
+- use: A ring generator decides solvability from the ring lengths. The six-token exception is a small puzzle with a surprising unreachable set.
+- for: example word limit
+- where: research/background/reconfiguration.md
+
 ## Shapes made by mechanisms
 
 ### linkage_universality
@@ -380,6 +482,33 @@ Search the web before proving something, then record here what was found. `says`
 - for: C limit
 - where: research/universal/unified_prior.md; research/universal/travel_meters.md
 
+### curve_shadows
+- cite: Dobbins, Kim, Montejano, Roldán-Pensado, Shadows of a closed curve, https://arxiv.org/abs/1706.02355
+- says: Of the coordinate shadows of a simple closed curve in space, at most two are simple paths (Theorem 1).
+- read: theorem
+- gives: A limit for `knot_cube`. A cube that carries a loop has a branching face.
+- use: A quick test. If all three faces of a cube are mazes without branches, it has no loop.
+- for: M limit example
+- where: handoff/universal-research/hole_free/research/knot_cube.md
+
+### tree_shadow_knots
+- cite: Kawamura, Construction of a lattice knot whose three shadows are all trees, J. Knot Theory Ramifications 20 (2011) 775-785, https://doi.org/10.1142/S0218216511008978
+- says: Every two-bridge torus knot and link has a position in which all three coordinate shadows are trees.
+- read: abstract
+- gives: Stronger than `knot_cube` for that family. All knots, and deformation alone, are ours as far as we found.
+- use: Read the full text before publishing `knot_cube`.
+- for: example bound
+- where: handoff/universal-research/hole_free/research/knot_cube.md
+
+### arc_index
+- cite: Lee, No, Oh, Arc index of spatial graphs, https://arxiv.org/abs/1711.08116
+- says: A prime link with c crossings has arc index at most c+2 (Theorem 1, after Bae and Park). A similar bound holds for graphs in space (Theorem 2).
+- read: theorems
+- gives: Cube sizes in terms of crossings. With `hole_free` they come to about 2c+7, 4c+7 and 3c+5 positions.
+- use: State the printed size of a knot cube from its crossing number.
+- for: bound example
+- where: handoff/universal-research/hole_free/research/knot_cube.md
+
 ## Distances from readings
 
 ### tree_readings
@@ -410,6 +539,24 @@ Search the web before proving something, then record here what was found. `says`
 - gives: The form of the prices in directed_price.
 - for: A- cost
 - where: research/universal/unified_prior.md
+
+### tree_distortion
+- cite: Rabinovich, Raz, Lower bounds on the distortion of embedding finite metric spaces in graphs, Discrete Comput. Geom. 19 (1998) 79-94, https://doi.org/10.1007/PL00009336
+- says: A cycle of length g embeds in no tree without stretching some distance by a factor of at least about g/3.
+- read: secondary, as quoted in later papers
+- gives: The order of growth in `one_reading_ratio`. We found no source for the exact constant.
+- use: Cite it beside the exact constant.
+- for: A- bound
+- where: research/universal/one_dial_review.md
+
+### flat_foldings
+- cite: Petrunin, Intrinsic isometries in Euclidean space, https://arxiv.org/abs/1003.5621
+- says: Every compact d-dimensional space built from Euclidean pieces has a piecewise linear map to Euclidean d-space that keeps all lengths of paths (Theorem 1.3, Corollary 1.4).
+- read: theorems
+- gives: The flat folding step of `folded_maps` in every dimension.
+- use: Fold any flat reading space into readings on straight dials with the same path lengths.
+- for: A- C
+- where: research/universal/one_dial_review.md
 
 ## Departure and open maps
 
@@ -484,6 +631,189 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Limits for puzzles with several players.
 - for: B limit
 - where: research/universal/unified_prior.md
+
+### blind_counters
+- cite: Korsky, Permutations of counters on a table, https://arxiv.org/abs/2112.04965
+- says: A player who sees nothing can set n counters modulo m to zero while the table is turned unseen exactly when n = 1, m = 1 or both are powers of the same prime (Theorem 1.1). At least m^n - 1 moves are needed (5.1).
+- read: theorems, through a digest
+- gives: The exact solvable cases and lengths of one family with hidden state.
+- use: A sealed dial puzzle with two or four dials and two, four or eight positions.
+- for: B bound example
+- where: research/universal/hidden_parts.md
+
+### blind_bartender
+- cite: Ehrenborg, Skinner, The blind bartender's problem, J. Combin. Theory Ser. A 70 (1995) 249-266, https://www.ms.uky.edu/~jrge/Papers/BBP.pdf
+- says: Finds the fewest glasses a player must touch per round when the table turns under a given group (Theorem 1), and when the player wins without feeling anything (Theorem 2).
+- read: theorems
+- gives: What touch adds to blind play, as an exact count.
+- use: The number of finger holes a sealed puzzle needs.
+- for: B O bound
+- where: research/universal/hidden_parts.md
+
+### adaptive_synchronizing
+- cite: Larsen, Laursen, Srba, Synchronizing strategies under partial observability, CONCUR 2014, https://homes.cs.aau.dk/~srba/files/LLS:CONCUR:14.pdf
+- says: Bringing an unknown state to a known one with feedback is NL-complete when every command always works, PSPACE-complete when commands can jam and EXPTIME-complete when they can branch (Theorems 2, 4, 5 and 7). In the first case checking pairs suffices and (n-1)n^2 steps are enough (5). Two different observations suffice for hardness (8).
+- read: statements and the proofs of 4 and 5
+- gives: The polynomial-space argument used in `hidden_games` for commands that can jam. Reversible commands and whole fibers are left.
+- use: Test a hidden-start puzzle whose commands never jam on pairs of states alone. A flag with two colors is enough feedback.
+- for: B word bound
+- where: research/universal/hidden_start_games.md
+
+### long_blind_words
+- cite: Ryzhikov, Careful synchronisation and the diameter of transformation semigroups with few generators, 2025, https://arxiv.org/abs/2506.13962
+- says: With three buttons the shortest safe blind reset of n states can need about 4^(n/5) presses (Theorem 2), and with two buttons about 2^(n/3) (Theorem 3).
+- read: theorems. The exponents were recovered from extracted text, so check them in the paper.
+- gives: Explicit growth with two and three buttons, where `careful_words` allows many.
+- use: A blind reset puzzle with two buttons and an exponentially long shortest solution. Its moves merge states, so they need the slots of `research/boards/branch_slots.md`.
+- for: B word bound example
+- where: research/boards/branch_slots.md
+
+## Readings of surfaces by hidden bodies
+
+### transverse_maps
+- cite: del Pino, Shin, Microflexiblity and local integrability of horizontal curves, https://arxiv.org/abs/2009.14518 and Bhowmick, The h-principle for maps transverse to bracket-generating distributions, Pacific J. Math. 330 (2024), https://arxiv.org/abs/2205.04323
+- says: In enough dimensions a map transverse to a bracket-generating plane field exists as soon as its formal version does, near any given map (Theorem 3 of the first, Theorems 4.1 and 4.3 of the second).
+- read: theorems
+- gives: Turns the search for surfaces that bodies can follow into a question about vector bundles. Whether its conditions hold for our plane fields needs a written proof.
+- use: The proposed proof that two free bodies read every closed orientable 3-manifold, see the open questions.
+- for: B example
+- where: research/universal/tracking_fibers.md
+
+### transverse_knots
+- cite: Martínez-Aguinaga, del Pino, Classification of tangent and transverse knots in bracket-generating distributions, https://arxiv.org/abs/2210.00582
+- says: In dimension at least four, transverse and horizontal knots are classified by smooth and formal data (Theorems 1.4 and 1.8).
+- read: theorems
+- gives: The main step of Theorem 5 in the note when the group has dimension at least four.
+- use: Shorten that proof by citation.
+- for: B
+- where: research/universal/tracking_fibers.md
+
+### three_manifold_framings
+- cite: Bais, Zuddas, On Stiefel's parallelizability of 3-manifolds, https://arxiv.org/abs/2207.12881
+- says: Every closed orientable 3-manifold has three independent tangent fields.
+- read: abstract
+- gives: The bundle condition in dimension three.
+- for: B example
+- where: research/universal/tracking_fibers.md
+
+### sphere_tangent_fibrations
+- cite: Milnor, Spanier, Two remarks on fiber homotopy type, Pacific J. Math. 10 (1960) 585-590, https://msp.org/pjm/1960/10-2/pjm-v10-n2-p17-p.pdf
+- says: The sphere bundle of tangent directions of the n-sphere is a product up to fiber homotopy only for n = 1, 3 and 7.
+- read: theorem
+- gives: A possible strengthening of `euler_obstruction` to odd spheres when the pose bundle has a section.
+- use: See the open questions.
+- for: B limit
+- where: research/universal/tracking_fibers.md
+
+### evaluation_euler
+- cite: Gottlieb, Fibre bundles and the Euler characteristic, J. Differential Geom. 10 (1975) 39-48, https://doi.org/10.4310/jdg/1214432674
+- says: The Euler characteristic of a closed manifold annihilates the map in cohomology that comes from evaluating a group action at a point.
+- read: secondary
+- gives: An earlier relative of `euler_obstruction`.
+- use: Cite it in section 9 of the note after reading it.
+- for: B limit
+- where: research/universal/tracking_fibers.md
+
+### immersion_dimension
+- cite: Cohen, The immersion conjecture for differentiable manifolds, Ann. of Math. 122 (1985) 237-328, as stated in Davis and Wilson, https://arxiv.org/abs/2011.00974
+- says: Every closed d-manifold immerses in Euclidean space of dimension 2d minus the number of ones in the binary form of d.
+- read: secondary
+- gives: Fewer dimensions than 2d-1 in `surface_readings` for most d.
+- use: Replace 2d-1 by the sharper number when the argument of Theorem 4(a) is rewritten.
+- for: B example
+- where: research/universal/tracking_fibers.md
+
+## Words, permutations and losses
+
+### universal_sequences
+- cite: Galvin, Generating countable sets of permutations, J. London Math. Soc. 51 (1995) 230-242, https://doi.org/10.1112/jlms/51.2.230 and Hyde, Jonušas, Mitchell, Péresse, Sets of universal sequences for the symmetric group and analogous semigroups, Proc. AMS 2020, https://arxiv.org/abs/1803.01377
+- says: One fixed infinite list of words in a and b takes any prescribed list of permutations of an infinite set as its values for suitable a and b.
+- read: introduction and Theorem 2.1 of the second. The first is secondary.
+- gives: The infinite-set form of `power_tape`. Finite hosts with a slot count, periodic tables, one power formula and restored slots are ours.
+- use: Cite it first in `power_tape`. The version for partial bijections suggests reading a list of partial moves with two command names.
+- for: word
+- where: research/words/power_tape.md
+
+### virtual_haken
+- cite: Agol, The virtual Haken conjecture, Doc. Math. 18 (2013), https://arxiv.org/abs/1204.2810
+- says: A hyperbolic group acting properly and cocompactly on a CAT(0) cube complex has a finite-index subgroup that acts specially (Theorem 1.1). It is then linear and residually finite (Corollary 1.2).
+- read: theorems
+- gives: A way from an infinite negatively curved host to a finite permutation host.
+- use: Build a square complex for the groups in the note, then quote this theorem to get a finite host. See the open questions.
+- for: word
+- where: research/words/pass_gap.md
+
+### improper_actions
+- cite: Groves, Manning, Hyperbolic groups acting improperly, https://arxiv.org/abs/1808.02325
+- says: The conclusion of `virtual_haken` holds for cocompact actions whose cell stabilizers are quasiconvex and virtually special (Theorem D).
+- read: theorem
+- gives: Drops the condition that the action is proper.
+- use: Allows infinite cyclic control groups as stabilizers.
+- for: word
+- where: research/words/power_relations.md
+
+### special_quotients
+- cite: Agol, Groves, Manning, An alternate proof of Wise's malnormal special quotient theorem, https://arxiv.org/abs/1405.0726 and Lubotzky, Manning, Wilton, Generalized triangle groups, expanders, and a problem of Agol and Wise, https://arxiv.org/abs/1702.08200
+- says: Adding deep enough relations to a virtually special hyperbolic group keeps it so (Corollary 2.8 of the first). Long relations alone do not guarantee this (second paper).
+- read: theorems
+- gives: Our statement for prefixes of `power_tape` covers every normal subgroup of finite index and is stronger for those words.
+- use: A fallback when deep kernels are enough. Never claim a finite host from hyperbolicity alone.
+- for: word limit
+- where: research/words/power_tape.md
+
+### cep_words
+- cite: Sapir, Residual properties of 1-relator groups, https://arxiv.org/abs/1001.2829, Theorem 3.2, after Olshanskii 1995
+- says: Two-letter words with small overlaps, C'(1/12), generate a free subgroup in which every normal subgroup comes from the whole group.
+- read: theorem
+- gives: Free subgroups of this kind were known. Our power words have long common blocks and do not meet the condition.
+- use: A second source of universal words when no common exponent is needed.
+- for: word
+- where: research/words/power_tape.md
+
+### universal_profinite
+- cite: Lubotzky, Wilson, An embedding theorem for profinite groups, Arch. Math. 42 (1984) 397-399, https://doi.org/10.1007/BF01190687 and Reid, On a construction of A. Lucchini, https://arxiv.org/abs/1106.4423
+- says: One pro-p group with two generators contains every countably based pro-p group. One profinite group with two generators contains every countably based profinite group.
+- read: theorem for Reid, and for a restatement of the first in https://arxiv.org/abs/math/9802092. The 1984 paper is secondary.
+- gives: The existence of one host for all groups. That one formula takes prescribed values in it is ours.
+- use: Credit it in `power_range` and `power_prime`.
+- for: word
+- where: research/words/power_prime.md
+
+### power_word_maps
+- cite: Guralnick, Liebeck, O'Brien, Shalev, Tiep, Surjective word maps and Burnside's p^a q^b theorem, Invent. Math. 2018, https://arxiv.org/abs/1505.00718
+- says: When N has at most two prime factors, every element of a finite nonabelian simple group is a product of two N-th powers (Theorem 1).
+- read: theorem
+- gives: Related to `pass_gap` alone. There the two elements are fixed and the exponent varies.
+- use: Single addresses are always met in a simple host, so a search has to test several at once.
+- for: word
+- where: research/words/pass_gap.md
+
+### constant_words
+- cite: Schneider, Thom, Word maps with constants on symmetric groups, https://arxiv.org/abs/2206.11956 and Horváth, Nehaniv, Length of polynomials over finite groups, J. Comput. Syst. Sci. 2015, https://doi.org/10.1016/j.jcss.2015.05.002
+- says: A finite nonabelian group is simple exactly when every map of it to itself is a word with constants, of bounded length (Theorem 2 of the first). Over a fixed nilpotent group such words stay short and express less (Theorem 12 of the second).
+- read: theorems
+- gives: The general reason why the 60 rotations of the icosahedron can compute.
+- use: Write any finite table as one fixed script over those 60 rotations. The display of a hidden-setting puzzle then changes only at the end.
+- for: B O word cost
+- where: research/words/finite_scans.md
+
+### temporal_menger
+- cite: Mertzios, Michail, Spirakis, Temporal network optimization subject to connectivity constraints, https://arxiv.org/abs/1502.04382
+- says: In a network whose links are open at given times, the largest number of independent journeys from s to v equals the fewest departure times whose loss separates them (Theorem 3).
+- read: start of the proof
+- gives: The nearest relative of the extraction theorem behind `spoke_faults`. That theorem treats a whole subspace under ordered averaging moves.
+- use: A fast robustness test for schedules that carry one token.
+- for: word bound
+- where: research/puzzles/hand_spokes.md
+
+### static_network_codes
+- cite: Koetter, Médard, An algebraic approach to network coding, IEEE/ACM Trans. Netw. 2003, https://www.mit.edu/~medard/01019253.pdf
+- says: For one sender and many receivers one fixed linear code works under every set of failures that leaves the task possible (Theorem 7).
+- read: theorem
+- gives: The opposite direction to `spoke_faults`.
+- use: Look for one gear assignment that survives the loss of any one wheel. Test a small case first.
+- for: T bound
+- where: research/puzzles/hand_spokes.md
 
 ## Taking parts apart, and how they fit
 
@@ -594,6 +924,24 @@ Search the web before proving something, then record here what was found. `says`
 - use: Drum-shaped pins where play must be small, tight in the middle and open at the ends.
 - for: T
 - where: research/puzzles/comb_fit.md
+
+### tolerance_topology
+- cite: Baryshnikov, Bubenik, Kahle, Min-type Morse theory for configuration spaces of hard spheres, IMRN 2014, https://arxiv.org/abs/1108.3061
+- says: If at a given clearance some direction increases every gap that is at its limit, the shape of the position space does not change there (Lemma 3.2, Corollary 3.4). Critical positions of discs are balanced stress graphs (Theorem 4.2).
+- read: lemma and theorems
+- gives: A rule for how much play a mechanism may have before new moves or new traps appear.
+- use: For every clearance between nominal and printed size, test by a linear program whether such a direction exists. If it always does, the printed puzzle has the topology of the ideal one.
+- for: T
+- where: research/background/precedents.md
+
+### chained_gate_error
+- cite: Seet, Ouldridge, Doye, Simulation of reversible molecular mechanical logic gates and circuits, https://arxiv.org/abs/2205.01563
+- says: In simulation, chains of two and three mechanical gates give errors of 4.6% and 12.9%, and stiffness falls with length.
+- read: section on chaining
+- gives: Evidence at the scale of molecules, not a law for prints.
+- use: Put a detent at every stage of a relay, so that play does not add up.
+- for: T
+- where: research/universal/guided_robustness.md
 
 ## Difficulty and generating puzzles
 
