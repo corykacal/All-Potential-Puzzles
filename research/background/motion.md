@@ -52,6 +52,26 @@ For finitely many rigid bodies with semialgebraic solids, joints and goals over 
 
 For the generalized movers' problem where the number of degrees of freedom grows, [Canny's PSPACE result](https://www2.eecs.berkeley.edu/Pubs/TechRpts/1988/6041.html), together with Reif's hardness result, gives PSPACE-completeness. This says little about the difficulty of a particular two-piece puzzle. None of these results automatically optimizes gestures, proves a bound on player time, or covers general dynamics with arbitrary feedback.
 
+### A finite map always exists
+
+Finitely many rigid bodies with semialgebraic shapes have a finite map of their motions, turning included. [Schwartz and Sharir](https://www.math.tau.ac.il/~michas/ss2.pdf) cut the legal positions into finitely many cells with known neighbors. Two positions are joined exactly when a chain of neighboring legal cells joins them. What stays open is size. Counting components and holes takes singly exponential bounds in the number of bodies, while every known triangulation is doubly exponential ([Basu's survey](https://arxiv.org/abs/1409.1534)). [Basu and Karisani](https://arxiv.org/abs/2009.13365) give a singly exponential complex that is right up to a chosen dimension.
+
+### Few bodies are easy
+
+**Claim.** Fix K. Given at most K polyhedral solids as lists of tetrahedra with rational corners, and two rational arrangements, one can decide in time polynomial in the number of input bits whether a continuous motion joins them. Parts may slide, turn and touch, and their interiors may not overlap.
+
+*Proof.* Write each pose as a matrix R and a shift t with $R^\top R=I$ and $\det R=1$. This uses 12K variables on a variety of dimension 6K. The interiors of two solids meet exactly when two of their open tetrahedra meet, since a nonempty open overlap is not covered by finitely many faces. Two open tetrahedra are disjoint exactly when some face normal, or some nonzero cross product of an edge of each, separates them weakly. That is one of at most 44 directions, and each test compares corner values. So N tetrahedra give O(N²) polynomials of bounded degree with coefficients about as long as the input. A roadmap through the two arrangements takes $s^{6K+1}d^{O(K^2)}$ steps on numbers longer than the input by a factor $d^{O(K^2)}$ ([Basu, Pollack and Roy](https://doi.org/10.1090/S0894-0347-99-00311-2), Theorem 3.6 of the survey). For fixed K this is polynomial. ∎
+
+**Consequence.** It is PSPACE-complete to decide whether two solutions of a formula are joined by single changes through solutions (`solution_graphs` in the [index](../../index/known.md)). Suppose a polynomial-time recipe turned every formula and two of its solutions into such a puzzle with at most K bodies, with start and goal joined exactly when the solutions are. Then P = PSPACE. A compact machine for every rule therefore needs a growing number of bodies, unless P = PSPACE. Few bodies remain possible when their shapes may have very many faces or digits. This is a direct use of known bounds. [Reif](https://doi.org/10.1109/SFCS.1979.10) proved the hardness for growing linkages.
+
+### The same map for every small gap
+
+**Claim.** Let the parts, the tray, the start and the goal depend semialgebraically on a gap $\varepsilon>0$. Then there is an $\varepsilon_0>0$ such that all gaps below it give homeomorphic motion spaces, and the start reaches the goal for all of them or for none.
+
+*Proof.* The pairs of a gap and a legal arrangement form a semialgebraic set. Hardt's theorem ([Theorem 2.15 here](https://arxiv.org/abs/0709.3283)) cuts the gaps into finitely many points and intervals over which the motion space has one type. Take the interval that ends at zero. The gaps at which the start reaches the goal form a semialgebraic set as well, because connected components of a semialgebraic family can be described with finitely many tests. So it is a finite union of points and intervals, and near zero it is everything or nothing. ∎
+
+With more parameters the same argument gives finitely many different motion maps for a whole family of dimensions. It covers turning parts. It gives no size for $\varepsilon_0$, and gap zero can behave differently. To settle every small gap it is enough to settle a sequence of gaps that tends to zero. [Davis](https://cs.nyu.edu/~ed1/papers/path.pdf) proves a related result for shapes that are slightly smaller everywhere.
+
 ## Topological reductions and negative certificates
 
 For ordinary geometric reachability, the relevant invariant is the path component of the start. Semialgebraic connected components are path connected. Winding, linking or a parity label may distinguish some components. Equality of an incomplete invariant can leave several components possible. A path constrained to collect a word or visit a checkpoint also needs the mission history.
@@ -106,6 +126,10 @@ $$
 Account for every active contact and joint, and remove the common rigid motion. A nonzero solution can be spurious. At the origin $y\ge x^2$ and $y\le0$ permit a linearized horizontal velocity even though the feasible set contains only the origin. [First-order contact mobility](https://www.sciencedirect.com/science/article/pii/0094114X9500002G) motivates testing the contact model explicitly.
 
 Conversely, if a finite set of differentiable necessary local constraints admits only the zero normalized displacement after fixing symmetries, the configuration is isolated. Otherwise take a convergent sequence of distinct feasible poses approaching it in a local chart, normalize their displacement vectors, and pass to a unit subsequential limit. First-order expansion makes that nonzero limit satisfy the linearized constraints, a contradiction. At nonsmooth edge contacts, prove the constraints are necessary on **every** allowed branch. Incorrectly imposing several alternative normals together can manufacture a false lock.
+
+**How many contacts hold a part.** Three points hold any flat polygon without parallel edges against sliding and turning, and four always suffice ([Czyzowicz, Stojmenovic and Urrutia](https://www.matem.unam.mx/~urrutia/online_papers/IMMOB.pdf)). Two touching objects that can reach another touching position can get there without losing contact ([Hopcroft and Wilfong](https://doi.org/10.1177/027836498600400403)). [Halperin, Latombe and Wilson](https://doi.org/10.1007/s004539910025) split the motions of an assembly into cells with the same blocking relation and find every first move by a shift or a tiny turn. A lock against tiny turns settles real turns only when the isolation argument above applies.
+
+**Many hands.** Convex parts always come apart when each has its own hand. [Ten problems in geobotics](https://arxiv.org/abs/2408.12657) lists what is open with two hands and with turning.
 
 Physics-based methods such as [Assemble Them All](https://arxiv.org/abs/2211.03977) can propose contact-rich moves. [ASAP](https://arxiv.org/abs/2309.16909) addresses sequence planning with physical feasibility. A simulated extraction that relies on numerical penetration, an unavailable grip or an unsupported stack still needs an independent geometric and handling check.
 

@@ -535,6 +535,155 @@ Search the web before proving something, then record here what was found. `says`
 - for: bound example
 - where: research/universal/knot_cube.md
 
+## Turning parts and finite maps of rigid motion
+
+### two_disc_jumbling
+- cite: Hearn, Kretschmer, Rokicki, Streeter, Vergo, Two-disk compound symmetry groups, Bridges 2023, https://arxiv.org/abs/2302.12950
+- says: A twisty puzzle jumbles when no finite set of cuts keeps every turn open. Two overlapping discs turn by 1/n and 1/m of a circle. Some radius gives infinitely many pieces exactly when the least common multiple of n and m is not 2, 3, 4 or 6 (Theorem 1, proved there in one direction). Orbits only grow with the radius, so each pair has one critical radius. For two fivefold discs one unit from each center it is infinite at the square root of 3 plus the golden ratio, about 2.149 (Theorem 2).
+- read: full
+- gives: The only theorem found that says when a twisty puzzle needs infinitely many pieces. `discrete_turns` supplies the other direction.
+- limits: Most critical radii in its table are computed and not proved. Whether an infinite group needs a point with an infinite orbit, and whether the critical radius is always algebraic, are open there. Theorem 1 fails for three discs. Wu (TU Delft thesis, 2025) treats three and more discs and was read as an abstract.
+- use: Choose turns with least common multiple 2, 3, 4 or 6, or keep the radius below the critical one.
+- for: example limit
+- where: research/background/rotations.md
+
+### jumbling_solids
+- cite: A graph theory approach to permutation puzzle design, https://twistypuzzles.com, and talk notes by Charlton, https://www.stevencharlton.net
+- says: Designers find that cuts meeting at more than one angle tend to jumble. The Helicopter Cube has one angle and still jumbles.
+- read: secondary
+- gives: Words and examples. We found no published theorem that decides jumbling for solid twisty puzzles.
+- limits: A design guide without proofs.
+- for: example
+- where: research/background/rotations.md
+
+### two_axis_rotations
+- cite: Radin and Sadun, Subgroups of SO(3) associated with tilings, https://arxiv.org/abs/math/9601202, and On 2-generator subgroups of SO(3), https://arxiv.org/abs/math/9706203
+- says: Take turns of finite order about two axes that meet at a rational multiple of a half circle. Their group is known exactly. For perpendicular axes and orders p and q it is a free product exactly when both are odd and at least 3 (Theorem 1 and Corollary 1 of the first paper). The second paper gives every other angle (Theorems 3 and 5).
+- read: theorems
+- gives: Which pairs of turns return to finitely many positions. Apart from small cases such as the turns of a cube the group is infinite.
+- limits: The turns move the whole body. With shallow cuts a piece can leave a cut region, so an infinite group does not prove jumbling.
+- use: Check the group first. A finite group never jumbles, by `discrete_turns`.
+- for: example word
+- where: research/background/rotations.md
+
+### hemisphere_shuffling
+- cite: Smith, Umbanhowar, Lueptow, Ottino, The geometry of cutting and shuffling, Physics Reports 802 (2019) 1-22, and https://arxiv.org/abs/1810.05283 and https://arxiv.org/abs/1906.02807
+- says: A hemisphere is cut and turned about two axes again and again. The cuts can fill part of the surface and leave round cells that never get cut.
+- read: abstract
+- gives: The closest studied model of a deep-cut twisty ball.
+- limits: Mostly computed.
+- for: example
+- where: research/background/rotations.md
+
+### finite_motion_map
+- cite: Schwartz and Sharir, On the piano movers' problem II, Advances in Applied Mathematics 4 (1983) 298-351, https://www.math.tau.ac.il/~michas/ss2.pdf
+- says: The legal positions of finitely many algebraic bodies, turning included, split into finitely many cells on which every test keeps its sign (Theorem 1, after Collins). With well-placed cells this is a regular cell complex (2) and its holes can be computed (3). For fixed degrees of freedom the movers' problem takes time polynomial in the number of tests (Theorem A).
+- read: theorems
+- gives: Every puzzle of finitely many rigid parts has a finite map, also when parts turn. Do not prove this again.
+- limits: The number of cells is doubly exponential in the degrees of freedom. The cells say nothing about the fewest hand moves.
+- use: Cite it whenever a proof needs finitely many cells or a path between cells.
+- for: M limit
+- where: research/background/motion.md
+
+### motion_map_size
+- cite: Basu, Algorithms in real algebraic geometry, a survey, https://arxiv.org/abs/1409.1534
+- says: For s polynomials of degree d in k variables a roadmap joins all points of each component in s^(k+1) d^O(k^2) steps (Theorem 3.6). The numbers of holes of all dimensions add up to at most (O(skd))^k (3.1). Whole coefficients of t bits give a ball of radius 2^(t d^O(k)) that meets every component (2.20).
+- read: theorems
+- gives: Bounds for paths and holes that are singly exponential in the number of bodies and polynomial when that number is fixed.
+- limits: A triangulation, a stratification and all the hole numbers in singly exponential time are open there. Only the first few hole numbers are known to be that cheap (3.20).
+- use: `few_bodies_easy` uses 3.6.
+- for: M limit
+- where: research/background/motion.md
+
+### finitely_many_maps
+- cite: Hardt, Semi-algebraic local-triviality in semi-algebraic mappings, American Journal of Mathematics 102 (1980) 291-302. Stated as Theorem 2.15 in https://arxiv.org/abs/0709.3283
+- says: A continuous semialgebraic map cuts its target into finitely many pieces. Over each piece all fibers have one shape, up to homeomorphism. Basu and Vorobjov (https://arxiv.org/abs/math/0605517) bound the number of homotopy types of the fibers by a singly exponential number.
+- read: secondary for Hardt, abstract for Basu and Vorobjov
+- gives: `small_gap_type`. A family of puzzles with real dimensions has finitely many different motion maps, and every small enough gap gives the same one.
+- limits: It gives no usable size for a small enough gap. Gap zero can differ from all positive gaps.
+- use: Prove a claim for a sequence of gaps going to zero and get it for every small gap.
+- for: T M
+- where: research/background/motion.md
+
+### small_complex_of_a_set
+- cite: Basu and Karisani, Efficient simplicial replacement of semi-algebraic sets, https://arxiv.org/abs/2009.13365
+- says: From a description by closed tests one can build a simplicial complex that agrees with the set up to dimension l. For fixed l its size is singly exponential in the number of variables (Theorems 1 and 1').
+- read: theorems
+- gives: A finite model of a motion space that keeps components, loops and low holes.
+- for: M
+- where: research/background/motion.md
+
+### path_length_in_a_set
+- cite: D'Acunto and Kurdyka, Bounds for gradient trajectories and geodesic diameter of real algebraic sets, Bulletin of the London Mathematical Society 38 (2006) 951-965
+- says: Two points of one component of a real algebraic set in a ball of radius r are joined by a path of length at most r times a bound in the degree and the dimension.
+- read: abstract
+- gives: A bound on travel that depends only on sizes.
+- limits: Equations only. Motion spaces also need inequalities.
+- for: A- bound
+- where: research/background/motion.md
+
+### movers_pspace
+- cite: Reif, Complexity of the mover's problem and generalizations, FOCS 1979, and Canny, Some algebraic and geometric computations in PSPACE, STOC 1988
+- says: Moving linked polyhedra past obstacles is PSPACE-hard when the number of links grows (Reif). The general problem is in PSPACE (Canny).
+- read: abstract
+- gives: Turning makes no puzzle of finitely many rigid polyhedra harder than PSPACE. With `few_bodies_easy` the hardness needs a growing number of bodies.
+- for: limit
+- where: research/background/motion.md
+
+### motion_cells_of_assemblies
+- cite: Halperin, Latombe, Wilson, A general framework for assembly planning, the motion space approach, Algorithmica 26 (2000) 577-601, https://doi.org/10.1007/s004539910025
+- says: The space of motions splits into cells on which the same part blocks the same part. For one shift, a few shifts or a tiny turn all ways to take a subset out are found in polynomial time.
+- read: abstract
+- gives: A full test for the first move of an assembly, also for tiny turns.
+- limits: A test on tiny motions does not settle a real turn.
+- for: T limit
+- where: research/background/motion.md
+
+### stay_in_contact
+- cite: Hopcroft and Wilfong, Motion of objects in contact, International Journal of Robotics Research 4 (1986) 32-46, https://doi.org/10.1177/027836498600400403
+- says: If two touching objects can move to another touching position then they can get there without losing contact. Turning is allowed.
+- read: abstract
+- gives: A search may stay on the contact surface for two bodies, which saves one dimension.
+- limits: The paper treats two objects.
+- for: limit
+- where: research/background/motion.md
+
+### one_polygon_turning
+- cite: Halperin and Sharir, Discrete and Computational Geometry 16 (1996), and Agarwal, Aronov, Sharir, Motion planning for a convex polygon in a polygonal environment, Discrete and Computational Geometry 22 (1999)
+- says: One polygon that slides and turns among polygons has a component of legal positions of nearly quadratic size. For a convex polygon the whole space is that small.
+- read: abstract
+- gives: A fast exact solver is possible for a flat puzzle with one loose turning piece.
+- for: bound
+- where: research/background/motion.md
+
+### points_that_hold
+- cite: Czyzowicz, Stojmenovic, Urrutia, Immobilizing a shape, https://www.matem.unam.mx/~urrutia/online_papers/IMMOB.pdf
+- says: Three points on the edges hold any polygon that has no parallel edges (Theorem 2.5). Four always suffice (3.2). Theorem 2.3 tests three given points exactly.
+- read: theorems
+- gives: How few contacts stop a flat part from sliding and turning. Cheong, van der Stappen, Goldberg, Overmars and Rimon hold a chain of n hinged polygons with n+2 or n+3 points, apart from one open case. Rimon and Burdick (IEEE Transactions on Robotics and Automation, 1998) give a second-order test for solids. Both were read as abstracts.
+- limits: Exact contact. With a gap the part can rattle.
+- use: Stops for plates and rods that could tilt.
+- for: T bound
+- where: research/background/motion.md
+
+### turned_packing
+- cite: Abrahamsen, Miltzow, Seiferth, Framework for existential-R-completeness of two-dimensional packing problems, https://arxiv.org/abs/2004.07558
+- says: Packing convex polygons with at most seven corners into a square is as hard as solving polynomial inequalities over the reals once the pieces may turn.
+- read: abstract
+- gives: Packing puzzles with free turning can force positions with awkward coordinates. No short list of angles is enough in general.
+- for: limit cost
+- where: research/background/motion.md
+
+### many_hands
+- cite: Ten problems in geobotics, https://arxiv.org/abs/2408.12657
+- says: Convex parts, and even star-shaped ones, always come apart when every part has its own hand and all slide at once. Among at most five convex parts one can always slide out alone.
+- read: the relevant section
+- gives: Interlocking of convex parts needs a limit on hands.
+- limits: Open there: fewer than 30 convex parts that resist two hands with all rigid motions, and how many hands n parts can need.
+- use: See `two_hands_fail`.
+- for: limit
+- where: research/background/motion.md
+
 ## Distances from readings
 
 ### tree_readings
@@ -980,7 +1129,7 @@ Search the web before proving something, then record here what was found. `says`
 
 ### kinematic_tolerance
 - cite: Davis, Kinematic tolerance and the topology of configuration space, 2007, https://cs.nyu.edu/~ed1/papers/path.pdf
-- says: For some positive tolerance slightly smaller shapes keep a nearby configuration space. Uniformly shrunk and grown shapes bound the rest, and small bumps can cut off islands.
+- says: For some positive tolerance slightly smaller shapes keep a nearby configuration space and nearby paths, also for tight fits (Theorems 2.3 and 3.2). For semialgebraic shapes such a tolerance can be computed (2.4 and 3.3). Uniformly shrunk and grown shapes bound the rest, and small bumps can cut off islands.
 - read: statements of the theorems
 - gives: Small looseness is harmless in principle. It gives no size and no statement for many bars.
 - use: Shrink and grow the drawn parts by the print error.

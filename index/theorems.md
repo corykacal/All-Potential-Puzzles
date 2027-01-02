@@ -148,6 +148,14 @@
 - for: A limit
 - needs: one_machine_six word_problem
 
+### few_bodies_easy
+- status: written
+- where: research/background/motion.md
+- says: For a fixed number of freely moving and turning polyhedral solids with rational corners one decides in polynomial time whether two arrangements are joined. So no polynomial-time recipe turns every circuit rule and two of its solutions into such a machine with a fixed number of bodies, unless P = PSPACE.
+- limits: Conditional on P and PSPACE being different. It does not exclude few bodies with very long descriptions, as in one_machine_four. The roadmap bound is cited.
+- for: A limit
+- needs: compact_circuit
+
 ### class_price
 - status: lean
 - where: proofs/ClassPrice.lean `class_price` `alike_price` `fibred_iff` `shortest_price` `controller`
