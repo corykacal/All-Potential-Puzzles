@@ -1,4 +1,3 @@
-# Missing: the note tolerance.md with the model and the proofs.
 """Can a crossed-bar puzzle be cheated, and will it jam? Both margins in millimetres.
 
 Upper bars slide along x and carry the mazes. Lower bars slide along y and carry
@@ -160,7 +159,7 @@ def safe(make, size, error=.1, **settings):
 SIZES = [("Flush", flush, (2, 2, 5)), ("Flush", flush, (3, 3, 5)), ("Flush", flush, (4, 4, 5)),
          ("Drawers", drawers, (3, 3, 4)), ("Drawers", drawers, (3, 3, 5)),
          ("Drawers", drawers, (4, 4, 4)), ("Drawers", drawers, (4, 4, 5))]
-BETTER = {flush: dict(clear=.45, lane=7, pin=5.6, socket=4.8), drawers: dict(clear=.5)}
+BETTER = {flush: dict(clear=.5, lane=7, pin=5.6, socket=4.8), drawers: dict(clear=.5)}
 
 
 def table():
