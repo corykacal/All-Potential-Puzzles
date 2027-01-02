@@ -175,8 +175,16 @@
 - status: reviewed
 - where: handoff/universal-research/o_movers/research/one_body.md; research/universal/one_body_review.md
 - says: For every nonempty finite complex of dimension at most two there are one connected polyhedral body and one connected room whose whole captive region strongly deformation retracts onto a copy of it. So every finitely presented group is the group of closed motions of one loose body, and one fixed body in one fixed room has an undecidable loop question.
-- limits: Holds after three small repairs given in the review. No Lean and no bound on size. Prices are not treated.
+- limits: Holds after three small repairs given in the review. Lean has the explicit contact list and its exact free set (`one_body_contacts`). The rods, the true rotation and the shape of the free space are only in the written proof. Prices are not treated.
 - for: A limit
+- needs: one_body_contacts
+
+### one_body_contacts
+- status: lean
+- where: proofs/OneBody.lean `free_iff` `few_contacts` `window_only` `windows_apart` `window_needed` `contacts_escape`
+- says: For every number of rooms and pages and every list of the rooms that each page shows, one explicit list of contacts read from one rigid body leaves free exactly a floor plan puzzle. At height zero the point is on a wall, above it the tilt shows one page, at full height the point is anywhere on the page, and each wall between the hall and a room of the page has one forbidden patch. No two patches meet, each is needed, every forbidden set is open in one direction, and the number of contacts is at most of order (n+1)(m+1)^2.
+- limits: A contact at s sees the exact motion q + w x s, the limit of long levers. Rods of finite size, true rotations and the homotopy type of the free set are not in Lean.
+- for: A
 
 ### exact_projection
 - status: lean

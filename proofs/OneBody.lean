@@ -3,15 +3,49 @@ import Lean
 /-!
 # One loose part that follows a floor plan
 
-The main statement `free_iff` is proved: the contacts leave free exactly the positions in
-`Space`. `window_only`, `windows_apart` and `window_needed` say that each window removes a
-patch of its own wall and nothing else. `contacts_escape` says that every contact is open in
-one direction.
+One rigid part sits loosely in a room. It can shift and turn a little in every direction. Rods
+on the part and rods on the room meet at finitely many places. Each of these contacts forbids
+some positions. This file gives one explicit list of contacts that makes the part behave like
+a point in the following puzzle.
 
-The plan is to check the exact part of the theorem that one loose rigid part in one
-room can carry any pattern of loops and patches. The written proof is
-handoff/universal-research/o_movers/research/one_body.md, and a second reading of it is
-research/universal/one_body_review.md.
+* The point moves on a floor plan. The plan has one hall and `n` rooms along its top side.
+* The part has a height between zero and one. At height zero the point must be on a wall.
+* Above height zero the tilt of the part shows one of the pages `0, ..., m`. Every page shows
+  the hall. The list `S` says which rooms it shows as well. The page can only change at height
+  zero.
+* At full height the point may be anywhere on the page. Below that it must be on a wall of the
+  page.
+* Each wall between the hall and a room of the page has one small patch that the point cannot
+  enter.
+
+What is proved:
+
+* `free_iff`. The contacts leave free exactly these positions. This holds for every number of
+  rooms, every number of pages and every list `S`.
+* `few_contacts`. With `K = n (m+2)` the list has at most
+  `3 m + 20 + 6 K + (m+1) (2 K + 7) + (m+1) n` contacts.
+* `window_only` and `windows_apart`. Each patch lies on one step of one wall of one page,
+  strictly between height zero and one. No two patches meet.
+* `window_needed`. No patch can be left out. Without its contact some further position is free.
+* `contacts_escape`. The forbidden set of every contact is open in one direction. Two opposing
+  rods need this.
+
+Positions are fractions with the common denominator `N`. The proofs only use the laws of an
+ordered commutative ring. So they also hold for real numbers with `N = 1`.
+
+The contacts form five groups. The first ties the third turn of the part to the position of the
+point. The second keeps the tilt on a page. The third is the floor plan. The fourth closes the
+rooms that a page does not show. The fifth makes the patches.
+
+What is not covered. A contact at the place `s` is taken to see the exact motion `q + w × s`,
+where `q` is the shift and `w` is the turn. Real contacts come as close to this as desired when
+their levers are long. Rods of finite size, true rotations and the shape of the free space as a
+whole are not in this file. They are in the written proof that one loose part can carry every
+finite pattern of loops and patches. See the entry `one_body` in index/theorems.md and
+research/universal/one_body_review.md. The explicit sizes used here come from that review.
+
+Jürgen Sellen proved an earlier theorem about the loops of such spaces (On the topological
+structure of configuration spaces, 1993, https://doi.org/10.1007/3-540-57322-4_3).
 -/
 
 namespace OneBody
@@ -2214,6 +2248,55 @@ theorem window_needed (n m : Nat) (S : Nat → Nat → Bool) {j p : Nat} (hj : j
       (List.mem_range.mp (List.mem_filter.mp hp').1) hj P d0 d1 page wall b k
     rw [e, e']
 
+/-! ## The number of contacts -/
+
+theorem bind_length {α β : Type} (f : α → List β) (b : Nat) :
+    ∀ l : List α, (∀ a ∈ l, (f a).length ≤ b) → (l.bind f).length ≤ l.length * b
+  | [], _ => by simp
+  | a :: l, h => by
+    have h1 := h a (List.mem_cons_self a l)
+    have h2 := bind_length f b l fun c hc => h c (List.mem_cons_of_mem a hc)
+    rw [List.bind_cons, List.length_append, List.length_cons, Nat.add_mul]
+    omega
+
+theorem outside_length (K : Nat) (T : Nat → R) (bot : R) (op : Nat → Bool) :
+    (outside K T bot op).length ≤ 2 * K + 7 := by
+  have a := List.length_filter_le (fun c => !op c) (List.range (K+1))
+  have b := List.length_filter_le (fun c => !op c && !op (c+1)) (List.range K)
+  rw [List.length_range] at a b
+  simp only [outside, List.length_append, List.length_map, List.length_cons, List.length_nil]
+  omega
+
+theorem floors_length (K : Nat) (T : Nat → R) (bot : R) (room : Nat → Bool) :
+    (floors K T bot room).length ≤ 4 * K + 2 := by
+  have a := List.length_filter_le room (List.range (K+1))
+  have b := List.length_filter_le (fun c => room c && room (c+1)) (List.range K)
+  rw [List.length_range] at a b
+  simp only [floors, List.length_append, List.length_map, List.length_range]
+  omega
+
+/-- The number of contacts grows at most like the number of rooms times the square of the
+number of pages. -/
+theorem few_contacts (n m : Nat) (S : Nat → Nat → Bool) :
+    (contacts n m S : List (Field R)).length ≤
+      3 * m + 20 + 6 * (n * (m+2)) + (m+1) * (2 * (n * (m+2)) + 7) + (m+1) * n := by
+  have a := outside_length (n * (m+2)) (top m : Nat → R) (bottom m) (isRoom m)
+  have b := floors_length (n * (m+2)) (top m : Nat → R) (bottom m) (isRoom m)
+  have c := bind_length (disc n m S : Nat → List (Field R)) (2 * (n * (m+2)) + 7) (List.range (m+1))
+    fun j _ => by
+      unfold disc
+      rw [List.length_map]
+      exact outside_length _ _ _ _
+  have d := bind_length (fun j => ((List.range n).filter (S j)).map (window (R := R) m j)) n
+    (List.range (m+1)) fun j _ => by
+      have e := List.length_filter_le (S j) (List.range n)
+      rw [List.length_range] at e
+      rwa [List.length_map]
+  rw [List.length_range] at c d
+  simp only [contacts, tie, pages, ground, List.length_append, List.length_map, List.length_cons,
+    List.length_nil, List.length_range]
+  omega
+
 /-! ## Whole numbers are an example -/
 
 instance : Num Int where
@@ -2239,6 +2322,7 @@ instance : Num Int where
 example : (contacts (R := Int) 3 3 fun j p => j != 0 && (p != (j+1) % 3)).length = 182 := by rfl
 
 #print axioms free_iff
+#print axioms few_contacts
 #print axioms window_only
 #print axioms window_needed
 #print axioms windows_apart

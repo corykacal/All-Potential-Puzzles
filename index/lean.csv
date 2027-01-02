@@ -69,6 +69,7 @@ MeterProduct,feasible_iff,"For a chain of nested principal exclusions one additi
 NightGap,widest six four,Largest forced difference between neighboring shortest scripts: 0 for n up to 4 then 2 and 6 and exactly 2^(n-3) from n = 7 on,NightLine,cost
 NightLine,two_keys_unit three_keys_unit,Hereditary permission rules on a row of catches and their shortest scripts,,cost
 NightReach,width_exact far_exact,Three washers reach the largest forced edit 2^(n-3),NightLine NightGap,cost
+OneBody,free_iff few_contacts window_only windows_apart window_needed contacts_escape,One explicit list of contacts read from one rigid body leaves free exactly a floor plan puzzle with one forbidden patch per open wall for every number of rooms and pages and every list of open rooms; each patch stays on its own wall and is needed; every contact has an escape direction; the number of contacts is at most of order (n+1)(m+1)^2,,A
 OneMaze,one_maze,Every finite graph is exactly the map of moves of three sliding bars with rules only between pairs; two rules are one fixed comb and only one flat maze depends on the graph; the third bar has three positions,StepGraphs,M
 OppositeScans,transport marker_scan,Two scans in opposite order read exactly the marked rectangle rules,ThreePass,word
 OrbitConjugacy,transfer ambient orbit_iff simultaneous,Conjugacy questions transfer to orbit readouts,ThreePass,limit
