@@ -64,7 +64,8 @@
       strip(mesh,axis,axis.slice(0,3),label.top,label.pixel);
       strip(mesh,axis,axis.slice(-3),label.bottom,label.pixel);
     }
-    return mesh;
+    // A plate drops into the tray, so bevel its rim and leave the windows.
+    return tray?mesh:G.bevel(mesh,q=>Math.max(Math.abs(q[0]),Math.abs(q[1]))>half-1e-3);
   }
 
   function kit({masks},params) {

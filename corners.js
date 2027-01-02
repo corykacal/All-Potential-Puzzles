@@ -172,7 +172,7 @@
   }
   function tile(w,h,height) {
     const base=G.rectangle(w,h,1.4);
-    return G.loft([base,0],[base,height-.6],[G.rectangle(w-1.2,h-1.2,.8),height]);
+    return G.bevel(G.loft([base,0],[base,height-.6],[G.rectangle(w-1.2,h-1.2,.8),height]));
   }
   const grid=(s,n)=>G.range(n).map(i=>s.slice(i*n,i*n+n).join("")).join("\n");
   function build(params,level,seed) {

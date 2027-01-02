@@ -104,6 +104,10 @@
     });
     return ring;
   }
+  // Millimeters cut from the post tips and from both mouths of every bore.
+  // The lower mouth keeps a flared first layer out of the sliding fit.
+  const bevel=.4;
+  const resize=(ring,[x,y,r],to)=>ring.map(([u,v])=>[x+(u-x)*to/r,y+(v-y)*to/r]);
   const box=(x,y,u,v)=>[[x,y],[u,y],[u,v],[x,v]];
   function stock(scale,height) {
     const mesh=G.extrude([],height);
@@ -130,10 +134,13 @@
         const hole=[x+10*d,y-10*d,d===-1?3:2];
         const region=box(d<0?xs[j]:x,ys[k],d<0?x:xs[j+1],ys[k+1]);
         const ring=panel(region,hole,top,edge);
+        // A beveled tip finds the bore without catching its edge.
+        const tip=resize(ring,hole,hole[2]-bevel/s);
         ring.forEach((a,n)=>{
-          const b=ring[(n+1)%ring.length];
-          wall(a,b,floor,h);
-          mesh.tri(at(a,h),at(b,h),at(hole,h));
+          const m=(n+1)%ring.length, b=ring[m];
+          wall(a,b,floor,h-bevel);
+          mesh.quad(at(a,h-bevel),at(b,h-bevel),at(tip[m],h),at(tip[n],h));
+          mesh.tri(at(tip[n],h),at(tip[m],h),at(hole,h));
         });
       }
     }
@@ -155,7 +162,7 @@
     }
   }
   function piece(profiles,i,s,{gap,floor}) {
-    const h=4*s, {mesh,top,bottom,wall}=stock(s,h);
+    const h=4*s, {mesh,at,top,bottom,wall}=stock(s,h);
     const cap=(a,b,c)=>{top(a,b,c);bottom(a,b,c);};
     function edge(a,b,c) {
       const dx=Math.sign(b[0]-a[0]), dy=Math.sign(b[1]-a[1]);
@@ -187,9 +194,17 @@
         Math.abs(v)===18 && Math.abs(u)===6?4*Math.sign(u):u,
         Math.abs(u)===18 && Math.abs(v)===6?4*Math.sign(v):v
       ]);
-      const hole=x+y===2?[(x-1)*10,(y-1)*10,(x===0?3:2)+gap/(2*s)]:null;
-      const ring=panel(corners,hole,cap,edge);
-      if (ring) ring.forEach((p,j)=>wall(ring[(j+1)%ring.length],p));
+      const hole=x+y===2?[(x-1)*10,(y-1)*10,(x===0?3:2)+(gap/2+bevel)/s]:null;
+      const mouth=panel(corners,hole,cap,edge);
+      if (mouth) {
+        const bore=resize(mouth,hole,hole[2]-bevel/s);
+        mouth.forEach((p,j)=>{
+          const k=(j+1)%mouth.length;
+          mesh.quad(at(mouth[k],0),at(p,0),at(bore[j],bevel),at(bore[k],bevel));
+          wall(bore[k],bore[j],bevel,h-bevel);
+          mesh.quad(at(bore[k],h-bevel),at(bore[j],h-bevel),at(p,h),at(mouth[k],h));
+        });
+      }
     }
     engrave(mesh,letters[i],s,h);
     // G.part uses the bounding-box center. Asymmetric teeth put that
@@ -254,9 +269,9 @@
   engines.comb={
     title:"Crossgrain",subtitle:"Turn all nine tiles",fields:[],pose,
     frameParts:r=>r.walkthrough[4].parts,
-    printFields:[["pitch","Tile body width (mm)",30,48],["gap","Bore allowance (mm)",.15,.25,.01],
+    printFields:[["pitch","Tile body width (mm)",30,48],["gap","Bore allowance (mm)",.15,.6,.01],
       ["floor","Base thickness (mm)",2.4,4,.2]],
-    defaults:(level,size)=>({pitch:[30,36,42][size],gap:.2,floor:3}),
+    defaults:(level,size)=>({pitch:[30,36,42][size],gap:.5,floor:3}),
     build(params,level,seed) {
       const {pitch,gap,floor}=params, s=pitch/36;
       const profiles=profilesFor(seed), solutions=solve(profiles), steps=transfer(solutions[1]);

@@ -377,7 +377,7 @@
       const grip=G.rectangle(0.85*p,0.4*p,0.18*p);
       rings.push([grip,h],[grip,h+2]);
     }
-    return G.loft(...rings);
+    return G.bevel(G.loft(...rings));
   }
   function replay(parts,bars,start,path,pitch,startText) {
     const frames=[{caption:startText,parts}], positions=start.slice();

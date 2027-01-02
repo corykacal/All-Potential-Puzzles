@@ -120,7 +120,7 @@
       const part=result.parts.find(p=>p.name===pieces[i+1]);
       const {ids,rotate,invert}=orient(mask,side);
       const cells=ids.map(j=>[j%side,Math.floor(j/side),0]);
-      const body=G.part(part.name,G.blocks(cells,pitch,gap,part.size[2]),part.color,part.center);
+      const body=G.part(part.name,G.bevel(G.blocks(cells,pitch,gap,part.size[2])),part.color,part.center);
       meshes.set(part.name,{...gripMesh(body,hatches(ids,side),pitch,gap),rotate,invert});
     });
     function fit(part) {

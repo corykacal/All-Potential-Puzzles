@@ -23,6 +23,13 @@ or a picture. Record what the hardware enforces and what a player must
 remember. Ask a new player to show the goal and a legal move without coaching
 when a kit is available. State when that has not been tested.
 
+## Take a puzzle off the website
+
+Add its id to `retired` in [workshop.js](workshop.js) and remove its card and row
+from the [readme](../README.md). Keep the engine, its script tag and its tests.
+Saved recipes and full puzzle links still need them. A short link such as `#loop`
+then opens Relay with a note. Delete the id to bring the puzzle back.
+
 ## Decide what the seed should build
 
 Trace the seed to the player's choices. The original Roll and Tilt engines
@@ -85,9 +92,9 @@ const distance = PuzzleLab.engines.sliders.solve(r.layout.side, r.layout).length
 assert.equal(distance, r.path.length);
 ```
 
-When offering difficulty levels, hold size fixed and measure a property such
-as shortest legal distance, available openings or number of shortest orders.
-Explain which direction is harder under that metric. Recheck several seeds
+When offering levels, hold size fixed and report the shortest solution as
+**solver length**. Openings and the number of shortest orders measure how
+strict the target is. They have not been shown to predict human difficulty. Recheck several seeds
 independently, as in [Sliders](../test_slider_levels.js). Report search caps
 and distinguish sampled results from exhaustive ones. Avoid claims about
 human solving time without player trials.
