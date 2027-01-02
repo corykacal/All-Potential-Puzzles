@@ -2380,8 +2380,9 @@ theorem universal_box (n : Nat) :
           Steps (kit N space (parts plates comb key)) far (closed a) := by
   have d := docks n
   have hV : (1 : Int) ≤ (pairs n).length := by have := d.pos; omega
-  refine ⟨2 * (pairs n).length + 4 * n + 9, room n (pairs n).length, fun i => plate n (pairs n).length i fun v b => Dock v i b,
-    comb n (pairs n).length, ?_, fun i => plate_piece _ hV (by omega) (by omega),
+  refine ⟨2 * (pairs n).length + 4 * n + 9, room n (pairs n).length,
+    fun i => plate n (pairs n).length i fun v b => Dock v i b, comb n (pairs n).length, ?_,
+    fun i => plate_piece _ hV (by omega) (by omega),
     comb_piece (by omega) hV, fun R => ⟨key n (pairs n).length (Good Dock R),
       key_piece _ (by omega) hV, ?_⟩⟩
   · refine ⟨fun x y z h => ?_, walls_piece (by omega) hV (by omega),

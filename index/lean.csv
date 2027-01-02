@@ -111,6 +111,7 @@ PowerClosure,no_twelve contextual_twelve,Obstruction to reading twelve addresses
 PowerWeights,act_scan infinite_order,Weight criterion for reading powers and a counter action of infinite order,ThreePass TriangleWords,word
 Prices,unique_encoding compile,Symmetric row prices certify a directed algorithm played on an undirected board,,cost
 PriceTheorem,exact_iff,One price for both directions keeps exactly the solutions iff the useful arcs have no directed cycle,Prices StationBound,A cost
+PrintedBox,legal_grid walk_iff_play real_steps,"For the one box with its walls held still, groups of parts moving by whole cells in the sense of GridMotion join the same arrangements as the plays of UniversalBox; motion with play between any two real arrangements becomes whole steps between the rounded ends when all gaps together stay below one cell",UniversalBox GridMotion,M T
 ProbeInversion,automatic product_obstruction criterion,A two-involution probe exists exactly when the kernel is closed under reversing signs,ThreePass,word
 Probes,observation_region observation_all,Subdividing edges by labels makes observations decide the region,,O
 ProbeTips,irredundant missing,Six contact tips decide all legal translations and none can be dropped,,O
