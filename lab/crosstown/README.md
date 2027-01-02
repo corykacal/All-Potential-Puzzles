@@ -2,6 +2,8 @@
 
 ![Crosstown](start.png)
 
+**A finished study. The puzzle works, but it is not obvious or inviting enough for the workshop.**
+
 Four small mazes, a peg in each, and four bars. Every bar carries two pegs. Bring all pegs to their stars.
 
 ## Rule
@@ -59,6 +61,14 @@ node lab/engine/check.js lab/crosstown 42
 ## Not checked
 
 Nothing has been printed or played by hand. Open points for a first print are the strength of the 5.4 mm pegs, the press fit of the caps and of the deck halves, the force of the clicks, and whether a wide bar twists when it is pushed at one corner. The deck only rests in the tray, so the puzzle has to lie on a table.
+
+## What the study showed
+
+Simulated first-time players saw one picture and no text. They worked out the bars, the walls and the stars. They scored this version 5 or 6 out of 10 for being obvious and 4 or 5 for wanting it, with the Rubik's Cube as 10.
+
+A second design hid the bars inside the frame, so that you push the balls themselves. It is smaller and shows more of each maze, but it scored lower: 4 or 5 for being obvious and 4 for wanting it. Without handles the players expected to tilt the box, and nothing showed that the balls are linked.
+
+So the handles should stay. What links two mazes is the whole idea, and it cannot be seen until something moves.
 
 ## Related puzzles
 
