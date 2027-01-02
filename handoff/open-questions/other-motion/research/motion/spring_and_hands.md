@@ -1,5 +1,7 @@
 # With springs, the number of hands decides which puzzle a box is
 
+**Status:** Lean for the six theorems. Read a second time, see the end. **Unfinished:** rows of puzzles without a latch. The theorem that the pawl shares with the weight, the magnet and the snap is in [one_way_parts.md](one_way_parts.md).
+
 A plate with a return spring jumps out when nobody holds it. So it uses up a hand. The same box can then be one puzzle for a player with two hands and another puzzle for a player with three. This note says exactly which puzzles arise.
 
 **The short answer.** Take a box of sliding solids with n sprung plates that the hands can touch, and a player with h hands.
@@ -14,7 +16,7 @@ A spring that no hand can reach is stronger. One hidden sprung pawl is enough fo
 
 ## The model
 
-The box has solid parts without springs and n sprung plates with two places, in and out. The solids say which arrangements are allowed. Every hand is free or laid on one sprung plate. A hand can be laid on a plate, let go, or move its plate. Sliding any other part also takes one free hand.
+The box has solid parts without springs and n sprung plates with two places, in and out. The solids say which arrangements are allowed. Every hand is free or laid on one sprung plate. So a "hand" is anything that can hold one plate. A player who holds two plates with two fingers of one hand counts as two hands. A hand can be laid on a plate, let go, or move its plate. Sliding any other part also takes one free hand.
 
 A spring is faster than a hand. As long as some sprung plate can jump out and is not held, nothing else happens. A sprung plate that a solid part keeps in needs no hand. This is how a spring bolt works.
 
@@ -50,7 +52,7 @@ All of them are accepted by Lean. The first five are in `proofs/SpringHands.lean
 
 ## What is not covered
 
-- The theorems speak of allowed arrangements and not of shapes. Every finite set of allowed places of plates is a box of solids (`plates_on_rods`). In that box a loose rod can stand in the way of a spring until it is shaken aside.
+- The theorems speak of allowed arrangements and not of shapes. In the theorems 1 to 3 the other parts are any arrangements with slides that can be taken back. Every finite set of allowed places of plates is a box of solids (`plates_on_rods`). In that box a loose rod can stand in the way of a spring until it is shaken aside.
 - In theorems 1 to 3 no part pushes a sprung plate in. A slope that does this lets one hand load a spring, and the row for one hand changes.
 - Force, friction and time are left out. A spring is always faster than a hand.
 - If several springs can jump, a play may use any order. In the boxes of the proofs the order doesn't matter. This is a short remark and not in Lean.
@@ -68,3 +70,19 @@ All of them are accepted by Lean. The first five are in `proofs/SpringHands.lean
 
 - **Which rows of puzzles arise without a latch?** `hands_row` allows a latch. With solids and touchable springs only, the last puzzle of the row must be reversible, and the first one obeys the rule for one hand. Suppose a move needs a hands and its way back needs b hands, and look only at the other parts when counting. Then a + b - 2 springs seem to be needed (draft). First step: prove this for boxes whose springs are not seen, and then test two-move rows with two springs by a program.
 - **Slopes.** Let some parts push sprung plates in. Which puzzles can one hand play with n touchable springs and one slope? First step: one touchable spring, one slope, and a one-way ring of three positions.
+
+## Second reading
+
+Every definition and every main statement was read against this note, and both Lean files were run again. The counting argument for one hand was checked by hand.
+
+| Claim | Verdict |
+|---|---|
+| 1, hands against springs | Right. A "hand" holds one plate, which was not said. Repaired, since the count changes for a player who uses several fingers |
+| 2, one box for two players | Right. The box depends on the puzzle and on n |
+| 3, growing rows | Right. It needs a latch among the other parts, as the note says |
+| 4, springs and hands stay finite | Right. It is easy, since a hand is on one of n plates or free |
+| 5, settling adds nothing | Right. It asks for one outcome and for a change that is not seen |
+| 6, one pawl is the latch | Right. It is the theorem of `OneLatch.lean` with a part that keeps its rule, and `OneWayParts.pawl_keeps` shows this in one step |
+| The row for one hand | The same count as for parts that work once, see [single_use.md](single_use.md). A spring that one hand lets go is lost like a broken tab |
+
+The model is fair when a spring is faster than a hand. A slow spring could be caught in the middle, and then the count of hands does not hold. Checked: the statement of the paper on doors, in the index of this repository. Not checked: the paper of 1994, and the draft bound a + b - 2 under Open.

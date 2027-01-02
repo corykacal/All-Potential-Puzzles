@@ -1,0 +1,10 @@
+control: worse starts
+n 7 p 2 drop 1: best triangles 10 best edges 15, proposals 4638532 accepted 186368
+n 8 p 3 drop 1: best triangles 17 best edges 24, proposals 6745373 accepted 356278
+n 9 p 3 drop 1: best triangles 17 best edges 24, proposals 6312474 accepted 313483
+n 9 p 5 drop 1: best triangles 22 best edges 30, proposals 6314203 accepted 282550
+n 10 p 5 drop 1: best triangles 22 best edges 30, proposals 6045857 accepted 229725
+n 9 p 2 drop 2: best triangles 19 best edges 27, proposals 6809324 accepted 320888
+n 10 p 2 drop 2: best triangles 19 best edges 27, proposals 6215435 accepted 294438
+
+[exited with code 0]

@@ -1,0 +1,1099 @@
+===== COMMAND
+B=/mnt/project-files/handoff/open-questions/universal; cat > /root/work/tracking-fibers/review.md <<'E'
+> An independent second reading of [tracking_fibers.md](tracking_fibers.md). The [index](../../index/theorems.md) gives the current status of each statement. The finite and algebraic steps are in [FiberTracking.lean](../../proofs/FiberTracking.lean), the numerical tests in [fiber_tracking.py](../../lab/fiber_tracking.py).
+
+# Referee report on tracking fibers
+
+**Verdict: all six theorems of the note are right.** I worked each one out again from the definitions. Theorem 1, on which the others rest, needs no change. Three side statements are wrong as worded, and two index entries claim more than the note proves. Each has a counterexample and a repair below. Theorem 5 gets a complete and much shorter proof.
+
+The notation is that of the note: a connected Lie group G acts on the pose space M, X is the set of legal poses, r: X -> K is the reading, F_y is the fiber over y, F = F_o, H = {g: gF = F}, b(y) = a_y H, and P = {(y,a): aH = b(y)}. T is the circle R/Z.
+
+## 1. Verdict for each statement
+
+| Statement | Verdict |
+|---|---|
+| Lemma 1, incompressible fibers | Correct. |
+| Theorem 1, tracking criterion | Correct. |
+| Example 1 | Correct. Its last sentence, on star-shaped fibers, is wrong as worded (repair C). |
+| Example 2 | Correct. |
+| Lemma 2, X is P x_H F | Correct. It needs neither a proper action nor an open X. |
+| Theorem 2, Euler class | Correct on P. False on X (repair D). |
+| Theorem 3, excluded manifolds | Correct. X must be open (repair D). |
+| Theorem 4, constructions | Correct. |
+| Theorem 5, which groups | Correct. Full proof in section 3. |
+| Heisenberg circle, Klein bottle | Correct, by hand. |
+| Structure of K | Correct for semialgebraic devices. The bold sentence must repeat this condition (section 4). |
+| Section 5, three reset tests | Correct for incompressible fibers, wrong without (repair B). |
+| Corollary of section 5 | Correct. |
+| Section 6, feedback | Correct. The sentence on randomisation is wrong in one reading (repair A). |
+| Theorem 6, annulus | Correct. |
+
+So `fiber_tracking` and `euler_obstruction` deserve `reviewed`, the second with the new wording in section 6. `surface_readings` deserves `reviewed` with the new wording, after repairs A and B are in the note.
+
+## 2. The four repairs
+
+**A. Randomisation can help.** The note says that a random choice does not help, because each outcome that succeeds from every pose is itself a common command. That is true if one draw has to serve all hidden poses at once. It is false if each hidden pose has to succeed with probability one.
+
+*Counterexample.* G = T x T acts on itself, X is T x T without the closed slit {(y,0): 1/4 <= y <= 3/4}, and r(y,x) = y. X is open and connected and G is compact, so every hypothesis of Theorem 1 holds. The fiber over 0 is a full circle and the fiber over 1/2 lacks a point. They are not translates, so some request has no common command. Now draw D uniformly from [0,1) before play. If the first reading y_0 lies in the slit interval, never move x. Otherwise let s > 0 be its distance from the interval, let m(t) be the largest distance from y_0 reached so far, and shift x by D min(1, m(t)/s). This is continuous and causal. When the request first reaches the interval the shift is D, and it stays D. The start x is lost only if x + D = 0, which has probability zero. So every request is tracked from every pose with probability one.
+
+*Repair.* "If one draw has to serve every hidden pose, randomisation does not help. If each hidden pose only has to succeed with probability one, it can help, but not when X is closed in M." For the last clause take a countable dense subset of the fiber. Almost every draw tracks from all its points, and then from every pose, because limits of legal poses are legal and r is continuous.
+
+**B. The reset tests need an incompressible fiber.** Section 5 begins "Assume condition 2 with H compact". This is not enough.
+
+*Counterexample.* Let E be the ellipse v_1^2/4 + v_2^2 < 1 and R_a the rotation by the angle a. G = T x SO(2) x R_{>0} acts on T x R^2 by (s,R,c)(y,v) = (y+s, cRv). Put X = {(y,v): v in R_{πy}E} with reading y. The ellipse makes half a turn while y makes a full one. All fibers are translates and b is continuous. H = {(0,±1,1)} is finite, N is trivial, and P -> K is the connected double cover of the circle, so it has no section even over the 1-skeleton. The test therefore forbids resets. But the command (c(t)-c(0), 1, 1/(1+2|sin π(c(t)-c(0))|)) tracks every request, and it depends only on c(0) and c(t), so it resets every pose on every revisit. It is legal because R_{-a} changes the norm with unit ball E by a factor of at most |cos a| + 2|sin a|.
+
+*Repair.* Assume in section 5 also that F is incompressible. This holds under the standing assumptions of section 4, a proper action and compact closure. Then every tracking command satisfies g(t)a(0)H = b(c(t)) by Theorem 1, and the three tests follow. I checked the proof in [spine_control.md](../departure/spine_control.md) for the fiber H/N: the walk over all edges, the shrinking triangles, the lifted transition maps and the causal extension. It is complete.
+
+**C. Star-shaped fibers.** "Continuously varying star-shaped fibers can always be tracked if uniform shrinking is a control" fails for a turning segment. Let F_y be the segment from 0 to the unit vector with angle 2πy. No multiple of one segment lies in another. *Repair.* Say "fibers {x: |x| < ρ(y, x/|x|)} with ρ continuous and positive". The scale min(1, min_u ρ(c(t),u)/ρ(c(0),u)) then works.
+
+**D. Which space the Euler class dies on, and why X must be open.** The index says that the Euler class must vanish "on the pose space". It vanishes on P and in general not on X.
+
+*Counterexample on X.* One free body, G = SE(3), X = {(x,Q): 1 < |x| < 2}, reading x/|x|. All fibers are translates. The map y -> (3y/2, 1) is a section of r, so r^* is injective and twice the class of S^2 is not zero on X. On P it is zero.
+
+*Counterexample without openness.* Embed any finite polyhedron K in R^{3n} by b and let X be the poses of n bodies with positions b(y) and standard rotations. Each fiber is one pose, and the translations b(c(t)) - b(c(0)) track every request. So two bodies "read" the four-sphere if X may be thin. An open legal set, which means some clearance at every pose, is what excludes it.
+
+## 3. Theorem 5 with a complete proof
+
+**Statement.** G is a connected Lie group acting on itself from the left. An open X with compact closure and a reading K with dim K > 0 exist if and only if G is neither R^n nor the group R_{>0} ⋉ R^n of maps p -> λp+v. For "only if", X and r are semialgebraic.
+
+*The Lie algebras.* Suppose [x,y] lies in span(x,y) for all x, y. Then ad x acts on g/<x> with every vector an eigenvector, so as a scalar l(x). Comparing [x,y] with -[y,x] gives [x,y] = l(x)y - l(y)x, and l is linear. If l = 0, g is abelian. Otherwise u = ker l is an abelian ideal of codimension one, and [b,x] = x on u when l(b) = 1. This is the Lie algebra of R_{>0} ⋉ R^n, which is simply connected with trivial centre, so no other connected group has it. This replaces the citation of Milnor.
+
+*If.* An abelian G other than R^n has a circle factor, and one dial works. For any other G that is not excluded choose x, y with [x,y] outside span(x,y), a hyperplane V of g that contains x and y and misses [x,y], and a linear form l with kernel V. For small e > 0 put
+
+b(φ) = exp(e(cos φ x + sin φ y)).
+
+This is an embedded closed curve. With Z = e(cos φ x + sin φ y) we have b^{-1}b' = Z' - [Z,Z']/2 + O(e^3), and [Z,Z'] = e^2 [x,y]. So l(b^{-1}b') = -e^2 l([x,y])/2 + O(e^3), which is never zero. The curve is transverse to the left-invariant planes V. Take F = exp(a small disc in V) and X = b(S^1)F. The map (φ,f) -> b(φ)f has bijective derivative along the curve and is injective there, so for a small disc it is a diffeomorphism onto an open set. No control theory, no smoothing and no general position are needed. The Heisenberg circle of the note is this curve.
+
+*Only if.* Let G be R^n or R_{>0} ⋉ R^n. It has no compact subgroup except {1}, so H is trivial and (y,f) -> b(y)f is a homeomorphism from K x F onto X. Let B be an oriented smooth open patch of F of top dimension. K x B is open in the oriented manifold G. So K is pure of dimension d, every ridge lies in two top simplices, and the top simplices can be oriented to a cycle [K] so that the homeomorphism preserves orientation on them. Outside a closed set Z of dimension less than d, b is smooth and the derivative J(y,f) of (y,f) -> b(y)f has determinant >= 0. The determinant is positive at some (y_1,f), since otherwise the image would have measure zero by Sard. Fix this f.
+
+Let V be the tangent space of B at f moved to 1 by right translation with f^{-1}. By left translation, det J(y,f) is up to a positive factor the volume of b^{-1}db(v_1), ..., b^{-1}db(v_d), V. Every subspace of this Lie algebra is a subalgebra. So V belongs to a closed connected subgroup V', and G/V' is diffeomorphic to R^d: after conjugation V' is U or R_{>0} ⋉ U for a subspace U of R^n. Let π: G -> G/V' be the projection. The derivative of h = πb at y is invertible exactly when det J(y,f) is not zero, and its sign is then the same for all y. So h: K -> R^d has one sign at all smooth points and is a local diffeomorphism at y_1. Choose a value v near h(y_1) outside h(Z) that is regular. The local degree of h over v is plus or minus the number of preimages, which is at least one. But it is zero, because [K] goes to zero in H_d(R^d). Contradiction. QED
+
+This treats R^n at the same time and does not use the integration theorem cited in [hidden_control.md](../departure/hidden_control.md).
+
+## 4. Two additions to section 4
+
+**Only the group matters.** Fix f in F and put X' = {g: gf in X} and r'(g) = r(gf). Then X' is open in G, it has compact closure if the action is proper and X has, and the fiber of r' over y is a_y times the fiber over o. So every reading of a proper G-space is a reading of G acting on itself. It suffices to study M = G.
+
+**K is a homology manifold, for every device.** Let X be open and condition 2 hold. By the previous remark take M = G, of dimension n. Locally X is a product of an open set of K and F. For a field k the Künneth formula gives H_*(K,K-y;k) ⊗ H_*(F,F-f;k) = H_*(G,G-g;k), which is k in degree n. So both factors have total rank one. With f fixed, the degree d of the first does not depend on y. As this holds for every field, K is a closed homology d-manifold. So branches, free edges and boundaries are impossible without any condition on X and r. For d <= 3 the links are spheres, so K is a manifold. The same argument with integers orients K when P has a section, which is what the corollary in section 5 needs.
+
+For 4 <= d <= 7 the note uses semialgebraic X and r. Then K x R^k is locally semialgebraically homeomorphic to R^n, and a PL manifold by Shiota and Yokoi, whose abstract states exactly the needed fact: locally subanalytically homeomorphic polyhedra are PL homeomorphic. So the bold sentence should read: "For d <= 3 the readings over all proper G are exactly the closed connected manifolds. For 4 <= d <= 7 the same holds for semialgebraic devices." I do not know whether a wild device can read a homology manifold that is not a manifold.
+
+## 5. Details checked and small changes of wording
+
+* *Theorem 3.* The step "fiber generators transgress to zero, so H^*(K;Q) injects" holds because the classifying map K -> BH_0 is rationally trivial: BH_0 is rationally a product of Eilenberg-MacLane spaces.
+* *Theorem 4(a).* T_yK maps into R^d + m, and its projection to R^d is an isomorphism. The note says that it maps onto the summand. The conclusion is the same. The norm on m must be invariant under H, for example the Euclidean one. A self-transverse immersion into R^N with d < N has different tangent planes at each double point, also at triple points, so Cohen's dimension 2d - a(d) can replace 2d - 1 for d >= 2 with the same proof.
+* *Theorem 4, d = 1.* SE(1) is the line, which reads nothing by Theorem 5. So "SE(2d-1)" needs d >= 2.
+* *Klein bottle.* The cross section is the curve (sin v, sin 2v) turned by u/2. Its velocity (cos v, 2 cos 2v) is never zero and 3 + w > 0, so the map is an immersion. Its only double points are v = 0 and v = π, where the two directions are (1,2) and (-1,2). So |n·n'| is exactly 3/5, the number found by sampling.
+* *Theorem 6.* In (b) use the angle (1-λ)p + λw, where p is the angle of the probe, w the requested angle and λ = min(1, max(0, 4m/δ - 1)). Its error is below p + δ/2 before the request is followed exactly.
+* *A stronger form of Theorem 2.* The same push off the diagonal shows that the whole tangent sphere fibration of K becomes trivial on P. This is Theorem 1 of [manifolds_converse.md](manifolds_converse.md).
+
+## 6. Sources
+
+| Cited for | Result of the check |
+|---|---|
+| Milnor 1976, Lie algebras with [x,y] in span(x,y) | The introduction of Nomizu's paper states the classification. Proved in section 3, so no citation is needed. |
+| Shiota and Yokoi 1984 | The abstract states the uniqueness that is used. An o-minimal form is in [Shiota](https://arxiv.org/abs/1002.1508). |
+| PL manifolds of dimension at most 7 are smoothable | Stated in [Lurie's notes, lecture 23](https://www.math.ias.edu/~lurie/937notes/937Lecture23.pdf). |
+| Cohen's immersion theorem | Davis and Wilson state it with 2n - a(n). |
+| Martínez-Aguinaga and del Pino, Theorem 1.8 | It says what the note uses, for dim >= 4. No longer needed. |
+| Gottlieb 1975 | I could not read the text. A [later paper](https://arxiv.org/abs/math/0603255) quotes it (as Theorem 8.9): χ(N) ev^* = 0 in all positive degrees for diffeomorphism groups. |
+| Whitney, Nash-Tognoli, Chow, Lefschetz | Standard, used correctly. Chow is no longer needed. |
+
+A short search for common commands over all hidden states found ensemble control and tracking on homogeneous spaces, and no earlier form of Theorem 1.
+
+## 7. What is not covered
+
+The Lean file has the discrete form of Theorem 1, the algebraic part of Lemma 1, the pull-back to G, the step behind Theorem 2, a discrete form of counterexamples A and B, and the arithmetic. It contains no topology. The "only if" half of Theorem 5 remains open for devices that are not semialgebraic.
+E
+wc -w /root/work/tracking-fibers/review.md; cp /root/work/tracking-fibers/review.md $B/research/universal/tracking_fibers_review.md; sleep 10; cmp /root/work/tracking-fibers/review.md $B/research/universal/tracking_fibers_review.md && echo saved
+===== PRINTED
+2665 /root/work/tracking-fibers/review.md
+saved
+
+===== COMMAND
+cd /root/work/tracking-fibers && python3 - <<'E'
+s=open('FiberTracking.lean').read()
+s=s.replace("\nend FiberTracking\n","")
+s+='''
+/-! ## Exact return
+
+If one walk visits every reading and every hidden pose returns whenever the
+reading does, then the positions of the command define one setting for each
+reading. With an incompressible fiber this setting carries the whole first
+fiber onto each fiber. This is the section used in the reset tests.
+-/
+
+theorem return_gives_setting (S : Setting K G) (D : Device M K) (o : K)
+    (inc : Incompressible G (D.fiber o))
+    (all : ∀ c, Request S.near c → ∃ g : Nat → G, Command S.step g ∧ Tracks D c g)
+    (c : Nat → K) (g : Nat → G) (tg : Tracks D c g) (visits : ∀ y, ∃ t, c t = y)
+    (back : ∀ t u, c t = c u → ∀ p, D.fiber (c 0) p → act (g t) p = act (g u) p) :
+    ∃ s : K → G, (∀ y, Carries (s y) (D.fiber (c 0)) (D.fiber y)) ∧
+      ∀ t p, D.fiber (c 0) p → act (g t) p = act (s (c t)) p := by
+  refine ⟨fun y => g (Classical.choose (visits y)), ?_, ?_⟩
+  · intro y
+    have e := Classical.choose_spec (visits y)
+    have h := always_onto S D o inc all c g tg (Classical.choose (visits y))
+    rw [e] at h
+    exact h
+  · intro t p h
+    exact back _ _ (Classical.choose_spec (visits (c t))).symm p h
+
+/-! ## Whole numbers and wheels as groups -/
+
+instance : Group Int where
+  mul := (· + ·)
+  ofNat := 0
+  inv := (- ·)
+  assoc := Int.add_assoc
+  left := Int.zero_add
+  right := Int.add_zero
+  linv := Int.add_left_neg
+  rinv := Int.add_right_neg
+
+/-- The turns of a wheel with n+1 notches. -/
+structure Wheel (n : Nat) where
+  at_ : Fin (n+1)
+deriving DecidableEq
+
+theorem Wheel.same {n : Nat} {x y : Wheel n} (h : x.at_.val = y.at_.val) : x = y := by
+  cases x; cases y; congr 1; exact Fin.ext h
+
+instance (n : Nat) : Group (Wheel n) where
+  mul x y := ⟨⟨(x.at_.val + y.at_.val) % (n+1), Nat.mod_lt _ (Nat.succ_pos n)⟩⟩
+  ofNat := ⟨⟨0, Nat.succ_pos n⟩⟩
+  inv x := ⟨⟨(n+1 - x.at_.val) % (n+1), Nat.mod_lt _ (Nat.succ_pos n)⟩⟩
+  assoc x y z := by
+    apply Wheel.same
+    show ((x.at_.val + y.at_.val) % (n+1) + z.at_.val) % (n+1) =
+      (x.at_.val + (y.at_.val + z.at_.val) % (n+1)) % (n+1)
+    rw [Nat.mod_add_mod, Nat.add_mod_mod, Nat.add_assoc]
+  left x := by
+    apply Wheel.same
+    show (0 + x.at_.val) % (n+1) = x.at_.val
+    rw [Nat.zero_add, Nat.mod_eq_of_lt x.at_.isLt]
+  right x := by
+    apply Wheel.same
+    show (x.at_.val + 0) % (n+1) = x.at_.val
+    rw [Nat.add_zero, Nat.mod_eq_of_lt x.at_.isLt]
+  linv x := by
+    apply Wheel.same
+    show ((n+1 - x.at_.val) % (n+1) + x.at_.val) % (n+1) = 0
+    rw [Nat.mod_add_mod, Nat.sub_add_cancel (Nat.le_of_lt x.at_.isLt), Nat.mod_self]
+  rinv x := by
+    apply Wheel.same
+    show (x.at_.val + (n+1 - x.at_.val) % (n+1)) % (n+1) = 0
+    rw [Nat.add_mod_mod, Nat.add_sub_cancel' (Nat.le_of_lt x.at_.isLt), Nat.mod_self]
+
+instance {A B : Type} [Group A] [Group B] : Group (A × B) where
+  mul x y := (x.1*y.1, x.2*y.2)
+  ofNat := (1, 1)
+  inv x := (inv x.1, inv x.2)
+  assoc x y z := Prod.ext (assoc _ _ _) (assoc _ _ _)
+  left x := Prod.ext (left _) (left _)
+  right x := Prod.ext (right _) (right _)
+  linv x := Prod.ext (linv _) (linv _)
+  rinv x := Prod.ext (rinv _) (rinv _)
+
+theorem int_mul (a b : Int) : @HMul.hMul Int Int Int (@instHMul Int (Group.toMul)) a b = a + b := rfl
+
+/-! ## The doubled dial: all hypotheses hold
+
+A wheel with eight notches is read modulo four, so opposite notches are the
+hidden alternatives. One step turns by at most one notch. The criterion holds.
+Returning every hidden pose on every revisit is impossible.
+-/
+
+def quarter (x : Wheel 7) : Wheel 3 := ⟨⟨x.at_.val % 4, Nat.mod_lt _ (by decide)⟩⟩
+def w7 (k : Nat) (h : k < 8 := by decide) : Wheel 7 := ⟨⟨k, h⟩⟩
+def w3 (k : Nat) (h : k < 4 := by decide) : Wheel 3 := ⟨⟨k, h⟩⟩
+
+theorem wheel3 {P : Wheel 3 → Prop} (h : ∀ k : Fin 4, P ⟨k⟩) (x : Wheel 3) : P x := h x.at_
+theorem wheel7 {P : Wheel 7 → Prop} (h : ∀ k : Fin 8, P ⟨k⟩) (x : Wheel 7) : P x := h x.at_
+
+def doubled : Device (Wheel 7) (Wheel 3) where
+  legal _ := True
+  read := quarter
+  onto := wheel3 (by intro k; exact ⟨⟨⟨k.val, by omega⟩⟩, trivial, Wheel.same (Nat.mod_eq_of_lt k.isLt)⟩)
+
+def around (y : Wheel 3) : Nat → Wheel 3
+  | 0 => y
+  | t+1 => around y t * w3 1
+
+theorem around_val (y : Wheel 3) (t : Nat) : (around y t).at_.val = (y.at_.val + t) % 4 := by
+  induction t with
+  | zero => exact (Nat.mod_eq_of_lt y.at_.isLt).symm
+  | succ t ih =>
+    show ((around y t).at_.val + 1) % 4 = _
+    rw [ih, Nat.mod_add_mod, Nat.add_assoc]
+
+/-- Turning by one notch either way, or resting. -/
+def dialSetting : Setting (Wheel 3) (Wheel 7) where
+  near y z := z = y * w3 1 ∨ y = z * w3 1
+  symm _ _ h := h.symm
+  joined y z := by
+    refine ⟨around y, z.at_.val + 4 - y.at_.val, fun t => Or.inr (Or.inl rfl), rfl, ?_⟩
+    apply Wheel.same
+    rw [around_val]
+    have a := y.at_.isLt
+    have b := z.at_.isLt
+    have e : y.at_.val + (z.at_.val + 4 - y.at_.val) = z.at_.val + 4 := by omega
+    rw [e, Nat.add_mod_right, Nat.mod_eq_of_lt b]
+  step e := e = 1 ∨ e = w7 1 ∨ e = w7 7
+  rest := Or.inl rfl
+
+theorem doubled_finite (y : Wheel 3) : Incompressible (Wheel 7) (doubled.fiber y) := by
+  apply finite_incompressible ((List.range 8).map fun k => ⟨Fin.ofNat k⟩)
+  intro p _
+  exact wheel7 (P := fun p => p ∈ (List.range 8).map fun k => (⟨Fin.ofNat k⟩ : Wheel 7))
+    (by decide) p
+
+theorem doubled_steps (y z : Wheel 3) (h : dialSetting.near y z) :
+    ∃ e : Wheel 7, dialSetting.step e ∧ Carries e (doubled.fiber y) (doubled.fiber z) := by
+  rcases h with h | h
+  · refine ⟨w7 1, Or.inr (Or.inl rfl), ?_⟩
+    subst h
+    intro q
+    show (True ∧ _) ↔ (True ∧ _)
+    simp only [true_and]
+    revert q y
+    exact wheel3 (fun k => wheel7 (by revert k; decide))
+  · refine ⟨w7 7, Or.inr (Or.inr rfl), ?_⟩
+    subst h
+    intro q
+    show (True ∧ _) ↔ (True ∧ _)
+    simp only [true_and]
+    revert q z
+    exact wheel3 (fun k => wheel7 (by revert k; decide))
+
+/-- The dial is tracked from every hidden pose by one causal rule. -/
+theorem doubled_tracks : ∃ rule : Wheel 3 → Wheel 3 → Wheel 7,
+    ∀ c, Request dialSetting.near c → Command dialSetting.step (play rule c) ∧
+      ∀ t, Carries (play rule c t) (doubled.fiber (c 0)) (doubled.fiber (c t)) :=
+  (tracking_criterion dialSetting doubled 1 (doubled_finite 1)).2.mp doubled_steps
+
+/-- There is no setting for each reading that changes by allowed steps. -/
+theorem doubled_no_section (s : Wheel 3 → Wheel 7)
+    (over : ∀ y, quarter (s y) = y)
+    (steps : ∀ y, dialSetting.step (s (y * w3 1) * inv (s y))) : False := by
+  have a := steps (w3 0)
+  have b := steps (w3 1)
+  have c := steps (w3 2)
+  have d := steps (w3 3)
+  have e := over (w3 0)
+  have f := over (w3 1)
+  have g := over (w3 2)
+  have h := over (w3 3)
+  have r0 : w3 0 * w3 1 = w3 1 := rfl
+  have r1 : w3 1 * w3 1 = w3 2 := rfl
+  have r2 : w3 2 * w3 1 = w3 3 := rfl
+  have r3 : w3 3 * w3 1 = w3 0 := rfl
+  rw [r0] at a
+  rw [r1] at b
+  rw [r2] at c
+  rw [r3] at d
+  have step_up : ∀ x y : Wheel 7, ∀ k : Wheel 3, quarter y = k → quarter x = k * w3 1 →
+      dialSetting.step (x * inv y) → x = y * w7 1 := by
+    intro x y k hy hx hs
+    subst hy
+    revert hx hs
+    show quarter x = quarter y * w3 1 →
+      (x * inv y = 1 ∨ x * inv y = w7 1 ∨ x * inv y = w7 7) → x = y * w7 1
+    revert x y
+    exact wheel7 (fun k => wheel7 (by revert k; decide))
+  have a' := step_up _ _ _ e f a
+  have b' := step_up _ _ _ f g b
+  have c' := step_up _ _ _ g h c
+  have d' := step_up _ _ _ h e d
+  rw [c', b', a', assoc, assoc, assoc] at d'
+  have := congrArg (fun u => inv (s (w3 0)) * u) d'
+  simp only [← assoc, linv, left] at this
+  exact absurd this (by decide)
+'''
+s+="\nend FiberTracking\n"
+open('T.lean','w').write(s)
+E
+time lean4 T.lean
+===== PRINTED
+Exit code 1
+T.lean:560:8: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+T.lean:560:10: warning: unused variable `y`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+T.lean:560:12: warning: unused variable `z`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+T.lean:561:7: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+T.lean:562:8: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+T.lean:563:7: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+T.lean:564:7: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+T.lean:668:4: error: type mismatch
+  this
+has type
+  quarter x = quarter y * w3 1 ?m.26687 →
+    x * inv y = 1 ∨ x * inv y = w7 1 ?m.26765 ∨ x * inv y = w7 7 ?m.26797 → x = y * w7 1 ?m.26828 : Prop
+but is expected to have type
+  dialSetting.step (x * inv y) → quarter x = quarter y * w3 1 ⋯ → x = y * w7 1 ⋯ : Prop
+lean exit 1
+
+real	0m3.371s
+user	0m2.479s
+sys	0m0.067s
+
+===== COMMAND
+cd /root/work/tracking-fibers && python3 - <<'E'
+s=open('T.lean').read()
+s=s.replace("""    revert hx hs
+    show quarter x = quarter y * w3 1 →
+      (x * inv y = 1 ∨ x * inv y = w7 1 ∨ x * inv y = w7 7) → x = y * w7 1
+    revert x y
+""","""    replace hs : x * inv y = 1 ∨ x * inv y = w7 1 ∨ x * inv y = w7 7 := hs
+    revert hx hs
+    revert x y
+""")
+s=s.replace("""  ofNat := 0
+  inv := (- ·)
+  assoc := Int""","""  ofNat := 0
+  inv := (- ·)
+  assoc := Int""")
+s=s.replace("\nend FiberTracking\n","")
+s+='''
+/-! ## Two warnings about compressible fibers -/
+
+/-- Each fiber is carried into the other one, and they are not translates. This is
+Example 2 in whole numbers. The pose set is not bounded. -/
+def gap : Device (Wheel 1 × Int) (Wheel 1) where
+  legal p := 0 ≤ p.2 ∧ (p.1 = 1 ∨ p.2 ≠ 1)
+  read p := p.1
+  onto y := ⟨(y, 0), ⟨Int.le_refl 0, Or.inr (by decide)⟩, rfl⟩
+
+theorem self_act {A : Type} [Group A] (g p : A) : act g p = g * p := rfl
+
+theorem gap_tracks (c : Nat → Wheel 1) :
+    Tracks gap c (fun t => (c t * inv (c 0), if c t = c 0 then (0 : Int) else 2)) := by
+  intro t p hp
+  obtain ⟨⟨low, hole⟩, here⟩ := hp
+  have rd : c t * inv (c 0) * p.1 = c t := by
+    have : p.1 = c 0 := here
+    rw [this, assoc, linv, right]
+  refine ⟨⟨?_, ?_⟩, rd⟩
+  · show 0 ≤ (if c t = c 0 then (0 : Int) else 2) + p.2
+    split <;> omega
+  · show c t * inv (c 0) * p.1 = 1 ∨ (if c t = c 0 then (0 : Int) else 2) + p.2 ≠ 1
+    rw [rd]
+    by_cases e : c t = c 0
+    · rw [if_pos e, e]
+      have : p.1 = c 0 := here
+      rw [← this]
+      rcases hole with h | h
+      · exact Or.inl h
+      · exact Or.inr (by omega)
+    · rw [if_neg e]
+      exact Or.inr (by omega)
+
+theorem gap_not_translates (g : Wheel 1 × Int) :
+    ¬ Carries g (gap.fiber 1) (gap.fiber ⟨⟨1, by decide⟩⟩) := by
+  intro h
+  let one : Wheel 1 := ⟨⟨1, by decide⟩⟩
+  have ne : one ≠ 1 := by decide
+  have a := (h (one, 0)).mp ⟨⟨Int.le_refl 0, Or.inr (by decide)⟩, rfl⟩
+  have b := h.moves (1, 0) ⟨⟨Int.le_refl 0, Or.inl rfl⟩, rfl⟩
+  have c := h.moves (1, 1) ⟨⟨by decide, Or.inl rfl⟩, rfl⟩
+  have a1 : 0 ≤ -g.2 + 0 := a.1.1
+  have b1 : 0 ≤ g.2 + 0 := b.1.1
+  have c1 : g.1 * 1 = one := c.2
+  rcases c.1.2 with e | e
+  · have e' : g.1 * 1 = 1 := e
+    exact ne (c1.symm.trans e')
+  · have e' : g.2 + 1 ≠ 1 := e
+    omega
+
+/-- The turning shape. Layer 0 allows two opposite notches that turn with the
+reading, and every higher layer allows all notches. Raising is a control. -/
+def turning : Device ((Wheel 3 × Wheel 7) × Int) (Wheel 3) where
+  legal p := 0 ≤ p.2 ∧ (p.2 = 0 → quarter p.1.2 = p.1.1)
+  read p := p.1.1
+  onto := wheel3 (by
+    intro k
+    exact ⟨((⟨k⟩, ⟨⟨k.val, by omega⟩⟩), 0),
+      ⟨Int.le_refl 0, fun _ => Wheel.same (Nat.mod_eq_of_lt k.isLt)⟩, rfl⟩)
+
+def nudge {n : Nat} (x : Wheel (n+1)) : Prop :=
+  x = 1 ∨ x = ⟨⟨1, by omega⟩⟩ ∨ x = ⟨⟨n+1, by omega⟩⟩
+
+/-- Both wheels turn by at most one notch in a step. The height is free. -/
+def turningStep (e : (Wheel 3 × Wheel 7) × Int) : Prop := nudge e.1.1 ∧ nudge e.1.2
+
+/-- All fibers are translates, and neighbours are joined by one allowed step. -/
+theorem turning_steps (y z : Wheel 3) (h : dialSetting.near y z) :
+    ∃ e, turningStep e ∧ Carries e (turning.fiber y) (turning.fiber z) := by
+  have base : ∀ (a : Wheel 3) (b : Wheel 7), quarter b = a →
+      Carries (((a, b), 0) : (Wheel 3 × Wheel 7) × Int) (turning.fiber y)
+        (turning.fiber (a*y)) := by
+    intro a b hab q
+    have shape : quarter q.1.2 = q.1.1 ↔
+        quarter (inv b * q.1.2) = inv a * q.1.1 := by
+      subst hab
+      generalize q.1.2 = u
+      generalize q.1.1 = v
+      revert b u v
+      exact wheel7 (fun k => wheel7 (fun l => wheel3 (by revert k l; decide)))
+    have place : q.1.1 = a*y ↔ inv a * q.1.1 = y := by
+      constructor
+      · intro e; rw [e, ← assoc, linv, left]
+      · intro e; rw [← e, ← assoc, rinv, left]
+    show ((0 ≤ q.2 ∧ (q.2 = 0 → quarter q.1.2 = q.1.1)) ∧ q.1.1 = a*y) ↔
+      ((0 ≤ -(0:Int) + q.2 ∧ (-(0:Int) + q.2 = 0 → quarter (inv b * q.1.2) = inv a * q.1.1)) ∧
+        inv a * q.1.1 = y)
+    have z0 : -(0:Int) + q.2 = q.2 := by omega
+    rw [z0, place, shape]
+  rcases h with h | h
+  · refine ⟨((w3 1, w7 1), 0), ⟨Or.inr (Or.inl rfl), Or.inr (Or.inl rfl)⟩, ?_⟩
+    have := base (w3 1) (w7 1) rfl
+    have e : w3 1 * y = z := by
+      subst h; revert y; intro y _ ; revert y
+      exact wheel3 (by decide)
+    rw [e] at this
+    exact this
+  · refine ⟨((w3 3, w7 7), 0), ⟨Or.inr (Or.inr rfl), Or.inr (Or.inr rfl)⟩, ?_⟩
+    have := base (w3 3) (w7 7) rfl
+    have e : w3 3 * y = z := by
+      subst h; clear this base; revert z
+      exact wheel3 (by decide)
+    rw [e] at this
+    exact this
+
+/-- A command that depends only on the first and the current reading. So every
+hidden pose returns on every revisit. -/
+def raise (c : Nat → Wheel 3) (t : Nat) : (Wheel 3 × Wheel 7) × Int :=
+  ((c t * inv (c 0), 1), if c t = c 0 then 0 else 1)
+
+theorem turning_resets (c : Nat → Wheel 3) (rc : Request dialSetting.near c) :
+    Command turningStep (raise c) ∧ Tracks turning c (raise c) ∧
+      ∀ t u, c t = c u → raise c t = raise c u := by
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+  · show ((c 0 * inv (c 0), (1 : Wheel 7)), if c 0 = c 0 then (0 : Int) else 1) = 1
+    rw [rinv, if_pos rfl]; rfl
+  · intro t
+    refine ⟨?_, Or.inl ?_⟩
+    · show nudge (c (t+1) * inv (c 0) * inv (c t * inv (c 0)))
+      have e : c (t+1) * inv (c 0) * inv (c t * inv (c 0)) = c (t+1) * inv (c t) := by
+        rw [inv_mul, inv_inv, assoc, ← assoc (inv (c 0)), linv, left]
+      rw [e]
+      rcases rc t with h | h | h
+      · rw [h, rinv]; exact Or.inl rfl
+      · refine Or.inr (Or.inl ?_)
+        rw [h]; generalize c t = y; revert y; exact wheel3 (by decide)
+      · refine Or.inr (Or.inr ?_)
+        rw [h]; generalize c (t+1) = y; revert y; exact wheel3 (by decide)
+    · show (1 : Wheel 7) * inv 1 = 1
+      rw [rinv]
+  · intro t p hp
+    obtain ⟨⟨low, flat⟩, here⟩ := hp
+    have here' : p.1.1 = c 0 := here
+    have rd : c t * inv (c 0) * p.1.1 = c t := by rw [here', assoc, linv, right]
+    refine ⟨⟨?_, ?_⟩, rd⟩
+    · show 0 ≤ (if c t = c 0 then (0 : Int) else 1) + p.2
+      split <;> omega
+    · show (if c t = c 0 then (0 : Int) else 1) + p.2 = 0 →
+        quarter (1 * p.1.2) = c t * inv (c 0) * p.1.1
+      rw [rd, left]
+      by_cases e : c t = c 0
+      · rw [if_pos e, e, ← here']
+        intro z; exact flat (by omega)
+      · rw [if_neg e]
+        intro z; omega
+  · intro t u e
+    unfold raise
+    rw [e]
+
+/-- No choice of one setting for each reading moves by allowed steps and carries
+the fibers onto each other. So for compressible fibers exact return does not
+need the section that the reset test asks for. -/
+theorem turning_no_section (s : Wheel 3 → (Wheel 3 × Wheel 7) × Int)
+    (over : ∀ y, Carries (s y) (turning.fiber 1) (turning.fiber y))
+    (steps : ∀ y, turningStep (s (y * w3 1) * inv (s y))) : False := by
+  apply doubled_no_section (fun y => (s y).1.2)
+  · intro y
+    have a := (over y).moves ((1, 1), 0) ⟨⟨Int.le_refl 0, fun _ => rfl⟩, rfl⟩
+    obtain ⟨u, hu⟩ : ∃ u : Wheel 7, quarter u = y :=
+      wheel3 (P := fun y => ∃ u : Wheel 7, quarter u = y)
+        (fun k => ⟨⟨⟨k.val, by omega⟩⟩, Wheel.same (Nat.mod_eq_of_lt k.isLt)⟩) y
+    have b := ((over y) ((y, u), 0)).mp ⟨⟨Int.le_refl 0, fun _ => hu⟩, rfl⟩
+    have a1 : 0 ≤ (s y).2 + 0 := a.1.1
+    have b1 : 0 ≤ -(s y).2 + 0 := b.1.1
+    have a2 : (s y).2 + 0 = 0 → quarter ((s y).1.2 * 1) = (s y).1.1 * 1 := a.1.2
+    have a3 : (s y).1.1 * 1 = y := a.2
+    have := a2 (by omega)
+    rw [right, a3] at this
+    exact this
+  · intro y
+    exact (steps y).2
+
+/-! ## A random shift can serve every pose separately -/
+
+/-- Reading 1 has no slit. Over the other reading the pose x = 1 is missing. -/
+def slit (n : Nat) : Device (Wheel 1 × Wheel (n+1)) (Wheel 1) where
+  legal p := p.1 = 1 ∨ p.2 ≠ 1
+  read p := p.1
+  onto y := ⟨(y, ⟨⟨1, by omega⟩⟩), Or.inr (by
+    intro h
+    have := congrArg (fun x => x.at_.val) h
+    exact absurd this (by show ¬ (1 = 0); decide)), rfl⟩
+
+def far : Wheel 1 := ⟨⟨1, by decide⟩⟩
+
+theorem far_ne : far ≠ 1 := by decide
+
+/-- No command works from every pose over the full fiber. -/
+theorem slit_no_command (n : Nat) (g : Wheel 1 × Wheel (n+1)) :
+    ¬ Moves g ((slit n).fiber 1) ((slit n).fiber far) := by
+  intro h
+  have a := h (1, inv g.2) ⟨Or.inl rfl, rfl⟩
+  have r : g.1 * 1 = far := a.2
+  rcases a.1 with e | e
+  · have e' : g.1 * 1 = 1 := e
+    exact far_ne (r.symm.trans e')
+  · exact e (rinv g.2)
+
+/-- Each pose is lost by exactly one of the n+2 shifts. So a uniformly random
+shift, drawn after the pose is fixed, succeeds with probability 1 - 1/(n+2). -/
+theorem slit_one_loss (n : Nat) (x d : Wheel (n+1)) :
+    ¬ (slit n).fiber far (act ((far, d) : Wheel 1 × Wheel (n+1)) (1, x)) ↔ d = inv x := by
+  constructor
+  · intro h
+    apply Classical.byContradiction
+    intro no
+    apply h
+    refine ⟨Or.inr ?_, right far⟩
+    intro e
+    have e' : d * x = 1 := e
+    have := congrArg (fun u => u * inv x) e'
+    simp only [assoc, rinv, right, left] at this
+    exact no this
+  · intro e h
+    subst e
+    rcases h.1 with k | k
+    · have k' : far * 1 = 1 := k
+      rw [right] at k'
+      exact far_ne k'
+    · exact k (linv x)
+
+/-! ## Arithmetic -/
+
+theorem square_lt {a b : Int} (h : 0 ≤ a) (k : a < b) : a*a < b*b :=
+  Int.lt_of_le_of_lt (Int.mul_le_mul_of_nonneg_left (Int.le_of_lt k) h)
+    (Int.mul_lt_mul_of_pos_right k (Int.lt_of_le_of_lt h k))
+
+/-- Theorem 6, the legal probe. With hidden radius r/q between 1 and 2 and probe
+height h = s/q below 3/2, the squared distance (r/q - h^2/3)^2 + h^2 lies strictly
+between 1 and 4. Both sides are multiplied by 9 q^4. -/
+theorem probe_legal {q r s : Int} (lo : q < r) (hi : r < 2*q) (s0 : 0 < s) (s1 : 2*s < 3*q) :
+    9*((q*q)*(q*q)) < (3*(r*q) - s*s)*(3*(r*q) - s*s) + 9*((s*s)*(q*q)) ∧
+    (3*(r*q) - s*s)*(3*(r*q) - s*s) + 9*((s*s)*(q*q)) < 36*((q*q)*(q*q)) := by
+  have q0 : 0 < q := by omega
+  have a : q*q < r*q := Int.mul_lt_mul_of_pos_right lo q0
+  have b : r*q < 2*(q*q) := by
+    have := Int.mul_lt_mul_of_pos_right hi q0
+    rw [Int.mul_assoc] at this
+    exact this
+  have c := square_lt (a := 2*s) (b := 3*q) (by omega) s1
+  have c' : 4*(s*s) < 9*(q*q) := by
+    have e : 2*s*(2*s) = 4*(s*s) := by rw [Int.mul_mul_mul_comm]; rfl
+    have f : 3*q*(3*q) = 9*(q*q) := by rw [Int.mul_mul_mul_comm]; rfl
+    rw [e, f] at c; exact c
+  have S0 : 0 < s*s := Int.mul_pos s0 s0
+  generalize q*q = Q at *
+  generalize s*s = S at *
+  generalize r*q = A at *
+  have low := square_lt (a := 3*Q - S) (b := 3*A - S) (by omega) (by omega)
+  have high := square_lt (a := 3*A - S) (b := 6*Q - S) (by omega) (by omega)
+  have l : (3*Q - S)*(3*Q - S) = 9*(Q*Q) - 6*(S*Q) + S*S := by
+    simp only [Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_left_comm Q, Int.mul_left_comm S,
+      Int.mul_comm Q S]
+    omega
+  have h : (6*Q - S)*(6*Q - S) = 36*(Q*Q) - 12*(S*Q) + S*S := by
+    simp only [Int.sub_mul, Int.mul_sub, Int.mul_assoc, Int.mul_left_comm Q, Int.mul_left_comm S,
+      Int.mul_comm Q S]
+    omega
+  have SQ : 0 < S*Q := Int.mul_pos S0 (by omega)
+  have SS : 0 < S*S := Int.mul_pos S0 S0
+  have SSQ : S*S < 3*(S*Q) := by
+    have := Int.mul_lt_mul_of_pos_left (show S < 3*Q by omega) S0
+    rw [Int.mul_left_comm] at this
+    exact this
+  rw [l] at low
+  rw [h] at high
+  constructor <;> omega
+
+/-- Theorem 6, the bound without feedback. If one shift (u,v) brings two hidden
+radii r < r' within slope a/b of the vertical, their distance is at most 2av/b. -/
+theorem radii_spread {a b r r' u v : Int} (one : b*(r'+u) ≤ a*v) (two : -(b*(r+u)) ≤ a*v) :
+    b*(r'-r) ≤ 2*(a*v) := by
+  have e : b*(r'-r) = b*(r'+u) - b*(r+u) := by rw [← Int.mul_sub]; congr 1; omega
+  omega
+
+/-- The Heisenberg reading. At the base point (C,S,0) the fiber shift (u,v,0)
+gives x = C+u, y = S+v and twice the height z = Cv - Su = Cy - Sx. -/
+theorem heisenberg_height (C S u v : Int) :
+    C*v - S*u = C*(S+v) - S*(C+u) := by
+  simp only [Int.mul_add, Int.mul_comm S C]
+  omega
+
+/-- The bracket of the group of maps p -> λp+v: (a,u),(b,v) gives (0, av-bu). -/
+def scaleBracket {n : Nat} (x y : Int × (Fin n → Int)) : Int × (Fin n → Int) :=
+  (0, fun i => x.1 * y.2 i - y.1 * x.2 i)
+
+/-- It always lies in the span of the two elements. -/
+theorem scale_span {n : Nat} (x y : Int × (Fin n → Int)) :
+    scaleBracket x y = (x.1*y.1 - y.1*x.1, fun i => x.1*(y.2 i) - y.1*(x.2 i)) := by
+  unfold scaleBracket
+  rw [Int.mul_comm x.1 y.1, Int.sub_self]
+
+/-- An alternating pairing, here the last coordinate of a bracket, along the small
+circle C x + S y with velocity -S x + C y: it is (C^2+S^2) times its value on x, y. -/
+theorem circle_twist (C S w : Int) : (C*C - S*(-S))*w = (C*C + S*S)*w := by
+  rw [Int.mul_neg, Int.sub_neg]
+
+/-- The tube of Theorem 4 has the dimension of the group. Twice dim SE(d+e) is
+2(d+e) + (d+e)(d+e-1), and twice dim SO(k) is k(k-1). -/
+theorem tube_dimension (d e : Int) :
+    2*(d+e) + (d+e)*(d+e-1) = d*(d-1) + e*(e-1) + 2*(d + (e + d*e)) := by
+  simp only [Int.mul_sub, Int.mul_add, Int.add_mul, Int.mul_comm e d]
+  omega
+
+/-! Euler characteristics -/
+
+/-- Closed connected surfaces: g handles, or k+1 crosscaps. -/
+inductive Surface
+  | handles (g : Nat)
+  | crosscaps (k : Nat)
+
+def Surface.euler : Surface → Int
+  | handles g => 2 - 2*g
+  | crosscaps k => 2 - (k+1)
+
+def Surface.orientable : Surface → Prop
+  | handles _ => True
+  | crosscaps _ => False
+
+/-- Only the torus is orientable with Euler characteristic zero. -/
+theorem only_torus (s : Surface) (o : s.orientable) (e : s.euler = 0) : s = .handles 1 := by
+  cases s with
+  | handles g =>
+    have : g = 1 := by
+      unfold Surface.euler at e
+      omega
+    rw [this]
+  | crosscaps k => exact o.elim
+
+/-- The alternating sum of a list of Betti numbers. -/
+def euler : List Nat → Int
+  | [] => 0
+  | b :: l => b - euler l
+
+/-- One class in degree 0 and one in every k-th degree after it, m times. -/
+def projective (k : Nat) : Nat → List Nat
+  | 0 => [1]
+  | m+1 => 1 :: (List.replicate (k-1) 0 ++ projective k m)
+
+theorem euler_zeros (n : Nat) (l : List Nat) :
+    euler (List.replicate (2*n) 0 ++ l) = euler l := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have e : 2*(n+1) = 2*n+1+1 := by omega
+    rw [e, List.replicate_succ, List.replicate_succ]
+    simp only [List.cons_append, euler, ih]
+    omega
+
+/-- With classes only in multiples of an even degree the sum is m+1. The sphere
+of dimension k is the case m = 1, the quaternionic projective spaces are k = 4
+and the Cayley plane is k = 8, m = 2. -/
+theorem euler_projective (j m : Nat) : euler (projective (2*j+2) m) = m+1 := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    have e : 2*j+2-1 = 2*j+1 := by omega
+    unfold projective
+    rw [e, List.replicate_succ]
+    simp only [List.cons_append, euler, euler_zeros, ih]
+    omega
+
+/-- Their second Betti number is zero once the degree is at least four. -/
+theorem no_second (k m : Nat) (h : 4 ≤ k) : (projective k m)[2]?.getD 0 = 0 := by
+  cases m with
+  | zero => rfl
+  | succ m =>
+    obtain ⟨i, hi⟩ : ∃ i, k - 1 = i+1+1 := ⟨k-3, by omega⟩
+    unfold projective
+    rw [hi, List.replicate_succ, List.replicate_succ]
+    rfl
+
+/-- The numbers used in Theorem 3: Euler characteristic not zero, b_2 zero. -/
+theorem excluded_numbers (j m : Nat) :
+    euler (projective (2*j+4) m) ≠ 0 ∧ (projective (2*j+4) m)[2]?.getD 0 = 0 := by
+  refine ⟨?_, no_second _ _ (by omega)⟩
+  have := euler_projective (j+1) m
+  have e : 2*(j+1)+2 = 2*j+4 := by omega
+  rw [e] at this
+  rw [this]
+  omega
+
+end FiberTracking
+
+#print axioms FiberTracking.tracking_criterion
+#print axioms FiberTracking.always_onto
+#print axioms FiberTracking.onto_from_returns
+#print axioms FiberTracking.finite_incompressible
+#print axioms FiberTracking.feedback_no_gain
+#print axioms FiberTracking.pull_carries
+#print axioms FiberTracking.pull_tracks
+#print axioms FiberTracking.no_fixed_reading
+#print axioms FiberTracking.common_model
+#print axioms FiberTracking.return_gives_setting
+#print axioms FiberTracking.doubled_tracks
+#print axioms FiberTracking.doubled_no_section
+#print axioms FiberTracking.gap_tracks
+#print axioms FiberTracking.gap_not_translates
+#print axioms FiberTracking.turning_steps
+#print axioms FiberTracking.turning_resets
+#print axioms FiberTracking.turning_no_section
+#print axioms FiberTracking.slit_no_command
+#print axioms FiberTracking.slit_one_loss
+#print axioms FiberTracking.probe_legal
+#print axioms FiberTracking.only_torus
+#print axioms FiberTracking.excluded_numbers
+'''
+open('T.lean','w').write(s)
+E
+time lean4 T.lean 2>&1 | grep -v "linter\|unused variable"
+===== PRINTED
+T.lean:687:48: error: expected type must not contain free or meta variables
+  (y, 0).snd ≠ 1
+T.lean:717:26: error: expected type must not contain free or meta variables
+  { at_ := ⟨1, ⋯⟩ } ≠ 1
+T.lean:774:23: error: failed to synthesize
+  Decidable
+    (∀ (k : Fin 4),
+      (∀ (a : Wheel 3) (b : Wheel 7),
+          quarter b = a → Carries ((a, b), 0) (turning.fiber { at_ := k }) (turning.fiber (a * { at_ := k }))) →
+        Carries ((w3 1 ⋯, w7 1 ⋯), 0) (turning.fiber { at_ := k }) (turning.fiber (w3 1 ⋯ * { at_ := k })) →
+          w3 1 ⋯ * { at_ := k } = { at_ := k } * w3 1 dialSetting.proof_1)
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+T.lean:778:31: error: application type mismatch
+  base (w3 3 ?m.38474) (w7 7 ?m.38478) rfl
+argument
+  rfl
+has type
+  quarter (w7 7 ?m.38478) = quarter (w7 7 ?m.38478) : Prop
+but is expected to have type
+  quarter (w7 7 ?m.38478) = w3 3 ?m.38474 : Prop
+T.lean:921:43: error: unknown constant 'Int.mul_mul_mul_comm'
+T.lean:921:43: error: tactic 'rewrite' failed, equality or iff proof expected
+  ?m.47271
+q r s : Int
+lo : q < r
+hi : r < 2 * q
+s0 : 0 < s
+s1 : 2 * s < 3 * q
+q0 : 0 < q
+a : q * q < r * q
+b : r * q < 2 * (q * q)
+c : 2 * s * (2 * s) < 3 * q * (3 * q)
+⊢ 2 * s * (2 * s) = 4 * (s * s)
+T.lean:922:43: error: unknown constant 'Int.mul_mul_mul_comm'
+T.lean:922:43: error: tactic 'rewrite' failed, equality or iff proof expected
+  ?m.47427
+q r s : Int
+lo : q < r
+hi : r < 2 * q
+s0 : 0 < s
+s1 : 2 * s < 3 * q
+q0 : 0 < q
+a : q * q < r * q
+b : r * q < 2 * (q * q)
+c : 2 * s * (2 * s) < 3 * q * (3 * q)
+e : 2 * s * (2 * s) = 4 * (s * s)
+⊢ 3 * q * (3 * q) = 9 * (q * q)
+T.lean:1005:6: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+T.lean:1027:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a - c ≥ 1
+where
+ a := euler l
+ b := ↑n
+ c := euler ((List.replicate (2 * n) 0).append l)
+T.lean:1040:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - c ≥ 0
+where
+ a := ↑m
+ b := ↑j
+ c := euler ((List.replicate (2 * j) 0).append (projective (2 * j + 2) m))
+T.lean:1050:4: error: The rfl tactic failed. Possible reasons:
+- The goal is not a reflexive relation (neither `=` nor a relation with a @[refl] lemma).
+- The arguments of the relation are not equal.
+Try using the reflexivity lemma for your relation explicitly, e.g. `exact Eq.refl _` or
+`exact HEq.rfl` etc.
+case succ.intro
+k : Nat
+h : 4 ≤ k
+m i : Nat
+hi : k - 1 = i + 1 + 1
+⊢ (1 :: (0 :: 0 :: List.replicate i 0 ++ projective k m))[2]?.getD 0 = 0
+'FiberTracking.tracking_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.always_onto' depends on axioms: [propext]
+'FiberTracking.onto_from_returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.finite_incompressible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.feedback_no_gain' depends on axioms: [Quot.sound]
+'FiberTracking.pull_carries' does not depend on any axioms
+'FiberTracking.pull_tracks' does not depend on any axioms
+'FiberTracking.no_fixed_reading' does not depend on any axioms
+'FiberTracking.common_model' depends on axioms: [propext]
+'FiberTracking.return_gives_setting' depends on axioms: [propext, Classical.choice]
+'FiberTracking.doubled_tracks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.doubled_no_section' depends on axioms: [propext, Quot.sound]
+'FiberTracking.gap_tracks' depends on axioms: [propext, sorryAx, Quot.sound]
+'FiberTracking.gap_not_translates' depends on axioms: [propext, sorryAx, Quot.sound]
+'FiberTracking.turning_steps' depends on axioms: [propext, sorryAx, Quot.sound]
+'FiberTracking.turning_resets' depends on axioms: [propext, Quot.sound]
+'FiberTracking.turning_no_section' depends on axioms: [propext, Quot.sound]
+'FiberTracking.slit_no_command' depends on axioms: [propext, Quot.sound]
+'FiberTracking.slit_one_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.probe_legal' depends on axioms: [propext, sorryAx, Quot.sound]
+'FiberTracking.only_torus' depends on axioms: [sorryAx]
+'FiberTracking.excluded_numbers' depends on axioms: [propext, sorryAx, Quot.sound]
+lean exit 1
+
+real	0m6.516s
+user	0m6.397s
+sys	0m0.109s
+
+===== COMMAND
+cd /root/work/tracking-fibers && python3 - <<'E'
+s=open('T.lean').read()
+def r(a,b,c=1):
+    global s
+    assert s.count(a)>=1,a
+    s=s.replace(a,b) if c==0 else s.replace(a,b,c)
+r("""/-! ## Two warnings about compressible fibers -/
+""","""/-! ## Two warnings about compressible fibers -/
+
+def far : Wheel 1 := ⟨⟨1, by decide⟩⟩
+
+theorem far_ne : far ≠ 1 := by decide
+""")
+r("""
+def far : Wheel 1 := ⟨⟨1, by decide⟩⟩
+
+theorem far_ne : far ≠ 1 := by decide
+
+/-- No command""","""
+/-- No command""")
+r("onto y := ⟨(y, 0), ⟨Int.le_refl 0, Or.inr (by decide)⟩, rfl⟩","onto y := ⟨(y, 0), ⟨Int.le_refl 0, Or.inr (show (0 : Int) ≠ 1 by decide)⟩, rfl⟩")
+r("(gap.fiber ⟨⟨1, by decide⟩⟩) := by\n  intro h\n  let one : Wheel 1 := ⟨⟨1, by decide⟩⟩\n  have ne : one ≠ 1 := by decide\n  have a := (h (one, 0)).mp ⟨⟨Int.le_refl 0, Or.inr (by decide)⟩, rfl⟩",
+"(gap.fiber far) := by\n  intro h\n  have a := (h (far, 0)).mp ⟨⟨Int.le_refl 0, Or.inr (show (0 : Int) ≠ 1 by decide)⟩, rfl⟩")
+r("have c1 : g.1 * 1 = one := c.2","have c1 : g.1 * 1 = far := c.2")
+r("exact ne (c1.symm.trans e')","exact far_ne (c1.symm.trans e')")
+r("""/-- All fibers are translates, and neighbours""","""theorem go_forth : ∀ y : Wheel 3, w3 1 * y = y * w3 1 := wheel3 (by decide)
+theorem go_back : ∀ y : Wheel 3, w3 3 * (y * w3 1) = y := wheel3 (by decide)
+
+/-- All fibers are translates, and neighbours""")
+r("""    have e : w3 1 * y = z := by
+      subst h; revert y; intro y _ ; revert y
+      exact wheel3 (by decide)
+""","""    have e : w3 1 * y = z := (go_forth y).trans h.symm
+""")
+r("""    have e : w3 3 * y = z := by
+      subst h; clear this base; revert z
+      exact wheel3 (by decide)
+""","""    have e : w3 3 * y = z := by rw [h]; exact go_back z
+""")
+r("have := base (w3 3) (w7 7) rfl","have := base (w3 3) (w7 7) (by decide)")
+r("by rw [Int.mul_mul_mul_comm]; rfl\n    have f","by\n      rw [Int.mul_assoc, Int.mul_left_comm s 2 s, ← Int.mul_assoc]; rfl\n    have f")
+r("by rw [Int.mul_mul_mul_comm]; rfl","by\n      rw [Int.mul_assoc, Int.mul_left_comm q 3 q, ← Int.mul_assoc]; rfl")
+r("""      unfold Surface.euler at e
+      omega""","""      have e' : 2 - 2*(g : Int) = 0 := e
+      omega""")
+r("""    rw [e, List.replicate_succ, List.replicate_succ]
+    simp only [List.cons_append, euler, ih]
+    omega""","""    rw [e, List.replicate_succ, List.replicate_succ]
+    show ((0 : Nat) : Int) - (((0 : Nat) : Int) - euler (List.replicate (2*n) 0 ++ l)) = euler l
+    rw [ih]
+    omega""")
+r("""    simp only [List.cons_append, euler, euler_zeros, ih]
+    omega""","""    show ((1 : Nat) : Int) - (((0 : Nat) : Int) -
+      euler (List.replicate (2*j) 0 ++ projective (2*j+2) m)) = ((m+1 : Nat) : Int) + 1
+    rw [euler_zeros, ih]
+    omega""")
+r("""    rw [hi, List.replicate_succ, List.replicate_succ]
+    rfl""","""    rw [hi, List.replicate_succ, List.replicate_succ]
+    simp""")
+# silence unused names
+r("""instance (n : Nat) : Group (Wheel n) where""","""set_option linter.unusedVariables false in
+instance (n : Nat) : Group (Wheel n) where""")
+r("""instance {A B : Type} [Group A] [Group B] : Group (A × B) where""","""set_option linter.unusedVariables false in
+instance {A B : Type} [Group A] [Group B] : Group (A × B) where""")
+open('T.lean','w').write(s)
+E
+time lean4 T.lean 2>&1
+===== PRINTED
+'FiberTracking.tracking_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.always_onto' depends on axioms: [propext]
+'FiberTracking.onto_from_returns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.finite_incompressible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.feedback_no_gain' depends on axioms: [Quot.sound]
+'FiberTracking.pull_carries' does not depend on any axioms
+'FiberTracking.pull_tracks' does not depend on any axioms
+'FiberTracking.no_fixed_reading' does not depend on any axioms
+'FiberTracking.common_model' depends on axioms: [propext]
+'FiberTracking.return_gives_setting' depends on axioms: [propext, Classical.choice]
+'FiberTracking.doubled_tracks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.doubled_no_section' depends on axioms: [propext, Quot.sound]
+'FiberTracking.gap_tracks' depends on axioms: [propext, Quot.sound]
+'FiberTracking.gap_not_translates' depends on axioms: [propext, Quot.sound]
+'FiberTracking.turning_steps' depends on axioms: [propext, Quot.sound]
+'FiberTracking.turning_resets' depends on axioms: [propext, Quot.sound]
+'FiberTracking.turning_no_section' depends on axioms: [propext, Quot.sound]
+'FiberTracking.slit_no_command' depends on axioms: [propext, Quot.sound]
+'FiberTracking.slit_one_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiberTracking.probe_legal' depends on axioms: [propext, Quot.sound]
+'FiberTracking.only_torus' depends on axioms: [propext, Quot.sound]
+'FiberTracking.excluded_numbers' depends on axioms: [propext, Quot.sound]
+lean exit 0
+
+real	0m12.700s
+user	0m12.590s
+sys	0m0.100s
+
+===== COMMAND
+cd /root/work/tracking-fibers && python3 - <<'E'
+s=open('T.lean').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a)
+    s=s.replace(a,b)
+r("""theorem int_mul (a b : Int) : @HMul.hMul Int Int Int (@instHMul Int (Group.toMul)) a b = a + b := rfl
+
+""","")
+r("""/-- With finitely many poses in the list,""","""/-- The closure that adds nothing. -/
+def bare (G M : Type) [Group G] [Action G M] : Closure G M where
+  cl A := A
+  inside _ _ h := h
+  mono _ _ h := h
+  twice _ _ h := h
+  shift _ _ _ := Iff.rfl
+
+theorem power_comm (g : G) (n : Nat) : power g n * g = g * power g n := by
+  induction n with
+  | zero => rw [power, left, right]
+  | succ n ih => rw [power, ih, assoc, ih]
+
+theorem power_inv (g : G) (n : Nat) : power (inv g) n * power g n = 1 := by
+  induction n with
+  | zero => exact left 1
+  | succ n ih =>
+    rw [power, power, power_comm g, assoc, ← assoc (inv g), linv, left, ih]
+
+/-- An application of Lemma 1: a shift of finite order that moves any set into
+itself is onto. Here the returns are exact. -/
+theorem onto_of_finite_order {g : G} {m : Nat} (order : power g (m+1) = 1)
+    {A : M → Prop} (h : Moves g A A) : Carries g A A := by
+  have one : inv g = power g m := by
+    apply inv_unique; rw [← power_comm]; exact order
+  have two : g = power (inv g) m := by
+    have e := power_inv g m
+    rw [← one] at e
+    have := congrArg (fun u => u * g) e
+    simp only [assoc, linv, right, left] at this
+    exact this.symm
+  apply onto_from_returns (bare G M) (fun _ k => k) _ _ h
+  · intro a _
+    exact ⟨m, by rw [one]⟩
+  · intro a _
+    exact ⟨m, by rw [inv_inv, ← two]⟩
+
+/-- With finitely many poses in the list,""")
+r("""/-- There is no setting for each reading that changes by allowed steps. -/""","""/-- The fixed point free map of the readings exists here: y goes to y+1. -/
+theorem doubled_moves_on (y : Wheel 3) :
+    doubled.read (act ((⟨⟨y.at_.val, by omega⟩⟩ : Wheel 7) * w7 1) (1 : Wheel 7)) ≠ y := by
+  apply no_fixed_reading doubled (o := 1) (fun y => ⟨⟨y.at_.val, by omega⟩⟩)
+  · intro y q
+    show (True ∧ _) ↔ (True ∧ _)
+    simp only [true_and]
+    revert q y
+    exact wheel3 (fun k => wheel7 (by revert k; decide))
+  · intro h
+    exact absurd h.2 (by decide)
+  · intro _; trivial
+
+/-- There is no setting for each reading that changes by allowed steps. -/""")
+i=s.index("/-!\nOne command"); j=s.index("-/",i)+2
+s=s[:i]+'''/-!
+One command from every hidden pose: the finite and algebraic parts of
+research/universal/tracking_fibers.md and of tracking_fibers_review.md.
+
+A device is a set of legal poses with a reading. Controls are the elements of
+a group G that acts on the poses. Time is discrete: a request is a walk in a
+graph on the readings, and a command is a walk in G, started at 1, whose single
+steps are taken from a prescribed set. "Carries g A B" means g A = B, and
+"Moves g A B" means that g A is contained in B.
+
+* `tracking_criterion`, `always_onto`: Theorem 1 in discrete time.
+* `onto_from_returns`: Lemma 1 with a closure operator in place of a topology.
+  `onto_of_finite_order` and `finite_incompressible` are cases of it.
+* `feedback_no_gain`: watching the reading adds nothing to exact tracking.
+* `pull_carries`, `pull_tracks`: every device comes from one on the group itself.
+* `no_fixed_reading`, `common_model`: the step behind the Euler characteristic.
+* `return_gives_setting`: exact return gives one setting for each reading.
+* `doubled_tracks`, `doubled_no_section`: a dial that satisfies all hypotheses
+  of the criterion and has no such setting.
+* `gap_tracks`, `gap_not_translates`, `turning_steps`, `turning_resets`,
+  `turning_no_section`: what fails for compressible fibers.
+* `slit_no_command`, `slit_one_loss`: a random shift can serve each pose alone.
+* The last part has the arithmetic of Theorems 3, 4, 5 and 6.
+
+Nothing here is continuous. The topological steps are in the two notes.
+-/'''+s[j:]
+s=s.replace("#print axioms FiberTracking.finite_incompressible\n","#print axioms FiberTracking.finite_incompressible\n#print axioms FiberTracking.onto_of_finite_order\n#print axioms FiberTracking.doubled_moves_on\n#print axioms FiberTracking.radii_spread\n#print axioms FiberTracking.heisenberg_height\n#print axioms FiberTracking.scale_span\n#print axioms FiberTracking.tube_dimension\n")
+open('T.lean','w').write(s)
+E
+lean4 T.lean 2>&1 | grep -v "propext\|does not" ; wc -l T.lean
+===== PRINTED
+T.lean:699:2: error: tactic 'apply' failed, failed to unify
+  doubled.read (act (?m.27254 ?y * ?m.27249) ?m.27248) ≠ ?y
+with
+  doubled.read (act ({ at_ := ⟨↑y.at_, ⋯⟩ } * w7 1 ⋯) 1) ≠ y
+y : Wheel 3
+⊢ doubled.read (act ({ at_ := ⟨↑y.at_, ⋯⟩ } * w7 1 ⋯) 1) ≠ y
+'FiberTracking.feedback_no_gain' depends on axioms: [Quot.sound]
+lean exit 1
+1159 T.lean
+
+===== COMMAND
+cd /root/work/tracking-fibers && B=/mnt/project-files/handoff/open-questions/universal && python3 - <<'E'
+s=open('T.lean').read()
+s=s.replace("""  apply no_fixed_reading doubled (o := 1) (fun y => ⟨⟨y.at_.val, by omega⟩⟩)
+  · intro y q""","""  refine no_fixed_reading doubled (o := 1) (f := (1 : Wheel 7)) (u := w7 1)
+    (fun y : Wheel 3 => (⟨⟨y.at_.val, by omega⟩⟩ : Wheel 7)) ?_ ?_ ?_ y
+  · intro y q""")
+s=s.replace("""  `onto_of_finite_order` and `finite_incompressible` are cases of it.""","""  `onto_of_finite_order` applies it. `finite_incompressible` treats finite fibers.""")
+open('T.lean','w').write(s)
+E
+lean4 T.lean 2>&1 | grep -v "propext\|does not" ; grep -n "sorry\|native_decide\|^axiom" T.lean; cp T.lean FiberTracking.lean; lean4 FiberTracking.lean | tail -4 && cp FiberTracking.lean $B/proofs/FiberTracking.lean; sleep 10; cmp FiberTracking.lean $B/proofs/FiberTracking.lean && echo saved
+===== PRINTED
+'FiberTracking.feedback_no_gain' depends on axioms: [Quot.sound]
+lean exit 0
+'FiberTracking.probe_legal' depends on axioms: [propext, Quot.sound]
+'FiberTracking.only_torus' depends on axioms: [propext, Quot.sound]
+'FiberTracking.excluded_numbers' depends on axioms: [propext, Quot.sound]
+lean exit 0
+saved

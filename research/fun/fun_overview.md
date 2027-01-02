@@ -24,7 +24,7 @@ Most sources were read as extracts from a page-reading tool. Check any number or
 - **The measuring program is not written.** The plan is `lab/fun/measure.js`. It takes a start position, a move function and a goal test, prints the ten numbers, and runs the three simulated players. Begin from `lab/test_fun_measures.py`, which is in Python and handles small maps only. Before writing it, look for parts to reuse in `lab/engine/check.js` and `lab/manifest/search.js`.
 - **The website puzzles are not tested.** Each needs a small adapter that exposes its positions and moves, and an honest sign of progress that a player can see.
 - **Rules 6 and 7 can say nothing.** Tower of Hanoi and the 2 by 3 sliding board have no single step that every solution needs. The false-lead rule can also report leads 36 moves deep, so it may need tightening.
-- **The simulated players are not saved as code.** They were tried on four small puzzles. Results change most with memory length, which is a guess.
+- **The simulated players are only a first version.** [The programs](../../handoff/open-questions/fun/README.md) were tried on four small puzzles and are unchecked. Results change most with memory length, which is a guess.
 - **Missing evidence.** One-star and two-star reviews, return rates, which kinds of puzzle win prizes, most designers' own words, frustration, Tower of Hanoi player models, and any study with printed puzzles. Each note lists the pages still to read.
 
 ## Next step

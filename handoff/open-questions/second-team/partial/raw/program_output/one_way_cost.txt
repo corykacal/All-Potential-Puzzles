@@ -1,0 +1,19 @@
+random puzzles checked: 300
+  history_ok: 300
+  pruned_ok: 300
+  saturated_ok: 300
+  ratchet_ok: 300
+  plain_wrong_set: 90
+  plain_short: 7
+  history_unfaithful: 0
+  pruned_unfaithful: 50
+  mean configurations: history 8.3, pruned layers 4.5
+spike family (k, positions, T, copies over p in pruned machine, exact):
+   (1, 5, 4, 1, True)
+   (2, 8, 7, 2, True)
+   (3, 11, 10, 3, True)
+   (4, 14, 13, 4, True)
+   (5, 17, 16, 5, True)
+   (6, 20, 19, 6, True)
+   (7, 23, 22, 7, True)
+   (8, 26, 25, 8, True)

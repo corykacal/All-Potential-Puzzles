@@ -1,5 +1,7 @@
 # A one-way move costs one fall, and a bin without a limit counts
 
+**Status:** Lean for the ten numbered statements, except the count of multisets in 2. The games as cards are short written observations. Read a second time, see the end. **Unfinished:** the coin box has no shapes yet. The next step is the first one under Open.
+
 Some puzzles let the player bring parts in from outside: coins, balls, pegs. What can such a puzzle do that a closed box of sliding solids can't? It depends only on what happens to the parts.
 
 | What happens to the parts | What it adds |
@@ -10,7 +12,7 @@ Some puzzles let the player bring parts in from outside: coins, balls, pegs. Wha
 | One coin falls in and the hand lifts it back | Exactly one latch. |
 | Equal pieces stay in a bin without a limit and can be taken out | Counting. No finite mechanism does it. |
 
-The price is the surprise. One would guess one coin for each one-way move. But a coin that rests on a ledge inside the box falls twice, and it can pay twice.
+A fall counts from one rest to the next. The price is the surprise. One would guess one coin for each one-way move. But a coin that rests on a ledge inside the box falls twice, and it can pay twice.
 
 ## The theorem
 
@@ -18,7 +20,7 @@ All statements marked **Lean** are in [`OutsideSupply.lean`](../../proofs/Outsid
 
 1. **A shelf adds nothing** (Lean, `shelf_adds_nothing`). Let n parts lie in a box with a places or on a shelf beside it. The box feels only which parts are inside and where. Then it plays like a closed box in which each part has one more place, with (a + 1)^n arrangements. If the moves in the box can be reversed, all moves can.
 2. **Equal parts are twins** (Lean, `equal_parts`). If the rules and the look don't change when parts are exchanged, no play can tell the two arrangements apart. So only the number of parts at each place matters. For n equal parts, a places and the shelf these are "n + a choose n" cases in place of (a + 1)^n (written, the usual count of multisets).
-3. **A one-way move costs a fall** (Lean, `price`). Take any mechanism of parts that slide and parts that fall. Sliding can be reversed and falling can't. If it shows only moves of the puzzle, each play uses at least as many falls as it shows one-way moves. The parts may have any shape and number.
+3. **A one-way move costs a fall** (Lean, `price`). Take any mechanism of parts that slide and parts that fall. Sliding can be reversed and falling can't. If it shows only moves of the puzzle, each play uses at least as many falls as it shows one-way moves. The parts may have any shape and number. In `price` nothing is ever lifted again, so the falls run out. `price_lifted` (Lean) drops this. If the hand may lift fallen parts, a play still contains at least as many falls as it shows one-way moves. What shows only while a part is falling doesn't count as seen.
 4. **The price is exact** (Lean, `coins_exact`). Let a coin box have a shaft with h ledges, h at least 1. A coin falls h + 1 times and is then lost. With n coins in the hand and an empty shaft the box can show a route exactly when the route has at most n (h + 1) one-way moves. A route with j one-way moves uses exactly j / (h + 1) coins, rounded up. Moves that can be reversed are free. Such a box exists for every puzzle, also for an infinite one.
 5. **Coins without end, or one coin that comes back** (Lean, `endless_is`, `round_is`). Either box is the puzzle, with every number of moves kept.
 6. **Exactly one latch** (Lean, `swallowed_exactly`). A mechanism plays like a coin box for a finite puzzle, perhaps with some of it hidden, exactly when it plays like a finite mechanism. By [`OneLatch.lean`](../../proofs/OneLatch.lean) one latch plays every finite puzzle too.
@@ -33,7 +35,7 @@ All statements marked **Lean** are in [`OutsideSupply.lean`](../../proofs/Outsid
 
 **The coin box.** To make the one-way move from u to v, the solids enter a passage that is built for the present place of the coin. Entering can still be reversed. Then the coin falls one place. The solids do not stir, but the box now reads v. The way back to u needs the coin one place higher, and nothing lifts it. The solids leave the passage on the side of v. The next one-way move uses the next ledge.
 
-**At least one ledge.** A coin that falls straight through leaves everything inside as it was before. So it can't change what the box shows. The coin has to rest where the solids can feel it.
+**At least one ledge.** In the coin box the coin moves no solid while it falls. So a coin that falls straight through leaves everything inside as it was before, and it can't change what the box shows. It has to rest where the solids can feel it. A coin that strikes a flap on its way could do without a ledge, as in many coin machines. By point 3 it still pays for one one-way move only.
 
 **The deck of cards.** For each way to change the bins, collect all stocks with which the move is possible. More pieces never hurt, so by Dickson's lemma finitely many least stocks decide. Each of them is a card.
 
@@ -55,7 +57,7 @@ That a step which can't be reversed needs a source of energy is a familiar thoug
 
 ## What is not covered
 
-The Lean file treats the shaft, the coin and the solids as places with rules. It does not draw their shapes. That a coin falls and never climbs is a house rule that gravity has to keep. The cards say what a move needs, and a hand that brings one piece at a time is not modelled. Nothing is said about how hard such puzzles are to solve.
+The Lean file treats the shaft, the coin and the solids as places with rules. It does not draw their shapes. That a coin falls and never climbs is a house rule that gravity has to keep. The shaft has to be closed while the solids are at rest, so that no coin gets in too early. The box doesn't care what happens outside, such as a coin pulled out again on a thread. The cards say what a move needs, and a hand that brings one piece at a time is not modelled. Nothing is said about how hard such puzzles are to solve.
 
 ## For a designer
 
@@ -69,3 +71,18 @@ The Lean file treats the shaft, the coin and the solids as places with rules. It
 
 - How small can the solids of a coin box be? First step: draw the box for three positions in a one-way circle with one ledge, and count the parts.
 - Which puzzles can be played with two shafts that share one pile better than with one shaft? The number of falls is the same by `price`. First step: compare the number of solids for two independent one-way circles.
+
+## Second reading
+
+Every definition and every main statement was read against this note, and the Lean file was run again.
+
+| Claim | Verdict |
+|---|---|
+| 1, 2, a shelf and equal parts | Right. They are easy, since the box feels only what is inside |
+| 3, the price | Right after repair. The Lean model silently had no lifting, while the table speaks of a coin that the hand lifts. `price_lifted` closes this and was added |
+| 4, 5, 6, coins | Right in the model. "Used" means that the coin has left the hand. The last coin may still lie on a ledge |
+| "A coin that falls straight through can't change what the box shows" | True only if it strikes nothing. Repaired |
+| 7, 8, 9, 10, bins | Right. 7 is a short consequence of Dickson's lemma |
+| Chip-firing, peg solitaire, mancala | Right, checked by hand |
+
+The repository's `proofs/FallCount.lean` measures falls of solid parts in cubes: what goes down must have gone up. It is unfinished and has no count of one-way moves. Together with `price_lifted` it would give a price in lifts. Not checked: the papers of 1969 and 1979.

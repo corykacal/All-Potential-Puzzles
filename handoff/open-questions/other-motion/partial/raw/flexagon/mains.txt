@@ -1,0 +1,1 @@
+flexagon_iff exact_size no_long_loop tour adds_nothing strip_kept

@@ -5,8 +5,8 @@
 ### wire_trees
 - status: lean
 - where: proofs/WirePuzzles.lean `rings_iff_tree` `tree_rings` `rings_needed` `wire_small`; research/motion/wire_puzzles.md
-- says: Closed rings on one bar, each around any set of earlier posts, play exactly the finite trees. N positions need at most N-1 rings, each around at most one post, and at least log2(N) rings.
-- limits: A ring passes exactly when the earlier rings on the bar are those whose posts it goes round. This law is assumed, not derived from wire. One ring moves at a time.
+- says: Closed rings on one bar, each around any set of earlier posts, play exactly the finite trees. N positions need at most N-1 rings, each around at most one post, and at least log2(N) rings. For N-1 rings the player reads only the last ring on the bar. With all rings in view n rings show 2^n positions.
+- limits: A ring passes exactly when the earlier rings on the bar are those whose posts it goes round. This law is known for the Chinese rings and assumed for other threadings. It is not derived from wire. One ring moves at a time.
 - for: M limit
 - needs: Motion
 
@@ -21,7 +21,7 @@
 ### wire_length
 - status: lean
 - where: proofs/WirePuzzles.lean `one_direct_way` `far_exact` `longest_iff` `branch_price`; research/motion/wire_puzzles.md
-- says: Every threading of closed rings has exactly one way between two settings that never turns straight back, with a length found ring by ring. Exactly the threadings in which each ring repeats the one before it except for the post two places back reach 2^n-1 moves. A ring at the end of a chain of d links costs exactly 2^d-1 moves.
+- says: Every threading of closed rings has exactly one way between two settings that never turns straight back, with a length found ring by ring. Exactly the threadings in which each ring repeats the one before it except for the post two places back reach 2^n-1 moves. A ring at the top of a chain of d rings, itself included, costs exactly 2^d-1 moves.
 - limits: Same law as wire_trees.
 - for: M cost bound
 - needs: wire_trees

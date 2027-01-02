@@ -1,0 +1,179 @@
+/tmp/tmp.ClQccWoFh1/F.lean:21:13: error: unknown identifier 'square_nonneg'
+/tmp/tmp.ClQccWoFh1/F.lean:20:90: error: unsolved goals
+N l X Y G : Int
+hN : 0 < N
+hl : 800 ≤ l
+hX : 0 ≤ X
+hY : 0 ≤ Y
+hG : 0 ≤ G
+unit : X * X + Y * Y + G * G = N * N
+fit : l * X + 200 * Y + 100 * G ≤ 105 * N
+cX : 2 * X ≤ N
+cY : 2 * Y ≤ N
+⊢ 150 * X ≤ N ∧ 30 * Y ≤ N ∧ l * X + 195 * Y ≤ 5 * N + X ∧ 500 * G ≥ 499 * N ∧ G ≤ N
+/tmp/tmp.ClQccWoFh1/F.lean:64:13: error: unknown identifier 'square_nonneg'
+/tmp/tmp.ClQccWoFh1/F.lean:62:90: error: unsolved goals
+N l R1 R2 R3 X Y G : Int
+hN : 0 < N
+hl : 800 ≤ l
+h1 : 0 ≤ R1
+h2 : 0 ≤ R2
+h3 : 0 ≤ R3
+hX : 0 ≤ X
+hY : 0 ≤ Y
+unit : R1 * R1 + R2 * R2 + R3 * R3 = N * N
+right : R3 * G ≤ R1 * X + R2 * Y
+fit : l * R1 + 200 * R2 + 100 * R3 ≤ 205 * N
+c1 : 2 * R1 ≤ N
+X' : 150 * X ≤ N
+Y' : 195 * Y ≤ 5 * N
+G' : 500 * G ≥ 499 * N
+N0 : 0 ≤ N
+⊢ 140 * R1 ≤ N ∧ 30 * R3 ≤ N ∧ l * R1 ≤ 5 * N + 2 * R1 ∧ 500 * R2 ≥ 499 * N ∧ R2 ≤ N
+/tmp/tmp.ClQccWoFh1/F.lean:110:2: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:114:11: error: function expected at
+  mag
+term has type
+  ?m.2446
+/tmp/tmp.ClQccWoFh1/F.lean:115:11: error: function expected at
+  mag
+term has type
+  ?m.2538
+/tmp/tmp.ClQccWoFh1/F.lean:116:11: error: function expected at
+  mag
+term has type
+  ?m.2609
+/tmp/tmp.ClQccWoFh1/F.lean:117:11: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:118:11: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:119:11: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:123:7: error: function expected at
+  mag
+term has type
+  ?m.2887
+/tmp/tmp.ClQccWoFh1/F.lean:124:7: error: function expected at
+  mag
+term has type
+  ?m.2964
+/tmp/tmp.ClQccWoFh1/F.lean:125:7: error: function expected at
+  mag
+term has type
+  ?m.3020
+/tmp/tmp.ClQccWoFh1/F.lean:126:7: error: function expected at
+  mag
+term has type
+  ?m.3076
+/tmp/tmp.ClQccWoFh1/F.lean:127:12: error: function expected at
+  mag
+term has type
+  ?m.3144
+/tmp/tmp.ClQccWoFh1/F.lean:128:12: error: function expected at
+  mag
+term has type
+  ?m.3217
+/tmp/tmp.ClQccWoFh1/F.lean:129:32: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:129:45: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:130:23: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:130:31: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:131:23: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:131:31: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:132:16: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:132:24: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:133:7: error: function expected at
+  mag
+term has type
+  ?m.3708
+/tmp/tmp.ClQccWoFh1/F.lean:134:7: error: function expected at
+  mag
+term has type
+  ?m.3764
+/tmp/tmp.ClQccWoFh1/F.lean:136:45: error: function expected at
+  mag
+term has type
+  ?m.3870
+/tmp/tmp.ClQccWoFh1/F.lean:136:63: error: function expected at
+  mag
+term has type
+  ?m.3870
+/tmp/tmp.ClQccWoFh1/F.lean:137:6: error: unknown identifier 'mag_mul'
+/tmp/tmp.ClQccWoFh1/F.lean:137:6: error: tactic 'rewrite' failed, equality or iff proof expected
+  ?m.3963
+x✝ : Sort u_1
+mag : x✝
+l x : Int
+hl : 0 ≤ l
+⊢ sorryAx Int true = l * sorryAx Int true
+/tmp/tmp.ClQccWoFh1/F.lean:144:74: error: function expected at
+  Rigid
+term has type
+  ?m.4036
+/tmp/tmp.ClQccWoFh1/F.lean:146:22: error: function expected at
+  mag
+term has type
+  ?m.4109
+/tmp/tmp.ClQccWoFh1/F.lean:146:59: error: function expected at
+  mag
+term has type
+  ?m.4109
+/tmp/tmp.ClQccWoFh1/F.lean:147:39: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:147:62: error: invalid field notation, type is not of the form (C ...) where C is a constant
+  g
+has type
+  Pose
+/tmp/tmp.ClQccWoFh1/F.lean:148:20: error: unsolved goals
+Pose : Sort u_1
+x✝¹ : Sort u_2
+Rigid : x✝¹
+x✝ : Sort u_3
+mag : x✝
+N l T : Int
+g : Pose
+hN : 0 < N
+hl : 800 ≤ l
+r : sorryAx (Sort u_4) true
+near : Near N g
+cross :
+  ∀ (i : ?m.4527 hN hl r near) (j : ?m.4528 hN hl r near i),
+    ?m.4529 hN hl r near i j → sorryAx Int true ≤ 205 * N ∧ sorryAx Int true ≤ 105 * N
+ends :
+  ∀ (i : ?m.4532 hN hl r near cross) (j : ?m.4535 hN hl r near cross i),
+    ?m.4538 hN hl r near cross i j → -((l + 5) * N) ≤ sorryAx Int true ∧ sorryAx Int true ≤ (l + T + 5) * N
+⊢ Held N l T g

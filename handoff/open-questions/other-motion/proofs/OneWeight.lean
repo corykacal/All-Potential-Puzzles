@@ -673,77 +673,109 @@ def weighted (hand : S → S → Prop) (fair : ∀ s t, hand s t → hand t s) (
   fair := fair
   ok s h := Held (latch s) (button s) h
 
+section rule
+
+variable {hand : S → S → Prop} {fair : ∀ s t, hand s t → hand t s} {latch button : S → Bool}
+  {read : S → P}
+
+theorem weight_top (s : S) (h : Nat) (o : (weighted hand fair latch button).ok s h) : h ≤ 2 := o.1
+
+/-- **The weight keeps the rule.** When the box is turned over the other parts stay. When the hand
+pushes, the latch comes out only while the button is in. -/
+theorem weight_obeys {x y : ((weighted hand fair latch button).mech read).State}
+    (st : ((weighted hand fair latch button).mech read).step x y) : y.1.parts = x.1.parts ∨
+      (ruled hand latch button read).step x.1.parts y.1.parts := by
+  rcases st with ⟨_, h, ok, _⟩ | ⟨_, e, _⟩
+  · refine .inr ⟨h, fun lin lout => ?_⟩
+    have mid : x.1.height = 1 := ok.2.1 lout
+    cases b : button x.1.parts with
+    | true => rfl
+    | false =>
+      exfalso
+      obtain ⟨⟨o, s, k⟩, r⟩ := x
+      simp only at lin mid b
+      subst mid
+      have free : ∀ j, j ≤ 2 → (weighted hand fair latch button).ok s j := fun j le =>
+        ⟨le, fun e => absurd (lin.symm.trans e) (by decide),
+          fun e => absurd (b.symm.trans e) (by decide)⟩
+      cases o
+      · exact r.2 0 (next_up.2 rfl) (free 0 (by decide))
+      · exact r.2 2 (next_over.2 rfl) (free 2 (by decide))
+  · exact .inl e
+
+/-- **The weight does not get in the way.** Whatever the rule allows can be done, if need be after
+the box has been turned over. -/
+theorem weight_lets (x : ((weighted hand fair latch button).mech read).State) {t : S}
+    (st : (ruled hand latch button read).step x.1.parts t) :
+    ∃ y z : ((weighted hand fair latch button).mech read).State,
+      ((weighted hand fair latch button).mech read).Play x 0 y ∧ y.1.parts = x.1.parts ∧
+        ((weighted hand fair latch button).mech read).step y z ∧ z.1.parts = t := by
+  obtain ⟨h, law⟩ := st
+  obtain ⟨y, play, ey, over⟩ := can_turn weight_top read x (!latch t)
+  have ok : (weighted hand fair latch button).ok t y.1.height := by
+    obtain ⟨⟨o, s, k⟩, r⟩ := y
+    simp only at ey over
+    subst ey; subst over
+    have a : k ≤ 2 := r.1.1
+    have b : latch x.1.parts = false → k = 1 := r.1.2.1
+    have c : button x.1.parts = true → k ≤ 1 := r.1.2.2
+    have rest := r.2
+    simp only at rest ⊢
+    cases lt : latch t with
+    | false =>
+      rw [lt] at rest
+      have mid : k = 1 := by
+        cases ls : latch x.1.parts with
+        | false => exact b ls
+        | true =>
+          have c := c (law ls lt)
+          apply Classical.byContradiction
+          intro ne
+          have z : k = 0 := by omega
+          refine rest 1 (next_over.2 (by omega)) ⟨by decide, fun _ => rfl, fun _ => by decide⟩
+      exact ⟨a, fun _ => mid, fun _ => by omega⟩
+    | true =>
+      rw [lt] at rest
+      refine ⟨a, fun e => absurd (lt.symm.trans e) (by decide), fun _ => ?_⟩
+      cases ls : latch x.1.parts with
+      | false => have := b ls; omega
+      | true =>
+        apply Classical.byContradiction
+        intro big
+        exact rest 1 (next_up.2 (by omega)) ⟨by decide, fun _ => rfl, fun _ => by decide⟩
+  obtain ⟨z, st, ez, _⟩ := can_push weight_top read y (t := t) (by rw [ey]; exact h) ok
+  exact ⟨y, z, play, ey, st, ez⟩
+
+/-- With the weight every arrangement of the other parts is possible. -/
+theorem weight_stands (s : S) :
+    ∃ x : ((weighted hand fair latch button).mech read).State, x.1.parts = s := by
+  obtain ⟨k, _, r⟩ := land (B := weighted hand fair latch button) (weight_top s) false (h := 1)
+    ⟨by decide, fun _ => rfl, fun _ => by decide⟩
+  exact ⟨⟨_, r⟩, rfl⟩
+
+end rule
+
 /-- **One weight takes the place of the latch rule.** Take any parts whose moves can be taken back,
 with a latch and a button among them. Add the weight and allow the player to
 turn the box over. Then the house rule for the latch is not needed any more. -/
 theorem weight_is_latch (hand : S → S → Prop) (fair : ∀ s t, hand s t → hand t s)
     (latch button : S → Bool) (read : S → P) :
     Alike ((weighted hand fair latch button).mech read) (ruled hand latch button read) := by
-  have top : ∀ s h, (weighted hand fair latch button).ok s h → h ≤ 2 := fun _ _ o => o.1
   refine ⟨fun x s => s = x.1.parts, Match.of_steps (fun r => by rw [r]; rfl) ?_ ?_,
-    fun x => ⟨_, rfl⟩, fun s => ?_⟩
+    fun x => ⟨_, rfl⟩, fun s => (weight_stands s).imp fun _ e => e.symm⟩
   · intro x s y same st
     subst same
-    rcases st with ⟨_, h, ok, _⟩ | ⟨_, e, _⟩
-    · have step : (ruled hand latch button read).step x.1.parts y.1.parts := by
-        refine ⟨h, fun lin lout => ?_⟩
-        have mid : x.1.height = 1 := ok.2.1 lout
-        cases b : button x.1.parts with
-        | true => rfl
-        | false =>
-          exfalso
-          obtain ⟨⟨o, s, k⟩, r⟩ := x
-          simp only at lin mid b
-          subst mid
-          have free : ∀ j, j ≤ 2 → (weighted hand fair latch button).ok s j := fun j le =>
-            ⟨le, fun e => absurd (lin.symm.trans e) (by decide),
-              fun e => absurd (b.symm.trans e) (by decide)⟩
-          cases o
-          · exact r.2 0 (next_up.2 rfl) (free 0 (by decide))
-          · exact r.2 2 (next_over.2 rfl) (free 2 (by decide))
-      obtain ⟨k, p, a⟩ := Mech.Play.one step
-      refine ⟨k, _, p, rfl, fun e => ?_, fun e => ?_⟩
-      · exact a.elim And.left fun a => absurd e a.2
-      · exact a.elim (fun a => absurd a.2 e) And.left
+    rcases weight_obeys st with e | step
     · have l : ((weighted hand fair latch button).mech read).look y =
           ((weighted hand fair latch button).mech read).look x := congrArg read e
       exact ⟨0, _, .stay, e.symm, fun _ => rfl, fun ne => absurd l ne⟩
+    · obtain ⟨k, p, a⟩ := Mech.Play.one step
+      refine ⟨k, _, p, rfl, fun e => ?_, fun e => ?_⟩
+      · exact a.elim And.left fun a => absurd e a.2
+      · exact a.elim (fun a => absurd a.2 e) And.left
   · intro x s t same st
     subst same
-    obtain ⟨h, law⟩ := st
-    obtain ⟨y, play, ey, over⟩ := can_turn top read x (!latch t)
-    have ok : (weighted hand fair latch button).ok t y.1.height := by
-      obtain ⟨⟨o, s, k⟩, r⟩ := y
-      simp only at ey over
-      subst ey; subst over
-      have a : k ≤ 2 := r.1.1
-      have b : latch x.1.parts = false → k = 1 := r.1.2.1
-      have c : button x.1.parts = true → k ≤ 1 := r.1.2.2
-      have rest := r.2
-      simp only at rest ⊢
-      cases lt : latch t with
-      | false =>
-        rw [lt] at rest
-        have mid : k = 1 := by
-          cases ls : latch x.1.parts with
-          | false => exact b ls
-          | true =>
-            have c := c (law ls lt)
-            apply Classical.byContradiction
-            intro ne
-            have z : k = 0 := by omega
-            refine rest 1 (next_over.2 (by omega)) ⟨by decide, fun _ => rfl, fun _ => by decide⟩
-        exact ⟨a, fun _ => mid, fun _ => by omega⟩
-      | true =>
-        rw [lt] at rest
-        refine ⟨a, fun e => absurd (lt.symm.trans e) (by decide), fun _ => ?_⟩
-        cases ls : latch x.1.parts with
-        | false => have := b ls; omega
-        | true =>
-          apply Classical.byContradiction
-          intro big
-          exact rest 1 (next_up.2 (by omega)) ⟨by decide, fun _ => rfl, fun _ => by decide⟩
-    obtain ⟨z, st, ez, _⟩ := can_push top read y (t := t) (by rw [ey]; exact h) ok
+    obtain ⟨y, z, play, ey, st, ez⟩ := weight_lets x st
     have l1 : ((weighted hand fair latch button).mech read).look y = read x.1.parts :=
       congrArg read ey
     have l2 : ((weighted hand fair latch button).mech read).look z = read t := congrArg read ez
@@ -751,9 +783,6 @@ theorem weight_is_latch (hand : S → S → Prop) (fair : ∀ s t, hand s t → 
     · exact ⟨0, z, .still play st (by rw [l1, l2, e]), ez.symm, fun _ => rfl, fun ne => absurd e ne⟩
     · exact ⟨1, z, .turn play st (by rw [l1, l2]; exact e), ez.symm, fun x => absurd x e,
         fun _ => rfl⟩
-  · obtain ⟨k, _, r⟩ := land (B := weighted hand fair latch button) (top s) false (h := 1)
-      ⟨by decide, fun _ => rfl, fun _ => by decide⟩
-    exact ⟨⟨_, r⟩, rfl⟩
 
 /-! ### Three solid parts in a hollow -/
 
@@ -772,8 +801,9 @@ def Hollow (x y z : Int) : Prop :=
     (-2 ≤ x ∧ x ≤ -1 ∧ y = 0 ∧ z = 2)
 
 /-- The latch is a domino. The button has four cubes, a bar of three and a tip below its end. The
-weight has five cubes and looks like the letter C. They are drawn with the latch out, the button in
-and the weight at the bottom. -/
+weight has five cubes and looks like the letter C. Each shape is written in its own place, with the
+latch out, the button in and the weight at the bottom. The three do not stand there together, since
+the latch and the weight would share a cube. `stand` shifts them. -/
 def shape : Part → Int → Int → Int → Prop
   | .latch => fun x y z => -1 ≤ x ∧ x ≤ 0 ∧ y = 0 ∧ z = 2
   | .button => fun x y z => x = 0 ∧ ((-2 ≤ y ∧ y ≤ 0 ∧ z = 5) ∨ (y = 0 ∧ z = 4))

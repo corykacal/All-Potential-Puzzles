@@ -5,16 +5,16 @@
 ### magnets_settle
 - status: lean
 - where: proofs/Magnets.lean `comes_to_rest` `settling_ends` `no_loop` `attract_iff` `forgets` `forgets_in` `no_count` `clicks` `latch_iff` `Board.small`
-- says: Plates moved by hand push hidden two-place magnets, which push each other equally both ways. The magnets always come to rest. The result of a move that changes all pushes in one direction is the same for every order of the flips, for all plates and thresholds, exactly when no two magnets repel. If all pushes are at least zero, then after one sweep of all plates in and out the magnets are in the same home state whenever all plates are out. So one plate can't be counted. One plate and six magnets that also repel do count modulo two.
+- says: Plates moved by hand push hidden two-place magnets, which push each other equally both ways. The magnets always come to rest. Two magnets repel when one that is on pushes the other one off. The result of a move that changes all pushes in one direction is the same for every order of the flips, for all plates and thresholds, exactly when no two magnets repel. If all pushes are at least zero, then after one sweep of all plates in and out the magnets are in the same home state whenever all plates are out. So one plate can't be counted. One plate and six magnets that also repel do count modulo two.
 - limits: Pushes are fixed numbers. Distance, friction, weight and halfway places are not treated. Plates are never blocked. Six magnets may not be the fewest.
 - for: M limit example
 - needs: Motion
 
 ### magnet_latch
 - status: lean
-- where: proofs/MagnetLatch.lean `Solids.same` `one_magnet`
+- where: proofs/MagnetLatch.lean `Solids.same` `one_magnet`; proofs/OneWayParts.lean `magnet_keeps`; research/motion/one_way_parts.md
 - says: The latch of `OneLatch.lean` can be one hidden magnet that no hand touches, pushed in strongly by a driver outside and out weakly by the button plate. With it one closed box of sliding solids plays every puzzle with at most N positions, one-way moves included, with exact move counts between states in which the magnet rests.
-- limits: Pushes do not depend on distance. The pull on other parts and friction are not treated. The switches rest by a house rule.
+- limits: One magnet is hidden. The driver is a second one, and the button needs a weak one. The driver runs in its own track and can't be turned over. Pushes do not depend on distance. The pull on other parts and friction are not treated. The switches rest by a house rule.
 - for: M A
 - needs: OneLatch
 
@@ -41,6 +41,24 @@ MagnetLatch,Solids.same one_magnet,One hidden magnet moved by a driver outside r
 - gives: The comparison used in `forgets` of Magnets.lean.
 - use: Attracting magnets forget small excursions.
 - for: M limit
+- where: research/motion/magnets.md
+
+### order_of_flips
+- cite: Dhar, Shukla, Sethna, Zero-temperature hysteresis in the random-field Ising model on a Bethe lattice, 1997, https://arxiv.org/abs/cond-mat/9611028
+- says: If a ferromagnet at rest gets a higher shared field, the final state is the same whatever the order of the flips.
+- read: machine summary of the passage
+- gives: One half of `attract_iff` in Magnets.lean, for one shared field and equal thresholds.
+- use: Attracting magnets give sure results.
+- for: M limit
+- where: research/motion/magnets.md
+
+### multiperiodic_elements
+- cite: Keim, Paulsen, Multiperiodic orbits from interacting soft spots in cyclically sheared amorphous solids, 2021, https://arxiv.org/abs/2101.01240
+- says: Random samples of three elements with two thresholds and equal pushes both ways never need two rounds of a shared drive to repeat. With one unequal pair of pushes some do.
+- read: machine summary of most of the paper
+- gives: A start for the smallest clicker.
+- use: Compare with `clicks` in Magnets.lean, which needs six magnets and works in every order of the flips.
+- for: M
 - where: research/motion/magnets.md
 
 ### settling_loops
@@ -73,7 +91,7 @@ MagnetLatch,Solids.same one_magnet,One hidden magnet moved by a driver outside r
 ## research/open_questions.md
 
 | [Odd or even with magnets in a circle](motion/magnets.md) | A chain of K hidden magnets tells odd from even for n plates exactly when n is below 2^K (`magnet_count`). | (M bound) Decide whether three magnets that all feel each other can do it for eight plates. |
-| [The smallest clicker](motion/magnets.md) | One plate and six magnets count presses modulo two in every order of the flips (`magnets_settle`). | (M) List all behaviors of three magnets and one plate, then look for a clicker with four or five. |
+| [The smallest clicker](motion/magnets.md) | One plate and six magnets count presses modulo two in every order of the flips (`magnets_settle`). Related work on elements with two thresholds: `multiperiodic_elements`. | (M) List all behaviors of three magnets and one plate, then look for a clicker with four or five. |
 
 ## index/plain_words.md
 

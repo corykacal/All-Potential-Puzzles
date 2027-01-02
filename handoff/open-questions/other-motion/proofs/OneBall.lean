@@ -47,9 +47,10 @@ targeted search found no earlier source for this form. That is not a proof that 
 
 What is not covered. The ball is a point that fills one cell. It rolls until it is stopped, and the
 next tilt comes only after it rests. Bouncing, friction, diagonal tilts, holes and a ball that is
-stopped half way by a quick hand are not modelled. A place counts as a resting place if the ball
-can roll there from another open cell. The bound on the tilts is not claimed to be the best one for
-every tray.
+stopped half way by a quick hand are not modelled. The last one matters. Each lane crosses every
+shaft, so a player who changes the tilt while the ball passes a crossing can enter a shaft without
+a door. A place counts as a resting place if the ball can roll there from another open cell. The
+bound on the tilts is not claimed to be the best one for every tray.
 -/
 
 namespace OneBall

@@ -6,14 +6,14 @@
 - status: lean
 - where: proofs/ThickRope.lean `finite_between` `tolerant_small` `slack_needed`; research/motion/thick_rope.md
 - says: If the states of a mechanism fall into finitely many cells and a looser mechanism can pass inside each cell without a visible change, then a finite mechanism with at most one state per cell lies between the two, and it is reversible if the strict one is. Without the slack there are mechanisms with three signs that no finite one can imitate.
-- limits: The cells are a hypothesis in Lean.
+- limits: The cells are a hypothesis in Lean. The finite mechanism may allow plays that the strict one refuses.
 - for: M limit
 
 ### rope_cells
 - status: written
 - where: research/motion/thick_rope.md
 - says: In a bounded room with finitely many solid parts and ropes of radius 1 and fixed length, slack ε up to 0.4 in radius, room and zones gives finitely many such cells. One rope of length L needs about 15 L/√ε bits and a term logarithmic in the room.
-- limits: No second reading. No friction or stiffness. Ends may be tied but not held in a direction.
+- limits: Read a second time. No friction or stiffness. Ends may be tied but not held in a direction.
 - for: M limit
 - needs: rope_between thickness_by_distance relaxed_rope_classes
 
@@ -21,14 +21,14 @@
 - status: lean
 - where: proofs/ThickRope.lean `ring_on_rope` `no_loop`; research/motion/thick_rope.md
 - says: A ring on a rope of fixed length that comes out of a hole plays exactly the finite connected reversible puzzles without a round tour. This holds for every rule on where the rope fits, and a rope that fits once into each place gives all of them.
-- limits: The ring moves from place to place. Slack rope is always pulled in.
+- limits: Only the sign at the place of the ring is seen, and it has to tell which moves are possible. The ring moves from place to place. Slack rope is always pulled in.
 - for: M limit
 
 ### rope_memory_bound
 - status: lean
 - where: proofs/ThickRope.lean `rope_memory` `every_rope_counts` `ropes_at_most` `same_place` `tied_rope`; research/motion/thick_rope.md
 - says: With a thick rope and places that all look different, no mechanism that plays the same has fewer states than there are ways for the rope to lie. With n posts in a row and a rope through 2n doors these are at least 2^n and at most 5^(2n). A rope tied at both ends keeps its side at each of n posts even if it may run through itself.
-- limits: Flat grid model. Nothing is lifted over a post.
+- limits: It counts states and not parts. Flat grid model. Nothing is lifted over a post. The ropes that are tied at both ends have different lengths.
 - for: M bound cost
 
 ## index/lean.csv

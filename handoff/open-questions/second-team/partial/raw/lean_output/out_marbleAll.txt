@@ -1,0 +1,77 @@
+/tmp/tmp.szVeujFtdA/F.lean:697:22: warning: unused variable `h`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.szVeujFtdA/F.lean:703:23: warning: unused variable `h`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.szVeujFtdA/F.lean:915:12: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.szVeujFtdA/F.lean:1207:26: error: expected type must not contain free or meta variables
+  some false ≠ some !sideOf (some false)
+/tmp/tmp.szVeujFtdA/F.lean:1207:26: error: expected type must not contain free or meta variables
+  some true ≠ some !sideOf (some true)
+/tmp/tmp.szVeujFtdA/F.lean:1207:11: error: unsolved goals
+case some.false
+n g : Nat
+K : Circuit n g
+σ : (machine K).State
+⊢ some false ≠ some !sideOf (some false)
+
+case some.true
+n g : Nat
+K : Circuit n g
+σ : (machine K).State
+⊢ some true ≠ some !sideOf (some true)
+/tmp/tmp.szVeujFtdA/F.lean:1381:9: error: tactic 'rewrite' failed, motive is not type correct
+n g : Nat
+K : Circuit n g
+w : Fin g
+k : Bool
+i : Fin (4 * g + 1)
+h : (thing K i).fst = (K.gate w k).fst
+a : lev (K.gate w k).fst ≤ ↑w
+b : lev (K.gate w k).fst * (4 * g + 2) ≤ ↑w * (4 * g + 2)
+c : ↑i < 4 * g + 1
+⊢ lev (K.gate w k).fst * (4 * g + 2) + 1 + ↑i < (↑w + 1) * (4 * g + 2)
+/tmp/tmp.szVeujFtdA/F.lean:1541:14: warning: unused variable `f`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.szVeujFtdA/F.lean:1616:3: error: unknown tactic
+/tmp/tmp.szVeujFtdA/F.lean:1615:70: error: unsolved goals
+n g : Nat
+K : Circuit n g
+σ : (machine K).State
+l : (machine K).Legal σ
+f : σ Ball.flag ≠ none
+⊢ ∃ h, h ≤ 6 * g + 1 ∧ (machine K).Play (pass K) σ [] h (calm σ)
+/tmp/tmp.szVeujFtdA/F.lean:1676:51: error: unsolved goals
+case false
+n g : Nat
+K : Circuit n g
+σ : (machine K).State
+l : (machine K).Legal σ
+f : σ Ball.flag = some false
+⊢ ¬some false = some true
+
+case true
+n g : Nat
+K : Circuit n g
+σ : (machine K).State
+l : (machine K).Legal σ
+f : σ Ball.flag = some true
+⊢ ¬some true = some false
+/tmp/tmp.szVeujFtdA/F.lean:1675:88: error: unsolved goals
+n g : Nat
+K : Circuit n g
+σ : (machine K).State
+l : (machine K).Legal σ
+s : Bool
+f : σ Ball.flag = some s
+fs : σ Ball.flag ≠ some !s
+lk : ∀ (i : Fin n), σ (Ball.lock s i) = true
+known : ∀ (i : Fin n), σ (Ball.bit s i) = some (bits σ s i)
+b : Bool → Fin n → Option Bool := fun u i => σ (Ball.bit u i)
+k : Bool → Fin n → Bool := fun u i => σ (Ball.lock u i)
+h1 : ∀ (u : Bool) (i : Fin n), k u i = true → b u i ≠ none
+h2 : ∀ (u : Bool) (i j : Fin n), ↑j = ↑i + 1 → k u i = true → k u j = true
+k' : Nat → Bool → Fin n → Bool := fun t u i => if u = s then true else if ↑i < t then false else k u i
+first : ∃ h, h ≤ n ∧ (machine K).Play (pass K) ((fun t => quiet K b (k' t) s) 0) [] h ((fun t => quiet K b (k' t) s) n)
+⊢ ∃ h, h ≤ 2 * n ∧ (machine K).Play (pass K) (calm σ) [] h (opened K s (bits σ s))
+/tmp/tmp.szVeujFtdA/F.lean:1745:25: error: unexpected token ')'; expected command

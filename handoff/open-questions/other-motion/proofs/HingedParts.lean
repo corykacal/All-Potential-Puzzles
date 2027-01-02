@@ -24,8 +24,9 @@ What is proved:
 * `every_set`. Linear rules with stops can allow any chosen set of settings. Each forbidden setting
   costs one rule.
 
-So levers with straight guides enforce every set of settings. But all settings they allow are
-neighbors. There is no dead end and no detour. A maze needs parts that block each other.
+So linear rules, as levers with straight guides give them, allow every set of settings. But all
+settings they allow are neighbors when all plates may move at once, each at its own speed. There is
+no dead end and no detour. A maze needs parts that block each other.
 
 What was known. Kapovich and Millson (https://arxiv.org/abs/math/9803150) and King
 (https://arxiv.org/abs/math/9811138) show that hinged bars can have any shape of position space that

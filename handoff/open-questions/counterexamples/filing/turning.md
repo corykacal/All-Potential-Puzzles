@@ -18,3 +18,5 @@ Claim: item 2 of `research/universal/subtheorems.md`.
 The gap at which the lean works shrinks as the box grows (0.1 for two plates, 0.033 for six), so no gap is right for every size of the box as drawn in `PlatesOnRods.lean`.
 
 Next step: compare with the repaired box whose housing guides the parts (`proofs/PlateTilt.lean`, `proofs/PlateTurns.lean`, `proofs/PrintedBox.lean`). A statement for the original box needs a gap that shrinks with its size. The leaning key of `UniversalBox.lean` has only the floating-point run in `partial/turning/`.
+
+Caution on the second box. The line "at gap 0.18 and less" above says too much for what was kept. Saved output shows a path at gap 0.15 that just misses the clearance margin of the test, and a collision at 0.135 (`partial/raw/`). The run at 0.18 left a path file and no printed result. So the break of `UniversalBox.lean` is unconfirmed. The break of `PlatesOnRods.lean` does not depend on it.

@@ -6,7 +6,7 @@
 - status: lean [M T]
 - where: proofs/OneKnob.lean `one_knob`, `every_puzzle`, `knob_plays_finite`; research/motion/one_knob.md
 - says: Two-place snapping parts joined in pairs by springs and driven by one knob can do exactly what finite mechanisms can do. Every finite puzzle with N positions, also with one-way moves, is such a machine with at most 3N(N+2) parts and the same number of moves.
-- limits: Ideal forces, instant snaps, no solids. Hidden parts are used. The knob pushes some parts the other way. The number of parts is an upper bound.
+- limits: Ideal forces, instant snaps, no solids. Hidden parts are used. The machine of the proof has a spring between every two parts and needs forces that are exact to one part in 200(N+2)^2+200. The knob pushes some parts the other way. The number of parts is an upper bound.
 - for: M T
 - needs: Motion
 
@@ -30,7 +30,7 @@
 - status: lean [example]
 - where: proofs/OneKnob.lean `stroke_counter`, `no_double`; research/motion/one_knob.md
 - says: At most 6m snapping parts on springs count full strokes of one knob modulo m.
-- limits: Not the least number.
+- limits: Not the least number. Full strokes only.
 - for: example T
 - needs: Motion
 
@@ -74,6 +74,15 @@ OneKnob,one_knob every_puzzle loud_knob stroke_counter return_point no_counting 
 - gives: The reason to expect that mutual springs and one knob are enough.
 - use: Background only.
 - for: M
+- where: research/motion/one_knob.md
+
+### snapping_automata
+- cite: Liu, Teunisse and others, Controlled pathways and sequential information processing in serially coupled mechanical hysterons (2024), https://pmc.ncbi.nlm.nih.gov/articles/PMC11145188/; Mechanical hysterons with tunable interactions of general sign, https://arxiv.org/abs/2409.07726
+- says: Three coupled snapping parts under one input run small finite automata, with pulses of different height as letters. Springs between two such parts can be made helping or hindering.
+- read: most of the text, through a digest
+- gives: Experiments behind `one_knob`. No claim that every automaton is possible was found in the text that was read.
+- use: Real parts for a small machine with one knob.
+- for: example
 - where: research/motion/one_knob.md
 
 ## index/dead_ends.md

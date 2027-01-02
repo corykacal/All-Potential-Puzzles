@@ -12,7 +12,8 @@ round (`plain`). The player sees some reading `look` of the rings, so rings may 
 
 * `rings_iff_tree`. A finite puzzle is played by such rings exactly when it is a tree: all moves can
   be taken back, all positions are joined and there is no loop. `tree_rings`: a tree with `n + 1`
-  positions needs at most `n` rings, each around at most one post.
+  positions needs at most `n` rings, each around at most one post. There the player reads only the
+  last ring on the bar. With all rings in view `n` rings have `2^n` positions.
 * `one_direct_way`. Between two settings there is exactly one way without turning straight back.
   `far_exact` gives its length.
 * `longest_iff`. Exactly which threadings of `n` rings have two settings `2^n - 1` moves apart. The
@@ -30,7 +31,8 @@ this and for the version with a string. Cull, Merrill and Van describe a family 
 in "A tale of two puzzles: Towers of Hanoi and Spin-Out" (2013). Rings around two posts are in
 US patent 4221386.
 
-Not covered. The law of a ring is taken as the model. It is not derived from the shape of the wire.
+Not covered. The law of a ring is taken as the model. It is not derived from the shape of the wire,
+and for rings around other posts than the one before it is an assumption.
 Strings, thickness, force, and rings that pass the bar in several at once are left out.
 -/
 

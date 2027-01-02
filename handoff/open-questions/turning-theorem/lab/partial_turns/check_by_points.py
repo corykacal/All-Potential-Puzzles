@@ -187,10 +187,11 @@ class Board:
 
 if __name__ == '__main__':
     from layouts import LAYOUTS, run
-    for name in sys.argv[1:] or LAYOUTS:
-        L = LAYOUTS[name]
-        for paint in ('labels', 'shapes'):
-            kw = dict(L); kw['paint'] = None if paint == 'labels' else L.get('paint') or {}
-            a = Board(**kw).explore(); b = run(**kw)
-            same = all(a[k] == b[k] for k in ('pieces', 'fixed', 'positions', 'depth', 'allopen'))
-            print(name, paint, a, 'AGREES' if same else ('DIFFERS', b), flush=True)
+    names = sys.argv[1:] or ['three_colors', 'heart', 'three_arms', 'house:shapes', 'egg:shapes']
+    for name in names:      # NAME:shapes forgets which piece is which
+        base = name.split(':')[0]; L = dict(LAYOUTS[base])
+        if ':' in name: L['paint'] = {}
+        a = Board(**L).explore(); b, m = run(True, **L)
+        b['layers'] = [c for _, c in sorted(collections.Counter(d for d, s in zip(m['depth'], m['stop']) if s).items())]
+        same = all(a[k] == b[k] for k in ('pieces', 'fixed', 'listed', 'positions', 'depth', 'allopen', 'layers'))
+        print(name, a, 'AGREES' if same else ('DIFFERS', {k: b[k] for k in a if k in b}), flush=True)

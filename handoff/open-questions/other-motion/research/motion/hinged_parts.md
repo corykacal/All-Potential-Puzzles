@@ -1,10 +1,10 @@
 # One lever lets plates trade places, and hinges add nothing else
 
-Hinged parts make no puzzle that sliding blocks can't make under a reading. But sliding blocks have one weakness. In one push all plates that move go the same way. So three plates of which exactly one is up, where each can take the place of the up one in a single push, are impossible for sliding blocks. One lever is enough for this, and the same lever serves every other puzzle too. Levers without blocks make no maze at all.
+Hinged parts make no puzzle that sliding blocks can't make under a reading. But sliding blocks with square faces have one weakness. In one push all plates that move go the same way. So three plates of which exactly one is up, where each can take the place of the up one in a single push, are impossible for sliding blocks. One lever is enough for this. The same lever serves every puzzle whose moves can be reversed, and with one latch every finite puzzle. Levers without blocks make no maze at all.
 
 ## The theorem
 
-The player reads the position directly on plates with two places. One push may move many parts at once. A lever makes one part go down while another one goes up. A latch goes in at any time and comes out only while a button is in.
+The player reads the position directly on plates with two places. One push may move many parts at once. A lever makes one part go down while another one goes up. A latch goes in at any time and comes out only while a button is in. No two positions look the same on the plates.
 
 **1. Exactly these puzzles** (Lean, `which_puzzles` in `proofs/OneLever.lean`). A finite puzzle can be built as a box of blocks with the parts in the left column exactly when it meets the condition on the right.
 
@@ -69,3 +69,18 @@ Do not build a puzzle from levers alone. Every position would be one push away f
 
 - How few hidden parts are enough with one lever? The box here uses three parts for each move. First step: count for the three plates of `one_of_three`, where a search over few parts is small.
 - Does free sliding add anything in a box with one lever? First step: round the positions as in `grid_motion` and check two parts that move against each other.
+
+## Second reading of the lever
+
+This covers points 1 to 3 and `proofs/OneLever.lean`.
+
+| Claim | Verdict |
+| --- | --- |
+| `only_allowed` | Right, for solids of any shape and number. A push may take along any parts that go the same way, also parts that do not touch, so the model allows more than a hand can do. |
+| Two hands that push two ways at once | They gain nothing without a latch. By `grid_motion` any free motion can be replaced by whole steps in which all parts go the same way. With the latch rule this is not proved. |
+| `builds`, `which_puzzles` | Right. The plates are tied to the lever by contact, so a real push of the lever moves them. That no two positions look alike is a condition in Lean and was missing in the text. |
+| `one_of_three` | Right, for square faces and no weight. A wedge can also do it. |
+| `parts_count` | Right. For the three plates of `one_of_three` it gives 3 + 3 + 18 + 7 = 31 parts. |
+| "The same lever serves every other puzzle too" | Overstated. One-way moves need the latch as well. Corrected. |
+
+The lever is a rule and no solid part, as the note says. The repository has levers that [take the mean of two travels](../travel/lever_prior.md), which is another use. The Lean file is unchanged, was run again after `Motion.lean` and uses only the three usual axioms.

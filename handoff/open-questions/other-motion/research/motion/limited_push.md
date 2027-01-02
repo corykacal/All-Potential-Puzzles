@@ -1,12 +1,14 @@
 # What a weak hand can play on springs
 
+**Status:** Lean for the table and the six further results, except the counts marked computed. Read a second time, see the end. **Unfinished:** shelves for a hand that carries. The theorem that the snap shares with the weight, the pawl and the magnet is in [one_way_parts.md](one_way_parts.md).
+
 Push a part over a humpy, springy landscape and let it rest in the dips. If each push may store only a limited work, a one-way move always ends lower. That one fact decides which puzzles arise. With one dip for each position they are exactly the puzzles without a circle of one-way moves. Put the same position on a low and on a high shelf where needed, and one fixed landscape plays **every** finite puzzle, without a latch. If the hand has a limited force in place of a limited work, steep and gentle ramps do the same with one dip for each position.
 
 The proofs are in [LimitedPush.lean](../../proofs/LimitedPush.lean) and [PushLatch.lean](../../proofs/PushLatch.lean). A [program](../../lab/limited_push.py) checks the classes on all puzzles with at most four positions.
 
 ## The model
 
-A landscape is any set of places with a height (the stored energy), and a list of which places are next to each other. It may have any number of dimensions. The part rests in wells. Every step out of a well leads up, and every other place has a step down. The hand starts at rest in a well of height E and can reach places up to height E + F. Two readings are possible.
+A landscape is any set of places with a height (the stored energy), and a list of which places are next to each other. It may have any number of dimensions. The part rests in wells. Every step out of a well leads up, and every other place has a step down. The hand starts at rest in a well of height E and can reach places up to height E + F. A limit on the work fits a flick, a dropped hammer or a wound toy. A hand that pushes slowly has a limited force and no limit on its work, so for it the row "limited force" below is the right one. For the push itself two readings are possible.
 
 - **Snap.** The push ends in the next well. This is the usual case for parts that click.
 - **Carry.** The hand holds the part, gets back the work on the way down, and may pass through other wells.
@@ -71,6 +73,23 @@ Worth trying: one slider on a saw-tooth track behind a soft finger pad. The pad 
 
 | Question | First step |
 | --- | --- |
-| Which puzzles can a hand that carries play when positions may have shelves? | Two conditions are necessary: `carried_shelves`, and every set S of positions has a member p such that everything one move from a member of S in reach of p is also in reach of p. Prove that they are enough by nesting copies of wells. With three positions 44 of 64 puzzles occur with up to five wells (computed). |
+| Which puzzles can a hand that carries play when positions may have shelves? | Two conditions are necessary: `carried_shelves`, and every set S of positions has a member p such that everything one move from a member of S in reach of p is also in reach of p. Prove that they are enough by nesting copies of wells. With three positions 44 of 64 puzzles occur with up to five wells (computed by the rough program `raw/push_hidden.py`). |
 | Which pairs of puzzles can a weak and a strong hand see on the same landscape? | Turn each pair of wells into a bound on the difference of heights and look for a bad circle of bounds. |
 | How few humps does a track need for a hand that snaps, if all ways lie on one line? | List the puzzles with four positions that a line of at most six wells shows. |
+
+## Second reading
+
+Every definition and every main statement was read against this note. Both Lean files and the program with its test were run again, and the count of 44 was repeated.
+
+| Claim | Verdict |
+|---|---|
+| The table of four classes | Right, in both directions. The numbers 38, 62, 29 and 627, 3608, 355 were found again |
+| "A weak hand" | The two rows are two different hands. The note did not say which one a real slow hand is. Repaired |
+| 1, one track is enough | Right, for a hand that carries only |
+| 2, the exact number of wells | Right. Also checked by program for all 64 puzzles on three positions |
+| 3, 4, shelves and the table of pushes | Right |
+| 5, 6, a snap is the latch | Right. 5 is exact for every pair of landscapes. 6 is the theorem of `OneLatch.lean` with a part that keeps its rule (`OneWayParts.snap_keeps`) |
+| "Without a latch" for `every_puzzle` | Right. The landscape itself is the one-way part, since a push can end lower |
+| The class of points and balls | Right. Theorem 2 of the paper of 2006 was read again in a machine summary |
+
+The model is fair for a part that stops in every dip. A part with speed flies over the next hump, and then the class for snapping is not the right one. Not checked: the books and papers on energy landscapes.

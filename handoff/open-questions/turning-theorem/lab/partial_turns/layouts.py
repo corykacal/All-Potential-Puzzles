@@ -15,17 +15,17 @@ def at(a, d=1.0): return (d*math.cos(math.radians(a)), d*math.sin(math.radians(a
 def discs(centers, r): return [(float(x), float(y), r) for x, y in centers]
 
 
+CAP3 = math.degrees(math.acos(1.5/18**.5))     # 69.3 degrees: the cut lies at height 3/2 along an axis of length root 18
 ARMS = (90, 200, 330)           # directions of the three arms. Gaps 110, 130 and 120 degrees.
 LAYOUTS = {
-    # three colors: the smallest one. Every piece is told apart.
-    'three_colors': dict(kind='flat', cuts=discs([at(90, 3**-.5), at(210, 3**-.5), at(330, 3**-.5)], 0.56)),
-    # three rings, each disc with one extra cut that it stores for a neighbor
-    'pinwheel': dict(kind='flat', cuts=discs([at(90, 3**-.5), at(210, 3**-.5), at(330, 3**-.5)], 0.72),
-                     stored=[(1, 0, -60), (2, 1, -60), (0, 2, -60)], paint={}),
-    # five rings in the outline of a house: a square with a triangle on top
-    'house': dict(kind='flat', cuts=discs([(0, 1), (1, 1), (.5, 1+3**.5/2), (0, 0), (1, 0)], 0.6422), paint={}),
+    # the smallest one: three caps on a ball, three colors. Every piece is told apart.
+    'three_colors': dict(kind='ball', cuts=[(-4, 1, 1, CAP3), (1, -4, 1, CAP3), (1, 1, -4, CAP3)]),
+    # a heart on three discs. The two upper discs store one extra cut each, left and right mirrored.
+    'heart': dict(kind='flat', cuts=discs([(0, 0), (1, 0), (.5, -3**.5/2)], 0.72), stored=[(1, 0, 60), (0, 1, -60)]),
+    # a house on five discs: a square with a triangle on top
+    'house': dict(kind='flat', cuts=discs([(0, 1), (1, 1), (.5, 1+3**.5/2), (0, 0), (1, 0)], 0.6422)),
     # a hub with three straight arms. Disc 0 is the hub. Each arm has two leaves of its color.
-    'three_arms': dict(kind='flat', cuts=discs([(0, 0)]+[at(a, d) for a in ARMS for d in (1, 2)], 0.55),
+    'three_arms': dict(kind='flat', cuts=discs([(0, 0)]+[at(a, d) for a in ARMS for d in (1, 2)], 0.75),
                        paint={'01': 1, '12': 1, '03': 2, '34': 2, '05': 3, '56': 3}),
     # four caps on an egg. Every piece is told apart, because the egg is not round.
     'egg': dict(kind='ball', cuts=[(1, 1, 0, 45.), (1, 0, 1, 45.), (0, 1, 1, 45.), (4, -1, -1, 45.)]),

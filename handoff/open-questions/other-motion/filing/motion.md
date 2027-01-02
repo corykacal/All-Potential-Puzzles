@@ -17,7 +17,7 @@ These are slips of form in the rows of the other files here. With them corrected
 - `knob.md`: the four status lines are `lean`, without the letters in brackets. The letters already stand under `for`.
 - `hinges.md`: the status of `hinges_add_nothing` is `written`. Move the words about what Lean has to `limits`.
 - `return_point_memory` stands in `knob.md` and `magnets.md`, and `tilt_automata` in `ball.md` and `tilttable.md`. Enter each once, with both notes under `where`.
-- `clock.md`, `friction.md`, `oneuse.md` and `springs.md` have a sentence under `index/known.md` that says which existing entries get one more note under `where`. Do that and don't copy the sentence.
+- `clock.md`, `friction.md`, `oneuse.md`, `oneway.md` and `springs.md` have a sentence under `index/known.md` that says which existing entries get one more note under `where`. Do that and don't copy the sentence.
 - `gravity.md`: a line of everyday words has to name entries and not a note. Use `one_ball one_weight two_jugs one_knob one_lever train_puzzles`.
 - `hinges.md` and `knob.md` explain words under `index/plain_words.md`. They are not search lines. Leave them in the notes.
 - Lines that begin with "add" under `index/plain_words.md` extend a line that exists.

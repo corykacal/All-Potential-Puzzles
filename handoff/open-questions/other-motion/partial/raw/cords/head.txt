@@ -1,0 +1,38 @@
+/-!
+One cord through many parts against solid parts that count.
+
+Prepend `Motion.lean`.
+
+A cord of fixed length is laced around the parts of a puzzle. A part in a certain place uses up a
+certain length of it. So one cord is one rule on all parts at once. This file compares cords with
+solid parts.
+
+What is proved:
+
+* `wedges_are` and `cords_alike`. Cords add nothing. Replace every cord by a channel of the same
+  length with one wedge for each part in a row. A wedge touches only the next wedge on each side, or
+  an end of the channel. It can shift along the channel. This box does exactly what the cords do,
+  with the same numbers of visible moves. For one cord no hidden part is needed if the tip of each
+  part is its wedge and the part has side play along the channel.
+* `solids_need`. Now let the plates have two places and no side play. Take a rule that pulling a
+  plate out never breaks, and under which any two plates may be in together. If `m` hidden parts
+  with `q` places each enforce it, then `q ^ m` is at least the number of largest legal settings.
+* `one_solid`. For one hidden part this number is exact.
+* `count_one` and `count_need`. For "at most `k` of the `n` plates are in", with `k` at least 2, the
+  number is the number of ways to choose `k` of `n` things. One cord that is laced once around every
+  plate is the same rule (`counter_lets`).
+EXTRA
+What was known. R. Dechter, On the expressiveness of networks with hidden variables (1990,
+https://cdn.aaai.org/AAAI/1990/AAAI90-084.pdf), shows that one hidden variable with a value for
+every solution is enough, and that "exactly one of n" needs n values. A band whose slack is enough
+for one drawer is used in filing cabinets, F. Westwinkel, US patent 5062678 (1991,
+https://patents.google.com/patent/US5062678).
+KNOWN
+What is not covered. Cords are ideal. They are thin, do not stretch, do not rub and never catch. A
+slack cord hinders nothing. A part changes its place in one step, and the length used on the way is
+not treated. Solid parts are given by the pairs of places that go together, not by their shapes.
+In `one_solid` the loose part may go from each of its places to each other one that fits the
+plates, and the way between them is not treated. The bound in `solids_need` holds for any way in
+which the hidden parts move. It counts places, and it says nothing about plates with side play.
+-/
+

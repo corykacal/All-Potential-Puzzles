@@ -16,16 +16,26 @@ Two sliders have a rectangle of joint positions. A slider and a dial have a ring
 
 | Result | Status |
 |---|---|
+| Seven rooms are impossible for two sliders and for a dial and a slider, on click tables of every size, with every rule and every window | lean, `seven_rooms_need_two_dials` |
+| Two dials with four and six clicks play seven rooms, with one place for each name | lean, `seven_rooms_on_two_dials` |
+| Eight rooms are impossible for two dials in the same sense | lean, `eight_rooms_need_more` |
+| The same for every puzzle in which each position has at least six, or seven, neighbors | lean, `no_slider_machine`, `no_two_part_machine` |
+| Two sliders play four rooms, and six rooms with a window that repeats names | lean, `four_rooms_on_two_sliders`, `six_rooms_on_two_sliders` |
 | Theorem 1, one place for each name, any rules at all | written |
-| Theorem 2, the window | written |
-| Seven rooms are impossible for a slider and a dial and for two sliders, on click tables of any size with any window | lean |
-| Eight rooms are impossible for two dials in the same sense | lean |
-| The 4 by 6 table for seven rooms, and a window table for six rooms on two sliders | lean |
-| No smaller two-dial table for seven rooms | computed |
+| Theorem 2, the window and emulators, any rules with finitely many places | written |
 | Theorem 3, the six joints | written |
-| Theorem 4, two solid shafts | written |
+| Theorem 4, two solid shafts for any table | written |
+| The sizes of the smallest tables | computed |
 
-Lean: `proofs/TwoDials.lean`. Program: `lab/two_dials.py`.
+Lean: `proofs/TwoDials.lean`. Program: `lab/two_dials.py` with `lab/test_two_dials.py`.
+
+## Unfinished
+
+The main statement is finished. Three things are left.
+
+* **From solids to tables in Lean.** That two shafts with fingers give any click table, and that motions round to single steps, is a written proof (Theorem 4). Next step: state the blocked angles of one pair of fingers as an interval condition and repeat the rounding of `proofs/GridMotion.lean` on a circle.
+* **Theorem 1 in Lean.** The Lean file counts touching pairs. It does not build a drawing of the graph on the torus. Next step: show that a click table with one place for each name is a minor of the torus grid, which is a matter of definitions, and keep the topology in the written proof.
+* **The smallest window table for six rooms on two sliders.** The 6 by 8 table works. No lower bound is proved.
 
 ## Words
 
@@ -84,7 +94,9 @@ Condition 2 alone gives an emulator and not a cover. A place may touch two place
 
 *Proof.* The graph $H$ is finite, planar and without loops or double edges. With at least three vertices it has at most $3|H|-6$ edges, so some vertex has at most five neighbors. In an emulator of $G$ the vertex above $v$ has at least as many neighbors as $v$. ∎
 
-**Corollary 2. Eight rooms.** *With two dials some reached place touches at most six others. So eight rooms joined two by two are impossible, with any window.* On a torus a graph without loops and double edges has at most $3|H|$ edges.
+**Corollary 2. Eight rooms.** *With two dials some reached place touches at most six others. So eight rooms joined two by two are impossible, with any window.* On a torus a graph without loops and double edges has at most $3|H|$ edges. ∎
+
+For click tables both corollaries are in Lean, with a proof that needs no drawing. It counts pieces of the grid that are cut out by trees inside the places and one door for each touching pair. Every piece has at least three doors on its boundary and every door lies on at most two pieces.
 
 **Corollary 3. Two groups.** *If $G$ has no triangle, two sliders need a vertex with at most three neighbors, and two dials a vertex with at most four.* An emulator of a graph without triangles has no triangles, because a triangle goes to three joined vertices. Planar graphs without triangles have at most $2|H|-4$ edges, on the torus at most $2|H|$. So eight places in two groups of four, each joined to all four of the other group, also separate two dials from two sliders. This graph fits on a torus.
 
@@ -111,7 +123,7 @@ Six kinds of joint hold one solid on another along a whole surface: slide, turn,
 
 *Flat contact and ball joint.* By `one_maze` (proofs/OneMaze.lean) every finite graph is played by three bars $a_1,a_2,a_3$ with whole-number places, one step of one bar at a time, where each rule concerns two of the bars. All stations and corridors lie in a finite box, and we block everything outside. So it is enough to build three coordinates with any given rules on pairs.
 
-**The plate.** Put three pegs under a plate at the corners $p_1,p_2,p_3$ of a triangle, all at distance about $L$ from the origin. Shift the plate by $c$ and turn it by a small angle $t$. Peg $i$ moves by $c+tJp_i$ up to an error of at most $|p_i|t^2/2$. Here $J$ is the quarter turn. Write the motion as a sum of three pure turns, by the angle $t_i$ around $p_i$ for $i=1,2,3$. This is possible in exactly one way up to second order, since the three corners do not lie on a line. A turn around $p_i$ leaves peg $i$ where it is. So peg $i$ moves by
+**The plate.** Put three pegs under a plate at the corners $p_1,p_2,p_3$ of a triangle, all at distance about $L$ from the origin. Shift the plate by $c$ and turn it by a small angle $t$. Peg $i$ moves by $c+tJp_i$ up to an error of at most $|p_i|t^2/2$. Here $J$ is the quarter turn. Define three numbers by $t=t_1+t_2+t_3$ and $c=-J(t_1p_1+t_2p_2+t_3p_3)$. Since the three corners do not lie on a line, they are determined by $c$ and $t$. To first order $t_i$ is the angle of a turn around $p_i$, and such a turn leaves peg $i$ where it is. So, up to the error above, peg $i$ moves by
 $$\sum_{j\ne i}t_j\,J(p_i-p_j),$$
 which depends only on the other two numbers, and the two vectors in this sum are independent. **So each peg sees exactly two of three independent coordinates.** Around peg $i$ cut a small maze into the table on the slanted grid with these two directions. It blocks the cells of the pairs $(t_j,t_k)$ that the rule forbids, and all cells outside the finite range.
 
@@ -174,15 +186,15 @@ Rows are the four clicks of dial one, columns the six clicks of dial two. Both d
    3    0  0  1  1  5  5
 ~~~
 
-Each name forms one connected place, and every two of the seven places share a side. This is checked by `seven_rooms` in Lean and by the program. Nothing has to be blocked. All 24 settings are legal, and both dials turn freely. In particular stopping halfway between clicks does no harm, since every change of name is a legal move.
+Each name forms one connected place, and every two of the seven places share a side. This is checked by `seven_rooms_on_two_dials` in Lean and by the program. Nothing has to be blocked. All 24 settings are legal, and both dials turn freely. In particular stopping halfway between clicks does no harm, since every change of name is a legal move.
 
-No table with fewer settings works, even if settings may stay blocked. With one or two clicks on one dial the neighbor graph is planar. That leaves 3 by 3 to 3 by 7, 4 by 4, 4 by 5, and the program rules them out with a SAT solver. The table 3 by 8 also fails. For comparison:
+No table with fewer settings works, even if settings may stay blocked. With one or two clicks on one dial the neighbor graph is planar. That leaves 3 by 3 to 3 by 7, 4 by 4 and 4 by 5. The program rules them out with a SAT solver, and 3 by 8 as well. For comparison, with the smallest number of settings found by the same search:
 
 | Puzzle | Two sliders | A slider and a dial | Two dials |
 |---|---|---|---|
 | four rooms, every two joined | 9 settings, 3 by 3 | 6 settings, 3 clicks by 2 places | 6 settings, 2 by 3 |
 | five rooms | impossible, with a window 24 settings, 4 by 6 | impossible without repeats | 9 settings, 3 by 3 |
-| six rooms | impossible, with a window see below | impossible without repeats | 18 settings, 3 by 6 |
+| six rooms | impossible, with a window 48 settings suffice, 6 by 8 | impossible without repeats | 16 settings, 4 by 4 |
 | seven rooms | impossible with every window | impossible with every window | 24 settings, 4 by 6 |
 | eight rooms | impossible | impossible | impossible with every window |
 
@@ -194,18 +206,31 @@ The smallest table for four rooms on two sliders is
    2 1 1
 ~~~
 
-**As an object.** Put both dials on one axle, one behind the other, behind a cover with one narrow slot that runs from the middle to the rim. The back dial carries the table: four rings, one for each row, with six numbers on each. The front dial has four small holes at four distances from the middle. Click $i$ of the front dial brings hole $i$ under the slot, and through it the player sees ring $i$ of the back dial at its present click. So exactly one number shows. This prints any table, and it needs only a cover and two paper discs. A player sees a number from 1 to 7 and two knobs. From any number each of the other six can be reached without passing a third one. Sometimes one has to turn the knobs while the number stays the same, to get to the right door. The surprise is that the same toy with two straight sliders cannot exist, however finely it is divided and however often numbers are repeated. With numbers on a loop of roads in place of free dials one gets mazes on a torus: block some steps with fingers as in Theorem 4, and the walls can go around the hole in both ways.
+The table for six rooms on two sliders repeats every name once. The twelve places are the corners of the icosahedron.
+
+~~~
+   0 1 1 1 1 2 2 0
+   0 5 3 3 4 4 2 0
+   0 5 2 0 0 5 2 0
+   0 5 2 1 1 5 3 0
+   0 5 4 4 3 3 3 0
+   0 0 0 0 0 0 0 0
+~~~
+
+For five names on two sliders, tables with one or two rows cannot work. The graph of touching places is then a minor of a ladder and has a place with at most two neighbors. The program rules out the other tables with fewer than 24 settings.
+
+**As an object.** Put both dials on one axle, one behind the other, behind a cover with one narrow slot that runs from the middle to the rim. The back dial carries the table: four rings, one for each row, with six numbers on each. The front dial has four small holes at four distances from the middle. Click $i$ of the front dial brings hole $i$ under the slot, and through it the player sees ring $i$ of the back dial at its present click. So exactly one number shows. This prints any table, and it needs only a cover and two paper discs. A player sees a number from 1 to 7 and two knobs. From any number each of the other six can be reached without passing a third one. Sometimes one has to turn the knobs while the number stays the same, to get to the right door. The surprise is that the same toy with two straight sliders cannot exist, however finely it is divided and however often numbers are repeated. For a harder puzzle put the dials on two parallel axles and block some steps with fingers as in Theorem 4. Then the player walks through a maze on a torus.
 
 ## Earlier work
 
 * Seven regions of a torus can touch two by two, and seven is the most ([Heawood 1890](https://en.wikipedia.org/wiki/Heawood_conjecture)). The [Szilassi polyhedron](https://en.wikipedia.org/wiki/Szilassi_polyhedron) does it with seven flat faces. Here the same map is a machine with two dials.
 * Planar covers and emulators: Negami's conjecture, Fellows' conjecture and the counterexamples of [Rieck and Yamashita](https://arxiv.org/abs/0812.3700), and the list of [Chimani, Derka, Hliněný and Klusáček](https://arxiv.org/abs/1107.0176). These papers count neighbors for graphs. The link to plays of a two-part machine was not found there.
 * Two-part mechanisms and their joint positions: [Joskowicz and Sacks](https://www.cs.princeton.edu/research/techreps/123) compute the blocked regions of pairs with two freedoms. They analyze given parts and do not ask which graphs occur.
-* Complete graphs as minors of products of graphs: [Wood](https://arxiv.org/abs/0711.1189). The smallest torus grid with seven joined sets was not found there.
+* Complete graphs as minors of products of graphs: [Wood](https://arxiv.org/abs/0711.1189), seen as a search result and not read. It may contain sizes for torus grids.
 * In this library `bars_times_places` already says that two bars with one place for each name play only planar puzzles, `three_needed` that a third bar with two places does not help for three houses and three wells, and `five_regions` that five regions of the plane grid cannot be joined two by two. The window, dials and the joints are added here.
 
 Searches for a theorem that matches puzzle graphs to dials, or that separates two dials from two sliders, found no earlier result.
 
 ## What is not covered
 
-Gaps between parts, tilting axles and friction. The smallest window tables beyond those listed. A complete list of the graphs that two sliders or two dials can play with a window. Total freedom three for mixtures of joints other than the listed ones, as solids.
+Gaps between parts, tilting axles and friction. For plates and rods that tilt and turn within their gaps see [plate turns](plate_turns.md). For two shafts that cross and turn by quarter steps see [crossed shafts](crossed_shafts.md). A complete list of the graphs that two sliders or two dials can play with a window. Total freedom three for mixtures of joints other than the listed ones, as solids.

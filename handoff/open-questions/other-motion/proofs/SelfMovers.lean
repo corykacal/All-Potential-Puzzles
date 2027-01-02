@@ -16,8 +16,10 @@ tick. The player sees the look and counts the ticks.
 What is proved:
 
 * `solutions_same`, `free_small`. What can be reached, and with how many changes, stays the same
-  when the player turns the clock by hand. So a finite mechanism in time has the same solutions as
-  one box with one latch. Only the power to wait is different.
+  when the player turns the clock by hand, always the same way round. So a finite mechanism in time
+  has the same solutions as one box with one latch. Only the power to wait is different. This needs
+  hands that can act as often as the player likes between two ticks. `slow_hands` is an example in
+  which one act for every tick is not enough.
 * `box_iff`. A mechanism in time is like a box in which nothing moves by itself if and only if in
   every state the player can let a tick pass without loss, and can do at once what the tick does.
 * `every_turn`, `hook_needed`, `one_clock`. Every mechanism in time is a box for its acts together
@@ -27,6 +29,10 @@ What is proved:
 * `clock_for_latch`, `solids_and_clock`. A clock replaces the latch. Every puzzle, also with one-way
   moves, is played by acts that can all be taken back and one clock, with the same number of moves.
   Each move waits for a tick. `at_once_iff` says when a latch is needed beside the clock.
+* `always_back`, `lossless_clock`. The clock that replaces the latch has to forget something. If its
+  tick never brings two states together, as without friction, then there is always a way back. The
+  finite puzzles that can be played with such a clock are exactly those in which every move lies on
+  a round trip.
 * `calm_iff`, `late_is_forever`, `no_hurry_iff`, `around_no_hurry`. A player who needs any amount of
   time to think before every act plays an ordinary box, whose steps are the acts that come again and
   again. What is still possible after as many ticks as there are states stays possible for ever. A
@@ -37,7 +43,7 @@ What is proved:
 * `nested`, `filter_iff`. The regions that a ball reaches from rest lie one in the other or apart.
   The file says exactly which one-way relations between places a track makes.
 * `counter_states`, `free_pushes`. The ball remembers pushes like a part with `H + 1` places. If
-  pushes are free and not counted, then it adds nothing to a walk on a flat track.
+  pushes are free and not counted, then it gets to nothing more than a walk on a flat track.
 * `sweep`. A free ball sweeps exactly its valley, and then it is back as it was.
 * `slows_down`, `two_knocks`, `rhythm_no_box`. With friction there is a deadline. A cup with a rim
   tells two quick knocks from two slow ones, by an exact number of ticks. No box at rest does this.
@@ -57,7 +63,9 @@ What is not covered. A tick takes no time, so the player can't act in the middle
 plate against the shaft. The rods of the box have to let go while the shaft turns, which is a house
 rule. The force of the spring and its running down are not treated. Ticks are whole beats of one
 clock, without chance. Energy comes in whole units, and the ball is a point that passes a place when
-its energy is at least the height. Real friction depends on the way the ball rolls.
+its energy is at least the height. A real ball with exactly this energy stops there, so it needs a
+little more. Every push adds energy, which means that the player pushes the way the ball rolls. Real
+friction depends on the way the ball rolls.
 -/
 
 namespace SelfMovers
@@ -1219,6 +1227,258 @@ theorem around_no_hurry (T : Timed P) [Listed T.State]
 
 end slow
 
+/-! ### A clock that loses nothing is not a whole latch -/
+
+section lossless
+
+variable {P : Type}
+
+/-- Waiting is a play of the mechanism whose clock is turned by hand. -/
+theorem wait_free (T : Timed P) : ∀ (n : Nat) (s : T.State), ∃ k, T.free.Play s k (T.after n s)
+  | 0, s => ⟨0, .stay⟩
+  | n + 1, s => by
+    obtain ⟨k, p⟩ := wait_free T n (T.tick s)
+    obtain ⟨j, q, _⟩ := Mech.Play.one (M := T.free) (a := s) (b := T.tick s) (.inr rfl)
+    exact ⟨_, q.trans p⟩
+
+/-- **Without friction there is always a way back.** Let all acts be such that they can be taken
+back, and let the tick never bring two states together, as for a pendulum or a ball without
+friction. If the mechanism is finite, then from every state that can be reached there is a play back
+to the start. -/
+theorem always_back (T : Timed P) [Listed T.State] (fair : T.acts.Fair)
+    (apart : ∀ a b, T.tick a = T.tick b → a = b) {s t : T.State} {k : Nat}
+    (p : T.free.Play s k t) : ∃ j, T.free.Play t j s := by
+  have apart' : ∀ n a b, T.after n a = T.after n b → a = b := by
+    intro n
+    induction n with
+    | zero => exact fun _ _ e => e
+    | succ n ih => exact fun a b e => apart _ _ (ih _ _ e)
+  have one : ∀ a b, T.free.step a b → ∃ j, T.free.Play b j a := by
+    intro a b h
+    rcases h with h | h
+    · obtain ⟨j, q, _⟩ := Mech.Play.one (M := T.free) (a := b) (b := a) (.inl (fair _ _ h))
+      exact ⟨j, q⟩
+    · subst h
+      obtain ⟨i, p, pos, _, h⟩ := runs_around T a
+      obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
+      have back : T.after (q + 1) a = a := by
+        apply apart' i
+        rw [← after_add, Nat.add_comm]
+        have := h i (Nat.le_refl _) 1
+        rwa [Nat.one_mul] at this
+      obtain ⟨j, r⟩ := wait_free T q (T.tick a)
+      have back : T.after q (T.tick a) = a := back
+      rw [back] at r
+      exact ⟨j, r⟩
+  induction p with
+  | stay => exact ⟨0, .stay⟩
+  | still _ h _ ih =>
+    obtain ⟨j, q⟩ := ih
+    obtain ⟨i, r⟩ := one _ _ h
+    exact ⟨_, r.trans q⟩
+  | turn _ h _ ih =>
+    obtain ⟨j, q⟩ := ih
+    obtain ⟨i, r⟩ := one _ _ h
+    exact ⟨_, r.trans q⟩
+
+/-- The positions of a route in a row. -/
+theorem route_row {Z : Puzzle P} {q p : P} {k : Nat} (r : Z.Route q k p) :
+    ∃ c : Nat → P, c 0 = q ∧ c k = p ∧ ∀ i, i < k → Z.move (c i) (c (i + 1)) := by
+  induction r with
+  | stay => exact ⟨fun _ => q, rfl, rfl, fun i h => absurd h (Nat.not_lt_zero i)⟩
+  | @move k a b _ m ih =>
+    obtain ⟨c, c0, ck, all⟩ := ih
+    refine ⟨fun i => if i ≤ k then c i else b, by simp [c0], if_neg (by omega), fun i h => ?_⟩
+    have h1 : i ≤ k := by omega
+    show Z.move (if i ≤ k then c i else b) (if i + 1 ≤ k then c (i + 1) else b)
+    rw [if_pos h1]
+    by_cases e : i = k
+    · rw [if_neg (by omega), e, ck]
+      exact m
+    · rw [if_pos (by omega)]
+      exact all i (by omega)
+
+/-- After the last place comes the first one. -/
+theorem next_val {n : Nat} (i : Fin (n + 1)) : (i + 1).val = if i.val = n then 0 else i.val + 1 := by
+  have lt := i.isLt
+  rw [Fin.val_add, show (1 : Fin (n + 1)).val = 1 % (n + 1) from rfl]
+  by_cases e : i.val = n
+  · rw [if_pos e, e]
+    by_cases z : n = 0
+    · subst z; rfl
+    · rw [Nat.mod_eq_of_lt (show 1 < n + 1 by omega), Nat.mod_self]
+  · rw [if_neg e, Nat.mod_eq_of_lt (show 1 < n + 1 by omega), Nat.mod_eq_of_lt (by omega)]
+
+/-- Rounds of a puzzle. Each round has its positions in a row, and after the last one comes the
+first one. Going one place on is a move of the puzzle, or the position stays the same. -/
+structure Rounds (Z : Puzzle P) where
+  Round : Type
+  last : Round → Nat
+  row : (r : Round) → Fin (last r + 1) → P
+  goes : ∀ r i, row r (i + 1) = row r i ∨ Z.move (row r i) (row r (i + 1))
+
+/-- The position that is seen. -/
+def Rounds.see {Z : Puzzle P} (C : Rounds Z) : P ⊕ ((r : C.Round) × Fin (C.last r + 1)) → P
+  | .inl p => p
+  | .inr x => C.row x.1 x.2
+
+/-- One beat of the clock. -/
+def Rounds.beat {Z : Puzzle P} (C : Rounds Z) : P ⊕ ((r : C.Round) × Fin (C.last r + 1)) →
+    P ⊕ ((r : C.Round) × Fin (C.last r + 1))
+  | .inl p => .inl p
+  | .inr x => .inr ⟨x.1, x.2 + 1⟩
+
+/-- A puzzle on a round trip. The player rests, or he gets on a round that passes his position. He
+may change this as he likes, and the clock carries him along. -/
+def Rounds.ride {Z : Puzzle P} (C : Rounds Z) : Timed P :=
+  ⟨P ⊕ ((r : C.Round) × Fin (C.last r + 1)), fun a b => C.see a = C.see b, C.beat, C.see⟩
+
+/-- The clock never brings two states together. -/
+theorem Rounds.apart {Z : Puzzle P} (C : Rounds Z) :
+    ∀ a b, C.beat a = C.beat b → a = b
+  | .inl _, .inl _, h => h
+  | .inl _, .inr _, h => nomatch h
+  | .inr _, .inl _, h => nomatch h
+  | .inr ⟨r, i⟩, .inr ⟨r', i'⟩, h => by
+    have h := Sum.inr.inj h
+    have e : r = r' := congrArg Sigma.fst h
+    subst e
+    have h : i + 1 = i' + 1 := by
+      injection h
+    have h := congrArg Fin.val h
+    have x := i.isLt
+    have y := i'.isLt
+    rw [next_val, next_val] at h
+    have : i.val = i'.val := by
+      split at h <;> split at h <;> omega
+    rw [Fin.ext this]
+
+/-- The ride is the puzzle if each move lies on some round. -/
+theorem Rounds.ride_is {Z : Puzzle P} (C : Rounds Z)
+    (every : ∀ p q, Z.move p q → ∃ r i, C.row r i = p ∧ C.row r (i + 1) = q) :
+    C.ride.free.Is Z := by
+  have go : ∀ a b, C.ride.free.step a b → C.see b = C.see a ∨ Z.move (C.see a) (C.see b) := by
+    intro a b h
+    rcases h with h | h
+    · exact .inl (Eq.symm h)
+    · rw [show b = C.beat a from h]
+      cases a with
+      | inl p => exact .inl rfl
+      | inr x => exact C.goes x.1 x.2
+  refine ⟨fun p => ⟨.inl p, rfl⟩, fun s k q => ⟨?_, ?_⟩⟩
+  · intro ⟨t, p, e⟩
+    subst e
+    induction p with
+    | stay => exact .stay
+    | @still k b c _ _ e ih =>
+      rw [show C.ride.free.look c = C.ride.free.look b from e]
+      exact ih
+    | @turn k b c _ h ne ih => exact .move ih ((go b c h).resolve_left ne)
+  · intro r
+    induction r with
+    | stay => exact ⟨s, .stay, rfl⟩
+    | @move k p q _ m ih =>
+      obtain ⟨t, play, e⟩ := ih
+      obtain ⟨r, i, e1, e2⟩ := every p q m
+      have a : C.ride.free.Play s k (.inr ⟨r, i⟩) :=
+        .still play (.inl (show C.see t = C.row r i from Eq.trans e e1.symm))
+          (show C.row r i = C.see t from e1.trans (Eq.symm e))
+      have ne : C.row r (i + 1) ≠ C.row r i := fun x => by
+        rw [e1, e2] at x
+        rw [x] at m
+        exact Z.changes _ m
+      exact ⟨.inr ⟨r, i + 1⟩, .turn a (.inr rfl) ne, e2⟩
+
+/-- **What a clock without friction can do.** Take acts that can all be taken back, and a clock that
+never brings two states together. Exactly those finite puzzles can be played in which every move
+lies on a round trip. So such a clock makes one-way moves, but never one after which the player can't
+return. A clock that replaces the latch in every puzzle has to forget something at its tick. -/
+theorem lossless_clock [Listed P] (Z : Puzzle P) :
+    (∃ T : Timed P, Nonempty (Listed T.State) ∧ T.acts.Fair ∧
+      (∀ a b, T.tick a = T.tick b → a = b) ∧ T.free.Is Z) ↔
+      ∀ p q, Z.move p q → ∃ k, Z.Route q k p := by
+  constructor
+  · intro ⟨T, ⟨fin⟩, fair, apart, h⟩ p q m
+    obtain ⟨s, rfl⟩ := h.shows p
+    obtain ⟨t, play, rfl⟩ := (h.same s 1 q).2 (.move .stay m)
+    obtain ⟨j, back⟩ := always_back T fair apart play
+    exact ⟨j, (h.same t j _).1 ⟨s, back, rfl⟩⟩
+  · intro trip
+    have build : ∀ r : P × P, ∃ (n : Nat) (row : Fin (n + 1) → P),
+        (∀ i, row (i + 1) = row i ∨ Z.move (row i) (row (i + 1))) ∧
+        (Z.move r.1 r.2 → ∃ i, row i = r.1 ∧ row (i + 1) = r.2) := by
+      intro ⟨p, q⟩
+      by_cases m : Z.move p q
+      · obtain ⟨k, r⟩ := trip p q m
+        obtain ⟨c, c0, ck, all⟩ := route_row r
+        refine ⟨k, fun i => c i.val, fun i => .inr ?_, fun _ => ⟨⟨k, by omega⟩, ck, ?_⟩⟩
+        · show Z.move (c i.val) (c (i + 1).val)
+          rw [next_val]
+          split
+          · rename_i e
+            rw [e, ck, c0]
+            exact m
+          · exact all _ (by have := i.isLt; omega)
+        · show c _ = q
+          rw [next_val, if_pos rfl, c0]
+      · exact ⟨0, fun _ => p, fun _ => .inl rfl, fun m' => absurd m' m⟩
+    let C : Rounds Z := ⟨P × P, fun r => (build r).choose, fun r => (build r).choose_spec.choose,
+      fun r => (build r).choose_spec.choose_spec.1⟩
+    refine ⟨C.ride, ⟨?_⟩, fun a b h => Eq.symm h, C.apart, C.ride_is fun p q m =>
+      ⟨(p, q), (build (p, q)).choose_spec.choose_spec.2 m⟩⟩
+    refine ⟨(Listed.all : List P).map .inl ++ (Listed.all : List P).bind fun p =>
+      (Listed.all : List P).bind fun q => (List.range (C.last (p, q) + 1)).map fun i =>
+        .inr ⟨(p, q), Fin.ofNat i⟩, ?_⟩
+    intro a
+    match a with
+    | .inl p => exact List.mem_append_left _ (List.mem_map_of_mem _ (Listed.complete p))
+    | .inr ⟨(p, q), i⟩ =>
+      refine List.mem_append_right _ (List.mem_bind.2 ⟨p, Listed.complete p, List.mem_bind.2
+        ⟨q, Listed.complete q, List.mem_map.2 ⟨i.val, List.mem_range.2 i.isLt, ?_⟩⟩⟩)
+      have : Fin.ofNat i.val = i := Fin.ext (Nat.mod_eq_of_lt i.isLt)
+      rw [this]
+
+/-! ### Slow hands -/
+
+/-- A part with three places that has to be pushed twice. Halfway it slips back at the next beat. -/
+def slips : Timed (Fin 3) where
+  State := Fin 3
+  act := fun a b => b.val = a.val + 1
+  tick := fun a => if a = 1 then 0 else a
+  look := id
+
+/-- **Slow hands lose solutions.** `solutions_same` needs hands that are as quick as the player
+likes. With at most one act for every tick the part that slips back is never brought to its last
+place, and turned by hand it is. -/
+theorem slow_hands : (∃ k, slips.free.Play (0 : Fin 3) k (2 : Fin 3)) ∧
+    ∀ n k t, slips.once.Play ((0 : Fin 3), false) n k t → t.1 ≠ (2 : Fin 3) := by
+  constructor
+  · obtain ⟨j, p, _⟩ := Mech.Play.one (M := slips.free) (a := (0 : Fin 3)) (b := (1 : Fin 3))
+      (.inl rfl)
+    obtain ⟨i, q, _⟩ := Mech.Play.one (M := slips.free) (a := (1 : Fin 3)) (b := (2 : Fin 3))
+      (.inl rfl)
+    exact ⟨_, p.trans q⟩
+  · intro n k t p
+    have all : t = ((0 : Fin 3), false) ∨ t = ((1 : Fin 3), true) := by
+      induction p with
+      | stay => exact .inl rfl
+      | @act n k b c _ h ih =>
+        obtain ⟨a, free, done⟩ := h
+        rcases ih with e | e
+        · subst e
+          exact .inr (Prod.ext (Fin.ext a) done)
+        · subst e
+          cases free
+      | @tick n k b _ ih =>
+        rcases ih with e | e <;> subst e
+        · exact .inl rfl
+        · exact .inl rfl
+    rcases all with e | e <;> subst e
+    · exact show (0 : Fin 3) ≠ 2 by decide
+    · exact show (1 : Fin 3) ≠ 2 by decide
+
+end lossless
+
 end SelfMovers
 
 namespace SelfMovers
@@ -1807,6 +2067,9 @@ end SelfMovers
 #print axioms SelfMovers.late_is_forever
 #print axioms SelfMovers.no_hurry_iff
 #print axioms SelfMovers.around_no_hurry
+#print axioms SelfMovers.always_back
+#print axioms SelfMovers.lossless_clock
+#print axioms SelfMovers.slow_hands
 #print axioms SelfMovers.roll_iff
 #print axioms SelfMovers.nested
 #print axioms SelfMovers.filter_iff

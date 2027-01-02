@@ -1,11 +1,12 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
-import NightLine
+import NightTrack
 /-!
 # How many keys give every signal its shortest travel
 
-Night Line has `n` signals with the stops left, center and right. All start left. The goal has only
-the last signal right. A click moves one signal to a neighboring stop. Every board on the way has
-to be legal, and a signal in the center holds one of `k` keys. The theorems hold for every `n`.
+Night Line has `n` signals with the stops left, center and right, joined to one closed track. All
+start left. The goal has only the last signal right. A click moves one signal to a neighboring stop.
+On every board on the way the track has to be a single loop, and a signal in the center holds one of
+`k` keys. The theorems hold for every `n` from one on.
 
 * `signal_least`: signal `i` needs at least `2 * (n - i + 1)` clicks, with any number of keys.
 * `keys_sharp`: with `k` keys one script gives every signal exactly this number of clicks if and
@@ -14,45 +15,42 @@ to be legal, and a signal in the center holds one of `k` keys. The theorems hold
   this number if and only if `k` is at least half of `n`, rounded up.
 * `more_clicks`: with fewer keys every script is longer.
 * `one_key_signal`, `one_key`: with one key signal `i` needs `2 ^ (n - i + 1)` clicks, one script
-  gives every signal exactly this number, and it has `2 * (2 ^ n - 1)` clicks.
+  gives every signal exactly this number, and the shortest script has `2 * (2 ^ n - 1)` clicks.
 * `prices`, `one_key_prices`: let signal `i` charge `c i` for each click. With enough keys, and with
   one key, one script is cheapest for all price lists `c` at once. Its price is the sum of `c i`
   times the numbers above.
 
 `Play F s w t` says that clicking the signals of the list `w` in this order leads from board `s` to
-board `t`, and that all boards on the way, `s` and `t` included, are legal and have an allowed set
-of centers. `Keys k` allows at most `k` centers and `Free` allows all sets. `w.count i` is the number
-of clicks on signal `i`, in either direction. `start n` has all signals left and `goal n` has only
-signal `n` right. `Least p m` says that `p m` holds and that `p` holds for nothing smaller.
+board `t`, and that on all boards on the way, `s` and `t` included, the track is a single loop and
+`F` allows the set of centers. `Keys k` allows at most `k` centers. In the theorems with any `F` the
+number of keys does not matter. `w.count i` is the number of clicks on signal `i`, in either
+direction. `start n` has all signals left and `goal n` has only signal `n` right. `Least p m` says
+that `p m` holds and that `p` holds for nothing smaller.
 
-Boards, moves and `legal` are those of NightLine.lean. A board is a list with the last signal first.
-It is legal if each center except signal 1 has a right signal directly above it, and if in the list
-of right signals each run of supporting ones after a non-supporting one is even (`legal_eq` there).
-The note shows that these are the boards on which the track is a single loop. That step about wires
-is not in this file.
+Boards and moves are those of NightLine.lean. A board is a list with the last signal first. `Single`
+is defined from the wires in NightTrack.lean, which also proves that it is the run rule `legal`.
 
 The bounds come from the exact price of a board for every price list, `keys_exact` in
 NightLine.lean. Charging one signal only gives the bound for this signal. Charging all signals
-equally gives the total. The note counts clicks directly instead.
+equally gives the total. The note counts clicks directly instead. It also writes down the scripts,
+which are not in this file. For numbers of keys between one and half of `n` the least number of
+clicks is given by the recursion `bill` in NightLine.lean.
 
 See research/puzzles/hand_trial.md.
 -/
 
 namespace NightKeys
 
-open NightLine NightLine.Pos
+open NightLine NightLine.Pos NightTrack
 
 /-! ### Scripts -/
 
-/-- Clicking the signals of `w` in this order leads from `s` to `t` through legal boards whose
-centers are allowed by `F`. -/
+/-- Clicking the signals of `w` in this order leads from `s` to `t`. On every board on the way the
+track is a single loop and the centers are allowed by `F`. -/
 inductive Play (F : List Nat → Prop) : Board → List Nat → Board → Prop
-  | nil {s : Board} : Ok F s → Play F s [] s
-  | cons {s t u : Board} {i : Nat} {w : List Nat} : Ok F s → Move s t i → Play F t w u →
-      Play F s (i :: w) u
-
-/-- Any signals may be centered together. -/
-def Free (_ : List Nat) : Prop := True
+  | nil {s : Board} : Single s → F (centers s) → Play F s [] s
+  | cons {s t u : Board} {i : Nat} {w : List Nat} : Single s → F (centers s) → Move s t i →
+      Play F t w u → Play F s (i :: w) u
 
 /-- The price of a script if signal `i` charges `c i` per click. -/
 def cost (c : Nat → Nat) : List Nat → Nat
@@ -71,20 +69,21 @@ variable {F G : List Nat → Prop} {c : Nat → Nat} {s t : Board} {w : List Nat
 
 theorem Play.walk (h : Play F s w t) (c : Nat → Nat) : Walk F c s t (cost c w) := by
   induction h with
-  | nil ok => exact .nil ok
-  | cons ok m _ ih => exact .cons ok m ih
+  | nil one ok => exact .nil ⟨(single_legal _).1 one, ok⟩
+  | cons one ok m _ ih => exact .cons ⟨(single_legal _).1 one, ok⟩ m ih
 
 theorem play_of_walk (h : Walk F c s t m) : ∃ w, Play F s w t ∧ cost c w = m := by
   induction h with
-  | nil ok => exact ⟨[], .nil ok, rfl⟩
-  | cons ok m _ ih => obtain ⟨w, W, e⟩ := ih; exact ⟨_, .cons ok m W, by simp [cost, e]⟩
+  | nil ok => exact ⟨[], .nil ((single_legal _).2 ok.1) ok.2, rfl⟩
+  | cons ok m _ ih =>
+    obtain ⟨w, W, e⟩ := ih
+    exact ⟨_, .cons ((single_legal _).2 ok.1) ok.2 m W, by simp [cost, e]⟩
 
 theorem Play.mono (h : Play F s w t) (up : ∀ r : Board, r.length = s.length → F (centers r) →
     G (centers r)) : Play G s w t := by
   induction h with
-  | nil ok => exact .nil ⟨ok.1, up _ rfl ok.2⟩
-  | cons ok m _ ih =>
-    exact .cons ⟨ok.1, up _ rfl ok.2⟩ m (ih fun r e => up r (e.trans m.length_eq))
+  | nil one ok => exact .nil one (up _ rfl ok)
+  | cons one ok m _ ih => exact .cons one (up _ rfl ok) m (ih fun r e => up r (e.trans m.length_eq))
 
 theorem centers_le : ∀ s : Board, (centers s).length ≤ s.length
   | [] => Nat.le_refl _
@@ -103,8 +102,8 @@ theorem move_row (h : Move s t i) : 1 ≤ i ∧ i ≤ s.length := by
 
 theorem Play.rows (h : Play F s w t) : ∀ i ∈ w, 1 ≤ i ∧ i ≤ s.length := by
   induction h with
-  | nil _ => simp
-  | cons _ m _ ih =>
+  | nil _ _ => simp
+  | cons _ _ m _ ih =>
     intro i mem
     rcases List.mem_cons.1 mem with rfl | mem
     · exact move_row m
@@ -334,13 +333,11 @@ theorem no_keys (h : Play (Keys 0) s w t) : s = t := by
     induction m with
     | @here x y t n => cases x <;> cases y <;> simp_all [near, centers]
     | up x _ ih => cases x <;> simp_all [centers]
-  have empty : ∀ {s : Board}, Ok (Keys 0) s → centers s = [] := fun o =>
-    List.eq_nil_of_length_eq_zero (Nat.le_zero.1 o.2)
+  have empty : ∀ {s : Board}, Keys 0 (centers s) → centers s = [] := fun o =>
+    List.eq_nil_of_length_eq_zero (Nat.le_zero.1 o)
   cases h with
-  | nil _ => rfl
-  | cons ok m h =>
-    have ok' := (h.walk unit).start_ok
-    exact (none m (empty ok) (empty ok')).elim
+  | nil _ _ => rfl
+  | cons _ ok m h => exact (none m (empty ok) (empty (h.walk unit).start_ok.2)).elim
 
 /-- With fewer keys than half the number of signals, rounded up, every script is longer. -/
 theorem more_clicks (pos : 0 < n) (few : k < (n + 1) / 2) (h : Play (Keys k) (start n) w (goal n)) :

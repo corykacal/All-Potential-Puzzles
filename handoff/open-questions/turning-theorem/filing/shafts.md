@@ -7,15 +7,15 @@ To check the Lean file, join `proofs/GridMotion.lean`, `proofs/UniversalPuzzle.l
 
 ### crossed_shafts
 - status: lean
-- where: proofs/CrossedShafts.lean `motion_iff_walk` `solids_iff_walk` `shafts_play` `shafts_iff_undoable` `real_shafts` `undoable_of_turning` `observer_exists` `shaking_iff_walk` `Shapes.fits_iff` `lifts`; research/universal/crossed_shafts.md; lab/crossed_shafts.py
-- says: A finite puzzle is a box in which every part is a straight shaft with flat fans that only turns in its own fixed bearing exactly when each of its moves can be reversed. There is one shaft for every switch and one crossing shaft for every rule of one to three wishes, so 14n+10g+7 shafts for pictures of n bits and a circuit of g gates that tells which are joined. Between any two poses that fit there is a continuous motion of all shafts at once with exactly k changes of the picture exactly when the puzzle has a solution with k moves. Shafts can stop anywhere, and no pose is a dead end. A switch can also have any number of places around the circle. Only the two fans of one crossing can ever meet, and in every pose that fits the upper shafts can be lifted straight up.
-- limits: Lean takes four properties of the outline of a turned fan as given. That sectors of a disc have them is written (Lemmas 1 and 2 of the note), and so is the bound for play in the bearings and angle errors (Theorem 3, 23.6 degrees at each fan edge with 0.25 mm of play). Bearings and walls, friction and bending are not modeled. Hidden turns are not counted. The box has idle loops, as it must by `idle_loop`. Nothing was printed.
+- where: proofs/CrossedShafts.lean `motion_iff_walk` `solids_iff_walk` `shafts_play` `shafts_iff_undoable` `real_shafts` `undoable_of_turning` `observer_exists` `shaking_iff_walk` `Shapes.fits_iff` `free_above` `lifts`; research/universal/crossed_shafts.md; lab/crossed_shafts.py
+- says: A finite puzzle is a box in which every part is a straight shaft with flat fans that only turns in its own fixed bearing exactly when each of its moves can be reversed. There is one shaft for every switch and one crossing shaft for every rule of one to three wishes, so 14n+10g+7 shafts for pictures of n bits and a circuit of g gates that tells which are joined. Between any two poses that fit there is a continuous motion of all shafts at once with a right record that changes the picture exactly k times exactly when the puzzle has a solution with k moves. One motion can have several right records, and none has fewer changes than a shortest solution. Shafts can stop anywhere, and no pose is a dead end. A switch can also have any number of places around the circle. Only the two fans of one crossing can ever meet, and in every pose that fits the upper shafts can be lifted straight up.
+- limits: Lean takes four properties of the outline of a turned fan as given, and a fifth for lifting. It does not ask that a fan is one rigid outline that turns, and the only instance in the file is not rigid. That rigid sectors of a disc have the properties is written (Lemmas 1 and 2 of the note), and so is the bound for play in the bearings and angle errors (Theorem 3, 23.5 degrees at each fan edge with 0.25 mm of play). The player turns the rule shafts too. The picture is a table over the switch settings, and no part draws it. Bearings and walls, friction and bending are not modeled. Hidden turns are not counted. The box has idle loops, as it must by `idle_loop`. Nothing was printed.
 - for: M T
 - needs: universal_puzzle_lean grid_motion
 
 ## For index/lean.csv
 
-CrossedShafts,motion_iff_walk solids_iff_walk shafts_play shafts_iff_undoable real_shafts undoable_of_turning observer_exists shaking_iff_walk lifts,"A finite puzzle is a box of straight shafts with flat fans that only turn in fixed bearings exactly when its moves can be reversed; one shaft for each switch and one for each rule; continuous motion of all shafts at once has exactly the plays of the rules with the same number of changes of the picture, from every pose to every other, also for dials with more than two places; only the two fans of one crossing can meet; that disc sectors have the four outline properties is written only",UniversalPuzzle GridMotion,M T
+CrossedShafts,motion_iff_walk solids_iff_walk shafts_play shafts_iff_undoable real_shafts undoable_of_turning observer_exists shaking_iff_walk free_above lifts,"A finite puzzle is a box of straight shafts with flat fans that only turn in fixed bearings exactly when its moves can be reversed; one shaft for each switch and one for each rule; continuous motion of all shafts at once has exactly the plays of the rules with the same number of changes of the picture, from every pose to every other, also for dials with more than two places; only the two fans of one crossing can meet; fans are outlines with four listed properties and need not be rigid; that rigid disc sectors have them is written only",UniversalPuzzle GridMotion,M T
 
 ## For research/families.csv
 
@@ -23,14 +23,16 @@ crossed_shafts,Shafts that only turn,universal/crossed_shafts.md,Every play is a
 
 ## For index/known.md
 
-### analog_sat_machine
-- cite: Vergis, Steiglitz, Dickinson, The complexity of analog computation, Mathematics and Computers in Simulation 28 (1986), https://www.cs.princeton.edu/~ken/MCS86.pdf
-- says: Rules with three choices become a machine of turning shafts, gears and smooth cams of polynomial size. Its first shaft can be moved exactly when the rules can be satisfied (Section 7). The authors argue that such a machine needs exponential resources.
-- read: Section 7 in summary
-- gives: The earliest found use of turning shafts for rules with three choices. It asks only whether a shaft can move. Which settings can be reached from which, in how many moves, and the contact of solid parts are left.
-- use: Cite it with every mechanism that checks one rule by one shaft.
+### movement_linkages
+- cite: Hopcroft, Joseph and Whitesides, Movement problems for 2-dimensional linkages, SIAM Journal on Computing 13 (1984) 610-629, https://epubs.siam.org/doi/abs/10.1137/0213038
+- says: It is PSPACE-hard to tell whether a flat linkage of hinged bars can be moved so that a chosen joint reaches a given point. A linkage can also be kept inside a region with straight walls by a polynomial number of further bars.
+- read: summary
+- gives: The earliest found hardness result for parts that only turn about hinges. The hinges move with the bars. Parts with fixed axles of their own, exact plays and solution lengths are left.
+- use: Cite it when hardness is claimed for mechanisms of hinged or turning parts.
 - for: M limit
 - where: research/universal/crossed_shafts.md
+
+`analog_machines` is in known.md already (Vergis, Steiglitz and Dickinson). Don't add a second entry. Add to its `gives`: the machine is made of turning shafts, gears and smooth cams, and its claim rests on the authors' Downhill Principle. It asks only whether one shaft moves. Add research/universal/crossed_shafts.md to its `where` line, and to that of `logic_engine`.
 
 `links_only_logic` and `conditional_locking` are in known.md already. Add research/universal/crossed_shafts.md to their `where` line.
 Addition to `conditional_locking`: the same page describes locking by turning parts that meet sliding bars, the gridirons of about 1874 and the twisted bars of the Great Western Railway.
@@ -50,7 +52,7 @@ Row to change, "Solid parts for the small machine": add that parts that only tur
 
 New rows:
 
-| [A printed box of turning shafts](universal/crossed_shafts.md) | Every finite reversible puzzle is a box of shafts that only turn (`crossed_shafts`). With fans of 12 mm and 0.25 mm of play every fan edge may be off by 23.6 degrees. Bending, friction and prints are open. | (T) Print "not all three on" with three switch shafts and one rule shaft from `lab/crossed_shafts.py --puzzle not_all --parts`, and find the length at which a shaft needs a further bearing. |
+| [A printed box of turning shafts](universal/crossed_shafts.md) | Every finite reversible puzzle is a box of shafts that only turn (`crossed_shafts`). With fans of 12 mm and 0.25 mm of play every fan edge may be off by 23.5 degrees. Bending, friction and prints are open. | (T) Print "not all three on" with three switch shafts and one rule shaft from `lab/crossed_shafts.py --puzzle not_all --parts`, and find the length at which a shaft needs a further bearing. |
 | [Sectors of a disc in Lean](universal/crossed_shafts.md) | Lean proves the box for all fans whose outlines have four listed properties (`Shapes`). That disc sectors have them is a short written proof. | (M) Give a turn by a unit vector (c, s) in place of an angle, and prove the four properties for sectors by algebra. |
 
 ## For research/universal/subtheorems.md, item 2 (parts that turn)

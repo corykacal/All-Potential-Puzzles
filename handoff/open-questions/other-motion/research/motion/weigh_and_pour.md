@@ -1,10 +1,12 @@
-# Two jugs are a ring, and one seesaw can replace 2^n − 1 rods
+# Two jugs are a ring with short cuts, and one seesaw can replace 2^n − 1 visible rods
+
+Status: all theorems are accepted by Lean. The part on water that is kept is written. Seesaws are tests here and hold nobody back. Read a second time, see the last section.
 
 Water and weights bring two things that sliding solids do not have. Two jugs are two parts, and
-they already play a ring of any length. If their sizes have no common measure, the ring never closes
-and no finite mechanism imitates them. A seesaw adds up all its plates at once. For some rules it
-replaces exponentially many rods, and for others it saves nothing. A beam that settles at once is
-one-way exactly when the player can lead it out of a dead zone.
+they already contain a ring as long as you like. If their sizes have no common measure, the ring
+never closes, and no finite mechanism imitates them as long as the contents can be seen. A seesaw adds up all its plates at once. For some rules it
+replaces exponentially many rods, and for others it saves nothing. A beam that settles at once has
+a step that one step can't take back exactly when the player can lead it out of a dead zone.
 
 All theorems below are in `proofs/WeighPour.lean`.
 
@@ -18,7 +20,8 @@ full. Both jugs are empty at first. The contents can be seen.
 - **Finite or not (Lean, `small_iff`).** The jugs are like a mechanism with finitely many states
   exactly when some number of fillings of one is as much as some number of fillings of the other.
   Amounts may come from any ordered scale, such as the real numbers. Jugs that hold 1 and √2 are not
-  finite (Lean, `silver_not_small`).
+  finite (Lean, `silver_not_small`). Since the contents are in view, "not finite" says no more than
+  that infinitely many different contents come up.
 - **Reversible or not (Lean, `fair_iff`).** Every move can be taken back by one move exactly when the
   jugs have the same size.
 - **The whole puzzle (Lean, `two_jugs`).** Let the sizes be whole numbers p and q without a common
@@ -26,7 +29,9 @@ full. Both jugs are empty at first. The contents can be seen.
   form a ring of 2(p + q) − 1 places, and neighbors are joined both ways. The last one is both jugs
   full, which leads back to the two neighbors of both empty. Every other move ends in a corner, where
   both jugs are full or empty. The fewest moves to a place are its distance along the ring from both
-  empty. So one-way moves never help.
+  empty. So one-way moves never help on the way from both empty. From other places they do. With
+  3 and 5 units, emptying the right jug leads from 4 units in it to both empty in one move, and the
+  ring takes 7.
 - **Measuring (Lean, `measure`).** To have d units in the right jug, 0 < d < q, takes exactly
   2 min(k, p + q − 1 − k) moves, where kp leaves the remainder d after division by p + q.
 
@@ -58,8 +63,10 @@ where it was in between (the dead zone). The player moves weights, and the beam 
 - **(Lean, `beam_small`)** With finitely many settings of the weights the beam is always like a
   finite mechanism. So a sliding box with one latch can do the same.
 - **(Lean, `rocker_moves`, `rocker_one_way`)** Take one weight that lies in the left pan, on the
-  table or in the right pan. The beam leaves the left side only through the weight in the right pan.
-  That is a latch, and the weight is its button.
+  table or in the right pan. The beam leaves the left side only through the weight in the right pan,
+  and the right side only through the weight in the left pan. So the beam remembers which pan had the
+  weight last. The latch of `proofs/OneLatch.lean` is different. It goes in at any time and needs
+  its button only on the way out.
 
 ## Why it works
 
@@ -80,8 +87,8 @@ same. So no balance catches two odd settings.
 
 - That d can be measured exactly when the greatest common divisor divides it, and the way around the
   ring, are classical. For n jugs the fewest steps are known up to small constants, see
-  [the optimal jug measuring problem](https://ir.lib.nycu.edu.tw/bitstream/11536/9338/1/000256199100005.pdf),
-  which improves bounds of Boldi, Santini and Vigna. [A graph for three jugs](https://arxiv.org/abs/2308.13868)
+  Shieh and Tsai, [Jug measuring: Algorithms and complexity](https://ir.lib.nycu.edu.tw/bitstream/11536/9338/1/000256199100005.pdf)
+  (2008, Theorems 11 and 12), which improves bounds of Boldi, Santini and Vigna. [A graph for three jugs](https://arxiv.org/abs/2308.13868)
   lists all pours and searches for shortest paths. Only summaries of the theorems were read.
 - Jeroslow showed in 1975 that the even rule needs 2^(n−1) inequalities for n switches. It is cited in
   [Kaibel and Weltge](https://arxiv.org/abs/1311.3255), whose introduction was read.
@@ -96,6 +103,11 @@ same. So no balance catches two odd settings.
 - The player cannot stop a pour in between. Three or more jugs are not in Lean.
 - With hidden pieces far fewer rods can compare two numbers, for example by passing the result from
   digit to digit (unchecked here). The count 2^n − 1 is for visible plates only.
+- How a seesaw stops the hand that sets a plate is not part of the model. A weight on a pan holds no
+  hand back. Read the balance as a test that opens a slide, or build the same rule from slotted levers
+  with a stop. That takes 2n − 1 levers for two rows of n plates if each lever ties three points, see
+  point 6 of [hinged parts](hinged_parts.md) (written).
+- The beam for two rows of n plates has to feel a difference of 1 between loads of up to 2^n − 1.
 - A beam that also blocks other parts is not treated. It can lock its own weight in and is then
   one-way without a dead zone. The falling domino in `proofs/FallingLatch.lean` is of that kind.
 - The beam is not joined to the box in `proofs/OneLatch.lean`.
@@ -113,8 +125,8 @@ amount in the third jug follows from the other two. It is a rule on all jugs tha
   tempting one-way moves, and all of them lead back near the start.
 - **A seesaw with a stop is a comparison.** Use it when a rule is about more and less. Do not use it
   for even and odd.
-- **A seesaw with some friction is a latch without a spring.** One weight carried from pan to pan works
-  it.
+- **A seesaw with some friction is a memory without a spring.** One weight carried from pan to pan
+  switches it.
 - **To try:** let the water of two jugs be the weights. The jugs stand in the pans, and the beam opens
   a slide only when the left jug is heavier. Then a place on the ring is the key to a slide.
 
@@ -126,3 +138,18 @@ amount in the third jug follows from the other two. It is a rule on all jugs tha
 - Three jugs with a tap. Is there a description as exact as the ring? First step: list which moves can
   be taken back for the sizes 2, 3 and 5.
 - Which beams make a latch when they also block plates? First step: one beam, one weight and one rod.
+
+## Second reading
+
+| Claim | Verdict |
+| --- | --- |
+| `two_jugs`, `measure` | Right. A program compared the number of contents and the fewest moves for all sizes up to 13 without a common divisor. |
+| "One-way moves never help" | Overstated. True from both empty, wrong from other places. |
+| "A ring of any length" | Overstated. The ring has an odd number of places, one place beside it and many one-way moves. |
+| `small_iff`, `silver_not_small`, `fair_iff` | Right. With the contents in view the infinite case is a count of contents and no deep fact. |
+| `compare`, `even_rule` | Right for settings of visible plates. That a seesaw forbids a setting is a rule in the model. |
+| `beam_fair`, `no_memory`, `beam_small` | Right. One-way means here: not taken back by one step. |
+| `rocker_moves` is the latch of `OneLatch.lean` | Overstated. Both sides of the beam need the weight. |
+| Water is kept | The argument was checked and holds. |
+
+Two more web searches found no exact count of moves for two jugs. The papers on [three jugs](https://arxiv.org/abs/2308.13868) and on [n jugs](https://ir.lib.nycu.edu.tw/bitstream/11536/9338/1/000256199100005.pdf) give a graph and bounds. In the Lean file only the comments on the rocker were changed. It was run again after `Motion.lean` and uses only the three usual axioms.

@@ -1,0 +1,3 @@
+== OneWayCost.lean
+'OneWayCost.trap_lost' does not depend on any axioms
+'OneWayCost.sat_same' depends on axioms: [propext, Quot.sound]

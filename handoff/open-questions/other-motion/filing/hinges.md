@@ -6,7 +6,7 @@
 - status: lean
 - where: proofs/OneLever.lean `only_allowed` `which_puzzles` `builds` `one_lever` `every_puzzle` `one_of_three` `parts_count`; research/motion/hinged_parts.md
 - says: The position of a finite puzzle is read directly on plates with two places, and one push may move many parts. Boxes of sliding blocks are exactly the puzzles with reversible moves in which, for some way to mount the plates, every move pushes all its plates the same way. With one lever they are exactly the puzzles with reversible moves. With one latch and no lever the moves may be one-way if all one-way moves go the way of the latch. With one lever and one latch they are all finite puzzles. The box has n+N+3m+7 connected parts for n plates, N positions and m moves.
-- limits: The lever and the latch are rules and not solids. Faces are square, and a wedge can replace the lever. Parts move by whole cubes and do not turn. The box counts as built in every position, and assembly is not treated. Hidden pushes are not counted.
+- limits: No two positions may look the same on the plates. The lever and the latch are rules and not solids. Faces are square, and a wedge can replace the lever. Parts move by whole cubes and do not turn. The box counts as built in every position, and assembly is not treated. Hidden pushes are not counted.
 - for: M limit
 
 ### contact_list

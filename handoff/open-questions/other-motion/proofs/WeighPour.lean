@@ -41,7 +41,8 @@ What is proved:
   mechanism.
 * `rocker_moves` and `rocker_one_way`. One weight with the places left pan, table and right pan, and
   one beam with a dead zone. The beam leaves the left side only through the weight in the right pan.
-  This is the one-way part that `OneLatch.lean` calls a latch, with the weight as the button.
+  It leaves the right side only through the weight in the left pan. So the beam remembers which
+  pan had the weight last. The latch of `OneLatch.lean` is different: it goes in at any time.
 
 How it works. Pouring keeps the total. For each total the jugs have only two contents with a jug
 that is full or empty, one with as much as possible in the left jug and one with as much as possible
@@ -1854,7 +1855,7 @@ def pull : Spot → Int
 /-- One weight and a beam that stays while the load is zero. -/
 def rocker : Mech (Spot × Bool) := beam carried pull 0 1
 
-/-- **One beam and one weight are a latch.** The moves are exactly these. From the table the weight
+/-- **One beam and one weight are a memory.** The moves are exactly these. From the table the weight
 goes to the left pan and then the beam lies to the left. It goes to the right pan and then the beam
 lies to the right. Taken back to the table it leaves the beam as it is. So the beam leaves the left
 only through the weight in the right pan. -/
@@ -1868,7 +1869,7 @@ theorem rocker_moves (s t : rocker.State) : rocker.step s t ↔
   unfold carried
   cases x <;> cases y <;> cases b <;> cases c <;> decide
 
-/-- A latch is not reversible. -/
+/-- Some step of this beam can't be taken back by one step. -/
 theorem rocker_one_way : ¬ rocker.Fair := by
   intro fair
   have h := (beam_fair carried pull 0 1 (fun _ _ h => ⟨h.1.symm, h.2.symm⟩)).1 fair

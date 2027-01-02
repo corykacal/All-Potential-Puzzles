@@ -1,0 +1,16 @@
+0 0
+V 6 dead 0 D 3 W 3.4011 W0 17.0 bits 1.0 luck 0.998 trap 0 C 1 X 2
+ stages [(('s', 'a'), 1, 0.294), (('a', 'b'), 3, 0.3858), (('b', 't'), 1, 0.3202), (None, 1, 0.0)]
+ false mean 1.000 routes 1 deepest 1
+0 25
+V 6 dead 0 D 3 W 7.5864 W0 17.0 bits 1.0 luck 0.998 trap 0 C 1 X 2
+ stages [(('s', 'a'), 1, 0.1318), (('a', 'b'), 3, 0.4432), (('b', 't'), 1, 0.425), (None, 1, 0.0)]
+ false mean 1.000 routes 1 deepest 1
+1 0
+V 6 dead 2 D 3 W 3.2308 W0 9.0 bits 1.0 luck 0.5 trap 0.5 C 1 X 2
+ stages [(('s', 'a'), 1, 0.3095), (('a', 'b'), 1, 0.3554), (('b', 't'), 1, 0.3351), (None, 1, 0.0)]
+ false mean 1.000 routes 1 deepest 1
+1 25
+V 6 dead 2 D 3 W 4.2433 W0 9.0 bits 1.0 luck 0.5 trap 0.5 C 1 X 2
+ stages [(('s', 'a'), 1, 0.2357), (('a', 'b'), 1, 0.2706), (('b', 't'), 1, 0.4938), (None, 1, 0.0)]
+ false mean 1.000 routes 1 deepest 1

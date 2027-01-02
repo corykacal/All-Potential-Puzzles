@@ -13,8 +13,8 @@
 ### strip_rules
 - status: lean
 - where: proofs/FlexiblePart.lean `playable` `few_pasts` `pasts_enough` `Strip.small` `Strip.fair`; research/motion/flexible_part.md
-- says: A family of rules on rows of any length is played by strips with a bounded number of bends at each site exactly when the number of kinds of pasts is bounded at every cut. A strip plays like a finite mechanism and every step can be taken back, so it adds no puzzle to sliding blocks.
-- limits: The number of bends depends on the order of the plates along the strip. Same ideal bends as in strip_square.
+- says: A family of rules on rows of any length is played by strips with a bounded number of bends at each site exactly when the number of kinds of pasts is bounded at every cut. A strip plays like a finite mechanism and every step can be taken back, so with `soft_parts_bridge` it adds no puzzle to sliding blocks.
+- limits: The number of bends depends on the order of the plates along the strip. Same ideal bends as in strip_square. The fixed length of a strip and its spring force are left out.
 - for: M limit
 - needs: strip_square
 
@@ -22,7 +22,7 @@
 - status: lean
 - where: proofs/FlexiblePart.lean `groups_plays` `rigid_price` `rigid_price_apart`; research/motion/flexible_part.md
 - says: One strip with four bends at each site plays "at least one of r in each of k groups" for every k. If m hidden rigid parts with q places each enforce this rule then r^k is at most 2^k q^m, and at most q^m when the plates don't touch each other.
-- limits: The rigid parts have finitely many places and exclude each other in pairs. That k dials with r places reach the second bound is a written remark.
+- limits: The bounds need at most q places for each rigid part, and the first one says nothing for r = 2. The rigid parts exclude each other in pairs. The sites of the strip grow in number with the row. That k dials with r places reach the second bound is a written remark.
 - for: M bound
 - needs: strip_square
 
@@ -67,8 +67,8 @@ FlexiblePart,square_plays square_needed square_least playable Strip.small Strip.
 
 ### corrugated_sheet
 - cite: Bense and van Hecke, Complex pathways and memory in compressed corrugated sheets, https://arxiv.org/abs/2106.14441
-- says: The grooves of a compressed corrugated rubber sheet snap one by one. Each holds one bit, and they influence each other.
-- read: summary
+- says: The states of a compressed corrugated rubber sheet are described by bits that snap and influence each other.
+- read: abstract
 - gives: A real flexible part with a row of hidden two-place snaps.
 - for: T example
 - where: research/motion/flexible_part.md

@@ -4,9 +4,9 @@
 
 ### coin_price
 - status: lean
-- where: research/motion/outside_supply.md; proofs/OutsideSupply.lean `price` `coins_exact` `endless_is` `round_is` `swallowed_exactly`
-- says: In any mechanism of sliding and falling parts that shows only moves of the puzzle, each play uses at least as many falls as it shows one-way moves. A coin box whose shaft has h>=1 ledges attains this for every puzzle: j one-way moves use exactly j/(h+1) swallowed coins, rounded up, and reversible moves are free. Coins without end, or one coin that the hand lifts back, play every puzzle with all move counts kept, which is exactly the class of one latch.
-- limits: The shaft, coin and solids are places with rules, without shapes. That a coin never climbs is a house rule.
+- where: research/motion/outside_supply.md; proofs/OutsideSupply.lean `price` `price_lifted` `coins_exact` `endless_is` `round_is` `swallowed_exactly`
+- says: In any mechanism of sliding and falling parts that shows only moves of the puzzle, each play uses at least as many falls as it shows one-way moves, also if the hand lifts fallen parts again. A coin box whose shaft has h>=1 ledges attains this for every puzzle: j one-way moves use exactly j/(h+1) coins from the hand, rounded up, and reversible moves are free. Coins without end, or one coin that the hand lifts back, play every puzzle with all move counts kept, which is exactly the class of one latch.
+- limits: The shaft, coin and solids are places with rules, without shapes. In the coin box the coin moves no solid while it falls, and it never climbs by itself. What shows only during a fall is not seen.
 - for: M cost limit
 - needs: OneLatch
 
@@ -27,7 +27,7 @@
 
 ## index/lean.csv
 
-OutsideSupply,price coins_exact endless_is round_is swallowed_exactly cards_exactly fair_cards_exactly bin_not_small bounded_bins bounded_needs debt_small shelf_adds_nothing equal_parts,"A visible one-way move costs at least one fall and a coin with h ledges pays for exactly h+1 of them; swallowed coins without end or one returning coin are worth one latch; bins of equal pieces are exactly finite decks of cards when spare pieces never hurt and moves are bounded; one unlimited bin is more than any finite mechanism; a shelf adds nothing",Motion,M cost limit
+OutsideSupply,price price_lifted coins_exact endless_is round_is swallowed_exactly cards_exactly fair_cards_exactly bin_not_small bounded_bins bounded_needs debt_small shelf_adds_nothing equal_parts,"A visible one-way move costs at least one fall and a coin with h ledges pays for exactly h+1 of them; swallowed coins without end or one returning coin are worth one latch; bins of equal pieces are exactly finite decks of cards when spare pieces never hurt and moves are bounded; one unlimited bin is more than any finite mechanism; a shelf adds nothing",Motion,M cost limit
 
 ## index/known.md
 
@@ -60,9 +60,9 @@ OutsideSupply,price coins_exact endless_is round_is swallowed_exactly cards_exac
 
 ### coin_without_ledge
 - tried: Let a coin fall straight through the box to make a one-way move.
-- why: The inside is the same before and after, so what the box shows can't change.
+- why: If the coin strikes nothing on its way, the inside is the same before and after, so what the box shows can't change.
 - where: research/motion/outside_supply.md
-- instead: coin_price with at least one ledge.
+- instead: coin_price with at least one ledge, or a flap that the coin strikes as it falls. The flap pays for one move for each coin.
 - for: M
 
 ## research/open_questions.md

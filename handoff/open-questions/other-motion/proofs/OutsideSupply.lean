@@ -15,7 +15,9 @@ What is proved:
   equal parts can be exchanged and no play notices it.
 * `price`. A one-way move costs a fall. Take any mechanism of parts that slide and parts that fall,
   and let it show only moves of the puzzle. Each play then uses at least as many falls as it shows
-  one-way moves.
+  one-way moves. In `price` a fallen part is never lifted again. `price_lifted` counts the falls
+  themselves and holds also when the hand lifts parts. A fall goes from one rest to the next, and
+  what shows only on the way is not seen.
 * `coins_exact`. This is the least price. In the coin box each coin falls from the hand to the top
   ledge of a shaft, then from ledge to ledge, and then out of the box, where it is lost. With `h`
   ledges a coin falls `h + 1` times. The box plays every puzzle, and `j` one-way moves use exactly
@@ -45,7 +47,8 @@ Dickson's lemma, https://en.wikipedia.org/wiki/Dickson%27s_lemma, and it is prov
 `least_stocks`. `cards_exactly` is a short consequence of it. One latch for all one-way moves is in
 `OneLatch.lean`. A short search found no earlier source for the price in falls.
 
-What is not covered. Coins and ledges are places with rules here. Their shapes are not drawn, and
+What is not covered. In the coin box the coin moves no solid part while it falls. A coin that strikes
+a flap on its way is allowed in `price` and not in the box. Coins and ledges are places with rules here. Their shapes are not drawn, and
 it is a house rule that a coin falls and never climbs. That finite reversible rules for the solids
 can be built as loose blocks is the subject of `UniversalPuzzle.lean` and `PlatesOnRods.lean`. The
 list of cards says what a move needs. A hand that brings one piece at a time is not modelled.
@@ -194,6 +197,54 @@ theorem price (N : Falling P) {Z : Puzzle P} (honest : Honest N.mech Z) {s t : N
       · exact absurd (honest c b (.inl (N.back m)) fun e => ne e.symm) o
       · have := N.costs m
         omega
+
+/-- Parts that slide and parts that fall, when a fallen part may also be lifted again. A lift is a
+slide here, because the hand can lower the part again. Nothing is counted in the states. -/
+structure Lifting (P : Type) where
+  State : Type
+  slide : State → State → Prop
+  fall : State → State → Prop
+  look : State → P
+  back : ∀ {s t}, slide s t → slide t s
+
+def Lifting.mech (N : Lifting P) : Mech P := ⟨N.State, fun s t => N.slide s t ∨ N.fall s t, N.look⟩
+
+open Classical in
+/-- The positions that a play shows, the latest one first. The number counts the falls in it. -/
+inductive Lifting.Falls (N : Lifting P) (a : N.State) : Nat → List P → N.State → Prop
+  | stay : N.Falls a 0 [N.look a] a
+  | slide {f l b c} : N.Falls a f l b → N.slide b c →
+      N.Falls a f (if N.look c = N.look b then l else N.look c :: l) c
+  | fall {f l b c} : N.Falls a f l b → N.fall b c →
+      N.Falls a (f + 1) (if N.look c = N.look b then l else N.look c :: l) c
+
+open Classical in
+/-- **The price when parts may be lifted again.** A play that shows a route with `j` one-way moves
+contains at least `j` falls. So lifting a part makes the coins last, and it saves no fall. -/
+theorem price_lifted (N : Lifting P) {Z : Puzzle P} (honest : Honest N.mech Z) {s t : N.State}
+    {f : Nat} {l : List P} (h : N.Falls s f l t) :
+    ∃ j, Path Z (N.look s) j l ∧ j ≤ f ∧ ∃ m, l = N.look t :: m := by
+  induction h with
+  | stay => exact ⟨0, .stay, Nat.le_refl _, [], rfl⟩
+  | @slide f l b c _ m ih =>
+    obtain ⟨j, p, le, l', e⟩ := ih
+    subst e
+    by_cases same : N.look c = N.look b
+    · rw [if_pos same, same]
+      exact ⟨j, p, le, l', rfl⟩
+    · rw [if_neg same]
+      exact ⟨j, .both p (honest b c (.inl m) same)
+        (honest c b (.inl (N.back m)) fun e => same e.symm), le, _, rfl⟩
+  | @fall f l b c _ m ih =>
+    obtain ⟨j, p, le, l', e⟩ := ih
+    subst e
+    by_cases same : N.look c = N.look b
+    · rw [if_pos same, same]
+      exact ⟨j, p, Nat.le_succ_of_le le, l', rfl⟩
+    · rw [if_neg same]
+      by_cases o : Z.move (N.look c) (N.look b)
+      · exact ⟨j, .both p (honest b c (.inr m) same) o, Nat.le_succ_of_le le, _, rfl⟩
+      · exact ⟨j + 1, .oneWay p (honest b c (.inr m) same) o, Nat.succ_le_succ le, _, rfl⟩
 
 /-! ### The coin box -/
 
@@ -1249,6 +1300,7 @@ theorem debt_small [fin : Listed Q] (deck : List (Card Q d)) (look : Q → P) :
 end OutsideSupply
 
 #print axioms OutsideSupply.price
+#print axioms OutsideSupply.price_lifted
 #print axioms OutsideSupply.coins_exact
 #print axioms OutsideSupply.round_is
 #print axioms OutsideSupply.swallowed_exactly

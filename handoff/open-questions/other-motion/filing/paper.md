@@ -5,7 +5,7 @@
 ### paper_layers
 - status: lean
 - where: proofs/PaperLayers.lean `folded_iff` `two_not_enough` `shown_iff` `held_shows` `alone_iff` `end_squares` `every_direction` `band_frozen`; research/motion/paper_layers.md
-- says: The flat folded states of a fixed crease pattern are exactly the settings of pairs of faces that obey rules about at most three pairs, and rules about two are not enough. Folded sheets enforce a rule on n pairs exactly when it stays true after all pairs are turned, and every rule when one more pair is held. Exactly when two faces can change places alone is known.
+- says: The flat folded states of a fixed crease pattern are exactly the settings of pairs of faces that obey rules about at most three pairs, and rules about two are not enough. Lists of folded layers enforce a rule on n pairs exactly when it stays true after all pairs are turned, and every rule when one more pair is held. Exactly when two faces can change places alone is known.
 - limits: Places are names and need not fit in the plane. Several sheets are used. Thickness and the motion between folded states are not modelled.
 - for: M limit
 - needs: Motion

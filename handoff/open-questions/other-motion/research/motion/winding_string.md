@@ -1,6 +1,8 @@
 # A thread turns a maze into its unfolding
 
-Tie a thread to the start of a maze and walk with the other end. Without the thread the maze remembers only your place. With it the maze remembers your whole way, except for detours that you walked back. In a maze without loops this adds nothing. With one loop the thread counts turns, and with more loops the number of states grows exponentially with the length. Every real thread is finite, so each single one can be replaced by a finite box of solids, but no one finite box replaces all lengths.
+Status: points 1 to 9 are accepted by Lean, point 10 is a written proof. Read a second time, with repairs listed at the end. The place of this note among string, wire, hinges and paper is in [soft_parts.md](soft_parts.md).
+
+Tie a thread to the start of a maze and walk with the other end. Without the thread the maze remembers only your place. With it the maze remembers your whole way, except for detours that you walked back. In a maze without loops a long thread adds nothing, because there is only one taut way to each place. A short thread only keeps the walker near the start. With one loop the thread counts turns, and with more loops the number of states grows exponentially with the length. Every real thread is finite. So in a finite maze each single one can be replaced by a finite box of sliding solids, but no one finite box replaces all lengths.
 
 A string around posts is the same thing. Each way around a post is a corridor.
 
@@ -16,12 +18,12 @@ A state says how the thread lies, as a list of ways from the tied end to the wal
 4. **Exact prices** (Lean, `price_needed`, `price_enough`, `price_from_home`). Two taut threads share a piece at the tied end. The fewest moves from one to the other are all ways outside the longest shared piece. To free a taut thread of length k takes k moves.
 5. **A lamp is enough** (Lean, `lamp_tells_all`). Let no corridor return to its own start and no two corridors join the same places. Show only the place of the walker and a lamp for "the thread is free". Any two different taut shapes can still be told apart by play.
 6. **Nothing exactly without a loop** (Lean, `nothing_iff_no_loop`). In such a maze with finitely many corridors, endless thread plays like a finite mechanism exactly when the walker can reach no loop.
-7. **Exact size** (Lean, `thread_size`, `count_closed`). Let d+1 ways leave from every place and let the thread reach L corridors. A mechanism that plays the same with the lamp of 5 needs at least N states, and N are enough. Here N = 2L+1 for d = 1 and N = ((d+1)d^L - 2)/(d-1) for d at least 2.
+7. **Exact size** (Lean, `thread_size`, `count_closed`). Take a maze as in point 5. Let d+1 ways leave from every place and let the thread reach L corridors. A mechanism that plays the same with the lamp of 5 needs at least N states, and N are enough. Here N = 2L+1 for d = 1 and N = ((d+1)d^L - 2)/(d-1) for d at least 2.
 8. **Posts** (Lean, `one_post`, `posts_size`). Around one post with three marks a thread that reaches L marks has exactly 2L+1 states. Around n posts a string of at most L turns has the N of point 7 with d = 2n-1, when its shape is seen. Its states are the vertices of the tree with 2n branches at every vertex, up to distance L.
-9. **Unseen turns are worth nothing** (Lean, `dark_is_switch`). If the player sees only the lamp and not the walker, the thread is worth one switch with two positions. This holds for every maze and every length.
+9. **Unseen turns are worth nothing** (Lean, `dark_is_switch`). If the player sees only the lamp and not the walker, the thread is worth one switch with two positions. This holds for every maze and every length, if at least one corridor leaves from the start and the thread is long enough for it.
 10. **One thread is not two** (written). Two separate strings around two posts, with both turns seen, are not alike to one thread whose shape is seen, in any maze. Turn the first, turn the second, turn the first back, turn the second back. This returns to the start in four moves, and no move takes back the one before it. In the unfolding each move that does not take back the one before it goes one further from the start of the play, by point 4, so such a play never returns.
 
-Point 7 with the bridge for boxes (see "What is not covered") gives the comparison with solids. The thread can be reversed (`thread_fair`) and a bounded one is small (`short_is_small`). So a thread of length L is a closed box of sliding solids without a latch. This adds no finite puzzle. It saves parts. One thread does the work of N positions, and N grows exponentially with L once there are two loops. Lean has this growth for mazes with the same number of ways at every place. For other connected mazes with at least two loops it is the standard fact that two loops at one place can be walked in any order, and each order gives its own taut walk.
+The comparison with solids needs one more theorem, [the bridge from finite mechanisms to boxes](soft_parts.md#the-bridge). The thread can be reversed (`thread_fair`) and a bounded one in a maze with finitely many corridors is small (`short_is_small`). So a thread of length L does nothing that a closed box of sliding solids without a latch can't do. One thread does the work of N states, and N grows exponentially with L once there are two loops. This is a count of states and not of parts. For m hidden solids with q places each the count only asks that q^m is at least the number of states that look the same. So it does not exclude about L log(d) / log(q) parts. Lean has this growth for mazes with the same number of ways at every place. For other connected mazes with at least two loops it is the standard fact that two loops at one place can be walked in any order, and each order gives its own taut walk.
 
 ## Why it works
 
@@ -42,7 +44,7 @@ In the dark every bound thread can be freed by moves that show no change until t
 
 ## What is not covered
 
-The thread has no thickness, no friction and no knots with itself, and it may lie across itself. A thread with thickness is the subject of [thick_rope.md](thick_rope.md). Length is counted in corridors, so a thread that takes a corner tightly and saves a little is not modelled. The posts stay in place, the tied end stays tied, and the walker never lets go of the other end. The comparison with solids uses the separate theorem that a mechanism is a box of sliding solids without a latch when it is small and can be reversed. That theorem is not proved here.
+The thread has no thickness, no friction and no knots with itself, and it may lie across itself. A thread with thickness is the subject of [thick_rope.md](thick_rope.md). Length is counted in corridors, so a thread that takes a corner tightly and saves a little is not modelled. The posts stay in place, the tied end stays tied, and the walker never lets go of the other end. Slack is pulled through the whole maze without rubbing, and a real thread that lies around many corners does not do that. The comparison with solids uses [the bridge](soft_parts.md#the-bridge), which is a written step between two Lean files.
 
 ## For a designer
 
@@ -55,3 +57,18 @@ A combination to try: a thread in a maze with two loops and one latch that close
 - **A post that can be pulled.** Let the traveller also lift and lower one post. A thread around a lifted post comes free. Is the number of states that differ still exact for each length? First step: one post, L at most 4, list the states and compare them by play.
 - **Two threads in one maze.** Two travellers with two threads that may cross freely have the product of both unfoldings. What is left when they can't pass over each other? First step: a ring with two travellers and no crossing.
 - **Mazes where the ways out differ.** Point 7 needs the same number of ways at every place. In general the number is the count of walks without turning back, which a matrix gives. First step: state it for a row of n posts crossed from two sides.
+
+## Second reading
+
+Every definition and main statement was compared with this note, and the file was run again. It has no gaps and uses only the three usual axioms. The program `lab/soft_parts.py` listed all ways in which the thread can lie, slack included, in the ring of three places (L up to 4) and in four places that are all joined (L up to 3). It counted the states that some play can tell apart. The numbers are those of point 7, and with the lamp alone there are 2, as in point 9.
+
+| Claim | Verdict |
+| --- | --- |
+| 1 to 6, 8 | Right. The loop in point 6 is a taut round trip, so a dead end is not mistaken for a loop. |
+| 7 `thread_size` | Right. The condition of point 5 was missing in the text. |
+| 9 `dark_is_switch` | Right after repair. It needs a corridor at the start and thread for it. |
+| 10 two strings | Right as a written proof. |
+| "In a maze without loops this adds nothing" | Right after repair. A short thread also keeps the walker back. Lean says that finitely many states are enough. That they are the places is the remark on the single taut way. |
+| "It saves parts" | Overstated. The theorem counts states. The sentence now says so. |
+
+Checked in the sources: both theorems on hanging pictures, and the abstract of the later paper on tethered robots. Not checked: the theorems of Kim, Bhattacharya and Kumar beyond the summary.

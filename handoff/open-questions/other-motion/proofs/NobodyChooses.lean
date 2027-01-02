@@ -12,8 +12,10 @@ collection of outcomes. Nothing is said about how likely they are.
 A plan (`Game.Plan`) says what the player does next after everything that has happened, and it comes
 to a stop whatever happens. Two games are alike (`Like`) when the plans of each are answered by
 plans of the other one with the same numbers of visible changes. The answer can't end anywhere new.
-With `Like True` it can also be lucky in the same ways. `Like False` leaves this out. It is the
-right comparison for a player who never relies on luck. For ordinary mechanisms both are the same as
+With `Like True` each lucky end of a plan is matched too, one at a time and maybe by a different
+answer for each (`luck_one_end`). `Like False` leaves luck out. It is the
+right comparison for a player who never relies on luck. In all of this the player knows the whole
+state, also what the look does not show. For ordinary mechanisms both are the same as
 `Alike` in `Motion.lean` (`like_iff`).
 
 What is proved:
@@ -21,13 +23,15 @@ What is proved:
 * `every_outcome`. A game can't be told apart from an ordinary mechanism exactly when the player can
   have every outcome of every action for sure. `some_outcome`: for a player who never relies on luck
   it is enough that the player can have some outcome of every action for sure.
-* `no_die`. So no ordinary mechanism is a die that is thrown once. This covers every box of solids
-  with any number of latches.
+* `no_die`. So no ordinary mechanism is a die that is thrown once, for a player who knows how all
+  its parts lie. This covers every box of solids with any number of latches. To a player who can't
+  see inside, a closed box whose parts lie in an unknown way may look like a die.
 * `shaking_no_die`. A coin that is shaken where it lies, and may come to lie as before, is no die
   either. The player shakes again until it suits. Latches elsewhere don't help.
 * `one_coin`. Take a box with finitely many positions in which the hand can take back every step,
   and add one coin that stands on a ridge and falls to either side. These boxes are exactly the
-  finite games. Nobody who finishes every move can tell the box from the game.
+  finite games. Nobody who finishes every move can tell the box from the game. This holds for a
+  coin that falls as soon as it is free, and for one that may stand on the ridge for a while.
 * `coin_as_latch`. The same box plays every finite puzzle with one-way moves. So no latch is needed
   beside the coin.
 * `three_sides`. The words "who finishes every move" are needed. If the player may rest between two
@@ -308,8 +312,10 @@ theorem Fit.refl (G : Game P) : Fit luck G G fun s t => s = t := by
   · intro s t X k s' e p x
     exact ⟨X, e ▸ p, fun k t x => ⟨t, x, rfl⟩, fun _ => ⟨s', x, rfl⟩⟩
 
-/-- Every state of each game has a matching state of the other one. With `luck` the two can't be
-told apart at all. Without it they are the same for a player who never relies on luck. -/
+/-- Every state of each game has a matching state of the other one. With `luck` each lucky end of a
+plan is matched too, though maybe by a different answer for each end. Without `luck` the two are the
+same for a player who never relies on luck. Both comparisons are for a player who knows the whole
+state, also the parts of it that `look` does not show. -/
 def Like (luck : Prop) (G H : Game P) : Prop :=
   ∃ rel, Fit luck G H rel ∧ (∀ s, ∃ t, rel s t) ∧ ∀ t, ∃ s, rel s t
 
@@ -617,6 +623,45 @@ theorem some_outcome {G : Game P} : (∃ M : Mech P, Like False G (ordinary M)) 
     obtain ⟨t, b, c⟩ := h s A a
     exact ⟨t, b, c, False.elim⟩
 
+/-! ### What the comparison with luck leaves out -/
+
+/-- Three outcomes. The player may throw between 1 and 2 or between 2 and 3. If `all` holds he may
+also throw among all three. -/
+def wide (all : Bool) : Game (Fin 4) where
+  State := Fin 4
+  act s A := s = 0 ∧ ((A = fun t => t = 1 ∨ t = 2) ∨ (A = fun t => t = 2 ∨ t = 3) ∨
+    (all = true ∧ A = fun t => t = 1 ∨ t = 2 ∨ t = 3))
+  look := id
+  outcome := by
+    rintro s A ⟨_, rfl | rfl | ⟨_, rfl⟩⟩
+    · exact ⟨1, .inl rfl⟩
+    · exact ⟨2, .inl rfl⟩
+    · exact ⟨1, .inl rfl⟩
+
+/-- **How much can come out of one action is not compared.** `Like True` answers each lucky end, one
+at a time. So it does not see whether one action can have all three outcomes. -/
+theorem luck_one_end : Like True (wide true) (wide false) := by
+  refine ⟨fun s t => s = t, ⟨fun e => by rw [e]; rfl, Answers.of_steps ?_, Answers.of_steps ?_⟩,
+    fun s => ⟨s, rfl⟩, fun s => ⟨s, rfl⟩⟩
+  · intro s t A s' r a b
+    subst r
+    obtain ⟨z, h | h | ⟨_, h⟩⟩ := a
+    · exact ⟨_, .single ⟨z, .inl h⟩, fun k t ⟨x, y⟩ => ⟨t, ⟨x, y⟩, rfl⟩, fun _ => ⟨s', ⟨b, rfl⟩, rfl⟩⟩
+    · exact ⟨_, .single ⟨z, .inr (.inl h)⟩, fun k t ⟨x, y⟩ => ⟨t, ⟨x, y⟩, rfl⟩, fun _ => ⟨s', ⟨b, rfl⟩, rfl⟩⟩
+    · subst h
+      rcases b with b | b | b
+      · exact ⟨_, .single (G := wide false) (A := fun t => t = (1 : Fin 4) ∨ t = (2 : Fin 4)) ⟨z, .inl rfl⟩,
+          fun k t ⟨x, y⟩ => ⟨t, ⟨x.elim .inl fun x => .inr (.inl x), y⟩, rfl⟩, fun _ => ⟨s', ⟨.inl b, rfl⟩, rfl⟩⟩
+      · exact ⟨_, .single (G := wide false) (A := fun t => t = (1 : Fin 4) ∨ t = (2 : Fin 4)) ⟨z, .inl rfl⟩,
+          fun k t ⟨x, y⟩ => ⟨t, ⟨x.elim .inl fun x => .inr (.inl x), y⟩, rfl⟩, fun _ => ⟨s', ⟨.inr b, rfl⟩, rfl⟩⟩
+      · exact ⟨_, .single (G := wide false) (A := fun t => t = (2 : Fin 4) ∨ t = (3 : Fin 4)) ⟨z, .inr (.inl rfl)⟩,
+          fun k t ⟨x, y⟩ => ⟨t, ⟨x.elim (fun x => .inr (.inl x)) fun x => .inr (.inr x), y⟩, rfl⟩, fun _ => ⟨s', ⟨.inr b, rfl⟩, rfl⟩⟩
+  · intro t s A s' r a b
+    subst r
+    obtain ⟨z, h | h | ⟨h, _⟩⟩ := a
+    · exact ⟨_, .single ⟨z, .inl h⟩, fun k t ⟨x, y⟩ => ⟨t, ⟨x, y⟩, rfl⟩, fun _ => ⟨s', ⟨b, rfl⟩, rfl⟩⟩
+    · exact ⟨_, .single ⟨z, .inr (.inl h)⟩, fun k t ⟨x, y⟩ => ⟨t, ⟨x, y⟩, rfl⟩, fun _ => ⟨s', ⟨b, rfl⟩, rfl⟩⟩
+    · cases h
 /-! ### One throw -/
 
 /-- One throw of a die with `n + 1` sides. It can't be repeated. -/
@@ -805,14 +850,16 @@ structure CoinBox (Q : Type) where
   free : Control → Prop
   look : Control × Side → Q
 
-/-- The fall changes the coin and nothing else. -/
-def CoinBox.game {Q : Type} (K : CoinBox Q) : Game Q where
+/-- The fall changes the coin and nothing else. There are two readings. If `now` holds, a coin that
+stands free falls at once, before the hand can do anything else. If not, it stands for a while, and
+the hand may still go back. -/
+def CoinBox.game {Q : Type} (K : CoinBox Q) (now : Prop) : Game Q where
   State := K.Control × Side
-  act a A := (∃ b, K.hand a b ∧ A = fun u => u = b) ∨
+  act a A := (∃ b, K.hand a b ∧ (now → ¬ (K.free a.1 ∧ a.2 = .up)) ∧ A = fun u => u = b) ∨
     (K.free a.1 ∧ a.2 = .up ∧ A = fun u => u.1 = a.1 ∧ u.2 ≠ .up)
   look := K.look
   outcome := by
-    rintro a A (⟨b, _, rfl⟩ | ⟨_, _, rfl⟩)
+    rintro a A (⟨b, _, _, rfl⟩ | ⟨_, _, rfl⟩)
     · exact ⟨b, rfl⟩
     · exact ⟨(a.1, .left), rfl, nofun⟩
 
@@ -893,7 +940,7 @@ theorem coinBox_plain (G : Game P) [Listed G.State] : (coinBox G).Plain := by
 
 section box
 
-variable {G : Game P} [Listed G.State]
+variable {G : Game P} [Listed G.State] {now : Prop}
 
 /-- The outcomes that are still possible. -/
 def left : Control G.State × Side → List G.State
@@ -949,7 +996,7 @@ theorem left_falls (o : Option G.State) (l : Rest G.State) (t : G.State) :
 are still possible, whatever the player does on the way. Before the first fall the player may also
 go back. -/
 theorem through_exact {a : Control G.State × Side} {Z : Control G.State × Side → Prop}
-    (h : (coinBox G).game.Through a Z) :
+    (h : ((coinBox G).game now).Through a Z) :
     Exact Z (left a) ∨ ∃ s l, a = (.drop (some s) l, .up) ∧ Exact Z [s] := by
   induction h with
   | @rest a h =>
@@ -957,7 +1004,7 @@ theorem through_exact {a : Control G.State × Side} {Z : Control G.State × Side
     refine .inl ⟨fun z e => ⟨s, List.mem_singleton.2 rfl, y, e⟩, fun t m => ⟨y, ?_⟩⟩
     rw [List.mem_singleton.1 m]
   | @act a A X n act _ ih =>
-    rcases act with ⟨b, h, rfl⟩ | ⟨f, e, rfl⟩
+    rcases act with ⟨b, h, _, rfl⟩ | ⟨f, e, rfl⟩
     · have same : (fun v => ∃ u, u = b ∧ X u v) = X b := by
         funext v
         exact propext ⟨fun ⟨_, e, x⟩ => e ▸ x, fun x => ⟨b, rfl, x⟩⟩
@@ -1009,10 +1056,11 @@ theorem through_exact {a : Control G.State × Side} {Z : Control G.State × Side
 
 /-- One step of the hand in front. -/
 theorem through_hand {a b : Control G.State × Side} {Z : Control G.State × Side → Prop}
-    (n : (coinBox G).look a = none) (h : Hand G a b) (t : (coinBox G).game.Through b Z) :
-    (coinBox G).game.Through a Z := by
-  have q := Game.Through.act (G := (coinBox G).game) (t := a) (X := fun _ => Z) n
-    (.inl ⟨b, .inl h, rfl⟩) fun u e => e ▸ t
+    (n : (coinBox G).look a = none) (h : Hand G a b) (rest : ¬ ((coinBox G).free a.1 ∧ a.2 = .up))
+    (t : ((coinBox G).game now).Through b Z) :
+    ((coinBox G).game now).Through a Z := by
+  have q := Game.Through.act (G := (coinBox G).game now) (t := a) (X := fun _ => Z) n
+    (.inl ⟨b, .inl h, fun _ => rest, rfl⟩) fun u e => e ▸ t
   have same : (fun v => ∃ u, u = b ∧ Z v) = Z := by
     funext v
     exact propext ⟨fun ⟨_, _, x⟩ => x, fun x => ⟨b, rfl, x⟩⟩
@@ -1020,28 +1068,28 @@ theorem through_hand {a b : Control G.State × Side} {Z : Control G.State × Sid
 
 /-- The coin can fall again and again until the move is finished. -/
 theorem falls : ∀ (k : Nat) (o : Option G.State) (l : Rest G.State), l.1.length = k → l.1 ≠ [] →
-    ∃ Z, (coinBox G).game.Through (.drop o l, .up) Z ∧ Exact Z l.1 := by
+    ∃ Z, ((coinBox G).game now).Through (.drop o l, .up) Z ∧ Exact Z l.1 := by
   intro k
   induction k with
   | zero => exact fun o l h ne => absurd (List.length_eq_zero.1 h) ne
   | succ k ih =>
     intro o l len ne
     obtain ⟨t, r, e⟩ := List.exists_cons_of_ne_nil ne
-    have hl : (coinBox G).game.Through (.drop o l, .left) fun u => u = (.at t, .left) :=
-      through_hand rfl (.hit e) (.rest rfl)
-    have hr : ∃ Z, (coinBox G).game.Through (.drop o l, .right) Z := by
+    have hl : ((coinBox G).game now).Through (.drop o l, .left) fun u => u = (.at t, .left) :=
+      through_hand rfl (.hit e) nofun (.rest rfl)
+    have hr : ∃ Z, ((coinBox G).game now).Through (.drop o l, .right) Z := by
       by_cases c : r = []
       · rw [c] at e
-        exact ⟨_, through_hand rfl (.last e) (.rest rfl)⟩
+        exact ⟨_, through_hand rfl (.last e) nofun (.rest rfl)⟩
       · let r' : Rest G.State := ⟨r, subs_tail (t := t) (e ▸ l.2)⟩
         obtain ⟨Z, h, _⟩ := ih none r' (by
           have := len
           rw [e] at this
           exact Nat.succ.inj this) c
-        exact ⟨Z, through_hand rfl (.miss (r := r') e c)
-          (through_hand rfl (.again r') (through_hand rfl (.go r') h))⟩
+        exact ⟨Z, through_hand rfl (.miss (r := r') e c) nofun
+          (through_hand rfl (.again r') nofun (through_hand rfl (.go r') (fun x => x.1) h))⟩
     obtain ⟨Zr, hr⟩ := hr
-    have q := Game.Through.act (G := (coinBox G).game) (t := (.drop o l, .up))
+    have q := Game.Through.act (G := (coinBox G).game now) (t := (.drop o l, .up))
       (X := fun u v => (u.2 = .left ∧ v = (.at t, .left)) ∨ (u.2 = .right ∧ Zr v)) rfl
       (.inr ⟨trivial, rfl, rfl⟩) (by
         rintro ⟨c, y⟩ ⟨e, ne⟩
@@ -1054,13 +1102,13 @@ theorem falls : ∀ (k : Nat) (o : Option G.State) (l : Rest G.State), l.1.lengt
               (Side.left = .right ∧ Zr v)) = fun v => v = (.at t, .left) := by
             funext v
             exact propext ⟨fun h => h.elim And.right nofun, fun h => .inl ⟨rfl, h⟩⟩
-          exact (congrArg ((coinBox G).game.Through _) same).mpr hl
+          exact (congrArg (((coinBox G).game now).Through _) same).mpr hl
         | right =>
           have same : (fun v => ((Side.right = .left) ∧ v = (Control.at t, .left)) ∨
               (Side.right = .right ∧ Zr v)) = Zr := by
             funext v
             exact propext ⟨fun h => h.elim nofun And.right, fun h => .inr ⟨rfl, h⟩⟩
-          exact (congrArg ((coinBox G).game.Through _) same).mpr hr)
+          exact (congrArg (((coinBox G).game now).Through _) same).mpr hr)
     refine ⟨_, q, ?_⟩
     have el := (through_exact hl).resolve_right nofun
     have er := (through_exact hr).resolve_right nofun
@@ -1079,10 +1127,10 @@ theorem falls : ∀ (k : Nat) (o : Option G.State) (l : Rest G.State), l.1.lengt
 
 /-- What one turn of the box does. -/
 theorem turn_cases {s : G.State} {y : Side} {Z : Control G.State × Side → Prop}
-    (h : (coinBox G).game.Turn (.at s, y) Z) :
+    (h : ((coinBox G).game now).Turn (.at s, y) Z) :
     Exact Z [s] ∨ ∃ A l, G.act s A ∧ (∀ t, t ∈ l ↔ A t) ∧ Exact Z l := by
   obtain ⟨A, X, a, below, rfl⟩ := h
-  rcases a with ⟨b, h, rfl⟩ | ⟨f, _⟩
+  rcases a with ⟨b, h, _, rfl⟩ | ⟨f, _⟩
   · have same : (fun v => ∃ u, u = b ∧ X u v) = X b := by
       funext v
       exact propext ⟨fun ⟨_, e, x⟩ => e ▸ x, fun x => ⟨b, rfl, x⟩⟩
@@ -1110,8 +1158,9 @@ theorem turn_cases {s : G.State} {y : Side} {Z : Control G.State × Side → Pro
 
 /-- A turn that begins with a step of the hand. -/
 theorem turn_hand {a b : Control G.State × Side} {Z : Control G.State × Side → Prop}
-    (h : Hand G a b) (t : (coinBox G).game.Through b Z) : (coinBox G).game.Turn a Z := by
-  refine ⟨fun u => u = b, fun _ => Z, .inl ⟨b, .inl h, rfl⟩, fun _ _ => by simp_all, ?_⟩
+    (h : Hand G a b) (rest : ¬ ((coinBox G).free a.1 ∧ a.2 = .up))
+    (t : ((coinBox G).game now).Through b Z) : ((coinBox G).game now).Turn a Z := by
+  refine ⟨fun u => u = b, fun _ => Z, .inl ⟨b, .inl h, fun _ => rest, rfl⟩, fun _ _ => by simp_all, ?_⟩
   funext v
   exact propext ⟨fun x => ⟨b, rfl, x⟩, fun ⟨_, _, x⟩ => x⟩
 
@@ -1121,10 +1170,10 @@ theorem turns_eq {G H : Game P} {s t : G.State} {s' t' : H.State} (h : H.look s'
   rw [h, h']
 
 /-- A state of the finished box that shows the position `s`. -/
-def Shows (s : G.State) (q : (coinBox G).game.settled.State) : Prop := ∃ y, q.1 = (.at s, y)
+def Shows (s : G.State) (q : ((coinBox G).game now).settled.State) : Prop := ∃ y, q.1 = (.at s, y)
 
-theorem Shows.look {s : G.State} {q : (coinBox G).game.settled.State} (h : Shows s q) :
-    (coinBox G).game.settled.look q = G.look s := by
+theorem Shows.look {s : G.State} {q : ((coinBox G).game now).settled.State} (h : Shows s q) :
+    ((coinBox G).game now).settled.look q = G.look s := by
   obtain ⟨q, hq⟩ := q
   obtain ⟨y, e⟩ := h
   have e : q = (.at s, y) := e
@@ -1134,7 +1183,7 @@ theorem Shows.look {s : G.State} {q : (coinBox G).game.settled.State} (h : Shows
 open Classical in
 /-- **The box is the game.** Nobody who finishes every move can tell them apart. -/
 theorem coinBox_like (G : Game P) [Listed G.State] :
-    Like True G (coinBox G).game.settled := by
+    Like True G ((coinBox G).game now).settled := by
   refine ⟨Shows, ⟨Shows.look, Answers.of_steps ?_, Answers.of_steps ?_⟩,
     fun s => ⟨⟨(.at s, .up), rfl⟩, .up, rfl⟩, fun ⟨q, h⟩ => shown h⟩
   · rintro s q A s' r a b
@@ -1142,19 +1191,19 @@ theorem coinBox_like (G : Game P) [Listed G.State] :
     have hl : ∀ t, t ∈ l.1 ↔ A t := fun t => by
       simp only [l, List.mem_filter, Listed.complete, true_and, decide_eq_true_eq]
     obtain ⟨Z, th, ex⟩ := falls _ (some s) l rfl (List.ne_nil_of_mem ((hl s').2 b))
-    let q1 : (coinBox G).game.settled.State := ⟨(.at s, .up), rfl⟩
+    let q1 : ((coinBox G).game now).settled.State := ⟨(.at s, .up), rfl⟩
     have r1 : Shows s q1 := ⟨.up, rfl⟩
-    have a0 : (coinBox G).game.settled.act q fun u => u.1 = q1.1 := by
+    have a0 : ((coinBox G).game now).settled.act q fun u => u.1 = q1.1 := by
       obtain ⟨y, e⟩ := r
-      exact ⟨fun u => u = q1.1, e ▸ turn_hand (.lift s y) (.rest rfl), rfl⟩
-    have a1 : (coinBox G).game.settled.act q1 fun u => Z u.1 :=
-      ⟨Z, turn_hand (.load a hl) th, rfl⟩
-    have p := Game.Plan.act (X := fun _ => (coinBox G).game.settled.One q1 fun u => Z u.1) a0
+      exact ⟨fun u => u = q1.1, e ▸ turn_hand (.lift s y) (fun x => x.1) (.rest rfl), rfl⟩
+    have a1 : ((coinBox G).game now).settled.act q1 fun u => Z u.1 :=
+      ⟨Z, turn_hand (.load a hl) (fun x => x.1) th, rfl⟩
+    have p := Game.Plan.act (X := fun _ => ((coinBox G).game now).settled.One q1 fun u => Z u.1) a0
       fun t e => by
         have e : t = q1 := Subtype.ext e
         rw [e]
         exact .single a1
-    have zero : ∀ t, t.1 = q1.1 → (coinBox G).game.settled.turns q t = 0 := by
+    have zero : ∀ t, t.1 = q1.1 → ((coinBox G).game now).settled.turns q t = 0 := by
       intro t e
       have e : t = q1 := Subtype.ext e
       rw [e, turns_eq r.look r1.look]
@@ -1165,7 +1214,7 @@ theorem coinBox_like (G : Game P) [Listed G.State] :
       refine ⟨t', ⟨(hl t').1 m, ?_⟩, r'⟩
       rw [zero t e, Nat.zero_add, turns_eq r1.look (Shows.look r')]
     · obtain ⟨y, z⟩ := ex.2 s' ((hl s').2 b)
-      have r' : Shows s' ⟨(.at s', y), rfl⟩ := ⟨y, rfl⟩
+      have r' : Shows (now := now) s' ⟨(.at s', y), rfl⟩ := ⟨y, rfl⟩
       refine ⟨_, ⟨q1, _, rfl, ⟨z, rfl⟩, ?_⟩, r'⟩
       rw [zero q1 rfl, Nat.zero_add, turns_eq r1.look r'.look]
   · rintro ⟨q, hq⟩ s _ q' r ⟨Z, turn, rfl⟩ z
@@ -1175,7 +1224,7 @@ theorem coinBox_like (G : Game P) [Listed G.State] :
     rcases turn_cases turn with e | ⟨A, l, a, same, e⟩
     · obtain ⟨t, m, r'⟩ := e.1 q'.1 z
       rw [List.mem_singleton.1 m] at r'
-      have zero : (coinBox G).game.settled.turns ⟨(.at s, y), hq⟩ q' = 0 := by
+      have zero : ((coinBox G).game now).settled.turns ⟨(.at s, y), hq⟩ q' = 0 := by
         rw [turns_eq (Shows.look r) (Shows.look r')]
         exact if_pos rfl
       refine ⟨_, .stop s, ?_, fun _ => ⟨s, ⟨zero, rfl⟩, r'⟩⟩
@@ -1184,7 +1233,7 @@ theorem coinBox_like (G : Game P) [Listed G.State] :
     · refine ⟨_, .single a, ?_, fun _ => ?_⟩
       · rintro _ t ⟨b, rfl⟩
         obtain ⟨y', z'⟩ := e.2 t ((same t).2 b)
-        have r' : Shows t ⟨(.at t, y'), rfl⟩ := ⟨y', rfl⟩
+        have r' : Shows (now := now) t ⟨(.at t, y'), rfl⟩ := ⟨y', rfl⟩
         exact ⟨_, ⟨z', (turns_eq (Shows.look r) r'.look).symm⟩, r'⟩
       · obtain ⟨t, m, r'⟩ := e.1 q'.1 z
         exact ⟨t, ⟨(same t).1 m, turns_eq (Shows.look r) (Shows.look r')⟩, r'⟩
@@ -1211,8 +1260,8 @@ instance [Listed S] : Listed (Control S) :=
         ⟨o, Listed.complete o, List.mem_map_of_mem _ (List.mem_attach _ l)⟩)⟩
 
 /-- The states in which a position is shown are finitely many if all states are. -/
-theorem settled_listed {K : CoinBox (Option P)} (l : Listed K.Control) :
-    Nonempty (Listed K.game.settled.State) := by
+theorem settled_listed {K : CoinBox (Option P)} {now : Prop} (l : Listed K.Control) :
+    Nonempty (Listed (K.game now).settled.State) := by
   let all : List (K.Control × Side) :=
     (Listed.all : List K.Control).bind fun c => [(c, .up), (c, .left), (c, .right)]
   have full : ∀ a, a ∈ all := by
@@ -1228,15 +1277,16 @@ def Game.Small (G : Game P) : Prop := ∃ F : Game P, Nonempty (Listed F.State) 
 
 /-- **One coin is enough.** The finite games are exactly the boxes with finitely many positions in
 which the hand can take back every step and one coin can fall from a ridge. Nobody who finishes
-every move can tell the box from the game. No latch is needed beside the coin. -/
+every move can tell the box from the game. No latch is needed beside the coin. The same box serves
+for a coin that falls at once and for one that may stand for a while (`now`). -/
 theorem one_coin (G : Game P) : G.Small ↔ ∃ K : CoinBox (Option P),
-    Nonempty (Listed K.Control) ∧ K.Plain ∧ Like True G K.game.settled := by
+    Nonempty (Listed K.Control) ∧ K.Plain ∧ ∀ now, Like True G (K.game now).settled := by
   constructor
   · rintro ⟨F, ⟨l⟩, h⟩
     exact ⟨coinBox F, ⟨inferInstanceAs (Listed (Control F.State))⟩, coinBox_plain F,
-      h.trans (coinBox_like F)⟩
+      fun _ => h.trans (coinBox_like F)⟩
   · rintro ⟨K, ⟨l⟩, _, h⟩
-    exact ⟨_, settled_listed l, h⟩
+    exact ⟨_, settled_listed l, h True⟩
 
 theorem small_ordinary {M : Mech P} : (ordinary M).Small ↔ M.Small := by
   constructor
@@ -1249,7 +1299,8 @@ theorem small_ordinary {M : Mech P} : (ordinary M).Small ↔ M.Small := by
 /-- **A falling coin is also a latch.** An ordinary mechanism with finitely many states may have
 one-way moves. It too is a box with one coin in which the hand can take back every step. -/
 theorem coin_as_latch (M : Mech P) : M.Small ↔ ∃ K : CoinBox (Option P),
-    Nonempty (Listed K.Control) ∧ K.Plain ∧ Like True (ordinary M) K.game.settled :=
+    Nonempty (Listed K.Control) ∧ K.Plain ∧
+      ∀ now, Like True (ordinary M) (K.game now).settled :=
   small_ordinary.symm.trans (one_coin _)
 
 /-! ### The best plan -/
@@ -1544,6 +1595,7 @@ end NobodyChooses
 #print axioms NobodyChooses.like_iff
 #print axioms NobodyChooses.every_outcome
 #print axioms NobodyChooses.some_outcome
+#print axioms NobodyChooses.luck_one_end
 #print axioms NobodyChooses.no_die
 #print axioms NobodyChooses.shaking_no_die
 #print axioms NobodyChooses.three_sides

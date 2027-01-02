@@ -1,0 +1,1111 @@
+===== COMMAND
+cd /root/app; find handoff/overlooked/safemoves -name "*.md" | xargs wc -w; grep -rn -i "relay" handoff/overlooked/safemoves --include=*.md | head -30; grep -n "theorem\|^def\|^structure" handoff/overlooked/safemoves/proofs/CornerContacts.lean | tail -50; which lean4; cat $(which lean4); ls /root/olean | head -80; nproc; free -g; uptime; python3 -c "import networkx, sympy; print(networkx.__version__)"; which g++
+===== PRINTED
+0
+352:theorem beyond_trans {u : Bool} {a x y : Nat} (h : beyond u a x) (k : beyond u x y) :
+356:theorem beyond_self (u : Bool) (a : Nat) : beyond u a a := by
+359:theorem ofCorners_corners (top : I → Nat) (S : Corner I → Prop) : Corners (ofCorners top S) := by
+369:theorem corners_list (h : Corners M) :
+387:theorem corner_median (h : Corners M) (lp : M.Legal p) (lr : M.Legal r) (lq : M.Legal q) :
+414:theorem median_joined (h : Corners M) (lp : M.Legal p) (a : Steps M p r) (b : Steps M p q) :
+422:theorem corners_greedy (h : Corners M) : Greedy M := by
+431:theorem corner_contacts {bars : List I} (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (h : Corners M)
+436:theorem greedy_ends {bars : List I} (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (h : Corners M)
+442:theorem greedy_fails {bars : List I} (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (h : Corners M)
+450:theorem two_corners (two : ∀ i, M.top i ≤ 1) : Corners M := by
+467:theorem far_two (two : ∀ i, M.top i ≤ 1) (lp : M.Legal p) (lq : M.Legal q) :
+485:theorem two_places_safe {bars : List I} (nd : bars.Nodup) (every : ∀ i, i ∈ bars)
+517:theorem Run.cross {a b c : I → Nat} (h : Run M b a k c) (i : I) (x : Nat) : M.Legal a → c = b →
+552:theorem filled (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (g : Greedy M) (lo : M.Legal o)
+617:def Unmet (M : Machine I) (o : I → Nat) (c : Corner I) : Prop :=
+620:theorem unmet_legal (lo : M.Legal o) (h : Steps M o p) :
+625:theorem unmet_pair (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (g : Greedy M) (lo : M.Legal o)
+635:theorem unmet_back (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (g : Greedy M) (lo : M.Legal o)
+645:theorem greedy_unmet (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (g : Greedy M) (lo : M.Legal o)
+651:theorem greedy_iff (nd : bars.Nodup) (every : ∀ i, i ∈ bars) :
+670:theorem connected_greedy_iff (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (lo : M.Legal o)
+685:theorem greedy_tight (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (lo : M.Legal o)
+708:theorem greedy_median_iff (nd : bars.Nodup) (every : ∀ i, i ∈ bars) :
+730:def pin : Machine (Fin 2) where
+735:def at' (x y : Nat) : Fin 2 → Nat := fun i => if i = 0 then x else y
+737:theorem two_bars (i : Fin 2) : i = 0 ∨ i = 1 := by
+743:theorem pin_legal {p : Fin 2 → Nat} :
+758:theorem slide0 {x x' y : Nat} (h : x' = x + 1 ∨ x = x' + 1) : Slide 0 (at' x y) (at' x' y) where
+765:theorem slide1 {x y y' : Nat} (h : y' = y + 1 ∨ y = y' + 1) : Slide 1 (at' x y) (at' x y') where
+773:def place (p : Fin 2 → Nat) : Nat := if p 0 = 0 then (if p 1 = 0 then 0 else 4) else p 1 + 1
+775:theorem place_step {p q : Fin 2 → Nat} {i : Fin 2} (lp : pin.Legal p) (lq : pin.Legal q)
+786:theorem place_moves {p q : Fin 2 → Nat} {m : Nat} (a : Moves pin p m q) :
+792:theorem pin_way : Moves pin (at' 0 2) 4 (at' 0 0) := by
+805:theorem wrong_step :
+840:theorem pin_not_greedy : ¬ Greedy pin := by
+846:theorem pin_not_corners : ¬ Corners pin := fun h => pin_not_greedy (corners_greedy h)
+856:structure Stud (I : Type u) where
+864:def studded (M : Machine I) (E : K → Stud I) : Machine I where
+871:def relayed (M : Machine I) (E : K → Stud I) : Machine (I ⊕ K) where
+884:def old (p : I ⊕ K → Nat) : I → Nat := fun i => p (.inl i)
+887:def both (r : I → Nat) (c : K → Nat) : I ⊕ K → Nat
+892:def Serves (E : K → Stud I) (r : I → Nat) (k : K) (c : Nat) : Prop :=
+895:theorem relayed_legal : (relayed M E).Legal p ↔
+920:theorem relayed_old (h : (relayed M E).Legal p) : (studded M E).Legal (old p) := by
+931:theorem studded_legal (h : (studded M E).Legal r) : M.Legal r ∧
+940:theorem change_rest {c d : K → Nat} {l : List K} {j k : K} (e : j ≠ k) :
+948:theorem rearrange (lr : M.Legal r) {c d : K → Nat} (hc : ∀ k, Serves E r k (c k))
+987:theorem relayed_steps {new : List K} (every : ∀ k, k ∈ new) (lp : (relayed M E).Legal p)
+1057:theorem relayed_shows (h : (studded M E).Legal r) :
+/usr/local/bin/lean4
+#!/bin/bash
+# lean4 FILE.lean [lean options]  - runs Lean 4.12.0 on one file, at most 3 at once on this machine, 5 GB, 9 minutes
+export LEAN_PATH=/root/olean:${LEAN_PATH:-}
+i=0
+while :; do for s in 1 2 3; do exec 9>/tmp/lean.slot.$s; if flock -n 9; then
+ nice -n 5 timeout ${LEAN_TIMEOUT:-540} /root/lean-4.12.0-linux/bin/lean -j1 -M 5000 "$@"; r=$?; [ $r = 124 ] && echo "TIMEOUT"; echo "lean exit $r"; exit $r; fi; done; sleep 1; done
+ArrowChain.olean
+CompactMachine.olean
+Departure.olean
+EverythingLoopsKept.olean
+EverythingNoIdleLoops.olean
+FourSelectors.olean
+GateBoundary.olean
+GateParity.olean
+GateTiming.olean
+GridMotion.olean
+HiddenTeams.olean
+HiddenThirds.olean
+LongPlays.olean
+PairGates.olean
+PlatesOnRods.olean
+StandIn.olean
+StepGraphs.olean
+UniversalBox.olean
+UniversalPuzzle.olean
+4
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          15           0           0          15
+Swap:              0           0           0
+ 11:33:20 up 2 min,  0 user,  load average: 0.43, 0.12, 0.03
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import networkx, sympy; print(networkx.__version__)
+    ^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'networkx'
+/usr/bin/g++
+
+===== COMMAND
+mkdir -p /root/work/relay-bars/pdf && cd /root/work/relay-bars/pdf && timeout 60 curl -sSL -o tau.pdf https://users.fmf.uni-lj.si/klavzar/preprints/TauProofs-scan.pdf; timeout 60 curl -sSL -o dm1363.pdf "https://www.dmgt.uz.zgora.pl/publish/pdf.php?doi=1363"; ls -la; which pdftotext; pip download nothing 2>/dev/null; python3 -c "import pypdf" ; pip install --quiet pypdf 2>&1 | tail -1; for f in tau dm1363; do python3 -I -c "
+import pypdf,sys
+r=pypdf.PdfReader('$f.pdf'); print('$f',len(r.pages)); print(r.pages[0].extract_text()[:2500])"; done
+===== PRINTED
+Exit code 1
+curl: (56) CONNECT tunnel failed, response 403
+curl: (56) CONNECT tunnel failed, response 403
+total 8
+drwxr-xr-x 2 root root 4096 Jan  2 11:43 .
+drwxr-xr-x 3 root root 4096 Jan  2 11:43 ..
+/usr/local/bin/pdftotext
+Collecting nothing
+  Downloading nothing-0.0.3-py2.py3-none-any.whl.metadata (280 bytes)
+Downloading nothing-0.0.3-py2.py3-none-any.whl (1.5 kB)
+Saved ./nothing-0.0.3-py2.py3-none-any.whl
+Successfully downloaded nothing
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    r=pypdf.PdfReader('tau.pdf'); print('tau',len(r.pages)); print(r.pages[0].extract_text()[:2500])
+  File "/usr/local/lib/python3.13/site-packages/pypdf/_reader.py", line 162, in __init__
+    self._initialize_stream(stream)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pypdf/_reader.py", line 184, in _initialize_stream
+    with open(stream, "rb") as fh:
+         ~~~~^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'tau.pdf'
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    r=pypdf.PdfReader('dm1363.pdf'); print('dm1363',len(r.pages)); print(r.pages[0].extract_text()[:2500])
+  File "/usr/local/lib/python3.13/site-packages/pypdf/_reader.py", line 162, in __init__
+    self._initialize_stream(stream)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pypdf/_reader.py", line 184, in _initialize_stream
+    with open(stream, "rb") as fh:
+         ~~~~^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'dm1363.pdf'
+
+- www.dmgt.uz.zgora.pl:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host)
+- users.fmf.uni-lj.si:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host)
+If a host that you know is allowed officially serves the same thing, use it. Otherwise ask the person to allow the host you need. Don't test which hosts work.
+Use the Read tool on /root/.ccr/README.md for per-tool fixes.
+
+===== COMMAND
+mkdir -p /root/work/relay-bars/lab && cat > /root/work/relay-bars/lab/relay_bars.py <<'EOF'
+"""Which median graphs need a relay bar?
+
+A relay is a hidden bar that settles a contact between two parallel bars. See
+research/bars/relay_bars_median.md for the definitions and the proofs.
+
+    python -B lab/relay_bars.py 9          all median graphs with at most 9 vertices, two and three directions
+    python -B lab/relay_bars.py --families the larger families of the note
+    python -B lab/relay_bars.py --relays   one relay and two independent conflicts, by brute force
+
+Words used below.
+  half      a half-space of the graph, as a bit mask of vertices. Halves 2w and 2w+1 belong to wall w.
+  conflict  two disjoint halves with no half-space strictly between. Their bars must touch.
+  bars      every wall lies on one bar, and the halves of one bar are nested.
+"""
+from itertools import combinations, product
+import sys
+
+
+# ---------------------------------------------------------------- median graphs
+
+def halves(adj):
+    """Two half-spaces for each wall. adj is a list of bit masks."""
+    n = len(adj)
+    dist = []
+    for s in range(n):
+        d, front, seen, r = [0]*n, 1 << s, 1 << s, 0
+        while front:
+            r += 1
+            new = 0
+            for v in range(n):
+                if front >> v & 1:
+                    new |= adj[v]
+            front = new & ~seen
+            seen |= front
+            for v in range(n):
+                if front >> v & 1:
+                    d[v] = r
+        if seen != (1 << n)-1:
+            raise ValueError("not connected")
+        dist.append(d)
+    out, seen = [], set()
+    for u in range(n):
+        for v in range(u+1, n):
+            if adj[u] >> v & 1:
+                near = sum(1 << w for w in range(n) if dist[u][w] < dist[v][w])
+                if near not in seen:
+                    far = (1 << n)-1-near
+                    seen |= {near, far}
+                    out += [near, far]
+    return out
+
+
+def is_median(adj):
+    """Directly from the definition. Used only to check the generator."""
+    n = len(adj)
+    H = halves(adj)
+    dist = lambda u, v: sum((h >> u & 1) != (h >> v & 1) for h in H[::2])
+    true = []
+    for s in range(n):
+        d, line = {s: 0}, [s]
+        for u in line:
+            for v in range(n):
+                if adj[u] >> v & 1 and v not in d:
+                    d[v] = d[u]+1
+                    line.append(v)
+        true.append(d)
+    between = [[sum(1 << w for w in range(n) if true[u][w]+true[w][v] == true[u][v])
+                for v in range(n)] for u in range(n)]
+    for x, y, z in combinations(range(n), 3):
+        m = between[x][y] & between[y][z] & between[x][z]
+        if m == 0 or m & (m-1):
+            return False
+    return all(true[u][v] == dist(u, v) for u in range(n) for v in range(n))
+
+
+def convex_sets(adj):
+    """All nonempty convex sets. In a median graph they are the intersections of half-spaces."""
+    full = (1 << len(adj))-1
+    H = halves(adj) if len(adj) > 1 else []
+    found, line = {full}, [full]
+    for c in line:
+        for h in H:
+            if c & h and c & h not in found:
+                found.add(c & h)
+                line.append(c & h)
+    return found
+
+
+def colours(adj):
+    """Colour refinement. Returns one colour per vertex, comparable between graphs."""
+    n = len(adj)
+    c = [0]*n
+    for _ in range(n):
+        c = [hash((c[v], tuple(sorted(c[w] for w in range(n) if adj[v] >> w & 1)))) for v in range(n)]
+    return c
+
+
+def same_graph(a, ca, b, cb):
+    """An isomorphism test by backtracking along the colours."""
+    n = len(a)
+    order = []
+    left = set(range(n))
+    while left:                                   # connected order
+        v = max(left, key=lambda v: sum(a[v] >> u & 1 for u in order))
+        order.append(v)
+        left.remove(v)
+    image = [-1]*n
+
+    def go(r, used):
+        if r == n:
+            return True
+        v = order[r]
+        for w in range(n):
+            if not used >> w & 1 and ca[v] == cb[w] and \
+                    all((a[v] >> u & 1) == (b[w] >> image[u] & 1) for u in order[:r]):
+                image[v] = w
+                if go(r+1, used | 1 << w):
+                    return True
+        return False
+    return go(0, 0)
+
+
+def median_graphs(top):
+    """All median graphs with at most `top` vertices up to isomorphism, as a list of lists. Every one is
+    a smaller one with a copy of a convex set glued on by a matching (Mulder's peripheral expansion)."""
+    level = [[], [[0]]]
+    shelf = [{} for _ in range(top+1)]
+    for n in range(2, top+1):
+        level.append([])
+    for m in range(1, top):
+        for g in level[m]:
+            for c in convex_sets(g):
+                size = bin(c).count('1')
+                n = m+size
+                if n > top:
+                    continue
+                name = {v: m+i for i, v in enumerate(v for v in range(m) if c >> v & 1)}
+                new = [g[v] | (1 << name[v] if v in name else 0) for v in range(m)]
+                new += [1 << v | sum(1 << name[w] for w in name if g[v] >> w & 1) for v in name]
+                col = colours(new)
+                key = tuple(sorted(col))
+                bucket = shelf[n].setdefault(key, [])
+                if not any(same_graph(new, col, old, oc) for old, oc in bucket):
+                    bucket.append((new, col))
+                    level[n].append(new)
+    return level
+
+
+# ---------------------------------------------------------------- conflicts and bars
+
+def conflicts(H):
+    """Pairs of halves (as numbers) that are disjoint with nothing strictly between."""
+    out = []
+    for g, h in combinations(range(len(H)), 2):
+        if g//2 != h//2 and H[g] & H[h] == 0 and \
+                not any(l//2 not in (g//2, h//2) and H[g] & ~H[l] == 0 and H[l] & H[h] == 0
+                        for l in range(len(H))):
+            out.append((g, h))
+    return out
+
+
+def open_corners(adj, H):
+    """The same conflicts read from the graph. Two neighbours of a vertex without a second common
+    neighbour."""
+    wall = {}
+    out = set()
+    n = len(adj)
+    side = lambda u, v: next(i for i, h in enumerate(H) if h >> v & 1 and not h >> u & 1)
+    for w in range(n):
+        near = [v for v in range(n) if adj[w] >> v & 1]
+        for u, v in combinations(near, 2):
+            if adj[u] & adj[v] == 1 << w:
+                out.add(tuple(sorted((side(w, u), side(w, v)))))
+    return sorted(out)
+
+
+def all_fewest(H):
+    """Every way to put the walls on the fewest bars. A way is a tuple of links (g, h), disjoint halves
+    of different walls that face each other on one bar."""
+    N = len(H)
+    near = [[h for h in range(N) if h//2 != g//2 and H[g] & H[h] == 0] for g in range(N)]
+    best, out = [-1], []
+
+    def go(g, used, links):
+        while g < N and used >> g & 1:
+            g += 1
+        if len(links)+(N-bin(used).count('1'))//2 < best[0]:
+            return
+        if g == N:
+            if len(links) > best[0]:
+                best[0] = len(links)
+                out.clear()
+            out.append(tuple(links))
+            return
+        for h in near[g]:
+            if h > g and not used >> h & 1:
+                go(g+1, used | 1 << g | 1 << h, links+[(g, h)])
+        go(g+1, used | 1 << g, links)
+
+    go(0, 0, [])
+    return N//2-best[0], out
+
+
+def bar_of(m, links):
+    """The bar of each wall."""
+    bar = list(range(m))
+    def top(x):
+        while bar[x] != x:
+            x = bar[x]
+        return x
+    for g, h in links:
+        bar[top(g//2)] = top(h//2)
+    return [top(w) for w in range(m)]
+
+
+def colourable(pairs, k):
+    """Can the names in `pairs` be given k directions so that every pair crosses?"""
+    near = {}
+    for a, b in pairs:
+        near.setdefault(a, set()).add(b)
+        near.setdefault(b, set()).add(a)
+    names = sorted(near, key=lambda a: -len(near[a]))
+    got = {}
+
+    def go(r):
+        if r == len(names):
+            return True
+        a = names[r]
+        for c in range(min(k, 1+max(got.values(), default=-1)+1)):
+            if all(got.get(b) != c for b in near[a]):
+                got[a] = c
+                if go(r+1):
+                    return True
+                del got[a]
+        return False
+    return go(0)
+
+
+def free_colourings(H, k):
+    """Directions for the walls such that no half has two conflicts inside its own direction. These are
+    exactly the layouts without a relay, with any number of bars."""
+    m = len(H)//2
+    by = [[] for _ in H]
+    for g, h in conflicts(H):
+        by[g].append(h)
+        by[h].append(g)
+    c = [None]*m
+
+    def fits(g):
+        return sum(c[h//2] == c[g//2] for h in by[g]) <= 1
+
+    def go(w, used):
+        if w == m:
+            yield tuple(c)
+            return
+        for x in range(min(k, used+1)):
+            c[w] = x
+            if all(fits(g) for g in (2*w, 2*w+1)) and all(fits(h) for g in (2*w, 2*w+1) for h in by[g]
+                                                         if c[h//2] == x):
+                yield from go(w+1, max(used, x+1))
+        c[w] = None
+    return go(0, 0)
+
+
+def bars_needed(H, colour):
+    """The fewest bars for given directions. Conflicts inside one direction are links that are forced."""
+    N = len(H)
+    links = [(g, h) for g, h in conflicts(H) if colour[g//2] == colour[h//2]]
+    used = {x for p in links for x in p}
+    near = [[h for h in range(N) if h//2 != g//2 and H[g] & H[h] == 0 and colour[g//2] == colour[h//2]
+             and h not in used] if g not in used else [] for g in range(N)]
+    best = [0]
+
+    def go(g, taken, count):
+        while g < N and (g in taken or not near[g]):
+            g += 1
+        if g == N:
+            best[0] = max(best[0], count)
+            return
+        if count+(N-g+1)//2 <= best[0]:
+            return
+        for h in near[g]:
+            if h > g and h not in taken:
+                go(g+1, taken | {h}, count+1)
+        go(g+1, taken, count)
+
+    go(0, frozenset(), 0)
+    return N//2-len(links)-best[0]
+
+
+def study(adj, k):
+    """(fewest bars, fewest bars without a relay in k directions or None, largest star)."""
+    H = halves(adj) if len(adj) > 1 else []
+    d, ways = all_fewest(H)
+    need = conflicts(H)
+    star = biggest_star(adj)
+    if d <= k:
+        return d, d, star
+    for links in ways:
+        bar = bar_of(len(H)//2, links)
+        if colourable({(bar[g//2], bar[h//2]) for g, h in need if bar[g//2] != bar[h//2]}, k):
+            return d, d, star
+    best = min((bars_needed(H, c) for c in free_colourings(H, k)), default=None)
+    return d, best, star
+
+
+def biggest_star(adj):
+    """The most neighbours of one vertex, no two of them on a common square. A convex star."""
+    best = 0
+    n = len(adj)
+    for w in range(n):
+        near = [v for v in range(n) if adj[w] >> v & 1]
+        fit = {v: {u for u in near if u != v and adj[u] & adj[v] == 1 << w} for v in near}
+
+        def go(size, left):
+            nonlocal best
+            best = max(best, size)
+            if size+len(left) <= best:
+                return
+            left = list(left)
+            for i, v in enumerate(left):
+                go(size+1, [u for u in left[i+1:] if u in fit[v]])
+        go(0, near)
+    return best
+
+
+def edges(adj):
+    return " ".join("%d-%d" % (u, v) for u in range(len(adj)) for v in range(u+1, len(adj))
+                    if adj[u] >> v & 1)
+
+
+def survey(top, ks=(2, 3)):
+    """Counts for every number of vertices, and the first graphs of each kind."""
+    level = median_graphs(top)
+    for n in range(1, top+1):
+        for g in level[n]:
+            assert n > 8 or is_median(g)
+            H = halves(g) if n > 1 else []
+            assert conflicts(H) == open_corners(g, H)
+            assert 2*all_fewest(H)[0] <= n or n == 1
+        line = "%2d vertices, %5d median graphs." % (n, len(level[n]))
+        for k in ks:
+            got = [(study(g, k), g) for g in level[n]]
+            never = [(s, g) for s, g in got if s[1] is None]
+            more = [(s, g) for s, g in got if s[1] is not None and s[1] > s[0]]
+            plain = [(s, g) for s, g in never if s[2] < 2*k+1]
+            line += " k=%d: relay %d, more bars %d, relay without a star %d." % (k, len(never), len(more),
+                                                                                len(plain))
+            for name, found in (("relay", never), ("more bars", more), ("no star", plain)):
+                if found and (k, name) not in survey.seen:
+                    survey.seen.add((k, name))
+                    for s, g in found[:6]:
+                        line += "\n   first for k=%d, %s: bars %s, %s" % (k, name, s[:2], edges(g))
+        print(line, flush=True)
+    return level
+
+
+survey.seen = set()
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1].isdigit():
+        survey(int(sys.argv[1]))
+    else:
+        print(__doc__)
+EOF
+cd /root/work/relay-bars && PYTHONHASHSEED=0 timeout 500 python3 -B lab/relay_bars.py 8
+===== PRINTED
+ 1 vertices,     1 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 2 vertices,     1 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 3 vertices,     1 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 4 vertices,     3 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 5 vertices,     4 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 6 vertices,    11 median graphs. k=2: relay 1, more bars 0, relay without a star 0.
+   first for k=2, relay: bars (3, None), 0-1 0-2 0-3 0-4 0-5 k=3: relay 0, more bars 0, relay without a star 0.
+ 7 vertices,    23 median graphs. k=2: relay 3, more bars 0, relay without a star 1.
+   first for k=2, no star: bars (3, None), 0-1 0-2 0-3 0-4 0-5 1-6 5-6 k=3: relay 0, more bars 0, relay without a star 0.
+ 8 vertices,    69 median graphs. k=2: relay 10, more bars 1, relay without a star 4.
+   first for k=2, more bars: bars (3, 4), 0-1 0-2 0-3 0-6 1-4 1-5 1-7 6-7 k=3: relay 1, more bars 0, relay without a star 0.
+   first for k=3, relay: bars (4, None), 0-1 0-2 0-3 0-4 0-5 0-6 0-7
+
+===== COMMAND
+cd /root/work/relay-bars && (time PYTHONHASHSEED=0 timeout 580 python3 -B lab/relay_bars.py 10) 2>&1 | tail -20
+===== PRINTED
+ 1 vertices,     1 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 2 vertices,     1 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 3 vertices,     1 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 4 vertices,     3 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 5 vertices,     4 median graphs. k=2: relay 0, more bars 0, relay without a star 0. k=3: relay 0, more bars 0, relay without a star 0.
+ 6 vertices,    11 median graphs. k=2: relay 1, more bars 0, relay without a star 0.
+   first for k=2, relay: bars (3, None), 0-1 0-2 0-3 0-4 0-5 k=3: relay 0, more bars 0, relay without a star 0.
+ 7 vertices,    23 median graphs. k=2: relay 3, more bars 0, relay without a star 1.
+   first for k=2, no star: bars (3, None), 0-1 0-2 0-3 0-4 0-5 1-6 5-6 k=3: relay 0, more bars 0, relay without a star 0.
+ 8 vertices,    69 median graphs. k=2: relay 10, more bars 1, relay without a star 4.
+   first for k=2, more bars: bars (3, 4), 0-1 0-2 0-3 0-6 1-4 1-5 1-7 6-7 k=3: relay 1, more bars 0, relay without a star 0.
+   first for k=3, relay: bars (4, None), 0-1 0-2 0-3 0-4 0-5 0-6 0-7
+ 9 vertices,   178 median graphs. k=2: relay 34, more bars 9, relay without a star 16. k=3: relay 3, more bars 0, relay without a star 1.
+   first for k=3, no star: bars (4, None), 0-1 0-2 0-3 0-4 0-5 0-6 0-7 1-8 7-8
+10 vertices,   567 median graphs. k=2: relay 124, more bars 54, relay without a star 64. k=3: relay 10, more bars 0, relay without a star 4.
+
+real	0m8.198s
+user	0m8.140s
+sys	0m0.024s
+
+===== COMMAND
+cd /root/work/relay-bars && python3 - <<'EOF'
+p='lab/relay_bars.py'
+s=open(p).read()
+a=s.index("def edges(adj):")
+new='''def local_block(adj, H, k):
+    """True if the bars that can move at one vertex already need a relay."""
+    near = {}
+    for g, h in conflicts(H):
+        near.setdefault(g, set()).add(h)
+        near.setdefault(h, set()).add(g)
+    for w in range(len(adj)):
+        here = [next(i for i, h in enumerate(H) if h >> v & 1 and not h >> w & 1)
+                for v in range(len(adj)) if adj[w] >> v & 1]
+        here.sort(key=lambda g: -len(near.get(g, set()) & set(here)))
+        col = {}
+
+        def go(r):
+            if r == len(here):
+                return True
+            g = here[r]
+            for c in range(min(k, len(set(col.values()))+1)):
+                col[g] = c
+                if all(sum(col.get(h) == col[x] for h in near.get(x, ())) <= 1 for x in here[:r+1]):
+                    if go(r+1):
+                        return True
+                del col[g]
+            return False
+        if not go(0):
+            return True
+    return False
+
+
+def one_order(H, members, apart):
+    """Intervals of one relay for the halves in `members` such that halves with a common vertex meet, the
+    two halves of a wall meet, and the pairs in `apart` do not. Returns an order of left ends or None."""
+    M = sorted(members)
+    must = {g: {h for h in M if h != g and (h//2 == g//2 or H[g] & H[h])} for g in M}
+    bad = {g: set() for g in M}
+    for g, h in apart:
+        bad[g].add(h)
+        bad[h].add(g)
+    dead = set()
+
+    def go(started, order):
+        if len(order) == len(M):
+            return order
+        key = frozenset(started)
+        if key in dead:
+            return None
+        open_ = {h for h in started if must[h]-started}
+        for g in M:
+            if g not in started and not bad[g] & open_:
+                got = go(started | {g}, order+[g])
+                if got:
+                    return got
+        dead.add(key)
+        return None
+    return go(frozenset(), [])
+
+
+def one_relay(H):
+    """Directions 0 and 1 for the walls such that a single relay across the bars of direction 0 is enough.
+    Returns (directions, order of left ends) or None. Here every wall of direction 0 is a bar of its own
+    or sits on one bar with others. That makes no difference to the relay."""
+    m = len(H)//2
+    need = conflicts(H)
+    for bits in sorted(range(1 << m), key=lambda b: bin(b).count('1')):
+        side = [bits >> w & 1 for w in range(m)]
+        count = {}
+        for g, h in need:
+            if side[g//2] == side[h//2] == 1:
+                count[g] = count.get(g, 0)+1
+                count[h] = count.get(h, 0)+1
+        if max(count.values(), default=0) > 1:
+            continue
+        apart = [(g, h) for g, h in need if side[g//2] == side[h//2] == 0]
+        order = one_order(H, {x for p in apart for x in (p[0], p[0] ^ 1, p[1], p[1] ^ 1)}, apart)
+        if order is not None:
+            return side, order
+    return None
+
+
+'''
+s=s[:a]+new+s[a:]
+s=s.replace('''            plain = [(s, g) for s, g in never if s[2] < 2*k+1]
+            line += " k=%d: relay %d, more bars %d, relay without a star %d." % (k, len(never), len(more),
+                                                                                len(plain))
+            for name, found in (("relay", never), ("more bars", more), ("no star", plain)):''','''            plain = [(s, g) for s, g in never if s[2] < 2*k+1]
+            wide = [(s, g) for s, g in plain if not local_block(g, halves(g), k)]
+            line += "\\n   k=%d: %d need a relay, %d of them have no star with %d tips and %d no vertex that " \\
+                "forces it. %d need more bars instead." % (k, len(never), len(plain), 2*k+1, len(wide), len(more))
+            if more:
+                line += " At most %d more." % max(s[1]-s[0] for s, g in more)
+            if k == 2:
+                two = [g for s, g in never if one_relay(halves(g)) is None]
+                line += " One relay is not enough for %d." % len(two)
+                if two:
+                    line += " "+edges(two[0])
+            for name, found in (("relay", never), ("more bars", more), ("no star", plain),
+                                ("no single vertex", wide)):''')
+open(p,'w').write(s)
+EOF
+(time PYTHONHASHSEED=0 timeout 580 python3 -B lab/relay_bars.py 10) 2>&1 | tail -42
+===== PRINTED
+ 1 vertices,     1 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 2 vertices,     1 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 3 vertices,     1 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 4 vertices,     3 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 5 vertices,     4 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 6 vertices,    11 median graphs.
+   k=2: 1 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   first for k=2, relay: bars (3, None), 0-1 0-2 0-3 0-4 0-5
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 7 vertices,    23 median graphs.
+   k=2: 3 need a relay, 1 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   first for k=2, no star: bars (3, None), 0-1 0-2 0-3 0-4 0-5 1-6 5-6
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 8 vertices,    69 median graphs.
+   k=2: 10 need a relay, 4 of them have no star with 5 tips and 0 no vertex that forces it. 1 need more bars instead. At most 1 more. One relay is not enough for 0.
+   first for k=2, more bars: bars (3, 4), 0-1 0-2 0-3 0-6 1-4 1-5 1-7 6-7
+   k=3: 1 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+   first for k=3, relay: bars (4, None), 0-1 0-2 0-3 0-4 0-5 0-6 0-7
+ 9 vertices,   178 median graphs.
+   k=2: 34 need a relay, 16 of them have no star with 5 tips and 0 no vertex that forces it. 9 need more bars instead. At most 2 more. One relay is not enough for 0.
+   k=3: 3 need a relay, 1 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+   first for k=3, no star: bars (4, None), 0-1 0-2 0-3 0-4 0-5 0-6 0-7 1-8 7-8
+10 vertices,   567 median graphs.
+   k=2: 124 need a relay, 64 of them have no star with 5 tips and 1 no vertex that forces it. 54 need more bars instead. At most 2 more. One relay is not enough for 0.
+   first for k=2, no single vertex: bars (3, None), 0-1 0-2 0-4 0-6 0-8 1-3 1-5 1-7 1-9 4-5 6-7 8-9
+   k=3: 10 need a relay, 4 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+
+real	0m15.597s
+user	0m15.401s
+sys	0m0.080s
+
+===== COMMAND
+mkdir -p /root/work/relay-bars/proofs && cd /root/work/relay-bars/proofs && cat > RelayBars.lean <<'EOF'
+import PairGates
+
+/-!
+Straight bars in few directions, and the hidden bars they need.
+
+Bars of one direction never cross, so no stud joins them. `Free` says that two bars have no stud in
+common and `Laid` that this holds for every two bars of one direction. A relay is a hidden bar.
+`Shows M P` says that the visible bars of `M` show exactly the poses in `P`. Every legal pose shows
+one, the poses with one reading are joined by steps of relays alone, and every step between two
+poses of `P` can be made.
+
+* `no_star`: in `k` directions no machine without relays has one pose with more than `2k` neighbours
+  and nothing else. `star_fits` shows that `2k` neighbours are possible.
+* `flat_laid`, `no_star_flat`, `no_star_thick`: if studs reach the next layer only, two directions do
+  as much as many, and five neighbours are never possible, even with bars of any height.
+* `Shows.exact`, `no_visible_cost`: relays cost no visible move.
+* `relay_moves`: a contact that relays settle costs a hidden move.
+* `one_relay`: one relay serves a star with any number of tips.
+* `relays_apart`: relays without studs among themselves settle one of several independent conflicts
+  each. `relays_any` bounds the number of relays when they may touch each other too.
+* `stars_apart`, `stars_any`: the same for `n` stars that do not interfere.
+
+A step moves one bar by one place. See research/bars/relay_bars_median.md.
+-/
+
+namespace RelayBars
+open PairGates
+
+universe u v w
+
+/-! ## Counting -/
+
+/-- There is no room for more than `b` different numbers below `b`. -/
+theorem pigeons : ∀ (a b : Nat) (f : Nat → Nat), (∀ i, i < a → f i < b) →
+    (∀ i j, i < a → j < a → f i = f j → i = j) → a ≤ b
+  | 0, _, _, _, _ => Nat.zero_le _
+  | a + 1, 0, f, small, _ => absurd (small 0 (Nat.succ_pos a)) (Nat.not_lt_zero _)
+  | a + 1, b + 1, f, small, inj => by
+    refine Nat.succ_le_succ (pigeons a b (fun i => if f i = b then f a else f i) ?_ ?_)
+    · intro i hi
+      have h1 := small i (by omega)
+      have h2 := small a (by omega)
+      show (if f i = b then f a else f i) < b
+      by_cases e : f i = b
+      · rw [if_pos e]
+        have ne : f a ≠ b := fun e' => by
+          have := inj i a (by omega) (by omega) (e.trans e'.symm)
+          omega
+        omega
+      · rw [if_neg e]; omega
+    · intro i j hi hj e
+      have back : ∀ x y, x < a → y < a → f x = f a → f y ≠ b → f a ≠ f y → True := by
+        intros; trivial
+      have e : (if f i = b then f a else f i) = (if f j = b then f a else f j) := e
+      by_cases ei : f i = b
+      · by_cases ej : f j = b
+        · exact inj i j (by omega) (by omega) (ei.trans ej.symm)
+        · rw [if_pos ei, if_neg ej] at e
+          have := inj a j (by omega) (by omega) e
+          omega
+      · by_cases ej : f j = b
+        · rw [if_neg ei, if_pos ej] at e
+          have := inj i a (by omega) (by omega) e
+          omega
+        · rw [if_neg ei, if_neg ej] at e
+          exact inj i j (by omega) (by omega) e
+
+theorem pigeons_fin {a b : Nat} (f : Fin a → Fin b) (inj : ∀ i j, f i = f j → i = j) : a ≤ b := by
+  refine pigeons a b (fun i => if h : i < a then (f ⟨i,h⟩).val else 0) ?_ ?_
+  · intro i hi
+    show (if h : i < a then (f ⟨i,h⟩).val else 0) < b
+    rw [dif_pos hi]; exact (f ⟨i,hi⟩).isLt
+  · intro i j hi hj e
+    have e : (if h : i < a then (f ⟨i,h⟩).val else 0) = (if h : j < a then (f ⟨j,h⟩).val else 0) := e
+    rw [dif_pos hi, dif_pos hj] at e
+    exact congrArg Fin.val (inj _ _ (Fin.ext e))
+
+/-! ## Directions -/
+
+section
+
+variable {I : Type u} [DecidableEq I] {M : Machine I} {k : Nat}
+
+/-- No stud joins the bars `i` and `j`. -/
+def Free (M : Machine I) (i j : I) : Prop :=
+  ∀ x y, x ≤ M.top i → y ≤ M.top j → M.ok i j x y ∧ M.ok j i y x
+
+/-- The bars lie in `k` directions, and studs join only bars of different directions. -/
+def Laid (M : Machine I) (dir : I → Fin k) : Prop := ∀ i j, i ≠ j → dir i = dir j → Free M i j
+
+/-- If one bar can go to `a` and another one to `b`, and no stud joins the two, then both can. -/
+theorem both_steps {i j : I} {a b : Nat} {c : I → Nat} (ne : i ≠ j) (fr : Free M i j)
+    (ha : M.Legal (put i a c)) (hb : M.Legal (put j b c)) : M.Legal (put i a (put j b c)) := by
+  have la := ha.low i
+  have lb := hb.low j
+  rw [put_same] at la lb
+  constructor
+  · intro l
+    by_cases e : l = i
+    · subst e; rw [put_same]; exact la
+    · rw [put_other e]; exact hb.low l
+  · intro l m lm
+    by_cases el : l = i
+    · subst el
+      have em : m ≠ l := Ne.symm lm
+      rw [put_same, put_other em]
+      by_cases ej : m = j
+      · subst ej; rw [put_same]; exact (fr a b la lb).1
+      · have h := ha.fit l m lm
+        rw [put_same, put_other em] at h
+        rw [put_other ej]; exact h
+    · by_cases em : m = i
+      · subst em
+        rw [put_same, put_other el]
+        by_cases ej : l = j
+        · subst ej; rw [put_same]; exact (fr a b la lb).2
+        · have h := ha.fit l m lm
+          rw [put_same, put_other el] at h
+          rw [put_other ej]; exact h
+      · rw [put_other el, put_other em]; exact hb.fit l m lm
+
+/-- One step of the bar `t.1` from the pose `c`, up if `t.2` is true and down otherwise. -/
+def turn (c : I → Nat) (t : I × Bool) : I → Nat :=
+  put t.1 (if t.2 then c t.1 + 1 else c t.1 - 1) c
+
+/-- The poses that can be reached from `c` are `c` itself and its neighbours in the directions
+`tip`. So the graph of poses is a star. -/
+structure Star {T : Type v} (M : Machine I) (c : I → Nat) (tip : T → I × Bool) : Prop where
+  legal : M.Legal c
+  inj : ∀ m n, tip m = tip n → m = n
+  low : ∀ m, (tip m).2 = false → 0 < c (tip m).1
+  reach : ∀ q, Steps M c q ↔ q = c ∨ ∃ m, q = turn c (tip m)
+
+theorem turn_slide {c : I → Nat} {t : I × Bool} (low : t.2 = false → 0 < c t.1) :
+    Slide t.1 c (turn c t) := by
+  constructor
+  · unfold turn
+    rw [put_same]
+    cases h : t.2 with
+    | true => simp
+    | false => have := low h; simp; omega
+  · intro j ne; exact put_other ne _ _
+
+theorem turn_at (c : I → Nat) (t : I × Bool) (low : t.2 = false → 0 < c t.1) :
+    turn c t t.1 ≠ c t.1 := by
+  have := (turn_slide low).one
+  omega
+
+theorem steps_legal {p q : I → Nat} (h : Steps M p q) (lp : M.Legal p) : M.Legal q := by
+  induction h with
+  | stop => exact lp
+  | slide _ lq _ _ ih => exact ih lq
+
+variable {T : Type v} {c : I → Nat} {tip : T → I × Bool}
+
+theorem Star.tip_legal (h : Star M c tip) (m : T) : M.Legal (turn c (tip m)) :=
+  steps_legal ((h.reach _).2 (.inr ⟨m,rfl⟩)) h.legal
+
+/-- In a star any two bars that can move at the centre share a stud. -/
+theorem Star.touch (h : Star M c tip) {m n : T} (ne : (tip m).1 ≠ (tip n).1) :
+    ¬ Free M (tip m).1 (tip n).1 := by
+  intro fr
+  have lm := h.tip_legal m
+  have ln := h.tip_legal n
+  have l := both_steps ne fr lm ln
+  have s := turn_slide (h.low n)
+  have far : Steps M c (put (tip m).1 (if (tip m).2 then c (tip m).1 + 1 else c (tip m).1 - 1)
+      (turn c (tip n))) := by
+    refine .slide h.legal ln s (.slide (i := (tip m).1) ln l ?_ (.stop _))
+    have same : turn c (tip n) (tip m).1 = c (tip m).1 := put_other ne _ _
+    constructor
+    · rw [put_same, same]
+      have := (turn_slide (h.low m)).one
+      unfold turn at this
+      rw [put_same] at this
+      exact this
+    · intro j e; exact put_other e _ _
+  have at_m : ∀ x : Nat, put (tip m).1 x (turn c (tip n)) (tip m).1 = x := fun x => put_same _ _ _
+  have at_n : ∀ x : Nat, put (tip m).1 x (turn c (tip n)) (tip n).1 = turn c (tip n) (tip n).1 :=
+    fun x => put_other (Ne.symm ne) _ _
+  have mm := turn_at c (tip m) (h.low m)
+  have nn := turn_at c (tip n) (h.low n)
+  unfold turn at mm
+  rw [put_same] at mm
+  cases (h.reach _).1 far with
+  | inl e =>
+    have := congrFun e (tip n).1
+    rw [at_n] at this
+    exact nn this
+  | inr e =>
+    obtain ⟨o,e⟩ := e
+    have em := congrFun e (tip m).1
+    have en := congrFun e (tip n).1
+    rw [at_m] at em
+    rw [at_n] at en
+    by_cases x : (tip o).1 = (tip m).1
+    · have : turn c (tip o) (tip n).1 = c (tip n).1 := put_other (fun y => ne (x.symm.trans y.symm)) _ _
+      exact nn (en.trans this)
+    · have : turn c (tip o) (tip m).1 = c (tip m).1 := put_other (fun y => x y.symm) _ _
+      exact mm (em.trans this)
+
+/-- **A star with more than `2k` tips needs a relay in `k` directions**, with any number of visible
+bars of any length. -/
+theorem no_star {n : Nat} {tip : Fin n → I × Bool} {dir : I → Fin k} (laid : Laid M dir)
+    (big : 2 * k < n) : ¬ Star M c tip := by
+  intro h
+  have room : ∀ m, 2 * (dir (tip m).1).val + (if (tip m).2 then 1 else 0) < 2 * k := by
+    intro m
+    have := (dir (tip m).1).isLt
+    split <;> omega
+  have := pigeons_fin (fun m => (⟨_,room m⟩ : Fin (2 * k))) ?_
+  · omega
+  · intro m o e
+    have e : 2 * (dir (tip m).1).val + (if (tip m).2 then 1 else 0) =
+        2 * (dir (tip o).1).val + (if (tip o).2 then 1 else 0) := congrArg Fin.val e
+    have d : dir (tip m).1 = dir (tip o).1 := Fin.ext (by split at e <;> split at e <;> omega)
+    have b : (tip m).2 = (tip o).2 := by
+      cases x : (tip m).2 <;> cases y : (tip o).2 <;> simp [x,y] at e ⊢ <;> omega
+    by_cases ne : (tip m).1 = (tip o).1
+    · exact h.inj m o (Prod.ext ne b)
+    · exact absurd (laid _ _ ne d) (h.touch ne)
+
+/-- `k` bars with three places, one in each direction. Any two of them have four studs, one at each
+corner, so at most one bar is off its middle place. -/
+def cross (k : Nat) : Machine (Fin k) where
+  top _ := 2
+  ok _ _ x y := x = 1 ∨ y = 1
+
+/-- The bound is sharp. `k` bars in `k` directions show a star with `2k` tips and need no relay. -/
+theorem star_fits (k : Nat) : Laid (cross k) (fun i => i) ∧
+    Star (cross k) (fun _ => 1) (fun t : Fin k × Bool => t) := by
+  have one : ∀ t : Fin k × Bool, (cross k).Legal (turn (fun _ => 1) t) := by
+    intro t
+    constructor
+    · intro i
+      show turn _ t i ≤ 2
+      unfold turn put
+      split <;> (try split) <;> omega
+    · intro i j ne
+      show turn _ t i = 1 ∨ turn _ t j = 1
+      unfold turn
+      by_cases e : i = t.1
+      · exact .inr (put_other (fun x => ne (e.trans x.symm)) _ _)
+      · exact .inl (put_other e _ _)
+  have mid : (cross k).Legal (fun _ => 1) := ⟨fun _ => by show 1 ≤ 2; omega,fun _ _ _ => .inl rfl⟩
+  refine ⟨fun i j ne e => absurd e ne,mid,fun _ _ e => e,fun _ _ => by show 0 < 1; omega,?_⟩
+  intro q
+  constructor
+  · intro h
+    have lq := steps_legal h mid
+    by_cases e : ∃ i, q i ≠ 1
+    · obtain ⟨i,hi⟩ := e
+      refine .inr ⟨(i,decide (q i = 2)),?_⟩
+      have low := lq.low i
+      have low : q i ≤ 2 := low
+      funext j
+      show q j = put i (if decide (q i = 2) then 1 + 1 else 1 - 1) (fun _ => 1) j
+      by_cases ji : j = i
+      · subst ji; rw [put_same]
+        by_cases two : q j = 2
+        · simp [two]
+        · simp [two]; omega
+      · rw [put_other ji]
+        cases lq.fit j i ji with
+        | inl h => exact h
+        | inr h => exact absurd h hi
+    · refine .inl (funext fun i => Classical.byContradiction fun h => e ⟨i,h⟩)
+  · intro h
+    cases h with
+    | inl e => rw [e]; exact .stop _
+    | inr e =>
+      obtain ⟨t,e⟩ := e
+      rw [e]
+      exact .slide mid (one t) (turn_slide fun _ => by show 0 < 1; omega) (.stop _)
+
+/-! ## Layers -/
+
+/-- If every stud joins two neighbouring layers, then odd and even layers are as good as two
+directions. Further layers and directions add nothing. -/
+theorem flat_laid {layer : I → Nat} (stud : ∀ i j, i ≠ j → ¬ Free M i j →
+    layer i = layer j + 1 ∨ layer j = layer i + 1) :
+    Laid M (fun i => (⟨layer i % 2,Nat.mod_lt _ (by omega)⟩ : Fin 2)) := by
+  intro i j ne e
+  have e : layer i % 2 = layer j % 2 := congrArg Fin.val e
+  apply Classical.byContradiction
+  intro h
+  have := stud i j ne h
+  omega
+
+/-- With studs that reach the next layer only, a star with five tips needs a relay in any number of
+directions and layers. -/
+theorem no_star_flat {n : Nat} {tip : Fin n → I × Bool} {layer : I → Nat}
+    (stud : ∀ i j, i ≠ j → ¬ Free M i j → layer i = layer j + 1 ∨ layer j = layer i + 1)
+    (big : 4 < n) : ¬ Star M c tip :=
+  no_star (flat_laid stud) (by omega)
+
+/-- The same when a bar may fill several layers, from `lo` to `hi`, and a stud joins the top of one
+bar to the bottom of another. -/
+theorem no_star_thick {n : Nat} {tip : Fin n → I × Bool} {lo hi : I → Nat}
+    (thick : ∀ i, lo i ≤ hi i)
+    (stud : ∀ i j, i ≠ j → ¬ Free M i j → lo i = hi j + 1 ∨ lo j = hi i + 1)
+    (big : 4 < n) : ¬ Star M c tip := by
+  intro h
+  have third : ∀ a b : I, ∃ m, (tip m).1 ≠ a ∧ (tip m).1 ≠ b := by
+    intro a b
+    apply Classical.byContradiction
+    intro none
+    have two : ∀ m, (tip m).1 = a ∨ (tip m).1 = b := by
+      intro m
+      by_cases x : (tip m).1 = a
+      · exact .inl x
+      · exact .inr (Classical.byContradiction fun y => none ⟨m,x,y⟩)
+    have room : ∀ m, (if (tip m).1 = a then 2 else 0) + (if (tip m).2 then 1 else 0) < 4 := by
+      intro m; split <;> split <;> omega
+    have := pigeons_fin (fun m => (⟨_,room m⟩ : Fin 4)) ?_
+    · omega
+    · intro m o e
+      have e : (if (tip m).1 = a then 2 else 0) + (if (tip m).2 then 1 else 0) =
+          (if (tip o).1 = a then 2 else 0) + (if (tip o).2 then 1 else 0) := congrArg Fin.val e
+      have b' : (tip m).2 = (tip o).2 := by
+        cases x : (tip m).2 <;> cases y : (tip o).2 <;> simp [x,y] at e ⊢ <;>
+          (split at e <;> split at e <;> omega)
+      have a' : (tip m).1 = (tip o).1 := by
+        by_cases x : (tip m).1 = a <;> by_cases y : (tip o).1 = a
+        · exact x.trans y.symm
+        · rw [if_pos x, if_neg y] at e; split at e <;> split at e <;> omega
+        · rw [if_neg x, if_pos y] at e; split at e <;> split at e <;> omega
+        · exact ((two m).resolve_left x).trans ((two o).resolve_left y).symm
+      exact h.inj m o (Prod.ext a' b')
+  obtain ⟨m,_,_⟩ := third (tip ⟨0,by omega⟩).1 (tip ⟨0,by omega⟩).1
+  obtain ⟨n,nm,_⟩ := third (tip m).1 (tip m).1
+  obtain ⟨o,om,on⟩ := third (tip m).1 (tip n).1
+  have t1 := stud _ _ nm (h.touch nm)
+  have t2 := stud _ _ om (h.touch om)
+  have t3 := stud _ _ on (h.touch on)
+  have := thick (tip m).1
+  have := thick (tip n).1
+  have := thick (tip o).1
+  omega
+
+end
+
+end RelayBars
+EOF
+time lean4 RelayBars.lean
+===== PRINTED
+Exit code 1
+RelayBars.lean:52:11: warning: unused variable `back`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+RelayBars.lean:149:0: warning: automatically included section variable(s) unused in theorem 'RelayBars.steps_legal':
+  [DecidableEq I]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq I] in theorem ...
+note: this linter can be disabled with `set_option linter.unusedSectionVars false`
+RelayBars.lean:238:32: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 2
+  b ≥ 0
+  a ≥ 0
+  a - b ≤ -1
+where
+ a := ↑↑t.fst
+ b := ↑k
+ c := ↑((fun x => 1) t.fst)
+RelayBars.lean:238:32: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 4
+  b ≥ 0
+  a ≥ 0
+  a - b ≤ -1
+where
+ a := ↑↑t.fst
+ b := ↑k
+ c := ↑((fun x => 1) t.fst)
+RelayBars.lean:238:32: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≤ -1
+  b ≥ 0
+  b - c ≥ 1
+  b - d ≤ -1
+  a ≥ 3
+where
+ a := ↑((fun x => 1) i)
+ b := ↑↑t.fst
+ c := ↑↑i
+ d := ↑k
+RelayBars.lean:235:4: error: unsolved goals
+case low.isTrue.isTrue
+k : Nat
+t : Fin k × Bool
+i : Fin k
+h✝¹ : i = t.fst
+h✝ : t.snd = true
+⊢ (fun x => 1) t.fst + 1 ≤ 2
+
+case low.isTrue.isFalse
+k : Nat
+t : Fin k × Bool
+i : Fin k
+h✝¹ : i = t.fst
+h✝ : ¬t.snd = true
+⊢ (fun x => 1) t.fst - 1 ≤ 2
+
+case low.isFalse
+k : Nat
+t : Fin k × Bool
+i : Fin k
+h✝ : ¬i = t.fst
+⊢ (fun x => 1) i ≤ 2
+RelayBars.lean:280:0: warning: automatically included section variable(s) unused in theorem 'RelayBars.flat_laid':
+  [DecidableEq I]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq I] in theorem ...
+note: this linter can be disabled with `set_option linter.unusedSectionVars false`
+lean exit 1
+
+real	0m2.431s
+user	0m2.336s
+sys	0m0.062s

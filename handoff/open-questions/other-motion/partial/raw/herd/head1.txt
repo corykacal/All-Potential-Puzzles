@@ -1,0 +1,47 @@
+/-!
+One weight and a box that may be turned over replace the latch.
+
+Prepend `Motion.lean`. Check the joined file with `lean`. Lean 4.12.0, no other library.
+
+Solid parts that only stop each other never make a one-way move (`one_way_needed` in
+`OneLatch.lean`). There one latch with a house rule is added. Here nothing is ruled. Some parts are
+moved by the hand, and every such move can be taken back. One more part is a weight that the hand
+never touches. It falls as far as it can. The player may turn the box over, and then the weight
+falls the other way. This file finds out exactly what the weight adds.
+
+What is proved:
+
+* `one_weight`. Three heights of the weight are enough for every finite puzzle, also with one-way
+  moves. For N positions the other parts have 3 N arrangements. Plays with k changes match
+  solutions with k moves, from every state.
+* `two_heights`. Two heights are never enough. If the weight has only two heights, every play can be
+  taken back by turning the box over at the right time.
+* `only_falling`. Turning over is needed too. Let there be as many weights as you like, and let
+  nothing lift them, so the box always stands upright. Then a puzzle can be played exactly when
+  each of its moves that lies on a round trip can be reversed.
+* `weight_is_latch`. Take any parts with a latch and a button. The house rule says that the latch
+  comes out only while the button is in. With the weight the rule is not needed, and everything
+  else stays the same.
+* `solid`. The latch, the button and the weight can be three solid parts in a hollow of eighteen
+  cubes. All shifts by whole cubes are allowed, and exactly the wanted arrangements fit.
+
+How it works. While the latch is out, it sits in a notch of the weight and holds the weight in the
+middle. When the latch goes in, the weight is free and falls to the bottom, or to the top if the box
+lies on its head. It never stops in the middle by itself. So the notch is not in front of the latch
+any more, and the latch is stuck. To free it, push the button in while the weight is at the bottom.
+This closes the top. Then turn the box over. Now the weight falls only to the middle, and the latch
+can come out. With two heights this fails, because both of them are ends of a fall.
+
+What was known. `FallingLatch.lean` has a domino that falls behind a bolt in an upright box. There
+the button lifts the domino. Here the hand lifts nothing, and the box is safe on its feet and on
+its head. Pins that fall and have to be turned away are common in old puzzle boxes. No earlier
+source was found for a theorem of this kind, which is not a proof that none exists.
+
+What is not covered. The fall is over before the hand pushes again. A box that lies on its side lets
+the weight slide freely, and then it can stand in the middle and the latch can be taken back. So the
+box has only two poses here. Friction, momentum and shaking are not treated. `one_weight` speaks of
+arrangements of the other parts. That solid parts can have these arrangements follows from
+`PlatesOnRods.lean` for parts with two places, and the joint of these files is not in Lean. `solid`
+says which arrangements fit. It does not treat the way the hand reaches the parts.
+-/
+

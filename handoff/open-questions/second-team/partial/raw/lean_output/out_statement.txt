@@ -1,0 +1,4 @@
+/tmp/tmp.VRFVtnG57I/F.lean:738:14: warning: unused variable `b`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.VRFVtnG57I/F.lean:754:28: warning: unused variable `z`
+note: this linter can be disabled with `set_option linter.unusedVariables false`

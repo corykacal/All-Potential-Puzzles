@@ -2,18 +2,26 @@
 
 **In some puzzles a move can't be taken back: a ball drops into a hole, a part clicks into place. A box in which every part can turn back never makes such a move. Give one single shaft a ratchet, and the box plays every finite puzzle, with all its one-way moves and with solutions of the same lengths. The ratchet only has to hold at one place of its circle. Everywhere else it may swing freely.**
 
-[OneRatchet.lean](../../proofs/OneRatchet.lean) proves the statements about places, clicks and rules. This note adds the solids: the tooth, the pawl and continuous turning. It builds on [crossed_shafts.md](crossed_shafts.md), where every reversible puzzle becomes a box of shafts that only turn. [one_ratchet.py](../../lab/one_ratchet.py) checks small cases by full search.
+This builds on [crossed_shafts.md](crossed_shafts.md), where every reversible puzzle becomes a box of straight shafts that only turn. [OneRatchet.lean](../../proofs/OneRatchet.lean) proves the statements about places, clicks and rules. [RatchetShafts.lean](../../proofs/RatchetShafts.lean) joins them with continuous turning: one shaft of that box gets a tooth and a pawl, and then the box is the puzzle, one-way moves included. [one_ratchet.py](../../lab/one_ratchet.py) checks small cases by full search.
 
 | Question | Answer | Status |
 | --- | --- | --- |
-| Is one ratchet enough for all one-way moves? | Yes, with exact solution lengths | Lean for places and clicks, written for solids |
+| Is one ratchet enough for all one-way moves? | Yes, with exact solution lengths | Lean, for shafts and fans with thickness that turn continuously and a pawl that is given by its law |
+| Is there a tooth and a pawl with this law? | Yes, a wheel with one tooth and a springy pawl at the end of one shaft | written |
 | What happens without it? | Only reversible puzzles | Lean |
 | How many stops does it need? | Three. Two are never enough | Lean |
 | At how many gaps must it hold? | At one | Lean |
 | Which one-way parts are enough? | Exactly those with a step that can't be taken back directly but lies on a round trip | Lean |
 | Are many snaps as good as one ratchet? | No, no number of them is enough | Lean |
 | How much play may it have between teeth? | Any amount, if the teeth are fixed on the shaft | Lean |
-| And if it catches anywhere, after some play? | It needs blank places on the shaft that are longer than the play | Lean in clicks, written in degrees |
+| And if it catches anywhere, after some play? | It needs blank places on the shaft, at least as long as the play | Lean in clicks, written in degrees |
+
+## Unfinished
+
+- **In Lean.** Everything in the table above that says Lean. The main statement is `every_puzzle` in RatchetShafts.lean.
+- **Written only.** That a wheel with one tooth and a springy pawl obey the law of the pawl and touch no other part (section "The tooth and the pawl"). That sectors of a disc have the properties of the fans (Lemmas 1 and 2 of crossed_shafts.md). The count of full turns. The bound in degrees for a clutch with play.
+- **Only computed.** For a clutch with a play of one, two or three stops, this machine fails with fewer blank stops than play. Lean has only the case without blank stops, and there for every machine.
+- **Not done.** Nothing was drawn or printed. The next step is the spiral wheel and the pawl as a list of points, as in `Shapes` of CrossedShafts.lean, and then a proof of `Pawl` for them. The pawl is a second thing that turns, so the proof needs its angle as a function of the angle of the wheel.
 
 ## The machine
 
@@ -79,13 +87,17 @@ Between two such angles the shaft is free to turn both ways.
 
 **The pawl disturbs nothing.** Put the wheel at the end of the ratcheted shaft, past the last crossing and inside a chamber of its own. By crossed_shafts.md every other contact happens at a crossing. The pawl touches only the wheel and its own pivot. The wheel belongs to the ratcheted shaft and touches nothing else. So the pawl limits the angle of this one shaft and of no other, and the contacts of all other parts are as before. The pressure of the spring turns this one shaft back a little or brakes it. It pushes on no other shaft unless two fans already touch.
 
-**Theorem (written).** *Take two poses in which no two parts meet and the step does not stand exactly at the pawl. Take settings x and y that they show, where the observer writes a below the angle τ and b above it. There is a continuous motion from the first pose to the second that obeys the pawl, with exactly k changes of the picture, if and only if the rules have a play from x to y with exactly k changes in which the ratchet never goes from b to a.*
+**Theorem** (`motion_iff_play`, `solids_iff_play`, Lean). *Take two poses in which no two parts meet and the step does not stand exactly at the pawl. Take settings x and y that they show, where a pose shows a only below the angle τ and b only above it. There is a continuous motion from the first pose to the second that obeys the pawl, with exactly k changes of the picture, if and only if the rules have a play from x to y with exactly k changes in which the ratchet never goes from b to a.*
 
-*Proof.* Lemmas and numbers are those of crossed_shafts.md. They hold for shafts with different numbers of places.
+All shafts may turn at the same time, at any speeds, and stop anywhere. As in crossed_shafts.md the number k belongs to the record of an observer. In a border without a tooth he may write back and forth, but no record has fewer changes than a shortest solution. The lemmas in the proof are those of crossed_shafts.md.
 
-*From a motion to a play.* By Lemma 4 there is an observer. For the ratcheted shaft let him write b as soon as the angle is τ + 360 m or more, near a border between a and b. This record is right, because in the border the shaft shows both places. Near every time it can be kept still or changed once: if the angle is below τ + 360 m at a time, it is below for a while before and after. If it is τ + 360 m or more, the pawl keeps it there from then on, and before this time the record was a or b, so at this time at most the change from a to b has to be written. A change from b to a would need an angle below τ + 360 m after one above it, in the same turn. The pawl forbids this. Places a and b have no other border, since there are three places. By Lemma 3 every record is legal.
+*From a motion to a play.* By Lemma 4 there is an observer. For the ratcheted shaft let him write b as soon as the pawl has dropped. This record is right, because in the border the shaft shows both places. Let the shaft be below the step at one time and not below it at a later time. Then there is one first moment at which it reaches the step, and the pawl keeps it at the step or above it from then on. At this moment the observer changes a to b. A change from b to a would need an angle below the step after one above it, in the same turn. The pawl forbids this. The places a and b have no other border, since there are three places. By Lemma 3 every record is legal. (`observer_exists`, `watch_play`)
 
 *From a play to a motion.* Lemma 6 turns rule shafts only. In Lemma 7 one shaft turns straight to a neighboring place. If it is the ratcheted shaft, the turns a to b, b to c and c to a go forward, and c to b and a to c go back over borders without a tooth. So the pawl allows all of them. Lemma 8 turns every shaft straight to the middle of the place that it shows. For the ratcheted shaft the middle of a lies below τ and the middle of b above it, on the same side as the shaft itself. So this turn does not pass the tooth, and it can be made in both directions. ∎
+
+Together with the machine above this gives the main statement.
+
+**Theorem** (`every_puzzle`, Lean). *For every finite puzzle, with one-way moves or not, there is a plan of crossed shafts with one ratcheted shaft such that every solid box with this plan is the puzzle. Every position is shown. Between any two of its poses there is a motion with exactly k changes of the picture exactly when the puzzle has a solution with exactly k moves.* As above, the ratcheted shaft does not start or end exactly at the step. A fan stands on the line at least 85 degrees to each side of its places on the ratcheted shaft and on the rule shafts, and at least 130 degrees on all others.
 
 **How exact must the tooth be?** The angle τ has to lie where the fans show both a and b. With the half width σ of crossed_shafts.md this is the range from 120° - σ to σ. For σ = 85° the tooth may be up to 25 degrees off in both directions.
 
@@ -97,7 +109,7 @@ A snap works once. After k uses of k snaps nothing one-way is left. A ratchet is
 
 *Proof.* Let p to q be a move, and let some solution lead from q back to p. Choose one state that shows p and one that shows q. Play from the first to the second with one change, and then back to the first. The element has made a round trip. So each of its steps can be taken back, and the first play can be run backward. It goes from q to p with one change. So q to p is a move. ∎
 
-The proof needs no count and no bound on the size of the element. All snaps together are one element, and it never returns. So no number of snaps plays the smallest ring, three positions with moves 1 to 2, 2 to 3 and 3 to 1 (`snaps_fail`). Snaps can still play puzzles in which one-way moves never lie on a round trip, such as a puzzle that ends with one click.
+The proof needs no count and no bound on the size of the element. All snaps together are one element, and it never returns. How many snaps a puzzle without one-way moves on round trips needs is answered by `single_use` in SingleUse.lean: the largest number of one-way moves on a route. So no number of snaps plays the smallest ring, three positions with moves 1 to 2, 2 to 3 and 3 to 1 (`snaps_fail`). Snaps can still play puzzles in which one-way moves never lie on a round trip, such as a puzzle that ends with one click.
 
 **Theorem** (`enough_iff`, Lean). *An element is enough for every finite puzzle if and only if it has a step from a stop d to a stop e such that it has no step from e to d, but some walk from e to d.*
 
@@ -124,13 +136,29 @@ $$ \psi<\frac{360L}{L+3}. $$
 
 Every play below one full turn is fine with enough blank places. One blank place is enough for a play below 90 degrees.
 
+## Other one-way parts
+
+All of these replace the same house rule of [OneLatch.lean](../../proofs/OneLatch.lean), "the latch comes out only while the button is in". So each of them plays every finite puzzle. In the first four rows the other parts slide, and the count of their places grows with the number of positions.
+
+| One-way part | What makes it one-way | What is needed at least | File |
+| --- | --- | --- | --- |
+| Sprung pawl | a hidden pawl jumps down by itself, and the button lifts it with a slope | one pawl | SpringLatch.lean |
+| Snap with two landscapes | the hand is too weak to open it while the button is out | exactly which pairs of landscapes will do | PushLatch.lean |
+| Magnet | a strong driver pushes it in, the button pushes it out weakly | two strengths | MagnetLatch.lean |
+| Weight in a box that is turned over | it falls as far as it can | three heights. Two heights, or never turning the box over, are not enough | OneWeight.lean |
+| **Ratcheted shaft** | a pawl drops behind one tooth | three stops and one tooth | RatchetShafts.lean |
+
+What the ratchet adds: all parts turn, the size follows a circuit, and the element needs no button. `enough_iff` covers all rows from one side. A part with stops is enough exactly when one of its steps can't be taken back directly but lies on a round trip. The latch with its button has such a step. A weight that only falls has none, and neither have snaps that work once. For weights this is `only_falling`, which fits `round_trips`.
+
 ## What is checked by program
 
 [one_ratchet.py](../../lab/one_ratchet.py) explores all states of the machine for words of one bit: three to five stops with every set of free gaps, two stops, and clutches with a play of one to three stops. It also turns small boxes of two and three shafts with a pawl on a grid of 30 degrees, with all shafts turning at once, and compares the least number of changes with the rules for 40 random lists of rules. All results agree with the statements above.
 
 ## Not covered
 
-- The force of the spring, friction, wear, and a pawl that drops late.
+- The force of the spring, friction, wear, a pawl that drops late, and a pawl that can be lifted.
+- A pose in which the step stands exactly at the pawl. It can't go back from there, although it still shows the place a.
+- Like CrossedShafts.lean, the Lean file takes fans as outlines with four listed properties and does not ask that they are rigid. That rigid sectors have the properties is written there.
 - Hidden turns. Only changes of the shown position are counted. Each move can need about 4n + 4g of them.
 - The size of the circuit in `every_circuit`. It is finite and can be large. A puzzle with a good circuit gets a small box.
 - Play in the bearings together with the pawl. Theorem 3 of crossed_shafts.md treats the bearings alone.

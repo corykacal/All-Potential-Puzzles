@@ -1,0 +1,51 @@
+/-!
+Parts that work once.
+
+Prepend `Motion.lean`.
+
+A tab breaks. A weight drops into a hole. A seal is torn, two parts are glued, a pin falls out of
+the box. Each of these is a part with two places that goes from the first to the second and never
+back. This file says which puzzles can be built when such parts are the only thing that can't be
+taken back.
+
+The model. `Kit M r` says that the mechanism `M` has `n` parts that wear out, and part `i` has
+`r i` uses. A step never gives a use back. A step that uses nothing can be taken back, as the slide
+of a solid part can. A single-use part has `r i = 1`. A move `p` to `q` of a puzzle is one-way when
+`q` to `p` is not a move. `Within Z n` says that no solution route of `Z` has more than `n` one-way
+moves. A route may start anywhere.
+
+What is proved:
+
+* `single_use_iff`. A puzzle can be played with `n` single-use parts exactly when no route has more
+  than `n` one-way moves. Played means `Mech.Is`: from every state the same solutions with the same
+  numbers of moves.
+* `uses_iff`. Parts with several uses can be mixed in any way. Only the sum of the uses counts.
+* `none_iff`. No part is needed exactly when every move can be reversed.
+* `loops_iff`. A finite puzzle can be played with some number of single-use parts exactly when no
+  one-way move lies on a loop. Then one part less than there are positions is enough.
+* `stairs_iff`. The staircase with `n + 1` places needs exactly `n`. So no number is enough for all.
+* `from_start`. If every position can be reached from a start, only routes from the start count.
+* `Kit.price` and `stock_price`. A play with `m` one-way moves uses up at least `m` uses in every
+  machine, and exactly `m` in the machine of this file. This is what a reset has to give back.
+* `Kit.no_return`. After a play with a one-way move no play leads back to the look of the start.
+* `Kit.show_wear`. If every position can also be shown while a certain part is worn out, then this
+  part was not needed. So wear that has no effect on the other parts is worth nothing.
+
+How it works. If a play uses nothing, it can be played backwards. So a one-way move always uses
+something. For the other direction the state is the position with the number of uses so far. Only
+those states are kept from which the remaining uses are enough.
+
+The same with solid blocks is in `SingleUseBox.lean`. Puzzles with a one-way move on a loop need a
+part that can be used without end. One latch is enough for all of them (`OneLatch.lean`).
+
+What was known. Demaine, Hendrickson and Lynch, Toward a general theory of motion planning
+complexity (2018, https://arxiv.org/abs/1812.03592), study a walker in a maze of small devices. They
+call a device a DAG gadget when its states never repeat. They show that every such device has a
+passage that works once (Lemma 17) and that mazes of them are in NP (Lemma 18), while mazes of
+reversible devices can be PSPACE-complete. They do not count how many are needed. No earlier source
+for the count was found in a short search.
+
+Not covered. Nothing is said about forces, or about whether a tab breaks when it should. A step may
+change several things at once. A part that wears out by chance, or by being shaken, is not treated.
+-/
+

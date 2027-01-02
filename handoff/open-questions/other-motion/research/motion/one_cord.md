@@ -1,6 +1,8 @@
-# One cord is worth many hidden solids, and a channel of wedges is worth one cord
+# One cord counts many parts at once, and a channel of wedges does the same
 
-**A cord of fixed length that runs around many parts makes no puzzle that solid parts cannot make. A row of wedges in a channel does the same, move for move. But if the plates have only two places and no side play, one cord can replace many hidden parts. For "at most k of n plates are in" a single hidden part needs exactly as many places as there are ways to choose k of n things.**
+Status: statements 1 to 4, 6 and 7 are accepted by Lean, statement 5 is a written proof. Read a second time, with repairs listed at the end. The place of this note among string, wire, hinges and paper is in [soft_parts.md](soft_parts.md).
+
+**Here a cord is only a limit on length. Such a cord makes no puzzle that solid parts cannot make. A row of wedges in a channel does the same, move for move. But if the plates have only two places and no side play, hidden solid parts need many places for what one cord does. For "at most k of n plates are in" a single hidden part needs exactly as many places as there are ways to choose k of n things. A cord that remembers on which side of a post it runs is a different thing, see [winding_string.md](winding_string.md).**
 
 The Lean proofs are in [OneCord.lean](../../proofs/OneCord.lean). They use the language of [Motion.lean](../../proofs/Motion.lean).
 
@@ -8,7 +10,7 @@ The Lean proofs are in [OneCord.lean](../../proofs/OneCord.lean). They use the l
 
 There are n parts. While part i is in place p, the cord around it uses up the length w(i, p), a whole number. A cord of length L allows a setting when the used lengths add up to at most L. A plate that is laced w times uses w units when it is in and none when it is out. A plate mounted the other way round uses them when it is out. So one cord can also express "x + y is at most z + L", with the plate z mounted the other way round. With two-place plates one cord is exactly one linear inequality (a threshold rule).
 
-A move changes the place of one part. Slack cords have no say.
+A move changes the place of one part. Slack cords have no say. The used lengths simply add up. This fits a cord that runs through a fixed guide on each side of every part. If the cord runs straight from one moving part to the next one, its length depends on both places, and the model does not cover it.
 
 ## The theorems
 
@@ -24,7 +26,7 @@ For a single cord the wedge can be the tip of the part itself. Then nothing is h
 
 $$q^m\ \ge\ \binom nk ,\qquad\text{and for } m=1 \text{ this is also enough.}$$
 
-One cord, laced once around each plate with slack for k of them, is the same rule. So it saves at least $\log\binom nk/\log q$ hidden solids. For three of ten plates, one loose part needs 120 places.
+One cord, laced once around each plate with slack for k of them, is the same rule. So it replaces at least $\log\binom nk/\log q$ hidden solids with q places each. This is a bound on places. It does not say that one cord beats one solid part, since by statement 3 one loose part with enough places is enough. For three of ten plates that part needs 120 places.
 
 **5. Counters in groups (written).** With places $q=(k+1)2^g$ it takes at most $\lceil n/g\rceil$ hidden parts. *Proof.* Cut the plates into groups of g. The hidden part of a group stands at a pair (c, S), where S is a set of plates of the group and $c+|S|\le k$. A plate may be in only if it is in S. Neighbors with (c, S) and (c', S') need $c+|S|\le c'$. Then at most k plates are in. For a move of plate i, first shrink every S to the plates that are in, from left to right, and lower every c as far as it goes. Then raise the counts right of the group of i as far as they go, from right to left. If the new setting is legal, there is now room for one more in this group. Only hidden parts moved so far, and then i can move. $\square$
 
@@ -32,7 +34,7 @@ For $n=2k$ and $2^g\ge k+1$ we have $\log_2 q\le 2g$. Theorem 4 asks for at leas
 
 **6. Which rules cords make (Lean, `cords_iff_closed`).** If plates that are out leave the cords alone, cords make exactly the rules that allow some setting and that pulling out never breaks.
 
-**7. The fewest cords (Lean, `fewest_cords`, known).** Some pairs of plates may not be in together, and no three plates are forbidden pairwise. The fewest cords are then the fewest plates that meet all forbidden pairs. So k separate pairs need exactly k cords (`pairs_cords`), and a ring of n plates, n at least 4, in which neighbors exclude each other needs n/2 cords, rounded up. Weights and lacing from the other side do not help.
+**7. The fewest cords (Lean, `fewest_cords`, known).** Some pairs of plates may not be in together, and no three plates are forbidden pairwise. The fewest cords are then the fewest plates that meet all forbidden pairs. So k separate pairs need exactly k cords (Lean, `pairs_cords`). A ring of n plates, n at least 4, in which neighbors exclude each other needs n/2 cords, rounded up (written, by counting the plates that meet all neighbors). Weights and lacing from the other side do not help.
 
 ## Why it works
 
@@ -57,7 +59,7 @@ A short search found no earlier source for statements 1 to 5.
 
 ## What is not covered
 
-Cords are thin, do not stretch, do not rub and never catch. The length used on the way between two places is not treated. Contacts are given as pairs of places, not as shapes. A hidden part may go between any two of its places that fit the plates. Statement 2 holds for every way in which hidden parts move. It says nothing about rules that already forbid pairs, where direct contacts between plates help.
+Cords are thin, do not stretch, do not rub and never catch. A real cord rubs at every bend, and the pull that is needed grows fast with the number of bends. So with many parts the slack may not reach the far end. The length used on the way between two places is not treated, and neither is the width of a wedge on the way. With two places this matters only if more is needed halfway than at both ends. Contacts are given as pairs of places, not as shapes. A hidden part may go between any two of its places that fit the plates. Statement 2 holds for every way in which hidden parts move. It says nothing about rules that already forbid pairs, where direct contacts between plates help.
 
 ## For a designer
 
@@ -67,3 +69,18 @@ The building block is a cord that counts: "no more than three of these ten", wit
 
 - How many hidden parts with q places does "at most k of n" need when q is small, such as 3 or k + 1? First step: compute n = 4, k = 2, q = 3 and compare with [two hidden bars for every three switches](../bars/hidden_two_thirds.md), which settles "not all in" for parts on straight tracks.
 - Can solids with two-place plates and hidden parts on straight tracks reach the bound for one cord up to a constant? First step: put the pairs (c, S) of statement 5 on a line for g = 1 and test which moves are lost.
+
+## Second reading
+
+Every definition and main statement was compared with this note, and the file was run again. It has no gaps and uses only the three usual axioms.
+
+| Claim | Verdict |
+| --- | --- |
+| 1 `wedges_are`, `cords_alike` | Right. The statement is about a box given by a table of places, and the hypotheses are met by every list of cords. |
+| 2, 3, 4 `solids_need`, `one_solid`, `count_need`, `count_one` | Right. They bound places. The old title and "saves hidden solids" sounded like a bound for solids with any number of places, and that is false. |
+| 5 groups | Right. Each step of the proof was checked. |
+| 6, 7 `cords_iff_closed`, `fewest_cords`, `pairs_cords` | Right. The ring example is not in Lean and is now marked as written. |
+| Blocks count only to one | Right as a written argument. |
+| "A cord adds nothing" | Overstated before. It holds for a cord that only limits length. |
+
+Repairs: title, first paragraph, the rule for adding lengths, the remark on places after statement 4, the mark on the ring example, and friction. Checked in the sources: the patent on the filing cabinet, and Dechter's statements on one value for each solution and on "exactly one of n". The report of Chvatal and Hammer was not opened again.

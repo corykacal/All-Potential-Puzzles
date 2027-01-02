@@ -14,14 +14,14 @@
 - status: lean
 - where: proofs/WindingString.lean `lamp_tells_all` `nothing_iff_no_loop` `thread_size` `count_closed` `one_post` `posts_size`; research/motion/winding_string.md
 - says: If only the walker's place and a lamp for a free thread are seen, different taut threads still play differently. An endless thread is replaced by a finite mechanism exactly when the walker can reach no loop. With d+1 ways at every place a thread that reaches L corridors needs exactly 2L+1 states for d = 1 and ((d+1)d^L-2)/(d-1) for larger d.
-- limits: The lamp theorems need a maze without double corridors and finitely many corridors. For posts with one place the shape itself has to be seen. The box of solids comes from a separate theorem.
+- limits: The numbers count states and not parts. The lamp theorems need a maze without double corridors, and the finite ones need finitely many corridors. For posts with one place the shape itself has to be seen. The box of solids comes from `soft_parts_bridge`.
 - for: M bound
 - needs: thread_unfolds
 
 ### unseen_turns
 - status: lean
 - where: proofs/WindingString.lean `dark_is_switch`; research/motion/winding_string.md
-- says: If the player sees only whether the thread is free, a thread of any length in any maze is one switch with two positions.
+- says: If the player sees only whether the thread is free, a thread of any length in any maze is one switch with two positions. At least one corridor leaves from the start and the thread is long enough for it.
 - limits: Hidden moves are free and not counted.
 - for: M limit
 - needs: Motion

@@ -1,8 +1,12 @@
 # A part that is out never has to go back in
 
-Take a puzzle of loose parts that only block each other, such as a burr. However badly you have played so far, you can finish without putting any part back. This holds for every shape and every motion. It also tells exactly which take-apart puzzles exist, and each of them can be made from straight bars in one box.
+**Status:** Lean for everything marked so. Read a second time, see the end. **Unfinished:** solids that need no house rule. A written proof exists in the notes on taking apart, see below.
+
+Take a puzzle of loose parts that only block each other, such as a burr, where every step can be taken back. However badly you have played so far, you can finish without putting any part back. This holds for every shape and every motion of this kind. It also tells exactly which take-apart puzzles exist, and each of them can be made from straight bars in one box, if one bar at a time is moved all the way.
 
 Everything marked **Lean** is in [TakeApart.lean](../../proofs/TakeApart.lean).
+
+**The same subject in `research/apart/`.** Parts 1 and 5 below are also proved in `proofs/OutSets.lean` (`no_dead_end`, `families_iff`, `single_families_iff`), see [removal_orders.md](../apart/removal_orders.md). For part 5 that file is stronger: a list of rules about pairs of parts plays every such family, also with groups that leave together. For part 3 the stronger statement is in [universal_take_apart.md](../apart/universal_take_apart.md). There positions may tell more than which parts are out, and play is free, with hidden bars in place of the house rule. But it is a written proof. Its Lean file, also named `TakeApart.lean`, has both directions for lists of rules about hidden bars. The step from those rules to solids is written and not yet in Lean. So part 3 here is the strongest exact statement with solids that Lean accepts, and the other one is stronger as soon as that step is done. Parts 2 and 4 are only here. Until both folders are filed, the other notes are in `handoff/open-questions/take-apart/`.
 
 ## The theorem
 
@@ -11,8 +15,8 @@ A position tells which of the n parts are out. A move takes parts out or puts pa
 1. **No return is ever needed** (`never_back`, **Lean**). Suppose some parts could be brought out from the start. Then they can be brought out from every position that the player has reached, and no part that is out goes in again on the way. Parts may have any shape, turn, move in groups, shift around inside and be hidden.
 2. **Building never needs a part to come out again** (`only_in`, **Lean**). If the puzzle comes apart completely, every reachable position is built from the loose parts by only putting parts in.
 3. **The exact class** (`take_apart_iff`, **Lean**). Take a puzzle in which every move takes one part out or puts one back. Loose parts can show it exactly when moves can be reversed and a move stays possible when more parts are out. Every such puzzle is also a box with n straight bars. The box and the bars are connected solids made of unit cubes, and the bars only slide. The house rule of the box is to bring one bar all the way out, or all the way home, before you touch the next one.
-4. **Solutions are short** (`out_first`, `short`, **Lean**). In the puzzles of part 3 a shortest solution may first take parts out and then put parts back. Each part goes out at most once and in at most once. So fewer than 2n moves are enough. For bars that can only leave in one fixed order, taking out the last one alone needs exactly 2n-1 moves (**computed** for n up to 7). All others must leave and come back.
-5. **What can come out without a return** (`single_families`, `union_families`, **Lean**). If parts leave one by one, the sets that can come out form exactly an antimatroid. That is a family that contains the empty set and all unions, and in which every other set has a part whose removal leaves a set of the family. If groups may leave together, every family with the empty set and all unions occurs, and no other. For groups this is shown for the rules and not for solids.
+4. **Solutions are short** (`out_first`, `short`, **Lean**). In the puzzles of part 3 a shortest solution may first take parts out and then put parts back. Each part goes out at most once and in at most once. So fewer than 2n moves are enough. This can't be improved. For bars that can only leave in one fixed order, taking out the last one alone needs exactly 2n-1 moves (**written** for every n, and computed for n up to 7). All others must be out when the last one leaves, and they must be home at the end. So each of them moves twice. Out in the order 1 to n and back in the order n-1 to 1 does it.
+5. **What can come out without a return** (`single_families`, `union_families`, **Lean**). If parts leave one by one, the sets that can come out form exactly an antimatroid. That is a family that contains the empty set and all unions, and in which every other set has a part whose removal leaves a set of the family. If groups may leave together, every family with the empty set and all unions occurs, and no other. For groups this is shown here for the rules and not for solids.
 
 The program [bar_box.py](../../lab/bar_box.py) builds the cubes. [test_bar_box.py](../../lab/test_bar_box.py) searches all slides of random boxes with up to four bars and compares them with the rules.
 
@@ -56,6 +60,20 @@ We searched the web for disassembly, reinsertion and antimatroids. No earlier re
 
 ## Open
 
-- Can solids play every puzzle of part 3 in free play, without the house rule? First step: two bars with two lanes each, where a bar blocks from every place inside the box.
-- Can a group that leaves together be added to the bars? First step: two bars that hook into each other and share one lane.
+- Can these n bars alone, without hidden ones, play every puzzle of part 3 in free play? With hidden bars there is a written proof, see the top. First step: two bars with two lanes each, where a bar blocks from every place inside the box.
+- Can a group that leaves together be added to the bars? For rules about pairs of parts `OutSets.lean` has it. First step: two bars that hook into each other and share one lane.
 - Which puzzles can be shown when one part helps? First step: list all puzzles with two parts and one pusher.
+
+## Second reading
+
+Every definition and every main statement was read against this note. The Lean file and the test of the program were run again.
+
+| Claim | Verdict |
+|---|---|
+| 1, 2, no return is needed | Right. The words "every step can be taken back" were missing in the first paragraph |
+| 3, the exact class | Right. The box and the bars are real solids in Lean, and "can come out" is a search of all slides of one bar. The house rule is part of the statement and is now in the first paragraph |
+| 4, fewer than 2n moves | Right, and sharp for every n. The note had only computed this up to 7 |
+| 5, families | Right. Proved twice, see the top |
+| `must_go_back` | Right as a list of states. It is not a drawn solid |
+
+File name: two files are called `TakeApart.lean`. Not checked: the books on antimatroids, known from summaries.

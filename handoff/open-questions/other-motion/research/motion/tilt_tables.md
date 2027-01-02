@@ -1,5 +1,7 @@
 # Which tables of tilts one ball in a maze can have
 
+Status: the theorem is accepted by Lean. The counts are computed. The section on other mazes is written or unchecked, as marked. Read a second time, see the last section.
+
 A ball lies in a flat maze on a square grid. Tilt it left, right, up or down, and the ball rolls until the next wall. Write down for each resting place where each tilt leads. This is the **tilt table**. Which tables are possible? There is an exact answer with three conditions that are easy to check, and a small program turns every table that passes into a maze. So a designer can draw the map of moves first and get the maze afterwards.
 
 ## The theorem
@@ -51,7 +53,7 @@ The smallest tables with condition 1 that fail condition 2 have two places. Ther
 
 ## Connection to other notes
 
-A table is a finite mechanism in the sense of `proofs/Motion.lean`, with a step for every tilt. So one ball in a maze adds no new puzzle to sliding solids with one latch. It saves parts: one ball and fixed walls. [One ball](one_ball.md) treats the converse, where extra resting places are allowed and every finite puzzle can be played. The present note says which puzzles need no extra place. [Shared tilt](shared_tilt.md) treats balls that block each other, where `two_balls` does not apply.
+A table is a finite mechanism in the sense of `proofs/Motion.lean`, with a step for every tilt. So one ball in a maze adds no new puzzle to sliding solids with one latch. It saves parts: one ball and fixed walls. [One ball](one_ball.md) treats the converse, where extra resting places are allowed and every finite puzzle can be played. The present note says which puzzles need no extra place. [Shared tilt](shared_tilt.md) treats many balls in separate mazes that share any number of commands. By `two_balls` such a herd is again one ball in one maze when the commands are the four tilts. Balls that block each other are treated in neither note.
 
 ## What was known
 
@@ -63,7 +65,7 @@ No earlier result with the exact conditions was found in the repository or in si
 
 ## What is not covered
 
-Speed, friction, a tilt that is stopped halfway, diagonal tilts, balls that block each other, and the thickness of walls. The box of n by n cells is not claimed to be the smallest.
+Speed, friction, a tilt that is changed while the ball still rolls, diagonal tilts, balls that block each other, and the thickness of walls. A ball that is stopped on a crossing can leave its row, and then the table no longer holds. The box of n by n cells is not claimed to be the smallest. That a real round ball with some play follows such a table is not shown here. For mazes in space there are [cells of a suitable shape](../tilt/tilt_solid.md), also for [slow turns between the tilts](../tilt/tilt_turn.md), without friction and momentum.
 
 ## For a designer
 
@@ -75,10 +77,24 @@ python3 -B lab/tilt_table.py my_table.json
 
 with a line such as `"a": ["a", "b", "a", "c"]` for each place, in the order left, right, up, down. The program prints the maze or names the condition that fails, with the circle if there is one. To get a hard puzzle, choose the map at random among tables that pass and keep those with a long shortest solution.
 
-**To try.** Two balls on one board, each in its own small maze, must reach their goals at the same moment. By `two_balls` a single maze with up to n times m places has the same solutions. So the pair of 5 by 5 mazes hides a maze with up to 625 places, and no player sees it.
+**To try.** Two balls on one board, each in its own small maze, must reach their goals at the same moment. By `two_balls` a single maze with up to n times m places has the same solutions. So two mazes of 5 by 5 cells stand for one maze with up to 625 places.
 
 ## Open
 
 - How few cells does a table need? First step: let two rows share a line when their columns allow it, and compare with a search for four places.
 - Is the condition for six tilts easy to check? The choice which of two rows comes first on a line looks like a scheduling problem. First step: search for small tables where the demands have no circle but every choice fails.
 - Which tables do walls at 45 degrees give, if the ball turns by a right angle there? First step: list all tables of boards with 3 by 3 cells and look for a broken law.
+
+## Second reading
+
+| Claim | Verdict |
+| --- | --- |
+| `tilt_table`, `maze_of_good` | Right. Every tilt from every listed place has to end at the listed place, so the statement can fail, as `twisted_band` shows. |
+| `levels_add_nothing`, `two_balls`, `two_ghosts` | Right. Lean has two balls. More balls follow by repeating the step (written). |
+| `apart_of_ends`, `twisted_band` | Right. |
+| Numbers of tables up to 5 places, 72 twisted ones | The program and its test were run again and give the same numbers. |
+| Six tilts in space, tunnels | The written arguments were followed and hold. |
+| Link to the note on shared tilts | Wrong, that note has no balls that block each other. Corrected. |
+| No earlier exact answer | One more web search found none. Tilt Automata was asked again: it has the two laws and no list of possible tables. |
+
+The model is fair for a ball that fills its corridor and for tilts that are held until it rests. The Lean file is unchanged, was run again and uses only the three usual axioms.

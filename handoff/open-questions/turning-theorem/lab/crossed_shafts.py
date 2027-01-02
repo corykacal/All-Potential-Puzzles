@@ -230,8 +230,8 @@ def parts(box):
            for i, q in enumerate(box.places)]
     high = [dict(name=f"rule {r + 1}", along="y", line=dict(x=r * s.pitch, z=s.height),
                  radius=s.axle, start=-margin - 6, end=span_y + margin + 6,
-                 stops={f"switch {i + 1} in {sorted(a)}": 120 * k for k, (i, a) in enumerate(rule)},
-                 fans=[]) for r, rule in enumerate(box.rules)]
+                 stops={f"switch {i + 1} in {sorted(a)}": [120 * k for k in range(3) if rule[k] == (i, a)]
+                        for i, a in rule}, fans=[]) for r, rule in enumerate(box.rules)]
     for i, r, switch_arcs, rule_arcs in box.crossings():
         for shaft, at, arcs, other in ((low[i], r * s.pitch, switch_arcs, high[r]["name"]),
                                        (high[r], i * s.pitch, rule_arcs, low[i]["name"])):

@@ -69,10 +69,11 @@ at a choice while the shaft that this choice names stands wrong. This is a law a
 that cross, and `Fits` has no other law. Any two places of a rule shaft are neighbors. So the rule
 shaft can always go from one met choice to another.
 
-What is written only. The step from angles to places is in one_ratchet.md and crossed_shafts.md:
-fans whose contacts are exactly the law `Fits`, continuous turning of all shafts at once, and the
-tooth and the pawl of the ratchet. CrossedShafts.lean treats continuous turning of such shafts
-without a ratchet.
+From angles to places. CrossedShafts.lean treats continuous turning of such shafts without a
+ratchet. RatchetShafts.lean joins it with this file: shafts that turn continuously, one of them with
+a pawl, play every finite puzzle. What is written only, in one_ratchet.md and crossed_shafts.md, is
+that sectors of a disc have the contacts that are used there, and that a tooth and a springy pawl
+obey the law of the pawl.
 
 Not covered. The force of the pawl, friction, and wear. The steps between two moves are not
 counted. The circuit of `every_puzzle` can be large. `ratchet_shafts` takes any circuit.

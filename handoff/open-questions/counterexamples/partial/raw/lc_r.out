@@ -1,0 +1,4 @@
+'RestingSwitches.switches_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestingSwitches.one_solid_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestingSwitches.one_solid_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RestingSwitches.switches_rest' depends on axioms: [propext, Classical.choice, Quot.sound]

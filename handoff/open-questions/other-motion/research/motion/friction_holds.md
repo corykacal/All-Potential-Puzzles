@@ -1,5 +1,7 @@
 # A hand that only pushes needs no latch, only one loose part that it can't touch
 
+**Status:** Lean for the five numbered statements. Read a second time, see the end. **Unfinished:** the smallest tile. How the loose plate compares with a weight, a pawl, a magnet and a ratchet is in [one_way_parts.md](one_way_parts.md).
+
 Solid parts that slide can always slide back. Until now a one-way move needed a latch, and the latch needed a spring or a weight. It also works with friction alone. Let the hand push and never pull, and let every part that is not pushed stay where it is. Then a fixed board, one peg for the hand and one loose plate are enough for every finite puzzle, with any one-way moves. The plate has to be out of the hand's reach. If the hand can push every part, every play can be taken back.
 
 ## The theorem
@@ -20,7 +22,7 @@ Point 4 does not forbid every one-way move. Two blocks in a row can go ahead wit
 
 **Taking back.** After a push some parts are one step ahead. Push one of them back. It can only meet parts that are ahead as well, because the old arrangement had room for all the others. So fewer parts are ahead than before. Go on until none is.
 
-**The board.** Tiles lie in N rows and N columns. Here is one tile, with north at the top and the plate in the west:
+**The board.** Tiles lie in N rows and N columns. Take care with the words: here the tiles of one **row** lie one behind the other from south to north, and the tiles of one **column** lie side by side from west to east. Here is one tile, with north at the top and the plate in the west:
 
 ```
  A r . o o
@@ -52,7 +54,7 @@ A short search found no earlier statement that one pushed part in all is enough,
 
 ## What is not covered
 
-- Friction enters only as the rule that parts stay. How strong it has to be, tilting and jamming are not treated.
+- Friction enters only as the rule that parts stay. Without it a loose plate could drift back by itself or be shaken back, and then nothing here holds. How strong it has to be, tilting and jamming are not treated.
 - Parts are whole cubes and never turn. Gaps are not treated.
 - The hollow is closed. How the hand holds the peg is not solved by the proof. A magnet under the board could do it.
 - To change the puzzle the lid comes off and another plate goes in.
@@ -74,3 +76,20 @@ A short search found no earlier statement that one pushed part in all is enough,
 
 - **How small can a tile be?** The tile here has 20 cells. First step: search all tiles with 4 by 4 cells by computer, with the same two rules for M and D.
 - **Does the plate survive a real print?** A push at the rim turns the plate a little. First step: take the rule for off-center pushes in `crossbar_tolerance.md` and find the guide length for a board with four positions.
+
+## Second reading
+
+Every definition and every main statement was read against this note. The Lean file and the program with its test were run again. The picture of the tile was compared cell by cell with the groove and the bumps in Lean.
+
+| Claim | Verdict |
+|---|---|
+| 1, 2, taking back | Right. One push may need several pushes to be taken back |
+| 3, one loose plate | Right. It is a machine of its own and not the box with the latch |
+| 4, a part out of reach is needed | Right. It gives a way back by some row of moves, not by one move. The note says so |
+| 5, gaps close | Right |
+| "Two moving parts are the least" | Right, by point 4 |
+| The picture | Right, but "row" and "column" read the wrong way round for anyone who looks at it. Repaired |
+| Groove of 5N by 4N cells, 20 by 16 for four positions | Right |
+| "No latch" | Right as a count of parts. The plate does what a latch does: it remembers, and the hand can't take it back in place |
+
+The model is fair for slow pushes with friction that is larger than any tilt or shake. Two things are assumed: nothing pulls, and the peg doesn't drag the plate by rubbing on it. The second one was not said in this note before. In a print, leave a gap between peg and plate except at the bumps. Checked: the passage in the report of 1997, in a machine summary. Not checked: its proof.

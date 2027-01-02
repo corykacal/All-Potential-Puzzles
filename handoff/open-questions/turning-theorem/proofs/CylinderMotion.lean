@@ -6,7 +6,8 @@ Prepend `GridMotion.lean`.
 
 Take a puzzle whose parts all turn about one axis and slide along it, like rings, drums, nested
 sleeves, lock dials or a maze cylinder. A full turn has `N` clicks, and the shaft is divided into
-layers. At every radius a part fills some of the cells that are one click wide and one layer high.
+layers. Cut the space around the shaft into rings, so that inside a ring no pattern changes with the
+radius. In every ring a part fills some of the cells that are one click wide and one layer high.
 Any number of parts can move at once, at different speeds and by any number of turns. This reaches
 nothing that whole steps do not reach. In a whole step one group of parts turns by one click or
 slides by one layer. So a search by clicks misses nothing.
@@ -25,6 +26,10 @@ What is proved:
   The readings at the end also count the full turns. Two readings of one place differ by full turns.
 * `run_iff_clicks`: a continuous motion joins two whole arrangements exactly when a walk of whole
   steps joins them. `run_iff_rounded` says the same for ends that are not whole.
+* `unrolled_iff_clicks`: the same with the count of full turns. The steps can make as many full turns
+  with every part as the motion does.
+* `sealed_pockets`: an example in which the answer is no. A pin fits into two closed pockets and
+  cannot get from one to the other.
 * `search_complete`: a plain search finds exactly the arrangements that the real puzzle reaches. It
   keeps every turn between `0` and `N - 1`, moves a group by one click or one layer, and asks only
   that no cell of the grid is used twice. It does not have to look at the motion between two clicks.
@@ -54,12 +59,15 @@ What is taken from the solids without a Lean proof:
   measured in clicks and layers, and for a thread the height is measured from the thread. This change
   of readings is continuous in both directions.
 * Two parts made of cells overlap in some open region exactly when an open cell of one meets an open
-  cell of the other.
+  cell of the other. The radii where some pattern changes do not count as rings. Two sleeves that
+  touch there are in different rings and do not overlap.
 
-Radii are only names here. A part never changes its radius, so any set of names will do, and the
-pattern can be different at every radius.
+Rings are only names here. A part never changes its radius, so any set of names will do, and the
+pattern can be different in every ring. In `printed_iff_clicks` the names are thinner rings, and `mid`
+is a thin ring around one radius.
 
-Not covered: a part that can turn about a second axis, tilting in the gaps, threads with two
+Not covered: a part that can turn about a second axis, tilting in the gaps, shifting sideways off the
+axis, threads with two
 different leads, and level faces together with threads. `research/universal/one_shaft.md` shows that
 whole clicks can fail for the last two. Nothing is said about the number of steps, travel or loops.
 
@@ -237,7 +245,7 @@ def wrap [Line T] (N L : Int) (a : P → Ax → T) : P → Place N L T :=
 
 /-! ### Solids around a shaft -/
 
-/-- The part `p` stands at the place `x` and has the point `y` at the radius `r` inside one of its
+/-- The part `p` stands at the place `x` and has the point `y` in the ring `r` inside one of its
 cells. -/
 def Fills [Line T] {N L : Int} (shape : P → R → Int → Int → Prop) (p : P) (x : Place N L T) (r : R)
     (y : Place N L T) : Prop :=
@@ -1508,6 +1516,91 @@ theorem real_search_complete {parts : List P} (allp : ∀ p, p ∈ parts) {N L :
       Search N L shape M (names N L g) (names N L h) :=
   search_complete allp pos
 
+
+/-! ### The count of full turns, and a check that the theorem can say no -/
+
+/-- **Whole steps also keep the count of full turns.** A continuous motion of the unrolled puzzle and
+a walk of whole steps join the same readings. By `run_iff_unrolled` the readings at the end of a real
+motion tell how many full turns every part has made. So some walk makes exactly as many. -/
+theorem unrolled_iff_clicks [Continuum T] {parts : List P} (allp : ∀ p, p ∈ parts) {N L : Int}
+    {shape : P → R → Int → Int → Prop} {M : P → Prop} {g h : P → Ax → Int} :
+    Glide (unroll N L shape) M (marks g : P → Ax → T) (marks h) ↔
+      ∃ n, Walk (unroll N L shape) (Step M) g n h :=
+  glide_walk allp all_ax
+
+/-- A pin and a housing with two closed pockets of one cell, on opposite sides of the shaft. -/
+inductive Pocket
+  | body
+  | pin
+
+open Pocket
+
+/-- A full turn has four clicks. The housing leaves the clicks 0 and 2 of the layer 0 empty. -/
+def pockets : Pocket → Unit → Int → Int → Prop
+  | body, _, i, j => ¬ (j = 0 ∧ i % 2 = 0)
+  | pin, _, i, j => i = 0 ∧ j = 0
+
+/-- The pin is turned by `n` clicks. -/
+def pinned (n : Int) : Pocket → Ax → Int
+  | pin, turn => n
+  | _, _ => 0
+
+theorem pinned_legal {n : Int} (even : n % 2 = 0) : Legal (unroll 4 0 pockets) (pinned n) := by
+  refine legal_hit.2 fun p q ne ⟨_, i, j, i', j', m, hc, hd, u, v⟩ => ?_
+  cases p <;> cases q
+  · exact ne rfl
+  · have hc : ¬ (j = 0 ∧ i % 2 = 0) := hc
+    have hd : i' = 0 ∧ j' = 0 := hd
+    have u : 0 + i = n + i' + 4 * m := u
+    have v : 0 + j = 0 + j' := v
+    omega
+  · have hc : i = 0 ∧ j = 0 := hc
+    have hd : ¬ (j' = 0 ∧ i' % 2 = 0) := hd
+    have u : n + i = 0 + i' + 4 * m := u
+    have v : 0 + j = 0 + j' := v
+    omega
+  · exact ne rfl
+
+/-- **The theorem can say no.** The pin fits into both pockets, and no continuous motion takes it from
+one to the other. -/
+theorem sealed_pockets [Continuum T] :
+    Clear pockets (wrap 4 0 (marks (pinned 0)) : Pocket → Place 4 0 T) ∧
+    Clear pockets (wrap 4 0 (marks (pinned 2)) : Pocket → Place 4 0 T) ∧
+    ¬ Run pockets (· = pin) (wrap 4 0 (marks (pinned 0)) : Pocket → Place 4 0 T)
+        (wrap 4 0 (marks (pinned 2))) := by
+  have legal : ∀ {g : Pocket → Ax → Int}, Legal (unroll 4 0 pockets) g →
+      Legal (unroll 4 0 pockets) (marks g : Pocket → Ax → T) := fun ok D hD =>
+    let ⟨b, hb, u⟩ := ok D hD; ⟨b, hb, u.marks⟩
+  refine ⟨clear_iff.2 (legal (pinned_legal rfl)), clear_iff.2 (legal (pinned_legal rfl)), fun run => ?_⟩
+  obtain ⟨h', s, n, w⟩ := (run_iff_clicks (parts := [body, pin])
+    (fun p => by cases p <;> simp) (by decide)).1 run
+  have stuck : h' = pinned 0 := by
+    clear s
+    induction w with
+    | stay _ => rfl
+    | @step _ g h _ s ok ih =>
+      subst ih
+      obtain ⟨S, x, e, unit, ⟨p, sp⟩, mov, go, rest⟩ := s
+      obtain rfl : p = pin := mov p sp
+      have ok := legal_hit.1 ok
+      have b : ∀ y, h body y = 0 := fun y => rest body y fun c => nomatch mov body c
+      exfalso
+      cases x with
+      | turn =>
+        have a : h pin turn = 0 + e := go pin sp
+        have r : h pin rise = 0 := rest pin rise fun _ => nofun
+        exact ok pin body nofun ⟨(), 0, 0, e, 0, 0, ⟨rfl, rfl⟩,
+          (by omega : ¬ ((0 : Int) = 0 ∧ e % 2 = 0)), by rw [a, b]; omega, by rw [r, b]⟩
+      | rise =>
+        have a : h pin rise = 0 + e := go pin sp
+        have r : h pin turn = 0 := rest pin turn fun _ => nofun
+        exact ok pin body nofun ⟨(), 0, 0, 0, e, 0, ⟨rfl, rfl⟩,
+          (by omega : ¬ (e = 0 ∧ (0 : Int) % 2 = 0)), by rw [r, b]; omega, by rw [a, b]; omega⟩
+  subst stuck
+  obtain ⟨k, e, _⟩ := s pin
+  have e : (0 : Int) = 2 + 4 * k := e
+  omega
+
 end CylinderMotion
 
 #print axioms CylinderMotion.clear_iff
@@ -1520,3 +1613,5 @@ end CylinderMotion
 #print axioms CylinderMotion.run_iff_single
 #print axioms CylinderMotion.clutch_needs_both
 #print axioms CylinderMotion.real_search_complete
+#print axioms CylinderMotion.unrolled_iff_clicks
+#print axioms CylinderMotion.sealed_pockets

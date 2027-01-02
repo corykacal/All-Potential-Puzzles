@@ -4,6 +4,9 @@ Take-apart puzzles: a part that is out never has to go back in.
 
 Prepend `Motion.lean`.
 
+The notes on taking apart in `research/apart/` come with a different file of the same name. It treats
+positions that tell more than which parts are out. One of the two files has to get another name.
+
 A take-apart puzzle is a few loose parts, maybe in a box. The player sees which parts are out.
 A move takes a part out or puts one back. This file says exactly which puzzles of this kind exist,
 and why they are easier than they look.
@@ -54,7 +57,9 @@ burr with six pieces and finds that they form an antimatroid. Antimatroids are d
 Korte, Lovász and Schrader, Greedoids (1991), is the standard book. Dietrich, A circuit set
 characterization of antimatroids (1987), describes them by rules of the kind used here. A targeted
 search found no earlier statement of the exact class or of the box. That is no proof that none
-exists.
+exists. `OutSets.lean` also proves the facts behind `never_back`,
+`single_families` and `union_families`, and it has a list of rules about pairs of parts that plays
+every such family, also with groups.
 
 What is not covered. The box has a house rule: bring a bar all the way out or all the way home
 before you touch the next one. Without this rule the box can play more. The law itself needs no

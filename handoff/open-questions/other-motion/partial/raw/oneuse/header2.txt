@@ -1,0 +1,41 @@
+/-!
+A box of solid blocks with parts that work once.
+
+Prepend `PlatesOnRods.lean`, `OneLatch.lean`, `Motion.lean` and `SingleUse.lean`.
+
+`SingleUse.lean` says which puzzles can be played when the only thing that can't be taken back is a
+given number of single-use parts. Here the same is proved for boxes of loose solid blocks that
+slide. Some shown parts of the box are single-use parts. They go in and never come out again. Think
+of a pin that falls into a hole, or a tab that breaks when it is pushed. All other slides are free
+in both directions.
+
+What is proved:
+
+* `box_iff`. A finite puzzle is such a box with `k` single-use parts exactly when no route has more
+  than `k` one-way moves. That `k` parts are needed holds for solid parts of any shape and number
+  and for any way to read them.
+* `single_use_box`. For at most N positions, N from 3 on, the box has (2k+1) N^2 + 3 (k+1) N + k - 1
+  solid parts and can be made. From every arrangement it has the same solutions as the puzzle, with
+  the same numbers of moves.
+* `once_price`. A play with m one-way moves pushes in exactly m single-use plates of this box. So m
+  plates have to be pulled out again for a reset. By `Kit.price` no machine gets by with less.
+
+How the box works. There are k + 1 rows of plates with one plate for every position. After l
+single-use plates are in, row l shows the position. A move that can be reversed turns on a second
+plate in this row and turns the first one off. For a one-way move the next row is set to the new
+position. The rods allow this only if the old position in row l and the new one in row l + 1 belong
+to a one-way move. Then the next single-use plate goes in, and row l + 1 counts. Now row l is free,
+can be cleared, and no longer holds anything back. Each row has one more plate that says that the
+row is idle. It must be off in the row that counts. The rods also keep the player away from
+positions for which the plates that are left would not be enough. So no plate can be wasted.
+
+The rods follow `PlatesOnRods.lean`. Long conditions are cut up by the chain of `OneLatch.lean`.
+
+What is not covered. That a plate never comes out again is a house rule. A tab, a drop or glue has
+to do it in a real box, and its force is not treated. The single-use plates stay in the box. Nothing
+turns, and sliding goes in whole steps. Hidden slides are not counted. The number of parts is not
+the least possible. It follows the number of positions, which is large for most puzzles.
+
+What was known is said in the two files `OneLatch.lean` and `SingleUse.lean`.
+-/
+

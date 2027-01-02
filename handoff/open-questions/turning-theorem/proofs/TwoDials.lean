@@ -1,5 +1,80 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
-/-! scratch header -/
+/-!
+# Two dials play seven rooms, and no machine with a slider does
+
+A machine has two moving parts. Each part is a dial with clicks on a circle or a slider with places on
+a line. A setting is a pair of places. Any settings may be forbidden, and any single steps between
+allowed settings may be blocked. This is what pins, walls and fingers between the two parts can do. A
+window shows a name for every setting. The same name may be shown at many settings that lie far apart.
+
+The machine plays a puzzle if its names are the positions of the puzzle and the following holds after
+every play. The name can only change along a move of the puzzle. For every move of the puzzle the player
+can go on without any other change of the name until that move happens. This is `Machine.Plays`.
+
+## Main statements
+
+* `seven_rooms_need_two_dials`. Take seven rooms and let every two of them be joined. No machine with
+  two sliders, and none with a dial and a slider, plays this puzzle. This holds for every number of
+  places, every choice of forbidden settings and steps, and every window.
+* `seven_rooms_on_two_dials`. Two dials with four and six clicks play it. Nothing is forbidden, and each
+  name is shown on one connected set of settings.
+* `eight_rooms_need_more`. Eight rooms joined two by two are not played by any machine with two parts,
+  again with any size, any rules and any window.
+* `no_slider_machine` and `no_two_part_machine`. The same for every puzzle in which each position has at
+  least six neighbors, or at least seven.
+* `Machine.five_at_most` and `Machine.six_at_most`. The facts behind them: some setting that can be
+  reached has at most five different next names if one part is a slider, and at most six for two dials.
+* `four_rooms_on_two_sliders` and `six_rooms_on_two_sliders`. Two sliders with three places each play
+  four rooms. With a window that shows names twice, two sliders with six and eight places play six rooms.
+  So seven is the exact number.
+
+In a machine with a dial and a slider the slider is called the second part. A ring that slides and turns
+on a fixed post is the case of a dial and a slider. Its two coordinates are
+the turn and the height.
+
+## The proof
+
+Draw the settings as the cells of a grid on a torus. Settings that show one name and hang together form a
+region. Every region touches at least six others. Euler's count says that this is too much. The usual
+count needs a drawing. Here it is done on the grid itself.
+
+1. In each region take a tree of steps that leads to one chosen cell (`forest`). Blocked cells join some
+   region. For each pair of touching regions take one step between them, a door (`Doors`).
+2. Cut every square of the grid into two triangles. Join two triangles when their common side is neither
+   in a tree nor a door. The number of pieces is at least the number of triangles minus the number of
+   sides that were used for joining (`pieces`).
+3. The boundary of a piece passes every cell an even number of times (`six_even`, `even_region`). A tree
+   has no such boundary, and two different regions share only one door. So each piece has at least three
+   doors on its boundary (`three_doors`).
+4. Each door is on the boundary of at most two pieces. So three times the number of pieces is at most
+   twice the number of doors. On the torus this gives at most three doors for each region
+   (`few_doors`). For the ring one row of the torus is pressed to a point (`pinch`, `ring`), and the
+   count is strictly better. Two sliders are a ring of settings in which the last click of the dial does
+   not lead back to the first.
+
+## What is written only
+
+The step from solid parts to click tables is a written proof in research/universal/two_dials.md: two
+solid shafts with fingers in several layers produce any click table, and every continuous motion of them
+rounds to legal single steps. The same note treats rules without clicks, where the positions of the two
+parts are any sets in the rectangle, ring or torus. It also shows that finitely many regions are needed.
+With infinitely many ever smaller regions two sliders would play seven rooms. The theorem that two dials
+play exactly the graphs that fit on a torus, and a machine with a slider only planar ones when each name
+has one place, is written there and not in Lean.
+
+## Earlier results
+
+That seven regions of a torus can touch two by two, and not more, is due to Heawood (1890). That every
+finite planar graph without loops and double edges has a vertex with at most five neighbors is Euler's
+count. A window that repeats names turns a puzzle graph into what is called a planar emulator of it
+(Fellows; Rieck and Yamashita, https://arxiv.org/abs/0812.3700; Chimani, Derka, Hlineny and Klusacek,
+https://arxiv.org/abs/1107.0176). In this library `five_regions` in OneKey.lean shows that five connected
+regions of the plane grid cannot be joined two by two, and `three_needed` in TwoPositions.lean that a
+third bar with two places does not help for three houses and three wells. Both have one region for each
+name. `one_maze` in OneMaze.lean plays every finite graph with three bars.
+
+The file is self-contained and uses no library.
+-/
 namespace TwoDials
 
 /-! ## Sums over lists -/
@@ -157,6 +232,7 @@ theorem length_le_of_partner [DecidableEq β] {l : List α} {m : List β} (φ : 
   exact length_le nk fun y hy => (hk y hy).1
 
 end Sums
+
 /-! ## Pieces of a surface
 
 Cut a surface into cells, edges and faces. Every edge has two ends, which are cells, and two sides,
@@ -446,7 +522,7 @@ theorem three_doors (T : Forest S) (D : Doors T) (g : F → Bool)
     `t` pairs of regions touch and let there be `v` regions. Then `t + 3 x ≤ 3 v`, except in small
     cases with `t + x ≤ v + 1`. -/
 theorem few_doors (T : Forest S) (D : Doors T) (x : Nat)
-    (euler : S.cells.length + S.faces.length = S.edges.length + x) (some : S.cells ≠ []) :
+    (euler : S.cells.length + S.faces.length = S.edges.length + x) :
     D.list.length + x ≤ T.roots.length + 1 ∨ D.list.length + 3 * x ≤ 3 * T.roots.length := by
   -- the edges that are used
   let low := S.cells.filter fun p => T.home p ≠ p
@@ -510,7 +586,7 @@ theorem few_doors (T : Forest S) (D : Doors T) (x : Nat)
   -- the other edges join faces
   have out := length_out nX sX
   let L := S.edges.filter fun e => e ∉ X
-  obtain ⟨cls, R, nR, h1, h2, h3, h4⟩ := pieces S.faces S.nf (L.map fun e => (S.l e, S.r e)) (by
+  obtain ⟨cls, R, nR, _, h2, h3, h4⟩ := pieces S.faces S.nf (L.map fun e => (S.l e, S.r e)) (by
     intro q hq
     obtain ⟨e, he, e'⟩ := List.mem_map.1 hq
     rw [← e']
@@ -520,10 +596,6 @@ theorem few_doors (T : Forest S) (D : Doors T) (x : Nat)
   have same : ∀ e ∈ S.edges, e ∉ X → cls (S.l e) = cls (S.r e) := by
     intro e he k
     exact h3 (S.l e, S.r e) (List.mem_map.2 ⟨e, List.mem_filter.2 ⟨he, by simpa using k⟩, rfl⟩)
-  have pos : 0 < T.roots.length := by
-    obtain ⟨p, hp⟩ := List.exists_mem_of_ne_nil _ some
-    have ⟨a, b⟩ := T.root p hp
-    exact List.length_pos_of_mem (List.mem_filter.2 ⟨a, by simpa using b⟩)
   by_cases two : R.length ≤ 1
   · left; simp only [L] at h4; omega
   right
@@ -866,7 +938,6 @@ theorem region_bound (x d : Nat) (euler : S.cells.length + S.faces.length = S.ed
       ∀ w ∈ ws, w ≠ nm p ∧ ∃ q r, Same S P nm p q ∧ Link S q r ∧ P r ∧ nm r = w) :
     ∃ t v, 0 < v ∧ d * v ≤ 2 * t ∧ (t + x ≤ v + 1 ∨ t + 3 * x ≤ 3 * v) := by
   obtain ⟨T, hT1, hT2, hT3⟩ := forest (nm := nm) joined h0 l0 e0
-  have decP : ∀ p, Decidable (P p) := fun _ => Classical.propDecidable _
   let K : E → E → Prop := fun e f =>
     (T.home (S.a e) = T.home (S.a f) ∧ T.home (S.b e) = T.home (S.b f)) ∨
     (T.home (S.a e) = T.home (S.b f) ∧ T.home (S.b e) = T.home (S.a f))
@@ -886,7 +957,7 @@ theorem region_bound (x d : Nat) (euler : S.cells.length + S.faces.length = S.ed
     have ⟨a, b⟩ := T.root p0 h0
     exact List.length_pos_of_mem (List.mem_filter.2 ⟨a, by simpa using b⟩)
   refine ⟨D.length, T.roots.length, pos, ?_,
-    few_doors T doors x euler (List.ne_nil_of_mem h0)⟩
+    few_doors T doors x euler⟩
   have each : ∀ h ∈ T.roots, d ≤
       sm (fun e => one (T.home (S.a e) = h) + one (T.home (S.b e) = h)) D := by
     intro h hh
@@ -909,7 +980,6 @@ theorem region_bound (x d : Nat) (euler : S.cells.length + S.faces.length = S.ed
       · omega
     · intro w hw'
       obtain ⟨ne, q, r, sq, lk, lr, e⟩ := hw w hw'
-      have hq := lk.mem.1
       have hr := lk.mem.2
       have homeq : T.home q = h := by rw [← hT3 h h1 q sq, h2]
       have namer : nm (T.home r) = w := by rw [← (hT1 r hr lr).name, e]
@@ -1680,4 +1750,199 @@ theorem eight_rooms_need_more {A B : Nat} {u v : Bool} (M : Machine A B u v (Fin
   · revert a; decide
   · intro w hw
     simpa using (List.mem_filter.1 hw).2
+
+/-! ## Explicit machines -/
+
+/-- Two free parts behind a window. All settings are legal and nothing is blocked. -/
+def freeParts (A B : Nat) (u v : Bool) {N : Type} (name : Nat × Nat → N) : Machine A B u v N where
+  legal := fun p => p.1 < A ∧ p.2 < B
+  inside := fun h => h
+  clear := fun _ _ => True
+  window := name
+
+/-- The neighboring places of place `i`. -/
+def nexts (wraps : Bool) (n i : Nat) : List Nat :=
+  (if i + 1 < n then [i + 1] else if wraps then [0] else []) ++
+  (if 0 < i then [i - 1] else if wraps then [n - 1] else [])
+
+theorem nexts_near {wraps : Bool} {n i j : Nat} (h : i < n) (k : j ∈ nexts wraps n i) :
+    j < n ∧ Near wraps n i j := by
+  unfold nexts at k
+  unfold Near
+  rcases List.mem_append.1 k with k | k
+  · split at k
+    · have := List.mem_singleton.1 k; omega
+    · cases wraps with
+      | false => exact absurd k (List.not_mem_nil _)
+      | true =>
+        have := List.mem_singleton.1 k
+        refine ⟨by omega, Or.inr (Or.inr ⟨rfl, Or.inl ⟨by omega, this⟩⟩)⟩
+  · split at k
+    · have := List.mem_singleton.1 k; omega
+    · cases wraps with
+      | false => exact absurd k (List.not_mem_nil _)
+      | true =>
+        have := List.mem_singleton.1 k
+        refine ⟨by omega, Or.inr (Or.inr ⟨rfl, Or.inr ⟨by omega, by omega⟩⟩)⟩
+
+/-- All settings one step away. -/
+def moves (A B : Nat) (u v : Bool) (p : Nat × Nat) : List (Nat × Nat) :=
+  (nexts u A p.1).map (fun i => (i, p.2)) ++ (nexts v B p.2).map (fun j => (p.1, j))
+
+section Check
+variable {A B : Nat} {u v : Bool} {n : Nat} (name : Nat × Nat → Fin n)
+
+theorem moves_turn {p q : Nat × Nat} (h : p.1 < A ∧ p.2 < B) (k : q ∈ moves A B u v p) :
+    (freeParts A B u v name).Turn p q := by
+  rcases List.mem_append.1 k with k | k
+  · obtain ⟨i, hi, e⟩ := List.mem_map.1 k
+    have ⟨a, b⟩ := nexts_near h.1 hi
+    rw [← e]
+    exact ⟨h, ⟨a, h.2⟩, trivial, Or.inl ⟨b, rfl⟩⟩
+  · obtain ⟨i, hi, e⟩ := List.mem_map.1 k
+    have ⟨a, b⟩ := nexts_near h.2 hi
+    rw [← e]
+    exact ⟨h, ⟨h.1, a⟩, trivial, Or.inr ⟨rfl, b⟩⟩
+
+/-- Can the next name be `w`, after at most `k` steps that keep the name? The search does not step back
+    to the last setting `o`. -/
+def direct (A B : Nat) (u v : Bool) : Nat → Nat × Nat → Nat × Nat → Fin n → Bool
+  | 0, _, p, w => (moves A B u v p).any fun q => name q == w
+  | k + 1, o, p, w => (moves A B u v p).any fun q =>
+      name q == w || (name p == name q && (!(q == o) && direct A B u v k p q w))
+
+/-- Do at most `k` steps that keep the name lead from `p` to `q`? -/
+def quiet (A B : Nat) (u v : Bool) : Nat → Nat × Nat → Nat × Nat → Bool
+  | 0, p, q => p == q
+  | k + 1, p, q => p == q || (moves A B u v p).any fun r => name p == name r && quiet A B u v k r q
+
+theorem direct_sound : ∀ k o p w, p.1 < A ∧ p.2 < B → direct name A B u v k o p w = true →
+    (freeParts A B u v name).Direct p w := by
+  intro k
+  induction k with
+  | zero =>
+    intro o p w h t
+    obtain ⟨q, hq, e⟩ := List.any_eq_true.1 t
+    exact ⟨p, q, .stop h, moves_turn name h hq, by simpa using e⟩
+  | succ k ih =>
+    intro o p w h t
+    obtain ⟨q, hq, e⟩ := List.any_eq_true.1 t
+    have turn := moves_turn name h hq
+    rcases Bool.or_eq_true _ _ ▸ e with e | e
+    · exact ⟨p, q, .stop h, turn, by simpa using e⟩
+    · have ⟨e1, e2⟩ := (Bool.and_eq_true _ _).mp e
+      obtain ⟨a, b, c, d⟩ := ih p q w turn.2.1 ((Bool.and_eq_true _ _).mp e2).2
+      exact ⟨a, b, .step turn (by simpa using e1) c, d⟩
+
+theorem quiet_sound : ∀ k p q, p.1 < A ∧ p.2 < B → quiet name A B u v k p q = true →
+    (freeParts A B u v name).Quiet p q := by
+  intro k
+  induction k with
+  | zero =>
+    intro p q h t
+    have : p = q := by simpa [quiet] using t
+    rw [← this]; exact .stop h
+  | succ k ih =>
+    intro p q h t
+    rcases Bool.or_eq_true _ _ ▸ t with e | e
+    · have : p = q := by simpa using e
+      rw [← this]; exact .stop h
+    · obtain ⟨r, hr, e⟩ := List.any_eq_true.1 e
+      have ⟨e1, e2⟩ := (Bool.and_eq_true _ _).mp e
+      have turn := moves_turn name h hr
+      exact .step turn (by simpa using e1) (ih r q turn.2.1 e2)
+
+/-- From every setting every other name can come next. -/
+def allRooms (A B : Nat) (u v : Bool) (k : Nat) : Bool :=
+  (places A B).all fun p => (List.range n).all fun w =>
+    (name p).val == w || (if h : w < n then direct name A B u v k p p ⟨w, h⟩ else true)
+
+/-- Settings with the same name are joined without a change of the name. -/
+def onePlace (A B : Nat) (u v : Bool) (k : Nat) : Bool :=
+  (places A B).all fun p => (places A B).all fun q => !(name p == name q) || quiet name A B u v k p q
+
+theorem rooms_of_check (k : Nat) (h : allRooms name A B u v k = true) (start : Nat × Nat)
+    (hs : start.1 < A ∧ start.2 < B) : (freeParts A B u v name).Plays start (Rooms n) where
+  legal := hs
+  sound := fun p q _ _ => Classical.em _
+  ready := by
+    intro p w r ne
+    have hp : p.1 < A ∧ p.2 < B := by
+      cases r with
+      | stop h => exact h
+      | step _ t => exact t.2.1
+    have := List.all_eq_true.1 (List.all_eq_true.1 h p (mem_places.2 hp)) w.val (List.mem_range.2 w.isLt)
+    rcases Bool.or_eq_true _ _ ▸ this with e | e
+    · exact absurd (Fin.ext (by simpa using e)) ne
+    · rw [dif_pos w.isLt] at e
+      exact direct_sound name k p p w hp e
+
+theorem place_of_check (k : Nat) (h : onePlace name A B u v k = true) (p q : Nat × Nat)
+    (hp : p.1 < A ∧ p.2 < B) (hq : q.1 < A ∧ q.2 < B) (e : name p = name q) :
+    (freeParts A B u v name).Quiet p q := by
+  have := List.all_eq_true.1 (List.all_eq_true.1 h p (mem_places.2 hp)) q (mem_places.2 hq)
+  rcases Bool.or_eq_true _ _ ▸ this with k | k
+  · rw [e] at k; simp at k
+  · exact quiet_sound name _ p q hp k
+
+end Check
+
+/-- Read a table with one row for each place of the first part. -/
+def read (n : Nat) (rows : List (List (Fin (n + 1)))) (p : Nat × Nat) : Fin (n + 1) :=
+  (rows.getD p.1 []).getD p.2 0
+
+/-- Seven rooms on two dials with four and six clicks. -/
+def sevenTable : Nat × Nat → Fin 7 := read 6
+  [[0, 1, 1, 2, 2, 0],
+   [3, 3, 2, 2, 4, 4],
+   [5, 6, 6, 4, 4, 5],
+   [0, 0, 1, 1, 5, 5]]
+
+/-- Four rooms on two sliders with three places each. -/
+def fourTable : Nat × Nat → Fin 4 := read 3
+  [[2, 2, 0],
+   [2, 3, 0],
+   [2, 1, 1]]
+
+/-- Six rooms on two sliders with six and eight places. Every name is shown at two separate places,
+    which are opposite corners of an icosahedron. -/
+def sixTable : Nat × Nat → Fin 6 := read 5
+  [[0, 1, 1, 1, 1, 2, 2, 0],
+   [0, 5, 3, 3, 4, 4, 2, 0],
+   [0, 5, 2, 0, 0, 5, 2, 0],
+   [0, 5, 2, 1, 1, 5, 3, 0],
+   [0, 5, 4, 4, 3, 3, 3, 0],
+   [0, 0, 0, 0, 0, 0, 0, 0]]
+
+/-- **Two dials play seven rooms joined two by two.** Four clicks on one dial and six on the other
+    suffice, nothing is blocked, and each name has one connected place. -/
+theorem seven_rooms_on_two_dials (start : Nat × Nat) (h : start.1 < 4 ∧ start.2 < 6) :
+    (freeParts 4 6 true true sevenTable).Plays start (Rooms 7) ∧
+    ∀ p q : Nat × Nat, p.1 < 4 ∧ p.2 < 6 → q.1 < 4 ∧ q.2 < 6 → sevenTable p = sevenTable q →
+      (freeParts 4 6 true true sevenTable).Quiet p q :=
+  ⟨rooms_of_check _ 3 (by decide) start h, place_of_check _ 3 (by decide)⟩
+
+/-- **Two sliders play four rooms joined two by two** with three places each and one place for each
+    name. -/
+theorem four_rooms_on_two_sliders (start : Nat × Nat) (h : start.1 < 3 ∧ start.2 < 3) :
+    (freeParts 3 3 false false fourTable).Plays start (Rooms 4) ∧
+    ∀ p q : Nat × Nat, p.1 < 3 ∧ p.2 < 3 → q.1 < 3 ∧ q.2 < 3 → fourTable p = fourTable q →
+      (freeParts 3 3 false false fourTable).Quiet p q :=
+  ⟨rooms_of_check _ 3 (by decide) start h, place_of_check _ 3 (by decide)⟩
+
+set_option maxHeartbeats 2000000 in
+/-- **Two sliders with a window that repeats names play six rooms joined two by two.** So seven in
+    `seven_rooms_need_two_dials` is the exact number. -/
+theorem six_rooms_on_two_sliders (start : Nat × Nat) (h : start.1 < 6 ∧ start.2 < 8) :
+    (freeParts 6 8 false false sixTable).Plays start (Rooms 6) :=
+  rooms_of_check _ 18 (by decide) start h
+
 end TwoDials
+
+#print axioms TwoDials.seven_rooms_need_two_dials
+#print axioms TwoDials.eight_rooms_need_more
+#print axioms TwoDials.no_slider_machine
+#print axioms TwoDials.no_two_part_machine
+#print axioms TwoDials.seven_rooms_on_two_dials
+#print axioms TwoDials.four_rooms_on_two_sliders
+#print axioms TwoDials.six_rooms_on_two_sliders

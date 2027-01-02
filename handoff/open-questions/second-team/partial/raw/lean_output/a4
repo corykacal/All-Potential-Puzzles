@@ -1,0 +1,3 @@
+== SettledPlay.lean
+'SettledPlay.settled_route' depends on axioms: [propext, Quot.sound]
+'SettledPlay.settled_play' depends on axioms: [propext, Quot.sound]

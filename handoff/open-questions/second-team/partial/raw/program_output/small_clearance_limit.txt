@@ -1,0 +1,14 @@
+two rooms, neck too narrow by 0.2, so the change should come at gap 0.1
+  gap 0.00: 2 pieces, grid poses [1362, 1362]
+  gap 0.01: 2 pieces, grid poses [1572, 1572]
+  gap 0.03: 2 pieces, grid poses [1866, 1866]
+  gap 0.06: 2 pieces, grid poses [2440, 2440]
+  gap 0.09: 2 pieces, grid poses [3202, 3202]
+  gap 0.11: 1 pieces, grid poses [7643]
+  gap 0.15: 1 pieces, grid poses [9971]
+tilt of a slab
+  gap 0.01: shared width 1 gives tilt/e = 1.980, one common point gives tilt/sqrt(e) = 2.031
+  gap 0.0001: shared width 1 gives tilt/e = 1.900, one common point gives tilt/sqrt(e) = 1.999
+  gap 1e-06: shared width 1 gives tilt/e = 1.000, one common point gives tilt/sqrt(e) = 1.999
+unit square in a bend, least depth per radian: 0.01 (positive means it never fits)
+gap that opens the last stop after k - 1 squares: k=1: 1.2e-01, k=2: 6.2e-02, k=3: 1.6e-02, k=4: 9.8e-04, k=5: 3.8e-06, k=6: 5.8e-11, k=7: 1.4e-20, k=8: 7.3e-40

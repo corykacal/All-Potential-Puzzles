@@ -1,0 +1,11 @@
+* `roll_iff`, `running_start`, `stops_inside`. Without friction a ball with the energy `e` and `r`
+  pushes of size `F` gets exactly to the places that can be reached without going higher than
+  `e + r F`. If it comes to rest after every push, then effort does not add up.
+* `nested`, `filter_iff`. The regions that a ball reaches from rest lie one in the other or apart.
+  The file says exactly which one-way relations between places a track makes.
+* `counter_states`, `free_pushes`. The ball remembers pushes like a part with `H + 1` places. If
+  pushes are free and not counted, then it adds nothing to a walk on a flat track.
+* `sweep`. A free ball sweeps exactly its valley, and then it is back as it was.
+* `slows_down`, `two_knocks`, `rhythm_no_box`. With friction there is a deadline. A cup with a rim
+  tells two quick knocks from two slow ones, by an exact number of ticks. No box at rest does this.
+

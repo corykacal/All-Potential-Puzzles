@@ -402,8 +402,10 @@ theorem early_solvable (S : Score V) (a : G.adj x y) (pos : 1 ≤ r) :
     ∃ m, m ≤ 2 * r ∧ Least (fun m => ∃ x, Early S G 0 x (r * S.size) m x) m :=
   least_exists _ ((early_iff S G pos _).2 ⟨x, r, Nat.le_refl _, shuttle a r⟩)
 
-/-- `r` laps need more than `r` slides, also in early play. -/
-theorem more_slides (pos : 1 ≤ r) (h : Early S G 0 x (r * S.size) m x) : r < m := by
+/-- `r` laps need more than `r` slides in both games. -/
+theorem more_slides (pos : 1 ≤ r)
+    (h : Ordinary S G 0 x (r * S.size) m x ∨ Early S G 0 x (r * S.size) m x) : r < m := by
+  have h := h.elim (·.early) id
   obtain ⟨z, d, le, W⟩ := (early_iff S G pos m).1 ⟨x, h⟩
   have a := W.descents
   by_cases e : d = m

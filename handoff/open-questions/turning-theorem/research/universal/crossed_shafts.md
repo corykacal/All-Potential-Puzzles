@@ -2,6 +2,23 @@
 
 **Every finite puzzle whose moves can be reversed is a box in which nothing slides and nothing is loose. Every part is a straight shaft with a few flat fans on it, and it only turns in its own fixed bearings. There is one shaft for every switch of the puzzle and one for every rule. Solutions of the box and of the puzzle have the same lengths, also when many shafts turn at the same time.**
 
+Status: in Lean for every fan whose outline has four listed properties. That flat rigid sectors of a disc have them is a written proof, and so is the bound for loose bearings. Read a second time, see [the end](#second-reading). Nothing has been printed.
+
+## Unfinished, and what is certain
+
+| Part | Status |
+| --- | --- |
+| The motion: any number of shafts at once, stops anywhere, exact numbers of changes, every pose to every other | Lean |
+| Only the two fans of one crossing can meet, and the upper layer can be lifted out | Lean, from the listed properties of a fan |
+| A rigid sector of a disc has these properties (Lemmas 1 and 2) | written, and tried at random points by a program |
+| Play in the bearings and wrong fan angles (Theorem 3) | the logic in Lean, the millimeters written |
+| Small boxes play their rules, by a search through all classes of poses or a grid of poses | computed |
+| Walls, collars, bending, friction | not treated |
+
+The exact next step is to prove the fields of `Shapes` in CrossedShafts.lean for a sector that is turned as one rigid body. Lean itself does not ask for rigid parts, see [below](#what-lean-checks).
+
+## The idea
+
 The puzzle is first written as switches with short rules. [UniversalPuzzle.lean](../../proofs/UniversalPuzzle.lean) does this for every finite puzzle whose moves can be reversed. This note turns the list of rules into shafts. [crossed_shafts.py](../../lab/crossed_shafts.py) prints the parts in millimeters, solves the finished box and states how exact the parts must be. [CrossedShafts.lean](../../proofs/CrossedShafts.lean) checks the motion, see [below](#what-lean-checks).
 
 ## The puzzle
@@ -10,7 +27,7 @@ There are finitely many switches. Switch i has q places around a circle, with q 
 
 Two wishes about the same switch can be joined into one. If a joined wish allows every place, the rule always holds and gets no shaft.
 
-A **reading** shows a picture for each setting. The player of the puzzle sees only the picture, and the length of a solution is the number of times that the picture changes.
+A **reading** gives a picture for each setting. The player of the puzzle sees only the picture, and the length of a solution is the number of times that the picture changes. The reading is a table that belongs to the box. No part of the box draws the picture.
 
 ## The box
 
@@ -20,6 +37,8 @@ A **reading** shows a picture for each setting. The player of the puzzle sees on
 | Rule shaft r | along y, at x = r L, z = h |
 | Fan of switch shaft i for rule r | sector of a disc around the shaft, in the slab of thickness w about the plane x = r L |
 | Fan of rule shaft r for switch i | sector of a disc around the shaft, in the slab of thickness w about the plane y = i L |
+
+The player turns every shaft by its end outside the wall, the rule shafts too. A rule shaft does not follow the switches by itself. If it stands at the wrong wish, a switch is stuck until the player turns the rule shaft.
 
 There are fans at the crossing of i and r only when rule r names switch i. All fans have radius l and all shafts have radius a. The sizes satisfy
 
@@ -87,6 +106,10 @@ An **observer** watches a continuous motion and keeps a record of the places. Th
 
 Shafts may turn at any speeds and all at the same time, back and forth, and stop anywhere. Lemma 4 covers all of it. It also says that a stop between two places is harmless.
 
+**What is counted.** The number of changes belongs to the record, not to the motion alone. One motion can have several right records. While a shaft rests in a border the observer may even write back and forth, and each time counts. So "exactly k changes" means that some motion has some record with k changes. Two things do not depend on the observer. No record of any motion has fewer changes than a shortest solution, because every record is a play. And a shaft that shakes inside a border, even without end, forces no change at all.
+
+**Several shafts in a border at once.** Then every mixture of the places that they show is legal, by Lemma 3. A rule shaft in the border between two wishes has both fans on their lines, so both wishes are met by all places that are shown. It is stricter there, not looser.
+
 ## Every play is a motion
 
 **Lemma 5.** If one move joins two legal settings, every rule has a wish that is met before and after.
@@ -125,7 +148,7 @@ The second half holds for every box whose parts only turn, whatever their shapes
 
 ## Putting it together
 
-**From any pose that fits, all upper shafts can be lifted straight up, one by one or together, while nothing turns.** Lift an upper shaft by s. In the column the upper part begins at the height h - t' and the lower part ends at t, with t < h - t'. After the lift the upper part begins even higher. So the two do not meet. All other pairs of parts either have disjoint shadows on the floor, or the lower part stays below l and the upper one above h - a. Lifting changes neither. ∎
+**From any pose that fits, all upper shafts can be lifted straight up, one by one or together, while nothing turns.** Lift an upper shaft by s. In the column the upper part begins at the height h - t' and the lower part ends at t, with t < h - t'. After the lift the upper part begins even higher. So the two do not meet. All other pairs of parts either have disjoint shadows on the floor, or one of the two is a shaft. Then the lower one stays below l and the upper one above h - a, or the lower one stays below a and the upper one above h - l. Lifting changes none of this. ∎
 
 So the box is filled from above. The lower shafts are laid into slots in the two walls at the ends of x. Then the upper shafts are laid into slots in the two walls at the ends of y, with every shaft turned to a pose at rest. The slots are open at the top. Fillers and a lid close them from above. The slots for the two layers are in different walls, so no slot is in the way of another shaft. Collars on both sides of a wall keep a shaft from moving lengthwise.
 
@@ -156,10 +179,10 @@ This is the situation of `shaking_iff_walk` in the Lean file. What fits may chan
 | ---: | ---: | ---: | ---: |
 | 0 | 7.1° | 25.0° | 17.6° |
 | 0.1 | 8.7° | 24.4° | 16.0° |
-| 0.25 | 11.3° | 23.6° | 13.4° |
-| 0.5 | 15.9° | 19.1° | 8.8° |
+| 0.25 | 11.3° | 23.5° | 13.4° |
+| 0.5 | 15.9° | 19.0° | 8.8° |
 
-These are the numbers for h = 20, l = 12, w = 2, a = 3, L = 28 in millimeters. A player does not have to hit a place exactly. What is left of e is also the room for stopping beside it.
+These are the numbers for h = 20, l = 12, w = 2, a = 3, L = 28 in millimeters, with β = 85° and σ = 130° for two places and σ = 65.25° for four. Allowed errors are rounded down. Up to 0.25 mm the rule shaft covering its borders (β - μ - e ≥ 60) sets the limit for two places. At 0.5 mm it is the free side of the rule fan (β + δ + e < 120). For four places it is always the free side of the switch fan. A player does not have to hit a place exactly. What is left of e is also the room for stopping beside it.
 
 With bearings only in the walls a long thin shaft bends. A long box needs further bearings, and there is room for them between two neighboring crossings. Bending, friction and prints have not been tested.
 
@@ -178,7 +201,8 @@ If a switch with many places should only go back and forth between its ends, add
 - It turns the whole box to random poses, also with the upper layer lifted, and finds no common point outside the columns.
 - It cuts the circle of every shaft where a fan begins or stops to stand on the line and searches the whole box. The fewest changes of the record agree with the puzzle, from every legal start of the puzzles below and from up to two starts of 60 random lists of rules.
 - It turns many shafts at once by random amounts, with the exact contact of thick fans. Every setting that is ever shown is legal.
-- It displaces and tips the parts of one crossing by up to 0.25 mm and widens or narrows the fans by up to 23.5 degrees at each edge. The contacts that the proof needs are still there, and no other appears.
+- It puts all shafts of 12 random boxes with two switches and two rules on a grid of 15 degrees and walks through all poses that fit, from a random pose. Every pose that fits is reached with exactly the number of changes that the rules give, or not at all when the rules do not allow it.
+- It displaces and tips the parts of one crossing by up to 0.25 mm and widens or narrows the fans by up to 23.5 degrees at each edge, at random. The contacts that the proof needs are still there, and no other appears.
 
 | Puzzle | Switch shafts | Rule shafts | Result |
 | --- | ---: | ---: | --- |
@@ -187,6 +211,8 @@ If a switch with many places should only go back and forth between its ends, add
 | One dial with four places | 1 | 0 | a ring of 4 settings |
 | A switch that only turns when a dial is at place 2 | 2 | 1 | 5 settings |
 | [Cam Bank](../puzzles/cam_bank.md) with its four sliders replaced by shafts | 4 | 4 | the shortest solution keeps its 6 moves |
+
+The random tests are trials and not proofs.
 
 `--parts` prints every shaft and fan in millimeters with the angles of its edges, the walls and the free distances. This list is enough to model the box. Nothing has been printed yet.
 
@@ -203,24 +229,50 @@ If a switch with many places should only go back and forth between its ends, add
 | Theorem 1, for any number of places | `motion_iff_walk`, and `solids_iff_walk` for solids |
 | Theorem 2 | `shafts_iff_undoable`, and `real_shafts` with the widths in degrees from the program |
 | Every box of turning parts is reversible | `undoable_of_turning` |
-| Filling the box from above | `lifts` |
+| Filling the box from above, for every height of the lift | `free_above`, `lifts` |
 | The logic of Theorem 3 | `shaking_iff_walk` |
 
-**Written only.** Lean does not know what a sector of a disc is. It uses four properties of the outline of a turned fan: a fan on the line covers it between the heights h - l and l, a fan that reaches into the column near the other fan is within the wider angle of the line, turning straight to a shown place brings no new height into the column, and a whole turn changes nothing. Lemmas 1 and 2 prove them for sectors. The bound for play in the bearings in Theorem 3 is also written only.
+**Written only.** Lean does not know what a sector of a disc is, and it does not ask that a fan keeps its form while it turns. Its outlines are any sets of points, one for each angle, with the listed properties. The theorems hold for all of them, so also for rigid fans that have the properties. The instance `needles` in the file is not rigid: its needles appear and vanish. It only shows that the list of properties does not contradict itself. So without Lemmas 1 and 2 Lean would not give a box that can be made.
+
+Lean uses four properties of the outline of a turned fan: a fan on the line covers it between the heights h - l and l, a fan that reaches into the column near the other fan is within the wider angle of the line, turning straight to a shown place brings no new height into the column, and a whole turn changes nothing. Lemmas 1 and 2 prove them for sectors. Filling the box from above uses a fifth: where a fan stands over the column, it also stands over it at every smaller height down to h - l. Sectors have it, because they hold with every point the whole stretch from the axis. The bound for play in the bearings in Theorem 3 is also written only.
 
 ## Not covered
 
 - Hidden turns are free. Only changes of the picture are counted.
+- How the picture is shown. For a puzzle from everyday life the box has switches and a table that says which position they stand for. It does not look like the puzzle.
 - The box has idle loops. When all three wishes of a rule are met, its shaft can turn round and round. By [idle_loop.md](../bars/idle_loop.md) every machine has such loops if its parts have one coordinate each and meet in pairs, as soon as a rule forbids exactly one setting of three switches.
 - How the space of all poses looks as a whole is not treated here. [crossbar_retract.md](crossbar_retract.md) shrinks such a space, with circles among its coordinates, onto the whole positions and the squares and cubes between them.
 - Friction, force, bending and wear.
 
 ## Earlier work
 
-- Vergis, Steiglitz and Dickinson, [The complexity of analog computation](https://www.cs.princeton.edu/~ken/MCS86.pdf) (1986), Section 7, describe a machine of turning shafts, gears and smooth cams for rules with three choices. One shaft can be moved exactly when the rules can be satisfied. Which settings can be reached from which, and in how many moves, is not asked.
+- Vergis, Steiglitz and Dickinson, [The complexity of analog computation](https://www.cs.princeton.edu/~ken/MCS86.pdf) (1986), Section 7, describe a machine of turning shafts, gears and smooth cams for rules with three choices. Under an assumption about how such machines move, which they call the Downhill Principle, one shaft moves exactly when the rules can be satisfied. Which settings can be reached from which, and in how many moves, is not asked.
+- Hopcroft, Joseph and Whitesides, [Movement problems for 2-dimensional linkages](https://epubs.siam.org/doi/abs/10.1137/0213038) (1984, read in summary), show that it is PSPACE-hard, so as hard as the hardest sliding puzzles, to tell whether a flat linkage of hinged bars can bring a joint to a given point. So hardness of moving parts that only turn about hinges is old. There the hinges move with the bars. Here every part has its own fixed axle and the result is about exact plays.
+- The logic engine of Bhatt and Cosmadakis and of Eades and Whitesides, see [Tikhomirov](https://arxiv.org/abs/1710.05140), has rods on one axle with flags that can be flipped. It lies flat without collisions exactly when a list of rules with three choices has a solution. It asks whether a good setting exists, not how one gets from one to another.
 - Merkle, Freitas, Hogg, Moore, Moses and Ryley, [Mechanical computing systems using only links and rotary joints](https://arxiv.org/abs/1801.03534) (2018), build logic from hinged links that move with the mechanism. There is no theorem about all puzzles.
 - Gopalan, Kolaitis, Maneva and Papadimitriou, [The connectivity of Boolean satisfiability](https://arxiv.org/abs/cs/0609072) (2006), Definition 3.1, ask that hidden settings over one legal position are connected and that neighboring positions share one. Lemmas 5 and 6 are these two conditions for the places of a rule shaft.
 - Old railway machines lock levers by turning parts that meet sliding bars, such as the gridirons of about 1874 and the twisted bars of the Great Western Railway, see [Tuttle](https://mysite.du.edu/~etuttle/rail/lock.htm).
+- Interlocks for electric switches let turning shafts block each other through a third part. In [US 2568103](https://patents.google.com/patent/US2568103) the shafts may be at right angles and balls or a small sector in a block do the locking. In [US 2721236](https://patents.google.com/patent/US2721236A/en) sector-shaped cams on two parallel axes lock through a bar that slides. Both are rules for two shafts.
 - In this library [Cam Bank](../puzzles/cam_bank.md) has the turning rule shaft with three places, over sliders as switches. [crossbar_retract.md](crossbar_retract.md) allows circles as coordinates. [PlatesOnRods.lean](../../proofs/PlatesOnRods.lean) is the theorem for loose parts that only slide. Its rods reach any choice from any other because they move in two directions.
 
-Searches for universal boxes of turning parts, for interlocks between crossed shafts and for the hardness of puzzles with parts on fixed axles found no earlier theorem of this kind. Patents for such interlocks were read only in part.
+No earlier result was found for boxes in which every part turns on its own fixed axle and which play every finite puzzle. The web searches were for universal boxes of turning parts, programmable camshafts and cam logic, state machines made of rotors, interlocks between crossed shafts, puzzles of turning discs and rods, and the hardness of moving pinned or turning parts. Two fans that block each other directly at a crossing are so simple that an older patent is likely. Only a few patents were read, and US 3637215, a puzzle of locking discs, and US 3233052, an interlock, could not be opened.
+
+## Second reading
+
+Every definition and main statement in Lean was read word by word, the file was run again, every lemma above was checked by hand, and the numbers were computed again.
+
+| Claim | Verdict |
+| --- | --- |
+| Theorem 1, also with many shafts in borders at once and rule shafts between two wishes | right. A separate program with its own solid fans walked through all poses of 36 random boxes of four shafts on a grid of 7.5 degrees and found no exception |
+| A rule names a switch twice, or a switch and its opposite | right. Lean leaves out a rule with both, and allows a repeated wish |
+| "Exactly k changes" | right after repair. It was not said that k belongs to a record and that one motion has many records |
+| Theorem 2 | right. In Lean it is a statement about every box with the listed fan properties, and the headline needs Lemmas 1 and 2. In Lean the statement is not empty and not always true: for "exactly one of two switches is on" it forbids every motion between the two settings |
+| The instance of `Shapes` is a box | wrong as it could be read. It is not rigid. The text now says so |
+| Four properties of a fan are used | right after repair. Lifting uses a fifth |
+| Lifting by any amount in Lean | right after repair. It was only proved for whole numbers of units. `free_above` has every height |
+| Fans hit no foreign fan or shaft | right, in Lean and by hand |
+| Theorem 3 and its table | right after repair. 23.6 and 19.1 degrees were rounded up past the limit and are now 23.5 and 19.0 |
+| Vergis, Steiglitz and Dickinson | right after repair. Their claim depends on an assumption |
+| No earlier result found | fair after repair. Linkages, the logic engine and two switch interlocks are added |
+
+Not checked: the walls and collars beyond the free distances in the list of parts, and the cited papers beyond the named sections or summaries.

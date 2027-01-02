@@ -1,6 +1,6 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 /-!
-One knob and a few snapping parts play every finite puzzle.
+One knob and snapping parts play every finite puzzle.
 
 Prepend `Motion.lean`.
 

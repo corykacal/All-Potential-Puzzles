@@ -1,0 +1,4 @@
+one-way step 0>1: 1 bits, 2 gates, 9 balls (bound 13), 26 places, 420 states, EXACT
+two-way step 0=1: 1 bits, 2 gates, 9 balls (bound 13), 26 places, 567 states, EXACT
+one-way ring of three: 2 bits, 8 gates, 27 balls (bound 39), 80 places, 5122 states, EXACT
+one-way ring of four: 2 bits, 6 gates, 23 balls (bound 31), 68 places, 3149 states, EXACT

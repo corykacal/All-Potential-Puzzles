@@ -6,7 +6,7 @@
 - status: lean
 - where: proofs/TiltTables.lean `tilt_table` `maze_of_good` `apart_of_ends`; research/motion/tilt_tables.md; lab/tilt_table.py
 - says: Four maps L, R, U, D of a finite set are the tilt table of one ball in a flat maze exactly when L after R is L, R after L is R and the same for U and D, the demands "this column is left of that one" from all rows have no circle and neither do the demands "this row is below that one", and no two places share both row and column. With n places n by n cells are enough.
-- limits: Square grid, full tilts, one ball. No friction, slanted walls or tunnels. Extra resting places are not allowed here.
+- limits: Square grid, one ball, and every tilt is held until the ball rests. No friction, slanted walls or tunnels. Extra resting places are not allowed here.
 - for: M limit example
 
 ### tilt_levels

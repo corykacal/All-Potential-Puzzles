@@ -1,0 +1,244 @@
+===== COMMAND
+cd /mnt/project-files/handoff/open-questions/universal/; grep -n "^theorem\|^def\|^structure" proofs/FiberTracking.lean | sed -n 30,80p; grep -n "^theorem\|^/-!" proofs/SphereFrames.lean | head -60; python3 -c "import numpy,sys;print(numpy.__version__,sys.version)"; python3 -c "import torch;print(torch.__version__)"; python3 -c "import jax;print(jax.__version__)"; python3 -c "import scipy;print(scipy.__version__)"; free -g | head -2; uptime; sed -n 1,30p /root/app/index/lean.csv | cut -c1-300; grep -n "ReadingLimits\|body_readings\|manifolds_converse" -r filing | head
+===== PRINTED
+266:def Device.fiber (D : Device M K) (y : K) : M → Prop := fun p => D.legal p ∧ D.read p = y
+269:def Request (near : K → K → Prop) (c : Nat → K) : Prop :=
+273:def Command (step : G → Prop) (g : Nat → G) : Prop :=
+277:def Tracks (D : Device M K) (c : Nat → K) (g : Nat → G) : Prop :=
+281:def play (rule : K → K → G) (c : Nat → K) : Nat → G
+285:structure Setting (K G : Type) [Group G] where
+293:def hop (y z : K) : Nat → K
+297:theorem hop_request {near : K → K → Prop} {y z : K} (h : near y z) :
+304:theorem translates (S : Setting K G) (D : Device M K) (o : K)
+322:theorem tracking_criterion (S : Setting K G) (D : Device M K) (o : K)
+373:theorem always_onto (S : Setting K G) (D : Device M K) (o : K)
+389:theorem feedback_no_gain (D : Device M K) (c : Nat → K)
+418:def Device.pull (D : Device M K) (f : M) (reach : ∀ y, ∃ a : G, D.fiber y (act a f)) :
+424:theorem pull_carries (D : Device M K) (f : M) (reach : ∀ y, ∃ a : G, D.fiber y (act a f))
+432:theorem pull_reach (D : Device M K) (o : K) (f : M) (hf : D.fiber o f)
+438:theorem pull_tracks (D : Device M K) (f : M) (reach : ∀ y, ∃ a : G, D.fiber y (act a f))
+452:theorem never_same (D : Device M K) {a u : G} {o y : K} {f : M}
+461:theorem no_fixed_reading (D : Device M K) {o : K} {f : M} {u : G} (s : K → G)
+470:theorem common_model (D : Device M K) {o : K} {f : M} (hf : D.fiber o f) (s : K → G)
+1:/-!
+16:/-! ## Commutative rings, without a library -/
+57:theorem add_zero (a : A) : add a zero = a := by rw [add_comm, zero_add]
+58:theorem add_neg (a : A) : add a (neg a) = zero := by rw [add_comm, neg_add]
+60:theorem add_left_cancel {a b c : A} (h : add a b = add a c) : b = c := by
+65:theorem mul_zero (a : A) : mul a zero = zero := by
+69:theorem zero_mul (a : A) : mul zero a = zero := by rw [mul_comm, mul_zero]
+70:theorem mul_one (a : A) : mul a one = a := by rw [mul_comm, one_mul]
+71:theorem add_mul (a b c : A) : mul (add a b) c = add (mul a c) (mul b c) := by
+74:theorem mul_neg (a b : A) : mul a (neg b) = neg (mul a b) := by
+78:theorem neg_mul (a b : A) : mul (neg a) b = neg (mul a b) := by
+81:theorem neg_neg (a : A) : neg (neg a) = a := by
+85:theorem neg_plus (a b : A) : neg (add a b) = add (neg a) (neg b) := by
+90:theorem neg_zero : neg (zero : A) = zero := by
+93:theorem swap (a b c : A) : add a (add b c) = add b (add a c) := by
+96:theorem mul_swap (a b c : A) : mul a (mul b c) = mul b (mul a c) := by
+101:/-! ## Deciding polynomial identities -/
+191:theorem prod_insert (i : Nat) (l : List Nat) : prod r (insert i l) = mul (r i) (prod r l) := by
+201:theorem prod_merge (l m : List Nat) : prod r (merge l m) = mul (prod r l) (prod r m) := by
+208:theorem term_times (a b : Mono) : term r (times a b) = mul (term r a) (term r b) := by
+213:theorem term_flip (a : Mono) : term r (!a.1, a.2) = neg (term r a) := by
+217:theorem total_append (l m : List Mono) : total r (l ++ m) = add (total r l) (total r m) := by
+224:theorem total_map (a : Mono) (l : List Mono) :
+232:theorem total_bind (l m : List Mono) :
+239:theorem total_flip (l : List Mono) :
+247:theorem total_expand (p : Poly) : total r (expand p) = value r p := by
+256:theorem equal_eq {l m : List Nat} (h : equal l m = true) : l = m := by
+269:theorem equal'_eq {a b : Mono} (h : equal' a b = true) : a = b := by
+280:theorem strike_total {a : Mono} {l m : List Mono} (h : strike a l = some m) :
+295:theorem total_cancel (l : List Mono) : total r (cancel l) = total r l := by
+309:theorem value_eq {p q : Poly} (h : same p q = true) : value r p = value r q := by
+319:/-! ## Quaternions and octonions -/
+363:theorem value_sum (n : Nat) (f : Nat → Poly) : value r (sum n f) = sum n fun i => value r (f i) := by
+368:theorem value_signed (s : Bool) (p : Poly) : value r (signed s p) = signed s (value r p) := by
+371:theorem value_basis (a k : Nat) : value r (basis a k) = basis a k := by
+374:theorem value_times (N : Nat) (x y : Nat → Poly) (k : Nat) :
+378:theorem value_dot (N : Nat) (x y : Nat → Poly) :
+382:theorem value_field (N a : Nat) (x : Nat → Poly) (k : Nat) :
+386:theorem value_comb (N : Nat) (c x : Nat → Poly) (k : Nat) :
+394:/-! ## The frame identities -/
+404:theorem point_x {A : Type} [Ops A] (x y c : Nat → A) : (fun i => value (point x y c) (X i)) = x := by
+410:theorem point_y {A : Type} [Ops A] (x y c : Nat → A) : (fun i => value (point x y c) (Y i)) = y := by
+416:theorem point_c {A : Type} [Ops A] (x y c : Nat → A) : (fun i => value (point x y c) (C i)) = c := by
+444:theorem tangent4 : tangent 4 = true := by decide
+447:theorem normal4 : normal 4 = true := by decide
+450:theorem reads4 : reads 4 = true := by decide
+453:theorem spans4 : spans 4 = true := by decide
+456:theorem lengths4 : lengths 4 = true := by decide
+459:theorem tangent8 : tangent 8 = true := by decide
+462:theorem normal8 : normal 8 = true := by decide
+465:theorem reads8 : reads 8 = true := by decide
+468:theorem spans8 : spans 8 = true := by decide
+471:theorem lengths8 : lengths 8 = true := by decide
+473:/-! ## The frames -/
+475:theorem all_range {n : Nat} {f : Nat → Bool} (h : (List.range n).all f = true) {i : Nat} (hi : i < n) :
+478:theorem sum_congr {A : Type} [Ops A] {n : Nat} {f g : Nat → A} (h : ∀ i, i < n → f i = g i) :
+499:theorem frame_of {N : Nat} (h1 : tangent N = true) (h2 : normal N = true) (h3 : reads N = true)
+552:theorem quaternion_frame (x : Nat → A) (hx : dot 4 x x = one) : Frame 4 x :=
+556:theorem octonion_frame (x : Nat → A) (hx : dot 8 x x = one) : Frame 8 x :=
+560:theorem quaternion_lengths (x y : Nat → A) :
+2.5.3 3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ]
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import torch;print(torch.__version__)
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'torch'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import jax;print(jax.__version__)
+    ^^^^^^^^^^
+ModuleNotFoundError: No module named 'jax'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import scipy;print(scipy.__version__)
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'scipy'
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          14           0           1          15
+ 11:44:33 up 13 min,  0 user,  load average: 1.75, 1.68, 1.07
+file,main,says,needs,for
+ArrowBoard,arrow_board arrow_board_short arrow_board_price,The board of any graph on n vertices is an exact machine of 2n visible bars with at most four positions and different vertices at distance d are 2d+2 changes apart,PairGates PairBoard ArrowChain,M O
+ArrowChain,arrows_exact arrows_positions arrows_short,k visible bars with at most four positions and 4k-4 in all are exact for at least one is on for every k,PairGates,M bound
+AxisGraph,span_between rigid_heights,Integer tests for which graphs of stages an axis can realize and when stage heights are forced,,C
+BandBarrier,scheduled_peak example_prices,Lower bound on the extra crossings at the peak of fixed-cut play in two-band braids,,cost
+BeaconRate,board endpoints,Exact budget of the twelve-chamber Blind Beacon board at every number of omitted calls,BlindTilt,B
+BlindPlay,blind_play blind_play_short no_short_program blind_strategy blind_box blind_box_short blind_iff_undoable not_every_machine solve_blind solve_puzzle one_list,One fixed list of pushes plays any chosen route of the machine with exact counts while the hidden pieces stay unseen; the general sea
+BlindTilt,required sharp,Least script length for blind reset when up to k calls are silently dropped,,B
+BlockBuild,nine_plan seven_states,Builds boards with a prescribed first winning length and number of shortest wins,,cost
+BlockMinimum,exact_count recognizer_minimum,Exact fewest states for those boards (lower bound joined to the constructor),BlockSize BlockBuild,cost
+BlockOrder,saturation signed_inventory,Order changes forced between two crossings in traces on four labelled strands,,cost
+BlockSize,every_state_live padding,Singleton-cut lower bound on the states of any such board,,cost
+BoardProduct,shortest_sum,A common script survives exactly when its part on every board does and the least lengths of independent boards add,CornerSlope,B
+BoxReadings,box_optimal fifth,Fewest readings that an interval slider needs at one crossing of a fixed word,,O
+BranchedTracks,straight_bars straight_bars_play replace_part,"Every machine of parts on finite graphs with conditions on single parts and pairs has an exact stand-in of straight bars with at most four places; n+m bars per part, n without triangles",StandIn StraightBars,M
+BranchSlots,equal_budget four_readings works_iff,Which slot capacities let readings survive branching (majorization criterion and sharp width),,O
+Budgets,five indivisible,Which pairs of budgets reach a state when two resources are spent; weights do not recover the frontier,,cost
+BypassBoard,price,The Bypass boards cost exactly min(3(k+1) and H+2k) for every H at least three,CornerSlope CornerBlock LatticeBoard PlanarBoard,B
+CentralPairs,transport transported_readout,Central probes that read a word exactly with two conjugate involutions,GraphReadout ShiftReadout,word
+ChainGrid,eventual eventual_linear,Subsequence grid cost of blind followers becomes linear in the omission budget,,B
+CircuitBox,circuit_box one_small_box undoable_simple stickers_simple sticker_box cube_box universal,One box set once by switches plays every undoable puzzle whose moves a circuit of g gates can check on pictures of n bits; at most N^2 switches and 9N^2 pieces and 21N^2 rules for N=2n+g+1; a box of 7
+ClassPrice,Machine.Fibred.class_price Machine.alike_price Machine.fibred_iff shortest_price controller,In every machine that reads into the fine rule space each class of plays has least price equal to the shortest word of its class; being fibred is exactly the needed condition and the controller lab
+ClockGap,scan_start scan_sound,Cost of omissions in the three-clock construction,,B
+ColorProjection,triangle_obstruction degenerate_obstruction,Two projections of one pair of marked masses cannot both separate them in the named triangle and degenerate cases,,C
+CombFit,two_ticks exclusive grid_iff,When grid teeth realize a family of rank comparisons and the two-tick clearance,,T
+CompactMachine,compact_machine circuit_machine every_puzzle,Every set of legal settings of n two-place pieces is a machine with rules of at most three pieces each and hidden bits linear in formula or circuit size; same solutions and lengths and connected fibers,,M
+ContactChain,chain_path chain_length,Bars with five places that touch only their neighbors have one track and a shortest play of exactly 4(2^n-1) moves,PairGates LongPlays,M cost bound
+CornerBlock,exact_triple exact_without_positive,Exact blocks forced in two-axis blind tilt scripts,,B
+CornerSlope,dichotomy diagnostic,Blind tilt price is eventually dk plus a constant exactly for a corner with one positive sink; otherwise at least (d+1)(k+1),,B
+CosetRefinement,reflects limit_copy finite_iff,Finite group panels by prefix replacement preserve and reflect word equality in the limit,UniversalPanel,word
+
+===== COMMAND
+mkdir -p /root/work/reading-limits; cd /root/work/reading-limits; python3 -m venv ve >/dev/null 2>&1; timeout 300 ./ve/bin/pip install -q numpy scipy jax 2>&1 | tail -3; ./ve/bin/python -c "import jax;print(jax.__version__)"
+===== PRINTED
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: /root/work/reading-limits/ve/bin/python3 -m pip install --upgrade pip
+0.12.2
+
+===== COMMAND
+cd /root/work/reading-limits; cat > search.py <<'E'
+"""Search for a map K -> SE(3)^n on which d fixed combinations of the left-invariant forms give a coframe."""
+import os,sys,time
+os.environ["XLA_FLAGS"]="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
+import jax,jax.numpy as jnp,numpy as np
+jax.config.update("jax_enable_x64",True)
+def qm(a,b):
+    return jnp.array([a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
+      a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]])
+cj=lambda a:a*jnp.array([1,-1,-1,-1.])
+def rotT(q,v): return qm(cj(q),qm(jnp.concatenate([jnp.zeros(1),v]),q))[1:]
+def torus(d,k=1):
+    import itertools
+    ks=[w for w in itertools.product(range(-k,k+1),repeat=d) if w>tuple([0]*d)]
+    W=jnp.array(ks,float)
+    feat=lambda x:jnp.concatenate([jnp.ones(1),jnp.cos(W@x),jnp.sin(W@x)])
+    return dict(d=d,amb=d,feat=feat,frame=lambda x:jnp.eye(d),sample=lambda r,N:r.uniform(0,2*np.pi,(N,d)))
+def lens(p,q,deg):
+    ab=[(a,b) for a in range(-deg,deg+1) for b in range(-deg,deg+1) if abs(a)+abs(b)<=deg and (a+q*b)%p==0 and (a,b)>(0,0)]
+    def pw(z,a): return z**a if a>=0 else jnp.conj(z)**(-a)
+    def feat(x):
+        z,w=x[0]+1j*x[1],x[2]+1j*x[3]; h=x[0]**2+x[1]**2-x[2]**2-x[3]**2
+        m=[pw(z,a)*pw(w,b) for a,b in ab]
+        r=jnp.array([jnp.real(t) for t in m]+[jnp.imag(t) for t in m])
+        return jnp.concatenate([jnp.array([1.,h,h*h]),r,h*r])
+    I=jnp.eye(4)
+    frame=lambda x:jnp.stack([qm(x,I[i]) for i in (1,2,3)])
+    def sample(r,N):
+        v=r.normal(size=(N,4)); return v/np.linalg.norm(v,axis=1,keepdims=True)
+    return dict(d=3,amb=4,feat=feat,frame=frame,sample=sample)
+def s2s1():
+    def feat(x):
+        c=x[:3]; t=x[3]; a=jnp.concatenate([jnp.ones(1),c,jnp.array([c[0]*c[1],c[1]*c[2],c[0]*c[2],c[0]**2,c[1]**2])])
+        return jnp.concatenate([a,a*jnp.cos(t),a*jnp.sin(t),a*jnp.cos(2*t),a*jnp.sin(2*t)])
+    def frame(x):
+        c=x[:3]; return jnp.concatenate([jnp.eye(3)-jnp.outer(c,c),c[:,None]],1)
+    def sample(r,N):
+        v=r.normal(size=(N,3)); v/=np.linalg.norm(v,axis=1,keepdims=True); return np.concatenate([v,r.uniform(0,2*np.pi,(N,1))],1)
+    return dict(d=3,amb=4,feat=feat,frame=frame,sample=sample)
+def build(K,n,base=None):
+    m=K['feat'](jnp.array(K['sample'](np.random.default_rng(0),1)[0])).shape[0]
+    def b(par,x):
+        f=K['feat'](x); y=par['A']@f
+        q=y[:4*n].reshape(n,4); q=q/jnp.sqrt((q**2).sum(1,keepdims=True)+1e-12)
+        if base is not None: q=jnp.stack([qm(q[i],base(x,i)) for i in range(n)])
+        return q,y[4*n:].reshape(n,3)
+    def mat(par,x):
+        E=K['frame'](x)
+        q,_=b(par,x)
+        def one(e):
+            _,(dq,dx)=jax.jvp(lambda z:b(par,z),(x,),(e,))
+            w=jnp.stack([2*qm(cj(q[i]),dq[i])[1:] for i in range(n)]); u=jnp.stack([rotT(q[i],dx[i]) for i in range(n)])
+            return jnp.concatenate([w.ravel(),u.ravel()])
+        return jax.vmap(one)(E)
+    def val(par,x):
+        Q,_=jnp.linalg.qr(par['L'].T)
+        M=mat(par,x); D=M@Q
+        return jnp.linalg.det(D)/(1e-9+jnp.sqrt((M**2).sum())**K['d'])
+    return m,b,val
+def run(K,n,seed,steps=4000,N=1500,base=None,lr=.01,T=60.,quiet=True):
+    r=np.random.default_rng(seed); m,b,val=build(K,n,base); d=K['d']
+    par=dict(A=jnp.array(r.normal(size=(7*n,m))*.5),L=jnp.array(r.normal(size=(d,6*n))))
+    # start with the right sign
+    vv=jax.jit(jax.vmap(val,(None,0)))
+    def loss(par,X,s):
+        v=jax.vmap(val,(None,0))(par,X); return jax.nn.logsumexp(-s*v)/s
+    g=jax.jit(jax.value_and_grad(loss))
+    mo=jax.tree.map(jnp.zeros_like,par); ve=jax.tree.map(jnp.zeros_like,par); best=-1
+    X=jnp.array(K['sample'](r,N))
+    for t in range(1,steps+1):
+        if t%20==0:
+            Y=jnp.array(K['sample'](r,N)); v=np.array(vv(par,Y)); keep=np.argsort(v)[:N//3]
+            X=jnp.concatenate([Y[keep],X[:N//3],jnp.array(K['sample'](r,N-2*(N//3)))])
+        s=T*(1+40*t/steps)
+        l,G=g(par,X,s)
+        mo=jax.tree.map(lambda a,c:.9*a+.1*c,mo,G); ve=jax.tree.map(lambda a,c:.999*a+.001*c*c,ve,G)
+        par=jax.tree.map(lambda p,a,c:p-lr*(1-.9*t/steps)*(a/(1-.9**t))/(jnp.sqrt(c/(1-.999**t))+1e-10),par,mo,ve)
+        if t%1000==0:
+            v=np.array(vv(par,jnp.array(K['sample'](r,40000)))); best=v.min()
+            if not quiet: print('  step',t,'min',v.min(),'median',np.median(v),flush=True)
+            if t>=2000 and v.min()<-.02: break
+    return best,par,b,vv
+if __name__=="__main__":
+    C={'T2':(torus(2,1),1),'T3_1':(torus(3,1),1),'T3_2':(torus(3,1),2),'S3_1':(lens(1,0,3),1),'S3_2':(lens(1,0,2),2),'RP3_1':(lens(2,1,2),1),
+       'L31_2':(lens(3,1,3),2),'L31_1':(lens(3,1,3),1),'L52_2':(lens(5,2,4),2),'S2S1_1':(s2s1(),1),'S2S1_2':(s2s1(),2),'T4_1':(torus(4,1),1)}
+    for name in sys.argv[2:]:
+        K,n=C[name]
+        for s in range(int(sys.argv[1])):
+            t=time.time(); best,par,b,vv=run(K,n,s)
+            print(name,'bodies',n,'seed',s,'min det',round(float(best),5),'time',round(time.time()-t),flush=True)
+            if best>0:
+                np.savez(f'{name}_{s}.npz',A=np.array(par['A']),L=np.array(par['L'])); break
+E
+timeout 500 ./ve/bin/python search.py 3 T2 S3_2 T3_2
+===== PRINTED
+T2 bodies 1 seed 0 min det -0.00106 time 32
+T2 bodies 1 seed 1 min det -0.00065 time 34
+T2 bodies 1 seed 2 min det -0.08425 time 25
+S3_2 bodies 2 seed 0 min det -0.00047 time 58
+S3_2 bodies 2 seed 1 min det -0.00185 time 85
+S3_2 bodies 2 seed 2 min det -0.00154 time 54
+T3_2 bodies 2 seed 0 min det -0.00168 time 58
+T3_2 bodies 2 seed 1 min det -0.00169 time 61
+T3_2 bodies 2 seed 2 min det -0.00069 time 62

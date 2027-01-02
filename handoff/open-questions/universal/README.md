@@ -47,13 +47,13 @@ Two warnings. The theorems on manifolds use two published theorems that were rea
 | A hidden slider in place of a wall | The question is answered in [hole_free_bars](../../../research/universal/hole_free_bars.md). `proofs/HiddenSlider.lean` is accepted by Lean and proves a more general slider with any number of places (`dial_plays`). The draft `research/universal/hidden_slider.md` lists further claims. Programs and tests pass | Concrete bars, two posts with one slider, lower bounds | Keep what goes beyond `hole_free_bars.md` and prove items 2 to 4 of the draft |
 | What a compact machine cannot keep | `research/universal/compact_limits.md` is a draft with a plan. Computed for the 149 classes of rules on four switches that no list of rules on three switches describes: one hidden piece is enough for 146 of them when its moves are free, and for 28 when they are counted. The table is `partial/compact_limits/one_hidden_piece.txt`. The programs beside it are unchecked | The program `lab/compact_limits.py` and every proof | Prove plan item A, that counted hidden moves break exact lengths |
 | Few bodies, upper bounds | `research/universal/few_bodies_upper.md` is a plan with five claims | All proofs | Start with claim 2, one body for every rule with 5V + 30E + 25 tetrahedra |
-| Which manifolds cannot be read, search | `partial/reading_limits/search.py` looks for explicit readings by optimisation. Unchecked, needs the Python packages `jax` and `numpy`. It has no recorded result | Everything | Use it only to test [the converse](research/universal/manifolds_converse.md) in small cases |
+| Which manifolds cannot be read, search | `partial/reading_limits/search.py` looks for explicit readings by optimisation. In nine runs it found none: three each for the torus with one body, and for the three-sphere and the three-torus with two bodies. This proves nothing. For two bodies [the written proof](research/universal/body_readings.md) says that readings exist. The output is in `partial/raw/runs/reading-limits.txt`. Needs the Python packages `jax` and `numpy` | A note and a conclusion | Use richer families of maps, or use the search only to test [the converse](research/universal/manifolds_converse.md) |
 | Fewest hidden sliders | `partial/fewest_sliders` searches small mazes with a SAT solver. Unchecked, needs `python-sat`. The printed tables are in `output/fewest_sliders_*.txt` | A note and a conclusion | Say what the search proves for two and three posts |
-| Lower bound for travel meters | Nothing. A second look found no script, note, draft or output on this question | Everything | Ask whether one fixed number of meters serves all simply connected complexes |
+| Lower bound for travel meters | Nothing. No program was run on this question and no script, note or output exists. Only the notes `travel_meters.md` and `travel_meters_review.md` were read | Everything | Check the bound n ≤ D + m − 1 in the addendum of `travel_meters_review.md`. Then ask whether one fixed number of meters serves all simply connected complexes |
 
 ### Raw files
 
-`partial/raw` holds 112 working files exactly as they were left, sorted by topic. They are unchecked unless a row above says otherwise. Most are earlier stages or pieces of files in `proofs/`, so use those first. Paths inside them point to folders that no longer exist.
+`partial/raw` holds 112 working files exactly as they were left, sorted by topic, and the folder `runs` with the commands that were run and what they printed. They are unchecked unless a row above says otherwise. Most are earlier stages or pieces of files in `proofs/`, so use those first. Paths inside them point to folders that no longer exist.
 
 | Folder in `partial/raw` | Holds |
 | --- | --- |
@@ -65,9 +65,10 @@ Two warnings. The theorems on manifolds use two published theorems that were rea
 | `hidden-slider`, `hidden-starts`, `few-bodies`, `manifolds`, `departure-limits` | Earlier stages of the Lean files on these topics |
 | `compact-limits` | The search program and its table in Python's pickle format |
 | `exact-travel`, `riders` | Small scripts for the filing sheet and the second reading |
+| `runs` | For thirteen topics, the programs and Lean checks of the second round of work with their printed output, failed tries included. Some entries hold programs that were typed in and never stored as files |
 | `search-output` | Printed output of four searches: hidden starts (two), layouts for median graphs and hidden sliders |
 
-Nothing was left on upper bounds for few bodies beyond the plan, and nothing on the manifold search beyond its program.
+Nothing was left on upper bounds for few bodies beyond the plan.
 
 Small helpers without explanation are in `partial/scratch` and `partial/riders`. They are unchecked and can be deleted once the rows above are finished.
 

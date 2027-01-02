@@ -1,0 +1,11 @@
+a bar of 5 misses the free room by at least 0.085
+N=3 M=1 e=0.000096 poses=10172 plate/e=1.35 tilt/e=0.49 roll=0.0 shown=7/7 illegal=0 unsettled=0
+N=3 M=1 e=0.005000 poses=8287 plate/e=0.79 tilt/e=0.44 roll=17.4 shown=7/7 illegal=0 unsettled=0
+N=3 M=1 e=0.020000 poses=10260 plate/e=0.86 tilt/e=0.85 roll=15.0 shown=7/7 illegal=0 unsettled=0
+N=3 M=1 e=0.050000 poses=11077 plate/e=1.00 tilt/e=0.52 roll=8.3 shown=7/7 illegal=0 unsettled=0
+N=3 M=1 e=0.100000 poses=7737 plate/e=0.71 tilt/e=0.44 roll=15.0 shown=7/7 illegal=0 unsettled=21
+N=3 M=2 e=0.000074 poses=5327 plate/e=0.75 tilt/e=1.16 roll=19.9 shown=4/6 illegal=0 unsettled=0
+N=3 M=2 e=0.005000 poses=5805 plate/e=0.61 tilt/e=1.03 roll=19.5 shown=4/6 illegal=0 unsettled=0
+N=3 M=2 e=0.020000 poses=9225 plate/e=0.49 tilt/e=0.69 roll=16.5 shown=5/6 illegal=0 unsettled=0
+N=3 M=2 e=0.050000 poses=10077 plate/e=0.94 tilt/e=0.73 roll=20.2 shown=5/6 illegal=0 unsettled=0
+N=3 M=2 e=0.100000 poses=3542 plate/e=0.47 tilt/e=0.21 roll=16.0 shown=3/6 illegal=0 unsettled=5

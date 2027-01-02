@@ -6,7 +6,7 @@
 - status: lean
 - where: proofs/FrictionHolds.lean `one_loose_plate` `every_puzzle` `plate_in_reach` `plate_one_piece` `walls_one_piece`; research/motion/friction_holds.md; lab/push_plate.py
 - says: A hand that only pushes one peg, one loose plate that it can't touch and one fixed groove board are every finite puzzle, one-way moves included. Plays with k changes of the shown position are the solutions with k moves. The hollow and the peg are the same for all puzzles with N positions and only the plate changes. The groove measures 5N by 4N cells. No latch, spring or weight is needed, because what is not pushed stays.
-- limits: Friction is the rule that parts stay. Its size, jamming and gaps are not treated. Parts are whole cubes and never turn. How the hand holds the peg in the closed hollow is not treated. Steps between moves are not counted. Starts are the homes of the peg with the plate in the west.
+- limits: Friction is the rule that parts stay. Its size, jamming and gaps are not treated. The peg moves the plate only by its bumps and never by rubbing. Parts are whole cubes and never turn. How the hand holds the peg in the closed hollow is not treated. Steps between moves are not counted. Starts are the homes of the peg with the plate in the west.
 - for: M limit
 - needs: Motion
 

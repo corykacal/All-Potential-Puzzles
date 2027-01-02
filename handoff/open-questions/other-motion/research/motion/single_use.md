@@ -1,5 +1,7 @@
 # The fewest parts that work once is the most one-way moves on a route
 
+**Status:** Lean, except the two statements on a latch with few resets, which are written. Read a second time, see the end. **Unfinished:** the fewest ordinary plates. How these parts compare with a weight, a pawl, a magnet and a ratchet is in [one_way_parts.md](one_way_parts.md).
+
 A tab breaks. A weight drops into a hole. A seal is torn, two parts are glued, a pin falls out of the
 box. Such a part has two places, goes from the first to the second and never comes back. Take a puzzle
 and count the one-way moves on every solution route. The largest count is exactly the number of such
@@ -95,15 +97,18 @@ never repeat is a DAG gadget. Each one that does anything has a passage that wor
 Mazes of them are in NP (Lemma 18). They are NP-complete if using one passage can open another or must
 close another, and easy otherwise (Theorem 22). Mazes of reversible devices can be PSPACE-complete. So
 the class of puzzles here with any supply of single-use parts is the class with ordered one-way moves.
+Chung, Demaine and others, Gadgets and gizmos (https://arxiv.org/abs/2612.10147), show that
+devices with a bounded number of uses build only such devices (Theorems 4.17 and 4.19). Those theorems
+bound the passages through a device. Here reversible moves are free and only one-way moves count.
 The bound on difficulty does not carry over, because between two one-way moves our boxes may have a long
 reversible puzzle. Ani and others (https://arxiv.org/abs/2204.00600) use devices of this kind and show
 that reaching a place and reaching a full arrangement can differ in difficulty. Read: the statements
-about these devices. Neither paper counts how many are needed. No earlier result for the count was found
+about these devices. None of these papers, as far as they were read, counts how many are needed. No earlier result for the count was found
 in the repository or in six short web searches.
 
 ## What is not covered
 
-Forces, and whether a tab breaks when it should. Parts that wear out by chance or by shaking. Parts that
+Forces, and whether a tab breaks when it should. Parts that wear out by chance or by shaking. Parts that a hand can repair in the middle of a play. Parts that
 turn. That a plate never comes out again is a house rule for the box. The number of ordinary plates and
 rods is not the least possible.
 
@@ -125,3 +130,19 @@ on the released bar resets everything.
   with two more plates that say which row is being prepared, in place of k + 1 rows.
 - How many single-use parts are needed if only plays from a fresh start must be right and hidden uses may
   be wasted? First step: take the puzzle with one loop that may be walked twice.
+
+## Second reading
+
+Every definition and every main statement was read against this note, and both Lean files were run again. The numbers of parts and the two written statements were checked by hand.
+
+| Claim | Verdict |
+|---|---|
+| k parts exactly for k one-way moves on a route | Right, in both directions, for finite and infinite puzzles |
+| The box with (2k+1)N^2 + 3(k+1)N + k - 1 parts | Right |
+| Mixed parts, loops, the staircase, a fixed start | Right |
+| The price, no way back, wear that nothing feels | Right |
+| A latch with r resets is worth 2r + 1 uses | Right as written. Going in counts r + 1 times and coming out r times |
+| Hidden resets are worth one use | Right as written. It rests on play from every state, and the note says so |
+| "Then a latch that can be used again is needed" | Right. `OneWayParts.round_trips` proves it for any one part with finitely many places that can't come back |
+
+Two other notes have the same class. Weights that only fall play the same finite puzzles (`OneWayParts.same_class`), and one hand with n springs in reach has the same count (`SpringHands.one_hand`). The model is fair for parts that break, drop or stick, if they don't do so by accident. Checked: a machine summary of parts of the paper on gizmos. Not checked: Lemmas 17 and 18 and Theorem 22 of the paper of 2020, since only its abstract was read again.

@@ -5,8 +5,8 @@
 ### flexagon_trees
 - status: lean
 - where: proofs/Flexagon.lean `flexagon_iff` `exact_size` `no_long_loop` `tour` `adds_nothing` `strip_kept`; research/motion/flexagons.md
-- says: A puzzle is played by the pinch flexes of a hexaflexagon with t+2 faces exactly when it is a tree of t triangles, with the same move counts. It has 2t+1 positions and 3t moves, and every loop has length three. The ring adds nothing to sliding solids.
-- limits: Paper without thickness, pinch flex only, threefold symmetry. That every list of stacks folds from a strip is known and not proved here.
+- says: A puzzle is played by the pinch flexes of a hexaflexagon with t+2 faces exactly when it is a tree of t triangles, with the same move counts. It has 2t+1 positions and 3t moves, and every loop has length three. The ring is a finite mechanism with reversible steps, so with `soft_parts_bridge` it adds nothing to sliding solids.
+- limits: A flexagon is a pair of stacks here. Paper without thickness, pinch flex only, threefold symmetry. That every list of stacks folds from a strip is known and not proved here.
 - for: M limit example
 - needs: Motion
 

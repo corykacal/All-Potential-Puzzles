@@ -17,6 +17,8 @@ Take the box of sliding solids of `proofs/OneLatch.lean` for a puzzle with N pos
 1. *Nothing is one-way.* If the rule is not kept, the same box is the puzzle with every move made reversible (`OneWayParts.no_keeper`). In any box of sliding solids every move can be reversed (`OneLatch.one_way_needed`).
 2. *The added part can't come back.* Suppose that all one-way steps belong to one part, that it can't get back after any of them, and that it has finitely many places. Then every move of the puzzle that lies on a round trip can be reversed (`OneWayParts.round_trips`). So a ring of one-way moves is impossible.
 
+A part that runs by itself, like a clock, can fail in another way. If it loses nothing, it plays only puzzles in which every move lies on a round trip (`SelfMovers.lossless_clock`).
+
 **In one sentence:** a part is enough exactly when it can take a step that has no direct way back and can still get home by a way round. This sentence is a theorem when the other parts feel every place of the part (`OneRatchet.enough_iff`). Latch and button together are such a part. From "both out" the latch goes in. The way home is button in, latch out, button out. So they are a ratchet with four stops that holds at one of them.
 
 **What physics gives.** The part goes by itself to a lower place, or it stays where it was left. Energy is lost, so the step has no direct way back. Later the button brings the part home with the work of the hand. Each one-way move costs at least one such fall (`OutsideSupply.price_lifted`, for parts that fall).
@@ -52,7 +54,7 @@ Both directions follow one play step by step. *Enough:* each step of the full bo
 
 ## What is not covered
 
-- The added part and the solids are joined by rules, not in one list of cubes. `proofs/LatchBox.lean` tries this for a falling pawl and is not finished.
+- The added part and the solids are joined by rules, not in one list of cubes. For the pawl the proof speaks of the allowed arrangements of the plates, for weight, magnet and snap of the sliding solids themselves. `proofs/LatchBox.lean` tries this for a falling pawl and is not finished.
 - How strong a weight, spring or magnet has to be, how fast it is, friction in the tracks and shaking. Nothing was built.
 - `one_way_part` says what is enough. It does not say that every part that works must keep this rule. The own machines in the table work in other ways.
 

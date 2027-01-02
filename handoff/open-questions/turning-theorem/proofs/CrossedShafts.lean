@@ -29,6 +29,8 @@ What is proved:
   can have any number of places around the circle.
 * `Watch` says how changes are counted. An observer keeps a record of the switches. The record has to
   be right at every time. In a border he may write either value. He changes one switch at a time.
+  So the number `k` belongs to the record and not to the motion alone. While a shaft rests in a
+  border, he may write back and forth. No record has fewer changes than a shortest solution.
   `observer_exists` says that every continuous motion has such an observer with finitely many
   changes, and `watch_walk` that every record is a play.
 * `Shapes.fits_iff`. In space the only parts that can meet are the two fans of one crossing. Here the
@@ -38,8 +40,9 @@ What is proved:
   point.
 * `shaking_iff_walk`. The bearings may shake while the shafts turn. What fits may change with time in
   any way, between a smallest and a largest contact. Between poses at rest the result is the same.
-* `lifts`. In every pose that fits the rule shafts can be lifted straight up. So the box is filled
-  from above.
+* `free_above` and `lifts`. In every pose that fits the rule shafts can be lifted straight up, by any
+  amount. So the box is filled from above. This uses a fifth property of the fans, which is a
+  hypothesis there.
 * `undoable_of_turning`. A mechanism whose parts only turn plays only puzzles whose moves can be
   reversed. This holds for all shapes and all contacts.
 * `shafts_play`, `shafts_iff_undoable` and `real_shafts`. The theorem for all finite puzzles, and the
@@ -59,7 +62,10 @@ a turned fan is a set of points that depends on the angle. The fields `low_stand
 sector of a disc has them is plane trigonometry and is shown in
 research/universal/crossed_shafts.md, Lemma 1 and Lemma 2. With plates of thickness `2 * thick` the
 wider width has to exceed the narrower one by the angle whose tangent is `thick / (height - reach)`.
-`needles` only shows that the list asks for nothing impossible.
+Lean also does not ask that the outlines at two angles are one rigid outline, turned. So `Shapes`
+allows parts that change their form, and the theorems hold for them too. That rigid fans, real
+sectors, are among them is the written step. `needles` is an instance, but not a rigid one. It only
+shows that the list does not contradict itself, so that "every box with this plan" says something.
 
 Not covered. Friction, force and bending. Hidden turns are not counted. Play in the bearings is
 covered as far as its effect on a crossing stays between the two widths. The note gives a bound in
@@ -68,8 +74,11 @@ shaft can turn round and round, so the box has idle loops that the puzzle does n
 
 What was known. Vergis, Steiglitz and Dickinson, The complexity of analog computation (1986,
 https://www.cs.princeton.edu/~ken/MCS86.pdf), Section 7, describe a machine of shafts, gears and
-smooth cams for rules with three choices. One shaft can be moved if the rules can be satisfied. They
-do not ask which settings can be reached from which. Merkle, Freitas, Hogg, Moore, Moses and Ryley,
+smooth cams for rules with three choices. Under an assumption about how such machines move, one shaft
+moves exactly when the rules can be satisfied. They do not ask which settings can be reached from
+which. Hopcroft, Joseph and Whitesides, Movement problems for 2-dimensional linkages (1984,
+https://epubs.siam.org/doi/abs/10.1137/0213038), show that it is PSPACE-hard to tell whether a flat
+linkage of hinged bars can bring a joint to a given point. There the hinges move with the bars. Merkle, Freitas, Hogg, Moore, Moses and Ryley,
 Mechanical computing systems using only links and rotary joints (2018,
 https://arxiv.org/abs/1801.03534), build logic from hinged links, without a theorem about all
 puzzles. In this library Cam Bank (research/puzzles/cam_bank.md) has turning shafts for the rules and
@@ -1371,7 +1380,10 @@ The shafts lie `pitch` units apart, in the order given by `row` and `col`.
 that no other fan comes into the strip above the shaft up to the other fan, unless it is close to
 standing on the line. `low_ease` says that a fan does not reach higher in this strip when its shaft
 turns straight to a place that it shows. Sectors of a disc have these three properties. This is
-Lemma 1 and Lemma 2 in crossed_shafts.md. -/
+Lemma 1 and Lemma 2 in crossed_shafts.md.
+
+Nothing here says that `low i r θ` is one fixed outline turned by `θ`. So this is a wider class than
+rigid parts. What is proved for all `Shapes` holds for rigid fans with the listed properties. -/
 structure Shapes (B : Box I R V) (W : Widths B) (T : Type) [Line T] where
   height : Int
   reach : Int
@@ -1568,15 +1580,17 @@ theorem solids_iff_walk {js : List (I ⊕ R)} (all : ∀ j, j ∈ js) (Q : Shape
   rw [e] at fa fb ⊢
   exact motion_iff_walk all Q.contacts fa sa fb sb
 
-/-- **The box can be filled from above.** In every pose that fits, lift a rule shaft straight up by
-any amount without turning it. It meets no switch shaft on the way. The hypothesis says that a fan
-over the strip of a crossing is there all the way down to it. Sectors have this property. Two rule
-shafts never meet, whatever their heights are, because they keep to different strips of `x`. -/
-theorem lifts {Q : Shapes B W T} {a : I ⊕ R → T} (fa : Q.Fits a) {i : I} {r : R} {n : Nat}
+/-- **Nothing of a rule shaft is straight below a point of a switch shaft**, in every pose that fits.
+So a rule shaft can be lifted straight up by any amount, without turning, and meets no switch shaft
+on the way. The hypothesis says that a fan over the strip of a crossing is there all the way down to
+it. Sectors have this property, because they hold with every point the whole stretch from the axis.
+Two rule shafts never meet, whatever their heights are, because they keep to different strips of
+`x`. -/
+theorem free_above {Q : Shapes B W T} {a : I ⊕ R → T} (fa : Q.Fits a) {i : I} {r : R}
     (down : ∀ {φ u v}, Q.high i r φ u v → Within Q.thick 0 u → ∀ v', le v' v →
       le (mark (Q.height - Q.reach)) v' → ∃ u', Within Q.thick 0 u' ∧ Q.high i r φ u' v')
-    (x y z : T) (h : Q.part (.inl i) (a (.inl i)) x y z) :
-    ¬ Q.part (.inr r) (a (.inr r)) x y (shift z (-n)) := by
+    {x y z z' : T} (below : le z' z) (h : Q.part (.inl i) (a (.inl i)) x y z) :
+    ¬ Q.part (.inr r) (a (.inr r)) x y z' := by
   intro h'
   have hr := Q.room
   have ha := Q.axle_pos
@@ -1584,10 +1598,7 @@ theorem lifts {Q : Shapes B W T} {a : I ⊕ R → T} (fa : Q.Fits a) {i : I} {r 
   have hc := Q.axle_clear
   have ho := Q.overlap
   have ht := Q.thick_small
-  have lower : ∀ {m : Int}, le (mark m) (shift z (-n)) → le (mark m) z := fun {m} k => by
-    have := shift_mono n k
-    rw [shift_forth, shift_mark] at this
-    exact le_trans (mark_le (by omega)) this
+  have lower : ∀ {m : Int}, le (mark m) z' → le (mark m) z := fun k => le_trans k below
   rcases h with h | ⟨r', nx, h⟩
   · have low := (Q.bar_small h).2.2
     rcases h' with h' | ⟨_, _, h'⟩
@@ -1604,17 +1615,27 @@ theorem lifts {Q : Shapes B W T} {a : I ⊕ R → T} (fa : Q.Fits a) {i : I} {r 
       obtain rfl := Q.col_apart _ _ (same_line (by omega) (by omega) nx hx)
       obtain rfl := Q.row_apart _ _ (same_line (by omega) (by omega) ny hy)
       refine (Q.fits_iff a).1 fa i' r' ⟨z, ⟨_, within_centre.2 ny, h⟩, ?_⟩
-      refine down h' (within_centre.2 nx) _ (shift_mono _ (neg_le ?_)) ?_
-      · have := shift_le z (show -(n : Int) ≤ 0 by omega)
-        rwa [shift_zero] at this
+      refine down h' (within_centre.2 nx) _ (shift_mono _ (neg_le below)) ?_
       · have := shift_mono Q.height (neg_le low)
         rw [neg_mark, shift_mark] at this
         exact le_trans (mark_le (by omega)) this
 
+/-- The same for a lift by `n` units. -/
+theorem lifts {Q : Shapes B W T} {a : I ⊕ R → T} (fa : Q.Fits a) {i : I} {r : R} {n : Nat}
+    (down : ∀ {φ u v}, Q.high i r φ u v → Within Q.thick 0 u → ∀ v', le v' v →
+      le (mark (Q.height - Q.reach)) v' → ∃ u', Within Q.thick 0 u' ∧ Q.high i r φ u' v')
+    (x y z : T) (h : Q.part (.inl i) (a (.inl i)) x y z) :
+    ¬ Q.part (.inr r) (a (.inr r)) x y (shift z (-n)) :=
+  free_above fa down (by
+    have := shift_le z (show -(n : Int) ≤ 0 by omega)
+    rwa [shift_zero] at this) h
+
 end solids
 
-/-- The plan asks for nothing impossible: flat needles in place of fans have all properties of
-`Shapes`. This is only a test of the definition. Real fans are sectors of a disc. -/
+/-- The list `Shapes` does not contradict itself. In place of a fan there is a needle on the crossing
+line, which is there while the fan should stand on the line and is gone otherwise. No rigid part
+does this, so it is only a test of the definition and not a box that can be made. Real fans are
+sectors of a disc. -/
 def needles [Continuum T] (B : Box I R V) (W : Widths B) (row : I → Int) (col : R → Int)
     (ri : ∀ i j, row i = row j → i = j) (ci : ∀ r s, col r = col s → r = s) : Shapes B W T where
   height := 20
@@ -1923,6 +1944,7 @@ end CrossedShafts
 #print axioms CrossedShafts.shaking_iff_walk
 #print axioms CrossedShafts.Shapes.fits_iff
 #print axioms CrossedShafts.solids_iff_walk
+#print axioms CrossedShafts.free_above
 #print axioms CrossedShafts.lifts
 #print axioms CrossedShafts.shafts_play
 #print axioms CrossedShafts.shafts_iff_undoable

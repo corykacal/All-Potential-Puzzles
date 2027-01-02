@@ -1,0 +1,49 @@
+/-!
+Many balls that obey one command.
+
+Prepend `Motion.lean`. Check the joined file with `lean`. Lean 4.12.0, no other library.
+
+Tilt a block with many small mazes in it. There is one ball in each maze. All balls obey each tilt,
+and no ball can be moved alone. The balls never meet. This file finds out what such a herd of balls
+can play. A maze is given by its table, which says where each command takes the ball from each
+place. A ball that rolls until something stops it does not move again when the same tilt is
+repeated. Such a table is said to roll (`Rolls`).
+
+What is proved for balls in different mazes:
+
+* `two_places` and `two_places_short`. Every ball has two places and rolls. Then every list of
+  commands can be cut down to as many commands as there are balls, and it still does the same from
+  every arrangement. So no puzzle played by such a herd needs more moves than there are balls. This
+  holds for any number of commands and for everything the player may see.
+* `three_places`. Every ball gets a third place, a pit. Then every puzzle can be played. Each
+  position gets its own word of zeros and ones, and there is one ball for each letter. So n balls
+  are enough for 2^n positions. There is one more position, in which the game is lost.
+* `long_play`. A row of n balls with two places and a pit, all of them rolling, plays the Chinese
+  rings. The shortest solution has exactly 2^n - 1 moves.
+
+What is proved for balls in copies of the same maze, with the places all in view:
+
+* `together`. Two balls at the same place stay together for ever.
+* `one_empty_place`. If the tables roll, then a list of commands that changes anything leaves some
+  place empty. With the commands that take the balls from one place to another one and move nothing
+  else, this is the only other condition. So the herd gets from x to y exactly when y = x, or when
+  balls that are together in x are together in y and some place is empty in y.
+
+How it works. A ball with two places that rolls is either left alone by a command or put at a fixed
+place. Only the last command that puts it somewhere counts. A pit does what contact does in other
+puzzles. A move that needs a 1 somewhere takes the ball that stands at 0 into the pit. In copies of
+one maze the empty place is used like the hole in a sliding puzzle.
+
+What was known. J. M. Howie (1966) showed that the maps of a finite collection to itself that are
+not one-to-one are exactly what one gets from arcs, which take one thing to another one and leave
+the rest. In 1978 he showed that n (n - 1) / 2 arcs are enough for n >= 3 and that no fewer are.
+Both are reported in https://arxiv.org/abs/1704.00937, which was used here. `one_empty_place` is
+this fact for any number of balls and any start. The Chinese rings and their 2^n - 1 moves are
+classical. That a word can be asked to fit many small automata at once, and that this is hard, is
+due to D. Kozen (1977).
+
+What is not covered. The balls never block each other. No walls are built. `three_places` uses
+commands that do not roll when two or more letters change at once. A block has few tilts, so many
+commands have to be short lists of tilts, and this coding is not treated here.
+-/
+

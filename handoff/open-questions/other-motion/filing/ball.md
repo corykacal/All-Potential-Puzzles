@@ -6,7 +6,7 @@
 - status: lean
 - where: proofs/OneBall.lean `one_ball` `few_tilts` `size_of_tray` `door_iff` `only_doors` `tray_small` `hand_reverses`, research/motion/one_ball.md
 - says: Every finite puzzle with N positions, also with one-way moves, is a flat tray of square cells with one ball that rolls until a wall stops it. The stripe in which the ball rests is the position. From every resting place the plays with exactly k changes of the stripe match the solutions with k moves. Each move takes at most 4N + 6 tilts. The tray has 10N - 1 by 8N - 1 cells and only one cell for each ordered pair of positions depends on the puzzle. If the ball is pushed by hand and can stop anywhere, every move can be reversed.
-- limits: The ball fills one cell, always rolls to the end and rests before the next tilt. No bouncing, friction or diagonal tilt. Tilts inside a position are not moves.
+- limits: The ball fills one cell and every tilt is held until it rests. One tilt that is changed while the ball passes a crossing leads past the doors to every position (computed for 2 to 6 positions). No bouncing, friction or diagonal tilt. `BallCard.lean` has a box with one falling ball and a punched card for the same job, with an unfinished proof. Tilts inside a position are not moves.
 - for: M limit
 - needs: motion
 
@@ -22,7 +22,7 @@
 - status: written
 - where: research/motion/one_ball.md
 - says: Trays with one common outline and painting for all puzzles on N named positions have at least N(N - 1) cells. If a position has D moves, one of them takes at least log3(2D/3 + 1) tilts from some resting place, and a third dimension changes only the base to 5.
-- limits: Far below the 4N + 6 tilts of the known tray.
+- limits: Far below the 4N + 6 tilts of the known tray. `tilt_bound` has the order N^2 for trays with one marked cell for each position, already for two moves at each position.
 - for: bound
 - needs: one_ball
 

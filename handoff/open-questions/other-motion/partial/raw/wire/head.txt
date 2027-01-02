@@ -1,0 +1,39 @@
+/-!
+Closed rings on one bar play exactly the trees.
+
+Prepend `Motion.lean`. Lean 4.12.0, no other library.
+
+The Chinese rings are a row of closed rings on one long bar. Each ring hangs on a post, and it goes
+round the post of the ring before it. A ring can pass the bar only if that one is on the bar and all
+still earlier rings are off. Here the rings may go round any earlier posts. The law is the same: ring
+`i` can go on or off exactly when the earlier rings on the bar are those whose posts it goes round
+(`plain`). The player sees some reading `look` of the rings, so rings may also be hidden.
+
+* `rings_iff_tree`. A finite puzzle is played by such rings exactly when it is a tree: all moves can
+  be taken back, all positions are joined and there is no loop. `tree_rings`: a tree with `n + 1`
+  positions needs at most `n` rings, each around at most one post.
+* `one_direct_way`. Between two settings there is exactly one way without turning straight back.
+  `far_exact` gives its length.
+* `longest_iff`. Exactly which threadings of `n` rings have two settings `2^n - 1` moves apart. The
+  Chinese rings are one of them (`chinese_longest`).
+* `branch_price`. In a branching set of rings, a ring at the end of a chain of `d` links gets onto
+  the empty bar alone in exactly `2^d - 1` moves.
+* `ways_iff_joined`. If a ring may pass at several patterns, exactly the finite puzzles without
+  one-way moves and with all positions joined are played.
+* `wire_small`, `wire_fair`. Finitely many states, and every move can be taken back. So rigid rings
+  add no new puzzle to loose sliding blocks.
+
+What was known. The states of the Chinese rings form a path that follows the Gray code, with `2^n`
+settings. See https://arxiv.org/abs/math/0007134 and https://edoc.ub.uni-muenchen.de/21207/ for
+this and for the version with a string. A family of related puzzles is in
+https://doi.org/10.2197/ipsjjip.21.378 . Rings around two posts are in US patent 4221386.
+
+Not covered. The law of a ring is taken as the model. It is not derived from the shape of the wire.
+Strings, thickness, force, and rings that pass the bar in several at once are left out.
+-/
+
+namespace WirePuzzles
+
+open Motion
+
+variable {P : Type} {n : Nat}

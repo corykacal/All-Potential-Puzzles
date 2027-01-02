@@ -1,0 +1,51 @@
+/-!
+Parts that move by themselves while the player acts.
+
+Prepend `Motion.lean`.
+
+In a box of solid blocks nothing happens unless the player acts, and he can always wait. A rolling
+ball, a pendulum, a wound spring or running sand goes on by itself. Then waiting is a move too. This
+file says what such a part adds.
+
+The model (`Timed`). There are states, acts that the player may do, and a tick. The tick happens at
+every beat, whether the player wants it or not, and its result is fixed by the state. Between two
+ticks the player may act as often as he likes. `Timed.once` is the rule of at most one act for every
+tick. The player sees the look and counts the ticks.
+
+What is proved:
+
+* `solutions_same`, `free_small`. What can be reached, and with how many changes, stays the same
+  when the player turns the clock by hand. So a finite mechanism in time has the same solutions as
+  one box with one latch. Only the power to wait is different.
+* `box_iff`. A mechanism in time is like a box in which nothing moves by itself if and only if in
+  every state the player can let a tick pass without loss, and can do at once what the tick does.
+* `every_turn`, `hook_needed`, `one_clock`. Every mechanism in time is a box for its acts together
+  with one shaft that turns by itself and pulls plates one after another. A pull needs at most one
+  hook, which is a second plate that lets the pull take hold or not. One test plate and one note
+  plate for every plate of the box are enough as hidden parts. Without hooks it does not work.
+* `clock_for_latch`, `solids_and_clock`. A clock replaces the latch. Every puzzle, also with one-way
+  moves, is played by acts that can all be taken back and one clock, with the same number of moves.
+  Each move waits for a tick. `at_once_iff` says when a latch is needed beside the clock.
+* `calm_iff`, `late_is_forever`, `no_hurry_iff`, `around_no_hurry`. A player who needs any amount of
+  time to think before every act plays an ordinary box, whose steps are the acts that come again and
+  again. What is still possible after as many ticks as there are states stays possible for ever. A
+  clock that only runs around hurries nobody.
+MOMENTUM
+What was known. Synchronous circuits with one clock are textbook material, and so is running any
+table with two rows of memory. `every_turn` is a version for plates, hooks and a shaft.
+Reif and Sharir, Motion planning in the presence of moving obstacles
+(J. ACM 41, 1994), treat bodies that move on a given schedule. Demaine,
+Hendrickson and Lynch and others, Trains, games, and complexity (https://arxiv.org/abs/2005.03192),
+treat play without any player. Both ask how hard it is to decide what happens. Here the question is
+what a self-moving part adds to a box. That a machine which counts to H needs more than H states is
+the usual pigeonhole argument. No earlier result was found for the exact statements here, in the
+repository and in a few web searches, some of which were cut off. That is not a proof
+that none exists.
+
+What is not covered. A tick takes no time, so the player can't act in the middle of it or hold a
+plate against the shaft. The rods of the box have to let go while the shaft turns, which is a house
+rule. The force of the spring and its running down are not treated. Ticks are whole beats of one
+clock, without chance. Energy comes in whole units, and the ball is a point that passes a place when
+its energy is at least the height. Real friction depends on the way the ball rolls.
+-/
+

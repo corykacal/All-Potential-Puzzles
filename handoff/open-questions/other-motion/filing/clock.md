@@ -4,8 +4,8 @@
 
 ### clock_or_box
 - status: lean
-- where: proofs/SelfMovers.lean `solutions_same` `free_small` `box_iff` `deadline_no_box` `once_at_rest`; research/motion/self_movers.md
-- says: A part that moves by itself adds no solution, since the player could turn the clock by hand. A mechanism in time is like a box at rest exactly if in every state a tick can pass without loss and the player can do at once what the tick does.
+- where: proofs/SelfMovers.lean `solutions_same` `slow_hands` `free_small` `box_iff` `deadline_no_box` `once_at_rest`; research/motion/self_movers.md
+- says: A part that moves by itself has exactly the solutions that it would have if the player turned it by hand, always the same way round, provided the player may act as often as he likes between two ticks. With one act for every tick solutions can be lost. A mechanism in time is like a box at rest exactly if in every state a tick can pass without loss and the player can do at once what the tick does.
 - limits: One beat, a fixed result of each tick, and no act during a tick.
 - for: M limit
 
@@ -25,18 +25,26 @@
 - for: M limit
 - needs: one_clock
 
+### lossless_clock
+- status: lean
+- where: proofs/SelfMovers.lean `lossless_clock` `always_back`; research/motion/self_movers.md
+- says: Take acts that can be taken back and a clock whose tick never brings two states together, as without friction. The finite puzzles that can be played with it are exactly those in which every move lies on a round trip. So a clock that replaces the latch in every puzzle has to forget something at its tick.
+- limits: Finitely many states and one beat. That friction is what forgets in a real clock is an explanation and not part of the theorem.
+- for: M limit
+- needs: clock_for_latch
+
 ### slow_player
 - status: lean
 - where: proofs/SelfMovers.lean `calm_iff` `late_is_forever` `no_hurry_iff` `around_no_hurry`; research/motion/self_movers.md
-- says: In a finite mechanism a player who may need any time to think before each act plays an ordinary box, whose steps are the acts that come again and again. What is possible after as many ticks as there are states stays possible for ever. A clock that only runs around hurries nobody.
+- says: In a finite mechanism a player who may need any time to think before each act plays an ordinary box, whose steps are the acts that come again and again. In the end he may also wait for what comes by itself. What is possible after as many ticks as there are states stays possible for ever. A clock that only runs around hurries nobody.
 - limits: After thinking, the player can hit one exact tick.
 - for: M example
 
 ### momentum
 - status: lean
 - where: proofs/SelfMovers.lean `roll_iff` `running_start` `stops_inside` `counter_states` `free_pushes` `sweep`; research/motion/self_movers.md
-- says: Without friction r pushes of size F bring a ball exactly to the places reached without going higher than its first energy plus rF. If it rests after each push, effort does not add up. Free and uncounted pushes make all humps vanish.
-- limits: Whole units of energy and a ball that is a point.
+- says: Without friction r pushes of size F bring a ball exactly to the places reached without going higher than its first energy plus rF. If it rests after each push, effort does not add up. With free and uncounted pushes the ball gets everywhere that a walker on a flat track gets.
+- limits: Whole units of energy and a ball that is a point. Every push adds energy. A ball with exactly the energy of a hump passes it here, and a real one needs a little more.
 - for: M example
 
 ### gravity_filters
@@ -55,7 +63,7 @@
 
 ## index/lean.csv
 
-SelfMovers,solutions_same box_iff one_clock hook_needed clock_for_latch solids_and_clock at_once_iff calm_iff no_hurry_iff roll_iff running_start filter_iff sweep two_knocks rhythm_no_box,"A part that moves by itself adds no solution and takes away waiting; one clock is enough for every mechanism in time and replaces the latch; a slow player plays an ordinary box; momentum adds up pushes and friction makes an exact deadline",Motion,M limit
+SelfMovers,solutions_same box_iff one_clock hook_needed clock_for_latch solids_and_clock at_once_iff lossless_clock slow_hands calm_iff no_hurry_iff roll_iff running_start filter_iff sweep two_knocks rhythm_no_box,"For quick hands a part that moves by itself has the solutions of a crank turned by hand and takes away waiting; one clock is enough for every mechanism in time and replaces the latch; a clock that never brings two states together plays exactly the puzzles in which every move lies on a round trip; a slow player plays an ordinary box; momentum adds up pushes and friction makes an exact deadline",Motion,M limit
 
 ## index/known.md
 
@@ -102,4 +110,5 @@ The entry `input_output_gadgets` exists already. Add research/motion/self_movers
 
 - time, clock, timer, wait, hurry, quick, slow, rhythm, knock: clock_or_box one_clock slow_player two_knocks
 - ball, marble, momentum, speed, hump, running start: momentum gravity_filters two_knocks
-- one-way, latch: add clock_for_latch
+- one-way, latch: add clock_for_latch lossless_clock
+- friction, forget, pendulum: lossless_clock slow_player

@@ -6,14 +6,14 @@
 - status: lean
 - where: proofs/Trains.lean `same_track` `trains_exactly`; research/motion/trains.md
 - says: For every puzzle and every length there is a track on which a train of joined cars that only drives forward is this puzzle, one-way moves included. If the same train may back up, it is the puzzle with every move made reversible. So a finite puzzle is a train that may back up exactly when each move can be reversed.
-- limits: Whole steps only. Lines may have to cross on bridges. What stops the train from backing up is a house rule.
+- limits: Whole steps only, and tracks are lists of links without a shape. Lines may have to cross on bridges. What stops the train from backing up is a house rule.
 - for: M limit
 - needs: Motion
 
 ### train_memory
 - status: lean
 - where: proofs/Trains.lean `forward_forgets` `record` `bit_in_every_car`; research/motion/trains.md
-- says: A train that only drives forward and never runs into itself plays like its engine alone. If it can always back up on a track whose links have one direction, then no two different trains play alike although only the engine is seen. On two parallel rings a train of m+1 cars needs at least m+1 parts with two places in any mechanism that plays like it.
+- says: A train that only drives forward and never runs into itself plays like its engine alone. If it can always back up on a track whose links are driven in one direction, then no two different trains play alike although only the engine is seen. On two parallel rings a train of m+1 cars needs at least m+1 parts with two places in any mechanism that plays like it.
 - limits: Counts parts with two places. Each car is also a part, so the train saves no parts. It saves hands, since one push moves all.
 - for: M bound
 - needs: Motion

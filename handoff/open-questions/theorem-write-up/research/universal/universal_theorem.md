@@ -32,7 +32,7 @@ Every position has its own picture of n bits, and different positions have diffe
 - does y show a position,
 - and if they show two different positions, does a move lead from the first to the second?
 
-Every finite puzzle has such a circuit. A puzzle with simple rules has a small one, however many positions it has. The stickers of a Rubik's Cube need 144 bits.
+Every finite puzzle has such a circuit. A puzzle with simple rules has a small one, however many positions it has. For the stickers of a Rubik's Cube 144 bits are enough.
 
 ### Target statement
 
@@ -75,7 +75,7 @@ No single box has all the properties yet. This table shows how far each one is.
 | 6 Small gaps, parts slide | Which arrangements can be reached: **Lean** | Missing |
 | 6 Small gaps, parts turn | **Written**, twice, by different proofs | Missing |
 | 7 Assembly | **Lean** | **Lean** without the falling part |
-| 8 One box for all | **Lean**, if the player leaves the switches alone. Without 3 | **Lean**, same condition. Without 3 |
+| 8 One box for all | **Lean**, if the player leaves the switches alone. Without 3 at this size, and with 3 at a size of about 41N² for N positions | **Lean**, same condition. Without 3 |
 | 9 Limits | **Lean** | **Lean** |
 
 Three theorems carry most of this. In all three, one part slides at a time by one cell, and nothing turns.
@@ -195,7 +195,8 @@ L9 is proved for the machine of L2 and not for the one of L5. Nobody has shown b
 | S7 | For every list of short rules: every walk of the plates can be played in the box, and two plays deform into each other if and only if the walks of the plates do. With L5 this gives Theorem 1 | Lean | `box_loops`, `small_box` in [SolidLoops](../../proofs/SolidLoops.lean) |
 | S8 | The same holds while some plates have to stay where they are. One box with 41N² + 294N + 147 blocks has the exact solutions of every reversible puzzle on N positions, if its switches rest | Lean | `box_loops_under`, `one_solid_box`, same file |
 | S9 | One fixed box for every set of positions of n plates. Only one loose key is exchanged. The key grows with 2^n | Lean | `universal_box` in [UniversalBox](../../proofs/UniversalBox.lean) |
-| S10 | A start and goals. The box has a door that opens exactly when the puzzle is solved, after the same least number of moves | Lean | `goal_door` in [GoalDoor](../../proofs/GoalDoor.lean) |
+| S10 | Hidden work has a price. If every piece is named in at most d rules, a solution with k moves can be played with at most (2d + 1)k pushes, hidden ones included | Lean. That no fewer are enough is open | `few_pushes_each` in [HiddenWork](../../proofs/HiddenWork.lean) |
+| S11 | A start and goals. The box has a door that opens exactly when the puzzle is solved, after the same least number of moves | Lean | `goal_door` in [GoalDoor](../../proofs/GoalDoor.lean) |
 
 ### Steps for one-way moves
 
@@ -206,10 +207,11 @@ L9 is proved for the machine of L2 and not for the one of L5. Nobody has shown b
 | W3 | For **every** box of S2 and every house rule about what is seen, plays of the box under this rule are plays of its plates under this rule | Lean | `slides_iff`, same file. Use it again for new boxes |
 | W4 | Three blocks, one of them falling, are a latch: the bolt goes in at any time and comes out only while the button is in | Lean | `falling_latch` in [FallingLatch](../../proofs/FallingLatch.lean) |
 | W5 | Any box gets a latch that enforces itself if a chamber with a falling pawl and a lifter does what `Keeps` says. Turned upside down, the same box is reversible | Lean | `upright`, `turned_over` in [LatchBox](../../proofs/LatchBox.lean) |
-| W6 | The drawn chamber does what `Keeps` says | Computed for 2 to 4 plates and at most 2 rods | `ChamberWorks`, same file. [Gap C](#gap-c-the-falling-part-inside-the-box) |
+| W6 | The drawn chamber does what `Keeps` says | Started in Lean: pawl and lifter have two places each (`pawl_place`, `lifter_place`). The whole statement is computed for 2 to 4 plates and at most 2 rods | `ChamberWorks`, same file. [Gap C](#gap-c-the-falling-part-inside-the-box) |
 | W7 | Which one-way parts are enough for every puzzle. Exactly those with a turn that can't be taken back, after which the part can still get back to where it was. A ratchet with three stops is the smallest | Lean | `part_iff`, `three_stops_enough` in [SmallestRatchet](../../proofs/SmallestRatchet.lean) |
 | W8 | Parts that go in once and never come out are enough exactly when no one-way move lies on a closed walk. The number needed is the largest number of one-way moves on a walk | Lean | `three_kinds` in [OneTimeParts](../../proofs/OneTimeParts.lean) |
-| W9 | A button that may be pressed at any time makes the latch useless | Lean, unfiled | `free_button` in LatchNeeds.lean |
+| W9 | Falling parts pay for one-way moves. If a play with a fall returns to its start, a part held by the hand went up in it. Without such a lift a play has at most as many falls as there are cells of height to lose | Lean | `return_law`, `falls_at_most` in [FallCount](../../proofs/FallCount.lean) |
+| W10 | A button that may be pressed at any time makes the latch useless | Lean, unfiled | `free_button` in LatchNeeds.lean |
 
 ### Steps for real motion
 
@@ -235,6 +237,8 @@ L9 is proved for the machine of L2 and not for the one of L5. Nobody has shown b
 | X4 | For every n ≥ 1 there is a set of positions of n pieces that needs more than 2^n / (3n) rules on three pieces, whatever hidden pieces are used | Lean | `some_set_needs_many_rules` in [SwitchCount](../../proofs/SwitchCount.lean) |
 | X5 | One machine for all reversible puzzles on N positions with one fixed table for each setting needs exactly N(N − 1)/2 switches. With one-way moves and a latch the number is N(N − 1). If the table may change with the puzzle, ⌈log₂ N⌉ switches are enough | Lean | `least_switches` in SwitchCount, `switches_least` in OneLatch, `free_labels` in [FreeLabels](../../proofs/FreeLabels.lean) |
 | X6 | Some hidden work can't be avoided. If the shown positions are joined and no hidden piece ever has to move, then all hidden pieces can be left out | Lean | `hidden_work_iff`, `no_hidden_piece` in PuzzleLimits |
+| X7 | Solutions can be long, and not longer than this. A box that is a puzzle on the pictures of its N plates never needs more than 2^N − 1 moves. The Chinese rings with N ≥ 3 rings are a box of 8N − 14 blocks whose hardest task needs exactly 2^N − 1 | Lean | `plates_bound`, `rule_box` in [LongSolutions](../../proofs/LongSolutions.lean) |
+| X8 | Endless puzzles, as rules without solid parts. No endless part is needed exactly if the puzzle is finite. One is enough exactly if the positions lie along an endless road of bounded width. Two are enough for every reversible puzzle with countably many positions | Lean | `made_zero`, `made_one`, `two_endless_enough` in [EndlessParts](../../proofs/EndlessParts.lean) |
 
 ## 6. What is missing, in the order to close it
 
@@ -248,7 +252,7 @@ Gaps A to C finish the theorem for parts that slide by whole cells. Gaps D to F 
 
 **Best idea: a pointer for moves that go both ways, and the latch only for one-way moves.** This is a written proof with finite checks and has had no second reading.
 
-*Pieces.* Two pictures of n bits. A second copy of every bit, its twin. A flag for each picture: while the flag is out, the picture is locked, which means that its bits agree with their twins. A pointer S, the latch L, the button B, three pieces for each gate, and one piece d.
+*Pieces.* Two pictures of n bits. A second copy of every bit, its twin. A flag for each picture: while the flag is out, the picture is locked, which means that its bits agree with their twins. A pointer S, the latch L, the button B, one piece for each gate, and one piece d.
 
 *Two conditions on pairs of pictures.* T(x, y): the puzzle has the move from x to y and the move back, and x comes before y in the order of bit strings. O(x, y): the puzzle has the move from x to y and not the move back.
 
@@ -271,7 +275,7 @@ Gaps A to C finish the theorem for parts that slide by whole cells. Gaps D to F 
 
 *Pictures that show no position.* Read all of them as one fixed position s, and let T join each of them to the picture of s and to nothing else. This adds dead ends and no loops.
 
-**What was checked.** Counts and solutions for all puzzles with up to 3 positions, 24 random ones with 4 positions, all 4 puzzles on pictures of one bit and 12 random ones on two bits. The program is `lab/test_all_clauses.py` (unfiled).
+**What was checked.** Counts and solutions for all puzzles with up to 3 positions and 24 random ones with 4, with a row of plates in place of each picture. Then all 4 puzzles on pictures of one bit and 12 random ones on two bits. The program is `lab/test_all_clauses.py` (unfiled).
 
 **Steps of a Lean proof.**
 
@@ -316,10 +320,10 @@ Given `Keeps`, Lean has the rest for the blocks: `upright` says that pushes of a
 
 **What is left.**
 
-1. `ChamberWorks`: the drawn chamber does what `Keeps` says, for every list of rules. It is a statement about cubes only. A program confirmed it for 2 to 4 plates and at most 2 rods. The proof will look like `fits_iff`. The shapes `pawlShape`, `lifterShape` and `chamberRoom` are in the file.
+1. `ChamberWorks`: the drawn chamber does what `Keeps` says, for every list of rules. It is a statement about cubes only. Lean has the first part: the pawl and the lifter have two places each (`pawl_place`, `lifter_place`). Left are that plates and rods can't use the room of the chamber, and which places go together. A program confirmed the whole statement for 2 to 4 plates and at most 2 rods. The proof will look like `fits_iff`. The shapes `pawlShape`, `lifterShape` and `chamberRoom` are in the file.
 2. Pushes of groups. `upright` allows the hand to push several plates at once, and the theorems on the latch count single slides. One needs that a push under the latch rule can be split into single slides that obey it. `pushes_play` in PlatesOnRods does this without the rule. The push that takes the latch plate and the button plate in together must be split as latch first, button second.
 3. The reading can jump if a hand pushes two plates at once. [NoSkips](../../proofs/NoSkips.lean) builds a box for reversible puzzles in which it can't. The same is needed here.
-4. The walls with the chamber are connected, and the box can be opened. Here `box_opens` has to change, because the chamber reaches into the lid.
+4. The walls with the chamber are connected, and the box can be opened. Here `box_opens` has to change, because the chamber reaches above the old lid and below the old floor.
 
 **Conditions that can't be dropped.** All of them come from searches with whole cubes (unfiled, `lab/test_falling_latch_box.py`).
 
@@ -331,6 +335,8 @@ Given `Keeps`, Lean has the rest for the blocks: `upright` says that pushes of a
 **What failed.** `falling_latch` can't be used directly for the plates. There the bolt and the button slide along different axes, and in the box both plates slide along the same one. The lifter solves this.
 
 The chamber adds two parts. So the box of `small_latch` gets 14n + 10g + 9 parts, and the one of `one_latch` gets 3N² + 4N − 6.
+
+**The same for the box with one exchanged key.** [UniversalLatchBox](../../proofs/UniversalLatchBox.lean) gives the box of S9 a side pocket with a pawl and a lifter. Lean has the rule for the places of the two small parts (`legal_put`). The plays, the place for the pocket and the assembly are missing.
 
 A spring can do the work of the weight. SpringLatch.lean (unfiled, Lean) proves that the box of `one_latch` with a pawl that jumps down by itself is the puzzle, as rules and without shapes.
 
@@ -369,7 +375,7 @@ Then `small_exact` finishes the proof. [Plate paths](plate_paths.md) has the lem
 3. The correct start. Both proofs assume that the box was put together as planned. A rod that is put in end for end can change the puzzle. With two plates and the rules (a) and (b), exchanged rods make the box show only one position.
 4. Switches that stay where they are, and the falling pawl, under turning. Nothing is written about either.
 
-**A gap that can be printed.** The proved gaps are far too small: about a micrometre for cells of 10 mm. The true limit shrinks like 1 over the length of the longest part (M9), so this box can't have one gap for all sizes. A bar that is guided by the housing along its whole length may do better. `capture` in HeldByHousing.lean (unfiled) shows that a bar in a snug channel turns only by a tiny angle, and its gap doesn't depend on the length. For sliding, `guided_iff_whole` already has one gap for every size. Together they suggest a new box in which the housing guides every rod. Nobody has drawn it.
+**A gap that can be printed.** The proved gaps are far too small: a micrometre or less for cells of 10 mm. The true limit shrinks like 1 over the length of the longest part (M9), so this box can't have one gap for all sizes. A bar that is guided by the housing along its whole length may do better. `capture` in HeldByHousing.lean (unfiled) shows that a bar in a snug channel turns only by a tiny angle, and its gap doesn't depend on the length. For sliding, `guided_iff_whole` already has one gap for every size. Together they suggest a new box in which the housing guides every rod. Nobody has drawn it.
 
 **What failed.** One gap for boxes of every size, for the plates and rods as they are drawn. Keeping the poses close to the ideal ones is not enough by itself to keep the loops. Comparing all ways to put the parts in, instead of starting from the planned one.
 
@@ -378,7 +384,7 @@ Then `small_exact` finishes the proof. [Plate paths](plate_paths.md) has the lem
 Properties 2 and 6 meet in one point that is easy to miss. When many parts move at once, what is "one change of the shown position"? Two plates can arrive at the same moment, and the reading jumps over a position in between.
 
 - *Use labels.* Give each plate the label of the end where it was last. Labels change one after the other, or can be put in an order. `settled_play` in SettledPlay.lean (unfiled) proves that this order is always a legal play.
-- *Change the machine.* [NoSkips](../../proofs/NoSkips.lean) gives every reversible puzzle a box in which one push never changes the reading by more than one move (`push_joined`). Its version for parts that move at different speeds is not written.
+- *Change the machine.* [NoSkips](../../proofs/NoSkips.lean) gives each position its own plate. In the middle of a move the plates of both ends are up. These plates are the puzzle with exact counts (`machine`), and in a box with these legal positions one push never changes the reading by more than one move (`push_joined`). Two things are missing: the theorem that puts both into one box, and motions in which the parts have different speeds.
 
 The machine of gap A has to be checked for this. One push could turn the pointer and, in the same moment, change some bits of both pictures together with their twins. Whether the gates rule this out is not known. If they don't, the trick of NoSkips has to be added.
 
@@ -394,7 +400,7 @@ Once A to C are done, write one Lean file with one set of definitions and one th
 
 ### Later: what a hand needs
 
-The box is closed. [PlateHandles](../../proofs/PlateHandles.lean) gives plates and rods handles that reach through slots, and proves that the box stays the same puzzle. Still missing there: that the walls with slots are one block, and the assembly. [WholePlates](../../proofs/WholePlates.lean) opens the windows of the plates so that no plate has to be cut. Its assembly is not proved either. Friction and force are in no theorem. Nobody has printed such a box.
+The box is closed. [PlateHandles](../../proofs/PlateHandles.lean) gives plates and rods handles that reach through slots, and proves that the box stays the same puzzle and that the walls with slots and each part with its handle are still one block. Still missing there: that two handles never touch, and the assembly. [WholePlates](../../proofs/WholePlates.lean) opens the windows of the plates so that no plate has to be cut. Its assembly is not proved either. A bolt that comes out exactly when the puzzle is solved is started in [PuzzleLock](../../proofs/PuzzleLock.lean). Friction and force are in no theorem. Nobody has printed such a box.
 
 ## 7. Unfinished and unfiled work
 
@@ -408,7 +414,7 @@ The items below are not in `proofs/` or `research/` under these names, or they a
 | JoinedBoxes.lean | `box_iff_undoable`, `every_box`, `circuit_box` and continuous sliding without open hypotheses | S4, S5, M1 |
 | CompactAll.lean (needs ThreeCopies.lean) | A second proof of Theorem 1, with 64n + 10g + 57 parts if every picture shows a position. Also the case where two independent moves may be swapped: 151n + 72g + 40 parts for a circuit that checks a position. In every class of plays the least number of shown moves is the length of the shortest solution in the class | Prices of solutions. A check of Theorem 1 |
 | StepCells.lean | For all solids made of unit cubes: if two continuous motions can be deformed into each other, their lists of whole pushes differ only by triangles and squares | Gap D |
-| LatchNeeds.lean | What a latch needs: a release, and a button that is not free | W9 |
+| LatchNeeds.lean | What a latch needs: a release, and a button that is not free | W10 |
 | SpringLatch.lean | The box of `one_latch` with a pawl that moves by itself is the puzzle. Rules only, no shapes | Gap C |
 | OneWeight.lean | One falling weight with three heights, in a box that may be turned over, plays every finite puzzle. Two heights never do. Rules only | Gap C, another way |
 | OneRatchet.lean | One ratchet with three stops and 10n + 5g + 5 more shafts play every puzzle whose moves are checked by g gates, one-way moves included. Exact counts. Rules for shafts only | One-way moves with parts that turn by design |
@@ -436,13 +442,18 @@ The items below are not in `proofs/` or `research/` under these names, or they a
 
 | Work | What stands | What is missing |
 | --- | --- | --- |
-| [LatchBox](../../proofs/LatchBox.lean) | Everything about the falling pawl, if the chamber does what `Keeps` says | `ChamberWorks` and the other points of gap C |
+| [LatchBox](../../proofs/LatchBox.lean) | Everything about the falling pawl, if the chamber does what `Keeps` says. Pawl and lifter have two places each | The rest of `ChamberWorks` and the other points of gap C |
+| [UniversalLatchBox](../../proofs/UniversalLatchBox.lean) | The places of a pawl and a lifter in a side pocket of the box with one exchanged key | The plays, the place for the pocket, assembly |
 | [PrintedBox](../../proofs/PrintedBox.lean) | The box with one exchanged key when groups of parts move | The same with gaps |
-| [PlateHandles](../../proofs/PlateHandles.lean), [WholePlates](../../proofs/WholePlates.lean) | Handles for plates and rods. Plates without a cut | That the walls are one block. Assembly |
-| [NoSkips](../../proofs/NoSkips.lean) | A push never skips a position | Parts at different speeds. The latch |
+| [PlateHandles](../../proofs/PlateHandles.lean), [WholePlates](../../proofs/WholePlates.lean) | Handles for plates and rods, with walls and parts in one piece each. Plates without a cut | That two handles never touch. Assembly |
+| [NoSkips](../../proofs/NoSkips.lean) | The plates are the puzzle, and a push never skips a position | Both in one box. Parts at different speeds. The latch |
+| [PuzzleLock](../../proofs/PuzzleLock.lean) | A bolt like a comb. It hinders nothing while it is in, and it can start outwards only while all its plates show the goal | That it comes out exactly when the puzzle is solved. In S11 the door stays inside the box, and this bolt leaves it |
+| [CamShaft](../../proofs/CamShaft.lean) | One loose shaft with cams in closed rings. No step breaks the rules | That every allowed move can be played. The solids |
+| [BigBoxes](../../proofs/BigBoxes.lean) | First lemmas | The aim: some puzzle on n plates needs at least 2^n / (parts + 1) cells of room, whatever the solids look like. This would be X4 for solids |
 | RatchetShafts.lean | A box of crossed shafts with one pawl plays its rules without the step back | The last join with OneRatchet.lean. Not run again here |
 | Tilted balls at circuit size, tilt_memory.md | Nine small puzzles pass all tests | A proof |
-| BlindLatch.lean | Closed-eyes play with a latch, for plates | The rods of the solid box |
+| [BlindLatch](../../proofs/BlindLatch.lean) | Closed-eyes play with a latch, for plates | The rods of the solid box |
+| [RodKindsAll](../../proofs/RodKindsAll.lean) | Rods with rules of any kind: one large class makes no ring of five positions, so it doesn't make every puzzle | That every kind of rod outside this class makes all reversible puzzles |
 
 [Unfinished work](in_progress.md) keeps a list for the whole theorem.
 
@@ -450,6 +461,7 @@ The items below are not in `proofs/` or `research/` under these names, or they a
 
 - A latch with pawl and lifter in whole cubes: three small boxes, and as rules for all 64 puzzles on three named positions. Both agree with the latch rule.
 - Random turned poses of two small boxes at the gap of free_motion_box.md: no fault found.
+- Hidden rods that go to their places by themselves when the box is tilted (`lab/tilt_rods.py`): right in all small cases, no proof yet.
 - A box whose housing guides every rod, so that one gap serves all sizes: idea only.
 
 ### Doubts that were settled
@@ -479,7 +491,7 @@ The puzzle theorem is a part of a larger goal: the same for anything that rigid 
 
 ## 9. What comes from earlier work
 
-"No source" means that a targeted search found none. It is not a proof that there is none. The sources were mostly read through extracts. Compare the wording with the paper before quoting it. [Earlier work](universal_puzzle_prior.md) has the links and more detail.
+"No source" means that a targeted search found none. It is not a proof that there is none. The sources were mostly read through extracts. Compare the wording with the paper before quoting it. [Earlier work](universal_puzzle_prior.md) has the links and more detail. Read the first paper in the table together with the correction by Schwerdtfeger, [arXiv 1312.4524](https://arxiv.org/abs/1312.4524): when rules are put together, the pieces in one rule have to be different.
 
 | Part | Earlier work | What is left |
 | --- | --- | --- |
@@ -500,7 +512,7 @@ The puzzle theorem is a part of a larger goal: the same for anything that rigid 
 
 **Install.** [Lean 4.12.0](https://github.com/leanprover/lean4/releases/tag/v4.12.0). No library is needed.
 
-**Run one file.** Files of this library are short programs that stand alone or need others in front. Two styles occur.
+**Run one file.** The Lean files of this library are short programs that stand alone or need others in front. Two styles occur.
 
 - The file begins with `import` lines. Compile the named files first, and then the file:
 
@@ -520,7 +532,13 @@ The puzzle theorem is a part of a larger goal: the same for anything that rigid 
 
 | File | Needs, in this order | Time |
 | --- | --- | --- |
-| UniversalPuzzle, PlatesOnRods, CompactMachine, GridMotion, LoopsKept, StepGraphs, UniversalBox, OneKey, FallingLatch | nothing | seconds |
+| UniversalPuzzle, PlatesOnRods, CompactMachine, GridMotion, LoopsKept, StepGraphs, UniversalBox, OneKey, EndlessParts | nothing | seconds |
+| FallingLatch | UniversalBox | seconds |
+| PrintedBox | GridMotion, UniversalBox | seconds |
+| WholePlates | PlatesOnRods, UniversalBox | seconds |
+| PlateHandles, FlatRules, PuzzleLock, LongSolutions | PlatesOnRods | seconds |
+| UniversalLatchBox, CamShaft, FallCount | UniversalBox | seconds |
+| HiddenWork, BigBoxes | PlatesOnRods, UniversalBox | seconds |
 | OneLatch | PlatesOnRods | seconds |
 | LatchBox | PlatesOnRods, OneLatch | seconds |
 | NoIdleLoops, BlindPlay, PuzzleLimits, SwitchCount, CircuitBox | UniversalPuzzle | seconds to a minute |
@@ -533,6 +551,8 @@ The puzzle theorem is a part of a larger goal: the same for anything that rigid 
 | GuidedGaps | GridMotion | seconds |
 | NoSkips | PlatesOnRods, CompactMachine | seconds |
 | SlidingPlates, PlateHomotopy, PlatePaths | each needs the ones before it, see the import lines | seconds |
+| PlateTurns, and after it PlateTilt and PlateMargin | OneBody | seconds |
+| PlateReverse | PlatesOnRods | seconds |
 | JoinedBoxes | CompactMachine, UniversalPuzzle, GridMotion, PlatesOnRods | seconds |
 | UniversalTarget | UniversalPuzzle, NoIdleLoops, PlatesOnRods | seconds |
 

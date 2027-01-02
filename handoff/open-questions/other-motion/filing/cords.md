@@ -5,8 +5,8 @@
 ### cords_are_wedges
 - status: lean
 - where: proofs/OneCord.lean `wedges_are` `cords_alike` `wedges_fair`; research/motion/one_cord.md
-- says: Any number of cords of fixed length around n parts with any places is the same puzzle as a box in which each cord is replaced by a channel of the same length with a row of wedges that touch only their neighbors. Numbers of visible moves are kept. One cord needs no hidden part if the parts have side play.
-- limits: Ideal cords. Contacts are given by places, not by shapes. Hidden shifts are free.
+- says: A cord is a limit on a sum of used lengths here. Any number of such cords around n parts with any places is the same puzzle as a box in which each cord is replaced by a channel of the same length with a row of wedges that touch only their neighbors. Numbers of visible moves are kept. One cord needs no hidden part if the parts have side play.
+- limits: Ideal cords without friction that run through fixed guides, so the used lengths add up. A cord that remembers its way is `thread_unfolds`. Contacts are given by places, not by shapes. Hidden shifts are free.
 - for: M
 - needs: Motion
 
@@ -14,7 +14,7 @@
 - status: lean
 - where: proofs/OneCord.lean `solids_need` `one_solid` `count_need` `count_one`; research/motion/one_cord.md
 - says: Let plates have two places and let any two be allowed in together. If m hidden parts of q places enforce a rule that pulling out never breaks, q^m is at least the number of largest legal settings, and for m = 1 this is enough. For at most k of n plates, k at least 2, the number is n choose k, while one cord does it.
-- limits: No side play. Contacts between two parts at a time. In the converse the hidden part may go between any two places that fit. That about n/g parts with (k+1)2^g places are enough is written only.
+- limits: It bounds places. One hidden part with enough places does what the cord does. No side play. Contacts between two parts at a time. In the converse the hidden part may go between any two places that fit. That about n/g parts with (k+1)2^g places are enough is written only.
 - for: M bound
 - needs: Motion
 

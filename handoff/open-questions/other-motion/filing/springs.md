@@ -6,7 +6,7 @@
 - status: lean
 - where: proofs/SpringHands.lean `hands_and_springs` `one_hand` `few_springs` `enough_springs` `loads_is` `loads_both`
 - says: A box of sliding solids has n sprung plates that the hands can touch and no other latch. A sprung plate jumps out unless a hand holds it or a solid part keeps it in. With fewer springs than hands the player can play exactly the puzzles in which every move can be reversed. With one hand exactly those in which no solution uses more than n one-way moves. With two hands or more and at least as many springs as hands all puzzles. One box is a given puzzle for two to n hands and the same puzzle with every move made reversible for more than n hands.
-- limits: Arrangements only, no shapes, force, friction or time. A spring is faster than a hand. No part pushes a sprung plate in. If several springs can jump, a play may use any order.
+- limits: A hand is anything that holds one plate, so a player who uses several fingers counts as several hands. Arrangements only, no shapes, force, friction or time. A spring is faster than a hand. No part pushes a sprung plate in. If several springs can jump, a play may use any order.
 - for: M limit
 - needs: plates_on_rods
 
@@ -26,7 +26,7 @@
 
 ### sprung_pawl
 - status: lean
-- where: proofs/SpringLatch.lean `pawl_is` `pawl_latch` `lift_run`
+- where: proofs/SpringLatch.lean `pawl_is` `pawl_latch` `lift_run`; proofs/OneWayParts.lean `pawl_keeps`; research/motion/one_way_parts.md
 - says: In the box with one latch for every puzzle with at most N positions (N at least 3) the rule of the latch can be left to one hidden pawl that jumps down by itself as soon as it can. The box is still the puzzle, one-way moves included, with the same numbers of moves from every state.
 - limits: The pawl and the plates are joined by rules and not yet in one list of cubes. The button has to lift the pawl with a slope.
 - for: M limit

@@ -1,5 +1,7 @@
 # One ball in a tilted tray plays every finite puzzle
 
+Status: points 1 to 5 are accepted by Lean, points 6 to 8 are written. All of it holds for full tilts only: every tilt is held until the ball rests. Read a second time, see the last section.
+
 **Take any puzzle with N positions, also with one-way moves. There is a flat tray of walls with one ball in it that is this puzzle.** The player tilts the tray left, right, up or down, and the ball rolls until a wall stops it. The tray is painted with stripes. The stripe where the ball rests is the position. No latch is needed and nothing is hidden. The rolling itself makes the one-way moves.
 
 If the same ball is pushed by hand from cell to cell, every move can be taken back. Then a flat tray also fails for some puzzles that can be reversed, for example seven positions with a move between any two. So the tilt adds two things: one-way moves, and corridors that cross.
@@ -14,7 +16,7 @@ Cells are unit squares, open or wall. A tilt sends the ball in one of four direc
 
 **3. Size** (Lean, `size_of_tray`, `door_iff`, `only_doors`). The tray has 10N - 1 by 8N - 1 cells without the outer walls. It is the same tray for all puzzles with N positions, except for one cell for each ordered pair of positions. This cell, the door, is open exactly when the puzzle has the move.
 
-**4. The ball adds nothing beyond one latch** (Lean, `tray_small`). The tray plays like a finite mechanism. It is the same puzzle as a box of sliding solids with one latch from `OneLatch.lean`.
+**4. The ball adds nothing beyond one latch** (Lean, `tray_small`). The tray plays like a finite mechanism. The box of sliding solids with one latch in `OneLatch.lean` plays every finite puzzle too. So both play the same puzzles. This comparison is written and not joined in Lean.
 
 **5. Pushed by hand** (Lean, `hand_reverses`). Take any tray and any painting, and let the ball go from a cell to the next one and stop anywhere. If this is a puzzle, all its moves can be reversed.
 
@@ -79,19 +81,39 @@ Seven positions with a move between any two have no such H. Every vertex of H wo
 - [Three tilts for each arc](../tilt/tilt_three.md), [four tilts](../tilt/tilt_degree.md) and [the room needed](../tilt/tilt_bound.md) treat trays where the start cell is known and each position has few moves.
 - Chimani, Derka, Hliněný and Klusáček, [How not to characterize planar-emulable graphs](https://arxiv.org/abs/1107.0176), 2011. This gives the definition of an emulator, and that seven linked vertices have none. Rieck and Yamashita, [Finite planar emulators](https://arxiv.org/abs/0812.3700), 2008, found graphs with an emulator that many did not expect. Which graphs have one is not settled.
 
+- [One ball and a punched card](../../proofs/BallCard.lean) does the same job with falling instead of tilting. The ball is pushed by hand along lanes in an upright box and falls through the holes of a card. A lift brings it up again. The card is the table of moves, and each move is one fall. Lean has its solids, and the theorem is unfinished there. A program checked it for up to four positions. Here nothing moves but the ball, and in return a move can take 4N + 6 tilts. [A card with one loose bar](../universal/punched_card.md) does it for sliders, when every move can be taken back.
+
 A targeted search found no earlier source for theorem 1 in this form, and none that links emulators to trays. That is not a proof that none exists.
 
 ## What is not covered
 
-The ball fills one cell. It always rolls to the end, and the next tilt waits for it. Bouncing, friction, diagonal tilts and a quick hand that catches the ball half way are left out. The tilts inside a position are not counted as moves of the puzzle. The tray is large: for ten positions it has 99 by 79 cells.
+**A quick hand breaks the rules.** The ball has to rest before the next tilt. Each lane crosses every shaft. A player who changes the tilt while the ball passes such a crossing gets into the shaft without a door. Even with all doors closed, one tilt that is changed on the way then leads from every position to every other one (computed for 2 to 6 positions). So the tray needs a player who waits until the ball rests.
+
+The ball fills one cell. Bouncing, friction and diagonal tilts are left out. Real cells for a round ball with some play are in [the solid tilt maze](../tilt/tilt_solid.md), for mazes in space. The tilts inside a position are not counted as moves of the puzzle. The tray is large: for ten positions it has 99 by 79 cells.
 
 ## For a designer
 
 - **The side pocket on a through corridor.** Let the ball enter a straight corridor from the side and stop against the far wall. Then it can leave along the corridor in both directions, and never come back the same way. This is a one-way gate without a moving part. It only needs walls.
-- **Crossings are free.** With sliding by hand a flat maze has to go around. With rolling, two corridors may cross anywhere.
+- **Crossings are free.** With sliding by hand a flat maze has to go around. With rolling, two corridors may cross anywhere, as long as each tilt is held.
 - **To try:** make the doors exchangeable. One base tray and a handful of plugs give every puzzle with N positions. With N = 4 that is a tray of 39 by 31 cells with twelve doors.
 
 ## Open
 
+- **A tray that is safe against a quick hand.** First step: forbid crossings of corridors and see which puzzles are left.
 - **How few tilts for each move in a flat tray?** The bounds are about log3 N and 4N + 6. First step: replace the round trip through all forks by a branching tree of forks, whose leaves all have a way back to the root, and check whether the shafts still fit in order N^2 cells.
 - **How small can the tray be for N = 3?** First step: search all small trays by computer for the puzzle with the moves 0 to 1, 1 to 2 and 2 to 0.
+
+## Second reading
+
+| Claim | Verdict |
+| --- | --- |
+| 1, `one_ball` | Right. A tray can be at most one puzzle in this sense, so the statement says something. Every resting place and every tilt is covered. |
+| 2, `few_tilts` | Right. The exact numbers 14 to 34 for 2 to 7 positions with all moves were computed again. |
+| 3, size and doors | Right. |
+| 4, `tray_small` | Right. The comparison with the latch box was marked Lean and is only written. |
+| 5, `hand_reverses` | Right, for every tray and every painting. |
+| 6, planar emulators | The proof was followed and holds, for finite trays. |
+| 7, 8, bounds | Right. For trays with one marked cell for each position, [room in tilt mazes](../tilt/tilt_bound.md) gives order N^2 already for two moves at each position. |
+| Full tilts | The note named the quick hand in half a sentence. It breaks every rule of the tray, so it now stands at the top. |
+
+The Lean file got one more sentence on this in its header. It was run again after `Motion.lean` and uses only the three usual axioms. The program in `lab/` passes its tests.

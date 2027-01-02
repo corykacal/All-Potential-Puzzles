@@ -62,7 +62,7 @@ Each folder has a `NOTES.md` with statements, proof sketches, failures, files an
 | Four crossing plates, `partial/snug-second` | Exact condition for assembly. Four plates along x, y and z cannot carry all six tables. A flat stack in four directions should | Condition and limit written, flat stack is a draft | Check the stack with exact polygons |
 | Which unbuilt puzzle survives a real print? [`unbuilt_checks_turning.md`](research/puzzles/unbuilt_checks_turning.md), `lab/unbuilt_checks`, `partial/unbuilt-checks` | Overhand passes. About Face needs a finger on each end. Clean Break needs slices that give a little. Gimbal Lock and Two-Step fail. Ten of 15 turning ideas were not checked | Computed. The appeal of these ideas is unknown | Print three Overhand elbows |
 | The same for sliding ideas, `lab/unbuilt_sliding`, `partial/unbuilt-sliding` | Locksmith passes in one lane after changes. Ten of the 12 sliding ideas were not checked, and Snug is treated above | Computed, no automatic tests. Verdicts on the other ideas are opinions | Print the one-lane test part in `partial/unbuilt-sliding/stl` |
-| Is the crossed bar bound exact with turns? `partial/crossbar-second` | Only a program for the plane, no result | **Unchecked, record nothing from it** | Use `crossbar_tilt.md`, which narrows the same question |
+| Is the crossed bar bound exact with turns? `partial/crossbar-second` | Three programs for the plane and their output, no conclusion. See `partial/raw/crossed_bar_bound_with_turns.md` | **Unchecked, record nothing from it** | Use `crossbar_tilt.md`, which narrows the same question |
 | Geometry of one mover on closed surfaces | No result and no files | **Not answered.** The open question stands as it was | Start from the row in the open questions |
 
 Large raw output is compressed (`.gz`). The programs in `partial/` were written for single runs and are run from their own folder.
@@ -77,8 +77,9 @@ These are unedited copies of leftover scripts, drafts and run output. All of it 
 | `loops-cubes/` | Earlier Lean parts and a first note for `StepCells.lean` |
 | `hidden-loose/turn_check.py` | The sampling of turned parts for the three doors |
 | `clearance-change/kit.js`, `clearance-second/`, `bitten-discs/`, `snug-second/`, `twisty-cuts/`, `unbuilt-sliding/`, `ring-doors-second/` | First versions of files kept elsewhere in this folder |
-| `crossbar-second/plane.py` | The only file from the attempt to break the crossed bar bound with turns. It printed no saved output and proves nothing |
+| `crossbar-second/plane.py`, `crossed_bar_bound_with_turns.md` | The attempt to break the crossed bar bound with turns: three programs with everything they printed, recovered from the run log. No conclusion was recorded |
+| `one_mover_on_closed_surfaces.md` | The notes that were read for this question. Nothing was computed |
 | `ring-doors-ff.bin` | A compiled ring door search whose source was not kept |
 | `run-output/` | Output of seven runs: wheels (3), About Face (3) and rings through one common place (1) |
 
-**One mover on closed surfaces left no file of any kind**: no script, note, draft or search output. What the repository already knows is in [`surface_prior.md`](../../../research/departure/surface_prior.md), [`surface_mesh.md`](../../../research/departure/surface_mesh.md) and [`surface_twist.md`](../../../research/departure/surface_twist.md).
+**One mover on closed surfaces left no script, draft or computed output.** The run log shows only reading. What the repository already knows is in [`surface_prior.md`](../../../research/departure/surface_prior.md), [`surface_mesh.md`](../../../research/departure/surface_mesh.md) and [`surface_twist.md`](../../../research/departure/surface_twist.md).

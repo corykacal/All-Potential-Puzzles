@@ -1,0 +1,535 @@
+/tmp/paper_f.lean:196:47: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 0
+  d - e ≥ 1
+  d - g ≥ 1
+  b ≥ 0
+  b - j ≤ -1
+  a ≤ -1
+where
+ a := sg h✝⁹ 0 1
+ b := ↑i / 2
+ d := h✝⁹ (c + 1)
+ e := h✝⁹ (i + 1)
+ g := h✝⁹ i
+ j := ↑(c + 1) / 2
+/tmp/paper_f.lean:196:47: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 1
+  d - e ≥ 1
+  d - g ≥ 1
+  b ≥ 0
+  b - j ≤ -2
+  a ≤ -1
+where
+ a := sg h✝¹⁰ 0 1
+ b := ↑i / 2
+ d := h✝¹⁰ (c + 1)
+ e := h✝¹⁰ (i + 1)
+ g := h✝¹⁰ i
+ j := ↑(c + 1) / 2
+/tmp/paper_f.lean:166:16: error: unsolved goals
+case succ.isTrue.isFalse.isTrue
+c : Nat
+h : Nat → Int
+f : Flat (c + 1) h
+top : ∀ (k : Nat), k ≤ c → row h 0 k = sg h 0 1 - sg h 0 (k + 1)
+i : Nat
+hi : i + 1 ≤ c
+l : i % 2 = (c + 1) % 2 → ¬(h i < h (c + 1) ∧ h (c + 1) < h (i + 1)) ∧ ¬(h (i + 1) < h (c + 1) ∧ h (c + 1) < h i)
+a1 : h i ≠ h (c + 1)
+a2 : h (i + 1) ≠ h (c + 1)
+r1 r2 r3 x1 x2 : Int
+same : i % 2 ≠ c % 2 → x1 = x2
+x3 y1 y2 : Int
+ih✝ : i ≤ c → 2 * bend h i + y2 - sd 0 (sg h 0 1) + r2 = r3 - sd c (x2 - x3)
+key : sd i (x1 - x2) = sd c (x1 - x2)
+h✝² : c % 2 = 0
+s : y2 + y1 + r1 - r2 = - -(x1 - x2)
+h✝¹ : ¬True
+ih : 2 * bend h i + y2 - sg h 0 1 + r2 = r3 - -(x2 - x3)
+h✝ : True
+⊢ 2 * (bend h i + y2) + y1 - -sg h 0 1 + r1 = r3 - -(x1 - x3)
+
+case succ.isFalse.isFalse.isTrue
+c : Nat
+h : Nat → Int
+f : Flat (c + 1) h
+top : ∀ (k : Nat), k ≤ c → row h 0 k = sg h 0 1 - sg h 0 (k + 1)
+i : Nat
+hi : i + 1 ≤ c
+l : i % 2 = (c + 1) % 2 → ¬(h i < h (c + 1) ∧ h (c + 1) < h (i + 1)) ∧ ¬(h (i + 1) < h (c + 1) ∧ h (c + 1) < h i)
+a1 : h i ≠ h (c + 1)
+a2 : h (i + 1) ≠ h (c + 1)
+r1 r2 r3 x1 x2 : Int
+same : i % 2 ≠ c % 2 → x1 = x2
+x3 y1 y2 : Int
+ih✝ : i ≤ c → 2 * bend h i + y2 - sd 0 (sg h 0 1) + r2 = r3 - sd c (x2 - x3)
+key : sd i (x1 - x2) = sd c (x1 - x2)
+h✝² : ¬c % 2 = 0
+s : y2 + y1 + r1 - r2 = -(x1 - x2)
+h✝¹ : ¬True
+ih : 2 * bend h i + y2 - sg h 0 1 + r2 = r3 - (x2 - x3)
+h✝ : True
+⊢ 2 * (bend h i + y2) + y1 - -sg h 0 1 + r1 = r3 - (x1 - x3)
+/tmp/paper_f.lean:330:6: error: application type mismatch
+  Lean.Omega.Int.sub_congr
+    (Eq.trans (Int.ofNat_emod a 2)
+      (Eq.trans (Int.emod_def (↑a) 2)
+        (Eq.trans
+          (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_2)
+            (Eq.trans (Lean.Omega.Int.mul_congr (id (Eq.refl 2)) (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_3))
+              (Eq.symm
+                (Lean.Omega.LinearCombo.mul_eval { const := 2, coeffs := [] } { const := 0, coeffs := [0, 0, 0, 1] }
+                  (Lean.Omega.Coeffs.ofList
+                    [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, grow h✝⁸ i u (a + 1), u,
+                      grow h✝⁸ i u (c + 2), h✝⁸ c, ↑(Exists.choose _fvar.711678)])
+                  (of_decide_eq_true (id (Eq.refl true)))))))
+          (Eq.symm
+            (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [0, 0, 1] } { const := 0, coeffs := [0, 0, 0, 2] }
+              (Lean.Omega.Coeffs.ofList
+                [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, grow h✝⁸ i u (a + 1), u, grow h✝⁸ i u (c + 2),
+                  h✝⁸ c, ↑(Exists.choose _fvar.711678)]))))))
+argument
+  Eq.trans (Int.ofNat_emod a 2)
+    (Eq.trans (Int.emod_def (↑a) 2)
+      (Eq.trans
+        (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_2)
+          (Eq.trans (Lean.Omega.Int.mul_congr (id (Eq.refl 2)) (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_3))
+            (Eq.symm
+              (Lean.Omega.LinearCombo.mul_eval { const := 2, coeffs := [] } { const := 0, coeffs := [0, 0, 0, 1] }
+                (Lean.Omega.Coeffs.ofList
+                  [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, grow h✝⁸ i u (a + 1), u,
+                    grow h✝⁸ i u (c + 2), h✝⁸ c, ↑(Exists.choose _fvar.711678)])
+                (of_decide_eq_true (id (Eq.refl true)))))))
+        (Eq.symm
+          (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [0, 0, 1] } { const := 0, coeffs := [0, 0, 0, 2] }
+            (Lean.Omega.Coeffs.ofList
+              [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, grow h✝⁸ i u (a + 1), u, grow h✝⁸ i u (c + 2),
+                h✝⁸ c, ↑(Exists.choose _fvar.711678)])))))
+has type
+  ↑(a % 2) =
+    ({ const := 0, coeffs := [0, 0, 1] } - { const := 0, coeffs := [0, 0, 0, 2] }).eval
+      (Lean.Omega.Coeffs.ofList
+        [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, grow h✝⁸ i u (a + 1), u, grow h✝⁸ i u (c + 2), h✝⁸ c,
+          ↑(Exists.choose _fvar.711678)]) : Prop
+but is expected to have type
+  ↑(a % 2) = ?b : Prop
+/tmp/paper_f.lean:331:6: error: application type mismatch
+  Lean.Omega.Int.sub_congr
+    (Eq.trans (Int.ofNat_emod a 2)
+      (Eq.trans (Int.emod_def (↑a) 2)
+        (Eq.trans
+          (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_2)
+            (Eq.trans (Lean.Omega.Int.mul_congr (id (Eq.refl 2)) (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_3))
+              (Eq.symm
+                (Lean.Omega.LinearCombo.mul_eval { const := 2, coeffs := [] } { const := 0, coeffs := [0, 0, 0, 1] }
+                  (Lean.Omega.Coeffs.ofList
+                    [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, u, grow h✝⁸ i u (a + 1),
+                      grow h✝⁸ i u (c + 2), h✝⁸ c, ↑(Exists.choose _fvar.714886)])
+                  (of_decide_eq_true (id (Eq.refl true)))))))
+          (Eq.symm
+            (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [0, 0, 1] } { const := 0, coeffs := [0, 0, 0, 2] }
+              (Lean.Omega.Coeffs.ofList
+                [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, u, grow h✝⁸ i u (a + 1), grow h✝⁸ i u (c + 2),
+                  h✝⁸ c, ↑(Exists.choose _fvar.714886)]))))))
+argument
+  Eq.trans (Int.ofNat_emod a 2)
+    (Eq.trans (Int.emod_def (↑a) 2)
+      (Eq.trans
+        (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_2)
+          (Eq.trans (Lean.Omega.Int.mul_congr (id (Eq.refl 2)) (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_3))
+            (Eq.symm
+              (Lean.Omega.LinearCombo.mul_eval { const := 2, coeffs := [] } { const := 0, coeffs := [0, 0, 0, 1] }
+                (Lean.Omega.Coeffs.ofList
+                  [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, u, grow h✝⁸ i u (a + 1),
+                    grow h✝⁸ i u (c + 2), h✝⁸ c, ↑(Exists.choose _fvar.714886)])
+                (of_decide_eq_true (id (Eq.refl true)))))))
+        (Eq.symm
+          (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [0, 0, 1] } { const := 0, coeffs := [0, 0, 0, 2] }
+            (Lean.Omega.Coeffs.ofList
+              [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, u, grow h✝⁸ i u (a + 1), grow h✝⁸ i u (c + 2),
+                h✝⁸ c, ↑(Exists.choose _fvar.714886)])))))
+has type
+  ↑(a % 2) =
+    ({ const := 0, coeffs := [0, 0, 1] } - { const := 0, coeffs := [0, 0, 0, 2] }).eval
+      (Lean.Omega.Coeffs.ofList
+        [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, grow h✝⁸ i u a, h✝⁸ i, u, grow h✝⁸ i u (a + 1), grow h✝⁸ i u (c + 2), h✝⁸ c,
+          ↑(Exists.choose _fvar.714886)]) : Prop
+but is expected to have type
+  ↑(a % 2) = ?b : Prop
+/tmp/paper_f.lean:339:52: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  m ≥ 0
+  j - l ≤ -1
+  j - l ≤ -1
+  g - l ≤ -1
+  1 ≤ 2*d - m ≤ 2
+  b - d ≤ -1
+  b - d ≤ -2
+  2*b - 2*d + m ≥ -2
+where
+ b := ↑a / 2
+ d := ↑(c + 2) / 2
+ g := h✝¹⁸ (k + 1)
+ j := h✝¹⁸ k
+ l := h✝¹⁸ i
+ m := ↑h✝¹.choose
+/tmp/paper_f.lean:338:6: error: unsolved goals
+case pos.inr
+c : Nat
+h : Nat → Int
+f : Flat c h
+i : Nat
+hi : i ≤ c
+u : Int
+hu : u = 1 ∨ u = -1
+at_ :
+  ∀ (m : Nat),
+    m ≤ c + 2 →
+      m ≤ i ∧ grow h i u m = 3 * h m ∨
+        m = i + 1 ∧ grow h i u m = 3 * h i + u ∨
+          ∃ k, m = k + 2 ∧ i ≤ k ∧ k ≤ c ∧ (k = i ∧ grow h i u m = 3 * h i + 2 * u ∨ i < k ∧ grow h i u m = 3 * h k)
+crease :
+  ∀ (m : Nat),
+    m < c + 2 →
+      m = i ∧ grow h i u m = 3 * h i ∧ grow h i u (m + 1) = 3 * h i + u ∨
+        m = i + 1 ∧ grow h i u m = 3 * h i + u ∧ grow h i u (m + 1) = 3 * h i + 2 * u ∨
+          ∃ k,
+            k < c ∧
+              (m = k ∧ k < i ∨ m = k + 2 ∧ i ≤ k) ∧
+                grow h i u (m + 1) = 3 * h (k + 1) ∧ (k = i ∧ grow h i u m = 3 * h k + 2 * u ∨ grow h i u m = 3 * h k)
+near : ∀ (k : Nat), k ≤ c → k = i ∧ h k = h i ∨ k ≠ i ∧ h k ≠ h i
+a : Nat
+ha : a < c + 2
+p : a % 2 = (c + 2) % 2
+z✝ :
+  c + 2 ≤ i ∧ grow h i u (c + 2) = 3 * h (c + 2) ∨
+    c + 2 = i + 1 ∧ grow h i u (c + 2) = 3 * h i + u ∨
+      ∃ k,
+        c + 2 = k + 2 ∧
+          i ≤ k ∧ k ≤ c ∧ (k = i ∧ grow h i u (c + 2) = 3 * h i + 2 * u ∨ i < k ∧ grow h i u (c + 2) = 3 * h k)
+this✝² : c = i ∧ h c = h i ∨ c ≠ i ∧ h c ≠ h i
+z : c = i ∧ grow h i u (c + 2) = 3 * h i + 2 * u ∨ c ≠ i ∧ grow h i u (c + 2) = 3 * h c
+k : Nat
+hk : k < c
+a1 : a = k ∧ k < i ∨ a = k + 2 ∧ i ≤ k
+a3 : grow h i u (a + 1) = 3 * h (k + 1)
+n : ¬(h k < h c ∧ h c < h (k + 1)) ∧ ¬(h (k + 1) < h c ∧ h c < h k)
+this✝¹ : h k ≠ h c
+ap : k + 1 ≠ c → h (k + 1) ≠ h c
+this✝ : k = i ∧ h k = h i ∨ k ≠ i ∧ h k ≠ h i
+this : k + 1 = i ∧ h (k + 1) = h i ∨ k + 1 ≠ i ∧ h (k + 1) ≠ h i
+e : c = c
+a2 : grow h i u a = 3 * h k
+⊢ ¬(3 * h k < grow h i u (c + 2) ∧ grow h i u (c + 2) < 3 * h c) ∧
+    ¬(3 * h c < grow h i u (c + 2) ∧ grow h i u (c + 2) < 3 * h k)
+/tmp/paper_f.lean:341:52: error: application type mismatch
+  Lean.Omega.Int.sub_congr
+    (Eq.trans (Int.ofNat_emod a 2)
+      (Eq.trans (Int.emod_def (↑a) 2)
+        (Eq.trans
+          (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_2)
+            (Eq.trans (Lean.Omega.Int.mul_congr (id (Eq.refl 2)) (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_3))
+              (Eq.symm
+                (Lean.Omega.LinearCombo.mul_eval { const := 2, coeffs := [] } { const := 0, coeffs := [0, 0, 0, 1] }
+                  (Lean.Omega.Coeffs.ofList
+                    [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k,
+                      u, grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, ↑(Exists.choose _fvar.736618)])
+                  (of_decide_eq_true (id (Eq.refl true)))))))
+          (Eq.symm
+            (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [0, 0, 1] } { const := 0, coeffs := [0, 0, 0, 2] }
+              (Lean.Omega.Coeffs.ofList
+                [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k, u,
+                  grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, ↑(Exists.choose _fvar.736618)]))))))
+argument
+  Eq.trans (Int.ofNat_emod a 2)
+    (Eq.trans (Int.emod_def (↑a) 2)
+      (Eq.trans
+        (Lean.Omega.Int.sub_congr (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_2)
+          (Eq.trans (Lean.Omega.Int.mul_congr (id (Eq.refl 2)) (Eq.symm Lean.Omega.LinearCombo.coordinate_eval_3))
+            (Eq.symm
+              (Lean.Omega.LinearCombo.mul_eval { const := 2, coeffs := [] } { const := 0, coeffs := [0, 0, 0, 1] }
+                (Lean.Omega.Coeffs.ofList
+                  [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k,
+                    u, grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, ↑(Exists.choose _fvar.736618)])
+                (of_decide_eq_true (id (Eq.refl true)))))))
+        (Eq.symm
+          (Lean.Omega.LinearCombo.sub_eval { const := 0, coeffs := [0, 0, 1] } { const := 0, coeffs := [0, 0, 0, 2] }
+            (Lean.Omega.Coeffs.ofList
+              [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k, u,
+                grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, ↑(Exists.choose _fvar.736618)])))))
+has type
+  ↑(a % 2) =
+    ({ const := 0, coeffs := [0, 0, 1] } - { const := 0, coeffs := [0, 0, 0, 2] }).eval
+      (Lean.Omega.Coeffs.ofList
+        [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k, u,
+          grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, ↑(Exists.choose _fvar.736618)]) : Prop
+but is expected to have type
+  ↑(a % 2) = ?b : Prop
+/tmp/paper_f.lean:341:52: error: application type mismatch
+  Lean.Omega.Int.add_congr
+    (Eq.trans (id (Eq.refl (h✝²⁰ i)))
+      (Eq.symm
+        (Lean.Omega.LinearCombo.coordinate_eval 12
+          (Lean.Omega.Coeffs.ofList
+            [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k,
+              grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, u, ↑(Exists.choose _fvar.742242)]))))
+argument
+  Eq.trans (id (Eq.refl (h✝²⁰ i)))
+    (Eq.symm
+      (Lean.Omega.LinearCombo.coordinate_eval 12
+        (Lean.Omega.Coeffs.ofList
+          [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k,
+            grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, u, ↑(Exists.choose _fvar.742242)])))
+has type
+  h✝²⁰ i =
+    (Lean.Omega.LinearCombo.coordinate 12).eval
+      (Lean.Omega.Coeffs.ofList
+        [↑c, ↑i, ↑a, ↑a / 2, ↑(c + 2) / 2, ↑k, grow h✝²⁰ i u (a + 1), h✝²⁰ (k + 1), grow h✝²⁰ i u a, h✝²⁰ k,
+          grow h✝²⁰ i u (c + 2), h✝²⁰ c, h✝²⁰ i, u, ↑(Exists.choose _fvar.742242)]) : Prop
+but is expected to have type
+  h✝²⁰ i = ?b : Prop
+/tmp/paper_f.lean:340:6: error: unsolved goals
+case neg.inl.intro
+c : Nat
+h : Nat → Int
+f : Flat c h
+i : Nat
+hi : i ≤ c
+u : Int
+hu : u = 1 ∨ u = -1
+at_ :
+  ∀ (m : Nat),
+    m ≤ c + 2 →
+      m ≤ i ∧ grow h i u m = 3 * h m ∨
+        m = i + 1 ∧ grow h i u m = 3 * h i + u ∨
+          ∃ k, m = k + 2 ∧ i ≤ k ∧ k ≤ c ∧ (k = i ∧ grow h i u m = 3 * h i + 2 * u ∨ i < k ∧ grow h i u m = 3 * h k)
+crease :
+  ∀ (m : Nat),
+    m < c + 2 →
+      m = i ∧ grow h i u m = 3 * h i ∧ grow h i u (m + 1) = 3 * h i + u ∨
+        m = i + 1 ∧ grow h i u m = 3 * h i + u ∧ grow h i u (m + 1) = 3 * h i + 2 * u ∨
+          ∃ k,
+            k < c ∧
+              (m = k ∧ k < i ∨ m = k + 2 ∧ i ≤ k) ∧
+                grow h i u (m + 1) = 3 * h (k + 1) ∧ (k = i ∧ grow h i u m = 3 * h k + 2 * u ∨ grow h i u m = 3 * h k)
+near : ∀ (k : Nat), k ≤ c → k = i ∧ h k = h i ∨ k ≠ i ∧ h k ≠ h i
+a : Nat
+ha : a < c + 2
+p : a % 2 = (c + 2) % 2
+z✝ :
+  c + 2 ≤ i ∧ grow h i u (c + 2) = 3 * h (c + 2) ∨
+    c + 2 = i + 1 ∧ grow h i u (c + 2) = 3 * h i + u ∨
+      ∃ k,
+        c + 2 = k + 2 ∧
+          i ≤ k ∧ k ≤ c ∧ (k = i ∧ grow h i u (c + 2) = 3 * h i + 2 * u ∨ i < k ∧ grow h i u (c + 2) = 3 * h k)
+this✝³ : c = i ∧ h c = h i ∨ c ≠ i ∧ h c ≠ h i
+z : c = i ∧ grow h i u (c + 2) = 3 * h i + 2 * u ∨ c ≠ i ∧ grow h i u (c + 2) = 3 * h c
+k : Nat
+hk : k < c
+a1 : a = k ∧ k < i ∨ a = k + 2 ∧ i ≤ k
+a3 : grow h i u (a + 1) = 3 * h (k + 1)
+n : ¬(h k < h c ∧ h c < h (k + 1)) ∧ ¬(h (k + 1) < h c ∧ h c < h k)
+this✝² : h k ≠ h c
+ap : k + 1 ≠ c → h (k + 1) ≠ h c
+this✝¹ : k = i ∧ h k = h i ∨ k ≠ i ∧ h k ≠ h i
+this✝ : k + 1 = i ∧ h (k + 1) = h i ∨ k + 1 ≠ i ∧ h (k + 1) ≠ h i
+e : ¬k + 1 = c
+this : h (k + 1) ≠ h c
+left✝ : k = i
+a2 : grow h i u a = 3 * h k + 2 * u
+⊢ ¬(3 * h k + 2 * u < grow h i u (c + 2) ∧ grow h i u (c + 2) < 3 * h (k + 1)) ∧
+    ¬(3 * h (k + 1) < grow h i u (c + 2) ∧ grow h i u (c + 2) < 3 * h k + 2 * u)
+
+case neg.inr
+c : Nat
+h : Nat → Int
+f : Flat c h
+i : Nat
+hi : i ≤ c
+u : Int
+hu : u = 1 ∨ u = -1
+at_ :
+  ∀ (m : Nat),
+    m ≤ c + 2 →
+      m ≤ i ∧ grow h i u m = 3 * h m ∨
+        m = i + 1 ∧ grow h i u m = 3 * h i + u ∨
+          ∃ k, m = k + 2 ∧ i ≤ k ∧ k ≤ c ∧ (k = i ∧ grow h i u m = 3 * h i + 2 * u ∨ i < k ∧ grow h i u m = 3 * h k)
+crease :
+  ∀ (m : Nat),
+    m < c + 2 →
+      m = i ∧ grow h i u m = 3 * h i ∧ grow h i u (m + 1) = 3 * h i + u ∨
+        m = i + 1 ∧ grow h i u m = 3 * h i + u ∧ grow h i u (m + 1) = 3 * h i + 2 * u ∨
+          ∃ k,
+            k < c ∧
+              (m = k ∧ k < i ∨ m = k + 2 ∧ i ≤ k) ∧
+                grow h i u (m + 1) = 3 * h (k + 1) ∧ (k = i ∧ grow h i u m = 3 * h k + 2 * u ∨ grow h i u m = 3 * h k)
+near : ∀ (k : Nat), k ≤ c → k = i ∧ h k = h i ∨ k ≠ i ∧ h k ≠ h i
+a : Nat
+ha : a < c + 2
+p : a % 2 = (c + 2) % 2
+z✝ :
+  c + 2 ≤ i ∧ grow h i u (c + 2) = 3 * h (c + 2) ∨
+    c + 2 = i + 1 ∧ grow h i u (c + 2) = 3 * h i + u ∨
+      ∃ k,
+        c + 2 = k + 2 ∧
+          i ≤ k ∧ k ≤ c ∧ (k = i ∧ grow h i u (c + 2) = 3 * h i + 2 * u ∨ i < k ∧ grow h i u (c + 2) = 3 * h k)
+this✝³ : c = i ∧ h c = h i ∨ c ≠ i ∧ h c ≠ h i
+z : c = i ∧ grow h i u (c + 2) = 3 * h i + 2 * u ∨ c ≠ i ∧ grow h i u (c + 2) = 3 * h c
+k : Nat
+hk : k < c
+a1 : a = k ∧ k < i ∨ a = k + 2 ∧ i ≤ k
+a3 : grow h i u (a + 1) = 3 * h (k + 1)
+n : ¬(h k < h c ∧ h c < h (k + 1)) ∧ ¬(h (k + 1) < h c ∧ h c < h k)
+this✝² : h k ≠ h c
+ap : k + 1 ≠ c → h (k + 1) ≠ h c
+this✝¹ : k = i ∧ h k = h i ∨ k ≠ i ∧ h k ≠ h i
+this✝ : k + 1 = i ∧ h (k + 1) = h i ∨ k + 1 ≠ i ∧ h (k + 1) ≠ h i
+e : ¬k + 1 = c
+this : h (k + 1) ≠ h c
+a2 : grow h i u a = 3 * h k
+⊢ ¬(3 * h k < grow h i u (c + 2) ∧ grow h i u (c + 2) < 3 * h (k + 1)) ∧
+    ¬(3 * h (k + 1) < grow h i u (c + 2) ∧ grow h i u (c + 2) < 3 * h k)
+/tmp/paper_f.lean:362:21: error: tactic 'rewrite' failed, motive is not type correct
+case pos
+h : Nat → Int
+d : Nat → Bool
+c : Nat
+hd : ∀ (i : Nat), i < c + 1 → (d i = true ↔ h i < h (i + 1))
+ih : bend h c = ↑(downs (valley d) c) - ↑(ups (valley d) c)
+t : d c = true ↔ h c < h (c + 1)
+lt : h c < h (c + 1)
+⊢ (↑(downs (valley d) c) - ↑(ups (valley d) c) + if c % 2 = 0 then -1 else 1) =
+    ↑(downs (valley d) c + if (d c == decide (c % 2 = 0)) = true then 0 else 1) -
+      ↑(ups (valley d) c + if (d c == decide (c % 2 = 0)) = true then 1 else 0)
+/tmp/paper_f.lean:368:21: error: tactic 'rewrite' failed, motive is not type correct
+case neg
+h : Nat → Int
+d : Nat → Bool
+c : Nat
+hd : ∀ (i : Nat), i < c + 1 → (d i = true ↔ h i < h (i + 1))
+ih : bend h c = ↑(downs (valley d) c) - ↑(ups (valley d) c)
+t : d c = true ↔ h c < h (c + 1)
+lt : ¬h c < h (c + 1)
+e : d c = false
+⊢ (↑(downs (valley d) c) - ↑(ups (valley d) c) + if c % 2 = 0 then - -1 else -1) =
+    ↑(downs (valley d) c + if (d c == decide (c % 2 = 0)) = true then 0 else 1) -
+      ↑(ups (valley d) c + if (d c == decide (c % 2 = 0)) = true then 1 else 0)
+/tmp/paper_f.lean:408:24: error: tactic 'rewrite' failed, did not find instance of the pattern in the target expression
+  ups (valley d) (i + k + 2)
+d : Nat → Bool
+i : Nat
+ne : valley d i ≠ valley d (i + 1)
+k : Nat
+ih :
+  ups (valley d) (i + k + 2) = ups (valley (drop2 d i)) (i + k) + 1 ∧
+    downs (valley d) (i + k + 2) = downs (valley (drop2 d i)) (i + k) + 1
+this : valley (drop2 d i) (i + k) = valley d (i + k + 2)
+u1 : ∀ (l : Nat → Bool) (n : Nat), ups l (n + 1) = ups l n + if l n = true then 1 else 0
+u2 : ∀ (l : Nat → Bool) (n : Nat), downs l (n + 1) = downs l n + if l n = true then 0 else 1
+⊢ ((ups (valley d) (i + k + 1) + if valley d (i + k + 1) = true then 1 else 0) +
+        if valley d (i + k + 2) = true then 1 else 0) =
+      ups (valley (drop2 d i)) (i + k + 1) + 1 ∧
+    ((downs (valley d) (i + k + 1) + if valley d (i + k + 1) = true then 0 else 1) +
+        if valley d (i + k + 2) = true then 0 else 1) =
+      downs (valley (drop2 d i)) (i + k + 1) + 1
+/tmp/paper_f.lean:478:54: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 0
+  g ≥ 0
+  -1 ≤ g - j ≤ 1
+  e ≥ 0
+  b ≥ 0
+  b - e ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑n
+ b := ↑c
+ e := ↑i
+ g := ↑(ups (valley (drop2 d i)) c)
+ j := ↑(downs (valley (drop2 d i)) c)
+/tmp/paper_f.lean:480:31: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  j ≥ 0
+  g ≥ 0
+  -1 ≤ g - j ≤ 1
+  e ≥ 0
+  b ≥ 0
+  b - e ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑n
+ b := ↑c
+ e := ↑i
+ g := ↑(ups (valley (drop2 d i)) c)
+ j := ↑(downs (valley (drop2 d i)) c)
+/tmp/paper_f.lean:475:6: error: unsolved goals
+case pos.true
+n c : Nat
+hn : c + 2 ≤ n + 1
+d : Nat → Bool
+h1 : ups (valley d) (c + 2) ≤ downs (valley d) (c + 2) + 1
+h2 : downs (valley d) (c + 2) ≤ ups (valley d) (c + 2) + 1
+i : Nat
+hi : i + 1 < c + 2
+ne : valley d i ≠ valley d (i + 1)
+cnt :
+  ups (valley d) (c + 2) = ups (valley (drop2 d i)) c + 1 ∧ downs (valley d) (c + 2) = downs (valley (drop2 d i)) c + 1
+h : Nat → Int
+f : Flat c h
+hd : ∀ (i_1 : Nat), i_1 < c → (drop2 d i i_1 = true ↔ h i_1 < h (i_1 + 1))
+both : d (i + 1) = d i
+hu : (if d i = true then 1 else -1) = 1 ∨ (if d i = true then 1 else -1) = -1
+hm : i + 1 < c + 2
+m1 : ¬i + 1 = i
+⊢ 3 * h i + -1 < 3 * h i + -2
+/tmp/paper_f.lean:494:63: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  l - m ≥ 1
+  j ≥ 0
+  g ≥ 0
+  e ≥ 0
+  -1 ≤ e - g ≤ 1
+  b ≥ 0
+  b - j ≥ 1
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑n
+ b := ↑c
+ e := ↑(ups (valley (drop2 d i)) c)
+ g := ↑(downs (valley (drop2 d i)) c)
+ j := ↑k
+ l := h✝⁵ (k + 1)
+ m := h✝⁵ k
+/tmp/paper_f.lean:598:55: error: tactic 'generalize' failed, result is not type correct
+  ∀ (x : Bool), (downs y n + if (!x) = true then 1 else 0) = downs y n + if x = true then 0 else 1
+case succ
+m : Nat
+G : Rule Nat → Prop
+short : ∀ (c : Rule Nat), G c → List.length c ≤ m
+half : ∀ (y : Nat → Bool), ups y (2 * m) = m → ∀ (c : Rule Nat), G c → Holds c y
+y✝ : Nat → Bool
+c : Rule Nat
+hc : G c
+len : (List.map Prod.fst c).length ≤ m
+use : ∀ (z : Nat → Bool), ups z (2 * m) = m → (∀ (i : Nat), i ∈ List.map Prod.fst c → z i = y✝ i) → Holds c y✝
+many : ¬m ≤ ups y✝ (2 * m)
+y : Nat → Bool
+n : Nat
+ih : ups (flip y) n = downs y n
+⊢ (downs y n + if (!y n) = true then 1 else 0) = downs y n + if y n = true then 0 else 1
+/tmp/paper_f.lean:655:53: error: tactic 'generalize' failed, result is not type correct
+  ∀ (x : Bool), (downs y n + if (!x) = true then 1 else 0) = downs y n + if x = true then 0 else 1
+case succ
+m : Nat
+y : Nat → Bool
+le : ∀ (y : Nat → Bool) (n : Nat), ∃ l, l.Nodup ∧ (∀ (i : Nat), i ∈ l → i < n ∧ y i = true) ∧ l.length = ups y n
+ge :
+  ∀ (n : Nat) (y : Nat → Bool) (l : List Nat), l.Nodup → (∀ (i : Nat), i ∈ l → i < n ∧ y i = true) → l.length ≤ ups y n
+n : Nat
+ih : ups (flip y) n = downs y n
+⊢ (downs y n + if (!y n) = true then 1 else 0) = downs y n + if y n = true then 0 else 1

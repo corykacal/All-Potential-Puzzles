@@ -6,7 +6,7 @@
 - status: lean
 - where: proofs/LimitedPush.lean `snapped_iff` `carried_iff` `force_plays_all` `force_on_iff`; research/motion/limited_push.md; lab/limited_push.py
 - says: One energy landscape and a hand of limited work play exactly the finite puzzles without a circle made of one-way moves when each push ends in the next well, and exactly the puzzles whose one-move sets are nested or disjoint when a push may pass through wells. With limited force in place of work they are all puzzles, and exactly those in which two moves can be made as one.
-- limits: One well for each position. No momentum and no friction. Landscapes are graphs of channels, not designs for springs.
+- limits: One well for each position. Limited work fits a flick or a wound toy. A hand that pushes slowly has limited force. No momentum and no friction. Landscapes are graphs of channels, not designs for springs.
 - for: M
 - needs: Motion
 
@@ -34,7 +34,7 @@
 
 ### snap_latch
 - status: lean
-- where: proofs/PushLatch.lean `latch_pair` `snap_box` `one_landscape_box`; research/motion/limited_push.md
+- where: proofs/PushLatch.lean `latch_pair` `snap_box` `one_landscape_box`; proofs/OneWayParts.lean `snap_keeps`; research/motion/limited_push.md; research/motion/one_way_parts.md
 - says: A snap with two wells and one landscape for each place of a button is the latch of OneLatch exactly when a weak hand gets it in and not out while the button is out, and out while the button is in. One such snap and sliding solids play every finite puzzle. Latch and button can share one fixed landscape.
 - limits: The work at the button is not counted in the first two theorems. How a push reaches the latch is not treated.
 - for: M

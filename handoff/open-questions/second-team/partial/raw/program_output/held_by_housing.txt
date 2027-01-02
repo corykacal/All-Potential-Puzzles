@@ -1,0 +1,13 @@
+largest over random captured poses (proven bound):
+  tilt   1.001  (1.03)
+  roll   1.006  (1.04)
+  along  0.278  (0.42)
+  across 0.865  (0.9)
+  up     0.511  (0.55)
+rotations that fit between the bound and 1/2: 0
+missed contacts inside: 0  contacts at the stops: 0
+straightening 275307 free pairs, 162619 of them close to contact: overlaps 0, out of channel 0
+faults of one three-stop bar for x or y or z: 1  after splitting: 0
+two rules on three bars: 12 states, smallest gap 30 between parts and 5 to the housing; shaking reached 9 of 12, faults 0
+x or y or z, split: 36 states, smallest gap 30 between parts and 5 to the housing; shaking reached 15 of 36, faults 0
+not both, and one of two: 6 states, smallest gap 30 between parts and 5 to the housing; shaking reached 6 of 6, faults 0

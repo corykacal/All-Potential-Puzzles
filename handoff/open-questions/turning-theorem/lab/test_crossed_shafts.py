@@ -114,6 +114,48 @@ class CrossedShaftTests(unittest.TestCase):
             for start in box.settings()[:2]:
                 self.assertEqual(search(box, start)[0], box.distances(start))
 
+    def test_every_pose_on_a_grid(self):
+        """All poses of whole boxes on a grid, from a random pose that fits. One step turns one
+        shaft by 15 degrees or changes the record. Thick fans, no use of the cells of `search`."""
+        rng = random.Random(11)
+        step, n = 15, 24
+        for _ in range(12):
+            places = [rng.choice([2, 2, 3, 4]) for _ in range(2)]
+            box = Box(places, [[(i, set(rng.sample(range(places[i]), rng.randint(1, places[i] - 1))))
+                                for i in rng.sample(range(2), rng.choice([1, 2, 2]))] for _ in range(2)])
+            hits = [(i, 2 + r, [[touch(gap(a * step, low), gap(b * step, high), box.sizes)
+                                 for b in range(n)] for a in range(n)]) for i, r, low, high in box.crossings()]
+            fits = {p for p in product(range(n), repeat=4) if not any(t[p[i]][p[j]] for i, j, t in hits)}
+            shown = [[{v for v in range(q) if gap(a * step, [(360 * v / q, box.sizes.switch_half(q))]) == 0}
+                      for a in range(n)] for q in places]
+            if not fits:
+                self.assertEqual(box.settings(), [])
+                continue
+            first = rng.choice(sorted(fits))
+            record = tuple(min(shown[i][first[i]]) for i in range(2))
+            dist, layer = {(first, record): 0}, [(first, record)]
+            while layer:
+                later = []
+                for pose, x in layer:          # grows while poses with the same record are added
+                    d = dist[pose, x]
+                    for j in range(4):
+                        for e in (1, -1):
+                            new = pose[:j] + ((pose[j] + e) % n,) + pose[j + 1:]
+                            if new in fits and (new, x) not in dist and (j > 1 or x[j] in shown[j][new[j]]):
+                                dist[new, x] = d
+                                layer.append((new, x))
+                    later += [(pose, x[:i] + (v,) + x[i + 1:], d + 1) for i in range(2) for v in shown[i][pose[i]]]
+                layer = []
+                for pose, x, d in later:
+                    if (pose, x) not in dist:
+                        dist[pose, x] = d
+                        layer.append((pose, x))
+            plain = box.distances(record)
+            for pose in fits:
+                for x in product(shown[0][pose[0]], shown[1][pose[1]]):
+                    self.assertTrue(box.legal(x))
+                    self.assertEqual(dist.get((pose, x)), plain.get(x))
+
     def test_solids_turning_together(self):
         """Many shafts turn at once. Whatever an observer may write down stays legal."""
         rng = random.Random(3)

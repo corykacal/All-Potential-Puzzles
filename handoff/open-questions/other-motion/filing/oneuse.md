@@ -5,7 +5,7 @@
 ### single_use
 - status: lean
 - where: proofs/SingleUse.lean; research/motion/single_use.md
-- says: A puzzle can be played with k parts that work once exactly when no solution route has more than k one-way moves. Parts with several uses can be mixed and only the sum of uses counts. For a finite puzzle some number is enough exactly when no one-way move lies on a loop, and then N-1 is enough. A play with m one-way moves uses at least m uses, and this is the least price of a reset. A part whose wear no position depends on is not needed.
+- says: A puzzle can be played with k parts that work once exactly when no solution route has more than k one-way moves. Parts with several uses can be mixed and only the sum of uses counts. For a finite puzzle some number is enough exactly when no one-way move lies on a loop, and then N-1 is enough. A play with m one-way moves uses at least m uses, and this is the least price of a reset. A part whose wear no position depends on is not needed. Weights that only fall play the same finite puzzles (`OneWayParts.same_class`).
 - limits: Every step that uses nothing can be taken back. Forces, chance and unreliable parts are not treated. The right behavior is asked from every state, not only from a fresh start.
 - for: M limit
 - needs: Motion
