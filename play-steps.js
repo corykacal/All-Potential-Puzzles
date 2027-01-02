@@ -106,6 +106,7 @@
         "You can roll back the way you came. Keep the die on the track. No lifting, sliding or spinning.",
         "To win, reach the three notches with "+result.layout.goal[2]+" on top and "+(7-result.layout.goal[1])+" facing you."
       ];
+      case "snake": return PuzzleLab.engines.snake.page.steps(result);
       case "sliders": return [
         "Put the three notches on the right. Find bar A by its raised grip.",
         "Lay A across the tray with its grip below the top notch and level with the left notch. Match the other bars to Start.",

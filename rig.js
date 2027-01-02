@@ -31,6 +31,7 @@
   }
   // Parts that are off the puzzle wait in a row on the right, on the floor.
   function beside(parts,poses) {
+    if (!parts.some(p=>poses[p.name]===false)) return {};
     const on=parts.filter(p=>poses[p.name]!==false).map(p=>posed(p,poses[p.name]));
     const {lo,size}=G.bounds((on.length?on:parts).flatMap(p=>G.assemble(p).v)), out={};
     let x=lo[0]+size[0]+8;

@@ -8,6 +8,7 @@
   const tiltPlay=new TiltPlay(player);
   const turnPlay=new TurnPlay(player,viewer);
   const quiltPlay=new QuiltPlay(player);
+  const snakePlay=new SnakePlay(()=>{if (!["exploded","plate"].includes(view)) view="win";fields(read("printFields"));resetView();schedule(20);});
   // Kept for old recipes and shared links, but not offered in the list. Delete an id to bring it back.
   const retired=new Set(["ferry","breakwater","comb","toggles","blackout","loop","quilt"]);
   let family="relay", form, level=1, size=1, autoSize=true, expert=false, view="start", result;
@@ -24,6 +25,7 @@
     if (family==="tilt") { viewer.yaw=0; viewer.pitch=1.19; }
     if (family==="loop") { viewer.yaw=0;viewer.pitch=1.29;viewer.factor=1.18; }
     if (family==="quilt") { viewer.yaw=0;viewer.pitch=1.32;viewer.factor=1.18; }
+    if (family==="snake") { viewer.yaw=engines.snake.view.yaw;viewer.pitch=engines.snake.view.tilt; }
   }
   const subtitle=id=>id==="ferry"?"Move the gap":engines[id].subtitle;
   const offered=["relay",...Object.keys(engines).filter(id=>id!=="relay" && !retired.has(id))];
@@ -48,6 +50,7 @@
     for (const b of $(id).children) b.setAttribute("aria-pressed",b.dataset.val===String(value));
   }
   const notes={
+    snake:engines.snake.page.note,
     quilt:"Single flips one line. Neighbors also allows two adjacent lines in one sweep. Pick a shortest solution or let difficulty choose it.",
     loop:"Choose the fewest turns needed and how many bridges cross the track. Each new board uses the same six knobs.",
     tilt:"Choose the minimum number of tilts and how many shortest routes work. A new seed carves four new mazes.",
@@ -102,6 +105,7 @@
   }
   function params() {
     return {...read("fields"),...read("printFields"),
+      ...(family==="snake"?snakePlay.params:{}),
       ...(isTransfer()?{rule:toggleRule}:family==="breakwater"?{mode:dotMode}:{})};
   }
   function preserve(changed) {
@@ -127,6 +131,7 @@
   function fields(values={}) {
     const engine=currentEngine();
     if (family==="breakwater") values={...values,mode:dotMode};
+    values={...values,...snakePlay.panel(family==="snake")};
     showDesignChoices();
     const listed=$("families").querySelector('[data-val="'+family+'"]');
     if (listed) listed.dataset.icon=form||family;
@@ -155,6 +160,7 @@
     $("seed").disabled=$("shuffle").disabled=fixed || (family==="relay" && (p.rank>0 || state.options.rank?.length===1));
     $("levelLabel").hidden=$("level").hidden=fixed || family==="comb" || isTransfer() || p.assembly==="Custom box" ||
       family==="quilt" && p.target!=="By difficulty";
+    if (family==="snake") snakePlay.levels(level);
     $("algorithmNote").textContent=legacy?"Original printable kit. Reset the design to generate a new board.":
       fixed?"This reference fixes the layout. Choose another design to vary difficulty and seed.":
       p.mode==="Moving dot"?"Each pair turn or swap with the dot counts as one move. Match the entire goal pattern.":
@@ -413,6 +419,7 @@
     if (view==="fit") { checkFit(); return; }
     const meshes=view==="plate"?selection():
       view==="label"?[G.assemble({...result.parts[result.labelIndex],center:[0,0,0],invert:true})]:
+      view==="exploded" && family==="snake"?engines.snake.exploded(result):
       view==="exploded"?(family==="blocks" || family==="relay"?explodeAssembly(result):
         family==="blackout"?result.walkthrough.at(-1).parts.map(exploded):result.parts.map(exploded)):
       (isTransfer()?frame.parts.slice(0,7):frame.parts).map(p=>G.assemble(p));
@@ -423,6 +430,7 @@
     const key=$("parts").value;
     if (key==="play") return G.plate(result.parts.slice(0,7));
     if (key==="bars") return G.plate(result.parts.slice(7));
+    if (["red","blue"].includes(key)) return G.plate(result.parts.filter(p=>p.name.endsWith(key)));
     return key==="-1"?result.plate:[result.parts[Number(key)]];
   }
   function exportInfo() {
@@ -455,6 +463,7 @@
       family==="roll"?"New bridges need a new track. Keep the die if its edge length stays the same.":
       family==="tilt"?"New mazes need a new tray. Keep the pucks at the same lane width and clearance.":
       family==="loop"?"New tracks need a new board. Reuse the six knobs at the same cell width and clearance.":
+      family==="snake"?r.kitNote:
       family==="comb"?"Reuse the tray. A new pattern needs all nine matching tiles.":
       family==="dials"?"New tracks need new discs. Keep the spindle and cap for the same stack.":
       family==="relay"?"New openings need a matching frame. Keep the ring at the same size.":
@@ -479,6 +488,7 @@
       family==="dials"?l.tracks.length+" discs · "+l.tracks[0].levels.at(-1)+" intervals":
       family==="sliders"?l.side+" × "+l.side+" · "+l.bars.length+" bars":
       family==="breakwater"?l.n+" × "+l.n+" · "+((l.n*l.n-1)/2)+" dominoes":
+      family==="snake"?r.info:
       (l.side||5)+" × "+(l.side||5)+" · "+l.packing.length+(form==="corners"?" tiles · 1 gap":" sliders + key");
     const {engraving}=r.recipe;
     document.querySelector('[data-val="fit"]').hidden=!r.checker;
@@ -522,6 +532,7 @@
       isTransfer()?"6 turns · "+l.count+" shortest orders":
       family==="blocks" && score?score.value+" possible first split"+(score.value===1?"":"s")+" · "+r.planCount+" best plan"+(r.planCount===1?"":"s"):
       score?"Minimum · "+score.value+" "+(score.value===1?score.unit.replace(/s$/,""):score.unit):"";
+    if (r.scoreNote) $("scoreNote").textContent=r.scoreNote;
     if (r.difficultyNote && expert) $("rangeNote").textContent=r.difficultyNote;
     const info=kit(r);
     $("shuffle").textContent=info.shared?"New challenge":"New puzzle";
@@ -561,6 +572,7 @@
       $("parts").add(new Option("Optional bars · 4 parts","bars"));
     }
     $("parts").add(new Option("Full plate · "+r.parts.length+" parts","-1"));
+    if (family==="snake") for (const c of ["red","blue"]) $("parts").add(new Option((c==="red"?"Red cubes":"Blue cubes")+" · "+r.parts.filter(p=>p.name.endsWith(c)).length+" parts",c));
     r.parts.forEach((p,i)=>$("parts").add(new Option(p.name,i)));
     $("stats").replaceChildren();
     const assembled=isTransfer()?r.parts.slice(0,7):family==="blocks"?r.parts:r.walkthrough.at(family==="blackout"?-1:0).parts;
@@ -626,6 +638,7 @@
     const e=currentEngine(), defaults=e.defaults(l,s);
     expert=(e.generationFields||e.fields).some(([k])=>k in p && p[k]!==defaults[k]);
     $("printSettings").open=e.printFields.some(([k])=>k in p && p[k]!==defaults[k]);
+    if (family==="snake") {snakePlay.restore(r.recipe.params);expert=false;}
     view="start";
     fields(p); resetView(); show(r);
   }
