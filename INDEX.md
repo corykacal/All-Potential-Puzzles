@@ -58,7 +58,7 @@ Other codes: `O` what is observed, `T` tolerance, `cost` prices and shortest cou
 | `lab/` | Checkers and searches |
 | `audit/` | Second readings of catalog claims |
 | `guides/`, `docs/`, `maker/`, `classics/` | How-to guides, the website, printable kits and classic puzzles |
-| `handoff/` | Results waiting to be filed. [Universal research](handoff/universal-research/STATUS.md) is indexed already |
+| `handoff/` | Results waiting to be filed. [Universal research](handoff/universal-research/README.md) is indexed already |
 
 ## Adding to the index
 
