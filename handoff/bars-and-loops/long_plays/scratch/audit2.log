@@ -1,0 +1,61 @@
+/tmp/tmp.vbSK2MaMXA/all.lean:1890:19: warning: unused variable `lr`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:1922:21: warning: unused variable `lp`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:1922:24: warning: unused variable `lt`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:1974:9: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2292:7: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2425:9: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2495:54: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2495:60: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2495:68: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2495:76: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2495:84: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2503:52: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2503:62: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2503:70: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2503:78: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2503:86: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2513:52: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2513:60: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2513:68: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2513:76: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2513:86: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2525:54: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2525:62: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2525:70: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2525:78: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2525:84: warning: unused variable `x`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2567:54: warning: unused variable `p`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2567:70: warning: unused variable `p`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2567:86: warning: unused variable `p`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.vbSK2MaMXA/all.lean:2568:54: warning: unused variable `q`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+exit 0; theorems audited: 19; nonstandard: 0

@@ -84,7 +84,7 @@
         const seen=reach(filled,from);
         for (const to of seen.keys()) if (to!==from) {
           let turn=places[from].turn; const line=way(m,i=>seen.get(i),to).map(({i,step})=>{ if (step?.angle) turn+=step.angle; return {[name(m)]:pose(m,i,turn)}; });
-          const next=spots.slice(); next[m]=to; out.push({id:m+">"+to,to:next,path:line,say:say(m+">"+to)});
+          const next=spots.slice(); next[m]=to; out.push({id:m+">"+to,to:next,path:line,say:say(m+">"+to),label:tag(m,to)});
         }
         for (const c of places[from].cells) filled[c]=1;
       });
@@ -108,6 +108,11 @@
         for (const c of p.cells) filled[c]=1;
       });
       return out;
+    };
+    // Every place has its own short name, for the list of moves.
+    const tag=(m,to)=>{
+      const {block,lean,parked,hinge}=places[to], along=lean<2?0:1, far=hinge[along]-1.5*(along?block>1?1:-1:block%2?1:-1)>0;
+      return name(m)+": "+["ray block","front lawn","back lawn","ring block"][block]+", "+["front","back","left","right"][lean]+" side"+(parked?"":", half over the "+(along?far?"back":"front":far?"right":"left")+" corner");
     };
     const say=id=>{ const [m,to]=id.split(">").map(Number), b=places[to]; return "Move "+name(m).toLowerCase()+" to "+(b.parked?where(layout,to):"a stop half way over a crossing")+"."; };
     return {start,solution:route,won:s=>won(layout,s),moves,say,
@@ -149,11 +154,11 @@
     title:"Flower Bed",subtitle:"Make two whole flowers",
     fields:[["depth","Fewest moves",3,24]],
     printFields:[["W","Street width (mm)",16,20,1],["clearance","Gap per side (mm)",.15,.6,.05]],
-    defaults:(level,size)=>({depth:[4,8,13,20][level],W:[16,18,20][size],clearance:.35}),
-    build(p,level,seed) {
+    defaults:(level,size)=>({depth:[4,8,13,20][level],W:[16,17,20][size],clearance:.35}),
+    build(p,level,seed,found) {
       const {hedges,start,steps}=choose(p.depth,seed), layout={homes,hedges,start,end:start.slice()};
       const ids=[]; for (const [a,b] of steps) { const m=layout.end.indexOf(a); layout.end[m]=b; ids.push(m+">"+b); }
-      const list=parts(layout,p), r=rig(layout,p,ids), n=ids.length;
+      const list=found?.parts||parts(layout,p), r=rig(layout,p,ids), n=ids.length;
       return {layout,parts:list,rig:r,path:ids,
         walkthrough:PuzzleRig.walkthrough(list,r,{start:"Eight petals lie mixed up in the streets.",end:"Both flowers are whole."}),
         startText:"Mixed petals",winText:"Two whole flowers",
@@ -161,14 +166,14 @@
         metric:[n,"moves"],secondary:[hedges.length,hedges.length===1?"hedge":"hedges"],
         difficulty:{metric:"moves",value:n,unit:"moves"},difficultyNote:"One move is one petal, slid as far as you like.",
         rules:"Slide petals along the streets. A petal keeps its flat side on its block and swings round the corners of that block. It changes blocks only by going straight over a crossing. Bring the four ray petals to the ray block and the four ring petals to the ring block.",
-        print:"Board, blocks and petals print as they stand. Hedges print upside down. No supports.",
+        print:"Board, blocks and petals print as they stand. Hedges print upside down. No supports."+(p.W>17?" It takes two plates.":""),
         solution:ids.map((id,i)=>(i+1)+". "+r.say(id)).join("\n"),reusable:true};
     },
     page:{
       note:"A petal can only turn round the block it leans on. Going straight over a crossing is the only way to change blocks.",
       steps:r=>["Push a petal along its street. At a corner it swings round its own block.","To change blocks, push it straight over a crossing.","Petals never lift out and never turn on the spot.","Win when both raised blocks have four matching petals."],
       info:r=>r.metric[0]+" moves · "+r.layout.hedges.length+" hedges",
-      kit:()=>"Nothing. Move the hedges and slide the petals to the new start."
+      kit:()=>"Nothing new to print. Move the hedges and slide the petals to the new start."
     }
   };
   globalThis.Roundblock={places,streets,table,won};

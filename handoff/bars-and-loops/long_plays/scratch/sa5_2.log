@@ -1,0 +1,39 @@
+best 1 t=0.0 start 10100 end 10110 masks 01:0ca 02:031 03:1dd 04:0cb 12:09f 13:1d7 14:067 23:09f 24:0aa 34:1af
+best 2 t=0.0 start 10100 end 10210 masks 01:04a 02:031 03:1dd 04:0cb 12:09f 13:1d7 14:167 23:09b 24:0ea 34:12f
+best 3 t=0.0 start 10100 end 20210 masks 01:04a 02:133 03:1df 04:0cb 12:097 13:1bf 14:161 23:09b 24:06a 34:13f
+best 4 t=0.0 start 10100 end 21210 masks 01:1ca 02:135 03:0fd 04:07c 12:02e 13:197 14:17b 23:1bc 24:078 34:0fd
+best 5 t=0.0 start 10100 end 12200 masks 01:06f 02:1b2 03:1cf 04:11f 12:1fe 13:0ed 14:159 23:079 24:04c 34:0ab
+best 6 t=0.0 start 10100 end 01122 masks 01:15a 02:07f 03:09e 04:09f 12:0be 13:077 14:133 23:1f8 24:0ff 34:137
+best 7 t=0.0 start 10100 end 02122 masks 01:11f 02:0f6 03:09e 04:09f 12:0ba 13:177 14:173 23:1b8 24:0fd 34:137
+best 9 t=0.0 start 10100 end 02102 masks 01:1de 02:1be 03:03f 04:1cf 12:1b6 13:1ff 14:19f 23:09d 24:1e8 34:17f
+best 10 t=0.0 start 10100 end 22020 masks 01:12f 02:1f3 03:16f 04:06f 12:1fe 13:17d 14:06f 23:12f 24:029 34:0fb
+best 11 t=0.0 start 10100 end 02212 masks 01:1ec 02:1b7 03:0cb 04:0fc 12:1ff 13:1d7 14:1ff 23:1ec 24:19b 34:0ff
+best 12 t=0.0 start 10100 end 22202 masks 01:1ec 02:1b4 03:17b 04:1bb 12:166 13:1f7 14:1f7 23:1f9 24:19d 34:1f7
+best 14 t=0.0 start 10100 end 22202 masks 01:1eb 02:174 03:178 04:1bd 12:127 13:1e7 14:1af 23:1fe 24:1bc 34:1d7
+best 15 t=0.0 start 10100 end 22102 masks 01:1ec 02:1b2 03:17d 04:1b8 12:1e6 13:1f7 14:1af 23:1c9 24:1be 34:19f
+best 16 t=0.0 start 10100 end 02202 masks 01:1de 02:1bf 03:1dd 04:1ef 12:1ba 13:1df 14:1fb 23:17e 24:1eb 34:1ed
+best 18 t=0.0 start 10100 end 10102 masks 01:13b 02:118 03:0fe 04:1f8 12:1cf 13:1ef 14:1fd 23:17c 24:07d 34:16f
+best 19 t=0.0 start 10100 end 10002 masks 01:13e 02:03f 03:13e 04:17c 12:1eb 13:1f7 14:1ed 23:0fd 24:07d 34:16f
+best 21 t=0.0 start 10100 end 10002 masks 01:1b8 02:01b 03:17e 04:13f 12:0cb 13:1f7 14:1fd 23:13d 24:02f 34:16f
+best 23 t=0.0 start 10100 end 01022 masks 01:07b 02:1bb 03:1fd 04:13d 12:1fb 13:1e7 14:17b 23:1cf 24:1fd 34:1ef
+best 26 t=0.0 start 10100 end 10102 masks 01:038 02:1fa 03:1fd 04:0ba 12:1fb 13:1e7 14:17d 23:1cf 24:1fd 34:1fd
+best 27 t=0.0 start 10100 end 20102 masks 01:07a 02:1fa 03:1fe 04:1b8 12:1fb 13:1e7 14:17f 23:1cf 24:1fd 34:1ed
+best 28 t=0.0 start 10100 end 10102 masks 01:1f9 02:1f9 03:1ea 04:1fa 12:1eb 13:1e7 14:17f 23:1cf 24:1ed 34:1fd
+best 29 t=0.0 start 10100 end 20102 masks 01:0fe 02:1f9 03:17a 04:1e9 12:1eb 13:1e7 14:1ff 23:1cf 24:1ed 34:1ef
+best 31 t=0.1 start 10100 end 00102 masks 01:1eb 02:0fb 03:139 04:1ff 12:1d3 13:1e7 14:1ff 23:0ef 24:1ed 34:1fd
+best 32 t=0.1 start 10100 end 01102 masks 01:1eb 02:0fb 03:13d 04:1fe 12:1d3 13:1ef 14:1ff 23:0ef 24:1ed 34:1fd
+best 34 t=0.1 start 10100 end 00002 masks 01:1fd 02:0f7 03:1dd 04:1ff 12:1f3 13:1f7 14:17d 23:1ef 24:1ef 34:17f
+best 42 t=0.1 start 10100 end 10102 masks 01:1fe 02:0f7 03:1df 04:1ff 12:0f3 13:1f7 14:17f 23:1ef 24:1fd 34:17d
+best 44 t=0.1 start 10100 end 10102 masks 01:1fe 02:0f7 03:1df 04:1fd 12:0f3 13:1f7 14:17f 23:1ef 24:1fd 34:17d
+best 46 t=0.1 start 10100 end 10102 masks 01:1fe 02:0f7 03:1df 04:17d 12:0f7 13:1f7 14:16f 23:1af 24:1ef 34:17d
+best 49 t=0.1 start 10100 end 00122 masks 01:1fd 02:0f7 03:1df 04:17d 12:1f3 13:1f7 14:17d 23:1af 24:1ff 34:1fd
+best 51 t=0.1 start 10100 end 00212 masks 01:1ed 02:1d7 03:1cf 04:16f 12:1e7 13:1ff 14:1ed 23:1af 24:1ed 34:17d
+best 55 t=0.1 start 10100 end 00212 masks 01:1fd 02:1d7 03:1cf 04:16f 12:1e7 13:1d7 14:1ed 23:1af 24:1ed 34:17f
+restart end cur 55 best 55
+restart end cur 54 best 55
+restart end cur 50 best 55
+restart end cur 51 best 55
+restart end cur 51 best 55
+restart end cur 55 best 55
+restart end cur 53 best 55
+FINAL best 55 evals 121372161

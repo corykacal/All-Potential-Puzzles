@@ -6,27 +6,28 @@
   if (typeof require==="function" && !globalThis.PuzzleSolid) require("../../../docs/solid.js");
   const {disc,rect,union,difference,intersection,offset,stroke,transform,stack,distance,within}=PuzzleSolid;
   const range=n=>Array.from({length:n},(_,i)=>i), tau=2*Math.PI;
-  const z={floor:2.8,edge:3.2,lip:3.3,slack:.2,land:1,rise:4.6,groove:.9,post:4.2,plain:0};
+  const z={floor:2.8,edge:3.2,slack:.2,land:1,rise:4.6,groove:.9,post:4.2};
   const rim=4.6;                                  // width of the outer wall
-  const flat=z.edge+z.lip+z.slack+z.land;         // street floor to the top of a lip
+  // How far walls lean out over the street. At W=18 a petal can tip out over the middle crossing with 1.6, and not with 3.3.
+  const lipOf=W=>Math.max(3.3,.19*W);
+  const flatOf=W=>z.edge+lipOf(W)+z.slack+z.land;  // street floor to the top of a lip
   const square=h=>rect(-h,-h,h,h);
-  const grow=(h,r)=>r>0?offset(square(h),r,64):square(h);
   // Height gained outside a region: nothing inside, then 45 degrees up.
   const outside=region=>{ const d=distance(region); return (x,y)=>within(region,x,y)?0:d(x,y); };
 
   // Relief drawn about the middle of a home block. Kind 0 has rays, kind 1 has rings.
   const reliefs=[
-    W=>union(...range(24).map(i=>{ const a=i*tau/24,c=Math.cos(a),s=Math.sin(a); return stroke([[W*.62*c,W*.62*s],[3*W*c,3*W*s]],1.9,12); }),difference(disc(0,0,W*.62+.95,64),disc(0,0,W*.62-.95,64))),
+    W=>union(...range(24).map(i=>{ const a=i*tau/24,c=Math.cos(a),s=Math.sin(a); return stroke([[W*.62*c,W*.62*s],[3*W*c,3*W*s]],1.6,12); }),difference(disc(0,0,W*.62+.95,64),disc(0,0,W*.62-.95,64))),
     W=>union(...[.34,.68,1.02,1.36,1.66].map(r=>difference(disc(0,0,W*r+.95,r<.8?40:72),disc(0,0,W*r-.95,r<.8?40:72))))
   ];
 
   function board({W}) {
-    const core=square(5*W/2), inner=offset(core,W,48), lip=offset(core,W-z.lip,48), outer=offset(core,W+rim,48);
-    const d=distance(inner), top=z.floor+flat;
+    const core=square(5*W/2), e=lipOf(W), inner=offset(core,W,48), lip=offset(core,W-e,48), outer=offset(core,W+rim,48);
+    const d=distance(inner), top=z.floor+flatOf(W);
     const posts=union(...[-1,1].flatMap(i=>[-1,1].map(j=>transform(postShape(0),{dx:1.5*W*i,dy:1.5*W*j}))));
     const plain=union(...[-1,1].flatMap(i=>[-1,1].map(j=>transform(square(half),{dx:1.5*W*i,dy:1.5*W*j}))));
     return stack([
-      {region:difference(outer,...[[1.5,-3],[-1.5,3],[3,-1.5],[-3,1.5]].map(([x,y])=>disc(x*W,y*W,pegR+.12,24))),z0:0,z1:z.floor,c0:.6,rim:outer},
+      {region:difference(outer,...[[1.5,-3],[-1.5,3],[3,-1.5],[-3,1.5]].map(([x,y])=>disc(x*W,y*W,pegR+.15,24))),z0:0,z1:z.floor,c0:.6,rim:outer},
       {region:difference(outer,inner),z0:z.floor-.4,z1:z.floor+z.edge+z.slack},
       {region:difference(outer,lip),z0:(x,y)=>z.floor+z.edge+z.slack+(within(inner,x,y)?d(x,y):0),z1:top,c1:.8},
       // The ribs stop short of the top, which leaves a plain lead-in.
@@ -43,22 +44,23 @@
   }
   // kind: 0 rays, 1 rings, null plain
   function block({W},kind) {
-    const base=square(W), top=offset(base,z.lip,40), up=outside(base), low=z.edge+z.slack;
+    const e=lipOf(W), flat=flatOf(W), base=square(W), top=offset(base,e,40), up=outside(base), low=z.edge+z.slack;
     const socket=postShape(.15), deep=z.post+.3, list=[
-      {region:difference(base,socket),z0:0,z1:low},
+      // The 0.4 mm chamfer keeps a bulging first layer clear of the petals and leads the post in.
+      {region:difference(base,socket),z0:0,z1:low,c0:.4},
       {region:top,z0:(x,y)=>low+up(x,y),z1:flat,c1:.8,rim:top}
     ];
     // The socket ceiling is a step, so give the middle its own slab.
     list[1].region=difference(top,socket);
     list.push({region:socket,z0:deep,z1:flat});
     if (kind!==null) {
-      const pad=intersection(square(W+z.lip-.2),disc(0,0,1.36*W,96)), cut=reliefs[kind](W), c=1.2, T=flat+z.rise;
+      const pad=intersection(square(W+e-.2),disc(0,0,1.36*W,96)), cut=reliefs[kind](W), c=1.2, T=flat+z.rise;
       list.push({region:pad,z0:flat-1,z1:T-z.groove-.03,c1:c-z.groove,rim:pad});
       list.push({region:difference(pad,cut),z0:flat-1,z1:T,c1:c,rim:pad});
     }
     else {
       // A lawn: low tufts, clearly no flower, and below the petals so that fingers reach past.
-      const half3=W+z.lip-1.9, n=4, pitch=2*half3/n, tuft=union(...range(n).flatMap(i=>range(n).map(j=>{ const x=-half3+(i+.5)*pitch, y=-half3+(j+.5)*pitch, r=pitch/2-.6; return rect(x-r,y-r,x+r,y+r); })));
+      const half3=W+e-1.9, n=4, pitch=2*half3/n, tuft=union(...range(n).flatMap(i=>range(n).map(j=>{ const x=-half3+(i+.5)*pitch, y=-half3+(j+.5)*pitch, r=pitch/2-.6; return rect(x-r,y-r,x+r,y+r); })));
       list.push({region:tuft,z0:flat-1,z1:flat+.8,c1:.6});
     }
     // Spokes at each corner keep the rounded lip a true 45 degree cone.
@@ -72,7 +74,7 @@
     return [range(n+1).map(i=>{ const t=a+(Math.PI-2*a)*i/n; return [R*Math.cos(t),R*Math.sin(t)]; })];
   }
   function petal({W,clearance:g},kind) {
-    const R=W-2*g, shape=halfDisc(R,0), e=z.lip, neck=halfDisc(R-e,e), d=distance(shape), T=flat+z.rise;
+    const R=W-2*g, e=lipOf(W), flat=flatOf(W), shape=halfDisc(R,0), neck=halfDisc(R-e,e), d=distance(shape), T=flat+z.rise;
     const seam=s=>range(9).map(i=>{ const t=e*i/8; return [s*Math.sqrt((R-t)**2-t*t),t]; });
     const cut=transform(reliefs[kind](W),{dy:-W-g}), c=1.2;
     const m=stack([
@@ -85,10 +87,10 @@
   // A hedge fills one street. Printed upside down, its peg presses into the floor.
   const pegR=3;
   function hedge({W}) {
-    const wide=W/2-z.lip-.35, long=W-.3, base=rect(-long,-wide,long,wide), T=flat+2.4;
-    const ribs=[0,1,2].map(k=>transform([[[pegR-.6,-.8],[pegR+.22,0],[pegR-.6,.8]]],{rotate:(k+.25)*2*Math.PI/3})), peg=union(disc(0,0,pegR,24),...ribs);
+    const wide=W/2-lipOf(W)-.35, long=W-.3, base=rect(-long,-wide,long,wide), T=flatOf(W)+2.4;
+    const ribs=[0,1,2].map(k=>transform([[[pegR-.6,-.8],[pegR+.25,0],[pegR-.6,.8]]],{rotate:(k+.25)*2*Math.PI/3})), peg=union(disc(0,0,pegR,24),...ribs);
     return stack([{region:offset(offset(base,-2.5,32),2.5,32),z0:0,z1:T,c0:1.4,c1:.4},{region:peg,z0:T-1,z1:T+z.floor-.3,c1:.4}]);
   }
-  globalThis.RoundblockMesh={hedge,board,block,petal,z,flat,rim};
+  globalThis.RoundblockMesh={hedge,board,block,petal,z,lipOf,flatOf,rim};
   if (typeof module==="object" && module.exports) module.exports=globalThis.RoundblockMesh;
 })();

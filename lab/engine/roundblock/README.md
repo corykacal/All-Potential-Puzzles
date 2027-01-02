@@ -40,8 +40,9 @@ it may swing round that corner if the square beyond is free. Stops half way over
 
 ## Print and assembly
 
-One board 135 mm square, two flower middles, two lawns, eight petals and up to four hedges. No supports, no glue, no plug.
-Hedges print upside down, the rest as they stand. All parts together are a little too long for one 220 mm plate.
+One board 128 mm square (at the medium size), two flower middles, two lawns, eight petals and up to four hedges. No supports, no glue, no plug.
+Hedges print upside down, the rest as they stand. The small and medium sizes fit one 220 mm plate with all parts. The large size takes two.
+The bed edges of the middles and lawns have a 0.4 mm chamfer, so a bulging first layer cannot rub the petals.
 
 1. Lay the petals in the streets, flat side to a block, and slide them out under the rim.
 2. Press the two middles and the two lawns straight down on their posts. Their lips now hold every petal in.
@@ -58,8 +59,9 @@ A new puzzle needs no new plastic. Move the hedges and slide the petals to the n
   over a crossing shut, a start cannot be solved.
 - `prove.js`: the second model searches outward from the finished bed and proves every stored start shortest.
 - Tipping: one petal was shaken at random in all six directions inside the real meshes, at 28 places round a corner, a side
-  crossing and the middle crossing, with gaps of 0.35 and 0.55 mm. It never came out. It rose 1.8 mm at most, over the middle crossing.
-  With a lip of 1.6 mm in place of 3.3 mm the same test does tip it out there. This is a search, not a proof.
+  crossing and the middle crossing, in the medium size with gaps of 0.35 and 0.55 mm and in the small and large sizes with 0.55 mm.
+  It never came out. It rose 2 mm at most, over the middle crossing. With a lip of 1.6 mm in place of 3.3 mm the same test does tip
+  it out there. This is a search, not a proof.
 - Corner friction, by simple statics: pushed straight on at the middle of the petal it swings round by itself while friction is under 0.6.
   Pushed close to the block the limit is 0.35. A swing begun up to 1.9 mm too early slides itself into line at friction 0.4. Begun earlier, it can wedge
   until the petal is pushed on a little.
