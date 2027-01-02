@@ -932,7 +932,9 @@
       const ways=tracks.map((track,i)=>links(track)[state.at[i]][slide].find(x=>x.tick===state.heading[i]));
       const shut=names.filter((_,i)=>!ways[i]);
       if (shut.length) return fail("The pin cannot slide "+(slide>0?"out":"in")+" here. "+
-        (shut.length===1?"The "+shut[0].toLowerCase()+" blocks it.":"More than one disc blocks it."));
+        (shut.length===1?"The "+shut[0].toLowerCase()+" blocks it.":
+          shut.length===3?"All three discs block it.":names.length===2?"Both discs block it.":
+          "The "+shut.map(x=>x.split(" ")[0].toLowerCase()).join(" and ")+" discs block it."));
       const at=ways.map(x=>x.to), out=at.filter(x=>x<0).length;
       if (out && out<at.length) return fail("Not every gate is at the pin. Bring all the gates together first.");
       return {state:{...state,level:state.level+slide,at}};
