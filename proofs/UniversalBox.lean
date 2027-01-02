@@ -11,9 +11,9 @@ this key shows exactly the positions in `R`. For every number `k`, the player ca
 position to another with exactly `k` plate moves when the puzzle `R` has a route with `k` moves,
 and only then. Moves of the comb and the key are free and are not counted.
 
-All parts are solids made of unit cubes, and every part is one connected piece. Two parts never
-share a cell, and no part leaves the room inside the box. A move slides one part by one cell along
-one axis. Parts do not turn.
+All parts are solids made of unit cubes. Every part is one connected piece, and so are the walls of
+the box. Two parts never share a cell, and no part leaves the room inside the box. A move slides one
+part by one cell along one axis. Parts do not turn.
 
 ## How it works
 
@@ -38,6 +38,8 @@ the plates there. These slots are the only thing that depends on `R`.
 * `same_puzzle`: playing the box is playing the puzzle, for every list of docks.
 * `docks`: there is a finite list with all the docks.
 * `plate_piece`, `comb_piece` and `key_piece`: every part is one piece.
+* `walls_piece`: the walls of the box are one piece. From every cell of the walls except a short stop
+  a straight way out of the block is free (`way_out`).
 
 The list has `2 ^ n * (n + 1)` docks. A list that names each move once has `2 ^ n + n * 2 ^ (n - 1)`
 docks and works as well. No kit of this kind stays small. There are `2 ^ (2 ^ n)` sets of
@@ -1302,17 +1304,215 @@ def parts {n : Nat} (plates : Fin n → Cells) (comb key : Cells) : Part n → C
   | .comb => comb
   | .key => key
 
-/-- The cells stay within a finite distance of the middle. -/
-def Bounded (C : Cells) : Prop :=
-  ∃ N : Nat, ∀ x y z, C x y z → x.natAbs < N ∧ y.natAbs < N ∧ z.natAbs < N
+/-- The walls of the box: a solid block with the room cut out of it. The block reaches `N` cells
+from the middle in every direction. -/
+def Walls (N : Nat) (room : Cells) : Cells := fun x y z =>
+  (x.natAbs ≤ N ∧ y.natAbs ≤ N ∧ z.natAbs ≤ N) ∧ ¬ room x y z
+
+/-- The room is closed. It lies inside a solid block and does not reach the surface of the block.
+The walls around it are one piece. -/
+def Boxed (room : Cells) : Prop :=
+  ∃ N : Nat, (∀ x y z, room x y z → x.natAbs < N ∧ y.natAbs < N ∧ z.natAbs < N) ∧
+    OnePiece (Walls N room)
 
 theorem room_bound {n V x y z : Int} (hn : 0 ≤ n) (hV : 1 ≤ V) (h : room n V x y z) :
     -5 ≤ x ∧ x ≤ 2 * V + 2 * n + 3 ∧ -4 ≤ y ∧ y ≤ 4 * n + 5 ∧ -1 ≤ z ∧ z ≤ 2 * V + n + 3 := by
   rcases h with h | h | h | h | h | h | h <;> omega
 
+/-- A wall cell in the layer of a plate has a free way out to the right or up. -/
+theorem way_plate {n V x y z : Int} (y0 : y % 4 = 0) (y2 : y < 4 * n) (x1 : -5 < x)
+    (z1 : -1 < z) (y1 : 0 ≤ y) (no : ¬ room n V x y z) :
+    (∀ m, z < m → ¬ room n V x y m) ∨ (∀ m, x < m → ¬ room n V m y z) := by
+  have n1 : ¬ (y % 4 = 0 ∧ 0 ≤ y ∧ y < 4 * n ∧ -4 ≤ x ∧ 2 * x ≤ 4 * V + 6 + y ∧ 0 ≤ z ∧
+    4 * z ≤ 4 * V + 12 + 4 * n - y) := fun h => no (.inl h)
+  by_cases c : 4 * V + 6 + y < 2 * x
+  · refine .inr fun m _ r => ?_
+    clear n1
+    rcases r with r | r | r | r | r | r | r <;> omega
+  · have c' : 4 * V + 12 + 4 * n - y < 4 * z := by omega
+    refine .inl fun m hm r => ?_
+    clear n1
+    rcases r with r | r | r | r | r | r | r <;> omega
+
+/-- A wall cell between two plates has a free way out up or down. -/
+theorem way_gap {n V x y z : Int} (y0 : y % 4 ≠ 0) (y2 : y < 4 * n) (x1 : -5 < x)
+    (z1 : -1 < z) (no : ¬ room n V x y z) :
+    (∀ m, z < m → ¬ room n V x y m) ∨ (∀ m, m < z → ¬ room n V x y m) := by
+  by_cases c : x ≤ -2 ∧ z ≤ 2
+  · refine .inr fun m hm r => ?_
+    rcases r with r | r | r | r | r | r | r <;> omega
+  by_cases d : y < -2
+  · refine .inl fun m _ r => ?_
+    rcases r with r | r | r | r | r | r | r <;> omega
+  by_cases e : 0 ≤ x
+  · by_cases f : x ≤ 2 * V - 2
+    · have n2 : ¬ (y % 4 ≠ 0 ∧ -2 ≤ y ∧ y < 4 * n ∧ 0 ≤ x ∧ x ≤ 2 * V - 2 ∧ -1 ≤ z ∧ z ≤ 1) :=
+        fun h => no (.inr (.inl h))
+      have g : 1 < z := by omega
+      refine .inl fun m hm r => ?_
+      clear n2
+      rcases r with r | r | r | r | r | r | r <;> omega
+    · refine .inl fun m _ r => ?_
+      rcases r with r | r | r | r | r | r | r <;> omega
+  by_cases f : x = -1 ∨ y = -2
+  · refine .inl fun m _ r => ?_
+    rcases r with r | r | r | r | r | r | r <;> omega
+  have n5 : ¬ (y % 4 ≠ 0 ∧ -1 ≤ y ∧ y < 4 * n ∧ -5 ≤ x ∧ x ≤ -2 ∧ 3 ≤ z ∧ z ≤ V + 2) :=
+    fun h => no (.inr (.inr (.inr (.inr (.inl h)))))
+  have g : V + 2 < z := by omega
+  refine .inl fun m hm r => ?_
+  clear n5
+  rcases r with r | r | r | r | r | r | r <;> omega
+
+/-- A wall cell in the last layer has a free way up. -/
+theorem way_last {n V x y z : Int} (y2 : y = 4 * n + 5) (no : ¬ room n V x y z)
+    (z1 : -1 < z) : ∀ m, z < m → ¬ room n V x y m := by
+  have n4 : ¬ (0 ≤ x ∧ x ≤ 2 * V - 2 ∧ -1 ≤ z ∧ z ≤ V + 2 ∧
+    (y = 4 * n + 4 ∨ (y = 4 * n + 5 ∧ x % 2 = 0))) :=
+    fun h => no (.inr (.inr (.inr (.inl h))))
+  intro m hm r
+  rcases r with r | r | r | r | r | r | r
+  · omega
+  · omega
+  · omega
+  · exact n4 ⟨r.1, r.2.1, by omega, by omega, .inr ⟨y2, by omega⟩⟩
+  · omega
+  · omega
+  · omega
+
+/-- A wall cell between the plates and the last layer has a free way out, or it belongs to the
+stop of the key. -/
+theorem way_far {n V x y z : Int} (hV : 1 ≤ V) (y1 : 4 * n < y) (y2 : y ≤ 4 * n + 4)
+    (x1 : -5 < x) (z1 : -1 < z) (no : ¬ room n V x y z) :
+    (∀ m, z < m → ¬ room n V x y m) ∨ (∀ m, m < z → ¬ room n V x y m) ∨
+    (∀ m, x < m → ¬ room n V m y z) ∨ (x = -2 ∧ z = V + 2 ∧ y ≤ 4 * n + 2) := by
+  by_cases c : 2 * V ≤ x ∨ 2 * V + 2 < z
+  · refine .inl fun m hm r => ?_
+    rcases r with r | r | r | r | r | r | r <;> omega
+  by_cases d : x < 0 ∧ z ≤ 2
+  · refine .inr (.inl fun m hm r => ?_)
+    rcases r with r | r | r | r | r | r | r <;> omega
+  by_cases e : z ≤ 2
+  · have n4 : ¬ (0 ≤ x ∧ x ≤ 2 * V - 2 ∧ -1 ≤ z ∧ z ≤ V + 2 ∧
+      (y = 4 * n + 4 ∨ (y = 4 * n + 5 ∧ x % 2 = 0))) :=
+      fun h => no (.inr (.inr (.inr (.inl h))))
+    have f : y < 4 * n + 4 ∨ x = 2 * V - 1 := by omega
+    refine .inr (.inr (.inl fun m hm r => ?_))
+    clear n4
+    rcases r with r | r | r | r | r | r | r <;> omega
+  · have n7 : ¬ (-5 ≤ x ∧ x ≤ 2 * V - 1 ∧ 4 * n + 1 ≤ y ∧ y ≤ 4 * n + 4 ∧ 3 ≤ z ∧ z ≤ 2 * V + 2 ∧
+      ¬ (x = -2 ∧ z = V + 2 ∧ y ≤ 4 * n + 2)) :=
+      fun h => no (.inr (.inr (.inr (.inr (.inr (.inr h))))))
+    exact .inr (.inr (.inr (by omega)))
+
+/-- From every cell of the walls a straight way out is free, except from the stop of the key. -/
+theorem way_out {n V x y z : Int} (hn : 0 ≤ n) (hV : 1 ≤ V) (no : ¬ room n V x y z) :
+    (∀ m, z < m → ¬ room n V x y m) ∨ (∀ m, m < z → ¬ room n V x y m) ∨
+    (∀ m, x < m → ¬ room n V m y z) ∨ (∀ m, m < x → ¬ room n V m y z) ∨
+    (x = -2 ∧ z = V + 2 ∧ 4 * n ≤ y ∧ y ≤ 4 * n + 2) := by
+  by_cases c1 : x ≤ -5
+  · exact .inr (.inr (.inr (.inl fun m hm r => by have := room_bound hn hV r; omega)))
+  by_cases c2 : z ≤ -1
+  · exact .inr (.inl fun m hm r => by have := room_bound hn hV r; omega)
+  by_cases c3 : y ≤ 4 * n - 1
+  · by_cases c4 : y % 4 = 0
+    · by_cases c5 : 0 ≤ y
+      · rcases way_plate c4 (by omega) (by omega) (by omega) c5 no with h | h
+        · exact .inl h
+        · exact .inr (.inr (.inl h))
+      · refine .inl fun m hm r => ?_
+        rcases r with r | r | r | r | r | r | r <;> omega
+    · rcases way_gap c4 (by omega) (by omega) (by omega) no with h | h
+      · exact .inl h
+      · exact .inr (.inl h)
+  by_cases c4 : y = 4 * n ∨ 4 * n + 5 < y
+  · refine .inl fun m hm r => ?_
+    rcases r with r | r | r | r | r | r | r <;> omega
+  by_cases c5 : y = 4 * n + 5
+  · exact .inl (way_last c5 no (by omega))
+  rcases way_far hV (by omega) (by omega) (by omega) (by omega) no with h | h | h | h
+  · exact .inl h
+  · exact .inr (.inl h)
+  · exact .inr (.inr (.inl h))
+  · exact .inr (.inr (.inr (.inr ⟨h.1, h.2.1, by omega, h.2.2⟩)))
+
+/-- No wall floats free inside the box. -/
+theorem walls_piece {n V : Int} {N : Nat} (hn : 0 ≤ n) (hV : 1 ≤ V)
+    (hN : (N : Int) = 2 * V + 4 * n + 9) : OnePiece (Walls N (room n V)) := by
+  have out : ∀ x y z, x.natAbs ≤ N → y.natAbs ≤ N → z.natAbs ≤ N →
+      ¬ (-5 ≤ x ∧ x ≤ 2 * V + 2 * n + 3 ∧ -4 ≤ y ∧ y ≤ 4 * n + 5 ∧ -1 ≤ z ∧
+        z ≤ 2 * V + n + 3) → Walls N (room n V) x y z :=
+    fun x y z hx hy hz no => ⟨⟨hx, hy, hz⟩, fun h => no (room_bound hn hV h)⟩
+  -- every cell with a free way straight out of the block is joined to one corner
+  have corner : ∀ y : Int, y.natAbs ≤ N →
+      Path (Walls N (room n V)) ⟨N, y, N⟩ ⟨N, N, N⟩ := fun y hy =>
+    .alongY fun m hm => out _ _ _ (by omega) (by omega) (by omega) (by omega)
+  have up : ∀ x y z, Walls N (room n V) x y z → (∀ m, z < m → ¬ room n V x y m) →
+      Path (Walls N (room n V)) ⟨x, y, z⟩ ⟨N, N, N⟩ := by
+    intro x y z h free
+    obtain ⟨⟨hx, hy, hz⟩, no⟩ := h
+    refine ((Path.alongZ (b := N) fun m hm => ?_).trans
+      (.alongX (b := N) fun m hm => out _ _ _ (by omega) hy (by omega) (by omega))).trans
+      (corner y hy)
+    refine ⟨⟨hx, hy, by omega⟩, ?_⟩
+    by_cases e : m = z
+    · rw [e]; exact no
+    · exact free m (by omega)
+  have right : ∀ x y z, Walls N (room n V) x y z → (∀ m, x < m → ¬ room n V m y z) →
+      Path (Walls N (room n V)) ⟨x, y, z⟩ ⟨N, N, N⟩ := by
+    intro x y z h free
+    obtain ⟨⟨hx, hy, hz⟩, no⟩ := h
+    refine ((Path.alongX (b := N) fun m hm => ?_).trans
+      (.alongZ (b := N) fun m hm => out _ _ _ (by omega) hy (by omega) (by omega))).trans
+      (corner y hy)
+    refine ⟨⟨by omega, hy, hz⟩, ?_⟩
+    by_cases e : m = x
+    · rw [e]; exact no
+    · exact free m (by omega)
+  have left : ∀ x y z, Walls N (room n V) x y z → (∀ m, m < x → ¬ room n V m y z) →
+      Path (Walls N (room n V)) ⟨x, y, z⟩ ⟨N, N, N⟩ := by
+    intro x y z h free
+    obtain ⟨⟨hx, hy, hz⟩, no⟩ := h
+    refine (Path.alongX (b := -N) fun m hm => ?_).trans (up (-N) y z
+      (out _ _ _ (by omega) hy hz (by omega)) fun m _ r => ?_)
+    · refine ⟨⟨by omega, hy, hz⟩, ?_⟩
+      by_cases e : m = x
+      · rw [e]; exact no
+      · exact free m (by omega)
+    · have := room_bound hn hV r
+      omega
+  have down : ∀ x y z, Walls N (room n V) x y z → (∀ m, m < z → ¬ room n V x y m) →
+      Path (Walls N (room n V)) ⟨x, y, z⟩ ⟨N, N, N⟩ := by
+    intro x y z h free
+    obtain ⟨⟨hx, hy, hz⟩, no⟩ := h
+    refine (Path.alongZ (b := -N) fun m hm => ?_).trans (right x y (-N)
+      (out _ _ _ hx hy (by omega) (by omega)) fun m _ r => ?_)
+    · refine ⟨⟨hx, hy, by omega⟩, ?_⟩
+      by_cases e : m = z
+      · rw [e]; exact no
+      · exact free m (by omega)
+    · have := room_bound hn hV r
+      omega
+  refine one_piece ⟨N, N, N⟩ (out _ _ _ (by simp) (by simp) (by simp) (by simp only; omega))
+    fun x y z cell => ?_
+  rcases way_out hn hV cell.2 with h | h | h | h | h
+  · exact up x y z cell h
+  · exact down x y z cell h
+  · exact right x y z cell h
+  · exact left x y z cell h
+  · -- the stop is joined to the wall behind the last plate
+    obtain ⟨rfl, rfl, y1, y2⟩ := h
+    have stop : ∀ m : Int, 4 * n ≤ m → m ≤ 4 * n + 2 → Walls N (room n V) (-2) m (V + 2) := by
+      intro m m1 m2
+      refine ⟨⟨by omega, by omega, by omega⟩, fun r => ?_⟩
+      rcases r with r | r | r | r | r | r | r <;> omega
+    refine (Path.alongY (b := 4 * n) fun m hm => stop m (by omega) (by omega)).trans
+      (up _ _ _ (stop (4 * n) (by omega) (by omega)) fun m _ r => ?_)
+    rcases r with r | r | r | r | r | r | r <;> omega
+
 theorem universal_box (n : Nat) :
     ∃ (space : Cells) (plates : Fin n → Cells) (comb : Cells),
-      Bounded space ∧ (∀ i, OnePiece (plates i)) ∧ OnePiece comb ∧
+      Boxed space ∧ (∀ i, OnePiece (plates i)) ∧ OnePiece comb ∧
       ∀ R : (Fin n → Bool) → Prop, ∃ key : Cells, OnePiece key ∧
         (∀ a, Legal space (parts plates comb key) a → ∃ x, R x ∧ Reads a x) ∧
         (∀ x, R x → ∃ a, Legal space (parts plates comb key) a ∧ Reads a x) ∧
@@ -1325,7 +1525,8 @@ theorem universal_box (n : Nat) :
     comb n (pairs n).length, ?_, fun i => plate_piece _ hV (by omega) (by omega),
     comb_piece (by omega) hV, fun R => ⟨key n (pairs n).length (Good Dock R),
       key_piece _ (by omega) hV, ?_⟩⟩
-  · refine ⟨2 * (pairs n).length + 4 * n + 10, fun x y z h => ?_⟩
+  · refine ⟨2 * (pairs n).length + 4 * n + 9, fun x y z h => ?_,
+      walls_piece (by omega) hV (by omega)⟩
     have := room_bound (by omega) hV h
     omega
   · have e : parts (fun i : Fin n => plate n (pairs n).length i fun v b => Dock v i b)

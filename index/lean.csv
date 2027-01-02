@@ -153,6 +153,6 @@ TriangleWords,equality_transfer universal_equality,Triangle fillings transfer eq
 TwoCopy,two_copies written_rules rules_iff,Two copies of a rule give a machine with the same solutions with 2d+2 hidden pieces and 2m+1 rules,,M
 TwoPositions,three_needed threshold,With only two positions on the third bar the three houses and three wells graph is impossible so three is the least number that serves every graph,StepGraphs OneMaze,M limit
 TwoScans,two_scans,Two opposed scans in some group accept a language exactly when it obeys the rectangle condition,ThreePass ProbeInversion OppositeScans,word
-UniversalBox,universal_box same_puzzle,One fixed box of cube-built solids with n two-place plates and one comb becomes every puzzle on n two-place pieces when only one loose key is swapped; plays with k plate moves match solutions with k moves; every moving part is one piece,,M A
+UniversalBox,universal_box same_puzzle,One fixed box of cube-built solids with n two-place plates and one comb becomes every puzzle on n two-place pieces when only one loose key is swapped; plays with k plate moves match solutions with k moves; the walls and every moving part are one piece each,,M A
 UniversalPanel,product_word common_words,One panel carries the words of every group in a diagram at once,,word
 UniversalPuzzle,machine_iff_undoable one_box small_machine,A finite puzzle is a machine of two-position pieces moved one at a time with rules of at most three pieces exactly when every move can be undone; explicit piece counts from positions or circuit size,,M limit

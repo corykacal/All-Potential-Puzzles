@@ -73,8 +73,8 @@
 ### universal_box
 - status: lean
 - where: proofs/UniversalBox.lean `universal_box` `same_puzzle`; lab/check_universal_box.py; research/universal/two_keys.md
-- says: For every n there is one fixed closed box of unit-cube solids with n two-place plates and one loose comb. For every set of legal settings one exchanged loose key makes it the same puzzle, and plays with exactly k plate moves match solutions with exactly k moves. Every moving part is one piece.
-- limits: Parts slide by whole cells, one at a time, and do not turn. The size follows the number of positions, and by counting some key needs 2^n cells. The key is exchanged with the box open and assembly is not treated. A program checked for small n that the walls are one piece.
+- says: For every n there is one fixed closed box of unit-cube solids with n two-place plates and one loose comb. For every set of legal settings one exchanged loose key makes it the same puzzle, and plays with exactly k plate moves match solutions with exactly k moves. The walls of the box and every moving part are one piece.
+- limits: Parts slide by whole cells, one at a time, and do not turn. The size follows the number of positions, and by counting some key needs 2^n cells. The key is exchanged with the box open and assembly is not treated.
 - for: M A
 
 ### grid_motion

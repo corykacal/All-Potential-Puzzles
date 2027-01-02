@@ -9,7 +9,7 @@ For every n there is a closed box with n flat plates and one comb. The plates ar
 - The plates can show a position exactly when it is in R.
 - For every k, a play with exactly k plate moves joins two arrangements exactly when R has a route with k moves between the positions that they show. Moves of the comb and the key are free and are not counted.
 
-The box, the plates and the comb are the same for all puzzles. All parts are solids made of unit cubes, every moving part is one connected piece, and the only rule is that two solids never share a cell. Parts slide by whole cells and do not turn.
+The box, the plates and the comb are the same for all puzzles. All parts are solids made of unit cubes. The walls of the box and every moving part are one connected piece. The only rule is that two solids never share a cell. Parts slide by whole cells and do not turn.
 
 `one_box` in [UniversalPuzzle.lean](../../proofs/UniversalPuzzle.lean) already gives one fixed machine with N² switches for all undoable puzzles on N positions. That theorem is about logic only. Here the parts are solids, only two of them are hidden, and a single part is exchanged.
 
@@ -43,7 +43,7 @@ No kit of this kind stays small. There are 2^(2ⁿ) sets of positions and each n
 
 ## Checks
 
-[check_universal_box.py](../../lab/check_universal_box.py) builds the solids for small n, plays all arrangements and compares them with the puzzle. It also checks that the walls of the box are one piece. The Lean file does not prove that last point.
+[check_universal_box.py](../../lab/check_universal_box.py) builds the solids for small n, plays all arrangements and compares them with the puzzle. It also checks that the walls of the box and the parts are one piece each.
 
 ## Not covered
 
