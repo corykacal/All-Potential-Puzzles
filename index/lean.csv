@@ -73,6 +73,7 @@ History,exact_minimum tight_iff,Least walk length under a signed history constra
 IntegerPenalty,zero_valid sharp,Uniform loss turning rational budget tests into whole-number ones,,limit
 Interfaces,one_setting one_button,Composition of ordered stages and when one setting or one button controls them all,,A
 LaneDecoder,threshold_iff charge_lower sound_iff shortest_iff common_budgets recover_length,Lane plate strokes decode to words; shortest words correspond exactly and every common budget transfers,,A
+LatchBox,upright turned_over turn_back,"Work in progress: a chamber with a falling pawl and a lifter for any box of loose solids; play with the pawl is play of the old parts where the latch plate comes out only while the button plate is in, and with the box on its head every turn can be undone; that the chamber for the plates and rods does this is stated and not yet proved",OneLatch,M limit
 LatticeBoard,slope,On every finite blind tilt board in any dimension the least script length is eventually dk plus a constant exactly for a corner with one positive sink,CornerSlope,B
 Layers,sharp universal,A layered copy of a directed board gives undirected play with the same accepted budgets,,cost
 Lifting,run_bound exact_by_potential Transfer.run Transfer.compose projection exact_between,General transfer: move lifts and projections give play lifts and exact lengths; transfers compose,,A

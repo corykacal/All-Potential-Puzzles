@@ -1,0 +1,749 @@
+import OneLatch
+
+/-!
+# One closed box with one falling part
+
+WORK IN PROGRESS. OneLatch.lean has a box of loose solid blocks that plays every finite puzzle with
+at most `n + 3` positions, if its latch may come out only while the button is in. This rule is a
+house rule there. This file adds a chamber with two more parts to the box, so that the blocks keep
+the rule themselves. One of the two parts, the pawl, falls whenever it can. The other one, the
+lifter, lifts the pawl. It can be up only while the plate of the button is in.
+
+Proved so far, for every box and every chamber that does what `Keeps` says:
+
+* `upright`. Play with the falling pawl is play with the old parts under one more rule. The plate of
+  the latch comes out only while the plate of the button is in.
+* `turned_over`, `turn_back`. With the box on its head the pawl does not hinder anything, and every
+  turn can be undone.
+
+Not proved yet: that the chamber below does what `Keeps` says (`ChamberWorks`, tested by a program
+for two to four plates and up to two rods), and what follows for the puzzles.
+
+To check this file by hand, put PlatesOnRods.lean and OneLatch.lean in front of it.
+-/
+
+namespace LatchBox
+
+open PlatesOnRods
+open OneLatch (Run Kept Latch Wheel Legal seen Linked Shown Helper reading code both latchBox rules
+  Becomes)
+
+/-! ### Two more parts for any box -/
+
+/-- The two parts of the chamber. -/
+inductive Extra
+  | pawl
+  | lifter
+  deriving DecidableEq
+
+open Extra
+
+/-- The box `B` with more hollow and two more parts. The other parts stay as they are. -/
+def addOn (B : Box V) (room pawl lifter : Solid) : Box V where
+  Part := B.Part ⊕ Extra
+  hollow x y z := B.hollow x y z ∨ room x y z
+  shape
+    | .inl p => B.shape p
+    | .inr .pawl => pawl
+    | .inr .lifter => lifter
+  shown v := .inl (B.shown v)
+
+/-- What is left of an arrangement when the two new parts are dropped. -/
+def old (a : Q ⊕ Extra → Place) : Q → Place := fun q => a (.inl q)
+
+/-- The old parts are arranged like `a`. The pawl is up when `p` holds, and the lifter is up when `e`
+holds. -/
+def stand (a : Q → Place) (p e : Bool) : Q ⊕ Extra → Place
+  | .inl q => a q
+  | .inr .pawl => (0, 0, bit p)
+  | .inr .lifter => (0, 0, bit e)
+
+theorem old_stand (a : Q → Place) (p e : Bool) : old (stand a p e) = a := rfl
+
+/-- The plate `q` is in. -/
+def In (a : Q → Place) (q : Q) : Prop := (a q).2.1 = 1
+
+instance (a : Q → Place) (q : Q) : Decidable (In a q) := inferInstanceAs (Decidable (_ = _))
+
+/-- **What the chamber does.** `Old` tells which arrangements of the old parts fit, and `New` tells
+which arrangements of all parts fit. The pawl and the lifter have two places each. The pawl is down
+only while the plate `l` is in and the lifter is down. The lifter is up only while the plate `b` is
+in. The old parts notice nothing else. -/
+structure Keeps (Old : (Q → Place) → Prop) (New : (Q ⊕ Extra → Place) → Prop) (l b : Q) : Prop where
+  stands : ∀ a, New a → ∃ p e, a = stand (old a) p e
+  fits : ∀ a p e, New (stand a p e) ↔
+    Old a ∧ (p = false → In a l ∧ e = false) ∧ (e = true → In a b)
+
+/-! ### The pawl follows its weight -/
+
+/-- The pawl goes by `g` along the third axis. Nothing else moves. -/
+def sink (g : Int) (a : Q ⊕ Extra → Place) : Q ⊕ Extra → Place
+  | .inl q => a (.inl q)
+  | .inr .pawl => ((a (.inr .pawl)).1, (a (.inr .pawl)).2.1, (a (.inr .pawl)).2.2 + g)
+  | .inr .lifter => a (.inr .lifter)
+
+/-- The parts fit and the pawl has no room to go on. The number `g` is -1 while the box stands
+upright and 1 while it stands on its head. -/
+def Rest (New : (Q ⊕ Extra → Place) → Prop) (g : Int) (a : Q ⊕ Extra → Place) : Prop :=
+  New a ∧ ¬ New (sink g a)
+
+/-- The pawl goes on by one cube after another while it has room. -/
+inductive Fall (New : (Q ⊕ Extra → Place) → Prop) (g : Int) (a : Q ⊕ Extra → Place) :
+    (Q ⊕ Extra → Place) → Prop
+  | stay : Fall New g a a
+  | drop {b} : Fall New g a b → New (sink g b) → Fall New g a (sink g b)
+
+/-- The hand slides a group of parts together by one cube. The group may have any number of parts.
+The pawl may come along, but the hand can't move the pawl alone. -/
+def Hand (New : (Q ⊕ Extra → Place) → Prop) (a b : Q ⊕ Extra → Place) : Prop :=
+  New a ∧ New b ∧ ∃ S : Q ⊕ Extra → Prop, Push S a b ∧ ∃ p, S p ∧ p ≠ .inr .pawl
+
+/-- **One turn.** The hand makes one slide, and then the pawl falls as far as it can. -/
+def Turn (New : (Q ⊕ Extra → Place) → Prop) (g : Int) (a c : Q ⊕ Extra → Place) : Prop :=
+  ∃ b, Hand New a b ∧ Fall New g b c ∧ Rest New g c
+
+theorem fall_old {New : (Q ⊕ Extra → Place) → Prop} {g : Int} {a b : Q ⊕ Extra → Place}
+    (h : Fall New g a b) : old b = old a := by
+  induction h with
+  | stay => rfl
+  | drop _ _ ih => exact ih
+
+/-- The old parts in a group have slid in the same way. -/
+theorem push_old {S : Q ⊕ Extra → Prop} {a b : Q ⊕ Extra → Place} (h : Push S a b) :
+    Push (fun q => S (.inl q)) (old a) (old b) := by
+  obtain ⟨d, near, go, rest⟩ := h
+  exact ⟨d, near, fun q hq => go _ hq, fun q hq => rest _ hq⟩
+
+/-- A group of old parts slides while the two new parts stay. -/
+theorem push_stand {S : Q → Prop} {a c : Q → Place} (h : Push S a c) (p e : Bool) :
+    Push (fun r : Q ⊕ Extra => ∃ q, r = .inl q ∧ S q) (stand a p e) (stand c p e) := by
+  obtain ⟨d, near, go, rest⟩ := h
+  refine ⟨d, near, ?_, ?_⟩
+  · rintro _ ⟨q, rfl, hq⟩
+    exact go q hq
+  · intro r hr
+    cases r with
+    | inl q => exact rest q fun hq => hr ⟨q, rfl, hq⟩
+    | inr x => cases x <;> rfl
+
+/-- The hand slides some group of old parts. -/
+def Slid (Old : (Q → Place) → Prop) (a c : Q → Place) : Prop :=
+  Old a ∧ Old c ∧ ∃ S : Q → Prop, Push S a c
+
+/-- The plate `l` may come out only while the plate `b` is in and stays in. -/
+def Held (l b : Q) (a c : Q → Place) : Prop := In a l → ¬ In c l → In a b ∧ In c b
+
+section chamber
+
+variable {Old : (Q → Place) → Prop} {New : (Q ⊕ Extra → Place) → Prop} {l b : Q}
+
+theorem sink_true (a : Q → Place) (e : Bool) : sink (-1) (stand a true e) = stand a false e := by
+  funext r
+  rcases r with q | _ | _ <;> rfl
+
+theorem sink_false (a : Q → Place) (e : Bool) : sink 1 (stand a false e) = stand a true e := by
+  funext r
+  rcases r with q | _ | _ <;> rfl
+
+/-- The pawl has no place below the lower one and none above the upper one. -/
+theorem no_third (K : Keeps Old New l b) {a : Q → Place} {p e : Bool} {g : Int}
+    (h : bit p + g ≠ 0 ∧ bit p + g ≠ 1) : ¬ New (sink g (stand a p e)) := by
+  intro ok
+  obtain ⟨p', e', h'⟩ := K.stands _ ok
+  have z : bit p + g = bit p' := congrArg (fun c : Place => c.2.2) (congrFun h' (.inr .pawl))
+  have := bit_or p'
+  omega
+
+/-- The place of the pawl at rest. It is up while the latch is out and while the lifter is up. -/
+def top (l : Q) (a : Q → Place) (e : Bool) : Bool := !decide (In a l) || e
+
+theorem top_false {a : Q → Place} {e : Bool} : top l a e = false ↔ In a l ∧ e = false := by
+  unfold top
+  cases e <;> simp
+
+theorem top_true (a : Q → Place) : top l a true = true := by
+  unfold top
+  simp
+
+/-- From every arrangement that fits, the pawl falls to its place of rest. -/
+theorem fall_top (K : Keeps Old New l b) {a : Q → Place} {p e : Bool} (h : New (stand a p e)) :
+    Fall New (-1) (stand a p e) (stand a (top l a e) e) := by
+  cases ht : top l a e with
+  | false =>
+    cases p with
+    | false => exact .stay
+    | true =>
+      have hn : New (stand a false e) :=
+        (K.fits _ _ _).2 ⟨((K.fits _ _ _).1 h).1, fun _ => top_false.1 ht, ((K.fits _ _ _).1 h).2.2⟩
+      rw [← sink_true] at hn ⊢
+      exact .drop .stay hn
+  | true =>
+    cases p with
+    | true => exact .stay
+    | false =>
+      have := top_false.2 (((K.fits _ _ _).1 h).2.1 rfl)
+      rw [ht] at this
+      exact Bool.noConfusion this
+
+/-- These arrangements are at rest while the box stands upright. -/
+theorem rest_top (K : Keeps Old New l b) {a : Q → Place} {e : Bool} (ha : Old a)
+    (he : e = true → In a b) : Rest New (-1) (stand a (top l a e) e) := by
+  refine ⟨(K.fits _ _ _).2 ⟨ha, top_false.1, he⟩, ?_⟩
+  cases ht : top l a e with
+  | false => exact no_third K (by decide)
+  | true =>
+    rw [sink_true]
+    intro hn
+    have := top_false.2 (((K.fits _ _ _).1 hn).2.1 rfl)
+    rw [ht] at this
+    exact Bool.noConfusion this
+
+/-- There are no others. -/
+theorem top_of_rest (K : Keeps Old New l b) {x : Q ⊕ Extra → Place} (h : Rest New (-1) x) :
+    ∃ e, x = stand (old x) (top l (old x) e) e ∧ Old (old x) ∧ (e = true → In (old x) b) := by
+  obtain ⟨p, e, hx⟩ := K.stands _ h.1
+  have hn := h.1
+  rw [hx] at hn
+  have ok := (K.fits _ _ _).1 hn
+  refine ⟨e, ?_, ok.1, ok.2.2⟩
+  have tp : top l (old x) e = p := by
+    cases p with
+    | false => exact top_false.2 (ok.2.1 rfl)
+    | true =>
+      cases ht : top l (old x) e with
+      | true => rfl
+      | false =>
+        have hs := h.2
+        rw [hx, sink_true] at hs
+        exact absurd ((K.fits _ _ _).2 ⟨ok.1, fun _ => top_false.1 ht, ok.2.2⟩) hs
+  rw [tp]
+  exact hx
+
+/-- While the box stands on its head, the pawl is at rest exactly in its upper place. -/
+theorem rest_up (K : Keeps Old New l b) {a : Q → Place} {e : Bool} (ha : Old a)
+    (he : e = true → In a b) : Rest New 1 (stand a true e) :=
+  ⟨(K.fits _ _ _).2 ⟨ha, fun h => Bool.noConfusion h, he⟩, no_third K (by decide)⟩
+
+theorem up_of_rest (K : Keeps Old New l b) {x : Q ⊕ Extra → Place} (h : Rest New 1 x) :
+    ∃ e, x = stand (old x) true e ∧ Old (old x) ∧ (e = true → In (old x) b) := by
+  obtain ⟨p, e, hx⟩ := K.stands _ h.1
+  have hn := h.1
+  rw [hx] at hn
+  have ok := (K.fits _ _ _).1 hn
+  cases p with
+  | true => exact ⟨e, hx, ok.1, ok.2.2⟩
+  | false =>
+    have hs := h.2
+    rw [hx, sink_false] at hs
+    exact absurd ((K.fits _ _ _).2 ⟨ok.1, fun h => Bool.noConfusion h, ok.2.2⟩) hs
+
+/-- When the box is turned on its head, the pawl goes to its upper place. -/
+theorem fall_up (K : Keeps Old New l b) {a : Q → Place} {p e : Bool} (h : New (stand a p e)) :
+    Fall New 1 (stand a p e) (stand a true e) := by
+  cases p with
+  | true => exact .stay
+  | false =>
+    have hn : New (stand a true e) :=
+      (K.fits _ _ _).2 ⟨((K.fits _ _ _).1 h).1, fun h => Bool.noConfusion h, ((K.fits _ _ _).1 h).2.2⟩
+    rw [← sink_false] at hn ⊢
+    exact .drop .stay hn
+
+/-! ### Turns and slides -/
+
+theorem lifter_ne : (.inr .lifter : Q ⊕ Extra) ≠ .inr .pawl := by simp
+
+/-- Every turn slides some old parts together, or none. -/
+theorem slid_of_turn (K : Keeps Old New l b) {g : Int} {x z : Q ⊕ Extra → Place}
+    (h : Turn New g x z) : Slid Old (old x) (old z) := by
+  obtain ⟨y, ⟨nx, ny, S, push, -⟩, fall, -⟩ := h
+  rw [fall_old fall]
+  obtain ⟨p, e, hx⟩ := K.stands _ nx
+  obtain ⟨p', e', hy⟩ := K.stands _ ny
+  rw [hx] at nx
+  rw [hy] at ny
+  exact ⟨((K.fits _ _ _).1 nx).1, ((K.fits _ _ _).1 ny).1, _, push_old push⟩
+
+/-- **The pawl keeps the latch.** From an arrangement at rest in the upright box the plate `l` comes
+out only while the plate `b` is in and stays in. -/
+theorem held_of_turn (K : Keeps Old New l b) {x z : Q ⊕ Extra → Place} (hx : Rest New (-1) x)
+    (h : Turn New (-1) x z) : Held l b (old x) (old z) := by
+  obtain ⟨y, ⟨nx, ny, S, ⟨d, -, go, rest⟩, -⟩, fall, -⟩ := h
+  rw [fall_old fall]
+  intro lin lout
+  obtain ⟨e, ex, -, -⟩ := top_of_rest K hx
+  obtain ⟨p', e', ey⟩ := K.stands _ ny
+  have okx := nx
+  have oky := ny
+  rw [ex] at okx
+  rw [ey] at oky
+  have okx := (K.fits _ _ _).1 okx
+  have oky := (K.fits _ _ _).1 oky
+  have hS : S (.inl l) := Classical.byContradiction fun no => lout (by
+    show (y (.inl l)).2.1 = 1
+    rw [rest _ no]
+    exact lin)
+  have hd : d.2.1 ≠ 0 := by
+    intro zero
+    refine lout ?_
+    have := congrArg (fun c : Place => c.2.1) (go _ hS)
+    show (y (.inl l)).2.1 = 1
+    have lin' : (x (.inl l)).2.1 = 1 := lin
+    simp only at this
+    omega
+  have still : ∀ m : Extra, y (.inr m) = x (.inr m) := by
+    intro m
+    refine rest _ fun hm => hd ?_
+    have h2 := congrArg (fun c : Place => c.2.1) (go _ hm)
+    have a1 : (x (.inr m)).2.1 = 0 := by
+      rw [ex]
+      cases m <;> rfl
+    have a2 : (y (.inr m)).2.1 = 0 := by
+      rw [ey]
+      cases m <;> rfl
+    simp only at h2
+    omega
+  have pp : p' = top l (old x) e := by
+    have := still .pawl
+    rw [ex, ey] at this
+    exact bit_inj (congrArg (fun c : Place => c.2.2) this)
+  have ee : e' = e := by
+    have := still .lifter
+    rw [ex, ey] at this
+    exact bit_inj (congrArg (fun c : Place => c.2.2) this)
+  have pt : p' = true := by
+    cases p' with
+    | true => rfl
+    | false => exact absurd (oky.2.1 rfl).1 lout
+  have et : e = true := by
+    cases e with
+    | true => rfl
+    | false =>
+      have := top_false.2 ⟨lin, rfl⟩
+      rw [← pp, pt] at this
+      exact Bool.noConfusion this
+  exact ⟨okx.2.2 et, oky.2.2 (ee.trans et)⟩
+
+/-- The hand moves the lifter, up or down. Nothing else changes but the pawl. -/
+theorem move_lifter (K : Keeps Old New l b) {a : Q → Place} {e e' : Bool} (ha : Old a)
+    (he : e = true → In a b) (he' : e' = true → In a b) (ne : e' ≠ e) :
+    Turn New (-1) (stand a (top l a e) e) (stand a (top l a e') e') := by
+  have ok := (rest_top K ha he).1
+  have goal := rest_top K ha he'
+  cases e with
+  | false =>
+    cases e' with
+    | false => exact absurd rfl ne
+    | true =>
+      refine ⟨stand a true true, ⟨ok, (K.fits _ _ _).2 ⟨ha, fun h => Bool.noConfusion h, he'⟩,
+        fun r => r = .inr .lifter ∨ (r = .inr .pawl ∧ top l a false = false),
+        ⟨(0, 0, 1), .inr (.inr ⟨rfl, rfl, .inl rfl⟩), ?_, ?_⟩, _, .inl rfl, lifter_ne⟩, ?_, goal⟩
+      · rintro r (rfl | ⟨rfl, ht⟩)
+        · rfl
+        · show ((0, 0, bit true) : Place) = (0 + 0, 0 + 0, bit (top l a false) + 1)
+          rw [ht]
+          rfl
+      · intro r hr
+        rcases r with q | _ | _
+        · rfl
+        · have ht : top l a false = true := by
+            cases h : top l a false with
+            | true => rfl
+            | false => exact absurd (.inr ⟨rfl, h⟩) hr
+          show ((0, 0, bit true) : Place) = (0, 0, bit (top l a false))
+          rw [ht]
+        · exact absurd (.inl rfl) hr
+      · exact fall_top K ((K.fits _ _ _).2 ⟨ha, fun h => Bool.noConfusion h, he'⟩)
+  | true =>
+    cases e' with
+    | true => exact absurd rfl ne
+    | false =>
+      have mid : New (stand a true false) :=
+        (K.fits _ _ _).2 ⟨ha, fun h => Bool.noConfusion h, he'⟩
+      refine ⟨stand a true false, ⟨ok, mid, fun r => r = .inr .lifter,
+        ⟨(0, 0, -1), .inr (.inr ⟨rfl, rfl, .inr (by decide)⟩), ?_, ?_⟩, _, rfl, lifter_ne⟩,
+        fall_top K mid, goal⟩
+      · rintro r rfl
+        rfl
+      · intro r hr
+        rcases r with q | _ | _
+        · rfl
+        · show ((0, 0, bit true) : Place) = (0, 0, bit (top l a true))
+          rw [top_true]
+        · exact absurd rfl hr
+
+/-- The hand slides old parts while the lifter stays. Before `l` comes out the lifter must be up. -/
+theorem move_old (K : Keeps Old New l b) {S : Q → Prop} {a c : Q → Place} {e : Bool} (ha : Old a)
+    (hc : Old c) (push : Push S a c) (some : ∃ q, S q) (he : e = true → In a b)
+    (he' : e = true → In c b) (up : In a l → ¬ In c l → e = true) :
+    Turn New (-1) (stand a (top l a e) e) (stand c (top l c e) e) := by
+  have mid : New (stand c (top l a e) e) := by
+    refine (K.fits _ _ _).2 ⟨hc, fun h => ?_, he'⟩
+    obtain ⟨lin, he0⟩ := top_false.1 h
+    refine ⟨Classical.byContradiction fun lout => ?_, he0⟩
+    have := up lin lout
+    rw [he0] at this
+    exact Bool.noConfusion this
+  obtain ⟨q, hq⟩ := some
+  exact ⟨_, ⟨(rest_top K ha he).1, mid, _, push_stand push _ _, .inl q, ⟨q, rfl, hq⟩, by simp⟩,
+    fall_top K mid, rest_top K hc he'⟩
+
+/-- On its head the box lets the lifter move while the pawl stays up. -/
+theorem move_lifter_up (K : Keeps Old New l b) {a : Q → Place} {e e' : Bool} (ha : Old a)
+    (he : e = true → In a b) (he' : e' = true → In a b) (ne : e' ≠ e) :
+    Turn New 1 (stand a true e) (stand a true e') := by
+  refine ⟨stand a true e', ⟨(rest_up K ha he).1, (rest_up K ha he').1, fun r => r = .inr .lifter,
+    ⟨(0, 0, bit e' - bit e), ?_, ?_, ?_⟩, _, rfl, lifter_ne⟩, .stay, rest_up K ha he'⟩
+  · cases e <;> cases e'
+    · exact absurd rfl ne
+    · exact .inr (.inr ⟨rfl, rfl, .inl rfl⟩)
+    · exact .inr (.inr ⟨rfl, rfl, .inr rfl⟩)
+    · exact absurd rfl ne
+  · rintro r rfl
+    refine Prod.ext rfl (Prod.ext rfl ?_)
+    show bit e' = bit e + (bit e' - bit e)
+    omega
+  · intro r hr
+    rcases r with q | _ | _
+    · rfl
+    · rfl
+    · exact absurd rfl hr
+
+/-- On its head the box lets the old parts slide as if the two new parts were not there. Only the
+lifter has to be down before the plate `b` comes out. -/
+theorem move_old_up (K : Keeps Old New l b) {S : Q → Prop} {a c : Q → Place} {e : Bool}
+    (ha : Old a) (hc : Old c) (push : Push S a c) (some : ∃ q, S q) (he : e = true → In a b)
+    (he' : e = true → In c b) : Turn New 1 (stand a true e) (stand c true e) := by
+  obtain ⟨q, hq⟩ := some
+  exact ⟨_, ⟨(rest_up K ha he).1, (rest_up K hc he').1, _, push_stand push _ _, .inl q,
+    ⟨q, rfl, hq⟩, by simp⟩, .stay, rest_up K hc he'⟩
+
+/-- A group slides back. -/
+theorem push_back {P : Type} {S : P → Prop} {a b : P → Place} (h : Push S a b) : Push S b a := by
+  obtain ⟨d, near, go, rest⟩ := h
+  refine ⟨(-d.1, -d.2.1, -d.2.2), ?_, ?_, fun p hp => (rest p hp).symm⟩
+  · unfold Near at near ⊢
+    simp only at near ⊢
+    omega
+  · intro p hp
+    rw [go p hp]
+    refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;> omega
+
+/-- **On its head the box has no one-way turns.** The pawl is up and stays out of the way, so the
+hand can take every turn back. -/
+theorem turn_back (K : Keeps Old New l b) {x z : Q ⊕ Extra → Place} (hx : Rest New 1 x)
+    (h : Turn New 1 x z) : Turn New 1 z x := by
+  obtain ⟨y, ⟨nx, ny, S, ⟨d, near, go, rest⟩, r, hr, rn⟩, fall, hz⟩ := h
+  obtain ⟨e, ex, -, -⟩ := up_of_rest K hx
+  obtain ⟨e', ez, -, -⟩ := up_of_rest K hz
+  have same : ∀ r, r ≠ .inr .pawl → z r = y r := by
+    clear hz ez e' hr rn go rest ny
+    intro r rn
+    induction fall with
+    | stay => rfl
+    | drop _ _ ih =>
+      rcases r with q | _ | _
+      · exact ih
+      · exact absurd rfl rn
+      · exact ih
+  have pawl : z (.inr .pawl) = x (.inr .pawl) := by
+    rw [ex, ez]
+    rfl
+  refine ⟨x, ⟨hz.1, nx, fun r => S r ∧ r ≠ .inr .pawl, push_back ⟨d, near, ?_, ?_⟩, r, ⟨hr, rn⟩,
+    rn⟩, .stay, hx⟩
+  · intro r ⟨hr, rn⟩
+    rw [same r rn]
+    exact go r hr
+  · intro r hr
+    by_cases rn : r = .inr .pawl
+    · rw [rn]
+      exact pawl
+    · rw [same r rn]
+      exact rest r fun h => hr ⟨h, rn⟩
+
+/-! ### Any number of turns -/
+
+/-- A slide of the old parts is played in the upright box. First the lifter goes up if the plate `l`
+is to come out, and otherwise it goes down. -/
+theorem lift_slide (K : Keeps Old New l b) {x : Q ⊕ Extra → Place} (hx : Rest New (-1) x)
+    {c : Q → Place} (h : Slid Old (old x) c) (held : Held l b (old x) c) :
+    ∃ x' y, old x' = old x ∧ (x' = x ∨ Turn New (-1) x x') ∧ Rest New (-1) y ∧ old y = c ∧
+      (y = x' ∨ Turn New (-1) x' y) := by
+  obtain ⟨ha, hc, S, push⟩ := h
+  by_cases some : ∃ q, S q
+  case neg =>
+    have e : old x = c := by
+      obtain ⟨d, -, -, rest⟩ := push
+      exact funext fun q => (rest q fun hq => some ⟨q, hq⟩).symm
+    exact ⟨x, x, rfl, .inl rfl, hx, e, .inl rfl⟩
+  case pos =>
+    obtain ⟨e, ex, -, he⟩ := top_of_rest K hx
+    have key : ∀ e', (e' = true → In (old x) b) → (e' = true → In c b) →
+        (In (old x) l → ¬ In c l → e' = true) →
+        ∃ x' y, old x' = old x ∧ (x' = x ∨ Turn New (-1) x x') ∧ Rest New (-1) y ∧ old y = c ∧
+          (y = x' ∨ Turn New (-1) x' y) := by
+      intro e' h1 h2 h3
+      refine ⟨stand (old x) (top l (old x) e') e', stand c (top l c e') e', rfl, ?_,
+        rest_top K hc h2, rfl, .inr (move_old K ha hc push some h1 h2 h3)⟩
+      by_cases same : e' = e
+      · rw [same]
+        exact .inl ex.symm
+      · refine .inr ?_
+        have t := move_lifter K ha he h1 same
+        rw [← ex] at t
+        exact t
+    by_cases out : In (old x) l ∧ ¬ In c l
+    · have := held out.1 out.2
+      exact key true (fun _ => this.1) (fun _ => this.2) fun _ _ => rfl
+    · exact key false (fun h => Bool.noConfusion h) (fun h => Bool.noConfusion h)
+        fun h1 h2 => absurd ⟨h1, h2⟩ out
+
+/-- The same in the box on its head, for every slide of the old parts. -/
+theorem lift_slide_up (K : Keeps Old New l b) {x : Q ⊕ Extra → Place} (hx : Rest New 1 x)
+    {c : Q → Place} (h : Slid Old (old x) c) :
+    ∃ x' y, old x' = old x ∧ (x' = x ∨ Turn New 1 x x') ∧ Rest New 1 y ∧ old y = c ∧
+      (y = x' ∨ Turn New 1 x' y) := by
+  obtain ⟨ha, hc, S, push⟩ := h
+  by_cases some : ∃ q, S q
+  case neg =>
+    have e : old x = c := by
+      obtain ⟨d, -, -, rest⟩ := push
+      exact funext fun q => (rest q fun hq => some ⟨q, hq⟩).symm
+    exact ⟨x, x, rfl, .inl rfl, hx, e, .inl rfl⟩
+  case pos =>
+    obtain ⟨e, ex, -, he⟩ := up_of_rest K hx
+    have no : false = true → In (old x) b := fun h => Bool.noConfusion h
+    have no' : false = true → In c b := fun h => Bool.noConfusion h
+    refine ⟨stand (old x) true false, stand c true false, rfl, ?_, rest_up K hc no', rfl,
+      .inr (move_old_up K ha hc push some no no')⟩
+    by_cases same : false = e
+    · rw [same]
+      exact .inl ex.symm
+    · refine .inr ?_
+      have t := move_lifter_up K ha he no same
+      rw [← ex] at t
+      exact t
+
+/-- Two arrangements at rest with the same old parts are joined by one turn. -/
+theorem same_old (K : Keeps Old New l b) {x y : Q ⊕ Extra → Place} (hx : Rest New (-1) x)
+    (hy : Rest New (-1) y) (e : old y = old x) : y = x ∨ Turn New (-1) x y := by
+  obtain ⟨p, ex, ha, hp⟩ := top_of_rest K hx
+  obtain ⟨q, ey, -, hq⟩ := top_of_rest K hy
+  rw [e] at ey hq
+  by_cases same : q = p
+  · rw [same] at ey
+    exact .inl (ey.trans ex.symm)
+  · have t := move_lifter K ha hp hq same
+    rw [← ex, ← ey] at t
+    exact .inr t
+
+theorem same_old_up (K : Keeps Old New l b) {x y : Q ⊕ Extra → Place} (hx : Rest New 1 x)
+    (hy : Rest New 1 y) (e : old y = old x) : y = x ∨ Turn New 1 x y := by
+  obtain ⟨p, ex, ha, hp⟩ := up_of_rest K hx
+  obtain ⟨q, ey, -, hq⟩ := up_of_rest K hy
+  rw [e] at ey hq
+  by_cases same : q = p
+  · rw [same] at ey
+    exact .inl (ey.trans ex.symm)
+  · have t := move_lifter_up K ha hp hq same
+    rw [← ex, ← ey] at t
+    exact .inr t
+
+variable {P : Type}
+
+/-- Turns that do not change the old parts are free. -/
+theorem free_turn {g : Int} {H : (Q → Place) → (Q → Place) → Prop} (refl : ∀ a, H a a)
+    (read : (Q → Place) → P) {x y : Q ⊕ Extra → Place} (e : old y = old x)
+    (h : y = x ∨ Turn New g x y) :
+    Run (fun a c => Turn New g a c ∧ H (old a) (old c)) (fun a => read (old a)) x 0 y := by
+  rcases h with rfl | h
+  · exact .stay
+  · refine .one ⟨h, ?_⟩ (congrArg read e)
+    rw [e]
+    exact refl _
+
+/-- Turns and slides give the same plays, if each turn is an allowed slide and each allowed slide can
+be played. -/
+theorem same_runs {g : Int} {H H' : (Q → Place) → (Q → Place) → Prop} (refl : ∀ a, H a a)
+    (read : (Q → Place) → P)
+    (down : ∀ x z, Rest New g x → Turn New g x z → H (old x) (old z) → H' (old x) (old z))
+    (up : ∀ x c, Rest New g x → H' (old x) c → H (old x) c ∧
+      ∃ x' y, old x' = old x ∧ (x' = x ∨ Turn New g x x') ∧ Rest New g y ∧ old y = c ∧
+        (y = x' ∨ Turn New g x' y))
+    (join : ∀ x y, Rest New g x → Rest New g y → old y = old x → y = x ∨ Turn New g x y)
+    {x y : Q ⊕ Extra → Place} (hx : Rest New g x) (hy : Rest New g y) (k : Nat) :
+    Run (fun a c => Turn New g a c ∧ H (old a) (old c)) (fun a => read (old a)) x k y ↔
+      Run H' read (old x) k (old y) := by
+  constructor
+  · intro p
+    have key : ∀ {k z}, Run (fun a c => Turn New g a c ∧ H (old a) (old c))
+        (fun a => read (old a)) x k z → Rest New g z ∧ Run H' read (old x) k (old z) := by
+      intro k z p
+      induction p with
+      | stay => exact ⟨hx, .stay⟩
+      | still _ h e ih =>
+        obtain ⟨_, _, _, r⟩ := h.1
+        exact ⟨r, .still ih.2 (down _ _ ih.1 h.1 h.2) e⟩
+      | turn _ h e ih =>
+        obtain ⟨_, _, _, r⟩ := h.1
+        exact ⟨r, .turn ih.2 (down _ _ ih.1 h.1 h.2) e⟩
+    exact (key p).2
+  · intro p
+    have key : ∀ {k c}, Run H' read (old x) k c → ∃ z, Rest New g z ∧ old z = c ∧
+        Run (fun a c => Turn New g a c ∧ H (old a) (old c)) (fun a => read (old a)) x k z := by
+      intro k c p
+      induction p with
+      | stay => exact ⟨x, hx, rfl, .stay⟩
+      | still _ h e ih =>
+        obtain ⟨z, hz, rfl, q⟩ := ih
+        obtain ⟨ok, x', y, e1, t1, hy, rfl, t2⟩ := up _ _ hz h
+        refine ⟨y, hy, rfl, ?_⟩
+        have q' := q.trans (free_turn (H := H) refl read e1 t1)
+        rcases t2 with e2 | t2
+        · rw [e2]
+          exact q'
+        · refine .still q' ⟨t2, ?_⟩ ?_
+          · rw [e1]
+            exact ok
+          · show read (old y) = read (old x')
+            rw [e1]
+            exact e
+      | turn _ h e ih =>
+        obtain ⟨z, hz, rfl, q⟩ := ih
+        obtain ⟨ok, x', y, e1, t1, hy, rfl, t2⟩ := up _ _ hz h
+        refine ⟨y, hy, rfl, ?_⟩
+        have q' := q.trans (free_turn (H := H) refl read e1 t1)
+        have e' : read (old y) ≠ read (old x') := by
+          rw [e1]
+          exact e
+        rcases t2 with e2 | t2
+        · exact absurd (congrArg (fun z => read (old z)) e2) e'
+        · refine .turn q' ⟨t2, ?_⟩ e'
+          rw [e1]
+          exact ok
+    obtain ⟨z, hz, e, q⟩ := key p
+    exact q.trans (free_turn refl read e.symm (join _ _ hz hy e.symm))
+
+/-- **The chamber adds one rule.** The hand slides groups of parts in the upright box, and after each
+slide the pawl falls as far as it can. A way through the arrangements at rest exists exactly if the
+old parts alone can go the same way under one more rule: the plate `l` comes out only while the plate
+`b` is in and stays in. The condition `H` is any further rule about the old parts that allows
+standing still, and `read` is anything that is read off from the old parts. The number `k` counts how
+often the reading changes. -/
+theorem upright (K : Keeps Old New l b) {H : (Q → Place) → (Q → Place) → Prop}
+    (refl : ∀ a, H a a) (read : (Q → Place) → P) {x y : Q ⊕ Extra → Place}
+    (hx : Rest New (-1) x) (hy : Rest New (-1) y) (k : Nat) :
+    Run (fun a c => Turn New (-1) a c ∧ H (old a) (old c)) (fun a => read (old a)) x k y ↔
+      Run (fun a c => Slid Old a c ∧ Held l b a c ∧ H a c) read (old x) k (old y) :=
+  same_runs refl read (fun _ _ hx t h => ⟨slid_of_turn K t, held_of_turn K hx t, h⟩)
+    (fun _ _ hx h => ⟨h.2.2, lift_slide K hx h.1 h.2.1⟩) (fun _ _ => same_old K) hx hy k
+
+/-- **On its head the box has its old rules.** The pawl is up and does not hinder any slide of the old
+parts. -/
+theorem turned_over (K : Keeps Old New l b) {H : (Q → Place) → (Q → Place) → Prop}
+    (refl : ∀ a, H a a) (read : (Q → Place) → P) {x y : Q ⊕ Extra → Place}
+    (hx : Rest New 1 x) (hy : Rest New 1 y) (k : Nat) :
+    Run (fun a c => Turn New 1 a c ∧ H (old a) (old c)) (fun a => read (old a)) x k y ↔
+      Run (fun a c => Slid Old a c ∧ H a c) read (old x) k (old y) :=
+  same_runs refl read (fun _ _ _ t h => ⟨slid_of_turn K t, h⟩)
+    (fun _ _ hx h => ⟨h.2, lift_slide_up K hx h.1⟩) (fun _ _ => same_old_up K) hx hy k
+
+/-- **Turning the box over.** From every arrangement the pawl falls to a place of rest, and the old
+parts stay where they are. So every arrangement of the old parts is at rest in some place of the two
+new parts, upright and on its head. -/
+theorem turn_over (K : Keeps Old New l b) {x : Q ⊕ Extra → Place} (h : New x) :
+    (∃ y, Fall New (-1) x y ∧ Rest New (-1) y ∧ old y = old x) ∧
+      ∃ y, Fall New 1 x y ∧ Rest New 1 y ∧ old y = old x := by
+  obtain ⟨p, e, hx⟩ := K.stands _ h
+  have h' := h
+  rw [hx] at h'
+  have ok := (K.fits _ _ _).1 h'
+  refine ⟨⟨stand (old x) (top l (old x) e) e, ?_, rest_top K ok.1 ok.2.2, rfl⟩,
+    ⟨stand (old x) true e, ?_, rest_up K ok.1 ok.2.2, rfl⟩⟩
+  · have f := fall_top K h'
+    rw [← hx] at f
+    exact f
+  · have f := fall_up K h'
+    rw [← hx] at f
+    exact f
+
+/-- The pawl has one place of rest only. -/
+theorem fall_unique (K : Keeps Old New l b) {g : Int} (hg : g = -1 ∨ g = 1)
+    {x y z : Q ⊕ Extra → Place} (fy : Fall New g x y) (ry : Rest New g y)
+    (fz : Fall New g x z) (rz : Rest New g z) : y = z := by
+  have lifter : ∀ {w}, Fall New g x w → w (.inr .lifter) = x (.inr .lifter) := by
+    intro w f
+    induction f with
+    | stay => rfl
+    | drop _ _ ih => exact ih
+  rcases hg with rfl | rfl
+  · obtain ⟨e, ey, -, -⟩ := top_of_rest K ry
+    obtain ⟨e', ez, -, -⟩ := top_of_rest K rz
+    have same : e = e' := by
+      have := (lifter fy).trans (lifter fz).symm
+      rw [ey, ez] at this
+      exact bit_inj (congrArg (fun c : Place => c.2.2) this)
+    rw [fall_old fy] at ey
+    rw [fall_old fz] at ez
+    rw [ey, ez, same]
+  · obtain ⟨e, ey, -, -⟩ := up_of_rest K ry
+    obtain ⟨e', ez, -, -⟩ := up_of_rest K rz
+    have same : e = e' := by
+      have := (lifter fy).trans (lifter fz).symm
+      rw [ey, ez] at this
+      exact bit_inj (congrArg (fun c : Place => c.2.2) this)
+    rw [fall_old fy] at ey
+    rw [fall_old fz] at ez
+    rw [ey, ez, same]
+
+end chamber
+
+/-! ### The chamber for a box of plates and rods
+
+The box is the one of PlatesOnRods.lean. Its hollow ends at `x = 8 * rods` on the right, where every
+plate has a full column of cubes. The chamber lies behind this end. Number `i` is the plate of the
+latch and number `j` is the plate of the button. The plate of the latch fills the layer `3 i + 1`
+while it is out and the layer `3 i + 2` while it is in. -/
+
+/-- `y` lies between the layers of the two plates. -/
+def Between (i j y : Int) : Prop :=
+  (3 * i + 1 ≤ y ∧ y ≤ 3 * j + 1) ∨ (3 * j + 1 ≤ y ∧ y ≤ 3 * i + 1)
+
+/-- The pawl in its lower place. A finger points down into the layer of the latch. Above the plates a
+bar leads from the finger to the layer of the button. -/
+def pawlShape (D : Plan) (i j : Int) : Solid := fun x y z =>
+  (x = 8 * D.rods ∧ y = 3 * i + 1 ∧ 3 + D.plates - i ≤ z ∧ z ≤ D.plates + 6) ∨
+  (8 * D.rods ≤ x ∧ x ≤ 8 * D.rods + 2 ∧ y = 3 * i + 1 ∧ z = D.plates + 6) ∨
+  (x = 8 * D.rods + 2 ∧ Between i j y ∧ z = D.plates + 6)
+
+/-- The lifter in its lower place. It is a hook in the layer of the button. The short end stands under
+the plate of the button, and the long end stands under the bar of the pawl. -/
+def lifterShape (D : Plan) (j : Int) : Solid := fun x y z =>
+  (x = 8 * D.rods ∧ y = 3 * j + 1 ∧ -4 ≤ z ∧ z ≤ -2) ∨
+  (8 * D.rods ≤ x ∧ x ≤ 8 * D.rods + 2 ∧ y = 3 * j + 1 ∧ z = -4) ∨
+  (x = 8 * D.rods + 2 ∧ y = 3 * j + 1 ∧ -4 ≤ z ∧ z ≤ D.plates + 5)
+
+/-- The hollow of the chamber. It is the room that the two parts need for their two places. -/
+def chamberRoom (D : Plan) (i j : Int) : Solid := fun x y z =>
+  (x = 8 * D.rods ∧ y = 3 * i + 1 ∧ 4 + D.plates - i ≤ z ∧ z ≤ D.plates + 7) ∨
+  (8 * D.rods ≤ x ∧ x ≤ 8 * D.rods + 2 ∧ y = 3 * i + 1 ∧ D.plates + 6 ≤ z ∧ z ≤ D.plates + 7) ∨
+  (x = 8 * D.rods + 2 ∧ Between i j y ∧ D.plates + 6 ≤ z ∧ z ≤ D.plates + 7) ∨
+  (x = 8 * D.rods + 2 ∧ y = 3 * j + 1 ∧ -4 ≤ z ∧ z ≤ D.plates + 6) ∨
+  (8 * D.rods ≤ x ∧ x ≤ 8 * D.rods + 2 ∧ y = 3 * j + 1 ∧ -4 ≤ z ∧ z ≤ -3) ∨
+  (x = 8 * D.rods ∧ y = 3 * j + 1 ∧ -4 ≤ z ∧ z ≤ -2)
+
+/-- The box of a list of rules with the chamber for the plates `l` and `b`. -/
+def latched (code : V ⊕ H → Nat) (N : Nat) (F : List (Rule (V ⊕ H))) (l b : V ⊕ H) : Box V :=
+  addOn (build code N F) (chamberRoom (plan code N F) (code l) (code b))
+    (pawlShape (plan code N F) (code l) (code b)) (lifterShape (plan code N F) (code b))
+
+/-- **The general lemma, as a statement.** In the box with the chamber the pawl and the lifter have
+two places each, the pawl keeps the plate `l` and the lifter needs the plate `b`, and the old parts
+have exactly their old places. -/
+def ChamberWorks (code : V ⊕ H → Nat) (N : Nat) (F : List (Rule (V ⊕ H))) (l b : V ⊕ H) : Prop :=
+  Keeps (build code N F).Fits (latched code N F l b).Fits (.inl l) (.inl b)
+
+end LatchBox
+
+#print axioms LatchBox.upright
+#print axioms LatchBox.turned_over
+#print axioms LatchBox.turn_back
