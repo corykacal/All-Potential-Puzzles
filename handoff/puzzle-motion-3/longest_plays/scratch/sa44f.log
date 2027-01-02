@@ -1,0 +1,53 @@
+best 1 t=0.0 start 0011 end 1011 masks 01:7675 02:7af6 03:ddae 12:4553 13:f8af 23:3729
+best 2 t=0.0 start 0011 end 1111 masks 01:7675 02:7af6 03:ddae 12:4573 13:f0af 23:3529
+best 3 t=0.0 start 0011 end 2111 masks 01:de75 02:7af6 03:d7a2 12:4c3b 13:f427 23:a52d
+best 4 t=0.0 start 0011 end 1221 masks 01:9e75 02:5bf2 03:c7a2 12:47b 13:de27 23:2729
+best 5 t=0.0 start 0011 end 1220 masks 01:8e75 02:53f2 03:c732 12:46b 13:df27 23:3329
+best 6 t=0.0 start 0011 end 0220 masks 01:28f5 02:78fe 03:67f3 12:47a 13:d3a6 23:abac
+best 7 t=0.0 start 0011 end 2203 masks 01:1637 02:8b6a 03:7d7a 12:7b22 13:99de 23:f0e8
+best 8 t=0.0 start 0011 end 2303 masks 01:1e37 02:8b7a 03:7d7a 12:5b23 13:9bde 23:fce8
+best 9 t=0.0 start 0011 end 1233 masks 01:da63 02:26f7 03:44fb 12:bd6f 13:1f97 23:d7ec
+best 10 t=0.0 start 0011 end 1133 masks 01:da63 02:26f7 03:44fb 12:bdcf 13:3f97 23:d7ec
+best 11 t=0.0 start 0011 end 3332 masks 01:d563 02:d7d7 03:4cf3 12:9d4e 13:f793 23:47ec
+best 15 t=0.0 start 0011 end 3011 masks 01:ffe3 02:f576 03:7cf3 12:9dde 13:a713 23:47ef
+best 16 t=0.0 start 0011 end 3012 masks 01:ffe3 02:f576 03:7cf3 12:9dde 13:2717 23:47ef
+best 17 t=0.0 start 0011 end 2032 masks 01:7fe7 02:fd77 03:74f3 12:bcde 13:717 23:c7ff
+best 18 t=0.0 start 0011 end 2002 masks 01:7763 02:fd77 03:f4f7 12:3ccf 13:7717 23:776
+best 22 t=0.0 start 0011 end 2002 masks 01:fd63 02:75f6 03:f47f 12:3ec7 13:8717 23:5ff
+best 23 t=0.0 start 0011 end 2032 masks 01:776b 02:6de7 03:f47b 12:1f4f 13:8797 23:457e
+best 25 t=0.0 start 0011 end 2003 masks 01:7dc7 02:6fde 03:ffef 12:ef5f 13:cf5f 23:19fe
+best 27 t=0.0 start 0011 end 1220 masks 01:f55f 02:f47a 03:f8df 12:de47 13:8f3f 23:1df8
+best 28 t=0.0 start 0011 end 1320 masks 01:77df 02:e47b 03:f8bf 12:565f 13:bf1f 23:df6
+best 30 t=0.0 start 0011 end 2231 masks 01:fdd7 02:7cf7 03:fabe 12:7fcf 13:6f3f 23:bdf9
+best 31 t=0.0 start 0011 end 2331 masks 01:fdd7 02:7cf7 03:fabe 12:ffcf 13:6f3f 23:fdf9
+best 34 t=0.0 start 0011 end 0200 masks 01:df9d 02:f9e7 03:fbf7 12:f53f 13:f97e 23:8ce3
+best 35 t=0.0 start 0011 end 1101 masks 01:f9f9 02:f5d7 03:ecfe 12:f13e 13:f2ff 23:eb7a
+best 36 t=0.0 start 0011 end 1100 masks 01:f9f9 02:f5d7 03:ecfe 12:f1be 13:f27f 23:eb7b
+best 37 t=0.0 start 0011 end 2100 masks 01:fbf9 02:f5df 03:e9fe 12:f1be 13:fa7f 23:eb37
+best 38 t=0.0 start 0011 end 1302 masks 01:fddb 02:fd5f 03:e9ce 12:f6bf 13:f4ea 23:eb67
+best 39 t=0.0 start 0011 end 1303 masks 01:ffdb 02:fc7f 03:e9ce 12:f6bf 13:f4ea 23:eb6f
+best 42 t=0.0 start 0011 end 1212 masks 01:fbdb 02:ae7f 03:fbcf 12:f2af 13:fdfa 23:fb6a
+best 43 t=0.0 start 0011 end 1303 masks 01:fbdb 02:ae7f 03:fbcf 12:f2ae 13:edfa 23:fb6e
+best 44 t=0.0 start 0011 end 2303 masks 01:f99b 02:af7f 03:fbce 12:f3be 13:e5fa 23:fa6e
+best 45 t=0.0 start 0011 end 2203 masks 01:fd9b 02:af5f 03:ebce 12:f3ef 13:edea 23:fa6f
+best 46 t=0.0 start 0011 end 1203 masks 01:ebdb 02:be7f 03:fa9f 12:f3bf 13:edfb 23:fb2e
+best 48 t=0.0 start 0011 end 1203 masks 01:ebdb 02:be7f 03:fa9f 12:f3bf 13:e8fb 23:fb2e
+best 50 t=0.0 start 0011 end 0301 masks 01:bebb 02:f1ff 03:fdd6 12:f3d7 13:f5fa 23:eabb
+best 51 t=0.0 start 0011 end 1301 masks 01:bebb 02:f3fa 03:fdaf 12:f7df 13:f1fa 23:eaab
+best 52 t=0.0 start 0011 end 0301 masks 01:bebb 02:f3fb 03:fdae 12:f7df 13:f1fa 23:eabb
+best 53 t=0.0 start 0011 end 0300 masks 01:bebb 02:f3fb 03:fdaf 12:f7df 13:f1fa 23:ebbb
+best 55 t=0.0 start 0011 end 0300 masks 01:bebb 02:f1fb 03:f9af 12:fd9f 13:f7fb 23:fbbd
+best 56 t=0.0 start 0011 end 0301 masks 01:beab 02:f17f 03:facf 12:fd9f 13:f3fb 23:f9bb
+best 57 t=0.0 start 0011 end 0201 masks 01:bf7d 02:7d1f 03:bf9f 12:f79f 13:fe3f 23:7dba
+best 58 t=0.0 start 0011 end 0301 masks 01:5ffd 02:7d3f 03:ff8f 12:df5f 13:fb2f 23:f9ba
+best 60 t=0.0 start 0011 end 0301 masks 01:5f9d 02:7d3f 03:ff8f 12:df1f 13:eb7f 23:fdba
+best 61 t=0.0 start 0011 end 0201 masks 01:9f7d 02:fd3f 03:bf8f 12:7d7f 13:bf2f 23:fdba
+best 62 t=0.0 start 0011 end 1300 masks 01:affb 02:eb5f 03:be5f 12:f2fb 13:f2be 23:f9bd
+best 63 t=0.0 start 0011 end 1200 masks 01:afdb 02:fb1f 03:be5f 12:f3eb 13:f7bf 23:fdbd
+best 64 t=0.1 start 0011 end 1311 masks 01:df9d 02:d7ae 03:7deb 12:bf3f 13:fd6f 23:fdb7
+restart end cur 64 best 64
+restart end cur 60 best 64
+restart end cur 64 best 64
+best 66 t=4.1 start 1000 end 1002 masks 01:febd 02:e9df 03:bfdb 12:d7af 13:bfdf 23:febf
+best 68 t=4.1 start 1000 end 1002 masks 01:febd 02:ed9f 03:f7db 12:d7af 13:dfff 23:dbaf
+restart end cur 68 best 68

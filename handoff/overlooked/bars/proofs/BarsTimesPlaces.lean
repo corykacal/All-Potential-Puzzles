@@ -1,4 +1,5 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+import UniversalPuzzle
 import SwitchCount
 set_option autoImplicit false
 /-!
@@ -22,7 +23,7 @@ What is proved. Let P be the number of places of all N bars together, and let n 
   legal poses is only one puzzle. `Plays` is a weak one. Two states are joined by a move exactly
   when some play leads from one to the other and shows no state on the way.
 * `three_bars`, `three_bars_universal`. Three bars with 3 n, 3 n and 3 places are every puzzle with
-  n states. So the least number of places in all lies between n + 1 and 6 n + 3, and with three bars
+  n states. So the least number of places in all lies between n and 6 n + 3, and with three bars
   the product of bars and longest bar is at most 9 n. Only contacts between the two long bars depend
   on the puzzle. This also shows that the law speaks about something for every n.
 * `station`, `corridor`, `corridor_ends`, `corridor_alone`, `no_jump`. These three bars are the

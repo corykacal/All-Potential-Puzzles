@@ -1,0 +1,66 @@
+### knowledge_sets |confirmed|
+- says: A game with partial observation is won for sure exactly when a game on sets of possible states is (Theorem 3.4). Deciding this is EXPTIME-complete (Corollary 3.10, hardness in section 5 after Reif). Strategies that may toss coins and win with probability one are decided in the same class for repeated goals (Theorem 4.14), and they can win where no sure strategy does.
+- read: theorem statements
+### belief_planning |weak|
+- says: With deterministic actions the number of possible states never grows (Theorem 1). Planning is PSPACE-complete in general. If every action is a permutation that is always allowed, deciding whether a plan exists is in NP (Theorem 8). If each action also moves a bounded number of states, or has only short cycles, the best plan has polynomial length (Theorems 3 and 9). One permutation with rings of coprime lengths already forces plans longer than any polynomial (Theorem 7).
+- read: theorems
+- gives: Bounds for reversible hidden puzzles. Buttons that always work and move few pieces cannot hide a very long solution. Long solutions need a button that turns several rings at once, or moves that can be blocked.
+- use: To get a long solution from a few free buttons, let one of them turn rings of 2, 3, 5 and 7 stops together, which repeats only after 210 presses.
+### careful_words |confirmed|
+- read: as quoted in the introduction of https://arxiv.org/abs/2506.13962. The paper itself was not opened for this check.
+### robust_control |confirmed|
+- says: Gives the relation under which a controller for a finite model works on the real system with disturbances (Theorems V.4 and VI.3). The relation is also necessary if every controller is to carry over (Theorem V.5).
+- read: theorem statements
+### hidden_teams |confirmed|
+- says: Two players against one, each seeing only what lies within reach, have an undecidable game even when it is built from one kind of small reversible gadget, the locking 2-toggle (Theorem 15) or any reversible deterministic gadget whose tunnels interact (Theorem 16). Planar boards are left open there.
+- read: theorems
+### blind_counters |weak|
+- says: A player who sees nothing adds to n counters modulo m while the table is turned unseen. He can be sure to make them all zero at some moment exactly when n = 1, m = 1 or both are powers of the same prime (Theorem 1.1). At least m^n - 1 moves are needed (5.1), and this many are enough. If the hidden hand may permute the counters by any group G in place of turns, the condition is that the order of G and m are powers of the same prime (Theorem 1.2).
+- read: theorems
+- gives: The exact solvable cases and lengths of one family with hidden state. The turns may be replaced by any hidden exchanges that generate a group of prime power order, for example swaps inside separate pairs. Kagey, https://arxiv.org/abs/2210.09408, Theorem 23, has the same answer for dials of any commutative kind. The player has to be told when he has won.
+- use: A sealed dial puzzle with two or four dials and two, four or eight positions, turned or swapped between moves. Two dials with four positions take 15 moves, as do four with two.
+### blind_bartender |weak|
+- says: Finds the fewest glasses a player must touch per round when the table turns under a given transitive group (Theorem 1). For n glasses in a ring it is n - n/p, where p is the largest prime factor of n (Corollary 3). If he must turn every glass he touches and cannot feel them, he wins exactly when the group lets the glasses be halved again and again (Theorem 2). Theorem 3 treats groups that do not mix all glasses.
+- read: theorems, through a digest
+- gives: What touch adds to blind play, as an exact count. Rings of 2, 4 and 8 glasses need 1, 2 and 4 hands, and a ring of a prime number p needs p - 1.
+- use: The number of finger holes a sealed puzzle needs. Rings whose size is a power of two need the fewest holes for their size.
+### adaptive_synchronizing |weak|
+- says: Bringing an unknown state to a known one with feedback is NL-complete when every command always works, PSPACE-complete when commands can jam and EXPTIME-complete when they can branch (Theorems 2, 4, 5 and 7). In the first case checking pairs suffices and (n-1)n^2/2 steps are enough (proof of Theorem 5). In every case 2^n steps are enough if it can be done at all (Lemma 1). In the first case a shortest script is NP-complete to find. Two different observations suffice for hardness (Theorem 8).
+- read: statements and the proofs of 4 and 5
+### long_blind_words |weak|
+- says: With three buttons the shortest safe blind reset of n states can need 4^((n-4)/5) presses, for n = 5k + 4 (Theorem 2), and with two buttons 2^((n-4)/3), for n = 6k + 4 (Theorem 3). With about n/3 buttons it can need 3^(n/3) (Theorem 1, known before). If the goal is any fixed rearrangement instead of a reset, two buttons reach 4^((n-4)/5) (Corollary 4).
+- read: theorems
+- gives: Explicit growth with two and three buttons, where `careful_words` allows many. The automata count in base four, three or two with one state of each digit active, which is close to the counters in our long plays.
+### tree_readings |weak|
+- says: A continuous map on a space without one-dimensional holes, in which distance is comparable to path length, factors through a tree if between any two different values every path meets a further common value (Züst, Theorem 1.1). One real reading always has this property. On a cube a Lipschitz map into any space factors through a tree exactly when its derivative has rank at most one almost everywhere (Esmayli and Hajłasz, Theorems 1.1 and 1.9).
+- read: theorems
+- gives: Most of one_reading_fails. The second theorem covers any number of readings that change along one line only, so several dials that always move together are no better than one.
+### folded_maps |weak|
+- says: Every surface glued from flat triangles has a map to the plane that keeps distances on each triangle of a finer cut, and so the length of every path (Zalgaller, Theorem 1.3). It can be chosen as close as wanted to any given piecewise linear map that does not stretch, also to a constant one (Akopyan's theorem in lecture 3).
+- read: theorems 1.3 and the remark after Akopyan's theorem
+- gives: The two-reading construction in dimension two. Since the map can stay near a point, both dials can keep to an arbitrarily short range. `flat_foldings` has all dimensions.
+### weighted_distances |confirmed|
+- cite: Shanker and Rani, Weighted quasi-metrics associated with Finsler metrics, https://arxiv.org/abs/1801.05636
+- says: A directed distance is a symmetric part plus half the difference of a weight exactly when d(x,y) + w(x) = d(y,x) + w(y) for some weight w (Lemma 4.1, credited to Vitolo). The symmetric part is the average of the two directions, and half the difference of the weights never exceeds it.
+- read: the lemma
+### flat_foldings |weak|
+- says: Every compact d-dimensional space built from Euclidean pieces has a piecewise linear map to Euclidean d-space that keeps all lengths of paths (Corollary 1.4). It can be chosen as close as wanted to any given map that does not stretch distances (Theorem 1.3). A compact space has such a map, not piecewise linear in general, exactly when it is a limit of spaces of this kind (Theorem 1.5).
+- gives: The flat folding step of `folded_maps` in every dimension. Near a constant map the readings keep the path lengths while every dial stays in a range as short as wanted, at the cost of many reversals.
+- use: Fold any flat reading space into readings on straight dials with the same path lengths. Choose the rough course of the dials first and let the folding follow it.
+### quotient_links |confirmed|
+- says: The first describes the structure of distance-respecting quotients of Riemannian manifolds: on a dense open convex part they are smooth fiberings, and the directions at any point are again such a quotient of a round sphere (Theorems 1.2 and 1.4). The second shows that a normal surface singularity is the image of a finite map from the complex plane exactly when its link has a finite fundamental group (Theorem 1.1).
+- read: theorems
+### open_maps |confirmed|
+- says: A map from a compact connected manifold of dimension at least three to a compact connected polyhedron deforms to an open map onto it exactly when its image on loops has finite index (Theorem 4.0). Manifold and map are piecewise linear.
+- read: theorem, as recorded in the note
+### light_open_maps |confirmed|
+- says: For maps of locally connected compact spaces with totally disconnected fibers, openness is the same as lifting every path from every point over its start (Theorem 3).
+- read: theorem, as recorded in the note
+### small_complex_of_a_set |confirmed|
+- says: From a description by closed tests one can build a simplicial complex that agrees with the set up to dimension l, in the sense of homotopy groups over the reals (Theorem 1') and of homology over other real closed fields (Theorem 1). For fixed l its size is singly exponential in the number of variables. The same works for several sets at once with all their intersections.
+### path_length_in_a_set |weak|
+- says: Two points of one component of a real algebraic set in a ball of radius r are joined by a path of length at most r times C^(n-1), where n is the number of variables and C is of the order of the degree. The authors have the same for sets with inequalities. For a fixed number k of quadratic equations and inequalities the bound is a polynomial in n of degree O(k) (Coste and Moussa, https://arxiv.org/abs/1009.0452, Theorem 15).
+- read: abstract of the first paper, and the introduction and theorem of the second, which states the bound
+- gives: A bound on travel that depends only on sizes. It covers motion spaces, which need inequalities.
+- limits: The bound with few quadrics needs their number fixed, while a puzzle adds tests with every pair of parts.
+- cite: D'Acunto and Kurdyka, Bounds for gradient trajectories and geodesic diameter of real algebraic sets, Bulletin of the London Mathematical Society 38 (2006) 951-965, and Coste, Moussa, Geodesic diameter of sets defined by few quadratic equations and inequalities, https://arxiv.org/abs/1009.0452

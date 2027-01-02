@@ -1,6 +1,6 @@
 # Hidden pieces that ride
 
-**Plain switches with two places each may show everything except "all off". On fixed rails this takes $\lceil2k/3\rceil$ hidden pieces for $k$ switches. If hidden pieces may ride across on the switches, exactly one is needed for three switches and exactly $\lceil2k/5\rceil$ for $k\ge4$. If they may also ride on each other, exactly two are needed for four or five switches and three for every larger number. A piece that rides in the same direction as its carrier gains nothing. The machines given here have no idle loop, and for every $k$ there is a closed box of sliding blocks with three hidden blocks.**
+**Plain switches with two places each may show everything except "all off". On fixed rails this takes $\lceil2k/3\rceil$ hidden pieces for $k$ switches. If hidden pieces may ride across on the switches, exactly one is needed for three switches and exactly $\lceil2k/5\rceil$ for $k\ge4$. If they may also ride on each other, exactly two are needed for four or five switches and three for every larger number, however large. A piece that rides in the same direction as its carrier gains nothing. The machines given here have no idle loop. For every $k$ one of them is a closed box of sliding blocks with three hidden blocks.**
 
 | Hidden pieces slide | $k=3$ | 4 | 5 | 6 | 7 | all $k$ |
 |---|---|---|---|---|---|---|
@@ -8,6 +8,8 @@
 | across on switches | 1 | 2 | 2 | 3 | 3 | $\lceil2k/5\rceil$ from $k=4$ |
 | on each other, but not on switches | 2 | 2 | 3 | 3 | 3 | 3 from $k=5$ |
 | on switches and on each other | 1 | 2 | 2 | 3 | 3 | 3 from $k=6$ |
+
+All entries of the table are checked in Lean, in [RidingPieces.lean](../../proofs/RidingPieces.lean). The rows are the theorems `least_along`, `least_riders`, `least_upon` and `least_stacked`. [What is checked](#what-is-checked) says what else rests on a written proof or on a program.
 
 ## Try two hands
 
@@ -27,7 +29,7 @@ Switches 1 to 5 are on or off. Counters A and B stand on two strips of three squ
  strip B, carried by switch 5      3  E  2
 ~~~
 
-While switch 4 is off, A may stand on a number only if that switch is on. While switch 5 is off, the same holds for B. While both are off, A and B may not both stand on E. A switch that is on carries its counter out of reach of everything. Start with only switch 2 on, A on E and B on 2. Finish with only switch 1 on. Four moves are enough, and there is just one way to do it. Turn on 1, A to 1, B to E, turn off 2.
+While switch 4 is off, A may stand on a number only if that switch is on. While switch 5 is off, the same holds for B. While both are off, A and B may not both stand on E. While switch 4 or 5 is on, its own counter is out of reach of everything. Start with only switch 2 on, A on E and B on 2. Finish with only switch 1 on. Four moves are enough, and there is just one way to do it. Turn on 1, A to 1, B to E, turn off 2.
 
 ## The model
 
@@ -78,11 +80,11 @@ For $k=3$ one rider is needed, since two switches alone never exclude each other
 
 (i) If nobody of the other team is at E, a team can be brought to E. Take the lowest numbered piece at S, L or R. No piece before it is at R, so it can step down to E. Repeat. Then pieces at N come down one after another and pieces at P step up.
 
-(ii) If a team has a free piece $b$, it can go from all at E to one fixed pose with nobody at E. Send $b$ to N or P, unless it is away. Raise the later pieces to L, then the earlier ones to R, beginning next to $b$. While a piece passes S and L no earlier piece is at R. When piece $i<b$ arrives at R, each of the next two is $b$, away, at R, or at L behind $b$, so nothing collides.
+(ii) Under the same assumption a team with a free piece $b$ can go from all at E to one fixed pose with nobody at E. Send $b$ to N or P, unless it is away. Raise the later pieces to L, then the earlier ones to R, beginning next to $b$. While a piece passes S and L no earlier piece is at R. When piece $i<b$ arrives at R, each of the next two is $b$, away, at R, or at L behind $b$, so nothing collides.
 
 *Both teams have a free piece.* In a legal pose some team has nobody at E. Bring the other team to E and to its fixed pose, then do the same with the first. The result depends only on the setting.
 
-*Only team $X$ has one.* Then all of the other team $Y$ is in reach and nobody there is at N or P, so $Y$ always has a piece at E and $X$ never has. No piece of $X$ is at P, because the switch for P would also make a piece of $Y$ free. So $X$ moves as an arrow chain in which the pieces that are away count as standing at N, and of the others just those whose switch is on may stand there. By [the theorem on arrow chains](or_bars.md#the-arrow-chain) every setting of the chain is connected and every change between allowed settings can be made. So these poses are connected, and $Y$ can be brought to E by (i) whatever $X$ does. By (ii) a pose exists. $\square$
+*Only team $X$ has one.* Then all of the other team $Y$ is in reach and nobody there is at N or P, so $Y$ always has a piece at E and $X$ never has. No piece of $X$ is at P, because the switch for P would also make a piece of $Y$ free. A team of one piece then has one place, N, if it is not away. Otherwise $X$ moves as an arrow chain in which the pieces that are away count as standing at N, and of the others just those whose switch is on may stand there. By [the theorem on arrow chains](or_bars.md#the-arrow-chain) every setting of the chain is connected and every change between allowed settings can be made. So these poses are connected, and $Y$ can be brought to E by (i) whatever $X$ does. A pose exists, since $X$ can take the fixed pose of (ii) while all of $Y$ is at E. $\square$
 
 Theorems 2 and 3 give the exact number $\lceil2k/5\rceil$ for $k\ge4$. For $k=4$ each of the two riders has two places, E and N.
 
@@ -102,15 +104,21 @@ Theorems 2 and 3 give the exact number $\lceil2k/5\rceil$ for $k\ge4$. For $k=4$
 
 On a square of country $i$ switch $i$ has to be on. Every country is connected and every two have a common border. So for a set $S\ne\emptyset$ of switches that are on, the countries of $S$ form one connected region, and the machine is exact for four switches. Put the lower piece across on a fifth switch that lifts the rider off the map. While it is on all nine squares are open. So the machine is exact for five.
 
-**Two pieces do not serve six.** If neither rides on the other, Theorem 2 gives $2k\le10$. Otherwise let $B$ ride on $A$. If $A$ rides on a switch, look only at the poses where this switch is off. There are at least five other switches. The hidden places are now points $(a,b)$ of a plane grid, and a move is a step in this grid. For each $i$ choose a legal point $v_i$ with only switch $i$ on. For $i\ne j$ let $A_{ij}$ be the points that are legal with $i$, with $j$ or with both on and nothing else. By exactness $v_i$ and $v_j$ are joined by steps inside $A_{ij}$. Let $i,j,l,h$ be different. A point in $A_{ij}$ and in $A_{lh}$ would be legal with all off. For a rule with a switch sees only the point and this switch, and in one of the two poses this switch is off. So $A_{ij}$ and $A_{lh}$ are disjoint. Five points of the plane grid cannot be joined in this way, by `no_drawing` in [OneKey.lean](../../proofs/OneKey.lean). The same argument without the switch below $A$ gives $k\le4$ there.
+**Two pieces do not serve six.** If neither rides on the other, Theorem 2 gives $2k\le10$. Otherwise let $B$ ride on $A$. If $A$ rides on a switch, look only at the poses where this switch is off. There are at least five other switches. The hidden places are now points $(a,b)$ of a plane grid, and a move is a step in this grid. For each $i$ choose a legal point $v_i$ with only switch $i$ on. For $i\ne j$ let $A_{ij}$ be the points that are legal with $i$, with $j$ or with both on and nothing else. By exactness $v_i$ and $v_j$ are joined by steps inside $A_{ij}$. Let $i,j,l,h$ be different. A point in $A_{ij}$ and in $A_{lh}$ would be legal with all off. For a rule with a switch sees only the point and this switch, and in one of the two poses this switch is off. The other rules see only the point, and two switches never exclude each other. So $A_{ij}$ and $A_{lh}$ are disjoint. Five points of the plane grid cannot be joined in this way, by `no_drawing` in [OneKey.lean](../../proofs/OneKey.lean). The same argument without the switch below $A$ gives $k\le4$ there.
 
 **One piece.** On the room it fails for $k=3$ and on a switch for $k=4$, by the restriction in Theorem 2 and [the theorem on one hidden bar](pair_gates_lean.md). $\square$
 
-So the number of pieces stops growing once a contact can see three hidden places. What grows is the travel, $k$ places for two of the pieces.
+So the number of pieces stops growing at three. What grows is the travel, $k$ places for two of the pieces. Something has to grow. For a hidden piece $h$ let $F_h$ be its number of places times the numbers of places of all hidden pieces below it.
+
+**Remark.** An exact machine for "at least one of $k\ge3$" with $m$ hidden pieces has $k\le m+\sum_hF_h$. So with at most $p$ places on each piece and at most $d$ hidden layers it has at least $k/(p^d+1)$ hidden pieces.
+
+**Proof.** Take a switch $j$ that carries nothing, and a pose in which only $j$ is on. Turning $j$ off breaks a rule between $j$ and some hidden piece $h$. In this pose $h$ has one of $F_h$ places in the room, since all switches below it are off. At this place $h$ blocks no other switch that is off and carries nothing. So $h$ and its place determine $j$. At most $m$ switches carry something. $\square$
+
+The lock for three has $3=1+2$.
 
 ## No idle loop
 
-An [idle loop](idle_loop.md) is a closed play that cannot be shrunk inside the machine although what the switches show can be shrunk. Every machine with pieces on tracks and rules for pairs that is exact for "at least one of $k\ge3$" has one. The proof needs pairs. If in a pose any two of several steps span a legal square, then all of them span a legal cube. This fails for the rider. With 1 and 3 on, 2 off and the rider at 0, turn off 3, move the rider, and turn off 1. At that pose every rule sees at most one rider place, one carrier place and one switch.
+An [idle loop](idle_loop.md) is a closed play that cannot be shrunk inside the machine although what the switches show can be shrunk. Every machine with pieces on tracks and rules for pairs that is exact for "at least one of $k\ge3$" has one. The proof needs pairs. If in a pose any two of several steps span a legal square, then all of them span a legal cube. This fails for a rider. In the lock for three, let all switches be on and the rider be at 1. Any two of the steps "turn off 1", "turn off 2" and "move the rider to 0" span a legal square. All three together end at a pose where 1 and 2 are off and the rider is at 0, which is not legal.
 
 As in the note on loops, $|P|$ is made of all segments, squares, cubes and so on whose corners are legal.
 
@@ -161,15 +169,21 @@ The machine with three hidden pieces is a closed box for every $k$. Switch $j$, 
 
 | Part | Cubes with all switches off, base and riders at 0 |
 |---|---|
-| Fork $j$ | $(2j,0,-3\ldots0)$, $(2j,4,-3\ldots0)$, $(2j,0\ldots4,-3)$ and the stem $(2j,2,-9\ldots-3)$ |
-| Plate | $(-1\ldots2k-1,-1\ldots4,1)$ without the windows $(0\ldots2k-2,0,1)$ and $(0\ldots2k-2,3,1)$ |
+| Fork $j$ | $(j,0,-3\ldots0)$, $(j,4,-3\ldots0)$, $(j,0\ldots4,-3)$ and the stem $(j,2,-9\ldots-3)$ |
+| Plate | $(-1\ldots k,-1\ldots4,1)$ without the windows $(0\ldots k-1,0,1)$ and $(0\ldots k-1,3,1)$ |
 | Rider $v$ | $(0,0,0\ldots2)$ and $(0,-1\ldots1,2)$ |
 | Rider $u$ | $(0,3,0\ldots2)$ and $(0,2\ldots4,2)$ |
-| Housing | $(-3\ldots2k+1,-3\ldots7,-6\ldots4)$ without the hollow |
+| Housing | $(-3\ldots k+2,-3\ldots7,-6\ldots4)$ without the hollow |
 
-The hollow consists of $(-1\ldots2k-1,-1\ldots5,1)$ for the plate, $(0\ldots2k-2,-1\ldots5,2)$ for the heads, $(0\ldots2k-2,1,0)$ and $(0\ldots2k-2,3,0)$ for teeth out of the locks, and for each $j$ the cells $(2j,0,-4\ldots0)$, $(2j,4,-4\ldots0)$, $(2j,0\ldots4,-4\ldots-3)$ and $(2j,2,-6\ldots-3)$.
+The hollow consists of $(-1\ldots k,-1\ldots5,1)$ for the plate, $(0\ldots k-1,-1\ldots5,2)$ for the heads, $(0\ldots k-1,1,0)$ and $(0\ldots k-1,3,0)$ for teeth out of the locks, and for each $j$ the cells $(j,0,-4\ldots0)$, $(j,4,-4\ldots0)$, $(j,0\ldots4,-4\ldots-3)$ and $(j,2,-6\ldots-3)$.
 
-The tooth of $v$ is at $(v,w,0)$ and that of $u$ at $(u,3+w,0)$, where $w$ is the place of the base. At $w=0$ the first tooth is in the row of the locks. There the cells with odd $x$ are wall, and the cell $2j$ is free exactly when switch $j$ is on. At $w=1$ the same holds for the second tooth. All other cells of the blocks never meet. The stem keeps a fork from moving sideways, and its bridge has just two levels. The plate fits its chamber in $x$ and $z$. Window, head and lid hold the riders. So the legal poses are those of two hands, with closed places between the locks. The flood confirms this with all group steps for $k=3$ and $4$, with 120 and 448 arrangements. The planes $z=-2$ and $z=2$ cut the housing into three layers, and every part drops in from above.
+**Theorem 8.** For every $k$ these $k+3$ blocks stand in the housing exactly at the legal poses of two hands. If they only slide in their guides, the space of all positions is $|P|$ and shrinks to a point.
+
+**Proof.** The forks stand side by side and fill their chamber in $x$ and $y$, and their bridges have two levels. The plate fits its chamber in $x$ and $z$ and has two places $w$ in $y$. The windows hold the riders in $y$, and their heads lie between plate and lid. The tooth of $v$ fills $(v,w,0)$ and that of $u$ fills $(u,3+w,0)$. The only cubes of two blocks that can meet are those of a tooth and a prong. For all real places in between, tooth $v$ overlaps the prong of fork $j$ in the row $y=0$ exactly when $|v-j|<1$, $w<1$ and the fork is not all the way down. Tooth $u$ overlaps the other prong exactly when $|u-j|<1$, $w>0$ and the fork is not all the way down. At whole places this is the rule of two hands. A point inside a cell is free exactly when all corners of the cell are legal. So the space is $|P|$, and Theorem 5 applies. $\square$
+
+The flood with all group steps confirms the first part for $k=3$ and $4$, with 72 and 256 arrangements. The planes $z=-2$ and $z=2$ cut the housing into three layers, and every part drops in from above. For $k=3$ there are six moving blocks, and seven gaps of 0.7 mm ask for cubes of 5 mm.
+
+*Walls between the locks.* Forks in the columns $2j$ with walls between them are guided better, and the machine is still exact. But then a hand that holds cannot move on to the next switch even if both are on. With all switches on the hidden places form $k$ segments for each place of the base, joined by $k^2$ steps of the base. By the lemma above $|P|$ then has $(k-1)^2$ independent loops.
 
 ## What the searches say
 
@@ -178,9 +192,23 @@ For one hidden piece all machines with few places were tried. At every room plac
 | | across | along |
 |---|---|---|
 | $k=3$ | none with one place, some with two | none with up to four places |
-| $k=4$ | none with up to three places | none with up to three places |
+| $k=4$ | none with up to four places | none with up to four places |
 
-Holding a switch off turns a machine for $k$ into one for $k-1$. So one piece fails for $k=5$ as well. With the machines above the least number of riders across is 1, 2, 2 for $k=3,4,5$, as the theorems say. A separate test written from the plain rules confirms the machines for three, four and five switches, two hands for $k\le5$ and the map.
+Holding a switch off turns a machine for $k$ into one for $k-1$. So one piece fails for $k=5$ as well. Two and more pieces were not searched. There the theorems give the lower bounds, and along the carriers the least numbers 2, 3, 4 for $k=3,4,5$. With the machines above the least number of riders across is 1, 2, 2 for $k=3,4,5$, as the theorems say. A separate test written from the plain rules confirms the machines for three, four and five switches, two hands for $k\le5$ and the map.
+
+## What is checked
+
+| Statement | Lean | Written proof | Program |
+|---|---|---|---|
+| Rails, or along the carriers | `least_hidden`, and `least_along` when a step shifts a hidden piece by at most one room place | Theorem 1, also for longer strokes | one piece with up to four places fails |
+| Across on switches | `least_riders` for every $k\ge3$ | Theorems 2 and 3 | the machines for $k\le9$ |
+| On each other, not on switches | `least_upon` for every $k\ge3$ | Theorem 4 | the map, two hands for $k\le5$ |
+| On switches and on each other | `least_stacked` for every $k\ge3$ | Theorem 4 | the same |
+| No idle loop | no | Theorems 5 and 6 | ranks for the small machines and for 60 random lists of clauses |
+| Blocks for three switches | no | the space of positions | all arrangements |
+| Blocks for two hands | no | every $k$ | all arrangements for $k=3,4$ |
+
+In Lean the machine with $\lceil2k/5\rceil$ pieces is the variant in which a carrier that is on opens only N, and the pieces can still meet. This is `crew_exact`. That the machine of Theorem 3 is exact, where pieces on a switch that is on meet nobody, is proved here by hand and tested for $k\le9$. In `least_stacked` each hidden piece sits on the room, on a switch or on one other hidden piece, and a rule sees the places of a piece and of everything below it.
 
 ## Reproduce
 

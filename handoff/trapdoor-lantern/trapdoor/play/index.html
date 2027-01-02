@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trapdoor</title>
+<meta name="claude:search" content="Trapdoor is a sliding puzzle about a marble resting on a closed trapdoor. Four handles at the edges of a tray each slide one plate, and round pins in maze slots decide how far each plate can go. Drag a handle, or select it and use the arrow keys, until all four plates line up and the marble drops and rolls out to the dish. Puzzles are numbered and come in four levels, with undo, restart and hints.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23394e61'/%3E%3Cpath fill='%23ffc226' d='M2 2h12v5.600h-2a4 4 0 0 0-8 0H2z'/%3E%3Cpath fill='%23ff8428' d='M2 14h12V8.400h-2a4 4 0 0 1-8 0H2z'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light dark;
+  --page:#a9bccb; --face:#c0c0c0; --hover:#d2d2d2; --ink:#000; --quiet:#333; --hi:#fff; --lo:#808080; --edge:#000;
+  --title:#000080; --pick:#000080; --gold:#ffb01c; --well:#fff; --table:#dde4e8; --focus:#0000c8; --off:#5c5c5c;
+  --raise:inset -1px -1px var(--edge),inset 1px 1px var(--hi),inset -2px -2px var(--lo);
+  --press:inset 1px 1px var(--edge),inset -1px -1px var(--hi),inset 2px 2px var(--lo);
+  --sunk:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--edge);
+  font:16px/1.45 Tahoma,Verdana,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--page);
+}
+@media (prefers-color-scheme:dark){:root{
+  --page:#1c2731; --face:#3c434b; --hover:#4a525b; --ink:#f4f4f4; --quiet:#d5d9dd; --hi:#79828c; --lo:#22272c; --edge:#000;
+  --title:#15208c; --pick:#2a3ac0; --gold:#ffb01c; --well:#14191e; --table:#27323c; --focus:#ffd25e; --off:#a3a9af;
+}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));display:grid;place-items:start center}
+.window{width:min(100%,920px);background:var(--face);box-shadow:var(--raise),3px 3px 0 #0003;padding:4px}
+.bar{background:var(--title);color:#fff;display:flex;align-items:center;gap:8px;padding:5px 10px;min-height:34px}
+.bar svg{width:20px;height:20px;flex:none}
+h1{font-size:17px;line-height:1.3;margin:0;letter-spacing:.02em}
+.body{display:grid;gap:8px;padding:8px 4px 4px}
+.stage{background:var(--table);box-shadow:var(--sunk);padding:4px;display:grid;justify-items:center;align-content:start;min-width:0}
+.board{position:relative;width:min(100%,(100vh - 200px)*.81,620px);min-width:min(100%,300px);aspect-ratio:136/168;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.board svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.grip{position:absolute;min-width:48px;min-height:48px;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border-radius:8px;outline:none;-webkit-tap-highlight-color:transparent}
+.grip.h{width:15%;height:12%}.grip.v{width:14%;height:12.500%}
+.grip:active{cursor:grabbing}
+.board[data-still=true] .grip{cursor:default}
+.grip:focus-visible{outline:3px solid var(--focus);outline-offset:-2px;box-shadow:0 0 0 5px #fffc}
+.say{min-height:52px;width:100%;padding:4px 8px 6px;margin:0;text-align:center;display:grid;place-items:center}
+.panel{display:grid;gap:8px;align-content:start;min-width:0}
+.row{display:flex;gap:6px;min-width:0}
+.row>*{flex:1 1 0;min-width:0}
+button,input{font:inherit;color:inherit;min-height:44px;border:0;border-radius:0;margin:0}
+button{background:var(--face);box-shadow:var(--raise);padding:6px;cursor:pointer;font-weight:600}
+button:hover:not(:disabled){background:var(--hover)}
+button:active:not(:disabled),button[aria-pressed=true]{box-shadow:var(--press)}
+button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--pick);color:#fff}
+button:disabled{color:var(--off);cursor:default;font-weight:400}
+button.main{background:var(--gold);color:#000}
+button.main:hover:not(:disabled){background:#ffc14a}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:1px;position:relative;z-index:1}
+.count{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--well);box-shadow:var(--sunk);padding:4px 12px;min-height:44px}
+.count b{font-size:22px;font-variant-numeric:tabular-nums}
+.levels button{padding:6px 2px}
+.levels{gap:0}.levels>*{flex:1 1 auto}
+label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+input{background:var(--well);box-shadow:var(--sunk);padding:6px 10px;width:100%;min-width:60px;font-variant-numeric:tabular-nums}
+details{box-shadow:inset 0 1px var(--lo),inset 0 2px var(--hi);padding-top:2px}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 8px;cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";border:6px solid transparent;border-left-color:currentColor;border-right-width:0}
+details[open] summary::before{transform:rotate(90deg)}
+details ol{margin:0;padding:0 10px 8px 32px}
+details li{margin:0 0 6px}
+details p{margin:0 10px 10px}
+.access{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (min-width:760px){
+  body{padding-top:20px}
+  .body{grid-template-columns:minmax(0,1fr) 280px;gap:12px;padding:12px 8px 8px}
+  .board{width:min(100%,(100vh - 170px)*.81,620px)}
+  .panel{gap:12px}
+}
+@media (max-width:759px){
+  .say{min-height:30px;padding:2px 6px 4px}
+  .side{display:contents}
+}
+/* board */
+.flash{animation:flash .9s ease-out forwards}
+.flash.hold{animation:none;opacity:1}
+@keyframes flash{0%{opacity:0}15%{opacity:1}55%{opacity:.85}100%{opacity:0}}
+.ghost{animation:ghost 1.3s ease-in-out infinite}
+@keyframes ghost{50%{opacity:.35}}
+.nudge{animation:nudge .6s ease-in-out}
+@keyframes nudge{20%{transform:translate(var(--nx),var(--ny))}45%{transform:none}65%{transform:translate(calc(var(--nx)*.5),calc(var(--ny)*.5))}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.ghost,.nudge{animation:none}.flash{animation:still .9s step-end forwards}@keyframes still{0%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+<main class="window">
+  <div class="bar">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#5d7890"/><path fill="#ffc226" d="M2 2h12v5.600h-2a4 4 0 0 0-8 0H2z"/><path fill="#ff8428" d="M2 14h12V8.400h-2a4 4 0 0 1-8 0H2z"/></svg>
+    <h1>Trapdoor</h1>
+  </div>
+  <div class="body">
+    <div class="stage">
+      <div class="board" id="board"></div>
+      <p class="say" id="say" role="status"></p>
+    </div>
+    <div class="panel">
+      <div class="count"><span>Slides</span><b id="count">0</b></div>
+      <div class="row">
+        <button id="undo" type="button">Undo</button>
+        <button id="restart" type="button">Restart</button>
+        <button id="hint" type="button">Hint</button>
+      </div>
+      <div class="row levels" id="levels" role="group" aria-label="Level"></div>
+      <form class="row" id="pick">
+        <label for="seed">No. <input id="seed" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Puzzle number. Press Enter to open it."></label>
+        <button id="fresh" type="button" class="main">New puzzle</button>
+      </form>
+      <details id="how">
+        <summary>How to play</summary>
+        <ol>
+          <li>The marble sits on a trapdoor made of four plates. Each plate has a half-moon bite. Bring the four bites together under the marble and it drops.</li>
+          <li>Drag a handle to slide its plate. The top and bottom plates have slots. The left and right plates carry two pins each.</li>
+          <li>Pins stay in their slots. When a plate stops, look for the pin that lights up. Move something else to free it.</li>
+          <li>A ring in a slot shows where that pin has to finish.</li>
+        </ol>
+        <p>Keyboard: Tab to a handle, then use the arrow keys.</p>
+      </details>
+    </div>
+  </div>
+</main>
+<!-- The generator, unchanged. `node swap.js` replaces this block with ../logic/trapdoor.js. -->
+<script id="trapdoor-js">
+// Trapdoor: four sliding plates, four visible mazes, one hole.
+// generate(seed, level) -> layout JSON. analyze(layout) -> complete BFS facts.
+// A state is [h0,h1,v0,v1], each 0..n-1. In maze h_i v_j the pin sits at
+// column n-1-h_i, row v_j. A plate steps only where BOTH its mazes are open.
+(() => {
+  "use strict";
+  const VERSION = 2;
+  const KEYS = ["h0v0","h0v1","h1v0","h1v1"];
+  const NAMES = ["h0","h1","v0","v1"];
+  // lo..hi: shortest solution in slides. size: reachable states. matter: share of
+  // the solution allowed to survive opening any one maze. cover: share of cells the
+  // pins really visit. wander: slides from the deepest wrong turn back to the route.
+  // undo: share of slides that only take back the same plate's previous slide.
+  // stroke: stops per slide.
+  // reach: longest lever, in cells, on any wall. away: cells from start to home.
+  const LEVELS = [
+    {name:"Easy",   lo:6,  hi:8,  size:[14,64], rounds:8, matter:.88, cover:.5,  wander:5,  undo:.2,  stroke:1.25,choice:2.3, share:.1,  away:3, reach:.5},
+    {name:"Medium", lo:11, hi:14, size:[40,120], matter:.75, cover:.65, wander:8,  undo:.22, stroke:1.3, choice:2.4, share:.14, away:4, reach:.5},
+    {name:"Hard",   lo:19, hi:22, size:[80,256], matter:.72, cover:.7,  wander:10, undo:.25, stroke:1.3, choice:2.5, share:.14, away:4, reach:.5},
+    {name:"Expert", lo:28, hi:31, size:[120,256],matter:.65, cover:.75, wander:12, undo:.27, stroke:1.3, choice:2.5, share:.14, away:5, reach:1.5}
+  ];
+  const SIZE = 4;              // one kit size for every level; 5 is a roomier option
+  const ITERATIONS = 3000, ROUNDS = 6;
+  const TASTE = {long:3, lost:1, rest:1, undo:3, turn:1, fresh:2, one:1, choice:1, deep:.5};
+
+  function random(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = s + 0x6D2B79F5 | 0;
+      let t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // Board tables for one size. Edge i joins cells a<b; down=1 when vertical.
+  const boards = {};
+  function board(n) {
+    if (boards[n]) return boards[n];
+    const edges = [], touch = Array.from({length:n*n}, () => []);
+    for (let r=0; r<n; r++) for (let c=0; c<n; c++) {
+      const a = r*n+c;
+      if (c<n-1) edges.push({a, b:a+1, down:0});
+      if (r<n-1) edges.push({a, b:a+n, down:1});
+    }
+    edges.forEach((e,i) => { touch[e.a].push([i,e.b]); touch[e.b].push([i,e.a]); });
+    // Wall side: edge i, when closed, is a wall between corners p and q.
+    const m = n+1, rim = new Uint8Array(m*m);
+    for (let y=0; y<m; y++) for (let x=0; x<m; x++) rim[y*m+x] = +(x===0||y===0||x===n||y===n);
+    edges.forEach(e => {
+      const c = e.a%n, r = e.a/n|0;
+      e.p = e.down ? (r+1)*m+c : r*m+c+1;
+      e.q = e.down ? e.p+1 : e.p+m;
+    });
+    return boards[n] = {n, edges, touch, rim, step:[n*n*n,n*n,n,1], count:n**4};
+  }
+  const encode = (B,p) => p.reduce((s,x,i) => s+x*B.step[i], 0);
+  const decode = (B,u) => B.step.map(x => (u/x|0)%B.n);
+
+  // Lanes: bit k open means the plate may step between positions k and k+1.
+  function lanes(B, mazes) {
+    const n = B.n;
+    return mazes.map(maze => {
+      const h = new Uint8Array(n), v = new Uint8Array(n);
+      for (let i=0; i<maze.length; i++) if (maze[i]) {
+        const {a,down} = B.edges[i], r = a/n|0, c = a%n;
+        if (down) v[n-1-c] |= 1<<r; else h[r] |= 1<<(n-2-c);
+      }
+      return {h,v};
+    });
+  }
+  const lane = (L,p,k) => k<2 ? L[2*k].h[p[2]] & L[2*k+1].h[p[3]]
+                              : L[k-2].v[p[0]] & L[k].v[p[1]];
+
+  // Complete breadth-first search. clicks=true charges one per stop.
+  // With a goal it stops there, which is enough when only that distance matters.
+  function search(B, mazes, start, clicks=false, goal=-1) {
+    const L = lanes(B,mazes), {n,step,count} = B;
+    const dist = new Int16Array(count).fill(-1), from = new Int32Array(count).fill(-1);
+    const order = new Int32Array(count), p = [0,0,0,0];
+    let size = 1;
+    order[0] = start; dist[start] = 0;
+    for (let q=0; q<size; q++) {
+      const u = order[q];
+      if (u===goal) break;
+      for (let k=0; k<4; k++) p[k] = (u/step[k]|0)%n;
+      for (let k=0; k<4; k++) {
+        const m = lane(L,p,k);
+        for (let x=p[k], w=u; x<n-1 && m>>x&1;) {
+          x++; w += step[k];
+          if (dist[w]<0) { dist[w]=dist[u]+1; from[w]=u; order[size++]=w; }
+          if (clicks) break;
+        }
+        for (let x=p[k], w=u; x>0 && m>>(x-1)&1;) {
+          x--; w -= step[k];
+          if (dist[w]<0) { dist[w]=dist[u]+1; from[w]=u; order[size++]=w; }
+          if (clicks) break;
+        }
+      }
+    }
+    return {dist, from, order, size, L};
+  }
+  function route(found, home) {
+    const out = [];
+    for (let u=home; u>=0; u=found.from[u]) out.push(u);
+    return out.reverse();
+  }
+
+  // What a player meets on the way. Repeating the plate just moved is the same slide.
+  function texture(B, L, path) {
+    const ps = path.map(u => decode(B,u)), moved = [], by = [];
+    for (let i=1; i<ps.length; i++) {
+      const k = ps[i].findIndex((x,a) => x!==ps[i-1][a]);
+      moved.push(k); by.push(ps[i][k]-ps[i-1][k]);
+    }
+    const options = ps.slice(0,-1).map((p,i) => {
+      let c = 0;
+      for (let k=0; k<4; k++) if (!i || k!==moved[i-1]) {
+        const m = lane(L,p,k);
+        for (let x=p[k]; x<B.n-1 && m>>x&1; x++) c++;
+        for (let x=p[k]; x>0 && m>>(x-1)&1; x--) c++;
+      }
+      return c;
+    });
+    let corridor=0, run=0, duet=0, lo=0, reversals=0, undone=0;
+    for (const c of options) { run = c<2 ? run+1 : 0; corridor = Math.max(corridor,run); }
+    for (let i=0; i<moved.length; i++) {
+      while (new Set(moved.slice(lo,i+1)).size>2) lo++;
+      duet = Math.max(duet,i-lo+1);
+    }
+    for (let k=0; k<4; k++) {
+      let last=0;
+      moved.forEach((m,i) => { if (m===k) {
+        if (last && Math.sign(last)!==Math.sign(by[i])) reversals++;
+        if (last && last===-by[i]) undone++;
+        last=by[i];
+      } });
+    }
+    const share = [0,1,2,3].map(k => moved.filter(m => m===k).length);
+    const trod = new Set(KEYS.map((_,k) => k+":"+pinCell(B.n,ps[0],k>>1,k&1)));
+    let fresh = 0;
+    for (let i=0; i<moved.length; i++) {
+      const p = ps[i].slice(), before = trod.size;
+      while (p[moved[i]]!==ps[i+1][moved[i]]) {
+        p[moved[i]] += Math.sign(by[i]);
+        for (let k=0; k<4; k++) trod.add(k+":"+pinCell(B.n,p,k>>1,k&1));
+      }
+      if (trod.size>before) fresh++;
+    }
+    return {moved, by, options, fresh, corridor, duet, reversals, undone, share,
+      stops: by.reduce((s,x) => s+Math.abs(x),0),
+      mean: options.reduce((a,b) => a+b,0)/options.length,
+      choice: options.filter(c => c>1).length/options.length};
+  }
+
+  // Distance, in slides, from each reachable state to the nearest solution state.
+  function offRoute(B, found, path) {
+    const d = new Int16Array(B.count).fill(-1), q = path.slice();
+    for (const u of q) d[u]=0;
+    for (const u of q) {
+      const p = decode(B,u);
+      for (let k=0; k<4; k++) {
+        const m = lane(found.L,p,k);
+        for (let x=p[k],w=u; x<B.n-1 && m>>x&1;) { x++; w+=B.step[k]; if (d[w]<0) {d[w]=d[u]+1;q.push(w);} }
+        for (let x=p[k],w=u; x>0 && m>>(x-1)&1;) { x--; w-=B.step[k]; if (d[w]<0) {d[w]=d[u]+1;q.push(w);} }
+      }
+    }
+    return {states:q.length-path.length, depth:d[q.at(-1)]};
+  }
+
+  // Slots pins can really travel. Everything else is left solid.
+  function live(B, mazes, found) {
+    const out = mazes.map(m => new Uint8Array(m.length)), n = B.n;
+    if (!B.at) { B.at = new Int16Array(2*n*n).fill(-1); B.edges.forEach((e,i) => { B.at[e.a*2+e.down]=i; }); }
+    for (let q=0; q<found.size; q++) {
+      const p = decode(B,found.order[q]);
+      for (let k=0; k<4; k++) if (p[k]<n-1 && lane(found.L,p,k)>>p[k]&1) for (let j=0; j<2; j++) {
+        if (k<2) out[2*k+j][B.at[(p[2+j]*n+n-2-p[k])*2]] = 1;
+        else out[2*j+k-2][B.at[(p[k]*n+n-1-p[j])*2+1]] = 1;
+      }
+    }
+    return out;
+  }
+  function cells(B, maze) {
+    const on = new Uint8Array(B.n*B.n);
+    for (let i=0; i<maze.length; i++) if (maze[i]) on[B.edges[i].a] = on[B.edges[i].b] = 1;
+    return on;
+  }
+  const sum = a => a.reduce((x,y) => x+y, 0);
+
+  // How far, in cells, a pin's push can lever a wall about its weakest support.
+  // A closed edge between two open cells is a thin wall. A solid cell is a block.
+  // The rim holds. A wall with two supports is judged by the better one.
+  // Returns one number for every wall a pin can touch.
+  function levers(B, maze) {
+    const {n,edges,rim} = B, m = n+1, on = cells(B,maze), thin = [], out = [];
+    for (let i=0; i<edges.length; i++) if (!maze[i] && on[edges[i].a] && on[edges[i].b]) thin.push(i);
+    const seen = new Uint8Array(m*m), stack = [];
+    const block = [];
+    for (let a=0; a<n*n; a++) if (!on[a]) { const v = a+(a/n|0); block.push([v,v+1,v+m,v+m+1]); }
+    for (let i=0; i<edges.length; i++) {
+      const e = edges[i];
+      if (maze[i] || !(on[e.a] || on[e.b])) continue;
+      // The push is square to the wall, so the arm is measured along the wall.
+      const along = v => e.down ? v%m : v/m|0, mid = along(e.p)+.5;
+      const solid = !(on[e.a] && on[e.b]);
+      let arm = solid ? 0 : .5;
+      for (; arm<n; arm = arm ? arm+1 : .5) {
+        seen.fill(0); stack.length = 0;
+        for (const v of [e.p,e.q]) { seen[v]=1; stack.push(v); }
+        let held = false;
+        while (stack.length && !held) {
+          const v = stack.pop();
+          if (rim[v]) { held = true; break; }
+          for (const b of block) if (b.includes(v)) for (const w of b) if (!seen[w]) { seen[w]=1; stack.push(w); }
+          if (arm) for (const t of thin) {
+            const {p,q} = edges[t], w = p===v ? q : q===v ? p : -1;
+            if (w<0 || seen[w] || Math.abs(along(v)-mid)>arm || Math.abs(along(w)-mid)>arm) continue;
+            seen[w]=1; stack.push(w);
+          }
+        }
+        if (held) break;
+      }
+      out.push(arm);
+    }
+    return out;
+  }
+
+  // Random corridors that reach every cell, with the home cell a dead end.
+  // No loops: a loop in a through-slot would cut a loose island out of the plate.
+  function tree(B, rand, home) {
+    const order = B.edges.map((_,i) => i), root = [...Array(B.n*B.n).keys()];
+    const find = x => root[x]===x ? x : (root[x]=find(root[x]));
+    for (let i=order.length-1; i>0; i--) {
+      const j = Math.floor(rand()*(i+1)); [order[i],order[j]] = [order[j],order[i]];
+    }
+    const out = new Uint8Array(order.length);
+    for (const i of order) {
+      const {a,b} = B.edges[i];
+      if (a===home || b===home) continue;
+      const x = find(a), y = find(b);
+      if (x!==y) { root[x]=y; out[i]=1; }
+    }
+    const door = B.touch[home];
+    out[door[Math.floor(rand()*door.length)][0]] = 1;
+    return out;
+  }
+  // One small edit that keeps the corridors a single tree. Turn the home pocket,
+  // fill in a dead end, or open a wall. Opening a wall beside solid plate adds a
+  // cell; opening one between corridors makes a loop, so one of its links closes.
+  function change(B, maze, rand, home, start, trim) {
+    const out = maze.slice(), on = cells(B,maze), dice = rand();
+    const any = list => list[Math.floor(rand()*list.length)];
+    if (dice<.12) {
+      const door = B.touch[home].filter(([,w]) => on[w]);
+      for (const [i] of door) out[i] = 0;
+      out[any(door)[0]] = 1;
+      return out;
+    }
+    if (dice<.12+trim) {
+      const tips = [];
+      for (let a=0; a<on.length; a++) if (on[a] && a!==home && a!==start) {
+        const doors = B.touch[a].filter(([i]) => out[i]);
+        if (doors.length===1 && doors[0][1]!==home) tips.push(doors[0][0]);
+      }
+      if (tips.length) { out[any(tips)] = 0; return out; }
+    }
+    let e, a, b;
+    do { e = Math.floor(rand()*out.length); ({a,b} = B.edges[e]); }
+    while (out[e] || a===home || b===home || !(on[a]||on[b]));
+    if (on[a] && on[b]) {
+      const via = new Map([[a,null]]), q = [a];
+      for (const u of q) for (const [i,w] of B.touch[u]) if (out[i] && !via.has(w)) { via.set(w,[i,u]); q.push(w); }
+      const loop = [];
+      for (let u=b; u!==a; u=via.get(u)[1]) loop.push(via.get(u)[0]);
+      out[any(loop)] = 0;
+    }
+    out[e] = 1;
+    return out;
+  }
+
+  const startOf = n => [0,n-1,n-1,0];       // pinwheel: every handle pulled fully out
+  const over = (x,max) => Math.max(0,x-max);
+  const pinCell = (n,s,i,j) => s[2+j]*n + n-1-s[i];
+
+  // cost counts missed targets, 0 when all are met. taste then ranks the good ones.
+  // Lower is better for both. Gives up early once the sum is past limit.
+  function judge(B, spec, home, mazes, limit=Infinity) {
+    const start = encode(B,startOf(B.n)), goal = encode(B,home);
+    const found = search(B,mazes,start), len = found.dist[goal];
+    if (len<0) return {cost:60-found.size/B.count, taste:0};
+    let cost = (len<spec.lo ? spec.lo-len : over(len,spec.hi))*1.5
+      + .05*over(spec.size[0],found.size) + .05*over(found.size,spec.size[1]), taste = 0;
+    if (cost>limit) return {cost,taste};
+    const kept = live(B,mazes,found);
+    let long = 0, walls = 0;
+    for (const m of kept) {
+      cost += 20*over(spec.cover,sum(cells(B,m))/(B.n*B.n));
+      for (const x of levers(B,m)) { cost += 3*over(x,spec.reach); walls++; if (x>1) long++; }
+    }
+    const lost = droppable(B,kept).length-found.size;
+    taste += spec.w.long*long/walls;
+    cost += lost && 1+spec.lost*Math.min(lost,20);
+    for (let k=0; k<4; k++)
+      cost += over(spec.away,far(B,kept[k],pinCell(B.n,startOf(B.n),k>>1,k&1),pinCell(B.n,home,k>>1,k&1)));
+    if (cost+taste>limit) return {cost,taste};
+    const path = route(found,goal), t = texture(B,found.L,path);
+    cost += 1.5*over(t.corridor,2) + 1.5*over(t.duet,5) + 8*over(.6,t.choice)
+      + 12*over(spec.share,Math.min(...t.share)/len) + 15*over(t.undone/len,spec.undo)
+      + 15*over(spec.stroke,t.stops/len) + 5*over(spec.choice,t.mean);
+    taste += spec.w.undo*t.undone/len + spec.w.turn*t.reversals/len + spec.w.fresh*(1-t.fresh/len)
+      + spec.w.one*t.by.filter(x => x*x===1).length/len + spec.w.choice/t.mean;
+    if (cost+taste>limit) return {cost,taste};
+    const depth = offRoute(B,found,path).depth;
+    cost += .5*over(depth,spec.wander);
+    taste += spec.w.deep*depth/len;
+    if (cost+taste>limit) return {cost,taste};
+    const open = new Uint8Array(B.edges.length).fill(1);
+    for (let i=0; i<4; i++) {
+      const d = search(B,kept.map((m,j) => i===j?open:m),start,false,goal).dist[goal];
+      cost += spec.must*over(d/len,spec.matter);
+      taste += spec.w.rest*d/len/4;
+      if (cost+taste>limit) return {cost,taste};
+    }
+    return {cost, taste, home:goal, kept};
+  }
+
+  // Both pin plates are the same part, so home v0+v1 = n-1. That also makes every
+  // way the plates fit the same puzzle; see assemblies().
+  function homes(n) {
+    const a = (n-1)>>1, out = [];
+    for (let x=1; x<n-1; x++) for (let y=1; y<n-1; y++) out.push([x,y,a,n-1-a]);
+    return out;
+  }
+
+  function generate(seed, level=1, options={}) {
+    if (!LEVELS[level]) throw Error("Level is 0..3");
+    const spec = {n:SIZE, heat:.3, must:30, lost:.1, least:1, trim:.06, rounds:ROUNDS, iterations:ITERATIONS, ...LEVELS[level], ...options, w:{...TASTE,...options.w}};
+    if (![4,5,6].includes(spec.n)) throw Error("Size is 4, 5 or 6");
+    const B = board(spec.n), rand = random(Math.imul(seed|0,0x9E3779B1) ^ Math.imul(level+1,0x85EBCA6B));
+    let best = null, tried = 0;
+    const keep = x => { if (x.kept && (!best || x.cost<best.cost || x.cost===best.cost && x.taste<best.taste)) best = x; };
+    for (let round=0; round<spec.rounds; round++) {
+      const pick = homes(spec.n), home = pick[Math.floor(rand()*pick.length)];
+      const pin = k => pinCell(spec.n,home,k>>1,k&1), gate = k => pinCell(spec.n,startOf(spec.n),k>>1,k&1);
+      let mazes = KEYS.map((_,k) => tree(B,rand,pin(k))), now = judge(B,spec,home,mazes);
+      keep(now);
+      for (let i=0; i<spec.iterations; i++) {
+        tried++;
+        const k = Math.floor(rand()*4), next = mazes.slice();
+        next[k] = change(B,next[k],rand,pin(k),gate(k),spec.trim);
+        if (rand()<.25) next[k] = change(B,next[k],rand,pin(k),gate(k),spec.trim);
+        const heat = spec.heat*(1-i/spec.iterations)+.005;
+        const limit = now.cost+now.taste-heat*Math.log(rand()+1e-9), then = judge(B,spec,home,next,limit);
+        if (then.cost+then.taste<=limit) { mazes=next; now=then; keep(now); }
+      }
+      if (best && best.cost===0 && round+1>=spec.least) break;
+    }
+    if (!best) throw Error("No layout found for this recipe");
+    return layoutOf(B,best,{version:VERSION,seed,level,name:spec.name,misses:+best.cost.toFixed(3),tried});
+  }
+  function layoutOf(B, best, recipe) {
+    const n = B.n, xy = a => [a%n,a/n|0], mazes = {};
+    KEYS.forEach((key,i) => {
+      mazes[key] = {edges:B.edges.filter((_,e) => best.kept[i][e]).map(e => [xy(e.a),xy(e.b)])};
+    });
+    const layout = {n, pitch_units:true, start:startOf(n), home:decode(B,best.home), mazes, recipe};
+    const a = analyze(layout);
+    layout.solution = a.solution;
+    layout.stats = a.stats;
+    return layout;
+  }
+
+  function parse(layout) {
+    const B = board(layout.n), at = new Map(B.edges.map((e,i) => [e.a+","+e.b,i]));
+    const mazes = KEYS.map(key => {
+      const out = new Uint8Array(B.edges.length);
+      for (const [[c,r],[c2,r2]] of layout.mazes[key].edges) {
+        const a = r*B.n+c, b = r2*B.n+c2, i = at.get(Math.min(a,b)+","+Math.max(a,b));
+        if (i===undefined) throw Error("Bad slot in "+key);
+        out[i] = 1;
+      }
+      return out;
+    });
+    return {B, mazes, start:encode(B,layout.start), home:encode(B,layout.home)};
+  }
+
+  // States in which the plates can be dropped together: every pin in a slot.
+  function droppable(B, mazes) {
+    const on = mazes.map(m => cells(B,m)), out = [];
+    for (let u=0; u<B.count; u++) {
+      const p = decode(B,u);
+      if (on.every((c,k) => c[pinCell(B.n,p,k>>1,k&1)])) out.push(u);
+    }
+    return out;
+  }
+
+  // Cells to cross inside one maze between two pin positions, other plates ignored.
+  function far(B, maze, from, to) {
+    const d = new Map([[from,0]]);
+    for (const [u] of d) for (const [i,w] of B.touch[u]) if (maze[i] && !d.has(w)) d.set(w,d.get(u)+1);
+    return d.get(to);
+  }
+
+  function analyze(layout) {
+    const {B,mazes,start,home} = parse(layout), n = B.n;
+    const found = search(B,mazes,start), click = search(B,mazes,start,true);
+    if (found.dist[home]<0) throw Error("Home is unreachable");
+    const path = route(found,home), t = texture(B,found.L,path), off = offRoute(B,found,path);
+    const states = path.map(u => decode(B,u));
+    const open = new Uint8Array(B.edges.length).fill(1);
+    const without = mazes.map((_,i) => search(B,mazes.map((m,j) => i===j?open:m),start).dist[home]);
+    const arms = mazes.map(m => levers(B,m));
+    const exits = mazes.map((m,k) => B.touch[pinCell(n,layout.home,k>>1,k&1)].filter(([i]) => m[i]).length);
+    return {
+      solution: {
+        slides: path.length-1, clicks: click.dist[home],
+        moves: t.moved.map((k,i) => [NAMES[k],t.by[i]]),
+        states
+      },
+      stats: {
+        reachable: found.size, farthest: found.dist[found.order[found.size-1]],
+        slides_without_maze: Object.fromEntries(KEYS.map((k,i) => [k,without[i]])),
+        choices: t.options, mean_choices: +t.mean.toFixed(2),
+        decision_share: +t.choice.toFixed(2), longest_forced_run: t.corridor,
+        longest_two_plate_run: t.duet, reversals: t.reversals, undone: t.undone, fresh: t.fresh,
+        slides_per_plate: t.share, off_route_states: off.states, dead_end_depth: off.depth,
+        cells_used: mazes.map(m => sum(cells(B,m))),
+        longest_wall_lever: arms.map(a => Math.max(0,...a)),
+        home_exits: exits,
+        corridor_to_home: mazes.map((m,k) => far(B,m,pinCell(n,layout.start,k>>1,k&1),pinCell(n,layout.home,k>>1,k&1))),
+        stranded: droppable(B,mazes).filter(u => found.dist[u]<0).length
+      }
+    };
+  }
+
+  // Each plate fits its own bay, or turned half round in the facing bay. Seen in
+  // the bays' own frame, these are all the ways four loose plates go together.
+  function assemblies(layout) {
+    const N = layout.n-1, spin = edges => edges.map(e => e.map(([c,r]) => [N-c,N-r]));
+    const out = [];
+    for (const swapH of [false,true]) for (const swapV of [false,true]) {
+      const mazes = {}, home = layout.home.slice();
+      for (const i of [0,1]) for (const j of [0,1]) mazes[`h${i}v${j}`] = {
+        edges: swapH ? spin(layout.mazes[`h${1-i}v${1-j}`].edges) : layout.mazes[`h${i}v${j}`].edges};
+      if (swapH) { home[0] = N-layout.home[1]; home[1] = N-layout.home[0]; }
+      if (swapV) { home[2] = N-layout.home[3]; home[3] = N-layout.home[2]; }
+      out.push({swapH, swapV, layout:{n:layout.n, pitch_units:true, start:layout.start, home, mazes}});
+    }
+    return out;
+  }
+
+  const api = {VERSION, LEVELS, KEYS, NAMES, generate, analyze, assemblies, startOf};
+  if (typeof module!=="undefined" && module.exports) module.exports = api;
+  if (typeof window!=="undefined") window.Trapdoor = api;
+  if (typeof require!=="undefined" && require.main===module) {
+    const [seed=1,level=1] = process.argv.slice(2).map(Number);
+    console.log(JSON.stringify(generate(seed,level)));
+  }
+})();
+</script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id), T = window.Trapdoor;
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+const SIDES = ["top","bottom","left","right"];
+
+/* ---------- state ---------- */
+const source = $("trapdoor-js").textContent;
+let mark = 0;
+for (let i=0; i<source.length; i++) mark = Math.imul(mark,31)+source.charCodeAt(i) | 0;
+// stack holds net slides: moving the same plate twice in a row is one slide.
+let state = null, edges = null, locked = true;
+const save = () => { try { localStorage.setItem("trapdoor-play",JSON.stringify(state)); } catch {} };
+const wallKey = (a,b) => Math.min(a,b)+"-"+Math.max(a,b);
+
+function readEdges(L) {
+  return T.KEYS.map(k => new Set(L.mazes[k].edges.map(([[c,r],[c2,r2]]) => wallKey(r*L.n+c,r2*L.n+c2))));
+}
+// Walls met when plate k leaves stop q in direction s. Empty means free.
+function walls(k, q, s) {
+  const n = state.layout.n, out = [];
+  for (let o=0; o<2; o++) {
+    const i = k<2?k:o, j = k<2?o:k-2;
+    const c = n-1-(k<2?q:state.pos[i]), r = k<2?state.pos[2+j]:q;
+    const c2 = k<2?c-s:c, r2 = k<2?r:r+s;
+    const inside = c2>=0 && c2<n && r2>=0 && r2<n;
+    if (!inside || !edges[2*i+j].has(wallKey(r*n+c,r2*n+c2))) out.push({i,j,x:(c+c2)/2,y:(r+r2)/2,across:k<2});
+  }
+  return out;
+}
+function reach(k) {
+  let lo=state.pos[k], hi=lo;
+  while (!walls(k,lo,-1).length) lo--;
+  while (!walls(k,hi,1).length) hi++;
+  return [lo,hi];
+}
+const home = p => p.every((x,k) => x===state.layout.home[k]);
+
+/* ---------- geometry, in millimetres of the printed part ---------- */
+const P=8, PIN=2.5, SLOT=2.9, PLAY=.4/P, HOLE=9, BALL=8;
+const AX=16.4, AY=31.1, HX=33.7, VY=36.5, WIN=48.6, RAIL=57, EDGE=63, BODY=66, DISH=84;
+const X0=-68, Y0=-67, W=136, H=168;
+const PAINT = {
+  h:[{top:"#ffc226",side:"#c98a06",lit:"#ffdb74",ridge:"#d99a10"},{top:"#ff8428",side:"#c0520c",lit:"#ffad6e",ridge:"#d8651a"}],
+  v:[{top:"#3d8bf2",side:"#1b4f9e",lit:"#9cc8ff",deep:"#2860ae",ridge:"#2468c4"},{top:"#1fb89a",side:"#0c6b5a",lit:"#8fe8d4",deep:"#137f6c",ridge:"#12917a"}]
+};
+const at = q => (q-(state.layout.n-1)/2)*P;
+const f = x => +x.toFixed(3);
+
+// Outline of a slot: walk every open edge with the wall on the right.
+function slotPath(L, key, cx, cy) {
+  const n=L.n, D=[[1,0],[0,1],[-1,0],[0,-1]], open=new Set(readEdgesOne(L,key)), used=new Set(), R=.8;
+  const has = (c,r,d) => { const c2=c+D[d][0], r2=r+D[d][1]; return c2>=0&&c2<n&&r2>=0&&r2<n&&open.has(wallKey(r*n+c,r2*n+c2)); };
+  const X=(c,a)=>f(cx+at(c)+a), Y=(r,a)=>f(cy+at(r)+a);
+  let out="";
+  for (let r0=0;r0<n;r0++) for (let c0=0;c0<n;c0++) for (let d0=0;d0<4;d0++) {
+    if (!has(c0,r0,d0) || used.has(c0+","+r0+","+d0)) continue;
+    let c=c0,r=r0,d=d0,first=true;
+    do {
+      used.add(c+","+r+","+d);
+      const [dx,dy]=D[d], [rx,ry]=D[(d+1)%4];
+      if (first) out+=`M${X(c,rx*SLOT+dx*P/2)} ${Y(r,ry*SLOT+dy*P/2)}`;
+      first=false; c+=dx; r+=dy;
+      const turn=[1,0,3,2].find(t => has(c,r,(d+t)%4));
+      if (turn===1) {
+        const kx=rx*SLOT-dx*SLOT, ky=ry*SLOT-dy*SLOT;
+        out+=`L${X(c,kx-dx*R)} ${Y(r,ky-dy*R)}Q${X(c,kx)} ${Y(r,ky)} ${X(c,kx+rx*R)} ${Y(r,ky+ry*R)}`;
+      } else if (turn!==0) {
+        out+=`L${X(c,rx*SLOT)} ${Y(r,ry*SLOT)}A${SLOT} ${SLOT} 0 0 0 ${X(c,dx*SLOT)} ${Y(r,dy*SLOT)}`;
+        if (turn===2) out+=`A${SLOT} ${SLOT} 0 0 0 ${X(c,-rx*SLOT)} ${Y(r,-ry*SLOT)}`;
+      }
+      d=(d+turn)%4;
+    } while (c!==c0||r!==r0||d!==d0);
+    out+="Z";
+  }
+  return out;
+}
+const readEdgesOne = (L,key) => L.mazes[key].edges.map(([[c,r],[c2,r2]]) => wallKey(r*L.n+c,r2*L.n+c2));
+
+/* ---------- drawing ---------- */
+let el = {};
+const rr = (x,y,w,h,r) => `M${f(x+r)} ${f(y)}h${f(w-2*r)}a${r} ${r} 0 0 1 ${r} ${r}v${f(h-2*r)}a${r} ${r} 0 0 1 ${-r} ${r}h${f(-(w-2*r))}a${r} ${r} 0 0 1 ${-r} ${-r}v${f(-(h-2*r))}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+const ringPath = (r) => `M${-r} 0a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;
+
+function knob(paint, flat) {
+  const w=flat?17:12, h=flat?12:17;
+  const ridges=[-4,0,4].map(o => flat?`M${o} -3.500v7`:`M-3.500 ${o}h7`).join("");
+  return `<path d="${rr(-w/2+1.1,-h/2+1.8,w,h,3)}" fill="#0b1620" opacity=".35"/>
+    <path d="${rr(-w/2,-h/2+.9,w,h,3)}" fill="${paint.side}"/>
+    <path d="${rr(-w/2,-h/2,w,h,3)}" fill="${paint.top}"/>
+    <path d="${rr(-w/2+.5,-h/2+.5,w-1,h-1,2.6)}" fill="none" stroke="${paint.lit}" stroke-width=".7" opacity=".8"/>
+    <path d="${ridges}" stroke="${paint.ridge}" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="${ridges}" transform="translate(${flat?".9 0":"0 .9"})" stroke="${paint.lit}" stroke-width=".5" stroke-linecap="round" opacity=".9"/>`;
+}
+const marble = id => `<g id="${id}"><g data-spin><circle r="${BALL}" fill="#e5322d" opacity=".93"/><path d="M-6.300 1.600C-3.500 -2.600 1.500 3.600 6.200 -1.400C4.600 4.600 -1.500 1.600 -6.300 1.600z" fill="#fff" opacity=".92"/></g>
+  <circle r="${BALL}" fill="url(#glass)"/><circle r="${BALL-.2}" fill="none" stroke="#7c0f14" stroke-opacity=".7" stroke-width=".4"/>
+  <ellipse cx="-3" cy="-3.800" rx="2.300" ry="1.400" transform="rotate(-40 -3 -3.800)" fill="#fff" opacity=".9"/></g>`;
+
+function draw() {
+  const L=state.layout, n=L.n, half=(n-1)/2*P, defs=[];
+  const hp = [0,1].map(i => {
+    const s=i?1:-1, paint=PAINT.h[i], bx=-at(L.home[i]), y=s*.8, a=Math.sqrt(HOLE*HOLE-.64), out=s*EDGE;
+    const slots=[0,1].map(j => slotPath(L,`h${i}v${j}`,(j?1:-1)*AX,s*AY)).join("");
+    const plan=`M${-HX} ${y}H${f(bx-a)}A${HOLE} ${HOLE} 0 0 ${i?0:1} ${f(bx+a)} ${y}H${HX}V${out}H${-HX}Z`;
+    defs.push(`<clipPath id="cut${i}"><path d="${plan+slots}" clip-rule="evenodd"/></clipPath>`);
+    const b=Math.sqrt(11.2*11.2-.64);
+    const bevel=`M${f(bx-b)} ${y}A11.200 11.200 0 0 ${i?0:1} ${f(bx+b)} ${y}Z`;
+    const rings=[0,1].map(j => {
+      const x=(j?1:-1)*AX+at(n-1-L.home[i]), yy=s*AY+at(L.home[2+j]);
+      return `<g transform="translate(${f(x)} ${f(yy)})"><circle cx=".6" cy="1" r="3.900" fill="none" stroke="#06101a" stroke-opacity=".4" stroke-width="2"/><circle cy=".35" r="3.900" fill="none" stroke="${PAINT.v[j].side}" stroke-width="2"/><circle r="3.900" fill="none" stroke="${PAINT.v[j].top}" stroke-width="1.900"/><circle r="4.600" fill="none" stroke="${PAINT.v[j].lit}" stroke-width=".4" opacity=".8"/></g>`;
+    }).join("");
+    return {plan:plan+slots,slots,paint,bevel,rings};
+  });
+  const vp = [0,1].map(j => {
+    const s=j?1:-1, x=s*.8, by=-at(L.home[2+j]), a=Math.sqrt(HOLE*HOLE-.64), b=Math.sqrt(11.2*11.2-.64);
+    return {plan:`M${x} ${-VY}V${f(by-a)}A${HOLE} ${HOLE} 0 0 ${j?1:0} ${x} ${f(by+a)}V${VY}H${s*EDGE}V${-VY}Z`,
+      bevel:`M${x} ${f(by-b)}A11.200 11.200 0 0 ${j?1:0} ${x} ${f(by+b)}Z`, paint:PAINT.v[j]};
+  });
+  const kw=half+9.1, slotsLid=rr(-kw,-RAIL-6.6,2*kw,13.2,3.4)+rr(-kw,RAIL-6.6,2*kw,13.2,3.4)+rr(-RAIL-6.6,-kw,13.2,2*kw,3.4)+rr(RAIL-6.6,-kw,13.2,2*kw,3.4);
+  const B=3, C=16.2, cw=Math.sqrt(C*C-B*B);
+  // Two windows that share a slim bar, swelling into a collar around the marble.
+  const win = s => `M${-WIN} ${s*B}H${f(-cw)}A${C} ${C} 0 0 ${s<0?1:0} ${f(cw)} ${s*B}H${WIN}V${s*(WIN-3)}a3 3 0 0 ${s<0?0:1} -3 ${s*3}H${-WIN+3}a3 3 0 0 ${s<0?0:1} -3 ${-s*3}Z`;
+  const lid=rr(-BODY,-BODY,2*BODY,2*BODY,11)+win(-1)+win(1)+ringPath(13.9)+slotsLid;
+  const prongs=[45,135,225,315].map(a => `<path d="M9.200 -.7L14.600 -1.300V1.300L9.200 .7A.7 .7 0 0 1 9.200 -.7z" transform="rotate(${a})"/>`).join("");
+  const screws=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b]) => `<g transform="translate(${a*57} ${b*57})"><circle r="3.800" cy=".5" fill="#22313e"/><circle r="3.800" fill="#8ea2b3"/><path d="M-2.400 0h4.800" transform="rotate(${a*b*45})" stroke="#4a5f71" stroke-width="1.100"/></g>`).join("");
+
+  $("board").innerHTML = `<svg viewBox="${X0} ${Y0} ${W} ${H}" aria-hidden="true"><defs>${defs.join("")}
+    <radialGradient id="glass" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#ff9a8c" stop-opacity=".65"/><stop offset=".45" stop-color="#f0453c" stop-opacity=".1"/><stop offset=".8" stop-color="#8e1016" stop-opacity=".35"/><stop offset="1" stop-color="#5e060c" stop-opacity=".75"/></radialGradient>
+    <radialGradient id="bowl" cx=".5" cy=".56" r=".5"><stop offset="0" stop-color="#5c7388"/><stop offset=".72" stop-color="#40566a"/><stop offset="1" stop-color="#263746"/></radialGradient>
+    <clipPath id="inside"><path d="${rr(-BODY+1,-BODY+1,2*BODY-2,2*BODY-2,10)}"/></clipPath></defs>
+    <path d="${rr(-BODY+2,-BODY+3.5,2*BODY-1,2*BODY,11)}" fill="#0b1620" opacity=".22"/>
+    <g id="front">
+      <path d="M-15.500 60H19V${DISH}a16.500 16.500 0 0 1 -34 1z" fill="#0b1620" opacity=".2"/>
+      <path d="M-16 60H16V${DISH}a16 16 0 0 1 -32 0z" fill="#2b3d4c"/>
+      <path d="M-16 58.800H16V${DISH-1.2}a16 16 0 0 1 -32 0z" fill="#5d7890"/>
+      <path d="M-10 60H10V${f(DISH-9.5)}H-10z" fill="#31444f"/><path d="M-5 60H5V${DISH-9}H-5z" fill="#3e5467"/>
+      <circle cy="${DISH-1.2}" r="12.600" fill="url(#bowl)"/><circle cy="${DISH-1.2}" r="12.600" fill="none" stroke="#86a0b6" stroke-width=".7" id="lip"/>
+      <g id="out" visibility="hidden"><ellipse cx="1.200" cy="2" rx="8" ry="7.800" fill="#0b1620" opacity=".3"/>${marble("m2")}</g>
+      <path d="M-16 60H16V68.500H-16z" fill="#0b1620" opacity=".28"/>
+    </g>
+    <path d="${rr(-BODY,-BODY+1.6,2*BODY,2*BODY,11)}" fill="#24333f"/>
+    <g clip-path="url(#inside)">
+      <path d="${rr(-BODY,-BODY,2*BODY,2*BODY,11)}" fill="#2a3947"/>
+      <circle r="10" fill="#05090d"/>
+      ${vp.map((v,j) => `<g id="v${j}"><path d="${v.plan}" fill="#0b1620" opacity=".4" transform="translate(.8 1.200)"/><path d="${v.plan}" fill="${v.paint.deep}"/><path d="${v.bevel}" clip-path="url(#vc${j})" fill="${v.paint.side}"/><clipPath id="vc${j}"><path d="${v.plan}"/></clipPath>
+        ${[-1,1].map(q => `<circle cx="${(j?1:-1)*AX}" cy="${q*AY}" r="4.200" fill="${v.paint.side}" opacity=".55"/>`).join("")}</g>`).join("")}
+      ${hp.map((h,i) => `<g id="s${i}"><path d="${h.plan}" fill-rule="evenodd" fill="#06101a" opacity=".36" transform="translate(1.100 1.900)"/></g>`).join("")}
+      ${hp.map((h,i) => `<g id="h${i}"><path d="${h.slots}" fill="#0a1520" opacity=".52"/><path d="${h.plan}" fill-rule="evenodd" fill="${h.paint.side}" transform="translate(.15 .95)"/><path d="${h.plan}" fill-rule="evenodd" fill="${h.paint.top}"/>
+        <g clip-path="url(#cut${i})"><path d="${h.bevel}" fill="${h.paint.side}"/></g>
+        <path d="${h.plan}" fill="none" stroke="${h.paint.lit}" stroke-width=".35" opacity=".75"/><g data-walls></g></g>`).join("")}
+      ${[0,1].map(j => `<g id="p${j}">${[-1,1].map((q,i) => { const c=PAINT.v[j]; return `<g transform="translate(${(j?1:-1)*AX} ${q*AY})"><circle cx=".7" cy="1" r="${PIN}" fill="#06101a" opacity=".45"/><circle r="${PIN}" fill="${c.side}"/><circle r="${PIN-.35}" cx="-.1" cy="-.2" fill="${c.top}"/><circle r="1.300" cx="-.35" cy="-.5" fill="${c.lit}"/><g data-pin="${i}"></g></g>`; }).join("")}</g>`).join("")}
+      ${hp.map((h,i) => `<g id="r${i}">${h.rings}</g>`).join("")}
+      <path d="${rr(-kw,-RAIL-6.6,2*kw,13.2,3.4)+rr(-kw,RAIL-6.6,2*kw,13.2,3.4)}" fill="#3a1c00" opacity=".26"/>
+      <path d="${lid}" fill-rule="evenodd" fill="#06101a" opacity=".34" transform="translate(1.300 2.200)"/>
+    </g>
+    <g id="well"><g data-shade><ellipse cx="1" cy="1.600" rx="8.200" ry="8" fill="#06101a" opacity=".28"/></g>${marble("m1")}</g>
+    <g fill="#33475a" transform="translate(.2 .9)">${prongs}</g><g fill="#6d879d">${prongs}</g>
+    <path d="${lid}" fill-rule="evenodd" fill="#33475a" transform="translate(0 .8)"/>
+    <path d="${lid}" fill-rule="evenodd" fill="#4f687e"/>
+    <path d="${lid}" fill="none" stroke="#829bb0" stroke-width=".5" opacity=".8"/>
+    ${screws}
+    <g id="ghost"></g>
+    ${[0,1].map(i => `<g id="k${i}"><g data-k>${knob(PAINT.h[i],true)}</g></g>`).join("")}
+    ${[0,1].map(j => `<g id="k${2+j}"><g data-k>${knob(PAINT.v[j],false)}</g></g>`).join("")}
+  </svg>` + SIDES.map((s,k) => `<div class="grip ${k<2?"h":"v"}" role="slider" tabindex="0" data-k="${k}" aria-label="${s[0].toUpperCase()+s.slice(1)} handle" aria-orientation="${k<2?"horizontal":"vertical"}" aria-valuemin="1" aria-valuemax="${n}"></div>`).join("");
+  el = {h:[$("h0"),$("h1")],s:[$("s0"),$("s1")],r:[$("r0"),$("r1")],v:[$("v0"),$("v1")],p:[$("p0"),$("p1")],k:[0,1,2,3].map(k=>$("k"+k)),grip:[...document.querySelectorAll(".grip")]};
+  el.grip.forEach(bind);
+  state.pos.forEach((x,k) => place(k,x));
+  setMarble(state.won?"out":"well");
+  tell();
+}
+const see=[0,0,0,0];
+function place(k, x) {
+  see[k]=x;
+  const d=f(at(x)), g=el.grip[k];
+  if (k<2) { for (const e of [el.h[k],el.s[k],el.r[k]]) e.setAttribute("transform",`translate(${d} 0)`); }
+  else for (const e of [el.v[k-2],el.p[k-2]]) e.setAttribute("transform",`translate(0 ${d})`);
+  const x1=k<2?d:(k===2?-RAIL:RAIL), y1=k<2?(k?RAIL:-RAIL):d;
+  el.k[k].setAttribute("transform",`translate(${x1} ${y1})`);
+  g.style.left=f((x1-X0)/W*100)+"%"; g.style.top=f((y1-Y0)/H*100)+"%";
+}
+
+/* ---------- motion ---------- */
+const moving={}; let frame=0;
+function run(name, ms, step, done) {
+  if (calm.matches) ms=0;
+  moving[name]={t0:performance.now(),ms,step,done};
+  if (!ms) return finish(name);
+  if (!frame) frame=requestAnimationFrame(tick);
+}
+function finish(name) { const m=moving[name]; if (!m) return; delete moving[name]; m.step(1); m.done?.(); }
+function tick(now) {
+  frame=0;
+  for (const name of Object.keys(moving)) {
+    const m=moving[name]; if (!m) continue;
+    const t=(now-m.t0)/m.ms;
+    if (t>=1) finish(name); else m.step(Math.max(0,t));
+  }
+  if (Object.keys(moving).length && !frame) frame=requestAnimationFrame(tick);
+}
+const soft = t => 1-(1-t)**3;
+function glide(k, to, ms, done) {
+  const from=see[k];
+  run("plate"+k,ms,t => place(k,from+(to-from)*soft(t)),done);
+}
+
+/* ---------- marble ---------- */
+function setMarble(where) {
+  const w=$("well"), o=$("out");
+  w.setAttribute("visibility",where==="well"?"visible":"hidden");
+  o.setAttribute("visibility",where==="out"?"visible":"hidden");
+  w.setAttribute("transform","scale(1)"); w.style.opacity=1; w.querySelector("[data-shade]").style.opacity=1;
+  o.setAttribute("transform",`translate(0 ${DISH-1.2})`);
+}
+function drop() {
+  const w=$("well"), o=$("out"), shade=w.querySelector("[data-shade]"), spin=w.querySelector("[data-spin]"), roll=o.querySelector("[data-spin]");
+  shade.style.opacity=0;
+  run("marble",460,t => {
+    const d=t*t;
+    w.setAttribute("transform",`scale(${f(1-.42*d)})`);
+    spin.setAttribute("transform",`rotate(${f(70*d)})`);
+    w.style.opacity=f(t<.6?1:1-(t-.6)/.4);
+  },() => {
+    w.setAttribute("visibility","hidden");
+    run("marble",calm.matches?0:240,()=>{},() => {
+      o.setAttribute("visibility","visible");
+      const y0=BODY-10, y1=DISH-1.2;
+      run("marble",1250,t => {
+        // rolls in, climbs the far lip, rocks back to rest
+        const a=Math.min(1,t/.26), e=Math.max(0,(t-.26)/.74);
+        const y=t<.26 ? y0+(y1-y0)*a*(.55+.45*a) : y1+4*Math.exp(-3.6*e)*Math.sin(e*13)*(1-e);
+        o.setAttribute("transform",`translate(0 ${f(y)})`);
+        roll.setAttribute("transform",`rotate(${f((y-y1)*14)}) scale(1 ${f(.75+.25*Math.cos((y-y1)*.5))})`);
+      },celebrate);
+    });
+  });
+}
+function celebrate() {
+  locked=false; tell();
+  const n=slides(), best=state.layout.solution.slides;
+  say(`Out it rolls. ${n} ${n===1?"slide":"slides"}${n<=best?", the fewest possible.":`. The fewest possible is ${best}.`}`);
+}
+
+/* ---------- play ---------- */
+const slides = () => state.stack.length;
+const say = text => { $("say").textContent=text; };
+function tell() {
+  $("count").textContent=slides();
+  const still=locked||state.won;
+  $("board").dataset.still=still;
+  $("undo").disabled=still||!slides();
+  $("restart").disabled=locked||(!slides()&&!state.won);
+  $("hint").disabled=still;
+  el.grip?.forEach((g,k) => {
+    g.setAttribute("aria-valuenow",state.pos[k]+1);
+    g.setAttribute("aria-valuetext",`Stop ${state.pos[k]+1} of ${state.layout.n}`);
+    g.setAttribute("aria-disabled",still);
+  });
+}
+function commit(k, to) {
+  const from=state.pos[k];
+  if (to===from) return;
+  const top=state.stack.at(-1);
+  if (top && top[0]===k) { top[2]=to; if (top[1]===to) state.stack.pop(); } else state.stack.push([k,from,to]);
+  state.pos[k]=to; clearGhost(); say("");
+  if (home(state.pos)) { state.won=true; locked=true; }
+  save(); tell();
+}
+function settle(k, to, ms=130) {
+  commit(k,to);
+  glide(k,to,ms,state.won?drop:null);
+}
+let shown="", fade=0;
+function block(k, q, s, hold) {
+  const id=[k,q,s].join();
+  if (hold && shown===id) return;
+  clearBlock(); shown=id;
+  for (const w of walls(k,q,s)) {
+    const x=(w.j?1:-1)*AX+at(w.x), y=(w.i?1:-1)*AY+at(w.y), l=7, t=2.2, c="flash"+(hold?" hold":"");
+    el.h[w.i].querySelector("[data-walls]").insertAdjacentHTML("beforeend",
+      `<rect class="${c}" x="${f(x-(w.across?t:l)/2)}" y="${f(y-(w.across?l:t)/2)}" width="${w.across?t:l}" height="${w.across?l:t}" rx="1.100" fill="#fff" stroke="#d3121f" stroke-width="1"/>`);
+    el.p[w.j].querySelector(`[data-pin="${w.i}"]`).insertAdjacentHTML("beforeend",
+      `<g class="${c}"><circle r="${PIN}" fill="#fff" fill-opacity=".55"/><circle r="${PIN+.2}" fill="none" stroke="#d3121f" stroke-width="1"/></g>`);
+  }
+  if (!hold) fade=setTimeout(clearBlock,950);
+}
+function releaseBlock() {
+  if (!shown) return;
+  document.querySelectorAll(".flash.hold").forEach(e => e.classList.remove("hold"));
+  clearTimeout(fade); fade=setTimeout(clearBlock,950);
+}
+function clearBlock() { clearTimeout(fade); shown=""; document.querySelectorAll(".flash").forEach(e => e.remove()); }
+
+let drag=null;
+function bind(g) {
+  const k=+g.dataset.k;
+  g.addEventListener("pointerdown",e => {
+    if (e.button || drag || locked || state.won) return;
+    e.preventDefault(); g.focus({focusVisible:false}); finish("plate"+k);
+    try { g.setPointerCapture(e.pointerId); } catch {}
+    const [lo,hi]=reach(k), box=$("board").getBoundingClientRect();
+    drag={k,id:e.pointerId,lo,hi,at:k<2?e.clientX:e.clientY,from:state.pos[k],unit:box.width/W*P};
+    clearBlock();
+  });
+  g.addEventListener("pointermove",e => {
+    if (!drag || drag.id!==e.pointerId || drag.k!==k) return;
+    const want=drag.from+((k<2?e.clientX:e.clientY)-drag.at)/drag.unit, x=Math.min(drag.hi+PLAY,Math.max(drag.lo-PLAY,want));
+    place(k,x);
+    if (want>drag.hi+.22) block(k,drag.hi,1,true); else if (want<drag.lo-.22) block(k,drag.lo,-1,true); else if (shown) releaseBlock();
+    // The marble goes as soon as the last bite lines up, hand still on the handle.
+    const h=state.layout.home[k];
+    if (h!==state.pos[k] && Math.abs(x-h)<.1 && home(state.pos.map((p,i) => i===k?h:p))) { drag=null; releaseBlock(); settle(k,h,60); }
+  });
+  const end = e => {
+    if (!drag || drag.id!==e.pointerId || drag.k!==k) return;
+    const to=Math.min(drag.hi,Math.max(drag.lo,Math.round(see[k])));
+    drag=null; releaseBlock(); settle(k,to);
+  };
+  g.addEventListener("pointerup",end); g.addEventListener("pointercancel",end); g.addEventListener("lostpointercapture",end);
+  g.addEventListener("keydown",e => {
+    const s={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,-1],ArrowDown:[1,1]}[e.key];
+    if (!s || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (s[0]!==(k<2?0:1) || drag || locked || state.won) return;
+    finish("plate"+k);
+    const q=state.pos[k];
+    if (walls(k,q,s[1]).length) {
+      block(k,q,s[1],false); say("Blocked by the pin that lit up.");
+      place(k,q+s[1]*PLAY); glide(k,q,160);
+    } else { clearBlock(); settle(k,q+s[1]); }
+  });
+}
+// A tap on a plate or pin points at the handle that moves it.
+$("board").addEventListener("pointerdown",e => {
+  if (e.target.closest(".grip") || locked || state.won) return;
+  const g=e.target.closest("[id^=h],[id^=v],[id^=p],[id^=r]"), m=g && /^([hvpr])([01])$/.exec(g.id);
+  if (m) nudge(/[hr]/.test(m[1])?+m[2]:2+ +m[2]);
+});
+function nudge(k) {
+  const g=el.k[k].querySelector("[data-k]"), s=state.pos[k]>1?-1:1;
+  g.style.setProperty("--nx",k<2?s*2.5+"px":"0px"); g.style.setProperty("--ny",k<2?"0px":s*2.5+"px");
+  g.classList.remove("nudge"); void g.getBoundingClientRect(); g.classList.add("nudge");
+}
+
+function clearGhost() { const g=$("ghost"); if (g) g.innerHTML=""; }
+function hint() {
+  if (locked || state.won) return;
+  const step=T.analyze({...state.layout,start:[...state.pos]}).solution.moves[0];
+  const k=T.NAMES.indexOf(step[0]), to=state.pos[k]+step[1], n=Math.abs(step[1]);
+  const x=k<2?at(to):(k===2?-RAIL:RAIL), y=k<2?(k?RAIL:-RAIL):at(to), w=k<2?17:12, h=k<2?12:17;
+  clearBlock();
+  $("ghost").innerHTML=`<path class="ghost" d="${rr(x-w/2,y-h/2,w,h,3)}" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="1.100" stroke-dasharray="2.400 1.500"/>`;
+  nudge(k);
+  say(`Slide the ${SIDES[k]} handle ${k<2?(step[1]>0?"right":"left"):(step[1]>0?"down":"up")} ${["","one stop","two stops","three stops","four stops","five stops"][n]}.`);
+}
+function undo() {
+  if (locked || state.won || !slides() || drag) return;
+  const [k,from]=state.stack.pop();
+  state.pos[k]=from; clearGhost(); clearBlock(); say(""); save(); tell(); glide(k,from,180);
+}
+function restart() {
+  if (locked || drag) return;
+  const was=state.won;
+  state.pos=[...state.layout.start]; state.stack=[]; state.won=false;
+  clearGhost(); clearBlock(); say(""); save();
+  state.pos.forEach((p,k) => glide(k,p,320));
+  if (was) setMarble("well");
+  tell();
+}
+
+/* ---------- making puzzles ---------- */
+let worker=null, job=0, spare=null; const waiting=new Map();
+try {
+  const url=URL.createObjectURL(new Blob(["self.window=self;\n",source,"\nonmessage=e=>{const[id,s,l]=e.data;try{postMessage([id,self.Trapdoor.generate(s,l)])}catch(x){postMessage([id,null])}}"],{type:"text/javascript"}));
+  worker=new Worker(url);
+  worker.onmessage=e => { const go=waiting.get(e.data[0]); waiting.delete(e.data[0]); go?.(e.data[1]); };
+  worker.onerror=e => { e.preventDefault(); worker=null; for (const go of waiting.values()) go(undefined); waiting.clear(); };
+} catch { worker=null; }
+const here = (seed,level) => { try { return T.generate(seed,level); } catch { return null; } };
+function make(seed, level) {
+  if (!worker) return new Promise(r => setTimeout(() => r(here(seed,level)),30));
+  return new Promise(r => { const id=++job; waiting.set(id,r); worker.postMessage([id,seed,level]); }).then(L => L===undefined?here(seed,level):L);
+}
+const anySeed = () => 1+Math.floor(Math.random()*9999);
+let latest=0;
+async function open(seed, level, asked=true) {
+  const turn=++latest; locked=true; drag=null;
+  if (state) tell();
+  levelButtons(level); $("seed").value=seed;
+  const wait=setTimeout(() => say("Cutting a new puzzle…"),250);
+  let L=spare && spare.seed===seed && spare.level===level ? spare.layout : await make(seed,level);
+  // A rare number with no good puzzle moves on to the next one.
+  for (let i=0; !L && i<5 && turn===latest; i++) L=await make(++seed,level);
+  clearTimeout(wait);
+  if (turn!==latest) return;
+  if (!L) { say("That puzzle could not be made. Try another number."); locked=!state; if (state) { levelButtons(state.level); $("seed").value=state.seed; tell(); } return; }
+  Object.keys(moving).forEach(k => delete moving[k]);
+  show({mark,seed,level,layout:L,pos:[...L.start],stack:[],won:false}); save(); say("");
+  if (asked) setTimeout(() => { if (turn===latest && !slides() && !drag) nudge(0); },350);
+  const next=anySeed();
+  spare=null;
+  if (worker) make(next,level).then(x => { if (x && turn===latest) spare={seed:next,level,layout:x}; });
+}
+function show(s) { state=s; edges=readEdges(s.layout); locked=false; $("seed").value=s.seed; levelButtons(s.level); draw(); }
+function levelButtons(level) {
+  $("levels").innerHTML||($("levels").innerHTML=T.LEVELS.map((l,i) => `<button type="button" data-level="${i}">${l.name}</button>`).join(""));
+  for (const b of $("levels").children) b.setAttribute("aria-pressed",+b.dataset.level===level);
+}
+$("levels").onclick = e => { const b=e.target.closest("button"); if (b) open(+($("seed").value.replace(/\D/g,"")||1),+b.dataset.level); };
+$("fresh").onclick = () => { const l=+document.querySelector("#levels [aria-pressed=true]").dataset.level; open(spare?.level===l?spare.seed:anySeed(),l); };
+$("pick").onsubmit = e => { e.preventDefault(); const s=parseInt($("seed").value.replace(/\D/g,""),10); if (s>0) open(s,state?.level??0); else $("seed").value=state?.seed??1; };
+$("undo").onclick=undo; $("restart").onclick=restart; $("hint").onclick=hint;
+addEventListener("keydown",e => { if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==="z" && e.target.tagName!=="INPUT") { e.preventDefault(); undo(); } });
+
+/* ---------- start, keeping the game through reloads ---------- */
+function sound(s) {
+  try {
+    const n=s.layout.n, ok=a => Array.isArray(a)&&a.length===4&&a.every(x => Number.isInteger(x)&&x>=0&&x<n);
+    return s.mark===mark && ok(s.pos) && ok(s.layout.start) && ok(s.layout.home) && Array.isArray(s.stack) && s.layout.solution.slides>0 && T.analyze({...s.layout,start:s.pos}) && true;
+  } catch { return false; }
+}
+function start(data) {
+  let s=data?.layout?data:null;
+  if (!s) try { s=JSON.parse(localStorage.getItem("trapdoor-play")); } catch {}
+  if (s && sound(s)) { show(s); return; }
+  open(s?.seed>0?s.seed:3, s?.level in T.LEVELS?s.level:0);
+}
+window.claude?.hot?.snapshot(() => state);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>

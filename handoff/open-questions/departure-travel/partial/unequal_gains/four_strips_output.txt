@@ -1,0 +1,14 @@
+0 LP 5.917197 new 5.84707
+1 LP 5.916195 new 5.89804
+2 LP 5.916152 new 5.91578
+3 LP 5.916152 new 5.9155
+4 LP 5.916151 new 5.91566
+5 LP 5.916151 new 5.91572
+6 LP 5.91615 new 5.91577
+7 LP 5.916149 new 5.91575
+8 LP 5.916148 new 5.91585
+9 LP 5.916147 new 5.91591
+10 LP 5.916147 new 5.91612
+11 LP 5.916147 new 5.91614
+5.9161466152166975 [('lin', (0, 0), np.float64(0.5821)), ('lin', (0, 1), np.float64(0.3815)), ('lin', (-1, -1), np.float64(0.0083)), ('strip', 11, np.float64(0.0011)), ('strip', 12, np.float64(0.0023)), ('strip', 13, np.float64(0.0007)), ('strip', 14, np.float64(0.0016)), ('strip', 15, np.float64(0.0016)), ('strip', 16, np.float64(0.0069)), ('strip', 17, np.float64(0.0047)), ('strip', 18, np.float64(0.0046)), ('strip', 19, np.float64(0.0047))]
+[(np.float64(0.0186), np.float64(0.335)), (np.float64(-0.7182), np.float64(0.122)), (np.float64(-0.717), np.float64(0.0)), (np.float64(-0.7145), np.float64(0.001)), (np.float64(-0.712), np.float64(0.0)), (np.float64(-0.7108), np.float64(0.0)), (np.float64(-0.7083), np.float64(0.0)), (np.float64(-0.7034), np.float64(0.001)), (np.float64(-0.6974), np.float64(0.001)), (np.float64(-0.6962), np.float64(0.099)), (np.float64(-0.0198), np.float64(0.043)), (np.float64(-0.0178), np.float64(0.398))]

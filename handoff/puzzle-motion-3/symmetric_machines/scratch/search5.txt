@@ -1,0 +1,6 @@
+longest: 15 moves, 5 plays, rule 32221, start 2, goal 0
+longest without a step back: 9 moves, 5 plays, rule 32223, start 2, goal 0
+
+real	0m2.960s
+user	0m2.950s
+sys	0m0.004s

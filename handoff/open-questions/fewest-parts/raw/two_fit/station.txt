@@ -1,0 +1,3 @@
+PairGates: 72 conclusions in 41.2 s. Axioms: Classical.choice, Quot.sound, propext. Not listed in CLAIMS.
+EveryRuleBars: 79 conclusions in 74.4 s. Axioms: Classical.choice, Quot.sound, propext. Not listed in CLAIMS.
+151 conclusions checked in 2 files. Axioms used: Classical.choice, Quot.sound, propext

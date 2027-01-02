@@ -14,6 +14,10 @@ Main results.
 * `toggle_divides`: the turnstile with `k` passes builds the one with `m` passes iff `k` divides `m`.
 * `square_independent`: the types `(i+1, (i+1)^2)` are independent. None is built from all others.
 * `no_list_of_boxes`: no list indexed by the natural numbers contains all closed boxes of types.
+* `no_endless_passage`: lanes with stops never join two different places for good.
+* `least_copies`: with turnstiles of one pass the turnstile `(P, Q)` needs exactly `P + Q` copies.
+* `no_remote_control`: if using a passage changes only that passage, then a traveller who starts
+  at `a` can change whether `d` is reachable from `c` only if it could itself have gone to `d`.
 -/
 
 namespace Travellers
@@ -448,6 +452,17 @@ theorem cut_rule {V : Type} (N : Net V) (a b : V) (P Q : Nat) :
   · intro c w
     exact counts_iff c w [] start (Plays.nil _)
 
+/-- **No endless passage.** If every lane has stops, the lead of the trips from `a` to `b` over the
+trips back never exceeds the stops of the lanes that touch `a`, unless `a` and `b` are the same
+place. Locks between the lanes only forbid plays, so the bound holds for interlocked lanes too. -/
+theorem no_endless_passage {V : Type} {N : Net V} {a b : V} (ne : a ≠ b)
+    {w : List (Bool × Bool)} {f : State} (pl : Plays N a b start w f) :
+    net w ≤ cap N (fun v => v = a) := by
+  have h := flow_le_cap (fun v => v = a) (plays_within pl (within_start N))
+  have e := plays_flow (X := fun v => v = a) rfl (fun e => ne e.symm) pl
+  rw [flow_start] at e
+  omega
+
 /-! ## What a box of turnstile types can build -/
 
 /-- A box of types, unlimited supply of each. -/
@@ -710,10 +725,241 @@ where
     have np : ¬ p := fun hp => h.2 hp hp
     exact np (h.1 np)
 
+/-- Building is a closure: what can be built from built turnstiles can be built at once. -/
+theorem builds_closed (S : Box) (P Q : Nat) : Builds (Builds S) P Q ↔ Builds S P Q := by
+  have lift : ∀ {x y}, Sum (Builds S) x y → ∃ y', y ≤ y' ∧ Sum S x y' := by
+    have add : ∀ {x y p q : Nat}, Sum S x y → Sum S p q → Sum S (x + p) (y + q) := by
+      intro x y p q h k
+      induction k with
+      | zero => exact h
+      | one _ s ih => rw [← Nat.add_assoc, ← Nat.add_assoc]; exact Sum.one ih s
+      | two _ s ih => rw [← Nat.add_assoc, ← Nat.add_assoc]; exact Sum.two ih s
+    intro x y h
+    induction h with
+    | zero => exact ⟨0, Nat.le_refl _, Sum.zero⟩
+    | @one x y p q _ t ih =>
+      obtain ⟨y', le, s⟩ := ih
+      obtain ⟨_, q', s1, h1, _⟩ := (builds_iff S p q).1 t
+      exact ⟨y' + q', by omega, add s s1⟩
+    | @two x y p q _ t ih =>
+      obtain ⟨y', le, s⟩ := ih
+      obtain ⟨p', _, _, _, s2, h2⟩ := (builds_iff S p q).1 t
+      exact ⟨y' + p', by omega, add s s2.symm⟩
+  constructor
+  · intro h
+    obtain ⟨x, y, s1, h1, s2, h2⟩ := (builds_iff _ _ _).1 h
+    obtain ⟨y', k1, t1⟩ := lift s1
+    obtain ⟨x', k2, t2⟩ := lift s2.symm
+    exact (builds_iff _ _ _).2 ⟨x', y', t1, by omega, t2.symm, by omega⟩
+  · exact builds_self
+
+/-! ## Exact number of copies -/
+
+/-- A network of one-pass turnstiles that stands in for `(P, Q)` has at least `P + Q` of them. -/
+theorem copies_needed {V : Type} {N : Net V} {a b : V} {P Q : Nat} (u : Uses (only 1 0) N)
+    (sim : Simulates N a b P Q) : P + Q ≤ N.size := by
+  obtain ⟨all, ⟨X, ha, hb, e⟩, _⟩ := (cut_rule N a b P Q).1 sim
+  have q := (all X ha hb).2
+  have both : ∀ n, n ≤ N.size →
+      sumTo n (fun i => if chi X (N.tail i) = chi X (N.head i) then 0
+        else if chi X (N.tail i) = 1 then (N.up i : Int) else (N.down i : Int)) +
+      sumTo n (fun i => if chi X (N.tail i) = chi X (N.head i) then 0
+        else if chi X (N.tail i) = 1 then (N.down i : Int) else (N.up i : Int)) ≤ n := by
+    intro n
+    induction n with
+    | zero => intro _; simp [sumTo]
+    | succ n ih =>
+      intro hn
+      have h := ih (by omega)
+      have one : N.up n + N.down n = 1 := by
+        rcases u n (by omega) with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+      simp only [sumTo]
+      by_cases e : chi X (N.tail n) = chi X (N.head n)
+      · simp only [e, if_true]; omega
+      · by_cases o : chi X (N.tail n) = 1
+        · rw [o] at e
+          simp only [o, e, if_true, if_false]; omega
+        · simp only [o, e, if_false]; omega
+  have h := both N.size (Nat.le_refl _)
+  have e' := e
+  unfold cap at e'
+  unfold capIn at q
+  omega
+
+/-- `P` forward and `Q` backward one-pass turnstiles side by side. -/
+def sideBySide (P Q : Nat) : Net Bool where
+  size := P + Q
+  tail := fun i => decide (i < P)
+  head := fun i => !decide (i < P)
+  up := fun _ => 1
+  down := fun _ => 0
+
+/-- **Exactly `P + Q` copies.** The least number of one-pass turnstiles that stand in for the
+turnstile `(P, Q)` is `P + Q`, one less than its number of states. -/
+theorem least_copies (P Q : Nat) :
+    (∃ (V : Type) (N : Net V) (a b : V), Uses (only 1 0) N ∧ Simulates N a b P Q ∧
+      N.size = P + Q) ∧
+    ∀ (V : Type) (N : Net V) (a b : V), Uses (only 1 0) N → Simulates N a b P Q →
+      P + Q ≤ N.size := by
+  refine ⟨⟨Bool, sideBySide P Q, true, false, fun _ _ => Or.inl ⟨rfl, rfl⟩, ?_, rfl⟩,
+    fun V N a b u sim => copies_needed u sim⟩
+  have ones : ∀ n : Nat, sumTo n (fun _ => (1 : Int)) = n := by
+    intro n
+    induction n with
+    | zero => rfl
+    | succ n ih => simp only [sumTo, ih]; omega
+  have val : ∀ X : Bool → Prop, X true → ¬ X false →
+      cap (sideBySide P Q) X = P ∧ capIn (sideBySide P Q) X = Q := by
+    intro X ht hf
+    constructor
+    · have h := sumTo_append P Q (fun _ => 1) (fun _ => 0)
+      rw [ones, sumTo_zero, Int.add_zero] at h
+      rw [← h]
+      refine sumTo_congr (fun i _ => ?_)
+      by_cases l : i < P <;> simp [sideBySide, l, chi, ht, hf]
+    · have h := sumTo_append P Q (fun _ => 0) (fun _ => 1)
+      rw [ones, sumTo_zero, Int.zero_add] at h
+      rw [← h]
+      refine sumTo_congr (fun i _ => ?_)
+      by_cases l : i < P <;> simp [sideBySide, l, chi, ht, hf]
+  refine (cut_rule _ _ _ _ _).2 ⟨fun X ht hf => ?_, ⟨fun v => v = true, rfl, by simp, ?_⟩,
+    ⟨fun v => v = true, rfl, by simp, ?_⟩⟩
+  · obtain ⟨h1, h2⟩ := val X ht hf
+    rw [h1, h2]; exact ⟨Int.le_refl _, Int.le_refl _⟩
+  · exact (val (fun v => v = true) rfl (by simp)).1
+  · exact (val (fun v => v = true) rfl (by simp)).2
+
+/-! ## No remote control
+
+Here the devices are arbitrary. A passage may have any memory and may be one-way, random or
+breakable. The only assumption is that using a passage changes nothing but that passage. -/
+
+section Remote
+variable {V W : Type}
+
+/-- Places joined by single passes, in a world whose state changes on the way. -/
+inductive Trip (pass : V → W → V → W → Prop) (x : V) (s : W) : V → W → Prop
+  | refl : Trip pass x s x s
+  | tail {y t z u} : Trip pass x s y t → pass y t z u → Trip pass x s z u
+
+/-- The passage from `x` to `y` can be used now. -/
+def Open (pass : V → W → V → W → Prop) (s : W) (x y : V) : Prop := ∃ t, pass x s y t
+
+/-- Some walk leads from `x` to `y`. -/
+def Can (pass : V → W → V → W → Prop) (s : W) (x y : V) : Prop := ∃ t, Trip pass x s y t
+
+/-- Using a passage between `x` and `y` changes only passages between `x` and `y`. -/
+def Local (pass : V → W → V → W → Prop) : Prop :=
+  ∀ x s y t, pass x s y t → ∀ u v, ¬ (u = x ∧ v = y) → ¬ (u = y ∧ v = x) →
+    (Open pass t u v ↔ Open pass s u v)
+
+/-- Places joined by passages that are open now, with the world frozen. -/
+inductive Frozen (pass : V → W → V → W → Prop) (s : W) (x : V) : V → Prop
+  | refl : Frozen pass s x x
+  | tail {y z} : Frozen pass s x y → Open pass s y z → Frozen pass s x z
+
+variable {pass : V → W → V → W → Prop}
+
+/-- A walk changes only passages with both ends within its reach. -/
+theorem trip_same (loc : Local pass) {x y : V} {s t : W} (w : Trip pass x s y t) :
+    ∀ u v, ¬ (Can pass s x u ∧ Can pass s x v) → (Open pass t u v ↔ Open pass s u v) := by
+  induction w with
+  | refl => exact fun _ _ _ => Iff.rfl
+  | @tail y t z u w p ih =>
+    intro a b h
+    have cy : Can pass s x y := ⟨_, w⟩
+    have cz : Can pass s x z := ⟨_, Trip.tail w p⟩
+    rw [loc y t z u p a b (fun e => h ⟨e.1 ▸ cy, e.2 ▸ cz⟩) (fun e => h ⟨e.1 ▸ cz, e.2 ▸ cy⟩)]
+    exact ih a b h
+
+/-- Within reach means reachable through the passages that are open at the start. -/
+theorem can_iff_frozen (loc : Local pass) {x y : V} {s : W} :
+    Can pass s x y ↔ Frozen pass s x y := by
+  have out : ∀ {y z}, Can pass s x y → Open pass s y z → Can pass s x z := by
+    rintro y z ⟨t, w⟩ o
+    apply Classical.byContradiction
+    intro no
+    obtain ⟨u, p⟩ := (trip_same loc w y z (fun h => no h.2)).2 o
+    exact no ⟨u, Trip.tail w p⟩
+  constructor
+  · rintro ⟨t, w⟩
+    induction w with
+    | refl => exact Frozen.refl
+    | @tail y t z u w p ih =>
+      -- the frozen region is closed under open passages, so the first exit would be a contradiction
+      apply Classical.byContradiction
+      intro no
+      have inside : ∀ {y t}, Trip pass x s y t → ∀ u v,
+          ¬ (Frozen pass s x u ∧ Frozen pass s x v) →
+          Frozen pass s x y ∧ (Open pass t u v ↔ Open pass s u v) := by
+        intro y t w
+        induction w with
+        | refl => exact fun _ _ _ => ⟨Frozen.refl, Iff.rfl⟩
+        | @tail y t z u _ p ih =>
+          intro a b h
+          have fy := (ih a b h).1
+          have fz : Frozen pass s x z := by
+            apply Classical.byContradiction
+            intro no
+            exact no (Frozen.tail fy ((ih y z (fun h => no h.2)).2.1 ⟨_, p⟩))
+          refine ⟨fz, ?_⟩
+          rw [loc y t z u p a b (fun e => h ⟨e.1 ▸ fy, e.2 ▸ fz⟩)
+            (fun e => h ⟨e.1 ▸ fz, e.2 ▸ fy⟩)]
+          exact (ih a b h).2
+      exact no (Frozen.tail ih ((inside w y z (fun h => no h.2)).2.1 ⟨_, p⟩))
+  · intro f
+    induction f with
+    | refl => exact ⟨s, Trip.refl⟩
+    | tail _ o ih => exact out ih o
+
+/-- **No remote control.** Suppose using a passage changes nothing but that passage. If a
+traveller at `a` cannot get to `d`, then no walk from `a` changes whether `d` can be reached
+from `c`. So such parts never make a switch that works at a distance. -/
+theorem no_remote_control (loc : Local pass) {a b c d : V} {s t : W} (w : Trip pass a s b t)
+    (far : ¬ Can pass s a d) : Can pass t c d ↔ Can pass s c d := by
+  have same : ∀ u v, ¬ (Frozen pass s a u ∧ Frozen pass s a v) →
+      (Open pass t u v ↔ Open pass s u v) :=
+    fun u v h => trip_same loc w u v
+      (fun k => h ⟨(can_iff_frozen loc).1 k.1, (can_iff_frozen loc).1 k.2⟩)
+  rw [can_iff_frozen loc, can_iff_frozen loc]
+  rw [can_iff_frozen loc] at far
+  constructor
+  · intro f
+    have : ∀ {y}, Frozen pass t c y → Frozen pass s c y ∨ Frozen pass s a y := by
+      intro y f
+      induction f with
+      | refl => exact Or.inl Frozen.refl
+      | @tail y z _ o ih =>
+        by_cases both : Frozen pass s a y ∧ Frozen pass s a z
+        · exact Or.inr both.2
+        · have o' := (same y z both).1 o
+          rcases ih with h | h
+          · exact Or.inl (Frozen.tail h o')
+          · exact Or.inr (Frozen.tail h o')
+    exact (this f).resolve_right far
+  · intro f
+    have : ∀ {y}, Frozen pass s c y → Frozen pass t c y ∨ Frozen pass s a y := by
+      intro y f
+      induction f with
+      | refl => exact Or.inl Frozen.refl
+      | @tail y z _ o ih =>
+        rcases ih with h | h
+        · by_cases both : Frozen pass s a y ∧ Frozen pass s a z
+          · exact Or.inr both.2
+          · exact Or.inl (Frozen.tail h ((same y z both).2 o))
+        · exact Or.inr (Frozen.tail h o)
+    exact (this f).resolve_right far
+
+end Remote
+
 #print axioms cut_rule
+#print axioms no_endless_passage
 #print axioms builds_iff
 #print axioms toggle_divides
 #print axioms square_independent
 #print axioms no_list_of_boxes
+#print axioms builds_closed
+#print axioms least_copies
+#print axioms no_remote_control
 
 end Travellers

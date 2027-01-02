@@ -1,0 +1,8 @@
+sizes and numbers of rules ok for all graphs with 2..6 positions
+printed play legal, moves 16
+once around needs 16 16
+complete graph 3 without edge bars [1, 1] graph loops 1
+complete graph 4 without edge bars [1, 3] graph loops 3
+complete graph 5 without edge bars [1, 5] graph loops 6
+ring of three, demands along the ring [[0], [0, 1], [1], [1, 2], [2], [0, 2], [0], [0]]
+random machines with the same ranks in every dimension: 400 [((), 14), ((1,), 73), ((1, 1), 31), ((1, 2), 11), ((1, 3), 5), ((2,), 96), ((2, 1), 19), ((2, 2), 8), ((2, 4), 1), ((3,), 47), ((3, 1), 4), ((3, 2), 3)]

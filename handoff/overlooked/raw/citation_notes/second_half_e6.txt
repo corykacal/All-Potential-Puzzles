@@ -1,0 +1,8 @@
+### rush_hour_hardest |weak|
+- says: With a slide of any length as one move, the hardest 6 by 6 start without walls needs 51 moves (section 5.2). The older record of 93 counts single cells. That board needs 49 slides and shares third place with 21 others, while the board with 51 slides needs 83 single cells.
+- read: sections 5.1 to 5.5, through a digest. The number 93 is from https://en.wikipedia.org/wiki/Rush_Hour_(puzzle).
+- gives: Which board is hardest, not only the number, depends on the unit of a move.
+### farthest_state |weak|
+- says: Builds rooms from templates, tries all places for the goals and takes the start farthest from the goal. Distance counts runs of pushes of one box in one direction. Two boxes on the smallest rooms took two minutes and three boxes a day, and about six boxes are the limit.
+- read: body, through a digest
+- gives: An early source for backward search from the goal, and its cost. No people were tested.

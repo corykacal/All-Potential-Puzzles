@@ -1,0 +1,28 @@
+ 1 vertices,     1 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 2 vertices,     1 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 3 vertices,     1 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 4 vertices,     3 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 5 vertices,     4 median graphs.
+   k=2: 0 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 6 vertices,    11 median graphs.
+   k=2: 1 need a relay, 0 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   first for k=2, relay: bars (3, None), 0-1 0-2 0-3 0-4 0-5
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 7 vertices,    23 median graphs.
+   k=2: 3 need a relay, 1 of them have no star with 5 tips and 0 no vertex that forces it. 0 need more bars instead. One relay is not enough for 0.
+   first for k=2, no star: bars (3, None), 0-1 0-2 0-3 0-4 0-5 1-6 5-6
+   k=3: 0 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+ 8 vertices,    69 median graphs.
+   k=2: 10 need a relay, 4 of them have no star with 5 tips and 0 no vertex that forces it. 1 need more bars instead. At most 1 more. One relay is not enough for 0.
+   first for k=2, more bars: bars (3, 4), 0-1 0-2 0-3 0-6 1-4 1-5 1-7 6-7
+   k=3: 1 need a relay, 0 of them have no star with 7 tips and 0 no vertex that forces it. 0 need more bars instead.
+   first for k=3, relay: bars (4, None), 0-1 0-2 0-3 0-4 0-5 0-6 0-7
