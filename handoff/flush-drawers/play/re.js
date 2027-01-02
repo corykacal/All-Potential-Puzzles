@@ -1,1 +1,0 @@
-const M=require('./lib.js'),fs=require('fs');for(const f of process.argv.slice(2)){const r=fs.readFileSync(f,'utf8').trim().split('\n').map(JSON.parse);for(const x of r){if(!(x.depth>0))continue;const e=M.effort(M.graph(x.p),100,{cap:3000});[x.e10,x.e50,x.e90]=M.q(e);x.fail=e.filter(v=>v>=3000).length/100}fs.writeFileSync(f,r.map(x=>JSON.stringify(x)).join('\n')+'\n')}
