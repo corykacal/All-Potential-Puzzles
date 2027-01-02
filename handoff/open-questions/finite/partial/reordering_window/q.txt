@@ -1,0 +1,45 @@
+exact L=286 reorder=-1 replace=32 share=0.11189 N=2 N'=2  5:{2} 6:{4} 8:{2,5}{1,6}
+exact L=282 reorder=-1 replace=32 share=0.11348 N=2 N'=2  5:{2} 6:{4} 7:{1} 8:{2,5}{1,6}
+exact L=274 reorder=-1 replace=32 share=0.11679 N=2 N'=2  5:{2} 6:{4} 7:{2} 8:{2,5}{1,6}
+exact L=258 reorder=-1 replace=32 share=0.12403 N=2 N'=2  5:{2} 6:{4} 7:{3} 8:{2,5}{1,6}
+exact L=226 reorder=-1 replace=32 share=0.14159 N=2 N'=2  5:{2} 6:{4} 7:{4} 8:{2,5}{1,6}
+exact L=186 reorder=-1 replace=32 share=0.17204 N=2 N'=2  5:{2} 6:{4} 7:{5} 8:{2,5}{1,6}
+exact L=182 reorder=-1 replace=32 share=0.17582 N=2 N'=2  5:{2} 6:{4} 7:{1,5} 8:{2,5}{1,6}
+exact L=174 reorder=-1 replace=32 share=0.18391 N=2 N'=2  5:{2} 6:{4} 7:{2,5} 8:{2,5}{1,6}
+exact L=170 reorder=-1 replace=32 share=0.18824 N=2 N'=2  5:{3} 6:{4} 7:{5} 8:{2,5}{1,6}
+exact L=166 reorder=-1 replace=32 share=0.19277 N=2 N'=2  5:{3} 6:{4} 7:{1,5} 8:{2,5}{1,6}
+exact L=158 reorder=-1 replace=32 share=0.20253 N=2 N'=2  5:{3} 6:{4} 7:{2,5} 8:{2,5}{1,6}
+exact L=142 reorder=-1 replace=32 share=0.22535 N=2 N'=2  5:{3} 6:{4} 7:{3,5} 8:{2,5}{1,6}
+exact L=130 reorder=-1 replace=30 share=0.23077 N=2 N'=2  4:{1} 5:{3} 6:{1,4} 7:{3,5} 8:{2,5}{1,6}
+exact L=244 reorder=4 replace=-1 share=-0.00410 N=4 N'=4  4:{2} 6:{2,4} 8:{1,4,6}
+exact L=240 reorder=4 replace=-1 share=-0.00417 N=4 N'=4  4:{2} 6:{2,4} 7:{1} 8:{1,4,6}
+exact L=232 reorder=4 replace=-1 share=-0.00431 N=4 N'=4  4:{2} 6:{2,4} 7:{2} 8:{1,4,6}
+exact L=216 reorder=4 replace=-1 share=-0.00463 N=4 N'=4  4:{2} 6:{2,4} 7:{3} 8:{1,4,6}
+exact L=208 reorder=4 replace=-1 share=-0.00481 N=64 N'=4  4:{2} 6:{2,4} 7:{4} 8:{1,4,6}
+exact L=204 reorder=4 replace=-1 share=-0.00490 N=4 N'=4  4:{2} 6:{2,4} 7:{1,4} 8:{1,4,6}
+exact L=196 reorder=4 replace=-1 share=-0.00510 N=4 N'=4  4:{2} 6:{2,4} 7:{2,4} 8:{1,4,6}
+exact L=144 reorder=4 replace=-1 share=-0.00694 N=4 N'=4  4:{2} 6:{2,4} 7:{5} 8:{1,4,6}
+exact L=232 reorder=4 replace=-1 share=-0.00431 N=4 N'=4  4:{2} 5:{1} 6:{2,4} 8:{1,4,6}
+exact L=228 reorder=4 replace=-1 share=-0.00439 N=4 N'=4  4:{2} 5:{1} 6:{2,4} 7:{1} 8:{1,4,6}
+exact L=220 reorder=4 replace=-1 share=-0.00455 N=4 N'=4  4:{2} 5:{1} 6:{2,4} 7:{2} 8:{1,4,6}
+exact L=204 reorder=4 replace=-1 share=-0.00490 N=4 N'=4  4:{2} 5:{1} 6:{2,4} 7:{3} 8:{1,4,6}
+exact L=196 reorder=4 replace=-1 share=-0.00510 N=64 N'=4  4:{2} 5:{1} 6:{2,4} 7:{4} 8:{1,4,6}
+exact L=192 reorder=4 replace=-1 share=-0.00521 N=4 N'=4  4:{2} 5:{1} 6:{2,4} 7:{1,4} 8:{1,4,6}
+exact L=184 reorder=4 replace=-1 share=-0.00543 N=4 N'=4  4:{2} 5:{1} 6:{2,4} 7:{2,4} 8:{1,4,6}
+exact L=140 reorder=4 replace=-1 share=-0.00714 N=64 N'=4  4:{2} 5:{1} 6:{2,4} 7:{5} 8:{1,4,6}
+exact L=136 reorder=4 replace=-1 share=-0.00735 N=4 N'=4  4:{2} 5:{1} 6:{2,4} 7:{1,5} 8:{1,4,6}
+exact L=208 reorder=4 replace=-1 share=-0.00481 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 8:{1,4,6}
+exact L=204 reorder=4 replace=-1 share=-0.00490 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{1} 8:{1,4,6}
+exact L=196 reorder=4 replace=-1 share=-0.00510 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{2} 8:{1,4,6}
+exact L=180 reorder=4 replace=-1 share=-0.00556 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{3} 8:{1,4,6}
+exact L=172 reorder=4 replace=-1 share=-0.00581 N=64 N'=4  4:{2} 5:{2} 6:{2,4} 7:{4} 8:{1,4,6}
+exact L=168 reorder=4 replace=-1 share=-0.00595 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{1,4} 8:{1,4,6}
+exact L=160 reorder=4 replace=-1 share=-0.00625 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{2,4} 8:{1,4,6}
+exact L=132 reorder=4 replace=-1 share=-0.00758 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{5} 8:{1,4,6}
+exact L=128 reorder=4 replace=-1 share=-0.00781 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{1,5} 8:{1,4,6}
+exact L=120 reorder=4 replace=-1 share=-0.00833 N=4 N'=4  4:{2} 5:{2} 6:{2,4} 7:{2,5} 8:{1,4,6}
+exact L=254 reorder=144 replace=-1 share=-0.00394 N=4 N'=4  4:{2} 5:{3} 7:{2,4}{1,5}
+exact L=114 reorder=-1 replace=28 share=0.24561 N=2 N'=2  4:{2} 5:{3} 6:{1,4} 7:{3,5} 8:{3,5}{1,6}
+exact L=104 reorder=-1 replace=26 share=0.25000 N=405 N'=2  3:{1} 4:{2} 5:{1,3} 6:{1,4} 7:{3,5} 8:{1,3,5}{6}
+exact L=100 reorder=-1 replace=26 share=0.26000 N=5 N'=2  3:{1} 4:{2} 5:{1,3} 6:{1,4} 7:{1,3,5} 8:{1,3,5}{6}
+n 8 rules 23737 tied 728 looked 23737 several 821 with long waits 0 capped 0 largest reduced count 16 best reorder 144 best share 0.26000

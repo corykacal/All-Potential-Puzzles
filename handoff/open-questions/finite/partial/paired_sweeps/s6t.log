@@ -1,0 +1,8 @@
+labelled trees 73440 classes of G 156, largest two-visit price minus lower bound 2
+  excess 0: 2408992 (G class, H) entries
+  excess 1: 2449238 (G class, H) entries
+  excess 2: 253578 (G class, H) entries
+
+real	4m58.033s
+user	3m28.870s
+sys	0m0.081s

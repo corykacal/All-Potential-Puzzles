@@ -2,42 +2,45 @@
 """Every position and every in-between stop of a twisty puzzle, in exact arithmetic.
 
 THE MODEL
-  A sphere is cut along circles into finitely many rigid pieces. Turn i has an axis a_i and a cap
-  D_i = { x on the sphere : a_i . x > d_i }. Its edge is the circle C_i = { a_i . x = d_i }.
-  Turn i is OPEN when no piece crosses C_i. An open turn may rotate everything inside D_i by any
-  angle. Think of each piece as a cone from the center through its patch, so this is also a ball with
-  cone-shaped cuts.
+  Turn i has an axis a_i and moves the part with a_i . x > d_i, its cap. It is OPEN when no piece crosses
+  the cut a_i . x = d_i. An open turn may go by any angle.
+  Puzzle  a sphere cut along circles, or a ball with cone-shaped cuts. Caps never stick out.
+  Solid   a convex body with flat cuts. Turned pieces may stick out of the old outline and block others.
+  A SHAPE is the set of places that are filled. Colors are ignored and pieces of one outline are alike. With
+  labels=True each piece also keeps its name and remembers how it is turned.
+  Two turns CROSS when their circles on the ball cross in two points. All other pairs must have caps that do
+  not overlap. The program refuses nested caps on different axes, because there a list need not exist.
 
-  A SHAPE is the set of patches the pieces fill, colors ignored. Two pieces of the same outline are
-  alike. (With labels=True each piece also remembers its name and how it is turned.)
-
-  Two turns CROSS when their circles cross in two points. Any other two must have caps that do not
-  overlap, or lie on one line with nested caps. They then never disturb each other. The program
-  refuses other arrangements (a small cap inside a larger one on another axis), because there the
-  shapes come in endless families.
-
-WHAT IT LISTS
-  Angle t is a MATCH of turn i for a crossing turn j when, after the contents of D_i turn by t, none
-  of them crosses C_j. Matches are found exactly: some edge of a piece in D_i must be carried onto C_j,
-  so only finitely many angles need a test. The list holds every shape reached from the start by turns
-  that end at a match. In it, a CROSS STOP has two open turns that cross. Every motion with any partial
-  turns, several at once too, can be replaced by a walk in this list (research/universal/stop_lists.md).
+THE LIST
+  Turn i stands at a MATCH when the pieces in its cap leave the cut of some crossing turn free. Then an edge of
+  such a piece lies on that cut, so finitely many angles have to be tried. The list holds every shape reached
+  by turns that end at a match. A BRANCH is a shape with two open turns that cross. Every play with any partial
+  turns is a play in the list with no more turns. See research/universal/stop_lists.md for statement and
+  proof, and proofs/StopLists.lean.
+  stops='home' follows the rule of the published counts instead: every axis has the fixed stops of the start
+  and a free turn may stop at each of them, also when that frees nothing. USE THIS FOR A Solid, then trim(g):
+  pieces that stick out also block cuts that do not cross on the ball, and the match rule does not look there.
+  missed_gaps(g) checks that the fixed stops are enough for those cuts.
 
 NUMBERS
-  Coordinates are fractions, or members of one field Q(sqrt k) through the class Root. To stay with
-  fractions use a Gram matrix: take any basis and give its table of dot products. All decisions are
-  exact. Floats appear only when an angle is printed.
+  Coordinates are fractions, or members of one field Q(sqrt k) through the class Root. To stay with fractions
+  take any basis and give its table of dot products (gram). Every decision about openness, equality and matches
+  is exact. Floats appear when an angle is printed and when corners are put in order along a circle, where the
+  program stops if two are closer than 1e-7.
 
 USE
-  from stop_lists import Puzzle, helicopter, explore
-  p = helicopter()                 # or Puzzle(axes, depth, ...)
-  g = explore(p)                   # g.states, g.depth, g.edges(), g.path(goal), g.report()
-  python3 stop_lists.py            # table of the worked examples
+  from stop_lists import *
+  p = helicopter_solid()             # or Puzzle(axes, depth, ...), Solid(axes, depth, body, ...)
+  g = explore(p)                     # breadth-first: g.depth is {state: turns from the start}
+  g.ex.open_turns(s), g.ex.moves(s)  # a state s is a whole number whose bits are places
+  g.path(s)                          # shortest play to s as (turn, motion, state after it)
+  g.ex.angle(i, motion)              # its angle in degrees
+  count_up_to_symmetry(g)            # (up to rotations and mirrors, up to rotations, {symmetries: shapes})
+  python3 -B lab/stop_lists.py       # the table in the note, about a minute and 200 MB
 """
 from fractions import Fraction as F
-from math import acos, degrees, sqrt, gcd
+from math import acos, atan2, degrees, hypot, pi, radians, sqrt
 import itertools
-import sys
 import time
 
 
@@ -337,7 +340,6 @@ class Puzzle:
             base = self._float(self.points[on[c][0]])
             def turn_angle(k):
                 # position along circle c in the direction used by just_after
-                from math import atan2
                 x = self._float(self.points[k])
                 fa = [float(t) for t in a]
                 na = self._fdot(fa, fa)
@@ -430,6 +432,8 @@ class Puzzle:
     def _glue(self, glue):
         names = {frozenset(i for i, s in enumerate(v) if s > 0): k for k, v in enumerate(self.cells)}
         self.cell_names = {k: n for n, k in names.items()}
+        if len(names) != len(self.cells):
+            raise ValueError('two cells lie in the same caps')
         owner = {}
         groups = []
         for g in glue:
@@ -438,6 +442,11 @@ class Puzzle:
             owner.update({i: 1 for i in ids})
         groups += [[k] for k in range(len(self.cells)) if k not in owner]
         self.pieces = sorted(groups)
+
+    def outline(self, v, g):
+        """What tells one place of a patch from another: its edge circles, each with its side."""
+        return frozenset((act(g, self.cuts[k][0]) if v[k] > 0 else neg(act(g, self.cuts[k][0])),
+                          v[k] * self.cuts[k][1]) for k in self.bound[v])
 
     # does circle c (given in the home frame) cross patch v?  returns 'x', +1 (inside the cap) or -1
     def patch_side(self, v, c):
@@ -486,27 +495,97 @@ class Puzzle:
         raise AssertionError('no edge found')
 
 
+class Solid(Puzzle):
+    """The same turns on a real solid with FLAT cuts. The body is a convex solid, given by faces (n, h)
+    for n . x <= h. Pieces are its convex cells. Turn i is open when no piece crosses the plane
+    a_i . x = d_i, also where pieces stick out of the starting outline.
+
+    Matches are taken from the ball of squared radius rr around the center. It must lie inside the body,
+    so it stays filled. The parts outside it can only block turns.
+
+    keep     None, or a test on the set of caps of a cell. Cells that fail it are left out of the puzzle."""
+
+    def __init__(self, axes, depth, body, gram=None, rr=1, extra=(), glue=(), names=None, title='', keep=None):
+        self.body = [(tuple(num(x) for x in n), num(h)) for n, h in body]
+        self.keep = keep
+        super().__init__(axes, depth, gram, rr, extra, glue, names, title)
+
+    def _arrange(self):
+        sp, cuts = self.sp, self.cuts
+        for n, h in self.body:
+            if sgn(h * h - sp.dot(n, n) * sp.rr) < 0:
+                raise ValueError('the filled ball does not fit inside the body')
+        low = [sp.low(n) for n, _ in self.body]
+        cells = [((), list(zip(low, [h for _, h in self.body])), None)]
+        cells = [((), cells[0][1], self._corners(cells[0][1]))]
+        for a, d in cuts:
+            la = sp.low(a)
+            out = []
+            for v, walls, pts in cells:
+                side = [sgn(la[0] * p[0] + la[1] * p[1] + la[2] * p[2] - d) for p in pts]
+                up, down = any(x > 0 for x in side), any(x < 0 for x in side)
+                if up and down:
+                    w1 = walls + [(neg(la), -d)]
+                    w2 = walls + [(la, d)]
+                    out += [(v + (1,), w1, self._corners(w1)), (v + (-1,), w2, self._corners(w2))]
+                else:
+                    out.append((v + (1 if up else -1,), walls, pts))
+            cells = out
+        if self.keep:
+            cells = [c for c in cells if self.keep({i for i, s in enumerate(c[0]) if s > 0})]
+        cells.sort(key=lambda c: [-x for x in c[0]])
+        self.points = sorted({p for c in cells for p in c[2]}, key=repr)
+        self.cells = [c[0] for c in cells]
+        self.corners = {c[0]: c[2] for c in cells}
+        self.bound = {}
+        for v, _, pts in cells:
+            self.bound[v] = {k for k, (a, d) in enumerate(cuts) if sum(sp.dot(a, p) == d for p in pts) >= 3}
+
+    def _corners(self, walls):
+        out = set()
+        for (a, x), (b, y), (c, z) in itertools.combinations(walls, 3):
+            bc = (b[1] * c[2] - b[2] * c[1], b[2] * c[0] - b[0] * c[2], b[0] * c[1] - b[1] * c[0])
+            det = a[0] * bc[0] + a[1] * bc[1] + a[2] * bc[2]
+            if sgn(det) == 0:
+                continue
+            ca = (c[1] * a[2] - c[2] * a[1], c[2] * a[0] - c[0] * a[2], c[0] * a[1] - c[1] * a[0])
+            ab = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+            p = tuple((x * bc[i] + y * ca[i] + z * ab[i]) / det for i in range(3))
+            if all(sgn(w[0] * p[0] + w[1] * p[1] + w[2] * p[2] - h) <= 0 for w, h in walls):
+                out.add(p)
+        return sorted(out, key=repr)
+
+    def patch_side(self, v, c):
+        la, d = self.sp.low(c[0]), c[1]
+        side = {sgn(la[0] * p[0] + la[1] * p[1] + la[2] * p[2] - d) for p in self.corners[v]}
+        if 1 in side and -1 in side:
+            return 'x'
+        return 1 if 1 in side else -1
+
+    def outline(self, v, g):
+        return frozenset(act(g, p) for p in self.corners[v])
+
+
 # ---------------------------------------------------------------- places
 
 class Explorer:
     """Tables of the places that pieces can take, filled on demand. A state is a whole number whose
     bits are place numbers."""
 
-    def __init__(self, puzzle, labels=False):
+    def __init__(self, puzzle, labels=False, stops='match'):
         self.p = puzzle
         self.labels = labels
+        self.stops = stops
         self.key = {}
         self.where = []                  # place -> (piece, motion)
         m = puzzle.m
         self.inside = [0] * m            # masks of places inside cap i
         self.across = [0] * m            # masks of places that cross circle i
-        self.known = 0
         self.edges_at = []               # place -> list of circles bounding it
-        self.turned = {}                 # (place, motion) -> place
+        self.motion, self.motion_no = [], {}
+        self.turned = []                 # motion number -> {place: place after it}
+        self.tries = [dict() for _ in range(m)]
         self.match_cache = [dict() for _ in range(m)]
-        self.move_cache = {}
-        self.angles = [dict() for _ in range(m)]     # motion -> angle number, for turn i
-        self.all_angles = {}
         one = puzzle.sp.one
         self.start = 0
         self.home = []
@@ -514,14 +593,38 @@ class Explorer:
             k = self.place(q, one)
             self.home.append(k)
             self.start |= 1 << k
+        if stops == 'home':
+            self._home_stops()
+
+    def _home_stops(self):
+        """The rule of the published counts: every axis has one fixed set of stops, the matches of the
+        starting shape. A free turn goes to any of them, also when nothing new opens there. The piece that
+        lies in cap i alone shows how far turn i stands."""
+        pz = self.p
+        name = {pz.cell_names[c]: q for q, cells in enumerate(pz.pieces) for c in cells}
+        self.dial = []
+        for i in range(pz.m):
+            k = self.home[name[frozenset([i])]]
+            all_stops = sorted(self.matches(i, self.start & self.inside[i]), key=repr)
+            at = {self.turn_place(k, r): r for r in all_stops}
+            self.dial.append((sum(1 << x for x in at), at, all_stops))
+        self.home_cache = {}
+
+    def _home_moves(self, i, content):
+        got = self.home_cache.get((i, content))
+        if got is None:
+            mask, at, all_stops = self.dial[i]
+            back = inverse(self.p.sp, at[(content & mask).bit_length() - 1])
+            got = [(mul(r, back), self.turn_mask(content, mul(r, back))) for r in all_stops]
+            got = self.home_cache[(i, content)] = [x for x in got if x[1] != content]
+        return got
 
     def place(self, q, g):
         pz = self.p
         name = []
         for cell in pz.pieces[q]:
             v = pz.cells[cell]
-            name.append(frozenset((act(g, pz.cuts[k][0]) if v[k] > 0 else neg(act(g, pz.cuts[k][0])),
-                                   v[k] * pz.cuts[k][1]) for k in pz.bound[v]))
+            name.append(pz.outline(v, g))
         name = (q, g) if self.labels else frozenset(name)
         k = self.key.get(name)
         if k is not None:
@@ -551,47 +654,81 @@ class Explorer:
     def open_turns(self, state):
         return [i for i in range(self.p.m) if not state & self.across[i]]
 
+    def number(self, r):
+        """Motions are looked up by number. Comparing matrices of fractions is slow."""
+        n = self.motion_no.get(r)
+        if n is None:
+            n = self.motion_no[r] = len(self.motion)
+            self.motion.append(r)
+            self.turned.append({})
+        return n
+
     def turn_place(self, k, r):
-        t = self.turned.get((k, r))
+        return self._turn_place(k, self.number(r))
+
+    def _turn_place(self, k, n):
+        t = self.turned[n].get(k)
         if t is None:
             q, g = self.where[k]
-            t = self.turned[(k, r)] = self.place(q, mul(r, g))
+            t = self.turned[n][k] = self.place(q, mul(self.motion[n], g))
         return t
 
     def turn_mask(self, mask, r):
-        out = 0
-        for k in bits(mask):
-            out |= 1 << self.turn_place(k, r)
+        return self._turn_mask(mask, self.number(r))
+
+    def _turn_mask(self, mask, n):
+        out, table = 0, self.turned[n]
+        while mask:
+            low = mask & -mask
+            k = low.bit_length() - 1
+            t = table.get(k)
+            out |= 1 << (self._turn_place(k, n) if t is None else t)
+            mask ^= low
         return out
 
-    def matches(self, i, content):
-        """{motion: (turned contents, turns j whose circle they now leave free)} for turn i."""
-        got = self.match_cache[i].get(content)
+    def _tries(self, i, k):
+        """Motions of turn i that carry an edge of the piece at place k onto a cut that crosses C_i."""
+        got = self.tries[i].get(k)
         if got is not None:
             return got
         sp, cuts = self.p.sp, self.p.cuts
         ai = cuts[i][0]
-        cand = {}
+        cand = set()
+        for (b, d) in self.edges_at[k]:
+            for bb, dd in ((b, d), (neg(b), -d)):
+                h, size = sp.dot(ai, bb), sp.dot(bb, bb)
+                for j in self.p.cross_list[i]:
+                    aj, dj = cuts[j]
+                    if dd == dj and h == sp.dot(ai, aj) and size == sp.dot(aj, aj):
+                        cand.add(self.number(sp.turn(ai, bb, aj)))
+        got = self.tries[i][k] = tuple(sorted(cand))
+        return got
+
+    def match_list(self, i, content):
+        """[(motion number, turned contents, turns j whose circle they now leave free)] for turn i."""
+        got = self.match_cache[i].get(content)
+        if got is not None:
+            return got
+        cand = set()
         for k in bits(content):
-            for (b, d) in self.edges_at[k]:
-                for bb, dd in ((b, d), (neg(b), -d)):
-                    h, size = None, None
-                    for j in self.p.cross_list[i]:
-                        aj, dj = cuts[j]
-                        if dd != dj:
-                            continue
-                        if h is None:
-                            h, size = sp.dot(ai, bb), sp.dot(bb, bb)
-                        if h == sp.dot(ai, aj) and size == sp.dot(aj, aj):
-                            cand[sp.turn(ai, bb, aj)] = 1
-        got = {}
-        for r in cand:
-            new = self.turn_mask(content, r)
+            cand.update(self._tries(i, k))
+        got = []
+        for n in sorted(cand):
+            new = self._turn_mask(content, n)
             free = [j for j in self.p.cross_list[i] if not new & self.across[j]]
             if free:
-                got[r] = (new, free)
+                got.append((n, new, free))
         self.match_cache[i][content] = got
         return got
+
+    def matches(self, i, content):
+        """The same as {motion: (turned contents, turns left free)}."""
+        return {self.motion[n]: (new, free) for n, new, free in self.match_list(i, content)}
+
+    def angles_used(self):
+        """Every match angle met so far, in degrees, for each turn."""
+        return [sorted({round(self.angle(i, self.motion[n]), 2) for got in self.match_cache[i].values()
+                        for n, _, _ in got}) for i in range(self.p.m)]
 
     def moves(self, state):
         """[(i, motion, new state)] for every open turn and every match that changes the state."""
@@ -601,13 +738,26 @@ class Explorer:
                 continue
             content = state & self.inside[i]
             rest = state ^ content
-            for r, (new, free) in self.matches(i, content).items():
-                t = rest | new
-                if t != state:
-                    out.append((i, r, t))
+            if self.stops == 'home':
+                out += [(i, r, rest | new) for r, new in self._home_moves(i, content)]
+                continue
+            for n, new, free in self.match_list(i, content):
+                if new != content:
+                    out.append((i, self.motion[n], rest | new))
         return out
 
+    def play(self, word, state=None):
+        """State after a play given as (turn, degrees). The angle must be a match, to a hundredth of a degree."""
+        s = self.start if state is None else state
+        for i, t in word:
+            hit = [new for j, r, new in self.moves(s) if j == i and abs(self.angle(i, r) - t) < 0.01]
+            if len(hit) != 1:
+                raise ValueError(f'turn {i} cannot go by {t} degrees to another shape here')
+            s = hit[0]
+        return s
+
     def is_cross_stop(self, state):
+        """Is this shape a branch: two open turns that cross?"""
         o = self.open_turns(state)
         return any(self.p.crossing[i][j] for i, j in itertools.combinations(o, 2))
 
@@ -662,10 +812,11 @@ class Graph:
         return out[::-1]
 
 
-def explore(puzzle, labels=False, limit=10 ** 7, start=None, goal=None, keep_back=True, allow=None, quiet=True):
+def explore(puzzle, labels=False, stops='match', limit=10 ** 7, start=None, goal=None, keep_back=True, allow=None, quiet=True):
     """Breadth-first search over all shapes at matches. allow(ex, state) -> bool can forbid stops (for
-    instance to see what whole turns alone reach). goal(ex, state) -> bool ends the search early."""
-    ex = puzzle if isinstance(puzzle, Explorer) else Explorer(puzzle, labels)
+    instance to see what whole turns alone reach). goal(ex, state) -> bool ends the search early.
+    stops='match' makes the complete list for a ball. stops='home' uses the fixed stops of the start."""
+    ex = puzzle if isinstance(puzzle, Explorer) else Explorer(puzzle, labels, stops)
     s0 = ex.start if start is None else start
     depth = {s0: 0}
     back = {s0: None}
@@ -701,18 +852,245 @@ def explore(puzzle, labels=False, limit=10 ** 7, start=None, goal=None, keep_bac
     return g
 
 
+def trim(graph):
+    """For a graph made with stops='home'. Returns (blocks, listed, branches).
+    blocks[i]  turns that pieces in cap i can block, at the ball or where they stick out.
+    listed     the shapes in which every open turn leaves the cut of some turn in blocks free.
+    branches   those of them with two open turns that can block each other."""
+    ex = graph.ex
+    m = ex.p.m
+    blocks = [[j for j in range(m) if j != i and ex.inside[i] & ex.across[j]] for i in range(m)]
+    memo = {}
+
+    def useful(s):
+        for i in range(m):
+            if s & ex.across[i]:
+                continue
+            c = s & ex.inside[i]
+            v = memo.get((i, c))
+            if v is None:
+                v = memo[(i, c)] = any(not c & ex.across[j] for j in blocks[i])
+            if not v:
+                return False
+        return True
+    listed = {s for s in graph.depth if useful(s)}
+    branches = {s for s in listed if any(j in blocks[i] or i in blocks[j]
+                                         for i, j in itertools.combinations(ex.open_turns(s), 2))}
+    return blocks, listed, branches
+
+
+def missed_gaps(graph):
+    """Do the fixed stops of a Solid miss an angle at which pieces that stick out leave a far cut free?
+    For every filling of every cap met in the search and every cut that only such pieces can reach, the free
+    angles are closed arcs, maybe single points. Returns (number of free arcs, those without a fixed stop).
+    The ends of the arcs are computed with floats and a margin of 1e-9, so this is a numeric check."""
+    ex = graph.ex
+    p, sp = ex.p, ex.p.sp
+    two = 2 * pi
+    wide = Space(sp.g, max(sp.dot(q, q) for v in p.cells for q in p.corners[v]))
+    far = [[j for j in range(p.m) if j != i and not p.crossing[i][j]
+            and wide.meet(p.cuts[i], p.cuts[j])[0] == 2] for i in range(p.m)]
+    memo = {}
+
+    def past(k, i, j):
+        """Open arcs of angles of turn i at which some corner of the piece at place k is beyond cut j."""
+        if (k, i, j) not in memo:
+            q, m = ex.where[k]
+            a, (b, d) = p.cuts[i][0], p.cuts[j]
+            out = memo[(k, i, j)] = []
+            for x in {act(m, v) for cell in p.pieces[q] for v in p.corners[p.cells[cell]]}:
+                t = sp.dot(a, x) / sp.dot(a, a)
+                u = tuple(y - t * z for y, z in zip(x, a))
+                low = float(t * sp.dot(a, b) - d)
+                uu = sp.dot(u, u)
+                if sgn(uu) == 0:
+                    if low > 0:
+                        out.append((0.0, two))
+                    continue
+                w = sp.normal(a, u)
+                e, f = float(sp.dot(b, u)), float(sp.dot(b, w)) * sqrt(float(uu) / float(sp.dot(w, w)))
+                r = hypot(e, f)
+                if low - r > 1e-12:
+                    out.append((0.0, two))
+                elif low + r > 1e-12:
+                    h = acos(max(-1.0, min(1.0, -low / r)))
+                    out.append(((atan2(f, e) - h) % two, 2 * h))
+        return memo[(k, i, j)]
+
+    def free(arcs):
+        if not arcs:
+            return [(0.0, two)]
+        if any(w >= two for _, w in arcs):
+            return []
+        arcs = sorted(arcs)
+        out, end = [], arcs[0][0] + arcs[0][1]
+        for s, w in arcs[1:] + [(arcs[0][0] + two, 0)]:
+            if s > end - 1e-9:
+                out.append((end % two, max(0.0, s - end)))
+            end = max(end, s + w)
+        return [(s, w) for s, w in out if not any(1e-9 < (s - x) % two < y - 1e-9 for x, y in arcs)]
+
+    total, bad = 0, []
+    for i, c in ex.home_cache:
+        mask, at, stops = ex.dial[i]
+        back = inverse(sp, at[(c & mask).bit_length() - 1])
+        angles = [radians(ex.angle(i, mul(r, back))) for r in stops]
+        for js in [[j] for j in far[i]] + ([far[i]] if len(far[i]) > 1 else []):
+            for s, w in free([x for k in bits(c) for j in js for x in past(k, i, j)]):
+                total += 1
+                if not any((t - s + 1e-9) % two <= w + 2e-9 for t in angles):
+                    bad.append((i, c, js, degrees(s), degrees(w)))
+    return total, bad
+
+
+def symmetries(puzzle):
+    """All rotations and mirror images that carry the set of turns to itself, as matrices, with their sign."""
+    sp, cuts = puzzle.sp, puzzle.cuts
+    base = next(t for t in itertools.combinations(range(len(cuts)), 3)
+                if sgn(sp.dot(sp.normal(cuts[t[0]][0], cuts[t[1]][0]), cuts[t[2]][0])))
+    b = [cuts[k] for k in base]
+    col = tuple(tuple(b[j][0][i] for j in range(3)) for i in range(3))
+    back = inverse(sp, col)
+    turns = set(cuts[:puzzle.m])
+    others = set(cuts[puzzle.m:])
+    out = []
+    gram = [[sp.dot(x[0], y[0]) for y in b] for x in b]
+    for im in itertools.permutations(cuts, 3):
+        if any(x[1] != y[1] for x, y in zip(im, b)):
+            continue
+        if any(sp.dot(im[i][0], im[j][0]) != gram[i][j] for i in range(3) for j in range(3)):
+            continue
+        g = mul(tuple(tuple(im[j][0][i] for j in range(3)) for i in range(3)), back)
+        if {(act(g, a), d) for a, d in turns} == turns and {(act(g, a), d) for a, d in others} == others:
+            det = sum(g[0][j] * (g[1][(j + 1) % 3] * g[2][(j + 2) % 3] - g[1][(j + 2) % 3] * g[2][(j + 1) % 3])
+                      for j in range(3))
+            out.append((g, sgn(det)))
+    return out
+
+
+def count_up_to_symmetry(graph, states=None):
+    """(shapes up to rotations and mirrors, shapes up to rotations, {symmetries kept: shapes})."""
+    ex = graph.ex
+    group = symmetries(ex.p)
+    solid = isinstance(ex.p, Solid)
+    maps = []
+    for g, s in group:
+        t = {}
+        for name, k in ex.key.items():
+            im = frozenset(frozenset(act(g, x) if solid else (act(g, x[0]), x[1]) for x in cell) for cell in name)
+            t[k] = ex.key.get(im)
+        maps.append((t, s))
+    todo = set(graph.depth if states is None else states)
+    full = rot = 0
+    kept = {}
+    while todo:
+        s = next(iter(todo))
+        b = list(bits(s))
+        orb, orb_rot, same = set(), set(), 0
+        for t, sign in maps:
+            im = 0
+            for k in b:
+                im |= 1 << t[k]
+            orb.add(im)
+            if sign > 0:
+                orb_rot.add(im)
+            same += im == s
+        if not orb <= todo:
+            raise ValueError('the set of states is not symmetric')
+        todo -= orb
+        full += 1
+        rot += len(orb) // len(orb_rot)
+        kept[same] = kept.get(same, 0) + 1
+    return full, rot, kept
+
+
 # ---------------------------------------------------------------- examples
 
-def helicopter(extra_turns=True):
-    """Helicopter Cube: 12 turns about the middles of the edges, cuts through the middles of the faces."""
+EDGES = ['UR', 'DR', 'UL', 'DL', 'FR', 'BR', 'FL', 'BL', 'UF', 'UB', 'DF', 'DB']     # turns of the Helicopter Cube
+
+
+def helicopter():
+    """The cuts of the Helicopter Cube on a ball: 12 turns about the middles of the edges, caps of 45 degrees.
+    This ball puzzle is much freer than the cube itself. Its list has more than five million shapes."""
     axes = [(s, t, 0) for s in (1, -1) for t in (1, -1)]
     axes += [(s, 0, t) for s in (1, -1) for t in (1, -1)]
     axes += [(0, s, t) for s in (1, -1) for t in (1, -1)]
-    return Puzzle(axes, 1, title='Helicopter Cube')
+    return Puzzle(axes, 1, title='Helicopter cuts on a ball', names=EDGES)
 
 
 def jumble_prism():
     """Jumble Prism: six turns. Basis lengths 1, sqrt 3, sqrt 3 make every number a fraction."""
     axes = [(2, 0, 1), (-1, 1, 1), (-1, -1, 1), (2, 0, -1), (-1, 1, -1), (-1, -1, -1)]
     # cap radius between 49.1 and 67.8 degrees: cos^2 = d^2 / (7 rr). d = 1, rr = 4/7 gives 60 degrees.
-    return Puzzle(axes, 1, gram=((1, 0, 0), (0, 3, 0), (0, 0, 3)), rr=F(4, 7), title='Jumble Prism')
+    return Puzzle(axes, 1, gram=((1, 0, 0), (0, 3, 0), (0, 0, 3)), rr=F(4, 7), title='Jumble Prism cuts on a ball')
+
+
+def jumble_prism_solid():
+    """The Jumble Prism as made: a prism with square sides, flat cuts, turns about its six corners."""
+    b = jumble_prism()
+    h = F(1, 2)
+    body = [((-1, 0, 0), 1), ((h, h, 0), 1), ((h, -h, 0), 1), ((0, 0, 1), 3), ((0, 0, -1), 3)]
+    return Solid([a for a, _ in b.cuts], 1, body, gram=((1, 0, 0), (0, 3, 0), (0, 0, 3)), rr=1,
+                 title='Jumble Prism')
+
+
+def cube_333():
+    """The 3x3x3: six faces. Only the face turns move."""
+    return Puzzle([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], F(1, 2), title='3x3x3')
+
+
+def cube_222():
+    """The 2x2x2 as three turns about half the ball. The corner that no turn moves keeps the cube still."""
+    return Puzzle([(1, 0, 0), (0, 1, 0), (0, 0, 1)], 0, title='2x2x2')
+
+
+def skewb():
+    return Puzzle([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)], 0, title='Skewb')
+
+
+def pyraminx():
+    """Four axes of a tetrahedron, two cuts for each: the tip and the layer below it would share an axis, so
+    the tips are left out. They turn by themselves and change nothing else."""
+    return Puzzle([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)], F(7, 10), title='Pyraminx without tips')
+
+
+def equal_turns(h, d, n=3):
+    """n = 2 or 3 turns whose axes all make the angle with cosine h, caps a . x > d on the unit sphere."""
+    h = F(h)
+    axes = [(1, 0, 0), (0, 1, 0), (0, 0, 1)][:n]
+    return Puzzle(axes, F(d), gram=((1, h, h), (h, 1, h), (h, h, 1)), title=f'{n} equal turns, cosine {h}, depth {d}')
+
+
+CUBE = [((1, 0, 0), 1), ((-1, 0, 0), 1), ((0, 1, 0), 1), ((0, -1, 0), 1), ((0, 0, 1), 1), ((0, 0, -1), 1)]
+
+
+def helicopter_solid(hidden=True):
+    """The Helicopter Cube as made: a cube with flat cuts. hidden=True keeps the 12 inner pieces under the
+    edges and the core."""
+    b = helicopter()
+    return Solid([a for a, _ in b.cuts], 1, CUBE, title='Helicopter Cube', names=EDGES,
+                 keep=None if hidden else (lambda caps: len(caps) > 1))
+
+
+def table():
+    print('pieces | turns to the farthest shape | shapes | up to rotations | up to mirrors too | branches')
+    def line(name, g, states, branches):
+        up, rot, _ = count_up_to_symmetry(g, states)
+        print(f'{name}: {len(g.ex.p.cells)} | {max(g.depth[s] for s in states)} | {len(states)} | {rot} | {up} | '
+              f'{len(branches)}', flush=True)
+    for p in (cube_222(), cube_333(), skewb(), pyraminx(), equal_turns(F(1, 2), F(82, 100)),
+              equal_turns(F(1, 2), F(1, 2)), jumble_prism()):
+        g = explore(p, keep_back=False)
+        line(p.title, g, g.depth, [s for s in g.depth if g.ex.is_cross_stop(s)])
+        print('   angles of turn 0:', g.ex.angles_used()[0])
+    for p in (jumble_prism_solid(), helicopter_solid()):
+        g = explore(p, stops='home', keep_back=False)
+        _, listed, branches = trim(g)
+        two = [s for s in g.depth if len(g.ex.open_turns(s)) > 1]
+        line(p.title + ', all fixed stops', g, g.depth, two)
+        line(p.title + ', only useful stops', g, listed, branches)
+        print('   free arcs of far cuts, those without a fixed stop:', missed_gaps(g)[0], len(missed_gaps(g)[1]))
+
+
+if __name__ == '__main__':
+    table()

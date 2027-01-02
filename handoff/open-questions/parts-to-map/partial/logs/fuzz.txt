@@ -1,0 +1,3 @@
+{"engine": "boxes", "seed": 1, "drawn": 90, "same": 60, "solvable": 42, "blocked": 18, "out": 15, "skipped": 30, "places": 0, "seconds": 44.3}
+boxes rc 0
+slides rc 0

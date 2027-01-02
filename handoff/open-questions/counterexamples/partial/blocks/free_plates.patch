@@ -1,0 +1,90 @@
+--- a/proofs/PuzzleLimits.lean	2027-01-02 11:48:56.182489273 +0000
++++ b/proofs/PuzzleLimits.lean	2027-01-02 11:48:56.187592917 +0000
+@@ -1855,6 +1855,7 @@
+   read : (K → Bool) → P
+   follows : Follows L read Z
+   conn : ∀ s t, L s → L t → Linked Z (read s) (read t) → ∃ r, Shows L read s r t
++  free : (∀ p q, Linked Z p q) → ∀ s, L s
+ 
+ /-- The machine `B'` contains a copy of the machine `B`. -/
+ def Grows {Z : Puzzle P} (B B' : Board Z) (ι : (B.K → Bool) → B'.K → Bool) : Prop :=
+@@ -1922,7 +1923,7 @@
+     · obtain ⟨_, _, all⟩ := (up m hm).symm.after
+       exact ⟨m, (w.part m hm).1, _, all _ _ h⟩
+   refine ⟨⟨Option (Fin 3 × B.K), inferInstance, Mixed B.L, mixed_closed B.closed,
+-    retold B.read l g, follows, ?_⟩, lift false, lift true, fun s r t h => walk_below h, up,
++    retold B.read l g, follows, ?_, fun all _ _ => B.free all _⟩, lift false, lift true, fun s r t h => walk_below h, up,
+     fun m l' r' w' sub => walk_on_top w' sub, fun s hs => covered B.closed hs⟩
+   intro s u hs hu link
+   obtain ⟨m, hm, _, h⟩ := down s hs
+@@ -2176,6 +2177,13 @@
+ /-- A machine with one isolated legal state for every class of linked positions. -/
+ theorem first_board [Listed P] (undo : Z.Undoable) (start : P) :
+     ∃ B : Board Z, ∀ p, ∃ s, B.L s ∧ B.read s = chief Z p := by
++  by_cases all : ∀ p q, Linked Z p q
++  · refine ⟨⟨Empty, ⟨[], fun e => e.elim⟩, fun _ => True, fun _ _ _ _ _ _ => trivial,
++      fun _ => chief Z start, fun _ _ _ _ _ => Or.inl rfl, fun s t _ _ _ => ?_, fun _ _ => trivial⟩,
++      fun p => ⟨fun e => e.elim, trivial, chief_eq undo (all start p)⟩⟩
++    have e : s = t := funext fun e => e.elim
++    subst e
++    exact ⟨_, .refl trivial⟩
+   have twice : ∀ p, chief Z (chief Z p) = chief Z p := fun p =>
+     (chief_eq undo (chief_linked Z p)).symm
+   obtain ⟨o, ho⟩ : ∃ o, chief Z o = o := ⟨chief Z start, twice start⟩
+@@ -2213,7 +2221,7 @@
+     subst es; subst et
+     exact ne (rest (w, !b) fun h => by cases b <;> simp at h)
+   refine ⟨⟨P × Bool, inferInstance, L, closed, read, fun s t hs ht move =>
+-    absurd move (alone s t hs ht), ?_⟩, fun p => ⟨code o (chief Z p), value _ (twice p)⟩⟩
++    absurd move (alone s t hs ht), ?_, fun h => absurd h all⟩, fun p => ⟨code o (chief Z p), value _ (twice p)⟩⟩
+   intro s t hs ht link
+   have h1 := hread s hs
+   have h2 := hread t ht
+@@ -2658,6 +2666,47 @@
+   · intro ⟨undo, shrink⟩
+     exact two_piece_machine start undo shrink
+ 
++
++/-- **Plates without any rule.** A connected puzzle whose moves can be undone and whose closed solutions all
++shrink is a machine of free plates. There is no rule at all, only a reading. -/
++theorem free_machine [Listed P] (start : P) {Z : Puzzle P} (undo : Z.Undoable)
++    (all : ∀ p q, Linked Z p q)
++    (shrink : ∀ p r, Path Z p r p → Alike Z r [p]) :
++    ∃ (K : Type) (_ : Listed K) (read : (K → Bool) → P) (d : Nat),
++      Plays (fun _ => True) read Z d := by
++  obtain ⟨B, c, good, edges⟩ := board_with_moves undo start shrink Listed.all
++  have edges' : ∀ x y, Z.move x y → Shows B.L B.read (c x) [y, x] (c y) := fun x y xy =>
++    edges (x, y) (Listed.complete _) xy
++  letI := B.listed
++  obtain ⟨q, hq⟩ := all_maps (α := B.K) (β := Bool)
++  obtain ⟨B', ι, grow, full, joined⟩ := join_list undo B c good edges' q
++  letI := B'.listed
++  -- Every legal state is joined to the chosen state for its position.
++  have home : ∀ s, B'.L s → Together B'.L B'.read s (ι (c (B'.read s))) := by
++    intro s hs
++    obtain ⟨m, hm, h⟩ := full s hs
++    have e : B'.read s = B.read m := h.same.trans (grow.reads hm)
++    rw [e]
++    exact h.trans (joined m (hq m) hm).symm
++  obtain ⟨q', hq'⟩ := all_maps (α := B'.K) (β := Bool)
++  obtain ⟨d, hd⟩ := common_bound
++    (fun (e : (B'.K → Bool) × (B'.K → Bool)) m => Play B'.L B'.read e.1 0 m e.2)
++    (q'.bind fun s => q'.map fun t => (s, t))
++  have e : (fun _ => True) = B'.L := funext fun s => propext ⟨fun _ => B'.free all s, fun _ => trivial⟩
++  refine ⟨B'.K, B'.listed, B'.read, d + 1, ?_⟩
++  rw [e]
++  refine plays_of_cover (fun p => ⟨ι (c p), grow.legal (good p).1,
++    (grow.reads (good p).1).trans (good p).2⟩) B'.follows (fun s t hs ht st => ?_) fun p q pq => ?_
++  · have h : Together B'.L B'.read s t := by
++      have h1 := home s hs
++      have h2 := home t ht
++      rw [st] at h1
++      exact h1.trans h2.symm
++    exact hd (s, t) (List.mem_bind.2 ⟨s, hq' s, List.mem_map.2 ⟨t, hq' t, rfl⟩⟩)
++      (play_of_together h)
++  · exact (grow _ _ _ (edges' p q pq)).edge
++
++
+ /-! ### Marks on moves -/
+ 
+ /-- Give every move a mark, yes or no. This tells whether a solution has an odd number of moves with

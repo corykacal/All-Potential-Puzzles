@@ -1,0 +1,17 @@
+roundblock 42 Easy: more than 60000 states.
+roundblock 42 Medium: more than 60000 states.
+roundblock 42 Hard: more than 60000 states.
+roundblock 42 Expert: more than 60000 states.
+freewheel 42 Easy: more than 60000 states.
+freewheel 42 Medium: more than 60000 states.
+deadlock 42 Hard: No lock that long. Ask for fewer slides.
+deadlock 42 Expert: No lock that long. Ask for fewer slides.
+dome 42 Easy: more than 60000 states.
+dome 42 Medium: more than 60000 states.
+dome 42 Hard: more than 60000 states.
+dome 42 Expert: more than 60000 states.
+flush-cube 42 Easy: Cannot read properties of undefined (reading '0')
+flush-cube 42 Medium: Cannot read properties of undefined (reading '0')
+flush-cube 42 Hard: Cannot read properties of undefined (reading '0')
+flush-cube 42 Expert: Cannot read properties of undefined (reading '0')
+bridges has no adapter and no rig.

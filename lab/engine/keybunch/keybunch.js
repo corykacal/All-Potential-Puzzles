@@ -3,15 +3,15 @@
 // The ring can sit at a few heights. Stop s of a key leaves it the heights
 // lo[s] to hi[s]: a tooth pointing up needs the ring high, a tooth pointing down
 // needs it low. All three keys are in the same ring, so at every moment one
-// height must suit all of them. The two steel keys end in a tooth too tall for
+// height must suit all of them. The other two keys end in a tooth too tall for
 // the ring, so only the gold key can ever leave. That is the shared height law of
 // research/travel/height_bounds.md.
 (() => {
   "use strict";
   const {engines,random}=PuzzleLab,range=n=>Array.from({length:n},(_,i)=>i),BIG=99,GOLD=2;
   // Lowest and highest ring that key i allows at stop s. The stop after the last
-  // is off for the gold key. On a steel key it is the tall tooth, which points up
-  // on the round key and down on the square one.
+  // is off for the gold key. On the other two it is the tall tooth, which points up
+  // on the clover key and down on the square one.
   const needs=(layout,i,s)=>s<0?[BIG,-BIG]:s<layout.stops?[layout.keys[i].lo[s],layout.keys[i].hi[s]]:i===GOLD?[-BIG,BIG]:i?[0,-BIG]:[BIG,layout.levels-1];
 
   // ---- solver ------------------------------------------------------------
@@ -121,7 +121,7 @@
     const rand=random(seed),set=bases.map(read).filter(q=>q.stops===stops && q.levels===levels).map(layout=>({layout,slides:solve(layout,{lean:true,path:false}).slides})).filter(q=>q.slides>=aim);
     if (!set.length) return null;
     let {layout:now,slides}=set[rand(set.length)];
-    // The steel keys may trade places, and the bunch may turn over.
+    // The other two keys may trade places, and the bunch may turn over.
     const swap=rand(2)===1,over=rand(2)===1,turn=k=>over?{lo:k.hi.map(h=>levels-1-h),hi:k.lo.map(l=>levels-1-l)}:k;
     const other={stops,levels,keys:(swap?[1,0,2]:[0,1,2]).map(i=>turn(now.keys[i]))},found=solve(other,{lean:true,path:false}).slides;
     if (found>=aim && Number.isFinite(found) && open(other)) { now=other; slides=found; }
@@ -237,7 +237,7 @@
       rig.solution=ids;
       rig.press={"Ring|Clip":.3};
       rig.built=()=>{ const q=rig.pose(rig.start); return parts.map(x=>build(x,q[x.name])); };
-      // For the picture the whole scene is shifted, so that the steel keys lie where they lay.
+      // For the picture the whole scene is shifted, so that the other two keys lie where they lay.
       const last=rig.pose(end),back=Math.min(end.s[0],end.s[1])*M.D.pitch,put=q=>({...q,dx:(q.dx||0)+back});
       rig.show={start:rig.pose(rig.start),win:{...Object.fromEntries(names.filter(n=>last[n]).map(n=>[n,put(last[n])])),[names[GOLD]]:{dx:4,dy:-66,dz:-M.layer(GOLD)}}};
       const startText="All three keys are home. The ring sits at their shoulders and the gold star sticks out the furthest.",winText="The gold key is in your hand.";
@@ -247,14 +247,14 @@
         metric:[best.slides,"slides"],secondary:[about.places,"places to be"],
         difficulty:{metric:"slides",value:best.slides,unit:"slides"},
         difficultyNote:"One slide moves one key one way, any distance. With the ring tipped as far as it goes, the shortest way takes "+tipped+" slides.",
-        rules:"Get the gold key off the ring. Slide the keys lengthwise, one at a time. The ring rides up and down by itself. Each steel key ends in a tooth too tall for the ring, so those two stay on.",
-        print:"Five flat parts, no supports. Print the star key in gold. Keys print with the side that has a groove down. The two halves of the ring print lying down.",
+        rules:"Get the gold key off the ring. Slide the keys lengthwise, one at a time. The ring rides up and down by itself. The other two keys end in a tooth too tall for the ring, so they stay on.",
+        print:"Five flat parts, no supports. Print the star in gold, the clover in red, the square in blue and the ring in pale grey. Keys print with the side that has a groove down. The two halves of the ring print lying down.",
         solution:ids.join(" "),reusable:false};
     },
     page:{
       note:"Three keys ride on each other in one tight ring. Only the gold key can leave. A new seed cuts new teeth.",
       steps:()=>["Get the gold key off the ring. Its star is your handle.","Slide the keys lengthwise, one at a time. The ring rides up and down with them.",
-        "A tooth that points up needs the ring high. A tooth that points down needs it low. It cannot be both.","Each steel key ends in a tooth too tall for the ring, so those two stay on. To start again, push the gold key back in and mix them."],
+        "A tooth that points up needs the ring high. A tooth that points down needs it low. It cannot be both.","The other two keys end in a tooth too tall for the ring, so they stay on. To start again, push the gold key back in and mix them."],
       info:r=>r.slides+" slides · 3 keys",
       kit:()=>"A new seed needs three new keys. The ring stays."
     }

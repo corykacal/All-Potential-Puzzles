@@ -1,0 +1,17 @@
+  p=5 r=7 best=0 cuts=1290 clique=4 it=0 t=0.5
+  p=5 r=7 best=1/50 cuts=2820 clique=4 it=5 t=0.6
+  p=5 r=7 best=1/46 cuts=4620 clique=4 it=8 t=0.7
+  p=5 r=7 best=1/44 cuts=12240 clique=4 it=14 t=1.0
+  p=5 r=7 best=1/42 cuts=19500 clique=4 it=19 t=1.4
+  p=5 r=7 best=1/38 cuts=22380 clique=4 it=23 t=1.6
+  p=5 r=7 best=1/36 cuts=34200 clique=4 it=34 t=2.2
+  p=5 r=7 best=1/34 cuts=45000 clique=4 it=42 t=2.8
+  p=5 r=7 best=1/32 cuts=91140 clique=4 it=73 t=4.7
+  p=5 r=7 best=1/30 cuts=113820 clique=4 it=86 t=6.0
+  p=5 r=7 best=1/26 cuts=124620 clique=4 it=93 t=7.1
+  p=5 r=7 best=1/24 cuts=142260 clique=4 it=102 t=8.4
+  p=5 r=7 best=1/22 cuts=204540 clique=4 it=133 t=11.6
+  p=5 r=7 best=1/20 cuts=276900 clique=4 it=171 t=15.5
+  p=5 r=7 best=1/18 cuts=460680 clique=4 it=260 t=26.1
+  p=5 r=7 best=1/16 cuts=504720 clique=4 it=281 t=33.5
+  p=5 r=7 best=1/14 cuts=650160 clique=4 it=362 t=77.6

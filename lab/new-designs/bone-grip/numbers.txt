@@ -1,0 +1,38 @@
+{'strokes': 21, 'clicks': 35, 'positions': 1685, 'dead': 0, 'answers': 1392, 'inward': 5, 'fingers': 13, 'choices': 5.5, 'real': 20, 'lure': 4.0, 'random': 1525, 'hardest': 23}
+hasty player, median strokes 3000
+  cuff -1 ((0, 0, 0, 0), 29)
+  finger 4 out 2 ((0, 0, 1, 2), 29)
+  cuff +3 ((0, 0, 1, 2), 2)
+  finger 3 in 1 ((0, 0, 0, 1), 2)
+  cuff +2 ((0, 0, 0, 1), 4)
+  finger 4 out 1 ((0, 0, 1, 2), 4)
+  cuff +1 ((0, 0, 1, 2), 5)
+  finger 4 out 1 ((0, 1, 2, 3), 5)
+  cuff +2 ((0, 1, 2, 3), 7)
+  finger 1 out 2 ((2, 1, 2, 3), 7)
+  finger 3 in 1 ((2, 1, 1, 2), 7)
+  cuff +1 ((2, 1, 1, 2), 8)
+  finger 3 in 1 ((2, 1, 0, 1), 8)
+  finger 4 in 1 ((2, 1, 0, 0), 8)
+  cuff +3 ((2, 1, 0, 0), 11)
+  finger 2 in 1 ((1, 0, 0, 0), 11)
+  cuff +5 ((1, 0, 0, 0), 16)
+  finger 1 out 3 ((4, 3, 2, 1), 16)
+  finger 2 out 1 ((4, 4, 3, 2), 16)
+  finger 3 out 1 ((4, 4, 4, 3), 16)
+  finger 4 out 1 ((4, 4, 4, 4), 16)
+link between fingers removed: 6  studs removed: 4
+without stud 0 5
+without stud 1 7
+without stud 2 17
+without stud 3 11
+without stud 4 13
+without stud 5 17
+tip+stud radius sum 6.0: 21
+tip+stud radius sum 6.5: 21
+tip+stud radius sum 7.5: 21
+tip+stud radius sum 8.0: 21
+stops between clicks, 2 per level and 2 per 12 degrees, radius sum 7.0: strokes, positions ['10', '17182']
+stops between clicks, 3 per level and 4 per 12 degrees, radius sum 7.0: strokes, positions ['7', '208078']
+stops between clicks, 3 per level and 4 per 12 degrees, radius sum 6.0: strokes, positions ['7', '234849']
+stops between clicks, 3 per level and 4 per 12 degrees, radius sum 8.0: strokes, positions ['16', '126480']

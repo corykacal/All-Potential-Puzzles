@@ -522,6 +522,9 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | Question | Notes |
 | --- | --- |
 | Can every puzzle become a physical object? Start here | [Any puzzle as a box of sliding parts](universal/puzzles.md) |
+| Which few parts make every puzzle, and which kinds of puzzle does nobody seem to have made? | [The raw parts of all puzzles](universal/puzzle_space.md) · Combinations no known puzzle uses: [first half, unfinished](puzzles/unused_combinations_1.md), [second half](puzzles/unused_combinations_2.md), [whole table](puzzles/unused_combinations_3.md) |
+| Does smooth sliding add ways around? | [Smooth sliding has the loops of whole steps](universal/smooth_loops.md) |
+| Which universal results are only partly done? | [Unfinished work](universal/in_progress.md) |
 | Which properties can a machine keep? | [Levels](universal/levels.md) |
 | Can any checkable rule become a small machine? | [Compact compiler](universal/compact_compiler.md) · [Prior work](universal/compact_machine_prior.md) |
 | Do sliding rods keep loops and different ways of solving? | [Plate and rod paths](universal/plate_paths.md) · [Lean proof for fixed endpoints](../proofs/PlatePaths.lean) · [Sharp gap bound](universal/plate_paths.md#a-sharp-bound-for-trimming-boxes) |
