@@ -1,6 +1,6 @@
 /-!
-WORK IN PROGRESS. So far this file holds the definitions and the basic facts about walks and
-loops. Still unproved: no_loops, same_loops, rods_keep_loops, split_keeps_loops and
+WORK IN PROGRESS. So far this file holds the definitions, the basic facts about walks and loops,
+and no_loops. Still unproved: same_loops, rods_keep_loops, split_keeps_loops and
 every_puzzle_keeps_loops.
 
 Every puzzle can be rebuilt from parts that only get in each other's way two at a time, and the
@@ -183,5 +183,153 @@ theorem same_of_closed (closed : ∀ {x a}, Walk S x a x → Deform S x a [])
   exact h1.symm.trans h2
 
 end Walks
+
+/-! ### Step 1. Rules about two pieces leave no loops -/
+
+/-- A list of every piece. -/
+class Listed (α : Type) where
+  all : List α
+  complete : ∀ a, a ∈ all
+
+/-- The value that at least two of the three have. -/
+def maj (a b c : Bool) : Bool := (a && b) || (a && c) || (b && c)
+
+/-- With any three positions the set also contains their majority. -/
+def Major (S : (I → Bool) → Prop) : Prop :=
+  ∀ x y z, S x → S y → S z → S fun i => maj (x i) (y i) (z i)
+
+theorem maj_pair {C : Bool → Bool → Prop} {a b c a' b' c' : Bool}
+    (h : C a a') (k : C b b') (l : C c c') : C (maj a b c) (maj a' b' c') := by
+  cases a <;> cases b <;> cases c <;> cases a' <;> cases b' <;> cases c' <;>
+    first | exact h | exact k | exact l
+
+/-- Rules that look at two pieces each, whatever they say, give a set that is closed under
+majority. -/
+theorem pairs_major (C : J → Bool → Bool → Prop) (p q : J → I) :
+    Major fun s : I → Bool => ∀ j, C j (s (p j)) (s (q j)) :=
+  fun _ _ _ hx hy hz j => maj_pair (hx j) (hy j) (hz j)
+
+/-- The number of listed pieces at which `y` differs from `o`. -/
+def gap (o y : I → Bool) : List I → Nat
+  | [] => 0
+  | i :: l => (if y i = o i then 0 else 1) + gap o y l
+
+theorem gap_le {o m y : I → Bool} (h : ∀ i, m i = o i ∨ m i = y i) :
+    ∀ l, gap o m l ≤ gap o y l
+  | [] => Nat.le_refl _
+  | i :: l => by
+    have ih := gap_le h l
+    simp only [gap]
+    rcases h i with e | e
+    · rw [if_pos e]; omega
+    · rw [e]; omega
+
+theorem gap_lt {o m y : I → Bool} (h : ∀ i, m i = o i ∨ m i = y i) {i : I} (a : m i = o i)
+    (b : y i ≠ o i) : ∀ l, i ∈ l → gap o m l < gap o y l
+  | [], k => absurd k (List.not_mem_nil _)
+  | j :: l, k => by
+    have le := gap_le h l
+    simp only [gap]
+    rcases List.mem_cons.1 k with e | k
+    · subst e
+      rw [if_pos a, if_neg b]; omega
+    · have lt := gap_lt h a b l k
+      rcases h j with e | e
+      · rw [if_pos e]; omega
+      · rw [e]; omega
+
+/-- How far a walk strays from `o`, added up over all its positions. -/
+def weight [Listed I] (o : I → Bool) : List (I → Bool) → Nat
+  | [] => 0
+  | y :: a => 1 + gap o y Listed.all + weight o a
+
+/-- A walk that ends at `o` and starts with a move away from `o` can be pulled closer to `o`.
+Somewhere it turns round. There two moves either cancel or can be swapped, because the majority
+of the two neighbours and `o` is the fourth corner of the square. -/
+theorem lower [Listed I] {S : (I → Bool) → Prop} (M : Major S) {o : I → Bool} :
+    ∀ (a : List (I → Bool)) (x y : I → Bool) (i : I), Flip i x y → x i = o i →
+      Walk S x (y :: a) o →
+      ∃ b, Walk S x b o ∧ Deform S x (y :: a) b ∧ weight o b < weight o (y :: a)
+  | [], x, y, i, f, e, w => by
+    cases w with
+    | move _ _ w => cases w; exact absurd e.symm f.1
+  | r :: a, x, y, i, f, e, w => by
+    cases w with
+    | move sx m w =>
+      have sy := w.first
+      by_cases away : ∃ j, Flip j y r ∧ y j = o j
+      · obtain ⟨j, g, far⟩ := away
+        obtain ⟨b, h1, h2, h3⟩ := lower M a y r j g far w
+        exact ⟨y :: b, .move sx m h1, .cons sy m h2, by simp only [weight] at h3 ⊢; omega⟩
+      · cases w with
+        | move _ m' w1 =>
+          obtain ⟨j, g⟩ := m'
+          have yj : y j ≠ o j := fun e => away ⟨j, g, e⟩
+          have rj : r j = o j := by
+            have := g.1
+            revert this yj
+            cases r j <;> cases y j <;> cases o j <;> simp
+          by_cases ij : i = j
+          · subst ij
+            have rx : r = x := funext fun k => by
+              by_cases ki : k = i
+              · rw [ki, rj, e]
+              · rw [g.2 k ki, f.2 k ki]
+            subst rx
+            exact ⟨a, w1, .back a sy m, by simp only [weight]; omega⟩
+          · have sr := w1.first
+            have ji : j ≠ i := fun h => ij h.symm
+            have xj : x j = y j := (f.2 j ji).symm
+            have xr : x i ≠ r i := fun h => f.1 (by rw [h, g.2 i ij])
+            -- the fourth corner of the square
+            have sm : S fun k => maj (x k) (r k) (o k) := M x r o sx sr w1.last
+            have mi : maj (x i) (r i) (o i) = o i := by
+              rw [e]; cases r i <;> cases o i <;> rfl
+            have mj : maj (x j) (r j) (o j) = o j := by
+              rw [rj]; cases x j <;> cases o j <;> rfl
+            have mk : ∀ k, k ≠ i → k ≠ j → maj (x k) (r k) (o k) = y k := by
+              intro k ki kj
+              rw [g.2 k kj, ← f.2 k ki]; cases y k <;> cases o k <;> rfl
+            have f' : Flip j x fun k => maj (x k) (r k) (o k) := by
+              refine ⟨fun h => yj ?_, fun k kj => ?_⟩
+              · rw [← xj, ← mj]; exact h.symm
+              · by_cases ki : k = i
+                · subst ki; exact mi.trans e.symm
+                · exact (mk k ki kj).trans (f.2 k ki)
+            have g' : Flip i (fun k => maj (x k) (r k) (o k)) r := by
+              refine ⟨fun h => xr ?_, fun k ki => ?_⟩
+              · rw [e, ← mi]; exact h.symm
+              · by_cases kj : k = j
+                · subst kj; exact rj.trans mj.symm
+                · exact (g.2 k kj).trans (mk k ki kj).symm
+            have near : gap o (fun k => maj (x k) (r k) (o k)) Listed.all < gap o y Listed.all := by
+              refine gap_lt (i := i) (fun k => ?_) mi (fun h => f.1 (h.trans e.symm)) _ (Listed.complete i)
+              by_cases ki : k = i
+              · subst ki; exact Or.inl mi
+              · by_cases kj : k = j
+                · subst kj; exact Or.inl mj
+                · exact Or.inr (mk k ki kj)
+            exact ⟨(fun k => maj (x k) (r k) (o k)) :: r :: a,
+              .move sx ⟨j, f'⟩ (.move sm ⟨i, g'⟩ w1),
+              .square a ij sy sr sm f g f' g', by simp only [weight]; omega⟩
+
+theorem closed_loops [Listed I] {S : (I → Bool) → Prop} (M : Major S) :
+    ∀ (n : Nat) (o : I → Bool) (a : List (I → Bool)), weight o a < n → Walk S o a o →
+      Deform S o a []
+  | 0, _, _, lt, _ => absurd lt (Nat.not_lt_zero _)
+  | _ + 1, _, [], _, _ => .refl _ _
+  | n + 1, o, y :: a, lt, w => by
+    have step : ∃ i, Flip i o y := by
+      cases w with
+      | move _ m _ => exact m
+    obtain ⟨i, f⟩ := step
+    obtain ⟨b, h1, h2, h3⟩ := lower M a o y i f rfl w
+    exact h2.trans (closed_loops M n o b (by omega) h1)
+
+/-- **No loops.** Let a set of positions contain the majority of any three of its members. Then
+any two walks in it with the same ends deform into each other. -/
+theorem no_loops [Listed I] {S : (I → Bool) → Prop} (M : Major S) {x y : I → Bool}
+    {a b : List (I → Bool)} (h : Walk S x a y) (k : Walk S x b y) : Deform S x a b :=
+  same_of_closed (fun w => closed_loops M _ _ _ (Nat.lt_succ_self _) w) h k
 
 end LoopsKept
