@@ -189,6 +189,18 @@ def save_gif(path, frames, delays):
 
 
 # Colour ----------------------------------------------------------------------
+def save_soft(path, rgb, alpha):
+    """Full-colour PNG with a smooth outline. alpha runs from 0 to 1."""
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    clear = np.clip(np.round(alpha*255), 0, 255).astype(np.uint8)
+    image = np.dstack([np.clip(np.round(rgb), 0, 255).astype(np.uint8)*(clear > 0)[..., None], clear])
+    h, w = clear.shape
+    lines = np.hstack([np.zeros((h, 1), np.uint8), image.reshape(h, -1)]).tobytes()
+    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+                           + chunk(b"IDAT", zlib.compress(lines, 9)) + chunk(b"IEND", b""))
+
+
 def masthead_palette():
     """The masthead's own colours, without the pure ones of its window icon."""
     colors = np.unique(read_png(MASTHEAD)[::2, ::2, :3].reshape(-1, 3), axis=0)
@@ -255,6 +267,14 @@ def dither(rgb, strength=.6, steps=16):
     y, x = np.mgrid[:h, :w]
     cell = BAYER[y & 3, x & 3].reshape(-1)*steps//16
     return PALETTE[picks[np.arange(h*w), cell]].reshape(h, w, 3).astype(np.uint8)
+
+
+def stipple(rgb, step=20):
+    """A gentle ordered dither. Each channel keeps a few even levels, so the hue never shifts."""
+    h, w = rgb.shape[:2]
+    y, x = np.mgrid[:h, :w]
+    lift = (BAYER[y & 3, x & 3] + .5)/16
+    return np.clip(np.floor(rgb/step + lift[..., None])*step, 0, 255).astype(np.uint8)
 
 
 # Scene -----------------------------------------------------------------------

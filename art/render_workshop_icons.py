@@ -8,6 +8,7 @@ From the repository root, with Node on PATH and Blender 5.2:
 
 pip install bpy works too: python art/render_workshop_icons.py --model relay
 Add --keep FOLDER to save the plain renders there and reuse them on the next run.
+Add --icons to leave the readme pictures alone.
 A new family needs no entry here. It gets the default pose and colours.
 """
 import json
@@ -20,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT/"art"))
 from studio import Paints, place, repaint, shoot, solid, studio  # noqa: E402
-from style import dither, grow, over, read_png, save_png, shrink, table, window  # noqa: E402
+from style import dither, grow, over, read_png, save_png, save_soft, shrink, stipple, table, window  # noqa: E402
 
 # The website's toy colours, so that a picture always matches the 3D view.
 VIEWER = (ROOT/"docs/viewer.js").read_text(encoding="utf-8")
@@ -33,7 +34,7 @@ ANGLES = {  # tilt toward the camera, roll, spin on the table, all in degrees
     "comb": (54, 0, 22), "toggles": (50, 0, -22), "roll": (50, 0, 24), "loop": (56, 0, -20),
     "quilt": (50, 0, 20), "blackout": (38, 0, -24), "tilt": (56, 0, 20),
 }
-CARD, ICON = (242, 159), 48     # art pixels inside the window, and along an icon
+CARD, ICON = (242, 159), 56     # art pixels inside the window, and along an icon
 
 
 def level(z):
@@ -72,7 +73,7 @@ def build(model):
 
 
 def icon(pixels, size):
-    """Crop to the object and shrink it to a square with hard, undithered edges."""
+    """Crop to the object and shrink it to a square. The dither is gentle and the outline smooth."""
     import numpy as np
     solid_ = pixels[..., 3] > 8
     rows, cols = np.flatnonzero(solid_.any(1)), np.flatnonzero(solid_.any(0))
@@ -91,7 +92,7 @@ def icon(pixels, size):
     small = squeeze(squeeze(crop, h, None).swapaxes(0, 1), w, None).swapaxes(0, 1)
     alpha = small[..., 3]
     rgb = small[..., :3]/np.maximum(alpha, .01)[..., None]*255
-    return dither(rgb), alpha > .5
+    return stipple(rgb, 20), alpha
 
 
 def main(arguments):
@@ -108,8 +109,8 @@ def main(arguments):
                 stage = studio(w*3, h*3, 2.5, samples=32)
                 place(build(model), ANGLES.get(name, (50, 0, -22)), 2.06, 1.42, (0, .01))
                 pixels = shoot(stage, path)
-            save_png(ROOT/f"docs/icons/{name}.png", *icon(pixels, ICON))
-            if model["first"]:
+            save_soft(ROOT/f"docs/icons/{name}.png", *icon(pixels, ICON))
+            if model["first"] and "--icons" not in arguments:
                 card = window(dither(over(table(w, h), shrink(pixels, 3))), model["title"], model["goal"])
                 save_png(ROOT/f"art/puzzles/{name}.png", grow(card))
             print("Pictured", name, flush=True)
