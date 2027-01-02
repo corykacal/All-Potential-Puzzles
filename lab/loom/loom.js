@@ -15,13 +15,17 @@
   const rodsOf=beads=>range(beads).map(i=>2*i);
 
   /** Draw a maze, then flip a few walls at a time and keep what comes closer to the wish:
-   *  this many pushes, a tempting wrong push at most steps, no long dull run, no cut-off cell. */
-  function deal({beads,pushes,columns},dice,{tries=3,limit=700}={}) {
+   *  this many pushes, a tempting wrong push at most steps, no long dull run, no cut-off cell.
+   *  doors: the rows that may have the way in, and the way out. solid: cells without a lane.
+   *  calm: rounds of taking out walls that the wish does not need, which leaves larger rooms.
+   *  dress: what the card gets around its maze before it is solved, such as a head and a tail. */
+  function deal({beads,pushes,columns,rows=LoomMesh.rows,doors=[range(rows),range(rows)],solid=[],calm=0,dress=map=>map},dice,{tries=3,limit=700}={}) {
     const rods=rodsOf(beads), wide=columns+1, A=rows*wide, D=(rows-1)*columns;
-    const edge=k=>k<A && (k%wide===0 || k%wide===columns), inner=range(A+D).filter(k=>!edge(k));
-    const ends=k=>k<A?[k-(k/wide|0)-1,k-(k/wide|0)]:[k-A,k-A+columns];
-    const draw=open=>R.draw({length:columns,rows,across:open.slice(0,A),down:open.slice(A)});
-    const door=(open,e)=>{ for (const r of range(rows)) open[r*wide+e]=0; open[dice(rows)*wide+e]=1; };
+    const ends=k=>k<A?[k-(k/wide|0)-1,k-(k/wide|0)]:[k-A,k-A+columns], cells=rows*columns-solid.length;
+    const edge=k=>k<A && (k%wide===0 || k%wide===columns);
+    const inner=range(A+D).filter(k=>!edge(k) && !ends(k).some(c=>solid.includes(c)));
+    const draw=open=>dress(R.draw({length:columns,rows,across:open.slice(0,A),down:open.slice(A)}));
+    const door=(open,e)=>{ for (const r of range(rows)) open[r*wide+e]=0; const d=doors[e?1:0]; open[d[dice(d.length)]*wide+e]=1; };
     // Joins cells through the given gaps. Returns the gaps that were needed to join them.
     function joins(gaps) {
       const up=range(rows*columns), top=a=>up[a]===a?a:up[a]=top(up[a]);
@@ -37,7 +41,7 @@
     function judge(open,least) {
       const G=R.graph(R.weave({map:draw(open),rods})), depth=G.left[0];
       if (depth<1) return null;
-      const near=-1.2*Math.abs(pushes-depth)-2*(rows*columns-1-joins(inner.filter(k=>open[k])).length);
+      const near=-1.2*Math.abs(pushes-depth)-2*(cells-1-joins(inner.filter(k=>open[k])).length);
       if (near+12<least) return null;
       const q=R.quality(G,2), value=near+12*Math.min(q.live,.7)/.7-.8*Math.max(0,q.dull-3);
       return {value,open,done:value>11.99};
@@ -52,6 +56,20 @@
         if (next && next.value>=now.value) now=next;
       }
       if (!best || now.value>best.value) best=now;
+    }
+    // Thin the walls, then a few times put some back at random and thin again. Fewest walls win.
+    const shut=x=>inner.filter(k=>!x.open[k]).length;
+    for (let round=0;round<calm;round++) {
+      const open=best.open.slice(); if (round) for (const m of range(1+dice(3))) open[inner[dice(inner.length)]]=0;
+      let now=round?judge(open,best.value):best; if (!now || now.value<best.value) continue;
+      for (let found=true;found;) {
+        found=false;
+        for (const k of inner.filter(k=>!now.open[k])) {
+          const open=now.open.slice(), next=(open[k]=1,judge(open,best.value));
+          if (next && next.value>=best.value) { now=next; found=true; }
+        }
+      }
+      if (shut(now)<=shut(best)) best=now;
     }
     return {map:draw(best.open),rods};
   }
