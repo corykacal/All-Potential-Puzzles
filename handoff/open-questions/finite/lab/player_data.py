@@ -49,6 +49,30 @@ def human(attempts):
             for p, t in times.items()}
 
 
+def reliability(attempts, table, draws=200, seed=2):
+    """Agreement of two random halves of the players, stepped up to all players.
+
+    Returned for effort itself and for the part of effort that length does not explain.
+    The second number is the share of repeatable differences between puzzles of equal length.
+    """
+    names, players = sorted(table), sorted(attempts)
+    length, rng, out = rankdata([table[n]["length"] for n in names]), np.random.default_rng(seed), []
+    for _ in range(draws):
+        mix = rng.permutation(len(players))
+        halves = [human({players[i]: attempts[players[i]] for i in part}) for part in np.array_split(mix, 2)]
+        if any(n not in h for n in names for h in halves):
+            continue
+        a, b = (rankdata([h[n]["effort"] for n in names]) for h in halves)
+        out.append([np.corrcoef(a, b)[0, 1], np.corrcoef(rest(a, length), rest(b, length))[0, 1]])
+    r = np.mean(out, axis=0)
+    return 2 * r / (1 + r)
+
+
+def rest(ranks, base):
+    """What a straight line in `base` leaves of `ranks`."""
+    return ranks - np.polyval(np.polyfit(base, ranks, 1), base)
+
+
 def machine(start, moves, goal, bonuses, cap=2_000_000):
     g = explore(start, moves, goal, cap)
     routes, movers, changes, groups = switches(g)
@@ -126,7 +150,7 @@ def rush(path, bonuses):
     for name, row in table.items():
         row.update(machine(*rush_puzzle(folder + name + ".json"), bonuses))
         row["filed"] = int(name.split("_")[1]) - 2  # shortest length according to the study
-    return table
+    return table, attempts
 
 
 # ---- Tower of London ------------------------------------------------------------------
@@ -164,7 +188,7 @@ def tower(path, bonuses):
     for name, row in table.items():
         start, goal = puzzles[name]
         row.update(machine(start, tower_moves, lambda s: s == goal, bonuses))
-    return table
+    return table, attempts
 
 
 # ---- Sokoban --------------------------------------------------------------------------
@@ -214,7 +238,7 @@ def sokoban(path, bonuses):
     table = human(attempts)
     for name, row in table.items():
         row.update(machine(*sokoban_puzzle(layouts[name]), bonuses))
-    return table
+    return table, attempts
 
 
 def corpus(path, bonuses, cap=60_000):
@@ -232,7 +256,7 @@ def corpus(path, bonuses, cap=60_000):
         solved = float(r["completion_rate"])
         table[name] = {"players": int(r["num_played"]), "solved": solved, "time": None,
                        "effort": -solved, "steps": int(float(r["optimal_solution_length"] or 0)), **row}
-    return table
+    return table, None
 
 
 # ---- Tables ---------------------------------------------------------------------------
@@ -245,7 +269,6 @@ def compare(table, keys, goal="effort", draws=2000, seed=1):
     names, rng = sorted(table), np.random.default_rng(seed)
     y = np.array([table[n][goal] for n in names], float)
     length = rankdata([table[n]["length"] for n in names])
-    rest = lambda ranks, base: ranks - np.polyval(np.polyfit(base, ranks, 1), base)
     print("\n%-10s %6s  %-15s %6s  %-15s over %d puzzles, against %s" % (
         "number", "rho", "interval", "extra", "interval", len(names), goal))
     for k in keys:
@@ -275,7 +298,7 @@ def main():
     parser.add_argument("--save", help="write the table of puzzles as JSON")
     args = parser.parse_args()
     bonuses = [int(b) for b in args.bonus.split(",")]
-    table = globals()[args.study](args.path, bonuses)
+    table, attempts = globals()[args.study](args.path, bonuses)
     keys = ["states", "length", "filed", "steps", "routes", "movers", "changes", "switches", "luck"] + ["walk%d" % b for b in bonuses]
     shown = [k for k in keys if k not in ("filed", "steps") and not k.startswith("walk")] + ["walk"]
     print("%-28s %7s %6s %8s %7s" % ("puzzle", "players", "solved", "time", "effort") + "".join("%9s" % k for k in shown))
@@ -286,6 +309,8 @@ def main():
             name[:28], r["players"], r["solved"], "-" if r["time"] in (None, FAR) else "%.1f" % r["time"], r["effort"])
             + "".join("%9s" % c for c in cells))
     compare(table, keys)
+    if attempts:
+        print("\nhalves of the players agree at %.2f, and at %.2f once length is known" % tuple(reliability(attempts, table)))
     if args.save:
         json.dump(table, open(args.save, "w"), indent=1, sort_keys=True)
 

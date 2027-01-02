@@ -31,8 +31,8 @@ neighbor that blocks everything beyond them.
   and meet only cells that block no more than the first cell. A kit of dials passes the test exactly
   when no dial is ever stuck between two clicks, in any machine made from any number of copies of
   these dials. Three dials are enough to show a failure (`stuck_three`). `one_turn` says that only the
-  cells of one turn have to be tried. `valley_needs_click` says that every valley, a run of cells that
-  block less than both neighbors, needs a click of its own.
+  cells of one turn have to be tried. `test_iff_valleys` says that the test asks exactly for one click
+  in every valley, a run of cells that block less than both neighbors.
 * `clicks_capture` and `reach_clicks`: if the test is passed, then continuous motion and single turns
   from click to click join the same arrangements at clicks, and every arrangement can be turned to
   clicks.
@@ -2151,19 +2151,128 @@ theorem one_turn {B : Table P} {click : P → Int → Prop} (N : P → Nat) (pos
     rw [← tabz p q y (a / N p), e] at h'
     exact h'
 
-/-- **No stop can be spared.** Let the cells from `lo` to `hi` block the same, and let the cells
-just outside block something that they do not block. Then clicks that pass the test have a click
-between `lo` and `hi`. So a list of stops needs at least one stop in each such valley. -/
-theorem valley_needs_click {B : Table P} {click : P → Int → Prop} (test : Test B click) {p : P}
-    {lo hi : Int} (le : lo ≤ hi) (same : ∀ x, lo ≤ x → x ≤ hi → Under B p x lo ∧ Under B p lo x)
-    (left : ¬ Under B p (lo - 1) lo) (right : ¬ Under B p (hi + 1) hi) :
-    ∃ w, lo ≤ w ∧ w ≤ hi ∧ click p w := by
-  obtain ⟨w, k, u⟩ := test p lo
-  by_cases a : w < lo
-  · exact absurd (u (lo - 1) (by unfold Way; omega)) left
-  · by_cases b : hi < w
-    · exact absurd ((u (hi + 1) (by unfold Way; omega)).trans (same hi le (Int.le_refl _)).2) right
-    · exact ⟨w, by omega, by omega, k⟩
+/-! ### Valleys -/
+
+/-- The cells from `lo` to `hi` block the same, and each of the two cells just outside blocks
+something that they do not block. -/
+def Valley (B : Table P) (p : P) (lo hi : Int) : Prop :=
+  lo ≤ hi ∧ (∀ x, lo ≤ x → x ≤ hi → Under B p x lo ∧ Under B p lo x) ∧
+    ¬ Under B p (lo - 1) lo ∧ ¬ Under B p (hi + 1) hi
+
+/-- Between two cells that block more there is a valley. -/
+theorem valley_inside {B : Table P} {p : P} : ∀ (n : Nat) (l r : Int), r - l ≤ n → l ≤ r →
+    ¬ Under B p (l - 1) l → ¬ Under B p (r + 1) r → ∃ lo hi, l ≤ lo ∧ hi ≤ r ∧ Valley B p lo hi := by
+  intro n
+  induction n with
+  | zero =>
+    intro l r small lr left right
+    have e : r = l := by omega
+    subst e
+    exact ⟨r, r, Int.le_refl _, Int.le_refl _, Int.le_refl _, fun x a b => by
+      rw [show x = r by omega]
+      exact ⟨.refl, .refl⟩, left, right⟩
+  | succ n ih =>
+    intro l r small lr left right
+    by_cases flat : ∀ i : Nat, l + i < r →
+        Under B p (l + i) (l + i + 1) ∧ Under B p (l + i + 1) (l + i)
+    · refine ⟨l, r, Int.le_refl _, Int.le_refl _, lr, fun x a b => ?_, left, right⟩
+      obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ x - l)
+      have same : ∀ k : Nat, l + k ≤ r → Under B p (l + k) l ∧ Under B p l (l + k) := by
+        intro k
+        induction k with
+        | zero =>
+          intro _
+          rw [show l + ((0 : Nat) : Int) = l by omega]
+          exact ⟨.refl, .refl⟩
+        | succ k ih =>
+          intro h
+          have a := ih (by omega)
+          have b := flat k (by omega)
+          rw [show l + ((k + 1 : Nat) : Int) = l + k + 1 by omega]
+          exact ⟨b.2.trans a.1, a.2.trans b.1⟩
+      have := same k (by omega)
+      rwa [show l + (k : Int) = x by omega] at this
+    · obtain ⟨i, hi, h⟩ : ∃ i : Nat, l + i < r ∧
+          ¬ (Under B p (l + i) (l + i + 1) ∧ Under B p (l + i + 1) (l + i)) :=
+        Classical.byContradiction fun no => flat fun i hi =>
+          Classical.byContradiction fun h => no ⟨i, hi, h⟩
+      by_cases u : Under B p (l + i) (l + i + 1)
+      · obtain ⟨lo, hi', a, b, v⟩ := ih l (l + i) (by omega) (by omega) left fun c => h ⟨u, c⟩
+        exact ⟨lo, hi', a, by omega, v⟩
+      · obtain ⟨lo, hi', a, b, v⟩ := ih (l + i + 1) r (by omega) (by omega)
+          (by rwa [show l + (i : Int) + 1 - 1 = l + i by omega]) right
+        exact ⟨lo, hi', by omega, b, v⟩
+
+theorem least {Q : Nat → Prop} (h : ∃ n, Q n) : ∃ n, Q n ∧ ∀ i, i < n → ¬ Q i := by
+  obtain ⟨n, hn⟩ := h
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases c : ∃ i, i < n ∧ Q i
+    · obtain ⟨i, hi, q⟩ := c
+      exact ih i hi q
+    · exact ⟨n, hn, fun i hi q => c ⟨i, hi, q⟩⟩
+
+/-- **The test asks for one click in every valley.** Every dial has clicks, and on the unwound circle
+they go on forever in both directions. Then the clicks pass the test exactly when there is a click
+in every valley of every dial. So the shortest safe list of stops has one stop for every valley. -/
+theorem test_iff_valleys {B : Table P} {click : P → Int → Prop}
+    (on : ∀ p a, (∃ w, a ≤ w ∧ click p w) ∧ ∃ w, w ≤ a ∧ click p w) :
+    Test B click ↔ ∀ p lo hi, Valley B p lo hi → ∃ w, lo ≤ w ∧ w ≤ hi ∧ click p w := by
+  constructor
+  · rintro test p lo hi ⟨le, same, left, right⟩
+    obtain ⟨w, k, u⟩ := test p lo
+    by_cases a : w < lo
+    · exact absurd (u (lo - 1) (by unfold Way; omega)) left
+    · by_cases b : hi < w
+      · exact absurd ((u (hi + 1) (by unfold Way; omega)).trans (same hi le (Int.le_refl _)).2) right
+      · exact ⟨w, by omega, by omega, k⟩
+  · intro full p a
+    refine Classical.byContradiction fun fail => ?_
+    have bad : ∀ w, click p w → ∃ x, Way a w x ∧ ¬ Under B p x a := fun w hw =>
+      Classical.byContradiction fun no => fail ⟨w, hw, fun x hx =>
+        Classical.byContradiction fun c => no ⟨x, hx, c⟩⟩
+    obtain ⟨n, hn, before⟩ : ∃ n : Nat, ¬ Under B p (a + n) a ∧
+        ∀ i : Nat, i < n → ¬ ¬ Under B p (a + i) a := by
+      obtain ⟨w, aw, hw⟩ := (on p a).1
+      obtain ⟨x, hx, h⟩ := bad w hw
+      obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (by unfold Way at hx; omega : 0 ≤ x - a)
+      exact least (Q := fun n : Nat => ¬ Under B p (a + n) a)
+        ⟨k, by
+          show ¬ Under B p (a + (k : Int)) a
+          rwa [show a + (k : Int) = x by omega]⟩
+    obtain ⟨m, hm, after⟩ : ∃ n : Nat, ¬ Under B p (a - n) a ∧
+        ∀ i : Nat, i < n → ¬ ¬ Under B p (a - i) a := by
+      obtain ⟨w, aw, hw⟩ := (on p a).2
+      obtain ⟨x, hx, h⟩ := bad w hw
+      obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (by unfold Way at hx; omega : 0 ≤ a - x)
+      exact least (Q := fun n : Nat => ¬ Under B p (a - n) a)
+        ⟨k, by
+          show ¬ Under B p (a - (k : Int)) a
+          rwa [show a - (k : Int) = x by omega]⟩
+    have inside : ∀ x, a - m < x → x < a + n → Under B p x a := by
+      intro x h i
+      refine Classical.byContradiction fun c => ?_
+      by_cases up : a ≤ x
+      · obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ x - a)
+        exact before k (by omega) (by rwa [show a + (k : Int) = x by omega])
+      · obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ a - x)
+        exact after k (by omega) (by rwa [show a - (k : Int) = x by omega])
+    have n0 : n ≠ 0 := fun e => hn (by
+      rw [e, show a + ((0 : Nat) : Int) = a by omega]
+      exact .refl)
+    have m0 : m ≠ 0 := fun e => hm (by
+      rw [e, show a - ((0 : Nat) : Int) = a by omega]
+      exact .refl)
+    obtain ⟨lo, hi, h₁, h₂, v⟩ := valley_inside (B := B) (p := p) (n + m) (a - m + 1) (a + n - 1)
+      (by omega) (by omega)
+      (fun c => hm (by
+        rw [show a - (m : Int) + 1 - 1 = a - m by omega] at c
+        exact c.trans (inside _ (by omega) (by omega))))
+      (fun c => hn (by
+        rw [show a + (n : Int) - 1 + 1 = a + n by omega] at c
+        exact c.trans (inside _ (by omega) (by omega))))
+    obtain ⟨w, w₁, w₂, k⟩ := full p lo hi v
+    exact fail ⟨w, k, fun x hx => inside x (by unfold Way at hx; omega) (by unfold Way at hx; omega)⟩
 
 end DialStops
 
@@ -2171,7 +2280,7 @@ end DialStops
 #print axioms DialStops.legal_open
 #print axioms DialStops.legal_closed
 #print axioms DialStops.test_exact
-#print axioms DialStops.valley_needs_click
+#print axioms DialStops.test_iff_valleys
 #print axioms DialStops.one_turn
 #print axioms DialStops.clicks_capture
 #print axioms DialStops.reach_clicks

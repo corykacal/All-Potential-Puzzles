@@ -78,10 +78,10 @@ and others, Mechanical computing systems using only links and rotary joints
 which says that one kind of joint can replace all others with the same counts.
 
 What is not covered. That solids with polynomial shapes have a finite map is published and is used
-here as a hypothesis. Boxes whose parts only turn are treated in research/universal/crossed_shafts.md.
-The file says nothing about the number of cells, travel, loops, forces, or how a hand reaches the
-parts. It keeps which pictures follow each other and how many changes are needed, and not the full
-shape of the space of arrangements.
+here as a hypothesis. Boxes whose parts only turn are treated in `CrossedShafts.lean`, and
+`TurningTwin.lean` joins that file with this one. The file says nothing about the number of cells,
+travel, loops, forces, or how a hand reaches the parts. It keeps which pictures follow each other
+and how many changes are needed, and not the full shape of the space of arrangements.
 -/
 
 namespace MotionMap

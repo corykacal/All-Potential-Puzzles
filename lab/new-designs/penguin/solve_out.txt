@@ -1,0 +1,37 @@
+body without blocks 106 g, heart block 72 g, light block 4.0 g
+
+warm up: shortest 2 slides, 2673 positions, 12.1 choices each, 0 dead ends, 1 shortest solutions, farthest position 7 slides away
+  steps with at least two moves that do not help: 2 | random play, median slides: 728
+  slides needed with one light block taken out: [2, 1, 2, 2]
+  always push the heart down when it can move down, else random, median slides: 20000
+  centre of weight against the centre of the round bottom: solved -9.1 to -7.1 mm (below), all 2404 other positions 1.7 to 17.7 mm (above)
+  lean when solved: median 3, worst 14 degrees. Resting angles of 200 unsolved positions: [-114, -113, -112, -110, -108, 110, 111, 112, 113, 114]
+
+main: shortest 19 slides, 4146 positions, 5.7 choices each, 0 dead ends, 96 shortest solutions, farthest position 31 slides away
+  steps with at least two moves that do not help: 19 | random play, median slides: 7464
+  slides needed with one light block taken out: [8, 9, 12, 10, 10, 11]
+  always push the heart down when it can move down, else random, median slides: 20000
+  centre of weight against the centre of the round bottom: solved -8.3 to -6.8 mm (below), all 3802 other positions 2.1 to 16.7 mm (above)
+  lean when solved: median 4, worst 11 degrees. Resting angles of 200 unsolved positions: [-114, -112, -111, 109, 112, 114]
+    lying block column 1 row 2 to column 1 row 3
+    heart column 3 row 1 to column 2 row 1
+    standing block column 4 row 3 to column 4 row 2
+    lying block column 2 row 4 to column 4 row 4
+    lying block column 1 row 3 to column 2 row 4
+    heart column 2 row 1 to column 1 row 2
+    standing block column 4 row 2 to column 3 row 2
+    lying block column 5 row 2 to column 2 row 1
+    lying block column 5 row 3 to column 4 row 1
+    standing block column 3 row 2 to column 6 row 2
+    heart column 1 row 2 to column 4 row 2
+    lying block column 2 row 4 to column 2 row 2
+    lying block column 4 row 4 to column 2 row 3
+    lying block column 3 row 5 to column 2 row 4
+    heart column 4 row 2 to column 4 row 3
+    lying block column 2 row 2 to column 3 row 2
+    lying block column 2 row 3 to column 1 row 2
+    lying block column 2 row 4 to column 1 row 3
+    heart column 4 row 3 to column 3 row 4
+    end: .ccee. / aadd_f / bb___f / ._GG_. / ..GG.. centre -0.6 -6.8 rests at [4.7] | start rests at [-113.7, 113.7]
+
+hard: shortest 24 slides, 4146 positions, 5.7 choices each, 0 dead ends, 60 shortest solutions, farthest position 31 slides away

@@ -1,6 +1,22 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import FirstMoves
 
+/-!
+Every plan for taking a puzzle apart can be forced.
+
+A plan is a tree: it says how the set of all parts is cut into two groups, how each group is cut again,
+and so on down to single parts.
+
+* `every_plan`: for every plan and every length `L` there are connected solids of unit cubes, without a
+  frame, that come completely apart, and as long as the two sides of a cut are less than `L` cubes
+  apart nothing but this cut can be made.
+* `halving_cuts`: so all solutions can be made to cut each clump into halves. Then large groups have to
+  move together at the start.
+* `four_locked`: four solids of which no group can move, while any three of them come apart.
+
+Not covered: turning, clearance, and whether the long thin arms can be printed.
+-/
+
 namespace ForcedPlans
 
 open GridMotion FirstMoves

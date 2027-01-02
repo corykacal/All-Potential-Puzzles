@@ -56,7 +56,7 @@
     const about=(s,a)=>mul(rz(unit*s.q),mul(ry(a),rz(-unit*s.q)));          // turn over about the axle
     const sweep=(s,pick,turn,angle,step,n=Math.round(Math.abs(angle)/step))=>Array.from({length:n+1},(_,i)=>moved(s,pick,turn(angle*i/n)));
     const moves=s=>[...(clear(s)?[{id:"flip",to:flipped(s),say:"Turn the front half over.",dense:true,path:sweep(s,front(s),a=>about(s,a),Math.PI,unit)}]:[]),
-      ...options(s).filter(Boolean).map(n=>n>6?n-12:n).map(n=>({id:"turn "+n,to:turned(s,n),dense:true,path:sweep(s,isHub,rz,unit*n,unit/2),
+      ...options(s).filter(Boolean).map(n=>n>6?n-12:n).map(n=>({id:"turn "+n,to:turned(s,n),dense:true,path:sweep(s,isHub,rz,unit*n,unit/3),
         say:"Turn the yellow hub "+(Math.abs(n)===1?"one click":Math.abs(n)+" clicks")+(n>0?" to the left.":" to the right.")}))];
     // One or two slices per position, chosen by the position. test.js tries them all.
     const blocked=s=>{
@@ -72,7 +72,9 @@
       return list;
     };
     return {start,solution,pose,moves,blocked,won:s=>key(s)===goal,show:{start:pose(start),win:pose(solved)},
-      press:{"Peg*|Red*":.15,"Peg*|White*":.15,"Plug*|Hub*":.3,"White 4|Hub*":.72,"White 7|Hub*":.72,"White 8|Hub*":.72}};
+      // Thumb and finger on the two ends of the grip, and a hand on the rim for the flip.
+      grip:{"Hub*":[[[11,-10,4],[-11,-10,4]],[[11,10,4],[-11,10,4]]]},
+      press:{"Peg*|Red*":.15,"Peg*|White*":.15,"Plug*|Hub*":.3,"White 4|Hub*":.62,"White 7|Hub*":.62,"White 8|Hub*":.62}};
   }
     function build(p,level,seed) {
     const rand=random(seed), want=Math.min(20,Math.max(1,p.flips)), list=[...explore().values()].filter(x=>x.d>=want && x.d<=want+(want>17?2:1));

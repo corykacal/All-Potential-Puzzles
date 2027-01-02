@@ -237,8 +237,9 @@
       const names=M.names,build=PuzzleRig.posed;
       rig.solution=ids;
       rig.press={"Ring|Clip":.3};
-      // Fingers hold a key at the middle of its bow.
-      rig.grip=Object.fromEntries(M.bows.map(({at:[x,y]},i)=>[names[i],[[x-M.D.pitch/2,y,M.layer(i)+M.D.thick/2]]]));
+      // Fingers hold a key at the middle of its bow, and the ring by both ears at once.
+      const ear=M.open(layout.levels,p.clearance).y/2+M.D.wall+M.D.ear.out/2,ears=[[[-ear,0,M.D.throat/2],[ear,0,M.D.throat/2]]];
+      rig.grip=Object.fromEntries(M.bows.map(({at:[x,y]},i)=>[names[i],[[x-M.D.pitch/2,y,M.layer(i)+M.D.thick/2]]])); rig.grip.Ring=rig.grip.Clip=ears;
       rig.built=()=>{ const q=rig.pose(rig.start); return parts.map(x=>build(x,q[x.name])); };
       // For the picture the whole scene is shifted, so that the other two keys lie where they lay.
       const last=rig.pose(end),back=Math.min(end.s[0],end.s[1])*M.D.pitch,put=q=>({...q,dx:(q.dx||0)+back});

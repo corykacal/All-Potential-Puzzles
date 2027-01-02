@@ -1,4 +1,31 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+When is an object a puzzle?
+
+A puzzle is a set of positions with moves, which may be one-way. A machine has states, steps and a
+reading, which is the position that a state shows. A step that keeps the reading is hidden.
+
+`Implements`: what the machine shows is allowed, and from every hidden state every allowed move can
+be made after some hidden steps. `Exact`: in addition every position is shown, and hidden steps join
+any two states with the same reading.
+
+What is proved:
+
+* `same_plays`, `same_counts`, `same_state_counts`. `Implements` means the same plays, and also the
+  same exact numbers of moves, from every hidden state. `Exact` means this between every two states.
+* `implements_iff_branching`. `Implements` is branching bisimulation with the reading.
+* `Implements.glue`, `Exact.glue`, `Implements.cover`. Both notions are kept when two machines share
+  parts that are visible, and covering can be done afterwards.
+* `every_housing`, `weakest`, `every_housing_states`. `Implements` is the weakest useful notion that
+  survives when the object is built into a larger one.
+* `Within.glue`. The hidden work before a move adds up when machines are glued.
+* `two_way`, `one_latch_enough`. Steps that can be taken back give only moves that can be taken back.
+  Two pictures, one button and one latch give every puzzle, one-way moves included.
+* Small examples keep the notions apart: `shortcut`, `start_counts_not_kept`, `detour_start`,
+  `two_sheets`, `swapped_buttons`, `idle_ring`, `hidden_pin_jams`.
+
+Nothing here is about solids or sizes. Lean 4.12, core only.
+-/
 namespace StatementCore
 
 variable {P Q R S T U C L : Type}

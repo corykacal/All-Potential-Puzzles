@@ -7,7 +7,8 @@ distances, and the pieces are not taken from explore.cpp.
 
 python3 check_by_points.py NAME [NAME ...]     layouts from layouts.py
 """
-import math, sys, collections
+import math, os, sys, collections
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np
 from scipy.spatial import cKDTree
 
@@ -145,11 +146,12 @@ class Board:
         def key(s):
             if self.paint is None: return s
             return tuple(sorted((self.shape_id(p, s[p]), self.color[p]) for p in range(P)))
-        seen = {key(start): 0}; st = [start]; dep = [0]; full = []; E = []
+        seen = {key(start): 0}; st = [start]; dep = [0]; full = []; stop = []; E = []
         fixed_ok = [all(self.where(p, 0, k) != 2 for p in range(P, len(self.pts))) for k in range(self.n)]
         i = 0
         while i < len(st) and len(st) <= cap:
             s = st[i]; op = [fixed_ok[k] and all(self.where(p, s[p], k) != 2 for p in range(P)) for k in range(self.n)]; full.append(all(op))
+            stop.append(any(op[j] and op[k] for j in range(self.n) for k in self.cross[j]))
             for j in range(self.n):
                 if not op[j]: continue
                 ins = tuple((p, s[p]) for p in range(P) if self.where(p, s[p], j) == 1); angs = []
@@ -163,13 +165,14 @@ class Board:
                         if v is None: v = self.tc[z] = self.pid(turn(self.ball, self.C[j], a)@self.pose[ps])
                         t[p] = v
                     t = tuple(t)
-                    if t == s or not any(all(self.where(p, t[p], k) != 2 for p in range(P)) and fixed_ok[k] for k in self.cross[j]): continue
+                    if t == s: continue
                     y = key(t)
                     if y not in seen: seen[y] = len(st); st.append(t); dep.append(dep[i]+1)
                     E.append((i, seen[y], j, math.degrees(a)))
             i += 1
-        self.states, self.edges, self.depth = st, E, dep
-        return dict(pieces=P, fixed=self.fixed, positions=len(st), complete=int(i == len(st)), depth=max(dep), allopen=sum(full), layers=[c for _, c in sorted(collections.Counter(dep).items())])
+        self.states, self.edges, self.depth, self.stop = st, E, dep, stop
+        at = [d for d, z in zip(dep, stop) if z]
+        return dict(pieces=P, fixed=self.fixed, listed=len(st), positions=sum(stop), complete=int(i == len(st)), depth=max(at), allopen=sum(full), layers=[c for _, c in sorted(collections.Counter(at).items())])
 
     def shape_id(self, p, ps):
         """A number for the place a piece covers, equal for look-alike pieces. Two places agree when their point clouds do."""

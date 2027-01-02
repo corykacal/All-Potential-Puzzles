@@ -1,6 +1,6 @@
 # When several parts have to move together
 
-Draft of the paper proofs. Status marks are at the end of each section.
+Status: Lean accepts Sections 1 to 4 in [FirstMoves.lean](../../proofs/FirstMoves.lean) and [ForcedPlans.lean](../../proofs/ForcedPlans.lean), apart from the bound 3*floor(n/k), the sentence on four parts with the forbidden pattern and the remark on two hands, which are written. In Section 5 Lean accepts only that five flat parts cannot all touch. The rest of Section 5 is a written draft.
 
 Parts are connected solids made of unit cubes. They slide and never turn. There is no frame.
 

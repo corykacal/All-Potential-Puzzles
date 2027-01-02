@@ -10,3 +10,11 @@ Claim: item 2 of `research/universal/subtheorems.md`.
   safe below 0.2. The long plate leans in its chamber. It is right for the left rod and wrong for the right rod at once.
 - `UniversalBox.lean` with n = 2 and allowed positions 00 and 11 joins the two at gap 0.18 and less. The key leans out of the plates.
 - At gap zero, and for a gap that shrinks with the size, the claim appears true.
+
+## Exact confirmation
+
+`partial/turning/exact.py` checks the smallest case with exact fractions: two plates, the two rules above, gap 1/10. Sliding alone is safe for every gap below 1/5. The long plate leans by about 0.058 radians. Five arrangements were tested: plate b in, halfway and out, the left rod at either of its choices, and the right rod at its other choice. In all five no two parts touch. So b can be pushed from in to out while the leaning plate satisfies the left rule for one rod and the right rule for the other. The path between the five arrangements was checked with floating-point numbers and a clearance bound only, for M = 2, 3, 4 and 6 and beyond (`partial/raw_output/turning_t3.py.log`).
+
+The gap at which the lean works shrinks as the box grows (0.1 for two plates, 0.033 for six), so no gap is right for every size of the box as drawn in `PlatesOnRods.lean`.
+
+Next step: compare with the repaired box whose housing guides the parts (`proofs/PlateTilt.lean`, `proofs/PlateTurns.lean`, `proofs/PrintedBox.lean`). A statement for the original box needs a gap that shrinks with its size. The leaning key of `UniversalBox.lean` has only the floating-point run in `partial/turning/`.

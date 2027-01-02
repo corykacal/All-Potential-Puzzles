@@ -1,6 +1,6 @@
 // Measured sizes of the printed Sliders parts at several settings, as JSON.
 global.window=global;
-for (const n of ["geometry","core","sliders"]) require("/tmp/w/repo/docs/"+n+".js");
+for (const n of ["geometry","core","sliders"]) require("../../../../../docs/"+n+".js");
 const out=[];
 for (const gap of [0.2,0.5,0.75,1]) for (const size of [0,1,2]) {
   const r=PuzzleLab.generate("sliders",0,size,42,{gap},"none");

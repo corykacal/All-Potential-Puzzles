@@ -2,7 +2,7 @@
 
 A packing puzzle gives the player a box with an opening and loose parts. All parts must end inside. Parts are finite sets of unit cubes that slide by whole cells and never turn. Several parts may move together in one step. A part outside is never in the way.
 
-This note is a draft. The sections say what has a written proof and what is still to be checked by a program or in Lean.
+This note is a draft without a second reading. Lean accepts Section 1, the last push, the full columns and the enough-half of Theorem 8 ([PuttingIn.lean](../../proofs/PuttingIn.lean)). The other proofs are written.
 
 ## 1. Taking a part out again never helps
 
@@ -83,4 +83,4 @@ and unit cubes in all other cells. In the top layer all cells under the opening 
 
 The lemma fails in space: three dominoes in a cube of side two, one in each direction, block each other in a ring.
 
-**Check by program.** `lab/apart/packing.py` lists all ways to fill small boxes with blocks and empties them. The counts of arrangements that cannot be packed are 0 in every case allowed by Theorem 8. For a box 3 by 3 by 2 with a 2 by 2 opening in the corner 83 of 182624 fillings cannot be packed.
+**Check by program.** `lab/apart/packing.cpp` lists all ways to fill small boxes with blocks and empties them. The counts of arrangements that cannot be packed are 0 in every case allowed by Theorem 8. For a box 3 by 3 by 2 with a 2 by 2 opening in the corner 83 of 182624 fillings cannot be packed.

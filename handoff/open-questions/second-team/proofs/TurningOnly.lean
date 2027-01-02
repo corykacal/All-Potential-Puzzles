@@ -1,4 +1,27 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+A board of turning shafts for every puzzle whose two-way moves are given by a circuit.
+
+Positions are written with n bits. A circuit of s NAND gates reads two positions and says whether one
+move joins them, and this relation is symmetric. The board has 2n + 2s + 1 shafts: two registers of n
+shafts, one wire shaft and one gate shaft for each gate, and one lever. Angles are whole numbers at
+any resolution K. Each rule is about the plates of two shafts at a crossing. The exact angles of first
+contact are left open between two bounds (`Shapes`).
+
+What is proved:
+
+* `safe`. Let all shafts turn at once by at most one small step at a time. As long as no two plates
+  stand where they must be blocked, the shown positions form a walk in the puzzle, with exactly one
+  move for each throw of the lever.
+* `rest_path`. Between two rest states with the same locked register there is a motion without a
+  collision and without a throw. So the free register can be set at will.
+* `cross`. If the circuit accepts the two registers, then one throw leads from rest to rest without a
+  collision, one shaft at a time.
+
+What is not proved here. `rest_path` and `cross` are not yet joined into one statement about all plays
+in both directions. That real plates have contact angles between the two bounds of `Shapes`, and that
+shafts with play on their axles still do, is only a draft in turning_only.md. Lean 4.12, core only.
+-/
 namespace TurningOnly
 
 /-! ## Circuits -/

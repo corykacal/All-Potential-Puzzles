@@ -2,7 +2,7 @@
 **Partial.** The lid was just changed to a window with claws. The checks on it are not finished. Next step: full check, pictures and this page.
 
 
-A round box with a gem in it. You can see the gem through the lid, and the lid is loose, but six bitten moons lean over its edge. Red lines every bite. **What red hugs on every side is free.**
+A round box with a gem in it. The lid is mostly window, so the gem shows. It is loose too, but six bitten moons lean over its edge. Red lines every bite. **What red hugs on every side is free.**
 
 | Start | Solved |
 |---|---|
@@ -48,6 +48,12 @@ PLA, 0.2 mm layers, no supports. One colour is enough.
 
 Together the parts are too large for one 220 mm bed. Moons, top plate and gem print face down. Everything else prints as it stands. Red for the edges and the lid makes the rule visible. A clear filament suits the gem.
 
+## The lid
+
+The opening is 28 mm wide. Four claws reach in over the gem like the setting of a ring, and the two wide ones carry the handle. The gem is too big to slip out between them: `test.js` tries its outline against the opening at many tilts and turns. So the lid works as it is, with nothing clear in it.
+
+If you want it closed, add the **clear pane**. It lies in a step 0.8 mm deep around the opening. Print `pane.stl` in clear plastic, or cut `pane.svg` from 0.8 mm clear sheet (19.2 x 29.4 mm). Its two flat sides let it slide in under the handle. A dot of glue at each end holds it. `node pane.js` writes both files again.
+
 ## Building
 
 ![From below, and the box](inside.png)
@@ -90,13 +96,14 @@ MANYLINE
 - Two moons turned at once, at any speed, open nothing new. In every free pair of angles one of the two neighbours is within 24 degrees of its bite, so rounding to the nearest click is always a legal position.
 - No set of four moons needs more than 11 turns, and most turns go with exactly two moons that can show both neighbours a bite.
 - The pull of the click and the push on a late neighbour, as in the table above.
+- The gem cannot pass between the claws. Without the claws the same search finds a way out.
 - The lid cannot be tipped or shifted out while even one moon leans on it. Every pose it can reach was searched, with the normal gap of 0.35 mm and a loose one of 0.55 mm, and with the window and the handle taken as empty space. It lifts and wobbles by about 4 mm and the moon still holds it by 4 mm.
 
 ## Not checked
 
 Nothing has been printed.
 
-A test print of one moon with its edge, the top plate and the latch ring will show whether the click feels right. "Click strength" in the settings changes it. Also open: how well the six pegs hold, how the horns take a fall, whether a hard pull on a half-turned moon can spread its fork, and the friction of your own filament. With the lid in, the gem has 1 mm of room above it, and its nest is 4 mm deep.
+A test print of one moon with its edge, the top plate and the latch ring will show whether the click feels right. "Click strength" in the settings changes it. Also open: how well the six pegs hold, how the horns take a fall, whether a hard pull on a half-turned moon can spread its fork, and the friction of your own filament. The pane has not been tried for fit, and the thinnest claw tips are 0.85 mm thick. With the lid in, the gem has just under 1 mm of room above it.
 
 ## Relatives
 

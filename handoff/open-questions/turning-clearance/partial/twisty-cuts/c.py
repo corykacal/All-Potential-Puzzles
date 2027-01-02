@@ -1,4 +1,4 @@
-import sys;sys.path.insert(0,'/tmp/w/twisty-cuts/lab')
+import sys;sys.path.insert(0,'../../lab')
 import ball_cuts as b, time
 for n,m,s in ((4,6,'-1/9'),(4,6,'-1/5'),(4,6,'-1/4'),(4,5,'-1/2')):
     B=b.Ball(n,m,s);t=b.two_letter(B)

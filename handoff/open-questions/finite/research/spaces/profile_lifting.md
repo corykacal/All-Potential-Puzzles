@@ -74,9 +74,13 @@ The symmetries of this order carry any chain to any other chain with the same pr
 
 **Computed.** At six labels the optional ranks are 1, 2, 4 and 5. There are 27,165 lists after the full set is set aside. Each has been lifted. A random walk on actual chain partitions, which exchanges sets between two chains and prefers lists seen less often, reached all but two. A satisfiability solver gave partitions for the last two, $1\,3\,5$ four times with $1\,2\,3\,5$, $1\,3\,4\,5$ and $2\,3\,4$ fourteen times, and $1\,3\,5$ five times with $1\,2\,3\,4\,5$ and $2\,3\,4$ fourteen times. A separate program read the stored partitions, checked nesting and coverage on the actual sets and compared the profiles with an independent enumeration of all solutions of the counts.
 
+## What Lean checks
+
+[RankLift.lean](../../proofs/RankLift.lean) proves that a list of profiles on at most five labels lifts exactly when it satisfies the counting conditions (`lift_iff`), and Theorem 3 (`no_lift`). Status: `Lean-accepted`. Theorem 2 for general levels is on paper. An unfinished Lean file with Hall's theorem and the exchange step exists, but it does not contain Theorem 2.
+
 ## Scope and limits
 
-Seven and more labels remain open for arbitrary lists. Nothing here bounds the size of a smallest exception if there is one.
+At seven labels every one of 930,302 lists was lifted (`computed`), but this is only part of all lists. They come from a program that looks for lists with few different profiles, so they are no random sample. Seven and more labels remain open for arbitrary lists. Nothing here bounds the size of a smallest exception if there is one.
 
 ## Sources
 

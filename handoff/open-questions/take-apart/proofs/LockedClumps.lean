@@ -1,4 +1,23 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+What can be separated at all?
+
+The setting is any reversible motion of parts in which groups can get apart: sliding, turning, strings.
+It uses three laws about space: a group that is apart from the rest can move next to the rest as if
+it were alone, groups can be regrouped, and being apart survives taking parts away.
+
+* The ways to cut a set of parts into two separated groups are closed under complement, union and
+  intersection. So there is one finest split, and its members are called clumps.
+* `clump_iff_largest`: the clumps are exactly the largest locked subsets.
+* `work_ends`, `work_goes_on`: whatever is cut first, the end is always the same split.
+* `all_at_once`: one arrangement shows all clumps apart from each other.
+* `cut_iff_locked`: the family of locked sets decides every cut.
+
+Known: families of this kind are called building sets (Postnikov). No earlier result was found that
+uses them for solids. Not covered: which building sets belong to solids. Parts of that are in
+research/apart/inseparable_clumps.md.
+-/
+
 namespace LockedClumps
 
 open Classical

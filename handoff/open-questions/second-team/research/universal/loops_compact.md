@@ -1,6 +1,6 @@
 # The shape of the space of plays from a circuit, at polynomial size
 
-Status of this file: draft, being written. Statuses are marked claim by claim.
+Status of this file: draft. The step from simple facts about the pieces to "hidden parts add no loops" is in Lean (`classes_bijection` in [LoopsCompact.lean](../../proofs/LoopsCompact.lean)). The program [loops_compact.py](../../lab/loops_compact.py) computes the holes of small cases and they agree. The proof that the construction has the simple facts is the draft below.
 
 ## The question
 

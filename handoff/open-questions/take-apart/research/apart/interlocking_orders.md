@@ -1,6 +1,6 @@
 # Interlocking puzzles without a frame
 
-Status: the plan and the written arguments. What is checked by a program or by Lean is said at each claim. Claims without such a remark are written arguments.
+Status: Lean accepts the chain law (`on_line` and `reached` in [Interlock.lean](../../proofs/Interlock.lean)). The rest is a plan with written arguments. What is checked by a program or by Lean is said at each claim. Claims without such a remark are written arguments.
 
 ## Model
 
@@ -34,5 +34,7 @@ If the parts leave one at a time and O is the family of sets that can be gone, t
 Open: which of these families come from connected solids in space. Contact places act like edges of a graph in space. Six parts that touch pairwise and stay in contact contain two linked triangles (Conway and Gordon 1983, Sachs 1983), and two linked groups of three cannot be pulled apart as rigid groups.
 
 ## Filled cubes (plan)
+
+`lab/apart/interlock_check.py` builds the chain below and plays all its states. In its range every cube gives a single line of states. The general proof for all sizes is unfinished in Lean.
 
 Put the chain along one edge of the cube. Odd parts leave up, even parts leave sideways, and the last part is all the rest of the cube. A merged tail is again a last part, so a chain with n parts gives chains with fewer parts when the tail is connected.

@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/w/unbuilt-sliding/lab/unbuilt_sliding')
+import sys; sys.path.insert(0,'../../lab/unbuilt_sliding')
 import itertools,locksmith_lane as L
 from collections import Counter
 for rail,lead,ch,pitch in ((4.3,.3,.8,17),(4.3,.2,.8,17),(4.3,.3,.8,16.5)):

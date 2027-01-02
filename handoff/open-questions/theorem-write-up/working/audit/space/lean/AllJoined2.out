@@ -1,0 +1,56 @@
+'UniversalPuzzle.small_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.one_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.machine_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.compact_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.circuit_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactMachine.every_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.every_puzzle_keeps_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.SameLoops.solutions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.rods_keep_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.split_keeps_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.same_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.no_loops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoopsKept.two_places_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.same_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.every_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.quiet_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.both_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.right_idles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.right_not_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.exact_of_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.Exact.plays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.Exact.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.once_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.small_exact_pictures' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.small_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.one_box_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.exact_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.rules_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.every_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.circuit_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.machine_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.box_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.undoable_of_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.pushes_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.build_made' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.box_opens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.steps_route' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatesOnRods.fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+AllJoined2.lean:13755:50: error: type mismatch
+  count
+has type
+  (ThreeCopies.machine C.wiring).length = 84 * n + 48 * g + 25 : Prop
+but is expected to have type
+  E.length = 96 * n + 48 * g + 25 : Prop
+AllJoined2.lean:13758:89: error: type mismatch
+  inner
+has type
+  ThreeCopies.size (ThreeCopies.Inner C.wiring) = 48 * n + 24 * g + 15 : Prop
+but is expected to have type
+  PlatesOnRods.size (ThreeCopies.Inner C.wiring) = 54 * n + 24 * g + 15 : Prop
+'CompactAll.circuit_all' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'CompactAll.Keeps.cheapest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactAll.pictures_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactAll.puzzle_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactAll.Plays.cheapest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CompactAll.Plays.counts' depends on axioms: [propext, Classical.choice, Quot.sound]

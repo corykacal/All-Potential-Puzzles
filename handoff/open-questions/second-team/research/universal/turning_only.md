@@ -1,6 +1,6 @@
 # Every reversible finite puzzle as a board of turning shafts
 
-Status of this file: DRAFT. Nothing below is checked yet unless it says so.
+Status of this file: draft. In Lean ([TurningOnly.lean](../../proofs/TurningOnly.lean)): whatever the shafts do, the board shows only plays of the puzzle (`safe`), and one throw of the lever makes an accepted move without a collision (`cross`). The shapes of the plates, the play of the shafts in space and the side result on clauses are drafts below.
 
 ## Statement aimed at
 

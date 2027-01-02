@@ -16,7 +16,7 @@ Status words: **Lean** is accepted by Lean in [Travellers.lean](../../proofs/Tra
 
 A *device* has finitely many states and ports. A *trip* `(s, x, y, t)` enters at port `x` in state `s`, leaves at `y` and leaves the device in state `t`. A *network* joins ports at places, and some places are outside doors. It *stands in for* a device if the same sequences of outside trips are possible. This is simulation in the literature. It ignores lengths and dead ends, so we say separately when those are kept.
 
-A *lane* joins two ports that lead only to each other. A device made of lanes is *linked* if some pass through one lane changes at once what another lane allows. It is *undoable* if going back at once reverses every trip, and *forced* if state and entrance fix the trip. The *turnstile* `(p, q)` is one lane that can be passed at most `p` net times forward and `q` net times back. The turnstile `(1, 0)` is called a toggle: once passed, only the way back is open. Every undoable forced device with one lane is a plain corridor or a turnstile, because its passes run through the reachable states in a cycle or along a path (written).
+A *lane* joins two ports that lead only to each other. A device made of lanes is *linked* if some pass through one lane changes at once what another lane allows. It is *reversible* if going back at once reverses every trip, and *forced* if state and entrance fix the trip. The *turnstile* `(p, q)` is one lane that can be passed at most `p` net times forward and `q` net times back. The turnstile `(1, 0)` is called a toggle: once passed, only the way back is open. Every reversible forced device with one lane is a plain corridor or a turnstile, because its passes run through the reachable states in a cycle or along a path (written).
 
 ## 1. Turnstiles: the exact law
 
@@ -48,17 +48,17 @@ The walk of the traveller is the augmenting path of a maximum flow.
 
 *Example.* No arrangement of flaps, ratchets and turnstiles with one lane each lets a treadle in one corridor open a gate in another, unless there is a way through between them.
 
-**Undoable forced devices made of lanes:**
+**Reversible forced devices made of lanes:**
 
 | Zone | Holds | Raw devices |
 |---|---|---|
 | Independent lanes | Corridors and turnstiles side by side | Infinitely many, ordered by Theorem 2 |
 | Delayed lanes | No pass changes another lane at once, but it changes what that lane does later | Not empty. The smallest with two lanes has 4 states (computed). Order unknown |
-| Linked lanes | Locking 2-toggle, 2-toggle, lock with tripwire | All build every undoable device with bounded counts (known). The 2-toggle and the lock with tripwire build all undoable devices (known) |
+| Linked lanes | Locking 2-toggle, 2-toggle, lock with tripwire | All build every reversible device with bounded counts (known). The 2-toggle and the lock with tripwire build all reversible devices (known) |
 
 In the smallest delayed device lane one is free until lane two is used, and then it is a turnstile `(1, 1)`. By Theorem 3 it never builds a linked device. Corridors and turnstiles do not build it, since an unlimited lane needs a route of pure corridors and such a route stays open (written).
 
-**With two states there are exactly five classes of undoable forced devices made of lanes:** nothing, a corridor, a toggle, a toggle beside a corridor, and everything undoable (written, using known results). *Proof.* With two states a lane is closed, free, open in one state only (a lock), a toggle, or free while flipping the state (a tripwire). If no lane flips the state that another lane notices, the first four classes remain. They differ because a network of toggles has a finite cut. Otherwise the device contains one of four linked pairs, which all build one another and everything undoable (known). The first four classes do not, by Theorem 3. ∎
+**With two states there are exactly five classes of reversible forced devices made of lanes:** nothing, a corridor, a toggle, a toggle beside a corridor, and everything reversible (written, using known results). *Proof.* With two states a lane is closed, free, open in one state only (a lock), a toggle, or free while flipping the state (a tripwire). If no lane flips the state that another lane notices, the first four classes remain. They differ because a network of toggles has a finite cut. Otherwise the device contains one of four linked pairs, which all build one another and everything reversible (known). The first four classes do not, by Theorem 3. ∎
 
 ## 3. One door for everything, and the price
 
@@ -98,15 +98,15 @@ A copy with one pass for each flip also exists: a plain maze with one place for 
 | Used up | One-use passage | Peg that drops, plank taken along | Plank puzzles, mazes without revisits |
 | Counts | Turnstile, `p+q+1` states | Notched bar that the ring shifts by one notch | `(1, 0)` as a swinging gate. Longer bars: none found |
 | Linked, bounded counts | Locking 2-toggle, 3 states, 4 ports | Bar that blocks lane two while the ring is through lane one | None found |
-| Linked, undoable | 2-toggle, 2 states, 4 ports | Rocker between two lanes | The bit of Turing Tumble is a falling-ball relative |
-| Linked, not undoable | Self-closing door, 2 states, 3 ports | Flap that latches behind the ring, with a button elsewhere | Video games |
+| Linked, reversible | 2-toggle, 2 states, 4 ports | Rocker between two lanes | The bit of Turing Tumble is a falling-ball relative |
+| Linked, not reversible | Self-closing door, 2 states, 3 ports | Flap that latches behind the ring, with a button elsewhere | Video games |
 | Everything, no traps | Door with two treadles, 2 states, 6 ports | Gate with two kickers | None found as one part |
 
 The last column is **unchecked**. It rests on short searches ([route puzzles](https://robspuzzlepage.com/routefind.htm), [Turing Tumble](https://en.wikipedia.org/wiki/Turing_Tumble)) and general knowledge. No form has been printed.
 
 ## Open
 
-1. **How many classes of linked undoable devices?** At least three differ: bounded counts, bounded counts beside a corridor, and everything. Test case: a ring passes lane one `p` times, then lane two `p` times, in a cycle. With the locking 2-toggle, does this device build the 2-toggle for `p = 2`?
+1. **How many classes of linked reversible devices?** At least three differ: bounded counts, bounded counts beside a corridor, and everything. Test case: a ring passes lane one `p` times, then lane two `p` times, in a cycle. With the locking 2-toggle, does this device build the 2-toggle for `p = 2`?
 2. **The delayed zone.** Order the devices whose lanes affect each other only later.
 3. **No traps from the self-closing door alone.** Does it build the door with two treadles so that an exit can always be reached?
-4. **Two states, two lanes, not undoable.** Find the finite list of classes by program, with closed classes as invariants.
+4. **Two states, two lanes, not reversible.** Find the finite list of classes by program, with closed classes as invariants.

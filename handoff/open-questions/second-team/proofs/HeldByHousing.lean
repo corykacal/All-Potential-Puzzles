@@ -1,4 +1,25 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+A bar in a snug channel can hardly turn.
+
+The bar is a box of size 2l by 400 by 200 units, with l at least 800. It lies in a straight channel
+of size 410 by 210 units, so there are 5 units of play on each side. A pose is a place and three
+directions with whole-number coordinates at a scale N. N is free, so the scale can be as fine as one
+likes.
+
+What is proved:
+
+* `placement`. A map that keeps all squared distances between the points of the bar is such a pose.
+* `Rigid.rows`. If the three directions have length N and right angles, so do the three rows.
+* `capture`. Suppose all eight corners of the bar lie in the channel and between its end walls, and
+  the turn is not coarse: no direction is off by more than a half and none points backwards. Then the
+  turn is tiny. It moves an end of the bar by at most 6 units, the roll is at most 1/30, and the
+  middle of the bar is within 6 units of its place in a pure slide.
+
+What is not proved here. That a continuous motion can't jump from a tiny turn to a coarse one is a
+short argument on paper: between the two there are no poses. Two bars that meet at a crossing, and
+machines made of many bars, are not in this file. See held_by_housing.md. Lean 4.12, core only.
+-/
 namespace HeldByHousing
 
 /-! ### Arithmetic -/

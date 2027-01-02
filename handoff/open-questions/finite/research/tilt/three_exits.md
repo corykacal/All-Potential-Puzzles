@@ -2,7 +2,7 @@
 
 *Working version. The finite range below is computed and complete. The general statement is still open.*
 
-**No small counterexample exists.** Every directed graph on at most six pads with at most three exits and at most three entrances per pad has a maze in which each step costs exactly three tilts, and so does every graph on seven pads with exactly three exits and three entrances everywhere. The search behind this uses two kinds of route. The second kind, a detour inside one plane, is what makes the last few stubborn graphs work.
+**No small counterexample exists.** Every directed graph on at most seven pads with at most three exits and at most three entrances per pad has a maze in which each step costs exactly three tilts, and so does every graph on eight pads with exactly three exits and three entrances everywhere. The search behind this uses two kinds of route. The second kind, a detour inside one plane, is what makes the last few stubborn graphs work.
 
 The game is the [known-pad experiment](tilt_three.md#statement-and-cost): one bead, full slides, marked pads, and a correct first return under every possible wrong command. Four tilts always suffice by [the degree note](tilt_degree.md).
 
@@ -47,6 +47,8 @@ Each step $i\to j$ gets a route of three straight runs $P_i\to A\to B\to P_j$, w
 |---|---:|---|
 | All on at most 6 pads | reduced to the arc-maximal ones | all except 15 maximal graphs |
 | Exactly three exits and entrances, 7 pads | 415 | all except one |
+| All on 7 pads | reduced to 5,458 arc-maximal ones | all except 13 |
+| Exactly three exits and entrances, 8 pads | 19,041 | all except 13 |
 
 The lists are complete: the sizes of the isomorphism classes add up to an independent count of labeled graphs (44, 7,570 and 1,975,560 for the regular graphs on 5, 6 and 7 pads).
 
@@ -61,4 +63,4 @@ A general proof needs $O(\sqrt n)$ side length as well. The following steps look
 
 ## Reproduction, scope and limits
 
-Programs: `lab/three_exits.py` and `lab/three_exits_list.cpp` (to follow). Known source, ideal slides, no tolerance or trial.
+Programs: [three_exits.py](../../lab/three_exits.py) finds routes, [three_exits_list.cpp](../../lab/three_exits_list.cpp) and [three_exits_degrees.py](../../lab/three_exits_degrees.py) list the graphs, [three_exits_check.cpp](../../lab/three_exits_check.cpp) slides the bead, and [test_three_exits.py](../../lab/test_three_exits.py) repeats the range through six pads and the regular graphs on seven in seconds. The lists for all graphs on seven pads and for eight pads were run once and are not part of the test. Known source, ideal slides, no tolerance or trial.

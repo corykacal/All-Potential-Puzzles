@@ -1,4 +1,4 @@
-# riders: filing sheet (sections 1 to 4 final, section 5 in progress)
+# riders: filing sheet (only section 1 was written)
 
 ## 1. State
 - Question "A hidden piece carried by a switch": answered by handoff/puzzle-motion-3/riding_pieces. Second reading done: research/bars/riding_pieces_review.md. File the note together with the corrections below.

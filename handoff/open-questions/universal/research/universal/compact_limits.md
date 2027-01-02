@@ -2,7 +2,7 @@ State: UNFINISHED first save. Results so far are computed only.
 
 # Limits of one small machine with every property
 
-Computed (lab/compact_limits.py, to follow): on four switches, 1440 sets of legal settings that are not
+Computed (by the unchecked programs in the folder partial/compact_limits): on four switches, 1440 sets of legal settings that are not
 described by rules on three switches have a pair of settings whose shortest solution cannot be played
 without a hidden move, when hidden moves are counted. The smallest such set has seven settings: a path
 that visits the four settings with one switch on and never the setting with all switches off.

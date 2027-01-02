@@ -2,6 +2,27 @@
 import GridMotion
 import OneKey
 
+/-!
+Which groups of parts can move first?
+
+Parts are solids made of unit cubes that slide by whole cubes and never turn. In a fixed arrangement
+`p` pushes `q` if a cube of `p` has a cube of `q` right in front of it.
+
+* `step_iff`: a group can step exactly when no arrow leaves it. So the groups that can step one way
+  along an axis are closed under union and intersection, and those that can step the other way are
+  the complements.
+* `families`, `any_three`: nothing else is forced. Any three such families, one for each axis, belong
+  to connected solids without a frame.
+* `exactly_one_group`, `three_splits`, `every_pair`: for all `0 < k < n` there are `n` solids in which
+  only one group of `k` parts can slide away from the rest. Four solids can come apart in
+  every way into two pairs while no single part can move.
+* `two_layers`, `three_layers_needed`: five connected solids in two layers, or in the plane, cannot all
+  touch each other, so some orders need three layers.
+
+Known: the blocking graph of Wilson and Latombe is the law for one direction. No earlier result was
+found for which three orders occur. Not covered: what happens after the first step, turning, strength.
+-/
+
 namespace FirstMoves
 
 open GridMotion GridMotion.Line

@@ -1,6 +1,6 @@
-# A tile kit for every reversible puzzle (draft, work in progress)
+# A tile kit for every reversible puzzle (draft)
 
-Status of this file: draft. Each claim carries its own mark. This first save holds the plan and the calculations done by hand. The program and the Lean file follow.
+Status of this file: draft. It holds the plan and calculations done by hand. There is no Lean file and no compiler. A numeric search for the chamber of the second tile found shapes with a spare room of at most 0.02 of a coin radius, which is too little for a print. So the second tile does not exist yet, and without it the kit is not universal.
 
 ## The object
 

@@ -1,7 +1,7 @@
 import sys,random,time,itertools
 import numpy as np
 from collections import Counter
-sys.path.insert(0,'/root/w/on_rails')
+sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import swap_bars as sb
 def check(g,q,edges):
     atoms=[list(range(g*u,g*u+g)) for u in range(q)]
@@ -77,5 +77,8 @@ def check(g,q,edges):
     assert set(moves)==want and max(moves.values())==1 and V==n+2*lev
     print('ok',g,q,len(edges),'states',V,'moves',E,time.time()-t0,flush=True)
 if __name__=='__main__':
-    g,q,seed=map(int,sys.argv[1:4]); rng=random.Random(seed); d=float(sys.argv[4])
-    check(g,q,[e for e in itertools.combinations(range(g*q),2) if rng.random()<d])
+    # python -B lab/test_swap_bars.py [width tubes seed density]
+    cases=[(int(a),int(b),int(c),float(d)) for a,b,c,d in [sys.argv[1:5]]] if len(sys.argv)>4 else [(1,3,1,.5),(2,1,1,.5),(2,2,1,.5)]
+    for g,q,seed,d in cases:
+        rng=random.Random(seed)
+        check(g,q,[e for e in itertools.combinations(range(g*q),2) if rng.random()<d])

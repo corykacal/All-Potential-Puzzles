@@ -1,6 +1,29 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import PairSolids
 
+/-!
+Puzzles in which parts can be taken away.
+
+A puzzle with removals has positions, moves, and for every part `v` and position `x` the position `x - v`
+in which `v` has been sent away. The law of removal says that what is possible stays possible when a part
+is sent away (`Puzzle.Lawful`).
+
+What is proved:
+
+* `lawful_of_box`, `reversible_of_box`, `single_of_box`: every box whose parts can really leave obeys the
+  law, its moves are reversible, and if single parts move, parts leave one at a time.
+* `walk_main`, `to_sit`, `sound`: the other direction at the level of rules. Every finite reversible puzzle that obeys
+  the law and lets parts leave one at a time is played by a list of rules "at least one of these parts is
+  not at a bad place", with the same number of moves and nothing else possible.
+* `aim_all` and the lemmas before it: each such rule is a chain of hidden bars with at most three places,
+  and all settings of the bars over one setting of the other parts are joined.
+* `fits_iff`: these bars and parts obey rules about pairs of parts as PairSolids.lean needs them.
+
+Not finished: the last theorem, which puts these pieces together and says "a finite puzzle is a box of
+solids in which gone parts are really gone exactly when it obeys the law". The full argument is written in
+research/apart/universal_take_apart.md.
+-/
+
 namespace TakeApart
 
 /-! ### Rules: at least one choice is true -/

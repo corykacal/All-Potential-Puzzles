@@ -49,8 +49,8 @@
     const lean=floor+2.5+.3*c,lip=groove-(deck-1-lean);
     // rise: a peg is drawn this far over the floor, high enough to clear the domes.
     // brim: height over the deck where the star is done being wide. stem: where the ball starts to widen.
-    return {P,c,foot,floor,footH,dome,rise:.45,under,deck,neck,fat,slot:neck+c+.15,groove,lip,lean,border:6,brim:fat-neck+.6,stem:2.6,
-      door:fat+c+.4,tight:neck+c+.4,band:10,thick:Math.min(3.2,P/2-fat-c-.1)};
+    return {P,c,foot,floor,footH,dome,rise:.45,under,deck,neck,fat,slot:neck+c+.15,groove,lip,lean,border:6,brim:fat-neck+.6,stem:3.4,lipUp:.3,
+      door:fat+c+.4,tight:neck+c+.4,band:10,crown:4,thick:Math.min(3.2,P/2-fat-c-.1)};
   }
   // A turned shape from its outline [[radius,height],...], bottom to top.
   function turned(profile,n=40,star=0) {
@@ -70,7 +70,7 @@
     const F=z.foot,d=z.deck-z.floor,w=z.fat,n=z.neck,foot=[[3.1,.8],[3.9,0],[F-.5,0],[F,.5],[F,z.footH-.4],[F-.4,z.footH],[n,z.footH]];
     const up=w-n;
     if (kind==="star") return [...foot,[n,d+.3],[w,d+.3+up],[w,d+z.brim],[3.3,d+z.brim+.8*(w-3.3)],[2.4,d+10],[1.4,d+10.7]];
-    if (kind==="ball") { const t=d+z.stem+up; return [...foot,[n,d+z.stem],[w,t],[w,t+2.4],[w-.9,t+3.4],[w-2.6,t+4.2],[w-5,t+4.7]]; }
+    if (kind==="ball") { const t=d+z.stem+up; return [...foot,[n,d+z.stem],[w,t],[w,t+2.2],[w-.9,t+3.1],[w-2.6,t+3.8],[w-5,t+4.2]]; }
     return [...foot,[n,d+6.4],[n-.8,d+7.4],[n-2.2,d+8]];
   }
   // A press fit: a round boss with 0.16 to 0.2 mm of air and three thin ribs that crush by 0.1 mm.
@@ -123,12 +123,12 @@
     // Each doorway is a thick outline of its own peg: a pointed arch for the stars, a round one for the balls.
     function doorway(kind,at) {
       const v=across(at),low=z.under,slabs=[],star=kind==="star",edge=near+band,sill=d+z.brim+.5;
-      const roof=star?(x,y)=>sill+near-v(x,y):(x,y)=>{ const w=v(x,y); return d+z.stem+near-z.tight+.3+(w>near*.7071?Math.sqrt(Math.max(0,near**2-w*w)):near*1.4142-Math.max(1,w)); };
-      const top=star?(x,y)=>sill+near-v(x,y)+1.42*band:(x,y)=>d+7.5+Math.sqrt(Math.max(0,edge**2-v(x,y)**2));
+      const roof=star?(x,y)=>sill+near-v(x,y):(x,y)=>{ const w=v(x,y); return d+z.stem+z.lipUp+near-z.tight+.1+(w>near*.7071?Math.sqrt(Math.max(0,near**2-w*w)):near*1.4142-Math.max(1,w)); };
+      const top=star?(x,y)=>sill+near-v(x,y)+1.42*band+z.crown:(x,y)=>d+7.5+z.crown+Math.sqrt(Math.max(0,edge**2-v(x,y)**2));
       const strips=(marks,f)=>marks.slice(1).forEach((b,i)=>f(marks[i],b));
       const cut=(a,b)=>[box(at,-h,-b,h,-a),box(at,-h,a,h,b)];
       strips(star?[0,near]:[0,1,near*.7071,near*.86,near*.96,near],(a,b)=>cut(a,b).forEach(region=>slabs.push({region,z0:roof,z1:top})));
-      if (!star) cut(z.tight,near).forEach(region=>slabs.push({region,z0:low,z1:(x,y)=>d+z.stem-.1+v(x,y)-z.tight}));
+      if (!star) cut(z.tight,near).forEach(region=>slabs.push({region,z0:low,z1:(x,y)=>d+z.stem+z.lipUp+v(x,y)-z.tight}));
       strips(star?[near,edge]:[near,near+2,near+4,edge],(a,b)=>cut(a,b).forEach(region=>slabs.push({region,z0:low,z1:top})));
       // The foot of the arch on the plate follows the track, and keeps clear of the peg at the next stop.
       slabs.push({region:q.beside(at,box(at,-h-2.2,-near-7,h+2.2,-near+.01),near),z0:low,z1:d+2.5});

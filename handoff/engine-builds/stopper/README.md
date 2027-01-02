@@ -1,10 +1,13 @@
 # Stopper
 
+**Partial.** Works: the engine, one box with 18 puzzles, every false finish stays shut in the tilt search at 0.65 mm.
+Still to run on this version: `check.js 42`, `check.js --many 5` and `test.js`. Next step: run them, then remove this note.
+
 Chunky blocks and a box with a ragged hole. Get every block inside so that the last ones fill
 the hole, level with the white rim. **Nothing has been printed yet.** Everything below was checked by computer only.
 
-**One box, 15 puzzles.** The box, the rim and the red, yellow and blue blocks are the same at every level. Each
-puzzle has its own green block. So the first print has 7 parts, and every further puzzle is one block more.
+**One box, eight blocks, 18 puzzles.** Every puzzle uses the same box and three or four of the same eight blocks. Print once,
+then play from 4 slides up to 8. Each puzzle has exactly one finish that can be built.
 
 ![start](start.png)
 ![win](win.png)
@@ -21,8 +24,8 @@ puzzle has its own green block. So the first print has 7 parts, and every furthe
 
 [The packing note](../../../research/background/packing.md) keeps two questions apart: does it fit, and is there a way in?
 [False twin](../../../research/puzzles/false_twin.md) shows that one set of pieces can have both kinds of fit. Here that is the
-whole game. The level 2 puzzle of seed 7 has 13 finished boxes on paper. Exactly one can be built, because the
-lid is in the way of the others. So a block that fills the hole perfectly can still be the wrong one to keep for last.
+whole game. The puzzle with the violet, green, pink and sky blocks has 26 finished boxes on paper. Exactly one can be
+built, because the lid is in the way of the others. So a block that fills the hole perfectly can still be the wrong one to keep for last.
 
 The packing note also warns that free turning cannot be reduced to a short list of angles. That is why the
 false finishes were also attacked with free tilting, and not only with slides.
@@ -34,7 +37,7 @@ false finishes were also attacked with free tilting, and not only with slides.
 | Box, 59 x 59 x 65 mm | Hole side down, as given |
 | Rim, a white ring round the hole | Top side down, as given |
 | Floor | Flat |
-| 3 or 4 blocks of 16 mm cubes | As given. Every cube stands on a cube or on the bed |
+| 3 or 4 blocks of 16 mm cubes, 8 in the whole set | As given. Every cube stands on a cube or on the bed |
 
 No supports, one plate. Print the rim in white or another bright colour: it shows the ragged hole from across
 the room. In one colour it still reads, because it stands 1.5 mm above the box. Press the rim into
@@ -42,8 +45,8 @@ the top and the floor into the open side, both for good. They have 0.17 mm of ai
 that bite 0.1 mm. Add glue if one comes out loose. The gap between neighbours is 0.45 mm, and every cube edge is
 cut by 1.3 mm.
 
-The green blocks look alike on the bed. Mark each one with its level and seed. The setting "Box 2" leaves the shared box: there every seed is
-a new box with its own rim and blocks.
+Set "Print" to 2 to get all eight blocks with the box: 11 parts on one plate, 174 x 197 mm. The setting "Box 2" leaves the
+shared box. There every seed is a new box with its own rim and blocks.
 
 ## Friction
 
@@ -53,24 +56,28 @@ is off the middle of the lane. So a block one cube long and pushed 16 mm off the
 does not cure that. Tipping does: the weight pulls at the middle of the block. Blocks start to
 slide at about 30 degrees, and a tap helps.
 
-In the 15 puzzles of the shared box, every slide of the answer can be done by tipping. The weakest one has a critical friction
-of 1.5 that way, from the formula above. Nothing ever has to be held in the air: after every step each block rests on
-the floor or on other blocks. A push with a finger at the far end of a block can still lock.
+In the 18 puzzles of the shared box, every slide of the stored answer can be done by tipping. The weakest one has a critical
+friction of 2 that way, from the formula above. Nothing ever has to be held in the air: after every step each block rests
+on the floor or on other blocks. In all 46 slides the block runs
+until something stops it, and no other block inside is free to slide the same way. So tipping alone does the job.
+
+A finger is another matter. A simulation pushed nine block shapes on single cubes. At 0.5 about half of those
+pushes locked. So tip first, and push only near the middle of a block.
 
 What was done: the gap went from 0.35 to 0.45 mm, the puzzles were chosen for the two points above, and the steps and
 the page say "tip and tap" first.
 
 ## Levels
 
-| Level | Fewest slides | Green blocks to choose from | Finished boxes on paper | Of those, can be built |
-|---|---|---|---|---|
-| 0 | 5 | 1 | 4 | 1 |
-| 1 | 6 | 7 | 2 to 8 | 1 |
-| 2 | 7 | 4 | 2 to 15 | 1 |
-| 3 | 8 | 3 | 2 to 5 | 1 |
+| Level | Fewest slides | Puzzles | Blocks used | Finished boxes on paper | Of those, can be built |
+|---|---|---|---|---|---|
+| 0 | 4 | 3 | 3 | 9 to 13 | 1 |
+| 1 | 5 | 5 | 3 | 7 to 25 | 1 |
+| 2 | 6 to 7 | 6 | 4 | 2 to 21 | 1 |
+| 3 | 8 | 4 | 4 | 5 to 26 | 1 |
 
 One slide is one block moved any distance in one direction. Lowering a block into the hole counts. The level sets
-the number of slides and the seed picks the green block. All blocks are always needed: 4 of them, 6 to 9 cubes each.
+the number of slides and the seed picks the blocks.
 
 "Box 2" uses a table of 68 other boxes, 34 of them with a ragged hole. It has puzzles with 3 blocks and puzzles of up to
 10 slides. Both tables were found by separate search programs.
@@ -79,14 +86,15 @@ the number of slides and the seed picks the green block. All blocks are always n
 
 - **Two solvers.** `test.js` has a second solver that shares no code with the first. For every puzzle in
   both tables it lists all finished boxes, tries to build each one, and agrees on all counts. It also checks that
-  the 15 puzzles of the shared box have the same hole and the same three blocks.
+  the 18 puzzles of the shared box have the same hole and eight fixed block shapes.
 - **Real shapes.** On 20 puzzles, five per level, the solution and a sample of other legal slides are free,
   and every blocked push that was tried is stopped by plastic. Seed 42 on level 1 also passes at gaps of 0.3 and 0.6 mm.
   Blocked pushes include walls, lid, other blocks, two blocks at once, and lowering a block the wrong way round.
 - **Free tilting.** A random search moves the blocks any way it likes: slides,
   turns, tilts, and two blocks pushed along together. It knows the windows and the hole in the floor.
-  All 61 false finishes of the shared box were tried at a gap of 0.65 mm, looser than the 0.45 mm that is printed.
-  None came apart. The 273 false finishes of the big table were tried at 0.35 and 0.55 mm, with the same result.
+  All false finishes of the 18 puzzles, 220 of them, were tried at a gap of 0.65 mm, looser than the 0.45 mm that is printed.
+  None came apart, and the search took all 18 real ones apart. Two more puzzles were dropped: some of their false finishes opened at
+  0.55 or 0.65 mm. The 273 false finishes of the big table stayed shut at 0.35 and 0.55 mm.
 - **Is that search good enough?** On the big table each try budget was at least 32,000 and up to 200,000. With a quarter
   of it, the search still took apart all 260 real solutions it was given, at both gaps. In two other
   boxes an exhaustive search shows that quarter turns open an extra way in. The tilt search found one in

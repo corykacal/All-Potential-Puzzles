@@ -1,4 +1,5 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+import CornerSlope
 /-!
 When a shortest blind script proves its own eventual price, for
 research/tilt/round_price.md. Append to CornerSlope.lean and check with
@@ -285,3 +286,4 @@ theorem certified (b : Corner step goal A) (r : Descent step A D) {l : List (Sta
   omega
 
 end RoundPrice
+#print axioms RoundPrice.certified

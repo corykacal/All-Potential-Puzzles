@@ -298,16 +298,16 @@
         difficultyNote:"The fewest moves from a complete search. One move is one slide, one quarter turn, or one push or pull.",
         counts:{slides,turns,switches,reach:sol.reach},
         rules:"Slide, turn, push and pull the key. Pushed in, its front arm must fit between the front walls. Pulled out, its back arm must fit between the back walls. It comes out only through the raised keyhole.",
-        print:"Two plates flat with the walls up, the key lying down, the keyhole rim face down, four pegs standing. No supports.",
+        print:"Two plates flat with the walls up, the key lying down, its head and the keyhole rim face down, four pegs standing. No supports.",
         solution:says.map((w,i)=>(i+1)+". "+w).join(" "),reusable:false};
     },
     page:{
       // Both plates have a slot through them, so there is no clear place for a name.
       label:false,view:{yaw:.5,pitch:.85},
       note:"A key trapped in a plate with walls on both sides. Pass a wall on one side by working on the other.",
-      steps:r=>["Press the plates back to back with the four pegs, press the keyhole rim in, then drop the key in there.","Slide the key along the slot, turn it, push it in or pull it out. Push low, close to the plate. When it is pulled out, turn the lock over and push the tip.","Pushed in, only the front walls stop it. Pulled up, only the back walls do.","You win when the key lifts out at the keyhole. To set it again, drop it in and work it back between the two arrowheads."],
+      steps:r=>["Press the plates back to back with the four pegs, press the keyhole rim in and the round head onto the key. Then drop the key in at the keyhole.","Hold the key between finger and thumb. Slide it along the slot, turn it, push it in or pull it out. When it is pulled out, turn the lock over and hold the toothed arm. One finger alone can jam it.","Pushed in, only the front walls stop it. Pulled up, only the back walls do.","You win when the key lifts out at the keyhole. To set it again, drop it in and work it back between the two arrowheads."],
       info:r=>r.board.M+" x "+r.board.M+" stops · "+r.metric[0]+" moves",
-      kit:()=>"Print two new plates. The key, the keyhole rim and the pegs fit every puzzle of this gap."
+      kit:()=>"Print two new plates. The key, its head, the keyhole rim and the pegs fit every puzzle of this gap."
     }
   };
   globalThis.Latchkey={wobbles,steps,write,read,mirror,deal,plates,begin,each,prune,distances,solve,exits,search,open,pack,copy,tidy,rigFor,stand,levels,DX,DY};

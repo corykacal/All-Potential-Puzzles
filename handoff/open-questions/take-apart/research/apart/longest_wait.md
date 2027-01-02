@@ -1,8 +1,8 @@
 # The longest wait for the first part
 
-**How many moves can a take-apart puzzle ask for before anything comes off?** A puzzle made of N unit cubes never needs more than exponentially many in N, and a tower of identical small pieces needs exponentially many. So the largest level is 2 to a power of order N, with no logarithm.
+**How many moves can a take-apart puzzle ask for before anything comes off?** A puzzle made of N unit cubes never needs more than exponentially many in N, and a tower of identical small pieces seems to need exponentially many. If the pattern of the tower holds for every height, the largest level is 2 to a power of order N, with no logarithm.
 
-Status of this file: draft. The proofs below are written. The tower is found by a program and is being checked.
+Status: draft without a second reading. Theorems 1 to 4 are written. The tower is an example found by a program. Its level 2^p - 3 was computed for p up to 7 and is not proved for all p, so the lower half of the sentence above is a conjecture for now.
 
 ## Words
 
@@ -46,6 +46,6 @@ A box with parts that touch only the box, or a row in which only neighbors ever 
 
 ## 5. The tower of identical pieces
 
-Stack p copies of one piece of 28 cubes, each turned by a quarter against the one below and two cubes higher. There is no frame. The level is exactly 2^p - 3: a search through all arrangements, with groups of pieces sliding together over any distance, gives 1, 5, 13, 29, 61, 125 for p = 2 to 7 (`lab/apart/levels.py`). So N = 28p cubes reach a level of 2^(N/28) - 3.
+Stack p copies of one piece of 28 cubes, each turned by a quarter against the one below and two cubes higher. There is no frame. The level is 2^p - 3 in every case that was computed: a search through all arrangements, with groups of pieces sliding together over any distance, gives 1, 5, 13, 29, 61, 125 for p = 2 to 7 (`lab/apart/levels.py`). If this goes on for all p, N = 28p cubes reach a level of 2^(N/28) - 3.
 
 Each piece slides on the one below along a straight line with five places 0 to 4. A piece at 0 or 4 needs the piece below it at 0 and a piece at 2 needs it at 4. This is the chain of proofs/ContactChain.lean, and the rule is a hairpin in which a cube of the piece two below runs.

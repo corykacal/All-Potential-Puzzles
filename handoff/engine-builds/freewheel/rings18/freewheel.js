@@ -112,6 +112,9 @@
     const shift=(s,r,way)=>{ const at=ring[r],out=[...s]; at.forEach((c,i)=>{ out[at[mod(i+way,N)]]=s[c]; }); return out; };
     // One step of a ring in eight short shifts along the loop. On the tightest bend they cut the corner by 0.05 mm.
     const leg=(s,r,way,half=false)=>range(half?5:9).map(k=>Object.fromEntries(ring[r].map((c,i)=>[names[s[c]],off(s[c],g.track(r,i,way*k/8).at)])));
+    // A push at the doorway in long legs, so that a stop is measured at its full depth, not at first touch.
+    // The straight legs leave the loop by 0.6 mm at most. The tests measure the depth in the doorway itself.
+    const push=(s,r,way)=>{ const i=way>0?N-1:0,c=ring[r][i]; return [0,.05,.5,1].map(t=>({[names[s[c]]]:off(s[c],g.track(r,i,way*t).at)})); };
     // All pegs of a kind are alike, and a peg meets only the fixed parts, its two neighbours and the pegs
     // at rest beside it. So outside a page every step of a peg, with the kinds of its neighbours, is swept
     // once in full. When the same step comes again the peg is lifted out for the sweep and put back at the end.
@@ -132,7 +135,7 @@
     const only=(path,keep)=>path.map((w,n)=>({...(n?{}:Object.fromEntries(names.filter(x=>!keep.has(x)).map(x=>[x,false]))),...Object.fromEntries(Object.entries(w).filter(([x])=>keep.has(x)))}));
     const blocked=s=>{ const out=[],cells=cellsOf(s);
       for (const r of "AB") for (const way of [1,-1]) {
-        if (!step(cells,r,way)) out.push({id:r+(way>0?"+":"-")+" wrong peg at the door",path:only(leg(s,r,way),new Set([names[s[ring[r][way>0?N-1:0]]]]))});
+        if (!step(cells,r,way)) out.push({id:r+(way>0?"+":"-")+" wrong peg at the door",path:only(push(s,r,way),new Set([names[s[ring[r][way>0?N-1:0]]]]))});
         else { // Stop half way, then try the other ring, both ways. The pegs beside each crossing decide it.
           const o=r==="A"?"B":"A",half=leg(s,r,way,true).pop();
           for (const turn of [1,-1]) if (step(cells,o,turn)) {

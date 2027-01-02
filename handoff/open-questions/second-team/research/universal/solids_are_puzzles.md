@@ -1,6 +1,6 @@
-# Solid objects and finite reversible puzzles are the same thing (DRAFT, work in progress)
+# Solid objects and finite reversible puzzles are the same thing (draft)
 
-Status: draft outline with proof ideas. To be replaced by the full text.
+Status: outline. The abstract statements behind points 2, 3, 5, 7 and 8 are in Lean ([SolidsArePuzzles.lean](../../proofs/SolidsArePuzzles.lean)), for any family of motions whose reading changes finitely often. The statement on nested closed sets in point 6 is in Lean too ([PerfectFit.lean](../../proofs/PerfectFit.lean)). That real solids satisfy the assumptions, and Theorem B with real tunnels, are only proof ideas below.
 
 1. Setting. Finitely many bounded solids, described by finitely many polynomial inequalities. A pose is a place and a turn for each part. The free space F is the set of poses where no two interiors overlap. A reading cuts F into finitely many label regions, each described by polynomial inequalities.
 2. Positions are the connected components of the label regions. There are finitely many. Two positions C, D are neighbours when C union D is connected (one meets the closure of the other).

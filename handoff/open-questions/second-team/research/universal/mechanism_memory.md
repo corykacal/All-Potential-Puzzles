@@ -1,6 +1,6 @@
 # Mechanism size and the memory needed to check the rules
 
-Status of this file: draft, unfinished. Proofs below are being written out.
+Status of this file: plan only. No step below has a written proof, and no program or Lean file exists. Treat the claim as a conjecture.
 
 ## The claim in one sentence
 

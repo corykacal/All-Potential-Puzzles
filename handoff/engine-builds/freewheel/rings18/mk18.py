@@ -56,8 +56,8 @@ sizes='''  // ---- Heights from the table, and the sizes every part shares.
     const lean=floor+2.5+.3*c,lip=groove-(deck-1-lean);
     // rise: a peg is drawn this far over the floor, high enough to clear the domes.
     // brim: height over the deck where the star is done being wide. stem: where the ball starts to widen.
-    return {P,c,foot,floor,footH,dome,rise:.45,under,deck,neck,fat,slot:neck+c+.15,groove,lip,lean,border:6,brim:fat-neck+.6,stem:2.6,
-      door:fat+c+.4,tight:neck+c+.4,band:10,thick:Math.min(3.2,P/2-fat-c-.1)};
+    return {P,c,foot,floor,footH,dome,rise:.45,under,deck,neck,fat,slot:neck+c+.15,groove,lip,lean,border:6,brim:fat-neck+.6,stem:3.4,lipUp:.3,
+      door:fat+c+.4,tight:neck+c+.4,band:10,crown:4,thick:Math.min(3.2,P/2-fat-c-.1)};
   }
 '''
 t0=old.index("  // A turned shape from its outline"); t1=old.index("  // A loop's centre line moved out by d")
@@ -131,9 +131,10 @@ def pre(a,b,n=1):
 pre("core+(r-core)*(.3+.7*k)","core+(r-core)*(.6+.4*k)"); pre("core=Math.min(r,5)","core=Math.min(r,4.5)")
 import re as _r
 i=turned.index('    if (kind==="ball")'); j=turned.index("\n",i)
-turned=turned[:i]+'    if (kind==="ball") { const t=d+z.stem+up; return [...foot,[n,d+z.stem],[w,t],[w,t+2.4],[w-.9,t+3.4],[w-2.6,t+4.2],[w-5,t+4.7]]; }'+turned[j:]
+turned=turned[:i]+'    if (kind==="ball") { const t=d+z.stem+up; return [...foot,[n,d+z.stem],[w,t],[w,t+2.2],[w-.9,t+3.1],[w-2.6,t+3.8],[w-5,t+4.2]]; }'+turned[j:]
 pre("sill=d+z.brim+.7","sill=d+z.brim+.5")
-pre("d+13.4-Math.max(0,v(x,y)-5.5)","{ const w=v(x,y); return d+z.stem+near-z.tight+.3+(w>near*.7071?Math.sqrt(Math.max(0,near**2-w*w)):near*1.4142-Math.max(1,w)); }")
+pre("d+13.4-Math.max(0,v(x,y)-5.5)","{ const w=v(x,y); return d+z.stem+z.lipUp+near-z.tight+.1+(w>near*.7071?Math.sqrt(Math.max(0,near**2-w*w)):near*1.4142-Math.max(1,w)); }")
+pre("d+z.stem-.1+v(x,y)-z.tight","d+z.stem+z.lipUp+v(x,y)-z.tight"); pre("-v(x,y)+1.42*band:(x,y)=>d+7.5+","-v(x,y)+1.42*band+z.crown:(x,y)=>d+7.5+z.crown+")
 pre("[0,3,5.5,7.5,near]","[0,1,near*.7071,near*.86,near*.96,near]")
 open('freewheel-mesh.js','w').write(head+sizes+turned+regions+mk)
 
@@ -176,4 +177,10 @@ import re
 s=re.sub(r'\["pitch","Peg spacing \(mm\)",[^\]]*\]','["pitch","Peg spacing (mm)",22.6,24.6,1]',s); sb("pitch:[22,24,25][size]","pitch:[22.6,23.6,24.6][size]")
 sb("The two front middle pegs drop straight in.","The two pegs on the crossings drop straight in. Press the two tiles onto the island: yellow towards the red plate, red towards the yellow plate, because the rings cross there.")
 sb("14 pegs · ","18 pegs · ")
+sb('''path:only(leg(s,r,way),new Set''','''path:only(push(s,r,way),new Set''')
+sb('''    // All pegs of a kind are alike, and a peg meets''','''    // A push at the doorway in long legs, so that a stop is measured at its full depth, not at first touch.
+    // The straight legs leave the loop by 0.6 mm at most. The tests measure the depth in the doorway itself.
+    const push=(s,r,way)=>{ const i=way>0?N-1:0,c=ring[r][i]; return [0,.05,.5,1].map(t=>({[names[s[c]]]:off(s[c],g.track(r,i,way*t).at)})); };
+    // All pegs of a kind are alike, and a peg meets''')
+s=s.replace("a=at(0),p=place[c],turn=","a=at(0),turn=").replace(",home=place[s[c]],pivot=[bend",",pivot=[bend")
 open('freewheel.js','w').write(s)

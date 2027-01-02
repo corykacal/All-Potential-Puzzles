@@ -139,7 +139,7 @@ theorem step_settled {B : Fin 3 → Board C} {s t : Pos C} {m : Move} (hs : Sett
     unfold Pull at p
     split at p
     · rw [p]; exact hs a ha
-    · rw [if_neg ha] at p; exact (swing_end p).1
+    · exact (swing_end p).1
   cases k with
   | tip =>
     obtain ⟨h1, h2⟩ := h
@@ -226,7 +226,7 @@ theorem deep_is_two_tips {B : Fin 3 → Board C} {s t : Pos C} {e : Side} (hs : 
         split at p
         · show B a s.side (m.ball a) = none
           rw [p]; exact hs a hd
-        · rw [if_neg hd] at p; exact (swing_end p).1
+        · exact (swing_end p).1
     rw [this]; exact p
 
 /-- The targets on which all three balls can lie still with side `e` underneath:
@@ -297,7 +297,7 @@ theorem pulls_sum {B : Fin 3 → Board C} {I : Pos C → Prop} {s t : Pos C} {w 
     pulls 0 s.side w + pulls 1 s.side w + pulls 2 s.side w + lights w = 2 * w.length := by
   induction p with
   | nil _ => rfl
-  | @cons s m t w u _ h _ ih =>
+  | @cons s m t w _ _ h _ ih =>
     have hx := pulled_sum m.kind s.side.axis m.to.axis s.side.up m.to.up h.1
     rw [after_side h] at ih
     simp only [pulls, lights, List.length_cons]
@@ -493,8 +493,7 @@ theorem staged {B : Fin 3 → Board C} (ends : ∀ a, Ends (B a)) {h : Fin 3 →
   obtain ⟨w₃, t₃, pl₃, _, b₃, _, _⟩ := lift ends p₃ t₂ (fun x => x ≠ z) rfl rfl ⟨k₂', k₂⟩ s₂ (by
     intro x hx
     refine ⟨hx, fun e he hea => ?_⟩
-    have : x = a ∨ x = b := by revert a b z x; decide
-    rcases this with rfl | rfl
+    rcases third x a b z hab haz hbz hx with rfl | rfl
     · rw [a₂]; exact he.1.resolve_left hea
     · rw [b₂]; exact he.2.resolve_left hea)
   have mono : ∀ {I J : Pos C → Prop} {s w t}, (∀ p, I p → J p) → Play B I s w t →
@@ -514,8 +513,7 @@ theorem staged {B : Fin 3 → Board C} (ends : ∀ a, Ends (B a)) {h : Fin 3 →
   intro x
   by_cases hx : x = z
   · subst hx; exact b₃
-  · have : x = a ∨ x = b := by revert a b z x; decide
-    rcases this with rfl | rfl
+  · rcases third x a b z hab haz hbz hx with rfl | rfl
     · rw [last pl₃ x hx, a₂]
     · rw [last pl₃ x hx, b₂]
 

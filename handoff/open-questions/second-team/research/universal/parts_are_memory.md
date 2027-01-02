@@ -1,6 +1,6 @@
 # Parts are memory: moving parts, housing size and number of positions
 
-Status of this note: DRAFT, first save. Every claim carries a mark: Lean-accepted, written proof, draft, computed, cited, or unchecked.
+Status of this note: plan only. The marks in the list below say what was aimed at. None of these proofs is written down here, and there is no Lean file and no program. Treat all five points as unchecked.
 
 ## The question
 
@@ -20,6 +20,6 @@ Short answer (the rest of the note makes it precise):
 4. Counting. Almost every puzzle with N positions needs about N^2/2 bits of description, however many parts are used. (Lean-accepted for the core count)
 5. One long key. A single loose part with a complicated shape inside a fixed housing of a few simple walls can carry the whole puzzle, by changing the frame. (written proof for planar mazes; draft for all graphs)
 
-## Work in progress
+## Next step
 
-The sections below are being written. See the later save of this file.
+Write out points 1 to 3, then the count of point 4.

@@ -1,6 +1,6 @@
 # Sliding boxes and take-apart puzzles imitate each other
 
-Status: written proofs. The Lean part is in progress and is named where it exists.
+Status: written proofs. Lean accepts Sections 1 and 2 as `every_prize_box` and `free_the_prize` in [FreeThePrize.lean](../../proofs/FreeThePrize.lean). Sections 3 and 4 are written and checked by a program for up to three prizes (`lab/apart/latch_families.py`). Their Lean file is unfinished. Section 5 is written only.
 
 Words. Parts are made of unit cubes and slide by whole cubes, in groups if the player likes. They never turn. The walls stay put. A part that is wholly outside the walls is gone. The out-set is the set of parts that are gone.
 

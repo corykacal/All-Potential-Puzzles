@@ -1,4 +1,33 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+Identical balls on private tracks play every puzzle with short rules.
+
+A marble machine has balls. Each ball has its own track with two or three stations. A clash is a pair
+of stations of two different balls that may not both be occupied. One ball moves at a time, from a
+station to a neighboring one.
+
+**Part 1, clauses. Complete.** Take n switches and m rules. Each rule says that at least one of three
+switches is in a named position, and no rule names a switch in both positions. Proved:
+
+* `same_plays`. The machine shows exactly the plays of the rules, with the same switches moved in the
+  same order, from every legal state to every legal state, whatever the hidden balls are doing.
+* `joined`. Two states with the same switches are joined by at most 7m hidden moves.
+* `motion_sound`. Nothing new happens when many balls move at once, as long as a ball on its way
+  counts at one of its two stations or at both.
+* `two_clashes`, `three_neighbors`, `ball_count`. Every station has at most two clashes, every ball
+  clashes with at most three others, and there are n + 4m balls.
+
+**Part 2, whole puzzles. Unfinished.** A position is a picture of n bits. A circuit of g gates accepts
+or rejects a pair of pictures. The machine holds two pictures and a flag with a middle station.
+Proved: `middle_accepts`, the flag can be in the middle only when the circuit accepts the two
+pictures. `calm_play`, while the flag is not in the middle, all claims of the gate balls can be taken
+back by hidden moves. `open_up`, the
+covered picture can then be unlocked. Not proved: that any new picture can be written and that the
+gate balls can then be set, so that every allowed move can be made. So there is no final theorem for
+whole puzzles yet.
+
+Nothing here is about balls in space. See marble_logic.md and marble_block.md. Lean 4.12, core only.
+-/
 namespace MarbleLogic
 
 /-! ## Machines -/

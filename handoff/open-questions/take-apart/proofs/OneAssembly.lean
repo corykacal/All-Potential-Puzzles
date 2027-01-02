@@ -2,7 +2,18 @@
 /-!
 Every take-apart puzzle has a twin with exactly one assembly.
 
-(Header to be completed. Main theorems: one_assembly, visible_marks, mark_test, solid.)
+Take any puzzle with at most `2^b` parts made of unit cubes. Cut every cube into small cubes, `6b + 17` to
+a side, and cut one small groove into each part. This can be done such that the new parts move and
+collide exactly as the old ones, step by step, and fit together in only one way.
+
+* `one_assembly`: the theorem. Parts may be turned in all 24 ways when they are put together.
+* `visible_marks`: if every part has a face on the outside of the shape, all grooves can be put there.
+* `mark_test`: a test for a generator. If only the middle small cubes are carved and no turned mark of a
+  part fits into the marks, there is exactly one assembly.
+* `solid`: why the motion stays the same. Two big cubes that overlap share a small cube that is not
+  in the middle of either.
+
+Not covered: the smallest side that works, and grooves in parts that are printed with a gap.
 -/
 
 namespace OneAssembly

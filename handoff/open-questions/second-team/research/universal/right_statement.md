@@ -1,6 +1,6 @@
 # The right statement of the universal puzzle theorem
 
-**Status: early draft.** Claims below are written down before their proofs are checked. Nothing here is accepted by Lean yet.
+**Status: short summary, the theorems are in Lean.** Points 3 to 6 are accepted by Lean in [StatementCore.lean](../../proofs/StatementCore.lean): `same_counts`, `implements_iff_branching`, `every_housing`, `every_housing_states`, `Implements.glue`, `Exact.glue`, `start_counts_not_kept` and `hidden_pin_jams`. The file treats machines with states and steps, not solids. In point 5 the parts of a glued machine can't disturb each other by definition. Points 1 and 2 are explanations. The long note that compares this with published notions is not written.
 
 ## Main points worked out so far
 

@@ -1,6 +1,6 @@
 # What turning adds to take-apart puzzles
 
-Status: draft. Every claim says whether it is Lean-checked, written, computed or an idea.
+Status: draft. Lean accepts the theorem that a group that can turn first in a filled box can also slide (`what_moves_slides`) and the ring of parts that must all move at once (`Hands.together`, `Hands.comes_apart`, `Hands.until_out`), both in [TurnApart.lean](../../proofs/TurnApart.lean). For other claims see their own marks.
 
 Parts are made of unit cubes unless a section says otherwise. A turn moves a group of parts rigidly
 about an axis. It is legal when no point of the group runs into another part on the way.
@@ -35,7 +35,7 @@ top row, left wall. All cells at the rim of this layer are in G. If the layer al
 reversed rules put the rim in C. That is impossible. So every layer is wholly in G or wholly in C, and
 G slides off in any direction across the axis.
 
-**Theorem (written, Lean in progress).** The same holds for every rigid motion. If a group G in a filled
+**Theorem (written, Lean `what_moves_slides`).** The same holds for every rigid motion. If a group G in a filled
 box of cube-built parts can start any motion at all, turning about a slanted axis or screwing included,
 then G itself can slide straight off along an edge direction.
 

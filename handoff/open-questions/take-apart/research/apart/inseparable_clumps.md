@@ -1,6 +1,6 @@
 # What can be separated at all
 
-Draft. See the status line of every result.
+Status: Theorems A, B and C up to their last sentence are accepted by Lean ([LockedClumps.lean](../../proofs/LockedClumps.lean)). Everything else is a written draft without a second reading. Lean work on Theorems D and E is unfinished.
 
 ## The setting
 

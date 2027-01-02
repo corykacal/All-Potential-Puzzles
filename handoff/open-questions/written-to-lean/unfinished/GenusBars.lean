@@ -1,5 +1,5 @@
 -- WORK IN PROGRESS: 0 sorry left
--- Open: connectedness, the number of studs and the final theorem.
+-- Open: nothing in the proof. The file still has to be tidied and given its header.
 import Lean
 import PairGates
 
@@ -963,21 +963,166 @@ theorem dirs_all (s : Dir 5) : s ∈ dirs := by
   revert i
   cases x <;> exact fin5 (by decide) (by decide) (by decide) (by decide) (by decide)
 
-def nbs (X : Win) (P : Pose 5) (s : Dir 5) : List (Dir 5) :=
-  dirs.filter fun t => t.1 != s.1 && wl X P s t
+/-! The rules as one number per code. Bit `a + 4b + 16d + 64e` of `mask k` says if the other bars may
+stand at `a, b, d, e` when bar `c` stands at a place with code `k`. -/
+
+def codes : List Nat := [0, 1, 2, 3, 4, 5, 7, 11]
+
+def mask (k : Nat) : Nat :=
+  if k = 0 then 0 else
+  if k = 1 then 1987670772186666106973447101526340249281222200526160 else
+  if k = 2 then 1994978391878748026052582072543122554139971850405205 else
+  if k = 3 then 1994978391878748026045847672683213014125109429208405 else
+  if k = 4 then 1994978391878748026052582072543122554139971850405205 else
+  if k = 5 then 2782739081061332549762825942136876348993711080736624 else
+  if k = 7 then 2792969748630247236464186741756498219775153200891767 else
+  2792969748630247236464186741756498219775153200891767
+
+def bit (k n : Nat) : Bool := Nat.beq (mask k / 2^n % 2) 1
+
+theorem bit_table : (codes.all fun k => (List.range 256).all fun n =>
+    bit k n == lg k (n%4) (n/4%4) (n/16%4) (n/64%4)) = true := by kernel_decide
+
+def wt : Fin 5 → Nat
+  | 0 => 1 | 1 => 4 | 2 => 256 | 3 => 16 | 4 => 64
+
+/-- A local pose as one number. -/
+def idx (q : Pose 5) : Nat := q 0 + 4*q 1 + 16*q 3 + 64*q 4 + 256*q 2
+
+def sh (s : Dir 5) (m : Nat) : Nat := if s.2 then m + wt s.1 else m - wt s.1
+def lf (X : Win) (m : Nat) : Bool := bit (X.at (m/256)) (m%256)
+def ft (m : Nat) (s : Dir 5) : Bool := s.2 || Nat.blt 0 (m / wt s.1 % 4)
+def vf (X : Win) (m : Nat) (s : Dir 5) : Bool := ft m s && lf X (sh s m)
+def wf (X : Win) (m : Nat) (s t : Dir 5) : Bool := vf X m s && vf X m t && lf X (sh t (sh s m))
+
+theorem codes_at {X : Win} (h : X ∈ wins) (k : Nat) (hk : k ≤ 3) : X.at k ∈ codes := by
+  have t : (wins.all fun X => [0,1,2,3].all fun k => decide (X.at k ∈ codes)) = true := by decide
+  simp only [List.all_eq_true,decide_eq_true_eq] at t
+  refine t X h k ?_
+  have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
+  rcases this with rfl | rfl | rfl | rfl <;> decide
+
+/-- All places are small enough for the numbering. -/
+def Low (q : Pose 5) : Prop := ∀ i, q i ≤ 3
+
+theorem lf_eq {X : Win} (h : X ∈ wins) {q : Pose 5} (l : Low q) : lf X (idx q) = lgl X q := by
+  have h0 := l 0
+  have h1 := l 1
+  have h2 := l 2
+  have h3 := l 3
+  have h4 := l 4
+  have t := bit_table
+  simp only [List.all_eq_true,beq_iff_eq,List.mem_range] at t
+  unfold lf lgl idx
+  generalize q 0 = a at *
+  generalize q 1 = b at *
+  generalize q 2 = c at *
+  generalize q 3 = d at *
+  generalize q 4 = e at *
+  rw [show (a+4*b+16*d+64*e+256*c)/256 = c by omega,
+    show (a+4*b+16*d+64*e+256*c)%256 = a+4*b+16*d+64*e by omega,t _ (codes_at h c h2) _ (by omega)]
+  rw [show (a+4*b+16*d+64*e)%4 = a by omega,show (a+4*b+16*d+64*e)/4%4 = b by omega,
+    show (a+4*b+16*d+64*e)/16%4 = d by omega,show (a+4*b+16*d+64*e)/64%4 = e by omega]
+
+theorem ft_eq {q : Pose 5} (l : Low q) (s : Dir 5) : ft (idx q) s = fits q s := by
+  have h0 := l 0
+  have h1 := l 1
+  have h2 := l 2
+  have h3 := l 3
+  have h4 := l 4
+  obtain ⟨i,x⟩ := s
+  unfold ft fits
+  congr 2
+  revert i
+  refine fin5 ?_ ?_ ?_ ?_ ?_ <;> simp only [wt,idx] <;> omega
+
+theorem sh_eq {q : Pose 5} {s : Dir 5} (f : Fits q s) : sh s (idx q) = idx (go q s) := by
+  obtain ⟨i,x⟩ := s
+  cases x with
+  | true =>
+    show idx q + wt i = idx (up i q)
+    revert i
+    refine fin5 ?_ ?_ ?_ ?_ ?_ <;> simp [idx,up,wt] <;> omega
+  | false =>
+    have f : 0 < q i := f.resolve_left (by simp)
+    show idx q - wt i = idx (dn i q)
+    revert i
+    refine fin5 ?_ ?_ ?_ ?_ ?_ <;> intro f <;> simp [idx,dn,wt] <;> omega
+
+theorem low_go {q : Pose 5} {k : Nat} (i : Fin 5) (x : Bool) (l : q i ≤ k) :
+    go q (i,x) i ≤ k+1 := by
+  cases x
+  · show dn i q i ≤ _; rw [dn_at]; omega
+  · show up i q i ≤ _; rw [up_at]; omega
+
+theorem go_off {q : Pose 5} {i j : Fin 5} (x : Bool) (h : j ≠ i) : go q (i,x) j = q j := by
+  cases x
+  · exact dn_off h
+  · exact up_off h
+
+theorem vf_eq {X : Win} (h : X ∈ wins) {P : Pose 5} (l : ∀ i, P i ≤ 2) (s : Dir 5) :
+    vf X (idx P) s = vl X P s := by
+  have lo : Low P := fun i => by have := l i; omega
+  unfold vf vl
+  rw [ft_eq lo]
+  by_cases f : fits P s = true
+  · rw [sh_eq (fits_iff.1 f),lf_eq h]
+    intro j
+    obtain ⟨i,x⟩ := s
+    by_cases e : j = i
+    · subst e; exact low_go j x (l j)
+    · rw [go_off x e]; exact lo j
+  · rw [Bool.not_eq_true] at f
+    rw [f]; rfl
+
+theorem wf_eq {X : Win} (h : X ∈ wins) {P : Pose 5} (l : ∀ i, P i ≤ 2) {s t : Dir 5}
+    (ne : s.1 ≠ t.1) : wf X (idx P) s t = wl X P s t := by
+  unfold wf wl
+  rw [vf_eq h l,vf_eq h l]
+  by_cases f : vl X P s = true
+  · by_cases f' : vl X P t = true
+    · rw [f,f',Bool.and_self,Bool.true_and,Bool.true_and]
+      have a : fits P s = true := ((Bool.and_eq_true _ _).mp f).1
+      have a' : fits P t = true := ((Bool.and_eq_true _ _).mp f').1
+      obtain ⟨i,x⟩ := s
+      obtain ⟨j,y⟩ := t
+      have ne : i ≠ j := ne
+      have b : Fits (go P (i,x)) (j,y) := by
+        rcases fits_iff.1 a' with b | b
+        · exact Or.inl b
+        · refine Or.inr ?_
+          show 0 < go P (i,x) j
+          rw [go_off x (Ne.symm ne)]; exact b
+      rw [sh_eq (fits_iff.1 a),sh_eq b,lf_eq h]
+      intro k
+      by_cases e : k = j
+      · subst e
+        refine low_go k y ?_
+        rw [go_off x (Ne.symm ne)]; exact l k
+      · rw [go_off y e]
+        by_cases e' : k = i
+        · subst e'; exact low_go k x (l k)
+        · rw [go_off x e']; have := l k; omega
+    · rw [Bool.not_eq_true] at f'
+      rw [f',Bool.and_false,Bool.false_and,Bool.false_and]
+  · rw [Bool.not_eq_true] at f
+    rw [f,Bool.false_and,Bool.false_and,Bool.false_and]
+
+def nbs (X : Win) (m : Nat) (s : Dir 5) : List (Dir 5) :=
+  dirs.filter fun t => t.1 != s.1 && wf X m s t
 
 /-- Walk around the pose from step to step. -/
-def walk (X : Win) (P : Pose 5) (start : Dir 5) : Nat → Dir 5 → Dir 5 → List (Dir 5 × Dir 5)
+def walk (X : Win) (m : Nat) (start : Dir 5) : Nat → Dir 5 → Dir 5 → List (Dir 5 × Dir 5)
   | 0, _, _ => []
   | k+1, old, now =>
-    match (nbs X P now).find? (fun t => t != old) with
+    match (nbs X m now).find? (fun t => t != old) with
     | none => []
-    | some t => (now,t) :: if t = start then [] else walk X P start k now t
+    | some t => (now,t) :: if t = start then [] else walk X m start k now t
 
-def ringAt (X : Win) (P : Pose 5) : List (Dir 5 × Dir 5) :=
-  match dirs.find? (vl X P) with
+def ringAt (X : Win) (m : Nat) : List (Dir 5 × Dir 5) :=
+  match dirs.find? (vf X m) with
   | none => []
-  | some s => walk X P s 10 s s
+  | some s => walk X m s 10 s s
 
 /-- The sign of a square. `l` says that bar `c` is at 0 and `r` that it is one place after a
 marked place. `lc`, `la`, `lb`, `ld` say how the flat rings of `a, c` and of `b, d` pass an edge. -/
@@ -993,32 +1138,32 @@ def sgl (X : Win) (u : Square 5) : Int :=
   let k := X.at (u.1 2)
   sgn (k == 5 || k == 7) (k % 4 == 2) (u.1 0) (u.1 1) (u.1 3) (u.1 4) u.2.1 u.2.2
 
-def ringOk (X : Win) (P : Pose 5) (R : List (Dir 5 × Dir 5)) : Bool :=
+def ringOk (X : Win) (m : Nat) (R : List (Dir 5 × Dir 5)) : Bool :=
   decide (R.map (·.1)).Nodup && decide (R.map srt).Nodup &&
-  (dirs.all fun s => decide (s ∈ R.map (·.1)) == vl X P s) &&
-  (dirs.all fun s => dirs.all fun t =>
-    !decide (s.1 < t.1) || (decide ((s,t) ∈ R.map srt) == wl X P s t)) &&
+  (dirs.all fun s => decide (s ∈ R.map (·.1)) == vf X m s) &&
+  ((R.map srt).all fun x => wf X m x.1 x.2) &&
+  (dirs.all fun s => (nbs X m s).all fun t => !decide (s.1 < t.1) || decide ((s,t) ∈ R.map srt)) &&
   decide (3 ≤ R.length) &&
   decide (∀ k (h : k < R.length), R[k].1.1 ≠ R[k].2.1 ∧
     (R[(k+1) % R.length]'(Nat.mod_lt _ (by omega))).1 = R[k].2)
 
-def twoOk (X : Win) (P : Pose 5) (i : Fin 5) : Bool :=
-  !vl X P (i,true) ||
-  match nbs X P (i,true) with
+def twoOk (X : Win) (m : Nat) (P : Pose 5) (i : Fin 5) : Bool :=
+  !vf X m (i,true) ||
+  match nbs X m (i,true) with
   | [t,t'] => t != t' &&
       decide (sgl X (sq P (i,true) t) * coef i t + sgl X (sq P (i,true) t') * coef i t' = 0)
   | _ => false
 
 def bars : List (Fin 5) := [0,1,2,3,4]
 
-def good (X : Win) (P : Pose 5) : Bool :=
-  !lgl X P || (ringOk X P (ringAt X P) && bars.all (twoOk X P) &&
+def good (X : Win) (m : Nat) (P : Pose 5) : Bool :=
+  !lf X m || (ringOk X m (ringAt X m) && bars.all (twoOk X m P) &&
     bars.all fun i => bars.all fun j => !decide (i < j) || bars.all fun k => !decide (j < k) ||
-      !(wl X P (i,true) (j,true) && wl X P (i,true) (k,true) && wl X P (j,true) (k,true)))
+      !(wf X m (i,true) (j,true) && wf X m (i,true) (k,true) && wf X m (j,true) (k,true)))
 
 def allGood (X : Win) : Bool :=
   [0,1,2].all fun a => [0,1,2].all fun b => [0,1,2].all fun d => [0,1,2].all fun e =>
-    good X (pose a b 1 d e)
+    good X (a+4*b+16*d+64*e+256) (pose a b 1 d e)
 
 
 theorem good_0 : allGood ⟨0,5,2⟩ = true := by kernel_decide
@@ -1060,13 +1205,29 @@ def sign (g : Nat) (u : Square 5) : Int :=
   sgn (decide (u.1 2 = 0)) (decide (u.1 2 % 4 = (2*g+1) % 4)) (u.1 0) (u.1 1) (u.1 3) (u.1 4)
     u.2.1 u.2.2
 
+theorem mid_low (lp : (genusBars g).Legal p) : ∀ i, mid p i ≤ 2 := by
+  obtain ⟨h0,h1,_,h3,h4,_⟩ := legal_iff.1 lp
+  exact fin5 h0 h1 (by show 1 ≤ 2; omega) h3 h4
+
+theorem win_at (hg : 2 ≤ g) (lp : (genusBars g).Legal p) : win g (p 2) ∈ wins :=
+  win_mem hg (legal_iff.1 lp).2.2.1
+
+theorem V_num (hg : 2 ≤ g) (lp : (genusBars g).Legal p) :
+    V (genusBars g) p s ↔ vf (win g (p 2)) (idx (mid p)) s = true := by
+  rw [V_iff hg,vf_eq (win_at hg lp) (mid_low lp)]
+
+theorem W_num (hg : 2 ≤ g) (lp : (genusBars g).Legal p) (ne : s.1 ≠ t.1) :
+    W (genusBars g) p s t ↔ wf (win g (p 2)) (idx (mid p)) s t = true := by
+  rw [W_iff hg p ne,wf_eq (win_at hg lp) (mid_low lp) ne]
+
 theorem good_at (hg : 2 ≤ g) (lp : (genusBars g).Legal p) :
-    ringOk (win g (p 2)) (mid p) (ringAt (win g (p 2)) (mid p)) = true ∧
-    (∀ i, twoOk (win g (p 2)) (mid p) i = true) ∧
-    ∀ i j k : Fin 5, i < j → j < k → ¬ (wl (win g (p 2)) (mid p) (i,true) (j,true) = true ∧
-      wl (win g (p 2)) (mid p) (i,true) (k,true) = true ∧
-      wl (win g (p 2)) (mid p) (j,true) (k,true) = true) := by
+    ringOk (win g (p 2)) (idx (mid p)) (ringAt (win g (p 2)) (idx (mid p))) = true ∧
+    (∀ i, twoOk (win g (p 2)) (idx (mid p)) (mid p) i = true) ∧
+    ∀ i j k : Fin 5, i < j → j < k → ¬ (wf (win g (p 2)) (idx (mid p)) (i,true) (j,true) = true ∧
+      wf (win g (p 2)) (idx (mid p)) (i,true) (k,true) = true ∧
+      wf (win g (p 2)) (idx (mid p)) (j,true) (k,true) = true) := by
   have l := ((like_mid p).legal hg (by show 1 ≤ 2; omega)).1 lp
+  rw [← lf_eq (win_at hg lp) fun i => by have := mid_low lp i; omega] at l
   obtain ⟨h0,h1,h2,h3,h4,_⟩ := legal_iff.1 lp
   have w := good_all _ (win_mem hg h2)
   generalize win g (p 2) = X at l w ⊢
@@ -1076,7 +1237,8 @@ theorem good_at (hg : 2 ≤ g) (lp : (genusBars g).Legal p) :
     rcases this with rfl | rfl | rfl <;> simp
   simp only [allGood,List.all_eq_true] at w
   have w := w _ (three _ h0) _ (three _ h1) _ (three _ h3) _ (three _ h4)
-  rw [show pose (p 0) (p 1) 1 (p 3) (p 4) = mid p from rfl,good,l] at w
+  rw [show pose (p 0) (p 1) 1 (p 3) (p 4) = mid p from rfl,
+    show p 0 + 4*p 1 + 16*p 3 + 64*p 4 + 256 = idx (mid p) from rfl,good,l] at w
   simp only [Bool.not_true,Bool.false_or,Bool.and_eq_true,List.all_eq_true] at w
   have b : ∀ i, i ∈ bars := fin5 (by decide) (by decide) (by decide) (by decide) (by decide)
   refine ⟨w.1.1,fun i => w.1.2 i (b i),?_⟩
@@ -1086,22 +1248,26 @@ theorem good_at (hg : 2 ≤ g) (lp : (genusBars g).Legal p) :
   have := this k (b k)
   simp [jk,h1,h2,h3] at this
 
+theorem nbs_iff {X : Win} {m : Nat} : t ∈ nbs X m s ↔ t.1 ≠ s.1 ∧ wf X m s t = true := by
+  simp [nbs,List.mem_filter,dirs_all]
+
 theorem cycle_at (hg : 2 ≤ g) (lp : (genusBars g).Legal p) :
-    Cycle (V (genusBars g) p) (W (genusBars g) p) (ringAt (win g (p 2)) (mid p)) := by
+    Cycle (V (genusBars g) p) (W (genusBars g) p) (ringAt (win g (p 2)) (idx (mid p))) := by
   have h := (good_at hg lp).1
-  generalize ringAt (win g (p 2)) (mid p) = R at h ⊢
+  generalize ringAt (win g (p 2)) (idx (mid p)) = R at h ⊢
   simp only [ringOk,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true,beq_iff_eq] at h
-  obtain ⟨⟨⟨⟨⟨a,b⟩,c⟩,d⟩,e⟩,f⟩ := h
+  obtain ⟨⟨⟨⟨⟨⟨a,b⟩,c⟩,d⟩,d'⟩,e⟩,f⟩ := h
   refine ⟨a,b,?_,?_,e,f⟩
   · intro s
-    rw [V_iff hg,← c s (dirs_all s),decide_eq_true_eq]
+    rw [V_num hg lp,← c s (dirs_all s),decide_eq_true_eq]
   · intro s t o
-    have := d s (dirs_all s) t (dirs_all t)
-    simp only [o,decide_True,Bool.not_true,Bool.false_or,beq_iff_eq] at this
-    rw [W_iff hg p (by omega),← this,decide_eq_true_eq]
-
-theorem nbs_iff {X : Win} {P : Pose 5} : t ∈ nbs X P s ↔ t.1 ≠ s.1 ∧ wl X P s t = true := by
-  simp [nbs,List.mem_filter,dirs_all]
+    have ne : s.1 ≠ t.1 := by omega
+    rw [W_num hg lp ne]
+    constructor
+    · exact d (s,t)
+    · intro w
+      have := d' s (dirs_all s) t (nbs_iff.2 ⟨Ne.symm ne,w⟩)
+      simpa [o] using this
 
 theorem low_like (h : Like c q Q) (a : Fits q s) (b : Fits Q s) :
     Like c (low q s) (low Q s) := by
@@ -1143,20 +1309,20 @@ theorem two_at (hg : 2 ≤ g) (lp : (genusBars g).Legal p) (le : (genusBars g).L
       (∀ r, r.1 ≠ i → (W (genusBars g) p (i,true) r ↔ (r = t ∨ r = t'))) ∧
       sign g (sq p (i,true) t) * coef i t + sign g (sq p (i,true) t') * coef i t' = 0 := by
   have h := (good_at hg lp).2.1 i
-  have v : vl (win g (p 2)) (mid p) (i,true) = true := (V_iff hg p).1 ⟨Or.inl rfl,le⟩
+  have v : vf (win g (p 2)) (idx (mid p)) (i,true) = true := (V_num hg lp).1 ⟨Or.inl rfl,le⟩
   simp only [twoOk,v,Bool.not_true,Bool.false_or] at h
   split at h
   · next t t' e =>
     simp only [Bool.and_eq_true,bne_iff_ne,ne_eq,decide_eq_true_eq] at h
-    have mem : ∀ r, r ∈ nbs (win g (p 2)) (mid p) (i,true) ↔ (r = t ∨ r = t') := by
+    have mem : ∀ r, r ∈ nbs (win g (p 2)) (idx (mid p)) (i,true) ↔ (r = t ∨ r = t') := by
       intro r; rw [e]; simp
     have a := nbs_iff.1 ((mem t).2 (Or.inl rfl))
     have b := nbs_iff.1 ((mem t').2 (Or.inr rfl))
-    have key : ∀ r : Dir 5, r.1 ≠ i → wl (win g (p 2)) (mid p) (i,true) r = true →
+    have key : ∀ r : Dir 5, r.1 ≠ i → wf (win g (p 2)) (idx (mid p)) (i,true) r = true →
         sgl (win g (p 2)) (sq (mid p) (i,true) r) = sign g (sq p (i,true) r) := by
       intro r nr w
       have L := like_mid p
-      have w' := (W_iff hg p (Ne.symm nr)).2 w
+      have w' := (W_num hg lp (Ne.symm nr)).2 w
       have f' : Fits (mid p) r := by
         have := ((Bool.and_eq_true _ _).mp ((V_iff hg p).1 w'.2.1)).1
         exact fits_iff.1 this
@@ -1183,7 +1349,7 @@ theorem two_at (hg : 2 ≤ g) (lp : (genusBars g).Legal p) (le : (genusBars g).L
         exact sgl_eq hg k top (legal_iff.1 ls.2.1).2.2.1 _ _
     refine ⟨t,t',h.1,a.1,b.1,?_,?_⟩
     · intro r nr
-      rw [W_iff hg p (Ne.symm nr),← mem r,nbs_iff]
+      rw [W_num hg lp (Ne.symm nr),← mem r,nbs_iff]
       exact ⟨fun w => ⟨nr,w⟩,fun w => w.2⟩
     · rw [← key t a.1 a.2,← key t' b.1 b.2]; exact h.2
   · exact absurd h (by decide)
@@ -1193,9 +1359,9 @@ theorem no_cube (hg : 2 ≤ g) (p : Pose 5) (i j k : Fin 5) : ¬ IsCube (genusBa
   have vi : V (genusBars g) p (i,true) := ⟨Or.inl rfl,li⟩
   have vj : V (genusBars g) p (j,true) := ⟨Or.inl rfl,lj⟩
   have vk : V (genusBars g) p (k,true) := ⟨Or.inl rfl,lk⟩
-  exact (good_at hg l).2.2 i j k ij jk ⟨(W_iff hg p (show i ≠ j by omega)).1 ⟨vi,vj,lij⟩,
-    (W_iff hg p (show i ≠ k by omega)).1 ⟨vi,vk,lik⟩,
-    (W_iff hg p (show j ≠ k by omega)).1 ⟨vj,vk,ljk⟩⟩
+  exact (good_at hg l).2.2 i j k ij jk ⟨(W_num hg l (show i ≠ j by omega)).1 ⟨vi,vj,lij⟩,
+    (W_num hg l (show i ≠ k by omega)).1 ⟨vi,vk,lik⟩,
+    (W_num hg l (show j ≠ k by omega)).1 ⟨vj,vk,ljk⟩⟩
 
 theorem sgn_unit (l r : Bool) (a b d e : Nat) (i j : Fin 5) :
     sgn l r a b d e i j = 1 ∨ sgn l r a b d e i j = -1 := by
@@ -1571,4 +1737,281 @@ theorem counts (hg : 2 ≤ g) : ∃ V E F, Count (genusBars g).Legal V ∧
   ⟨_,_,_,count_poses hg,count_edges hg,count_squares hg,fullV hg fun c hc => (t c hc).1,
     fullE hg fun c hc => (t c hc).2.1,fullF hg fun c hc => (t c hc).2.2⟩
 
+end GenusBars
+
+namespace GenusBars
+open PairGates
+
+variable {g : Nat} {p q r : Pose 5}
+
+/-! ## Every pose is reached -/
+
+theorem steps_join {n : Nat} {M : Machine (Fin n)} {p q r : Pose n} (a : Steps M p q)
+    (b : Steps M q r) : Steps M p r := by
+  induction a with
+  | stop => exact b
+  | slide lp lq s _ ih => exact .slide lp lq s (ih b)
+
+theorem steps_back {n : Nat} {M : Machine (Fin n)} {p q : Pose n} (a : Steps M p q) :
+    Steps M q p := by
+  induction a with
+  | stop => exact .stop _
+  | slide lp lq s _ ih => exact steps_join ih (.slide lq lp s.back (.stop _))
+
+/-- Two poses are joined by steps in both directions. -/
+abbrev Joined (g : Nat) (p q : Pose 5) : Prop := Steps (genusBars g) p q
+
+theorem one_up (i : Fin 5) (lp : (genusBars g).Legal p) (lq : (genusBars g).Legal (up i p)) :
+    Joined g p (up i p) :=
+  .slide lp lq ⟨Or.inl up_at,fun _ h => up_off h⟩ (.stop _)
+
+theorem legal_pose {a b c d e : Nat} :
+    (genusBars g).Legal (pose a b c d e) ↔ Fine g a b c d e := legal_iff
+
+theorem move (i : Fin 5) {a b c d e a' b' c' d' e' : Nat} (l : Fine g a b c d e)
+    (l' : Fine g a' b' c' d' e') (h : up i (pose a b c d e) = pose a' b' c' d' e') :
+    Joined g (pose a b c d e) (pose a' b' c' d' e') := by
+  have := one_up i (legal_pose.2 l) (by rw [h]; exact legal_pose.2 l')
+  rwa [h] at this
+
+theorem ups {a b c d e : Nat} : up 0 (pose a b c d e) = pose (a+1) b c d e ∧
+    up 1 (pose a b c d e) = pose a (b+1) c d e ∧ up 2 (pose a b c d e) = pose a b (c+1) d e ∧
+    up 3 (pose a b c d e) = pose a b c (d+1) e ∧ up 4 (pose a b c d e) = pose a b c d (e+1) := by
+  refine ⟨?_,?_,?_,?_,?_⟩ <;> funext i <;> revert i <;>
+    exact fin5 rfl rfl rfl rfl rfl
+
+theorem down_a {a b c d e : Nat} (l : Fine g (a+1) b c d e) (l' : Fine g a b c d e) :
+    Joined g (pose (a+1) b c d e) (pose a b c d e) := steps_back (move 0 l' l ups.1)
+theorem up_b {a b c d e : Nat} (l : Fine g a (b+1) c d e) (l' : Fine g a b c d e) :
+    Joined g (pose a b c d e) (pose a (b+1) c d e) := move 1 l' l ups.2.1
+theorem up_c {a b c d e : Nat} (l : Fine g a b (c+1) d e) (l' : Fine g a b c d e) :
+    Joined g (pose a b c d e) (pose a b (c+1) d e) := move 2 l' l ups.2.2.1
+theorem down_c {a b c d e : Nat} (l : Fine g a b (c+1) d e) (l' : Fine g a b c d e) :
+    Joined g (pose a b (c+1) d e) (pose a b c d e) := steps_back (move 2 l' l ups.2.2.1)
+theorem down_d {a b c d e : Nat} (l : Fine g a b c (d+1) e) (l' : Fine g a b c d e) :
+    Joined g (pose a b c (d+1) e) (pose a b c d e) := steps_back (move 3 l' l ups.2.2.2.1)
+theorem down_e {a b c d e : Nat} (l : Fine g a b c d (e+1)) (l' : Fine g a b c d e) :
+    Joined g (pose a b c d (e+1)) (pose a b c d e) := steps_back (move 4 l' l ups.2.2.2.2)
+
+/-- With `b` at 2 and `e` not halfway, bar `c` runs freely while `a` is at an end. -/
+theorem slide_c {a e : Nat} (ha : a = 0 ∨ a = 2) (he : e = 0 ∨ e = 2) (c : Nat)
+    (hc : c ≤ 2*g-2) : Joined g (pose a 2 c 0 e) (pose a 2 0 0 e) := by
+  induction c with
+  | zero => exact .stop _
+  | succ c ih =>
+    refine steps_join (down_c ?_ ?_) (ih (by omega)) <;> unfold Fine <;> omega
+
+/-- Bars `a` and `c` go home once `b` is at 2 and `d` is at 0. -/
+theorem home_ac {a c e : Nat} (he : e = 0 ∨ e = 2) (l : Fine g a 2 c 0 e) :
+    Joined g (pose a 2 c 0 e) (pose 0 2 0 0 e) := by
+  have hc := l.2.2.1
+  have : a = 0 ∨ a = 1 ∨ a = 2 := by have := l.1; omega
+  rcases this with rfl | rfl | rfl
+  · exact slide_c (Or.inl rfl) he c hc
+  · have k : Fine g 0 2 c 0 e := by unfold Fine at l ⊢; omega
+    exact steps_join (down_a l k) (slide_c (Or.inl rfl) he c hc)
+  · have k2 : Fine g 2 2 0 0 e := by unfold Fine at l ⊢; omega
+    have k1 : Fine g 1 2 0 0 e := by unfold Fine at l ⊢; omega
+    have k0 : Fine g 0 2 0 0 e := by unfold Fine at l ⊢; omega
+    exact steps_join (slide_c (Or.inr rfl) he c hc) (steps_join (down_a k2 k1) (down_a k1 k0))
+
+/-- With `b` at 2, bar `d` goes down to 0. -/
+theorem home_d {a c e : Nat} (he : e = 0 ∨ e = 2) (d : Nat) (l : Fine g a 2 c d e) :
+    Joined g (pose a 2 c d e) (pose 0 2 0 0 e) := by
+  induction d with
+  | zero => exact home_ac he l
+  | succ d ih =>
+    have k : Fine g a 2 c d e := by unfold Fine at l ⊢; omega
+    exact steps_join (down_d l k) (ih k)
+
+/-- From `b` at 1 or from `b` at 0 with `d` not halfway. -/
+theorem home_b {a b c d e : Nat} (he : e = 0 ∨ e = 2) (l : Fine g a b c d e) (hd : d ≠ 1) :
+    Joined g (pose a b c d e) (pose 0 2 0 0 e) := by
+  have k2 : Fine g a 2 c d e := by unfold Fine at l ⊢; omega
+  have k1 : Fine g a 1 c d e := by unfold Fine at l ⊢; omega
+  have one := steps_join (up_b k2 k1) (home_d he d k2)
+  have : b = 0 ∨ b = 1 ∨ b = 2 := by have := l.2.1; omega
+  rcases this with rfl | rfl | rfl
+  · exact steps_join (up_b k1 l) one
+  · exact one
+  · exact home_d he d l
+
+/-- Everything with `e` at an end comes to the base pose of that end. -/
+theorem to_base {a b c d e : Nat} (he : e = 0 ∨ e = 2) (l : Fine g a b c d e) :
+    Joined g (pose a b c d e) (pose 0 2 0 0 e) := by
+  by_cases hd : d = 1
+  · subst hd
+    by_cases hb : b = 2
+    · subst hb; exact home_d he 1 l
+    · have k : Fine g a b c 0 e := by unfold Fine at l ⊢; omega
+      exact steps_join (down_d l k) (home_b he k (by omega))
+  · exact home_b he l hd
+
+theorem to_zero (hg : 2 ≤ g) {a b c d e : Nat} (l : Fine g a b c d e) :
+    Joined g (pose a b c d e) (pose 0 2 0 0 0) := by
+  have he : e = 0 ∨ e = 1 ∨ e = 2 := by have := l.2.2.2.2.1; omega
+  rcases he with rfl | rfl | rfl
+  · exact to_base (Or.inl rfl) l
+  · have l' : Fine g a b c d 0 := by unfold Fine at l ⊢; omega
+    exact steps_join (down_e l l') (to_base (Or.inl rfl) l')
+  · refine steps_join (to_base (Or.inr rfl) l) ?_
+    -- bar `c` to 1, bar `b` to 1, then bar `e` from 2 to 0
+    refine steps_join (up_c (g := g) ?_ ?_) (steps_join (steps_back (up_b (g := g) ?_ ?_))
+      (steps_join (down_e (g := g) ?_ ?_) (steps_join (down_e (g := g) ?_ ?_)
+        (to_base (Or.inl rfl) ?_)))) <;> unfold Fine <;> omega
+
+theorem connected (hg : 2 ≤ g) (lp : (genusBars g).Legal p) (lq : (genusBars g).Legal q) :
+    Steps (genusBars g) p q := by
+  have a := to_zero hg (legal_iff.1 lp)
+  have b := to_zero hg (legal_iff.1 lq)
+  rw [pose_eta] at a b
+  exact steps_join a (steps_back b)
+
+/-! ## The number of studs -/
+
+/-- A stud `(i,x,j,y)` forbids bar `i` at place `x` together with bar `j` at place `y`.
+Each is named once, with `i < j`. -/
+def IsStud {n : Nat} (M : Machine (Fin n)) (s : Fin n × Nat × Fin n × Nat) : Prop :=
+  s.1 < s.2.2.1 ∧ s.2.1 ≤ M.top s.1 ∧ s.2.2.2 ≤ M.top s.2.2.1 ∧
+    ¬ M.ok s.1 s.2.2.1 s.2.1 s.2.2.2
+
+theorem count_below (N : Nat) : Count (fun z => z < N) N := by
+  have h := Count.split (P := fun z => z < N) (fun z => z) N (fun _ => 1) (fun _ h => h)
+    fun k hk => by
+      have := Count.one (P := fun z => z < N ∧ z = k) True k
+        fun z => ⟨fun h => ⟨h.2,trivial⟩,fun h => ⟨h.1 ▸ hk,h.1⟩⟩
+      simpa using this
+  have e : ∀ N, sum N (fun _ => 1) = N := by
+    intro N
+    induction N with
+    | zero => rfl
+    | succ N ih => simp only [sum]; rw [ih]
+  rwa [e] at h
+
+theorem count_single {X : Type} (y : X) : Count (fun x => x = y) 1 :=
+  ⟨[y],by simp,fun x => by simp,rfl⟩
+
+theorem no_back (g : Nat) {i j : Fin 5} (h : i < j) (x y : Nat) : ¬ stud g j i y x := by
+  have all : ∀ i j : Fin 5, i < j → ¬ stud g j i y x := by
+    refine fin5 ?_ ?_ ?_ ?_ ?_ <;> refine fin5 ?_ ?_ ?_ ?_ ?_ <;> intro h <;>
+      first | exact absurd h (by decide) | exact fun k => k
+  exact all i j h
+
+theorem stud_iff {g : Nat} {i j : Fin 5} {x y : Nat} : IsStud (genusBars g) (i,x,j,y) ↔
+    i < j ∧ x ≤ (genusBars g).top i ∧ y ≤ (genusBars g).top j ∧ stud g i j x y := by
+  refine and_congr_right fun o => and_congr_right fun _ => and_congr_right fun _ => ?_
+  have n := no_back g o x y
+  constructor
+  · intro h
+    apply Classical.byContradiction
+    intro k
+    exact h ⟨k,n⟩
+  · exact fun h k => k.1 h
+
+/-- The studs of the machine, family by family. -/
+theorem studs_list (hg : 2 ≤ g) (s : Fin 5 × Nat × Fin 5 × Nat) :
+    IsStud (genusBars g) s ↔
+      (((((∃ z, z < 2*g-3 ∧ s = (0,1,2,z+1)) ∨ s = (1,1,3,1)) ∨
+        (∃ z, z < g/2 ∧ s = (1,0,2,2*g%4+4*z))) ∨ s = (1,2,4,1)) ∨
+        (∃ z, z < (g+1)/2 ∧ s = (2,(2*g+2)%4+4*z,4,1))) := by
+  obtain ⟨i,x,j,y⟩ := s
+  rw [stud_iff]
+  constructor
+  · rintro ⟨o,hx,hy,h⟩
+    revert i j
+    refine fin5 ?_ ?_ ?_ ?_ ?_ <;> refine fin5 ?_ ?_ ?_ ?_ ?_ <;> intro o hx hy h <;>
+      first | exact absurd o (by decide) | exact h.elim | skip
+    · have h : x = 1 ∧ y ≠ 0 ∧ y ≠ 2*g-2 := h
+      have hy : y ≤ 2*g-2 := hy
+      obtain ⟨rfl,h⟩ := h
+      refine Or.inl (Or.inl (Or.inl (Or.inl ⟨y-1,by omega,?_⟩)))
+      rw [show y-1+1 = y by omega]
+    · have h : x = 0 ∧ y % 4 = 2*g%4 := h
+      have hy : y ≤ 2*g-2 := hy
+      obtain ⟨rfl,h⟩ := h
+      refine Or.inl (Or.inl (Or.inr ⟨y/4,by omega,?_⟩))
+      rw [show 2*g%4+4*(y/4) = y by omega]
+    · have h : x = 1 ∧ y = 1 := h
+      obtain ⟨rfl,rfl⟩ := h
+      exact Or.inl (Or.inl (Or.inl (Or.inr rfl)))
+    · have h : x = 2 ∧ y = 1 := h
+      obtain ⟨rfl,rfl⟩ := h
+      exact Or.inl (Or.inr rfl)
+    · have h : ¬ near g x ∧ y = 1 := h
+      have hx : x ≤ 2*g-2 := hx
+      rw [near_iff] at h
+      obtain ⟨h,rfl⟩ := h
+      refine Or.inr ⟨x/4,by omega,?_⟩
+      rw [show (2*g+2)%4+4*(x/4) = x by omega]
+  · rintro ((((⟨z,hz,h⟩ | h) | ⟨z,hz,h⟩) | h) | ⟨z,hz,h⟩) <;> cases h
+    · refine ⟨by decide,Nat.le_of_ble_eq_true rfl,?_,rfl,?_,?_⟩
+      · show z+1 ≤ 2*g-2; omega
+      · omega
+      · omega
+    · exact ⟨by decide,Nat.le_of_ble_eq_true rfl,Nat.le_of_ble_eq_true rfl,rfl,rfl⟩
+    · refine ⟨by decide,Nat.le_of_ble_eq_true rfl,?_,rfl,?_⟩
+      · show 2*g%4+4*z ≤ 2*g-2; omega
+      · show (2*g%4+4*z) % 4 = 2*g%4; omega
+    · exact ⟨by decide,Nat.le_of_ble_eq_true rfl,Nat.le_of_ble_eq_true rfl,rfl,rfl⟩
+    · refine ⟨by decide,?_,Nat.le_of_ble_eq_true rfl,?_,rfl⟩
+      · show (2*g+2)%4+4*z ≤ 2*g-2; omega
+      · show ¬ near g _; rw [near_iff]; omega
+
+/-- The machine has `3g-1` studs. -/
+theorem count_studs (hg : 2 ≤ g) : Count (IsStud (genusBars g)) (3*g-1) := by
+  have a := (count_below (2*g-3)).map (fun z => ((0,1,2,z+1) : Fin 5 × Nat × Fin 5 × Nat))
+    fun x y h => by simpa using h
+  have b := (count_below (g/2)).map (fun z => ((1,0,2,2*g%4+4*z) : Fin 5 × Nat × Fin 5 × Nat))
+    fun x y h => by simp at h; omega
+  have c := (count_below ((g+1)/2)).map
+    (fun z => ((2,(2*g+2)%4+4*z,4,1) : Fin 5 × Nat × Fin 5 × Nat)) fun x y h => by simp at h; omega
+  have all := (((a.join (count_single (1,1,3,1)) ?_).join b ?_).join (count_single (1,2,4,1))
+    ?_).join c ?_
+  · rw [show 3*g-1 = 2*g-3+1+g/2+1+(g+1)/2 by omega]
+    exact all.congr fun s => (studs_list hg s).symm
+  · rintro s ⟨z,_,rfl⟩ h; simp at h
+  · rintro s (⟨z,_,rfl⟩ | rfl) ⟨y,_,h⟩ <;> simp at h
+  · rintro s ((⟨z,_,rfl⟩ | rfl) | ⟨z,_,rfl⟩) h <;> simp at h
+  · rintro s (((⟨z,_,rfl⟩ | rfl) | ⟨z,_,rfl⟩) | rfl) ⟨y,_,h⟩ <;> simp at h
+
+/-- No stud is off the track or between the two readings of one pair. -/
+theorem ok_swap (i j : Fin 5) (x y : Nat) : (genusBars g).ok i j x y ↔ (genusBars g).ok j i y x :=
+  and_comm
+
+/-! ## The surface -/
+
+/-- The space of poses of `genusBars g` is a closed connected surface. -/
+theorem closed (hg : 2 ≤ g) : ClosedSurface (genusBars g) where
+  start := ⟨pose 0 2 0 0 0,legal_pose.2 (by unfold Fine; omega)⟩
+  joined _ _ lp lq := connected hg lp lq
+  flat := no_cube hg
+  two e h := by
+    obtain ⟨t,t',ne,nt,nt',all,_⟩ := two_at hg h.1 h.2
+    exact two_of h.1 ne nt nt' all
+  ring _ lp := ⟨_,around_of_cycle lp (cycle_at hg lp)⟩
+
+/-- Poses minus edges plus squares is `2-2g`. -/
+theorem euler (hg : 2 ≤ g) : Euler (genusBars g) (2-2*g) := by
+  obtain ⟨V,E,F,a,b,c,hV,hE,hF⟩ := counts hg
+  exact ⟨V,E,F,a,b,c,by omega⟩
+
+/-- **The machine for genus `g`.** -/
+theorem genus_bars (hg : 2 ≤ g) : ClosedSurface (genusBars g) ∧ Oriented (genusBars g) (sign g) ∧
+    Euler (genusBars g) (2-2*g) := ⟨closed hg,oriented hg,euler hg⟩
+
+/-- **Five bars for every genus.** For every `g ≥ 2` there are five straight bars, four with the
+places 0, 1, 2 and one with the places 0 to 2g-2, and 3g-1 studs between pairs of them, whose
+space of legal poses is a closed connected oriented surface with Euler number 2-2g. -/
+theorem five_bars (g : Nat) (hg : 2 ≤ g) : ∃ M : Machine (Fin 5),
+    M.top 0 = 2 ∧ M.top 1 = 2 ∧ M.top 2 = 2*g-2 ∧ M.top 3 = 2 ∧ M.top 4 = 2 ∧
+    (∀ i j x y, M.ok i j x y ↔ M.ok j i y x) ∧ Count (IsStud M) (3*g-1) ∧
+    ClosedSurface M ∧ (∃ sign, Oriented M sign) ∧ Euler M (2-2*g) :=
+  ⟨genusBars g,rfl,rfl,rfl,rfl,rfl,ok_swap,count_studs hg,closed hg,⟨_,oriented hg⟩,euler hg⟩
+
+/-- An Euler number is unique. -/
+theorem euler_unique {n : Nat} {M : Machine (Fin n)} {x y : Int} (a : Euler M x)
+    (b : Euler M y) : x = y := by
+  obtain ⟨_,_,_,a1,a2,a3,rfl⟩ := a
+  obtain ⟨_,_,_,b1,b2,b3,rfl⟩ := b
+  rw [a1.unique b1,a2.unique b2,a3.unique b3]
 end GenusBars

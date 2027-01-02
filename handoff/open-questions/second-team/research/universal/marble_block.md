@@ -1,6 +1,6 @@
 # A block of identical balls that runs a marble machine
 
-Status of this file: early draft. Nothing in it is checked by a program or by Lean yet. The numbers below are hand calculations.
+Status of this file: early draft. Nothing in it is checked by a program or by Lean. The numbers below are hand calculations. An unfinished program stops with an error in its layout step.
 
 ## The idea
 

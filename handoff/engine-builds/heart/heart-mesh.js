@@ -18,7 +18,7 @@
 
   // ---- The heart, tip down, then turned so that cracks fall on multiples of 30 degrees ----
   function heart() {
-    const C=[19,16],R=24,T=[0,-50],q=3,n=2,L=hypot(C[0]-T[0],C[1]-T[1]),a=Math.atan2(C[0]-T[0],C[1]-T[1])+Math.asin(R/L);
+    const z=1.06,C=[19*z,16*z],R=24*z,T=[0,-50*z],q=3,n=2,L=hypot(C[0]-T[0],C[1]-T[1]),a=Math.atan2(C[0]-T[0],C[1]-T[1])+Math.asin(R/L);
     const arc=(x,y,r,a0,a1,k)=>Array.from({length:k+1},(_,i)=>{ const t=a0+(a1-a0)*i/k; return [x+r*cos(t),y+r*sin(t)]; });
     const dip=C[1]+sqrt((R+n)**2-C[0]**2), to=Math.atan2(dip-C[1],-C[0]);     // centre of the round notch
     const side=-a, tip=T[1]+q/sin(a);                                          // a is measured from the vertical
@@ -39,7 +39,7 @@
   const hex=(x,y,r,turn=0)=>[Array.from({length:6},(_,i)=>{ const a=rad(turn+30+60*i); return [x+r/cos(PI/6)*cos(a),y+r/cos(PI/6)*sin(a)]; })];
   const peg={r:2.5,deep:4.9,long:9.4};
   // Three wide slices carry a click spring in the white half, so their pegs stand further out.
-  const click={3:[[.5,30],[1.5,30]],6:[[1,30],[1.67,38]],7:[[.37,29],[2.67,33]]}, rim={dent:.7,slope:28*PI/180,bite:.65,every:30};
+  const click={3:[[.5,30],[1.5,30]],6:[[1,30],[1.67,38]],7:[[.37,29],[2.67,33]]}, rim={dent:.7,slope:28*PI/180,bite:.55,every:30};
   const arm={thick:1.3,back:25.3,from:15-6,to:47}, lead={in:1,down:1.9};
   const spots=(k,h,w)=>(click[k]||[[w/2,26.6]]).map(([u,r])=>{ const a=rad(30*(h+u)); return [r*cos(a),r*sin(a),30*(h+u)]; });
   const wedge=(a0,a1,r0,r1)=>{ const n=max(2,Math.ceil((a1-a0)/3)),at=(r,i)=>{ const a=rad(a0+(a1-a0)*i/n); return [r*cos(a),r*sin(a)]; },q=Array.from({length:n+1},(_,i)=>i);
@@ -49,13 +49,13 @@
   function slice(k,h,w,p,white=false) {
     const c=p.clearance,cz=upTo(c),T=S.wide-cz,N=S.neck-cz,ra=S.hook-c,rb=ra+T-N,ri=S.collar+c+.1,cut=sector(30*h,30*(h+w),S.side);
     const top=(x,y)=>{ const r=hypot(x,y); return r<=ra?T:r>=rb?N:T-(r-ra); };
-    let leaf=null, plain=null, body=intersection(cut,difference(whole(),disc(0,0,ri,96))), foot=intersection(cut,ring(S.core+c,S.collar+2));
+    let body=intersection(cut,difference(whole(),disc(0,0,ri,96))), foot=intersection(cut,ring(S.core+c,S.collar+2));
     const skin=intersection(cut,whole()),low=S.half-lead.down,d=PuzzleSolid.distance(skin),inner=offset(skin,-lead.in),mid=30*h+15,sprung=!!click[k];
     const window=sprung&&wedge(30*h+arm.from,30*h+arm.to,20.9,arm.back);
     if (sprung && white) {
       const foot2=S.collar-rim.bite, reach=ri+.3-foot2, half=reach/Math.tan(rim.slope)/S.collar*180/PI, nose=.25/S.collar*180/PI, at=(r,a)=>[r*cos(rad(a)),r*sin(rad(a))];
-      leaf=union(wedge(mid-half-nose-.3,30*h+arm.to+1,ri,ri+arm.thick),[[at(foot2,mid-nose),at(foot2,mid+nose),at(ri+.3,mid+nose+half),at(ri+.3,mid-nose-half)]]);
-      plain=difference(body,window); body=union(plain,leaf); foot=difference(foot,window);
+      const leaf=union(wedge(mid-half-nose-.3,30*h+arm.to+1,ri,ri+arm.thick),[[at(foot2,mid-nose),at(foot2,mid+nose),at(ri+.3,mid+nose+half),at(ri+.3,mid-nose-half)]]);
+      body=union(difference(body,window),leaf); foot=difference(foot,window);
     }
     const holes=spots(k,h,w).map(([x,y,a])=>hex(x,y,peg.r+.05,a)), sole=union(foot,body), bends=[circle(ra),circle(rb),...inner.map(l=>[...l,l[0]])];
     const slope=(x,y)=>{ const e=d(x,y); return e>lead.in-.02?S.half:S.half-(lead.in-e)*lead.down/lead.in; };
@@ -65,8 +65,7 @@
     if (over) slabs.push({region:difference(intersection(sole,over),...holes),z0:.4,z1:.8});
     // A groove round the hub marks the red side. Fingers can feel it.
     const line=white?null:intersection(inner.length?offset(skin,-lead.in-.1):skin,ring(25.8,27.4));
-    slabs.push({region:body,z0:peg.deep,z1:low-.1},{region:plain||(line?.length?difference(body,line):body),z0:low-.1,z1:slope});
-    if (leaf) slabs.push({region:leaf,z0:low-.1,z1:S.half-.2});
+    slabs.push({region:body,z0:peg.deep,z1:low-.1},{region:line?.length?difference(body,line):body,z0:low-.1,z1:slope});
     if (line?.length) slabs.push({region:line,z0:low-.1,z1:S.half-.8});
     return stack(slabs,{creases:bends});
   }

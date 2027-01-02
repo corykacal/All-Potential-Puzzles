@@ -8,10 +8,21 @@ Mixing the two kinds of motion therefore adds no puzzle. It can save parts, and 
 | --- | --- |
 | [Every rigid mechanism is a finite reversible puzzle](#every-rigid-mechanism-is-a-finite-puzzle) | In Lean from a finite map on. That solids have a finite map is published |
 | [Sliding alone plays all of them](#sliding-alone-and-turning-alone) | In Lean from a finite map on, for continuous motion of many parts at once |
-| [Turning alone plays all of them](#sliding-alone-and-turning-alone) | Written |
+| [Turning alone plays all of them](#sliding-alone-and-turning-alone) | In Lean from a finite map on. The outline of a turned fan is plane trigonometry, written |
 | [What one hidden part can do](#what-one-hidden-part-can-do) | Written |
 | [A dial that cannot go around is a slider](#loops-in-which-nothing-happens) | Written |
 | [How many stops there can be](#how-many-stops) | Published bound, with numbers |
+
+## Unfinished
+
+- **Proved in Lean.** Theorem 1 without the clause about visited rooms in part 3, for every mechanism whose arrangements are cut into finitely many cells with three properties. Theorem 2 for the same mechanisms, for sliding blocks and for turning shafts.
+- **Written.** The step from solids with polynomial shapes to such cells, with two published facts. The outline of a turned fan, in the [note on crossed shafts](crossed_shafts.md). Theorems 3, 4 and 5 and the key for four switches.
+- **Published.** The bound of Theorem 6. The numbers in its table are our arithmetic.
+- **Computed only.** The comparison of the 384 tests for blocks with linear programming, and the search over all contacts on short tracks. They support the text and prove nothing in general.
+- **Next steps.**
+  1. Prove in Lean that one dial serves at most three switches under continuous motion. The plan is the proof of Theorem 3 with a circle for Q.
+  2. Prove in Lean that blocks made of cubes with polynomial joints have a finite map, so that Theorem 2 needs no assumption for them.
+  3. Draw a real part that turns about two axes and serves seven bolts. Here only its contacts are prescribed.
 
 ## Words
 
@@ -105,7 +116,15 @@ Conversely, `box_iff_undoable` turns a walk of k moves into slides of one part b
 
 **Size.** Let the rooms be named by m bits, and let g NAND gates tell which two names belong to one room or to touching rooms. Both boxes have at most 14 m + 10 g + 7 moving parts. A list of N rooms and E touching pairs needs m about log₂ N and g at most a constant times (N + E) m. Names that are left over count as names of the first room.
 
-**What Lean checks.** [MotionMap.lean](../../proofs/MotionMap.lean) starts with any space of arrangements, any reading and a finite list of cells with the properties used above: a cell shows one picture, its arrangements are joined inside it, and from a limit of a cell a motion leads straight into it. `moves_iff_route` is part 2 of Theorem 1, for all continuous motions. `tame` is part 3 without the clause about visited rooms. `sliding_twin` is Theorem 2 for sliding blocks. There the mechanism and the blocks both move continuously, with all parts at once. Not in Lean are the two facts about semialgebraic sets, and the box of shafts.
+**What Lean checks.** [MotionMap.lean](../../proofs/MotionMap.lean) starts with any space of arrangements, any reading and a finite list of cells with the properties used above: a cell shows one picture, its arrangements are joined inside it, and from a limit of a cell a motion leads straight into it. `moves_iff_route` is part 2 of Theorem 1, for all continuous motions. `tame` is part 3 without the clause about visited rooms. `sliding_twin` is Theorem 2 for sliding blocks. There the mechanism and the blocks both move continuously, with all parts at once.
+
+For turning, `shafts_iff_undoable` in [CrossedShafts.lean](../../proofs/CrossedShafts.lean) says that a puzzle is played by a box of turning shafts exactly when its moves can be reversed. `turning_twin` in [TurningTwin.lean](../../proofs/TurningTwin.lean) joins the two files and is Theorem 2 for shafts. Changes of the shafts are counted there by an observer. He keeps a record of the switches that has to be right at every time, and near a border he may write either of the two places. The theorem holds for every such record. Reading the nearest place, as above, is one way to keep it. `slide_or_turn` puts both halves of Theorem 2 in one statement.
+
+Not in Lean are the two facts about semialgebraic sets, and that a fan shaped like a sector of a disc has the outline that CrossedShafts.lean asks for.
+
+**Loose blocks that may also tilt.** In the sliding box of Theorem 2 the parts are only asked to slide. [The plates and rods may also turn and tilt freely](plate_turns.md): at zero gap this adds no new way through, if the box is put together as drawn. [A bound on the gap](plate_turn_bounds.md) is known too.
+
+**When whole clicks are enough.** The box of Theorem 2 is another machine with the same puzzle. Sometimes the given machine itself can be searched click by click, for example [parts around one shaft](one_shaft.md). Where a partial turn of a twisty puzzle can stop is the topic of [another note](turning_stops.md).
 
 ## What one hidden part can do
 
@@ -127,6 +146,8 @@ Here "shrunk" means that edges are contracted and superfluous parts are deleted.
 | It slides along an axis and turns about it, like a key | cylinder | 4 |
 | It turns about two axes, one carried by the other | torus | 7 |
 | It has three freedoms | solid region | no limit |
+
+A different question is which puzzles one or two *visible* dials can play alone, without switches. [The note on two dials](two_dials.md) answers it with the same kind of drawing and finds the same number seven for two dials. There the drawing is made by the positions of the whole machine, here by the places of one hidden part.
 
 So for three switches one dial is enough and one straight slider is not. For **four** switches one key is enough, and neither one straight slider nor one dial is. This is the smallest case in which a part that slides and turns beats both. But a plate that slides in two directions does the same. What counts is the number of freedoms and the holes of Q, and not the kind of motion.
 
@@ -207,6 +228,7 @@ The bound of Theorem 6 is exponential in the number of parts as well. So the rig
 - *Linkages.* Bars with turning joints only can have any compact real algebraic set as their space of arrangements, up to taking several copies ([Kapovich and Millson](https://arxiv.org/abs/math/9803150), [King](https://arxiv.org/abs/math/9807023)). The bars may pass through each other there. This is a strong statement about the whole space for turning alone. It has no reading, no size and no solids.
 - *Computing with turning joints.* [Merkle, Freitas, Hogg and others](https://arxiv.org/abs/1801.03534) design logic from bars and turning joints only and compare it with sliding designs. It is a design with examples. It contains no theorem that one kind of joint can replace the other.
 - *Whole steps.* Abrams' discretized configuration spaces and `hard_squares` in the index replace continuous motion of points or squares by steps and keep the full shape. Theorem 2 keeps rooms and counts, not the full shape.
+- *One loose key.* `one_key` in [OneKey.lean](../../proofs/OneKey.lean) uses the same five points that cannot be joined in the plane. It is about solids made of cubes, pushes of one cell and another puzzle. Theorem 3 is about one rule, any shapes and any kind of motion.
 - *Drawings of complete graphs.* The largest complete graph on each surface is the theorem of Ringel and Youngs. The table uses only the plane and the torus, where it is much older.
 
 ## Reproduce

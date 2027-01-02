@@ -32,30 +32,30 @@ of any length, one quarter turn, one push or pull, or the final lift.
 
 ## Friction
 
-Printed PLA on PLA is taken as 0.5, and 0.6 at worst. A push above the plate tips the key over its foot. It slides
-only while friction is below (reach of the foot) / (height of the push over the face it slides on). Above that it
-locks, however hard you push. The first design was bad: a 9 mm wide foot and a 30 mm ring gave 0.17 in the middle
-of the ring, and 0.11 when the key was pulled out.
+Printed PLA on PLA is taken as 0.5, and 0.6 at worst. A push above the plate tips the key until the front edge of one
+arm and the back edge of the other wedge on the two faces. It slides only while friction is below (width of the
+foot) / (2 x height of the push over the middle of the plate). Above that it locks, however hard you push. The weakest
+move is a slide across the arms. A rigid body simulation at gap 0.35 mm, with walls on both sides, gave:
 
+| Slide across the arms, pushed at | One finger | Finger and thumb |
+|---|---|---|
+| the round head, key pushed in | 0.50 | 1.00 |
+| the back arm, key pulled out | 0.54 | 0.93 |
+| the round head, key pulled out (the wrong side) | 0.32 | 0.54 |
 
+The numbers are the friction at which it locks. "Finger and thumb" is a light hold: 1 N towards the plate and a
+moment of 20 N mm that keeps the key upright. Slides along the arms lock at 0.89 or more everywhere.
 
-| Push | Critical friction, by hand |
-|---|---|
-| On the bow, key pushed in, low grip | 0.73 |
-| The same, middle of the bow | 0.54 |
-| On the tip, key pulled out, middle | 0.75 |
-| The same, end of the tip | 0.55 |
-| Push in or pull out, 5 mm off the shaft | 0.60 |
-
-What changed: squares of 14 mm instead of 10, so the foot is 12 mm wide and reaches as far behind the shaft as to
-its sides. The ring became a low oval bow that starts just above the walls. The key got a tip behind the back arm.
-
-- **Where to push:** low on the bow while the key is pushed in. When it is pulled out, turn the lock over and push
-  the tip. Each side then works the same way, and you see the walls that matter.
-- **Weakest habit:** dragging the bow while the key is pulled out. The face it slides on is then on the far side,
-  and it locks at 0.26. A thumb on the bow and a finger on the tip together have no such limit.
-- **After printing:** move the key back and forth twenty times, scrape off the lip of the first layer, and rub a
-  candle on the faces if it still drags. It must not need the wax.
+- **Hold it between finger and thumb.** The head when it is pushed in, the back arm when it is pulled out. Turn the
+  lock over for that. You then also see the walls that matter. One finger alone is at the limit in dry PLA.
+- **What changed:** the first key had a 9 mm wide foot and a ring standing 30 mm high, and one finger locked it at 0.15.
+  Squares of 14 mm now give a foot 13 mm wide. The ring became a flat round head 5.6 mm thick, 0.4 mm above the front
+  walls, so it is a low grip and also rests on the walls when the key leans. The back arm stands out 5 mm past the back
+  walls and has flat sides. A skirt there is not possible, because it would not fit through the keyhole.
+- **A weak spot that stays:** `friction.js` finds places where the end of a back wall lies under the middle of the back
+  arm. Pushed there with no hand to keep the key upright it locks at 0.14 to 0.43. It does not model a hand that holds the key level.
+- **After printing:** move the key back and forth twenty times and scrape off the lip of the first layer. Candle wax
+  helps, but the lock must not need it.
 
 ## Where it comes from
 
@@ -73,18 +73,23 @@ its sides. The ring became a low oval bow that starts just above the walls. The 
 
 ## Print and build
 
-Eight parts, PLA, no supports. Print the key and the keyhole rim in one colour and the plates in another.
+Nine parts, PLA, no supports. Print the key, its head and the keyhole rim in one colour and the plates in another.
 
-1. Two plates, flat side down, walls up. One key, lying down. One rim, face down with its three pegs up. Four
+1. Two plates, flat side down, walls up. One key, lying down. Its round head, top face down. One rim, face down with its three pegs up. Four
    hexagonal pegs, standing. At 3 x 3 stops a plate is 101 x 128 mm. At 4 x 4 stops it is 129 x 161 mm, so **level 3
    takes two or three print beds**.
 2. Press the four pegs into the corner posts of the back plate, then press the front plate on, flat sides together.
 3. Press the rim into its three holes from the front. Its pegs go through both plates.
-4. Drop the key in through the keyhole, tip first. Turn or slide it and it is captive.
+4. Press the head onto the stub of the key. Put a drop of glue there if it is loose. Drop the key in through the keyhole,
+   teeth first. Turn or slide it and it is captive.
 
 Holes are 6 mm across the flats and peg bodies 5.66 mm, so 0.17 mm loose on each side. Three thin ribs overlap the
-hole by 0.1 mm and crush to fit. The shaft prints as a 12 mm bridge, 8.4 mm thick. A new puzzle needs two new
+hole by 0.1 mm and crush to fit. The shaft prints as a 12 mm bridge, 8.4 mm thick. The
+pocket in the head grips its stub with six ribs of the same kind. A new puzzle needs two new
 plates. The key, the rim and the pegs fit every puzzle of the same gap.
+
+**Keyhole.** The bright rim has the outline of the key seen from above: a round end and a straight bar. The opening in it goes
+right through the lock.
 
 **Start mark.** Two arrowheads are cut 0.6 mm into the front. At the start the key is pushed in, its front arm lies
 between them and points their way.

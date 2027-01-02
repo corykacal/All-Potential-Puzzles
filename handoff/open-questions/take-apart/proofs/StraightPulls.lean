@@ -1,5 +1,22 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import FiveRegions
+
+/-!
+Which orders can be followed when every part leaves by one straight pull?
+
+* `one_direction_fails`: five parts that are free at any time, and ten others that each wait for
+  two of them. No connected solids do this with straight pulls in one direction.
+* `four_levels_fail`: some finite order with four levels cannot be followed by connected solids with
+  straight pulls in the six axis directions, whatever frame is allowed.
+
+Both rest on `no_five` of FiveRegions.lean, because the shadow of a connected solid is connected. The
+construction for all orders with at most three levels is a written proof in
+research/apart/simplest_parts.md and is not in this file.
+
+Known: Rival and Urrutia (1988) study the same question for convex figures. Not covered: parts that
+shift before they leave. With such parts every order is possible at the level of rules (OutSets.lean).
+-/
+
 open FiveRegions
 
 namespace StraightPulls

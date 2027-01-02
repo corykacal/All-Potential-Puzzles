@@ -1,9 +1,59 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+# Where a partial turn can stop
+
+Prepend `FourSelectors.lean`. It supplies ordered fields and the tactics `ring` and `lin`.
+
+One layer of a twisty puzzle is turned partway. At which angles can another layer turn? This file proves
+that the angles form a finite list which is read from the axes and depths of the cuts.
+
+**Model.** The surface of a ball is cut along circles. A cut is a circle `p · axis = height` and its cap
+is the side `p · axis > height`. Points have coordinates in any ordered field, for example the real
+numbers. All axes have one squared length `N`, so `N = 1` is no restriction over the real numbers, and
+`N = 2` gives the Helicopter Cube whole coordinates. `turn N a c s` is the rotation about `a` whose cosine is `c` and
+whose sine is `s` times the length of `a`. A position is given by its *walls*, the points where pieces
+are apart. At the start these are all points of all circles. A turn carries the walls inside its cap along
+(`after`). A turn is `Open` when every point of its circle is a wall.
+
+**Proved here.**
+
+* `three_points`: two circles that share three points are one circle, with the same axis and depth or with
+  both reversed.
+* `stop_carries`, for any position: if a turn of cap `i` leaves the part of circle `j` inside the cap on
+  walls, then it has carried one of the present circles exactly onto circle `j`.
+* `next_exact`, the exact test in any position: turn `j` is open after turn `i` exactly when its circle
+  outside cap `i` was wall, and some present circle is carried onto circle `j` and was wall inside cap `i`.
+* `start_exact` and `start_read`: from the start no condition on arcs is left. Turn `j` opens exactly when
+  some cut of the puzzle has the same depth and the same distance from the turned axis, and the turn goes by
+  the angle between the two axes as seen along that axis. `Read` spells this out by products of the axes.
+* `next_stops` and `reach_stops`: after any `n` open turns by any angles all next stops belong to a list of
+  `2 m m 2^n` angles for `m` cuts.
+* `outside_free` and `axis_free`: a turn has no effect on turn `j` if circle `j` does not enter its cap or if
+  both share the axis. So every pair without effect is covered.
+* `helicopter`: for twelve edge axes of a cube and every depth at which neighbors overlap, the stops from the
+  start are exactly 0, 180, ±70.53 and ±109.47 degrees, with cosines 1, -1, 1/3 and -1/3.
+  `helicopter_matrix` shows the turn by 70.53 degrees as a matrix of fractions with denominator 3.
+  `helicopter_overlap` shows that the assumption on the depth can be met.
+
+**How this gives the statement about solid puzzles, written only** (research/universal/turning_stops.md).
+Pieces are the connected parts of the ball without its walls. Then no piece crosses a cut exactly when the
+whole cut is wall (Lemma 1 there). In a solid ball look at its surface: a turn can only be open if the circle
+in which its cut meets the surface is wall. So the finite list holds for every shape of the cuts inside. That
+the list is exact is proved for planes and for cones with the tip at the center, by the same steps with
+patches in place of arcs. Shapes other than a ball are treated there as a ball with material removed.
+
+**Not covered.** Which turns can be made at the same moment. Regions inside one another are allowed here, but
+the walk between stops in StopLists.lean needs that caps cross or are apart.
+
+Nearest earlier results: designers of puzzles list such stops for each axis system, for example M. Galla for
+the Jumble Prism. No statement or proof of the general rule was found.
+-/
 
 namespace TurningStops
 open FourSelectors
 
 variable {K : Type} [Num K]
+set_option linter.unusedSectionVars false
 
 /-! ## Vectors and turns -/
 
@@ -30,7 +80,6 @@ def turn (N : K) (a : V K) (c s : K) (p : V K) : V K :=
 /-- `c` and `s` belong to one angle about an axis of squared length `N`. -/
 def Angle (N c s : K) : Prop := c * c + N * (s * s) = 1
 
-set_option linter.unusedSectionVars false
 
 /-- Writes everything in coordinates and compares the two polynomials. -/
 macro "vec" : tactic => `(tactic| (simp only [turn, dot, cross, scale, sub]; ring))
@@ -317,14 +366,6 @@ theorem three_points {N : K} (hN : N ≠ 0) {q r : Cut K} (hq : dot q.axis q.axi
   · exact finish 1 (.inl rfl) (by rw [h]; ring)
   · exact finish (-1) (.inr rfl) (by rw [h]; ring)
 
-end TurningStops
-
-namespace TurningStops
-open FourSelectors
-
-variable {K : Type} [Num K]
-set_option linter.unusedSectionVars false
-
 /-! ## Many points on an arc -/
 
 theorem mul_nn {a b : K} (h : 0 ≤ a) (g : 0 ≤ b) : 0 ≤ a * b := Num.mul_nonneg' _ _ h g
@@ -561,14 +602,6 @@ theorem three_on_one (Q : List (Cut K)) : ∀ f : Nat → V K, (∀ n, ∃ q ∈
           exact absurd ⟨n + M, Nat.le_add_left _ _, on⟩ hM
         · exact ⟨r, e, on⟩)
       exact ⟨r, List.mem_cons_of_mem _ hr, k + M, l + M, m + M, by omega, by omega, a, b, c⟩
-
-end TurningStops
-
-namespace TurningStops
-open FourSelectors
-
-variable {K : Type} [Num K]
-set_option linter.unusedSectionVars false
 
 /-! ## Positions, and when a turn is open -/
 
@@ -978,14 +1011,6 @@ theorem axis_free {N c s : K} (hN : N ≠ 0) (W : V K → Prop) {i j : Cut K}
     · exact .inl ⟨cap, o _ ((on p).mpr hp)⟩
     · exact .inr ⟨cap, o p hp⟩
 
-end TurningStops
-
-namespace TurningStops
-open FourSelectors
-
-variable {K : Type} [Num K]
-set_option linter.unusedSectionVars false
-
 /-! ## The Helicopter Cube
 
 Twelve edge axes of a cube, as vectors like `(1, 1, 0)` of squared length 2, all with one depth. -/
@@ -1049,14 +1074,6 @@ theorem heli_read {h c s : K} {q j : Cut K} (hq : q ∈ heli h) (hj : j ∈ heli
      clear off1 off2 ne3
      unfold Six
      six)
-
-end TurningStops
-
-namespace TurningStops
-open FourSelectors
-
-variable {K : Type} [Num K]
-set_option linter.unusedSectionVars false
 
 theorem heli_mem {h : K} :
     edge h 1 1 0 ∈ heli h ∧ edge h 1 0 1 ∈ heli h ∧ edge h 1 0 (-1) ∈ heli h ∧
@@ -1140,7 +1157,7 @@ theorem helicopter_overlap : ∃ h : K, 7 * h = 8 ∧ h * h < 2 ∧ Enters (edge
   have w2 := mulEQ w (7 * m)
   have sq : 49 * (m * m) = 1 := by lin only [w, w2]
   refine ⟨8 * m, by lin only [w], ?_, ⟨6 * m, 3 * m, 2 * m⟩, ⟨?_, ?_⟩, ?_, ?_⟩ <;>
-    simp only [dot, edge]
+    try simp only [dot, edge]
   · have := zero_lt_one (R := K)
     lin only [sq, this]
   · lin only [sq]
@@ -1149,3 +1166,14 @@ theorem helicopter_overlap : ∃ h : K, 7 * h = 8 ∧ h * h < 2 ∧ Enters (edge
   · lin only [pos]
 
 end TurningStops
+
+#print axioms TurningStops.three_points
+#print axioms TurningStops.stop_carries
+#print axioms TurningStops.next_exact
+#print axioms TurningStops.start_read
+#print axioms TurningStops.reach_stops
+#print axioms TurningStops.outside_free
+#print axioms TurningStops.axis_free
+#print axioms TurningStops.helicopter
+#print axioms TurningStops.helicopter_matrix
+#print axioms TurningStops.helicopter_overlap

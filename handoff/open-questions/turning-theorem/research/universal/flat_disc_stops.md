@@ -11,7 +11,30 @@ Flat twisty puzzles are made of overlapping discs in a tray. A disc can turn by 
 5. When no point lies inside three discs, stopping partway matters exactly when the layout contains that triangle or four discs in a row of equal steps, straight or bent.
 6. The smallest layout with an irregular angle has four discs and seven pieces. Four equal discs at the corners of a rhombus made of four 3-4-5 triangles have eight pieces and 540 positions.
 
-The statements are proved below and were checked by [flat_disc_stops.py](../../lab/flat_disc_stops.py) where that is possible. [FlatDiscStops.lean](../../proofs/FlatDiscStops.lean) holds the criterion from the start position and the smallest irregular layout.
+The note is the flat counterpart of [turning_stops.md](turning_stops.md), which treats caps on a ball whose axes meet in one point.
+
+## Unfinished, and what is certain
+
+| Part | Status |
+| --- | --- |
+| The exact list of stops from the start, the test in every later position, finitely many stops in every position (Theorem 1) | lean, [FlatDiscStops.lean](../../proofs/FlatDiscStops.lean) |
+| Every play is a walk between stops (Theorem 2) | lean for all such puzzles, [StopLists.lean](../../proofs/StopLists.lean) |
+| Clean layouts never change their cuts, and a layout inside a clean one has no other stops (the step from 1 to 3 in Theorem 3, and Theorem 4) | lean for finite layouts, written for infinite ones |
+| Clean layouts by regular polygons, and what they look like (Theorems 3, 5, 6, Corollary 7) | written. All sets of equal discs in two small patches agree, 19,371 sets |
+| No irregular angles for two discs and for unit steps (Theorem 8) | written, with a theorem of Kronecker |
+| Three discs (Theorem 9) | written. 2,251 layouts on a grid agree |
+| The test for layouts without triple overlaps (Theorem 10, Corollary 11) | written. 400 random layouts agree |
+| The bent row: all stops from the start, the cycle of four turns, the irregular angle | lean |
+| The numbers of positions in the table of section 6 | computed, complete searches in exact arithmetic |
+
+Programs: [flat_disc_stops.py](../../lab/flat_disc_stops.py) with [tests](../../lab/test_flat_disc_stops.py). `--check` runs all searches named here in about two and a half minutes.
+
+Open, one line each:
+
+- **Triple overlaps.** Find a short test for whether stops matter when some point lies inside three discs. Next step: search all layouts of four equal discs on a small grid with the direct test `later_stops`.
+- **Extra cuts.** Decide for the rhombus of four whether finitely many extra cuts free every disc at every stop.
+- **Lean for the bent row.** Show in Lean that the 24 positions are all. Next step: describe the cuts inside discs 1 and 2 after each of the four turns and use `later_stop`.
+- **A second reading** of the written proofs, above all of Theorems 5, 6 and 10.
 
 ## The puzzle
 
@@ -44,7 +67,7 @@ Each neighbor j gives at most one stop for every cut circle inside disc i. So th
 
 **Theorem 2 (every play is a walk between stops).** Every legal sequence of turns leads to the same position as a legal sequence in which every turn ends at a useful stop, followed by at most one further turn of each of some discs that do not overlap each other.
 
-*Proof.* Let disc i make a turn that ends at an angle that is not useful. No neighbor of i is then free. Until i turns again only discs turn that do not overlap i, because a neighbor needs to be cleared by i, and the cuts strictly inside i change only when i or a neighbor turns. Turns of discs that do not overlap commute, and they do not affect whether the other one is free. So the next turn of i can be moved forward and joined to the first one. This shortens the sequence. At the end only last turns of discs remain that are not at useful stops, and no two of these discs overlap. ∎
+This is a case of `stop_list_complete` and `every_position` in [StopLists.lean](../../proofs/StopLists.lean). The reason is short. If a turn of disc i ends at an angle that is not useful, no neighbor of i is free. Until i turns again only discs turn that do not overlap i. Such turns commute with turns of i. So the next turn of i can be moved forward and joined to the first one.
 
 So a flat puzzle that can stop anywhere is a graph. Its points are the positions with every disc at a useful stop. Each position has finitely many moves.
 
@@ -62,7 +85,7 @@ Here there are no extra starting cuts. Call a layout **clean** if every useful s
 
 Assume 2, and let the picture be the one of the start. By Theorem 1 a useful stop of i is a multiple of 1/n_i of a turn. It maps every group of neighbors of i to itself. So it permutes the arcs inside disc i and the picture stays the same. This gives 3 by induction. If 1 fails, some useful stop from the start leaves a neighbor blocked. Then the picture differs from the start, where every disc is free. So 3 fails. ∎
 
-In a clean layout nothing between the multiples of 1/n_i of a turn is ever of use, in any position, and no extra cut is needed.
+So in a clean layout nothing between the multiples of 1/n_i of a turn is ever of use, in any position, and no extra cut is needed.
 
 **Theorem 4 (layouts inside clean ones).** Suppose every disc of a layout L is also a disc of a clean layout M. Then in every reachable position of L every useful stop of disc i is a multiple of 1/n_i of a turn, with n_i taken from M. If L is finite, finitely many extra cuts make every such stop clear every neighbor, always.
 
@@ -105,7 +128,7 @@ If n = 6 and m = 3, each b_k sees a at distance s, so it sees three discs with t
 
 If n = 10 and m = 5, then d = s/(2 sin 18°) and s < 0.619 d. Seen from b_0 the discs b_1 and b_{−1} lie 72 degrees to both sides of the direction to a. So the group of b_0 at distance s contains a disc p_0 in the direction of a, at distance d − s < 0.619 s from a. The same holds for each b_k. The ten discs p_k form a regular polygon with side less than 0.383 s < 2ρ. So p_0 overlaps both of its neighbors in this polygon. They are equally far and the angle is 144 degrees, so the number of p_0 is a multiple of 5, and it is 5. By Theorem 5 the neighbors in its groups do not overlap. But they are at most 2 · 0.383 s · sin 36° < 2ρ apart. This is a contradiction. ∎
 
-**Every number of corners occurs in a finite clean layout.** Take n ≥ 3 and ρ = sin²(180°/n). Put a disc of radius 1 − ρ/2 at the origin, n discs of radius ρ on the unit circle at equal angles, and one more disc of radius 1 − ρ/2 at twice the center of the first small disc. This layout has n + 2 discs. The first disc has number n, the first small disc has number 2, all others have number 1, and the two turning discs overlap. For n = 5 all seven discs can have the same radius, for example 0.56. So the argument about crystals gives no bound for clean layouts that are not crowded. Such layouts are glued together from separate stars.
+**Every number of corners occurs in a finite clean layout.** Take n ≥ 3 and ρ = sin²(180°/n). Put a disc of radius 1 − ρ/2 at the origin, n discs of radius ρ on the unit circle at equal angles, and one more disc of radius 1 − ρ/2 at twice the center of the first small disc. This layout has n + 2 discs. The first disc has number n, the first small disc has number 2, all others have number 1, and the two turning discs overlap. The small discs miss each other because ρ ≤ sin(180°/n). The last disc misses the other small ones because the squared distance 1 + 8ρ is at least (1 + ρ/2)². For n = 5 all seven discs can have the same radius, for example 0.56. So the argument about crystals gives no bound for clean layouts that are not crowded. Such layouts are glued together from separate stars.
 
 **Clean layouts in which every disc turns need not be parts of lattices either.** Take all centers (k, 0), (0, 1.1 k) and (5, s k) for whole k, where s is irrational and lies between 1 and 1.2 and is not 1.1. Give every disc the radius 0.6. Neighbors are only the discs next to each other in a row. Every disc has number 2. But the spacings 1.1 and s fit no common lattice.
 
@@ -117,7 +140,7 @@ If n = 10 and m = 5, then d = s/(2 sin 18°) and s < 0.619 d. Seen from b_0 the 
 
 **Theorem 8.** Let N be even, and let Z be the set of all whole combinations of the N-th roots of unity in the plane. Suppose all centers of a layout lie in Z, all starting cuts lie on circles with centers in Z, and the centers of any two overlapping discs have distance exactly 1. Then in every reachable position every useful stop is a multiple of 1/N of a turn.
 
-*Proof.* By Theorem 2 it is enough to follow sequences in which all turns before the present one end at useful stops, apart from last turns of discs that do not overlap the discs in question. We show that with these last turns taken back all cuts lie on circles with centers in Z. This holds at the start. Let disc i turn and clear j. By Theorem 1 there is a cut circle with center p such that |p − c_i| = |c_j − c_i| = 1. Both z = p − c_i and w = c_j − c_i lie in Z and have length 1. So z is an algebraic integer with z times its conjugate equal to 1. Every symmetry of the field of N-th roots of unity commutes with conjugation. So all conjugates of z have length 1 as well. By a theorem of Kronecker z is a root of unity. The roots of unity in this field are the N-th ones, because N is even. The same holds for w. So the stop is a multiple of 1/N of a turn, and such a turn about a point of Z maps Z to itself. ∎
+*Proof.* Let disc i turn and clear j. By Theorem 2 we can assume that all earlier turns ended at useful stops, apart from last turns of discs that do not overlap i. These do not touch the cuts inside disc i, so we can leave them out. We show by induction that all cuts then lie on circles with centers in Z. This holds at the start. By Theorem 1 there is a cut circle with center p such that |p − c_i| = |c_j − c_i| = 1. Both z = p − c_i and w = c_j − c_i lie in Z and have length 1. So z is an algebraic integer with z times its conjugate equal to 1. Every symmetry of the field of N-th roots of unity commutes with conjugation. So all conjugates of z have length 1 as well. By a theorem of Kronecker z is a root of unity. The roots of unity in this field are the N-th ones, because N is even. The same holds for w. So the stop is a multiple of 1/N of a turn. Such a turn about a point of Z maps Z to itself, so the induction goes on. ∎
 
 **Two discs.** Let the two centers have distance 1, and let the starting cuts be the circles and any of their images under turns by 1/n about the first center and 1/m about the second. Take for N the least common multiple of 2, n and m. Then every useful stop is a multiple of 1/N of a turn. The radii do not matter. So a puzzle with two discs never has a stop at an irregular angle, even when it needs endless cuts. The [theorem on two discs](https://arxiv.org/abs/2302.12950) says when that happens.
 
@@ -147,7 +170,7 @@ For r ≤ d/√3 no point lies strictly inside all three discs, and Theorem 10 a
 
 ## 5. Layouts without triple overlaps
 
-Call a layout **loose** if no point lies strictly inside three discs. Then every overlap of two discs is one piece, a **lens**. The rest of every disc is one piece, a **plate** with one notch for each neighbor. There are as many pieces as discs and overlaps together.
+Call a layout **loose** if no point lies strictly inside three discs. Then every overlap of two discs is one piece, a **lens**. The rest of every disc is one piece, a **plate** with one notch for each neighbor. (If two neighbors touch each other inside a disc, its plate has two parts that meet in a point. They always move together and count as one piece.) There are as many pieces as discs and overlaps together.
 
 **Theorem 10.** Take a loose layout without extra starting cuts.
 
@@ -155,7 +178,12 @@ Call a layout **loose** if no point lies strictly inside three discs. Then every
 2. Let i and k overlap. Suppose i has a stop α other than 0 that clears k, and k has a stop β other than 0 that clears i. Then the four turns "i by α, k by β, i by −α, k by −β" are legal from the start. They put every plate back and move exactly three lenses around a cycle.
 3. Suppose no two overlapping discs are as in 2, and every regular order is 1. Then no legal sequence rearranges anything.
 
-*Proof.* *Part 1.* Let K_i be the arcs of the neighbors inside disc i at the start, turned by the total turn of i. We show: at every time, strictly inside disc i the cuts are K_i, except possibly inside neighbors that do not clear i. This holds at the start. Let a free disc j turn. Then all its neighbors clear it and the cuts inside j are K_j before and after the turn. Let i be a neighbor of j. If j clears i after the turn, a notch of plate j lies over disc i. By looseness no arc of K_j runs through the inside of that notch. Since i clears j, no arc of K_i runs through the common part either. So the two descriptions agree there. Now Theorem 1 gives the claim, because j is free only when the cuts inside it are K_j.
+*Proof.* *Part 1.* Let K_i be the arcs of the neighbors inside disc i at the start, turned by the total turn of i. The common part of i and a neighbor at the start, turned in the same way, is a notch of i. By looseness no other arc of K_i runs strictly inside a notch. We show: at every time, strictly inside disc i and outside all neighbors that do not clear i, the cuts are exactly K_i. This holds at the start. Let a free disc x turn.
+
+- All neighbors clear x. So before the turn the cuts inside x are K_x, and then they are K_x after it as well.
+- Let i be a neighbor of x. Only the common part of i and x changes. If x clears i after the turn, then the part of C_i inside x is one of the arcs of K_x. So the common part is a notch of x, and no cut runs strictly inside it. Since x was free, i clears x. The part of C_x inside i lies in no other neighbor of i by looseness, so it is one of the arcs of K_i. So the common part is a notch of i too, and no arc of K_i runs inside it. So the cuts and K_i agree there. Whether another neighbor clears i does not change, because by looseness the part of C_i inside that neighbor does not enter x.
+
+Now let j be a neighbor of i. The part of C_j inside i lies in no other neighbor of i. So i clears j exactly when this arc belongs to K_i. Since an arc fixes its circle, this means that the total turn of i carries some C_k onto C_j.
 
 *Part 2.* Let j be the disc whose notch in plate i comes to lie over k, and l the disc whose notch in plate k comes to lie over i. All other discs stay at 0 and clear their neighbors. Before each of the four turns the turning disc is cleared by the other one. Let A, B and C be the lenses between i and j, between i and k and between k and l. The first turn carries A to the place between i and k, and B away from k. The second turn carries A away and brings C to this place. The third carries C to the place between i and j and brings B back to k. The fourth carries B to the place between k and l and brings A back to the place between i and k. If l = j the argument is the same.
 
@@ -190,19 +218,21 @@ Positions count all positions with every disc at a useful stop. They were counte
 
 **Two discs are never enough.** Each sees one neighbor, so only full turns are useful without extra starting cuts.
 
+**The smallest clean layout in which two overlapping discs both turn** is a straight row of four discs in equal steps, for example four equal discs. Its two inner discs have half turns. It has 7 pieces and 12 positions in one ring. Three discs are not enough, because each of two overlapping discs would have to lie midway between its two neighbors.
+
 **Three discs.** By Theorem 9 only the equilateral triangle works, and its stops are regular angles in the triangular lattice. The lenses only go around in a cycle. They can also come back turned end for end.
 
 **Four discs and seven pieces is the least for an irregular angle.** By Theorem 9 at least four discs are needed. Four discs connected by overlaps have at least seven pieces. To see this, add the discs one by one so that each new one overlaps an old one. Its circle is cut into at least two arcs by the old circles. At least one arc runs through old pieces and cuts one of them in two. If another arc lies outside all old discs, a new piece appears there. If not, a second arc cuts an old piece. So each new disc adds at least two pieces.
 
 *The bent row.* The centers are (−6, 8), (0, 0), (10, 0) and (16, 8) and every radius is 6. Each step has length 10. Call the discs 0 to 3. The only other distances are √320 and 22, so only neighbors in the row overlap. Disc 1 has the stops 0 and plus and minus the angle with cosine −3/5. So has disc 2. Discs 0 and 3 never make a useful turn. The position is given by the turns of discs 1 and 2 and by the three lenses. Discs 1 and 2 are both free in 12 positions. They form one ring: turn disc 1, then disc 2, then disc 1 back, then disc 2 back, and after three rounds everything is as before. Each round moves the three lenses one place on. In 12 further positions disc 1 or disc 2 stands at its other stop, where only an end disc is free. These are dead ends. Together they are the whole graph with 24 positions and 36 moves. With regular turns alone nothing moves at all.
 
-The angles are free. Any bent row of equal steps with no other overlaps gives the same graph, also when the angles are no rational part of a turn.
+The angles are free. Any row of equal steps that is bent at both inner discs and has no other overlaps gives the same graph. In this example the angle is no fraction of a whole turn, and Lean checks that.
 
 *The rhombus.* The centers are (3, 0), (0, 4), (−3, 0) and (0, −4) and every radius is 2.8. Any radius above 2.5 and up to 3 works. Each disc overlaps the next two around the ring. All four discs are equal and all take part. The four lenses reach the 12 even arrangements. With half diagonals 1 and √2 and radius 0.97 the stops are the angles of the Helicopter Cube, with cosine 1/3 and −1/3. The graph is the same.
 
 *Half turns with one irregular stop.* The centers are (0, 0), (3, 4), (−3, 4), (−3, −4), (3, −4) and (6, 8) and every radius is 2.8. The discs at (0, 0) and (3, 4) have half turns that leave the picture unchanged. Half turns alone give 12 arrangements of the five lenses. The disc at the origin also stops at about 73.74 and 106.26 degrees. There two of its four neighbors are free and two are blocked. With these stops all 120 arrangements occur. This is the closest flat relative of the Helicopter Cube: a puzzle of half turns that gets more positions from an irregular stop.
 
-**Six discs are the least for this.** Take a loose layout in which disc i has a regular turn other than a full one and also a stop α that is not regular, is no multiple of 60 degrees and belongs to a pair as in Theorem 10. The discs at the same distance and with the same radius as k then form at least two regular polygons around c_i with at least two corners each. These are at least four discs. Disc k needs another neighbor l with the radius of i at the same distance d. If l is one of the four, then i, k and l form an equilateral triangle and all directions of the four discs are multiples of 60 degrees apart when there are only four of them. So α would be a multiple of 60 degrees. So l is a sixth disc.
+**Six discs are the least for this.** Take a loose layout in which disc i has a regular turn other than a full one and also a stop α that is not regular, is no multiple of 60 degrees and belongs to a pair as in Theorem 10. The discs at the same distance and with the same radius as k then form at least two regular polygons around c_i with at least two corners each. These are at least four discs. Disc k needs another neighbor l with the radius of i at the same distance d. If l is one of the four, then i, k and l form an equilateral triangle and all directions of the four discs are multiples of 60 degrees apart when there are only four of them. So α would be a multiple of 60 degrees. So either l is a sixth disc, or the group has at least six discs already.
 
 ## Earlier results
 
@@ -219,5 +249,5 @@ We searched for circle puzzles with stops at irregular angles, for jumbling of f
 - Discs inside other discs, and discs with a common center. A disc inside another never blocks it, so the count of useful stops changes.
 - Bitten discs, sliding, and play between the parts.
 - Whether finitely many extra cuts are enough in a layout that is not inside a clean one.
-- Layouts with triple overlaps and more than three discs, except clean ones and those of Theorem 8. There Theorem 1 (b) still gives all stops, but we have no short test for whether they matter.
+- Layouts with triple overlaps and more than three discs, except clean ones and those of Theorem 8. There Theorem 1 (b) still gives all stops.
 - No part has been printed.

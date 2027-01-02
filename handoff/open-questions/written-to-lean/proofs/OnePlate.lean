@@ -16,6 +16,10 @@ remember which one is being played.
   more than 2 n² 2^q - 1 places. Here q is m / N, rounded up.
 * `longest_bar`: the two together. The least possible number l of places of the longest bar
   satisfies 2^m ≤ l^N ≤ (4n²)^N 2^m. So its logarithm to base two is m / N up to 2 log n + 2.
+* `short_bars`: with 2n + 1 bars there is a machine with at most 6 · 2^((n+2)/4) - 1 places on each
+  bar, the exponent rounded down. `twelfth`: no machine with 2n + 1 bars has a longest bar shorter
+  than one twelfth of that. For eight states these are 17 bars with at most 23 places
+  (`eight_short`), and they hold all 2^28 puzzles on eight named states.
 * `plate_plays`: with posts that can be set, three bars are enough. Two bars with 3n - 1 places, a
   latch with three places, a pin that hangs in both bars, and one post for each pair of states
   (`posts_to_set`) are every puzzle on n states. For eight states these are 28 posts and bars with
@@ -43,9 +47,13 @@ middle and N - 3 flags raised. Each bar takes part in this pose, so each bar can
 answers can be shared equally among all N bars. This is simpler than cutting the first ruler into
 pieces that take turns, and it works for every N from three on.
 
-What is not covered. The machine with 2n + 1 bars of at most 6 · 2^((n+2)/4) - 1 places, Theorem 1 of
-the note, is a written proof there. Its bars are shorter by a factor of about n² / 3 than those of
-`many_bars`. The pin of the plate is not a separate part, its place
+How the machine of `short_bars` works. Each of two rulers is cut into n bars that take turns
+(`relay_twin`). A bar waits, passes its three own places and is done, and the next one starts when
+it is at its last place. Each pair of states has one contact between a left bar and a top bar. Which
+state is on the left, and which of the two bars owns the contact, follows from the distance of the
+two states around a ring of n.
+
+What is not covered. The pin of the plate is not a separate part, its place
 is the pair of places of the two long bars. Real shapes, widths and friction are not treated. The
 map of ten cities that contains every puzzle with five states is checked by lab/test_one_plate.py
 only. Loops and parallel moves need extra states, except for the doubled moves of `plate_any`.
@@ -2749,6 +2757,737 @@ theorem plate_any (pos : 0 < n) (post : Fin n → Fin n → Prop) (diag : ∀ s,
 
 end Plate
 
+/-! ## A ruler cut into bars that take turns -/
+
+section Relay
+
+/-- Bar `i` when the ruler is at `U`. Place 0 is waiting, 1 to 3 are its own places (open, mark,
+closed) and 4 is done. At `U = 4i + 3` the bars `i` and `i + 1` hand over. -/
+def chain (U i : Nat) : Nat :=
+  if U + 1 < 4 * i then 0 else if U ≤ 4 * i then 1 else if U = 4 * i + 1 then 2
+  else if U ≤ 4 * i + 3 then 3 else 4
+
+theorem chain_cases (U i : Nat) : (U + 1 < 4 * i ∧ chain U i = 0) ∨
+    (4 * i ≤ U + 1 ∧ U ≤ 4 * i ∧ chain U i = 1) ∨ (U = 4 * i + 1 ∧ chain U i = 2) ∨
+    (4 * i + 2 ≤ U ∧ U ≤ 4 * i + 3 ∧ chain U i = 3) ∨ (4 * i + 4 ≤ U ∧ chain U i = 4) := by
+  unfold chain
+  split
+  · exact Or.inl ⟨by assumption, rfl⟩
+  · split
+    · exact Or.inr (Or.inl ⟨by omega, by assumption, rfl⟩)
+    · split
+      · exact Or.inr (Or.inr (Or.inl ⟨by assumption, rfl⟩))
+      · split
+        · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by assumption, rfl⟩)))
+        · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, rfl⟩)))
+
+/-- Two neighbours. The first is done and the second no longer waits, or the first is not done and
+the second waits, or they hand over. -/
+def Turn (a b : Nat) : Prop := (a = 4 ∧ b ≠ 0) ∨ (a ≠ 4 ∧ b = 0) ∨ (a = 3 ∧ b = 1)
+
+/-- A row of `n` bars that take turns. -/
+structure Row (n : Nat) (q : Nat → Nat) : Prop where
+  low : ∀ i, i < n → q i ≤ 4
+  turn : ∀ i, i + 1 < n → Turn (q i) (q (i + 1))
+  first : q 0 ≠ 0
+  last : q (n - 1) ≠ 4
+
+theorem chain_row {n U : Nat} (pos : 0 < n) (h : U ≤ 4 * n - 2) : Row n (chain U) where
+  low := fun i _ => by have := chain_cases U i; omega
+  turn := fun i _ => by
+    have a := chain_cases U i
+    have b := chain_cases U (i + 1)
+    unfold Turn; omega
+  first := by have := chain_cases U 0; omega
+  last := by have := chain_cases U (n - 1); omega
+
+/-- The bars of a row show one place of the ruler. -/
+theorem row_chain {n : Nat} {q : Nat → Nat} (pos : 0 < n) (h : Row n q) :
+    ∃ U, U ≤ 4 * n - 2 ∧ ∀ i, i < n → q i = chain U i := by
+  -- the first bar that is not done
+  have duty : ∃ j, j < n ∧ q j ≠ 4 ∧ ∀ i, i < j → q i = 4 := by
+    have : ∀ k, k ≤ n → (∃ j, j < k ∧ q j ≠ 4 ∧ ∀ i, i < j → q i = 4) ∨ ∀ i, i < k → q i = 4 := by
+      intro k
+      induction k with
+      | zero => exact fun _ => Or.inr fun i h => absurd h (Nat.not_lt_zero _)
+      | succ k ih =>
+        intro le
+        rcases ih (by omega) with ⟨j, a, b⟩ | all
+        · exact Or.inl ⟨j, by omega, b⟩
+        · by_cases e : q k = 4
+          · refine Or.inr fun i hi => ?_
+            by_cases c : i = k
+            · rw [c]; exact e
+            · exact all i (by omega)
+          · exact Or.inl ⟨k, by omega, e, all⟩
+    rcases this n (Nat.le_refl _) with h' | all
+    · exact h'
+    · exact absurd (all (n - 1) (by omega)) h.last
+  obtain ⟨j, hj, ne, before⟩ := duty
+  have own : q j ≠ 0 := by
+    by_cases z : j = 0
+    · rw [z]; exact h.first
+    · have t := h.turn (j - 1) (by omega)
+      rw [show j - 1 + 1 = j by omega, before (j - 1) (by omega)] at t
+      unfold Turn at t; omega
+  have low := h.low j hj
+  -- all bars behind the next one wait
+  have after : ∀ d, j + 2 + d < n → q (j + 2 + d) = 0 := by
+    intro d
+    induction d with
+    | zero =>
+      intro lt
+      have t := h.turn j (by omega)
+      have t' := h.turn (j + 1) (by omega)
+      unfold Turn at t t'
+      have e : j + 1 + 1 = j + 2 + 0 := by omega
+      rw [e] at t'
+      omega
+    | succ d ih =>
+      intro lt
+      have z := ih (by omega)
+      have t := h.turn (j + 2 + d) (by omega)
+      rw [z] at t
+      have e : j + 2 + d + 1 = j + 2 + (d + 1) := by omega
+      rw [e] at t
+      unfold Turn at t; omega
+  have rest : ∀ U, 4 * j ≤ U → U ≤ 4 * j + 3 → (∀ i, i < j → q i = chain U i) ∧
+      ∀ i, j + 2 ≤ i → i < n → q i = chain U i := by
+    intro U a b
+    constructor
+    · intro i hi
+      rw [before i hi]; have := chain_cases U i; omega
+    · intro i hi hn
+      have := after (i - (j + 2)) (by omega)
+      rw [show j + 2 + (i - (j + 2)) = i by omega] at this
+      rw [this]; have := chain_cases U i; omega
+  have build : ∀ U, 4 * j ≤ U → U ≤ 4 * j + 3 → q j = chain U j →
+      (j + 1 < n → q (j + 1) = chain U (j + 1)) → ∀ i, i < n → q i = chain U i := by
+    intro U a b c d i hi
+    have r := rest U a b
+    rcases Nat.lt_trichotomy i j with e | e | e
+    · exact r.1 i e
+    · rw [e]; exact c
+    · by_cases e' : i = j + 1
+      · rw [e']; exact d (by omega)
+      · exact r.2 i (by omega) hi
+  by_cases hand : j + 1 < n ∧ q (j + 1) = 1
+  · refine ⟨4 * j + 3, by omega, build _ (by omega) (by omega) ?_ fun _ => ?_⟩
+    · have t := h.turn j hand.1
+      unfold Turn at t
+      have := chain_cases (4 * j + 3) j; omega
+    · have := chain_cases (4 * j + 3) (j + 1); omega
+  · refine ⟨4 * j + q j - 1, by omega, build _ (by omega) (by omega) ?_ fun lt => ?_⟩
+    · have := chain_cases (4 * j + q j - 1) j; omega
+    · have t := h.turn j lt
+      unfold Turn at t
+      have := chain_cases (4 * j + q j - 1) (j + 1); omega
+
+/-- All places of a row together. -/
+def sum (q : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => sum q n + q n
+
+theorem sum_congr {q q' : Nat → Nat} : ∀ {n}, (∀ i, i < n → q i = q' i) → sum q n = sum q' n
+  | 0, _ => rfl
+  | n + 1, h => by
+    unfold sum
+    rw [sum_congr (n := n) fun i hi => h i (by omega), h n (by omega)]
+
+theorem sum_one {q q' : Nat → Nat} {j : Nat} (e : q' j = q j + 1) (o : ∀ i, i ≠ j → q' i = q i) :
+    ∀ {n}, sum q' n = if j < n then sum q n + 1 else sum q n
+  | 0 => by rw [if_neg (Nat.not_lt_zero _)]; rfl
+  | n + 1 => by
+    unfold sum
+    rw [sum_one e o (n := n)]
+    by_cases h : n = j
+    · subst h
+      rw [if_neg (Nat.lt_irrefl _), if_pos (Nat.lt_succ_self _), e]; omega
+    · rw [o n h]
+      by_cases k : j < n
+      · rw [if_pos k, if_pos (by omega)]; omega
+      · rw [if_neg k, if_neg (by omega)]
+
+/-- The sum of the places tells the place of the ruler. -/
+theorem sum_chain (U : Nat) : ∀ n, sum (chain U) n =
+    if U + 1 < 4 * n then U + 1 else if U + 1 = 4 * n then 4 * n - 1 else 4 * n
+  | 0 => rfl
+  | n + 1 => by
+    unfold sum
+    rw [sum_chain U n]
+    have := chain_cases U n
+    (repeat' split) <;> omega
+
+theorem sum_ruler {n U : Nat} (h : U ≤ 4 * n - 2) (pos : 0 < n) : sum (chain U) n - 1 = U := by
+  rw [sum_chain, if_pos (by omega)]; omega
+
+/-- One step of the ruler is one step of one bar. -/
+theorem chain_step {n U : Nat} (pos : 0 < n) (h : U + 1 ≤ 4 * n - 2) :
+    ∃ j, j < n ∧ chain (U + 1) j = chain U j + 1 ∧ ∀ i, i ≠ j → chain (U + 1) i = chain U i := by
+  have key : ∀ j, (U % 4 = 2 → j = U / 4 + 1) → (U % 4 ≠ 2 → j = U / 4) →
+      chain (U + 1) j = chain U j + 1 ∧ ∀ i, i ≠ j → chain (U + 1) i = chain U i := by
+    intro j a b
+    constructor
+    · have c := chain_cases U j
+      have d := chain_cases (U + 1) j
+      omega
+    · intro i ne
+      have c := chain_cases U i
+      have d := chain_cases (U + 1) i
+      omega
+  by_cases r : U % 4 = 2
+  · exact ⟨U / 4 + 1, by omega, key _ (fun _ => rfl) (fun h => absurd r h)⟩
+  · exact ⟨U / 4, by omega, key _ (fun h => absurd h r) (fun _ => rfl)⟩
+
+/-! ## Two bars for each state and a latch -/
+
+variable {n : Nat}
+
+/-- Whether the two states of a pair are more than half a round apart, counted upwards. -/
+def Link.over (e : Link n) : Bool := decide (n < 2 * (e.hi.val - e.lo.val))
+
+/-- The state of the pair that is on the left. The other one is at most half a round further. -/
+def Link.left (e : Link n) : Fin n := if e.over then e.hi else e.lo
+
+/-- The state of the pair that is on top. -/
+def Link.up (e : Link n) : Fin n := if e.over then e.lo else e.hi
+
+/-- How far the state on top is from the state on the left, once around. -/
+def Link.dist (e : Link n) : Nat :=
+  if e.over then n - (e.hi.val - e.lo.val) else e.hi.val - e.lo.val
+
+theorem Link.around (e : Link n) : (e.left = e.lo ∧ e.up = e.hi ∧ e.hi.val = e.lo.val + e.dist ∧
+      2 * e.dist ≤ n ∧ e.over = false) ∨
+    (e.left = e.hi ∧ e.up = e.lo ∧ e.hi.val + e.dist = e.lo.val + n ∧ 2 * e.dist ≤ n ∧
+      e.over = true) := by
+  have a := e.lt
+  cases h : e.over with
+  | false =>
+    have c : ¬ n < 2 * (e.hi.val - e.lo.val) := of_decide_eq_false h
+    unfold left up dist
+    rw [h]
+    simp only [Bool.false_eq_true, if_false]
+    exact Or.inl ⟨trivial, trivial, by omega, by omega, trivial⟩
+  | true =>
+    have c : n < 2 * (e.hi.val - e.lo.val) := of_decide_eq_true h
+    unfold left up dist
+    rw [h]
+    simp only [if_true]
+    exact Or.inr ⟨trivial, trivial, by omega, by omega, trivial⟩
+
+theorem Link.left_ne (e : Link n) : e.left ≠ e.up := by
+  intro h
+  have a := e.lt
+  rcases e.around with ⟨b, c, _⟩ | ⟨b, c, _⟩ <;> rw [b, c] at h <;> rw [h] at a <;> omega
+
+theorem Link.left_inj (e f : Link n) (h : e.left = f.left) (k : e.up = f.up) : e = f := by
+  have a := e.lt
+  have b := f.lt
+  rcases e.around with ⟨c, d, _⟩ | ⟨c, d, _⟩ <;> rcases f.around with ⟨c', d', _⟩ | ⟨c', d', _⟩ <;>
+    rw [c, c'] at h <;> rw [d, d'] at k <;> replace h := congrArg Fin.val h <;>
+    replace k := congrArg Fin.val k <;> first | exact Link.ext' (by omega) (by omega) | omega
+
+/-- The contacts of the board of short bars that are the same for every puzzle. Bars 0 to n-1 are
+the cut first ruler, bars n to 2n-1 the cut second ruler, and bar 2n is the latch. -/
+def relayOk (n i j a b : Nat) : Prop :=
+  (j = i + 1 → j < n ∨ (n ≤ i ∧ j < 2 * n) → Turn a b) ∧
+  (i < 2 * n → j = 2 * n → (i < n → b = 0 → a ≠ 3) ∧ (n ≤ i → b = 2 → a ≠ 3) ∧
+    (b = 1 → a ≠ 1 ∧ a ≠ 3) ∧ (i = 0 ∨ i = n → a ≠ 0) ∧ (i + 1 = n ∨ i + 1 = 2 * n → a ≠ 4)) ∧
+  (i < n → n ≤ j → j < 2 * n → a = 2 → b = 2 →
+    n + i = j ∨ ∃ e : Link n, i = e.left.val ∧ j = n + e.up.val)
+
+/-- One left bar and one top bar with five places for each state, and a latch. Each pair of states
+has one marked contact. It belongs to the left bar when the distance of the pair is odd and to the
+top bar when it is even. -/
+noncomputable def relay (two : 2 ≤ n) : Marked (Fin (2 * n + 1)) where
+  base := { top := fun i => if i.val = 2 * n then 2 else 4, ok := fun i j a b => relayOk n i.val j.val a b }
+  m := pairs n
+  mark := fun k i j a b => ∃ e : Link n, e.num = k ∧ i.val = e.left.val ∧ j.val = n + e.up.val ∧
+    a = 2 ∧ b = 2
+  owner := fun k => ⟨if (pairNo two k).dist % 2 = 1 then (pairNo two k).left.val
+      else n + (pairNo two k).up.val, by
+    have := (pairNo two k).left.isLt
+    have := (pairNo two k).up.isLt
+    split <;> omega⟩
+  own := by
+    rintro k i j a b ⟨e, rfl, hi, hj, _⟩
+    by_cases o : e.dist % 2 = 1
+    · refine Or.inl (Fin.ext ?_)
+      dsimp only
+      rw [pairNo_num, if_pos o]; exact hi.symm
+    · refine Or.inr (Fin.ext ?_)
+      dsimp only
+      rw [pairNo_num, if_neg o]; exact hj.symm
+
+/-- The bar with number `i`, or 0. -/
+def get (p : Fin (2 * n + 1) → Nat) (i : Nat) : Nat := if h : i < 2 * n + 1 then p ⟨i, h⟩ else 0
+
+theorem get_val (p : Fin (2 * n + 1) → Nat) (i : Fin (2 * n + 1)) : get p i.val = p i := dif_pos i.isLt
+
+/-- What is legal, in terms of the two rows `l` and `t` and the latch `z`. -/
+structure Calm (A : Puzzle n) (l t : Nat → Nat) (z : Nat) : Prop where
+  rowl : Row n l
+  rowt : Row n t
+  low : z ≤ 2
+  zero : z = 0 → ∀ i, i < n → l i ≠ 3
+  two : z = 2 → ∀ i, i < n → t i ≠ 3
+  one : z = 1 → ∀ i, i < n → l i ≠ 1 ∧ l i ≠ 3 ∧ t i ≠ 1 ∧ t i ≠ 3
+  fit : ∀ i j, i < n → j < n → l i = 2 → t j = 2 →
+    i = j ∨ ∃ e : Link n, A e = true ∧ i = e.left.val ∧ j = e.up.val
+
+theorem relay_calm (two : 2 ≤ n) (A : Puzzle n) (p : Fin (2 * n + 1) → Nat) :
+    ((relay two).opened (answers A)).Legal p ↔
+      Calm A (get p) (fun i => get p (n + i)) (get p (2 * n)) := by
+  constructor
+  · intro h
+    have low : ∀ i, i < 2 * n → get p i ≤ 4 := by
+      intro i hi
+      have := h.low ⟨i, by omega⟩
+      have t : ((relay two).opened (answers A)).top ⟨i, by omega⟩ = 4 := if_neg (by
+        show i ≠ 2 * n; omega)
+      rw [t] at this
+      rw [← get_val p] at this; exact this
+    have ok : ∀ i j, i < 2 * n + 1 → j < 2 * n + 1 → i ≠ j → relayOk n i j (get p i) (get p j) := by
+      intro i j hi hj ne
+      have := (h.fit ⟨i, hi⟩ ⟨j, hj⟩ (fun e => ne (congrArg Fin.val e))).1
+      rw [← get_val p, ← get_val p] at this; exact this
+    have la : ∀ i, i < 2 * n → _ := fun i hi => (ok i (2 * n) (by omega) (by omega) (by omega)).2.1 hi rfl
+    refine ⟨⟨fun i hi => low i (by omega), ?_, ?_, ?_⟩, ⟨fun i hi => low (n + i) (by omega), ?_, ?_, ?_⟩,
+      ?_, ?_, ?_, ?_, ?_⟩
+    · intro i hi; exact (ok i (i + 1) (by omega) (by omega) (by omega)).1 rfl (Or.inl hi)
+    · exact (la 0 (by omega)).2.2.2.1 (Or.inl rfl)
+    · exact (la (n - 1) (by omega)).2.2.2.2 (Or.inl (by omega))
+    · intro i hi
+      exact (ok (n + i) (n + (i + 1)) (by omega) (by omega) (by omega)).1 rfl (Or.inr ⟨by omega, by omega⟩)
+    · exact (la (n + 0) (by omega)).2.2.2.1 (Or.inr rfl)
+    · exact (la (n + (n - 1)) (by omega)).2.2.2.2 (Or.inr (by omega))
+    · have := h.low ⟨2 * n, by omega⟩
+      have t : ((relay two).opened (answers A)).top ⟨2 * n, by omega⟩ = 2 := if_pos rfl
+      rw [t] at this
+      rw [← get_val p] at this; exact this
+    · intro z i hi; exact (la i (by omega)).1 hi z
+    · intro z i hi; exact (la (n + i) (by omega)).2.1 (by omega) z
+    · intro z i hi
+      have a := (la i (by omega)).2.2.1 z
+      have b := (la (n + i) (by omega)).2.2.1 z
+      exact ⟨a.1, a.2, b.1, b.2⟩
+    · intro i j hi hj a b
+      rcases (ok i (n + j) (by omega) (by omega) (by omega)).2.2 hi (by omega) (by omega) a b with
+        e | ⟨e, he, he'⟩
+      · exact Or.inl (by omega)
+      · refine Or.inr ⟨e, ?_, he, by omega⟩
+        have ne : (⟨i, by omega⟩ : Fin (2 * n + 1)) ≠ ⟨n + j, by omega⟩ := fun e => by
+          have := congrArg Fin.val e; simp only at this; omega
+        have := (h.fit ⟨i, by omega⟩ ⟨n + j, by omega⟩ ne).2 e.num e.num_lt
+          ⟨e, rfl, he, he', by rw [← get_val p]; exact a, by rw [← get_val p]; exact b⟩
+        rwa [answers_num] at this
+  · intro h
+    refine ⟨?_, ?_⟩
+    · intro i
+      show p i ≤ if i.val = 2 * n then 2 else 4
+      rw [← get_val p]
+      have lt := i.isLt
+      by_cases z : i.val = 2 * n
+      · rw [if_pos z, z]; exact h.low
+      · rw [if_neg z]
+        by_cases c : i.val < n
+        · exact h.rowl.low _ c
+        · have := h.rowt.low (i.val - n) (by omega)
+          simp only at this
+          rwa [show n + (i.val - n) = i.val by omega] at this
+    · intro i j _
+      rw [← get_val p, ← get_val p]
+      have up : ∀ {k}, n ≤ k → n + (k - n) = k := fun h => by omega
+      refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+      · rintro e (c | ⟨c, d⟩)
+        · rw [e]; exact h.rowl.turn _ (by omega)
+        · have := h.rowt.turn (i.val - n) (by omega)
+          simp only at this
+          rwa [up c, show n + (i.val - n + 1) = j.val by omega] at this
+      · intro hi hj
+        rw [hj]
+        refine ⟨fun c z => h.zero z _ c, fun c z => ?_, fun z => ?_, ?_, ?_⟩
+        · have := h.two z (i.val - n) (by omega)
+          simp only at this; rwa [up c] at this
+        · by_cases c : i.val < n
+          · exact ⟨(h.one z _ c).1, (h.one z _ c).2.1⟩
+          · have := (h.one z (i.val - n) (by omega)).2.2
+            simp only at this; rwa [up (by omega)] at this
+        · rintro (c | c)
+          · rw [c]; exact h.rowl.first
+          · rw [c]; exact h.rowt.first
+        · rintro (c | c)
+          · rw [show i.val = n - 1 by omega]; exact h.rowl.last
+          · rw [show i.val = n + (n - 1) by omega]; exact h.rowt.last
+      · intro hi hj hj' a b
+        have b' : get p (n + (j.val - n)) = 2 := by rw [up hj]; exact b
+        rcases h.fit i.val (j.val - n) hi (by omega) a b' with e | ⟨e, _, h1, h2⟩
+        · exact Or.inl (by omega)
+        · exact Or.inr ⟨e, h1, by omega⟩
+      · rintro k _ ⟨e, rfl, hi, hj, a, b⟩
+        have x := e.left.isLt
+        have y := e.up.isLt
+        rw [answers_num]
+        rw [hi] at a; rw [hj] at b
+        rcases h.fit _ _ x y a b with c | ⟨f, hf, h1, h2⟩
+        · exact absurd (Fin.ext c) e.left_ne
+        · rw [Link.left_inj e f (Fin.ext h1) (Fin.ext h2)]; exact hf
+
+theorem four_far : ∀ i j, i < j → 4 * i + 3 ≤ 4 * j := fun _ _ h => by omega
+theorem four_low : ∀ i, i < n → 4 * i + 1 ≤ 4 * n - 2 := fun _ h => by omega
+
+/-- The two rulers before they are cut, with four places for each state. -/
+def uncut (A : Puzzle n) : Cross (Fin 3) (Fin n) (Fin n) { e : Link n // A e = true } :=
+  board (fun i => 4 * i) (4 * n - 2) four_far four_low (fun c => c.1.left) (fun c => c.1.up)
+    (fun c => c.1.left_ne) (fun _ _ h k => Subtype.ext (Link.left_inj _ _ h k))
+
+theorem uncut_calm (pos : 0 < n) (A : Puzzle n) (y : Fin 3 → Nat) : (uncut A).Legal y ↔
+    y 0 ≤ 4 * n - 2 ∧ y 1 ≤ 4 * n - 2 ∧ Calm A (chain (y 0)) (chain (y 1)) (y 2) := by
+  have none : ∀ w : Fin 3, w ≠ 0 → w ≠ 1 → w ≠ 2 → False := by decide
+  constructor
+  · intro h
+    have l0 : y 0 ≤ 4 * n - 2 := h.hu
+    have l1 : y 1 ≤ 4 * n - 2 := h.hv
+    have latch : (y 2 = 0 ∧ y 0 % 4 ≤ 1) ∨ (y 2 = 2 ∧ y 1 % 4 ≤ 1) ∨
+        (y 2 = 1 ∧ y 0 % 4 = 1 ∧ y 1 % 4 = 1) := by
+      rcases h.latch with ⟨z, s, k⟩ | ⟨z, s, k⟩ | ⟨z, ⟨d, k, k'⟩, _⟩
+      · have k : y 0 = 4 * s.val ∨ y 0 = 4 * s.val + 1 := k
+        exact Or.inl ⟨z, by omega⟩
+      · have k : y 1 = 4 * s.val ∨ y 1 = 4 * s.val + 1 := k
+        exact Or.inr (Or.inl ⟨z, by omega⟩)
+      · refine Or.inr (Or.inr ⟨z, ?_⟩)
+        rcases d with s | c
+        · have k : y 0 = 4 * s.val + 1 := k
+          have k' : y 1 = 4 * s.val + 1 := k'
+          omega
+        · have k : y 0 = 4 * c.1.left.val + 1 := k
+          have k' : y 1 = 4 * c.1.up.val + 1 := k'
+          omega
+    refine ⟨l0, l1, chain_row pos l0, chain_row pos l1, by omega, ?_, ?_, ?_, ?_⟩
+    · intro z i _; have := chain_cases (y 0) i; omega
+    · intro z i _; have := chain_cases (y 1) i; omega
+    · intro z i _; have := chain_cases (y 0) i; have := chain_cases (y 1) i; omega
+    · intro i j hi hj a b
+      have a' := chain_cases (y 0) i
+      have b' := chain_cases (y 1) j
+      rcases h.fit ⟨i, hi⟩ ⟨j, hj⟩ (show y 0 = 4 * i + 1 by omega) (show y 1 = 4 * j + 1 by omega) with
+        e | ⟨c, h1, h2⟩
+      · exact Or.inl (congrArg Fin.val e)
+      · exact Or.inr ⟨c.1, c.2, (congrArg Fin.val h1).symm, (congrArg Fin.val h2).symm⟩
+  · rintro ⟨l0, l1, h⟩
+    have fit : ∀ i j : Fin n, y 0 = 4 * i.val + 1 → y 1 = 4 * j.val + 1 →
+        i = j ∨ ∃ c : { e : Link n // A e = true }, c.1.left = i ∧ c.1.up = j := by
+      intro i j a b
+      have a' := chain_cases (y 0) i.val
+      have b' := chain_cases (y 1) j.val
+      rcases h.fit i.val j.val i.isLt j.isLt (by omega) (by omega) with e | ⟨e, he, h1, h2⟩
+      · exact Or.inl (Fin.ext e)
+      · exact Or.inr ⟨⟨e, he⟩, Fin.ext h1.symm, Fin.ext h2.symm⟩
+    refine ⟨l0, l1, fun w a b c => (none w a b c).elim, fit, fun _ _ _ _ _ => trivial, ?_⟩
+    have low := h.low
+    have cases : y 2 = 0 ∨ y 2 = 2 ∨ y 2 = 1 := by omega
+    rcases cases with z | z | z
+    · have := h.zero z (y 0 / 4) (by omega)
+      have := chain_cases (y 0) (y 0 / 4)
+      exact Or.inl ⟨z, ⟨y 0 / 4, by omega⟩, by
+        show y 0 = 4 * (y 0 / 4) ∨ y 0 = 4 * (y 0 / 4) + 1; omega⟩
+    · have := h.two z (y 1 / 4) (by omega)
+      have := chain_cases (y 1) (y 1 / 4)
+      exact Or.inr (Or.inl ⟨z, ⟨y 1 / 4, by omega⟩, by
+        show y 1 = 4 * (y 1 / 4) ∨ y 1 = 4 * (y 1 / 4) + 1; omega⟩)
+    · have a := h.one z (y 0 / 4) (by omega)
+      have b := h.one z (y 1 / 4) (by omega)
+      have a' := chain_cases (y 0) (y 0 / 4)
+      have b' := chain_cases (y 1) (y 1 / 4)
+      have e0 : y 0 = 4 * (⟨y 0 / 4, by omega⟩ : Fin n).val + 1 := by
+        show y 0 = 4 * (y 0 / 4) + 1; omega
+      have e1 : y 1 = 4 * (⟨y 1 / 4, by omega⟩ : Fin n).val + 1 := by
+        show y 1 = 4 * (y 1 / 4) + 1; omega
+      refine Or.inr (Or.inr ⟨z, ?_, fun w a b c => (none w a b c).elim⟩)
+      rcases fit _ _ e0 e1 with e | ⟨c, hc, hc'⟩
+      · exact ⟨.inl ⟨y 0 / 4, by omega⟩, e0, by rw [e]; exact e1⟩
+      · exact ⟨.inr c, by show y 0 = 4 * c.1.left.val + 1; rw [hc]; exact e0,
+          by show y 1 = 4 * c.1.up.val + 1; rw [hc']; exact e1⟩
+
+/-- The places of the two rulers and the latch. -/
+def glue (p : Fin (2 * n + 1) → Nat) : Fin 3 → Nat := fun i =>
+  if i = 0 then sum (get p) n - 1 else if i = 1 then sum (fun i => get p (n + i)) n - 1
+  else get p (2 * n)
+
+/-- The places of the short bars. -/
+def cut (y : Fin 3 → Nat) : Fin (2 * n + 1) → Nat := fun i =>
+  if i.val < n then chain (y 0) i.val else if i.val < 2 * n then chain (y 1) (i.val - n) else y 2
+
+theorem cut_left (y : Fin 3 → Nat) {i : Nat} (h : i < n) : get (cut (n := n) y) i = chain (y 0) i := by
+  unfold get cut; rw [dif_pos (by omega)]; exact if_pos h
+
+theorem cut_top (y : Fin 3 → Nat) {i : Nat} (h : i < n) :
+    get (cut (n := n) y) (n + i) = chain (y 1) i := by
+  unfold get cut
+  rw [dif_pos (by omega)]
+  simp only
+  rw [if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel_left]
+
+theorem cut_latch (y : Fin 3 → Nat) : get (cut (n := n) y) (2 * n) = y 2 := by
+  unfold get cut
+  rw [dif_pos (by omega)]
+  simp only
+  rw [if_neg (by omega), if_neg (by omega)]
+
+theorem three_ext {y y' : Fin 3 → Nat} (a : y 0 = y' 0) (b : y 1 = y' 1) (c : y 2 = y' 2) : y = y' := by
+  funext i
+  have : i = 0 ∨ i = 1 ∨ i = 2 := by revert i; decide
+  rcases this with rfl | rfl | rfl <;> assumption
+
+theorem glue_cut (pos : 0 < n) {y : Fin 3 → Nat} (h0 : y 0 ≤ 4 * n - 2) (h1 : y 1 ≤ 4 * n - 2) :
+    glue (cut (n := n) y) = y := by
+  refine three_ext ?_ ?_ (cut_latch y)
+  · show sum (get (cut y)) n - 1 = y 0
+    rw [sum_congr fun i hi => cut_left y hi]; exact sum_ruler h0 pos
+  · show sum (fun i => get (cut y) (n + i)) n - 1 = y 1
+    rw [sum_congr fun i hi => cut_top y hi]; exact sum_ruler h1 pos
+
+theorem calm_congr {A : Puzzle n} {l l' t t' : Nat → Nat} {z : Nat} (pos : 0 < n)
+    (hl : ∀ i, i < n → l i = l' i) (ht : ∀ i, i < n → t i = t' i) (h : Calm A l t z) :
+    Calm A l' t' z where
+  rowl := ⟨fun i hi => hl i hi ▸ h.rowl.low i hi, fun i hi => hl i (by omega) ▸ hl (i + 1) hi ▸
+    h.rowl.turn i hi, hl 0 pos ▸ h.rowl.first, hl (n - 1) (by omega) ▸ h.rowl.last⟩
+  rowt := ⟨fun i hi => ht i hi ▸ h.rowt.low i hi, fun i hi => ht i (by omega) ▸ ht (i + 1) hi ▸
+    h.rowt.turn i hi, ht 0 pos ▸ h.rowt.first, ht (n - 1) (by omega) ▸ h.rowt.last⟩
+  low := h.low
+  zero := fun z i hi => hl i hi ▸ h.zero z i hi
+  two := fun z i hi => ht i hi ▸ h.two z i hi
+  one := fun z i hi => by rw [← hl i hi, ← ht i hi]; exact h.one z i hi
+  fit := fun i j hi hj a b => h.fit i j hi hj ((hl i hi).trans a) ((ht j hj).trans b)
+
+theorem cut_legal (two : 2 ≤ n) (A : Puzzle n) {y : Fin 3 → Nat} (h : (uncut A).Legal y) :
+    ((relay two).opened (answers A)).Legal (cut y) := by
+  have pos : 0 < n := by omega
+  obtain ⟨_, _, c⟩ := (uncut_calm pos A y).1 h
+  refine (relay_calm two A _).2 ?_
+  rw [cut_latch]
+  exact calm_congr pos (fun i hi => (cut_left y hi).symm) (fun i hi => (cut_top y hi).symm) c
+
+theorem legal_cut (two : 2 ≤ n) (A : Puzzle n) {p : Fin (2 * n + 1) → Nat}
+    (h : ((relay two).opened (answers A)).Legal p) : ∃ y, (uncut A).Legal y ∧ p = cut y := by
+  have pos : 0 < n := by omega
+  have c := (relay_calm two A _).1 h
+  obtain ⟨U, hU, eU⟩ := row_chain pos c.rowl
+  obtain ⟨V, hV, eV⟩ := row_chain pos c.rowt
+  refine ⟨fun i => if i = 0 then U else if i = 1 then V else get p (2 * n),
+    (uncut_calm pos A _).2 ⟨hU, hV, calm_congr pos eU eV c⟩, ?_⟩
+  funext i
+  have lt := i.isLt
+  rw [← get_val p]
+  show get p i.val = if i.val < n then chain U i.val else if i.val < 2 * n then chain V (i.val - n)
+    else get p (2 * n)
+  by_cases a : i.val < n
+  · rw [if_pos a]; exact eU _ a
+  · rw [if_neg a]
+    by_cases b : i.val < 2 * n
+    · rw [if_pos b, ← eV _ (by omega)]
+      show _ = get p (n + (i.val - n))
+      rw [show n + (i.val - n) = i.val by omega]
+    · rw [if_neg b, show i.val = 2 * n by omega]
+
+theorem cut_up (pos : 0 < n) {y y' : Fin 3 → Nat} {i : Fin 3} (e : y' i = y i + 1)
+    (o : ∀ j, j ≠ i → y' j = y j) (h0 : y' 0 ≤ 4 * n - 2) (h1 : y' 1 ≤ 4 * n - 2) :
+    ∃ j, Slide j (cut (n := n) y) (cut (n := n) y') := by
+  have three : ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2 := by decide
+  rcases three i with rfl | rfl | rfl
+  · obtain ⟨j, hj, s, r⟩ := chain_step pos (U := y 0) (by omega)
+    refine ⟨⟨j, by omega⟩, Or.inl ?_, ?_⟩
+    · have v : ∀ y : Fin 3 → Nat, cut (n := n) y ⟨j, by omega⟩ = chain (y 0) j := fun y => by
+        rw [← get_val (cut y)]; exact cut_left y hj
+      rw [v, v, e]; exact s
+    · intro k ne
+      have ne : k.val ≠ j := fun h => ne (Fin.ext h)
+      unfold cut
+      rw [e, o 1 (by decide), o 2 (by decide), r _ ne]
+  · obtain ⟨j, hj, s, r⟩ := chain_step pos (U := y 1) (by omega)
+    refine ⟨⟨n + j, by omega⟩, Or.inl ?_, ?_⟩
+    · have v : ∀ y : Fin 3 → Nat, cut (n := n) y ⟨n + j, by omega⟩ = chain (y 1) j := fun y => by
+        rw [← get_val (cut y)]; exact cut_top y hj
+      rw [v, v, e]; exact s
+    · intro k ne
+      have ne : k.val ≠ n + j := fun h => ne (Fin.ext h)
+      unfold cut
+      rw [e, o 0 (by decide), o 2 (by decide)]
+      by_cases a : k.val < n
+      · rw [if_pos a, if_pos a]
+      · rw [if_neg a, if_neg a, r _ (by omega)]
+  · refine ⟨⟨2 * n, by omega⟩, Or.inl ?_, ?_⟩
+    · have v : ∀ y : Fin 3 → Nat, cut (n := n) y ⟨2 * n, by omega⟩ = y 2 := fun y => by
+        rw [← get_val (cut y)]; exact cut_latch y
+      rw [v, v]; exact e
+    · intro k ne
+      have ne : k.val ≠ 2 * n := fun h => ne (Fin.ext h)
+      have := k.isLt
+      unfold cut
+      rw [o 0 (by decide), o 1 (by decide)]
+      by_cases a : k.val < n
+      · rw [if_pos a, if_pos a]
+      · rw [if_neg a, if_neg a, if_pos (by omega), if_pos (by omega)]
+
+theorem glue_up {p p' : Fin (2 * n + 1) → Nat} {i : Fin (2 * n + 1)} (e : p' i = p i + 1)
+    (o : ∀ j, j ≠ i → p' j = p j) (s0 : 1 ≤ sum (get p) n) (s1 : 1 ≤ sum (fun i => get p (n + i)) n) :
+    ∃ j, Slide j (glue p) (glue p') := by
+  have lt := i.isLt
+  have e : get p' i.val = get p i.val + 1 := by rw [get_val, get_val]; exact e
+  have o : ∀ j, j ≠ i.val → get p' j = get p j := by
+    intro j ne
+    unfold get
+    split
+    · exact o _ fun h => ne (congrArg Fin.val h)
+    · rfl
+  have three : ∀ j : Fin 3, j = 0 ∨ j = 1 ∨ j = 2 := by decide
+  have L : sum (get p') n = if i.val < n then sum (get p) n + 1 else sum (get p) n := sum_one e o
+  by_cases a : i.val < n
+  · have T : sum (fun i => get p' (n + i)) n = sum (fun i => get p (n + i)) n :=
+      sum_congr fun k _ => o _ (by omega)
+    rw [if_pos a] at L
+    refine ⟨0, Or.inl ?_, fun j ne => ?_⟩
+    · show sum (get p') n - 1 = sum (get p) n - 1 + 1
+      omega
+    · rcases three j with rfl | rfl | rfl
+      · exact absurd rfl ne
+      · show sum (fun i => get p' (n + i)) n - 1 = _; rw [T]; rfl
+      · exact o _ (by omega)
+  · rw [if_neg a] at L
+    by_cases b : i.val < 2 * n
+    · have T := sum_one (q := fun i => get p (n + i)) (q' := fun i => get p' (n + i)) (j := i.val - n)
+        (by simp only; rw [show n + (i.val - n) = i.val by omega]; exact e)
+        (fun k ne => o _ (by omega)) (n := n)
+      rw [if_pos (by omega)] at T
+      refine ⟨1, Or.inl ?_, fun j ne => ?_⟩
+      · show sum (fun i => get p' (n + i)) n - 1 = sum (fun i => get p (n + i)) n - 1 + 1
+        omega
+      · rcases three j with rfl | rfl | rfl
+        · show sum (get p') n - 1 = _; rw [L]; rfl
+        · exact absurd rfl ne
+        · exact o _ (by omega)
+    · have T : sum (fun i => get p' (n + i)) n = sum (fun i => get p (n + i)) n :=
+        sum_congr fun k _ => o _ (by omega)
+      have z : i.val = 2 * n := by omega
+      rw [z] at e
+      refine ⟨2, Or.inl e, fun j ne => ?_⟩
+      rcases three j with rfl | rfl | rfl
+      · show sum (get p') n - 1 = _; rw [L]; rfl
+      · show sum (fun i => get p' (n + i)) n - 1 = _; rw [T]; rfl
+      · exact absurd rfl ne
+
+/-- **Bars that take turns.** The board of short bars has the same poses and steps as the two long
+rulers. -/
+theorem relay_twin (two : 2 ≤ n) (A : Puzzle n) :
+    Twin Step ((relay two).opened (answers A)).Legal Step (uncut A).Legal glue cut := by
+  have pos : 0 < n := by omega
+  have gc : ∀ {y}, (uncut A).Legal y → glue (cut (n := n) y) = y := fun h => by
+    have := (uncut_calm pos A _).1 h
+    exact glue_cut pos this.1 this.2.1
+  have large : ∀ {p}, ((relay two).opened (answers A)).Legal p →
+      1 ≤ sum (get p) n ∧ 1 ≤ sum (fun i => get p (n + i)) n := by
+    intro p hp
+    obtain ⟨y, hy, rfl⟩ := legal_cut two A hp
+    have := (uncut_calm pos A _).1 hy
+    rw [sum_congr fun i hi => cut_left y hi, sum_congr fun i hi => cut_top y hi, sum_chain, sum_chain,
+      if_pos (by omega), if_pos (by omega)]
+    omega
+  refine ⟨?_, fun h => cut_legal two A h, ?_, gc, ?_⟩
+  · intro p hp
+    obtain ⟨y, hy, rfl⟩ := legal_cut two A hp
+    rw [gc hy]; exact hy
+  · intro p hp
+    obtain ⟨y, hy, rfl⟩ := legal_cut two A hp
+    rw [gc hy]
+  · intro p p' hp hp'
+    constructor
+    · rintro ⟨i, s⟩
+      rcases s.one with h | h
+      · exact glue_up h s.rest (large hp).1 (large hp).2
+      · exact Step.symm (glue_up h (fun j ne => (s.rest j ne).symm) (large hp').1 (large hp').2)
+    · obtain ⟨y, hy, rfl⟩ := legal_cut two A hp
+      obtain ⟨y', hy', rfl⟩ := legal_cut two A hp'
+      rw [gc hy, gc hy']
+      have l := (uncut_calm pos A _).1 hy
+      have l' := (uncut_calm pos A _).1 hy'
+      rintro ⟨i, s⟩
+      rcases s.one with h | h
+      · exact cut_up pos h s.rest l'.1 l'.2.1
+      · exact Step.symm (cut_up pos h (fun j ne => (s.rest j ne).symm) l.1 l.2.1)
+
+theorem relay_is (two : 2 ≤ n) (A : Puzzle n) :
+    Is ((relay two).opened (answers A)).Legal A
+      fun p => boardLook (by omega) (fun i => 4 * i) Link.left Link.up (glue p) := by
+  have b := board_is (by omega) four_far four_low Link.left_ne Link.left_inj Link.over (fun e => by
+    rcases e.around with ⟨a, b, _, _, c⟩ | ⟨a, b, _, _, c⟩
+    · rw [c, a, b]; exact ⟨rfl, rfl⟩
+    · rw [c, a, b]; exact ⟨rfl, rfl⟩) A
+  exact b.twin (relay_twin two A)
+
+/-- **Theorem 1 of the note.** For `n` at least 2 there is a machine with `2n + 1` bars, nothing to
+set and at most `6 · 2^((n+2)/4) - 1` places on each bar (division rounded down) whose closed parts
+are all puzzles on `n` named states. One rule tells the place from the pose for all puzzles. -/
+theorem short_bars (two : 2 ≤ n) :
+    ∃ (M : Machine (Fin (2 * n + 1))) (look : (Fin (2 * n + 1) → Nat) → Fin n ⊕ Link n),
+      (∀ i, M.top i + 1 ≤ 6 * 2 ^ ((n + 2) / 4) - 1) ∧ HoldsAll M fun _ => look := by
+  refine ⟨(relay two).atlas, _, ?_, holds_of_marks (relay two) (two_bars (by omega)) rfl _
+    (relay_is two)⟩
+  intro i
+  have sh : share (relay two).owner i (pairs n) ≤ (n + 2) / 4 := by
+    have own : ∀ e : Link n, (relay two).owner e.num = i →
+        (e.dist % 2 = 1 ∧ i.val = e.left.val) ∨ (e.dist % 2 = 0 ∧ i.val = n + e.up.val) := by
+      intro e h
+      have h : (if (pairNo two e.num).dist % 2 = 1 then (pairNo two e.num).left.val
+        else n + (pairNo two e.num).up.val) = i.val := congrArg Fin.val h
+      rw [pairNo_num] at h
+      by_cases o : e.dist % 2 = 1
+      · rw [if_pos o] at h; exact Or.inl ⟨o, h.symm⟩
+      · rw [if_neg o] at h; exact Or.inr ⟨by omega, h.symm⟩
+    have near : ∀ e : Link n, 1 ≤ e.dist ∧ 2 * e.dist ≤ n := by
+      intro e
+      have a := e.lt
+      rcases e.around with ⟨_, _, c, d, _⟩ | ⟨_, _, c, d, _⟩ <;> omega
+    refine share_le (fun k => ((pairNo two k).dist - 1) / 2) ?_ ?_
+    · intro k hk h
+      obtain ⟨e, rfl⟩ := Link.num_onto hk
+      simp only [pairNo_num]
+      have := near e
+      have := own e h
+      omega
+    · intro k l hk hl h h' eq
+      obtain ⟨e, rfl⟩ := Link.num_onto hk
+      obtain ⟨f, rfl⟩ := Link.num_onto hl
+      simp only [pairNo_num] at eq
+      have ne := near e
+      have nf := near f
+      have x := e.left.isLt
+      have y := f.left.isLt
+      refine congrArg Link.num ?_
+      rcases own e h with ⟨o, q⟩ | ⟨o, q⟩ <;> rcases own f h' with ⟨o', q'⟩ | ⟨o', q'⟩
+      · have dd : e.dist = f.dist := by omega
+        rcases e.around with ⟨c, _, d, _⟩ | ⟨c, _, d, _⟩ <;>
+          rcases f.around with ⟨c', _, d', _⟩ | ⟨c', _, d', _⟩ <;> rw [c] at q <;> rw [c'] at q' <;>
+          first | exact Link.ext' (by omega) (by omega) | omega
+      · omega
+      · omega
+      · have dd : e.dist = f.dist := by omega
+        rcases e.around with ⟨_, c, d, _⟩ | ⟨_, c, d, _⟩ <;>
+          rcases f.around with ⟨_, c', d', _⟩ | ⟨_, c', d', _⟩ <;> rw [c] at q <;> rw [c'] at q' <;>
+          first | exact Link.ext' (by omega) (by omega) | omega
+  have size : (relay two).size i ≤ 6 := by
+    show (if i.val = 2 * n then 2 else 4) + 2 ≤ 6
+    split <;> omega
+  have pos : 1 ≤ 2 ^ share (relay two).owner i (pairs n) := Nat.pos_pow_of_pos _ (by decide)
+  have big : 2 ≤ (relay two).size i := Nat.le_add_left _ _
+  have one := Nat.mul_le_mul pos big
+  have all := Nat.mul_le_mul size (Nat.pow_le_pow_right (n := 2) (by decide) sh)
+  show 2 ^ share (relay two).owner i (pairs n) * (relay two).size i - 2 + 1 ≤ _
+  rw [Nat.mul_comm] at all
+  generalize 2 ^ share (relay two).owner i (pairs n) * (relay two).size i = x at *
+  omega
+
+end Relay
+
 /-! ## The bounds -/
 
 section Bounds
@@ -2813,6 +3552,46 @@ theorem longest_bar (two : 2 ≤ n) (hN : 3 ≤ N) : ∃ l, Least (Enough n N) l
     refine Nat.le_trans a (Nat.le_trans (Nat.mul_le_mul_left _ b) ?_)
     rw [c, Nat.pow_add, Nat.mul_assoc, Nat.mul_comm (2 ^ m)]
     exact Nat.le_refl _
+
+theorem pow_lt {a b : Nat} (h : a < b) : ∀ k, a ^ (k + 1) < b ^ (k + 1)
+  | 0 => by rw [Nat.pow_one, Nat.pow_one]; exact h
+  | k + 1 => by
+    rw [Nat.pow_succ a, Nat.pow_succ b]
+    have x := Nat.mul_le_mul_left (a ^ (k + 1)) (Nat.le_of_lt h)
+    have y := Nat.mul_lt_mul_of_pos_right (pow_lt h k) (Nat.zero_lt_of_lt h)
+    omega
+
+/-- **The machine of `short_bars` is right up to the factor 12.** Every machine with `2n + 1` bars
+whose closed parts are all puzzles on `n` named states has a bar with at least one twelfth of
+`6 · 2^((n+2)/4)` places. -/
+theorem twelfth {l : Nat} {M : Machine (Fin (2 * n + 1))}
+    {look : Puzzle n → (Fin (2 * n + 1) → Nat) → Fin n ⊕ Link n} (one : 1 ≤ n)
+    (h : HoldsAll M look) (short : ∀ i, M.top i + 1 ≤ l) : 6 * 2 ^ ((n + 2) / 4) ≤ 12 * l := by
+  have a := long_bars_simple one h short
+  rw [← pairs_eq] at a
+  refine Classical.byContradiction fun c => ?_
+  have lt : 2 * l < 2 ^ ((n + 2) / 4) := by omega
+  have b := pow_lt lt (2 * n)
+  rw [Nat.mul_pow, ← Nat.pow_mul] at b
+  have d : 2 ^ ((n + 2) / 4 * (2 * n + 1)) ≤ 2 ^ (2 * n + 1 + pairs n) := by
+    refine Nat.pow_le_pow_right (by decide) ?_
+    have t : 4 * ((n + 2) / 4) ≤ n + 2 := by omega
+    have t := Nat.mul_le_mul_right (2 * n + 1) t
+    rw [Nat.mul_assoc] at t
+    have e := twice_pairs n
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    have s : (k + 1 + 2) * (2 * (k + 1) + 1) = 2 * (k * k) + 9 * k + 9 := by
+      simp only [Nat.mul_add, Nat.add_mul, Nat.mul_left_comm k 2 k]; omega
+    have s' : (k + 1) * (k + 1 - 1) = k * k + k := by
+      rw [Nat.add_sub_cancel, Nat.add_mul, Nat.one_mul]
+    omega
+  rw [Nat.pow_add] at d
+  have e := Nat.mul_le_mul_left (2 ^ (2 * n + 1)) a
+  omega
+
+/-- Eight states: 17 bars with at most 23 places hold all `2^28` puzzles, with nothing to set. -/
+theorem eight_short : ∃ (M : Machine (Fin 17)) (look : (Fin 17 → Nat) → Fin 8 ⊕ Link 8),
+    (∀ i, M.top i + 1 ≤ 23) ∧ HoldsAll M fun _ => look := short_bars (n := 8) (by decide)
 
 /-- **What a closed part is, in plain words.** In the part of the puzzle `A`, every state is shown
 by some pose, and a player gets from a pose that shows `s` to a pose that shows `t` without showing

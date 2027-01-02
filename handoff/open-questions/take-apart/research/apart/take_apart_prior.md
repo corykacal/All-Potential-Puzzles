@@ -110,7 +110,7 @@ These papers are about making one good puzzle or structure. None was found to cl
 
 ## Not opened
 
-Known by title or through other papers only: Natarajan, On planning assemblies (1988). Wilson and Latombe (1994), the journal paper. Korte, Lovász and Schrader, Greedoids (1991). Guibas and Yao (1980). Dawson (1984). Toussaint, Movable separability of sets (1985). Homem de Mello and Sanderson on graphs of assembly plans. Romney. Arkin and others. Houle and Toussaint. Cutler's booklets. The full text of DESIA (2018) and of the Dartmouth theses, whose site was down. A statement about shuffling or about realising every family could be hidden in one of these. The first and third deserve a library visit before fact 1 or 2 is called unpublished.
+Known by title or through other papers only: Natarajan, On planning assemblies (1988). Wilson and Latombe (1994), the journal paper. Korte, Lovász and Schrader, Greedoids (1991). Guibas and Yao (1980). Dawson (1984). Toussaint, Movable separability of sets (1985). Homem de Mello and Sanderson on graphs of assembly plans. Romney. Arkin and others. Houle and Toussaint. Cutler's booklets. The full text of DESIA (2018) and of the Dartmouth theses, whose site was down. A statement about shuffling or about realising every family could be hidden in one of these. The first and third deserve a library visit before sections 1 and 2 are called unpublished.
 
 ## What was searched
 

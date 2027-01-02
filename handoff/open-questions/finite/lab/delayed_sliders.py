@@ -1,5 +1,6 @@
 import itertools,sys
-sys.path.insert(0,'/root/w/app/lab')
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from window_parity import price,chains
 def build(chs):
     """chs: list of chains, each list of patterns strings label0.. low threshold first. returns boxes[label][slider]"""

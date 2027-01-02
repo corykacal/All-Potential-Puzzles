@@ -1,4 +1,19 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+A chain of parts that has to be taken apart in one fixed order, without a frame.
+
+`Chain` lists conditions about two parts at a time: while part `i` is being pulled out, it still touches
+the later parts on both sides along the two other axes, part `i+1` stays blocked, and the way out
+is free.
+
+* `on_line` and `reached`: under these conditions the states that can be reached from home form exactly one
+  line. Part 1 is pulled out, then part 2, and so on. No group of parts can do anything else at any time.
+
+So the order is forced in the whole play and not only in the first step. This file proves the law for
+every chain that satisfies the conditions. It contains no family of solids. A program finds
+such chains in filled cubes (lab/apart/interlock_check.py).
+-/
+
 namespace Interlock
 
 /-- A place, or a shift, in the grid of unit cubes. -/

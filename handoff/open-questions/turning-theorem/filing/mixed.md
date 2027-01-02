@@ -1,6 +1,6 @@
 # Filing note: sliding and turning together
 
-Files: research/universal/mixed_motion.md, proofs/MotionMap.lean, lab/mixed_motion.py, lab/test_mixed_motion.py.
+Files: research/universal/mixed_motion.md, proofs/MotionMap.lean, proofs/TurningTwin.lean, lab/mixed_motion.py, lab/test_mixed_motion.py.
 
 Link the note from research/README.md under universal.
 
@@ -8,11 +8,19 @@ Link the note from research/README.md under universal.
 
 ### mixed_motion
 - status: written
-- where: research/universal/mixed_motion.md; proofs/MotionMap.lean `sliding_twin`; research/universal/crossed_shafts.md
+- where: research/universal/mixed_motion.md; proofs/TurningTwin.lean `slide_or_turn`
 - says: Every mechanism of finitely many rigid parts with polynomial shapes and a polynomial reading is a finite reversible puzzle. Its positions are the rooms, which are the connected pieces on which the picture stays the same. A continuous motion with exactly k changes of the picture exists exactly when the puzzle has a walk of k moves. A closed box of blocks that only slide is the same puzzle, and so is a box of shafts that only turn, both under continuous motion with many parts moving at once. With rooms named by m bits and g gates that recognize touching rooms, 14m+10g+7 moving parts are enough.
-- limits: The half about sliding blocks is in Lean, given a finite map. The half about shafts is written. Rooms and counts are kept, not loops or travel. Forces, cords and endless screws are not covered. The number of rooms is finite but can be exponential in the number of parts.
+- limits: Both halves are in Lean, given a finite map (`motion_map_lean`, `turning_twin`). That solids have a finite map is published. The outline of a turned fan is written. Rooms and counts are kept, not loops or travel. Forces, cords and endless screws are not covered. The number of rooms is finite but can be exponential in the number of parts.
 - for: M T
-- needs: finite_motion_map plates_on_rods grid_motion crossed_shafts
+- needs: finite_motion_map motion_map_lean turning_twin
+
+### turning_twin
+- status: lean
+- where: proofs/TurningTwin.lean `turning_twin` `slide_or_turn`
+- says: Take any mechanism with a finite map, such as one whose parts slide, turn and tumble. There is a plan for a box of shafts with flat fans that only turn. Between any two poses of the box a continuous motion with exactly k changes of the picture exists exactly when the mechanism has a continuous motion with exactly k changes between the two arrangements that the poses stand for. Every arrangement is met up to motions that change nothing. `slide_or_turn` says this together with the same for blocks that only slide.
+- limits: The finite map of solids is published and not in Lean. Lean takes four outline properties of a fan as given, and that a sector of a disc has them is written (`crossed_shafts`). Changes of the shafts are counted by an observer who may write either place near a border. Bearings are not modeled.
+- for: M T
+- needs: motion_map_lean crossed_shafts
 
 ### motion_map_lean
 - status: lean
@@ -48,6 +56,7 @@ Link the note from research/README.md under universal.
 ## For index/lean.csv
 
 MotionMap,sliding_twin moves_iff_route moves_iff_walk tame sliding_box,Every mechanism with a finite map of its arrangements is a finite reversible puzzle under continuous motion and a closed box of sliding blocks has continuous motions with the same numbers of changes of the reading,GridMotion UniversalPuzzle PlatesOnRods,M T
+TurningTwin,turning_twin slide_or_turn,Every mechanism with a finite map is the same puzzle under continuous motion as a closed box of sliding blocks and as a box of shafts that only turn with the same numbers of changes of the picture,GridMotion UniversalPuzzle PlatesOnRods MotionMap CrossedShafts,M T
 
 ## For index/known.md
 
@@ -68,21 +77,13 @@ MotionMap,sliding_twin moves_iff_route moves_iff_walk tame sliding_box,Every mec
 - limits: No theorem about exact counts of changes or about replacing sliding by turning.
 - for: example
 
-### linkage_universality
-- cite: Kapovich and Millson, https://arxiv.org/abs/math/9803150; King, https://arxiv.org/abs/math/9807023
-- says: Every compact real algebraic set is, up to finitely many copies, the space of arrangements of a planar linkage with turning joints (King, Theorem 1). With ropes one copy is enough and inequalities are allowed (Theorem 3).
+### linkage_universality (exists, one line to add)
 - read: theorems
-- gives: Turning joints alone reach every shape of the whole space.
-- limits: Bars may pass through each other. No reading, no size, no solids.
-- for: M example
+- limits: Bars may pass through each other. No reading, no size, no solids. King, https://arxiv.org/abs/math/9807023: with ropes one copy is enough and inequalities are allowed (Theorem 3).
+- where: add research/universal/mixed_motion.md
 
-### rotary_logic
-- cite: Merkle, Freitas, Hogg and others, Mechanical computing systems using only links and rotary joints, https://arxiv.org/abs/1801.03534
-- says: Designs for all logic gates and memory from bars and turning joints only.
-- read: secondary
-- gives: The nearest design in which turning replaces sliding.
-- limits: No theorem that one kind of joint can replace the other.
-- for: M example
+### links_only_logic (exists, one line to add)
+- where: add research/universal/mixed_motion.md. It is the nearest design in which turning replaces sliding. It has no theorem that one kind of joint can replace the other.
 
 ### chinese_rings_length
 - cite: An exploration of sequence A000975, https://arxiv.org/abs/1608.08245

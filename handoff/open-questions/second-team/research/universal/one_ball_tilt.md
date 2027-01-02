@@ -1,6 +1,6 @@
 # One ball in a sealed block: every finite puzzle by tilting alone
 
-Status of this file: DRAFT. The design and the proof plan are written down; the proofs, the program and the Lean file are being completed.
+Status of this file: draft. The discrete maze, with six tilt directions and a ball that fills one cell, is complete in Lean (`exact`, `never_stuck` in [OneBallTilt.lean](../../proofs/OneBallTilt.lean)). The round valve for slow tilts in every direction has a plan and no written proof. The program [one_ball_tilt.py](../../lab/one_ball_tilt.py) finds no way back through a flat version of the valve over all critical directions. Its test of the round valve in space did not finish in 100 seconds, so there is no result for it.
 
 ## Plan of the result
 

@@ -1,0 +1,10 @@
+n=2 candidates=2 plane=2 separated=2 minimal_without_plane=0 longest_search=3
+n=3 candidates=5 plane=5 separated=5 minimal_without_plane=0 longest_search=4
+n=4 candidates=16 plane=16 separated=16 minimal_without_plane=0 longest_search=5
+n=5 candidates=63 plane=63 separated=63 minimal_without_plane=0 longest_search=7
+n=6 candidates=318 plane=316 separated=316 minimal_without_plane=2 longest_search=24
+n=7 candidates=2043 plane=1988 separated=1988 minimal_without_plane=3 longest_search=34
+n=8 candidates=16895 plane=15573 separated=15573 minimal_without_plane=61 longest_search=154
+n=9 candidates=178996 plane=147626 separated=147626 minimal_without_plane=16 longest_search=1952
+n=10 candidates=2387756 plane=1639533 separated=1639533 minimal_without_plane=89 longest_search=17196
+n=11 candidates=38765393 plane=20715524 separated=20715524 minimal_without_plane=553 longest_search=202902

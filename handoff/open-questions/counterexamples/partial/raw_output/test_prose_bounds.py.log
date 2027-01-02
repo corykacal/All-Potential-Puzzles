@@ -1,0 +1,24 @@
+1. smallest box, 9 plates and 13 rods: switch off and held gives no move;
+   switch on gives the move; switch off but not held also gives the move
+2. 60 random boxes of cubes, every set of resting plates, 2910808 pairs of arrangements: same least numbers of moves
+3. 165 M holds for n, g below 60 (largest ratio 163.0); 3N^2+4N-8 for N = 1..4: [-1, 12, 31, 56]
+   'at least one of three': rules give 3 + 1 = 4 parts, a circuit of 6 gates gives 370
+   n=1: at most 2^(-2.0) of all sets have <= 0 rules
+   n=2: at most 2^(-4.0) of all sets have <= 0 rules
+   n=3: at most 2^(-8.0) of all sets have <= 0 rules
+   n=4: at most 2^(-4.3) of all sets have <= 1 rules
+   n=5: at most 2^(-4.9) of all sets have <= 2 rules
+   n=8: at most 2^(-68.0) of all sets have <= 10 rules
+   n=12: at most 2^(-889.9) of all sets have <= 113 rules
+4. 400 random plane spaces: 'one cell reaches the border of the other' always gives the right pieces;
+   'the borders meet' joins pieces that no motion joins in 209 cases, and has edges that need two passes in 397
+   smallest case: two open squares with only an illegal corner in common
+5. n=1: 4 keys, and there are 4 connected shapes with at most 2 cells; 2^n = 2
+5. n=2: 16 keys, and there are 19 connected shapes with at most 3 cells; 2^n = 4
+5. n=3: 256 keys, and there are 639 connected shapes with at most 5 cells; 2^n = 8
+6. 1 rows, all 1 rules: largest forced edit 0, at most 1 shortest scripts
+6. 2 rows, all 1 rules: largest forced edit 0, at most 1 shortest scripts
+6. 3 rows, all 2 rules: largest forced edit 0, at most 1 shortest scripts
+6. 4 rows, all 8 rules: largest forced edit 0, at most 1 shortest scripts
+6. 5 rows, all 72 rules: largest forced edit 2, at most 4 shortest scripts
+6. 6 rows, all 1706 rules: largest forced edit 2, at most 64 shortest scripts

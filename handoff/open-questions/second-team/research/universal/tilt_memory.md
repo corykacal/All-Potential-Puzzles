@@ -1,6 +1,6 @@
 # A block of loose balls that plays any small-rule puzzle by tilting (draft)
 
-Status: draft. Nothing on this page is checked yet. The design is written down first, the checks follow.
+Status: draft. The program [tilt_memory.py](../../lab/tilt_memory.py) builds the blocks of small puzzles and tries every order of full tilts in six directions. In all finished cases the block shows exactly the puzzle, one-way moves included. In Lean there is one lemma (`stay` in [TiltMemory.lean](../../proofs/TiltMemory.lean)): a tilt away from the exit of an instruction changes nothing. There is no proof for all puzzles.
 
 ## Claim aimed at
 

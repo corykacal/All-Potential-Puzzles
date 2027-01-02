@@ -2,7 +2,7 @@
 
 Research notes, one short guide and one checked set of definitions. The program that would measure our own puzzles has not been written, and no puzzle on the website has been measured.
 
-Paths below are the places in the repository where each file belongs. This page belongs at `research/fun/README.md`.
+
 
 ## What is here
 

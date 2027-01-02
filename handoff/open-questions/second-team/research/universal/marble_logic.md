@@ -1,6 +1,6 @@
-# Marble machines: the logic (DRAFT, work in progress)
+# Marble machines: the logic (draft)
 
-Status: first outline. Nothing here is checked yet unless it says so.
+Status: outline. Claim 1 and the part of claim 3 about balls that count at one or both of their stations are in Lean ([MarbleLogic.lean](../../proofs/MarbleLogic.lean), `same_plays` and `motion_sound`). Claim 2 is half done in the same file: the flag passes only if the circuit accepts, but it is not proved that every allowed move can be made. The program [marble_logic.py](../../lab/marble_logic.py) compared 150 random rule lists and 60 random circuits with their machines and found no fault. Claim 4 is an argument on paper, and the program shows an example of the failure.
 
 ## Model
 

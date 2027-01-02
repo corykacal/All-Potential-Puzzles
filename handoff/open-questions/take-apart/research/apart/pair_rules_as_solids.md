@@ -157,7 +157,7 @@ upward and let all pins pass. ∎
 
 ## Status and limits
 
-The Lean proof is being written, in [PairSolids.lean](../../proofs/PairSolids.lean) as `pair_solids`. The
+The theorem is accepted by Lean: `pair_solids` in [PairSolids.lean](../../proofs/PairSolids.lean). The
 program [pair_solids.py](../../lab/apart/pair_solids.py) builds the solids for random small rules and
 compares them with the rules by brute force. The result about five plates is a written proof. Parts slide
 by whole cubes and never turn. Thin pins are weak, and the size is for proofs, not for printing. No

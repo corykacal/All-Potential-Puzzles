@@ -1,5 +1,5 @@
 import sys, math, itertools, numpy as np
-sys.path.insert(0,"/tmp/w/repo/lab/flush-drawers/theory"); sys.dont_write_bytecode=True
+sys.path.insert(0,"../../../../../lab/flush-drawers/theory"); sys.dont_write_bytecode=True
 import tolerance as T
 from scipy.optimize import linprog
 def setup(make,size,cols,rows,c,e=0.,**st):

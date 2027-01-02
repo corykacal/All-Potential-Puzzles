@@ -7,13 +7,26 @@ seen along the turned axis. The stops form a finite list. At the start the list 
 with a protractor, and every angle on it works. Later the same list is read from the cuts as they now lie, together
 with the arcs on which pieces are apart.
 
-Status: written proofs below. The central part for caps on a ball is checked in
-[proofs/TurningStops.lean](../../proofs/TurningStops.lean). The [program](../../lab/turning_stops.py) lists the stops
-exactly for all standard axis systems, and its [tests](../../lab/test_turning_stops.py) compare them with a scan over
-all angles and with published stops of three puzzles.
+## Unfinished, and what is certain
 
-**Credit.** Designers use the angles between neighboring axes as stops. See [Earlier work](#earlier-work). No earlier
-written theorem or proof was found.
+| Part | Status |
+| --- | --- |
+| The list in any position, the exact test, the exact list from the start, the count $2m^22^n$, pairs without effect, the Helicopter Cube (Theorems 1 to 3 for caps on a ball) | lean, [TurningStops.lean](../../proofs/TurningStops.lean) |
+| The same for solid balls with planes, cones and other surfaces, for carved shapes and for several turns standing partway | written, complete |
+| Every play is a walk between stops | lean, [StopLists.lean](../../proofs/StopLists.lean), see [stop_lists.md](stop_lists.md) |
+| Two crossing caps cannot turn at the same moment (Theorem 4) | written, for two turns only |
+| At most $(m-1)(m-2)+1$ stops for one turn, attained, and at most $2m^{5/2}+32m^2+m$ for all turns | written, the attained case also computed for $m=9$ |
+| Table of the standard axis systems | computed exactly by [turning_stops.py](../../lab/turning_stops.py), with [tests](../../lab/test_turning_stops.py) |
+
+Open, one line each:
+
+- **Motions with more than two moving zones.** Show that every motion of the pieces of a full ball is a sequence of turns about
+  circles that do not cross. Next step: at a corner of the moving zones compare the relative velocities, as in Theorem 4.
+- **The total number of stops.** The bound $m^{5/2}$ is probably not sharp. Next step: count isosceles triangles on the sphere.
+- **Lean for planes and cones.** Replace the three points by three points of a patch that are not on one line.
+
+**Credit.** Designers list such stops for each axis system. See [Earlier work](#earlier-work). No earlier statement or proof
+of the general rule was found.
 
 ## The model
 
@@ -71,7 +84,7 @@ covered by the moved closed sets. Finitely many closed sets without inner points
 a patch of $S_j$. By Lemma 2 its axis $Rb_q$ is $\pm a_j$. Since $R$ keeps $a_i$, the distances to $a_i$ agree. Since
 $a_j\ne\pm a_i$, the two axes have a direction seen along $a_i$, and this fixes $t$. ∎
 
-With $N=1$ for unit axes, $d=a_i\cdot a_j$ and sign $e=\pm1$ with $a_i\cdot b_q=e\,d$ and $h_q=e\,h_j$, the angle is given by
+With $d=a_i\cdot a_j$ and sign $e=\pm1$ with $a_i\cdot b_q=e\,d$ and $h_q=e\,h_j$, the angle is given by
 
 $$(1-d^2)\cos t=e\,b_q\cdot a_j-d^2,\qquad (1-d^2)\sin t=e\,a_i\cdot(b_q\times a_j).$$
 
@@ -120,8 +133,8 @@ For every pair exactly one case applies to turn $i$ and turn $j$.
 - **Carved shapes.** A cube-shaped puzzle is a ball with material removed. Ask for walls only where there is material.
   Theorem 1 holds as soon as the shared part has a patch in the material. A listed angle of the full ball still works,
   because carving removes only obstacles.
-- **Flat puzzles.** Discs that turn in a plane obey the same rule with centers in place of axes: turn $i$ must carry one
-  center to another with the same radius. Three points fix a circle in the plane too.
+- **Flat puzzles.** Discs in a plane obey the same rule with centers in place of axes. See
+  [flat_disc_stops.md](flat_disc_stops.md).
 
 **Several turns that stand halfway at once.** Let turns $1,\dots,r$ have disjoint regions, all open, and let them go by
 $t_1,\dots,t_r$. Turn $j$ is then open exactly when the part of $S_j$ outside all these regions was wall and, for every
@@ -132,30 +145,22 @@ the total angle of each layer.
 
 ## Every play is a walk between stops
 
-**Theorem 4.** Let every two regions be disjoint, or let each of the two turns be able to block the other. Take any play,
-with any angles at all. There is a play with no more turns that leads to the same position and has two parts:
+Let every two regions be disjoint or such that each of the two turns can block the other. Equal caps are always of this
+kind: circle $j$ enters cap $i$ exactly when the axes are closer than twice the radius. [StopLists.lean](../../proofs/StopLists.lean)
+proves that any play by any angles leads to a position that is also reached as follows, in no more turns. First a walk in
+which every turn stops where the part of some crossing cut inside its region is wall. Then some open turns with disjoint
+regions, by any angles. Theorem 1 uses only that part of the cut. So it shows that the first walk has finitely many
+choices at each step, and lists them.
 
-- a walk $P$ in which every turn stops at an angle on the finite list of Theorem 1 for some turn that it can block,
-- then a set $Q$ of turns of pairwise disjoint regions, at most one for each region, by any angles.
+Together: a jumbling puzzle of this kind is a graph in which every vertex has finitely many neighbors, and every other
+position is a vertex with a few disjoint regions turned freely.
 
-*Proof.* Turns with disjoint regions can be exchanged: neither changes the walls in the region of the other, or whether it
-is open. Use induction on the number of turns. Let $P$, $Q$ be given and let turn $j$ by $u$ come next. If region $j$
-occurs in $Q$, move that turn to the end and add the angles. Otherwise split $Q$ into the turns $Q_1$ that are disjoint
-from $C_j$ and the turns $Q_2$ that can block $j$. Play $P$, $Q_2$, then $j$, then $Q_1$. Turn $j$ is open after $P$ and
-$Q_2$, since $Q_1$ does not matter to it. So for every $i$ in $Q_2$ the part of $S_j$ inside $C_i$ is wall. The other turns
-of $Q_2$ do not touch $C_i$, so this was true right after turn $i$, and the proof of Theorem 1 uses only that part. Hence
-all angles of $Q_2$ are on their lists. The new walk is $P$ with $Q_2$, and the new rest is $Q_1$ with turn $j$. ∎
-
-So a jumbling puzzle of this kind is a graph. Its vertices are the positions reached by walks between stops, and every
-vertex has finitely many neighbors. All other positions are such a vertex with a few disjoint regions turned freely.
-Equal caps are always of this kind: circle $j$ enters cap $i$ exactly when the axes are closer than twice the radius.
-
-The assumption excludes regions that lie inside each other. There a small region can rest at any angle while a large one
-carries it away and other turns follow. That free angle cannot be moved to the end of the play.
+The assumption excludes regions inside one another about different axes. There a small region can rest at any angle while
+a large one carries it away and other turns follow.
 
 ## Two turns that move at the same time
 
-**Theorem 5.** Take two caps on a full ball whose circles cross in two points, both turns open. Suppose that no two walls
+**Theorem 4.** Take two caps on a full ball whose circles cross in two points, both turns open. Suppose that no two walls
 touch without crossing at these points. There is no motion in which, at all small times after the start, the pieces
 outside both caps rest, those only in cap $i$ are turned by $i$, those only in cap $j$ are turned by $j$, both angles are
 not zero, and the pieces in both caps move in any continuous way.
@@ -228,13 +233,47 @@ list. Only axes with equal depth are compared.
   and on three later positions with a scan.
 - The attained bound for nine axes: 57 stops.
 - Published numbers. The Jumble Prism has the stops 0, ±82.8 and ±138.6 with cosines 1/8 and -3/4, as Galla lists them.
-  The Hexapod has 7 stops on six axes and 6 on three. The first stop in between of the icosahedron with turning faces is
+  The Hexapod has 7 stops on six axes and 6 on three, as its museum entry says. The first stop in between of the icosahedron with turning faces is
   44.477512 degrees, as in a public simulator.
 
-## Lean
+## What the Lean file says about a puzzle
 
-Being written.
+[TurningStops.lean](../../proofs/TurningStops.lean) is checked after `proofs/FourSelectors.lean`, which supplies ordered fields. It works in any ordered
+field, so also for the real numbers. A puzzle is a list of circles on the unit sphere. A position is its set of walls. A
+turn is open when its circle is wall. That this means the same as "no piece crosses the cut" is Lemma 1, written only.
+
+- `stop_carries` and `next_stops` are Theorem 1, `start_read` is Theorem 2, `next_exact` is Theorem 3.
+- `reach_stops` adds that after any $n$ turns by any angles all next stops belong to a list of $2m^22^n$ angles.
+- `helicopter`: at every depth at which neighbors overlap, some edge layer that layer $(1,1,0)$ can block is open exactly
+  when the cosine is 1, -1, 1/3 or -1/3, with both signs of the sine. `helicopter_overlap` gives the depth $8/7$ on an
+  axis of length $\sqrt2$, a cap radius of about 36 degrees, as an example.
+- `helicopter_matrix`: the turn by 70.53 degrees is a third of the matrix with rows $(2,1,2),(1,2,-2),(-2,2,1)$.
+
+**From the surface to the solid.** Let a solid ball be cut by surfaces of any shape inside, as in real mechanisms. If turn
+$j$ is open, the circle in which its cut meets the surface of the ball is wall. So the finite list of the Lean file holds
+for the solid whenever these circles enter the caps on the surface. That a listed angle really opens the turn needs the
+whole cut, and is Theorem 2 for planes and cones.
 
 ## Earlier work
 
-Being written.
+| Source | What it has | What it leaves |
+| --- | --- | --- |
+| [Oskar van Deventer and Bram Cohen, Twisty Puzzles that Jumble, 2010](https://mail.twistypuzzles.com/articles/other-twistypuzzlesthatjumble) | The word jumble. Edges of the Helicopter Cube open a neighbor at 70.5 degrees. | No rule for the angle. |
+| [Matt Galla, Jumble Prism: Shape Space Exploration and Puzzle Analysis, 2021](https://www.twistypuzzles.com/cgi-bin/link.cgi?link=4907) | The five stops of each turn with cosines 1, 1/8 and -3/4, and the graph of 495 shapes. | The angles are stated. No general rule. |
+| [Tanner Frisby, A Graph Theory Approach to Permutation Puzzle Design](https://mail.twistypuzzles.com/articles/other-graphtheory-permutations/A%20Graph%20Theory%20Approach%20to%20Permutation%20Puzzle%20Design%20v1.pdf) | Axis systems as graphs of angles between neighboring axes. Defines a stop as a place where an axis may stop so that another may turn. | No proof, and no test for a given position. |
+| [Museum entry of the Hexapod](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=6390) and [Bram Cohen's list of axis systems](https://gist.github.com/nathanielvirgo/c0200d4f855c891eff2cb03d02974021) | Numbers of stops for each axis. So designers compute stops from axes. | The method is not written there. |
+| [Twisty-Lab](https://github.com/Mjx121418/Twisty-Lab), a simulator, with its [Helicopter Cube notes](https://github.com/Mjx121418/Twisty-Lab/blob/main/docs/helicopter-model.md) | The six stops and the fractional matrix of the Helicopter Cube, and 44.477512 degrees for the icosahedron. | No derivation. |
+| [Wikipedia, Helicopter Cube](https://en.wikipedia.org/wiki/Helicopter_Cube) | After about 71 degrees the base of two groups of pieces lines up with the plane of another edge. | One puzzle. |
+| [Hearn, Kretschmer, Rokicki, Streeter, Vergo, 2023](https://arxiv.org/abs/2302.12950) | Two discs with fixed turns: when infinitely many pieces arise. | Free stopping angles are not considered. |
+| [Sun and Zheng, Computational Design of Twisty Joints and Puzzles, 2015](https://www.cs.columbia.edu/cg/twisty) | Joints that can turn without blocking, by symmetric turns. | The paper could not be opened here and was not read. |
+
+[Jaap Scherphuis's page on the Helicopter Cube](https://www.jaapsch.net/puzzles/helicopter.htm) describes jumbling without angles. Searches covered stop angles,
+jumbling, doctrinaire puzzles, axis systems, simulators and circles on a sphere. Forum threads were seen only as far as
+they turned up in these searches.
+
+## Related notes
+
+- [whole_turn_axes.md](whole_turn_axes.md): in which axis systems stops partway never help.
+- [stop_lists.md](stop_lists.md): all positions of a whole puzzle.
+- [flat_disc_stops.md](flat_disc_stops.md): discs in the plane, with the smallest layouts in which stops matter.
+- [rotations.md](../background/rotations.md): when turns need endless cuts.

@@ -1,6 +1,6 @@
 # Bars held by the housing alone: turning made harmless by design
 
-Status of this file: DRAFT. The argument below is worked out on paper. The programs and the Lean file are not there yet.
+Status of this file: draft. The capture lemma is in Lean for one bar in its channel (`capture` in [HeldByHousing.lean](../../proofs/HeldByHousing.lean)). The program [held_by_housing.py](../../lab/held_by_housing.py) agrees with the constants and finds no fault in three small crossbars. The crossbar argument and the statement on shape are outlines on paper and have no full proof.
 
 ## Idea
 

@@ -1,4 +1,4 @@
-State: first version. Written proof complete in research/universal/meter_count.md. Lean file and checker still to come.
+State: the written proof in research/universal/meter_count.md is complete and has had no second reading. proofs/MeterCount.lean holds the finite part and is accepted by Lean. lab/meter_count.py passes. Entries for index/lean.csv and the open question still have to be written.
 
 ### linear_meters (for index/theorems.md)
 - status: written

@@ -1,4 +1,6 @@
--- WORK IN PROGRESS. State: the general range-slider theorem dial_plays, composition and transfer of graph readings are accepted by Lean. Concrete bars, two posts, lower bounds and the graph theorem follow.
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+-- PARTIAL. Accepted by Lean: the general range slider theorem `dial_plays`, composition of machines and transfer of graph readings.
+-- Missing: concrete bars, two posts at once, the lower bounds and the theorem for every graph. See README.md in this handoff folder.
 import StepGraphs
 
 namespace HiddenSlider
@@ -907,3 +909,5 @@ theorem Plays.reading {G : Graph} (P : Plays sX LX sY LY read) (symX : ∀ {a b}
 
 end Compose
 end HiddenSlider
+
+#print axioms HiddenSlider.dial_plays

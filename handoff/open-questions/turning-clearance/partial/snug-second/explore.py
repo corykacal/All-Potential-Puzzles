@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,'/mnt/project-files/handoff/open-questions/turning-clearance/lab')
+sys.path.insert(0,'../../lab')
 from crossbar_triangle import SNUG
 lines=[l.ljust(27) for l in SNUG.splitlines()]
 n=7

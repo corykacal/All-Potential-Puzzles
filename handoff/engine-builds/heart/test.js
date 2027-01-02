@@ -24,7 +24,7 @@ for (let level=0;level<4;level++) for (let seed=0;seed<5;seed++) {       // solu
   for (const id of r.path) { if (id==="flip") { assert(H.clear(l)); l=H.flipped(l); } else l=H.turned(l,+id.slice(5)); }
   assert(r.rig.won(l)); assert(l.f.every(f=>!f),"ends red side up"); assert.deepEqual(l.p,H.home,"ends upright");
 }
-assert(!H.clear({q:0,p:[11,0,1,2,4,5,6,8],f:[0,0,0,0,0,0,0,0],b:0}),"a slice across the cut must block"); say("20 solutions replayed");
+assert(!H.clear({...H.solved,q:4}),"a slice across the cut must block"); say("20 solutions replayed");
 
 // 2. Shapes. Exact sweeps, so nothing between two steps is skipped.
 const rig=rigOf(result),P=Object.fromEntries(result.parts.map(p=>[p.name,PuzzleCheck.world?PuzzleCheck.world(p):PuzzleGeometry.assemble(p)])),PI=Math.PI;
@@ -38,7 +38,7 @@ for (const k of Object.keys(P)) if (!/Peg [^1]|front/.test(k)) { const f=faults(
 // Ring and hub, every slice, both ways up, a full turn. Only a spring may touch, by its own bump.
 let click=9;
 for (let k=0;k<K;k++) for (const f of [0,1]) for (const a of halves(k)) { const s=state(k,0,f,f);
-  for (const b of fixed) { const w=turn(a,b,Z,2*PI,at(a,s),at(b,s)),spring=a[0]==="W"&&sprung(k)&&b[0]==="H"; n++; if (spring) click=Math.min(click,w); if (w>(spring?.72:0)) bad.push("ring turn: "+a+(f?" turned over":"")+" meets "+b+" by "+w); }
+  for (const b of fixed) { const w=turn(a,b,Z,2*PI,at(a,s),at(b,s)),spring=a[0]==="W"&&sprung(k)&&b[0]==="H"; n++; if (spring) click=Math.min(click,w); if (w>(spring?.62:0)) bad.push("ring turn: "+a+(f?" turned over":"")+" meets "+b+" by "+w); }
   if (a[0]==="W"&&sprung(k)) for (let p=0;p<12;p++) for (const b of ["Hub back","Hub front"]) { const q=state(k,p,f),w=sweep.resting(P[a],P[b],{poseA:at(a,q),poseB:at(b,q)}); if (w) bad.push(a+" does not rest in its click at "+p+" on "+b+", "+w); } }
 say(n,"full turns of a slice round the hub swept, every spring clicks over at least",click.toFixed(2),"mm and rests free at all 12 stops"); if (click<.4) bad.push("weak click");
 // Turning over.

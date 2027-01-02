@@ -2,7 +2,7 @@
 
 **A finite puzzle whose parts can be taken away is a box of loose solids exactly when its moves are reversible and it obeys one law: what is possible stays possible when parts are sent away.** Nothing else is forced. Here one part is taken away at a time.
 
-Status: this note is a written proof. The Lean file [TakeApart.lean](../../proofs/TakeApart.lean) says in its header what is checked there. The step from rules about pairs of parts to cubes is a separate lemma about solids.
+Status: this note is a written proof without a second reading. In [TakeApart.lean](../../proofs/TakeApart.lean) Lean accepts that the law is necessary, and that every puzzle that obeys it is a list of rules about hidden bars with the same number of moves. The step from rules about pairs of parts to cubes is [PairSolids.lean](../../proofs/PairSolids.lean), also accepted. The final theorem that joins these pieces is not in Lean yet.
 
 ## The puzzle
 
