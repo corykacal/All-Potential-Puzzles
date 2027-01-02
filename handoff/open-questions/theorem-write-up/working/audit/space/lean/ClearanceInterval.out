@@ -1,0 +1,5 @@
+'ClearanceInterval.opening' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClearanceInterval.same_demands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClearanceInterval.row_opens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ClearanceInterval.row_jams' depends on axioms: [propext, Quot.sound]
+'ClearanceInterval.row_exists' depends on axioms: [propext]

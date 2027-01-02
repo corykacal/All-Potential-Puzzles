@@ -1,0 +1,215 @@
+PASS  mesh         stand                          watertight=True  bad_edges=0  winding=True  solids=1  volume=45481.47  size=140.1x140.0x27.2  fits_bed=True
+PASS  mesh         deck                           watertight=True  bad_edges=0  winding=True  solids=1  volume=50247.91  size=142.1x115.0x11.5  fits_bed=True
+PASS  mesh         v0                             watertight=True  bad_edges=0  winding=True  solids=1  volume=8436.72  size=66.2x70.7x16.8  fits_bed=True
+PASS  mesh         v1                             watertight=True  bad_edges=0  winding=True  solids=1  volume=8436.72  size=66.2x70.7x16.8  fits_bed=True
+PASS  mesh         h0                             watertight=True  bad_edges=0  winding=True  solids=1  volume=13267.98  size=88.2x50.3x13.5  fits_bed=True
+PASS  mesh         h1                             watertight=True  bad_edges=0  winding=True  solids=1  volume=13476.83  size=88.2x50.3x13.5  fits_bed=True
+PASS  mesh         lid                            watertight=True  bad_edges=0  winding=True  solids=1  volume=15142.68  size=142.1x115.0x7.3  fits_bed=True
+PASS  mesh         key0                           watertight=True  bad_edges=0  winding=True  solids=1  volume=641.72  size=11.0x11.0x20.8  fits_bed=True
+PASS  mesh         key1                           watertight=True  bad_edges=0  winding=True  solids=1  volume=641.72  size=11.0x11.0x20.8  fits_bed=True
+PASS  mesh         key2                           watertight=True  bad_edges=0  winding=True  solids=1  volume=641.72  size=11.0x11.0x20.8  fits_bed=True
+PASS  mesh         key3                           watertight=True  bad_edges=0  winding=True  solids=1  volume=641.72  size=11.0x11.0x20.8  fits_bed=True
+PASS  mesh         marble                         watertight=True  bad_edges=0  winding=True  solids=1  volume=2139.27  size=16.0x16.0x16.0  fits_bed=True
+PASS  state        start                          
+PASS  state        step1                          
+PASS  state        step2                          
+PASS  state        step3                          
+PASS  state        step4                          
+PASS  state        step5                          
+PASS  state        step6                          
+PASS  state        step7                          
+PASS  state        step8                          
+PASS  state        step9                          
+PASS  state        step10                         
+PASS  state        step11                         
+PASS  state        step12                         
+PASS  state        step13                         
+PASS  state        step14                         
+PASS  state        step15                         
+PASS  state        step16                         
+PASS  state        home                           
+PASS  state        under                          
+PASS  state        won                            
+PASS  state        keys_in                        
+PASS  sweep        move 1                         samples=21  travel_mm=9.5
+PASS  sweep        move 2                         samples=21  travel_mm=9.5
+PASS  sweep        move 3                         samples=21  travel_mm=9.5
+PASS  sweep        move 4                         samples=21  travel_mm=9.5
+PASS  sweep        move 5                         samples=21  travel_mm=9.5
+PASS  sweep        move 6                         samples=21  travel_mm=9.5
+PASS  sweep        move 7                         samples=21  travel_mm=9.5
+PASS  sweep        move 8                         samples=21  travel_mm=9.5
+PASS  sweep        move 9                         samples=21  travel_mm=9.5
+PASS  sweep        move 10                        samples=21  travel_mm=9.5
+PASS  sweep        move 11                        samples=21  travel_mm=9.5
+PASS  sweep        move 12                        samples=21  travel_mm=9.5
+PASS  sweep        move 13                        samples=21  travel_mm=9.5
+PASS  sweep        move 14                        samples=21  travel_mm=9.5
+PASS  sweep        move 15                        samples=21  travel_mm=9.5
+PASS  sweep        move 16                        samples=21  travel_mm=9.5
+PASS  sweep        move 17                        samples=21  travel_mm=9.5
+PASS  sweep        marble drops                   samples=49  travel_mm=23.91
+PASS  sweep        marble rolls                   samples=133  travel_mm=65.74
+PASS  sweep        keys turn                      samples=31  travel_mm=12.22
+PASS  must_collide start h0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h0': 594.9263, 'h0|lid': 320.5021, 'v0|h0': 62.731, 'v1|h0': 33.903, 'h0|key1': 47.5718}
+PASS  must_collide start h1-                      blocked=True  free_travel_mm=1.5  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide start h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h1': 591.4365, 'h1|lid': 320.4432, 'v0|h1': 33.903, 'v1|h1': 42.4665, 'h1|key3': 48.1064}
+PASS  must_collide start v0-                      blocked=True  free_travel_mm=1.5  travel_mm=9.5  peak_mm3={'v0|h1': 62.731}
+PASS  must_collide start v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 1476.1314, 'v0|lid': 247.9055, 'v0|h0': 46.2141, 'v0|h1': 73.4648, 'v0|key2': 293.2555}
+PASS  must_collide start v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|lid': 244.9431, 'v1|h0': 71.5293, 'v1|h1': 49.1266, 'v1|key0': 293.2555}
+PASS  must_collide start v1+                      blocked=True  free_travel_mm=1.5  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step1 h0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731, 'v1|h0': 62.6421}
+PASS  must_collide step1 h1-                      blocked=True  free_travel_mm=1.5  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step1 h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h1': 591.4365, 'h1|lid': 320.4432, 'v0|h1': 33.903, 'v1|h1': 42.4665, 'h1|key3': 48.1064}
+PASS  must_collide step1 v0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.6422, 'v0|h1': 62.731}
+PASS  must_collide step1 v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 1476.1314, 'v0|h0': 61.0175, 'v0|lid': 247.9055, 'v0|h1': 73.4648, 'v0|key2': 293.2555}
+PASS  must_collide step1 v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|h0': 71.5993, 'v1|lid': 244.9431, 'v1|h1': 49.1266, 'v1|key0': 293.2555}
+PASS  must_collide step2 h0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step2 h0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731}
+PASS  must_collide step2 h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h1': 591.4365, 'v1|h1': 59.4752, 'h1|lid': 320.4432, 'v0|h1': 33.903, 'h1|key3': 48.1064}
+PASS  must_collide step2 v0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.6422, 'v0|h1': 62.731}
+PASS  must_collide step2 v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 1476.1314, 'v0|h0': 61.0175, 'v0|lid': 247.9055, 'v0|h1': 73.4648, 'v0|key2': 293.2555}
+PASS  must_collide step3 h0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step3 h0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731}
+PASS  must_collide step3 v0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.6422, 'v0|h1': 62.6422}
+PASS  must_collide step3 v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 1476.1314, 'v0|h0': 61.0175, 'v0|h1': 73.6178, 'v0|lid': 247.9055, 'v0|key2': 293.2555}
+PASS  must_collide step3 v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step3 v1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 54.301}
+PASS  must_collide step4 h0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step4 h0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731}
+PASS  must_collide step4 h1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h1': 62.731}
+PASS  must_collide step4 v0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.6422}
+PASS  must_collide step4 v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 1476.1314, 'v0|h0': 61.0175, 'v0|h1': 73.6178, 'v0|lid': 247.9055, 'v0|key2': 293.2555}
+PASS  must_collide step5 h0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731, 'v1|h0': 62.6421}
+PASS  must_collide step5 h1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h1': 62.731}
+PASS  must_collide step5 h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step5 v0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.6422}
+PASS  must_collide step5 v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 1476.1314, 'v0|h0': 61.0175, 'v0|h1': 73.6178, 'v0|lid': 247.9055, 'v0|key2': 293.2555}
+PASS  must_collide step5 v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|h0': 71.5993, 'v1|h1': 61.0175, 'v1|lid': 244.9431, 'v1|key0': 293.2555}
+PASS  must_collide step6 h0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h0': 594.9263, 'h0|lid': 320.5021, 'v0|h0': 62.731, 'v1|h0': 33.903, 'h0|key1': 47.5718}
+PASS  must_collide step6 h1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h1': 62.731}
+PASS  must_collide step6 h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step6 v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 1476.1314, 'v0|h1': 73.6178, 'v0|lid': 247.9055, 'v0|h0': 46.2141, 'v0|key2': 293.2555}
+PASS  must_collide step6 v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|h1': 61.0175, 'v1|lid': 244.9431, 'v1|h0': 71.5293, 'v1|key0': 293.2555}
+PASS  must_collide step6 v1+                      blocked=True  free_travel_mm=1.5  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step7 h0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h0': 594.9263, 'v0|h0': 59.0294, 'h0|lid': 320.5021, 'v1|h0': 33.903, 'h0|key1': 47.5718}
+PASS  must_collide step7 h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step7 v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|h1': 61.0175, 'v1|lid': 244.9431, 'v1|h0': 71.5293, 'v1|key0': 293.2555}
+PASS  must_collide step7 v1+                      blocked=True  free_travel_mm=1.5  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step8 h0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 62.6421}
+PASS  must_collide step8 h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step8 v0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.6422}
+PASS  must_collide step8 v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|h0': 71.5993, 'v1|h1': 61.0175, 'v1|lid': 244.9431, 'v1|key0': 293.2555}
+PASS  must_collide step9 h0-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.6422}
+PASS  must_collide step9 h0+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 54.301, 'v1|h0': 62.6421}
+PASS  must_collide step9 h1+                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step9 v1-                      blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|h0': 71.5993, 'v1|h1': 61.0175, 'v1|lid': 244.9431, 'v1|key0': 293.2555}
+PASS  must_collide step10 h0+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 62.6421}
+PASS  must_collide step10 h1+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h1': 62.731}
+PASS  must_collide step10 v0-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 699.4878, 'v0|h0': 47.2475, 'v0|h1': 61.0051, 'v0|lid': 378.0852}
+PASS  must_collide step10 v1-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v1': 1476.1314, 'v1|h0': 71.5993, 'v1|h1': 61.0175, 'v1|lid': 244.9431, 'v1|key0': 293.2555}
+PASS  must_collide step11 h0-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step11 v0-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 699.4878, 'v0|h0': 47.2475, 'v0|h1': 61.0051, 'v0|lid': 378.0852}
+PASS  must_collide step12 v0-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 699.4878, 'v0|h0': 47.2475, 'v0|h1': 61.0051, 'v0|lid': 378.0852}
+PASS  must_collide step12 v1+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.301}
+PASS  must_collide step13 h0+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h0': 171.5481, 'v0|h0': 49.7909, 'v1|h0': 471.8946, 'h0|lid': 9.1271, 'h0|key0': 63.1634}
+PASS  must_collide step13 v0-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 699.4878, 'v0|h0': 71.5945, 'v0|h1': 61.0051, 'v0|lid': 378.0852}
+PASS  must_collide step13 v0+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731}
+PASS  must_collide step14 h0+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|h0': 171.5481, 'v0|h0': 49.7909, 'v1|h0': 344.9735, 'h0|lid': 9.1271, 'h0|key0': 63.1634}
+PASS  must_collide step14 v0-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 699.4878, 'v0|h0': 71.5945, 'v0|h1': 61.0051, 'v0|lid': 378.0852}
+PASS  must_collide step14 v0+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731}
+PASS  must_collide step14 v1+                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'v1|h0': 62.731}
+PASS  must_collide step15 h0-                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.301}
+PASS  must_collide step15 v0-                     blocked=True  free_travel_mm=0.0  travel_mm=9.5  peak_mm3={'deck|v0': 699.4878, 'v0|h0': 47.2475, 'v0|h1': 61.0051, 'v0|lid': 378.0852}
+PASS  must_collide step15 v1-                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.301}
+PASS  must_collide step15 v1+                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.7541}
+PASS  must_collide step16 h0-                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h0': 54.301, 'v1|h0': 54.301}
+PASS  must_collide step16 h0+                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731}
+PASS  must_collide step16 v0+                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h0': 54.301}
+PASS  must_collide step16 v1-                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.301}
+PASS  must_collide step16 v1+                     blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.7541}
+PASS  must_collide home h0-                       blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h0': 54.301, 'v1|h0': 54.301}
+PASS  must_collide home h0+                       blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h0': 62.731}
+PASS  must_collide home h1+                       blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h1': 62.731, 'v1|h1': 54.7541}
+PASS  must_collide home v0-                       blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h1': 54.7541}
+PASS  must_collide home v0+                       blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v0|h0': 54.301, 'v0|h1': 54.7541}
+PASS  must_collide home v1-                       blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.301, 'v1|h1': 54.301}
+PASS  must_collide home v1+                       blocked=True  free_travel_mm=2.0  travel_mm=9.5  peak_mm3={'v1|h0': 54.7541, 'v1|h1': 54.7541}
+PASS  must_collide marble held at step2           blocked=True  free_travel_mm=0.0  travel_mm=23.91  peak_mm3={'h0|marble': 82.3661, 'h1|marble': 82.3661, 'v0|marble': 184.9104, 'v1|marble': 125.8554}
+PASS  must_collide marble held at step9           blocked=True  free_travel_mm=0.0  travel_mm=23.91  peak_mm3={'h0|marble': 82.3661, 'h1|marble': 82.3661, 'v1|marble': 184.9104}
+PASS  assembly     1. deck                        samples=41  against=1
+PASS  assembly     2. v0                          samples=61  against=2
+PASS  assembly     3. v1                          samples=61  against=3
+PASS  assembly     4. h0                          samples=61  against=4
+PASS  assembly     5. h1                          samples=61  against=5
+PASS  assembly     6. lid                         samples=61  against=6
+PASS  assembly     7. key0                        samples=81  against=7
+PASS  assembly     8. key1                        samples=81  against=8
+PASS  assembly     9. key2                        samples=81  against=9
+PASS  assembly     10. key3                       samples=81  against=10
+PASS  assembly     11. marble                     samples=61  against=11
+PASS  clearance    deck | h0                      min_gap_mm=0.0  at=move 1@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    deck | v1                      min_gap_mm=0.0  at=move 2@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    deck | h1                      min_gap_mm=0.0  at=move 3@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    deck | v0                      min_gap_mm=0.0  at=move 7@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    lid | key0                     min_gap_mm=0.0  at=keys turn@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    lid | key1                     min_gap_mm=0.0  at=keys turn@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    lid | key2                     min_gap_mm=0.0  at=keys turn@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    lid | key3                     min_gap_mm=0.0  at=keys turn@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    h0 | marble                    min_gap_mm=0.004  at=move 1@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    h1 | marble                    min_gap_mm=0.021  at=move 3@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    v0 | h0                        min_gap_mm=0.3  at=move 1@0.00  need=0.25
+PASS  clearance    v1 | h0                        min_gap_mm=0.3  at=move 1@0.00  need=0.25
+PASS  clearance    h0 | lid                       min_gap_mm=0.3  at=move 1@0.00  need=0.25
+PASS  clearance    v1 | h1                        min_gap_mm=0.3  at=move 2@0.00  need=0.25
+PASS  clearance    v0 | h1                        min_gap_mm=0.3  at=move 3@0.00  need=0.25
+PASS  clearance    h1 | lid                       min_gap_mm=0.3  at=move 3@0.00  need=0.25
+PASS  clearance    stand | marble                 min_gap_mm=0.334  at=marble drops@1.00  need=0.25  exempt=allow_contact
+PASS  clearance    stand | key0                   min_gap_mm=0.34  at=keys turn@0.67  need=0.25  exempt=allow_contact
+PASS  clearance    stand | key2                   min_gap_mm=0.34  at=keys turn@0.67  need=0.25  exempt=allow_contact
+PASS  clearance    stand | key1                   min_gap_mm=0.34  at=keys turn@0.83  need=0.25  exempt=allow_contact
+PASS  clearance    stand | key3                   min_gap_mm=0.34  at=keys turn@0.83  need=0.25  exempt=allow_contact
+PASS  clearance    deck | key0                    min_gap_mm=0.341  at=keys turn@0.17  need=0.25  exempt=allow_contact
+PASS  clearance    deck | key2                    min_gap_mm=0.341  at=keys turn@0.17  need=0.25  exempt=allow_contact
+PASS  clearance    deck | key1                    min_gap_mm=0.341  at=keys turn@0.67  need=0.25  exempt=allow_contact
+PASS  clearance    deck | key3                    min_gap_mm=0.341  at=keys turn@0.67  need=0.25  exempt=allow_contact
+PASS  clearance    v1 | marble                    min_gap_mm=0.45  at=marble drops@0.50  need=0.25  exempt=allow_contact
+PASS  clearance    v0 | marble                    min_gap_mm=0.45  at=marble drops@0.50  need=0.25  exempt=allow_contact
+PASS  clearance    v1 | lid                       min_gap_mm=0.5  at=move 2@0.00  need=0.25
+PASS  clearance    v0 | lid                       min_gap_mm=0.5  at=move 7@0.00  need=0.25
+PASS  clearance    lid | marble                   min_gap_mm=0.65  at=marble drops@0.00  need=0.25  exempt=allow_contact
+PASS  clearance    deck | marble                  min_gap_mm=1.562  at=marble drops@0.50  need=0.25  exempt=allow_contact
+PASS  clearance    stand | v1                     min_gap_mm=1.8  at=move 2@0.00  need=0.25
+PASS  clearance    stand | v0                     min_gap_mm=1.8  at=move 7@0.00  need=0.25
+PASS  clearance    v1 | key0                      min_gap_mm=2.475  at=keys turn@0.83  need=0.25
+PASS  clearance    v0 | key2                      min_gap_mm=2.475  at=keys turn@0.83  need=0.25
+PASS  clearance    stand | h0                     min_gap_mm=>=3  at=move 1@0.00  need=0.25
+PASS  clearance    h0 | h1                        min_gap_mm=>=3  at=move 1@0.00  need=0.25
+PASS  clearance    h0 | key0                      min_gap_mm=>=3  at=move 1@0.00  need=0.25
+PASS  clearance    h0 | key1                      min_gap_mm=>=3  at=move 1@0.00  need=0.25
+PASS  clearance    h0 | key2                      min_gap_mm=>=3  at=move 1@0.00  need=0.25
+PASS  clearance    h0 | key3                      min_gap_mm=>=3  at=move 1@0.00  need=0.25
+PASS  clearance    v0 | v1                        min_gap_mm=>=3  at=move 2@0.00  need=0.25
+PASS  clearance    v1 | key1                      min_gap_mm=>=3  at=move 2@0.00  need=0.25
+PASS  clearance    v1 | key2                      min_gap_mm=>=3  at=move 2@0.00  need=0.25
+PASS  clearance    v1 | key3                      min_gap_mm=>=3  at=move 2@0.00  need=0.25
+PASS  clearance    stand | h1                     min_gap_mm=>=3  at=move 3@0.00  need=0.25
+PASS  clearance    h1 | key0                      min_gap_mm=>=3  at=move 3@0.00  need=0.25
+PASS  clearance    h1 | key1                      min_gap_mm=>=3  at=move 3@0.00  need=0.25
+PASS  clearance    h1 | key2                      min_gap_mm=>=3  at=move 3@0.00  need=0.25
+PASS  clearance    h1 | key3                      min_gap_mm=>=3  at=move 3@0.00  need=0.25
+PASS  clearance    v0 | key0                      min_gap_mm=>=3  at=move 7@0.00  need=0.25
+PASS  clearance    v0 | key1                      min_gap_mm=>=3  at=move 7@0.00  need=0.25
+PASS  clearance    v0 | key3                      min_gap_mm=>=3  at=move 7@0.00  need=0.25
+PASS  clearance    key0 | marble                  min_gap_mm=>=3  at=marble drops@0.00  need=0.25
+PASS  clearance    key1 | marble                  min_gap_mm=>=3  at=marble drops@0.00  need=0.25
+PASS  clearance    key2 | marble                  min_gap_mm=>=3  at=marble drops@0.00  need=0.25
+PASS  clearance    key3 | marble                  min_gap_mm=>=3  at=marble drops@0.00  need=0.25
+PASS  clearance    key0 | key1                    min_gap_mm=>=3  at=keys turn@0.00  need=0.25
+PASS  clearance    key0 | key2                    min_gap_mm=>=3  at=keys turn@0.00  need=0.25
+PASS  clearance    key0 | key3                    min_gap_mm=>=3  at=keys turn@0.00  need=0.25
+PASS  clearance    key1 | key2                    min_gap_mm=>=3  at=keys turn@0.00  need=0.25
+PASS  clearance    key1 | key3                    min_gap_mm=>=3  at=keys turn@0.00  need=0.25
+PASS  clearance    key2 | key3                    min_gap_mm=>=3  at=keys turn@0.00  need=0.25
+
+OK: 213 passed, 0 failed, 0 warnings

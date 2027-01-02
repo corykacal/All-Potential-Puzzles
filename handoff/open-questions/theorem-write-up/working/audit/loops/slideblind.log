@@ -1,0 +1,23 @@
+'SlideBlind.meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlideBlind.one_program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlideBlind.sliding_puzzle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SlideBlind.turns_keep_apart' does not depend on any axioms
+@SlideBlind.one_program : ∀ {I M : Type} (Z : SlideBlind.Sliding I M) (all : List (I → Int)),
+  (∀ (m : M) (s : I → Int), s ∈ all → Z.push m s ∈ all) →
+    ∀ {B D : Nat},
+      (∀ (i : I), ∃ lo, ∀ (s : I → Int), s ∈ all → lo ≤ s i ∧ s i ≤ lo + ↑B) →
+        ∀ (goal : I → Int),
+          (∀ (s : I → Int), s ∈ all → ∃ w, w.length ≤ D ∧ Z.run w s = goal) →
+            ∃ prog,
+              2 * prog.length ≤ all.length * (B * (D * (D + 1)) + 2 * D) ∧
+                ∀ (s : I → Int), s ∈ all → Z.run prog s = goal
+@SlideBlind.sliding_puzzle : ∀ {I M : Type} (names : List I),
+  (∀ (i : I), i ∈ names) →
+    ∀ {B : Nat} (L : (I → Int) → Prop),
+      (∀ (s : I → Int), L s → ∀ (i : I), 0 ≤ s i ∧ s i ≤ ↑B) →
+        ∀ (shift : M → I → Int),
+          (∀ (m : M), ∃ m', ∀ (i : I), shift m' i = -shift m i) →
+            ∀ (goal : I → Int),
+              ∃ prog,
+                ∀ (s : I → Int),
+                  L s → (∃ w, (SlideBlind.board shift L).run w s = goal) → (SlideBlind.board shift L).run prog s = goal

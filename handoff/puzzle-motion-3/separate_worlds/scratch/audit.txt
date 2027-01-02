@@ -1,0 +1,5 @@
+/tmp/tmp.cz4rM3hk1l/all.lean:1975:9: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.cz4rM3hk1l/all.lean:2293:7: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+exit 0; theorems audited: 26; nonstandard: 0

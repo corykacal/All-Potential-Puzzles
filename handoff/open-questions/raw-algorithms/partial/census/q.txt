@@ -1,0 +1,51 @@
+== Proved here
+index/theorems.md:95  grid_motion  (theorem lean [M T], 335 tokens)
+  For parts made of unit cubes that only translate, a continuous motion joins two arrangements exactly when steps that slide a group of parts one full cell along one axis join the rounded arrangements. Shapes, sizes and the number of axes are free. Rectangular ...
+index/theorems.md:51  loops_kept  (theorem lean [M], 210 tokens)
+  Every set of legal settings of n two-place pieces has a machine of plates and rods with the same solutions of every visible length and the same loops, so the same fundamental group. A rod slides in two directions and each condition is about one plate and one ...
+index/theorems.md:109  plates_on_rods  (theorem lean [M], 441 tokens)
+  ... From a circuit with g gates on n switches the box has 37n+40g+19 parts. A finite puzzle whose moves change many parts at once is such a box under a reading of the plates exactly when every move can be undone. With `grid_motion`, continuous sliding joins two ...
+== Checked by Lean
+proofs/LatticeBoard.lean:192  LatticeBoard.Slides  (lean, 68 tokens)
+  /-- The bead moves one cell at a time and stops in front of a wall. -/ inductive Slides (B : Board d) (c : Call d) : Point d → Point d → Prop | stop {p} : next c p ∉ B.cells → Slides B c p p | move {p q} : next c p ∈ B.cells → Slides B c (next c p) q → Slides ...
+proofs/LongPlays.lean:667  LongPlays.rings_choice  (lean, 84 tokens)
+  /-- At most two moves are possible at any pose, one in each direction along the track. -/ theorem rings_choice {a b c : Fin n → Nat} (lp : (rings n).Legal p) (la : (rings n).Legal a) (lb : (rings n).Legal b) (lc : (rings n).Legal c) (pa : ∃ i, Slide i p a) ...
+proofs/PuzzleLimits.lean:769  PuzzleLimits.ring  (lean, 46 tokens)
+  /-- `n` positions in a ring. A move goes to one of the two neighbours. -/ def ring (n : Nat) : Puzzle (Fin n) where move p q := p ≠ q ∧ (Next p q ∨ Next q p) changes _ h := h.1 rfl
+== Claims in the catalog
+research/families.csv:491  sleeve  (claim proof, 121 tokens)
+  two laps visit settings witnessing every pin extremum. Limit: ideal slotted levers with both neighboring connections enforced
+research/families.csv:904  ring_counts  (claim lean, 87 tokens)
+  equal counts for every word. Limit: row coverage needs extra memory
+research/families.csv:806  puck  (claim census, 81 tokens)
+  4 of 196 pass. Limit: strict clearance
+== Published results
+index/known.md:605  unit_robots  (known [M bound], 173 tokens)
+  Equal unit squares among polygonal walls are PSPACE-hard to rearrange, with and without labels (Theorems 12 and 13 of the first). So are colored discs of two sizes (Theorems 6 and 7 of the second).
+index/known.md:42  sliding_hardness  (known [M limit], 90 tokens)
+  Sliding blocks and similar puzzles are PSPACE-complete through small planar gadgets.
+index/known.md:490  gray_code_puzzles  (known [M cost], 142 tokens)
+  The states of these puzzles follow a Gray code and their graphs are paths, so shortest solutions are exponentially long.
+== Routes that failed
+index/dead_ends.md:222  plate_with_one_bar  (dead end [M limit], 85 tokens)
+  Carry every complex of dimension two with one sliding plate and one straight bar or ring. All positions then lie in ordinary space, so first homology has no torsion and the projective plane is impossible.
+index/dead_ends.md:152  reverse_by_pairs  (dead end [M limit], 86 tokens)
+  Play a puzzle in which a loop equals its own reverse, or has finite order, with parts on tracks and rules between pairs. Such a closed play would be shrinkable already.
+index/dead_ends.md:243  manifold_with_2d_bars  (dead end [M limit], 97 tokens)
+  Realize a closed hyperbolic surface or manifold of dimension d with 2d straight bars, using longer tracks. With 2d bars the homology in degree d is spanned by products of d flat rings, so the only closed d-manifold is that torus.
+== Open questions
+research/open_questions.md:167  When does a ring board with shaped doors keep every mix solvable?  (open [example], 114 tokens)
+  | [When does a ring board with shaped doors keep every mix solvable?](puzzles/puzzle_dead_ends.md) | On six small layouts 48 of 362 door placements kept every mix solvable, exactly those with both doors at one crossing. That is a search, not a proof. Without ...
+research/open_questions.md:162  Which unbuilt puzzle survives a real print?  (open [example], 96 tokens)
+  | [Which unbuilt puzzle survives a real print?](puzzles/puzzle_ideas_turning.md) | The [17 ideas that turn, tip, roll or fold](puzzles/puzzle_ideas_turning.md) and the [12 that slide or lock](puzzles/puzzle_ideas_sliding.md) are computed only. Each entry ...
+research/open_questions.md:67  Do three solver numbers predict what players find hard?  (open [example], 134 tokens)
+  ... For sliding blocks the shortest length works well. No study covers printed sliding, tilting, rolling or dial puzzles. | (example) Write one shared program that reports shortest length, group switches and guided walk for any of our solvers. Compare its ranking ...
+== Notes
+research/words/braid_family.md:23  Spindle | A finite bead puzzle for an unbounded crossing record > The bead mechanism  (note, 124 tokens)
+  Place $m$ distinct beads at tips $0,\ldots,m-1$ of a star. An extra tip $*$ and the center are empty. A transfer from an occupied tip to the empty one slides its bead first to the center and then outward. These are two strokes. To exchange tips $i,j$, move ...
+research/background/topology.md:79  What stays tangled when a puzzle changes form? > Two beads on a cross  (note, 125 tokens)
+  ... The markers are the disk centers. Arms meet at $O$ and end at tips $0,1,2,3$. Equal diameter $0<d<1$ is required. Centers must stay at least $d$ apart. Assume no lifting and sufficient body room around the tracks. Initially the two centers are at $O$ and tip ...
+research/puzzles/puzzle_dead_ends.md:84  Puzzle ideas that were dropped, and why > Boxes, locks and trapped parts  (note, 688 tokens)
+  ... - **Square lid with a maze at each corner, lid on four pegs:** reads slower than three mazes on one ring, or is one flat maze. - **Two trapdoors as an airlock, flip-and-slide portcullis:** a weaker Hourglass. - **Rods through a cube, crossing drawers, hidden ...
+
+Read the closest ones with --read. Then search the web for a published theorem before proving it.
