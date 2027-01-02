@@ -1,6 +1,6 @@
 /-!
-WORK IN PROGRESS. So far this file holds the definitions. Still unproved: the places of
-every part, the contacts of plates and rods, the play and the theorem itself.
+WORK IN PROGRESS. So far this file holds the definitions, the places of the parts and the
+contacts of plates and rods. Still unproved: the play and the theorem itself.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -209,5 +209,227 @@ def build (code : V ⊕ H → Nat) (N : Nat) (F : List (Rule (V ⊕ H))) : Box V
     | .inl i => (plan code N F).plate (code i)
     | .inr r => (plan code N F).rod (r.val : Int)
   shown v := .inl (.inl v)
+
+/-! ### Where the parts can be -/
+
+/-- Every arm lies in a layer of a chamber, and the plate of this chamber has a large hole
+for the rod. -/
+structure Plan.Sound (D : Plan) : Prop where
+  layer : ∀ r y, D.arm r y → 0 ≤ y ∧ y < 3 * D.plates ∧ y % 3 ≠ 0
+  hole : ∀ r i s, s = 0 ∨ s = 1 → D.arm r (3 * i + 1 + s) → D.named r i
+
+/-- A plate fits only into its own chamber, and there it has two places. -/
+theorem plate_place (D : Plan) (i : Int) (i0 : 0 ≤ i) (iN : i < D.plates) (d : Place)
+    (h : ∀ x y z, Covers (D.plate i) d x y z → D.hollow x y z) :
+    d.1 = 0 ∧ (d.2.1 = 0 ∨ d.2.1 = 1) ∧ d.2.2 = 0 := by
+  obtain ⟨dx, dy, dz⟩ := d
+  have a := h (-1 - i + dx) (3 * i + 1 + dy) (-1 + dz)
+    ⟨by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+      by simp only; omega, by simp only; omega⟩
+  have b := h (8 * D.rods + dx) (3 * i + 1 + dy) (3 + D.plates - i + dz)
+    ⟨by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+      by simp only; omega, by simp only; omega⟩
+  simp only [Plan.hollow, Plan.window] at a b ⊢
+  omega
+
+/-- A rod fits only into its own window. There it has two places across and two places up
+and down, and it cannot move along its length. A spoiled rod fits nowhere. -/
+theorem rod_place (D : Plan) (r : Int) (r0 : 0 ≤ r) (rM : r < D.rods) (d : Place)
+    (h : ∀ x y z, Covers (D.rod r) d x y z → D.hollow x y z) :
+    (d.1 = 0 ∨ d.1 = 1) ∧ d.2.1 = 0 ∧ (d.2.2 = 0 ∨ d.2.2 = 1) ∧ ¬ D.spoiled r := by
+  obtain ⟨dx, dy, dz⟩ := d
+  have core : ∀ t, -1 - r ≤ t → t ≤ 3 * D.plates + D.rods - r →
+      D.hollow (8 * r + 2 + dx) (t + dy) dz := fun t t0 t1 =>
+    h _ _ _ ⟨by simp only; omega, .inl ⟨by simp only; omega, by simp only; omega,
+      by simp only; omega⟩⟩
+  have row : ∀ k, k = 1 ∨ k = 2 → ∀ y, y = -1 ∨ y = 3 * (D.plates : Int) + 1 →
+      D.hollow (8 * r + 2 + dx + k) (y + dy) dz := fun k hk y hy =>
+    h _ _ _ ⟨by simp only; omega, .inr (.inl ⟨by simp only; omega, by simp only; omega⟩)⟩
+  have low := core (-1 - r) (by omega) (by omega)
+  have high := core (3 * D.plates + D.rods - r) (by omega) (by omega)
+  have bound : r - D.rods < dy ∧ dy ≤ r := by
+    simp only [Plan.hollow, Plan.window] at low high
+    omega
+  have mid : D.window (8 * r + 2 + dx) dz := by
+    have m := core (-dy) (by omega) (by omega)
+    simp only [Plan.hollow] at m
+    rcases m with m | m | m | m | m
+    · omega
+    · exact m.2.2.2
+    · omega
+    · omega
+    · omega
+  have long : dy = r - (8 * r + 2 + dx) / 8 := by
+    simp only [Plan.hollow, Plan.window] at low high mid
+    omega
+  have still : dy = 0 := by
+    have a1 := row 1 (by omega) (-1) (by omega)
+    have a2 := row 2 (by omega) (-1) (by omega)
+    have b1 := row 1 (by omega) (3 * D.plates + 1) (by omega)
+    have b2 := row 2 (by omega) (3 * D.plates + 1) (by omega)
+    simp only [Plan.hollow, Plan.window] at a1 a2 b1 b2 mid
+    have up : ¬ 0 < dy := by omega
+    have down : ¬ dy < 0 := by omega
+    omega
+  simp only [Plan.window] at mid
+  refine ⟨by simp only; omega, still, by simp only; omega, fun sp => ?_⟩
+  have wide : D.hollow (8 * r + 6 + dx) (-1 + dy) dz :=
+    h _ _ _ ⟨by simp only; omega, .inr (.inr (.inr ⟨sp, by simp only; omega,
+      by simp only; omega⟩))⟩
+  simp only [Plan.hollow, Plan.window] at wide
+  omega
+
+/-- A plate fits into both places of its chamber. -/
+theorem plate_fits (D : Plan) (i : Int) (i0 : 0 ≤ i) (iN : i < D.plates) (s : Int)
+    (hs : s = 0 ∨ s = 1) (x y z : Int) (h : Covers (D.plate i) (0, s, 0) x y z) :
+    D.hollow x y z := by
+  obtain ⟨h1, h2, h3, h4, h5, -⟩ := h
+  simp only at h1 h2 h3 h4 h5
+  exact .inl (by omega)
+
+/-- A rod that is not spoiled fits into all four places of its window. -/
+theorem rod_fits (D : Plan) (sound : D.Sound) (r : Int) (r0 : 0 ≤ r) (rM : r < D.rods)
+    (good : ¬ D.spoiled r) (p q : Int) (hp : p = 0 ∨ p = 1) (hq : q = 0 ∨ q = 1)
+    (x y z : Int) (h : Covers (D.rod r) (p, 0, q) x y z) : D.hollow x y z := by
+  obtain ⟨hz, h⟩ := h
+  simp only [good, false_and, or_false] at hz h
+  rcases h with h | h | ⟨arm, h⟩
+  · have win : D.window x z := by
+      unfold Plan.window
+      omega
+    have layers : y ≤ -2 ∨ (y = -1 ∨ y = 3 * (D.plates : Int) + 1) ∨
+        (0 ≤ y ∧ y ≤ 3 * (D.plates : Int) ∧ y % 3 = 0) ∨
+        (0 ≤ y ∧ y < 3 * (D.plates : Int) ∧ y % 3 ≠ 0) ∨ 3 * (D.plates : Int) + 2 ≤ y := by
+      omega
+    rcases layers with c | c | c | c | c
+    · exact .inr (.inr (.inr (.inl ⟨c, by omega, win⟩)))
+    · exact .inr (.inr (.inl ⟨c, by omega, by omega, by omega, by omega, by omega, by omega⟩))
+    · exact .inr (.inl ⟨c.1, c.2.1, c.2.2, win⟩)
+    · exact .inl ⟨c.1, c.2.1, c.2.2, by omega, by omega, by omega, by omega⟩
+    · exact .inr (.inr (.inr (.inr ⟨c, by omega, win⟩)))
+  · exact .inr (.inr (.inl ⟨by omega, by omega, by omega, by omega, by omega, by omega,
+      by omega⟩))
+  · have l := sound.layer _ _ arm
+    simp only [Int.sub_zero] at l
+    exact .inl ⟨l.1, l.2.1, l.2.2, by omega, by omega, by omega, by omega⟩
+
+/-- Plates in different chambers never touch each other. -/
+theorem plates_apart (D : Plan) (i j : Int) (ne : i ≠ j) (s t : Int) (hs : s = 0 ∨ s = 1)
+    (ht : t = 0 ∨ t = 1) (x y z : Int) (h : Covers (D.plate i) (0, s, 0) x y z)
+    (g : Covers (D.plate j) (0, t, 0) x y z) : False := by
+  have a := h.1
+  have b := g.1
+  simp only at a b
+  omega
+
+/-- A cube of a rod lies at the height of the rod and between the walls of its own columns.
+Outside the window and the end rooms it is a cube of an arm. -/
+theorem rod_cube (D : Plan) (r : Int) (good : ¬ D.spoiled r) (p q : Int)
+    (hp : p = 0 ∨ p = 1) (x y z : Int) (h : Covers (D.rod r) (p, 0, q) x y z) :
+    z = q ∧ x / 8 = r ∧ x % 8 ≤ 5 ∧
+      ((2 ≤ x % 8 ∧ x % 8 ≤ 3) ∨ (y = -1 ∨ y = 3 * D.plates + 1) ∨
+        (D.arm r y ∧ (x % 8 = 0 → p = 0) ∧ (x % 8 = 5 → p = 1))) := by
+  obtain ⟨hz, h⟩ := h
+  simp only [good, false_and, or_false, Int.sub_zero] at hz h
+  refine ⟨by omega, ?_⟩
+  rcases h with h | h | ⟨arm, h⟩
+  · exact ⟨by omega, by omega, .inl (by omega)⟩
+  · exact ⟨by omega, by omega, .inr (.inl h.1)⟩
+  · exact ⟨by omega, by omega, .inr (.inr ⟨arm, by omega, by omega⟩)⟩
+
+/-- A cube of a plate in the columns of a rod that it knows is one of the cubes left
+standing in the corners of the hole. -/
+theorem plate_cube (D : Plan) (i s x y z : Int) (h : Covers (D.plate i) (0, s, 0) x y z)
+    (x0 : 0 ≤ x) (xM : x < 8 * D.rods) (z0 : 0 ≤ z) (z1 : z ≤ 1) (x5 : x % 8 ≤ 5) :
+    y = 3 * i + 1 + s ∧ (x % 8 ≤ 1 ∨ 4 ≤ x % 8) ∧ (D.named (x / 8) i →
+      (x % 8 = 0 ∧ z = 0 ∧ D.stop (x / 8) 0 i) ∨ (x % 8 = 5 ∧ z = 0 ∧ D.stop (x / 8) 1 i) ∨
+      ((x % 8 = 0 ∨ x % 8 = 5) ∧ z = 1 ∧ D.stop (x / 8) 2 i)) := by
+  obtain ⟨hy, -, -, -, -, g⟩ := h
+  simp only [Int.sub_zero] at hy g
+  refine ⟨by omega, ?_⟩
+  rcases g with g | g | g | g | g | g | g | g | g
+  · omega
+  · omega
+  · omega
+  · omega
+  · omega
+  · exact ⟨g.1, fun n => absurd n g.2⟩
+  · exact ⟨by omega, fun _ => .inl g⟩
+  · exact ⟨by omega, fun _ => .inr (.inl g)⟩
+  · exact ⟨by omega, fun _ => .inr (.inr g)⟩
+
+/-- Rods in different windows never touch each other. -/
+theorem rods_apart (D : Plan) (r s : Int) (ne : r ≠ s) (p q u v : Int) (hp : p = 0 ∨ p = 1)
+    (hu : u = 0 ∨ u = 1) (rs : ¬ D.spoiled r) (ss : ¬ D.spoiled s) (x y z : Int)
+    (h : Covers (D.rod r) (p, 0, q) x y z) (g : Covers (D.rod s) (u, 0, v) x y z) : False :=
+  ne ((rod_cube D r rs p q hp x y z h).2.1.symm.trans (rod_cube D s ss u v hu x y z g).2.1)
+
+/-- The choice that a rod uses in a place: number 2 in the upper places, and number 0 or 1
+in the lower places. -/
+def pick (p q : Int) : Nat := if q = 1 then 2 else if p = 1 then 1 else 0
+
+/-- A rod and a plate share a cube exactly when the rod has arms in the layer of the plate
+and the plate stops them at the choice that the rod uses. -/
+theorem contact (D : Plan) (sound : D.Sound) (r i : Int) (r0 : 0 ≤ r) (rM : r < D.rods)
+    (i0 : 0 ≤ i) (iN : i < D.plates) (good : ¬ D.spoiled r) (p q s : Int)
+    (hp : p = 0 ∨ p = 1) (hq : q = 0 ∨ q = 1) (hs : s = 0 ∨ s = 1) :
+    (∃ x y z, Covers (D.rod r) (p, 0, q) x y z ∧ Covers (D.plate i) (0, s, 0) x y z) ↔
+      D.arm r (3 * i + 1 + s) ∧ D.stop r (pick p q) i := by
+  constructor
+  · rintro ⟨x, y, z, h, g⟩
+    obtain ⟨hz, hx, x5, h⟩ := rod_cube D r good p q hp x y z h
+    obtain ⟨hy, side, g⟩ := plate_cube D i s x y z g (by omega) (by omega) (by omega)
+      (by omega) x5
+    rcases h with h | h | ⟨arm, left, right⟩
+    · omega
+    · omega
+    · rw [hy] at arm
+      rw [hx] at g
+      refine ⟨arm, ?_⟩
+      rcases g (sound.hole r i s hs arm) with ⟨a, b, c⟩ | ⟨a, b, c⟩ | ⟨-, b, c⟩
+      · have : pick p q = 0 := by
+          unfold pick
+          rw [if_neg (by omega), if_neg (by omega)]
+        exact this ▸ c
+      · have : pick p q = 1 := by
+          unfold pick
+          rw [if_neg (by omega), if_pos (by omega)]
+        exact this ▸ c
+      · have : pick p q = 2 := by
+          unfold pick
+          rw [if_pos (by omega)]
+        exact this ▸ c
+  · rintro ⟨arm, stop⟩
+    have hr0 : (8 * r) / 8 = r := by omega
+    have hr5 : (8 * r + 5) / 8 = r := by omega
+    rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
+    · refine ⟨8 * r, 3 * i + 1 + s, 0, ⟨by simp only; omega, .inr (.inr (.inl ⟨?_, ?_⟩))⟩,
+        by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+        by simp only; omega, ?_⟩
+      · simpa only [Int.sub_zero] using arm
+      · simp only; omega
+      · simp only [Int.sub_zero, hr0]
+        exact .inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨by omega, trivial, stop⟩))))))
+    · refine ⟨8 * r, 3 * i + 1 + s, 1, ⟨by simp only; omega, .inr (.inr (.inl ⟨?_, ?_⟩))⟩,
+        by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+        by simp only; omega, ?_⟩
+      · simpa only [Int.sub_zero] using arm
+      · simp only; omega
+      · simp only [Int.sub_zero, hr0]
+        exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨by omega, trivial, stop⟩)))))))
+    · refine ⟨8 * r + 5, 3 * i + 1 + s, 0, ⟨by simp only; omega, .inr (.inr (.inl ⟨?_, ?_⟩))⟩,
+        by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+        by simp only; omega, ?_⟩
+      · simpa only [Int.sub_zero] using arm
+      · simp only; omega
+      · simp only [Int.sub_zero, hr5]
+        exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨by omega, trivial, stop⟩)))))))
+    · refine ⟨8 * r + 5, 3 * i + 1 + s, 1, ⟨by simp only; omega, .inr (.inr (.inl ⟨?_, ?_⟩))⟩,
+        by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+        by simp only; omega, ?_⟩
+      · simpa only [Int.sub_zero] using arm
+      · simp only; omega
+      · simp only [Int.sub_zero, hr5]
+        exact .inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨by omega, trivial, stop⟩)))))))
 
 end PlatesOnRods
