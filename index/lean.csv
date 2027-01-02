@@ -37,6 +37,7 @@ DelayProfile,optimum minimum_profile,Fewest shared slots when each letter has a 
 DelaySlots,exact,Fewest slots for a finite move limit equal the states plus the sum of worst deficits,DelayProfile,O
 Departure,no_fork obstructed paused factor,A local fork forbids immediate departure; with waiting allowed the decoder is a homotopy equivalence,,D
 DetentTheorem,readings,Fewest adjustable readings equal the fewest chains that partition all trials and pass the product test,MeterProduct,O
+Directions,joined_iff pushes_exact slides_exact visible_exact three_off,"If all parts slide along one line, hidden ones included, then two arrangements are joined exactly when no part has to pass another, the shortest play moves every part straight to its place, and ""at least one of three"" cannot be built; the two-direction box is unfinished",,M limit
 Docking,criterion lineCost overlap,When two machines can be joined at a station and what the join costs,,O
 DockRank,five_three selected_only sharp,Memory needed at a two-sided join; rank bound is sharp,,O
 Exchange,shortest census,The Exchange board has shortest solution six moves with the listed census,,example

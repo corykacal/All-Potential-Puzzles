@@ -397,6 +397,15 @@ Search the web before proving something, then record here what was found. `says`
 - for: M A limit
 - where: research/bars/relay_bars.md
 
+### distributive_polyhedra
+- cite: Felsner, Knauer, Distributive lattices, polyhedra, and generalized flow, European Journal of Combinatorics 32 (2011) 45-59, https://arxiv.org/abs/0811.1541
+- says: A polyhedron that contains the smaller and the larger of any two of its points, taken coordinate by coordinate, is a distributive lattice. Its bounding hyperplanes are characterized.
+- read: abstract and definitions.
+- gives: The legal places of parts that slide along one line are of this kind, since every contact compares two places. This is the reason why such puzzles are easy.
+- use: `one_direction` adds the solids, the hidden parts and the exact lengths of plays.
+- for: M limit
+- where: research/universal/directions.md
+
 ### two_variable_systems
 - cite: Kimura, Suzuki, Trichotomy for the reconfiguration problem of integer linear systems, 2019, https://arxiv.org/abs/1911.02786
 - says: With at most two variables in each inequality the solutions are closed under medians (Proposition 3.2), greedy play works (Lemma 3.4, Proposition 3.8) and distances are at most the number of values times the number of variables (3.7, 3.9). One move may change a variable to any value.
