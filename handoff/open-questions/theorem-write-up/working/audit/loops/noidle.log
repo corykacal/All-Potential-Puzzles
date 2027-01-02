@@ -1,0 +1,130 @@
+'UniversalPuzzle.small_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.one_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.machine_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.same_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.every_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.quiet_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.both_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.right_idles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.right_not_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.exact_of_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.Exact.plays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.Exact.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.once_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.small_exact_pictures' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.small_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.one_box_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoIdleLoops.exact_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@quiet_walks : ∀ {S V : Type} {g : Nat} {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g}
+  {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool} {s t : UniversalPuzzle.Piece V g → Bool}
+  {l m : List (UniversalPuzzle.Piece V g → Bool)} [inst : UniversalPuzzle.Listed V],
+  Walk (UniversalPuzzle.Fits C out σ) s l t →
+    Walk (UniversalPuzzle.Fits C out σ) s m t →
+      (∀ (u : UniversalPuzzle.Piece V g → Bool), u ∈ l → UniversalPuzzle.shown u = UniversalPuzzle.shown s) →
+        (∀ (u : UniversalPuzzle.Piece V g → Bool), u ∈ m → UniversalPuzzle.shown u = UniversalPuzzle.shown s) →
+          Deform (UniversalPuzzle.Fits C out σ) s l m
+@NoIdleLoops.same_trace : ∀ {S V : Type} {g : Nat} [inst : UniversalPuzzle.Listed V]
+  {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g} {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool}
+  {s t : UniversalPuzzle.Piece V g → Bool} {l m : List (UniversalPuzzle.Piece V g → Bool)},
+  NoIdleLoops.Walk (UniversalPuzzle.Fits C out σ) s l t →
+    NoIdleLoops.Walk (UniversalPuzzle.Fits C out σ) s m t →
+      (NoIdleLoops.Deform (UniversalPuzzle.Fits C out σ) s l m ↔
+        NoIdleLoops.Same NoIdleLoops.turn (NoIdleLoops.trace s l) (NoIdleLoops.trace s m))
+@NoIdleLoops.both_orders : ∀ {S V : Type} {g : Nat} [inst : UniversalPuzzle.Listed V]
+  {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g} {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool}
+  {x y : V → Bool},
+  x ≠ y →
+    UniversalPuzzle.Says C out σ x y →
+      UniversalPuzzle.Says C out σ y x →
+        ∃ l,
+          NoIdleLoops.Walk (UniversalPuzzle.Fits C out σ) (UniversalPuzzle.resting false x) l
+              (UniversalPuzzle.resting false x) ∧
+            NoIdleLoops.solution UniversalPuzzle.shown (UniversalPuzzle.resting false x) l = [(x, y), (y, x)] ∧
+              ¬NoIdleLoops.Deform (UniversalPuzzle.Fits C out σ) (UniversalPuzzle.resting false x) l []
+@NoIdleLoops.right_idles : ∀ {P S V : Type} {g : Nat} [inst : UniversalPuzzle.Listed V]
+  {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g} {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool}
+  {x y : V → Bool} {Z : UniversalPuzzle.Puzzle P} {pos : (V → Bool) → P},
+  UniversalPuzzle.Right C out σ pos Z →
+    x ≠ y →
+      pos x = pos y →
+        ∃ l,
+          NoIdleLoops.Walk (UniversalPuzzle.Fits C out σ) (UniversalPuzzle.resting false x) l
+              (UniversalPuzzle.resting false x) ∧
+            NoIdleLoops.solution (fun s => pos (UniversalPuzzle.shown s)) (UniversalPuzzle.resting false x) l = [] ∧
+              ¬NoIdleLoops.Deform (UniversalPuzzle.Fits C out σ) (UniversalPuzzle.resting false x) l []
+@NoIdleLoops.right_not_exact : ∀ {P S V : Type} {g : Nat} [inst : UniversalPuzzle.Listed V]
+  {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g} {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool}
+  {Z : UniversalPuzzle.Puzzle P} {pos : (V → Bool) → P} {d : Nat},
+  Z.Undoable →
+    (∀ (p : P), ∃ x, pos x = p) →
+      UniversalPuzzle.Right C out σ pos Z →
+        ∀ {p q : P},
+          Z.move p q → ¬NoIdleLoops.Exact (UniversalPuzzle.Fits C out σ) (fun s => pos (UniversalPuzzle.shown s)) Z d
+@NoIdleLoops.exact_of_once : ∀ {P S V : Type} {g : Nat} [inst : UniversalPuzzle.Listed V]
+  {C : UniversalPuzzle.Gates (UniversalPuzzle.Input V S) g} {out : UniversalPuzzle.Input V S ⊕ Fin g} {σ : S → Bool}
+  {Z : UniversalPuzzle.Puzzle P} {pos : (V → Bool) → P},
+  (∀ (p : P), ∃ x, pos x = p) →
+    (∀ (x y : V → Bool), pos x = pos y → x = y) →
+      (∀ (x y : V → Bool),
+          x ≠ y →
+            (Z.move (pos x) (pos y) ↔ UniversalPuzzle.Says C out σ x y ∨ UniversalPuzzle.Says C out σ y x) ∧
+              ¬(UniversalPuzzle.Says C out σ x y ∧ UniversalPuzzle.Says C out σ y x)) →
+        NoIdleLoops.Exact (UniversalPuzzle.Fits C out σ) (fun s => pos (UniversalPuzzle.shown s)) Z
+          (2 * (4 * UniversalPuzzle.size V + 6 * g + 6))
+@NoIdleLoops.small_exact : ∀ {P V : Type} {g : Nat} [inst : UniversalPuzzle.Listed V] {Z : UniversalPuzzle.Puzzle P},
+  Z.Undoable →
+    P →
+      ∀ (main : P → V → Bool),
+        (∀ (p q : P), main p = main q → p = q) →
+          ∀ (C : UniversalPuzzle.Gates (UniversalPuzzle.Input V Empty) g)
+            (a b c : UniversalPuzzle.Input V Empty ⊕ Fin g),
+            (∀ (x y : V → Bool), UniversalPuzzle.Says C a (fun e => e.elim) x y ↔ ∃ p, x = main p) →
+              (∀ (x y : V → Bool), UniversalPuzzle.Says C b (fun e => e.elim) x y ↔ ∃ p, y = main p) →
+                (∀ (p q : P), p ≠ q → (UniversalPuzzle.Says C c (fun e => e.elim) (main p) (main q) ↔ Z.move p q)) →
+                  ∃ K x F read,
+                    UniversalPuzzle.Short F ∧
+                      F.length = 66 * UniversalPuzzle.size V + 7 * g + 80 ∧
+                        UniversalPuzzle.size K = 28 * UniversalPuzzle.size V + 3 * g + 37 ∧
+                          NoIdleLoops.Exact (UniversalPuzzle.Meets F) read Z
+                            (104 * UniversalPuzzle.size V + 12 * g + 144)
+@NoIdleLoops.small_exact_pictures : ∀ {P V : Type} {g : Nat} [inst : UniversalPuzzle.Listed V]
+  {Z : UniversalPuzzle.Puzzle P},
+  Z.Undoable →
+    ∀ {pos : (V → Bool) → P},
+      (∀ (p : P), ∃ x, pos x = p) →
+        (∀ (x y : V → Bool), pos x = pos y → x = y) →
+          ∀ (C : UniversalPuzzle.Gates (UniversalPuzzle.Input V Empty) g) (out : UniversalPuzzle.Input V Empty ⊕ Fin g),
+            UniversalPuzzle.Right C out (fun e => e.elim) pos Z →
+              ∃ K x F read,
+                UniversalPuzzle.Short F ∧
+                  F.length = 45 * UniversalPuzzle.size V + 7 * g + 38 ∧
+                    UniversalPuzzle.size K = 19 * UniversalPuzzle.size V + 3 * g + 19 ∧
+                      NoIdleLoops.Exact (UniversalPuzzle.Meets F) read Z (68 * UniversalPuzzle.size V + 12 * g + 72)
+NoIdleLoops.one_box_exact : ∀ (P : Type) [inst : UniversalPuzzle.Listed P],
+  UniversalPuzzle.Listed.all.Nodup →
+    P →
+      ∃ K x F read,
+        UniversalPuzzle.Short F ∧
+          F.length = 28 * (UniversalPuzzle.size P * UniversalPuzzle.size P) + 206 * UniversalPuzzle.size P + 101 ∧
+            UniversalPuzzle.size K =
+                12 * (UniversalPuzzle.size P * UniversalPuzzle.size P) + 88 * UniversalPuzzle.size P + 46 ∧
+              ∀ (Z : UniversalPuzzle.Puzzle P) (σ : P × P → Bool),
+                Z.Undoable →
+                  (∀ (p q : P), σ (p, q) = true ↔ Z.move p q) →
+                    NoIdleLoops.Exact (UniversalPuzzle.Setting F σ) read Z
+                      (48 * (UniversalPuzzle.size P * UniversalPuzzle.size P) + 344 * UniversalPuzzle.size P + 180)
+NoIdleLoops.exact_iff_undoable : ∀ (P : Type) [inst : UniversalPuzzle.Listed P],
+  P →
+    ∀ (Z : UniversalPuzzle.Puzzle P),
+      Z.Undoable ↔ ∃ K x F read d, UniversalPuzzle.Short F ∧ NoIdleLoops.Exact (UniversalPuzzle.Meets F) read Z d
+@NoIdleLoops.Exact.plays : ∀ {I P : Type} {Z : UniversalPuzzle.Puzzle P} {L : (I → Bool) → Prop} {read : (I → Bool) → P}
+  {d : Nat}, NoIdleLoops.Exact L read Z d → UniversalPuzzle.Plays L read Z d
+@NoIdleLoops.Exact.shorten : ∀ {I P : Type} {Z : UniversalPuzzle.Puzzle P} {L : (I → Bool) → Prop}
+  {read : (I → Bool) → P} {d : Nat} {s t : I → Bool} {l : List (I → Bool)},
+  NoIdleLoops.Exact L read Z d →
+    NoIdleLoops.Walk L s l t →
+      ∃ m,
+        NoIdleLoops.Walk L s m t ∧
+          NoIdleLoops.Deform L s l m ∧
+            NoIdleLoops.solution read s m = NoIdleLoops.reduce NoIdleLoops.swap (NoIdleLoops.solution read s l) ∧
+              NoIdleLoops.Tight NoIdleLoops.swap (NoIdleLoops.solution read s m)

@@ -1,0 +1,1009 @@
+== 4 cells dim 2 shapes 5 mazes 9
+one step silent 2 click 2 : 5
+one step silent 3 click 2 : 3
+one step silent 3 click 3 : 1
+  level 0
+    o 
+    | 
+    o 
+    | 
+    o 
+    | 
+    o 
+full roll silent 1 click 1 dist 1 : 1
+full roll silent 2 click 2 dist 2 : 7
+full roll silent 3 click 2 dist 2 : 1
+== 5 cells dim 2 shapes 12 mazes 16
+one step silent 3 click 3 : 6
+one step silent 4 click 3 : 8
+one step silent 4 click 4 : 1
+one step silent 5 click 3 : 1
+  level 0
+    # o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+full roll silent 1 click 1 dist 1 : 1
+full roll silent 2 click 2 dist 2 : 8
+full roll silent 3 click 2 dist 2 : 4
+full roll silent 3 click 3 dist 3 : 1
+full roll silent 4 click 3 dist 3 : 1
+full roll silent 255 click 3 dist 3 : 1
+  level 0
+    # o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+== 6 cells dim 2 shapes 35 mazes 85
+one step silent 3 click 3 : 16
+one step silent 4 click 3 : 42
+one step silent 4 click 4 : 2
+one step silent 5 click 3 : 19
+  level 0
+    o-o-o 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+one step silent 5 click 4 : 4
+one step silent 5 click 5 : 1
+one step silent 6 click 3 : 1
+  level 0
+    # o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+      |   
+    # o # 
+full roll silent 1 click 1 dist 1 : 1
+full roll silent 2 click 2 dist 2 : 31
+full roll silent 3 click 2 dist 2 : 18
+full roll silent 3 click 3 dist 2 : 17
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 4 click 3 dist 2 : 7
+  level 0
+    o-o-o 
+      |   
+    o-o # 
+    |     
+    o # # 
+full roll silent 4 click 3 dist 3 : 5
+full roll silent 5 click 3 dist 3 : 1
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+full roll silent 5 click 4 dist 4 : 1
+full roll silent 255 click 3 dist 2 : 2
+  level 0
+    o-o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+full roll silent 255 click 3 dist 3 : 1
+  level 0
+    # o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+      |   
+    # o # 
+full roll silent 255 click 255 dist 255 : 1
+== 7 cells dim 2 shapes 108 mazes 282
+one step silent 4 click 3 : 59
+one step silent 4 click 4 : 16
+one step silent 5 click 3 : 116
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 5 click 4 : 32
+one step silent 5 click 5 : 1
+one step silent 6 click 3 : 32
+  level 0
+    o-o-o-o 
+    |       
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o # # # 
+one step silent 6 click 4 : 18
+  level 0
+    o-o-o 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+one step silent 6 click 5 : 4
+one step silent 6 click 6 : 1
+one step silent 7 click 3 : 1
+  level 0
+    # o # # 
+      |     
+    o-o-o-o 
+      |     
+    # o # # 
+      |     
+    # o # # 
+one step silent 7 click 4 : 2
+  level 0
+    # o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+      |   
+    # o # 
+      |   
+    # o # 
+full roll silent 1 click 1 dist 1 : 1
+full roll silent 2 click 2 dist 2 : 52
+full roll silent 3 click 2 dist 2 : 48
+full roll silent 3 click 3 dist 2 : 25
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 3 click 3 dist 3 : 39
+full roll silent 4 click 3 dist 2 : 13
+  level 0
+    o o-o 
+    | |   
+    o-o # 
+    |     
+    o # # 
+    |     
+    o # # 
+full roll silent 4 click 3 dist 3 : 60
+full roll silent 5 click 3 dist 3 : 18
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 5 click 4 dist 3 : 4
+  level 0
+    o o # 
+    | |   
+    o-o-o 
+    |   | 
+    o # o 
+full roll silent 6 click 5 dist 5 : 1
+full roll silent 255 click 3 dist 2 : 2
+  level 0
+    o o # 
+    | |   
+    o-o-o 
+      |   
+    # o # 
+      |   
+    # o # 
+full roll silent 255 click 3 dist 3 : 12
+  level 0
+    o o-o 
+    | |   
+    o-o # 
+    | |   
+    o o # 
+full roll silent 255 click 4 dist 3 : 2
+  level 0
+    o-o # 
+      |   
+    o-o-o 
+      |   
+    # o-o 
+full roll silent 255 click 255 dist 2 : 1
+  level 0
+    o o 
+    | | 
+    o-o 
+    | | 
+    o o 
+    |   
+    o # 
+full roll silent 255 click 255 dist 3 : 2
+  level 0
+    o o # 
+    | |   
+    o-o-o 
+      |   
+    # o-o 
+full roll silent 255 click 255 dist 255 : 2
+== 8 cells dim 2 shapes 369 mazes 1413
+one step silent 4 click 3 : 26
+one step silent 4 click 4 : 87
+one step silent 5 click 3 : 254
+  level 0
+    o-o 
+      | 
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 5 click 4 : 276
+one step silent 5 click 5 : 5
+one step silent 6 click 3 : 301
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 6 click 4 : 293
+  level 0
+    o-o 
+    |   
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 6 click 5 : 17
+one step silent 7 click 3 : 60
+  level 0
+    o # # 
+    |     
+    o-o-o 
+      |   
+    o-o # 
+    |     
+    o # # 
+    |     
+    o # # 
+one step silent 7 click 4 : 66
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 7 click 5 : 18
+  level 0
+    o-o-o 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+one step silent 7 click 6 : 5
+one step silent 7 click 7 : 1
+one step silent 8 click 4 : 2
+  level 0
+    # o # # 
+      |     
+    o-o-o-o 
+      |     
+    # o # # 
+      |     
+    # o # # 
+      |     
+    # o # # 
+one step silent 8 click 5 : 2
+  level 0
+    # o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+      |   
+    # o # 
+      |   
+    # o # 
+      |   
+    # o # 
+full roll silent 1 click 1 dist 1 : 1
+full roll silent 2 click 2 dist 2 : 159
+full roll silent 3 click 2 dist 2 : 152
+full roll silent 3 click 3 dist 2 : 107
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 3 click 3 dist 3 : 201
+full roll silent 4 click 3 dist 2 : 54
+  level 0
+    o-o 
+      | 
+    o o 
+    | | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 4 click 3 dist 3 : 354
+full roll silent 4 click 4 dist 3 : 1
+  level 0
+    o # # o 
+    |     | 
+    o-o-o-o 
+      | |   
+    # o-o # 
+full roll silent 4 click 4 dist 4 : 3
+full roll silent 5 click 3 dist 3 : 178
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 5 click 4 dist 3 : 37
+  level 0
+    o o 
+    | | 
+    o-o 
+    |   
+    o-o 
+    | | 
+    o o 
+full roll silent 5 click 4 dist 4 : 3
+full roll silent 6 click 3 dist 3 : 22
+  level 0
+    o o-o 
+    | |   
+    o-o # 
+      |   
+    o-o # 
+    |     
+    o # # 
+full roll silent 6 click 4 dist 3 : 4
+  level 0
+    o o # # 
+    | |     
+    o-o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+full roll silent 6 click 4 dist 4 : 4
+  level 0
+    o-o 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o-o 
+full roll silent 6 click 5 dist 3 : 2
+  level 0
+    o # # # 
+    |       
+    o-o # # 
+      |     
+    # o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+full roll silent 6 click 5 dist 4 : 1
+  level 0
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o-o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+full roll silent 7 click 4 dist 4 : 2
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o-o 
+      | 
+    # o 
+full roll silent 7 click 6 dist 6 : 1
+full roll silent 255 click 3 dist 2 : 15
+  level 0
+    o o 
+    | | 
+    o-o 
+    | | 
+    o o 
+    |   
+    o-o 
+full roll silent 255 click 3 dist 3 : 85
+  level 0
+    o-o-o 
+      |   
+    o o # 
+    | |   
+    o-o # 
+    |     
+    o # # 
+full roll silent 255 click 4 dist 3 : 6
+  level 0
+    o o # 
+    | |   
+    o-o # 
+    | |   
+    o o-o 
+        | 
+    # # o 
+full roll silent 255 click 255 dist 2 : 6
+  level 0
+    o o 
+    | | 
+    o-o 
+    | | 
+    o o 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 255 click 255 dist 3 : 3
+  level 0
+    o # # 
+    |     
+    o o # 
+    | |   
+    o-o-o 
+      |   
+    # o-o 
+full roll silent 255 click 255 dist 255 : 12
+== 9 cells dim 2 shapes 1285 mazes 6025
+one step silent 4 click 4 : 127
+one step silent 5 click 4 : 850
+one step silent 5 click 5 : 19
+one step silent 6 click 4 : 2498
+  level 0
+    o-o 
+    |   
+    o-o 
+    |   
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 6 click 5 : 85
+one step silent 6 click 6 : 1
+one step silent 7 click 4 : 1930
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 7 click 5 : 133
+  level 0
+    o-o 
+    |   
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 7 click 6 : 11
+one step silent 8 click 4 : 284
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+one step silent 8 click 5 : 52
+  level 0
+    o-o-o-o 
+    |       
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o # # # 
+one step silent 8 click 6 : 21
+  level 0
+    o-o-o 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+    |     
+    o # # 
+one step silent 8 click 7 : 5
+one step silent 8 click 8 : 1
+one step silent 9 click 4 : 2
+  level 0
+    # o # # # 
+      |       
+    o-o-o-o-o 
+      |       
+    # o # # # 
+      |       
+    # o # # # 
+      |       
+    # o # # # 
+one step silent 9 click 5 : 2
+  level 0
+    # o # # 
+      |     
+    o-o-o-o 
+      |     
+    # o # # 
+      |     
+    # o # # 
+      |     
+    # o # # 
+      |     
+    # o # # 
+one step silent 9 click 6 : 3
+  level 0
+    # o # 
+      |   
+    o-o-o 
+      |   
+    # o # 
+      |   
+    # o # 
+      |   
+    # o # 
+      |   
+    # o # 
+      |   
+    # o # 
+one step silent 10 click 4 : 1
+  level 0
+    # # o # # 
+        |     
+    # # o # # 
+        |     
+    o-o-o-o-o 
+        |     
+    # # o # # 
+        |     
+    # # o # # 
+full roll silent 1 click 1 dist 1 : 1
+full roll silent 2 click 2 dist 2 : 351
+full roll silent 3 click 2 dist 2 : 366
+full roll silent 3 click 3 dist 2 : 229
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 3 click 3 dist 3 : 817
+full roll silent 4 click 3 dist 2 : 155
+  level 0
+    o-o 
+      | 
+    o o 
+    | | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 4 click 3 dist 3 : 1658
+full roll silent 4 click 4 dist 3 : 24
+  level 0
+    o-o # 
+    | |   
+    o-o-o 
+      |   
+    o-o # 
+    |     
+    o-o # 
+full roll silent 4 click 4 dist 4 : 13
+full roll silent 5 click 3 dist 2 : 61
+  level 0
+    o # 
+    |   
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 5 click 3 dist 3 : 888
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 5 click 4 dist 2 : 24
+  level 0
+    o o 
+    | | 
+    o-o 
+      | 
+    o-o 
+    | | 
+    o o 
+    |   
+    o # 
+full roll silent 5 click 4 dist 3 : 236
+  level 0
+    o o 
+    | | 
+    o-o 
+    |   
+    o-o 
+    | | 
+    o o 
+    |   
+    o # 
+full roll silent 5 click 4 dist 4 : 30
+full roll silent 6 click 3 dist 3 : 279
+  level 0
+    o-o 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o-o 
+    |   
+    o # 
+full roll silent 6 click 4 dist 3 : 71
+  level 0
+    o-o 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o-o 
+full roll silent 6 click 4 dist 4 : 22
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+full roll silent 6 click 5 dist 3 : 13
+  level 0
+    o # # # 
+    |       
+    o-o # # 
+      |     
+    o-o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+full roll silent 6 click 5 dist 4 : 10
+  level 0
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o-o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+full roll silent 7 click 3 dist 3 : 12
+  level 0
+    o o 
+    | | 
+    o-o 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+full roll silent 7 click 4 dist 3 : 29
+  level 0
+    o # 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+    |   
+    o-o 
+      | 
+    # o 
+full roll silent 7 click 4 dist 4 : 16
+  level 0
+    o-o 
+      | 
+    o-o 
+    |   
+    o-o 
+      | 
+    o-o 
+    |   
+    o # 
+full roll silent 7 click 5 dist 3 : 3
+  level 0
+    o o # # 
+    | |     
+    o-o # # 
+      |     
+    # o-o-o 
+        |   
+    # # o-o 
+full roll silent 7 click 5 dist 4 : 1
+  level 0
+    o # # # # 
+    |         
+    o-o # # # 
+      |       
+    # o-o # # 
+        |     
+    # # o-o-o 
+          |   
+    # # # o # 
+full roll silent 7 click 5 dist 5 : 1
+  level 0
+    o-o # # 
+    |       
+    o-o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+          | 
+    # # # o 
+full roll silent 7 click 6 dist 4 : 3
+  level 0
+    o # # # 
+    |       
+    o-o # # 
+      |     
+    # o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+          | 
+    # # # o 
+full roll silent 7 click 6 dist 5 : 1
+  level 0
+    o # # # 
+    |       
+    o # # # 
+    |       
+    o-o # # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+          | 
+    # # # o 
+full roll silent 8 click 7 dist 7 : 1
+full roll silent 255 click 3 dist 2 : 28
+  level 0
+    o-o 
+    |   
+    o o 
+    | | 
+    o-o 
+    | | 
+    o o 
+    |   
+    o # 
+full roll silent 255 click 3 dist 3 : 510
+  level 0
+    o-o 
+      | 
+    o o 
+    | | 
+    o-o 
+    | | 
+    o o 
+    |   
+    o # 
+full roll silent 255 click 4 dist 2 : 9
+  level 0
+    o o 
+    | | 
+    o-o 
+    | | 
+    o o 
+      | 
+    o-o 
+    |   
+    o # 
+full roll silent 255 click 4 dist 3 : 70
+  level 0
+    o # # 
+    |     
+    o-o # 
+      |   
+    o-o-o 
+      |   
+    o-o # 
+    |     
+    o # # 
+full roll silent 255 click 4 dist 4 : 2
+  level 0
+    o o # 
+    | |   
+    o-o # 
+    | |   
+    o o-o 
+        | 
+    # # o 
+        | 
+    # # o 
+full roll silent 255 click 5 dist 4 : 3
+  level 0
+    o-o # 
+      |   
+    o-o-o 
+      |   
+    o-o # 
+    |     
+    o-o # 
+full roll silent 255 click 6 dist 3 : 1
+  level 0
+    o o # # 
+    | |     
+    o-o-o # 
+      |     
+    # o-o # 
+        |   
+    # # o-o 
+full roll silent 255 click 255 dist 2 : 28
+  level 0
+    o o 
+    | | 
+    o-o 
+    | | 
+    o o 
+    |   
+    o # 
+    |   
+    o # 
+    |   
+    o # 
+full roll silent 255 click 255 dist 3 : 29
+  level 0
+    o-o # 
+    |     
+    o o-o 
+    | |   
+    o-o # 
+    | |   
+    o o # 
+full roll silent 255 click 255 dist 255 : 30

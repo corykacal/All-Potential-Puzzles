@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import PairGates
 import StandIn
 namespace HoleFreeBars
@@ -48,6 +49,11 @@ theorem put_slide_self (a : Nat) (m : Slide h p q) : put h a p = put h a q := by
   by_cases e : j = h
   · rw [e, put_same, put_same]
   · rw [put_other e, put_other e]; exact (m.rest j e).symm
+
+/-- The step of one bar that lowers its position. -/
+theorem lower (b : J) (p : J → Nat) (h : p b ≠ 0) : Slide b p (put b (p b - 1) p) := by
+  have := put_slide (i := b) (a := p b) (b := p b - 1) (by omega) p
+  rwa [put_self] at this
 
 /-- In a square every other bar belongs to one of the two directions. -/
 theorem square_sides {x y : J} (xy : x ≠ y) (ne : i ≠ j) (m1 : Slide i p q) (m2 : Slide j q r)

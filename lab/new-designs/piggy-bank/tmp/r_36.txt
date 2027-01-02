@@ -1,0 +1,21 @@
+== f 16.78 hard 12 states 119 dead 0 p60 0.0489 nshort 1 strictbad 37 t5 route +x B -z F -x +z +x +z -x -z +x +z 
+eBBB.  exit col 1
+e..d.
+AA@d.
+.$CC.
+-- at the slot
+..BBB  exit col 1
+.$...
+eAAd.
+eCCd.
+== f 16.78 hard 12 states 119 dead 0 p60 0.0489 nshort 1 strictbad 37 t47 route +x F -z B -x +z +x +z -x -z +x +z 
+dAAA.  exit col 1
+d..e.
+CCQe.
+.$BB.
+-- at the slot
+..AAA  exit col 1
+.$...
+dCCe.
+dBBe.
+evals 30973 best 16.78

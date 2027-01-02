@@ -1,0 +1,34 @@
+36 poses, 66 steps. Median graph: yes. Fewest bars for this graph: 4.
+From all bars at 0 to all bars at 3: 12 steps, the farthest pair of poses: yes.
+never bar A at 1 or less with bar C at 1 or more
+never bar A at 3 or more with bar D at 1 or less
+never bar B at 2 or more with bar C at 1 or less
+never bar B at 1 or less with bar D at 1 or more
+
+  3  . . . .     # # . .
+  2  . . . .     # # . .
+  1  . . # #     # # . .
+  0  . . # #     . . . .
+     B right, C up     B right, D up
+
+  3  # # . .     . . . .
+  2  # # . .     . . . .
+  1  # # . .     . . . #
+  0  . . . .     . . . #
+     A right, C up     A right, D up
+
+plate A    x  -33.5 to   40.5   y   -3.5 to   33.5
+plate B    x  -33.5 to   40.5   y   38.5 to   75.5
+block AC   x  -15.0 to    2.5   y    5.0 to   32.5   on plate A
+block AD   x    4.5 to   12.0   y   -2.5 to   15.0   on plate A
+block BC   x  -32.5 to  -15.0   y   39.5 to   57.0   on plate B
+block BD   x   22.0 to   39.5   y   47.0 to   74.5   on plate B
+bar C      x   -5.0 to    5.0   y   -5.5 to   47.5
+bar D      x   32.0 to   42.0   y   -5.5 to   47.5
+pin AC     x   -2.5 to    2.5   y   -2.5 to    2.5   under bar C
+pin AD     x   34.5 to   39.5   y   -2.5 to    2.5   under bar D
+pin BC     x   -2.5 to    2.5   y   39.5 to   44.5   under bar C
+pin BD     x   34.5 to   39.5   y   39.5 to   44.5   under bar D
+heights    plate 0.0 to 4.0, block 4.0 to 8.0, rib 0.0 to 8.4, pin 4.6 to 8.4, upper bar 8.4 to 12.4
+least gap on legal steps 2.5, least overlap when closed 5.0, other blocks at least 2.0 away, neighbouring bars 5.0 apart
+drift with 0.1 mm error at most 1.29 along x and 0.96 along y, allowed 2.5

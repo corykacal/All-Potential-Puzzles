@@ -9,19 +9,24 @@ What it checks.
    - parity(n): an even number of switches are on. Expect 2^(n-1) points.
    - one_off(p): at most one pair has unequal switches. Expect a connected complex
      of dimension two with b1 = (p-2) 2^(p-1) + 1 and b2 = 0.
-   - nae(k): in every block of three switches not all are equal. Expect the torus
+   - nae(k): for comparison. In every block of three switches not all are equal. Expect the torus
      of dimension k: b_i = C(k, i).
 2. NAND circuits of the stated sizes for pairs(p) (7p gates, the layout of
    proofs/FewBodies.lean) and for one_off(p), checked on every input.
-3. The arithmetic of the cell bound: the Basu-Pollack-Roy sum against (2^17 N^2)^(6m),
-   and the resulting least number of tetrahedra for m bodies.
+   - one_or_two(d): in every block of four switches one or two are on. Expect a product of
+     d graphs with three loops each: b_i = C(d, i) 3^i.
+3. The arithmetic of Theorem 1: the published sums against (2^8 F^2)^(6m) and
+   (2^17 N^2)^(6m), for components and for loops, and the resulting least sizes.
 4. The chamber machine of the upper bound: its number of tetrahedra, and for small
    sizes a lattice search over translations confirming that a unit cube in the room
    has exactly one component of poses for each cell.
+5. The step "leaving the free space means crossing Z": two tetrahedra move along random
+   motions with turning; at every first contact one of the 68 contact polynomials vanishes.
 """
 
 import itertools
 import math
+import random
 import sys
 from collections import deque
 
@@ -103,6 +108,10 @@ def nae(k):
     return lambda x: all(len(set(x[3 * i:3 * i + 3])) > 1 for i in range(k))
 
 
+def one_or_two(d):
+    return lambda x: all(1 <= sum(x[4 * i:4 * i + 4]) <= 2 for i in range(d))
+
+
 def check_complexes():
     print("1. Betti numbers of X(R) over GF(2)")
     for p in range(1, 5):
@@ -124,6 +133,10 @@ def check_complexes():
         b, _ = betti(3 * k, nae(k))
         assert b == [math.comb(k, i) for i in range(k + 1)], (k, b)
         print(f"   nae({k}):  n={3*k}  betti={b}  (torus of dimension {k})")
+    for d in range(1, 3):
+        b, _ = betti(4 * d, one_or_two(d))
+        assert b == [math.comb(d, i) * 3 ** i for i in range(d + 1)], (d, b)
+        print(f"   one_or_two({d}): n={4*d} betti={b}")
 
 
 # ---------------------------------------------------------------- 2. circuits
@@ -214,31 +227,39 @@ def bpr(s, kp, k, d):
     return sum(math.comb(s, j) * 4 ** j for j in range(kp + 1)) * d * (2 * d - 1) ** (k - 1)
 
 
+def bpr_loops(s, kp, k, d):
+    """The same paper, Theorem 4.1: all Betti numbers of a set given by weak inequalities."""
+    return sum(math.comb(s, j) * 6 ** j * (kp - j + 1) for j in range(kp + 1)) * d * (2 * d - 1) ** (k - 1)
+
+
 def check_arithmetic():
-    print("3. Cell bound arithmetic")
+    print("3. Closed forms")
     assert POLYS_PER_PAIR == 740
-    for m in (1, 2, 4):
-        for N in (m + 1, 10, 100, 1000):
-            s = POLYS_PER_PAIR * (N * N // 2)
-            exact = bpr(s, 6 * m, 12 * m, 4)
-            simple = (2 ** 17 * N * N) ** (6 * m)
-            assert exact <= simple
-            print(f"   m={m} N={N:5d}: log2 BPR = {math.log2(exact):9.1f} <= log2 (2^17 N^2)^(6m) = {math.log2(simple):9.1f}")
-    print("   least log2 N forced for pairs(p), n = 2p switches: log2 N >= p/(12m) - 17/2")
-    for n in (100, 1000, 10000):
-        p = n // 2
-        row = []
-        for m in (1, 4, 10):
-            row.append(f"m={m}: {p/(12*m) - 8.5:8.1f}")
-        print(f"   n={n:6d}  " + "  ".join(row))
-    print("   least m for N <= n^c (c = 3): m >= p / (6 (17 + 2 c log2 n))")
-    for n in (100, 1000, 10000, 100000):
-        p = n // 2
-        c = 3
-        r = math.ceil(c * math.log2(n))
-        mmin = p / (6 * (17 + 2 * r))
-        print(f"   n={n:6d}: m >= {mmin:8.2f}   (n / log2 n = {n/math.log2(n):8.1f})")
-    print("   markers: a free rule on n switches read by n marker planes needs 2^n <= (25(4n+1))^(6m)")
+    for m in (1, 2, 4, 7):
+        for size in (1, 2, 3, 10, 100, 1000, 10 ** 6):
+            faces = bpr(17 * size * size // 8, 6 * m, 12 * m, 3)
+            slide = bpr(17 * size * size // 8, 3 * m, 3 * m, 1)
+            touch = bpr(POLYS_PER_PAIR * (size * size // 2), 6 * m, 12 * m, 4)
+            loops = bpr_loops(704 * size * size, 6 * m, 12 * m, 3)
+            assert faces <= (2 ** 8 * size * size) ** (6 * m)
+            assert slide <= (2 ** 8 * size * size) ** (3 * m)
+            assert touch <= (2 ** 17 * size * size) ** (6 * m)
+            assert loops <= (2 ** 17 * size * size) ** (6 * m)
+    print("   all four closed forms hold for m in 1, 2, 4, 7 and sizes up to 10^6")
+    print("   rule of pairs: log2 F >= n/(24m) - 4")
+    for n in (1000, 10000, 100000):
+        print(f"   n={n:6d}  " + "  ".join(f"m={m}: {n/(24*m) - 4:8.1f}" for m in (1, 4, 10)))
+    print("   exact sum: least log2 F for four bodies")
+    for n in (1000, 10000):
+        lo, hi = 0, 2000
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if bpr(17 * 4 ** mid // 8, 24, 48, 3) >= 2 ** (n // 2):
+                hi = mid
+            else:
+                lo = mid + 1
+        print(f"   n={n:6d}  log2 F >= {lo - 1}")
+    print("   readings: n free switches with one marker and plane each")
     for n in (50, 100, 1000):
         m = 1
         while 2 ** n > (25 * (4 * n + 1)) ** (6 * m):
@@ -322,10 +343,94 @@ def check_chambers():
     for n, m in ((100, 4), (100, 10), (1000, 40), (1000, 100)):
         p = n // 2
         N, js = chamber_counts(p, m)
-        lower = p / (12 * m) - 8.5
+        lower = p / (12 * m) - 4
         print(f"   n={n:5d} m={m:4d}: N = {N:12d} tetrahedra, log2 N = {math.log2(N):6.1f};"
-              f" lower bound log2 N >= {lower:6.1f}; upper p/(3m)+log2 m+6 = {p/(3*m)+math.log2(m)+6:6.1f}")
+              f" lower bound for log2 F {lower:6.1f}; upper p/(3m)+log2 m+6 = {p/(3*m)+math.log2(m)+6:6.1f}")
         assert math.log2(N) <= p / (3 * m) + math.log2(m) + 6
+
+
+# ---------------------------------------------------------------- 5. contacts
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+TRI = list(itertools.combinations(range(4), 3))
+EDGE = list(itertools.combinations(range(4), 2))
+
+
+def separated(S, T):
+    """Closed tetrahedra S and T are disjoint (separating directions, strict)."""
+    dirs = [cross(sub(X[j], X[i]), sub(X[k], X[i])) for X in (S, T) for i, j, k in TRI]
+    dirs += [cross(sub(S[j], S[i]), sub(T[l], T[k])) for i, j in EDGE for k, l in EDGE]
+    for u in dirs:
+        a, b = [dot(u, x) for x in S], [dot(u, y) for y in T]
+        if max(a) < min(b) or max(b) < min(a):
+            return True
+    return False
+
+
+def contact_values(S, T):
+    out = []
+    for X, Y in ((S, T), (T, S)):
+        for i, j, k in TRI:
+            u = cross(sub(Y[j], Y[i]), sub(Y[k], Y[i]))
+            out += [dot(u, sub(x, Y[i])) for x in X]
+    for i, j in EDGE:
+        for k, l in EDGE:
+            out.append(dot(cross(sub(S[j], S[i]), sub(T[l], T[k])), sub(T[k], S[i])))
+    return out
+
+
+def check_contacts():
+    print("5. First contacts")
+    rng = random.Random(7)
+    found = worst = 0
+    for _ in range(400):
+        S = [tuple(rng.uniform(-1, 1) for _ in range(3)) for _ in range(4)]
+        T0 = [tuple(rng.uniform(-1, 1) for _ in range(3)) for _ in range(4)]
+        ax = [rng.gauss(0, 1) for _ in range(3)]
+        r = math.sqrt(dot(ax, ax))
+        ax = tuple(c / r for c in ax)
+        start, move = [tuple(rng.uniform(-2, 2) for _ in range(3)) for _ in range(2)]
+        spin = rng.uniform(-3, 3)
+
+        def at(t):
+            c, s = math.cos(spin * t), math.sin(spin * t)
+            out = []
+            for v in T0:
+                w, h = cross(ax, v), dot(ax, v) * (1 - c)
+                out.append(tuple(c * v[i] + s * w[i] + h * ax[i] + start[i] + t * move[i] for i in range(3)))
+            return out
+
+        prev = separated(S, at(0))
+        for step in range(1, 101):
+            now = separated(S, at(step / 100))
+            if now != prev:
+                lo, hi = (step - 1) / 100, step / 100
+                for _ in range(50):
+                    mid = (lo + hi) / 2
+                    if separated(S, at(mid)) == prev:
+                        lo = mid
+                    else:
+                        hi = mid
+                values = contact_values(S, at(lo))
+                assert len(values) == 68
+                before, after = values, contact_values(S, at(hi))
+                least = min(abs(v) for v in before)
+                assert least < 1e-9 or any(a * b <= 0 for a, b in zip(before, after))
+                worst = max(worst, least)
+                found += 1
+            prev = now
+    print(f"   {found} contacts on 400 random motions; the least polynomial was at most {worst:.1e} each time")
 
 
 if __name__ == "__main__":
@@ -333,5 +438,6 @@ if __name__ == "__main__":
     check_circuits()
     check_arithmetic()
     check_chambers()
+    check_contacts()
     print("all checks passed")
     sys.exit(0)

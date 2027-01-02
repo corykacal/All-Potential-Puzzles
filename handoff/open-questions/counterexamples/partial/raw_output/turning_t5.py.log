@@ -1,0 +1,9 @@
+V 12 good {0, 9}
+plate places [[(0, 0, 0), (1, 0, 0)], [(0, 0, 0), (1, 0, 0)]]
+35 16 {0, 1} {(0, -2, 9), (0, -1, 0), (0, -2, 0), (0, -1, 9)}
+Traceback (most recent call last):
+  File "handoff/open-questions/counterexamples/partial/turning/t5.py", line 2, in <module>
+    src=open('t4.py').read().split("# key yaw")[0]; exec(src)
+                                                    ~~~~^^^^^
+  File "<string>", line 11, in <module>
+IndexError: list index out of range

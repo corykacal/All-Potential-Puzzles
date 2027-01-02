@@ -1,0 +1,57 @@
+/-! ### Ticks and stations -/
+
+section Ticks
+
+variable {N : Nat} {a b z : Int}
+
+theorem less_of_ticks (h : a * N < b * N) : a < b :=
+  Int.lt_of_mul_lt_mul_right h (Int.ofNat_nonneg N)
+
+/-- Two stations less than one station apart are the same. -/
+theorem station_eq (h : a * N < b * N + N) (h' : b * N < a * N + N) : a = b := by
+  have one : a < b + 1 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+  have two : b < a + 1 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+  omega
+
+/-- Rounding down. -/
+theorem floor_spec (pos : 0 < N) (z : Int) : z / N * N ≤ z ∧ z < z / N * N + N := by
+  have h := Int.ediv_add_emod' z N
+  have low := Int.emod_nonneg z (b := N) (by omega)
+  have high := Int.emod_lt_of_pos z (b := N) (by omega)
+  omega
+
+theorem floor_eq (h : a * N ≤ z) (h' : z < a * N + N) : z / N = a := by
+  have := floor_spec (N := N) (by omega) z
+  exact station_eq (N := N) (by omega) (by omega)
+
+/-- If fewer than `n` whole numbers are spoiled, one of any `n` in a row is not. -/
+theorem unspoiled (low : Int) : ∀ (n : Nat) (l : List Int), l.length < n →
+    ∃ c, low ≤ c ∧ c < low + n ∧ c ∉ l
+  | 0, _, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, l, h => by
+    by_cases last : low + n ∈ l
+    · have short := List.length_erase_of_mem last
+      have some := List.length_pos_of_mem last
+      obtain ⟨c, c1, c2, c3⟩ := unspoiled low n (l.erase (low + n)) (by omega)
+      exact ⟨c, c1, by omega, fun cl => c3 ((List.mem_erase_of_ne (by omega)).2 cl)⟩
+    · exact ⟨low + n, by omega, by omega, last⟩
+
+/-- Places `d` ticks apart go to the same station, except for `d` of the shifts. -/
+theorem same_floor (pos : 0 < N) (y : Int) (d : Nat) : ∃ l : List Int, l.length = d ∧
+    ∀ c : Int, 0 ≤ c → c < N → c ∉ l → (y + d + c) / N = (y + c) / N := by
+  refine ⟨(List.range d).map fun i : Nat => (-y - ((i : Int) + 1)) % (N : Int), by simp,
+    fun c c0 c1 free => ?_⟩
+  have h := floor_spec pos (y + c)
+  apply floor_eq (by omega)
+  apply Classical.byContradiction
+  intro far
+  obtain ⟨i, hi⟩ := Int.eq_ofNat_of_zero_le
+    (show 0 ≤ (y + c) / N * N + N - y - c - 1 by omega)
+  apply free
+  refine List.mem_map.2 ⟨i, List.mem_range.2 (by omega), ?_⟩
+  have e : -y - ((i : Int) + 1) = c + (-((y + c) / N) - 1) * N := by
+    rw [Int.sub_mul, Int.neg_mul]
+    omega
+  rw [e, Int.add_mul_emod_self, Int.emod_eq_of_lt c0 c1]
+
+end Ticks

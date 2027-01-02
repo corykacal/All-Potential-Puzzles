@@ -1,0 +1,499 @@
+0705.3386 | ISOMETRIES OF CAT (0) CUBE COMPLEXES ARE SEMI-SIMPLE
+0706.0246 | APPROXIMATELY BISIMILAR SYMBOLIC MODELS FOR NONLINEAR CONTROL SYSTEMS
+0706.2619 | ALGORITHMS FOR OMEGA-REGULAR GAMES WITH IMPERFECT INFORMATION
+0707.3486 | LOOP PRODUCTS AND CLOSED GEODESICS
+0709.3283 | Algorithmic and topological aspects of semi-algebraic sets defined by quadratic polynomials Michael Kettner
+0710.1172 | COMBINATORIAL ALEXANDER DUALITY — A SHORT AND ELEMENTARY PROOF
+0710.3553 | HOMOTOPICAL INTERPRETATION OF GLOBULAR COMPLEX BY MULTIPOINTED D-SPACE
+0711.0068 | SCHREIER SPECTRUM OF THE HANOI TOWERS GROUP ON THREE PEGS
+0711.4689 | THE POLYHEDRAL PRODUCT FUNCTOR: A METHOD OF COMPUTATION FOR MOMENT-ANGLE COMPLEXES, ARRANGEMENTS AND RELATED SPACES
+0712.2094 | Hinged Dissections Exist
+0712.2638 | Towards Persistence-Based Reconstruction in Euclidean Spaces
+0712.3470 | EMBEDDING COMPACTA INTO PRODUCTS OF CURVES Akira Koyama , J´ ozef Krasinkiewicz and Stanis law Spie ˙z
+0801.0803 | Equivariant Ricci flow with surgery and applications to finite group actions on geometric 3-manifolds
+0801.0980 | IMPRECISE MARKOV CHAINS AND THEIR LIMIT BEHAVIOUR
+0801.3626 | TORIC COMPLEXES AND ARTIN KERNELS
+0802.1771 | The conjugacy problem in right-angled Artin groups and their subgroups
+0802.3254 | General Algorithms for Testing the Ambiguity of Finite Automata
+0806.0357 | The growth exponent for planar loop-erased random walk
+0806.4540 | FUNDAMENTAL CLASSES NOT REPRESENTABLE BY PRODUCTS
+0808.1408 | There are infinitely many prime numbers in all arithmetic progressions with first term and difference coprime.
+0810.0690 | A recursive presentation for Mihailova’s subgroup
+0810.2697 | On the Cubicity of Bipartite Graphs
+0812.3068 | Branching Bisimilarity with Explicit Divergence
+0903.4405 | Binary nullity, Euler circuits and interlace polynomials
+0904.4465 | ON FUNDAMENTAL GROUPS OF QUOTIENT SPACES
+0905.4537 | Combinatorics and geometry of finite and infinite squaregraphs
+0906.2183 | ENUMERATION OF NON-CROSSING PAIRINGS ON BIT STRINGS
+0908.2713 | A geometric construction of panel-regular lattices in buildings of types ˜ A and ˜ C
+0909.3392 | On the communication complexity of XOR functions
+0909.5511 | ABRAMS’S STABLE EQUIVALENCE FOR GRAPH BRAID GROUPS
+0910.1528 | Length of the Shortest Word in the Intersection of Regular Languages
+0910.5402 | NEW BEAUVILLE SURFACES AND FINITE SIMPLE GROUPS
+0912.0878 | Nullity Invariance for Pivot and the Interlace Polynomial
+1001.2829 | Residual properties of 1-relator groups
+1002.1464 | Parikh Images of Regular Languages: Complexity and Applications
+1002.1508 | PL AND DIFFERENTIAL TOPOLOGY IN O-MINIMAL STRUCTURE Masahiro SHIOTA
+1002.2954 | The Complexity of Proving the Discrete Jordan Curve Theorem
+1002.4133 | KNOTOIDS
+1003.5621 | Intrinsic isometries in Euclidean space
+1004.2810 | Fault Diagnosis with Dynamic Observers
+1006.2117 | AN EXPLICIT COUNTEREXAMPLE TO THE LAGARIAS-WANG FINITENESS CONJECTURE
+1006.4176 | UNKNOTTING UNKNOTS
+1008.2646 | SYSTOLES OF HYPERBOLIC MANIFOLDS
+1008.3597 | QUANTIZATION OF DISCRETE PROBABILITY DISTRIBUTIONS Yuriy A. Reznik Qualcomm Inc. 5775 Morehouse Drive, San Diego, CA 92121 yreznik@ieee.org
+1008.4563 | Shortest paths between shortest paths and independent sets
+1009.3217 | The Complexity of Rerouting Shortest Paths
+1010.3091 | Near–Optimal Bayesian Active Learning with Noisy Observations
+1010.3231 | Controllable Subsets in Graphs
+1101.2428 | GEODESICS IN CAT(0) CUBICAL COMPLEXES
+1102.0264 | The Sheaf-Theoretic Structure Of Non-Locality and Contextuality
+1103.2047 | BRAUER RELATIONS IN FINITE GROUPS
+1104.4324 | QUOTA COMPLEXES, PERSISTENT HOMOLOGY AND THE GOLDBACH CONJECTURE
+1105.1186 | Sampling-based Algorithms for Optimal Motion Planning
+1106.4423 | On a construction of A. Lucchini
+1106.5305 | The Theory of the Interleaving Distance on Multidimensional Persistence Modules
+1106.5736 | Algorithms for Solving Rubik’s Cubes
+1107.0050 | Ariel Felner
+1107.1489 | ON TORSION IN FINITELY PRESENTED GROUPS
+1107.2141 | Partial-Observation Stochastic Games: How to Win when Belief Fails
+1108.3061 | MIN-TYPE MORSE THEORY FOR CONFIGURATION SPACES OF HARD SPHERES
+1108.5719 | COMPUTATIONAL TOPOLOGY FOR CONFIGURATION SPACES OF HARD DISKS
+1108.5853 | Making Lifting Obstructions Explicit
+1109.1722 | THE LOWER CENTRAL SERIES OF A RIGHT-ANGLED ARTIN GROUP
+1109.5714 | Binary Encodings of Non-binary Constraint Satisfaction Problems: Algorithms and Experimental Results
+1111.1554 | The conjugacy problem in hyperbolic groups for finite lists of group elements
+1112.4087 | Complexity of Interlocking Polyominoes
+1112.4644 | On the Complexity of the Equivalence Problem for Probabilistic Automata
+1201.0749 | There is no 16-Clue Sudoku: Solving the Sudoku Minimum Number of Clues Problem via Hitting Set Enumeration
+1201.4960 | A recursive construction of t -wise uniform permutations
+1201.4995 | Gaming is a hard job, but someone has to do it!
+1202.4015 | ALCOVED POLYTOPES II
+1204.0299 | UNDECIDABLE PROBLEMS: A SAMPLER
+1204.1100 | GENERALIZED HAUSDORFF MEASURE FOR GENERIC COMPACT SETS
+1204.2810 | THE VIRTUAL HAKEN CONJECTURE
+1204.3513 | -Complete Decision Procedures for Satisfiability over the Reals
+1204.5613 | Rerouting shortest paths in planar graphs
+1205.2659 | Deterministic POMDPs Revisited
+1205.6142 | OME ADVANCES ON THE SET COVERING POLYHEDRON OF CIRCULANT MATRICES Silvia M. Bianchi Graciela L. Nasini Paola B. Tolomei
+1208.2920 | FOOLING-SETS AND RANK
+1208.3892 | SMALL FLAG COMPLEXES WITH TORSION
+1209.0326 | INFINITE SIDON SEQUENCES
+1209.5169 | Primitive permutation groups containing a cycle
+1210.0135 | GEOMETRY AND ENTROPY OF GENERALIZED ROTATION SETS
+1211.1079 | A FAST BRANCHING ALGORITHM FOR UNKNOT RECOGNITION WITH EXPERIMENTAL POLYNOMIAL-TIME BEHAVIOUR
+1211.1442 | Moving robots efficiently using the combinatorics of CAT(0) cubical complexes.
+1212.3064 | SUBWORD COMPLEXITY AND STURMIAN COLORINGS OF REGULAR TREES
+1301.1493 | Practical graph isomorphism, II
+1301.1702 | Formal Verification of Nonlinear Inequalities with Taylor Interval Approximations
+1301.2342 | A Linear Time Algorithm for the Feasibility of Pebble Motion on Graphs
+1301.3836 | The  Complexity of Decentralized Control of Markov Decision Processes
+1301.5104 | On a generalization of Abelian equivalence and complexity of infinite words
+1302.0180 | A POLYNOMIAL UPPER BOUND ON REIDEMEISTER MOVES
+1302.2486 | THE DOUBLING MAP WITH ASYMMETRICAL HOLES
+1302.3906 | Maximal Syntactic Complexity of Regular Languages Implies Maximal Quotient Complexities of Atoms
+1302.4707 | On the Complexity of Barrier Resilience for Fat Regions and Bounded Ply
+1303.3708 | Feedback arc set problem and NP-hardness of minimum recurrent configuration problem of Chip-firing game on directed graphs
+1304.5633 | Tighter Upper Bounds for the Minimum Number of Calls and Rigorous Minimal Time in Fault-Tolerant Gossip Schemes
+1307.2779 | Positivity Problems for Low-Order Linear Recurrence Sequences
+1307.3929 | ON THREE-DIMENSIONAL ALEXANDROV SPACES
+1307.5362 | MONIC INTEGER CHEBYSHEV PROBLEM
+1308.3536 | Evasion Paths in Mobile Sensor Networks
+1309.1264 | Reversible Logic Elements with Memory and Their Universality
+1309.4192 | NEW LOWER BOUNDS FOR THE TOPOLOGICAL COMPLEXITY OF ASPHERICAL SPACES
+1309.4643 | Set Systems Containing Many Maximal Chains
+1310.5489 | O-MINIMAL HAUPTVERMUTUNG FOR POLYHEDRA II
+1311.5186 | Information Causality, Szemer´ edi-Trotter and algebraic variants of CHSH
+1311.6405 | The Play Operator, the Truncated Variation and the Generalisation of the Jordan Decomposition
+1312.4524 | A Computational Trichotomy for Connectivity of Boolean Satisfiability
+1312.6679 | The Connectivity of Boolean Satisfiability: Dichotomies for Formulas and Circuits
+1401.0690 | Tverberg plus constraints
+1401.3957 | EXACT AND APPROXIMATE DETERMINIZATION OF DISCOUNTED-SUM AUTOMATA
+1401.5848 | Algorithms and Limits for Compact Plan Representations
+1402.1587 | Independent Set Reconfiguration in Cographs
+1403.3972 | February 16, 2016 9:46 WSPC/INSTRUCTION FILE subtransFIN_0827c SUBSET SYNCHRONIZATION AND CAREFUL SYNCHRONIZATION OF BINARY FINITE AUTOMATA
+1403.4701 | Betweenness Centrality in Some Classes of Graphs
+1403.5584 | IMBEDDINGS INTO GROUPS OF INTERMEDIATE GROWTH
+1403.7373 | Difficulty Rating of Sudoku Puzzles: An Overview and Evaluation
+1404.3391 | Adjacency labeling schemes and induced-universal graphs
+1404.3801 | Shortest reconfiguration paths in the solution space of Boolean formulas
+1405.0726 | AN ALTERNATE PROOF OF WISE’S MALNORMAL SPECIAL QUOTIENT THEOREM
+1405.0847 | Reconfiguration in bounded bandwidth and treedepth
+1405.6274 | DECISION PROBLEMS FOR 3 -MANIFOLDS AND THEIR FUNDAMENTAL GROUPS
+1405.6606 | Lectures on piecewise distance-preserving maps
+1405.6780 | Observability of Boolean control networks: A unified approach based on finite automata
+1406.0017 | Biclique coverings, rectifier networks and the cost of ε -removal
+1407.0752 | Simple crystallizations of 4-manifolds
+1408.0442 | Power Distribution in Randomized Weighted Voting: the Effects of the Quota
+1408.2260 | On the hardness of unlabeled multi-robot motion planning
+1408.2812 | Homomorphism reconfiguration via homotopy
+1408.5619 | SOME RESULTS ON MAPS THAT FACTOR THROUGH A TREE
+1409.1534 | ALGORITHMS IN REAL ALGEBRAIC GEOMETRY: A SURVEY
+1409.3892 | Weakly Modular Graphs and Nonpositive Curvature J´er´emie Chalopin Victor Chepoi Hiroshi Hirai Damian Osajda
+1410.1572 | A Minimal Subsystem of the Kari-Culik Tilings
+1411.1296 | CW POSETS AFTER THE POINCARE CONJECTURE
+1411.5779 | A TOPOLOGICAL FIBREWISE FUNDAMENTAL GROUPOID
+1412.3976 | Reconfiguration of Cliques in a Graph
+1412.4866 | FAT WEDGE FILTRATION AND DECOMPOSITION OF POLYHEDRAL PRODUCTS
+1501.01173 | SYSTOLIC GEOMETRY AND SIMPLICIAL COMPLEXITY FOR GROUPS
+1501.02155 | A FORMAL PROOF OF THE KEPLER CONJECTURE
+1501.03238 | VALID PLANE TREES: COMBINATORIAL MODELS FOR RNA SECONDARY STRUCTURES WITH WATSON-CRICK BASE PAIRS
+1501.04147 | Categorified Reeb Graphs
+1502.00965 | Hardness of Computing Clique Number and Chromatic Number For Cayley Graphs
+1502.04382 | Temporal Network Optimization Subject to Connectivity Constraints
+1502.04498 | ON EXECUTION SPACES OF PV-PROGRAMS
+1502.05623 | PLANAR LINKAGES FOLLOWING A PRESCRIBED MOTION
+1503.01746 | ON A GENERALISATION OF THE BANACH INDICATRIX THEOREM
+1503.03715 | Feedback Refinement Relations for the Synthesis of Symbolic Controllers
+1503.09014 | Finding a maximal element of a convex set through its characteristic cone: An application to finding a strictly complementary solution
+1504.00418 | Balanced finite presentations of the trivial group. Boris Lishak Department of Mathematics, University of Toronto 40 St. George st., Toronto, ON, M5S 2E4, CANADA; bors@math.toronto.edu Abstract. We co
+1504.00649 | Basmajian’s identity in higher Teichm ¨uller-Thurston theory
+1504.04909 | Illuminating search spaces by mapping elites
+1504.05155 | The Classification of Reversible Bit Operations
+1505.00718 | SURJECTIVE WORD MAPS AND BURNSIDE’S p q THEOREM
+1505.02053 | Hyperbolic diagram groups are free
+1506.03883 | Hierarchical Information and the Synthesis of Distributed Strategies
+1507.02355 | The Shadows of a Cycle Cannot All Be Paths
+1507.02395 | EQUIVARIANT SMOOTHING OF PIECEWISE LINEAR MANIFOLDS
+1507.07648 | SAT: Projected Model Counting
+1509.02683 | Parameterized Complexity of Graph Constraint Logic
+1509.06357 | Using Contracted Solution Graphs for Solving Reconfiguration Problems
+1509.07346 | Decompositions of the Boolean lattice into rank-symmetric chains
+1510.06700 | Connectivity of Boolean Satisfiability
+1511.02123 | The infinite simple group V of Richard J. Thompson: presentations by permutations
+1512.03582 | KNOTS WITH SMALL LATTICE STICK NUMBERS
+1512.06609 | Uncountably many groups of type F P
+1512.08055 | A Mathematical Theory of Co-Design
+1601.00416 | COMPUTING ROBUST CONTROLLED INVARIANT SETS OF LINEAR SYSTEMS
+1601.02307 | CORELATIONS ARE THE PROP FOR EXTRASPECIAL COMMUTATIVE FROBENIUS MONOIDS
+1601.04037 | Funnel Libraries for Real-Time Robust Feedback Motion Planning
+1602.00935 | Lengths of words in transformation semigroups generated by digraphs
+1602.04967 | Strongly Universal Reversible Gate Sets
+1602.05150 | Approximation and Hardness for Token Swapping
+1603.02807 | Constructions and nonexistence results for suitable sets of permutations
+1603.03788 | A Primer on the Signature Method in Machine Learning
+1603.06902 | POLYHEDRAL PRODUCTS AND COMMUTATOR SUBGROUPS OF RIGHT-ANGLED ARTIN AND COXETER GROUPS
+1603.09041 | Genera and minors of multibranched surfaces
+1604.01517 | COTORSION PAIRS IN CATEGORIES OF QUIVER REPRESENTATIONS
+1604.02879 | An Extremal Series of Eulerian Synchronizing Automata
+1604.03596 | PARAMETRIZED HOMOLOGY VIA ZIGZAG PERSISTENCE
+1605.08305 | SPACES OF DIRECTED PATHS ON PRE-CUBICAL SETS
+1608.08322 | LARGEST VALUES OF THE STERN SEQUENCE, ALTERNATING BINARY EXPANSIONS AND CONTINUANTS
+1609.02928 | Algorithmic construction of the subdifferential from directional derivatives
+1609.03460 | Complexity of Universality and Related Problems for Partially Ordered NFAs
+1610.07204 | Output-sensitive Complexity of Multiobjective Combinatorial Optimization
+1612.02353 | Efficient Certified RAT Verification
+1612.09225 | Decomposition spaces in Combinatorics
+1701.00146 | Even 1 × n Edge-Matching and Jigsaw Puzzles are Really Hard
+1701.02208 | Barcodes of Towers and a Streaming Algorithm for Persistent Homology
+1701.07606 | Twofold triple systems with cyclic 2-intersecting Gray codes
+1701.09185 | Low-temperature behavior of the multicomponent Widom-Rowlison model on finite square lattices
+1702.08144 | Synchronization Problems in Automata without Non-trivial Cycles
+1702.08200 | GENERALIZED TRIANGLE GROUPS, EXPANDERS, AND A PROBLEM OF AGOL AND WISE
+1705.01595 | Homomorphisms Are a Good Basis for Counting Small Subgraphs
+1705.01690 | UNIVERSALITY OF THE HOMOTOPY INTERLEAVING DISTANCE
+1705.05055 | RICCI-POSITIVE METRICS ON CONNECTED SUMS OF PROJECTIVE SPACES
+1705.09385 | Reconfiguration graphs of shortest paths
+1705.10298 | Construction of and efficient sampling from the simplicial configuration model
+1706.01281 | Lifting of RP -valued maps in BV and applications to uniaxial Q -tensors. With an appendix on an intrinsic BV -energy for manifold-valued maps.
+1706.02355 | Shadows of a Closed Curve
+1706.06019 | Optimising the topological information of the A -persistence groups
+1706.06708 | Solving the Rubik’s Cube Optimally is NP-complete
+1706.07973 | ON THE COMPUTABILITY OF ROTATION SETS AND THEIR ENTROPIES
+1707.02638 | The complexity of independent set reconfiguration on bipartite graphs
+1707.09271 | Small simplicial complexes with prescribed torsion in homology
+1710.02871 | Path Homotopy Invariants and their Application to Optimal Trajectory Planning
+1710.03333 | ESTIMATES OF COVERING TYPE AND THE NUMBER OF VERTICES OF MINIMAL TRIANGULATIONS
+1711.08116 | ARC INDEX OF SPATIAL GRAPHS
+1801.03534 | Mechanical Computing Systems Using Only Links and Rotary Joints
+1801.05636 | Weighted quasi-metrics associated with Finsler metrics
+1802.08876 | Lovász Meets Weisfeiler and Leman
+1803.01377 | SETS OF UNIVERSAL SEQUENCES FOR THE SYMMETRIC GROUP AND ANALOGOUS SEMIGROUPS
+1804.09745 | On the Structure of Unique Shortest Paths in Graphs
+1805.03520 | DIFFERENTIABLE APPROXIMATION OF CONTINUOUS SEMIALGEBRAIC MAPS
+1805.04003 | Non-erasing Chomsky-Sch¨ utzenberger theorem with grammar-independent alphabet
+1805.04055 | Reconfiguration of Satisfying Assignments and Subset Sums: Easy to Find, Hard to Connect
+1805.05061 | STABLE COMPONENTS OF DIRECTED SPACES
+1805.10237 | Invariants of graph drawings in the plane
+1806.03539 | Computational Complexity of Motion Planning of a Robot through Simple Gadgets
+1807.07048 | Slowly Synchronizing Automata with Idempotent Letters of Low Rank
+1808.00261 | Critical Observability for Automata and Petri Nets
+1808.02325 | HYPERBOLIC GROUPS ACTING IMPROPERLY
+1808.10068 | A POLYNOMIAL-TIME ALGORITHM FOR MEDIAN-CLOSED SEMILINEAR CONSTRAINTS
+1809.03460 | Abstract
+1809.04831 | PROJECTED DYNAMICAL SYSTEMS ON IRREGULAR, NON-EUCLIDEAN DOMAINS FOR NONLINEAR OPTIMIZATION
+1809.07051 | Probabilistic completeness of RRT for geometric and kinodynamic planning with forward propagation
+1809.07059 | Differential KO-theory: Constructions, computations, and applications
+1810.02296 | On the volumes and affine types of trades
+1810.05283 | Cutting and shuffling a hemisphere: non-orthogonal axes
+1811.00887 | Competitively Chasing Convex Bodies
+1811.02687 | Finding Independent Transversals Efficiently
+1811.05115 | Parametric Shortest Paths in Planar Graphs
+1812.03592 | Toward a General Complexity Theory of Motion Planning: Characterizing Which Gadgets Make Games Hard
+1812.09382 | Directed topological complexity
+1812.09507 | PAIR COMPONENT CATEGORIES FOR DIRECTED SPACES
+1812.10629 | Complexity of Reconfiguration Problems for Constraint Satisfaction
+1901.05206 | SPACES OF DIRECTED PATHS ON PRE-CUBICAL SETS II
+1902.03852 | The word problem of the Brin-Thompson group is coNP -complete
+1902.07657 | The Hairy Ball problem is PPAD-complete
+1903.04114 | POLYHEDRAL PRODUCTS AND FEATURES OF THEIR HOMOTOPY THEORY
+1903.05774 | Geometric Tiles and Powers and Limitations of Geometric Hindrance in Self-Assembly
+1903.10655 | METRICS AND COMPACTIFICATIONS OF TEICHM ¨ ULLER SPACES OF FLAT TORI
+1904.10072 | THE WINDING INVARIANT
+1905.01185 | Most vital segment barriers
+1905.11968 | Chasing Convex Bodies Optimally
+1906.02807 | Identifying Invariant Ergodic Subsets and Barriers to Mixing by Cutting and Shuffling: Study in a Bi-rotated Hemisphere
+1906.03689 | Borders, Palindrome Prefixes, and Square Prefixes
+1907.06741 | Full Tilt: Universal Constructors for General Shapes with Uniform External Forces
+1907.10398 | MEDIANS IN MEDIAN GRAPHS AND THEIR CUBE COMPLEXES IN LINEAR TIME
+1908.00857 | MINIMAL COLORING NUMBERS ON MINIMAL DIAGRAMS OF TORUS LINKS
+1908.04241 | CONFIGURATION SPACES OF DISKS IN AN INFINITE STRIP
+1909.01879 | POLYHEDRAL PRODUCTS, AND RELATIONS IN THE COMMUTATOR SUBGROUP OF A RIGHT-ANGLED COXETER GROUP
+1909.08643 | Additive, almost additive and asymptotically additive potential sequences are equivalent
+1909.09688 | Revisiting the Asymptotic Optimality of RRT*
+1910.05656 | K ¨ UNNETH FORMULAE IN PERSISTENT HOMOLOGY
+1911.02786 | Trichotomy for the reconfiguration problem of integer linear systems
+1911.09533 | UNIFORM CHAIN DECOMPOSITIONS AND APPLICATIONS
+1911.11350 | Field choice problem in persistent homology
+1912.08032 | Monotone 3-Sat- (2 , 2) is NP-complete
+1912.10007 | CAT(0) geometry, robots, and society.
+2002.02687 | On Abstraction-Based Controller Design With Output Feedback
+2002.03887 | Edge Matching with Inequalities, Triangles, Unknown Shape, and Two Players
+2002.07693 | GEODESIC COMPLEXITY OF MOTION PLANNING
+2002.09433 | EMBEDDINGS USING UNIVERSAL WORDS IN THE FREE GROUP OF RANK 2
+2002.11683 | ON EQUATIONALLY NOETHERIAN AND RESIDUALLY FINITE GROUPS
+2003.04076 | THE FROBENIUS POSTAGE STAMP PROBLEM, AND BEYOND
+2003.11538 | The Exact Query Complexity of Yes-No Permutation Mastermind
+2004.07558 | Framework for ∃ R -Completeness of Two-Dimensional Packing Problems
+2004.12144 | Multi-robot motion planning of k -colored discs is PSPACE-hard
+2005.02569 | GENERATION OF FINITE GROUPS WITH CYCLIC SYLOW SUBGROUPS
+2005.03192 | Trains, Games, and Complexity: 0/1/2-Player Motion Planning through Input/Output Gadgets
+2005.09536 | LARGE FACING TUPLES AND A STRENGTHENED SECTOR LEMMA
+2005.14098 | EXACT METHOD FOR GENERATING STRATEGY-SOLVABLE SUDOKU CLUES
+2006.01256 | Walking through Doors is Hard, even without Staircases: Universality and PSPACE-hardness of Planar Door Gadgets
+2007.01325 | STRUCTURE OF SUBMETRIES
+2008.08544 | Twistorial Cohomotopy implies Green-Schwarz anomaly cancellation
+2009.05040 | FRIENDS AND STRANGERS WALKING ON GRAPHS
+2009.08266 | Metrical Service Systems with Transformations
+2009.10981 | Cyclic Shift Problems on Graphs
+2009.12369 | ON TWO-HANDED PLANAR ASSEMBLY PARTITIONING WITH CONNECTIVITY CONSTRAINTS
+2009.13365 | EFFICIENT SIMPLICIAL REPLACEMENT OF SEMI-ALGEBRAIC SETS
+2009.14518 | MICROFLEXIBLITY AND LOCAL INTEGRABILITY OF HORIZONTAL CURVES
+2010.14480 | HOMOLOGY OF CONFIGURATION SPACES OF HARD SQUARES IN A RECTANGLE
+2011.00918 | Representations of Energy Landscapes by Sublevelset Persistent Homology: An Example With n-Alkanes
+2011.00974 | STIEFEL-WHITNEY CLASSES AND IMMERSIONS OF ORIENTABLE AND SPIN MANIFOLDS
+2012.00612 | AMENABLE CATEGORY AND COMPLEXITY
+2012.00738 | Searching, Sorting, and Cake Cutting in Rounds
+2012.02634 | On C -persistent homology and trees
+2012.09241 | Compact reconfigurable kirigami
+2101.11565 | SHORTEST PATHS IN GRAPHS OF CONVEX SETS
+2102.11128 | AREA MINIMIZING UNIT VECTOR FIELDS ON ANTIPODALLY PUNCTURED UNIT 2-SPHERE
+2102.11621 | AN ISOPERIMETRIC PROBLEM FOR THREE-DIMENSIONAL PARALLELOHEDRA
+2102.13212 | Motion Planning for a Pair of Tethered Robots
+2102.13509 | Constructing groups of type F P over fields but not over the integers
+2104.14076 | HARD DIAGRAMS OF THE UNKNOT
+2104.15040 | Using Small MUSes to Explain How to Solve Pen and Paper Puzzles
+2105.00496 | Extremal values of semi-regular continuants and codings of interval exchange transformations
+2106.01593 | ON DEFINABLE OPEN CONTINUOUS MAPPINGS
+2106.15763 | LIPSCHITZ MAPPINGS, METRIC DIFFERENTIABILITY, AND FACTORIZATION THROUGH METRIC TREES
+2107.08566 | CONTROLLED INVARIANT SETS: IMPLICIT CLOSED-FORM REPRESENTATIONS AND APPLICATIONS
+2107.09862 | Random Simple-Homotopy Theory
+2108.02895 | RELATIVE TOPOLOGICAL COMPLEXITY AND CONFIGURATION SPACES
+2108.03069 | Constructing orientable sequences
+2108.12004 | Understanding domain-wall encoding theoretically and experimentally
+2109.00075 | Induced universal graphs for families of small graphs
+2109.00595 | Boundary and Taxonomy of Integrator Reach Sets
+2109.01600 | Four proofs of the directed Brooks’ Theorem
+2109.03997 | Any Regular Polyhedron Can Transform to Another by O (1) Refoldings
+2110.09343 | Turing Tumble is Turing-Complete
+2110.15613 | TAMENESS OF DEFINABLY COMPLETE LOCALLY O-MINIMAL STRUCTURES AND DEFINABLE BOUNDED MULTIPLICATION
+2112.04965 | Permutations of counters on a table
+2112.07499 | Reconfiguring Shortest Paths in Graphs
+2202.11076 | Topological Universality of the Art Gallery Problem
+2203.01082 | CNF Encodings of Parity
+2203.03571 | A Unified View on the Functorial Nerve Theorem and its Variations
+2203.13073 | On the Binary and Boolean Rank of Regular Matrices
+2204.00600 | Traversability, Reconfiguration, and Reachability in the Gadget Framework
+2204.06025 | Energy Complexity of Regular Languages
+2204.06488 | Sequential Snapping and Pathways in a Mechanical Metamaterial
+2205.01392 | A Unified Framework for Verification of Observational Properties for Partially-Observed Discrete-Event Systems
+2205.01563 | Simulation of reversible molecular mechanical logic gates and circuits
+2205.04323 | THE h -PRINCIPLE FOR MAPS TRANSVERSE TO BRACKET-GENERATING DISTRIBUTIONS
+2205.05760 | Co-generation of Collision-Free Shapes for Arbitrary One-Parametric Motion
+2205.08802 | RECOGNISING ELLIPTIC MANIFOLDS
+2206.11956 | Word maps with constants on symmetric groups
+2207.01810 | An additive framework for kirigami design
+2207.04726 | On the Convergence of the Backward Reachable Sets of Robust Controlled Invariant Sets For Discrete-time Linear Systems
+2207.07229 | PSPACE-Completeness of Reversible Deterministic Systems
+2207.12881 | ON STIEFEL’S PARALLELIZABILITY OF 3-MANIFOLDS
+2208.03969 | Efficient Distance-Optimal Tethered Path Planning in Planar Environments: The Workspace Convexity
+2210.00582 | CLASSIFICATION OF TANGENT AND TRANSVERSE KNOTS IN BRACKET-GENERATING DISTRIBUTIONS
+2211.03977 | Assemble Them All: Physics-Based Planning for Generalizable Assembly by Disassembly
+2212.04207 | Gap Preserving Reductions Between Reconfiguration Problems
+2212.07165 | REALIZING RESIDUALLY FINITE GROUPS AS SUBGROUPS OF BRANCH GROUPS
+2301.02936 | ERDŐS-SZEKERES TYPE THEOREMS FOR ORDERED UNIFORM MATCHINGS
+2302.03797 | Men Can’t Always be Transformed into Mice: Decision Algorithms and Complexity for Sorting by Symmetric Reversals
+2302.10500 | COMBINATORIAL LOCAL CONVEXITY IMPLIES CONVEXITY IN FINITE DIMENSIONAL CAT(0) CUBED COMPLEXES
+2302.12219 | Certified Polyhedral Decompositions of Collision-Free Configuration Space
+2302.12950 | Two-Disk Compound Symmetry Groups
+2303.04359 | The Blaschke–Lebesgue theorem revisited
+2303.09459 | BOOKS, HALLWAYS AND SOCIAL BUTTERFLIES: A NOTE ON SLIDING BLOCK PUZZLES
+2305.09230 | Lower Bounds for Non-Adaptive Shortest Path Relaxation
+2306.15626 | LeanDojo: Theorem Proving with Retrieval-Augmented Language Models
+2306.16356 | PROGRESS AROUND THE BOONE–HIGMAN CONJECTURE
+2307.02873 | Computing Motion Plans for Assembling Particles with Global Control
+2307.03446 | A Topological Version of Schaefer’s Dichotomy Theorem
+2307.11322 | A Livˇ sic-type theorem and some regularity properties for nonadditive sequences of potentials
+2307.13122 | Redundancy parameterization and inverse kinematics of 7-DOF revolute manipulators
+2309.02353 | AN IMPROVEMENT TO THE KELLEY-MEKA BOUNDS ON THREE-TERM ARITHMETIC PROGRESSIONS
+2309.03142 | EULER CHARACTERISTICS AND HOMOTOPY TYPES OF DEFINABLE SUBLEVEL SETS, WITH APPLICATIONS TO TOPOLOGICAL DATA ANALYSIS
+2309.04813 | A Sharp Ramsey Theorem for Ordered Hypergraph Matchings
+2309.07932 | FLAT ORIGAMI IS TURING COMPLETE
+2309.14524 | SIDON SEQUENCES AND NONPOSITIVE CURVARTURE
+2309.16909 | ASAP: Automated Sequence Planning for Complex Robotic Assembly with Physical Feasibility
+2310.04223 | BOUNDARY RIGIDITY OF CAT(0) CUBE COMPLEXES
+2312.01654 | TETRAHEDRA TILING PROBLEM
+2401.00474 | Probabilistically Checkable Reconfiguration Proofs and Inapproximability of Reconfiguration Problems
+2401.08869 | Conjugacy in Miller’s Groups
+2401.14341 | Construction of orientable sequences in O (1) -amortized time per bit
+2401.14941 | IMAGES OF MAPS FROM ( , 0 ) TO ( , 0 )
+2401.17436 | Difficulty Modelling in Mobile Puzzle Games: An Empirical Study on Different Methods to Combine Player Analytics and Simulated Data
+2402.00079 | Constrained Motion Spaces of Robotic Arms
+2402.17846 | On the Parameterized Complexity of Motion Planning for Rectangular Robots
+2403.07974 | LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code
+2403.12725 | SOME GEOMETRIC AND TOPOLOGICAL DATA-DRIVEN METHODS IN ROBOT MOTION PATH PLANNING
+2404.00841 | MALNORMAL SUBGROUPS OF FINITELY PRESENTED GROUPS Francis Wagner Abstract The following reﬁnement of the Higman embedding theorem is proved: A ﬁnitely gen- erated group R is recursively presented if an
+2404.11344 | Transition Graphs of Interacting Hysterons: Structure, Design, Organization and Statistics
+2404.11746 | On the Representation and State Complexity of Block Languages
+2405.17644 | Mathematical Foundations of Interlocking Assemblies
+2408.08199 | A Dichotomy for Finite Abstract Simplicial Complexes
+2408.12657 | Ten Problems in Geobotics
+2409.06970 | Operational State Complexity of Block Languages
+2409.12627 | A topological proof of the Hell–Nešetřil dichotomy
+2409.12781 | On the topology of solutions to random continuous constraint satisfaction problems
+2410.04572 | Poisson Bracket Invariants and Wrapped Floer Homology
+2410.06083 | Characterizing simulation relations through control architectures in abstraction-based control ⋆
+2410.19086 | WHEN IS A TRAAG ORDERABLE?
+2410.20412 | Geodesic languages for rational subsets and conjugates in virtually free groups
+2411.19291 | THE QUATERNARY GRAY CODE AND HOW IT CAN BE USED TO SOLVE ZIGGURAT AND OTHER ZIGGU PUZZLES
+2412.04768 | Small Triangulations of 4-Manifolds and the 4-Manifold Census
+2412.05198 | Probabilistic Finite Automaton Emptiness is Undecidable for a Fixed Automaton
+2412.19144 | HOM COMPLEXES OF GRAPHS WHOSE CODOMAINS ARE SQUARE-FREE
+2412.21017 | Reconfiguration of unit squares and disks: PSPACE-hardness in simple settings
+2501.13842 | On Supportedness in Multi-Objective Combinatorial Optimization
+2502.03380 | DEHN–SYDLER–JESSEN VIA HOMOLOGICAL ALGEBRA
+2502.06629 | Tight Bounds for Hypercube Minor-Universality
+2502.14988 | Partial and Exact Recovery of a Random Hypergraph from its Graph Projection
+2502.16855 | UNIVERSALITY OF POLYHEDRAL LINKAGES
+2504.10406 | A discrete model for surface configuration spaces
+2505.07463 | On core of categorical product of (di)graphs
+2506.04644 | Gordian split links in the Gehring ropelength problem
+2506.07821 | A Note on Reconfiguration Graphs of Cliques
+2506.13131 | AlphaEvolve : A coding agent for scientific and algorithmic discovery
+2506.13962 | Careful synchronisation and the diameter of transformation semigroups with few generators
+2507.03151 | Complexity of learning matchings and half graphs via edge queries
+2507.10878 | Mixed Discrete and Continuous Planning using Shortest Walks in Graphs of Convex Sets
+2507.11880 | A Fast Method for Planning All Optimal Homotopic Configurations for Tethered Robots and Its Extended Applications
+2508.03613 | -P -V2: S F T P S D S S -C
+2508.11973 | A ROBUST FAMILY OF RESIDUALLY FINITE GROUPS; SPECTRA OF RESIDUAL FINITENESS GROWTH, COMPUTABILITY PROPERTIES, AND OTHER APPLICATIONS
+2508.17602 | Push-1 is PSPACE-complete, and the automated verification of motion planning gadgets
+2508.19759 | Pushing Blocks without Fixed Walls via Checkable Gizmos: Push-1 is PSPACE-Complete
+2508.20321 | Arbitrary mechanical memory encoding via nonlinear waves in bistable metamaterials
+2509.01706 | Racetrack computing with a topological boundary ratchet
+2510.17737 | WHO NEEDS CROSSINGS?: NONCROSSING LINKAGES ARE UNIVERSAL, AND DECIDING (GLOBAL) RIGIDITY IS HARD
+2510.22386 | On the complexity of the free space of a translating box in R
+2511.02586 | FUNDAMENTAL GROUPS OF SMALL SIMPLICIAL COMPLEXES
+2511.12608 | CLOSED NEIGHBORHOOD COMPLEXES OF GRAPHS
+2511.22914 | Towards an algebraic approach to the reconfiguration CSP
+2512.06574 | General Computation using Slidable Tiles with Deterministic Global Forces
+2602.08708 | Intermediate Results on the Complexity of STRIPS
+2603.00593 | EDGE PARTITIONS INTO INDUCED- 2 K -FREE BIPARTITE GRAPHS
+2603.23630 | THE UNSOLVABILITY OF THE HOMEOMORPHISM PROBLEM
+2603.27774 | Automated Reencoding Meets Graph Theory
+2604.05645 | Improved space-time tradeoff for TSP via extremal set systems
+2604.05661 | Improved Space-Time Tradeoffs for Permutation Problems via Extremal Combinatorics
+2604.05786 | Realizing Planar Linkages in Polygonal Domains
+2604.15303 | DIAMETER BOUNDS FOR ARBITRARY FINITE GROUPS AND APPLICATIONS
+2604.20004 | A CONTINUUM OF KÜNNETH THEOREMS FOR PERSISTENCE MODULES
+2605.16956 | The Weighted Tower of Hanoi: Algebraic Structure, Phase Transitions, and Integer Sequences
+2605.27617 | The k -out-of- n picture-hanging puzzle: shorter solutions for small k and n − k
+2606.06569 | PhyRoGen: Synthetic Generation of Physical Robot Manipulation Puzzles Using Procedural Content Generation
+2606.13585 | CELLULAR WAISTS OF HYPERBOLIC SPACES
+2606.25644 | Winding number and circular coloring
+2606.25979 | Monitoring Discounted Sum Properties
+2607.11311 | Optimal chain density, entropy, and space-time tradeoffs for the TSP
+2607.17898 | Manifold-Guided Motion Planning for Tight Assemblies
+2608.01744 | RL-Lock: Reinforcement Learning for Generating Interlocking Assemblies
+2608.02111 | A graph-theoretical characterisation of subgroups of Thompson’s group V
+2608.14092 | Order dimension beyond rank for simplicial hyperplane arrangements
+2609.10461 | SMALL UNDECIDABLE GROUPS AND UNRECOGNIZABLE 4-MANIFOLDS
+2609.26307 | Word Length and Diameter in Permutation Groups
+2610.26778 | THE MODULI SPACE OF QUASIMORPHISMS ON SUBSHIFTS AND ITS PRESSURE GEOMETRY
+2611.05614 | The CNF Encoding Complexity of Boolean Functions
+2611.12396 | LINEAR DISJOINTNESS AND VALUES OF MAHLER M -FUNCTIONS
+2611.27472 | There are hard braids
+2611.37557 | Reconfiguration of Externally Controlled Particles in Simple, Constructible Domains
+2612.03004 | PATH LIFTING FOR THE SCHUR–HORN MAP
+2612.10147 | Gadgets and Gizmos: A Formal Model of Simulation in the Gadget Framework for Motion Planning
+2612.11770 | Termination is Decidable for Linear Constraint Loops over the Reals
+2612.23692 | 
+2612.35195 | 
+2612.45855 | 
+2612.46944 | 
+cond-mat/0208502 | A Linear Programming Algorithm to Test for Jamming in Hard-Sphere Packings
+cond-mat/0407054 | Networks and Cities: An Information Perspective
+cond-mat/9403029 | Correlations in Random Ising Chains at Zero Temperature Ferenc Igl´ oi Institut f¨ ur Theoretische Physik, Universit¨ at zu K¨ oln Z¨ ulpicherstr. 77, D-50937 K¨ oln, FRG and Research Institute for So
+cs/0011047 | Dancing Links Donald E. Knuth, Stanford University My purpose is to discuss an extremely simple technique that deserves to be better known. Suppose x points to an element of a doubly linked list; let 
+cs/0205005 | PSPACE-Completeness of Sliding-Block Puzzles and Other Problems through the Nondeterministic Constraint Logic Model of Computation
+cs/0307004 | STATE COMPLEXES FOR METAMORPHIC ROBOTS
+cs/0402028 | The Lattice Dimension of a Graph
+cs/0502068 | Limits of Rush Hour Logic Complexity
+cs/0609072 | THE CONNECTIVITY OF BOOLEAN SATISFIABILITY: COMPUTATIONAL AND STRUCTURAL DICHOTOMIES
+cs/9910009 | Locked and Unlocked Polygonal Chains in 3D
+math/0007134 | Topological Insights from the Chinese Rings
+math/0008030 | Filling Length in Finitely Presentable Groups
+math/0010141 | Van Kampen’s embedding obstruction for discrete groups
+math/0010234 | REMARKS ON HEREDITARILY INDECOMPOSABLE CONTINUA
+math/0103224 | On the Minimum Ropelength of Knots and Links
+math/0106217 | Coding rotations on intervals
+math/0107116 | SMALL COVERS OF THE DODECAHEDRON AND THE 120 -CELL
+math/0111034 | Generalized Domino-Shuffling
+math/0111197 | Topological complexity of motion planning
+math/0202285 | STALLINGS FOLDINGS AND SUBGROUPS OF FREE GROUPS
+math/0204292 | The groups of Richard Thompson and complexity
+math/0301225 | Diagram groups and directed 2-complexes: homotopy and homology
+math/0303217 | Embeddings of graph braid and surface groups in right-angled Artin groups and braid groups
+math/0310056 | COMPLEXES OF GRAPH HOMOMORPHISMS
+math/0311499 | On the classification of rational tangles
+math/0312022 | Constructing expander graphs by 2-lifts and discrepancy vs. spectral gap
+math/0312114 | ON THE RANK OF A TROPICAL MATRIX
+math/0403146 | A HOMOTOPY THEORY FOR GRAPHS
+math/0409205 | BRAIDS: A SURVEY
+math/0412187 | Complexity and T -invariant of Abelian and Milnor groups, and complexity of 3-manifolds
+math/0504555 | -Theory and Elliptic Operators
+math/0505351 | ON THE GEOMETRY OF TORIC ARRANGEMENTS
+math/0508180 | PRODUCTS OF FOLDABLE TRIANGULATIONS
+math/0508630 | THE MATHIEU GROUP M AND ITS PSEUDOGROUP EXTENSION M
+math/0512162 | FREE AND FRAGMENTING FILLING LENGTH
+math/0512622 | THE INTRINSIC GEOMETRY OF A JORDAN DOMAIN
+math/0605275 | Hom complexes and homotopy theory in the category of graphs
+math/0605303 | Covering theory for complexes of groups
+math/0605517 | ON THE NUMBER OF HOMOTOPY TYPES OF FIBRES OF A DEFINABLE MAP
+math/0607563 | TESTING SPHERICAL TRANSITIVITY IN ITERATED WREATH PRODUCTS OF CYCLIC GROUPS
+math/0610573 | Suspensions of homology spheres Robert D. Edwards
+math/0610640 | MINIMAL FACTORIZATIONS OF PERMUTATIONS INTO STAR TRANSPOSITIONS
+math/0612593 | On calibrated and separating sub-actions
+math/0701264 | Two-letter group codes that preserve aperiodicity of inverse finite automata
+math/0702471 | THE UNIVERSALITY OF HOM COMPLEXES
+math/0702646 | On the classifying space of the family of virtually cyclic subgroups
+math/9510217 | RESEARCH REPORTS
+math/9601202 | SUBGROUPS OF SO(3) ASSOCIATED WITH TILINGS by Charles Radin and Lorenzo Sadun Mathematics Department University of Texas Austin, TX 78712 radin@math.utexas.edu and sadun@math.utexas.edu Abstract We gi
+math/9706203 | On 2-Generator Subgroups of SO(3) by Charles Radin and Lorenzo Sadun Mathematics Department University of Texas Austin, TX 78712 radin@math.utexas.edu and sadun@math.utexas.edu Abstract We classify al
+math/9802092 | ON JUST INFINITE PRO- p -GROUPS AND ARITHMETICALLY PROFINITE EXTENSIONS OF LOCAL FIELDS Ivan Fesenko Let F be a local field of characteristic p > 0 with perfect residue field k . The wild group
+math/9803150 | Universality theorems for configuration spaces of planar linkages
+math/9807016 | The Computational Complexity of Knot and Link Problems
+math/9807023 | Planar Linkages and Algebraic Sets Henry C. King An abstract linkage is a finite graph L with a positive number ℓ ( vw ) assigned to each edge vw . A
+math/9811138 | CONFIGURATION SPACES OF LINKAGES IN R
+math/9905023 | Configuration Spaces in Manufacturing
+quant-ph/0102054 | Quantum Pushdown Automata
+quant-ph/9904093 | Optimal lower bounds for quantum automata and random access codes

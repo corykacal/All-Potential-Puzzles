@@ -1,0 +1,14 @@
+Which median graphs need a relay bar?
+
+A relay is a hidden bar that settles a contact between two parallel bars. See
+research/bars/relay_bars_median.md for the definitions and the proofs.
+
+    python -B lab/relay_bars.py 9          all median graphs with at most 9 vertices, two and three directions
+    python -B lab/relay_bars.py --families the larger families of the note
+    python -B lab/relay_bars.py --relays   one relay and two independent conflicts, by brute force
+
+Words used below.
+  half      a half-space of the graph, as a bit mask of vertices. Halves 2w and 2w+1 belong to wall w.
+  conflict  two disjoint halves with no half-space strictly between. Their bars must touch.
+  bars      every wall lies on one bar, and the halves of one bar are nested.
+

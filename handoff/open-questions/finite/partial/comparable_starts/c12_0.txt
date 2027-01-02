@@ -1,0 +1,13 @@
+EXCEPTION 12 d50 ea0 300 c00 940 a80 800 800 0 0 800 0
+n=1 visited=1 plane=1 separated=1
+n=2 visited=2 plane=2 separated=2
+n=3 visited=5 plane=5 separated=5
+n=4 visited=16 plane=16 separated=16
+n=5 visited=63 plane=63 separated=63
+n=6 visited=318 plane=316 separated=316
+n=7 visited=85 plane=84 separated=84
+n=8 visited=661 plane=607 separated=607
+n=9 visited=6505 plane=5636 separated=5636
+n=10 visited=84124 plane=66314 separated=66314
+n=11 visited=1366606 plane=922501 separated=922501
+n=12 visited=26069746 plane=14397832 separated=14397831

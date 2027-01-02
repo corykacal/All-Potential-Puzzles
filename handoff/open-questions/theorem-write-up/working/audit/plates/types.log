@@ -1,0 +1,74 @@
+@SlidingPlates.sliding_iff : ∀ {T V H : Type} [inst : GridMotion.Continuum T] {F : List (PlatesOnRods.Rule (V ⊕ H))}
+  {code : V ⊕ H → Nat} {N : Nat},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    (∀ (i : V ⊕ H), code i < N) →
+      (∀ (c : PlatesOnRods.Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+        ∀ (a : SlidingPlates.Pose F T),
+          SlidingPlates.Fits code N F a ↔
+            a = SlidingPlates.makePose (SlidingPlates.plates a) (SlidingPlates.across a) (SlidingPlates.height a) ∧
+              SlidingPlates.WithRods F (SlidingPlates.plates a) (SlidingPlates.across a) (SlidingPlates.height a)
+@PlateHomotopy.plate_equivalence : ∀ {V H : Type} {F : List (PlatesOnRods.Rule (V ⊕ H))} {code : V ⊕ H → Nat} {N : Nat},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    (∀ (i : V ⊕ H), code i < N) →
+      (∀ (c : PlatesOnRods.Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+        PlateHomotopy.Inverse code N F (PlateHomotopy.lift F) PlateHomotopy.back PlateHomotopy.sweep
+@PlateHomotopy.fiber_contracts : ∀ {V H : Type} {F : List (PlatesOnRods.Rule (V ⊕ H))} {code : V ⊕ H → Nat} {N : Nat},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    (∀ (i : V ⊕ H), code i < N) →
+      (∀ (c : PlatesOnRods.Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+        ∀ {z : V ⊕ H → GridMotion.Real},
+          SlidingPlates.Cubes F z →
+            ∃ (center : SlidingPlates.Pose F GridMotion.Real),
+              ∃ (C : SlidingPlates.Pose F GridMotion.Real → GridMotion.Real → SlidingPlates.Pose F GridMotion.Real),
+                SlidingPlates.Fits code N F center ∧
+                  SlidingPlates.plates center = z ∧
+                    (∀ (t : GridMotion.Real), C center t = center) ∧
+                      (∀ (a : SlidingPlates.Pose F GridMotion.Real),
+                          SlidingPlates.Fits code N F a →
+                            SlidingPlates.plates a = z →
+                              C a (GridMotion.mark 0) = a ∧
+                                C a (GridMotion.mark 1) = center ∧
+                                  ∀ (t : GridMotion.Real),
+                                    SlidingPlates.Stroke t →
+                                      SlidingPlates.Fits code N F (C a t) ∧ SlidingPlates.plates (C a t) = z) ∧
+                        ∀ {J : Type} {D : PlateHomotopy.Filter J} {x : J → SlidingPlates.Pose F GridMotion.Real}
+                          {a : SlidingPlates.Pose F GridMotion.Real} {u : J → GridMotion.Real} {t : GridMotion.Real},
+                          PlateHomotopy.PoseTend D x a →
+                            PlateHomotopy.Tend D u t → PlateHomotopy.PoseTend D (fun (j : J) => C (x j) (u j)) (C a t)
+@every_class : ∀ {V H : Type} {F : List (PlatesOnRods.Rule (V ⊕ H))} {code : V ⊕ H → Nat} {N : Nat}
+  {a b : SlidingPlates.Pose F GridMotion.Real},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    (∀ (i : V ⊕ H), code i < N) →
+      (∀ (c : PlatesOnRods.Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+        SlidingPlates.Fits code N F a →
+          SlidingPlates.Fits code N F b →
+            ∀ {p : GridMotion.Real → V ⊕ H → GridMotion.Real},
+              Path (plateSpace F) (SlidingPlates.plates a) (SlidingPlates.plates b) p →
+                Path (boxSpace code N F) a b (realize a b p) ∧
+                  Same (plateSpace F) (SlidingPlates.plates a) (SlidingPlates.plates b) p
+                    (SlidingPlates.plates ∘ realize a b p)
+@path_classes : ∀ {V H : Type} {F : List (PlatesOnRods.Rule (V ⊕ H))} {code : V ⊕ H → Nat} {N : Nat}
+  {a b : SlidingPlates.Pose F GridMotion.Real},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    (∀ (i : V ⊕ H), code i < N) →
+      (∀ (c : PlatesOnRods.Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+        ∀ {p q : GridMotion.Real → SlidingPlates.Pose F GridMotion.Real},
+          Path (boxSpace code N F) a b p →
+            Path (boxSpace code N F) a b q →
+              (Same (boxSpace code N F) a b p q ↔
+                Same (plateSpace F) (SlidingPlates.plates a) (SlidingPlates.plates b) (SlidingPlates.plates ∘ p)
+                  (SlidingPlates.plates ∘ q))
+@loop_contracts : ∀ {V H : Type} {F : List (PlatesOnRods.Rule (V ⊕ H))} {code : V ⊕ H → Nat} {N : Nat}
+  {a : SlidingPlates.Pose F GridMotion.Real},
+  (∀ (i j : V ⊕ H), code i = code j → i = j) →
+    (∀ (i : V ⊕ H), code i < N) →
+      (∀ (c : PlatesOnRods.Rule (V ⊕ H)), c ∈ F → List.length c ≤ 3) →
+        ∀ {p : GridMotion.Real → SlidingPlates.Pose F GridMotion.Real},
+          Path (boxSpace code N F) a a p →
+            ((Same (boxSpace code N F) a a p fun (x : GridMotion.Real) => a) ↔
+              Same (plateSpace F) (SlidingPlates.plates a) (SlidingPlates.plates a) (SlidingPlates.plates ∘ p)
+                fun (x : GridMotion.Real) => SlidingPlates.plates a)
+'PlatePaths.every_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlatePaths.path_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTurns.stop_blocks_roll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateReverse.other_assembly' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import PairGates
 /-!
 Corner contacts. A puzzle of straight bars is easy exactly when its contacts are corners.
