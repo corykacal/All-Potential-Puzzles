@@ -43,20 +43,26 @@
     }))};
   }
 
-  /** One corridor for all floats: serpentines over all rows side by side, the rods one serpentine apart.
-   *  Floats next to each other are always in serpentines of different width, one inside the other. */
-  function train(floats, rows, parts = floats) {
-    const wide = 2 * floats, length = wide * parts, way = [[-1, 0]];
-    for (const s of range(parts)) way.push(...folds(range(rows).map(r => s % 2 ? rows - 1 - r : r), s * wide + s % floats, (s + 1) * wide - 1 - s % floats));
-    return {rods: range(floats).map(i => i * wide), start: Array(floats).fill(0), map: carve({length, rows}, [[...way, [length, parts % 2 ? rows - 1 : 0]]])};
+  /** One mouth and one corridor for all floats, a stop or more apart. It uses every row once: one serpentine with
+   *  an odd number of lanes per float, one below the other. The last float turns in the first serpentine while the
+   *  one before it turns in the second, and so on, and the folds of each lie inside those of the float before it.
+   *  blocks: how many such stairs stand side by side, down and up in turn. */
+  function stairs(floats, lanes, gap = 2, blocks = 1) {
+    const first = (floats - 1) * (gap - 1), wide = first + 2 * floats, way = [[-1, 0]];
+    let y = 0;
+    for (const b of range(blocks)) for (const j of range(floats).reverse()) for (const t of range(lanes - 1)) {
+      const x = b * wide + first + (t % 2 ? j * (1 - gap) : 2 * floats - 1 - j * (1 + gap));
+      way.push([x, y], [x, y += b % 2 ? -1 : 1]);
+    }
+    return {rods: range(floats).map(i => i * gap), start: Array(floats).fill(0),
+      map: carve({length: wide * blocks, rows: floats * (lanes - 1) + 1}, [[...way, [wide * blocks, y]]])};
   }
 
-  /** The fewest pushes the proofs give for the two families. */
+  /** What the proofs give: the fewest pushes of nested, and a number that stairs always needs more than. */
   const nestedPushes = lanes => 2 * lanes.reduce((a, b) => a * b, 1) - 1;
-  const trainPushes = (floats, rows, parts = floats) =>
-    2 * (sum(range(parts + floats - 1).map(p => rows ** Math.min(p + 1, floats, parts, parts + floats - 1 - p))) - (parts + floats - 2)) - 1;
+  const stairsOver = (floats, lanes, blocks = 1) => 2 * blocks * (lanes - 1) * (lanes - 2) ** (floats - 1);
 
-  const api = {sets, carve, nested, train, nestedPushes, trainPushes};
+  const api = {sets, carve, nested, stairs, nestedPushes, stairsOver};
   globalThis.LoomLong = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
