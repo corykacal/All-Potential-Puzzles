@@ -1,6 +1,6 @@
 # Sketch: three stops are enough for anything
 
-Not checked and not compared with the literature.
+**Status: open.** These are ideas, not results. No proof has been written, nothing here has been checked, and the cited source has not been read for this. Do not build on it or cite it.
 
 - **Two stops per bar are easy.** Each wall is a two-literal clause, so legal positions are the solutions of a 2-SAT formula. Shortest distance is the number of bars that differ (Gopalan, Kolaitis, Maneva and Papadimitriou 2009), so no bar moves twice.
 - **Three stops are PSPACE-complete**, by reduction from nondeterministic constraint logic with AND and protected OR vertices.
