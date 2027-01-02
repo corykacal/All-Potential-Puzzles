@@ -566,6 +566,15 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | What can a player infer and force? | [Information](background/information.md) · [Control](background/control.md) · [Games](background/games.md) |
 | How do we discover and test new designs? | [Synthesis](background/synthesis.md) · [Human difficulty](background/human.md) |
 
+## What makes a puzzle fun
+
+| Question | Notes |
+| --- | --- |
+| What does this area hold, and what is still missing? Start here | [Fun and good difficulty](fun/fun_overview.md) · [Twelve rules for designers](../guides/fun_and_difficulty.md) |
+| Which numbers can a solver compute? | [Ten measures](fun/measures.md) · [Players with short memories](fun/people_like_solvers.md) · [Easy, medium and hard from one design](fun/difficulty_levels.md) |
+| Why do people go on, and why do they stop? | [Insight, getting stuck and breaks](fun/solving_and_quitting.md) |
+| What do designers and buyers say? | [Designers and prizes](fun/what_designers_say.md) · [Shop reviews and sales](fun/what_buyers_say.md) |
+
 ## Physical fit and movement
 
 | Topic | Read first |

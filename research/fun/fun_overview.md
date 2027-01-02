@@ -10,7 +10,7 @@ Research notes, one short guide and one checked set of definitions. The program 
 | --- | --- | --- |
 | `guides/fun_and_difficulty.md` | Twelve rules for designers, each marked by its kind of evidence | Draft, not tested with people |
 | `research/fun/measures.md` | Ten numbers to compute from a puzzle's map of positions, with exact definitions | Definitions complete. Papers were read through automatic summaries. |
-| `research/fun/measures_test.py` | Code for those definitions on small maps | Runs and passes: the six-state example, and rules 3, 4, 6 and 7 against a full listing of routes on 2,060 random maps. Rules 5, 8, 9 and 10 have no independent check. |
+| `lab/test_fun_measures.py` | Code for those definitions on small maps | Runs and passes: the six-state example, and rules 3, 4, 6 and 7 against a full listing of routes on 2,060 random maps. Rules 5, 8, 9 and 10 have no independent check. |
 | `research/fun/people_like_solvers.md` | Three simulated players with short memories, as pseudocode | Draft. Only the overlook rate and planning depth come from fits to people, in another game. |
 | `research/fun/difficulty_levels.md` | Easy, medium and hard from one design, for eight puzzles | Draft. Level settings are opinion, from solver counts on a few seeds. |
 | `research/fun/solving_and_quitting.md` | Insight, getting stuck, persistence and breaks | Complete first version, with gaps listed in it |
@@ -21,7 +21,7 @@ Most sources were read as extracts from a page-reading tool. Check any number or
 
 ## Partial work
 
-- **The measuring program is not written.** The plan is `lab/fun/measure.js`. It takes a start position, a move function and a goal test, prints the ten numbers, and runs the three simulated players. Begin from `measures_test.py`, which is in Python and handles small maps only. Before writing it, look for parts to reuse in `lab/engine/check.js` and `lab/manifest/search.js`.
+- **The measuring program is not written.** The plan is `lab/fun/measure.js`. It takes a start position, a move function and a goal test, prints the ten numbers, and runs the three simulated players. Begin from `lab/test_fun_measures.py`, which is in Python and handles small maps only. Before writing it, look for parts to reuse in `lab/engine/check.js` and `lab/manifest/search.js`.
 - **The website puzzles are not tested.** Each needs a small adapter that exposes its positions and moves, and an honest sign of progress that a player can see.
 - **Rules 6 and 7 can say nothing.** Tower of Hanoi and the 2 by 3 sliding board have no single step that every solution needs. The false-lead rule can also report leads 36 moves deep, so it may need tightening.
 - **The simulated players are not saved as code.** They were tried on four small puzzles. Results change most with memory length, which is a guess.

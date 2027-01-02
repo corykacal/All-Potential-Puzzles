@@ -91,7 +91,7 @@ Nearly all of this evidence comes from screen puzzles where every position is vi
 
 ## Partial work
 
-**How the test values were made.** All were computed by running [measures_test.py](measures_test.py). W of 7.586 was also solved by hand. The same code lists every loop-free route on 2,060 random maps of 4 to 9 states, and rules 3, 4, 6 and 7 gave no mismatch. That test covers only the definitions, not people. Rules 5, 8, 9 and 10 have no independent check beyond the small examples. The code does not merge symmetric states and has no simulation for large maps.
+**How the test values were made.** All were computed by running [measures_test.py](../../lab/test_fun_measures.py). W of 7.586 was also solved by hand. The same code lists every loop-free route on 2,060 random maps of 4 to 9 states, and rules 3, 4, 6 and 7 gave no mismatch. That test covers only the definitions, not people. Rules 5, 8, 9 and 10 have no independent check beyond the small examples. The code does not merge symmetric states and has no simulation for large maps.
 
 **A limit the code showed.** Tower of Hanoi with three discs and the 2 by 3 sliding-tile board have no gate at all, so 6 and 7 say nothing about them. On the sliding board, a false lead by our rule can be 36 moves deep, because the cue stays level for long stretches. A tighter rule may be needed.
 

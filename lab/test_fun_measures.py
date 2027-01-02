@@ -1,6 +1,6 @@
 """Trial code for the ten numbers in measures.md. Needs Python 3 and numpy.
 
-Run: python3 measures_test.py
+Run: python -B lab/test_fun_measures.py
 It checks the six-state example, compares rules 3, 4, 6 and 7 with a list of
 every loop-free route on random maps, and checks W by simulation.
 This is a prototype: it is slow on large maps, does not merge symmetric states,
