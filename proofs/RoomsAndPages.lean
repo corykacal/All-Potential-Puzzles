@@ -28,6 +28,10 @@ What is proved:
   group of the presentation. The generator `g` is the element of room `2 g`.
 * `pages_and_rooms`. The other direction.
 * `every_presentation` puts both together with the numbers of rooms and pages.
+* `finite_iff_paged`. The groups that have the form of rooms and pages are exactly the groups with a
+  finite presentation.
+* `other_start`. The closed plays at another starting position have the same rooms and pages as soon
+  as some play leads there. This is the usual change of the base point in a groupoid.
 * `presents_iff`, `presents_iso` and `byPages_iff` compare the ways to say that a group has a given
   presentation. `pres_presents` shows that every presentation has its group.
 
@@ -857,6 +861,107 @@ theorem every_presentation (s : Nat) (rels : List (Word (Fin s))) : ∃ (n m : N
   ⟨rooms s rels, pages s rels, opens s rels, rfl, rfl, fun _ => rfl, fun _ h => room_opens h, fun _ _ _ h => rooms_and_pages h,
     fun _ _ v h => ⟨put (rels := rels) v, put_first v, pages_and_rooms h⟩⟩
 
+/-! ## Exactly the finitely presented groups -/
+
+/-- The relations of the pages as a list. -/
+def pageRels (n m : Nat) (S : Nat → Nat → Bool) : List (Word (Fin n)) :=
+  (List.range (m+1)).map fun j => pageWord n (S j) n (Nat.le_refl n)
+
+theorem mem_pageRels {n m : Nat} {S : Nat → Nat → Bool} {w : Word (Fin n)} : w ∈ pageRels n m S ↔ PageRel n m S w := by
+  constructor
+  · intro h
+    obtain ⟨j, hj, e⟩ := List.mem_map.1 h
+    exact ⟨j, Nat.le_of_lt_succ (List.mem_range.1 hj), e.symm⟩
+  · rintro ⟨j, hj, e⟩
+    exact List.mem_map.2 ⟨j, List.mem_range.2 (Nat.lt_succ_of_le hj), e.symm⟩
+
+/-- The group has a presentation with finitely many generators and finitely many relations. -/
+def Finite (H : Type) [Grp H] : Prop := ∃ (s : Nat) (rels : List (Word (Fin s))) (v : Fin s → H), Presents (· ∈ rels) v
+
+/-- The group has the form of rooms and pages. Page `0` opens no room, and every room is open on some page. -/
+def Paged (H : Type) [Grp H] : Prop := ∃ (n m : Nat) (S : Nat → Nat → Bool) (x : Nat → H),
+  (∀ q, S 0 q = false) ∧ (∀ q, q < n → ∃ j, j ≤ m ∧ S j q = true) ∧ ByPages n m S x
+
+/-- The groups of rooms and pages are exactly the groups with a finite presentation. -/
+theorem finite_iff_paged (H : Type) [Grp H] : Finite H ↔ Paged H := by
+  constructor
+  · rintro ⟨s, rels, v, h⟩
+    obtain ⟨n, m, S, _, _, a, b, _, c⟩ := every_presentation s rels
+    obtain ⟨x, _, hx⟩ := c H v h
+    exact ⟨n, m, S, x, a, b, hx⟩
+  · rintro ⟨n, m, S, x, _, _, h⟩
+    refine ⟨n, pageRels n m S, fun q => x q.1, ?_⟩
+    have e : (fun w => w ∈ pageRels n m S) = PageRel n m S := funext fun w => propext mem_pageRels
+    show Presents (fun w => w ∈ pageRels n m S) _
+    rw [e]
+    exact byPages_iff.1 h
+
+/-! ## Another starting position
+
+The plays between any two positions, up to deformation, can be joined and reversed. They form a
+groupoid. The closed plays at one position form a group in it. This group has the same rooms and pages at every
+position that can be reached. -/
+
+/-- Arrows between points that can be joined and reversed. -/
+class Grpd (X : Type) (A : X → X → Type) where
+  join : ∀ {P Q T : X}, A P Q → A Q T → A P T
+  stay : ∀ P : X, A P P
+  back : ∀ {P Q : X}, A P Q → A Q P
+  join_assoc : ∀ {P Q T U : X} (a : A P Q) (b : A Q T) (c : A T U), join (join a b) c = join a (join b c)
+  stay_join : ∀ {P Q : X} (a : A P Q), join (stay P) a = a
+  join_stay : ∀ {P Q : X} (a : A P Q), join a (stay Q) = a
+  back_join : ∀ {P Q : X} (a : A P Q), join (back a) a = stay Q
+  join_back : ∀ {P Q : X} (a : A P Q), join a (back a) = stay P
+
+open Grpd
+
+variable {X : Type} {A : X → X → Type} [Grpd X A]
+
+instance (b : X) : Grp (A b b) where
+  mul := join
+  one := stay b
+  inv := back
+  mul_assoc' := join_assoc
+  one_mul' := stay_join
+  mul_one' := join_stay
+  inv_mul' := back_join
+  mul_inv' := join_back
+
+theorem back_back {P Q : X} (a : A P Q) : back (back a) = a := by
+  rw [← join_stay (back (back a)), ← back_join a, ← join_assoc, back_join, stay_join]
+
+/-- Go back along `c`, walk the closed play `a`, and come again along `c`. -/
+def carry {b d : X} (c : A b d) (a : A b b) : A d d := join (back c) (join a c)
+
+theorem carry_hom {b d : X} (c : A b d) : Hom (carry c) := by
+  intro a e
+  show join (back c) (join (join a e) c) = join (join (back c) (join a c)) (join (back c) (join e c))
+  rw [join_assoc (back c), join_assoc a c, ← join_assoc c (back c), join_back, stay_join, join_assoc a e]
+
+theorem carry_undo {b d : X} (c : A b d) (a : A b b) : carry (back c) (carry c a) = a := by
+  show join (back (back c)) (join (join (back c) (join a c)) (back c)) = a
+  rw [back_back, join_assoc (back c), join_assoc a c, join_back, join_stay, ← join_assoc, join_back, stay_join]
+
+theorem carry_redo {b d : X} (c : A b d) (a : A d d) : carry c (carry (back c) a) = a := by
+  have h := carry_undo (back c) a
+  rwa [back_back] at h
+
+/-- A one to one map onto another group that respects products carries the rooms along. -/
+theorem byPages_map {n m : Nat} {S : Nat → Nat → Bool} {x : Nat → G} (h : ByPages n m S x) {f : G → H} {g : H → G}
+    (hf : Hom f) (gf : ∀ a, g (f a) = a) (fg : ∀ b, f (g b) = b) : ByPages n m S (fun q => f (x q)) := by
+  rw [byPages_iff, presents_iff] at h ⊢
+  refine ⟨fun b => ?_, fun u w => ?_⟩
+  · obtain ⟨w, e⟩ := h.1 (g b)
+    exact ⟨w, by rw [← hom_eval hf, e, fg]⟩
+  · rw [← h.2 u w, ← hom_eval hf, ← hom_eval hf]
+    exact ⟨fun e => by rw [← gf (eval _ u), e, gf], fun e => by rw [e]⟩
+
+/-- The closed plays at `d` have the same rooms and pages as those at `b` as soon as some play leads from `b` to `d`. -/
+theorem other_start {n m : Nat} {S : Nat → Nat → Bool} {b d : X} (c : A b d) {x : Nat → A b b} (h : ByPages n m S x) :
+    ByPages n m S (fun q => carry c (x q)) :=
+  byPages_map h (carry_hom c) (carry_undo c) (carry_redo c)
+
+
 end RoomsAndPages
 
 #print axioms RoomsAndPages.same_iff
@@ -868,3 +973,5 @@ end RoomsAndPages
 #print axioms RoomsAndPages.rooms_and_pages
 #print axioms RoomsAndPages.pages_and_rooms
 #print axioms RoomsAndPages.every_presentation
+#print axioms RoomsAndPages.finite_iff_paged
+#print axioms RoomsAndPages.other_start
