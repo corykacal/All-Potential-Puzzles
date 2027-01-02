@@ -1,6 +1,6 @@
 # A compact machine for any checkable rule
 
-Definitions and labels are in [TARGETS.md](TARGETS.md). Checker: [check_compact_compiler.py](check_compact_compiler.py).
+Definitions and labels are in [TARGETS.md](levels.md). Checker: [check_compact_compiler.py](../../lab/check_compact_compiler.py).
 Status: written proof by one author plus finite checks. No independent review, no Lean, no physical
 trial, no priority search.
 
@@ -24,7 +24,7 @@ complex is homotopy equivalent to X(R) through the reading map (F+C+H). Always m
 For dim X(R) <= k one may test all corners, so |D| = O(2^k |C| + poly(n)). Hence a circuit for R is
 enough for full topology at each fixed dimension k.
 
-**Corollary (mechanism).** Feed the 3-CNF to the [triangle selector](../research/universal/triangle_selector.md):
+**Corollary (mechanism).** Feed the 3-CNF to the [triangle selector](triangle_selector.md):
 one sliding bar per bit, one translating plate per clause, fixed contact sizes. Given that note's theorem
 and its ideal guides, every rule with a polynomial circuit has a polynomial size mechanism with constant
 clearance, F and C. Under Theorem 2 it also has H. This step relies on that note and was not rechecked here.
@@ -106,7 +106,7 @@ between flips. QED
 
 ## CHECKED
 
-`py -3 -B universal/check_compact_compiler.py`, about 15 s, no files written.
+`py -3 -B lab/check_compact_compiler.py`, about 15 s, no files written.
 
 - Chain complex against X(R), all Betti numbers over GF(2): all 3, 15 and 255 nonempty R for n=1,2,3.
 - Bit machine with two copies, edges certified by direct clauses (no gate bits): fit, connected fibres and

@@ -1,4 +1,4 @@
-"""Finite checks for universal/compact_compiler.md. Needs numpy and scipy. Writes nothing."""
+"""Finite checks for research/universal/compact_compiler.md. Needs numpy and scipy. Writes nothing."""
 import itertools as it, random
 import numpy as np
 from scipy.sparse import coo_matrix
