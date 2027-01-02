@@ -1328,12 +1328,19 @@ theorem third : ∃ t : R, 0 < t ∧ t + t + t = 1 := by
   have e := Fld.mul_inv' (3 : R) (fun k => ne_of_lt (nat_pos 2) k.symm)
   exact ⟨Fld.inv 3, inv_pos (nat_pos 2), by lin only [e]⟩
 
+/-- The part of `A` in one cell. -/
+def Part (A : (ι → R) → Prop) (C : List ((ι → R) → R)) (P : ι → R) : Prop := A P ∧ In C P
+
+theorem part_tri {A : (ι → R) → Prop} {C : List ((ι → R) → R)} (aff : ∀ φ ∈ C, Affine φ) {P Q T : ι → R}
+    (t : Tri A P Q T) (hP : In C P) (hQ : In C Q) (hT : In C T) : Tri (Part A C) P Q T :=
+  fun a b c ha hb hc e => ⟨t a b c ha hb hc e, in_tri aff hP hQ hT a b c ha hb hc e⟩
+
 /-- If no number of the cells changes its sign on `B`, then a filled triangle in `B` lies in
 one cell. -/
-theorem in_one_cell {C : κ → List ((ι → R) → R)} {N : List κ} (aff : ∀ k ∈ N, ∀ φ ∈ C k, Affine φ)
-    {B : (ι → R) → Prop} (cov : ∀ P, B P → ∃ k, k ∈ N ∧ In (C k) P)
-    (con : ∀ k ∈ N, ∀ φ ∈ C k, ∃ s, ∀ P, B P → On s φ P) {P Q T : ι → R} (t : Tri B P Q T) :
-    ∃ k, k ∈ N ∧ In (C k) P ∧ In (C k) Q ∧ In (C k) T := by
+theorem in_one_cell {C : κ → List ((ι → R) → R)} {N : κ → Prop} (aff : ∀ k, ∀ φ ∈ C k, Affine φ)
+    {B : (ι → R) → Prop} (cov : ∀ P, B P → ∃ k, N k ∧ In (C k) P)
+    (con : ∀ k, N k → ∀ φ ∈ C k, ∃ s, ∀ P, B P → On s φ P) {P Q T : ι → R} (t : Tri B P Q T) :
+    ∃ k, N k ∧ In (C k) P ∧ In (C k) Q ∧ In (C k) T := by
   obtain ⟨r, r0, r1⟩ := third (R := R)
   have rr := le_of_lt r0
   obtain ⟨k, hk, hX⟩ := cov _ (t r r r rr rr rr r1)
@@ -1344,7 +1351,7 @@ theorem in_one_cell {C : κ → List ((ι → R) → R)} {N : List κ} (aff : �
     have q := hs Q (tri_mem t (in3_snd _ _ _))
     have u := hs T (tri_mem t (in3_thd _ _ _))
     have x := hX φ hφ
-    rw [aff k hk φ hφ r r r P Q T r1] at x
+    rw [aff k φ hφ r r r P Q T r1] at x
     cases s
     · have p' : φ P ≤ 0 := p
       have q' : φ Q ≤ 0 := q
@@ -1361,9 +1368,9 @@ theorem in_one_cell {C : κ → List ((ι → R) → R)} {N : List κ} (aff : �
 /-- Cut a label along a list of walls. -/
 noncomputable def lift (Φ : List ((ι → R) → R)) (l : (ι → R) → (ι → R) → G) : (ι → R) → (ι → R) → G := Φ.foldr split l
 
-theorem side_con {C : κ → List ((ι → R) → R)} {N : List κ} {φ : (ι → R) → R} {Φ : List ((ι → R) → R)}
-    {B : (ι → R) → Prop} (con : ∀ k ∈ N, ∀ ψ ∈ C k, ψ ∈ φ :: Φ ∨ ∃ s, ∀ P, B P → On s ψ P) (s : Bool) :
-    ∀ k ∈ N, ∀ ψ ∈ C k, ψ ∈ Φ ∨ ∃ s', ∀ P, Side s φ B P → On s' ψ P := by
+theorem side_con {C : κ → List ((ι → R) → R)} {N : κ → Prop} {φ : (ι → R) → R} {Φ : List ((ι → R) → R)}
+    {B : (ι → R) → Prop} (con : ∀ k, N k → ∀ ψ ∈ C k, ψ ∈ φ :: Φ ∨ ∃ s, ∀ P, B P → On s ψ P) (s : Bool) :
+    ∀ k, N k → ∀ ψ ∈ C k, ψ ∈ Φ ∨ ∃ s', ∀ P, Side s φ B P → On s' ψ P := by
   intro k hk ψ hψ
   rcases con k hk ψ hψ with e | ⟨s', h⟩
   · rcases List.mem_cons.1 e with e | e
@@ -1371,64 +1378,70 @@ theorem side_con {C : κ → List ((ι → R) → R)} {N : List κ} {φ : (ι �
     · exact .inl e
   · exact .inr ⟨s', fun P q => h P q.1⟩
 
-theorem lift_good {C : κ → List ((ι → R) → R)} {N : List κ} (aff : ∀ k ∈ N, ∀ φ ∈ C k, Affine φ)
-    {l : (ι → R) → (ι → R) → G} (g : ∀ k ∈ N, Good (In (C k)) l) :
-    ∀ (Φ : List ((ι → R) → R)) (B : (ι → R) → Prop), (∀ φ ∈ Φ, Affine φ) →
-      (∀ P, B P → ∃ k, k ∈ N ∧ In (C k) P) →
-      (∀ k ∈ N, ∀ φ ∈ C k, φ ∈ Φ ∨ ∃ s, ∀ P, B P → On s φ P) → Good B (lift Φ l)
-  | [], B, _, cov, con => by
+theorem lift_good {C : κ → List ((ι → R) → R)} {N : κ → Prop} (aff : ∀ k, ∀ φ ∈ C k, Affine φ)
+    {A : (ι → R) → Prop} (cov : ∀ P, A P → ∃ k, N k ∧ In (C k) P)
+    {l : (ι → R) → (ι → R) → G} (g : ∀ k, N k → Good (Part A (C k)) l) :
+    ∀ (Φ : List ((ι → R) → R)) (B : (ι → R) → Prop), (∀ φ ∈ Φ, Affine φ) → (∀ P, B P → A P) →
+      (∀ k, N k → ∀ φ ∈ C k, φ ∈ Φ ∨ ∃ s, ∀ P, B P → On s φ P) → Good B (lift Φ l)
+  | [], B, _, sub, con => by
     intro P Q T t
-    obtain ⟨k, hk, p, q, u⟩ := in_one_cell aff cov
+    obtain ⟨k, hk, p, q, u⟩ := in_one_cell aff (fun P h => cov P (sub P h))
       (fun k hk φ hφ => (con k hk φ hφ).resolve_left (List.not_mem_nil φ)) t
-    exact g k hk P Q T (in_tri (aff k hk) p q u)
-  | φ :: Φ, B, a, cov, con =>
+    exact g k hk P Q T (part_tri (aff k) (tri_mono sub t) p q u)
+  | φ :: Φ, B, a, sub, con =>
     split_good (a φ (.head _)) fun s =>
-      lift_good aff g Φ (Side s φ B) (fun ψ h => a ψ (.tail _ h)) (fun P h => cov P h.1) (side_con con s)
+      lift_good aff cov g Φ (Side s φ B) (fun ψ h => a ψ (.tail _ h)) (fun P h => sub P h.1) (side_con con s)
 
-theorem lift_eq {C : List ((ι → R) → R)} (aff : ∀ φ ∈ C, Affine φ) {l : (ι → R) → (ι → R) → G}
-    (g : Good (In C) l) : ∀ (Φ : List ((ι → R) → R)) (P Q : ι → R), (∀ φ ∈ Φ, Affine φ) → In C P → In C Q →
-      lift Φ l P Q = l P Q
-  | [], _, _, _, _, _ => rfl
-  | φ :: Φ, P, Q, a, hP, hQ => by
+theorem lift_eq {A : (ι → R) → Prop} {C : List ((ι → R) → R)} (aff : ∀ φ ∈ C, Affine φ) {l : (ι → R) → (ι → R) → G}
+    (g : Good (Part A C) l) : ∀ (Φ : List ((ι → R) → R)) (P Q : ι → R), (∀ φ ∈ Φ, Affine φ) → Seg A P Q →
+      In C P → In C Q → lift Φ l P Q = l P Q
+  | [], _, _, _, _, _, _ => rfl
+  | φ :: Φ, P, Q, a, s, hP, hQ => by
     have ih := fun X Y => lift_eq aff g Φ X Y (fun ψ h => a ψ (.tail _ h))
     show split φ (lift Φ l) P Q = l P Q
     by_cases o : Opp φ P Q
     · obtain ⟨u, v, hu, hv, e, f, _⟩ := cross_spec (a φ (.head _)) o
-      have s := in_seg aff hP hQ
-      have hX : In C (cross φ P Q) := f ▸ s u v hu hv e
-      rw [split_yes o, ih _ _ hP hX, ih _ _ hX hQ]
-      refine g _ _ _ (seg_tri s (in3_fst _ _ _) (f ▸ in3_12 _ _ _ hu hv e) (in3_snd _ _ _))
-    · rw [split_no o, ih _ _ hP hQ]
+      have t := seg_iff.1 s
+      have iX : In3 P Q Q (cross φ P Q) := f ▸ in3_12 _ _ _ hu hv e
+      have hX : In C (cross φ P Q) := f ▸ in_seg aff hP hQ u v hu hv e
+      have i1 := in3_fst P Q Q
+      have i2 := in3_snd P Q Q
+      rw [split_yes o, ih _ _ (tri_seg t i1 iX) hP hX, ih _ _ (tri_seg t iX i2) hX hQ]
+      exact g _ _ _ (part_tri aff (tri_sub t i1 iX i2) hP hX hQ)
+    · rw [split_no o, ih _ _ s hP hQ]
 
 /-- **The cell theorem.** A label that is good inside each of finitely many cells agrees inside
 the cells with one that is good on everything that they cover. -/
-theorem cells_good {C : κ → List ((ι → R) → R)} {N : List κ} (aff : ∀ k ∈ N, ∀ φ ∈ C k, Affine φ)
-    {A : (ι → R) → Prop} (cov : ∀ P, A P → ∃ k, k ∈ N ∧ In (C k) P) {l : (ι → R) → (ι → R) → G}
-    (g : ∀ k ∈ N, Good (In (C k)) l) :
-    ∃ L : (ι → R) → (ι → R) → G, Good A L ∧ ∀ k ∈ N, ∀ P Q, In (C k) P → In (C k) Q → L P Q = l P Q := by
-  have a : ∀ φ ∈ N.bind C, Affine φ := by
+theorem cells_good {C : κ → List ((ι → R) → R)} {N : κ → Prop} (aff : ∀ k, ∀ φ ∈ C k, Affine φ)
+    {names : List κ} (fin : ∀ k, N k → k ∈ names)
+    {A : (ι → R) → Prop} (cov : ∀ P, A P → ∃ k, N k ∧ In (C k) P) {l : (ι → R) → (ι → R) → G}
+    (g : ∀ k, N k → Good (Part A (C k)) l) :
+    ∃ L : (ι → R) → (ι → R) → G, Good A L ∧
+      ∀ k, N k → ∀ P Q, Seg A P Q → In (C k) P → In (C k) Q → L P Q = l P Q := by
+  have a : ∀ φ ∈ names.bind C, Affine φ := by
     intro φ h
-    obtain ⟨k, hk, hφ⟩ := List.mem_bind.1 h
-    exact aff k hk φ hφ
-  exact ⟨lift (N.bind C) l,
-    lift_good aff g _ A a cov (fun k hk φ hφ => .inl (List.mem_bind.2 ⟨k, hk, hφ⟩)),
-    fun k hk P Q hP hQ => lift_eq (aff k hk) (g k hk) _ P Q a hP hQ⟩
+    obtain ⟨k, _, hφ⟩ := List.mem_bind.1 h
+    exact aff k φ hφ
+  exact ⟨lift (names.bind C) l,
+    lift_good aff cov g _ A a (fun _ h => h) (fun k hk φ hφ => .inl (List.mem_bind.2 ⟨k, fin k hk, hφ⟩)),
+    fun k hk P Q s hP hQ => lift_eq (aff k) (g k hk) _ P Q a s hP hQ⟩
 
 /-- A relation that holds inside the cells and that can be put together at a point of a
 segment holds for every segment. -/
-theorem cells_seg {C : κ → List ((ι → R) → R)} {N : List κ} (aff : ∀ k ∈ N, ∀ φ ∈ C k, Affine φ)
-    {A : (ι → R) → Prop} (cov : ∀ P, A P → ∃ k, k ∈ N ∧ In (C k) P) {D : (ι → R) → (ι → R) → Prop}
-    (one : ∀ k ∈ N, ∀ P Q, In (C k) P → In (C k) Q → D P Q)
+theorem cells_seg {C : κ → List ((ι → R) → R)} {N : κ → Prop} (aff : ∀ k, ∀ φ ∈ C k, Affine φ)
+    {names : List κ} (fin : ∀ k, N k → k ∈ names)
+    {A : (ι → R) → Prop} (cov : ∀ P, A P → ∃ k, N k ∧ In (C k) P) {D : (ι → R) → (ι → R) → Prop}
+    (one : ∀ k, N k → ∀ P Q, Seg A P Q → In (C k) P → In (C k) Q → D P Q)
     (two : ∀ P X Q, Seg A P Q → In3 P Q Q X → D P X → D X Q → D P Q) {P Q : ι → R} (h : Seg A P Q) : D P Q := by
   have main : ∀ (Φ : List ((ι → R) → R)) (B : (ι → R) → Prop), (∀ P, B P → A P) → (∀ φ ∈ Φ, Affine φ) →
-      (∀ k ∈ N, ∀ φ ∈ C k, φ ∈ Φ ∨ ∃ s, ∀ P, B P → On s φ P) → ∀ P Q, Seg B P Q → D P Q := by
+      (∀ k, N k → ∀ φ ∈ C k, φ ∈ Φ ∨ ∃ s, ∀ P, B P → On s φ P) → ∀ P Q, Seg B P Q → D P Q := by
     intro Φ
     induction Φ with
     | nil =>
       intro B sub _ con P Q h
       obtain ⟨k, hk, p, q, _⟩ := in_one_cell aff (fun P h => cov P (sub P h))
         (fun k hk φ hφ => (con k hk φ hφ).resolve_left (List.not_mem_nil φ)) (seg_iff.1 h)
-      exact one k hk P Q p q
+      exact one k hk P Q (fun u v hu hv e => sub _ (h u v hu hv e)) p q
     | cons φ Φ ih =>
       intro B sub a con P Q h
       have ih' := fun s => ih (Side s φ B) (fun P h => sub P h.1) (fun ψ h => a ψ (.tail _ h)) (side_con con s)
@@ -1442,10 +1455,10 @@ theorem cells_seg {C : κ → List ((ι → R) → R)} {N : List κ} (aff : ∀ 
         · exact seg_iff.2 (side_tri af t hX.1 (in3_snd _ _ _) (in3_snd _ _ _) (!s) (hX.2 _) (str_on q) (str_on q))
       · obtain ⟨s, p, q, _⟩ := same_side o (fun o' => by rcases o' with ⟨x, y⟩ | ⟨x, y⟩ <;> exact lt_irrefl _ (lt_of_lt_of_le x (le_of_lt y))) o
         exact ih' s _ _ (seg_iff.2 (side_tri af t (in3_fst _ _ _) (in3_snd _ _ _) (in3_snd _ _ _) s p q q))
-  refine main (N.bind C) A (fun _ h => h) ?_ (fun k hk φ hφ => .inl (List.mem_bind.2 ⟨k, hk, hφ⟩)) P Q h
+  refine main (names.bind C) A (fun _ h => h) ?_ (fun k hk φ hφ => .inl (List.mem_bind.2 ⟨k, fin k hk, hφ⟩)) P Q h
   intro φ h
-  obtain ⟨k, hk, hφ⟩ := List.mem_bind.1 h
-  exact aff k hk φ hφ
+  obtain ⟨k, _, hφ⟩ := List.mem_bind.1 h
+  exact aff k φ hφ
 
 end Cover
 
