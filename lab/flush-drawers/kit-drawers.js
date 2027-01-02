@@ -1,4 +1,4 @@
-// STILL MISSING: on some seeds a level misses its depth or effort, no bonus locks, no test file.
+// STILL MISSING: on some seeds a level misses its depth or effort; stored kits are from an older search; no bonus locks.
 // Drawers kits: one print with four graded locks, from a seed.
 //
 //   make(seed, options) -> kit     design(kit, level) -> one lock     solve(design) -> {path, depth, states}
@@ -40,7 +40,7 @@
     while (todo.length) for (const n of near[todo.pop()]) if (r[n] && !(seen >> n & 1)) { seen |= 1 << n; todo.push(n); }
     if (seen !== w || !(w & 18) || !(w & 132) || R.corners(r, 4) || !R.anchored(r, 4)) continue;
     windows.push(w);
-    price[w] = .25 * Math.max(0, turns(w) - 10) + .5 * bumps(w);
+    price[w] = .1 * Math.max(0, turns(w) - 10) + .3 * Math.max(0, turns(w) - 12) + .5 * bumps(w);
   }
 
   // ---- Positions ----------------------------------------------------------
@@ -49,7 +49,7 @@
   const mirror = Uint8Array.from({length: 16}, (_, x) => (x & 1) << 3 | (x & 2) << 1 | (x & 4) >> 1 | x >> 3);
   /** columns[w*4+v]: upper stops the window allows when the lower drawer stands at v. */
   const columns = new Uint8Array(65536 * 4);
-  for (const w of windows) for (let k = 0; k < 16; k++) columns[w * 4 + k % 4] |= (w >> k & 1) << (k >> 2);
+  for (let w = 0; w < 65536; w++) for (let k = 0; k < 16; k++) columns[w * 4 + k % 4] |= (w >> k & 1) << (k >> 2);
   /** From stop p inside the allowed stops a: how many pushes, and how far each goes. Index (a<<2|p)*4. */
   const count = new Uint8Array(64), far = new Int8Array(256);
   for (let a = 0; a < 16; a++) for (let p = 0; p < 4; p++) if (a >> p & 1) {
@@ -59,14 +59,17 @@
   }
 
   const upper = [0, 1, 2].map(() => new Uint8Array(64)), lower = [0, 1, 2].map(() => new Uint8Array(64));
+  let held = null;
   const distance = new Int16Array(4096), order = new Int16Array(4096), open = new Int16Array(3);
   /** Pushes out of position number s, as entries off[s] to off[s+1]: where to, and by which drawer. */
   const number = new Int16Array(4096), off = new Int32Array(4097), to = new Int16Array(73728), by = new Uint8Array(73728);
   const [mark1, mark2] = [1, 2].map(seed => { const dice = R.random(seed); return Int32Array.from({length: 4096}, () => dice(2 ** 32)); });
   let print1 = 0, print2 = 0;
 
-  /** What each upper drawer may do for every setting of the lower ones, as printed. */
+  /** Take up nine windows, K[i*3+j] for upper drawer i and lower drawer j. Work out what each upper drawer may do for
+   *  every setting of the lower ones, as printed. */
   function load(K) {
+    held = K;
     for (let i = 0; i < 3; i++) {
       const a = K[i * 3] * 4, b = K[i * 3 + 1] * 4, c = K[i * 3 + 2] * 4, out = upper[i];
       for (let p = 0, x = 0; p < 4; p++) for (let q = 0; q < 4; q++) {
@@ -78,9 +81,9 @@
 
   /** Walk every position reachable from shut with flips f, bit i for upper drawer i. Returns how many.
    *  open[g] becomes the fewest pulls that open lower drawer g, or -1. With keep, the pushes are stored too. */
-  function walk(K, f, keep) {
+  function walk(f, keep) {
     for (let j = 0; j < 3; j++) {
-      const a = K[j], b = K[3 + j], c = K[6 + j], out = lower[j];
+      const a = held[j], b = held[3 + j], c = held[6 + j], out = lower[j];
       for (let p = 0, y = 0; p < 16; p += 4) {
         const one = f & 1 ? mirror[a >> p & 15] : a >> p & 15;
         for (let q = 0; q < 16; q += 4) {
@@ -247,7 +250,7 @@
   const similar = w => { if (!close.has(w)) close.set(w, windows.filter(x => x !== w && bits(x ^ w) < 3)); return close.get(w); };
 
   // Lock l is flips * 3 + gem place. cost[l*4+t] is how badly it suits level t, as far as anybody has looked.
-  const cost = new Float64Array(96), known = new Uint8Array(24), chosen = new Int8Array(4), row = new Float64Array(32), low = new Float64Array(4);
+  const cost = new Float64Array(96), base = new Float64Array(96), known = new Uint8Array(24), chosen = new Int8Array(4), row = new Float64Array(32), low = new Float64Array(4);
   const size = new Int16Array(8), mark = new Int32Array(16), used = new Uint16Array(9);
 
   /** The cheapest four locks with different flips, one per level, go into chosen. Returns their cost, or limit when none is cheaper.
@@ -277,71 +280,71 @@
     return best;
   }
 
-  const stats = {walks: 0, looks: 0, quality: 0, effort: 0};
+  const stats = [0, 0, 0, 0, 0, 0];
   /** How far windows K are from a good kit: 0 is perfect. care says how much to look at: 0 depth, size and first pulls,
-   *  1 also choices and dead openings, 2 also effort with that many runs. Gives up at limit. */
-  function judge(K, care, runs, limit, memo) {
+   *  1 also choices and dead openings, 3 also rough effort, 5 also exact effort. Gives up at limit. */
+  function judge(K, care, limit, memo) {
     let s = 0;
     for (const w of K) s += price[w];
     if (s >= limit) return Infinity;
-    load(K); stats.walks++; known.fill(0);
+    load(K); stats[0]++; known.fill(0);
     for (let f = 0; f < 8; f++) {
-      const n = size[f] = walk(K, f);
+      const n = size[f] = walk(f);
       let free = 0, twin = false;
       mark[f] = print1; mark[8 + f] = print2;
       for (let e = 0; e < f; e++) if (mark[e] === print1 && mark[8 + e] === print2) twin = true; // the flip changes nothing
       for (let i = 0; i < 3; i++) free += (upper[i][f >> i & 1 ? 63 : 0] >> 1 & 1) + (lower[i][0] >> 1 & 1);
-      for (let g = 0; g < 3; g++) for (let t = 0; t < 4; t++) cost[f * 12 + g * 4 + t] = twin || open[g] < 0 ? 100 : outside(open[g], want[t].depth)
+      for (let g = 0; g < 3; g++) for (let t = 0; t < 4; t++) base[f * 12 + g * 4 + t] = cost[f * 12 + g * 4 + t] = twin || open[g] < 0 ? 100 : outside(open[g], want[t].depth)
         + 8 * doublings(log2[n], want[t].states) + (free < 2 ? 4 : 0) + ((lower[g][0] & 6) === 2 ? 0 : 5);
     }
     for (let done = false; !done;) {
       const sum = choose(limit - s);
       if (s + sum >= limit) return Infinity;
       if (!care) return s + sum;
-      // Look closer at a chosen lock, choices before effort and short ones first, then choose again.
+      // Look closer at a chosen lock, cheap questions and short solutions first, then choose again.
       done = true;
-      for (let c = 1; c <= care && done; c++) for (let t = 0; t < 4 && done; t++) if (known[chosen[t]] < c) { look(K, chosen[t], c, runs, memo); done = false; }
+      for (let c = 1; c <= care && done; c++) for (let t = 0; t < 4 && done; t++) if (known[chosen[t]] < c) { look(chosen[t], c, care, memo); done = false; }
       if (done) s += sum;
     }
-    stats.looks++; used.fill(0);
+    used.fill(0);
     for (const l of chosen) { const m = memo.get(name(l)); for (let k = 0; k < 9; k++) used[k] |= m.used[k]; }
     for (let k = 0; k < 9; k++) s += .4 * bits(K[k] & ~used[k]);
     return s < limit ? s : Infinity;
   }
 
   const name = l => l + ',' + mark[l / 3 | 0] + ',' + mark[8 + (l / 3 | 0)];
-  /** Add to the cost of lock l what its choices (c = 1) or its effort (c = 2) are worth. Same positions, same answer, so remember it. */
-  function look(K, l, c, runs, memo) {
+  /** Ask question c about lock l and put the answer into its cost: 1 choices, 2 effort of opening from 16 games, 3 of closing
+   *  from 8 games, 4 and 5 the same from 200 games. Same positions, same answer, so remember it. When exact numbers will
+   *  follow, rough ones only rule out what is clearly wrong. */
+  function look(l, c, care, memo) {
     const f = l / 3 | 0, g = l % 3, n = size[f], key = name(l);
-    let m = memo.get(key), fresh = false;
-    if (!m) {
-      stats.quality++;
-      walk(K, f, fresh = true);
-      m = {used: new Uint16Array(9), depth: open[g], effort: {}};
-      for (let h = 0; h < n; h++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
-        const v = order[h] >> 10 - 2 * j & 3;
-        m.used[i * 3 + j] |= 1 << (order[h] >> 4 - 2 * i & 3) * 4 + (f >> i & 1 ? 3 - v : v);
+    let m = memo.get(key);
+    if (!m) memo.set(key, m = {used: new Uint16Array(9), part: null, log: [0, 0, 0, 0, 0, 0]});
+    if (c < 2 ? !m.part : !m.log[c]) {
+      walk(f, true); stats[c]++;
+      if (c < 2) {
+        for (let h = 0; h < n; h++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+          const v = order[h] >> 10 - 2 * j & 3;
+          m.used[i * 3 + j] |= 1 << (order[h] >> 4 - 2 * i & 3) * 4 + (f >> i & 1 ? 3 - v : v);
+        }
+        aim(n, g);
+        const q = quality(n, g);
+        m.part = want.map((w, t) => 12 * Math.max(0, .72 - q.live) / .72 + .8 * Math.max(0, q.dull - 4) + Math.max(0, 1 - q.counter / w.counter) + 1.5 * Math.max(0, (t ? 6 : 5) - q.drawers));
+      } else {
+        const cap = Math.max(200, 2 * open[g] * open[g]);
+        m.log[c] = c === 2 ? typical(opening(n, g, 16, cap)) : c === 3 ? typical(closing(n, g, 8, cap)) : log2[middle((c === 4 ? opening : closing)(n, g, 200))];
       }
-      aim(n, g);
-      const q = quality(n, g);
-      m.part = want.map((w, t) => 12 * Math.max(0, .72 - q.live) / .72 + .8 * Math.max(0, q.dull - 4) + 2 * Math.max(0, 1 - q.counter / w.counter) + 1.5 * Math.max(0, (t ? 6 : 5) - q.drawers));
-      memo.set(key, m);
     }
-    if (c > 1 && !m.effort[runs]) {
-      stats.effort++;
-      if (!fresh) walk(K, f, true);
-      const final = runs > 99, cap = final ? 3000 : Math.max(200, 2 * m.depth * m.depth);
-      const a = final ? log2[middle(opening(n, g, runs))] : typical(opening(n, g, runs, cap)), b = final ? log2[middle(closing(n, g, runs))] : typical(closing(n, g, runs >> 1, cap));
-      m.effort[runs] = want.map(w => 6 * doublings(a, w.effort) + 6 * Math.max(0, b - a - log2[3] + 1));
-    }
-    for (let t = 0; t < 4; t++) cost[l * 4 + t] += c > 1 ? m.effort[runs][t] : m.part[t];
+    const exact = c > 3, a = m.log[exact ? 4 : 2], b = m.log[exact ? 5 : 3], slack = care > 3 && !exact ? .4 : 0;
+    for (let t = 0; t < 4; t++) cost[l * 4 + t] = base[l * 4 + t] + m.part[t]
+      + (c > 1 ? 6 * Math.max(0, doublings(a, want[t].effort) - slack) : 0) + (c === 3 || c === 5 ? 6 * Math.max(0, b - a - log2[3] + 1 - slack) : 0);
     known[l] = c;
   }
 
   /** Anneal from windows K. Hot moves accept worse kits, cool ones hardly. */
-  function anneal(dice, K, trials, hot, cool, care, runs, memo) {
+  function anneal(dice, K, trials, hot, cool, care, memo) {
     const fall = trials ? 1 + R.ln(cool / hot) / trials : 1;
-    let now = judge(K, care, runs, Infinity, memo), best = {K: K.slice(), locks: [...chosen], score: now}, heat = hot;
+    let now = judge(K, care, Infinity, memo), best = {K: K.slice(), locks: [...chosen], score: now}, heat = hot;
     K = K.slice();
     for (let it = 0; it < trials; it++, heat *= fall) {
       const old = K.slice();
@@ -349,7 +352,7 @@
         const k = dice(9), list = dice(20) ? similar(K[k]) : windows;
         K[k] = list[dice(list.length)];
       } while (!dice(3));
-      const s = judge(K, care, runs, now - heat * cold[dice(1024)], memo);
+      const s = judge(K, care, now - heat * cold[dice(1024)], memo);
       if (s === Infinity) { K = old; continue; }
       now = s;
       if (s < best.score) {
@@ -363,15 +366,15 @@
 
   // ---- Kits ---------------------------------------------------------------
 
-  /** Rounds of the search: how many kits take part, trials for each, heat from and to, what judge looks at, simulated people. */
-  const rounds = [[8, 10000, 3, .3, 0, 0], [4, 8000, 1, .5, 1, 0], [3, 4000, 1, .5, 2, 12], [1, 15000, .7, .25, 2, 24], [1, 1500, .25, .08, 2, 200]];
+  /** Rounds of the search: how many kits take part, trials for each, heat from and to, how much judge looks at. */
+  const rounds = [[8, 10000, 3, .3, 0], [4, 8000, 1, .5, 1], [3, 4000, 1, .5, 3], [1, 12000, .7, .25, 3], [1, 6000, .4, .08, 5]];
 
   function make(seed, {plan = rounds, log} = {}) {
     const dice = R.random(seed), memo = new Map();
     let field = Array.from({length: plan[0][0]}, () => ({K: Int32Array.from({length: 9}, () => windows[dice(windows.length)])}));
     for (const [count, ...round] of plan) {
       field = field.slice(0, count).map(one => anneal(dice, one.K, ...round, memo)).sort((a, b) => a.score - b.score);
-      log?.(-field[0].score, {...stats}, field);
+      log?.(-field[0].score, [...stats], field);
     }
     const {K, locks} = field[0], first = locks[0] / 3 | 0;
     // The first level lies as printed: turn over what it has turned over.
@@ -385,7 +388,17 @@
     return kit;
   }
 
-  const api = {make, design: R.design, solve: R.solve, price};
+  /** The quick numbers for one level of a kit, as the search sees them: null when it cannot be opened. */
+  function measure(kit, level, runs = 200) {
+    const g = level.gem, f = level.pose.reduce((s, p, i) => s | p << i, 0);
+    load(kit.bars.flatMap(b => b.rules.map(r => r.reduce((w, x, k) => w | x << k, 0))));
+    const n = walk(f, true), depth = open[g];
+    if (depth < 0) return null;
+    aim(n, g);
+    return {depth, states: n, ...quality(n, g), effort: middle(opening(n, g, runs)), closing: middle(closing(n, g, runs))};
+  }
+
+  const api = {make, measure, design: R.design, solve: R.solve};
   globalThis.CrossedKitDrawers = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
