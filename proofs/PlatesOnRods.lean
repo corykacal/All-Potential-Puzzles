@@ -1258,6 +1258,16 @@ theorem pushes_play {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j →
     have done := rules_play inj lt small both hs' ht''
     rwa [← join_parts s, ← join_parts t] at done
 
+/-- Pushing several parts at once gains nothing. Pushes of groups and slides of single parts
+join the same arrangements, with the same numbers of visible slides. -/
+def Box.Single (B : Box V) : Prop := ∀ a k b, B.Pushes a k b ↔ B.Play a k b
+
+theorem build_single {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+    (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3)
+    (all : List H) (complete : ∀ e, e ∈ all) : (build code N F).Single := fun _ _ _ =>
+  ⟨pushes_play inj lt small all complete,
+    play_pushes fun _ _ h => Sum.inl.inj (Sum.inl.inj h)⟩
+
 /-! ### Every part is one block -/
 
 /-- The cube at place `c` belongs to the solid. -/
@@ -1610,10 +1620,12 @@ instance [Listed V] [Listed H] (F : List (Rule (V ⊕ H))) : Listed (box F).Part
 list. It can be made, and it has one part for every piece and one part for every rule. -/
 theorem rules_box [Listed V] [Listed H] {R : (V → Bool) → Prop} (F : List (Rule (V ⊕ H)))
     (small : ∀ c, c ∈ F → c.length ≤ 3) (same : SamePuzzle R (Written F)) :
-    (box F).Same R ∧
+    (box F).Same R ∧ (box F).Single ∧
       (box F).Made (low (size (V ⊕ H)) F.length) (high (size (V ⊕ H)) F.length) ∧
       size (box F).Part = size V + size H + F.length := by
-  refine ⟨build_same number_inj number_lt small same, build_made number_lt small, ?_⟩
+  refine ⟨build_same number_inj number_lt small same,
+    build_single number_inj number_lt small Listed.all Listed.complete,
+    build_made number_lt small, ?_⟩
   show size ((V ⊕ H) ⊕ Fin F.length) = _
   rw [size_sum, size_sum, size_fin]
 
@@ -1624,10 +1636,11 @@ theorem every_box
       ∃ (K : Type) (_ : Listed K) (G : List (Rule (Fin n ⊕ K))),
         (∀ c, c ∈ G → c.length ≤ 3) ∧ SamePuzzle R (Written G))
     (n : Nat) (R : (Fin n → Bool) → Prop) :
-    ∃ (B : Box (Fin n)) (_ : Listed B.Part) (lo hi : Place), B.Same R ∧ B.Made lo hi :=
+    ∃ (B : Box (Fin n)) (_ : Listed B.Part) (lo hi : Place),
+      B.Same R ∧ B.Single ∧ B.Made lo hi :=
   let ⟨_, _, G, small, same⟩ := every_puzzle n R
-  let ⟨one, two, _⟩ := rules_box G small same
-  ⟨box G, inferInstance, _, _, one, two⟩
+  let ⟨one, two, three, _⟩ := rules_box G small same
+  ⟨box G, inferInstance, _, _, one, two, three⟩
 
 /-- **The size of the box of a circuit.** The four hypotheses are the theorem
 `circuit_machine` of `CompactMachine.lean` for a circuit with `n` pieces and `g` gates. The
@@ -1636,16 +1649,16 @@ theorem circuit_box {n g : Nat} [Listed K] {R : (Fin n → Bool) → Prop}
     (G : List (Rule (Fin n ⊕ K))) (same : SamePuzzle R (Written G))
     (small : ∀ c, c ∈ G → c.length ≤ 3) (rules : G.length = 20 * n + 24 * g + 10)
     (inner : size K = 16 * n + 16 * g + 9) :
-    (box G).Same R ∧
+    (box G).Same R ∧ (box G).Single ∧
       (box G).Made (low (17 * n + 16 * g + 9) (20 * n + 24 * g + 10))
         (high (17 * n + 16 * g + 9) (20 * n + 24 * g + 10)) ∧
       size (box G).Part = 37 * n + 40 * g + 19 := by
   have total : size (Fin n ⊕ K) = 17 * n + 16 * g + 9 := by
     rw [size_sum, size_fin, inner]
     omega
-  obtain ⟨one, two, three⟩ := rules_box G small same
+  obtain ⟨one, single, two, three⟩ := rules_box G small same
   rw [total, rules] at two
-  refine ⟨one, two, ?_⟩
+  refine ⟨one, single, two, ?_⟩
   rw [three, size_fin, inner, rules]
   omega
 
@@ -1927,7 +1940,7 @@ theorem machine_box [Listed I] (F : List (Rule I)) (small : ∀ c, c ∈ F → c
     obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
     rw [lift, List.length_map]
     exact small d hd
-  obtain ⟨one, two, three⟩ := rules_box (F.map lift) short (lift_same F)
+  obtain ⟨one, _, two, three⟩ := rules_box (F.map lift) short (lift_same F)
   have total : size (I ⊕ Empty) = size I := by
     rw [size_sum]
     rfl
