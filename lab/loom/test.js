@@ -24,6 +24,21 @@ test("one bar per car has the same position graph as a sliding block level", () 
   assert.equal(R.graph(p).left[0], 12);
 });
 
+test("beads at any distances get through exactly the maps that one bead gets through", () => {
+  const dice = R.random(3), count = {through: 0, stuck: 0};
+  for (let k = 0; k < 600; k++) {
+    const rows = 2 + dice(4), length = 3 + dice(6), density = 4 + dice(4), rods = [0];
+    while (rods.length < 2 + dice(3)) rods.push(rods.at(-1) + dice(4));
+    const map = {rows, length, across: Uint8Array.from({length: rows * (length + 1)}, () => +(dice(10) < density)),
+      down: Uint8Array.from({length: (rows - 1) * length}, () => +(dice(10) < density))};
+    for (const edge of [0, length]) { const door = dice(rows); for (let r = 0; r < rows; r++) map.across[r * (length + 1) + edge] = +(r === door); }
+    const alone = R.graph(R.weave({map, rods: [0]})).left[0] >= 0, all = R.graph(R.weave({map, rods})).left[0] >= 0;
+    assert.equal(all, alone, R.draw(map).join("\n") + "\n" + rods);
+    count[alone ? "through" : "stuck"]++;
+  }
+  assert.ok(count.through > 100 && count.stuck > 100, JSON.stringify(count));
+});
+
 test("solutions replay one stop at a time", () => {
   for (const p of [C.rings(4), C.hanoi(4), C.cars(level)]) {
     const path = R.solve(p);

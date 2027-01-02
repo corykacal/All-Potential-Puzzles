@@ -46,7 +46,7 @@
       const r = k / length | 0, i = r / 3 | 0, peg = r % 3, at = x(i, k % length);
       return +(peg < 2 && (i ? at === (peg ? -1 - i : 1 + i) : Math.abs(at) < 2));
     });
-    const card = {map: R.draw({length, rows, across, down}), beads, shift, band: 3, start: range(beads).map(i => 3 * i)}, p = R.weave(card);
+    const card = {map: R.draw({length, rows, across, down}), rods: range(beads).map(i => shift * i), start: range(beads).map(i => 3 * i)}, p = R.weave(card);
     return {...p, card, label: ([u, ...beadRows]) => {
       const at = x(0, u - 1), peg = beadRows.map(v => "ABC"[v % 3]);
       return at < 1 - n ? "before" : at > n - 1 ? "after" : peg[0] + (at < 0 ? "A" : at ? "C" : "B") + peg.slice(1).join("");

@@ -8,12 +8,12 @@
   const range = n => Array.from({length: n}, (_, i) => i);
 
   // ---- A card -------------------------------------------------------------
-  // card = {map, beads, shift}. The map is drawn with one line per row and one line
+  // card = {map, rods}. The map is drawn with one line per row and one line
   // between rows:
   //     -o-o o-      "-" joins two columns. The first and last one are openings in the
   //       | |        card's edges. The left edge goes in first.
   //      o-o-o       "|" joins two rows.
-  // The rods stand `shift` columns apart. Bead i is `shift*i` columns behind bead 0.
+  // rods lists how many columns behind the first bead each bead stands, such as [0, 2, 4].
 
   /** A map as zeros and ones: across[row*(length+1)+edge] and down[row*length+column]. */
   function roads(map) {
@@ -30,17 +30,17 @@
   }
 
   /** The card as slider 0 and the beads as sliders 1 and up. At stop 0 the card is fully out on
-   *  the entry side. Bead i is over column c - 1 - shift*i. Outside the card it is free, or stays
-   *  in its own band of rows when the card has one band for each bead. */
-  function weave({map, beads, shift, start, band}) {
-    const {length, rows, across, down} = map.across ? map : roads(map), last = length + shift * (beads - 1) + 1;
+   *  the entry side. Bead i is over column c - 1 - rods[i]. Beside the card a bead could go anywhere,
+   *  but it has to come in by its opening, so the model leaves it there and counts no push for it. */
+  function weave({map, rods, start}) {
+    const {length, rows, across, down} = map.across ? map : roads(map), last = length + Math.max(...rods) + 1;
     // Beads wait in front of the first opening unless the card says otherwise
     const door = Math.max(0, range(rows).findIndex(r => across[r * (length + 1)]));
-    return {stops: [last + 1, ...range(beads).map(() => rows)], start: [0, ...(start || range(beads).map(() => door))],
+    return {stops: [last + 1, ...rods.map(() => rows)], start: [0, ...(start || rods.map(() => door))],
       won: list => list[0] === last, far: list => last - list[0],
       // May the card go from stop c to c+1 while bead i is on this row? May bead i go from this row to the next?
-      pass: (c, i, row) => { const edge = c - shift * i; return edge < 0 || edge > length || across[row * (length + 1) + edge] === 1; },
-      turn: (c, i, row) => { const at = c - 1 - shift * i; return at < 0 || at >= length ? !band || (row + 1) % band > 0 : down[row * length + at] === 1; }};
+      pass: (c, i, row) => { const edge = c - rods[i]; return edge < 0 || edge > length || across[row * (length + 1) + edge] === 1; },
+      turn: (c, i, row) => { const at = c - 1 - rods[i]; return at >= 0 && at < length && down[row * length + at] === 1; }};
   }
 
   // ---- Positions ----------------------------------------------------------
