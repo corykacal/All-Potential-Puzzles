@@ -14,6 +14,7 @@ This page lists the missing pieces and nothing else. [The map](../../INDEX.md) e
 |---|---|
 | A finite puzzle is a machine of two-position pieces with rules on at most three pieces exactly when its moves can be reversed. A move may change many parts at once | `UniversalPuzzle.lean` `machine_iff_undoable` |
 | The size follows a circuit that checks one move | `UniversalPuzzle.lean` `small_machine`, `CompactMachine.lean` |
+| Reversible and one-way puzzles are one theorem. One box of solid blocks with one latch plays every puzzle with at most N positions, and the latch is needed exactly when some move can't be reversed | `OneLatch.lean` `one_latch`, `one_way_needed` |
 | One machine plays all puzzles of a given size after its switches are set | `UniversalPuzzle.lean` `one_box`, `CircuitBox.lean`, `SlimBox.lean` |
 | Every list of such rules is a closed box of loose blocks that can be put together. Solutions keep their exact lengths | `PlatesOnRods.lean` |
 | One fixed box plays everything on n plates when one loose key is exchanged | `UniversalBox.lean` |
@@ -24,17 +25,16 @@ This page lists the missing pieces and nothing else. [The map](../../INDEX.md) e
 
 `PlatesOnRods.lean` is the solid version of `machine_iff_undoable`. Its theorem `box_iff_undoable` takes one half of `machine_iff_undoable` as a hypothesis, and the two files were joined in one run of Lean.
 
-**One small solid box for all puzzles.** This follows from the files above. `machine_box` of `PlatesOnRods.lean` turns every list of short rules into a box with one plate for each piece and one rod for each rule. The list of `one_slim_box` therefore gives one box with at most 165 M parts, where M = N (log N + 1), N = 2 n + 3 g + 1, and g gates check a move between two pictures of n bits. The switches are plates too. They are set once and then left alone. The step that is not written out in Lean is that the other plates and the rods can do everything while the switches rest. It is part of item 1.
+**One small solid box for all reversible puzzles.** This follows from the files above. `machine_box` of `PlatesOnRods.lean` turns every list of short rules into a box with one plate for each piece and one rod for each rule. The list of `one_slim_box` therefore gives one box with at most 165 M parts, where M = N (log N + 1), N = 2 n + 3 g + 1, and g gates check a move between two pictures of n bits. The switches are plates too. They are set once and then left alone. The step that is not written out in Lean is that the other plates and the rods can do everything while the switches rest. It is part of item 1.
 
 ## What is missing
 
-### 1. One theorem for reversible and one-way moves
+### 1. One small box for everything, one-way moves included
 
-- **Statement.** Every finite puzzle, with one-way moves or without, is such a box with one latch. The latch is one plate that clicks in and can only be pulled out again while a second plate, its release button, is pushed in. Without the latch no box can play a one-way move.
-- **Why it is needed.** It removes the condition "its moves can be reversed" from the whole theorem. Every motion of loose solids can be run backward, so one-way moves need something that is not a plain solid. The theorem says how much is needed.
-- **Status.** There is a construction with two pictures of the position. The latch turns the view from the first picture to the second. Lean has the half that says a latch is necessary (`undoable_of_box`). The other half is not finished.
-- **Published?** Self-closing doors and doors with an opening and a closing path simulate every finite gadget, one-way ones included (`door_gadgets`, `motion_gadgets`). There a token walks through many copies of the door and lengths are not counted. No source was found for one latch in all, exact lengths and solid parts.
-- **Beyond puzzles.** It says how many irreversible elements a finite machine needs, and the answer is one.
+- **Statement.** One box of solid blocks with one latch plays every puzzle, reversible or not, whose moves are described by a circuit with g gates on pictures of n bits. Its size grows like (n + g) log (n + g). The switches are set once and rest during the play.
+- **Why it is needed.** The box of `one_latch` has about 3 N^2 parts for N positions. That is small for small puzzles and hopeless for a Rubik's Cube. This box would be small for both, and it would put the finished parts of the puzzle theorem into one statement.
+- **Status.** A construction, not written in Lean yet. Keep two pictures of the position. While the latch is out the first one is read and has to be complete, and while it is in the second one is. The other picture can be changed freely, and when it is complete the circuit has to allow the move from the first to the second. While the button is in both pictures are complete and equal. A picture is complete when its bits agree with a second copy of them and a flag is off. So two complete pictures are never one move apart. A circuit of a few gates per bit checks all this, and `circuit_box` of `PlatesOnRods.lean` turns it into a box.
+- **First step.** Repeat the proof of `latch_plays` with pictures in place of rows, then use the universal circuit of `CircuitBox.lean`.
 
 ### 2. Parts that turn
 
@@ -68,7 +68,7 @@ What a puzzle version would add: a finite list of stops read directly from the a
 ### 5. One statement in one file
 
 - **Statement.** The puzzle theorem above, with size, solids, one-way moves and limits together.
-- **Status.** The parts exist in separate files with their own copies of the definitions. Items 1 and 3 come first.
+- **Status.** `one_latch` joins exact lengths, solids, assembly and one-way moves. Small size, loops and limits stand in separate files with their own copies of the definitions. Items 1 and 3 come first.
 
 ### 6. What a hand needs
 
@@ -85,7 +85,8 @@ Handles through the wall, a joint for the two halves of a plate, friction and fo
 
 - **The number of parts has to grow.** With a fixed number of rigid parts one decides in polynomial time whether two arrangements are joined (`few_bodies_easy`). For puzzles given by circuits the same question is PSPACE-complete. So no fast recipe can turn every small circuit into a small machine with, say, 100 parts, unless P = PSPACE. This does not touch `CircuitBox.lean`, `SlimBox.lean` or `PlatesOnRods.lean`, where the number of parts grows with the description. It does not touch `one_maze` either. That machine has three bars, and its size follows the number of positions.
 - **Most puzzles are not small.** Some puzzles on n switches need more than 2^n/(3 n) rules on three pieces (`SwitchCount.lean`).
-- **Solids alone are reversible.** No box of loose solids plays a one-way move (`undoable_of_box`).
+- **Solids alone are reversible.** No box of loose solids plays a one-way move, whatever its parts are (`one_way_needed`). One latch is enough for all of them (`one_latch`).
+- **Switches.** A machine that plays all puzzles with N positions needs N (N - 1) switches, and half of them if all moves are reversible (`switches_least`, `least_switches`).
 
 ## How far along
 
@@ -99,12 +100,12 @@ This is a count of parts and not of difficulty.
 | Limits | 1 |
 | Solid parts and assembly | 1 |
 | Continuous sliding and small gaps | 1 |
-| Reversible and one-way together | 0 |
+| Reversible and one-way together | 1 |
 | Different ways to solve stay different | 1/2 |
 | Parts that turn | 0 |
 | One statement | 0 |
 
-That is 6.5 of 10. So the puzzle theorem is about **65 percent** done. A fair range is 55 to 75, because the open parts may be harder than the finished ones. Item 1 would bring it to 75.
+That is 7.5 of 10. So the puzzle theorem is about **75 percent** done. A fair range is 65 to 85, because the open parts may be harder than the finished ones.
 
 The theorem about motion in space is about **25 percent** done, with a range of 15 to 35. It needs the puzzle theorem, the cells of item 2 written out, full shape at small size, travel, hidden information, departure, one machine for everything, and turning with gaps. Parts of each exist as written proofs with conditions. Forces and timing have not been started.
 
@@ -112,4 +113,5 @@ The theorem about motion in space is about **25 percent** done, with a range of 
 
 - The bare statement that every finite reversible puzzle is a machine with small rules follows in a few lines from published lemmas. Gopalan, Kolaitis, Maneva and Papadimitriou ([2006](https://arxiv.org/abs/cs/0609072), Lemma 3.5) cut long rules into rules on three switches and keep connections. Take one switch for each position, allow two switches together only for joined positions, and read the first switch that is on.
 - No source was found for the size that follows a circuit, for the solid boxes with exact lengths, for the exact list of puzzles that rules on two pieces can play, for the least hidden work, for the exact number of switches and for play without seeing the hidden pieces. The searches and the nearest results are in `universal_puzzle_prior.md` and in `index/known.md`.
+- No source was found for the single latch in `OneLatch.lean`. The nearest result says that doors which close behind a walker simulate every finite gadget, one-way ones included (`door_gadgets`). There a walker passes through many doors, and lengths are not counted.
 - "No source was found" is the outcome of a targeted search and not a proof of priority.
