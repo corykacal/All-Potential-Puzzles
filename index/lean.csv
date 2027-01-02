@@ -2,6 +2,7 @@ file,main,says,needs,for
 AxisGraph,span_between rigid_heights,Integer tests for which graphs of stages an axis can realize and when stage heights are forced,,C
 BandBarrier,scheduled_peak example_prices,Lower bound on the extra crossings at the peak of fixed-cut play in two-band braids,,cost
 BeaconRate,board endpoints,Exact budget of the twelve-chamber Blind Beacon board at every number of omitted calls,BlindTilt,B
+BlindPlay,blind_play blind_play_short no_short_program blind_strategy blind_box blind_box_short blind_iff_undoable not_every_machine solve_blind solve_puzzle one_list,One fixed list of pushes plays any chosen route of the machine with exact counts while the hidden pieces stay unseen; the general search can need 2^n pushes; some machines with short rules cannot be played blind; if only the goal matters one list reaches it from every state from which it can be reached,UniversalPuzzle,B M
 BlindTilt,required sharp,Least script length for blind reset when up to k calls are silently dropped,,B
 BlockBuild,nine_plan seven_states,Builds boards with a prescribed first winning length and number of shortest wins,,cost
 BlockMinimum,exact_count recognizer_minimum,Exact fewest states for those boards (lower bound joined to the constructor),BlockSize BlockBuild,cost
@@ -14,6 +15,7 @@ Budgets,five indivisible,Which pairs of budgets reach a state when two resources
 BypassBoard,price,The Bypass boards cost exactly min(3(k+1) and H+2k) for every H at least three,CornerSlope CornerBlock LatticeBoard PlanarBoard,B
 CentralPairs,transport transported_readout,Central probes that read a word exactly with two conjugate involutions,GraphReadout ShiftReadout,word
 ChainGrid,eventual eventual_linear,Subsequence grid cost of blind followers becomes linear in the omission budget,,B
+CircuitBox,circuit_box one_small_box undoable_simple stickers_simple sticker_box cube_box universal,One box set once by switches plays every undoable puzzle whose moves a circuit of g gates can check on pictures of n bits; at most N^2 switches and 9N^2 pieces and 21N^2 rules for N=2n+g+1; a box of 783481 pieces covers sticker puzzles of the size of the Rubik's Cube,UniversalPuzzle,M A
 ClassPrice,Machine.Fibred.class_price Machine.alike_price Machine.fibred_iff shortest_price controller,In every machine that reads into the fine rule space each class of plays has least price equal to the shortest word of its class; being fibred is exactly the needed condition and the controller label alone recovers the word,,A
 ClockGap,scan_start scan_sound,Cost of omissions in the three-clock construction,,B
 ColorProjection,triangle_obstruction degenerate_obstruction,Two projections of one pair of marked masses cannot both separate them in the named triangle and degenerate cases,,C
@@ -44,6 +46,7 @@ FourSelectors,ring_sound lin_sound,Arithmetic tools for ordered fields: identiti
 FourSettings,central modulo_conjugacy,Group computation behind minimum-limit undecidability with four settings,,limit
 FourSlots,orders acceptance,Four-slot witnesses separating numbers of scans,,word
 FourSpurs,outside_arms decomposition_iff cap_iff,Combinatorial part of the four-loose-body construction,,A
+FreeLabels,one_machine free_labels labels_need_switches merge,One machine without switches is every connected undoable puzzle on N positions when each puzzle brings its own label; with separate parts a box with n switches exists exactly when N is at most 2^n,UniversalPuzzle SwitchCount,M limit
 FullPeriod,noncentral_bound invariant_bound,Three-pass readouts cannot separate more than a bounded full period,ThreePass SinglePeriod,word
 GateBoundary,odd_kernel one_bit,Mod 2 boundary kernel of the paired-label gate family,,O
 GateCycles,topHomology,Second homology of the seven-switch gate link is one class,,O
@@ -70,6 +73,7 @@ MeterProduct,feasible_iff,"For a chain of nested principal exclusions one additi
 NightGap,widest six four,Largest forced difference between neighboring shortest scripts: 0 for n up to 4 then 2 and 6 and exactly 2^(n-3) from n = 7 on,NightLine,cost
 NightLine,two_keys_unit three_keys_unit,Hereditary permission rules on a row of catches and their shortest scripts,,cost
 NightReach,width_exact far_exact,Three washers reach the largest forced edit 2^(n-3),NightLine NightGap,cost
+NoIdleLoops,same_trace every_chain quiet_walks right_not_exact exact_of_once small_exact_pictures small_exact one_box_exact exact_iff_undoable,The machine can have exactly the loops of its puzzle: two plays with the same ends change into each other exactly when they show the same solution after undone moves are removed; an exact machine exists exactly when every move can be undone,UniversalPuzzle,M A
 OneBody,free_iff few_contacts window_only windows_apart window_needed contacts_escape,One explicit list of contacts read from one rigid body leaves free exactly a floor plan puzzle with one forbidden patch per open wall for every number of rooms and pages and every list of open rooms; each patch stays on its own wall and is needed; every contact has an escape direction; the number of contacts is at most of order (n+1)(m+1)^2,,A
 OneKey,one_key one_key_two_axes five_regions two_free,"No box with seven or more two-place plates that slide by one cell and one loose key of any shape is the puzzle in which one or two pieces are pushed in, also when parts move in groups; with plates on two axes five plates are enough for this; five joined regions of the plane grid cannot all be joined in pairs by joined regions that avoid the others",,M limit
 OneMaze,one_maze,Every finite graph is exactly the map of moves of three sliding bars with rules only between pairs; two rules are one fixed comb and only one flat maze depends on the graph; the third bar has three positions,StepGraphs,M
@@ -101,6 +105,7 @@ ProbeInversion,automatic product_obstruction criterion,A two-involution probe ex
 Probes,observation_region observation_all,Subdividing edges by labels makes observations decide the region,,O
 ProbeTips,irredundant missing,Six contact tips decide all legal translations and none can be dropped,,O
 ProjectionTrim,region_iff canonical_caps,Feasible settings of the projection surface are exactly faces; canonical caps,,C
+PuzzleLimits,one_of_three_out_of_reach shortest_play every_loop_shrinks two_piece_iff no_big_ring ring_iff three_is_least rubik_needs_three hidden_work hidden_work_iff no_hidden_piece hidden_move_needed,"Rules on two pieces build a finite puzzle exactly when its moves can be undone and every closed solution shrinks through triangles and squares, so rings of five or more and the Rubik's Cube need rules on three; the exact number of goals within r hidden moves; hidden pieces that never have to move can be removed",UniversalPuzzle,M limit
 RailPairs,approach need_half,Recovering five band weights from two-opening bills and when halves are needed,,O
 ResetPrice,shift reset_attained,Price of reduced words that pass a reset opening,,cost
 ResidualTest,sparse_tree budgets,Few test words decide equality of bills of integer-output machines,,O
@@ -120,8 +125,10 @@ ShortWords,run_hom presented_reduction,Solutions of positive triples equal maps 
 SignedReturn,forward_only sharp branching lower_bound,Undoing with two buttons has unbounded extra cost in width and seats,,cost
 SignedRounding,sharp_denominator sharp_iff,Two-variable systems round to half steps; denominators otherwise unbounded,,T
 SinglePeriod,test_elementary contextual_elementary,A single three-scan readout with finite range has bounded period,ThreePass,word
+SlideBlind,one_program sliding_puzzle turns_keep_apart,For every sliding puzzle with finitely many positions and moves that can be taken back one fixed list of pushes reaches the goal from every position from which it can be reached; puzzles moved by turns have no such list,,B
 SliderRecovery,recovery sharp,Total variation recovers the minimum of a slider stack,,C
 SlidingMaximum,integer_tv integer_projection,Sliding-window maxima never raise travel,,E
+SlimBox,slim_box one_slim_box switches_needed order_of_switches slim_universal,The box for all puzzles with a move test of g gates on n bits needs about N log N switches and pieces and rules for N=2n+3g+1; the order of the number of switches cannot be improved,UniversalPuzzle CircuitBox,M limit
 SpineSearch,fewest,Fewest stations found as a shortest path between search states without listing solutions,Prices StationBound PriceTheorem StationTheorem,cost
 SpineTravel,potential_score directed_iff,Deterministic repeatable travel exists exactly when the directed potential test holds,SectionLinks,B
 StableRows,actual_supports perturbed_supports,Supports stay the same under small changes of weights,ProjectionTrim,T
@@ -133,6 +140,7 @@ StationTheorem,minimum,Fewest stations of a reversible board equal the shortest 
 StepGraphs,project lift reach exits neighbours homotopy,A machine mapped exactly onto a graph: every play projects and every walk lifts from every pose and two plays deform into each other exactly when their walks do,,M A
 SurfaceCore,x_separate transverse,Five-coordinate core of the one-body reading of closed surfaces,,A
 Survival,first_failure every_length,Finite survival from zero in a convex relation encodes an automaton,,limit
+SwitchCount,least_switches pair_box switches_needed switches_for_collection sets_need_rules some_set_needs_many_rules some_set_needs_heavy_rules every_set third_root puzzles_need_rules,A box for all undoable puzzles on N positions with one fixed reading needs exactly N(N-1)/2 switches; some sets of n visible pieces need more than 2^n/(3n) rules; the hidden pieces the worst set needs grow like the cube root of 2^n,UniversalPuzzle,M limit
 SwitchTimes,increment,Every list of switch times occurs as the marginal price of an omission,CornerSlope CornerBlock LatticeBoard PlanarBoard BypassBoard BoardProduct,B
 TapeAction,commute endpoints,Two commuting tape motions isolate one table entry,ThreePass,word
 TapeEnumeration,exact_once range_iff,Which sets of outputs are ranges of exact tape readouts,ThreePass TapeAction TapeSupport TapePeriod TapeReadout TapeRange,word
