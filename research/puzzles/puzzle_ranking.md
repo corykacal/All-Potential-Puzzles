@@ -1,8 +1,8 @@
 # Which puzzles deserve more work?
 
-**Finish first: Stopper, Shape Snake, Landslide, Key Bunch, Drawers, Loom and Latchkey. Key Bunch, Stopper and Latchkey are the best first prints.** No puzzle comes close to the Rubik's Cube. The best score between 6 and 7.5 where the cube is 10.
+**Finish first: Stopper, Shape Snake, Landslide, Pockets, Lantern, Moonlock, Drawers, Key Bunch and Loom. Of the new ideas, build Broken Heart and the Snake Cube.** No puzzle comes close to the Rubik's Cube. The best ones score between 6 and 7.6 where the cube is 10.
 
-These are scores from language models that looked at computer pictures. Nobody has held or played any of these puzzles. Use them to choose what to work on, not to claim that people like something.
+These are scores from language models that looked at computer pictures. The only report from a person playing is that the loose pin of Dials kept falling out, which has since been changed. Use them to choose what to work on, not to claim that people like something.
 
 The lessons are in [Find a puzzle worth building](../../guides/finding_good_puzzles.md).
 
@@ -12,25 +12,36 @@ These are the latest scores. Later rounds replace the first table, which is kept
 
 | Puzzle | Appeal | Decision | Next change |
 | --- | ---: | --- | --- |
-| Stopper | **7.4** | Finish | Give the ragged hole a bright rim, and ship graded block sets. |
-| Shape Snake | **7.3** | Finish | Graded target shapes. Test the cord. |
+| Broken Heart | **7.6** | Build | An idea. Hold the slices so none can slide out, and mark the crack that must run straight. |
+| Snake Cube, yellow snake on a turning cube | **7.5** | Build | An idea. Search the path in the picture first. Colour the sharp corners that block a turn. |
+| Caged Bird | **7.3** | Next in line | An idea. Swappable posts, about 20 moves, a pointer over each pin. |
+| Stopper | **7.0** | On the website, 5 for fun | Let players turn a block themselves and see a ghost of where it lands. Use the set with the ragged hole. |
+| Shape Snake | **6.9** | On the website | Show it half unfolded, so the cord is obvious. |
+| Star Box | **6.9** | Next in line | An idea. Room for a real gift inside. Stops on every side panel. |
 | Landslide | **6.8** | Finish | Keep boards that random shaking does not open. Show the tipping. |
-| Lantern, Pockets | **6.7** | Finish | First round only, from one picture. Judge again. |
-| Key Bunch | **6.6** | Finish | Give each of the three keys its own bright colour. |
+| Pockets | **6.7** | Finish | Explain or reshape the blue blocker. Somewhere to store the loose pegs. |
+| Lantern | **6.6** | Finish | Fewer teeth, clear grips, and a marble you can always see. |
+| Moonlock, with a gem | **6.6** | Finish | A clear lid, so the gem shows from the start. Real dead ends. |
 | Drawers | **6.6** | Finish | Fewer, bolder bars in matching colours. |
 | Interlocks | **6.6** | On the website | More shapes to build. |
+| Ball Wheels | **6.6** | Keep as an idea | A cover, so the ball cannot fall out. Longer starts. |
+| Key Bunch, three colours | **6.4** | On the website in grey, 6 for fun | Use the coloured keys there. Swappable keys. Show which teeth are jammed. |
 | Loom | **6.4** | Finish | Stop the fish backing out. An older style. |
-| Latchkey | **6.3** | Finish | Make the exit read as a keyhole, not as a second key. |
 | Sliders, Tilt | **6.3**, **6.2** | On the website | A real exit for Sliders. Larger goals for Tilt. |
-| Freewheel | **6.1** | Finish, on the line | Fewer, larger pegs. Grey pins. Larger doorways. |
-| Dials | **6.2** | On the website | Paint both gates yellow like the pin. Let players see the lower disc. |
-| Moonlock | **5.9** | Fix once | A treasure under the lid, bright bites, and the harder set as standard. |
+| Dials | **6.2** | On the website, 5 for fun | Paint both gates yellow like the pin. Let players see the lower disc. |
+| Cube of turning caps | **6.2** | Keep as an idea | About 25 turns instead of 75, and more than one colour. |
+| Latchkey | **6.0** | Finish, on the line | Make the exit a bold keyhole shape. |
 | Flush Cube | **5.9** | Fix once | A reward for closing it. Clearer pegs. |
+| Gem Shutter | **5.9** | Keep as an idea | Too many slots to read. Hold the knobs in. |
 | Relay, Roll | **5.9**, **5.7** | On the website | A longer Relay. Bridges that block the die in Roll. |
-| Flower Bed | **5.1** | Fix once | Plain lawns, grooves for the streets, and more petals away at the start. |
-| Punchcard | **4.1** | Redraw the object once | A thing worth opening, three bright sliders, a visible swap-in card. No more sliders yet. |
+| Freewheel | **5.7** | Fix once | Much larger doorways cut to the outline of each peg. Fewer pegs. |
+| Trapdoor, second version | **5.2** | Stop | Players cannot tell what moves or where the trapdoors are. |
+| Give Way, second version | **4.8** | Stop | Still cluttered after its redesign. |
+| Tilt cube | **4.4** | Drop | Nobody could read the goal. |
+| Ring on a maze post | **4.3** | Drop | Clear, but an old idea that is over after one solve. |
+| Punchcard | **4.1** | Stop | Kept as a demonstration of a method. |
 | Cageball | **3.8** | Last try | Clear walls and a globe or face on the ball. Judge the picture before any more work. |
-| Give Way | **4.8** | Drop | Nobody can tell that the slab moves. |
+| Flower Bed, second version | **3.7** | Drop | The start and solved pictures look the same. |
 
 Crosstown, Deadlock, Trapdoor, Tumble, Dome, Sinkers and the dropped puzzles have not changed since the tables below.
 
@@ -171,6 +182,56 @@ Three first-time players, also language models, then solved the Medium setting o
 - **Words.** "More than one disc blocks it" should be "Both discs block it" when there are two. Say what a gate is.
 
 All three planned the route from enlarged pictures. Someone pressing buttons at random would meet more dead ends.
+
+## Nine ideas and ten changed puzzles
+
+Three rounds, with five to seven fresh judges each. More were planned but the rounds were cut short. The three kinds of judge count equally in every mean. Key Bunch in grey, Sliders, Relay and Stopper stayed within their usual ranges.
+
+### Ideas, from rough pictures
+
+Nothing here has been built, and the depth figures come from searches that did not use the exact shapes drawn.
+
+| Idea | Obvious | Want | Depth | Mean | What judges said |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Broken Heart | 8.2 | 8.0 | 6.7 | **7.6** | Everyone saw a heart to mend. A half that refuses to flip may feel broken. |
+| Snake Cube | 7.2 | 8.0 | 7.3 | **7.5** | Everyone wanted to join the snake. The sharp corners that block a turn look like all the others. |
+| Caged Bird | 8.7 | 8.2 | 5.0 | **7.3** | The clearest and most wanted, but there is little reason to free the duck twice. |
+| Star Box | 7.8 | 6.7 | 6.2 | **6.9** | Clear. The star is a dull prize, and the sides look plain. |
+| Ball Wheels | 8.0 | 6.3 | 5.3 | **6.6** | The ball could fall out while you tip the tray. |
+| Cube of turning caps | 7.0 | 6.0 | 5.5 | **6.2** | 75 turns in one colour is a chore. Judges disagreed, from 4.3 to 7.0. |
+| Gem Shutter | 6.5 | 6.5 | 4.7 | **5.9** | Too busy, and the knobs look as if they lift out. |
+| Tilt cube, start only | 3.5 | 4.7 | 5.2 | **4.4** | Nobody saw that balls roll when the cube is tipped. |
+| Ring on a maze post, start only | 7.3 | 3.5 | 2.2 | **4.3** | Understood at once, and done once. |
+
+Broken Heart and the Snake Cube go first, because they combine a goal seen at a glance with depth. Caged Bird is next. It follows the same law as Key Bunch. The last two had no solved picture, which costs points, but the complaints are about the ideas.
+
+### Changed puzzles
+
+| Puzzle | Before, same round | Now | What is left |
+| --- | ---: | ---: | --- |
+| Moonlock | 5.5 | **6.6** | The gem gave people a reason to open it. Most asked for a clear lid. |
+| Key Bunch | 6.2 | **6.4** | Nobody said any more that the keys blur together. |
+| Latchkey | 5.9 | **6.0** | No real change. The exit is still hard to read. |
+| Freewheel | 5.7 | **5.7** | No real change. The doorways, its best idea, are still lost among the pegs. |
+| Give Way | 5.1 | **4.8** | No better. |
+| Shape Snake | | **6.9** | Every judge missed the cord in the pictures. |
+| Pockets | | **6.7** | Everyone guessed the rolling. The blue blocker puzzled most. Loose pegs will get lost. |
+| Lantern | | **6.6** | Wanted more than any other here, 7.6, but too much is going on. |
+| Trapdoor, second version | | **5.2** | It looks like the inside of a machine. |
+| Flower Bed, second version | | **3.7** | With an easy start, only a few petals differ between the two pictures. |
+
+## Stopper and Key Bunch, played on the website
+
+Three first-time players, all language models, tried each at Medium. All six won, and none needed a hint.
+
+| Puzzle | Moves | Fun | Want the real thing |
+| --- | --- | --- | --- |
+| Stopper | 6, 6, 6 | 5, 5, 5 | 6, 6, 6 |
+| Key Bunch | 17, 16, 16 | 6, 6, 6 | 6, 7, 7 |
+
+**Stopper** had a good moment: one block has a notch that fits over the foot of another. But the page does the turning for you, which is half the puzzle. Its buttons read "Way 1 of 4", and the only way to learn what one does is to press it. All three asked to turn a block themselves and see a ghost of it in place. Medium is also short. Three judges scored the website pictures 6.4, against 6.8 for the set with the ragged hole.
+
+**Key Bunch** had the best moment of any puzzle played so far: halfway through, both grey keys must go all the way back in. The page makes it harder to enjoy than it should be. Up to 16 nearly identical buttons fill the list, and the winning one was out of sight at the bottom. The grey keys look alike, the ring covers the spot that matters, and nothing says why a key is stuck. Players could also win by shuffling the grey keys until a button for the gold one appeared. All three wanted to drag a key and feel it stop. Give each key its own row and colour.
 
 ## Shape Snake with two colours and a tray
 
