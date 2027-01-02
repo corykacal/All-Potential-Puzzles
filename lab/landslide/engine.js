@@ -108,10 +108,12 @@ function person(E, dice, limit = 3000, start = 0) {
   return k;
 }
 function effort(E, runs = 200) { const die = F.random(9), a = []; for (let i = 0; i < runs; i++) { const k = person(E, die); a.push(k); if (k >= 3000) return null; } a.sort((x, y) => x - y); return [a[runs * .1 | 0], a[runs * .5 | 0], a[runs * .9 | 0], a[runs - 1]]; }
-// Shakers: 0 any side, 1 back and forth, 2 and 3 round, 4 to 7 towards a corner; 8 to 15 the same with full strokes.
+// Shakers: 0 any side, 1 back and forth, 2 and 3 round, 4 to 7 towards a corner; 8 to 15 the same with full strokes; 16 to 18 roll the box over its corners like a wheel, one way, the other way, either way.
 const ring = [[2,3,1,0], [3,2,0,1]], corner = [[0,2],[1,2],[1,3],[0,3]];
 const side = (m, t, die) => { if (m === 0) return die(4); const r = die(100); if (m === 1) return r < 80 ? t ^ 1 : (t < 2 ? 2 : 0) + (r & 1); if (m < 4) return r < 80 ? ring[m - 2][t] : die(4); const c = corner[m - 4]; return r < 80 ? c[r & 1] : c[r & 1] ^ 1; };
-function share(E, v, m, runs, strokes, die, most = runs) { let out = 0; const full = m > 7, k = m & 7; for (let n = 0; n < runs; n++) { E.set(v); let t = die(4); for (let i = 0; i < strokes; i++) { t = side(k, t, die); E.tip(t, full ? 99 : 1 + die(5)); if (E.out()) { if (++out > most) return 1; break; } } } return out / runs; }
+/** From one stop over the corner to the next: clean, with a few loose steps of both sides, or with both sides pulling until nothing moves. */
+function roll(E, a, b, die) { const mix = die(3); if (mix === 1) for (let j = 1 + die(6); j; j--) E.tip(die(2) ? a : b, 1 + die(2)); else if (mix) for (let v = -1;;) { E.tip(a, 99); E.tip(b, 99); const u = E.get(); if (u === v) break; v = u; E.tip(die(2) ? a : b, 1 + die(5)); } E.tip(b, 99); }
+function share(E, v, m, runs, strokes, die, most = runs) { let out = 0; const full = m > 7, k = m & 7; for (let n = 0; n < runs; n++) { E.set(v); let t = die(4); for (let i = 0; i < strokes; i++) { if (m > 15) { const u = ring[m < 18 ? (die(10) ? m - 16 : 17 - m) : die(2)][t]; roll(E, t, u, die); t = u; } else { t = side(k, t, die); E.tip(t, full ? 99 : 1 + die(5)); } if (E.out()) { if (++out > most) return 1; break; } } } return out / runs; }
 // Reset in two steps: coin in the hand, k rounds of side tips bring the bars home; then the coin goes in and the left side goes down.
 /** All the bars-only work for the layout that engine E holds: clean tips, all legal layings, clean and loose resets. */
 function rack(E) {
