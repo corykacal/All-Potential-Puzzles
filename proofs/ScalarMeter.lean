@@ -3,7 +3,7 @@ import Init
 
 /-!
 One travel meter cannot report the distances of a filled square.
-This is the finite form of Theorem 3 in research/unified/unreviewed/A1.md.
+This is the finite form of Theorem 3 in research/universal/one_machine.md.
 
 A machine has a region of poses. A meter shows one number for every pose,
 like the height of a float. The travel of a motion is the total up and down

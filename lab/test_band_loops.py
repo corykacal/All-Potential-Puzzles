@@ -1,4 +1,4 @@
-"""Labelled crossing replay for research/band_loops.md."""
+"""Labelled crossing replay for research/words/band_loops.md."""
 from collections import Counter
 from itertools import product
 import unittest

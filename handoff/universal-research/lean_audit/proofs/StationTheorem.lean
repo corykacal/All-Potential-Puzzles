@@ -1,5 +1,5 @@
 /-!
-The minimum number of stations of a reversible board, research/spine.md.
+The minimum number of stations of a reversible board, research/boards/spine.md.
 Append to Prices.lean, StationBound.lean and PriceTheorem.lean.
 
 The source puzzle and its solutions are those of PriceTheorem.lean. A board for it

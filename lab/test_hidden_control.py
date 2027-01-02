@@ -1,4 +1,4 @@
-"""Exact examples from research/hidden_control.md. No geometry or motor simulation."""
+"""Exact examples from research/departure/hidden_control.md. No geometry or motor simulation."""
 
 from collections import Counter
 from fractions import Fraction

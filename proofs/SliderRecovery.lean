@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Finite variation calculation from research/slider_persistence.md.
+Finite variation calculation from research/spaces/slider_persistence.md.
 All quantities are natural numbers in one common unit. This also models
 nonnegative rational data after clearing a common denominator. No claim
 about compactness, continuous variation, or homotopy is made here.

@@ -1,4 +1,4 @@
-// False Twin A from research/twin_family.md. All profiles lie between F and R.
+// False Twin A from research/puzzles/twin_family.md. All profiles lie between F and R.
 // The ideal body fits are exact. Relief truncates only the exposed end pads.
 (() => {
   "use strict";

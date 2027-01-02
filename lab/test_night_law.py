@@ -1,4 +1,4 @@
-"""Two-key Night Line with arbitrary permitted pairs. See research/night_law.md."""
+"""Two-key Night Line with arbitrary permitted pairs. See research/travel/night_law.md."""
 import unittest
 from collections import Counter, deque
 from heapq import heappop, heappush

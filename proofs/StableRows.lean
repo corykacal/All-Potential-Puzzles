@@ -1,5 +1,5 @@
 /-!
-Weighted settings with slack in every meter (research/stable_diagrams.md).
+Weighted settings with slack in every meter (research/spaces/stable_diagrams.md).
 Prepend proofs/ProjectionTrim.lean and check by lean -j1 --stdin.
 
 A setting x uses a common positive denominator x.den. The horizontal

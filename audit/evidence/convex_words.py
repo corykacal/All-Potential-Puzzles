@@ -1,4 +1,4 @@
-"""research/convex_words.md: the written deformation leaves the legal set (lines 81 and 105-113).
+"""research/gates/convex_words.md: the written deformation leaves the legal set (lines 81 and 105-113).
 
 Detour removal keeps the two closed edges around a vertex, so the play may still stand at the
 FAR end of an edge, where the handles are free in the whole outer room K. The note then slides

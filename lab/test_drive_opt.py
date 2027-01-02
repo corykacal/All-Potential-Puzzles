@@ -1,4 +1,4 @@
-"""Finite certificates and examples for research/drive_opt.md."""
+"""Finite certificates and examples for research/travel/drive_opt.md."""
 
 from fractions import Fraction as Q
 from itertools import product

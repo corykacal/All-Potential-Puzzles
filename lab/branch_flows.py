@@ -1,4 +1,4 @@
-"""Incidence excess and odd torsion. See research/branch_flows.md."""
+"""Incidence excess and odd torsion. See research/boards/branch_flows.md."""
 from collections import Counter
 from functools import lru_cache
 from itertools import combinations

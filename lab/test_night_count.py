@@ -1,4 +1,4 @@
-"""Exact optimal-script counts and local rewrites for research/night_count.md."""
+"""Exact optimal-script counts and local rewrites for research/travel/night_count.md."""
 import unittest
 from collections import Counter, deque
 from itertools import permutations

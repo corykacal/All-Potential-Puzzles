@@ -1,4 +1,4 @@
-"""Independent finite replays for research/trace_fixed.md."""
+"""Independent finite replays for research/boards/trace_fixed.md."""
 from collections import Counter, defaultdict
 from itertools import product
 import unittest

@@ -1,4 +1,4 @@
-"""research/double_plane.md: exhaustive check of the 19 triangle and 27 edge minimum for (Z/2)^2 in H1.
+"""research/spaces/double_plane.md: exhaustive check of the 19 triangle and 27 edge minimum for (Z/2)^2 in H1.
 
 A published upper bound says 18 triangles suffice for Z/2*Z/2 (arXiv 1501.01173, Example 1). Its
 abelianization is (Z/2)^2, so this search would have to meet such a complex. It finds none.

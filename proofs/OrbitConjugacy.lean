@@ -1,5 +1,5 @@
 /-!
-Conjugacy transfer for research/power_decide.md. Prepend ThreePass.lean.
+Conjugacy transfer for research/words/power_decide.md. Prepend ThreePass.lean.
 Each reported edge acts by a swap on all marks, and a class function
 separates different orbits. A finite list of source/target pairs admits
 one common conjugator precisely when each pair lies in one orbit and

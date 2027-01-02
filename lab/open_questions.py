@@ -6,7 +6,7 @@ from pathlib import Path
 
 NOTES = Path(__file__).resolve().parents[1] / "research"
 INDEX = NOTES / "open_questions.md"
-LINK = re.compile(r"\[([^\]]+)\]\(([\w-]+\.md)\)")
+LINK = re.compile(r"\[([^\]]+)\]\(([\w/-]+\.md)\)")
 # These phrases are leads only. "Open" alone mostly finds open sets or gates.
 MARKER = re.compile(
     r"\b(?:conjectur\w*|(?:open|unresolved|unanswered) (?:question|problem|case|bound)"
@@ -37,7 +37,7 @@ def search_hits(terms, scan, detail):
         return all(term in s.casefold() for term in terms)
 
     if scan:
-        for path in sorted(NOTES.glob("*.md")):
+        for path in sorted(NOTES.rglob("*.md")):
             if path == INDEX:
                 continue
             lines = path.read_text(encoding="utf-8").splitlines()
@@ -51,7 +51,7 @@ def search_hits(terms, scan, detail):
                         left = (lines[n-2] + " " if n > 1 else "") + line[:hit.start()]
                         right = line[hit.end():] + (" " + lines[n] if n < len(lines) else "")
                         excerpt = left[-65:] + hit.group() + right[:90]
-                    yield f"{path.name}:{n}  {excerpt}"
+                    yield f"{path.relative_to(NOTES).as_posix()}:{n}  {excerpt}"
     else:
         for n, section, cells in reviewed():
             if matches(" ".join([section, *cells])):

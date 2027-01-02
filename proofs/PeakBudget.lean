@@ -1,5 +1,5 @@
 /-!
-Peak meters from research/loose_path.md. Time may be any linear order.
+Peak meters from research/universal/loose_path.md. Time may be any linear order.
 There is no bound on the number of pauses, reversals or excursions.
 A finite witness alternates high samples with intervening low samples.
 

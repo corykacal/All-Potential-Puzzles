@@ -33,11 +33,11 @@ error, relative to the smallest feature, under which the stated conclusion still
 
 ## Known here (read before use, do not assume)
 
-- research/triangle_selector.md: 3-CNF R, one 2D translating plate per clause, F+C+H+T
+- research/universal/triangle_selector.md: 3-CNF R, one 2D translating plate per clause, F+C+H+T
   with constant clearance. Polynomial size.
-- research/crossbar_retract.md: orthogonal sliders with pair tables, F+C+H+T.
-- research/crossbar.md: one-hot/tuple selector encodings of k-ary rules keep F, lose C.
-- research/free_plate.md, loose_path.md, fewer_selectors.md: full generality from explicit
+- research/universal/crossbar_retract.md: orthogonal sliders with pair tables, F+C+H+T.
+- research/universal/crossbar.md: one-hot/tuple selector encodings of k-ary rules keep F, lose C.
+- research/universal/free_plate.md, loose_path.md, fewer_selectors.md: full generality from explicit
   tables or complexes, astronomical size.
 
 ## Wave 1 targets

@@ -1,5 +1,5 @@
 /-!
-Immediate departures and endpoint waits, for research/departure.md.
+Immediate departures and endpoint waits, for research/departure/departure.md.
 
 An abstract open-set proof. The obstruction needs just one local
 complement cover by connected pieces, with no definability elsewhere.

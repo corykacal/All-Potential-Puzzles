@@ -20,7 +20,7 @@
   }
 
   // The 24 frames, numbered in the order a search from HOME finds them.
-  // Claim used from research/rolling_mission.md: every quarter roll is an odd
+  // Claim used from research/puzzles/rolling_mission.md: every quarter roll is an odd
   // permutation of the cube's four body diagonals, so exactly 12 of the 24
   // frames are even. A roll also changes the checkerboard colour of the cell.
   // Hence frame parity = colour change since the start, and at most 12 frames

@@ -2,7 +2,7 @@
 # The exact price of every Night Line transfer
 
 A board is a list of stops, last row first. `legal` is the run rule of
-`research/hand_trial.md`, and `legal_eq` restates it in words. A rule `F` says which rows may be
+`research/puzzles/hand_trial.md`, and `legal_eq` restates it in words. A rule `F` says which rows may be
 centered together. It allows every single row and passes to subsets. `Walk F c s t w` is a script
 from `s` to `t` through legal and allowed boards at price `w`, where row `i` charges `c i` per click.
 

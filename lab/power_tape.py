@@ -1,4 +1,4 @@
-"""Two finite controls realizing any list of permutations. See research/power_tape.md.
+"""Two finite controls realizing any list of permutations. See research/words/power_tape.md.
 
 Traversal order: X then Y. A query runs X^t Y^t (XY)^(-t) twice.
 Each cell on the torus holds two copies of the target set, interleaved.

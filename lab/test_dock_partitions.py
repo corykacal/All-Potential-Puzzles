@@ -1,4 +1,4 @@
-"""Switchyard. In-memory checks of research/dock_partitions.md, Python 3.10+.
+"""Switchyard. In-memory checks of research/boards/dock_partitions.md, Python 3.10+.
 
 Columns are bit masks, starting with the top row in the least significant bit.
 Use --full to include all tables whose smaller side has at most five labels.

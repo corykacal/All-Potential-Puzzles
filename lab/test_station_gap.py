@@ -1,4 +1,4 @@
-"""Finite checks of the station-count constructions in research/station_gap.md."""
+"""Finite checks of the station-count constructions in research/boards/station_gap.md."""
 
 from itertools import combinations, combinations_with_replacement, product
 import unittest

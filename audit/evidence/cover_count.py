@@ -1,4 +1,4 @@
-"""Counterexample to the third row of the table in research/topological_computation.md,
+"""Counterexample to the third row of the table in research/universal/topological_computation.md,
 "Sharp worst-case size": loopless graph with opposite arrows, B=ceil((H-1)/q)=1, M=B+1=2.
 
 Exhausts every sheet assignment and every adaptive inspection schedule. The referee sees

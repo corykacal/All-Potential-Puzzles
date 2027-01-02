@@ -2,7 +2,7 @@
 
 All coordinates are integers in sixteenths. Piecewise straight grid edges
 either change one label at fixed progress or move along one radial segment.
-The full timed-path arguments are in research/slider_escape.md.
+The full timed-path arguments are in research/departure/slider_escape.md.
 """
 from collections import defaultdict
 from heapq import heappop, heappush

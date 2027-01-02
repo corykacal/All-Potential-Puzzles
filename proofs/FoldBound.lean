@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Arithmetic of the swapped blocks in research/two_passages.md.
+Arithmetic of the swapped blocks in research/gates/two_passages.md.
 
 Clear denominators for the finite trajectories and reference orbit being
 compared. Vectors have nonnegative integer coordinates. All bills and

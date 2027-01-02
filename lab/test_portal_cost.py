@@ -1,4 +1,4 @@
-"""Independent checks for the planar stroke game in research/portal_cost.md."""
+"""Independent checks for the planar stroke game in research/travel/portal_cost.md."""
 
 from collections import Counter
 from fractions import Fraction as Q

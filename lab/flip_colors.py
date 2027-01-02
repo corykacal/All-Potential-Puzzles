@@ -2,7 +2,7 @@
 
 Use compile_ball(letters, colors) for a complete dictionary of reduced words,
 through(rule, h) for a finite rule on reduced words, and global_cover(rule)
-to test all radii at once. See research/flip_colors.md.
+to test all radii at once. See research/boards/flip_colors.md.
 """
 from collections import Counter, defaultdict
 

@@ -1,5 +1,5 @@
 /-!
-A search for the shortest tape that never lists the solutions, research/spine.md.
+A search for the shortest tape that never lists the solutions, research/boards/spine.md.
 Append to Prices.lean, StationBound.lean, PriceTheorem.lean and StationTheorem.lean.
 
 Scan every solution against the tape written so far. Group the unfinished ones by

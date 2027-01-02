@@ -1,4 +1,4 @@
-"""Finite instances of the count and coding arguments in research/dial_gap.md."""
+"""Finite instances of the count and coding arguments in research/spaces/dial_gap.md."""
 from fractions import Fraction as F
 from itertools import combinations, product
 from math import isqrt

@@ -1,6 +1,6 @@
 """One cap for a divisor chain, or two caps for the gcd of a contiguous block.
 
-Stage 0 is the common base. See research/loop_dial.md for the normalization.
+Stage 0 is the common base. See research/spaces/loop_dial.md for the normalization.
 """
 from argparse import ArgumentParser
 from dataclasses import dataclass, replace

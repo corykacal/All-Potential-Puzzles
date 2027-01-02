@@ -1,4 +1,4 @@
-"""Exact successful-word census for synchronized height tracks. See research/behavior.md."""
+"""Exact successful-word census for synchronized height tracks. See research/background/behavior.md."""
 
 import argparse
 from array import array

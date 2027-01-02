@@ -1,4 +1,4 @@
-"""Reproduce the 377-position twins in research/face_three.md. No output files."""
+"""Reproduce the 377-position twins in research/spaces/face_three.md. No output files."""
 from collections import Counter
 from itertools import combinations
 import unittest

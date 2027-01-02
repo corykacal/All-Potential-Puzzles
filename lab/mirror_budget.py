@@ -1,6 +1,6 @@
 """Afterglow. Synthesize perforated cards with prescribed pulses during a slide.
 
-Run py -3 -B lab/mirror_budget.py --help. See research/mirror_budget.md.
+Run py -3 -B lab/mirror_budget.py --help. See research/observation/mirror_budget.md.
 """
 
 import argparse

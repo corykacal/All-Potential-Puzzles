@@ -1,5 +1,5 @@
 // Crossgrain. The integer fit test, nominal dimensions and transfer bound
-// are derived in research/comb_puzzle.md. All coordinates here are in mm.
+// are derived in research/puzzles/comb_puzzle.md. All coordinates here are in mm.
 (() => {
   "use strict";
   const G=PuzzleGeometry, {engines,colors,dark,random}=PuzzleLab;

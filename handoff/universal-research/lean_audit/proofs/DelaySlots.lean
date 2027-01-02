@@ -1,5 +1,5 @@
 /-!
-The exact number of slots for a finite move limit, research/delay_slots.md.
+The exact number of slots for a finite move limit, research/boards/delay_slots.md.
 Append to DelayProfile.lean.
 
 A rule is a machine in which some moves are missing, and a missing move loses for

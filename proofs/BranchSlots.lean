@@ -1,5 +1,5 @@
 /-!
-Worst-case multiplicities for the capacity model of research/branch_slots.md.
+Worst-case multiplicities for the capacity model of research/boards/branch_slots.md.
 Indices below n are readings, indices below k are commands. The numerical
 width sequence is positive and sorted. Transfers to out-of-range indices
 are ignored, so in the upper bounds even partial tables are allowed.

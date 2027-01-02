@@ -1,5 +1,5 @@
 /-!
-Independent boards on one table, for research/corner_slope.md. Append to
+Independent boards on one table, for research/tilt/corner_slope.md. Append to
 CornerSlope.lean and check with Lean 4.12 and --stdin.
 
 Every command belongs to one board and moves only that board. One keeper

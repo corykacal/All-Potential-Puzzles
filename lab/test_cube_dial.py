@@ -1,4 +1,4 @@
-"""Finite checks of research/cube_dial.md. No external packages or output files."""
+"""Finite checks of research/spaces/cube_dial.md. No external packages or output files."""
 
 from collections import defaultdict
 from itertools import combinations, product

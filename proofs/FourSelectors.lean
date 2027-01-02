@@ -7,7 +7,7 @@ WORK IN PROGRESS, and stopped. Every lemma below is proved, but no lemma says
 anything about selectors or movers yet. The list at the end says what is missing.
 
 The plan was to check the zero-trim algebra behind the section "Four movers by
-ordering the stroke limits" of research/fewer_selectors.md. Work moved to a
+ordering the stroke limits" of research/universal/fewer_selectors.md. Work moved to a
 stronger statement with one loose body, so this file stays as it is.
 
 What is here works in any ordered field, for example the rational numbers.

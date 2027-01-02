@@ -1,4 +1,4 @@
-"""Finite checks of research/thread_bound.md. No solver or mesh output needed."""
+"""Finite checks of research/travel/thread_bound.md. No solver or mesh output needed."""
 from collections import Counter
 from fractions import Fraction
 from math import gcd

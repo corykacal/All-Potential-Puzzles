@@ -1,4 +1,4 @@
-"""Balanced passes for the three-survivor hanging in research/peg_orders.md."""
+"""Balanced passes for the three-survivor hanging in research/words/peg_orders.md."""
 
 from itertools import combinations, islice, product
 from math import comb

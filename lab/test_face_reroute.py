@@ -1,4 +1,4 @@
-"""Legal adjacent swaps of shortest gate words. See research/face_reroute.md.
+"""Legal adjacent swaps of shortest gate words. See research/spaces/face_reroute.md.
 
 Run with -B and optionally --full for all ordered pairs of seven-switch words.
 """

@@ -1,4 +1,4 @@
-"""Geometry, timed strokes and winding checks for research/gear_map.md."""
+"""Geometry, timed strokes and winding checks for research/tracks/gear_map.md."""
 from itertools import product
 from math import cos, hypot, pi, sin, sqrt
 import unittest

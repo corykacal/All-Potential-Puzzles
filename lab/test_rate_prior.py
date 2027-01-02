@@ -1,4 +1,4 @@
-"""Checks for the four openings in research/rate_prior.md."""
+"""Checks for the four openings in research/travel/rate_prior.md."""
 
 from fractions import Fraction as F
 from itertools import pairwise, product

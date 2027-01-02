@@ -1,4 +1,4 @@
-"""Rational solid, witness paths and checks for research/solid_surface.md."""
+"""Rational solid, witness paths and checks for research/universal/solid_surface.md."""
 from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import combinations, pairwise

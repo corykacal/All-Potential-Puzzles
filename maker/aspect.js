@@ -1,4 +1,4 @@
-// research/ferry_family.md. Fixed orientations, one piece per slide.
+// research/puzzles/ferry_family.md. Fixed orientations, one piece per slide.
 (() => {
   "use strict";
   const {engines, colors, dark, random, choose} = PuzzleLab, G = PuzzleGeometry;

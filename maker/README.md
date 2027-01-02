@@ -8,11 +8,11 @@ If you already have the source repository, open [index.html](index.html) directl
 
 | Puzzle | What to change | What to watch |
 |---|---|---|
-| [Facets](../research/twin_family.md) | Change the pad shape and joint width | Four pieces keep the same ideal assembly pattern while the volume changes. Eight printed clusters form four bonded pieces. |
-| [Aspect](../research/ferry_family.md) | Use layouts 1 → 2 and a 12 mm cell height. Try widths 10, 18 and 26 mm. | A different route minimizes travel at each setting. Use **New design** to choose different layouts. |
-| [Tracks](../research/slot_construction.md) | Select Research 57 and switch between Discs and Cards | Two physically different constructions share the same solution. The 57 crossings refer to the ordinary escape. [The 135-crossing proof](../research/history_proof.md) uses extra rules. |
-| [Ghost](../research/diagnosis.md) | Set extra bends and extra levels to zero | Ordinary escape takes 30 beats. Make both pawns finish without any ghost surviving in 36. |
-| [Channel](../research/rings.md) | Select One ring, download a kit, then select Two rings and save just the port sheet | Exchange layer 3. Four printed layers can be reused. Covering every row changes from 17 to 18 crossings. Supply a 6 mm ball. |
+| [Facets](../research/puzzles/twin_family.md) | Change the pad shape and joint width | Four pieces keep the same ideal assembly pattern while the volume changes. Eight printed clusters form four bonded pieces. |
+| [Aspect](../research/puzzles/ferry_family.md) | Use layouts 1 → 2 and a 12 mm cell height. Try widths 10, 18 and 26 mm. | A different route minimizes travel at each setting. Use **New design** to choose different layouts. |
+| [Tracks](../research/background/slot_construction.md) | Select Research 57 and switch between Discs and Cards | Two physically different constructions share the same solution. The 57 crossings refer to the ordinary escape. [The 135-crossing proof](../research/observation/history_proof.md) uses extra rules. |
+| [Ghost](../research/observation/diagnosis.md) | Set extra bends and extra levels to zero | Ordinary escape takes 30 beats. Make both pawns finish without any ghost surviving in 36. |
+| [Channel](../research/puzzles/rings.md) | Select One ring, download a kit, then select Two rings and save just the port sheet | Exchange layer 3. Four printed layers can be reused. Covering every row changes from 17 to 18 crossings. Supply a 6 mm ball. |
 
 Use **Save recipe** to keep a design. **Open recipe** regenerates and checks the saved data. Keep your working edition of the kit with your recipes. Camera position and zoom do not affect the files.
 
@@ -36,7 +36,7 @@ In Channel, select **Build from a graph**, paste this example and choose **Build
 
 Each row is reversible. The optional third and fourth entries label each direction in the guide. The two A–B rows count separately. The B–B row loops through a second port at B. **Reach** takes two crossings, **Every row** takes five. The kit reconstructs the connectivity from the geometry before solving. It rejects unreachable missions, unidentified stations and layouts that start solved. Graphs can have up to 16 stations and 24 rows. The selected bed must still fit each single part.
 
-A directed rule, hidden controller or force constraint needs its own argument. The compiler does not infer such rules from names. See the [physical realization paper](../research/realization.md).
+A directed rule, hidden controller or force constraint needs its own argument. The compiler does not infer such rules from names. See the [physical realization paper](../research/universal/realization.md).
 
 ## Prepare the print
 

@@ -1,4 +1,4 @@
-"""Exact reversible-row score audit. See research/price_lab.md.
+"""Exact reversible-row score audit. See research/travel/price_lab.md.
 
 python -B lab/prices.py                 # reproduce the small census
 python -B lab/prices.py --example 4     # a board needing four backward uses

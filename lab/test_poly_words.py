@@ -1,4 +1,4 @@
-"""Exact checks for the four rotated trapezoids in research/poly_words.md."""
+"""Exact checks for the four rotated trapezoids in research/travel/poly_words.md."""
 from fractions import Fraction as Q
 from itertools import pairwise
 import sys

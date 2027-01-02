@@ -1,4 +1,4 @@
-// research/diagnosis.md. A player's route must defeat every possible ghost.
+// research/observation/diagnosis.md. A player's route must defeat every possible ghost.
 (() => {
   "use strict";
   const G=PuzzleGeometry, {engines,colors,random}=PuzzleLab;

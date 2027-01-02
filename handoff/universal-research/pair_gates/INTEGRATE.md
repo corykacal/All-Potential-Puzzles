@@ -38,7 +38,7 @@ Suggested place: after the rows for Crossbar 78 and Cam Bank.
 | How much travel makes sliding bars hard? | [Three positions per bar are enough](three_positions.md) |
 ~~~
 
-## (c) Row for research/experiments.md
+## (c) Row for research/background/experiments.md
 
 Suggested place: the table under "Which solution spaces can a moving piece have?".
 
@@ -65,10 +65,10 @@ No Lean file comes from this folder. The finite parts are being formalized in `/
 
 No error was found in the notes that were read (cam_bank, face_mechanism, guide_limit, universal, crossbar, crossbar_retract, triangle_selector, face_selector, interface_prior, reconfiguration). Two optional pointers follow.
 
-In `research/cam_bank.md`, at the end of the note, one could add:
+In `research/puzzles/cam_bank.md`, at the end of the note, one could add:
 
 > The same nine settings need no cam. [Four straight bars](idle_loop.md#the-cam-bank-without-cams) with eleven positions have a unique nine-step play. The idle turn of a shaft with three conditions cannot be avoided by any other exact mechanism whose parts have one coordinate each, see [the loop that changes nothing](idle_loop.md).
 
-In `research/triangle_selector.md`, at the end of the note, one could add:
+In `research/universal/triangle_selector.md`, at the end of the note, one could add:
 
 > A part with two coordinates is necessary here. Parts with one coordinate each always leave [a loop that changes nothing](idle_loop.md) when exactly one of the eight settings of three switches is forbidden.

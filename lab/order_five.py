@@ -1,6 +1,6 @@
 """Two oriented nine-sided disks presenting a loop of order five.
 
-See research/order_five.md. Local vertices 0..8 follow the boundary of
+See research/spaces/order_five.md. Local vertices 0..8 follow the boundary of
 each disk. Labels identify their images in the nine-stage complex.
 """
 

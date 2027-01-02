@@ -1,5 +1,5 @@
 /-!
-The corner slope theorem for actual boards, research/corner_slope.md.
+The corner slope theorem for actual boards, research/tilt/corner_slope.md.
 Append to CornerSlope.lean and check with Lean 4.12 and --stdin.
 
 A board is a finite list of cells in an integer lattice with d axes. A call
@@ -598,7 +598,7 @@ theorem forward_iff (vary : ∀ i, Varies B i) (at' : AtCorner B) :
 /-! ## Two more calls for every loss, on any board
 
 Here the goal may be any cell and the bead may start in any given set of
-cells. This is the lower bound of research/tilt_chain.md. -/
+cells. This is the lower bound of research/tilt/tilt_chain.md. -/
 
 theorem repeated (m : Nat) (x : B.Cell) (c : Call d) :
     run B.step x (List.replicate (m+1) c) = B.step x c := by

@@ -1,4 +1,4 @@
-"""Independent search and construction checks for research/reader_bound.md."""
+"""Independent search and construction checks for research/travel/reader_bound.md."""
 from functools import lru_cache
 from itertools import combinations
 import unittest

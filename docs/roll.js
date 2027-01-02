@@ -1,5 +1,5 @@
 // Roll · grow a new bridge network and measure its one-to-six challenge.
-// Based on the cube frame construction in research/rolling_mission.md.
+// Based on the cube frame construction in research/puzzles/rolling_mission.md.
 (() => {
   "use strict";
   const G=PuzzleGeometry, {engines,random,colors,dark}=PuzzleLab;

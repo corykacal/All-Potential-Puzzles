@@ -1,4 +1,4 @@
-"""Independent finite checks for research/fold_budget.md, with no data files."""
+"""Independent finite checks for research/travel/fold_budget.md, with no data files."""
 from itertools import combinations, product
 from math import acos, asin, cos, sin, sqrt
 import unittest

@@ -1,5 +1,5 @@
 /-!
-Subsequence grids for blind followers. See research/tilt_chain.md for the
+Subsequence grids for blind followers. See research/tilt/tilt_chain.md for the
 role-disjoint criterion of Ron and Rosin and its use in the inverse problem.
 A sublist may omit arbitrary positions. A grid cell stores a positive prefix
 length (the match lies at its final position). Roles and budgets start at zero.

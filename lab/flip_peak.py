@@ -1,4 +1,4 @@
-"""Sharp sizes and extremal rules for reduced words. See research/flip_peak.md."""
+"""Sharp sizes and extremal rules for reduced words. See research/boards/flip_peak.md."""
 
 if __package__:
     from .flip_colors import Machine, through

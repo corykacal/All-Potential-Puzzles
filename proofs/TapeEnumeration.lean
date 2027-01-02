@@ -1,5 +1,5 @@
 /-!
-Enumerating exact readouts for research/power_range.md. Prepend TapeRange
+Enumerating exact readouts for research/words/power_range.md. Prepend TapeRange
 and its dependencies. The argument allows repeated representatives of a
 finite quotient, but forbids repeated *group elements* in the infinite case.
 -/

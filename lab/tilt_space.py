@@ -1,4 +1,4 @@
-"""Eleven-tilt binary automata. See research/tilt_space.md.
+"""Eleven-tilt binary automata. See research/tilt/tilt_space.md.
 
 The constructor emits axial segments, which can be expanded into free voxels.
 A tilt slides one point to the end of its free run. The checker derives all

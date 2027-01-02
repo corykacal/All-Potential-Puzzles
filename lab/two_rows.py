@@ -1,4 +1,4 @@
-"""Two additive upper bounds. See research/two_rows.md for proofs.
+"""Two additive upper bounds. See research/spaces/two_rows.md for proofs.
 
 betti() works in arbitrary row orders. blocks() is the constructive
 opposite-order step and takes nonempty faces encoded as integer bit masks.

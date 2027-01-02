@@ -1,4 +1,4 @@
-"""Compile finite permutation tables onto a cyclic line. See research/power_line.md."""
+"""Compile finite permutation tables onto a cyclic line. See research/words/power_line.md."""
 from dataclasses import dataclass
 from math import isqrt
 

@@ -1,5 +1,5 @@
 /-!
-The corner theorem of research/tilt_corner.md for actual boards. Append to
+The corner theorem of research/tilt/tilt_corner.md for actual boards. Append to
 CornerSlope.lean, CornerBlock.lean and LatticeBoard.lean, in this order, and
 check with Lean 4.12 and --stdin.
 

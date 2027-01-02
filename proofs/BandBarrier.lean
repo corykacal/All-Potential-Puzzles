@@ -1,5 +1,5 @@
 /-!
-Fixed-cut peak barrier for research/band_locked.md.
+Fixed-cut peak barrier for research/words/band_locked.md.
 
 Project a diagram onto the U and W lists and the sequence of meetings
 between lists. Equal mixed crossings cancel in pairs. For lower bounds

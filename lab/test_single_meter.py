@@ -2,7 +2,7 @@
 
 A signed edge number specifies direction. Each visit to a seam with a hole
 has its own integer. Partitions encode all integers with no winding cutoff.
-See research/single_meter.md for the geometric hypotheses and proof.
+See research/spaces/single_meter.md for the geometric hypotheses and proof.
 """
 
 from copy import copy

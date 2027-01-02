@@ -1,6 +1,6 @@
 /-!
 The fewest adjustable readings with few positions and a short travel,
-research/detents.md. Append to MeterProduct.lean.
+research/tracks/detents.md. Append to MeterProduct.lean.
 
 A trial is a nonempty set of labels. Every reading gives each label a whole number
 of ticks and offers a few positions. It passes a trial when the ticks of its labels

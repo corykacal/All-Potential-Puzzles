@@ -1,4 +1,4 @@
-"""Sharp small obstructions for additive support rows. See research/third_row.md."""
+"""Sharp small obstructions for additive support rows. See research/spaces/third_row.md."""
 from collections import Counter, defaultdict
 from itertools import combinations, permutations, product
 

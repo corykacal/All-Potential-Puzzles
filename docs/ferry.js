@@ -1,4 +1,4 @@
-// research/ferry.md — exact cover, followed by reverse unit-slide BFS.
+// research/puzzles/ferry.md — exact cover, followed by reverse unit-slide BFS.
 (() => {
   "use strict";
   const {engines,colors,dark,random}=PuzzleLab, G=PuzzleGeometry;

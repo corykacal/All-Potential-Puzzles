@@ -1,4 +1,4 @@
-// research/false_twin.md — enumerate the 4 × 4 × 2 box, then solve axial assembly.
+// research/puzzles/false_twin.md — enumerate the 4 × 4 × 2 box, then solve axial assembly.
 (() => {
   "use strict";
   const {engines,colors,random}=PuzzleLab, G=PuzzleGeometry;

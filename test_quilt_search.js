@@ -1,5 +1,5 @@
 // Direct notch search for every 3 x 3 and 3 x 4 Quilt picture.
-// See research/hand_probe.md. This search does not use the sweep formula.
+// See research/puzzles/hand_probe.md. This search does not use the sweep formula.
 "use strict";
 const assert=require("node:assert/strict");
 require("./docs/quilt-search.js");

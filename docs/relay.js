@@ -1,4 +1,4 @@
-// Radial split-ring puzzles. See search.py and research/wire_projection.md.
+// Radial split-ring puzzles. See search.py and research/puzzles/wire_projection.md.
 // Millimetres, unwrapped radians, positive angles counterclockwise from +X.
 (() => {
   "use strict";

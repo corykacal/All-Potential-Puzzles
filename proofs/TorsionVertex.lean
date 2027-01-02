@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Exceptional edge relations in research/third_row.md.
+Exceptional edge relations in research/spaces/third_row.md.
 
 The values may be in any abelian group, including the quotient after
 degree-two identifications. Sum the oriented boundaries of triangles

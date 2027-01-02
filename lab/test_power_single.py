@@ -1,4 +1,4 @@
-"""Independent permutation checks for research/power_single.md.
+"""Independent permutation checks for research/words/power_single.md.
 
 All products use the rightmost permutation first. No external field library.
 """

@@ -1,4 +1,4 @@
-// Replace only the port sheet. See research/rings.md for the cost and count proofs.
+// Replace only the port sheet. See research/puzzles/rings.md for the cost and count proofs.
 (() => {
   "use strict";
   function design(lengths) {

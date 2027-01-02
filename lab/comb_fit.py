@@ -1,7 +1,7 @@
 """Exact static fit compiler for opposed, registered, positive-height combs.
 
 Inputs specify desired mating pairs, not prices or motion records.
-See research/comb_fit.md for assumptions and proof. No external dependencies.
+See research/puzzles/comb_fit.md for assumptions and proof. No external dependencies.
 """
 import argparse
 from fractions import Fraction

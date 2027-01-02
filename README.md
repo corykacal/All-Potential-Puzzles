@@ -18,7 +18,7 @@ The puzzle on the cover is [Relay](https://corykacal.github.io/All-Potential-Puz
 
 1. **Generate it.** Our [search](search.py) tried 792 ways to put five gaps in a two-rail frame. Counting mirror images once, just three layouts make all five gaps necessary. Relay is one of them.
 2. **Find the trick.** Think of the spaces between the rails as rooms and the gaps as doors. There's only one route from the starting room to the outside, and it takes you *inward* first.
-3. **Prove it.** The [illustrated solution](Relay/assembly.svg) shows that five crossings are enough. The [written proof](research/wire_projection.md) explains why tilting or tumbling the ring can't skip a door. Together they give an exact minimum of **five**.
+3. **Prove it.** The [illustrated solution](Relay/assembly.svg) shows that five crossings are enough. The [written proof](research/puzzles/wire_projection.md) explains why tilting or tumbling the ring can't skip a door. Together they give an exact minimum of **five**.
 4. **Make it.** The [CAD builder](build.py) turns the same layout into a [frame](Relay/frame.stl) and a [ring](Relay/ring.stl) you can print.
 
 <br clear="both">
@@ -46,19 +46,19 @@ Every puzzle has a question behind it. Follow the link to see what we found.
 
 | Puzzle | Your goal | The question behind it | Engine |
 | --- | --- | --- | --- |
-| **Relay** | Free the ring from the frame. | [Which gaps can't the ring avoid?](research/wire_projection.md) | [relay.js](docs/relay.js) |
-| **Ferry** | Slide the tiles until the gap reaches the opposite corner. | [Which packings leave room to move?](research/ferry.md) | [corners.js](docs/corners.js) |
+| **Relay** | Free the ring from the frame. | [Which gaps can't the ring avoid?](research/puzzles/wire_projection.md) | [relay.js](docs/relay.js) |
+| **Ferry** | Slide the tiles until the gap reaches the opposite corner. | [Which packings leave room to move?](research/puzzles/ferry.md) | [corners.js](docs/corners.js) |
 | **Sliders** | Slide the bars to bring the grip across the tray. | [What's the fewest slides that can free a bar?](systems.py) | [sliders.js](docs/sliders.js) |
-| **Dials** | Turn the discs and guide one pin out through all of them. | [Can turning discs follow the same rules as a straight track?](research/dial_transfer.md) | [dials.js](docs/dials.js) |
-| **Breakwater** | Turn pairs of dominoes to match the picture. | [Which posts still hold a puck after one breaks?](research/breakwater.md) | [breakwater.js](docs/breakwater.js) |
-| **Interlocks** | Slide pieces together into a solid block. | [Can the pieces fit, yet never come apart?](research/false_twin.md) | [blocks.js](docs/blocks.js) |
-| **Crossgrain** | Turn over all nine tiles with at most four off the tray. | [Why are three not enough?](research/comb_puzzle.md) | [comb.js](docs/comb.js) |
+| **Dials** | Turn the discs and guide one pin out through all of them. | [Can turning discs follow the same rules as a straight track?](research/tracks/dial_transfer.md) | [dials.js](docs/dials.js) |
+| **Breakwater** | Turn pairs of dominoes to match the picture. | [Which posts still hold a puck after one breaks?](research/puzzles/breakwater.md) | [breakwater.js](docs/breakwater.js) |
+| **Interlocks** | Slide pieces together into a solid block. | [Can the pieces fit, yet never come apart?](research/puzzles/false_twin.md) | [blocks.js](docs/blocks.js) |
+| **Crossgrain** | Turn over all nine tiles with at most four off the tray. | [Why are three not enough?](research/puzzles/comb_puzzle.md) | [comb.js](docs/comb.js) |
 | **Toggles** | Turn six pegs away from you in six turns. | [What happens when only the rule changes?](workshop_concepts.md) | [toggles.js](docs/toggles.js) |
-| **Roll** | Roll a die from 1 up to 6 up. | [How does each roll limit the next?](research/rolling_mission.md) | [roll.js](docs/roll.js) |
-| **Tilt** | Tilt the tray until four pucks cover four flags at once. | [What does it cost to land every piece together?](research/three_clocks.md) | [tilt.js](docs/tilt.js) |
-| **Blackout** | Stack the plates so no light gets through. | [When do holes line up?](research/mirror_budget.md) | [blackout.js](docs/blackout.js) |
-| **Loop** | Turn two handles to the flags and keep the track in one loop. | [Which extra turns must you borrow?](research/weave_puzzle.md) | [loop.js](docs/loop.js) |
-| **Quilt** | Flip whole rows and columns to match the notches. | [Can you turn one tile without touching it alone?](research/hand_probe.md) | [quilt.js](docs/quilt.js) |
+| **Roll** | Roll a die from 1 up to 6 up. | [How does each roll limit the next?](research/puzzles/rolling_mission.md) | [roll.js](docs/roll.js) |
+| **Tilt** | Tilt the tray until four pucks cover four flags at once. | [What does it cost to land every piece together?](research/travel/three_clocks.md) | [tilt.js](docs/tilt.js) |
+| **Blackout** | Stack the plates so no light gets through. | [When do holes line up?](research/observation/mirror_budget.md) | [blackout.js](docs/blackout.js) |
+| **Loop** | Turn two handles to the flags and keep the track in one loop. | [Which extra turns must you borrow?](research/puzzles/weave_puzzle.md) | [loop.js](docs/loop.js) |
+| **Quilt** | Flip whole rows and columns to match the notches. | [Can you turn one tile without touching it alone?](research/puzzles/hand_probe.md) | [quilt.js](docs/quilt.js) |
 
 ## Print one
 
@@ -74,11 +74,11 @@ These are digital prototypes. The computer has checked the shapes, but nobody ha
 
 We want one model that describes how pieces block and release each other in every kind of puzzle. We're still building it. The [research index](research/README.md) shows how far it reaches and where it stops. Along the way we've found some surprising ways to get stuck.
 
-| <a href="research/false_twin.md"><img width="366" src="art/false-twin.png" alt="Two pairs of interlocking blocks sliding apart"></a> | <a href="research/ferry.md"><img width="366" src="art/ferry.png" alt="A yellow key lifted above six sliding pieces in a square tray"></a> |
+| <a href="research/puzzles/false_twin.md"><img width="366" src="art/false-twin.png" alt="Two pairs of interlocking blocks sliding apart"></a> | <a href="research/puzzles/ferry.md"><img width="366" src="art/ferry.png" alt="A yellow key lifted above six sliding pieces in a square tray"></a> |
 | --- | --- |
-| **[False Twin](research/false_twin.md)**<br>Four identical pieces fill the same box two ways. One comes apart in pairs, as shown. In the other, even moving all four at once can't free them in the ideal rigid model. | **[Ferry](research/ferry.md)**<br>Lift out the yellow key. Can you slide the other six pieces to make room for it at the bottom left? Of 66 starting layouts only one works, and it takes at least 16 slides. |
-| <a href="research/breakwater.md"><img width="366" src="art/breakwater.png" alt="A small yellow puck among twelve posts and a larger red puck beside the board"></a> | <a href="research/crescent.md"><img width="366" src="art/crescent.png" alt="Three stacked dials with different tracks sharing one yellow-tipped pin"></a> |
-| **[Breakwater](research/breakwater.md)**<br>From the center, the small yellow puck can slip out. The larger red one stays trapped even if you remove any one post. Only four of [196 layouts](research/barrier_census.md) do both, all rotations of this one. | **[Crescent](research/crescent.md)**<br>Turn three discs to guide one pin through three tracks at once. Escape takes 57 steps. Light five little windows in a crescent on the way and it takes 91. |
+| **[False Twin](research/puzzles/false_twin.md)**<br>Four identical pieces fill the same box two ways. One comes apart in pairs, as shown. In the other, even moving all four at once can't free them in the ideal rigid model. | **[Ferry](research/puzzles/ferry.md)**<br>Lift out the yellow key. Can you slide the other six pieces to make room for it at the bottom left? Of 66 starting layouts only one works, and it takes at least 16 slides. |
+| <a href="research/puzzles/breakwater.md"><img width="366" src="art/breakwater.png" alt="A small yellow puck among twelve posts and a larger red puck beside the board"></a> | <a href="research/tracks/crescent.md"><img width="366" src="art/crescent.png" alt="Three stacked dials with different tracks sharing one yellow-tipped pin"></a> |
+| **[Breakwater](research/puzzles/breakwater.md)**<br>From the center, the small yellow puck can slip out. The larger red one stays trapped even if you remove any one post. Only four of [196 layouts](research/puzzles/barrier_census.md) do both, all rotations of this one. | **[Crescent](research/tracks/crescent.md)**<br>Turn three discs to guide one pin through three tracks at once. Escape takes 57 steps. Light five little windows in a crescent on the way and it takes 91. |
 
 Every claim in the [catalog](research/families.csv) carries its limits and one of these labels.
 
@@ -98,7 +98,7 @@ All of this describes ideal shapes moving under exact rules. How hard a puzzle f
 | Path | Start here |
 | --- | --- |
 | **[THEORY](CONTRIBUTING.md#theory)** | Pick an [open question](research/open_questions.md). Show what a player must do, or find a move that disproves a claim. |
-| **[PROCEDURAL](CONTRIBUTING.md#procedural)** | Pick a [mechanism](research/manifestations.md). Build a generator, a solver or an independent test that reproduces the predicted behavior. |
+| **[PROCEDURAL](CONTRIBUTING.md#procedural)** | Pick a [mechanism](research/background/manifestations.md). Build a generator, a solver or an independent test that reproduces the predicted behavior. |
 
 New here? [Follow Crossgrain from proof to parts](CONTRIBUTING.md#follow-one-example). If you print something, tell us what fit and what didn't.
 
@@ -121,7 +121,7 @@ Read [AGENTS.md](AGENTS.md) before you change anything. Run commands from the re
 | Task | Read first | Check with | Expect |
 | --- | --- | --- | --- |
 | Look up a result | [families.csv](research/families.csv) | `python -B lab/catalog.py crossgrain_moves --related` | Claim, label, limits and the exact line |
-| Add or change a claim | [Model contract](research/model_contract.md) | `python -B lab/catalog.py --check` | `Local references, IDs and search phrases passed.` |
+| Add or change a claim | [Model contract](research/background/model_contract.md) | `python -B lab/catalog.py --check` | `Local references, IDs and search phrases passed.` |
 | Find an open question | [Open questions](research/open_questions.md) | `python -B lab/open_questions.py --detail cone` | Matching questions and next tests |
 | Change a Workshop puzzle | [Engine guide](docs/AGENTS.md) | `node --test --test-concurrency=1 "test_*.js"` | `# fail 0` |
 | Change the offline kit | [Kit contract](maker/CONTRACT.md) | `node --test --test-concurrency=1 "tests/*.test.js"` | `# fail 0` |

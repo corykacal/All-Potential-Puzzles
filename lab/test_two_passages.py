@@ -1,4 +1,4 @@
-"""Exact examples for research/planar_passages.md."""
+"""Exact examples for research/gates/planar_passages.md."""
 from fractions import Fraction as Q
 from itertools import combinations
 import unittest

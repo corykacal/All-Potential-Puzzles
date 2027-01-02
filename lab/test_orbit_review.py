@@ -1,6 +1,6 @@
 """Four translated copies of a common simplex for stochastic threshold tests.
 
-Construction and exact regression tests for research/orbit_review.md.
+Construction and exact regression tests for research/gates/orbit_review.md.
 """
 from fractions import Fraction as Q
 from itertools import product

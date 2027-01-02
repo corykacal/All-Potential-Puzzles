@@ -1,5 +1,5 @@
 /-!
-The two-button challenge of research/branch_back.md. Write r = n−1.
+The two-button challenge of research/boards/branch_back.md. Write r = n−1.
 Depth i is red n−1−i. The last red, at depth r, can undo A forever.
 Commands are total. A seat chooses a hidden branch for each command,
 and a command restricted to seats choosing a given branch is injective.

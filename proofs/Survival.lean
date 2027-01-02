@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Finite-horizon core of research/survival_prior.md.
+Finite-horizon core of research/departure/survival_prior.md.
 
 The scalar assumptions describe the operations used in the argument.
 For real scalars take 0, 1/2 and 1, use strictly interior convex mixing

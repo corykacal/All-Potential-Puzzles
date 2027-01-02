@@ -13,7 +13,7 @@ one_body_loops,One fixed loose body with an undecidable loop question,one_body.m
 | Can one loose part keep every loop and patch of a finite complex? | [One body for every two-dimensional complex](one_body.md) |
 ```
 
-## (c) row for research/experiments.md
+## (c) row for research/background/experiments.md
 
 ```
 | Can one loose part keep every loop and patch of a finite complex? | [A floor plan with pages](one_body.md) gives one body for every two-dimensional complex. | [Contact lists and topology](../lab/test_one_body.py) <!-- claims one_body one_body_loops --> |

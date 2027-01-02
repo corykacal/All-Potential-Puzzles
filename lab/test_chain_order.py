@@ -1,4 +1,4 @@
-"""Weighted order solver and independent tests for research/chain_order.md."""
+"""Weighted order solver and independent tests for research/tilt/chain_order.md."""
 from itertools import combinations, product
 from unittest import TestCase, main
 

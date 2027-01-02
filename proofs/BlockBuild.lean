@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Upper construction for research/solution_size.md.
+Upper construction for research/universal/solution_size.md.
 
 A board is assembled backwards. Each nonterminal row adds two counts,
 even when its two bits have the same target. A missing edge contributes

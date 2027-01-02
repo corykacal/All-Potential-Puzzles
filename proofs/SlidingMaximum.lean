@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Sliding windows for research/stable_diagrams.md.
+Sliding windows for research/spaces/stable_diagrams.md.
 
 For each of two functions take the maximum on the same advancing
 windows, then subtract. The variation of the result is at most that

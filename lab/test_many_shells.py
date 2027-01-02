@@ -1,4 +1,4 @@
-"""Local checks for research/many_shells.md. No topology inferred from samples."""
+"""Local checks for research/departure/many_shells.md. No topology inferred from samples."""
 from cmath import exp, phase
 from fractions import Fraction as Fr
 from math import acos, cos, pi, sin, sqrt

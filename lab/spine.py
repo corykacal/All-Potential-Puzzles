@@ -1,7 +1,7 @@
 """Minimum station copies for a reversible, score-checked directed program.
 
 A station is one occurrence of a vertex ID. Rows retain the input arc index.
-The cap alone excludes reverse crossings. See research/spine.md for scope.
+The cap alone excludes reverse crossings. See research/boards/spine.md for scope.
 """
 import argparse
 from collections import deque

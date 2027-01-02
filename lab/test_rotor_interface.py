@@ -1,4 +1,4 @@
-"""Exact checks for research/rotor_interface.md. Units are ticks of one turn."""
+"""Exact checks for research/travel/rotor_interface.md. Units are ticks of one turn."""
 from collections import defaultdict, deque
 from fractions import Fraction
 from functools import lru_cache

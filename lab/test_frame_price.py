@@ -1,4 +1,4 @@
-"""Rational certificates for the strict decimal bounds in research/frame_price.md."""
+"""Rational certificates for the strict decimal bounds in research/travel/frame_price.md."""
 
 from fractions import Fraction as Q
 from math import comb, factorial, isqrt

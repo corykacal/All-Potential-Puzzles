@@ -1,4 +1,4 @@
-"""Exact checks for research/price_gap.md. No logarithmic floating point tests."""
+"""Exact checks for research/travel/price_gap.md. No logarithmic floating point tests."""
 from fractions import Fraction as F
 from itertools import pairwise, product
 import unittest

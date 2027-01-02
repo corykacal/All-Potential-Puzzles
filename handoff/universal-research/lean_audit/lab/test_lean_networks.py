@@ -1,7 +1,7 @@
 """Checks beside the Lean proofs about priced boards, stations, meter rows and referees.
 
 Every network on four places is played out. Plays may use a row in both directions, so the
-theorems of research/prices.md and research/spine.md meet all ways to break them. The six meter
+theorems of research/universal/prices.md and research/boards/spine.md meet all ways to break them. The six meter
 rows are tried on every set of labels, and the referee puzzles are searched from the start.
 """
 from itertools import product

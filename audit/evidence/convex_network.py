@@ -1,4 +1,4 @@
-"""research/convex_words.md, "A network of sliding passages" (lines 127-129): the reused
+"""research/gates/convex_words.md, "A network of sliding passages" (lines 127-129): the reused
 deformation leaves the legal set, already without any backtracking.
 
 Graph S - A - G with handle region [0,2] at each vertex and {1} on both open edges, start and

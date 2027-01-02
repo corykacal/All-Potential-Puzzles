@@ -1,7 +1,7 @@
 /-!
 Referee puzzles whose first ambiguous record is as long as possible, for every
 number of states. This is the section "Sharp families for both ending rules" of
-research/sensors_lean.md. Append to Sensors.lean.
+research/observation/sensors_lean.md. Append to Sensors.lean.
 
 Sensors.lean proves that n states never need a test longer than n(n+1)/2-1 readings
 when the player may stop early, and that h states before the end never need more

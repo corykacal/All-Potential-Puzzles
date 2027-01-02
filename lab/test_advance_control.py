@@ -1,4 +1,4 @@
-"""Small reproducible tours and checks for research/advance_control.md."""
+"""Small reproducible tours and checks for research/departure/advance_control.md."""
 
 from collections import Counter
 from fractions import Fraction

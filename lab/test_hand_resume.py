@@ -1,4 +1,4 @@
-"""Eleven Bells. Raw key-by-key solver and checks for research/hand_resume.md."""
+"""Eleven Bells. Raw key-by-key solver and checks for research/puzzles/hand_resume.md."""
 
 from collections import Counter
 from itertools import combinations, permutations

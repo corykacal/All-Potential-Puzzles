@@ -1,4 +1,4 @@
-"""Independent six-face checks for research/rolling_mission.md. No output files."""
+"""Independent six-face checks for research/puzzles/rolling_mission.md. No output files."""
 from collections import Counter, defaultdict, deque
 from functools import lru_cache
 from itertools import combinations, groupby, permutations, product

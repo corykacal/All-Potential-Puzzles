@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Counting certificates for the reduced triangle core in research/third_row.md.
+Counting certificates for the reduced triangle core in research/spaces/third_row.md.
 
 These statements start after the independent-column reduction, degree-one
 pivots and restriction to a connected component. They do not implement a

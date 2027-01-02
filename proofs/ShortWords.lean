@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Algebra for the one-setting length threshold in research/loop_panel.md.
+Algebra for the one-setting length threshold in research/spaces/loop_panel.md.
 
 A solution assigns elements of some group to letters. Short positive
 equations force the identity along an undirected graph. For arbitrary

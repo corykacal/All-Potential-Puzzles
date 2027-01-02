@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-The occurrence argument of research/orbit_gate.md. In a concrete device
+The occurrence argument of research/gates/orbit_gate.md. In a concrete device
 `shrink` is multiplication by the discount and `emit b` includes both
 the symbol's matrix and another discount. Hence each symbol consumes
 three transfers. We allow an arbitrary state type with a distinguished

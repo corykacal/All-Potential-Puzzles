@@ -1,4 +1,4 @@
-// Shared additive checks for Toggles. See research/row_trades.md.
+// Shared additive checks for Toggles. See research/spaces/row_trades.md.
 "use strict";
 const assert=require("node:assert/strict");
 for (const name of ["geometry","lettering","engrave","core","toggles"]) require("./docs/"+name+".js");

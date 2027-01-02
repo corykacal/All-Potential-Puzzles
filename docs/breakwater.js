@@ -1,4 +1,4 @@
-// research/breakwater.md and barrier_census.md — directed domino flips.
+// research/puzzles/breakwater.md and barrier_census.md — directed domino flips.
 (() => {
   "use strict";
   const {engines,random,colors,dark}=PuzzleLab, G=PuzzleGeometry;

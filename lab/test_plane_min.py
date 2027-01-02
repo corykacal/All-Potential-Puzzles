@@ -1,4 +1,4 @@
-"""Exact finite certificates for research/plane_min.md. No solver needed."""
+"""Exact finite certificates for research/spaces/plane_min.md. No solver needed."""
 from collections import Counter, defaultdict
 from itertools import combinations, product
 import unittest

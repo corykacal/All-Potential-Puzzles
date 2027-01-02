@@ -89,7 +89,7 @@ def puck(at, z, radius, height, paint, edge):
 
 # The research puzzles --------------------------------------------------------
 def breakwater():
-    """The one 5 × 5 filter that holds after losing any post. See research/breakwater.md."""
+    """The one 5 × 5 filter that holds after losing any post. See research/puzzles/breakwater.md."""
     paint, pitch = Paints(), 20
     grid = [row.split() for row in ("A A B B C", "D D E E C", "F F . G G", "H H I I J", "K K L L J")]
     spot = {}
@@ -114,7 +114,7 @@ def breakwater():
 
 
 def false_twin():
-    """Packing A of research/false_twin.md, with pieces 2 and 3 moved along +x together."""
+    """Packing A of research/puzzles/false_twin.md, with pieces 2 and 3 moved along +x together."""
     paint = Paints()
     shape = [(0, 0, 0), (0, 1, 0), (0, 2, 0), (1, 2, 0), (0, 0, 1), (1, 2, 1), (1, 3, 1), (2, 3, 1)]
     fits = [lambda x, y, z: (x, y, z), lambda x, y, z: (x, 3-y, 1-z),
@@ -131,7 +131,7 @@ def false_twin():
 
 
 def ferry():
-    """The key lifted from the one packing of research/ferry.md that lets it change berths."""
+    """The key lifted from the one packing of research/puzzles/ferry.md that lets it change berths."""
     paint = Paints()
     grid = ["OO..A", "OO..A", "LLT.A", "LDTTB", "LDTBB"]
     key = [(2, 0), (3, 0), (2, 1), (3, 1), (3, 2)]
@@ -151,7 +151,7 @@ def ferry():
 
 
 def crescent():
-    """Three dials on one axle, with the turning levels and headings of research/crescent.md."""
+    """Three dials on one axle, with the turning levels and headings of research/tracks/crescent.md."""
     paint = Paints()
     tracks = [  # coat, turning levels, spoke headings in teeth, holes in teeth
         ("teal", (3, 1, 4, 1, 3, 1), (0, 3, 6, 9, 12, 15, 18), (2, 7, 10, 12, 14, 16, 18, 21)),

@@ -1,4 +1,4 @@
-"""Exact controller conversion for a union of boxes. See research/gate_roundtrip.md.
+"""Exact controller conversion for a union of boxes. See research/gates/gate_roundtrip.md.
 
 python -B lab/box_gate.py --budget 77/2 39 --budget 39 39
 python -B lab/box_gate.py --show input | python -B lab/box_gate.py --stdin --show model

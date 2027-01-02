@@ -3,7 +3,7 @@ import Init
 
 /-!
 One additive integer meter for a chain of principal exclusions.
-See research/detents.md.
+See research/tracks/detents.md.
 
 Each block lists newly introduced labels. Prefixes after each block
 are the faces to exclude, one at a time. The disjoint list outside

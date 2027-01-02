@@ -1,4 +1,4 @@
-"""Reversible branch compiler for research/branch_slots.md (0-based visible states).
+"""Reversible branch compiler for research/boards/branch_slots.md (0-based visible states).
 
 For k commands and n states the default is the sharp universal width min(n,k+1).
 For smaller widths supply a budget to rule out all plates through that many seats.

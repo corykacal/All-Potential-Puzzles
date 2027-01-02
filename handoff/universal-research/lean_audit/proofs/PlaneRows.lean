@@ -1,6 +1,6 @@
 /-!
 Six additive rows for any number of planes on a common triangle,
-research/plane_min.md. Append to PlaneMinimum.lean.
+research/spaces/plane_min.md. Append to PlaneMinimum.lean.
 
 Three labels are shared by all p copies. Every copy has three private labels. In
 each copy ten triples of labels are allowed, and only they and their subsets may

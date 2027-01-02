@@ -1,4 +1,4 @@
-"""Seven-slot scan bounds in research/three_scans.md. No external packages."""
+"""Seven-slot scan bounds in research/words/three_scans.md. No external packages."""
 from array import array
 from itertools import permutations, product
 import sys

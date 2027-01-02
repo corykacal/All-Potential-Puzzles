@@ -1,6 +1,6 @@
 # Trapdoor and Lantern
 
-Two printable puzzles built on the crossbar theorem (`research/crossbar.md`, `research/crossbar_retract.md`). Nothing here has been printed or played by a person. State at 2027-01-02, 01:45 UTC.
+Two printable puzzles built on the crossbar theorem (`research/universal/crossbar.md`, `research/universal/crossbar_retract.md`). Nothing here has been printed or played by a person. State at 2027-01-02, 01:45 UTC.
 
 | Piece | Where | State |
 |---|---|---|

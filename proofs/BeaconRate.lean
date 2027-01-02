@@ -1,6 +1,6 @@
 /-!
 Backward thresholds for the twelve-chamber Blind Beacon board.
-See research/beacon_rate.md. Check after BlindTilt.lean in the same input.
+See research/tilt/beacon_rate.md. Check after BlindTilt.lean in the same input.
 The physical input is the finite transition table, in lexicographic
 order of open coordinates. Commands 0,...,5 are X,x,Y,y,Z,z.
 -/

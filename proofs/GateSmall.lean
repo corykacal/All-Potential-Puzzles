@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-The k = 1 upper witness from research/face_trade.md. Five numbered keys
+The k = 1 upper witness from research/spaces/face_trade.md. Five numbered keys
 A,B,C,D,X plus gate G. A and C are first choices, X is the cone point.
 The timing census and the F₂ boundary calculation use the same gateOn.
 -/

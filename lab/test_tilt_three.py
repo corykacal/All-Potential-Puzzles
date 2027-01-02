@@ -1,4 +1,4 @@
-"""Construct the three-tilt boards of research/tilt_three.md and audit their cells."""
+"""Construct the three-tilt boards of research/tilt/tilt_three.md and audit their cells."""
 from collections import Counter, deque
 from itertools import combinations, combinations_with_replacement, permutations, product
 from random import Random

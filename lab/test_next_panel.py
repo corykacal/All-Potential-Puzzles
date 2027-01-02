@@ -1,4 +1,4 @@
-"""Finite checks on the first-letter retraction in research/next_panel.md.
+"""Finite checks on the first-letter retraction in research/universal/next_panel.md.
 
 Use C2 * F4, with 0 for the involution and signed 1..4 for the free letters.
 The involution acts by negation. Expand gx + x = 0 into four equations.

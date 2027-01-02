@@ -1,4 +1,4 @@
-"""Build and check the axis-aligned board in research/universal_compile.md.
+"""Build and check the axis-aligned board in research/universal/universal_compile.md.
 
 Vertices 0,...,n-1 are given in topological order. Edges are triples
 (source, target, (price_x, price_y, price_z)). Indices in the input

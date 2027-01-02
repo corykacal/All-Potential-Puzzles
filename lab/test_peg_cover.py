@@ -1,4 +1,4 @@
-"""Finite checks for typed matching covers in research/peg_cover.md."""
+"""Finite checks for typed matching covers in research/words/peg_cover.md."""
 from itertools import groupby, product
 from math import comb
 import unittest

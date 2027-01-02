@@ -1,5 +1,5 @@
 /-!
-Binary exceptional paths in research/slot_peak.md.
+Binary exceptional paths in research/boards/slot_peak.md.
 
 A public path is read left to right. Internally p and w are stored
 last letter first, so a marked w is a suffix of p. A view is the

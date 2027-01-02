@@ -2,7 +2,7 @@
 
 The Research Kit shares its browser engines with the [Workshop](../docs). It runs locally from unpacked files. An offline generator must be deterministic for a fixed version, recipe and runtime. Do all expensive discovery outside the browser. Use classic scripts with no runtime dependency downloads, user code, storage or analytics.
 
-The initial [design study](../research/offline_draft.md) considered a separate mesh API. The working interface below lets us share the renderer, shapes and export checks.
+The initial [design study](../research/background/offline_draft.md) considered a separate mesh API. The working interface below lets us share the renderer, shapes and export checks.
 
 ## Engine boundary
 
@@ -29,4 +29,4 @@ Call `KitSession.generate(family,level,size,seed,params)` to validate parameters
 
 Test default and edge cases under Node using the same scripts and in the local browser. Check topology after translation, horizontal bed limits, plate spacing, solution replay and repeat generation. Check that medium changes preserve the exact rule instance where promised. A mesh validator cannot prove clearance or certify a printer. Record hands-on evidence separately.
 
-See the [contribution guide](../CONTRIBUTING.md) and [export profile](../research/export_contract.md).
+See the [contribution guide](../CONTRIBUTING.md) and [export profile](../research/background/export_contract.md).

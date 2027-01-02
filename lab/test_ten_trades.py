@@ -1,4 +1,4 @@
-"""Eight ten-label gate settings. See research/ten_trades.md.
+"""Eight ten-label gate settings. See research/spaces/ten_trades.md.
 
 Run without arguments to verify. Give e.g. 110 to print optimal counter sets.
 """

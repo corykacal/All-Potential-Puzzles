@@ -1,4 +1,4 @@
-"""Exact checks for research/price_boundary.md.
+"""Exact checks for research/travel/price_boundary.md.
 
 This machine steps from (0,1/4) to a constant absorbing code.
 The LP allows arbitrary convex mixtures of launch and continuation.

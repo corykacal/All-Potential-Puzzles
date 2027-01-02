@@ -1,6 +1,6 @@
 """Compare finite puzzle mechanisms by the records they can complete.
 
-Run python -B lab/compare.py --help or see research/compare.md.
+Run python -B lab/compare.py --help or see research/background/compare.md.
 """
 
 import argparse

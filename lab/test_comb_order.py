@@ -1,4 +1,4 @@
-"""Exact no-span-cap designs and independent checks for research/comb_order.md."""
+"""Exact no-span-cap designs and independent checks for research/words/comb_order.md."""
 
 from itertools import combinations, permutations
 from math import prod

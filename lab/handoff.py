@@ -1,7 +1,7 @@
 """Handoff. Synthesize and audit a shared four-slider cam and gate puzzle.
 
 No files are written. The mechanism uses the upper rotor contacts from Cam
-Bank plus a vertical sliding rail in a separate column. See research/handoff.md.
+Bank plus a vertical sliding rail in a separate column. See research/departure/handoff.md.
 """
 import argparse
 from collections import deque

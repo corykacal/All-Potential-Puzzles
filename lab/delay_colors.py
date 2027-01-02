@@ -1,6 +1,6 @@
 """Optimal finite permutation devices for a bounded word length.
 
-See research/delay_colors.md. Every state reports one hashable color.
+See research/boards/delay_colors.md. Every state reports one hashable color.
 """
 from collections import Counter, defaultdict
 from dataclasses import dataclass

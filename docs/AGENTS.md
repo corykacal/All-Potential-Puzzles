@@ -60,7 +60,7 @@ actions are free and what the player must enforce. Test a failure too.
 For each claimed physical move, show how the pieces get into position,
 traverse the move and finish. For a claimed minimum, also consider off-route
 motion. Try lifting, simultaneous motion, reversed parts and partial strokes.
-The [lifting argument](../research/lifting.md) separates those obligations.
+The [lifting argument](../research/background/lifting.md) separates those obligations.
 State where the proof stops and measured fit would be needed.
 
 ## Build one repeatable instance

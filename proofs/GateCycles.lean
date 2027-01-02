@@ -4,7 +4,7 @@ import Init
 /-!
 Seven visible switches, gate held on. The six numbered switches indicate a
 face of the gate link. We compute the second homology of this link over F₂,
-using Bool coefficients and xor for addition. See research/face_trade.md.
+using Bool coefficients and xor for addition. See research/spaces/face_trade.md.
 -/
 
 namespace GateCycles

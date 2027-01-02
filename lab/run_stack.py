@@ -1,6 +1,6 @@
 """Compile bracket tests to two passes in Thompson V, four with a DFA filter.
 
-See research/run_stack.md. Inputs can be arbitrary hashable letters.
+See research/words/run_stack.md. Inputs can be arbitrary hashable letters.
 """
 from dataclasses import dataclass
 from itertools import chain

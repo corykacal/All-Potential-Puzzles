@@ -42,7 +42,7 @@ Put them next to the line "Which graphs can become physical mazes?".
 | Can one object be every small puzzle? | [One machine for every small puzzle](one_plate.md) · [Checker](../lab/test_one_plate.py) |
 ~~~
 
-## (c) Rows for research/experiments.md, section "Try a puzzle"
+## (c) Rows for research/background/experiments.md, section "Try a puzzle"
 
 ~~~
 | Ten paper strips and ten coins | Walk two steps around a ring of five in six strip moves. A walk from home to home takes eight. | [A board that shows its own rules](weave_board.md) · [Checks](../lab/test_weave_board.py) <!-- claims weave_board weave_shape weave_census --> |

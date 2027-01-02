@@ -1,4 +1,4 @@
-"""Exact finite checks for research/universal_sublevels.md, with no file output.
+"""Exact finite checks for research/universal/universal_sublevels.md, with no file output.
 
 Coordinates are in eighths, prices of controls are doubled, costs are in
 sixteenths. Consecutive input poses lie in a common half and face. Their

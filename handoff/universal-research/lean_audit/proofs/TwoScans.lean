@@ -1,6 +1,6 @@
 /-!
 Two opposite scans decide exactly the languages with the rectangle
-condition, for research/opposite.md. Append to ThreePass.lean,
+condition, for research/words/opposite.md. Append to ThreePass.lean,
 OppositeScans.lean and ProbeInversion.lean, in this order, and check with
 Lean 4.12 and --stdin.
 

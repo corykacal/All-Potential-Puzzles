@@ -1,6 +1,6 @@
 """Check or minimize passive binary markings on finite puzzle worlds.
 
-Run python -B lab/sensors.py --help or see research/sensor_lab.md.
+Run python -B lab/sensors.py --help or see research/observation/sensor_lab.md.
 """
 
 import argparse

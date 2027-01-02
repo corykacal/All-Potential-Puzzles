@@ -1,4 +1,4 @@
-"""Independent nonempty-face census. See research/face_census.md.
+"""Independent nonempty-face census. See research/spaces/face_census.md.
 
 Run directly for fast tests. Add --full for all complexes through six vertices.
 Only the Python standard library is required. A face is a bit mask of vertices.

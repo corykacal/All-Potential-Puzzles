@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Uniform loss and whole-number budget tests for research/two_integer.md.
+Uniform loss and whole-number budget tests for research/gates/two_integer.md.
 
 Each input clears denominators separately. With unit d, u_i is d*M/8^i,
 x_i and p_i are the scaled coordinate sums, l_i the slack x_i/8-p_i,

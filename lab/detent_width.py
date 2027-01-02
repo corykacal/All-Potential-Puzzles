@@ -1,4 +1,4 @@
-"""Certificates for minimally many adjustable readings. See research/detent_width.md."""
+"""Certificates for minimally many adjustable readings. See research/spaces/detent_width.md."""
 from itertools import combinations
 from math import comb, prod
 from random import Random

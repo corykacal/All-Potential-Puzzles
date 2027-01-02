@@ -1,6 +1,6 @@
 /-!
 Boards side by side with any prescribed switch times, for
-research/corner_slope.md. Append to CornerSlope.lean, CornerBlock.lean,
+research/tilt/corner_slope.md. Append to CornerSlope.lean, CornerBlock.lean,
 LatticeBoard.lean, PlanarBoard.lean, BypassBoard.lean and
 BoardProduct.lean, in this order, and check with Lean 4.12 and --stdin.
 

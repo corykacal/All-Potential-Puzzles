@@ -2,7 +2,7 @@
 
 An input line contains one binary string per entrance. A '1' means the
 corresponding (entrance ID, exit ID) must have exactly one affordable route.
-See research/price_tolerance.md for the physical and observation assumptions.
+See research/travel/price_tolerance.md for the physical and observation assumptions.
 """
 import argparse
 from fractions import Fraction

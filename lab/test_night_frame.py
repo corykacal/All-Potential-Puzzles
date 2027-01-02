@@ -1,6 +1,6 @@
 """Two optimal Night Line scripts with an exponentially wide edit.
 
-See research/night_frame.md. Print the shorter difference alone by running
+See research/travel/night_frame.md. Print the shorter difference alone by running
 python -B lab/test_night_frame.py 9
 """
 
@@ -78,7 +78,7 @@ class NightFrame(unittest.TestCase):
                 endpoints = ("LLLRCRRRL", "LLLRCRRRR")
                 local = set(literal_paths(wiring, n, permissions(n), endpoints))
                 self.assertEqual(local, {a[181:221], b[181:221]})
-                note = Path(__file__).resolve().parents[1] / "research" / "night_frame.md"
+                note = Path(__file__).resolve().parents[1] / "research/travel/night_frame.md"
                 strips = note.read_text(encoding="utf-8").split("~~~")[3].strip().split("\n\n")
                 self.assertEqual(local, {tuple(map(int, strip.split())) for strip in strips})
             else:

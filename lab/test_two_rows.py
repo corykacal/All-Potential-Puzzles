@@ -185,7 +185,7 @@ class TwoRows(unittest.TestCase):
                 self.assertEqual(result, direct(n, faces, p), (costs, caps))
 
     def test_torsion_control(self):
-        # Board Two in research/atlas_cover.md and lab/test_winding.py.
+        # Board Two in research/spaces/atlas_cover.md and lab/test_winding.py.
         forbidden = "1234 1345 2456 1247 2457 3457 2346 1456 1467 3467".split()
         bad = [sum(1 << (int(v)-1) for v in f) for f in forbidden]
         faces = {s for s in range(1, 128) if all(t & s != t for t in bad)}

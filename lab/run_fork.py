@@ -1,7 +1,7 @@
 """Count paths of a restricted NFA by a four-pass word in Thompson's V.
 
 Rows for a letter list the destination tuple at each state. Repeated
-destinations denote distinct edges. See research/run_fork.md.
+destinations denote distinct edges. See research/words/run_fork.md.
 """
 from dataclasses import dataclass
 from itertools import chain, product

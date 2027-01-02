@@ -19,7 +19,7 @@ Suggested place: after the row that links `guide_limit.md`.
 | Can three sliders that touch only in pairs play any map? | [One flat maze and one comb used twice](three_mazes_lean.md) · [Lean](../proofs/OneMaze.lean) · [Two positions fail](../proofs/TwoPositions.lean) · [Board printer](../lab/three_mazes_lean.py) |
 ```
 
-## (c) Row for research/experiments.md
+## (c) Row for research/background/experiments.md
 
 Suggested place: after the row with the claims `guide_limit guide_rank guide_shell`.
 

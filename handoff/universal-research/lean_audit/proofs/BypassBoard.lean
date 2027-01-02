@@ -1,5 +1,5 @@
 /-!
-The boards of research/tilt_corner.md on which the best plan changes after
+The boards of research/tilt/tilt_corner.md on which the best plan changes after
 any chosen number of losses. Append to CornerSlope.lean, CornerBlock.lean,
 LatticeBoard.lean and PlanarBoard.lean, in this order, and check with Lean
 4.12 and --stdin.

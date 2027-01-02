@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-The last relation in research/third_row.md.
+The last relation in research/spaces/third_row.md.
 
 After the signed degree-two eliminations suppose the generators are
 one free generator and order-two coordinates indexed by I. Write a

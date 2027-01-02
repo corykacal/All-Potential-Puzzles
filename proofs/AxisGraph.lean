@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Integer layer of research/axis_graph.md. Indices and times start at zero.
+Integer layer of research/spaces/axis_graph.md. Indices and times start at zero.
 A stage label carries a role. Distinct labels may have identical roles
 (for example two loops with the same anchor and birth). Lists below
 permit such repetitions. Exactly the empty list, singleton lists and

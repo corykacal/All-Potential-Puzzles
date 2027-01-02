@@ -2,7 +2,7 @@
 
 Goal: two physical, 3D-printable puzzles, each a *procedural generator* (seed + difficulty -> rules, solver, printable parts).
 Owner's bar: Rubik's-Cube-grade. Intuitive at face value, good UX, "dont make really bad puzzles that dont make sense". Novel is nice, good matters more.
-Theory: repo_ref/research/crossbar.md (any pairwise rule table = crossed sliders; rules interact) and crossbar_retract.md (continuous play collapses to the grid when contact width is between 1/2 and 1 pitch).
+Theory: repo_ref/research/universal/crossbar.md (any pairwise rule table = crossed sliders; rules interact) and crossbar_retract.md (continuous play collapses to the grid when contact width is between 1/2 and 1 pitch).
 Repo rules to obey: repo_ref/AGENTS.md, repo_ref/docs/AGENTS.md, repo_ref/WORKSHOP_STYLE.md. Key ones: understandable with no manual, in one colour; start and win recoverable from the parts alone ("drop test"); no text on play surfaces; deterministic seed; minimum claims proved by complete BFS; report computer-checked vs needs-a-print separately.
 
 ## Trapdoor

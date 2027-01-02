@@ -1,4 +1,4 @@
-// Three rule sets on one six-place board. See research/exchange.md.
+// Three rule sets on one six-place board. See research/puzzles/exchange.md.
 (() => {
   "use strict";
   const G=PuzzleGeometry, {engines,colors,dark,random}=PuzzleLab;
@@ -150,7 +150,7 @@
 
   // In Restricted the third turn brings one B peg in. The fourth
   // takes the last A peg out. This pair determines the component under
-  // legal adjacent swaps (research/face_swaps.md). The two turns on
+  // legal adjacent swaps (research/spaces/face_swaps.md). The two turns on
   // either side may each be reversed independently.
   function handoffs(result) {
     if (result.recipe.params.rule!=="Restricted") return [];

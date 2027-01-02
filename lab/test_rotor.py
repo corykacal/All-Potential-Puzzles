@@ -1,4 +1,4 @@
-"""Exact checks of the turning-prism construction in research/rotor.md."""
+"""Exact checks of the turning-prism construction in research/travel/rotor.md."""
 from fractions import Fraction as F
 from itertools import pairwise
 import unittest

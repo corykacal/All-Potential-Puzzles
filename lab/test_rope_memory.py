@@ -1,4 +1,4 @@
-"""Finite checks for research/rope_memory.md. All searches stay in memory."""
+"""Finite checks for research/words/rope_memory.md. All searches stay in memory."""
 from collections import deque
 from heapq import heappush, heappop
 from math import dist, hypot, inf

@@ -1,4 +1,4 @@
-"""No-reset identification and escape. See research/active_probe.md.
+"""No-reset identification and escape. See research/observation/active_probe.md.
 
 Run with py -3 -B lab/test_active_probe.py. Python 3.10+, standard library.
 """

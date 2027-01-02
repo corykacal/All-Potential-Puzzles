@@ -1,4 +1,4 @@
-"""Independent integer counts for research/sidon_words.md. No generated files."""
+"""Independent integer counts for research/words/sidon_words.md. No generated files."""
 
 from itertools import combinations_with_replacement, product
 from math import factorial, prod

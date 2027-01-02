@@ -31,7 +31,7 @@ function replay([a,b,g],path,expected,reject) {
 
 function check(result) {
   const {recipe:{params:{n,rise}},layout:{rows,word,accepted},path,plate}=result;
-  // Main path and diagnostic excursion in research/diagnosis.md.
+  // Main path and diagnostic excursion in research/observation/diagnosis.md.
   const safe=25+Math.max(5,2*n+3)+rise;
   const diagnostic=safe+(n===0?6:4*n+12);
   assert.equal(result.metric[0],diagnostic);
@@ -80,7 +80,7 @@ for (let n=0;n<=4;n++) for (let rise=0;rise<=2;rise++) {
     }
 
     // Stretch each edge by two, not just the turns. A one-unit probe can
-    // reject a word before completing a band (research/stretch.md).
+    // reject a word before completing a band (research/background/stretch.md).
     const scaled=r.layout.rows.map(row=>[0,...row.slice(1).flatMap((h,i)=>[row[i]+h,2*h])]);
     assert.equal(ghost.solve(scaled,false).length,2*r.secondary[0]);
     assert.equal(ghost.solve(scaled).length,2*(n?6*n+38:34)+2);

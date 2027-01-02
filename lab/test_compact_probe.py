@@ -1,4 +1,4 @@
-"""The shell witness from research/compact_probe.md, in rational coordinates."""
+"""The shell witness from research/departure/compact_probe.md, in rational coordinates."""
 from collections import Counter
 from fractions import Fraction as F
 from itertools import product

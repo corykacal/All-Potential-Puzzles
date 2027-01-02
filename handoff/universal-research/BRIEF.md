@@ -52,14 +52,14 @@ Look at REPO/proofs for how existing files cope without Mathlib (`omega`, `decid
 * `research/<name>.md`, one note per result, in the house style: a title a puzzle player can understand, the main result in bold in the
   first lines, a concrete example someone can try, definitions, theorem, full proof, `## Reproduce`, and scope with limits and prior work.
   Plain full sentences, no hype, no em dashes, LaTeX with `$...$`, relative links such as `[lane plate](lane_plate.md)`.
-  Aim for 900 to 2000 words. Look at REPO/research/corner_slope.md and night_frame.md for tone and length.
+  Aim for 900 to 2000 words. Look at REPO/research/tilt/corner_slope.md and night_frame.md for tone and length.
 * `lab/test_<name>.py` (unittest, standard library, deterministic, under 20 seconds, run as `python -B lab/test_<name>.py`), plus a constructor
   `lab/<name>.py` if others would want to generate instances. If you need existing lab modules, import them the way existing tests do.
 * `proofs/<Name>.lean` if your assignment includes Lean.
 * `INTEGRATE.md` with: (a) rows for research/families.csv with exactly the columns
   `id,family,note,find,model,state,move,view,goal,cost,evidence,result,limit,related` (`evidence` is proof, lean, census, proposal, open or review;
   `find` must be a phrase that occurs in the note, case ignored; `related` lists existing claim ids separated by spaces; no blank cells, quote cells
-  that contain commas); (b) one line for the topic table of research/README.md; (c) one table row for research/experiments.md if you have a checker;
+  that contain commas); (b) one line for the topic table of research/README.md; (c) one table row for research/background/experiments.md if you have a checker;
   (d) the exact replacement for any row of research/open_questions.md you settled or narrowed, and any new open question;
   (e) for Lean, the module name, its dependencies and the list of theorem names to audit; (f) corrections to existing notes, as old text and new text.
 

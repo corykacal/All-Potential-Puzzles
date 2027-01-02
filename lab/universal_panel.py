@@ -1,4 +1,4 @@
-"""Products with coordinate projections. See research/universal_panel.md."""
+"""Products with coordinate projections. See research/universal/universal_panel.md."""
 from dataclasses import dataclass
 from itertools import combinations
 

@@ -4,7 +4,7 @@ The research collection is for finding and testing rules. The offline maker is f
 
 ## Research
 
-1. Read [the topic index](research/README.md) and the last few changes to the papers closest to your question. Search titles and section headings before loading an entire file. Check the [atlas](research/atlas.md) for neighboring models that might challenge your assumptions.
+1. Read [the topic index](research/README.md) and the last few changes to the papers closest to your question. Search titles and section headings before loading an entire file. Check the [atlas](research/background/atlas.md) for neighboring models that might challenge your assumptions.
 2. State a question that could be proved wrong. Define the parts, start, goal, permitted operations, observation channel, reset and cost. State whether pieces can rotate, move together, bend, lift or pass through a boundary. Give a small example.
 3. Separate published results, new deductions, finite experiments, conjectures and measurements. Link primary sources next to the claims. Report unresolved prior art. Preserve a minimal counterexample when a claim fails.
 4. For an experiment give the input domain, ordering and symmetry rules, sampling or enumeration method, checks, any stop condition and the precise output being counted. Include a small replay test or independent verifier. Keep compact evidence. Avoid committing search trees, caches, captures and intermediate meshes.

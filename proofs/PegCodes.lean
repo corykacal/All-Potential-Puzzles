@@ -1,5 +1,5 @@
 /-!
-Exact cancellation tests for nested-group peg passes, research/peg_codes.md.
+Exact cancellation tests for nested-group peg passes, research/words/peg_codes.md.
 The physical assumption is the free word model. A negative pass is the
 inverse of its positively described traversal. Release means that some
 sequence of adjacent inverse deletions reaches the empty list.

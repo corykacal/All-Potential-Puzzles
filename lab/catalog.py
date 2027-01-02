@@ -15,8 +15,8 @@ def entries():
         yield from csv.DictReader(handle)
 
 
-def source(ref):
-    path = (NOTES / ref).resolve()
+def source(ref, folder=NOTES):
+    path = (folder / ref).resolve()
     if not path.is_relative_to(ROOT):
         raise ValueError(f"Reference outside project: {ref}")
     return path
@@ -50,16 +50,17 @@ def verify(rows):
         except (ValueError, OSError) as err:
             issues.append(f"{r['id']}: {err}")
     index = (NOTES / "README.md").read_text(encoding="utf-8")
-    papers = sorted(NOTES.glob("*.md"))
+    papers = sorted(NOTES.rglob("*.md"))
     for file in papers:
-        if file.name != "README.md" and f"]({file.name})" not in index:
-            issues.append("Unindexed paper: " + file.name)
+        name = file.relative_to(NOTES).as_posix()
+        if name != "README.md" and f"]({name})" not in index:
+            issues.append("Unindexed paper: " + name)
         for target in re.findall(r"\]\(([^ )]+)", file.read_text(encoding="utf-8")):
             if target.startswith(("#", "https://", "http://")):
                 continue
             try:
-                if not source(unquote(target.split("#")[0])).exists():
-                    issues.append(f"{file.name} links to missing {target}")
+                if not source(unquote(target.split("#")[0]), file.parent).exists():
+                    issues.append(f"{name} links to missing {target}")
             except ValueError as exc:
                 issues.append(str(exc))
     if issues:

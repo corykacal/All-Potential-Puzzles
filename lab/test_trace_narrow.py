@@ -1,4 +1,4 @@
-"""Exact signed-language and width checks for research/trace_narrow.md."""
+"""Exact signed-language and width checks for research/boards/trace_narrow.md."""
 from collections import Counter, defaultdict
 from itertools import product
 import unittest

@@ -1,4 +1,4 @@
-"""Four full tilts per edge with known start. See research/tilt_gap.md."""
+"""Four full tilts per edge with known start. See research/tilt/tilt_gap.md."""
 from collections import Counter, defaultdict, deque
 from itertools import count, permutations, product
 from math import isqrt

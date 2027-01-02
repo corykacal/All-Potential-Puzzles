@@ -1,4 +1,4 @@
-"""Four scans and a fixed address reader for research/trace_runs.md."""
+"""Four scans and a fixed address reader for research/words/trace_runs.md."""
 from collections import Counter, defaultdict
 from itertools import combinations, product
 from math import comb

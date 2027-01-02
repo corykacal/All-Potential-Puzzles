@@ -1,5 +1,5 @@
 /-!
-Central probes for research/run_universal.md.
+Central probes for research/words/run_universal.md.
 Prepend GraphReadout.lean and ShiftReadout.lean in that order.
 
 The construction uses additive groups of exponent two. The two marker

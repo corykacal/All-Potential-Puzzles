@@ -1,5 +1,5 @@
 /-!
-Prepend ThreePass.lean. Algebraic obstruction from research/power_simple.md.
+Prepend ThreePass.lean. Algebraic obstruction from research/words/power_simple.md.
 
 A multiplicatively closed family can sit inside a product of two commuting
 families (commuting within each family) only if its commutators commute.

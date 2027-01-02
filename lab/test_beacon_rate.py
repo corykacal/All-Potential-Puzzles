@@ -1,4 +1,4 @@
-"""Blind Beacon for k silent omissions. See research/beacon_rate.md."""
+"""Blind Beacon for k silent omissions. See research/tilt/beacon_rate.md."""
 from collections import Counter
 from itertools import count, product
 from unittest import TestCase, main

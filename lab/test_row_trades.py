@@ -1,4 +1,4 @@
-"""Finite checks for research/row_trades.md. No LP library required."""
+"""Finite checks for research/spaces/row_trades.md. No LP library required."""
 from dataclasses import replace
 from itertools import combinations
 import unittest

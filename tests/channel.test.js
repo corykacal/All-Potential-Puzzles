@@ -1,4 +1,4 @@
-// node tests/channel.test.js [--wide] · in-memory checks for research/realization.md
+// node tests/channel.test.js [--wide] · in-memory checks for research/universal/realization.md
 "use strict";
 const assert = require("node:assert/strict");
 require("../docs/geometry.js");

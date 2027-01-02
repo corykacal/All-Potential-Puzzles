@@ -24,7 +24,7 @@ complex is homotopy equivalent to X(R) through the reading map (F+C+H). Always m
 For dim X(R) <= k one may test all corners, so |D| = O(2^k |C| + poly(n)). Hence a circuit for R is
 enough for full topology at each fixed dimension k.
 
-**Corollary (mechanism).** Feed the 3-CNF to the [triangle selector](../research/triangle_selector.md):
+**Corollary (mechanism).** Feed the 3-CNF to the [triangle selector](../research/universal/triangle_selector.md):
 one sliding bar per bit, one translating plate per clause, fixed contact sizes. Given that note's theorem
 and its ideal guides, every rule with a polynomial circuit has a polynomial size mechanism with constant
 clearance, F and C. Under Theorem 2 it also has H. This step relies on that note and was not rechecked here.

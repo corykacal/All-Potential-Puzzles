@@ -1,4 +1,4 @@
-"""Small exact signed-trace compiler and checks. See research/branch_back.md."""
+"""Small exact signed-trace compiler and checks. See research/boards/branch_back.md."""
 from collections import defaultdict
 from itertools import combinations, product
 import unittest

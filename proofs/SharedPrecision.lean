@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-Sharp tolerance for one shared comparison in research/universal_axes.md.
+Sharp tolerance for one shared comparison in research/universal/universal_axes.md.
 
 The label indices run backwards. Index 0 is the largest label, n the
 smallest. Thus n = m-1 in the paper. The b slots have indices j < b.

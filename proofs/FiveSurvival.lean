@@ -1,7 +1,7 @@
 /-!
 Append to Survival.lean and check with Lean 4.12 and --stdin.
 
-Finite paths for research/five_survival.md. We use twice the paper's x,
+Finite paths for research/departure/five_survival.md. We use twice the paper's x,
 so the fourth value is x0 + 1. There are three stored values and two
 stored probabilities. Each edge has its own witnesses for the other
 probabilities. The proof uses no consistency condition between those
@@ -466,7 +466,7 @@ def Can (guard : Bool) (x : State D) : Nat → Prop
   | n+1 => (guard = true → Z ≤ M.read x .h) ∧ ∃ y, M.Edge x y ∧ Can guard y n
 
 /-- This weaker condition is useful for other launch rules, including
-    one-sided estimates as in research/fixed_guard.md. -/
+    one-sided estimates as in research/gates/fixed_guard.md. -/
 def Trace (k : Nat) (x : State D) : Nat → Prop
   | 0 => True
   | n+1 => M.Valid x.θ ∧ Z ≤ M.read x .h ∧ ∃ y, M.Bound k x y ∧ Trace (k+1) y n

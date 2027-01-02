@@ -2,7 +2,7 @@
 # The shortest solution of every class, read from the shape of the space
 
 This is a grid version of Theorems 1 and 2, parts (i) to (iv), of
-research/unified/unreviewed/A1.md. That note is a draft which nobody has reviewed yet.
+research/universal/one_machine.md. That note is a draft which nobody has reviewed yet.
 
 A puzzle has states and commands. A command may be possible in some states only,
 and it can always be undone. A solution from v to w is a word, which is a list of

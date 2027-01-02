@@ -1,4 +1,4 @@
-"""Exact witness, stroke and branch checks for research/fewer_selectors.md."""
+"""Exact witness, stroke and branch checks for research/universal/fewer_selectors.md."""
 from collections import defaultdict
 from itertools import combinations, product
 import unittest

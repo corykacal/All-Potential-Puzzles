@@ -1,4 +1,4 @@
-"""A fixed group housing for all finite group diagrams. See research/fixed_v.md."""
+"""A fixed group housing for all finite group diagrams. See research/words/fixed_v.md."""
 from functools import lru_cache
 from itertools import product
 

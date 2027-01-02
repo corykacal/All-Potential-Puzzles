@@ -1,4 +1,4 @@
-"""Falsification searches and geometry replays for research/word_resources.md."""
+"""Falsification searches and geometry replays for research/words/word_resources.md."""
 from fractions import Fraction as Q
 from itertools import combinations, product
 from math import factorial

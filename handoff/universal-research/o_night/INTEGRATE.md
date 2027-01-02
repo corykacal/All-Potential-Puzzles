@@ -33,7 +33,7 @@ Insert after the line that begins `| How large an edit separates two shortest sc
 | Which Night Line theorems has a computer checked? | [Every price and the largest edit](night_formal.md) · [Lean](../proofs/NightLine.lean) |
 ~~~
 
-## (c) Row for research/experiments.md
+## (c) Row for research/background/experiments.md
 
 Insert after the line that begins `| How large an edit separates two shortest scripts?`.
 
@@ -154,7 +154,7 @@ to `check` and these entries to `CLAIMS`.
 
 We found no mathematical error in `hand_trial.md`, `night_law.md`, `night_three.md`, `night_count.md`, `night_frame.md` and `hand_resume.md`. Four sentences are out of date. Each old text occurs exactly once.
 
-1. `research/night_frame.md`. The example is not the largest possible.
+1. `research/travel/night_frame.md`. The example is not the largest possible.
 
    Old text:
 
@@ -168,7 +168,7 @@ We found no mathematical error in `hand_trial.md`, `night_law.md`, `night_three.
    and replacing a whole optimum suffices. The [exact maximum](night_gap.md) over all hereditary rules is $2^{n-3}$ from seven rows on.
    ~~~
 
-2. `research/night_law.md`. The question was answered in a later note.
+2. `research/travel/night_law.md`. The question was answered in a later note.
 
    Old text:
 
@@ -182,7 +182,7 @@ We found no mathematical error in `hand_trial.md`, `night_law.md`, `night_three.
    The growth law for [every fixed number of keys](night_three.md) is in a later note. [Lean](night_formal.md) checks the price for two keys and any table of pairs.
    ~~~
 
-3. `research/night_three.md`. The transfer theorem is now in Lean.
+3. `research/puzzles/night_three.md`. The transfer theorem is now in Lean.
 
    Old text:
 
@@ -196,7 +196,7 @@ We found no mathematical error in `hand_trial.md`, `night_law.md`, `night_three.
    [Lean](night_formal.md) checks the transfer theorem and the recurrence for every key count. No prototype, player test or priority claim is implied.
    ~~~
 
-4. `research/hand_trial.md`. The prices are now in Lean.
+4. `research/puzzles/hand_trial.md`. The prices are now in Lean.
 
    Old text:
 

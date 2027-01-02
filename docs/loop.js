@@ -1,4 +1,4 @@
-// One Necklace on a printed switch board. See research/weave_puzzle.md.
+// One Necklace on a printed switch board. See research/puzzles/weave_puzzle.md.
 // One turn changes the partners of four track ends. A settled position
 // is legal precisely when the track has one connected component.
 (() => {

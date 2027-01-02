@@ -1,4 +1,4 @@
-"""Sharp worst-case slot counts for one color per button. See research/slot_peak.md."""
+"""Sharp worst-case slot counts for one color per button. See research/boards/slot_peak.md."""
 from collections import Counter
 
 if __package__:

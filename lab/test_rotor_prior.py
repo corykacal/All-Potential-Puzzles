@@ -1,4 +1,4 @@
-"""Independent exact checks of constant-width savings in research/rotor_prior.md."""
+"""Independent exact checks of constant-width savings in research/travel/rotor_prior.md."""
 
 from fractions import Fraction as F
 from itertools import pairwise, product

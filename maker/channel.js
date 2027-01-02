@@ -1,5 +1,5 @@
 // Two channel decks, a port sheet and two slotted covers. One loose ball.
-// See ../research/realization.md §§1–6 for the guided-motion model.
+// See ../research/universal/realization.md §§1–6 for the guided-motion model.
 // This engine marks one goal and charges one per completed row traversal.
 // Reach and Every row use reversible edges. The weighted, directed extension
 // in §7 needs its own layered graph, reader and budget check.

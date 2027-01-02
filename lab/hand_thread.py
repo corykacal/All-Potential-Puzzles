@@ -1,4 +1,4 @@
-"""Cheapest peg turns for Hub and Rim. See research/hand_thread.md.
+"""Cheapest peg turns for Hub and Rim. See research/puzzles/hand_thread.md.
 
 Signed one-based letters. Hub 1, rim pegs 2, 3, ... in rim order.
 """

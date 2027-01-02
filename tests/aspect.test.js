@@ -1,4 +1,4 @@
-// node tests/aspect.test.js [--wide] · research/ferry_family.md and continuous_ferry.md
+// node tests/aspect.test.js [--wide] · research/puzzles/ferry_family.md and continuous_ferry.md
 "use strict";
 const assert = require("node:assert/strict");
 require("../docs/geometry.js");

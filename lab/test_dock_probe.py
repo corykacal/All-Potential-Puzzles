@@ -1,4 +1,4 @@
-"""Shuttle puzzle from research/dock_probe.md. Run py -3 -B lab/test_dock_probe.py."""
+"""Shuttle puzzle from research/boards/dock_probe.md. Run py -3 -B lab/test_dock_probe.py."""
 
 from functools import cache
 from itertools import permutations

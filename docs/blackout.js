@@ -1,5 +1,5 @@
 // Blackout. A vertical sightline survives where every mask is open.
-// See research/mirror_budget.md for the registration model.
+// See research/observation/mirror_budget.md for the registration model.
 (() => {
   "use strict";
   const {random,engines}=PuzzleLab, G=PuzzleGeometry, scores=[1,2,4,8,16];

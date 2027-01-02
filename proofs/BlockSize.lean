@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-The singleton-cut lower bound in research/solution_size.md.
+The singleton-cut lower bound in research/universal/solution_size.md.
 
 A total binary transition table may merge the two successors. We count
 words, not endpoint paths. Every state used by the lower bound is chosen

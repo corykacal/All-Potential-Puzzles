@@ -8,7 +8,7 @@ Two puzzles in development. Nothing here has been printed or played by a person 
 
 Thirty-six cubes on one elastic cord. It starts as a 4 × 3 × 3 brick. Unfold it, then fold it into a heart, a dog, a chair or one of 20 other solids. The goal is the picture itself.
 
-**Theory it uses.** One chain that closes into several given shapes comes from the hinged dissection results in [folding](../../research/folding.md). The rule that a fit at the end does not prove a route to it comes from [packing](../../research/packing.md), so the folding motion is searched separately from the fold.
+**Theory it uses.** One chain that closes into several given shapes comes from the hinged dissection results in [folding](../../research/background/folding.md). The rule that a fit at the end does not prove a route to it comes from [packing](../../research/background/packing.md), so the folding motion is searched separately from the fold.
 
 | Piece | State | Files |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The motion needs one joint at a time pulled open by a whole cube width. Without 
 
 A shape sorter you roll. Each face of the cube has a different hole. A cell with a peg only lets the matching face sit flat.
 
-**Theory it uses.** The 24 cube orientations, the odd parity of a roll and the 12 orientations reachable on any one cell, from [rolling_mission](../../research/rolling_mission.md). These are checked as invariants.
+**Theory it uses.** The 24 cube orientations, the odd parity of a roll and the 12 orientations reachable on any one cell, from [rolling_mission](../../research/puzzles/rolling_mission.md). These are checked as invariants.
 
 | Piece | State | Files |
 | --- | --- | --- |

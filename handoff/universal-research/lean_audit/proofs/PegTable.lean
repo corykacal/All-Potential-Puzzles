@@ -1,5 +1,5 @@
 /-!
-Every row of the capacity table in research/peg_codes.md, checked in Lean.
+Every row of the capacity table in research/words/peg_codes.md, checked in Lean.
 Append to PegCodes.lean and check with Lean 4.12 and --stdin.
 
 A row has two short certificates. A packing is a list of order strings,

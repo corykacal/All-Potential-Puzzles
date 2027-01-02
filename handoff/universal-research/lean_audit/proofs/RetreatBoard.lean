@@ -1,5 +1,5 @@
 /-!
-The eleven chambers of research/corner_slope.md, where one call away from
+The eleven chambers of research/tilt/corner_slope.md, where one call away from
 the goal saves a call at every error budget. Append to CornerSlope.lean and
 check with Lean 4.12 and --stdin.
 

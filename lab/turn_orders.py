@@ -1,4 +1,4 @@
-"""Eight stages with a loop of exact order three or four. See research/third_row.md."""
+"""Eight stages with a loop of exact order three or four. See research/spaces/third_row.md."""
 from itertools import combinations
 
 

@@ -1,7 +1,7 @@
 """Three disks with a marked loop of order seven and a small lower-bound search.
 
 The search uses lab/branch_flows.py to enumerate candidate boundary matrices.
-See research/order_seven.md for the argument justifying the disk restrictions.
+See research/spaces/order_seven.md for the argument justifying the disk restrictions.
 """
 from collections import Counter
 from functools import lru_cache

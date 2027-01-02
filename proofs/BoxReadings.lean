@@ -7,7 +7,7 @@ A threshold sees a forced high, a forced low or a free bit. Hold its
 previous bit when free. All threshold choices are simultaneously attained
 by clamping the previous slider position into the next interval.
 
-See research/box_readings.md. The calibration and bounded_tests theorems
+See research/observation/box_readings.md. The calibration and bounded_tests theorems
 lift the run count to all sliders and recover every price from short odd
 probes. The file uses nonnegative integers for positions and prices.
 Common scales permit rational data. Continuous trajectories, the minimum

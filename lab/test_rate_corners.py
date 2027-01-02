@@ -1,4 +1,4 @@
-"""Exact periodic rates for the three tetrahedra in research/rate_corners.md."""
+"""Exact periodic rates for the three tetrahedra in research/travel/rate_corners.md."""
 from fractions import Fraction as F
 from itertools import permutations
 import unittest

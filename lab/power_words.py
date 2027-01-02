@@ -1,6 +1,6 @@
 """Compile simultaneous loop comparisons into finite alternatives of orbit tests.
 
-Words are sequences of signed nonzero integers. See research/power_words.md.
+Words are sequences of signed nonzero integers. See research/words/power_words.md.
 """
 
 

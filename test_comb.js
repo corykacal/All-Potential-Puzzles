@@ -1,5 +1,5 @@
 // node test_comb.js — recover a scrambled Crossgrain kit from binary STL,
-// then check the finite claims in research/comb_puzzle.md from measured teeth.
+// then check the finite claims in research/puzzles/comb_puzzle.md from measured teeth.
 "use strict";
 const assert=require("node:assert/strict");
 for (const name of ["geometry","core","lettering","engrave","labels","three-mf","comb"])

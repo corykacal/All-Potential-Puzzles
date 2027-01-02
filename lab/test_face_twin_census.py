@@ -1,4 +1,4 @@
-"""Seven-switch gate census. See research/face_twin_census.md.
+"""Seven-switch gate census. See research/spaces/face_twin_census.md.
 
 Python 3.10+. Use --full to classify all 2^20 boards and lift every shortest
 solution of the seven boards in one extremal timing class. No saved output.

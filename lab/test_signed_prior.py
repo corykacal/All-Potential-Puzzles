@@ -1,4 +1,4 @@
-"""Exact independent checks for research/signed_prior.md."""
+"""Exact independent checks for research/travel/signed_prior.md."""
 
 from fractions import Fraction as F
 from itertools import product

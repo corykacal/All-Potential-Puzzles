@@ -1,4 +1,4 @@
-"""Exact finite checks for the geared sleeves in research/interface_play.md."""
+"""Exact finite checks for the geared sleeves in research/boards/interface_play.md."""
 
 from fractions import Fraction
 from itertools import combinations, product

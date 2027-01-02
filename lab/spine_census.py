@@ -1,4 +1,4 @@
-"""Independent word-based check of research/spine_census.md. Python 3.10+.
+"""Independent word-based check of research/boards/spine_census.md. Python 3.10+.
 
 python -B lab/spine_census.py                 # 4,096 labeled sources
 python -B lab/spine_census.py --n 5           # 1,048,576 labeled sources

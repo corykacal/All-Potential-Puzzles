@@ -1,4 +1,4 @@
-"""Construct the stable projection solid and check research/stable_diagrams.md."""
+"""Construct the stable projection solid and check research/spaces/stable_diagrams.md."""
 from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import combinations, pairwise, product

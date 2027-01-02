@@ -1,4 +1,4 @@
-"""Rational section and incidence checks for research/surface_twist.md."""
+"""Rational section and incidence checks for research/departure/surface_twist.md."""
 
 from collections import Counter, defaultdict
 from fractions import Fraction as F

@@ -1,4 +1,4 @@
-"""Exact gate conversion for small rational polytopes. See research/gate_roundtrip.md.
+"""Exact gate conversion for small rational polytopes. See research/gates/gate_roundtrip.md.
 
 python -B lab/poly_gate.py --show input | python -B lab/poly_gate.py --stdin --show model
 python -B lab/poly_gate.py --budget 16 16 --setting 1/2 1/2

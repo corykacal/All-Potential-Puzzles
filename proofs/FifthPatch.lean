@@ -2,7 +2,7 @@ prelude
 import Init
 
 /-!
-The fourfold-edge case at equality in research/order_five.md.
+The fourfold-edge case at equality in research/spaces/order_five.md.
 
 Assume the two class rank bounds, their incidence counts and a split
 along two triangles sharing edge 01. The other common vertices are 2,3.

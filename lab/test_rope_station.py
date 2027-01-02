@@ -1,4 +1,4 @@
-"""Independent finite checks for research/rope_station.md. No geometry engine."""
+"""Independent finite checks for research/words/rope_station.md. No geometry engine."""
 from collections import Counter
 from itertools import combinations, permutations, product
 import unittest

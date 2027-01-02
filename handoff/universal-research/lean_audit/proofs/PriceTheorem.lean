@@ -1,6 +1,6 @@
 /-!
 When can one price for both directions enforce a directed puzzle? This file proves
-both theorems of research/prices.md. Append to Prices.lean and StationBound.lean.
+both theorems of research/universal/prices.md. Append to Prices.lean and StationBound.lean.
 
 A source puzzle is a directed network with a weight on every arc and a budget.
 Its solutions are the walks that reach the finish for the first time within the

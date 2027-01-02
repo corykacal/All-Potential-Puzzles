@@ -80,7 +80,7 @@ Insert after the line that begins `| When does a physical route preserve an abst
 | Which claims has a computer checked? | [Every Lean file and where it stops](lean_coverage.md) · [One verdict for each file](lean_audit.md) |
 ~~~
 
-## (c) Row for research/experiments.md
+## (c) Row for research/background/experiments.md
 
 Insert as the first row of the table under "Which conclusion is proved?".
 
@@ -152,7 +152,7 @@ In `lab/check_station.py` three entries were wrong. All three are repaired by th
 
 The remaining corrections are replacements of text. Each old text occurs exactly once in its file.
 
-1. `research/experiments.md`. The numbers 526 and thirty-one are out of date. The old checker already listed 3,112 names in 98 modules.
+1. `research/background/experiments.md`. The numbers 526 and thirty-one are out of date. The old checker already listed 3,112 names in 98 modules.
 
    Old text:
 
@@ -166,7 +166,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    The station check reports the axioms of every theorem in every Lean file. Use `--jobs 4` to run several files together, and see [what the files cover](lean_coverage.md).
    ~~~
 
-2. `research/spine_control.md`. The sentence understates what exists. The ledger row `spine_lean` already points to that file.
+2. `research/departure/spine_control.md`. The sentence understates what exists. The ledger row `spine_lean` already points to that file.
 
    Old text:
 
@@ -180,7 +180,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    The topological arguments have no Lean verification, numerical experiment or physical validation here. [SpineTravel.lean](../proofs/SpineTravel.lean) checks the combinatorial step of the second guarantee, the reduction to finite menus and the integer price criterion, with compactness and open failures as hypotheses.
    ~~~
 
-3. `research/peg_codes.md`. The packing number is now a Lean theorem.
+3. `research/words/peg_codes.md`. The packing number is now a Lean theorem.
 
    Old text:
 
@@ -194,7 +194,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [PegTable.lean](../proofs/PegTable.lean) proves every row of the table in the column of maximum depths, and that only alternating signs attain it, with [fifteen pairings that meet every balanced string](lean_coverage.md#ten-passes-hold-32768-pegs). The final column of the table remains outside Lean.
    ~~~
 
-4. `research/corner_slope.md`. The listed steps are now in Lean.
+4. `research/tilt/corner_slope.md`. The listed steps are now in Lean.
 
    Old text:
 
@@ -208,7 +208,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [LatticeBoard](../proofs/LatticeBoard.lean) derives these laws from full slides on every finite list of cells and proves the theorem above for boards. [RetreatBoard](../proofs/RetreatBoard.lean) proves both prices of the eleven chambers and the single retreat, [BoardProduct](../proofs/BoardProduct.lean) the product rule and [SwitchTimes](../proofs/SwitchTimes.lean) every list of positive switch times. The number of shortest scripts and the tower remain separate mathematical arguments.
    ~~~
 
-5. `research/tilt_corner.md`. The listed steps are now in Lean.
+5. `research/tilt/tilt_corner.md`. The listed steps are now in Lean.
 
    Old text:
 
@@ -222,7 +222,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [PlanarBoard](../proofs/PlanarBoard.lean) derives these hypotheses from full slides on every board in which both axes vary and proves the one-budget test. [LatticeBoard](../proofs/LatticeBoard.lean) says when H is finite, and [BypassBoard](../proofs/BypassBoard.lean) proves the price of the family above for every $H\ge3$. Removing axes that never vary, the solver and the enumerations are outside Lean.
    ~~~
 
-6. `research/tilt_chain.md`. The lower bound is now in Lean.
+6. `research/tilt/tilt_chain.md`. The lower bound is now in Lean.
 
    Old text:
 
@@ -236,7 +236,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    An alternating XY chain attains this bound because its periodic extension adds just $2k$ commands. Lean checks the lower bound for every finite board and every set of starts as `two_more_from` in [LatticeBoard](../proofs/LatticeBoard.lean).
    ~~~
 
-7. `research/opposite.md`. The marker group is now constructed in Lean.
+7. `research/words/opposite.md`. The marker group is now constructed in Lean.
 
    Old text:
 
@@ -250,7 +250,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [TwoScans](../proofs/TwoScans.lean) builds the marker group and proves the equivalence for every alphabet without that assumption. The finite-presentation embedding, V implementation and motion transfer are external.
    ~~~
 
-8. `research/filtration.md`. The file holds 45 theorems and the checker now audits all of them.
+8. `research/spaces/filtration.md`. The file holds 45 theorems and the checker now audits all of them.
 
    Old text:
 
@@ -264,7 +264,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    audits every theorem in the file.
    ~~~
 
-9. `research/flat_orders.md`. The number changes because private lemmas are audited too.
+9. `research/spaces/flat_orders.md`. The number changes because private lemmas are audited too.
 
    Old text:
 
@@ -278,7 +278,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    prepends the coordinate file in memory and checks every theorem of both files with Lean 4.12.
    ~~~
 
-10. `research/fork_bound.md`. The file holds 23 theorems and the checker now audits all of them.
+10. `research/spaces/fork_bound.md`. The file holds 23 theorems and the checker now audits all of them.
 
    Old text:
 
@@ -292,7 +292,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    audits every theorem in the file.
    ~~~
 
-11. `research/universal_sublevels.md`. The file holds 54 theorems and the checker now audits all of them.
+11. `research/universal/universal_sublevels.md`. The file holds 54 theorems and the checker now audits all of them.
 
    Old text:
 
@@ -334,7 +334,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [The lattice classification](corner_slope.md) gives the slope gap, and Lean proves it for [every finite board](../proofs/LatticeBoard.lean) from [abstract laws](../proofs/CornerSlope.lean). [Bypass](tilt_corner.md) sets the switch time, with [the whole family](../proofs/BypassBoard.lean) and the [one-budget test](../proofs/PlanarBoard.lean) in Lean, and [counts every optimum](bypass_count.md). Lean also proves [both prices of the three-dimensional retreat](../proofs/RetreatBoard.lean). Independently audit the enumerations and prior work on fault-tolerant synchronization.
    ~~~
 
-14. `research/experiments.md`. New files.
+14. `research/background/experiments.md`. New files.
 
    Old text:
 
@@ -348,7 +348,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    | Can the signed lower bound and positive upper be checked together? | [All budgets given a three-command solution](tilt_corner.md) | [Lean](../proofs/CornerBlock.lean) · [every two-axis board](../proofs/PlanarBoard.lean) · [every Bypass board](../proofs/BypassBoard.lean) <!-- claims corner_block planar_budget bypass_lean --> |
    ~~~
 
-15. `research/experiments.md`. New files.
+15. `research/background/experiments.md`. New files.
 
    Old text:
 
@@ -362,7 +362,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    | Does the slope proof require lattice geometry? | [Abstract repair commands with bounded rank](corner_slope.md) | [Lean](../proofs/CornerSlope.lean) · [finite boards](../proofs/LatticeBoard.lean) · [eleven chambers](../proofs/RetreatBoard.lean) · [separate boards](../proofs/BoardProduct.lean) · [switch times](../proofs/SwitchTimes.lean) <!-- claims corner_lean lattice_slope retreat_lean board_product switch_times --> |
    ~~~
 
-16. `research/experiments.md`. New file.
+16. `research/background/experiments.md`. New file.
 
    Old text:
 
@@ -376,7 +376,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    | [Lean audit](../lab/check_station.py) · [Formal proof](../proofs/PegCodes.lean) · [the table through ten passes](../proofs/PegTable.lean) <!-- claims peg_tree peg_table --> |
    ~~~
 
-17. `research/experiments.md`. New file.
+17. `research/background/experiments.md`. New file.
 
    Old text:
 
@@ -390,7 +390,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [Tests](../lab/test_opposite.py) · [Lean](../proofs/OppositeScans.lean) · [without an assumption on markers](../proofs/TwoScans.lean) <!-- claims opposite_scans opposite_fold opposite_enum two_scans --> |
    ~~~
 
-18. `research/prices.md`. The listed steps are now in Lean.
+18. `research/universal/prices.md`. The listed steps are now in Lean.
 
    Old text:
 
@@ -404,7 +404,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [PriceTheorem.lean](../proofs/PriceTheorem.lean) proves both theorems of this page completely, with trimming, both stopping conventions, the sorting of a finite graph and the forced potential.
    ~~~
 
-19. `research/spine.md`. Both arguments are now in Lean.
+19. `research/boards/spine.md`. Both arguments are now in Lean.
 
    Old text:
 
@@ -418,7 +418,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [StationTheorem.minimum](../proofs/StationTheorem.lean) proves the minimum station theorem in both directions with the prices above, and that the first board on this page has the fewest stations. [SpineSearch.fewest](../proofs/SpineSearch.lean) proves that the compressed search finds this minimum.
    ~~~
 
-20. `research/plane_min.md`. The theorem for all p is now in Lean.
+20. `research/spaces/plane_min.md`. The theorem for all p is now in Lean.
 
    Old text:
 
@@ -432,7 +432,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [PlaneRows.lean](../proofs/PlaneRows.lean) proves that six is the minimum for every $p\ge2$, with the rows of the next section. The precision argument and the constructions after it are separate written proofs.
    ~~~
 
-21. `research/sensors_lean.md`. The families are now in Lean.
+21. `research/observation/sensors_lean.md`. The families are now in Lean.
 
    Old text:
 
@@ -488,7 +488,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    | [Minimum station theorem](spine.md) · [Compiler](../lab/spine.py) · [Lean](../proofs/StationTheorem.lean) |
    ~~~
 
-25. `research/experiments.md`. New file.
+25. `research/background/experiments.md`. New file.
 
    Old text:
 
@@ -502,7 +502,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [Lean audit](../lab/check_station.py) · [Formal proof](../proofs/PlaneMinimum.lean) · [every number of planes](../proofs/PlaneRows.lean) <!-- claims plane_six plane_rows --> |
    ~~~
 
-26. `research/delay_slots.md`. The listed steps are now in Lean.
+26. `research/boards/delay_slots.md`. The listed steps are now in Lean.
 
    Old text:
 
@@ -516,7 +516,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [DelaySlots.lean](../proofs/DelaySlots.lean) starts from the machine and proves the pinning, the rejection argument and the boxed minimum for every $N$ above the threshold, the cost $D$ of one more press, and $2N+1$ for the opening challenge. It also proves that a nonempty list of wins is possible exactly when some trim partial machine has these wins through $N$. That folding finds this machine is a separate written argument.
    ~~~
 
-27. `research/experiments.md`. New file.
+27. `research/background/experiments.md`. New file.
 
    Old text:
 
@@ -530,7 +530,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [Lean](../proofs/DelayProfile.lean) · [from the machine](../proofs/DelaySlots.lean) · [Census](../lab/test_delay_slots.py) <!-- claims delay_slots delay_profile delay_census delay_lean --> |
    ~~~
 
-28. `research/detents.md`. The theorem for all readings together is now in Lean.
+28. `research/tracks/detents.md`. The theorem for all readings together is now in Lean.
 
    Old text:
 
@@ -544,7 +544,7 @@ The remaining corrections are replacements of text. Each old text occurs exactly
    [DetentTheorem.lean](../proofs/DetentTheorem.lean) proves the product test for all readings together, the condition $Q\ge n$ and $k\ge2$, and the two exact limits in the next section. The search, its table for smaller limits, physical slots and continuous topology are outside Lean.
    ~~~
 
-29. `research/experiments.md`. New file.
+29. `research/background/experiments.md`. New file.
 
    Old text:
 

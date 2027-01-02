@@ -1,4 +1,4 @@
-"""Fixed-cut lower bounds and unequal-band replay for research/band_locked.md."""
+"""Fixed-cut lower bounds and unequal-band replay for research/words/band_locked.md."""
 from collections import Counter
 from itertools import product
 import unittest

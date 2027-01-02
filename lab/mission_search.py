@@ -1,6 +1,6 @@
 """Search a catalog of six-flip missions, then package three on nine controls.
 
-See research/mission_search.md. No files are read or written.
+See research/spaces/mission_search.md. No files are read or written.
 """
 
 import argparse

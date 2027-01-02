@@ -87,7 +87,7 @@ def grouped_rows(nodes, colors, *, group_size=None):
     """Compare each lower rank to blocks of higher ranks, all at once by default.
 
     Scores can grow exponentially in the number of labels of a single color.
-    See research/universal_axes.md for the row count and precision tradeoff.
+    See research/universal/universal_axes.md for the row count and precision tradeoff.
     """
     h = _height(nodes, colors)
     if group_size is None:

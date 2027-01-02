@@ -1,5 +1,5 @@
 /-!
-Periodic projections and the marked criterion of research/power_range.md.
+Periodic projections and the marked criterion of research/words/power_range.md.
 
 Prepend ThreePass, TapeAction, TapeSupport, TapePeriod and TapeReadout
 in order, dropping repeated imports. The fixed formula is W i X Y =

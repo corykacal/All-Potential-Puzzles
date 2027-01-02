@@ -1,4 +1,4 @@
-"""Brute-force checks for research/crossbar_windows.md. Standard library only.
+"""Brute-force checks for research/universal/crossbar_windows.md. Standard library only.
 
 The grid solver knows only integer cells. The physical side never uses the rounding lemma: it tests a
 point against the rectangles that are actually cut, on the exact subdivision of each axis at every

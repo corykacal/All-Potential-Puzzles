@@ -1,4 +1,4 @@
-"""Independent gate-puzzle checks for research/face_gate.md.
+"""Independent gate-puzzle checks for research/spaces/face_gate.md.
 
 Run with -B and optionally --full for the inverse census on six numbers.
 The gate is bit zero. Words list the single-bit masks toggled in order.

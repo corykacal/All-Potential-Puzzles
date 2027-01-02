@@ -1,4 +1,4 @@
-"""Signatures missed by the order-seven census (research/order_seven.md)."""
+"""Signatures missed by the order-seven census (research/spaces/order_seven.md)."""
 from math import comb
 
 listed = {(7, 8, 0), (7, 9, 0), (7, 10, 0), (8, 9, 0)}

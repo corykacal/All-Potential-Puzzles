@@ -1,4 +1,4 @@
-"""Exact checkpoint transfer for raw tilt commands. See research/attempt_transfer.md."""
+"""Exact checkpoint transfer for raw tilt commands. See research/tilt/attempt_transfer.md."""
 from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import combinations, pairwise

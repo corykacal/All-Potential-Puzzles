@@ -1,4 +1,4 @@
-"""Exact tests on the named columns of research/trace_distinct.md."""
+"""Exact tests on the named columns of research/boards/trace_distinct.md."""
 from collections import Counter, defaultdict
 from itertools import product
 import unittest

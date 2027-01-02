@@ -1,4 +1,4 @@
-"""Labelled replays and strand support tests for research/clasp_power.md."""
+"""Labelled replays and strand support tests for research/words/clasp_power.md."""
 import unittest
 from itertools import product
 from math import comb

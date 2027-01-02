@@ -1,6 +1,6 @@
 """Find small puzzles about how many routes can pass a shared station.
 
-See research/memory_search.md. The default output gives the card puzzle
+See research/observation/memory_search.md. The default output gives the card puzzle
 without its solution. All searches run in memory.
 """
 
