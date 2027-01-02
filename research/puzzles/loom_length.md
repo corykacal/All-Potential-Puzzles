@@ -2,7 +2,7 @@
 
 [Loom](../../lab/loom/) is a card with a maze of lanes in it. Floats stand in the maze. The card only moves along, each float only moves across, and a push moves one part. The card is out when it has passed under all floats.
 
-**In short.** With k floats the way out can take about n^k pushes on a maze of n lanes, and never more than that order. So three floats can make a small card very long. But a card that is as long as possible offers no choice at all: it is one long zigzag. Length and choice compete for the same lanes, so a good card is far from the longest one.
+**In short.** For a fixed number k of floats the way out of a maze with R rows can take a number of pushes of order R^k, and never more than that order. One more float multiplies the length. This needs only one mouth and floats two columns apart, so it holds for the printed form. But a card that is as long as possible offers no choice at all: it is one long zigzag. Length and choice compete for the same lanes, so a good card is far from the longest one.
 
 Each statement below is marked **known**, **proof** (on paper, not in Lean) or **experiment** (found by a program).
 
@@ -42,7 +42,7 @@ Take one lane for each float. If the lanes have a stop in common, call them a **
 
 With N_i lanes for float i, V is at most N₁···N_k. This is the cell argument of [Synchronized tracks](../travel/height_bounds.md#two-counting-tools), now for mazes with forks and rooms and for the count in pushes.
 
-## Cards that reach the limit
+## Long cards
 
 [long_fish.js](../../lab/loom/long_fish.js) builds both families.
 
@@ -55,20 +55,26 @@ With N_i lanes for float i, V is at most N₁···N_k. This is the cell argumen
 
 The card has m₁ + … + m_k rows and 2k columns if the rods are at most one column apart, 3k − 1 columns if they are two apart.
 
-**Proof: one corridor for all floats, `train`.** Put S serpentines side by side, each over all R rows (R odd) and 2k columns wide. Put the rods 2k columns apart. Make serpentine s narrower by s mod k columns on both sides. At any time the floats stand in neighbouring serpentines at the same place, so their folds lie one inside the other and the argument above holds. The card gets from one serpentine to the next only when all floats are in their last lanes. Hence
+**Proof: one mouth and one corridor for all floats, `stairs`.** All floats start in front of the same mouth, with rods g ≥ 1 columns apart. The corridor uses every row once. It is k serpentines one below the other, each with m lanes, m odd. Call the last one T_0, the one before it T_1, and so on, so the corridor starts with T_(k−1). In T_j the near folds are in column j(1 − g) and the far folds in column 2k − 1 − j(1 + g), up to a common shift.
 
-V = Σ R^q(p) − (S + k − 2), summed over p = 1, …, S + k − 1, with q(p) = min(p, k, S, S + k − p),
+A way out exists. One corridor is one mountain range for each float, and the climbers' theorem holds for any number of ranges.
 
-and the fewest pushes are again 2V − 1, about 2(S − k + 1)·R^k. ∎
+- Let float i stand at a near fold of T_i. Then float i + 1 is one column short of the near folds of T_(i+1). No lane inside or behind T_(i+1) reaches that far back. So float i + 1 is still before T_(i+1).
+- Let float i stand at a far fold of T_i. Then float i + 1 is one column beyond the far folds of T_(i+1). No lane before or inside T_(i+1) reaches that far. So float i + 1 is already behind T_(i+1).
+- Float i passes m − 1 folds on its way through T_i, far and near in turn. Between two of them float i + 1 has to go through all of T_(i+1). So one trip of float i forces at least m − 2 trips of float i + 1.
+- Float 0 makes at least one trip. So the last float makes at least (m − 2)^(k−1) trips with m − 1 pushes each, and between two pushes of one float the card has to move.
 
-**Experiment.** The solver finds exactly these numbers for 40 cards of the first family and 11 of the second, and none of 400 random mazes needs more than the limit. A card with folds that are not one inside the other falls from 17 pushes to 7.
+The fewest pushes are **more than 2(m − 1)(m − 2)^(k−1)**. ∎ The card has k(m − 1) + 1 rows and 2k + (k − 1)(g − 1) columns. Several such stairs side by side, down and up in turn, multiply the length, because the same argument holds in each of them.
 
-| Card | Floats | Rows × columns | Fewest pushes |
-| --- | --- | --- | --- |
-| `nested([3,3,3], 2)` | 3 | 9 × 8 | 53 |
-| `nested([5,5,5], 2)` | 3 | 15 × 8 | 249 |
-| `train(2, 5, 2)` | 2 | 5 × 8 | 65 |
-| `train(3, 5, 3)` | 3 | 5 × 18 | 361 |
+**Experiment.** The solver finds the exact number for 40 cards of the first family, and more than the proved number for 13 cards of the second. None of 400 random mazes needs more than the limit. A card with folds that are not one inside the other falls from 17 pushes to 7.
+
+| Card | Floats | Rows × columns | Fewest pushes | Proved |
+| --- | --- | --- | --- | --- |
+| `nested([3,3,3], 2)` | 3 | 9 × 8 | 53 | exactly 53 |
+| `nested([5,5,5], 2)` | 3 | 15 × 8 | 249 | exactly 249 |
+| `stairs(3, 3, 2)` | 3 | 7 × 8 | 93 | more than 4 |
+| `stairs(3, 5, 2)` | 3 | 13 × 8 | 361 | more than 72 |
+| `stairs(3, 7, 2)` | 3 | 19 × 8 | 901 | more than 300 |
 
 ## How it grows
 
@@ -76,7 +82,7 @@ and the fewest pushes are again 2V − 1, about 2(S − k + 1)·R^k. ∎
 
 fewest pushes ≤ (k + 1)(L + ρ + 2)·R^k/2.
 
-`train` has L = 2kS, ρ = 2k(k − 1) and about (L/k)·R^k pushes. So for a fixed number of floats the longest way out is of order **columns × rows^k**. In lanes: a corridor of n lanes for k floats gives at most 2n^k pushes, and `train` with S = k gives more than 2(n/k)^k. ∎
+Stairs side by side reach this order. So for a fixed number of floats and fixed rods the longest way out is of order **columns × rows^k**, with one mouth or with many. ∎
 
 One more float multiplies the length by the number of rows. One more column only adds to it.
 
@@ -92,4 +98,3 @@ This is why both families score worst in play: no wrong push ever leads three pu
 
 - Fish of a wished length in the printed form, 5 rows and 10 columns with the floats two columns apart. Six searches of 40,000 steps found 61 or 62 pushes each (experiment), far more than a player wants. Next step: search for length and choice together and compare with the present generator.
 - The true greatest length of that form. The limit above is far from it.
-- Rods at a fixed distance. `train` needs rods 2k columns apart. Is the order columns × rows^k also reached with rods two columns apart in one shared maze?
