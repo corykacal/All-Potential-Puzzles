@@ -73,7 +73,7 @@ def build(model):
 
 
 def icon(pixels, size):
-    """Crop to the object and shrink it to a square. The dither is gentle and the outline smooth."""
+    """Crop to the object and shrink it to a square. The dither shows and the outline stays smooth."""
     import numpy as np
     solid_ = pixels[..., 3] > 8
     rows, cols = np.flatnonzero(solid_.any(1)), np.flatnonzero(solid_.any(0))
@@ -92,7 +92,7 @@ def icon(pixels, size):
     small = squeeze(squeeze(crop, h, None).swapaxes(0, 1), w, None).swapaxes(0, 1)
     alpha = small[..., 3]
     rgb = small[..., :3]/np.maximum(alpha, .01)[..., None]*255
-    return stipple(rgb, 20), alpha
+    return stipple(rgb, 40), alpha
 
 
 def main(arguments):

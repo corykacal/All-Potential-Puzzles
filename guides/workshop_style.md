@@ -33,11 +33,12 @@ Make a mark look different from a moving part. Check that a loose piece can sit 
 
 This [masthead](../art/all-potential-puzzles.png) sets the frame for the readme and its pictures: a silver window, a navy title bar, dithered pixels and gold serif lettering. Keep its shine and its deep sky for titles and banners.
 
-The website takes after an educational CD-ROM from the 90s. Prerendered toys stand on a checkered floor under a cloudy sky, with a light dither. The controls around them are modern and easy on the eyes.
+The website takes after an educational CD-ROM from the 90s. Prerendered toys stand on a checkered floor under a cloudy sky, with a dither you can see. The controls around them are modern and easy on the eyes.
 
 - **Parts are matte toys in primary colors.** They look like molded plastic bricks, with soft light, rounded edges and no reflections. Yellow is what moves first. Blue, red, teal, green and purple tell the other parts apart, and trays are dark slate blue.
 - **Keep the set quiet.** Puzzles sit on a pale table with a faint tiled floor. The page behind the windows is one plain blue-gray.
-- **Show dithered art at its own size.** Readme pictures are drawn at half size, dithered to the palette in [style.py](../art/style.py), then doubled. Website pictures use the gentler `stipple` and appear at one art pixel per screen pixel. Never stretch either to a size between whole steps.
+- **Let the dither show.** The [Workshop banner](../art/workshop.png) sets the strength. Keep wide gaps between shades, or the dots blend away.
+- **Show dithered art at its own size.** Readme pictures are drawn at half size, dithered to the palette in [style.py](../art/style.py), then doubled. The website's heading works the same way through `stipple`, which keeps its colors light. Puzzle icons are small, so their dots are one screen pixel. Button symbols have no dither. Never stretch any of them to a size between whole steps.
 - **Keep the charm in the pictures and the controls calm.** Reuse the soft gray windows, rounded buttons and tabs in [workshop.css](../docs/workshop.css). Blue marks title bars and selections. Gold marks the one main action in a window. Skip hard black bevels, pure white pages and busy patterns behind text.
 - **Rendered lettering is for the website title and the masthead.** Set everything else in plain, high-contrast type at 13 px or more.
 - **Engines keep their own part colors.** [viewer.js](../docs/viewer.js) shows them as toy colors through its `paints` table. The pictures read the same table, and [diagram-style.js](../docs/diagram-style.js) paints the flat diagrams and the PDF to match. Add a new part color to that table. Exported files keep the original colors.

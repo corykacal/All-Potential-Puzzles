@@ -6,7 +6,8 @@ From the repository root, with Node on PATH and Blender 5.2:
     ... --python art/render_site.py -- sky title small toys signs
 
 Every picture but the sky is transparent, so the page can move each one on its own.
-One art pixel is one CSS pixel. Button symbols are twice as fine and have no dither.
+One art pixel covers 2 x 2 CSS pixels, as in the readme's banner. Button symbols are
+sharper and have no dither, so that the controls stay easy to read.
 Add --keep FOLDER to save the plain renders there and reuse them on the next run.
 """
 import math
@@ -23,10 +24,11 @@ sys.path.insert(0, str(ROOT/"art"))
 from render_pictures import puzzles  # noqa: E402
 from render_workshop_icons import build  # noqa: E402
 from studio import Paints, lettering, place, shoot, solid, studio  # noqa: E402
-from style import ramp, read_png, save_png, save_soft, shrink, stipple  # noqa: E402
+from style import grow, ramp, read_png, save_png, save_soft, shrink, stipple  # noqa: E402
 
 SHARP = 3
-TALL = 200               # height of the heading, in art pixels
+DOT, STEP = 2, 40         # one dithered dot in CSS pixels, and the gap between its shades
+TALL = 200               # height of the heading, in CSS pixels
 HORIZON = .60            # where the floor vanishes, as a part of that height
 STAND = .31*TALL/100     # the floor lies this far below the horizon where the toys stand
 
@@ -71,7 +73,8 @@ def sky(film):
     tiles = (np.floor(x[None]/(.62*y[:, None])) + np.floor(depth)[:, None]).astype(int) & 1
     colors = np.where(tiles[..., None] == 1, ramp(near, NEAR)[:, None], ramp(near, FAR)[:, None])
     out[line:] = colors.reshape(h - line, fine, w, fine, 3).mean((1, 3))
-    save_png(ROOT/"docs/sky.png", stipple(out, 18))
+    out = out.reshape(h//DOT, DOT, w//DOT, DOT, 3).mean((1, 3))
+    save_png(ROOT/"docs/sky.png", grow(stipple(out, STEP), DOT))
 
 
 # Things on the floor ------------------------------------------------------------
@@ -87,14 +90,14 @@ def stage(w, h=TALL, samples=48):
 
 
 def finish(pixels, path):
-    """Dither the colours, keep the outline smooth and stipple the shadows."""
-    front = shrink(pixels, SHARP)
+    """Dither the colours, soften the outline and stipple the shadows."""
+    front = shrink(pixels, SHARP*DOT)
     alpha = front[..., 3]
     rgb = front[..., :3]/np.maximum(alpha, .004)[..., None]*255
     shadow = rgb.max(-1) < 14
-    rgb = np.where(shadow[..., None], (24, 44, 92), stipple(rgb, 20))
-    thin = stipple(np.repeat((alpha*255*.85)[..., None], 3, 2), 36)[..., 0]/255
-    save_soft(ROOT/path, rgb, np.where(shadow, thin, alpha))
+    rgb = np.where(shadow[..., None], (24, 44, 92), stipple(rgb, STEP))
+    thin = stipple(np.repeat((alpha*255*.85)[..., None], 3, 2), 52)[..., 0]/255
+    save_soft(ROOT/path, grow(rgb, DOT), grow(np.where(shadow, thin, alpha), DOT))
 
 
 def made(kind, paint, at, smooth=True, turn=(0, 0, 0), **options):

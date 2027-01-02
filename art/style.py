@@ -221,16 +221,19 @@ TABLE = [(0, (219, 231, 240)), (.6, (240, 245, 247)), (1, (221, 230, 237))]
 
 
 def palette():
-    """A spread of the masthead's colours, then light and shade for each toy and for the pale table."""
+    """A spread of the masthead's colours, then light and shade for each toy and for the pale table.
+
+    The steps between shades are wide on purpose. That gap is what makes the dither show.
+    """
     sky = masthead_palette().astype(float)
     picks, gap = [0], ((sky - sky[0])**2).sum(1)
-    while len(picks) < 112:
+    while len(picks) < 64:
         picks.append(int(gap.argmax()))
         gap = np.minimum(gap, ((sky - sky[picks[-1]])**2).sum(1))
     toys = [np.array(list(bytes.fromhex(c[1:])), float) for c in TOYS.values()]
-    shades = [c*k for c in toys for k in (.3, .46, .6, .74, .87, 1)] + [c + (255-c)*k for c in toys for k in (.2, .45)]
-    shades += [toys[0]*k for k in (.38, .53, .67, .8, .94, 1.08, 1.16, 1.3)]     # large trays need fine steps
-    table = ramp(np.linspace(0, 1, 9), [(0, (148, 166, 184)), (.5, (205, 217, 227)), (1, (243, 247, 249))])
+    shades = [c*k for c in toys for k in (.3, .5, .75, 1)] + [c + (255-c)*.4 for c in toys]
+    shades += [toys[0]*k for k in (.6, 1.2)]
+    table = ramp(np.linspace(0, 1, 5), [(0, (148, 166, 184)), (.5, (205, 217, 227)), (1, (243, 247, 249))])
     return np.unique(np.concatenate([sky[picks], shades, table]).round().astype(np.uint8), axis=0)
 
 
@@ -253,7 +256,7 @@ def nearest(colors):
     return np.array([_known[x] for x in keys.tolist()])[index]
 
 
-def dither(rgb, strength=.6, steps=16):
+def dither(rgb, strength=1., steps=16):
     """Ordered dither in which each pixel picks from candidates of the same mean colour."""
     h, w = rgb.shape[:2]
     want, error, picks = rgb.reshape(-1, 3).astype(float), 0, []
