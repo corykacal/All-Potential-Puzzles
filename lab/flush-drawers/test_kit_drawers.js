@@ -1,164 +1,201 @@
 "use strict";
 // Checks for the Drawers generator and the stored kits. Run from the repository root:
 //   node --test lab/flush-drawers/test_kit_drawers.js
-// Everything here is checked in the model. How a cabinet feels and how long a person needs, only a print can show.
+// Everything here is checked in the model. How the chest feels and how long a person needs, only a print can show.
 const test = require("node:test"), assert = require("node:assert/strict");
 const K = require("./kit-drawers.js"), kits = require("./kits-drawers.json"), R = globalThis.CrossedRules;
-const levels = kits.flatMap(kit => kit.levels.map((level, l) => ({kit, level, l, name: `seed ${kit.seed} level ${l + 1}`})));
-const extras = kits.flatMap(kit => kit.extras.map((level, l) => ({kit, level, l, name: `seed ${kit.seed} extra ${l + 1}`})));
 
-// ---- A second solver. It turns the drawer itself, not the table, and shares no code with rules.js ----
+// ---- The chest once more, from the printed tables. Nothing here is shared with rules.js or the generator ----
+// Stops count outwards from shut: side bar 0, side bar 1, then the three drawers, the ruby in the middle one.
+// A pose says how a side bar lies: 1 with its other face up, 2 put in from the left, 3 both.
 
-/** May the pin of lower drawer j stand at stop v when upper drawer i is at stop u? */
-const free = (kit, level, i, j, u, v) => kit.bars[i].rules[j][u * 4 + (level.pose[i] ? 3 - v : v)] === 1;
-const legal = (kit, level, at) => [0, 1, 2].every(i => [0, 1, 2].every(j => free(kit, level, i, j, at[i], at[3 + j])));
-const spell = at => at.reduce((s, x) => s * 4 + x, 0), stops = s => [5, 4, 3, 2, 1, 0].map(k => (s >> 2 * k) & 3);
-/** Fewest pulls to all 4096 positions. No queue: sweep the whole table until a sweep changes nothing. */
-function table(kit, level) {
-  const ok = Array.from({length: 4096}, (_, s) => legal(kit, level, stops(s))), pulls = new Array(4096).fill(Infinity);
-  pulls[spell(level.start)] = 0;
-  for (let changed = true; changed;) {
-    changed = false;
-    for (let s = 0; s < 4096; s++) if (pulls[s] < Infinity) for (let w = 1; w < 4096; w *= 4) for (const e of [1, -1])
-      for (let v = (s / w | 0) % 4 + e, t = s + e * w; v >= 0 && v < 4 && ok[t]; v += e, t += e * w)
-        if (pulls[t] > pulls[s] + 1) { pulls[t] = pulls[s] + 1; changed = true; }
-  }
-  return pulls;
-}
-const reached = pulls => pulls.flatMap((x, s) => x < Infinity ? [s] : []);
-const fewest = (level, pulls) => Math.min(...reached(pulls).filter(s => stops(s)[3 + level.gem] === 3).map(s => pulls[s]));
+const RUBY = 3, PULLS = 60, WAYS = [0, 1].flatMap(a => [0, 1, 2, 3].map(b => [a, b]));
+const stops = s => [8, 6, 4, 2, 0].map(k => s >> k & 3), number = at => at.reduce((s, x) => 4 * s + x, 0), opened = s => stops(s)[RUBY] === 3;
+const free = (kit, pose, i, j, u, v) => kit.bars[i].rules[pose[i] > 1 ? 2 - j : j][4 * u + (pose[i] % 2 ? 3 - v : v)] === 1;
+const fits = (kit, pose, at) => [0, 1].every(i => [0, 1, 2].every(j => free(kit, pose, i, j, at[i], at[2 + j])));
 
-// ---- Printing rules, also written again from scratch ----
-
-const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-/** What is wrong with one window. Cells outside the 4 by 4 field are the solid rim. */
-function faults(rule) {
-  const at = (u, v) => u < 0 || v < 0 || u > 3 || v > 3 ? 0 : rule[u * 4 + v], out = [];
-  const spread = (list, value) => {
-    const got = new Set(list.map(String));
-    for (const k of got) { const [u, v] = k.split(",").map(Number); for (const [a, b] of AROUND) { const x = u + a, y = v + b; if (x > -2 && y > -2 && x < 5 && y < 5 && at(x, y) === value) got.add([x, y].join()); } }
-    return got;
-  };
-  const walls = spread([[-1, -1]], 0), paths = spread([[0, 0], [0, 3]], 1);
-  for (let u = 0; u < 4; u++) for (let v = 0; v < 4; v++) if (!(at(u, v) ? paths : walls).has([u, v].join())) out.push((at(u, v) ? "cut off opening " : "loose wall ") + u + v);
-  for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) if (at(u, v) === at(u + 1, v + 1) && at(u + 1, v) === at(u, v + 1) && at(u, v) !== at(u + 1, v)) out.push("corner contact " + u + v);
-  for (const v of [0, 3]) {
-    if (!at(0, v)) out.push("shut is blocked when " + (v ? "turned over" : "as printed"));
-    if (!AROUND.some(([a, b]) => at(a, v + b))) out.push("start pocket of one cell at " + v);
+/** Every pull from position s: which one, to what position, and 1 for outwards or -1. */
+function pulls(kit, pose, s) {
+  const out = [];
+  for (let i = 0; i < 5; i++) for (const way of [-1, 1]) {
+    const at = stops(s);
+    for (at[i] += way; at[i] >= 0 && at[i] < 4 && fits(kit, pose, at); at[i] += way) out.push([i, number(at), way]);
   }
   return out;
 }
-/** Openings of a whole print that no level ever reaches. */
-function idle(kit) {
-  const used = new Set();
-  for (const level of kit.levels) for (const s of reached(table(kit, level))) { const at = stops(s); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) used.add([i, j, at[i] * 4 + (level.pose[i] ? 3 - at[3 + j] : at[3 + j])].join()); }
-  return kit.bars.flatMap((b, i) => b.rules.flatMap((r, j) => r.flatMap((x, k) => x && !used.has([i, j, k].join()) ? [[i, j, k].join()] : [])));
+
+/** One way of laying the bars: the fewest pulls from shut to every position in reach, and the pulls on from there. */
+function explore(kit, pose) {
+  const far = new Map([[0, 0]]), on = new Map(); // a Map also walks through what is added on the way
+  for (const [s, d] of far) { on.set(s, pulls(kit, pose, s)); for (const [, t] of on.get(s)) if (!far.has(t)) far.set(t, d + 1); }
+  const end = [...far].find(([s]) => opened(s));
+  return {far, on, depth: end ? end[1] : Infinity};
 }
 
-test("stored kits open in the stated number of pulls, by two solvers", () => {
-  assert.ok(kits.length > 0);
-  for (const {kit, level, name} of [...levels, ...extras]) {
-    const answer = K.solve(K.design(kit, level)), pulls = table(kit, level);
-    assert.equal(answer.depth, level.depth, name); assert.equal(answer.states, level.states, name);
-    assert.equal(fewest(level, pulls), level.depth, name); assert.equal(reached(pulls).length, level.states, name);
+/** Fewest pulls to the open ruby drawer for somebody who may lay the bars anew, for nothing, whenever both are shut. The
+ *  drawers stay where they are, and their pegs have to fit. */
+function relaid(kit) {
+  const seen = new Set(WAYS.map((_, w) => w * 1024));
+  for (let front = [...seen], depth = 0; front.length; depth++) {
+    for (const x of front) if (x % 1024 < 64) WAYS.forEach((pose, w) => { const y = w * 1024 + x % 1024; if (!seen.has(y) && fits(kit, pose, stops(x % 1024))) { seen.add(y); front.push(y); } });
+    if (front.some(x => opened(x % 1024))) return depth;
+    const next = [];
+    for (const x of front) for (const [, t] of pulls(kit, WAYS[x >> 10], x % 1024)) { const y = (x >> 10) * 1024 + t; if (!seen.has(y)) { seen.add(y); next.push(y); } }
+    front = next;
   }
-});
+  return Infinity;
+}
 
-test("solutions replay stop by stop and bring out the gem drawer", () => {
-  for (const {kit, level, name} of [...levels, ...extras]) {
-    const at = [0, 0, 0, 0, 0, 0], {path} = K.solve(K.design(kit, level));
-    assert.ok(legal(kit, level, at), name);
-    for (const [bar, from, to] of path) {
-      assert.equal(at[bar], from, name); assert.notEqual(from, to, name);
-      while (at[bar] !== to) { at[bar] += Math.sign(to - at[bar]); assert.ok(legal(kit, level, at), name + " hits a wall"); }
+/** The chance that pulling without thought opens the ruby drawer within PULLS pulls, for the luckiest of four habits. None
+ *  moves the same drawer twice in a row if another can move. Habits 1 and 3 pull until it catches, 2 and 3 pull the ruby out
+ *  whenever it gives. Everybody is followed at once, so there are no dice. */
+function careless({on}) {
+  const list = [...on.keys()], place = new Map(list.map((s, k) => [s, 6 * k]));
+  return Math.max(...[0, 1, 2, 3].map(habit => {
+    const after = list.flatMap(s => [0, 1, 2, 3, 4, 5].map(last => {
+      if (opened(s)) return [place.get(s)];
+      let may = on.get(s);
+      if (habit & 1) may = may.filter(([i, , way], k) => may[k + 1]?.[0] !== i || may[k + 1][2] !== way);
+      if (may.some(([i]) => i !== last)) may = may.filter(([i]) => i !== last);
+      const out = habit & 2 ? may.filter(([i, , way]) => i === RUBY && way > 0) : [];
+      return (out.length ? out.slice(-1) : may).map(([i, t]) => place.get(t) + i);
+    }));
+    let now = new Float64Array(after.length);
+    now[5] = 1;
+    for (let k = 0; k < PULLS; k++) {
+      const then = new Float64Array(after.length);
+      for (let a = 0; a < after.length; a++) if (now[a]) for (const b of after[a]) then[b] += now[a] / after[a].length;
+      now = then;
     }
-    assert.equal(at[3 + level.gem], 3, name); assert.equal(path.length, level.depth, name);
-  }
-});
-
-test("every window can be printed and every opening is needed", () => {
-  for (const kit of kits) {
-    kit.bars.forEach((bar, i) => bar.rules.forEach((r, j) => assert.deepEqual(faults(r), [], `seed ${kit.seed} upper ${i} window ${j}`)));
-    assert.deepEqual(idle(kit), [], `seed ${kit.seed} has openings no level reaches`);
-  }
-});
-
-test("levels differ, and each upper drawer is turned over in some level", () => {
-  for (const kit of kits) {
-    assert.equal(kit.levels.length, 4); assert.deepEqual(kit.levels[0].pose, [0, 0, 0]);
-    assert.equal(new Set(kit.levels.map(l => l.pose.join())).size, 4, `seed ${kit.seed}`);
-    for (const i of [0, 1, 2]) assert.ok(kit.levels.some(l => l.pose[i]), `seed ${kit.seed} upper ${i}`);
-  }
-});
-
-test("the first pulls tell something: two drawers give way, the gem drawer gives one stop and catches", () => {
-  for (const {kit, level, name} of levels) {
-    const try1 = (bar, by) => legal(kit, level, [0, 0, 0, 0, 0, 0].map((x, k) => k === bar ? by : x));
-    assert.ok([0, 1, 2, 3, 4, 5].filter(bar => try1(bar, 1)).length > 1, name);
-    assert.ok(try1(3 + level.gem, 1), name); assert.ok(!try1(3 + level.gem, 2), name);
-  }
-});
-
-const DEPTH = [[10, 12], [16, 20], [26, 28], [30, 36]], EFFORT = [[30, 60], [70, 110], [200, 300], [400, 550]];
-/** Real choices all along, no dull stretch, and shutting everything again is no second puzzle. */
-function plays({kit, level, name}) {
-  const d = K.design(kit, level), q = R.quality(d), shut = {...d, kind: "flush", start: R.replay(d, R.solve(d).path)};
-  assert.equal(R.effort(d)[1], level.effort, name);
-  assert.ok(q.live >= .7, `${name}: choices ${q.live}`); assert.ok(q.dull <= 4, `${name}: dull ${q.dull}`);
-  assert.ok(R.effort(shut)[1] <= 1.5 * level.effort, `${name}: closing`);
-  assert.ok(level.states >= 4 * level.depth, `${name}: ${level.states} positions`);
+    return now.reduce((sum, x, a) => opened(list[a / 6 | 0]) ? sum + x : sum, 0);
+  }));
 }
-test("four levels climb and play well", () => {
-  for (const one of levels) {
-    const {level, l, name} = one;
-    plays(one);
-    assert.ok(level.depth >= DEPTH[l][0] && level.depth <= DEPTH[l][1], `${name}: depth ${level.depth}`);
-    assert.ok(level.effort >= .9 * EFFORT[l][0] && level.effort <= 1.1 * EFFORT[l][1], `${name}: effort ${level.effort}`);
+
+/** What is wrong with one window. Cells outside its 4 by 4 field are the solid rim. */
+function flaws(rule) {
+  const at = (u, v) => u < 0 || v < 0 || u > 3 || v > 3 ? 0 : rule[u * 4 + v], around = [[1, 0], [-1, 0], [0, 1], [0, -1]], out = [];
+  const grow = (first, kind) => {
+    const got = new Set(first.map(String));
+    for (const k of got) { const [u, v] = k.split(",").map(Number); for (const [a, b] of around) { const x = u + a, y = v + b; if (x > -2 && y > -2 && x < 5 && y < 5 && at(x, y) === kind) got.add(x + "," + y); } }
+    return got;
+  };
+  const walls = grow([[-1, -1]], 0), paths = grow([[0, 0], [0, 3]], 1);
+  for (let u = 0; u < 4; u++) for (let v = 0; v < 4; v++) if (!(at(u, v) ? paths : walls).has(u + "," + v)) out.push((at(u, v) ? "cut off opening " : "loose wall ") + u + v);
+  for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) if (at(u, v) === at(u + 1, v + 1) && at(u + 1, v) === at(u, v + 1) && at(u, v) !== at(u + 1, v)) out.push("corner contact " + u + v);
+  for (const v of [0, 3]) {
+    if (!at(0, v)) out.push("shut is blocked with " + (v ? "the other face" : "the printed face") + " up");
+    if (!around.some(([a, b]) => at(a, v + b))) out.push("start pocket of one cell at " + v);
   }
+  return out;
+}
+
+// ---- Every promise about a kit ----
+
+const EFFORT = [[27, 66], [63, 132], [160, 330], [300, 650]], DEPTH = [8, 12, 22, 22], LUCK = [.5, .1, .02, .02], EXTRA = {depth: 8, luck: .5};
+
+/** Everything that is wrong with a kit. Empty when it keeps all promises. */
+function complaints(kit) {
+  const out = [], need = (ok, text) => { if (!ok) out.push(text); };
+  need([kit.nx, kit.ny, kit.m, kit.gem, kit.levels.length].join() === "2,3,4,1,4", "form");
+  kit.bars.forEach((bar, i) => bar.rules.forEach((r, j) => flaws(r).forEach(x => out.push(`window ${i}${j}: ${x}`))));
+  const all = WAYS.map(pose => explore(kit, pose)), name = ([a, b]) => a > 1 ? [a ^ 2, b ^ 2].join() : [a, b].join(); // a mirror image plays the same
+
+  // Whichever way the bars are laid, the chest can be opened, and laying them anew halfway is no short cut.
+  all.forEach(({depth}, w) => need(depth < Infinity, `cannot be opened with the bars laid ${WAYS[w]}`));
+  need(relaid(kit) === Math.min(...all.map(x => x.depth)), "laying the bars anew halfway is a short cut");
+  // Every opening is used, and the kit says how far each bar comes out.
+  const used = new Set(), most = [0, 0];
+  all.forEach(({far}, w) => { for (const s of far.keys()) { const at = stops(s); for (const i of [0, 1]) { most[i] = Math.max(most[i], at[i]); for (const j of [0, 1, 2]) used.add([i, WAYS[w][i] > 1 ? 2 - j : j, 4 * at[i] + (WAYS[w][i] % 2 ? 3 - at[2 + j] : at[2 + j])].join()); } } });
+  kit.bars.forEach((bar, i) => bar.rules.forEach((r, j) => r.forEach((x, k) => need(!x || used.has([i, j, k].join()), `window ${i}${j}: nobody reaches opening ${k}`))));
+  need(String(kit.pulled) === String(most), `bars come out ${most} stops, not ${kit.pulled}`);
+
+  const locks = [...kit.levels, ...kit.extras];
+  need(new Set(locks.map(l => name(l.pose))).size === locks.length, "the same lock twice");
+  for (let t = 1; t < 4; t++) {
+    const a = kit.levels[t - 1], b = kit.levels[t];
+    need([0, 1].some(i => a.pose[i] === b.pose[i]), `level ${t + 1} lays both bars anew`);
+    need(b.effort >= 1.25 * a.effort && b.depth >= a.depth, `level ${t + 1} is not clearly harder than level ${t}`);
+  }
+  locks.forEach((level, t) => {
+    const say = text => out.push(`${t < 4 ? "level " + (t + 1) : "extra " + (t - 3)}: ${text}`), want = (ok, text) => { if (!ok) say(text); };
+    want(level.gem === 1 && String(level.start) === String([level.pose[0] > 1 ? 3 : 0, level.pose[1] > 1 ? 3 : 0, 0, 0, 0]), "does not start with everything shut");
+    const mine = explore(kit, level.pose), {far, on, depth} = mine;
+    if (depth === Infinity) return say("cannot be opened");
+    want(depth === level.depth && far.size === level.states, `opens in ${depth} pulls with ${far.size} positions, not ${level.depth} and ${level.states}`);
+    const chance = careless(mine), d = R.design(kit, level), q = R.quality(d), effort = R.effort(d)[1];
+    want(Math.abs(chance - level.luck) < 1e-4, `careless pulling opens it with chance ${chance}, not ${level.luck}`);
+    want(effort === level.effort, `effort ${effort}, not ${level.effort}`);
+    want(chance <= (LUCK[t] ?? EXTRA.luck), "careless pulling opens it too often");
+    want(depth >= (DEPTH[t] ?? EXTRA.depth), "too few pulls");
+    if (t < 4) want(effort >= EFFORT[t][0] && effort <= EFFORT[t][1], `effort ${effort} is out of place`);
+    // Real choices all along, no dull stretch, room to get lost, and shutting everything again is no second puzzle.
+    want(q.live >= .7, `choices on ${q.live} of the steps`); want(q.dull <= 4, `dull for ${q.dull} pulls`); want(far.size >= 4 * depth, "few positions");
+    const shut = R.effort({...d, kind: "flush", home: d.start, start: R.replay(d, R.solve(d).path)})[1];
+    want(shut <= 1.5 * effort, `shutting takes ${shut}`);
+    // The first pulls tell something: two give way, and the ruby drawer moves one stop and catches. Later it may wait a little.
+    const first = on.get(0), ruby = first.filter(([i]) => i === RUBY).length, stirs = [...far].find(([s]) => stops(s)[RUBY])[1];
+    want(new Set(first.map(([i]) => i)).size > 1, "only one thing moves at first");
+    if (t < 4) want(ruby === 1 || ruby === 0 && t > 1 && stirs <= 5, "the ruby drawer does not catch at once");
+  });
+  return out;
+}
+
+test("the stored kits keep every promise", () => {
+  assert.ok(kits.length > 0);
+  for (const kit of kits) assert.deepEqual(complaints(kit), [], "seed " + kit.seed);
 });
 
-test("bonus locks play well too and are none of the levels", () => {
-  for (const one of extras) { plays(one); assert.ok(one.level.depth >= 8, one.name); }
-  for (const kit of kits) {
-    const all = [...kit.levels, ...kit.extras].map(l => l.pose.join("") + l.gem);
-    assert.equal(new Set(all).size, all.length, `seed ${kit.seed}`);
+test("solutions replay stop by stop and bring out the ruby drawer", () => {
+  for (const kit of kits) for (const level of [...kit.levels, ...kit.extras]) {
+    // rules.js counts the stops of a bar on the left the other way round.
+    const at = [0, 0, 0, 0, 0], out = (bar, v) => bar < 2 && level.pose[bar] > 1 ? 3 - v : v, {path, depth} = K.solve(K.design(kit, level));
+    for (const [bar, from, to] of path) {
+      assert.equal(at[bar], out(bar, from)); assert.notEqual(from, to);
+      while (at[bar] !== out(bar, to)) { at[bar] += Math.sign(out(bar, to) - at[bar]); assert.ok(fits(kit, level.pose, at), "hits a wall"); }
+    }
+    assert.equal(at[RUBY], 3); assert.equal(path.length, level.depth); assert.equal(depth, level.depth);
   }
 });
 
 test("the quick numbers of the search are those of rules.js, for any windows", () => {
   const dice = R.random(77);
-  const same = (kit, level, runs) => {
-    const d = R.design(kit, level), quick = K.measure(kit, level, runs), answer = R.solve(d);
-    assert.equal(quick === null, answer === null);
-    if (!answer) return 0;
-    const q = R.quality(d), shut = {...d, kind: "flush", start: R.replay(d, answer.path)};
-    assert.deepEqual([quick.depth, quick.states, quick.live, quick.dull, quick.counter, quick.effort, quick.closing], [answer.depth, answer.states, q.live, q.dull, q.counter, R.effort(d, runs)[1], R.effort(shut, runs)[1]]);
-    return 1;
-  };
-  for (const {kit, level} of levels) same(kit, level, 20);
-  let opened = 0;
-  for (let k = 0; k < 300; k++) {
-    const window = () => Array.from({length: 16}, (_, c) => +(c === 0 || c === 3 || dice(20) < 15 + k % 4));
-    opened += same({...kits[0], bars: [0, 1, 2].map(() => ({rules: [0, 1, 2].map(window)}))}, {pose: [dice(2), dice(2), dice(2)], start: [0, 0, 0, 0, 0, 0], gem: dice(3)}, 20);
+  let open = 0;
+  for (let k = 0; k < 400; k++) {
+    const window = () => Array.from({length: 16}, (_, c) => +(c === 0 || c === 3 || dice(20) < 11 + k % 5)), pose = [dice(4), dice(4)];
+    const kit = {kind: "drawers", nx: 2, ny: 3, m: 4, home: [0, 0, 0, 0, 0], gem: 1, bars: [0, 1].map(() => ({rules: [window(), window(), window()]}))};
+    const level = {pose, start: [pose[0] > 1 ? 3 : 0, pose[1] > 1 ? 3 : 0, 0, 0, 0], gem: 1}, quick = K.measure(kit, level, 20), d = R.design(kit, level), answer = R.solve(d), mine = explore(kit, pose);
+    assert.equal(quick === null, answer === null); assert.equal(answer ? answer.depth : Infinity, mine.depth);
+    if (!answer) continue;
+    const q = R.quality(d), shut = {...d, kind: "flush", home: d.start, start: R.replay(d, answer.path)};
+    // A mirror image is measured the other way round, so only what does not hang on the order of pulls has to agree there.
+    assert.deepEqual([quick.depth, quick.states], [answer.depth, answer.states]);
+    assert.ok(Math.abs(quick.luck - careless(mine)) < 1e-9);
+    if (pose[0] < 2) assert.deepEqual([quick.live, quick.dull, quick.counter, quick.effort, quick.closing], [q.live, q.dull, q.counter, R.effort(d, 20)[1], R.effort(shut, 20)[1]]);
+    open++;
   }
-  assert.ok(opened > 100);
+  assert.ok(open > 100);
 });
 
 test("the same seed gives the same kit, and even a hasty search gives one that opens", () => {
   const plan = [[2, 400, 3, .5, 0], [1, 300, 1, .5, 1], [1, 60, 1, .5, 12]], hasty = [[1, 30, 3, 1, 0]];
   assert.deepEqual(K.make(5, {plan}), K.make(5, {plan}));
   assert.notDeepEqual(K.make(5, {plan}).bars, K.make(6, {plan}).bars);
-  for (let seed = 1; seed < 13; seed++) { const kit = K.make(seed, {plan: hasty}); for (const level of kit.levels) assert.equal(fewest(level, table(kit, level)), level.depth); }
+  for (let seed = 1; seed < 13; seed++) { const kit = K.make(seed, {plan: hasty}); for (const level of kit.levels) assert.equal(explore(kit, level.pose).depth, level.depth); }
   assert.deepEqual(K.make(kits[0].seed), kits[0]);
 });
 
-test("a spoiled kit is caught", () => {
-  const bad = structuredClone(kits[0]), level = bad.levels[3], path = K.solve(K.design(bad, level)).path;
-  // Close the opening the solution passes last, in the printed table.
-  const at = R.replay(K.design(bad, level), path), j = level.gem;
-  bad.bars[0].rules[j][at[0] * 4 + (level.pose[0] ? 3 - at[3 + j] : at[3 + j])] = 0;
-  assert.throws(() => R.replay(K.design(bad, level), path));
-  assert.notEqual(fewest(level, table(bad, level)), level.depth);
-  assert.ok(faults([1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]).includes("loose wall 11"));
-  assert.ok(faults([1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1]).some(x => x.startsWith("corner contact")));
+test("a spoiled kit is refused", () => {
+  const refuse = (spoil, reason) => { const kit = structuredClone(kits[0]); spoil(kit); assert.ok(complaints(kit).some(x => x.includes(reason)), reason); };
+  // Wall up the opening through which the last level is won, as a bad print would.
+  refuse(kit => {
+    const {pose} = kit.levels[3], far = explore(kit, pose).far;
+    for (const s of far.keys()) if (opened(s)) { const u = stops(s)[0]; kit.bars[0].rules[pose[0] > 1 ? 1 : 1][4 * u + (pose[0] % 2 ? 0 : 3)] = u ? 0 : 1; }
+  }, "level 4");
+  refuse(kit => { kit.bars[1].rules = kit.bars[1].rules.map(() => [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]); }, "too often");
+  refuse(kit => { kit.bars[0].rules[0] = [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; }, "loose wall 11");
+  refuse(kit => { kit.levels[1] = {...kit.levels[0]}; }, "the same lock twice");
+  refuse(kit => { kit.levels[2].depth--; }, "level 3: opens in");
+  refuse(kit => { kit.levels[3].luck /= 2; }, "level 4: careless pulling opens it with chance");
+  refuse(kit => { kit.pulled[0]++; }, "bars come out");
+  assert.ok(flaws([1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1]).some(x => x.startsWith("corner contact")));
 });
