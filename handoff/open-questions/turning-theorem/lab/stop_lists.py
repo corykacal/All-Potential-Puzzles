@@ -1,0 +1,718 @@
+#!/usr/bin/env python3
+"""Every position and every in-between stop of a twisty puzzle, in exact arithmetic.
+
+THE MODEL
+  A sphere is cut along circles into finitely many rigid pieces. Turn i has an axis a_i and a cap
+  D_i = { x on the sphere : a_i . x > d_i }. Its edge is the circle C_i = { a_i . x = d_i }.
+  Turn i is OPEN when no piece crosses C_i. An open turn may rotate everything inside D_i by any
+  angle. Think of each piece as a cone from the center through its patch, so this is also a ball with
+  cone-shaped cuts.
+
+  A SHAPE is the set of patches the pieces fill, colors ignored. Two pieces of the same outline are
+  alike. (With labels=True each piece also remembers its name and how it is turned.)
+
+  Two turns CROSS when their circles cross in two points. Any other two must have caps that do not
+  overlap, or lie on one line with nested caps. They then never disturb each other. The program
+  refuses other arrangements (a small cap inside a larger one on another axis), because there the
+  shapes come in endless families.
+
+WHAT IT LISTS
+  Angle t is a MATCH of turn i for a crossing turn j when, after the contents of D_i turn by t, none
+  of them crosses C_j. Matches are found exactly: some edge of a piece in D_i must be carried onto C_j,
+  so only finitely many angles need a test. The list holds every shape reached from the start by turns
+  that end at a match. In it, a CROSS STOP has two open turns that cross. Every motion with any partial
+  turns, several at once too, can be replaced by a walk in this list (research/universal/stop_lists.md).
+
+NUMBERS
+  Coordinates are fractions, or members of one field Q(sqrt k) through the class Root. To stay with
+  fractions use a Gram matrix: take any basis and give its table of dot products. All decisions are
+  exact. Floats appear only when an angle is printed.
+
+USE
+  from stop_lists import Puzzle, helicopter, explore
+  p = helicopter()                 # or Puzzle(axes, depth, ...)
+  g = explore(p)                   # g.states, g.depth, g.edges(), g.path(goal), g.report()
+  python3 stop_lists.py            # table of the worked examples
+"""
+from fractions import Fraction as F
+from math import acos, degrees, sqrt, gcd
+import itertools
+import sys
+import time
+
+
+# ---------------------------------------------------------------- numbers
+
+class Root:
+    """p + q*sqrt(k) with fractions p, q and one fixed whole k that is not a square."""
+    __slots__ = ('p', 'q', 'k')
+
+    def __init__(self, p, q=0, k=5):
+        self.p, self.q, self.k = F(p), F(q), k
+
+    def _c(self, o):
+        return o if isinstance(o, Root) else Root(o, 0, self.k)
+
+    def __add__(self, o):
+        o = self._c(o)
+        return Root(self.p + o.p, self.q + o.q, self.k)
+    __radd__ = __add__
+
+    def __neg__(self):
+        return Root(-self.p, -self.q, self.k)
+
+    def __sub__(self, o):
+        return self + (-self._c(o))
+
+    def __rsub__(self, o):
+        return self._c(o) - self
+
+    def __mul__(self, o):
+        o = self._c(o)
+        return Root(self.p * o.p + self.q * o.q * self.k, self.p * o.q + self.q * o.p, self.k)
+    __rmul__ = __mul__
+
+    def __truediv__(self, o):
+        o = self._c(o)
+        n = o.p * o.p - self.k * o.q * o.q
+        return self * Root(o.p / n, -o.q / n, self.k)
+
+    def __rtruediv__(self, o):
+        return self._c(o) / self
+
+    def sign(self):
+        p, q = self.p, self.q
+        if q == 0:
+            return (p > 0) - (p < 0)
+        if p == 0:
+            return 1 if q > 0 else -1
+        if (p > 0) == (q > 0):
+            return 1 if p > 0 else -1
+        big = p * p > q * q * self.k
+        return (1 if p > 0 else -1) if big else (1 if q > 0 else -1)
+
+    def __eq__(self, o):
+        o = self._c(o)
+        return self.p == o.p and self.q == o.q
+
+    def __hash__(self):
+        return hash(self.p) if self.q == 0 else hash((self.p, self.q))
+
+    def __lt__(self, o):
+        return (self - o).sign() < 0
+
+    def __gt__(self, o):
+        return (self - o).sign() > 0
+
+    def __le__(self, o):
+        return (self - o).sign() <= 0
+
+    def __ge__(self, o):
+        return (self - o).sign() >= 0
+
+    def __float__(self):
+        return float(self.p) + float(self.q) * sqrt(self.k)
+
+    def __repr__(self):
+        return f'({self.p}+{self.q}r{self.k})'
+
+
+def sgn(x):
+    return x.sign() if isinstance(x, Root) else (x > 0) - (x < 0)
+
+
+def sign_root(a, b, w):
+    """Sign of a + b*sqrt(w), w >= 0, exactly."""
+    sa, sb = sgn(a), sgn(b) if sgn(w) else 0
+    if sa == 0 or sb == 0 or sa == sb:
+        return sa or sb
+    return sa if sgn(a * a - b * b * w) > 0 else (0 if a * a == b * b * w else sb)
+
+
+def num(x):
+    return x if isinstance(x, Root) else F(x)
+
+
+# ---------------------------------------------------------------- geometry
+
+class Space:
+    """Three-space with an exact table of dot products and a sphere of squared radius rr."""
+
+    def __init__(self, gram=None, rr=1):
+        g = gram or ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+        self.g = tuple(tuple(num(x) for x in r) for r in g)
+        self.rr = num(rr)
+        self.one = tuple(tuple(F(int(i == j)) for j in range(3)) for i in range(3))
+
+    def low(self, u):
+        return tuple(sum(self.g[i][j] * u[j] for j in range(3)) for i in range(3))
+
+    def dot(self, u, v):
+        w = self.low(v)
+        return u[0] * w[0] + u[1] * w[1] + u[2] * w[2]
+
+    def normal(self, u, v):
+        """A vector at right angles to u and v. Its direction follows one fixed handedness."""
+        a, b = self.low(u), self.low(v)
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    def turn(self, a, b, c):
+        """The rotation about a that carries b to c. Needs a.b = a.c, b.b = c.c, b not along a."""
+        if b == c:
+            return self.one
+        n1, n2 = self.normal(a, b), tuple(x - y for x, y in zip(b, c))
+        return mul(self.mirror(n2), self.mirror(n1))
+
+    def mirror(self, n):
+        low, q = self.low(n), self.dot(n, n)
+        return tuple(tuple(self.one[i][j] - 2 * n[i] * low[j] / q for j in range(3)) for i in range(3))
+
+    def meet(self, c1, c2):
+        """Points where two circles (a, d) cross: [(u, n, w)] for u + n sqrt(w) and u - n sqrt(w).
+        Returns 2, 1 (touch), 0 (apart) or -1 (same axis) with the point data."""
+        (a, d), (b, e) = c1, c2
+        aa, ab, bb = self.dot(a, a), self.dot(a, b), self.dot(b, b)
+        det = aa * bb - ab * ab
+        if sgn(det) == 0:
+            return -1, None
+        x, y = (d * bb - e * ab) / det, (e * aa - d * ab) / det
+        u = tuple(x * p + y * q for p, q in zip(a, b))
+        n = self.normal(a, b)
+        w = (self.rr - self.dot(u, u)) / self.dot(n, n)
+        s = sgn(w)
+        return (2 if s > 0 else 1 if s == 0 else 0), (u, n, w)
+
+
+def mul(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def act(m, v):
+    return tuple(m[i][0] * v[0] + m[i][1] * v[1] + m[i][2] * v[2] for i in range(3))
+
+
+def neg(v):
+    return tuple(-x for x in v)
+
+
+def same_circle(c1, c2):
+    return c1 == c2 or (c1[0] == neg(c2[0]) and c1[1] == -c2[1])
+
+
+class Puzzle:
+    """axes     list of axis vectors. Cuts that can be carried onto each other need axes of one length.
+    depth    one number or a list: turn i moves the part with a_i . x > d_i.
+    gram     table of dot products of the basis (default: ordinary coordinates).
+    rr       squared radius of the sphere.
+    extra    further cuts (axis, depth) that are not turns.
+    glue     list of groups of cells to join into one piece. Each cell is named by its set of caps,
+             for example {0, 2} for the part inside caps 0 and 2 only. Extra cuts count on from the turns.
+    names    names of the turns.
+    """
+
+    def __init__(self, axes, depth=1, gram=None, rr=1, extra=(), glue=(), names=None, title=''):
+        self.sp = Space(gram, rr)
+        self.m = len(axes)
+        ds = list(depth) if isinstance(depth, (list, tuple)) else [depth] * self.m
+        self.cuts = [(tuple(num(x) for x in a), num(d)) for a, d in zip(axes, ds)]
+        self.cuts += [(tuple(num(x) for x in a), num(d)) for a, d in extra]
+        self.names = list(names) if names else [str(i) for i in range(self.m)]
+        self.title = title
+        for a, d in self.cuts:
+            if sgn(d * d - self.sp.dot(a, a) * self.sp.rr) >= 0:
+                raise ValueError('a cut misses the sphere')
+        self._pairs()
+        self._arrange()
+        self._glue(glue)
+
+    # how turns meet
+    def _pairs(self):
+        sp, m = self.sp, self.m
+        self.crossing = [[False] * m for _ in range(m)]
+        for i, j in itertools.combinations(range(m), 2):
+            kind, _ = sp.meet(self.cuts[i], self.cuts[j])
+            if kind == 2:
+                self.crossing[i][j] = self.crossing[j][i] = True
+            elif kind >= 0:
+                # not crossing: is the middle of each cap outside the other?
+                if self._nested(i, j):
+                    raise ValueError(f'caps {i} and {j} are nested on different axes: shapes may come in '
+                                     'endless families, so there is no finite list')
+        self.cross_list = [[j for j in range(m) if self.crossing[i][j]] for i in range(m)]
+
+    def _nested(self, i, j):
+        """For circles that do not cross: do the caps overlap?"""
+        sp = self.sp
+        # a_j.x on circle i runs over m +- r. Caps are apart when circle i is outside D_j and circle j outside D_i.
+        return self.circle_side(self.cuts[i], self.cuts[j]) > 0 or self.circle_side(self.cuts[j], self.cuts[i]) > 0
+
+    def circle_side(self, c, e):
+        """c, e circles that do not cross. +1 if c lies in the cap of e, -1 if outside (touching allowed),
+        0 if they are the same circle."""
+        sp = self.sp
+        (a, d), (b, h) = c, e
+        aa = sp.dot(a, a)
+        ab = sp.dot(a, b)
+        mid = ab * d / aa - h
+        rad2 = (sp.dot(b, b) - ab * ab / aa) * (sp.rr - d * d / aa)
+        lo, hi = sign_root(mid, -1, rad2), sign_root(mid, 1, rad2)
+        if lo >= 0 and hi > 0:
+            return 1
+        if hi <= 0 and lo < 0:
+            return -1
+        if lo == 0 and hi == 0:
+            return 0
+        raise ValueError('circles cross')
+
+    # the cells of the starting cut pattern
+    def _arrange(self):
+        sp, cuts = self.sp, self.cuts
+        n = len(cuts)
+        for c1, c2 in itertools.combinations(range(n), 2):
+            if same_circle(cuts[c1], cuts[c2]):
+                raise ValueError(f'cuts {c1} and {c2} are the same circle')
+        # corners: every point where circles meet, as (i, j, +-1); merge equal points
+        self.points = []      # (u, n, w, s)
+        on = [[] for _ in range(n)]
+        for i, j in itertools.combinations(range(n), 2):
+            kind, data = sp.meet(cuts[i], cuts[j])
+            if kind <= 0:
+                continue
+            for s in ((1, -1) if kind == 2 else (0,)):
+                p = data + (s,)
+                hit = [k for k, q in enumerate(self.points) if self.same_point(p, q)]
+                k = hit[0] if hit else len(self.points)
+                if not hit:
+                    self.points.append(p)
+                for c in (i, j):
+                    if k not in on[c]:
+                        on[c].append(k)
+        # the patches beside each arc, and which circles bound which patch
+        bound = {}            # sign vector -> set of bounding circles
+        arcs = 0
+        for c in range(n):
+            pts = on[c]
+            arcs += max(1, len(pts))
+            for k in pts or [None]:
+                sv = []
+                for e in range(n):
+                    if e == c:
+                        sv.append(0)
+                    elif k is None:
+                        s = self.circle_side(cuts[c], cuts[e])
+                        sv.append(s)
+                    else:
+                        sv.append(self.just_after(self.points[k], cuts[c], cuts[e]))
+                for s in (1, -1):
+                    v = tuple(s if e == c else x for e, x in enumerate(sv))
+                    bound.setdefault(v, set()).add(c)
+        # count faces by Euler: V - E + F = 1 + number of parts of the drawing
+        par = list(range(n))
+
+        def find(x):
+            while par[x] != x:
+                x = par[x]
+            return x
+        loops = sum(1 for c in range(n) if not on[c])
+        for c1, c2 in itertools.combinations(range(n), 2):
+            if set(on[c1]) & set(on[c2]):
+                par[find(c1)] = find(c2)
+        parts = len({find(c) for c in range(n)})
+        faces = 1 + parts - (len(self.points) + loops) + arcs
+        if faces != len(bound):
+            self._one_patch_each(on, bound, parts)
+        self.cells = sorted(bound, key=lambda v: [-x for x in v])
+        self.bound = bound
+
+    def _one_patch_each(self, on, bound, parts):
+        """Two patches lie in the same caps. That is harmless only for patches outside every cap: they
+        never move and count as one fixed piece. Check that the repeats are all of that sort."""
+        sp, cuts, n = self.sp, self.cuts, len(self.cuts)
+        outside = tuple([-1] * n)
+        ends = {}                       # patch -> list of (corner, corner) for its edges
+        for c in range(n):
+            if not on[c]:
+                raise ValueError('patches with the same caps beside a separate circle: not supported')
+            a = cuts[c][0]
+            base = self._float(self.points[on[c][0]])
+            def turn_angle(k):
+                # position along circle c in the direction used by just_after
+                from math import atan2
+                x = self._float(self.points[k])
+                fa = [float(t) for t in a]
+                na = self._fdot(fa, fa)
+                mid = [self._fdot(fa, base) / na * t for t in fa]
+                u = [p - q for p, q in zip(base, mid)]
+                v = [p - q for p, q in zip(x, mid)]
+                w = self._fnormal(fa, u)
+                return atan2(self._fdot(v, w) / sqrt(self._fdot(w, w)), self._fdot(v, u) / sqrt(self._fdot(u, u))) % 6.283185307179586
+            order = sorted((0.0 if k == on[c][0] else turn_angle(k), k) for k in on[c])
+            gaps = [q[0] - p[0] for p, q in zip(order, order[1:])] + [6.283185307179586 - order[-1][0]]
+            if min(gaps) < 1e-7:
+                raise ValueError('two corners are too close to order safely')
+            for (_, k), (_, l) in zip(order, order[1:] + order[:1]):
+                for s in (1, -1):
+                    v = tuple(s if e == c else self.just_after(self.points[k], cuts[c], cuts[e]) for e in range(n))
+                    ends.setdefault(v, []).append((k, l))
+        for v, es in ends.items():
+            if v == outside:
+                continue
+            count = {}
+            for k, l in es:
+                count[k] = count.get(k, 0) + 1
+                count[l] = count.get(l, 0) + 1
+            reach, todo = {es[0][0]}, [es[0][0]]
+            while todo:
+                x = todo.pop()
+                for k, l in es:
+                    for y, z in ((k, l), (l, k)):
+                        if y == x and z not in reach:
+                            reach.add(z)
+                            todo.append(z)
+            if set(count) != reach or any(x != 2 for x in count.values()):
+                raise ValueError(f'two patches lie in the same caps {[i for i, s in enumerate(v) if s > 0]}, '
+                                 'which this program does not separate')
+
+    def _float(self, p):
+        u, n, w, s = p
+        r = s * sqrt(float(w)) if s else 0.0
+        return [float(a) + r * float(b) for a, b in zip(u, n)]
+
+    def _fdot(self, u, v):
+        return sum(float(self.sp.g[i][j]) * u[i] * v[j] for i in range(3) for j in range(3))
+
+    def _fnormal(self, u, v):
+        g = [[float(x) for x in r] for r in self.sp.g]
+        a = [sum(g[i][j] * u[j] for j in range(3)) for i in range(3)]
+        b = [sum(g[i][j] * v[j] for j in range(3)) for i in range(3)]
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+    def same_point(self, p, q):
+        sp = self.sp
+        (u, n, w, s), (u2, n2, w2, s2) = p, q
+        for k in range(3):
+            # u_k - u2_k + s n_k sqrt(w) - s2 n2_k sqrt(w2) = 0 ?
+            d = u[k] - u2[k]
+            a, b = s * n[k], s2 * n2[k]
+            # a sqrt(w) - b sqrt(w2) = -d
+            sa, sb = sgn(a) if sgn(w) else 0, sgn(b) if sgn(w2) else 0
+            l2, r2 = a * a * w, b * b * w2
+            # both sides squared: l2 + r2 - 2 a b sqrt(w w2) = d^2
+            if sign_root(l2 + r2 - d * d, -2 * a * b, w * w2) != 0:
+                return False
+            # sign of a sqrt(w) - b sqrt(w2)
+            left = (sa or -sb) if sa != sb else sa * sgn(l2 - r2)
+            if sa == 0 and sb == 0:
+                left = 0
+            if left != -sgn(d):
+                return False
+        return True
+
+    def value(self, p, c):
+        """Sign of a.p - d for a corner p."""
+        u, n, w, s = p
+        a, d = c
+        return sign_root(self.sp.dot(a, u) - d, s * self.sp.dot(a, n), w)
+
+    def just_after(self, p, c, e):
+        """Side of circle e on which circle c runs just after its point p (fixed direction of travel)."""
+        v = self.value(p, e)
+        if v:
+            return v
+        # derivative of b.x along the direction a x p, which is proportional to normal(b, a) . p
+        u, n, w, s = p
+        t = self.sp.normal(e[0], c[0])
+        v = sign_root(self.sp.dot(t, u), s * self.sp.dot(t, n), w)
+        if v:
+            return v
+        return self.circle_side(c, e)          # the circles touch at p
+
+    def _glue(self, glue):
+        names = {frozenset(i for i, s in enumerate(v) if s > 0): k for k, v in enumerate(self.cells)}
+        self.cell_names = {k: n for n, k in names.items()}
+        owner = {}
+        groups = []
+        for g in glue:
+            ids = [names[frozenset(x)] for x in g]
+            groups.append(ids)
+            owner.update({i: 1 for i in ids})
+        groups += [[k] for k in range(len(self.cells)) if k not in owner]
+        self.pieces = sorted(groups)
+
+    # does circle c (given in the home frame) cross patch v?  returns 'x', +1 (inside the cap) or -1
+    def patch_side(self, v, c):
+        sp, cuts = self.sp, self.cuts
+        for k, s in enumerate(v):
+            if cuts[k] == c:
+                return s
+            if same_circle(cuts[k], c):
+                return -s
+        pts = []
+        for k, s in enumerate(v):
+            kind, data = sp.meet(c, cuts[k])
+            if kind == 2:
+                pts += [data + (1,), data + (-1,)]
+            else:
+                side = self.circle_side(c, cuts[k])
+                if side != s:            # the whole circle is outside this patch
+                    return self._rest(v, c)
+        ok = not pts
+        for p in pts:
+            if all(self.just_after(p, c, cuts[k]) == s for k, s in enumerate(v)):
+                ok = True
+                break
+        return 'x' if ok else self._rest(v, c)
+
+    def _rest(self, v, c):
+        """The patch misses circle c, so it lies on one side. Look at one of its edges."""
+        sp, cuts = self.sp, self.cuts
+        for k in sorted(self.bound[v]):
+            others = [e for e in range(len(cuts)) if e != k]
+            pts = []
+            for e in others + ['c']:
+                circ = c if e == 'c' else cuts[e]
+                kind, data = sp.meet(cuts[k], circ)
+                if kind == 2:
+                    pts += [data + (1,), data + (-1,)]
+                elif kind == 1:
+                    pts += [data + (0,)]
+            if not pts:
+                return self.circle_side(cuts[k], c)
+            for p in pts:
+                if all(self.just_after(p, cuts[k], cuts[e]) == v[e] for e in others):
+                    s = self.just_after(p, cuts[k], c)
+                    if s:
+                        return s
+        raise AssertionError('no edge found')
+
+
+# ---------------------------------------------------------------- places
+
+class Explorer:
+    """Tables of the places that pieces can take, filled on demand. A state is a whole number whose
+    bits are place numbers."""
+
+    def __init__(self, puzzle, labels=False):
+        self.p = puzzle
+        self.labels = labels
+        self.key = {}
+        self.where = []                  # place -> (piece, motion)
+        m = puzzle.m
+        self.inside = [0] * m            # masks of places inside cap i
+        self.across = [0] * m            # masks of places that cross circle i
+        self.known = 0
+        self.edges_at = []               # place -> list of circles bounding it
+        self.turned = {}                 # (place, motion) -> place
+        self.match_cache = [dict() for _ in range(m)]
+        self.move_cache = {}
+        self.angles = [dict() for _ in range(m)]     # motion -> angle number, for turn i
+        self.all_angles = {}
+        one = puzzle.sp.one
+        self.start = 0
+        self.home = []
+        for q in range(len(puzzle.pieces)):
+            k = self.place(q, one)
+            self.home.append(k)
+            self.start |= 1 << k
+
+    def place(self, q, g):
+        pz = self.p
+        name = []
+        for cell in pz.pieces[q]:
+            v = pz.cells[cell]
+            name.append(frozenset((act(g, pz.cuts[k][0]) if v[k] > 0 else neg(act(g, pz.cuts[k][0])),
+                                   v[k] * pz.cuts[k][1]) for k in pz.bound[v]))
+        name = (q, g) if self.labels else frozenset(name)
+        k = self.key.get(name)
+        if k is not None:
+            return k
+        k = self.key[name] = len(self.where)
+        self.where.append((q, g))
+        back = inverse(pz.sp, g)
+        for i in range(pz.m):
+            a, d = pz.cuts[i]
+            c = (act(back, a), d)
+            sides = {pz.patch_side(pz.cells[cell], c) for cell in pz.pieces[q]}
+            if sides == {1}:
+                self.inside[i] |= 1 << k
+            elif sides != {-1}:
+                self.across[i] |= 1 << k
+        seen = set()
+        for cell in pz.pieces[q]:
+            v = pz.cells[cell]
+            for e in pz.bound[v]:
+                seen.add((act(g, pz.cuts[e][0]), pz.cuts[e][1]))
+        self.edges_at.append(sorted(seen, key=repr))
+        return k
+
+    def is_open(self, state, i):
+        return not state & self.across[i]
+
+    def open_turns(self, state):
+        return [i for i in range(self.p.m) if not state & self.across[i]]
+
+    def turn_place(self, k, r):
+        t = self.turned.get((k, r))
+        if t is None:
+            q, g = self.where[k]
+            t = self.turned[(k, r)] = self.place(q, mul(r, g))
+        return t
+
+    def turn_mask(self, mask, r):
+        out = 0
+        for k in bits(mask):
+            out |= 1 << self.turn_place(k, r)
+        return out
+
+    def matches(self, i, content):
+        """{motion: (turned contents, turns j whose circle they now leave free)} for turn i."""
+        got = self.match_cache[i].get(content)
+        if got is not None:
+            return got
+        sp, cuts = self.p.sp, self.p.cuts
+        ai = cuts[i][0]
+        cand = {}
+        for k in bits(content):
+            for (b, d) in self.edges_at[k]:
+                for bb, dd in ((b, d), (neg(b), -d)):
+                    h, size = None, None
+                    for j in self.p.cross_list[i]:
+                        aj, dj = cuts[j]
+                        if dd != dj:
+                            continue
+                        if h is None:
+                            h, size = sp.dot(ai, bb), sp.dot(bb, bb)
+                        if h == sp.dot(ai, aj) and size == sp.dot(aj, aj):
+                            cand[sp.turn(ai, bb, aj)] = 1
+        got = {}
+        for r in cand:
+            new = self.turn_mask(content, r)
+            free = [j for j in self.p.cross_list[i] if not new & self.across[j]]
+            if free:
+                got[r] = (new, free)
+        self.match_cache[i][content] = got
+        return got
+
+    def moves(self, state):
+        """[(i, motion, new state)] for every open turn and every match that changes the state."""
+        out = []
+        for i in range(self.p.m):
+            if state & self.across[i]:
+                continue
+            content = state & self.inside[i]
+            rest = state ^ content
+            for r, (new, free) in self.matches(i, content).items():
+                t = rest | new
+                if t != state:
+                    out.append((i, r, t))
+        return out
+
+    def is_cross_stop(self, state):
+        o = self.open_turns(state)
+        return any(self.p.crossing[i][j] for i, j in itertools.combinations(o, 2))
+
+    def angle(self, i, r):
+        """Angle in degrees of motion r about axis i (for print only), from 0 up to 360."""
+        sp = self.p.sp
+        a = self.p.cuts[i][0]
+        c = (sum(r[k][k] for k in range(3)) - 1) / 2
+        t = degrees(acos(max(-1.0, min(1.0, float(c)))))
+        e = next(x for x in sp.one if sgn(sp.dot(sp.normal(a, x), sp.normal(a, x))))
+        s = sgn(sp.dot(act(r, e), sp.normal(a, e)))
+        return t if s >= 0 else 360 - t
+
+    def cosine(self, r):
+        return (sum(r[k][k] for k in range(3)) - 1) / 2
+
+
+def inverse(sp, g):
+    """Inverse of a rotation for the table of dot products: G^-1 g^T G, found by solving with cofactors."""
+    a = g
+    c = [[a[(i + 1) % 3][(j + 1) % 3] * a[(i + 2) % 3][(j + 2) % 3]
+          - a[(i + 1) % 3][(j + 2) % 3] * a[(i + 2) % 3][(j + 1) % 3] for j in range(3)] for i in range(3)]
+    det = sum(a[0][j] * c[0][j] for j in range(3))
+    return tuple(tuple(c[j][i] / det for j in range(3)) for i in range(3))
+
+
+def bits(x):
+    while x:
+        low = x & -x
+        yield low.bit_length() - 1
+        x ^= low
+
+
+# ---------------------------------------------------------------- search
+
+class Graph:
+    def __init__(self, ex, depth, back, complete):
+        self.ex, self.depth, self.back, self.complete = ex, depth, back, complete
+
+    @property
+    def states(self):
+        return self.depth.keys()
+
+    def path(self, goal):
+        """Shortest list of (turn, motion, state after it) from the start."""
+        out = []
+        s = goal
+        while self.back[s] is not None:
+            prev, i, r = self.back[s]
+            out.append((i, r, s))
+            s = prev
+        return out[::-1]
+
+
+def explore(puzzle, labels=False, limit=10 ** 7, start=None, goal=None, keep_back=True, allow=None, quiet=True):
+    """Breadth-first search over all shapes at matches. allow(ex, state) -> bool can forbid stops (for
+    instance to see what whole turns alone reach). goal(ex, state) -> bool ends the search early."""
+    ex = puzzle if isinstance(puzzle, Explorer) else Explorer(puzzle, labels)
+    s0 = ex.start if start is None else start
+    depth = {s0: 0}
+    back = {s0: None}
+    layer = [s0]
+    d = 0
+    complete = True
+    t0 = time.time()
+    found = s0 if goal and goal(ex, s0) else None
+    while layer and found is None:
+        d += 1
+        nxt = []
+        for s in layer:
+            for i, r, t in ex.moves(s):
+                if t in depth or (allow and not allow(ex, t)):
+                    continue
+                depth[t] = d
+                if keep_back:
+                    back[t] = (s, i, r)
+                nxt.append(t)
+                if goal and goal(ex, t):
+                    found = t
+                    break
+            if found is not None:
+                break
+        if len(depth) > limit:
+            complete = False
+            break
+        layer = nxt
+        if not quiet:
+            print(d, len(nxt), len(depth), len(ex.where), round(time.time() - t0, 1), flush=True)
+    g = Graph(ex, depth, back, complete and found is None)
+    g.found = found
+    return g
+
+
+# ---------------------------------------------------------------- examples
+
+def helicopter(extra_turns=True):
+    """Helicopter Cube: 12 turns about the middles of the edges, cuts through the middles of the faces."""
+    axes = [(s, t, 0) for s in (1, -1) for t in (1, -1)]
+    axes += [(s, 0, t) for s in (1, -1) for t in (1, -1)]
+    axes += [(0, s, t) for s in (1, -1) for t in (1, -1)]
+    return Puzzle(axes, 1, title='Helicopter Cube')
+
+
+def jumble_prism():
+    """Jumble Prism: six turns. Basis lengths 1, sqrt 3, sqrt 3 make every number a fraction."""
+    axes = [(2, 0, 1), (-1, 1, 1), (-1, -1, 1), (2, 0, -1), (-1, 1, -1), (-1, -1, -1)]
+    # cap radius between 49.1 and 67.8 degrees: cos^2 = d^2 / (7 rr). d = 1, rr = 4/7 gives 60 degrees.
+    return Puzzle(axes, 1, gram=((1, 0, 0), (0, 3, 0), (0, 0, 3)), rr=F(4, 7), title='Jumble Prism')

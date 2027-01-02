@@ -1,38 +1,111 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+A puzzle with a hidden start.
+
+A player sees a reading, and the true state behind it stays hidden. Play starts in a state that the
+player does not know. In each round the keeper asks for a move that is allowed at the present
+reading, and the player answers with one command. A command may be blocked in some states, and it
+may have several outcomes. The player loses when the command is blocked or when its outcome does
+not show a reading that the request allows. Play has no end. A strategy sees the first reading, the
+requests, its own commands and the later readings. It wins from a set of states if it never loses,
+whichever state of the set is the true one.
+
+The note is `research/universal/hidden_start_games.md`. Its second reading is
+`research/universal/hidden_start_games_review.md`.
+
+What is proved:
+
+* `know_exact`. After any past the states that are still possible are exactly the set `Know`, which
+  is computed from the past by following the commands.
+* `solve` and `memory`. Some strategy wins from a set of states with one reading exactly when the
+  set belongs to the greatest closed family (`good_closed`, `good_greatest`). One rule that looks
+  only at the set of possible states and the request then wins from every such set.
+* `nothing_learned` and `eyes_closed`. If a request names exactly one next reading, the readings
+  teach a winning player nothing. She can win with closed eyes, hearing only the requests.
+* `resume`, `star_rule` and `foresight`. If play may start at any reading, some strategy wins
+  exactly when for each reading and request one command is safe for all states with this reading.
+  Then a rule that looks only at the present reading wins. Knowing all requests in advance does
+  not help.
+* `equal_fibers`, `onto_fiber` and `stays_whole`. For commands that never join two states, with
+  readings that lead to each other, this local condition makes all sets of states with one
+  reading equally large, and a safe command maps such a set onto the next one.
+* `home_star` and `home_smallest`. For play from a home reading the same condition decides when all
+  these sets are equally large. Otherwise the home set must be a smallest one.
+* `silent_useless`. Commands that keep the reading cannot help such a player.
+* `few_sets`. In winning play with such commands the set of possible states is determined by one
+  command for each step of a way home. This bounds the sets to compare by `|C| ^ k`.
+* `same_strategies` and `same_knowledge`. A machine has the same winning strategies as the puzzle
+  and teaches the same, if every motion is a move and every move can be made from **every** pose
+  that shows its start. `some_pose_is_not_enough` shows that some pose is not enough.
+* `cups_part`, `cups_all`, `second_press`, `four_needed` and `three_with_choice`. The two puzzles of
+  the note, and the exact number of states for a failure at a later move.
+* `token_game`. A program with registers and two players becomes a puzzle with a hidden start. The
+  player wins exactly when the program can go on forever. One command goes home from everywhere.
+* `exact_return`. The same for the harder goal of bringing every hidden state back at each visit
+  home. Here every command only flips bits, so that commands commute and can be undone, and it
+  works from all states with its reading or from none (`blocked_or_onto`, `commute`). All readings
+  lead to each other (`exact_joined`), and without the harder goal the puzzle is easy
+  (`exact_star`). `return_matters` gives one program of each kind.
+
+A loss happens after finitely many rounds. So `Wins` speaks about every finite piece of play, and
+`wins_iff_streams` says the same for every endless list of requests.
+
+What is not here: complexity classes. Alternating machines with polynomial space are such programs
+with registers, and for them the question `Lives` is EXPTIME-complete by published theorems. The
+file proves that the two constructions are correct, and it does not count their size.
+-/
 namespace HiddenStarts
 
+/-! ### Games, play and strategies -/
+
+/-- A puzzle with hidden states `Q`, readings `O`, requests `M` and commands `C`. -/
 structure Game (Q O M C : Type) where
+  /-- The reading of a hidden state. -/
   read : Q → O
+  /-- Command `c` may take `q` to `p`. It is blocked at `q` if there is no such `p`. -/
   step : C → Q → Q → Prop
+  /-- The keeper may ask for `m` at the reading `o`. -/
   asks : O → M → Prop
+  /-- The next reading may be `o'` when `m` was asked for at the reading `o`. -/
   allow : O → M → O → Prop
+  /-- The keeper always has something to ask for. -/
   busy : ∀ o, ∃ m, asks o m
 
+/-- What the player has seen after the first reading, newest round first: the request, the own
+command and the new reading. -/
 abbrev Past (O M C : Type) := List (M × C × O)
 
+/-- The first reading, the past and the present request determine the command. -/
 abbrev Strategy (O M C : Type) := O → Past O M C → M → C
 
 variable {Q O M C : Type}
 
+/-- Command `c` is not blocked at `q`, and every outcome has a reading that the request allows. -/
 def Safe (G : Game Q O M C) (m : M) (c : C) (q : Q) : Prop :=
   (∃ p, G.step c q p) ∧ ∀ p, G.step c q p → G.allow (G.read q) m (G.read p)
 
+/-- `Play G σ q₀ h q`: with the strategy `σ` and the hidden start `q₀` the past can be `h` with the
+hidden state `q` at its end. -/
 inductive Play (G : Game Q O M C) (σ : Strategy O M C) (q₀ : Q) : Past O M C → Q → Prop
   | start : Play G σ q₀ [] q₀
   | move {h q m p} : Play G σ q₀ h q → G.asks (G.read q) m →
       G.step (σ (G.read q₀) h m) q p →
       Play G σ q₀ ((m, σ (G.read q₀) h m, G.read p) :: h) p
 
+/-- The strategy never gives an unsafe command, whichever state of `B` is the true start. -/
 def Wins (G : Game Q O M C) (σ : Strategy O M C) (B : Q → Prop) : Prop :=
   ∀ q₀, B q₀ → ∀ h q, Play G σ q₀ h q → ∀ m, G.asks (G.read q) m →
     Safe G m (σ (G.read q₀) h m) q
 
+/-- All hidden states with the reading `o`. -/
 def Fiber (G : Game Q O M C) (o : O) : Q → Prop := fun q => G.read q = o
 
+/-- The present reading. -/
 def now (o₀ : O) : Past O M C → O
   | [] => o₀
   | (_, _, o) :: _ => o
 
+/-- The requests, newest first. -/
 def asked (h : Past O M C) : List M := h.map (·.1)
 
 section Basics
@@ -48,10 +121,13 @@ theorem Wins.mono (w : Wins G σ B) (sub : ∀ q, B' q → B q) : Wins G σ B' :
 
 /-! ### Requests announced in advance -/
 
+/-- The requests of the past are the first ones of the list `ms`. -/
 def Follows (ms : Nat → M) : Past O M C → Prop
   | [] => True
   | e :: h => e.1 = ms h.length ∧ Follows ms h
 
+/-- The strategy never loses while the keeper reads the requests from the list `ms`. Play ends
+without a loss if the list asks for something that the keeper may not ask. -/
 def WinsOn (G : Game Q O M C) (ms : Nat → M) (σ : Strategy O M C) (B : Q → Prop) : Prop :=
   ∀ q₀, B q₀ → ∀ h q, Play G σ q₀ h q → Follows ms h → G.asks (G.read q) (ms h.length) →
     Safe G (ms h.length) (σ (G.read q₀) h (ms h.length)) q
@@ -59,7 +135,7 @@ def WinsOn (G : Game Q O M C) (ms : Nat → M) (σ : Strategy O M C) (B : Q → 
 theorem Follows.congr {ms ns : Nat → M} : ∀ {h : Past O M C}, (∀ i, i < h.length → ms i = ns i) →
     Follows ms h → Follows ns h
   | [], _, _ => trivial
-  | _ :: h, e, f => ⟨f.1.trans (e _ (Nat.lt_succ_self _)),
+  | _ :: _, e, f => ⟨f.1.trans (e _ (Nat.lt_succ_self _)),
       f.2.congr fun i l => e i (Nat.lt_succ_of_lt l)⟩
 
 theorem stream (m : M) : ∀ h : Past O M C, ∃ ms : Nat → M, Follows ms h ∧ ms h.length = m
@@ -75,6 +151,7 @@ theorem stream (m : M) : ∀ h : Past O M C, ∃ ms : Nat → M, Follows ms h �
     · show (if h.length + 1 = h.length + 1 then m else _) = m
       rw [if_pos rfl]
 
+/-- Winning means winning against every endless list of requests. -/
 theorem wins_iff_streams : Wins G σ B ↔ ∀ ms, WinsOn G ms σ B := by
   constructor
   · intro w ms q₀ b h q p _ a
@@ -89,9 +166,11 @@ end Basics
 
 /-! ### What the player can know -/
 
+/-- The possible states after command `c` if the new reading is `o`. -/
 def After (G : Game Q O M C) (c : C) (B : Q → Prop) (o : O) : Q → Prop :=
   fun p => ∃ q, B q ∧ G.step c q p ∧ G.read p = o
 
+/-- The states that are still possible after a past, if the start was in `B`. -/
 def Know (G : Game Q O M C) (B : Q → Prop) : Past O M C → Q → Prop
   | [] => B
   | (_, c, o) :: h => After G c (Know G B h) o
@@ -106,6 +185,8 @@ theorem know_of_play {q₀ p : Q} {h : Past O M C} (b : B q₀) (w : Play G σ q
   | start => exact b
   | move _ _ s ih => exact ⟨_, ih, s, rfl⟩
 
+/-- `Know` is exactly what the player can work out. For a past that can be seen at all, it holds the
+ends of all plays that fit this past. -/
 theorem know_exact (one : ∀ q, B q → G.read q = o₀) {h : Past O M C}
     (seen : ∃ q₀ q, B q₀ ∧ Play G σ q₀ h q) (p : Q) :
     Know G B h p ↔ ∃ q₀, B q₀ ∧ Play G σ q₀ h p := by
@@ -114,7 +195,7 @@ theorem know_exact (one : ∀ q, B q → G.read q = o₀) {h : Past O M C}
     obtain ⟨q₁, q, b, w⟩ := seen
     induction w generalizing p with
     | start => exact ⟨p, k, .start⟩
-    | @move h q m p₁ w a s ih =>
+    | @move h q m p₁ w a _ ih =>
       obtain ⟨q', k', s', r⟩ := k
       obtain ⟨q₀, b₀, w₀⟩ := ih q' k'
       have e : G.read q₀ = G.read q₁ := (one _ b₀).trans (one _ b).symm
@@ -131,19 +212,24 @@ end Knowledge
 
 /-! ### The greatest family -/
 
+/-- Command `c` is safe for all states of `B`, and every possible new set belongs to `W`. -/
 def Answer (G : Game Q O M C) (W : (Q → Prop) → Prop) (B : Q → Prop) (m : M) (c : C) : Prop :=
   (∀ q, B q → Safe G m c q) ∧ ∀ o, (∃ p, After G c B o p) → W (After G c B o)
 
+/-- A family of nonempty sets with one reading each, in which every request has an answer. -/
 def Closed (G : Game Q O M C) (W : (Q → Prop) → Prop) : Prop :=
   ∀ B, W B → (∃ q, B q) ∧ ∃ o, (∀ q, B q → G.read q = o) ∧
     ∀ m, G.asks o m → ∃ c, Answer G W B m c
 
+/-- Membership in the greatest closed family. -/
 def Good (G : Game Q O M C) (B : Q → Prop) : Prop := ∃ W, Closed G W ∧ W B
 
 open Classical in
+/-- A good command for the set `B` and the request `m`. -/
 noncomputable def pick (G : Game Q O M C) [Nonempty C] (B : Q → Prop) (m : M) : C :=
   if h : ∃ c, Answer G (Good G) B m c then h.choose else Classical.choice inferInstance
 
+/-- The strategy that remembers only the set of possible states. -/
 noncomputable def recallSet (G : Game Q O M C) [Nonempty C] (B : Q → Prop) : Strategy O M C :=
   fun _ h m => pick G (Know G B h) m
 
@@ -165,7 +251,7 @@ theorem good_play [Nonempty C] (g : Good G B) {q₀ q : Q} (b : B q₀) {h : Pas
     (w : Play G (recallSet G B) q₀ h q) : Good G (Know G B h) ∧ Know G B h q := by
   induction w with
   | start => exact ⟨g, b⟩
-  | @move h q m p w a s ih =>
+  | @move h q m p _ a s ih =>
     obtain ⟨g', k⟩ := ih
     obtain ⟨_, o, one, f⟩ := good_closed _ g'
     have ex : ∃ c, Answer G (Good G) (Know G B h) m c := f m (by rw [← one q k]; exact a)
@@ -221,6 +307,7 @@ theorem some_command (g : Good G B) : Nonempty C := by
   obtain ⟨m, a⟩ := G.busy o
   exact ⟨(f m a).choose⟩
 
+/-- **When a hidden start can be won.** -/
 theorem solve (n : ∃ q, B q) (one : ∀ q, B q → G.read q = o₀) :
     (∃ σ, Wins G σ B) ↔ Good G B := by
   constructor
@@ -230,6 +317,7 @@ theorem solve (n : ∃ q, B q) (one : ∀ q, B q → G.read q = o₀) :
     have := some_command g
     exact ⟨_, good_wins g⟩
 
+/-- One rule on sets of possible states wins wherever winning is possible. -/
 theorem memory [Nonempty C] : ∃ choice : (Q → Prop) → M → C, ∀ B, Good G B →
     Wins G (fun _ h m => choice (Know G B h) m) B :=
   ⟨pick G, fun _ g => good_wins g⟩
@@ -244,12 +332,14 @@ end Family
 
 /-! ### When the next reading is prescribed -/
 
+/-- A request names at most one next reading. -/
 def Fixed (G : Game Q O M C) : Prop := ∀ o m a b, G.allow o m a → G.allow o m b → a = b
 
 section Prescribed
 
 variable {G : Game Q O M C} {σ : Strategy O M C} {B : Q → Prop} {o₀ : O}
 
+/-- Two winning plays with the same requests have the same past, whatever the hidden starts are. -/
 theorem nothing_learned (fixed : Fixed G) (w : Wins G σ B) (one : ∀ q, B q → G.read q = o₀)
     {q₁ q₂ p₁ p₂ : Q} {h₁ h₂ : Past O M C} (b₁ : B q₁) (b₂ : B q₂)
     (w₁ : Play G σ q₁ h₁ p₁) (w₂ : Play G σ q₂ h₂ p₂) (same : asked h₁ = asked h₂) : h₁ = h₂ := by
@@ -274,6 +364,7 @@ theorem nothing_learned (fixed : Fixed G) (w : Wins G σ B) (one : ∀ q, B q �
       rw [fixed _ _ _ _ t t', start]
 
 open Classical in
+/-- The reading that the request names. -/
 noncomputable def goal (G : Game Q O M C) (o : O) (m : M) : O :=
   if h : ∃ o', G.allow o m o' then h.choose else o
 
@@ -283,6 +374,8 @@ noncomputable def guess (G : Game Q O M C) (σ : Strategy O M C) (o₀ : O) : Li
   | m :: ms =>
     (m, σ o₀ (guess G σ o₀ ms) m, goal G (now o₀ (guess G σ o₀ ms)) m) :: guess G σ o₀ ms
 
+/-- **The readings are not needed.** A list of commands that depends on the requests alone wins
+whenever anything wins. -/
 theorem eyes_closed (fixed : Fixed G) (one : ∀ q, B q → G.read q = o₀) :
     (∃ σ, Wins G σ B) ↔ ∃ tune : List M → M → C, Wins G (fun _ h m => tune (asked h) m) B := by
   constructor
@@ -294,7 +387,7 @@ theorem eyes_closed (fixed : Fixed G) (one : ∀ q, B q → G.read q = o₀) :
       intro q₀ b h q v
       induction v with
       | start => exact ⟨rfl, .start⟩
-      | @move h q m p v a s ih =>
+      | @move h q m p _ a s ih =>
         obtain ⟨e, v'⟩ := ih
         have r := one q₀ b
         have sf := w q₀ b h q v' m a
@@ -326,10 +419,12 @@ theorem eyes_closed (fixed : Fixed G) (one : ∀ q, B q → G.read q = o₀) :
 
 /-! ### Play that may start at any reading -/
 
+/-- For each reading and request one command is safe for all states with this reading. -/
 def Star (G : Game Q O M C) : Prop :=
   ∀ o m, G.asks o m → ∃ c, ∀ q, G.read q = o → Safe G m c q
 
 open Classical in
+/-- A rule for the present reading and request wins. -/
 theorem star_rule (s : Star G) : ∃ rule : O → M → C,
     Wins G (fun o₀ h m => rule (now o₀ h) m) (fun _ => True) := by
   by_cases e : Nonempty C
@@ -351,6 +446,7 @@ theorem foresight (full : ∀ o, ∃ q, G.read q = o)
   subst r
   exact w q trivial [] q .start trivial a
 
+/-- **Play that may start at any reading, in any state.** -/
 theorem resume (full : ∀ o, ∃ q, G.read q = o) :
     (∃ σ, Wins G σ (fun _ => True)) ↔ Star G := by
   constructor
@@ -375,6 +471,7 @@ noncomputable def members (all : List Q) (B : Q → Prop) : List Q :=
 noncomputable def size (all : List Q) (B : Q → Prop) : Nat := (members all B).length
 
 open Classical in
+/-- A list without repetitions is no longer than a list that contains it. -/
 theorem short {α : Type} : ∀ {l l' : List α}, l.Nodup → (∀ x, x ∈ l → x ∈ l') →
     l.length ≤ l'.length
   | [], _, _, _ => Nat.zero_le _
@@ -416,6 +513,7 @@ theorem members_nodup : (members all B).Nodup := List.Pairwise.filter _ once
 include once every
 
 open Classical in
+/-- Such a relation cannot lead into a smaller set. -/
 theorem size_le {r : Q → Q → Prop} (i : Into r A B) : size all A ≤ size all B := by
   let f : Q → Q := fun q => if h : A q then (i.some q h).choose else q
   have ff : ∀ q, A q → r q (f q) ∧ B (f q) := by
@@ -471,6 +569,7 @@ end Size
 
 /-! ### Commands that never join two states -/
 
+/-- No command takes two states with the same reading to a common state. -/
 def OneToOne (G : Game Q O M C) : Prop :=
   ∀ c q q' p, G.read q = G.read q' → G.step c q p → G.step c q' p → q = q'
 
@@ -546,7 +645,7 @@ theorem good_carried (fixed : Fixed G) (inj : OneToOne G) {a b : O} (l : Leads G
     obtain rfl : o = a := (one q k).symm.trans (inB q k)
     obtain ⟨d, s, w⟩ := f m as
     have i := into_after fixed inj inB t s
-    obtain ⟨p, st, k'⟩ := i.some q k
+    obtain ⟨p, _, k'⟩ := i.some q k
     obtain ⟨B', g', in', le⟩ := ih (w b ⟨p, k'⟩) fun p k => k.choose_spec.2.2
     exact ⟨B', g', in', Nat.le_trans (size_le once every i) le⟩
 
@@ -560,6 +659,7 @@ theorem star_carried (fixed : Fixed G) (inj : OneToOne G) (star : Star G)
     exact Nat.le_trans (Nat.le_trans (size_le once every i)
       (size_mono once every fun p k => k.choose_spec.2.2)) ih
 
+/-- If each reading leads to each other, the local condition makes all fibers equally large. -/
 theorem equal_fibers (fixed : Fixed G) (inj : OneToOne G) (joined : ∀ a b, Leads G a b)
     (star : Star G) (a b : O) : size all (Fiber G a) = size all (Fiber G b) :=
   Nat.le_antisymm (star_carried once every fixed inj star (joined a b))
@@ -584,6 +684,7 @@ theorem home_smallest (fixed : Fixed G) (inj : OneToOne G) {h : O} (n : ∃ q, G
   obtain ⟨B', _, in', le⟩ := good_carried once every fixed inj l g fun _ r => r
   exact Nat.le_trans le (size_mono once every in')
 
+/-- **Play from home with equally large fibers.** The local condition decides. -/
 theorem home_star (fixed : Fixed G) (inj : OneToOne G) {h : O} (n : ∃ q, G.read q = h)
     (reach : ∀ o, Leads G h o) (equal : ∀ o, size all (Fiber G o) ≤ size all (Fiber G h)) :
     (∃ σ, Wins G σ (Fiber G h)) ↔ Star G := by
@@ -627,6 +728,7 @@ omit once every in
 /-- The states after command `c`. -/
 def Push (G : Game Q O M C) (c : C) (B : Q → Prop) : Q → Prop := fun p => ∃ q, B q ∧ G.step c q p
 
+/-- The states after a list of commands. -/
 def Pushes (G : Game Q O M C) : List C → (Q → Prop) → Q → Prop
   | [], B => B
   | c :: w, B => Pushes G w (Push G c B)
@@ -675,6 +777,7 @@ theorem back_size (inj : OneToOne G) (H : Q → Prop) :
       ⟨fun _ k => k.2, fun q q' p k k' => inj c q q' p (k.1.trans k'.1.symm)⟩)
       (back_size inj H ws)
 
+/-- A winning set that is not smaller than the home set is found by going backward from home. -/
 theorem way_home (fixed : Fixed G) (inj : OneToOne G) {a h : O} {r : List O} (l : Route G a r h) :
     ∀ {K : Q → Prop}, Good G K → (∀ q, K q → G.read q = a) →
       size all (Fiber G h) ≤ size all K →
@@ -689,7 +792,7 @@ theorem way_home (fixed : Fixed G) (inj : OneToOne G) {a h : O} {r : List O} (l 
     obtain rfl : o = a := (one q k).symm.trans (inK q k)
     obtain ⟨c, s, w⟩ := f m as
     have i := into_after fixed inj inK t s
-    obtain ⟨p, st, k'⟩ := i.some q k
+    obtain ⟨p, _, k'⟩ := i.some q k
     obtain ⟨ws, e, same⟩ := ih (w b ⟨p, k'⟩) (fun p k => k.choose_spec.2.2)
       (Nat.le_trans le (size_le once every i))
     have sub : ∀ q, K q → Back G (Fiber G h) ((c, o) :: ws) q := fun q k => by
@@ -797,6 +900,7 @@ end Machines
 
 /-! ### Examples -/
 
+/-- A strategy wins if a property of the past and the hidden state is kept by every round. -/
 theorem wins_by {G : Game Q O M C} {σ : Strategy O M C} {B : Q → Prop} {o₀ : O}
     (I : Past O M C → Q → Prop) (one : ∀ q, B q → G.read q = o₀) (start : ∀ q, B q → I [] q)
     (next : ∀ h q m, I h q → G.asks (G.read q) m → Safe G m (σ o₀ h m) q ∧
@@ -829,7 +933,6 @@ theorem cups_part {k : Nat} {B : Fin k → Prop} {i : Fin k} (no : ¬ B i) :
 
 theorem cups_all {k : Nat} (pos : 0 < k) : ¬ ∃ σ, Wins (cups k) σ (fun _ => True) := by
   rintro ⟨σ, w⟩
-  obtain ⟨p, s, _⟩ := (w ⟨0, pos⟩ trivial [] _ .start () trivial).1
   obtain ⟨p, s, _⟩ := (w (σ () [] ()) trivial [] _ .start () trivial).1
   exact s rfl
 
@@ -869,6 +972,7 @@ def pressed : Bool → Bool × Bool → Option (Bool × Bool)
   | false, (true, true) => some (false, false)
   | false, _ => none
 
+/-- The lamp has to alternate between green and blue forever, and a jam loses. -/
 def press : Game (Bool × Bool) Bool Unit Bool where
   read q := q.1
   step c q p := pressed c q = some p
@@ -942,12 +1046,12 @@ theorem second_press :
 
 section Four
 
-variable {G : Game Q O M C} {all : List Q} (once : all.Nodup) (every : ∀ q, q ∈ all)
+variable {G : Game Q O M C} {all : List Q} (every : ∀ q, q ∈ all)
 
 include every in
 theorem few {l : List Q} (nd : l.Nodup) : l.length ≤ all.length := short nd fun x _ => every x
 
-include once every in
+include every in
 /-- With at most three states and prescribed readings there is no delayed failure. If every home
 state can be won when it is known and every first request has a command that is safe for all home
 states, then one strategy wins for an unknown home state. -/
@@ -1042,10 +1146,7 @@ theorem four_needed (le : all.length ≤ 3) (fixed : Fixed G) {h : O} (n : ∃ q
 
 end Four
 
-/-- Four states are needed only because the next reading is prescribed. Here the keeper allows two
-readings. State `0` and `1` are home and `2` is a dead end with the other reading. Each home state
-can be won when it is known, one first command is safe for both, and no strategy works for an
-unknown home state. No command joins two states. -/
+/-- The commands of `fork`. Commands `0` and `1` work at the state of the same name only. -/
 def forked : Fin 3 → Fin 3 → Option (Fin 3)
   | 0, 0 => some 0
   | 1, 1 => some 1
@@ -1053,6 +1154,8 @@ def forked : Fin 3 → Fin 3 → Option (Fin 3)
   | 2, 1 => some 1
   | _, _ => none
 
+/-- States `0` and `1` are home, and `2` is a dead end with another reading. Both readings are always
+allowed. -/
 def fork : Game (Fin 3) Bool Unit (Fin 3) where
   read q := q == 2
   step c q p := forked c q = some p
@@ -1064,6 +1167,10 @@ theorem fork_safe {c q : Fin 3} : Safe fork () c q ↔ (forked c q).isSome = tru
   ⟨fun k => Option.isSome_iff_exists.2 k.1,
     fun k => ⟨Option.isSome_iff_exists.1 k, fun _ _ => trivial⟩⟩
 
+/-- Four states are needed only because the next reading is prescribed. Here the keeper allows two
+readings and three states are enough. Each home state can be won when it is known, one first
+command is safe for both, and no strategy works for an unknown home state. No command joins two
+states. -/
 theorem three_with_choice :
     (∀ c q q' p, fork.step c q p → fork.step c q' p → q = q') ∧
     (∀ q, fork.read q = false → ∃ σ, Wins fork σ (fun p => p = q)) ∧
@@ -1093,4 +1200,1005 @@ theorem three_with_choice :
     have t := fork_safe.1 (w 0 rfl _ 2 (.move .start (m := ()) trivial s) () trivial)
     rw [dead] at t
     cases t
+
+/-! ### Programs with registers and two players -/
+
+/-- A program with registers. A transition `t` needs the values `old t` and writes the values
+`new t` into the same registers. The keeper names a branch `x`, and the player answers with a
+transition that is offered on this branch. If all transitions are offered on both branches, the
+player chooses freely. If a position has one transition on each branch, the keeper chooses. -/
+structure Program (J V T : Type) where
+  start : J → V
+  old : T → J → Option V
+  new : T → J → Option V
+  same : ∀ t j, (old t j).isSome = (new t j).isSome
+  offer : Bool → T → Prop
+
+namespace Program
+
+variable {J V T : Type} (P : Program J V T)
+
+/-- The registers hold the values that the transition needs. -/
+def Applies (t : T) (κ : J → V) : Prop := ∀ j v, P.old t j = some v → κ j = v
+
+/-- The registers after the transition. -/
+def next (t : T) (κ : J → V) : J → V := fun j => (P.new t j).getD (κ j)
+
+/-- From `κ` the player can go on forever. -/
+def Lives (κ : J → V) : Prop := ∃ X : (J → V) → Prop,
+  (∀ κ, X κ → ∀ x, ∃ t, P.offer x t ∧ P.Applies t κ ∧ X (P.next t κ)) ∧ X κ
+
+/-! #### The program as a game with a hidden start -/
+
+/-- The readings: home, and one reading for each branch. -/
+inductive Desk
+  | home
+  | work (x : Bool)
+
+/-- The requests: go home, or go on with branch `x`. -/
+inductive Wish
+  | home
+  | turn (x : Bool)
+
+/-- A hidden state names one register and its value. -/
+inductive Token (J V : Type)
+  | seat (j : J)
+  | card (x : Bool) (j : J) (v : V)
+
+/-- The commands: go home, write the start values, or make transition `t` on branch `x`. -/
+inductive Knob (T : Type)
+  | reset
+  | deal
+  | play (x : Bool) (t : T)
+
+/-- What the commands do with one hidden state. A transition is blocked at the cards that show a
+wrong value of a register that it needs. -/
+inductive Moves : Knob T → Token J V → Token J V → Prop
+  | rest (j) : Moves .reset (.seat j) (.seat j)
+  | back (x j v) : Moves .reset (.card x j v) (.seat j)
+  | deal (j) : Moves .deal (.seat j) (.card false j (P.start j))
+  | keep {y t j} (x v) : P.offer y t → P.old t j = none →
+      Moves (.play y t) (.card x j v) (.card y j v)
+  | write {y t j v w} (x) : P.offer y t → P.old t j = some v → P.new t j = some w →
+      Moves (.play y t) (.card x j v) (.card y j w)
+
+/-- The player does not see which register the hidden state names. The keeper may ask for the
+home reading at any time, and one command goes there from everywhere. -/
+def tokens : Game (Token J V) Desk Wish (Knob T) where
+  read q := match q with
+    | .seat _ => .home
+    | .card x _ _ => .work x
+  step := P.Moves
+  asks o m := match o, m with
+    | .home, .turn x => x = false
+    | _, _ => True
+  allow _ m o := match m with
+    | .home => o = .home
+    | .turn x => o = .work x
+  busy o := ⟨.home, by cases o <;> trivial⟩
+
+/-- All registers with their values, as a set of hidden states. -/
+def Hand (x : Bool) (κ : J → V) : Token J V → Prop := fun q => ∃ j, q = .card x j (κ j)
+
+/-- What a transition does with one card. -/
+theorem move_card {y x : Bool} {t : T} {κ : J → V} {j : J} {q : Token J V}
+    (s : P.Moves (.play y t) (.card x j (κ j)) q) :
+    P.offer y t ∧ (∀ v, P.old t j = some v → κ j = v) ∧ q = .card y j (P.next t κ j) := by
+  generalize e : κ j = v at s
+  unfold next
+  rw [e]
+  cases s with
+  | keep _ _ o n =>
+    have : P.new t j = none := by
+      have := P.same t j
+      rw [n] at this
+      cases h : P.new t j
+      · rfl
+      · rw [h] at this; cases this
+    exact ⟨o, fun v h => (by rw [n] at h; cases h), (by rw [this]; rfl)⟩
+  | write _ o n w =>
+    exact ⟨o, fun v h => (by rw [n] at h; exact Option.some.inj h), (by rw [w]; rfl)⟩
+
+theorem move_hand {y x : Bool} {t : T} {κ : J → V} (o : P.offer y t) (a : P.Applies t κ) (j : J) :
+    P.Moves (.play y t) (.card x j (κ j)) (.card y j (P.next t κ j)) := by
+  unfold next
+  cases h : P.old t j with
+  | none =>
+    have : P.new t j = none := by
+      have := P.same t j
+      rw [h] at this
+      cases h : P.new t j
+      · rfl
+      · rw [h] at this; cases this
+    rw [this]
+    exact .keep x _ o h
+  | some v =>
+    have := P.same t j
+    rw [h] at this
+    cases w : P.new t j
+    · rw [w] at this; cases this
+    · rw [a j v h]
+      exact .write x o h w
+
+/-- A player who sees only the reading wins the hidden game exactly when the program can go on
+forever. -/
+theorem token_game (some : Nonempty J) :
+    (∃ σ, Wins P.tokens σ (Fiber P.tokens .home)) ↔ P.Lives P.start := by
+  obtain ⟨j₀⟩ := some
+  have home : ∀ q, Fiber P.tokens .home q ↔ ∃ j, q = .seat j := by
+    intro q
+    cases q with
+    | seat j => exact ⟨fun _ => ⟨j, rfl⟩, fun _ => rfl⟩
+    | card => exact ⟨fun r => (by cases r), fun ⟨_, e⟩ => (by cases e)⟩
+  have dealt : After P.tokens .deal (Fiber P.tokens .home) (.work false) = Hand false P.start := by
+    funext p
+    refine propext ⟨fun ⟨q, r, s, _⟩ => ?_, fun ⟨j, e⟩ => e ▸ ⟨.seat j, rfl, .deal j, rfl⟩⟩
+    cases s with
+    | deal j => exact ⟨j, rfl⟩
+  have played : ∀ {x y t κ}, P.offer y t → P.Applies t κ →
+      After P.tokens (.play y t) (Hand x κ) (.work y) = Hand y (P.next t κ) := by
+    intro x y t κ o a
+    funext p
+    refine propext ⟨?_, ?_⟩
+    · rintro ⟨_, ⟨j, rfl⟩, s, _⟩
+      exact ⟨j, (P.move_card s).2.2⟩
+    · rintro ⟨j, rfl⟩
+      exact ⟨_, ⟨j, rfl⟩, P.move_hand o a j, rfl⟩
+  have n : ∃ q, Fiber P.tokens .home q := ⟨.seat j₀, rfl⟩
+  rw [solve (G := P.tokens) (B := Fiber P.tokens .home) (o₀ := .home) n fun _ r => r]
+  constructor
+  · intro g
+    refine ⟨fun κ => ∃ x, Good P.tokens (Hand x κ), ?_, false, ?_⟩
+    · rintro κ ⟨x, g⟩ y
+      obtain ⟨_, o, one, f⟩ := good_closed _ g
+      obtain rfl : Desk.work x = o := one _ ⟨j₀, rfl⟩
+      obtain ⟨c, s, w⟩ := f (.turn y) trivial
+      obtain ⟨⟨p, st⟩, al⟩ := s _ ⟨j₀, rfl⟩
+      cases c with
+      | reset => cases st; cases al _ (.back x j₀ _)
+      | deal => cases st
+      | play y' t =>
+        have k := P.move_card st
+        have : y' = y := by
+          have := al p st
+          rw [k.2.2] at this
+          cases this
+          rfl
+        subst this
+        have a : P.Applies t κ := fun j v e => by
+          obtain ⟨⟨p, st⟩, _⟩ := s _ ⟨j, rfl⟩
+          exact (P.move_card st).2.1 v e
+        refine ⟨t, k.1, a, y', ?_⟩
+        rw [← played (x := x) k.1 a]
+        exact w _ ⟨p, _, ⟨j₀, rfl⟩, st, by rw [k.2.2]; rfl⟩
+    · obtain ⟨_, o, one, f⟩ := good_closed _ g
+      obtain rfl : Desk.home = o := one (.seat j₀) rfl
+      obtain ⟨c, s, w⟩ := f (.turn false) rfl
+      obtain ⟨⟨p, st⟩, al⟩ := s (.seat j₀) rfl
+      cases c with
+      | reset => cases st; cases al _ (.rest j₀)
+      | play => cases st
+      | deal =>
+        rw [← dealt]
+        exact w _ ⟨_, .seat j₀, rfl, .deal j₀, rfl⟩
+  · rintro ⟨X, live, x₀⟩
+    refine ⟨fun B => B = Fiber P.tokens .home ∨ ∃ x κ, X κ ∧ B = Hand x κ, ?_, .inl rfl⟩
+    have sub : ∀ {c : Knob T} {B : Token J V → Prop} {o' : Desk},
+        (∀ q p, B q → P.tokens.step c q p → P.tokens.read p = o') → ∀ o,
+        (∃ p, After P.tokens c B o p) → o = o' := fun f o ⟨p, q, k, s, r⟩ => r.symm.trans (f q p k s)
+    rintro B (rfl | ⟨x, κ, k, rfl⟩)
+    · refine ⟨n, .home, fun _ r => r, fun m a => ?_⟩
+      cases m with
+      | home =>
+        have f : ∀ q p, Fiber P.tokens .home q → P.tokens.step .reset q p → p = q := by
+          intro q p r s
+          obtain ⟨j, rfl⟩ := (home q).1 r
+          cases s
+          rfl
+        refine ⟨.reset, fun q r => ?_, fun o e => .inl ?_⟩
+        · refine ⟨?_, fun p s => ?_⟩
+          · obtain ⟨j, rfl⟩ := (home q).1 r
+            exact ⟨_, .rest j⟩
+          · rw [f q p r s]; exact r
+        · rw [sub (fun q p k s => by rw [f q p k s]; exact k) o e]
+          funext p
+          refine propext ⟨fun ⟨q, r, s, _⟩ => by rw [f q p r s]; exact r, fun r => ?_⟩
+          obtain ⟨j, rfl⟩ := (home p).1 r
+          exact ⟨_, r, .rest j, rfl⟩
+      | turn x =>
+        have a : x = false := a
+        subst a
+        have f : ∀ q p, Fiber P.tokens .home q → P.tokens.step .deal q p →
+            P.tokens.read p = .work false := by
+          intro q p r s
+          cases s
+          rfl
+        refine ⟨.deal, fun q r => ⟨?_, fun p s => f q p r s⟩, fun o e => .inr ⟨false, _, x₀, ?_⟩⟩
+        · obtain ⟨j, rfl⟩ := (home q).1 r
+          exact ⟨_, .deal j⟩
+        · rw [sub f o e, dealt]
+    · refine ⟨⟨_, j₀, rfl⟩, .work x, by rintro _ ⟨j, rfl⟩; rfl, fun m _ => ?_⟩
+      cases m with
+      | home =>
+        have f : ∀ q p, Hand x κ q → P.tokens.step .reset q p → P.tokens.read p = .home := by
+          rintro _ p ⟨j, rfl⟩ s
+          cases s
+          rfl
+        refine ⟨.reset, fun q r => ⟨?_, fun p s => f q p r s⟩, fun o e => .inl ?_⟩
+        · obtain ⟨j, rfl⟩ := r
+          exact ⟨_, .back x j _⟩
+        · rw [sub f o e]
+          funext p
+          refine propext ⟨fun k => k.choose_spec.2.2, fun r => ?_⟩
+          obtain ⟨j, rfl⟩ := (home p).1 r
+          exact ⟨_, ⟨j, rfl⟩, .back x j _, rfl⟩
+      | turn y =>
+        obtain ⟨t, o, a, k'⟩ := live κ k y
+        have f : ∀ q p, Hand x κ q → P.tokens.step (.play y t) q p →
+            P.tokens.read p = .work y := by
+          rintro _ p ⟨j, rfl⟩ s
+          rw [(P.move_card s).2.2]
+          rfl
+        refine ⟨.play y t, fun q r => ⟨?_, fun p s => f q p r s⟩, fun o' e => .inr ⟨y, _, k', ?_⟩⟩
+        · obtain ⟨j, rfl⟩ := r
+          exact ⟨_, P.move_hand o a j⟩
+        · rw [sub f o' e, played o a]
+
+end Program
+
+/-! ### Bringing every hidden state back -/
+
+/-- The strategy wins, and whenever the reading is `h` the hidden state is the one at the start. -/
+def Returns (G : Game Q O M C) (σ : Strategy O M C) (h : O) : Prop :=
+  Wins G σ (Fiber G h) ∧
+    ∀ q₀, G.read q₀ = h → ∀ past q, Play G σ q₀ past q → G.read q = h → q = q₀
+
+/-- Commands that flip bits. A hidden state names one place `i` and its bit. Command `c` works at
+the reading `src c` only, leads to `dst c` and flips the bits at the places of `vec c`. -/
+structure Flips (O M I C : Type) where
+  asks : O → M → Prop
+  busy : ∀ o, ∃ m, asks o m
+  target : O → M → O
+  src : C → O
+  dst : C → O
+  vec : C → I → Bool
+
+namespace Flips
+
+variable {I : Type} (F : Flips O M I C)
+
+/-- The game of a hidden place and bit. -/
+def game : Game (O × I × Bool) O M C where
+  read q := q.1
+  step c q p := q.1 = F.src c ∧ p = (F.dst c, q.2.1, xor q.2.2 (F.vec c q.2.1))
+  asks := F.asks
+  allow o m o' := o' = F.target o m
+  busy := F.busy
+
+/-- On each fiber a command is blocked everywhere, or it maps the fiber one-to-one onto one fiber. -/
+theorem blocked_or_onto (c : C) (o : O) :
+    (∀ q p, F.game.read q = o → ¬ F.game.step c q p) ∨
+    ∃ o' : O, (∀ q, F.game.read q = o → ∃ p, F.game.step c q p ∧ F.game.read p = o' ∧
+        ∀ p', F.game.step c q p' → p' = p) ∧
+      ∀ p, F.game.read p = o' → ∃ q, (F.game.read q = o ∧ F.game.step c q p) ∧
+        ∀ q', F.game.read q' = o ∧ F.game.step c q' p → q' = q := by
+  by_cases e : o = F.src c
+  · refine .inr ⟨F.dst c, fun q r => ⟨_, ⟨r.trans e, rfl⟩, rfl, fun p' s => s.2⟩, ?_⟩
+    rintro ⟨_, i, b⟩ rfl
+    refine ⟨(o, i, xor b (F.vec c i)), ⟨rfl, e, ?_⟩, ?_⟩
+    · show _ = (F.dst c, i, xor (xor b (F.vec c i)) (F.vec c i))
+      rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
+    · rintro ⟨_, i', b'⟩ ⟨rfl, _, s⟩
+      cases s
+      show (_, i', b') = (_, i', xor (xor b' (F.vec c i')) (F.vec c i'))
+      rw [Bool.xor_assoc, Bool.xor_self, Bool.xor_false]
+      rfl
+  · exact .inl fun q p r s => e (r.symm.trans s.1)
+
+/-- The effects of two commands on the places and bits can be exchanged. -/
+theorem commute (c d : C) (i : I) (b : Bool) :
+    xor (xor b (F.vec c i)) (F.vec d i) = xor (xor b (F.vec d i)) (F.vec c i) := by
+  rw [Bool.xor_assoc, Bool.xor_assoc, Bool.xor_comm (F.vec c i)]
+
+/-- All flips so far. -/
+def total : Past O M C → I → Bool
+  | [] => fun _ => false
+  | (_, c, _) :: h => fun i => xor (total h i) (F.vec c i)
+
+variable {F} {σ : Strategy O M C}
+
+theorem ends {q₀ q : O × I × Bool} {h : Past O M C} (w : Play F.game σ q₀ h q) :
+    q.2 = (q₀.2.1, xor q₀.2.2 (F.total h q₀.2.1)) := by
+  induction w with
+  | start =>
+    show q₀.2 = (q₀.2.1, xor q₀.2.2 false)
+    rw [Bool.xor_false]
+  | move _ _ s ih =>
+    obtain ⟨_, rfl⟩ := s
+    show (_, _) = (_, xor _ (xor _ _))
+    rw [ih, Bool.xor_assoc]
+
+/-- The course of play is the same for all hidden states. -/
+theorem shared {o : O} {i : I} {b : Bool} {q : O × I × Bool} {h : Past O M C}
+    (w : Play F.game σ (o, i, b) h q) (i' : I) (b' : Bool) :
+    Play F.game σ (o, i', b') h (q.1, i', xor b' (F.total h i')) := by
+  generalize e : (o, i, b) = q₀ at w
+  induction w with
+  | start =>
+    subst e
+    show Play _ _ _ _ (o, i', xor b' false)
+    rw [Bool.xor_false]
+    exact .start
+  | @move h q m p _ a s ih =>
+    subst e
+    obtain ⟨r, rfl⟩ := s
+    have := ih.move (m := m) a (p := (F.dst (σ o h m), i', xor b' (F.total ((m, σ o h m, o) :: h) i')))
+      ⟨r, by
+        show _ = (_, i', xor (xor b' (F.total h i')) _)
+        rw [Bool.xor_assoc]
+        rfl⟩
+    exact this
+
+open Classical in
+/-- Winning with every hidden state brought back is a question about the flips alone. This is the
+greatest family with maps in place of sets. -/
+theorem solve_flips [Nonempty I] [Nonempty C] (F : Flips O M I C) (h : O) :
+    (∃ σ, Returns F.game σ h) ↔ ∃ X : O → (I → Bool) → Prop, X h (fun _ => false) ∧
+      (∀ s, X h s → s = fun _ => false) ∧
+      ∀ o s, X o s → ∀ m, F.asks o m →
+        ∃ c, F.src c = o ∧ F.dst c = F.target o m ∧ X (F.dst c) (fun i => xor (s i) (F.vec c i)) := by
+  have i₀ : I := Classical.choice inferInstance
+  constructor
+  · rintro ⟨σ, w, back⟩
+    refine ⟨fun o s => ∃ past q, Play F.game σ (h, i₀, false) past q ∧ q.1 = o ∧ s = F.total past,
+      ⟨[], _, .start, rfl, rfl⟩, ?_, ?_⟩
+    · rintro _ ⟨past, q, v, r, rfl⟩
+      funext i
+      have := back (h, i, false) rfl past _ (shared v i false) r
+      have := congrArg (·.2.2) this
+      simpa using this
+    · rintro _ _ ⟨past, q, v, rfl, rfl⟩ m a
+      obtain ⟨⟨p, s⟩, al⟩ := w (h, i₀, false) rfl past q v m a
+      have t := al p s
+      obtain ⟨r, rfl⟩ := s
+      exact ⟨σ h past m, r.symm, t, _, _, v.move a ⟨r, rfl⟩, rfl, rfl⟩
+  · rintro ⟨X, x₀, zero, go⟩
+    let σ : Strategy O M C := fun o₀ past m =>
+      if k : ∃ c, F.src c = now o₀ past ∧ F.dst c = F.target (now o₀ past) m ∧
+        X (F.dst c) (fun i => xor (F.total past i) (F.vec c i)) then k.choose
+      else Classical.choice inferInstance
+    have pick : ∀ past m, X (now h past) (F.total past) → F.asks (now h past) m →
+        F.src (σ h past m) = now h past ∧ F.dst (σ h past m) = F.target (now h past) m ∧
+        X (F.dst (σ h past m)) (fun i => xor (F.total past i) (F.vec (σ h past m) i)) := by
+      intro past m x a
+      have k := go _ _ x m a
+      have e : σ h past m = k.choose := dif_pos k
+      rw [e]
+      exact k.choose_spec
+    have inv : ∀ q₀, F.game.read q₀ = h → ∀ past q, Play F.game σ q₀ past q →
+        X (now h past) (F.total past) := by
+      intro q₀ r past q v
+      subst r
+      induction v with
+      | start => exact x₀
+      | @move past q m p v a s ih =>
+        have n := v.now_eq
+        have := pick past m ih (by rw [n]; exact a)
+        obtain ⟨_, rfl⟩ := s
+        exact this.2.2
+    refine ⟨σ, ?_, ?_⟩
+    · intro q₀ r past q v m a
+      have x := inv q₀ r past q v
+      have n := v.now_eq
+      have r' : F.game.read q₀ = h := r
+      rw [r'] at n ⊢
+      obtain ⟨e, t, _⟩ := pick past m x (by rw [n]; exact a)
+      refine ⟨⟨_, by rw [e, n]; rfl, rfl⟩, ?_⟩
+      rintro _ ⟨_, rfl⟩
+      show F.dst _ = F.target q.1 m
+      rw [t, n]
+      rfl
+    · intro q₀ r past q v r'
+      have x := inv q₀ r past q v
+      have n := v.now_eq
+      have e : F.game.read q₀ = h := r
+      rw [e, r'] at n
+      rw [n] at x
+      have z := zero _ x
+      have := ends v
+      rw [z, Bool.xor_false] at this
+      obtain ⟨o, i, b⟩ := q
+      obtain ⟨o', i', b'⟩ := q₀
+      have h1 : o = h := r'
+      have h2 : o' = h := r
+      cases this
+      rw [h1, h2]
+
+end Flips
+
+/-! #### Every program as a game of flips -/
+
+/-- The readings. `full k` and `part k` belong to the two checks with `k` registers to go. -/
+inductive Stage (n : Nat)
+  | home
+  | work
+  | mid (x : Bool)
+  | full (k : Fin (n + 1))
+  | part (k : Fin (n + 1))
+
+/-- The requests: a branch, a check, or to go on. -/
+inductive Ask
+  | turn (x : Bool)
+  | check
+  | on
+
+/-- The commands. `load` writes the start values. `mark` announces a transition and `run` makes it.
+The other commands serve the two checks. -/
+inductive Key (n : Nat) (V T : Type) (offer : Bool → T → Prop)
+  | load
+  | mark (x : Bool) (t : T) (o : offer x t)
+  | run (x : Bool) (t : T)
+  | audit
+  | clear (k : Fin n) (v : V)
+  | passed
+  | probe (x : Bool) (t : T)
+  | wipe (k : Fin n) (v : Option V)
+  | fits
+
+namespace Program
+
+variable {n : Nat} {V T : Type} [DecidableEq V] [DecidableEq T] (P : Program (Fin n) V T)
+
+/-- One place for every register and value, and one for every transition. -/
+abbrev Place (n : Nat) (V T : Type) := (Fin n × V) ⊕ T
+
+/-- The place of a transition. -/
+def flag (t : T) : Place n V T → Bool
+  | .inl _ => false
+  | .inr t' => decide (t = t')
+
+/-- The places of the values that `f` names. -/
+def vals (f : Fin n → Option V) : Place n V T → Bool
+  | .inl (j, u) => decide (f j = some u)
+  | .inr _ => false
+
+/-- The bits that write down the values `κ`. -/
+def bits (κ : Fin n → V) : Place n V T → Bool := vals fun j => some (κ j)
+
+/-- The value `w` of register `k` alone. -/
+def only (k : Fin n) (w : Option V) : Fin n → Option V := fun j => if k = j then w else none
+
+/-- One register less. -/
+def below {n : Nat} (k : Fin (n + 1)) : Fin (n + 1) := ⟨k.val - 1, by omega⟩
+
+/-- The game of flips that belongs to a program. `load` writes the start values. At `work` the player
+marks a transition, and at `mid` she makes it. The keeper may ask for a check at both readings. At
+`work` the player then has to clear exactly one value of each register. At `mid` she names one
+transition, which clears its mark and the values it needs, and then clears at most one value of each
+register. Both ways end at home, where every bit must be back. -/
+def exact : Flips (Stage n) Ask (Place n V T) (Key n V T P.offer) where
+  asks
+    | .work, .turn _ => True
+    | .work, .check => True
+    | .work, .on => False
+    | .mid _, .turn _ => False
+    | .mid _, _ => True
+    | _, .on => True
+    | _, _ => False
+  busy
+    | .home => ⟨.on, trivial⟩
+    | .work => ⟨.check, trivial⟩
+    | .mid _ => ⟨.on, trivial⟩
+    | .full _ => ⟨.on, trivial⟩
+    | .part _ => ⟨.on, trivial⟩
+  target
+    | .home, _ => .work
+    | .work, .turn x => .mid x
+    | .work, _ => .full (Fin.last n)
+    | .mid _, .check => .part (Fin.last n)
+    | .mid _, _ => .work
+    | .full k, _ => if k.val = 0 then .home else .full (below k)
+    | .part k, _ => if k.val = 0 then .home else .part (below k)
+  src
+    | .load => .home
+    | .mark _ _ _ => .work
+    | .run x _ => .mid x
+    | .audit => .work
+    | .clear k _ => .full k.succ
+    | .passed => .full 0
+    | .probe x _ => .mid x
+    | .wipe k _ => .part k.succ
+    | .fits => .part 0
+  dst
+    | .load => .work
+    | .mark x _ _ => .mid x
+    | .run _ _ => .work
+    | .audit => .full (Fin.last n)
+    | .clear k _ => .full k.castSucc
+    | .passed => .home
+    | .probe _ _ => .part (Fin.last n)
+    | .wipe k _ => .part k.castSucc
+    | .fits => .home
+  vec
+    | .load => bits P.start
+    | .mark _ t _ => flag t
+    | .run _ t => fun i => xor (xor (flag t i) (vals (P.old t) i)) (vals (P.new t) i)
+    | .clear k v => vals (only k (some v))
+    | .probe _ t => fun i => xor (flag t i) (vals (P.old t) i)
+    | .wipe k w => vals (only k w)
+    | .audit => fun _ => false
+    | .passed => fun _ => false
+    | .fits => fun _ => false
+
+/-- No transition is marked, registers from `k` on are empty, and each other register holds
+exactly one value, or at most one if `loose`. -/
+def Tidy (loose : Bool) (k : Nat) (s : Place n V T → Bool) : Prop :=
+  (∀ t, s (.inr t) = false) ∧ (∀ j : Fin n, k ≤ j.val → ∀ u, s (.inl (j, u)) = false) ∧
+  ∀ j : Fin n, j.val < k → ∃ w : Option V, (loose = false → w.isSome = true) ∧
+    ∀ u, s (.inl (j, u)) = decide (w = some u)
+
+omit [DecidableEq T] in
+theorem tidy_up {loose : Bool} {k : Fin n} {w : Option V} (lw : loose = false → w.isSome = true)
+    {s : Place n V T → Bool}
+    (t : Tidy loose k.val fun i => xor (s i) (vals (only k w) i)) : Tidy loose (k.val + 1) s := by
+  obtain ⟨m, e, f⟩ := t
+  have other : ∀ j, j ≠ k → ∀ u, xor (s (.inl (j, u))) (vals (T := T) (only k w) (.inl (j, u))) =
+      s (.inl (j, u)) := by
+    intro j ne u
+    have : only k w j = none := if_neg fun e => ne e.symm
+    simp [vals, this]
+  refine ⟨fun t => by simpa [vals] using m t, fun j l u => ?_, fun j l => ?_⟩
+  · have := (other j (fun e => by subst e; omega) u).symm.trans (e j (by omega) u)
+    exact this
+  · by_cases h : j = k
+    · subst h
+      refine ⟨w, lw, fun u => ?_⟩
+      have := e j (Nat.le_refl _) u
+      have o : only j w j = w := if_pos rfl
+      simp only [vals, o] at this
+      revert this
+      cases s (.inl (j, u)) <;> cases decide (w = some u) <;> decide
+    · obtain ⟨w', l', g⟩ := f j (by have := fun e => h (Fin.ext e); omega)
+      refine ⟨w', l', fun u => ?_⟩
+      exact (other j h u).symm.trans (g u)
+
+omit [DecidableEq T] in
+theorem tidy_down {loose : Bool} {k : Fin n} {s : Place n V T → Bool}
+    (t : Tidy loose (k.val + 1) s) : ∃ w : Option V, (loose = false → w.isSome = true) ∧
+      Tidy loose k.val fun i => xor (s i) (vals (only k w) i) := by
+  obtain ⟨m, e, f⟩ := t
+  obtain ⟨w, lw, g⟩ := f k (Nat.lt_succ_self _)
+  have other : ∀ j, j ≠ k → ∀ u, xor (s (.inl (j, u))) (vals (T := T) (only k w) (.inl (j, u))) =
+      s (.inl (j, u)) := by
+    intro j ne u
+    have : only k w j = none := if_neg fun e => ne e.symm
+    simp [vals, this]
+  refine ⟨w, lw, fun t => by simpa [vals] using m t, fun j l u => ?_, fun j l => ?_⟩
+  · by_cases h : j = k
+    · subst h
+      have o : only j w j = w := if_pos rfl
+      simp only [vals, o, g u, Bool.xor_self]
+    · show xor _ _ = false
+      rw [other j h]
+      exact e j (by have := fun e => h (Fin.ext e); omega) u
+  · obtain ⟨w', l', g'⟩ := f j (by omega)
+    refine ⟨w', l', fun u => ?_⟩
+    show xor _ _ = _
+    rw [other j fun e => by subst e; omega]
+    exact g' u
+
+omit [DecidableEq T] in
+theorem tidy_zero {loose : Bool} {s : Place n V T → Bool} : Tidy loose 0 s ↔ s = fun _ => false := by
+  constructor
+  · rintro ⟨m, e, _⟩
+    funext i
+    cases i with
+    | inl p => exact e p.1 (Nat.zero_le _) p.2
+    | inr t => exact m t
+  · rintro rfl
+    exact ⟨fun _ => rfl, fun _ _ _ => rfl, fun j l => absurd l (Nat.not_lt_zero _)⟩
+
+theorem below_succ (k : Fin n) : below k.succ = k.castSucc := Fin.ext (by simp [below])
+
+section Checks
+
+variable {P} {X : Stage n → (Place n V T → Bool) → Prop}
+  (zero : ∀ s, X .home s → s = fun _ => false)
+  (go : ∀ o s, X o s → ∀ m, P.exact.asks o m → ∃ c, P.exact.src c = o ∧
+    P.exact.dst c = P.exact.target o m ∧ X (P.exact.dst c) fun i => xor (s i) (P.exact.vec c i))
+
+include zero go
+
+theorem tidy_full : ∀ (k : Nat) (hk : k < n + 1) s, X (.full ⟨k, hk⟩) s → Tidy false k s
+  | 0, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | clear k v => cases e
+    | passed =>
+      have := zero _ y
+      refine tidy_zero.2 ?_
+      funext i
+      have := congrFun this i
+      simpa [exact] using this
+    | _ => cases e
+  | k + 1, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | clear k' v =>
+      have e : k'.succ = ⟨k + 1, hk⟩ := by injection e
+      have e : k'.val = k := by have := congrArg Fin.val e; simpa using this
+      subst e
+      exact tidy_up (w := some v) (fun _ => rfl) (tidy_full k'.val _ _ y)
+    | passed => cases e
+    | _ => cases e
+
+theorem tidy_part : ∀ (k : Nat) (hk : k < n + 1) s, X (.part ⟨k, hk⟩) s → Tidy true k s
+  | 0, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | wipe k v => cases e
+    | fits =>
+      have := zero _ y
+      refine tidy_zero.2 ?_
+      funext i
+      have := congrFun this i
+      simpa [exact] using this
+    | _ => cases e
+  | k + 1, hk, s, x => by
+    obtain ⟨c, e, _, y⟩ := go _ s x .on trivial
+    cases c with
+    | wipe k' v =>
+      have e : k'.succ = ⟨k + 1, hk⟩ := by injection e
+      have e : k'.val = k := by have := congrArg Fin.val e; simpa using this
+      subst e
+      exact tidy_up (fun h => by cases h) (tidy_part k'.val _ _ y)
+    | fits => cases e
+    | _ => cases e
+
+end Checks
+
+/-- Marking and making a transition that applies writes down the next values. -/
+theorem bits_next {t : T} {κ : Fin n → V} (a : P.Applies t κ) (i : Place n V T) :
+    xor (xor (bits κ i) (flag t i)) (xor (xor (flag t i) (vals (P.old t) i)) (vals (P.new t) i)) =
+      bits (P.next t κ) i := by
+  cases i with
+  | inr t' => simp [bits, vals, flag]
+  | inl p =>
+    obtain ⟨j, u⟩ := p
+    simp only [bits, vals, flag, next, Option.some.injEq]
+    have sm := P.same t j
+    cases h : P.old t j with
+    | none =>
+      rw [h] at sm
+      cases h' : P.new t j with
+      | none => simp
+      | some => rw [h'] at sm; cases sm
+    | some v =>
+      rw [h] at sm
+      cases h' : P.new t j with
+      | none => rw [h'] at sm; cases sm
+      | some w =>
+        rw [a j v h]
+        simp
+
+/-- **Exact return is as hard as a program with two players.** The commands only flip bits. The
+player can bring every hidden state back at every visit home and never stop exactly when the
+program can go on forever. -/
+theorem exact_return (pos : 0 < n) :
+    (∃ σ, Returns P.exact.game σ .home) ↔ P.Lives P.start := by
+  have : Nonempty (Place n V T) := ⟨.inl (⟨0, pos⟩, P.start ⟨0, pos⟩)⟩
+  have : Nonempty (Key n V T P.offer) := ⟨.load⟩
+  rw [Flips.solve_flips]
+  constructor
+  · rintro ⟨X, x₀, zero, go⟩
+    have full := tidy_full zero go
+    have part := tidy_part zero go
+    refine ⟨fun κ => X .work (bits κ), ?_, ?_⟩
+    · intro κ x₁ x
+      obtain ⟨c, e, d, y⟩ := go _ _ x₁ (.turn x) trivial
+      cases c with
+      | audit => cases d
+      | mark x' t o =>
+        cases d
+        -- the keeper could check whether the transition applies
+        have a : P.Applies t κ := by
+          obtain ⟨c, e, d, z⟩ := go _ _ y .check trivial
+          cases c with
+          | run => cases d
+          | probe x' t' =>
+            have td := part n (Nat.lt_succ_self _) _ z
+            have same : t' = t := by
+              have := td.1 t
+              simpa [exact, bits, vals, flag] using this
+            subst same
+            intro j v h
+            obtain ⟨w, _, f⟩ := td.2.2 j j.isLt
+            refine Classical.byContradiction fun ne => ?_
+            have f1 := f (κ j)
+            have f2 := f v
+            simp [exact, bits, vals, flag, h, ne, Ne.symm ne] at f1 f2
+            have f1 : w = some (κ j) := by first | exact f1 | exact f1.symm
+            have f2 : w = some v := by first | exact f2 | exact f2.symm
+            rw [f1] at f2
+            exact ne (Option.some.inj f2)
+          | _ => cases e
+        refine ⟨t, o, a, ?_⟩
+        obtain ⟨c, e, d, z⟩ := go _ _ y .on trivial
+        cases c with
+        | probe => cases d
+        | run x' t' =>
+          -- the keeper could check whether the same transition was made
+          have same : t' = t := by
+            obtain ⟨c, e, d, u⟩ := go _ _ z .check trivial
+            cases c with
+            | mark => cases d
+            | audit =>
+              have := (full n (Nat.lt_succ_self _) _ u).1 t
+              simpa [exact, bits, vals, flag] using this
+            | _ => cases e
+          subst same
+          have : (bits (P.next t' κ) : Place n V T → Bool) = fun i =>
+              xor (xor (bits κ i) (flag t' i))
+                (xor (xor (flag t' i) (vals (P.old t') i)) (vals (P.new t') i)) :=
+            funext fun i => (P.bits_next a i).symm
+          show X .work (bits _)
+          rw [this]
+          exact z
+        | _ => cases e
+      | _ => cases e
+    · obtain ⟨c, e, _, y⟩ := go _ _ x₀ .on trivial
+      cases c with
+      | load =>
+        have : (bits P.start : Place n V T → Bool) = fun i => xor false (bits P.start i) := by
+          funext i; rw [Bool.false_xor]
+        show X .work (bits _)
+        rw [this]
+        exact y
+      | _ => cases e
+  · rintro ⟨Y, live, y₀⟩
+    refine ⟨fun o s => match o with
+      | .home => s = fun _ => false
+      | .work => ∃ κ, Y κ ∧ s = bits κ
+      | .mid x => ∃ κ t, P.offer x t ∧ P.Applies t κ ∧ Y (P.next t κ) ∧
+          s = fun i => xor (bits κ i) (flag t i)
+      | .full k => Tidy false k.val s
+      | .part k => Tidy true k.val s, rfl, fun _ e => e, ?_⟩
+    intro o s x m a
+    cases o with
+    | home =>
+      cases m with
+      | on =>
+        refine ⟨.load, rfl, rfl, P.start, y₀, ?_⟩
+        have x : s = _ := x
+        subst x
+        funext i
+        exact Bool.false_xor _
+      | _ => cases a
+    | work =>
+      obtain ⟨κ, k, rfl⟩ := x
+      cases m with
+      | on => cases a
+      | turn x =>
+        obtain ⟨t, o, ap, y⟩ := live κ k x
+        exact ⟨.mark x t o, rfl, rfl, κ, t, o, ap, y, rfl⟩
+      | check =>
+        refine ⟨.audit, rfl, rfl, ?_⟩
+        refine ⟨fun _ => rfl, fun j l => absurd j.isLt (Nat.not_lt.2 l), fun j _ =>
+          ⟨some (κ j), fun _ => rfl, fun u => Bool.xor_false _⟩⟩
+    | mid x =>
+      obtain ⟨κ, t, _, ap, y, rfl⟩ := x
+      cases m with
+      | turn => cases a
+      | check =>
+        refine ⟨.probe x t, rfl, rfl, ?_⟩
+        refine ⟨fun t' => by simp [exact, bits, vals, flag],
+          fun j l => absurd j.isLt (Nat.not_lt.2 l), fun j _ => ?_⟩
+        cases h : P.old t j with
+        | none =>
+          refine ⟨some (κ j), fun h => (by cases h), fun u => ?_⟩
+          simp [exact, bits, vals, flag, h]
+        | some v =>
+          refine ⟨none, fun h => (by cases h), fun u => ?_⟩
+          simp [exact, bits, vals, flag, h, ap j v h]
+      | on =>
+        refine ⟨.run x t, rfl, rfl, P.next t κ, y, ?_⟩
+        funext i
+        exact P.bits_next ap i
+    | full k =>
+      cases m with
+      | on =>
+        obtain ⟨k, hk⟩ := k
+        cases k with
+        | zero =>
+          refine ⟨.passed, rfl, rfl, ?_⟩
+          have := tidy_zero.1 x
+          subst this
+          rfl
+        | succ k =>
+          obtain ⟨w, lw, d⟩ := tidy_down (k := ⟨k, Nat.lt_of_succ_lt_succ hk⟩) x
+          obtain ⟨v, rfl⟩ := Option.isSome_iff_exists.1 (lw rfl)
+          exact ⟨.clear ⟨k, Nat.lt_of_succ_lt_succ hk⟩ v, rfl, rfl, d⟩
+      | _ => cases a
+    | part k =>
+      cases m with
+      | on =>
+        obtain ⟨k, hk⟩ := k
+        cases k with
+        | zero =>
+          refine ⟨.fits, rfl, rfl, ?_⟩
+          have := tidy_zero.1 x
+          subst this
+          rfl
+        | succ k =>
+          obtain ⟨w, _, d⟩ := tidy_down (k := ⟨k, Nat.lt_of_succ_lt_succ hk⟩) x
+          exact ⟨.wipe ⟨k, Nat.lt_of_succ_lt_succ hk⟩ w, rfl, rfl, d⟩
+      | _ => cases a
+
+/-- The ordinary game on the same commands is easy. One command per reading and request is safe for
+every hidden state, as soon as some transition is offered on each branch. -/
+theorem exact_star (some : ∀ x, ∃ t, P.offer x t) : Star P.exact.game := by
+  have key : ∀ o m, P.exact.asks o m → ∃ c, P.exact.src c = o ∧ P.exact.dst c = P.exact.target o m := by
+    intro o m a
+    obtain ⟨t₀, _⟩ := some false
+    match o, m, a with
+    | .home, .on, _ => exact ⟨.load, rfl, rfl⟩
+    | .work, .turn x, _ => exact ⟨.mark x (some x).choose (some x).choose_spec, rfl, rfl⟩
+    | .work, .check, _ => exact ⟨.audit, rfl, rfl⟩
+    | .mid x, .on, _ => exact ⟨.run x t₀, rfl, rfl⟩
+    | .mid x, .check, _ => exact ⟨.probe x t₀, rfl, rfl⟩
+    | .full ⟨0, _⟩, .on, _ => exact ⟨.passed, rfl, rfl⟩
+    | .full ⟨k + 1, hk⟩, .on, _ =>
+      exact ⟨.clear ⟨k, Nat.lt_of_succ_lt_succ hk⟩ (P.start ⟨k, Nat.lt_of_succ_lt_succ hk⟩), rfl, rfl⟩
+    | .part ⟨0, _⟩, .on, _ => exact ⟨.fits, rfl, rfl⟩
+    | .part ⟨k + 1, hk⟩, .on, _ => exact ⟨.wipe ⟨k, Nat.lt_of_succ_lt_succ hk⟩ none, rfl, rfl⟩
+  intro o m a
+  obtain ⟨c, e, d⟩ := key o m a
+  refine ⟨c, fun q r => ⟨⟨_, r.trans e.symm, rfl⟩, ?_⟩⟩
+  rintro _ ⟨_, rfl⟩
+  show P.exact.dst c = P.exact.target q.1 m
+  rw [d, show q.1 = o from r]
+
+/-- The keeper can lead the reading from every place to every other place. -/
+theorem exact_joined (a b : Stage n) : Leads P.exact.game a b := by
+  have trans : ∀ {a b c}, Leads P.exact.game a b → Leads P.exact.game b c →
+      Leads P.exact.game a c := by
+    intro a b c l r
+    induction l with
+    | here => exact r
+    | go as al _ ih => exact .go as al (ih r)
+  have one : ∀ {a : Stage n} (m : Ask), P.exact.asks a m →
+      Leads P.exact.game a (P.exact.target a m) := fun m as => .go (m := m) as rfl (.here _)
+  have full : ∀ k (hk : k < n + 1), Leads P.exact.game (.full ⟨k, hk⟩) .home ∧
+      Leads P.exact.game (.full (Fin.last n)) (.full ⟨n - k, by omega⟩) := by
+    intro k
+    induction k with
+    | zero => exact fun _ => ⟨one (a := .full _) .on trivial, .here _⟩
+    | succ k ih =>
+      intro hk
+      obtain ⟨u, v⟩ := ih (by omega)
+      refine ⟨trans (one (a := .full ⟨k + 1, hk⟩) .on trivial) u, trans v ?_⟩
+      have := one (a := .full ⟨n - k, by omega⟩) .on trivial
+      have t : P.exact.target (.full ⟨n - k, by omega⟩) .on = .full ⟨n - (k + 1), by omega⟩ := by
+        show (if n - k = 0 then _ else _) = _
+        rw [if_neg (by omega)]
+        exact congrArg Stage.full (Fin.ext (by show n - k - 1 = n - (k + 1); omega))
+      rw [t] at this
+      exact this
+  have part : ∀ k (hk : k < n + 1), Leads P.exact.game (.part ⟨k, hk⟩) .home ∧
+      Leads P.exact.game (.part (Fin.last n)) (.part ⟨n - k, by omega⟩) := by
+    intro k
+    induction k with
+    | zero => exact fun _ => ⟨one (a := .part _) .on trivial, .here _⟩
+    | succ k ih =>
+      intro hk
+      obtain ⟨u, v⟩ := ih (by omega)
+      refine ⟨trans (one (a := .part ⟨k + 1, hk⟩) .on trivial) u, trans v ?_⟩
+      have := one (a := .part ⟨n - k, by omega⟩) .on trivial
+      have t : P.exact.target (.part ⟨n - k, by omega⟩) .on = .part ⟨n - (k + 1), by omega⟩ := by
+        show (if n - k = 0 then _ else _) = _
+        rw [if_neg (by omega)]
+        exact congrArg Stage.part (Fin.ext (by show n - k - 1 = n - (k + 1); omega))
+      rw [t] at this
+      exact this
+  have work : Leads P.exact.game .home .work := one (a := .home) .on trivial
+  have mid : ∀ x, Leads P.exact.game .work (.mid x) := fun x => one (a := .work) (.turn x) trivial
+  have lastF : Leads P.exact.game .work (.full (Fin.last n)) := one (a := .work) .check trivial
+  have lastP : Leads P.exact.game (.mid true) (.part (Fin.last n)) :=
+    one (a := .mid true) .check trivial
+  have toHome : ∀ a, Leads P.exact.game a .home := by
+    intro a
+    cases a with
+    | home => exact .here _
+    | work => exact trans lastF (full n (Nat.lt_succ_self n)).1
+    | mid x => exact trans (one (a := .mid x) .on trivial) (trans lastF (full n (Nat.lt_succ_self n)).1)
+    | full k => exact (full k.val k.isLt).1
+    | part k => exact (part k.val k.isLt).1
+  refine trans (toHome a) ?_
+  cases b with
+  | home => exact .here _
+  | work => exact work
+  | mid x => exact trans work (mid x)
+  | full k =>
+    refine trans work (trans lastF ?_)
+    have := (full (n - k.val) (by omega)).2
+    have e : (⟨n - (n - k.val), by omega⟩ : Fin (n + 1)) = k := Fin.ext (by
+      show n - (n - k.val) = k.val
+      have := k.isLt
+      omega)
+    rw [e] at this
+    exact this
+  | part k =>
+    refine trans work (trans (mid true) (trans lastP ?_))
+    have := (part (n - k.val) (by omega)).2
+    have e : (⟨n - (n - k.val), by omega⟩ : Fin (n + 1)) = k := Fin.ext (by
+      show n - (n - k.val) = k.val
+      have := k.isLt
+      omega)
+    rw [e] at this
+    exact this
+
+/-! #### Two small programs -/
+
+/-- One register with two values. The only transition turns `false` into `true`. -/
+def flick : Program (Fin 1) Bool Unit where
+  start _ := false
+  old _ _ := some false
+  new _ _ := some true
+  same _ _ := rfl
+  offer _ _ := True
+
+/-- The same register. The only transition changes nothing. -/
+def still : Program (Fin 1) Bool Unit where
+  start _ := false
+  old _ _ := some false
+  new _ _ := some false
+  same _ _ := rfl
+  offer _ _ := True
+
+/-- Both games have a command for every request that is safe for all hidden states. Only in the
+second can the player also bring every hidden state back. -/
+theorem return_matters :
+    (Star flick.exact.game ∧ ¬ ∃ σ, Returns flick.exact.game σ .home) ∧
+    (Star still.exact.game ∧ ∃ σ, Returns still.exact.game σ .home) := by
+  refine ⟨⟨flick.exact_star fun _ => ⟨(), trivial⟩, fun h => ?_⟩,
+    still.exact_star fun _ => ⟨(), trivial⟩, (still.exact_return (by decide)).2 ?_⟩
+  · obtain ⟨X, f, x⟩ := (flick.exact_return (by decide)).1 h
+    obtain ⟨t, _, _, y⟩ := f _ x true
+    obtain ⟨t', _, a, _⟩ := f _ y true
+    exact Bool.noConfusion (a 0 false rfl)
+  · refine ⟨fun κ => κ = fun _ => false, ?_, rfl⟩
+    rintro _ rfl x
+    exact ⟨(), trivial, fun _ v h => Option.some.inj h, rfl⟩
+
+end Program
+
+#print axioms know_exact
+#print axioms solve
+#print axioms memory
+#print axioms nothing_learned
+#print axioms eyes_closed
+#print axioms resume
+#print axioms star_rule
+#print axioms foresight
+#print axioms wins_iff_streams
+#print axioms equal_fibers
+#print axioms onto_fiber
+#print axioms stays_whole
+#print axioms home_star
+#print axioms home_smallest
+#print axioms silent_useless
+#print axioms few_sets
+#print axioms same_strategies
+#print axioms same_knowledge
+#print axioms some_pose_is_not_enough
+#print axioms second_press
+#print axioms four_needed
+#print axioms three_with_choice
+#print axioms Program.token_game
+#print axioms Program.exact_return
+#print axioms Program.exact_star
+#print axioms Program.exact_joined
+#print axioms Program.return_matters
+#print axioms Flips.blocked_or_onto
+
 end HiddenStarts

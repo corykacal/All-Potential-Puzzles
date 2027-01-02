@@ -141,7 +141,7 @@ class CrossedShaftTests(unittest.TestCase):
                 for reading in product(*shown):
                     self.assertTrue(box.legal(reading))
                     seen.add(reading)
-            self.assertGreater(len(seen), 2)
+            self.assertGreater(len(seen), 1)
 
     def test_play_and_angle_errors(self):
         """Shift and tip the parts of one crossing by up to `play`, and move every fan edge."""

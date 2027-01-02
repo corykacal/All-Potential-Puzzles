@@ -91,6 +91,7 @@ The added ones are called **path inequalities**.
 |---|---|---|
 | `B i a j b` | one for every side on a free axis, in the order of the side numbers | Box `a` of part `i` and box `b` of part `j` are apart. Each child adds the inequality of its side. Allowed only if `i` and `j` differ and the two boxes overlap along every axis that is not free |
 | `C k i j v` | two | Either `t_j[k] - t_i[k] <= v` or `t_j[k] - t_i[k] >= v`. The first child adds `k i j v`, the second adds `k j i -v` |
+| `D m n1 ... nm` | one | Consequence. The inequalities with these numbers are **path** inequalities of one axis `k` and form a chain. The second part of each is the first part of the next. The child adds `k i j c`, where `i` is the first part of the first, `j` the second part of the last, and `c` the sum of the bounds |
 | `N m n1 ... nm` | none | Contradiction. The inequalities with these numbers belong to one axis, close up to a cycle, and their bounds add up to less than zero. Room and path inequalities may both be used. The cycle means that the second part of each is the first part of the next, and the second part of the last is the first part of the first |
 | `R r` | none | Covered by room `r`. Every inequality `k i j c` of room `r` must appear among the **path** inequalities with the same `k i j` and a bound of at most `c`. The inequalities of the present room do not count here |
 
@@ -105,15 +106,15 @@ The added ones are called **path inequalities**.
    `m n1 ... nm`. The first is a chain of room inequalities of this axis from `g` to `j`, the second a chain from
    `j` to `g`. So in this room `g` never gets farther from `j` than a fixed distance.
 
-**Why this proves it.** Take a legal motion that starts in room 0. Suppose that it leaves the union of the rooms. All rooms
-are closed sets and there are finitely many, so there is a last time `s` at which the motion is in the union and after which
-it is at once outside. Let the position at time `s` lie in room `q`. Just after `s` there are
-times as close to `s` as you like with positions outside the union. Each of them is legal, so it passes the tree of
-room `q` from the root to some leaf where it satisfies all inequalities on its way. There are finitely many leaves, so one leaf serves for times
-that tend to `s`. By continuity the position at time `s` satisfies the path inequalities of this leaf too, and it
-satisfies those of room `q`. So the leaf is not a contradiction. Then it is `R r`, and the positions just after `s` satisfy the inequalities of
-room `r`. So they lie in the union, which is a contradiction. The motion stays in the rooms forever, and by rule 3 none of them
-contains a goal.
+**Why this proves it.** Take a legal motion that starts in room 0. Suppose that it leaves the union of the rooms. The union is
+a closed set, so there is a last time `s` up to which the motion stays in it. The position at time `s` still lies in the union, say
+in room `q`, and there are times after `s`, as close to `s` as you like, with positions outside the union. Each of these
+positions is legal. So it passes the tree of room `q` from the root down to some leaf and satisfies all inequalities on
+the way. There are finitely many leaves, so one leaf serves for a sequence of times that tends to `s`. By continuity
+the position at time `s` satisfies the path inequalities of this leaf too, and it satisfies those of room `q`. So
+the leaf is not a contradiction. Then it is `R r`, and the positions in the sequence satisfy the inequalities of room `r`.
+So they lie in the union, against the choice of the sequence. Hence the motion stays in the rooms forever, and by rule 3
+none of them contains a goal.
 
 Nothing here needs the rooms to be legal, maximal, different or all reachable. A checker needs integer addition and comparison.
 
