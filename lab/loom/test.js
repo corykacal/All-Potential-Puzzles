@@ -8,6 +8,9 @@ const level = {side: 6, cars: [[0, 2, 2, 0], [0, 0, 2, 0], [0, 4, 2, 2], [1, 0, 
 
 test("one bar per ring has the same position graph as Chinese rings", () => {
   for (let n = 1; n <= 6; n++) assert.equal(C.compare(C.rings(n), C.ringsGraph(n)), "", n + " rings");
+  // The ninth slider needs more than 16 move bits
+  assert.equal(R.solve(C.rings(9)).length, 765);
+  assert.throws(() => R.space({stops: Array(17).fill(1), rules: []}), /16 sliders/);
 });
 
 test("one card has the same position graph as the Tower of Hanoi with neighbour moves", () => {
