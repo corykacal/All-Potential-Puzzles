@@ -1,6 +1,6 @@
 /-!
 WORK IN PROGRESS. So far this file holds the definitions, the basic facts about walks and loops,
-no_loops, same_loops and the stacking of machines. Still unproved: rods_keep_loops,
+no_loops, same_loops, the stacking of machines and rods_keep_loops. Still unproved:
 split_keeps_loops and every_puzzle_keeps_loops.
 
 Every puzzle can be rebuilt from parts that only get in each other's way two at a time, and the
@@ -766,5 +766,272 @@ theorem same_loops (T : Tight R L) : SameLoops Sum.inl R (Full L) where
     exact up h k rfl rfl
 
 end Main
+
+/-! ### Rules, and hidden pieces that point at a block that holds -/
+
+/-- Block `k` of rule `j` holds at `x` when one of its literals is true. The literal `(v, b)`
+asks for the piece `v` to be in the place `b`. -/
+def Holds (rule : J → K → List (V × Bool)) (x : V → Bool) (j : J) (k : K) : Prop :=
+  ∃ l, l ∈ rule j k ∧ x l.1 = l.2
+
+/-- The puzzle written by the rules. In every rule some block holds. -/
+def Written (rule : J → K → List (V × Bool)) (x : V → Bool) : Prop :=
+  ∀ j, ∃ k, Holds rule x j k
+
+/-- No rule asks for both places of one piece. Such a rule would say nothing. -/
+def Sharp (rule : J → K → List (V × Bool)) : Prop :=
+  ∀ j v k k', (v, true) ∈ rule j k → (v, false) ∉ rule j k'
+
+theorem bool_eq {a b c : Bool} (h : a ≠ c) (k : b ≠ c) : a = b := by
+  cases a <;> cases b <;> cases c <;> simp_all
+
+section Rules
+
+variable {rule : J → K → List (V × Bool)} {x y z u : V → Bool}
+
+theorem Sharp.spare (S : Sharp rule) (j : J) (v : V) : ∃ b, ∀ k, (v, b) ∉ rule j k := by
+  by_cases h : ∃ k, (v, true) ∈ rule j k
+  · obtain ⟨k, h⟩ := h
+    exact ⟨false, fun k' => S j v k k' h⟩
+  · exact ⟨true, fun k h' => h ⟨k, h'⟩⟩
+
+/-- Let the pieces in `F` stand where the rule does not ask for them. Then a block that holds
+does not need them, so it still holds when they move. -/
+theorem still {F : V → Prop} (ok : Written rule x) (j : J)
+    (f : ∀ v, F v → ∀ k, (v, x v) ∉ rule j k) :
+    ∃ k, ∀ y, (∀ v, ¬ F v → y v = x v) → Holds rule y j k := by
+  obtain ⟨k, l, hl, e⟩ := ok j
+  refine ⟨k, fun y h => ⟨l, hl, ?_⟩⟩
+  rw [h l.1 fun m => f l.1 m k (by rw [e]; exact hl), e]
+
+/-- One block of each rule holds before and after a legal move. -/
+theorem common_edge (S : Sharp rule) (hx : Written rule x) (hy : Written rule y)
+    (m : OneMove x y) (j : J) : ∃ k, Holds rule x j k ∧ Holds rule y j k := by
+  obtain ⟨v, n, o⟩ := m
+  obtain ⟨b, hb⟩ := S.spare j v
+  by_cases h : x v = b
+  · obtain ⟨k, hk⟩ := still (F := fun u => u = v) hx j fun u e k => by rw [e, h]; exact hb k
+    exact ⟨k, hk x fun _ _ => rfl, hk y fun u e => o u e⟩
+  · have h' : y v = b := bool_eq n fun e => h e.symm
+    obtain ⟨k, hk⟩ := still (F := fun u => u = v) hy j fun u e k => by rw [e, h']; exact hb k
+    exact ⟨k, hk x fun u e => (o u e).symm, hk y fun _ _ => rfl⟩
+
+/-- One block of each rule holds at all four corners of a legal square. -/
+theorem common_square (S : Sharp rule) {i j : V} (n : i ≠ j) (hx : Written rule x)
+    (hy : Written rule y) (hz : Written rule z) (hu : Written rule u) (f : Flip i x y)
+    (g : Flip j y z) (f' : Flip j x u) (r : J) :
+    ∃ k, Holds rule x r k ∧ Holds rule y r k ∧ Holds rule z r k ∧ Holds rule u r k := by
+  obtain ⟨b, hb⟩ := S.spare r i
+  obtain ⟨c, hc⟩ := S.spare r j
+  have ji : j ≠ i := fun e => n e.symm
+  -- at some corner both moving pieces stand where the rule does not ask for them
+  have corner : ∃ p, Written rule p ∧ p i = b ∧ p j = c ∧ ∀ v, v ≠ i → v ≠ j → p v = x v := by
+    by_cases h1 : x i = b
+    · by_cases h2 : x j = c
+      · exact ⟨x, hx, h1, h2, fun _ _ _ => rfl⟩
+      · exact ⟨u, hu, (f'.2 i n).trans h1, bool_eq f'.1 fun e => h2 e.symm,
+          fun v _ hj => f'.2 v hj⟩
+    · have yi : y i = b := bool_eq f.1 fun e => h1 e.symm
+      by_cases h2 : x j = c
+      · exact ⟨y, hy, yi, (f.2 j ji).trans h2, fun v hi _ => f.2 v hi⟩
+      · exact ⟨z, hz, (g.2 i n).trans yi, bool_eq g.1 fun e => h2 ((f.2 j ji).symm.trans e.symm),
+          fun v hi hj => (g.2 v hj).trans (f.2 v hi)⟩
+  obtain ⟨p, hp, ei, ej, q⟩ := corner
+  obtain ⟨k, hk⟩ := still (F := fun v => v = i ∨ v = j) hp r (by
+    intro v h k
+    rcases h with e | e
+    · rw [e, ei]; exact hb k
+    · rw [e, ej]; exact hc k)
+  refine ⟨k, hk x fun v h => ?_, hk y fun v h => ?_, hk z fun v h => ?_, hk u fun v h => ?_⟩
+  all_goals
+    have hi : v ≠ i := fun e => h (.inl e)
+    have hj : v ≠ j := fun e => h (.inr e)
+  · exact (q v hi hj).symm
+  · exact (f.2 v hi).trans (q v hi hj).symm
+  · exact ((g.2 v hj).trans (f.2 v hi)).trans (q v hi hj).symm
+  · exact (f'.2 v hj).trans (q v hi hj).symm
+
+end Rules
+
+/-- Hidden pieces that point at a block that holds, for every rule. `T j k` says that block `k`
+of rule `j` holds. `ok T h` says that the hidden setting `h` is allowed then. -/
+structure Pointer (ok : (J → K → Prop) → (H → Bool) → Prop) : Prop where
+  fit : ∀ T h, ok T h → ∀ j, ∃ k, T j k
+  fill : ∀ T : J → K → Prop, (∀ j, ∃ k, T j k) → ∃ h, ok T h
+  joined : ∀ T h g, ok T h → ok T g → ∃ a, Walk (ok T) h a g
+  major : ∀ T, Major (ok T)
+  both : ∀ T U h, ok (fun j k => T j k ∧ U j k) h ↔ ok T h ∧ ok U h
+
+/-- Hidden pieces of this kind are tight. -/
+theorem Pointer.tight [Listed H] {ok : (J → K → Prop) → (H → Bool) → Prop} (P : Pointer ok)
+    {rule : J → K → List (V × Bool)} (S : Sharp rule) :
+    Tight (Written rule) fun x => ok (Holds rule x) where
+  fit _ h := P.fit _ h
+  fill _ := P.fill _
+  joined _ := P.joined _
+  flat _ _ _ _ _ k l := no_loops (P.major _) k l
+  edge x y hx hy m := by
+    obtain ⟨h, k⟩ := P.fill _ (common_edge S hx hy m)
+    exact ⟨h, (P.both _ _ h).1 k⟩
+  edge_joined x y h g _ a b := by
+    obtain ⟨c, w⟩ := P.joined _ h g ((P.both _ _ h).2 a) ((P.both _ _ g).2 b)
+    exact ⟨c, w.mono fun k => (P.both _ _ k).1⟩
+  square x y z u i j n hx hy hz hu f g f' _ := by
+    obtain ⟨h, k⟩ := P.fill _ (common_square S n hx hy hz hu f g f')
+    have k1 := (P.both _ _ h).1 k
+    have k2 := (P.both _ _ h).1 k1.2
+    exact ⟨h, k1.1, k2.1, (P.both _ _ h).1 k2.2⟩
+
+/-! ### Joining hidden settings by short walks -/
+
+theorem gap_comm (o y : I → Bool) : ∀ l, gap o y l = gap y o l
+  | [] => rfl
+  | i :: l => by simp only [gap, gap_comm o y l, eq_comm (a := y i)]
+
+/-- Let one of any two different members of `S` have a legal move toward the other. Then walks
+in `S` join all its members. -/
+theorem reach [Listed H] {S : (H → Bool) → Prop}
+    (step : ∀ h g, S h → S g → h ≠ g → ∃ i k, h i ≠ g i ∧ S k ∧ (Flip i h k ∨ Flip i g k)) :
+    ∀ (n : Nat) (h g : H → Bool), gap h g Listed.all < n → S h → S g → ∃ a, Walk S h a g
+  | 0, _, _, lt, _, _ => absurd lt (Nat.not_lt_zero _)
+  | n + 1, h, g, lt, hh, hg => by
+    by_cases e : h = g
+    · exact ⟨[], e ▸ .stop hh⟩
+    · obtain ⟨i, k, d, s, f | f⟩ := step h g hh hg e
+      · have ki : k i = g i := bool_eq f.1 fun z => d z.symm
+        have less : gap g k Listed.all < gap g h Listed.all := by
+          refine gap_lt (i := i) (fun j => ?_) ki d _ (Listed.complete i)
+          by_cases ji : j = i
+          · rw [ji]; exact Or.inl ki
+          · exact Or.inr (f.2 j ji)
+        rw [gap_comm g k, gap_comm g h] at less
+        obtain ⟨a, w⟩ := reach step n k g (by omega) s hg
+        exact ⟨k :: a, .move hh ⟨i, f⟩ w⟩
+      · have ki : k i = h i := bool_eq f.1 d
+        have less : gap h k Listed.all < gap h g Listed.all := by
+          refine gap_lt (i := i) (fun j => ?_) ki (fun z => d z.symm) _ (Listed.complete i)
+          by_cases ji : j = i
+          · rw [ji]; exact Or.inl ki
+          · exact Or.inr (f.2 j ji)
+        obtain ⟨a, w⟩ := reach step n h k (by omega) hh s
+        exact ⟨a ++ [g], w.append (.move s ⟨i, f.symm⟩ (.stop hg))⟩
+
+open Classical in
+/-- The hidden setting `h` with the piece `i` put in the place `b`. -/
+noncomputable def put (h : H → Bool) (i : H) (b : Bool) : H → Bool :=
+  fun j => if j = i then b else h j
+
+theorem put_same (h : H → Bool) (i : H) (b : Bool) : put h i b i = b := if_pos rfl
+
+theorem put_other (h : H → Bool) {i j : H} (b : Bool) (n : j ≠ i) : put h i b j = h j := if_neg n
+
+theorem put_flip {h : H → Bool} {i : H} {b : Bool} (n : b ≠ h i) : Flip i h (put h i b) :=
+  ⟨by rw [put_same]; exact n, fun _ k => put_other h b k⟩
+
+theorem differ {h g : H → Bool} (n : h ≠ g) : ∃ i, h i ≠ g i :=
+  Classical.byContradiction fun no => n (funext fun i =>
+    Classical.byContradiction fun k => no ⟨i, k⟩)
+
+instance : Listed Bool := ⟨[false, true], fun a => by cases a <;> simp⟩
+
+instance [Listed J] [Listed K] : Listed (J × K) where
+  all := (Listed.all : List J).bind fun j => (Listed.all : List K).map fun k => (j, k)
+  complete := fun (j, k) =>
+    List.mem_bind.2 ⟨j, Listed.complete j, List.mem_map.2 ⟨k, Listed.complete k, rfl⟩⟩
+
+/-! ### Step 3. Rods
+
+Every rule names three literals and gets one rod. A rod has two hidden bits, so it has four
+places. In each place it stands for one literal of its rule, and it can only be there when that
+literal is true. So each condition is about one rod and one visible piece. -/
+
+/-- The number of the literal for which a rod in the place `(p, q)` stands. -/
+def pick (p q : Bool) : Fin 3 := if q then 2 else if p then 1 else 0
+
+/-- Every rod stands for a literal that is true. -/
+def Aim (T : Q → Fin 3 → Prop) (h : Q × Bool → Bool) : Prop :=
+  ∀ r, T r (pick (h (r, false)) (h (r, true)))
+
+theorem aim_put {T : Q → Fin 3 → Prop} {h : Q × Bool → Bool} (ok : Aim T h) (r : Q) (c b : Bool)
+    (t : T r (pick (put h (r, c) b (r, false)) (put h (r, c) b (r, true)))) :
+    Aim T (put h (r, c) b) := by
+  intro s
+  by_cases e : s = r
+  · rw [e]; exact t
+  · rw [put_other h b fun z => e (congrArg Prod.fst z), put_other h b fun z => e (congrArg Prod.fst z)]
+    exact ok s
+
+theorem rod_pointer [Listed Q] : Pointer (Aim : (Q → Fin 3 → Prop) → (Q × Bool → Bool) → Prop) where
+  fit _ _ ok r := ⟨_, ok r⟩
+  fill T some := by
+    have spot : ∀ r, ∃ w : Bool × Bool, T r (pick w.1 w.2) := by
+      intro r
+      obtain ⟨k, t⟩ := some r
+      match k, t with
+      | 0, t => exact ⟨(false, false), t⟩
+      | 1, t => exact ⟨(true, false), t⟩
+      | 2, t => exact ⟨(false, true), t⟩
+    obtain ⟨w, hw⟩ := Classical.axiomOfChoice spot
+    exact ⟨fun | (r, false) => (w r).1 | (r, true) => (w r).2, hw⟩
+  joined T h g hh hg := by
+    refine reach ?_ _ h g (Nat.lt_succ_self _) hh hg
+    clear hh hg h g
+    intro h g hh hg n
+    obtain ⟨⟨r, c⟩, n⟩ := differ n
+    by_cases q : h (r, true) = g (r, true)
+    · -- the rods agree in `q`, so they differ in `p`, and `p` can move at once
+      cases c with
+      | true => exact absurd q n
+      | false =>
+        refine ⟨(r, false), put h (r, false) (g (r, false)), n, aim_put hh r _ _ ?_,
+          .inl (put_flip fun z => n z.symm)⟩
+        rw [put_same, put_other h _ (by simp), q]
+        exact hg r
+    · -- one of the rods has `q = 1`, so literal 2 is true and the other rod can go there
+      cases e : g (r, true) with
+      | true =>
+        have two := hg r
+        rw [e] at two q
+        refine ⟨(r, true), put h (r, true) true, by rw [e]; exact q, aim_put hh r _ _ ?_,
+          .inl (put_flip fun z => q z.symm)⟩
+        rw [put_same]
+        exact two
+      | false =>
+        rw [e] at q
+        have q' : h (r, true) = true := by revert q; cases h (r, true) <;> simp
+        have two := hh r
+        rw [q'] at two
+        refine ⟨(r, true), put g (r, true) true, by rw [e]; exact q, aim_put hg r _ _ ?_,
+          .inr (put_flip (by rw [e]; simp))⟩
+        rw [put_same]
+        exact two
+  major T := pairs_major (fun r a b => T r (pick a b)) (fun r => (r, false)) fun r => (r, true)
+  both _ _ _ := ⟨fun h => ⟨fun r => (h r).1, fun r => (h r).2⟩, fun h r => ⟨h.1 r, h.2 r⟩⟩
+
+/-- The rod machine for the rules `G`. Every rod stands for a literal that is true. -/
+def Rods (G : Q → Fin 3 → V × Bool) (x : V → Bool) (h : Q × Bool → Bool) : Prop :=
+  ∀ r, x (G r (pick (h (r, false)) (h (r, true)))).1 = (G r (pick (h (r, false)) (h (r, true)))).2
+
+/-- **Rods keep the loops.** Let every rule name three literals, and let no rule ask for both
+places of one piece. Then the rod machine has the same solutions and the same loops as the
+puzzle that the rules write. -/
+theorem rods_keep_loops [Listed Q] (G : Q → Fin 3 → V × Bool)
+    (sharp : ∀ r k k', (G r k).1 = (G r k').1 → (G r k).2 = (G r k').2) :
+    SameLoops Sum.inl (fun x => ∀ r, ∃ k, x (G r k).1 = (G r k).2) (Full (Rods G)) := by
+  have S : Sharp fun r k => [G r k] := by
+    intro r v k k' h h'
+    have e := List.mem_singleton.1 h
+    have e' := List.mem_singleton.1 h'
+    have := sharp r k k' (by rw [← e, ← e'])
+    rw [← e, ← e'] at this
+    exact Bool.noConfusion this
+  have same : ∀ x r k, Holds (fun r k => [G r k]) x r k = (x (G r k).1 = (G r k).2) :=
+    fun x r k => propext ⟨fun ⟨l, m, e⟩ => by rw [List.mem_singleton.1 m] at e; exact e,
+      fun e => ⟨_, List.mem_singleton.2 rfl, e⟩⟩
+  have puzzle : Written (fun r k => [G r k]) = fun x => ∀ r, ∃ k, x (G r k).1 = (G r k).2 := by
+    funext x; simp only [Written, same]
+  have machine : (fun x => Aim (Holds (fun r k => [G r k]) x)) = Rods G := by
+    funext x h; simp only [Aim, Rods, same]
+  exact puzzle ▸ machine ▸ same_loops (rod_pointer.tight S)
 
 end LoopsKept
