@@ -114,6 +114,14 @@
 - for: M
 - needs: compact_lean universal_puzzle_lean grid_motion
 
+### no_skips
+- status: lean
+- where: proofs/NoSkips.lean `push_joined`
+- says: Take a finite puzzle whose moves can be undone and give every position its own plate. One plate is up in a position, and the two plates of its ends are up in the middle of a move. In a box of plates and rods with these legal settings a push of any number of parts in one direction changes the shown position by at most one move.
+- limits: Work in progress. The box itself, the match of plays and routes of every length, and motions in which every part goes its own way are not written yet.
+- for: M
+- needs: plates_on_rods compact_lean
+
 ### flat_puzzles
 - status: written
 - where: research/universal/flat_puzzles.md; lab/flat_puzzles.py; lab/test_flat_puzzles.py
