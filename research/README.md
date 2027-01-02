@@ -80,6 +80,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Original investigation | Select a paper |
 |---|---|
 | Can identical fastest solutions hide different rules? | [Language census](background/behavior.md) · [Independent witnesses](boards/discriminators.md) · [The missing track](observation/diagnosis.md) · [Probing at different scales](background/stretch.md) |
+| Which puzzles deserve more work? | [Scores for 36 puzzles from model judges](puzzles/puzzle_ranking.md) |
 | Can a change of proportions switch the best solution? | [Three routes through one tray](puzzles/ferry_family.md) · [Continuous motion](puzzles/continuous_ferry.md) |
 | Can a barrier encode a difficult sliding problem? | [Four dials for Breakwater](puzzles/breakwater_family.md) |
 | Can different solids preserve a locked assembly? | [Two continuous families](puzzles/twin_family.md) |

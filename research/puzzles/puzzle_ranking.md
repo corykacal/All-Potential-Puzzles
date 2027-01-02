@@ -1,0 +1,97 @@
+# Which puzzles deserve more work?
+
+**Eight puzzles are worth finishing first: Shape Snake, Freewheel, Key Bunch, Latchkey, Lantern, Pockets, Flower Bed and Cageball. A second look with solved pictures adds Moonlock and Stopper, narrowly, and puts Cageball in doubt. Key Bunch and Latchkey are the best first prints, since they score well on both appeal and printing.** No puzzle comes close to the Rubik's Cube. The best reaches 7.8 where the cube is 10.
+
+These are scores from language models that looked at computer pictures. Nobody has held or played any of these puzzles. Use them to choose what to work on, not to claim that people like something.
+
+## Ranking
+
+Appeal is the mean of obvious, want and depth. Print is a separate score, because a good idea can be printed badly and a dull one well. Names with a star are on the website.
+
+| | Puzzle | Obvious | Want | Depth | Appeal | Print | Verdict | Biggest fix |
+|---:|---|---:|---:|---:|---:|---:|---|---|
+|  | Rubik's Cube | 10.0 | 10.0 | 10.0 | **10.0** | 1.5 | Yardstick |  |
+| 1 | [Shape Snake](../../lab/snake-cube/README.md) | 8.3 | 8.0 | 7.0 | **7.8** | 4.5 | Finish | Show the target shape: colour the heart or ship picture cards. |
+| 2 | [Freewheel](../../lab/engine/freewheel/README.md) | 6.3 | 7.0 | 8.0 | **7.1** | 3 | Finish | Make the gate show at a glance which peg it stops. |
+| 3 | [Key Bunch](../../lab/engine/keybunch/README.md) | 6.3 | 7.3 | 6.7 | **6.8** | 7 | Finish | Make one gold key the one that has to come off. |
+| 4 | [Crosstown, no handles](../../lab/crosstown/README.md) | 6.3 | 7.0 | 6.7 | **6.7** | 3 | Fix | Show that the balls in a row move together. |
+| 5 | [Lantern](../../lab/trapdoor-lantern/README.md) | 5.7 | 8.3 | 6.0 | **6.7** | 0.5 | Finish | Simplify the springs so the marble cannot wedge. Make the marble and exit bright. |
+| 6 | [Latchkey](../../lab/engine/latchkey/README.md) | 7.3 | 7.0 | 5.7 | **6.7** | 6.5 | Finish | Mark the exit, and thicken the neck of the key. |
+| 7 | [Pockets (was Keyed Cube)](../../lab/snake-cube/README.md) | 6.3 | 7.3 | 6.3 | **6.7** | 2.5 | Finish | Prove the click-in shapes with one test print. Supply several layouts. |
+| 8 | [Crosstown, with handles](../../lab/crosstown/README.md) | 6.7 | 6.3 | 6.7 | **6.6** | 4 | Fix | Shrink the handles and enlarge the stars. |
+| 9 | [Flower Bed](../../lab/engine/roundblock/README.md) | 4.3 | 7.3 | 7.0 | **6.2** | 5 | Finish | Show where petals are missing and that they swing round corners. |
+| 10 | [Cageball](../../lab/engine/cageball/README.md) | 3.0 | 7.0 | 8.0 | **6.0** | 4 | Finish | Open up the cage and mark the ball so its seams can be read. |
+| 11 | [Give Way](../../lab/engine/giveway/README.md) | 5.7 | 5.7 | 6.3 | **5.9** | 4.5 | Fix | Make the sliding block and its hidden walls visible. |
+| 12 | [Relay](../../docs/relay.js)* | 8.3 | 5.0 | 3.7 | **5.7** | 8.5 | Fix | Lead with the five-crossing version. Three crossings is over in a minute. |
+| 13 | [Sliders](../../docs/sliders.js)* | 6.0 | 4.3 | 6.3 | **5.6** | 9 | Fix | Cut a visible exit for the yellow bar. |
+| 14 | [Drawers](../../lab/flush-drawers/README.md) | 3.7 | 6.3 | 6.3 | **5.4** | 3.5 | Fix | Show a gem inside something that looks like a drawer. |
+| 15 | [Stopper](../../lab/engine/stopper/README.md) | 7.3 | 5.3 | 3.7 | **5.4** | 8.5 | Fix | Include several block sets. One short answer wears out fast. |
+| 16 | [Tilt](../../docs/tilt.js)* | 5.0 | 5.3 | 6.0 | **5.4** | 8 | Fix | Replace the flags with full-size coloured rings. |
+| 17 | [Interlocks](../../docs/blocks.js)* | 7.0 | 5.0 | 4.0 | **5.3** | 8.5 | Fix | Add harder sets. Four pieces is a five-minute job. |
+| 18 | [Deadlock](../../lab/engine/deadlock/README.md) | 6.3 | 5.7 | 3.7 | **5.2** | 7.5 | Fix | Use two objects people recognise and add false exits. |
+| 19 | [Trapdoor](../../lab/trapdoor-lantern/README.md) | 3.3 | 6.0 | 5.7 | **5.0** | 1.5 | Fix | Show the trapdoor under the marble, and thicken the maze walls. |
+| 20 | [Tumble](../../lab/engine/tumble/README.md) | 2.3 | 5.3 | 6.7 | **4.8** | 4 | Fix | Open the window so the whole red ring can be seen. |
+| 21 | [Dome](../../lab/engine/dome/) | 2.3 | 5.7 | 4.7 | **4.2** | 6 | Fix | Run one picture or line across all the post tops. |
+| 22 | [Roll](../../docs/roll.js)* | 3.7 | 4.0 | 5.0 | **4.2** | 9 | Drop | Put a six-dotted socket at the finish. |
+| 23 | [Bridges](../../classics/bridges/README.md) | 2.0 | 4.0 | 6.3 | **4.1** | 1 | Drop | The rings jam in simulation, so it needs a new mechanism. |
+| 24 | [Dials](../../docs/dials.js)* | 5.0 | 4.7 | 2.7 | **4.1** | 6 | Drop | Replace the 73-crossing corridor with real choices. |
+| 25 | [Moonlock](../../lab/engine/moonlock/README.md) | 2.3 | 5.7 | 4.3 | **4.1** | 7 | Fix | Make the lid look liftable, with a treasure under it. |
+| 26 | [Ferry](../../docs/corners.js)* | 2.3 | 3.3 | 6.3 | **4.0** | 8 | Drop | Mark the target corner in the shape of the yellow piece. |
+| 27 | [Sinkers](../../lab/engine/sinkers/README.md) | 3.0 | 4.3 | 4.7 | **4.0** | 6.5 | Drop | Colour each funnel step like its coin. |
+| 28 | [Flush](../../lab/flush-drawers/README.md) | 2.7 | 4.0 | 5.0 | **3.9** | 6 | Drop | Level bar ends are a weak goal. Let something open or a picture appear. |
+| 29 | [Blackout](../../docs/blackout.js)* | 3.7 | 3.3 | 4.3 | **3.8** | 9.5 | Drop | Light it from below so success goes dark. |
+| 30 | [Heartbreak](../../lab/engine/nolast/) | 5.0 | 4.3 | 2.0 | **3.8** | 6 | Drop | Add pieces. Four shards are done in minutes. |
+| 31 | [Loop](../../docs/loop.js)* | 2.3 | 3.3 | 5.3 | **3.7** | 8 | Drop | Replace the one-loop rule with something physical, like a bead that runs round. |
+| 32 | [Gear Maze](../../classics/gears/README.md) | 2.3 | 4.3 | 2.7 | **3.1** | 5.5 | Drop | Add more changes of gear and mark the exit. |
+| 33 | [Crossgrain](../../docs/comb.js)* | 2.3 | 2.0 | 4.0 | **2.8** | 5.5 | Drop | Drop the four-off rule, which nothing enforces. |
+| 34 | [Breakwater](../../docs/breakwater.js)* | 1.3 | 2.3 | 4.3 | **2.7** | 8 | Drop | Make the goal visible on the board, not on a card. |
+| 35 | [Quilt](../../docs/quilt.js)* | 2.0 | 2.0 | 3.3 | **2.4** | 7.5 | Drop | Put one picture across the tiles. |
+| 36 | [Toggles](../../docs/toggles.js)* | 1.3 | 1.0 | 2.0 | **1.4** | 6 | Drop | Build the printed rule into the mechanism. |
+
+**Finish** means appeal of 6 or more. **Fix** means appeal of 5 or more, or a want score of 5.3 or more: make the one fix, judge again, and stop if it is not better. **Drop** means spend no more time on it unless the fix is a new idea. A drop is not a wrong puzzle. Its theorem and code still stand.
+
+Crosstown is an exception. It scores above 6 here, but earlier judges who saw it alone with no text gave it 4 to 6, so it stays at fix.
+
+## What separates the top from the bottom
+
+- The winners show something trapped, broken or unsorted: keys on a ring, a brick that wants to be a heart, a marble in a tower.
+- The losers need a card or a written rule to say what winning is. Toggles, Quilt, Breakwater and Crossgrain are the last four for this reason.
+- Several good mechanisms never show the finished state. Moonlock, Dome, Tumble and Cageball score 5.3 to 7 for want but 2.3 to 3 for obvious.
+- Long solutions do not help by themselves. Dials needs 73 crossings and scores 2.7 for depth.
+
+## Second look with solved pictures
+
+Three fresh judges scored eight puzzles again, this time with the start and the solved state side by side. Four other objects kept one picture as a check on the judges.
+
+| Puzzle | Appeal before | Appeal after | Obvious before and after | Group by the same rule |
+| --- | ---: | ---: | --- | --- |
+| Key Bunch | 6.8 | 7.1 | 6.3, 7.3 | Finish |
+| Flower Bed | 6.2 | 6.6 | 4.3, 6.7 | Finish |
+| Moonlock | 4.1 | 6.1 | 2.3, 7.3 | Fix to Finish, just over the line |
+| Stopper | 5.4 | 6.1 | 7.3, 9.0 | Fix to Finish, just over the line |
+| Cageball | 6.0 | 5.6 | 3.0, 3.7 | Finish to Fix |
+| Sinkers | 4.0 | 5.2 | 3.0, 7.0 | Drop to Fix |
+| Latchkey | 6.7 | 5.1 | 7.3, 4.7 | Not counted, see below |
+| Tumble | 4.8 | 4.9 | 2.3, 4.7 | Fix to Drop, just under the line |
+
+- The one-picture checks moved too: Toggles 1.4 to 1.8, Relay 5.7 to 4.9 and Give Way 5.9 to 4.7. A change of about one point can be the judges alone. Only the rise of Moonlock is clearly larger.
+- Moonlock is now clear at a glance, but seven turns are too few: depth stayed near 4. It needs harder starts and something under the lid.
+- Latchkey fell because its solved picture was poor: the key was still over the plate, and all three judges asked to see it fully out. It stays in Finish until a proper picture is judged.
+- Sinkers is now clear, but nobody wants it more: want stayed at 4.3. Judges read it as the Tower of Hanoi.
+- Cageball hides its ball even when it is solved. Open the cage and give the ball a bright colour of its own.
+- The table above keeps the first scores, so that all its rows were judged in the same way.
+
+## How it was scored
+
+- Three judges scored obvious, want and depth: an ordinary shopper, a puzzle collector and a gift buyer. A fourth, a maker of printed toys, scored print from the same pictures with part counts, sizes and the result of a support check.
+- Each judge saw 36 puzzles and the cube under numbers, without names or makers, in a different order. They wrote down a guess at the goal and scored obvious before they read one line on each.
+- The cube was fixed at 10 for obvious, want and depth. Its print score is for a home print.
+
+## Limits
+
+- The three judges differ by 1.1 points on average for one puzzle and by 3 at most, so neighbours in the table are tied. Trust the groups more than the order.
+- They are one kind of model, so they may share the same blind spots.
+- The pictures are not fully alike. Most new puzzles are shown at the start, which hurts those whose win looks good, such as Moonlock and Sinkers. Website puzzles use their smaller gallery pictures, some in the middle of play. Shape Snake alone shows its finished shape. Trapdoor and Lantern are drawn in another style.
+- Each puzzle was shown at one seed and a middle level.
+
+Not ranked, because they have no parts to draw yet: the tilt cube, Flush Cube, Landslide and Loom.
