@@ -1,27 +1,42 @@
-# STILL MISSING: no boxes are stored yet. Until then only the box that must be refused is checked.
-"""Second opinion on Landslide boxes, from a solver that shares nothing with the generator.
+# STILL MISSING: a run on the stored boxes. There are none yet, so for now only the box that must be refused is checked.
+"""Second opinion on the Landslide boxes, from a solver that shares nothing with the program that finds them.
 
-    py -3 -B lab/landslide/check_landslide.py
+    py -3 -B lab/landslide/check_landslide.py [boxes.json, or - to read from a pipe] [all]
 
 A box is a picture: one letter for each bar, o for the coin, dots for free cells and > after the row of the
 slot. A tip sends the coin and all bars of that direction to one side at once. In a picture that is simple:
 between two standing bars the letters keep their order and the free cells go to the other end.
 
-Checked for every box:
-- the fewest tips that free the coin, and how many positions tips can reach
-- every position that any handling can reach, counted one single step of one piece at a time:
-  tips free the coin from all of them
+For every box:
+- the floor has 7 by 7 cells, and bars of 4, 3, 2 and 2 cells lie in both directions
+- the fewest tips that free the coin, and the number of positions tips can reach, the won ones included
 - the reset: with the coin in the hand, tips left, back, right, front, twice round, bring the bars from every
-  legal laying to one place
-- how often sixteen kinds of blind shaking free the coin within 150 strokes
+  legal laying to the stored home
+- the start: from home the box is tipped left, the coin goes in through the slot, and the tips stored as end follow
+- every position that any handling can reach, counted one single step of one piece at a time, also with the coin
+  taken out and put in again: tips free the coin from all of them
+- blind shaking with full strokes: the exact chance to free the coin within 150 strokes, for eight habits
+For three boxes of every level, or for all of them on request:
+- blind shaking with short strokes, for the same habits, played with dice
 
-A bar left between two cells adds nothing. Rounding every place down gives a position that single steps reach,
-and after one tip to the left and one to the back everything lies on whole cells again.
+A bar left between two cells adds nothing. Rounding every place down gives a position that single steps reach
+(grid_motion in index/theorems.md), and one tip to the left and one to the back bring both to the same place.
 """
-import random, re, sys
+import json, os, random, re, sys
 
 SIDES, ROUND = "LBRF", 150
-REFUSE = "...AAA .BBC.. ...C.. ..DEEF .GD..F .GHHoF>"            # blind shaking opens this one too often
+LIMITS = {2: .05, 3: .05, 4: .05}                                              # level: most that blind shaking may free
+HABITS = "any", 1, 2, 3, "LB", "LF", "RB", "RF"
+# Two boxes that must be refused, and why.
+BROKEN = [
+    ({"level": 3, "start": ["...AAA", ".BBC..", "...C..", "..DEEF", ".GD..F", ".GHHoF>"], "tilts": 19, "positions": 678},
+     ["20 tilts, stored 19", "679 positions, stored 678", "another floor, slot or set of bars", "9 places are left after the reset",
+      "21.4% for blind shaking 2 with short strokes"]),
+    ({"level": 2, "start": [".....BH", ".AAAABH", "o.GG.BF", ".....BF", "D......", "D......", "DCCCEE.>"], "tilts": 12, "positions": 79,
+      "home": [".......", "AAAA...", "GG...BH", ".....BH", "D....BF", "D....BF", "D.CCCEE"], "end": "LBRFL"},
+     ["the reset ends in another place than the stored home", "home and end do not give the start",
+      "8 dead ends at rest from careless handling, such as o....BHAAAA.BHGG...BFD....BFD......D......CCCEE..",
+      "9.0% for blind shaking any with full strokes"])]
 
 
 def slide(line, movers, reach, gap):
@@ -33,10 +48,7 @@ def slide(line, movers, reach, gap):
             continue
         if gap and not done and part.lstrip(".")[:1] == "o":
             part = "." + part                                                  # the cell outside the slot
-            new = part.replace(".", "", reach).ljust(len(part), ".")
-            if new[0] == "o":
-                return None
-            part = new[1:]
+            part = part.replace(".", "", reach).ljust(len(part), ".")[1:]
         else:
             part = part.replace(".", "", reach).ljust(len(part), ".")
         done, part = done + part + cell, ""
@@ -60,7 +72,7 @@ class Box:
         self.lines, self.seen = {}, {}
 
     def tip(self, pic, side, reach=99):
-        """The picture after a tip that moves nothing further than reach cells. None when the coin is out."""
+        """The picture after a tip that moves nothing further than reach cells. The coin is missing when it is out."""
         key = pic, side, reach
         if key in self.seen:
             return self.seen[key]
@@ -72,68 +84,78 @@ class Box:
             name = line, side, reach, gap
             if name not in self.lines:
                 out = slide(line[::-1] if back else line, self.movers[not flat], reach, gap)
-                self.lines[name] = out and (out[::-1] if back else out)
+                self.lines[name] = out[::-1] if back else out
             new.append(self.lines[name])
-        self.seen[key] = out = None if None in new else "".join(new if flat else map("".join, zip(*new)))
+        self.seen[key] = out = "".join(new if flat else map("".join, zip(*new)))
         return out
 
     def explore(self, sources):
-        """All positions that tips reach, each with the fewest tips that still free the coin. Dead ends are missing."""
-        after, before, todo = {}, {}, list(sources)
+        """All positions that tips reach, and for each the fewest tips that free the coin. Dead ends have no number."""
+        before, todo = {}, list(dict.fromkeys(sources))
+        seen = set(todo)
         for pic in todo:
-            if pic not in after:
-                after[pic] = [self.tip(pic, s) for s in SIDES]
-                for to in after[pic]:
-                    before.setdefault(to, []).append(pic)
-                    if to:
-                        todo.append(to)
-        left, front = {None: 0}, [None]
+            for to in {self.tip(pic, s) for s in SIDES} if "o" in pic else ():
+                before.setdefault(to, []).append(pic)
+                if to not in seen:
+                    seen.add(to)
+                    todo.append(to)
+        left = {pic: 0 for pic in todo if "o" not in pic}
+        front = list(left)
         for to in front:
             for pic in before.get(to, ()):
                 if pic not in left:
                     left[pic] = left[to] + 1
                     front.append(pic)
-        return after, left
+        return todo, left
 
-    def shortest(self, after, left):
-        pic, word = self.start, ""
-        while pic:
-            side = next(k for k in range(4) if left.get(after[pic][k], 1e9) == left[pic] - 1)
-            pic, word = after[pic][side], word + SIDES[side]
-        return word
+    def full(self, habit):
+        """The exact chance that full strokes free the coin. Four of five follow the habit, the fifth goes anywhere."""
+        found = self.explore([self.start])[0]
+        number = {pic: i for i, pic in enumerate(found)}
+        to = [[number[self.tip(pic, s)] if "o" in pic else i for i, pic in enumerate(found)] for s in SIDES]
+        past = [[float("o" not in pic) for pic in found]] * 4                  # for each side of the stroke before
+        for _ in range(ROUND):
+            a, b, c, d = new = [[after[i] for i in way] for after, way in zip(past, to)]
+            fair = [(w + x + y + z) / 4 for w, x, y, z in zip(a, b, c, d)]
+            if habit in (1, 2, 3):                                             # one way round, back and forth, other way
+                past = [[.2 * f + .8 * x for f, x in zip(fair, new[(s + habit) % 4])] for s in range(4)]
+            elif habit == "any":
+                past = [fair] * 4
+            else:                                                              # towards one corner
+                past = [[.2 * f + .4 * (x + y) for f, x, y in zip(fair, *(new[SIDES.index(s)] for s in habit))]] * 4
+        return sum(after[0] for after in past) / 4
 
-    def shake(self, habit, short, plays, dice):
-        """Share of blind shakes that free the coin. Four strokes of five follow the habit, the fifth goes anywhere."""
+    def short(self, habit, plays, dice):
+        """The share of such shakes with strokes of random length that free the coin."""
         wins = 0
         for _ in range(plays):
             pic, side = self.start, int(dice.random() * 4)
             for _ in range(ROUND):
-                free = dice.random() >= .8
-                if free or habit == "any":
+                if habit == "any" or dice.random() >= .8:
                     side = int(dice.random() * 4)
-                elif habit in (1, 2, 3):                                       # one way round, back and forth, other way
+                elif habit in (1, 2, 3):
                     side = (side + habit) % 4
-                else:                                                          # towards one corner
+                else:
                     side = SIDES.index(habit[int(dice.random() * 2)])
-                pic = self.tip(pic, SIDES[side], 1 + int(dice.random() * (self.w - 1)) if short else 99)
-                if not pic:
+                pic = self.tip(pic, SIDES[side], 1 + int(dice.random() * (self.w - 1)))
+                if "o" not in pic:
                     wins += 1
                     break
         return wins / plays
 
 
 class Places:
-    """Sets of positions as long numbers: one bit for every way to put each piece on a cell of its lane."""
+    """Sets of layings as long numbers, one bit for every way to put each bar on a place in its lane. A set of
+    positions is a list of them: one for each cell the coin can lie on, and the last one for the coin in the hand."""
 
-    def __init__(self, box, coin):
-        self.box, self.total, self.moves = box, 1, {True: [], False: []}
-        self.at = {}
+    def __init__(self, box):
+        self.box, self.total, self.at = box, 1, {}
         for letter, (across, lane, n) in box.bars.items():
-            self.at[letter] = self.counter(across, (box.w if across else box.h) - n + 1)
-        if coin:
-            self.at["x"], self.at["y"] = self.counter(True, box.w), self.counter(False, box.h)
-        self.all = (1 << self.total) - 1
-        self.legal = self.all
+            size = (box.w if across else box.h) - n + 1
+            self.at[letter] = self.total, size
+            self.total *= size
+        self.legal = (1 << self.total) - 1
+        self.room = {(k, up): self.where(k, 1 - up, size - 1 - up) for k, (_, size) in self.at.items() for up in (0, 1)}
         bars = list(box.bars.items())
         for a, (across, lane, n) in bars:
             for b, (other, lane2, m) in bars:
@@ -142,20 +164,20 @@ class Places:
                 if across == other and lane == lane2 and box.start.index(a) < box.start.index(b):
                     for p in range(self.at[a][1]):
                         self.legal &= ~(self.where(a, p, p) & self.where(b, 0, p + n - 1))
-            if coin:
-                along, beside = "xy" if across else "yx"
-                for p in range(self.at[a][1]):
-                    self.legal &= ~(self.where(a, p, p) & self.where(beside, lane, lane) & self.where(along, p, p + n - 1))
-        self.room = {(w, up): self.reads(w, r, 0, r - 2) if up else self.reads(w, r, 1, r - 1)
-                     for side in self.moves.values() for w, r in side for up in (False, True)}
+        self.free = []                                                         # layings that leave a cell empty
+        for cell in range(box.w * box.h):
+            r, c = divmod(cell, box.w)
+            covers = [self.where(k, (c if across else r) - n + 1, c if across else r)
+                      for k, (across, lane, n) in bars if lane == (r if across else c)]
+            self.free.append(self.legal)
+            for s in covers:
+                self.free[cell] &= ~s
+        self.free.append(self.legal)
+        self.hand, self.door = len(self.free) - 1, (box.slot + 1) * box.w - 1
 
-    def counter(self, across, size):
-        self.moves[across].append((self.total, size))
-        self.total *= size
-        return self.moves[across][-1]
-
-    def reads(self, weight, size, low, high):
-        """All positions in which one counter reads low to high."""
+    def where(self, letter, low, high):
+        """All ways to lay the bars with this one on a place from low to high."""
+        weight, size = self.at[letter]
         low, high, span = max(low, 0), min(high, size - 1), weight * size
         if high < low:
             return 0
@@ -163,87 +185,179 @@ class Places:
         while span < self.total:
             bits |= bits << span
             span *= 2
-        return bits & self.all
+        return bits & (1 << self.total) - 1
 
-    def where(self, name, low, high):
-        return self.reads(*self.at[name], low, high)
+    def step(self, s, letter, up, cell):
+        """What one bar reaches from a set with one step of one cell while the coin lies on a cell."""
+        s &= self.room[letter, up]
+        return (s << self.at[letter][0] if up else s >> self.at[letter][0]) & self.free[cell]
 
-    def step(self, s, weight, up):
-        """Everything one piece can reach with one step of one cell."""
-        s &= self.room[weight, up]
-        return (s << weight if up else s >> weight) & self.legal
+    def beside(self, cell, side):
+        """The cell where the coin comes next, or None at a wall."""
+        r, c = divmod(cell, self.box.w)
+        if cell == self.hand:
+            return self.door if side == "L" else None
+        if side in "LR":
+            return cell + (1 if side == "R" else -1) if 0 <= c + (1 if side == "R" else -1) < self.box.w else self.hand if (side, cell) == ("R", self.door) else None
+        return cell + (self.box.w if side == "F" else -self.box.w) if 0 <= r + (1 if side == "F" else -1) < self.box.h else None
 
-    def flood(self, s):
-        """Everything single steps can reach."""
-        old = None
-        while s != old:
-            old = s
-            for weight, _ in self.moves[True] + self.moves[False]:
-                s |= self.step(s, weight, True)
-                s |= self.step(s, weight, False)
-        return s
+    def flood(self, sets):
+        """Everything single steps of single pieces can reach. The coin may also leave by the slot and come back."""
+        sets, todo = sets[:], [cell for cell, s in enumerate(sets) if s]
+        for cell in todo:
+            s, old = sets[cell], None
+            while s != old:
+                old = s
+                for letter in self.at:
+                    s |= self.step(s, letter, 0, cell) | self.step(s, letter, 1, cell)
+            sets[cell] = s
+            for side in SIDES:
+                to = self.beside(cell, side)
+                if to is not None and s & self.free[to] & ~sets[to]:
+                    sets[to] |= s & self.free[to]
+                    todo.append(to)
+        return sets
 
-    def tip(self, s, side):
-        """All of one direction slide until nothing can move."""
-        up, old = side in "RF", None
-        while s != old:
-            old = s
-            for weight, _ in self.moves[side in "LR"]:
-                new = self.step(s, weight, up)
-                s = s & ~(new >> weight if up else new << weight) | new
-        return s
+    def tip(self, sets, side):
+        """All of one direction slide until nothing can move. A coin in the hand stays there."""
+        up, old, sets = int(side in "RF"), None, sets[:]
+        bars = [k for k, b in self.box.bars.items() if b[0] == (side in "LR")]
+        while sets != old:
+            old = sets[:]
+            for cell, s in enumerate(sets):
+                still = None
+                while s != still:
+                    still = s
+                    for letter in bars:
+                        new, weight = self.step(s, letter, up, cell), self.at[letter][0]
+                        s = s & ~(new >> weight if up else new << weight) | new
+                sets[cell] = s
+            for cell in range(self.hand) if up else range(self.hand - 1, -1, -1):
+                to = self.beside(cell, side)
+                if to is not None:
+                    new = sets[cell] & self.free[to]
+                    sets[cell] ^= new
+                    sets[to] |= new
+        return sets
 
-    def number(self, pic):
-        n = 0
-        for name, (weight, _) in self.at.items():
-            i = pic.index("o" if name in "xy" else name)
-            across = name == "x" or name != "y" and self.box.bars[name][0]
-            n += weight * (i % self.box.w if across else i // self.box.w)
-        return n
+    def only(self, pic):
+        """The set of one picture."""
+        n, sets = 0, [0] * len(self.free)
+        for letter, (weight, _) in self.at.items():
+            n += weight * (pic.index(letter) % self.box.w if self.box.bars[letter][0] else pic.index(letter) // self.box.w)
+        sets[pic.index("o") if "o" in pic else self.hand] = 1 << n
+        return sets
 
-    def pictures(self, s):
+    def pictures(self, sets):
         """The members of a set as pictures."""
         w = self.box.w
-        for byte in re.finditer(rb"[^\0]", s.to_bytes(self.total // 8 + 1, "little")):
-            for bit in range(8):
-                if byte[0][0] >> bit & 1:
-                    n, cells = 8 * byte.start() + bit, ["."] * len(self.box.start)
-                    at = {name: n // weight % size for name, (weight, size) in self.at.items()}
+        for coin, s in enumerate(sets):
+            for byte in re.finditer(rb"[^\0]", s.to_bytes(self.total // 8 + 1, "little")):
+                for n in (8 * byte.start() + bit for bit in range(8) if byte[0][0] >> bit & 1):
+                    cells = ["."] * self.hand
                     for letter, (across, lane, k) in self.box.bars.items():
-                        for c in range(k):
-                            cells[lane * w + at[letter] + c if across else (at[letter] + c) * w + lane] = letter
-                    if "x" in at:
-                        cells[at["y"] * w + at["x"]] = "o"
+                        p = n // self.at[letter][0] % self.at[letter][1]
+                        for c in range(p, p + k):
+                            cells[lane * w + c if across else c * w + lane] = letter
+                    if coin < self.hand:
+                        cells[coin] = "o"
                     yield "".join(cells)
 
 
 def reset(box):
     """Places that are left when the bars start anywhere. The first tip only brings them to whole cells."""
-    bars = Places(box, False)
-    s = bars.legal
+    bars = Places(box)
+    sets = [0] * bars.hand + [bars.legal]
     for side in "BRFLBRF":
-        s = bars.tip(s, side)
-    return list(bars.pictures(s))
+        sets = bars.tip(sets, side)
+    return list(bars.pictures(sets))
 
 
-def study(box, plays, dice):
-    """What the checker finds out about one box by itself."""
-    after, left = box.explore([box.start])
-    places = Places(box, True)
-    every = places.flood(1 << places.number(box.start))
-    rest = list(places.pictures(places.tip(places.tip(every, "L"), "B")))
-    _, out = box.explore(rest)
-    habits = ["any", 1, 2, 3, "LB", "LF", "RB", "RF"]
-    return {"tips": left.get(box.start), "word": box.shortest(after, left) if box.start in left else None, "positions": len(after),
-            "handled": every.bit_count(), "rest": len(rest), "dead": [p for p in rest if p not in out], "homes": reset(box),
-            "shaken": [box.shake(h, short, plays, dice) for short in (False, True) for h in habits]}
+def shape(pic):
+    """A picture without the names of its bars."""
+    return sorted(tuple(i for i, c in enumerate(pic) if c == k) for k in set(pic) - {"."})
+
+
+def check(stored, dice=None):
+    """All disagreements with one stored box, as sentences, and my own numbers."""
+    try:
+        box = Box(stored["start"])
+    except ValueError as fault:
+        return [str(fault)], {}
+    found, left = box.explore([box.start])
+    mine = {"tilts": left.get(box.start), "positions": len(found)}
+    bad = [f"{mine[k]} {k}, stored {stored.get(k)}" for k in mine if mine[k] != stored.get(k)]
+    parts = [sorted(n for across, _, n in box.bars.values() if across == way) for way in (False, True)]
+    if [box.w, box.h, box.slot, *parts] != [7, 7, 6, [2, 2, 3, 4], [2, 2, 3, 4]]:
+        bad.append("another floor, slot or set of bars")
+    homes = reset(box)
+    if len(homes) > 1:
+        bad.append(f"{len(homes)} places are left after the reset")
+    else:
+        if shape(homes[0]) != shape("".join(stored["home"]).replace(">", "")):
+            bad.append("the reset ends in another place than the stored home")
+        pic, door = box.tip(homes[0], "L"), (box.slot + 1) * box.w - 1
+        if pic[door] != ".":
+            bad.append("the coin does not fit in after the reset")
+        else:
+            pic = pic[:door] + "o" + pic[door + 1:]
+            for side in stored["end"]:
+                pic = box.tip(pic, side)
+            if stored["end"][:1] != "L" or pic != box.start:
+                bad.append("home and end do not give the start")
+    places = Places(box)
+    every = places.flood(places.only(box.start))
+    rest = list(places.pictures(places.tip(places.tip(every[:-1] + [0], "L"), "B")))
+    freed = box.explore(rest)[1]
+    dead = [pic for pic in rest if pic not in freed]
+    mine["handled"] = sum(s.bit_count() for s in every)
+    if dead:
+        bad.append(f"{len(dead)} dead ends at rest from careless handling, such as {dead[0]}")
+    limit, full = LIMITS.get(stored["level"], 1), {habit: box.full(habit) for habit in HABITS}
+    worst = max(HABITS, key=full.get)
+    mine["fair"], mine["full"] = full["any"], full[worst]
+    if full[worst] > limit:
+        bad.append(f"{full[worst]:.1%} for blind shaking {worst} with full strokes")
+    if dice:
+        # The worst habit of a short trial is played again with fresh dice.
+        worst = max(HABITS, key=lambda habit: box.short(habit, 200, dice))
+        mine["short"] = share = box.short(worst, 2000, dice)
+        if share - 3 * (share * (1 - share) / 2000) ** .5 > limit:
+            bad.append(f"{share:.1%} for blind shaking {worst} with short strokes")
+    return bad, mine
 
 
 def main():
-    box = Box(REFUSE.split())
-    found = study(box, 1000, random.Random(1))
-    print({k: v if k not in ("dead", "homes") else len(v) for k, v in found.items()})
-    return 0 if max(found["shaken"]) > .05 else 1
+    wrong = False
+    for stored, faults in BROKEN:
+        bad = check(stored, random.Random(1))[0]
+        print("A box that must be refused", "gives other faults: " + "; ".join(bad) if bad != faults else "is refused")
+        wrong |= bad != faults
+    path = ([a for a in sys.argv[1:] if a != "all"] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), "boxes.json")])[0]
+    if path != "-" and not os.path.exists(path):
+        print("No boxes are stored")
+        return int(wrong)
+    with sys.stdin if path == "-" else open(path, encoding="utf-8") as file:
+        boxes = json.load(file)
+    dice, levels, starts = random.Random(2), {}, set()
+    for number, stored in enumerate(boxes, 1):
+        mine = levels.setdefault(stored["level"], [])
+        bad, numbers = check(stored, dice if "all" in sys.argv or len(mine) < 3 else None)
+        mine.append(numbers)
+        if tuple(stored["start"]) in starts:
+            bad.append("stored twice")
+        starts.add(tuple(stored["start"]))
+        for fault in bad:
+            print(f"DISAGREES: box {number}, level {stored['level']}: {fault}")
+        wrong |= bool(bad)
+    for level, mine in sorted(levels.items()):
+        def span(key, form="{:,}"):
+            values = [m[key] for m in mine if key in m]
+            return f"{form.format(min(values))} to {form.format(max(values))}"
+        print(f"Level {level}: {len(mine)} boxes, {span('tilts')} tips, {span('positions')} positions by tips and {span('handled')} by any",
+              f"handling. Blind shaking frees the coin in {span('fair', '{:.1%}')} when it is fair, in {span('full', '{:.1%}')} with the",
+              f"best habit and full strokes, in {span('short', '{:.1%}')} with short ones")
+    return int(wrong)
 
 
 if __name__ == "__main__":
