@@ -1,0 +1,1022 @@
+import Lean
+
+/-!
+# One loose part that follows a floor plan
+
+WORK IN PROGRESS. The definitions are complete. The main statement about them is
+still unproved. The list at the end says what is missing.
+
+The plan is to check the exact part of the theorem that one loose rigid part in one
+room can carry any pattern of loops and patches. The written proof is
+handoff/universal-research/o_movers/research/one_body.md, and a second reading of it is
+research/universal/one_body_review.md.
+-/
+
+namespace OneBody
+
+/-! ## Numbers
+
+`Num` is an ordered commutative ring. Whole numbers, fractions and real numbers are
+examples. `ring` proves identities and `lin` proves linear
+inequalities from the facts in view. Both only search for a certificate. The
+kernel then checks the certificate against `ring_sound` and `lin_sound`. -/
+
+/-- An ordered commutative ring. -/
+class Num (R : Type) extends Add R, Mul R, Neg R, Sub R, LE R where
+  zero : R
+  one : R
+  add_assoc' : ∀ a b c : R, a + b + c = a + (b + c)
+  add_comm' : ∀ a b : R, a + b = b + a
+  add_zero' : ∀ a : R, a + zero = a
+  add_neg' : ∀ a : R, a + -a = zero
+  sub_eq' : ∀ a b : R, a - b = a + -b
+  mul_assoc' : ∀ a b c : R, a * b * c = a * (b * c)
+  mul_comm' : ∀ a b : R, a * b = b * a
+  mul_one' : ∀ a : R, a * one = a
+  mul_add' : ∀ a b c : R, a * (b + c) = a * b + a * c
+  le_total' : ∀ a b : R, a ≤ b ∨ b ≤ a
+  le_trans' : ∀ a b c : R, a ≤ b → b ≤ c → a ≤ c
+  le_antisymm' : ∀ a b : R, a ≤ b → b ≤ a → a = b
+  add_le' : ∀ a b c : R, a ≤ b → a + c ≤ b + c
+  mul_pos' : ∀ a b : R, ¬ a ≤ zero → ¬ b ≤ zero → ¬ a * b ≤ zero
+  zero_ne_one' : zero ≠ one
+
+variable {R : Type} [Num R]
+
+/-- Whole numbers inside the ring. -/
+def nat : Nat → R
+  | 0 => Num.zero
+  | n+1 => nat n + Num.one
+
+instance (n : Nat) : OfNat R n := ⟨nat n⟩
+instance : LT R := ⟨fun a b => ¬ b ≤ a⟩
+instance : Std.Associative (α := R) (· + ·) := ⟨Num.add_assoc'⟩
+instance : Std.Commutative (α := R) (· + ·) := ⟨Num.add_comm'⟩
+instance : Std.Associative (α := R) (· * ·) := ⟨Num.mul_assoc'⟩
+instance : Std.Commutative (α := R) (· * ·) := ⟨Num.mul_comm'⟩
+
+theorem add_zero (a : R) : a + 0 = a := Num.add_zero' a
+theorem zero_add (a : R) : 0 + a = a := by rw [Num.add_comm', add_zero]
+theorem add_neg (a : R) : a + -a = 0 := Num.add_neg' a
+theorem one_eq : (1 : R) = Num.one := zero_add (R := R) Num.one
+theorem mul_one (a : R) : a * 1 = a := by rw [one_eq, Num.mul_one']
+theorem one_mul (a : R) : 1 * a = a := by rw [Num.mul_comm', mul_one]
+theorem add_mul (a b c : R) : (a + b) * c = a * c + b * c := by
+  rw [Num.mul_comm', Num.mul_add', Num.mul_comm' c a, Num.mul_comm' c b]
+
+theorem add_cancel {a b c : R} (h : a + c = b + c) : a = b := by
+  have e : a + c + -c = b + c + -c := by rw [h]
+  rwa [Num.add_assoc', Num.add_assoc', add_neg, add_zero, add_zero] at e
+
+theorem mul_zero (a : R) : a * 0 = 0 := by
+  apply add_cancel (c := a * 0)
+  rw [← Num.mul_add', add_zero, zero_add]
+
+theorem zero_mul (a : R) : 0 * a = 0 := by rw [Num.mul_comm', mul_zero]
+
+theorem neg_unique {a b : R} (h : a + b = 0) : b = -a := by
+  apply add_cancel (c := a)
+  rw [Num.add_comm' b a, h, Num.add_comm' (-a) a, add_neg]
+
+theorem neg_zero : -(0 : R) = 0 := (neg_unique (add_zero 0)).symm
+theorem neg_neg (a : R) : - -a = a := (neg_unique (by rw [Num.add_comm', add_neg])).symm
+theorem neg_add (a b : R) : -(a + b) = -a + -b := by
+  refine (neg_unique ?_).symm
+  have e : a + b + (-a + -b) = (a + -a) + (b + -b) := by ac_rfl
+  rw [e, add_neg, add_neg, add_zero]
+theorem mul_neg (a b : R) : a * -b = -(a * b) := by
+  apply neg_unique
+  rw [← Num.mul_add', add_neg, mul_zero]
+theorem neg_mul (a b : R) : -a * b = -(a * b) := by
+  rw [Num.mul_comm', mul_neg, Num.mul_comm']
+
+theorem nat_add (m n : Nat) : (nat (m + n) : R) = nat m + nat n := by
+  induction n with
+  | zero => exact (add_zero _).symm
+  | succ n ih =>
+    show nat (m + n) + Num.one = nat m + (nat n + Num.one)
+    rw [ih, Num.add_assoc']
+
+theorem nat_mul (m n : Nat) : (nat (m * n) : R) = nat m * nat n := by
+  induction n with
+  | zero => exact (mul_zero _).symm
+  | succ n ih =>
+    show nat (m * n + m) = nat m * (nat n + Num.one)
+    rw [nat_add, ih, Num.mul_add', Num.mul_one']
+
+theorem le_refl (a : R) : a ≤ a := (Num.le_total' a a).elim id id
+theorem le_of_eq {a b : R} (h : a = b) : a ≤ b := h ▸ le_refl a
+theorem le_of_lt {a b : R} (h : a < b) : a ≤ b := (Num.le_total' a b).elim id fun g => absurd g h
+theorem lt_irrefl (a : R) : ¬ a < a := fun h => h (le_refl a)
+theorem not_lt {a b : R} (h : ¬ a < b) : b ≤ a := Classical.byContradiction h
+theorem not_le {a b : R} (h : ¬ a ≤ b) : b < a := h
+theorem ne_of_lt {a b : R} (h : a < b) : a ≠ b := fun e => h (le_of_eq e.symm)
+theorem lt_of_le_of_lt {a b c : R} (h : a ≤ b) (g : b < c) : a < c := fun k => g (Num.le_trans' _ _ _ k h)
+theorem lt_of_lt_of_le {a b c : R} (h : a < b) (g : b ≤ c) : a < c := fun k => h (Num.le_trans' _ _ _ g k)
+theorem lt_or_ge (a b : R) : a < b ∨ b ≤ a := (Classical.em (b ≤ a)).symm
+
+theorem add_le {a b c d : R} (h : a ≤ b) (g : c ≤ d) : a + c ≤ b + d := by
+  refine Num.le_trans' _ _ _ (Num.add_le' a b c h) ?_
+  rw [Num.add_comm' b c, Num.add_comm' b d]
+  exact Num.add_le' c d b g
+
+theorem le_cancel {a b c : R} (h : a + c ≤ b + c) : a ≤ b := by
+  have e := Num.add_le' _ _ (-c) h
+  rwa [Num.add_assoc', Num.add_assoc', add_neg, add_zero, add_zero] at e
+
+theorem add_lt {a b c d : R} (h : a < b) (g : c ≤ d) : a + c < b + d := by
+  intro k
+  apply h
+  apply le_cancel (c := d)
+  refine Num.le_trans' _ _ _ k ?_
+  exact add_le (le_refl a) g
+
+theorem sub_nonneg {a b : R} (h : a ≤ b) : 0 ≤ b - a := by
+  have e := Num.add_le' _ _ (-a) h
+  rwa [add_neg, ← Num.sub_eq'] at e
+
+theorem le_of_sub {a b : R} (h : 0 ≤ b - a) : a ≤ b := by
+  have e := Num.add_le' _ _ a h
+  rwa [zero_add, Num.sub_eq', Num.add_assoc', Num.add_comm' (-a) a, add_neg, add_zero] at e
+
+theorem mul_pos {a b : R} (ha : 0 < a) (hb : 0 < b) : 0 < a * b := Num.mul_pos' a b ha hb
+
+theorem mul_nonneg {a b : R} (ha : 0 ≤ a) (hb : 0 ≤ b) : 0 ≤ a * b := by
+  rcases Classical.em (a ≤ 0) with h | h
+  · rw [Num.le_antisymm' _ _ h ha, zero_mul]; exact le_refl _
+  · rcases Classical.em (b ≤ 0) with g | g
+    · rw [Num.le_antisymm' _ _ g hb, mul_zero]; exact le_refl _
+    · exact le_of_lt (mul_pos h g)
+
+theorem zero_le_one : (0 : R) ≤ 1 := by
+  rcases Num.le_total' (0 : R) 1 with h | h
+  · exact h
+  · have g := sub_nonneg h
+    have k := mul_nonneg g g
+    rw [Num.sub_eq', zero_add, mul_neg, mul_one, neg_neg] at k
+    exact k
+
+theorem zero_lt_one : (0 : R) < 1 := by
+  intro h
+  have e := Num.le_antisymm' _ _ h zero_le_one
+  rw [one_eq] at e
+  exact Num.zero_ne_one' e.symm
+
+theorem nat_nonneg (n : Nat) : (0 : R) ≤ nat n := by
+  induction n with
+  | zero => exact le_refl _
+  | succ n ih =>
+    have e := add_le ih (zero_le_one (R := R))
+    rw [add_zero, one_eq] at e
+    exact e
+
+theorem nat_pos (n : Nat) : (0 : R) < nat (n+1) := by
+  have e := add_lt (zero_lt_one (R := R)) (nat_nonneg n)
+  rw [add_zero, Num.add_comm', one_eq] at e
+  exact e
+
+theorem mul_le_left {a b c : R} (hc : 0 ≤ c) (h : a ≤ b) : c * a ≤ c * b := by
+  apply le_of_sub
+  have e := mul_nonneg hc (sub_nonneg h)
+  rwa [Num.sub_eq', Num.mul_add', mul_neg, ← Num.sub_eq'] at e
+
+theorem mul_lt_left {a b c : R} (hc : 0 < c) (h : a < b) : c * a < c * b := by
+  intro k
+  have g : 0 < b - a := by
+    intro e
+    have f := Num.add_le' _ _ a e
+    rw [zero_add, Num.sub_eq', Num.add_assoc', Num.add_comm' (-a) a, add_neg, add_zero] at f
+    exact h f
+  have e := Num.add_le' _ _ (-(c * a)) k
+  rw [add_neg, ← mul_neg, ← Num.mul_add', ← Num.sub_eq'] at e
+  exact mul_pos hc g e
+
+/-! ### Polynomials with whole coefficients -/
+
+/-- Expressions read by `ring` and `lin`. -/
+inductive Ex
+  | v (i : Nat)
+  | n (k : Nat)
+  | add (a b : Ex)
+  | mul (a b : Ex)
+  | sub (a b : Ex)
+  | neg (a : Ex)
+
+def look : List R → Nat → R
+  | [], _ => 0
+  | a :: _, 0 => a
+  | _ :: l, i+1 => look l i
+
+def Ex.den (l : List R) : Ex → R
+  | .v i => look l i
+  | .n k => nat k
+  | .add a b => a.den l + b.den l
+  | .mul a b => a.den l * b.den l
+  | .sub a b => a.den l - b.den l
+  | .neg a => - a.den l
+
+def cmpM : List Nat → List Nat → Ordering
+  | [], [] => .eq
+  | [], _ :: _ => .gt
+  | _ :: _, [] => .lt
+  | a :: as, b :: bs => bif Nat.blt a b then .lt else bif Nat.blt b a then .gt else cmpM as bs
+
+def putM (a : Nat) (k : List Nat → List Nat) : List Nat → List Nat
+  | [] => a :: k []
+  | b :: bs => bif Nat.ble a b then a :: k (b :: bs) else b :: putM a k bs
+
+def mulM : List Nat → List Nat → List Nat
+  | [] => id
+  | a :: as => putM a (mulM as)
+
+def putP (t : List Nat × Nat) (k : List (List Nat × Nat) → List (List Nat × Nat)) :
+    List (List Nat × Nat) → List (List Nat × Nat)
+  | [] => t :: k []
+  | u :: q => match cmpM t.1 u.1 with
+    | .lt => t :: k (u :: q)
+    | .eq => (t.1, t.2 + u.2) :: k q
+    | .gt => u :: putP t k q
+
+def addP : List (List Nat × Nat) → List (List Nat × Nat) → List (List Nat × Nat)
+  | [] => id
+  | t :: p => putP t (addP p)
+
+def timesP (t : List Nat × Nat) : List (List Nat × Nat) → List (List Nat × Nat)
+  | [] => []
+  | u :: q => (mulM t.1 u.1, t.2 * u.2) :: timesP t q
+
+def mulP : List (List Nat × Nat) → List (List Nat × Nat) → List (List Nat × Nat)
+  | [], _ => []
+  | t :: p, q => addP (timesP t q) (mulP p q)
+
+/-- An expression as a difference of two sorted sums. -/
+def Ex.norm : Ex → List (List Nat × Nat) × List (List Nat × Nat)
+  | .v i => ([([i], 1)], [])
+  | .n 0 => ([], [])
+  | .n (k+1) => ([([], k+1)], [])
+  | .add a b => match a.norm, b.norm with | (p, q), (r, s) => (addP p r, addP q s)
+  | .mul a b => match a.norm, b.norm with
+    | (p, q), (r, s) => (addP (mulP p r) (mulP q s), addP (mulP p s) (mulP q r))
+  | .sub a b => match a.norm, b.norm with | (p, q), (r, s) => (addP p s, addP q r)
+  | .neg a => match a.norm with | (p, q) => (q, p)
+
+def mval (l : List R) : List Nat → R
+  | [] => 1
+  | i :: m => look l i * mval l m
+
+def val (l : List R) : List (List Nat × Nat) → R
+  | [] => 0
+  | t :: p => nat t.2 * mval l t.1 + val l p
+
+theorem cmpM_eq : ∀ {a b : List Nat}, cmpM a b = .eq → a = b
+  | [], [], _ => rfl
+  | [], _ :: _, h => nomatch h
+  | _ :: _, [], h => nomatch h
+  | a :: as, b :: bs, h => by
+    unfold cmpM at h
+    cases e : Nat.blt a b <;> rw [e] at h
+    · cases f : Nat.blt b a <;> rw [f] at h
+      · have g := cmpM_eq (a := as) (b := bs) h
+        have i : ¬ a < b := fun k => by
+          have := Nat.ble_eq.mpr k
+          unfold Nat.blt at e
+          rw [this] at e
+          exact nomatch e
+        have j : ¬ b < a := fun k => by
+          have := Nat.ble_eq.mpr k
+          unfold Nat.blt at f
+          rw [this] at f
+          exact nomatch f
+        rw [g, Nat.le_antisymm (Nat.le_of_not_lt j) (Nat.le_of_not_lt i)]
+      · exact nomatch h
+    · exact nomatch h
+
+theorem mval_put (l : List R) (a : Nat) (k : List Nat → List Nat) (P : R)
+    (hk : ∀ m, mval l (k m) = P * mval l m) :
+    ∀ m, mval l (putM a k m) = look l a * P * mval l m
+  | [] => by
+    show look l a * mval l (k []) = _
+    rw [hk, Num.mul_assoc']
+  | b :: bs => by
+    unfold putM
+    cases Nat.ble a b
+    · show look l b * mval l (putM a k bs) = look l a * P * (look l b * mval l bs)
+      rw [mval_put l a k P hk bs]
+      ac_rfl
+    · show look l a * mval l (k (b :: bs)) = look l a * P * mval l (b :: bs)
+      rw [hk, Num.mul_assoc']
+
+theorem mval_mul (l : List R) : ∀ a b, mval l (mulM a b) = mval l a * mval l b
+  | [], _ => (one_mul _).symm
+  | a :: as, b => mval_put l a _ _ (mval_mul l as) b
+
+theorem val_put (l : List R) (t : List Nat × Nat) (k : List (List Nat × Nat) → List (List Nat × Nat))
+    (P : R) (hk : ∀ q, val l (k q) = P + val l q) :
+    ∀ q, val l (putP t k q) = nat t.2 * mval l t.1 + P + val l q
+  | [] => by
+    show nat t.2 * mval l t.1 + val l (k []) = _
+    rw [hk, Num.add_assoc']
+  | u :: q => by
+    unfold putP
+    cases e : cmpM t.1 u.1
+    · show nat t.2 * mval l t.1 + val l (k (u :: q)) = _
+      rw [hk, Num.add_assoc']
+    · show nat (t.2 + u.2) * mval l t.1 + val l (k q) =
+        nat t.2 * mval l t.1 + P + (nat u.2 * mval l u.1 + val l q)
+      rw [hk, nat_add, add_mul, cmpM_eq e]
+      ac_rfl
+    · show nat u.2 * mval l u.1 + val l (putP t k q) =
+        nat t.2 * mval l t.1 + P + (nat u.2 * mval l u.1 + val l q)
+      rw [val_put l t k P hk q]
+      ac_rfl
+
+theorem val_add (l : List R) : ∀ p q, val l (addP p q) = val l p + val l q
+  | [], _ => (zero_add _).symm
+  | t :: p, q => val_put l t _ _ (val_add l p) q
+
+theorem val_times (l : List R) (t : List Nat × Nat) :
+    ∀ q, val l (timesP t q) = nat t.2 * mval l t.1 * val l q
+  | [] => (mul_zero _).symm
+  | u :: q => by
+    show nat (t.2 * u.2) * mval l (mulM t.1 u.1) + val l (timesP t q) =
+      nat t.2 * mval l t.1 * (nat u.2 * mval l u.1 + val l q)
+    rw [val_times l t q, mval_mul, nat_mul, Num.mul_add']
+    ac_rfl
+
+theorem val_mul (l : List R) : ∀ p q, val l (mulP p q) = val l p * val l q
+  | [], _ => (zero_mul _).symm
+  | t :: p, q => by
+    show val l (addP (timesP t q) (mulP p q)) = (nat t.2 * mval l t.1 + val l p) * val l q
+    rw [val_add, val_times, val_mul l p q, add_mul]
+
+theorem den_norm (l : List R) : ∀ e : Ex, e.den l = val l e.norm.1 - val l e.norm.2
+  | .v i => by
+    show look l i = nat 1 * (look l i * 1) + 0 - 0
+    rw [Num.sub_eq', neg_zero, add_zero, add_zero, mul_one]
+    exact (one_mul _).symm
+  | .n 0 => by
+    show (0 : R) = 0 - 0
+    rw [Num.sub_eq', add_neg]
+  | .n (k+1) => by
+    show (nat (k+1) : R) = nat (k+1) * 1 + 0 - 0
+    rw [Num.sub_eq', neg_zero, add_zero, add_zero, mul_one]
+  | .add a b => by
+    show a.den l + b.den l = val l (addP a.norm.1 b.norm.1) - val l (addP a.norm.2 b.norm.2)
+    rw [den_norm l a, den_norm l b, val_add, val_add]
+    simp only [Num.sub_eq', neg_add]
+    ac_rfl
+  | .mul a b => by
+    show a.den l * b.den l = val l (addP (mulP a.norm.1 b.norm.1) (mulP a.norm.2 b.norm.2)) -
+      val l (addP (mulP a.norm.1 b.norm.2) (mulP a.norm.2 b.norm.1))
+    rw [den_norm l a, den_norm l b, val_add, val_add, val_mul, val_mul, val_mul, val_mul]
+    simp only [Num.sub_eq', neg_add, add_mul, Num.mul_add', mul_neg, neg_mul, neg_neg]
+    ac_rfl
+  | .sub a b => by
+    show a.den l - b.den l = val l (addP a.norm.1 b.norm.2) - val l (addP a.norm.2 b.norm.1)
+    rw [den_norm l a, den_norm l b, val_add, val_add]
+    simp only [Num.sub_eq', neg_add, neg_neg]
+    ac_rfl
+  | .neg a => by
+    show - a.den l = val l a.norm.2 - val l a.norm.1
+    rw [den_norm l a]
+    simp only [Num.sub_eq', neg_add, neg_neg]
+    ac_rfl
+
+def Ex.same (a b : Ex) : Bool := addP a.norm.1 b.norm.2 == addP b.norm.1 a.norm.2
+
+theorem ring_sound (l : List R) (a b : Ex) (h : a.same b = true) : a.den l = b.den l := by
+  have e := congrArg (val l) (eq_of_beq h)
+  rw [val_add, val_add] at e
+  rw [den_norm l a, den_norm l b]
+  apply add_cancel (c := val l b.norm.2 + val l a.norm.2)
+  simp only [Num.sub_eq']
+  have f : val l a.norm.1 + -val l a.norm.2 + (val l b.norm.2 + val l a.norm.2) =
+      (val l a.norm.1 + val l b.norm.2) + (val l a.norm.2 + -val l a.norm.2) := by ac_rfl
+  have g : val l b.norm.1 + -val l b.norm.2 + (val l b.norm.2 + val l a.norm.2) =
+      (val l b.norm.1 + val l a.norm.2) + (val l b.norm.2 + -val l b.norm.2) := by ac_rfl
+  rw [f, g, e, add_neg, add_neg]
+
+/-! ### Sums of inequalities -/
+
+def Holds (l : List R) : List (Nat × Bool × Ex × Ex) → Prop
+  | [] => True
+  | (_, st, a, b) :: fs => cond st (a.den l < b.den l) (a.den l ≤ b.den l) ∧ Holds l fs
+
+def sumL : List (Nat × Bool × Ex × Ex) → Ex
+  | [] => .n 0
+  | (c, _, a, _) :: fs => .add (.mul (.n c) a) (sumL fs)
+
+def sumR : List (Nat × Bool × Ex × Ex) → Ex
+  | [] => .n 0
+  | (c, _, _, b) :: fs => .add (.mul (.n c) b) (sumR fs)
+
+def hasS : List (Nat × Bool × Ex × Ex) → Bool
+  | [] => false
+  | (0, _, _, _) :: fs => hasS fs
+  | (_+1, st, _, _) :: fs => st || hasS fs
+
+theorem sum_le (l : List R) : ∀ fs, Holds l fs →
+    (sumL fs).den l ≤ (sumR fs).den l ∧ (hasS fs = true → (sumL fs).den l < (sumR fs).den l)
+  | [], _ => ⟨le_refl _, fun h => nomatch h⟩
+  | (c, st, a, b) :: fs, h => by
+    obtain ⟨h1, h2⟩ := h
+    obtain ⟨i1, i2⟩ := sum_le l fs h2
+    have w : a.den l ≤ b.den l := by
+      cases st
+      · exact h1
+      · exact le_of_lt h1
+    refine ⟨add_le (mul_le_left (nat_nonneg c) w) i1, ?_⟩
+    intro s
+    cases c with
+    | zero =>
+      have k := add_lt (i2 s) (mul_le_left (nat_nonneg 0) w)
+      rw [Num.add_comm', Num.add_comm' ((sumR fs).den l)] at k
+      exact k
+    | succ c =>
+      cases st
+      · have k := add_lt (i2 s) (mul_le_left (nat_nonneg (c+1)) w)
+        rw [Num.add_comm', Num.add_comm' ((sumR fs).den l)] at k
+        exact k
+      · exact add_lt (mul_lt_left (nat_pos c) h1) i1
+
+def linCheck (fs : List (Nat × Bool × Ex × Ex)) (k : Nat) : Bool :=
+  (sumL fs).same (.add (sumR fs) (.n k)) && (hasS fs || Nat.blt 0 k)
+
+theorem lin_sound (l : List R) (fs : List (Nat × Bool × Ex × Ex)) (k : Nat)
+    (hc : linCheck fs k = true) (h : Holds l fs) : False := by
+  unfold linCheck at hc
+  rw [Bool.and_eq_true, Bool.or_eq_true] at hc
+  obtain ⟨e, s⟩ := hc
+  have e := ring_sound l _ _ e
+  obtain ⟨i1, i2⟩ := sum_le l fs h
+  have g : (sumR fs).den l ≤ (sumL fs).den l := by
+    rw [e]
+    have := add_le (le_refl ((sumR fs).den l)) (nat_nonneg (R := R) k)
+    rwa [add_zero] at this
+  rcases s with s | s
+  · exact i2 s g
+  · cases k with
+    | zero => exact nomatch s
+    | succ k =>
+      have := add_lt (nat_pos (R := R) k) (le_refl ((sumR fs).den l))
+      rw [zero_add, Num.add_comm'] at this
+      apply this
+      show (sumR fs).den l + nat (k+1) ≤ _
+      have e' : (sumL fs).den l = (sumR fs).den l + nat (k+1) := e
+      rw [← e']
+      exact i1
+
+theorem holds_nil (l : List R) : Holds l [] := trivial
+theorem holds_le (l : List R) (c : Nat) (a b : Ex) (fs : List (Nat × Bool × Ex × Ex))
+    (h : a.den l ≤ b.den l) (t : Holds l fs) : Holds l ((c, false, a, b) :: fs) := ⟨h, t⟩
+theorem holds_lt (l : List R) (c : Nat) (a b : Ex) (fs : List (Nat × Bool × Ex × Ex))
+    (h : a.den l < b.den l) (t : Holds l fs) : Holds l ((c, true, a, b) :: fs) := ⟨h, t⟩
+
+/-! ### The two tactics -/
+
+section Tactics
+open Lean Meta Elab Tactic
+
+private def Ex.quote : Ex → Expr
+  | .v i => mkApp (mkConst ``Ex.v) (mkRawNatLit i)
+  | .n k => mkApp (mkConst ``Ex.n) (mkRawNatLit k)
+  | .add a b => mkApp2 (mkConst ``Ex.add) a.quote b.quote
+  | .mul a b => mkApp2 (mkConst ``Ex.mul) a.quote b.quote
+  | .sub a b => mkApp2 (mkConst ``Ex.sub) a.quote b.quote
+  | .neg a => mkApp (mkConst ``Ex.neg) a.quote
+
+private partial def reify (atoms : IO.Ref (Array Expr)) (e : Expr) : MetaM Ex := do
+  let e := (← instantiateMVars e).consumeMData.headBeta
+  match e.getAppFnArgs with
+  | (``HAdd.hAdd, #[_, _, _, _, a, b]) => return .add (← reify atoms a) (← reify atoms b)
+  | (``HMul.hMul, #[_, _, _, _, a, b]) => return .mul (← reify atoms a) (← reify atoms b)
+  | (``HSub.hSub, #[_, _, _, _, a, b]) => return .sub (← reify atoms a) (← reify atoms b)
+  | (``Neg.neg, #[_, _, a]) => return .neg (← reify atoms a)
+  | (``OfNat.ofNat, #[_, n, _]) => match n.rawNatLit? with
+    | some k => return .n k
+    | none => atom e
+  | _ => atom e
+where
+  atom (e : Expr) : MetaM Ex := do
+    let as ← atoms.get
+    for i in [0:as.size] do
+      if ← withReducible (isDefEq as[i]! e) then return .v i
+    atoms.modify (·.push e)
+    return .v as.size
+
+private def quoteList (T : Expr) (as : Array Expr) : Expr :=
+  as.foldr (fun a l => mkApp3 (mkConst ``List.cons [levelZero]) T a l) (mkApp (mkConst ``List.nil [levelZero]) T)
+
+private def rflTrue : Expr := mkApp2 (mkConst ``Eq.refl [levelOne]) (mkConst ``Bool) (mkConst ``true)
+
+/-- Proves an identity between polynomials. -/
+elab "ring" : tactic => withMainContext do
+  let g ← getMainGoal
+  let t ← instantiateMVars (← g.getType)
+  let some (T, a, b) := t.consumeMData.eq? | throwError "ring: the goal is not an equation"
+  let inst ← synthInstance (mkApp (mkConst ``Num) T)
+  let atoms ← IO.mkRef #[]
+  let ea ← reify atoms a
+  let eb ← reify atoms b
+  unless ea.same eb do throwError "ring: the two sides differ"
+  let l := quoteList T (← atoms.get)
+  g.assign (mkAppN (mkConst ``ring_sound) #[T, inst, l, ea.quote, eb.quote, rflTrue])
+
+/-- Nonnegative `x` with `rows * x = rhs`, by the simplex method with Bland's rule. -/
+private def simplex (rows : Array (Array Rat)) (rhs : Array Rat) (n : Nat) : Option (Array Rat) := Id.run do
+  let m := rows.size
+  let mut T := rows
+  let mut B := rhs
+  let mut basis : Array Nat := mkArray m 0      -- 0 is artificial, j+1 is column j
+  for _ in [0:5000] do
+    let mut ent : Option Nat := none
+    for j in [0:n] do
+      let mut s : Rat := 0
+      for i in [0:m] do
+        if basis[i]! == 0 then s := s + (T[i]!)[j]!
+      if (0 : Rat) < s then
+        ent := some j
+        break
+    match ent with
+    | none =>
+      let mut x : Array Rat := mkArray n 0
+      for i in [0:m] do
+        if basis[i]! == 0 then
+          if !(B[i]! == (0 : Rat)) then return none
+        else x := x.set! (basis[i]! - 1) B[i]!
+      return some x
+    | some j =>
+      let mut best : Option (Nat × Rat) := none
+      for i in [0:m] do
+        let a := (T[i]!)[j]!
+        if (0 : Rat) < a then
+          let q := B[i]! / a
+          match best with
+          | none => best := some (i, q)
+          | some (i0, q0) =>
+            if q < q0 || (q == q0 && basis[i]! < basis[i0]!) then best := some (i, q)
+      match best with
+      | none => return none
+      | some (i, _) =>
+        let p := (T[i]!)[j]!
+        let row := (T[i]!).map (fun x => if x == (0 : Rat) then x else x / p)
+        let bi := B[i]! / p
+        for k in [0:m] do
+          if k != i then
+            let f := (T[k]!)[j]!
+            if !(f == (0 : Rat)) then
+              T := T.set! k ((T[k]!).zipWith row (fun x y => if y == (0 : Rat) then x else x - f * y))
+              B := B.set! k (B[k]! - f * bi)
+        T := T.set! i row
+        B := B.set! i bi
+        basis := basis.set! i (j+1)
+  return none
+
+private structure Fact where
+  proof : Expr
+  strict : Bool
+  lhs : Ex
+  rhs : Ex
+  row : List (List Nat × Int)
+
+private instance : Inhabited Fact := ⟨⟨mkConst ``True, false, .n 0, .n 0, []⟩⟩
+
+private def rowOf (a b : Ex) : List (List Nat × Int) :=
+  let p := addP b.norm.1 a.norm.2
+  let q := addP a.norm.1 b.norm.2
+  go (p.length + q.length + 1) p q
+where
+  go : Nat → List (List Nat × Nat) → List (List Nat × Nat) → List (List Nat × Int)
+    | 0, _, _ => []
+    | _+1, p, [] => p.map fun t => (t.1, (t.2 : Int))
+    | _+1, [], q => q.map fun t => (t.1, -(t.2 : Int))
+    | f+1, t :: p, u :: q => match cmpM t.1 u.1 with
+      | .lt => (t.1, (t.2 : Int)) :: go f p (u :: q)
+      | .gt => (u.1, -(u.2 : Int)) :: go f (t :: p) q
+      | .eq => let c := (t.2 : Int) - (u.2 : Int)
+        if c == 0 then go f p q else (t.1, c) :: go f p q
+
+/-- Reads an equation or an inequality, or a conjunction of them. -/
+private partial def factsOf (T : Expr) (atoms : IO.Ref (Array Expr)) (p t : Expr) : MetaM (Array Fact) := do
+  let t := (← instantiateMVars t).consumeMData.headBeta
+  let mk (p : Expr) (st : Bool) (a b : Expr) : MetaM (Array Fact) := do
+    let a ← reify atoms a
+    let b ← reify atoms b
+    return #[⟨p, st, a, b, rowOf a b⟩]
+  let ok (S : Expr) : MetaM Bool := withReducible (isDefEq S T)
+  match t.getAppFnArgs with
+  | (``LE.le, #[S, _, a, b]) => if ← ok S then mk p false a b else return #[]
+  | (``LT.lt, #[S, _, a, b]) => if ← ok S then mk p true a b else return #[]
+  | (``Eq, #[S, a, b]) =>
+    if ← ok S then
+      return (← mk (← mkAppM ``le_of_eq #[p]) false a b) ++ (← mk (← mkAppM ``le_of_eq #[← mkEqSymm p]) false b a)
+    else return #[]
+  | (``And, #[A, B]) =>
+    return (← factsOf T atoms (mkApp3 (mkConst ``And.left) A B p) A) ++ (← factsOf T atoms (mkApp3 (mkConst ``And.right) A B p) B)
+  | (``Not, #[A]) =>
+    match (← instantiateMVars A).consumeMData.getAppFnArgs with
+    | (``LE.le, #[S, _, a, b]) => if ← ok S then mk p true b a else return #[]
+    | (``LT.lt, #[S, _, a, b]) => if ← ok S then mk (← mkAppM ``not_lt #[p]) false b a else return #[]
+    | _ => return #[]
+  | _ => return #[]
+
+/-- Drops facts that contain a term which nothing else can cancel. -/
+private def prune (fs : Array Fact) : Array Fact := Id.run do
+  let mut fs := fs
+  for _ in [0:200] do
+    let mut sign : Std.HashMap (List Nat) (Bool × Bool) := {}
+    for f in fs do
+      for (m, c) in f.row do
+        if m != [] then
+          let (p, n) := sign.getD m (false, false)
+          sign := sign.insert m (p || decide (c > 0), n || decide (c < 0))
+    let gs := fs.filter fun f => f.row.all fun (m, _) =>
+      m == [] || (let (p, n) := sign.getD m (false, false); p && n)
+    if gs.size == fs.size then return fs
+    fs := gs
+  return fs
+
+private def certificate (fs : Array Fact) : Option (Array Nat × Nat) := Id.run do
+  let n := fs.size
+  let mut monos : Array (List Nat) := #[]
+  for f in fs do
+    for (m, _) in f.row do
+      if m != [] && !monos.contains m then monos := monos.push m
+  let coef (f : Fact) (m : List Nat) : Rat := match f.row.find? (·.1 == m) with
+    | some (_, c) => (c : Rat)
+    | none => 0
+  let mut rows : Array (Array Rat) := monos.map fun m => (fs.map fun f => coef f m).push 0
+  rows := rows.push ((fs.map fun f => coef f []).push 1)
+  rows := rows.push ((fs.map fun f => if f.strict then (1 : Rat) else 0).push 1)
+  let rhs : Array Rat := (mkArray (monos.size + 1) 0).push 1
+  match simplex rows rhs (n + 1) with
+  | none => return none
+  | some x =>
+    let d := x.foldl (fun d q => Nat.lcm d q.den) 1
+    let c := x.map fun q => (q.num * Int.ofNat (d / q.den)).toNat
+    return some (c.extract 0 n, c[n]!)
+
+private def findField (g : MVarId) : MetaM Expr := g.withContext do
+  let good (T : Expr) : MetaM Bool := do
+    try
+      let _ ← synthInstance (mkApp (mkConst ``Num) T)
+      return true
+    catch _ => return false
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let t := (← instantiateMVars d.type).consumeMData
+    let t := match t.getAppFnArgs with
+      | (``Not, #[A]) => A.consumeMData
+      | (``And, #[A, _]) => A.consumeMData
+      | _ => t
+    match t.getAppFnArgs with
+    | (``LE.le, #[S, _, _, _]) | (``LT.lt, #[S, _, _, _]) | (``Eq, #[S, _, _]) => if ← good S then return S
+    | _ => pure ()
+  throwError "lin: no inequality in view"
+
+/-- Closes the goal `False`. -/
+private def linFalse (g : MVarId) (T : Expr) (useCtx : Bool) (neg : Option FVarId) (hints : Array Expr) : MetaM Unit := g.withContext do
+  let atoms ← IO.mkRef #[]
+  let mut fs : Array Fact := #[]
+  for h in hints do
+    fs := fs ++ (← factsOf T atoms h (← inferType h))
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    if useCtx || some d.fvarId == neg then
+      fs := fs ++ (← factsOf T atoms d.toExpr d.type)
+  fs := prune fs
+  let some (c, k) := certificate fs | throwError "lin: no certificate found"
+  let inst ← synthInstance (mkApp (mkConst ``Num) T)
+  let l := quoteList T (← atoms.get)
+  let prodT (A B : Expr) := mkApp2 (mkConst ``Prod [levelZero, levelZero]) A B
+  let tup := prodT (mkConst ``Ex) (mkConst ``Ex)
+  let tup2 := prodT (mkConst ``Bool) tup
+  let tup3 := prodT (mkConst ``Nat) tup2
+  let pair (A B a b : Expr) := mkApp4 (mkConst ``Prod.mk [levelZero, levelZero]) A B a b
+  let mut lst := mkApp (mkConst ``List.nil [levelZero]) tup3
+  let mut prf := mkApp3 (mkConst ``holds_nil) T inst l
+  let mut plain : List (Nat × Bool × Ex × Ex) := []
+  for i in (List.range fs.size).reverse do
+    let f := fs[i]!
+    let ci := c[i]!
+    if ci != 0 then
+      let a := f.lhs.quote
+      let b := f.rhs.quote
+      let st := mkConst (if f.strict then ``true else ``false)
+      prf := mkAppN (mkConst (if f.strict then ``holds_lt else ``holds_le)) #[T, inst, l, mkRawNatLit ci, a, b, lst, f.proof, prf]
+      lst := mkApp3 (mkConst ``List.cons [levelZero]) tup3
+        (pair (mkConst ``Nat) tup2 (mkRawNatLit ci) (pair (mkConst ``Bool) tup st (pair (mkConst ``Ex) (mkConst ``Ex) a b))) lst
+      plain := (ci, f.strict, f.lhs, f.rhs) :: plain
+  unless linCheck plain k do throwError "lin: the certificate does not check"
+  g.assign (mkAppN (mkConst ``lin_sound) #[T, inst, l, lst, mkRawNatLit k, rflTrue, prf])
+
+private def byContra (g : MVarId) : MetaM (FVarId × MVarId) := do
+  let [g'] ← g.applyConst ``Classical.byContradiction | throwError "lin: failed"
+  g'.intro1
+
+syntax "lin" (&" only")? (" [" term,* "]")? : tactic
+
+/-- Proves an equation or inequality by adding multiples of the facts in view and of the hints. -/
+elab_rules : tactic
+  | `(tactic| lin $[only%$o]? $[[$ts,*]]?) => withMainContext do
+    let hints ← match ts with
+      | some ts => ts.getElems.mapM fun t => do
+        let e ← Tactic.elabTerm t none
+        instantiateMVars e
+      | none => pure #[]
+    let g ← getMainGoal
+    let t := (← instantiateMVars (← g.getType)).consumeMData
+    let run (g : MVarId) (T : Expr) (neg : Option FVarId) := linFalse g T o.isNone neg hints
+    match t.getAppFnArgs with
+    | (``LE.le, #[T, _, _, _]) | (``LT.lt, #[T, _, _, _]) =>
+      let (h, g') ← byContra g
+      run g' T (some h)
+    | (``Eq, #[T, _, _]) =>
+      let [g1, g2] ← g.applyConst ``Num.le_antisymm' | throwError "lin: failed"
+      for g in [g1, g2] do
+        let (h, g') ← byContra g
+        run g' T (some h)
+    | (``False, _) => run g (← findField g) none
+    | (``Not, #[_]) | (``Ne, #[_, _, _]) =>
+      let (h, g') ← g.intro1
+      run g' (← findField g') (some h)
+    | _ => throwError "lin: the goal is not an equation or inequality"
+    replaceMainGoal []
+
+end Tactics
+
+/-! ### Products -/
+
+theorem mulLE {a b c d : R} (h : a ≤ b) (g : c ≤ d) : 0 ≤ (b - a) * (d - c) :=
+  mul_nonneg (sub_nonneg h) (sub_nonneg g)
+
+theorem pos_sub {a b : R} (h : a < b) : 0 < b - a := by lin
+
+theorem mulLT {a b c d : R} (h : a < b) (g : c < d) : 0 < (b - a) * (d - c) := by
+  have e := mul_lt_left (pos_sub h) (pos_sub g)
+  rwa [mul_zero] at e
+
+theorem mulEQ {a b : R} (h : a = b) (c : R) : a * c = b * c := by rw [h]
+
+/-! ## The body and its contacts -/
+
+/-- A position of the loose body close to its setup position. The body is shifted by
+`(x, y, d) / N` and turned by the small vector `(w1, w2, w3) / N`. The number `N` is a
+common denominator. -/
+structure Pose (R : Type) where
+  x : R
+  y : R
+  d : R
+  w1 : R
+  w2 : R
+  w3 : R
+
+/-- The half space `a V1 + b V2 + c V3 < k N`. -/
+structure Cut (R : Type) where
+  a : R
+  b : R
+  c : R
+  k : R
+
+/-- One contact. It sits far away in the direction `(s1, s2, s3) / s0`. The cuts bound an
+open convex set of readings which the body may not enter. The vector `(e1, e2, e3)`
+points to the open side of that set. -/
+structure Field (R : Type) where
+  s0 : R
+  s1 : R
+  s2 : R
+  s3 : R
+  cuts : List (Cut R)
+  e1 : R
+  e2 : R
+  e3 : R
+
+/-- A contact at the place `s` sees the body move by `q + w × s`, where `q` is the shift
+and `w` is the turn. These are the three parts of that motion, times `s0 N`. -/
+def Field.v1 (F : Field R) (P : Pose R) : R := F.s0 * P.x + P.w2 * F.s3 - P.w3 * F.s2
+def Field.v2 (F : Field R) (P : Pose R) : R := F.s0 * P.y + P.w3 * F.s1 - P.w1 * F.s3
+def Field.v3 (F : Field R) (P : Pose R) : R := F.s0 * P.d + P.w1 * F.s2 - P.w2 * F.s1
+
+/-- The contact stops the body in this position. -/
+def Field.blocks (N : R) (F : Field R) (P : Pose R) : Prop :=
+  ∀ c ∈ F.cuts, c.a * F.v1 P + c.b * F.v2 P + c.c * F.v3 P < c.k * N
+
+/-- The forbidden set goes on forever in the direction `e`. This is what two opposing
+rods need. -/
+def Field.Escapes (F : Field R) : Prop :=
+  0 < F.s0 ∧ ¬ (F.e1 = 0 ∧ F.e2 = 0 ∧ F.e3 = 0) ∧
+  ∀ c ∈ F.cuts, c.a * F.e1 + c.b * F.e2 + c.c * F.e3 ≤ 0
+
+/-! ## The floor plan
+
+The plan has `n` rooms along the top side of one hall, and pages `0, ..., m`. Column `c`
+is the strip between the lines `x = c` and `x = c+1`. The columns `0, m+2, 2(m+2), ...`
+belong to the hall alone. Every other column lies under a room, and each room covers
+`m+1` columns, one step for each page. The list `S j p` says whether page `j` opens
+room `p`. -/
+
+/-- Column `c` lies under a room. -/
+def isRoom (m c : Nat) : Bool := c % (m+2) != 0
+
+/-- The room above column `c`, counted from zero. -/
+def roomOf (m c : Nat) : Nat := (c-1) / (m+2)
+
+/-- Page `j` opens the room above column `c`. -/
+def isOpen (m : Nat) (S : Nat → Nat → Bool) (j c : Nat) : Bool := isRoom m c && S j (roomOf m c)
+
+/-- Height of the top side of the hall at the line `x = c`. -/
+def top (m c : Nat) : R := -(nat ((c-1) % (m+2)) * (nat ((c-1) % (m+2)) - 1))
+
+/-- Height of the bottom side of the hall. -/
+def bottom (m : Nat) : R := -(nat m * (nat m + 1)) - 2
+
+/-- Height of the top side over column `c`, times `N`. It is straight between the values
+`T c` and `T (c+1)`. -/
+def height (T : Nat → R) (N : R) (c : Nat) (x : R) : R := T c * N + (T (c+1) - T c) * (x - nat c * N)
+
+/-- The point `(x, y) / N` lies in the closed union of the hall and the open rooms. The
+columns are `0, ..., K`. -/
+def Inside (K : Nat) (T : Nat → R) (bot : R) (op : Nat → Bool) (N x y : R) : Prop :=
+  bot * N ≤ y ∧ ∃ c, c ≤ K ∧ nat c * N ≤ x ∧ x ≤ (nat c + 1) * N ∧
+    (y ≤ height T N c x ∨ (op c = true ∧ y ≤ N))
+
+/-- The point `(x, y) / N` lies on a wall. The walls are the bottom, the top side of the
+hall, the tops of the rooms, the two ends of the hall, and the sides of the rooms. -/
+def Wall (K : Nat) (T : Nat → R) (bot : R) (room : Nat → Bool) (N x y : R) : Prop :=
+  (∃ c, c ≤ K ∧ nat c * N ≤ x ∧ x ≤ (nat c + 1) * N ∧
+    (y = bot * N ∨ y = height T N c x ∨ (room c = true ∧ y = N))) ∨
+  ((x = 0 ∨ x = (nat K + 1) * N) ∧ bot * N ≤ y ∧ y ≤ 0) ∨
+  (∃ c, c < K ∧ room c ≠ room (c+1) ∧ x = (nat c + 1) * N ∧ T (c+1) * N ≤ y ∧ y ≤ N)
+
+/-- The point is in the hall or in any room. -/
+def InPlan (n m : Nat) (N x y : R) : Prop := Inside (n * (m+2)) (top m) (bottom m) (isRoom m) N x y
+
+/-- The point is in the hall or in a room that page `j` opens. -/
+def InPage (n m : Nat) (S : Nat → Nat → Bool) (j : Nat) (N x y : R) : Prop :=
+  Inside (n * (m+2)) (top m) (bottom m) (isOpen m S j) N x y
+
+/-- The point is on a wall of the plan. -/
+def OnWall (n m : Nat) (N x y : R) : Prop := Wall (n * (m+2)) (top m) (bottom m) (isRoom m) N x y
+
+/-- The tilt of the body shows page `j`. The reading `(x + w2, y - w1)` is the height
+times the page point `(j, 1 - j^2)`. -/
+def OnPage (j : Nat) (P : Pose R) : Prop :=
+  P.x + P.w2 = nat j * P.d ∧ P.y - P.w1 = (1 - nat j * nat j) * P.d
+
+/-! ## The list of contacts -/
+
+/-- The half plane `a x + b y < k N`. -/
+structure Half (R : Type) where
+  a : R
+  b : R
+  k : R
+
+def Half.has (N x y : R) (h : Half R) : Prop := h.a * x + h.b * y < h.k * N
+
+/-- An open convex region, given by the half planes around it. -/
+def Has (N x y : R) (t : List (Half R)) : Prop := ∀ h ∈ t, h.has N x y
+
+def leftOf (k : R) : Half R := ⟨1, 0, k⟩
+def rightOf (k : R) : Half R := ⟨-1, 0, -k⟩
+def below (k : R) : Half R := ⟨0, 1, k⟩
+def above (k : R) : Half R := ⟨0, -1, -k⟩
+/-- Below and above the line that carries the top side of the hall over column `c`. -/
+def under (T : Nat → R) (c : Nat) : Half R := ⟨-(T (c+1) - T c), 1, T c - (T (c+1) - T c) * nat c⟩
+def over (T : Nat → R) (c : Nat) : Half R := ⟨T (c+1) - T c, -1, -(T c - (T (c+1) - T c) * nat c)⟩
+
+/-- Convex regions that cover everything outside the hall and the open rooms. -/
+def outside (K : Nat) (T : Nat → R) (bot : R) (op : Nat → Bool) : List (List (Half R)) :=
+  [[leftOf 0], [rightOf (nat K + 1)], [below bot], [above 1],
+   [leftOf 1, over T 0], [rightOf (nat K), over T K]] ++
+  ((List.range (K+1)).filter fun c => !op c).map
+    (fun c => [rightOf (nat c), leftOf (nat c + 1), over T c]) ++
+  ((List.range K).filter fun c => !op c && !op (c+1)).map
+    (fun c => [rightOf (nat c), leftOf (nat c + 2), over T c, over T (c+1)])
+
+/-- Convex regions that cover the floor of the hall and of the rooms, without the walls. -/
+def floors (K : Nat) (T : Nat → R) (bot : R) (room : Nat → Bool) : List (List (Half R)) :=
+  (List.range (K+1)).map (fun c => [rightOf (nat c), leftOf (nat c + 1), above bot, under T c]) ++
+  (List.range K).map
+    (fun c => [rightOf (nat c), leftOf (nat c + 2), above bot, under T c, under T (c+1)]) ++
+  ((List.range (K+1)).filter room).map
+    (fun c => [rightOf (nat c), leftOf (nat c + 1), over T c, below 1]) ++
+  ((List.range K).filter fun c => room c && room (c+1)).map
+    (fun c => [rightOf (nat c), leftOf (nat c + 2), over T c, over T (c+1), below 1])
+
+/-- Group 1 at `(2, 0, 0)`. It ties the third turn to `y`. -/
+def tie : List (Field R) :=
+  [⟨1, 2, 0, 0, [⟨0, 1, 0, 0⟩], 0, -1, 0⟩, ⟨1, 2, 0, 0, [⟨0, -1, 0, 0⟩], 0, 1, 0⟩]
+
+/-- A contact at `(0, 0, 1)`. -/
+def atTop (cuts : List (Cut R)) (e1 e2 e3 : R) : Field R := ⟨1, 0, 0, 1, cuts, e1, e2, e3⟩
+
+/-- Group 2 at `(0, 0, 1)`. It keeps the height between `0` and `N` and the tilt on a page. -/
+def pages (m : Nat) : List (Field R) :=
+  [atTop [⟨0, 0, 1, 0⟩] 0 0 (-1), atTop [⟨0, 0, -1, -1⟩] 0 0 1,
+   atTop [⟨-1, 0, (nat m + 1) * (nat m + 1) + 1, 0⟩] 1 0 0,
+   atTop [⟨1, -1, (nat m + 1) * (nat m + 1) + 1, 0⟩] (-1) 1 0,
+   atTop [⟨1, 1, (nat m + 1) * (nat m + 1) + 1, 0⟩] (-1) (-1) 0,
+   atTop [⟨0, 0, -1, 0⟩, ⟨1, 0, 0, 0⟩] (-1) 0 1,
+   atTop [⟨0, 0, -1, 0⟩, ⟨-1, 0, nat m, 0⟩] (nat m + 1) 0 1] ++
+  (List.range m).map (fun i =>
+    atTop [⟨0, 0, -1, 0⟩, ⟨-1, 0, nat i, 0⟩, ⟨1, 0, -(nat i + 1), 0⟩] (2 * nat i + 1) 0 2) ++
+  (List.range (m+1)).map (fun j =>
+    atTop [⟨0, 0, -1, 0⟩, ⟨-(2 * nat j), -1, 1 + nat j * nat j, 0⟩] (nat j) (2 - nat j * nat j) 1) ++
+  (List.range (m+1)).map (fun j =>
+    atTop [⟨0, 0, -1, 0⟩, ⟨-1, 0, nat j - 1, 0⟩, ⟨1, 0, -(nat j + 1), 0⟩,
+      ⟨2 * nat j, 1, -(1 + nat j * nat j), 0⟩] (nat j) (-(nat j * nat j)) 1)
+
+/-- Group 3 at the origin. It keeps `(x, y)` in the plan, and on a wall below full height. -/
+def ground (n m : Nat) : List (Field R) :=
+  (outside (n * (m+2)) (top m) (bottom m) (isRoom m)).map
+    (fun t => ⟨1, 0, 0, 0, t.map (fun h => ⟨h.a, h.b, 0, h.k⟩), 0, 0, -1⟩) ++
+  (floors (n * (m+2)) (top m) (bottom m) (isRoom m)).map
+    (fun t => ⟨1, 0, 0, 0, ⟨0, 0, 1, 1⟩ :: t.map (fun h => ⟨h.a, h.b, 0, h.k⟩), 0, 0, -1⟩)
+
+/-- Group 4 for page `j` at `(4j, 2, 0) / (2j^2+1)`. It keeps `(x, y)` in the hall and the
+rooms that page `j` opens. -/
+def disc (n m : Nat) (S : Nat → Nat → Bool) (j : Nat) : List (Field R) :=
+  (outside (n * (m+2)) (top m) (bottom m) (isOpen m S j)).map (fun t =>
+    let s : R := 2 * (nat j * nat j) + 1
+    let k : R := 2 * (nat j * nat j) - 2 * nat j + 1
+    ⟨s, 4 * nat j, 2, 0,
+      ⟨-(4 * nat j * k), 4 * nat j - 2 * s, s * k, 0⟩ ::
+        t.map (fun h => ⟨h.a * k, h.b * s - h.a, 0, h.k * s * k⟩), 0, 0, -1⟩)
+
+/-- Group 5 for page `j` and room `p` at `(0, 0, -1) / (E-1)` with `E = 8(m+1)^2`. It opens
+the wall between the hall and the room, on step `j` of that room. -/
+def window (m j p : Nat) : Field R :=
+  let E : R := 8 * ((nat m + 1) * (nat m + 1))
+  let q : R := 4 * (nat m + 1)
+  let c : R := nat (p * (m+2) + 1 + j)
+  let k1 : R := q * (4 * ((nat m + 1) * (nat m + 1))) * (2 * c + 1) - q * nat j
+  let k2 : R := -(q * E * (nat j * nat j)) - 2 * (nat m + 1)
+  ⟨E - 1, 0, 0, -1,
+    [⟨q * (E - 1), 0, -(q * nat j), (E - 1) * (1 + k1)⟩,
+     ⟨-(q * (E - 1)), 0, q * nat j, (E - 1) * (1 - k1)⟩,
+     ⟨0, q * (E - 1), -(q * (nat j * nat j)), (E - 1) * (1 + k2)⟩,
+     ⟨0, -(q * (E - 1)), q * (nat j * nat j), (E - 1) * (1 - k2)⟩,
+     ⟨0, 0, 2 * E * q, (E - 1) * (E * q + 2)⟩],
+    -(nat j), -(nat j * nat j), -(E - 1)⟩
+
+/-- All contacts. -/
+def contacts (n m : Nat) (S : Nat → Nat → Bool) : List (Field R) :=
+  tie ++ pages m ++ ground n m ++ (List.range (m+1)).bind (disc n m S) ++
+  (List.range (m+1)).bind (fun j => ((List.range n).filter (S j)).map (window m j))
+
+/-! ## The space that should remain -/
+
+/-- The patch that one window takes out of step `j` of room `p`. With `c` the column of this
+step, the center of the patch is `x = c + 1/2`, `y = -j^2`, `d = 1/2`. -/
+def Hole (m j p : Nat) (N : R) (P : Pose R) : Prop :=
+  let E : R := 8 * ((nat m + 1) * (nat m + 1))
+  let q : R := 4 * (nat m + 1)
+  let c : Nat := p * (m+2) + 1 + j
+  let a1 : R := E * (2 * P.x - (2 * nat c + 1) * N) + 2 * nat j * (N - 2 * P.d)
+  let a2 : R := 2 * E * (P.y + nat j * nat j * N) + N - 2 * P.d
+  nat c * N ≤ P.x ∧ P.x ≤ (nat c + 1) * N ∧ P.y = height (top m) N c P.x ∧
+  q * a1 < 2 * N ∧ -(2 * N) < q * a1 ∧ q * a2 < 2 * N ∧ -(2 * N) < q * a2 ∧
+  2 * E * q * P.d < (E * q + 2) * N
+
+/-- The positions that should stay free. At height `0` the point is on a wall. Above that
+the tilt shows one page `j`, and the point stays in the hall and the rooms which this page
+opens. At full height it may be anywhere there. Below that it is on a wall, and not in a
+hole that this page cuts into the wall. -/
+def Space (n m : Nat) (S : Nat → Nat → Bool) (N : R) (P : Pose R) : Prop :=
+  P.y + 2 * P.w3 = 0 ∧
+  ((P.d = 0 ∧ P.x + P.w2 = 0 ∧ P.y - P.w1 = 0 ∧ OnWall n m N P.x P.y) ∨
+   ∃ j, j ≤ m ∧ 0 < P.d ∧ P.d ≤ N ∧ OnPage j P ∧ InPage n m S j N P.x P.y ∧
+     (P.d = N ∨ (OnWall n m N P.x P.y ∧ ∀ p, p < n → S j p = true → ¬ Hole m j p N P)))
+
+/-! ## Whole numbers are an example -/
+
+instance : Num Int where
+  zero := 0
+  one := 1
+  add_assoc' := Int.add_assoc
+  add_comm' := Int.add_comm
+  add_zero' := Int.add_zero
+  add_neg' := Int.add_right_neg
+  sub_eq' := fun _ _ => Int.sub_eq_add_neg
+  mul_assoc' := Int.mul_assoc
+  mul_comm' := Int.mul_comm
+  mul_one' := Int.mul_one
+  mul_add' := Int.mul_add
+  le_total' := Int.le_total
+  le_trans' := fun _ _ _ => Int.le_trans
+  le_antisymm' := fun _ _ => Int.le_antisymm
+  add_le' := fun _ _ c h => Int.add_le_add_right h c
+  mul_pos' := fun _ _ h g => Int.not_le.mpr (Int.mul_pos (Int.not_le.mp h) (Int.not_le.mp g))
+  zero_ne_one' := by decide
+
+/-- Three rooms with the pages "hall alone", AB, BC and AC need 182 contacts. -/
+example : (contacts (R := Int) 3 3 fun j p => j != 0 && (p != (j+1) % 3)).length = 182 := by rfl
+
+/-! ## What is missing
+
+1. Each of the five groups leaves free exactly the positions that its comment names.
+2. All contacts together leave free exactly the positions in `Space`.
+3. Every contact is open in its escape direction, so two opposing rods can carry it out.
+-/
+
+end OneBody
