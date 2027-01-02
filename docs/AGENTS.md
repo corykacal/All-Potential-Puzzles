@@ -85,9 +85,9 @@ const distance = PuzzleLab.engines.sliders.solve(r.layout.side, r.layout).length
 assert.equal(distance, r.path.length);
 ```
 
-When offering difficulty levels, hold size fixed and measure a property such
-as shortest legal distance, available openings or number of shortest orders.
-Explain which direction is harder under that metric. Recheck several seeds
+When offering levels, hold size fixed and report the shortest solution as
+**solver length**. Openings and the number of shortest orders measure how
+strict the target is. They have not been shown to predict human difficulty. Recheck several seeds
 independently, as in [Sliders](../test_slider_levels.js). Report search caps
 and distinguish sampled results from exhaustive ones. Avoid claims about
 human solving time without player trials.

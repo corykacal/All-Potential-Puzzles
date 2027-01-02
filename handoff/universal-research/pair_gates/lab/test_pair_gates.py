@@ -685,6 +685,12 @@ class AnyRule(unittest.TestCase):
                         if here == t:
                             self.assertEqual(steps, gap(s, t))
                 self.assertEqual(core(piece, n), [1] + [0] * n)
+                spans = [range(min(c), max(c) + 1) for c in zip(*piece)]
+                avoided = [(i, j, a, u, b, v) for i, j in combinations(range(n), 2) for a in spans[i] for b in spans[j]
+                           for u, v in product((-1, 1), repeat=2)
+                           if not any((p[i] - a) * u >= 0 and (p[j] - b) * v >= 0 for p in piece)]
+                self.assertEqual(set(piece), {p for p in product(*spans) if not any(
+                    (p[i] - a) * u >= 0 and (p[j] - b) * v >= 0 for i, j, a, u, b, v in avoided)})
 
 
 # found by a SAT search, one stud for each pair of bars that meet

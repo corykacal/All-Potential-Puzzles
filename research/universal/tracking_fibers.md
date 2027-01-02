@@ -123,7 +123,7 @@ The reset condition is genuinely weaker if hidden marks are fixed by N. A hidden
 
 ## 8. What remains, and the weakest steps
 
-* The exact list of K for SE(3)^n. Unknown here: S^3 with one body, S^5 and higher odd spheres, CP^2, and 3-manifolds in general.
+* The exact list of K for SE(3)^n. Unknown here: which 3-manifolds one body reads, S^3 included, how few bodies read a nonorientable 3-manifold, the odd spheres from S^5 up, and CP^2. The [open questions](../open_questions.md#universal-theorem) describe a candidate argument for two bodies on every closed orientable 3-manifold.
 * A useful criterion when fibers are compressible.
 * Smoothability of K for d>=8.
 * Weakest steps: the PL-manifold claim relies on the cited Shiota–Yokoi uniqueness theorem, used for germs, of which I checked only the abstract. The "only if" part of Theorem 5 reuses the semialgebraic integration argument of hidden_control.md. Section 5 relies on spine_control.md, which I read but did not re-prove.

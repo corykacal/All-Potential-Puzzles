@@ -321,7 +321,7 @@
 ### corner_contacts
 - status: written
 - where: handoff/universal-research/pair_gates/research/three_positions.md; handoff/universal-research/pair_gates/lab/test_pair_gates.py
-- says: If every contact blocks only a corner of two bars' positions, the shortest play between joined poses is the sum of the distances of the bars, and any legal step toward the goal is safe. Every connected piece, with all its cubes filled, is contractible. The number of positions is free.
+- says: If every contact blocks only a corner of two bars' positions, the shortest play between joined poses is the sum of the distances of the bars, and any legal step toward the goal is safe. Every connected piece, with all its cubes filled, is contractible. The number of positions is free. The graphs of such machines are exactly the finite median graphs, and the fewest bars is the lattice dimension (`lattice_dimension` in known.md).
 - limits: Bars move one position at a time and every step can be undone. Checked on random machines with up to four bars.
 - for: M limit
 

@@ -29,9 +29,9 @@
 | [Crossgrain](../research/puzzles/comb_puzzle.md) | Start with plain letters up in rows ABC, DEF, GHI. Find the other complete fit with the underlined letters up. Lift or place one tile at a time and keep at most four loose, including the one in your hand. Changing the tooth pattern requires a matching set of nine tiles. |
 | [Toggles](guides/workshop_concepts.md) | Start with all six pegs toward you and finish with all six away in six turns. Turn one tile end for end in its pocket. Choose **Try it** to turn tiles on screen. Check the pegs by eye. The default print has a tray and six identical tiles. Four optional bars can check the fit. **Open**, **Shell** and **Restricted** use the same kit and allow different move orders. |
 
-## Compare difficulty
+## Compare solver length
 
-Keep the seed fixed when comparing presets. Here are solver results for seed 42. Each row keeps the board dimensions and piece count fixed. Standard Ferry, Sliders and Breakwater reuse the same printed parts at every level. Interlocks, Dials and Relay can change shape.
+Shortest length has predicted human time on sliding-block puzzles and much less well on Sokoban. Keep the seed fixed when comparing presets. Here are solver results for seed 42. Each row keeps the board dimensions and piece count fixed. Standard Ferry, Sliders and Breakwater reuse the same printed parts at every level. Interlocks, Dials and Relay can change shape.
 
 | Puzzle and measured quantity | Easy | Medium | Hard | Expert |
 | --- | ---: | ---: | ---: | ---: |

@@ -243,7 +243,7 @@ Search the web before proving something, then record here what was found. `says`
 - says: The fewest coordinates that embed a graph in an integer grid with exact distances is its hypercube dimension minus a maximum matching in its semicube graph (Theorem 1). Both are computed in polynomial time (Theorem 2).
 - read: theorems
 - gives: The fewest straight bars that show every state by one pose at its exact distance. Only isometric subgraphs of hypercubes have such a set.
-- use: Count the bars before drawing a machine without hidden parts.
+- use: Count the bars before drawing a machine without hidden parts. For a median graph that many bars with corner contacts are also enough (`corner_contacts`).
 - for: M A cost bound
 - where: handoff/universal-research/weave_board/research/weave_board.md
 

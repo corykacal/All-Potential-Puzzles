@@ -261,7 +261,7 @@
       const pieces=partition(dims,count,rng);
       return {dims,pieces,answer:solveBox(dims,pieces)};
     });
-    // Greater required groups and fewer initial splits rate harder.
+    // More required groups and fewer first splits give a stricter target. Players have not rated these.
     choices.sort((a,b)=>a.answer.cost-b.answer.cost || b.answer.options-a.answer.options);
     return level===3?choices.at(-1):choices[level*4];
   }

@@ -157,7 +157,7 @@ Now let X run through the compact sets {dist(x,K^1) ≥ 1/k}. By Tietze, restric
 ## Sources checked
 
 * [Petrunin and Yashinski](https://arxiv.org/abs/1405.6606), Theorem 1.3 and Exercise 1.1: as cited in A1. This also answers A2's remark that it did not check a planar route.
-* [Petrunin, arXiv 1003.5621](https://arxiv.org/abs/1003.5621), *Intrinsic isometries in Euclidean space*: exists, but is about general compact metric spaces. Zalgaller's theorem is the better reference for A2's remark.
+* [Petrunin, arXiv 1003.5621](https://arxiv.org/abs/1003.5621), *Intrinsic isometries in Euclidean space*: is about general compact metric spaces. Its Theorem 1.3 and Corollary 1.4 contain the needed statement in every dimension, so it can be cited beside Zalgaller's theorem for A2's remark.
 * [Coste](https://perso.univ-rennes1.fr/michel.coste/polyens/OMIN.pdf), Theorem 4.5 and Corollary 3.10. [Calcut, Gompf and McCarthy](https://arxiv.org/abs/0904.4465), Theorem 1.1.
 * [Block graphs](https://en.wikipedia.org/wiki/Block_graph) and the four-point condition: known, attributed there to Howorka (1979) and to Bandelt and Mulder (1986).
 * For E4: [Levin](https://eudml.org/doc/212182), and the Krasinkiewicz and Minc criterion as stated in [arXiv math/0010234](https://arxiv.org/abs/math/0010234). I read the statements, not the proofs.
@@ -167,5 +167,5 @@ Now let X run through the compact sets {dist(x,K^1) ≥ 1/k}. By Tietze, restric
 
 1. The metric theorems take "M retracts to K" as input. For real machines it comes from hardware notes that I did not review.
 2. They are theorems about semialgebraic readings. By E4 this is essential. Every summary should say so.
-3. E1 to E5 are new here and unreviewed. E4 also rests on two cited theorems.
+3. E1 to E5 are new here and unreviewed. For E1 the order of growth is known ([Rabinovich and Raz 1998](https://doi.org/10.1007/PL00009336), lower bound g/3 - 1, seen in later papers). We found no source for the exact constant. E4 also rests on two cited theorems.
 4. I did not search widely for prior work on E1. It is the least distortion of an n-cycle in a tree, which has been studied.

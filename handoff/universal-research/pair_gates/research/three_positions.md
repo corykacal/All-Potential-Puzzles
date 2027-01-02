@@ -22,6 +22,12 @@ Call a contact a *corner* if it forbids exactly the poses in which bar $i$ is at
 
 **Proof.** By the theorem, distances inside a piece are sums of differences, and the median of three poses of a piece stays in the piece. So the piece is a median graph. The cube complex of a median graph is CAT(0) and hence contractible ([Bénéteau and coauthors, Section 1](https://arxiv.org/abs/1907.10398)). $\square$
 
+**Corollary.** A finite graph is the pose graph of a connected machine with corner contacts exactly when it is a median graph. The fewest bars for it, with no hidden bar, is its lattice dimension.
+
+**Proof.** One direction is the last proof, and distances there are sums of differences, so the bars embed the graph in a grid with exact distances. Conversely embed a median graph in a grid with exact distances. The median vertex lies on a shortest path between each two of the three vertices, so on every bar its position lies between theirs, and it is the median taken bar by bar. So the set of poses is closed under medians. On finite ordered ranges such a set is cut out by rules that each forbid one corner of two bars (Jeavons, Cohen and Cooper 1998, as used by [Bodirsky and Mamino](https://arxiv.org/abs/1808.10068)). The smallest number of bars is the lattice dimension by definition. [Eppstein, Theorem 2](https://arxiv.org/abs/cs/0402028), computes it in polynomial time. $\square$
+
+For two-position bars the link between median graphs and rules on pairs is classical. This corollary is about contacts only. It gives no layout of the studs in the plane.
+
 So the number of positions alone makes nothing hard. The lock for three switches in the next section has a single contact that is not a corner, the one between two middle positions. If a move may take a bar to any position at once, the greedy play is due to [Kimura and Suzuki, Section 3](https://arxiv.org/abs/1911.02786).
 
 ## Every rule on any number of switches
@@ -67,7 +73,7 @@ An edge bar meets at most two bars for each of its two ends, and a hidden bar me
 python -B lab/test_pair_gates.py
 ~~~
 
-The checker tests machines made from random clauses, both translations of random AND/OR graphs with up to four vertices and no loops against a direct list of legal configurations, and the greedy theorems on random machines with two-position bars and with corner contacts. For corner contacts it also collapses the filled cubes of every piece to a point. Everything is recomputed from the list of studs.
+The checker tests machines made from random clauses, both translations of random AND/OR graphs with up to four vertices and no loops against a direct list of legal configurations, and the greedy theorems on random machines with two-position bars and with corner contacts. For corner contacts it also collapses the filled cubes of every piece to a point and rebuilds every piece from the corners it avoids. Everything is recomputed from the list of studs.
 
 ## Evidence and scope
 
