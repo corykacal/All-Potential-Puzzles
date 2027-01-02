@@ -2,8 +2,8 @@
 WORK IN PROGRESS. Proved: `whole_steps`, the main theorem, for motions in small steps, its
 converse for solids `step_slides`, both together in `small_iff_whole`, the example
 `hook_needs_groups`, and `glide_whole_steps`, the main theorem for continuous motion on any line
-without gaps. The real numbers are built here as such a line. Still missing: the converse for
-continuous motion as one theorem.
+without gaps, and its converse in `glide_iff_whole`. The real numbers are built here as such a
+line. Still missing: the same for ends that are not whole, and single parts for blocks.
 
 Whole steps are enough.
 
@@ -548,7 +548,7 @@ class Continuum (T : Type) extends Line T where
   neg_zero : neg zero = zero
   neg_shift : ∀ t n, neg (shift t n) = shift (neg t) (-n)
 
-open Continuum (total dense)
+open Continuum (total dense antisymm neg neg_neg neg_le neg_zero neg_shift)
 
 theorem le_self [Line T] (t : T) : le t t := by
   have h := shift_le t (Int.le_refl 0)
@@ -703,6 +703,221 @@ theorem glide_whole_steps [Continuum T] {parts : List P} {axes : List A} (allp :
   let ⟨_, m⟩ := glide_motion allp all glide
   let ⟨k, _, w⟩ := whole_steps all m
   ⟨k, w⟩
+
+/-! ### Every walk of whole steps is a continuous motion -/
+
+theorem Around.pull [Continuum T] {f : T → T} (cf : Continuous f) {t : T} {Q : T → Prop}
+    (h : Around (f t) Q) : Around t fun w => Q (f w) :=
+  let ⟨_, _, hl, hr, q⟩ := h
+  (((cf t _).1 hl).and ((cf t _).2 hr)).mono fun _ c => q _ c.1 c.2
+
+theorem Continuous.comp [Continuum T] {f g : T → T} (cf : Continuous f) (cg : Continuous g) :
+    Continuous fun t => f (g t) := fun t u =>
+  ⟨fun h => ((cf (g t) u).1 h).pull cg, fun h => ((cf (g t) u).2 h).pull cg⟩
+
+theorem continuous_const [Line T] (c : T) : Continuous fun _ : T => c := fun t _ =>
+  ⟨fun h => ⟨_, _, shift_down t, shift_up t, fun _ _ _ => h⟩,
+    fun h => ⟨_, _, shift_down t, shift_up t, fun _ _ _ => h⟩⟩
+
+theorem continuous_id [Line T] : Continuous fun t : T => t := fun t _ =>
+  ⟨fun h => ⟨_, _, h, shift_up t, fun _ a _ => a⟩, fun h => ⟨_, _, shift_down t, h, fun _ _ b => b⟩⟩
+
+theorem continuous_shift [Line T] (n : Int) : Continuous fun t : T => shift t n := by
+  have right : ∀ {s t : T} {n : Int}, le s (shift t n) ↔ le (shift s (-n)) t := by
+    intro s t n
+    have h := shift_le_shift s t 0 n
+    rwa [shift_zero, Int.zero_sub] at h
+  have left : ∀ {s t : T}, le (shift s n) t ↔ le s (shift t (-n)) := by
+    intro s t
+    rw [right, Int.neg_neg]
+  exact fun t u => ⟨fun h => ((continuous_id t _).1 fun c => h (left.2 c)).mono
+      fun _ c d => c (left.1 d),
+    fun h => ((continuous_id t _).2 fun c => h (right.2 c)).mono fun _ c d => c (right.1 d)⟩
+
+theorem continuous_neg [Continuum T] : Continuous fun t : T => neg t := by
+  have left : ∀ {s t : T}, le (neg s) t → le (neg t) s := fun {s t} h => by
+    have := neg_le h
+    rwa [neg_neg] at this
+  have right : ∀ {s t : T}, le s (neg t) → le t (neg s) := fun {s t} h => by
+    have := neg_le h
+    rwa [neg_neg] at this
+  exact fun t u => ⟨fun h => ((continuous_id t _).2 fun c => h (left c)).mono
+      fun _ c d => c (left d),
+    fun h => ((continuous_id t _).1 fun c => h (right c)).mono fun _ c d => c (right d)⟩
+
+open Classical in
+/-- Two continuous motions that agree at the time `c` can be joined there. -/
+theorem paste [Continuum T] {f g : T → T} {c : T} (cf : Continuous f) (cg : Continuous g)
+    (meet : f c = g c) : Continuous fun t => if le t c then f t else g t := by
+  have key : ∀ (Q : T → Prop) t, (Q (f t) → Around t fun w => Q (f w)) →
+      (Q (g t) → Around t fun w => Q (g w)) →
+      Q (if le t c then f t else g t) → Around t fun w => Q (if le w c then f w else g w) := by
+    intro Q t hf hg h
+    by_cases a : le t c
+    · rw [if_pos a] at h
+      by_cases b : le c t
+      · have i : Q (g t) := by rwa [antisymm a b, ← meet, ← antisymm a b]
+        refine ((hf h).and (hg i)).mono fun w j => ?_
+        by_cases d : le w c
+        · rw [if_pos d]
+          exact j.1
+        · rw [if_neg d]
+          exact j.2
+      · refine ((hf h).and ((continuous_id t c).2 b)).mono fun w j => ?_
+        rw [if_pos (le_of_lt j.2)]
+        exact j.1
+    · rw [if_neg a] at h
+      refine ((hg h).and ((continuous_id t c).1 a)).mono fun w j => ?_
+      rw [if_neg j.2]
+      exact j.1
+  exact fun t u => ⟨key (lt u ·) t (cf t u).1 (cg t u).1, key (lt · u) t (cf t u).2 (cg t u).2⟩
+
+theorem neg_mark [Continuum T] (n : Int) : neg (mark n : T) = mark (-n) := by
+  unfold mark
+  rw [neg_shift, neg_zero]
+
+theorem mark_le [Line T] {m n : Int} (h : m ≤ n) : le (mark m : T) (mark n) := shift_le _ h
+
+theorem mark_zero [Line T] : (mark 0 : T) = zero := shift_zero _
+
+open Classical in
+/-- A hand that rests at zero, moves to `e` in one unit of time and rests there. -/
+theorem hand [Continuum T] {e : Int} (unit : e = 1 ∨ e = -1) :
+    ∃ θ : T → T, Continuous θ ∧ (∀ t, Between e (θ t)) ∧ (∀ t, le t zero → θ t = zero) ∧
+      ∀ t, le (mark 1) t → θ t = mark e := by
+  have o : le (zero : T) (mark 1) := by
+    rw [← mark_zero]
+    exact mark_le (by omega)
+  have up : ∃ θ : T → T, Continuous θ ∧ (∀ t, le zero (θ t) ∧ le (θ t) (mark 1)) ∧
+      (∀ t, le t zero → θ t = zero) ∧ ∀ t, le (mark 1) t → θ t = mark 1 := by
+    refine ⟨fun t => if le t zero then zero else if le t (mark 1) then t else mark 1,
+      paste (continuous_const _) (paste continuous_id (continuous_const _) rfl) (if_pos o).symm,
+      fun t => ?_, fun t h => if_pos h, fun t h => ?_⟩ <;> dsimp only
+    · by_cases a : le t zero
+      · rw [if_pos a]
+        exact ⟨le_self _, o⟩
+      · rw [if_neg a]
+        by_cases b : le t (mark 1)
+        · rw [if_pos b]
+          exact ⟨le_of_lt a, b⟩
+        · rw [if_neg b]
+          exact ⟨o, le_self _⟩
+    · rw [if_neg fun c => shift_up zero (le_trans h c)]
+      by_cases b : le t (mark 1)
+      · rw [if_pos b]
+        exact antisymm b h
+      · rw [if_neg b]
+  obtain ⟨θ, cont, mid, low, high⟩ := up
+  rcases unit with rfl | rfl
+  · exact ⟨θ, cont, fun t => Or.inl (mid t), low, high⟩
+  · refine ⟨fun t => neg (θ t), continuous_neg.comp cont, fun t => Or.inr ⟨?_, ?_⟩,
+      fun t h => (congrArg neg (low t h)).trans neg_zero,
+      fun t h => (congrArg neg (high t h)).trans (neg_mark 1)⟩
+    · rw [← neg_mark]
+      exact neg_le (mid t).2
+    · have := neg_le (mid t).1
+      rwa [neg_zero] at this
+
+/-- A continuous motion that rests at `a` up to the time zero and at `b` from the time `n` on. -/
+def Ride [Line T] (R : Rules P A) (M : P → Prop) (a : P → A → T) (n : Nat) (b : P → A → T) : Prop :=
+  ∃ path : T → P → A → T, (∀ p x, Continuous fun t => path t p x) ∧ (∀ t, Legal R (path t)) ∧
+    (∀ p, ¬ M p → ∀ t, path t p = a p) ∧ (∀ t, le t zero → path t = a) ∧
+    ∀ t, le (mark n) t → path t = b
+
+theorem Ride.glide [Line T] {R : Rules P A} {M : P → Prop} {a b : P → A → T} {n : Nat}
+    (u : Ride R M a n b) : Glide R M a b :=
+  let ⟨path, cont, ok, still, low, high⟩ := u
+  ⟨path, cont, ok, still, zero, mark n, low _ (le_self _), high _ (le_self _)⟩
+
+open Classical in
+theorem Ride.trans [Continuum T] {R : Rules P A} {M : P → Prop} {a b c : P → A → T} {m n : Nat}
+    (u : Ride R M a m b) (v : Ride R M b n c) : Ride R M a (m + n) c := by
+  obtain ⟨f, cf, okf, sf, lf, rf⟩ := u
+  obtain ⟨g, cg, okg, sg, lg, rg⟩ := v
+  have fb : f (mark m) = b := rf _ (le_self _)
+  have gb : g zero = b := lg _ (le_self _)
+  have back : shift (mark m : T) (-m) = zero := by
+    rw [shift_mark, Int.add_right_neg, mark_zero]
+  have past : ∀ t : T, le (mark (m + n : Nat)) t → le (mark n) (shift t (-m)) := fun t h => by
+    have := shift_mono (-m) h
+    rwa [shift_mark, (by omega : ((m + n : Nat) : Int) + -(m : Int) = n)] at this
+  let path : T → P → A → T := fun t p x => if le t (mark m) then f t p x else g (shift t (-m)) p x
+  have early : ∀ t, le t (mark m) → path t = f t := fun t h => by
+    funext p x
+    exact if_pos h
+  have late : ∀ t, ¬ le t (mark m) → path t = g (shift t (-m)) := fun t h => by
+    funext p x
+    exact if_neg h
+  refine ⟨path, fun p x => paste (cf p x) ((cg p x).comp (continuous_shift _)) ?_, fun t => ?_,
+    fun p np t => ?_, fun t h => ?_, fun t h => ?_⟩
+  · show f (mark m) p x = g (shift (mark m) (-m)) p x
+    rw [back, fb, gb]
+  · by_cases i : le t (mark m)
+    · rw [early t i]
+      exact okf t
+    · rw [late t i]
+      exact okg _
+  · by_cases i : le t (mark m)
+    · rw [early t i]
+      exact sf p np t
+    · rw [late t i, sg p np, ← fb]
+      exact sf p np _
+  · rw [early t (le_trans h (by rw [← mark_zero]; exact mark_le (by omega)))]
+    exact lf t h
+  · by_cases i : le t (mark m)
+    · rw [early t i, rf t (le_trans (mark_le (by omega)) h), ← gb]
+      refine rg _ (le_trans (past t h) ?_)
+      rw [← back]
+      exact shift_mono _ i
+    · rw [late t i]
+      exact rg _ (past t h)
+
+theorem Ride.symm [Continuum T] {R : Rules P A} {M : P → Prop} {a b : P → A → T} {n : Nat}
+    (u : Ride R M a n b) : Ride R M b n a := by
+  obtain ⟨f, cf, ok, still, low, high⟩ := u
+  refine ⟨fun t => f (shift (neg t) n), fun p x =>
+    (cf p x).comp ((continuous_shift _).comp continuous_neg), fun t => ok _,
+    fun p np t => ?_, fun t h => high _ ?_, fun t h => low _ ?_⟩
+  · rw [← high (mark n) (le_self _)]
+    exact (still p np _).trans (still p np _).symm
+  · have := shift_mono n (neg_le h)
+    rwa [neg_zero] at this
+  · have := shift_mono n (neg_le h)
+    rwa [neg_mark, shift_mark, Int.add_left_neg, mark_zero] at this
+
+/-- A walk of whole steps of solids is a continuous motion that takes one unit of time for every
+step. -/
+theorem walk_ride [Continuum T] {shape : P → (A → Int) → Prop} {M : P → Prop} {g h : P → A → Int}
+    {n : Nat} (walk : Walk (solids shape) (Step M) g n h) :
+    Ride (solids shape) M (marks g : P → A → T) n (marks h) := by
+  induction walk with
+  | stay ok =>
+    exact ⟨fun _ => marks g, fun p x => continuous_const _, fun _ D hD =>
+      let ⟨b, hb, u⟩ := ok D hD; ⟨b, hb, u.marks⟩, fun _ _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl⟩
+  | step w s ok ih =>
+    refine ih.trans (n := 1) ?_
+    obtain ⟨S, x, e, unit, mov, start, finish, legal⟩ := step_slides (T := T) s w.legal ok
+    obtain ⟨θ, cont, mid, low, high⟩ := hand (T := T) unit
+    refine ⟨fun t => slide _ S x (θ t), fun p y => ?_, fun t => legal _ (mid t), fun p np t => ?_,
+      fun t h => (congrArg (slide _ S x) (low t h)).trans start,
+      fun t h => (congrArg (slide _ S x) (high t h)).trans finish⟩
+    · unfold slide
+      by_cases c : S p ∧ y = x
+      · simp only [if_pos c]
+        exact (continuous_shift _).comp cont
+      · simp only [if_neg c]
+        exact continuous_const _
+    · funext y
+      exact if_neg fun c => np (mov p c.1)
+
+/-- **Continuous motion and whole steps join the same whole arrangements of solids.** -/
+theorem glide_iff_whole [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {shape : P → (A → Int) → Prop} {M : P → Prop} {g h : P → A → Int} :
+    Glide (solids shape) M (marks g : P → A → T) (marks h) ↔
+      ∃ k, Walk (solids shape) (Step M) g k h := by
+  refine ⟨fun m => ?_, fun ⟨_, w⟩ => (walk_ride w).glide⟩
+  have w := glide_whole_steps allp all m
+  rwa [wholes_marks, wholes_marks] at w
 
 /-! ### The real numbers -/
 
@@ -1070,5 +1285,6 @@ end GridMotion
 #print axioms GridMotion.step_slides
 #print axioms GridMotion.small_iff_whole
 #print axioms GridMotion.glide_whole_steps
+#print axioms GridMotion.glide_iff_whole
 #print axioms GridMotion.hook_together
 #print axioms GridMotion.hook_needs_groups
