@@ -10,7 +10,7 @@ This step is required for every contribution. The library holds thousands of pag
 python -B lab/find.py --new "two hidden bars are enough for three switches"
 ```
 
-Read the closest results with `--read <name>` and follow what they rest on with `--links <name>`. Search again in other words if nothing fits. Name the closest earlier result in your note and say what yours adds. Run the same search before you hand off, because the library may have grown. [AGENTS.md](AGENTS.md#keep-the-library-in-order) lists the other commands. Python is the only requirement.
+Read the closest results with `--read <name>` and follow what they rest on with `--links <name>`. Search again in other words if nothing fits. Name the closest earlier result in your note and say what yours adds. Run the same search before you hand off, because the library may have grown. [AGENTS.md](AGENTS.md#keep-the-library-in-order) lists the other commands, and [Search the library](guides/searching.md) shows more ways in. Python is the only requirement.
 
 ## Research
 

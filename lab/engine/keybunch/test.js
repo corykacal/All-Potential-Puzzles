@@ -6,7 +6,7 @@
 //   3. the real outlines, with a ring that leans and keys that are loose in
 //      their grooves, keep the whole way out, on a loose print and on a worn one
 //   4. moving two keys as one reaches no new place
-//   5. no leaning or loose play gets a steel key off
+//   5. no leaning or loose play gets another key off
 //   6. cases that must fail do fail
 "use strict";
 const assert=require("node:assert"),{load,rigOf}=require("../load.js");
@@ -14,7 +14,7 @@ const engine=seed=>level=>load(__dirname,{seed,level}).result;
 
 // ---- 1. Second solver. Places are strings, heights are Sets, and a key moves
 // half a stop at a time. At a half stop the ring touches both stops. The third
-// key is gold. Past its last stop it is off. Past theirs, the steel keys have a
+// key is gold. Past its last stop it is off. Past theirs, the other two have a
 // tooth that no ring height clears.
 function second(q,{pairs=false,whole=false}={}) {
   const L=q.stops,all=new Set(Array.from({length:q.levels},(_,h)=>h));
@@ -42,9 +42,9 @@ function second(q,{pairs=false,whole=false}={}) {
 // ---- 3. Real outlines. Grid of 1.5 mm and 2 degrees. worn takes that much off
 // every edge, slack lets the two outer keys sit that much off the middle one.
 // Play in a dovetail (0.3) plus the ring rolled 4.3 degrees round the bunch (0.46) is 0.76.
-// Returns the slides it takes to get the gold key off. With steel, it goes on
-// through every pose there is and says whether a steel key ever gets off.
-function leaning(q,{gap=.35,worn=.3,slack=.76,most=30,steel=false}={}) {
+// Returns the slides it takes to get the gold key off. With others, it goes on
+// through every pose there is and says whether another key ever gets off.
+function leaning(q,{gap=.35,worn=.3,slack=.76,most=30,others=false}={}) {
   const L=q.stops,H=q.levels,M=KeyBunchMesh.D,P=M.pitch,S=M.step,C=M.core,T=M.throat,cut=M.cut,E=M.end.length,tall=C+H*S+M.end.extra,dx=1.5,N=2*(most/2)+1,X=Math.floor((L*P+E)/dx)+9,Y=2*C+(H-1)*S+2*gap;
   const edge=(i,x,up)=>{
     const k=q.keys[i],big=i===2?0:(i===0)===up?tall:C; if (x<0) return 99; if (x>L*P+(i===2?0:E)-worn) return -99;
@@ -67,7 +67,7 @@ function leaning(q,{gap=.35,worn=.3,slack=.76,most=30,steel=false}={}) {
     const next=[];
     for (;now.length;) {
       const u=now.pop(); if (D[u]!==d) continue; const k=u%3; let w=(u-k)/3; const b=w%N; w=(w-b)/N; const z=w%X; w=(w-z)/X; const y=w%X,x=(w-y)/X;
-      if (steel?x>=far || y>=far:z>=out) return d; if (z>=out) continue;
+      if (others?x>=far || y>=far:z>=out) return d; if (z>=out) continue;
       const l=low(b,x,y,z),h=top(b,x,y,z),go=(b,x,y,z)=>{ const t=id(b,x,y,z,k); if (D[t]<=d) return; const a=Math.max(l,low(b,x,y,z)),e=Math.min(h,top(b,x,y,z)); if (a>e) return; D[t]=d; now.push(t); };
       if (b) go(b-1,x,y,z); if (b<N-1) go(b+1,x,y,z);
       for (const e of [-1,1]) { const p=[x,y,z]; p[k]+=e; if (p[k]>=0 && p[k]<X) go(b,...p); }
@@ -92,7 +92,7 @@ levels.forEach((l,level)=>{
   assert.deepEqual(second(q,{pairs:true,whole:true}).places,second(q,{whole:true}).places,"a pair must reach nothing new");
   for (const seed of [42,0,7]) { const k=at(seed).layout,n=solve(k).slides; assert.equal(leaning(k,{...loose,worn:0}),n,"a loose print opens a short cut"); assert.equal(leaning(k),n,"worn edges open a short cut"); }
   rows.push("level "+level+": "+sets+" key sets, "+low+" to "+high+" slides. Seed 42: "+flat+" slides, loose or worn too, "+leaning(q,loose)+" when loose and worn at once, "+pair+" when two keys may move as one");
-  if (level===1) assert.equal(leaning(q,{...loose,steel:true}),Infinity,"a steel key must not come off");
+  if (level===1) assert.equal(leaning(q,{...loose,others:true}),Infinity,"only the gold key may come off");
 });
 // 2. Replay and go back: every slide can be undone, so the way in is the way out.
 for (const level of [0,2]) {
@@ -101,10 +101,10 @@ for (const level of [0,2]) {
   assert(rig.won(s)); assert(s.s[2]===r.layout.stops && s.s[0]<r.layout.stops && s.s[1]<r.layout.stops);
   for (let i=seen.length-2;i>0;i--) assert(rig.moves(seen[i]).some(m=>m.to.s.join()===seen[i-1].s.join()),"a slide that cannot be undone");
 }
-// 6. Must fail. The gold key keeps a tooth up all along while a steel key keeps one
-// down, and then a bunch whose steel keys have lost their tall tooth.
+// 6. Must fail. The gold key keeps a tooth up all along while another keeps one
+// down, and then a bunch whose other keys have lost their tall tooth.
 const stuck=copy(read(bases[0])); stuck.keys[2]={lo:[0,3,3,3,3,3,3],hi:[3,3,3,3,3,3,3]}; stuck.keys[0]={lo:[0,0,0,0,0,0,0],hi:[0,0,0,0,0,0,0]}; stuck.keys[1]={lo:[0,0,0,0,0,0,0],hi:[3,3,3,3,3,3,3]};
 assert.equal(solve(stuck).slides,Infinity); assert.equal(second(stuck).slides,Infinity);
-const sawn=copy(read(bases[0])),was=KeyBunchMesh.D.end.extra; KeyBunchMesh.D.end.extra=-9; const cheat=leaning(sawn,{steel:true}); KeyBunchMesh.D.end.extra=was;
-assert(cheat<Infinity,"without its tall tooth a steel key comes off, and the search must see it");
+const sawn=copy(read(bases[0])),was=KeyBunchMesh.D.end.extra; KeyBunchMesh.D.end.extra=-9; const cheat=leaning(sawn,{others:true}); KeyBunchMesh.D.end.extra=was;
+assert(cheat<Infinity,"without its tall tooth another key comes off, and the search must see it");
 console.log(count+" key sets agree\n"+rows.join("\n")+"\nkeybunch: all tests pass");

@@ -1,0 +1,18 @@
+{
+  n: 150,
+  sol: 135,
+  bad: 0,
+  twice: 134,
+  alignedSkipped: 90,
+  v: {
+    onlyAtEnd: 105,
+    stopAtFall: 105,
+    max5: 16,
+    max6: 2,
+    max10: 0,
+    max11: 0,
+    oneFall: 2
+  },
+  ms: 46864
+}
+[]
