@@ -1,7 +1,12 @@
 // Loom. A card with a maze in it goes in on one side of a frame and has to come
 // out on the other. Beads on cross rods stand in the maze and stop the card.
 // This file deals cards and moves the model. rules.js is the rule and the solver.
-// Still missing: sample cards, README.
+// Still missing: a start locked inside, solid parts of the fish form, sample fish, README.
+// Plan, none of it checked yet: the card starts at stop 5 with every bead in the middle row, a lock
+// stop in weave keeps it there, and that row stays open up to column 4 so the card can be loaded with
+// one push. In the frame a side wall 42 mm long and 2 mm thick is cut free and hooks in behind the
+// tail (3 mm travel, about 0.55% strain). Slim floats 12 mm wide ride on upright rails of 4.4 x 12 mm,
+// 24 to 36 mm high. One to four stripes in the tail show how hard a fish is.
 (() => {
   "use strict";
   if (typeof require==="function") {
