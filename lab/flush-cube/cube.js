@@ -31,7 +31,8 @@ function space(d) {
 const code = (g, list) => list.reduce((s, v, i) => s + v * g.step[i], 0);
 const stops = (g, s) => g.step.map(w => (s / w | 0) % g.m);
 
-/** All positions within reach of home, home first, with every push as [position, bar]. */
+/** All positions within reach of home, home first and the farthest last, with every push as
+ *  [position, bar]. left counts the pushes to home, seen how far the bars are from flat. */
 function graph(d) {
   const g = space(d), home = code(g, d.home), id = new Int32Array(g.size).fill(-1), order = [], left = [], next = [];
   if (!g.ok[home]) return null;
@@ -49,13 +50,13 @@ function graph(d) {
   }
   const at = order.map(s => stops(g, s));
   const seen = at.map(list => list.reduce((sum, v, i) => sum + Math.abs(v - d.home[i]), 0));
-  return {size: order.length, at, next, left, seen, win: at.map((_, k) => k === 0), depth: left[left.length - 1]};
+  return {n: g.n, size: order.length, at, next, left, seen, win: at.map((_, k) => k === 0), depth: left[left.length - 1]};
 }
+const find = (G, list) => { const key = list.join(); return G.at.findIndex(x => x.join() === key); };
 
 /** A shortest solution from a position, as [bar, from stop, to stop] steps. */
-function solve(d, start, G = graph(d)) {
-  const key = start.join();
-  let s = G.at.findIndex(list => list.join() === key);
+function solve(d, start = d.start, G = graph(d)) {
+  let s = find(G, start);
   if (s < 0) return null;
   const path = [];
   while (G.left[s]) {
@@ -80,54 +81,116 @@ function replay(d, start, path) {
   return at;
 }
 
-const middle = (list, p = .5) => list.slice().sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(p * list.length))];
+// ---- Scrambling and pushing in, worked out exactly instead of sampled -------
 
-/** Scramble by hand: push something, never the same bar twice in a row. Returns the position reached. */
-function scramble(G, dice, pushes) {
-  let s = 0, last = -1;
+/** Scramble by hand: from the cube, push anything except the bar you just pushed (unless
+ *  nothing else moves). Returns the chance of each position after that many pushes. */
+function scramble(G, pushes) {
+  const {n, size, next} = G, wide = n + 1;
+  let now = new Float64Array(size * wide);
+  now[n] = 1; // the last slot means that no bar was pushed yet
+  const ways = next.map(all => Array.from({length: wide}, (_, last) => {
+    const other = all.filter(x => x[1] !== last);
+    return other.length ? other : all;
+  }));
   for (let k = 0; k < pushes; k++) {
-    const all = G.next[s], other = all.filter(x => x[1] !== last), from = other.length ? other : all;
-    if (!from.length) break;
-    [s, last] = from[dice(from.length)];
+    const then = new Float64Array(size * wide);
+    for (let s = 0; s < size; s++) for (let last = 0; last < wide; last++) {
+      const p = now[s * wide + last], out = ways[s][last];
+      if (!p) continue;
+      if (!out.length) then[s * wide + last] += p;
+      else for (const [t, i] of out) then[t * wide + i] += p / out.length;
+    }
+    now = then;
   }
-  return s;
+  return Float64Array.from({length: size}, (_, s) => now.subarray(s * wide, s * wide + wide).reduce((a, b) => a + b, 0));
 }
 
-/** Push whatever moves inwards, always as far as it helps. Returns the pushes used,
- *  or -1 when stuck. With kicks, a stuck player makes one random push and goes on. */
-function greedy(G, dice, s, kicks = false, limit = 5000) {
-  for (let k = 0; k < limit; k++) {
-    if (G.win[s]) return k;
+/** Chance to finish from each position by pushing whatever moves inwards, at random, and never outwards. */
+function greedy(G) {
+  const luck = new Float64Array(G.size), order = Array.from({length: G.size}, (_, s) => s).sort((a, b) => G.seen[a] - G.seen[b]);
+  for (const s of order) {
+    if (G.win[s]) { luck[s] = 1; continue; }
     const inward = G.next[s].filter(x => G.seen[x[0]] < G.seen[s]);
-    if (!inward.length && !kicks) return -1;
-    const from = inward.length ? inward : G.next[s];
-    s = from[dice(from.length)][0];
+    for (const [t] of inward) luck[s] += luck[t] / inward.length;
   }
-  return limit;
+  return luck;
 }
 
-/** Push anything, never the same bar twice in a row, until it happens to be solved. */
-function blind(G, dice, s, limit = 20000) {
-  let last = -1;
-  for (let k = 0; k < limit; k++) {
-    if (G.win[s]) return k;
-    const other = G.next[s].filter(x => x[1] !== last), from = other.length ? other : G.next[s];
-    [s, last] = from[dice(from.length)];
+/** The value that a share p of the chances stays at or below. */
+function quantile(values, chance, p) {
+  const order = Array.from(values.keys()).sort((a, b) => values[a] - values[b]);
+  let sum = 0;
+  for (const s of order) if ((sum += chance[s]) >= p - 1e-9) return values[s];
+  return values[order[order.length - 1]];
+}
+
+// ---- How it plays ---------------------------------------------------------------
+
+/** The same positions with another one first, because the simulated player starts at number 0. */
+function from(G, s) {
+  const to = k => k === 0 ? s : k === s ? 0 : k, all = k => G.next[k].map(([t, i]) => [to(t), i]);
+  return {size: G.size, next: G.left.map((_, k) => all(to(k))), win: G.win.map((_, k) => G.win[to(k)]), seen: G.seen.map((_, k) => G.seen[to(k)])};
+}
+/** Pushes the simulated person of rules.js needs from a position: quickest tenth, middle, slowest tenth. */
+function effort(G, s, runs = 200, seed = 9) {
+  const V = from(G, s), dice = R.random(seed), all = Array.from({length: runs}, () => R.play(V, dice)).sort((a, b) => a - b);
+  return [.1, .5, .9].map(p => all[Math.min(runs - 1, Math.floor(p * runs))]);
+}
+
+/** What makes the way home worth finding, averaged over a few shortest ones, as in rules.js.
+ *  live: share of steps with a wrong push that leads at least three pushes astray.
+ *  dull: longest run of steps without one. counter: steps that move a bar away from flat. */
+function quality(G, start = G.size - 1, tries = 4, deep = 3) {
+  const {next, left, seen, size} = G, dice = R.random(5);
+  let live = 0, dull = 0, counter = 0, steps = 0;
+  for (let k = 0; k < tries && left[start] > 0; k++) {
+    const path = [start], bar = [-1], on = new Uint8Array(size);
+    on[start] = 1;
+    for (let s = start; left[s] > 0;) {
+      const good = next[s].filter(x => left[x[0]] === left[s] - 1), pick = good[dice(good.length)];
+      if (seen[pick[0]] > seen[s]) counter++;
+      s = pick[0]; on[s] = 1; path.push(s); bar.push(pick[1]);
+    }
+    const away = new Int32Array(size).fill(-1), todo = path.slice();
+    for (const s of path) away[s] = 0;
+    for (let h = 0; h < todo.length; h++) for (const [t] of next[todo[h]]) if (away[t] < 0) { away[t] = away[todo[h]] + 1; todo.push(t); }
+    const part = new Int32Array(size).fill(-1), reach = [];
+    for (let i = 0; i < size; i++) if (!on[i] && part[i] < 0) {
+      const c = reach.length, list = [i];
+      part[i] = c; reach.push(0);
+      for (let h = 0; h < list.length; h++) {
+        if (away[list[h]] > reach[c]) reach[c] = away[list[h]];
+        for (const [t] of next[list[h]]) if (!on[t] && part[t] < 0) { part[t] = c; list.push(t); }
+      }
+    }
+    let run = 0, longest = 0;
+    for (let t = 1; t < path.length - 1; t++) {
+      const s = path[t];
+      steps++;
+      if (next[s].some(([u, i]) => i !== bar[t] && !on[u] && left[u] >= left[s] && reach[part[u]] >= deep)) { live++; run = 0; }
+      else if (++run > longest) longest = run;
+    }
+    dull += longest;
   }
-  return limit;
+  return {live: steps ? live / steps : 0, dull: dull / tries, counter: counter / tries};
 }
 
-/** The numbers we compare designs with. Starts are hand scrambles of the given length. */
-function measure(d, {pushes = 40, runs = 400, seed = 7} = {}) {
-  const G = graph(d), dice = R.random(seed), starts = Array.from({length: runs}, () => scramble(G, dice, pushes));
-  const away = starts.map(s => G.left[s]);
-  const tries = starts.map(s => greedy(G, dice, s)), kicked = starts.map(s => greedy(G, dice, s, true));
-  return {
-    depth: G.depth, states: G.size,
-    scrambled: [.1, .5, .9].map(p => middle(away, p)),
-    greedy: tries.filter((x, k) => x >= 0 && away[k]).length / Math.max(1, away.filter(x => x).length),
-    kicked: middle(kicked), blind: middle(starts.map(s => blind(G, dice, s))),
-  };
+/** The numbers we compare designs with. mixed: pushes back to the cube after a hand scramble of
+ *  20 and of 60 pushes, as [easy tenth, middle, hard tenth]. lucky: chance that such a scramble
+ *  falls to someone who only pushes inwards. effort: from the farthest position and from a
+ *  typical scrambled one. */
+function measure(d, runs = 200) {
+  const G = graph(d), luck = greedy(G), mixed = {}, lucky = {};
+  for (const k of [20, 60]) {
+    const chance = scramble(G, k);
+    mixed[k] = [.1, .5, .9].map(p => quantile(G.left, chance, p));
+    lucky[k] = chance.reduce((sum, p, s) => sum + p * luck[s], 0);
+  }
+  const typical = G.left.findIndex(x => x === mixed[60][1]);
+  return {depth: G.depth, states: G.size, mixed, lucky, ...quality(G),
+    effort: effort(G, G.size - 1, runs), typical: effort(G, typical, runs),
+    corners: d.rule.map(r => R.corners(r, d.m)).reduce((a, b) => a + b)};
 }
 
-module.exports = {R, LAYOUT, space, code, stops, graph, solve, replay, scramble, greedy, blind, measure, middle};
+module.exports = {R, LAYOUT, space, code, stops, graph, find, solve, replay, scramble, greedy, quantile, from, effort, quality, measure};
