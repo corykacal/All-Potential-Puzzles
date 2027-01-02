@@ -514,6 +514,7 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | Which properties can a machine keep? | [Levels](universal/levels.md) |
 | Can any checkable rule become a small machine? | [Compact compiler](universal/compact_compiler.md) · [Prior work](universal/compact_machine_prior.md) |
 | Can one box make every puzzle when only one part is exchanged? | [Two loose parts](universal/two_keys.md) |
+| Can one loose bar and a punched card play any list of rules? | [One bar and a punched card](universal/punched_card.md) |
 | Can one machine keep rules, solutions, prices and departure together? | [One machine](universal/one_machine.md) |
 | How many readings does an exact price need? | [One dial and two](universal/one_dial.md) · [Review](universal/one_dial_review.md) |
 | When does one command work from every hidden pose? | [Tracking fibers](universal/tracking_fibers.md) · [Hidden starts in finite machines](universal/hidden_start_games.md) |

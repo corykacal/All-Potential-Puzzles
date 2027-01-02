@@ -92,6 +92,13 @@
 - limits: Parts only translate, so tilting within the gaps is not covered. Parts that never move sit at whole places. Hooked parts need group steps. A continuous motion gets no bound on the number of steps, and loops and travel distance are not covered. The nearest earlier result is `hard_squares` in known.md. It covers equal squares in a rectangle and keeps the loops and the shape of the whole space, not only what can be reached. `sliding_squares` rounds the motion of equal squares in the plane. Other shapes and sizes, more axes, hooked groups, gaps and the converse for all of them are added here.
 - for: M T
 
+### punched_card
+- status: written
+- where: research/universal/punched_card.md; lab/manifest/punchcard/exact.js; lab/manifest/punchcard/test.js; lab/manifest/punchcard/meshes.py
+- says: Every list of rules of the form "slider i moves between two neighboring places while the others stand in given sets" is a tray with one slider for each piece, one loose bar and one fixed card. A hole in the card switches on one rule. Plays with k pushes match solutions with k moves. The sliders and the bar are the same for all cards. The tray grows by one dock for each rule.
+- limits: The bar stays level and does not turn. Bar travel is not counted. A tray that takes every card for n two-place sliders has n 2^(n-1) docks. Moves can be undone and change one slider. No print has been made.
+- for: M T
+
 ### plates_on_rods
 - status: lean
 - where: proofs/PlatesOnRods.lean `rules_box` `every_box` `circuit_box` `machine_box` `box_iff_undoable` `undoable_of_box` `pushes_play` `steps_route` `box_opens`
