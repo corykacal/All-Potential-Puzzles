@@ -1,0 +1,13 @@
+DepartureSize exit=0 errors=0 sorry=0 secs=1
+BallCage exit=0 errors=0 sorry=0 secs=1
+ClearanceInterval exit=0 errors=0 sorry=0 secs=1
+HiddenLoose exit=0 errors=0 sorry=0 secs=2
+FiberTracking exit=0 errors=0 sorry=0 secs=0
+MeterCount exit=1 errors=1 sorry=1 secs=6
+ExactTravel exit=0 errors=0 sorry=0 secs=4
+HiddenStarts exit=0 errors=0 sorry=0 secs=5
+CompactMachine exit=0 errors=0 sorry=0 secs=3
+FewBodies exit=0 errors=0 sorry=0 secs=4
+FourSelectors exit=0 errors=0 sorry=0 secs=4
+FourMovers exit=0 errors=0 sorry=0 secs=20
+DONE

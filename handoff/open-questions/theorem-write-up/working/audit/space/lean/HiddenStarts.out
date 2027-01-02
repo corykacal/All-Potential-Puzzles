@@ -1,0 +1,30 @@
+HiddenStarts.lean:933:28: warning: unused variable `pos`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'HiddenStarts.know_exact' does not depend on any axioms
+'HiddenStarts.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.memory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.nothing_learned' depends on axioms: [propext]
+'HiddenStarts.eyes_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.resume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.star_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.foresight' does not depend on any axioms
+'HiddenStarts.wins_iff_streams' depends on axioms: [propext, Quot.sound]
+'HiddenStarts.equal_fibers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.onto_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.stays_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.home_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.home_smallest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.silent_useless' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.few_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.same_strategies' depends on axioms: [propext]
+'HiddenStarts.same_knowledge' does not depend on any axioms
+'HiddenStarts.some_pose_is_not_enough' does not depend on any axioms
+'HiddenStarts.second_press' depends on axioms: [propext, Quot.sound]
+'HiddenStarts.four_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.three_with_choice' depends on axioms: [propext, Quot.sound]
+'HiddenStarts.Program.token_game' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.Program.exact_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.Program.exact_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.Program.exact_joined' depends on axioms: [propext, Quot.sound]
+'HiddenStarts.Program.return_matters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenStarts.Flips.blocked_or_onto' depends on axioms: [propext, Classical.choice, Quot.sound]

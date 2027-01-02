@@ -1,0 +1,1119 @@
+diff --git a/docs/guides.js b/docs/guides.js
+index a2175d9..96a7363 100644
+--- a/docs/guides.js
++++ b/docs/guides.js
+@@ -4,6 +4,9 @@
+   "use strict";
+   function install(result,recipe) {
+     const {family,form}=recipe;
++    // One plain line on friction, from any puzzle that gives one.
++    const line=PuzzleLab.engines[family].page?.friction;
++    if (line) result.print+=" "+line;
+     if (!["ferry","breakwater","sliders"].includes(family)) return;
+     if (form==="posts") {
+       result.setupText="Point the tray notch away from you. Match the starting diagram on the challenge PDF, including the square dot tile.";
+diff --git a/docs/icons/keybunch.png b/docs/icons/keybunch.png
+index 8cfa80ebc092f268fcd3de07725fbc6b109203c5..c1048b8087ed8dca7e86a1d064ee22faae061ec5 100644
+GIT binary patch
+delta 4875
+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
+
+delta 4728
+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
+GLSTY;lNYQ2
+
+diff --git a/docs/icons/stopper.png b/docs/icons/stopper.png
+index 3d7bdc8b92f3264e8b8a94e6a3ce2eeb1e41874d..1faa8decf29c0388217270b899f878b081d446aa 100644
+GIT binary patch
+literal 6201
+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
+Xx+)8s;Lnq>00000NkvXXu0mjf{5!D=
+
+literal 4589
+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
+
+diff --git a/docs/keybunch-mesh.js b/docs/keybunch-mesh.js
+index 04cb54d..021cf6e 100644
+--- a/docs/keybunch-mesh.js
++++ b/docs/keybunch-mesh.js
+@@ -4,16 +4,20 @@
+ // A key lies along x, its bow at x < 0, stop s from s*pitch to (s+1)*pitch.
+ // Teeth point to +y and -y. Keys are stacked in z and ride on each other in
+ // dovetails along y = 0, so they can only slide lengthwise. The gold key lies on
+-// top. The two steel keys end in one tooth too tall for the ring, so they stay.
++// top. The other two keys end in one tooth too tall for the ring, so they stay.
+ (() => {
+   "use strict";
+   if (!globalThis.PuzzleSolid && typeof require==="function") require("./solid.js");
+   const {union,difference,intersection,disc,rect,offset,transform,distance,stack}=PuzzleSolid;
+   const range=n=>Array.from({length:n},(_,i)=>i);
+   // core: half height of the bare blade. step: one tooth step. thick: one key.
+-  const D={pitch:9,step:4,core:5,cut:1.4,bevel:.7,end:{length:7,extra:1.5},thick:6,air:.1,throat:7,
+-    rib:{half:1.6,straight:.8,top:2,edge:.3},gap:.3,
+-    wall:8.5,peg:{neck:1.1,half:2.4,top:4,length:5,fit:.1,in:.5}};
++  const D={pitch:9,step:4,core:5,ramp:{run:2,rise:1.3},bevel:.7,end:{length:7,extra:1.5},thick:6,air:.1,throat:7,
++    rib:{half:1.6,straight:.8,top:2,edge:.3,from:[34,43],lead:1.2},gap:.3,relief:{depth:.4,runner:4},
++    wall:8.5,flat:2.2,foot:.4,peg:{neck:1.1,half:2.4,top:4,length:5,fit:.15,roof:.2,in:.4,rib:.25,lead:.5}};
++  // ramp: the corner of a tooth is 33 degrees from the sliding way, so a ring held a
++  // little low still rides up. from: the rails reach back under the bows, which
++  // keeps the guide long against a finger off its line. relief: the faces between
++  // the keys touch on two narrow runners beside the rail, not all over.
+   // The dovetails and the sides of the ring fit closer than the teeth do. That is
+   // what keeps the three keys level, see README.md.
+   const joint=c=>Math.max(.1,c-.05),side=c=>Math.max(.1,c-.15);
+@@ -40,29 +44,32 @@
+     }
+     return [out];
+   }
++  // A clover, a square and a star, so that the keys differ in one colour too. The
++  // clover stands high enough to show behind the star.
+   // No hole may cross the groove, or strands of its roof would end in mid air.
++  const clover=[90,210,330].map(d=>[11*Math.cos(d*Math.PI/180),11*Math.sin(d*Math.PI/180)]);
+   const bows=[
+-    {at:[-26,17],neck:-24,make:()=>[disc(0,0,18,48),disc(-1,3,7.5,32)]},
+-    {at:[-26,-11],neck:-30,make:()=>[pill(0,0,36,42,7,8),pill(-1,-5,15,15,3.5)]},
++    {at:[-24,26],neck:-36,make:()=>[union(disc(0,0,8,24),...clover.map(([x,y])=>disc(x,y,10.5,40))),clover.flatMap(([x,y])=>disc(x,y,5.2,28))]},
++    {at:[-26,-12],neck:-30,make:()=>[pill(0,0,38,38,3),pill(-1,-5,17,17,1.5)]},
+     {at:[-47,0],neck:-62,make:()=>[star(27,13,2.4),[]]}
+   ];
+   // Teeth in one walk: out along the upper edge, back along the lower one. Tooth
+   // s runs from x[s] to x[s+1].
+-  function edge(heights,x,k) {
++  function edge(heights,x,{run,rise}) {
+     const out=[[-3,heights[0]]]; let old=heights[0];
+     heights.forEach((h,s)=>{
+-      if (h>old) out.push([x[s],old],[x[s],h-k],[x[s]+k,h]);
+-      else if (h<old) out.push([x[s]-k,old],[x[s],old-k],[x[s],h]);
++      if (h>old) out.push([x[s],old],[x[s],h-rise],[x[s]+run,h]);
++      else if (h<old) out.push([x[s]-run,old],[x[s],old-rise],[x[s],h]);
+       old=h;
+     });
+-    const end=x[heights.length]; out.push([end-k,old],[end,old-k]);
++    const end=x[heights.length]; out.push([end-run,old],[end,old-rise]);
+     return out;
+   }
+   function outline(key,i,levels) {
+-    // The last tooth of a steel key, up on one and down on the other. The ring
++    // The last tooth of the other two keys, up on one and down on the other. The ring
+     // would have to go one step further than any key allows.
+     const n=key.lo.length,x0=range(n+1).map(s=>s*D.pitch),tall=D.core+levels*D.step+D.end.extra,last=up=>i===2?[]:[(i===0)===up?tall:D.core],xs=i===2?x0:[...x0,n*D.pitch+D.end.length];
+-    const up=edge([...key.lo.map(l=>D.core+l*D.step),...last(true)],xs,D.cut),low=edge([...key.hi.map(h=>D.core+(levels-1-h)*D.step),...last(false)],xs,D.cut).map(([x,y])=>[x,-y]);
++    const up=edge([...key.lo.map(l=>D.core+l*D.step),...last(true)],xs,D.ramp),low=edge([...key.hi.map(h=>D.core+(levels-1-h)*D.step),...last(false)],xs,D.ramp).map(([x,y])=>[x,-y]);
+     const blade=[[...low,...up.reverse()]],[x,y]=bows[i].at,[bow,hole]=bows[i].make().map(r=>transform(r,{dx:x,dy:y}));
+     // The shoulder stops the ring at home, whether it is high or low.
+     const H=D.core+(levels-1)*D.step/2+2.5,shoulder=box(-6.5,-H,-.6,H,1.6);
+@@ -74,44 +81,57 @@
+     const strip=(a,b)=>union(rect(-far,-b,far,-a),rect(-far,a,far,b)),band=w=>rect(-far,-w,far,w);
+     const d=distance(o),fall=(x,y)=>{ const e=d(x,y); return e>k-.02?0:k-e; },low=fall,top=(x,y)=>T-fall(x,y);
+     const slabs=[],creases=offset(o,-k,8).map(l=>[...l,l[0]]),line=y=>creases.push([[-far,y],[far,y]],[[-far,-y],[far,-y]]);
++    // Under another key only the runners stay at full height.
++    const E=D.relief,wide=i<2?E.runner:far,flat=(x,y)=>top(x,y)-E.depth; if (i<2) slabs.push({region:difference(o,band(wide)),z0:low,z1:flat});
+     if (i>0) {
+-      const g0=r.half+joint(c),lip=r.straight-D.air,roof=r.top+D.gap,g1=g0+roof-lip,m=.3; line(g0+m);
+-      slabs.push({region:difference(o,band(g1)),z0:low,z1:top},{region:intersection(o,band(g1)),z0:roof,z1:top},
++      const g0=r.half+joint(c),lip=r.straight-D.air,roof=r.top+D.gap,g1=g0+roof-lip,m=D.foot; line(g0+m);
++      slabs.push({region:intersection(o,strip(g1,wide)),z0:low,z1:top},{region:intersection(o,band(g1)),z0:roof,z1:top},
+         {region:intersection(o,strip(g0,g1)),z0:(x,y)=>Math.max(0,m-(Math.abs(y)-g0)),z1:(x,y)=>lip+Math.abs(y)-g0});
+-    } else slabs.push({region:o,z0:low,z1:top});
++    } else slabs.push({region:intersection(o,band(wide)),z0:low,z1:top});
+     if (i<2) {
+-      const b=r.half,w=b+r.top-r.straight-r.edge;
+-      slabs.push({region:rect(-14,-b,end-2,b),z0:T-1,z1:T+r.top},
+-        {region:union(rect(-14,-w,end-2,-b),rect(-14,b,end-2,w)),z0:(x,y)=>T+r.straight+Math.abs(y)-b,z1:T+r.top});
++      // The rail narrows at both ends, which leads the next key on.
++      const b=r.half,w=b+r.top-r.straight-r.edge,A=-r.from[i],B=end-2,e=r.lead,n=b-.8;
++      slabs.push({region:poly([A,-n],[A+e,-b],[B-e,-b],[B,-n],[B,n],[B-e,b],[A+e,b],[A,n]),z0:T-1,z1:T+r.top},
++        {region:union(...[1,-1].map(q=>poly([A+e,q*b],[A+2*e,q*w],[B-2*e,q*w],[B-e,q*b]))),z0:(x,y)=>T+r.straight+Math.abs(y)-b,z1:T+r.top});
+     }
+     return stack(slabs,{creases});
+   }
+   // ---- ring --------------------------------------------------------------
+   // In print: u = -z of the bunch, v = y, height = x. The halves meet at u = 0.
++  // Two flared pegs hold them. Each has loose walls and three thin ribs, which
++  // are wider than the slot and crush a little as the halves go together.
+   function half(layout,c,clip) {
+-    const {y,z}=open(layout.levels,c),R=y/2+D.wall,t=D.throat,P=D.peg,mid=y/2+D.wall/2-P.in,far=60;
+-    const outer=disc(0,0,R,120),hole=rect(-z/2,-y/2,z/2,y/2),rim=[...outer,...hole],frame=difference(outer,hole),k=.8;
+-    const d=distance(rim),fall=(u,v)=>{ const e=d(u,v); return e>k-.02?0:k-e; },low=fall,top=(u,v)=>t-fall(u,v);
++    const {y,z}=open(layout.levels,c),R=y/2+D.wall,t=D.throat,P=D.peg,mid=y/2+D.wall/2-P.in,far=60,both=[-1,1];
++    // Two flat sides, so that two fingers hold the ring level.
++    const outer=intersection(disc(0,0,R,120),rect(D.flat-R,-far,R-D.flat,far)),hole=rect(-z/2,-y/2,z/2,y/2),rim=[...outer,...hole],frame=difference(outer,hole),k=.8;
++    const d=distance(rim),fall=(u,v)=>{ const e=d(u,v); return e>k-.02?0:k-e; },top=(u,v)=>t-fall(u,v);
++    // A swollen first layer must not hold the two faces apart.
++    const low=(u,v)=>Math.max(fall(u,v),D.foot-Math.abs(u));
+     const mine=intersection(frame,clip?rect(0,-far,far,far):rect(-far,-far,0,far)),slabs=[],creases=offset(frame,-k,8).map(l=>[...l,l[0]]);
+-    const arm=(w,len)=>union(...[-1,1].map(s=>[[[clip?-1:-1,s*mid-w],[len-1,s*mid-w],[len,s*mid-w+1],[len,s*mid+w-1],[len-1,s*mid+w],[-1,s*mid+w]]]));
+-    const from=v=>Math.abs(Math.abs(v)-mid),line=w=>{ for (const s of [-1,1]) for (const q of [-1,1]) creases.push([[-far,s*mid+q*w],[far,s*mid+q*w]]); };
++    const from=v=>Math.abs(Math.abs(v)-mid),along=w=>{ for (const s of both) for (const q of both) creases.push([[-far,s*mid+q*w],[far,s*mid+q*w]]); },across=u=>creases.push([[u,-far],[u,far]]);
++    across(clip?D.foot:-D.foot);
+     if (!clip) {
+-      line(P.neck);
+-      slabs.push({region:mine,z0:low,z1:top});
+-      slabs.push({region:difference(arm(P.half,P.length),rect(-far,-far,0,far)),z0:(u,v)=>Math.max(0,from(v)-P.neck),z1:P.top});
++      const L=P.length,w=P.half,r=P.rib,arm=both.map(s=>[[0,s*mid-w],[L-1,s*mid-w],[L,s*mid-w+1],[L,s*mid+w-1],[L-1,s*mid+w],[0,s*mid+w]]);
++      along(P.neck); along(P.neck+D.foot); across(L-P.lead);
++      slabs.push({region:mine,z0:low,z1:top},{region:union(...arm.map(a=>[a])),z0:(u,v)=>Math.max(0,from(v)-P.neck),z1:u=>P.top-Math.max(0,u-L+P.lead)});
++      // Two ribs on the side of the keys and one on the far side.
++      for (const [q,h] of [[-1,1.95],[-1,3.35],[1,2.65]]) slabs.push({
++        region:union(...both.map(s=>[[[0,s*(mid+q*w)],[L-1,s*(mid+q*w)],[L-1-P.lead,s*(mid+q*(w+r))],[0,s*(mid+q*(w+r))]]])),
++        z0:(u,v)=>h-.4+from(v)-w,z1:(u,v)=>h+.4-from(v)+w});
+     } else {
+-      const g=P.fit,w=P.half+g,n=P.neck+g,slot=intersection(mine,union(...[-1,1].map(s=>rect(-1,s*mid-w,P.length+.4,s*mid+w))));
+-      const lips=difference(slot,union(...[-1,1].map(s=>rect(-1,s*mid-n-.3,far,s*mid+n+.3))));
+-      slabs.push({region:difference(mine,slot),z0:low,z1:top},{region:slot,z0:P.top+g,z1:top},
++      const g=P.fit,w=P.half+g,n=P.neck+g*Math.SQRT2,slot=intersection(mine,union(...both.map(s=>rect(-1,s*mid-w,P.length+.4,s*mid+w))));
++      const lips=difference(intersection(slot,rect(P.lead,-far,far,far)),union(...both.map(s=>rect(-1,s*mid-n-.4,far,s*mid+n+.4))));
++      slabs.push({region:difference(mine,slot),z0:low,z1:top},{region:slot,z0:P.top+P.roof,z1:top},
+         {region:lips,z0:0,z1:(u,v)=>from(v)-n});
+     }
+     return stack(slabs,{creases});
+   }
+-  const names=["Round key","Square key","Gold key","Ring","Clip"];
++  const names=["Clover key","Square key","Gold key","Ring","Clip"];
+   function parts(layout,c) {
+-    const hue=["#7c92a3","#a9b8c4",PuzzleLab.colors[0]],mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
++    // Matte red and blue stay quieter than the gold, and the ring is plain.
++    const hue=["#b3543f","#4a7ea6",PuzzleLab.colors[0]],pale="#c3cad0",mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
+     const keys=range(3).map(i=>{ const m=key(layout,i,c),[x,y,z]=mid(m); return PuzzleGeometry.part(names[i],m,hue[i],[x-D.pitch/2,y,z+layer(i)]); });
+-    return [...keys,...[false,true].map(q=>{ const m=half(layout,c,q); return PuzzleGeometry.part(names[q?4:3],m,PuzzleLab.dark,mid(m)); })];
++    return [...keys,...[false,true].map(q=>{ const m=half(layout,c,q); return PuzzleGeometry.part(names[q?4:3],m,pale,mid(m)); })];
+   }
+   // The ring stands upright round the keys, its middle over x = 0.
+   const ring=(layout,h)=>({rotate:Math.PI/2,axis:[0,1,0],pivot:[0,0,0],dx:-D.throat/2,dy:shift(layout.levels,h),dz:(3*D.thick+2*D.air)/2});
+diff --git a/docs/keybunch.js b/docs/keybunch.js
+index 762a6e6..a535cba 100644
+--- a/docs/keybunch.js
++++ b/docs/keybunch.js
+@@ -3,15 +3,15 @@
+ // The ring can sit at a few heights. Stop s of a key leaves it the heights
+ // lo[s] to hi[s]: a tooth pointing up needs the ring high, a tooth pointing down
+ // needs it low. All three keys are in the same ring, so at every moment one
+-// height must suit all of them. The two steel keys end in a tooth too tall for
++// height must suit all of them. The other two keys end in a tooth too tall for
+ // the ring, so only the gold key can ever leave. That is the shared height law of
+ // research/travel/height_bounds.md.
+ (() => {
+   "use strict";
+   const {engines,random}=PuzzleLab,range=n=>Array.from({length:n},(_,i)=>i),BIG=99,GOLD=2;
+   // Lowest and highest ring that key i allows at stop s. The stop after the last
+-  // is off for the gold key. On a steel key it is the tall tooth, which points up
+-  // on the round key and down on the square one.
++  // is off for the gold key. On the other two it is the tall tooth, which points up
++  // on the clover key and down on the square one.
+   const needs=(layout,i,s)=>s<0?[BIG,-BIG]:s<layout.stops?[layout.keys[i].lo[s],layout.keys[i].hi[s]]:i===GOLD?[-BIG,BIG]:i?[0,-BIG]:[BIG,layout.levels-1];
+ 
+   // ---- solver ------------------------------------------------------------
+@@ -84,10 +84,13 @@
+   function blank(rand,L,H) {
+     for (;;) { const k={lo:[],hi:[]}; for (let s=0;s<L;s++) { const p=rand(H),q=rand(H); k.lo.push(Math.min(p,q)); k.hi.push(Math.max(p,q)); } if (smooth(k)) return k; }
+   }
++  // A tipped ring can slip past teeth that no level ring passes, so a way out with
++  // the ring tipped does not promise one by the rule.
++  const open=q=>Number.isFinite(solve(q,{path:false}).slides);
+   // Start from random teeth, recut one to three stops at a time and keep what
+   // lengthens the shortest way out, then what leaves more places to wander.
+   function carve(stops,levels,aim,seed,limit=60000) {
+-    const rand=random(seed),score=q=>{ const r=solve(q,{lean:true,path:false}); return !r || !Number.isFinite(r.slides)?-1:r.slides; };
++    const rand=random(seed),score=q=>{ const r=solve(q,{lean:true,path:false}); return !r || !Number.isFinite(r.slides) || !open(q)?-1:r.slides; };
+     let best=null,top=-1;
+     for (let n=0;n<limit && top<aim;) {
+       let now={stops,levels,keys:range(3).map(()=>blank(rand,stops,levels))},s=score(now);
+@@ -118,21 +121,44 @@
+     const rand=random(seed),set=bases.map(read).filter(q=>q.stops===stops && q.levels===levels).map(layout=>({layout,slides:solve(layout,{lean:true,path:false}).slides})).filter(q=>q.slides>=aim);
+     if (!set.length) return null;
+     let {layout:now,slides}=set[rand(set.length)];
+-    // The steel keys may trade places, and the bunch may turn over.
++    // The other two keys may trade places, and the bunch may turn over.
+     const swap=rand(2)===1,over=rand(2)===1,turn=k=>over?{lo:k.hi.map(h=>levels-1-h),hi:k.lo.map(l=>levels-1-l)}:k;
+     const other={stops,levels,keys:(swap?[1,0,2]:[0,1,2]).map(i=>turn(now.keys[i]))},found=solve(other,{lean:true,path:false}).slides;
+-    if (found>=aim && Number.isFinite(found)) { now=other; slides=found; }
++    if (found>=aim && Number.isFinite(found) && open(other)) { now=other; slides=found; }
+     for (let n=0;n<tries;n++) {
+       const next={stops,levels,keys:now.keys.map(k=>({lo:k.lo.slice(),hi:k.hi.slice()}))},k=next.keys[rand(3)],x=rand(stops),p=rand(levels),q=rand(levels);
+       k.lo[x]=Math.min(p,q); k.hi[x]=Math.max(p,q);
+       if (!smooth(k)) continue;
+-      const r=solve(next,{lean:true,path:false}); if (!r || !Number.isFinite(r.slides) || r.slides<aim) continue;
++      const r=solve(next,{lean:true,path:false}); if (!r || !Number.isFinite(r.slides) || r.slides<aim || !open(next)) continue;
+       now=next; slides=r.slides;
+     }
+     return {layout:now,slides};
+   }
+   const levels=[{stops:7,levels:4,minimum:9},{stops:8,levels:5,minimum:15},{stops:9,levels:5,minimum:22},{stops:9,levels:6,minimum:40}];
+ 
++  // ---- key sets for the four levels ----------------------------------------
++  // One letter per stop: six times the lowest plus the highest ring, in base 36.
++  // All were recut like above. Then a search with the real outlines and a leaning
++  // ring kept those that need every slide on a loose print (gap 0.55) and also
++  // with 0.3 mm worn off every edge. Of those, these have the most wrong turns that
++  // look right and show which key to move. Seed 42 is the first of each level. It
++  // also holds when loose and worn at once.
++  const sturdy=[
++    "82322212018e8919l303l112039278ee2ef39l913l722e98e2f2712189l303le8298818277988f9l303leefl938ef99l91f203l308787819e2022f839l3029f2228ff978fl91932032eee81987ff99l30f22003l2888918111971879l303l7102ef882f828819l3810818e99e9f9lf28f20319l9f287188203l3219l9f30988f91998f87172302f302732282f9lf818f2029f2219133989lf817f20373le8899179llf818f2019lf2203281820028f19l303l281839199lf918f203lf8200133f928888883l303l28103718ee9f2e119l31087929lf989728e1303l3098ef2f879291188303l3082112f8f9lfff3f2019lf878fl32f29e8e8f203l3121128fe8flf8181302f9l27978889889l91ef2028fe9f9828228982833l303l877983789l9718f203ffee219f889l33398f203l3987189989e2278f8103l302199f98999l38ff202fl39l391332819ef8f203l9782f81118f99l91f22033lff8122891797888203l3089f838e1202ff219l3127201191289ef92819l310312110309e819ff119ll30f82819f879l991fe2028ff289e272203ee2e3l303l9l9l3ff8819817f2038fl202378e8f8272719l30229f9718812202ff3l392102ff9ffe8f2ff27f3l303l918139l172002f19l979l812119ee20011983lf2208fe212298flf20303l330281732f9lfe872f2039l99fl9392827278ff20133l99l319f818ff98f20222f9129310fl91218f203l30720323f8f8228e19l9881203938299f811919l303lf282fef978fl91e3203fee20332191111812fl302f889818e291819273l303l8721897f9118f883l303l9fff229828202f219lf209f28f998ff911779l303l29ef279f979l388303l30f20218e281002f3l9303le9l9930818f9f8f202e239f9178f2798218e203l309101918118f82e13l303l18103f98ffe82f19l3133",
++    "818gggmlg9ggfl91402gs4049379mffg8agsg8284044as40g8gsg2889379l9al403fas41e379la8fflasm92g404ssg302gsag8g93lf879mf44sge31023l379fmgmf8938e4sg204ms300188gmm918822844sg204s81989fmfa9l979l3f203a4safm91013299f203g842gs414sma8gsa28919m9ef9gf204sa1218gaafm78afm981302gs430303882glm9787221m4sa204s818e89a8g9mamf81302gs440291202gf9m91829318gs4egs88f219lmfmfe2729asg204sg301212gfm9113fl9g4sg404s3038gmgem9112029f4s4204sf2043ff4a799l919g202gmmsm3aallmga78fl919g20228gs818ffmmfge9fl991304gsg208e302g897al918294s41104s8199lg8fam9a79l3f2204mssg2011433a78fl919g202gsge19egassaasmm918f2402gs40302318gem9192e3fm4s4024sg9magg42f203g28981as404s2gsg8a9g3l9979a82gsgf2103lf979mg2gsag24a2gsg2820g2033lf9987am917g202gmasf8gsg2f99719ma88401amsa7303812gfm912f381g4s4004salf879l4818flm9ef28103ef218gam9ega9am971302gs410ml971279m9132289g202gsa8303022g8m912f2f2l4sa304s38fmg2f8ag8gsa19mf204s40919magammaegsg2amf202aalg203mf2fa79gm918f202g4sa12f2033g9m91782812gs4002f313l97agmf8718ee4sg4204f204fg2fg9mf3ffg21as474sm9193887ml913929f202gsa1819af9al9l9979m3f202f2gs2gsa8gmf3ll979mm3gsg2430gff2ff9ma78fl917g202g84s919mama9ga8gsg2amf202amlm9123738mfl91313g202gs40189303g29m91399218gsg24s8189e9m9gafmm981302gs410e8302gefegm9e9814s44404s301132fgm9112712m4s4304s302ff2g2m912379f94sa304se23819lmfmg22978asg203asm9128823m9183lf9g202gs48m918f293m9128712f202gs477ama198f2f20203g4s48104sm9188918m9792813f202gsge23122a888gsg2e2fgm304m30818ge9mge99mm991302gsg20819g9gmfamm979l3f202g3asm9133731mf87183fg302gs4029f204419m91332318gs414s3819msamgassg22f4023gs40988gsa2g919ffmlmmf203g20",
++    "fmf2811022979l979m9fms4104s812fgffgeg9m979l91822f203as919llffgflasm98773g202gsg20m9aegsmf2mf979l928924304s40gm3223ff8919l978am8gsg204ms819l978g933e23002g424gs404sef2gllm9e819l97a792gsg202as812egmffeg9l979l91f2044g24s9amsmmf2129l979lglg204sgge321a8gf89f9m979l318f202gsg30219l979gl3f972022gaf4as404s3m39fg8g9119l97af92gsg202gs918gmggmsmasm979f2g202gsg208f20198fm99lm9729f1as402fms8f2012efm789m913f32as402fgsf821022gegga79l37984s402gasl9819mmm9g8gsagf81g304sg8202f20188gm79mm912281as4022gs330179mglggm91938f2gsg202gs230189mf89m97132992gsg202gsf20189m9feal91233f2gsg202gs217278g81gal979l91g8103msg4ff21022gegg879l31994s4021as2379l997a8gsa189a8efmfee810919l97assf89f2012g4aags404s2979l97alfmf8222872gmsg2910ff31022gegga79l31894s402ggs219mglmmffasm91939g202gsg208919l987a8gsgfgfe2fgmg878202979mgm989asmf913eg202gsg20f2028ffgsamm979ll3e8188gmgs123018gfma799l91822gs4a4430gfg2e89lg919l97af88gsg202gsf872018gmaa779l32244s402asgam979l927a189128aeg202gsg20212f888g2g9l979l912f204e44s818fmg8g9fasm91899g202gsg20l9719mg98f8gsmg891m304sg21088f202eg8a9979l32094s4002as219g977ag9m979l322f203msg20283202egma9879l97214s4029gsa9gegsmf2fm979lf2728a104s40f2038f884eam9779l381188gmgs89919mg89g8gsmlf81g304sg8309319mggmflasm919efg202gsg20389l979mf8flgsmg2g8404s47499fmsgsg273fl979masg204sm34gf20032g88f9m979fl3e818egsgg9l30182gla779l91212gs431130a779l98132130118gl2gs4001a4f212028g8maa79l918a4sa1a320f2017128g99m978fl3e818ggmmsl9719mf8ag8gsm9f21g304sg240272fgmgfg8fla79l91g22028fgs8f2018ffm79am918e22as402ggs8f20198fm79fm911021as402e4s8182g8fmfg9m979l39g2202glmsl9119mgl9gagsm9f81g204sg2202788fg2g2aml979l91g820474gs129l97aag88egsg8288404sae4028fl979lm8f8gsg20214044gsae229l979amglf28fe822gsa202gsf202233m4f9m979fl38178fglgs8130122gm9a79l91292gs402gf8",
++    "23202ehsth9m979l912hz505z50379l979n97bta7asg2493045z508e3l979nlfata8gsg2a3402hz50223l979nf8hsa7asg2ab302hz50mfnznm318sg2gsgegt5a15zb75z39l9799nf2gsa7aanm2hzhf205s73l979nlf2gsa7anmt2hzh3205zl47asa7an9nznm9719mtge302hzfmm979l912f202hfmt5gs505s50beaaeasg24039l979n2hzh205hz9nta7asg2f83l979mh4a502hz502gsa78hf93lf979mth3hztg205zeb8a7asg2993l979nlg8302hz50ma1asa79n9nzhnl919ntgf202hza41asa79nhshegsge34abzn305zn97asa87392gsgegtn55nzn305z2gsa7ataehn979l912a8202hz50g202gshghhbla7asg2819nhzn30bzhhegsa242egsa7ann303hzn308hta7asg22ffl979mhgn304bz50tnhegsg29g31asa79n5nhzn305zg202gsatmmbsa7asa2319mhzn302gsa7attmgn979l913b8102hz50n97asa13238gsgegsnm9nzh305zg214sa79nmnhegsg2f9lhzt405zehn979l918f202eegg5as504s50nfegsg28en97asggg2n303m5z50941asa79nmnfegsg3g99nzh305z2gsa7atmffn979l911ba402hz50l414sa79n9nzntmf81gtg2302hz2gsa7bm9919l979ngf5tzng205z488asa7anbzheegsg3n303nzn40g202gthhhhbta7asa2219nhzn30n97asag4athegsg8e3h303ntz50ngegsg273n97asa82gm303lnzb1nfegsg299n97asgg83n303mnz50n97asa312tgegsg82342033nz502gsa77ba9fn979l913hf202hz50bztgegsa1418asa7atn3045zn302f2022glghlf979l914hs504s502gsa7a8hmhn979l9728f202hz50hmgb7asg24013l97at2hzh205bzn97asg3af38gsgeggtm9nzn305zfnhegsg22a91asa79nabzzh205z873l979ng9mha7asg2ge302hz502gsa79ahthn979l9738h202hz50g302gsnfmhbsa7asa2819mtzn302gsa7amhehn979l91983102hz50f2202fmhmgam979l9145t504s402f202hfhfghn979l3l2hs504t402gsa7a8hz19l979efn2hz58205zlfnznnm3m94egsgegtn975zb7bh4023l978hbl9a7asa22hzh402hzfhegsgff2n97as4a21n3029nz502gsa7bn9nhm979l9128h202hz50n97asgs4732gsgegthn9nzn305znfnzn9392942gsgegtn305zb75n813l979nlfataegsg2a5402hz50nfegsg273n97asa824m3039nzb1823l979ng9ana7asg2ge302hz50nfnznn382942gsgegtn305zb73n823l979nlfata8gsg2a5402hz50179l979n97bta7asg2483045z50223l979nfbhsa7asg25b302hz50"
++  ];
++  function ready(stops,heights,aim,seed) {
++    const text=sturdy[levels.findIndex(q=>q.stops===stops && q.levels===heights)]; if (!text) return null;
++    const n=3*stops,count=text.length/n;
++    for (let k=0;k<count;k++) {
++      const at=(((seed-42+k)%count)+count)%count*n,keys=range(3).map(i=>{ const v=[...text.slice(at+i*stops,at+(i+1)*stops)].map(c=>parseInt(c,36)); return {lo:v.map(x=>Math.floor(x/6)),hi:v.map(x=>x%6)}; });
++      const layout={stops,levels:heights,keys},{slides}=solve(layout,{lean:true,path:false}); if (slides>=aim) return {layout,slides};
++    }
++    return null;
++  }
++
+   // ---- rig ---------------------------------------------------------------
+   function rigOf(layout,c) {
+     const M=KeyBunchMesh,N=M.names,L=layout.stops,p=M.D.pitch,gone=-(L*p+75);
+@@ -204,7 +230,7 @@
+     printFields:[["clearance","Gap per side (mm)",.15,.6,.05]],
+     defaults:level=>({...levels[level],clearance:.35}),
+     build(p,level,seed,found) {
+-      const {layout,slides:tipped}=found?.cut||recut(p.stops,p.levels,p.minimum,seed)||carve(p.stops,p.levels,p.minimum,seed);
++      const {layout,slides:tipped}=found?.cut||ready(p.stops,p.levels,p.minimum,seed)||recut(p.stops,p.levels,p.minimum,seed)||carve(p.stops,p.levels,p.minimum,seed);
+       if (tipped<p.minimum) throw Error("The longest way out found with these keys takes "+tipped+" slides. Ask for fewer slides, more teeth or more ring heights.");
+       const best=solve(layout),M=KeyBunchMesh;
+       const parts=found?.parts||M.parts(layout,p.clearance),rig=rigOf(layout,p.clearance),{ids,end}=solutionIds(layout,rig,best.route),about=survey(layout);
+@@ -213,7 +239,7 @@
+       let at=rig.start; const says=ids.map(id=>{ const m=rig.moves(at).find(m=>m.id===id); at=m.to; return m.say; });
+       rig.press={"Ring|Clip":.3};
+       rig.built=()=>{ const q=rig.pose(rig.start); return parts.map(x=>build(x,q[x.name])); };
+-      // For the picture the whole scene is shifted, so that the steel keys lie where they lay.
++      // For the picture the whole scene is shifted, so that the other two keys lie where they lay.
+       const last=rig.pose(end),back=Math.min(end.s[0],end.s[1])*M.D.pitch,put=q=>({...q,dx:(q.dx||0)+back});
+       rig.show={start:rig.pose(rig.start),win:{...Object.fromEntries(names.filter(n=>last[n]).map(n=>[n,put(last[n])])),[names[GOLD]]:{dx:4,dy:-66,dz:-M.layer(GOLD)}}};
+       const startText="All three keys are home. The ring sits at their shoulders and the gold star sticks out the furthest.",winText="The gold key is in your hand.";
+@@ -223,17 +249,18 @@
+         metric:[best.slides,"slides"],secondary:[about.places,"places to be"],
+         difficulty:{metric:"slides",value:best.slides,unit:"slides"},
+         difficultyNote:"One slide moves one key one way, any distance. With the ring tipped as far as it goes, the shortest way takes "+tipped+" slides.",
+-        rules:"Get the gold key off the ring. Slide the keys lengthwise, one at a time. The ring rides up and down by itself. Each steel key ends in a tooth too tall for the ring, so those two stay on.",
+-        print:"Five flat parts, no supports. Print the star key in gold. Keys print with the side that has a groove down. The two halves of the ring print lying down.",
++        rules:"Get the gold key off the ring. Hold the ring level by its two flat sides and slide one key at a time. Lift or lower the ring to let a tooth through. The other two keys end in a tooth too tall for the ring, so they stay on.",
++        print:"Five flat parts, no supports. Print the star in gold, the clover in red, the square in blue and the ring in pale grey. Keys print with the side that has a groove down. The two halves of the ring print lying down.",
+         solution:says.map((w,i)=>(i+1)+". "+w).join(" "),reusable:false};
+     },
+     page:{
+       note:"Three keys ride on each other in one tight ring. Only the gold key can leave. A new seed cuts new teeth.",
+-      steps:()=>["Get the gold key off the ring. Its star is your handle.","Slide the keys lengthwise, one at a time. The ring rides up and down with them.",
++      steps:()=>["Get the gold key off the ring. Its star is your handle.","Hold the ring level by its two flat sides. Slide one key at a time, and lift or lower the ring to let a tooth through.",
+         "A tooth that points up needs the ring high. A tooth that points down needs it low. It cannot be both.","You win when the gold key is in your hand. To start again, push it back in and mix the keys."],
+       info:r=>r.slides+" slides · 3 keys",
++      friction:"Before you play, scrape off the first-layer lip and run each key back and forth twenty times. Rub in candle wax if one still drags.",
+       kit:()=>"A new seed needs three new keys. The ring stays."
+     }
+   };
+-  globalThis.KeyBunch={solve,survey,heights,pass,steps,carve,recut,read,bases,levels,rigOf,needs,gold:GOLD};
++  globalThis.KeyBunch={solve,survey,heights,pass,steps,carve,recut,ready,read,bases,levels,sturdy,rigOf,needs,gold:GOLD};
+ })();
+diff --git a/docs/stopper-mesh.js b/docs/stopper-mesh.js
+index df4b6ba..7c059ee 100644
+--- a/docs/stopper-mesh.js
++++ b/docs/stopper-mesh.js
+@@ -1,14 +1,17 @@
+-// Printed parts for Stopper, in mm: a box with a ragged hole, its floor, and
+-// blocks made of cubes with their edges cut at 45 degrees. The box prints hole
+-// side down, the floor and the blocks as they lie. Nothing needs supports.
++// Printed parts for Stopper, in mm: a box with a ragged hole, a bright rim that
++// frames the hole, a floor, and blocks made of cubes with their edges cut at 45
++// degrees. Box and rim print top side down, the rest as it lies. No supports.
+ (() => {
+   "use strict";
+   if (!globalThis.PuzzleSolid && typeof require==="function") require("./solid.js");
+   const {rect,union,difference,offset,layers,stack}=PuzzleSolid;
+-  const wall=4.4, base=3.2, bevel=1.3, ledge=2, press=.12;
++  const wall=5, base=3.2, bevel=1.3, ledge=2;
++  // The rim stands `lip` above the box. `grip` is the upright wall that is pressed in.
++  const lip=1.5, wide=2.8, grip=1.5, step=.3;
++  const gap=.17, crush=.1;                                 // Press fits: air, and how far a rib bites
+   const sizes=p=>{
+     const P=p.pitch, e=p.clearance/2, half=1.5*P+e;
+-    return {P,e,half,out:half+wall,top:base+4*P-2*e,roof:base+3*P+e};
++    return {P,e,half,out:half+wall,top:base+4*P-2*e,deck:base+4*P-2*e-lip,roof:base+3*P+e};
+   };
+ 
+   // Cubes joined by square necks. Where 2 x 2 or 2 x 2 x 2 cubes meet, the
+@@ -77,34 +80,50 @@
+   const round=(w,r)=>[PuzzleGeometry.rectangle(w,w,r)];
+   // The hole, one cell at a time, grown by the play on every side.
+   const mouth=(hole,{P,e},more=0)=>union(...hole.map(([x,y])=>rect((x-1.5)*P-e-more,(y-1.5)*P-e-more,(x-.5)*P+e+more,(y-.5)*P+e+more)));
+-  // Drawn hole side down. z=0 is the top of the box in play.
++  // Drawn hole side down. z=0 is the top of the box in play. The seat of the rim
++  // narrows at 45 degrees, so it prints without supports.
+   function box(hole,p) {
+     const s=sizes(p), full=round(2*s.out,5), room=rect(-s.half,-s.half,s.half,s.half);
+-    const H=s.top, rim=s.top-s.roof, seat=rect(-s.half-ledge,-s.half-ledge,s.half+ledge,s.half+ledge);
+-    const open=mouth(hole,s), eye=p.pitch*.36;
+-    const windows=r=>union(rect(-r,-s.out-1,r,s.out+1),rect(-s.out-1,-r,s.out+1,r));
++    const H=s.deck, lid=s.deck-s.roof, seat=rect(-s.half-ledge,-s.half-ledge,s.half+ledge,s.half+ledge);
++    const eye=p.pitch*.36, windows=r=>union(rect(-r,-s.out-1,r,s.out+1),rect(-s.out-1,-r,s.out+1,r));
+     const body=difference(full,room), slabs=[];
+-    slabs.push({region:difference(full,open),z0:0,z1:rim,c0:.8});
++    let z=0;
++    const layer=(to,region,more)=>{ slabs.push({region,z0:z,z1:to,...more}); z=to; };
++    layer(grip,difference(full,mouth(hole,s,wide+gap)),{c0:.4});
++    for (let k=1;wide+gap-k*step>.05;k++) layer(grip+k*step,difference(full,mouth(hole,s,wide+gap-k*step)));
++    layer(lid,difference(full,mouth(hole,s)));
+     // Eight-sided windows, one in the middle of every wall.
+-    const mid=rim+1.5*s.P, cut=eye*.45, n=4;
+-    let z=rim;
+-    const layer=(to,region)=>{ slabs.push({region,z0:z,z1:to}); z=to; };
++    const mid=lid+1.5*s.P, cut=eye*.45, n=4;
+     layer(mid-eye,body);
+     for (let k=0;k<n;k++) layer(mid-eye+(k+1)*cut/n,difference(body,windows(eye-cut+(k+.5)*cut/n)));
+     layer(mid+eye-cut,difference(body,windows(eye)));
+     for (let k=0;k<n;k++) layer(mid+eye-cut+(k+1)*cut/n,difference(body,windows(eye-(k+.5)*cut/n)));
+     layer(H-base,body);
+-    slabs.push({region:difference(full,seat),z0:H-base,z1:H,c1:.6,rim:full});
++    layer(H,difference(full,seat),{c1:.5});
+     return stack(slabs);
+   }
+-  // The floor is pressed in from below. Six ribs grip the seat.
++  // The bright frame of the hole. Drawn top side down, like the box. Its lower
++  // part is a wedge, which finds the seat by itself.
++  function rim(hole,p) {
++    const s=sizes(p), inner=mouth(hole,s,.1), ring=w=>difference(mouth(hole,s,w),inner), at=s.P/2+s.e+wide;
++    const has=new Set(hole.map(String)), ribs=far=>hole.flatMap(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>!has.has([x+a,y+b].join())).map(([a,b])=>{
++      const cx=(x-1)*s.P+a*at, cy=(y-1)*s.P+b*at, u=a?far:.5, v=b?far:.5;
++      return rect(cx-(a>0||!a?a?.6:u:far),cy-(b>0||!b?b?.6:v:far),cx+(a<0?.6:u),cy+(b<0?.6:v));
++    }));
++    const slabs=[{region:ring(wide),z0:0,z1:lip+.3,c0:.5},{region:union(ring(wide),...ribs(gap+crush)),z0:lip+.3,z1:lip+grip-.5},
++      {region:union(ring(wide),...ribs((gap+crush)/2)),z0:lip+grip-.5,z1:lip+grip-.2},{region:ring(wide),z0:lip+grip-.2,z1:lip+grip}];
++    for (let k=1;wide-k*step>.95;k++) slabs.push({region:ring(wide-k*step),z0:lip+grip+(k-1)*step,z1:lip+grip+k*step});
++    return stack(slabs);
++  }
++  // The floor is pressed in from below. Two thin ribs on every side grip the seat.
+   function floor(p) {
+-    const s=sizes(p), w=s.half+ledge-.15, r=.15+press, eye=p.pitch*.36;
+-    const ribs=[-1,1].flatMap(a=>[-.55,0,.55].flatMap(t=>[rect(Math.min(a*(w-1),a*(w+r)),t*w-1.2,Math.max(a*(w-1),a*(w+r)),t*w+1.2),rect(t*w-1.2,Math.min(a*(w-1),a*(w+r)),t*w+1.2,Math.max(a*(w-1),a*(w+r)))]));
++    const s=sizes(p), w=s.half+ledge-gap, eye=p.pitch*.36;
++    const ribs=far=>[-.5,.5].flatMap(t=>[rect(-w-far,t*w-.5,w+far,t*w+.5),rect(t*w-.5,-w-far,t*w+.5,w+far)]);
+     const hole=[PuzzleGeometry.circle(eye,8).map(([x,y])=>{ const a=Math.PI/8,c=Math.cos(a),d=Math.sin(a); return [x*c-y*d,x*d+y*c]; })];
+-    const plate=difference(rect(-w,-w,w,w),hole);
+-    return stack([{region:plate,z0:0,z1:.6,c0:.5},{region:difference(union(rect(-w,-w,w,w),...ribs),hole),z0:.6,z1:base-.6},{region:plate,z0:base-.6,z1:base,c1:.5}]);
++    const plate=difference(rect(-w,-w,w,w),hole), ribbed=far=>difference(union(rect(-w,-w,w,w),...ribs(far)),hole);
++    return stack([{region:plate,z0:0,z1:.6,c0:.5},{region:ribbed((gap+crush)/2),z0:.6,z1:.9},{region:ribbed(gap+crush),z0:.9,z1:base-.9},
++      {region:ribbed((gap+crush)/2),z0:base-.9,z1:base-.6},{region:plate,z0:base-.6,z1:base,c1:.5}]);
+   }
+-  globalThis.StopperMesh={cubes,box,floor,sizes,wall,base,bevel,press,ledge};
++  globalThis.StopperMesh={cubes,box,rim,floor,sizes,wall,base,bevel,lip,wide,grip,gap,crush,ledge};
+   if (typeof module==="object" && module.exports) module.exports=globalThis.StopperMesh;
+ })();
+diff --git a/docs/stopper.js b/docs/stopper.js
+index 90d41c0..047d12f 100644
+--- a/docs/stopper.js
++++ b/docs/stopper.js
+@@ -5,7 +5,7 @@
+ (() => {
+   "use strict";
+   if (!globalThis.StopperMesh && typeof require==="function") require("./stopper-mesh.js");
+-  const names=["Red","Yellow","Blue","Green","Violet"], paint=[3,0,1,2,4];
++  const names=["Red","Yellow","Blue","Green","Violet"], paint=[3,0,1,2,4], white="#f6f3ea";
+   const axes=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], words=["right","left","back","forward","up","down"];
+ 
+   // ---- Table of searched puzzles ----
+@@ -83,6 +83,26 @@
+     ["DD.DDACC.BB.CAACCABBBCBACCABBB.BA...",8,3,1,0]
+   ]/*END*/;
+ 
++  // One box that serves many puzzles. Hole and blocks A, B, C never change.
++  // Each row has its own block D, and exactly one finished box that can be built.
++  const kit=/*KIT*/[
++    ["DD.AACAACDD.DACAACBD.BB.AACBD.BBB..C",5,4,1,0],
++    ["DB.AACAACDBB.ACAACDBBDBBAACDD.DDD..C",6,2,1,0],
++    ["..DAACAAC.DDBACAACBDDBDDAACBB.BBD..C",6,2,1,0],
++    [".DDAACAAC.DD.ACAACBDDBBDAACBD.BBB..C",6,2,1,0],
++    ["C..BBDBBDCAA.AABBDCA.CAAB.DCA.CAD..D",6,3,1,0],
++    [".B.AACAACDBBDACAACDBBDBBAACDD.DDD..C",6,4,1,0],
++    [".B.AACAACDBB.ACAACDBBDBBAACDD.DDD..C",6,7,1,0],
++    [".B.AACAACDBBDACAAC.BBDBBAACDD.DDD..C",6,8,1,0],
++    [".DDADDACCB.DAADACCBBDAADAACBB.BBD..C",7,2,1,0],
++    [".BBABBACCDDBAABACCDD.AABAACDD.DDD..C",7,5,1,0],
++    ["CC.ABBABBCC.AABA.BCD.AADAABCD.DDD..D",7,13,1,0],
++    [".BBABBACC.DBAABACCDD.AABAACDD.DDD..C",7,15,1,0],
++    ["DCCABBABBDCCAABA.BDC.AADAABDC.DDD..D",8,2,1,0],
++    [".AACBBCBBDAAC.ACBBDAACAA.BDDD.CDD..D",8,2,1,0],
++    [".CCABBABBDCCAABA.BDC.AADAABDC.DDD..D",8,5,1,0]
++  ]/*END KIT*/;
++
+   const read=text=>{
+     const blocks=[], hole=[];
+     [...text].forEach((ch,i)=>{
+@@ -91,6 +111,15 @@
+     });
+     return {blocks,hole};
+   };
++  // Corners of the hole. A plain rectangle has four, a ragged hole has more.
++  const corners=hole=>{
++    const on=(x,y)=>hole.some(h=>h[0]===x&&h[1]===y)?1:0; let n=0;
++    for (let x=0;x<4;x++) for (let y=0;y<4;y++) {
++      const a=on(x-1,y-1), b=on(x,y-1), c=on(x-1,y), d=on(x,y), k=a+b+c+d;
++      n+=k%2?1:k===2&&a===d?2:0;
++    }
++    return n;
++  };
+   // Turn the whole box, or look at it in a mirror: eight different puzzles to print.
+   const twist=(text,k)=>{
+     const out=Array(36);
+@@ -179,8 +208,9 @@
+       const q=cells.map(c=>mul(m,c)), lo=[0,1,2].map(i=>Math.min(...q.map(c=>c[i]))), r=q.map(c=>c.map((x,i)=>x-lo[i]));
+       const has=new Set(r.map(c=>c.join()));
+       if (!r.every(c=>!c[2] || has.has([c[0],c[1],c[2]-1].join()))) continue;
+-      const score=100*r.filter(c=>!c[2]).length-10*Math.max(...r.map(c=>c[2]))-Math.max(...r.map(c=>c[1]))+(m[2][2]===1?.5:0);
+-      if (!best || score>best.score) best={score,m,cells:r};
++      // Ties go to the first shape in the alphabet, so a block lies the same way in every puzzle.
++      const score=100*r.filter(c=>!c[2]).length-10*Math.max(...r.map(c=>c[2]))-Math.max(...r.map(c=>c[1])), key=[...has].sort().join("|");
++      if (!best || score>best.score || score===best.score && key<best.key) best={score,key,m,cells:r};
+     }
+     return best;
+   }
+@@ -197,21 +227,24 @@
+ 
+   function build(params,level,seed) {
+     const random=PuzzleLab.random(seed), list=choose(params);
+-    const pick=list[random(list.length)], text=twist(pick[0],random(8)), layout={cells:text,fits:pick[2],ways:pick[3],plugs:pick[4]}, R=rule(read(text));
++    const pick=list[random(list.length)], shared=params.box===1, text=shared?pick[0]:twist(pick[0],random(8)), layout={cells:text,shared,fits:pick[2],ways:pick[3],plugs:pick[4]}, R=rule(read(text));
+     const {pitch:P,clearance}=params, S=StopperMesh.sizes(params), e=clearance/2, {path}=solve(R);
+     if (!path) throw Error("This set of blocks cannot be put in.");
+ 
+     const parts=[];
+     const boxMesh=StopperMesh.box(R.hole.map(([x,y])=>[x,2-y]),params);
+-    parts.push(PuzzleGeometry.part("Box",boxMesh,PuzzleLab.dark,[0,0,S.top/2],0,true));
++    parts.push(PuzzleGeometry.part("Box",boxMesh,PuzzleLab.dark,[0,0,S.deck/2],0,true));
+     parts.push(PuzzleGeometry.part("Floor",StopperMesh.floor(params),PuzzleLab.dark,[0,0,StopperMesh.base/2]));
++    const rimMesh=StopperMesh.rim(R.hole.map(([x,y])=>[x,2-y]),params), frame=PuzzleGeometry.bounds(rimMesh.v);
++    parts.push(PuzzleGeometry.part("Rim",rimMesh,white,[frame.lo[0]+frame.size[0]/2,-frame.lo[1]-frame.size[1]/2,S.top-frame.size[2]/2],0,true));
+     const turn=[];
+-    // Blocks lie beside the box in two rows, the tall ones behind.
++    // Blocks lie close around the box: the tallest beside it, the others in front.
+     const lies=R.blocks.map(lying), meshes=lies.map(l=>StopperMesh.cubes(l.cells,P,e)), spans=meshes.map(m=>PuzzleGeometry.bounds(m.v).size);
+-    const rows=[...spans.keys()].sort((a,b)=>spans[b][2]-spans[a][2]), behind=rows.slice(0,Math.ceil(R.K/2)), spot=[];
+-    for (const row of [behind,rows.slice(behind.length)]) {
+-      let x=S.out+20;
+-      for (const i of row) { spot[i]=[x+spans[i][0]/2,row===behind?spans[i][1]/2+9:-spans[i][1]/2-9,spans[i][2]/2]; x+=spans[i][0]+18; }
++    const rows=[...spans.keys()].sort((a,b)=>spans[b][2]-spans[a][2]||spans[a][0]-spans[b][0]), spot=[], long=l=>l.reduce((n,i)=>n+spans[i][0]+14,0);
++    const cut=[1,2].map(n=>[n,Math.max(2*S.out+18+long(rows.slice(0,n)),long(rows.slice(n)))]).sort((a,b)=>a[1]-b[1])[0][0];
++    for (const row of [rows.slice(0,cut),rows.slice(cut)]) {
++      const beside=row.length===cut&&row[0]===rows[0]; let x=beside?S.out+18:-S.out;
++      for (const i of row) { spot[i]=[x+spans[i][0]/2,beside?S.out-spans[i][1]/2:-S.out-16-spans[i][1]/2,spans[i][2]/2]; x+=spans[i][0]+14; }
+     }
+     R.blocks.forEach((cells,i)=>{
+       const lie=lies[i], size=spans[i], centre=spot[i];
+@@ -225,7 +258,7 @@
+     // The same block held another way round, for the tries that must fail.
+     const other=(i,T)=>{
+       const q=R.blocks[i].map(c=>mul(T,c)), lo=[0,1,2].map(j=>Math.min(...q.map(c=>c[j]))), cells=q.map(c=>c.map((v,j)=>v-lo[j])), lie=lying(R.blocks[i]), centre=turn[i].centre;
+-      const M=back(lie.m).map((_,a)=>[0,1,2].map(b=>[0,1,2].reduce((n,k)=>n+T[a][k]*lie.m[b][k],0))), size=parts[i+2].size;
++      const M=back(lie.m).map((_,a)=>[0,1,2].map(b=>[0,1,2].reduce((n,k)=>n+T[a][k]*lie.m[b][k],0))), size=spans[i];
+       const from=lie.cells[0].map((c,j)=>centre[j]-size[j]/2-e+(c+.5)*P), arm=mul(M,from.map((v,j)=>v-centre[j])), home=[(cells[0][0]-1)*P,(cells[0][1]-1)*P,StopperMesh.base+(cells[0][2]+.5)*P];
+       const t={...spin(M),pivot:centre}, shift=home.map((v,j)=>v-centre[j]-arm[j]);
+       return {cells,at:(o,z)=>({...t,dx:shift[0]+o[0]*P,dy:shift[1]+o[1]*P,dz:z===undefined?shift[2]+o[2]*P:z})};
+@@ -237,15 +270,40 @@
+     const swap=(s,i,o)=>{ const t=s.slice(); t[i]=o; return t; };
+     const idIn=(i,o)=>names[i]+" in "+o.join(), idGo=(i,k,n)=>names[i]+" "+words[k]+" "+n;
+     const cellsOf=n=>n===1?"1 cube":n+" cubes";
++    // Two ways in are one choice when the block can slide from one to the other.
++    // So every block gets one button per real choice, and the answer's own stops stay.
++    const side=(v,all,low,high)=>{ const k=[...new Set(all)].sort((a,b)=>a-b); return k.length<2?"":v===k[0]?low:v===k[k.length-1]?high:"middle"; };
++    function ways(s,i,g) {
++      const todo=new Map(R.drops(s,i,g).map(o=>[o.join(),o])), list=[], mine=o=>solution.includes(idIn(i,o));
++      while (todo.size) {
++        const group=[], q=[todo.values().next().value], seen=new Set([q[0].join()]);
++        while (q.length) {
++          const o=q.pop(); if (todo.delete(o.join())) group.push(o);
++          for (const d of axes) { const t=o.map((v,j)=>v+d[j]), k=t.join(); if (!seen.has(k) && !R.outside(i,t) && R.fits(i,t,g)) { seen.add(k); q.push(t); } }
++        }
++        list.push(group.find(mine)||group.reduce((a,b)=>b[2]<a[2]?b:a));
++      }
++      return list;
++    }
+     function moves(s) {
+       const list=[];
+       for (let i=0;i<R.K;i++) {
+-        const g=R.grid(s,i);
+-        if (!s[i]) for (const o of R.drops(s,i,g)) list.push({id:idIn(i,o),to:swap(s,i,o),path:way(i,o),
+-          say:"Turn the "+names[i].toLowerCase()+" block as shown and lower it into the hole."});
+-        else for (const m of R.slides(s,i,g)) list.push(m.o
+-          ?{id:idGo(i,m.k,m.n),to:swap(s,i,m.o),path:[{},{[names[i]]:held(i,m.o)}],say:"Slide the "+names[i].toLowerCase()+" block "+words[m.k]+" by "+cellsOf(m.n)+"."}
+-          :{id:names[i]+" out",to:swap(s,i,null),path:[{[names[i]]:held(i,s[i])},...way(i,s[i]).slice(1,4).reverse(),{[names[i]]:{}}],say:"Lift the "+names[i].toLowerCase()+" block out."});
++        const g=R.grid(s,i), name=names[i], small=name.toLowerCase();
++        if (!s[i]) {
++          const all=ways(s,i,g);
++          for (const o of all) {
++            const spot=[side(o[1],all.map(q=>q[1]),"front","back"),side(o[0],all.map(q=>q[0]),"left","right")].filter(Boolean).join(" ");
++            let up=0; while (R.fits(i,[o[0],o[1],o[2]-up-1],g)) up++;
++            list.push({id:idIn(i,o),part:name,to:swap(s,i,o),path:way(i,o),label:name+" in"+(spot?", "+spot:""),
++              say:"Turn the "+small+" block as shown and lower it in."+(up?" Hold it "+cellsOf(up)+" above the bottom.":"")});
++          }
++        } else for (const m of R.slides(s,i,g)) {
++          const key=m.o?idGo(i,m.k,m.n):name+" out";
++          if (!m.o) list.push({id:key,part:name,to:swap(s,i,null),path:[{[name]:held(i,s[i])},...way(i,s[i]).slice(1,4).reverse(),{[name]:{}}],label:name+" out",say:"Lift the "+small+" block out."});
++          // Going down, a block only stops at the bottom, or where the answer holds it.
++          else if (m.k!==5 || solution.includes(key) || !R.fits(i,[m.o[0],m.o[1],m.o[2]-1],g))
++            list.push({id:key,part:name,to:swap(s,i,m.o),path:[{},{[name]:held(i,m.o)}],label:name+" "+words[m.k]+" "+m.n,say:"Slide the "+small+" block "+words[m.k]+" by "+cellsOf(m.n)+"."});
++        }
+       }
+       return list;
+     }
+@@ -286,8 +344,8 @@
+     // path runs from the finished box outwards, already reversed by solve().
+     const start=Array(R.K).fill(null), solution=path.map(({before,after,i,k,n})=>before[i]===null?idIn(i,after[i]):idGo(i,k^1,n));
+     const end=path.reduce((s,p)=>p.after,start);
+-    const rig={start,solution,won:R.won,pose,moves,blocked,press:{"Box|Floor":.4},
+-      show:{start:{},win:pose(end)},directions:["+z","-z"],built:()=>parts.slice(0,2)};
++    const rig={start,solution,won:R.won,pose,moves,blocked,press:{"Box|Floor":.3,"Box|Rim":.3},
++      show:{start:{},win:pose(end)},directions:["+z","-z"],built:()=>parts.slice(0,3)};
+     const walkthrough=PuzzleRig.walkthrough(parts,rig,{start:"All blocks are out of the box.",end:"The hole is gone and the top is flat."});
+     const last=names[path[path.length-1].i];
+     return {layout,parts,rig,walkthrough,path:solution,
+@@ -297,29 +355,31 @@
+       difficulty:{metric:"slides",value:path.length,unit:"slides"},
+       difficultyNote:pick[2]+" finished boxes exist on paper. "+(pick[3]===1?"Only one of them":pick[3]+" of them")+" can be put in through the hole.",
+       rules:"Put every block inside the box. Blocks go in through the hole and slide under the lid. You win when the hole is filled and the top is flat. Nothing may stick out.",
+-      print:"Box hole side down, floor and blocks as they lie. No supports. Press the floor into the open side of the box for good.",
++      print:"Box and rim top side down, floor and blocks as they lie. No supports. Print the rim in white. Press the rim into the top and the floor into the open side, for good.",
+       solution:"The "+last.toLowerCase()+" block goes in last. "+walkthrough.slice(1).map((w,i)=>(i+1)+". "+w.caption).join(" "),reusable:false};
+   }
+-  const levels=[{blocks:3,minimum:4,ways:8},{blocks:3,minimum:5,ways:1},{blocks:4,minimum:6,ways:1},{blocks:4,minimum:8,ways:1}];
+-  function choose({blocks,minimum,ways}) {
+-    const list=table.filter(r=>new Set(r[0].replaceAll(".","")).size===blocks && r[1]>=minimum && (ways===1?r[3]===1:r[3]>1&&r[3]<=ways)), low=Math.min(...list.map(r=>r[1]));
+-    if (!list.length) throw Error("No box like that in the table. Ask for fewer slides or another number of blocks.");
+-    return list.filter(r=>r[1]<=low+(low<8?1:3));          // Long ones are rare, so take a wider band
++  const levels=[5,6,7,8].map(minimum=>({box:1,blocks:4,minimum,ways:1}));
++  function choose({box,blocks,minimum,ways}) {
++    const list=box===1?kit.filter(r=>r[1]>=minimum)
++      :table.filter(r=>new Set(r[0].replaceAll(".","")).size===blocks && corners(read(r[0]).hole)>4 && r[1]>=minimum && (ways===1?r[3]===1:r[3]>1&&r[3]<=ways)), low=Math.min(...list.map(r=>r[1]));
++    if (!list.length) throw Error("No puzzle like that in the table. Ask for fewer slides or another number of blocks.");
++    return list.filter(r=>r[1]<=low+(box===1?0:low<8?1:3));
+   }
+ 
+   PuzzleLab.engines.stopper={
+     title:"Stopper",subtitle:"Fill the box, top flat",
+-    fields:[["blocks","Blocks",3,4,1],["minimum","Fewest slides",3,10,1],["ways","Most ways in",1,8,1]],
++    fields:[["box","Box (1 one box for all, 2 a new box)",1,2,1],["blocks","Blocks (new box)",3,4,1],["minimum","Fewest slides",3,10,1],["ways","Most ways in (new box)",1,8,1]],
+     printFields:[["pitch","Cube size (mm)",14,20,1],["clearance","Gap per side (mm)",.15,.6,.05]],
+-    defaults:(level,size)=>({...levels[level],pitch:[14,16,18][size],clearance:.35}),
++    defaults:(level,size)=>({...levels[level],pitch:[14,16,18][size],clearance:.45}),
+     build,
+     page:{
+-      note:"The blocks fit the box in many ways on paper. Few can be built, on most levels just one. A block that fits the hole may still be the wrong one to keep for last.",
+-      steps:r=>["Start with the box empty and the "+r.secondary[0]+" blocks on the table.","Lower a block through the hole, then slide it under the lid. Tip the box or push with a finger.","Blocks may be turned any way before they go in.","You win when every block is inside and the top is flat under your palm."],
++      note:"The blocks fit the box in several ways on paper, but only one of them can be put in through the hole. A block that fits the hole may still be the wrong one to keep for last. One box serves every level: only the green block changes.",
++      steps:r=>["Start with the box empty and the "+r.secondary[0]+" blocks on the table.","Lower a block through the hole, then slide it under the lid: tip the box and tap it, or push near the middle of the block.","Blocks may be turned any way before they go in.","You win when every block is inside and the hole is filled, level with the white rim."],
+       info:r=>r.secondary[0]+" blocks · "+r.metric[0]+" slides",
+-      kit:()=>"A new seed needs a new box and new blocks. The floor stays the same."
++      friction:"Blocks start to slide when the box is tipped about 30 degrees. A tap helps.",
++      kit:r=>r.layout.shared?"One box for every level. Print the box, rim, floor and the red, yellow and blue blocks once. A new level or seed needs only a new green block.":"A new seed needs a new box, rim and blocks. The floor stays the same."
+     }
+   };
+-  globalThis.StopperRule={table,read,twist,rule,solve,turns,mul,lying};
++  globalThis.StopperRule={table,kit,read,corners,twist,rule,solve,turns,mul,lying};
+   if (typeof module==="object" && module.exports) module.exports=globalThis.StopperRule;
+ })();
+diff --git a/docs/workshop.css b/docs/workshop.css
+index ebbf971..73fe529 100644
+--- a/docs/workshop.css
++++ b/docs/workshop.css
+@@ -176,6 +176,8 @@ button,.source{--cell:26px}
+ #families button:not(:disabled):hover{background:#e6eef6;border-color:transparent}
+ #families button[aria-pressed=true],#families button[aria-pressed=true]:not(:disabled):hover{background:var(--chosen);border-color:#274c86;box-shadow:none}
+ #families button[aria-pressed=true] span{color:#e3ecf8}
++/* A light edge keeps dark and blue icons clear on the chosen row. */
++#families button[aria-pressed=true]::before{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #ffffffb0)}
+ 
+ /* Layout */
+ main{display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start;gap:14px}
+diff --git a/test_play_steps.js b/test_play_steps.js
+index a22989e..5985f3c 100644
+--- a/test_play_steps.js
++++ b/test_play_steps.js
+@@ -69,7 +69,7 @@ assert.match(check("blackout"),/3 loose plates.*flip.*straight through.*no hole/
+ assert.match(check("relay"),/outer two rails.*facing the center.*whole ring is free/);
+ assert.match(check("relay",undefined,{},"name"),/reset map.*at the dot/);
+ assert.match(check("snake"),/solid brick, 4 × 3 × 3.*stays on the cord.*pull that joint one cube apart.*Win when all 36 cubes make the heart/);
+-assert.match(check("stopper"),/hole.*under the lid.*top is flat/);
+-assert.match(check("keybunch"),/gold key.*one at a time.*in your hand/);
++assert.match(check("stopper"),/hole.*under the lid.*level with the white rim/);
++assert.match(check("keybunch"),/gold key.*one key at a time.*win when.*in your hand/);
+ assert.deepEqual(covered,new Set(Object.keys(PuzzleLab.engines)));
+ console.log("Four spoiler-free play steps checked for all "+covered.size+" families and their rule variants.");
+diff --git a/test_print_fit.js b/test_print_fit.js
+index 5602af3..0b79d64 100644
+--- a/test_print_fit.js
++++ b/test_print_fit.js
+@@ -93,7 +93,7 @@ test("the Key Bunch ring has the promised air above and below the keys",()=>{
+     const part=Object.fromEntries(f.result.parts.map(p=>[p.name,posed(PuzzleCheck.world(p),pose[p.name])]));
+     // The two halves of the ring meet beside the keys: Clip below, Ring above.
+     const reach=(half,key,z)=>straight(part[half],part[key],[0,0,z],{grid:.1}).at;
+-    near(reach("Clip","Round key",2),f.air,"below, "+(pins||"untested"));
++    near(reach("Clip","Clover key",2),f.air,"below, "+(pins||"untested"));
+     near(reach("Ring","Gold key",-2),f.air,"above, "+(pins||"untested"));
+   }
+ });
+diff --git a/test_rig_play.js b/test_rig_play.js
+index a54e5f4..2d521ec 100644
+--- a/test_rig_play.js
++++ b/test_rig_play.js
+@@ -1,4 +1,5 @@
+-// node --test test_rig_play.js. The shared page hooks, run on a tiny made-up puzzle.
++// node --test test_rig_play.js. The shared page hooks, run on a tiny made-up puzzle
++// and on the real puzzles listed below.
+ "use strict";
+ const test=require("node:test"), assert=require("node:assert/strict");
+ const nodes={};
+@@ -8,7 +9,10 @@ const node=()=>({classList:{add(c){this.on=c;},remove(){},toggle(){}},children:[
+ global.matchMedia=()=>({matches:true});
+ global.requestAnimationFrame=()=>1; global.cancelAnimationFrame=()=>{};
+ global.document={addEventListener(){},createElement:node,getElementById:id=>nodes[id]??=node()};
+-for (const f of ["geometry","rig","motion","core","print-fit","forms","play-steps","viewer","player","rig-play","build"]) require("./docs/"+f+".js");
++// The puzzles on the page that use the hooks. Each has ID-mesh.js and ID.js.
++const puzzles=["stopper","keybunch"];
++for (const f of ["geometry","rig","guides","motion","core","print-fit","forms","play-steps","viewer","player","rig-play","build",
++  "solid",...puzzles.flatMap(id=>[id+"-mesh",id])]) require("./docs/"+f+".js");
+ const G=PuzzleGeometry, cube=(name,x)=>G.part(name,G.loft([G.rectangle(8,8),0],[G.rectangle(8,8),8]),"#eeaa3d",[x,0,4]);
+ 
+ // Two blocks on a line of four places. Block A must reach place 3. They cannot pass.
+@@ -23,7 +27,7 @@ PuzzleLab.engines.line={title:"Line",subtitle:"Reach the end",fields:[],printFie
+     const rig={start:[0,1],solution:["B+","B+","A+","A+"],won:s=>s[0]===2,pose:s=>({A:at(s,0),B:at(s,1)}),
+       moves:s=>ways(s).filter(open).map(m=>({id:m.id,to:m.to,say:"Slide "+names[m.i]+(m.d>0?" right.":" left."),path:[{},{[names[m.i]]:at(m.to,m.i)}]})),
+       blocked:s=>ways(s).filter(m=>!open(m)).map(m=>({id:m.id,why:"Blocked.",path:[{},{[names[m.i]]:{dx:at(s,m.i).dx+10*m.d}}]}))};
+-    return {parts,rig,layout:{},walkthrough:PuzzleRig.walkthrough(parts,rig,{start:"Start.",end:"You win!"})};
++    return {parts,rig,layout:{},print:"Print flat.",walkthrough:PuzzleRig.walkthrough(parts,rig,{start:"Start.",end:"You win!"})};
+   },
+   page:{note:"A note.",steps:()=>["One.","Two.","Three.","Win."],info:()=>"2 blocks",kit:()=>"Nothing."}};
+ const make=()=>PuzzleLab.generate("line",1,1,42,{},"none");
+@@ -66,6 +70,13 @@ test("a nudge leans on the stop and ends where it began",()=>{
+   const xs=m.path.map(p=>p.A.dx); assert.equal(xs[0],xs.at(-1)); assert(Math.max(...xs)>1 && Math.max(...xs)<2);
+ });
+ 
++test("a puzzle can add one line on friction to its printing text",()=>{
++  const {page}=PuzzleLab.engines.line, plain=make().print;
++  page.friction="Rub candle wax on it if it drags.";
++  assert.equal(make().print,plain+" "+page.friction);
++  delete page.friction;
++});
++
+ test("the hint search is shortest and respects its cap",()=>{
+   const {rig}=make();
+   assert.equal(PuzzleRigPlay.search(rig,rig.start).length,4);
+@@ -86,3 +97,31 @@ test("a refused worker falls back to short turns on the page",async()=>{
+   await PuzzleBuild.find("plain",1,1,3);
+   assert.equal(PuzzleLab.generate("plain",1,1,3,{},"none").layout.had,false);
+ });
++
++for (const family of puzzles) test(family+" can be won by its hints, undone and told apart in the list",()=>{
++  for (const level of [0,1,2,3]) {
++    const r=PuzzleLab.generate(family,level,1,42,{},"none"), play=new RigPlay(new SolutionPlayer({set(){}}),{canvas:node()});
++    play.render(r,"try");
++    const states=[play.state]; let most=0;
++    for (let n=0;!play.rig.won(play.state);n++) {
++      assert(n<100);
++      const words=play.box.children.map(b=>b.textContent); most=Math.max(most,...words.map(w=>w.length));
++      assert.equal(new Set(words).size,words.length,family+" level "+level+" has two moves with one name");
++      nodes.turnHint.onclick();
++      const named=play.box.children.find(b=>b.classList.on==="suggested"); assert(named,"The hint is in the list");
++      named.onclick(); states.push(play.state);
++    }
++    assert.equal(play.history.length,play.rig.solution.length);
++    assert(most<=70,"A move name of "+most+" letters");
++    while (play.history.length) { states.pop(); nodes.turnUndo.onclick(); assert.deepEqual(play.state,states.at(-1)); }
++  }
++});
++
++test("a puzzle built from the worker's answer is the same puzzle",()=>{
++  for (const family of puzzles) {
++    const {build,defaults}=PuzzleLab.engines[family]; if (build.length<4) continue;
++    const p=defaults(2,1), a=build(p,2,42), b=build(p,2,42,structuredClone({layout:a.layout,parts:a.parts,...a.keep}));
++    assert.deepEqual(b.rig.solution,a.rig.solution); assert.deepEqual(b.layout,a.layout);
++    assert.deepEqual(b.parts.map(p=>p.v.length),a.parts.map(p=>p.v.length));
++  }
++});

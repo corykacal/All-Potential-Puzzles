@@ -1,0 +1,161 @@
+
+section Leaving
+variable {P : Type}
+
+/-- Block `p` can slide along the first axis to `x'`, then along the second to `y'`, then straight
+up, and meets no other block of `L`. -/
+def Leaves (L : List P) (x a y b z h : P → Int) (p : P) (x' y' : Int) : Prop :=
+  ∀ q, q ∈ L → q ≠ p →
+    ((x p + a p ≤ x q ∧ x' + a p ≤ x q) ∨ (x q + a q ≤ x p ∧ x q + a q ≤ x') ∨
+      y p + b p ≤ y q ∨ y q + b q ≤ y p ∨ z p + h p ≤ z q ∨ z q + h q ≤ z p) ∧
+    (x' + a p ≤ x q ∨ x q + a q ≤ x' ∨ (y p + b p ≤ y q ∧ y' + b p ≤ y q) ∨
+      (y q + b q ≤ y p ∧ y q + b q ≤ y') ∨ z p + h p ≤ z q ∨ z q + h q ≤ z p) ∧
+    (x' + a p ≤ x q ∨ x q + a q ≤ x' ∨ y' + b p ≤ y q ∨ y q + b q ≤ y' ∨ z q + h q ≤ z p)
+
+theorem wide (L : List P) (nonempty : ∃ p, p ∈ L) (W D v d : Int)
+    (touch : v = 0 ∨ v + d = D ∨ d = 1) (x a y b z h : P → Int)
+    (size : ∀ p, p ∈ L → 1 ≤ b p ∧ b p ≤ d ∧ 1 ≤ h p ∧ 0 ≤ y p ∧ y p + b p ≤ D ∧
+      0 ≤ x p ∧ x p + a p ≤ W)
+    (apart : ∀ p q, p ∈ L → q ∈ L → p ≠ q → x p + a p ≤ x q ∨ x q + a q ≤ x p ∨
+      y p + b p ≤ y q ∨ y q + b q ≤ y p ∨ z p + h p ≤ z q ∨ z q + h q ≤ z p) :
+    ∃ p, p ∈ L ∧ ∃ x' y', 0 ≤ x' ∧ x' + a p ≤ W ∧ v ≤ y' ∧ y' + b p ≤ v + d ∧
+      Leaves L x a y b z h p x' y' := by
+  obtain ⟨p, hp, y', h1, h2, free⟩ := slot L nonempty v d D touch y b z h
+    (fun p q => x p + a p ≤ x q ∨ x q + a q ≤ x p)
+    (fun p hp => by have := size p hp; omega)
+    (fun p q hp hq ne => by have := apart p q hp hq ne; omega)
+  have sp := size p hp
+  refine ⟨p, hp, x p, y', by omega, by omega, h1, h2, fun q hq ne => ?_⟩
+  have := free q hq ne
+  have := apart p q hp hq (Ne.symm ne)
+  omega
+
+theorem thin (L : List P) (nonempty : ∃ p, p ∈ L) (D u v d : Int)
+    (touch : v = 0 ∨ v + d = D ∨ d = 1) (x a y b z h : P → Int)
+    (size : ∀ p, p ∈ L → a p = 1 ∧ 1 ≤ b p ∧ b p ≤ d ∧ 1 ≤ h p ∧ 0 ≤ y p ∧ y p + b p ≤ D)
+    (apart : ∀ p q, p ∈ L → q ∈ L → p ≠ q → x p + a p ≤ x q ∨ x q + a q ≤ x p ∨
+      y p + b p ≤ y q ∨ y q + b q ≤ y p ∨ z p + h p ≤ z q ∨ z q + h q ≤ z p) :
+    ∃ p, p ∈ L ∧ ∃ x' y', u ≤ x' ∧ x' + a p ≤ u + 1 ∧ v ≤ y' ∧ y' + b p ≤ v + d ∧
+      Leaves L x a y b z h p x' y' := by
+  by_cases on : ∃ p, p ∈ L ∧ x p = u
+  · have mem : ∀ p, p ∈ L.filter (fun p => decide (x p = u)) ↔ p ∈ L ∧ x p = u := by
+      intro p; simp [List.mem_filter]
+    obtain ⟨p, hp, y', h1, h2, free⟩ := slot (L.filter (fun p => decide (x p = u)))
+      (by obtain ⟨p, hp⟩ := on; exact ⟨p, (mem p).2 hp⟩) v d D touch y b z h (fun _ _ => False)
+      (fun p hp => by have := size p ((mem p).1 hp).1; omega)
+      (fun p q hp hq ne => by
+        have hp := (mem p).1 hp
+        have hq := (mem q).1 hq
+        have := apart p q hp.1 hq.1 ne
+        have := size p hp.1
+        have := size q hq.1
+        omega)
+    have hp := (mem p).1 hp
+    have sp := size p hp.1
+    refine ⟨p, hp.1, u, y', by omega, by omega, h1, h2, fun q hq ne => ?_⟩
+    have sq := size q hq
+    by_cases c : x q = u
+    · have := free q ((mem q).2 ⟨hq, c⟩) ne
+      simp only [false_or] at this
+      omega
+    · omega
+  · obtain ⟨p, hp, _, top⟩ := best (fun p => if u ≤ x p then u - x p else x p - u)
+      (fun _ => True) L ⟨nonempty.choose, nonempty.choose_spec, trivial⟩
+    have sp := size p hp
+    refine ⟨p, hp, u, v, by omega, by omega, by omega, by omega, fun q hq ne => ?_⟩
+    have sq := size q hq
+    have t := top q hq trivial
+    have no : x q ≠ u := fun e => on ⟨q, hq, e⟩
+    have ap := apart p q hp hq (Ne.symm ne)
+    refine ⟨?_, by omega, by omega⟩
+    by_cases c : u ≤ x p <;> by_cases c' : u ≤ x q <;> simp only [c, c', if_true, if_false] at t <;>
+      omega
+
+theorem flat (L : List P) (nonempty : ∃ p, p ∈ L) (W D u v w d : Int)
+    (tx : u = 0 ∨ u + w = W) (ty : v = 0 ∨ v + d = D) (x a y b z h : P → Int)
+    (size : ∀ p, p ∈ L → 1 ≤ a p ∧ a p ≤ w ∧ 1 ≤ b p ∧ b p ≤ d ∧ 0 ≤ x p ∧ x p + a p ≤ W ∧
+      0 ≤ y p ∧ y p + b p ≤ D)
+    (apart : ∀ p q, p ∈ L → q ∈ L → p ≠ q → x p + a p ≤ x q ∨ x q + a q ≤ x p ∨
+      y p + b p ≤ y q ∨ y q + b q ≤ y p) :
+    ∃ p, p ∈ L ∧ ∃ x' y', u ≤ x' ∧ x' + a p ≤ u + w ∧ v ≤ y' ∧ y' + b p ≤ v + d ∧
+      Leaves L x a y b z h p x' y' := by
+  rcases tx with tx | tx <;> rcases ty with ty | ty
+  · obtain ⟨p, hp, free⟩ := free_corner L nonempty x a y b
+      (fun p hp => by have := size p hp; omega) apart
+    have sp := size p hp
+    refine ⟨p, hp, 0, 0, by omega, by omega, by omega, by omega, fun q hq ne => ?_⟩
+    have := free q hq ne
+    have := size q hq
+    have := apart p q hp hq (Ne.symm ne)
+    omega
+  · obtain ⟨p, hp, free⟩ := free_corner L nonempty x a (fun p => D - y p - b p) b
+      (fun p hp => by have := size p hp; first | omega | (dsimp only; omega))
+      (fun p q hp hq ne => by have := apart p q hp hq ne; dsimp only; omega)
+    have sp := size p hp
+    refine ⟨p, hp, 0, D - b p, by omega, by omega, by omega, by omega, fun q hq ne => ?_⟩
+    have := free q hq ne
+    have := size q hq
+    have := apart p q hp hq (Ne.symm ne)
+    omega
+  · obtain ⟨p, hp, free⟩ := free_corner L nonempty (fun p => W - x p - a p) a y b
+      (fun p hp => by have := size p hp; first | omega | (dsimp only; omega))
+      (fun p q hp hq ne => by have := apart p q hp hq ne; dsimp only; omega)
+    have sp := size p hp
+    refine ⟨p, hp, W - a p, 0, by omega, by omega, by omega, by omega, fun q hq ne => ?_⟩
+    have := free q hq ne
+    have := size q hq
+    have := apart p q hp hq (Ne.symm ne)
+    omega
+  · obtain ⟨p, hp, free⟩ := free_corner L nonempty (fun p => W - x p - a p) a
+      (fun p => D - y p - b p) b
+      (fun p hp => by have := size p hp; first | omega | (dsimp only; omega))
+      (fun p q hp hq ne => by have := apart p q hp hq ne; dsimp only; omega)
+    have sp := size p hp
+    refine ⟨p, hp, W - a p, D - b p, by omega, by omega, by omega, by omega, fun q hq ne => ?_⟩
+    have := free q hq ne
+    have := size q hq
+    have := apart p q hp hq (Ne.symm ne)
+    omega
+
+/-- The sizes of the opening for which everything can be packed. The box is `W` by `D` by `H` and
+the opening is `[a, a+w)` by `[b, b+d)` in its top. -/
+def Good (W D H a b w d : Int) : Prop :=
+  (a = 0 ∨ a + w = W ∨ w = 1) ∧ (b = 0 ∨ b + d = D ∨ d = 1) ∧
+    (H = 1 ∨ w = 1 ∨ d = 1 ∨ w = W ∨ d = D)
+
+theorem some_leaves (L : List P) (nonempty : ∃ p, p ∈ L) {W D H a b w d : Int}
+    (good : Good W D H a b w d) (ha : 0 ≤ a) (ha' : a + w ≤ W) (hb : 0 ≤ b) (hb' : b + d ≤ D)
+    (x sx y sy z h : P → Int)
+    (size : ∀ p, p ∈ L → 1 ≤ sx p ∧ sx p ≤ w ∧ 1 ≤ sy p ∧ sy p ≤ d ∧ 1 ≤ h p ∧ 0 ≤ x p ∧
+      x p + sx p ≤ W ∧ 0 ≤ y p ∧ y p + sy p ≤ D ∧ 0 ≤ z p ∧ z p + h p ≤ H)
+    (apart : ∀ p q, p ∈ L → q ∈ L → p ≠ q → x p + sx p ≤ x q ∨ x q + sx q ≤ x p ∨
+      y p + sy p ≤ y q ∨ y q + sy q ≤ y p ∨ z p + h p ≤ z q ∨ z q + h q ≤ z p) :
+    ∃ p, p ∈ L ∧ ∃ x' y', a ≤ x' ∧ x' + sx p ≤ a + w ∧ b ≤ y' ∧ y' + sy p ≤ b + d ∧
+      (Leaves L x sx y sy z h p x' y' ∨ Leaves L y sy x sx z h p y' x') := by
+  obtain ⟨gx, gy, g⟩ := good
+  by_cases c1 : w = 1
+  · obtain ⟨p, hp, x', y', h1, h2, h3, h4, l⟩ := thin L nonempty D a b d gy x sx y sy z h
+      (fun p hp => by have := size p hp; omega) apart
+    exact ⟨p, hp, x', y', h1, by omega, h3, h4, .inl l⟩
+  by_cases c2 : d = 1
+  · obtain ⟨p, hp, y', x', h1, h2, h3, h4, l⟩ := thin L nonempty W b a w gx y sy x sx z h
+      (fun p hp => by have := size p hp; omega)
+      (fun p q hp hq ne => by have := apart p q hp hq ne; omega)
+    exact ⟨p, hp, x', y', h3, h4, h1, by omega, .inr l⟩
+  by_cases c3 : w = W
+  · obtain ⟨p, hp, x', y', h1, h2, h3, h4, l⟩ := wide L nonempty W D b d gy x sx y sy z h
+      (fun p hp => by have := size p hp; omega) apart
+    exact ⟨p, hp, x', y', by omega, by omega, h3, h4, .inl l⟩
+  by_cases c4 : d = D
+  · obtain ⟨p, hp, y', x', h1, h2, h3, h4, l⟩ := wide L nonempty D W a w gx y sy x sx z h
+      (fun p hp => by have := size p hp; omega)
+      (fun p q hp hq ne => by have := apart p q hp hq ne; omega)
+    exact ⟨p, hp, x', y', h3, h4, by omega, by omega, .inr l⟩
+  have one : H = 1 := by omega
+  obtain ⟨p, hp, x', y', h1, h2, h3, h4, l⟩ := flat L nonempty W D a b w d (by omega) (by omega)
+    x sx y sy z h (fun p hp => by have := size p hp; omega)
+    (fun p q hp hq ne => by
+      have := apart p q hp hq ne; have := size p hp; have := size q hq; omega)
+  exact ⟨p, hp, x', y', h1, h2, h3, h4, .inl l⟩
+
+end Leaving

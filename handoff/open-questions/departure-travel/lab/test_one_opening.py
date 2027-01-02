@@ -1,4 +1,4 @@
-"""Finite checks for research/spaces/one_opening.md.  Run time about 10 seconds.
+"""Finite checks for research/spaces/one_opening.md.  Run time under a second.
 
 1. Floating-core shell.  Gate positions form a circle with one vertex and one
    edge.  A q-simplex of the solution space is a word of gate positions in which

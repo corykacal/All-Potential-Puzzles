@@ -237,14 +237,17 @@ def ferry():
 
 
 def klotski():
-    # a small one: 2 by 2 block, tray 4 by 3
-    rows = ["AABB", "KKC.", "KKD."]
-    parts = flat(rows)
-    goal = {"in": {"K": [[2 * CELL - CELL // 4, -CELL // 4, None], [2 * CELL + CELL // 4, CELL // 4, None]]}}
+    # found by a random search over small sets of blocks: 334 places, and the big
+    # block needs 48 single cell slides to reach the upper right corner
+    blocks = [(2, 2), (2, 1), (1, 1), (1, 2), (2, 1), (1, 2), (1, 1)]
+    places = [(0, 1), (0, 0), (1, 3), (3, 1), (2, 0), (2, 1), (0, 3)]
+    names = ["K", "A", "B", "C", "D", "E", "F"]
+    parts = {n: block(x, y, 0, x + w, y + h, 1) for n, (w, h), (x, y) in zip(names, blocks, places)}
+    goal = at(K=(2, 1, 0))
     for gap in (0, 400):
-        write("klotski_small" + ("_gap" if gap else ""), {"Tray": tray(4, 3)}, parts, goal=goal, gap=gap,
-              note="Bring the two by two block to the right wall. All parts are blocks.",
-              source="grid_check.py")
+        write("klotski_small" + ("_gap" if gap else ""), {"Tray": tray(4, 4)}, parts, goal=goal, gap=gap,
+              note="Bring the two by two block K to the upper right corner. All parts are blocks.",
+              source="a separate search over block corners: 334 places, 48 single cell slides", solvable=True, placements=334, single_cell_moves=48)
 
 
 def false_twin():
