@@ -94,7 +94,7 @@ Three fresh judges scored every puzzle on the website from its own start and sol
 | Tilt | 6.3 | 6.7 | 5.7 | **6.2** | Improve | Flags are small, and one maze is soon memorised. | Large coloured goals and swappable boards. |
 | Relay | 8.7 | 5.7 | 3.3 | **5.9** | Improve | Three crossings are over in a minute. | Lead with five crossings, or a set of three. |
 | Roll | 5.7 | 5.7 | 5.7 | **5.7** | Improve | The bridges do not show which rolls are allowed. | Bridges that visibly block the die. |
-| Dials | 5.7 | 5.3 | 3.7 | **4.9** | Rebuild | 73 crossings are a chore. | 20 to 25 crossings with real dead ends. |
+| Dials | 5.7 | 5.3 | 3.7 | **4.9** | Rebuild, done | 73 crossings are a chore. | 20 to 25 crossings with real dead ends. |
 | Ferry, Grips | 4.7 | 4.0 | 4.3 | **4.3** | Retire | Lifting a piece out feels like cheating. | Mark the target on the tray floor. |
 | Toggles | 5.7 | 3.0 | 3.0 | **3.9** | Retire | The rule is on a strip of text. | Pegs that physically block each other. |
 | Blackout | 3.0 | 4.3 | 4.0 | **3.8** | Retire | Nothing shows that blocking light is the goal. | A light underneath that goes out when solved. |
@@ -119,8 +119,9 @@ Retire means leave it off the website. The theorem, code and research stay.
 | Landslide | 7.3 | 6.7 | 6.3 | **6.8** | Finish | All three guessed the goal and the tilting from the pictures alone. Show the tipping in the shape of the box, and include easier starts. One sticking bar would spoil a 22-tilt solution, so test the slide with a print first. |
 | Flush Cube | 5.2 | 6.3 | 6.3 | **5.9** | Fix once | Mean of two rounds, 6.1 and 5.8. All three named the goal from the pictures alone. The pegs and mazes look busy. Make the pegs bigger and brighter, coloured like the plate they belong to, and simplify the cut-outs. Give closing the cube a reward, such as a picture that runs across the closed faces. |
 | Drawers, redesigned | 6.7 | 7.3 | 5.7 | **6.6** | Finish | All three wanted the ruby out of its barred drawer before reading anything. All three also said the grey mazes on top are too busy. Use fewer, bolder bars, each in its own colour with a ring to match. |
+| Dials, rebuilt | 6.0 | 6.0 | 6.0 | **6.0** | Finish, on the line | The same judges gave the first Dials 4.6, without knowing the two were related. Depth rose from 3.3 to 6.0. The slots still look busy, the exit is not marked, and most of the lower disc is hidden, so dead ends can feel like guesswork. Mark the exit first. Then try a clear top disc, or a stronger contrast below it. |
 
-For comparison, in the Loom round Key Bunch scored 6.9, Sliders 5.1 and Dials 4.9. In the Landslide round Key Bunch scored 7.0, Tilt 5.7, Sliders 5.0 and Dials 4.6. In the Flush Cube round Key Bunch scored 6.9, Sliders 5.2, Relay 5.2 and Tilt 4.6. In the Drawers round Key Bunch scored 6.6, Flush Cube 5.8, Sliders 5.1 and Relay 5.0. The first Drawers scored 5.4 from its start picture alone.
+For comparison, in the Loom round Key Bunch scored 6.9, Sliders 5.1 and Dials 4.9. In the Landslide round Key Bunch scored 7.0, Tilt 5.7, Sliders 5.0 and Dials 4.6. In the Flush Cube round Key Bunch scored 6.9, Sliders 5.2, Relay 5.2 and Tilt 4.6. In the Drawers round Key Bunch scored 6.6, Flush Cube 5.8, Sliders 5.1 and Relay 5.0. The first Drawers scored 5.4 from its start picture alone. In the round with the new Dials, Key Bunch scored 6.3, Sliders 5.4 and Relay 4.7.
 
 The judges did not see that random shaking can sometimes open Landslide. Measure how often that happens at each level, and choose boards where it is rare.
 They also did not see that pushing every plate inwards without thinking solves 3 to 20 percent of random Flush Cube scrambles. Keep only scrambles that resist it. Flush Cube is related to Oskar's Cube (1984).

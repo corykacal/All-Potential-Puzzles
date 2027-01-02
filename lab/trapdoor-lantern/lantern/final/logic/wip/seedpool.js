@@ -1,0 +1,2 @@
+// node seedpool.js IN OUT LO HI MIN_DISTANCE : copy boards in range that differ strictly from those already taken
+const fs=require("fs"),X=require("./strict.js"),[,,i,o,lo,hi,md]=process.argv,Q=[];let n=0;for(const l of fs.readFileSync(i,"utf8").trim().split("\n")){const x=JSON.parse(l);if(x.H<+lo||x.H>+hi)continue;const p=X.pack(x.h);if(Q.some(q=>X.dist(p,q)<+md))continue;Q.push(p);fs.appendFileSync(o,l+"\n");n++;}console.log("kept",n);

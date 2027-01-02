@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Gemfall timing</title><pre id="o"></pre><script src="../lantern_c.js"></script><script>
+const q=new URLSearchParams(location.search),n=+(q.get("n")||5),lv=(q.get("lv")||"0123").split("").map(Number),o=[];
+for(const l of lv){const ms=[];let h=0;for(let s=1;s<=n;s++){const t=performance.now(),L=Gemfall.generate(s,l);ms.push(performance.now()-t);for(const c of JSON.stringify([L.solid,L.teeth,L.pocket,L.exit,L.handPath,L.clickPath]))h=Math.imul(h,31)+c.charCodeAt(0)|0;}ms.sort((a,b)=>a-b);o.push(Gemfall.LEVELS[l].name+" seeds 1-"+n+" median "+ms[n>>1].toFixed(0)+" ms, worst "+ms[n-1].toFixed(0)+" ms, hash "+h);}
+document.getElementById("o").textContent=o.join("\n");</script>

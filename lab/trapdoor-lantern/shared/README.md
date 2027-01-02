@@ -1,7 +1,7 @@
 # Shared tools (all mm, z up)
 
 ```
-S=/home/user/work/shared
+S=lab/trapdoor-lantern/shared
 python3 $S/check.py FOLDER                    # reads FOLDER/motion.json; exit 0 pass, 1 fail, 2 bad input
 python3 $S/printability.py FOLDER_OR_STL ...  # STLs in PRINT pose
 node    $S/render.mjs scene.json --out DIR    # PNGs / GIF

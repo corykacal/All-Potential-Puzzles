@@ -12,7 +12,7 @@ async function kit(L) {
   F.core_flex = S.core(K, L, true); F.ring_flex = S.ring(K, L, true); F.roof_flex = H.roof(K, L, true); for (let i = 0; i < 4; i++) F["wheel" + i + "_flex"] = S.wheel(K, L, i, true);
   const gem = K.M.sphere(D.gemR, 96).translate([D.pocketR, 0, 3 * D.pitch + D.gemR + 0.02]).rotate([0, 0, bearing(L.pocket[0])]);
   // bed poses
-  const down = m => { const b = m.boundingBox(); return m.translate([-(b.min[0] + b.max[0]) / 2, -(b.min[1] + b.max[1]) / 2, -b.min[2]]); }, B = {};
+  const down = m => m.translate([0, 0, -m.boundingBox().min[2]]), B = {};
   for (const n in P) B[n] = down(n.startsWith("wheel") ? P[n].rotate([180, 0, 0]) : n.startsWith("bar") ? P[n].rotate([0, 0, -60 * L.sites[+n[3]]]).rotate([0, 90, 0]) : n === "core" ? P[n].rotate([0, 0, -bearing(L.top)]).rotate([-90, 0, 0]).rotate([0, 0, 90]) : P[n]);
   return { K, P, F, gem, B };
 }

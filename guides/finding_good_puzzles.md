@@ -51,6 +51,7 @@ Two habits caused most of this. We started from a theorem and looked for an obje
 - **Landslide:** a star coin is shut in a box, and a cup with the same star waits outside. The matching shapes state the goal without a word. It beat Sliders by nearly two points with much the same bars, because something gets out.
 - **Flush Cube:** the same goal as Flush, which scored 3.9, but here the plates close up a cube. It scored 5.9. A whole shape is a better reward than a row of level ends, but two judges still asked for more: a picture that comes together, or a lid that pops open.
 - **Drawers:** the first version scored 5.4. With a ruby in a barred drawer inside something that looks like furniture, it scored 6.6 and every judge named the goal. The mechanism is the same kind. The treasure and the familiar object made the difference.
+- **Dials, rebuilt:** branches and dead ends with 21 crossings scored 6.0, where the single path with 73 scored 4.6 from the same judges. Fewer moves with real choices made it deeper.
 - **Lantern:** there is a small reward at the end. A marble falls out.
 - **Moonlock:** scored 4.1 from its start picture and 6.1 once people saw the lid come off. Show the win.
 

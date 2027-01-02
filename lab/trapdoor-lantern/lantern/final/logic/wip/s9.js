@@ -1,5 +1,5 @@
 "use strict";
-const G=require("./g2.js"),E=require("./g4.js"),E7=require("./b7.js"),S2=require("./s2.js"),DL=require("./del.js"),R=require("./rich.js"),S5=require("./s5.js");const {rng,offs,node}=G,{rand,mutate}=S2,{B,LB,M,B3,L3,M3,over}=E7;
+const G=require("./g2.js"),E=require("./g4.js"),E7=require("./b7.js"),S2=require("./s2.js"),DL=require("./del.js"),R=require("./rich.js"),S5=require("./s5.js"),X=require("./strict.js");const {rng,offs,node}=G,{rand,mutate}=S2,{B,LB,M,B3,L3,M3,over}=E7;
 const TOOTH=[0,1,2,4,3,5,6];
 let HOLE=0; // 12-bit mask of crossings that must stay empty in this round
 function holes(r,ri,lo,hi){for(;;){let m=0;const n=lo+ri(hi-lo+1);while(G.pop(m)<n)m|=1<<ri(12);let ok=1;for(let i=0;i<4;i++)if(G.pop(m>>(3*i)&7)>1)ok=0;for(let j=0;j<3;j++)if(G.pop(m>>j&0o1111)>2)ok=0;if(ok)return m;}}
@@ -26,7 +26,7 @@ function level(f,base,c0){ // B[f+1] is ready and alignment f+1 chosen; pick ali
     if(f)level(f-1,nb,c0+bm);else starts(nb,c0+bm);if(best.c<=0)return;}}
 function starts(base,c0){const n=G.size,B0=B[0];for(let k=0;k<n;k++){if(node[k]%27)continue;const T=B0[k];if(offs[k*4]===ch[0])continue;const c1=c0+miss(T-base)+over(SP.lo,T)+over(T,SP.hi);
     if(c1>0){if(20+c1<best.c)best={c:20+c1,start:node[k],ch:ch.slice()};continue;}
-    if(leaves<=0)continue;leaves--;ST.leaf++;B[3].set(B3[ch[3]].subarray(0,n));const L=E7.leaf(k,ch),x=E7.texture(L.path),c=Math.min(19,grade(L,x,SP,0));if(c<best.c)best={c,start:node[k],ch:ch.slice(),L,x,mn:L.mn};if(c===0)return;}}
+    if(leaves<=0)continue;leaves--;ST.leaf++;B[3].set(B3[ch[3]].subarray(0,n));const L=E7.leaf(k,ch),x=E7.texture(L.path),c=Math.min(19,grade(L,x,SP,0)+(SP.avoid?.75*X.novelty(L.path,SP.avoid,SP.ms||4):0));if(c<best.c)best={c,start:node[k],ch:ch.slice(),L,x,mn:L.mn};if(c===0)return;}}
 function evaluate(h,sp,want,beam,lim,maxLeaf){ST.ev++;if(!G.walls(h)||!G.build(sp.cap))return null;E7.nearTable(sp.r);SP=sp;W=want;BE=beam;best={c:lim+1e-9};const b0=best;leaves=maxLeaf;
   // rank exit offsets by the best partner above them
   const q=[];for(let o=0;o<6;o++){if(!E7.seed3(o))continue;let v=99;for(let p=0;p<6;p++){const n=M3[o][p];if(n===255)continue;const ms=miss(n)+(E7.near[2][p]>>o&1?3:0)+.01*Math.abs(n-W[3]);if(ms<v)v=ms;}q.push([v,o]);}

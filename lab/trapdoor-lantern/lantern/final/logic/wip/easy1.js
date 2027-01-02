@@ -1,0 +1,5 @@
+// success per second and solution shapes for Easy by wished hand count and filters
+const K=require("./kick.js"),G=require("./g2.js"),X=require("./strict.js"),S9=require("./s9.js");const secs=+process.argv[2],cases=JSON.parse(process.argv[3]);
+for(const c of cases){const t0=Date.now();let n=0,hit=0,ev=0;const sh={},Z=[];const r=G.rng(5),ri=n=>Math.floor(r()*n);while(Date.now()-t0<secs*1000){const sp={lo:8,hi:11,cap:250,retr:.125,...c},H=sp.lo+ri(sp.hi-sp.lo+1);let w;for(let q=0;q<99;q++){w=[0,0,0,H];for(let f=0;f<3;f++){w[f]=2+ri(3);w[3]-=w[f];}if(w[3]>=2&&w[3]<=4)break;}
+  const z=K.run([{h:{solid:[1,1,1,1],teeth:[[0,0,0],[0,0,0],[0,0,0],[0,0,0]]},mn:w}],0,++n+1000,{budget:15000,stale:500,heat1:3,heat2:2,leaves:20,beam:[1,1,1,2],mode:0,sp});ev+=z.used;if(z.h){hit++;const s=X.shape(z.x.mv,z.x.per);if(!Z.some(q=>X.sdist(s,q)<4))Z.push(s);const k=z.H+":"+z.x.mv.map(m=>"ABCDxyz"[m]).join("");sh[k]=(sh[k]||0)+1;}}
+  const T=(Date.now()-t0)/1000;console.log(JSON.stringify(c),"hit/s",(hit/T).toFixed(2),"hits",hit,"shape groups",Z.length,"evals/s",(ev/T).toFixed(0),Object.keys(sh).slice(0,6).join(" "));}

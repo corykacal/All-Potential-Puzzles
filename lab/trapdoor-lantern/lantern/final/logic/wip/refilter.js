@@ -1,0 +1,2 @@
+// node refilter.js IN OUT : keep boards that differ in hardware (>=8) and in solution shape (>=4)
+const fs=require("fs"),X=require("./strict.js"),[,,i,o]=process.argv,Q=[],Z=[];let n=0;for(const l of fs.readFileSync(i,"utf8").trim().split("\n")){const x=JSON.parse(l);if(!x.x){const per=x.mn;x.x={mv:x.mv,per,share:x.share};}const p=X.pack(x.h),s=X.shape(x.x.mv,x.x.per);if(Q.some(q=>X.dist(p,q)<8)||Z.some(q=>X.sdist(s,q)<4))continue;Q.push(p);Z.push(s);fs.appendFileSync(o,JSON.stringify(x)+"\n");n++;}console.log(i,"kept",n);

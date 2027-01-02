@@ -1,0 +1,7 @@
+"use strict";
+// node make_layouts.js LEVEL [SEEDS] : of seeds 1..SEEDS write the four whose solutions and hardware differ most to ../layouts
+const fs=require("fs"),path=require("path"),G=require("../lantern_c.js"),X=require("./strict.js"),lv=+process.argv[2],n=+process.argv[3]||12,dir=path.join(__dirname,"..","layouts"),name=G.LEVELS[lv].name.toLowerCase();
+const A=[];for(let s=1;s<=n;s++){const L=G.generate(s,lv),per=[0,0,0,0],mv=[];L.handPath.slice(1).forEach((t,k)=>{const u=L.handPath[k];per[u[7]]++;mv.push([0,1,2,3,4,5,6].find(p=>u[p]!==t[p]));});A.push({L,p:X.pack(L),s:X.shape(mv,per)});}
+const d=(a,b)=>X.sdist(a.s,b.s)+X.dist(a.p,b.p)/2;let best=null;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)for(let e=c+1;e<n;e++){const q=[a,b,c,e];let m=99;for(let i=0;i<4;i++)for(let j=0;j<i;j++)m=Math.min(m,d(A[q[i]],A[q[j]]));const hs=new Set(q.map(i=>A[i].L.hands)).size;if(!best||m+hs*.5>best.v)best={v:m+hs*.5,q,m};}
+for(const f of fs.readdirSync(dir))if(f.endsWith("_"+name+".json"))fs.unlinkSync(path.join(dir,f));
+for(const i of best.q.sort((a,b)=>A[a].L.hands-A[b].L.hands)){const L=A[i].L,R=G.report(L);fs.writeFileSync(path.join(dir,"seed"+L.seed+"_"+name+".json"),JSON.stringify({...L,report:R})+"\n");console.log(L.levelName.padEnd(6),"seed",String(L.seed).padEnd(2),L.made.padEnd(6),L.hands+"h",L.clicks+"c",R.floorHandsMin.map((a,i)=>a===R.floorHandsMax[i]?a:a+"-"+R.floorHandsMax[i]).join(" "),"|",R.moves.map(m=>"ABCDxyz"[m[0]]+(m[1]>0?"+":"")+m[1]).join(" "));}

@@ -1,5 +1,5 @@
 // compare staged evaluator with the old bfs on random hardware+markers
-const F=require("./fast.js"),O=require("/home/user/work/lantern/variant_c/lantern_c.js");
+const F=require("./fast.js"),O=require("../../../variant_c/lantern_c.js");
 const r=F.rng(5),ri=n=>Math.floor(r()*n);let n=0,bad=0,solv=0;
 for(let q=0;q<6000;q++){const h={solid:[0,0,0,0].map(()=>1+ri(62)),teeth:[0,0,0,0].map(()=>[0,0,0].map(()=>[0,1,2,4,3,5,6][ri(7)]))};
  const pocket=[0,0,0,0].map(()=>ri(6)),exit=ri(6);
