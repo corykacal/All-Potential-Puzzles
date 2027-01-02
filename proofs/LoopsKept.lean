@@ -1,7 +1,5 @@
 /-!
-WORK IN PROGRESS. So far this file holds the definitions, the basic facts about walks and loops,
-no_loops, same_loops, the stacking of machines, rods_keep_loops and split_keeps_loops. Still
-unproved: every_puzzle_keeps_loops.
+WORK IN PROGRESS. All theorems below are proved. The text that explains them is not finished.
 
 Every puzzle can be rebuilt from parts that only get in each other's way two at a time, and the
 new machine has the same solutions and the same loops.
@@ -1228,5 +1226,190 @@ loops as the puzzle that the long rules write. -/
 theorem split_keeps_loops [Listed J] {m : Nat} (rule : J → Fin (m + 1) → List (V × Bool))
     (S : Sharp rule) : SameLoops Sum.inl (Written rule) (Full fun x => Chain (Holds rule x)) :=
   same_loops (chain_pointer.tight S)
+
+/-! ### Step 5. Every puzzle
+
+Let `R` be any set of legal positions of `n` pieces. Every illegal position `p` gives one long
+rule: some piece is not where `p` has it. Cut this rule into `n + 2` blocks. The first and the
+last block are empty, and block `k + 1` holds the literal of piece `k`. Then every short rule
+has at most three literals, and it gets one rod. -/
+
+/-- The illegal positions. -/
+abbrev Bad {n : Nat} (R : (Fin n → Bool) → Prop) : Type := {p : Fin n → Bool // ¬ R p}
+
+/-- Every position of `n` pieces. -/
+def positions : (n : Nat) → List (Fin n → Bool)
+  | 0 => [fun i => i.elim0]
+  | n + 1 => (positions n).bind fun p =>
+      [fun i => Fin.cases (motive := fun _ => Bool) false p i,
+       fun i => Fin.cases (motive := fun _ => Bool) true p i]
+
+theorem positions_complete : ∀ (n : Nat) (p : Fin n → Bool), p ∈ positions n
+  | 0, p => by
+    have e : p = fun i => i.elim0 := funext fun i => i.elim0
+    rw [e]
+    exact List.mem_cons_self _ _
+  | n + 1, p => by
+    refine List.mem_bind.2 ⟨fun i => p i.succ, positions_complete n _, ?_⟩
+    have e : p = fun i => Fin.cases (motive := fun _ => Bool) (p 0) (fun i => p i.succ) i := by
+      funext i
+      refine Fin.cases ?_ (fun j => ?_) i <;> rfl
+    cases h : p 0 with
+    | false => rw [h] at e; rw [e]; exact List.mem_cons_self _ _
+    | true =>
+      rw [h] at e; rw [e]
+      exact List.mem_cons_of_mem _ (List.mem_cons_self _ _)
+
+open Classical in
+noncomputable instance {n : Nat} (R : (Fin n → Bool) → Prop) : Listed (Bad R) where
+  all := (positions n).filterMap fun p => if h : R p then none else some ⟨p, h⟩
+  complete := fun ⟨p, h⟩ =>
+    List.mem_filterMap.2 ⟨p, positions_complete n p, dif_neg h⟩
+
+section Every
+
+variable {n : Nat} {R : (Fin n → Bool) → Prop}
+
+/-- The blocks of the long rule against the position `p`. -/
+def against (p : Fin n → Bool) : Fin (n + 2) → List (Fin n × Bool)
+  | ⟨0, _⟩ => []
+  | ⟨k + 1, _⟩ => if h : k < n then [(⟨k, h⟩, !p ⟨k, h⟩)] else []
+
+theorem against_mem {p : Fin n → Bool} {k : Fin (n + 2)} {l : Fin n × Bool}
+    (h : l ∈ against p k) : l.2 = !p l.1 := by
+  obtain ⟨k, hk⟩ := k
+  cases k with
+  | zero => exact absurd h (List.not_mem_nil _)
+  | succ k =>
+    by_cases q : k < n
+    · simp only [against, dif_pos q, List.mem_singleton] at h
+      rw [h]
+    · simp only [against, dif_neg q] at h
+      exact absurd h (List.not_mem_nil _)
+
+theorem against_sharp : Sharp fun p : Bad R => against p.1 := by
+  intro p v k k' h h'
+  have a := against_mem h
+  have b := against_mem h'
+  rw [← a] at b
+  exact Bool.noConfusion b
+
+/-- The long rules against all illegal positions write the puzzle. -/
+theorem against_written (x : Fin n → Bool) :
+    Written (fun p : Bad R => against p.1) x ↔ R x := by
+  constructor
+  · intro h
+    refine Classical.byContradiction fun no => ?_
+    obtain ⟨k, l, m, e⟩ := h ⟨x, no⟩
+    have f : l.2 = !x l.1 := against_mem m
+    rw [e] at f
+    revert f
+    cases l.2 <;> simp
+  · intro ok p
+    obtain ⟨i, d⟩ := differ fun e : x = p.1 => p.2 (e ▸ ok)
+    refine ⟨⟨i.val + 1, by omega⟩, (i, !p.1 i), ?_, ?_⟩
+    · simp only [against, dif_pos i.isLt, List.mem_singleton]
+    · show x i = !p.1 i
+      revert d
+      cases x i <;> cases p.1 i <;> simp
+
+/-- The three literals for which the rod `(p, k)` can stand. They name links of the rule against
+`p` and at most one piece of the puzzle. -/
+def literal : Bad R × Fin (n + 2) → Fin 3 → (Fin n ⊕ Bad R × Fin (n + 1)) × Bool
+  | (p, ⟨0, _⟩) => fun _ => (.inr (p, ⟨0, Nat.succ_pos n⟩), true)
+  | (p, ⟨k + 1, _⟩) =>
+    if h : k < n then fun
+      | 0 => (.inr (p, ⟨k, Nat.lt_succ_of_lt h⟩), false)
+      | 1 => (.inl ⟨k, h⟩, !p.1 ⟨k, h⟩)
+      | 2 => (.inr (p, ⟨k + 1, Nat.succ_lt_succ h⟩), true)
+    else fun _ => (.inr (p, ⟨n, Nat.lt_succ_self n⟩), false)
+
+theorem three {P : Fin 3 → Prop} : (∃ t, P t) ↔ P 0 ∨ P 1 ∨ P 2 := by
+  constructor
+  · intro ⟨t, h⟩
+    match t, h with
+    | 0, h => exact Or.inl h
+    | 1, h => exact Or.inr (Or.inl h)
+    | 2, h => exact Or.inr (Or.inr h)
+  · intro h
+    rcases h with h | h | h <;> exact ⟨_, h⟩
+
+theorem literal_sharp (r : Bad R × Fin (n + 2)) (t t' : Fin 3)
+    (e : (literal r t).1 = (literal r t').1) : (literal r t).2 = (literal r t').2 := by
+  obtain ⟨p, k, hk⟩ := r
+  cases k with
+  | zero => rfl
+  | succ k =>
+    by_cases h : k < n
+    · simp only [literal, dif_pos h] at e ⊢
+      match t, t' with
+      | 0, 0 => rfl
+      | 1, 1 => rfl
+      | 2, 2 => rfl
+      | 0, 1 => simp at e
+      | 1, 0 => simp at e
+      | 1, 2 => simp at e
+      | 2, 1 => simp at e
+      | 0, 2 => simp at e
+      | 2, 0 => simp at e
+    · simp only [literal, dif_neg h]
+
+/-- The short rules, written with three literals each, say the same as the chains. -/
+theorem literal_chain (s : Fin n ⊕ Bad R × Fin (n + 1) → Bool) :
+    (∀ r, ∃ t, s (literal r t).1 = (literal r t).2) ↔
+      Full (fun x => Chain (Holds (fun p : Bad R => against p.1) x)) s := by
+  have one : ∀ (p : Bad R) (k : Fin (n + 2)),
+      (∃ t, s (literal (p, k) t).1 = (literal (p, k) t).2) ↔
+        (on (fun i => look .inr s (p, i)) k.val = true →
+          Holds (fun p : Bad R => against p.1) (look .inl s) p k ∨
+            on (fun i => look .inr s (p, i)) (k.val + 1) = true) := by
+    intro p ⟨k, hk⟩
+    rw [three]
+    cases k with
+    | zero =>
+      simp only [literal, on, Holds, against, look, or_self, dif_pos (Nat.succ_pos n)]
+      simp
+    | succ k =>
+      by_cases h : k < n
+      · simp only [literal, on, Holds, against, look, dif_pos h, dif_pos (Nat.lt_succ_of_lt h),
+          dif_pos (Nat.succ_lt_succ h)]
+        cases s (.inr (p, ⟨k, Nat.lt_succ_of_lt h⟩)) <;> simp
+      · have e : k = n := by omega
+        subst e
+        simp only [literal, on, Holds, against, look, dif_neg h, dif_pos (Nat.lt_succ_self k),
+          dif_neg (Nat.lt_irrefl (k + 1))]
+        simp
+  exact ⟨fun h p k => (one p k).1 (h (p, k)), fun h r => (one r.1 r.2).2 (h r.1 r.2)⟩
+
+end Every
+
+/-- **Every puzzle keeps its loops.** Let `R` be any set of legal positions of `n` pieces. There
+is a machine of plates and rods that has the same solutions and the same loops. It has the `n`
+plates of the puzzle, `n + 1` hidden plates and `n + 2` rods for each illegal position. A plate
+has two places and a rod has two bits, so four places. Each condition is about one plate and one
+rod. -/
+theorem every_puzzle_keeps_loops {n : Nat} (R : (Fin n → Bool) → Prop) :
+    ∃ fits : Fin n ⊕ Bad R × Fin (n + 1) → Bad R × Fin (n + 2) → Bool → Bool → Bool → Prop,
+      SameLoops (fun i => Sum.inl (Sum.inl i)) R fun s =>
+        ∀ plate rod,
+          fits plate rod (s (.inl plate)) (s (.inr (rod, false))) (s (.inr (rod, true))) := by
+  refine ⟨fun plate rod b p q => (literal rod (pick p q)).1 = plate →
+    b = (literal rod (pick p q)).2, ?_⟩
+  have long := split_keeps_loops (fun p : Bad R => against p.1) against_sharp
+  have rods := rods_keep_loops (literal (R := R)) literal_sharp
+  have e1 : Written (fun p : Bad R => against p.1) = R :=
+    funext fun x => propext (against_written x)
+  have e2 : (fun s => ∀ r, ∃ t, s (literal (R := R) r t).1 = (literal r t).2) =
+      Full fun x => Chain (Holds (fun p : Bad R => against p.1) x) :=
+    funext fun s => propext (literal_chain s)
+  rw [e1] at long
+  rw [e2] at rods
+  have all := long.comp rods
+  have e3 : Full (Rods (literal (R := R))) = fun s => ∀ plate rod,
+      (literal rod (pick (s (.inr (rod, false))) (s (.inr (rod, true))))).1 = plate →
+        s (.inl plate) = (literal rod (pick (s (.inr (rod, false))) (s (.inr (rod, true))))).2 :=
+    funext fun s => propext ⟨fun h plate rod e => e ▸ h rod, fun h rod => h _ rod rfl⟩
+  rw [e3] at all
+  exact all
 
 end LoopsKept
