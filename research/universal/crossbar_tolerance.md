@@ -2,7 +2,7 @@
 
 **Short answer.** Keep the 9 mm pitch and the 7 mm lane. Give every bar 0.5 mm of air on each side instead of 0.35 mm. In Flush also make the pins 5.6 mm thick and the round home place 4.8 mm in radius. Then stiff parts still slide when every printed side is up to 0.2 mm off, and no shaking, turning or moving of several bars at once gets a pin past a wall. This is proven for bars that shift and turn in the plane. The allowance for tilt is only checked with random samples. If test prints stay within 0.1 mm, the present 0.35 mm is enough. Beyond 0.17 mm a bar can bind.
 
-Too little air and a bar binds. Too much and the bars can shift and turn together until a pin slips past a wall. [tolerance.py](tolerance.py) gives the distance to both in millimetres, for the sizes in [flush-parts.js](../flush-parts.js) and [drawers-parts.js](../drawers-parts.js) and for any others.
+Too little air and a bar binds. Too much and the bars can shift and turn together until a pin slips past a wall. [tolerance.py](../../lab/flush-drawers/theory/tolerance.py) gives the distance to both in millimetres, for the sizes in [flush-parts.js](../../lab/flush-drawers/flush-parts.js) and [drawers-parts.js](../../lab/flush-drawers/drawers-parts.js) and for any others.
 
 - **Cheat margin:** how much further every pin could still drift before the guarantee ends. Bending of the parts has to fit into it.
 - **Jam margin:** the air that is left at the tightest place. Negative means that parts may not fit.
@@ -41,7 +41,7 @@ margins(q, error=.2)  # cheat 0.43, jam 0.10, and what they are made of
 
 From another language, send JSON to `python tolerance.py -`. What `frame()` of a parts file returns can be used as `q`.
 
-**Status words.** *Proven*: a complete written proof is below. None of them has been checked in Lean or by a second reader. *Checked*: [test_tolerance.py](test_tolerance.py) tests it up to the size given. *Open*: neither.
+**Status words.** *Proven*: a complete written proof is below. None of them has been checked in Lean or by a second reader. *Checked*: [test_tolerance.py](../../lab/flush-drawers/theory/test_tolerance.py) tests it up to the size given. *Open*: neither.
 
 ## The model
 
@@ -153,10 +153,10 @@ How far surfaces are really off, the thick first layer, warping of long bars, fr
 
 ## Beside the other notes
 
-- [crossbar_windows.md](../../../research/universal/crossbar_windows.md) uses the same rounding when every closed place blocks a square of half a pitch. Here that square is larger by the drift, and turning, tilt and print error become numbers. [crossbar_retract.md](../../../research/universal/crossbar_retract.md) assumes exact sliders.
-- [cam_bank.md](../../../research/puzzles/cam_bank.md) and [guided_robustness.md](../../../research/universal/guided_robustness.md) do similar work for other mechanisms.
-- [loose_path.md](../../../research/universal/loose_path.md) and [loose_dimension.md](../../../research/universal/loose_dimension.md) show that other devices keep the whole space of solutions when the looseness is small enough, without a size. Nothing here contradicts them or depends on them.
-- `tolerance_topology` in [known.md](../../../index/known.md) answers a related question for discs. While the clearance grows, the shape of the space of positions can change only where no direction widens all tight gaps at once. That tells where to look for a change. The theorem above gives a size below which nothing changes for crossed bars, but only for which legal positions can be reached from each other, not for the whole shape of the space. `pair_spaces` and `toleranced_assembly` in the same list are earlier programs for tolerances.
+- [crossbar_windows.md](crossbar_windows.md) uses the same rounding when every closed place blocks a square of half a pitch. Here that square is larger by the drift, and turning, tilt and print error become numbers. [crossbar_retract.md](crossbar_retract.md) assumes exact sliders.
+- [cam_bank.md](../puzzles/cam_bank.md) and [guided_robustness.md](guided_robustness.md) do similar work for other mechanisms.
+- [loose_path.md](loose_path.md) and [loose_dimension.md](loose_dimension.md) show that other devices keep the whole space of solutions when the looseness is small enough, without a size. Nothing here contradicts them or depends on them.
+- `tolerance_topology` in [known.md](../../index/known.md) answers a related question for discs. While the clearance grows, the shape of the space of positions can change only where no direction widens all tight gaps at once. That tells where to look for a change. The theorem above gives a size below which nothing changes for crossed bars, but only for which legal positions can be reached from each other, not for the whole shape of the space. `pair_spaces` and `toleranced_assembly` in the same list are earlier programs for tolerances.
 - `printed_fits` in the same list collects measured fits of round joints, where 0.3 to 0.4 mm on each side slides but is loose. No measurement of flat sliding parts is known there. The 0.5 mm recommended here follows from the assumed error, not from prints.
 
 ## Related work

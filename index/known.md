@@ -952,6 +952,24 @@ Search the web before proving something, then record here what was found. `says`
 - for: T
 - where: research/universal/guided_robustness.md
 
+### kinematic_tolerance
+- cite: Davis, Kinematic tolerance and the topology of configuration space, 2007, https://cs.nyu.edu/~ed1/papers/path.pdf
+- says: For some positive tolerance slightly smaller shapes keep a nearby configuration space. Uniformly shrunk and grown shapes bound the rest, and small bumps can cut off islands.
+- read: statements of the theorems
+- gives: Small looseness is harmless in principle. It gives no size and no statement for many bars.
+- use: Shrink and grow the drawn parts by the print error.
+- for: T
+- where: research/universal/crossbar_tolerance.md
+
+### two_corner_friction
+- cite: Classical. Zhang and others, 2019, https://doi.org/10.1098/rsos.190476, crediting Simunovic and Whitney, and the 2 to 1 rule, https://pbclinear.com/Blog/2012/February/Cantilevered-Loads-and-the-2-1-Ratio
+- says: A stiff slide pushed at distance a from its middle line can lock when its guided length is less than 2a times the friction number.
+- read: secondary sources. A short proof is in the note.
+- gives: A friction check for sliding parts. Weight and springs are not covered.
+- use: Keep guided length over width well above the friction number.
+- for: T
+- where: research/universal/crossbar_tolerance.md
+
 ## Difficulty and generating puzzles
 
 ### sokoban_decomposition

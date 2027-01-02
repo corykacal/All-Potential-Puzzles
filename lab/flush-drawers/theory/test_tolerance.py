@@ -343,7 +343,7 @@ class Parts(unittest.TestCase):
 class Note(unittest.TestCase):
     def test_table(self):
         """The note shows the numbers that the program computes."""
-        with open(os.path.join(HERE, "tolerance.md"), encoding="utf8") as f:
+        with open(os.path.join(HERE, "..", "..", "..", "research", "universal", "crossbar_tolerance.md"), encoding="utf8") as f:
             note = f.read()
         for line in T.table():
             self.assertIn(line, note)

@@ -129,6 +129,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can the same nine tiles reassemble with every adjacency changed? | [Crossgrain](puzzles/comb_puzzle.md) · [Independent checker](../lab/test_comb_puzzle.py) |
 | Can four sliders force a unique 78-click solution? | [Crossbar 78](universal/crossbar.md) · [Continuous proof](universal/crossbar_retract.md) · [Travel curve](universal/crossbar_travel.md) |
 | Can stopping a slider halfway save a push, and which slotted plates print in one piece? | [Crossbar windows](universal/crossbar_windows.md) · [Tests](../lab/test_crossbar_windows.py) |
+| How loose may crossed bars be before they cheat or jam? | [Crossbar tolerance](universal/crossbar_tolerance.md) · [Tests](../lab/flush-drawers/theory/test_tolerance.py) |
 | Can a rotating shaft enforce any choice of three slider conditions? | [Cam Bank](puzzles/cam_bank.md) · [Layout and replay](../lab/cam_bank.py) |
 | Can two mechanisms force extra moves that neither requires alone? | [Handoff](departure/handoff.md) · [Layout and audit](../lab/handoff.py) |
 | Can a physical test avoid adding a spurious loop? | [Triangular selector plates](universal/triangle_selector.md) · [Contact geometry](../lab/triangle_selector.py) |

@@ -2,7 +2,7 @@
 
 Upper bars slide along x and carry the mazes. Lower bars slide along y and carry
 one pin per maze. Every bar has some play in its channel, and every printed
-surface is a little off. tolerance.md has the model and the proofs.
+surface is a little off. research/universal/crossbar_tolerance.md has the model and the proofs.
 
     q = drawers(3, 3, 4)             or flush(2, 2, 5, clear=.5), or what frame()
                                      of the parts files returns, read from JSON

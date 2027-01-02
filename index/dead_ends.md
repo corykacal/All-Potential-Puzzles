@@ -106,3 +106,10 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 - where: research/universal/one_dial.md
 - instead: one_machine_six with a wait.
 - for: A D
+
+### straighten_all_bars
+- tried: Prove that loose bars cannot cheat by moving all shifts straight back to zero at once.
+- why: With more than about 0.05 mm of drift a pin can hit a round corner on the way.
+- where: research/universal/crossbar_tolerance.md
+- instead: Round every bar to its nearest stop. All nearest positions are legal, and motions can be reversed.
+- for: T
