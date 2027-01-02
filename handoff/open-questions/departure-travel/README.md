@@ -56,10 +56,39 @@ All fourteen files in `proofs/` were compiled again after the last change, and e
 | [Exploration for the gears (2,3,4)](partial/unequal_gains) | Programs that point to a value between 5.905 and 5.9162 | `unchecked` | Use them only to guess |
 | [Folding arm tables](partial/folding_tip), [globe checks](partial/globe_review), [polar checks](partial/polar_average), [ball and cage checks](partial/ball_cage_review) | Extra numerical tests. No proof uses them | `computed` samples | None needed |
 
+### Raw files
+
+[partial/raw](partial/raw) holds the working files behind the notes, copied unchanged. **All of them are `unchecked`, and no proof relies on them.** Some have fixed folder names inside and need small edits to run. Left out are compiled files, empty files and copies of programs that are already in `lab/`. Where a note, program or proof exists above, that version replaces the one here.
+
+| Folder in `partial/raw/` | Files |
+|---|---|
+| `drive_opt` | Search for the best program for the gears (2,3,4). `lp.py`, `scan.py`, `tab.py` price the integer rules. `relax.py`, `fd.py`, `fem.py`, `circ.py`, `mlev.py`, `lev2.py`, `refine.py`, `search.py`, `run1.py`, `strips.py` lower the cost on grids. `torn.py`, `strip.py`, `one.py`, `cg.py`, `cg2.py`, `saw.py`, `saw2.py`, `t1.py` price torn programs. `exact.py` solves the optimality system to forty digits. The `.npy` files are the grids they found, the `.pkl` files the sets of programs found by `cg2.py`. `out/torn_programs.md` is an earlier copy of the note |
+| `drive_dual` | A try at the same factor from below. `geo.py` has the lattice and the linear program, `sec.py` and `en.c` lower the cost of a general program, `ev.py` and `look.py` read the grids of `drive_opt`, `exact.py` is the same as there. `o345.txt` is output for the gears (3,4,5) |
+| `one_meter_build` | A try at building a device with one meter and a single sphere. `chi.cpp` to `chi4.cpp` go through small trees of rooms and compute the series of Euler characteristics of the capped play spaces, looking for finite ones. `ratf.py` does this with exact fractions for ten cases. `c3.txt`, `d31.txt`, `d32.txt` are output. Nobody has interpreted it |
+| `globe` | `a.py`, `b.py`, `c.py`, `d.py`, `mc.py` test the inequalities and the charge argument. `arr.py`, `patt.py` and `lab/globe_circles.py` treat tours of great circles, `cf.py` the closed form, `gen.py` starts a Lean file that was never written. Two earlier texts |
+| `review_globe` | `mine/`: an interval check and three numerical attacks on the lower bound. Three earlier texts of the note and its review |
+| `quaternion` | `opt.py`, `opt2.py` lower the mean cost of a polynomial frame by descent. Earlier copies of the note and its filing text |
+| `review_polar` | `t1.py`, tests with wild frames. Three earlier texts. `chk.lean` and `lean/c.lean` are the two proofs with their axioms printed |
+| `folding_arm` | `tri.cpp`, a finer grid for the collapse of plays of two links. A copy of the Lean proof with its axioms printed |
+| `folding_tip` | `explore.py`, `ex.py`, `try1.py`, `try2.py`, `try3.py`: first versions of the tables and random arms in `partial/folding_tip` |
+| `price_handles` | `lp.py`, `c4.py` price short laps. `Part1.lean` to `Part3.lean`, `body2.txt`, `body3.txt` and `chk.lean` are stages of `TwoSliders.lean`, and `edit.py`, `e2.py`, `e3.py`, `e4.py` are the edits between them. Earlier copies of the note and its filing text |
+| `review_two_sliders` | `one/`: the search for a cheaper device with one slider. `opt5.py` has the wrong penalty named above, `b1.npy`, `b2.npy` are its two faulty results. `core.py`, `d5.py`, `t1.py` price devices. `fix.py` and `filing.md` belong to the note on five openings. `Tax.lean` is the proof with its axioms printed |
+| `hidden_sliders` | `run.py`, `run2.py` count wrong readings for variants of the device. `lean/T.lean` is the proof with its axioms printed |
+| `review_ball_cage`, `loose_distance` | First versions of two check programs and a test, `edit.py` with the repairs, and earlier copies of the note and its filing text |
+| `review_four_sphere`, `four_sphere` | `check_device.py` tests the cone device with an identification that is not the identity. `edit.py` and `save.py` hold the repairs. Earlier copies of the note and its filing text |
+| `review_graphs`, `finite_graphs` | `edit.py` with the repairs, an earlier text of the review, earlier copies of the note and its filing text |
+| `review_inner_cut` | Earlier copies of `CenterModulus.lean`, which does not compile, and of its test |
+| `review_stations`, `departure_growth` | The two Lean proofs with their axioms printed |
+| `scratch_checks` | `t.py`, `t2.py` try small stacks with one exit. `ed.py` edits `InnerDiamond.lean`. The `.lean` files are copies of proofs in `proofs/` with their axioms printed, or stages of them |
+| `test_logs` | Output of every test in `lab/` and of every proof in `proofs/`. Proofs that pass print nothing. `test_slider_pool` and `test_tip_push` show an import error because they were started as modules. They pass as scripts |
+
+**Attempts that left no file at all:** both tries at the cone with both endpoints, stations beyond dimension four, the lower bound for hidden sliders, and small shape errors for the ball in a cage. For the second readings of the inner cut and of the square stations only the test files and proofs above exist, and no verdicts.
+
 ## No result
 
 * **Fewest pose dimensions for both endpoints on a cone.** Five or six for the two-wall shell is still undecided. No partial result and no failed route is recorded, so leave its row as it is.
-* **More than six hidden sliders as a lower bound**, **a single sphere from a built device with one meter**, **stations beyond dimension four** and **a dual certificate for (2,3,4)** were also tried. Nothing from these attempts is on file, and that says nothing about whether the routes work.
+* **More than six hidden sliders as a lower bound** and **stations beyond dimension four** were also tried. Nothing from these attempts is on file, and that says nothing about whether the routes work.
+* **A device with one meter and a single sphere** and **a dual certificate for (2,3,4)** left only raw programs and output, listed under Raw files.
 
 ## Routes that failed
 

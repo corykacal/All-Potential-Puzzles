@@ -1,0 +1,8 @@
+proofs/BallMaze.lean:168:21: warning: unused variable `h`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+proofs/BallMaze.lean:170:9: warning: unused variable `h`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+proofs/BallMaze.lean:255:13: warning: unused variable `k1`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+proofs/BallMaze.lean:255:17: warning: unused variable `k2`
+note: this linter can be disabled with `set_option linter.unusedVariables false`

@@ -1,0 +1,136 @@
+
+/-- The times between `t` and `w`, in either order. -/
+def Mid [Line T] (t w u : T) : Prop := (le t u ∧ le u w) ∨ (le w u ∧ le u t)
+
+/-- At the time `t` the traces of two neighbouring motions differ by a hop over `v`. -/
+def Level [Line T] (R : Rules P A) (M : P → Prop) (axes : List A) (path path' : T → P → A → T)
+    (s t : T) (v : P → A → Int) : Prop :=
+  Corner M (path t) v ∧ Corner M (path' t) v ∧ ∀ r r', Trace M axes path s t r →
+    Trace M axes path' s t r' → ∀ z, Same R M
+      (wholes (path s) :: (r ++ (hop axes (path t) v (path' t) ++ z)))
+      (wholes (path s) :: (r' ++ z))
+
+/-- The hop between two neighbouring motions can be carried along over a common corner. -/
+theorem Level.carry (nd : axes.Nodup) (all : ∀ x, x ∈ axes) {path path' : T → P → A → T}
+    (ok : ∀ t, Legal R (path t)) (ok' : ∀ t, Legal R (path' t)) {s t t' : T}
+    (meet : path' s = path s) {v v₀ : P → A → Int} (l : Level R M axes path path' s t v)
+    (st : le s t) (c : ∀ u, Mid t t' u → Corner M (path u) v₀)
+    (c' : ∀ u, Mid t t' u → Corner M (path' u) v₀) : Level R M axes path path' s t' v₀ := by
+  obtain ⟨vt, vt', l⟩ := l
+  have at_t : Mid t t' t := (Continuum.total t t').elim (fun h => Or.inl ⟨le_self _, h⟩)
+    fun h => Or.inr ⟨h, le_self _⟩
+  have at_t' : Mid t t' t' := (Continuum.total t t').elim (fun h => Or.inl ⟨h, le_self _⟩)
+    fun h => Or.inr ⟨le_self _, h⟩
+  refine ⟨c t' at_t', c' t' at_t', fun r r' h h' z => ?_⟩
+  rcases Continuum.total t t' with tt | tt
+  · obtain ⟨r₀, h₀, i⟩ := h.cut nd all ok st tt fun u a b => c u (Or.inl ⟨a, b⟩)
+    obtain ⟨r₁, h₁, j⟩ := h'.cut nd all ok' st tt fun u a b => c' u (Or.inl ⟨a, b⟩)
+    rw [meet] at j
+    have e := h₀.ends all
+    refine (i _).trans ?_
+    refine (hop_hop nd all e (ok t') (c t' at_t') z).trans ?_
+    refine (hop_hop nd all e (ok' t) (c' t at_t) z).symm.trans ?_
+    refine (hop_swap nd all e (ok t) (ok' t) (c t at_t) (c' t at_t) vt vt' _).trans ?_
+    exact (l r₀ r₁ h₀ h₁ _).trans (j z).symm
+  · have e := h.ends all
+    have e' := h'.ends all
+    rw [meet] at e'
+    have g := h.go v₀ tt fun u a b => c u (Or.inr ⟨a, b⟩)
+    have g' := h'.go v₀ tt fun u a b => c' u (Or.inr ⟨a, b⟩)
+    have k := l _ _ g g' (hop axes (path' t) v₀ (path' t') ++ z)
+    have swap := hop_swap nd all (e.hop (v := v₀) (b := path t) all) (ok t) (ok' t) vt vt'
+      (c t at_t) (c' t at_t) (hop axes (path' t) v₀ (path' t') ++ z)
+    have k := swap.symm.trans k
+    simp only [List.append_assoc] at k
+    have a := hop_hop (c := path' t) nd all e (ok t) (c t at_t)
+      (hop axes (path' t) v₀ (path' t') ++ z)
+    have b := hop_hop (c := path' t') nd all e (ok' t) (c' t at_t) z
+    have d := hop_hop (c := path' t') nd all e' (ok' t) (c' t at_t) z
+    have f := hop_self nd all e' (ok' t') (c' t' at_t') z
+    exact (b.symm.trans a.symm).trans (k.trans (d.trans f))
+
+/-- **Traces do not change when a motion is deformed.** A film is a family of motions that depends
+continuously on a number. All its motions start together at the time `a` and end together at the
+time `b`. Then the traces of any two of them are the same route, up to triangles and squares. -/
+theorem trace_film {parts : List P} (allp : ∀ p, p ∈ parts) (nd : axes.Nodup)
+    (all : ∀ x, x ∈ axes) {film : T → T → P → A → T}
+    (cont : ∀ p x, Continuous₂ fun s t => film s t p x) (ok : ∀ s t, Legal R (film s t))
+    (still : ∀ p, ¬ M p → ∀ s t s' t', film s t p = film s' t' p) {a b : T} (ab : le a b)
+    (start : ∀ s s', film s a = film s' a) (finish : ∀ s s', film s b = film s' b) {s s' : T}
+    {r r' : List (P → A → Int)} (h : Trace M axes (film s) a b r)
+    (h' : Trace M axes (film s') a b r') :
+    Same R M (wholes (film s a) :: r) (wholes (film s a) :: r') := by
+  have slice : ∀ s p x, Continuous fun t => film s t p x := fun s p x t u => by
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · obtain ⟨_, _, l, r, i, j, q⟩ := (cont p x s t u).1 h
+      exact ⟨l, r, j.1, j.2, fun w c d => q s w i.1 i.2 c d⟩
+    · obtain ⟨_, _, l, r, i, j, q⟩ := (cont p x s t u).2 h
+      exact ⟨l, r, j.1, j.2, fun w c d => q s w i.1 i.2 c d⟩
+  have base : ∀ s w, Level R M axes (film s) (film w) a a (wholes (film s a)) := fun s w => by
+    refine ⟨corner_wholes M _, by rw [start s w]; exact corner_wholes M _, fun r r' h h' z => ?_⟩
+    have i := h.unique nd all (ok s) .start (hop axes (film s a) (wholes (film s a)) (film s a) ++ z)
+    have j := h'.unique nd all (ok w) .start z
+    rw [start w s] at j ⊢
+    exact (i.trans (hop_self nd all (r := []) ⟨[], rfl⟩ (ok s a) (corner_wholes M _) z)).trans j.symm
+  -- Neighbouring motions have the same traces.
+  have near : ∀ s, Around s fun w => ∀ r r', Trace M axes (film s) a b r →
+      Trace M axes (film w) a b r' → Same R M (wholes (film s a) :: r) (wholes (film s a) :: r') := by
+    intro s
+    have tube : ∃ v, Around s fun w => Level R M axes (film s) (film w) a b v := by
+      refine never_changes (C := fun t => le a t → ∃ v, Around s fun w =>
+        Level R M axes (film s) (film w) a t v) (fun t => ?_) (s := a) (fun _ => ?_) ab
+      · obtain ⟨l, r, l', r', hs, ht, q⟩ := close_corner allp all cont still s t
+        have go : ∀ {x y}, le a x → (∀ u, Mid x y u → lt l' u ∧ lt u r') →
+            (∃ v, Around s fun w => Level R M axes (film s) (film w) a x v) →
+            ∃ v, Around s fun w => Level R M axes (film s) (film w) a y v := by
+          rintro x y ax i ⟨v, k⟩
+          have box : Around s fun w => lt l w ∧ lt w r := ⟨l, r, hs.1, hs.2, fun w c d => ⟨c, d⟩⟩
+          refine ⟨wholes (film s t), (k.and box).mono fun w k => ?_⟩
+          exact k.1.carry nd all (ok s) (ok w) (start w s) ax
+            (fun u m => q s u hs.1 hs.2 (i u m).1 (i u m).2)
+            fun u m => q w u k.2.1 k.2.2 (i u m).1 (i u m).2
+        have first : ∃ v, Around s fun w => Level R M axes (film s) (film w) a a v :=
+          ⟨_, _, _, shift_down s, shift_up s, fun w _ _ => base s w⟩
+        refine ⟨l', r', ht.1, ht.2, fun w lw wr => ⟨fun k at' => ?_, fun k aw => ?_⟩⟩
+        · have i : ∀ u, Mid t w u → lt l' u ∧ lt u r' := fun u m => m.elim
+            (fun m => ⟨lt_of_lt_le ht.1 m.1, lt_of_le_lt m.2 wr⟩)
+            fun m => ⟨lt_of_lt_le lw m.1, lt_of_le_lt m.2 ht.2⟩
+          by_cases aw : le a w
+          · exact go aw (fun u m => i u m.symm) (k aw)
+          · have wa := le_of_lt aw
+            exact go (le_self a) (fun u m => m.elim
+              (fun m => i u (Or.inr ⟨le_trans wa m.1, m.2⟩))
+              fun m => i u (Or.inr ⟨le_trans wa (le_trans at' m.1),
+                le_trans m.2 at'⟩)) first
+        · have i : ∀ u, Mid t w u → lt l' u ∧ lt u r' := fun u m => m.elim
+            (fun m => ⟨lt_of_lt_le ht.1 m.1, lt_of_le_lt m.2 wr⟩)
+            fun m => ⟨lt_of_lt_le lw m.1, lt_of_le_lt m.2 ht.2⟩
+          by_cases at' : le a t
+          · exact go at' i (k at')
+          · have ta := le_of_lt at'
+            exact go (le_self a) (fun u m => m.elim
+              (fun m => i u (Or.inl ⟨le_trans ta m.1, m.2⟩))
+              fun m => i u (Or.inl ⟨le_trans ta (le_trans aw m.1),
+                le_trans m.2 aw⟩)) first
+      · exact ⟨_, _, _, shift_down s, shift_up s, fun w _ _ => base s w⟩
+    obtain ⟨v, k⟩ := tube
+    refine k.mono fun w k r r' h h' => ?_
+    have i := k.2.2 r r' h h' []
+    have j := hop_self nd all (h.ends all) (ok s b) k.1 []
+    rw [finish w s] at i
+    simpa using j.symm.trans i
+  have any := never_changes (C := fun w => ∀ r₁, Trace M axes (film w) a b r₁ →
+      Same R M (wholes (film s a) :: r) (wholes (film s a) :: r₁)) (fun t => (near t).mono
+    fun w k => ⟨fun i r₁ h₁ => ?_, fun i r₁ h₁ => ?_⟩) (s := s) (fun r₁ h₁ => by
+      simpa using h.unique nd all (ok s) h₁ []) (e := s')
+  · exact any r' h'
+  · obtain ⟨r₂, h₂⟩ := trace_exists allp nd all (slice w) (ok w)
+      (fun p np t t' => still p np w t w t') ab
+    have := (k r₁ r₂ h₁ h₂).symm
+    rw [start t s] at this
+    exact (i r₂ h₂).trans this
+  · obtain ⟨r₂, h₂⟩ := trace_exists allp nd all (slice t) (ok t)
+      (fun p np t' t'' => still p np t t' t t'') ab
+    have := k r₂ r₁ h₂ h₁
+    rw [start t s] at this
+    exact (i r₂ h₂).trans this

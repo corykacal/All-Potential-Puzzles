@@ -42,14 +42,32 @@ Two warnings. The theorems on manifolds use two published theorems that were rea
 | Four movers in Lean | `proofs/FourMovers.lean` is accepted by Lean. `four_movers` gives the exact solution set for every complex of dimension at most two. `read_off` turns a play into an edge walk that is no longer than the travel | The converse, a play along a given edge walk with travel equal to its length. No note | Finish `partial/four_movers/M.lean`. It belongs at the end of `FourMovers.lean`, fails in `Cut.and` and `Bent.max2` and ends in a `sorry` in `edge_play`. `K1.lean` is an unfinished replacement for `step_close`, and only needed if the stronger statement is wanted |
 | Limits of departure | `research/universal/departure_limits_review.md` has all verdicts: correct, two theorems after small repairs. `proofs/DepartureLimits.lean` is accepted by Lean and holds finite steps of the proofs | Reasons for the verdicts. The Lean file mentions a note `departure_limits_movers.md` that was never written | Write out the reasons, then compare with `handoff/open-questions/departure-travel` on the number of movers |
 | Median graphs to bars | `lab/median_bars.py` takes a graph, proves that it is not median or prints the bars, contacts and a stud layout. Its tests pass. `proofs/MedianBars.lean` is accepted by Lean: the builder is right, and every tree needs at most two relay bars | The note `research/bars/median_bars.md`. Five results are listed in `filing/median-bars.md` | Write the note from that list |
-| Which median graphs need a relay | `lab/relay_bars.py` runs. Computed: with two directions the smallest graph that needs one is the star with five tips. Among graphs with up to eight vertices one relay was always enough, though one graph with eight vertices can use one more bar in its place | Note, tests and proofs. The note it names, `relay_bars_median.md`, does not exist | Prove the star bound for every number of directions |
+| Which median graphs need a relay | `partial/raw/relay-bars/proofs/RelayBars.lean` proves that with k directions and no relays a bar machine cannot show a star with more than 2k tips (`no_star`). Lean accepts this theorem and the versions for flat layers (`no_star_flat`, `no_star_thick`), but not the whole file: `star_fits` fails in one step. `lab/relay_bars.py` runs. Computed: with two directions the smallest graph that needs a relay is the star with five tips. Among graphs with up to eight vertices one relay was always enough, though one graph with eight vertices can use one more bar in its place | The theorems on relays that the head of the Lean file announces are not in it. The note it names, `relay_bars_median.md`, does not exist. No tests | Repair `star_fits`, then prove the announced theorems from `Shows.exact` on |
 | One body with exact travel prices | `research/universal/one_body_prices.md` is a draft. It claims that one body is enough and four are not needed. `proofs/OneBodyPrices.lean` is accepted by Lean and holds lemmas on the lower half of the room | The proof for the whole room and the theorem on least travel. Theorem A rests on the s-cobordism theorem and is an outline | Finish the Lean bound piece by piece after `roof_step` |
 | A hidden slider in place of a wall | The question is answered in [hole_free_bars](../../../research/universal/hole_free_bars.md). `proofs/HiddenSlider.lean` is accepted by Lean and proves a more general slider with any number of places (`dial_plays`). The draft `research/universal/hidden_slider.md` lists further claims. Programs and tests pass | Concrete bars, two posts with one slider, lower bounds | Keep what goes beyond `hole_free_bars.md` and prove items 2 to 4 of the draft |
 | What a compact machine cannot keep | `research/universal/compact_limits.md` is a draft with a plan. Computed for the 149 classes of rules on four switches that no list of rules on three switches describes: one hidden piece is enough for 146 of them when its moves are free, and for 28 when they are counted. The table is `partial/compact_limits/one_hidden_piece.txt`. The programs beside it are unchecked | The program `lab/compact_limits.py` and every proof | Prove plan item A, that counted hidden moves break exact lengths |
 | Few bodies, upper bounds | `research/universal/few_bodies_upper.md` is a plan with five claims | All proofs | Start with claim 2, one body for every rule with 5V + 30E + 25 tetrahedra |
 | Which manifolds cannot be read, search | `partial/reading_limits/search.py` looks for explicit readings by optimisation. Unchecked, needs the Python packages `jax` and `numpy`. It has no recorded result | Everything | Use it only to test [the converse](research/universal/manifolds_converse.md) in small cases |
 | Fewest hidden sliders | `partial/fewest_sliders` searches small mazes with a SAT solver. Unchecked, needs `python-sat`. The printed tables are in `output/fewest_sliders_*.txt` | A note and a conclusion | Say what the search proves for two and three posts |
-| Lower bound for travel meters | Nothing was saved | Everything | Ask whether one fixed number of meters serves all simply connected complexes |
+| Lower bound for travel meters | Nothing. A second look found no script, note, draft or output on this question | Everything | Ask whether one fixed number of meters serves all simply connected complexes |
+
+### Raw files
+
+`partial/raw` holds 112 working files exactly as they were left, sorted by topic. They are unchecked unless a row above says otherwise. Most are earlier stages or pieces of files in `proofs/`, so use those first. Paths inside them point to folders that no longer exist.
+
+| Folder in `partial/raw` | Holds |
+| --- | --- |
+| `relay-bars` | The Lean file described above, which is nowhere else, and a second copy of the program |
+| `everything` | Stages of `CompactAll.lean` and the script that joins them |
+| `four-movers` | Stages and pieces of `FourMovers.lean`, with the unfinished ends `K1` and `M` |
+| `fewer-priced` | The five parts of `OneBodyPrices.lean` |
+| `median-bars` | The parts of `MedianBars.lean` |
+| `hidden-slider`, `hidden-starts`, `few-bodies`, `manifolds`, `departure-limits` | Earlier stages of the Lean files on these topics |
+| `compact-limits` | The search program and its table in Python's pickle format |
+| `exact-travel`, `riders` | Small scripts for the filing sheet and the second reading |
+| `search-output` | Printed output of four searches: hidden starts (two), layouts for median graphs and hidden sliders |
+
+Nothing was left on upper bounds for few bodies beyond the plan, and nothing on the manifold search beyond its program.
 
 Small helpers without explanation are in `partial/scratch` and `partial/riders`. They are unchecked and can be deleted once the rows above are finished.
 

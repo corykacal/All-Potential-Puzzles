@@ -66,3 +66,19 @@ Each folder has a `NOTES.md` with statements, proof sketches, failures, files an
 | Geometry of one mover on closed surfaces | No result and no files | **Not answered.** The open question stands as it was | Start from the row in the open questions |
 
 Large raw output is compressed (`.gz`). The programs in `partial/` were written for single runs and are run from their own folder.
+
+### Raw files in `partial/raw`
+
+These are unedited copies of leftover scripts, drafts and run output. All of it is **unchecked**. The paths inside are those of the original runs. Use the finished files above where both exist.
+
+| Folder or file | Holds |
+|---|---|
+| `snug-relief/` | Earlier Lean parts and a first note for `CrossbarTriangle.lean`, two trial scripts |
+| `loops-cubes/` | Earlier Lean parts and a first note for `StepCells.lean` |
+| `hidden-loose/turn_check.py` | The sampling of turned parts for the three doors |
+| `clearance-change/kit.js`, `clearance-second/`, `bitten-discs/`, `snug-second/`, `twisty-cuts/`, `unbuilt-sliding/`, `ring-doors-second/` | First versions of files kept elsewhere in this folder |
+| `crossbar-second/plane.py` | The only file from the attempt to break the crossed bar bound with turns. It printed no saved output and proves nothing |
+| `ring-doors-ff.bin` | A compiled ring door search whose source was not kept |
+| `run-output/` | Output of seven runs: wheels (3), About Face (3) and rings through one common place (1) |
+
+**One mover on closed surfaces left no file of any kind**: no script, note, draft or search output. What the repository already knows is in [`surface_prior.md`](../../../research/departure/surface_prior.md), [`surface_mesh.md`](../../../research/departure/surface_mesh.md) and [`surface_twist.md`](../../../research/departure/surface_twist.md).

@@ -1,0 +1,5 @@
+lag 0 bars 1 heights 4 wheels 2| 3|: boards 759375, with a conflict 649780, shorter in 0 (most 0), new place in 0
+lag 0 bars 1 heights 4 wheels 2o 3o: boards 759375, with a conflict 681750, shorter in 0 (most 0), new place in 0
+lag 0 bars 1 heights 5 wheels 2| 2|: boards 923521, with a conflict 770640, shorter in 0 (most 0), new place in 0
+
+[killed]

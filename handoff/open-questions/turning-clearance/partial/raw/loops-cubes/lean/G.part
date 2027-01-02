@@ -1,0 +1,23 @@
+
+/-- If all corners of the cell of `a` belong to a list whose arrangements share a bond for every
+demand, then `a` is legal. So triangles and squares are filled by legal arrangements. -/
+theorem cell_filled [Continuum T] {R : Rules P A} {M : P → Prop} {a : P → A → T}
+    (seat : ∀ p, ¬ M p → ∀ x, le (a p x) (mark (whole (a p x)))) {l : List (P → A → Int)}
+    (sh : Shared R l) (h : ∀ v, Corner M a v → v ∈ l) : Legal R a := fun D hD =>
+  let ⟨b, hb, k⟩ := sh D hD
+  ⟨b, hb, (holds_iff_corners seat).2 fun v c => k v (h v c)⟩
+
+end StepCells
+
+#print axioms StepCells.corner_flock
+#print axioms StepCells.holds_iff_corners
+#print axioms StepCells.legal_iff_corners
+#print axioms StepCells.triangle_shared
+#print axioms StepCells.square_shared
+#print axioms StepCells.cell_filled
+#print axioms StepCells.trace_exists
+#print axioms StepCells.Trace.unique
+#print axioms StepCells.trace_film
+#print axioms StepCells.loops_kept
+#print axioms StepCells.slide_on_edge
+#print axioms StepCells.play_piece

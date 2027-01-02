@@ -1,0 +1,227 @@
+
+/-! ### When the next reading is prescribed -/
+
+def Fixed (G : Game Q O M C) : Prop := ∀ o m a b, G.allow o m a → G.allow o m b → a = b
+
+section Prescribed
+
+variable {G : Game Q O M C} {σ : Strategy O M C} {B : Q → Prop} {o₀ : O}
+
+theorem nothing_learned (fixed : Fixed G) (w : Wins G σ B) (one : ∀ q, B q → G.read q = o₀)
+    {q₁ q₂ p₁ p₂ : Q} {h₁ h₂ : Past O M C} (b₁ : B q₁) (b₂ : B q₂)
+    (w₁ : Play G σ q₁ h₁ p₁) (w₂ : Play G σ q₂ h₂ p₂) (same : asked h₁ = asked h₂) : h₁ = h₂ := by
+  have start : G.read q₁ = G.read q₂ := (one _ b₁).trans (one _ b₂).symm
+  induction w₁ generalizing h₂ p₂ with
+  | start =>
+    cases w₂ with
+    | start => rfl
+    | move _ _ _ => simp [asked] at same
+  | @move h q m p v a s ih =>
+    cases w₂ with
+    | start => simp [asked] at same
+    | @move h' q' m' _ w' a' s' =>
+      simp only [asked, List.map_cons, List.cons.injEq] at same
+      obtain ⟨rfl, same⟩ := same
+      have e := ih w' same
+      subst e
+      have r : G.read q = G.read q' := by rw [← v.now_eq, ← w'.now_eq, start]
+      have t := (w _ b₁ _ _ v _ a).2 _ s
+      have t' := (w _ b₂ _ _ w' _ a').2 _ s'
+      rw [← r] at t'
+      rw [fixed _ _ _ _ t t', start]
+
+open Classical in
+noncomputable def goal (G : Game Q O M C) (o : O) (m : M) : O :=
+  if h : ∃ o', G.allow o m o' then h.choose else o
+
+/-- The past that belongs to a list of requests, written down without looking. -/
+noncomputable def guess (G : Game Q O M C) (σ : Strategy O M C) (o₀ : O) : List M → Past O M C
+  | [] => []
+  | m :: ms =>
+    (m, σ o₀ (guess G σ o₀ ms) m, goal G (now o₀ (guess G σ o₀ ms)) m) :: guess G σ o₀ ms
+
+theorem eyes_closed (fixed : Fixed G) (one : ∀ q, B q → G.read q = o₀) :
+    (∃ σ, Wins G σ B) ↔ ∃ tune : List M → M → C, Wins G (fun _ h m => tune (asked h) m) B := by
+  constructor
+  · rintro ⟨σ, w⟩
+    refine ⟨fun ms m => σ o₀ (guess G σ o₀ ms) m, ?_⟩
+    have key : ∀ q₀, B q₀ → ∀ h q,
+        Play G (fun _ h m => σ o₀ (guess G σ o₀ (asked h)) m) q₀ h q →
+        guess G σ o₀ (asked h) = h ∧ Play G σ q₀ h q := by
+      intro q₀ b h q v
+      induction v with
+      | start => exact ⟨rfl, .start⟩
+      | @move h q m p v a s ih =>
+        obtain ⟨e, v'⟩ := ih
+        have r := one q₀ b
+        have sf := w q₀ b h q v' m a
+        have n : now o₀ h = G.read q := by rw [← r]; exact v'.now_eq
+        rw [e] at s
+        have t : G.allow (G.read q) m (G.read p) := by rw [r] at sf; exact sf.2 p s
+        have g : goal G (now o₀ h) m = G.read p := by
+          rw [n]
+          have ex : ∃ o', G.allow (G.read q) m o' := ⟨_, t⟩
+          unfold goal
+          rw [dif_pos ex]
+          exact fixed _ _ _ _ ex.choose_spec t
+        constructor
+        · show (m, σ o₀ (guess G σ o₀ (asked h)) m, goal G (now o₀ (guess G σ o₀ (asked h))) m)
+            :: guess G σ o₀ (asked h) = _
+          rw [e, g]
+        · show Play G σ q₀ ((m, σ o₀ (guess G σ o₀ (asked h)) m, G.read p) :: h) p
+          rw [e, ← r]
+          rw [← r] at s
+          exact v'.move a s
+    intro q₀ b h q v m a
+    obtain ⟨e, v'⟩ := key q₀ b h q v
+    have := w q₀ b h q v' m a
+    show Safe G m (σ o₀ (guess G σ o₀ (asked h)) m) q
+    rw [e, ← one q₀ b]
+    exact this
+  · rintro ⟨tune, w⟩
+    exact ⟨_, w⟩
+
+/-! ### Play that may start at any reading -/
+
+def Star (G : Game Q O M C) : Prop :=
+  ∀ o m, G.asks o m → ∃ c, ∀ q, G.read q = o → Safe G m c q
+
+open Classical in
+theorem star_rule (s : Star G) : ∃ rule : O → M → C,
+    Wins G (fun o₀ h m => rule (now o₀ h) m) (fun _ => True) := by
+  by_cases e : Nonempty C
+  · refine ⟨fun o m => if h : G.asks o m then (s o m h).choose else Classical.choice e, ?_⟩
+    intro q₀ _ h q w m a
+    show Safe G m (dite (G.asks (now (G.read q₀) h) m) _ _) q
+    rw [w.now_eq, dif_pos a]
+    exact (s _ m a).choose_spec q rfl
+  · exact ⟨fun o _ => absurd ⟨(s o _ (G.busy o).choose_spec).choose⟩ e,
+      fun q₀ _ _ _ _ _ _ => absurd ⟨(s _ _ (G.busy (G.read q₀)).choose_spec).choose⟩ e⟩
+
+/-- Even a player who knows all requests in advance needs the local condition. -/
+theorem foresight (full : ∀ o, ∃ q, G.read q = o)
+    (w : ∀ ms : Nat → M, ∃ σ, WinsOn G ms σ (fun _ => True)) : Star G := by
+  intro o m a
+  obtain ⟨σ, w⟩ := w fun _ => m
+  obtain ⟨q, r⟩ := full o
+  refine ⟨σ o [] m, fun q r => ?_⟩
+  subst r
+  exact w q trivial [] q .start trivial a
+
+theorem resume (full : ∀ o, ∃ q, G.read q = o) :
+    (∃ σ, Wins G σ (fun _ => True)) ↔ Star G := by
+  constructor
+  · rintro ⟨σ, w⟩
+    exact foresight full fun ms => ⟨σ, wins_iff_streams.1 w ms⟩
+  · intro s
+    obtain ⟨rule, w⟩ := star_rule s
+    exact ⟨_, w⟩
+
+end Prescribed
+
+/-! ### Counting hidden states -/
+
+section Size
+
+open Classical in
+/-- The states of `B` in the order of the list `all`. -/
+noncomputable def members (all : List Q) (B : Q → Prop) : List Q :=
+  all.filter fun q => decide (B q)
+
+/-- The number of states in `B`. The list `all` names every state once. -/
+noncomputable def size (all : List Q) (B : Q → Prop) : Nat := (members all B).length
+
+open Classical in
+theorem short {α : Type} : ∀ {l l' : List α}, l.Nodup → (∀ x, x ∈ l → x ∈ l') →
+    l.length ≤ l'.length
+  | [], _, _, _ => Nat.zero_le _
+  | x :: l, l', nd, sub => by
+    obtain ⟨nx, nd⟩ := List.nodup_cons.1 nd
+    have m := sub x (List.mem_cons_self ..)
+    have := short (l' := l'.erase x) nd fun y hy => by
+      have ne : y ≠ x := fun e => nx (e ▸ hy)
+      exact (List.mem_erase_of_ne ne).2 (sub y (List.mem_cons_of_mem _ hy))
+    rw [List.length_erase_of_mem m] at this
+    have : 0 < l'.length := List.length_pos_of_mem m
+    simp only [List.length_cons]
+    omega
+
+theorem nodup_map {α β : Type} {f : α → β} : ∀ {l : List α}, l.Nodup →
+    (∀ a, a ∈ l → ∀ b, b ∈ l → f a = f b → a = b) → (l.map f).Nodup
+  | [], _, _ => List.nodup_nil
+  | x :: l, nd, inj => by
+    obtain ⟨nx, nd⟩ := List.nodup_cons.1 nd
+    refine List.nodup_cons.2 ⟨fun hx => ?_, nodup_map nd fun a ha b hb =>
+      inj a (List.mem_cons_of_mem _ ha) b (List.mem_cons_of_mem _ hb)⟩
+    obtain ⟨y, hy, e⟩ := List.mem_map.1 hx
+    exact nx (inj y (List.mem_cons_of_mem _ hy) x (List.mem_cons_self ..) e ▸ hy)
+
+variable {all : List Q} (once : all.Nodup) (every : ∀ q, q ∈ all) {A B : Q → Prop}
+
+/-- A relation that never joins two states of `A` and leads each of them into `B`. -/
+structure Into (r : Q → Q → Prop) (A B : Q → Prop) : Prop where
+  some : ∀ q, A q → ∃ p, r q p ∧ B p
+  apart : ∀ q q' p, A q → A q' → r q p → r q' p → q = q'
+
+include every in
+theorem mem_members {q : Q} : q ∈ members all B ↔ B q := by
+  simp [members, every]
+
+include once in
+theorem members_nodup : (members all B).Nodup := List.Pairwise.filter _ once
+
+include once every
+
+open Classical in
+theorem size_le {r : Q → Q → Prop} (i : Into r A B) : size all A ≤ size all B := by
+  let f : Q → Q := fun q => if h : A q then (i.some q h).choose else q
+  have ff : ∀ q, A q → r q (f q) ∧ B (f q) := by
+    intro q h
+    show r q (dite _ _ _) ∧ B (dite _ _ _)
+    rw [dif_pos h]
+    exact (i.some q h).choose_spec
+  have nd : ((members all A).map f).Nodup := by
+    refine nodup_map (members_nodup once) fun a ha b hb e => ?_
+    have ha := (mem_members every).1 ha
+    have hb := (mem_members every).1 hb
+    have fa := ff a ha
+    have fb := ff b hb
+    rw [← e] at fb
+    exact i.apart a b _ ha hb fa.1 fb.1
+  have := short (l' := members all B) nd fun x hx => by
+    obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
+    exact (mem_members every).2 (ff y ((mem_members every).1 hy)).2
+  rw [List.length_map] at this
+  exact this
+
+/-- If in addition `B` is not larger, every state of `B` is hit. -/
+theorem size_onto {r : Q → Q → Prop} (i : Into r A B) (le : size all B ≤ size all A) :
+    ∀ p, B p → ∃ q, A q ∧ r q p := by
+  intro p b
+  refine Classical.byContradiction fun no => ?_
+  have j : Into r A (fun x => B x ∧ x ≠ p) :=
+    ⟨fun q a => by
+      obtain ⟨x, hx, bx⟩ := i.some q a
+      exact ⟨x, hx, bx, fun e => no ⟨q, a, e ▸ hx⟩⟩, i.apart⟩
+  have nd : (p :: members all fun q => B q ∧ q ≠ p).Nodup :=
+    List.nodup_cons.2 ⟨fun h => ((mem_members every).1 h).2 rfl, members_nodup once⟩
+  have lt := short (l' := members all B) nd fun x hx => by
+    rcases List.mem_cons.1 hx with rfl | hx
+    · exact (mem_members every).2 b
+    · exact (mem_members every).2 ((mem_members every).1 hx).1
+  have := size_le once every j
+  simp only [List.length_cons] at lt
+  simp only [size] at this le
+  omega
+
+theorem size_all (sub : ∀ q, A q → B q) (le : size all B ≤ size all A) : ∀ q, B q → A q := by
+  intro p b
+  obtain ⟨q, a, e⟩ := size_onto once every (r := fun q p => q = p)
+    ⟨fun q a => ⟨q, rfl, sub q a⟩, fun _ _ _ _ _ e e' => e.trans e'.symm⟩ le p b
+  exact e ▸ a
+
+theorem size_mono (sub : ∀ q, A q → B q) : size all A ≤ size all B :=
+  size_le once every (r := fun q p => q = p)
+    ⟨fun q a => ⟨q, rfl, sub q a⟩, fun _ _ _ _ _ e e' => e.trans e'.symm⟩
+
+end Size

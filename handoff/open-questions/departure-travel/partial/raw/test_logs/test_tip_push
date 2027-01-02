@@ -1,0 +1,17 @@
+E
+======================================================================
+ERROR: test_tip_push (unittest.loader._FailedTest.test_tip_push)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_tip_push
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/unittest/loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "/root/chk3/lab/test_tip_push.py", line 5, in <module>
+    from tip_push import push, run, split, unlimit
+ModuleNotFoundError: No module named 'tip_push'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
