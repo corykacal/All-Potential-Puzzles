@@ -1,5 +1,5 @@
 // Landslide as a printable puzzle: the box from rules.js with its parts and its moves.
-// Still missing: a print check, tests, pictures, the README.
+// Still missing: a print check, tests and the README.
 (() => {
   "use strict";
   if (typeof require==="function") { require("./rules.js"); if (!globalThis.LandslideMesh) require("./landslide-mesh.js"); }

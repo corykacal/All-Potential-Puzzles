@@ -1,5 +1,5 @@
 // Landslide: free a coin from a box in which every bar slides at once.
-// Still missing: graded levels, parts, tests, pictures.
+// Still missing: tests and the README.
 //
 // One plain script for the browser and Node. No clock and no Math.random.
 //
@@ -346,7 +346,7 @@
       for (; count < tries && finds.length < G.finds; count++) {
         const d = scatter(kit.w, kit.h, kit.slot, kit.bars, dice), g = d && graph(d, 3000);
         if (!g || g.stuck) continue;
-        // Everything lies at the front already, so the first tilt is to a side.
+        // Start from a rest position in which everything lies at the front, towards the player.
         const fit = [...g.left.keys()].filter(k => g.left[k] >= G.lo && g.left[k] <= G.hi && g.next[k][3] === k);
         if (!fit.length) continue;
         const k = fit[dice(fit.length)], q = quality(g, k, 1);
