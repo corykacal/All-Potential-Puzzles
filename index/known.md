@@ -8,8 +8,11 @@ Search the web before proving something, then record here what was found. `says`
 - cite: Gopalan, Kolaitis, Maneva, Papadimitriou, The connectivity of Boolean satisfiability, https://arxiv.org/abs/cs/0609072
 - says: Every relation is expressed by clauses of three literals so that connected solutions stay connected (Lemma 3.5, Definition 3.1), and reachability and connectivity are PSPACE-complete in general. With clauses of two literals each component is closed under majorities (Lemma 4.2), and the distance between two solutions in it is the number of variables in which they differ (Lemma 4.3). Schwerdtfeger (https://arxiv.org/abs/1312.4524) corrects one composition lemma.
 - gives: The notion of keeping connectivity. Lemma 3.5 is `every_puzzle` of TwoCopy.lean without a size, and Lemma 4.3 is `shortest_play` of PuzzleLimits.lean. It starts from a list of positions, so a circuit at polynomial size and the filled squares are not covered.
+
+- says: Every relation is expressed by clauses of three literals so that connected solutions stay connected, and reachability and connectivity are PSPACE-complete in general. Schwerdtfeger (https://arxiv.org/abs/1312.4524) corrects one composition lemma. Conditions on pairs of two-valued variables give distance equal to the number of differing variables.
+- gives: The notion of keeping connectivity. It starts from a list of positions, so a circuit at polynomial size and the filled squares are not covered.
 - for: M
-- where: research/universal/compact_machine_prior.md
+- where: research/universal/compact_machine_prior.md; research/bars/long_plays.md
 
 ### solution_topology
 - cite: Schnider and Weber, A topological version of Schaefer's dichotomy theorem, https://arxiv.org/abs/2307.03446
@@ -253,6 +256,13 @@ Search the web before proving something, then record here what was found. `says`
 - for: A M cost
 - where: research/background/complexity.md
 
+### direct_encoding
+- cite: Walsh, SAT v CSP, https://www.dcs.gla.ac.uk/~pat/cpM/papers/satVcsp.pdf
+- says: A variable with many values becomes one yes or no variable per value, a clause that some value is taken and a clause of two literals for each forbidden pair.
+- gives: The idea of one bar per position. It keeps solutions and is used for search. Plays and loops are not treated.
+- for: M
+- where: research/universal/branched_tracks.md
+
 ## Solution graphs and counts of moves
 
 ### clique_reconfiguration
@@ -350,22 +360,57 @@ Search the web before proving something, then record here what was found. `says`
 - where: research/bars/weave_board.md
 
 ### cat0_planning
-- cite: Ardila, CAT(0) geometry, robots, and society, https://arxiv.org/abs/1912.10007
+- cite: Ardila, CAT(0) geometry, robots, and society, https://arxiv.org/abs/1912.10007, and Ardila, Owen, Sullivant, Geodesics in CAT(0) cubical complexes, https://arxiv.org/abs/1101.2428
 - says: Nonpositively curved cube complexes match posets with inconsistent pairs (Theorem 8). On them shortest play is computed for the number of moves, the time with moves in parallel and the length (Theorem 5).
 - read: theorems
-- gives: An exact solver for every machine whose complex is of this kind, such as corner contacts.
+- gives: An exact solver for every machine whose complex is of this kind, such as corner contacts. Also one two-position bar per wall for rules without corner and loop, see `median_machine`.
 - use: Build generators from a poset with inconsistent pairs. The shortest solution needs no search.
 - for: A cost example
-- where: research/travel/return_prior.md
+- where: research/travel/return_prior.md; research/universal/curvature_rule.md
 
 ### reconfiguration_cubes
 - cite: Abrams, Ghrist, State complexes for metamorphic robots, https://arxiv.org/abs/cs/0307004
 - says: The cube complex of any local reconfigurable system is nonpositively curved (Theorem 6.2), and each play is shortened to the quickest one in its class (8.5).
-- read: theorems. Ghrist and Peterson, The geometry and topology of reconfiguration, Adv. Appl. Math. 2007, is secondary.
+- read: theorems
 - gives: The published basis of `guide_limit`. Loops in such a puzzle never have finite order.
 - use: A puzzle whose loop vanishes after going around n times needs rules on three or more moving parts.
 - for: M A limit cost
 - where: research/universal/guide_limit.md
+
+### state_complexes
+- cite: Ghrist and Peterson, The geometry and topology of reconfiguration, Adv. Appl. Math. 2007, https://www2.math.upenn.edu/~ghrist/preprints/statecpx.pdf
+- says: The fundamental group of a finite state complex embeds in a right-angled Artin group with one generator per kind of move (Theorem 5.7). Example 5.2 builds closed manifolds from flag spheres. Every finite nonpositively curved subcomplex of a product of graphs occurs (Theorem 5.11).
+- gives: The group behind closed plays, and the manifolds of `halfway_rule` with two-way switches in place of bars. Shortest plays in a class, procedures and the number of coordinates are not treated. Which spaces occur is asked in Question 6.5.
+- for: A M
+- where: research/universal/unwind.md; research/universal/manifold_bars.md; research/universal/guide_limit.md
+
+### coordination_curvature
+- cite: Ghrist and LaValle, Nonpositive curvature and Pareto optimal coordination of robots, https://epubs.siam.org/doi/10.1137/040609860
+- says: Robots that each move on a graph, with obstacles that concern pairs of robots only, have a coordination space of nonpositive curvature (Theorem 4.4).
+- gives: Machines with pair conditions have no holes of higher dimension, so agreement of components and loops is agreement of shape. Nothing is said about replacing a graph by intervals.
+- for: M
+- where: research/universal/branched_tracks.md
+
+### special_cubes
+- cite: Haglund and Wise, Special cube complexes, https://www.imo.universite-paris-saclay.fr/~frederic.haglund/special(corrected).pdf
+- says: If the walls of a nonpositively curved cube complex have two sides, never cross or touch themselves, and never cross each other in one place and touch in another, the loop group embeds in a right-angled Artin group.
+- gives: The poses of every machine with pair contacts form such a complex. So a rule whose loop group does not embed needs a hidden loop. The converse fails for bridge_gates. Whether every special rule has a machine without hidden loops is open.
+- for: M limit
+- where: research/universal/curvature_rule.md
+
+### cube_axis
+- cite: Haglund, Isometries of CAT(0) cube complexes are semi-simple, https://arxiv.org/abs/0705.3386
+- says: A symmetry of a CAT(0) cube complex none of whose powers exchanges the two sides of a wall fixes a vertex or moves an infinite shortest edge path along itself.
+- gives: The axis used in double_crossing and root_walls.
+- for: M limit
+- where: research/universal/curvature_rule.md
+
+### median_graphs
+- cite: Theorem of Chepoi and Roller, quoted as Theorem 3 in https://arxiv.org/abs/2310.04223
+- says: The graphs in which any three vertices have exactly one median are the edge graphs of CAT(0) cube complexes.
+- gives: A direct test for the rules served by median_machine.
+- for: M
+- where: research/universal/curvature_rule.md
 
 ### universal_hom
 - cite: Dochtermann, The universality of Hom complexes, https://arxiv.org/abs/math/0702471
@@ -420,6 +465,20 @@ Search the web before proving something, then record here what was found. `says`
 - use: Ready families of switch puzzles with the longest known solutions.
 - for: M cost bound
 - where: research/travel/night_law.md
+
+### gray_code_puzzles
+- cite: Chinese rings, Spin-Out and the Crazy Elephant Dance, The Mathematical Gazette, https://www.cambridge.org/core/journals/mathematical-gazette/article/chinese-ring-puzzle-the-crazy-elephant-dance-puzzle-the-bspinout-puzzle-and-gray-codes/37D48DF58EBEAD490A2D1E7F4E824C5B
+- says: The states of these puzzles follow a Gray code and their graphs are paths, so shortest solutions are exponentially long.
+- gives: The track used in rings_length. Conditions on pairs of parts with a middle place are not treated there.
+- for: M cost
+- where: research/bars/long_plays.md
+
+### snakes_in_complete_powers
+- cite: Wojciechowski, On the length of snakes in powers of complete graphs, https://math.wvu.edu/~jwojciec/research/26gsna3.pdf
+- says: Induced cycles in the d-th power of the complete graph on n points can have length at least a constant times n^(d-1).
+- gives: The comparison for long_play_bound. Conditions on pairs exclude such lengths for three places.
+- for: bound
+- where: research/bars/long_plays.md
 
 ### response_graphs
 - cite: Teunisse, van Hecke, Transition graphs of interacting hysterons, https://arxiv.org/abs/2404.11344
@@ -608,15 +667,15 @@ Search the web before proving something, then record here what was found. `says`
 - says: For every finitely presented group there is a plane scene of rigid objects that move independently whose configuration space has that fundamental group. Only the abstracts were read.
 - gives: The closest earlier theorem to one_body. It concerns the group only and does not say how many objects move.
 - for: M A
-- where: research/universal/one_body_review.md
+- where: research/universal/one_body_review.md; research/universal/planar_part.md
 
 ### stallings_embedding
 - cite: Stallings, The embedding of homotopy types into manifolds (1965), with a short proof in Dranišnikov and Repovš, Embedding up to homotopy type in Euclidean space, Bull. Austral. Math. Soc. 47 (1993) 145-148, https://doi.org/10.1017/S0004972700012338
 - says: Every finite complex of dimension n is homotopy equivalent to a polyhedron in Euclidean space of dimension 2n.
 - read: abstract
-- gives: With `four_space_body` a second proof that one body serves every finite complex of dimension two. For n = 3 the target has all six dimensions of pose space, which contacts cannot cut out freely (`screw_trap`). Nothing is said about rules between pairs of parts.
+- gives: With `four_space_body` a second proof that one body serves every finite complex of dimension two. For n = 3 the target has all six dimensions of pose space, which contacts cannot cut out freely (`screw_trap`). Nothing is said about rules between pairs of parts, which `planar_part` adds.
 - for: M A
-- where: research/universal/one_body_three.md
+- where: research/universal/one_body_three.md; research/universal/planar_part.md
 
 ### action_dimension
 - cite: Bestvina, Kapovich and Kleiner, Van Kampen's embedding obstruction for discrete groups, https://arxiv.org/abs/math/0010141
@@ -661,6 +720,41 @@ Search the web before proving something, then record here what was found. `says`
 - gives: Possibly shorter boards than `three_mazes`, whose size grows with the product of positions and moves.
 - for: M cost
 - where: research/universal/universal_puzzle_prior.md
+
+### partly_commuting_words
+- cite: Wrathall, The word problem for free partially commutative groups, Journal of Symbolic Computation (1988), https://doi.org/10.1016/S0747-7171(88)80024-5, and Crisp, Godelle, Wiest, The conjugacy problem in right-angled Artin groups and their subgroups, https://arxiv.org/abs/0802.1771
+- says: In a group where some generators commute, reduced words are unique up to exchanges (Lemma 1 of the second paper, from Servatius), stacks of beads give a normal form, and the word and conjugacy problems take linear time for a fixed group.
+- gives: The procedure behind `unwind`. Legality of plays and a cost in terms of the machine are not treated. The conjugacy algorithm alone does not answer when two closed plays slide into each other, because the connecting word has to be a legal play.
+- for: A M cost
+- where: research/universal/unwind.md
+
+### partly_commuting_series
+- cite: Wade, The lower central series of a right-angled Artin group, https://arxiv.org/abs/1109.1722
+- says: Sending a generator g to 1+X is injective from such a group into power series whose variables commute when the generators do (Corollary 4.8). The source is Droms, who derived that these groups are residually torsion-free nilpotent.
+- gives: `pattern_counts` is the version with squares of variables set to zero. A two-sided order follows, and with it parts of `no_flips`.
+- for: O
+- where: research/universal/unwind.md
+
+### artin_surfaces
+- cite: Crisp and Wiest, Embeddings of graph braid and surface groups in right-angled Artin groups and braid groups, https://arxiv.org/abs/math/0303217
+- says: Closed surface groups embed in right-angled Artin groups except those of the projective plane, the Klein bottle and the nonorientable surface of genus three. Theorem 1 states the link criterion for cube complexes.
+- gives: Shapes that no machine with one coordinate per part can have. The Klein bottle does not occur in a rule without a corner, see root_walls.
+- for: M limit
+- where: research/universal/guide_limit.md; research/universal/curvature_rule.md
+
+### coxeter_complexes
+- cite: Davis, Exotic aspherical manifolds, https://people.math.osu.edu/davis.12/exotic.pdf, and Ilyasova, https://arxiv.org/abs/1909.01879
+- says: For a simplicial complex L the union of the faces of a cube parallel to simplices of L has L as the link of every vertex. It is a manifold when L is a sphere, aspherical exactly when L is a flag complex, and its fundamental group is the commutator subgroup of the right-angled Coxeter group of L. Its homology is the sum of the homology of all induced parts of L. In every dimension from four on, filling homology spheres gives closed aspherical manifolds not covered by Euclidean space.
+- gives: Everything in halfway_rule except the machine. It says nothing on how few coordinates a given manifold needs when tracks may be longer.
+- for: M
+- where: research/universal/manifold_bars.md
+
+### three_manifold_words
+- cite: Aschenbrenner, Friedl, Wilton, Decision problems for 3-manifolds and their fundamental groups, https://arxiv.org/abs/1405.6274
+- says: Theorem 4.1, the word problem is uniformly solvable for fundamental groups of manifolds of dimension three. Theorem 4.2, these groups are residually finite, by geometrization and Hempel.
+- gives: The decidable side of planar_border, for one plate with one part on an unbranched track or one part with three coordinates.
+- for: M limit
+- where: research/universal/planar_part.md
 
 ### curve_shadows
 - cite: Dobbins, Kim, Montejano, Roldán-Pensado, Shadows of a closed curve, https://arxiv.org/abs/1706.02355. Three dimensions first: Bose and others, The shadows of a cycle cannot all be paths, https://arxiv.org/abs/1507.02355 (Theorem 5)
@@ -977,7 +1071,7 @@ Search the web before proving something, then record here what was found. `says`
 - says: One fixed finite presentation has no algorithm that decides whether a word is trivial.
 - gives: uncomputable_price and the undecidable loop question in one_body.
 - for: A limit
-- where: research/universal/one_machine.md
+- where: research/universal/one_machine.md; research/universal/planar_part.md
 
 ## Hidden information
 
@@ -1277,10 +1371,10 @@ Search the web before proving something, then record here what was found. `says`
 - cite: Goertz, Williams, The quaternary Gray code and Ziggu puzzles, https://arxiv.org/abs/2411.19291
 - says: The n-digit puzzle has a shortest solution of 6*2^n-3n-5 states and a longest of (3^(n+1)-1)/2 (Theorem 4).
 - read: theorem
-- gives: Exact exponential counts for a family that exists as burrs. The physical shape is not part of the proof.
+- gives: Exact exponential counts for a family that exists as burrs. The physical shape is not part of the proof. A physical example of exponential length with contacts along a line, compare `contact_chain`.
 - use: Known answers for testing a solver, and a baseline before calling a puzzle deep.
 - for: bound example
-- where: research/background/precedents.md
+- where: research/background/precedents.md; research/bars/long_plays.md
 
 ### interlocking_tests
 - cite: Wang, Song, Pauly, DESIA, ACM Transactions on Graphics 37 (2018), https://github.com/KIKI007/DESIA, and Song, Fu, Cohen-Or, Recursive interlocking puzzles, ACM Transactions on Graphics 31 (2012), https://dl.acm.org/doi/10.1145/2366145.2366147

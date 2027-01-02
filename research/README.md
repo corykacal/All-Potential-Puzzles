@@ -145,7 +145,9 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can a whole row of bars forbid only "all off" without a hidden part? | [Arrows that cannot all be wrong](bars/or_bars.md) · [Checker](../lab/test_pair_gates.py) |
 | How many hidden bars do plain switches need? | [Two hidden bars for every three switches](bars/hidden_two_thirds.md) |
 | When does a mechanism have a loop that its switches do not show? | [The loop that changes nothing](bars/idle_loop.md) |
+| Is a forbidden corner the only reason for a hidden loop? | [Two gates on one bridge](universal/curvature_rule.md) · [Checker](../lab/test_curvature_rule.py) |
 | How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |
+| How long can a puzzle be when parts touch only in pairs? | [Long plays](bars/long_plays.md) · [Lean for the rings](../proofs/LongPlays.lean) · [Lean for the chain](../proofs/ContactChain.lean) · [Checker](../lab/test_long_plays.py) |
 | Which statements about bars that collide in pairs are formal? | [What Lean has checked](bars/pair_gates_lean.md) · [Least number of hidden bars](../proofs/HiddenTeams.lean) · [Arrow chain](../proofs/ArrowChain.lean) |
 | How many switches move a token on a board for any graph? | [Two rows of lamps](bars/pair_gates_lean.md#try-a-price-on-paper) · [Lean](../proofs/PairBoard.lean) · [Board without hidden bars](../proofs/ArrowBoard.lean) |
 | Can two mechanisms force extra moves that neither requires alone? | [Handoff](departure/handoff.md) · [Layout and audit](../lab/handoff.py) |
@@ -346,6 +348,10 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can one dial sweep reach each seat from a common home? | [Sections and infinite variation](universal/dial_sweep.md) |
 | Which universal dial paths have bounded variation of order p? | [A sharp variation threshold and separate linear range construction](spaces/dial_gap.md) |
 | What does one-dimensional motion rule out? | [Sharp torus bound and a two-cube sphere](universal/guide_limit.md) |
+| Which plays are the same up to harmless changes, and which is the shortest? | [Unwinding a play](universal/unwind.md) · [Lean](../proofs/Unwind.lean) · [Straight bars](../proofs/UnwindBars.lean) · [Procedure](../lab/unwind.py) |
+| Do dials and branched tracks add anything? | [No. Straight bars with four places replace them](universal/branched_tracks.md) · [Lean](../proofs/BranchedTracks.lean) · [List the bars](../lab/branched_tracks.py) |
+| Can straight bars have a closed surface or a hyperbolic manifold as their space of positions? | [Five bars for every genus](universal/manifold_bars.md) · [Machines and homology](../lab/manifold_bars.py) · [Checker](../lab/test_manifold_bars.py) |
+| What can one sliding plate add to parts on tracks? | [Every two-dimensional complex, and the exact border](universal/planar_part.md) · [Generator](../lab/planar_part.py) · [Tests](../lab/test_planar_part.py) |
 | Can three sliders that touch only in pairs play any map? | [One flat maze and one comb used twice](bars/three_mazes_lean.md) · [Lean](../proofs/OneMaze.lean) · [Two positions fail](../proofs/TwoPositions.lean) · [Board printer](../lab/three_mazes_lean.py) |
 | How much memory can spare reversible paths save? | [Reset costs](boards/branch_slots.md) · [Compiler](../lab/branch_slots.py) |
 | When does a single win bit force an extra branch? | [Minimum witnesses](boards/branch_dfa.md) · [Tests](../lab/test_branch_dfa.py) |

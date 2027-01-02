@@ -65,7 +65,7 @@ An edge bar meets at most two bars for each of its two ends, and a hidden bar me
 
 **Without hidden bars.** Four positions per bar are enough to avoid hidden bars altogether. Use the [lock of three bars](two_fit.md) at each OR vertex. Every edge bar has one or two positions for each direction. The positions in which one of its ends points out serve the lock at the vertex of that end, and while the end points in, the bar is on for that lock. In a given configuration just one end of each bar points out, so the locks do not interfere, and the machine is again exact. The bounds on contacts are the same.
 
-**Long solutions.** There are rules with clauses on three switches whose shortest sequences between two settings are exponentially long in the number of switches, by [Gopalan, Kolaitis, Maneva and Papadimitriou, Theorem 2.10](https://arxiv.org/pdf/cs/0609072). With the machine above they give bar puzzles with three positions per bar and exponentially long shortest plays.
+**Long solutions.** There are rules with clauses on three switches whose shortest sequences between two settings are exponentially long in the number of switches, by [Gopalan, Kolaitis, Maneva and Papadimitriou, Theorem 2.10](https://arxiv.org/pdf/cs/0609072). With the machine above they give bar puzzles with three positions per bar and exponentially long shortest plays. An explicit family with an exact length is in [long plays](long_plays.md).
 
 ## Reproduce
 

@@ -141,3 +141,115 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 - where: research/universal/one_body_three.md
 - instead: Place the shape in the tied five-space, where no such screw space exists, or use the convex surface of four_space_body.
 - for: A
+
+### parts_times_length
+- tried: Unwind every play in a number of operations proportional to its length times the number of parts, asking the rules on the way.
+- why: With arbitrary rules two bars and a play of 3n steps already need n(n-1) questions about pairs of places.
+- where: research/universal/unwind.md
+- instead: unwind_cost, which counts gaps in place of parts, or prepares the rules of straight bars first.
+- for: cost
+
+### reverse_by_pairs
+- tried: Play a puzzle in which a loop equals its own reverse, or has finite order, with parts on tracks and rules between pairs.
+- why: Such a closed play would be shrinkable already.
+- where: proofs/Unwind.lean `never_reverses` `repeat_shrinks`
+- instead: A part with two coordinates, as in `one_body`, or rules on three parts.
+- for: M limit
+
+### three_bars_as_part
+- tried: Replace a part on a graph inside a larger machine by the machine with three bars that plays any graph.
+- why: The other parts have to learn the position from single bars. A straight bar can tell at most two positions of a graph without cut vertices, so at least n/2 bars are needed.
+- where: research/universal/branched_tracks.md
+- instead: straight_bars
+- for: M
+
+### bar_counts_for_dials
+- tried: Carry lower bounds on the number of straight bars over to dials.
+- why: One hidden dial with three places serves three switches, where two hidden straight bars are needed. Plays, solutions and loops carry over, numbers of parts do not.
+- where: research/universal/branched_tracks.md; research/bars/hidden_two_thirds.md
+- instead: Divide the bound by the number of bars that straight_bars needs for one dial.
+- for: M bound
+
+### shorter_guards
+- tried: Keep the rings but let each place forbid only one place of another bar, for instance "bar i-1 is not out" in place of "bar i-1 is in".
+- why: The track gets short cuts. With three bars the distance falls from 14 to 6.
+- where: research/bars/long_plays.md
+- instead: rings_length, where a bar at half names the exact place of every earlier bar, or contact_chain.
+- for: M cost
+
+### product_of_long_plays
+- tried: Multiply two lengths by letting a fast machine run between any two moves of a slow one, to show that the growth rate has a limit.
+- why: While the fast machine runs the slow one must stand still, also with bars half way. Conditions on pairs hold a bar at 0 or 2 by forbidding 1, but they cannot hold it at 1 without forbidding both 0 and 2, which needs a bar that knows the pose.
+- where: research/bars/long_plays.md
+- instead: Theorem 3 there, which adds one bar at a time.
+- for: cost bound
+
+### corner_as_only_cause
+- tried: Treat the seven-of-eight corner as the only cause of hidden loops in machines with pair contacts.
+- why: It is the only cause through four switches and for rules without loops, but a rule on seven switches without a corner still forces a hidden loop.
+- where: research/universal/curvature_rule.md
+- instead: Test for a double crossing as well, see double_crossing and bridge_gates.
+- for: M limit
+
+### klein_bottle_rule
+- tried: Find a rule without a seven-of-eight corner whose loops contain the group of the Klein bottle, which embeds in no right-angled Artin group.
+- why: A wall kept by a power of a loop is kept by the loop itself, because every wall belongs to one switch. This excludes the group.
+- where: research/universal/curvature_rule.md
+- instead: double_crossing, which needs no property of the group.
+- for: M limit
+
+### group_test_enough
+- tried: Decide from the loop group of a rule whether a machine without hidden loops exists.
+- why: The loops of bridge_gates form the integers, and still every exact machine with pair contacts hides a loop.
+- where: research/universal/curvature_rule.md
+- instead: Look at the walls in the universal cover.
+- for: M limit
+
+### crossing_and_touching
+- tried: Show that two walls that cross in one place and touch in another force a hidden loop.
+- why: A rule on five switches with 15 settings has such walls, and one hidden part with seven places on a circle repairs it.
+- where: research/universal/curvature_rule.md
+- instead: double_crossing asks for crossings on both sides of a translate that only touches.
+- for: M
+
+### wall_graphs_with_loops
+- tried: Use the hidden parts of median_machine, one on the graph of regions and walls of each switch, for a rule whose complex has a loop.
+- why: Places can meet in pairs without a common point. For the three-switch rule that forbids 000 and 111 the machine gets isolated poses that show 000 and 111.
+- where: research/universal/curvature_rule.md; lab/curvature_rule.py
+- instead: graph_part for single rules. A general construction is open.
+- for: M
+
+### plate_with_one_bar
+- tried: Carry every complex of dimension two with one sliding plate and one straight bar or ring.
+- why: All positions then lie in ordinary space, so first homology has no torsion and the projective plane is impossible.
+- where: research/universal/planar_part.md
+- instead: planar_part, a track with one branch or a second bar.
+- for: M limit
+
+### shared_walls_rise
+- tried: Turn a page while the point stands on any wall inside it.
+- why: The inner walls are carried along and each room is filled on its own, which kills every loop.
+- where: research/universal/planar_part.md
+- instead: Turn pages only on their outlines. This needs a station between closed and fully turned.
+- for: M
+
+### private_station_per_page
+- tried: Give every page its own arm in the plane of two straight bars, each arm with a station of its own.
+- why: With one station of its own per arm, the arms from one center can have it only at the left, right, top and bottom ends. So at most four arms fit.
+- where: research/universal/planar_part.md
+- instead: Let pages that do not meet share an arm. Three arms serve every complex of dimension two.
+- for: M
+
+### manifold_with_2d_bars
+- tried: Realize a closed hyperbolic surface or manifold of dimension d with 2d straight bars, using longer tracks.
+- why: With 2d bars the homology in degree d is spanned by products of d flat rings, so the only closed d-manifold is that torus.
+- where: research/universal/manifold_bars.md
+- instead: 2d+1 bars. Five bars give every orientable surface of genus at least two.
+- for: M limit
+
+### davis_space_itself
+- tried: Take a homology sphere for the halfway rule to get a closed manifold not covered by Euclidean space as the pose space itself.
+- why: The pose space has cone points that are not manifold points. Only its homotopy type is that of the manifold.
+- where: research/universal/manifold_bars.md
+- instead: Use a true sphere for a manifold, and state the other case up to homotopy.
+- for: M

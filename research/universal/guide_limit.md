@@ -111,3 +111,5 @@ for d in range(1, 5):
 ~~~
 
 The rank bound concerns commuting independent loops. It places no such bound on homology rank alone. The [face construction](../spaces/face_lift.md) uses selectors with two-dimensional freedom, so its full-space universality is compatible with these obstructions. The results here are mathematical arguments for ideal guides. No Lean proof or physical trial is claimed.
+
+[Half as many dimensions as bars](manifold_bars.md) bounds homology instead. By duality N straight bars have no cohomology above degree N/2, and with 2m bars every class in degree m comes from products of m flat rings. [Straight bars](branched_tracks.md) with at most four places can replace every branched or circular track while plays and loops stay the same.

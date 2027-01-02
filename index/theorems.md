@@ -240,6 +240,30 @@
 - limits: A contact at s sees the exact motion q + w x s, the limit of long levers. Rods of finite size, true rotations and the homotopy type of the free set are not in Lean.
 - for: A
 
+### planar_part
+- status: written
+- where: research/universal/planar_part.md; lab/planar_part.py; lab/test_planar_part.py
+- says: One plate that slides in a plane and one slider on a Y-shaped track, with one contact rule between them, have every finite complex of dimension at most two as their whole position space up to homotopy. One plate and two straight bars with contacts between pairs do the same. So every finitely presented group is the group of closed motions and one fixed machine has an undecidable loop question. Where `one_body` needs one loose part with six coordinates, this is a flat plate that never turns and one guided slider, three coordinates in all, which is the least possible. It can be played in whole steps on a board.
+- limits: Homotopy type only, with no count of moves or travel. Guides are ideal and nothing turns. The rule of the two-bar version is a pair rule but not a pair of connected translating solids. Not read a second time.
+- for: M A limit
+- needs: one_body word_problem
+
+### planar_border
+- status: written
+- where: research/universal/planar_part.md
+- says: Consider one plate sliding in a plane, other parts on tracks, static obstacles and contacts between pairs. All finite complexes of dimension two occur exactly when there is a branched track or a second track. With at most one unbranched track first homology has no torsion, so the projective plane is impossible, and for polyhedral rules the loop question is decidable. Two parts with three coordinates are the least total, and with straight bars one plate and two bars.
+- limits: The decidable side uses geometrization of manifolds of dimension three through a published survey.
+- for: M limit
+- needs: planar_part three_manifold_words
+
+### planar_solids
+- status: written
+- where: research/universal/planar_part.md; lab/planar_part.py
+- says: A plate with four stepped relief maps and three straight bars, joined by seven places of contact, has every connected finite complex of dimension at most two as its whole position space up to homotopy, with a fixed positive clearance. With pins of three quarters of a step each contact face may be off by less than a quarter step.
+- limits: Ideal guides that forbid turning. No assembly or physical trial.
+- for: M T
+- needs: planar_part crossbar_grid
+
 ### four_space_body
 - status: written
 - where: research/universal/one_body_three.md; lab/one_body_three.py; lab/test_one_body_three.py
@@ -415,6 +439,50 @@
 - says: If parts with one coordinate each and pair contacts realize exactly seven of the eight settings of some three switches, there is a closed play that changes nothing visible and cannot be shrunk.
 - for: M limit
 
+### corner_is_curvature
+- status: lean
+- where: proofs/CurvatureRule.lean `flag_iff_no_corner` `cross_fills`; research/universal/curvature_rule.md
+- says: The cubical complex of a rule on switches has flag links, so it is nonpositively curved, exactly when no three switches show exactly seven of their eight settings while all others are held fixed. Then two walls that run side by side along connected settings cross on the whole stretch or on no part of it.
+- limits: Lean proves the statement about links. That flag links mean nonpositive curvature is Gromov's theorem and is cited.
+- for: M
+
+### median_machine
+- status: written
+- where: research/universal/curvature_rule.md; lab/curvature_rule.py
+- says: If a rule has no seven-of-eight corner and every component of its complex is simply connected, n two-position switches and at most one hidden part per switch, with contacts between pairs, realize it exactly and hide no loop. With k components and w_i walls of switch i the full machine has 2n parts and 2n + sum(2w_i + k) positions. Connected rules need a hidden part only for switches with at least two walls. One two-position bar per wall, with one forbidden combination per pair of disjoint walls, gives the complex itself but does not show the switches. If every part has two positions, each switch has at most one wall in each component.
+- limits: The track of a hidden part branches when a region has three walls. A version with straight bars only is not worked out in that case. Not read a second time. For the allowed settings alone pair contacts on three or more positions express every rule (`pair_expressiveness` in known.md). The gain is that every move and every connected set of hidden poses survives.
+- for: M
+- needs: corner_is_curvature cat0_planning median_graphs
+
+### double_crossing
+- status: written
+- where: research/universal/curvature_rule.md
+- says: Let a rule have no seven-of-eight corner. Suppose that in the universal cover of its complex there are walls H and K and a deck transformation z such that z^a K and z^b K cross H for some a < 0 < b, but K does not. Then every exact machine whose parts have one coordinate each and collide only in pairs has a closed play that cannot be shrunk although its reading can. Any number of hidden parts and circular or branching tracks are allowed.
+- limits: Machines that move in steps. Not read a second time. No double crossing exists when no two walls cross in one place and touch in another.
+- for: M limit
+- needs: corner_is_curvature cube_axis
+
+### bridge_gates
+- status: written
+- where: research/universal/curvature_rule.md; proofs/CurvatureRule.lean `seven_allowed`; lab/test_curvature_rule.py
+- says: A rule on seven switches with 38 settings has no seven-of-eight corner, its complex shrinks to a circle, and every exact machine with pair contacts hides a loop. So the corner is not the only cause of hidden loops, and tests by fundamental groups can miss them.
+- limits: Among rules made from a connected base by adding two gates, each open on a connected set without a loop of the base, seven switches are least for a double crossing of the two gates (complete search). Other rules on five or six switches are open.
+- for: M limit example
+- needs: double_crossing
+
+### graph_part
+- status: written
+- where: research/universal/curvature_rule.md; lab/curvature_rule.py
+- says: Give each vertex of a finite graph a cube of the complex of a rule so that for every cube c the vertices whose cube contains c span a tree. Then n two-position switches and one hidden part on this graph realize the rule and hide no loop. A rule on five switches with 15 settings has two walls that cross in one place and touch in another, and one hidden part with seven places on a circle repairs it.
+- for: M
+
+### root_walls
+- status: written
+- where: research/universal/curvature_rule.md
+- says: In the universal cover of every machine with pair contacts, and of the complex of every rule without a seven-of-eight corner, a wall that is mapped to itself by a power of a deck transformation z is mapped to itself by z. Hence the loops of such a rule never contain the group of the Klein bottle.
+- for: M limit
+- needs: cube_axis
+
 ### smallest_lock
 - status: computed
 - where: research/bars/two_fit.md
@@ -428,12 +496,165 @@
 - limits: The hardness is written and the bars are not laid out in space. Lean covers only the last sentence, see every_rule.
 - for: M limit
 
+### two_places_distance
+- status: lean
+- where: proofs/LongPlays.lean `two_places`; research/bars/long_plays.md
+- says: If every bar has two places and all rules concern pairs of bars, connected poses are exactly as many moves apart as there are bars that stand differently, so at most n.
+- for: M cost bound
+- needs: PairGates
+
+### rings_length
+- status: lean
+- where: proofs/LongPlays.lean `rings_path` `rings_distance` `rings_length` `rings_choice`; research/bars/long_plays.md
+- says: n bars with places 0, 1, 2, where bar i may be at 1 only if bar i-1 is at 2 and all earlier bars are at 0, have exactly 2^(n+1)-1 legal poses. They form one track, and the shortest play from all out to only the last bar in has exactly 2(2^n-1) moves.
+- limits: All pairs of bars touch. A player can only go on or turn back.
+- for: M cost bound
+- needs: PairGates
+
+### contact_chain
+- status: lean
+- where: proofs/ContactChain.lean `chain_path` `chain_length`; research/bars/long_plays.md
+- says: n bars with five places in which every bar touches only its two neighbors have one track of 2^(n+2)-3 poses, and the shortest play from all at 0 to only the last bar at 4 has exactly 4(2^n-1) moves.
+- limits: Ideal guided bars and whole steps. No layout in space is given.
+- for: M cost bound
+- needs: PairGates rings_length
+
+### four_contacts
+- status: written
+- where: research/bars/long_plays.md; lab/test_long_plays.py
+- says: With at most three places per bar and at most four contacts per bar, 2n-2 bars have a shortest play of exactly 3*2^n-2n-2 moves for every n from 2 on.
+- for: M cost bound
+- needs: rings_length
+
+### long_play_bound
+- status: written
+- where: research/bars/long_plays.md; lab/test_long_plays.py
+- says: With k at least 3 places per bar and rules on pairs, every shortest play has at most 3(k(k-1))^(n/2) moves, and 2*ceil(k/2)^n-2 moves do occur. For three places the growth rate lies between 2 and 2.31.
+- limits: The exact rate is open. Complete searches give the largest distances 2, 6, 14, 30 for one to four bars of three places, which the rings reach.
+- for: M cost bound
+- needs: rings_length
+
+### box_pieces
+- status: written
+- where: research/bars/long_plays.md; lab/test_long_plays.py
+- says: A connected region of a machine with k places per bar and rules on pairs, cut by a box that excludes at least one place, falls into at most (k-1)^n pieces. For two places it stays connected and for three places 2^n is attained.
+- for: M bound
+
 ### corner_contacts
 - status: written
 - where: research/bars/three_positions.md; lab/test_pair_gates.py
 - says: If every contact blocks only a corner of two bars' positions, the shortest play between joined poses is the sum of the distances of the bars, and any legal step toward the goal is safe. Every connected piece, with all its cubes filled, is contractible. The number of positions is free. The graphs of such machines are exactly the finite median graphs, and the fewest bars is the lattice dimension (`lattice_dimension` in known.md).
 - limits: Bars move one position at a time and every step can be undone. Checked on random machines with up to four bars.
 - for: M limit
+
+### straight_bars
+- status: lean
+- where: research/universal/branched_tracks.md; proofs/BranchedTracks.lean `straight_bars`, `straight_bars_play`
+- says: Every machine whose parts each move on a finite graph, with any conditions on single parts and on pairs of parts, has a stand-in made of straight bars with at most four places each and conditions on single bars and pairs only. Plays, numbers of visible moves, components and kinds of plays agree. A part with n positions and m edges costs n+m bars, or n bars if its graph has no triangle. So dials, branched tracks and long bars are never needed.
+- limits: Silent moves are free. Graphs have no loops or double edges. The bound 4N-4 on the places of a part with N bars and the numbers of contacts are written, not in Lean. Ideal contacts at whole-number places, no solid parts. For the poses alone, pair contacts on three or more places express every rule and hidden bars with two places never help (`pair_expressiveness` and `hidden_variables` in known.md). Keeping every move and every connected set of hidden poses is what this adds.
+- for: M
+- needs: stand_in_part row_of_bars
+
+### stand_in_part
+- status: lean
+- where: research/universal/branched_tracks.md; proofs/StandIn.lean `Tight.same`, `Same.comp`, `Tight.couple`, `substitution`; proofs/BranchedTracks.lean `replace_part`
+- says: Let a machine read the vertices and edges of a graph under five local conditions, and let its single parts demand exactly the ends of what is shown. Then it can replace a part on this graph in every machine with pair conditions. The other parts are read as before, and replacements can be stacked.
+- limits: The demands have to be readable from single parts. Otherwise the new conditions concern more than two parts.
+- for: M
+
+### row_of_bars
+- status: lean
+- where: research/universal/branched_tracks.md; proofs/StraightBars.lean `Row.tight`
+- says: For a graph without triangles on n vertices, one row of n bars with at most four places, the rules of arrow_chain and one post for each pair of vertices that are not joined shows exactly the vertices and edges. The poses with one reading, and the poses from which a given step can be made, shrink to a point.
+- limits: Any two bars of the row may touch. A board with contacts at crossings only uses two rows.
+- for: M
+- needs: arrow_chain
+
+### tracks_reading_bound
+- status: written
+- where: research/universal/branched_tracks.md
+- says: Let a connected graph with n vertices stay connected when any one vertex is removed. Straight bars that stand in for a part on it, and tell each position to the other parts by single bars, number at least n/2. Two bars with three places and one post attain this for a dial with four positions.
+- limits: The exact least number for a dial with n positions, between n/2 and n, is open.
+- for: M bound
+- needs: stand_in_part
+
+### tracks_same_shape
+- status: written
+- where: research/universal/branched_tracks.md
+- says: The reading of straight_bars is a homotopy equivalence when squares and larger cubes with legal corners are filled in.
+- limits: Uses the published curvature theorem for pair conditions. Lean has the statement for components and loops.
+- for: M A
+- needs: straight_bars guide_limit
+
+### unwind
+- status: lean
+- where: proofs/Unwind.lean `corner_iff` `Play.unwind` `same_kind` `shortest` `shortest_unique` `shrinks_iff` `decides` `stacks_kind`; research/universal/unwind.md; lab/unwind.py
+- says: Let parts move on tracks of any shape with arbitrary rules on one or two parts. Whether two steps can be exchanged depends only on the two gaps they cross. Every play becomes a shortest play of its kind by exchanges and cancellations alone, two plays from one pose are of the same kind exactly when they leave the same stacks of marks, and a closed play can be shrunk to nothing exactly when nothing is left.
+- limits: One part moves at a time in whole steps, and both plays start in the same pose. Whether two closed plays turn into each other when the start may slide is not decided. That contains the question whether one pose can be reached from another (`rest_slides`), which is PSPACE-complete by three_position_hardness.
+- for: A M
+
+### unwind_cost
+- status: written
+- where: research/universal/unwind.md; proofs/Unwind.lean `work_le`; lab/unwind.py
+- says: A play of L steps on a machine with N gaps in all is unwound with at most L(L-1)/2 comparisons, or with at most about LN stack operations. Two bars and L steps can force at least L^2/10 questions about single pairs of places, so length times number of parts is not enough when the rules have to be asked. Once the rules of n straight bars have been prepared as a table of first forbidden places, about L n log L operations suffice.
+- limits: Only the first bound is checked in Lean.
+- for: cost
+- needs: unwind
+
+### no_flips
+- status: lean
+- where: proofs/Unwind.lean `repeat_shrinks` `never_reverses` `rounds_fixed` `one_root`; research/universal/unwind.md
+- says: With rules on one or two parts a closed play that cannot be shrunk stays so when it is repeated. It cannot be slid into its own reverse or into a different number of rounds. Two closed plays whose n-fold repetitions are of the same kind are of the same kind.
+- limits: Parts with two coordinates break all of this, as the three rooms of `one_body` show.
+- for: M limit
+- needs: unwind
+
+### pattern_counts
+- status: lean
+- where: proofs/Unwind.lean `counts_kind` `counts_decide` `count_append`; research/universal/unwind.md
+- says: The signed number of ways to find a list of gaps among the steps of a play does not change under deformation, and all these counts together decide the kind of the play.
+- limits: Lists in which a gap can reach an equal one are left out.
+- for: O M
+- needs: unwind
+
+### unwind_bars
+- status: lean
+- where: proofs/UnwindBars.lean `play_iff` `homotopic_iff` `bars_kind`
+- says: For straight bars with rules between pairs, plays and deformations written as lists of poses, as in StepGraphs, agree with plays and deformations written as lists of steps. So the test of `unwind` decides which plays of an exact pair machine deform into each other.
+- for: M
+- needs: unwind exact_projection
+
+## Closed manifolds from straight bars
+
+### half_the_bars
+- status: written
+- where: research/universal/manifold_bars.md; lab/manifold_bars.py `independent_tori`
+- says: N straight bars with rules on pairs have no cohomology above degree N/2, with any coefficients and for continuous motion too. With 2d bars and studs, the homology in degree d is free with one torus, a product of d flat rings, for every independent choice of a splitting into pairs and a hole for each pair. So a closed d-manifold needs at least 2d bars, and with exactly 2d bars it is such a torus, also when only the homotopy type is asked for.
+- limits: One coordinate per part. Circular tracks count twice, giving (N+c)/2. With rules on r bars at once the bound is N(1-1/r), which is sharp. Not read a second time.
+- for: M limit bound
+
+### five_bars_every_genus
+- status: written
+- where: research/universal/manifold_bars.md; lab/manifold_bars.py `genus_machine`
+- says: Every closed orientable surface of genus at least two is the exact pose space of five straight bars with contacts between pairs, and four bars never give one. Four bars have three positions and the fifth has 2g-1, with 3g-1 studs. The torus needs four bars, the sphere is impossible.
+- limits: Ideal slots give the surface itself, positive clearance gives a thickening of the same shape. The least travel is not known.
+- for: M bound example
+- needs: half_the_bars
+
+### halfway_rule
+- status: written
+- where: research/universal/manifold_bars.md; lab/manifold_bars.py `graph_machine` `hochster`
+- says: Three-position bars in which two bars that are not joined in a graph are never both halfway have as pose space the real moment-angle complex of the clique complex. Closed plays are the commutator subgroup of the right-angled Coxeter group. A ring of n bars is a closed surface of genus 1+(n-4)2^(n-3). Twelve bars on the faces of a dodecahedron give a closed hyperbolic three-manifold of 4096 right-angled dodecahedra with 69632 poses and Betti numbers 1, 935, 935, 1.
+- limits: Known mathematics read as a machine. For a homology sphere that is not a sphere the pose space is only homotopy equivalent to a closed manifold.
+- for: M example
+- needs: coxeter_complexes
+
+### each_twice
+- status: written
+- where: research/universal/manifold_bars.md; lab/manifold_bars.py `reduce_play`
+- says: Under the halfway rule a play that flips every bar exactly twice can be shrunk exactly when no two bars that are not joined take turns. In general a play can be shrunk exactly when exchanges of joined bars and cancellations empty it.
+- for: word example
+- needs: halfway_rule
 
 ## Hidden information
 
