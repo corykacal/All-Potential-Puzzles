@@ -38,6 +38,11 @@ What is proved:
   the width of a cube.
 * `build_made`. The hollow is closed on all sides. The walls, every plate and every rod are each one
   connected block.
+* `box_opens`. The box can be put together. A rod cannot be pushed in lengthwise, because its ends
+  are wider than the windows. But one level cut through the walls and all plates opens the box, and
+  the rods stay whole. The lid, the upper halves of the plates, the rods and the lower halves of the
+  plates then lift straight up one after the other. So the tray is filled from above in the opposite
+  order.
 * `fits_iff`. The list of all full arrangements.
 
 How the box works. The plates stand one behind the other. Each has its own chamber, two layers deep,
@@ -81,7 +86,8 @@ compact_compiler.md give written proofs for bars and plates in ideal guides. Her
 loose in a closed box without guides, every whole shift of every part is allowed at the start, and
 Lean checks the shapes and the lengths of the solutions. UniversalBox.lean does the same for one box
 that serves all puzzles with n pieces, with a loose key for each puzzle. The size of that box
-follows the number of positions. Here every puzzle has its own box, and the size follows its rules.
+follows the number of positions, and it is put together with all its loose parts whole. Here every
+puzzle has its own box, the size follows its rules, and every plate is cut in two.
 
 Where the hypotheses come from. The file stands alone. `every_box` takes `every_puzzle` of
 CompactMachine.lean as a hypothesis. `circuit_box` takes what `circuit_machine` of that file proves.
@@ -90,11 +96,10 @@ GridMotion.lean were also joined in one run of Lean, with their theorems in plac
 Lean accepted the results with its three standard axioms.
 
 Not covered. The parts never turn here. A rod is thinner than its windows and has room to tilt, so
-turning needs an argument of its own. The box is closed, and a rod cannot be pushed in lengthwise,
-because its ends are wider than the windows. The file does not say how walls, plates and rods are
-put together, or how a hand reaches the plates. Friction and larger gaps are not treated. Hidden
-slides and the length of a continuous motion are not counted. Loops in the space of arrangements are
-not treated. LoopsKept.lean treats them for plates and rods without solids.
+turning needs an argument of its own. The box is closed, and the file does not say how a hand
+reaches the plates or how the two halves of a plate are joined. Friction and larger gaps are not
+treated. Hidden slides and the length of a continuous motion are not counted. Loops in the space of
+arrangements are not treated. LoopsKept.lean treats them for plates and rods without solids.
 -/
 
 namespace PlatesOnRods
@@ -2317,6 +2322,299 @@ theorem steps_route [Listed V] {B : Box V} {R : (V → Bool) → Prop} (same : B
   · rintro ⟨k, r⟩
     exact ⟨k, (single a k b).mpr ((same.solutions k a b x y fa fb ra rb).mpr r)⟩
 
+/-! ### Putting the box together
+
+A rod cannot be pushed in lengthwise, because its ends are wider than the windows. But every rod
+is one cube high and lies at height 0 or 1. So one level cut between these two heights, through
+the walls and through every plate, opens the box. The rods stay whole. -/
+
+/-- The cubes of a solid above the cut. -/
+def over (s : Solid) : Solid := fun x y z => 1 ≤ z ∧ s x y z
+
+/-- The cubes of a solid below the cut. Every cube of the solid is in one of the two halves. -/
+def under (s : Solid) : Solid := fun x y z => z ≤ 0 ∧ s x y z
+
+/-- The pieces of the opened box. The halves of plate `i` are `top i` and `base i`. -/
+inductive Piece (I J : Type)
+  | lid
+  | top (i : I)
+  | rod (r : J)
+  | base (i : I)
+  | tray
+
+/-- The order in which the pieces come off. -/
+def Piece.turn : Piece I J → Nat
+  | .lid => 0
+  | .top _ => 1
+  | .rod _ => 2
+  | .base _ => 3
+  | .tray => 4
+
+/-- The walls of the box of a list of rules. -/
+def walls [Listed V] [Listed H] (F : List (Rule (V ⊕ H))) : Solid := fun x y z =>
+  Inside (low (size (V ⊕ H)) F.length) (high (size (V ⊕ H)) F.length) x y z ∧
+    ¬ (box F).hollow x y z
+
+/-- The cubes of every piece while the parts of the box lie as in `a`. -/
+def piece [Listed V] [Listed H] (F : List (Rule (V ⊕ H))) (a : (box F).Part → Place) :
+    Piece (V ⊕ H) (Fin F.length) → Solid
+  | .lid => over (walls F)
+  | .top i => Covers (over ((box F).shape (.inl i))) (a (.inl i))
+  | .rod r => Covers ((box F).shape (.inr r)) (a (.inr r))
+  | .base i => Covers (under ((box F).shape (.inl i))) (a (.inl i))
+  | .tray => under (walls F)
+
+/-- Every piece can be lifted straight up when its turn has come. At no height `h` does it share a
+cube with a piece that is still in its place. Between two whole heights a piece stays inside the
+cubes that it covers at these two heights, so whole heights are enough. -/
+def Lifts (piece : P → Solid) (turn : P → Nat) : Prop :=
+  ∀ p q, p ≠ q → turn p ≤ turn q → ∀ (h : Nat) x y z,
+    Covers (piece p) (0, 0, h) x y z → piece q x y z → False
+
+/-- A shifted block is one block. -/
+theorem whole_covers {s : Solid} (d : Place) (h : Whole s) : Whole (Covers s d) := by
+  have put : ∀ c : Place, At s c →
+      At (Covers s d) (c.1 + d.1, c.2.1 + d.2.1, c.2.2 + d.2.2) := by
+    intro c hc
+    show s (c.1 + d.1 - d.1) (c.2.1 + d.2.1 - d.2.1) (c.2.2 + d.2.2 - d.2.2)
+    rw [Int.add_sub_cancel, Int.add_sub_cancel, Int.add_sub_cancel]
+    exact hc
+  have move : ∀ {a b : Place}, Way s a b →
+      Way (Covers s d) (a.1 + d.1, a.2.1 + d.2.1, a.2.2 + d.2.2)
+        (b.1 + d.1, b.2.1 + d.2.1, b.2.2 + d.2.2) := by
+    intro a b w
+    induction w with
+    | stay h => exact .stay (put _ h)
+    | step _ near inside ih =>
+      refine .step ih ?_ (put _ inside)
+      unfold Near at near ⊢
+      simp only
+      omega
+  obtain ⟨⟨c, hc⟩, way⟩ := h
+  refine ⟨⟨_, put c hc⟩, fun a b ha hb => ?_⟩
+  have := move (way (a.1 - d.1, a.2.1 - d.2.1, a.2.2 - d.2.2)
+    (b.1 - d.1, b.2.1 - d.2.1, b.2.2 - d.2.2) ha hb)
+  simp only [Int.sub_add_cancel] at this
+  exact this
+
+/-- Every upright column of the hollow contains a cube at height 0. -/
+theorem hollow_zero (D : Plan) {x y u : Int} (h : D.hollow x y u) : D.hollow x y 0 := by
+  unfold Plan.hollow Plan.window at h ⊢
+  rcases h with h | h | h | h | h
+  · exact .inl (by omega)
+  · exact .inr (.inl (by omega))
+  · exact .inr (.inr (.inl (by omega)))
+  · exact .inr (.inr (.inr (.inl (by omega))))
+  · exact .inr (.inr (.inr (.inr (by omega))))
+
+/-- The walls above the cut are one block, and so are the walls below it. -/
+theorem walls_halves (D : Plan) :
+    Whole (over fun x y z => Inside (low D.plates D.rods) (high D.plates D.rods) x y z ∧
+      ¬ D.hollow x y z) ∧
+    Whole (under fun x y z => Inside (low D.plates D.rods) (high D.plates D.rods) x y z ∧
+      ¬ D.hollow x y z) := by
+  have outer : ∀ {x y z : Int}, z = -2 ∨ z = D.plates + 4 → ¬ D.hollow x y z := by
+    intro x y z h h'
+    have := hollow_closed D h'
+    omega
+  have corner : ∀ x y z : Int, Inside (low D.plates D.rods) (high D.plates D.rods) x y z ↔
+      -1 - D.plates ≤ x ∧ x ≤ 8 * D.rods + 1 ∧ -1 - D.rods ≤ y ∧
+        y ≤ 3 * D.plates + D.rods + 1 ∧ -2 ≤ z ∧ z ≤ D.plates + 4 := fun _ _ _ => Iff.rfl
+  constructor
+  · refine whole_of_root (-1 - D.plates, 0, D.plates + 4)
+      ⟨by show (1 : Int) ≤ D.plates + 4; omega,
+        (corner (-1 - D.plates) 0 (D.plates + 4)).2 (by omega), outer (.inr rfl)⟩ ?_
+    rintro ⟨x, y, z⟩ ⟨cut, inside, solid⟩
+    have cut : 1 ≤ z := cut
+    have b := (corner x y z).1 inside
+    refine ((way_z (a := z) (b := D.plates + 4) fun u hu => ?_).trans
+      (way_x (a := x) (b := -1 - D.plates) fun u hu => ?_)).trans
+      (way_y (a := y) (b := 0) fun u hu => ?_)
+    · have zu : z ≤ u := by omega
+      exact ⟨by omega, (corner x y u).2 (by omega),
+        fun h => solid (hollow_between D (hollow_zero D h) h (by omega) zu)⟩
+    · exact ⟨by omega, (corner u y _).2 (by omega), outer (.inr rfl)⟩
+    · exact ⟨by omega, (corner _ u _).2 (by omega), outer (.inr rfl)⟩
+  · refine whole_of_root (-1 - D.plates, 0, -2)
+      ⟨by show (-2 : Int) ≤ 0; omega,
+        (corner (-1 - D.plates) 0 (-2)).2 (by omega), outer (.inl rfl)⟩ ?_
+    rintro ⟨x, y, z⟩ ⟨cut, inside, solid⟩
+    have cut : z ≤ 0 := cut
+    have b := (corner x y z).1 inside
+    refine ((way_z (a := z) (b := -2) fun u hu => ?_).trans
+      (way_x (a := x) (b := -1 - D.plates) fun u hu => ?_)).trans
+      (way_y (a := y) (b := 0) fun u hu => ?_)
+    · have uz : u ≤ z := by omega
+      exact ⟨by omega, (corner x y u).2 (by omega),
+        fun h => solid (hollow_between D h (hollow_zero D h) uz cut)⟩
+    · exact ⟨by omega, (corner u y _).2 (by omega), outer (.inl rfl)⟩
+    · exact ⟨by omega, (corner _ u _).2 (by omega), outer (.inl rfl)⟩
+
+/-- Each half of a plate is one block. -/
+theorem plate_halves (D : Plan) (i : Int) (i0 : 0 ≤ i) (iN : i < D.plates) :
+    Whole (over (D.plate i)) ∧ Whole (under (D.plate i)) := by
+  have full : ∀ x z, -1 - i ≤ x → x ≤ 8 * D.rods → -1 ≤ z → z ≤ 3 + D.plates - i →
+      z = -1 ∨ 2 ≤ z → D.plate i x (3 * i + 1) z := by
+    intro x z h1 h2 h3 h4 h
+    refine ⟨rfl, h1, h2, h3, h4, ?_⟩
+    rcases h with h | h
+    · exact .inr (.inr (.inl h))
+    · exact .inr (.inr (.inr (.inl h)))
+  constructor
+  · refine whole_of_root (-1, 3 * i + 1, 2) ⟨by show (1 : Int) ≤ 2; omega,
+      full (-1) 2 (by omega) (by omega) (by omega) (by omega) (.inr (by omega))⟩ ?_
+    rintro ⟨x, y, z⟩ ⟨cut, h⟩
+    have cut : 1 ≤ z := cut
+    have cube : D.plate i x y z := h
+    obtain ⟨hy, h1, h2, h3, h4, -⟩ := cube
+    subst hy
+    have row : ∀ z, 2 ≤ z → z ≤ 3 + D.plates - i →
+        Way (over (D.plate i)) (x, 3 * i + 1, z) (-1, 3 * i + 1, 2) := fun z h3 h4 =>
+      (way_x fun t ht =>
+        ⟨by omega, full t z (by omega) (by omega) (by omega) h4 (.inr h3)⟩).trans
+      (way_z fun t ht =>
+        ⟨by omega, full (-1) t (by omega) (by omega) (by omega) (by omega) (.inr (by omega))⟩)
+    by_cases e : z = 1
+    · subst e
+      have up : Way (over (D.plate i)) (x, 3 * i + 1, 1) (x, 3 * i + 1, 2) :=
+        .step (.stay ⟨cut, h⟩) (.inr (.inr ⟨rfl, rfl, .inl rfl⟩))
+          ⟨by show (1 : Int) ≤ 2; omega,
+            full x 2 h1 h2 (by omega) (by omega) (.inr (by omega))⟩
+      exact up.trans (row 2 (by omega) (by omega))
+    · exact row z (by omega) h4
+  · refine whole_of_root (-1, 3 * i + 1, -1) ⟨by show (-1 : Int) ≤ 0; omega,
+      full (-1) (-1) (by omega) (by omega) (by omega) (by omega) (.inl rfl)⟩ ?_
+    rintro ⟨x, y, z⟩ ⟨cut, h⟩
+    have cut : z ≤ 0 := cut
+    have cube : D.plate i x y z := h
+    obtain ⟨hy, h1, h2, h3, h4, -⟩ := cube
+    subst hy
+    have row : Way (under (D.plate i)) (x, 3 * i + 1, -1) (-1, 3 * i + 1, -1) :=
+      way_x fun t ht =>
+        ⟨by omega, full t (-1) (by omega) (by omega) (by omega) (by omega) (.inl rfl)⟩
+    by_cases e : z = 0
+    · subst e
+      have down : Way (under (D.plate i)) (x, 3 * i + 1, 0) (x, 3 * i + 1, -1) :=
+        .step (.stay ⟨cut, h⟩) (.inr (.inr ⟨rfl, rfl, .inr rfl⟩))
+          ⟨by show (-1 : Int) ≤ 0; omega,
+            full x (-1) h1 h2 (by omega) (by omega) (.inl rfl)⟩
+      exact down.trans row
+    · have e : z = -1 := by omega
+      subst e
+      exact row
+
+/-- Rod `r` stays in its lane of eight cubes, and it is one cube high. -/
+theorem rod_lane (D : Plan) {r x y z : Int} {w : Bool × Bool}
+    (h : Covers (D.rod r) (bit w.1, 0, bit w.2) x y z) :
+    8 * r ≤ x ∧ x < 8 * r + 8 ∧ z = bit w.2 := by
+  obtain ⟨hz, h⟩ := h
+  have hz : z - bit w.2 = 0 := hz
+  have p := bit_or w.1
+  refine ⟨?_, ?_, by omega⟩
+  all_goals
+    rcases h with ⟨hx, -⟩ | ⟨-, hx⟩ | ⟨-, hx⟩ | ⟨-, -, hx⟩ <;> simp only at hx <;> omega
+
+/-- The cube of a raised piece lies below in the piece itself. -/
+theorem raised {s : Solid} {h x y z : Int} (c : Covers s (0, 0, h) x y z) : s x y (z - h) := by
+  have c : s (x - 0) (y - 0) (z - h) := c
+  rwa [Int.sub_zero, Int.sub_zero] at c
+
+/-- **The box can be put together.** Cut the walls and all plates once, on one level. Then every
+piece is one block. In every full arrangement the lid, the upper halves of the plates, the rods
+and the lower halves of the plates can be lifted straight up in this order. So the tray is filled
+from above in the opposite order. -/
+theorem box_opens [Listed V] [Listed H] {F : List (Rule (V ⊕ H))}
+    (small : ∀ c, c ∈ F → c.length ≤ 3) {a : (box F).Part → Place} (fits : (box F).Fits a) :
+    (∀ p, Whole (piece F a p)) ∧ Lifts (piece F a) Piece.turn := by
+  obtain ⟨s, w, rfl, -⟩ := (fits_iff number_inj number_lt small a).1 fits
+  have between := @hollow_between (plan number (size (V ⊕ H)) F)
+  have zero := @hollow_zero (plan number (size (V ⊕ H)) F)
+  have lane := fun {r x y z w} => @rod_lane (plan number (size (V ⊕ H)) F) r x y z w
+  have layer : ∀ {i j : V ⊕ H} {x y u v : Int},
+      Covers ((box F).shape (.inl i)) (0, bit (s i), 0) x y u →
+      Covers ((box F).shape (.inl j)) (0, bit (s j), 0) x y v → i = j := by
+    intro i j x y u v h h'
+    have l : y - bit (s i) = 3 * (number i : Int) + 1 := h.1
+    have m : y - bit (s j) = 3 * (number j : Int) + 1 := h'.1
+    have p := bit_or (s i)
+    have q := bit_or (s j)
+    exact number_inj i j (by omega)
+  constructor
+  · have half := fun i : V ⊕ H => plate_halves (plan number (size (V ⊕ H)) F) (number i)
+      (by omega) (Int.ofNat_lt.mpr (number_lt i))
+    have ends := walls_halves (plan number (size (V ⊕ H)) F)
+    rintro (_ | i | r | i | _)
+    · exact ends.1
+    · exact whole_covers _ (half i).1
+    · exact whole_covers _ (rod_whole (plan number (size (V ⊕ H)) F) (plan_sound number_lt small)
+        r.val (by omega) (Int.ofNat_lt.mpr r.isLt))
+    · exact whole_covers _ (half i).2
+    · exact ends.2
+  · intro p q ne turn h x y z hp hq
+    have hp := raised hp
+    cases p with
+    | lid =>
+      have cut : 1 ≤ z - (h : Int) := hp.1
+      have out : ¬ (box F).hollow x y z := fun c =>
+        hp.2.2 (between (zero c) c (by omega) (by omega))
+      cases q with
+      | lid => exact ne rfl
+      | top i => exact out (fits.inside (.inl i) x y z hq.2)
+      | rod r => exact out (fits.inside (.inr r) x y z hq)
+      | base i =>
+        have below : z - 0 ≤ 0 := hq.1
+        omega
+      | tray =>
+        have below : z ≤ 0 := hq.1
+        omega
+    | top i =>
+      have cut : 1 ≤ z - (h : Int) - 0 := hp.1
+      cases q with
+      | lid => simp [Piece.turn] at turn
+      | top j => exact ne (congrArg Piece.top (layer hp.2 hq.2))
+      | rod r =>
+        have high := (lane hq).2.2
+        have two := bit_or (w r).2
+        have e : z - (h : Int) = z := by omega
+        rw [e] at hp
+        exact fits.apart (.inl i) (.inr r) (fun e => nomatch e) x y z hp.2 hq
+      | base j =>
+        have below : z - 0 ≤ 0 := hq.1
+        omega
+      | tray =>
+        have below : z ≤ 0 := hq.1
+        omega
+    | rod r =>
+      have one := lane hp
+      have two := bit_or (w r).2
+      cases q with
+      | rod t =>
+        have other := lane hq
+        exact ne (congrArg Piece.rod (Fin.ext (by omega)))
+      | base j =>
+        have below : z - 0 ≤ 0 := hq.1
+        have e : z - (h : Int) = z := by omega
+        rw [e] at hp
+        exact fits.apart (.inr r) (.inl j) (fun e => nomatch e) x y z hp hq.2
+      | tray =>
+        have below : z ≤ 0 := hq.1
+        have e : z - (h : Int) = z := by omega
+        rw [e] at hp
+        exact hq.2.2 (fits.inside (.inr r) x y z hp)
+      | _ => simp [Piece.turn] at turn
+    | base i =>
+      cases q with
+      | base j => exact ne (congrArg Piece.base (layer hp.2 hq.2))
+      | tray =>
+        have below : z ≤ 0 := hq.1
+        have c := fits.inside (.inl i) x y (z - h) hp.2
+        exact hq.2.2 (between c (zero c) (by omega) below)
+      | _ => simp [Piece.turn] at turn
+    | tray =>
+      cases q with
+      | tray => exact ne rfl
+      | _ => simp [Piece.turn] at turn
+
 end PlatesOnRods
 
 #print axioms PlatesOnRods.rules_box
@@ -2327,5 +2625,6 @@ end PlatesOnRods
 #print axioms PlatesOnRods.undoable_of_box
 #print axioms PlatesOnRods.pushes_play
 #print axioms PlatesOnRods.build_made
+#print axioms PlatesOnRods.box_opens
 #print axioms PlatesOnRods.steps_route
 #print axioms PlatesOnRods.fits_iff
