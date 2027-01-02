@@ -82,7 +82,7 @@
   // Positions live in a 7^4 array with a blocked border, so a slide needs no range check.
   const STEP = [343, 49, 7, 1], place = s => (s[0] + 1) * 343 + (s[1] + 1) * 49 + (s[2] + 1) * 7 + s[3] + 1;
   const ok = new Uint8Array(2401), far = new Int16Array(2401), order = new Int16Array(700), id = new Int16Array(2401);
-  const left = new Int16Array(700), from = new Int32Array(700), to = new Int16Array(12000), by = new Int8Array(12000);
+  const left = new Int16Array(700), mark = new Int32Array(3500), to = new Int16Array(12000), by = new Int8Array(12000);
   const bits = Array.from({length: 32}, (_, x) => [0, 1, 2, 3, 4].filter(i => x >> i & 1));
   const HOME = place([2, 2, 2, 2]), ENDS = [];
   for (let k = 0; k < 16; k++) ENDS.push(place([k & 8 ? 4 : 0, k & 4 ? 4 : 0, k & 2 ? 4 : 0, k & 1 ? 4 : 0]));
@@ -106,20 +106,23 @@
     }
     return n;
   }
-  /** All pushes between the reached positions, as flat lists. Positions are numbered by distance from home, home is 0. */
+  /**
+   * All pushes between the reached positions, as flat lists. Positions are numbered by distance from home, home is 0.
+   * The pushes of bar i at position h are to[mark[h*5+i]] up to to[mark[h*5+i+1]].
+   */
   function link(n) {
     let e = 0;
     for (let h = 0; h < n; h++) { id[order[h]] = h; left[h] = far[order[h]]; }
     for (let h = 0; h < n; h++) {
       const s = order[h];
-      from[h] = e;
       for (let i = 0; i < 4; i++) {
         const w = STEP[i];
+        mark[h * 5 + i] = e;
         for (let t = s - w; ok[t]; t -= w) { to[e] = id[t]; by[e++] = i; }
         for (let t = s + w; ok[t]; t += w) { to[e] = id[t]; by[e++] = i; }
       }
+      mark[h * 5 + 4] = e;
     }
-    from[n] = e;
   }
 
   const best = new Uint8Array(700), came = new Uint8Array(700), away = new Int16Array(700), deep = new Uint8Array(700), todo = new Int16Array(700), stack = new Int16Array(700);
@@ -134,22 +137,22 @@
     todo[0] = start; best[start] = 1;
     while (m < q) {
       const x = todo[m++];
-      for (let e = from[x]; e < from[x + 1]; e++) { const y = to[e]; if (left[y] === left[x] - 1) { came[y] |= 1 << by[e]; if (!best[y]) { best[y] = 1; todo[q++] = y; } } }
+      for (let e = mark[x * 5]; e < mark[x * 5 + 4]; e++) { const y = to[e]; if (left[y] === left[x] - 1) { came[y] |= 1 << by[e]; if (!best[y]) { best[y] = 1; todo[q++] = y; } } }
     }
     const count = q;
     for (let k = 0; k < count; k++) away[todo[k]] = 0;
     m = 0;
-    while (m < q) { const x = todo[m++]; for (let e = from[x]; e < from[x + 1]; e++) if (away[to[e]] < 0) { away[to[e]] = away[x] + 1; todo[q++] = to[e]; } }
+    while (m < q) { const x = todo[m++]; for (let e = mark[x * 5]; e < mark[x * 5 + 4]; e++) if (away[to[e]] < 0) { away[to[e]] = away[x] + 1; todo[q++] = to[e]; } }
     // A wrong push counts when that part of the maze leads at least three pushes away from every shortest solution
     let top = 0;
     for (let k = q - 1; k >= count && away[todo[k]] > 2; k--) { deep[todo[k]] = 1; stack[top++] = todo[k]; }
-    while (top) { const x = stack[--top]; for (let e = from[x]; e < from[x + 1]; e++) { const y = to[e]; if (!best[y] && !deep[y]) { deep[y] = 1; stack[top++] = y; } } }
+    while (top) { const x = stack[--top]; for (let e = mark[x * 5]; e < mark[x * 5 + 4]; e++) { const y = to[e]; if (!best[y] && !deep[y]) { deep[y] = 1; stack[top++] = y; } } }
     for (let l = d - 1; l > 0; l--) {
       let good = 0, all = 0;
       for (; i < count && left[todo[i]] === l; i++) {
         const x = todo[i];
         all++;
-        for (let e = from[x]; e < from[x + 1]; e++) { const y = to[e]; if (came[x] !== 1 << by[e] && !best[y] && deep[y] && left[y] >= l) { good++; break; } }
+        for (let e = mark[x * 5]; e < mark[x * 5 + 4]; e++) { const y = to[e]; if (came[x] !== 1 << by[e] && !best[y] && deep[y] && left[y] >= l) { good++; break; } }
       }
       live += good / all;
       if (good * 2 >= all) run = 0; else if (++run > dull) dull = run;
@@ -157,33 +160,44 @@
     return {live: d > 1 ? live / (d - 1) : 0, dull};
   }
 
-  // The player of rules.js with its look ahead worked out once for every position, about six times faster
-  const noise = Float64Array.from({length: 1024}, (_, k) => -R.ln(-R.ln((k + .5) / 1024)));
-  const seen = new Float64Array(700), one = new Float64Array(2800), two = new Float64Array(2800), recent = new Int16Array(10), visits = new Uint8Array(700);
+  // The player of rules.js, but the look ahead is worked out once for every position and ignores what was seen
+  // recently. Values are counted in tenths. A push of value x is taken with weight e^(-x/10).
+  const WEIGHT = new Float64Array(160).fill(148.4131591025766);
+  for (let i = 1; i < 160; i++) WEIGHT[i] = WEIGHT[i - 1] * .9048374180359595;
+  let STALE = globalThis.STALE || .05;
+  const seen = new Int16Array(700), look = [new Int16Array(2800), new Int16Array(2800)], pull = [new Float64Array(12000), new Float64Array(12000)];
+  const recent = new Int16Array(10), visits = new Uint8Array(700), low = new Int16Array(4);
   /** Typical number of pushes of a simulated player, the median of some runs. */
   function guess(n, start, runs, dice, limit) {
-    for (let h = 0; h < n; h++) { const s = order[h]; seen[h] = h ? Math.abs((s / 343 | 0) - 3) + Math.abs((s / 49 | 0) % 7 - 3) + Math.abs((s / 7 | 0) % 7 - 3) + Math.abs(s % 7 - 3) : -5; }
-    for (let pass = 0; pass < 2; pass++) {
-      const table = pass ? two : one;
-      for (let h = 0; h < n; h++) for (let l = 0; l < 4; l++) {
-        let x = seen[h];
-        if (h) for (let e = from[h]; e < from[h + 1]; e++) if (by[e] !== l) { const y = (pass ? one[to[e] * 4 + by[e]] : seen[to[e]]) + .3; if (y < x) x = y; }
-        table[h * 4 + l] = x;
+    for (let h = 0; h < n; h++) { const s = order[h]; seen[h] = h ? 10 * (Math.abs((s / 343 | 0) - 3) + Math.abs((s / 49 | 0) % 7 - 3) + Math.abs((s / 7 | 0) % 7 - 3) + Math.abs(s % 7 - 3)) : -50; }
+    for (let k = 0; k < 2; k++) for (let h = 0; h < n; h++) {
+      for (let i = 0; i < 4; i++) {
+        low[i] = 999;
+        if (h) for (let e = mark[h * 5 + i]; e < mark[h * 5 + i + 1]; e++) { const x = (k ? look[0][to[e] * 4 + i] : seen[to[e]]) + 3; if (x < low[i]) low[i] = x; }
       }
+      for (let l = 0; l < 4; l++) { let x = seen[h]; for (let i = 0; i < 4; i++) if (i !== l && low[i] < x) x = low[i]; look[k][h * 4 + l] = x; }
     }
+    for (let k = 0; k < 2; k++) for (let e = mark[n * 5 - 1] - 1; e >= 0; e--) pull[k][e] = WEIGHT[look[k][to[e] * 4 + by[e]] + 50];
     const took = [];
     for (let r = 0; r < runs; r++) {
       let s = start, last = -1, p = 0, head = 0, kept = 1;
       visits.fill(0, 0, n); recent[0] = s; visits[s] = 1;
       while (s && p < limit) {
-        const table = dice(2) ? two : one;
-        let low = Infinity, pick = -1;
-        for (let again = 0; pick < 0 && again < 2; again++) for (let e = from[s]; e < from[s + 1]; e++) {
-          if (by[e] === last && !again) continue;
-          const x = table[to[e] * 4 + by[e]] + (visits[to[e]] ? 3 : 0) - noise[dice(1024)];
-          if (x < low) { low = x; pick = e; }
+        const w = pull[dice(2)], a = mark[s * 5], b = mark[s * 5 + 4];
+        // The bar just pushed rests, unless nothing else can move. What was seen in the last ten pushes is less attractive.
+        let c = b, d = b, all = 0, e;
+        if (last >= 0) { c = mark[s * 5 + last]; d = mark[s * 5 + last + 1]; if (c === a && d === b) c = d = b; }
+        for (e = a; e < c; e++) all += visits[to[e]] ? w[e] * STALE : w[e];
+        for (e = d; e < b; e++) all += visits[to[e]] ? w[e] * STALE : w[e];
+        let x = dice(1073741824) / 1073741824 * all;
+        for (e = a === c ? d : a; ; ) {
+          x -= visits[to[e]] ? w[e] * STALE : w[e];
+          if (x < 0) break;
+          const next = e + 1 === c ? d : e + 1;
+          if (next >= b) break;
+          e = next;
         }
-        s = to[pick]; last = by[pick]; p++;
+        s = to[e]; last = by[e]; p++;
         if (kept === 10) { visits[recent[head]]--; recent[head] = s; head = (head + 1) % 10; } else recent[kept++] = s;
         visits[s]++;
       }
@@ -208,13 +222,13 @@
    * Every start has all bars at end stops, so each pin begins in a corner.
    */
   function cost(g, o, limit, full, report) {
-    const {mess} = windows();
+    const {mess} = windows(), starts = [];
     let sum = mess[g[0]] + mess[g[1]] + mess[g[2]] + mess[g[3]];
     for (let l = 3; l >= 0; l--) {
       const n = spread(...assembly(g, g[6 + l])), want = o.depth[l];
       let gap = Infinity, start = -1;
       for (const s of ENDS) if (far[s] > 0 && Math.abs(far[s] - want) < gap) { gap = Math.abs(far[s] - want); start = s; }
-      if (start < 0) { sum += 12 + .3 * Math.abs(far[order[n - 1]] - want); if (sum > limit) return sum; continue; }
+      if (start < 0) { starts[l] = HOME; sum += 12 + .3 * Math.abs(far[order[n - 1]] - want); if (sum > limit) return sum; continue; }
       const depth = far[start];
       sum += .5 * gap + 3 * Math.max(0, R.ln(4 * depth / n));
       if (sum > limit) return sum;
@@ -222,12 +236,15 @@
       const {live, dull} = tempt(n, id[start]);
       sum += 14 * Math.max(0, .76 - live) + 1.2 * Math.max(0, dull - 3);
       if (sum > limit) return sum;
-      if (full) {
-        const pushes = guess(n, id[start], o.runs, R.random(1), 4 * o.effort[l]);
-        sum += 3 * Math.max(0, Math.abs(R.ln(pushes / o.effort[l])) - .1);
-        if (sum > limit) return sum;
-      }
+      starts[l] = start;
       if (report) report[l] = STEP.map(w => (start / w | 0) % 7 - 1);
+    }
+    if (full) for (let l = 0; l < 4; l++) {
+      const n = spread(...assembly(g, g[6 + l]));
+      link(n);
+      const pushes = guess(n, id[starts[l]], o.runs, R.random(1), 4 * o.effort[l]);
+      sum += 3 * Math.max(0, Math.abs(R.ln(pushes / o.effort[l])) - .1);
+      if (sum > limit) return sum;
     }
     return sum;
   }
@@ -264,7 +281,7 @@
     return kit;
   }
 
-  const api = {make, design: R.design, solve: R.solve, windows, sound, clutter};
+  const api = {make, design: R.design, solve: R.solve, windows, sound, clutter, inside: {spread, link, tempt, guess, cost, assembly, far, order, id, ENDS, STEP, DEFAULTS, mark}};
   globalThis.FlushKit = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
