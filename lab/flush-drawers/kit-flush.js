@@ -1,5 +1,5 @@
 // A seed becomes one printable Flush puzzle with four graded levels.
-// Still missing: tuning and better stored kits. The output format is final.
+// Still missing: levels 3 and 4 stay near 20 pushes instead of 28 and 40, most seeds miss an effort band, and some seeds end at the same kit.
 //
 // One print has two upper bars with two 5 by 5 windows each. Every window is a
 // small maze with a round pocket in the middle. Each upper bar fits in four
@@ -86,8 +86,11 @@
   const ok = new Uint8Array(2401), far = new Int16Array(2401), order = new Int16Array(700), id = new Int16Array(2401);
   const left = new Int16Array(700), mark = new Int32Array(3500), to = new Int16Array(12000), by = new Int8Array(12000);
   const bits = Array.from({length: 32}, (_, x) => [0, 1, 2, 3, 4].filter(i => x >> i & 1));
-  const HOME = place([2, 2, 2, 2]), ENDS = [];
-  for (let k = 0; k < 16; k++) ENDS.push(place([k & 8 ? 4 : 0, k & 4 ? 4 : 0, k & 2 ? 4 : 0, k & 1 ? 4 : 0]));
+  // The 16 starts with every bar at an end stop, then the 64 with one bar half way. Only level 1 may use those, or a hard print would have no easy level.
+  const HOME = place([2, 2, 2, 2]), STARTS = [];
+  for (let k = 0; k < 16; k++) STARTS.push(place([k & 8 ? 4 : 0, k & 4 ? 4 : 0, k & 2 ? 4 : 0, k & 1 ? 4 : 0]));
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 16; k++) { const s = [k & 4 ? 4 : 0, k & 2 ? 4 : 0, k & 1 ? 4 : 0]; s.splice(i, 0, k & 8 ? 3 : 1); STARTS.push(place(s)); }
+  const LN = Float64Array.from({length: 1000}, (_, k) => k ? R.ln(k) : 0), LN4 = R.ln(4);
 
   // The cell of each window a position stands on, as a bit: bar 1 over lower bar 1 and 2, then bar 2
   const CELL = [[0, 2], [0, 3], [1, 2], [1, 3]].map(([i, j]) => Int32Array.from({length: 2401}, (_, s) => { const u = (s / STEP[i] | 0) % 7 - 1, v = (s / STEP[j] | 0) % 7 - 1; return u < 0 || v < 0 || u > 4 || v > 4 ? 0 : 1 << u * M + v; }));
@@ -162,7 +165,25 @@
       live += good / all;
       if (good * 2 >= all) run = 0; else if (++run > dull) dull = run;
     }
-    return {live: d > 1 ? live / (d - 1) : 0, dull};
+    return {live: d > 1 ? live / (d - 1) : 0, dull, count};
+  }
+
+  // Turning the whole puzzle, turning one lower bar or exchanging the two lower bars gives the same puzzle again. Image k of every position.
+  const IMAGE = Array.from({length: 16}, (_, k) => Int16Array.from({length: 2401}, (_, s) => {
+    let [a, b, c, d] = STEP.map(w => (s / w | 0) % 7);
+    if (k & 1) [c, d] = [d, c];
+    return (a * 343) + (k & 2 ? 6 - b : b) * 49 + (k & 4 ? 6 - c : c) * 7 + (k & 8 ? 6 - d : d);
+  }));
+  const road = [0, 1, 2, 3].map(() => new Int16Array(700)), size = [0, 0, 0, 0], stamp = new Int32Array(2401);
+  let stamps = 0;
+  /** How much of the shortest solutions two levels have in common, after the best of these turns. At 1 one level gives the other away. */
+  function alike(i, j) {
+    const a = road[i], b = road[j], n = size[i], m = size[j];
+    let most = 0;
+    stamps++;
+    for (let x = 0; x < n; x++) stamp[a[x]] = stamps;
+    for (const turn of IMAGE) { let c = 0; for (let x = 0; x < m; x++) if (stamp[turn[b[x]]] === stamps) c++; if (c > most) most = c; }
+    return most / Math.min(n, m);
   }
 
   // The player of rules.js, but the look ahead is worked out once for every position and ignores what was seen
@@ -225,11 +246,12 @@
   // ---- A kit ----------------------------------------------------------------
 
   const DEFAULTS = {
-    // The search in stages: trials, heat at the start, levels that are played by the simulated player, games per level
-    stages: [[40000, 2, 0, 0], [30000, 1, 2, 24], [8000, .5, 4, 40], [1500, .2, 4, 160]],
+    // The search in stages: runs, trials per run, heat at the start, levels that are played by the simulated player, games per level.
+    // Every stage goes on with the best results of the one before.
+    stages: [[1, 40000, 2, 0, 0], [1, 30000, 1, 2, 24], [1, 8000, .5, 4, 40], [1, 1500, .2, 4, 160]],
     finals: 8, // kits tried with the full measures
     depth: [10, 17, 23, 28], effort: [21, 130, 300, 610], // what the four levels aim for
-    gap: .35, fit: 4, live: 14, dull: 1.5, idle: .3, looks: 1, taste: .15 // prices
+    gap: .7, fit: 4, live: 14, dull: 1.5, idle: .3, same: 8, half: .5, again: 4, looks: 1, taste: .15 // prices
   };
   const chance = Float64Array.from({length: 1024}, (_, k) => -R.ln((k + .5) / 1024));
 
@@ -240,7 +262,7 @@
   }
 
   // Prices of one level. Deeper is better up to the goal, and a level far too short or too long for its place is worse still.
-  const shape = (o, l, depth, states) => o.gap * Math.max(0, o.depth[l] - depth) + 2 * o.gap * Math.max(0, depth - o.depth[l] - 2) + 3 * Math.max(0, R.ln(4 * depth / states));
+  const shape = (o, l, depth, states) => o.gap * Math.max(0, o.depth[l] - depth) + 2 * o.gap * Math.max(0, depth - o.depth[l] - 2) + 3 * Math.max(0, LN4 + LN[depth] - LN[states]);
   const choice = (o, live, dull) => o.live * Math.max(0, .76 - live) + o.dull * Math.max(0, dull - 3);
   const play = (o, l, pushes) => o.fit * Math.min(1, Math.max(0, Math.abs(R.ln(pushes / o.effort[l])) - .1));
   // The fast player needs longer than the one in rules.js. This line was fitted on 87 puzzles, its spread is a tenth.
@@ -250,7 +272,7 @@
 
   /**
    * How far a genome is from four good levels, 0 is perfect. Stops early above limit.
-   * Every start has all bars at end stops, so each pin begins in a corner.
+   * Every start has all bars at end stops, so each pin begins in a corner. Level 1 may have one bar half way.
    * The simulated player is slow, so only the first few levels ask for him and only when all else is good.
    */
   function cost(g, o, mess, limit, players, games, luck, report) {
@@ -259,20 +281,26 @@
     for (let l = 3; l >= 0; l--) {
       const p = g[6 + l], n = spread(...assembly(g, p));
       let least = Infinity, start = -1;
-      const own = l < players && g[10 + l] >= 0 ? ENDS[g[10 + l]] : 0;
-      if (far[own] > 0) { start = own; least = shape(o, l, far[own], n); }
-      else for (const s of ENDS) if (far[s] > 0) { const x = shape(o, l, far[s], n); if (x < least) { least = x; start = s; } }
+      // The player's wishes may have chosen a start already, otherwise the one with the best depth is taken
+      const own = l < players ? g[10 + l] : -1, all = own >= 0 && far[STARTS[own]] > 0 ? own + 1 : l ? 16 : 80;
+      for (let k = all === own + 1 ? own : 0; k < all; k++) {
+        const s = STARTS[k];
+        if (far[s] > 0) { const x = shape(o, l, far[s], n) + (k > 15 ? o.half : 0); if (x < least) { least = x; start = s; } }
+      }
       // Without such a start the farthest position has to do, at a price that makes the search leave quickly
       if (start < 0) { start = order[n - 1]; least = 12 + .3 * Math.abs(far[start] - o.depth[l]); }
       starts[l] = start;
       sum += least;
       if (sum > limit) return sum;
       link(n);
-      const {live, dull} = tempt(n, id[start]);
+      const {live, dull, count: many} = tempt(n, id[start]);
+      for (let x = 0; x < many; x++) road[l][x] = order[todo[x]];
+      size[l] = many;
       sum += choice(o, live, dull);
       if (sum > limit) return sum;
       note(used, p, n);
     }
+    for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) sum += o.same * Math.max(0, alike(i, j) - .5);
     const now = assembly(g, 0);
     for (let k = 0; k < 4; k++) sum += o.idle * count(now[k] & ~used[k]);
     for (let l = 0; l < players && sum <= limit; l++) {
@@ -293,11 +321,14 @@
       const n = spread(...assembly(g, p));
       link(n);
       for (let l = 0; l < 4; l++) price[p][l] = 12;
-      ENDS.forEach((s, k) => {
+      STARTS.forEach((s, k) => {
         if (far[s] < 1) return;
-        const {live, dull} = tempt(n, id[s]), pushes = guess(n, id[s], games, R.random(k), 0, 3000);
-        for (let l = 0; l < 4; l++) {
-          const x = shape(o, l, far[s], n) + choice(o, live, dull) + (pushes < Infinity ? o.fit * Math.max(0, Math.abs(real(pushes) - R.ln(o.effort[l])) - .1) : 12);
+        const {live, dull} = tempt(n, id[s]), soft = k > 15, half = soft ? o.half : 0;
+        // A start with a bar half way is only for level 1 and only worth a short game
+        if (soft && shape(o, 0, far[s], n) + choice(o, live, dull) + half >= price[p][0]) return;
+        const pushes = guess(n, id[s], games, R.random(k), 0, soft ? 4 * o.middle[0] : 3000);
+        for (let l = 0; l < (soft ? 1 : 4); l++) {
+          const x = shape(o, l, far[s], n) + choice(o, live, dull) + half + (pushes < Infinity ? o.fit * Math.max(0, Math.abs(real(pushes) - R.ln(o.effort[l])) - .1) : 12);
           if (x < price[p][l]) { price[p][l] = x; best[p][l] = k; }
         }
       });
@@ -343,46 +374,51 @@
 
   /** One print with four levels. The same seed and options always give the same kit. */
   function make(seed, options = {}) {
-    const o = {...DEFAULTS, ...options}, {list, near, mess: clean} = windows(), dice = R.random(seed), poses = [0, 1, 2, 3];
-    // Every seed likes some walls better than others, or all seeds would end at the same few kits
+    const o = {...DEFAULTS, ...options}, {list, mess: clean} = windows(), dice = R.random(seed), poses = [0, 1, 2, 3];
+    // Every seed has four clean windows in mind and likes to stay near them, or all seeds would end at the same few kits
     const mess = [0, 1, 2, 3].map(() => {
-      const like = Array.from({length: 25}, () => (dice(2001) - 1000) / 1000 * o.taste);
-      return Float64Array.from(list, (w, i) => { let x = o.looks * clean[i]; for (; w; w &= w - 1) x += like[31 - Math.clz32(w & -w)]; return x; });
+      let theme = dice(list.length);
+      for (let i = 0; i < 4; i++) { const t = dice(list.length); if (clean[t] < clean[theme]) theme = t; }
+      return Float64Array.from(list, (w, i) => o.looks * clean[i] + o.taste * count(w ^ list[theme]));
     });
     o.middle = o.effort.map(middle);
-    for (let i = 3; i; i--) { const j = dice(i + 1); [poses[i], poses[j]] = [poses[j], poses[i]]; }
-    let keep = [dice(list.length), dice(list.length), dice(list.length), dice(list.length), dice(2), dice(2), ...poses, -1, -1, -1, -1];
-    const finals = [];
-    let luck = 0;
-    for (const [trials, hot, players, games] of o.stages) {
-      if (players) keep = arrange(keep, o, 100);
-      let now = keep, value = cost(now, o, mess, Infinity, players, games, luck++), least = value;
+    const near = windows().near, finals = [];
+    let luck = 0, pool = Array.from({length: o.stages[0][0]}, () => {
+      for (let i = 3; i; i--) { const j = dice(i + 1); [poses[i], poses[j]] = [poses[j], poses[i]]; }
+      return [dice(list.length), dice(list.length), dice(list.length), dice(list.length), dice(2), dice(2), ...poses, -1, -1, -1, -1];
+    });
+    for (const [runs, trials, hot, players, games] of o.stages) {
       finals.length = 0;
-      for (let i = 0; i < trials; i++) {
-        const heat = hot * (1 - i / trials) ** 2 + .05, g = now.slice(), r = dice(60);
-        if (r < 2) g[4 + r] ^= 1;
-        else if (r < 4) { const a = 6 + dice(4), b = 6 + dice(4); [g[a], g[b], g[a + 4], g[b + 4]] = [g[b], g[a], g[b + 4], g[a + 4]]; }
-        else if (r === 4) [g[0], g[1]] = [g[1], g[0]];
-        else if (r < 8 && players) g[10 + dice(players)] = dice(17) - 1;
-        else { const j = dice(4); g[j] = near[g[j]][dice(near[g[j]].length)]; }
-        const limit = value + heat * chance[dice(1024)], x = cost(g, o, mess, limit, players, games, luck++);
-        if (x > limit) continue;
-        now = g; value = x;
-        if (x < least) { least = x; keep = g; }
-        // Keep the best few for the slow measures
-        if ((finals.length < o.finals || x < finals[finals.length - 1].x) && !finals.some(f => f.g.join() === g.join())) {
-          finals.push({g, x}); finals.sort((a, b) => a.x - b.x); finals.length = Math.min(finals.length, o.finals);
+      pool = pool.slice(0, runs).map(start => {
+        let now = players ? arrange(start, o, 100) : start, value = cost(now, o, mess, Infinity, players, games * o.again, luck++), keep = now, least = value;
+        for (let i = 0; i < trials; i++) {
+          const rest = 1 - i / trials, heat = hot * rest * rest + .05, g = now.slice(), r = dice(60);
+          if (r < 2) g[4 + r] ^= 1;
+          else if (r < 4) { const a = 6 + dice(4), b = 6 + dice(4); [g[a], g[b], g[a + 4], g[b + 4]] = [g[b], g[a], g[b + 4], g[a + 4]]; }
+          else if (r === 4) [g[0], g[1]] = [g[1], g[0]];
+          else if (r < 8 && players) { const l = dice(players); g[10 + l] = dice(l ? 17 : 81) - 1; }
+          else { const j = dice(4); g[j] = near[g[j]][dice(near[g[j]].length)]; }
+          const limit = value + heat * chance[dice(1024)];
+          let x = cost(g, o, mess, limit, players, games, luck++);
+          // A good result with few games may be luck, so it has to stand a longer test, and only that one is remembered
+          if (x <= limit && players) x = cost(g, o, mess, limit, players, games * o.again, luck++);
+          if (x > limit) continue;
+          now = g; value = x;
+          if (x < least) { least = x; keep = g; }
+          // Keep the best few for the slow measures
+          if ((finals.length < o.finals || x < finals[finals.length - 1].x) && !finals.some(f => f.g.join() === g.join())) {
+            finals.push({g, x}); finals.sort((a, b) => a.x - b.x); finals.length = Math.min(finals.length, o.finals);
+          }
         }
-      }
-      if (o.log) o.log(players, least, keep);
+        return {keep, least};
+      }).sort((a, b) => a.least - b.least).map(r => r.keep);
     }
     let found = {price: Infinity};
-    for (const f of [...finals, {g: keep}]) { const kit = build(f.g, o, mess, found.price); if (kit.price < found.price) found = kit; }
-    if (o.log) o.log("final", found.price);
+    for (const f of [...finals, {g: pool[0]}]) { const kit = build(f.g, o, mess, found.price); if (kit.price < found.price) found = kit; }
     return {kind: "flush", nx: 2, ny: 2, m: M, home: [2, 2, 2, 2], seed, options, bars: found.bars, levels: found.levels};
   }
 
-  const api = {make, design: R.design, solve: R.solve, windows, sound, clutter, inside: {spread, link, tempt, guess, cost, build, assembly, far, order, id, ENDS, STEP, DEFAULTS, mark}};
+  const api = {make, design: R.design, solve: R.solve, windows, sound, clutter};
   globalThis.FlushKit = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();

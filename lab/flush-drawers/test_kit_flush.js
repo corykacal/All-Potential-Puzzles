@@ -79,20 +79,47 @@ test("every window can be printed and every opening is used", () => {
   }
 });
 
-test("four different levels that start as a clear mess and get harder", () => {
+test("every level starts as a clear mess, offers real choices and is harder than the one before", () => {
+  // Typical pushes of the simulated player. A tenth outside is allowed.
+  const band = [[15, 30], [100, 170], [220, 400], [500, 750]];
+  for (const {kit, level, name} of levels) {
+    const l = kit.levels.indexOf(level), d = K.design(kit, level), q = R.quality(d);
+    // All bars at end stops. Only the first level may have one bar half way, and nothing starts at home.
+    assert.ok(level.start.every(x => x >= 0 && x < 5 && x !== 2) && level.start.filter(x => x % 4).length <= (l ? 0 : 1), name + " start");
+    assert.ok(q.live >= .695 && q.dull <= 4, `${name} has too few tempting steps`);
+    assert.deepEqual([level.live, level.dull], [Math.round(q.live * 100) / 100, q.dull], name);
+    assert.equal(R.effort(d)[1], level.effort, name);
+    assert.ok(level.effort >= band[l][0] * .9 && level.effort <= band[l][1] * 1.1, `${name} takes ${level.effort} pushes`);
+  }
+});
+
+/** The positions on any shortest solution of a level. */
+function road(kit, level) {
+  const there = walk(kit, level), back = walk(kit, {...level, start: [2, 2, 2, 2]});
+  return [...there].filter(([key, steps]) => steps + back.get(key) === level.depth).map(([key]) => [...key].map(Number));
+}
+/**
+ * The largest share of the shorter road that the other one passes too. The same puzzle looks different when it is
+ * turned or mirrored, so this tries the lower bars in both orders and three of the four bars both ways round.
+ */
+function alike(a, b) {
+  const at = new Set(a.map(x => x.join("")));
+  return Math.max(...Array.from({length: 16}, (_, k) => b.filter(([p, q, r, s]) => {
+    if (k & 1) [r, s] = [s, r];
+    return at.has([p, k & 2 ? 4 - q : q, k & 4 ? 4 - r : r, k & 8 ? 4 - s : s].join(""));
+  }).length)) / Math.min(a.length, b.length);
+}
+test("no level gives the solution of another one away", () => {
   for (const kit of kits) {
     assert.equal(new Set(kit.levels.map(l => l.pose.join())).size, 4);
-    for (const level of kit.levels) {
-      assert.equal(level.pose[0], 0);
-      assert.ok(level.start.every(x => x === 0 || x === 4), "every bar starts at an end stop");
-      assert.equal(R.effort(K.design(kit, level))[1], level.effort);
-    }
-    for (let l = 1; l < 4; l++) assert.ok(kit.levels[l].effort > kit.levels[l - 1].effort, `seed ${kit.seed} level ${l + 1}`);
+    assert.ok(kit.levels.every(l => l.pose[0] === 0));
+    const roads = kit.levels.map(level => road(kit, level));
+    for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) assert.ok(alike(roads[i], roads[j]) <= .75, `seed ${kit.seed} levels ${j + 1} and ${i + 1} are too much alike`);
   }
 });
 
 test("a seed always gives the same kit, and a stored kit can be made again", () => {
-  const quick = {stages: [[3000, 2, 0, 0], [1000, 1, 2, 16], [300, .5, 4, 24]], finals: 2};
+  const quick = {stages: [[2, 1500, 2, 0, 0], [1, 1000, 1, 2, 16], [1, 300, .5, 4, 24]], finals: 2};
   assert.deepEqual(K.make(11, quick), K.make(11, quick));
   assert.notDeepEqual(K.make(11, quick).bars, K.make(12, quick).bars);
   assert.deepEqual(K.make(kits[0].seed, kits[0].options), kits[0]);
@@ -108,6 +135,9 @@ test("the checks notice a bad kit", () => {
   // A solution with one push left out no longer fits
   const d = K.design(kits[0], kits[0].levels[1]), path = K.solve(d).path;
   assert.throws(() => R.replay(d, path.filter((_, k) => k !== 1)));
+  // A level that is only another one mirrored, with its lower bars exchanged, is found out
+  const way = road(kits[0], kits[0].levels[3]);
+  assert.equal(alike(way, way.map(([p, q, r, s]) => [p, 4 - q, 4 - s, r])), 1);
   // Closing the only door of a pocket leaves nothing to solve
   const shut = structuredClone(kits[0]);
   shut.bars[0].rules[0][7] = shut.bars[0].rules[0][17] = 0;
