@@ -1,4 +1,3 @@
-# STILL MISSING: no run has finished yet, so nothing is confirmed, and there is no broken example that must be refused.
 """Second opinion on the stored Drawers kits, from a solver that shares nothing with the generator.
 
     py -3 -B lab/flush-drawers/check_drawers.py [kits.json] [plays per habit, 4000]
@@ -12,7 +11,9 @@ Checked for every kit:
 - every way of laying the two side bars starts shut and can be opened, and mirror images play the same
 - the top lifts only with both side bars shut: laying the bars anew then never saves a push
 - how often careless pulling opens the ruby drawer within 60 pulls, followed exactly and played with dice
+- from one level to the next one bar is laid anew and the lock does not get shorter
 - every wall of a window hangs on the rim
+Each run first refuses a broken kit: laying its bars anew on the way saves two pushes, and one number is false.
 
 Pushing two parts at once gives no new positions: a peg between two stops of one part holds the other part
 at a stop, unless it stands in an open square of four cells, and there the two pushes can follow each other.
@@ -23,6 +24,12 @@ STOPS, PULLS = range(4), 60
 # A bar as printed, turned over front to back, turned over end for end, half a turn flat: signs of x and y.
 TURN = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
 PAIRS = [(a, b) for a in range(4) for b in range(4)]
+BROKEN = {"nx": 2, "ny": 3, "m": 4, "seed": 0, "gem": 1,
+          "bars": [{"rules": [[int(c) for c in f"{int(w, 16):016b}"] for w in bar.split()]} for bar in
+                   ("baef faa9 fe76", "f1fe dd57 f176")],
+          "levels": [{"pose": [1, b], "start": [0, 3 * (b > 1), 0, 0, 0], "gem": 1, "depth": d, "states": n, "luck": luck}
+                     for b, d, n, luck in ((1, 10, 98, .7864), (3, 10, 91, .7864), (0, 14, 159, .1861), (2, 14, 160, .1147))]}
+FAULTS = ["laying the bars anew", "lock 1,3 needs 10 pushes in 90 positions"]
 
 
 class Lock:
@@ -158,11 +165,12 @@ def check(kit, plays=4000, dice=None):
     locks = {q: Lock(kit, q) for q in PAIRS}
     solved = {q: k.solve() for q, k in locks.items()}
     depth = {q: path and len(path) - 1 for q, (_, path) in solved.items()}
-    for (a, b), d in depth.items():
-        if d is None:
+    for a, b in PAIRS[:8]:                                       # the other eight are their mirror images
+        lock, twin = [(depth[q], len(solved[q][0])) for q in ((a, b), (a ^ 2, b ^ 2))]
+        if lock[0] is None:
             bad.append(f"bars laid {a},{b} " + ("never open" if locks[a, b].fits(locks[a, b].shut) else "cannot start shut"))
-        if d != depth[a ^ 2, b ^ 2]:
-            bad.append(f"bars laid {a},{b} need {d} pushes, their mirror image {depth[a ^ 2, b ^ 2]}")
+        if lock != twin:
+            bad.append(f"bars laid {a},{b} need {lock[0]} pushes in {lock[1]} positions, their mirror image {twin}")
     easiest = min((d for d in depth.values() if d), default=None)
     if relaid(locks) != easiest:
         bad.append(f"laying the bars anew on the way opens the ruby drawer in {relaid(locks)} pushes instead of {easiest}")
@@ -174,8 +182,9 @@ def check(kit, plays=4000, dice=None):
     names = [min(tuple(l["pose"]), (l["pose"][0] ^ 2, l["pose"][1] ^ 2)) for l in kit["levels"] + kit.get("extras", [])]
     if len(set(names)) < len(names):
         bad.append("two stored locks are the same or mirror images")
-    if [l["depth"] for l in kit["levels"]] != sorted(l["depth"] for l in kit["levels"]):
-        bad.append("a later level needs fewer pushes than an earlier one")
+    for n, (one, two) in enumerate(zip(kit["levels"], kit["levels"][1:]), 1):
+        if sum(a != b for a, b in zip(one["pose"], two["pose"])) != 1 or one["depth"] > two["depth"]:
+            bad.append(f"from level {n} to {n + 1} more than one bar is laid anew, or the lock gets shorter")
     for n, level in enumerate(kit["levels"] + kit.get("extras", [])):
         q = tuple(level["pose"])
         lock, (reach, path), name = locks[q], solved[q], f"lock {q[0]},{q[1]}"
@@ -190,18 +199,21 @@ def check(kit, plays=4000, dice=None):
         best = max(exact for exact, _ in odds)
         if abs(best - level["luck"]) > 0.00006:
             bad.append(f"{name} opens by careless pulling with chance {best:.4f}, stored {level['luck']}")
-    return bad, f"levels {[l['depth'] for l in kit['levels']]}, eight locks {sorted(depth[0, b ^ a] or 0 for b in range(4) for a in [0])}"
+    return bad, f"levels {[l['depth'] for l in kit['levels']]}, all eight locks {sorted(depth[q] or 0 for q in PAIRS[:8])}"
 
 
 def main(args):
     path = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), "kits-drawers.json")
     kits = json.load(open(path, encoding="utf-8"))
-    wrong = 0
+    faults, wrong = check(BROKEN)[0], 0
+    if [a[:len(b)] for a, b in zip(faults, FAULTS)] != FAULTS or len(faults) != len(FAULTS):
+        print("the broken kit must be refused for its two faults, found:", *faults, sep="\n  ")
+        return 1
     for kit in kits:
         bad, line = check(kit, int(args[1]) if len(args) > 1 else 4000)
         wrong += bool(bad)
         print(f"kit {kit['seed']}: {line}" + "".join(f"\n  DISAGREES: {b}" for b in bad))
-    print(f"{len(kits)} kits, {wrong} with disagreements")
+    print(f"{len(kits)} kits, {wrong} with disagreements. The broken kit was refused")
     return 1 if wrong or not kits else 0
 
 
