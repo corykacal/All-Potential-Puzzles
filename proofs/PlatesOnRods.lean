@@ -1,7 +1,8 @@
 /-!
 WORK IN PROGRESS. The theorem build_same is proved: the box of plates and rods is the same
-puzzle as its list of rules. Still unproved: every part is one connected block, the box is
-finite, and the step from any finite puzzle to such a box.
+puzzle as its list of rules. The theorems plate_whole and rod_whole are proved: every part is
+one connected block. Still unproved: the box is finite, and the step from any finite puzzle to
+such a box.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -1053,5 +1054,166 @@ theorem build_same {R : (V → Bool) → Prop} (same : SamePuzzle R (Written F))
       exact rules_play inj lt small p oka okb
 
 end play
+
+/-! ### Every part is one block -/
+
+/-- The cube at place `c` belongs to the solid. -/
+def At (s : Solid) (c : Place) : Prop := s c.1 c.2.1 c.2.2
+
+/-- A way through the cubes of a solid. Every step crosses a common face of two cubes. -/
+inductive Way (s : Solid) (a : Place) : Place → Prop
+  | stay : At s a → Way s a a
+  | step {b c} : Way s a b → Near b c → At s c → Way s a c
+
+/-- The solid is one connected block. -/
+def Whole (s : Solid) : Prop := (∃ a, At s a) ∧ ∀ a b, At s a → At s b → Way s a b
+
+/-- The solid has finitely many cubes. -/
+def Small (s : Solid) : Prop :=
+  ∃ n : Int, ∀ x y z, s x y z → -n ≤ x ∧ x ≤ n ∧ -n ≤ y ∧ y ≤ n ∧ -n ≤ z ∧ z ≤ n
+
+theorem near_symm {a b : Place} (h : Near a b) : Near b a := by
+  unfold Near at h ⊢
+  omega
+
+theorem Way.start {s : Solid} {a b : Place} (w : Way s a b) : At s a := by
+  induction w with
+  | stay h => exact h
+  | step _ _ _ ih => exact ih
+
+theorem Way.trans {s : Solid} {a b c : Place} (v : Way s a b) (w : Way s b c) : Way s a c := by
+  induction w with
+  | stay _ => exact v
+  | step _ near inside ih => exact .step ih near inside
+
+theorem Way.symm {s : Solid} {a b : Place} (w : Way s a b) : Way s b a := by
+  induction w with
+  | stay h => exact .stay h
+  | step before near inside ih =>
+    have back : Way s _ _ := .step (.stay inside) (near_symm near)
+      (by cases before <;> assumption)
+    exact back.trans ih
+
+/-- It is enough to reach one fixed cube from every cube. -/
+theorem whole_of_root {s : Solid} (c : Place) (hc : At s c) (h : ∀ a, At s a → Way s a c) :
+    Whole s :=
+  ⟨⟨c, hc⟩, fun a b ha hb => (h a ha).trans (h b hb).symm⟩
+
+/-- A straight row of cubes of the solid joins any two of its cubes. -/
+theorem way_row {s : Solid} (f : Int → Place) (near : ∀ t, Near (f t) (f (t + 1))) {a b : Int}
+    (inside : ∀ t, (a ≤ t ∧ t ≤ b) ∨ (b ≤ t ∧ t ≤ a) → At s (f t)) : Way s (f a) (f b) := by
+  have up : ∀ (n : Nat) (a : Int), (∀ t, a ≤ t → t ≤ a + n → At s (f t)) →
+      Way s (f a) (f (a + n)) := by
+    intro n
+    induction n with
+    | zero =>
+      intro a inside
+      have := inside a (Int.le_refl a) (by omega)
+      simpa using Way.stay this
+    | succ n ih =>
+      intro a inside
+      have e : a + ((n + 1 : Nat) : Int) = a + n + 1 := by omega
+      rw [e]
+      exact .step (ih a fun t h1 h2 => inside t h1 (by omega)) (near _)
+        (inside _ (by omega) (by omega))
+  by_cases h : a ≤ b
+  · have n : ((b - a).toNat : Int) = b - a := Int.toNat_of_nonneg (by omega)
+    have := up (b - a).toNat a fun t h1 h2 => inside t (.inl ⟨h1, by omega⟩)
+    have e : a + ((b - a).toNat : Int) = b := by omega
+    rwa [e] at this
+  · have n : ((a - b).toNat : Int) = a - b := Int.toNat_of_nonneg (by omega)
+    have := up (a - b).toNat b fun t h1 h2 => inside t (.inr ⟨h1, by omega⟩)
+    have e : b + ((a - b).toNat : Int) = a := by omega
+    rw [e] at this
+    exact this.symm
+
+/-- A row of cubes along the first axis. -/
+theorem way_x {s : Solid} {y z a b : Int}
+    (inside : ∀ t, (a ≤ t ∧ t ≤ b) ∨ (b ≤ t ∧ t ≤ a) → s t y z) : Way s (a, y, z) (b, y, z) :=
+  way_row (fun t => (t, y, z)) (fun _ => .inl ⟨.inl rfl, rfl, rfl⟩) inside
+
+/-- A row of cubes along the second axis. -/
+theorem way_y {s : Solid} {x z a b : Int}
+    (inside : ∀ t, (a ≤ t ∧ t ≤ b) ∨ (b ≤ t ∧ t ≤ a) → s x t z) : Way s (x, a, z) (x, b, z) :=
+  way_row (fun t => (x, t, z)) (fun _ => .inr (.inl ⟨rfl, .inl rfl, rfl⟩)) inside
+
+/-- A row of cubes along the third axis. -/
+theorem way_z {s : Solid} {x y a b : Int}
+    (inside : ∀ t, (a ≤ t ∧ t ≤ b) ∨ (b ≤ t ∧ t ≤ a) → s x y t) : Way s (x, y, a) (x, y, b) :=
+  way_row (fun t => (x, y, t)) (fun _ => .inr (.inr ⟨rfl, rfl, .inl rfl⟩)) inside
+
+/-- A plate is one block. It holds together through its bottom row, its first columns and
+everything above the holes. -/
+theorem plate_whole (D : Plan) (i : Int) (i0 : 0 ≤ i) (iN : i < D.plates) :
+    Whole (D.plate i) := by
+  have full : ∀ x z, -1 - i ≤ x → x ≤ 8 * D.rods → -1 ≤ z → z ≤ 3 + D.plates - i →
+      (x < 0 ∨ z = -1 ∨ 2 ≤ z) → D.plate i x (3 * i + 1) z := by
+    intro x z h1 h2 h3 h4 h
+    refine ⟨rfl, h1, h2, h3, h4, ?_⟩
+    rcases h with h | h | h
+    · exact .inl h
+    · exact .inr (.inr (.inl h))
+    · exact .inr (.inr (.inr (.inl h)))
+  refine whole_of_root (-1, 3 * i + 1, -1) (full (-1) (-1) (by omega) (by omega) (by omega)
+    (by omega) (by omega)) ?_
+  rintro ⟨x, y, z⟩ h
+  have cube : D.plate i x y z := h
+  obtain ⟨hy, h1, h2, h3, h4, -⟩ := cube
+  subst hy
+  have row : ∀ z, -1 ≤ z → z ≤ 3 + D.plates - i → z = -1 ∨ 2 ≤ z →
+      Way (D.plate i) (x, 3 * i + 1, z) (-1, 3 * i + 1, -1) := by
+    intro z h3 h4 hz
+    have across : Way (D.plate i) (x, 3 * i + 1, z) (-1, 3 * i + 1, z) :=
+      way_x fun t ht => full t z (by omega) (by omega) h3 h4 (.inr hz)
+    exact across.trans (way_z fun t ht => full (-1) t (by omega) (by omega) (by omega) (by omega)
+      (.inl (by omega)))
+  by_cases low : z = 0
+  · subst low
+    have down : Way (D.plate i) (x, 3 * i + 1, 0) (x, 3 * i + 1, -1) :=
+      .step (.stay h) (.inr (.inr ⟨rfl, rfl, .inr rfl⟩))
+        (full x (-1) h1 h2 (by omega) (by omega) (by omega))
+    exact down.trans (row _ (by omega) (by omega) (by omega))
+  · by_cases mid : z = 1
+    · subst mid
+      have up : Way (D.plate i) (x, 3 * i + 1, 1) (x, 3 * i + 1, 2) :=
+        .step (.stay h) (.inr (.inr ⟨rfl, rfl, .inl rfl⟩))
+          (full x 2 h1 h2 (by omega) (by omega) (by omega))
+      exact up.trans (row _ (by omega) (by omega) (by omega))
+    · exact row z h3 h4 (by omega)
+
+/-- A rod is one block. All its rows cross the core. -/
+theorem rod_whole (D : Plan) (sound : D.Sound) (r : Int) (r0 : 0 ≤ r) (rM : r < D.rods) :
+    Whole (D.rod r) := by
+  have core : ∀ y, -1 - r ≤ y → y ≤ 3 * D.plates + D.rods - r → D.rod r (8 * r + 2) y 0 :=
+    fun y h1 h2 => ⟨rfl, .inl ⟨rfl, h1, h2⟩⟩
+  refine whole_of_root (8 * r + 2, 0, 0) (core 0 (by omega) (by omega)) ?_
+  rintro ⟨x, y, z⟩ h
+  have cube : D.rod r x y z := h
+  obtain ⟨hz, cube⟩ := cube
+  subst hz
+  have along : -1 - r ≤ y → y ≤ 3 * D.plates + D.rods - r →
+      Way (D.rod r) (8 * r + 2, y, 0) (8 * r + 2, 0, 0) := fun h1 h2 =>
+    way_y fun t ht => core t (by omega) (by omega)
+  rcases cube with ⟨hx, h1, h2⟩ | ⟨hy, hx⟩ | ⟨arm, hx⟩ | ⟨sp, hy, hx⟩
+  · subst hx
+    exact along h1 h2
+  · refine Way.trans (way_x fun t ht => ?_) (along (by omega) (by omega))
+    by_cases e : t = 8 * r + 2
+    · subst e
+      exact core y (by omega) (by omega)
+    · exact ⟨rfl, .inr (.inl ⟨hy, by omega⟩)⟩
+  · have l := sound.layer _ _ arm
+    refine Way.trans (way_x fun t ht => ?_) (along (by omega) (by omega))
+    by_cases e : t = 8 * r + 2
+    · subst e
+      exact core y (by omega) (by omega)
+    · exact ⟨rfl, .inr (.inr (.inl ⟨arm, by omega⟩))⟩
+  · refine Way.trans (way_x fun t ht => ?_) (along (by omega) (by omega))
+    by_cases e : t = 8 * r + 2
+    · subst e
+      exact core y (by omega) (by omega)
+    · by_cases f : t ≤ 8 * r + 4
+      · exact ⟨rfl, .inr (.inl ⟨.inl hy, by omega⟩)⟩
+      · exact ⟨rfl, .inr (.inr (.inr ⟨sp, hy, by omega⟩))⟩
 
 end PlatesOnRods
