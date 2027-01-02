@@ -1157,6 +1157,15 @@ Search the web before proving something, then record here what was found. `says`
 - for: T
 - where: research/puzzles/comb_fit.md
 
+### fdm_pin_test
+- cite: Kickstarter and Autodesk, FDM printer assessment (2018), https://github.com/kickstarter/kickstarter-autodesk-3d/tree/master/FDM-protocol
+- says: A free test print under the Apache 2.0 license. Five loose pins are printed in their holes, and the score is how many come out by hand. Bambu Studio and OrcaSlicer include it.
+- read: the instructions, the license and the STL. We measured the gaps on the STL.
+- gives: The pins have 0.2, 0.3, 0.4, 0.5 and 0.6 mm of air on each side. A result is a working gap to within 0.1 mm for round parts 15 mm long. It says nothing about flat faces or wear.
+- use: Ask for the number of pins that came out and set every gap 0.1 mm above the smallest that worked. `docs/print-fit.js` does this and `test_print_fit.js` measures the built parts.
+- for: T
+- where: guides/print_fit.md
+
 ### nonassembly_review
 - cite: Review of mechanisms printed without assembly, Additive Manufacturing (2018), https://doi.org/10.1016/j.addma.2018.02.004
 - says: Smallest working gaps by process: resin 0.3 mm flat and 0.5 mm round, sintered nylon 0.3 mm, material jetting 0.1 to 0.2 mm, hobby filament printers about 0.3 mm.

@@ -1,10 +1,48 @@
 # Will the parts fit?
 
-Every puzzle here has small gaps between its moving parts. Too little gap and they stick. Too much and they rattle, or slip past a stop. Printers differ, so print one small gauge first and set the gap from it.
+Every puzzle here has small gaps between its moving parts. Too little gap and they stick. Too much and they rattle, or slip past a stop. Printers differ, so print one small test first and set the gap from it. If you skip the test, use the loose settings in the table below.
 
 Nobody has recorded a test print of these puzzles yet. The numbers below come from measuring the exported shapes and from published tests on other people's printers. They assume a home filament printer with a 0.4 mm nozzle, 0.2 mm layers and PLA.
 
-## Print the gauge first
+## Print a popular test first
+
+The [Kickstarter × Autodesk FDM test](https://github.com/kickstarter/kickstarter-autodesk-3d/tree/master/FDM-protocol) is free under the Apache 2.0 license. Two common slicers already have it, so there is nothing to download.
+
+- **Bambu Studio:** add a primitive and pick **ksr FDMTest**.
+- **OrcaSlicer:** right-click the plate, open **Add Handy Model** and pick **Autodesk FDM Test**.
+- **Other slicers:** download `ksr_fdmtest_v4.stl` from the page above.
+
+One part of it is a row of five loose pins, each printed inside its own hole. The air around them is 0.2, 0.3, 0.4, 0.5 and 0.6 mm on each side. We measured this on the file.
+
+1. Print it with the material, speed and layer height you will use for the puzzle. Keep it at 100% scale. Only the lowest 16 mm matters here, so you can cut off the rest to save time.
+2. Pull the pins with your fingers. Use no tools.
+3. Count the pins that come out.
+
+If no pin comes out, fix the printer before you print a puzzle. Look for a wide first layer, too much plastic (flow), or a wrong scale.
+
+## Set the gap
+
+Open **3D print settings** in the [Workshop](https://corykacal.github.io/All-Potential-Puzzles/). Puzzles do not all count the gap the same way, so read your row.
+
+| Puzzle | Setting | 5 pins | 4 pins | 3 pins, or not tested | 2 pins | 1 pin |
+| --- | --- | --- | --- | --- | --- | --- |
+| Interlocks | Part gap | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 |
+| Tilt | Puck clearance per side | 0.3 | 0.4 | 0.5 | 0.6 | 0.6 |
+| Sliders | Piece gap | 0.45 | 0.6 | 0.75 | 0.9 | 1.0 |
+| Snake | Gap per side | 0.15 | 0.2 | 0.25 | 0.3 | 0.3 |
+| Stopper | Gap per side | 0.3 | 0.4 | 0.5 | 0.55 | too tight |
+| Key Bunch | Gap per side | 0.35 | 0.45 | 0.55 | too tight | too tight |
+| Dials | Pin clearance per side | 0.3 | 0.4 | 0.5 | too tight | too tight |
+| Dials | Axle clearance per side | 0.3 | 0.4 | 0.4 | too tight | too tight |
+| Relay, Roll | None | | | | | |
+
+The table adds 0.1 mm to the smallest gap that worked, because a puzzle has longer faces than a pin and has to move many times. **Too tight** means that even the loosest build we tested has less air than your printer needs. Tune the printer and print the test again. Relay and Roll have wide gaps at every size.
+
+[print-fit.js](../docs/print-fit.js) holds the same rules, and [test_print_fit.js](../test_print_fit.js) measures the built parts against them. Two places are closer than the table suggests. A Sliders bar in the middle of its lane has half the setting beside the tray wall. The ring of Key Bunch has 0.15 mm less than the setting above and below the keys.
+
+## A finer test
+
+The pins go up in steps of 0.1 mm and start at 0.2. For smaller steps, and for flat faces as well as round ones, print our own gauge.
 
 ```
 node lab/fit_test.js fit_test.stl
@@ -12,28 +50,7 @@ node lab/fit_test.js fit_test.stl
 
 This writes one plate of 129 × 54 mm with a gauge, a square tile and a round peg. It holds about 20 g of plastic if printed solid, and less with normal infill. No supports are needed.
 
-1. Print it with the material, speed and layer height you will use for the puzzle. Keep it at 100% scale.
-2. Hold the gauge level. Try the tile in each square window, starting at 50 and going down. Then try the peg in each round hole.
-3. Write down the smallest number that the tile **drops through by its own weight**, and the same for the peg. Numbers are hundredths of a millimetre on each side, so 25 means 0.25 mm.
-4. Set the gap from the table below.
-
-If the tile sticks in 50, fix the printer before you print a puzzle. Look for a wide first layer, too much plastic (flow), or a wrong scale.
-
-## Set the gap
-
-Open **3D print settings** in the [Workshop](https://corykacal.github.io/All-Potential-Puzzles/). Puzzles do not all count the gap the same way.
-
-| Puzzle | Setting | What the number means | Set it to at least | Default |
-| --- | --- | --- | --- | --- |
-| Interlocks | Part gap | Air between two faces | Tile number | 0.4 |
-| Tilt | Puck clearance per side | Air on each side of a puck | Tile number | 0.4 |
-| Sliders | Piece gap | Air between two bars. Beside the tray wall it is half. | Twice the tile number | 0.5 |
-| Crossgrain | Bore allowance | Extra width of the whole hole | Twice the peg number | 0.5 |
-| Relay, Roll | None | The gaps grow with the size | Choose a larger size if it is tight | |
-
-Keep the default if your number asks for less. For example, a tile number of 25 or less fits the default of all four. With 30, set Sliders to 0.6.
-
-The lowest settings are for well tuned printers. At its lowest, Sliders leaves 0.1 mm or less beside the tray wall and Crossgrain 0.075 mm around each post. Most home printers will jam there.
+Hold the gauge level. Try the tile in each square window, starting at 50 and going down. Then try the peg in each round hole. Find the smallest number that each one **drops through by its own weight**. Numbers are hundredths of a millimetre on each side, so 25 means 0.25 mm. Use the larger of the two results as the air you need. Sliders needs one and a half times that number, and Snake needs half of it.
 
 ## How much gap is enough
 
@@ -44,7 +61,7 @@ A gap is used up from both sides. If every printed face can be off by some error
 | 0.1 mm | 0.35 mm |
 | 0.2 mm | 0.5 mm |
 
-The gauge tests the same thing directly. The tile drops through once the gap is larger than both errors together.
+Our own gauge tests the same thing directly. The tile drops through once the gap is larger than both errors together.
 
 This is how the designs compare at their default gap. The last column is half the gap, the largest error that every face may have before the part can bind.
 
@@ -55,7 +72,7 @@ This is how the designs compare at their default gap. The last column is half th
 | [Flower Bed](../lab/engine/roundblock/README.md) petals, [Latchkey](../lab/engine/latchkey/README.md) key, [Flush and Drawers](../lab/flush-drawers/README.md) bars | 0.35 mm | 0.17 mm |
 | Freewheel, peg beside peg | 0.32 mm | 0.16 mm |
 | [Key Bunch](../lab/engine/keybunch/README.md) keys | 0.30 mm | 0.15 mm |
-| Sliders beside the wall, Crossgrain posts | 0.25 mm | 0.12 mm |
+| Sliders beside the wall | 0.25 mm | 0.12 mm |
 
 In Sliders the air adds up along a row. Two long bars end to end share 1.0 mm, so each face may be off by about 0.16 mm.
 
