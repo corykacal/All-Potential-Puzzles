@@ -1,0 +1,22 @@
+### sokoban_decomposition |confirmed|
+- says: For 35 Sokoban levels with four boxes each and 294 players, the rank correlation with median solving time is 0.82 for the fewest switches between two groups of boxes, 0.74 for changes of box, 0.69 for moves that lead away from the goal, 0.66 for a guided random walk, 0.47 for shortest length and about zero for the number of states (Table 2).
+- limits: With times on a plain scale the numbers are lower, 0.76 for the guided walk, 0.63 for switches and 0.30 for length.
+### transport_difficulty |confirmed|
+### sudoku_difficulty |confirmed|
+- says: Solver backtracking correlates with human time at 0.16 to 0.25, the number of givens at about 0.25, and the work of refuting candidates at 0.68 to 0.83. The best mix of measures reaches 0.84 and 0.95 on two collections (Table 3).
+### rush_hour_mining |confirmed|
+- says: Enumerates the 6 by 6 boards, keeps one hardest start for each connected set of positions, and drops a board when some piece is not needed. This leaves 2,577,412 puzzles. The longest need 51, 60 and 58 moves with no, one and two walls, where one move may be a slide of any length.
+### shortcut_free |confirmed|
+- says: Generates puzzles in which every solution uses the intended idea. Checking one board is in coNP (section 5.4) and generation is one level higher (5.5). Their cases took 7 to 152 seconds (6.4).
+- read: sections 1 to 6, through a digest
+### uniform_mazes |confirmed|
+- says: Loop-erased random walks give an exactly uniform maze without loops (Theorem 1). On the square grid and on every other regular flat lattice the expected number of steps before such a walk leaves a disc of radius n grows with exponent 5/4 (Masson, Theorem 1.1).
+- read: theorems. The first was not opened again for this check.
+### wall_placement_hardness |wrong|
+- cite: Kostitsyna, Löffler, Polishchuk, Staals, Most vital segment barriers, https://arxiv.org/abs/1905.01185
+- says: Where to put straight barriers in a polygon so that the shortest path between two points on its edge becomes as long as possible. Without holes the best place for one barrier is found in linear time (Theorem 18), and several barriers are best glued into one (Theorem 21). Hardness needs holes. It is NP-hard with many holes and barriers of different lengths (Theorem 22), and weakly NP-hard with few holes and different lengths (Theorem 23) or many holes and equal barriers (Theorem 24). For a fixed number of barriers it is polynomial (Theorem 27).
+- read: statements
+- gives: In an open room one long wall beats several short ones, and its place is easy to find. A search is needed only when there are already islands. Grids are not treated.
+- use: Before a search over wall sets, try all single long walls.
+### mobile_level_difficulty |confirmed|
+- says: For new levels, features of the level alone predict difficulty no better than a constant, and results of automatic play have to be added. Once real players have tried a level, their past results predict best.

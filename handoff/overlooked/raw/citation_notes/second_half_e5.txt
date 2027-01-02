@@ -1,0 +1,18 @@
+### printed_fits |weak|
+- says: Filament prints. Joints of 10 mm printed in place fused below 0.05 mm and turned best at 0.15 to 0.25 mm, in PLA. Nylon needed clearly more. Separate 20 mm shafts in ABS could not be put in below 0.25 mm on the diameter. The force to pull such a shaft out of a hole 15 mm long fell from about 55 N at 0.25 mm on the diameter to 16 N at 0.4 mm and 6 N at 0.5 mm, by the formula fitted there. A printer calibrated in five rounds held 35 mm holes and shafts to a mean difference of 0.054 mm.
+- read: body for the second, a digest for the other two. The last number is a subtraction of two reported means.
+- limits: The first study does not say whether its gaps are per side or on the diameter. It adds that resin stays in gaps below 0.4 mm and glues the parts.
+### two_corner_friction |confirmed|
+- read: the page on the 2 to 1 rule, through a digest. It takes a friction number of 0.25 and measures the guided length between the middles of two bearings. Zhang was not opened for this check. A short proof is in the note.
+### planning_depth |weak|
+- says: For 65 players on grids where one path has to visit all marked places, the number of next places a player must plan ahead lowers the success rate. Its effect on time is not significant alone, but it grows with the level of the puzzle and that growth is significant. First plans fit a player who plans just as deep as the puzzle needs better than one with a fixed depth.
+### interlocking_user_study |weak|
+- says: Eight people took apart five printed puzzles. Three of level 8 took 0.4 to 2.4 minutes on average. Four of eight people failed on one of level 16 within 15 minutes, and the other four took 7 minutes on average.
+### tunnel_measure |confirmed|
+- says: The distance a part can travel in a random direction falls to about a tenth of its first value at the narrow passages of six real wire puzzles. There is no player data.
+- limits: It does not tell a real puzzle from the same one made wide and easy. The passages were marked by hand.
+### backward_novelty |strong|
+- says: Searches backward from the goal, prefers new patterns and measures conflicts that appear only among k boxes together. A solver solved 16.4 of 90 of its starts on average against 18 of 90 expert ones, and only when the best starts of several runs were pooled. Each single version gave starts that were easier than the expert ones. People were not tested.
+- gives: A rank for starts when the space is too large to exhaust. The gain over expert starts is small.
+### drawn_solution_mazes |confirmed|
+- says: The designer draws the solution first and the maze grows around it without loops (section 5). The route may differ in shape from the sketch.

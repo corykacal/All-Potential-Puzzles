@@ -1,0 +1,9 @@
+planar 4 formula 2 found 2.0 LPs 3 0s
+planar 5 formula 2 found 1.9999999999999998 LPs 6 0s
+planar 6 formula 3 found 3.0 LPs 16 0s
+planar 7 formula 3 found 3.0 LPs 35 0s
+planar 8 formula 3.6666666666666665 found 3.6666666666666665 LPs 118 0s
+planar 9 formula 4 found 3.9999999999999996 LPs 281 0s
+planar 10 formula 4.333333333333334 found 4.33333333333333 LPs 983 1s
+planar 11 formula 4.666666666666666 found 4.666666666666667 LPs 2503 4s
+planar 12 formula 5.0 found 4.999999999999998 LPs 6379 14s

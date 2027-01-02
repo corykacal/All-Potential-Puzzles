@@ -1,0 +1,8 @@
+unpruned 4 shapes 3 min 2.0 formula 2 0s
+unpruned 5 shapes 15 min 1.9999999999999998 formula 2 0s
+unpruned 6 shapes 105 min 2.999999999999999 formula 3 0s
+unpruned 7 shapes 945 min 2.9999999999999982 formula 3 1s
+unpruned 8 shapes 10395 min 3.6666666666666643 formula 3.6666666666666665 22s
+pruned at F+0.001 8 (3.6666666666666665, 1330) formula 3.6666666666666665 4s
+pruned at F+0.001 9 (3.999999999999999, 5369) formula 4 26s
+pruned at F+0.001 10 (4.33333333333333, 67182) formula 4.333333333333334 540s

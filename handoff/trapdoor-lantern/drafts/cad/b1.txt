@@ -1,0 +1,4 @@
+--- 12:00:06 node /tmp/w_cad/ov.js ../logic/layouts/seed9_medium.json 0.35
+c 0.35
+
+--- 12:00:23 ./check_all.sh ../logic/layouts/seed9_medium.json; cat out/seed9_medium.log

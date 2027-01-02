@@ -1,0 +1,2 @@
+bar 16.2 mm, lift 2.25 mm: closing shapes [0, 819], free of overlap [0, 819], start shape 1501 (271 mm)
+  to shape 819: joints [2, 3, 4, 6, 7, 8, 10, 11], 1013 turns tried, 147 blocked, 60 of 40320 orders work (1 in 672)

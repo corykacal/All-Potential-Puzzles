@@ -1,0 +1,7 @@
+segment            choices 12, patches 12, C0=414, largest dist/f=4.95, rotated poses past the bound 130, all overlap (least depth/(C0|U-I|)=0.704)
+axis segment       choices 6, patches 6, C0=414, largest dist/f=5.83, rotated poses past the bound 139, all overlap (least depth/(C0|U-I|)=0.637)
+vertical segment   choices 6, patches 6, C0=414, largest dist/f=5.86, rotated poses past the bound 134, all overlap (least depth/(C0|U-I|)=0.953)
+opposite segments  choices 36, patches 30, C0=414, largest dist/f=5.74, rotated poses past the bound 148, all overlap (least depth/(C0|U-I|)=0.813)
+two rays           choices 144, patches 138, C0=1397, largest dist/f=5.63, rotated poses past the bound 109, all overlap (least depth/(C0|U-I|)=0.799)
+point              choices 6, patches 6, C0=414, largest dist/f=5.97, rotated poses past the bound 139, all overlap (least depth/(C0|U-I|)=1.040)
+triangle           choices 17, patches 17, C0=414, largest dist/f=5.42, rotated poses past the bound 107, all overlap (least depth/(C0|U-I|)=1.019)
