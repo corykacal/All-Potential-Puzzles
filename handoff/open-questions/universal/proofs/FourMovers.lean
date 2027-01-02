@@ -2467,4 +2467,813 @@ theorem exists_mechanism (K : Complex) : ∃ d : Design R, Box K d.u ∧ Fits K 
 
 end Existence
 
+/-! ## The copy of the complex and the way the arms are attached -/
+
+section Shape
+variable {K : Complex} {d : Design R}
+
+/-- Two labelled points are the same point if they agree in the masses and in the faces of all
+positive masses. -/
+def Same (q q' : Pt R) : Prop :=
+  q.m = q'.m ∧ (0 < q.m.x → q.a = q'.a) ∧ (0 < q.m.y → q.b = q'.b) ∧ (0 < q.m.z → q.c = q'.c)
+
+theorem Same.symm {q q' : Pt R} (h : Same q q') : Same q' q := by
+  obtain ⟨e, a, b, c⟩ := h
+  exact ⟨e.symm, fun k => (a (e ▸ k)).symm, fun k => (b (e ▸ k)).symm, fun k => (c (e ▸ k)).symm⟩
+
+theorem Same.trans {q q' q'' : Pt R} (h : Same q q') (g : Same q' q'') : Same q q'' := by
+  obtain ⟨e, a, b, c⟩ := h
+  obtain ⟨e', a', b', c'⟩ := g
+  exact ⟨e.trans e', fun k => (a k).trans (a' (e ▸ k)), fun k => (b k).trans (b' (e ▸ k)),
+    fun k => (c k).trans (c' (e ▸ k))⟩
+
+theorem place_same {q q' : Pt R} (hs : Simplex q.m) (h : Same q q') : place d q = place d q' := by
+  obtain ⟨e, a, b, c⟩ := h
+  have same : ∀ (s : R) (f g : Face), 0 ≤ s → (0 < s → f = g) →
+      rec' (d.height q'.m) * s * d.u f = rec' (d.height q'.m) * s * d.u g := by
+    intro s f g h0 h
+    rcases eq_or_pos h0 with k | k
+    · rw [k, mul_zero]
+      ext <;> simp only [mul_x, mul_y, mul_z] <;> ring
+    · rw [h k]
+  unfold place pose
+  rw [← e]
+  simp only [mul_x, mul_y, mul_z]
+  rw [e] at hs a b c ⊢
+  rw [same _ _ _ hs.1 a, same _ _ _ hs.2.1 b, same _ _ _ hs.2.2.1 c]
+
+/-- Different labelled points give different poses. -/
+theorem place_inj (F : Fits K d) {q q' : Pt R} (hs : Simplex q.m) (hlab : Labels K q.m q.a q.b q.c)
+    (hs' : Simplex q'.m) (lab' : Labels K q'.m q'.a q'.b q'.c) (h : place d q = place d q') :
+    Same q q' := by
+  have k0 := rec_pos (height_pos F hs)
+  have k0' := rec_pos (height_pos F hs')
+  have h1 := congrArg Pose.U1 h
+  have h2 := congrArg Pose.U2 h
+  have h3 := congrArg Pose.U3 h
+  have hc := congrArg Pose.C h
+  simp only [place, pose] at h1 h2 h3 hc
+  generalize rec' (d.height q.m) = k at *
+  generalize rec' (d.height q'.m) = k' at *
+  have cx := congrArg Vec.x hc
+  have cy := congrArg Vec.y hc
+  have cz := congrArg Vec.z hc
+  simp only [mul_x, mul_y, mul_z] at cx cy cz h1 h2 h3
+  have kk : k = k' := by lin [mulEQ hs.2.2.2 k, mulEQ hs'.2.2.2 k']
+  subst kk
+  have ex := mul_cancel (ne_of_pos k0) cx
+  have ey := mul_cancel (ne_of_pos k0) cy
+  have ez := mul_cancel (ne_of_pos k0) cz
+  have lab : ∀ (i : Nat) (s s' : R) (f f' : Face), s = s' → (0 < s → Kind K i f) →
+      (0 < s' → Kind K i f') → k * s * d.u f = k * s' * d.u f' → 0 < s → f = f' := by
+    intro i s s' f f' e hf hf' eq h0
+    refine Classical.byContradiction fun ne => ?_
+    have := F.gen.ind2 f (hf h0).1 f' (hf' (e ▸ h0)).1 ne (k * s) (k * s') eq
+    exact ne_of_pos (mul_pos k0 h0) this.1
+  refine ⟨?_, lab 1 _ _ _ _ ex hlab.1 lab'.1 h1,
+    lab 2 _ _ _ _ ey hlab.2.1 lab'.2.1 h2,
+    lab 3 _ _ _ _ ez hlab.2.2 lab'.2.2 h3⟩
+  ext
+  · exact ex
+  · exact ey
+  · exact ez
+
+/-- The corner of the subdivision that belongs to a face. -/
+def corner (f : Face) : Pt R :=
+  ⟨⟨if f.length = 1 then 1 else 0, if f.length = 2 then 1 else 0, if f.length = 3 then 1 else 0⟩, f, f, f⟩
+
+theorem corner_cases {f : Face} (hf : f ∈ K.faces) :
+    (Kind K 1 f ∧ (corner (R := R) f).m = ⟨1, 0, 0⟩) ∨ (Kind K 2 f ∧ (corner (R := R) f).m = ⟨0, 1, 0⟩) ∨
+    (Kind K 3 f ∧ (corner (R := R) f).m = ⟨0, 0, 1⟩) := by
+  have s := K.size f hf
+  have : f.length = 1 ∨ f.length = 2 ∨ f.length = 3 := by omega
+  unfold corner
+  rcases this with e | e | e <;> simp only [e]
+  · exact .inl ⟨⟨hf, e⟩, rfl⟩
+  · exact .inr (.inl ⟨⟨hf, e⟩, rfl⟩)
+  · exact .inr (.inr ⟨⟨hf, e⟩, rfl⟩)
+
+theorem corner_in {f : Face} (hf : f ∈ K.faces) : InComplex K (corner (R := R) f) := by
+  have o := one_pos (R := R)
+  have l := le_refl (0 : R)
+  refine ⟨?_, ?_, fun _ _ => List.Subset.refl f, fun _ _ => List.Subset.refl f,
+    fun _ _ => List.Subset.refl f⟩
+  · rcases corner_cases (R := R) hf with ⟨_, e⟩ | ⟨_, e⟩ | ⟨_, e⟩ <;> rw [e]
+    · exact ⟨le_of_lt o, l, l, by show (1:R) + 0 + 0 = 1; ring⟩
+    · exact ⟨l, le_of_lt o, l, by show (0:R) + 1 + 0 = 1; ring⟩
+    · exact ⟨l, l, le_of_lt o, by show (0:R) + 0 + 1 = 1; ring⟩
+  · rcases corner_cases (R := R) hf with ⟨k, e⟩ | ⟨k, e⟩ | ⟨k, e⟩ <;> rw [e]
+    · exact ⟨fun _ => k, fun h => absurd h (lt_irrefl _), fun h => absurd h (lt_irrefl _)⟩
+    · exact ⟨fun h => absurd h (lt_irrefl _), fun _ => k, fun h => absurd h (lt_irrefl _)⟩
+    · exact ⟨fun h => absurd h (lt_irrefl _), fun h => absurd h (lt_irrefl _), fun _ => k⟩
+
+theorem spur_base {S : Spur R} (h : S.Ok K d) : S.base ∈ K.faces := by
+  cases S with
+  | top ρ f => exact h.2.1.1
+  | foot ρ f => exact h.2.1.1
+
+/-- An arm starts at the corner of its base. -/
+theorem spur_start {S : Spur R} (h : S.Ok K d) : Same (S.point 0) (corner S.base) := by
+  cases S with
+  | top ρ f =>
+    have e : (corner (R := R) f).m = ⟨0, 0, 1⟩ := by
+      unfold corner
+      simp only [h.2.1.2]
+      rfl
+    have e' : (Spur.point (.top ρ f) 0 : Pt R).m = ⟨0, 0, 1⟩ := by
+      show (⟨ρ.s * 0, (1 - ρ.s) * 0, 1 - 0⟩ : Vec R) = _
+      ext <;> simp only <;> ring
+    refine ⟨e'.trans e.symm, ?_, ?_, fun _ => rfl⟩ <;> rw [e'] <;> exact fun h => absurd h (lt_irrefl _)
+  | foot ρ f =>
+    have e : (corner (R := R) f).m = ⟨1, 0, 0⟩ := by
+      unfold corner
+      simp only [h.2.1.2]
+      rfl
+    have e' : (Spur.point (.foot ρ f) 0 : Pt R).m = ⟨1, 0, 0⟩ := by
+      show (⟨1 - 0, ρ.s * 0, (1 - ρ.s) * 0⟩ : Vec R) = _
+      ext <;> simp only <;> ring
+    refine ⟨e'.trans e.symm, fun _ => rfl, ?_, ?_⟩ <;> rw [e'] <;> exact fun h => absurd h (lt_irrefl _)
+
+/-- Beyond its start an arm has three positive masses. -/
+theorem spur_inner (F : Fits K d) {S : Spur R} (h : S.Ok K d) {x : R} (x0 : 0 < x)
+    (x1 : x ≤ S.len d) : 0 < (S.point x).m.x ∧ 0 < (S.point x).m.y ∧ 0 < (S.point x).m.z := by
+  have l := (spur_len F h).2
+  have z : 0 < 1 - x := by lin
+  cases S with
+  | top ρ f => exact ⟨mul_pos h.1.s0 x0, mul_pos (pos_sub h.1.s1) x0, z⟩
+  | foot ρ f => exact ⟨z, mul_pos h.1.s0 x0, mul_pos (pos_sub h.1.s1) x0⟩
+
+/-- Beyond its start an arm never meets the complex. -/
+theorem spur_off (F : Fits K d) {S : Spur R} (h : S.Ok K d) {x : R} (x0 : 0 < x)
+    (x1 : x ≤ S.len d) {q : Pt R} (hq : InComplex K q) : place d q ≠ place d (S.point x) := by
+  intro e
+  have l := (spur_len F h).2
+  have s := spur_simplex h (le_of_lt x0) (show x ≤ 1 by lin)
+  have p := spur_inner F h x0 x1
+  obtain ⟨em, ea, eb, ec⟩ := place_inj F s.1 s.2 hq.1 hq.2.1 e.symm
+  rw [em] at p ea eb ec
+  have ea := ea p.1
+  have eb := eb p.2.1
+  have ec := ec p.2.2
+  cases S with
+  | top ρ f =>
+    apply h.1.bad
+    have := hq.2.2.1 p.1 p.2.1
+    rw [← ea, ← eb] at this
+    exact this
+  | foot ρ f =>
+    apply h.1.bad
+    have := hq.2.2.2.2 p.2.1 p.2.2
+    rw [← eb, ← ec] at this
+    exact this
+
+/-- Two arms that meet beyond the start of one of them run along the same line from the same
+corner. The shorter one is then a part of the longer one. -/
+theorem spur_meet (F : Fits K d) {S S' : Spur R} (h : S.Ok K d) (h' : S'.Ok K d) {x x' : R}
+    (x0 : 0 < x) (x1 : x ≤ S.len d) (x0' : 0 ≤ x') (x1' : x' ≤ S'.len d)
+    (e : place d (S.point x) = place d (S'.point x')) :
+    x = x' ∧ S.base = S'.base ∧ S.point = S'.point := by
+  have l := (spur_len F h).2
+  have l' := (spur_len F h').2
+  have s := spur_simplex h (le_of_lt x0) (show x ≤ 1 by lin)
+  have s' := spur_simplex h' x0' (show x' ≤ 1 by lin)
+  have p := spur_inner F h x0 x1
+  obtain ⟨em, ea, eb, ec⟩ := place_inj F s.1 s.2 s'.1 s'.2 e
+  have ea := ea p.1
+  have eb := eb p.2.1
+  have ec := ec p.2.2
+  have ex := congrArg Vec.x em
+  have ey := congrArg Vec.y em
+  have ez := congrArg Vec.z em
+  cases S with
+  | top ρ f =>
+    cases S' with
+    | top ρ' f' =>
+      have ex : ρ.s * x = ρ'.s * x' := ex
+      have ey : (1 - ρ.s) * x = (1 - ρ'.s) * x' := ey
+      have xx : x = x' := by lin
+      subst xx
+      have ss : ρ.s = ρ'.s := by
+        have : x * ρ.s = x * ρ'.s := by lin
+        exact mul_cancel (ne_of_pos x0) this
+      have ea : ρ.v = ρ'.v := ea
+      have eb : ρ.w = ρ'.w := eb
+      have ec : f = f' := ec
+      refine ⟨rfl, ec, ?_⟩
+      funext y
+      unfold Spur.point
+      simp only [ss, ea, eb, ec]
+    | foot ρ' f' =>
+      have ea : ρ.v = f' := ea
+      have eb : ρ.w = ρ'.v := eb
+      exact absurd (by rw [ea, eb]; exact h'.2.2.1) h.1.bad
+  | foot ρ f =>
+    cases S' with
+    | top ρ' f' =>
+      have eb : ρ.v = ρ'.w := eb
+      have ec : ρ.w = f' := ec
+      exact absurd (by rw [eb, ec]; exact h'.2.2.2) h.1.bad
+    | foot ρ' f' =>
+      have ey : ρ.s * x = ρ'.s * x' := ey
+      have ez : (1 - ρ.s) * x = (1 - ρ'.s) * x' := ez
+      have xx : x = x' := by lin
+      subst xx
+      have ss : ρ.s = ρ'.s := by
+        have : x * ρ.s = x * ρ'.s := by lin
+        exact mul_cancel (ne_of_pos x0) this
+      have ea : f = f' := ea
+      have eb : ρ.v = ρ'.v := eb
+      have ec : ρ.w = ρ'.w := ec
+      refine ⟨rfl, ea, ?_⟩
+      funext y
+      unfold Spur.point
+      simp only [ss, ea, eb, ec]
+
+/-- **Four movers for every complex.** For every finite simplicial complex of dimension at most two
+there are directions in the unit cube, sizes, and a finite list of arms such that
+
+* the poses that pass all tests are the poses of the points of the complex and the points of
+  the arms, and nothing else,
+* different points of the complex have different poses,
+* each arm has a positive length, starts at a corner of the complex and never meets the complex again,
+* two arms that meet beyond their start run along the same line from the same corner. -/
+theorem four_movers (K : Complex) : ∃ (d : Design R) (L : List (Spur R)), Box K d.u ∧ Fits K d ∧
+    (∀ p, Passes K d p ↔ (∃ q, InComplex K q ∧ p = place d q) ∨
+      ∃ S ∈ L, ∃ x, 0 ≤ x ∧ x ≤ S.len d ∧ p = place d (S.point x)) ∧
+    (∀ q q', InComplex K q → InComplex K q' → (place d q = place d q' ↔ Same q q')) ∧
+    (∀ S ∈ L, 0 < S.len d ∧ S.base ∈ K.faces ∧ place d (S.point 0) = place d (corner S.base) ∧
+      ∀ x, 0 < x → x ≤ S.len d → ∀ q, InComplex K q → place d q ≠ place d (S.point x)) ∧
+    (∀ S ∈ L, ∀ S' ∈ L, ∀ x x', 0 < x → x ≤ S.len d → 0 ≤ x' → x' ≤ S'.len d →
+      place d (S.point x) = place d (S'.point x') → x = x' ∧ S.base = S'.base ∧ S.point = S'.point) := by
+  obtain ⟨d, b, F⟩ := exists_mechanism (R := R) K
+  obtain ⟨L, hL⟩ := spur_list F.gen
+  refine ⟨d, L, b, F, fun p => ?_, fun q q' h h' => ?_, fun S hS => ?_, fun S hS S' hS' x x' => ?_⟩
+  · rw [solution_set F]
+    constructor
+    · rintro (h | ⟨S, ok, h⟩)
+      · exact .inl h
+      · exact .inr ⟨S, (hL S).mpr ok, h⟩
+    · rintro (h | ⟨S, ok, h⟩)
+      · exact .inl h
+      · exact .inr ⟨S, (hL S).mp ok, h⟩
+  · exact ⟨place_inj F h.1 h.2.1 h'.1 h'.2.1, place_same h.1⟩
+  · have ok := (hL S).mp hS
+    exact ⟨(spur_len F ok).1, spur_base ok, place_same (spur_simplex ok (le_refl _)
+      (le_of_lt one_pos)).1 (spur_start ok), fun x x0 x1 q hq => spur_off F ok x0 x1 hq⟩
+  · exact spur_meet F ((hL S).mp hS) ((hL S').mp hS')
+
+end Shape
+
+/-! ## Travel
+
+A play is a polygonal path of poses. Each straight piece consists of poses that pass all tests.
+The reading of a pose is the point of the complex that it shows. On an arm this is the corner
+where the arm starts. Travel is measured on the reading, as half of the sum of the changes of all
+masses. So an edge has length one. -/
+
+section Travel
+variable {K : Complex} {d : Design R}
+
+/-- The pose at the share `t` of the straight way from `p` to `q`. -/
+def line (p q : Pose R) (t : R) : Pose R :=
+  let g := fun a b : Vec R => (⟨(1 - t) * a.x + t * b.x, (1 - t) * a.y + t * b.y, (1 - t) * a.z + t * b.z⟩ : Vec R)
+  ⟨g p.U1 q.U1, g p.U2 q.U2, g p.U3 q.U3, g p.C q.C⟩
+
+/-- All four movers go straight from `p` to `q`, at speeds in a fixed ratio, and pass all tests
+on the way. -/
+def Straight (K : Complex) (d : Design R) (p q : Pose R) : Prop :=
+  ∀ t, 0 ≤ t → t ≤ 1 → Passes K d (line p q t)
+
+/-- The pose `p` shows the point `q` of the complex. -/
+def Reads (K : Complex) (d : Design R) (p : Pose R) (q : Pt R) : Prop :=
+  InComplex K q ∧ (p = place d q ∨
+    ∃ S : Spur R, S.Ok K d ∧ ∃ x, 0 ≤ x ∧ x ≤ S.len d ∧ p = place d (S.point x) ∧ q = corner S.base)
+
+theorem reads_exists (F : Fits K d) {p : Pose R} (h : Passes K d p) : ∃ q, Reads K d p q := by
+  rcases (solution_set F p).mp h with ⟨q, hq, e⟩ | ⟨S, ok, x, x0, x1, e⟩
+  · exact ⟨q, hq, .inl e⟩
+  · exact ⟨_, corner_in (spur_base ok), .inr ⟨S, ok, x, x0, x1, e, rfl⟩⟩
+
+theorem spur_zero {S : Spur R} (ok : S.Ok K d) : place d (S.point 0) = place d (corner S.base) :=
+  place_same (spur_simplex ok (le_refl _) (le_of_lt one_pos)).1 (spur_start ok)
+
+theorem reads_unique (F : Fits K d) {p : Pose R} {q q' : Pt R} (h : Reads K d p q)
+    (h' : Reads K d p q') : Same q q' := by
+  obtain ⟨hq, h⟩ := h
+  obtain ⟨hq', h'⟩ := h'
+  have inj := fun e : place d q = place d q' => place_inj F hq.1 hq.2.1 hq'.1 hq'.2.1 e
+  rcases h with e | ⟨S, ok, x, x0, x1, e, rfl⟩ <;> rcases h' with e' | ⟨S', ok', x', x0', x1', e', rfl⟩
+  · exact inj (e.symm.trans e')
+  · rcases eq_or_pos x0' with z | z
+    · rw [z, spur_zero ok'] at e'
+      exact inj (e.symm.trans e')
+    · exact absurd (e.symm.trans e') (spur_off F ok' z x1' hq)
+  · rcases eq_or_pos x0 with z | z
+    · rw [z, spur_zero ok] at e
+      exact inj (e.symm.trans e')
+    · exact absurd (e'.symm.trans e) (spur_off F ok z x1 hq')
+  · rcases eq_or_pos x0 with z | z
+    · rw [z, spur_zero ok] at e
+      rcases eq_or_pos x0' with z' | z'
+      · rw [z', spur_zero ok'] at e'
+        exact inj (e.symm.trans e')
+      · exact absurd (e.symm.trans e') (spur_off F ok' z' x1' hq)
+    · have b := (spur_meet F ok ok' z x1 x0' x1' (e.symm.trans e')).2.1
+      rw [b]
+      exact ⟨rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl⟩
+
+open Classical in
+/-- The point of the complex that a pose shows. -/
+noncomputable def reading (K : Complex) (d : Design R) (p : Pose R) : Pt R :=
+  if h : ∃ q, Reads K d p q then choose h else ⟨0, [], [], []⟩
+
+theorem reading_spec (F : Fits K d) {p : Pose R} (h : Passes K d p) : Reads K d p (reading K d p) := by
+  unfold reading
+  rw [dif_pos (reads_exists F h)]
+  exact Classical.choose_spec (reads_exists F h)
+
+/-- The distance of two numbers. -/
+noncomputable def dist (s t : R) : R := max2 (s - t) (t - s)
+
+/-- The change of the mass on one size. Masses on different faces do not cancel. -/
+noncomputable def change (f g : Face) (s t : R) : R := if f = g then dist s t else s + t
+
+/-- Half of the sum of all changes of masses. -/
+noncomputable def away (q q' : Pt R) : R := half * (change q.a q'.a q.m.x q'.m.x +
+  change q.b q'.b q.m.y q'.m.y + change q.c q'.c q.m.z q'.m.z)
+
+/-- Two points lie in one simplex of the subdivision, with the corners `a, b, c`. -/
+def Close (K : Complex) (q q' : Pt R) (a b c : Face) : Prop :=
+  (0 < q.m.x → q.a = a) ∧ (0 < q'.m.x → q'.a = a) ∧ (0 < q.m.y → q.b = b) ∧ (0 < q'.m.y → q'.b = b) ∧
+  (0 < q.m.z → q.c = c) ∧ (0 < q'.m.z → q'.c = c) ∧
+  ((0 < q.m.x ∨ 0 < q'.m.x) → (0 < q.m.y ∨ 0 < q'.m.y) → a ⊆ b) ∧
+  ((0 < q.m.x ∨ 0 < q'.m.x) → (0 < q.m.z ∨ 0 < q'.m.z) → a ⊆ c) ∧
+  ((0 < q.m.y ∨ 0 < q'.m.y) → (0 < q.m.z ∨ 0 < q'.m.z) → b ⊆ c)
+
+theorem close_same {q q' : Pt R} (h : InComplex K q) (e : Same q q') : Close K q q' q.a q.b q.c := by
+  obtain ⟨em, ea, eb, ec⟩ := e
+  obtain ⟨_, _, n1, n2, n3⟩ := h
+  refine ⟨fun _ => rfl, fun k => (ea (em ▸ k)).symm, fun _ => rfl, fun k => (eb (em ▸ k)).symm,
+    fun _ => rfl, fun k => (ec (em ▸ k)).symm, ?_, ?_, ?_⟩
+  · rw [← em]
+    exact fun h g => n1 (h.elim id id) (g.elim id id)
+  · rw [← em]
+    exact fun h g => n2 (h.elim id id) (g.elim id id)
+  · rw [← em]
+    exact fun h g => n3 (h.elim id id) (g.elim id id)
+
+/-- Every pose that passes is a selector pose with strokes on a surface of height one. -/
+theorem passes_strokes (F : Fits K d) {p : Pose R} (h : Passes K d p) : ∃ t a b c,
+    p = pose d t a b c ∧ 0 ≤ t.x ∧ 0 ≤ t.y ∧ 0 ≤ t.z ∧ Labels K t a b c ∧
+    ∃ k : R, 0 < k ∧ Simplex (k * t) ∧ p = place d ⟨k * t, a, b, c⟩ := by
+  obtain ⟨q, hs, lab, e⟩ := passes_form F h
+  have H := height_pos F hs
+  have k0 := rec_pos H
+  have hk := mul_rec (ne_of_pos H)
+  have pos : ∀ {s : R}, 0 < rec' (d.height q.m) * s → 0 ≤ s → 0 < s := by
+    intro s h g
+    refine pos_of_ne g fun e => ?_
+    rw [e, mul_zero] at h
+    exact lt_irrefl _ h
+  have back : d.height q.m * (rec' (d.height q.m) * q.m) = q.m := by
+    ext <;> simp only [mul_x, mul_y, mul_z]
+    · lin [mulEQ hk q.m.x]
+    · lin [mulEQ hk q.m.y]
+    · lin [mulEQ hk q.m.z]
+  refine ⟨rec' (d.height q.m) * q.m, q.a, q.b, q.c, e, mul_nonneg (le_of_lt k0) hs.1,
+    mul_nonneg (le_of_lt k0) hs.2.1, mul_nonneg (le_of_lt k0) hs.2.2.1,
+    ⟨fun h => lab.1 (pos h hs.1), fun h => lab.2.1 (pos h hs.2.1), fun h => lab.2.2 (pos h hs.2.2.1)⟩,
+    d.height q.m, H, ?_, ?_⟩
+  · rw [back]; exact hs
+  · rw [back]; exact e
+
+/-- If two strokes of one selector and their middle are strokes on single faces, then the face is
+the same. -/
+theorem same_face (F : Fits K d) {i : Nat} {s s' r : R} {f f' g : Face} (h0 : 0 ≤ s) (h0' : 0 ≤ s')
+    (r0 : 0 ≤ r) (kf : 0 < s → Kind K i f) (kf' : 0 < s' → Kind K i f') (kg : 0 < r → Kind K i g)
+    (hr : 2 * r = s + s')
+    (e1 : 2 * (r * (d.u g).x) = s * (d.u f).x + s' * (d.u f').x)
+    (e2 : 2 * (r * (d.u g).y) = s * (d.u f).y + s' * (d.u f').y)
+    (e3 : 2 * (r * (d.u g).z) = s * (d.u f).z + s' * (d.u f').z) :
+    (0 < s → f = g) ∧ (0 < s' → f' = g) := by
+  have rp : 0 < s ∨ 0 < s' → 0 < r := by
+    rintro (h | h) <;> lin
+  have two : ∀ {s s' : R} {f f' : Face}, 0 < s → s' = 0 → (0 < s → Kind K i f) → 2 * r = s + s' →
+      2 * (r * (d.u g).x) = s * (d.u f).x + s' * (d.u f').x →
+      2 * (r * (d.u g).y) = s * (d.u f).y + s' * (d.u f').y →
+      2 * (r * (d.u g).z) = s * (d.u f).z + s' * (d.u f').z → f = g := by
+    intro s s' f f' h z kf hr e1 e2 e3
+    refine Classical.byContradiction fun ne => ?_
+    have hr0 : 0 < r := by lin
+    rw [z] at e1 e2 e3
+    have := F.gen.ind2 f (kf h).1 g (kg hr0).1 ne s (2 * r) (by
+      ext <;> simp only [mul_x, mul_y, mul_z] <;> lin)
+    exact ne_of_pos h this.1
+  rcases eq_or_pos h0 with z | z
+  · exact ⟨fun h => absurd z (ne_of_pos h), fun h => two (f' := f) h z kf' (by lin) (by lin) (by lin) (by lin)⟩
+  rcases eq_or_pos h0' with z' | z'
+  · exact ⟨fun h => two h z' kf hr e1 e2 e3, fun h => absurd z' (ne_of_pos h)⟩
+  have hr0 := rp (.inl z)
+  have both : ∀ {s s' : R} {f f' : Face}, 0 < s → 0 < s' → (0 < s → Kind K i f) → (0 < s' → Kind K i f') →
+      2 * r = s + s' → 2 * (r * (d.u g).x) = s * (d.u f).x + s' * (d.u f').x →
+      2 * (r * (d.u g).y) = s * (d.u f).y + s' * (d.u f').y →
+      2 * (r * (d.u g).z) = s * (d.u f).z + s' * (d.u f').z → f = g := by
+    intro s s' f f' h h' kf kf' hr e1 e2 e3
+    refine Classical.byContradiction fun ne => ?_
+    rcases Classical.em (f' = g) with k | k
+    · subst k
+      have := F.gen.ind2 f (kf h).1 f' (kg hr0).1 ne s (2 * r - s') (by
+        ext <;> simp only [mul_x, mul_y, mul_z] <;> lin)
+      exact ne_of_pos h this.1
+    · rcases Classical.em (f = f') with l | l
+      · subst l
+        have := F.gen.ind2 f (kf h).1 g (kg hr0).1 ne (s + s') (2 * r) (by
+          ext <;> simp only [mul_x, mul_y, mul_z] <;> lin)
+        have := this.1
+        lin
+      · have := det_zero (a := s) (b := s') (c := -(2 * r))
+          (F.gen.ind3 f (kf h).1 f' (kf' h').1 g (kg hr0).1 l ne k) (by lin) (by lin) (by lin)
+        exact ne_of_pos h this.1
+  exact ⟨fun _ => both z z' kf kf' hr e1 e2 e3,
+    fun _ => both z' z kf' kf (by lin) (by lin) (by lin) (by lin)⟩
+
+/-- One of finitely many linear functions vanishes everywhere if at every place between zero and
+one some function of the list vanishes. -/
+theorem linear_zero (L : List (R × R)) (h : ∀ t : R, 0 < t → t < 1 → ∃ q ∈ L, q.1 + t * q.2 = 0) :
+    ∃ q ∈ L, q.1 = 0 ∧ q.2 = 0 := by
+  have bad : ∀ M : List (R × R), ∃ l : List R, ∀ q ∈ M, ¬ (q.1 = 0 ∧ q.2 = 0) →
+      ∀ t, q.1 + t * q.2 = 0 → t ∈ l := by
+    intro M
+    induction M with
+    | nil => exact ⟨[], fun _ h => absurd h (List.not_mem_nil _)⟩
+    | cons q M ih =>
+      obtain ⟨l, hl⟩ := ih
+      refine ⟨(0 - q.1) * rec' q.2 :: l, fun p hp np t ht => ?_⟩
+      rcases List.mem_cons.mp hp with e | e
+      · subst e
+        rcases Classical.em (p.2 = 0) with z | z
+        · rw [z] at ht
+          exact absurd ⟨by lin, z⟩ np
+        · have k := mul_rec z
+          have : t = (0 - p.1) * rec' p.2 := by
+            refine mul_cancel z ?_
+            lin [mulEQ k p.1]
+          rw [← this]
+          exact List.mem_cons_self _ _
+      · exact List.mem_cons_of_mem _ (hl p e np t ht)
+  obtain ⟨l, hl⟩ := bad L
+  obtain ⟨t, t0, t1, tl⟩ := dodge l (one_pos (R := R))
+  obtain ⟨q, hq, e⟩ := h t t0 t1
+  exact ⟨q, hq, Classical.byContradiction fun n => tl (hl q hq n t e)⟩
+
+/-- A pose on the line of an arm shows the corner of that arm. `i` tells whether the wrong pair is
+vertex and edge or edge and triangle. -/
+theorem arm_reads (F : Fits K d) {t : Vec R} {a b c : Face} (h : Passes K d (pose d t a b c))
+    (hx : 0 ≤ t.x) (hy : 0 ≤ t.y) (hz : 0 ≤ t.z) (lab : Labels K t a b c) {k : R} (k0 : 0 < k)
+    (hk : Simplex (k * t)) (e : pose d t a b c = place d ⟨k * t, a, b, c⟩) :
+    (¬ a ⊆ b → (0 < t.x ↔ 0 < t.y) → c ∈ K.faces ∧ Reads K d (pose d t a b c) (corner c)) ∧
+    (¬ b ⊆ c → (0 < t.y ↔ 0 < t.z) → a ∈ K.faces ∧ Reads K d (pose d t a b c) (corner a)) := by
+  have up : ∀ {s : R}, 0 ≤ s → (0 < k * s ↔ 0 < s) := by
+    intro s h
+    refine ⟨fun g => pos_of_ne h fun z => ?_, mul_pos k0⟩
+    rw [z, mul_zero] at g
+    exact lt_irrefl _ g
+  have lab' : Labels K (k * t) a b c :=
+    ⟨fun h => lab.1 ((up hx).mp h), fun h => lab.2.1 ((up hy).mp h), fun h => lab.2.2 ((up hz).mp h)⟩
+  have cls := (classify F (q := ⟨k * t, a, b, c⟩) hk lab').mp (e ▸ h)
+  have sum : k * t.x + k * t.y + k * t.z = 1 := hk.2.2.2
+  have o := one_pos (R := R)
+  constructor
+  · intro ab iff
+    rcases eq_or_pos hx with x0 | x0
+    · have y0 : t.y = 0 := (eq_or_pos hy).resolve_right fun h => absurd x0 (ne_of_pos (iff.mpr h))
+      have z1 : k * t.z = 1 := by
+        rw [x0, y0] at sum
+        lin
+      have zp : 0 < t.z := (up hz).mp (by rw [z1]; exact o)
+      have kc := lab.2.2 zp
+      refine ⟨kc.1, corner_in kc.1, .inl (e.trans (place_same hk ⟨?_, ?_, ?_, fun _ => rfl⟩))⟩
+      · show k * t = (corner c).m
+        unfold corner
+        simp only [kc.2]
+        ext <;> simp only [mul_x, mul_y, mul_z]
+        · rw [x0, mul_zero]; rfl
+        · rw [y0, mul_zero]; rfl
+        · rw [z1]; rfl
+      · exact fun h => absurd x0 (ne_of_pos ((up hx).mp h))
+      · exact fun h => absurd y0 (ne_of_pos ((up hy).mp h))
+    · have y0 := iff.mp x0
+      rcases cls with q | ⟨S, ok, x, s0, s1, eq⟩
+      · exact absurd (q.2.2.1 (mul_pos k0 x0) (mul_pos k0 y0)) ab
+      · cases S with
+        | top ρ f =>
+          have ec : c = f := congrArg Pt.c eq
+          subst ec
+          exact ⟨ok.2.1.1, corner_in ok.2.1.1, .inr ⟨_, ok, x, s0, s1, by rw [e, eq], rfl⟩⟩
+        | foot ρ f =>
+          have ea : a = f := congrArg Pt.a eq
+          have eb : b = ρ.v := congrArg Pt.b eq
+          exact absurd (by rw [ea, eb]; exact ok.2.2.1) ab
+  · intro bc iff
+    rcases eq_or_pos hy with y0 | y0
+    · have z0 : t.z = 0 := (eq_or_pos hz).resolve_right fun h => absurd y0 (ne_of_pos (iff.mpr h))
+      have x1 : k * t.x = 1 := by
+        rw [y0, z0] at sum
+        lin
+      have xp : 0 < t.x := (up hx).mp (by rw [x1]; exact o)
+      have ka := lab.1 xp
+      refine ⟨ka.1, corner_in ka.1, .inl (e.trans (place_same hk ⟨?_, fun _ => rfl, ?_, ?_⟩))⟩
+      · show k * t = (corner a).m
+        unfold corner
+        simp only [ka.2]
+        ext <;> simp only [mul_x, mul_y, mul_z]
+        · rw [x1]; rfl
+        · rw [y0, mul_zero]; rfl
+        · rw [z0, mul_zero]; rfl
+      · exact fun h => absurd y0 (ne_of_pos ((up hy).mp h))
+      · exact fun h => absurd z0 (ne_of_pos ((up hz).mp h))
+    · have z0 := iff.mp y0
+      rcases cls with q | ⟨S, ok, x, s0, s1, eq⟩
+      · exact absurd (q.2.2.2.2 (mul_pos k0 y0) (mul_pos k0 z0)) bc
+      · cases S with
+        | foot ρ f =>
+          have ea : a = f := congrArg Pt.a eq
+          subst ea
+          exact ⟨ok.2.1.1, corner_in ok.2.1.1, .inr ⟨_, ok, x, s0, s1, by rw [e, eq], rfl⟩⟩
+        | top ρ f =>
+          have eb : b = ρ.w := congrArg Pt.b eq
+          have ec : c = f := congrArg Pt.c eq
+          exact absurd (by rw [eb, ec]; exact ok.2.2.2) bc
+
+end Travel
+
+section Steps
+variable {K : Complex} {d : Design R}
+
+def blend (t t' : Vec R) (r : R) : Vec R :=
+  ⟨(1 - r) * t.x + r * t'.x, (1 - r) * t.y + r * t'.y, (1 - r) * t.z + r * t'.z⟩
+
+theorem line_pose (t t' : Vec R) (a b c : Face) (r : R) :
+    line (pose d t a b c) (pose d t' a b c) r = pose d (blend t t' r) a b c := by
+  unfold line pose blend
+  congr 1 <;> ext <;> simp only [mul_x, mul_y, mul_z] <;> ring
+
+theorem line_zero (p q : Pose R) : line p q 0 = p := by
+  unfold line
+  ext <;> simp only <;> ring
+
+theorem line_one (p q : Pose R) : line p q 1 = q := by
+  unfold line
+  ext <;> simp only <;> ring
+
+theorem pose_congr {t : Vec R} {a b c a' b' c' : Face} (hx : 0 ≤ t.x) (hy : 0 ≤ t.y) (hz : 0 ≤ t.z)
+    (ea : 0 < t.x → a = a') (eb : 0 < t.y → b = b') (ec : 0 < t.z → c = c') :
+    pose d t a b c = pose d t a' b' c' := by
+  have same : ∀ (s : R) (f g : Face), 0 ≤ s → (0 < s → f = g) → s * d.u f = s * d.u g := by
+    intro s f g h0 h
+    rcases eq_or_pos h0 with k | k
+    · rw [k]
+      ext <;> simp only [mul_x, mul_y, mul_z] <;> ring
+    · rw [h k]
+  unfold pose
+  rw [same _ _ _ hx ea, same _ _ _ hy eb, same _ _ _ hz ec]
+
+/-- A selector pose with equal faces shows its own point if the faces are nested. -/
+theorem nested_reads {t : Vec R} {a b c : Face} {k : R} (k0 : 0 < k)
+    (hx : 0 ≤ t.x) (hy : 0 ≤ t.y) (hz : 0 ≤ t.z) (lab : Labels K t a b c) (hk : Simplex (k * t))
+    (e : pose d t a b c = place d ⟨k * t, a, b, c⟩) (n : Nested t a b c) :
+    Reads K d (pose d t a b c) ⟨k * t, a, b, c⟩ := by
+  have up : ∀ {s : R}, 0 ≤ s → (0 < k * s → 0 < s) := by
+    intro s h g
+    refine pos_of_ne h fun z => ?_
+    rw [z, mul_zero] at g
+    exact lt_irrefl _ g
+  exact ⟨⟨hk, ⟨fun h => lab.1 (up hx h), fun h => lab.2.1 (up hy h), fun h => lab.2.2 (up hz h)⟩,
+    ⟨fun h g => n.1 (up hx h) (up hy g), fun h g => n.2.1 (up hx h) (up hz g),
+      fun h g => n.2.2 (up hy h) (up hz g)⟩⟩, .inl e⟩
+
+/-- **A straight piece of a play stays in one simplex or on one arm.** In both cases the two
+points that its ends show lie in one simplex. -/
+theorem step_close (F : Fits K d) {p q : Pose R} (h : Straight K d p q) {q0 q1 : Pt R}
+    (r0 : Reads K d p q0) (r1 : Reads K d q q1) : ∃ a b c, Close K q0 q1 a b c := by
+  have o := one_pos (R := R)
+  have he := half_eq (R := R)
+  have h0 := rec_pos (two_pos (R := R))
+  have h0 : (0 : R) < half := h0
+  have h1 : (half : R) < 1 := by lin
+  have hp : Passes K d p := line_zero p q ▸ h 0 (le_refl _) (le_of_lt o)
+  have hq : Passes K d q := line_one p q ▸ h 1 (le_of_lt o) (le_refl _)
+  have hm := h half (le_of_lt h0) (le_of_lt h1)
+  obtain ⟨t, a, b, c, rfl, tx, ty, tz, lab, k, k0, hk, e⟩ := passes_strokes F hp
+  obtain ⟨t', a', b', c', rfl, tx', ty', tz', lab', k', k0', hk', e'⟩ := passes_strokes F hq
+  obtain ⟨m, A, B, C, em, mx, my, mz, labm, -⟩ := passes_strokes F hm
+  have cC := congrArg Pose.C em
+  have c1 := congrArg Pose.U1 em
+  have c2 := congrArg Pose.U2 em
+  have c3 := congrArg Pose.U3 em
+  simp only [line, pose] at cC c1 c2 c3
+  have dbl : ∀ {x y z : R}, (1 - half) * x + half * y = z → 2 * z = x + y := by
+    intro x y z h
+    rw [← h]
+    lin [mulEQ he x, mulEQ he y]
+  have sx := dbl (congrArg Vec.x cC)
+  have sy := dbl (congrArg Vec.y cC)
+  have sz := dbl (congrArg Vec.z cC)
+  have fA := same_face F tx tx' mx lab.1 lab'.1 labm.1 sx (dbl (congrArg Vec.x c1))
+    (dbl (congrArg Vec.y c1)) (dbl (congrArg Vec.z c1))
+  have fB := same_face F ty ty' my lab.2.1 lab'.2.1 labm.2.1 sy (dbl (congrArg Vec.x c2))
+    (dbl (congrArg Vec.y c2)) (dbl (congrArg Vec.z c2))
+  have fC := same_face F tz tz' mz lab.2.2 lab'.2.2 labm.2.2 sz (dbl (congrArg Vec.x c3))
+    (dbl (congrArg Vec.y c3)) (dbl (congrArg Vec.z c3))
+  clear em cC c1 c2 c3 hm
+  -- use the faces of the middle for both ends
+  have Lp : Labels K t A B C := ⟨fun h => fA.1 h ▸ lab.1 h, fun h => fB.1 h ▸ lab.2.1 h,
+    fun h => fC.1 h ▸ lab.2.2 h⟩
+  have Lq : Labels K t' A B C := ⟨fun h => fA.2 h ▸ lab'.1 h, fun h => fB.2 h ▸ lab'.2.1 h,
+    fun h => fC.2 h ▸ lab'.2.2 h⟩
+  have pp := pose_congr (d := d) tx ty tz fA.1 fB.1 fC.1
+  have pq := pose_congr (d := d) tx' ty' tz' fA.2 fB.2 fC.2
+  have up : ∀ {k s : R}, 0 < k → 0 ≤ s → (0 < k * s → 0 < s) := by
+    intro k s k0 h g
+    refine pos_of_ne h fun z => ?_
+    rw [z, mul_zero] at g
+    exact lt_irrefl _ g
+  have e : pose d t A B C = place d ⟨k * t, A, B, C⟩ := by
+    rw [← pp, e]
+    exact place_same hk ⟨rfl, fun h => fA.1 (up k0 tx h), fun h => fB.1 (up k0 ty h),
+      fun h => fC.1 (up k0 tz h)⟩
+  have e' : pose d t' A B C = place d ⟨k' * t', A, B, C⟩ := by
+    rw [← pq, e']
+    exact place_same hk' ⟨rfl, fun h => fA.2 (up k0' tx' h), fun h => fB.2 (up k0' ty' h),
+      fun h => fC.2 (up k0' tz' h)⟩
+  rw [pp] at r0 hp h
+  rw [pq] at r1 hq h
+  have mid : ∀ r : R, 0 < r → r < 1 → 0 ≤ (blend t t' r).x ∧ 0 ≤ (blend t t' r).y ∧ 0 ≤ (blend t t' r).z ∧
+      (0 < t.x ∨ 0 < t'.x → 0 < (blend t t' r).x) ∧ (0 < t.y ∨ 0 < t'.y → 0 < (blend t t' r).y) ∧
+      (0 < t.z ∨ 0 < t'.z → 0 < (blend t t' r).z) ∧ Labels K (blend t t' r) A B C ∧
+      Passes K d (pose d (blend t t' r) A B C) := by
+    intro r r0 r1
+    have r1' := pos_sub r1
+    have nn : ∀ {x y : R}, 0 ≤ x → 0 ≤ y → 0 ≤ (1 - r) * x + r * y := by
+      intro x y hx hy
+      have := mul_nonneg (le_of_lt r1') hx
+      have := mul_nonneg (le_of_lt r0) hy
+      lin
+    have pp : ∀ {x y : R}, 0 ≤ x → 0 ≤ y → (0 < x ∨ 0 < y) → 0 < (1 - r) * x + r * y := by
+      intro x y hx hy h
+      have a := mul_nonneg (le_of_lt r1') hx
+      have b := mul_nonneg (le_of_lt r0) hy
+      rcases h with h | h
+      · have := mul_pos r1' h; lin
+      · have := mul_pos r0 h; lin
+    have back : ∀ {x y : R}, 0 ≤ x → 0 ≤ y → 0 < (1 - r) * x + r * y → 0 < x ∨ 0 < y := by
+      intro x y hx hy h
+      rcases eq_or_pos hx with z | z
+      · rcases eq_or_pos hy with w | w
+        · rw [z, w] at h
+          exact absurd (by ring) (ne_of_pos h)
+        · exact .inr w
+      · exact .inl z
+    refine ⟨nn tx tx', nn ty ty', nn tz tz', pp tx tx', pp ty ty', pp tz tz',
+      ⟨fun h => (back tx tx' h).elim Lp.1 Lq.1, fun h => (back ty ty' h).elim Lp.2.1 Lq.2.1,
+        fun h => (back tz tz' h).elim Lp.2.2 Lq.2.2⟩, ?_⟩
+    rw [← line_pose]
+    exact h r (le_of_lt r0) (le_of_lt r1)
+  have inner : ∀ r : R, 0 < r → r < 1 → OK K d .p12 A B (blend t t' r).x (blend t t' r).y 1 ∧
+      OK K d .p13 A C (blend t t' r).x (blend t t' r).z 1 ∧
+      OK K d .p23 B C (blend t t' r).y (blend t t' r).z 1 := by
+    intro r r0 r1
+    obtain ⟨n1, n2, n3, -, -, -, L, P⟩ := mid r r0 r1
+    exact (passes_pose F n1 n2 n3 P.mass.2.2.2 L).mp P
+  -- a wrong pair that is used all the way keeps its shares
+  have keep : ∀ (p : Pair) (f g : Face) (x y x' y' : R), 0 ≤ x → 0 ≤ y → 0 ≤ x' → 0 ≤ y' → ¬ f ⊆ g →
+      (∀ r, 0 < r → r < 1 → 0 < (1 - r) * x + r * x') → (∀ r, 0 < r → r < 1 → 0 < (1 - r) * y + r * y') →
+      (∀ r, 0 < r → r < 1 → OK K d p f g ((1 - r) * x + r * x') ((1 - r) * y + r * y') 1) →
+      (0 < x ↔ 0 < y) ∧ (0 < x' ↔ 0 < y') := by
+    intro p f g x y x' y' x0 y0 x0' y0' bad px py ok
+    obtain ⟨L, hL⟩ := clash_list F.gen p
+    obtain ⟨z, hz, z1, z2⟩ := linear_zero (L.map fun ρ => ((1 - ρ.s) * x - ρ.s * y,
+      ((1 - ρ.s) * x' - ρ.s * y') - ((1 - ρ.s) * x - ρ.s * y))) (by
+      intro r r0 r1
+      rcases ok r r0 r1 with z | z | z | ⟨ρ, cl, _, _, e, _⟩
+      · exact absurd z (ne_of_pos (px r r0 r1))
+      · exact absurd z (ne_of_pos (py r r0 r1))
+      · exact absurd z bad
+      · refine ⟨_, List.mem_map.mpr ⟨ρ, (hL ρ).mpr cl, rfl⟩, ?_⟩
+        show (1 - ρ.s) * x - ρ.s * y + r * (((1 - ρ.s) * x' - ρ.s * y') - ((1 - ρ.s) * x - ρ.s * y)) = 0
+        lin)
+    obtain ⟨ρ, hρ, rfl⟩ := List.mem_map.mp hz
+    have cl := (hL ρ).mp hρ
+    have s0 := cl.s0
+    have s1 := pos_sub cl.s1
+    simp only at z1 z2
+    have iff : ∀ {x y : R}, 0 ≤ x → 0 ≤ y → (1 - ρ.s) * x = ρ.s * y → (0 < x ↔ 0 < y) := by
+      intro x y hx hy e
+      constructor
+      · intro h
+        refine pos_of_ne hy fun z => ?_
+        rw [z, mul_zero] at e
+        exact ne_mul (ne_of_pos s1) (ne_of_pos h) e
+      · intro h
+        refine pos_of_ne hx fun z => ?_
+        rw [z, mul_zero] at e
+        exact ne_mul (ne_of_pos s0) (ne_of_pos h) e.symm
+    exact ⟨iff x0 y0 (by lin), iff x0' y0' (by lin)⟩
+  have aP := arm_reads F hp tx ty tz Lp k0 hk e
+  have aQ := arm_reads F hq tx' ty' tz' Lq k0' hk' e'
+  have meet : ∀ {f : Face}, Reads K d (pose d t A B C) (corner f) →
+      Reads K d (pose d t' A B C) (corner f) → ∃ a b c, Close K q0 q1 a b c := fun h h' =>
+    ⟨_, _, _, close_same r0.1 ((reads_unique F r0 h).trans (reads_unique F h' r1))⟩
+  rcases Classical.em ((0 < t.x ∨ 0 < t'.x) → (0 < t.y ∨ 0 < t'.y) → A ⊆ B) with g12 | g12
+  · rcases Classical.em ((0 < t.y ∨ 0 < t'.y) → (0 < t.z ∨ 0 < t'.z) → B ⊆ C) with g23 | g23
+    · rcases Classical.em ((0 < t.x ∨ 0 < t'.x) → (0 < t.z ∨ 0 < t'.z) → A ⊆ C) with g13 | g13
+      · -- all faces are nested
+        have S0 := reads_unique F r0 (nested_reads k0 tx ty tz Lp hk e
+          ⟨fun h g => g12 (.inl h) (.inl g), fun h g => g13 (.inl h) (.inl g), fun h g => g23 (.inl h) (.inl g)⟩)
+        have S1 := reads_unique F r1 (nested_reads k0' tx' ty' tz' Lq hk' e'
+          ⟨fun h g => g12 (.inr h) (.inr g), fun h g => g13 (.inr h) (.inr g), fun h g => g23 (.inr h) (.inr g)⟩)
+        refine ⟨A, B, C, S0.2.1, S1.2.1, S0.2.2.1, S1.2.2.1, S0.2.2.2, S1.2.2.2, ?_, ?_, ?_⟩ <;>
+          rw [S0.1, S1.1]
+        · exact fun h g => g12 (h.imp (up k0 tx) (up k0' tx')) (g.imp (up k0 ty) (up k0' ty'))
+        · exact fun h g => g13 (h.imp (up k0 tx) (up k0' tx')) (g.imp (up k0 tz) (up k0' tz'))
+        · exact fun h g => g23 (h.imp (up k0 ty) (up k0' ty')) (g.imp (up k0 tz) (up k0' tz'))
+      · -- only vertex and triangle are wrong: this cannot pass
+        exfalso
+        have x0 : 0 < t.x ∨ 0 < t'.x := Classical.byContradiction fun k => g13 fun h => absurd h k
+        have z0 : 0 < t.z ∨ 0 < t'.z := Classical.byContradiction fun k => g13 fun _ h => absurd h k
+        have AC : ¬ A ⊆ C := fun k => g13 fun _ _ => k
+        have ny : ¬ (0 < t.y ∨ 0 < t'.y) := fun y0 => AC fun _ h => g23 y0 z0 (g12 x0 y0 h)
+        have y1 : t.y = 0 := (eq_or_pos ty).resolve_right fun h => ny (.inl h)
+        have y2 : t'.y = 0 := (eq_or_pos ty').resolve_right fun h => ny (.inr h)
+        obtain ⟨n1, n2, n3, p1, -, p3, L, P⟩ := mid half h0 h1
+        have p1 := p1 x0
+        have p3 := p3 z0
+        have yz : (blend t t' half).y = 0 := by
+          show (1 - half) * t.y + half * t'.y = 0
+          rw [y1, y2]; ring
+        rcases (solution_set F _).mp P with ⟨q, qc, eq⟩ | ⟨S, ok, x, s0, s1, eq⟩
+        · obtain ⟨m', a1, b1, c1, e1, w1, w2, w3, l1, κ, κ0, hκ, e2⟩ := passes_strokes F P
+          have hc : blend t t' half = m' := congrArg Pose.C e1
+          subst hc
+          have sm : Same (⟨κ * blend t t' half, A, B, C⟩ : Pt R) q := by
+            have lb : Labels K (κ * blend t t' half) A B C :=
+              ⟨fun h => L.1 (up κ0 n1 h), fun h => L.2.1 (up κ0 n2 h), fun h => L.2.2 (up κ0 n3 h)⟩
+            refine place_inj F hκ lb qc.1 qc.2.1 ?_
+            rw [← eq]
+            have : d.height (κ * blend t t' half) = κ := by
+              have one : d.height (blend t t' half) = 1 := P.mass.2.2.2
+              rw [height_scale d (le_of_lt κ0), one, mul_one]
+            unfold place
+            rw [this]
+            have r := mul_rec (ne_of_pos κ0)
+            congr 1
+            ext <;> simp only [mul_x, mul_y, mul_z]
+            · lin [mulEQ r (blend t t' half).x]
+            · lin [mulEQ r (blend t t' half).y]
+            · lin [mulEQ r (blend t t' half).z]
+          have X : 0 < κ * (blend t t' half).x := mul_pos κ0 p1
+          have Z : 0 < κ * (blend t t' half).z := mul_pos κ0 p3
+          have n := qc.2.2.2.1 (sm.1 ▸ X) (sm.1 ▸ Z)
+          rw [← sm.2.1 X, ← sm.2.2.2 Z] at n
+          exact AC n
+        · have hc := congrArg Pose.C eq
+          simp only [pose, place] at hc
+          have hy := congrArg Vec.y hc
+          have hx := congrArg Vec.x hc
+          have hz := congrArg Vec.z hc
+          simp only [mul_x, mul_y, mul_z] at hx hy hz
+          have sl := (spur_len F ok).2
+          have H0 := rec_pos (height_pos F (spur_simplex ok s0 (by lin)).1)
+          generalize rec' (d.height (S.point x).m) = κ at *
+          rw [yz] at hy
+          rw [hx] at p1
+          rw [hz] at p3
+          have sy : (S.point x).m.y = 0 := (mul_eq_zero hy.symm).resolve_left (ne_of_pos H0)
+          rcases eq_or_pos s0 with w | w
+          · rw [w] at p1 p3
+            cases S with
+            | top ρ f =>
+              have : κ * (ρ.s * 0) = 0 := by ring
+              exact lt_irrefl _ (this ▸ (show 0 < κ * (ρ.s * 0) from p1))
+            | foot ρ f =>
+              have : κ * ((1 - ρ.s) * 0) = 0 := by ring
+              exact lt_irrefl _ (this ▸ (show 0 < κ * ((1 - ρ.s) * 0) from p3))
+          · exact ne_of_pos (spur_inner F ok w s1).2.1 sy
+    · have y0 : 0 < t.y ∨ 0 < t'.y := Classical.byContradiction fun k => g23 fun h => absurd h k
+      have z0 : 0 < t.z ∨ 0 < t'.z := Classical.byContradiction fun k => g23 fun _ h => absurd h k
+      have BC : ¬ B ⊆ C := fun k => g23 fun _ _ => k
+      have ks := keep .p23 B C t.y t.z t'.y t'.z ty tz ty' tz' BC
+        (fun r a b => (mid r a b).2.2.2.2.1 y0) (fun r a b => (mid r a b).2.2.2.2.2.1 z0)
+        (fun r a b => (inner r a b).2.2)
+      exact meet (aP.2 BC ks.1).2 (aQ.2 BC ks.2).2
+  · have x0 : 0 < t.x ∨ 0 < t'.x := Classical.byContradiction fun k => g12 fun h => absurd h k
+    have y0 : 0 < t.y ∨ 0 < t'.y := Classical.byContradiction fun k => g12 fun _ h => absurd h k
+    have AB : ¬ A ⊆ B := fun k => g12 fun _ _ => k
+    have ks := keep .p12 A B t.x t.y t'.x t'.y tx ty tx' ty' AB
+      (fun r a b => (mid r a b).2.2.2.1 x0) (fun r a b => (mid r a b).2.2.2.2.1 y0)
+      (fun r a b => (inner r a b).1)
+    exact meet (aP.1 AB ks.1).2 (aQ.1 AB ks.2).2
+
+end Steps
+
 end FourMovers

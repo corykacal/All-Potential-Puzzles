@@ -1,0 +1,12 @@
+# Solid objects and finite reversible puzzles are the same thing (DRAFT, work in progress)
+
+Status: draft outline with proof ideas. To be replaced by the full text.
+
+1. Setting. Finitely many bounded solids, described by finitely many polynomial inequalities. A pose is a place and a turn for each part. The free space F is the set of poses where no two interiors overlap. A reading cuts F into finitely many label regions, each described by polynomial inequalities.
+2. Positions are the connected components of the label regions. There are finitely many. Two positions C, D are neighbours when C union D is connected (one meets the closure of the other).
+3. Theorem A (a solid object is a finite puzzle). Each path with k changes of reading gives a walk with k steps. Each walk with k steps, each start pose in the first position and each end pose in the last position come from such a path. An oscillating path reaches nothing more: the union of the components it meets is connected, so finitely many changes suffice inside the same components.
+4. Theorem B (converse). Each finite graph is the puzzle of ONE part of any shape in a housing with tunnels: straight tunnels along a straight-line drawing of the graph in space. The part fits in a ball smaller than the tunnel. Around a vertex the tunnels are star-shaped about every point of a ball, so the part can be drawn back to the vertex without turning, and there it can turn freely. So turning is hidden and connected.
+5. Products: use the directed relation "C meets the closure of D". Simultaneous change needs both arrows in the same direction. One shared sliding or turning part: the graph is the fibre product over the cells of the shared coordinate.
+6. Clearance. Hardt triviality: constant except at finitely many clearances. Nested compact sets: components of K in F_0 and of K in F_eps correspond one to one for each CLOSED K and small eps. So the perfect-fit puzzle with touching allowed is the small-clearance puzzle, for generic light thresholds. Counterexample: a light whose edge is only grazed at perfect fit.
+7. Any printed object between the eps2-shrunk and the eps1-shrunk shape has the same plays (sandwich).
+8. Forces: rest states (local minima of energy in the hidden parts) form a semialgebraic set with finitely many components; slides give two-way edges, falls give one-way edges; exact finite directed puzzle for every law of falling. Dry friction and momentum are not covered.

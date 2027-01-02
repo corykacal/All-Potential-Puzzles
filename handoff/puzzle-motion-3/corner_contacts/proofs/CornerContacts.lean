@@ -14,7 +14,7 @@ position. Beyond means higher or lower, for each bar separately.
   single steps is the set of legal poses of a machine with corner contacts.
 * `ends_are_corners`, `two_places_corners`: contacts between ends of tracks are corners.
 * `median_graph`: the poses and steps form a median graph.
-* `greedy_iff_open`: the exact test. In any machine with pair rules greedy play can get stuck
+* `greedy_iff_closed`, `greedy_iff_open`: the exact test. In any machine with pair rules greedy play can get stuck
   exactly when some blocked pair of positions is surrounded by reachable poses.
 * `greedy_iff_corners`: for every machine with pair rules, greedy play never gets stuck among the
   poses that can be reached from a start exactly when these are the legal poses of a machine with
@@ -547,6 +547,20 @@ theorem corners_of_closed (every : ∀ i, i ∈ bars) (cl : Closed A) (jo : Join
   · rw [corners_legal]
     exact ⟨low r h,fun c m _ => avoided_hits m r h⟩
 
+/-- The same for any number of bars if every track is exactly as long as the set needs. -/
+theorem corners_of_full (every : ∀ i, i ∈ bars) (cl : Closed A) (jo : Joined A)
+    (some : ∃ p, A p) (top : I → Nat) (low : ∀ p, A p → ∀ i, p i ≤ top i)
+    (full : ∀ i x, x ≤ top i → ∃ p q, A p ∧ A q ∧ p i ≤ x ∧ x ≤ q i) :
+    ∃ L : List (Corner I), ∀ r, (corners top L).Legal r ↔ A r := by
+  refine ⟨avoided A top bars,fun r => ⟨fun h => ?_,fun h => ?_⟩⟩
+  · rw [corners_legal] at h
+    apply Classical.byContradiction
+    intro out
+    obtain ⟨i,j,a,b,ne,no⟩ := corner_cut every cl jo some (fun i => full i _ (h.1 i)) out
+    exact h.2 _ (mem_avoided every a b (h.1 i) (h.1 j) no) ne ⟨Side.self _ _,Side.self _ _⟩
+  · rw [corners_legal]
+    exact ⟨low r h,fun c m _ => avoided_hits m r h⟩
+
 /-! ## Studs at the ends of tracks -/
 
 /-- If every stud has both bars at an end of their tracks then every contact is a corner. -/
@@ -810,6 +824,14 @@ theorem closed_of_never_stuck (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (ls 
   rw [e] at b
   obtain ⟨l,c⟩ := (steps_run ls).mp hq
   exact (steps_run ls).mpr ⟨l+k,c.join b.back⟩
+
+/-- Greedy play never gets stuck exactly when the reachable poses are closed under medians. -/
+theorem greedy_iff_closed (nd : bars.Nodup) (every : ∀ i, i ∈ bars) (ls : M.Legal s) :
+    NeverStuck M s ↔ Closed (fun p => Steps M s p) := by
+  refine ⟨closed_of_never_stuck nd every ls,fun cl p q hp hq ne => ?_⟩
+  obtain ⟨n,a⟩ := reach_joined ls p q hp hq
+  obtain ⟨i,p',hp',tw⟩ := helped_of_closed cl p q n a ne
+  exact ⟨i,p',reach_legal ls hp',tw⟩
 
 /-- The reachable poses surround the pair of positions `x` of bar `i` and `y` of bar `j`. For each
 choice of a side of `x` and a side of `y`, ends included, some reachable pose has both bars on

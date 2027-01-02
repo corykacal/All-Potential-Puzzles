@@ -1,0 +1,129 @@
+Straight corridor of 6 rooms             n     6 L5 sol1 fair6 cnt6 str2 shp2 cor1 parts 6 loops 0/0 bip1 com None G None greedy True/False F5 B5 ch0 cb0 nc1
+Straight corridor of 11 rooms            n    11 L10 sol1 fair11 cnt11 str2 shp2 cor1 parts 11 loops 0/0 bip1 com None G None greedy True/False F10 B10 ch0 cb0 nc1
+Hedge maze without islands               n    31 L28 sol1 fair31 cnt31 str2 shp2 cor0 parts 31 loops 0/0 bip1 com None G None greedy True/False F30 B30 ch0 cb0 nc0
+Hedge maze with islands                  n    36 L12 sol4 fair36 cnt36 str2 shp10 cor0 parts 36 loops 5/5 bip1 com None G None greedy True/False F35 B35 ch0 cb0 nc0
+Maze of one-way streets                  n    20 L8 sol1 fair17 cnt17 str4 shp17 cor0 parts 20 loops 3/3 bip1 com None G None greedy True/False F15 B17 ch0 cb0 nc0
+Maze with a key and a door               n    28 L13 sol1 fair28 cnt28 str2 shp6 cor0 parts 28 loops 1/1 bip1 com None G None greedy None/None F23 B22 ch0 cb0 nc0
+Number maze 5 by 5                       n    24 L4 sol1 fair24 cnt24 str2 shp24 cor0 parts 24 loops 31/31 bip0 com None G None greedy True/False F12 B10 ch0 cb0 nc0
+Arrow maze 4 by 4                        n    16 L2 sol1 fair15 cnt15 str2 shp15 cor0 parts 16 loops 15/15 bip0 com None G None greedy True/False F4 B3 ch0 cb0 nc0
+Maze without left turns                  n    36 L20 sol1 fair31 cnt33 str3 shp20 cor0 parts 36 loops 9/9 bip1 com None G None greedy None/None F29 B27 ch0 cb0 nc0
+Theseus and the Minotaur                 n    46 L10 sol1 fair27 cnt29 str3 shp16 cor0 parts 46 loops 7/7 bip0 com None G None greedy None/None F37 B14 ch0 cb0 nc0
+Twin maze                                n   117 L18 sol4 fair117 cnt117 str2 shp114 cor0 parts 117 loops 124/53 bip0 com False G None greedy False/False F116 B104 ch11 cb8 nc0
+Chinese rings 3                          n     8 L5 sol1 fair8 cnt8 str2 shp2 cor1 parts 8 loops 0/0 bip1 com False G None greedy False/False F7 B5 ch4 cb2 nc1
+Chinese rings 4                          n    16 L10 sol1 fair16 cnt16 str2 shp2 cor1 parts 16 loops 0/0 bip1 com False G None greedy False/False F15 B10 ch9 cb6 nc1
+Chinese rings 6                          n    64 L42 sol1 fair64 cnt64 str2 shp2 cor1 parts 64 loops 0/0 bip1 com False G None greedy False/False F63 B42 ch41 cb36 nc1
+Chinese rings 3 with only the last ring  n     8 L7 sol1 fair8 cnt8 str2 shp2 cor1 parts 8 loops 0/0 bip1 com False G None greedy False/False F7 B7 ch6 cb4 nc1
+SpinOut with 4 spinners                  n    16 L10 sol1 fair16 cnt16 str2 shp2 cor1 parts 16 loops 0/0 bip1 com False G None greedy False/False F15 B10 ch9 cb6 nc1
+SpinOut with 6 spinners                  n    64 L42 sol1 fair64 cnt64 str2 shp2 cor1 parts 64 loops 0/0 bip1 com False G None greedy False/False F63 B42 ch41 cb36 nc1
+Binary disc lock with 4 discs            n    16 L15 sol1 fair16 cnt16 str2 shp2 cor1 parts 16 loops 0/0 bip1 com None G None greedy False/False F15 B15 ch14 cb11 nc1
+Kugellager with 2 balls                  n    25 L24 sol1 fair25 cnt25 str2 shp2 cor1 parts 25 loops 0/0 bip1 com None G None greedy False/False F24 B24 ch8 cb7 nc1
+Ternary sweep lock with 3 bolts          n    27 L26 sol1 fair27 cnt27 str2 shp2 cor1 parts 27 loops 0/0 bip1 com None G None greedy False/False F26 B26 ch16 cb14 nc1
+Hanoi 3 discs on 3 pegs                  n    27 L7 sol1 fair9 cnt14 str2 shp7 cor0 parts 27 loops 13/13 bip0 com None G None greedy False/False F19 B19 ch6 cb4 nc0
+Hanoi 4 discs on 3 pegs                  n    81 L15 sol1 fair23 cnt41 str2 shp20 cor0 parts 81 loops 40/40 bip0 com None G None greedy False/False F65 B65 ch14 cb11 nc0
+Hanoi 4 discs on 3 pegs from a mixed sta n    81 L15 sol1 fair23 cnt41 str2 shp20 cor0 parts 81 loops 40/40 bip0 com None G None greedy False/False F77 B65 ch14 cb11 nc0
+Hanoi with moves to the next peg only, 3 n    27 L26 sol1 fair27 cnt27 str2 shp2 cor1 parts 27 loops 0/0 bip1 com None G None greedy False/False F26 B26 ch16 cb14 nc1
+Hanoi with moves one way round, 3 discs  n    27 L21 sol1 fair27 cnt27 str2 shp26 cor0 parts 27 loops 13/13 bip0 com None G None greedy False/False F26 B26 ch14 cb12 nc0
+Hanoi 3 discs on 4 pegs                  n    64 L5 sol2 fair15 cnt15 str2 shp15 cor0 parts 64 loops 105/69 bip0 com None G None greedy False/False F52 B52 ch4 cb2 nc0
+Hanoi 4 discs on 4 pegs                  n   256 L9 sol22 fair51 cnt51 str2 shp51 cor0 parts 256 loops 465/297 bip0 com None G None greedy False/False F250 B250 ch8 cb5 nc0
+Monsters passing three globes            n    27 L7 sol1 fair9 cnt14 str2 shp7 cor0 parts 27 loops 13/13 bip0 com None G None greedy False/False F19 B19 ch6 cb4 nc0
+Panex with 1 levels                      n    30 L3 sol2 fair11 cnt17 str2 shp11 cor0 parts 30 loops 59/37 bip0 com None G None greedy True/False F20 B20 ch2 cb1 nc0
+Panex with 2 levels                      n  1260 L13 sol12 fair638 cnt638 str2 shp638 cor0 parts 1260 loops 2721/821 bip0 com None G None greedy False/False F1143 B1143 ch12 cb9 nc0
+Panex with 3 levels                      n 66248 L42 sol108 fair33152 cnt33152 str2 shp32992 cor0 parts 66248 loops 156089/17121 bip0 com None G None greedy False/False F61758 B61758 ch41 cb36 nc0  [26s]
+Lights Out 2 by 2                        n    16 L4 sol24 fair5 cnt5 str2 shp2 cor1 parts 2x2x2x2 loops 17/0 bip1 com True G 16 greedy False/False F15 B15 ch3 cb0 nc0
+Lights Out 3 by 3                        n   512 L5 sol120 fair10 cnt10 str2 shp2 cor1 parts 2x2x2x2x2x2x2x2x2 loops 1793/0 bip1 com True G 512 greedy False/False F256 B256 ch4 cb0 nc0
+Lights Out 3 by 3, middle lamp only      n   512 L5 sol120 fair10 cnt10 str2 shp2 cor1 parts 2x2x2x2x2x2x2x2x2 loops 1793/0 bip1 com True G 512 greedy False/False F256 B256 ch4 cb0 nc0
+Lights Out 4 by 4                        n  4096 L4 sol48 fair55 cnt55 str2 shp53 cor0 parts 4096 loops 28673/4 bip1 com True G 4096 greedy False/False F697 B697 ch3 cb0 nc0  [17s]
+Lights Out on a ring of 6                n    16 L2 sol6 fair5 cnt5 str2 shp2 cor0 parts 16 loops 33/2 bip1 com True G 16 greedy False/False F7 B7 ch1 cb0 nc0
+Lights Out on a ring of 5                n    32 L5 sol120 fair6 cnt6 str2 shp2 cor1 parts 2x2x2x2x2 loops 49/0 bip1 com True G 32 greedy False/False F31 B31 ch4 cb0 nc0
+Lights Out 2 by 2 with three colours     n    27 L3 sol3 fair5 cnt5 str2 shp5 cor0 parts 27 loops 82/4 bip0 com True G 27 greedy False/False F15 B15 ch1 cb0 nc0
+Lights Out 3 by 3, lit buttons only      n   512 L5 sol120 fair102 cnt102 str2 shp102 cor0 parts 512 loops 1793/47 bip1 com False G None greedy False/False F144 B144 ch4 cb0 nc0
+Merlin 3 by 3                            n   512 L5 sol120 fair10 cnt10 str2 shp2 cor1 parts 2x2x2x2x2x2x2x2x2 loops 1793/0 bip1 com True G 512 greedy False/False F256 B256 ch4 cb0 nc0
+Six light switches                       n    64 L6 sol720 fair7 cnt7 str2 shp2 cor1 parts 2x2x2x2x2x2 loops 129/0 bip1 com True G 64 greedy True/True F63 B63 ch5 cb0 nc0
+Lock with 3 dials of 4 digits            n    64 L6 sol720 fair7 cnt7 str2 shp2 cor1 parts 2x2x2x2x2x2 loops 129/3 bip1 com True G 64 greedy True/False F63 B63 ch2 cb0 nc0
+Coupled lock, each knob turns the next d n    64 L6 sol720 fair7 cnt7 str2 shp2 cor1 parts 2x2x2x2x2x2 loops 129/3 bip1 com True G 64 greedy False/False F63 B63 ch2 cb0 nc0
+Lock with 3 dials of 5 digits            n   125 L6 sol90 fair10 cnt10 str2 shp9 cor0 parts 5x5x5 loops 251/3 bip0 com True G 125 greedy True/False F117 B117 ch2 cb0 nc0
+Lock with dials that turn one way only   n    16 L6 sol20 fair10 cnt10 str2 shp8 cor0 parts 4x4 loops 17/2 bip1 com True G 16 greedy True/False F15 B15 ch1 cb0 nc0
+Dials with 2 discs                       n    14 L13 sol1 fair14 cnt14 str2 shp2 cor1 parts 14 loops 0/0 bip1 com None G None greedy True/False F13 B13 ch0 cb0 nc1
+Dials with 3 discs                       n   265 L57 sol6 fair198 cnt198 str2 shp8 cor0 parts 265 loops 39/39 bip1 com None G None greedy True/False F264 B258 ch0 cb0 nc0
+3-puzzle 2 by 2                          n    12 L6 sol2 fair7 cnt7 str2 shp2 cor1 parts 12 loops 1/1 bip1 com None G None greedy False/False F11 B11 ch5 cb3 nc1
+5-puzzle 2 by 3                          n   360 L21 sol4 fair360 cnt360 str2 shp122 cor0 parts 360 loops 61/61 bip1 com None G None greedy False/False F359 B359 ch20 cb16 nc0
+Two-colour slider 2 by 3                 n    60 L8 sol1 fair60 cnt60 str2 shp22 cor0 parts 60 loops 11/11 bip1 com None G None greedy False/False F44 B42 ch4 cb3 nc0
+8-puzzle                                 n181440 L31 sol40 fair90792 cnt90792 str2 shp50282 cor0 parts 181440 loops 60481/60481 bip1 com None G None greedy False/False F181438 B181438 ch30 cb23 nc0  [23s]
+Wilson's seven-place slider              n   840 L29 sol44 fair432 cnt432 str2 shp114 cor0 parts 840 loops 121/121 bip1 com None G None greedy False/False F839 B839 ch28 cb23 nc0
+Rush Hour card 1                         n  1247 L8 sol61 fair520 cnt520 str2 shp520 cor0 parts 1247 loops 5276/39 bip0 com None G None greedy True/False F1051 B1172 ch7 cb0 nc0
+Rush Hour hardest card                   n  2332 L60 sol907200 fair1927 cnt1927 str2 shp1914 cor0 parts 2332 loops 5402/143 bip0 com None G None greedy True/False F2119 B2331 ch59 cb48 nc0
+Website sliding bars, level 1            n  4389 L5 sol1 fair4389 cnt4389 str2 shp4375 cor0 parts 4389 loops 9274/0 bip1 com None G None greedy True/False F101 B595 ch1 cb0 nc0
+Klotski                                  n 25955 L81 sol256 fair12171 cnt12433 str2 shp10668 cor0 parts 25955 loops 21197/5898 bip0 com None G None greedy None/None F23792 B25765 ch80 cb71 nc0  [5s]
+Big square past three small ones, 3 by 3 n    40 L6 sol1 fair22 cnt22 str2 shp18 cor0 parts 40 loops 25/13 bip0 com None G None greedy None/None F23 B32 ch5 cb2 nc0
+Two bars and a square, 4 by 4            n  1668 L15 sol216 fair1648 cnt1648 str2 shp1608 cor0 parts 1668 loops 2693/511 bip0 com None G None greedy None/None F1294 B1519 ch14 cb8 nc0
+Website Ferry, level 2                   n    46 L6 sol2 fair46 cnt46 str2 shp33 cor0 parts 46 loops 26/0 bip1 com None G None greedy None/None F13 B28 ch1 cb0 nc0
+Sokoban Microban 1                       n   639 L33 sol1 fair156 cnt624 str3 shp90 cor0 parts 639 loops 225/225 bip1 com None G None greedy False/False F561 B138 ch13 cb11 nc0
+Sokoban Microban 2                       n 15151 L16 sol1 fair127 cnt15010 str3 shp67 cor0 parts 15151 loops 7000/7000 bip1 com None G None greedy False/False F943 B72 ch5 cb2 nc0
+Sokoban with one box                     n   169 L6 sol1 fair66 cnt138 str3 shp40 cor0 parts 169 loops 52/52 bip1 com None G None greedy True/False F45 B32 ch3 cb2 nc0
+Peg solitaire on 10 holes                n    62 L8 sol14 fair27 cnt34 str4 shp25 cor0 parts 62 loops 43/7 bip1 com None G None greedy None/None F61 B19 ch4 cb0 nc0
+Peg solitaire on 15 holes                n  3016 L13 sol29760 fair867 cnt1087 str4 shp865 cor0 parts 3016 loops 7291/773 bip1 com None G None greedy None/None F3012 B768 ch9 cb3 nc0
+Peg solitaire, the cross on 33 holes     n    24 L5 sol2 fair9 cnt10 str3 shp9 cor0 parts 24 loops 7/4 bip1 com None G None greedy None/None F22 B8 ch4 cb1 nc0
+Frogs and toads 2 and 2                  n    23 L8 sol2 fair12 cnt12 str4 shp6 cor0 parts 23 loops 4/4 bip1 com None G None greedy False/False F22 B15 ch7 cb4 nc0
+Frogs and toads 3 and 3                  n    72 L15 sol2 fair23 cnt24 str4 shp16 cor0 parts 72 loops 11/11 bip1 com None G None greedy False/False F71 B29 ch14 cb9 nc0
+Frogs and toads 2 and 2 with moves back  n    30 L8 sol2 fair16 cnt17 str2 shp5 cor0 parts 30 loops 7/7 bip1 com None G None greedy False/False F27 B27 ch7 cb4 nc0
+Tilt maze with one ball                  n    18 L12 sol1 fair18 cnt18 str2 shp14 cor0 parts 18 loops 10/8 bip0 com False G None greedy True/False F17 B15 ch11 cb8 nc0
+Tilt maze with two balls                 n    94 L21 sol1 fair94 cnt94 str2 shp94 cor0 parts 94 loops 88/87 bip0 com False G None greedy False/False F85 B74 ch20 cb17 nc0
+Website Tilt, level 1                    n   521 L4 sol1 fair521 cnt521 str2 shp517 cor0 parts 521 loops 596/595 bip0 com False G None greedy False/False F16 B14 ch3 cb0 nc0
+Website Tilt, level 2                    n   283 L8 sol1 fair283 cnt283 str2 shp276 cor0 parts 283 loops 295/295 bip0 com False G None greedy False/False F65 B85 ch7 cb4 nc0
+Wolf, goat and cabbage                   n    10 L7 sol2 fair8 cnt8 str2 shp2 cor1 parts 10 loops 1/1 bip1 com None G None greedy False/False F9 B9 ch6 cb3 nc0
+Missionaries and cannibals 3 and 3       n    16 L11 sol4 fair14 cnt14 str2 shp2 cor1 parts 16 loops 2/2 bip1 com None G None greedy False/False F14 B14 ch10 cb7 nc0
+Missionaries and cannibals 2 and 2       n    12 L5 sol4 fair8 cnt8 str2 shp2 cor1 parts 12 loops 2/2 bip1 com None G None greedy False/False F9 B9 ch4 cb2 nc0
+3 jealous couples                        n    40 L11 sol486 fair14 cnt16 str2 shp2 cor1 parts 40 loops 21/21 bip1 com None G None greedy False/False F36 B36 ch10 cb3 nc0
+2 jealous couples                        n    18 L5 sol8 fair8 cnt10 str2 shp2 cor1 parts 18 loops 5/5 bip1 com None G None greedy False/False F14 B14 ch4 cb0 nc0
+Two soldiers and two boys                n    30 L9 sol8 fair14 cnt14 str2 shp2 cor0 parts 30 loops 7/7 bip1 com None G None greedy False/False F25 B25 ch8 cb4 nc0
+Jugs 3 and 5 with a tap, measure 4       n    16 L6 sol1 fair15 cnt15 str2 shp15 cor0 parts 16 loops 26/13 bip0 com False G None greedy True/False F12 B12 ch5 cb3 nc0
+Jugs 8, 5 and 3 without a tap, measure 4 n    16 L6 sol1 fair15 cnt15 str2 shp15 cor0 parts 16 loops 26/13 bip0 com False G None greedy True/False F12 B12 ch5 cb3 nc0
+Jugs 4 and 9 with a tap, measure 6       n    26 L8 sol1 fair25 cnt25 str2 shp25 cor0 parts 26 loops 46/23 bip0 com False G None greedy True/False F16 B16 ch7 cb5 nc0
+Pancakes 3                               n     6 L3 sol2 fair4 cnt4 str2 shp2 cor1 parts 6 loops 1/1 bip1 com False G 6 greedy False/False F5 B5 ch2 cb1 nc1
+Pancakes 4                               n    24 L4 sol2 fair14 cnt14 str2 shp11 cor0 parts 24 loops 13/13 bip0 com False G 24 greedy False/False F21 B21 ch3 cb1 nc0
+Pancakes 5                               n   120 L5 sol1 fair120 cnt120 str2 shp120 cor0 parts 120 loops 121/121 bip0 com False G 120 greedy False/False F100 B100 ch4 cb2 nc0
+Burnt pancakes 3                         n    48 L6 sol2 fair26 cnt26 str2 shp24 cor0 parts 48 loops 25/25 bip0 com False G 48 greedy False/False F46 B46 ch5 cb4 nc0
+Top Spin with 5 discs and a turntable of n   120 L10 sol20 fair64 cnt64 str2 shp58 cor0 parts 120 loops 61/61 bip0 com False G 120 greedy False/False F119 B119 ch7 cb6 nc0
+Top Spin with 6 discs and a turntable of n   720 L12 sol4 fair384 cnt384 str2 shp338 cor0 parts 720 loops 361/361 bip0 com False G 720 greedy False/False F713 B713 ch10 cb9 nc0
+Sorting 3 books by swapping neighbours   n     6 L3 sol2 fair4 cnt4 str2 shp2 cor1 parts 6 loops 1/1 bip1 com False G 6 greedy False/False F5 B5 ch2 cb1 nc1
+Sorting 4 books by swapping neighbours   n    24 L6 sol16 fair7 cnt16 str2 shp2 cor1 parts 24 loops 13/7 bip1 com False G 24 greedy False/False F23 B23 ch5 cb3 nc0
+Sorting 4 books by swapping any two      n    24 L2 sol2 fair4 cnt5 str2 shp2 cor1 parts 24 loops 49/31 bip1 com False G 24 greedy True/True F7 B7 ch1 cb0 nc0
+Cube 2 by 2 by 1                         n     6 L3 sol2 fair4 cnt4 str2 shp2 cor1 parts 6 loops 1/1 bip1 com False G 6 greedy False/False F5 B5 ch2 cb1 nc1
+Cube 2 by 2 by 2 with half turns only    n    24 L4 sol3 fair5 cnt7 str2 shp2 cor1 parts 24 loops 13/13 bip1 com False G 24 greedy False/False F19 B19 ch3 cb1 nc0
+Cube 2 by 2 by 2 with two faces          n 29160 L9 sol2 fair7416 cnt7416 str2 shp7405 cor0 parts 29160 loops 58321/58321 bip0 com False G 29160 greedy False/False F6694 B6694 ch8 cb7 nc0  [3s]
+Floppy cube 3 by 3 by 1                  n   192 L8 sol128 fair27 cnt27 str2 shp14 cor0 parts 192 loops 193/97 bip1 com False G None greedy False/False F191 B191 ch7 cb4 nc0
+Pyraminx Duo                             n   324 L4 sol6 fair21 cnt21 str2 shp18 cor0 parts 324 loops 973/973 bip0 com False G None greedy False/False F245 B245 ch3 cb0 nc0
+Four knights change places, 3 by 3       n   280 L16 sol4726784 fair38 cnt38 str2 shp25 cor0 parts 280 loops 361/1 bip1 com None G None greedy False/False F271 B271 ch6 cb3 nc0
+Four trains on a ring of 8 stations      n   280 L16 sol4726784 fair38 cnt38 str2 shp25 cor0 parts 280 loops 361/1 bip1 com None G None greedy False/False F271 B271 ch6 cb3 nc0
+Six knights change places, 3 by 4        n 18480 L16 sol98496 fair4744 cnt4744 str2 shp4700 cor0 parts 18480 loops 52081/17 bip1 com None G None greedy False/False F16639 B16639 ch7 cb2 nc0  [17s]
+Three engines on a T of track            n    42 L10 sol8 fair24 cnt24 str2 shp17 cor0 parts 42 loops 19/1 bip1 com None G None greedy False/False F41 B41 ch3 cb2 nc0
+Pin in a bent channel                    n     5 L4 sol1 fair5 cnt5 str2 shp2 cor1 parts 5 loops 0/0 bip1 com None G None greedy True/False F4 B4 ch0 cb0 nc1
+Bar held by a bolt                       n     6 L5 sol1 fair6 cnt6 str2 shp2 cor1 parts 6 loops 0/0 bip1 com None G None greedy True/False F5 B5 ch2 cb1 nc1
+Suitcase packed in any order, 4 things   n    16 L4 sol24 fair5 cnt5 str2 shp2 cor1 parts 2x2x2x2 loops 17/0 bip1 com True G 16 greedy True/True F15 B15 ch3 cb0 nc0
+Suitcase packed in any order, 6 things   n    64 L6 sol720 fair7 cnt7 str2 shp2 cor1 parts 2x2x2x2x2x2 loops 129/0 bip1 com True G 64 greedy True/True F63 B63 ch5 cb0 nc0
+Nested bowls, 5 deep                     n     6 L5 sol1 fair6 cnt6 str2 shp2 cor1 parts 6 loops 0/0 bip1 com False G None greedy True/True F5 B5 ch4 cb0 nc1
+Brick pyramid of 6                       n    14 L6 sol16 fair7 cnt10 str2 shp2 cor1 parts 14 loops 8/0 bip1 com False G None greedy True/True F13 B13 ch5 cb0 nc0
+Jigsaw strip of 6, each piece next to on n    13 L6 sol10 fair7 cnt13 str2 shp2 cor1 parts 13 loops 6/0 bip1 com False G None greedy True/True F12 B12 ch5 cb0 nc0
+Website Stopper, level 1                 n   108 L4 sol1 fair87 cnt104 str2 shp83 cor0 parts 108 loops 177/70 bip0 com None G None greedy False/False F94 B24 ch2 cb0 nc0
+4 queens                                 n    87 L4 sol48 fair7 cnt14 str2 shp2 cor1 parts 87 loops 98/0 bip1 com None G None greedy None/None F85 B38 ch3 cb0 nc0
+5 queens                                 n   462 L5 sol1200 fair6 cnt64 str2 shp2 cor1 parts 462 loops 834/0 bip1 com None G None greedy None/None F452 B413 ch4 cb0 nc0
+Langford pairs up to 3                   n    22 L3 sol12 fair6 cnt10 str2 shp2 cor1 parts 22 loops 14/0 bip1 com None G None greedy None/None F20 B14 ch2 cb0 nc0
+House of Santa Claus in one line         n    76 L8 sol44 fair18 cnt25 str4 shp12 cor0 parts 76 loops 42/42 bip1 com None G None greedy False/False F75 B71 ch0 cb0 nc0
+Five-pointed star with its rim in one li n   309 L10 sol528 fair20 cnt27 str4 shp13 cor0 parts 309 loops 292/292 bip1 com None G None greedy False/False F308 B297 ch0 cb0 nc0
+Round trip on a cube                     n    86 L7 sol12 fair14 cnt14 str4 shp9 cor0 parts 86 loops 17/17 bip1 com None G None greedy None/None F82 B54 ch0 cb0 nc0
+Knight's tour 3 by 4                     n    67 L11 sol2 fair35 cnt35 str4 shp14 cor0 parts 67 loops 0/0 bip1 com None G None greedy None/None F65 B16 ch0 cb0 nc0
+Bloxorz level 1                          n    89 L7 sol3 fair89 cnt89 str2 shp45 cor0 parts 89 loops 28/28 bip0 com None G None greedy True/False F54 B59 ch0 cb0 nc0
+Die on an open board 3 by 3              n   108 L6 sol2 fair15 cnt24 str2 shp3 cor0 parts 108 loops 37/37 bip1 com None G None greedy False/False F48 B48 ch0 cb0 nc0
+Website Roll, level 1                    n   204 L8 sol1 fair204 cnt204 str2 shp37 cor0 parts 204 loops 25/25 bip1 com None G None greedy False/False F33 B57 ch0 cb0 nc0
+Trihexaflexagon                          n     3 L1 sol1 fair2 cnt2 str2 shp2 cor0 parts 3 loops 1/1 bip0 com None G None greedy None/None F1 B1 ch0 cb0 nc1
+Exchange, Open rule                      n    63 L6 sol684 fair7 cnt15 str2 shp2 cor1 parts 63 loops 124/0 bip1 com False G None greedy True/True F62 B62 ch5 cb0 nc0
+Exchange, Shell rule                     n    62 L6 sol648 fair7 cnt9 str2 shp2 cor1 parts 62 loops 119/0 bip1 com False G None greedy True/True F61 B61 ch5 cb0 nc0
+Exchange, Restricted rule                n    23 L6 sol36 fair7 cnt7 str2 shp2 cor1 parts 23 loops 14/8 bip1 com False G None greedy True/True F22 B22 ch5 cb0 nc0
+Website Relay, level 1                   n     6 L2 sol1 fair5 cnt5 str2 shp2 cor1 parts 6 loops 0/0 bip1 com None G None greedy True/False F3 B2 ch0 cb0 nc1
+Website Relay, level 2                   n     6 L3 sol1 fair4 cnt4 str2 shp2 cor1 parts 6 loops 0/0 bip1 com None G None greedy True/False F5 B3 ch0 cb0 nc0
+Website Key Bunch, level 1               n   270 L10 sol160 fair126 cnt126 str2 shp120 cor0 parts 270 loops 1088/126 bip0 com None G None greedy True/False F125 B260 ch9 cb7 nc0
+Website One Necklace, level 1            n    19 L4 sol1 fair16 cnt16 str2 shp2 cor0 parts 19 loops 0/0 bip1 com False G None greedy False/False F7 B7 ch3 cb1 nc0
+Website One Necklace, level 2            n    21 L6 sol1 fair13 cnt13 str2 shp2 cor0 parts 21 loops 0/0 bip1 com False G None greedy False/False F12 B17 ch5 cb2 nc0
+Website Quilt, level 1                   n 32768 L4 sol2 fair541 cnt541 str2 shp534 cor0 parts 32768 loops 131073/40961 bip0 com False G None greedy False/False F355 B355 ch3 cb2 nc0  [6s]
+Website Breakwater, level 2              n  2442 L9 sol408 fair2442 cnt2442 str2 shp2430 cor0 parts 2442 loops 4927/2 bip1 com False G None greedy False/False F1217 B1387 ch8 cb0 nc0
+102.24801659584045

@@ -1,0 +1,2 @@
+'FourSelectors.ring_sound' depends on axioms: [propext, Quot.sound]
+'FourSelectors.lin_sound' depends on axioms: [propext, Quot.sound]
