@@ -74,6 +74,8 @@ Reschedule the suffix to wait at its initial point until $\tau$, then replay it 
 
 ### One witness
 
+**A repair is needed in this step.** As written, the rail can enter the strip of an edge while the handles are outside its opening. Before moving the rail, trim each piece to its marked rail span. Use chords at levels strictly inside the edge, then hold the rail there. At a tip use chords to the fixed tip setting. The same change is needed in the reduction to the convex table and for networks. With it the theorem holds, and [this script](../../audit/evidence/convex_words.py) shows the illegal step and tests the repair.
+
 Use only the piece $[s,t]$, fixing its endpoints. First remove all detours outside the closed adjacent edges $e_{i-1},e_i$ by the previous construction. Give their union the signed distance coordinate $u\in[-1,1]$, with the common vertex at zero and $e_i$ on the positive side. Let $a=u(s)<0$, $b=u(t)>0$.
 
 We maintain the following conditions for applying successive operations. On $[s,\beta]$ the path already lies on the first closed edge, and on $[s,\alpha]$ the handle position is $z(s)$. The initial wait gives both conditions. Removal of detours preserves them. Once the prescribed time $\tau$ is in the open edge $e_i$, we must also keep it there during later operations.

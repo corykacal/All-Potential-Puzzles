@@ -41,7 +41,9 @@ Set $B=\lceil(H-1)/q\rceil$. The following are the least sheet counts sufficient
 |---|---|
 | Arbitrary, loops allowed | Smallest odd integer strictly greater than $B$ |
 | Bipartite after forgetting orientations | $B+1$ |
-| Loopless, opposite arrows allowed | $B+1$ for $B\le1$, otherwise the smallest odd integer strictly greater than $B$ |
+| Loopless, opposite arrows allowed | Smallest odd integer strictly greater than $B$, for $B\ne1$ |
+
+For $B=1$ without loops three sheets always suffice and two can fail. With $H=3$ and $q=2$, four stations joined by arrows both ways, each with an exit, have no exact cover with two sheets. Three such stations already fail at $H=4$ and $q=3$. [A search](../../audit/evidence/cover_count.py) checks both.
 
 These are limits for static covers with the specified observations. A mechanism that sometimes blocks an incident dart, remembers time in an extra moving piece or reports row identities has a different interface. A closed circuit may change sheets even when it returns to its starting vertex. Substituting such a circuit for a restoring lap in [the returning reader](../boards/context_models.md#5-how-a-surrounding-mechanism-can-break-the-result) requires checking the entire lifted state.
 
@@ -57,7 +59,7 @@ $$
 \frac{L+c(x)-c(y)}2-b .
 $$
 
-The referee can compute the first term from the endpoints. The discrepancy is now $b$ itself. In the special loopless case $B=1$, inspect after every possible negative. Use two sheets, assigning zero shift to arrows from smaller to larger station numbers and one to the opposite order. For each observed ordered pair the wrong-way alternative has the other shift modulo two.
+The referee can compute the first term from the endpoints. The discrepancy is now $b$ itself.
 
 **Lower bounds.** Consider an accepted play of exactly $H$ pulses, and split its $H-1$ nonterminal pulses at the inspections. At least one interval has $B$ or more such pulses. On the examples below the player can always stay among nonterminals until the final exit. Once the prefix at the preceding inspection is fixed, the referee has no new information for those $B$ pulses except their count. Two continuations meeting at the same lifted station and time before the next inspection can use the same suffix. If one is wholly positive and the other has a negative, exact verification is impossible. This argument also handles adaptive schedules.
 

@@ -63,7 +63,7 @@ The inequality follows from rational independence. Consequently
 $$
 e=3(v-1)+s+3g,\qquad f=2(v-1)+s+2g.
 $$
-This support still has seven-torsion, so the branch-flow census gives $s\ge7$. With $e\le\binom v2$, the only possibility at $v\le8$ is $(s,v,g)=(7,8,0)$. For $v\ge9$, even allowing equality in either $e\le33$ or $f\le25$ leaves only $(9,9,0)$ and the other three cases in the table below. We exclude all four tabulated cases.
+This support still has seven-torsion, so the branch-flow census gives $s\ge7$. With $e\le\binom v2$, the only possibility at $v\le8$ is $(s,v,g)=(7,8,0)$. For $v\ge9$, even allowing equality in either $e\le33$ or $f\le25$ leaves $(9,9,0)$, the other three cases in the table below and $(7,9,1)$. We exclude all four tabulated cases. The last one has counts $(9,34,25)$. It respects the three minima but is not excluded here, so uniqueness of the counts at 25 triangles stays open.
 
 ### Recovering the boundary incidences
 

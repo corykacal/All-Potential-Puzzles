@@ -1,6 +1,6 @@
 # The price of seven on nine vertices
 
-**Theorem.** If the first integral homology of a finite abstract simplicial complex contains an element of order seven, it has at least **nine vertices, 33 edges and 25 triangles**. On the independent support extracted below, equality in the edge or triangle bound forces all three counts. Its incidence excess is nine even though the [least excess without a size restriction](../boards/branch_flows.md) is seven.
+**Theorem.** If the first integral homology of a finite abstract simplicial complex contains an element of order seven, it has at least **nine vertices, 33 edges and 25 triangles**. On the independent support extracted below, equality in the edge bound forces all three counts. Its incidence excess is nine even though the [least excess without a size restriction](../boards/branch_flows.md) is seven.
 
 The proof uses neither a computer census nor a classification of small fundamental groups. [Govc et al., Theorems 4.8 and 5.1](https://arxiv.org/pdf/2511.02586#page=20) already settle the vertex minimum by abelianization. [Benedetti, Lai, Lofano and Lutz, Figure 6](https://arxiv.org/pdf/2107.09862#page=18) give an example with counts $(9,34,26)$. The companion construction in [three disks](order_seven.md) gives a loop of exact order seven at the bounds. The counts measure the support complex of a motion program. They give no minimum on travel readings or printed parts.
 
@@ -50,7 +50,9 @@ These are the norm-three triples by direct substitution, and their only dependen
 
 ## Cutting into disks
 
-Suppose one of $v\le8$, $e\le33$, $f\le25$ holds. For the vertex case $e\le\binom v2$ leaves only $v=8$, $s=7$, $g=0$. For either other case the formulas for $e,f$ leave $v\le10$. If $s\ge9$, we already have $v\ge9$, and only $(9,33,25)$ is possible. For $s=7,8$ we have $g=0$ in all remaining cases, with $v\le10$ for seven and $v\le9$ for eight.
+Suppose one of $v\le8$, $e\le33$, $f\le25$ holds. For the vertex case $e\le\binom v2$ leaves only $v=8$, $s=7$, $g=0$. For either other case the formulas for $e,f$ leave $v\le10$. If $s\ge9$, we already have $v\ge9$, and only $(9,33,25)$ is possible. For $s=7,8$ we have $g=0$ in all remaining cases but one, with $v\le10$ for seven and $v\le9$ for eight.
+
+The exception is $s=7$, $v=9$, $g=1$, with counts $(9,34,25)$. It respects all three minima, so the bounds do not depend on it. It would be a second support with 25 triangles, and the argument below does not exclude it.
 
 Glue individual triangles along only the edges outside $H$, called ordinary edges. As in the [two-disk argument](order_five.md#every-minimum-support-has-the-same-two-disks-after-cutting), pairing sides and identifying only the required corners gives compact oriented surfaces. Each vertex link is a path or circle because its incident link intervals are paired end to end. Each connected piece belongs to one color. Their oriented boundary sums on $H$ are independent by rational independence. Hence there are exactly three pieces, one per color, each with boundary.
 
