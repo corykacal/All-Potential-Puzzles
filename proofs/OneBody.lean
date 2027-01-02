@@ -3,8 +3,8 @@ import Lean
 /-!
 # One loose part that follows a floor plan
 
-WORK IN PROGRESS. The definitions are complete. The main statement about them is
-still unproved. The list at the end says what is missing.
+WORK IN PROGRESS. The main statement `free_iff` is proved: the contacts leave free exactly
+the positions in `Space`. The list at the end says what is still unproved.
 
 The plan is to check the exact part of the theorem that one loose rigid part in one
 room can carry any pattern of loops and patches. The written proof is
@@ -1923,6 +1923,116 @@ theorem window_only {N : R} (hN : 0 < N) {n m j p i : Nat} (hj : j ≤ m) (hp : 
   exact ⟨rfl, dp, dN, x0, x1, le_of_lt x0, le_of_lt x1, hy, by lin only [h1], by lin only [h2],
     by lin only [h3], by lin only [h4], h5⟩
 
+/-! ## All contacts together -/
+
+theorem top_left (m : Nat) : (top m 0 : R) = 0 := by
+  have e : (0 - 1) % (m+2) = 0 := by simp
+  unfold top
+  rw [e, nat_zero]
+  ring
+
+theorem top_right (n m : Nat) : (top m (n * (m+2) + 1) : R) = 0 := by
+  have e : (n * (m+2) + 1 - 1) % (m+2) = 0 := by simp
+  unfold top
+  rw [e, nat_zero]
+  ring
+
+/-- Opening more rooms only adds points. -/
+theorem inside_mono {K : Nat} {T : Nat → R} {bot N x y : R} {op room : Nat → Bool}
+    (h : ∀ c, op c = true → room c = true) (i : Inside K T bot op N x y) : Inside K T bot room N x y := by
+  obtain ⟨hy, c, hc, x0, x1, g⟩ := i
+  exact ⟨hy, c, hc, x0, x1, g.imp id fun k => ⟨h c k.1, k.2⟩⟩
+
+/-- Every wall belongs to the plan. -/
+theorem wall_in_plan {N x y : R} (hN : 0 < N) (n m : Nat) (w : OnWall n m N x y) : InPlan n m N x y := by
+  have bt : ∀ c, (bottom m : R) * N ≤ top m c * N := fun c => by
+    have g := mul_nonneg (sub_nonneg (top_bounds (R := R) m c).1) (le_of_lt hN)
+    lin only [g, hN]
+  rcases w with ⟨c, hc, x0, x1, h⟩ | ⟨hx, hy, y0⟩ | ⟨c, hc, o, e, l, y1⟩
+  · have hb := height_bounds (top_bounds (R := R) m) x0 x1
+    rcases h with h | h | h
+    · exact ⟨by lin only [h], c, hc, x0, x1, Or.inl (by lin only [h, hb.1, hN])⟩
+    · exact ⟨by lin only [h, hb.1, hN], c, hc, x0, x1, Or.inl (by lin only [h])⟩
+    · exact ⟨by lin only [h.2, hb.1, hb.2, hN], c, hc, x0, x1, Or.inr ⟨h.1, by lin only [h.2]⟩⟩
+  · rcases hx with e | e
+    · refine ⟨hy, 0, Nat.zero_le _, by rw [nat_zero]; lin only [e], by rw [nat_zero]; lin only [e, hN],
+        Or.inl ?_⟩
+      rw [height_left (by rw [nat_zero]; lin only [e]), top_left]
+      lin only [y0]
+    · refine ⟨hy, _, Nat.le_refl _, by lin only [e, hN], by lin only [e], Or.inl ?_⟩
+      rw [height_right e, top_right]
+      lin only [y0]
+  · have b := bt (c+1)
+    cases o1 : isRoom m c with
+    | true =>
+      exact ⟨by lin only [b, l], c, Nat.le_of_lt hc, by lin only [e, hN], by lin only [e], Or.inr ⟨o1, y1⟩⟩
+    | false =>
+      have o2 : isRoom m (c+1) = true := by
+        cases q : isRoom m (c+1) with
+        | true => rfl
+        | false => exact (o (o1.trans q.symm)).elim
+      exact ⟨by lin only [b, l], c+1, hc, by rw [nat_succ]; lin only [e],
+        by rw [nat_succ]; lin only [e, hN], Or.inr ⟨o2, y1⟩⟩
+
+/-- The main statement. For every number of rooms `n`, every number of pages and every
+choice of open rooms `S`, the contacts leave a position free exactly when it is in `Space`. -/
+theorem free_iff {N : R} (hN : 0 < N) (n m : Nat) (S : Nat → Nat → Bool) (P : Pose R) :
+    (∀ F ∈ contacts n m S, ¬ F.blocks N P) ↔ Space n m S N P := by
+  unfold contacts Space
+  rw [List.forall_mem_append, List.forall_mem_append, List.forall_mem_append, List.forall_mem_append,
+    tie_free, pages_free, ground_free hN]
+  constructor
+  · rintro ⟨⟨⟨⟨tied, d0, d1, i, hi, page⟩, _, wall⟩, discs⟩, win⟩
+    refine ⟨tied, ?_⟩
+    rcases lt_or_ge 0 P.d with dp | dz
+    · refine Or.inr ⟨i, hi, dp, d1, page, (discs_free hN n m S P i hi tied d0 page).mp discs dp, ?_⟩
+      rcases lt_or_ge P.d N with a | a
+      · refine Or.inr ⟨wall a, fun p hp hS hole => ?_⟩
+        exact win _ (List.mem_bind.mpr ⟨i, List.mem_range.mpr (Nat.lt_succ_of_le hi),
+          List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨List.mem_range.mpr hp, hS⟩, rfl⟩⟩)
+          (hole_blocks m i p P page hole)
+      · exact Or.inl (by lin only [a, d1])
+    · have z : P.d = 0 := by lin only [d0, dz]
+      have e1 := page.1
+      have e2 := page.2
+      rw [z] at e1 e2
+      exact Or.inl ⟨z, by lin only [e1], by lin only [e2], wall (by rw [z]; exact hN)⟩
+  · rintro ⟨tied, h⟩
+    rcases h with ⟨z, u, v, wall⟩ | ⟨i, hi, dp, d1, page, inp, h⟩
+    · have page : OnPage 0 P := ⟨by rw [z, nat_zero]; lin only [u], by rw [z, nat_zero]; lin only [v]⟩
+      have d0 : 0 ≤ P.d := by lin only [z]
+      have d1 : P.d ≤ N := by lin only [z, hN]
+      refine ⟨⟨⟨⟨tied, d0, d1, 0, Nat.zero_le m, page⟩, wall_in_plan hN n m wall, fun _ => wall⟩, ?_⟩, ?_⟩
+      · exact (discs_free hN n m S P 0 (Nat.zero_le m) tied d0 page).mpr fun k =>
+          (show False by lin only [k, z]).elim
+      · intro F hF b
+        obtain ⟨j, hj, hF⟩ := List.mem_bind.mp hF
+        obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hF
+        have g := window_only hN (Nat.le_of_lt_succ (List.mem_range.mp hj))
+          (List.mem_range.mp (List.mem_filter.mp hp).1) (Nat.zero_le m) P d0 d1 page wall b
+        have k := g.2.1
+        lin only [k, z]
+    · have d0 := le_of_lt dp
+      have plan : InPlan n m N P.x P.y := inside_mono (fun c hc => by
+        unfold isOpen at hc
+        rw [Bool.and_eq_true] at hc
+        exact hc.1) inp
+      refine ⟨⟨⟨⟨tied, d0, d1, i, hi, page⟩, plan, fun k => ?_⟩, ?_⟩, ?_⟩
+      · rcases h with h | h
+        · exact (show False by lin only [h, k]).elim
+        · exact h.1
+      · exact (discs_free hN n m S P i hi tied d0 page).mpr fun _ => inp
+      · intro F hF b
+        obtain ⟨j, hj, hF⟩ := List.mem_bind.mp hF
+        obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hF
+        rcases h with h | ⟨wall, h⟩
+        · exact window_full hN m j p P h b
+        · have g := window_only hN (Nat.le_of_lt_succ (List.mem_range.mp hj))
+            (List.mem_range.mp (List.mem_filter.mp hp).1) hi P d0 d1 page wall b
+          have ij := g.1
+          subst ij
+          exact h p (List.mem_range.mp (List.mem_filter.mp hp).1) (List.mem_filter.mp hp).2 g.2.2.2.2.2
+
 /-! ## Whole numbers are an example -/
 
 instance : Num Int where
@@ -1949,10 +2059,8 @@ example : (contacts (R := Int) 3 3 fun j p => j != 0 && (p != (j+1) % 3)).length
 
 /-! ## What is missing
 
-1. All five groups are done one by one, in `tie_free`, `pages_free`, `ground_free`,
-   `discs_free` and `window_only`.
-2. All contacts together leave free exactly the positions in `Space`.
-3. Every contact is open in its escape direction, so two opposing rods can carry it out.
+1. Every contact is open in its escape direction, so two opposing rods can carry it out.
+2. Every hole contains a position, so every window removes something.
 -/
 
 end OneBody
