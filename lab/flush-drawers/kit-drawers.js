@@ -1,4 +1,4 @@
-// STILL MISSING: on some seeds a level misses its depth or effort; stored kits are from an older search and lack extras.
+// STILL MISSING: on many seeds one level misses a goal by a little; only the first good kits are stored so far.
 // Drawers kits: one print with four graded locks, from a seed.
 //
 //   make(seed, options) -> kit     design(kit, level) -> one lock     solve(design) -> {path, depth, states}
@@ -40,7 +40,7 @@
     while (todo.length) for (const n of near[todo.pop()]) if (r[n] && !(seen >> n & 1)) { seen |= 1 << n; todo.push(n); }
     if (seen !== w || !(w & 18) || !(w & 132) || R.corners(r, 4) || !R.anchored(r, 4)) continue;
     windows.push(w);
-    price[w] = .1 * Math.max(0, turns(w) - 10) + .3 * Math.max(0, turns(w) - 12) + .5 * bumps(w);
+    price[w] = .4 * Math.max(0, turns(w) - 12) + .35 * bumps(w);
   }
 
   // ---- Positions ----------------------------------------------------------
@@ -404,7 +404,7 @@
         }
         aim(n, g);
         const q = quality(n, g);
-        m.part = want.map((w, t) => 12 * Math.max(0, .72 - q.live) / .72 + .8 * Math.max(0, q.dull - 4) + Math.max(0, 1 - q.counter / w.counter) + 1.5 * Math.max(0, (t ? 6 : 5) - q.drawers));
+        m.part = want.map((w, t) => 12 * Math.max(0, .72 - q.live) / .72 + (q.live < .7 ? 1 : 0) + .8 * Math.max(0, q.dull - 4) + (q.dull > 4 ? 1 : 0) + Math.max(0, 1 - q.counter / w.counter) + 1.5 * Math.max(0, (t ? 6 : 5) - q.drawers));
       } else {
         const cap = Math.max(200, 2 * open[g] * open[g]);
         if (c % 2) m.shut[shut] = shut < 64 ? typical(closing(n, g, shut, cap)) : log2[middle(closing(n, g, shut))];
@@ -413,9 +413,12 @@
     }
     const a = m.open[runs], b = m.shut[shut], slack = games > 63 && !exact ? .4 : 0;
     for (let t = 0; t < 4; t++) cost[l * 4 + t] = base[l * 4 + t] + m.part[t]
-      + (c > 1 ? 6 * Math.max(0, doublings(a, want[t].effort) - slack) : 0) + (c === 3 || c === 5 ? 6 * Math.max(0, b - a - log2[3] + 1 - slack) : 0);
+      + (c > 1 ? miss(doublings(a, want[t].effort) - slack) : 0) + (c === 3 || c === 5 ? miss(b - a - log2[7] + log2[5] - slack) : 0);
     known[l] = c;
   }
+
+  /** What x doublings beside the mark cost. A tenth too much is still fine, more is a fault. */
+  const miss = x => x > 0 ? 6 * x + (x > .13 ? 1 : 0) : 0;
 
   /** Anneal from windows K. Hot moves accept worse kits, cool ones hardly. */
   function anneal(dice, K, trials, hot, cool, games, memo) {
@@ -443,7 +446,7 @@
   // ---- Kits ---------------------------------------------------------------
 
   /** Rounds of the search: how many kits take part, trials for each, heat from and to, games for judge. */
-  const rounds = [[6, 8000, 3, .3, 0], [4, 6000, 1, .5, 1], [2, 35000, 1, .25, 8], [1, 20000, .5, .15, 32], [1, 3000, .3, .08, 200]];
+  const rounds = [[8, 6000, 3, .3, 0], [6, 6000, 1, .5, 1], [4, 14000, 1, .45, 8], [2, 25000, .6, .3, 8], [1, 45000, .4, .15, 24], [1, 4000, .3, .08, 200]];
 
   /** One print from a seed: four graded levels, and under extras the other locks of the same print that play well. */
   function make(seed, {plan = rounds, log} = {}) {
