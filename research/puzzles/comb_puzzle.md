@@ -24,7 +24,7 @@ Each edge has six outward rectangular teeth, 2.6 mm wide, centered at offsets $-
 | H | 313122 | 311112 | 131111 | 132122 |
 | I | 311211 | 313232 | 131111 | 133232 |
 
-At each site place two vertical round posts. The larger one is 6 mm in diameter at local $(-10,-10)$ mm. The smaller is 4 mm at $(10,10)$ mm. Cut matching through-bores in every tile. An initial trial could add 0.20 mm **on diameter** to each bore. Tune the holes and pins on a coupon first. The pins can stand flush with the tile tops. The occupied envelope including teeth fits inside 144 × 148.8 mm at nominal registration. A 150 × 154 mm base leaves a margin without requiring a wall.
+At each site place two vertical round posts. The larger one is 6 mm in diameter at local $(-10,-10)$ mm. The smaller is 4 mm at $(10,10)$ mm. Cut matching through-bores in every tile. Add 0.50 mm **on diameter** to each bore, 0.25 mm per side, as in the [fit guide](../../guides/print_fit.md). Bevel the post tips and both mouths of every bore by 0.40 mm. Tune the holes and pins on a coupon first. The pins can stand flush with the tile tops. The occupied envelope including teeth fits inside 144 × 148.8 mm at nominal registration. A 150 × 154 mm base leaves a margin without requiring a wall.
 
 A complete seating means one flat layer with every post in a bore, one post per bore. Distinct diameters force each large post into a large bore. In particular, there are no spare large bores available to small posts. The two bores of one tile cannot straddle different sites. Their center distance is $20\sqrt2$ mm. The nearest large and small posts belonging to different sites are $\sqrt{26.8^2+20^2}$ mm apart, over 5 mm farther. This persists under the small registration errors below.
 
@@ -102,7 +102,15 @@ The retained front-up contacts are subsets of the first solution, and the back-u
 
 After accounting for the chosen reflection, the remaining rotation differs from identity in operator norm by at most $0.30/(20\sqrt2)$. The estimate follows by subtracting the two displaced bore centers. For a planar rotation the relative displacement per unit length is the same in all directions. The midpoint moves at most 0.15 mm. At every point of the relevant profile within 28 mm of the tile center the resulting pose error is under 0.45 mm. The same estimate holds for the inverse motion. Including rectangle deviations, nominal expansion and erosion by **0.56 mm per side** therefore bound the local solid near the contacts.
 
-An accepted opposed pair has at least 1.2 mm nominal clearance. A rejected pair has at least 1.2 mm nominal axial overlap and 2.6 mm transverse overlap. Different lanes have a 1.4 mm transverse gap. All exceed twice 0.56 mm. A tooth stops at least 3.6 mm from the other body. Teeth on perpendicular sides end their transverse span at 11.3 mm, 6.7 mm short of a body corner. These margins preserve all contact decisions. This check replaces the registered-lane error budget. Do not stack the two allowances. Measure a physical sample before relying on either.
+An accepted opposed pair has at least 1.2 mm nominal clearance. A rejected pair has at least 1.2 mm nominal axial overlap and 2.6 mm transverse overlap. Different lanes have a 1.4 mm transverse gap. All exceed twice 0.56 mm. A tooth stops at least 3.6 mm from the other body. Teeth on perpendicular sides end their transverse span at 11.3 mm, 6.7 mm short of a body corner. These margins preserve all contact decisions.
+
+**How loose the bores can be.** The condition above charges the same play twice, for the shift and for the turn. Charge each bore once. Let a bore center move at most $r$ from its post, where $2r$ is the diameter allowance. A tooth tip at lateral position $y$ then retreats along its own axis by at most
+
+$$r\bigl(\lVert(\tfrac12+c,c)\rVert+\lVert(\tfrac12-c,c)\rVert\bigr),\qquad c=\frac{y}{40},$$
+
+to first order, because the displacement of a rigid tile is fixed by the displacements of its two bores. The outermost tooth edge has $y=11.3$ mm, so the retreat is at most $1.19r$ for one tile and $2.38r$ for two neighbors pushed apart. A wrong pair overlaps by 1.2 mm at 36 mm tile width and by 1.0 mm at 30 mm. An allowance of 0.50 mm uses 0.59 mm of that, and 0.60 mm uses 0.71 mm. The rest is left for errors of the print. A right pair needs no play at all, since a player can center it. [test_comb.js](../../test_comb.js) checks this inequality on the exported parts at the smallest tile width and the largest allowance. It assumes every tile lies flat.
+
+The planar check of this section replaces the registered-lane error budget. Do not stack the two allowances. Measure a physical sample before relying on either.
 
 ## How to search for more
 

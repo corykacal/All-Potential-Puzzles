@@ -911,8 +911,8 @@ Search the web before proving something, then record here what was found. `says`
 - cite: Print-in-place joints, Technologies 13 (2025) 436, https://www.mdpi.com/2227-7080/13/10/436; Pareek and others, Solid Freeform Fabrication Symposium (2014), https://utw10945.utweb.utexas.edu/sites/default/files/2014-059-Pareek.pdf; Grgić and others, Processes 11 (2023) 2810, https://www.mdpi.com/2227-9717/11/10/2810
 - says: Filament prints. Joints of 10 mm printed in place fused below 0.05 mm and turned best at 0.15 to 0.25 mm. Separate 20 mm shafts could not be assembled below 0.25 mm on the diameter. A calibrated printer held 35 mm holes and shafts to a mean difference of 0.054 mm.
 - read: body for the second, a summary for the other two. The last number is a subtraction of two reported means.
-- gives: Sliding gaps of 0.3 to 0.4 mm per side are safe but loose. Each study used one printer. No measured study of flat sliding fits was found.
-- use: State every fit as per side or on the diameter. Offer a tighter calibrated setting. A coupon with flat slides at 0.2, 0.3 and 0.4 mm would answer what the papers do not.
+- gives: Sliding gaps of 0.3 to 0.4 mm per side are loose on a printer like these. A bar needs more than twice the face error on each side, so 0.5 mm is safer when faces can be 0.2 mm off. Each study used one printer. No measured study of flat sliding fits was found.
+- use: State every fit as per side or on the diameter. Offer a tighter calibrated setting. Print the gauge from `lab/fit_test.js`, with square and round fits from 0.1 to 0.5 mm, to answer what the papers do not. See guides/print_fit.md.
 - for: T
 - where: research/puzzles/comb_fit.md
 

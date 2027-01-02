@@ -55,7 +55,7 @@ Print a kit once, then reset it with a new challenge sheet whenever you like. [S
 - **Without internet.** Download the [Puzzle Research Kit](https://github.com/corykacal/All-Potential-Puzzles/raw/refs/heads/main/downloads/Puzzle-Research-Kit.zip), extract it and open `Puzzle Research Kit.html` for [five experiments](maker/README.md). The Workshop also runs offline from [`docs/index.html`](docs/index.html).
 - **The cover puzzle.** [Print Relay or Switchback](THEORY.md#print-a-split-ring-puzzle), which needs nine crossings where Relay needs five.
 
-These are digital prototypes. The computer has checked the shapes, but nobody has recorded a test print yet. Check fit and supports in your slicer, and never force a part.
+These are digital prototypes. The computer has checked the shapes, but nobody has recorded a test print yet. [Print the small fit gauge first](guides/print_fit.md) to choose the gaps for your printer. Check fit and supports in your slicer, and never force a part.
 
 ## What's proven, and what isn't
 

@@ -59,7 +59,7 @@ Match the tray notches to the challenge sheet and use the start diagram to place
 
 In [Relay](https://corykacal.github.io/All-Potential-Puzzles/#relay), match the frame openings to **Reset map**. The dot marks the starting pocket. Choose **Reassemble** to follow the return path from a loose ring. Keep the split facing the hub. Use **How to solve** to free the ring again.
 
-The digital recovery tests shuffle intact, uncolored parts. They check setup marks, matching shapes, and orientation cues on selected kits. A real drop can damage a part, and readers can interpret markings differently. Print fit, impact resistance and first-time player comprehension still need physical trials.
+The digital recovery tests shuffle intact, uncolored parts. They check setup marks, matching shapes, and orientation cues on selected kits. A real drop can damage a part, and readers can interpret markings differently. The [fit guide](print_fit.md) has a small gauge to print first and the gap to set for each puzzle. Print fit, impact resistance and first-time player comprehension still need physical trials.
 
 Preview Ferry's **Key lid** with **Check fit**. Print lip up. Seat the tall key and lower the lid lip down with its V-notch at the back. Never force it.
 
