@@ -513,6 +513,9 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | --- | --- |
 | Which properties can a machine keep? | [Levels](universal/levels.md) |
 | Can any checkable rule become a small machine? | [Compact compiler](universal/compact_compiler.md) · [Prior work](universal/compact_machine_prior.md) |
+| Do sliding rods keep loops and different ways of solving? | [Plate and rod paths](universal/plate_paths.md) · [Lean proof for fixed endpoints](../proofs/PlatePaths.lean) · [Sharp gap bound](universal/plate_paths.md#a-sharp-bound-for-trimming-boxes) |
+| What if every plate and rod can rotate freely? | [Assembled poses and small gaps](universal/plate_turns.md) · [An explicit bound against shortcuts](universal/plate_turn_bounds.md) · [An end-for-end assembly](universal/plate_turns.md#a-rod-installed-end-for-end) · [A tilt that erases a loop](universal/plate_turns.md#why-the-gap-must-depend-on-the-design) |
+| How do I turn a finite simplicial complex into that box? | [Switches for faces and a count of the moving parts](universal/plate_turns.md#building-a-prescribed-space) |
 | Can one box make every puzzle when only one part is exchanged? | [Two loose parts](universal/two_keys.md) |
 | What does the universal theorem for puzzles still lack? | [Missing pieces and how far along it is](universal/subtheorems.md) · [Earlier work on the machine theorems](universal/universal_puzzle_prior.md) · [Clique box check](../lab/clique_box_check.py) |
 | Can one loose bar and a punched card play any list of rules? | [One bar and a punched card](universal/punched_card.md), [second reading](universal/punched_card_review.md) |

@@ -14,9 +14,11 @@ Search the web before proving something, then record here what was found. `says`
 ### solution_topology
 - cite: Schnider and Weber, A topological version of Schaefer's dichotomy theorem, https://arxiv.org/abs/2307.03446
 - says: Solution spaces of 3-SAT formulas take every homotopy type of a finite complex. NP-completeness alone is not enough: 1-IN-3-SAT is NP-complete and its solution spaces have contractible components.
+- read: The construction of the induced cubical complex and the clause splitting in Lemma 2.5
 - gives: Universality of shapes. It gives no bound on the size of the formula and does not start from a circuit. Close relatives are https://arxiv.org/abs/2409.12627 and https://arxiv.org/abs/2408.08199.
+- use: `plate_complex` gives a count from a face list and adds independent rod coordinates for an embedded copy of the complex.
 - for: M
-- where: research/universal/compact_machine_prior.md
+- where: research/universal/compact_machine_prior.md; research/universal/plate_turns.md
 
 ### quillen_fibre
 - cite: Quillen, Homotopy properties of the poset of nontrivial p-subgroups, https://doi.org/10.1016/0001-8708(78)90058-0
@@ -47,11 +49,20 @@ Search the web before proving something, then record here what was found. `says`
 - for: M T
 - where: proofs/GridMotion.lean; research/universal/compact_machine_prior.md
 
+### cell_quotients
+- cite: Hatcher, Algebraic Topology, Propositions 0.17, 1.26 and 1.30, Corollary 0.20 and section 1.A, https://pi.math.cornell.edu/~hatcher/AT/AT.pdf
+- says: A contractible CW subcomplex may be collapsed to a point up to homotopy. The fundamental group depends only on the two-skeleton. The universal cover of a connected graph is a tree.
+- read: quotient and cell attachment arguments, statements on retractions and covering homotopy, and the graph application
+- gives: On legal cubes the relations between walks are the square boundaries and immediate reversals. Collapsing contractible rooms can recover a move graph once their intersections with the passages are known.
+- use: First determine the whole space of legal solid arrangements. Knowing the edge graph alone cannot distinguish a square boundary from a filled square.
+- for: M
+- where: research/universal/plate_paths.md
+
 ### hard_squares
 - cite: Alpert, Bauer, Kahle, MacPherson, Spendlove, Homology of configuration spaces of hard squares in a rectangle, 2023, https://arxiv.org/abs/2010.14480
 - says: The space of all placements of n numbered unit squares in a rectangle deforms onto a cubical complex made of the whole placements and the slides between them (Theorem 3.5). Wawrykow, https://arxiv.org/abs/2504.10406, Theorem 1.4, does the same for unit squares on some closed surfaces and one-hole surfaces built from squares.
 - read: proof of Theorem 3.5
-- gives: Covers `grid_motion` for unit squares in a rectangle and keeps loops too. `proofs/GridMotion.lean` covers other shapes, mixed sizes and any number of axes, for reachability alone. Whether whole steps keep loops for those solids is not shown.
+- gives: Covers `grid_motion` for unit squares in a rectangle and keeps loops too. `proofs/GridMotion.lean` covers other shapes, mixed sizes and any number of axes for reachability. `plate_equivalence` settles the topology of the sliding plate-and-rod box. General cube solids with group slides remain separate.
 - use: Try the cell-by-cell push of Lemma 3.4 for solids made of cubes.
 - for: M T
 - where: proofs/GridMotion.lean; research/universal/compact_machine_prior.md
@@ -770,6 +781,23 @@ Search the web before proving something, then record here what was found. `says`
 - for: T M
 - where: research/background/motion.md
 
+### marked_families
+- cite: Basu, Combinatorial complexity in o-minimal geometry, Theorem 3.2, https://arxiv.org/pdf/math/0612050#page=12. Kettner, Algorithmic and topological aspects of semi-algebraic sets defined by quadratic polynomials, Theorem 2.14, https://arxiv.org/pdf/0709.3283#page=34. Basu, Algorithms in real algebraic geometry, section 2.1, https://arxiv.org/pdf/1409.1534#page=5
+- says: Hardt trivializations of semialgebraic families can simultaneously mark finitely many subsets. A compact semialgebraic space has a triangulation respecting any given finite semialgebraic list. Quantification over real numbers is effective for rational semialgebraic data.
+- read: Theorem statements, definitions of compatibility and the discussion of effective quantifier elimination
+- gives: Transport between fibers can keep a distinguished subset and closed tests. A triangulated neighborhood can then retract to that subset. The statements alone do not identify a positive fiber with the zero fiber.
+- use: `independent_gaps` chooses a nested arc in each piece that approaches zero and stops transport at a time depending on the pose. `plate_turn_gaps` applies it to independently trimmed rigid solids.
+- for: M T
+- where: research/universal/plate_turns.md
+
+### small_sublevels
+- cite: Ji and Meng, Euler Characteristics and Homotopy Types of Definable Sublevel Sets, with Applications to Topological Data Analysis, Theorem 4.1 and Lemma 4.3, https://arxiv.org/pdf/2309.03142#page=13
+- says: For a continuous definable function on a compact definable domain, sufficiently small increases of a level preserve the sublevel homotopy type. A closed definable subset of a compact definable set has a neighborhood that strongly deformation retracts onto it.
+- read: Sublevel argument and neighborhood lemma
+- gives: The scalar clearance construction in `loose_path.md` has this structure. Independent inward face trims need control when the ratios of the trims vary all the way to zero.
+- for: M T
+- where: research/universal/loose_path.md; research/universal/plate_turns.md
+
 ### small_complex_of_a_set
 - cite: Basu and Karisani, Efficient simplicial replacement of semi-algebraic sets, https://arxiv.org/abs/2009.13365
 - says: From a description by closed tests one can build a simplicial complex that agrees with the set up to dimension l. For fixed l its size is singly exponential in the number of variables (Theorems 1 and 1').
@@ -1329,13 +1357,13 @@ Search the web before proving something, then record here what was found. `says`
 - where: research/universal/guided_robustness.md
 
 ### kinematic_tolerance
-- cite: Davis, Kinematic tolerance and the topology of configuration space, 2007, https://cs.nyu.edu/~ed1/papers/path.pdf
+- cite: Davis, Kinematic tolerance and the topology of configuration space, 2007, https://cs.nyu.edu/~davise/papers/path.pdf
 - says: For some positive tolerance slightly smaller shapes keep a nearby configuration space and nearby paths, also for tight fits (Theorems 2.3 and 3.2). For semialgebraic shapes such a tolerance can be computed (2.4 and 3.3). Uniformly shrunk and grown shapes bound the rest, and small bumps can cut off islands.
 - read: statements of the theorems
-- gives: Small looseness is harmless in principle. It gives no size and no statement for many bars.
+- gives: Nearby paths need not imply a homotopy equivalence. For the sliding box `plate_trim` gives an explicit size bound under controlled trimming and an example of arbitrarily small tabs adding loops.
 - use: Shrink and grow the drawn parts by the print error.
 - for: T
-- where: research/universal/crossbar_tolerance.md
+- where: research/universal/crossbar_tolerance.md; research/universal/plate_paths.md
 
 ### two_corner_friction
 - cite: Classical. Zhang and others, 2019, https://doi.org/10.1098/rsos.190476, crediting Simunovic and Whitney, and the 2 to 1 rule, https://pbclinear.com/Blog/2012/February/Cantilevered-Loads-and-the-2-1-Ratio

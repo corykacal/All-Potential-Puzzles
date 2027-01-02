@@ -114,6 +114,94 @@
 - for: M
 - needs: compact_lean universal_puzzle_lean grid_motion
 
+### plate_equivalence
+- status: lean
+- where: proofs/SlidingPlates.lean `sliding_iff` `Cubes.choice_on_face`; proofs/PlateHomotopy.lean `plate_equivalence` `stop_fixed` `fiber_contracts`; proofs/PlatePaths.lean `read_path` `every_class` `path_classes` `loop_contracts`; research/universal/plate_paths.md
+- says: Reading all plate positions in the sliding box is a homotopy equivalence onto the filled cubes of legal settings. For any two full arrangements the reading induces a bijection on paths up to continuous deformation fixing both ends. This includes loops at any pose. With the plates held at any legal reading all rod choices contract in place.
+- limits: Exact unit-cube geometry with a fixed wall and translations only. The reading includes helper plates. Following a prescribed time schedule can fail even for a single clause. See `plate_trim` for controlled gaps and `plate_graph` for a further reading into a graph.
+- for: M
+- needs: plates_on_rods grid_motion
+
+### plate_turns
+- status: written
+- where: research/universal/plate_turns.md; proofs/PlateTurns.lean `slot_lock` `end_patch` `stop_blocks_roll` `arm_lane` `unroll`; proofs/PlateReverse.lean `other_assembly`
+- says: Allow arbitrary simultaneous proper rigid motions. At zero gap the union of components reached from legal whole placements strongly deformation retracts onto the sliding space while fixing the plate readings. Reading the plates keeps all homotopy groups and all fixed-endpoint path classes. In particular the reversible graph box keeps its reduced solution words.
+- limits: Closed housing and contact allowed at zero gap. The assertion for every possible assembly is false even for one positive unit clause. Installing the rod end for end admits the negative reading in a different component. Lean checks the local inequalities and the reversed fit. The confinement and deformation are written proofs.
+- for: M T
+- needs: plate_equivalence plate_graph
+
+### independent_gaps
+- status: written
+- where: research/universal/plate_turns.md
+- says: In a compact semialgebraic region let a semialgebraic family of sets contain a common closed semialgebraic subset A and grow under coordinatewise increases of nonnegative parameters. If every limiting pose as the parameters vanish belongs to A then every sufficiently small member strongly deformation retracts to A. The deformation can respect any fixed finite list of closed semialgebraic tests.
+- limits: Continuity is in pose and time at fixed parameters. The proof uses nested arcs in marked triviality pieces and an explicit cutoff to fix A pointwise. A rational sufficient threshold can be found by real quantifier elimination for rational data.
+- for: M T
+- needs: finitely_many_maps marked_families
+
+### plate_turn_gaps
+- status: written
+- where: research/universal/plate_turns.md; proofs/PlateTilt.lean `footprint` `chamber` `left_arm` `right_arm` `finish` `common_gap`
+- says: For each fixed plate box with independent inward trims of a fixed cover the assembled equivalence persists under unrestricted turns for all sufficiently small trims. A calibration of the plate centers gives an equivalence. No positive trim is safe uniformly in size. With m rods a retreat of 5/(8m+2) and tilt of sine at most 1/(8m+2) suffice to join two nominal components or kill a nominal loop.
+- limits: The threshold depends on geometry and cover. Arbitrary fine features between nominal and trimmed shapes can add loops even to a single plate although sufficiently small defects cannot merge nominal classes for a fixed design. Lean checks the long-plate inequalities. The homotopy and winding arguments are written.
+- for: M T limit
+- needs: plate_turns independent_gaps plate_trim
+
+### plate_turn_bound
+- status: written
+- where: research/universal/plate_turn_bounds.md; proofs/PlateMargin.lean `near_row` `side_column` `vertical_band` `separated_probes`; research/universal/plate_turns.md
+- says: For N plate slots and m rods put L = max(8, 8m+N+2, 3N+m+2, N+5). Arbitrary shapes inside the nominal ones retaining each cell core trimmed by 1/(10^6 L) preserve reachability between seats and cannot merge different nominal classes under free rigid motion. The reciprocal length order is sharp across designs.
+- limits: Extra loops remain possible. The number is a conservative geometric bound for one direction. Full equivalence uses the fixed cover and a possibly smaller threshold of `plate_turn_gaps`.
+- for: M T bound
+- needs: plate_turns plate_turn_gaps
+
+### plate_turn_budgets
+- status: written
+- where: research/universal/plate_turns.md; research/universal/plate_paths.md; research/universal/loose_distance.md
+- says: For every sufficiently small independent trim in the free graph box a finite menu of progress calibrations contains one giving a contractible component of physical solutions per affordable reduced walk at every budget. The measured intervals can occupy arbitrarily close to the entire progress range.
+- limits: Select a calibration for the given trim. The endpoints display vertices. Contact is allowed and cost is length on the calibrated graph. No raw travel price for the parts is asserted.
+- for: M T cost
+- needs: plate_turn_gaps plate_budgets windowed_distance marked_families
+
+### plate_complex
+- status: written
+- where: research/universal/plate_turns.md; research/universal/plate_paths.md
+- says: A finite nonempty simplicial complex on n vertices with f nonempty faces and p incomparable face pairs occurs as a strong deformation retract of a box with f+1+2 max(f-3,0)+p+ceil(n/2) moving solids. The same embedded copy works for all sufficiently small independent trims of a fixed cover under unrestricted rotations.
+- limits: Union of components reached from ordinary seats. The construction uses the explicit face list. The last ceil(n/2) rods store coordinates on the embedded copy and can be omitted for homotopy equivalence alone.
+- for: M T
+- needs: plate_turn_gaps visible_plate_classes solution_topology cell_quotients
+
+### visible_plate_classes
+- status: written
+- where: research/universal/plate_paths.md; proofs/LoopsKept.lean `every_puzzle_keeps_loops`
+- says: For a table of legal switch settings, reading only the original switches of the plate-and-rod box is a homotopy equivalence onto their filled legal cubes. In every fixed-endpoint class between whole arrangements, minimum weighted visible travel equals the least weighted flip cost.
+- limits: The table construction spends n+1 helper plates and n+2 rods per forbidden n-bit setting. The cost gives rods and helper plates weight zero. This conclusion uses the specific splitting of the table clauses.
+- for: M cost
+- needs: plate_equivalence clause_splitting loops_kept
+
+### plate_graph
+- status: written
+- where: research/universal/plate_paths.md; proofs/NoIdleLoops.lean `small_exact` `plain_rules` `exact_circuit`; proofs/UniversalPuzzle.lean
+- says: A nonempty reversible simple puzzle graph with distinct n-bit pictures and a g-gate NAND test of validity and adjacency is realized up to homotopy by a sliding box of 94n+10g+117 moving solids. Between arrangements showing vertices, solution classes are precisely walks modulo cancellation of immediate reversals. Every walk can be played with waits. For switch puzzles with filled squares, three copies of the compact compiler suffice to keep all path classes from a vertex circuit.
+- limits: The graph construction uses one accepted orientation per move. Simply forgetting hidden plates can lose loops. Keeping the two-skeleton of a switch complex need not keep higher holes. The continuous graph and switch deductions are written proofs.
+- for: M
+- needs: plate_equivalence NoIdleLoops compact_topology cell_quotients
+
+### plate_trim
+- status: written
+- where: research/universal/plate_paths.md; lab/test_plate_paths.py
+- says: Cover nominal solids by integer boxes and independently retreat each face by at most d on movers and w on the wall. If 3d+w is below half a cell, inclusion of the nominal sliding space is a homotopy equivalence relative to whole placements. The bound is sharp. At equality two disconnected settings can join. Arbitrary fine detail within the same error envelope cannot merge nominal classes below the bound but can add arbitrarily many independent loops.
+- limits: Axis-aligned translations only. Touching is allowed. The sharpness example uses two plates and two rods. The roughness example uses the one-plate box and modifies both wall and plate.
+- for: M T
+- needs: plate_equivalence kinematic_tolerance
+
+### plate_budgets
+- status: written
+- where: research/universal/plate_paths.md
+- says: In the graph box, at every budget on length traveled in the displayed graph, there is one contractible component of physical paths per affordable reduced walk. This holds for exact solids and under the controlled trim bound.
+- limits: The two prescribed arrangements read vertices. Movement within a vertex is free. The price is computed from the graph reading and does not charge the distance moved by all plates.
+- for: M T cost
+- needs: plate_graph plate_trim cell_quotients exact_lane return_words
+
 ### free_rules
 - status: written
 - where: research/universal/free_plate.md

@@ -9,6 +9,34 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 - instead: compact_topology with at least dim+1 copies. Two copies are enough for solutions and move counts.
 - for: M
 
+### instant_rod_change
+- tried: Lift every plate path without slowing down or changing any plate reading.
+- why: For the clause a or b, the two successive open edges from 01 through 11 to 10 require disjoint closed sets of rod positions. There is no continuous lift at that speed.
+- where: research/universal/plate_paths.md
+- instead: Use the inverse on fixed-endpoint path classes from `plate_equivalence`. An edge walk can wait at the common vertex.
+- for: M D
+
+### rough_print_loops
+- tried: Transfer all loops from the nominal box by bounding an arbitrary print between full and trimmed cells.
+- why: Matching tabs on a plate and two walls create a loop detected by winding around a missing point. The relative size of the tabs can tend to zero while whole placements retain the same reachability.
+- where: research/universal/plate_paths.md; lab/test_plate_paths.py
+- instead: Use the integer box covers and the sharp bound of `plate_trim` when all solution classes matter.
+- for: M T
+
+### every_orientation
+- tried: Count all legal rigid placements of the closed plate box as the puzzle.
+- why: A half-turn of the rod in the one-clause box exchanges its end bars and moves the arm to the other layer. A false reading fits in a component unreachable from the true seat.
+- where: research/universal/plate_turns.md; proofs/PlateReverse.lean `other_assembly`
+- instead: Take the components reached from correctly assembled seats. Their entire topology is controlled by `plate_turns` and `plate_turn_gaps`.
+- for: M
+
+### uniform_turn_gap
+- tried: Use a fixed fraction of one cell as the permissible trim for freely turning plates of every length.
+- why: A tilt of sine one over the plate width changes the stroke by a whole cell from one end to the other. At trim 5/(8m+2) the two end arms clear together. One family of motions joins the two incompatible settings of a two-switch example and contracts the solution hexagon of a three-switch example.
+- where: research/universal/plate_turns.md; proofs/PlateTilt.lean
+- instead: Use the design-specific threshold of `plate_turn_gaps`. The sharp uniform bound `plate_trim` applies only to sliding.
+- for: M T limit
+
 ### plain_gate_bits
 - tried: Store each gate of the circuit in one ordinary hidden bit.
 - why: Changing an input strands the stored values, so legal moves are lost.
