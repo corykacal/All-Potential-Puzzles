@@ -70,6 +70,7 @@ function lanes(map) {
   }
   return offset(offset(union(...list),1),-1);
 }
+const walls=map=>difference(outline,lanes(map));             // what a leg can run into
 function round(name,color,[x,y,z],r,n=40) {                 // a ball
   const v=[], f=[], m=n/2;
   for (const i of range(m+1)) for (const j of range(n)) { const a=Math.PI*i/m,b=2*Math.PI*j/n; v.push([x+r*Math.sin(a)*Math.cos(b),y+r*Math.sin(a)*Math.sin(b),z+r*Math.cos(a)]); }
@@ -89,7 +90,7 @@ const lay=(part,[x,y,z],turn=0)=>{ const c=Math.cos(turn*Math.PI/180),s=Math.sin
 
 function fishParts(name,{map},[low,high]) {
   // One solid. Everything above the floor of the lanes gets the second colour, as after a change of filament.
-  const all=slabs(name,low,[{region:outline,z0:0,z1:base},{region:difference(outline,lanes(map)),z0:base,z1:thick}]), tall=t=>t.some(i=>all.v[i][2]>base+.01);
+  const all=slabs(name,low,[{region:outline,z0:0,z1:base},{region:walls(map),z0:base,z1:thick}]), tall=t=>t.some(i=>all.v[i][2]>base+.01);
   return [{...all,f:all.f.filter(t=>!tall(t))},{...all,name:name+" walls",color:high,f:all.f.filter(tall)},
     slabs(name+" eye","#ffffff",[{region:disc(-7.5,14,5.6,48),z0:thick,z1:thick+.15}]),
     slabs(name+" pupil","#1c2733",[{region:disc(-6.3,14,3.3,40),z0:thick+.15,z1:thick+.3}]),
@@ -139,7 +140,7 @@ function scene(cards,at) {
 }
 // Seen from further left, every rod would hide the wall that stops its own leg.
 const camera={look:[67,21,0],tilt:42,yaw:-35,away:700,scale:4.75,width:1200,height:800,sun:[.62,-.22,.75],table:"#ece6da"};
-module.exports={fish,held,scene,camera,spot};
+module.exports={fish,held,walls,scene,camera,P,Y,lane,pin};
 if (require.main===module) {
   const folder=process.argv[2]||__dirname, cards=[[6,28],[7,24],[11,24],[3,24]].map(([seed,pushes])=>fish(seed,pushes)), [card]=cards;
   // The first position with the nose out of the frame and a wall against a leg that the front bank does not hide.

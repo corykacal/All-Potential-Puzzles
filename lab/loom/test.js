@@ -64,3 +64,39 @@ test("a single wrong cell is noticed", () => {
   for (let v = 0; v < 4; v++) p.rules[0].t[4 + v] = 1;
   assert.notEqual(C.compare(p, C.ringsGraph(3)), "");
 });
+
+test("a calm card needs exactly as many pushes as the busy card it was thinned from", () => {
+  const {deal} = require("./loom.js"), fewest = (map, rods) => R.graph(R.weave({map, rods})).left[0];
+  const closed = map => { const {across, down} = R.roads(map); return [...across, ...down].filter(x => !x).length; };
+  for (const seed of [2, 5, 9]) {
+    const [busy, calm] = [0, 20].map(calm => deal({beads: 3, pushes: 20, columns: 7, rows: 5, calm}, PuzzleLab.random(seed)));
+    assert.equal(fewest(calm.map, calm.rods), fewest(busy.map, busy.rods), "seed " + seed);
+    assert.ok(closed(calm.map) < closed(busy.map), "seed " + seed);
+    // The comparison can fail: some wall that is left does carry the difficulty.
+    const m = R.roads(calm.map), without = (list, k) => ({...m, [list]: m[list].map((x, i) => i === k ? 1 : x)});
+    assert.ok(["across", "down"].some(list => m[list].some((x, k) => !x && fewest(without(list, k), calm.rods) !== fewest(calm.map, calm.rods))));
+  }
+});
+
+test("the fish in the pictures swims its whole way without a leg running into a wall", () => {
+  const F = require("./picture.js"), {distance, within} = PuzzleSolid, ends = {held: 0, free: Infinity, wrong: -Infinity};
+  for (const [seed, pushes] of [[6, 28], [7, 24], [11, 24], [3, 24]]) {
+    const card = F.fish(seed, pushes), walls = F.walls(card.map), near = distance(walls);
+    assert.equal(card.pushes, pushes);
+    // Room between the nearest wall and any leg, below zero when they overlap. ahead: how far the fish is pushed on.
+    const room = (at, ahead = 0) => Math.min(...card.rods.map((r, i) => {
+      const x = (r + 1 - at[0]) * F.P - ahead, y = F.Y(at[i + 1]);
+      return (within(walls, x, y) ? -1 : 1) * near(x, y) - F.pin;
+    }));
+    card.states.forEach((at, k) => {
+      const next = card.states[k + 1];
+      if (next) for (let t = 0; t <= 40; t++) ends.free = Math.min(ends.free, room(at.map((v, i) => v + (next[i] - v) * t / 40)));
+      // Where a wall holds the fish, it touches the leg and no more. One step further would be through the wall.
+      if (F.held(card, at).length) { ends.held = Math.max(ends.held, Math.abs(room(at, F.lane - F.pin))); ends.wrong = Math.max(ends.wrong, room(at, F.P / 2)); }
+    });
+  }
+  assert.ok(ends.free > .25, "least room on the way: " + ends.free);
+  assert.ok(ends.held < .03, "gap at a wall that holds: " + ends.held);
+  assert.ok(ends.wrong < -2, "a leg pushed into a wall was not noticed: " + ends.wrong);
+  console.log("least room " + ends.free.toFixed(2) + " mm, worst contact " + ends.held.toFixed(3) + " mm, pushed through " + ends.wrong.toFixed(2) + " mm");
+});
