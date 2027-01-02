@@ -1,5 +1,5 @@
 // Landslide: free a coin from a box in which every bar slides at once.
-// Still missing: tests and the README.
+// Still missing: the boxes of the 7 by 7 floor. make still draws 6 by 6 boxes that have no reset.
 //
 // One plain script for the browser and Node. No clock and no Math.random.
 //
@@ -24,6 +24,16 @@
       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
       return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n);
     };
+  }
+
+  /** The natural logarithm from plain arithmetic, so that every machine gets the same last digit. */
+  function ln(x) {
+    let k = 0, sum = 0;
+    while (x < .75) { x *= 2; k--; }
+    while (x > 1.5) { x /= 2; k++; }
+    const t = (x - 1) / (x + 1), q = t * t;
+    for (let i = 23; i > 0; i -= 2) sum = sum * q + 1 / i;
+    return k * 0.6931471805599453 + 2 * t * sum;
   }
 
   /** Read a board from its picture, one letter per cell: o is the coin, a dot is
@@ -361,7 +371,208 @@
     return null;
   }
 
-  const api = {sides, kit, grades, random, parse, plan, fill, show, tilt, code, graph, solve, replay, nudges, world, blind, least, away, quality, pace, shaken, scatter, moved, risky, make};
+  // ---- The fast part: the same tips on a few whole numbers. The search, the tests and the blind shakers use it. ----
+
+  const clz = Math.clz32;
+
+  /** A box held as lanes. Bar i across lies in row[i] at p[i], upright j in column col[j] at q[j]. The order in a
+   *  lane never changes, so these places say everything. A position packs into one number: the coin's cell, or
+   *  w * h when it is outside, times `unit`, plus one digit for every bar. bits sets the room for E.clean. */
+  function engine(w, h, slot, bits = 16) {
+    const N = w * h, list = () => new Int32Array(12), mask = new Int32Array(Math.max(w, h));
+    const row = list(), xn = list(), xf = list(), p = list(), rx = list(), col = list(), yn = list(), yf = list(), q = list(), ry = list();
+    let nx = 0, ny = 0, cx = 0, cy = 0;
+    const E = {w, h, slot, N, row, xn, xf, p, rx, col, yn, yf, q, ry};
+
+    /** The lengths of the bars in every row from the left and in every column from the back. */
+    E.lay = (x, y) => {
+      nx = ny = 0; E.unit = 1;
+      x.forEach((lens, r) => lens.forEach(n => { row[nx] = r; xn[nx] = n; xf[nx] = (1 << n) - 1; p[nx] = 0; E.unit *= rx[nx++] = w - n + 1; }));
+      y.forEach((lens, c) => lens.forEach(n => { col[ny] = c; yn[ny] = n; yf[ny] = (1 << n) - 1; q[ny] = 0; E.unit *= ry[ny++] = h - n + 1; }));
+      E.nx = nx; E.ny = ny; cx = w; cy = slot;
+    };
+    /** The lanes of a board from parse. */
+    E.lanes = d => {
+      const lane = (axis, room, at, place) => Array.from({length: room}, (_, l) => d.bars.filter(b => b.axis === axis && b[at] === l).sort((a, b) => a[place] - b[place]));
+      return [lane("x", h, "y", "x"), lane("y", w, "x", "y")];
+    };
+    E.load = d => {
+      const [x, y] = E.lanes(d), flat = [x.flat(), y.flat()];
+      E.lay(x.map(l => l.map(b => b.n)), y.map(l => l.map(b => b.n)));
+      flat[0].forEach((b, i) => { p[i] = b.x; }); flat[1].forEach((b, j) => { q[j] = b.y; });
+      [cx, cy] = d.coin;
+    };
+    E.get = () => {
+      let v = cx === w ? N : cy * w + cx;
+      for (let i = 0; i < nx; i++) v = v * rx[i] + p[i];
+      for (let j = 0; j < ny; j++) v = v * ry[j] + q[j];
+      return v;
+    };
+    E.set = v => {
+      for (let j = ny - 1; j >= 0; j--) { const r = ry[j], u = Math.floor(v / r); q[j] = v - u * r; v = u; }
+      for (let i = nx - 1; i >= 0; i--) { const r = rx[i], u = Math.floor(v / r); p[i] = v - u * r; v = u; }
+      if (v === N) { cx = w; cy = slot; } else { cx = v % w; cy = v / w | 0; }
+    };
+    E.out = () => cx === w;
+    /** How far the coin is from the outside, as a glance tells. */
+    E.away = () => cx === w ? 0 : w - cx + Math.abs(slot - cy);
+    E.board = () => {
+      const bars = [];
+      for (let i = 0; i < nx; i++) bars.push({axis: "x", x: p[i], y: row[i], n: xn[i]});
+      for (let j = 0; j < ny; j++) bars.push({axis: "y", x: col[j], y: q[j], n: yn[j]});
+      return {w, h, slot, coin: [cx, cy], bars};
+    };
+
+    // One number per row or column holds the cells that are taken. low: the first cell that a piece at a can slide to.
+    // high: the number of free cells above it, when f holds what lies there and n is the way to the wall.
+    const low = (m, a) => 32 - clz(m & (1 << a) - 1), high = (f, n) => f ? 31 - clz(f & -f) : n;
+    const left = reach => { const m = mask[cy]; let u = low(m, cx); if (cx - u > reach) u = cx - reach; cx = u; if (u < w) mask[cy] = m | 1 << u; };
+    const right = reach => { if (cx === w) return; const m = mask[cy]; let u = high(m >> cx + 1, cy === slot ? w - cx : w - 1 - cx); if (u > reach) u = reach; cx += u; if (cx < w) mask[cy] = m | 1 << cx; };
+    const back = reach => { const m = mask[cx]; let u = low(m, cy); if (cy - u > reach) u = cy - reach; cy = u; mask[cx] = m | 1 << u; };
+    const front = reach => { const m = mask[cx]; let u = high(m >> cy + 1, h - 1 - cy); if (u > reach) u = reach; cy += u; mask[cx] = m | 1 << cy; };
+    /** Side t goes down. Nothing travels more than `reach` cells. A coin outside comes back in on the left tip when its cell is free. */
+    E.tip = (t, reach = 99) => {
+      let wait = t < 2 || cx < w;                  // the coin moves when its turn in the lane comes
+      mask.fill(0);
+      if (t < 2) for (let j = 0; j < ny; j++) { const b = 1 << col[j]; for (let r = q[j], e = r + yn[j]; r < e; r++) mask[r] |= b; }
+      else for (let i = 0; i < nx; i++) { const b = 1 << row[i]; for (let x = p[i], e = x + xn[i]; x < e; x++) mask[x] |= b; }
+      if (t === 0) {
+        for (let i = 0; i < nx; i++) {
+          const y = row[i], a = p[i]; if (wait && y === cy && a > cx) { left(reach); wait = false; }
+          const m = mask[y]; let u = low(m, a); if (a - u > reach) u = a - reach; p[i] = u; mask[y] = m | xf[i] << u;
+        }
+        if (wait) left(reach);
+      } else if (t === 1) {
+        for (let i = nx - 1; i >= 0; i--) {
+          const y = row[i], a = p[i]; if (wait && y === cy && a < cx) { right(reach); wait = false; }
+          const n = xn[i], m = mask[y]; let u = high(m >> a + n, w - n - a); if (u > reach) u = reach; p[i] = a + u; mask[y] = m | xf[i] << a + u;
+        }
+        if (wait) right(reach);
+      } else if (t === 2) {
+        for (let j = 0; j < ny; j++) {
+          const x = col[j], a = q[j]; if (wait && x === cx && a > cy) { back(reach); wait = false; }
+          const m = mask[x]; let u = low(m, a); if (a - u > reach) u = a - reach; q[j] = u; mask[x] = m | yf[j] << u;
+        }
+        if (wait) back(reach);
+      } else {
+        for (let j = ny - 1; j >= 0; j--) {
+          const x = col[j], a = q[j]; if (wait && x === cx && a < cy) { front(reach); wait = false; }
+          const n = yn[j], m = mask[x]; let u = high(m >> a + n, h - n - a); if (u > reach) u = reach; q[j] = a + u; mask[x] = m | yf[j] << a + u;
+        }
+        if (wait) front(reach);
+      }
+    };
+
+    // A table with open addressing finds a position again. Every position has a number in the order it was met.
+    const H = 1 << bits, key = new Float64Array(H), val = new Int32Array(H), used = new Int32Array(H), at = new Float64Array(H);
+    const next = new Int32Array(4 * H), dist = new Int32Array(H), head = new Int32Array(H), link = new Int32Array(4 * H), todo = new Int32Array(H), seen = new Int8Array(H);
+    let stamp = 0;
+    Object.assign(E, {at, next, left: dist, seen});
+    /** All positions that whole tips reach from a list of positions: their number, or 0 when there are more than limit.
+     *  Then E.next holds the four followers of each, E.left the tips still needed or -1, E.seen the glance of E.away
+     *  and E.stuck the number of positions without a way out. */
+    E.clean = (starts, limit = 20000) => {
+      let n = 0, m = 0;
+      stamp++;
+      const find = v => {
+        let k = (v * 0.6180339887498949 % 1) * H | 0;
+        while (used[k] === stamp) { if (key[k] === v) return val[k]; k = k + 1 & H - 1; }
+        used[k] = stamp; key[k] = v; at[n] = v; val[k] = n; dist[n] = head[n] = -1;
+        return n++;
+      };
+      for (const v of starts) find(v);
+      for (let k = 0; k < n; k++) {
+        if (n > limit) return 0;
+        E.set(at[k]); seen[k] = E.away();
+        for (let t = 0; t < 4; t++) if (!seen[k]) next[4 * k + t] = k; else { if (t) E.set(at[k]); E.tip(t); next[4 * k + t] = find(E.get()); }
+      }
+      for (let k = 0; k < n; k++) {
+        if (!seen[k]) { dist[k] = 0; todo[m++] = k; }
+        else for (let e = 4 * k; e < 4 * k + 4; e++) { const u = next[e]; if (u !== k) { link[e] = head[u]; head[u] = e; } }
+      }
+      for (let i = 0; i < m; i++) for (let e = head[todo[i]]; e >= 0; e = link[e]) { const k = e >> 2; if (dist[k] < 0) { dist[k] = dist[todo[i]] + 1; todo[m++] = k; } }
+      E.stuck = n - m; E.size = n;
+      return n;
+    };
+    return E;
+  }
+
+  // A simulated player on the graph that E.clean has just built. He looks one or two tips ahead, likes the coin near
+  // the slot, avoids the last ten positions he remembers, never tips back and forth, and is careless now and then:
+  // every option gets a random bonus that follows the Gumbel law.
+  const noise = Float64Array.from({length: 1024}, (_, k) => -ln(-ln((k + .5) / 1024)));
+  function person(E, dice, limit = 3000, start = 0) {
+    const {next, seen, left} = E, count = E.count || (E.count = new Uint8Array(1 << 20)), memory = [start];
+    count.fill(0, 0, E.size); count[start] = 1;
+    const look = (s, last, depth) => {
+      if (!left[s]) return -5;
+      let best = seen[s] + (count[s] ? 3 : 0);
+      if (depth) for (let t = 0; t < 4; t++) {
+        const u = next[4 * s + t]; if (u === s || t >> 1 === last) continue;
+        const x = look(u, t >> 1, depth - 1) + .3; if (x < best) best = x;
+      }
+      return best;
+    };
+    let s = start, last = -1, k = 0;
+    while (left[s] && k < limit) {
+      const depth = 1 + dice(2);
+      let any = false, best = Infinity, pick = -1, side = 0;
+      for (let t = 0; t < 4; t++) if (next[4 * s + t] !== s && t >> 1 !== last) any = true;
+      for (let t = 0; t < 4; t++) {
+        const u = next[4 * s + t]; if (u === s || any && t >> 1 === last) continue;
+        const v = look(u, t >> 1, depth) + (count[u] ? 3 : 0) - noise[dice(1024)];
+        if (v < best) { best = v; pick = u; side = t >> 1; }
+      }
+      if (pick < 0) return limit;
+      s = pick; last = side; k++; memory.push(s); count[s]++;
+      if (memory.length > 10) count[memory.shift()]--;
+    }
+    return k;
+  }
+  /** Tips that 10 %, half and 90 % of the simulated players need. Null when one of them does not get out. */
+  function effort(E, runs = 200, start = 0) {
+    const dice = random(9), all = [];
+    for (let i = 0; i < runs; i++) { const k = person(E, dice, 3000, start); if (k >= 3000) return null; all.push(k); }
+    all.sort((a, b) => a - b);
+    return [all[runs * .1 | 0], all[runs * .5 | 0], all[runs * .9 | 0]];
+  }
+
+  // Blind shakers, people who do not look: 0 takes any side each time, 1 goes back and forth, 2 and 3 go round and
+  // round, 4 to 7 pull mostly towards one corner. Their strokes end anywhere. 8 to 15 do the same with full strokes.
+  // 16 to 18 roll the box like a wheel, one way, the other way, or either way each time.
+  const shakers = 19, round = [[2, 3, 1, 0], [3, 2, 0, 1]], corner = [[0, 2], [1, 2], [1, 3], [0, 3]];
+  function turn(m, t, dice) {
+    if (!m) return dice(4);
+    const r = dice(100);
+    if (m === 1) return r < 80 ? t ^ 1 : (t < 2 ? 2 : 0) + (r & 1);
+    if (m < 4) return r < 80 ? round[m - 2][t] : dice(4);
+    return corner[m - 4][r & 1] ^ (r >= 80);
+  }
+  /** Over a corner from side a to side b: cleanly, with a few loose steps of both sides, or with both pulling until nothing moves. */
+  function roll(E, a, b, dice) {
+    const way = dice(3);
+    if (way === 1) for (let j = 1 + dice(6); j; j--) E.tip(dice(2) ? a : b, 1 + dice(2));
+    else if (way) for (let v = -1; ;) { E.tip(a); E.tip(b); const u = E.get(); if (u === v) break; v = u; E.tip(dice(2) ? a : b, 1 + dice(5)); }
+    E.tip(b);
+  }
+  /** Share of `runs` tries in which shaker m has the coin out after at most `strokes` strokes from position v.
+   *  1 as soon as more than `most` tries have succeeded. */
+  function share(E, v, m, runs, strokes, dice, most = runs) {
+    let out = 0;
+    for (let n = 0; n < runs; n++) {
+      let t = dice(4);
+      E.set(v);
+      for (let i = 0; i < strokes; i++) {
+        if (m > 15) { const u = round[m < 18 ? (dice(10) ? m - 16 : 17 - m) : dice(2)][t]; roll(E, t, u, dice); t = u; }
+        else { t = turn(m & 7, t, dice); E.tip(t, m > 7 ? 99 : 1 + dice(5)); }
+        if (E.out()) { if (++out > most) return 1; break; }
+      }
+    }
+    return out / runs;
+  }
+
+  const api = {sides, kit, grades, random, parse, plan, fill, show, tilt, code, graph, solve, replay, nudges, world, blind, least, away, quality, pace, shaken, scatter, moved, risky, make,
+    ln, engine, person, effort, shakers, share, turn, roll};
   globalThis.Landslide = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
