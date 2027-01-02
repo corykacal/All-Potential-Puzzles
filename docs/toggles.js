@@ -115,8 +115,8 @@
     const body=inset=>G.rectangle(.72*p-2*inset,1.26*p-2*inset,1.8-inset)
       .map(([x,y])=>[x,y+.32*p]);
     const grip=inset=>G.rectangle(.32*p-2*inset,.32*p-2*inset,1.25-inset);
-    return G.loft([body(0),0],[body(0),4.4],[body(.6),5],[grip(0),5],
-      [grip(0),10.5],[grip(.5),11]);
+    return G.bevel(G.loft([body(0),0],[body(0),4.4],[body(.6),5],[grip(0),5],
+      [grip(0),10.5],[grip(.5),11]));
   }
   function gauge(p,label) {
     const cuts=[];

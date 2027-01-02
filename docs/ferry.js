@@ -271,7 +271,8 @@
     const upper=[[r,0],[r,r+pitch],[gap/2,r+pitch],[gap/2,r],[-r,r],[-r,0],
       ...ring.slice(0,37).reverse()];
     const lower=[[-r,0],[-r,-r],[r,-r],[r,0],ring[0],...ring.slice(36).reverse()];
-    return G.extrude([upper.map(pose),lower.map(pose)],height);
+    const halves=[upper.map(pose),lower.map(pose)];
+    return G.bevelBoth(G.extrude(halves,height),height,halves);
   }
   // Match the key about its bounding-box center in the same order as
   // G.assemble: flip about X first, then turn counterclockwise about Z.
@@ -363,7 +364,7 @@
       const parts=[G.part("Tray",G.tray(n*p,n*p,floor,rim,2.6),dark,[0,0,(floor+rim)/2])];
       masks.forEach((mask,i)=>{
         const xy=cells(mask,n).map(([x,y])=>[x,n-1-y,0]);
-        const mesh=i?G.blocks(xy,p,gap,h):keyMesh(xy,p,gap,h,radius);
+        const mesh=i?G.bevelBoth(G.blocks(xy,p,gap,h),h):keyMesh(xy,p,gap,h,radius);
         const {lo,hi}=G.bounds(mesh.v);
         const color=i===0?colors[0]:colors[1+(i-1)%(colors.length-1)];
         parts.push(G.part(i?pieces[i]:"Key P",mesh,color,

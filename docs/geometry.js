@@ -148,6 +148,19 @@
   // Triangulate the cap of each simple sector, keeping shared seam edges.
   // Integer micrometre coordinates keep orientation tests exact at this scale.
   const orient=([x,y],[a,b],[c,d])=>(a-x)*(d-y)-(b-y)*(c-x);
+  function ears(loop,emit) {
+    loop=loop.slice();
+    while (loop.length>=3) {
+      const i=loop.findIndex((b,i)=>{
+        const a=loop[(i+loop.length-1)%loop.length], c=loop[(i+1)%loop.length];
+        return orient(a,b,c)>0 && !loop.some(p=>p!==a && p!==b && p!==c &&
+          orient(a,b,p)>=0 && orient(b,c,p)>=0 && orient(c,a,p)>=0);
+      });
+      if (i<0) throw Error("The slot could not be triangulated. Increase its spacing.");
+      emit(loop[(i+loop.length-1)%loop.length],loop[i],loop[(i+1)%loop.length]);
+      loop.splice(i,1);
+    }
+  }
   function extrude(sectors,h) {
     const m=new Mesh(), edges=new Map();
     for (const polygon of sectors) {
@@ -160,20 +173,70 @@
         const u=m.index(bottom(a)), v=m.index(bottom(b));
         if (!edges.delete(v+"-"+u)) edges.set(u+"-"+v,[bottom(a),bottom(b),top(b),top(a)]);
       });
-      while (loop.length>=3) {
-        const i=loop.findIndex((b,i)=>{
-          const a=loop[(i+loop.length-1)%loop.length], c=loop[(i+1)%loop.length];
-          return orient(a,b,c)>0 && !loop.some(p=>p!==a && p!==b && p!==c &&
-            orient(a,b,p)>=0 && orient(b,c,p)>=0 && orient(c,a,p)>=0);
-        });
-        if (i<0) throw Error("The slot could not be triangulated. Increase its spacing.");
-        const a=loop[(i+loop.length-1)%loop.length], b=loop[i], c=loop[(i+1)%loop.length];
-        m.tri(top(a),top(b),top(c)); m.tri(bottom(c),bottom(b),bottom(a));
-        loop.splice(i,1);
-      }
+      ears(loop,(a,b,c)=>{ m.tri(top(a),top(b),top(c)); m.tri(bottom(c),bottom(b),bottom(a)); });
     }
     for (const edge of edges.values()) m.quad(...edge);
     return m;
+  }
+  // Bevel the edge that is printed against the bed. The first layer spreads
+  // as it is squashed down, and a sliding piece would carry that lip into its
+  // clearance. Each outline point moves inward at 45 degrees. `near` picks the
+  // points to move, for a part where only some edges meet another part. Give
+  // the `sectors` of an extruded part to triangulate its narrowed base afresh.
+  function bevel(mesh,near=()=>true,sectors,d=.4) {
+    const {v,f}=mesh, next=new Map(), last=new Map(), inset=new Map();
+    const flat=face=>face.every(i=>v[i][2]===0);
+    for (const face of f) if (flat(face)) face.forEach((a,k)=>{
+      const b=face[(k+1)%3];
+      if (last.get(a)?.delete(b)) return;
+      if (!last.has(b)) last.set(b,new Set());
+      last.get(b).add(a);
+    });
+    // What is left are the outline edges. Seen from above the solid is on the
+    // right of each, because faces on the bed look down.
+    for (const [b,from] of last) for (const a of from) next.set(a,b);
+    const before=new Map([...next].map(([a,b])=>[b,a]));
+    const unit=(a,b)=>{ const x=v[b][0]-v[a][0],y=v[b][1]-v[a][1],n=Math.hypot(x,y); return [x/n,y/n]; };
+    for (const [i,j] of next) {
+      if (!near(v[i])) continue;
+      const [a,b]=unit(before.get(i),i), [c,e]=unit(i,j), k=d/(1+a*c+b*e);
+      inset.set(i,[v[i][0]+k*(b+e),v[i][1]-k*(a+c),0]);
+    }
+    const base=sectors?.map(s=>s.map(([x,y])=>mesh.index([x,y,0])));
+    const low=new Map([...inset].map(([i,p])=>[i,mesh.index(p)]));
+    if (sectors) {
+      mesh.f=f.filter(face=>!flat(face));
+      for (const ids of base) {
+        const loop=ids.map(i=>low.get(i)??i).map(i=>Object.assign(v[i].map(x=>Math.round(x*1e6)),{i}));
+        if (loop.reduce((s,p,i)=>s+orient([0,0],p,loop[(i+1)%loop.length]),0)<0) loop.reverse();
+        ears(loop,(a,b,c)=>mesh.f.push([c.i,b.i,a.i]));
+      }
+    } else for (const face of f) if (flat(face)) {
+      face.forEach((i,k)=>{ face[k]=low.get(i)??i; });
+      if (orient(...face.map(i=>v[i]))>-1e-9) throw Error("The bevel does not fit this outline.");
+    }
+    // The old outline rises to the top of the bevel and keeps the side walls.
+    const join=[];
+    for (const [i,j] of next) {
+      if (low.has(i) && low.has(j)) join.push([low.get(j),low.get(i),i],[low.get(j),i,j]);
+      else if (low.has(i)) join.push([j,low.get(i),i]);
+      else if (low.has(j)) join.push([low.get(j),i,j]);
+    }
+    for (const i of inset.keys()) v[i]=[v[i][0],v[i][1],d];
+    mesh.f.push(...join);
+    mesh.ids=new Map(v.map((p,i)=>[p.map(x=>Math.round(x*1e6)).join(),i]));
+    return mesh;
+  }
+  // Bevel both faces of a flat piece that can be turned over, so that its
+  // mirror image is still the same solid.
+  function bevelBoth(mesh,height,sectors) {
+    const turn=m=>{
+      m.v=m.v.map(([x,y,z])=>[x,y,Math.round((height-z)*1e6)/1e6]);
+      for (const face of m.f) face.reverse();
+      m.ids=new Map(m.v.map((p,i)=>[p.map(x=>Math.round(x*1e6)).join(),i]));
+      return m;
+    };
+    return turn(bevel(turn(bevel(mesh,undefined,sectors)),undefined,sectors));
   }
   // Assembly positions refer to the centre of each part's bounding box.
   function part(name,mesh,color,center,rotate=0,invert=false) {
@@ -228,5 +291,5 @@
     return buffer;
   }
   globalThis.PuzzleGeometry={Mesh,tau,range,normal,cross,dot,sub,bounds,check,rectangle,circle,loft,
-    peg,tray,domino,blocks,extrude,part,assemble,plate,stl};
+    peg,tray,domino,blocks,extrude,bevel,bevelBoth,part,assemble,plate,stl};
 })();

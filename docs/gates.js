@@ -66,7 +66,7 @@
   function thickenKey(result,extra) {
     const key=result.parts[1], size=key.size.slice();
     size[2]+=extra;
-    const v=key.v.map(([x,y,z])=>[x,y,z?size[2]:0]);
+    const v=key.v.map(([x,y,z])=>[x,y,z>key.size[2]/2?z+extra:z]);
     const poses=new Map();
     function replace(parts) {
       const k=parts[1], [x,y,z]=k.center;

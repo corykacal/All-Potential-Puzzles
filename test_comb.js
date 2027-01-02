@@ -266,6 +266,12 @@ function verify(result) {
       boundary.add(cells.includes(u)?v:u);
     assert.ok(boundary.size>=3);
   }
+  // Push two wrong neighbors as far apart as their bores allow, including the
+  // turn two offset bores permit. They must still collide, with room for 0.1 mm
+  // of print error on each tile. See the planar errors in comb_puzzle.md.
+  const tip=11.3, reach=Math.SQRT1_2*tip/(20*Math.SQRT2);
+  const give=recipe.params.gap/2*(Math.hypot(.5+reach,reach)+Math.hypot(.5-reach,reach));
+  assert.ok(2*give+.2<1.2*scale,"bore play could admit a wrong fit");
   transfer(tiles,goal,result);
   const archive=Buffer.from(puzzle3mf(plate));
   assert.equal(archive.toString().match(/<object /g).length,10);
@@ -287,8 +293,11 @@ function verify(result) {
 const goals=new Set([
   verify(PuzzleLab.generate("comb",1,1,42)),
   verify(PuzzleLab.generate("comb",0,0,100,{pitch:30,gap:.15,floor:2.4},"specs")),
-  verify(PuzzleLab.generate("comb",2,2,883,{pitch:48,gap:.25,floor:4})),
-  verify(PuzzleLab.generate("comb",3,1,101,{pitch:37},"none"))
+  verify(PuzzleLab.generate("comb",2,2,883,{pitch:48,gap:.6,floor:4})),
+  verify(PuzzleLab.generate("comb",3,1,101,{pitch:37},"none")),
+  verify(PuzzleLab.generate("comb",1,0,7,{pitch:30,gap:.6,floor:4},"none")),
+  // Links saved before the allowance grew still carry 0.20 mm.
+  verify(PuzzleLab.generate("comb",1,1,42,{pitch:36,gap:.2,floor:3}))
 ]);
 assert.equal(goals.size,4);
 console.log("Crossgrain recovered from shuffled STL parts, both fits and four-lift transfer verified.");
