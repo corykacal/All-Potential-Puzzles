@@ -3,8 +3,10 @@ import Lean
 /-!
 # One loose part that follows a floor plan
 
-WORK IN PROGRESS. The main statement `free_iff` is proved: the contacts leave free exactly
-the positions in `Space`. The list at the end says what is still unproved.
+The main statement `free_iff` is proved: the contacts leave free exactly the positions in
+`Space`. `window_only`, `windows_apart` and `window_needed` say that each window removes a
+patch of its own wall and nothing else. `contacts_escape` says that every contact is open in
+one direction.
 
 The plan is to check the exact part of the theorem that one loose rigid part in one
 room can carry any pattern of loops and patches. The written proof is
@@ -2033,6 +2035,185 @@ theorem free_iff {N : R} (hN : 0 < N) (n m : Nat) (S : Nat → Nat → Bool) (P 
           subst ij
           exact h p (List.mem_range.mp (List.mem_filter.mp hp).1) (List.mem_filter.mp hp).2 g.2.2.2.2.2
 
+/-! ## Escape directions -/
+
+/-- A region that is only bounded sideways goes on forever downwards. -/
+theorem flat_escapes (s0 s1 s2 s3 : R) (h0 : 0 < s0) (first : List (Cut R)) (rest : List (Half R))
+    (f g : Half R → R) (k : Half R → R) (h : ∀ c ∈ first, 0 ≤ c.c) :
+    (⟨s0, s1, s2, s3, first ++ rest.map (fun h => ⟨f h, g h, 0, k h⟩), 0, 0, -1⟩ : Field R).Escapes := by
+  refine ⟨h0, fun e => ?_, ?_⟩
+  · have e3 : (-1 : R) = 0 := e.2.2
+    have o := zero_lt_one (R := R)
+    lin only [e3, o]
+  · intro c hc
+    rcases List.mem_append.mp hc with hc | hc
+    · have g := h c hc
+      show c.a * 0 + c.b * 0 + c.c * (-1) ≤ 0
+      lin only [g]
+    · obtain ⟨t, _, rfl⟩ := List.mem_map.mp hc
+      show f t * 0 + g t * 0 + 0 * (-1) ≤ (0 : R)
+      lin only []
+
+theorem tie_escapes : ∀ F ∈ (tie : List (Field R)), F.Escapes := by
+  have o := zero_lt_one (R := R)
+  unfold tie
+  simp only [List.forall_mem_cons, all_nil, and_true]
+  refine ⟨⟨o, fun e => ?_, ?_⟩, ⟨o, fun e => ?_, ?_⟩⟩
+  · have g : (-1 : R) = 0 := e.2.1
+    lin only [g, o]
+  · simp only [List.forall_mem_cons, all_nil, and_true]
+    lin only [o]
+  · have g : (1 : R) = 0 := e.2.1
+    lin only [g, o]
+  · simp only [List.forall_mem_cons, all_nil, and_true]
+    lin only [o]
+
+theorem pages_escape (m : Nat) : ∀ F ∈ (pages m : List (Field R)), F.Escapes := by
+  have o := zero_lt_one (R := R)
+  unfold pages atTop
+  simp only [List.forall_mem_append, List.forall_mem_cons, all_nil, and_true, List.forall_mem_map]
+  refine ⟨⟨⟨⟨⟨o, fun e => ?_, ?_⟩, ⟨o, fun e => ?_, ?_⟩, ⟨o, fun e => ?_, ?_⟩, ⟨o, fun e => ?_, ?_⟩,
+    ⟨o, fun e => ?_, ?_⟩, ⟨o, fun e => ?_, ?_⟩, ⟨o, fun e => ?_, ?_⟩⟩, fun i _ => ⟨o, fun e => ?_, ?_⟩⟩,
+    fun j _ => ⟨o, fun e => ?_, ?_⟩⟩, fun j _ => ⟨o, fun e => ?_, ?_⟩⟩
+  all_goals first
+    | (have g := e.2.2; simp only at g; exact (show False by lin only [g, o]).elim)
+    | (have g := e.1; simp only at g; exact (show False by lin only [g, o]).elim)
+    | simp only [List.forall_mem_cons, all_nil, and_true]
+  all_goals repeat' refine And.intro ?_ ?_
+  all_goals lin only [o]
+
+theorem ground_escapes (n m : Nat) : ∀ F ∈ (ground n m : List (Field R)), F.Escapes := by
+  intro F hF
+  have o := zero_lt_one (R := R)
+  rcases List.mem_append.mp hF with h | h
+  · obtain ⟨t, _, rfl⟩ := List.mem_map.mp h
+    exact flat_escapes 1 0 0 0 o [] t _ _ _ (all_nil.mpr trivial)
+  · obtain ⟨t, _, rfl⟩ := List.mem_map.mp h
+    exact flat_escapes 1 0 0 0 o [⟨0, 0, 1, 1⟩] t _ _ _
+      (List.forall_mem_cons.mpr ⟨le_of_lt o, all_nil.mpr trivial⟩)
+
+theorem disc_escapes (n m : Nat) (S : Nat → Nat → Bool) (j : Nat) :
+    ∀ F ∈ (disc n m S j : List (Field R)), F.Escapes := by
+  intro F hF
+  obtain ⟨t, _, rfl⟩ := List.mem_map.mp hF
+  have o := zero_lt_one (R := R)
+  have a := sq_nonneg (nat j : R)
+  have b := sq_nonneg (nat j - 1 : R)
+  have hs : 0 < 2 * (nat j * nat j) + (1 : R) := by lin only [a, o]
+  have hk : 0 ≤ 2 * (nat j * nat j) - 2 * nat j + (1 : R) := by lin only [a, b]
+  exact flat_escapes _ _ _ _ hs [⟨_, _, _, _⟩] t _ _ _
+    (List.forall_mem_cons.mpr ⟨mul_nonneg (le_of_lt hs) hk, all_nil.mpr trivial⟩)
+
+theorem window_escapes (m j p : Nat) : (window m j p : Field R).Escapes := by
+  have o := zero_lt_one (R := R)
+  have M0 := nat_nonneg (R := R) m
+  have M2 := mul_nonneg M0 M0
+  have M3 := mul_nonneg M0 M2
+  have M4 := mul_nonneg M0 M3
+  have M5 := mul_nonneg M0 M4
+  refine ⟨?_, fun e => ?_, ?_⟩
+  · show 0 < 8 * ((nat m + 1) * (nat m + 1)) - (1 : R)
+    lin only [M0, M2, o]
+  · have g : -(8 * ((nat m + 1) * (nat m + 1)) - (1 : R)) = 0 := e.2.2
+    lin only [g, M0, M2, o]
+  · unfold window
+    simp only [List.forall_mem_cons, all_nil, and_true]
+    repeat' refine And.intro ?_ ?_
+    all_goals lin only [M0, M2, M3, M4, M5, o]
+
+/-- Every contact is open in its escape direction. Two opposing rods can carry it out. -/
+theorem contacts_escape (n m : Nat) (S : Nat → Nat → Bool) :
+    ∀ F ∈ (contacts n m S : List (Field R)), F.Escapes := by
+  unfold contacts
+  simp only [List.forall_mem_append]
+  refine ⟨⟨⟨⟨tie_escapes, pages_escape m⟩, ground_escapes n m⟩, fun F hF => ?_⟩, fun F hF => ?_⟩
+  · obtain ⟨j, _, hF⟩ := List.mem_bind.mp hF
+    exact disc_escapes n m S j F hF
+  · obtain ⟨j, _, hF⟩ := List.mem_bind.mp hF
+    obtain ⟨p, _, rfl⟩ := List.mem_map.mp hF
+    exact window_escapes m j p
+
+/-! ## Every window removes something, and no two remove the same position -/
+
+/-- Two different windows never stop the same position on a wall. -/
+theorem windows_apart {N : R} (hN : 0 < N) {n m i j p j' p' : Nat} (hj : j ≤ m) (hp : p < n)
+    (hj' : j' ≤ m) (hp' : p' < n) (hi : i ≤ m) (P : Pose R) (d0 : 0 ≤ P.d) (d1 : P.d ≤ N)
+    (page : OnPage i P) (wall : OnWall n m N P.x P.y)
+    (h : (window m j p : Field R).blocks N P) (h' : (window m j' p' : Field R).blocks N P) :
+    j = j' ∧ p = p' := by
+  obtain ⟨e, _, _, a, b, _⟩ := window_only hN hj hp hi P d0 d1 page wall h
+  obtain ⟨e', _, _, a', b', _⟩ := window_only hN hj' hp' hi P d0 d1 page wall h'
+  subst e
+  subst e'
+  have c := same_column hN (le_of_lt a) (le_of_lt b) a' b'
+  have f : p * (m+2) = p' * (m+2) := by
+    unfold col at c
+    omega
+  exact ⟨rfl, Nat.eq_of_mul_eq_mul_right (by omega) f⟩
+
+/-- Every window is needed. Some position is stopped by this window and by no other contact.
+It is the center of the hole. With the common denominator `2` all its numbers are whole. -/
+theorem window_needed (n m : Nat) (S : Nat → Nat → Bool) {j p : Nat} (hj : j ≤ m) (hp : p < n)
+    (hS : S j p = true) : (window m j p : Field R) ∈ contacts n m S ∧
+      ∃ P : Pose R, (window m j p : Field R).blocks 2 P ∧
+        ∀ F ∈ contacts n m S, F.blocks 2 P → F = window m j p := by
+  refine ⟨List.mem_append_right _ (List.mem_bind.mpr ⟨j, List.mem_range.mpr (Nat.lt_succ_of_le hj),
+    List.mem_map.mpr ⟨p, List.mem_filter.mpr ⟨List.mem_range.mpr hp, hS⟩, rfl⟩⟩), ?_⟩
+  have o := zero_lt_one (R := R)
+  have hN : 0 < (2 : R) := by lin only [o]
+  have M0 := nat_nonneg (R := R) m
+  have M2 := mul_nonneg M0 M0
+  have M3 := mul_nonneg M0 M2
+  let P : Pose R := ⟨2 * nat (col m j p) + 1, -(2 * (nat j * nat j)), 1, -(nat j * nat j) - 1,
+    nat j - (2 * nat (col m j p) + 1), nat j * nat j⟩
+  have tied : P.y + 2 * P.w3 = 0 := by
+    show -(2 * (nat j * nat j)) + 2 * (nat j * nat j) = (0 : R)
+    ring
+  have page : OnPage j P := by
+    constructor
+    · show 2 * nat (col m j p) + 1 + (nat j - (2 * nat (col m j p) + 1)) = nat j * (1 : R)
+      ring
+    · show -(2 * (nat j * nat j)) - (-(nat j * nat j) - 1) = (1 - nat j * nat j) * (1 : R)
+      ring
+  have hy : P.y = height (top m) 2 (col m j p) P.x := by
+    rw [step_height hj]
+    show -(2 * (nat j * nat j)) = -(nat j * nat j * 2) -
+      nat j * (2 * (2 * nat (col m j p) + 1) - (2 * nat (col m j p) + 1) * (2 : R))
+    ring
+  have x0 : nat (col m j p) * 2 ≤ P.x := by
+    show nat (col m j p) * 2 ≤ 2 * nat (col m j p) + (1 : R)
+    lin only [o]
+  have x1 : P.x ≤ (nat (col m j p) + 1) * 2 := by
+    show 2 * nat (col m j p) + 1 ≤ (nat (col m j p) + 1) * (2 : R)
+    lin only [o]
+  have hole : Hole m j p 2 P := by
+    refine ⟨x0, x1, hy, ?_, ?_, ?_, ?_, ?_⟩
+    all_goals simp only [P]
+    all_goals lin only [M0, M2, M3, o]
+  have wall : OnWall n m 2 P.x P.y :=
+    Or.inl ⟨col m j p, Nat.le_of_lt (col_lt hj hp), x0, x1, Or.inr (Or.inl hy)⟩
+  have b := hole_blocks m j p P page hole
+  refine ⟨P, b, fun F hF k => ?_⟩
+  have d0 : 0 ≤ P.d := le_of_lt o
+  have d1 : P.d ≤ 2 := by show (1 : R) ≤ 2; lin only [o]
+  have inp : InPage n m S j 2 P.x P.y := by
+    have hb := height_bounds (top_bounds (R := R) m) x0 x1
+    exact ⟨by lin only [hy, hb.1, hN], _, Nat.le_of_lt (col_lt hj hp), x0, x1, Or.inl (by lin only [hy])⟩
+  unfold contacts at hF
+  rcases List.mem_append.mp hF with hF | hF
+  · rcases List.mem_append.mp hF with hF | hF
+    · rcases List.mem_append.mp hF with hF | hF
+      · rcases List.mem_append.mp hF with hF | hF
+        · exact ((tie_free 2 P).mpr tied F hF k).elim
+        · exact ((pages_free 2 m P).mpr ⟨d0, d1, j, hj, page⟩ F hF k).elim
+      · exact ((ground_free hN n m P).mpr ⟨wall_in_plan hN n m wall, fun _ => wall⟩ F hF k).elim
+    · exact ((discs_free hN n m S P j hj tied d0 page).mpr (fun _ => inp) F hF k).elim
+  · obtain ⟨j', hj', hF⟩ := List.mem_bind.mp hF
+    obtain ⟨p', hp', rfl⟩ := List.mem_map.mp hF
+    obtain ⟨e, e'⟩ := windows_apart hN hj hp (Nat.le_of_lt_succ (List.mem_range.mp hj'))
+      (List.mem_range.mp (List.mem_filter.mp hp').1) hj P d0 d1 page wall b k
+    rw [e, e']
+
 /-! ## Whole numbers are an example -/
 
 instance : Num Int where
@@ -2057,10 +2238,10 @@ instance : Num Int where
 /-- Three rooms with the pages "hall alone", AB, BC and AC need 182 contacts. -/
 example : (contacts (R := Int) 3 3 fun j p => j != 0 && (p != (j+1) % 3)).length = 182 := by rfl
 
-/-! ## What is missing
-
-1. Every contact is open in its escape direction, so two opposing rods can carry it out.
-2. Every hole contains a position, so every window removes something.
--/
+#print axioms free_iff
+#print axioms window_only
+#print axioms window_needed
+#print axioms windows_apart
+#print axioms contacts_escape
 
 end OneBody
