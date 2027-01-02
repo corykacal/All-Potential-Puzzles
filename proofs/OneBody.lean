@@ -821,6 +821,9 @@ def isRoom (m c : Nat) : Bool := c % (m+2) != 0
 /-- The room above column `c`, counted from zero. -/
 def roomOf (m c : Nat) : Nat := (c-1) / (m+2)
 
+/-- The column that carries step `j` of room `p`. -/
+def col (m j p : Nat) : Nat := p * (m+2) + 1 + j
+
 /-- Page `j` opens the room above column `c`. -/
 def isOpen (m : Nat) (S : Nat → Nat → Bool) (j c : Nat) : Bool := isRoom m c && S j (roomOf m c)
 
@@ -948,7 +951,7 @@ the wall between the hall and the room, on step `j` of that room. -/
 def window (m j p : Nat) : Field R :=
   let E : R := 8 * ((nat m + 1) * (nat m + 1))
   let q : R := 4 * (nat m + 1)
-  let c : R := nat (p * (m+2) + 1 + j)
+  let c : R := nat (col m j p)
   let k1 : R := q * (4 * ((nat m + 1) * (nat m + 1))) * (2 * c + 1) - q * nat j
   let k2 : R := -(q * E * (nat j * nat j)) - 2 * (nat m + 1)
   ⟨E - 1, 0, 0, -1,
@@ -971,7 +974,7 @@ step, the center of the patch is `x = c + 1/2`, `y = -j^2`, `d = 1/2`. -/
 def Hole (m j p : Nat) (N : R) (P : Pose R) : Prop :=
   let E : R := 8 * ((nat m + 1) * (nat m + 1))
   let q : R := 4 * (nat m + 1)
-  let c : Nat := p * (m+2) + 1 + j
+  let c : Nat := col m j p
   let a1 : R := E * (2 * P.x - (2 * nat c + 1) * N) + 2 * nat j * (N - 2 * P.d)
   let a2 : R := 2 * E * (P.y + nat j * nat j * N) + N - 2 * P.d
   nat c * N ≤ P.x ∧ P.x ≤ (nat c + 1) * N ∧ P.y = height (top m) N c P.x ∧
@@ -1660,6 +1663,266 @@ theorem discs_free {N : R} (hN : 0 < N) (n m : Nat) (S : Nat → Nat → Bool) (
     subst ij
     exact a.mpr (h d1) t ht g
 
+/-! ## Group 5, the windows -/
+
+/-- Two comparisons are the same when their gaps differ by positive factors. -/
+theorem same_gap {a b A B e k : R} (hk : 0 < k) (he : 0 < e) (h : k * a - k * b = e * A - e * B) :
+    a < b ↔ A < B := by
+  constructor
+  · intro g
+    refine (scale_lt he).mp ?_
+    have g := (scale_lt hk).mpr g
+    lin only [g, h]
+  · intro g
+    refine (scale_lt hk).mp ?_
+    have g := (scale_lt he).mpr g
+    lin only [g, h]
+
+/-- The five half spaces of a window, written out. -/
+theorem window_blocks {N E q c : R} (m j p : Nat) (P : Pose R)
+    (hE : E = 8 * ((nat m + 1) * (nat m + 1))) (hq : q = 4 * (nat m + 1))
+    (hc : c = nat (col m j p)) :
+    (window m j p : Field R).blocks N P ↔
+      q * (E * (2 * P.x - (2 * c + 1) * N) - 2 * (P.x + P.w2) + 2 * nat j * (N - P.d)) < 2 * N ∧
+      -(2 * N) < q * (E * (2 * P.x - (2 * c + 1) * N) - 2 * (P.x + P.w2) + 2 * nat j * (N - P.d)) ∧
+      q * (2 * E * (P.y + nat j * nat j * N) - 2 * (P.y - P.w1) - 2 * (nat j * nat j) * P.d + N) < 2 * N ∧
+      -(2 * N) < q * (2 * E * (P.y + nat j * nat j * N) - 2 * (P.y - P.w1) - 2 * (nat j * nat j) * P.d + N) ∧
+      2 * E * q * P.d < (E * q + 2) * N := by
+  have m0 := nat_nonneg (R := R) m
+  have m2 := mul_nonneg m0 m0
+  have e1 : 0 < E - 1 := by lin only [hE, m0, m2, zero_lt_one (R := R)]
+  have f1 : (E - 1) * P.x + P.w2 * (-1) - P.w3 * 0 = E * P.x - (P.x + P.w2) := by ring
+  have f2 : (E - 1) * P.y + P.w3 * 0 - P.w1 * (-1) = E * P.y - (P.y - P.w1) := by ring
+  have f3 : (E - 1) * P.d + P.w1 * 0 - P.w2 * 0 = (E - 1) * P.d := by ring
+  have hE2 : 2 * (4 * (((nat m : R) + 1) * (nat m + 1))) = E := by rw [hE]; ring
+  have hq2 : 2 * (2 * ((nat m : R) + 1)) = q := by rw [hq]; ring
+  unfold Field.blocks window
+  simp only [List.forall_mem_cons, all_nil, and_true, Field.v1, Field.v2, Field.v3]
+  rw [← hE, ← hq, ← hc, f1, f2, f3]
+  generalize 4 * (((nat m : R) + 1) * (nat m + 1)) = E2 at hE2 ⊢
+  generalize 2 * ((nat m : R) + 1) = q2 at hq2 ⊢
+  subst hE2
+  subst hq2
+  have two : (0 : R) < 2 := by lin only [zero_lt_one (R := R)]
+  have one : (0 : R) < 1 := zero_lt_one
+  refine and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_ ?_)))
+  · exact same_gap two e1 (by ring)
+  · exact same_gap two e1 (by ring)
+  · exact same_gap two e1 (by ring)
+  · exact same_gap two e1 (by ring)
+  · exact same_gap one e1 (by ring)
+
+theorem col_mod {m j p : Nat} (hj : j ≤ m) : (col m j p - 1) % (m+2) = j := by
+  have e : col m j p - 1 = j + p * (m+2) := by unfold col; omega
+  rw [e, Nat.add_mul_mod_self_right]
+  exact Nat.mod_eq_of_lt (by omega)
+
+theorem col_mod' {m j p : Nat} (hj : j ≤ m) : col m j p % (m+2) = j + 1 := by
+  have e : col m j p = (j + 1) + p * (m+2) := by unfold col; omega
+  rw [e, Nat.add_mul_mod_self_right]
+  exact Nat.mod_eq_of_lt (by omega)
+
+theorem col_lt {n m j p : Nat} (hj : j ≤ m) (hp : p < n) : col m j p < n * (m+2) := by
+  have e := Nat.mul_le_mul_right (m+2) (Nat.succ_le_of_lt hp)
+  rw [Nat.succ_mul] at e
+  unfold col
+  omega
+
+/-- Over step `j` the top side of the hall is the line with normal `(2j, 1)` through the
+middle point `(c + 1/2, -j^2)`. -/
+theorem step_height {m j p : Nat} (hj : j ≤ m) (N x : R) :
+    height (top m) N (col m j p) x =
+      -(nat j * nat j * N) - nat j * (2 * x - (2 * nat (col m j p) + 1) * N) := by
+  have e1 : (top m (col m j p) : R) = -(nat j * (nat j - 1)) := by
+    unfold top; rw [col_mod hj]
+  have e2 : (top m (col m j p + 1) : R) = -((nat j + 1) * nat j) := by
+    unfold top
+    rw [Nat.add_sub_cancel, col_mod' hj, nat_succ]
+    ring
+  unfold height
+  rw [e1, e2]
+  ring
+
+section Near
+
+variable {N M d X Y : R}
+
+/-- A window sees only points whose `x` is close to the middle of its step. Here `X` is
+`2x - (2c+1) N`. -/
+theorem near_x {i j : R} (hN : 0 < N) (i0 : 0 ≤ i) (iM : i ≤ M) (j0 : 0 ≤ j) (jM : j ≤ M)
+    (d0 : 0 ≤ d) (d1 : d ≤ N)
+    (h1 : 4 * (M+1) * (8 * ((M+1) * (M+1)) * X - 2 * (i * d) + 2 * j * (N - d)) < 2 * N)
+    (h2 : -(2 * N) < 4 * (M+1) * (8 * ((M+1) * (M+1)) * X - 2 * (i * d) + 2 * j * (N - d))) :
+    -N < X ∧ X < N := by
+  have n0 := le_of_lt hN
+  have M0 : 0 ≤ M := le_trans i0 iM
+  have H0 : 0 ≤ M + 1 := by lin only [M0, zero_lt_one (R := R)]
+  have H3 := mul_nonneg H0 (mul_nonneg H0 H0)
+  have m1 := mul_nonneg M0 n0
+  have m2 := mul_nonneg M0 m1
+  have m3 := mul_nonneg M0 m2
+  constructor
+  · intro k
+    have a := mul_nonneg H3 (sub_nonneg k)
+    have b := mul_nonneg H0 (mul_nonneg i0 d0)
+    have c := mul_nonneg H0 (mul_nonneg (sub_nonneg jM) n0)
+    have e := mul_nonneg H0 (mul_nonneg j0 d0)
+    lin only [h2, a, b, c, e, m1, m2, m3, hN]
+  · intro k
+    have a := mul_nonneg H3 (sub_nonneg k)
+    have b := mul_nonneg H0 (mul_nonneg (sub_nonneg iM) n0)
+    have c := mul_nonneg H0 (mul_nonneg i0 (sub_nonneg d1))
+    have e := mul_nonneg H0 (mul_nonneg j0 (sub_nonneg d1))
+    lin only [h1, a, b, c, e, m1, m2, m3, hN]
+
+/-- A window sees only points whose `y` is close to the middle of its step. Here `Y` is
+`y + j^2 N`. -/
+theorem near_y {i j : R} (hN : 0 < N) (i0 : 0 ≤ i) (iM : i ≤ M) (j0 : 0 ≤ j) (jM : j ≤ M)
+    (d0 : 0 ≤ d) (d1 : d ≤ N)
+    (h1 : 4 * (M+1) * (2 * (8 * ((M+1) * (M+1))) * Y - 2 * ((1 - i * i) * d) - 2 * (j * j) * d + N) < 2 * N)
+    (h2 : -(2 * N) <
+      4 * (M+1) * (2 * (8 * ((M+1) * (M+1))) * Y - 2 * ((1 - i * i) * d) - 2 * (j * j) * d + N)) :
+    -N < Y ∧ Y < N := by
+  have n0 := le_of_lt hN
+  have M0 : 0 ≤ M := le_trans i0 iM
+  have H0 : 0 ≤ M + 1 := by lin only [M0, zero_lt_one (R := R)]
+  have H3 := mul_nonneg H0 (mul_nonneg H0 H0)
+  have m1 := mul_nonneg M0 n0
+  have m2 := mul_nonneg M0 m1
+  have m3 := mul_nonneg M0 m2
+  constructor
+  · intro k
+    have a := mul_nonneg H3 (sub_nonneg k)
+    have b := mul_nonneg H0 d0
+    have c := mul_nonneg H0 (mul_nonneg (mul_nonneg j0 j0) d0)
+    have e := mul_nonneg H0 (mul_nonneg (mul_nonneg i0 i0) (sub_nonneg d1))
+    have f := mul_nonneg H0 (mul_nonneg (mul_nonneg (sub_nonneg iM) (show 0 ≤ M + i by lin only [M0, i0])) n0)
+    lin only [h2, a, b, c, e, f, m1, m2, m3, hN]
+  · intro k
+    have a := mul_nonneg H3 (sub_nonneg k)
+    have b := mul_nonneg H0 (sub_nonneg d1)
+    have c := mul_nonneg H0 (mul_nonneg (mul_nonneg i0 i0) d0)
+    have e := mul_nonneg H0 (mul_nonneg (mul_nonneg j0 j0) (sub_nonneg d1))
+    have f := mul_nonneg H0 (mul_nonneg (mul_nonneg (sub_nonneg jM) (show 0 ≤ M + j by lin only [M0, j0])) n0)
+    lin only [h1, a, b, c, e, f, m1, m2, m3, hN]
+
+/-- On the top side of its own step, a window only meets its own page, strictly between the
+two end heights. -/
+theorem own_page {i j : Nat} (hN : 0 < N) (jM : nat j ≤ M) (d0 : 0 ≤ d)
+    (h1 : 4 * (M+1) * (8 * ((M+1) * (M+1)) * X - 2 * (nat i * d) + 2 * nat j * (N - d)) < 2 * N)
+    (h3 : 4 * (M+1) * (2 * (8 * ((M+1) * (M+1))) * -(nat j * X) - 2 * ((1 - nat i * nat i) * d) -
+      2 * (nat j * nat j) * d + N) < 2 * N)
+    (h5 : 2 * (8 * ((M+1) * (M+1))) * (4 * (M+1)) * d < (8 * ((M+1) * (M+1)) * (4 * (M+1)) + 2) * N) :
+    i = j ∧ 0 < d ∧ d < N := by
+  have n0 := le_of_lt hN
+  have j0 := nat_nonneg (R := R) j
+  have M0 : 0 ≤ M := le_trans j0 jM
+  have H0 : 0 ≤ M + 1 := by lin only [M0, zero_lt_one (R := R)]
+  have H2 := mul_nonneg H0 H0
+  have H3 := mul_nonneg H0 H2
+  have m1 := mul_nonneg M0 n0
+  have m2 := mul_nonneg M0 m1
+  have m3 := mul_nonneg M0 m2
+  have star : 4 * (M+1) * (2 * ((nat i - nat j) * (nat i - nat j) * d) +
+      (4 * (nat j * nat j) + 1) * (N - 2 * d)) < (4 * nat j + 2) * N := by
+    have a := mul_nonneg j0 (le_of_lt (pos_sub h1))
+    lin only [a, h3]
+  have dN : d < N := by
+    intro k
+    have a := mul_nonneg H3 (sub_nonneg k)
+    lin only [h5, a, m1, m2, m3, hN]
+  have dpos : 0 < d := by
+    intro k
+    have z : d = 0 := by lin only [d0, k]
+    rw [z] at star
+    have a := mul_nonneg (sq_nonneg (2 * nat j - 1 : R)) n0
+    have b := mul_nonneg (mul_nonneg j0 j0) n0
+    have c := mul_nonneg (mul_nonneg j0 j0) m1
+    lin only [star, a, b, c, m1, hN]
+  refine ⟨Classical.byContradiction fun ij => ?_, dpos, dN⟩
+  have a1 := mul_nonneg H0 (mul_nonneg (sub_nonneg (apart (R := R) ij)) d0)
+  have g : 4 * (nat j * nat j) * (4 * (M+1)) * (2 * d - N) < N := by
+    intro k
+    have a := mul_nonneg H2 (sub_nonneg k)
+    have b := mul_nonneg (mul_nonneg j0 j0) (le_of_lt (pos_sub h5))
+    have c := mul_nonneg (mul_nonneg (sub_nonneg jM) (show 0 ≤ M + nat j by lin only [M0, j0])) n0
+    lin only [a, b, c, m1, m2, hN]
+  have c := mul_nonneg (sub_nonneg jM) n0
+  lin only [star, a1, g, c, hN]
+
+end Near
+
+/-- No window reaches full height. -/
+theorem window_full {N : R} (hN : 0 < N) (m j p : Nat) (P : Pose R) (full : P.d = N) :
+    ¬ (window m j p : Field R).blocks N P := by
+  intro h
+  have h5 := ((window_blocks m j p P rfl rfl rfl).mp h).2.2.2.2
+  rw [full] at h5
+  have M0 := nat_nonneg (R := R) m
+  have m1 := mul_nonneg M0 (le_of_lt hN)
+  have m2 := mul_nonneg M0 m1
+  have m3 := mul_nonneg M0 m2
+  lin only [h5, m1, m2, m3, hN]
+
+/-- On its own page a window stops every position in its hole. -/
+theorem hole_blocks {N : R} (m j p : Nat) (P : Pose R) (page : OnPage j P) (h : Hole m j p N P) :
+    (window m j p : Field R).blocks N P := by
+  refine (window_blocks m j p P rfl rfl rfl).mpr ?_
+  obtain ⟨_, _, _, h1, h2, h3, h4, h5⟩ := h
+  rw [page.1, page.2]
+  exact ⟨by lin only [h1], by lin only [h2], by lin only [h3], by lin only [h4], h5⟩
+
+/-- A window removes only points of its own wall. If the window for page `j` and room `p`
+stops a position on a wall that shows page `i`, then `i = j`, the height is strictly between
+`0` and `N`, the point is strictly inside step `j` of room `p`, and it is in the hole. -/
+theorem window_only {N : R} (hN : 0 < N) {n m j p i : Nat} (hj : j ≤ m) (hp : p < n) (hi : i ≤ m)
+    (P : Pose R) (d0 : 0 ≤ P.d) (d1 : P.d ≤ N) (page : OnPage i P) (wall : OnWall n m N P.x P.y)
+    (h : (window m j p : Field R).blocks N P) :
+    i = j ∧ 0 < P.d ∧ P.d < N ∧ nat (col m j p) * N < P.x ∧ P.x < (nat (col m j p) + 1) * N ∧
+      Hole m j p N P := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := (window_blocks (c := nat (col m j p)) m j p P rfl rfl rfl).mp h
+  rw [page.1] at h1 h2
+  rw [page.2] at h3 h4
+  have i0 := nat_nonneg (R := R) i
+  have iM := nat_le (R := R) hi
+  have j0 := nat_nonneg (R := R) j
+  have jM := nat_le (R := R) hj
+  obtain ⟨a, b⟩ := near_x hN i0 iM j0 jM d0 d1 h1 h2
+  obtain ⟨a', b'⟩ := near_y hN i0 iM j0 jM d0 d1 h3 h4
+  have x0 : nat (col m j p) * N < P.x := by lin only [a]
+  have x1 : P.x < (nat (col m j p) + 1) * N := by lin only [b]
+  have cK := col_lt hj hp
+  have jj := mul_nonneg (mul_nonneg j0 j0) (le_of_lt hN)
+  have hy : P.y = height (top m) N (col m j p) P.x := by
+    rcases wall with ⟨c, hc, g0, g1, g⟩ | ⟨hx, _, _⟩ | ⟨c, _, _, e, _, _⟩
+    · have e := same_column hN g0 g1 x0 x1
+      subst e
+      rcases g with g | g | g
+      · have f := mul_nonneg (mul_nonneg (sub_nonneg jM) (show (0 : R) ≤ nat m + nat j by
+          lin only [j0, jM])) (le_of_lt hN)
+        have f2 := mul_nonneg (nat_nonneg (R := R) m) (le_of_lt hN)
+        unfold bottom at g
+        lin only [g, a', f, f2, hN]
+      · exact g
+      · lin only [g.2, b', jj]
+    · rcases hx with e | e
+      · have f := mul_nonneg (nat_nonneg (R := R) (col m j p)) (le_of_lt hN)
+        lin only [e, x0, f]
+      · have f := mul_nonneg (sub_nonneg (nat_lt (R := R) cK)) (le_of_lt hN)
+        lin only [e, x1, f, hN]
+    · have e1 := same_column (c := c) hN (by lin only [e, hN]) (by lin only [e]) x0 x1
+      have e2 := same_column (c := c+1) hN (by rw [nat_succ]; lin only [e])
+        (by rw [nat_succ]; lin only [e, hN]) x0 x1
+      omega
+  have hY : P.y + nat j * nat j * N = -(nat j * (2 * P.x - (2 * nat (col m j p) + 1) * N)) := by
+    rw [hy, step_height hj]; ring
+  rw [hY] at h3
+  obtain ⟨ij, dp, dN⟩ := own_page hN jM d0 h1 h3 h5
+  subst ij
+  rw [← hY] at h3
+  exact ⟨rfl, dp, dN, x0, x1, le_of_lt x0, le_of_lt x1, hy, by lin only [h1], by lin only [h2],
+    by lin only [h3], by lin only [h4], h5⟩
+
 /-! ## Whole numbers are an example -/
 
 instance : Num Int where
@@ -1686,8 +1949,8 @@ example : (contacts (R := Int) 3 3 fun j p => j != 0 && (p != (j+1) % 3)).length
 
 /-! ## What is missing
 
-1. Each window of group 5 removes only points of its own wall and its own page. Groups 1
-   to 4 are done, in `tie_free`, `pages_free`, `ground_free` and `discs_free`.
+1. All five groups are done one by one, in `tie_free`, `pages_free`, `ground_free`,
+   `discs_free` and `window_only`.
 2. All contacts together leave free exactly the positions in `Space`.
 3. Every contact is open in its escape direction, so two opposing rods can carry it out.
 -/
