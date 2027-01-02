@@ -23,7 +23,7 @@ These are the latest scores. Later rounds replace the first table, which is kept
 | Latchkey | **6.3** | Finish | Make the exit read as a keyhole, not as a second key. |
 | Sliders, Tilt | **6.3**, **6.2** | On the website | A real exit for Sliders. Larger goals for Tilt. |
 | Freewheel | **6.1** | Finish, on the line | Fewer, larger pegs. Grey pins. Larger doorways. |
-| Dials | **6.0** | On the website | Mark the exit. |
+| Dials | **6.2** | On the website | Paint both gates yellow like the pin. Let players see the lower disc. |
 | Moonlock | **5.9** | Fix once | A treasure under the lid, bright bites, and the harder set as standard. |
 | Flush Cube | **5.9** | Fix once | A reward for closing it. Clearer pegs. |
 | Relay, Roll | **5.9**, **5.7** | On the website | A longer Relay. Bridges that block the die in Roll. |
@@ -154,6 +154,23 @@ For comparison, in the Loom round Key Bunch scored 6.9, Sliders 5.1 and Dials 4.
 
 The judges did not see that random shaking can sometimes open Landslide. Measure how often that happens at each level, and choose boards where it is rare.
 They also did not see that pushing every plate inwards without thinking solves 3 to 20 percent of random Flush Cube scrambles. Keep only scrambles that resist it. Flush Cube is related to Oskar's Cube (1984).
+
+## Dials with horned gates, and three people trying it
+
+The slots now sit on a regular round web, each disc has one exit between two horns, and the lower disc is red. Six fresh judges scored it **6.2**: 6.3 for obvious, 6.7 for want and 5.7 for depth. They gave the version before it 5.7, without knowing the two were related. Every one of the six scored the new one higher. Key Bunch scored 6.1 in the same round, Sliders 5.2 and Relay 4.6.
+
+The blank areas and random look are no longer mentioned. Five of the six made the same complaint and gave the same fix: nothing says that the two pairs of horns are the exit, so make them yellow like the pin. The sixth found the slots cluttered.
+
+Three first-time players, also language models, then solved the Medium setting on screen without hints. They needed 60, 60 and 62 presses and gave it 5 out of 10 for fun. They agreed on almost everything:
+
+- **Too many presses.** The thinking took 21 to 26 turns, and the rest repeated the same button. In their winning routes 62 of 68 turns ended exactly where the slot stopped the disc. A button that turns until something stops the disc would help, as long as the one-step button stays for the other few.
+- **Dragging is better still.** All three wanted to drag a disc and feel it click and stop.
+- **The lower disc is hidden.** This was the first thing all three would change. They had to piece its slots together from several pictures, and the two who hit dead ends met them at links they could not see. Offer a clear top disc, or a button that shows the lower disc.
+- **Two numbers that do not match.** The card says 21 turns and the counter says 60 steps. Count turns in both places.
+- **Four to six real decisions**, where the page says 13 choices.
+- **Words.** "More than one disc blocks it" should be "Both discs block it" when there are two. Say what a gate is.
+
+All three planned the route from enlarged pictures. Someone pressing buttons at random would meet more dead ends.
 
 ## Shape Snake with two colours and a tray
 
