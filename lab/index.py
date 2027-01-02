@@ -116,9 +116,21 @@ def questions():
                    "known": cells[1], "next": cells[-1], "for": step[1] if step else ""}
 
 
+@lru_cache(None)
+def plain_words():
+    """Entry id to the everyday words a designer may search for."""
+    found = {}
+    for line in (INDEX / "plain_words.md").read_text(encoding="utf-8").splitlines():
+        if m := re.match(r"- ([^:]+): (.+)", line):
+            for i in m[2].split():
+                found.setdefault(i, []).extend(m[1].casefold().split(", "))
+    return found
+
+
 def everything():
     for source in (books, lean_rows, questions, family_rows):
-        yield from source()
+        for e in source():
+            yield e | {"plain": ", ".join(plain_words().get(e["id"], []))}
 
 
 def brief(e, width=230):
@@ -279,6 +291,7 @@ def check():
     for q in questions():
         if set(q["for"].split()) - STEPS or not q["for"]:
             issues.append(f"{q['at']}: start the next test with the step it serves, such as (M)")
+    issues += [f"plain_words.md names unknown {i}" for i in plain_words() if i not in known]
     for target in re.findall(r"\]\(([^)#: ]+)\)", (ROOT / "INDEX.md").read_text(encoding="utf-8")):
         if not (ROOT / target).exists():
             issues.append(f"INDEX.md links to missing {target}")
@@ -323,7 +336,8 @@ def main():
         if (all(w in text for w in words) and (not args.step or args.step in e.get("for", "").split())
                 and (not args.kind or e["kind"] == args.kind)
                 and (not args.status or e.get("status") == args.status)):
-            hits.append((-sum(w in e["id"].casefold() for w in words), len(hits), e))
+            plain = plain_words().get(e["id"], [])
+            hits.append((-sum(2 * (w in plain) + (w in e["id"].casefold()) for w in words), len(hits), e))
     for _, _, e in sorted(hits, key=lambda h: h[:2])[:args.limit]:
         print(brief(e))
     if len(hits) > args.limit:

@@ -16,7 +16,7 @@ Do this before you write a solver, print parts or checks.
 
 Do this once you have something people want to free, fix or finish, and before you design the mechanism. The theory can make a puzzle deeper, show that a plan cannot work, or point to a kind of puzzle nobody has made.
 
-1. Open [the map of the theory](../INDEX.md) and search it: `python -B lab/index.py packing`. Use one or two words for the motion or the obstacle, such as `maze`, `tray`, `disc`, `lock`, `folding`, `rolling`, `connected` or `hidden`. Every word must match, so start with one. Everyday words for the goal, such as "trapped", find little.
+1. Open [the map of the theory](../INDEX.md) and search it: `python -B lab/index.py packing`. Use one or two words for the goal, the motion or the obstacle, such as `trapped`, `escape`, `lock`, `hidden`, `one-way`, `loop`, `tray` or `rolling`. Every word must match, so start with one. The entries most useful for puzzles come first, and [the list of everyday words](../index/plain_words.md) shows which words lead to them.
 2. Pick two or three results that change the design. Look for one that adds depth, one that rules something out, and an open question your puzzle could explore. Read each with `--show NAME`, and check its status and limits.
 3. Write in the puzzle's README which results it uses and where each one sits in the parts. If none fits, say so. A good puzzle without a theorem is still good.
 4. Return to the two pictures. If the theory changed the goal or made it harder to see, go back to the clear version.

@@ -6,6 +6,7 @@ This page is the map of the theory. Read it first, then look up single entries. 
 
 ```
 python -B lab/index.py loose distance            search everything, all words must match
+python -B lab/index.py trapped                   everyday words work too
 python -B lab/index.py --for M --kind theorem    theorems that serve one step
 python -B lab/index.py --show compact_topology   one entry with its limits and files
 python -B lab/index.py --lean UniversalPuzzle    exact Lean statements
@@ -17,6 +18,7 @@ python -B lab/index.py --lean UniversalPuzzle    exact Lean statements
 | [index/lean.csv](index/lean.csv) | Every Lean file, its main theorems and what they say |
 | [index/known.md](index/known.md) | Published theorems we use, with what each leaves open |
 | [index/dead_ends.md](index/dead_ends.md) | Routes that fail and what to use in their place |
+| [index/plain_words.md](index/plain_words.md) | Everyday words for puzzle designers and the entries they lead to |
 | [research/universal/subtheorems.md](research/universal/subtheorems.md) | The progress map: what the goal is made of, what is proved and what is missing |
 | [research/open_questions.md](research/open_questions.md) | The only list of open questions and unfinished work |
 | [research/families.csv](research/families.csv) | Every claim of the library, one row each |
@@ -63,4 +65,4 @@ Other codes: `O` what is observed, `T` tolerance, `cost` prices and shortest cou
 
 ## Adding to the index
 
-Copy the form of a neighboring entry: `### name`, then one line per field. Theorems need `status`, `where`, `says` and `for`. Add `limits` and `needs` when they matter. Every Lean file needs a row in `lean.csv`. Then run `python -B lab/index.py --check`. The rules for files and names are in [AGENTS.md](AGENTS.md).
+Copy the form of a neighboring entry: `### name`, then one line per field. Theorems need `status`, `where`, `says` and `for`. Add `limits` and `needs` when they matter. Every Lean file needs a row in `lean.csv`. If the result helps someone design a puzzle, add its id to a line in [plain_words.md](index/plain_words.md). Then run `python -B lab/index.py --check`. The rules for files and names are in [AGENTS.md](AGENTS.md).
