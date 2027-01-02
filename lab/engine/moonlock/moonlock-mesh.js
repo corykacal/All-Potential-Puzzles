@@ -1,0 +1,185 @@
+// Plastic for Moonlock, in mm. z = 0 is the table under the finished box.
+//
+// Six moons lie flat on the top plate. Each has a shaft through the plate, a six-sided
+// neck and a foot. Under the plate a ring of six spring forks holds all six necks. The
+// fork catches the foot, and its two fingers click on the flats of the neck.
+//
+// Shapes are written as they stand in the finished box. Moons and top plate are then
+// turned over, because they print face down. Everything prints without supports.
+(() => {
+  "use strict";
+  if (!globalThis.PuzzleSolid && typeof require==="function") require("../../../docs/solid.js");
+  const {disc,rect,union,difference,intersection,transform,offset,stack}=PuzzleSolid;
+  const six=[0,1,2,3,4,5], rad=a=>a*Math.PI/180;
+  const R=20, D=36.25;             // moon radius, moon centre from the middle
+  const clock=i=>60-60*i;          // moon i stands at 2i+1 o'clock
+  const centre=i=>[D*Math.cos(rad(clock(i))),D*Math.sin(rad(clock(i)))];
+  const z={floor:2.4,ring0:11,ring1:17.9,under:18,face:22,moon:22.4,top:29.4};
+  const shaft=6.4, flat=4.1, foot=4.75;     // radii: shaft, flats of the neck, flat part of the foot
+  const box=53, wall=2.6, skirt=17.5;    // outer radius, wall, lid skirt radius
+  const slide=8.2, spring=2.1;           // how far a neck slides into its fork, finger thickness
+  const phi=slide/D;                     // the same slide as a turn of the whole ring
+  const collar={r:46.4,a:36.8,w:3.8};    // pegs of the top plate, angle counted from a moon
+  const pip=.8;                          // depth of engraved marks
+
+  const polar=(r,a)=>[r*Math.cos(rad(a)),r*Math.sin(rad(a))];
+  const at=(r,a,w,n=48)=>disc(...polar(r,a),w,n);
+  // A bar along the radius at angle a, from r0 to r1, w wide.
+  const bar=(a,r0,r1,w)=>transform(rect(r0,-w/2,r1,w/2),{rotate:rad(a)});
+  const hexagon=(r,turn=0)=>[six.map(k=>[r/Math.cos(Math.PI/6)*Math.cos(rad(30+60*k+turn)),r/Math.cos(Math.PI/6)*Math.sin(rad(30+60*k+turn))])];
+  const far=Math.hypot;
+
+  // ---- From the finished pose to the way a part prints ----
+  const mirror=region=>region.map(l=>l.map(([x,y])=>[x,-y]).reverse());
+  const turned=h=>typeof h==="function"?(x,y)=>-h(x,-y):-h;
+  const over=s=>({region:mirror(s.region),z0:turned(s.z1),z1:turned(s.z0)});
+  // 45 degree bevels. The kernel can cut them too, but this is ten times faster: the
+  // slope starts at a copy of the outline moved inward. Material lies left of every loop.
+  const inset=(l,d)=>l.map((b,i)=>{
+    const a=l[(i+l.length-1)%l.length],c=l[(i+1)%l.length],p=far(b[0]-a[0],b[1]-a[1]),q=far(c[0]-b[0],c[1]-b[1]);
+    const n=[-(b[1]-a[1])/p,(b[0]-a[0])/p],m=[-(c[1]-b[1])/q,(c[0]-b[0])/q],k=d/Math.max(.5,1+n[0]*m[0]+n[1]*m[1]);
+    return [b[0]+(n[0]+m[0])*k,b[1]+(n[1]+m[1])*k];
+  });
+  function bevel({region,z0,z1,c0=0,c1=0,rim=region},lines) {
+    const d=c0||c1?PuzzleSolid.distance(rim):null, height=(z,c,sign)=>{
+      if (!c) return z;
+      for (const l of rim) { const k=inset(l,c); lines.push([...k,k[0]]); }
+      return (x,y)=>{ const e=d(x,y); return (typeof z==="function"?z(x,y):z)+(e>c-.04?0:sign*(c-e)); };
+    };
+    return {region,z0:height(z0,c0,1),z1:height(z1,c1,-1)};
+  }
+  function make(name,slabs,color,{flip=false,creases=[]}={}) {
+    const lines=[...creases], list=slabs.map(s=>bevel(s,lines));
+    const mesh=stack(flip?list.map(over):list,{creases:flip?lines.map(l=>mirror([l])[0]):lines});
+    const {lo,hi}=PuzzleGeometry.bounds(mesh.v),c=lo.map((x,i)=>(x+hi[i])/2);
+    return PuzzleGeometry.part(name,mesh,color,flip?[c[0],-c[1],-c[2]]:c,0,flip);
+  }
+
+  // ---- A moon ----
+  // A bite is the neighbour's own circle, a little larger. Horn tips are rounded.
+  const biteGap=c=>c+.15;
+  // Cut every sharp tip back to a round nose of radius 0.9 without touching the arcs.
+  function blunt(region) {
+    return region.map(l=>{
+      const n=l.length, keep=l.map((b,i)=>{ const a=l[(i+n-1)%n],c=l[(i+1)%n],u=Math.atan2(b[1]-a[1],b[0]-a[0]),v=Math.atan2(c[1]-b[1],c[0]-b[0]); let t=v-u; while (t>Math.PI) t-=2*Math.PI; while (t<-Math.PI) t+=2*Math.PI; return t>.6; });
+      return l.flatMap((b,i)=>{
+        if (!keep[i]) return [b];
+        // Walk 0.8 mm along each side and round the corner with one middle point.
+        const go=d=>{ let left=.8,q=b,j=i; for (;;) { const e=l[(j+d+n)%n],m=far(e[0]-q[0],e[1]-q[1]); if (m>=left || keep[(j+d+n)%n]) { const f=Math.min(.45*m/left,1)*left/m; const g=m>=left?left/m:f; return [q[0]+(e[0]-q[0])*g,q[1]+(e[1]-q[1])*g]; } left-=m; q=e; j=(j+d+n)%n; } };
+        const A=go(-1),B=go(1),M=[(A[0]+B[0]+b[0]*1.2)/3.2,(A[1]+B[1]+b[1]*1.2)/3.2];
+        return [A,M,B];
+      });
+    });
+  }
+  function face(bites,c) {
+    const cut=six.filter(k=>bites[k]).map(k=>disc(...polar(D,60*k),R+biteGap(c),72));
+    const raw=difference(disc(0,0,R,72),...cut);
+    return blunt(raw);
+  }
+  // The finger crater sits under a whole stretch of rim, where there is most room.
+  function craterAt(bites) {
+    const score=k=>bites[k]?-9:0-(bites[(k+1)%6]+bites[(k+5)%6]);
+    return six.reduce((b,k)=>score(k)>score(b)?k:b,0);
+  }
+  const crater={c:11,r:6.6,deep:3.2};
+  function moon(name,i,bites,turn,p,color) {
+    const c=p.clearance, k=craterAt(bites), spin=clock(i)-60*turn, [x,y]=centre(i);
+    const put=region=>transform(region,{rotate:rad(spin),dx:x,dy:y});
+    const on=(r,a,w,n=20)=>disc(r*Math.cos(rad(60*k+a)),r*Math.sin(rad(60*k+a)),w,n);
+    const body=face(bites,c), pit=on(crater.c,0,crater.r,36);
+    const small=[on(7.2,135,2.5),on(8.4,212,1.7)];
+    const dots=six.slice(0,i+1).map(n=>{ const u=12.1+2.7*(n%2),v=(Math.floor(n/2)-1)*2.9; return disc(u*Math.cos(rad(60*k))-v*Math.sin(rad(60*k)),u*Math.sin(rad(60*k))+v*Math.cos(rad(60*k)),.9,10); });
+    const open=difference(body,pit), low=z.moon, cut=z.top-crater.deep;
+    const s=[
+      {region:difference(body,...dots),z0:low,z1:low+.6,c0:.4,rim:body},
+      {region:body,z0:low+.6,z1:cut},
+      {region:open,z0:cut,z1:z.top-.7},
+      {region:difference(open,...small),z0:z.top-.7,z1:z.top,c1:.7,rim:open},
+      {region:disc(0,0,9.4,36),z0:z.face,z1:low},                            // thin foot ring, so the moon glides
+      {region:disc(0,0,shaft,36),z0:z.under+.2,z1:low},
+      {region:hexagon(flat),z0:z.ring0-.3,z1:z.under+.2},
+      {region:disc(0,0,shaft,36),z0:z.ring0-3.3,z1:z.ring0-.3,c0:.7,c1:shaft-foot}
+    ].map(s=>({...s,region:put(s.region),...(s.rim&&{rim:put(s.rim)})}));
+    return make(name,s,color,{flip:true});
+  }
+
+  // ---- The top plate with the well for the lid ----
+  const star=(x,y,r,turn=90)=>[Array.from({length:10},(_,i)=>{ const q=i%2?r*.45:r,a=rad(turn+36*i); return [x+q*Math.cos(a),y+q*Math.sin(a)]; })];
+  function marks() {
+    const list=[star(0,47.2,3.9)];               // 12 o'clock
+    for (const h of [2,4,6,8,10]) { const a=90-30*h; list.push(at(47,a,1.1,12),at(43,a+2,.7,10),at(49.3,a-5,.7,10)); }
+    return list;
+  }
+  function plate(p,color) {
+    const c=p.clearance, hole=Math.max(.15,c-.1), well=skirt+c, seat=20+c, zp=17.5+c-.1;
+    const outline=disc(0,0,box,96), cone=(x,y)=>zp+Math.min(2.5,Math.max(0,far(x,y)-well));
+    const holes=six.map(i=>disc(...centre(i),shaft+hole,36)), mouth=disc(0,0,seat,72), tube=disc(0,0,well+2,72);
+    const flatPart=difference(outline,mouth,...holes), s=[
+      {region:flatPart,z0:z.under,z1:z.face-pip},
+      {region:difference(flatPart,...marks()),z0:z.face-pip,z1:z.face,c1:pip,rim:outline},
+      {region:difference(mouth,tube),z0:z.under,z1:cone},
+      {region:difference(tube,disc(0,0,well,72)),z0:z.floor+.2,z1:cone}];
+    for (const i of six) {
+      const a=clock(i)+collar.a,q=polar(collar.r,a),peg=union(hexagon(3,a),...[0,120,240].map(t=>at(2.75,a+t,.45,8)));
+      s.push({region:disc(...q,collar.w,24),z0:z.ring0,z1:z.under});
+      s.push({region:transform(peg,{dx:q[0],dy:q[1]}),z0:4.6,z1:z.ring0,c0:.6});
+    }
+    return make("Top plate",s,color,{flip:true});
+  }
+
+  // ---- The ring of spring forks ----
+  function forks(p,color) {
+    const c=p.clearance, gap=flat-p.grip, entry=shaft+c+.05, parts=[], holes=[];
+    for (const i of six) {
+      const a=clock(i), turnTo={rotate:rad(a)};
+      const way=union(rect(D-gap,-9,D+gap,3),disc(...polar(D,phi*180/Math.PI),entry,40));
+      const hollow=way, mouth=rect(D-20,-20,D+20,-3.3);
+      parts.push(transform(difference(offset(hollow,spring,20),hollow,mouth),turnTo));
+      holes.push(transform(difference(hollow,rect(D-20,-20,D+20,-8)),turnTo));
+      parts.push(bar(a+28.5,22,46.2,5),bar(a+48.8,22,28.6,3.5));
+    }
+    const hub=difference(disc(0,0,24.6,72),disc(0,0,skirt+c+2.5,72));
+    const shape=difference(union(hub,...parts),...holes);
+    return make("Latch ring",[{region:shape,z0:z.ring0,z1:z.ring1}],color);
+  }
+
+  // ---- The box ----
+  function tray(p,color) {
+    const c=p.clearance, outline=disc(0,0,box,96), inside=disc(0,0,box-wall,96), rest=difference(disc(0,0,23.2,72),disc(0,0,skirt+c+2.6,72));
+    const s=[{region:outline,z0:0,z1:z.floor,c0:1},{region:difference(outline,inside),z0:z.floor,z1:z.under-.05}], low=[rest], sockets=[];
+    for (const i of six) {
+      const a=clock(i), q=polar(collar.r,a+collar.a);
+      low.push(bar(a+40,22,29.5,3.8),intersection(disc(...q,6,28),inside));
+      sockets.push(transform(hexagon(3.1,a+collar.a),{dx:q[0],dy:q[1]}));
+      s.push({region:bar(a+40,25,29.5,3.8),z0:z.ring0-.1,z1:z.under-.3,c1:.6});
+    }
+    const posts=union(...low);
+    s.push({region:posts,z0:z.floor,z1:4.2},{region:difference(posts,...sockets),z0:4.2,z1:z.ring0-.1});
+    return make("Box",s,color);
+  }
+
+  // ---- The lid ----
+  const lidTop=z.face-1.2;         // it can rise 1.6 mm before it meets a moon
+  function lid(color) {
+    const zs=7.5, neck=17.5, inner=skirt-2, ceiling=18.4, flatR=9.6;
+    const roof=(x,y)=>ceiling-Math.max(0,far(x,y)-flatR), under=(x,y)=>neck+Math.max(0,far(x,y)-skirt);
+    const a=disc(0,0,skirt,72), b=disc(0,0,inner,72), ring=disc(0,0,flatR,72);
+    return make("Lid",[
+      {region:difference(a,b),z0:zs,z1:lidTop},
+      {region:difference(disc(0,0,20,72),a),z0:under,z1:lidTop,c1:.5,rim:disc(0,0,20,72)},
+      {region:difference(b,ring),z0:roof,z1:lidTop},{region:ring,z0:ceiling,z1:lidTop},
+      {region:disc(0,0,7,48),z0:lidTop,z1:33},
+      {region:disc(0,0,12,60),z0:29,z1:41,c0:5,c1:3}],color);
+  }
+
+  // Only the moons change with the seed. Keep the last set of the other four parts.
+  let kept={key:null,list:[]};
+  function parts(layout,p) {
+    const [yellow,blue,green,red]=PuzzleLab.colors, key=p.clearance+" "+p.grip;
+    if (kept.key!==key) kept={key,list:[lid(red),plate(p,blue),forks(p,green),tray(p,PuzzleLab.dark)]};
+    return [...layout.moons.map((m,i)=>moon("Moon "+(2*i+1),i,m.bites,m.start,p,yellow)),...kept.list.map(q=>({...q}))];
+  }
+  const one=(k,layout,p)=>({moon:()=>moon("Moon 1",0,layout.moons[0].bites,layout.moons[0].start,p,"#eeaa3d"),lid:()=>lid("#dd7152"),plate:()=>plate(p,"#528fb5"),forks:()=>forks(p,"#2a9b8c"),tray:()=>tray(p,"#394e61")})[k]();
+  globalThis.MoonlockMesh={parts,one,face,craterAt,centre,clock,R,D,z,phi,box,biteGap,skirt,lidTop,flat};
+  if (typeof module==="object" && module.exports) module.exports=globalThis.MoonlockMesh;
+})();
