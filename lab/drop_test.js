@@ -22,7 +22,7 @@
 //
 // What this cannot tell: whether a part goes in at an angle between the 24, whether the way in
 // is free for a wrong part that fits once it is there, and what a person sees. Print it for that.
-// Still missing: its test, and a first run on real puzzles.
+// Still missing: a first run on real puzzles.
 "use strict";
 const fs = require("node:fs");
 const {load, rigOf, motion, arguments: read} = require("./engine/load.js");
