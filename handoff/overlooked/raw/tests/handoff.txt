@@ -1,0 +1,50 @@
+FAIL        0.1 s  handoff/bars-and-loops/o_powers/scratch/test_two_quaternions_old.py  (exit code 1)
+FAIL        0.1 s  handoff/flush-drawers/web/test_crossed.js  (exit code 1)
+pass        0.6 s  handoff/open-questions/departure-travel/lab/test_graph_sweeps.py
+pass        3.2 s  handoff/open-questions/departure-travel/lab/test_departure_sphere_map.py
+pass        0.3 s  handoff/open-questions/departure-travel/lab/test_square_stations.py
+pass        1.5 s  handoff/open-questions/departure-travel/lab/test_tip_push.py
+pass        0.3 s  handoff/open-questions/fewest-parts/lab/test_rearranged_dial.py
+FAIL       11.3 s  handoff/open-questions/turning-theorem/lab/test_crossed_shafts.py  (exit code 1)
+pass       17.4 s  handoff/open-questions/departure-travel/lab/test_inner_cut.py
+pass        1.1 s  handoff/puzzle-motion-3/bar_groups/lab/test_bar_groups.py
+pass        3.2 s  handoff/puzzle-motion-3/corner_contacts/lab/test_corner_contacts.py
+pass        0.9 s  handoff/puzzle-motion-3/every_group_review/lab/test_every_group_review.py
+pass        7.2 s  handoff/open-questions/universal/lab/test_hidden_slider.py
+pass        1.9 s  handoff/puzzle-motion-3/longest_plays/lab/test_longest_plays.py
+pass        3.4 s  handoff/puzzle-motion-3/manifold_bars_review/lab/test_manifold_bars_review.py
+pass        1.5 s  handoff/puzzle-motion-3/riding_pieces/lab/test_riding_pieces.py
+pass       10.7 s  handoff/puzzle-motion-3/shape_from_circuit/lab/test_shape_from_circuit.py
+FAIL      900.0 s  handoff/puzzle-motion-3/planar_part_review/lab/test_planar_part_review.py  (passed the limit of 900 s)
+
+== handoff/bars-and-loops/o_powers/scratch/test_two_quaternions_old.py: exit code 1
+   ModuleNotFoundError: No module named 'two_quaternions'
+   Traceback (most recent call last):
+     File "handoff/bars-and-loops/o_powers/scratch/test_two_quaternions_old.py", line 6, in <module>
+       import two_quaternions as q
+   ModuleNotFoundError: No module named 'two_quaternions'
+
+== handoff/flush-drawers/web/test_crossed.js: exit code 1
+   TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+       at Object.<anonymous> (handoff/flush-drawers/web/test_crossed.js:7:17)
+       at Module._compile (node:internal/modules/cjs/loader:1781:14)
+       at Object..js (node:internal/modules/cjs/loader:1913:10)
+       at Module.load (node:internal/modules/cjs/loader:1505:32)
+       at Function._load (node:internal/modules/cjs/loader:1309:12)
+       at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+       at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+       at node:internal/main/run_main_module:36:49 {
+     code: 'ERR_INVALID_ARG_TYPE'
+   }
+   
+   Node.js v22.24.0
+
+== handoff/open-questions/turning-theorem/lab/test_crossed_shafts.py: exit code 1
+   FAIL: test_solids_turning_together (__main__.CrossedShaftTests.test_solids_turning_together)
+   AssertionError: 2 not greater than 2
+   FAILED (failures=1)
+
+== handoff/puzzle-motion-3/planar_part_review/lab/test_planar_part_review.py: passed the limit of 900 s
+   F....
+
+14 passed, 4 failed, 0 not run.

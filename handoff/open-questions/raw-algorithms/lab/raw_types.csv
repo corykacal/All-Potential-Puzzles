@@ -1,0 +1,129 @@
+name,family,positions,moves,goals,reversible,dead_ends,shortest,solutions,fair,counting,stretched,number,shape,corridor,parts,part_count,loops_raw,loops,two_colour,commute,group,greedy_true,greedy_enough,ahead,behind,changes,comebacks,no_choice,fair_key,counting_key,stretched_key,shape_key,note
+Straight corridor of 6 rooms,maze,6,10,1,1,0,5,1,6,6,2,2,2,1,6,1,0,0,1,,,1,0,5,5,0,0,1,3beac46f5f8c,3beac46f5f8c,e0fa3798801b,d706c2f3eba4,one step to the next cell
+Straight corridor of 11 rooms,maze,11,20,1,1,0,10,1,11,11,2,2,2,1,11,1,0,0,1,,,1,0,10,10,0,0,1,9c4453a71af3,9c4453a71af3,e0fa3798801b,d706c2f3eba4,one step to the next cell
+Hedge maze without islands,maze,31,60,1,1,0,28,1,31,31,2,2,2,0,31,1,0,0,1,,,1,0,30,30,0,0,0,25edbbe9652b,439f36454c4d,e0fa3798801b,d706c2f3eba4,one step to the next cell
+Hedge maze with islands,maze,36,80,1,1,0,12,4,36,36,2,2,10,0,36,1,5,5,1,,,1,0,35,35,0,0,0,34b94ab39ee7,eabcde5b20de,e0fa3798801b,ec892b0f926a,one step to the next cell
+Maze of one-way streets,maze,20,33,1,0,1,8,1,17,17,4,4,17,0,20,1,3,3,1,,,1,0,15,17,0,0,0,ca60ddefceb9,b8e900a3cfec,ce670da21f00,051ed738907b,one step to the next cell
+Maze with a key and a door,maze,28,55,1,0,0,13,1,28,28,2,2,6,0,28,1,1,1,1,,,,,23,22,0,0,0,28780167d38a,d94c6891a8b8,e0fa3798801b,96483f55fdfb,stepping on the key picks it up for good
+Number maze 5 by 5,maze,24,58,1,0,0,4,1,24,24,2,2,24,0,24,1,31,31,0,,,1,0,12,10,0,0,0,8a4ef750e568,09798400afae,6ee822f442ac,5e8d114be550,jump exactly the number of cells printed underfoot
+Arrow maze 4 by 4,maze,16,36,1,0,0,2,1,15,15,2,2,15,0,16,1,15,15,0,,,1,0,4,3,0,0,0,a2889ed4a79d,7680546626a0,6ee822f442ac,033bb0700e5b,go any distance along the arrow underfoot
+Maze without left turns,maze,36,44,1,0,8,20,1,31,33,3,4,20,0,36,1,9,9,1,,,,,29,27,0,0,0,3c6e2883489e,536c640d692c,26b03271aa83,4312a5cf1224,"go straight on or turn right, never left and never back"
+Theseus and the Minotaur,maze,46,71,2,0,31,10,1,27,29,3,3,16,0,46,1,7,7,0,,,,,37,14,0,0,0,83254c6654e0,72026d6669b8,91bb42e242d3,beda3f8cb86c,the Minotaur answers each step with two steps of his own
+Twin maze,maze,117,362,1,0,0,18,4,117,117,2,2,114,0,117,1,124,53,0,0,,0,0,116,104,11,8,0,03adb7bb9904,891badc714fc,e0fa3798801b,59151bc474a5,one command moves both travellers
+Chinese rings 3,sequence,8,14,1,1,0,5,1,8,8,2,2,2,1,8,1,0,0,1,0,,0,0,7,5,4,2,1,30da5a54863a,30da5a54863a,e0fa3798801b,d706c2f3eba4,one ring on or off is one move
+Chinese rings 4,sequence,16,30,1,1,0,10,1,16,16,2,2,2,1,16,1,0,0,1,0,,0,0,15,10,9,6,1,2a898055c8f6,2a898055c8f6,e0fa3798801b,d706c2f3eba4,one ring on or off is one move
+Chinese rings 6,sequence,64,126,1,1,0,42,1,64,64,2,2,2,1,64,1,0,0,1,0,,0,0,63,42,41,36,1,11a67db67f57,11a67db67f57,e0fa3798801b,d706c2f3eba4,one ring on or off is one move
+Chinese rings 3 with only the last ring on,sequence,8,14,1,1,0,7,1,8,8,2,2,2,1,8,1,0,0,1,0,,0,0,7,7,6,4,1,f2e206960069,f2e206960069,e0fa3798801b,d706c2f3eba4,one ring on or off is one move
+SpinOut with 4 spinners,sequence,16,30,1,1,0,10,1,16,16,2,2,2,1,16,1,0,0,1,0,,0,0,15,10,9,6,1,2a898055c8f6,2a898055c8f6,e0fa3798801b,d706c2f3eba4,"one quarter turn is one move, pushing the rod is free"
+SpinOut with 6 spinners,sequence,64,126,1,1,0,42,1,64,64,2,2,2,1,64,1,0,0,1,0,,0,0,63,42,41,36,1,11a67db67f57,11a67db67f57,e0fa3798801b,d706c2f3eba4,"one quarter turn is one move, pushing the rod is free"
+Binary disc lock with 4 discs,sequence,16,30,1,1,0,15,1,16,16,2,2,2,1,16,1,0,0,1,,,0,0,15,15,14,11,1,23ea4a191ef2,23ea4a191ef2,e0fa3798801b,d706c2f3eba4,every disc turns only when all faster ones have finished
+Kugellager with 2 balls,sequence,25,48,1,1,0,24,1,25,25,2,2,2,1,25,1,0,0,1,,,0,0,24,24,8,7,1,d46d4f595364,d46d4f595364,e0fa3798801b,d706c2f3eba4,"counted in ball moves, slides of the carrier are free"
+Ternary sweep lock with 3 bolts,sequence,27,52,1,1,0,26,1,27,27,2,2,2,1,27,1,0,0,1,,,0,0,26,26,16,14,1,fb33ee1e7d7d,fb33ee1e7d7d,e0fa3798801b,d706c2f3eba4,a bolt moves only when all faster ones are at the end of their sweep
+Hanoi 3 discs on 3 pegs,stack,27,78,1,1,0,7,1,9,14,2,2,7,0,27,1,13,13,0,,,0,0,19,19,6,4,0,89846ff3617d,92c745c1e8e5,e0fa3798801b,5aa27d0560e6,one disc is one move
+Hanoi 4 discs on 3 pegs,stack,81,240,1,1,0,15,1,23,41,2,2,20,0,81,1,40,40,0,,,0,0,65,65,14,11,0,c14e424f99ad,2df879314598,e0fa3798801b,967bcdc3e69f,one disc is one move
+Hanoi 4 discs on 3 pegs from a mixed start,stack,81,240,1,1,0,15,1,23,41,2,2,20,0,81,1,40,40,0,,,0,0,77,65,14,11,0,c14e424f99ad,5bb35ad324d3,e0fa3798801b,967bcdc3e69f,one disc is one move
+"Hanoi with moves to the next peg only, 3 discs on 3 pegs",stack,27,52,1,1,0,26,1,27,27,2,2,2,1,27,1,0,0,1,,,0,0,26,26,16,14,1,fb33ee1e7d7d,fb33ee1e7d7d,e0fa3798801b,d706c2f3eba4,one disc is one move
+"Hanoi with moves one way round, 3 discs on 3 pegs",stack,27,39,1,0,0,21,1,27,27,2,2,26,0,27,1,13,13,0,,,0,0,26,26,14,12,0,77bc52c75f4c,a1ea32fecd02,e0fa3798801b,6c241fe5c008,one disc is one move
+Hanoi 3 discs on 4 pegs,stack,64,336,1,1,0,5,2,15,15,2,2,15,0,64,1,105,69,0,,,0,0,52,52,4,2,0,666cd22ead25,e5bf33b2cf5e,e0fa3798801b,d9c9a932839f,one disc is one move
+Hanoi 4 discs on 4 pegs,stack,256,1440,1,1,0,9,22,51,51,2,2,51,0,256,1,465,297,0,,,0,0,250,250,8,5,0,e461204f5422,cabfffdf05e0,e0fa3798801b,bf3b63766236,one disc is one move
+Monsters passing three globes,stack,27,78,1,1,0,7,1,9,14,2,2,7,0,27,1,13,13,0,,,0,0,19,19,6,4,0,89846ff3617d,92c745c1e8e5,e0fa3798801b,5aa27d0560e6,the published twin of Hanoi
+Panex with 1 levels,stack,30,176,1,1,0,3,2,11,17,2,2,11,0,30,1,59,37,0,,,1,0,20,20,2,1,0,678306315d92,77cd75b9d743,e0fa3798801b,01145b8c5dfc,one tile any distance along free track is one move
+Panex with 2 levels,stack,1260,7960,1,1,0,13,12,638,638,2,2,638,0,1260,1,2721,821,0,,,0,0,1143,1143,12,9,0,29210db9004e,33cb475f38f1,e0fa3798801b,db347de13b67,one tile any distance along free track is one move
+Panex with 3 levels,stack,66248,444672,1,1,0,42,108,33152,33152,2,2,32992,0,66248,1,156089,17121,0,,,0,0,61758,61758,41,36,0,093dd6a05ebf,275824913b63,e0fa3798801b,a4a2e8fa64e2,one tile any distance along free track is one move
+Lights Out 2 by 2,buttons,16,64,1,1,0,4,24,5,5,2,2,2,1,2x2x2x2,4,17,0,1,1,16,0,0,15,15,3,0,0,c319d28a2a70,58cde9eac393,e0fa3798801b,d706c2f3eba4,one press is one move
+Lights Out 3 by 3,buttons,512,4608,1,1,0,5,120,10,10,2,2,2,1,2x2x2x2x2x2x2x2x2,9,1793,0,1,1,512,0,0,256,256,4,0,0,d4e9693cce2b,859006af218a,e0fa3798801b,d706c2f3eba4,one press is one move
+"Lights Out 3 by 3, middle lamp only",buttons,512,4608,1,1,0,5,120,10,10,2,2,2,1,2x2x2x2x2x2x2x2x2,9,1793,0,1,1,512,0,0,256,256,4,0,0,d4e9693cce2b,859006af218a,e0fa3798801b,d706c2f3eba4,one press is one move
+Lights Out 4 by 4,buttons,4096,65536,1,1,0,4,48,55,55,2,2,53,0,4096,1,28673,4,1,1,4096,0,0,697,697,3,0,0,8aa2b21fcde9,f66eee06f2d7,e0fa3798801b,7a83c77d90f9,one press is one move
+Lights Out on a ring of 6,buttons,16,96,1,1,0,2,6,5,5,2,2,2,0,16,1,33,2,1,1,16,0,0,7,7,1,0,0,2153a1f03709,482cb2adc603,e0fa3798801b,d706c2f3eba4,one press is one move
+Lights Out on a ring of 5,buttons,32,160,1,1,0,5,120,6,6,2,2,2,1,2x2x2x2x2,5,49,0,1,1,32,0,0,31,31,4,0,0,3beac46f5f8c,97b309d79410,e0fa3798801b,d706c2f3eba4,one press is one move
+Lights Out 2 by 2 with three colours,buttons,27,108,1,0,0,3,3,5,5,2,2,5,0,27,1,82,4,0,1,27,0,0,15,15,1,0,0,949083685508,6453f5f798ba,e0fa3798801b,6e9c5f5bf847,one press is one move
+"Lights Out 3 by 3, lit buttons only",buttons,512,2304,1,0,0,5,120,102,102,2,2,102,0,512,1,1793,47,1,0,,0,0,144,144,4,0,0,cbb416e9d5ce,5b1bece327af,6ee822f442ac,c909aa59b771,only a lit lamp may be pressed
+Merlin 3 by 3,buttons,512,4608,1,1,0,5,120,10,10,2,2,2,1,2x2x2x2x2x2x2x2x2,9,1793,0,1,1,512,0,0,256,256,4,0,0,d4e9693cce2b,859006af218a,e0fa3798801b,d706c2f3eba4,one press is one move
+Six light switches,buttons,64,384,1,1,0,6,720,7,7,2,2,2,1,2x2x2x2x2x2,6,129,0,1,1,64,1,1,63,63,5,0,0,1b0188eb1673,68069cabb187,e0fa3798801b,d706c2f3eba4,one press is one move
+Lock with 3 dials of 4 digits,dials,64,384,1,1,0,6,720,7,7,2,2,2,1,2x2x2x2x2x2,6,129,3,1,1,64,1,0,63,63,2,0,0,1b0188eb1673,68069cabb187,e0fa3798801b,d706c2f3eba4,one click of one dial is one move
+"Coupled lock, each knob turns the next dial too",dials,64,384,1,1,0,6,720,7,7,2,2,2,1,2x2x2x2x2x2,6,129,3,1,1,64,0,0,63,63,2,0,0,1b0188eb1673,68069cabb187,e0fa3798801b,d706c2f3eba4,one click of one knob is one move
+Lock with 3 dials of 5 digits,dials,125,750,1,1,0,6,90,10,10,2,2,9,0,5x5x5,3,251,3,0,1,125,1,0,117,117,2,0,0,b7231797b932,572df3f0344d,e0fa3798801b,f34a0c230b76,one click of one dial is one move
+Lock with dials that turn one way only,dials,16,32,1,0,0,6,20,10,10,2,2,8,0,4x4,2,17,2,1,1,16,1,0,15,15,1,0,0,48b3607c93be,3005df9f854f,e0fa3798801b,7b0b8ada6483,one click of one dial is one move
+Dials with 2 discs,dials,14,26,1,1,0,13,1,14,14,2,2,2,1,14,1,0,0,1,,,1,0,13,13,0,0,1,7182d143fe88,7182d143fe88,e0fa3798801b,d706c2f3eba4,"website puzzle Dials, one step of the common height is one move"
+Dials with 3 discs,dials,265,606,1,1,0,57,6,198,198,2,2,8,0,265,1,39,39,1,,,1,0,264,258,0,0,0,4f9762a03d08,57461a1d4add,e0fa3798801b,3e040dfdaccb,"website puzzle Dials, one step of the common height is one move"
+3-puzzle 2 by 2,slider,12,24,1,1,0,6,2,7,7,2,2,2,1,12,1,1,1,1,,,0,0,11,11,5,3,1,1b0188eb1673,8b30761cb148,e0fa3798801b,d706c2f3eba4,one tile into the gap is one move
+5-puzzle 2 by 3,slider,360,840,1,1,0,21,4,360,360,2,2,122,0,360,1,61,61,1,,,0,0,359,359,20,16,0,b1996eade477,e595001df535,e0fa3798801b,f41d8b153875,one tile into the gap is one move
+Two-colour slider 2 by 3,slider,60,140,1,1,0,8,1,60,60,2,2,22,0,60,1,11,11,1,,,0,0,44,42,4,3,0,0bd1649a7a07,1ca45025ff1e,e0fa3798801b,59f44d54e7b8,one tile into the gap is one move
+8-puzzle,slider,181440,483840,1,1,0,31,40,90792,90792,2,2,50282,0,181440,1,60481,60481,1,,,0,0,181438,181438,30,23,0,40c9dc9fbeab,dd838d4ca11c,e0fa3798801b,ba05e283c6fe,one tile into the gap is one move
+Wilson's seven-place slider,slider,840,1920,1,1,0,29,44,432,432,2,2,114,0,840,1,121,121,1,,,0,0,839,839,28,23,0,5763309a09d7,b297be162906,e0fa3798801b,4e51c1735a80,one tile into the gap is one move
+Rush Hour card 1,slider,1247,13044,172,1,0,8,61,520,520,2,2,520,0,1247,1,5276,39,0,,,1,0,1051,1172,7,0,0,8ab45c355cf8,deebbee7a5dc,e0fa3798801b,4c263f08f0ec,one car any distance is one move
+Rush Hour hardest card,slider,2332,15466,110,1,0,60,907200,1927,1927,2,2,1914,0,2332,1,5402,143,0,,,1,0,2119,2331,59,48,0,d8ff5bfe208b,4c3eca4a4471,e0fa3798801b,c4c57bc740d3,one car any distance is one move
+"Website sliding bars, level 1",slider,4389,27324,112,1,0,5,1,4389,4389,2,2,4375,0,4389,1,9274,0,1,,,1,0,101,595,1,0,0,b64f56f2f7c9,89e9e8e95ea4,e0fa3798801b,5b488ee7a83a,"website puzzle, one grid step is one move"
+Klotski,slider,25955,94302,964,1,0,81,256,12171,12433,2,2,10668,0,25955,1,21197,5898,0,,,,,23792,25765,80,71,0,43a69f95ef4a,414f17ca039d,e0fa3798801b,5934b8865222,one block any way through free space is one move
+"Big square past three small ones, 3 by 3",slider,40,128,10,1,0,6,1,22,22,2,2,18,0,40,1,25,13,0,,,,,23,32,5,2,0,befe082ff83a,6e843dd05732,e0fa3798801b,f56c238b1ef7,one block any way through free space is one move
+"Two bars and a square, 4 by 4",slider,1668,8720,180,1,0,15,216,1648,1648,2,2,1608,0,1668,1,2693,511,0,,,,,1294,1519,14,8,0,aa84a21ffb2e,bec53ef2b918,e0fa3798801b,7e7796831042,one block any way through free space is one move
+"Website Ferry, level 2",slider,46,142,1,1,0,6,2,46,46,2,2,33,0,46,1,26,0,1,,,,,13,28,1,0,0,372eea3af974,174fdb6e8171,e0fa3798801b,00bc47ac9a92,"website puzzle, one grid step of one piece is one move"
+Sokoban Microban 1,pushing,639,1611,12,0,481,33,1,156,624,3,3,90,0,639,1,225,225,1,,,0,0,561,138,13,11,0,ac27e96a0604,b16004ce0d40,26b03271aa83,0f50a84074ab,one step of the keeper is one move
+Sokoban Microban 2,pushing,15151,40332,16,0,15023,16,1,127,15010,3,3,67,0,15151,1,7000,7000,1,,,0,0,943,72,5,2,0,51505cc03262,4eb7497d6b68,26b03271aa83,03a42c6da1e3,one step of the keeper is one move
+Sokoban with one box,pushing,169,420,13,0,104,6,1,66,138,3,3,40,0,169,1,52,52,1,,,1,0,45,32,3,2,0,26128490850f,7c4ae9cf3fb4,26b03271aa83,6873ec8914cb,one step of the keeper is one move
+Peg solitaire on 10 holes,jumping,62,104,1,0,42,8,14,27,34,4,4,25,0,62,1,43,7,1,,,,,61,19,4,0,0,5655b1ae6fcf,60b25139161e,ff031f80d212,bedfbf5fcc89,one jump is one move
+Peg solitaire on 15 holes,jumping,3016,10306,4,0,2247,13,29760,867,1087,4,4,865,0,3016,1,7291,773,1,,,,,3012,768,9,3,0,f9feab8fd782,8a997cad3e92,ff031f80d212,43610872fd77,one jump is one move
+"Peg solitaire, the cross on 33 holes",jumping,24,30,1,0,15,5,2,9,10,3,3,9,0,24,1,7,4,1,,,,,22,8,4,1,0,77bd5610900c,0ff3f2ea5cf9,91bb42e242d3,af116356e22e,one jump is one move
+Frogs and toads 2 and 2,jumping,23,26,1,0,7,8,2,12,12,4,4,6,0,23,1,4,4,1,,,0,0,22,15,7,4,0,5b56b323b118,c856d1975ca3,ff031f80d212,ab3d2b08163f,"one step or jump is one move, never backward"
+Frogs and toads 3 and 3,jumping,72,82,1,0,42,15,2,23,24,4,4,16,0,72,1,11,11,1,,,0,0,71,29,14,9,0,486a376ca71a,9d791a4c74eb,ff031f80d212,aca074179267,"one step or jump is one move, never backward"
+Frogs and toads 2 and 2 with moves back,jumping,30,72,1,1,0,8,2,16,17,2,2,5,0,30,1,7,7,1,,,0,0,27,27,7,4,0,175d43bd77b6,b0524ba676ba,e0fa3798801b,4bf3b2784d44,one step or jump is one move
+Tilt maze with one ball,tilting,18,40,1,0,0,12,1,18,18,2,2,14,0,18,1,10,8,0,0,,1,0,17,15,11,8,0,e66fcd9ec0b5,96d2091a27fb,e0fa3798801b,6c12f4edcf28,one tilt is one move
+Tilt maze with two balls,tilting,94,246,1,0,0,21,1,94,94,2,2,94,0,94,1,88,87,0,0,,0,0,85,74,20,17,0,222832253576,0c3ac5ae0048,e0fa3798801b,ea06ecf1e936,one tilt is one move
+"Website Tilt, level 1",tilting,521,1436,1,0,0,4,1,521,521,2,2,517,0,521,1,596,595,0,0,,0,0,16,14,3,0,0,aaeb632491bf,abfd70e15606,e0fa3798801b,4afb3c658ed7,"website puzzle, one tilt is one move"
+"Website Tilt, level 2",tilting,283,762,1,0,0,8,1,283,283,2,2,276,0,283,1,295,295,0,0,,0,0,65,85,7,4,0,32a1ae00ddf1,e1ccac75839e,e0fa3798801b,be70ae9ed8e3,"website puzzle, one tilt is one move"
+"Wolf, goat and cabbage",crossing,10,20,1,1,0,7,2,8,8,2,2,2,1,10,1,1,1,1,,,0,0,9,9,6,3,0,f2e206960069,38ae595635a0,e0fa3798801b,d706c2f3eba4,one crossing is one move
+Missionaries and cannibals 3 and 3,crossing,16,34,1,1,0,11,4,14,14,2,2,2,1,16,1,2,2,1,,,0,0,14,14,10,7,0,5c330ea6ee7b,e5b5806e054a,e0fa3798801b,d706c2f3eba4,"one crossing is one move, people of a kind are equal"
+Missionaries and cannibals 2 and 2,crossing,12,26,1,1,0,5,4,8,8,2,2,2,1,12,1,2,2,1,,,0,0,9,9,4,2,0,2fe3199c7e0f,9e7c2de70ee8,e0fa3798801b,d706c2f3eba4,"one crossing is one move, people of a kind are equal"
+3 jealous couples,crossing,40,120,1,1,0,11,486,14,16,2,2,2,1,40,1,21,21,1,,,0,0,36,36,10,3,0,5c330ea6ee7b,1ab15a4ae96e,e0fa3798801b,d706c2f3eba4,"one crossing is one move, each person is different"
+2 jealous couples,crossing,18,44,1,1,0,5,8,8,10,2,2,2,1,18,1,5,5,1,,,0,0,14,14,4,0,0,2fe3199c7e0f,d5e97ee66d14,e0fa3798801b,d706c2f3eba4,"one crossing is one move, each person is different"
+Two soldiers and two boys,crossing,30,72,1,1,0,9,8,14,14,2,2,2,0,30,1,7,7,1,,,0,0,25,25,8,4,0,d9401cb50067,3f1cd18804cf,e0fa3798801b,d706c2f3eba4,"one crossing is one move, the boat holds two boys or one soldier"
+"Jugs 3 and 5 with a tap, measure 4",pouring,16,58,2,0,0,6,1,15,15,2,2,15,0,16,1,26,13,0,0,,1,0,12,12,5,3,0,7f36c31477e5,3a9c5f82e779,e0fa3798801b,79dd11a607f2,one pour is one move
+"Jugs 8, 5 and 3 without a tap, measure 4",pouring,16,58,2,0,0,6,1,15,15,2,2,15,0,16,1,26,13,0,0,,1,0,12,12,5,3,0,7f36c31477e5,3a9c5f82e779,e0fa3798801b,79dd11a607f2,one pour is one move
+"Jugs 4 and 9 with a tap, measure 6",pouring,26,98,2,0,0,8,1,25,25,2,2,25,0,26,1,46,23,0,0,,1,0,16,16,7,5,0,2a11280f5d57,64f7d0bf70ff,e0fa3798801b,e0d1c2678fb0,one pour is one move
+Pancakes 3,reorder,6,12,1,1,0,3,2,4,4,2,2,2,1,6,1,1,1,1,0,6,0,0,5,5,2,1,1,955daec4518a,568ed9fec9ea,e0fa3798801b,d706c2f3eba4,one flip of a top stack is one move
+Pancakes 4,reorder,24,72,1,1,0,4,2,14,14,2,2,11,0,24,1,13,13,0,0,24,0,0,21,21,3,1,0,7487b180aafe,26d3b14a8149,e0fa3798801b,0a2f817fb64a,one flip of a top stack is one move
+Pancakes 5,reorder,120,480,1,1,0,5,1,120,120,2,2,120,0,120,1,121,121,0,0,120,0,0,100,100,4,2,0,6e0ede71706d,daacc91149e0,e0fa3798801b,99401d6355d7,one flip of a top stack is one move
+Burnt pancakes 3,reorder,48,144,1,1,0,6,2,26,26,2,2,24,0,48,1,25,25,0,0,48,0,0,46,46,5,4,0,f94271b07da0,cb53412367c2,e0fa3798801b,fbdd5fffdbcd,one flip of a top stack is one move and turns it over
+Top Spin with 5 discs and a turntable of 3,reorder,120,360,1,1,0,10,20,64,64,2,2,58,0,120,1,61,61,0,0,120,0,0,119,119,7,6,0,08051c1a72e7,68c723627ac6,e0fa3798801b,d59e05cedc46,one place round or one flip is one move
+Top Spin with 6 discs and a turntable of 4,reorder,720,2160,1,1,0,12,4,384,384,2,2,338,0,720,1,361,361,0,0,720,0,0,713,713,10,9,0,2bb027316d8f,b61d98033be2,e0fa3798801b,22e6dc1b072e,one place round or one flip is one move
+Sorting 3 books by swapping neighbours,reorder,6,12,1,1,0,3,2,4,4,2,2,2,1,6,1,1,1,1,0,6,0,0,5,5,2,1,1,955daec4518a,568ed9fec9ea,e0fa3798801b,d706c2f3eba4,one swap is one move
+Sorting 4 books by swapping neighbours,reorder,24,72,1,1,0,6,16,7,16,2,2,2,1,24,1,13,7,1,0,24,0,0,23,23,5,3,0,1b0188eb1673,e8fc44895a4e,e0fa3798801b,d706c2f3eba4,one swap is one move
+Sorting 4 books by swapping any two,reorder,24,144,1,1,0,2,2,4,5,2,2,2,1,24,1,49,31,1,0,24,1,1,7,7,1,0,0,a4de32fb4f69,2655c18c3071,e0fa3798801b,d706c2f3eba4,one swap is one move
+Cube 2 by 2 by 1,twisting,6,12,1,1,0,3,2,4,4,2,2,2,1,6,1,1,1,1,0,6,0,0,5,5,2,1,1,955daec4518a,568ed9fec9ea,e0fa3798801b,d706c2f3eba4,one turn of a face by any angle is one move
+Cube 2 by 2 by 2 with half turns only,twisting,24,72,1,1,0,4,3,5,7,2,2,2,1,24,1,13,13,1,0,24,0,0,19,19,3,1,0,c319d28a2a70,14a09b7f870d,e0fa3798801b,d706c2f3eba4,one turn of a face by any angle is one move
+Cube 2 by 2 by 2 with two faces,twisting,29160,174960,1,1,0,9,2,7416,7416,2,2,7405,0,29160,1,58321,58321,0,0,29160,0,0,6694,6694,8,7,0,2e3d854b2915,1af771e8d59a,e0fa3798801b,9ad5f8d873a9,one turn of a face by any angle is one move
+Floppy cube 3 by 3 by 1,twisting,192,768,1,1,0,8,128,27,27,2,2,14,0,192,1,193,97,1,0,,0,0,191,191,7,4,0,ce4f9ae5bdbc,aa60a0ce0f31,e0fa3798801b,207c337999d1,one half turn of a side is one move
+Pyraminx Duo,twisting,324,2592,1,1,0,4,6,21,21,2,2,18,0,324,1,973,973,0,0,,0,0,245,245,3,0,0,ad3993539d4c,580e03a052c4,e0fa3798801b,9bde4f16712c,one turn of a corner is one move
+"Four knights change places, 3 by 3",swapping,280,1280,1,1,0,16,4726784,38,38,2,2,25,0,280,1,361,1,1,,,0,0,271,271,6,3,0,d60dd01ce9c2,61d42dd8bf72,e0fa3798801b,d9eb2e8353a6,"one knight move is one move, knights of one colour are equal"
+Four trains on a ring of 8 stations,swapping,280,1280,1,1,0,16,4726784,38,38,2,2,25,0,280,1,361,1,1,,,0,0,271,271,6,3,0,d60dd01ce9c2,61d42dd8bf72,e0fa3798801b,d9eb2e8353a6,one piece to a free neighbouring place is one move
+"Six knights change places, 3 by 4",swapping,18480,141120,1,1,0,16,98496,4744,4744,2,2,4700,0,18480,1,52081,17,1,,,0,0,16639,16639,7,2,0,fdb188001614,95c0f54abe5b,e0fa3798801b,2821e2fd6f8e,"one knight move is one move, knights of one colour are equal"
+Three engines on a T of track,swapping,42,120,1,1,0,10,8,24,24,2,2,17,0,42,1,19,1,1,,,0,0,41,41,3,2,0,8ef6a0d777fe,741a4256eb8f,e0fa3798801b,962befd3da57,one piece to a free neighbouring place is one move
+Pin in a bent channel,assembly,5,8,1,1,0,4,1,5,5,2,2,2,1,5,1,0,0,1,,,1,0,4,4,0,0,1,c319d28a2a70,c319d28a2a70,e0fa3798801b,d706c2f3eba4,"one unit slide of a piece or group is one move, and so is drawing a piece out"
+Bar held by a bolt,assembly,6,10,1,1,0,5,1,6,6,2,2,2,1,6,1,0,0,1,,,1,0,5,5,2,1,1,3beac46f5f8c,3beac46f5f8c,e0fa3798801b,d706c2f3eba4,"one unit slide of a piece or group is one move, and so is drawing a piece out"
+"Suitcase packed in any order, 4 things",packing,16,64,1,1,0,4,24,5,5,2,2,2,1,2x2x2x2,4,17,0,1,1,16,1,1,15,15,3,0,0,c319d28a2a70,58cde9eac393,e0fa3798801b,d706c2f3eba4,putting in or taking out one piece is one move
+"Suitcase packed in any order, 6 things",packing,64,384,1,1,0,6,720,7,7,2,2,2,1,2x2x2x2x2x2,6,129,0,1,1,64,1,1,63,63,5,0,0,1b0188eb1673,68069cabb187,e0fa3798801b,d706c2f3eba4,putting in or taking out one piece is one move
+"Nested bowls, 5 deep",packing,6,10,1,1,0,5,1,6,6,2,2,2,1,6,1,0,0,1,0,,1,1,5,5,4,0,1,3beac46f5f8c,3beac46f5f8c,e0fa3798801b,d706c2f3eba4,putting in or taking out one piece is one move
+Brick pyramid of 6,packing,14,42,1,1,0,6,16,7,10,2,2,2,1,14,1,8,0,1,0,,1,1,13,13,5,0,0,1b0188eb1673,6823f9c13354,e0fa3798801b,d706c2f3eba4,laying or lifting one brick is one move
+"Jigsaw strip of 6, each piece next to one already there",packing,13,36,1,1,0,6,10,7,13,2,2,2,1,13,1,6,0,1,0,,1,1,12,12,5,0,0,1b0188eb1673,fa3f83e14118,e0fa3798801b,d706c2f3eba4,putting in or taking out one piece is one move
+"Website Stopper, level 1",packing,108,568,1,1,0,4,1,87,104,2,2,83,0,108,1,177,70,0,,,0,0,94,24,2,0,0,eedfa0c97cb5,addd7e2734c3,e0fa3798801b,772f82744ee5,"website puzzle, one block any distance one way is one move"
+4 queens,packing,87,368,2,1,0,4,48,7,14,2,2,2,1,87,1,98,0,1,,,,,85,38,3,0,0,36ab6a363cd1,06f3f9b63c5c,e0fa3798801b,d706c2f3eba4,putting down or lifting one piece is one move
+5 queens,packing,462,2590,10,1,0,5,1200,6,64,2,2,2,1,462,1,834,0,1,,,,,452,413,4,0,0,3beac46f5f8c,2019dc172b30,e0fa3798801b,d706c2f3eba4,putting down or lifting one piece is one move
+Langford pairs up to 3,packing,22,70,2,1,0,3,12,6,10,2,2,2,1,22,1,14,0,1,,,,,20,14,2,0,0,0a22608d1b1e,b6c4f307c923,e0fa3798801b,d706c2f3eba4,putting down or lifting one piece is one move
+House of Santa Claus in one line,drawing,76,117,1,0,4,8,44,18,25,4,4,12,0,76,1,42,42,1,,,0,0,75,71,0,0,0,f748e5e3c0ac,536c887710ed,ff031f80d212,2c9d5e835174,one line is one move
+Five-pointed star with its rim in one line,drawing,309,600,1,0,11,10,528,20,27,4,4,13,0,309,1,292,292,1,,,0,0,308,297,0,0,0,ff6f943c5094,2d5210aaf321,ff031f80d212,389e9c3b87e0,one line is one move
+Round trip on a cube,drawing,86,102,3,0,31,7,12,14,14,4,4,9,0,86,1,17,17,1,,,,,82,54,0,0,0,82b4ea52490a,012519aa8e7d,ff031f80d212,c4879d845db0,one step to a place not seen yet is one move
+Knight's tour 3 by 4,drawing,67,66,2,0,50,11,2,35,35,4,4,14,0,67,1,0,0,1,,,,,65,16,0,0,0,39d97b47e47d,6ac66d4b0409,ff031f80d212,7636fc5a5e66,one step to a place not seen yet is one move
+Bloxorz level 1,rolling,89,232,1,1,0,7,3,89,89,2,2,45,0,89,1,28,28,0,,,1,0,54,59,0,0,0,5df9e3074c16,7216c48b1438,e0fa3798801b,66f538cc2e22,one tip is one move
+Die on an open board 3 by 3,rolling,108,288,1,1,0,6,2,15,24,2,2,3,0,108,1,37,37,1,,,0,0,48,48,0,0,0,dd357ec249ad,48f01b8f2591,e0fa3798801b,4b28487b569c,one roll is one move
+"Website Roll, level 1",rolling,204,456,1,1,0,8,1,204,204,2,2,37,0,204,1,25,25,1,,,0,0,33,57,0,0,0,f6e5aeb8cee6,7d18adce4f5b,e0fa3798801b,a53a4d208ef4,"website puzzle, one roll is one move"
+Trihexaflexagon,folding,3,6,1,1,0,1,1,2,2,2,2,2,0,3,1,1,1,0,,,,,1,1,0,0,1,169df6618207,323104a962a5,e0fa3798801b,30049ada8c0f,"one pinch flex is one move, each face in front is one position"
+"Exchange, Open rule",buttons,63,372,1,1,0,6,684,7,15,2,2,2,1,63,1,124,0,1,0,,1,1,62,62,5,0,0,1b0188eb1673,eb242c623f77,e0fa3798801b,d706c2f3eba4,"website puzzle, one peg turned is one move"
+"Exchange, Shell rule",buttons,62,360,1,1,0,6,648,7,9,2,2,2,1,62,1,119,0,1,0,,1,1,61,61,5,0,0,1b0188eb1673,dfc67bd1b9de,e0fa3798801b,d706c2f3eba4,"website puzzle, one peg turned is one move"
+"Exchange, Restricted rule",buttons,23,72,1,1,0,6,36,7,7,2,2,2,1,23,1,14,8,1,0,,1,1,22,22,5,0,0,1b0188eb1673,61d04a70c5d1,e0fa3798801b,d706c2f3eba4,"website puzzle, one peg turned is one move"
+"Website Relay, level 1",wire,6,10,1,1,0,2,1,5,5,2,2,2,1,6,1,0,0,1,,,1,0,3,2,0,0,1,dcf7b7874d6a,9bb3f0f6979a,e0fa3798801b,d706c2f3eba4,"website puzzle, one gate crossed is one move"
+"Website Relay, level 2",wire,6,10,1,1,0,3,1,4,4,2,2,2,1,6,1,0,0,1,,,1,0,5,3,0,0,0,955daec4518a,ef49458c60a5,e0fa3798801b,d706c2f3eba4,"website puzzle, one gate crossed is one move"
+"Website Key Bunch, level 1",wire,270,2714,43,1,0,10,160,126,126,2,2,120,0,270,1,1088,126,0,,,1,0,125,260,9,7,0,153d1379514e,3176051e23d2,e0fa3798801b,282e6f888807,"website puzzle, one key any distance is one move"
+"Website One Necklace, level 1",buttons,19,36,1,1,0,4,1,16,16,2,2,2,0,19,1,0,0,1,0,,0,0,7,7,3,1,0,24018bc2863d,0373dc85a82a,e0fa3798801b,d706c2f3eba4,"website puzzle One Necklace, one dial turned is one move"
+"Website One Necklace, level 2",buttons,21,40,1,1,0,6,1,13,13,2,2,2,0,21,1,0,0,1,0,,0,0,12,17,5,2,0,f284a330c8c7,96eeac42ac87,e0fa3798801b,d706c2f3eba4,"website puzzle One Necklace, one dial turned is one move"
+"Website Quilt, level 1",buttons,32768,327680,1,1,0,4,2,541,541,2,2,534,0,32768,1,131073,40961,0,0,,0,0,355,355,3,2,0,008da33e9e71,89ded5d56e14,e0fa3798801b,2a0276bd7078,"website puzzle, one sweep is one move"
+"Website Breakwater, level 2",buttons,2442,14664,1,0,0,9,408,2442,2442,2,2,2430,0,2442,1,4927,2,1,0,,0,0,1217,1387,8,0,0,6a2cb38d9578,5926b6d344f9,e0fa3798801b,4ecc61c61717,"website puzzle, one pair of dominoes turned is one move"

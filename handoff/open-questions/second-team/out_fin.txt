@@ -1,0 +1,10 @@
+/tmp/tmp.fSmhMxHrN1/F.lean:726:22: warning: unused variable `h`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.fSmhMxHrN1/F.lean:732:23: warning: unused variable `h`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.fSmhMxHrN1/F.lean:944:12: warning: unused variable `e`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.fSmhMxHrN1/F.lean:1578:14: warning: unused variable `f`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+/tmp/tmp.fSmhMxHrN1/F.lean:1795:11: warning: unused variable `i`
+note: this linter can be disabled with `set_option linter.unusedVariables false`

@@ -1,0 +1,151 @@
+diff --git a/index/dead_ends.md b/index/dead_ends.md
+index eea78f8..5681ac7 100644
+--- a/index/dead_ends.md
++++ b/index/dead_ends.md
+@@ -114,6 +114,13 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
+ - instead: Round every bar to its nearest stop. All nearest positions are legal, and motions can be reversed.
+ - for: T
+ 
++### ramps_in_a_row
++- tried: Let one push work many parts, each driving the next through a sloped face, or let a plate that moves one cube push its rods aside by one cube.
++- why: Each sloped face at a right angle costs at least the factor 1 + 2 mu in work, whatever its slope. At friction 0.5 one finger moves about three parts in a row, and a slope of 45 degrees locks from friction 0.414 on.
++- where: research/background/push_force.md; proofs/PushForce.lean
++- instead: Drive parts side by side, push them straight ahead, or let the player move each part.
++- for: T M
++
+ ### bar_dropped_level
+ - tried: Drop a long bar straight down into sliders and let every prong test its own slider.
+ - why: The proof needs a level bar. A leaning bar brings one end in alone once about 0.4 mm of height is lost.
+diff --git a/index/known.md b/index/known.md
+index 21372cb..dc73ccf 100644
+--- a/index/known.md
++++ b/index/known.md
+@@ -1521,7 +1521,25 @@ Search the web before proving something, then record here what was found. `says`
+ - gives: A friction check for sliding parts. Weight and springs are not covered.
+ - use: Keep guided length over width well above the friction number.
+ - for: T
+-- where: research/universal/crossbar_tolerance.md
++- where: research/universal/crossbar_tolerance.md; research/background/push_force.md
++
++### push_button_force
++- cite: MIL-STD-1472G as quoted by the FAA Human Factors guidance, chapter 6.4, https://hfcc.dot.gov/publications/docs/GeneralGuidance/zz_FAA_GeneralGuidanceDoc_Chapter_06_Section_04.html
++- says: A push button should need 2.8 to 11 N from one finger and 2.8 to 23 N from a thumb or palm.
++- read: the table of push buttons
++- gives: A budget for the push on a part. It is a rule for control panels, not a measurement on puzzles.
++- use: Keep the push on one part below 11 N.
++- for: T
++- where: research/background/push_force.md
++
++### balance_is_not_rest
++- cite: Haas-Heger and others, Accurate energetic constraints for passive grasp stability analysis, https://arxiv.org/abs/1905.00134
++- says: Contact forces within friction that balance a load are necessary for rest and not sufficient. Deciding real stability of stiff bodies is hard, with sources given there.
++- read: introduction and related work
++- gives: A test that finds no balance proves that a part moves. A test that finds one proves nothing.
++- use: Say "can be held" and ask for guides in which no balance exists.
++- for: T limit
++- where: research/background/push_force.md
+ 
+ ## Difficulty and generating puzzles
+ 
+diff --git a/index/lean.csv b/index/lean.csv
+index 46742d8..77001b6 100644
+--- a/index/lean.csv
++++ b/index/lean.csv
+@@ -119,6 +119,7 @@ ProbeInversion,automatic product_obstruction criterion,A two-involution probe ex
+ Probes,observation_region observation_all,Subdividing edges by labels makes observations decide the region,,O
+ ProbeTips,irredundant missing,Six contact tips decide all legal translations and none can be dropped,,O
+ ProjectionTrim,region_iff canonical_caps,Feasible settings of the projection surface are exactly faces; canonical caps,,C
++PushForce,held_iff moves sticks grip_rule jam_free_iff side_handle_jams slope_most slope_moves slope_jams two_way_slope contact_work stage_work row_of_slopes row_least row_line row_power work_row tree_most,"Exact condition for a rubbing plate in a guide to stay still under a push and a load beside the middle line; finitely many pushes can be made with one bounded force exactly when every guide is longer than twice friction times handle distance and at least friction times width; a sloped face locks at a stated slope, lets at most 1/(1+2 friction) of the work through and works both ways only below friction 0.414; the push grows like a power of the ratio along a row of driven parts and only with the sum of drags beside each other",PlatesOnRods,T limit
+ PuzzleLimits,one_of_three_out_of_reach shortest_play every_loop_shrinks two_piece_iff no_big_ring ring_iff three_is_least rubik_needs_three hidden_work hidden_work_iff no_hidden_piece hidden_move_needed,"Rules on two pieces build a finite puzzle exactly when its moves can be undone and every closed solution shrinks through triangles and squares, so rings of five or more and the Rubik's Cube need rules on three; the exact number of goals within r hidden moves; hidden pieces that never have to move can be removed",UniversalPuzzle,M limit
+ RailPairs,approach need_half,Recovering five band weights from two-opening bills and when halves are needed,,O
+ ResetPrice,shift reset_attained,Price of reduced words that pass a reset opening,,cost
+diff --git a/index/plain_words.md b/index/plain_words.md
+index 7c342ca..09bb494 100644
+--- a/index/plain_words.md
++++ b/index/plain_words.md
+@@ -2,14 +2,14 @@
+ 
+ Each line gives everyday words and the entries worth reading for them. `python -B lab/index.py trapped` shows these entries first. Add an id to a line when you file a result that helps someone design a puzzle. Keep a line to about a dozen ids.
+ 
+-- trapped, stuck, caged, captive, jam, jammed: many_hands two_hands_fail small_polyomino_interlock interlocking_foundations points_that_hold tight_assembly_planner never_stuck corner_contacts two_corner_friction twin_gap one_body
++- trapped, stuck, caged, captive, jam, jammed: many_hands two_hands_fail small_polyomino_interlock interlocking_foundations points_that_hold tight_assembly_planner never_stuck corner_contacts two_corner_friction jam_free_box twin_gap one_body
+ - escape, free, remove, release, extract, apart: many_hands two_handed_assembly connected_partition toleranced_assembly tight_assembly_planner interlocking_user_study few_rectangles learned_interlocking tunnel_measure flat_puzzle
+ - lock, locked, key, keys, latch, unlock: smallest_lock OneLatch conditional_locking masterkey_hardness one_key night_line night_keys hand_switch flat_puzzle two_corner_friction interlocking_tests
+ - hidden, secret, blind, unseen, feel: hidden_games opaque_box opaque_limits blind_counters blind_bartender tilt_beacon two_thirds_hidden no_hidden_bars one_hidden_bar hide_plate_followers silent_block long_blind_words careful_words adaptive_synchronizing
+ - dead, end, mistake, trap, undo, safe: never_stuck corner_contacts three_position_hardness OneLatch rush_hour_errors knot_cube one_way_moves
+ - one-way, oneway, ratchet, irreversible, return: OneLatch one_way_moves door_gadgets directed_price arc_price first_reverse prices_lean
+ - shortest, fewest, longest, long, moves: few_rectangles shortest_words smallest_blocks rush_hour_hardest ziggu_moves nested night_law forced_edit farthest_state never_stuck
+-- slide, sliding, push, slider, block: sliding_hardness sliding_squares few_rectangles smallest_blocks grid_motion plates_on_rods punched_card OneMaze two_corner_friction unit_robots blanks_needed push_one
++- slide, sliding, push, slider, block: sliding_hardness sliding_squares few_rectangles smallest_blocks grid_motion plates_on_rods punched_card OneMaze two_corner_friction jam_free_box unit_robots blanks_needed push_one
+ - turn, twist, rotate, dial, wheel, roll, spin: never_stuck two_disc_jumbling jumbling_solids two_axis_rotations hemisphere_shuffling cyclic_shifts one_polygon_turning turned_packing turn_puzzle rolling_mission solid_mission hand_gap smallest_blocks
+ - loop, loops, ring, knot, rope, string, cord: knot_cube small_cubes weave_puzzle last_domino rope_station hand_thread tree_shadow_knots arc_index idle_loop loops_kept one_body
+ - sort, order, swap, shuffle, permute, arrange: cyclic_shifts shortest_words hand_echo echo_price echo_table hand_spokes unit_robots universal_sequences swap_if_friends token_swapping blanks_needed
+diff --git a/index/theorems.md b/index/theorems.md
+index ed28495..6257b9e 100644
+--- a/index/theorems.md
++++ b/index/theorems.md
+@@ -114,6 +114,14 @@
+ - for: M
+ - needs: compact_lean universal_puzzle_lean grid_motion
+ 
++### jam_free_box
++- status: written
++- where: research/background/push_force.md; proofs/PushForce.lean `held_iff` `jam_free_iff` `tree_most` `contact_work` `stage_work` `slope_most` `slope_jams`; lab/push_force.py
++- says: A part pushed at distance e from the middle of its guide moves for every large enough push exactly when the two corners on which it leans are more than 2 mu e apart along the guide and at least mu times their distance across. For a block of length L and width B with air g the corners are sqrt(L^2 - 4g(B+g)) apart. If every pushed part keeps this and no driven slope locks, one bounded force makes every move from every arrangement. Without driven parts the condition is also necessary. With at most D driven contacts in a row the force grows only with the sum of the drags. Each sloped face at a right angle costs at least the factor 1 + 2 mu in work, whatever its slope, so a row of n such faces costs at least (1 + 2 mu)^n. Boxes of plates on rods have no driven parts, but a plate pushed at its side edge jams from friction 1/(8M+2) on. Bars guided over their own width never jam at friction below 1.
++- limits: Lean covers the algebra of the forces at right angles and not the geometry, other turning angles or parts with several drivers. Stiff parts in one plane, slow motion and one friction number. No bending and no lean in two planes. A part that can be held need not stay. Nothing was printed.
++- for: T M limit
++- needs: plates_on_rods grid_motion
++
+ ### falling_latch
+ - status: lean
+ - where: proofs/FallingLatch.lean `at_rest` `falling_latch` `push_back`
+diff --git a/research/README.md b/research/README.md
+index 9122a58..3b33837 100644
+--- a/research/README.md
++++ b/research/README.md
+@@ -139,6 +139,7 @@ Read the [universal framework](background/universal.md) for the general model, [
+ | Can the same nine tiles reassemble with every adjacency changed? | [Crossgrain](puzzles/comb_puzzle.md) · [Independent checker](../lab/test_comb_puzzle.py) |
+ | Can four sliders force a unique 78-click solution? | [Crossbar 78](universal/crossbar.md) · [Continuous proof](universal/crossbar_retract.md) · [Travel curve](universal/crossbar_travel.md) |
+ | Can stopping a slider halfway save a push, and which slotted plates print in one piece? | [Crossbar windows](universal/crossbar_windows.md) · [Tests](../lab/test_crossbar_windows.py) |
++| Which pushes move a part, and when is a whole box free of jams? | [Push and friction](background/push_force.md) · [Lean](../proofs/PushForce.lean) · [Program](../lab/push_force.py) |
+ | How loose may crossed bars be before they cheat or jam? | [Crossbar tolerance](universal/crossbar_tolerance.md) · [Tests](../lab/flush-drawers/theory/test_tolerance.py) |
+ | Can a rotating shaft enforce any choice of three slider conditions? | [Cam Bank](puzzles/cam_bank.md) · [Layout and replay](../lab/cam_bank.py) |
+ | Can rigid parts that collide only in pairs forbid a three-way combination? | [Two fit, three never do](bars/two_fit.md) · [Windows for any rule](../lab/pair_gates.py) |
+diff --git a/research/families.csv b/research/families.csv
+index 8e6c651..4d94cb4 100644
+--- a/research/families.csv
++++ b/research/families.csv
+@@ -1062,3 +1062,4 @@ small_surfaces,Smallest five-bar surfaces,universal/manifold_bars.md,Small machi
+ every_group,One pass tables for every finite group,words/every_group.md,One list of lengths serves all groups,graph,permutations with a shared run length,choose lengths and undo to reset,whole output permutation,realize a group table,slots and lengths,proof,every finite group has a table in one pass at lengths fixed in advance,uses a theorem on hyperbolic groups and gives no bound on slots,pass_gap power_barrier power_relations
+ two_quaternions,Two quaternion groups in one pass,words/two_quaternions.md,Merging the sign with a clock,graph,264 slots in two blocks,choose lengths and undo to reset,whole output permutation,realize a group table,slots and lengths,lean,the product of two quaternion groups has a table and the note lists explicit ones for every group with at most 26 elements,lengths up to 12.5 million and no least size claimed and only the product of two quaternion groups is in Lean without its slots,pass_gap every_group swapped_blocks
+ swapped_blocks,Two rows that every move exchanges,words/swapped_blocks.md,Two turning rows,graph,two rows of residues,run both moves to an even length,whole output permutation,realize a group table,slots and lengths,proof,every finite group with cyclic Sylow subgroups is read at the even lengths below twice its order,products of such groups with a common odd prime are not covered,pass_gap two_quaternions
++push_force,A whole box without jams,background/push_force.md,A whole box,motion,stiff parts in guides with friction and driven parts,push one part at its handle,contact forces that balance,make every legal move,force of one finger,proof,one bounded force makes every move when each guide is longer than twice friction times handle distance and at least friction times width while each sloped face in a row costs at least 1 plus 2 mu in work,flat stiff parts and slow motion with one friction number and no print,bar_tolerance rule_lean crossbar
+diff --git a/research/universal/crossbar_tolerance.md b/research/universal/crossbar_tolerance.md
+index c4d43a6..6007eeb 100644
+--- a/research/universal/crossbar_tolerance.md
++++ b/research/universal/crossbar_tolerance.md
+@@ -130,7 +130,7 @@ Now let every bar have side play $c$, with no turn and no print error. First bot
+ 
+ *Hold* in the table is the smallest $G/B$. It is far above a friction number of 0.35, which is assumed here and not measured. So no push on the end of a bar can lock it the way a wide drawer locks. A push would have to be at least 160 mm off the middle line. Weight, springs and a pin pressed against the side of a lane are not covered.
+ 
+-**Open:** whether a pin that runs onto a round corner slides past or sticks. A rough calculation says that it slides where the wall is turned at least $2\arctan\mu$, about 39 degrees, away from facing the push.
++**A pin that runs onto a round corner.** It pushes the other bar aside where the wall is turned more than $2\arctan\mu$, about 39 degrees, away from facing the push, and sticks where it is turned less. This is Theorem 2 of [push and friction](../background/push_force.md) for a pin that meets the bar between the ends of its guide. It is a written proof with its algebra in Lean.
+ 
+ ## What was checked by computer
+ 
+diff --git a/research/universal/subtheorems.md b/research/universal/subtheorems.md
+index bacb52c..904eebd 100644
+--- a/research/universal/subtheorems.md
++++ b/research/universal/subtheorems.md
+@@ -72,7 +72,10 @@ What a puzzle version would add: a finite list of stops read directly from the a
+ 
+ ### 6. What a hand needs
+ 
+-Handles through the wall, a joint for the two halves of a plate, friction and force. `PlatesOnRods.lean` treats none of them. They need a model and a printed trial more than a theorem.
++Handles through the wall, a joint for the two halves of a plate, friction and force. `PlatesOnRods.lean` treats none of them.
++
++- **Force.** One bounded force makes every move of a box if every guide is long enough for its handle, and no long row of parts drives each other ([push and friction](../background/push_force.md), `jam_free_box`). Plates on rods have no such rows. But their plates are one cube thick and move across their own plane, so they need a stem that guides them over about half their width. Crossed bars meet the condition as they are.
++- **Open.** The handles, the joint and a printed trial.
+ 
+ ### Later, for motion in space
+ 

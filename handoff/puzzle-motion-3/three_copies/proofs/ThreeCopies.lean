@@ -1,6 +1,86 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 /-!
 Prepend `CompactMachine.lean` and `LoopsKept.lean`.
+
+A small machine keeps every loop of a puzzle, also when two independent moves may be swapped.
+
+The puzzle. It has n pieces with two places each and a set of legal positions. A move takes one
+piece to its other place. A solution is a row of moves. Two solutions with the same ends are of the
+same kind when small changes lead from one to the other. There are two small changes. A move that
+is undone at once may be put in or left out. Two moves of different pieces in a row may be done in
+the other order when all four positions are legal.
+
+The machine. It adds hidden pieces, and only the n pieces of the puzzle are read. It keeps three
+written copies of a proof that the visible position is legal, and one switch for each copy. At
+least one switch is on. A copy that is switched on must be correct. Two copies that are switched on
+must be nested in the order of the copies. A copy that is switched off can be rewritten freely.
+
+A written proof names a face of the cube of positions. The face has dimension at most two, all its
+corners are legal, and it contains the visible position. So a circuit that recognises the legal
+positions is used four times in each copy, once for each corner. No test for larger faces is needed.
+
+What is proved.
+
+* `circuit_keeps_loops`. Let a circuit of g NAND gates recognise the legal positions of n pieces.
+  The machine has 48 n + 24 g + 15 hidden pieces and 84 n + 48 g + 25 rules. Each rule names at
+  most three pieces and asks that one of them is in the place it gives. The machine has the same
+  solutions and the same loops as the puzzle, in the sense of `SameLoops` in LoopsKept.lean. This
+  means: the machine shows the legal positions and no others. Every play of the machine shows a
+  solution. Every solution can be played between any two states that show its ends, with no extra
+  visible move. Two plays with the same ends are of the same kind exactly when the solutions that
+  they show are of the same kind.
+* `circuit_three_parts`. Exactly 84 n + 48 g + 13 of these rules name three pieces. The other twelve
+  name two.
+* `circuit_plates_and_rods`. The same with conditions about two parts at a time. A plate has two
+  places. A rod has two places in each of two directions. Every condition is about one plate and
+  one rod. There are the n plates of the puzzle, 48 n + 24 g + 15 hidden plates and 84 n + 48 g + 25
+  rods.
+* `any_rules_keep_loops` and `any_plates_and_rods`. The same for every puzzle that is written by f
+  rules on at most three pieces with hidden pieces W, which may jam. If t of the rules name three
+  pieces, there are 48 n + 24 |W| + 12 t + 15 hidden pieces and
+  84 n + 12 f + 24 |W| + 12 t + 13 rules.
+* `hidden_joined` and `every_flip`. Two consequences in words. Hidden moves join any two states that
+  show the same position. Every legal move can be played from every state that shows its start,
+  after some hidden moves.
+* `three_copies`. The general reason. It holds for all written proofs, whatever they look like, that
+  satisfy the six conditions in `Proofs`. The hidden moves over one position join all its states
+  and make no loops (`one_class`).
+* `cut_keeps`. Only the rules that name more than three pieces have to be cut in two.
+* `two_copies_fail` and `two_faces_fail`. Two copies are not enough. As soon as three different
+  correct proofs for one position are nested, two copies have a round trip of hidden moves that
+  cannot be shrunk. A legal square gives such proofs: the position, an edge and the square.
+
+How the proof works. Look at the states over one position. Copy 0 is the one with the smallest
+face. In the set A copy 0 is off, or it holds the smallest face, which is the position itself. In
+the set B copy 0 holds a correct proof and could be switched on. Every move stays in A or stays in
+B. In A all pieces can be put to rest in one fixed order: the pieces of copy 0, then its switch,
+then the other switches, then the other copies. So walks in A make no loops (`falls_flat`), and the
+same order works in B as long as copy 0 does not change. It cannot change there, because correct
+proofs never differ in one piece. Two states of B that also lie in A are joined inside both sets,
+because then the other two copies can take turns (`off_joined`). This is where the third copy is
+needed. So the whole set has no loops (`glue_flat`). The same argument applies to the proofs that
+are correct at both ends of a move. Then `same_loops` in LoopsKept.lean gives the theorem.
+
+For two copies there is a counter that no small change can alter (`turns_keep`). It counts how
+often the switch of the smaller face moves while one fixed pair of different faces is written down.
+One round trip of hidden moves changes this counter by one.
+
+What is not covered. The theorems are about loops. That m copies keep the whole shape when m is at
+least the dimension plus one is proved in words in research/universal/compact_compiler.md, and this
+file does not touch holes of higher dimension. Hidden moves are not counted. The numbers of pieces
+and rules are those of this machine and are not claimed to be least. The number of pieces is the
+length of the list `Listed.all`, as in CompactMachine.lean. The file is about logic. It builds no
+solid parts. Two copies are excluded for this kind of machine only.
+
+Related work. The machine is the one of Theorem 2 in research/universal/compact_compiler.md with
+three copies, where loops need faces of dimension two only. The two-copy machine for solutions and
+distances is in CompactMachine.lean. NoIdleLoops.lean keeps the loops of puzzles in which swapping
+two moves does not count as the same solution. Gopalan, Kolaitis, Maneva and Papadimitriou, The
+connectivity of Boolean satisfiability (https://arxiv.org/abs/cs/0609072), define when rules with
+hidden variables keep connections. Schnider and Weber, A topological version of Schaefer's
+dichotomy theorem (https://arxiv.org/abs/2307.03446), cut long clauses without changing the shape.
+That three layers are enough for loops has the same reason as the fact that the fundamental group of
+a complex needs its corners, edges and triangles only.
 -/
 
 namespace ThreeCopies
@@ -318,7 +398,8 @@ theorem room_on (a : Room Good Le K p h) (gp : Good p) (e : copy h 0 = p) :
     · exact a.legal.nest c' c'' l ((sw z).symm.trans k) k''
   · intro _; rw [copy_put_switch]; exact e
   · intro c' l k; rw [copy_put_switch]
-    exact a.above c' l ((sw fun z => by rw [z] at l; exact absurd l (Fin.not_lt_zero 0)).symm.trans k)
+    exact a.above c' l
+      ((sw fun z => by rw [z] at l; exact absurd l (Fin.not_lt_zero 0)).symm.trans k)
   · intro _; rw [copy_put_switch]; exact e
 
 /-- The state of rest. Copy 0 is on, the others are off, and `p` is in every copy. -/
@@ -699,13 +780,15 @@ theorem one_class [Listed D] (apart : ∀ p q, Good p → Good q → ¬ OneMove 
         exact bt.2.2 c l ((b1 c l).symm.trans on)
       | false => exact Or.inl ⟨inA hs s0, inA ht t0⟩
   have meet : ∀ {s t a}, Walk (Lies Good Le) s a t → Room Good Le False e s →
-      Room Good Le False e t → ∃ b, Walk (fun u => Room Good Le False e u ∧ Lies Good Le u) s b t := by
+      Room Good Le False e t →
+      ∃ b, Walk (fun u => Room Good Le False e u ∧ Lies Good Le u) s b t := by
     intro s t a w hs ht
     have r := lies_room apart w
     by_cases pe : copy s 0 = e
     · refine ⟨a, r.mono fun u k => ?_⟩
       have ce := (k.fixed trivial).trans pe
-      refine ⟨⟨k.legal, fun _ => ce, fun c l on => pe ▸ k.above c l on, False.elim⟩, k.legal, ?_, ?_⟩
+      refine ⟨⟨k.legal, fun _ => ce, fun c l on => pe ▸ k.above c l on, False.elim⟩,
+        k.legal, ?_, ?_⟩
       · rw [ce]; exact ge
       · intro c l on; rw [ce]; exact pe ▸ k.above c l on
     · have gs := w.first.2.1
@@ -724,7 +807,8 @@ theorem one_class [Listed D] (apart : ∀ p q, Good p → Good q → ¬ OneMove 
       refine ⟨b, wb.mono fun u k => ⟨inA k.legal k.off, k.legal, ?_, ?_⟩⟩
       · rw [k.fixed]; exact gs
       · intro c l on; rw [k.fixed]; exact k.above c l on
-  have home : ∀ s, Three Good Le s → ∃ t a, Room Good Le False e t ∧ Walk (Three Good Le) s a t := by
+  have home : ∀ s, Three Good Le s →
+      ∃ t a, Room Good Le False e t ∧ Walk (Three Good Le) s a t := by
     intro s hs
     cases s0 : s (.inl 0) with
     | false => exact ⟨s, [], inA hs s0, .stop hs⟩
@@ -789,7 +873,8 @@ structure Proofs (R : (V → Bool) → Prop) (Good : (V → Bool) → (D → Boo
 
 theorem three_both {G G' : (D → Bool) → Prop} {Le : (D → Bool) → (D → Bool) → Prop}
     (h : Hid D → Bool) : Three (fun d => G d ∧ G' d) Le h ↔ Three G Le h ∧ Three G' Le h :=
-  ⟨fun a => ⟨⟨a.some, fun c k => (a.good c k).1, a.nest⟩, ⟨a.some, fun c k => (a.good c k).2, a.nest⟩⟩,
+  ⟨fun a => ⟨⟨a.some, fun c k => (a.good c k).1, a.nest⟩,
+      ⟨a.some, fun c k => (a.good c k).2, a.nest⟩⟩,
     fun ⟨a, b⟩ => ⟨a.some, fun c k => ⟨a.good c k, b.good c k⟩, a.nest⟩⟩
 
 /-- All switches are on and every copy holds `d`. -/
@@ -843,6 +928,20 @@ theorem three_copies [Listed D] {R : (V → Bool) → Prop} {Good : (V → Bool)
     {Le : (D → Bool) → (D → Bool) → Prop} (P : Proofs R Good Le) :
     SameLoops Sum.inl R (Full fun x => Three (Good x) Le) := same_loops (three_tight P)
 
+/-- Hidden moves join any two states that show the same position. -/
+theorem hidden_joined {e : V → I} {R : (V → Bool) → Prop} {S : (I → Bool) → Prop}
+    (A : SameLoops e R S) {s t : I → Bool} (hs : S s) (ht : S t) (h : look e s = look e t) :
+    ∃ a, Walk S s a t ∧ seen e s a = [] :=
+  A.lift hs ht (by rw [h]; exact .stop (A.fit t ht))
+
+/-- Every legal move can be played from every state that shows its start, after hidden moves. -/
+theorem every_flip {e : V → I} {R : (V → Bool) → Prop} {S : (I → Bool) → Prop}
+    (A : SameLoops e R S) {s : I → Bool} {y : V → Bool} (hs : S s) (ry : R y)
+    (m : OneMove (look e s) y) : ∃ a t, look e t = y ∧ Walk S s a t ∧ seen e s a = [y] := by
+  obtain ⟨t, ht, et⟩ := A.fill y ry
+  obtain ⟨a, w, k⟩ := A.lift hs ht (w := [y]) (by rw [et]; exact .move (A.fit s hs) m (.stop ry))
+  exact ⟨a, t, et, w, k⟩
+
 /-! ### Written faces of dimension at most two
 
 The puzzle is given by rules `F` on `n` visible pieces and hidden pieces `W`, for instance by a
@@ -858,19 +957,20 @@ open CompactMachine (Rule Meets Readable Clean)
 
 variable {n : Nat} {W : Type} {F : List (Rule (Fin n ⊕ W))} {x y z u p q : Fin n → Bool}
 
-/-- The pieces of one written proof. The pieces with `twin = true` repeat the others. -/
+/-- The pieces of one written proof. The two settings are `mid false` and `mid true`. The counters
+with `twin = true` repeat the others. -/
 inductive Sheet (n : Nat) (W : Type)
   | low (v : Fin n)
   | high (v : Fin n)
-  | mid (twin side : Bool) (v : Fin n)
+  | mid (side : Bool) (v : Fin n)
   | count (twin side : Bool) (j : Fin (n + 1))
   | work (corner : Fin 4) (w : W)
 
 /-- The four corners. -/
 def corner : Fin 4 → Fin n → Sheet n W
   | 0, v => .low v
-  | 1, v => .mid false false v
-  | 2, v => .mid false true v
+  | 1, v => .mid false v
+  | 2, v => .mid true v
   | 3, v => .high v
 
 /-- What a correct proof `d` for the position `x` has to satisfy. -/
@@ -878,16 +978,15 @@ structure Checked (F : List (Rule (Fin n ⊕ W))) (x : Fin n → Bool) (d : Shee
     Prop where
   above : ∀ v, d (.low v) = true → x v = true
   below : ∀ v, x v = true → d (.high v) = true
-  under : ∀ b v, d (.low v) = true → d (.mid false b v) = true
-  both : ∀ v, d (.mid false false v) = true → d (.mid false true v) = true → d (.low v) = true
-  over : ∀ b v, d (.mid false b v) = true → d (.high v) = true
-  either : ∀ v, d (.high v) = true → d (.mid false false v) = true ∨ d (.mid false true v) = true
+  under : ∀ b v, d (.low v) = true → d (.mid b v) = true
+  both : ∀ v, d (.mid false v) = true → d (.mid true v) = true → d (.low v) = true
+  over : ∀ b v, d (.mid b v) = true → d (.high v) = true
+  either : ∀ v, d (.high v) = true → d (.mid false v) = true ∨ d (.mid true v) = true
   keeps : ∀ b (v : Fin n), d (.count false b v.castSucc) = true → d (.count false b v.succ) = true
-  marks : ∀ b v, d (.mid false b v) = true → d (.mid false (!b) v) = true ∨
+  marks : ∀ b v, d (.mid b v) = true → d (.mid (!b) v) = true ∨
     d (.count false b v.succ) = true
-  once : ∀ b v, d (.count false b v.castSucc) = true → d (.mid false b v) = true →
-    d (.mid false (!b) v) = true
-  twins : ∀ b v, d (.mid false b v) = d (.mid true b v)
+  once : ∀ b v, d (.count false b v.castSucc) = true → d (.mid b v) = true →
+    d (.mid (!b) v) = true
   counts : ∀ b j, d (.count false b j) = d (.count true b j)
   passes : ∀ k, Meets F (CompactMachine.join (fun v => d (corner k v)) fun w => d (.work k w))
 
@@ -906,11 +1005,11 @@ theorem stays_up {d : Sheet n W → Bool} (ok : Checked F x d) {b : Bool} {i : N
 
 /-- Each of the two settings has at most one piece up that the other has down. -/
 theorem one_mark {d : Sheet n W → Bool} (ok : Checked F x d) {b : Bool} {i j : Fin n}
-    (hi : d (.mid false b i) = true) (li : d (.mid false (!b) i) = false)
-    (hj : d (.mid false b j) = true) (lj : d (.mid false (!b) j) = false) : i = j := by
-  have no : ∀ a c : Fin n, a.val < c.val → d (.mid false b a) = true →
-      d (.mid false (!b) a) = false → d (.mid false b c) = true →
-      d (.mid false (!b) c) = false → False := by
+    (hi : d (.mid b i) = true) (li : d (.mid (!b) i) = false)
+    (hj : d (.mid b j) = true) (lj : d (.mid (!b) j) = false) : i = j := by
+  have no : ∀ a c : Fin n, a.val < c.val → d (.mid b a) = true →
+      d (.mid (!b) a) = false → d (.mid b c) = true →
+      d (.mid (!b) c) = false → False := by
     intro a c ac ha la hc lc
     have up := (ok.marks b a ha).resolve_left (by rw [la]; simp)
     have far := stays_up ok (i := a.val + 1) (by omega) up (c.val - (a.val + 1)) (by omega)
@@ -930,10 +1029,10 @@ theorem one_mark {d : Sheet n W → Bool} (ok : Checked F x d) {b : Bool} {i j :
 
 /-- A position in a checked face is one of its corners, so it is legal. -/
 theorem checked_accept {d : Sheet n W → Bool} (ok : Checked F x d) : Readable F x := by
-  have side : ∀ b, (∀ v, d (.mid false b v) = true → d (.mid false (!b) v) = false → x v = true) ∨
-      (∀ v, d (.mid false b v) = true → d (.mid false (!b) v) = false → x v = false) := by
+  have side : ∀ b, (∀ v, d (.mid b v) = true → d (.mid (!b) v) = false → x v = true) ∨
+      (∀ v, d (.mid b v) = true → d (.mid (!b) v) = false → x v = false) := by
     intro b
-    by_cases h : ∃ v, d (.mid false b v) = true ∧ d (.mid false (!b) v) = false ∧ x v = true
+    by_cases h : ∃ v, d (.mid b v) = true ∧ d (.mid (!b) v) = false ∧ x v = true
     · obtain ⟨v, h1, h2, h3⟩ := h
       exact Or.inl fun u k1 k2 => by rw [one_mark ok k1 k2 h1 h2]; exact h3
     · refine Or.inr fun u k1 k2 => ?_
@@ -947,48 +1046,48 @@ theorem checked_accept {d : Sheet n W → Bool} (ok : Checked F x d) : Readable 
     exact ⟨_, this⟩
   rcases side false with h | h <;> rcases side true with h' | h'
   · refine is 3 fun v => ?_
-    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = true := h v
-    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = true := h' v
+    have h : d (.mid false v) = true → d (.mid true v) = false → x v = true := h v
+    have h' : d (.mid true v) = true → d (.mid false v) = false → x v = true := h' v
     have a := ok.below v
     have b := ok.either v
     have c := ok.above v
     have e := ok.both v
     show d (.high v) = x v
     revert h h' a b c e
-    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+    cases d (.mid false v) <;> cases d (.mid true v) <;> cases d (.high v) <;>
       cases d (.low v) <;> cases x v <;> simp
   · refine is 1 fun v => ?_
-    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = true := h v
-    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = false := h' v
+    have h : d (.mid false v) = true → d (.mid true v) = false → x v = true := h v
+    have h' : d (.mid true v) = true → d (.mid false v) = false → x v = false := h' v
     have a := ok.below v
     have b := ok.either v
     have c := ok.above v
     have e := ok.both v
-    show d (.mid false false v) = x v
+    show d (.mid false v) = x v
     revert h h' a b c e
-    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+    cases d (.mid false v) <;> cases d (.mid true v) <;> cases d (.high v) <;>
       cases d (.low v) <;> cases x v <;> simp
   · refine is 2 fun v => ?_
-    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = false := h v
-    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = true := h' v
+    have h : d (.mid false v) = true → d (.mid true v) = false → x v = false := h v
+    have h' : d (.mid true v) = true → d (.mid false v) = false → x v = true := h' v
     have a := ok.below v
     have b := ok.either v
     have c := ok.above v
     have e := ok.both v
-    show d (.mid false true v) = x v
+    show d (.mid true v) = x v
     revert h h' a b c e
-    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+    cases d (.mid false v) <;> cases d (.mid true v) <;> cases d (.high v) <;>
       cases d (.low v) <;> cases x v <;> simp
   · refine is 0 fun v => ?_
-    have h : d (.mid false false v) = true → d (.mid false true v) = false → x v = false := h v
-    have h' : d (.mid false true v) = true → d (.mid false false v) = false → x v = false := h' v
+    have h : d (.mid false v) = true → d (.mid true v) = false → x v = false := h v
+    have h' : d (.mid true v) = true → d (.mid false v) = false → x v = false := h' v
     have a := ok.below v
     have b := ok.either v
     have c := ok.above v
     have e := ok.both v
     show d (.low v) = x v
     revert h h' a b c e
-    cases d (.mid false false v) <;> cases d (.mid false true v) <;> cases d (.high v) <;>
+    cases d (.mid false v) <;> cases d (.mid true v) <;> cases d (.high v) <;>
       cases d (.low v) <;> cases x v <;> simp
 
 /-- The four corners of the face between `p` and `q`. -/
@@ -1017,12 +1116,12 @@ theorem write_face (one : ∀ b u v, pair p q b u = true → pair p q (!b) u = f
   let d : Sheet n W → Bool := fun i => match i with
     | .low v => p v && q v
     | .high v => p v || q v
-    | .mid _ b v => pair p q b v
+    | .mid b v => pair p q b v
     | .count _ b j => decide (∃ v : Fin n, v.val < j.val ∧ pair p q b v = true ∧
         pair p q (!b) v = false)
     | .work k i => w k i
   refine ⟨d, fun _ => rfl, fun _ => rfl, fun x h1 h2 => ?_⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ => rfl, fun _ _ => rfl, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, fun _ _ => rfl, ?_⟩
   · intro v h
     have h : (p v && q v) = true := h
     rw [Bool.and_eq_true] at h
@@ -1088,8 +1187,8 @@ def Firm (F : List (Rule (Fin n ⊕ W))) : Prop :=
 theorem checked_apart (firm : Firm F) {a b : Sheet n W → Bool} (ha : Checked F x a)
     (hb : Checked F x b) : ¬ OneMove a b := by
   intro ⟨i, ne, o⟩
-  have mids : (∀ t c v, i ≠ .mid t c v) → ∀ t c v, b (.mid t c v) = a (.mid t c v) :=
-    fun h t c v => o _ fun e => h t c v e.symm
+  have mids : (∀ c v, i ≠ .mid c v) → ∀ c v, b (.mid c v) = a (.mid c v) :=
+    fun h c v => o _ fun e => h c v e.symm
   cases i with
   | low v =>
     have m := mids (by simp)
@@ -1103,8 +1202,8 @@ theorem checked_apart (firm : Firm F) {a b : Sheet n W → Bool} (ha : Checked F
     rw [m] at b1 b2 b3
     rw [m] at b3
     revert a1 a2 a3 b1 b2 b3
-    cases a (.low v) <;> cases b (.low v) <;> cases a (.mid false false v) <;>
-      cases a (.mid false true v) <;> simp
+    cases a (.low v) <;> cases b (.low v) <;> cases a (.mid false v) <;>
+      cases a (.mid true v) <;> simp
   | high v =>
     have m := mids (by simp)
     apply ne
@@ -1117,15 +1216,39 @@ theorem checked_apart (firm : Firm F) {a b : Sheet n W → Bool} (ha : Checked F
     rw [m] at b1 b2 b3
     rw [m] at b3
     revert a1 a2 a3 b1 b2 b3
-    cases a (.high v) <;> cases b (.high v) <;> cases a (.mid false false v) <;>
-      cases a (.mid false true v) <;> simp
-  | mid t c v =>
-    have h := o (.mid (!t) c v) (by cases t <;> simp)
-    have ea := ha.twins c v
-    have eb := hb.twins c v
-    cases t
-    · exact ne (eb.trans (h.trans ea.symm))
-    · exact ne (eb.symm.trans (h.trans ea))
+    cases a (.high v) <;> cases b (.high v) <;> cases a (.mid false v) <;>
+      cases a (.mid true v) <;> simp
+  | mid c v =>
+    apply ne
+    have l : b (.low v) = a (.low v) := o _ (by simp)
+    have h : b (.high v) = a (.high v) := o _ (by simp)
+    have m : b (.mid (!c) v) = a (.mid (!c) v) := o _ (by cases c <;> simp)
+    have a1 := ha.under c v
+    have a2 := ha.over c v
+    have b1 := hb.under c v
+    have b2 := hb.over c v
+    have a3 : a (.mid c v) = true → a (.mid (!c) v) = true → a (.low v) = true := by
+      cases c
+      · exact ha.both v
+      · exact fun h h' => ha.both v h' h
+    have b3 : b (.mid c v) = true → b (.mid (!c) v) = true → b (.low v) = true := by
+      cases c
+      · exact hb.both v
+      · exact fun h h' => hb.both v h' h
+    have a4 : a (.high v) = true → a (.mid c v) = true ∨ a (.mid (!c) v) = true := by
+      cases c
+      · exact ha.either v
+      · exact fun h => (ha.either v h).symm
+    have b4 : b (.high v) = true → b (.mid c v) = true ∨ b (.mid (!c) v) = true := by
+      cases c
+      · exact hb.either v
+      · exact fun h => (hb.either v h).symm
+    rw [l] at b1 b3
+    rw [h] at b2 b4
+    rw [m] at b3 b4
+    revert a1 a2 a3 a4 b1 b2 b3 b4
+    cases a (.mid c v) <;> cases b (.mid c v) <;> cases a (.mid (!c) v) <;> cases a (.low v) <;>
+      cases a (.high v) <;> simp
   | count t c j =>
     have h := o (.count (!t) c j) (by cases t <;> simp)
     have ea := ha.counts c j
@@ -1168,7 +1291,7 @@ theorem point_face (rx : Readable F x) : ∃ d : Sheet n W → Bool, (∀ v, d (
 theorem edge_face (rx : Readable F x) (ry : Readable F y) (m : OneMove x y) :
     ∃ d : Sheet n W → Bool, (∀ v, d (.low v) = (x v && y v)) ∧
       (∀ v, d (.high v) = (x v || y v)) ∧ Checked F x d ∧ Checked F y d := by
-  obtain ⟨i, ni, o⟩ := m
+  obtain ⟨i, _, o⟩ := m
   have only : ∀ b u, pair x y b u = true → pair x y (!b) u = false → u = i := by
     intro b u h1 h2
     refine Classical.byContradiction fun n => ?_
@@ -1296,7 +1419,8 @@ theorem faces_proofs (firm : Firm F) : Proofs (Readable F) (Checked F) Inside wh
                 have h2 : p v = false := h2
                 rw [h2] at a; rw [h1, ← a] at b'; exact Bool.noConfusion b'
           intro b v w h1 h2 h3 h4
-          rcases only b v h1 h2 with ⟨e, k⟩ | ⟨e, k⟩ <;> rcases only b w h3 h4 with ⟨e', k'⟩ | ⟨e', k'⟩
+          rcases only b v h1 h2 with ⟨e, k⟩ | ⟨e, k⟩ <;>
+            rcases only b w h3 h4 with ⟨e', k'⟩ | ⟨e', k'⟩
           · exact e.trans e'.symm
           · rw [k] at k'; cases b <;> exact Bool.noConfusion k'
           · rw [k] at k'; cases b <;> exact Bool.noConfusion k'
@@ -1539,7 +1663,8 @@ theorem cut_keeps (sharp : ∀ c, c ∈ G → 3 < c.length → CompactMachine.Sh
   have T := also (chain_pointer.tight S) (Meets (G.filter fun c => !long c))
   have e1 : (fun x => Meets (G.filter fun c => !long c) x ∧ Written (half G) x) = Meets G := by
     funext x
-    have two : ∀ c : Long G, (∃ k, LoopsKept.Holds (half G) x c k) ↔ CompactMachine.Holds c.1 x := by
+    have two : ∀ c : Long G,
+        (∃ k, LoopsKept.Holds (half G) x c k) ↔ CompactMachine.Holds c.1 x := by
       intro c
       rw [CompactMachine.cut]
       constructor
@@ -1616,7 +1741,7 @@ variable {n : Nat} {W : Type} {F : List (Rule (Fin n ⊕ W))}
 
 instance [Listed W] : Listed (Sheet n W) where
   all := (Listed.all.map .low ++ Listed.all.map .high) ++
-    (((Listed.all : List (Bool × Bool × Fin n)).map fun i => .mid i.1 i.2.1 i.2.2) ++
+    (((Listed.all : List (Bool × Fin n)).map fun i => .mid i.1 i.2) ++
     (((Listed.all : List (Bool × Bool × Fin (n + 1))).map fun i => .count i.1 i.2.1 i.2.2) ++
       (Listed.all : List (Fin 4 × W)).map fun i => .work i.1 i.2))
   complete i := by
@@ -1624,26 +1749,25 @@ instance [Listed W] : Listed (Sheet n W) where
     cases i with
     | low v => exact .inl (.inl ⟨v, Listed.complete v, rfl⟩)
     | high v => exact .inl (.inr ⟨v, Listed.complete v, rfl⟩)
-    | mid t b v => exact .inr (.inl ⟨(t, b, v), Listed.complete _, rfl⟩)
+    | mid b v => exact .inr (.inl ⟨(b, v), Listed.complete _, rfl⟩)
     | count t b j => exact .inr (.inr (.inl ⟨(t, b, j), Listed.complete _, rfl⟩))
     | work k w => exact .inr (.inr (.inr ⟨(k, w), Listed.complete _, rfl⟩))
 
-theorem size_sheet [Listed W] : size (Sheet n W) = 10 * n + 4 + 4 * size W := by
-  have a := @size_times Bool (Bool × Fin n) _ _
+theorem size_sheet [Listed W] : size (Sheet n W) = 8 * n + 4 + 4 * size W := by
   have b := @size_times Bool (Fin n) _ _
   have c := @size_times Bool (Bool × Fin (n + 1)) _ _
   have d := @size_times Bool (Fin (n + 1)) _ _
   have e := @size_times (Fin 4) W _ _
-  rw [size_bool] at a b c d
+  rw [size_bool] at b c d
   rw [size_fin] at b d e
-  have f : size (Sheet n W) = (size (Fin n) + size (Fin n)) + (size (Bool × Bool × Fin n) +
+  have f : size (Sheet n W) = (size (Fin n) + size (Fin n)) + (size (Bool × Fin n) +
       (size (Bool × Bool × Fin (n + 1)) + size (Fin 4 × W))) := by
     show (List.length _) = _
     simp only [Listed.all, List.length_append, List.length_map, size]
-  rw [f, a, b, c, d, e, size_fin]
+  rw [f, b, c, d, e, size_fin]
   omega
 
-theorem size_hid [Listed W] : size (Hid (Sheet n W)) = 30 * n + 12 * size W + 15 := by
+theorem size_hid [Listed W] : size (Hid (Sheet n W)) = 24 * n + 12 * size W + 15 := by
   have a := @size_times (Fin 3) (Sheet n W) _ _
   rw [size_fin] at a
   rw [size_sum, size_fin, a, size_sheet]
@@ -1657,15 +1781,13 @@ def aim (k : Fin 4) : Fin n ⊕ W → Fin n ⊕ Sheet n W
   | .inl v => .inr (corner k v)
   | .inr w => .inr (.work k w)
 
-/-- Twelve rules for each visible piece that name two pieces each. -/
+/-- Eight rules for each visible piece that name two pieces each. -/
 def easy (v : Fin n) : List (Rule (Fin n ⊕ Sheet n W)) :=
   [[(.inr (.low v), false), (see v, true)], [(see v, false), (.inr (.high v), true)]] ++
     (Listed.all : List Bool).bind fun b =>
-      [[(.inr (.low v), false), (.inr (.mid false b v), true)],
-       [(.inr (.mid false b v), false), (.inr (.high v), true)],
-       [(.inr (.count false b v.castSucc), false), (.inr (.count false b v.succ), true)],
-       [(.inr (.mid false b v), false), (.inr (.mid true b v), true)],
-       [(.inr (.mid false b v), true), (.inr (.mid true b v), false)]]
+      [[(.inr (.low v), false), (.inr (.mid b v), true)],
+       [(.inr (.mid b v), false), (.inr (.high v), true)],
+       [(.inr (.count false b v.castSucc), false), (.inr (.count false b v.succ), true)]]
 
 /-- The repeated counters agree. -/
 def agree (j : Fin (n + 1)) : List (Rule (Fin n ⊕ Sheet n W)) :=
@@ -1675,13 +1797,13 @@ def agree (j : Fin (n + 1)) : List (Rule (Fin n ⊕ Sheet n W)) :=
 
 /-- Six rules for each visible piece that name three pieces each. -/
 def hard (v : Fin n) : List (Rule (Fin n ⊕ Sheet n W)) :=
-  [[(.inr (.mid false false v), false), (.inr (.mid false true v), false), (.inr (.low v), true)],
-   [(.inr (.high v), false), (.inr (.mid false false v), true), (.inr (.mid false true v), true)]] ++
+  [[(.inr (.mid false v), false), (.inr (.mid true v), false), (.inr (.low v), true)],
+   [(.inr (.high v), false), (.inr (.mid false v), true), (.inr (.mid true v), true)]] ++
     (Listed.all : List Bool).bind fun b =>
-      [[(.inr (.mid false b v), false), (.inr (.mid false (!b) v), true),
+      [[(.inr (.mid b v), false), (.inr (.mid (!b) v), true),
         (.inr (.count false b v.succ), true)],
-       [(.inr (.count false b v.castSucc), false), (.inr (.mid false b v), false),
-        (.inr (.mid false (!b) v), true)]]
+       [(.inr (.count false b v.castSucc), false), (.inr (.mid b v), false),
+        (.inr (.mid (!b) v), true)]]
 
 /-- All rules for one written proof. -/
 def sheetRules (F : List (Rule (Fin n ⊕ W))) : List (Rule (Fin n ⊕ Sheet n W)) :=
@@ -1708,17 +1830,16 @@ theorem sheet_iff (x : Fin n → Bool) (d : Sheet n W → Bool) :
     Meets (sheetRules F) (join x d) ↔ Checked F x d := by
   have e1 : ∀ v, Meets (easy (W := W) v) (join x d) ↔
       ((d (.low v) = true → x v = true) ∧ (x v = true → d (.high v) = true)) ∧
-      ∀ b, (d (.low v) = true → d (.mid false b v) = true) ∧
-        (d (.mid false b v) = true → d (.high v) = true) ∧
-        (d (.count false b v.castSucc) = true → d (.count false b v.succ) = true) ∧
-        d (.mid false b v) = d (.mid true b v) := by
+      ∀ b, (d (.low v) = true → d (.mid b v) = true) ∧
+        (d (.mid b v) = true → d (.high v) = true) ∧
+        (d (.count false b v.castSucc) = true → d (.count false b v.succ) = true) := by
     intro v
     unfold easy
     rw [CompactMachine.meets_append, meets_all]
     simp only [meets_cons, meets_nil, CompactMachine.holds_cons, CompactMachine.holds_nil, or_false,
       and_true]
     refine and_congr (and_congr or_two or_two) (forall_congr' fun b => ?_)
-    exact and_congr or_two (and_congr or_two (and_congr or_two or_same))
+    exact and_congr or_two (and_congr or_two or_two)
   have e2 : ∀ j, Meets (agree (W := W) (n := n) j) (join x d) ↔
       ∀ b, d (.count false b j) = d (.count true b j) := by
     intro j
@@ -1728,12 +1849,12 @@ theorem sheet_iff (x : Fin n → Bool) (d : Sheet n W → Bool) :
       and_true]
     exact forall_congr' fun b => or_same
   have e3 : ∀ v, Meets (hard (W := W) v) (join x d) ↔
-      ((d (.mid false false v) = true → d (.mid false true v) = true → d (.low v) = true) ∧
-        (d (.high v) = true → d (.mid false false v) = true ∨ d (.mid false true v) = true)) ∧
-      ∀ b, (d (.mid false b v) = true → d (.mid false (!b) v) = true ∨
+      ((d (.mid false v) = true → d (.mid true v) = true → d (.low v) = true) ∧
+        (d (.high v) = true → d (.mid false v) = true ∨ d (.mid true v) = true)) ∧
+      ∀ b, (d (.mid b v) = true → d (.mid (!b) v) = true ∨
           d (.count false b v.succ) = true) ∧
-        (d (.count false b v.castSucc) = true → d (.mid false b v) = true →
-          d (.mid false (!b) v) = true) := by
+        (d (.count false b v.castSucc) = true → d (.mid b v) = true →
+          d (.mid (!b) v) = true) := by
     intro v
     unfold hard
     rw [CompactMachine.meets_append, meets_all]
@@ -1758,12 +1879,12 @@ theorem sheet_iff (x : Fin n → Bool) (d : Sheet n W → Bool) :
     have b := fun j => (e2 j).1 (b j)
     have c := fun v => (e3 v).1 (c v)
     exact ⟨fun v => (a v).1.1, fun v => (a v).1.2, fun b v => ((a v).2 b).1, fun v => (c v).1.1,
-      fun b v => ((a v).2 b).2.1, fun v => (c v).1.2, fun b v => ((a v).2 b).2.2.1,
-      fun b v => ((c v).2 b).1, fun b v => ((c v).2 b).2, fun b v => ((a v).2 b).2.2.2,
-      fun i j => b j i, fun k => (e4 k).1 (e k)⟩
+      fun b v => ((a v).2 b).2.1, fun v => (c v).1.2, fun b v => ((a v).2 b).2.2,
+      fun b v => ((c v).2 b).1, fun b v => ((c v).2 b).2, fun i j => b j i, fun k => (e4 k).1 (e k)⟩
   · intro h
-    exact ⟨fun v => (e1 v).2 ⟨⟨h.above v, h.below v⟩, fun b => ⟨h.under b v, h.over b v, h.keeps b v,
-      h.twins b v⟩⟩, fun j => (e2 j).2 fun b => h.counts b j,
+    exact ⟨fun v => (e1 v).2
+        ⟨⟨h.above v, h.below v⟩, fun b => ⟨h.under b v, h.over b v, h.keeps b v⟩⟩,
+      fun j => (e2 j).2 fun b => h.counts b j,
       fun v => (e3 v).2 ⟨⟨h.both v, h.either v⟩, fun b => ⟨h.marks b v, h.once b v⟩⟩,
       fun k => (e4 k).2 (h.passes k)⟩
 
@@ -1789,7 +1910,8 @@ def threeRules (F : List (Rule (Fin n ⊕ W))) : List (Rule (Fin n ⊕ Hid (Shee
     (((Listed.all : List (Fin 3)).bind fun c => (sheetRules F).map (guarded c)) ++
       (Listed.all : List (Fin n)).bind fun v => nested v 0 1 ++ (nested v 0 2 ++ nested v 1 2))
 
-theorem guard_iff {c : Fin 3} {G : List (Rule (Fin n ⊕ Sheet n W))} {s : Fin n ⊕ Hid (Sheet n W) → Bool} :
+theorem guard_iff {c : Fin 3} {G : List (Rule (Fin n ⊕ Sheet n W))}
+    {s : Fin n ⊕ Hid (Sheet n W) → Bool} :
     Meets (G.map (guarded c)) s ↔
       (s (.inr (.inl c)) = true → Meets G (join (look .inl s) (copy (look .inr s) c))) := by
   have read : (fun i => s (place c i)) = join (look .inl s) (copy (look .inr s) c) := by
@@ -1855,19 +1977,25 @@ theorem three_iff : Meets (threeRules F) = Full fun x => Three (Checked F x) Ins
 /-- The rule names more than two pieces. -/
 def wide (c : Rule I) : Bool := decide (2 < c.length)
 
-theorem easy_short {v : Fin n} {r : Rule (Fin n ⊕ Sheet n W)} (h : r ∈ easy v) : r.length = 2 := by
+theorem easy_short {v : Fin n} {r : Rule (Fin n ⊕ Sheet n W)} (h : r ∈ easy v) :
+    r.length = 2 ∧ CompactMachine.Sharp r := by
   rcases List.mem_append.1 h with h | h
   · simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
-    rcases h with e | e <;> rw [e] <;> rfl
+    rcases h with e | e <;> rw [e] <;> refine ⟨rfl, fun i yes no => ?_⟩ <;> simp [see] at yes no <;>
+      rw [yes] at no <;> simp at no
   · obtain ⟨b, _, h⟩ := List.mem_bind.1 h
+    have ne := CompactMachine.castSucc_ne v
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
-    rcases h with e | e | e | e | e <;> rw [e] <;> rfl
+    rcases h with e | e | e <;> rw [e] <;> refine ⟨rfl, fun i yes no => ?_⟩ <;>
+      simp at yes no <;> rw [yes] at no <;> simp at no
+    exact ne no
 
 theorem agree_short {j : Fin (n + 1)} {r : Rule (Fin n ⊕ Sheet n W)} (h : r ∈ agree j) :
-    r.length = 2 := by
+    r.length = 2 ∧ CompactMachine.Sharp r := by
   obtain ⟨b, _, h⟩ := List.mem_bind.1 h
   simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
-  rcases h with e | e <;> rw [e] <;> rfl
+  rcases h with e | e <;> rw [e] <;> refine ⟨rfl, fun i yes no => ?_⟩ <;> simp at yes no <;>
+    rw [yes] at no <;> simp at no
 
 theorem hard_three {v : Fin n} {r : Rule (Fin n ⊕ Sheet n W)} (h : r ∈ hard v) :
     r.length = 3 ∧ CompactMachine.Sharp r := by
@@ -1914,33 +2042,34 @@ theorem place_one (c : Fin 3) (i j : Fin n ⊕ Sheet n W) (e : place c i = place
 /-- What is known about each rule of the machine. -/
 theorem three_mem {c : Rule (Fin n ⊕ Hid (Sheet n W))} (clean : Clean F)
     (small : ∀ c, c ∈ F → c.length ≤ 3) (h : c ∈ threeRules F) :
-    c.length ≤ 4 ∧ (3 < c.length → CompactMachine.Sharp c) := by
+    c.length ≤ 4 ∧ c ≠ [] ∧ CompactMachine.Sharp c := by
   rcases List.mem_cons.1 h with e | h
-  · rw [e]; exact ⟨by simp, fun k => absurd k (by simp)⟩
+  · rw [e]; exact ⟨by simp, by simp, fun i _ no => by simp at no⟩
   rcases List.mem_append.1 h with h | h
   · obtain ⟨i, _, h⟩ := List.mem_bind.1 h
     obtain ⟨r, hr, e⟩ := List.mem_map.1 h
     have len : c.length = r.length + 1 := by rw [← e]; simp [guarded, rename]
+    have some : c ≠ [] := fun k => by rw [k] at len; simp at len
     have up : CompactMachine.Sharp r → CompactMachine.Sharp c := fun k => by
       rw [← e]
       exact CompactMachine.sharp_cons (fun j => by cases j <;> simp [place]) (place_one i) k
     rcases List.mem_append.1 hr with h | h
     · obtain ⟨v, _, h⟩ := List.mem_bind.1 h
       have := easy_short h
-      exact ⟨by omega, fun k => absurd k (by omega)⟩
+      exact ⟨by omega, some, up this.2⟩
     rcases List.mem_append.1 h with h | h
     · obtain ⟨v, _, h⟩ := List.mem_bind.1 h
       have := agree_short h
-      exact ⟨by omega, fun k => absurd k (by omega)⟩
+      exact ⟨by omega, some, up this.2⟩
     rcases List.mem_append.1 h with h | h
     · obtain ⟨v, _, h⟩ := List.mem_bind.1 h
       have := hard_three h
-      exact ⟨by omega, fun _ => up this.2⟩
+      exact ⟨by omega, some, up this.2⟩
     · obtain ⟨k, _, h⟩ := List.mem_bind.1 h
       obtain ⟨q, hq, e'⟩ := List.mem_map.1 h
       have l : r.length = q.length := by rw [← e']; simp [rename]
       have := small q hq
-      exact ⟨by omega, fun _ => up (by
+      exact ⟨by omega, some, up (by
         rw [← e']; exact CompactMachine.sharp_rename (aim_one k) (clean q hq))⟩
   · obtain ⟨v, _, h⟩ := List.mem_bind.1 h
     have one : ∀ i j : Fin 3, i ≠ j → c ∈ nested v i j → c.length = 4 ∧ CompactMachine.Sharp c := by
@@ -1955,10 +2084,10 @@ theorem three_mem {c : Rule (Fin n ⊕ Hid (Sheet n W))} (clean : Clean F)
       rcases List.mem_append.1 h with h | h
       · exact one 0 2 (by decide) h
       · exact one 1 2 (by decide) h
-    exact ⟨by omega, fun _ => all.2⟩
+    exact ⟨by omega, fun k => by rw [k] at all; simp at all, all.2⟩
 
-theorem sheet_length : (sheetRules F).length = 22 * n + 4 * F.length + 4 := by
-  have a := length_bind (f := easy (n := n) (W := W)) (m := 12) (fun _ => rfl) Listed.all
+theorem sheet_length : (sheetRules F).length = 18 * n + 4 * F.length + 4 := by
+  have a := length_bind (f := easy (n := n) (W := W)) (m := 8) (fun _ => rfl) Listed.all
   have b := length_bind (f := agree (n := n) (W := W)) (m := 4) (fun _ => rfl) Listed.all
   have c := length_bind (f := hard (n := n) (W := W)) (m := 6) (fun _ => rfl) Listed.all
   have d := length_bind (f := fun k : Fin 4 => F.map (rename (aim k))) (m := F.length)
@@ -1982,10 +2111,11 @@ theorem sheet_wide : (sheetRules F).countP wide = 6 * n + 4 * F.countP wide := b
   simp only [sheetRules, List.countP_append, a, b, c, d, e1, e3]
   omega
 
-theorem three_length : (threeRules F).length = 72 * n + 12 * F.length + 13 := by
+theorem three_length : (threeRules F).length = 60 * n + 12 * F.length + 13 := by
   have a := length_bind (f := fun c : Fin 3 => (sheetRules F).map (guarded c))
     (m := (sheetRules F).length) (fun _ => List.length_map _ _) Listed.all
-  have b := length_bind (f := fun v : Fin n => nested (W := W) v 0 1 ++ (nested v 0 2 ++ nested v 1 2))
+  have b := length_bind
+    (f := fun v : Fin n => nested (W := W) v 0 1 ++ (nested v 0 2 ++ nested v 1 2))
     (m := 6) (fun _ => by simp [nested]) Listed.all
   have e1 : (Listed.all : List (Fin n)).length = n := fins_length n
   have e3 : (Listed.all : List (Fin 3)).length = 3 := rfl
@@ -1997,14 +2127,15 @@ theorem three_long : (threeRules F).countP long = 24 * n + 12 * F.countP wide :=
     (m := (sheetRules F).countP wide) (fun c => by
       rw [List.countP_map]
       exact List.countP_congr fun r _ => by simp [wide, long, guarded, rename]; omega) Listed.all
-  have b := count_bind (f := fun v : Fin n => nested (W := W) v 0 1 ++ (nested v 0 2 ++ nested v 1 2))
+  have b := count_bind
+    (f := fun v : Fin n => nested (W := W) v 0 1 ++ (nested v 0 2 ++ nested v 1 2))
     (t := long) (m := 6) (fun _ => by simp [nested, long]) Listed.all
   have e1 : (Listed.all : List (Fin n)).length = n := fins_length n
   have e3 : (Listed.all : List (Fin 3)).length = 3 := rfl
   have first : long [((.inr (.inl 0) : Fin n ⊕ Hid (Sheet n W)), true), (.inr (.inl 1), true),
     (.inr (.inl 2), true)] = false := rfl
-  rw [threeRules, List.countP_cons_of_neg _ _ (by rw [first]; simp), List.countP_append, a, b, e1, e3,
-    sheet_wide]
+  rw [threeRules, List.countP_cons_of_neg _ _ (by rw [first]; simp), List.countP_append, a, b, e1,
+    e3, sheet_wide]
   omega
 
 /-- The hidden pieces of the finished machine. -/
@@ -2050,7 +2181,8 @@ theorem renamed {A B : Type} (f : A → B) (g : B → A) (fg : ∀ b, f (g b) = 
     induction w with
     | stop _ => rfl
     | move _ m _ ih => rw [seen_new (move m).ne, ih]; rfl
-  have up : ∀ {s a t}, Walk S s a t → Walk (fun s => S (look f s)) (look g s) (a.map (look g)) (look g t) := by
+  have up : ∀ {s a t}, Walk S s a t →
+      Walk (fun s => S (look f s)) (look g s) (a.map (look g)) (look g t) := by
     intro s a t w
     induction w with
     | stop o => exact .stop (by show S (look f (look g _)); rw [lookf]; exact o)
@@ -2085,7 +2217,8 @@ theorem renamed {A B : Type} (f : A → B) (g : B → A) (fg : ∀ b, f (g b) = 
     | square _ n o1 o2 o3 h1 h2 h3 h4 =>
       exact .square _ (fun e => n (one e)) (ok o1) (ok o2) (ok o3) (flip' h1) (flip' h2) (flip' h3)
         (flip' h4)
-  refine ⟨fun _ h => h, fun x h => ⟨look g x, by show S (look f (look g x)); rw [lookf]; exact h, lookf x⟩,
+  refine ⟨fun _ h => h,
+    fun x h => ⟨look g x, by show S (look f (look g x)); rw [lookf]; exact h, lookf x⟩,
     fun {s a t} w => ?_, fun {s t w} _ _ k => ?_, fun {s t a b} h k => ?_⟩
   · rw [all w]
     induction w with
@@ -2106,17 +2239,17 @@ theorem renamed {A B : Type} (f : A → B) (g : B → A) (fg : ∀ b, f (g b) = 
 that name three pieces at most, such that no two hidden settings over one position differ in just
 one piece. There is a machine whose rules also name three pieces at most, with the same solutions
 and the same loops. If `t` of the rules name three pieces, the machine has
-`54 n + 12 |W| + 12 t + 15` hidden pieces and `96 n + 12 |F| + 12 t + 13` rules. -/
+`48 n + 12 |W| + 12 t + 15` hidden pieces and `84 n + 12 |F| + 12 t + 13` rules. -/
 theorem short_rules_keep_loops [Listed W] (F : List (Rule (Fin n ⊕ W))) (clean : Clean F)
     (small : ∀ c, c ∈ F → c.length ≤ 3) (firm : Firm F) :
     SameLoops Sum.inl (Readable F) (Meets (machine F)) ∧
     (∀ c, c ∈ machine F → c.length ≤ 3) ∧
-    (machine F).length = 96 * n + 12 * F.length + 12 * F.countP wide + 13 ∧
-    size (Inner F) = 54 * n + 12 * size W + 12 * F.countP wide + 15 := by
+    (machine F).length = 84 * n + 12 * F.length + 12 * F.countP wide + 13 ∧
+    size (Inner F) = 48 * n + 12 * size W + 12 * F.countP wide + 15 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · have a := three_copies (faces_proofs firm)
     rw [← three_iff] at a
-    have b := cut_keeps fun c hc => (three_mem clean small hc).2
+    have b := cut_keeps fun c hc _ => (three_mem clean small hc).2.2
     have c := renamed (S := Meets (cut (threeRules F))) group split
       (fun i => by rcases i with i | i | i <;> rfl) fun i => by rcases i with (i | i) | i <;> rfl
     have e : (fun s => Meets (cut (threeRules F)) (look group s)) = Meets (machine F) := by
@@ -2137,6 +2270,214 @@ theorem short_rules_keep_loops [Listed W] (F : List (Rule (Fin n ⊕ W))) (clean
     omega
   · rw [size_sum, size_hid, size_long, three_long]
     omega
+
+/-! ### Rules whose hidden pieces may jam -/
+
+/-- The first copy of a hidden piece. -/
+def first : Fin n ⊕ W → Fin n ⊕ Bool × W
+  | .inl v => .inl v
+  | .inr w => .inr (false, w)
+
+/-- Write every hidden piece twice. Then no correct hidden setting turns into another one by moving
+one piece. -/
+def twice [Listed W] (F : List (Rule (Fin n ⊕ W))) : List (Rule (Fin n ⊕ Bool × W)) :=
+  F.map (rename first) ++ (Listed.all : List W).bind fun w =>
+    [[(.inr (false, w), false), (.inr (true, w), true)],
+     [(.inr (false, w), true), (.inr (true, w), false)]]
+
+theorem twice_iff [Listed W] {x : Fin n → Bool} {h : Bool × W → Bool} :
+    Meets (twice F) (CompactMachine.join x h) ↔
+      Meets F (CompactMachine.join x fun w => h (false, w)) ∧ ∀ w, h (false, w) = h (true, w) := by
+  unfold twice
+  rw [CompactMachine.meets_append, CompactMachine.meets_rename, meets_all]
+  have e : (fun i => CompactMachine.join x h (first i)) =
+      CompactMachine.join x fun w => h (false, w) := by
+    funext i
+    cases i <;> rfl
+  rw [e]
+  refine and_congr Iff.rfl (forall_congr' fun w => ?_)
+  simp only [meets_cons, meets_nil, CompactMachine.holds_cons, CompactMachine.holds_nil, or_false,
+    and_true]
+  exact or_same
+
+theorem twice_reads [Listed W] : Readable (twice F) = Readable F := by
+  funext x
+  apply propext
+  constructor
+  · intro ⟨h, ok⟩
+    exact ⟨_, (twice_iff.1 ok).1⟩
+  · intro ⟨h, ok⟩
+    exact ⟨fun i => h i.2, twice_iff.2 ⟨ok, fun _ => rfl⟩⟩
+
+theorem twice_firm [Listed W] : Firm (twice F) := by
+  intro x h h' a b ⟨⟨t, w⟩, ne, o⟩
+  have ea := (twice_iff.1 a).2 w
+  have eb := (twice_iff.1 b).2 w
+  have k := o (!t, w) (by cases t <;> simp)
+  cases t
+  · exact ne (eb.trans (k.trans ea.symm))
+  · exact ne (eb.symm.trans (k.trans ea))
+
+theorem twice_clean [Listed W] (clean : Clean F) : Clean (twice F) := by
+  intro c hc
+  rcases List.mem_append.1 hc with h | h
+  · obtain ⟨r, hr, e⟩ := List.mem_map.1 h
+    rw [← e]
+    refine CompactMachine.sharp_rename (fun i j e => ?_) (clean r hr)
+    cases i <;> cases j <;> simp [first] at e ⊢ <;> exact e
+  · obtain ⟨w, _, h⟩ := List.mem_bind.1 h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
+    rcases h with e | e <;> rw [e] <;> intro i yes no <;> simp at yes no <;> rw [yes] at no <;>
+      simp at no
+
+theorem twice_small [Listed W] (small : ∀ c, c ∈ F → c.length ≤ 3) :
+    ∀ c, c ∈ twice F → c.length ≤ 3 := by
+  intro c hc
+  rcases List.mem_append.1 hc with h | h
+  · obtain ⟨r, hr, e⟩ := List.mem_map.1 h
+    rw [← e]
+    simpa [rename] using small r hr
+  · obtain ⟨w, _, h⟩ := List.mem_bind.1 h
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at h
+    rcases h with e | e <;> rw [e] <;> simp
+
+theorem twice_length [Listed W] : (twice F).length = F.length + 2 * size W := by
+  have a := length_bind (f := fun w : W => [[((.inr (false, w) : Fin n ⊕ Bool × W), false),
+    (.inr (true, w), true)], [(.inr (false, w), true), (.inr (true, w), false)]]) (m := 2)
+    (fun _ => rfl) Listed.all
+  rw [twice, List.length_append, List.length_map, a]
+  rfl
+
+theorem twice_wide [Listed W] : (twice F).countP wide = F.countP wide := by
+  have a := count_bind (f := fun w : W => [[((.inr (false, w) : Fin n ⊕ Bool × W), false),
+    (.inr (true, w), true)], [(.inr (false, w), true), (.inr (true, w), false)]])
+    (t := wide) (m := 0) (fun _ => rfl) Listed.all
+  rw [twice, List.countP_append, List.countP_map, a, Nat.zero_mul, Nat.add_zero]
+  exact List.countP_congr fun r _ => by simp [wide, rename]
+
+/-- **Every puzzle written by short rules.** Take any rules `F` that name three pieces at most, with
+hidden pieces `W` that may jam. The positions that can be read from `F` form a puzzle. If `t` of the
+rules name three pieces, this puzzle has a machine with `48 n + 24 |W| + 12 t + 15` hidden pieces
+and `84 n + 12 |F| + 24 |W| + 12 t + 13` rules on at most three pieces, with the same solutions and
+the same loops. -/
+theorem any_rules_keep_loops [Listed W] (F : List (Rule (Fin n ⊕ W))) (clean : Clean F)
+    (small : ∀ c, c ∈ F → c.length ≤ 3) :
+    SameLoops Sum.inl (Readable F) (Meets (machine (twice F))) ∧
+    (∀ c, c ∈ machine (twice F) → c.length ≤ 3) ∧
+    (machine (twice F)).length =
+      84 * n + 12 * F.length + 24 * size W + 12 * F.countP wide + 13 ∧
+    size (Inner (twice F)) = 48 * n + 24 * size W + 12 * F.countP wide + 15 := by
+  obtain ⟨a, b, c, d⟩ := short_rules_keep_loops (twice F) (twice_clean clean) (twice_small small)
+    twice_firm
+  have two := @size_times Bool W _ _
+  rw [size_bool] at two
+  rw [twice_reads] at a
+  rw [twice_length, twice_wide] at c
+  rw [twice_wide, two] at d
+  exact ⟨a, b, by omega, by omega⟩
+
+/-- No rule of the machine is empty, and none asks for both places of one piece. -/
+theorem machine_clean (clean : Clean F) (small : ∀ c, c ∈ F → c.length ≤ 3)
+    {c : Rule (Fin n ⊕ Inner F)} (h : c ∈ machine F) : c ≠ [] ∧ CompactMachine.Sharp c := by
+  obtain ⟨r, hr, e⟩ := List.mem_map.1 h
+  have ok : r ≠ [] ∧ CompactMachine.Sharp r := by
+    have inl : ∀ i j : Fin n ⊕ Hid (Sheet n W),
+        (Sum.inl i : _ ⊕ Long (threeRules F) × Fin 1) = .inl j → i = j := fun i j h => Sum.inl.inj h
+    rcases List.mem_append.1 hr with h | h
+    · obtain ⟨q, hq, e⟩ := List.mem_map.1 h
+      obtain ⟨_, a, b⟩ := three_mem clean small (List.mem_filter.1 hq).1
+      rw [← e]
+      exact ⟨fun k => a (List.map_eq_nil.1 k), CompactMachine.sharp_rename inl b⟩
+    · have part : ∀ (q : Long (threeRules F)) k b,
+          CompactMachine.Sharp ((.inr (q, 0), b) :: rename .inl (half (threeRules F) q k) :
+            Rule ((Fin n ⊕ Hid (Sheet n W)) ⊕ Long (threeRules F) × Fin 1)) := by
+        intro q k b
+        refine CompactMachine.sharp_cons (fun i => by simp) inl ?_
+        have a := (three_mem clean small (List.mem_filter.1 q.2).1).2.2
+        intro i yes no
+        unfold half at yes no
+        by_cases z : k = 0
+        · rw [if_pos z] at yes no
+          exact a i (List.mem_of_mem_take yes) (List.mem_of_mem_take no)
+        · rw [if_neg z] at yes no
+          exact a i (List.mem_of_mem_drop yes) (List.mem_of_mem_drop no)
+      rcases List.mem_append.1 h with h | h
+      · obtain ⟨q, _, e⟩ := List.mem_map.1 h
+        rw [← e]
+        exact ⟨by simp [front], part q 0 true⟩
+      · obtain ⟨q, _, e⟩ := List.mem_map.1 h
+        rw [← e]
+        exact ⟨by simp [back], part q 1 false⟩
+  rw [← e]
+  exact ⟨fun k => ok.1 (List.map_eq_nil.1 k), CompactMachine.sharp_rename group_one ok.2⟩
+
+/-! ### Plates and rods
+
+A rod has two places in each of two directions. Each rule gets one rod, and each place of the rod
+stands for one choice of the rule. So every condition is about one plate and one rod. -/
+
+/-- The choice `k` of a rule. A rule with fewer choices repeats its first one. -/
+def choice (c : Rule I) (h : c ≠ []) (k : Fin 3) : I × Bool := (c[k.val]?).getD (c.head h)
+
+theorem choice_mem (c : Rule I) (h : c ≠ []) (k : Fin 3) : choice c h k ∈ c := by
+  unfold choice
+  by_cases hi : k.val < c.length
+  · rw [List.getElem?_eq_getElem hi]
+    exact List.getElem_mem c k.val hi
+  · rw [List.getElem?_eq_none (by omega)]
+    exact List.head_mem h
+
+theorem choice_all {c : Rule I} (h : c ≠ []) (small : c.length ≤ 3) {l : I × Bool} (m : l ∈ c) :
+    ∃ k, choice c h k = l := by
+  obtain ⟨i, hi, e⟩ := List.getElem_of_mem m
+  refine ⟨⟨i, by omega⟩, ?_⟩
+  unfold choice
+  rw [List.getElem?_eq_getElem hi, e]
+  rfl
+
+/-- Every list of clean rules on at most three pieces is a machine of plates and rods with the
+same solutions and the same loops. There is one plate for each piece and one rod for each rule. -/
+theorem rules_rods (G : List (Rule I)) (ok : ∀ c, c ∈ G → c ≠ [] ∧ CompactMachine.Sharp c)
+    (small : ∀ c, c ∈ G → c.length ≤ 3) :
+    ∃ fits : I → Fin G.length → Bool → Bool → Bool → Prop,
+      SameLoops Sum.inl (Meets G) fun s => ∀ plate rod,
+        fits plate rod (s (.inl plate)) (s (.inr (rod, false))) (s (.inr (rod, true))) := by
+  have mem : ∀ r : Fin G.length, G[r.val] ∈ G := fun r => List.getElem_mem G r.val r.isLt
+  let L : Fin G.length → Fin 3 → I × Bool := fun r => choice G[r.val] (ok _ (mem r)).1
+  refine ⟨fun plate rod b p q => (L rod (pick p q)).1 = plate → b = (L rod (pick p q)).2, ?_⟩
+  have rods := rods_keep_loops L (by
+    intro r k k' e
+    have m := choice_mem G[r.val] (ok _ (mem r)).1 k
+    have m' := choice_mem G[r.val] (ok _ (mem r)).1 k'
+    have sharp := (ok _ (mem r)).2
+    have hk : L r k = ((L r k).1, (L r k).2) := rfl
+    have hk' : L r k' = ((L r k).1, (L r k').2) := by rw [e]
+    have m : ((L r k).1, (L r k).2) ∈ G[r.val] := hk ▸ m
+    have m' : ((L r k).1, (L r k').2) ∈ G[r.val] := hk' ▸ m'
+    revert m m'
+    cases (L r k).2 <;> cases (L r k').2 <;> intro m m'
+    · rfl
+    · exact (sharp _ m' m).elim
+    · exact (sharp _ m m').elim
+    · rfl)
+  have e1 : (fun x : I → Bool => ∀ r, ∃ k, x (L r k).1 = (L r k).2) = Meets G := by
+    funext x
+    apply propext
+    constructor
+    · intro h c hc
+      obtain ⟨i, hi, e⟩ := List.getElem_of_mem hc
+      obtain ⟨k, hk⟩ := h ⟨i, hi⟩
+      exact ⟨_, e ▸ choice_mem G[i] (ok _ (mem ⟨i, hi⟩)).1 k, hk⟩
+    · intro h r
+      obtain ⟨l, hl, e⟩ := h _ (mem r)
+      obtain ⟨k, hk⟩ := choice_all (ok _ (mem r)).1 (small _ (mem r)) hl
+      exact ⟨k, by show x (choice _ _ k).1 = (choice _ _ k).2; rw [hk]; exact e⟩
+  have e2 : Full (Rods L) = fun s => ∀ plate rod,
+      (L rod (pick (s (.inr (rod, false))) (s (.inr (rod, true))))).1 = plate →
+        s (.inl plate) = (L rod (pick (s (.inr (rod, false))) (s (.inr (rod, true))))).2 :=
+    funext fun s => propext ⟨fun h plate rod e => e ▸ h rod, fun h rod => h _ rod rfl⟩
+  rw [e1, e2] at rods
+  exact rods
 
 /-! ### Circuits -/
 
@@ -2180,18 +2521,155 @@ theorem wiring_wide (C : Circuit n g) : C.wiring.countP wide = g := by
 /-- **The circuit of the rule alone is enough.** Let a circuit of `g` NAND gates recognise the
 legal positions of `n` pieces. There is a machine whose rules name three pieces at most, with the
 same solutions and the same loops, where two independent moves may be swapped. It has
-`54 n + 24 g + 15` hidden pieces and `96 n + 48 g + 25` rules. -/
+`48 n + 24 g + 15` hidden pieces and `84 n + 48 g + 25` rules. -/
 theorem circuit_keeps_loops (C : Circuit n g) :
     SameLoops Sum.inl C.Accepts (Meets (machine C.wiring)) ∧
     (∀ c, c ∈ machine C.wiring → c.length ≤ 3) ∧
-    (machine C.wiring).length = 96 * n + 48 * g + 25 ∧
-    size (Inner C.wiring) = 54 * n + 24 * g + 15 := by
+    (machine C.wiring).length = 84 * n + 48 * g + 25 ∧
+    size (Inner C.wiring) = 48 * n + 24 * g + 15 := by
   obtain ⟨a, b, c, d⟩ := short_rules_keep_loops C.wiring (CompactMachine.wiring_clean C)
     (CompactMachine.wiring_width C) (wiring_firm C)
   rw [CompactMachine.wiring_reads] at a
   rw [CompactMachine.wiring_count, wiring_wide] at c
   rw [size_fin, wiring_wide] at d
   exact ⟨a, b, by omega, by omega⟩
+
+/-- **Contacts between two parts at a time.** Let a circuit of `g` NAND gates recognise the legal
+positions of `n` pieces. There is a machine of plates with two places and rods with two places in
+each of two directions, in which every condition is about one plate and one rod, with the same
+solutions and the same loops as the puzzle. It has the `n` plates of the puzzle, `48 n + 24 g + 15`
+hidden plates and `84 n + 48 g + 25` rods. -/
+theorem circuit_plates_and_rods (C : Circuit n g) :
+    (∃ fits : Fin n ⊕ Inner C.wiring → Fin (machine C.wiring).length → Bool → Bool → Bool → Prop,
+      SameLoops (fun i => Sum.inl (Sum.inl i)) C.Accepts fun s => ∀ plate rod,
+        fits plate rod (s (.inl plate)) (s (.inr (rod, false))) (s (.inr (rod, true)))) ∧
+    size (Inner C.wiring) = 48 * n + 24 * g + 15 ∧
+    (machine C.wiring).length = 84 * n + 48 * g + 25 := by
+  obtain ⟨a, b, c, d⟩ := circuit_keeps_loops C
+  obtain ⟨fits, r⟩ := rules_rods (machine C.wiring) (fun _ h => machine_clean
+    (CompactMachine.wiring_clean C) (CompactMachine.wiring_width C) h) b
+  exact ⟨⟨fits, a.comp r⟩, d, c⟩
+
+/-- The same for every puzzle written by short rules, whose hidden pieces may jam. -/
+theorem any_plates_and_rods [Listed W] (F : List (Rule (Fin n ⊕ W))) (clean : Clean F)
+    (small : ∀ c, c ∈ F → c.length ≤ 3) :
+    (∃ fits : Fin n ⊕ Inner (twice F) → Fin (machine (twice F)).length → Bool → Bool → Bool → Prop,
+      SameLoops (fun i => Sum.inl (Sum.inl i)) (Readable F) fun s => ∀ plate rod,
+        fits plate rod (s (.inl plate)) (s (.inr (rod, false))) (s (.inr (rod, true)))) ∧
+    size (Inner (twice F)) = 48 * n + 24 * size W + 12 * F.countP wide + 15 ∧
+    (machine (twice F)).length =
+      84 * n + 12 * F.length + 24 * size W + 12 * F.countP wide + 13 := by
+  obtain ⟨a, b, c, d⟩ := any_rules_keep_loops F clean small
+  obtain ⟨fits, r⟩ := rules_rods (machine (twice F)) (fun _ h => machine_clean
+    (twice_clean clean) (twice_small small) h) b
+  exact ⟨⟨fits, a.comp r⟩, d, c⟩
+
+/-! ### How many rules name three pieces -/
+
+/-- A rule that names at least two pieces. -/
+def more (c : Rule I) : Bool := decide (1 < c.length)
+
+theorem sheet_more : (sheetRules F).countP more = 18 * n + 4 * F.countP more + 4 := by
+  have a := count_bind (f := easy (n := n) (W := W)) (t := more) (m := 8) (fun _ => rfl) Listed.all
+  have b := count_bind (f := agree (n := n) (W := W)) (t := more) (m := 4) (fun _ => rfl) Listed.all
+  have c := count_bind (f := hard (n := n) (W := W)) (t := more) (m := 6) (fun _ => rfl) Listed.all
+  have d := count_bind (f := fun k : Fin 4 => F.map (rename (aim k))) (t := more)
+    (m := F.countP more) (fun k => by
+      rw [List.countP_map]
+      exact List.countP_congr fun r _ => by simp [more, rename]) Listed.all
+  have e1 : (Listed.all : List (Fin n)).length = n := fins_length n
+  have e2 : (Listed.all : List (Fin (n + 1))).length = n + 1 := fins_length _
+  have e3 : (Listed.all : List (Fin 4)).length = 4 := rfl
+  simp only [sheetRules, List.countP_append, a, b, c, d, e1, e2, e3]
+  omega
+
+theorem three_wide : (threeRules F).countP wide = 60 * n + 12 * F.countP more + 13 := by
+  have a := count_bind (f := fun c : Fin 3 => (sheetRules F).map (guarded c)) (t := wide)
+    (m := (sheetRules F).countP more) (fun c => by
+      rw [List.countP_map]
+      exact List.countP_congr fun r _ => by simp [wide, more, guarded, rename]; omega) Listed.all
+  have b := count_bind
+    (f := fun v : Fin n => nested (W := W) v 0 1 ++ (nested v 0 2 ++ nested v 1 2))
+    (t := wide) (m := 6) (fun _ => by simp [nested, wide]) Listed.all
+  have e1 : (Listed.all : List (Fin n)).length = n := fins_length n
+  have e3 : (Listed.all : List (Fin 3)).length = 3 := rfl
+  have first : wide [((.inr (.inl 0) : Fin n ⊕ Hid (Sheet n W)), true), (.inr (.inl 1), true),
+    (.inr (.inl 2), true)] = true := rfl
+  rw [threeRules, List.countP_cons_of_pos _ _ first, List.countP_append, a, b, e1, e3, sheet_more]
+  omega
+
+/-- Cutting a long rule gives two rules on three pieces at least. -/
+theorem cut_wide (G : List (Rule I)) : (cut G).countP wide = G.countP wide + G.countP long := by
+  have e : (Listed.all : List (Long G)).length = G.countP long := by
+    show (G.filter long).attach.length = _
+    rw [List.length_attach, List.countP_eq_length_filter]
+  have big : ∀ c : Long G, 3 < c.1.length := fun c => by
+    simpa [long] using (List.mem_filter.1 c.2).2
+  have a : ((Listed.all : List (Long G)).map (front G)).countP wide = G.countP long := by
+    rw [← e, ← List.length_map (as := Listed.all) (front G)]
+    refine (List.countP_eq_length _).2 fun r h => ?_
+    obtain ⟨c, _, k⟩ := List.mem_map.1 h
+    have := big c
+    rw [← k]
+    simp only [wide, front, half, rename, if_true, List.length_cons, List.length_map,
+      List.length_take, decide_eq_true_eq]
+    omega
+  have b : ((Listed.all : List (Long G)).map (back G)).countP wide = G.countP long := by
+    rw [← e, ← List.length_map (as := Listed.all) (back G)]
+    refine (List.countP_eq_length _).2 fun r h => ?_
+    obtain ⟨c, _, k⟩ := List.mem_map.1 h
+    have := big c
+    rw [← k]
+    simp only [wide, back, half, rename, if_neg (show ¬ (1 : Fin 2) = 0 by decide),
+      List.length_cons, List.length_map, List.length_drop, decide_eq_true_eq]
+    omega
+  have c : ∀ G : List (Rule I),
+      (G.filter fun c => !long c).countP wide + G.countP long = G.countP wide := by
+    intro G
+    induction G with
+    | nil => rfl
+    | cons r G ih =>
+      by_cases l : 3 < r.length
+      · have l1 : long r = true := decide_eq_true l
+        have l2 : wide r = true := decide_eq_true (by omega)
+        rw [List.filter_cons_of_neg (by simp [l1]), List.countP_cons_of_pos long G l1,
+          List.countP_cons_of_pos wide G l2]
+        omega
+      · have l1 : long r = false := decide_eq_false l
+        have l3 : ¬ long r = true := by simp [l1]
+        rw [List.filter_cons_of_pos (by simp [l1]), List.countP_cons_of_neg long G l3]
+        by_cases w : wide r = true
+        · rw [List.countP_cons_of_pos _ _ w, List.countP_cons_of_pos _ _ w]
+          omega
+        · rw [List.countP_cons_of_neg _ _ w, List.countP_cons_of_neg _ _ w]
+          exact ih
+  have d : ((G.filter fun c => !long c).map (rename (Sum.inl : I → I ⊕ Long G × Fin 1))).countP wide
+      = (G.filter fun c => !long c).countP wide := by
+    rw [List.countP_map]
+    exact List.countP_congr fun r _ => by simp [wide, rename]
+  have := c G
+  rw [cut, List.countP_append, List.countP_append, a, b, d]
+  omega
+
+theorem machine_wide :
+    (machine F).countP wide = 84 * n + 12 * F.countP more + 12 * F.countP wide + 13 := by
+  have a : (machine F).countP wide = (cut (threeRules F)).countP wide := by
+    rw [machine, List.countP_map]
+    exact List.countP_congr fun r _ => by simp [wide, rename]
+  rw [a, cut_wide, three_wide, three_long]
+  omega
+
+/-- In the machine of a circuit `84 n + 48 g + 13` rules name three pieces. The other twelve name
+fewer. So this many contacts between three parts are enough when every part has two places. -/
+theorem circuit_three_parts (C : Circuit n g) :
+    (machine C.wiring).countP wide = 84 * n + 48 * g + 13 := by
+  have a := count_bind (f := CompactMachine.gateRules C) (t := more) (m := 3) (fun _ => rfl)
+    (CompactMachine.fins g)
+  have b : C.wiring.countP more = 3 * g := by
+    unfold Circuit.wiring
+    rw [List.countP_cons_of_neg _ _ (by simp [more]), a, CompactMachine.fins_length]
+  rw [machine_wide, b, wiring_wide]
+  omega
 
 end Machine
 
@@ -2352,7 +2830,10 @@ theorem turns_append {x y : All V D → Bool} {S : (All V D → Bool) → Prop}
     turns b c x (a ++ a') = turns b c x a + turns b c y a' := by
   induction w with
   | stop _ => simp [turns]
-  | move _ _ _ ih => simp only [List.cons_append, turns, ih]; omega
+  | @move x y z l _ _ _ ih =>
+    show turn b c x y + turns b c y (l ++ a') = turn b c x y + turns b c y l + turns b c z a'
+    rw [ih]
+    omega
 
 theorem turns_quiet {Q : (All V D → Bool) → Prop} {v : Bool}
     (h : ∀ k, Q k → k (.inr (.inl false)) = v) {x y : All V D → Bool}
@@ -2379,19 +2860,20 @@ theorem two_copies_fail [Listed D] (apart : ∀ x p q, Good x p → Good x q →
     (ab : Le a b) (ac : Le a c) (bc : Le b c) (bb : Le b b) (nab : a ≠ b) (nbc : b ≠ c) :
     ¬ SameLoops Sum.inl R (Full fun x => Two (Good x) Le) := by
   intro same
-  let S : (All V D → Bool) → Prop := Full fun x => Two (Good x) Le
+  let S : (All V D → Bool) → Prop := fun k =>
+    Full (fun x => Two (Good x) Le) k ∧ look Sum.inl k = x
   have both : ∀ {p q}, Good x p → Good x q → Le p q → S (state x true true p q) := by
     intro p q gp gq l
-    exact ⟨⟨true, rfl⟩, fun c _ => by cases c; exact gp; exact gq, fun _ _ => l⟩
+    exact ⟨⟨⟨true, rfl⟩, fun c _ => by cases c; exact gp; exact gq, fun _ _ => l⟩, rfl⟩
   have up : ∀ {p q}, Good x q → S (state x false true p q) := by
     intro p q gq
-    refine ⟨⟨true, rfl⟩, fun c k => ?_, fun k => Bool.noConfusion k⟩
+    refine ⟨⟨⟨true, rfl⟩, fun c k => ?_, fun k => Bool.noConfusion k⟩, rfl⟩
     cases c with
     | false => exact Bool.noConfusion k
     | true => exact gq
   have down : ∀ {p q}, Good x p → S (state x true false p q) := by
     intro p q gp
-    refine ⟨⟨false, rfl⟩, fun c k => ?_, fun _ k => Bool.noConfusion k⟩
+    refine ⟨⟨⟨false, rfl⟩, fun c k => ?_, fun _ k => Bool.noConfusion k⟩, rfl⟩
     cases c with
     | false => exact gp
     | true => exact Bool.noConfusion k
@@ -2492,7 +2974,71 @@ theorem two_copies_fail [Listed D] (apart : ∀ x p q, Good x p → Good x q →
         (w3 ++ state x true true b c :: state x true false b c :: (w4 ++ [s0]))))) s0 :=
     .move (both gb gb bb) (sw0 (by simp)) (k1.append (.move (up gb) (sw0 (by simp))
       (.move (both ga gb ab) (sw1 (by simp)) h2)))
-  sorry
+  -- it shows nothing, but it turns once
+  have none : ∀ {k l m}, Walk S k l m → seen Sum.inl k l = [] := by
+    intro k l m w
+    induction w with
+    | stop _ => rfl
+    | move o _ w ih => rw [seen_same (w.first.2.trans o.2.symm), ih]
+  have shrink := (same.loops (h1.mono fun _ k => k.1) (.stop h1.first.1)).2 (by
+    rw [none h1]; exact .refl _ _)
+  have count := turns_keep (b := b) (c := c) apart shrink h1.first.1
+  have off : ∀ {f f' p q}, ¬ (p = b ∧ q = c) →
+      turn b c (state x f true p q) (state x f' true p q) = 0 := by
+    intro f f' p q n
+    exact if_neg fun k => n ⟨k.1.2.1, k.1.2.2⟩
+  have one : turn b c (state x false true b c) (state x true true b c) = 1 := by
+    have k : ∀ f, Near b c (state x f true b c) := fun _ => ⟨rfl, rfl, rfl⟩
+    unfold turn
+    rw [if_pos ⟨k _, k _⟩]
+    rfl
+  have still : ∀ {f t t' p q}, turn b c (state x f t p q) (state x f t' p q) = 0 :=
+    fun {f t t' p q} => turn_still rfl
+  simp only [turns] at count
+  rw [turns_append k1, e1, turns, turns, turns_append k2, e2, turns, turns, turns_append k3, e3,
+    turns, turns, turns_append k4, e4, turns, turns, off fun k => nbc k.2, off fun k => nbc k.2,
+    still, still, off fun k => nab k.1, one, still, still] at count
+  exact absurd count (by decide)
+
+open CompactMachine (Rule Readable) in
+/-- **Two copies fail for written faces.** If the puzzle has a legal square, then two copies with
+written faces of dimension at most two do not have its loops. -/
+theorem two_faces_fail {n : Nat} {W : Type} [Listed W] {F : List (Rule (Fin n ⊕ W))} (firm : Firm F)
+    {x y z u : Fin n → Bool} {i j : Fin n} (ij : i ≠ j) (rx : Readable F x) (ry : Readable F y)
+    (rz : Readable F z) (ru : Readable F u) (f : Flip i x y) (g : Flip j y z) (f' : Flip j x u)
+    (g' : Flip i u z) :
+    ¬ SameLoops Sum.inl (Readable F) (Full fun x => Two (Checked F x) Inside) := by
+  have P := faces_proofs firm
+  obtain ⟨a, ga, la⟩ := P.point x rx
+  obtain ⟨b, ⟨gb, gb'⟩, lb⟩ := P.edge x y rx ry ⟨i, f⟩
+  obtain ⟨c, gc, gc', _, gu⟩ := P.square x y z u i j ij rx ry rz ru f g f' g'
+  refine two_copies_fail (apart := P.apart) ga gb gc (la b gb) (la c gc) (lb c ⟨gc, gc'⟩)
+    (P.self x b gb) ?_ ?_
+  · intro e
+    obtain ⟨d, lo, hi, gd⟩ := point_face rx
+    have l := la d gd i
+    have ay : Checked F y a := e ▸ gb'
+    have h1 : x i = true → y i = true := fun h => ay.above i (l.1 (by rw [lo, h]; rfl))
+    have h2 : y i = true → x i = true := fun h => by
+      have := l.2 (ay.below i h)
+      rw [hi, Bool.or_self] at this
+      exact this
+    have := f.1
+    revert h1 h2 this
+    cases x i <;> cases y i <;> simp
+  · intro e
+    obtain ⟨d, lo, hi, gd, gd'⟩ := edge_face rx ry ⟨i, f⟩
+    have l := lb d ⟨gd, gd'⟩ j
+    have bu : Checked F u b := e ▸ gu
+    have yj : y j = x j := f.2 j fun e => ij e.symm
+    have h1 : x j = true → u j = true := fun h => bu.above j (l.1 (by rw [lo, yj, h]; rfl))
+    have h2 : u j = true → x j = true := fun h => by
+      have := l.2 (bu.below j h)
+      rw [hi, yj, Bool.or_self] at this
+      exact this
+    have := f'.1
+    revert h1 h2 this
+    cases x j <;> cases u j <;> simp
 
 end TwoCopies
 

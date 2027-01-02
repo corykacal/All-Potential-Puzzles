@@ -1,0 +1,62 @@
+'UniversalPuzzle.small_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.one_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniversalPuzzle.machine_iff_undoable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.shortest_play' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.one_of_three_out_of_reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.every_loop_shrinks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.no_odd_loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.ring_of_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.ring_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.petersen_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.three_is_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.rules_of_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.two_piece_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.rubik_needs_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.rubik_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.hidden_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.hidden_work_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.hidden_work_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.some_trip_is_long' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.no_hidden_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.hidden_move_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PuzzleLimits.at_least_one_of_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+@PuzzleLimits.every_loop_shrinks : ∀ {K P : Type} {L : (K → Bool) → Prop},
+  PuzzleLimits.Closed L →
+    ∀ {read : (K → Bool) → P} {Z : UniversalPuzzle.Puzzle P} {d : Nat},
+      UniversalPuzzle.Plays L read Z d → ∀ {p : P} {r : List P}, PuzzleLimits.Path Z p r p → PuzzleLimits.Alike Z r [p]
+PuzzleLimits.two_piece_iff : ∀ (P : Type) [inst : UniversalPuzzle.Listed P],
+  P →
+    ∀ (Z : UniversalPuzzle.Puzzle P),
+      (∃ K x F read d, PuzzleLimits.Width 2 F ∧ UniversalPuzzle.Plays (UniversalPuzzle.Meets F) read Z d) ↔
+        Z.Undoable ∧ ∀ (p : P) (r : List P), PuzzleLimits.Path Z p r p → PuzzleLimits.Alike Z r [p]
+PuzzleLimits.hidden_work_iff : ∀ (n m r : Nat),
+  (∃ H x F s,
+      PuzzleLimits.Width (m + 1) F ∧
+        UniversalPuzzle.Meets F s ∧
+          (∀ (t : Fin n ⊕ H → Bool), UniversalPuzzle.Meets F t → ∃ v, t (Sum.inl v) = false) ∧
+            ∀ (j : Fin n),
+              ∃ k q t,
+                UniversalPuzzle.Play (UniversalPuzzle.Meets F) PuzzleLimits.visible s k q t ∧
+                  (∀ (v : Fin n), t (Sum.inl v) = false ↔ v = j) ∧ q ≤ k + r) ↔
+    1 ≤ n ∧ n ≤ m ^ (r + 1) + 1
+@PuzzleLimits.some_trip_is_long : ∀ {H : Type} {n m r : Nat} {F : List (UniversalPuzzle.Rule (Fin n ⊕ H))},
+  PuzzleLimits.Width (m + 1) F →
+    (∀ (s : Fin n ⊕ H → Bool), UniversalPuzzle.Meets F s → ∃ v, s (Sum.inl v) = false) →
+      m ^ (r + 1) + 1 < n →
+        ∀ (s : Fin n ⊕ H → Bool),
+          ∃ j,
+            ∀ (k q : Nat) (t : Fin n ⊕ H → Bool),
+              UniversalPuzzle.Play (UniversalPuzzle.Meets F) PuzzleLimits.visible s k q t →
+                (∀ (v : Fin n), t (Sum.inl v) = false ↔ v = j) → k + r < q
+@PuzzleLimits.no_hidden_piece : ∀ {V H : Type} {w : Nat} {F : List (UniversalPuzzle.Rule (V ⊕ H))},
+  PuzzleLimits.Width w F →
+    ∀ {R : (V → Bool) → Prop},
+      PuzzleLimits.Joined R →
+        (∀ (x : V → Bool), R x ↔ ∃ h, UniversalPuzzle.Meets F (UniversalPuzzle.join x h)) →
+          (∀ (x : V → Bool) (h : H → Bool) (y : V → Bool),
+              UniversalPuzzle.Meets F (UniversalPuzzle.join x h) →
+                UniversalPuzzle.OneMove x y → R y → UniversalPuzzle.Meets F (UniversalPuzzle.join y h)) →
+            ∃ h,
+              (∀ (x : V → Bool), R x ↔ UniversalPuzzle.Meets F (UniversalPuzzle.join x h)) ∧
+                PuzzleLimits.Width w (PuzzleLimits.freeze h F) ∧
+                  ∀ (x : V → Bool), R x ↔ UniversalPuzzle.Meets (PuzzleLimits.freeze h F) x

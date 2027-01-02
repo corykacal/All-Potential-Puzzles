@@ -1,0 +1,4 @@
+const fs=require("fs");let s=fs.readFileSync("/home/user/work/lantern/final/web/builder.js","utf8");
+s=s.replace("const out = [M.extrude(c,","globalThis.T0=cpu();globalThis.NH=0;const out = [M.extrude(c,").replace("return M.union(out);","const t1=cpu();const u=M.union(out);u.numTri();const t2=cpu();console.log('pieces',out.length,'hulls',(t1-T0).toFixed(0),'union',(t2-t1).toFixed(0));return u;");
+s="const cpu=()=>{const c=process.cpuUsage();return (c.user+c.system)/1000};"+s;fs.writeFileSync("/tmp/w_web/b.js",s);
+const B=require("/tmp/w_web/b.js");(async()=>{const L=JSON.parse(fs.readFileSync("/home/user/work/lantern/final/logic/layouts/seed9_medium.json"));const c=process.cpuUsage();const r=await B.build(L,{wasm:"/home/user/work/node_modules/manifold-3d/manifold.wasm",parts:"next"});const d=process.cpuUsage(c);console.log(r.ms,(d.user+d.system)/1000,r.parts.map(p=>p.name+":"+p.ms).join(" "))})();

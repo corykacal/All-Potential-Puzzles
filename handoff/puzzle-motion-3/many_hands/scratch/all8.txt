@@ -1,0 +1,1 @@
+n 8 posets 2800472 no order 0 no list(first 2000) 0

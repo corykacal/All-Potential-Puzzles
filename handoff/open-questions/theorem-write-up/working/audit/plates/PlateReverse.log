@@ -1,0 +1,4 @@
+'PlateReverse.reversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateReverse.same_shapes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateReverse.must_read_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateReverse.other_assembly' depends on axioms: [propext, Classical.choice, Quot.sound]

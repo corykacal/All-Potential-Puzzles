@@ -1,0 +1,1 @@
+k=4 m=5 comp=1 part 0/8 found 0

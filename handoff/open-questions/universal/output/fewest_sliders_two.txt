@@ -1,0 +1,92 @@
+adj diag 2 2 free True 0.0
+adj diag 2 2 mutual True 0.0
+.#
+..
+#.
+..
+
+..
+..
+.#
+..
+
+..
+#.
+..
+..
+
+..
+.#
+..
+#.
+
+..
+..
+
+adj diag 3 2 free True 0.0
+adj diag 3 2 mutual True 0.0
+..
+..
+#.
+..
+..
+
+..
+..
+.#
+..
+..
+
+..
+#.
+..
+.#
+..
+
+..
+.#
+..
+#.
+..
+
+..
+..
+
+adj diag 4 2 free True 0.0
+adj diag 4 2 mutual True 0.0
+..
+..
+#.
+..
+.#
+..
+
+..
+..
+.#
+..
+#.
+..
+
+..
+#.
+..
+.#
+..
+..
+
+..
+.#
+..
+#.
+..
+..
+
+..
+..
+
+adj diag 5 2 free False 0.0
+adj diag 5 2 mutual False 0.0
+adj diag 5 3 free False 0.1
+adj diag 5 3 mutual False 0.4
+adj diag 5 4 free False 20.4

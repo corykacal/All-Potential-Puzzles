@@ -1,0 +1,373 @@
+/-! ### A play at stations is a loose play -/
+
+section Lift
+
+variable {L : Lantern K M} {N A B D E : Nat} {x y z s t : Places K M} {f g k : Nat}
+
+/-- On the way between two stations that fit, every tick fits. -/
+theorem fits_between (wheels' : A ≤ N) (bars' : B ≤ N) {p : Part K M} {up : Bool}
+    (fy : L.stations.fits y) (fz : L.stations.fits z) (m : Moves p up y z) (i : Nat) (le : i ≤ N)
+    (at_p : x p = y p * N + step up * i) (rest : ∀ q, q ≠ p → x q = y q * N) :
+    (L.loose N A B D E).fits x := by
+  have small : ∀ q : Part K M, reach A B q ≤ N := by
+    intro q
+    cases q <;> assumption
+  have here : ∀ q (w : Int), q ≠ p → (x q - w * N).natAbs < reach A B q → w = y q := by
+    intro q w qp h
+    have a := rest q qp
+    have b := small q
+    exact station_eq (N := N) (by omega) (by omega)
+  have there : ∀ w : Int, (x p - w * N).natAbs < reach A B p → w = y p ∨ w = z p := by
+    intro w h
+    have b := small p
+    have e := m.1
+    cases up <;> simp [step] at e at_p
+    · have one : w < y p + 1 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+      have two : y p < w + 2 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+      omega
+    · have one : w < y p + 2 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+      have two : y p < w + 1 := less_of_ticks (N := N) (by rw [Int.add_mul]; omega)
+      omega
+  constructor
+  · intro j
+    have a := fy.1 j
+    have b := fz.1 j
+    have low := Int.mul_le_mul_of_nonneg_right a.1 (Int.ofNat_nonneg N)
+    have high := Int.mul_le_mul_of_nonneg_right a.2 (Int.ofNat_nonneg N)
+    have low' := Int.mul_le_mul_of_nonneg_right b.1 (Int.ofNat_nonneg N)
+    have high' := Int.mul_le_mul_of_nonneg_right b.2 (Int.ofNat_nonneg N)
+    by_cases jp : Part.bar j = p
+    · subst jp
+      have e := m.1
+      cases up <;> simp [step] at e at_p
+      · rw [e, Int.add_mul] at low' high'; omega
+      · rw [e, Int.add_mul] at low' high'; omega
+    · rw [rest _ jp]; omega
+  · intro i' j w b c ⟨hw, hb⟩
+    by_cases wp : Part.wheel i' = p
+    · have jp : Part.bar j ≠ p := by rw [← wp]; exact Part.noConfusion
+      have eb := here _ b jp hb
+      have ez := m.2 _ jp
+      subst wp
+      rcases there w hw with e | e
+      · exact fy.2 i' j (by rw [← e, ← eb]; exact c)
+      · exact fz.2 i' j (by rw [← e, ez, ← eb]; exact c)
+    · have ew := here _ w wp hw
+      have ez := m.2 _ wp
+      by_cases jp : Part.bar j = p
+      · subst jp
+        rcases there b hb with e | e
+        · exact fy.2 i' j (by rw [← e, ← ew]; exact c)
+        · exact fz.2 i' j (by rw [← e, ez, ← ew]; exact c)
+      · have eb := here _ b jp hb
+        exact fy.2 i' j (by rw [← eb, ← ew]; exact c)
+
+/-- The places `i` ticks after leaving `y`. -/
+def along (N : Nat) (y : Places K M) (p : Part K M) (up : Bool) (i : Nat) : Places K M :=
+  fun q => if q = p then y p * N + step up * i else y q * N
+
+theorem along_moves (p : Part K M) (up : Bool) (i : Nat) :
+    Moves p up (along N y p up i) (along N y p up (i + 1)) := by
+  constructor
+  · simp only [along, if_pos rfl]
+    cases up <;> simp [step] <;> omega
+  · intro q qp
+    simp only [along, if_neg qp]
+
+theorem along_start (p : Part K M) (up : Bool) : along N y p up 0 = ticks N y := by
+  funext q
+  by_cases qp : q = p
+  · simp [along, ticks, qp]
+  · simp only [along, ticks, if_neg qp]
+
+theorem along_end {p : Part K M} {up : Bool} (m : Moves p up y z) :
+    along N y p up N = ticks N z := by
+  funext q
+  by_cases qp : q = p
+  · rw [qp]
+    simp only [along, ticks, if_pos rfl, m.1]
+    cases up <;> simp [step, Int.add_mul]
+  · simp only [along, ticks, if_neg qp, m.2 q qp]
+
+theorem falls_ticks {s : Places K M} (h : L.stations.falls s f) :
+    (L.loose N A B D E).falls (ticks N s) f := by
+  obtain ⟨n, h⟩ := h
+  have scale : ∀ f, L.out N (ticks N s) f = L.out 1 s f * N := by
+    intro f
+    by_cases lt : f < K
+    · simp only [Lantern.out, dif_pos lt, ticks, Int.add_mul]; simp
+    · simp only [Lantern.out, dif_neg lt]; simp
+  refine ⟨n, ?_⟩
+  rw [scale, scale, h, Int.add_mul]
+  rw [show L.out 1 s (f + 1) * N + n * L.round * N - L.out 1 s (f + 1) * N - n * L.round * N = 0 by
+    omega]
+  exact Nat.zero_le _
+
+/-- Every play at stations can be played on the loose lantern, move for move. -/
+theorem lift (pos : 0 < N) (wheels' : A ≤ N) (bars' : B ≤ N) {held}
+    (play : Play L.stations False s f k held t g) :
+    L.stations.fits t ∧ Play (L.loose N A B D E) False (ticks N s) f k held (ticks N t) g := by
+  have still : ∀ {y : Places K M}, L.stations.fits y → (L.loose N A B D E).fits (ticks N y) := by
+    intro y fy
+    refine ⟨fun j => ?_, fun i j w b c ⟨hw, hb⟩ => ?_⟩
+    · have a := fy.1 j
+      exact ⟨by simpa using Int.mul_le_mul_of_nonneg_right a.1 (Int.ofNat_nonneg N),
+        Int.mul_le_mul_of_nonneg_right a.2 (Int.ofNat_nonneg N)⟩
+    · simp only [ticks] at hw hb
+      have ew : w = y (.wheel i) := station_eq (N := N) (by omega) (by omega)
+      have eb : b = y (.bar j) := station_eq (N := N) (by omega) (by omega)
+      exact fy.2 i j (by rw [← ew, ← eb]; exact c)
+  induction play with
+  | start fit => exact ⟨fit, .start (still fit)⟩
+  | @push k held y g p up z _ _ m fz ih =>
+    refine ⟨fz, ?_⟩
+    have ok : ∀ i, i ≤ N → (L.loose N A B D E).fits (along N y p up i) := fun i le =>
+      fits_between wheels' bars' ih.1 fz m i le (if_pos rfl) fun q qp => if_neg qp
+    have go : ∀ i, i + 1 ≤ N → Play (L.loose N A B D E) False (ticks N s) f (k + 1)
+        (some (p, up)) (along N y p up (i + 1)) g := by
+      intro i
+      induction i with
+      | zero =>
+        intro le
+        refine .push ih.2 (fun no => no.elim) ?_ (ok 1 le)
+        rw [← along_start (N := N) p up]
+        exact along_moves p up 0
+      | succ i next =>
+        intro le
+        exact .on (next (by omega)) (fun no => no.elim) (along_moves p up (i + 1)) (ok _ le)
+    have last := go (N - 1) (by omega)
+    rw [Nat.sub_add_cancel pos, along_end m] at last
+    exact last
+  | @on k y g p up z _ _ m fz ih =>
+    refine ⟨fz, ?_⟩
+    have go : ∀ i, i ≤ N → Play (L.loose N A B D E) False (ticks N s) f k
+        (some (p, up)) (along N y p up i) g := by
+      intro i
+      induction i with
+      | zero => intro _; rw [along_start]; exact ih.2
+      | succ i next =>
+        intro le
+        exact .on (next (by omega)) (fun no => no.elim) (along_moves p up i)
+          (fits_between wheels' bars' ih.1 fz m _ le (if_pos rfl) fun q qp => if_neg qp)
+    have last := go N (Nat.le_refl _)
+    rw [along_end m] at last
+    exact last
+  | fall _ hg fl ih => exact ⟨ih.1, .fall ih.2 hg (falls_ticks fl)⟩
+
+/-- One hand is a special case of many. -/
+theorem Play.together {R : Rules K M} {e : Prop} {held} (p : Play R e x f k held y g) :
+    Together R x f y g := by
+  have small : ∀ {p : Part K M} {up y z}, Moves p up y z → ∀ q, (z q - y q).natAbs ≤ 1 := by
+    intro p up y z m q
+    by_cases qp : q = p
+    · have e := m.1
+      rw [qp]
+      cases up <;> simp [step] at e <;> omega
+    · rw [m.2 q qp]; omega
+  induction p with
+  | start h => exact .start h
+  | push _ _ m h ih => exact .move ih (small m) h
+  | on _ _ m h ih => exact .move ih (small m) h
+  | fall _ h fl ih => exact .fall ih h fl
+
+end Lift
+
+/-! ### The theorems -/
+
+/-- **Stopping between stations opens no new route.** Blocked stretches reach more than half a
+station to each side, and at most a whole one. The marble falls to the next wheel less than
+`2 A - N` ticks early and out of the door less than `A` ticks early. Then any play from station to
+station, with any number of parts moving at once, can be replaced by a play at stations with the
+same drops. -/
+theorem same_drops (L : Lantern K M) {N A B D E : Nat}
+    (wheels : N + 1 < 2 * A) (wheels' : A ≤ N) (bars : N + 1 < 2 * B) (bars' : B ≤ N)
+    (drop : D + N < 2 * A) (door : E < A) {s t : Places K M} {f g : Nat}
+    (play : Together (L.loose N A B D E) (ticks N s) f (ticks N t) g) :
+    ∃ k held, Play L.stations False s f k held t g := by
+  refine (follow_together wheels wheels' bars bars' drop door play).2 t fun p => ?_
+  have : 0 < reach A B p := by cases p <;> simp only [reach] <;> omega
+  simpa [ticks] using this
+
+/-- **The same lanterns can be solved.** Under the same conditions the marble can be brought out by
+loose play with any number of hands exactly when it can be brought out at stations by one hand,
+where the marble falls by itself whenever two holes line up. -/
+theorem out_together (L : Lantern K M) {N A B D E : Nat}
+    (wheels : N + 1 < 2 * A) (wheels' : A ≤ N) (bars : N + 1 < 2 * B) (bars' : B ≤ N)
+    (drop : D + N < 2 * A) (door : E < A) (s : Places K M) :
+    (∃ y, Together (L.loose N A B D E) (ticks N s) 0 y K) ↔ ∃ k, Out L.stations True s k := by
+  have pos : 0 < N := by omega
+  constructor
+  · intro ⟨y, play⟩
+    have all := (follow_together wheels wheels' bars bars' drop door play).2
+    obtain ⟨k, held, p⟩ := all (rounded N B ((N : Int) - A) y)
+      (rounded_near pos (by omega) (by omega) (by omega))
+    exact ⟨k, out_eager False True ⟨k, held, _, Nat.le_refl _, p⟩⟩
+  · intro ⟨k, _, _, t, _, p⟩
+    exact ⟨_, (lift pos wheels' bars' p.patient).2.together⟩
+
+/-- **No hand move is saved on the way from station to station.** One hand plays, and all early
+falls together are short enough for `K` floors. Then a play at stations has the same drops and at
+most as many hand moves. -/
+theorem no_move_saved (L : Lantern K M) {N A B D E : Nat}
+    (wheels : N < 2 * A) (wheels' : A ≤ N) (bars : N < 2 * B) (bars' : B ≤ N)
+    (drops : (K - 1) * D + N < 2 * A) (last : (K - 1) * D + E < A)
+    {s t : Places K M} {f g k : Nat} {held} (le : f ≤ K)
+    (play : Play (L.loose N A B D E) False (ticks N s) f k held (ticks N t) g) :
+    ∃ m now, m ≤ k ∧ Play L.stations False s f m now t g := by
+  have pos : 0 < N := by omega
+  obtain ⟨_, l, len, ok⟩ := follow wheels wheels' bars bars' play
+  have grow : ∀ n g, g + n = K →
+      spoiled K D (E - (N - A)) g ≤ spoiled K D (E - (N - A)) K := by
+    intro n
+    induction n with
+    | zero => intro g e; rw [show g = K by omega]; exact Nat.le_refl _
+    | succ n ih =>
+      intro g e
+      refine Nat.le_trans ?_ (ih (g + 1) (by omega))
+      rw [spoiled]
+      exact Nat.le_add_right _ _
+  have top := play.floor le
+  have a := grow (K - g) g (by omega)
+  have b := spoiled_all K D (E - (N - A))
+  obtain ⟨c, c0, c1, free⟩ := unspoiled ((N : Int) - A) (2 * A - N) l (by omega)
+  obtain ⟨m, now, p, count⟩ := ok c c0 (by omega) free
+  have e := near_ticks wheels' bars' (rounded_near (x := ticks N t) pos bars c0 (by omega))
+  rw [e] at p
+  exact ⟨m, now, by omega, p⟩
+
+/-- **The least number of hand moves is the same.** Falls to the next wheel are at most `D` ticks
+early and the fall out of the door at most `E`. If `(K - 1) D < 2 A - N` and `(K - 1) D + E < A`,
+then for every `k` the marble can be brought out with at most `k` hand moves by loose play exactly
+when it can be at stations. It makes no difference whether the marble falls as soon as it can. -/
+theorem same_hand_moves (L : Lantern K M) {N A B D E : Nat}
+    (wheels : N < 2 * A) (wheels' : A ≤ N) (bars : N < 2 * B) (bars' : B ≤ N)
+    (drops : (K - 1) * D + N < 2 * A) (last : (K - 1) * D + E < A)
+    (s : Places K M) (k : Nat) (eager eager' : Prop) :
+    Out (L.loose N A B D E) eager (ticks N s) k ↔ Out L.stations eager' s k := by
+  have pos : 0 < N := by omega
+  constructor
+  · intro h
+    obtain ⟨m, held, y, le, play⟩ := out_eager eager False h
+    obtain ⟨_, l, len, ok⟩ := follow wheels wheels' bars bars' play
+    have b := spoiled_all K D (E - (N - A))
+    obtain ⟨c, c0, c1, free⟩ := unspoiled ((N : Int) - A) (2 * A - N) l (by omega)
+    obtain ⟨m', now, p, count⟩ := ok c c0 (by omega) free
+    exact out_eager False eager' ⟨m', now, _, by omega, p⟩
+  · intro h
+    obtain ⟨m, held, t, le, play⟩ := out_eager eager' False h
+    exact out_eager False eager ⟨m, held, _, le, (lift pos wheels' bars' play).2⟩
+
+/-- **The drawn lantern.** It has four floors, and a tick is half a degree or 1/15 millimetre of a
+bar. Rims stop teeth 45 of 60 degrees and 5.2 of 8 millimetres away. The marble falls to the next
+floor at most 9.5 degrees early and out of the door at most 12. Whatever the board, loose play
+needs as many hand moves as play at stations. -/
+theorem drawn_lantern (L : Lantern 4 M) (s : Places 4 M) (k : Nat) (eager eager' : Prop) :
+    Out (L.loose 120 90 78 19 24) eager (ticks 120 s) k ↔ Out L.stations eager' s k :=
+  same_hand_moves L (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    s k eager eager'
+
+/-! ### The limit for early falls is sharp -/
+
+/-- Two wheels and one bar. Wheel 0 fits only at even stations and wheel 1 only at odd ones. -/
+def apart : Lantern 2 1 where
+  round := 2
+  top _ := 0
+  clash i _ w _ := w ≠ i.val
+  hole _ := 0
+  door := 1
+
+def apartStart : Places 2 1
+  | .wheel i => i.val
+  | .bar _ => 0
+
+/-- Wheel 0 is `a` ticks past its station and wheel 1 is `b` ticks before its own. -/
+def lean (N a b : Nat) : Places 2 1
+  | .wheel ⟨0, _⟩ => a
+  | .wheel ⟨_ + 1, _⟩ => N - b
+  | .bar _ => 0
+
+/-- **The limit `2 A - N` cannot be raised.** Once the marble falls that early, this lantern is
+solved by loose play and never at stations. -/
+theorem limit_sharp {N A B D E : Nat} (wheels : N < 2 * A) (wheels' : A ≤ N)
+    (early : 2 * A ≤ D + N) :
+    (∃ y, Together (apart.loose N A B D E) (ticks N apartStart) 0 y 2) ∧
+      ∀ k eager, ¬ Out apart.stations eager apartStart k := by
+  constructor
+  · have fit : ∀ a b, a ≤ N - A → b ≤ N - A → (apart.loose N A B D E).fits (lean N a b) := by
+      intro a b ha hb
+      refine ⟨fun j => ⟨by simp [lean], by simp [lean, apart]⟩, ?_⟩
+      intro i j w h clash ⟨near, _⟩
+      match i, clash, near with
+      | ⟨0, _⟩, clash, near =>
+        have odd : w % 2 ≠ 0 := clash
+        simp only [lean] at near
+        have one : w < 1 := less_of_ticks (N := N) (by omega)
+        have two : -1 < w := less_of_ticks (N := N) (by omega)
+        omega
+      | ⟨1, _⟩, clash, near =>
+        have even : w % 2 ≠ 1 := clash
+        simp only [lean] at near
+        have one : w < 2 := less_of_ticks (N := N) (by omega)
+        have two : 0 < w := less_of_ticks (N := N) (by omega)
+        omega
+    have small : ∀ a b a' b' : Nat, ((a' : Int) - a).natAbs + ((b' : Int) - b).natAbs ≤ 1 →
+        ∀ p, (lean N a' b' p - lean N a b p).natAbs ≤ 1 := by
+      intro a b a' b' h p
+      match p with
+      | .wheel ⟨0, _⟩ => simp only [lean]; omega
+      | .wheel ⟨1, _⟩ => simp only [lean]; omega
+      | .bar _ => simp [lean]
+    have start : ticks N apartStart = lean N 0 0 := by
+      funext p
+      match p with
+      | .wheel ⟨0, _⟩ => simp [ticks, apartStart, lean]
+      | .wheel ⟨1, _⟩ => simp [ticks, apartStart, lean]
+      | .bar _ => simp [ticks, apartStart, lean]
+    rw [start]
+    have one : ∀ a, a ≤ N - A → Together (apart.loose N A B D E) (lean N 0 0) 0 (lean N a 0) 0 := by
+      intro a
+      induction a with
+      | zero => intro h; exact .start (fit 0 0 (by omega) (by omega))
+      | succ a ih =>
+        intro h
+        exact .move (ih (by omega)) (small _ _ _ _ (by omega)) (fit _ _ h (by omega))
+    have two : ∀ b, b ≤ N - A →
+        Together (apart.loose N A B D E) (lean N 0 0) 0 (lean N (N - A) b) 0 := by
+      intro b
+      induction b with
+      | zero => intro h; exact one _ (Nat.le_refl _)
+      | succ b ih =>
+        intro h
+        exact .move (ih (by omega)) (small _ _ _ _ (by omega)) (fit _ _ (Nat.le_refl _) h)
+    have three := Together.fall (two (N - A) (Nat.le_refl _)) (by decide)
+      ⟨0, by simp [Lantern.out, apart, lean]; omega⟩
+    have back : ∀ c, c ≤ N - A →
+        Together (apart.loose N A B D E) (lean N 0 0) 0 (lean N (N - A) (N - A - c)) 1 := by
+      intro c
+      induction c with
+      | zero => intro _; exact three
+      | succ c ih =>
+        intro h
+        exact .move (ih (by omega)) (small _ _ _ _ (by omega))
+          (fit _ _ (Nat.le_refl _) (by omega))
+    have home := back (N - A) (Nat.le_refl _)
+    rw [Nat.sub_self] at home
+    exact ⟨_, .fall home (by decide) ⟨0, by simp [Lantern.out, apart, lean]⟩⟩
+  · intro k eager ⟨m, held, y, _, play⟩
+    have stuck : ∀ {m held y g}, Play apart.stations eager apartStart 0 m held y g →
+        apart.stations.fits y ∧ g = 0 := by
+      intro m held y g p
+      induction p with
+      | start h => exact ⟨h, rfl⟩
+      | push _ _ _ h ih => exact ⟨h, ih.2⟩
+      | on _ _ _ h ih => exact ⟨h, ih.2⟩
+      | @fall k held y g _ _ fl ih =>
+        obtain ⟨h, e⟩ := ih
+        subst e
+        obtain ⟨n, fl⟩ := fl
+        have a : y (.wheel 0) % 2 = 0 := Classical.byContradiction fun no => h.2 0 0 no
+        have b : y (.wheel 1) % 2 = 1 := Classical.byContradiction fun no => h.2 1 0 no
+        have c : y (.wheel 0) = y (.wheel 1) + n * 2 := by
+          simpa [Lantern.out, apart] using fl
+        omega
+    exact absurd (stuck play).2 (by decide)

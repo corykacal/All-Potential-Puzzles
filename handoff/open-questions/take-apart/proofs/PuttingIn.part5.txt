@@ -1,0 +1,291 @@
+
+/-! ## Plain blocks: three straight moves for each -/
+
+section Blocks
+open Classical
+variable {P : Type}
+
+/-- A block of size `a`, with its lowest corner at the origin. -/
+def block (a c : Cell) : Prop :=
+  0 ≤ c.x ∧ c.x < a.x ∧ 0 ≤ c.y ∧ c.y < a.y ∧ 0 ≤ c.z ∧ c.z < a.z
+
+/-- Two blocks of sizes `a` and `b` with lowest corners `s` and `t` are apart. -/
+def Apart (s a t b : Cell) : Prop :=
+  s.x + a.x ≤ t.x ∨ t.x + b.x ≤ s.x ∨ s.y + a.y ≤ t.y ∨ t.y + b.y ≤ s.y ∨
+    s.z + a.z ≤ t.z ∨ t.z + b.z ≤ s.z
+
+/-- The opening `[a, a+w)` by `[b, b+d)`. -/
+def Hole (a b w d : Int) (x y : Int) : Prop := a ≤ x ∧ x < a + w ∧ b ≤ y ∧ y < b + d
+
+/-- The box with blocks of the given sizes. -/
+def blocks (W D H a b w d : Int) (size : P → Cell) : Solid P :=
+  room W D H (Hole a b w d) (fun p => block (size p))
+
+/-- A lone block of size `a` may stand at `s`. -/
+def Fine (W D H a b w d : Int) (s e : Cell) : Prop :=
+  0 ≤ s.x ∧ s.x + e.x ≤ W ∧ 0 ≤ s.y ∧ s.y + e.y ≤ D ∧ 0 ≤ s.z ∧
+    (s.z + e.z ≤ H ∨ (a ≤ s.x ∧ s.x + e.x ≤ a + w ∧ b ≤ s.y ∧ s.y + e.y ≤ b + d))
+
+theorem apart_cells {s a t b c d : Cell} (h : Apart s a t b) (hc : block a c) (hd : block b d) :
+    s.add c ≠ t.add d := by
+  unfold Apart at h; unfold block at hc hd
+  simp only [Cell.add, ne_eq, Cell.mk.injEq]; omega
+
+/-- Two blocks are apart exactly when they share no cell. -/
+theorem apart_iff {s a t b : Cell} (ha : 1 ≤ a.x ∧ 1 ≤ a.y ∧ 1 ≤ a.z)
+    (hb : 1 ≤ b.x ∧ 1 ≤ b.y ∧ 1 ≤ b.z) :
+    Apart s a t b ↔ ∀ c d, block a c → block b d → s.add c ≠ t.add d := by
+  refine ⟨fun h c d => apart_cells h, fun h => ?_⟩
+  refine Classical.byContradiction fun k => ?_
+  have pick : ∀ s a t b : Int, 1 ≤ a → 1 ≤ b → ¬ s + a ≤ t → ¬ t + b ≤ s →
+      ∃ c d, 0 ≤ c ∧ c < a ∧ 0 ≤ d ∧ d < b ∧ s + c = t + d := by
+    intro s a t b h1 h2 h3 h4
+    by_cases l : s ≤ t
+    · exact ⟨t - s, 0, by omega⟩
+    · exact ⟨0, s - t, by omega⟩
+  unfold Apart at k
+  obtain ⟨c1, d1, h1⟩ := pick s.x a.x t.x b.x ha.1 hb.1 (by omega) (by omega)
+  obtain ⟨c2, d2, h2⟩ := pick s.y a.y t.y b.y ha.2.1 hb.2.1 (by omega) (by omega)
+  obtain ⟨c3, d3, h3⟩ := pick s.z a.z t.z b.z ha.2.2 hb.2.2 (by omega) (by omega)
+  refine h ⟨c1,c2,c3⟩ ⟨d1,d2,d3⟩ (by unfold block; simp only; omega)
+    (by unfold block; simp only; omega) ?_
+  simp only [Cell.add, Cell.mk.injEq]; omega
+
+theorem fine_cells {W D H a b w d : Int} {s e c : Cell} (h : Fine W D H a b w d s e) (hc : block e c)
+    (size : P → Cell) : ¬ (blocks W D H a b w d size).wall (s.add c) := by
+  unfold Fine at h; unfold block at hc
+  show ¬ ((_ ∧ ¬ InBox W D H _) ∨ (_ ∧ ¬ Hole a b w d _ _))
+  unfold InBox Hole; simp only [Cell.add]; omega
+
+/-- The blocks in `L` stand at `lo` and the others are outside. -/
+noncomputable def at_places (L : List P) (lo : P → Cell) : State P Cell :=
+  fun p => if p ∈ L then some (lo p) else none
+
+/-- Block `p` stands at `s`, the others are as in `x`. -/
+noncomputable def put (x : State P Cell) (p : P) (s : Cell) : State P Cell :=
+  fun q => if q = p then some s else x q
+
+variable {W D H a b w d : Int} {size : P → Cell}
+
+theorem put_legal (ha : 0 ≤ a) (ha' : a + w ≤ W) (hb : 0 ≤ b) (hb' : b + d ≤ D)
+    {x : State P Cell} {p : P} {s : Cell} (legal : Legal (blocks W D H a b w d size) x)
+    (fine : Fine W D H a b w d s (size p))
+    (apart : ∀ q t, q ≠ p → x q = some t → Apart s (size p) t (size q)) :
+    Legal (blocks W D H a b w d size) (put x p s) := by
+  have split : ∀ {q t}, put x p s q = some t → (q = p ∧ t = s) ∨ (q ≠ p ∧ x q = some t) := by
+    intro q t h
+    by_cases e : q = p
+    · simp only [put, e, if_true, Option.some.injEq] at h; exact .inl ⟨e, h.symm⟩
+    · simp only [put, e, if_false] at h; exact .inr ⟨e, h⟩
+  constructor
+  · intro q t c h sh
+    rcases split h with ⟨e, f⟩ | ⟨_, h⟩
+    · subst e; subst f; exact fine_cells fine sh size
+    · exact legal.1 q t c h sh
+  · intro q r t v c e ne h k sc sd
+    rcases split h with ⟨e1, f1⟩ | ⟨n1, h'⟩ <;> rcases split k with ⟨e2, f2⟩ | ⟨n2, k'⟩
+    · exact absurd (e1.trans e2.symm) ne
+    · subst e1; subst f1; exact apart_cells (apart r v n2 k') sc sd
+    · subst e2; subst f2; exact fun e => apart_cells (apart q t n1 h') sd sc e.symm
+    · exact legal.2 q r t v c e ne h' k' sc sd
+
+theorem put_slide (ha : 0 ≤ a) (ha' : a + w ≤ W) (hb : 0 ≤ b) (hb' : b + d ≤ D)
+    {x : State P Cell} {p : P} {s u : Cell} (legal : Legal (blocks W D H a b w d size) x)
+    (hu : Dir u) (m : Nat)
+    (fine : ∀ i : Nat, i ≤ m → Fine W D H a b w d (s.go u i) (size p))
+    (apart : ∀ i : Nat, i ≤ m → ∀ q t, q ≠ p → x q = some t →
+      Apart (s.go u i) (size p) t (size q)) :
+    Slide (blocks W D H a b w d size) (put x p s) (put x p (s.go u m)) := by
+  have e : ∀ i : Int, shift (· = p) u i (put x p s) = put x p (s.go u i) := by
+    intro i; funext q; by_cases h : q = p <;> simp [shift, put, h]
+  refine ⟨(· = p), u, m, hu, (e m).symm, fun i hi => ?_⟩
+  rw [e]
+  exact put_legal ha ha' hb hb' legal (fine i hi) (apart i hi)
+
+/-- A slide along one of the three axes. -/
+theorem axis_slide (ha : 0 ≤ a) (ha' : a + w ≤ W) (hb : 0 ≤ b) (hb' : b + d ≤ D)
+    {x : State P Cell} {p : P} {s t : Cell} (legal : Legal (blocks W D H a b w d size) x)
+    (line : (s.y = t.y ∧ s.z = t.z) ∨ (s.x = t.x ∧ s.z = t.z) ∨ (s.x = t.x ∧ s.y = t.y))
+    (free : ∀ c : Cell, ((s.x ≤ c.x ∧ c.x ≤ t.x) ∨ (t.x ≤ c.x ∧ c.x ≤ s.x)) →
+      ((s.y ≤ c.y ∧ c.y ≤ t.y) ∨ (t.y ≤ c.y ∧ c.y ≤ s.y)) →
+      ((s.z ≤ c.z ∧ c.z ≤ t.z) ∨ (t.z ≤ c.z ∧ c.z ≤ s.z)) →
+      Fine W D H a b w d c (size p) ∧
+      ∀ q v, q ≠ p → x q = some v → Apart c (size p) v (size q)) :
+    Slide (blocks W D H a b w d size) (put x p s) (put x p t) := by
+  have run : ∀ u (m : Nat), Dir u → s.go u m = t →
+      (∀ i : Nat, i ≤ m → Fine W D H a b w d (s.go u i) (size p) ∧
+        ∀ q v, q ≠ p → x q = some v → Apart (s.go u i) (size p) v (size q)) →
+      Slide (blocks W D H a b w d size) (put x p s) (put x p t) := by
+    intro u m hu e h
+    have := put_slide ha ha' hb hb' (p := p) (s := s) legal hu m (fun i hi => (h i hi).1)
+      (fun i hi => (h i hi).2)
+    rwa [e] at this
+  obtain ⟨sx, sy, sz⟩ := s
+  obtain ⟨tx, ty, tz⟩ := t
+  simp only at line free
+  rcases line with ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ <;> subst e1 <;> subst e2
+  · rcases Int.le_total sx tx with l | l
+    · refine run ⟨1,0,0⟩ (tx - sx).toNat (by simp [Dir]) ?_ fun i hi => free _ ?_ ?_ ?_ <;>
+        simp only [Cell.go, Cell.mk.injEq] <;>
+        have := Int.toNat_of_nonneg (Int.sub_nonneg_of_le l) <;> omega
+    · refine run ⟨-1,0,0⟩ (sx - tx).toNat (by simp [Dir]) ?_ fun i hi => free _ ?_ ?_ ?_ <;>
+        simp only [Cell.go, Cell.mk.injEq] <;>
+        have := Int.toNat_of_nonneg (Int.sub_nonneg_of_le l) <;> omega
+  · rcases Int.le_total sy ty with l | l
+    · refine run ⟨0,1,0⟩ (ty - sy).toNat (by simp [Dir]) ?_ fun i hi => free _ ?_ ?_ ?_ <;>
+        simp only [Cell.go, Cell.mk.injEq] <;>
+        have := Int.toNat_of_nonneg (Int.sub_nonneg_of_le l) <;> omega
+    · refine run ⟨0,-1,0⟩ (sy - ty).toNat (by simp [Dir]) ?_ fun i hi => free _ ?_ ?_ ?_ <;>
+        simp only [Cell.go, Cell.mk.injEq] <;>
+        have := Int.toNat_of_nonneg (Int.sub_nonneg_of_le l) <;> omega
+  · rcases Int.le_total sz tz with l | l
+    · refine run ⟨0,0,1⟩ (tz - sz).toNat (by simp [Dir]) ?_ fun i hi => free _ ?_ ?_ ?_ <;>
+        simp only [Cell.go, Cell.mk.injEq] <;>
+        have := Int.toNat_of_nonneg (Int.sub_nonneg_of_le l) <;> omega
+    · refine run ⟨0,0,-1⟩ (sz - tz).toNat (by simp [Dir]) ?_ fun i hi => free _ ?_ ?_ ?_ <;>
+        simp only [Cell.go, Cell.mk.injEq] <;>
+        have := Int.toNat_of_nonneg (Int.sub_nonneg_of_le l) <;> omega
+
+/-- The blocks fit through the opening one by one. -/
+def Admissible (w d : Int) (size : P → Cell) : Prop :=
+  ∀ p, 1 ≤ (size p).x ∧ (size p).x ≤ w ∧ 1 ≤ (size p).y ∧ (size p).y ≤ d ∧ 1 ≤ (size p).z
+
+/-- All blocks lie inside the box and no two meet. -/
+def Arranged (W D H : Int) (size lo : P → Cell) : Prop :=
+  (∀ p, 0 ≤ (lo p).x ∧ (lo p).x + (size p).x ≤ W ∧ 0 ≤ (lo p).y ∧ (lo p).y + (size p).y ≤ D ∧
+    0 ≤ (lo p).z ∧ (lo p).z + (size p).z ≤ H) ∧
+  ∀ p q, p ≠ q → Apart (lo p) (size p) (lo q) (size q)
+
+theorem places_legal (ha : 0 ≤ a) (ha' : a + w ≤ W) (hb : 0 ≤ b) (hb' : b + d ≤ D)
+    {lo : P → Cell} (arr : Arranged W D H size lo) (L : List P) :
+    Legal (blocks W D H a b w d size) (at_places L lo) := by
+  have get : ∀ {p s}, at_places L lo p = some s → p ∈ L ∧ s = lo p := by
+    intro p s h
+    by_cases m : p ∈ L
+    · simp only [at_places, m, if_true, Option.some.injEq] at h; exact ⟨m, h.symm⟩
+    · simp [at_places, m] at h
+  constructor
+  · intro p s c h sh
+    obtain ⟨_, e⟩ := get h; subst e
+    refine fine_cells ?_ sh size
+    have := arr.1 p
+    unfold Fine; omega
+  · intro p q s t c e ne h k sc sd
+    obtain ⟨_, e1⟩ := get h; obtain ⟨_, e2⟩ := get k; subst e1; subst e2
+    exact apart_cells (arr.2 p q ne) sc sd
+
+theorem clear_out {W D H a b w d : Int} (good : Good W D H a b w d)
+    (ha : 0 ≤ a) (ha' : a + w ≤ W) (hb : 0 ≤ b) (hb' : b + d ≤ D)
+    {size lo : P → Cell} (adm : Admissible w d size) (arr : Arranged W D H size lo) :
+    ∀ n : Nat, ∀ L : List P, L.Nodup → L.length = n →
+      Route (blocks W D H a b w d size) (3 * n) (at_places L lo) empty := by
+  intro n
+  induction n with
+  | zero =>
+    intro L _ h
+    have : L = [] := List.length_eq_zero.mp h
+    subst this
+    have : at_places ([] : List P) lo = empty := by funext p; simp [at_places, empty]
+    rw [this]; exact .nil _
+  | succ n ih =>
+    intro L nd len
+    have ne : ∃ p, p ∈ L := by
+      cases L with
+      | nil => simp at len
+      | cons p _ => exact ⟨p, by simp⟩
+    obtain ⟨p, hp, x', y', h1, h2, h3, h4, l⟩ := some_leaves L ne good ha ha' hb hb'
+      (fun p => (lo p).x) (fun p => (size p).x) (fun p => (lo p).y) (fun p => (size p).y)
+      (fun p => (lo p).z) (fun p => (size p).z)
+      (fun p _ => by have := adm p; have := arr.1 p; dsimp only; omega)
+      (fun p q _ _ ne => by have := arr.2 p q ne; unfold Apart at this; exact this)
+    unfold Leaves at l
+    dsimp only at l
+    have nd' := nd.erase p
+    have len' : (L.erase p).length = n := by rw [List.length_erase_of_mem hp, len]; rfl
+    have rest := ih (L.erase p) nd' len'
+    have le := places_legal (size := size) ha ha' hb hb' arr (L.erase p)
+    have others : ∀ q v, q ≠ p → at_places (L.erase p) lo q = some v → q ∈ L ∧ v = lo q := by
+      intro q v nq h
+      by_cases m : q ∈ L.erase p
+      · simp only [at_places, m, if_true, Option.some.injEq] at h
+        exact ⟨List.mem_of_mem_erase m, h.symm⟩
+      · simp [at_places, m] at h
+    have start : at_places L lo = put (at_places (L.erase p) lo) p (lo p) := by
+      funext q
+      by_cases e : q = p
+      · subst e; simp [at_places, put, hp]
+      · have : q ∈ L.erase p ↔ q ∈ L := List.mem_erase_of_ne e
+        simp [at_places, put, e, this]
+    have sp := adm p
+    have ip := arr.1 p
+    have up : Slide (blocks W D H a b w d size)
+        (put (at_places (L.erase p) lo) p ⟨x', y', (lo p).z⟩)
+        (put (at_places (L.erase p) lo) p ⟨x', y', (lo p).z + H⟩) := by
+      refine axis_slide ha ha' hb hb' le (.inr (.inr ⟨rfl, rfl⟩)) fun c c1 c2 c3 => ⟨?_, ?_⟩
+      · unfold Fine; simp only at c1 c2 c3 ⊢; omega
+      · intro q v nq hv
+        obtain ⟨mq, e⟩ := others q v nq hv; subst e
+        simp only at c1 c2 c3
+        rcases l with l | l <;> have := (l q mq nq).2.2 <;> unfold Apart <;> omega
+    have gone : Aside (blocks W D H a b w d size)
+        (put (at_places (L.erase p) lo) p ⟨x', y', (lo p).z + H⟩)
+        (at_places (L.erase p) lo) := by
+      intro q
+      by_cases e : q = p
+      · subst e
+        refine .inr (.inr ⟨?_, _, by simp [put]; rfl, ?_⟩)
+        · have : ¬ q ∈ L.erase q := fun m => (List.Nodup.mem_erase_iff nd).mp m |>.1 rfl
+          simp [at_places, this]
+        · intro c hc k
+          change (Cell.add _ c).z < H at k
+          change block (size q) c at hc
+          unfold block at hc; simp only [Cell.add] at k; omega
+      · exact .inl (by simp [put, e])
+    have final : Route (blocks W D H a b w d size) (3 * n + 1)
+        (put (at_places (L.erase p) lo) p ⟨x', y', (lo p).z⟩) empty := by
+      refine .slide up (.aside ?_ le gone rest)
+      obtain ⟨G, u, m, _, e, k⟩ := up
+      rw [e]; exact k m (Nat.le_refl _)
+    rw [start, show 3 * (n + 1) = 3 * n + 1 + 1 + 1 by omega]
+    rcases l with l | l
+    · refine .slide (y := put (at_places (L.erase p) lo) p ⟨x', (lo p).y, (lo p).z⟩) ?_
+        (.slide ?_ final)
+      · refine axis_slide ha ha' hb hb' le (.inl ⟨rfl, rfl⟩) fun c c1 c2 c3 => ⟨?_, ?_⟩
+        · unfold Fine; simp only at c1 c2 c3 ⊢; omega
+        · intro q v nq hv
+          obtain ⟨mq, e⟩ := others q v nq hv; subst e
+          simp only at c1 c2 c3
+          have := (l q mq nq).1; unfold Apart; omega
+      · refine axis_slide ha ha' hb hb' le (.inr (.inl ⟨rfl, rfl⟩)) fun c c1 c2 c3 => ⟨?_, ?_⟩
+        · unfold Fine; simp only at c1 c2 c3 ⊢; omega
+        · intro q v nq hv
+          obtain ⟨mq, e⟩ := others q v nq hv; subst e
+          simp only at c1 c2 c3
+          have := (l q mq nq).2.1; unfold Apart; omega
+    · refine .slide (y := put (at_places (L.erase p) lo) p ⟨(lo p).x, y', (lo p).z⟩) ?_
+        (.slide ?_ final)
+      · refine axis_slide ha ha' hb hb' le (.inr (.inl ⟨rfl, rfl⟩)) fun c c1 c2 c3 => ⟨?_, ?_⟩
+        · unfold Fine; simp only at c1 c2 c3 ⊢; omega
+        · intro q v nq hv
+          obtain ⟨mq, e⟩ := others q v nq hv; subst e
+          simp only at c1 c2 c3
+          have := (l q mq nq).1; unfold Apart; omega
+      · refine axis_slide ha ha' hb hb' le (.inl ⟨rfl, rfl⟩) fun c c1 c2 c3 => ⟨?_, ?_⟩
+        · unfold Fine; simp only at c1 c2 c3 ⊢; omega
+        · intro q v nq hv
+          obtain ⟨mq, e⟩ := others q v nq hv; subst e
+          simp only at c1 c2 c3
+          have := (l q mq nq).2.1; unfold Apart; omega
+
+/-- With a good opening every arrangement of admissible blocks can be packed. Three straight
+moves for each block are enough. (A move may have length zero.) -/
+theorem three_moves {W D H a b w d : Int} (good : Good W D H a b w d)
+    (ha : 0 ≤ a) (ha' : a + w ≤ W) (hb : 0 ≤ b) (hb' : b + d ≤ D)
+    {size lo : P → Cell} (adm : Admissible w d size) (arr : Arranged W D H size lo)
+    (L : List P) (nd : L.Nodup) (all : ∀ p, p ∈ L) :
+    Route (blocks W D H a b w d size) (3 * L.length) empty (fun p => some (lo p)) := by
+  have := (clear_out good ha ha' hb hb' adm arr L.length L nd rfl).turn
+  have e : at_places L lo = fun p => some (lo p) := by funext p; simp [at_places, all p]
+  rwa [e] at this
+
+end Blocks

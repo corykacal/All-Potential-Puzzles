@@ -1,0 +1,17 @@
+level 0: 60 pass; slides 6-8, clicks 9-13, states 40-64, worst share left after opening one maze 0.88
+  fitting assemblies 240, all the same puzzle; drop-in positions that cannot be solved: 0 in 0 puzzles
+  longest wall lever per puzzle {0.5: 60}, every wall a pin can push {0.0: '69%', 0.5: '31%'}
+  distinct boards 60, distinct mazes 175/240 (commonest x6), slowest 1541 ms, seeds missing a soft target 1
+level 1: 60 pass; slides 11-14, clicks 15-22, states 79-120, worst share left after opening one maze 0.79
+  fitting assemblies 240, all the same puzzle; drop-in positions that cannot be solved: 0 in 0 puzzles
+  longest wall lever per puzzle {0.5: 60}, every wall a pin can push {0.0: '58%', 0.5: '42%'}
+  distinct boards 60, distinct mazes 228/240 (commonest x4), slowest 2919 ms, seeds missing a soft target 5
+level 2: 60 pass; slides 19-22, clicks 22-29, states 118-189, worst share left after opening one maze 0.74
+  fitting assemblies 240, all the same puzzle; drop-in positions that cannot be solved: 0 in 0 puzzles
+  longest wall lever per puzzle {0.5: 60}, every wall a pin can push {0.0: '46%', 0.5: '54%'}
+  distinct boards 60, distinct mazes 197/240 (commonest x4), slowest 6492 ms, seeds missing a soft target 16
+level 3: 60 pass; slides 28-31, clicks 33-47, states 133-213, worst share left after opening one maze 0.64
+  fitting assemblies 240, all the same puzzle; drop-in positions that cannot be solved: 1 in 1 puzzles
+  longest wall lever per puzzle {1.5: 60}, every wall a pin can push {0.0: '36%', 0.5: '49%', 1.5: '15%'}
+  distinct boards 60, distinct mazes 227/240 (commonest x3), slowest 2887 ms, seeds missing a soft target 7
+done

@@ -1,0 +1,55 @@
+boxes 98304 without trap 25992
+box 2x2x2 seed 941 door cell 0 side L open 3 silent 6 click -2 distance -2 list RULBUL
+  &-o 
+    | 
+  o-^ 
+
+  o-o 
+  |   
+  o o 
+
+box 2x2x2 seed 950 door cell 0 side L open 4 silent 7 click -2 distance -2 list UFLBLUL
+  & ^ 
+  |   
+  o-^ 
+
+  o-o 
+  |   
+  o o 
+
+box 2x2x2 seed 986 door cell 4 side F open 5 silent 8 click -2 distance -2 list DFUBUFLF
+  o ^ 
+  | | 
+  ^ ^ 
+
+  G-o 
+  |   
+  o o 
+
+box 2x2x2 seed 463 door cell 6 side L open 6 silent 7 click -2 distance -2 list LBULDFL
+  ^-o 
+  | | 
+  ^ ^ 
+
+  o-o 
+      
+  G o 
+
+box 2x2x2 seed 950 door cell 7 side R open 7 silent 8 click -2 distance -2 list UFLBDRFR
+  ^ ^ 
+  |   
+  o-^ 
+
+  o-o 
+  |   
+  o G 
+
+box 2x2x2 seed 478 door cell 6 side L open 8 silent 8 click -2 distance -2 list BUFLBDFL
+  ^ ^ 
+  | | 
+  ^ ^ 
+
+  o-o 
+      
+  G o 
+
