@@ -281,3 +281,17 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 - where: research/universal/manifold_bars.md
 - instead: Use a true sphere for a manifold, and state the other case up to homotopy.
 - for: M
+
+### level_bar_ends
+- tried: Make "push every bar until its end is level with the frame" the goal of a puzzle with crossed bars (Flush).
+- why: Level ends do not read as a win. AI judges who saw only the pictures gave it 3.9 of 10. The mechanism works and its solids pass the digital checks, so only the goal fails.
+- where: lab/flush-drawers/README.md; research/puzzles/puzzle_ranking.md
+- instead: Let something open, come out or become whole. Drawers uses the same bars to free a gem.
+- for: example
+
+### tilt_reset_with_coin
+- tried: Bring the bars and the coin of a tilt box with an open slot to one start by a fixed series of side tips, with the coin inside.
+- why: None of 40 candidates passed the complete check over all legal layings, although random trials had suggested that they work.
+- where: lab/landslide/README.md
+- instead: Keep the coin in the hand, bring the bars home with two rounds of left, back, right, front, then drop the coin in.
+- for: example
