@@ -106,6 +106,13 @@ function scramble(G, pushes) {
   return Float64Array.from({length: size}, (_, s) => now.subarray(s * wide, s * wide + wide).reduce((a, b) => a + b, 0));
 }
 
+/** The same after endless scrambling that picks any push at all: pushes can be undone, so each
+ *  position comes up as often as it has pushes. Quick to work out, so the maker uses this one. */
+function settled(G) {
+  const all = G.next.reduce((sum, out) => sum + out.length, 0);
+  return Float64Array.from(G.next, out => out.length / all);
+}
+
 /** Chance to finish from each position by pushing whatever moves inwards, at random, and never outwards. */
 function greedy(G) {
   const luck = new Float64Array(G.size), order = Array.from({length: G.size}, (_, s) => s).sort((a, b) => G.seen[a] - G.seen[b]);
@@ -193,4 +200,4 @@ function measure(d, runs = 200) {
     corners: d.rule.map(r => R.corners(r, d.m)).reduce((a, b) => a + b)};
 }
 
-module.exports = {R, LAYOUT, space, code, stops, graph, find, solve, replay, scramble, greedy, quantile, from, effort, quality, measure};
+module.exports = {R, LAYOUT, space, code, stops, graph, find, solve, replay, scramble, settled, greedy, quantile, from, effort, quality, measure};
