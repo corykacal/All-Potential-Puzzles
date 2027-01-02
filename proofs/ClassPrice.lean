@@ -1,8 +1,118 @@
 /-!
 # The shortest solution of every class, read from the shape of the space
 
-WORK IN PROGRESS. Every lemma below is proved. The plan for the unfinished
-parts is the comment at the end of the file.
+This is a grid version of Theorems 1 and 2, parts (i) to (iv), of
+research/unified/unreviewed/A1.md. That note is a draft which nobody has reviewed yet.
+
+A puzzle has states and commands. A command may be possible in some states only,
+and it can always be undone. A solution from v to w is a word, which is a list of
+commands and undone commands that leads from the state v to the state w. Some
+words that return to their start are filled in. They count as doing nothing. For
+two commands a and b that do not disturb each other, "a, b, undo a, undo b" is
+such a word. Two solutions are in the same class if one can be changed into the
+other by inserting or deleting a command with its reverse, or a filled word.
+
+From these rules we build a space. Every state is a point and every command is an
+edge. On every filled word stands a tower made of grid squares, and a cap with an
+apex closes its top ring. A walk in this space costs 1 for every unit step. The
+step between the top ring and the apex has a price of its own, which may be 0. A
+walk may turn around anywhere, climb towers and cross caps.
+
+What is proved. The comments in the file use the same letters.
+
+(a) Every walk gives a solution. A walk from v to w is decoded to a word. The
+    word is possible from v and leads to w. The walk can be deformed into the
+    walk that plays the word.
+    See `decode_legal` and `decode_same`.
+(b) If the towers are high enough, the word has at most as many commands as the
+    walk costs. Parts (a) and (b) stay true when neighbours that undo each other
+    are removed from the word.
+    See `decode_price` and `decode_reduced`.
+(c) Every solution is played by a walk. The walk costs exactly 1 for each command,
+    and it is decoded to the same word.
+    See `play_exact`.
+(d) Two walks from v to w can be deformed into each other exactly when their words
+    are in the same class. So if the towers are high enough, the cheapest walk of
+    every class costs exactly as much as the shortest solution in it has commands.
+    The same is true for the cheapest walk and the shortest solution of all classes
+    together.
+    See `play_same_iff`, `decode_same_iff`, `class_budget`, `class_price`,
+    `word_price` and `shortest_price`.
+(e) The state does not have to be seen. It is enough to see which command is used,
+    which tower the walk is on, and where on the tower it is. This label reading
+    gives the word and the price. Two walks with the same label reading have the
+    same word and the same price, even if they start at different states, and the
+    word is right for both.
+    See `controller`, `same_label` and `label_play`.
+
+Machines. A machine may have many poses over one point of the space. Each of its
+moves is read as one step or as no step. Every step can be performed, and every
+pose can be brought to a chosen seat by moves that are not noticed. Then (a) to (e)
+hold for all plays from a pose over v to a pose over w. Different states have
+different seats, and the label reading shows the same at all of them.
+See `Machine.play_word`, `Machine.play_word_reduced`, `Machine.word_play`,
+`Machine.alike_iff`, `Machine.alike_price`, `Machine.play_controller`,
+`Machine.seat_inj` and `Machine.seat_label`.
+
+Here two plays count as alike if their readings can be deformed into each other. To
+compare deformations of the machine itself, we have to know more about the moves
+that are not noticed. `Machine.Fibred` lists these facts. They are exactly what is
+needed. With them, part (d) holds for the classes of the machine itself.
+See `Machine.fibred_iff`, `Machine.Fibred.class_iff` and
+`Machine.Fibred.class_price`.
+
+Examples and limits.
+
+* Two commands that do not disturb each other. If their square is filled, the two
+  orders are one class, and the cheapest walk in the class of "a, b, undo a" costs 1.
+  If the square is left open, the orders are two classes, and that walk costs 3.
+  See `square_orders` and `square_prices`.
+* Every set of rules has a machine that meets all demands. It is only a table of
+  poses and moves with one hidden switch. It is not a solid object.
+  See `switch_fibred`.
+* A loose wheel meets the demands on a machine, but not the extra facts. Turning it
+  once and doing nothing have the same reading, but they cannot be deformed into each
+  other. So the extra facts cannot be left out.
+  See `loose_plays`.
+* The height condition cannot be weakened. Take states in a circle and one tower on
+  the whole circle. If the tower is too low, the way over the apex is a real shortcut.
+  See `height_exact`.
+
+Why it is true. Below the cap, a walk can be dropped straight down to the boundary
+of the tower. This never costs more. A walk that has been at the apex has paid for
+the way up and the way down. In a high tower this is at least as much as the
+shorter way around the boundary.
+
+What is needed.
+
+* A command and its reverse undo each other. So a command never leads from two
+  states to the same state. If one of your commands does, give each of its edges a
+  name of its own. Parts (a) to (d) then hold, but the label reading in (e) will show
+  the state.
+* A filled word has at least one command. It is filled in only where it is possible
+  and returns to its start. Not every such place has to be filled in.
+* Only for the prices in (b) and (d), every tower is high enough. Its boundary has at
+  most 4 * (height + price of the step to the apex) + 1 commands. This is
+  `Rules.Tall`. A height of a quarter of the boundary is enough.
+
+There may be infinitely many states, commands and filled words.
+
+What is not covered. These parts of Theorems 1 and 2 of A1 are missing.
+
+* The machines as solid objects. A1 says that four loose parts are enough for
+  Theorem 1 and six for Theorem 2. Nothing is built here. The theorems start from a
+  machine that meets the demands.
+* The continuous side. A1 places a copy of the space among the poses, with clearance,
+  and shrinks all poses onto it. Here there are only single moves, and
+  `Machine.Fibred` takes the place of the shrinking.
+* The marked points on the posts from which the pose or the controller is read.
+* The step from an almost correct reading to a correct one. In A1 the controller
+  reading is only close to the label of the state reading. Here the two are equal.
+* The claim that the part U3 rests while a word is played.
+* Real lengths. The price here counts grid steps. It is not the length of a curve.
+* Part (v), which follows every continuation from a hidden pose after a wait.
+
+Turning, friction, tolerance and trials with players are not covered either.
 -/
 
 namespace ClassPrice
@@ -646,7 +756,6 @@ theorem turn_spoke (hc : K.cell i v) {j : Nat} (hj : j < (K.word i).length) (n :
     have ht' : FineGo K (.turn i v j (h + 2)) (.ring i v j (h + 2))
         (.ring i v (next (K.word i).length j) (h + 2)) := .turn hc hj (by omega) rfl
     exact Deform.square (X := K.fine) ht hu ht' hu' (.high hc hj (by omega)) (ih (by omega))
-
 
 /-- The same at height zero: a command along the boundary of a cell, and then
 straight up, is deformable to going straight up at once. -/
@@ -2802,9 +2911,39 @@ theorem height_exact (m H c : Nat) (hm : 0 < m) (hH : 0 < H) :
 
 end Around
 
-/-
-PLAN
-(Everything is proved above. Only the header and the list of axioms are missing.)
--/
+/-! ## Axioms. Only `propext`, `Classical.choice` and `Quot.sound` may appear. -/
+
+#print axioms decode_legal
+#print axioms decode_same
+#print axioms decode_price
+#print axioms decode_reduced
+#print axioms play_exact
+#print axioms play_reduced
+#print axioms play_same_iff
+#print axioms decode_same_iff
+#print axioms class_budget
+#print axioms class_price
+#print axioms word_price
+#print axioms shortest_price
+#print axioms controller
+#print axioms same_label
+#print axioms label_play
+#print axioms label_lift_unique
+#print axioms Machine.seat_inj
+#print axioms Machine.seat_label
+#print axioms Machine.play_word
+#print axioms Machine.play_word_reduced
+#print axioms Machine.word_play
+#print axioms Machine.alike_iff
+#print axioms Machine.alike_price
+#print axioms Machine.play_controller
+#print axioms Machine.fibred_iff
+#print axioms Machine.Fibred.class_iff
+#print axioms Machine.Fibred.class_price
+#print axioms square_orders
+#print axioms square_prices
+#print axioms switch_fibred
+#print axioms loose_plays
+#print axioms height_exact
 
 end ClassPrice
