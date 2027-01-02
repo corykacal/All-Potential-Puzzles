@@ -1835,6 +1835,86 @@ Search the web before proving something, then record here what was found. `says`
 - for: M bound cost
 - where: research/universal/hole_free.md
 
+### exact_grid_snakes
+- cite: Niu, The maximum area of a snake polyomino in a 12 by n rectangle, preprint 2026, https://arxiv.org/abs/2611.26640 and Blondin Massé, Goupil, Snake Polyominoes of Maximal Area in a Rectangle, EPTCS 445, 2026, https://arxiv.org/abs/2606.13155
+- says: T(m,n) is the largest number of cells of a path in the m by n grid in which only consecutive cells share a side. For every height m up to 12, T is known for all n, as a linear part plus a repeating correction from some length on (Niu, Theorem 2 and Tables 1 to 3). Squares with sides 3 to 12 give 7, 11, 17, 24, 33, 42, 53, 64, 77, 92. Heights 1 to 5 were settled first (Blondin Massé and Goupil, Theorem 2).
+- read: theorems and tables
+- gives: Our remark: the longest shortest play of two bars with k places each is T(k,k) - 1. Poses are grid cells and any cell can be forbidden. For k = 3 to 12: 6, 10, 16, 23, 32, 41, 52, 63, 76, 91.
+- limits: Heights 6 to 12 rest on a computer calculation, checked by two programs, in a preprint. For sides 13 to 17 OEIS A331968 lists computed values 107, 123, 142, 162, 182. Beyond that only the rate in `grid_snakes` is known. Three bars are not covered.
+- use: Choose the size of a two-slider puzzle from the table. A 7 by 7 contact plate can force 32 moves and never more. The same numbers bound a single groove on a tile board that never touches itself.
+- for: cost bound example
+- where: research/bars/long_plays.md
+
+### smallest_chase_boards
+- cite: Turcotte, Yvon, 4-cop-win graphs have at least 19 vertices, Discrete Applied Mathematics 301, 2021, https://arxiv.org/abs/2006.02998 and Baird and six others, On the minimum order of k-cop-win graphs, Contributions to Discrete Mathematics 9, 2014, https://arxiv.org/abs/1308.2841 and Sullivan, Townsend, Werzanski, The 3x3 rooks graph is the unique smallest graph with lazy cop number 3, preprint 2016, https://arxiv.org/abs/1606.08485
+- says: Chasers and one runner take turns on a connected board, and all see everything. Every board with at most 9 stops falls to two chasers. With 10 stops only the Petersen graph needs three (Baird, Theorems 1 and 2). The smallest board that needs four has 19 stops (Turcotte and Yvon, Corollary 7.2). If only one chaser may move per turn, every board with at most 8 stops falls to two, and with 9 stops only the 3 by 3 rook board needs three (Sullivan, Theorems 2.4 and 3.1).
+- read: theorems
+- gives: The least boards on which a team of two or three must fail. On the n by n rook board exactly n chasers are needed when one moves per turn (Sullivan, Theorem 2.3).
+- limits: For 19 stops the Robertson graph is not proved to be the only board. Parts of the proofs are computer searches.
+- use: Print nine stops in three rows and three columns, where a move goes anywhere in the same row or column. Two chasers who share one move per turn cannot force a win, three can. One more pawn decides it.
+- for: bound example
+- where: research/background/games.md
+
+### slowest_lone_chaser
+- cite: Offner, Ojakian, Capture-time extremal cop-win graphs, Discussiones Mathematicae Graph Theory 41, 2021, https://arxiv.org/abs/1703.04427 and Kinnersley, Bounds on the length of a game of Cops and Robbers, Discrete Mathematics 341, 2018, https://arxiv.org/abs/1706.08379
+- says: Take boards with n stops on which one chaser always catches one runner, both with full sight. With two-way lines the longest forced chase takes exactly n - 4 rounds for every n from 7 on (known before), and for n from 9 on all boards that reach it are described (Offner and Ojakian, Theorem 4.3). With one-way lines, where every stop can still be reached from every other, the longest forced chase grows like n^2 (Kinnersley, Theorem 5.1).
+- read: theorems
+- gives: A clear gap between two-way and one-way lines. One-way lines allow a chase of quadratic length where two-way lines allow only a linear one.
+- limits: The quadratic bound has no exact constant. Both results assume best play by both sides.
+- use: A chase for one hunter needs one-way steps if it must be long on a small board. With two-way lines a hunter who may choose the first stop is done after at most n - 4 rounds.
+- for: cost bound example
+- where: research/background/games.md
+
+### two_chasers_grid
+- cite: Mehrabian, The capture time of grids, Discrete Mathematics 311, 2011, https://arxiv.org/abs/1008.4424
+- says: Two chasers, who may both move in each turn, hunt one visible runner. On the m by n square grid they need exactly floor((m+n)/2) - 1 rounds under best play (Corollary 3). More generally, on the product of any two trees the number is half the longest distance, rounded down (Theorem 2).
+- read: theorems
+- gives: An exact move count for the most natural chase board, and for every board whose state is a pair of places in two tree mazes.
+- limits: Both chasers may choose their starting stops. Products of three trees are not timed.
+- use: Set the par of a printed chase on squares. On 8 by 8 it is 7 rounds. Against a runner who plays well, a challenge that asks for fewer cannot be met.
+- for: cost bound example
+- where: research/background/games.md
+
+### longest_chases
+- cite: Brandt, Emek, Uitto, Wattenhofer, A Tight Lower Bound for the Capture Time of the Cops and Robbers Game, ICALP 2017, https://doi.org/10.4230/LIPIcs.ICALP.2017.82 and Kinnersley, Bounds on the length of a game of Cops and Robbers, Discrete Mathematics 341, 2018, https://doi.org/10.1016/j.disc.2018.05.025 and Kinnersley, Cops and Robbers is EXPTIME-complete, Journal of Combinatorial Theory B 111, 2015, https://arxiv.org/abs/1309.5405
+- says: Fix a number k of chasers, at least 2. Among two-way boards with n stops on which k chasers win and fewer do not, the longest forced chase grows like n^(k+1) (Kinnersley, Theorem 4.6). Brandt and others prove the lower bound independently with an explicit form: for some constant a, infinitely many such boards need at least (n/(ak))^(k+1) rounds (Theorem 1). If the board and k are both given, deciding whether k chasers can win is EXPTIME-complete. For each fixed k it is polynomial.
+- read: theorems
+- gives: The general upper bound counts all placements of the pieces, and this shows that the bound has the right power. For each fixed k a chase can last for a fixed share of all positions.
+- limits: The constants are small, so the boards are large. Nothing is said about planar boards.
+- use: A few identical pieces on one plain graph, with one free opponent, already give very long forced play. Compare this with machines in which each part has its own track.
+- for: cost limit bound
+- where: research/background/games.md
+
+### chasers_must_approach
+- cite: Offner, Ojakian, Comparing the power of cops to zombies in pursuit-evasion games, Discrete Applied Mathematics 271, 2019, https://arxiv.org/abs/1809.03049 and Bartier and four others, A note on deterministic zombies, Discrete Applied Mathematics 301, 2021, https://arxiv.org/abs/2008.03587
+- says: Every chaser must move in every turn and must get closer to the visible runner. Only the choice between shortest routes is free. For all m at least k at least 1 some board needs k free chasers but m forced ones (Offner and Ojakian, Theorem 3.4). The n-cube needs exactly 2n/3 forced chasers, rounded up (Theorem 4.1). For a product of two boards the sum of their numbers is enough (Bartier and others, Theorem 1.3).
+- read: theorems
+- gives: One added rule, always approach, can make a winning team useless by any factor. On the 5-cube four forced chasers are needed where three free ones are enough.
+- limits: The boards of Theorem 3.4 are built for the proof, and nothing is said about the smallest ones. Bartier and others (Theorem 1.4) get large forced teams from rings that share one stop. The chasers pick their starting stops.
+- use: A solo puzzle where the player runs and the pawns obey one printed line. On a ring of five or more stops, pawns standing together never catch a runner who keeps two stops ahead. The puzzle is to bring them together first.
+- for: bound example
+- where: research/background/games.md
+
+### sweep_without_return
+- cite: Bertschinger, Meghana M. Reddy, Mann, Lions and Contamination: Monotone Clearings, SWAT 2022, https://doi.org/10.4230/LIPIcs.SWAT.2022.17
+- says: All stops without a guard start dirty. In each round the guards step at once, and dirt spreads to every unprotected neighbour, except along a line a guard is using. To clean the n by n grid so that no clean stop gets dirty again, n guards are needed (Theorem 2.4), and n are enough. For every k at least 2 some board can be cleaned by k guards only if clean stops are given up again (Theorem 2.5). Clearing without losses also works moving one guard at a time (Theorem 3.3).
+- read: theorems
+- gives: A natural search for an unseen runner in which going backwards is sometimes required. The paper contrasts this with classical graph searching, where it never saves a searcher.
+- limits: Whether fewer than n guards can clean the n by n grid with losses is open. The boards of Theorem 2.5 are glued from grids.
+- use: A hidden runner puzzle with two-sided tiles, dirty and clean. Boards of the second kind look stuck to a player who will not let clean tiles turn back.
+- for: B bound example
+- where: research/background/hidden_state.md
+
+### fast_runner_grid
+- cite: Kinnersley, Townsend, Catching an infinitely fast robber on a grid, Discrete Applied Mathematics 320, 2022, https://arxiv.org/abs/2107.14193
+- says: The runner is visible and may run any distance along stops that hold no chaser. Chasers move one step. On the n by n grid exactly n - 1 chasers are needed for odd n from 3 on, and n - 1 or n for even n from 4 on (Theorem 2.4).
+- read: theorems
+- gives: With ordinary speed two chasers are enough on every grid (`two_chasers_grid`). Free running alone raises the number from two to about the side of the board.
+- limits: The even case is not decided. For the n by n by n grid and large n only bounds are known, above 0.7172 n^2 (Theorem 3.6) and about 0.75 n^2 (Theorem 3.1).
+- use: A runner that may slide any free distance needs a wall of chasers. On 5 by 5 use four pawns, since three always fail.
+- for: bound example
+- where: research/background/games.md
+
 ## How hard puzzles are for a computer
 
 ### narrow_constraint_logic
@@ -2852,6 +2932,36 @@ Search the web before proving something, then record here what was found. `says`
 - use: Keep mirrors at 45 degree steps on a flat grid, so a checker can always decide where the beam ends. Long bouncing paths remain possible.
 - for: limit T
 - where: research/universal/ray_hardware.md
+
+### rule_word_mazes
+- cite: Martens, Niewerth, Popp, A Trichotomy for Regular Trail Queries, Logical Methods in Computer Science 19(4), 2023, https://arxiv.org/abs/1903.00226 and Bagan, Bonifati, Groz, A trichotomy for regular simple path queries on graphs, PODS 2013, later in J. Comput. Syst. Sci. 108, 2020, https://arxiv.org/abs/1212.6857
+- says: Passages are one-way and carry letters. A fixed finite automaton says which words are allowed. Is there a walk from start to goal that spells an allowed word and uses no passage twice? The question is in AC0, NL-complete or NP-complete, and a condition on the language decides which (Martens and others, Theorem 4.1). Exactly one b among any number of a is NP-complete. Repeating ab is easy. If no stop may be visited twice, there is a similar split, but repeating ab becomes hard (Bagan and others).
+- read: theorems of the first, introduction of the second
+- gives: If passages may be reused, every such rule is easy, because maze and automaton multiply to one plain maze. Without a rule, passages used once are easy too. The hardness needs both.
+- limits: The rule is fixed and the board grows. Planar boards are not treated for passages used once. For stops used once, Bagan and others quote NP-completeness on grids for some fixed rule (Barrett and others). Nothing is said about the length of solutions.
+- use: A maze of one-way bridges that break after use, where exactly one red bridge must be crossed. The rule fits on one line and the search is hard in general. Alternating colours with breaking bridges stays easy.
+- for: word limit
+- where: research/background/complexity.md
+
+### forbidden_turns
+- cite: Bellitto, Li, Okrasa, Pilipczuk, Sorge, The Complexity of Connectivity Problems in Forbidden-Transition Graphs and Edge-Colored Graphs, 2020, later with a changed title in Algorithmica 85, https://arxiv.org/abs/2009.12892 and Kanté, Moataz, Momège, Nisse, Finding Paths in Grids with Forbidden Transitions, WG 2015, https://doi.org/10.1007/978-3-662-53174-7_12
+- says: At each stop some pairs of passages may not be used one after the other. Finding a path that visits no stop twice and makes no forbidden turn is NP-complete (Szeider 2003, quoted by both), even on square grids. It is polynomial for each bound on the treewidth (both Kanté and others), but W[1]-hard with treewidth as the parameter (Bellitto and others). If each passage has a colour and only equal colours in a row are forbidden, the path can be found in polynomial time (quoted by Bellitto and others).
+- read: statements of the first, abstract of the second
+- gives: Walks that may return to a stop are easy, since a state is a stop with the last passage. Turn rules become hard only when stops are used up.
+- limits: The proof for grids was not read, so its board sizes and kinds of turns are not recorded here.
+- use: Small posts at the crossings of a flat grid maze forbid single turns. Add pegs that fall when a crossing is used, and a plain grid carries hard instances. Without such pegs the maze stays easy to solve by computer.
+- for: M limit
+- where: research/background/complexity.md
+
+### timed_door_chase
+- cite: Morawietz, Wolf, A Timecop's Chase Around the Table, MFCS 2021, https://arxiv.org/abs/2104.08616
+- says: Each passage opens and closes by its own repeating pattern, known to both sides. One chaser hunts one runner. Deciding whether the chaser can win is NP-hard even on a one-way or two-way ring (Theorem 1), and in PSPACE on every board (Theorem 3). On a two-way ring the runner wins from 2cL stops on, where L is the least common multiple of the pattern lengths and c is 1 or 2 (earlier work, quoted). For both values of c the chaser wins on some rings with 2cL - 1 stops (Theorem 2).
+- read: theorems
+- gives: The simplest possible board becomes hard through clocks alone. The period of all doors together can be exponential in the size of the description.
+- limits: The factor c is 1 if L is at least twice the longest pattern, and 2 otherwise. Membership in NP and PSPACE-hardness are not shown for these boards.
+- use: A ring track with toothed discs as doors. All discs advance one tooth per turn, and discs with different tooth counts give a long common period from few parts.
+- for: cost limit example
+- where: research/background/complexity.md
 
 ## Shapes made by mechanisms
 
@@ -5802,6 +5912,16 @@ Search the web before proving something, then record here what was found. `says`
 - use: Use the matching test inside a generator, so that each bag of cubes is known to be solvable or not at once. Ask the player to prove that a bag is hopeless.
 - for: bound
 - where: research/background/packing.md
+
+### picture_mazes
+- cite: Okamoto, Uehara, How to make a picturesque maze, CCCG 2009, https://cccg.ca/proceedings/2009/cccg09_36.pdf
+- says: Given a black and white picture whose black cells are connected through sides, a maze can be built in polynomial time whose only solution path, once coloured in, shows exactly the picture. Each picture cell is split into 2 by 2 cells. The path runs around a random spanning tree of the black cells and so visits all of them. A random tree fills the rest. Without the split one needs a Hamiltonian path in a grid graph, and deciding whether one exists is NP-complete when holes are allowed.
+- read: full
+- gives: A maze with one prescribed solution and no search at all. The doubling trick replaces a hard question by a tree, which is always there.
+- limits: Entrance and exit end up next to each other and cannot be chosen freely. All passages lie in one plane.
+- use: Generate a groove plate whose solved route draws a picture, so the player recognizes success at a glance. Use the same doubling to lead a groove past every cell of any connected region.
+- for: example
+- where: research/background/synthesis.md
 
 ## Puzzles on sale or on screen that are close to ours
 
