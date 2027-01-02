@@ -1,0 +1,11 @@
+  p=6 r=6 best=0 cuts=1890 clique=4 it=0 t=1.4
+  p=6 r=6 best=1/70 cuts=6525 clique=4 it=4 t=1.9
+  p=6 r=6 best=1/62 cuts=11565 clique=4 it=8 t=2.2
+  p=6 r=6 best=1/54 cuts=109845 clique=4 it=26 t=4.8
+  p=6 r=6 best=1/50 cuts=196335 clique=4 it=43 t=8.2
+  p=6 r=6 best=1/46 cuts=239535 clique=4 it=52 t=11.2
+  p=6 r=6 best=1/38 cuts=256815 clique=4 it=55 t=13.5
+  p=6 r=6 best=1/34 cuts=303255 clique=4 it=65 t=17.3
+  p=6 r=6 best=1/30 cuts=374535 clique=4 it=75 t=23.3
+  p=6 r=6 best=1/28 cuts=424215 clique=4 it=84 t=34.2
+  p=6 r=6 best=1/26 cuts=439335 clique=4 it=87 t=42.7

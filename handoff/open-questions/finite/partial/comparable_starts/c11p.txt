@@ -1,0 +1,15 @@
+n=1 visited=1 plane=1 separated=1
+n=2 visited=2 plane=2 separated=2
+n=3 visited=5 plane=5 separated=5
+n=4 visited=16 plane=16 separated=16
+n=5 visited=63 plane=63 separated=63
+n=6 visited=318 plane=316 separated=316
+n=7 visited=2034 plane=1988 separated=1988
+n=8 visited=16567 plane=15573 separated=15573
+n=9 visited=169058 plane=147626 separated=147626
+n=10 visited=2109312 plane=1639533 separated=1639533
+n=11 visited=31248167 plane=20715524 separated=20715524
+
+real	1m23.468s
+user	1m23.410s
+sys	0m0.002s

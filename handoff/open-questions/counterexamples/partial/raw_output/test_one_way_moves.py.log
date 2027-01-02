@@ -1,0 +1,15 @@
+1. hand on every cube: 414 boxes with at most 5 places, every arrangement can be taken back
+2. one cube in hand: 2 smallest boxes, 3 places.
+     hollow [(0, 0), (0, 1), (0, 2)], cubes at ((0, 0), (0, 1)), then ((0, 1), (0, 2)), no way back
+     hollow [(0, 0), (1, 0), (2, 0)], cubes at ((0, 0), (1, 0)), then ((0, 0), (2, 0)), no way back
+3. weight: 4 smallest boxes, 3 places.
+     hollow [(0, 0), (0, 1), (1, 0)], cubes at ((0, 0), (0, 1)), then ((1, 0), (0, 0)), no way back
+     hollow [(0, 0), (0, 1), (1, 1)], cubes at ((1, 1),), then ((0, 0),), no way back
+     hollow [(0, 0), (1, 0), (1, 1)], cubes at ((1, 0), (1, 1)), then ((0, 0), (1, 0)), no way back
+     hollow [(0, 1), (1, 0), (1, 1)], cubes at ((0, 1),), then ((1, 0),), no way back
+4. 132 puzzles with start, goal and 2 or 3 positions, play ends at the goal. 100 have the same plays as a reversible puzzle,
+   exactly those in which every one-way move that can be met leads to the goal
+   12420 puzzles with 2 to 4 positions: the reversible puzzle whose positions are the ways from the start has the same shortest solution
+5. 4096 puzzles on four named positions. 2408 have a one-way move on a way back to its start, and no number
+   of one-time latches is enough. For the other 1688 the most one-way moves on a way (at most 3) is enough, 0 to 5 moves
+all checks passed

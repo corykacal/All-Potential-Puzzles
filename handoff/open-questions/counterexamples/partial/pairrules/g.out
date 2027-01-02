@@ -1,0 +1,18 @@
+(3, 3) machines 232 disconnected 64
+(2, 4) machines 121 disconnected 30
+(2, 2, 2) machines 166 disconnected 46
+random corner machines 471
+(3,) joined median sets 6 not cut by corners 0 | not joined and not cut by corners 1 [(0,), (2,)]
+(3, 3) joined median sets 167 not cut by corners 0 | not joined and not cut by corners 57 [(0, 0), (0, 2)]
+(2, 2, 2) joined median sets 119 not cut by corners 0 | not joined and not cut by corners 0 None
+(2, 2, 3) joined median sets 666 not cut by corners 0 | not joined and not cut by corners 103 [(0, 0, 0), (0, 0, 2)]
+(2, 2, 2, 2) joined median sets 2873 not cut by corners 0 | not joined and not cut by corners 0 None
+(4, 3) joined median sets 143 not cut by corners 0 | not joined and not cut by corners 104 [(0, 0), (0, 2)]
+graph part, three switches, up to three places: good 18149
+random chains and rings good 4100 rings 0
+ring example settings 15 squares 7 bigger 0 edges 8 dict_values([3, 2, 3, 2, 2, 2, 2]) good False b1 [1]
+wall of gate y, shift [-1] meets at 1 settings, crosses True
+wall of gate y, shift [0] meets at 7 settings, crosses False
+wall of gate y, shift [1] meets at 1 settings, crosses True
+bridge rule, random exact machines by first Betti number [(14, 1), (15, 9), (16, 31), (17, 87), (18, 170), (19, 299)] of 4456
+bases with a loop 42 gate sets 4137 pairs of ways 6356 proper powers 0

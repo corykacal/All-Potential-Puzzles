@@ -1,0 +1,394 @@
+namespace PuttingIn
+
+/-! ## Laws of putting in -/
+
+section Laws
+open Classical
+
+variable {P Pos : Type}
+
+/-- Where every part is. `none` means outside and out of the way. -/
+abbrev State (P Pos : Type) := P → Option Pos
+
+/-- All parts are outside. -/
+def empty : State P Pos := fun _ => none
+
+/-- Keep the parts of `S` where they are and put the others outside. -/
+noncomputable def keep (S : P → Prop) (x : State P Pos) : State P Pos :=
+  fun p => if S p then x p else none
+
+/-- The rules of a packing puzzle, as far as the laws need them. Every step can be undone, and
+what is possible with more parts stays possible with fewer. -/
+structure Kit (P Pos : Type) where
+  step : State P Pos → State P Pos → Prop
+  back : ∀ {x y}, step x y → step y x
+  fewer : ∀ {x y}, step x y → ∀ S, step (keep S x) (keep S y)
+
+/-- A play of exactly `n` steps. -/
+inductive Play {X : Type} (R : X → X → Prop) : Nat → X → X → Prop
+  | nil (x) : Play R 0 x x
+  | cons {n x y z} : R x y → Play R n y z → Play R (n+1) x z
+
+theorem Play.snoc {X : Type} {R : X → X → Prop} {n : Nat} {x y z : X}
+    (h : Play R n x y) (r : R y z) : Play R (n+1) x z := by
+  induction h with
+  | nil => exact .cons r (.nil _)
+  | cons s _ ih => exact .cons s (ih r)
+
+theorem Play.append {X : Type} {R : X → X → Prop} {n m : Nat} {x y z : X}
+    (h : Play R n x y) (k : Play R m y z) : Play R (n+m) x z := by
+  induction h with
+  | nil => simpa using k
+  | @cons n _ _ _ s _ ih =>
+    have := Play.cons s (ih k)
+    rwa [show n + 1 + m = n + m + 1 by omega]
+
+theorem Play.turn {X : Type} {R S : X → X → Prop} (hRS : ∀ {x y}, R x y → S y x)
+    {n : Nat} {x y : X} (h : Play R n x y) : Play S n y x := by
+  induction h with
+  | nil => exact .nil _
+  | cons s _ ih => exact ih.snoc (hRS s)
+
+theorem Play.weaken {X : Type} {R S : X → X → Prop} (hRS : ∀ {x y}, R x y → S x y)
+    {n : Nat} {x y : X} (h : Play R n x y) : Play S n x y := by
+  induction h with
+  | nil => exact .nil _
+  | cons s _ ih => exact .cons (hRS s) ih
+
+/-- A step in which no part goes outside. -/
+def Inward (K : Kit P Pos) (x y : State P Pos) : Prop :=
+  K.step x y ∧ ∀ p, x p ≠ none → y p ≠ none
+
+/-- A step in which no part comes in. -/
+def Outward (K : Kit P Pos) (x y : State P Pos) : Prop :=
+  K.step x y ∧ ∀ p, y p ≠ none → x p ≠ none
+
+variable {K : Kit P Pos}
+
+theorem Inward.turn {x y : State P Pos} (h : Inward K x y) : Outward K y x := ⟨K.back h.1, h.2⟩
+theorem Outward.turn {x y : State P Pos} (h : Outward K x y) : Inward K y x := ⟨K.back h.1, h.2⟩
+
+theorem keep_empty (S : P → Prop) : keep S (empty : State P Pos) = empty := by
+  funext p; simp [keep, empty]
+
+theorem keep_keep (S T : P → Prop) (x : State P Pos) :
+    keep S (keep T x) = keep (fun p => S p ∧ T p) x := by
+  funext p; by_cases s : S p <;> by_cases t : T p <;> simp [keep, s, t]
+
+/-- Forget every part once it has been outside. What is left is a play in which parts only
+leave. -/
+theorem shed {n : Nat} {x y : State P Pos} (h : Play K.step n x y) (S : P → Prop) :
+    ∃ T : P → Prop, (∀ p, T p → S p) ∧ Play (Outward K) n (keep S x) (keep T y) := by
+  induction h generalizing S with
+  | nil x => exact ⟨S, fun _ h => h, .nil _⟩
+  | @cons n x y z s _ ih =>
+    have e1 : keep S x = keep (fun p => S p ∧ x p ≠ none) x := by
+      funext p; by_cases h : S p <;> by_cases k : x p = none <;> simp [keep, h, k]
+    have e2 : keep (fun p => S p ∧ x p ≠ none) y =
+        keep (fun p => (S p ∧ x p ≠ none) ∧ y p ≠ none) y := by
+      funext p; by_cases h : S p ∧ x p ≠ none <;> by_cases k : y p = none <;> simp [keep, h, k]
+    obtain ⟨T, sub, rest⟩ := ih (fun p => (S p ∧ x p ≠ none) ∧ y p ≠ none)
+    refine ⟨T, fun p t => (sub p t).1.1, ?_⟩
+    rw [e1]
+    refine .cons ⟨K.fewer s _, ?_⟩ (by rw [e2]; exact rest)
+    intro p hp
+    by_cases h : S p ∧ x p ≠ none
+    · simp only [keep, if_pos h]; exact h.2
+    · simp [keep, h] at hp
+
+/-- Taking a part out again never helps. If a packing can be reached at all, then it, and every
+partial packing that lies in it, can be reached without ever taking a part out, in as many
+steps. (A step may leave everything in place, so this means at most as many.) -/
+theorem no_take_backs {n : Nat} {H : State P Pos} (h : Play K.step n empty H) (S : P → Prop) :
+    Play (Inward K) n empty (keep S H) := by
+  obtain ⟨T, _, p⟩ := shed (h.turn (S := K.step) K.back) S
+  rw [keep_empty] at p
+  exact p.turn Outward.turn
+
+/-- `S` is alive for the packing `H` if `H` can be completed from the partial packing with
+exactly the parts in `S`, without taking a part out. -/
+def Alive (K : Kit P Pos) (H : State P Pos) (S : P → Prop) : Prop :=
+  ∃ n, Play (Inward K) n (keep S H) H
+
+theorem Outward.fewer {x y : State P Pos} (h : Outward K x y) (S : P → Prop) :
+    Outward K (keep S x) (keep S y) := by
+  refine ⟨K.fewer h.1 S, fun p => ?_⟩
+  by_cases s : S p
+  · simpa [keep, s] using h.2 p
+  · simp [keep, s]
+
+theorem outward_fewer {n : Nat} {x y : State P Pos} (h : Play (Outward K) n x y)
+    (S : P → Prop) : Play (Outward K) n (keep S x) (keep S y) := by
+  induction h with
+  | nil => exact .nil _
+  | cons s _ ih => exact .cons (s.fewer S) ih
+
+theorem alive_all (H : State P Pos) : Alive K H (fun _ => True) :=
+  ⟨0, by have : keep (fun _ => True) H = H := by funext p; simp [keep]
+         rw [this]; exact .nil _⟩
+
+/-- Alive sets are closed under intersection. -/
+theorem alive_inter {H : State P Pos} {S T : P → Prop} (hS : Alive K H S) (hT : Alive K H T) :
+    Alive K H (fun p => S p ∧ T p) := by
+  obtain ⟨n, a⟩ := hS
+  obtain ⟨m, b⟩ := hT
+  have b' := outward_fewer (b.turn Inward.turn) S
+  rw [keep_keep] at b'
+  exact ⟨m + n, (b'.turn Outward.turn).append a⟩
+
+/-- The empty set is alive exactly when the packing can be reached by any play. -/
+theorem alive_empty {H : State P Pos} :
+    Alive K H (fun _ => False) ↔ ∃ n, Play K.step n empty H := by
+  have e : keep (fun _ => False) H = empty := by funext p; simp [keep, empty]
+  have e' : keep (fun _ => True) H = H := by funext p; simp [keep]
+  constructor
+  · rintro ⟨n, a⟩
+    rw [e] at a
+    exact ⟨n, a.weaken fun h => h.1⟩
+  · rintro ⟨n, a⟩
+    have := no_take_backs a (fun _ => True)
+    rw [e'] at this
+    exact ⟨n, by rw [e]; exact this⟩
+
+theorem outward_stays {n : Nat} {x y : State P Pos} (h : Play (Outward K) n x y) (p : P)
+    (hp : y p ≠ none) : x p ≠ none := by
+  induction h with
+  | nil => exact hp
+  | cons s _ ih => exact s.2 p (ih hp)
+
+/-- It does not matter where the parts inside lie. If the packing `H` can be completed from any
+state `y` without taking a part out, then the set of parts inside in `y` is alive, and these
+parts can first be brought to their final places. -/
+theorem alive_anywhere {n : Nat} {y H : State P Pos} (h : Play (Inward K) n y H) :
+    Alive K H (fun p => y p ≠ none) ∧
+      Play (Inward K) n y (keep (fun p => y p ≠ none) H) := by
+  have out := h.turn Inward.turn
+  have both : ∀ {m x}, Play (Outward K) m x y →
+      Play (Inward K) m (keep (fun p => y p ≠ none) x) y := by
+    intro m x q
+    have ey : keep (fun p => y p ≠ none) y = y := by
+      funext p; by_cases k : y p = none <;> simp [keep, k]
+    have gen : ∀ {m x z}, Play (Outward K) m x z → (∀ p, y p ≠ none → z p ≠ none) →
+        Play (Inward K) m (keep (fun p => y p ≠ none) x) (keep (fun p => y p ≠ none) z) := by
+      intro m x z q
+      induction q with
+      | nil => intro _; exact .nil _
+      | @cons k x x' z s r ih =>
+        intro hz
+        refine .cons ⟨K.fewer s.1 _, ?_⟩ (ih hz)
+        intro p hp
+        by_cases k : y p = none
+        · simp [keep, k] at hp
+        · simp only [keep, ne_eq, k, not_false_eq_true, if_true]
+          exact outward_stays r p (hz p k)
+    have := gen q (fun _ h => h)
+    rwa [ey] at this
+  refine ⟨⟨n + n, (both out).append h⟩, ?_⟩
+  have := outward_fewer out (fun p => y p ≠ none)
+  have ey : keep (fun p => y p ≠ none) y = y := by
+    funext p; by_cases k : y p = none <;> simp [keep, k]
+  rw [ey] at this
+  exact this.turn Outward.turn
+
+/-- A packing is safe, which means that every partial packing in it can be completed, exactly
+when every single part can be the last one. -/
+theorem safe_iff {H : State P Pos} (all : List P) (every : ∀ p, p ∈ all) :
+    (∀ S, Alive K H S) ↔ ∀ p, Alive K H (fun q => q ≠ p) := by
+  refine ⟨fun h p => h _, fun h S => ?_⟩
+  have gen : ∀ l : List P, Alive K H (fun q => ∀ p, p ∈ l → q = p → S p) := by
+    intro l
+    induction l with
+    | nil => simpa using alive_all H
+    | cons a l ih =>
+      have e : (fun q => ∀ p, p ∈ a :: l → q = p → S p) =
+          (fun q => (q = a → S a) ∧ ∀ p, p ∈ l → q = p → S p) := by
+        funext q; simp
+      rw [e]
+      refine alive_inter ?_ ih
+      by_cases s : S a
+      · simpa [s] using alive_all H
+      · simpa [s] using h a
+  have e : S = fun q => ∀ p, p ∈ all → q = p → S p := by
+    funext q
+    exact propext ⟨fun s p _ e => e ▸ s, fun k => k q (every q) rfl⟩
+  rw [e]
+  exact gen all
+
+end Laws
+
+/-! ## Solids made of unit cubes -/
+
+structure Cell where
+  x : Int
+  y : Int
+  z : Int
+  deriving DecidableEq
+
+def Cell.add (a b : Cell) : Cell := ⟨a.x + b.x, a.y + b.y, a.z + b.z⟩
+
+/-- `s` moved `i` times by `u`. -/
+def Cell.go (s u : Cell) (i : Int) : Cell := ⟨s.x + i * u.x, s.y + i * u.y, s.z + i * u.z⟩
+
+/-- The six directions. -/
+def Dir (u : Cell) : Prop :=
+  u = ⟨1,0,0⟩ ∨ u = ⟨-1,0,0⟩ ∨ u = ⟨0,1,0⟩ ∨ u = ⟨0,-1,0⟩ ∨ u = ⟨0,0,1⟩ ∨ u = ⟨0,0,-1⟩
+
+/-- A box with solid cells `wall`, a region `inside`, and a shape for every part. -/
+structure Solid (P : Type) where
+  wall : Cell → Prop
+  inside : Cell → Prop
+  shape : P → Cell → Prop
+
+section Solids
+variable {P : Type} (B : Solid P)
+
+/-- No part meets the wall and no two parts share a cell. -/
+def Legal (x : State P Cell) : Prop :=
+  (∀ p s c, x p = some s → B.shape p c → ¬ B.wall (s.add c)) ∧
+  ∀ p q s t c d, p ≠ q → x p = some s → x q = some t → B.shape p c → B.shape q d →
+    s.add c ≠ t.add d
+
+/-- No cell of the part lies inside. -/
+def Away (p : P) (s : Cell) : Prop := ∀ c, B.shape p c → ¬ B.inside (s.add c)
+
+open Classical in
+/-- The parts in `G` move `i` cells in the direction `u`. -/
+noncomputable def shift (G : P → Prop) (u : Cell) (i : Int) (x : State P Cell) : State P Cell :=
+  fun p => if G p then (x p).map (fun s => s.go u i) else x p
+
+/-- Parts that are away from the inside are put aside or taken up again. -/
+def Aside (x y : State P Cell) : Prop :=
+  ∀ p, y p = x p ∨ (x p = none ∧ ∃ s, y p = some s ∧ Away B p s) ∨
+    (y p = none ∧ ∃ s, x p = some s ∧ Away B p s)
+
+/-- One step. A group of parts moves by one cell, or parts are put aside or taken up. -/
+def Step (x y : State P Cell) : Prop :=
+  Legal B x ∧ Legal B y ∧ ((∃ G u, Dir u ∧ y = shift G u 1 x) ∨ Aside B x y)
+
+theorem Dir.neg {u : Cell} (h : Dir u) : Dir ⟨-u.x, -u.y, -u.z⟩ := by
+  unfold Dir at *
+  rcases h with h | h | h | h | h | h <;> subst h <;> simp
+
+theorem go_go (s u : Cell) (i j : Int) : (s.go u i).go u j = s.go u (i + j) := by
+  simp only [Cell.go, Cell.mk.injEq, Int.add_mul]; omega
+
+theorem go_neg (s u : Cell) (i : Int) : (s.go u i).go ⟨-u.x, -u.y, -u.z⟩ i = s := by
+  cases s; simp only [Cell.go, Cell.mk.injEq, Int.mul_neg]; omega
+
+theorem go_zero (s u : Cell) : s.go u 0 = s := by cases s; simp [Cell.go]
+
+theorem shift_zero (G : P → Prop) (u : Cell) (x : State P Cell) : shift G u 0 x = x := by
+  funext p; unfold shift; split
+  · cases x p <;> simp [go_zero]
+  · rfl
+
+theorem shift_shift (G : P → Prop) (u : Cell) (i j : Int) (x : State P Cell) :
+    shift G u j (shift G u i x) = shift G u (i + j) x := by
+  funext p; unfold shift; split
+  · cases x p <;> simp [go_go]
+  · rfl
+
+theorem shift_neg (G : P → Prop) (u : Cell) (i : Int) (x : State P Cell) :
+    shift G ⟨-u.x, -u.y, -u.z⟩ i (shift G u i x) = x := by
+  funext p; unfold shift; split
+  · cases x p <;> simp [go_neg]
+  · rfl
+
+theorem Aside.turn {x y : State P Cell} (h : Aside B x y) : Aside B y x := by
+  intro p
+  rcases h p with h | h | h
+  · exact .inl h.symm
+  · exact .inr (.inr h)
+  · exact .inr (.inl h)
+
+theorem Legal.fewer {x : State P Cell} (h : Legal B x) (S : P → Prop) :
+    Legal B (keep S x) := by
+  have k : ∀ {p s}, keep S x p = some s → x p = some s := by
+    intro p s e; unfold keep at e; split at e
+    · exact e
+    · cases e
+  exact ⟨fun p s c e => h.1 p s c (k e),
+    fun p q s t c d n e f => h.2 p q s t c d n (k e) (k f)⟩
+
+/-- The packing puzzle of these solids obeys the laws above. -/
+def kit : Kit P Cell where
+  step := Step B
+  back := by
+    rintro x y ⟨a, b, c⟩
+    refine ⟨b, a, ?_⟩
+    rcases c with ⟨G, u, hu, e⟩ | c
+    · exact .inl ⟨G, _, hu.neg, by rw [e, shift_neg]⟩
+    · exact .inr (Aside.turn B c)
+  fewer := by
+    rintro x y ⟨a, b, c⟩ S
+    refine ⟨a.fewer B S, b.fewer B S, ?_⟩
+    rcases c with ⟨G, u, hu, e⟩ | c
+    · refine .inl ⟨G, u, hu, ?_⟩
+      subst e; funext p; unfold keep shift
+      by_cases s : S p <;> by_cases g : G p <;> simp [s, g]
+    · refine .inr fun p => ?_
+      unfold keep
+      by_cases s : S p
+      · simpa [s] using c p
+      · simp [s]
+
+/-- One move. A group of parts slides any number of cells in one direction. -/
+def Slide (x y : State P Cell) : Prop :=
+  ∃ G u, ∃ m : Nat, Dir u ∧ y = shift G u m x ∧ ∀ i : Nat, i ≤ m → Legal B (shift G u i x)
+
+/-- A play with `k` moves. Putting parts aside is free. -/
+inductive Route : Nat → State P Cell → State P Cell → Prop
+  | nil (x) : Route 0 x x
+  | slide {k x y z} : Slide B x y → Route k y z → Route (k+1) x z
+  | aside {k x y z} : Legal B x → Legal B y → Aside B x y → Route k y z → Route k x z
+
+variable {B}
+
+theorem Slide.turn {x y : State P Cell} (h : Slide B x y) : Slide B y x := by
+  obtain ⟨G, u, m, hu, e, l⟩ := h
+  refine ⟨G, _, m, hu.neg, by rw [e, shift_neg], fun i hi => ?_⟩
+  have : shift G ⟨-u.x, -u.y, -u.z⟩ i y = shift G u ((m - i : Nat) : Int) x := by
+    have : y = shift G u i (shift G u ((m - i : Nat) : Int) x) := by
+      rw [shift_shift, e, show ((m - i : Nat) : Int) + i = m by omega]
+    rw [this, shift_neg]
+  rw [this]; exact l _ (by omega)
+
+theorem Route.append {k l : Nat} {x y z : State P Cell} (h : Route B k x y)
+    (r : Route B l y z) : Route B (k + l) x z := by
+  induction h with
+  | nil => simpa using r
+  | @slide k _ _ _ s _ ih =>
+    have := Route.slide s (ih r)
+    rwa [show k + 1 + l = k + l + 1 by omega]
+  | aside a b c _ ih => exact .aside a b c (ih r)
+
+theorem Route.turn {k : Nat} {x y : State P Cell} (h : Route B k x y) : Route B k y x := by
+  induction h with
+  | nil => exact .nil _
+  | slide s _ ih => exact ih.append (.slide s.turn (.nil _))
+  | aside a b c _ ih => exact ih.append (.aside b a (Aside.turn B c) (.nil _))
+
+theorem Slide.play {x y : State P Cell} (h : Slide B x y) : ∃ n, Play (kit B).step n x y := by
+  obtain ⟨G, u, m, hu, e, l⟩ := h
+  subst e
+  refine ⟨m, ?_⟩
+  induction m with
+  | zero => simpa [shift_zero] using Play.nil (R := (kit B).step) x
+  | succ m ih =>
+    refine (ih fun i hi => l i (by omega)).snoc ⟨l m (by omega), l _ (Nat.le_refl _), .inl ?_⟩
+    exact ⟨G, u, hu, by rw [shift_shift]; rfl⟩
+
+/-- A play with moves is a play with steps. -/
+theorem Route.play {k : Nat} {x y : State P Cell} (h : Route B k x y) :
+    ∃ n, Play (kit B).step n x y := by
+  induction h with
+  | nil => exact ⟨0, .nil _⟩
+  | slide s _ ih =>
+    obtain ⟨n, a⟩ := s.play
+    obtain ⟨m, b⟩ := ih
+    exact ⟨_, a.append b⟩
+  | aside a b c _ ih =>
+    obtain ⟨m, d⟩ := ih
+    exact ⟨_, .cons ⟨a, b, .inr c⟩ d⟩
+
+end Solids

@@ -3,44 +3,53 @@
 Taking loose parts off one by one has no wrong order.
 
 A burr, a packing, a trick box or a tangle is a set of loose rigid parts in a fixed frame. The
-parts may slide and turn together in any way, and it may take many moves before a part comes off.
-Two things are assumed. Every motion can be run backward. A part that is off is never in the way
-and never needed. Nothing else is assumed about shapes, space or the number of parts.
+parts may slide and turn together in any way, and it may take many motions before a part comes
+off. Two things are assumed. Every motion can be run backward. A part that is off is never in the
+way and never needed. Nothing else is assumed about shapes, space or the number of parts.
+
+A motion is a track for every part, such as a path of poses. All rules are about one part and the
+frame, or about two parts on their tracks. So nothing has to be assumed about the whole set.
 
 What is proved:
 
-* `others_home`. Parts that can be off together can be off while every other part is back at home.
+* `others_home`. Parts that are off together can be off while every other part is back at home.
   To get there, none of the parts that are off has to return.
-* `never_back`. Take off some parts in any way. Whatever could be reached before can still be
-  reached with these parts off all the time. So no part that has come off ever has to go back in.
+* `never_back`. Take off some parts in any way. Every arrangement that could be reached before can
+  still be reached by the other parts, with these parts off all the time.
 * `no_trap`. If the whole thing can be taken apart at all, it can be taken apart from every
   position that the player has reached, and no part has to go back in on the way.
+* `no_return`. Putting a part back never helps and never saves a motion. For every play there is
+  one with the same number of motions in which no part goes back in.
 * `easier`. A part that can come off next can still come off next after more parts are off.
 * `exchange` and `greedy`. The possible orders of taking off form an antimatroid. Every order that
-  is begun can be finished.
-* `no_return`. If some play takes the parts off one at a time, even one that puts parts back in
-  between, there is an order that never puts a part back.
+  is begun can be finished. `Order.play` turns an order into a play. `order_of_play` turns a play
+  that takes at most one further part off in each motion into an order.
 * `every_antimatroid`. The converse, for parts with finitely many places. Take any finite
-  antimatroid, that is any system of orders with the exchange rule. There is a cabinet of keys with
-  one captive rod for each key whose keys come off in exactly these orders. Only two parts at a
-  time have a rule. By `next_iff` a key can come off next exactly when one of its alternatives, a
-  list of other keys, is off already.
+  antimatroid, given by its orders. There is a cabinet of keys with one captive rod for each key
+  whose keys come off in exactly these orders. Each rule is about one key and one rod. A key has
+  the places home, half out and off on one line. A rod has a neutral place and one place for each
+  alternative, and it changes places only through the neutral one. By `next_iff` a key can come off
+  next exactly when one of its alternatives, a list of other keys, is off already.
 * `tool_returns` and `catch_traps`. Both assumptions are needed. If a part is needed as a tool, a
   part that is off may have to go back in. If one catch works one way only, the player can be
   trapped.
 
-What was known. D. Eppstein, Parts assembly and antimatroids (2008,
+What was known. M. Goldwasser and R. Motwani, Complexity measures for assembly sequences (1999,
+https://cs.slu.edu/~goldwasser/publications/IJCGA1999.pdf), Section 3.1, note that removing parts
+never invalidates a step that takes a group straight off, so there are no false dead ends.
+D. Eppstein, Parts assembly and antimatroids (2008,
 https://11011110.github.io/blog/2008/12/02/parts-assembly-and.html), describes the 24 states of a
-six-piece burr by an antimatroid, with the other pieces at rest. The comments there ask about
-pieces that first have to be pushed aside. Here all parts may move, and the reason is that the
-motion runs backward without the part that is off. No earlier source was found for this step or
-for `every_antimatroid`. That orders with the exchange rule are the antimatroids is the definition
-of B. Korte and L. Lovász.
+six-piece burr by an antimatroid, with the other pieces at rest. Here the other parts may move, and
+the reason is that their motion runs backward without the part that is off. E. Demaine, M. Demaine
+and R. Uehara, Any monotone Boolean function can be realized by interlocked polygons (2012,
+https://core.ac.uk/download/20024908.pdf), build flat shapes in which the rest comes free exactly
+when the removed shapes satisfy a given monotone rule, with helper shapes. No earlier source was
+found for the orders of parts that first have to be moved about, or for `every_antimatroid`.
 
-What is not covered. The number of moves, friction, parts that bend or break, and parts that hold
-each other up against gravity. In an order the parts come off one at a time. A group that leaves
-as one block and comes apart later counts as one part first. `every_antimatroid` speaks of places
-and rules, not of solid shapes.
+What is not covered. Friction, parts that bend or break, and parts that hold each other up against
+gravity. In an order the parts come off one at a time. Parts that leave together are covered by
+`others_home`, `never_back`, `no_trap` and `no_return` only. `every_antimatroid` speaks of places
+and rules, not of solid shapes, and it does not count rods or places.
 -/
 
 set_option autoImplicit false
@@ -212,6 +221,43 @@ theorem no_trap (p : Play P None None h t) (a : ∀ x, A x → t x = P.off)
   have r := never_back p a q
   rwa [take_same (fun x _ => all x)] at r
 
+/-! ### Putting a part back never helps -/
+
+/-- Any play, with the number of its motions. Parts may come off and go back in. -/
+inductive Walk (P : Parts Part Place Track) : Nat → (Part → Place) → (Part → Place) → Prop
+  | rest {s} : Walk P 0 s s
+  | next {k s t u} : Walk P k s t → Move P None t u → Walk P (k + 1) s u
+
+/-- A play in which every part that is off stays off. -/
+inductive Down (P : Parts Part Place Track) : Nat → (Part → Place) → (Part → Place) → Prop
+  | rest {s} : Down P 0 s s
+  | next {k s t u} : Down P k s t → Move P (fun p => t p = P.off) t u → Down P (k + 1) s u
+
+/-- Putting a part back never helps and never saves a motion. For every play there is a play with
+the same number of motions in which no part goes back in. At its end every part that was off at
+any time is off, and all others stand as before. -/
+theorem no_return {k : Nat} (w : Walk P k s t) :
+    ∃ u, Down P k s u ∧ (∀ p, t p = P.off → u p = P.off) ∧ ∀ p, u p = P.off ∨ u p = t p := by
+  induction w with
+  | rest => exact ⟨_, .rest, fun _ e => e, fun _ => Or.inr rfl⟩
+  | @next k s t v _ m ih =>
+    obtain ⟨u, d, _, same⟩ := ih
+    have e : take P (fun p => u p = P.off) t = u := by
+      funext p
+      by_cases c : u p = P.off
+      · exact (take_in (A := fun p => u p = P.off) c).trans c.symm
+      · exact (take_out (A := fun p => u p = P.off) c).trans ((same p).resolve_left c).symm
+    have n := m.without (fun p => u p = P.off)
+    rw [e] at n
+    obtain ⟨m, ends, clear, still⟩ := n
+    refine ⟨_, d.next ⟨m, ends, clear, fun p a => still p (Or.inr a)⟩, fun p a => ?_, fun p => ?_⟩
+    · by_cases c : u p = P.off
+      · exact take_in (A := fun p => u p = P.off) c
+      · exact (take_out (A := fun p => u p = P.off) c).trans a
+    · by_cases c : u p = P.off
+      · exact Or.inl (take_in (A := fun p => u p = P.off) c)
+      · exact Or.inr (take_out (A := fun p => u p = P.off) c)
+
 /-! ### Orders -/
 
 /-- With the parts in `S` off and all others at home, `p` can come off next. No other part is off
@@ -340,9 +386,9 @@ inductive OneByOne (P : Parts Part Place Track) : (Part → Place) → (Part →
   | next {s t u} : OneByOne P s t → Move P None t u →
       (∀ p q, t p ≠ P.off → t q ≠ P.off → u p = P.off → u q = P.off → p = q) → OneByOne P s u
 
-/-- No part has to return. If a play takes parts off one at a time and puts some back in between,
-there is an order with all the parts that were off at its end. -/
-theorem no_return (home : ∀ p, h p ≠ P.off) (w : OneByOne P h t) :
+/-- If a play takes parts off one at a time and puts some back in between, there is an order with
+all the parts that were off at its end. -/
+theorem order_of_play (home : ∀ p, h p ≠ P.off) (w : OneByOne P h t) :
     ∃ l, Order P h l ∧ ∀ p, t p = P.off → p ∈ l := by
   have main : ∃ l, Order P h l ∧ (∀ p, t p = P.off → p ∈ l) ∧
       Play P None (fun p => p ∉ l) h t := by
@@ -393,7 +439,7 @@ def Fit (Alt : Key → List (List Key)) : Key ⊕ Key → Key ⊕ Key → Spot �
   | .inr j, .inl k, y, x => Clear Alt k j x y
   | _, _, _, _ => True
 
-/-- A key comes off through the half way place only. A rod moves between its numbers. -/
+/-- A key comes off through the half way place only. A rod changes its number only through zero. -/
 def Runs (Alt : Key → List (List Key)) : Key ⊕ Key → Spot → Spot → Prop
   | .inl _, .home, .home => True
   | .inl _, .home, .half => True
@@ -401,7 +447,7 @@ def Runs (Alt : Key → List (List Key)) : Key ⊕ Key → Spot → Spot → Pro
   | .inl _, .half, .half => True
   | .inl _, .half, .off => True
   | .inl _, .off, .half => True
-  | .inr j, .rod a, .rod b => a ≤ (Alt j).length ∧ b ≤ (Alt j).length
+  | .inr j, .rod a, .rod b => (a ≤ (Alt j).length ∧ b ≤ (Alt j).length) ∧ (a = b ∨ a = 0 ∨ b = 0)
   | _, .off, .off => True
   | _, _, _ => False
 
@@ -414,7 +460,7 @@ theorem runs_back {Alt : Key → List (List Key)} : ∀ {p : Key ⊕ Key} {x y :
   | .inl _, .half, .off, r => r
   | .inl _, .off, .half, r => r
   | .inl _, .off, .off, r => r
-  | .inr _, .rod _, .rod _, r => ⟨r.2, r.1⟩
+  | .inr _, .rod _, .rod _, r => ⟨⟨r.1.2, r.1.1⟩, r.2.elim (fun e => .inl e.symm) (fun e => .inr e.symm)⟩
   | .inr _, .off, .off, r => r
 
 theorem clear_off_key {Alt : Key → List (List Key)} {k j : Key} {y : Spot} : Clear Alt k j .off y :=
@@ -528,7 +574,7 @@ theorem next_iff (Alt : Key → List (List Key)) (S : Key ⊕ Key → Prop) (rod
                   · exact b3'.elim
                   · exact b3'.elim
                   · exact b3'.elim
-                  · exact b3'.2
+                  · exact b3'.1.2
                 refine ⟨(Alt k)[i], List.getElem_mem _ _ le, fun q iq => ?_⟩
                 have qoff : u (.inl q) = .off := by
                   have f := (clear (.inl q) (.inr k) (fun e => Sum.noConfusion e)).2
@@ -611,7 +657,7 @@ theorem next_iff (Alt : Key → List (List Key)) (S : Key ⊕ Key → Prop) (rod
     have form : ∀ j, (if j = k then Spot.rod (i + 1) else .rod 0) = .rod (if j = k then i + 1 else 0) :=
       fun j => by by_cases c : j = k <;> simp [c]
     have rstay : ∀ j, Runs Alt (.inr j) (s1 (.inr j)) (s1 (.inr j)) := fun j => by
-      rw [r1 j, form j]; exact ⟨room j, room j⟩
+      rw [r1 j, form j]; exact ⟨⟨room j, room j⟩, .inl rfl⟩
     have sk : ∀ x, S x → x ≠ .inl k := fun x c (e : x = .inl k) => out (e ▸ c)
     have soff : ∀ x, S x → s0 x = .off := fun x c => take_in c
     have sl : ∀ x, S x → s1 x = s0 x := fun x c => if_neg (fun (e : x = .inr k) => rods k (e ▸ c))
@@ -625,7 +671,7 @@ theorem next_iff (Alt : Key → List (List Key)) (S : Key ⊕ Key → Prop) (rod
     · refine good_move g0 g1 (fun x => ?_) (fun x c => ⟨soff x c, (sl x c).trans (soff x c)⟩)
       cases x with
       | inl q => rw [l1 q]; exact stay q
-      | inr j => rw [r0 j, r1 j, form j]; exact ⟨Nat.zero_le _, room j⟩
+      | inr j => rw [r0 j, r1 j, form j]; exact ⟨⟨Nat.zero_le _, room j⟩, .inr (.inl rfl)⟩
     · exact ⟨fun x c => (sl x c).trans (soff x c), fun x c => keep1 x c.1⟩
     · refine good_move g1 g2 (fun x => ?_)
         (fun x c => ⟨(sl x c).trans (soff x c), (o2 x (sk x c)).trans ((sl x c).trans (soff x c))⟩)

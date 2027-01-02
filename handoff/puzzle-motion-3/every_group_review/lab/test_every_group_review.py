@@ -1,4 +1,5 @@
 import itertools
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -25,17 +26,9 @@ def closure(gens):
     return items
 
 
-def quaternion():
-    def times(a, b):
-        return (a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3], a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
-                a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1], a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0])
-    units = [tuple(s*(i == j) for j in range(4)) for i in range(4) for s in (1, -1)]
-    return [[units.index(times(a, b)) for b in units] for a in units]
-
-
 GROUPS = {
     "C2": r.cyclic(2), "C3": r.cyclic(3), "C4": r.cyclic(4), "V4": [[a ^ b for b in range(4)] for a in range(4)],
-    "C5": r.cyclic(5), "C6": r.cyclic(6), "S3": r.table_of(r.S3), "Q8": quaternion(),
+    "C5": r.cyclic(5), "C6": r.cyclic(6), "S3": r.table_of(r.S3), "Q8": r.TABLES[2][4],
     "D4": r.table_of(closure([(1, 2, 3, 0), (3, 2, 1, 0)])),
 }
 
@@ -74,12 +67,15 @@ class Links(unittest.TestCase):
                 found = any(r.good_lengths([0, *c, last]) for c in itertools.combinations(range(1, last), n-2))
                 self.assertEqual(found, last == top)
 
-    def test_quadratic_lists(self):
-        for n in range(2, 60):
+    def test_lists_below_four_n_squared(self):
+        for q in (2, 4, 8, 16, 32):
+            points, v = r.difference_set(q)
+            self.assertEqual(sorted((a-b) % v for a in points for b in points if a != b), list(range(1, v)))
+        for n in range(2, 33):
             t = r.short_list(n)
             self.assertEqual(len(t), n)
             self.assertTrue(r.good_lengths(t))
-            self.assertLess(max(t), 8*n*n)
+            self.assertLess(max(t), 4*n*n)
 
 
 class Tables(unittest.TestCase):
@@ -97,14 +93,71 @@ class Tables(unittest.TestCase):
         self.assertEqual(len(set(answers)), 6)
         self.assertTrue(any(r.compose(a, b) != r.compose(b, a) for a in answers for b in answers))
 
-    def test_no_s3_below_five_slots(self):
-        for n in (3, 4):
-            for x, y in itertools.product(itertools.permutations(range(n)), repeat=2):
-                seen = {r.run(x, y, t) for t in range(12)}        # every order divides 12
-                swaps = [p for p in seen if r.compose(p, p) == tuple(range(n)) != p]
-                for a, b in itertools.combinations(swaps, 2):
-                    group = closure([a, b])
-                    self.assertFalse(len(group) == 6 and seen.issuperset(group))
+    def test_least_slots(self):
+        """Complete search on at most five slots: two swaps generate S3 or D5, and both need all five."""
+        def types(n):
+            out, one = set(), tuple(range(n))
+            for cut in range(1, 2**n, 2):                         # one X for each way to cut 0, ..., n-1 into runs
+                starts = [i for i in range(n) if cut >> i & 1]+[n]
+                if sorted(b-a for a, b in zip(starts, starts[1:])) != [b-a for a, b in zip(starts, starts[1:])]:
+                    continue
+                x = from_cycles(n, *[tuple(range(a+1, b+1)) for a, b in zip(starts, starts[1:])])
+                for y in itertools.permutations(range(n)):
+                    z, a, b, c, seen = r.inverse(r.compose(x, y)), one, one, one, set()
+                    for t in range(60):                           # the three orders divide 60
+                        seen.add(r.compose(r.compose(a, b), c))
+                        a, b, c = r.compose(a, x), r.compose(b, y), r.compose(c, z)
+                    swaps = [p for p in seen if p != one and r.compose(p, p) == one]
+                    for p, q in itertools.combinations(swaps, 2):
+                        if r.compose(p, q) in seen and r.compose(p, q) != r.compose(q, p):
+                            group, size = [one], 0
+                            while size < len(group) <= 60 and seen.issuperset(group):
+                                size = len(group)
+                                group += {r.compose(u, v) for u in group for v in (p, q)}.difference(group)
+                            if size == len(group):
+                                out.add(size)
+            return out
+        self.assertEqual([types(n) for n in (3, 4, 5)], [set(), set(), {6, 10}])
+
+    def test_listed_least_tables(self):
+        orders = {"S3": {2: 3, 3: 2}, "D5": {2: 5, 5: 4}, "D4": {2: 5, 4: 2}, "Q8": {2: 1, 4: 6}, "A4": {2: 3, 3: 8},
+                  "D6": {2: 7, 3: 2, 6: 2}, "Dic3": {2: 1, 3: 2, 4: 6, 6: 2}, "C7:C3": {3: 14, 7: 6}, "D7": {2: 7, 7: 6},
+                  "D9": {2: 9, 3: 2, 9: 6}, "D10": {2: 11, 5: 4, 10: 4}, "C5:C4": {2: 5, 4: 10, 5: 4},
+                  "C2^2:C4": {2: 7, 4: 8}, "C3xD5": {2: 5, 3: 2, 5: 4, 6: 10, 15: 8}}
+        bound = r.landau(27)
+        for name, n, order, x, y, t in r.LEAST:
+            x, y = r.from_cycles(n, x), r.from_cycles(n, y)
+            answers = [r.run(x, y, int(a)) for a in t.split()]
+            self.assertEqual(len(set(answers)), order, name)
+            self.assertTrue({r.compose(a, b) for a in answers for b in answers} == set(answers), name)
+            count, one = {}, tuple(range(n))
+            for a in answers:
+                p, k = a, 1
+                while p != one:
+                    p, k = r.compose(p, a), k+1
+                count[k] = count.get(k, 0)+1
+            self.assertEqual(count, {1: 1, **orders[name]}, name)
+            self.assertLess(order, bound[3*n])
+
+    def test_landau(self):
+        self.assertEqual(r.landau(12), [1, 1, 2, 3, 4, 6, 6, 12, 15, 20, 30, 30, 60])
+        g = r.landau(400)
+        self.assertTrue(all(math.log(g[m]) <= 1.05314*math.sqrt(m*math.log(m)) for m in range(2, 401)))
+
+    def test_quaternion_table(self):
+        """i, j, k are read at 2, 3, 5, adding 6 changes the sign, and every length returns a unit."""
+        _, x, y, t, table = r.TABLES[2]
+        self.assertTrue(r.is_table(x, y, t, table))
+        one, minus = tuple(range(8)), (1, 0, 5, 6, 7, 2, 3, 4)
+        i, j, k = (r.run(x, y, a) for a in (2, 3, 5))
+        self.assertEqual(r.compose(i, j), k)
+        for p in (i, j, k, r.compose(r.compose(i, j), k)):
+            self.assertEqual(r.compose(p, p) if p != minus else p, minus)
+        self.assertEqual(r.run(x, y, 12), one)
+        for a in range(24):
+            self.assertEqual(r.run(x, y, a+6), r.compose(minus, r.run(x, y, a)))
+            self.assertIn(r.run(x, y, a), [r.run(x, y, b) for b in t])
+        self.assertEqual(len(closure([x, y])), 24)
 
     def test_c3_at_the_lengths_of_the_note(self):
         x, y = r.affine_c3()

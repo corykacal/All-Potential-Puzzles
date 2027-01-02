@@ -109,9 +109,138 @@ def cubical_betti(R, n, start=None):
     return betti(Fs, bd)
 
 
-# ---------- the checker and its configuration graph ----------
+# ---------- the checker code graph Y ----------
+RUN, ACC, REJ = (0, 0), (0, 1), (1, 0)
+
+
+def gray(r):
+    return r ^ (r >> 1)
+
+
+def bits(v, n):
+    return tuple((v >> k) & 1 for k in range(n))
+
+
 class Checker:
-    """Configuration graph of the corner checker for rule `rule` (a function on bit tuples).
+    """The declared graph Y of the corner checker, inside the cube of codes of q = 5n+2 bits.
+
+    A code is (u, f, t, s): typing mask u (2n bits, 1...10...0), face code f (2n bits, y_k = f[2k],
+    z_k = f[2k+1]), Gray counter t (n bits) and status s (2 bits, RUN 00, ACC 01, REJ 10).
+    Typing codes have t = 0 and s = RUN: canonical ones (f zero from position l on, l = ones of u)
+    and one intermediate per canonical code with l < 2n (f bit l set, u not yet). Checker codes
+    have u full. Declared edges: the three typing edges of every canonical code with l < 2n, and
+    {c, step(c)} for every checker code c with status RUN. Every declared edge flips one bit.
+    mode 'guess' adds a declared edge from START(F) straight to an ACC code for every F."""
+
+    def __init__(self, rule, n, mode="check"):
+        self.n, self.rule = n, rule
+        N2 = 2 * n
+        V = set()
+        E = set()
+        zt, last = bits(0, n), bits(gray(2 ** n - 1), n)
+        for l in range(N2 + 1):
+            u = tuple([1] * l + [0] * (N2 - l))
+            for fv in range(2 ** l):
+                f = bits(fv, l) + (0,) * (N2 - l)
+                p = (u, f, zt, RUN)
+                V.add(p)
+                if l < N2:
+                    u1 = tuple([1] * (l + 1) + [0] * (N2 - l - 1))
+                    f1 = f[:l] + (1,) + f[l + 1:]
+                    mid = (u, f1, zt, RUN)
+                    V.add(mid)
+                    E.add((p, (u1, f, zt, RUN)))
+                    E.add((p, mid))
+                    E.add((mid, (u1, f1, zt, RUN)))
+        full = (1,) * N2
+        for fv in range(2 ** N2):
+            f = bits(fv, N2)
+            for tv in range(2 ** n):
+                t = bits(tv, n)
+                for st in (RUN, ACC, REJ):
+                    V.add((full, f, t, st))
+                c = (full, f, t, RUN)
+                E.add((c, self.step(c)))
+            if mode == "guess":
+                E.add(((full, f, zt, RUN), (full, f, last, ACC)))
+        self.V = sorted(V)
+        self.id = {v: i for i, v in enumerate(self.V)}
+        self.E = sorted({(min(self.id[a], self.id[b]), max(self.id[a], self.id[b])) for a, b in E})
+        self.adj = {i: [] for i in range(len(self.V))}
+        for (i, j) in self.E:
+            self.adj[i].append(j)
+            self.adj[j].append(i)
+        self.blank = self.id[((0,) * N2, (0,) * N2, zt, RUN)]
+        self.mode = mode
+
+    def face(self, f):
+        F = []
+        for k in range(self.n):
+            y, z = f[2 * k], f[2 * k + 1]
+            if y > z:
+                return None
+            F.append(y if y == z else FREE)
+        return tuple(F)
+
+    def step(self, c):
+        u, f, t, _ = c
+        n = self.n
+        F = self.face(f)
+        if F is None:
+            return (u, f, t, REJ)
+        v = tuple(f[2 * k] | (t[k] & f[2 * k + 1]) for k in range(n))
+        if not self.rule(v):
+            return (u, f, t, REJ)
+        r = next(r for r in range(2 ** n) if bits(gray(r), n) == t)
+        if r == 2 ** n - 1:
+            return (u, f, t, ACC)
+        return (u, f, bits(gray(r + 1), n), RUN)
+
+    def code(self, i):
+        u, f, t, s = self.V[i]
+        return u + f + t + s
+
+    def accept_face(self, i):
+        u, f, t, s = self.V[i]
+        return self.face(f) if s == ACC else None
+
+    def acc_of_point(self, r):
+        n = self.n
+        f = tuple(b for k in range(n) for b in (r[k], r[k]))
+        return self.id[((1,) * (2 * n), f, bits(gray(2 ** n - 1), n), ACC)]
+
+    def component(self, i):
+        seen, todo = {i}, [i]
+        while todo:
+            u = todo.pop()
+            for w in self.adj[u]:
+                if w not in seen:
+                    seen.add(w)
+                    todo.append(w)
+        return seen
+
+    def base_is_tree(self):
+        base = self.component(self.blank)
+        edges = sum(1 for (i, j) in self.E if i in base)
+        return edges == len(base) - 1
+
+    def is_forest(self):
+        comps, seen = 0, set()
+        for i in range(len(self.V)):
+            if i not in seen:
+                seen |= self.component(i)
+                comps += 1
+        return len(self.E) == len(self.V) - comps
+
+
+def edges_flip_one_bit(ch):
+    """Every declared edge of Y is an edge of the cube of codes."""
+    return all(sum(a != b for a, b in zip(ch.code(i), ch.code(j))) == 1 for (i, j) in ch.E)
+
+
+class PathChecker:
+    """Smaller gadget of the first version: the configuration graph of a corner checker with ternary
+    typing, embedded by a path code (exponential size). Used only to keep a test fast.
 
     Vertices: ('T', prefix) for typed prefixes of length < n, and ('C', F, k, s) for full faces F,
     corner index k and status s in RUN, ACC, REJ. The full-length trie leaf F is START(F) =
@@ -229,17 +358,8 @@ class Checker:
         return len(self.E) == len(self.V) - comps
 
 
-def embedding_exact(ch):
-    """The Hamming graph on the codes is exactly the configuration graph."""
-    code = ch.codes()
-    N = len(ch.V)
-    E = set(ch.E)
-    for i in range(N):
-        for j in range(i + 1, N):
-            d = bin(code[i] ^ code[j]).count("1")
-            if (d == 1) != ((i, j) in E):
-                return False
-    return True
+    def acc_of_point(self, r):
+        return self.id[('C', tuple(r), 1, 'ACC')]
 
 
 # ---------- the machine ----------
@@ -364,20 +484,149 @@ class Machine:
 
 def start_pose(ch, m, r):
     """x = r, copy 0 active at ACC({r}), the other copies blank and inactive."""
-    acc = ch.id[('C', tuple(r), 1, 'ACC')]
+    acc = ch.acc_of_point(r)
     return (tuple(r), (1,) + (0,) * (m - 1), (acc,) + (ch.blank,) * (m - 1))
 
 
-def run(R, n, m, r, mode="check", everything=False):
+def run(R, n, m, r, mode="check", everything=False, gadget=None):
     rule = lambda v: v in R
-    ch = Checker(rule, n, mode)
+    ch = (gadget or Checker)(rule, n, mode)
     M = Machine(ch, m, n)
-    verts = M.all_legal() if everything else M.flood(start_pose(ch, m, r))
+    if everything:
+        verts = M.all_legal()
+        comps, seen = 0, set()
+        for s0 in verts:
+            if s0 not in seen:
+                comps += 1
+                seen |= M.flood(s0)
+        return {"readings_ok": {s[0] for s in verts} <= set(R), "readings": {s[0] for s in verts},
+                "betti": [comps], "target": cubical_betti(R, n, r), "poses": len(verts), "cells": None}
+    verts = M.flood(start_pose(ch, m, r))
     reads = {s[0] for s in verts}
     cells = M.cells(verts)
     b = betti(cells, Machine.facets)
     return {"readings_ok": reads <= set(R), "readings": reads, "betti": b,
             "target": cubical_betti(R, n, r), "poses": len(verts), "cells": len(cells)}
+
+
+# ---------- the inner level: two stored copies over the code graph Y ----------
+def inner_level(R, n):
+    """Theorem A at the inner level: visible bits are the q code bits, two copies, and each copy a
+    contractible gadget (a star: blank centre, one leaf per declared vertex or edge of Y) whose
+    accepting leaves are pairwise apart, as for stored faces with duplicates. Returns the Betti
+    numbers of the cube complex of all legal states and of Y, and whether every fibre over a vertex
+    of Y is connected."""
+    ch = Checker(lambda v: v in R, n)
+    NV = len(ch.V)
+    faces = [frozenset([i]) for i in range(NV)] + [frozenset(e) for e in ch.E]
+    centre = len(faces)
+    star_adj = {centre: list(range(len(faces)))}
+    for k in range(len(faces)):
+        star_adj[k] = [centre]
+    codes = [ch.code(i) for i in range(NV)]
+    ham = {i: [] for i in range(NV)}
+    index = {codes[i]: i for i in range(NV)}
+    for i in range(NV):
+        for k in range(len(codes[i])):
+            c = codes[i][:k] + (1 - codes[i][k],) + codes[i][k + 1:]
+            if c in index:
+                ham[i].append(index[c])
+
+    def legal(x, a, w):
+        if not any(a):
+            return False
+        if any(w[i] == centre for i in range(2) if a[i]):
+            return False
+        act = [faces[w[i]] for i in range(2) if a[i]]
+        if any(x not in F for F in act):
+            return False
+        return len(act) < 2 or act[0] <= act[1]
+
+    states = set()
+    for x in range(NV):
+        for a in ((1, 0), (0, 1), (1, 1)):
+            opts = [range(centre + 1) if not a[i] else range(len(faces)) for i in range(2)]
+            for w in it.product(*opts):
+                if legal(x, a, w):
+                    states.add((x, a, w))
+    cells = []
+    for (x, a, w) in states:
+        dirs = [('x', y) for y in ham[x] if y > x]
+        dirs += [('a', i) for i in range(2) if a[i] == 0]
+        dirs += [('w', i, v) for i in range(2) for v in star_adj[w[i]] if v > w[i]]
+        base = (('v', x), a, (('v', w[0]), ('v', w[1])))
+        cells.append(base)
+        level = [(base, -1)]
+        while level:
+            nxt = []
+            for cell, last in level:
+                for di in range(last + 1, len(dirs)):
+                    c = _inner_extend(cell, dirs[di])
+                    if c is not None and all(legal(*t) for t in _inner_corners(c)):
+                        cells.append(c)
+                        nxt.append((c, di))
+            level = nxt
+    b = betti(cells, _inner_facets)
+    comps = len(ch.E) and None
+    seen, comps = set(), 0
+    for i in range(NV):
+        if i not in seen:
+            seen |= ch.component(i)
+            comps += 1
+    target = [comps, len(ch.E) - NV + comps]
+    while len(target) > 1 and target[-1] == 0:
+        target.pop()
+    fib_ok = True
+    for x in range(NV):
+        fib = {s for s in states if s[0] == x}
+        s0 = next(iter(fib))
+        seen, todo = {s0}, [s0]
+        while todo:
+            (_, a, w) = todo.pop()
+            for i in range(2):
+                for nb in [(x, a[:i] + (1 - a[i],) + a[i + 1:], w)] + \
+                        [(x, a, w[:i] + (v,) + w[i + 1:]) for v in star_adj[w[i]]]:
+                    if nb in fib and nb not in seen:
+                        seen.add(nb)
+                        todo.append(nb)
+        fib_ok = fib_ok and seen == fib
+    return {"betti": b, "target": target, "states": len(states), "cells": len(cells), "fibres": fib_ok}
+
+
+def _inner_extend(cell, d):
+    x, a, w = cell
+    if d[0] == 'x':
+        return None if x[0] != 'v' else (('e', x[1], d[1]), a, w)
+    if d[0] == 'a':
+        return (x, a[:d[1]] + (FREE,) + a[d[1] + 1:], w)
+    i = d[1]
+    if w[i][0] != 'v':
+        return None
+    return (x, a, w[:i] + (('e', w[i][1], d[2]),) + w[i + 1:])
+
+
+def _inner_corners(cell):
+    x, a, w = cell
+    xs = (x[1],) if x[0] == 'v' else (x[1], x[2])
+    ws = [(c[1],) if c[0] == 'v' else (c[1], c[2]) for c in w]
+    for xv in xs:
+        for av in corners(a):
+            for wv in it.product(*ws):
+                yield (xv, tuple(av), tuple(wv))
+
+
+def _inner_facets(cell):
+    x, a, w = cell
+    out = []
+    if x[0] == 'e':
+        out += [(('v', j), a, w) for j in (x[1], x[2])]
+    for k, c in enumerate(a):
+        if c == FREE:
+            out += [(x, a[:k] + (b,) + a[k + 1:], w) for b in (0, 1)]
+    for k, c in enumerate(w):
+        if c[0] == 'e':
+            out += [(x, a, w[:k] + (('v', j),) + w[k + 1:]) for j in (c[1], c[2])]
+    return out
 
 
 def fibres_connected(R, n, m, r):
@@ -412,8 +661,8 @@ def main():
         r = min(R)
         dim = max(F.count(FREE) for F in legal_faces(R, n))
         ch = Checker(lambda v: v in R, n)
-        print(f"{name}: dim X(R) = {dim}, checker graph {len(ch.V)} vertices, forest {ch.is_forest()},"
-              f" exact embedding {embedding_exact(ch)}")
+        print(f"{name}: dim X(R) = {dim}, code graph Y {len(ch.V)} vertices, base a tree {ch.base_is_tree()},"
+              f" edges flip one bit {edges_flip_one_bit(ch)}")
         for m in sorted({max(2, dim + 1), dim + 1}):
             if m < 1:
                 continue
@@ -429,7 +678,11 @@ def main():
           f"in R {res['readings_ok']}, betti {res['betti']} vs {res['target']}")
     res = run(R, n, 2, (0, 0), everything=True)
     print(f"control, path of three, all legal poses counted: readings {sorted(res['readings'])}, "
-          f"in R {res['readings_ok']}, betti {res['betti']} vs {res['target']}")
+          f"in R {res['readings_ok']}, components {res['betti'][0]} vs {res['target']}")
+    for name, R1 in (("R = {0}", {(0,)}), ("R = {0, 1}", {(0,), (1,)})):
+        res = inner_level(R1, 1)
+        print(f"inner level, n=1, {name}: states {res['states']}, cells {res['cells']}, betti {res['betti']}"
+              f" vs Y {res['target']}, fibres connected {res['fibres']}")
 
 
 if __name__ == "__main__":

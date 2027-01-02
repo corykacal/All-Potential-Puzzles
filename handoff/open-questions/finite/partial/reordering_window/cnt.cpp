@@ -1,0 +1,2 @@
+#include "nr.h"
+int main(int c,char**v){ int n=atoi(v[1]); long long tables=0,rules=0; Tables T(n-2); T.each([&](vector<char>&ok){ tables++; vector<long long>D,a; law(n-2,ok,D,a); map<long long,vector<int>> l1,l2; for(int s=0;s<(1<<(n-2));s++) if(ok[s]){ long long x=0; for(int i=0;i<n-2;i++) if(s>>i&1) x+=a[i+1]; l2[x].push_back(s); if(s<(1<<(n-3))) l1[x].push_back(s);} long long A=0,B=0; for(auto&p:l1)A+=(1<<p.second.size())-1; for(auto&p:l2)B+=(1<<p.second.size())-1; rules+=A*B;}); printf("%lld %lld\n",tables,rules);}

@@ -1,0 +1,121 @@
+== f 16.99 hard 10 states 93 dead 0 p60 0.1268 nshort 2 from_slot 0 t1 route -x F +z +x B +z -x -z +x +z 
+.QAA  exit col 1
+..d.
+CCdo
+.$BB
+-- at the slot
+.qAA  exit col 1
+.$d.
+CCd@
+.BB.
+== f 17.20 hard 10 states 133 dead 0 p60 0.1001 nshort 1 from_slot 0 t15 route +x F +z B -x +z +x -z -x +z 
+AAQ.  exit col 2
+....
+dCC.
+dB$.
+-- at the slot
+AAq.  exit col 2
+..$.
+dCC.
+dB..
+== f 17.20 hard 10 states 97 dead 0 p60 0.1001 nshort 1 from_slot 0 t18 route +x F +z B -x +z +x -z -x +z 
+BB.Q  exit col 3
+.d..
+.dCC
+AA.$
+-- at the slot
+.BBq  exit col 3
+...$
+.dCC
+.dAA
+== f 16.90 hard 10 states 91 dead 0 p60 0.1370 nshort 1 from_slot 0 t20 route +x B +z F -x +z +x -z -x +z 
+AA@.  exit col 3
+.d..
+.dCC
+BB.$
+-- at the slot
+.AA.  exit col 3
+...$
+.dCC
+.dBB
+== f 17.20 hard 10 states 75 dead 0 p60 0.1001 nshort 1 from_slot 0 t21 route +x F +z B -x +z +x -z -x +z 
+AAQ.  exit col 2
+.d..
+.dBB
+CC$.
+-- at the slot
+AAq.  exit col 2
+..$.
+.dBB
+.dCC
+== f 17.20 hard 10 states 141 dead 0 p60 0.1001 nshort 1 from_slot 0 t22 route -x B +z F +x +z -x -z +x +z 
+.@CC  exit col 1
+....
+.AAd
+.$Bd
+-- at the slot
+.oCC  exit col 1
+.$..
+.AAd
+.B.d
+== f 17.20 hard 10 states 114 dead 0 p60 0.1001 nshort 1 from_slot 0 t28 route -x F +z B +x +z -x -z +x +z 
+.QAA  exit col 1
+...d
+.BBd
+.$CC
+-- at the slot
+.qAA  exit col 1
+.$..
+.BBd
+CC.d
+== f 17.20 hard 10 states 72 dead 0 p60 0.1001 nshort 1 from_slot 0 t34 route +x B +z F -x +z +x -z -x +z 
+BB.@  exit col 3
+.d..
+.dAA
+CCC$
+-- at the slot
+.BBo  exit col 3
+.d.$
+.dAA
+.CCC
+== f 17.00 hard 10 states 203 dead 0 p60 0.1256 nshort 2 from_slot 0 t38 route +x +z -x B +z F +x -z -x +z 
+BB..  exit col 2
+..q.
+d@CC
+dA$.
+-- at the slot
+BB..  exit col 2
+d.$.
+dCC.
+A...
+== f 17.01 hard 10 states 78 dead 0 p60 0.1241 nshort 1 from_slot 0 t41 route +x B +z -x +z F +x -z -x +z 
+BCC@  exit col 3
+...q
+dAAA
+d..$
+-- at the slot
+BCCo  exit col 3
+...$
+dAAA
+d...
+== f 17.23 hard 10 states 114 dead 0 p60 0.0968 nshort 1 from_slot 0 t44 route +x F +z B -x +z +x -z -x +z 
+AAAQ  exit col 3
+BB..
+dCCC
+d..$
+-- at the slot
+AAAq  exit col 3
+BB.$
+dCCC
+d...
+== f 17.20 hard 10 states 106 dead 0 p60 0.1001 nshort 1 from_slot 0 t45 route +x F +z B -x +z +x -z -x +z 
+CCQ.  exit col 2
+d...
+dAA.
+BB$.
+-- at the slot
+CCq.  exit col 2
+..$.
+dAA.
+dBB.
+evals 35331 best 17.23

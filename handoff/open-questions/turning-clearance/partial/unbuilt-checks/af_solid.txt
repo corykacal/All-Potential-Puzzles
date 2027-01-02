@@ -1,0 +1,30 @@
+plate pieces 1 volume 121.8 cm3
+  plate: 1 shell(s), 180x156x8 mm, thinnest wall 0.6000000000000001, widest bridge 0: thin x10, worst 0.6 at [-22.4, -77.9, 2.3] mm wide, 5.6 mm2
+  bar, feet up: 1 shell(s), 52x14x12 mm, thinnest wall None, widest bridge 0: no fault
+route sweep with 0.35 mm per side: 406 poses, smallest gap 0.20 mm, touching 0
+route sweep with 0.2 mm per side: 406 poses, smallest gap 0.20 mm, touching 0
+route sweep with 0.0 mm per side: 406 poses, smallest gap 0.00 mm, touching 404
+lip half width 2.85: widest round opening at a crossing, radius 3.82 mm at node 5; the small foot is 5.0
+   small hole at node 7: widest round opening 5.35 mm; the big foot is 6.0
+   small hole at node 3: widest round opening 5.35 mm; the big foot is 6.0
+lip half width 3.05: widest round opening at a crossing, radius 4.08 mm at node 2; the small foot is 5.0
+   small hole at node 7: widest round opening 5.55 mm; the big foot is 6.0
+   small hole at node 3: widest round opening 5.55 mm; the big foot is 6.0
+wrong way round at big 7, small 12, holes 0.0 mm wide of size: the bar can be worked up 1.81 mm of 6.2
+wrong way round at big 7, small 12, holes 0.2 mm wide of size: the bar can be worked up 2.41 mm of 6.2
+wrong way round at big 3, small 4, holes 0.0 mm wide of size: the bar can be worked up 1.1 mm of 6.2
+wrong way round at big 3, small 4, holes 0.2 mm wide of size: the bar can be worked up 1.34 mm of 6.2
+small foot over the big hole 4, big foot at 0: tilts 5.5 degrees, rises 3.6 mm of the 6.2 needed
+small foot over the big hole 4, big foot at 1: tilts 5.5 degrees, rises 3.6 mm of the 6.2 needed
+small foot over the big hole 4, big foot at 3: tilts 4.5 degrees, rises 3.0 mm of the 6.2 needed
+small foot over the big hole 4, big foot at 5: tilts 4.5 degrees, rises 3.0 mm of the 6.2 needed
+small foot over the big hole 4, big foot at 8: tilts 6.0 degrees, rises 4.0 mm of the 6.2 needed
+small foot over the big hole 4, big foot at 9: tilts 5.0 degrees, rises 3.3 mm of the 6.2 needed
+small foot over the big hole 12, big foot at 7: tilts 6.0 degrees, rises 4.0 mm of the 6.2 needed
+small foot over the big hole 12, big foot at 8: tilts 4.5 degrees, rises 3.0 mm of the 6.2 needed
+small foot over the big hole 12, big foot at 13: tilts 4.5 degrees, rises 3.0 mm of the 6.2 needed
+small foot over the big hole 12, big foot at 16: tilts 3.5 degrees, rises 2.3 mm of the 6.2 needed
+
+real	1m30.563s
+user	2m8.497s
+sys	0m18.801s

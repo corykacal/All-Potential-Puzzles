@@ -1,0 +1,13 @@
+cumulative profiling times:
+	attribute application 0.0792ms
+	compilation 23.6ms
+	elaboration 29.8ms
+	fix level params 0.054ms
+	instantiate metavars 0.446ms
+	linting 0.765ms
+	parsing 2.38ms
+	process pre-definitions 0.926ms
+	share common exprs 0.339ms
+	tactic execution 22.7ms
+	type checking 3.61ms
+	typeclass inference 2.29ms

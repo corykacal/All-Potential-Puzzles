@@ -1,0 +1,6 @@
+#include "lim.h"
+// clock hypothesis for positive-only prices
+int clockP(const Board&B,int k,string*ws=nullptr){ int R=B.longest(),best=999; int K=k+1; St r;
+  for(int o=0;o<2;o++){ int ord[3]={0,o?2:1,o?1:2}; int M=k+R+2; for(int s0=0;s0<=M;s0++)for(int s1=0;s1<=M;s1++)for(int s2=0;s2<=M;s2++){ if(min(s0,min(s1,s2))) continue; int s[3]={s0,s1,s2}; St e(B.N,0); int T=0; bool dn=false; string w; for(int t=0;t<2*M+R+3&&!dn;t++) for(int j=0;j<3;j++){ int a=ord[j]; if(t<s[a]) continue; if(ua(B,e,a)>=K) continue; act(B,e,a,K,r); e=r; T++; w+="XYZ"[a]; if(T-3*K>=best) {dn=true;break;} } if(dn) continue; bool ok=true; for(int a=0;a<3;a++) if(ua(B,e,a)<K) ok=false; if(ok&&T-3*K<best){best=T-3*K; if(ws)*ws=w;} } }
+  return best+3; }
+int main(int c,char**v){ int seed=atoi(v[1]),n=atoi(v[2]),a=atoi(v[3]),b=atoi(v[4]),d=atoi(v[5]); double p=atof(v[6]); int k=atoi(v[7]); mt19937 g(seed); int bad=0; for(int i=0;i<n;i++){ Board B=rnd(g,a,b,d,p); auto q=exact(B,k,true); auto P=limitC(B,8,true,loops3); string ws; int cl=clockP(B,k,&ws); if(cl!=q.L-3*k||P.C!=q.L-3*k){ bad++; if(bad<6) printf("N=%d R=%d exact %d %s clock %d %s lim %d %s %s\n",B.N,B.longest(),q.L-3*k,q.w.c_str(),cl,ws.c_str(),P.C,P.w.c_str(),B.show().c_str()); } } printf("bad %d of %d\n",bad,n); }

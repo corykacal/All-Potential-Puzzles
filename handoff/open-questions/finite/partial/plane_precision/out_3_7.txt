@@ -1,0 +1,19 @@
+  p=3 r=7 best=0 cuts=432 clique=4 it=0 t=0.4
+  p=3 r=7 best=1/26 cuts=657 clique=4 it=6 t=0.6
+  p=3 r=7 best=1/24 cuts=765 clique=4 it=8 t=0.7
+  p=3 r=7 best=1/22 cuts=837 clique=4 it=11 t=0.7
+  p=3 r=7 best=1/20 cuts=1089 clique=4 it=14 t=0.9
+  p=3 r=7 best=1/18 cuts=1269 clique=4 it=19 t=1.0
+  p=3 r=7 best=1/16 cuts=1377 clique=4 it=21 t=1.1
+  p=3 r=7 best=1/14 cuts=1863 clique=4 it=29 t=1.4
+  p=3 r=7 best=1/12 cuts=3033 clique=4 it=40 t=2.1
+  p=3 r=7 best=1/10 cuts=4977 clique=4 it=61 t=3.2
+  optimal after 66 rounds, 5607 cuts, 117.3s
+RESULT 3 7 1/10
+1/10 cap 17/10 w 3/5 1/5 2/5 1 0 0 0 2/5 4/5 0 2/5 4/5
+1/10 cap 3/2 w 1/5 2/5 1/5 0 1 0 3/5 2/5 3/5 0 1 0
+1/10 cap 17/10 w 1/5 3/5 2/5 2/5 0 4/5 0 1 0 2/5 0 4/5
+1/8 cap 11/8 w 0 1/4 1/4 0 0 1 0 0 1 1/2 1/2 1/2
+1/10 cap 17/10 w 3/5 1/5 2/5 0 2/5 4/5 1 0 0 1 0 0
+1/8 cap 11/8 w 0 0 0 1/4 1 1/4 3/4 1/2 1/2 1/2 0 3/4
+1/10 cap 13/10 w 0 0 1/5 1 1/5 0 2/5 4/5 0 3/5 3/5 0

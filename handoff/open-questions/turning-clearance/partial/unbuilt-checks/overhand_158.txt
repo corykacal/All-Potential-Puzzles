@@ -1,0 +1,7 @@
+bar 15.8 mm, lift 2.25 mm: closing shapes [0, 819], free of overlap [0, 819], longest shape 1501 (271 mm)
+  to shape 0: joints [1, 3, 4, 5, 7, 8, 9, 11], 1009 turns tried, 144 blocked, 0 of 40320 orders work
+  to shape 819: joints [2, 3, 4, 6, 7, 8, 10, 11], 1013 turns tried, 147 blocked, 60 of 40320 orders work (1 in 672)
+
+real	2m24.130s
+user	3m52.428s
+sys	1m42.087s

@@ -1,0 +1,17 @@
+exact L=318 reorder=-1 replace=64 share=0.20126 N=2 N'=2  6:{4} 7:{5} 8:{2,6} 9:{2,6}{1,7}
+exact L=302 reorder=-1 replace=64 share=0.21192 N=2 N'=2  6:{4} 7:{5} 8:{3,6} 9:{2,6}{1,7}
+exact L=270 reorder=-1 replace=64 share=0.23704 N=2 N'=2  6:{4} 7:{5} 8:{4,6} 9:{2,6}{1,7}
+exact L=258 reorder=-1 replace=62 share=0.24031 N=2 N'=2  5:{1} 6:{4} 7:{1,5} 8:{4,6} 9:{2,6}{1,7}
+exact L=574 reorder=320 replace=-1 share=-0.00174 N=4 N'=4  5:{2} 6:{4} 8:{2,5}{1,6}
+exact L=242 reorder=-1 replace=60 share=0.24793 N=2 N'=2  5:{2} 6:{4} 7:{1,5} 8:{4,6} 9:{3,6}{1,7}
+exact L=186 reorder=-1 replace=50 share=0.26882 N=2 N'=2  5:{3} 6:{4} 7:{3,5} 8:{4,6} 9:{2,6}{1,7}
+exact L=170 reorder=-1 replace=46 share=0.27059 N=2 N'=2  4:{1} 5:{3} 6:{1,4} 7:{3,5} 8:{1,4,6} 9:{2,6}{1,7}
+exact L=138 reorder=-1 replace=38 share=0.27536 N=2 N'=2  4:{2} 5:{3} 6:{2,4} 7:{3,5} 8:{2,4,6} 9:{2,6}{1,7}
+exact L=188 reorder=-1 replace=52 share=0.27660 N=272 N'=2  3:{1} 5:{3} 6:{4} 7:{2,5} 8:{4,6} 9:{1,3,6}{7}
+exact L=188 reorder=-1 replace=52 share=0.27660 N=1040 N'=2 [wait] 3:{1} 5:{3} 6:{4} 7:{2,5} 8:{4,6} 9:{1,3,6}{7}
+upper L=176 reorder=-1 replace=49 share=0.27841 N=84240 N'=2 [wait] 3:{1} 4:{1} 5:{3} 6:{1,4} 7:{2,5} 8:{4,6} 9:{1,3,6}{7}
+exact L=172 reorder=-1 replace=48 share=0.27907 N=272 N'=2  3:{1} 4:{1} 5:{3} 6:{1,4} 7:{2,5} 8:{1,4,6} 9:{1,3,6}{7}
+exact L=172 reorder=-1 replace=48 share=0.27907 N=1040 N'=2 [wait] 3:{1} 4:{1} 5:{3} 6:{1,4} 7:{2,5} 8:{1,4,6} 9:{1,3,6}{7}
+exact L=140 reorder=-1 replace=40 share=0.28571 N=272 N'=2  3:{1} 4:{2} 5:{3} 6:{2,4} 7:{2,5} 8:{2,4,6} 9:{1,3,6}{7}
+exact L=140 reorder=-1 replace=40 share=0.28571 N=1040 N'=2 [wait] 3:{1} 4:{2} 5:{3} 6:{2,4} 7:{2,5} 8:{2,4,6} 9:{1,3,6}{7}
+n 9 rules 488885 tied 33762 looked 508667 several 46303 with long waits 11378 capped 0 largest reduced count 1024 best reorder 320 best share 0.28571

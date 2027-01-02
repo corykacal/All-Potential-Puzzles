@@ -1,0 +1,11 @@
+round trip b [1, 1]
+round trips [64, 64]
+simple puzzles from the cube: 5 [(8, 12), (7, 11), (6, 10), (6, 10), (5, 9)]
+second ineq fails []
+first n from which lb>=0.16n^2: 3402
+window [] [1, 4] 9 True
+ten cities 34 34 [(10, [(0, 1, 2, 3, 4)]), (4, [(0, 1, 3, 7, 9)]), (4, [(0, 4, 6, 7, 8)]), (0, [(0, 5, 6, 7, 8)]), (5, [(1, 3, 6, 8, 9)]), (8, [(2, 4, 6, 7, 9)]), (6, [(4, 6, 7, 8, 9)])]
+none [[(0, 5, 6, 7, 8)]]
+all [[(0, 1, 2, 3, 4)]]
+ring [[(1, 3, 6, 8, 9)]]
+one_plate Theorem 2 sizes ok to n=39
