@@ -66,7 +66,7 @@ Strengths are hand estimates.
 - **Gear heart:** keep turning and it solves itself.
 - **Loose balls that block turns:** the state is hidden.
 - **Closed chain of elbows, bead chain:** flops and jams, no clear stops.
-- **Maze groove on a post, ring on a carved column:** just a maze, worked blind.
+- **Maze groove on a post, ring on a carved column:** just a maze, worked blind. ([rough picture](../../classics/ring_post/rough.png))
 - **Opposed threads on one bolt, nut on a broken thread:** two things to vary, and it may bind.
 - **Broken rings that close on spokes:** 1,100 designs, 4 to 15 strokes, never a step back.
 - **Four sliding shards whose crack is the lock:** 25 million crack shapes, never a step back.
