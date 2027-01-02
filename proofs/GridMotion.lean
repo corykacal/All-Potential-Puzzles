@@ -1,17 +1,62 @@
 /-!
-WORK IN PROGRESS. Proved: `whole_steps`, the main theorem, for motions in small steps, its
-converse for solids `step_slides`, both together in `small_iff_whole`, the example
-`hook_needs_groups`, and `glide_whole_steps`, the main theorem for continuous motion on any line
-without gaps, and its converse in `glide_iff_whole` and `glide_iff_rounded`. The real numbers are
-built here as such a line. For rectangular blocks single parts are enough, in `single_steps` and
-`glide_iff_single`. Still missing: the final text of this header.
-
 Whole steps are enough.
 
 Take a puzzle whose parts are solids made of unit cubes. The parts can slide but never turn. The
 fixed box is one more part. Continuous motion, with many parts moving at once and at different
 speeds, reaches nothing that whole steps cannot reach. In a whole step one group of parts slides
-by one cell along one axis.
+by one cell along one axis. So a theorem about what whole steps can reach also holds for continuous
+sliding.
+
+For equal squares in the plane this is known. It is shown inside the proof of Lemma 13 of
+Abrahamsen, Buchin, Buchin, Kleist, Löffler, Schlipf, Schulz and Stade (2025), "Reconfiguration of
+unit squares and disks: PSPACE-hardness in simple settings", https://arxiv.org/abs/2412.21017, and
+it follows for a rectangular box from Theorem 3.5 of Alpert, Bauer, Kahle, MacPherson and Spendlove
+(2023), "Homology of configuration spaces of hard squares in a rectangle",
+https://arxiv.org/abs/2010.14480. This file adds parts of any shape made of cubes, parts of
+different sizes, any number of axes, and the converse.
+
+What is proved:
+* `whole_steps`: a motion in `n` small steps becomes a walk of whole steps between the rounded
+  ends. It takes at most two whole steps for every axis and small step. In a small step each part
+  moves by at most one cell along every axis, and any two cells of different parts keep one side on
+  which they are apart. The number of parts can be infinite, and the rules can be other than those
+  of solids, as long as they ask parts to stay whole numbers of cells ahead of each other.
+* `glide_whole_steps`: the same for every continuous motion of finitely many parts, without a
+  count.
+* `step_slides` and `walk_ride`, the converse: a whole step of solids is a continuous slide, and
+  every arrangement on the way is legal.
+* `glide_iff_whole`: continuous motion and whole steps join exactly the same whole arrangements.
+  `glide_iff_rounded` says the same for ends that are not whole. They are rounded down first.
+* `single_steps` and `glide_iff_single`: if every part that moves is a rectangular block, steps of
+  single blocks are enough. A group step becomes at most one step for every block. The fixed parts
+  can have any shape.
+* `hook_together` and `hook_needs_groups`: two hooked parts in the plane for which groups are
+  needed. Neither can move alone, and both together can.
+
+Parts that do not move in the motion, like the box, do not move in the steps. Shapes can be
+infinite, like the outside of a box. In `whole_steps` the parts can slide along the real numbers,
+along the whole numbers, or along a grid as fine as you like. Continuous motion needs a line without
+gaps. The real numbers are such a line, and they are built here from fractions.
+
+How the proof works. Two cells that do not overlap are at least one cell apart along some axis.
+Rounding every place down keeps this, because it keeps the order and commutes with whole shifts.
+When the rounded arrangement changes, every part first drops to the lower of its two places and
+then rises, one axis at a time. What keeps two cells apart lives on a single axis, and each axis is
+taken whole from one of the two ends. So nothing collides in between.
+
+Why a continuous motion splits into small steps. Two cells that overlap along an axis at some time
+still overlap along it a little before and after. For two parts and one axis, one short stretch of
+time serves all their cells at once. So near every time, any two cells of different parts keep a
+side on which they are apart. Time has no gaps, so finitely many such short stretches lead from the
+start to the end.
+
+Blocks go one at a time because the block that is furthest ahead has nothing of its own group in
+its way. The paper on unit squares named first puts its squares in the same order.
+
+This file covers sliding only, for parts that fill their cells exactly. The fixed parts sit at
+whole places. It says which arrangements can be reached. It does not cover turning, play between
+the parts, the number of steps for a continuous motion, travel distance, or loops in the space of
+arrangements.
 -/
 
 namespace GridMotion

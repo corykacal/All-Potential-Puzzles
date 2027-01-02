@@ -70,10 +70,10 @@
 - for: M A
 
 ### grid_motion
-- status: draft
-- where: research/universal/two_keys.md
-- says: For translating parts made of unit cubes every continuous motion between grid positions can be replaced by steps that slide a group of parts one full cell along one axis.
-- limits: Parts only translate. Steps move groups, and hooked parts need them. Rectangular blocks can move one at a time. For equal squares in the plane the rounding argument was published earlier (`sliding_squares` in known.md).
+- status: lean
+- where: proofs/GridMotion.lean `glide_iff_rounded` `glide_iff_whole` `whole_steps` `glide_iff_single` `hook_needs_groups`; research/universal/two_keys.md
+- says: For parts made of unit cubes that only translate, a continuous motion joins two arrangements exactly when steps that slide a group of parts one full cell along one axis join the rounded arrangements. Shapes, sizes and the number of axes are free. Rectangular blocks can move one at a time. A motion in n small steps needs at most 2n whole steps for every axis.
+- limits: Parts only translate and fill their cells exactly. Parts that never move sit at whole places. Hooked parts need group steps. A continuous motion gets no bound on the number of steps, and loops and travel distance are not covered. For equal squares in the plane the rounding argument was published earlier (`sliding_squares` and `hard_squares` in known.md).
 - for: M T
 
 ### free_rules

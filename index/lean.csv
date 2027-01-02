@@ -56,6 +56,7 @@ GateTiming,censusComplete timing,With n at most 2k+1 the k-switch timing histogr
 GateTransport,census histogram,Parity trades transfer through staircase products,,O
 GraphReadout,listed batch_detect,Two-color involution probe detects an edge of any listed graph,,word
 Greedy,common repeated,Earliest-choice embedding of visits decides whether a tape contains a word,,cost
+GridMotion,glide_iff_rounded glide_iff_whole whole_steps glide_iff_single hook_needs_groups,Continuous sliding of solids made of unit cubes joins two arrangements exactly when steps of one group by one cell along one axis join the rounded ones; rectangular blocks can move one at a time and hooked parts need groups,,M T
 History,exact_minimum tight_iff,Least walk length under a signed history constraint and its equality cases,,cost
 IntegerPenalty,zero_valid sharp,Uniform loss turning rational budget tests into whole-number ones,,limit
 Interfaces,one_setting one_button,Composition of ordered stages and when one setting or one button controls them all,,A
