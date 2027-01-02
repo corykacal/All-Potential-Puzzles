@@ -59,12 +59,12 @@ function radii(mesh,z) {
 function checkThread(spindle,cap,seat,spec) {
   const {length,pitch,boreDepth,radialClearance}=spec;
   assert.equal(spec.hand,"right");
-  near(pitch,2.4); near(length,8.4); near(radialClearance,.32);
+  near(pitch,2.4); near(length,8.4); assert.ok(radialClearance>.319 && radialClearance<.501);
   near(G.bounds(spindle.v).hi[2],seat+length);
   const {lo,hi}=G.bounds(cap.v);
   near(lo[2],seat);
   assert.ok(boreDepth-length>=.79 && hi[2]-seat-boreDepth>=1.99);
-  assert.ok(Math.max(...radii(cap,seat+boreDepth-.01))<4.2);
+  assert.ok(Math.max(...radii(cap,seat+boreDepth-.01))<3.8+radialClearance+.08);
   assert.ok(Math.min(...radii(cap,seat+boreDepth+.01))>8);
   // The shoulder must stop the cap before it clamps a disc.
   const stop=Math.min(...radii(spindle,seat-.01)), mouth=Math.max(...radii(cap,seat+.01));
@@ -83,13 +83,13 @@ function checkThread(spindle,cap,seat,spec) {
       if (i-turn>=n && i<3*n) near(gap,radialClearance,.07);
     }
   }
-  assert.ok(min>.24,`minimum sampled thread gap ${min} mm`);
+  assert.ok(min>radialClearance-.08,`minimum sampled thread gap ${min} mm`);
   // A straight pull by half a pitch instead must catch two full turns.
   // This also rejects a pair of plain cylinders with a matching gap.
   for (let j=0;j<n;j++) for (const start of [n,2*n]) {
     let overlap=0;
     for (let i=start;i<start+n;i++) overlap=Math.max(overlap,male[i][j]-female[i-n/2][j]);
-    assert.ok(overlap>.4,`insufficient engagement on ray ${j}`);
+    assert.ok(overlap>.72-radialClearance,`insufficient engagement on ray ${j}`);
   }
   return min;
 }
@@ -151,3 +151,14 @@ function verify(params,mark) {
 }
 verify({profile:"Nested",discs:2,levels:5,pairs:1,thickness:2,diameter:3,gap:.2,play:.15},"none");
 verify({profile:"Nested",discs:6,levels:13,pairs:1,thickness:4,diameter:3.8,gap:.5,play:.4},"specs");
+
+// The cap follows the pin gap in the present design. Shared version 1 links
+// keep .32 mm at every gap.
+for (const [gap,want] of [[.2,.32],[.4,.4],[.5,.5]]) {
+  const r=PuzzleLab.generate("dials",1,1,42,{gap}), old=PuzzleLab.generate("dials",1,1,42,{gap},undefined,undefined,true);
+  near(r.recipe.fastener.radialClearance,want); near(old.recipe.fastener.radialClearance,.32);
+  const [spindle,cap]=r.plates.flat().map(assembled).filter(p=>p.name==="Spindle" || p.name==="Cap");
+  const top=3+r.layout.tracks.length*r.recipe.params.thickness;
+  const min=checkThread(spindle,cap,top+r.recipe.fastener.axialPlay,r.recipe.fastener);
+  console.log(`Pin gap ${gap} mm, cap clearance ${want} mm passed. Minimum sampled thread gap ${min.toFixed(3)} mm.`);
+}

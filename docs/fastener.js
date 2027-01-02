@@ -5,7 +5,7 @@
   "use strict";
   const G=PuzzleGeometry;
   const pitch=2.4, length=8.4, boreDepth=9.2, capHeight=boreDepth+2;
-  const radialClearance=0.32, axialPlay=0.45;
+  const axialPlay=0.45;
   const angles=G.range(72).map(i=>i*G.tau/72);
   const ring=radius=>angles.map(a=>{
     const r=radius(a);
@@ -35,7 +35,7 @@
     return G.part("Spindle",G.loft(...sections),color,[0,0,(seat+length-base)/2]);
   }
 
-  function cap(seat) {
+  function cap(seat,radialClearance) {
     const grip=ring(a=>9.2+0.4*Math.cos(18*a));
     const sections=[
       [G.circle(8.2),0],[G.circle(8.8),0.7],[grip,1.6],
@@ -58,7 +58,10 @@
     if (i<0 || result.parts[i+1]?.name!=="Pin") throw Error("Expected the Dials spindle and pin.");
     const seat=3+result.layout.tracks.length*recipe.params.thickness+axialPlay;
     const shaft=spindle(seat,recipe.mark!=="none",result.parts[i].color);
-    const lid=cap(seat);
+    // The cap loosens with the pin. Past 0.5 mm the thread would lose its hold.
+    // Version 1 links keep the cap they were shared with.
+    const radialClearance=recipe.version===1?.32:Math.min(.5,Math.max(.32,recipe.params.gap));
+    const lid=cap(seat,radialClearance);
     // The initial frame shares result.parts. Keep the pin last for motion.
     const poses=new Set([result.parts,...result.walkthrough.map(s=>s.parts)]);
     for (const parts of poses) parts.splice(i,1,shaft,lid);
