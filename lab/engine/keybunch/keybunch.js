@@ -4,7 +4,7 @@
 // lo[s] to hi[s]: a tooth pointing up needs the ring high, a tooth pointing down
 // needs it low. All three keys are in the same ring, so at every moment one
 // height must suit all of them. That is the shared height law of
-// research/height_bounds.md.
+// research/travel/height_bounds.md.
 (() => {
   "use strict";
   const {engines,random}=PuzzleLab,range=n=>Array.from({length:n},(_,i)=>i),BIG=99;

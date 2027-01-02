@@ -1,57 +1,74 @@
 # Flower Bed
 
-Two raised blocks are the middles of two flowers. Their eight petals, four with rays and four
-with rings, lie mixed up in the streets between four blocks. Bring every petal home.
+Two flowers have lost some of their petals. Four petals have rays and four have rings, and they lie
+mixed up in the streets between two flower middles and two lawns. Slide every petal home.
+
+![Start](start.png) ![Win](win.png)
 
 ## How to play
 
 1. Push a petal along its street. Its flat side stays against its own block.
 2. At a corner of that block it swings round like a door. It can turn no other way.
 3. To change blocks, push it straight over a crossing. The next block then holds it.
-4. Win when both raised blocks have four matching petals. Green hedges shut streets and make it harder.
+4. Win when both flowers have four matching petals. Hedges shut streets and make it harder.
 
-One move is one petal, slid as far as you like. Level 0 needs 4 moves, level 1 needs 8, level 2 needs 13
-and level 3 needs 20. All are the fewest possible. The longest start on any board tried needs 26.
+One move is one petal, slid as far as you like.
+
+| Level | Hedges | Fewest moves | Petals away at the start | Lazy play: half are done within |
+|---|---|---|---|---|
+| 0 | 2 | 4 | 3 | 135 moves |
+| 1 | 2 | 8 | 6 | 851 moves |
+| 2 | 3 | 13 | 6 or 7 | over 2,000 |
+| 3 | 4 | 20 | 6 or 7 | over 2,000 |
+
+Lazy play takes any move that brings a petal home and wanders otherwise. A player who only moves at random
+did not finish once in 2,000 moves at any level.
 
 ## The theorem
 
-A half-disc is the simplest answer to the moving sofa problem: it fills a street and still gets
-round a corner, by turning about the corner it leans on. Nothing else turns. So going round keeps
-a petal's block, and only going straight over a crossing changes it. That splits every route into turns
-about one block and changes of block, the split of place and motion described in `research/rotations.md`.
+A half-disc is the simplest answer to the moving sofa problem: it fills a street and still gets round a corner,
+by turning about the corner it leans on. Nothing else turns. So going round keeps a petal's block, and only going straight
+over a crossing changes it. Every route splits into turns about one block and changes of block, the split of place
+and motion described in `research/background/rotations.md`.
 
-## Rule for a solver
+## The rule for a solver
 
-The town is 7 by 7 squares, each one street wide. Blocks cover 2 by 2 squares, streets 2 by 1, crossings 1.
+The bed is 7 by 7 squares, each one street wide. Blocks cover 2 by 2 squares, streets 2 by 1, crossings 1.
 A petal covers two squares in a line and leans on a block beside them. It slides one square if the next one is free
 and it still touches a block on that side. When the middle of its flat side is at a corner of its block
-it may swing round it if the square round the corner is free.
+it may swing round that corner if the square beyond is free. Stops half way over a crossing count.
 
 ## Print and assembly
 
-Board 1, blocks 4, petals 8, hedges up to 4. No supports, no glue, no plug. Hedges print upside down, the rest as they stand.
+One board 135 mm square, two flower middles, two lawns, eight petals and up to four hedges. No supports, no glue, no plug.
+Hedges print upside down, the rest as they stand. All parts together are a little too long for one 220 mm plate.
 
 1. Lay the petals in the streets, flat side to a block, and slide them out under the rim.
-2. Press the four blocks straight down on their posts. Their lips now hold every petal in.
-3. Press the hedges into the holes in the floor.
+2. Press the two middles and the two lawns straight down on their posts. Their lips now hold every petal in.
+3. Press the hedges into the holes in the floor. A pen from below pushes them out again.
 
 A new puzzle needs no new plastic. Move the hedges and slide the petals to the new start.
 
 ## Checked by computer
 
-`check.js` at levels 0 and 3, seed 42: goes together by straight pulls, every legal move tried is free, every blocked
-move tried is stopped by 2.9 mm or more. `test.js` replays levels 0 to 3 in a second model. It proves the length shortest at
-level 0 only. The lengths at levels 1 to 3 come from one full search.
-
-Tipping was tried with a short random shake in all six directions at the middle crossing, on a formula copy of the shapes
-and not on the printed meshes. With a 1.6 mm lip the petal came out. With the 3.3 mm lip used here it stayed in, at gaps of
-0.35 and 0.55 mm. That is evidence and not a proof.
+- `check.js 42` at levels 1 and 3: prints without supports, goes together by straight pulls, legal moves run free and every blocked
+  move tried is stopped by 2.7 mm of plastic or more, also with every gap 0.15 mm smaller and 0.2 mm larger. At level 0 the same
+  without the gap changes, at five seeds. `check.js --many 5` passes at every level.
+- `test.js`: a second model written from this page allows exactly the same moves along nine solutions. With the straight way
+  over a crossing shut, a start cannot be solved.
+- `prove.js`: the second model searches outward from the finished bed and proves every stored start shortest.
+- Tipping: one petal was shaken at random in all six directions inside the real meshes, at 28 places round a corner, a side
+  crossing and the middle crossing, with gaps of 0.35 and 0.55 mm. It never came out. It rose 1.8 mm at most, over the middle crossing.
+  With a lip of 1.6 mm in place of 3.3 mm the same test does tip it out there. This is a search, not a proof.
+- Corner friction, by simple statics: pushed straight on at the middle of the petal it swings round by itself while friction is under 0.6.
+  Pushed close to the block the limit is 0.35. A swing begun up to 1.9 mm too early slides itself into line at friction 0.4. Begun earlier, it can wedge
+  until the petal is pushed on a little.
 
 ## Not checked
 
-Nothing has been printed. The builds with fatter and thinner parts and the many-seed run are not done yet. Friction at the corners, the feel of the press fit and wear are unknown.
+Nothing has been printed. The feel, the hold of the pressed parts, wear and play by real people are unknown.
 
 ## Similar things
 
-Sliding block puzzles and rotating mazes are old. No sliding puzzle with half-disc pieces that turn about the blocks they
-lean on was found in a short search, which proves little.
+Sliding block puzzles are old, and so are mazes that allow turns one way only. No sliding puzzle with half-disc pieces that turn about the blocks they
+lean on turned up in a few short searches, which proves little.

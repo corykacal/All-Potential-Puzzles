@@ -7,7 +7,7 @@
 (() => {
   "use strict";
   if (!globalThis.PuzzleSolid && typeof require==="function") require("../../../docs/solid.js");
-  const {disc,rect,union,difference,intersection,transform,offset,stack,distance}=PuzzleSolid;
+  const {disc,rect,union,difference,intersection,transform,offset,stroke,stack,distance}=PuzzleSolid;
   const deg=Math.PI/180, cos30=Math.cos(30*deg), range=n=>Array.from({length:n},(_,i)=>i);
   const polar=(r,a)=>[r*Math.cos(a*deg),r*Math.sin(a*deg)];
   // Heights from the table up. The base plate is 6 thick, posts stand on it.
@@ -44,6 +44,18 @@
   // Height of the finished hill above the base plate.
   const hill=(s,x,y)=>s.top-s.dome+Math.sqrt(Math.max(0,s.dome**2-x*x-y*y));
 
+  // A number sunk in the foot of each post and in the base under it. They meet in
+  // the dome pose. The centre has a dot. Seen from below the number reads right.
+  const digits=[null,[[[-.9,1.2],[.2,2.1],[.2,-2.1]]],[[[-1.4,2.1],[1.4,2.1],[1.4,0],[-1.4,0],[-1.4,-2.1],[1.4,-2.1]]],
+    [[[-1.4,2.1],[1.4,2.1],[1.4,-2.1],[-1.4,-2.1]],[[-.8,0],[1.4,0]]],[[[-1.4,2.1],[-1.4,0],[1.4,0]],[[1.4,2.1],[1.4,-2.1]]],
+    [[[1.4,2.1],[-1.4,2.1],[-1.4,0],[1.4,0],[1.4,-2.1],[-1.4,-2.1]]],[[[1.4,2.1],[-1.4,2.1],[-1.4,-2.1],[1.4,-2.1],[1.4,0],[-1.4,0]]]];
+  const deepMark=.8;
+  function mark(k,mirror) {
+    const a=k?60*(k-1)+210:30, [dx,dy]=polar(18.1,a);
+    const shape=k?stroke(digits[k].map(l=>l.map(([x,y])=>[mirror?-x:x,y])),1,12):disc(0,0,1.4,24);
+    return transform(shape,{rotate:(a-90)*deg,dx,dy});
+  }
+
   // One post in its own frame, standing at angle 60(k-1) from the centre.
   function post(k,layout,s) {
     const o=outline(layout.corners[k],layout.flats[k],s), a=60*(k-1), [cx,cy]=k?polar(s.pitch,a):[0,0];
@@ -53,33 +65,35 @@
     const rb=base.hub+.5, ledge=rb+s.bore-s.hole+1.5;          // above the post's foot
     const cone=(x,y)=>rb+Math.max(0,s.bore-Math.hypot(x,y));
     const roofAt=ledge+4.6, far=s.chamber/cos30, roof=(x,y)=>roofAt+Math.min(far-5,far-Math.hypot(x,y));
-    const dips=k?[]:dial.dips, solid=k?o:difference(o,...dips), step=2.2;
+    const dips=k?[]:dial.dips, sign=mark(k,true), solid=difference(o,sign,...dips), step=2.2;
     const mesh=stack([
       {region:difference(solid,bore),z0:(x,y)=>fall(x,y,low),z1:top,step},
-      {region:difference(bore,chamber),z0:cone,z1:k?top:dial.floor(s,k),step},
+      {region:sign,z0:deepMark,z1:top,step},
+      {region:difference(bore,chamber),z0:cone,z1:k?top:dial.floor(s),step},
       {region:difference(chamber,hole),z0:cone,z1:ledge,step},
-      {region:chamber,z0:roof,z1:k?top:dial.floor(s,k),step},
-      ...(k?[]:[{region:dial.bar,z0:base.hub+22,z1:top,step},{region:difference(union(...dips),bore),z0:(x,y)=>fall(x,y,low),z1:dial.floor(s,k),step}])
-    ],{creases:[...o.flatMap(l=>[closed(inset(l,high)),closed(inset(l,low))]),ring(5,36)]});
+      {region:chamber,z0:roof,z1:k?top:dial.floor(s),step},
+      ...(k?[]:[{region:dial.bar,z0:base.hub+22,z1:top,step},{region:difference(union(...dips),bore),z0:(x,y)=>fall(x,y,low),z1:dial.floor(s),step}])
+    ],{creases:[...o.flatMap(l=>[closed(inset(l,high)),closed(inset(l,low))]),ring(5,36),...(k?[]:[ring(dial.foot,72)])]});
     return {mesh,top};
   }
   // A dial sunk in the summit: two finger dips with a bar between them.
   const dial=(()=>{
-    const R=16, half=3.5, deep=8.5, soft=.8, disk=disc(0,0,R,72);
+    const R=16, half=3.5, deep=8.5, lean=1.8, foot=R-deep/lean, disk=disc(0,0,R,72);
     const dips=[1,-1].map(m=>intersection(disk,rect(-R-1,m>0?half:-R-1,R+1,m>0?R+1:-half)));
-    return {R,half,dips,bar:intersection(disk,rect(-R-1,-half,R+1,half)),floor:s=>(x,y)=>hill(s,x,y)-Math.min(deep,1.8*(R-Math.hypot(x,y)))};
+    return {foot,dips,bar:intersection(disk,rect(-R-1,-half,R+1,half)),floor:s=>(x,y)=>hill(s,x,y)-Math.min(deep,lean*(R-Math.hypot(x,y)))};
   })();
   function plate(layout,s) {
     const spots=range(7).map(k=>k?polar(s.pitch,60*(k-1)):[0,0]), R=s.pitch+s.sharp+base.margin;
     const slot=([x,y])=>rect(x-clip.nose-.35,y-clip.wide/2-.35,x+clip.nose+.35,y+clip.wide/2+.35);
     const pocket=([x,y])=>rect(x-clip.bar/2-.3,y-clip.wide/2-.35,x+clip.bar/2+.3,y+clip.wide/2+.35);
-    const edge=disc(0,0,R,144), slots=spots.map(slot), hubs=union(...spots.map(([x,y])=>disc(x,y,s.hub,72)));
+    const edge=difference(disc(0,0,R,144),disc(R+.6,0,2.4,24)), signs=spots.map(([dx,dy],k)=>transform(mark(k),{dx,dy})), slots=spots.map(slot), hubs=union(...spots.map(([x,y])=>disc(x,y,s.hub,72)));
     const rim=(c,x,y)=>Math.max(0,c-(R-Math.hypot(x,y))), near=(x,y)=>Math.min(...spots.map(([u,v])=>Math.hypot(x-u,y-v)));
     const top=base.plate+base.hub, ease=(x,y)=>Math.max(0,1-(s.hub-near(x,y)));
     const around=(r,[x,y])=>ring(r,72).map(([u,v])=>[u+x,v+y]);
     return stack([
       {region:difference(edge,...spots.map(pocket)),z0:(x,y)=>rim(.8,x,y),z1:base.pocket},
-      {region:difference(edge,...slots),z0:base.pocket,z1:(x,y)=>base.plate-rim(1.2,x,y)},
+      {region:difference(edge,...slots,...signs),z0:base.pocket,z1:(x,y)=>base.plate-rim(1.2,x,y)},
+      {region:union(...signs),z0:base.pocket,z1:base.plate-deepMark},
       {region:difference(hubs,...slots),z0:base.plate-1,z1:(x,y)=>top-ease(x,y)}
     ],{creases:[ring(R-.8,144),ring(R-1.2,144),...spots.map(q=>around(s.hub-1,q))]});
   }

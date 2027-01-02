@@ -23,6 +23,10 @@ test("Print faults are found, and good shapes pass",()=>{
   assert.match(kinds(part("Mushroom",S.layers([{region:S.rect(0,0,5,5),z0:0,z1:8},{region:S.rect(-5,-5,10,10),z0:8,z1:11}]))),/overhang/);
   assert.match(kinds(part("Thin",slab(0,0,0,20,.8,10))),/thin/);
 });
+test("A part that starts in mid air is an island",()=>{
+  const leg=S.rect(0,0,5,10),hang=S.rect(10,0,14,10);
+  assert.match(kinds(part("Table",S.layers([{region:leg,z0:0,z1:8},{region:[...leg,...hang],z0:8,z1:12},{region:S.rect(0,0,25,10),z0:12,z1:15}]))),/island/);
+});
 test("Straight pushes",()=>{
   const A=slab(0,0,0,10,10,5);
   const r=straight(A,slab(30,6,0,5,20,5),[30,0,0]); near(r.width,4,.2); near(r.at,20,1e-6);

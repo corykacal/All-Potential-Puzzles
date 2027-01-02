@@ -105,7 +105,20 @@ for (let level=0;level<4;level++) for (const seed of [42,7,1234]) {
 for (const s of sizes) say(s);
 assert(texts.size>=10,"seeds must give different boxes");
 
-// 4. A wrong claim must be caught: with one wall of the room taken away the count changes.
+// 4. The whole table, not only the seeds above. Levels 1 to 3 need false finished boxes to fall for.
+{
+  let boxes=0,real=0,paper=0;
+  for (const [text,slides,fits,ways] of StopperRule.table) {
+    const {blocks,hole}=cellsOf(text),{found,solid}=finished(blocks,hole),can=found.map(f=>unbuild(f,solid)).filter(n=>n>=0);
+    assert.deepEqual([found.length,can.length,Math.min(...can)],[fits,ways,slides],"table entry "+text);
+    if (ways===1) assert(fits>1,"no false finished box in "+text);
+    boxes++; real+=can.length; paper+=found.length;
+  }
+  assert.equal(new Set(StopperRule.table.map(r=>r[0])).size,boxes,"every box is listed once");
+  say("whole table: "+boxes+" boxes, "+paper+" finished boxes on paper, "+real+" can be built");
+}
+
+// 5. A wrong claim must be caught: with one wall of the room taken away the count changes.
 {
   const {result}=load(here,{seed:42,level:2}),{blocks,hole}=cellsOf(result.layout.cells),{found}=finished(blocks,hole);
   const open=plastic([0,1,2,3,4,5,6,7,8].map(i=>[i%3,Math.floor(i/3)]));
@@ -113,7 +126,7 @@ assert(texts.size>=10,"seeds must give different boxes");
   assert(more>result.layout.ways,"without the lid more of the finished boxes can be built");
   say("lid removed: "+more+" of "+found.length+" can be built, with it "+result.layout.ways+". The lid does the work");
 }
-// 5. Real sizes: block against block, block against wall, flatness of the top.
+// 6. Real sizes: block against block, block against wall, flatness of the top.
 {
   const {result}=load(here,{seed:42,level:2}),p=result.recipe.params,s=StopperMesh.sizes(p);
   const cube=p.pitch-p.clearance,box=result.parts.find(q=>q.name==="Box").size;

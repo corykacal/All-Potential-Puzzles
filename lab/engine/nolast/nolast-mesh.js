@@ -5,11 +5,13 @@
 (() => {
   "use strict";
   if (typeof require==="function" && !globalThis.PuzzleSolid) require("../../../docs/solid.js");
-  const {union,difference,intersection,offset,stack,within,distance}=PuzzleSolid;
-  const z={tab:8,top:14,stitch:.8}, tab={wide:8.2,long:9,back:4,draft:Math.tan(4*Math.PI/180),round:2,spare:.35,gable:3.6,steep:1.2};
+  const {union,difference,intersection,stack,within,distance}=PuzzleSolid;
+  const z={tab:10.5,top:16.5,stitch:.8}, tab={wide:8.2,long:9,back:4,draft:Math.tan(4*Math.PI/180),round:2,spare:.35,gable:3.6,ridge:3.42,steep:1.2};
   const edge={top:1.1,bottom:.4}, stitch={half:7,wide:2.4}, tau=2*Math.PI;
-  const closed=region=>region.map(l=>[...l,l[0]]);
-
+  // Every outline moved inwards by d, as guide lines for a chamfer.
+  const inset=(region,d)=>region.map(l=>{
+    const n=l.map(([x,y],i)=>{ const [a,b]=l[(i+1)%l.length],L=Math.hypot(a-x,b-y)||1; return [(y-b)/L,(a-x)/L]; });
+    const r=l.map(([x,y],i)=>{ const p=n[(i+l.length-1)%l.length],q=n[i],k=d/Math.max(.4,1+p[0]*q[0]+p[1]*q[1]); return [x+k*(p[0]+q[0]),y+k*(p[1]+q[1])]; }); return [...r,r[0]]; });
   // Outlines fit a box of `size` mm and are centred on their own middle.
   const raw={
     heart:()=>Array.from({length:180},(_,i)=>{ const t=tau*i/180; return [16*Math.sin(t)**3,13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)]; }),
@@ -29,13 +31,13 @@
     const r=[even.map((_,i)=>g.reduce((o,x,j)=>{ const q=even[(i+j-R+N)%N]; return [o[0]+x*q[0]/W,o[1]+x*q[1]/W]; },[0,0]))];
     memo.set(key,r); return r;
   }
-  // Depth inside the outline in mm, negative outside, from a 1 mm grid.
+  // Depth inside the outline in mm, negative outside, from a 2 mm grid.
   const fields=new Map();
   function field(shape,size) {
     const key=shape+size; if (fields.has(key)) return fields.get(key);
-    const all=outline(shape,size),d=distance(all),R=Math.ceil(size/2)+12,N=2*R+1,g=new Float32Array(N*N),pts=[];
-    for (let j=0;j<N;j++) for (let i=0;i<N;i++) { const x=i-R,y=j-R,q=d(x,y); g[j*N+i]=within(all,x,y)?q:-q; if (q>0 && g[j*N+i]>0 && i%4===0 && j%4===0) pts.push([x,y]); }
-    const depth=(x,y)=>{ const u=x+R,v=y+R,i=Math.floor(u),j=Math.floor(v); if (i<0||j<0||i>=N-1||j>=N-1) return -99; const a=u-i,b=v-j,k=j*N+i; return (1-b)*((1-a)*g[k]+a*g[k+1])+b*((1-a)*g[k+N]+a*g[k+N+1]); };
+    const all=outline(shape,size),d=distance(all),R=Math.ceil(size/4)+6,N=2*R+1,g=new Float32Array(N*N),pts=[];
+    for (let j=0;j<N;j++) for (let i=0;i<N;i++) { const x=2*(i-R),y=2*(j-R),q=d(x,y),into=within(all,x,y); g[j*N+i]=into?q:-q; if (into && i%2===0 && j%2===0) pts.push([x,y]); }
+    const depth=(x,y)=>{ const u=x/2+R,v=y/2+R,i=Math.floor(u),j=Math.floor(v); if (i<0||j<0||i>=N-1||j>=N-1) return -99; const a=u-i,b=v-j,k=j*N+i; return (1-b)*((1-a)*g[k]+a*g[k+1])+b*((1-a)*g[k+N]+a*g[k+N+1]); };
     const f={all,depth,pts}; fields.set(key,f); return f;
   }
   // The cell of seed i: every point nearer to it than to any other seed.
@@ -61,7 +63,13 @@
     const c=Math.abs(seam[0]*dir[1]-seam[1]*dir[0]),half=b=>(tab.wide/2-tab.draft*b)/c,L=tab.long+more;
     const q=(a,b)=>[at[0]+a*seam[0]+b*dir[0],at[1]+a*seam[1]+b*dir[1]];
     const p=[q(-half(-tab.back),-tab.back),q(half(-tab.back),-tab.back),q(half(L),L),q(-half(L),L)];
-    return ridge?rounded(p,tab.gable-grow,grow-tab.gable,0):rounded(p,tab.round,grow);
+    return ridge?[p,tab.round]:rounded(p,tab.round,grow);
+  }
+  // Lines where a gable over a tongue bends: the foot of its flat top, and the
+  // four hips that run from the round corners up to it.
+  function hips(t,grow,more,deep) {
+    const [p,r]=tongue(t,grow,more,true),inner=rounded(p,deep-grow,grow-deep,0)[0],foot=rounded(p,r,-r,0)[0];
+    return [[...inner,inner[0]],...inner.map((q,i)=>[foot[i],q])];
   }
   function groove({at,dir}) {
     const a=Math.atan2(dir[1],dir[0]),loop=[]; for (const s of [1,-1]) for (let k=-6;k<=6;k++) { const t=a+(s<0?Math.PI:0)+k*Math.PI/12; loop.push([at[0]+s*stitch.half*dir[0]+stitch.wide/2*Math.cos(t),at[1]+s*stitch.half*dir[1]+stitch.wide/2*Math.sin(t)]); }
@@ -74,25 +82,25 @@
       const high=intersection(all,cell(layout.seeds,i,gap/2));
       const mine=layout.tabs.filter(t=>t.from===i),theirs=layout.tabs.filter(t=>t.to===i);
       const holes=theirs.map(t=>tongue(t,gap,tab.spare)),tongues=mine.map(t=>tongue(t));
-      const body=difference(high,...holes),low=difference(union(high,...tongues),...holes),roof=intersection(high,union(...holes));
+      const body=difference(high,...holes),low=difference(union(high,...tongues),...holes);
       const marks=layout.tabs.filter(t=>t.from===i||t.to===i).map(groove);
-      const ridges=[...theirs.map(t=>tongue(t,gap,tab.spare,true)),...mine.map(t=>tongue(t,0,0,true))];
-      return {high,body,low,roof,marks,holes,tongues,ridges,out:difference(union(...tongues),...holes)};
+      const ridges=[...theirs.flatMap(t=>hips(t,gap,tab.spare,tab.gable)),...mine.flatMap(t=>hips(t,0,0,tab.ridge))];
+      return {high,body,low,marks,holes,tongues,ridges,out:difference(tongues.flat(),...holes)};
     });
   }
   function piece(r,gap) {
-    const grooves=intersection(r.high,union(...r.marks)),d=distance(r.high),b=distance(r.low),h=distance(r.holes.flat()),t=distance(r.tongues.flat());
+    const d=distance(r.high),b=distance(r.low),h=distance(r.holes.flat()),t=distance(r.tongues.flat());
     // One chamfer for roof and grooves, so a groove never stands above the roof.
     const top=(x,y)=>{ const e=d(x,y); return e>edge.top-.02?z.top:z.top-edge.top+e; },floor=(x,y)=>Math.min(z.top-z.stitch,top(x,y));
     const foot=(x,y)=>{ const e=b(x,y); return e>edge.bottom-.02?0:edge.bottom-e; };
     // Tabs and sockets have gables 40 degrees from upright, so nothing needs a bridge.
-    const slope=(e,high)=>e>tab.gable-.02?high:high-tab.steep*(tab.gable-e),under=(x,y)=>slope(h(x,y),z.tab),crown=(x,y)=>slope(t(x,y),z.tab-gap);
+    const slope=(e,high,g)=>e>g-.02?high:high-tab.steep*(g-e),under=(x,y)=>slope(h(x,y),z.tab,tab.gable),crown=(x,y)=>slope(t(x,y),z.tab-gap,tab.ridge);
     return stack([
       {region:r.body,z0:foot,z1:floor},
       {region:r.high,z0:under,z1:floor},
-      {region:difference(r.high,grooves),z0:z.tab,z1:top},
+      {region:difference(r.high,...r.marks),z0:z.tab,z1:top},
       {region:r.out,z0:foot,z1:crown}
-    ],{creases:[...closed(offset(r.high,-edge.top,8)),...closed(offset(r.high,-(edge.top-z.stitch),8)),...closed(offset(r.low,-edge.bottom,8)),...r.ridges.flatMap(closed)]});
+    ],{creases:[...inset(r.high,edge.top),...inset(r.high,edge.top-z.stitch),...inset(r.low,edge.bottom),...r.ridges]});
   }
   function parts(layout,gap,places) {
     return regions(layout,gap).map((r,i)=>{

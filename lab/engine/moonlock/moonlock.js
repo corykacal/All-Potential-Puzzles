@@ -43,43 +43,91 @@
     }
     return list;
   }
-  // Lazy players. greedy: show the lid a bite whenever some free moon can, else turn
-  // any free moon at random. Returns the middle number of turns over some games.
-  function lazy(V,start,rand,greedy,games=41,cap=3000) {
-    const runs=[];
-    for (let g=0;g<games;g++) {
-      const o=[...start]; let n=0,last=-1;
-      while (n<cap && !open(V,o)) {
-        let f=six.filter(i=>free(V,o,i)); if (f.length>1) f=f.filter(i=>i!==last);
-        const good=greedy?f.filter(i=>!(V[i][o[i]]&LID) && V[i].some(v=>v&LID)):[];
-        const i=(good.length && rand(4)?good:f)[rand(good.length && f.length?Math.min(good.length,f.length):f.length)]??f[0];
-        const to=six.filter(t=>t!==o[i] && (!good.includes(i) || V[i][t]&LID)); o[i]=to[rand(to.length)]; last=i; n++;
-      }
-      runs.push(n);
-    }
-    return runs.sort((a,b)=>a-b)[games>>1];
-  }
-
   // ---- Generator ----
-  // [fewest, most turns, moons free on average, sets to compare]
-  const levels=[[4,6,2.2,1],[7,8,2.2,3],[10,11,2,3],[13,15,1.9,2]];
+  // There are 253034 different sets of six moons, if turning or mirroring the whole ring
+  // does not count. All were solved. 111740 can open, and the deepest needs 19 turns.
+  // Most need 7 to 13, so random search finds those. The rest are listed here by the turns
+  // they need. One letter is one moon, six letters are one set. Sets that leave few moons
+  // free were left out, except at 18 and 19 turns, where all are listed.
+  const necklaces={a:1,b:3,c:5,d:7,e:9,f:11,g:13,h:15,i:21,j:23,k:27,l:31};
+  const rare={
+    5:"dddhhhddhdhhddhhhhdhdhdhdhdhhhdhhdhhdhhhhhhhhhhh",
+    6:"bhdhhhbhhdhhbhhhhhcddhhhcdhdhhcdhhdhcdhhhdcdhhhhchddhhchdhdhchdhhhchhdhhchhhhhddddhiddddhjddddjj"+
+      "dddhdidddhdjdddhhidddhhjdddhhkdddhihdddhjhdddhjjdddhkhdddjdjdddjdkdddjhjdddjhkdddjjjdddkhkddfhhh"+
+      "ddghhhddhddiddhddjddhdhiddhdhjddhdhkddhdihddhdjhddhdjjddhdkhddhfhhddhghhddhhdiddhhdjddhhdkddhhhi"+
+      "ddhhhjddhhhkddhhihddhhjhddhhjjddhhkhddhjdjddhjdkddhjhjddhjhkddhjjhddhjjjddhkdjddhkdkddhkhjddhkhk"+
+      "ddjddjddjddkddjdhjddjdhkddjdjjddjhdkddjhhjddjhhkddjhjjddjjdkddjjhkddjjjjddkdhkddkhhkdfdhhhdfhdhh"+
+      "dfhhdhdfhhhhdghdhhdghhdhdghhhhdhdhdidhdhdjdhdhdkdhdhfhdhdhhidhdhhjdhdhhkdhdhihdhdhjhdhdhjjdhdhkh"+
+      "dhdjdjdhdjdkdhdjhjdhdjhkdhdjjjdhdkdkdhdkhkdhfhhhdhghhhdhhdhidhhdhjdhhdhkdhhdjjdhhfhhdhhhdidhhhdj"+
+      "dhhhdkdhhhhidhhhhjdhhhhkdhhhihdhhhjhdhhhjjdhhhkhdhhihhdhhjdjdhhjdkdhhjhhdhhjhjdhhjhkdhhjjhdhhjjj"+
+      "dhhkdjdhhkdkdhhkhhdhhkhjdhhkhkdhjdhjdhjdhkdhjdjhdhjdjjdhjdkhdhjhdjdhjhdkdhjhhjdhjhhkdhjhjhdhjhjj"+
+      "dhjhkhdhjjdjdhjjdkdhjjhjdhjjhkdhjjjhdhjjjjdhkdhkdhkdjjdhkdkhdhkhdjdhkhdkdhkhhjdhkhhkdhkhjjdhkhkh"+
+      "djdjdjdjdjdkdjdjhjdjdjhkdjdjjjdjdkdkdjdkhkdjhhhjdjhhhkdjhhjjdjhjdkdjhjhjdjhjhkdjhjjjdjhkdkdjhkhj"+
+      "djhkhkdjjdjjdjjhhkdjjhjjdjjjdkdjjjhkdjjjjjdkdkdkdkdkhkdkhhhkdkhjhkdkhkhkfhhhhhhhhhhihhhhhjhhhhhk"+
+      "hhhhjjhhhjhjhhhjhkhhhjjjhhhkhkhhjhhjhhjhhkhhjhjjhhjjhkhhjjjjhhkhhkhjhjhjhjhjhkhjhjjjhjhkhkhjjhjj"+
+      "hjjjhkhjjjjjhkhkhkjjjjjj",
+    14:"abjfkkabjgkkabjkfkabjkgkabjkkkablbkkablffkablfgkablfkkablgfkablggkablgkkablkfkablkgkablkkkafbfbj"+
+      "afbfblafbgbjafbgblafbkbjafbkblafkbblagbfbjagbfblagbgbjagbgblagbkbjagbkblagkbblajbbkkajbfbkajbgbk"+
+      "ajbkbkakbfblakbgblakbkblakkbblbbfkelbbgkelbbjefkbbjegkbbjekkbbjkekbbkeklbbkelkbbkfelbbkgelbbkkel"+
+      "befkblbefkfjbefkflbefkgjbefkglbefkkjbefkklbeflkkbegkblbegkfjbegkflbegkgjbegkglbegkkjbegkklbeglkk"+
+      "bekbkjbekbklbekblkbekfbjbekfblbekffjbekfflbekfgjbekfglbekfjkbekfkjbekfklbekflkbekgbjbekgblbekgfj"+
+      "bekgflbekggjbekgglbekgjkbekgkjbekgklbekglkbekjfkbekjgkbekjkkbekkbjbekkblbekkfjbekkflbekkgjbekkgl"+
+      "bekkjkbekkkjbekkklbekklfbekklgbekklkbeklbkbeklfkbeklgkbeklkkbfbfejbfbfelbfbgejbfbgelbfbjefbfbjeg"+
+      "bfbjekbfbkejbfbkelbfblefbfblegbfblekbfejbkbfelbkbgejbkbgelbkbjekbkbkbkel",
+    15:"abfkbjabfkblabfkfjabfkflabfkgjabfkglabfkkjabfkklabgkbjabgkblabgkfjabgkflabgkgjabgkglabgkkjabgkkl"+
+      "abkbflabkbglabkbkjabkbklabkfbjabkfblabkffjabkfflabkfgjabkfglabkfkjabkfklabkgbjabkgblabkgfjabkgfl"+
+      "abkggjabkgglabkgkjabkgklabkkbjabkkblabkkfjabkkflabkkgjabkkglabkkkjabkkklbbkbelbejbffbejbfgbejbfk"+
+      "bejbgfbejbggbejbgkbejbkfbejbkgbejbkkbejfbkbejfffbejffgbejffkbejfgfbejfggbejfgkbejfkfbejfkgbejfkk"+
+      "bejgbkbejgffbejgfgbejgfkbejggfbejgggbejggkbejgkfbejgkgbejgkkbejkbkbejkffbejkfgbejkfkbejkgfbejkgg"+
+      "bejkgkbejkkfbejkkgbejkkkbelbffbelbfgbelbfkbelbgfbelbggbelbgkbelbkfbelbkgbelbkkbelfbkbelfffbelffg"+
+      "belffkbelfgfbelfggbelfgkbelfkfbelfkgbelfkkbelgbkbelgffbelgfgbelgfkbelggfbelgggbelggkbelgkfbelgkg"+
+      "belgkkbelkbkbelkffbelkfgbelkfkbelkgfbelkggbelkgkbelkkfbelkkgbelkkk",
+    16:"abfbjbabfblbabffjbabfflbabfgjbabfglbabgbjbabgblbabgfjbabgflbabggjbabgglbabjbkbabjfkbabjgkbabjkkb"+
+      "abkblbabkflbabkglbabkklbbebfbjbebfblbebffjbebfflbebfgjbebfglbebfkjbebfklbebgbjbebgblbebgfjbebgfl"+
+      "bebggjbebgglbebgkjbebgklbebjbkbebjfkbebjgkbebjkkbebkblbebkflbebkglbebkkl",
+    17:"abbfbjabbfblabbffjabbfflabbfgjabbfglabbgbjabbgblabbgfjabbgflabbggjabbgglabbkbjabbkblabbkfjabbkfl"+
+      "abbkgjabbkglabbkkjabbkklbbejbfbbejbgbbejbkbbejffbbejfgbbejfkbbejgfbbejggbbejgkbbejkfbbejkgbbejkk"+
+      "bbelbfbbelbgbbelbkbbelffbbelfgbbelfkbbelgfbbelggbbelgkbbelkfbbelkgbbelkk",
+    18:"abbfjbabbflbabbgjbabbglbabbkjbabbklbbbebjfbbebjgbbebjkbbeblfbbeblgbbeblk",
+    19:"abbbfjabbbflabbbgjabbbglabbbkjabbbklbbbejfbbbejgbbbejkbbbelfbbbelgbbbelk"};
+  function named(word,turn,flip) {
+    let moons=[...word].map(c=>six.map(k=>necklaces[c]>>k&1));
+    if (flip) moons=moons.reverse().map(b=>six.map(k=>b[(6-k)%6]));
+    return six.map(i=>moons[(i+turn)%6]);
+  }
+  const count=b=>b.reduce((x,y)=>x+y,0);
+  // Moons free to turn, averaged over every position that can be reached.
+  function looseness(V,n) {
+    let f=0,m=0; for (let k=0;k<n;k+=7) { const o=turnsOf(queue[k]); m++; for (const i of six) if (free(V,o,i)) f++; }
+    return f/m;
+  }
+  // The start is always one of the hardest positions. Of those take one that keeps many
+  // moons free along the way and where the lid already looks nearly open.
+  function opening(V,n,deepest,rand) {
+    const ends=[]; for (let k=n-1;k>=0 && dist[queue[k]]===deepest;k--) ends.push(queue[k]);
+    let best=null;
+    for (let j=0;j<Math.min(16,ends.length);j++) {
+      const start=turnsOf(ends[rand(ends.length)]),o=[...start],way=route(V,start); let f=0;
+      for (const {i,k} of way) { f+=six.filter(j=>free(V,o,j)).length; o[i]=(o[i]+k+6)%6; }
+      const score=f/way.length+.25*six.filter(i=>V[i][start[i]]&LID).length;
+      if (!best || score>best.score) best={score,start,onRoute:f/way.length};
+    }
+    return best;
+  }
+  // [fewest turns, most turns, moons free on average, sets to compare]
+  const levels=[[5,6,0,1],[7,8,2.2,3],[11,12,2.5,3],[15,17,0,1]];
   function search(lo,hi,loose,want,seed) {
-    const rand=random(seed); let best=null,good=0;
+    const rand=random(seed), listed=[]; let best=null,good=0;
+    if (hi<7 || lo>13) for (let n=lo;n<=hi;n++) listed.push(...((rare[n]||"").match(/.{6}/g)||[]));
     for (let tries=0;tries<4000;tries++) {
-      const moons=six.map(()=>{ for (;;) { const b=six.map(()=>rand(2)),n=b.reduce((x,y)=>x+y); if (n>1 && n<5) return b; } });
-      const V=moons.map(views), {count,deepest}=explore(V);
+      const moons=listed.length?named(listed[rand(listed.length)],rand(6),rand(2)):
+        six.map(()=>{ for (;;) { const b=six.map(()=>rand(2)); if (count(b)>1 && count(b)<5) return b; } });
+      const V=moons.map(views), {count:n,deepest}=explore(V);
       if (deepest<lo || deepest>hi) continue;
-      let f=0; const o=[0,0,0,0,0,0];
-      for (let k=0;k<count;k+=7) { let s=queue[k]; for (let i=0;i<6;i++) { o[i]=s%6; s=(s-o[i])/6; } for (let i=0;i<6;i++) if (free(V,o,i)) f++; }
-      f/=Math.ceil(count/7);
-      if (f<loose-(tries>1500?.5:0)) continue;
-      // Of the hardest starts take one where the lid looks nearly free.
-      const ends=[]; for (let k=count-1;k>=0 && dist[queue[k]]===deepest;k--) ends.push(queue[k]);
-      const tease=s=>{ const o=turnsOf(s); return 3*six.filter(i=>V[i][o[i]]&LID).length+six.filter(i=>free(V,o,i)).length; };
-      const top=Math.max(...ends.map(tease)), starts=ends.filter(s=>tease(s)===top), start=turnsOf(starts[rand(starts.length)]);
-      const kinds=new Set(moons.map(b=>Math.min(...six.map(r=>six.reduce((s,k)=>s*2+b[(k+r)%6],0))))).size;
-      const score=f+.25*kinds;
-      if (!best || score>best.score) best={score,moons,start,deepest,count,choices:+(5*f).toFixed(1)};
+      const f=looseness(V,n);
+      if (!listed.length && f<loose-(tries>1500?.5:0)) continue;
+      const kinds=new Set(moons.map(b=>Math.min(...six.map(r=>six.reduce((s,k)=>s*2+b[(k+r)%6],0))))).size, score=f+.25*kinds;
+      if (!best || score>best.score) best={score,moons,deepest,count:n,choices:+(5*f).toFixed(1),...(({start,onRoute})=>({start,onRoute}))(opening(V,n,deepest,rand))};
       if (++good>=want) break;
     }
     if (!best) throw Error("No set of moons found. Allow a wider range of turns.");
@@ -93,7 +141,7 @@
     const V=layout.moons.map(m=>views(m.bites)), start=layout.moons.map(m=>m.start);
     const spot=i=>{ const a=(60-60*i)*Math.PI/180; return [36.25*Math.cos(a),36.25*Math.sin(a),0]; };
     const turned=(i,t,extra=0)=>({rotate:-(t-start[i]+extra)*step,pivot:spot(i)}), name=i=>"Moon "+hour(i);
-    const pose=s=>({...Object.fromEntries(six.map(i=>[name(i),turned(i,s.turns[i])])),...(s.out&&{Lid:false})});
+    const pose=s=>({...Object.fromEntries(six.filter(i=>s.turns[i]!==start[i]).map(i=>[name(i),turned(i,s.turns[i])])),...(s.out&&{Lid:false})});
     const away=s=>s.out?{Lid:{dx:84,dz:-7.5}}:{};
     const moves=s=>{
       if (s.out) return [{id:"back",to:{...s,out:false},say:"Put the lid back.",path:[{Lid:{dz:30}},{Lid:{dz:0}}]}];
@@ -116,6 +164,10 @@
           add("lid while "+hour(i)+" is half-way",half,{Lid:{dz:20}});
         }
       }
+      // Two neighbours turned at once, the same way or like gears. One pair per position, as
+      // this is slow to sweep. Half-way both show a horn. test.js covers every pair and speed.
+      const i=(s.turns[0]+s.turns[2])%6, j=after(i), k=s.turns[1]%2?.5:-.5;
+      list.push({id:hour(i)+" and "+hour(j)+" at once "+(k>0?"the same way":"like gears"),dense:true,path:[{},{[name(i)]:turned(i,s.turns[i],.5),[name(j)]:turned(j,s.turns[j],k)}]});
       if (!s.out && shut) {
         add("pull the lid",{},{Lid:{dz:20}});
         const i=six.find(i=>!(V[i][s.turns[i]]&LID)), [x,y]=spot(i), L=Math.hypot(x,y);
@@ -138,7 +190,6 @@
     const V=found.moons.map(views); explore(V);
     const way=route(V,found.start), ids=[...way.map(({i,k})=>hour(i)+(k>0?"+":"")+k),"lift"];
     const mesh=globalThis.MoonlockMesh, parts=mesh?mesh.parts(layout,p):[], rig=rigFor(layout,ids), n=way.length;
-    const spell=b=>b.map(x=>x?"bite":"whole").join(", ");
     return {layout,parts,rig,path:ids,
       walkthrough:globalThis.PuzzleRig?PuzzleRig.walkthrough(parts,rig,{start:"Six moons lean over the lid.",end:"The moons are open and the lid is free."}):[],
       startText:"The lid is in and rattles. The moons stand as in the picture, with the star at the top.",
@@ -146,15 +197,15 @@
       setupText:"Turn all six bites to the lid and drop it in. Then follow the solution backwards, or just turn moons at random.",
       metric:[n,"turns"],secondary:[6,"moons"],
       difficulty:{metric:"turns",value:n,unit:"turns"},
-      difficultyNote:"At least "+n+" turns from this start, with about "+Math.round(found.choices)+" turns to pick from each time.",
+      difficultyNote:"At least "+n+" turns from this start. Along the way about "+Math.round(found.onRoute)+" of the six moons are free each time.",
       rules:"Turn one moon at a time. It clicks six times a round. A moon turns only while both neighbours show it a bite. Lift the lid out when all six moons show it a bite. Do not force anything.",
       print:"Print everything as it lies, without supports: moons and top plate face down, lid, ring and box face up. Moons have one to six dots underneath. Dot one goes right of the star, the rest follow clockwise.",
       solution:way.map(({i,k},j)=>(j+1)+". "+spoken(i,k)).join(" ")+" Lift out the lid.",
-      reusable:false,bites:found.moons.map(spell)};
+      reusable:false};
   }
   engines.moonlock={
     title:"Moonlock",subtitle:"Free the lid",
-    fields:[["fewest","Fewest turns",4,16,1],["most","Most turns",4,19,1]],
+    fields:[["fewest","Fewest turns",5,19,1],["most","Most turns",5,19,1]],
     printFields:[["clearance","Gap per side (mm)",.15,.6,.05],["grip","Click strength (mm)",0,.3,.05]],
     defaults:level=>({fewest:levels[level][0],most:levels[level][1],clearance:.35,grip:.15}),
     build,
@@ -168,6 +219,6 @@
       kit:()=>"A new seed needs six new moons. Box, ring, plate and lid stay the same."
     }
   };
-  globalThis.Moonlock={views,explore,route,lazy,free,legal,open,code,turnsOf,search,levels,dist,queue,PREV,LID,NEXT};
+  globalThis.Moonlock={views,explore,route,free,legal,open,code,turnsOf,search,named,rare,levels,dist,queue,PREV,LID,NEXT};
   if (typeof module==="object" && module.exports) module.exports=globalThis.Moonlock;
 })();

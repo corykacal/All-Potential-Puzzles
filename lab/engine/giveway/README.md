@@ -17,10 +17,10 @@ Every push can be undone, so any muddle is a fair start and the solved puzzle is
 
 ## The theorem in the plastic
 
-**Handoff** (`research/handoff.md`): two easy mechanisms that keep resetting each other make one deep
+**Handoff** (`research/departure/handoff.md`): two easy mechanisms that keep resetting each other make one deep
 one. Here they are the maze and the pair of knobs. On the first level 1 board a single knob gets home in 3
 pushes, and two knobs on a floor without walls swap in 8. Put together they need 28.
-**Passing bay** (`research/rotations.md`): two knobs in one channel can trade places only where a
+**Passing bay** (`research/background/rotations.md`): two knobs in one channel can trade places only where a
 side channel is open. A wall closes it until the block moves, and a knob against a wall holds the block.
 
 **Why sliding two things at once is no shortcut.** Take the position of both knobs and of the block

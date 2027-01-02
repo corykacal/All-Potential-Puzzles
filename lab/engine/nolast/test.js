@@ -48,8 +48,15 @@ test("three pieces: every pair joins and none of them leads home",()=>{ const q=
 test("the listed solution wins",()=>{
   for (const [level,seed] of [[0,42],[1,42],[2,42]]) { const {rig}=puzzle(level,seed); let s=rig.start; for (const id of rig.solution) { const m=rig.moves(s).find(m=>m.id===id); assert(m,id); s=m.to; } assert(rig.won(s)); assert(!rig.won(rig.start)); }
 });
-test("turning one crack's line by 30 degrees breaks a three-piece heart",()=>{
-  const l=structuredClone(puzzle(0,42).layout),s=l.seams[0],a=Math.PI/2; s.dir=[...l.seams[1].dir]; void a; assert.strictEqual(second(l,3).solvable,false); assert.strictEqual(Nolast.solve(l),null);
+test("two parallel cracks: the piece they share goes in last",()=>{
+  const l=structuredClone(puzzle(0,42).layout),[x,y]=l.seams,share=[x.a,x.b].find(p=>p===y.a||p===y.b); y.dir=(x.a===share)===(y.a===share)?[...x.dir]:x.dir.map(v=>-v);
+  assert.strictEqual(second(l,2).solvable,true); const route=Nolast.solve(l); assert.strictEqual(route.length,2); assert(route[1].some(g=>g.length===1 && g[0]===share));
+});
+test("must fail: a heart with one crack turned too far can never be closed",()=>{
+  const l=structuredClone(puzzle(0,42).layout),[x,y,z]=l.seams,share=[x.a,x.b].find(p=>p===y.a||p===y.b),sign=(x.a===share)===(y.a===share)?1:-1,t=.5;
+  // The third crack now points between the other two, so no three pushes balance.
+  const out=s=>s.a===share?s.dir:s.dir.map(v=>-v),d=[0,1].map(i=>out(x)[i]*t+out(y)[i]*(1-t)),n=Math.hypot(...d); void sign; z.dir=d.map(v=>v/n); if (z.a!==x.a && z.a!==x.b) throw Error("unexpected seam order");
+  assert.strictEqual(second(l,3).solvable,false); assert.strictEqual(Nolast.solve(l),null);
 });
 test("the same seed gives the same heart",()=>{ const a=puzzle(1,42).layout,b=load(__dirname,{seed:42,level:1}).result.layout; assert.strictEqual(JSON.stringify(a),JSON.stringify(b)); });
 test("loose parts open nothing new",()=>{ for (const [level,seed] of [[0,42],[1,42],[2,42]]) assert.strictEqual(Nolast.sneaks(puzzle(level,seed).layout,.55).out.length,0); });

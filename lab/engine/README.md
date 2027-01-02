@@ -5,12 +5,13 @@ Node, no packages.
 
 | Command | What it does |
 |---|---|
-| `node lab/engine/look.js lab/engine/dome 42` | Draws the puzzle in about a second. `--view top`, `--poses start,win`, `--film 6`, `--plate 1`, `--one 1`, `--explode .5` |
-| `node lab/engine/check.js lab/engine/dome 42` | Says whether it is ready to print, and why not |
-| `node lab/engine/check.js lab/engine/dome --many 5` | Generates and replays 5 seeds at each of the 4 levels |
+| `node lab/engine/look.js classics/gears 42` | Draws the puzzle in about a second. `--view top`, `--poses start,win`, `--film 6`, `--plate 1`, `--one 1`, `--explode .5` |
+| `node lab/engine/check.js classics/gears 42` | Says whether it is ready to print, and why not |
+| `node lab/engine/check.js FOLDER --many 5` | Generates and replays 5 seeds at each of the 4 levels |
 | `node lab/engine/test.js` | Tests the kit itself |
 
-A website puzzle can be named by its id, as in `node lab/engine/check.js relay`.
+`FOLDER` holds `ID.js` and `ID-mesh.js`, where ID is also the folder's name. A puzzle that is
+already on the website goes by its id alone, as in `node lab/engine/check.js relay`.
 
 ## What the checker asks
 

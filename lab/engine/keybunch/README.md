@@ -24,7 +24,7 @@ pushing a key back in.
 
 ## Theorem
 
-Shared height, `research/height_bounds.md`: tracks that must stay at one common height force each other
+Shared height, `research/travel/height_bounds.md`: tracks that must stay at one common height force each other
 to step back, and the step-backs multiply. In the plastic the tracks are the edges of the keys and the
 common height is the one ring that goes round all three.
 

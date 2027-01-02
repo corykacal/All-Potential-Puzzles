@@ -8,8 +8,9 @@ require(path.join(root,"classics/lib/check.js"));
 function load(folder,{seed=42,level=1,size=1,set={}}={}) {
   const before=new Set(Object.keys(PuzzleLab.engines));
   let id=path.basename(folder);
-  if (fs.existsSync(folder) && fs.statSync(folder).isDirectory()) {
-    const dir=path.resolve(folder);
+  const dir=path.resolve(folder);
+  // Windows ignores case, so "relay" also names the folder Relay. Ask for the engine itself.
+  if (fs.existsSync(path.join(dir,id+".js"))) {
     for (const f of [id+"-mesh.js",id+".js"]) if (fs.existsSync(path.join(dir,f))) require(path.join(dir,f));
   } else {
     // A puzzle already on the website needs the page's own scripts, in order.

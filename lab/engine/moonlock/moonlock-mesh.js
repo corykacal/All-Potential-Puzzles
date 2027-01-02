@@ -58,17 +58,23 @@
   // ---- A moon ----
   // A bite is the neighbour's own circle, a little larger. Horn tips are rounded.
   const biteGap=c=>c+.15;
-  // Cut every sharp tip back to a round nose of radius 0.9 without touching the arcs.
+  // Round every sharp tip: cut it 0.8 mm along both sides and bulge the cut a little.
   function blunt(region) {
     return region.map(l=>{
-      const n=l.length, keep=l.map((b,i)=>{ const a=l[(i+n-1)%n],c=l[(i+1)%n],u=Math.atan2(b[1]-a[1],b[0]-a[0]),v=Math.atan2(c[1]-b[1],c[0]-b[0]); let t=v-u; while (t>Math.PI) t-=2*Math.PI; while (t<-Math.PI) t+=2*Math.PI; return t>.6; });
-      return l.flatMap((b,i)=>{
-        if (!keep[i]) return [b];
-        // Walk 0.8 mm along each side and round the corner with one middle point.
-        const go=d=>{ let left=.8,q=b,j=i; for (;;) { const e=l[(j+d+n)%n],m=far(e[0]-q[0],e[1]-q[1]); if (m>=left || keep[(j+d+n)%n]) { const f=Math.min(.45*m/left,1)*left/m; const g=m>=left?left/m:f; return [q[0]+(e[0]-q[0])*g,q[1]+(e[1]-q[1])*g]; } left-=m; q=e; j=(j+d+n)%n; } };
-        const A=go(-1),B=go(1),M=[(A[0]+B[0]+b[0]*1.2)/3.2,(A[1]+B[1]+b[1]*1.2)/3.2];
-        return [A,M,B];
-      });
+      const n=l.length, drop=l.map(()=>false), bend=i=>{
+        const a=l[(i+n-1)%n],b=l[i],c=l[(i+1)%n]; let t=Math.atan2(c[1]-b[1],c[0]-b[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);
+        while (t>Math.PI) t-=2*Math.PI; while (t<-Math.PI) t+=2*Math.PI; return t;
+      };
+      const tip=l.map((_,i)=>bend(i)>.6);
+      const walk=(i,d)=>{                // corner points passed on the way fall away
+        for (let left=.8,j=i;;) {
+          const k=(j+d+n)%n,q=l[j],e=l[k],m=far(e[0]-q[0],e[1]-q[1]); if (tip[k]) left=Math.min(left,.45*m);
+          if (m>left) return [q[0]+(e[0]-q[0])*left/m,q[1]+(e[1]-q[1])*left/m];
+          left-=m; drop[k]=true; j=k;
+        }
+      };
+      const nose=l.map((b,i)=>{ if (!tip[i]) return null; const A=walk(i,-1),B=walk(i,1); return [A,[(A[0]+B[0]+1.2*b[0])/3.2,(A[1]+B[1]+1.2*b[1])/3.2],B]; });
+      return l.flatMap((b,i)=>nose[i]||(drop[i]?[]:[b]));
     });
   }
   function face(bites,c) {
@@ -116,7 +122,7 @@
     const holes=six.map(i=>disc(...centre(i),shaft+hole,36)), mouth=disc(0,0,seat,72), tube=disc(0,0,well+2,72);
     const flatPart=difference(outline,mouth,...holes), s=[
       {region:flatPart,z0:z.under,z1:z.face-pip},
-      {region:difference(flatPart,...marks()),z0:z.face-pip,z1:z.face,c1:pip,rim:outline},
+      {region:difference(flatPart,...marks()),z0:z.face-pip,z1:z.face,c1:pip,rim:flatPart},   // the bed side: no bulge may reach a shaft or the lid
       {region:difference(mouth,tube),z0:z.under,z1:cone},
       {region:difference(tube,disc(0,0,well,72)),z0:z.floor+.2,z1:cone}];
     for (const i of six) {
@@ -140,7 +146,8 @@
     }
     const hub=difference(disc(0,0,24.6,72),disc(0,0,skirt+c+2.5,72));
     const shape=difference(union(hub,...parts),...holes);
-    return make("Latch ring",[{region:shape,z0:z.ring0,z1:z.ring1}],color);
+    // The first two layers are 0.3 mm smaller all round, so a bulge cannot pinch a neck.
+    return make("Latch ring",[{region:offset(shape,-.3,12),z0:z.ring0,z1:z.ring0+.4},{region:shape,z0:z.ring0+.4,z1:z.ring1}],color);
   }
 
   // ---- The box ----
@@ -165,7 +172,7 @@
     const roof=(x,y)=>ceiling-Math.max(0,far(x,y)-flatR), under=(x,y)=>neck+Math.max(0,far(x,y)-skirt);
     const a=disc(0,0,skirt,72), b=disc(0,0,inner,72), ring=disc(0,0,flatR,72);
     return make("Lid",[
-      {region:difference(a,b),z0:zs,z1:lidTop},
+      {region:difference(a,b),z0:zs,z1:lidTop,c0:.6,rim:a},
       {region:difference(disc(0,0,20,72),a),z0:under,z1:lidTop,c1:.5,rim:disc(0,0,20,72)},
       {region:difference(b,ring),z0:roof,z1:lidTop},{region:ring,z0:ceiling,z1:lidTop},
       {region:disc(0,0,7,48),z0:lidTop,z1:33},
@@ -179,7 +186,6 @@
     if (kept.key!==key) kept={key,list:[lid(red),plate(p,blue),forks(p,green),tray(p,PuzzleLab.dark)]};
     return [...layout.moons.map((m,i)=>moon("Moon "+(2*i+1),i,m.bites,m.start,p,yellow)),...kept.list.map(q=>({...q}))];
   }
-  const one=(k,layout,p)=>({moon:()=>moon("Moon 1",0,layout.moons[0].bites,layout.moons[0].start,p,"#eeaa3d"),lid:()=>lid("#dd7152"),plate:()=>plate(p,"#528fb5"),forks:()=>forks(p,"#2a9b8c"),tray:()=>tray(p,"#394e61")})[k]();
-  globalThis.MoonlockMesh={parts,one,face,craterAt,centre,clock,R,D,z,phi,box,biteGap,skirt,lidTop,flat};
+  globalThis.MoonlockMesh={parts,face,craterAt,centre,clock,R,D,z,phi,box,biteGap,skirt,lidTop,flat};
   if (typeof module==="object" && module.exports) module.exports=globalThis.MoonlockMesh;
 })();

@@ -14,11 +14,11 @@ clack from cell to cell. Get all eight home and every round window fills with ba
 On harder cages some ways between two cells are shut by a rib. The bar outside is thicker there.
 
 ## The theorem, and where it is in the plastic
-`research/rotations.md`: separate the shape from what the shape carries. A move has a domain, a destination
+`research/background/rotations.md`: separate the shape from what the shape carries. A move has a domain, a destination
 and a transport rule. Here the shape is the place of the empty cell, and the chunks are what its tour carries.
 Sliding carries places and never attitudes, so the way a chunk points is its address, fixed for good.
 The transport also keeps a parity: with two chunks swapped the ball can never be made. That is why it is
-always built whole and scrambled by tipping. `research/packing.md` adds why the ball holds: each chunk
+always built whole and scrambled by tipping. `research/background/packing.md` adds why the ball holds: each chunk
 fills its own cell, and the walls and its neighbours leave it nowhere to go.
 
 ## Numbers

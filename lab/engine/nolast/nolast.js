@@ -131,25 +131,56 @@
     return {tested:seen.size,out};
   }
 
+  // Two groups that must not join have to be stopped firmly: whichever crack's
+  // line they follow, some other crack between them points at least 25 degrees away.
+  function firm(layout) {
+    const g=graph(layout),seen=new Set();
+    for (const v of g.nodes.values()) for (const set of subsets(v.state,2)) {
+      const id=key(set); if (seen.has(id)) continue; seen.add(id); if (g.joins(set)) continue;
+      const list=cracks(layout.seams,set); if (list.some(x=>!list.some(y=>Math.abs(cross(x.dir,y.dir))>=.42))) return false;
+    }
+    return true;
+  }
+
   // ---- generator ---------------------------------------------------------
   const shapes=["heart","star","cat"];
-  // Even cuts: random seeds, relaxed, so every cell is a chunky shard.
+  // Even cuts: random seeds, relaxed, so every cell is a chunky shard. `lines`
+  // holds the crack between two cells as [nx,ny,c]: c-n.p is the depth in cell i.
+  const shape_={shortest:25,square:.75,disc:6.5,slack:6.5},lost={empty:0,short:0,split:0,skew:0,thin:0};
   function cut(rand,shape,size,n) {
-    const {depth,pts}=M.field(shape,size);
-    let seeds=range(n).map(()=>pts[rand(pts.length)]); const near=(p,list)=>{ let b=0,d=Infinity; list.forEach((q,i)=>{ const e=(p[0]-q[0])**2+(p[1]-q[1])**2; if (e<d) { d=e; b=i; } }); return b; };
-    for (let t=0;t<5;t++) { const sum=range(n).map(()=>[0,0,0]); for (const p of pts) { const k=near(p,seeds); sum[k][0]+=p[0]; sum[k][1]+=p[1]; sum[k][2]++; } if (sum.some(s=>!s[2])) return null; seeds=sum.map(s=>[s[0]/s[2],s[1]/s[2]]); }
-    // A nudge, so that not every heart is cut the same way.
-    seeds=seeds.map(p=>p.map(x=>Math.round((x+(rand(101)-50)*.06)*100)/100));
-    const seams=[];
-    for (const [a,b] of subsets(range(n),2)) {
-      const u=unit(sub(seeds[b],seeds[a])),s=[-u[1],u[0]],m=add(seeds[a],sub(seeds[b],seeds[a]),.5),on=[];
-      for (let t=-size;t<=size;t+=.5) { const p=add(m,s,t); if (depth(...p)<0) continue; const e=(p[0]-seeds[a][0])**2+(p[1]-seeds[a][1])**2; if (seeds.every(q=>(q[0]-p[0])**2+(q[1]-p[1])**2>=e-1e-6)) on.push(t); }
-      if (!on.length) continue;
-      const lo=on[0],hi=on[on.length-1]; if (on.length<(hi-lo)/.5) return null;
-      if (hi-lo<25) return null;
-      seams.push({a,b,normal:u,seam:s,lo,hi,base:m,ends:[add(m,s,lo),add(m,s,hi)],mid:add(m,s,(lo+hi)/2)});
+    const {depth,pts}=M.field(shape,size),few=pts.filter((_,i)=>i%3===0);
+    let seeds=range(n).map(()=>pts[rand(pts.length)]);
+    for (let t=0;t<4;t++) {
+      const sum=new Float64Array(3*n);
+      for (const [x,y] of few) { let b=0,d=Infinity; for (let i=0;i<n;i++) { const u=x-seeds[i][0],v=y-seeds[i][1],e=u*u+v*v; if (e<d) { d=e; b=i; } } sum[3*b]+=x; sum[3*b+1]+=y; sum[3*b+2]++; }
+      for (let i=0;i<n;i++) if (!sum[3*i+2]) { lost.empty++; return null; }
+      seeds=range(n).map(i=>[sum[3*i]/sum[3*i+2],sum[3*i+1]/sum[3*i+2]]);
     }
-    return {seeds,seams,depth};
+    // A nudge, so that not every heart is cut the same way.
+    seeds=seeds.map(p=>p.map(x=>Math.round((x+(rand(101)-50)*.1)*100)/100));
+    const lines=seeds.map((a,i)=>seeds.map((b,k)=>{ if (k===i) return null; const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y); return [x/l,y/l,((a[0]+b[0])*x+(a[1]+b[1])*y)/2/l]; })),seams=[];
+    for (let a=0;a<n;a++) for (let b=a+1;b<n;b++) {
+      const [ux,uy]=lines[a][b],mx=(seeds[a][0]+seeds[b][0])/2,my=(seeds[a][1]+seeds[b][1])/2; let lo=NaN,hi=NaN,count=0;
+      for (let t=-size;t<=size;t++) {
+        const x=mx-uy*t,y=my+ux*t; let inside=true;
+        for (let k=0;k<n && inside;k++) if (k!==a && k!==b && lines[a][k][2]-lines[a][k][0]*x-lines[a][k][1]*y<0) inside=false;
+        if (!inside || depth(x,y)<0) continue;
+        if (!count) lo=t; hi=t; count++;
+      }
+      if (!count) continue;
+      if (count<hi-lo+1) { lost.split++; return null; } if (hi-lo<shape_.shortest) { lost.short++; return null; }   // Too short, or cut in two by the cleft.
+      const at=t=>[mx-uy*t,my+ux*t],ends=[at(lo),at(hi)];
+      // A crack must meet the rim squarely, or it leaves a pointed shard.
+      for (const [x,y] of ends) if (depth(x,y)<1.6) { const gx=depth(x+2,y)-depth(x-2,y),gy=depth(x,y+2)-depth(x,y-2),l=Math.hypot(gx,gy); if (l>2 && Math.abs(-uy*gx+ux*gy)/l<shape_.square) { lost.skew++; return null; } }
+      seams.push({a,b,normal:[ux,uy],seam:[-uy,ux],lo,hi,base:[mx,my],ends,mid:at((lo+hi)/2)});
+    }
+    // No thin parts: a 14 mm coin that stays inside must come near every spot.
+    for (let i=0;i<n;i++) {
+      const mine=[],core=[];
+      for (const [x,y] of pts) { let r=depth(x,y); for (let k=0;k<n && r>0;k++) if (k!==i) r=Math.min(r,lines[i][k][2]-lines[i][k][0]*x-lines[i][k][1]*y); if (r<=0) continue; mine.push([x,y]); if (r>=shape_.disc) core.push([x,y]); }
+      if (!core.length || mine.some(([x,y])=>core.every(([u,v])=>(x-u)**2+(y-v)**2>(shape_.disc+shape_.slack)**2))) { lost.thin++; return null; }
+    }
+    return {seeds,seams,depth,lines};
   }
   // Merge 2 or 3 groups at a time. One point per group gives every crack
   // between two groups the same line, so the whole merge is one motion.
@@ -172,25 +203,51 @@
     return groups.length===1;
   }
   // Two tabs on every crack, one from each side, with solid plastic all round.
-  function tabs({seeds,seams,depth}) {
-    const list=[],far=(t,i)=>{ const e=[]; for (const b of [-1,3,6,M.tab.long+.6]) for (const a of [-M.tab.wide/2-.6,0,M.tab.wide/2+.6]) { const p=add(add(t.at,t.dir,b),[-t.dir[1],t.dir[0]],a); if (b<0) continue; e.push(p); } return e; };
-    const room=(p,i)=>{ let r=Infinity; seeds.forEach((q,k)=>{ if (k===i) return; const d=unit(sub(q,seeds[i])); r=Math.min(r,dot(sub(add(seeds[i],sub(q,seeds[i]),.5),p),d)); }); return r; };
+  function tabs({seeds,seams,depth,lines}) {
+    const W=M.tab.wide/2+.6,reach=[0,3.2,6.4,M.tab.long+.6],n=seeds.length,list=[];
+    // The thinnest wall round a tab that stands at p and points along d into a piece.
+    const wall=(p,d,from,to)=>{ let w=5; for (const b of reach) for (let k=-1;k<=1;k++) { const x=p[0]+b*d[0]-k*W*d[1],y=p[1]+b*d[1]+k*W*d[0]; w=Math.min(w,depth(x,y)); for (let q=0;q<n && w>=2;q++) if (q!==to && q!==from) w=Math.min(w,lines[to][q][2]-lines[to][q][0]*x-lines[to][q][1]*y); if (w<2) return -1; } return w; };
     // Short cracks fail first.
     for (const s of [...seams].sort((x,y)=>(x.hi-x.lo)-(y.hi-y.lo))) {
-      const c=Math.abs(cross(s.seam,s.dir)),fit=(from,to,dir)=>{ const o=[]; for (let t=s.lo+5;t<=s.hi-5;t+=1) { const q={from,to,at:add(s.base,s.seam,t),dir,seam:s.seam,t}; let wall=Infinity;
-        for (const p of far(q,to)) { const e=depth(...p); if (e<2) { wall=-1; break; } wall=Math.min(wall,e); let w=Infinity; seeds.forEach((z,k)=>{ if (k===to||k===from) return; const d=unit(sub(z,seeds[to])); w=Math.min(w,dot(sub(add(seeds[to],sub(z,seeds[to]),.5),p),d)); }); wall=Math.min(wall,w); }
-        if (wall>=2) o.push({...q,wall}); } return o; };
-      let best=null; const need=(M.tab.wide+2.4)/c;
-      for (const x of fit(s.a,s.b,s.dir)) for (const y of fit(s.b,s.a,s.dir.map(v=>-v))) { const d=Math.abs(x.t-y.t); if (d<need) continue; const v=Math.min(x.wall,y.wall,5)+Math.min(d-need,4)*.4; if (!best || v>best.v) best={v,x,y}; }
-      if (!best) return null;
-      s.tabs=[best.x,best.y].map(({from,to,at,dir,seam})=>({from,to,at,dir,seam})); list.push(...s.tabs);
+      const c=Math.abs(cross(s.seam,s.dir)),need=(M.tab.wide+2.4)/c,back=s.dir.map(v=>-v),spots=(d,from,to)=>{ const o=[]; for (let t=s.lo+4.5;t<=s.hi-4.5;t++) { const at=add(s.base,s.seam,t),w=wall(at,d,from,to); if (w>=2) o.push([t,w,at]); } return o; };
+      const A=spots(s.dir,s.a,s.b),B=A.length?spots(back,s.b,s.a):[],best=[null,null];
+      for (const x of A) for (const y of B) { const d=Math.abs(x[0]-y[0]),o=x[0]<y[0]?0:1; if (d<need) continue; const v=Math.min(x[1],y[1])+Math.min(d-need,4)*.4; if (!best[o] || v>best[o].v) best[o]={v,x,y}; }
+      s.orders=best.filter(Boolean).map(({x,y})=>[{from:s.a,to:s.b,at:x[2],dir:s.dir,seam:s.seam},{from:s.b,to:s.a,at:y[2],dir:back,seam:s.seam}]);
+      if (!s.orders.length) return null;
     }
+    if (!alternate({seeds,seams})) return null;
+    for (const s of seams) list.push(...s.tabs);
     // Sockets of neighbouring cracks must not meet inside a piece.
-    for (const [p,q] of subsets(list,2)) { if (p.to!==q.to) continue; const P=far(p),Q=far(q); if (P.some(a=>Q.some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<3))) return null; if (crossing(p,q)) return null; }
+    const rim=t=>[0,3,6,M.tab.long+.6].flatMap(b=>[-W,0,W].map(a=>[t.at[0]+b*t.dir[0]-a*t.dir[1],t.at[1]+b*t.dir[1]+a*t.dir[0]]));
+    for (const [p,q] of subsets(list,2)) if (p.to===q.to && (crossing(p,q) || rim(p).some(a=>rim(q).some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<3)))) return null;
     return list;
   }
+  // A piece can be tilted in if one line parts its own tabs from the tabs that
+  // reach under it: they dip on one side while its roof lifts on the other. So
+  // pick the order of the two tabs on every crack that leaves the narrowest gap
+  // for such a line, over all groups that must not join. At wide corners a gap
+  // stays, so tall upright tab walls have to do the rest.
+  const fan=range(24).map(k=>[Math.cos(k*Math.PI/24),Math.sin(k*Math.PI/24)]);
+  function parted(seams,g,h) {
+    const own=[],other=[]; for (const s of seams) for (const t of s.tabs) { const a=g.includes(t.from)&&h.includes(t.to),b=h.includes(t.from)&&g.includes(t.to); if (a||b) (a?own:other).push(add(t.at,t.dir,5)); }
+    let gap=-Infinity; for (const d of fan) { let a=Infinity,A=-Infinity,b=Infinity,B=-Infinity; for (const p of own) { const x=dot(p,d); if (x<a) a=x; if (x>A) A=x; } for (const p of other) { const x=dot(p,d); if (x<b) b=x; if (x>B) B=x; } gap=Math.max(gap,a-B,b-A); }
+    return gap;
+  }
+  function alternate(layout) {
+    const {seams}=layout,g=graph(layout),pairs=new Map();
+    for (const v of g.nodes.values()) for (const set of subsets(v.state,2)) { const id=key(set); if (!pairs.has(id)) pairs.set(id,!g.joins(set) && cracks(seams,set).length>1?set:null); }
+    const must=[...pairs.values()].filter(Boolean); let best=null;
+    for (let code=0;code<2**seams.length;code++) {
+      if (seams.some((s,i)=>(code>>i&1)>=s.orders.length)) continue;
+      seams.forEach((s,i)=>s.tabs=s.orders[code>>i&1]); let worst=-Infinity;
+      for (let i=0;i<must.length;i++) { const q=parted(seams,...must[i]); if (q>worst) worst=q; if (best && worst>=best.worst) { must.unshift(...must.splice(i,1)); break; } }
+      if (!best || worst<best.worst) { best={worst,code}; if (worst<=-3) break; }
+    }
+    if (!best) return false;
+    seams.forEach((s,i)=>s.tabs=s.orders[best.code>>i&1]); return true;
+  }
   const crossing=(p,q)=>{ const a=p.at,b=add(p.at,p.dir,M.tab.long+2),c=q.at,d=add(q.at,q.dir,M.tab.long+2),s=(x,y,z)=>cross(sub(y,x),sub(z,x)); return s(a,b,c)*s(a,b,d)<0 && s(c,d,a)*s(c,d,b)<0; };
-  const levels=[{n:3,size:92,plans:[[3]]},{n:4,size:108,plans:[[2,3],[3,2]]},{n:5,size:124,plans:[[2,2,3],[2,3,2],[3,2,2],[3,3]]},{n:6,size:140,plans:[[2,2,2,3],[2,3,3],[3,2,3],[2,2,3,2],[3,3,2]]}];
+  const levels=[{want:[1,99],plans:[[3]]},{want:[6,60],plans:[[2,3],[3,2]]},{want:[20,150],plans:[[2,2,3],[2,3,2],[3,2,2],[3,3]]},{want:[300,9999],plans:[[2,2,2,3],[2,3,3],[3,2,3],[2,2,3,2],[3,3,2]]}];
   function make(p,level,seed) {
     const rand=random(seed*4+level+1),L=levels[p.pieces-3],why={cut:0,aim:0,near:0,tabs:0,route:0,sneak:0}; let best=null,cuts=0,aims=0;
     for (let t=0;t<6000;t++) {
@@ -204,11 +261,14 @@
         const layout={shape:shapes[p.shape],size:p.width,seeds:c.seeds,seams:c.seams.map(({a,b,dir,seam,ends,mid,tabs})=>({a,b,dir,seam,ends,mid,tabs})),tabs:list};
         const q=measure(layout),route=solve(layout); if (!route) { why.route++; continue; }
         const threes=route.filter(s=>s.length>2).length; if (!threes) continue;
-        const worth=p.pieces===3?1:Math.min(q.tries,300)+10*(q.right<=2)+.5*q.dead;
-        if (!best || worth>best.worth) { if (sneaks(layout,.55).out.length) { why.sneak++; continue; } best={worth,layout,q,route}; }
-        if (p.pieces===3) return {...best,cuts,aims,why};
+        // Stop at the first heart whose difficulty lies in the window of its level.
+        const [lo,hi]=L.want,miss=q.tries<lo?lo/q.tries:q.tries>hi?q.tries/hi:1;
+        if (best && miss>=best.miss) continue;
+        if (!firm(layout)) { why.near++; continue; }
+        if (sneaks(layout,.55).out.length) { why.sneak++; continue; }
+        best={miss,layout,q,route}; if (miss===1) return {...best,cuts,aims,why};
       }
-      if (best && aims>=[0,40,60,150][p.pieces-3]) break;
+      if (best && aims>=60) break;
     }
     if (!best) throw Error("No fair cut found. Try another seed. "+JSON.stringify({cuts,aims,...why}));
     return {...best,cuts,aims,why};
@@ -218,31 +278,49 @@
   // Groups rest on the table, spread out from the middle of the heart. A join
   // brings the smaller groups next to the largest one and then closes every
   // crack at once. Splits are joins played backwards.
-  const far=M.tab.long+3, high=24, step=2;
+  const far=M.tab.long+3, high=24, step=3;
   function table(layout,gap) {
     const n=layout.seeds.length,R=Math.ceil((layout.size/2+20)/step),N=2*R+1,low=M.regions(layout,gap).map(r=>r.low);
-    const cells=low.map(r=>{ const o=[],m=new Uint8Array(N*N); for (let j=0;j<N;j++) for (let i=0;i<N;i++) if (M.within(r,(i-R)*step,(j-R)*step)) o.push([i,j]); for (const [i,j] of o) for (let b=-2;b<=2;b++) for (let a=-2;a<=2;a++) if (a*a+b*b<5 && i+a>=0 && j+b>=0 && i+a<N && j+b<N) m[(j+b)*N+i+a]=1; return {o,m}; });
-    const clash=(g,h,by)=>{ const a=Math.round(by[0]/step),b=Math.round(by[1]/step); return g.some(p=>h.some(q=>cells[p].o.some(([i,j])=>{ const x=i+a,y=j+b; return x>=0&&y>=0&&x<N&&y<N&&cells[q].m[y*N+x]; }))); };
+    const cells=low.map(r=>{ const o=[],m=new Uint8Array(N*N); for (let j=0;j<N;j++) for (let i=0;i<N;i++) if (M.within(r,(i-R)*step,(j-R)*step)) o.push([i,j]); for (const [i,j] of o) for (let b=-2;b<=2;b++) for (let a=-2;a<=2;a++) if (i+a>=0 && j+b>=0 && i+a<N && j+b<N) m[(j+b)*N+i+a]=1; return {o,m}; });
+    const clash=(g,h,by)=>{
+      const a=Math.round(by[0]/step),b=Math.round(by[1]/step);
+      for (const p of g) for (const q of h) { const {o}=cells[p],{m}=cells[q]; for (let k=0;k<o.length;k++) { const x=o[k][0]+a,y=o[k][1]+b; if (x>=0 && y>=0 && x<N && y<N && m[y*N+x]) return true; } }
+      return false;
+    };
     const weight=cells.map(c=>c.o.length),mid=g=>{ let x=0,y=0,w=0; for (const p of g) for (const [i,j] of cells[p].o) { x+=(i-R)*step; y+=(j-R)*step; w++; } return [x/w,y/w]; };
-    const whole=mid(range(n)),g=graph(layout),states=[...g.nodes.values()].map(v=>v.state);
-    let spread=.5; const rest=c=>{ const m=mid(c); return [(m[0]-whole[0])*spread,(m[1]-whole[1])*spread]; };
-    const pairs=new Map(); for (const s of states) for (const [a,b] of subsets(s,2)) pairs.set(tag(a)+"/"+tag(b),[a,b]);
-    for (;spread<2.4;spread+=.1) if ([...pairs.values()].every(([a,b])=>!clash(a,b,sub(rest(a),rest(b))))) break;
-    return {clash,rest,weight,spread,graph:g,ok:spread<2.4};
+    const whole=mid(range(n)),start=range(n).map(i=>[i]),memo=new Map();
+    let spread=.7; const plain=g=>{ const m=mid(g); return [(m[0]-whole[0])*spread,(m[1]-whole[1])*spread]; };
+    while (spread<3 && subsets(start,2).some(([a,b])=>clash(a,b,sub(plain(a),plain(b))))) spread+=.1;
+    // Where every group of a state lies. A group that would touch a larger one
+    // moves further out until it is clear.
+    function place(state) {
+      const id=key(state); if (memo.has(id)) return memo.get(id);
+      const at=new Map(),done=[],size=g=>g.reduce((s,p)=>s+weight[p],0);
+      for (const g of [...state].sort((a,b)=>size(b)-size(a))) {
+        let p=plain(g); const hit=()=>done.find(h=>clash(g,h,sub(p,at.get(tag(h))))||clash(h,g,sub(at.get(tag(h)),p)));
+        const h=hit(); if (h) { const u=sub(mid(g),mid(h)),d=Math.hypot(...u)>1?unit(u):[0,-1]; for (let k=0;k<80 && hit();k++) p=add(p,d,step); }
+        at.set(tag(g),p); done.push(g);
+      }
+      memo.set(id,at); return at;
+    }
+    return {clash,place,weight,spread};
   }
   const names=g=>g.length===1?"piece "+(g[0]+1):"pieces "+g.slice(0,-1).map(p=>p+1).join(", ")+" and "+(g[g.length-1]+1);
   function rigFor(layout,gap,route) {
-    const n=layout.seeds.length,T=table(layout,gap),home=range(n).map(i=>T.rest([i])),{seams}=layout;
+    const n=layout.seeds.length,T=table(layout,gap),first=T.place(range(n).map(i=>[i])),home=range(n).map(i=>first.get(tag([i]))),{seams}=layout;
     const put=(o,g,[x,y],z=0)=>{ for (const p of g) o["Piece "+(p+1)]={dx:x-home[p][0],dy:y-home[p][1],dz:z}; return o; };
     const up=30; // Blocked tries happen here, so only the lock itself can stop them.
     const clear=(g,others,a,b)=>{ const L=Math.hypot(...sub(b,a)),k=Math.max(1,Math.ceil(L/step)); return range(k+1).every(i=>{ const at=add(a,sub(b,a),i/k); return others.every(([h,p])=>!T.clash(g,h,sub(at,p))); }); };
-    const pose=state=>{ const o={}; for (const g of state) put(o,g,T.rest(g)); return o; };
+    const pose=state=>{ const o={},at=T.place(state); for (const g of state) put(o,g,at.get(tag(g))); return o; };
     // Way-points of one join. Each leg names only what moves.
     function legs(state,want) {
       const set=want.map(g=>state.find(h=>tag(h)===tag(g)));
       const v=opening(seams,set),size=g=>g.reduce((s,p)=>s+T.weight[p],0),a=set.reduce((b,g,i)=>size(g)>size(set[b])?i:b,0);
-      const at=T.rest(set[a]),out=[{}],now=new Map(state.map(g=>[g,T.rest(g)])),whole=order([set.flat()])[0];
-      const others=state.filter(h=>!set.includes(h)).map(h=>[h,now.get(h)]),goal=T.rest(whole),pre=set.map((g,i)=>add(at,sub(v[i],v[a]),far));
+      const was=T.place(state),will=T.place(merge(state,set)),spot=g=>was.get(tag(g)),whole=order([set.flat()])[0];
+      const at=spot(set[a]),out=[{}],now=new Map(state.map(g=>[g,spot(g)])),rest=state.filter(h=>!set.includes(h)).map(h=>[h,spot(h)]);
+      // A group that must make room waits high up until the join is done.
+      const shy=rest.filter(([h,p])=>Math.hypot(...sub(will.get(tag(h)),p))>.01),others=rest.filter(h=>!shy.includes(h)); shy.forEach(([h,p],k)=>{ out.push(put({},h,p,high*(k+2))); now.delete(h); });
+      const goal=will.get(tag(whole)),pre=set.map((g,i)=>add(at,sub(v[i],v[a]),far));
       // On the table if nothing is in the way. Otherwise in the hand, above the rest.
       const flat=clear(whole,others,at,goal) && set.every((g,i)=>i===a || clear(g,others,pre[i],at));
       if (!flat) out.push(put({},set[a],at,high));
@@ -252,7 +330,9 @@
         else out.push(put({},g,from,high),put({},g,pre[i],high),put({},g,pre[i]));
         now.set(g,pre[i]); });
       const shut={}; set.forEach((g,i)=>{ if (i!==a) put(shut,g,at,flat?0:high); }); out.push(shut);
+      shy.forEach(([h],k)=>out.push(put({},h,will.get(tag(h)),high*(k+2))));
       if (flat) out.push(put({},whole,goal)); else out.push(put({},whole,goal,high),put({},whole,goal));
+      shy.forEach(([h])=>out.push(put({},h,will.get(tag(h)))));
       return out;
     }
     const back=(state,path)=>{ let now=pose(state); const full=path.map(p=>now={...now,...p}); return full.reverse().map((p,i,all)=>{ if (!i) return {}; const o={}; for (const k of Object.keys(p)) if (JSON.stringify(p[k])!==JSON.stringify(all[i-1][k])) o[k]=p[k]; return o; }); };
@@ -276,7 +356,7 @@
     function blocked(state) {
       const list=[],push=(id,from,to)=>list.push({id,path:[from,to]});
       for (const set of subsets(state,2)) {
-        const c=cracks(seams,set); if (!c.length) continue; const [a,b]=set,at=T.rest(a),fits=opening(seams,set);
+        const c=cracks(seams,set); if (!c.length) continue; const [a,b]=set,at=T.place(state).get(tag(a)),fits=opening(seams,set);
         // Dropped in from above, or pushed up from below.
         push("drop "+tag(b)+" on "+tag(a),put(put({},a,at,up),b,at,up+20),put({},b,at,up)); push("lift "+tag(b)+" under "+tag(a),put(put({},a,at,up),b,at,up-20),put({},b,at,up));
         if (fits) { for (const q of [40,-40]) { const d=turn(c[0].dir,q*Math.PI/180),s=c[0].i===0?1:-1; push("skew "+q+" "+tag(b)+" to "+tag(a),put(put({},a,at,up),b,add(at,d,s*14),up),put({},b,at,up)); } continue; }
@@ -285,7 +365,7 @@
         dirs.forEach((d,i)=>push("push "+tag(b)+" into "+tag(a)+" line "+(i+1),put(put({},a,at,up),b,add(at,d,16),up),put({},b,at,up)));
       }
       for (const g of state) if (g.length>1) for (const p of g) {
-        const at=T.rest(g),free=opening(seams,order([[p],g.filter(x=>x!==p)].filter(x=>x.length))); let out=null;
+        const at=T.place(state).get(tag(g)),free=opening(seams,order([[p],g.filter(x=>x!==p)].filter(x=>x.length))); let out=null;
         push("raise "+(p+1),put({},g,at,up),put({},[p],at,up+16)); push("sink "+(p+1),put({},g,at,up),put({},[p],at,up-16));
         if (free) { const c=cracks(seams,[g.filter(x=>x!==p),[p]])[0]; out=c.dir.map(x=>c.i===0?x:-x); }
         for (const k of range(8)) { const d=[Math.cos(k*Math.PI/4+.1),Math.sin(k*Math.PI/4+.1)]; if (out && dot(d,out)>.85) continue; push("pull "+(p+1)+" way "+k,put({},g,at,up),put({},[p],add(at,d,14),up)); }
@@ -324,5 +404,5 @@
       kit:()=>"A new seed is a new heart. Print all its pieces."
     }
   };
-  globalThis.Nolast={range,subsets,opening,cracks,graph,solve,measure,looseOpening,simplex,sneaks,cut,aim,tabs,make,levels,order,key,tag,merge,atOnce,shapes,linked,table,rigFor,names};
+  globalThis.Nolast={shape_,lost,range,subsets,opening,cracks,graph,solve,measure,looseOpening,simplex,sneaks,cut,aim,tabs,make,levels,order,key,tag,merge,atOnce,shapes,linked,parted,alternate,firm,table,rigFor,names};
 })();

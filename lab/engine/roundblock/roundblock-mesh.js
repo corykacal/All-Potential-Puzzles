@@ -52,9 +52,14 @@
     list[1].region=difference(top,socket);
     list.push({region:socket,z0:deep,z1:flat});
     if (kind!==null) {
-      const pad=offset(offset(square(W+z.lip-.2),-W*.42,32),W*.42,32), cut=reliefs[kind](W), c=1.2, T=flat+z.rise;
+      const pad=intersection(square(W+z.lip-.2),disc(0,0,1.36*W,96)), cut=reliefs[kind](W), c=1.2, T=flat+z.rise;
       list.push({region:pad,z0:flat-1,z1:T-z.groove-.03,c1:c-z.groove,rim:pad});
       list.push({region:difference(pad,cut),z0:flat-1,z1:T,c1:c,rim:pad});
+    }
+    else {
+      // A lawn: low tufts, clearly no flower, and below the petals so that fingers reach past.
+      const half3=W+z.lip-1.9, n=4, pitch=2*half3/n, tuft=union(...range(n).flatMap(i=>range(n).map(j=>{ const x=-half3+(i+.5)*pitch, y=-half3+(j+.5)*pitch, r=pitch/2-.6; return rect(x-r,y-r,x+r,y+r); })));
+      list.push({region:tuft,z0:flat-1,z1:flat+.8,c1:.6});
     }
     // Spokes at each corner keep the rounded lip a true 45 degree cone.
     const spokes=top[0].filter(([x,y])=>Math.abs(x)>W+.01 && Math.abs(y)>W+.01).map(([x,y])=>[[Math.sign(x)*W,Math.sign(y)*W],[x,y]]);

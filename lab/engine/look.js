@@ -144,6 +144,11 @@ if (require.main===module) {
     const rig=rigOf(result),base=result.parts.filter(p=>!gone(p.name)).map(p=>spread?PuzzleGeometry.assemble(p,spread):PuzzleCheck.world(p));
     const names=opt.poses?opt.poses.split(","):[null];
     frames=names.map(n=>{
+      // Without named poses, play the stored solution for the win.
+      if (n && !rig?.show?.[n] && rig && (n==="start" || n==="win")) {
+        let s=rig.start; if (n==="win") for (const id of rig.solution) s=rig.moves(s).find(m=>m.id===id).to;
+        const pose=rig.pose(s)||{}; return {parts:base.filter(p=>pose[p.name]!==false).map(p=>move(p,pose[p.name]))};
+      }
       if (n && !rig?.show?.[n]) throw Error("The rig shows no pose named "+n+". It has "+Object.keys(rig?.show||{}).join(", "));
       const pose=n?rig.show[n]:rig?rig.pose(rig.start):{};
       return {parts:base.filter(p=>pose[p.name]!==false).map(p=>move(p,pose[p.name]))};

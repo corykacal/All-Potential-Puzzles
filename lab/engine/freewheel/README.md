@@ -15,8 +15,8 @@ To mix it again, lift the gate out, give each ring five spins, and push the gate
 One print plays every start, so a new seed needs nothing printed.
 
 ## Where it comes from
-The project's work on moves that are only sometimes allowed (`research/partial_actions.md`,
-`research/rotations.md`, `research/comb_fit.md`): a move that depends on the shape at one spot can
+The project's work on moves that are only sometimes allowed (`research/boards/partial_actions.md`,
+`research/background/rotations.md`, `research/puzzles/comb_fit.md`): a move that depends on the shape at one spot can
 still leave every arrangement within reach. In the plastic, that spot is the doorway. A ring may
 turn only if the peg at the door fits it, and an exact search shows that all 42,678,636
 arrangements can still be brought home. That holds because both doors stand at the same crossing.

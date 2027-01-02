@@ -19,10 +19,10 @@ rest on the road over any slot, where it blocks the road for the others.
 
 ## Where it comes from
 
-`research/human.md` reports that versions of the Tower of Hanoi with the same moves took people up to
+`research/background/human.md` reports that versions of the Tower of Hanoi with the same moves took people up to
 16 times longer, depending on how the rule was shown. So here the rule is cut into the plastic: nobody
 has to remember that a big coin may not go under a small one, because it does not fit.
-`research/ferry.md` adds that empty space is the resource. The road is both the way and the only
+`research/puzzles/ferry.md` adds that empty space is the resource. The road is both the way and the only
 parking, so each coin left there splits the slab in two.
 
 ## The parts

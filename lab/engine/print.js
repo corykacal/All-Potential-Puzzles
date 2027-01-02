@@ -14,7 +14,13 @@
 "use strict";
 const limits={layer:.2,grid:.2,span:20,ledge:1.2,wall:1.2,lean:48,plate:220};
 
+// A narrow neck can slip between grid points, so an island must also show on a finer grid.
 function faults(part,options={}) {
+  const r=slices(part,options); if (!r.faults.some(f=>f.kind==="island")) return r;
+  const fine=slices(part,{...options,grid:(options.grid||limits.grid)*.6});
+  return fine.faults.some(f=>f.kind==="island")?r:{...r,faults:r.faults.filter(f=>f.kind!=="island")};
+}
+function slices(part,options={}) {
   const o={...limits,...options},{v,f}=part,found=[];
   const lo=[0,1,2].map(i=>v.reduce((m,p)=>Math.min(m,p[i]),Infinity)),hi=[0,1,2].map(i=>v.reduce((m,p)=>Math.max(m,p[i]),-Infinity));
   const size=hi.map((x,i)=>x-lo[i]),g=o.grid,W=Math.ceil(size[0]/g)+6,H=Math.ceil(size[1]/g)+6,x0=lo[0]-3*g+g*.013,y0=lo[1]-3*g+g*.017;

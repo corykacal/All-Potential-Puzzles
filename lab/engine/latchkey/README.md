@@ -28,10 +28,10 @@ slide of any length, one quarter turn, one push or pull, or the final lift.
 
 ## Where it comes from
 
-- **Gap rule for rigid parts** (`research/motion.md`, `research/cage_tolerance.md`): two walls on the same
+- **Gap rule for rigid parts** (`research/background/motion.md`, `research/puzzles/cage_tolerance.md`): two walls on the same
   square make the plate 14 mm thick, and the gap between the arms is 11 mm. That square is shut, however
   the key is held. A wall on one side only leaves 10 mm, which fits. That one sum is the whole puzzle.
-- **Trees and cuts** (`research/wire_projection.md`): a slot may branch but never close a loop, or a piece
+- **Trees and cuts** (`research/puzzles/wire_projection.md`): a slot may branch but never close a loop, or a piece
   of the plate would fall out. So the slot is always a tree, and the plate stays in one piece. The keyhole
   nearly closes a loop, so the stop behind it is left solid. Otherwise the piece inside would hang on
   a strip 2 mm wide, which could snap, and the key could hook round it and swing out.

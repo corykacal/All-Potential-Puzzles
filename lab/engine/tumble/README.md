@@ -14,8 +14,8 @@ faces the left shaft, the block shuts the right shaft, and the first bay stands 
 both bays face the shafts. Standing up, each open shaft drops all its tiles towards the ground, through the bar.
 
 ## Theorem in the plastic
-- `research/three_clocks.md`: one tilt moves every tray at once. Here one turn moves both shafts at once.
-- `research/handoff.md`: two mechanisms that keep resetting each other. Here the fall decides what the bar
+- `research/travel/three_clocks.md`: one tilt moves every tray at once. Here one turn moves both shafts at once.
+- `research/departure/handoff.md`: two mechanisms that keep resetting each other. Here the fall decides what the bar
   carries, and the bar decides where it falls next.
 
 ## Levels
