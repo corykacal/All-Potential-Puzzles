@@ -988,7 +988,7 @@
       parts.push(G.part("Spindle",G.peg(14,axle,foot,height),dark,[0,0,height/2]),
         G.part("Pin",G.peg(6,diameter/2,cap,pinLength),colors[0],
           [0,start,foot+stack+cap-pinLength/2],0,true));
-      return {parts,layout:{tracks,branched:true},metric:[crossings,"crossings"],
+      return {parts,bed:216,layout:{tracks,branched:true},metric:[crossings,"crossings"],
         secondary:[choices,"choices on the way"],
         difficulty:{value:turns,unit:"turns",metric:"Shortest solution"},
         rules:"Free the pin. Bring the two-horned gates of all the discs together and slide the pin out between them. Turn the discs by their gates and slide the pin along the slots, in or out. Every slot branches, and "+

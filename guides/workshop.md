@@ -69,7 +69,7 @@ The digital recovery tests shuffle intact, uncolored parts. They check setup mar
 
 Preview Ferry's **Key lid** with **Check fit**. Print lip up. Seat the tall key and lower the lid lip down with its V-notch at the back. Never force it.
 
-Use **Reassemble** for Dials too. Print the spindle and pin wide ends down and cap opening up. Stack the most-notched disc first with the one-notch disc on top. Each slot should leave its wide round hole clockwise. Hand-tighten clockwise to the shoulder. Check free rotation, line up the round holes and insert the loose pin from above.
+Use **Reassemble** for Dials too. Print the spindle and pin wide ends down and cap opening up. Stack the most-notched disc first with the one-notch disc on top. Each slot should leave its wide round hole clockwise. Hand-tighten clockwise to the shoulder. Check free rotation, line up the round holes and insert the loose pin from above. At Small and Medium print sizes, Easy and Medium difficulty fit on one 220 mm bed. Hard takes two beds and Expert up to three.
 
 The [MIT-licensed thread generator](../docs/fastener.js) draws on the [BOSL2 trapezoidal thread reference](https://github.com/BelfrySCAD/BOSL2/wiki/threading.scad#module-trapezoidal_threaded_rod). The right-hand screw uses a 2.4 mm pitch, 8.4 mm thread length, 0.32 mm radial clearance and 0.45 mm stack play.
 

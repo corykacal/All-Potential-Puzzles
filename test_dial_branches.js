@@ -243,6 +243,35 @@ for (const [level,seed] of [[0,3],[1,42],[3,7]]) {
   console.log("Try it, level",level,"takes",route.length,"moves.");
 }
 
+// The kit lies on 220 mm beds with room between parts. Compare the filled
+// shapes on a 1 mm grid, without using the outlines of the packer.
+function shadow(p) {
+  const cells=new Set();
+  for (const f of p.f) {
+    const [a,b,c]=f.map(i=>p.v[i]), area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    if (Math.abs(area)<1e-9) continue;
+    const xs=[a,b,c].map(q=>q[0]), ys=[a,b,c].map(q=>q[1]);
+    for (let x=Math.ceil(Math.min(...xs));x<=Math.max(...xs);x++) for (let y=Math.ceil(Math.min(...ys));y<=Math.max(...ys);y++) {
+      const side=(p,q)=>((q[0]-p[0])*(y-p[1])-(q[1]-p[1])*(x-p[0]))/area;
+      if (side(a,b)>=0 && side(b,c)>=0 && side(c,a)>=0) cells.add(x*1000+y);
+    }
+  }
+  return cells;
+}
+for (const [level,size,seed,beds] of [[0,0,42,1],[1,0,7,1],[0,1,3,1],[1,1,42,1],[2,0,42,2],[2,1,42,2],[3,1,42,3],[3,2,7,3]]) {
+  const r=generate("dials",level,size,seed,{},"name");
+  assert.ok(r.plates.length<=beds,"Dials needs "+r.plates.length+" beds at level "+level+", size "+size);
+  assert.deepEqual(r.plates.flat().map(p=>p.name).sort(),r.parts.map(p=>p.name).sort());
+  if (r.plates.length===1) assert.equal(r.plate,r.plates[0]);
+  for (const bed of r.plates) {
+    const {lo,size:s}=G.bounds(bed.flatMap(p=>p.v)), shapes=bed.map(shadow);
+    assert.ok(Math.min(...lo)>=0 && lo[0]+s[0]<=216.001 && lo[1]+s[1]<=216.001);
+    shapes.forEach((a,i)=>shapes.slice(i+1).forEach(b=>{
+      for (const c of a) for (let x=-2;x<=2;x++) for (let y=-2;y<=2;y++) assert.ok(!b.has(c+1000*x+y),"Parts crowd each other on the bed.");
+    }));
+  }
+}
+
 // A saved link to the first design still opens that design.
 const old=generate("dials",1,1,42,{},"name",undefined,true);
 assert.equal(old.recipe.version,1);

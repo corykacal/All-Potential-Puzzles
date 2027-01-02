@@ -284,6 +284,54 @@
       return placed;
     });
   }
+  // Lay parts on as few square beds as a greedy search finds. Round parts nest
+  // into the corners left by others. Compare convex outlines seen from above.
+  function outline(points) {
+    const p=[...new Map(points.map(([x,y])=>[x+","+y,[x,y]])).values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    const half=list=>{
+      const out=[];
+      for (const q of list) {
+        while (out.length>1) {
+          const [a,b]=out.slice(-2);
+          if ((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])>1e-9) break;
+          out.pop();
+        }
+        out.push(q);
+      }
+      return out.slice(0,-1);
+    };
+    return [...half(p),...half(p.reverse())];
+  }
+  function plates(parts,bed=220,space=4) {
+    const shapes=parts.map(p=>{
+      const points=outline(p.v);
+      const sides=points.map(([x,y],i)=>{
+        const [u,v]=points[(i+1)%points.length], d=Math.hypot(u-x,v-y);
+        return [(v-y)/d,(x-u)/d];
+      });
+      return {points,sides,reach:sides.map(([a,b])=>Math.max(...points.map(([x,y])=>a*x+b*y)))};
+    });
+    // An edge of one outline must separate it from the other by the space.
+    const split=(a,[ax,ay],b,[bx,by])=>a.sides.some(([u,v],i)=>
+      Math.min(...b.points.map(([x,y])=>u*(x+bx-ax)+v*(y+by-ay)))-a.reach[i]>=space);
+    const beds=[];
+    for (const i of range(parts.length).sort((a,b)=>parts[b].size[1]-parts[a].size[1])) {
+      const [w,h]=parts[i].size, right=bed-w, top=bed-h;
+      if (right<0 || top<0) { beds.push([[i,[0,0,0]]]); continue; }
+      const spots=[[0,0],[right,top],[right,0],[0,top]];
+      for (let y=0;y<=top;y+=4) for (let x=0;x<=right;x+=4) spots.push([x,y]);
+      const fits=(set,at)=>set.every(([j,o])=>split(shapes[i],at,shapes[j],o) || split(shapes[j],o,shapes[i],at));
+      let spot;
+      const set=beds.find(b=>spot=spots.find(at=>fits(b,at)));
+      if (set) set.push([i,[...spot,0]]);
+      else beds.push([[i,[0,0,0]]]);
+    }
+    return beds.map(set=>set.sort((a,b)=>a[0]-b[0]).map(([i,origin])=>{
+      const placed={...parts[i],origin,v:parts[i].v.map(q=>q.map((x,j)=>Math.fround(x+origin[j])))};
+      placed.volume=check(placed);
+      return placed;
+    }));
+  }
   function stl(parts) {
     const count=parts.reduce((n,p)=>n+p.f.length,0);
     const buffer=new ArrayBuffer(84+50*count), view=new DataView(buffer);
@@ -300,5 +348,5 @@
     return buffer;
   }
   globalThis.PuzzleGeometry={Mesh,tau,range,normal,cross,dot,sub,bounds,check,rectangle,circle,loft,
-    peg,tray,domino,blocks,extrude,bevel,bevelBoth,part,assemble,plate,stl};
+    peg,tray,domino,blocks,extrude,bevel,bevelBoth,part,assemble,plate,plates,stl};
 })();

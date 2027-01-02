@@ -52,11 +52,16 @@
     }
     if (globalThis.PuzzleGuides) PuzzleGuides.install(result,recipe);
     if (form) PuzzleForms.finish(result,recipe);
-    const plate=PuzzleGeometry.plate(result.parts,family==="comb"?3:4);
+    let plate=PuzzleGeometry.plate(result.parts,family==="comb"?3:4), plates=[plate];
+    // Repack a kit that would hang over the bed. Use several beds if it must.
+    if (result.bed && Math.max(...PuzzleGeometry.bounds(plate.flatMap(p=>p.v)).size.slice(0,2))>result.bed) {
+      plates=PuzzleGeometry.plates(result.parts,result.bed);
+      if (plates.length===1) [plate]=plates;
+    }
     if (new Set(plate.map(p=>p.name)).size!==plate.length) throw Error("Each part needs a unique name.");
     const extent=PuzzleGeometry.bounds(plate.flatMap(p=>p.v)).size;
     recipe.parts=plate.map(({name,size,origin})=>({name,size,origin}));
-    return {...result,plate,extent,recipe};
+    return {...result,plate,plates,extent,recipe};
   }
   globalThis.PuzzleLab={engines,generate,random,choose,colors,dark};
 })();
