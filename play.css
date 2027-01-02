@@ -1,6 +1,5 @@
 /* The same instructions serve as the take-away sheet. */
 #playTitle{overflow-wrap:anywhere}
-#printGuide{min-height:38px}
 #playMeta{margin:0;font-size:13px;line-height:1.5;color:var(--quiet);overflow-wrap:anywhere}
 #guide{margin:4px 0 20px}
 #rules{margin:0;padding:0;line-height:1.5;overflow-wrap:anywhere}
@@ -8,8 +7,8 @@
 #rules li+li{margin-top:8px}
 #rules li::marker{content:""}
 #rules li::before{
-  content:counter(list-item);position:absolute;left:0;top:0;width:30px;height:30px;
-  text-align:center;font:700 32px/28px var(--pixel);color:#fff;background:var(--blue);
+  content:counter(list-item);position:absolute;left:0;top:0;width:28px;height:28px;
+  text-align:center;font-size:15px;font-weight:700;line-height:28px;color:#fff;background:var(--blue);border-radius:50%;
 }
 
 /* Keep both views at the same scale, including the canvas illustrations. */
@@ -19,13 +18,13 @@
 }
 #diagrams figure{
   min-width:0;width:100%;display:flex;flex-direction:column;
-  background:#fff;border:2px solid #808080;font-size:14px;
+  background:#fff;border:1px solid var(--line);border-radius:var(--round);overflow:hidden;font-size:14px;
 }
 #diagrams figure:only-child{grid-column:1/-1;max-width:340px;justify-self:center}
 #diagrams :is(.board,.playPicture){
   display:block;width:100%;height:auto;min-width:0;margin:auto;padding:6px;object-fit:contain;
 }
-#diagrams figcaption{padding:6px 10px;background:var(--face);border-top:2px solid #808080;overflow-wrap:anywhere}
+#diagrams figcaption{padding:6px 10px;background:var(--face);border-top:1px solid var(--line);overflow-wrap:anywhere}
 #diagrams figure:has(.board){position:relative}
 .instructions[data-tray=notched] figure:has(.board)::before{
   content:"";position:absolute;top:1.5%;left:50%;width:3%;aspect-ratio:1;
@@ -58,7 +57,7 @@
   #rules{line-height:1.4}
   #rules li{padding-left:10mm;padding-top:0;break-inside:avoid}
   #rules li+li{margin-top:2.5mm}
-  #rules li::before{font:700 12pt/7mm Arial,sans-serif;width:7mm;height:7mm;color:#111;background:white;border:1pt solid #222}
+  #rules li::before{font:700 12pt/7mm Arial,sans-serif;width:7mm;height:7mm;color:#111;background:white;border:1pt solid #222;border-radius:0}
   #diagrams:not(:empty){max-width:none;gap:6mm;margin-top:6mm;break-inside:avoid}
   #diagrams figure{border:1px solid #777;font-size:12pt}
   #diagrams :is(.board,.playPicture){height:82mm;padding:1.5mm}
