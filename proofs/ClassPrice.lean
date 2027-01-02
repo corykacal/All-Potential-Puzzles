@@ -2484,11 +2484,167 @@ theorem loose_plays :
 
 end Loose
 
+section Around
+
+/-- One command on a closed line of `m` states, numbered from 0 to `m - 1`. Forwards it
+leads to the next state, and from the last state to the first one. -/
+def aroundStep (m : Nat) (l : Letter Unit) (x : Nat) : Option Nat :=
+  if x < m then some (if l.2 then next m x else if x = 0 then m - 1 else x - 1) else none
+
+theorem aroundStep_undo {m : Nat} {l : Letter Unit} {x y : Nat}
+    (h : aroundStep m l x = some y) : aroundStep m (opp l) y = some x := by
+  rcases l with ⟨_, s⟩
+  unfold aroundStep at h
+  split at h
+  · next hx =>
+    have h := Option.some.inj h
+    have hy : y < m := by
+      rw [← h]; unfold next
+      cases s <;> simp <;> split <;> omega
+    unfold aroundStep
+    rw [if_pos hy]
+    refine congrArg some ?_
+    rw [← h]
+    unfold next
+    cases s
+    · simp [opp]; split <;> split <;> omega
+    · simp [opp]; split <;> (try simp) <;> omega
+  · cases h
+
+theorem replicate_snoc {A : Type} (n : Nat) (a : A) :
+    List.replicate (n + 1) a = List.replicate n a ++ [a] := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    show a :: List.replicate (n + 1) a = a :: (List.replicate n a ++ [a])
+    rw [ih]
+
+theorem around_walk {m : Nat} (n : Nat) (hn : n < m) :
+    Walk (fun l x y => aroundStep m l x = some y) 0 (List.replicate n ((), true)) n := by
+  induction n with
+  | zero => exact .nil _
+  | succ n ih =>
+    rw [replicate_snoc]
+    refine (ih (by omega)).append (.one ?_)
+    show aroundStep m ((), true) n = some (n + 1)
+    unfold aroundStep next
+    rw [if_pos (by omega)]
+    simp; omega
+
+/-- The rules of the closed line with `m` states. Its only cell fills the whole circle. The
+cell has height `H`, and the step to its apex costs `c`. -/
+def around (m H c : Nat) (hm : 0 < m) (hH : 0 < H) : Rules Nat Unit Unit where
+  step := aroundStep m
+  undo := aroundStep_undo
+  word _ := List.replicate m ((), true)
+  word_pos _ := by simpa using hm
+  cell _ v := v = 0
+  closed := by
+    rintro _ _ rfl
+    obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+    show Walk _ 0 (List.replicate (n + 1) ((), true)) 0
+    rw [replicate_snoc]
+    refine (around_walk n (by omega)).append (.one ?_)
+    show aroundStep (n + 1) ((), true) n = some 0
+    unfold aroundStep next
+    rw [if_pos (by omega)]
+    simp
+  height _ := H
+  height_pos _ := hH
+  cap _ := c
+
+/-- The distance from the state 0 on the closed line grows by at most one with each
+command. -/
+theorem around_far {m H c : Nat} {hm : 0 < m} {hH : 0 < H} {x y : Nat}
+    {α : List (Letter Unit)} (h : Legal (around m H c hm hH) x α y) :
+    min y (m - y) ≤ min x (m - x) + α.length := by
+  induction h with
+  | nil => simp
+  | @cons l x y z α hs _ ih =>
+    have hs' : aroundStep m l x = some y := hs
+    have h1 : min y (m - y) ≤ min x (m - x) + 1 := by
+      unfold aroundStep at hs'
+      split at hs'
+      · next hx =>
+        have h := Option.some.inj hs'
+        rw [← h]
+        unfold next
+        cases l.2 <;> simp <;> split <;> omega
+      · cases hs'
+    simp only [List.length_cons]
+    omega
+
+theorem price_spoke {V C I : Type} (K : Rules V C I) (i : I) (v : V) (j n : Nat) :
+    ∀ h, K.price (spoke i v j h n) = n + K.cap i := by
+  induction n with
+  | zero => intro _; simp [spoke, Rules.price, sumPrice, Move.price]
+  | succ n ih =>
+    intro h
+    show K.price (.up i v j h :: spoke i v j (h + 1) n) = _
+    rw [Rules.price_cons, ih]
+    simp only [Move.price]
+    omega
+
+theorem price_rev {V C I : Type} (K : Rules V C I) (g : List (Move V C I)) :
+    K.price (rev Move.inv g) = K.price g := by
+  induction g with
+  | nil => rfl
+  | cons s g ih =>
+    have e : s.inv.price K.cap = s.price K.cap := by cases s <;> rfl
+    rw [rev_cons, Rules.price_append, ih, Rules.price_cons, Rules.price_cons, e]
+    simp
+    omega
+
+/-- The height condition cannot be weakened. On the closed line with `m` states, every fine
+walk has a legal word with the same ends that is not longer than its price, exactly when
+`m` is at most four times the price of the way up to the apex, plus one.
+
+If `m` is larger, then a fine walk over the apex is a real shortcut. It costs less than
+every legal word with the same ends. -/
+theorem height_exact (m H c : Nat) (hm : 0 < m) (hH : 0 < H) :
+    (∀ x y g, FineWalk (around m H c hm hH) x g y →
+      ∃ α, Legal (around m H c hm hH) x α y ∧
+        α.length ≤ (around m H c hm hH).price g) ↔ m ≤ 4 * (H + c) + 1 := by
+  constructor
+  · intro h
+    refine Nat.le_of_not_lt fun hlt => ?_
+    have hl : ((around m H c hm hH).word ()).length = m := List.length_replicate _ _
+    have corner : ∀ j, j < m → At (around m H c hm hH) () 0 j 0 (.state j) := by
+      intro j hj
+      refine .rim ?_
+      show Walk _ 0 ((List.replicate m ((), true)).take j) j
+      rw [List.take_replicate, Nat.min_eq_left (by omega)]
+      exact around_walk j hj
+    have up : ∀ j, j < m → Walk (around m H c hm hH).fine.go (.state j)
+        (spoke () 0 j 0 H) (.apex () 0) := by
+      intro j hj
+      exact spoke_walk (K := around m H c hm hH) (i := ()) (v := 0) rfl (by rw [hl]; exact hj) H
+        (corner j hj) (by omega) (Nat.zero_add H)
+    have w := (up 0 hm).append (Walk.back (X := (around m H c hm hH).fine)
+      (up (2 * (H + c) + 1) (by omega)))
+    obtain ⟨α, h1, h2⟩ := h _ _ _ w
+    have h3 := around_far h1
+    have h4 : (around m H c hm hH).price (spoke () 0 0 0 H ++
+        rev (around m H c hm hH).fine.inv (spoke () 0 (2 * (H + c) + 1) 0 H)) =
+        (H + c) + (H + c) := by
+      rw [Rules.price_append, price_spoke]
+      have := price_rev (around m H c hm hH) (spoke () 0 (2 * (H + c) + 1) 0 H)
+      rw [price_spoke] at this
+      exact congrArg _ this
+    rw [h4] at h2
+    omega
+  · intro h x y g hg
+    refine ⟨_, decode_legal hg, decode_price ?_ hg⟩
+    intro i v _
+    show (List.replicate m ((), true)).length ≤ 4 * (H + c) + 1
+    rw [List.length_replicate]
+    exact h
+
+end Around
+
 /-
 PLAN
-(Parts a to e and the machine layer are proved above.)
-8. Examples and limits, still to do.
-   * The height condition is exact: a closed line of m states with one filled cell.
+(Everything is proved above. Only the header and the list of axioms are missing.)
 -/
 
 end ClassPrice
