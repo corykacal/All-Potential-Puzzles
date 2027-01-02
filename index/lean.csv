@@ -41,7 +41,7 @@ Docking,criterion lineCost overlap,When two machines can be joined at a station 
 DockRank,five_three selected_only sharp,Memory needed at a two-sided join; rank bound is sharp,,O
 Exchange,shortest census,The Exchange board has shortest solution six moves with the listed census,,example
 FaceLift,geodesic_size incident alternates,Distances between faces under single membership flips,,M
-FallCount,height_law,"Solids of any shape in any housing, some of which fall: in every play the cubes that the listed parts went down equal the cubes they went up plus the height they lost (work in progress)",UniversalBox,M limit
+FallCount,height_law falls_at_most return_law comes_to_rest rest_low,"Solids of any shape in any housing, some of which fall: in every play the cubes that the falling parts went down equal the cubes they went up plus the height they lost, so a play with a fall returns to its start only if some hand part moves up, and a play without such a lift has at most as many falls as there is height to lose. At rest no part is higher than it has to be (unfinished)",UniversalBox,M limit
 FallingLatch,at_rest falling_latch push_back,"Three dominoes in a hollow of eight cubes are a latch: the hand slides the bolt and the button, the third domino falls whenever it can, and then the bolt goes in at any time and comes out only while the button is in; without a part that prefers one direction every push of solid parts of any shape can be undone",UniversalBox,M limit
 FifthFlow,spectrum tight_spectrum,Possible values of order-five circulations on a small complex,TorsionVertex,bound
 FifthPatch,incidence_face no_fourfold,No fourfold edge at equality in the order-five bound,,bound
