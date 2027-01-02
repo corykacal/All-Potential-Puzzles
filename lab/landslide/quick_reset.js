@@ -64,9 +64,11 @@ function quick(w, h, slot, bits = 16) {
         if (low[k] < k) { if (low[k] < low[up]) low[up] = low[k]; leak[up] |= leak[k]; continue; }
         const from = stack.lastIndexOf(k, top - 1); if (!leak[k]) out.push(Array.from(stack.subarray(from, top), i => at[i])); for (let i = from; i < top; i++) low[stack[i]] = -1; top = from; if (up >= 0) leak[up] = 1; if (out.length >= limit) return out; } }
     return out; };
-  Object.defineProperty(Q, "met", {get: () => count});
+  Object.defineProperty(Q, "met", {get: () => count}); Object.defineProperty(Q, "size", {get: () => size});
   const run = (v, word, coin) => { set(v, coin); for (const ch of word) { if (cx === w) break; tip(SIDES.indexOf(ch)); } return get(); };
   Q.run = run;
+  /** The coin lies in front of the slot of the laying v. Tip left, which brings it in when the last cell of its row is free, then along the word. The number of the position, or one past all others when the coin is out. */
+  Q.enter = (v, word) => { set(v); tip(0); cy = slot; cx = down(M[slot], w); for (const ch of word) { if (cx === w) break; tip(SIDES.indexOf(ch)); } return get(); };
   /** {word} that brings the bars from every laying to one, or {why} there is none. */
   Q.reset = () => {
     const rests = []; for (let c = 0; c < 4; c++) { const a = rests[c] = Q.rest(c); if (!a.length) return {why: "no laying"}; if (a.length === 1) return {word: rhythm(c), corner: c}; }
@@ -81,3 +83,21 @@ function quick(w, h, slot, bits = 16) {
   return Q;
 }
 module.exports = {quick, SIDES, CORNER};
+// Use: node quick_reset.js 4322/4322 7 from to [fewest tilts of the farthest position, 6]
+// One part of the list of search.js, for the reset that holds one corner down. Prints how many fillings pass each gate and the numbers of those that pass all, with their corners.
+if (require.main === module) {
+  const {engine, packs} = require("./engine.js"), [spec, side, from, to, FAR = 6] = process.argv.slice(2), W = +side, Q = quick(W, W, W - 1, 18), E = engine(W, W, W - 1, 18), [X, Y] = spec.split("/").map(l => packs(W, W, [...l].map(Number))), total = X.length * Y.length, end = Math.min(+to, total), c = {seen: 0, laid: 0, corner: 0, inside: 0, flow: 0, far: 0, free: 0}, list = [];
+  let step = 1000003; while (total % step === 0) step += 2;
+  const load = (x, y) => { let i = 0, j = 0; x.forEach((l, r) => l.forEach(n => { E.row[i] = r; E.xn[i] = n; E.xf[i] = (1 << n) - 1; E.rx[i++] = W - n + 1; })); y.forEach((l, k) => l.forEach(n => { E.col[j] = k; E.yn[j] = n; E.yf[j] = (1 << n) - 1; E.ry[j++] = W - n + 1; })); E.nx = i; E.ny = j; E.total = Q.size * (W * W + 1); };
+  for (let k = +from; k < end; k++) {
+    const id = k * step % total, x = X[id / Y.length | 0], y = Y[id % Y.length]; c.seen++; Q.load(x, y);
+    const homes = []; let laid = true; for (let i = 0; i < 4 && laid; i++) { const r = Q.rest(i, 2); laid = r.length > 0; if (r.length === 1) homes.push([i, r[0]]); } if (!laid) continue; c.laid++; if (!homes.length) continue; c.corner++;
+    // The coin goes into the slot, then left and back. A start is lost when a group of positions without a way out can be reached.
+    const cup = W * W * Q.size, starts = homes.map(([i, v]) => [i, Q.enter(v, "B")]).filter(([, v]) => v < cup); if (!starts.length) continue; c.inside++;
+    const kept = starts.filter(([, v]) => { const a = Q.sinks([v], 1, true); return a && !a.length; }); if (!kept.length) continue; c.flow++;
+    load(x, y); const deep = kept.filter(([, v]) => { const n = E.clean([v], 65000, 0); let far = 0; for (let i = 0; i < n; i++) if (E.left[i] > far) far = E.left[i]; return far >= +FAR; }); if (!deep.length) continue; c.far++;
+    // No dead end from any handling: no group without a way out holds a position that single steps lead to from the slot. Steps lead on inside a group, so one member is enough.
+    const traps = Q.sinks(Q.rest(0, Infinity, true), Infinity, true); if (!traps || traps.some(g => E.linked(g[0], new Set()))) continue; c.free++; list.push(id + ":" + deep.map(([i]) => i).join(""));
+  }
+  console.log(JSON.stringify({spec, side: W, total, from: +from, to: end, c, list: list.join(" ")}));
+}
