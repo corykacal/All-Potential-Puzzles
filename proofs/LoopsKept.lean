@@ -1,7 +1,7 @@
 /-!
 WORK IN PROGRESS. So far this file holds the definitions, the basic facts about walks and loops,
-no_loops, same_loops, the stacking of machines and rods_keep_loops. Still unproved:
-split_keeps_loops and every_puzzle_keeps_loops.
+no_loops, same_loops, the stacking of machines, rods_keep_loops and split_keeps_loops. Still
+unproved: every_puzzle_keeps_loops.
 
 Every puzzle can be rebuilt from parts that only get in each other's way two at a time, and the
 new machine has the same solutions and the same loops.
@@ -303,7 +303,8 @@ theorem lower [Listed I] {S : (I → Bool) → Prop} (M : Major S) {o : I → Bo
                 · subst kj; exact rj.trans mj.symm
                 · exact (g.2 k kj).trans (mk k ki kj).symm
             have near : gap o (fun k => maj (x k) (r k) (o k)) Listed.all < gap o y Listed.all := by
-              refine gap_lt (i := i) (fun k => ?_) mi (fun h => f.1 (h.trans e.symm)) _ (Listed.complete i)
+              refine gap_lt (i := i) (fun k => ?_) mi (fun h => f.1 (h.trans e.symm)) _
+                (Listed.complete i)
               by_cases ki : k = i
               · subst ki; exact Or.inl mi
               · by_cases kj : k = j
@@ -958,7 +959,8 @@ theorem aim_put {T : Q → Fin 3 → Prop} {h : Q × Bool → Bool} (ok : Aim T 
   intro s
   by_cases e : s = r
   · rw [e]; exact t
-  · rw [put_other h b fun z => e (congrArg Prod.fst z), put_other h b fun z => e (congrArg Prod.fst z)]
+  · rw [put_other h b fun z => e (congrArg Prod.fst z),
+      put_other h b fun z => e (congrArg Prod.fst z)]
     exact ok s
 
 theorem rod_pointer [Listed Q] : Pointer (Aim : (Q → Fin 3 → Prop) → (Q × Bool → Bool) → Prop) where
@@ -1033,5 +1035,198 @@ theorem rods_keep_loops [Listed Q] (G : Q → Fin 3 → V × Bool)
   have machine : (fun x => Aim (Holds (fun r k => [G r k]) x)) = Rods G := by
     funext x h; simp only [Aim, Rods, same]
   exact puzzle ▸ machine ▸ same_loops (rod_pointer.tight S)
+
+/-! ### Step 4. Splitting a long rule
+
+Cut a long rule into `m + 1` blocks. Hidden pieces `z 0, ..., z (m - 1)` link the blocks.
+The short rules are
+
+    block 0 or z 0,   not z 0 or block 1 or z 1,   ...,   not z (m - 1) or block m.
+
+Each of them names at most two hidden pieces. -/
+
+/-- The links of one rule read as signals. Signal 0 is always on, signal `k + 1` is the hidden
+piece `k`, and every signal after the last hidden piece is off. -/
+def on {m : Nat} (z : Fin m → Bool) : Nat → Bool
+  | 0 => true
+  | k + 1 => if h : k < m then z ⟨k, h⟩ else false
+
+/-- If signal `k` is on, then block `k` holds or signal `k + 1` is on. -/
+def Chain {m : Nat} (T : J → Fin (m + 1) → Prop) (z : J × Fin m → Bool) : Prop :=
+  ∀ j (k : Fin (m + 1)), on (fun i => z (j, i)) k.val = true →
+    T j k ∨ on (fun i => z (j, i)) (k.val + 1) = true
+
+section Chains
+
+variable {m : Nat} {T : J → Fin (m + 1) → Prop}
+
+theorem on_end (z : Fin m → Bool) {k : Nat} (h : m < k) : on z k = false := by
+  cases k with
+  | zero => omega
+  | succ k => exact dif_neg (by omega)
+
+theorem on_maj (x y z : Fin m → Bool) (k : Nat) :
+    on (fun i => maj (x i) (y i) (z i)) k = maj (on x k) (on y k) (on z k) := by
+  cases k with
+  | zero => rfl
+  | succ k =>
+    by_cases h : k < m
+    · simp only [on, dif_pos h]
+    · simp only [on, dif_neg h]; rfl
+
+/-- Going along two different rows of signals, there is a last place where they differ. -/
+theorem last_difference (x y : Fin m → Bool) : ∀ (d k : Nat), k + d = m + 1 → on x k ≠ on y k →
+    ∃ i, on x i ≠ on y i ∧ on x (i + 1) = on y (i + 1)
+  | 0, k, e, n => absurd ((on_end x (by omega)).trans (on_end y (by omega)).symm) n
+  | d + 1, k, e, n => by
+    by_cases q : on x (k + 1) = on y (k + 1)
+    · exact ⟨k, n, q⟩
+    · exact last_difference x y d (k + 1) (by omega) q
+
+theorem on_put (h : J × Fin m → Bool) (j : J) (e : Fin m) (k : Nat) :
+    on (fun i => put h (j, e) true (j, i)) k =
+      if k = e.val + 1 then true else on (fun i => h (j, i)) k := by
+  cases k with
+  | zero => rfl
+  | succ k =>
+    by_cases q : k < m
+    · simp only [on, dif_pos q]
+      by_cases ke : k = e.val
+      · subst ke
+        rw [if_pos rfl]; exact put_same _ _ _
+      · rw [if_neg (by omega)]
+        exact put_other _ _ fun z => ke (congrArg (fun w => w.2.val) z)
+    · have := e.isLt
+      simp only [on, dif_neg q]
+      rw [if_neg (by omega)]
+
+/-- A link can be switched on when it is on in another allowed setting that agrees with this one
+in the next signal. -/
+theorem switch_on {h g : J × Fin m → Bool} (hh : Chain T h) (hg : Chain T g) (j : J) (e : Fin m)
+    (now : on (fun i => g (j, i)) (e.val + 1) = true)
+    (next : on (fun i => h (j, i)) (e.val + 1 + 1) = on (fun i => g (j, i)) (e.val + 1 + 1)) :
+    Chain T (put h (j, e) true) := by
+  intro r k o
+  by_cases rj : r = j
+  · subst rj
+    rw [on_put] at o ⊢
+    by_cases k1 : k.val = e.val + 1
+    · rw [k1, if_neg (by omega), next]
+      have := hg r k
+      rw [k1] at this
+      exact this now
+    · rw [if_neg k1] at o
+      by_cases k2 : k.val + 1 = e.val + 1
+      · rw [if_pos k2]; exact Or.inr rfl
+      · rw [if_neg k2]; exact hh r k o
+  · have row : (fun i => put h (j, e) true (r, i)) = fun i => h (r, i) :=
+      funext fun i => put_other h true fun z => rj (congrArg Prod.fst z)
+    rw [row] at o ⊢
+    exact hh r k o
+
+theorem chain_pointer [Listed J] [Listed (Fin m)] :
+    Pointer (Chain : (J → Fin (m + 1) → Prop) → (J × Fin m → Bool) → Prop) where
+  fit T h ok j := by
+    refine Classical.byContradiction fun no => ?_
+    -- without a block that holds all signals would be on, also the last one
+    have all : ∀ k, k ≤ m + 1 → on (fun i => h (j, i)) k = true := by
+      intro k
+      induction k with
+      | zero => exact fun _ => rfl
+      | succ k ih =>
+        intro le
+        rcases ok j ⟨k, by omega⟩ (ih (by omega)) with t | t
+        · exact absurd ⟨_, t⟩ no
+        · exact t
+    have last := all (m + 1) (Nat.le_refl _)
+    rw [on_end _ (Nat.lt_succ_self m)] at last
+    exact Bool.noConfusion last
+  fill T some := by
+    obtain ⟨f, hf⟩ := Classical.axiomOfChoice some
+    refine ⟨fun (j, i) => decide (i.val < (f j).val), ?_⟩
+    -- signal `k` is on up to the chosen block
+    have up : ∀ j k, on (fun i : Fin m => decide (i.val < (f j).val)) k = true ↔
+        k ≤ (f j).val := by
+      intro j k
+      have := (f j).isLt
+      cases k with
+      | zero => simp [on]
+      | succ k =>
+        by_cases q : k < m
+        · simp only [on, dif_pos q, decide_eq_true_eq]; omega
+        · simp only [on, dif_neg q]
+          constructor
+          · intro z; exact Bool.noConfusion z
+          · intro z; omega
+    intro j k o
+    have le := (up j k.val).1 o
+    by_cases e : k.val = (f j).val
+    · rw [Fin.ext e]; exact Or.inl (hf j)
+    · exact Or.inr ((up j (k.val + 1)).2 (by omega))
+  joined T h g hh hg := by
+    refine reach ?_ _ h g (Nat.lt_succ_self _) hh hg
+    clear hh hg h g
+    intro h g hh hg n
+    obtain ⟨⟨j, c⟩, n⟩ := differ n
+    have lt := c.isLt
+    have start : on (fun i => h (j, i)) (c.val + 1) ≠ on (fun i => g (j, i)) (c.val + 1) := by
+      simp only [on, dif_pos lt]; exact n
+    obtain ⟨i, d, next⟩ := last_difference _ _ (m - c.val) (c.val + 1) (by omega) start
+    cases i with
+    | zero => exact absurd rfl d
+    | succ e =>
+      have em : e < m := Classical.byContradiction fun no =>
+        d ((on_end _ (by omega)).trans (on_end _ (by omega)).symm)
+      have here : ∀ z : J × Fin m → Bool, on (fun i => z (j, i)) (e + 1) = z (j, ⟨e, em⟩) :=
+        fun z => dif_pos em
+      have d' : h (j, ⟨e, em⟩) ≠ g (j, ⟨e, em⟩) := by rw [← here h, ← here g]; exact d
+      refine ⟨(j, ⟨e, em⟩), ?_⟩
+      cases q : g (j, ⟨e, em⟩) with
+      | true =>
+        rw [q] at d'
+        exact ⟨_, d', switch_on hh hg j ⟨e, em⟩ ((here g).trans q) next,
+          .inl (put_flip fun z => d' z.symm)⟩
+      | false =>
+        rw [q] at d'
+        have q' : h (j, ⟨e, em⟩) = true := by revert d'; cases h (j, ⟨e, em⟩) <;> simp
+        exact ⟨_, d', switch_on hg hh j ⟨e, em⟩ ((here h).trans q') next.symm,
+          .inr (put_flip (by rw [q]; simp))⟩
+  major T := by
+    intro x y z hx hy hz j k
+    rw [on_maj (fun i => x (j, i)) (fun i => y (j, i)) fun i => z (j, i),
+      on_maj (fun i => x (j, i)) (fun i => y (j, i)) fun i => z (j, i)]
+    exact maj_pair (C := fun a b => a = true → T j k ∨ b = true) (hx j k) (hy j k) (hz j k)
+  both T U z := by
+    refine ⟨fun h => ⟨fun j k o => (h j k o).imp And.left id,
+      fun j k o => (h j k o).imp And.right id⟩, fun h j k o => ?_⟩
+    rcases h.1 j k o with t | t
+    · rcases h.2 j k o with u | u
+      · exact Or.inl ⟨t, u⟩
+      · exact Or.inr u
+    · exact Or.inr t
+
+end Chains
+
+/-- All numbers below `n`. -/
+def fins : (n : Nat) → List (Fin n)
+  | 0 => []
+  | n + 1 => 0 :: (fins n).map Fin.succ
+
+theorem fins_complete : ∀ (n : Nat) (i : Fin n), i ∈ fins n
+  | 0, i => i.elim0
+  | n + 1, i => by
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [fins]
+    · simp only [fins, List.mem_cons, List.mem_map]
+      exact Or.inr ⟨j, fins_complete n j, rfl⟩
+
+instance {n : Nat} : Listed (Fin n) := ⟨fins n, fins_complete n⟩
+
+/-- **Splitting keeps the loops.** Let no rule ask for both places of one piece. Link the blocks
+of every rule by a chain of hidden pieces. The new machine has the same solutions and the same
+loops as the puzzle that the long rules write. -/
+theorem split_keeps_loops [Listed J] {m : Nat} (rule : J → Fin (m + 1) → List (V × Bool))
+    (S : Sharp rule) : SameLoops Sum.inl (Written rule) (Full fun x => Chain (Holds rule x)) :=
+  same_loops (chain_pointer.tight S)
 
 end LoopsKept
