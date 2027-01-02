@@ -44,80 +44,106 @@
   }
 
   // ---- Positions ----------------------------------------------------------
-  // A position is a 12 bit number: lower stops, then upper stops, two bits each.
+  // A position is a 12 bit number: lower stops, then upper stops, two bits each, drawer 0 first. What the three upper or the
+  // three lower drawers may do is a 12 bit number too: four bits for the stops of drawer 0, the next four for drawer 1.
 
   const mirror = Uint8Array.from({length: 16}, (_, x) => (x & 1) << 3 | (x & 2) << 1 | (x & 4) >> 1 | x >> 3);
   /** columns[w*4+v]: upper stops the window allows when the lower drawer stands at v. */
   const columns = new Uint8Array(65536 * 4);
   for (let w = 0; w < 65536; w++) for (let k = 0; k < 16; k++) columns[w * 4 + k % 4] |= (w >> k & 1) << (k >> 2);
-  /** From stop p inside the allowed stops a: how many pushes, and how far each goes. Index (a<<2|p)*4. */
-  const count = new Uint8Array(64), far = new Int8Array(256);
+  /** From stop p inside the allowed stops a, index a<<2|p: how many pushes, how far each goes, and all their goals as bits. */
+  const count = new Uint8Array(64), far = new Int8Array(256), goals = new Uint8Array(64);
   for (let a = 0; a < 16; a++) for (let p = 0; p < 4; p++) if (a >> p & 1) {
     const k = a << 2 | p;
-    for (let q = p - 1; q >= 0 && a >> q & 1; q--) far[k * 4 + count[k]++] = q - p;
-    for (let q = p + 1; q < 4 && a >> q & 1; q++) far[k * 4 + count[k]++] = q - p;
+    for (let q = p - 1; q >= 0 && a >> q & 1; q--) { far[k * 4 + count[k]++] = q - p; goals[k] |= 1 << q; }
+    for (let q = p + 1; q < 4 && a >> q & 1; q++) { far[k * 4 + count[k]++] = q - p; goals[k] |= 1 << q; }
   }
 
-  const upper = [0, 1, 2].map(() => new Uint8Array(64)), lower = [0, 1, 2].map(() => new Uint8Array(64));
-  let held = null;
-  const distance = new Int16Array(4096), order = new Int16Array(4096), open = new Int16Array(3);
+  const rows = new Uint16Array(24), cols = new Uint16Array(36), side = new Uint16Array(12);
+  /** upper[x]: what the upper drawers may do while the lower ones stand at x. lower[y] the other way round. */
+  const upper = new Uint16Array(64), lower = new Uint16Array(64);
+
+  /** Take up nine windows, K[i*3+j] for upper drawer i and lower drawer j. */
+  function load(K) {
+    for (let i = 0; i < 3; i++) for (let u = 0; u < 4; u++) {
+      let a = 0, b = 0;
+      for (let j = 0; j < 3; j++) {
+        const w = K[i * 3 + j], r = w >> u * 4 & 15;
+        a |= r << 4 * j; b |= mirror[r] << 4 * j; cols[i * 12 + j * 4 + u] = columns[w * 4 + u] << 4 * i;
+      }
+      rows[i * 8 + u] = a; rows[i * 8 + 4 + u] = b;
+    }
+  }
+
+  /** Turn over upper drawer i where bit i of f is set, and fill upper and lower. */
+  function lay(f) {
+    const a = f & 1 ? 3 : 0, b = f & 2 ? 15 : 12, c = f & 4 ? 27 : 24, d = f & 1 ? 4 : 0, e = f & 2 ? 12 : 8, g = f & 4 ? 20 : 16;
+    for (let k = 0; k < 12; k++) side[k] = cols[k ^ a] | cols[12 + (k ^ b - 12)] | cols[24 + (k ^ c - 24)];
+    for (let p = 0, k = 0; p < 4; p++) for (let q = 0; q < 4; q++) {
+      const one = side[p] & side[4 + q], two = rows[d + p] & rows[e + q];
+      for (let r = 0; r < 4; r++, k++) { upper[k] = one & side[8 + r]; lower[k] = two & rows[g + r]; }
+    }
+  }
+
+  const order = new Int16Array(9 * 4096), open = new Int16Array(3), seen = new Uint8Array(4096);
+  const ends = Uint8Array.from({length: 64}, (_, x) => (x >> 4 === 3 ? 1 : 0) | ((x >> 2 & 3) === 3 ? 2 : 0) | ((x & 3) === 3 ? 4 : 0));
+  /** For the 24 goals, six drawers by four stops: what to cut out of a position and what to put in. */
+  const place = Uint8Array.from({length: 24}, (_, b) => b < 12 ? 4 - 2 * (b >> 2) : 16 - 2 * (b >> 2));
+  const cut = Int32Array.from(place, p => ~(3 << p)), put = Int32Array.from(place, (p, b) => (b & 3) << p);
+  const rest = Int32Array.from({length: 64}, (_, done) => [0, 1, 2, 3, 4, 5].reduce((m, i) => done >> i & 1 ? m : m | 15 << 4 * i, 0));
+
+  /** Every position reachable from shut with flips f, listed in order from place (f+1)*4096 on. Returns how many.
+   *  open[g] becomes the fewest pulls that open lower drawer g, or -1. */
+  function sweep(f) {
+    lay(f); seen.fill(0); open.fill(-1);
+    const start = f + 1 << 12;
+    let n = start + 1, need = 7;
+    order[start] = 0; seen[0] = 64;
+    for (let h = start, depth = 0; h < n; depth++) for (const end = n; h < end; h++) {
+      const s = order[h], x = s >> 6, y = s & 63, a = upper[x], b = lower[y];
+      if (ends[x] & need) for (let g = 0; g < 3; g++) if (ends[x] & need & 1 << g) { open[g] = depth; need ^= 1 << g; }
+      // All stops a drawer can slide to are found from the first of them, so seen also notes, by drawer, what is done.
+      let todo = (goals[(a & 15) << 2 | y >> 4] | goals[(a >> 4 & 15) << 2 | y >> 2 & 3] << 4 | goals[a >> 8 << 2 | y & 3] << 8
+        | goals[(b & 15) << 2 | x >> 4] << 12 | goals[(b >> 4 & 15) << 2 | x >> 2 & 3] << 16 | goals[b >> 8 << 2 | x & 3] << 20) & rest[seen[s] & 63];
+      while (todo) {
+        const k = 31 - Math.clz32(todo), t = s & cut[k] | put[k], old = seen[t];
+        todo ^= 1 << k; seen[t] = old | 64 | 1 << (k >> 2);
+        order[n] = t; n += old - 1 >>> 31;
+      }
+    }
+    return n - start;
+  }
+
   /** Pushes out of position number s, as entries off[s] to off[s+1]: where to, and by which drawer. */
   const number = new Int16Array(4096), off = new Int32Array(4097), to = new Int16Array(73728), by = new Uint8Array(73728);
-  const [mark1, mark2] = [1, 2].map(seed => { const dice = R.random(seed); return Int32Array.from({length: 4096}, () => dice(2 ** 32)); });
-  let print1 = 0, print2 = 0;
 
-  /** Take up nine windows, K[i*3+j] for upper drawer i and lower drawer j. Work out what each upper drawer may do for
-   *  every setting of the lower ones, as printed. */
-  function load(K) {
-    held = K;
-    for (let i = 0; i < 3; i++) {
-      const a = K[i * 3] * 4, b = K[i * 3 + 1] * 4, c = K[i * 3 + 2] * 4, out = upper[i];
-      for (let p = 0, x = 0; p < 4; p++) for (let q = 0; q < 4; q++) {
-        const both = columns[a + p] & columns[b + q];
-        for (let r = 0; r < 4; r++) out[x++] = both & columns[c + r];
+  /** The same with every push written down, in the order of rules.js. The list starts at place 0. */
+  function walk(f) {
+    lay(f); number.fill(-1); open.fill(-1); order[0] = number[0] = 0;
+    let n = 1, e = 0;
+    for (let h = 0, depth = 0; h < n; depth++) for (const end = n; h < end; h++) {
+      const s = order[h], x = s >> 6, y = s & 63;
+      off[h] = e;
+      for (let g = 0; g < 3; g++) if (open[g] < 0 && ends[x] >> g & 1) open[g] = depth;
+      for (let i = 0; i < 6; i++) {
+        const j = i % 3, p = 4 - 2 * j, k = ((i < 3 ? upper[x] : lower[y]) >> 4 * j & 15) << 2 | (i < 3 ? y : x) >> p & 3;
+        for (let q = k << 2, z = q + count[k]; q < z; q++) {
+          const t = s + far[q] * (1 << (i < 3 ? p : p + 6));
+          if (number[t] < 0) { number[t] = n; order[n++] = t; }
+          to[e] = number[t]; by[e++] = i;
+        }
       }
     }
+    off[n] = e;
+    return n;
   }
 
-  /** Walk every position reachable from shut with flips f, bit i for upper drawer i. Returns how many.
-   *  open[g] becomes the fewest pulls that open lower drawer g, or -1. With keep, the pushes are stored too. */
-  function walk(f, keep) {
-    for (let j = 0; j < 3; j++) {
-      const a = held[j], b = held[3 + j], c = held[6 + j], out = lower[j];
-      for (let p = 0, y = 0; p < 16; p += 4) {
-        const one = f & 1 ? mirror[a >> p & 15] : a >> p & 15;
-        for (let q = 0; q < 16; q += 4) {
-          const two = one & (f & 2 ? mirror[b >> q & 15] : b >> q & 15);
-          for (let r = 0; r < 16; r += 4) out[y++] = two & (f & 4 ? mirror[c >> r & 15] : c >> r & 15);
-        }
-      }
-    }
-    const [U0, U1, U2] = upper, [L0, L1, L2] = lower, t0 = f & 1 ? 63 : 0, t1 = f & 2 ? 63 : 0, t2 = f & 4 ? 63 : 0;
-    distance.fill(-1); open.fill(-1); distance[0] = order[0] = number[0] = print1 = print2 = 0;
-    let n = 1, e = 0;
-    for (let h = 0; h < n; h++) {
-      const s = order[h], d = distance[s] + 1, x = s >> 6, y = s & 63;
-      if (keep) off[h] = e;
-      if (open[0] < 0 && x >> 4 === 3) open[0] = d - 1;
-      if (open[1] < 0 && (x >> 2 & 3) === 3) open[1] = d - 1;
-      if (open[2] < 0 && (x & 3) === 3) open[2] = d - 1;
-      for (let i = 0; i < 6; i++) {
-        let k, w;
-        if (i === 0) { k = U0[x ^ t0] << 2 | y >> 4; w = 16; }
-        else if (i === 1) { k = U1[x ^ t1] << 2 | y >> 2 & 3; w = 4; }
-        else if (i === 2) { k = U2[x ^ t2] << 2 | y & 3; w = 1; }
-        else if (i === 3) { k = L0[y] << 2 | x >> 4; w = 1024; }
-        else if (i === 4) { k = L1[y] << 2 | x >> 2 & 3; w = 256; }
-        else { k = L2[y] << 2 | x & 3; w = 64; }
-        for (let q = k << 2, z = q + count[k]; q < z; q++) {
-          const t = s + far[q] * w;
-          if (distance[t] < 0) { distance[t] = d; number[t] = n; order[n++] = t; print1 = print1 + mark1[t] | 0; print2 = print2 + mark2[t] | 0; }
-          if (keep) { to[e] = t; by[e++] = i; }
-        }
-      }
-    }
-    if (keep) { off[n] = e; for (let q = 0; q < e; q++) to[q] = number[to[q]]; }
-    return n;
+  const [mark1, mark2] = [1, 2].map(seed => { const dice = R.random(seed); return Int32Array.from({length: 4096}, () => dice(2 ** 32)); });
+  /** A name for the n positions listed from place a on, whatever their order. */
+  function print(a, n) {
+    let p = 0, q = 0;
+    for (; n--; a++) { p = p + mark1[order[a]] | 0; q = q + mark2[order[a]] | 0; }
+    return p + "," + q;
   }
 
   // ---- How it plays -------------------------------------------------------
@@ -287,13 +313,17 @@
   const cold = Float64Array.from({length: 1024}, (_, k) => R.ln((k + .5) / 1024));
   const outside = (x, [a, b]) => x < a ? a - x : x > b ? x - b : 0, doublings = (x, [a, b]) => Math.max(0, log2[a] - x, x - log2[b]);
 
+  /** What a depth or a number of positions costs at level t, index x*4+t. Missing the depth at all costs extra: nothing else makes up for it. */
+  const wrongDepth = Float64Array.from({length: 16384}, (_, k) => { const x = outside(k >> 2, want[k & 3].depth); return x && x + 1.5; });
+  const wrongSize = Float64Array.from({length: 16388}, (_, k) => 8 * doublings(log2[k >> 2], want[k & 3].states));
+
   const close = new Map();
   /** Windows that differ in one or two cells. */
   const similar = w => { if (!close.has(w)) close.set(w, windows.filter(x => x !== w && bits(x ^ w) < 3)); return close.get(w); };
 
   // Lock l is flips * 3 + gem place. cost[l*4+t] is how badly it suits level t, as far as anybody has looked.
   const cost = new Float64Array(96), base = new Float64Array(96), known = new Uint8Array(24), chosen = new Int8Array(4), row = new Float64Array(32), low = new Float64Array(4);
-  const size = new Int16Array(8), mark = new Int32Array(16), used = new Uint16Array(9);
+  const size = new Int16Array(8), fewest = new Int16Array(24), prints = new Array(8), used = new Uint16Array(9);
 
   /** The cheapest four locks with different flips, one per level, go into chosen. Returns their cost, or limit when none is cheaper.
    *  It costs 2 when some upper drawer never gets turned over. */
@@ -331,14 +361,15 @@
     for (const w of K) s += price[w];
     if (s >= limit) return Infinity;
     load(K); stats[0]++; known.fill(0);
+    prints.fill("");
     for (let f = 0; f < 8; f++) {
-      const n = size[f] = walk(f);
-      let free = 0, twin = false;
-      mark[f] = print1; mark[8 + f] = print2;
-      for (let e = 0; e < f; e++) if (mark[e] === print1 && mark[8 + e] === print2) twin = true; // the flip changes nothing
-      for (let i = 0; i < 3; i++) free += (upper[i][f >> i & 1 ? 63 : 0] >> 1 & 1) + (lower[i][0] >> 1 & 1);
-      for (let g = 0; g < 3; g++) for (let t = 0; t < 4; t++) base[f * 12 + g * 4 + t] = cost[f * 12 + g * 4 + t] = twin || open[g] < 0 ? 100 : outside(open[g], want[t].depth)
-        + 8 * doublings(log2[n], want[t].states) + (free < 2 ? 4 : 0) + ((lower[g][0] & 6) === 2 ? 0 : 5);
+      const n = size[f] = sweep(f), first = (bits(upper[0] & 0x222) + bits(lower[0] & 0x222) < 2 ? 4 : 0);
+      let twin = false;
+      fewest.set(open, f * 3);
+      // A flip that changes nothing does not count as another lock.
+      for (let e = 0; e < f; e++) if (size[e] === n && fewest[e * 3] === open[0] && fewest[e * 3 + 1] === open[1] && fewest[e * 3 + 2] === open[2] && set(e) === set(f)) twin = true;
+      for (let g = 0; g < 3; g++) for (let t = 0, k = f * 12 + g * 4; t < 4; t++, k++) base[k] = cost[k] = twin || open[g] < 0 ? 100
+        : wrongDepth[open[g] * 4 + t] + wrongSize[n * 4 + t] + first + ((lower[0] >> 4 * g & 6) === 2 ? 0 : 5);
     }
     for (let done = false; !done;) {
       const sum = choose(limit - s);
@@ -355,7 +386,7 @@
     return s < limit ? s : Infinity;
   }
 
-  const name = l => l + ',' + mark[l / 3 | 0] + ',' + mark[8 + (l / 3 | 0)];
+  const set = f => prints[f] ||= print(f + 1 << 12, size[f]), name = l => l + ',' + set(l / 3 | 0);
   /** Ask question c about lock l and put the answer into its cost: 1 choices, 2 effort of opening, 3 of closing. Many games
    *  cost much, so they only follow, as questions 4 and 5, when a few games have not already ruled the lock out.
    *  Same positions, same answer, so remember it. */
@@ -365,7 +396,7 @@
     if (!m) memo.set(key, m = {used: new Uint16Array(9), part: null, open: [], shut: []});
     const ask = c < 2 ? !m.part : c % 2 ? !m.shut[shut] : !m.open[runs];
     if (ask) {
-      walk(f, true); stats[c]++;
+      walk(f); stats[c]++;
       if (c < 2) {
         for (let h = 0; h < n; h++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
           const v = order[h] >> 10 - 2 * j & 3;
@@ -436,7 +467,7 @@
     const seen = new Set(locks.map(l => measure(kit, lock(l), 1).id));
     for (let l = 0; l < 24; l++) {
       const level = lock(l), q = measure(kit, level);
-      if (!q || seen.has(q.id) || q.depth < 8 || q.live < .7 || q.dull > 4 || q.movers < 2 || q.closing > 1.5 * q.effort) continue;
+      if (!q || seen.has(q.id) || q.depth < 8 || q.states < 4 * q.depth || q.live < .7 || q.dull > 4 || q.movers < 2 || q.closing > 1.5 * q.effort) continue;
       seen.add(q.id);
       kit.extras.push({...level, depth: q.depth, states: q.states, effort: q.effort});
     }
@@ -449,7 +480,7 @@
   function measure(kit, level, runs = 200) {
     const g = level.gem, f = level.pose.reduce((s, p, i) => s | p << i, 0);
     load(kit.bars.flatMap(b => b.rules.map(r => r.reduce((w, x, k) => w | x << k, 0))));
-    const n = walk(f, true), depth = open[g], id = g + "," + print1 + "," + print2, free = lower[g][0];
+    const n = walk(f), depth = open[g], id = g + "," + print(0, n), free = lower[0] >> 4 * g;
     if (depth < 0) return null;
     aim(n, g);
     return {depth, states: n, ...quality(n, g), effort: middle(opening(n, g, runs)), closing: middle(closing(n, g, runs)),
