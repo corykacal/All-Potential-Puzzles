@@ -28,12 +28,10 @@ The fresh checks were stopped halfway, so treat these as leads to confirm.
 
 ## Tilt cube
 
-No parts exist yet. The generator's cubes are not good enough to build as they are.
+The generator is ready. Parts, tests and a readme come next.
 
-1. Of 95 generated cubes, only 9 force a ball to leave home again. In the rest the balls can
-   come home and stay, so the three mazes interact weakly.
-2. All 95 shown solutions use a light lean (12 to 18 degrees), which is delicate by hand.
-3. Of 5,336 random cubes needing five or more moves, 42 had a solution that avoids light leans
-   and ends the same at any ordinary speed. None of those 42 also forced a ball to leave home.
-4. Next: aim the hill climb at both conditions at once. If that finds nothing, try another
-   home cell or a 5 by 5 maze, or drop the puzzle.
+1. Every cube now needs at least one ball to leave its target again. The whole graph is searched to show it.
+2. Every shown solution uses only tips and deep leans that end the same at any ordinary speed.
+   It finishes with the three mazes in view. It can be up to four moves longer than the shortest one.
+3. All 60 test seeds (lengths 7 to 12) gave different cubes. Lengths 8 to 11 took 0.6 to 11 seconds each.
+4. `search.js` finds the starting cubes. The generator walks away from them one wall at a time.

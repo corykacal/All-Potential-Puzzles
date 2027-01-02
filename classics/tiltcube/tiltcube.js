@@ -157,6 +157,17 @@
     }
     return good;
   }
+  // Length of the shortest win on which no ball that is home ever leaves. -1 if
+  // every win has to send a ball out again.
+  function keeping(G) {
+    const D=new Int32Array(G.keys.length).fill(-1), queue=[0];
+    D[0]=0;
+    for (const i of queue) {
+      if (G.home[i]===7) return D[i];
+      for (const j of G.out[i]) if (D[j]<0 && (G.home[i]&G.home[j])===G.home[i]) { D[j]=D[i]+1; queue.push(j); }
+    }
+    return -1;
+  }
   // Fewest moves from the start to a win, without building the whole graph.
   function reach(mazes,homes) {
     const T=mazes.map(tables), seen=new Uint8Array(total), first=start();
@@ -244,13 +255,13 @@
   }
 
   // A shortest solution from any settled position. With steady set it uses only
-  // moves that end the same at any ordinary speed and finishes standing on a
-  // plain side, so all three balls can be seen. Ties go to full tips.
+  // tips and deep leans that end the same at any ordinary speed, and finishes
+  // standing on a plain side, so all three balls can be seen. Ties go to tips.
   function solve(mazes,homes,state=start(),steady=false,G=explore(mazes,homes,state)) {
     const S=sure.map(f=>mazes.map(f)), at=G.keys.map(unpack);
     const ok=(i,x)=>{
       const {side:d,balls}=at[i], m=moves[d][x];
-      return !steady || m.kind===kinds[2] || balls.every((c,a)=>S[+(m.kind!==kinds[0])][a][d][m.to][c]);
+      return !steady || m.kind!==kinds[2] && balls.every((c,a)=>S[+(m.kind!==kinds[0])][a][d][m.to][c]);
     };
     const back=G.keys.map(()=>[]);
     G.out.forEach((row,i)=>row.forEach((j,x)=>{ if (ok(i,x)) back[j].push(i); }));
@@ -280,38 +291,56 @@
       balls:balls.map((c,a)=>kind===kinds[2] && a!==free?c:roll(mazes[a],a,c,side,to))};
   }
 
-  // Hill climb on walls and home cells toward the requested length. cost is 0
-  // only for a cube that passes every check below.
-  function judge(mazes,homes,length) {
-    const off=Math.abs(reach(mazes,homes)-length);
-    if (off) return {cost:100*off};
+  // Everything a cube must pass. Returns null for a cube that fails or whose
+  // shortest solution does not fit.
+  function judge(mazes,homes,fits=()=>true) {
+    if (!fits(reach(mazes,homes))) return null;
     const G=explore(mazes,homes,start()), D=distances(G,i=>G.home[i]===7);
-    if (D.some(d=>d<0)) return {cost:20};
-    const orders=serial(G);
-    if (orders) return {cost:10+orders};
-    const reset=distances(G,i=>i===0);
-    if (reset.some(d=>d<0)) return {cost:9};
+    // Winnable from everywhere, and only by sending a ball out of its target.
+    if (D.some(d=>d<0) || D[0]<5 || keeping(G)>=0) return null;
+    // A win without the delicate light lean, at any ordinary speed.
     const path=solve(mazes,homes,start(),true,G);
-    // The shown solution works at any ordinary speed, so it may be a little longer.
-    if (!path || path.length>length+2) return {cost:path?Math.min(8,path.length-length+1):8};
-    // Light leans are the delicate moves. Keep them to a quarter of the solution.
-    if (path.filter(m=>m.kind===kinds[2]).length>path.length/4) return {cost:3};
-    if (!unspoilable(mazes,homes)) return {cost:2};
-    if (serial(hand(mazes,homes))) return {cost:1};
-    return {cost:0,G,D,path,reset:Math.min(...reset.filter((_,i)=>G.home[i]===7))};
+    if (!path || path.length>D[0]+4) return null;
+    // No careless placement is lost, and no slow hand motion brings the balls
+    // home one at a time.
+    if (!unspoilable(mazes,homes) || serial(hand(mazes,homes))) return null;
+    const reset=distances(G,i=>i===0);
+    if (reset.some(d=>d<0)) return null;
+    return {G,D,path,reset:Math.min(...reset.filter((_,i)=>G.home[i]===7))};
   }
-  function design(length,seed,climbs=40) {
+  // Cubes found by a long hill climb (search.js). Random cubes almost never
+  // pass, but about one wall change in three takes a good cube to another good
+  // one. So each seed wanders away from one of these through good cubes only.
+  const seeds=[
+    ["3122233020101110","3122211023321000","3130011231221010",[10,5,5]],
+    ["3112222222101110","3130303023320000","3130301222301010",[10,9,9]],
+    ["3232210222301010","3130303221021100","2132112023121010",[9,6,9]],
+    ["3112102233100110","2312312221021100","2310323021221010",[5,9,6]],
+    ["3302212232300010","1312212030321100","3122302222300110",[6,5,9]],
+    ["3302223003301010","3112123022321000","3112211031101110",[6,5,5]],
+    ["1310332220101110","2312221230221100","3232210222301010",[6,10,9]],
+    ["3012323023300010","1132302022321100","3130101233100110",[6,5,5]],
+    ["2112230233100110","2312210222321100","3312201031101110",[5,6,6]],
+    ["1122323220201110","3112233000321100","1132302012121110",[5,6,10]],
+    ["1310311233000110","3112212212121100","3130030232300110",[10,9,5]],
+    ["1312212233000110","1130323020321100","1212233010321100",[5,5,5]]
+  ];
+  const digits=s=>[...s].map(Number);
+  const walls=m=>new Set(edges.map((_,i)=>i).filter(i=>m[edges[i][0]]&edges[i][2]));
+  const wander=12;                 // accepted changes before the length counts
+  function design(length,seed) {
     const rand=random((seed+length*1000003)>>>0);
-    for (let climb=0;climb<climbs;climb++) {
-      let sets=[0,1,2].map(a=>tree(rand,a)), homes=sets.map(()=>inner[rand(4)]), best=Infinity;
-      for (let k=0;k<200;k++) {
+    for (let round=0;round<20;round++) {
+      const first=seeds[rand(seeds.length)];
+      let sets=first.slice(0,3).map(s=>walls(digits(s))), homes=first[3], off=Infinity, kept=0;
+      for (let k=0;k<300;k++) {
         const trial=sets.slice(), goals=homes.slice(), a=rand(3);
-        if (k && rand(8)) trial[a]=mutate(sets[a],rand,a);
-        else if (k) goals[a]=inner[rand(4)];
-        const mazes=trial.map(masks), found=judge(mazes,goals,length);
-        if (found.cost>best) continue;
-        sets=trial; homes=goals; best=found.cost;
-        if (!best) return {mazes,homes,...found};
+        if (rand(6)) trial[a]=mutate(sets[a],rand,a); else goals[a]=inner[rand(4)];
+        const mazes=trial.map(masks), found=judge(mazes,goals,d=>kept<wander || Math.abs(d-length)<=off);
+        if (!found) continue;
+        const gap=Math.abs(found.D[0]-length);
+        sets=trial; homes=goals; off=gap; kept++;
+        if (kept>wander && !gap) return {mazes,homes,...found};
       }
     }
     throw Error("No cube matched this length. Try another seed.");
@@ -333,14 +362,14 @@
     });
   }
 
-  const fields=[["length","Shortest solution (moves)",5,12]];
+  const fields=[["length","Shortest solution (moves)",7,12]];
   const rules="Tip the cube over a bottom edge onto its next side, or lean it and set it back. Spinning it on the table or lifting it straight up is free. Get all three balls into the round targets at the same time.";
   engines.tiltcube={
     title:"Tilt Cube",subtitle:"Send three balls home with the same tips",fields,generationFields:fields,
     printFields:[["gap","Sliding fit per side (mm)",.15,.35,.05]],
-    defaults:level=>({length:[6,8,10,12][level],gap:.2}),
-    n,far,inner,sides,kinds,moves,start,move,solve,judge,design,explore,distances,serial,unspoilable,
-    hand,classes,unpack,roll,fast,open,step,directions,tree,masks,
+    defaults:level=>({length:[8,9,10,11][level],gap:.2}),
+    n,far,inner,sides,kinds,moves,start,move,solve,judge,design,explore,distances,serial,keeping,unspoilable,
+    hand,classes,unpack,roll,fast,open,step,directions,tree,mutate,masks,sure,
     build(params,level,seed) {
       const {mazes,homes,path,G,D,reset}=design(params.length,seed);
       const layout={mazes,homes,start:start()}, states=[layout.start];
@@ -356,7 +385,7 @@
         secondary:[G.keys.length,"reachable positions"],
         difficulty:{metric:"Shortest solution",value:D[0],unit:"moves"},
         stats:{states:G.keys.length,farthest:Math.max(...D),reset},
-        difficultyNote:"A tip and a lean each count as one move. Sending each ball home by its shortest route and then leaving it there fails in every order.",
+        difficultyNote:"A tip and a lean each count as one move. In every solution some ball has to leave its target again.",
         startText:"Gather the three balls around the corner where the mazes meet.",
         winText:"All three balls rest in the round targets while the cube stands still.",rules,
         print:"Print every part flat as placed. Buy three 8 mm steel balls. Drop one into each tray before sliding its lid on.",
