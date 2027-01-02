@@ -36,9 +36,8 @@ COVERED = (r"research/universal/(?:compact_compiler|two_keys|one_machine|one_dia
 ROOT_NOTES = {"README.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "THEORY.md", "INDEX.md"}
 RESEARCH_TOP = {"README.md", "open_questions.md", "papers.md", "families.csv", "track_census.csv"}
 NAME = r"[a-z0-9][a-z0-9_]*\.(?:md|csv|json|txt|svg|png)"
-# A status page outside the index goes stale. These older ones are still to be folded in.
+# A status page outside the index goes stale.
 STATUS_PAGE = r"(?:.*/)?(?:STATUS|NEXT|HANDOFF|TODO|PROGRESS)\.md"
-OLD_STATUS = {"lab/trapdoor-lantern/lantern/final/logic/STATUS.md"}
 DECL = r"(?:theorem|lemma|def|abbrev|structure|inductive|instance)\s+"
 
 
@@ -167,7 +166,7 @@ def layout():
         parts = path.split("/")
         if len(parts) == 1 and path.endswith(".md") and path not in ROOT_NOTES:
             yield f"{path}: the root holds only {', '.join(sorted(ROOT_NOTES))}"
-        if re.fullmatch(STATUS_PAGE, path) and parts[0] != "handoff" and path not in OLD_STATUS:
+        if re.fullmatch(STATUS_PAGE, path) and parts[0] != "handoff":
             yield f"{path}: put open work in research/open_questions.md"
         if parts[0] != "research":
             continue
