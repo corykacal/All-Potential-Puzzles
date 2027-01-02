@@ -2250,4 +2250,104 @@ theorem open_room {j p : Nat} {x y : R} (h : InPage n m S j 1 x y) (u : ∀ c, n
 
 end Pieces
 
+
+/-! ## A label that counts rooms -/
+
+section Counting
+
+variable {R : Type} [Fld R] {G : Type} [Grp G] {n m : Nat} {S : Nat → Nat → Bool}
+
+open Classical in
+/-- The product of the elements `x q` over the rooms `q < k` picked by `c`, from left to right. -/
+noncomputable def pr (x : Nat → G) (c : Nat → Prop) : Nat → G
+  | 0 => 1
+  | k+1 => pr x c k * (if c k then x k else 1)
+
+theorem pr_congr {x : Nat → G} {c e : Nat → Prop} : ∀ k, (∀ q, q < k → (c q ↔ e q)) → pr x c k = pr x e k
+  | 0, _ => rfl
+  | k+1, h => by
+    have a := pr_congr (x := x) k fun q hq => h q (Nat.lt_succ_of_lt hq)
+    have b : c k = e k := propext (h k (Nat.lt_succ_self k))
+    unfold pr; rw [a, b]
+
+theorem pr_none {x : Nat → G} {c : Nat → Prop} : ∀ k, (∀ q, q < k → ¬ c q) → pr x c k = 1
+  | 0, _ => rfl
+  | k+1, h => by
+    unfold pr
+    rw [pr_none k fun q hq => h q (Nat.lt_succ_of_lt hq), if_neg (h k (Nat.lt_succ_self k))]
+    exact Grp.mul_one 1
+
+open Classical in
+theorem pr_cut {x : Nat → G} {c : Nat → Prop} {p : Nat} : ∀ k, p < k → (∀ q, p < q → q < k → ¬ c q) →
+    pr x c k = pr x c p * (if c p then x p else 1)
+  | 0, h, _ => (Nat.not_lt_zero _ h).elim
+  | k+1, h, g => by
+    rcases Nat.lt_or_ge p k with a | a
+    · have b := pr_cut (x := x) k a fun q h1 h2 => g q h1 (Nat.lt_succ_of_lt h2)
+      have e : pr x c (k+1) = pr x c k * (if c k then x k else 1) := rfl
+      rw [e, if_neg (g k a (Nat.lt_succ_self k)), b]; exact Grp.mul_one _
+    · have e : p = k := by omega
+      subst e; rfl
+
+/-- The position is in the lower half of its page. -/
+def Low (P : Co → R) : Prop := ¬ half 1 ≤ P .d
+
+/-- On the roofs the count goes up by `x q` at the left corner of room `q`. -/
+noncomputable def roofs (n m : Nat) (x : Nat → G) (P : Co → R) : G := pr x (fun q => nat (col m 0 q) < P .x) n
+
+/-- The count at the low position `P`, read on the page of the high position `Q`. -/
+noncomputable def count (n m : Nat) (S : Nat → Nat → Bool) (x : Nat → G) (P Q : Co → R) : G :=
+  pr x (fun q => ∃ j, j ≤ m ∧ OfPage j Q ∧ S j q = true ∧ ¬ P .y = bottom m ∧
+    ((P .y = 1 ∧ nat (col m 0 q) < P .x) ∨ (¬ P .y = 1 ∧ 2 * nat (col m j q) + 1 < 2 * Q .x))) n
+
+open Classical in
+/-- The label of a step that stays in one half of a page. -/
+noncomputable def rough (n m : Nat) (S : Nat → Nat → Bool) (x : Nat → G) (P Q : Co → R) : G :=
+  if Low P then
+    if Low Q then (if P .y = 1 ∧ Q .y = 1 then (roofs n m x P)⁻¹ * roofs n m x Q else 1) else (count n m S x P Q)⁻¹
+  else if Low Q then count n m S x Q P else 1
+
+theorem half_pos : (0 : R) < half 1 := by
+  have a := two_half (1 : R)
+  have b := zero_lt_one (R := R)
+  lin only [a, b]
+
+theorem high_pos {Q : Co → R} (h : ¬ Low Q) : 0 < Q .d := lt_of_lt_of_le half_pos (Classical.byContradiction h)
+
+/-- Only the page of the high position counts. -/
+theorem count_page {x : Nat → G} {j : Nat} (hj : j ≤ m) {P Q : Co → R} (h : OfPage j Q) (d : ¬ Low Q) :
+    count n m S x P Q = pr x (fun q => S j q = true ∧ ¬ P .y = bottom m ∧
+      ((P .y = 1 ∧ nat (col m 0 q) < P .x) ∨ (¬ P .y = 1 ∧ 2 * nat (col m j q) + 1 < 2 * Q .x))) n := by
+  apply pr_congr
+  intro q _
+  constructor
+  · rintro ⟨i, _, h', r⟩
+    have e := ofPage_one h' h (high_pos d)
+    subst e; exact r
+  · intro r; exact ⟨j, hj, h, r⟩
+
+open Classical in
+/-- A count that fits the two rules makes the rough label good. -/
+theorem rough_good {x : Nat → G} {A : (Co → R) → Prop} (f : (Co → R) → G)
+    (one : ∀ P Q, A P → A Q → Low P → Low Q →
+      (f P)⁻¹ * f Q = if P .y = 1 ∧ Q .y = 1 then (roofs n m x P)⁻¹ * roofs n m x Q else 1)
+    (two : ∀ P Q, A P → A Q → Low P → ¬ Low Q → count n m S x P Q = f P) : Good A (rough n m S x) := by
+  have key : ∀ P Q, A P → A Q → rough n m S x P Q = (if Low P then f P else 1)⁻¹ * (if Low Q then f Q else 1) := by
+    intro P Q hP hQ
+    unfold rough
+    by_cases p : Low P
+    · by_cases q : Low Q
+      · rw [if_pos p, if_pos q, if_pos p, if_pos q, one P Q hP hQ p q]
+      · rw [if_pos p, if_neg q, if_pos p, if_neg q, two P Q hP hQ p q]; exact (Grp.mul_one _).symm
+    · by_cases q : Low Q
+      · rw [if_neg p, if_pos q, if_neg p, if_pos q, two Q P hQ hP q p]; grp
+      · rw [if_neg p, if_neg q, if_neg p, if_neg q]; grp
+  intro P Q T t
+  have hP := tri_mem t (in3_fst P Q T)
+  have hQ := tri_mem t (in3_snd P Q T)
+  have hT := tri_mem t (in3_thd P Q T)
+  rw [key P Q hP hQ, key Q T hQ hT, key P T hP hT]; grp
+
+end Counting
+
 end OneBodyLoops
