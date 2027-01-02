@@ -11,6 +11,10 @@
 #loomStage .lit,#loomStage .ghost{pointer-events:none}
 #loomNext[hidden]{display:none}
 #loomNext.won{background:var(--gold)}
+/* No finished parts yet: nothing to download, so nothing that talks about parts. */
+#loomNote{display:none}
+.loomDraft #loomNote{display:block}
+.loomDraft :is(#printSettings,#download,#exportNote,.line:has(>#dimensions),.line:has(>#parts),[data-val=fit],[data-val=exploded],[data-val=plate],[data-val=label],#stats>:nth-child(n+3)){display:none}
 #rules li:has(.loomStep){display:flex;align-items:center;justify-content:space-between;gap:12px}
 .loomStep{width:150px;height:94px;flex:none;border:1px solid var(--line);background:#fff}
 @media (max-width:420px){.loomStep{width:112px;height:70px}}

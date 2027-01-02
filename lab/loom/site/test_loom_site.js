@@ -12,7 +12,7 @@ if (process.argv[2]==="--serve") {
   const kinds={html:"text/html",js:"text/javascript",css:"text/css",png:"image/png",svg:"image/svg+xml",json:"application/json"};
   require("node:http").createServer((q,a)=>{
     const f=decodeURIComponent(new URL(q.url,"http://x").pathname).slice(1)||"index.html";
-    try { if (f.includes("..")) throw 0; const data=site(f); a.writeHead(200,{"content-type":kinds[f.split(".").at(-1)]??"application/octet-stream","cache-control":"no-store"}); a.end(data); }
+    try { if (f.includes("..")) throw 0; const data=new Map(I.files()).get(f) ?? site(f); a.writeHead(200,{"content-type":kinds[f.split(".").at(-1)]??"application/octet-stream","cache-control":"no-store"}); a.end(data); }
     catch { a.writeHead(404); a.end(); }
   }).listen(+process.argv[3]||8123,"127.0.0.1",()=>console.log("http://127.0.0.1:"+(+process.argv[3]||8123)+"/#loom"));
   return;
@@ -48,10 +48,13 @@ if (process.argv[2]==="--serve") {
 // ---- A stand-in for the page ----------------------------------------------------------
 class El {
   constructor(tag="div") {
-    Object.assign(this,{tag,attrs:{},names:new Set(),handlers:{},children:[],dataset:{},style:{},hidden:false,disabled:false,textContent:"",innerHTML:"",value:""});
+    Object.assign(this,{tag,attrs:{},names:new Set(),handlers:{},children:[],dataset:{},style:{},hidden:false,disabled:false,textContent:"",value:"",drawn:""});
     this.classList={add:(...c)=>c.forEach(x=>this.names.add(x)),remove:(...c)=>c.forEach(x=>this.names.delete(x)),
       toggle:(c,on=!this.names.has(c))=>on?this.names.add(c):this.names.delete(c),contains:c=>this.names.has(c)};
   }
+  get innerHTML() { return this.drawn; }
+  set innerHTML(s) { assert.doesNotMatch(s,/undefined|NaN/,"A shape without a place"); this.drawn=s; }
+  after() {}
   setAttribute(k,v) { this.attrs[k]=String(v); if (k==="class") this.names=new Set(String(v).split(" ")); if (k.startsWith("data-")) this.dataset[k.slice(5)]=String(v); }
   getAttribute(k) { return this.attrs[k]??null; }
   addEventListener(k,f) { (this.handlers[k]||=[]).push(f); }
@@ -181,9 +184,10 @@ console.log(cards.length+" fish, easiest first: each solution frees its fish, no
 {
   const r=shown(cards[0]), player={start(x) {this.result=x;},steps:r.walkthrough.map(s=>({at:s.at,caption:s.caption})),last:r.walkthrough.length-1,cursor:0}, {view}=LoomPlay;
   view.open(r,"start",player);
-  assert.ok(decodeURIComponent(page.url).includes('"seed":'+r.recipe.seed),"The fish is in the address");
+  assert.ok(decodeURIComponent(page.url).includes('"seed":'+r.layout.fish),"The fish is in the address");
   assert.ok(!/lane|leg|wall|lit/.test($("instruction").textContent),"Nothing is explained before the first touch");
-  const stage=view.svg, [fish]=view.pieces;
+  const stage=view.svg;
+  assert.equal(stage.children.filter(g=>/stroke="#d99a55"/.test(g.innerHTML)).length,1,"The rods are missing");
   const hold=(i,mm)=>{ const g=view.pieces[i]; stage.fire("pointerdown",{target:g,clientX:0,clientY:0}); stage.fire("pointermove",i?{clientX:0,clientY:-mm}:{clientX:mm,clientY:0}); };
   const let_go=()=>{ stage.fire("pointerup"); };
   // Pull the fish far too hard: it stops at a wall, and that wall and that leg light up.
