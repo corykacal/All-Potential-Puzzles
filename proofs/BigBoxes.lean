@@ -48,9 +48,11 @@ def Lex (a b : Place) : Prop :=
 syntax "vec" (ppSpace colGt ident)* : tactic
 
 macro_rules
-  | `(tactic| vec) => `(tactic| (simp only [eq_iff, add, sub, Lex] <;> omega))
+  | `(tactic| vec) =>
+    `(tactic| (simp only [eq_iff, add, sub, Lex] <;> (try refine ⟨?_, ?_, ?_⟩) <;> omega))
   | `(tactic| vec $h $hs*) =>
-    `(tactic| (simp only [eq_iff, add, sub, Lex] at $h $hs* ⊢ <;> omega))
+    `(tactic| (simp only [eq_iff, add, sub, Lex] at $h $hs* ⊢ <;>
+      (try refine ⟨?_, ?_, ?_⟩) <;> omega))
 
 theorem Lex.trans {a b c : Place} (h : Lex a b) (g : Lex b c) : Lex a c := by vec h g
 
@@ -286,9 +288,15 @@ noncomputable def color (T : Nat → Cells) (q : Place) : Nat :=
 
 /-- The letter of a cell: its color and five marks for its neighbors in the hollow. -/
 noncomputable def letter (H : Cells) (T : Nat → Cells) (q : Place) : Nat :=
-  32 * color T q + 16 * flag (At H (add q ⟨1, 0, 0⟩)) +
-    8 * flag (At H (add q ⟨0, 1, 0⟩)) + 4 * flag (At H (sub q ⟨0, 1, 0⟩)) +
-    2 * flag (At H (add q ⟨0, 0, 1⟩)) + flag (At H (sub q ⟨0, 0, 1⟩))
+  2 * (2 * (2 * (2 * (2 * color T q + flag (At H (add q ⟨1, 0, 0⟩))) +
+    flag (At H (add q ⟨0, 1, 0⟩))) + flag (At H (sub q ⟨0, 1, 0⟩))) +
+    flag (At H (add q ⟨0, 0, 1⟩))) + flag (At H (sub q ⟨0, 0, 1⟩))
+
+theorem digit {a b : Nat} {P Q : Prop} (h : 2 * a + flag P = 2 * b + flag Q) :
+    a = b ∧ (P ↔ Q) := by
+  have hp := flag_le P
+  have hq := flag_le Q
+  exact ⟨by omega, flag_iff (by omega)⟩
 
 /-- Equal letters have equal parts. -/
 theorem letter_eq {H H' : Cells} {T T' : Nat → Cells} {q q' : Place}
@@ -298,19 +306,12 @@ theorem letter_eq {H H' : Cells} {T T' : Nat → Cells} {q q' : Place}
       (At H (sub q ⟨0, 1, 0⟩) ↔ At H' (sub q' ⟨0, 1, 0⟩)) ∧
       (At H (add q ⟨0, 0, 1⟩) ↔ At H' (add q' ⟨0, 0, 1⟩)) ∧
       (At H (sub q ⟨0, 0, 1⟩) ↔ At H' (sub q' ⟨0, 0, 1⟩)) := by
-  unfold letter at h
-  have a1 := flag_le (At H (add q ⟨1, 0, 0⟩))
-  have a2 := flag_le (At H (add q ⟨0, 1, 0⟩))
-  have a3 := flag_le (At H (sub q ⟨0, 1, 0⟩))
-  have a4 := flag_le (At H (add q ⟨0, 0, 1⟩))
-  have a5 := flag_le (At H (sub q ⟨0, 0, 1⟩))
-  have b1 := flag_le (At H' (add q' ⟨1, 0, 0⟩))
-  have b2 := flag_le (At H' (add q' ⟨0, 1, 0⟩))
-  have b3 := flag_le (At H' (sub q' ⟨0, 1, 0⟩))
-  have b4 := flag_le (At H' (add q' ⟨0, 0, 1⟩))
-  have b5 := flag_le (At H' (sub q' ⟨0, 0, 1⟩))
-  exact ⟨by omega, flag_iff (by omega), flag_iff (by omega), flag_iff (by omega),
-    flag_iff (by omega), flag_iff (by omega)⟩
+  obtain ⟨h5, e5⟩ := digit h
+  obtain ⟨h4, e4⟩ := digit h5
+  obtain ⟨h3, e3⟩ := digit h4
+  obtain ⟨h2, e2⟩ := digit h3
+  obtain ⟨h1, e1⟩ := digit h2
+  exact ⟨h1, e1, e2, e3, e4, e5⟩
 
 /-- A letter is below `32 * (p + 1)` when there are at most `p` parts. -/
 theorem letter_lt {H : Cells} {T : Nat → Cells} {p : Nat} (few : ∀ k q, At (T k) q → k < p)
@@ -409,6 +410,11 @@ def Shifted (H : Cells) (T : Nat → Cells) (d : Nat → Place) : Prop :=
   (∀ k q, At (T k) q → At H (add q (d k))) ∧
     ∀ k l q r, k ≠ l → At (T k) q → At (T l) r → add q (d k) ≠ add r (d l)
 
+theorem join {a b m q e u : Place} (h1 : b = add a e) (h2 : m = add a u) (h3 : q = add b u) :
+    q = add m e := by
+  subst h1 h2 h3
+  vec
+
 /-- One part moves over the same numbers in both boxes. -/
 theorem carried_part (b : Packed H T v c) (b' : Packed H' T' v c')
     (w : SameWord H T c H' T' c' v) (k : Nat) (d : Place)
@@ -429,16 +435,16 @@ theorem carried_part (b : Packed H T v c) (b' : Packed H' T' v c')
         have h2 := b.order.inj hj hj0 (ej.trans e0.symm)
         subst h1 h2
         vec
-      | @step m q way face ok ih =>
+      | @step m q way face _ ih =>
         intro i j hi hj ei ej
         have tm : At (T k) m := way.finish
         obtain ⟨i1, hi1, e1⟩ := (b.order.all _).1 (b.inside _ _ tm)
         obtain ⟨j1, hj1, f1⟩ := (b.order.all _).1 (fits _ tm)
         have past := ih i1 j1 hi1 hj1 e1 f1
         have u : Unit (sub q m) := face
-        have s1 := same_steps b.order b'.order w u hi1 hi (by vec e1 ei)
-        have s2 := same_steps b.order b'.order w u hj1 hj (by vec f1 ej)
-        vec past s1 s2
+        have s1 := same_steps b.order b'.order w u hi1 hi (by rw [e1, ei]; vec)
+        have s2 := same_steps b.order b'.order w u hj1 hj (by rw [f1, ej]; vec)
+        exact join past s1 s2
     intro i j hi hj ti ej
     exact walk _ (b.whole k _ _ t0 ti) i j hi hj rfl ej
   · exact ⟨⟨0, 0, 0⟩, fun i j hi _ ti => absurd ⟨i, hi, ti⟩ h⟩
@@ -488,15 +494,24 @@ def Shows {n : Nat} (place : Fin n → Bool → Place) (H : Cells) (T : Nat → 
 def OneStep {n : Nat} (place : Fin n → Bool → Place) : Prop :=
   ∀ i, Face (place i false) (place i true)
 
+theorem abs_flip (a b : Int) : (a - b).natAbs = (b - a).natAbs := by omega
+
 theorem OneStep.cases {n : Nat} {place : Fin n → Bool → Place} (o : OneStep place) (i : Fin n)
     (a b : Bool) : sub (place i a) (place i b) = ⟨0, 0, 0⟩ ∨
       Unit (sub (place i a) (place i b)) := by
-  have h := o i
-  unfold Face at h
+  have h : ((place i true).x - (place i false).x).natAbs +
+    ((place i true).y - (place i false).y).natAbs +
+      ((place i true).z - (place i false).z).natAbs = 1 := o i
   cases a <;> cases b
   · left; vec
-  · right; show _ = 1; simp only [sub]; omega
-  · right; show _ = 1; simp only [sub]; omega
+  · right
+    show ((place i false).x - (place i true).x).natAbs +
+      ((place i false).y - (place i true).y).natAbs +
+        ((place i false).z - (place i true).z).natAbs = 1
+    rw [abs_flip (place i false).x, abs_flip (place i false).y, abs_flip (place i false).z]
+    exact h
+  · right
+    exact h
   · left; vec
 
 /-- **The word, the numbers of the visible parts and the start setting tell the puzzle.** -/
@@ -521,5 +536,316 @@ theorem same_shows {n : Nat} {place : Fin n → Bool → Place} (o : OneStep pla
     vec g
   · have g2 := same_steps b.order b'.order w u hm hj f
     vec g g2
+
+/-! ### From a box of solids to its word -/
+
+theorem shift_sub (a b e : Int) : a + e - (b + e) = a - b := by omega
+
+theorem path_shift {C D : Cells} {e : Place} (h : ∀ q, At C q → At D (add q e)) {a b : Place}
+    (w : Path C a b) : Path D (add a e) (add b e) := by
+  induction w with
+  | start ok => exact .start (h _ ok)
+  | @step b c _ f ok ih =>
+    refine .step ih ?_ (h _ ok)
+    show (c.x + e.x - (b.x + e.x)).natAbs + (c.y + e.y - (b.y + e.y)).natAbs +
+      (c.z + e.z - (b.z + e.z)).natAbs = 1
+    rw [shift_sub, shift_sub, shift_sub]
+    exact f
+
+section Normal
+
+variable {P : Type} {n : Nat} {room : Cells} {shape : P → Cells} {a0 : P → Place}
+  {num : P → Nat}
+
+/-- Legal arrangements, said with places as vectors. -/
+theorem legal_at {a : P → Place} : Legal room shape a ↔
+    (∀ s q, At (shape s) q → At room (add q (a s))) ∧
+      ∀ s t q r, s ≠ t → At (shape s) q → At (shape t) r → add q (a s) ≠ add r (a t) := by
+  constructor
+  · intro h
+    refine ⟨fun s q hq => h.1 s q.x q.y q.z hq, fun s t q r ne hq hr same => ?_⟩
+    have e : sub (add q (a s)) (a s) = q := by vec
+    have f : sub (add q (a s)) (a t) = r := by vec same
+    have no := h.2 s t ne (add q (a s)).x (add q (a s)).y (add q (a s)).z
+    have no : At (shape s) (sub (add q (a s)) (a s)) →
+      ¬ At (shape t) (sub (add q (a s)) (a t)) := no
+    rw [e, f] at no
+    exact no hq hr
+  · intro h
+    refine ⟨fun s x y z hq => h.1 s ⟨x, y, z⟩ hq, fun s t ne x y z hq hr => ?_⟩
+    exact h.2 s t (sub ⟨x, y, z⟩ (a s)) (sub ⟨x, y, z⟩ (a t)) ne hq hr (by vec)
+
+/-- The cells that part number `k` fills at the start. -/
+def tinted (shape : P → Cells) (a0 : P → Place) (num : P → Nat) (k : Nat) : Cells :=
+  fun x y z => ∃ s, num s = k ∧ shape s (x - (a0 s).x) (y - (a0 s).y) (z - (a0 s).z)
+
+theorem tinted_at {k : Nat} {q : Place} :
+    At (tinted shape a0 num k) q ↔ ∃ s, num s = k ∧ At (shape s) (sub q (a0 s)) := Iff.rfl
+
+theorem tinted_packed (l : Legal room shape a0) (whole : ∀ s, OnePiece (shape s))
+    (inj : ∀ s t, num s = num t → s = t) {v : Nat} {c : Nat → Place} (o : Ordered room v c) :
+    Packed room (tinted shape a0 num) v c where
+  order := o
+  inside := by
+    intro k q h
+    obtain ⟨s, _, h⟩ := tinted_at.1 h
+    have := (legal_at.1 l).1 s _ h
+    have e : add (sub q (a0 s)) (a0 s) = q := by vec
+    rwa [e] at this
+  sep := by
+    intro k m q h g
+    obtain ⟨s, e, h⟩ := tinted_at.1 h
+    obtain ⟨t, f, g⟩ := tinted_at.1 g
+    by_cases st : s = t
+    · rw [← e, ← f, st]
+    · exact absurd (by vec) ((legal_at.1 l).2 s t _ _ st h g)
+  whole := by
+    intro k a b h g
+    obtain ⟨s, e, h⟩ := tinted_at.1 h
+    obtain ⟨t, f, g⟩ := tinted_at.1 g
+    have st : s = t := inj _ _ (e.trans f.symm)
+    subst st
+    have way := (whole s).2 (sub a (a0 s)) (sub b (a0 s)) h g
+    have way := path_shift (D := tinted shape a0 num k) (e := a0 s) (fun q hq =>
+      tinted_at.2 ⟨s, e, by
+        have : sub (add q (a0 s)) (a0 s) = q := by vec
+        rw [this]
+        exact hq⟩) way
+    have e1 : add (sub a (a0 s)) (a0 s) = a := by vec
+    have e2 : add (sub b (a0 s)) (a0 s) = b := by vec
+    rwa [e1, e2] at way
+
+open Classical in
+/-- The arrangements of the box are the shifts of its parts from the start. -/
+theorem shown_iff {place : Fin n → Bool → Place} {shown : Fin n → P}
+    (inj : ∀ s t, num s = num t → s = t) {x0 x : Fin n → Bool}
+    (start : ∀ i, a0 (shown i) = place i (x0 i)) :
+    (∃ a, Legal room shape a ∧ ∀ i, a (shown i) = place i (x i)) ↔
+      Shows place room (tinted shape a0 num) (fun i => num (shown i)) x0 x := by
+  constructor
+  · rintro ⟨a, la, ra⟩
+    have la := legal_at.1 la
+    have each : ∀ k, ∃ d : Place, ∀ s, num s = k → d = sub (a s) (a0 s) := by
+      intro k
+      by_cases h : ∃ s, num s = k
+      · obtain ⟨s, e⟩ := h
+        exact ⟨sub (a s) (a0 s), fun t f => by rw [inj _ _ (e.trans f.symm)]⟩
+      · exact ⟨⟨0, 0, 0⟩, fun s e => absurd ⟨s, e⟩ h⟩
+    have hd := fun k => Classical.choose_spec (each k)
+    refine ⟨fun k => Classical.choose (each k), ⟨fun k q h => ?_, fun k m q r ne h g same => ?_⟩,
+      fun i => ?_⟩
+    · obtain ⟨s, e, h⟩ := tinted_at.1 h
+      have := la.1 s _ h
+      have f : add q (Classical.choose (each k)) = add (sub q (a0 s)) (a s) := by
+        rw [hd k s e]
+        vec
+      show At room (add q (Classical.choose (each k)))
+      rw [f]
+      exact this
+    · obtain ⟨s, e, h⟩ := tinted_at.1 h
+      obtain ⟨t, f, g⟩ := tinted_at.1 g
+      have st : s ≠ t := by
+        intro h
+        subst h
+        exact ne (e.symm.trans f)
+      have same : add q (Classical.choose (each k)) = add r (Classical.choose (each m)) := same
+      rw [hd k s e, hd m t f] at same
+      exact la.2 s t _ _ st h g (by vec same)
+    · show Classical.choose (each (num (shown i))) = _
+      rw [hd _ (shown i) rfl, ra i, start i]
+  · rintro ⟨d, sh, reads⟩
+    refine ⟨fun s => add (a0 s) (d (num s)), legal_at.2 ⟨fun s q h => ?_,
+      fun s t q r ne h g same => ?_⟩, fun i => ?_⟩
+    · have t : At (tinted shape a0 num (num s)) (add q (a0 s)) := tinted_at.2 ⟨s, rfl, by
+        have : sub (add q (a0 s)) (a0 s) = q := by vec
+        rw [this]
+        exact h⟩
+      have := sh.1 _ _ t
+      have e : add (add q (a0 s)) (d (num s)) = add q (add (a0 s) (d (num s))) := by vec
+      rwa [e] at this
+    · have t1 : At (tinted shape a0 num (num s)) (add q (a0 s)) := tinted_at.2 ⟨s, rfl, by
+        have : sub (add q (a0 s)) (a0 s) = q := by vec
+        rw [this]
+        exact h⟩
+      have t2 : At (tinted shape a0 num (num t)) (add r (a0 t)) := tinted_at.2 ⟨t, rfl, by
+        have : sub (add r (a0 t)) (a0 t) = r := by vec
+        rw [this]
+        exact g⟩
+      exact sh.2 _ _ _ _ (fun h => ne (inj _ _ h)) t1 t2 (by vec same)
+    · show add (a0 (shown i)) (d (num (shown i))) = _
+      rw [reads i, start i]
+      vec
+
+end Normal
+
+/-! ### Numbers for the parts -/
+
+open Classical in
+theorem split_length {C : Type} (p : C → Prop) : ∀ l : List C,
+    (l.filter fun c => decide (p c)).length + (l.filter fun c => decide (¬ p c)).length = l.length
+  | [] => rfl
+  | c :: l => by
+    have ih := split_length p l
+    by_cases h : p c
+    · rw [List.filter_cons_of_pos (by simpa using h), List.filter_cons_of_neg (by simpa using h),
+        List.length_cons, List.length_cons]
+      omega
+    · rw [List.filter_cons_of_neg (by simpa using h), List.filter_cons_of_pos (by simpa using h),
+        List.length_cons, List.length_cons]
+      omega
+
+open Classical in
+/-- A list that holds `n` different things has at least `n` entries. -/
+theorem pigeon {A : Type} : ∀ (n : Nat) (f : Fin n → A) (l : List A),
+    (∀ i j, f i = f j → i = j) → (∀ i, f i ∈ l) → n ≤ l.length
+  | 0, _, _, _, _ => Nat.zero_le _
+  | n + 1, f, l, inj, mem => by
+    have h1 := pigeon n (fun i => f i.succ) (l.filter fun c => decide (¬ c = f 0))
+      (fun i j h => Fin.succ_inj.1 (inj _ _ h))
+      (fun i => List.mem_filter.2 ⟨mem _, decide_eq_true fun h => Fin.succ_ne_zero i (inj _ _ h)⟩)
+    have h2 := List.length_pos_of_mem
+      (List.mem_filter.2 ⟨mem 0, decide_eq_true rfl⟩ : f 0 ∈ l.filter fun c => decide (c = f 0))
+    have h3 := split_length (fun c => c = f 0) l
+    omega
+
+open Classical in
+/-- The parts get numbers below `q`. The visible parts come first. There are at least as many
+numbers as visible parts, and no more numbers than entries of the list. -/
+theorem numbers {P : Type} {n : Nat} (shown : Fin n → P) (inj : ∀ i j, shown i = shown j → i = j)
+    (l : List P) (all : ∀ s, s ∈ l) : ∃ (num : P → Nat) (q : Nat),
+      (∀ s t, num s = num t → s = t) ∧ (∀ i, num (shown i) = i.val) ∧ (∀ s, num s < q) ∧
+        n ≤ q ∧ q ≤ l.length := by
+  let seen : P → Prop := fun s => ∃ i, shown i = s
+  let rest := l.filter fun s => decide (¬ seen s)
+  have each : ∀ s, ∃ k, (∃ i : Fin n, shown i = s ∧ k = i.val) ∨
+      (¬ seen s ∧ ∃ j, rest.get? j = some s ∧ k = n + j) := by
+    intro s
+    by_cases h : seen s
+    · obtain ⟨i, e⟩ := h
+      exact ⟨i.val, .inl ⟨i, e, rfl⟩⟩
+    · obtain ⟨j, e⟩ := List.mem_iff_get?.1
+        (List.mem_filter.2 ⟨all s, decide_eq_true h⟩ : s ∈ rest)
+      exact ⟨n + j, .inr ⟨h, j, e, rfl⟩⟩
+  have spec := fun s => Classical.choose_spec (each s)
+  have len := split_length seen l
+  have many := pigeon n shown (l.filter fun s => decide (seen s)) inj
+    (fun i => List.mem_filter.2 ⟨all _, decide_eq_true ⟨i, rfl⟩⟩)
+  refine ⟨fun s => Classical.choose (each s), n + rest.length, fun s t h => ?_, fun i => ?_,
+    fun s => ?_, Nat.le_add_right _ _, by show n + (l.filter _).length ≤ _; omega⟩
+  · have h : Classical.choose (each s) = Classical.choose (each t) := h
+    rcases spec s with ⟨i, e, k⟩ | ⟨_, j, e, k⟩ <;> rcases spec t with ⟨i', e', k'⟩ | ⟨_, j', e', k'⟩
+    · have : i = i' := Fin.ext (by omega)
+      rw [← e, ← e', this]
+    · have := i.isLt
+      omega
+    · have := i'.isLt
+      omega
+    · have : j = j' := by omega
+      rw [this, e'] at e
+      exact (Option.some.inj e).symm
+  · rcases spec (shown i) with ⟨j, e, k⟩ | ⟨no, _⟩
+    · show Classical.choose (each (shown i)) = i.val
+      rw [k, inj _ _ e]
+    · exact absurd ⟨i, rfl⟩ no
+  · show Classical.choose (each s) < _
+    rcases spec s with ⟨i, _, k⟩ | ⟨_, j, e, k⟩
+    · have := i.isLt
+      omega
+    · have := (List.get?_eq_some.1 e).1
+      omega
+
+open Classical in
+/-- Every part fills a cell of its own, so there are no more parts than cells. -/
+theorem few_parts {P : Type} {room : Cells} {shape : P → Cells} {a0 : P → Place}
+    (l : Legal room shape a0) (whole : ∀ s, OnePiece (shape s)) {cells : List Place}
+    (all : ∀ q, At room q → q ∈ cells) :
+    ∃ parts : List P, (∀ s, s ∈ parts) ∧ parts.length ≤ cells.length := by
+  let owner : Place → Option P := fun q =>
+    if h : ∃ s, At (shape s) (sub q (a0 s)) then some (Classical.choose h) else none
+  refine ⟨cells.filterMap owner, fun s => ?_, List.length_filterMap_le _ _⟩
+  obtain ⟨x, y, z, hq⟩ := (whole s).1
+  have hq : At (shape s) ⟨x, y, z⟩ := hq
+  have l := legal_at.1 l
+  refine List.mem_filterMap.2 ⟨add ⟨x, y, z⟩ (a0 s), all _ (l.1 s _ hq), ?_⟩
+  have back : sub (add ⟨x, y, z⟩ (a0 s)) (a0 s) = ⟨x, y, z⟩ := by vec
+  have h : ∃ t, At (shape t) (sub (add ⟨x, y, z⟩ (a0 s)) (a0 t)) := ⟨s, by rw [back]; exact hq⟩
+  show (if h : ∃ t, At (shape t) (sub (add ⟨x, y, z⟩ (a0 s)) (a0 t)) then
+    some (Classical.choose h) else none) = some s
+  rw [dif_pos h]
+  by_cases e : Classical.choose h = s
+  · rw [e]
+  · exact absurd (by vec) (l.2 _ s _ _ e (Classical.choose_spec h) hq)
+
+/-! ### Words -/
+
+theorem length_bind {A B : Type} {f : A → List B} {n : Nat} : ∀ l : List A,
+    (∀ a, (f a).length = n) → (l.bind f).length = l.length * n
+  | [], _ => by simp
+  | a :: l, h => by
+    rw [List.bind_cons, List.length_append, h, length_bind l h, List.length_cons, Nat.succ_mul,
+      Nat.add_comm]
+
+/-- All lists of `k` entries from the list `all`. -/
+def wordsOf {A : Type} (all : List A) : Nat → List (List A)
+  | 0 => [[]]
+  | k + 1 => (wordsOf all k).bind fun l => all.map fun a => a :: l
+
+theorem wordsOf_length {A : Type} (all : List A) : ∀ k, (wordsOf all k).length = all.length ^ k
+  | 0 => rfl
+  | k + 1 => by
+    have h := length_bind (f := fun l : List A => all.map fun a => a :: l) (n := all.length)
+      (wordsOf all k) fun l => List.length_map _ _
+    rw [wordsOf, h, wordsOf_length all k, Nat.pow_succ]
+
+theorem mem_wordsOf {A : Type} {all : List A} : ∀ l : List A, (∀ a, a ∈ l → a ∈ all) →
+    l ∈ wordsOf all l.length
+  | [], _ => List.mem_cons_self _ _
+  | a :: l, h => List.mem_bind.2 ⟨l, mem_wordsOf l fun b hb => h b (List.mem_cons_of_mem _ hb),
+      List.mem_map.2 ⟨a, h a (List.mem_cons_self _ _), rfl⟩⟩
+
+/-- The word of a packed hollow: the letters of its cells in their order. -/
+noncomputable def word (H : Cells) (T : Nat → Cells) (v : Nat) (c : Nat → Place) : List Nat :=
+  (List.range v).map fun i => letter H T (c i)
+
+theorem word_length (H : Cells) (T : Nat → Cells) (v : Nat) (c : Nat → Place) :
+    (word H T v c).length = v := by
+  rw [word, List.length_map, List.length_range]
+
+theorem word_same {H H' : Cells} {T T' : Nat → Cells} {v v' : Nat} {c c' : Nat → Place}
+    (h : word H T v c = word H' T' v' c') : v = v' ∧ SameWord H T c H' T' c' v := by
+  have e : v = v' := by rw [← word_length H T v c, h, word_length]
+  subst e
+  refine ⟨rfl, fun i hi => ?_⟩
+  exact List.map_inj_left.1 h i (List.mem_range.2 hi)
+
+theorem word_mem {H : Cells} {T : Nat → Cells} {v p m : Nat} {c : Nat → Place}
+    (few : ∀ k q, At (T k) q → k < p) (le : p + 1 ≤ m) :
+    word H T v c ∈ wordsOf (List.range (32 * m)) v := by
+  have h := mem_wordsOf (all := List.range (32 * m)) (word H T v c) (by
+    intro a ha
+    obtain ⟨i, _, e⟩ := List.mem_map.1 ha
+    have := letter_lt (H := H) few (c i)
+    rw [List.mem_range, ← e]
+    omega)
+  rwa [word_length] at h
+
+/-- The set `R` belongs to the word `w`: some packed hollow with this word shows it. The start
+setting is `x0`, and the visible part `i` has the number `s i`. -/
+def Spelled {n : Nat} (place : Fin n → Bool → Place) (s : Fin n → Nat) (x0 : Fin n → Bool)
+    (w : List Nat) (R : (Fin n → Bool) → Prop) : Prop :=
+  ∃ H T v c, Packed H T v c ∧ w = word H T v c ∧ (∀ i, ∃ q, At (T (s i)) q) ∧
+    ∀ x, R x ↔ Shows place H T s x0 x
+
+/-- **One word, one puzzle.** -/
+theorem spelled_once {n : Nat} {place : Fin n → Bool → Place} (o : OneStep place)
+    {s : Fin n → Nat} {x0 : Fin n → Bool} {w : List Nat} {R R' : (Fin n → Bool) → Prop}
+    (h : Spelled place s x0 w R) (h' : Spelled place s x0 w R') (x : Fin n → Bool) :
+    R x ↔ R' x := by
+  obtain ⟨H, T, v, c, b, e, some, r⟩ := h
+  obtain ⟨H', T', v', c', b', e', some', r'⟩ := h'
+  obtain ⟨ev, same⟩ := word_same (e.symm.trans e')
+  subst ev
+  rw [r, r']
+  exact ⟨same_shows o b b' same some, same_shows o b' b same.symm some'⟩
 
 end BigBoxes

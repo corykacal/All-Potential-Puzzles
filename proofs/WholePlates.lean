@@ -3,9 +3,11 @@ import UniversalBox
 
 /-!
 WORK IN PROGRESS. Proved so far: the new box has the same full arrangements, the same solutions
-and the same single slides as the old one. Not proved yet: that the pieces are connected, the
-order of assembly, the choice of the order of the pieces in each rule, and that the old plates
-have to be cut.
+and the same single slides as the old one (`fits_same`, `crate_same`, `crate_single`), and the
+tray, the lid, every plate and every rod are one block each (`crate_made`, `tray_whole`,
+`lid_whole`). Unfinished: the order of assembly is tested by program but not proved. The next steps
+are the slides of the assembly, the choice of the order of the pieces in each rule, and the proof
+that the old plates have to be cut.
 
 # A box of plates and rods that is put together without cutting a plate
 
@@ -358,7 +360,209 @@ theorem crate_single {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j �
     (all : List H) (complete : ∀ e, e ∈ all) : (crate code N F).Single :=
   single_of (fun a => (fits_same inj lt small a).symm) (build_single inj lt small all complete)
 
+/-! ### Every piece is one block -/
+
+theorem room_closed {D : Plan} {x y z : Int} (h : room D x y z) :
+    -1 - 2 * (D.plates : Int) < x ∧ x < 8 * D.rods + 1 ∧ -1 - D.rods < y ∧
+      y < 3 * D.plates + D.rods + 1 ∧ -2 < z ∧ z < 2 := by
+  have hz := room_height h
+  rcases h with ⟨-, h⟩ | h
+  · have := hollow_closed D h
+    omega
+  · omega
+
+/-- Above a free cube of the tray everything is free up to the lid. -/
+theorem room_up {D : Plan} {x y t z : Int} (h : room D x y t) (tz : t ≤ z) (z1 : z ≤ 1) :
+    room D x y z := by
+  rcases h with ⟨-, h⟩ | h
+  · refine .inl ⟨z1, ?_⟩
+    rcases h with h | ⟨h1, h2, h3, h⟩ | h | ⟨h1, h2, h⟩ | ⟨h1, h2, h⟩
+    · exact .inl (by omega)
+    · exact .inr (.inl ⟨h1, h2, h3, h.1, h.2.1, h.2.2.1, h.2.2.2.1,
+        Int.le_trans h.2.2.2.2.1 tz, z1⟩)
+    · exact .inr (.inr (.inl ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1,
+        Int.le_trans h.2.2.2.2.2.1 tz, z1⟩))
+    · exact .inr (.inr (.inr (.inl ⟨h1, h2, h.1, h.2.1, h.2.2.1, h.2.2.2.1,
+        Int.le_trans h.2.2.2.2.1 tz, z1⟩)))
+    · exact .inr (.inr (.inr (.inr ⟨h1, h2, h.1, h.2.1, h.2.2.1, h.2.2.2.1,
+        Int.le_trans h.2.2.2.2.1 tz, z1⟩)))
+  · exact .inr (by omega)
+
+/-- A plate is one block. Every tooth and every stop is joined to the spine. -/
+theorem comb_whole (D : Plan) (i : Int) (i0 : 0 ≤ i) (iN : i < D.plates) :
+    Whole (comb D i) := by
+  have foot : ∀ x, -1 - i ≤ x → x ≤ 8 * D.rods → comb D i x (3 * i + 1) (-1) := fun x h1 h2 =>
+    .inl ⟨by omega, rfl, h1, h2, by omega, by omega, .inr (.inr (.inl rfl))⟩
+  have spine : ∀ x, -1 - i ≤ x → x ≤ 8 * D.rods →
+      Way (comb D i) (x, 3 * i + 1, -1) (-1, 3 * i + 1, -1) := fun x h1 h2 =>
+    way_x fun t ht => foot t (by omega) (by omega)
+  have column : ∀ x z, -1 - i ≤ x → x ≤ 8 * D.rods → -1 ≤ z → z ≤ 1 →
+      (x < 0 ∨ x = 8 * D.rods ∨ 6 ≤ x % 8 ∨
+        ((x % 8 ≤ 1 ∨ 4 ≤ x % 8) ∧ ¬ D.named (x / 8) i)) →
+      Way (comb D i) (x, 3 * i + 1, z) (-1, 3 * i + 1, -1) := by
+    intro x z h1 h2 h3 h4 h
+    refine Way.trans (way_z (b := -1) fun t ht => ?_) (spine x h1 h2)
+    refine .inl ⟨by omega, rfl, h1, h2, by omega, by omega, ?_⟩
+    rcases h with h | h | h | h
+    · exact .inl h
+    · exact .inr (.inl h)
+    · exact .inr (.inr (.inr (.inr (.inl h))))
+    · exact .inr (.inr (.inr (.inr (.inr (.inl h)))))
+  refine whole_of_root (-1, 3 * i + 1, -1) (foot (-1) (by omega) (by omega)) ?_
+  rintro ⟨x, y, z⟩ (⟨z1, hy, h1, h2, h3, -, h⟩ | ⟨hy, hz, h1, h2⟩)
+  · simp only at z1 hy h1 h2 h3 h
+    subst hy
+    have self : comb D i x (3 * i + 1) z := .inl ⟨z1, rfl, h1, h2, h3, by omega, h⟩
+    by_cases left : x < 0
+    · exact column x z h1 h2 h3 z1 (.inl left)
+    rcases h with h | h | h | h | h | h | ⟨-, h, -⟩ | ⟨-, h, -⟩ | ⟨h, -⟩
+    · exact column x z h1 h2 h3 z1 (.inl h)
+    · exact column x z h1 h2 h3 z1 (.inr (.inl h))
+    · subst h
+      exact spine x h1 h2
+    · omega
+    · exact column x z h1 h2 h3 z1 (.inr (.inr (.inl h)))
+    · exact column x z h1 h2 h3 z1 (.inr (.inr (.inr h)))
+    · subst h
+      exact Way.trans (.step (c := (x, 3 * i + 1, -1)) (.stay self)
+          (.inr (.inr ⟨rfl, rfl, .inr (show (-1 : Int) = 0 - 1 by decide)⟩)) (foot x h1 h2))
+        (spine x h1 h2)
+    · subst h
+      exact Way.trans (.step (c := (x, 3 * i + 1, -1)) (.stay self)
+          (.inr (.inr ⟨rfl, rfl, .inr (show (-1 : Int) = 0 - 1 by decide)⟩)) (foot x h1 h2))
+        (spine x h1 h2)
+    · rcases h with h | h
+      · have way := column (x - 1) z (by omega) (by omega) h3 z1 (by omega)
+        exact Way.trans (.step (c := (x - 1, 3 * i + 1, z)) (.stay self)
+          (.inl ⟨.inr rfl, rfl, rfl⟩) way.start) way
+      · have way := column (x + 1) z (by omega) (by omega) h3 z1 (by omega)
+        exact Way.trans (.step (c := (x + 1, 3 * i + 1, z)) (.stay self)
+          (.inl ⟨.inl rfl, rfl, rfl⟩) way.start) way
+  · simp only at hy hz h1 h2
+    subst hy
+    subst hz
+    refine Way.trans (way_x (b := -1) fun t ht => ?_)
+      (column (-1) 1 (by omega) (by omega) (by omega) (by omega) (.inl (by omega)))
+    by_cases c : t < -1 - i
+    · exact .inr ⟨rfl, rfl, by omega, c⟩
+    · exact .inl ⟨by omega, rfl, by omega, by omega, by omega, by omega, .inl (by omega)⟩
+
+theorem Way.mono {s t : Solid} (st : ∀ x y z, s x y z → t x y z) {a b : Place} (w : Way s a b) :
+    Way t a b := by
+  induction w with
+  | stay h => exact .stay (st _ _ _ h)
+  | step _ near inside ih => exact .step ih near (st _ _ _ inside)
+
+theorem corner (N M : Nat) (x y z : Int) : Inside (first N M) (last N M) x y z ↔
+    -1 - 2 * (N : Int) ≤ x ∧ x ≤ 8 * M + 1 ∧ -1 - (M : Int) ≤ y ∧ y ≤ 3 * N + M + 1 ∧
+      -2 ≤ z ∧ z ≤ 2 := Iff.rfl
+
+/-- In a flat sheet of wall every cube is joined to the same corner cube. -/
+theorem sheet {s : Solid} (N M : Nat) (e : Int)
+    (full : ∀ x y, -1 - 2 * (N : Int) ≤ x → x ≤ 8 * M + 1 → -1 - (M : Int) ≤ y →
+      y ≤ 3 * N + M + 1 → s x y e) {x y : Int} (h1 : -1 - 2 * (N : Int) ≤ x)
+    (h2 : x ≤ 8 * M + 1) (h3 : -1 - (M : Int) ≤ y) (h4 : y ≤ 3 * N + M + 1) :
+    Way s (x, y, e) (-1 - 2 * (N : Int), 0, e) :=
+  (way_x (b := -1 - 2 * (N : Int)) fun t ht => full t y (by omega) (by omega) h3 h4).trans
+    (way_y fun t ht => full _ t (by omega) (by omega) (by omega) (by omega))
+
+/-- The lid is one block. It is a flat board without holes. -/
+theorem lid_whole (D : Plan) : Whole (lid D) := by
+  have full : ∀ x y, -1 - 2 * (D.plates : Int) ≤ x → x ≤ 8 * D.rods + 1 →
+      -1 - (D.rods : Int) ≤ y → y ≤ 3 * D.plates + D.rods + 1 → lid D x y 2 :=
+    fun x y h1 h2 h3 h4 => ⟨⟨(corner _ _ _ _ _).2 (by omega), fun r => by
+      have := room_height r
+      omega⟩, rfl⟩
+  refine whole_of_root (-1 - 2 * (D.plates : Int), 0, 2)
+    (full (-1 - 2 * (D.plates : Int)) 0 (by omega) (by omega) (by omega) (by omega)) ?_
+  rintro ⟨x, y, z⟩ ⟨⟨h, -⟩, e⟩
+  have b := (corner _ _ _ _ _).1 h
+  simp only at e b
+  subst e
+  exact sheet _ _ 2 full b.1 b.2.1 b.2.2.1 b.2.2.2.1
+
+/-- The tray is one block. Everything in it stands on its floor. -/
+theorem tray_whole (D : Plan) : Whole (tray D) := by
+  have full : ∀ x y, -1 - 2 * (D.plates : Int) ≤ x → x ≤ 8 * D.rods + 1 →
+      -1 - (D.rods : Int) ≤ y → y ≤ 3 * D.plates + D.rods + 1 → tray D x y (-2) :=
+    fun x y h1 h2 h3 h4 => ⟨⟨(corner _ _ _ _ _).2 (by omega), fun r => by
+      have := room_height r
+      omega⟩, by omega⟩
+  refine whole_of_root (-1 - 2 * (D.plates : Int), 0, -2)
+    (full (-1 - 2 * (D.plates : Int)) 0 (by omega) (by omega) (by omega) (by omega)) ?_
+  rintro ⟨x, y, z⟩ ⟨⟨h, solid⟩, z1⟩
+  have b := (corner _ _ _ _ _).1 h
+  simp only at z1 b
+  refine Way.trans (way_z (a := z) (b := -2) fun t ht => ?_)
+    (sheet _ _ (-2) full b.1 b.2.1 b.2.2.1 b.2.2.2.1)
+  have below : t ≤ z := by omega
+  exact ⟨⟨(corner _ _ _ _ _).2 (by omega), fun r => solid (room_up r below z1)⟩, by omega⟩
+
+/-- Lid and tray together are the walls, and they share no cube. -/
+theorem walls_split (D : Plan) (x y z : Int) :
+    (walls D x y z ↔ tray D x y z ∨ lid D x y z) ∧ ¬ (tray D x y z ∧ lid D x y z) := by
+  refine ⟨⟨fun h => ?_, fun h => h.elim And.left And.left⟩, fun ⟨h, h'⟩ => ?_⟩
+  · have b := ((corner _ _ _ _ _).1 h.1).2.2.2.2.2
+    by_cases c : z ≤ 1
+    · exact .inl ⟨h, c⟩
+    · exact .inr ⟨h, by omega⟩
+  · have := h.2
+    have := h'.2
+    omega
+
+/-- The closed walls are one block. -/
+theorem walls_whole (D : Plan) : Whole (walls D) := by
+  have post : ∀ z, -2 ≤ z → z ≤ 2 → walls D (-1 - 2 * (D.plates : Int)) 0 z := fun z h1 h2 =>
+    ⟨(corner _ _ _ _ _).2 (by omega), fun r => by
+      have := room_closed r
+      omega⟩
+  have tw := tray_whole D
+  have lw := lid_whole D
+  have t0 : tray D (-1 - 2 * (D.plates : Int)) 0 (-2) :=
+    ⟨post _ (by omega) (by omega), by omega⟩
+  have l0 : lid D (-1 - 2 * (D.plates : Int)) 0 2 := ⟨post _ (by omega) (by omega), rfl⟩
+  refine whole_of_root (-1 - 2 * (D.plates : Int), 0, -2) t0.1 ?_
+  rintro ⟨x, y, z⟩ h
+  rcases (walls_split D x y z).1.1 h with h | h
+  · exact Way.mono (fun _ _ _ h => h.1) (tw.2 (x, y, z) (-1 - 2 * (D.plates : Int), 0, -2) h t0)
+  · exact (Way.mono (fun _ _ _ h => h.1)
+      (lw.2 (x, y, z) (-1 - 2 * (D.plates : Int), 0, 2) h l0)).trans
+      (way_z (a := 2) (b := -2) fun t ht => post t (by omega) (by omega))
+
+/-- **The new box can be made.** Its hollow is closed on all sides. Its walls, every plate and
+every rod are one block each. The outside measures `8 M + 2 N + 3` by `3 N + 2 M + 3` by `5`
+cubes. -/
+theorem crate_made {code : V ⊕ H → Nat} {N : Nat} (lt : ∀ i, code i < N)
+    {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3) :
+    (crate code N F).Made (first N F.length) (last N F.length) := by
+  have old := build_made lt small
+  refine ⟨fun x y z h => room_closed (D := plan code N F) h, walls_whole (plan code N F), ?_, ?_⟩
+  · rintro (i | r)
+    · have := lt i
+      exact comb_whole (plan code N F) (code i) (by omega) (by show (code i : Int) < N; omega)
+    · exact old.parts (.inr r)
+  · have wide : ∀ x y z, Inside (low N F.length) (high N F.length) x y z → z ≤ 1 →
+        Inside (first N F.length) (last N F.length) x y z := by
+      intro x y z h z1
+      obtain ⟨h1, h2, h3, h4, h5, -⟩ := h
+      simp only [low, high] at h1 h2 h3 h4 h5
+      exact (corner _ _ _ _ _).2 (by omega)
+    rintro (i | r) x y z h
+    · rcases h with h | h
+      · exact wide x y z (old.drawn (.inl i) x y z h.2) h.1
+      · have := lt i
+        have N1 : ((plan code N F).plates : Int) = N := rfl
+        rw [N1] at h
+        exact (corner _ _ _ _ _).2 (by omega)
+    · refine wide x y z (old.drawn (.inr r) x y z h) ?_
+      have : z = 0 := h.1
+      omega
+
 end WholePlates
 
 #print axioms WholePlates.crate_same
 #print axioms WholePlates.crate_single
+#print axioms WholePlates.crate_made
+#print axioms WholePlates.comb_whole
+#print axioms WholePlates.tray_whole
+#print axioms WholePlates.lid_whole

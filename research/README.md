@@ -143,6 +143,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | Can four sliders force a unique 78-click solution? | [Crossbar 78](universal/crossbar.md) · [Continuous proof](universal/crossbar_retract.md) · [Travel curve](universal/crossbar_travel.md) |
 | Can stopping a slider halfway save a push, and which slotted plates print in one piece? | [Crossbar windows](universal/crossbar_windows.md) · [Tests](../lab/test_crossbar_windows.py) |
 | In how many directions must the parts slide? | [One is too few, two are planned](universal/directions.md) · [Lean](../proofs/Directions.lean) |
+| Can one gap be small enough for a box of any size when the parts can turn? | [Bars that stay level](universal/level_rods.md), proof unfinished · [Checker](../lab/level_rods.py) |
 | How loose may crossed bars be before they cheat or jam? | [Crossbar tolerance](universal/crossbar_tolerance.md) · [Tests](../lab/flush-drawers/theory/test_tolerance.py) |
 | Can a rotating shaft enforce any choice of three slider conditions? | [Cam Bank](puzzles/cam_bank.md) · [Layout and replay](../lab/cam_bank.py) |
 | Can rigid parts that collide only in pairs forbid a three-way combination? | [Two fit, three never do](bars/two_fit.md) · [Windows for any rule](../lab/pair_gates.py) |
@@ -535,6 +536,7 @@ The [index](../INDEX.md) states the goal, what is proved and what is missing. Th
 | What if every plate and rod can rotate freely? | [Assembled poses and small gaps](universal/plate_turns.md) · [An explicit bound against shortcuts](universal/plate_turn_bounds.md) · [An end-for-end assembly](universal/plate_turns.md#a-rod-installed-end-for-end) · [A tilt that erases a loop](universal/plate_turns.md#why-the-gap-must-depend-on-the-design) |
 | How do I turn a finite simplicial complex into that box? | [Switches for faces and a count of the moving parts](universal/plate_turns.md#building-a-prescribed-space) |
 | Can one box make every puzzle when only one part is exchanged? | [Two loose parts](universal/two_keys.md) |
+| Can one bag of standard parts build every puzzle? | [One bag of parts](universal/parts_bag.md) |
 | What does the universal theorem for puzzles still lack? | [Missing pieces and how far along it is](universal/subtheorems.md) · [Earlier work on the machine theorems](universal/universal_puzzle_prior.md) · [Clique box check](../lab/clique_box_check.py) |
 | Can one loose bar and a punched card play any list of rules? | [One bar and a punched card](universal/punched_card.md), [second reading](universal/punched_card_review.md) |
 | Can every puzzle lie flat in one layer? | [One flat layer is enough](universal/flat_puzzles.md) |

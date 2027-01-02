@@ -15,7 +15,7 @@
       if (!this.svg) this.build();
       if (this.result?.layout!==result.layout) {
         this.result=result; this.card=result.card; this.game=new Game(result.card); this.fill();
-        address(result.recipe);
+        address({...result.recipe,seed:result.layout.fish});
       }
       this.stop(); this.active=true; this.name=name; this.release();
       document.querySelector(".stage").classList.add("loom");
@@ -36,6 +36,8 @@
       document.querySelector(".stage").append(this.svg);
       this.next=document.createElement("button"); this.next.id="loomNext"; this.next.textContent="Next fish";
       this.next.onclick=()=>this.nextFish(); $("turnPanel").append(this.next);
+      // Shown while there are no finished parts to print. loom.css hides the download then.
+      const note=document.createElement("small"); note.id="loomNote"; note.textContent="The files to print are not ready yet."; $("kitNote").after(note);
       for (const [id,act] of [["turnUndo","undo"],["turnHint","hint"],["turnRestart","restart"]]) {
         const other=$(id).onclick;
         $(id).onclick=e=>this.active?this[act]():other?.(e);
@@ -52,7 +54,7 @@
           "aria-orientation":i?"vertical":"horizontal"},A.svg(shapes)+hit);
         return g;
       };
-      const layer=(...shapes)=>el("g",{"aria-hidden":"true"},A.svg(shapes.flat()));
+      const layer=(...shapes)=>el("g",{"aria-hidden":"true"},A.svg(shapes.flat(Infinity)));
       this.pieces=[piece(0,A.fish(card),'<path class="grip" d="'+A.body+'"/>'),
         ...rods.map((r,k)=>{ const [x,y]=A.spot(r*P,0,A.centre); return piece(k+1,A.float(k+1,r*P,0),'<circle class="grip" cx="'+x+'" cy="'+y+'" r="9.4"/>'); })];
       this.ghost=el("g",{class:"ghost"}); this.lit=el("g",{class:"lit"}); this.litLeg=el("g",{class:"lit"});
@@ -238,6 +240,7 @@
   const wrap=(object,name,make)=>{ object[name]=make(object[name]); };
   wrap(RigPlay.prototype,"render",render=>function(r,name) {
     const was=render.call(this,r,name);
+    document.body.classList.toggle("loomDraft",Boolean(mine(r) && r.draft));
     if (!mine(r) || !["start","win","solve"].includes(name)) { view.close(); return was; }
     view.open(r,name,this.player); return true;
   });

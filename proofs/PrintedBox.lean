@@ -27,8 +27,16 @@ What is proved:
   at most their two skins. So the trimmed pieces have a simple exact rule at every real place.
 * `straighten`: any real arrangement of the trimmed pieces can be pushed straight to the rounded
   arrangement of whole places.
+* `print_glide`: any parts that stay inside their planned pieces and fill the middle of every cube
+  move between whole places exactly as the planned pieces do in whole steps. Walls may be held.
+* `near_iff_whole`: for trimmed pieces the same is true between arrangements that lie within `e` of
+  whole places, when `2 * e` and one gap are less than a cube.
+* `trims_reach`: trimmed pieces never get to a place from which they cannot be pushed straight to
+  whole places that the planned pieces reach.
+* `steps_print`, `spread_print`: the printed parts go together in the same order as the planned ones.
 
-Still open: the statement for the printed parts of the box.
+Unfinished. Still open: the one statement for the printed parts of the box. Next step: the list of
+its pieces, and the joined statement `printed_box`.
 -/
 
 namespace PrintedBox
@@ -84,6 +92,80 @@ theorem legal_grid {P : Type} {piece : P → Cells} {a : P → Place} :
         show c .y + (a p).y - (a q).y = d .y by omega,
         show c .z + (a p).z - (a q).z = d .z by omega]
       exact hq
+
+/-! ## Whole steps as pushes -/
+
+/-- Some pieces of `M` move by one cell in one common direction. All other pieces stay. -/
+def Push {P : Type} (M : P → Prop) (a b : P → Place) : Prop :=
+  ∃ dx dy dz : Int, dx.natAbs + dy.natAbs + dz.natAbs = 1 ∧
+    ∀ p, b p = a p ∨ (M p ∧ b p = ⟨(a p).x + dx, (a p).y + dy, (a p).z + dz⟩)
+
+open Classical in
+/-- A whole step of GridMotion.lean is a push. -/
+theorem step_push {P : Type} {M : P → Prop} {a : P → Place} {h : P → Axis → Int}
+    (s : Step M (grid a) h) : Push M a (back h) := by
+  obtain ⟨S, i, e, unit, _, only, go, rest⟩ := s
+  let d : Axis → Int := fun j => if j = i then e else 0
+  have same : d i = e := if_pos rfl
+  have other : ∀ j, j ≠ i → d j = 0 := fun j ne => if_neg ne
+  refine ⟨d .x, d .y, d .z, ?_, fun p => ?_⟩
+  · cases i with
+    | x => rw [same, other .y nofun, other .z nofun]; omega
+    | y => rw [same, other .x nofun, other .z nofun]; omega
+    | z => rw [same, other .x nofun, other .y nofun]; omega
+  · by_cases s : S p
+    · have move : ∀ j, h p j = grid a p j + d j := by
+        intro j
+        by_cases ne : j = i
+        · rw [ne, same, go p s]
+        · rw [other j ne, rest p j fun _ => ne, Int.add_zero]
+      refine .inr ⟨only p s, ?_⟩
+      show (⟨h p .x, h p .y, h p .z⟩ : Place) = _
+      rw [move, move, move]
+      rfl
+    · have stay : ∀ j, h p j = grid a p j := fun j => rest p j fun t => (s t).elim
+      refine .inl ?_
+      show (⟨h p .x, h p .y, h p .z⟩ : Place) = _
+      rw [stay, stay, stay]
+      rfl
+
+/-- A push is a whole step of GridMotion.lean, if anything moves. -/
+theorem push_step {P : Type} {M : P → Prop} {a b : P → Place} (s : Push M a b) :
+    b = a ∨ Step M (grid a) (grid b) := by
+  obtain ⟨dx, dy, dz, unit, move⟩ := s
+  by_cases same : ∀ p, b p = a p
+  · exact .inl (funext same)
+  obtain ⟨p₀, moved⟩ := Classical.not_forall.1 same
+  let d : Axis → Int := fun | .x => dx | .y => dy | .z => dz
+  have line : ∃ i, (d i = 1 ∨ d i = -1) ∧ ∀ j, j ≠ i → d j = 0 := by
+    by_cases hx : dx = 0
+    · by_cases hy : dy = 0
+      · refine ⟨.z, show dz = 1 ∨ dz = -1 by omega, fun j ne => ?_⟩
+        cases j with
+        | x => exact hx
+        | y => exact hy
+        | z => exact (ne rfl).elim
+      · refine ⟨.y, show dy = 1 ∨ dy = -1 by omega, fun j ne => ?_⟩
+        cases j with
+        | x => exact hx
+        | y => exact (ne rfl).elim
+        | z => exact show dz = 0 by omega
+    · refine ⟨.x, show dx = 1 ∨ dx = -1 by omega, fun j ne => ?_⟩
+      cases j with
+      | x => exact (ne rfl).elim
+      | y => exact show dy = 0 by omega
+      | z => exact show dz = 0 by omega
+  obtain ⟨i, one, zero⟩ := line
+  have go : ∀ p, b p ≠ a p → M p ∧ ∀ j, grid b p j = grid a p j + d j := by
+    intro p no
+    obtain ⟨m, e⟩ := (move p).resolve_left no
+    refine ⟨m, fun j => ?_⟩
+    cases j <;> simp only [grid, e, d]
+  refine .inr ⟨fun p => b p ≠ a p, i, d i, one, ⟨p₀, moved⟩, fun p s => (go p s).1,
+    fun p s => (go p s).2 i, fun p j h => ?_⟩
+  by_cases s : b p = a p
+  · cases j <;> simp only [grid, s]
+  · rw [(go p s).2 j, zero j (h s), Int.add_zero]
 
 /-! ## The closed box -/
 
@@ -161,126 +243,58 @@ theorem legal_of_clear (h : UniversalBox.Clear (kit N room shape) (closed a))
     · exact wall .ring ⟨⟨b, out⟩, by omega, mid⟩ fun _ => nofun
     · exact wall .lid ⟨⟨b, out⟩, by omega, by omega⟩ fun _ => nofun
 
-
-
 /-! ## Whole steps are plays -/
 
-theorem closed_inj {b : Part n → Place}
-    (h : grid (closed a) = grid (closed b)) : a = b := by
-  have := congrArg back h
-  exact funext fun p => congrFun this (.part p)
+theorem closed_inj {b : Part n → Place} (h : closed a = closed b) : a = b :=
+  funext fun p => congrFun h (.part p)
 
-/-- One whole step of the loose pieces is a slide of the parts. -/
-theorem step_slide {h : Piece n → Axis → Int} (s : Step Loose (grid (closed a)) h) :
-    ∃ b, h = grid (closed b) ∧ Slide a b := by
-  obtain ⟨S, axis, e, unit, _, only, go, rest⟩ := s
-  refine ⟨fun p => back h (.part p), ?_, ?_⟩
-  · funext q i
-    have held : ¬ Loose q → h q i = grid (closed a) q i := fun no =>
-      rest q i fun s => (no (only q s)).elim
-    cases q with
-    | part p => cases i <;> rfl
-    | _ =>
-      rw [held fun l => l]
-      cases i <;> rfl
-  · have stay : ∀ p, ¬ S (.part p) → back h (.part p) = a p := by
-      intro p no
-      simp only [back, rest (.part p) _ fun s => (no s).elim, grid, closed]
-    cases axis with
-    | x =>
-      refine ⟨e, 0, 0, by omega, fun p => ?_⟩
-      by_cases s : S (.part p)
-      · refine .inr ?_
-        simp only [back, go _ s, rest (.part p) .y fun _ => nofun, rest (.part p) .z fun _ => nofun,
-          grid, closed, Int.add_zero]
-      · exact .inl (stay p s)
-    | y =>
-      refine ⟨0, e, 0, by omega, fun p => ?_⟩
-      by_cases s : S (.part p)
-      · refine .inr ?_
-        simp only [back, go _ s, rest (.part p) .x fun _ => nofun, rest (.part p) .z fun _ => nofun,
-          grid, closed, Int.add_zero]
-      · exact .inl (stay p s)
-    | z =>
-      refine ⟨0, 0, e, by omega, fun p => ?_⟩
-      by_cases s : S (.part p)
-      · refine .inr ?_
-        simp only [back, go _ s, rest (.part p) .x fun _ => nofun, rest (.part p) .y fun _ => nofun,
-          grid, closed, Int.add_zero]
-      · exact .inl (stay p s)
-
-/-- A slide of the parts is one whole step of the loose pieces, if anything moves. -/
-theorem slide_step {b : Part n → Place} (s : Slide a b) :
-    b = a ∨ Step Loose (grid (closed a)) (grid (closed b)) := by
+/-- A push of the loose pieces is a slide of the parts. -/
+theorem push_slide {c : Piece n → Place} (s : Push Loose (closed a) c) :
+    ∃ b, c = closed b ∧ Slide a b := by
   obtain ⟨dx, dy, dz, unit, move⟩ := s
-  by_cases same : ∀ p, b p = a p
-  · exact .inl (funext same)
-  obtain ⟨p₀, moved⟩ := Classical.not_forall.1 same
-  let S : Piece n → Prop := fun q => match q with
-    | .part p => b p ≠ a p
-    | _ => False
-  have only : ∀ q, S q → Loose q := by
-    intro q s
-    cases q with
-    | part p => exact trivial
-    | _ => exact s.elim
-  have go : ∀ p, b p ≠ a p → b p = ⟨(a p).x + dx, (a p).y + dy, (a p).z + dz⟩ := fun p no =>
-    (move p).resolve_left no
-  have still : ∀ q i, ¬ S q → grid (closed b) q i = grid (closed a) q i := by
-    intro q i no
-    cases q with
-    | part p =>
-      have e : b p = a p := Classical.byContradiction no
-      cases i <;> simp only [grid, closed, e]
-    | _ => cases i <;> rfl
-  right
-  by_cases hx : dx = 0
-  · by_cases hy : dy = 0
-    · refine ⟨S, .z, dz, by omega, ⟨.part p₀, moved⟩, only, ?_, ?_⟩
-      · intro q s
-        cases q with
-        | part p => simp only [grid, closed, go p s]
-        | _ => exact s.elim
-      · intro q i h
-        by_cases s : S q
-        · cases q with
-          | part p =>
-            cases i with
-            | z => exact (h s rfl).elim
-            | _ => simp only [grid, closed, go p s, hx, hy, Int.add_zero]
-          | _ => exact s.elim
-        · exact still q i s
-    · refine ⟨S, .y, dy, by omega, ⟨.part p₀, moved⟩, only, ?_, ?_⟩
-      · intro q s
-        cases q with
-        | part p => simp only [grid, closed, go p s]
-        | _ => exact s.elim
-      · intro q i h
-        have hz : dz = 0 := by omega
-        by_cases s : S q
-        · cases q with
-          | part p =>
-            cases i with
-            | y => exact (h s rfl).elim
-            | _ => simp only [grid, closed, go p s, hx, hz, Int.add_zero]
-          | _ => exact s.elim
-        · exact still q i s
-  · refine ⟨S, .x, dx, by omega, ⟨.part p₀, moved⟩, only, ?_, ?_⟩
-    · intro q s
-      cases q with
-      | part p => simp only [grid, closed, go p s]
-      | _ => exact s.elim
-    · intro q i h
-      have hy : dy = 0 := by omega
-      have hz : dz = 0 := by omega
-      by_cases s : S q
-      · cases q with
-        | part p =>
-          cases i with
-          | x => exact (h s rfl).elim
-          | _ => simp only [grid, closed, go p s, hy, hz, Int.add_zero]
-        | _ => exact s.elim
-      · exact still q i s
+  refine ⟨fun p => c (.part p), funext fun q => ?_, dx, dy, dz, unit, fun p => ?_⟩
+  · cases q with
+    | part p => rfl
+    | _ => exact (move _).elim id fun h => h.1.elim
+  · exact (move (.part p)).elim .inl fun h => .inr h.2
+
+theorem slide_push {b : Part n → Place} (s : Slide a b) : Push Loose (closed a) (closed b) := by
+  obtain ⟨dx, dy, dz, unit, move⟩ := s
+  refine ⟨dx, dy, dz, unit, fun q => ?_⟩
+  cases q with
+  | part p => exact (move p).elim .inl fun h => .inr ⟨trivial, h⟩
+  | _ => exact .inl rfl
+
+theorem abs_next {u v d : Int} (h : (u + v).natAbs < N) (one : d.natAbs ≤ 1) :
+    (u + (v + d)).natAbs ≤ N := by
+  omega
+
+/-- Every walk of the loose pieces in the closed box is a play. -/
+theorem walk_play
+    (inner : ∀ x y z, room x y z → x.natAbs < N ∧ y.natAbs < N ∧ z.natAbs < N)
+    (l : Legal room shape a) {k : Nat} {h : Piece n → Axis → Int}
+    (w : Walk (solids (solid (kit N room shape))) (Step Loose) (grid (closed a)) k h) :
+    ∃ c, h = grid (closed c) ∧ ∃ j, Play room shape a j c := by
+  induction w with
+  | stay _ => exact ⟨a, rfl, 0, .stay l⟩
+  | @step _ h h' _ s ok ih =>
+    obtain ⟨c, rfl, j, play⟩ := ih
+    obtain ⟨d, e, slide⟩ := push_slide (step_push s)
+    have e : h' = grid (closed d) := (grid_back h').symm.trans (congrArg grid e)
+    subst e
+    have lc : Legal room shape c := by cases play <;> assumption
+    have ld : Legal room shape d := by
+      refine legal_of_clear (legal_grid.1 ok) fun p x y z hp => ?_
+      have b := inner _ _ _ (lc.1 p x y z hp)
+      obtain ⟨dx, dy, dz, unit, move⟩ := slide
+      rcases move p with e | e <;> rw [e]
+      · exact ⟨Nat.le_of_lt b.1, Nat.le_of_lt b.2.1, Nat.le_of_lt b.2.2⟩
+      · exact ⟨abs_next b.1 (by omega), abs_next b.2.1 (by omega), abs_next b.2.2 (by omega)⟩
+    refine ⟨d, rfl, ?_⟩
+    by_cases see : ∃ i, d (.plate i) ≠ c (.plate i)
+    · exact ⟨j + 1, .visible play slide ld see⟩
+    · exact ⟨j, .hidden play slide ld fun i =>
+        Classical.byContradiction fun no => see ⟨i, no⟩⟩
 
 /-- The whole walks of the loose pieces in the closed box are exactly the plays. -/
 theorem walk_iff_play
@@ -290,31 +304,8 @@ theorem walk_iff_play
       (grid (closed b))) ↔ ∃ k, Play room shape a k b := by
   constructor
   · rintro ⟨k, w⟩
-    have all : ∀ k h, Walk (solids (solid (kit N room shape))) (Step Loose) (grid (closed a)) k h →
-        ∃ c, h = grid (closed c) ∧ ∃ j, Play room shape a j c := by
-      intro k h w
-      induction w with
-      | stay _ => exact ⟨a, rfl, 0, .stay l⟩
-      | step _ s ok ih =>
-        obtain ⟨c, rfl, j, play⟩ := ih
-        obtain ⟨d, rfl, slide⟩ := step_slide s
-        have lc : Legal room shape c := by cases play <;> assumption
-        have ld : Legal room shape d := by
-          refine legal_of_clear (legal_grid.1 ok) fun p x y z hp => ?_
-          have b := inner _ _ _ (lc.1 p x y z hp)
-          obtain ⟨dx, dy, dz, unit, move⟩ := slide
-          rcases move p with e | e <;> rw [e]
-          · omega
-          · show (x + ((c p).x + dx)).natAbs ≤ N ∧ (y + ((c p).y + dy)).natAbs ≤ N ∧
-              (z + ((c p).z + dz)).natAbs ≤ N
-            omega
-        refine ⟨d, rfl, ?_⟩
-        by_cases see : ∃ i, d (.plate i) ≠ c (.plate i)
-        · exact ⟨j + 1, .visible play slide ld see⟩
-        · exact ⟨j, .hidden play slide ld fun i =>
-            Classical.byContradiction fun no => see ⟨i, no⟩⟩
-    obtain ⟨c, e, j, play⟩ := all k _ w
-    rw [closed_inj e]
+    obtain ⟨c, e, j, play⟩ := walk_play inner l w
+    rw [closed_inj (congrArg back e)]
     exact ⟨j, play⟩
   · rintro ⟨k, play⟩
     have next : ∀ {c d : Part n → Place}, (∃ k, Walk (solids (solid (kit N room shape)))
@@ -322,8 +313,9 @@ theorem walk_iff_play
         ∃ k, Walk (solids (solid (kit N room shape))) (Step Loose) (grid (closed a)) k
           (grid (closed d)) := by
       rintro c d ⟨k, w⟩ slide ok
-      rcases slide_step slide with rfl | s
-      · exact ⟨k, w⟩
+      rcases push_step (slide_push slide) with e | s
+      · rw [e]
+        exact ⟨k, w⟩
       · exact ⟨k + 1, .step w s (legal_grid.2 (clear_closed ok))⟩
     induction play with
     | stay _ => exact ⟨0, .stay (legal_grid.2 (clear_closed l))⟩
@@ -856,11 +848,381 @@ theorem straighten [Continuum T] (nonneg : 0 ≤ r) (room : 2 * r < m) (s : Skin
 
 end Straight
 
+/-! ### Real motion of printed pieces is whole motion of planned pieces
+
+`movers` lists the loose pieces. The condition is always the same. One gap for every loose piece and
+one more must add up to less than one large cube. -/
+
+section Meaning
+
+open GridMotion (Line Legal Ride Motion Continuous mark snap loose marks Coarse)
+open GridMotion.Line (le le_trans zero shift shift_zero shift_shift shift_mono shift_le whole
+  whole_mono whole_shift)
+
+variable {P T : Type} {m r : Int} {skin : P → Int} {piece print : P → Cells} {M : P → Prop}
+
+theorem axes_all : ∀ v, v ∈ [Axis.x, .y, .z] := by
+  intro v
+  cases v <;> simp
+
+/-- Prints never come closer than the play that the gap allows. -/
+theorem Printed.loose [Continuum T] (pr : Printed m r piece print) {a : P → Axis → T}
+    (ok : Legal (solids (solid print)) a) :
+    Legal (GridMotion.loose m r (solids (solid piece))) a := by
+  obtain ⟨skin, _, filled, thick, gap⟩ := pr
+  exact (filled_snug filled thick ok).loose gap
+
+/-- Prints have room wherever the planned pieces have room. -/
+theorem Printed.room [Continuum T] (pr : Printed m r piece print) (pos : 0 < m)
+    {a : P → Axis → T} (ok : Legal (GridMotion.loose m 0 (solids (solid piece))) a) :
+    Legal (solids (solid print)) a := by
+  obtain ⟨_, inside, _⟩ := pr
+  have cube := cube_spec pos
+  have up : ∀ q : Int, m * (q + 1) = m * q + m := fun q => by rw [Int.mul_add, Int.mul_one]
+  refine GridMotion.legal_solids.2 fun p q c d ne hc hd => ?_
+  obtain ⟨v, h | h⟩ := GridMotion.legal_loose.1 ok p q (fun v => c v / m) (fun v => d v / m) ne
+    (inside _ _ _ _ hc) (inside _ _ _ _ hd)
+  · have := cube (c v)
+    have := cube (d v)
+    have := up (c v / m)
+    exact ⟨v, .inl (le_trans (shift_le _ (by omega)) (le_trans h (shift_le _ (by omega))))⟩
+  · have := cube (c v)
+    have := cube (d v)
+    have := up (d v / m)
+    exact ⟨v, .inr (le_trans (shift_le _ (by omega)) (le_trans h (shift_le _ (by omega))))⟩
+
+/-- **Printed pieces join two whole arrangements exactly when whole steps do.** -/
+theorem print_glide [Continuum T] {pieces : List P} (allp : ∀ p, p ∈ pieces) {movers : List P}
+    (cover : ∀ p, M p → p ∈ movers) (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < m)
+    (pr : Printed m r piece print) {g h : P → Axis → Int} :
+    Glide (solids (solid print)) M (cells m g : P → Axis → T) (cells m h) ↔
+      ∃ k, Walk (solids (solid piece)) (Step M) g k h := by
+  obtain ⟨skin, inside, filled, thick, gap⟩ := pr
+  exact GridMotion.printed_iff_whole (trim := skin) allp axes_all cover nonneg small
+    (fun p c h => inside p _ _ _ h) (fun p d h c hc => filled p _ _ _ h _ _ _ (hc .x) (hc .y) (hc .z))
+    thick gap
+
+/-- **Any real motion of printed pieces gives whole steps between the rounded ends.** The ends may
+be anywhere. Only the held pieces sit in whole places. -/
+theorem print_rounds [Continuum T] {pieces : List P} (allp : ∀ p, p ∈ pieces) {movers : List P}
+    (cover : ∀ p, M p → p ∈ movers) (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < m)
+    (pr : Printed m r piece print) {a b : P → Axis → T} {g : P → Axis → Int}
+    (seat : ∀ p, ¬ M p → a p = cells m g p) (glide : Glide (solids (solid print)) M a b)
+    {σ τ : Axis → Int} (c : GridMotion.Clear m r σ a) (d : GridMotion.Clear m r τ b) :
+    ∃ k, Walk (solids (solid piece)) (Step M) (snap m σ a) k (snap m τ b) := by
+  obtain ⟨path, cont, ok, still, ends⟩ := glide
+  obtain ⟨n, motion⟩ := GridMotion.glide_motion allp axes_all
+    (⟨path, cont, fun t => pr.loose (ok t), still, ends⟩ : Glide (loose m r _) M a b)
+  exact (real_steps axes_all cover nonneg small seat motion c).2 τ d
+
+/-- Whole steps are a real motion of the prints that waits at both ends. -/
+theorem walk_print [Continuum T] (pos : 0 < m) (pr : Printed m r piece print)
+    {g h : P → Axis → Int} {k : Nat} (walk : Walk (solids (solid piece)) (Step M) g k h) :
+    ∃ n, Ride (solids (solid print)) M (cells m g : P → Axis → T) n (cells m h) := by
+  obtain ⟨j, e⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ m - 1)
+  obtain rfl : m = j + 1 := by omega
+  obtain ⟨path, cont, ok, still, start, stop⟩ := GridMotion.walk_ride (T := Coarse j T) walk
+  refine ⟨(j + 1) * k, path, cont, fun t => pr.room pos fun D hD => ?_, still, start, fun t ht => ?_⟩
+  · obtain ⟨E, hE, rfl⟩ := hD
+    obtain ⟨⟨i, i', v, l⟩, hb, h⟩ := ok t E hE
+    have same : ((j : Int) + 1) * l - 0 ≤ (j + 1) * l := by omega
+    exact ⟨⟨i, i', v, (j + 1) * l - 0⟩, ⟨l, rfl, hb⟩, le_trans (shift_le _ same) h⟩
+  · have late : le (mark (((j : Int) + 1) * (k : Int))) t := by
+      rwa [show ((j : Int) + 1) * (k : Int) = (((j + 1) * k : Nat) : Int) by
+        rw [Int.ofNat_mul]; rfl]
+    exact stop t late
+
+/-- **The exact meaning of a real motion of trimmed pieces.** Take two real arrangements. They need
+not lie near whole places. A real motion joins them exactly when whole steps of the planned pieces
+join their rounded arrangements. -/
+theorem trims_iff_whole [Continuum T] {pieces : List P} (allp : ∀ p, p ∈ pieces)
+    {movers : List P} (cover : ∀ p, M p → p ∈ movers) (nonneg : 0 ≤ r)
+    (small : (movers.length + 1 : Int) * r < m) (room : 2 * r < m) (s : Skins m r skin)
+    {a b : P → Axis → T} {g h : P → Axis → Int} (seat : ∀ p, ¬ M p → a p = cells m g p)
+    (seat' : ∀ p, ¬ M p → b p = cells m h p)
+    (ok : Legal (solids (solid (trims m skin piece))) a)
+    (ok' : Legal (solids (solid (trims m skin piece))) b)
+    {σ τ : Axis → Int} (c : GridMotion.Clear m r σ a) (d : GridMotion.Clear m r τ b) :
+    Glide (solids (solid (trims m skin piece))) M a b ↔
+      ∃ k, Walk (solids (solid piece)) (Step M) (snap m σ a) k (snap m τ b) := by
+  constructor
+  · exact fun glide => print_rounds allp cover nonneg small (trims_printed s) seat glide c d
+  · rintro ⟨k, walk⟩
+    obtain ⟨n, ride⟩ := walk_print (T := T) (by omega) (trims_printed s) walk
+    exact (((straighten nonneg room s seat ok c).symm.trans ride).trans
+      (straighten nonneg room s seat' ok' d)).glide
+
+/-- From every place that a real motion reaches, the trimmed pieces can go on to whole places. The
+whole steps lead there from the rounded start. -/
+theorem trims_reach [Continuum T] {pieces : List P} (allp : ∀ p, p ∈ pieces)
+    {movers : List P} (cover : ∀ p, M p → p ∈ movers) (nonneg : 0 ≤ r)
+    (small : (movers.length + 1 : Int) * r < m) (room : 2 * r < m) (s : Skins m r skin)
+    {a b : P → Axis → T} {g : P → Axis → Int} (seat : ∀ p, ¬ M p → a p = cells m g p)
+    (glide : Glide (solids (solid (trims m skin piece))) M a b)
+    {σ : Axis → Int} (c : GridMotion.Clear m r σ a) :
+    ∃ h : P → Axis → Int, (∃ k, Walk (solids (solid piece)) (Step M) (snap m σ a) k h) ∧
+      Glide (solids (solid (trims m skin piece))) M b (cells m h) := by
+  have seat' : ∀ p, ¬ M p → b p = cells m g p := by
+    obtain ⟨path, _, _, still, _, e, _, he⟩ := glide
+    exact fun p np => by rw [← he, still p np, seat p np]
+  have ok' : Legal (solids (solid (trims m skin piece))) b := by
+    obtain ⟨path, _, ok, _, _, e, _, he⟩ := glide
+    exact he ▸ ok e
+  obtain ⟨τ, d⟩ := GridMotion.clear_exists cover nonneg small seat'
+  exact ⟨snap m τ b, print_rounds allp cover nonneg small (trims_printed s) seat glide c d,
+    (straighten nonneg room s seat' ok' d).symm.glide⟩
+
+/-! ### Near whole places -/
+
+/-- A real arrangement near whole places. Held pieces sit exactly in their places. Every coordinate
+of a loose piece is off by at most `e` small cubes. -/
+def Close [Line T] (m e : Int) (M : P → Prop) (g : P → Axis → Int) (u : P → Axis → T) : Prop :=
+  (∀ p, ¬ M p → u p = cells m g p) ∧
+    ∀ p v, le (mark (m * g p v - e)) (u p v) ∧ le (u p v) (mark (m * g p v + e))
+
+theorem close_whole [Continuum T] {e : Int} (low : 0 ≤ e) (g : P → Axis → Int) :
+    Close m e M g (cells m g : P → Axis → T) :=
+  ⟨fun _ _ => rfl, fun _ _ => ⟨GridMotion.mark_le (by omega), GridMotion.mark_le (by omega)⟩⟩
+
+/-- An arrangement near whole places rounds to these places, when its distance and the gap leave
+room in a large cube. -/
+theorem Close.round [Line T] {e : Int} (low : 0 ≤ e) (nonneg : 0 ≤ r) (room : 2 * e + r < m)
+    {g : P → Axis → Int} {u : P → Axis → T} (c : Close m e M g u) :
+    GridMotion.Clear m r (fun _ => e) u ∧ snap m (fun _ => e) u = g := by
+  have near : ∀ p v, m * g p v - e ≤ whole (u p v) ∧ whole (u p v) ≤ m * g p v + e := by
+    intro p v
+    have h := whole_mono (c.2 p v).1
+    have h' := whole_mono (c.2 p v).2
+    rw [GridMotion.whole_mark] at h h'
+    exact ⟨h, h'⟩
+  refine ⟨fun v => ⟨low, by show e + r < m; omega, fun p q h => ?_⟩, ?_⟩
+  · have := near p v
+    change m * q ≤ whole (u p v) + e + r at h
+    show m * q ≤ whole (u p v) + e
+    have up : m * (g p v + 1) = m * g p v + m := by rw [Int.mul_add, Int.mul_one]
+    have : q < g p v + 1 := Int.lt_of_mul_lt_mul_left (by omega) (by omega : 0 ≤ m)
+    have := Int.mul_le_mul_of_nonneg_left (by omega : q ≤ g p v) (by omega : 0 ≤ m)
+    omega
+  · funext p v
+    have := near p v
+    show (whole (u p v) + e) / m = g p v
+    exact cube_eq (by omega)
+
+/-- **The meaning stays the same near whole places.** Trimmed pieces that start within `e` small
+cubes of one whole arrangement and end within `e` of another one can do so exactly when whole steps
+join the two. -/
+theorem near_iff_whole [Continuum T] {pieces : List P} (allp : ∀ p, p ∈ pieces)
+    {movers : List P} (cover : ∀ p, M p → p ∈ movers) (nonneg : 0 ≤ r)
+    (small : (movers.length + 1 : Int) * r < m) (room : 2 * r < m) (s : Skins m r skin)
+    {e : Int} (low : 0 ≤ e) (off : 2 * e + r < m) {g h : P → Axis → Int} {u w : P → Axis → T}
+    (cu : Close m e M g u) (cw : Close m e M h w)
+    (ok : Legal (solids (solid (trims m skin piece))) u)
+    (ok' : Legal (solids (solid (trims m skin piece))) w) :
+    Glide (solids (solid (trims m skin piece))) M u w ↔
+      ∃ k, Walk (solids (solid piece)) (Step M) g k h := by
+  obtain ⟨c, e₁⟩ := cu.round low nonneg off
+  obtain ⟨d, e₂⟩ := cw.round low nonneg off
+  have := trims_iff_whole allp cover nonneg small room s cu.1 cw.1 ok ok' c d
+  rwa [e₁, e₂] at this
+
+end Meaning
+
+/-! ### Putting the prints together
+
+An order of assembly for the planned pieces also serves for the prints. Every step of one large cube
+becomes `m` steps of one small cube. -/
+
+section Assembly
+
+open GridMotion (Line Legal Ride marks)
+
+variable {P T : Type} {m : Int} {piece print : P → Cells}
+
+/-- Places measured in small cubes. -/
+def scale (m : Int) (a : P → Place) : P → Place := fun p =>
+  ⟨m * (a p).x, m * (a p).y, m * (a p).z⟩
+
+/-- On the way to a neighbouring place every small cube stays in the large cube of the start or in
+the large cube of the end. -/
+theorem cube_between (pos : 0 < m) {j x X d : Int} (low : 0 ≤ j) (high : j ≤ m)
+    (unit : d = 1 ∨ d = -1) :
+    (x - (m * X + j * d)) / m = x / m - X ∨ (x - (m * X + j * d)) / m = x / m - (X + d) := by
+  have cube := cube_spec pos x
+  have e₁ : m * (x / m - X) = m * (x / m) - m * X := Int.mul_sub ..
+  rcases unit with rfl | rfl
+  · have e₂ : m * (x / m - (X + 1)) = m * (x / m) - m * X - m := by
+      rw [Int.mul_sub, Int.mul_add, Int.mul_one]
+      omega
+    by_cases c : m * (x / m) + j ≤ x
+    · exact .inl (cube_eq (by omega))
+    · exact .inr (cube_eq (by omega))
+  · have e₂ : m * (x / m - (X + -1)) = m * (x / m) - m * X + m := by
+      rw [Int.mul_sub, Int.mul_add, Int.mul_neg, Int.mul_one]
+      omega
+    by_cases c : x + j < m * (x / m) + m
+    · exact .inl (cube_eq (by omega))
+    · exact .inr (cube_eq (by omega))
+
+theorem cube_still (pos : 0 < m) {x X : Int} : (x - m * X) / m = x / m - X := by
+  have cube := cube_spec pos x
+  have e : m * (x / m - X) = m * (x / m) - m * X := Int.mul_sub ..
+  exact cube_eq (by omega)
+
+/-- The same for a whole piece that moves one large cube in some direction. -/
+theorem cell_between (pos : 0 < m) {j : Int} (low : 0 ≤ j) (high : j ≤ m) {b c : Place}
+    (f : Face b c) {C : Cells} {x y z : Int}
+    (h : C ((x - (m * b.x + j * (c.x - b.x))) / m) ((y - (m * b.y + j * (c.y - b.y))) / m)
+      ((z - (m * b.z + j * (c.z - b.z))) / m)) :
+    C (x / m - b.x) (y / m - b.y) (z / m - b.z) ∨ C (x / m - c.x) (y / m - c.y) (z / m - c.z) := by
+  unfold Face at f
+  have still : ∀ {u v w : Int}, v = w → (u - (m * v + j * (w - v))) / m = u / m - v := by
+    intro u v w e
+    rw [e, Int.sub_self, Int.mul_zero, Int.add_zero]
+    exact cube_still pos
+  have move : ∀ {u v w : Int}, w - v = 1 ∨ w - v = -1 →
+      (u - (m * v + j * (w - v))) / m = u / m - v ∨
+        (u - (m * v + j * (w - v))) / m = u / m - w := by
+    intro u v w e
+    have := cube_between (x := u) (X := v) pos low high e
+    rwa [show v + (w - v) = w by omega] at this
+  by_cases hx : b.x = c.x
+  · rw [still hx] at h
+    by_cases hy : b.y = c.y
+    · rw [still hy] at h
+      rcases move (u := z) (show c.z - b.z = 1 ∨ c.z - b.z = -1 by omega) with e | e <;> rw [e] at h
+      · exact .inl h
+      · exact .inr (by rwa [hx, hy] at h)
+    · have hz : b.z = c.z := by omega
+      rw [still hz] at h
+      rcases move (u := y) (show c.y - b.y = 1 ∨ c.y - b.y = -1 by omega) with e | e <;> rw [e] at h
+      · exact .inl h
+      · exact .inr (by rwa [hx, hz] at h)
+  · have hy : b.y = c.y := by omega
+    have hz : b.z = c.z := by omega
+    rw [still hy, still hz] at h
+    rcases move (u := x) (show c.x - b.x = 1 ∨ c.x - b.x = -1 by omega) with e | e <;> rw [e] at h
+    · exact .inl h
+    · exact .inr (by rwa [hy, hz] at h)
+
+open Classical in
+/-- **The prints go together in the same order.** They take the same way in steps of one small cube,
+one print at a time. -/
+theorem steps_print (pos : 0 < m)
+    (inside : ∀ p x y z, print p x y z → piece p (x / m) (y / m) (z / m)) {a b : P → Place}
+    (s : Steps piece a b) : Steps print (scale m a) (scale m b) := by
+  have still : ∀ {c : P → Place} {p : P} {x y z : Int},
+      print p (x - (scale m c p).x) (y - (scale m c p).y) (z - (scale m c p).z) →
+        piece p (x / m - (c p).x) (y / m - (c p).y) (z / m - (c p).z) := by
+    intro c p x y z h
+    have h := inside _ _ _ _ h
+    simp only [scale, cube_still pos] at h
+    exact h
+  have whole : ∀ {c : P → Place}, UniversalBox.Clear piece c →
+      UniversalBox.Clear print (scale m c) := fun ok p q ne x y z h h' =>
+    ok p q ne _ _ _ (still h) (still h')
+  induction s with
+  | start ok => exact .start (whole ok)
+  | @slide b c p s f same ok ih =>
+    let w : Int → P → Place := fun j q => if q = p then
+      ⟨m * (b p).x + j * ((c p).x - (b p).x), m * (b p).y + j * ((c p).y - (b p).y),
+        m * (b p).z + j * ((c p).z - (b p).z)⟩ else scale m b q
+    have at_p : ∀ j, w j p = ⟨m * (b p).x + j * ((c p).x - (b p).x),
+        m * (b p).y + j * ((c p).y - (b p).y), m * (b p).z + j * ((c p).z - (b p).z)⟩ :=
+      fun j => if_pos rfl
+    have off_p : ∀ j q, q ≠ p → w j q = scale m b q := fun j q ne => if_neg ne
+    have ok' := s.finish
+    have meet : ∀ j, 0 ≤ j → j ≤ m → ∀ q, q ≠ p → ∀ x y z,
+        print p (x - (w j p).x) (y - (w j p).y) (z - (w j p).z) →
+        print q (x - (w j q).x) (y - (w j q).y) (z - (w j q).z) → False := by
+      intro j low high q ne x y z h h'
+      rw [at_p] at h
+      rw [off_p j q ne] at h'
+      have h' := still h'
+      rcases cell_between pos low high f (inside _ _ _ _ h) with h | h
+      · exact ok' p q (Ne.symm ne) _ _ _ h h'
+      · rw [← same q ne] at h'
+        exact ok p q (Ne.symm ne) _ _ _ h h'
+    have clear : ∀ j, 0 ≤ j → j ≤ m → UniversalBox.Clear print (w j) := by
+      intro j low high q q' ne x y z h h'
+      by_cases e : q = p
+      · subst e
+        exact meet j low high q' (Ne.symm ne) x y z h h'
+      · by_cases e' : q' = p
+        · subst e'
+          exact meet j low high q e x y z h' h
+        · rw [off_p j _ e] at h
+          rw [off_p j _ e'] at h'
+          exact ok' q q' ne _ _ _ (still h) (still h')
+    have go : ∀ k : Nat, (k : Int) ≤ m → Steps print (scale m a) (w k) := by
+      intro k
+      induction k with
+      | zero =>
+        intro _
+        have e : w ((0 : Nat) : Int) = scale m b := by
+          funext q
+          by_cases h : q = p
+          · subst h
+            rw [at_p]
+            simp [scale]
+          · exact off_p _ q h
+        rwa [e]
+      | succ k ihk =>
+        intro high
+        refine .slide p (ihk (by omega)) ?_ (fun q ne => by rw [off_p _ q ne, off_p _ q ne])
+          (clear _ (by omega) high)
+        rw [at_p, at_p]
+        unfold Face at f ⊢
+        have e : ∀ d : Int, (((k + 1 : Nat) : Int)) * d = k * d + d := fun d => by
+          rw [Int.ofNat_add, Int.add_mul]
+          show (k : Int) * d + 1 * d = _
+          rw [Int.one_mul]
+        simp only [e]
+        omega
+    obtain ⟨k, e⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ m)
+    have last : w (k : Int) = scale m c := by
+      funext q
+      by_cases h : q = p
+      · subst h
+        rw [at_p, ← e]
+        simp only [scale, Int.mul_sub]
+        congr 1 <;> omega
+      · rw [off_p _ q h]
+        simp only [scale, same q h]
+    rw [← last]
+    exact go k (by omega)
+
+/-- Prints of pieces that lie far apart lie far apart. -/
+theorem spread_print (pos : 0 < m)
+    (inside : ∀ p x y z, print p x y z → piece p (x / m) (y / m) (z / m)) {gap : Nat}
+    {far : P → Place} (s : Spread piece gap far) : Spread print gap (scale m far) := by
+  intro p q ne x y z u v w hp hq
+  have cz := cube_spec pos z
+  have cw := cube_spec pos w
+  have wide : (gap : Int) ≤ m * gap := by
+    have := Int.mul_le_mul_of_nonneg_right (by omega : 1 ≤ m) (by omega : (0 : Int) ≤ gap)
+    rwa [Int.one_mul] at this
+  have grow : ∀ {i j k l : Int}, i + j + gap < k + l → m * i + m * j + m * gap + m ≤ m * k + m * l := by
+    intro i j k l h
+    have := Int.mul_le_mul_of_nonneg_left (by omega : i + j + gap + 1 ≤ k + l) (by omega : 0 ≤ m)
+    simpa only [Int.mul_add, Int.mul_one] using this
+  rcases s p q ne _ _ _ _ _ _ (inside _ _ _ _ hp) (inside _ _ _ _ hq) with h | h
+  · have := grow h
+    exact .inl (by show z + m * (far p).z + gap < w + m * (far q).z; omega)
+  · have := grow h
+    exact .inr (by show w + m * (far q).z + gap < z + m * (far p).z; omega)
+
+end Assembly
+
 #print axioms legal_grid
 #print axioms walk_iff_play
 #print axioms real_steps
 #print axioms trim_piece
 #print axioms trims_snug
 #print axioms straighten
+#print axioms print_glide
+#print axioms near_iff_whole
+#print axioms trims_reach
+#print axioms steps_print
+#print axioms spread_print
 
 end PrintedBox

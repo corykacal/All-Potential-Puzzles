@@ -1,4 +1,4 @@
-// Still missing: flush-cube.js expects the old solid and does not run with this one yet. How the parts move is not tested.
+// Still missing: clicks at the stops. A few spots of the core, the plates and the heart still hang free in print (README, Unfinished).
 //
 // The plastic of Flush Cube, in millimetres: a core, three plates, two pegs and a heart in three pieces.
 //

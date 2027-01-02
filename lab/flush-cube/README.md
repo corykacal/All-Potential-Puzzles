@@ -1,26 +1,50 @@
 # Flush Cube
 
-A block with bars sticking out of it along all three directions. Push the bars until every face is flat and the block is a perfect cube.
+**A finished study. Every judge understood the goal, but too few wanted to pick it up. Its pictures scored 5.9 and then 5.4 out of 10, and a puzzle goes on from 6.**
 
-<img src="start.png" width="49%" alt="A dark cube with a blue, a yellow and a red plate sticking out of three faces"> <img src="win.png" width="49%" alt="The same cube with every plate flat">
+Three thick plates have slid off the corner of a cube, one along each direction. Push them until every side is flush again and the white heart on the corner is whole.
 
-Three plates lie on the block, one along each direction. Each has a maze cut through it and a peg that runs in the maze of the next plate. Look through the windows to see what holds a plate.
+<img src="start.png" width="49%" alt="A yellow, a blue and a red plate stand out of a dark cube, and the white heart on their corner is broken in three"> <img src="win.png" width="49%" alt="The same cube closed, with the heart whole">
 
-**Status:** concept study. Rules, solver, seeded generator and a first solid model work on screen. One digital check still fails (see below) and nothing has been printed.
+Each plate has one big round knob to push it by. The yellow and the red plate have a maze cut through them. A peg of another plate runs in it and has the colour of that plate, so what holds a plate is always in sight.
+
+Rules, solver, seeded generator and the motion of the parts work on screen. The parts do not print without supports yet, and nothing has been printed.
+
+## Why it stops here
+
+The first form had small pegs behind dark covers and scored 5.9, the mean of two rounds. It was allowed one fix. The new form has the heart as a reward, big knobs, calmer mazes and no covers. Nine fresh judges gave it 5.4, and the old pictures 4.3 in the same round. So the redraw helped, but not enough.
+
+All of them saw the heart and few wanted it. A picture that comes together tells people what to do. It does not make them want to do it.
+
+The judges were language models who looked at pictures, not people with a print in hand ([how the judging works](../../guides/finding_good_puzzles.md#keep-the-judging-fair)).
+
+## What works and can be used again
+
+- **A picture that comes together across three sides.** `art` and `piece` in [flush-cube-mesh.js](flush-cube-mesh.js) take one outline, drawn as the eye sees it along the diagonal of the cube, and cut it into three inlays that run over the edges of three plates. Another outline can replace the heart if it ends blunt where it meets an edge.
+- **Starts that pushing inwards never closes.** An inward push always makes less stick out. So one pass through the positions in that order settles every inward sequence exactly, and `scrambles` in [make.js](make.js) throws those starts away. This works for every puzzle whose goal is "everything in".
+- **Plates on dovetails, without covers or screws.** Each plate hooks onto two long leaning teeth of the core. One steers and the other only holds the plate down. The whole face stays free for the maze.
+- **A friction limit for every place where a hand may push.** `hold` in flush-cube-mesh.js gives it, and the table under [Solid model](#solid-model) shows that knobs are good handles and pegs are not.
+- **Mazes of a few straight lanes** that allow no half moves and read at a glance ([The mazes](#the-mazes)).
+- **A proof of what a third direction adds** ([What three directions can carry](#what-three-directions-can-carry)).
+- **Parts that hold.** For one puzzle (seed 3, level 1) the [shared checker](../engine/check.js) finds that the nine parts go together one by one, that all 78 legal moves are free, and that the solution of 11 pushes wins. All 180 blocked moves are stopped by at least 0.96 mm of plastic, where 0.6 is asked. They include lifting each plate, pulling it sideways and turning it by 8 degrees every way, both flush and as far out as it gets. [test.js](test.js) passes for the rules of all four levels.
 
 ## What exists already
 
-Searched before any of this was worked out, in January 2027. Each line says what the source gives us.
+Searched in January 2027, most of it before anything was worked out. Each line says what the source gives us.
 
 - **Two stops per bar are always too easy.** With two stops, pair rules are a 2-CNF formula. Lemma 4.3 of [Gopalan, Kolaitis, Maneva and Papadimitriou](https://arxiv.org/abs/cs/0609072) says that two solutions which can reach each other at all can do so by changing each differing variable once. So every bar needs at least three stops.
 - **[Oskar's Cube](https://www.instructables.com/Oskars-Cube)** (Oskar van Deventer, 1984) has a maze on each face and one shuttle of three crossed sticks. Three bars that block each other in pairs have exactly the positions of such a cube. What differs here is the body: each coordinate is its own bar, and the goal is a shape.
-- **[Maze Burr and Rune Cube](https://puzzleworld.org/runecube.pdf)** (Kagen Sound) carry visible mazes with pegs on the faces of a cube, and neighbouring plates block each other. About 7 cm, 6 to 115 moves. Plates move in two directions each and the goal is to take them off. Players liked seeing the pegs and disliked plates that slip out of place.
+- **[Maze Burr and Rune Cube](https://puzzleworld.org/runecube.pdf)** (Kagen Sound) carry visible mazes with pegs on the faces of a cube, and neighbouring plates block each other. About 7 cm, 6 to 115 moves. Plates move in two directions each and the goal is to take them off. Players liked seeing the pegs and disliked plates that slip out of place. A [review](https://allardspuzzlingtimes.blogspot.com/2011/06/cocobolo-maze-burr.html) adds that spare plates are stored inside and that cork pads keep the plates quiet. This is the closest relative.
+- **[Slidebox](https://puzzles.schwandtner.info/compendium/printview.html)** (Stephan Baumegger, 2023, entry CR249) has pins on six panels that run in the grooves of the next panel. Neighbours are coupled as they are here. The goal is to open the box, which takes 353 moves.
+- **[US 6,241,248](https://patents.google.com/patent/US6241248B1/en)** (Stephen Winter, 2001) describes studs on one block that run in channels of the block that touches it, with false paths too. The goal is to take the puzzle apart. What the patent claims was not checked.
 - **Grooved board burrs** (Junichi Yananose, [notes on the series](https://www.puzzlemad.co.uk/2019/12/getting-into-groove.html), and Kouki Kusumi's [three piece version](https://www.cs.brandeis.edu/~storer/JimPuzzles/ZPAGES/zzz3PieceKnotGTPBB.html)) couple boards on all three axes with pins and grooves. They come apart, and putting them back is the hard half.
 - **[Clive Cube](https://puzzleworld.org/PuzzleWorld/puz/clive_cube.htm)** (Simon Nightingale) has notched rods through a cube that turn and slide. The goal is again to take them out.
 - **[Rod logic](https://www.nanomedicine.com/NMI/10.2.1.htm)** and [railway interlocking](https://www.scribd.com/document/588836735/4-Bar-VT-Locking-Assy-Guide) use crossed sliding rods where one blocks another. A lock that depends on two other levers at once needs an extra loose piece there, which fits the limit proved below.
 - **[Japanese secret boxes](https://puzzleworld.org/PuzzleWorld/puz/japanese_trick_box.htm)** slide panels in a fixed order, from a handful of moves to over sixty. The order is hidden and mostly a single line.
 
-Searched without a match: a cube that is solved when all its bars are flush, sliders along x, y and z with a maze at each crossing, a theory of which rules three directions of rigid bars can carry, and generators for three-bar mazes.
+Searched without a match: a picture that runs across three sides of a cube and is whole only when its plates are flush, a cube that is solved when all its bars are flush, sliders along x, y and z with a maze at each crossing, a theory of which rules three directions of rigid bars can carry, and generators for three-bar mazes.
+
+No product called Flush Cube was found in a quick search, which is no trademark check.
 
 ## What three directions can carry
 
@@ -76,22 +100,38 @@ Means of seeds 1 to 6, `node make.js table`. The last column is the first versio
 
 ## Solid model
 
-A cube of 66.5 mm from ten parts in four shapes: an inner block, three covers, three plates and three pegs. The pegs go in last through the windows. They are meant to keep the plates from falling out, which still needs its own test. A new puzzle needs three new plates.
+A cube of 80 mm from nine parts: a dark core, three plates, two pegs and the heart in three pieces. A plate travels 24 mm, which is 8 mm per stop with four stops and 12 mm with three. A new puzzle needs a new yellow and a new red plate. Gaps are 0.35 mm, and 0.5 mm where a jam would spoil the cube: round the pegs and beside the plates.
 
-`node lab/engine/check.js lab/flush-cube 1 --level 1 --quick 1` says:
+**Friction.** A plate is steered over 66 mm when it is flush and over 42 mm when it is all the way out. The table gives the largest friction number at which it still slides, by calculation. The aim was 0.6, a rough print. The rule behind it is [two_corner_friction](../../index/known.md#two_corner_friction), extended by the slant of the teeth and by pushes above the sliding plane.
 
-- Yes: every shape prints without supports, and the parts go together one by one.
-- Yes: all 60 legal pushes are free and the solution wins.
-- **No:** 240 of 270 forbidden moves are stopped well enough. The twelve failures it lists are tilts and twists, caught by 0.36 to 0.48 mm of plastic where 0.6 is asked. The test turns in small steps and that may be the reason, which is not confirmed. Other gaps than 0.3 mm are not checked yet.
+| Where the hand pushes | Flush | 8 mm out | 16 mm out | 24 mm out |
+| --- | --- | --- | --- | --- |
+| Top of the knob | 1.31 | 1.15 | 0.99 | 0.83 |
+| Foot of the knob | 1.63 | 1.44 | 1.24 | 1.04 |
+| End of the plate, level with the knob | 2.33 | 2.04 | 1.76 | 1.48 |
+| End of the plate, 17.5 mm beside the steering tooth | 0.95 | 0.84 | 0.72 | 0.61 |
+| Head of its peg | 0.54 | 0.47 | 0.41 | 0.34 |
 
-Forms that were dropped: bars held by headed pins could be lifted by about 4 mm and the heads hid the maze. A frame in one piece needs long bridges in every print direction.
+So the pegs are signs and not handles: pushed there, a plate can lock in any position.
+
+**The first form** was a cube of 66.5 mm from ten parts, with covers over the mazes and pegs in windows. Its parts print without supports and go together one by one, and all 60 legal pushes are free. Only 240 of 270 forbidden moves were stopped well enough. The rest were tilts and twists, caught by 0.36 to 0.48 mm of plastic where 0.6 is asked. Its dark frame hid the mazes. Two forms before it were dropped as well: bars held by headed pins could be lifted by about 4 mm and the heads hid the maze, and a frame in one piece needs long bridges in every print direction.
 
 ## What only a print can show
 
-How the clicks feel, whether a plate jams when pushed at one end, how stiff the window frames are, whether the covers can be glued on straight, and whether a stranger reads it as "make it a cube" and not as three separate mazes.
+Whether the plates slide as easily as calculated, whether the 4 mm necks of the pegs survive a hard push, whether the pieces of the heart line up, and whether a stranger with the cube in hand thinks "close it".
 
-## Verdict so far
+## Unfinished
 
-Worth one prototype once the motion check is clean. The goal is clear at a glance, and the windows show all of each maze except a strip of about 4 mm at the edge. Two things speak against it. Its positions are those of Oskar's Cube, so the body and the goal are new and the maze is not. And the measured puzzles have only 49 to 102 positions, so it is a good maze in the hand and not a second Rubik's Cube. New plates give the variety, scrambling gives less.
+**Next step:** answer what stopped it before touching the parts. Draw one picture in which closing the cube frees something worth having, such as a gem under a lid that opens only when all three plates are home, and have it judged. A gem under the lid lifted [Moonlock](../../guides/finding_good_puzzles.md) from 5.5 to 6.6.
 
-Next: clear up the failed check, add a second solver as an independent test, try six plates, and show the pictures to people who know nothing about it.
+If that picture wins, this is still open:
+
+- **Printing without supports.** This is the one check that fails. Near the bed a tooth of the core juts out 1.8 mm with nothing under it, and at the top two teeth do so by a little over the 1.2 mm allowed. Each plate has a sliver 0.2 mm wide near the corner of the cube. Each piece of the heart has an edge of 12 mm that starts about half a millimetre above the bed.
+- **Other gaps, other ways out.** The motion check ran with gaps of 0.35 mm. `node lab/engine/check.js lab/flush-cube 3 --level 1` adds a loose and a tight build. It pulls and turns a plate one way at a time, so a way out that mixes directions is not ruled out.
+- **Clicks.** Nothing holds a plate at its stops yet, so it can rest between two of them. The first form had a spring bar that would have been stiff. Calculated, a slit that ends at 20 mm instead of 16 mm brings the push down from 8 to 13 N to about 6 N, and the strain from 0.89% to 0.52%. It then also holds about half as firmly.
+- **The corner of the heart.** A narrow gap stays open where its three pieces meet. It shows in the picture of the closed cube.
+- **Five stops.** Level 3 has rules and a solver but no parts. In 24 mm of travel its lanes would be parted by walls of 0.2 mm. It needs a larger cube.
+- **A test of the parts.** [test.js](test.js) covers the rules only. It should also ask `hold` for every plate and position, with a push on the head of a peg as the case that must fail.
+- **More than a maze.** A puzzle has 23 to 103 positions on average, and they are those of Oskar's Cube. Six plates were never tried.
+- **Lighter pictures.** The two upright sides of the cube come out dark. Painting every flat side by the way it faces made them about a tenth lighter, but put stripes on the round knobs. Shading that follows the curve would avoid that.
+- **Leftovers.** `plates.js` and `sample.json` belong to earlier forms and nothing loads them. Delete both.

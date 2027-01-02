@@ -1,5 +1,5 @@
 // Flush Cube as an engine for lab/engine: rules, maker, solids and moving model.
-// Still missing: clicks at the stops and print files. Five stops (level 3) do not fit this size of cube.
+// Still missing: clicks at the stops, print files and parts that print without supports. Five stops (level 3) do not fit this size of cube.
 //
 //   node lab/engine/check.js lab/flush-cube 3 --level 1
 //   node lab/engine/look.js lab/flush-cube 3 --poses start,win
@@ -82,7 +82,7 @@
       metric: [G.depth, "pushes"], secondary: [G.size, "positions"], difficulty: {metric: "pushes", value: path.length, unit: "pushes"},
       difficultyNote: "Pushes in the shortest solution. A push may cover several stops.",
       rules: "Push one plate at a time by its big knob. A peg of the yellow, blue or red plate runs in the slits of another plate and stops it. Make a cube.",
-      print: "Print flat as placed, without supports. Glue the white pieces into the plates. Slide the plates on, then glue the pegs in through the slits.",
+      print: "Print flat as placed. A few spots still need supports. Glue the white pieces into the plates. Slide the plates on, then glue the pegs in through the slits.",
       solution: path.map(([k, a, b]) => called[k] + " " + (b > a ? "out " : "in ") + Math.abs(b - a)).join(", "), reusable: true};
   }
 
