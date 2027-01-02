@@ -2157,4 +2157,97 @@ theorem cell_pt {k : Cell R} {x y d : R} (h : k.Says x y d) : In k.list (pt k.j 
 
 end Cells
 
+
+/-! ## The pieces of the wall -/
+
+section Pieces
+
+variable {R : Type} [Fld R] {n m : Nat} {S : Nat → Nat → Bool}
+
+theorem ceil_at {m a c : Nat} (h1 : (nat c : R) ≤ nat a) (h2 : (nat a : R) ≤ nat c + 1) : ceil m c (nat a) = (top m a : R) := by
+  rcases whole_end h1 h2 with e | e
+  · subst e; exact ceil_left m a
+  · subst e; rw [nat_succ]; exact ceil_right m c
+
+theorem under_one {y : R} (h : y ≤ 0) : y < 1 := lt_of_le_of_lt h zero_lt_one
+
+/-- A wall point is on the bottom, on an end, on the top side of the hall, or on the wall of a room. -/
+theorem wall_cases {x y : R} (w : OnWall n m 1 x y) :
+    (0 ≤ x ∧ x ≤ nat (n*(m+2)) + 1 ∧ y = bottom m) ∨
+    ((x = 0 ∨ x = nat (n*(m+2)) + 1) ∧ bottom m ≤ y ∧ y ≤ 0) ∨
+    (∃ c, c ≤ n*(m+2) ∧ nat c ≤ x ∧ x ≤ nat c + 1 ∧ y = ceil m c x) ∨
+    (∃ p, p < n ∧ nat (col m 0 p) ≤ x ∧ x ≤ nat (col m (m+1) p) ∧
+      (∀ c, nat c ≤ x → x ≤ nat c + 1 → ceil m c x < y) ∧ y ≤ 1 ∧
+      (x = nat (col m 0 p) ∨ x = nat (col m (m+1) p) ∨ y = 1)) := by
+  rcases w with ⟨c, hc, a, b, r⟩ | ⟨e, a, b⟩ | ⟨c, hc, ne, e, a, b⟩
+  · have a' : nat c ≤ x := by lin only [a]
+    have b' : x ≤ nat c + 1 := by lin only [b]
+    have k : (nat c : R) ≤ nat (n*(m+2)) := nat_le hc
+    rcases r with r | r | ⟨r, s⟩
+    · exact .inl ⟨by lin only [a', nat_nonneg (R := R) c], by lin only [b', k], by lin only [r]⟩
+    · exact .inr (.inr (.inl ⟨c, hc, a', b', r⟩))
+    · rcases which_column hc with ⟨p, i, hp, hi, f⟩ | ⟨f, _⟩
+      · have l1 : (nat (col m 0 p) : R) ≤ nat c := nat_le (by rw [f]; unfold col; omega)
+        have l2 : (nat (c+1) : R) ≤ nat (col m (m+1) p) := nat_le (by rw [f]; unfold col; omega)
+        rw [nat_succ] at l2
+        exact .inr (.inr (.inr ⟨p, hp, le_trans l1 a', le_trans b' l2,
+          fun k h g => by rw [s]; exact under_one (ceil_bounds m k h g).2, le_of_eq s, .inr (.inr s)⟩))
+      · rw [f] at r; cases r
+  · refine .inr (.inl ⟨e.imp id fun e => by lin only [e], by lin only [a], b⟩)
+  · have e' : x = nat (c+1) := by rw [nat_succ]; lin only [e]
+    have a' : top m (c+1) ≤ y := by lin only [a]
+    rcases lt_or_ge (top m (c+1)) y with q | q
+    · have u : ∀ k, nat k ≤ x → x ≤ nat k + 1 → ceil m k x < y := by
+        intro k h g
+        subst e'
+        rw [ceil_at h g]; exact q
+      rcases which_column (Nat.le_of_lt hc) with ⟨p, i, hp, hi, f⟩ | ⟨_, p, hp, g⟩
+      · have j : i = m := by
+          apply Classical.byContradiction
+          intro z
+          have t := (col_room (m := m) (i := i+1) p (by omega)).1
+          have t' := (col_room (m := m) (i := i) p hi).1
+          have s : c + 1 = col m (i+1) p := by rw [f]; rfl
+          exact ne (by rw [s, t, f, t'])
+        have s : c + 1 = col m (m+1) p := by rw [f, j]; rfl
+        rw [s] at e'
+        exact .inr (.inr (.inr ⟨p, hp, by rw [e']; exact nat_le (by unfold col; omega), le_of_eq e', u, b, .inr (.inl e')⟩))
+      · have hp' : p < n := Nat.lt_of_mul_lt_mul_right (by omega : p * (m+2) < n * (m+2))
+        have s : c + 1 = col m 0 p := by rw [g]; rfl
+        rw [s] at e'
+        exact .inr (.inr (.inr ⟨p, hp', le_of_eq e'.symm, by rw [e']; exact nat_le (by unfold col; omega), u, b, .inl e'⟩))
+    · refine .inr (.inr (.inl ⟨c, Nat.le_of_lt hc, ?_, ?_, ?_⟩))
+      · lin only [e, zero_lt_one (R := R)]
+      · lin only [e]
+      · have z : x = nat c + 1 := by lin only [e]
+        rw [z, ceil_right]; exact Num.le_antisymm' _ _ q a'
+
+/-- A page shows every room that holds one of its points above the hall. -/
+theorem open_room {j p : Nat} {x y : R} (h : InPage n m S j 1 x y) (u : ∀ c, nat c ≤ x → x ≤ nat c + 1 → ceil m c x < y)
+    (a : nat (col m 0 p) ≤ x) (b : x ≤ nat (col m (m+1) p)) : S j p = true := by
+  obtain ⟨_, c, hc, l, r, s⟩ := h
+  have l' : nat c ≤ x := by lin only [l]
+  have r' : x ≤ nat c + 1 := by lin only [r]
+  rcases s with s | ⟨s, _⟩
+  · exact (u c l' r' s).elim
+  · rcases which_column hc with ⟨q, i, hq, hi, f⟩ | ⟨f, _⟩
+    · have k := col_room (m := m) (i := i) q hi
+      have v : q = p := by
+        rcases Nat.lt_trichotomy q p with g | g | g
+        · have t := nat_lt (R := R) (room_lt (m := m) (i := 0) (k := m+1) (Nat.le_refl _) g)
+          have t' : (nat (c+1) : R) ≤ nat (col m (m+1) q) := nat_le (by rw [f]; unfold col; omega)
+          rw [nat_succ] at t'
+          exact (show False by lin only [t, t', r', a]).elim
+        · exact g
+        · have t := nat_lt (R := R) (room_lt (m := m) (i := 0) (k := m+1) (Nat.le_refl _) g)
+          have t' : (nat (col m 0 q) : R) ≤ nat c := nat_le (by rw [f]; unfold col; omega)
+          exact (show False by lin only [t, t', l', b]).elim
+      unfold isOpen at s
+      rw [f, k.1, k.2, v] at s
+      exact s
+    · unfold isOpen at s
+      rw [f] at s; cases s
+
+end Pieces
+
 end OneBodyLoops
