@@ -219,4 +219,103 @@ theorem key_fits {n V : Int} {good : Int → Prop} (hV : 1 ≤ V) (p : Place) :
       · omega
       · exact slot ⟨by omega, by omega, by rwa [show V + 2 - z = c by omega]⟩
 
+/-! ## Where two parts touch -/
+
+/-- Two plates never touch. They lie in different layers. -/
+theorem plates_apart {n V i j : Int} {D E : Int → Bool → Prop} (hij : i ≠ j) (a b : Int) :
+    Apart (plate n V i D) ⟨a, 0, 0⟩ (plate n V j E) ⟨b, 0, 0⟩ := by
+  rintro x y z ⟨h, _⟩ ⟨g, _⟩
+  simp only at h g
+  omega
+
+/-- While the comb is docked at place `2 w`, a plate must be where dock `w` allows it. -/
+theorem plate_comb {n V i w c : Int} {D : Int → Bool → Prop} (h0 : 0 ≤ i) (h1 : i < n)
+    (w0 : 0 ≤ w) (w1 : w < V) {h : Int} (hc : c = 0 ∨ (c = 1 ∧ h = 2 * w)) (b : Bool) :
+    Apart (plate n V i D) ⟨bit b, 0, 0⟩ (comb n V) ⟨h, c, 0⟩ ↔ (c = 1 → D w b) := by
+  have hb := bit_cases b
+  constructor
+  · intro f e
+    subst e
+    have eh : h = 2 * w := by omega
+    subst eh
+    have g := f (2 * w) (4 * i) 1
+    simp only [Int.sub_zero, Int.sub_self] at g
+    refine Classical.byContradiction fun bad => g ⟨by omega, ?_⟩
+      ⟨rfl, Or.inr (Or.inr (Or.inl (by omega)))⟩
+    rintro ⟨v, b', _, _, d, e | e⟩
+    · have := bit_cases b'
+      have ev : v = w := by omega
+      subst ev
+      exact bad (bit_inj (show bit b' = bit b by omega) ▸ d)
+    · omega
+  · rintro f x y z ⟨p, hole⟩ ⟨q0, q⟩
+    simp only [Int.sub_zero] at p hole q0 q
+    have ez : z = 1 ∧ c = 1 := by
+      rcases q with q | q | q | q | q <;> omega
+    obtain ⟨ez, ec⟩ := ez
+    exact hole ⟨w, b, w0, w1, f ec, Or.inl (by omega)⟩
+
+/-- While the key is pushed in at height `s`, a plate must be where dock `s` allows it. -/
+theorem plate_key {n V i s k : Int} {D : Int → Bool → Prop} {good : Int → Prop} (h0 : 0 ≤ i)
+    (h1 : i < n) (s0 : 0 ≤ s) (s1 : s < V) (hk : k = 0 ∨ k = 1 ∨ k = 2) (b : Bool) :
+    Apart (plate n V i D) ⟨bit b, 0, 0⟩ (key n V good) ⟨0, -k, s⟩ ↔ (k ≠ 0 → D s b) := by
+  have hb := bit_cases b
+  constructor
+  · intro f e
+    have g := f (-2) (4 * i) (3 + s)
+    simp only [Int.sub_zero] at g
+    refine Classical.byContradiction fun bad => g ⟨by omega, ?_⟩
+      (Or.inr (Or.inr (Or.inl (by omega))))
+    rintro ⟨v, b', _, _, d, e | e⟩
+    · omega
+    · have := bit_cases b'
+      have ev : v = s := by omega
+      subst ev
+      exact bad (bit_inj (show bit b' = bit b by omega) ▸ d)
+  · rintro f x y z ⟨p, hole⟩ q
+    simp only [Int.sub_zero] at p hole q
+    have ez : x = -2 ∧ z = 3 + s ∧ k ≠ 0 := by
+      rcases q with q | q | q | ⟨q, _⟩ <;> omega
+    obtain ⟨ex, ez, ek⟩ := ez
+    exact hole ⟨s, b, s0, s1, f ek, Or.inr (by omega)⟩
+
+/-- The comb and the key cannot both be out. If only one of them is in by one step, the comb
+stands at a good dock. -/
+theorem comb_key {n V h c s k : Int} {good : Int → Prop} (h0 : 0 ≤ h) (h1 : h ≤ 2 * V - 2)
+    (hc : c = 0 ∨ c = 1) (s0 : 0 ≤ s) (s1 : s < V)
+    (hk : k = 0 ∨ k = 1 ∨ k = 2) :
+    Apart (comb n V) ⟨h, c, 0⟩ (key n V good) ⟨0, -k, s⟩ ↔
+      c + k ≠ 0 ∧ (c + k = 1 → h % 2 = 0 ∧ good (h / 2)) := by
+  constructor
+  · intro f
+    have tip : comb n V 0 (4 * n + 3) (V + 2) :=
+      ⟨rfl, Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))⟩
+    have g := f h (4 * n + 3 + c) (V + 2)
+    simp only [Int.sub_zero, Int.sub_self, Int.add_sub_cancel] at g
+    have g := g tip
+    refine ⟨fun e => g (Or.inr (Or.inr (Or.inr ⟨by omega, by rintro ⟨e, _⟩; omega,
+      by rintro ⟨e, _⟩; omega⟩))), fun e => ?_⟩
+    refine Classical.byContradiction fun bad => g (Or.inr (Or.inr (Or.inr ⟨by omega, by
+      rintro ⟨e, _⟩; omega, ?_⟩)))
+    rintro ⟨_, _, e1, _, _, e2⟩
+    exact bad ⟨e1, e2⟩
+  · rintro ⟨e0, e1⟩ x y z ⟨q0, q⟩ r
+    simp only [Int.sub_zero] at q0 q r
+    have ex : x = h := by omega
+    subst ex
+    have sheet : (y + k = 4 * n + 3 ∨ y + k = 4 * n + 4) ∧ 3 ≤ z ∧
+        ¬ (y + k = 4 * n + 4 ∧ z - s ≤ V + 2 ∧ x % 2 = 0 ∧ 0 ≤ x ∧ x ≤ 2 * V - 2 ∧
+          good (x / 2)) := by
+      rcases r with r | r | r | ⟨r, _, r'⟩
+      · omega
+      · omega
+      · omega
+      · rw [show y - -k = y + k by omega] at r r'
+        exact ⟨r.2.2.2.2, by omega, r'⟩
+    obtain ⟨l, z3, slot⟩ := sheet
+    have pin : y = 4 * n + 3 + c ∧ z = V + 2 ∧ c + k = 1 := by
+      rcases q with q | q | q | q | q <;> omega
+    obtain ⟨ey, ez, ck⟩ := pin
+    exact slot ⟨by omega, by omega, (e1 ck).1, h0, h1, (e1 ck).2⟩
+
 end UniversalBox
