@@ -4,11 +4,10 @@ import PlatesOnRods
 /-!
 # One gap for every size
 
-UNFINISHED. Everything in this file is proved. One part is missing: an example in Lean which shows
-that the gap cannot be larger than a quarter of a cell. Next step: the box of the two rules "the
-first piece is off or the second is on" and "the first piece is on or the second is off". With a
-play of exactly a quarter of a cell a motion leads from both off to both on, but no single piece
-can move. This was found by hand and is not checked yet.
+UNFINISHED. Everything in this file is proved. One part is missing in Lean: an example which shows
+that the gap cannot be larger than a quarter of a cell. For the box of plates and rods such an
+example is written in `research/universal/plate_paths.md`. Next step: check in Lean the three
+L-shaped pieces in a box of three by three by three cells that a program found.
 
 Printed parts need gaps, and with gaps they can move by small amounts that the drawing does not
 show. `GridMotion.lean` proves that this does not help the player if one gap for every moving part
@@ -44,7 +43,13 @@ time, and two allowed arrangements at one time are joined by changing one number
 
 The housing is everything outside the hollow, as in the two other files, so parts cannot leave it.
 
-What is not covered: how far guided parts can turn, loops, and the number of steps.
+For the box of plates and rods the same bound was proved before in writing, for all loops as well
+(`plate_trim` in `index/theorems.md`). Here it is checked by Lean for the question which
+arrangements can be reached, and for every housing that guides its parts.
+
+What is not covered: parts that turn freely. A long plate can tilt, and then the gap has to shrink
+with its length (`plate_turn_gaps` in `index/theorems.md`). So one gap for every size is a theorem
+about sliding. Loops and the number of steps are not treated either.
 -/
 
 namespace GuidedGaps
