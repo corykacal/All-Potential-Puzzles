@@ -16,12 +16,13 @@ Proved so far, for every box and every chamber that does what `Keeps` says:
 * `turned_over`, `turn_back`. With the box on its head the pawl does not hinder anything, and every
   turn can be undone.
 
-Proved for the chamber of the plates and rods: `pawl_place` and `lifter_place`. The pawl and the
-lifter have two places each.
+Proved for every box of plates and rods:
 
-Unfinished. Missing is the rest of the statement `ChamberWorks`: that the plates and rods cannot use
-the new room, and which places go together. A program tested it for two to four plates and up to two
-rods. After that the next step is to join it with `one_latch`.
+* `chamber_works`. The chamber of this file does what `Keeps` says, for any two different plates. So
+  the two new parts never stop an old part, apart from that one rule.
+
+Unfinished. The next step is to put the chamber on the box of `one_latch` and to say which puzzle it
+then plays, with exactly one part that falls.
 
 To check this file by hand, put PlatesOnRods.lean and OneLatch.lean in front of it.
 -/
@@ -918,12 +919,383 @@ theorem lifter_place (hi : i < D.plates) (d : Place)
   have c := (room_low hi mid (by omega)).2.2 (by omega)
   refine ⟨?_, ?_, ?_⟩ <;> omega
 
+
+/-- A plate has a full left end, a full right end and full columns near them. -/
+theorem plate_edge {k : Int} (k0 : 0 ≤ k) {x z : Int}
+    (hx : x = -1 - k ∨ x = 8 * D.rods - 1 ∨ x = 8 * D.rods) (z0 : -1 ≤ z)
+    (z1 : z ≤ 3 + D.plates - k) : D.plate k x (3 * k + 1) z := by
+  refine ⟨rfl, ?_, ?_, z0, z1, ?_⟩
+  · omega
+  · omega
+  · rcases hx with h | h | h
+    · exact .inl (by omega)
+    · by_cases m : x < 0
+      · exact .inl m
+      · exact .inr (.inr (.inr (.inr (.inl (by omega)))))
+    · exact .inr (.inl h)
+
+/-- **A plate can't use the new room.** It has the two places that it had before. -/
+theorem plate_new {k : Int} (hk : 0 ≤ k ∧ k < D.plates) (d : Place)
+    (h : ∀ x y z, Covers (D.plate k) d x y z → D.hollow x y z ∨ chamberRoom D i j x y z) :
+    d.1 = 0 ∧ (d.2.1 = 0 ∨ d.2.1 = 1) ∧ d.2.2 = 0 := by
+  obtain ⟨dx, dy, dz⟩ := d
+  have go := fun {x y z} => at_cell (x := x) (y := y) (z := z) h
+  simp only at go ⊢
+  have high : -1 ≤ 3 + (D.plates : Int) - k := by omega
+  have middle : ¬ ∃ x, (x = 8 * (D.rods : Int) - 1 ∨ x = 8 * D.rods) ∧ x + dx = 8 * D.rods + 1 := by
+    rintro ⟨x, hx, e⟩
+    have hx' : x = -1 - k ∨ x = 8 * (D.rods : Int) - 1 ∨ x = 8 * D.rods := .inr hx
+    have low := go (plate_edge hk.1 hx' (Int.le_refl (-1)) high)
+    have top := go (plate_edge hk.1 hx' high (Int.le_refl _))
+    have low := low.resolve_left fun old => by
+      have := (old_bounds old).1
+      omega
+    have top := top.resolve_left fun old => by
+      have := (old_bounds old).1
+      omega
+    have a := room_middle low e
+    have b := room_middle top e
+    omega
+  by_cases pos : 1 ≤ dx
+  · exfalso
+    have low := go (plate_edge hk.1 (.inr (.inr rfl)) (Int.le_refl (-1)) high)
+    have low := low.resolve_left fun old => by
+      have := (old_bounds old).1
+      omega
+    have a := room_bounds low
+    by_cases one : dx = 1
+    · exact middle ⟨8 * D.rods, .inr rfl, by omega⟩
+    · exact middle ⟨8 * D.rods - 1, .inl rfl, by omega⟩
+  · have low := go (plate_edge hk.1 (.inl rfl) (Int.le_refl (-1)) high)
+    have top := go (plate_edge hk.1 (.inl rfl) high (Int.le_refl _))
+    have low := low.resolve_right fun new => by
+      have := (room_bounds new).1
+      omega
+    have top := top.resolve_right fun new => by
+      have := (room_bounds new).1
+      omega
+    have a := old_left low (by omega)
+    have b := old_left top (by omega)
+    refine ⟨?_, ?_, ?_⟩ <;> omega
+
+/-- A rod is seven cubes wide at most. -/
+theorem rod_span {r x y z : Int} (h : D.rod r x y z) : 8 * r ≤ x ∧ x ≤ 8 * r + 6 := by
+  obtain ⟨-, h | h | h | h⟩ := h
+  · have := h.1
+    omega
+  · have := h.2
+    omega
+  · have := h.2
+    omega
+  · have := h.2.2
+    omega
+
+/-- **A rod can't use the new room.** Its long core always passes a window or ends in a well, so the
+rod stays to the left of the new room. -/
+theorem rod_new (hi : 0 ≤ i ∧ i < D.plates) (hj : 0 ≤ j ∧ j < D.plates) {r : Int}
+    (hr : 0 ≤ r ∧ r < D.rods) (d : Place)
+    (h : ∀ x y z, Covers (D.rod r) d x y z → D.hollow x y z ∨ chamberRoom D i j x y z) :
+    ∀ x y z, Covers (D.rod r) d x y z → D.hollow x y z := by
+  have core : ∃ y, -1 - r ≤ y ∧ y ≤ 3 * D.plates + D.rods - r ∧
+      (y + d.2.1 = 0 ∨ y + d.2.1 ≤ -2 ∨ 3 * (D.plates : Int) + 2 ≤ y + d.2.1) := by
+    by_cases a : -1 - r + d.2.1 ≤ -2
+    · exact ⟨-1 - r, by omega, by omega, .inr (.inl a)⟩
+    · by_cases b : -1 - r + d.2.1 ≤ 0
+      · exact ⟨-d.2.1, by omega, by omega, .inl (by omega)⟩
+      · exact ⟨3 * D.plates + D.rods - r, by omega, by omega, .inr (.inr (by omega))⟩
+  obtain ⟨y, y0, y1, hy⟩ := core
+  have cell : D.rod r (8 * r + 2) y 0 := ⟨rfl, .inl ⟨rfl, y0, y1⟩⟩
+  have win := (at_cell h cell).resolve_right fun new => by
+    have := room_deep hi hj new
+    omega
+  have win := old_window win hy
+  unfold Plan.window at win
+  intro u v w c
+  refine (h u v w c).resolve_right fun new => ?_
+  have a := rod_span c
+  have b := (room_bounds new).1
+  omega
+
+/-! ### Which places go together -/
+
+/-- The pawl fits into the hollow in both places. -/
+theorem pawl_in (hi : 0 ≤ i ∧ i < D.plates) (p : Bool) {x y z : Int}
+    (h : Covers (pawlShape D i j) (0, 0, bit p) x y z) :
+    D.hollow x y z ∨ chamberRoom D i j x y z := by
+  have hp := bit_or p
+  unfold Covers pawlShape at h
+  simp only [Int.sub_zero] at h
+  rcases h with h | h | h
+  · by_cases low : z = 3 + D.plates - i
+    · refine .inl (.inl ?_)
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+    · exact .inr (.inl (by omega))
+  · exact .inr (.inr (.inl (by omega)))
+  · exact .inr (.inr (.inr (.inl ⟨h.1, h.2.1, by omega, by omega⟩)))
+
+/-- The lifter fits into the hollow in both places. -/
+theorem lifter_in (hj : 0 ≤ j ∧ j < D.plates) (e : Bool) {x y z : Int}
+    (h : Covers (lifterShape D j) (0, 0, bit e) x y z) :
+    D.hollow x y z ∨ chamberRoom D i j x y z := by
+  have he := bit_or e
+  unfold Covers lifterShape at h
+  simp only [Int.sub_zero] at h
+  rcases h with h | h | h
+  · by_cases low : z = -1
+    · refine .inl (.inl ?_)
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+    · exact .inr (.inr (.inr (.inr (.inr (.inr (by omega))))))
+  · exact .inr (.inr (.inr (.inr (.inr (.inl (by omega))))))
+  · exact .inr (.inr (.inr (.inr (.inl (by omega)))))
+
+/-- The pawl and a plate touch only in the layer of the latch, when the pawl is down and the latch is
+out. -/
+theorem pawl_plate {k : Int} (k0 : 0 ≤ k) (p s : Bool) {x y z : Int}
+    (h : Covers (pawlShape D i j) (0, 0, bit p) x y z) (h' : Covers (D.plate k) (0, bit s, 0) x y z) :
+    k = i ∧ p = false ∧ s = false := by
+  have hp := bit_or p
+  have hs := bit_or s
+  have e : ∀ c : Bool, bit c = 0 → c = false := by
+    intro c
+    cases c <;> simp [bit]
+  unfold Covers pawlShape at h
+  obtain ⟨a1, -, a3, -, a5, -⟩ := h'
+  simp only [Int.sub_zero] at h a1 a3 a5
+  rcases h with h | h | h
+  · exact ⟨by omega, e p (by omega), e s (by omega)⟩
+  · exfalso; omega
+  · exfalso; omega
+
+/-- The lifter and a plate touch only in the layer of the button, when the lifter is up and the button
+is out. -/
+theorem lifter_plate {k : Int} (e s : Bool) {x y z : Int}
+    (h : Covers (lifterShape D j) (0, 0, bit e) x y z)
+    (h' : Covers (D.plate k) (0, bit s, 0) x y z) : k = j ∧ e = true ∧ s = false := by
+  have he := bit_or e
+  have hs := bit_or s
+  have f : ∀ c : Bool, bit c = 0 → c = false := by
+    intro c
+    cases c <;> simp [bit]
+  have t : ∀ c : Bool, bit c = 1 → c = true := by
+    intro c
+    cases c <;> simp [bit]
+  unfold Covers lifterShape at h
+  obtain ⟨a1, -, a3, a4, -, -⟩ := h'
+  simp only [Int.sub_zero] at h a1 a3 a4
+  rcases h with h | h | h
+  · exact ⟨by omega, t e (by omega), f s (by omega)⟩
+  · exfalso; omega
+  · exfalso; omega
+
+/-- The pawl and the lifter touch only when the pawl is down and the lifter is up. -/
+theorem pawl_lifter (ne : i ≠ j) (hi : i < D.plates) (p e : Bool) {x y z : Int}
+    (h : Covers (pawlShape D i j) (0, 0, bit p) x y z)
+    (h' : Covers (lifterShape D j) (0, 0, bit e) x y z) : p = false ∧ e = true := by
+  have hp := bit_or p
+  have he := bit_or e
+  have f : ∀ c : Bool, bit c = 0 → c = false := by
+    intro c
+    cases c <;> simp [bit]
+  have t : ∀ c : Bool, bit c = 1 → c = true := by
+    intro c
+    cases c <;> simp [bit]
+  unfold Covers pawlShape at h
+  unfold Covers lifterShape at h'
+  simp only [Int.sub_zero] at h h'
+  rcases h with h | h | h
+  · exfalso
+    rcases h' with h' | h' | h' <;> omega
+  · exfalso
+    rcases h' with h' | h' | h' <;> omega
+  · rcases h' with h' | h' | h'
+    · exfalso; omega
+    · exfalso; omega
+    · exact ⟨f p (by omega), t e (by omega)⟩
+
+/-- The two new parts are to the right of every rod. -/
+theorem pawl_rod {r : Int} (hr : r < D.rods) (p : Bool) (u v : Bool) {x y z : Int}
+    (h : Covers (pawlShape D i j) (0, 0, bit p) x y z)
+    (h' : Covers (D.rod r) (bit u, 0, bit v) x y z) : False := by
+  have hu := bit_or u
+  have a := rod_span h'
+  unfold Covers pawlShape at h
+  simp only [Int.sub_zero] at h a
+  rcases h with h | h | h <;> omega
+
+theorem lifter_rod {r : Int} (hr : r < D.rods) (e : Bool) (u v : Bool) {x y z : Int}
+    (h : Covers (lifterShape D j) (0, 0, bit e) x y z)
+    (h' : Covers (D.rod r) (bit u, 0, bit v) x y z) : False := by
+  have hu := bit_or u
+  have a := rod_span h'
+  unfold Covers lifterShape at h
+  simp only [Int.sub_zero] at h a
+  rcases h with h | h | h <;> omega
+
 end room
+
+/-- A plate fits into the old hollow in both places. -/
+theorem plate_in {D : Plan} {k : Int} (hk : 0 ≤ k ∧ k < D.plates) {d : Place}
+    (hd : d.1 = 0 ∧ (d.2.1 = 0 ∨ d.2.1 = 1) ∧ d.2.2 = 0) {x y z : Int}
+    (h : Covers (D.plate k) d x y z) : D.hollow x y z := by
+  obtain ⟨h1, h2, h3, h4, h5, -⟩ := h
+  refine .inl ?_
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+
+/-- A cell of a part that is moved up by `t`. -/
+theorem covers_up {s : Solid} {x y z t : Int} (h : s x y (z - t)) : Covers s (0, 0, t) x y z := by
+  unfold Covers
+  simp only [Int.sub_zero]
+  exact h
+
+section works
+
+variable {code : V ⊕ H → Nat} {N : Nat} {F : List (Rule (V ⊕ H))} {l b : V ⊕ H}
+
+/-- **The chamber works, for every box of plates and rods.** Take any list of rules with at most three
+pieces each, and any two different plates `l` and `b`. In the box with the chamber every arrangement
+that fits has the pawl and the lifter in one of two places each. Without them it is an arrangement of
+the old box. The pawl is down only while `l` is in and the lifter is down, and the lifter is up only
+while `b` is in. There are no other conditions. -/
+theorem chamber_works (inj : ∀ i j, code i = code j → i = j) (lt : ∀ i, code i < N)
+    (small : ∀ c, c ∈ F → c.length ≤ 3) (ne : l ≠ b) : ChamberWorks code N F l b := by
+  have plate : ∀ k, 0 ≤ (code k : Int) ∧ (code k : Int) < (plan code N F).plates := fun k =>
+    ⟨Int.ofNat_nonneg _, Int.ofNat_lt.2 (lt k)⟩
+  have rod : ∀ r : Fin F.length, 0 ≤ (r.val : Int) ∧ (r.val : Int) < (plan code N F).rods := fun r =>
+    ⟨Int.ofNat_nonneg _, Int.ofNat_lt.2 r.isLt⟩
+  have ne' : (code l : Int) ≠ code b := fun h => ne (inj _ _ (Int.ofNat.inj h))
+  constructor
+  · intro a ok
+    have hp := pawl_place (plate l) ne' (a (.inr .pawl)) fun x y z c =>
+      ok.inside (.inr .pawl) x y z c
+    have he := lifter_place (plate l).2 (a (.inr .lifter)) fun x y z c =>
+      ok.inside (.inr .lifter) x y z c
+    refine ⟨decide ((a (.inr .pawl)).2.2 = 1), decide ((a (.inr .lifter)).2.2 = 1), ?_⟩
+    funext r
+    rcases r with q | _ | _
+    · rfl
+    · exact Prod.ext hp.1 (Prod.ext hp.2.1 (bit_of hp.2.2))
+    · exact Prod.ext he.1 (Prod.ext he.2.1 (bit_of he.2.2))
+  · intro a p e
+    constructor
+    · intro ok
+      have o : (build code N F).Fits a := by
+        refine ⟨fun q x y z c => ?_, fun q r ne x y z c c' =>
+          ok.apart (.inl q) (.inl r) (fun h => ne (Sum.inl.inj h)) x y z c c'⟩
+        cases q with
+        | inl k =>
+          exact plate_in (plate k) (plate_new (plate k) (a (.inl k)) fun x y z c =>
+            ok.inside (.inl (.inl k)) x y z c) c
+        | inr r =>
+          exact rod_new (plate l) (plate b) (rod r) (a (.inr r)) (fun x y z c =>
+            ok.inside (.inl (.inr r)) x y z c) x y z c
+      obtain ⟨s, w, ea, -⟩ := (fits_iff inj lt small a).1 o
+      have at_plate : ∀ k, a (.inl k) = (0, bit (s k), 0) := fun k => by rw [ea]; rfl
+      have out : ∀ k, ¬ In a (.inl k) → a (.inl k) = (0, 0, 0) := by
+        intro k no
+        rw [at_plate]
+        cases hs : s k with
+        | false => rfl
+        | true =>
+          refine absurd ?_ no
+          show (a (.inl k)).2.1 = 1
+          rw [at_plate, hs]
+          rfl
+      have full : ∀ k (z : Int), -1 ≤ z → z ≤ 3 + (plan code N F).plates - code k →
+          ¬ In a (.inl k) → Covers ((build code N F).shape (.inl k)) (a (.inl k))
+            (8 * (plan code N F).rods) (3 * code k + 1) z := by
+        intro k z z0 z1 no
+        rw [out k no]
+        refine covers_up ?_
+        rw [Int.sub_zero]
+        exact plate_edge (D := plan code N F) (plate k).1 (.inr (.inr rfl)) z0 z1
+      have pk := plate l
+      have pb := plate b
+      refine ⟨o, fun hp => ⟨Classical.byContradiction fun no => ?_, ?_⟩, fun he =>
+        Classical.byContradiction fun no => ?_⟩
+      · refine ok.apart (.inr .pawl) (.inl (.inl l)) (by simp) _ _ _ ?_
+          (full l (3 + (plan code N F).plates - code l) (by omega) (Int.le_refl _) no)
+        subst hp
+        refine covers_up ?_
+        rw [show bit false = 0 from rfl, Int.sub_zero]
+        exact .inl ⟨rfl, rfl, by omega, by omega⟩
+      · cases e with
+        | false => rfl
+        | true =>
+          exfalso
+          refine ok.apart (.inr .pawl) (.inr .lifter) (fun h => by cases h) (8 * (plan code N F).rods + 2)
+            (3 * code b + 1) ((plan code N F).plates + 6) ?_ ?_
+          · subst hp
+            refine covers_up ?_
+            rw [show bit false = 0 from rfl, Int.sub_zero]
+            refine .inr (.inr ⟨rfl, ?_, rfl⟩)
+            unfold Between
+            omega
+          · refine covers_up ?_
+            rw [show bit true = 1 from rfl]
+            exact .inr (.inr ⟨rfl, rfl, by omega, by omega⟩)
+      · subst he
+        refine ok.apart (.inr .lifter) (.inl (.inl b)) (by simp) _ _ _ ?_
+          (full b (-1) (Int.le_refl _) (by omega) no)
+        refine covers_up ?_
+        rw [show bit true = 1 from rfl]
+        exact .inl ⟨rfl, rfl, by omega, by omega⟩
+    · rintro ⟨o, hp, he⟩
+      obtain ⟨s, w, ea, -⟩ := (fits_iff inj lt small a).1 o
+      have sl : ∀ k, In a (.inl k) → s k = false → False := by
+        intro k h hs
+        have : (a (.inl k)).2.1 = 1 := h
+        rw [ea] at this
+        have : bit (s k) = 1 := this
+        rw [hs] at this
+        exact absurd this (by decide)
+      have pawl_old : ∀ q x y z, Covers (pawlShape (plan code N F) (code l) (code b)) (0, 0, bit p)
+          x y z → Covers ((build code N F).shape q) (a q) x y z → False := by
+        intro q x y z c c'
+        rw [ea] at c'
+        cases q with
+        | inl k =>
+          obtain ⟨e1, e2, e3⟩ := pawl_plate (plate k).1 p (s k) c c'
+          have : k = l := inj _ _ (Int.ofNat.inj e1)
+          exact sl l (hp e2).1 (this ▸ e3)
+        | inr r => exact pawl_rod (rod r).2 p (w r).1 (w r).2 c c'
+      have lifter_old : ∀ q x y z, Covers (lifterShape (plan code N F) (code b)) (0, 0, bit e)
+          x y z → Covers ((build code N F).shape q) (a q) x y z → False := by
+        intro q x y z c c'
+        rw [ea] at c'
+        cases q with
+        | inl k =>
+          obtain ⟨e1, e2, e3⟩ := lifter_plate e (s k) c c'
+          have : k = b := inj _ _ (Int.ofNat.inj e1)
+          exact sl b (he e2) (this ▸ e3)
+        | inr r => exact lifter_rod (rod r).2 e (w r).1 (w r).2 c c'
+      have both : ∀ x y z, Covers (pawlShape (plan code N F) (code l) (code b)) (0, 0, bit p) x y z →
+          Covers (lifterShape (plan code N F) (code b)) (0, 0, bit e) x y z → False := by
+        intro x y z c c'
+        obtain ⟨e1, e2⟩ := pawl_lifter ne' (plate l).2 p e c c'
+        exact Bool.noConfusion ((hp e1).2.symm.trans e2)
+      constructor
+      · intro r x y z c
+        rcases r with q | _ | _
+        · exact .inl (o.inside q x y z c)
+        · exact pawl_in (plate l) p c
+        · exact lifter_in (plate b) e c
+      · intro r r' ne x y z c c'
+        rcases r with q | _ | _ <;> rcases r' with q' | _ | _
+        · exact o.apart q q' (fun h => ne (congrArg _ h)) x y z c c'
+        · exact pawl_old q x y z c' c
+        · exact lifter_old q x y z c' c
+        · exact pawl_old q' x y z c c'
+        · exact absurd rfl ne
+        · exact both x y z c c'
+        · exact lifter_old q' x y z c c'
+        · exact both x y z c' c
+        · exact absurd rfl ne
+
+end works
 
 end LatchBox
 
 #print axioms LatchBox.upright
 #print axioms LatchBox.turned_over
 #print axioms LatchBox.turn_back
-#print axioms LatchBox.pawl_place
-#print axioms LatchBox.lifter_place
+#print axioms LatchBox.chamber_works
