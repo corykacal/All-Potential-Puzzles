@@ -1,0 +1,4 @@
+// writes levels.json (4 levels, seed 1) and best_layout.json (level 4)
+const fs=require("fs"),{generate}=require("./generate.js");const R=[1,2,3,4].map(l=>generate(1,l));
+fs.writeFileSync(__dirname+"/levels.json",JSON.stringify(R,null,1));fs.writeFileSync(__dirname+"/best_layout.json",JSON.stringify(R[3],null,1));
+for(const r of R){const a=r.analysis;console.log(r.level,a.hand,a.click,a.states,"bits",a.choiceBits,"forced",a.forced,"rand",a.randomMedian,"push",a.pusherMedian,"retreat",a.minRetreat,a.barUps,"per",a.perPart+"","noW",a.withoutWheel+"","noB",a.withoutBar+"","keys",a.universalKeys,"deadends",a.deadEndStates,"ecc",a.eccentricity,"choices",a.meanClickChoices,JSON.stringify(a.upStarts),r.bars.map(b=>b.teeth.join("")).join("|"),r.wheels.map(w=>w.notch.join("")).join("|"),r.tries);if(r.level==4)console.log(a.moves.join(" "))}

@@ -1,0 +1,2 @@
+const {generate}=require("./generate.js");const t0=Date.now();
+for(const l of [4,2,1,3])for(let s=2;s<7;s++){if(Date.now()-t0>230000)break;const t=Date.now(),r=generate(s,l),a=r&&r.analysis;console.log("L"+l,"seed",s,r?[a.hand,a.click,a.states,a.randomMedian,a.pusherMedian,a.moves.filter(m=>m[0]=="B").map(m=>m[1]+(m[3]<m[5]?"v":"^")).join(""),r.bars.map(b=>b.teeth.join("")).join("|")].join(" "):"FAIL",Date.now()-t+"ms")}

@@ -1,0 +1,3 @@
+const {generate}=require("./generate.js");const n=+process.argv[2]||3;
+for(let l=1;l<5;l++)for(let s=1;s<=n;s++){const t=Date.now(),r=generate(s,l);if(!r){console.log("L"+l,"seed",s,"FAIL",Date.now()-t+"ms");continue}
+ const a=r.analysis;console.log("L"+l,"seed",s,"tries",r.tries,Date.now()-t+"ms","HAND",a.hand,"click",a.click,"states",a.states,"bits",a.choiceBits,"forced",a.forced,"rand",a.randomMedian,"push",a.pusherMedian,"retreat",a.minRetreat,"ups",a.barUps,"per",a.perPart+"","noW",a.withoutWheel+"","noB",a.withoutBar+"","up",JSON.stringify(a.upStarts),"bars",a.moves.filter(m=>m[0]=="B").map(m=>m[1]+(m[3]<m[5]?"v":"^")).join(""),"teeth",r.bars.map(b=>b.teeth.join("")).join("|"),"notch",r.wheels.map(w=>w.notch.join("")).join("|"))}

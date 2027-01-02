@@ -1,0 +1,122 @@
+{
+ "units": "mm",
+ "status": "proposed dimensions; arithmetic only, no solids built, no collision check, nothing printed",
+ "axes": "z up, foot underside z=0. Angle increases to the right seen from the front. Front = bar column 2. Pin angle of bar j = (barAngles[j]-2)*30 deg; spine angle = pin angle + 15 deg. +1 on a wheel turns its front to the right.",
+ "z_stack": {
+  "foot": [
+   0,
+   34
+  ],
+  "lower_wheel": [
+   34,
+   74
+  ],
+  "middle_guide": [
+   74,
+   78
+  ],
+  "upper_wheel": [
+   78,
+   118
+  ],
+  "top_guide": [
+   118,
+   124
+  ],
+  "lid": [
+   124,
+   128
+  ],
+  "note": "stated as nominal touching faces; shave 0.3 off each wheel end for free turning"
+ },
+ "core": {
+  "print": "one piece with the foot, upright",
+  "outer_r": 21.85,
+  "bore_r": 20.25,
+  "prize": "ball or 38-39 mm tealight in the bore",
+  "keys": "flats or 2 splines at z 74-78 and 118-124 only; the wheels must still drop over them"
+ },
+ "wheel": {
+  "count": 2,
+  "outer_r": 27,
+  "inner_r": 22.2,
+  "height": 40,
+  "column_pitch_deg": 30,
+  "surface_pitch": 14.14,
+  "row_pitch": 9,
+  "row0_z_from_wheel_bottom": 33,
+  "rows_z_from_bottom": [
+   33,
+   24,
+   15,
+   6
+  ],
+  "groove": {
+   "depth": 2.4,
+   "width": 5.0,
+   "horizontal_section": "flat lower face; roof 5.0 above it at the groove floor, rising 2.2 to 7.2 at the outer surface (about 48 deg from vertical overhang), centred so the 5.0 part is on the row line",
+   "vertical_section": "plain 5.0 wide slot, flat sides",
+   "min_wall_between_rows": 1.8,
+   "backing_wall": 2.4
+  },
+  "print": "axis vertical, no supports",
+  "mark": "index notch on the underside aligned to column 0, needed for assembly only"
+ },
+ "bar": {
+  "count": 3,
+  "spine": {
+   "width": 5,
+   "radial_r": [
+    27.6,
+    31.6
+   ],
+   "length": 122,
+   "z_when_up": [
+    28,
+    150
+   ],
+   "z_when_down": [
+    1,
+    123
+   ]
+  },
+  "why_offset": "spine runs 15 deg to one side of its pins, so the vertical groove under every pin stays visible; an arm 6 high, about 7.5 long carries each pin",
+  "pin": {
+   "diameter": 4.4,
+   "tip_r": 24.9,
+   "tip_chamfer": 0.4,
+   "count_per_bar": 2,
+   "z_when_up": [
+    67,
+    111
+   ]
+  },
+  "stroke": 27,
+  "print": "outer face down, pins pointing up; make the spine face flat",
+  "clearance_side": 0.3
+ },
+ "guides": {
+  "slot": "5.6 wide, open radially outward, in foot top, middle guide and top guide",
+  "outer_r_inner_part": 31.9,
+  "closing_sleeves": "rings id 64.4, od 68, over foot, middle and top guides; they stop the bars coming out",
+  "detents": "optional leaf in top sleeve against 4 shallow dimples at 9 pitch, so raised bars do not drop under gravity; likewise 12 dimples on each wheel rim"
+ },
+ "lid": {
+  "radius": 31.9,
+  "notches": "3 notches 5.8 wide, open at the rim (not closed holes), over the spines",
+  "lock": "3-tab bayonet into the core bore, twist 20 deg; add a central knob",
+  "logic": "a raised spine stands in its notch and stops the twist; with all three down their tops sit 1 mm below the lid",
+  "why_notches": "lets the lid be locked before the bars go in, and lets the sleeves pass over it"
+ },
+ "assembly": [
+  "Drop the lower wheel on the core, index notch at stats.start.w[0]",
+  "Key on the middle guide",
+  "Drop the upper wheel, index notch at stats.start.w[1]",
+  "Key and glue the top guide",
+  "Put in the prize and twist the lid locked, notches over the guide slots",
+  "Push each bar straight in radially, fully raised; both pins enter row 0",
+  "Slide the foot, middle and top sleeves down from above over the raised pegs, in that order; glue or snap them"
+ ],
+ "assembly_warning": "other wheel positions can also accept raised bars but may be in a region with no solution; the index marks are not optional",
+ "reset": "Load prize, twist lid locked (only possible with all pegs down), then work every peg back up. This is a second solve of similar length: worst case 10/19/31/51 hand moves for Easy/Medium/Hard/Expert by search. Any all-up pose reached by play is a valid start."
+}
