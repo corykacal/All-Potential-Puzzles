@@ -1,0 +1,90 @@
+box 4x4x1 seed 12545951 door cell 3 side R open 4 silent 5 click -2 distance -2 list RULUR
+  o-o-o-G 
+  | |     
+  o-o-o-o 
+  | |   | 
+  o-o-o-o 
+    | | | 
+  o-o o-o 
+
+box 4x4x1 seed 11791903 door cell 3 side R open 5 silent 7 click -2 distance -2 list RULDRUR
+  o-o-o-G 
+  | |     
+  o o-o-o 
+    |   | 
+  o-o-o o 
+  | |   | 
+  o-o o-o 
+
+box 4x4x1 seed 15265399 door cell 0 side L open 8 silent 8 click -2 distance -2 list DLURURUL
+  G-o-o-o 
+  |   | | 
+  o o-o-o 
+    |   | 
+  o-o o o 
+  |   |   
+  o-o-o-o 
+
+box 4x4x1 seed 11517671 door cell 0 side L open 6 silent 9 click -2 distance -2 list RDLDRULUL
+  G-o-o o 
+  |   | | 
+  o-o-o-o 
+    | | | 
+  o o-o-o 
+  | | |   
+  o-o o-o 
+
+box 4x4x1 seed 12381406 door cell 14 side D open 8 silent 10 click -2 distance -2 list LURDRURDLD
+  o o-o-o 
+  | |   | 
+  o-o o-o 
+    |   | 
+  o-o o-o 
+  |   | | 
+  o-o G-o 
+
+box 4x4x1 seed 11336926 door cell 13 side D open 10 silent 12 click -2 distance -2 list LURDRULDLDRD
+  o o-o-o 
+  | |   | 
+  o-o o-o 
+    | | | 
+  o-o o-o 
+  |   |   
+  o-G o-o 
+
+box 4x4x1 seed 12180687 door cell 11 side R open 9 silent 13 click -2 distance -2 list LDRDLURDLDRUR
+  o-o-o o 
+  | |   | 
+  o-o o-o 
+    | |   
+  o-o-o G 
+  |   | | 
+  o-o o-o 
+
+box 4x4x1 seed 12311742 door cell 11 side R open 10 silent 14 click -2 distance -2 list RLULDRDLURDRUR
+  o o-o-o 
+  | | |   
+  o-o o-o 
+    | |   
+  o-o-o G 
+  | | | | 
+  o-o o-o 
+
+box 4x4x1 seed 12180703 door cell 13 side D open 13 silent 15 click -2 distance -2 list DLURURULDRDLDRD
+  o-o-o-o 
+  | |   | 
+  o-o o-o 
+    | |   
+  o-o-o o 
+  |   | | 
+  o-G o-o 
+
+box 4x4x1 seed 12443259 door cell 4 side L open 13 silent 18 click -2 distance -2 list LDLRULURDLURDLULDL
+  o-o o-o 
+  | | | | 
+  G o-o-o 
+    | |   
+  o-o-o-o 
+  |   | | 
+  o-o o-o 
+

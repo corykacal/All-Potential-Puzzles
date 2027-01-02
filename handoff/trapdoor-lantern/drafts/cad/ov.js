@@ -1,0 +1,3 @@
+// quick overlaps and smallest gaps between printed solids at the start; node ov.js layout clearance
+const {kit}=require("/tmp/w_cad/lantern/final/cad/build.js"),L=JSON.parse(require("fs").readFileSync(process.argv[2]));
+(async()=>{for(const c of (process.argv[3]||"0.35").split(",").map(Number)){const {P}=await kit(L,{clearance:c}),n=Object.keys(P);console.log("c",c);for(const k of n)if(P[k].decompose().length!==1)console.log(k,"bodies",P[k].decompose().length);for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++){const x=P[n[i]].intersect(P[n[j]]),v=x.volume();if(v>1e-3){const b=x.boundingBox();console.log("OVER",n[i],n[j],v.toFixed(3),b.min.map(q=>q.toFixed(1)).join(),b.max.map(q=>q.toFixed(1)).join());}else{}}console.log();}})();

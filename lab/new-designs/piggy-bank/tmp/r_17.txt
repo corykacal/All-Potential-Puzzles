@@ -1,0 +1,41 @@
+== f 17.30 hard 10 states 145 dead 0 p60 0.0874 nshort 1 from_slot 0 t8 route B +x F +z -x B +x -z -x +z 
+AAd..  exit col 3
+..@..
+qcBBB
+.c.$.
+-- at the slot
+.AA..  exit col 3
+..d$.
+qcBBB
+.c...
+== f 16.82 hard 10 states 220 dead 0 p60 0.1481 nshort 2 from_slot 0 t21 route +x F +z -x B +z +x -z -x +z 
+AAA.Q  exit col 3
+.....
+odBBB
+.d.$c
+-- at the slot
+AAA.q  exit col 3
+...$c
+odBBB
+.d...
+== f 17.03 hard 10 states 140 dead 0 p60 0.1212 nshort 1 from_slot 0 t23 route -x F +z B +x +z -x -z +x +z 
+.QBBB  exit col 1
+...o.
+.AAdc
+.$.dc
+-- at the slot
+.qBBB  exit col 1
+.$.o.
+AA.dc
+...dc
+== f 19.70 hard 12 states 124 dead 0 p60 0.0380 nshort 1 from_slot 0 t35 route -x B -z +x F +z -x +z +x -z -x +z 
+.AAAc  exit col 3
+....c
+.d@BB
+.d.$.
+-- at the slot
+AAAq.  exit col 3
+...$.
+.dBBc
+.d..c
+evals 33644 best 19.70

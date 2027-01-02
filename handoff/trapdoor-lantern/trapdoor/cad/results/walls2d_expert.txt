@@ -1,0 +1,13 @@
+expert: 847 blocked pushes at reachable states
+ push 10 N: peak in-plane stress >45 MPa (breaks) in 0% of blocked pushes; wall deflects >1 mm in 0%, >3 mm in 0%
+ push 20 N: peak in-plane stress >45 MPa (breaks) in 0% of blocked pushes; wall deflects >1 mm in 11%, >3 mm in 0%
+ push 30 N: peak in-plane stress >45 MPa (breaks) in 0% of blocked pushes; wall deflects >1 mm in 21%, >3 mm in 0%
+ force to 45 MPa: worst 26.2 N, median 86.3 N; stiffness worst 14.6 N/mm, median 58.3
+  break 26.2 N, 1.37 mm at 20 N, plate h1 pin v1 state (3, 1, 3, 2) push v1-1, root near (np.float64(12.2), np.float64(-31.4)), contact (np.float64(23.2), np.float64(-35.1)), blocking pins 1
+  break 30.3 N, 1.25 mm at 20 N, plate h0 pin v1 state (2, 3, 3, 0) push v1+1, root near (np.float64(36.8), np.float64(41.6)), contact (np.float64(13.7), np.float64(44.6)), blocking pins 1
+  break 30.9 N, 1.20 mm at 20 N, plate h0 pin v1 state (2, 0, 3, 1) push v1+1, root near (np.float64(36.8), np.float64(41.6)), contact (np.float64(13.7), np.float64(35.1)), blocking pins 1
+  break 31.9 N, 1.30 mm at 20 N, plate h0 pin v0 state (2, 2, 2, 0) push h0+1, root near (np.float64(-35.2), np.float64(46.0)), contact (np.float64(-23.6), np.float64(26.0)), blocking pins 1
+  break 32.9 N, 1.34 mm at 20 N, plate h1 pin v1 state (3, 1, 0, 1) push v1+1, root near (np.float64(1.8), np.float64(-27.1)), contact (np.float64(23.2), np.float64(-26.4)), blocking pins 1
+  break 33.1 N, 1.11 mm at 20 N, plate h0 pin v0 state (2, 2, 3, 0) push h0+1, root near (np.float64(-35.2), np.float64(46.0)), contact (np.float64(-23.6), np.float64(16.5)), blocking pins 1
+  break 33.1 N, 1.12 mm at 20 N, plate h0 pin v0 state (1, 3, 3, 0) push h0+1, root near (np.float64(-35.2), np.float64(46.0)), contact (np.float64(-14.1), np.float64(16.5)), blocking pins 1
+  break 33.9 N, 1.11 mm at 20 N, plate h0 pin v1 state (2, 0, 1, 3) push h0+1, root near (np.float64(-35.2), np.float64(46.0)), contact (np.float64(13.3), np.float64(16.5)), blocking pins 1

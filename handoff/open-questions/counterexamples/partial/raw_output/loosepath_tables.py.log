@@ -1,0 +1,32 @@
+012 spurs,iso (4, 0) five (0, 0, None, set())
+012,023 spurs,iso (22, 57) five (2, 3, Fraction(90436, 99271), set())
+012,345 spurs,iso (8, 182) five (3, 6, Fraction(1024519, 1122946), set())
+circle spurs,iso (0, 2) five (0, 0, None, set())
+sphere spurs,iso (84, 444) five (8, 16, Fraction(10031, 11374), set())
+orders 012,023 48 [(0, 16), (1, 16), (2, 16)]
+orders 012,345 1440 [(3, 1440)]
+orders sphere 576 [(4, 216), (5, 144), (6, 72), (7, 96), (8, 48)]
+012,023 quad (0, 1) 28 shared fractions 0
+012,023 quad (0, 2) 3 shared fractions 0
+012,023 quad (1, 2) 5 shared fractions 0
+   crossings 956 concurrent 0
+012,023 recur (0, 1) 18 shared fractions 0
+012,023 recur (0, 2) 1 shared fractions 0
+012,023 recur (1, 2) 4 shared fractions 0
+   crossings 376 concurrent 0
+012,345 quad (0, 1) 80 shared fractions 5
+012,345 quad (0, 2) 6 shared fractions 0
+012,345 quad (1, 2) 6 shared fractions 0
+   crossings 3456 concurrent 0
+012,345 recur (0, 1) 63 shared fractions 0
+012,345 recur (0, 2) 2 shared fractions 0
+012,345 recur (1, 2) 4 shared fractions 0
+   crossings 1544 concurrent 0
+sphere quad (0, 1) 42 shared fractions 0
+sphere quad (0, 2) 16 shared fractions 0
+sphere quad (1, 2) 42 shared fractions 0
+   crossings 12432 concurrent 0
+sphere recur (0, 1) 29 shared fractions 0
+sphere recur (0, 2) 9 shared fractions 0
+sphere recur (1, 2) 29 shared fractions 0
+   crossings 5452 concurrent 0

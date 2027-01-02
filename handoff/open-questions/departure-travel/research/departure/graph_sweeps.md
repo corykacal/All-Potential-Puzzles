@@ -1,8 +1,8 @@
 # Finite graphs miss the second wall of a shell
 
-Does it suffice to test a mechanism on families of plays indexed by finite graphs, or is a family with infinitely many shrinking circles really needed? It is needed. There is one device over the cone on a spherical shell that follows every family indexed by a finite graph, with both hidden ends prescribed, while no device over that cone follows the shrinking circles.
+Does it suffice to test a mechanism on families of plays indexed by finite graphs, or is a family with infinitely many shrinking circles really needed? Finite graphs do not suffice, so among one-dimensional parameter spaces something like the shrinking circles is needed. There is one device over the cone on a spherical shell that follows every family indexed by a finite graph, with both hidden ends prescribed, while no device over that cone follows the shrinking circles.
 
-Status: the device and its lifting theorem are written (complete proof, no second reading). The torus test and the list of links allowed by finite graphs are written, and rest on the exit bounds of the linked notes. The failure for shrinking circles is the theorem of [the compact probe](compact_probe.md), reread here without finding a gap. Nothing here is Lean-accepted. No earlier result found after a short search.
+Status: the device and its lifting theorem, the torus test and the list of links allowed by finite graphs are reviewed (complete proof that passed a complete [second reading](graph_sweeps_review.md)). The last two rest on the exit bounds of the linked notes. The failure for shrinking circles is the theorem of [the compact probe](compact_probe.md), reread twice without finding a gap. The second reading also proves that a single disk of parameters can replace the torus. That addition is written, with no second reading of its own. Nothing here is Lean-accepted. No earlier result found after a short search.
 
 ## The two requests
 

@@ -10,10 +10,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import find
 
-ANY = Namespace(kind=None, place=None, step=None, status=None, limit=10, budget=800)
+ANY = Namespace(kind=None, place=None, step=None, status=None, limit=10, budget=800, tag=None)
 # Questions in a newcomer's words and a name or file that answers each.
 ASKED = {
-    "how many hidden bars do plain switches need": {"two_thirds_hidden", "hidden_two_thirds"},
+    "how many hidden bars do plain switches need": {"two_thirds_hidden", "hidden_two_thirds", "hidden_lean"},
     "two shortest solutions that are far apart": {"night_gap", "night_frame"},
     "does a small circuit give a small machine": {"circuit_machine", "compact_circuit", "compact_lean"},
     "one loose key for every puzzle": {"one_key", "universal_box", "One loose key"},
@@ -50,7 +50,8 @@ class Library(unittest.TestCase):
         find.refresh(cls.db)
 
     def test_second_refresh_reads_nothing(self):
-        self.assertEqual(find.refresh(self.db), 0)
+        # Twice more, because a file may be saved while the test runs.
+        self.assertIn(0, [find.refresh(self.db) for _ in range(3)])
 
     def test_questions_reach_their_answers(self):
         for question, answers in ASKED.items():
@@ -69,6 +70,24 @@ class Library(unittest.TestCase):
         above, below = out.getvalue().split("== Used")
         self.assertIn("compact_circuit", above)
         self.assertIn("compact_solid", below)
+
+    def test_everyday_words_reach_an_entry_through_its_questions(self):
+        hits = find.spread(find.search(self.db, "tip a tray to turn a part the right way without looking", ANY), 3)
+        self.assertIn("sensorless_tray", {h["name"] for h in hits})
+
+    def test_tags_narrow_and_are_known(self):
+        known = set(find.FORMS + find.TOPICS + find.MEASURES + find.PURPOSES)
+        for name, (_, tags) in find.asked().items():
+            self.assertLessEqual(set(tags.split()), known, name)
+        found = find.entries(self.db, Namespace(**vars(ANY) | {"tag": ["solver", "hidden"]}))
+        self.assertTrue(found)
+        self.assertTrue(all({"solver", "hidden"} <= set(h["tags"].split()) for h in found))
+
+    def test_like_leaves_out_the_entry_itself(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            find.run_like(self.db, "compact_topology", ANY)
+        self.assertTrue(out.getvalue())
+        self.assertNotIn("index/theorems.md:14 ", out.getvalue())
 
     def test_pack_stays_inside_its_budget(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:

@@ -1,0 +1,79 @@
+best 2 t=0.0 start 110 end 000 masks 01:69c74b 02:1bf22f1 12:1c7cdbb
+best 3 t=0.0 start 110 end 001 masks 01:2b954b 02:1bf70f7 12:1d34dab
+best 6 t=0.0 start 110 end 112 masks 01:2b954b 02:1bf70f7 12:1d34daf
+best 10 t=0.0 start 110 end 301 masks 01:2b9d4b 02:1bf70f7 12:1d14daf
+best 12 t=0.0 start 110 end 004 masks 01:4019f7 02:1f572b7 12:12d0bb7
+best 13 t=0.0 start 110 end 034 masks 01:10e4eed 02:1b172b7 12:1194fb7
+best 14 t=0.0 start 110 end 413 masks 01:3f6ee5 02:e17ab7 12:13bf77f
+best 17 t=0.0 start 110 end 140 masks 01:bbfef7 02:c17aa7 12:17bf77f
+best 18 t=0.0 start 110 end 130 masks 01:463fdb 02:12dfabf 12:afa36f
+best 20 t=0.0 start 110 end 130 masks 01:463fdb 02:10deabf 12:afa32f
+best 22 t=0.0 start 110 end 330 masks 01:1463fdb 02:10ceebf 12:efa32f
+best 23 t=0.0 start 110 end 221 masks 01:10d3b4b 02:2ceebf 12:18faba7
+best 24 t=0.0 start 110 end 431 masks 01:1953b5b 02:3ceebf 12:1cfaba7
+best 26 t=0.0 start 110 end 321 masks 01:1872bfb 02:19d6ebf 12:8faba7
+best 27 t=0.0 start 110 end 230 masks 01:1eb7b7b 02:1fc4efe 12:18fa37e
+best 28 t=0.0 start 110 end 240 masks 01:1cb7b7b 02:1ec4e7e 12:1bfa37e
+best 29 t=0.0 start 110 end 340 masks 01:1cb7bfb 02:1ccce7e 12:13fa37e
+best 30 t=0.0 start 110 end 222 masks 01:1db7afb 02:1ccda7e 12:13fb37e
+best 31 t=0.0 start 110 end 421 masks 01:efc76b 02:1a96b7e 12:16f3f3f
+best 33 t=0.0 start 110 end 410 masks 01:efcf69 02:1b96b6e 12:1af3fbf
+best 34 t=0.0 start 110 end 222 masks 01:1fade7d 02:bd5f6e 12:1aff93f
+best 35 t=0.0 start 110 end 221 masks 01:1cb5b5b 02:1bbefbf 12:1b7e93f
+best 36 t=0.0 start 110 end 013 masks 01:1fdd67a 02:199faff 12:1b7bf7a
+best 38 t=0.0 start 110 end 112 masks 01:f4ee5b 02:1b96efc 12:17f3fb3
+best 41 t=0.0 start 110 end 223 masks 01:1f8d6fb 02:1bd7afe 12:17fb7b3
+best 42 t=0.0 start 110 end 312 masks 01:1ebd6fa 02:19bfaff 12:17eb7bb
+best 43 t=0.0 start 110 end 102 masks 01:1faed7a 02:1bb6ebf 12:1fca7b7
+best 45 t=0.0 start 110 end 102 masks 01:1faed7a 02:1b56ebf 12:1fddfaf
+restart end cur 45 best 45
+best 47 t=0.1 start 111 end 422 masks 01:1fbd5db 02:17cbeff 12:1fcd6df
+restart end cur 47 best 47
+restart end cur 47 best 47
+best 48 t=0.4 start 220 end 022 masks 01:1f3f43f 02:1f37e1f 12:1f8f47e
+restart end cur 46 best 48
+restart end cur 48 best 48
+restart end cur 47 best 48
+restart end cur 46 best 48
+restart end cur 44 best 48
+restart end cur 46 best 48
+restart end cur 47 best 48
+restart end cur 44 best 48
+restart end cur 46 best 48
+restart end cur 45 best 48
+restart end cur 48 best 48
+restart end cur 47 best 48
+best 49 t=1.9 start 201 end 222 masks 01:1f9f4bd 02:1f85f2f 12:17af43f
+restart end cur 47 best 49
+restart end cur 47 best 49
+best 50 t=2.1 start 001 end 003 masks 01:fcde1f 02:1b57ebb 12:1b57e3b
+restart end cur 47 best 50
+restart end cur 47 best 50
+restart end cur 45 best 50
+restart end cur 47 best 50
+restart end cur 45 best 50
+restart end cur 50 best 50
+restart end cur 47 best 50
+restart end cur 48 best 50
+restart end cur 45 best 50
+restart end cur 46 best 50
+restart end cur 46 best 50
+restart end cur 46 best 50
+restart end cur 48 best 50
+restart end cur 48 best 50
+restart end cur 47 best 50
+restart end cur 43 best 50
+restart end cur 49 best 50
+best 52 t=4.3 start 202 end 440 masks 01:17af7b5 02:1fc5f2f 12:1f27c3f
+restart end cur 52 best 52
+restart end cur 47 best 52
+restart end cur 47 best 52
+restart end cur 50 best 52
+restart end cur 47 best 52
+restart end cur 47 best 52
+restart end cur 48 best 52
+restart end cur 50 best 52
+restart end cur 46 best 52
+restart end cur 50 best 52
+restart end cur 47 best 52
+restart end cur 50 best 52

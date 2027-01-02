@@ -33,6 +33,10 @@ travel between the heights a and b only. Then
 The meter must not count near the tip: `raw_short` gives a play that is cheaper than the
 full height when it does.
 
+`ClassPrice.lean` already proves the same equality for walks that pay 1 for every unit step, and there
+also class by class and with filled words. This file adds travel measured by a
+reading, plays that cut corners where the meter does not count, and several meters at once.
+
 This is a model on a graph with whole-number heights. It proves nothing about solids, and
 it does not prove the theorems on loops and spheres of solution spaces in those notes.
 -/

@@ -1,0 +1,3 @@
+const S=require("/home/user/work/lantern/final/starts/starts.js"),fs=require("fs");const d="/home/user/work/lantern/final/logic/layouts/";
+for(const f of ["seed1_easy","seed9_medium","seed2_hard","seed6_easy"]){const B=S.open(JSON.parse(fs.readFileSync(d+f+".json")));const T=(n,g)=>{const t=Date.now(),r=g();console.log(f,n,Date.now()-t);return r;};
+const V=T("survey",()=>S.survey(B));T("strict",()=>S.survey(B,true));const l=T("deck",()=>S.deck(B,V));console.log(l.length);T("c0",()=>S.chain(B,0));T("c1",()=>S.chain(B,1));T("c2",()=>S.chain(B,2));if(l[1]!==undefined)T("us",()=>S.unlikeStrict(B,l[1],l[0]));}

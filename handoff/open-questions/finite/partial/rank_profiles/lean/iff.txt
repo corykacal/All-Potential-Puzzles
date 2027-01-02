@@ -1,0 +1,108 @@
+
+/-- For one to five labels, a list of profiles comes from a partition of the nonempty sets into
+the fewest chains exactly when it satisfies the counting conditions. -/
+theorem lift_iff {n : Nat} (low : 1 ≤ n) (high : n ≤ 5) (ps : List (List Nat)) :
+    (∃ cs, Partition n cs ∧ cs.length = choose n (n/2) ∧ (cs.map (profile n)).Perm ps) ↔ Counts n ps := by
+  constructor
+  · rintro ⟨cs, h, w, e⟩
+    have c := counts_of_partition h w
+    exact ⟨fun p hp => c.ranks p (e.mem_iff.2 hp), e.length_eq ▸ c.width, fun r a b => e.countP_eq _ ▸ c.each r a b⟩
+  · intro c
+    obtain ⟨cs, h, e⟩ := lifts_small low high c
+    exact ⟨cs, h, by have := e.length_eq; rw [List.length_map] at this; rw [this]; exact c.width, e⟩
+
+/-! ## A regular order in which a list of profiles does not lift -/
+
+/-- Levels of the elements 0, ..., 9. The elements 0 to 4 form one copy and 5 to 9 the other. -/
+def level (x : Nat) : Nat := [1, 2, 3, 3, 4].getD (x % 5) 0
+
+/-- Inside one copy every element lies below all elements of higher levels. -/
+def Below (x y : Nat) : Prop := x / 5 = y / 5 ∧ level x < level y
+
+instance (x y : Nat) : Decidable (Below x y) := inferInstanceAs (Decidable (_ ∧ _))
+
+/-- Elements of one level have equally many neighbors above and below at every level. -/
+theorem regular : ∀ x < 10, ∀ y < 10, level x = level y → ∀ r < 5,
+    (List.range 10).countP (fun z => decide (Below x z ∧ level z = r)) =
+      (List.range 10).countP (fun z => decide (Below y z ∧ level z = r)) ∧
+    (List.range 10).countP (fun z => decide (Below z x ∧ level z = r)) =
+      (List.range 10).countP (fun z => decide (Below z y ∧ level z = r)) := by decide
+
+/-- The list that does not lift. -/
+def wanted : List (List Nat) := [[1, 2, 3, 4], [3, 4], [1, 3], [2, 3]]
+
+/-- It has one profile for every element of the largest level and the right number of entries at
+every level. -/
+theorem wanted_counts : wanted.length = (List.range 10).countP (fun x => level x == 3) ∧
+    ∀ r < 5, wanted.countP (fun p => p.contains r) = (List.range 10).countP (fun x => level x == r) := by
+  decide
+
+/-- All chains with a given profile. -/
+def chains : List Nat → List (List Nat)
+  | [] => [[]]
+  | r :: p => ((List.range 10).filter (fun x => level x == r)).bind fun x =>
+      ((chains p).filter fun c => c.all fun y => decide (Below x y)).map (x :: ·)
+
+theorem mem_chains : ∀ c : List Nat, c.Pairwise Below → (∀ x ∈ c, x < 10) → c ∈ chains (c.map level)
+  | [], _, _ => List.mem_singleton.2 rfl
+  | x :: c, h, m => by
+    have h := List.pairwise_cons.1 h
+    refine List.mem_bind.2 ⟨x, List.mem_filter.2 ⟨List.mem_range.2 (m x (List.mem_cons_self _ _)), by simp⟩,
+      List.mem_map.2 ⟨c, List.mem_filter.2 ⟨mem_chains c h.2 fun y hy => m y (List.mem_cons_of_mem _ hy), ?_⟩, rfl⟩⟩
+    exact List.all_eq_true.2 fun y hy => decide_eq_true (h.1 y hy)
+
+theorem perm_of_map {α β : Type} (f : α → β) {xs ys : List β} (h : xs.Perm ys) :
+    ∀ l : List α, l.map f = xs → ∃ m : List α, m.Perm l ∧ m.map f = ys := by
+  induction h with
+  | nil => exact fun l e => ⟨l, .refl _, e⟩
+  | cons x _ ih =>
+    intro l e
+    match l, e with
+    | a :: l, e =>
+      have e := List.cons.inj e
+      obtain ⟨m, p, q⟩ := ih l e.2
+      exact ⟨a :: m, .cons a p, by rw [List.map_cons, q, e.1]⟩
+  | swap x y t =>
+    intro l e
+    match l, e with
+    | a :: b :: l, e =>
+      have e1 := List.cons.inj e; have e2 := List.cons.inj e1.2
+      exact ⟨b :: a :: l, .swap a b l, by rw [List.map_cons, List.map_cons, e1.1, e2.1, e2.2]⟩
+  | trans _ _ h1 h2 =>
+    intro l e
+    obtain ⟨m, p, q⟩ := h1 l e
+    obtain ⟨k, p', q'⟩ := h2 m q
+    exact ⟨k, p'.trans p, q'⟩
+
+theorem none_fits : ((chains [1, 2, 3, 4]).all fun a => (chains [3, 4]).all fun b => (chains [1, 3]).all fun c =>
+    (chains [2, 3]).all fun d => !decide ([a, b, c, d].join.Perm (List.range 10))) = true := by evaluate
+
+/-- No partition of this order into chains has the wanted profiles. -/
+theorem no_lift : ¬ ∃ cs : List (List Nat), (∀ c ∈ cs, c.Pairwise Below) ∧
+    cs.join.Perm (List.range 10) ∧ (cs.map (·.map level)).Perm wanted := by
+  rintro ⟨cs, h, once, e⟩
+  obtain ⟨ds, p, q⟩ := perm_of_map _ e cs rfl
+  have fits : ∀ c ∈ ds, c ∈ chains (c.map level) := fun c hc =>
+    mem_chains c (h c (p.mem_iff.1 hc)) fun x hx =>
+      List.mem_range.1 (once.mem_iff.1 (List.mem_join.2 ⟨c, p.mem_iff.1 hc, hx⟩))
+  have once := p.join.trans once
+  have len : ds.length = 4 := by simpa [wanted] using congrArg List.length q
+  match ds, len with
+  | [a, b, c, d], _ =>
+    have e := List.cons.inj q; have f := List.cons.inj e.2; have g := List.cons.inj f.2
+    have i := List.cons.inj g.2
+    have ha : a ∈ chains [1, 2, 3, 4] := by have := fits a (by simp); rwa [show a.map level = _ from e.1] at this
+    have hb : b ∈ chains [3, 4] := by have := fits b (by simp); rwa [show b.map level = _ from f.1] at this
+    have hc : c ∈ chains [1, 3] := by have := fits c (by simp); rwa [show c.map level = _ from g.1] at this
+    have hd : d ∈ chains [2, 3] := by have := fits d (by simp); rwa [show d.map level = _ from i.1] at this
+    have t := List.all_eq_true.1 (List.all_eq_true.1 (List.all_eq_true.1 (List.all_eq_true.1 none_fits a ha) b hb) c hc) d hd
+    rw [decide_eq_true once] at t
+    exact absurd t (by decide)
+
+end RankLift
+
+#print axioms RankLift.lift_iff
+#print axioms RankLift.counts_of_partition
+#print axioms RankLift.regular
+#print axioms RankLift.wanted_counts
+#print axioms RankLift.no_lift

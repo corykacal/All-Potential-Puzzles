@@ -1,0 +1,43 @@
+boxes 49152 without trap 2848
+box 3x3x1 seed 863 door cell 0 side L open 2 silent 2 click -2 distance -2 list UL
+  G-o-o 
+  | | | 
+  o o o 
+  | | | 
+  o o o 
+
+box 3x3x1 seed 1751 door cell 0 side L open 3 silent 5 click -2 distance -2 list RDLUL
+  G-o-o 
+  |   | 
+  o o-o 
+  |   | 
+  o-o o 
+
+box 3x3x1 seed 1785 door cell 2 side U open 4 silent 6 click -2 distance -2 list RDLURU
+  o-o G 
+    | | 
+  o-o-o 
+  |   | 
+  o-o o 
+
+box 3x3x1 seed 1785 door cell 2 side R open 5 silent 7 click -2 distance -2 list RDLURUR
+  o-o G 
+    | | 
+  o-o-o 
+  |   | 
+  o-o o 
+
+box 3x3x1 seed 1774 door cell 7 side D open 6 silent 7 click -2 distance -2 list ULDLDRD
+  o o-o 
+  | |   
+  o-o-o 
+  |   | 
+  o-G o 
+
+box 3x3x1 seed 1661 door cell 8 side R open 7 silent 7 click -2 distance -2 list LURURDR
+  o-o-o 
+    | | 
+  o-o o 
+  |   | 
+  o-o G 
+

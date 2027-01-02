@@ -1,0 +1,11 @@
+'HiddenLoose.Twins.possible' does not depend on any axioms
+'HiddenLoose.one_stopper' does not depend on any axioms
+'HiddenLoose.swap_hidden' depends on axioms: [propext]
+'HiddenLoose.mirror' depends on axioms: [propext, Quot.sound]
+'HiddenLoose.mirror_leaks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenLoose.stations_alike' depends on axioms: [propext, Quot.sound]
+'HiddenLoose.plugs_keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenLoose.same_knowledge' depends on axioms: [propext, Quot.sound]
+'HiddenLoose.puzzle_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HiddenLoose.three_doors_shut' depends on axioms: [propext, Quot.sound]
+'HiddenLoose.three_doors_apart' depends on axioms: [propext, Quot.sound]

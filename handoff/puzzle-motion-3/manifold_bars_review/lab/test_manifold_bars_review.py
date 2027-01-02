@@ -40,6 +40,46 @@ class Surfaces(unittest.TestCase):
             self.assertEqual(r.surface_report(tracks, r.legal_poses(tracks, rules)), (2 - 2 * g, True))
 
 
+class OneSided(unittest.TestCase):
+    def test_band_and_closed_surface(self):
+        tracks, rules = r.moebius_band()
+        P = r.legal_poses(tracks, rules)
+        self.assertEqual((len(P), r.band_report(tracks, P)), (31, (0, 28, False)))
+        tracks, rules, boxes = r.one_sided_surface()
+        P = r.legal_poses(tracks, rules)
+        self.assertEqual((len(P), r.band_report(tracks, P)), (25, (0, 24, False)))
+        # every box meets the band in rim edges only, each rim edge lies in one box, and there are six corners
+        rim = {}
+        for p in P:
+            for i in range(4):
+                q = r.step(tracks, p, i, 1)
+                if q in P:
+                    sides = sum({r.step(tracks, p, j, d), r.step(tracks, q, j, d)} <= P
+                                for j in range(4) if j != i for d in (1, -1))
+                    rim[p, q] = sides == 1
+        inside = [{p for p in P if all(x in ok for x, ok in zip(p, box))} for box in boxes]
+        for e, is_rim in rim.items():
+            self.assertEqual(sum(set(e) <= M for M in inside), int(is_rim))
+        for M in inside:
+            self.assertEqual(M, {p for e in rim if set(e) <= M for p in e})
+        corners = sum(sum(p in M for M in inside) == 2 for p in P)
+        self.assertEqual(corners, 6)
+        tracks, rules = r.mirrored(tracks, rules, boxes)
+        Q = r.legal_poses(tracks, rules)
+        self.assertEqual((len(Q), r.surface_report(tracks, Q)), (664, (-4 * corners, False)))
+
+    def test_two_dials_and_a_slide(self):
+        tracks, rules = r.two_wheels_one_bar(2)
+        C, B, E = 0, 1, 2
+        around = [(C, 1)] * 4 + [(B, 1)] * 4 + [(C, -1)] * 4 + [(B, -1)] * 4
+        across = [(C, 1)] * 4 + [(E, 1)] * 2 + [(C, -1)] * 4 + [(E, -1)] * 2
+        rest = [[q for q in rules if q is not x] for x in rules]
+        self.assertEqual([r.left_over(tracks, q, (2, 2, 0), around) > 0 for q in [rules] + rest],
+                         [True, False, True, True])
+        self.assertEqual([r.left_over(tracks, q, (1, 1, 0), across) > 0 for q in [rules] + rest],
+                         [True, True, False, True])
+
+
 def holes(tracks, i, j, bad):
     """Ranges of the bounded pieces of the forbidden region of two straight bars (king steps between studs)."""
     m, n = tracks[i][1], tracks[j][1]

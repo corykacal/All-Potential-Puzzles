@@ -35,6 +35,7 @@ routes and open questions. Build on what it finds. Then read only what you need:
 | What a long note contains | `--outline research/universal/two_keys.md` |
 | What a result rests on and what uses it | `--links compact_topology` |
 | Every line with an exact phrase | `--exact "travel meter"` |
+| What exists by topic, by tag, near an entry or since a day | `--map`, `--tag solver`, `--like compact_topology`, `--since 2027-01-01` |
 
 Narrow with `--kind`, `--in research/bars`, `--step M` or `--status lean`. Do not
 load `research/families.csv`, `index/known.md` or a whole long note to look for
@@ -54,6 +55,7 @@ new. Use a result marked `lean` without checking it again.
 | Any other claim | `research/families.csv`, one row |
 | A published result we use | `index/known.md` |
 | A route that fails | `index/dead_ends.md` |
+| Any new entry | `index/asked.csv`, one row of questions and tags ([how](guides/searching.md)) |
 | A question you opened, answered or narrowed | `research/open_questions.md` |
 | Work you leave unfinished | `research/open_questions.md`, with the next step |
 

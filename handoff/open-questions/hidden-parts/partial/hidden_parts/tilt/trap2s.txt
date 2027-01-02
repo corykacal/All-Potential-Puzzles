@@ -1,0 +1,58 @@
+== 6 cells dim 2 shapes 35 mazes 85
+== 7 cells dim 2 shapes 108 mazes 282
+trap fail sizes silent 2 click 2 dist 2 over=0 : 1
+  level 0
+    o-o-o 
+    | |   
+    o-o # 
+    | |   
+    o G # 
+trap fail sizes silent 2 click 2 dist 2 over=1 : 1
+  level 0
+    o-o-o 
+    | |   
+    o-o # 
+    | |   
+    o G # 
+== 8 cells dim 2 shapes 369 mazes 1413
+trap fail sizes silent 2 click 2 dist 2 over=0 : 19
+  level 0
+    o-o-o 
+    | |   
+    o-o # 
+    | |   
+    o G # 
+    |     
+    o # # 
+trap fail sizes silent 2 click 2 dist 2 over=1 : 17
+  level 0
+    o-o-o 
+    | |   
+    o-o # 
+    | |   
+    o G # 
+    |     
+    o # # 
+== 9 cells dim 2 shapes 1285 mazes 6025
+trap fail sizes silent 2 click 2 dist 2 over=0 : 194
+  level 0
+    o-o-o 
+    | |   
+    o-o # 
+    | |   
+    o G # 
+    |     
+    o # # 
+    |     
+    o # # 
+trap fail sizes silent 2 click 2 dist 2 over=1 : 170
+  level 0
+    o-o-o 
+    | |   
+    o-o # 
+    | |   
+    o G # 
+    |     
+    o # # 
+    |     
+    o # # 
