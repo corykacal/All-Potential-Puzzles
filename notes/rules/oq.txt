@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 | [The smallest box with a long solution](../proofs/LongPuzzles.lean) |
 =====
 | [The longest solution with few rods](../lab/rule_puzzles.py) | Unfinished. Exact lengths by full search for three to five sliders and up to six rules of at most three sliders, and for six sliders and up to five rules. Five rules give 10 moves with five sliders and 11 with six. `lab/test_rule_puzzles.py` checks every list with a second solver. | (M bound) Finish six sliders, then choose three puzzles for a first print. |

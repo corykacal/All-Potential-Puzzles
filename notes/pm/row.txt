@@ -1,1 +1,3 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 PolygonMeters,meters_at_least half_circles_needed,"In a region without holes, meters that are judged one by one and added show the distances in a ring of m positions, m at least four, only if there are at least m/2 of them; work in progress: the matching construction and the counts for one common play and for dial positions are not proved yet",ScalarMeter,A- limit

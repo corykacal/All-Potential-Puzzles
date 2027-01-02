@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ## Puzzles -/
 
 /-- A puzzle is any set of positions with moves between them. No move leads from a position to
@@ -166,7 +167,7 @@ theorem step_move (code : Code name) {u v : Word r} (s : WordStep name Z over u 
         exact Or.inl (alike rfl)
       | true =>
         cases over with
-        | false => exact absurd (law rfl rfl rfl).1 (by decide)
+        | false => exact Bool.noConfusion (law rfl rfl rfl).1
         | true =>
           obtain ⟨p, q, hp, hq, m⟩ := av.next rfl rfl
           have e1 : shown name p0 ⟨va, vb, true, true⟩ = p := Option.some.inj (nv.symm.trans hp)

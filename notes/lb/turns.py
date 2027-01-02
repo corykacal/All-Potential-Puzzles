@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # Turn graph of the whole box, by cubes: pushes of any group, then the pawl follows its weight.
 import itertools
 from chamber import box, sh

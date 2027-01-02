@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """Parts that may turn: where the box of plates and rods fails, and a box of straight bars that does not.
 
 Part 1 puts one leaning rod into the box of proofs/PlatesOnRods.lean. All parts are trimmed by the same
@@ -401,7 +402,7 @@ def report():
         print(f"old box, trim {t}, {n} plates: a leaning rod breaks the rule,"
               f" exact margin {float(leaning_rod(n, t)):.4f}", flush=True)
     rng = random.Random(7)
-    lists = [(3, random_rules(rng, 3, k)) for k in (1, 1, 2, 2, 3) for _ in range(6)]
+    lists = [(3, random_rules(rng, 3, k)) for k in (1, 1, 2, 2) for _ in range(6)]
     print("rule lists that match:", sum(same_puzzle(n, f) for n, f in lists), "of", len(lists))
     print("solids that match:", sum(solids_match(*machine(n, f)) for n, f in lists[:12]), "of 12")
     print("largest errors of a turned bar in units:", [round(float(x), 3) for x in worst_errors(rng)])

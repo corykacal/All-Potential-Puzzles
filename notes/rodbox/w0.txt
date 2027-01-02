@@ -1,1 +1,3 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 - where: proofs/PlatesOnRods.lean `rules_box` `every_box` `circuit_box` `machine_box` `box_iff_undoable` `undoable_of_box` `pushes_play` `steps_route` `box_opens`; research/universal/puzzles.md

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # connected multigraphs without loops, m lines, n points, every point served: exact diameter
 import sys,itertools
 from collections import deque

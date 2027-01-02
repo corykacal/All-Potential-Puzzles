@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # Least number of readings for a filled polygon with m corners, three ways to add.
 # A tree (four-point) pseudometric on the corners is a sum of weighted compatible splits.
 # S: c*d = sum of k tree pseudometrics.   F: c*d = sum of k |f x - f y|.

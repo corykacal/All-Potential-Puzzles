@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys; sys.path.insert(0,sys.argv[1]); from d import *
 R=frozenset((x,0,z) for x,z in [(-1,-1),(-1,0),(0,-1),(0,0),(0,1),(0,2),(1,1),(1,2)])
 h=((0,0,0),); f=((0,0,0),(0,0,1),(1,0,1))

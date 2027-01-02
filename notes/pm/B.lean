@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 
 /-! ### What the least travel of one reading satisfies -/
 

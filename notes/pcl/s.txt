@@ -1,15 +1,12 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 <<<
-      · intro m m0 x y z w w'
-        have := w.2
-        have := w'.2
-        simp only at *
-        omega
-      · omega
+WORK IN PROGRESS. Unfinished. The file has the solids, the moves, the table of all arrangements
+(`legal_iff`), the theorem about plays (`Tray.plays`) and the proof that every part is one piece. It
+is not proved here yet that the tray can be put together, and the theorem for lists of moves is not
+stated yet. Those are the next steps.
 ===
-      · intro m m0 x y z w w'
-        have w := w.2
-        have w' := w'.2
-        simp only [closed] at w w'
-        omega
-      · omega
+WORK IN PROGRESS. Unfinished. The theorem for every list of rules (`punched_rules`) is proved,
+with the order in which the tray goes together. The same theorem in terms of a list of moves between
+settings of two-place pieces is not stated yet. That is the next step.
 >>>

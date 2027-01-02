@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """Turn a list of rules into a box of plates and rods, with files for a 3D printer.
 
 A puzzle has pieces that are in or out. A rule names at most three pieces, for example
@@ -33,7 +34,8 @@ import numpy as np
 # A box to print has `walls` with free space around them instead, and the columns of its `bars`.
 Box = namedtuple("Box", "parts size hollow walls bars", defaults=(None, None, None))
 
-EXAMPLE = ["1 in or 2 out or 3 in"]
+# No three rules on four pieces give a longer shortest solution (LONGEST in lab/rule_puzzles.py).
+EXAMPLE = ["1 in or 2 out", "1 out or 2 in or 3 out", "3 in or 4 out"]
 
 
 # ---------------------------------------------------------------- rules
@@ -241,6 +243,19 @@ def same_contacts(first, second):
     return wrong
 
 
+def arrange(box, position):
+    """One legal arrangement with this position of the plates: the shift of every part."""
+    used, shift = 0, {}
+    for name, spots in stand(box).items():
+        if name.startswith("plate"):
+            d = (0, int(position[int(name[6:]) - 1]), 0)
+        else:
+            d = next(d for d in spots if not spots[d] & used)
+        used |= spots[d]
+        shift[name] = d
+    return shift
+
+
 def wrong_ways_in(box, name):
     """Turn a part like a cube in all ways and try it everywhere. Count the other ways it fits."""
     shape, found = box.parts[name], set()
@@ -362,9 +377,10 @@ class Solid:
             self.at.append(sorted([*(seams - trim).tolist(), *(seams + trim).tolist()]))
         self.full = full
 
-    def copy(self):
+    def moved(self, step=(0, 0, 0)):
+        """A copy that is moved by a step in micrometres."""
         twin = object.__new__(Solid)
-        twin.at, twin.full = [list(p) for p in self.at], self.full.copy()
+        twin.at, twin.full = [[v + d for v in p] for p, d in zip(self.at, step)], self.full.copy()
         return twin
 
     def plane(self, a, v):
@@ -387,7 +403,7 @@ class Solid:
 
     def between(self, low, high):
         """A copy of the slice between two heights."""
-        twin = self.copy()
+        twin = self.moved()
         for v in (low, high):
             twin.plane(2, v)
         twin.full[:, :, :twin.at[2].index(low)] = False
@@ -464,6 +480,8 @@ def can_lift(upper, lower):
 def solid_pieces(box, n, m, cell, gap, press):
     """The pieces to print in the order in which they come out: name -> solid. Sizes in mm.
 
+    Also returns the whole parts: name -> (solid, names of its pieces).
+
     `gap` is the distance between facing surfaces of two parts that slide. `press` is the distance
     in joints that stay together. The whole box is cut level at the height z = 1.
     """
@@ -478,30 +496,31 @@ def solid_pieces(box, n, m, cell, gap, press):
             tray.fill(((x - h, x + h), (y - h, y + h), (c, 2 * c - 2 * j)), True)
             frame.fill(((x - h - j, x + h + j), (y - h - j, y + h + j), (c, 2 * c)), False)
 
-    bars, tops, bases, rods, wholes = {}, {}, {}, {}, [(walls, [tray, frame])]
+    bars, tops, bases, rods, wholes = {}, {}, {}, {}, {"walls": (walls, ["tray", "frame"])}
     for i in range(n):
         whole = Solid(box.parts[f"plate {i + 1}"], c, t)
         y, left, end = (3 * i + 1) * c, box.bars[i][0] * c, (box.bars[i][-1] + 1) * c
         bar, top, base = whole.between(5 * c, far), whole.between(c, 5 * c), whole.between(-far, c)
         bar.fill(((left, end), (y + t - j, y + c - t + j), (5 * c, 6 * c)), False)
         top.fill(((left + t, end - t), (y + t, y + c - t), (5 * c, 6 * c - j)), True)
-        # two tongues in every lane hold the halves together: one on each half, both in front
+        # two tongues in every lane make the halves slide together: one on each half, both in front
         for a in range(6 * c, 8 * m * c, 8 * c):
             b, cut, tongue = a + c, (y, y + h + j), (y + t, y + h)
-            base.fill(((a, b), cut, (0, c)), False)
-            top.fill(((a + t, b - j), tongue, (j, c)), True)
-            top.fill(((b, b + c), cut, (c, 2 * c)), False)
-            base.fill(((b + j, b + c - t), tongue, (c, 2 * c - j)), True)
-        bars[f"bar_{i + 1}"], tops[f"plate_{i + 1}_top"], bases[f"plate_{i + 1}_base"] = bar, top, base
-        wholes.append((whole, [bar, top, base]))
+            base.fill(((a, b), cut, (c - h, c)), False)
+            top.fill(((a + t, b - j), tongue, (c - h + j, c)), True)
+            top.fill(((b, b + c), cut, (c, c + h)), False)
+            base.fill(((b + j, b + c - t), tongue, (c, c + h - j)), True)
+        names = f"bar_{i + 1}", f"plate_{i + 1}_top", f"plate_{i + 1}_base"
+        bars[names[0]], tops[names[1]], bases[names[2]] = bar, top, base
+        wholes[f"plate {i + 1}"] = whole, names
     for r in range(m):
         whole = Solid(box.parts[f"rod {r + 1}"], c, t)
-        rod, y, w = whole.copy(), (front - 2) * c + t, c // 6
+        rod, y, w = whole.moved(), (front - 2) * c + t, c // 6
         for k in range(r + 1):          # rod r has r notches at its front end
             rod.fill((((8 * r + 2) * c, (8 * r + 3) * c), (y + (2 * k + 1) * w, y + (2 * k + 2) * w),
                       (c - t - w, c)), False)
         rods[f"rod_{r + 1}"] = rod
-        wholes.append((whole, [rod]))
+        wholes[f"rod {r + 1}"] = whole, [f"rod_{r + 1}"]
     pieces = {**bars, "frame": frame, **tops, **rods, **bases, "tray": tray}
     for piece in pieces.values():
         piece.tidy()
@@ -652,12 +671,15 @@ def build(rules, n=0, cell=6.0, gap=.35, press=.15, bed=220.0, folder=None):
         print("WARNING: glue the bars to the plates.")
 
     pieces, wholes = solid_pieces(box, n, m, cell, gap, press)
-    for whole, its in wholes:
-        inside(whole, its)
-    order = list(pieces.values())
-    if not all(can_lift(a, b) for a, b in combinations(order, 2)):
+    start, c = {"walls": (0, 0, 0), **arrange(box, way[0])}, round(cell * 1000)
+    order = dict(pieces)
+    for part, (whole, names) in wholes.items():
+        inside(whole, [pieces[name] for name in names])
+        order.update((name, pieces[name].moved([v * c for v in start[part]])) for name in names)
+    if not all(can_lift(a, b) for a, b in combinations(order.values(), 2)):
         raise ValueError("The pieces cannot be lifted out one after the other.")
-    print("Every piece lies in its cells. All pieces can be put in from above, in this order from the last line up:")
+    print(f"Every piece lies in its cells. Put the pieces in from above, with the plates at {show(way[0])}:")
+    print("first the last line of this table, then line by line upward.")
     return box, pieces, table(pieces, bed, folder)
 
 

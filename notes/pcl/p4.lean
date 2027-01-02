@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ## Steps that leave the reading alone -/
 
 section Walk

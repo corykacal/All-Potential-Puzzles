@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # bit i may flip when all guard literals (offset d back, value v) hold; literals before bit 0 are dropped
 from itertools import combinations, product
 import math

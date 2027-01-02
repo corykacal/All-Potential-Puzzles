@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ### Weight alone wears out -/
 
 /-- The hand pushes the listed plates in turn, each by one cube. Before, between and after the

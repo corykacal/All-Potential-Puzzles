@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import subprocess, sys, os, time
 def g(*a, inp=None): return subprocess.run(["git",*a],input=inp,capture_output=True).stdout
 c=sys.argv[1]; base=c+"^1"

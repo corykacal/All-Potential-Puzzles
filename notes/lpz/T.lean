@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import PlatesOnRods
 
 /-!
@@ -477,8 +478,8 @@ def rings (n : Nat) : Puzzle (Fin n → Bool) where
   move x y := ∃ i, y i ≠ x i ∧ (∀ j, j ≠ i → y j = x j) ∧
     ∀ j, j < i → x j = decide (j.1 + 1 = i.1)
   changes := by
-    rintro x y ⟨i, new, -⟩ e
-    exact new (by rw [e])
+    rintro x ⟨i, new, -⟩
+    exact new rfl
 
 theorem ringOf_at (x : Fin n → Bool) (i : Fin n) : ringOf x i.1 = x i := by
   simp [ringOf, i.2]

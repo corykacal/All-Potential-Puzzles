@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import io, sys
 p = sys.argv[1]
 s = io.open(p, encoding="utf-8").read()

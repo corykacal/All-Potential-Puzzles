@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 
 /-- **The count.** Let K functions of two corners satisfy the facts in `Tree` and add up to a
 positive multiple of the distance around a polygon with m corners, where m is at least four.

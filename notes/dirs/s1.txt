@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 Distinguishable designs with identical pair data,
 =====
 Directions,"do all sliders of a toy have to face different ways | can a stack of parallel drawers hide a hard riddle | difference constraints, distributive lattice configuration space, monotone shortest reconfiguration",exact never plate moves hidden order

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys
 p='research/open_questions.md'; s=open(p,encoding='utf-8').read()
 a='## Travel meters and infinite tests\n\n| Question | What has been established | Next test |\n| --- | --- | --- |\n'

@@ -1,36 +1,35 @@
-p="proofs/HiddenWork.lean"
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+p="<notes>/hw/L1.lean"
 t=open(p,encoding="utf-8").read()
-i=t.index("/-!"); j=t.index("-/",i)+2
-t=t[:i]+'''/-!
-WORK IN PROGRESS. How many hidden pushes a visible move takes.
+i=t.index("/-- The contact table says which arrangements fit. -/")
+t=t[:i]+'''/-- Only the place of a cell in its part matters. -/
+theorem covers_move {s : Solid} {d e : Place} {x y z x' y' z' : Int} (h : Covers s d x y z)
+    (hx : x - d.1 = x' - e.1) (hy : y - d.2.1 = y' - e.2.1) (hz : z - d.2.2 = z' - e.2.2) :
+    Covers s e x' y' z' := by
+  unfold Covers at *
+  rw [← hx, ← hy, ← hz]
+  exact h
 
-In the boxes of this library hidden parts move between the moves that a person sees, and the
-theorems about these boxes count only the visible moves. A person has to make the hidden pushes
-too. This file counts them.
-
-**The box of plates and rods** (`PlatesOnRods`: one hidden rod with four places for every rule of at
-most three pieces).
-
-* `rod_step`: before a move of a piece, a rod is pushed at most twice, and only if its rule names
-  the moved piece.
-* `few_pushes`: so a tour of the pieces needs at most two hidden pushes for every move and every rule
-  that names the moved piece. With a little foresight three quarters are enough instead of two, apart
-  from five quarters for every rule once.
-* `few_pushes_each`: if every piece is in at most `d` rules, a solution with `k` moves costs at most
-  `(2 * d + 1) * k` pushes in all, and at most `(3 * d + 4) * k / 4` plus five quarters for every rule.
-* `two_needed`: three pieces, the rule that at least one of them is on, written `d` times, and a goal
-  one move away. Every solution takes at least `2 * d + 1` pushes.
-* `three_quarters`: with the same rules there are tours of every length `4 * j + 1` for which the box
-  needs exactly `d * (3 * j + 2)` hidden pushes. This is the bound of `few_pushes`, so three quarters
-  is the right number for long tours.
-* `run_tour`: every run of the box is a tour of the pieces, so nothing else can happen.
-
-The two lower bounds are for three pieces. That a puzzle forces its solver to take the tour of
-`three_quarters` is not shown.
-
-Unfinished: the counts for the box of `UniversalBox`, and a general law for boxes with few hidden
-parts.
--/'''+t[j:]
-i=t.index("#print axioms")
-t=t[:i]+"".join("#print axioms HiddenWork.%s\n"%x for x in ["few_pushes","few_pushes_each","two_needed","three_quarters","run_tour"])
+/-- The contact table says which arrangements fit. -/
+theorem free_fits (B : Box V) (a b : B.Part → Place) :
+    B.Fits b ↔ (∀ p, Free B a p p (sub (b p) (a p))) ∧
+      ∀ p q, p ≠ q → Free B a p q (sub (sub (b q) (a q)) (sub (b p) (a p))) := by
+  constructor
+  · intro h
+    refine ⟨fun p => ⟨fun _ x y z c => ?_, fun ne => absurd rfl ne⟩,
+      fun p q ne => ⟨fun e => absurd e ne, fun _ x y z c e => ?_⟩⟩
+    · rw [add_sub] at c
+      exact h.inside p x y z c
+    · refine h.apart p q ne (x + ((b p).1 - (a p).1)) (y + ((b p).2.1 - (a p).2.1))
+        (z + ((b p).2.2 - (a p).2.2)) (covers_move c ?_ ?_ ?_) (covers_move e ?_ ?_ ?_) <;>
+        simp only [add, sub] <;> omega
+  · intro ⟨one, two⟩
+    refine ⟨fun p x y z c => ?_, fun p q ne x y z c e => ?_⟩
+    · have h := (one p).1 rfl x y z
+      rw [add_sub] at h
+      exact h c
+    · refine (two p q ne).2 ne (x - ((b p).1 - (a p).1)) (y - ((b p).2.1 - (a p).2.1))
+        (z - ((b p).2.2 - (a p).2.2)) (covers_move c ?_ ?_ ?_) (covers_move e ?_ ?_ ?_) <;>
+        simp only [add, sub] <;> omega
+'''
 open(p,"w",encoding="utf-8",newline="\n").write(t)

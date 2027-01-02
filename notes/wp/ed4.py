@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 s=open("W2.lean",encoding="utf-8").read()
 a=s.index("/-- A plate fits only into its own chamber"); b=s.index("  -- a rod without arms is enough")
 new='''theorem room_height {D : Plan} {x y z : Int} (h : room D x y z) : -1 ≤ z ∧ z ≤ 1 := by

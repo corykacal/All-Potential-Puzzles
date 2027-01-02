@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import PlatesOnRods
 
 /-!
@@ -7,12 +8,11 @@ Every finite puzzle whose moves can be undone is a flat tray: loose tiles in one
 slide, with one visible tile for each two-place piece. The written proof and a program that moves
 the actual tiles are in `research/universal/flat_puzzles.md` and `lab/flat_puzzles.py`.
 
-Done here: the tiles, their rooms, the free floor and the conditions `Good` that describe the
-contacts.
+Done here: the tiles, their rooms, the free floor, the conditions `Good` that describe the contacts,
+and that an arrangement with these conditions fits into the tray (`Good.fits`).
 
-Missing here: that an arrangement in which every tile is in its room fits exactly when it is
-`Good`, that no slide leaves the rooms, and that the plays are the solutions of the rules with the
-same number of moves. Next step: `Good` and `Box.Fits` say the same about such an arrangement.
+Missing here: the other direction, that no slide leaves the rooms, and that the plays are the
+solutions of the rules with the same number of moves.
 -/
 
 namespace FlatRules

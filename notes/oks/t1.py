@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys; sys.path.insert(0,r'<notes>\oks')
 from core import *
 import time

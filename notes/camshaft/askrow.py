@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # builds a swap text that puts rows into index/asked.csv in order: py askrow.py out.txt < rows
 import sys, io
 rows = [l for l in io.open(sys.stdin.fileno(), encoding='utf-8').read().split("\n") if l.strip()]

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 p='lab/classic_rod_boxes.py'; t=open(p,encoding='utf-8').read()
 new='''# ---- one setting for each position ------------------------------------------------------------
 

@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 # A key that turns a quarter instead of a bar that drops
 
 [One bar and a punched card](punched_card.md) plays every list of single moves while its bar stays level. A real bar leans. One end can then drop alone, and it passes a stop once about 0.4 mm of height is lost. Here a key that turns a quarter at a dock replaces the bar. All its teeth share the same turn, however the key leans. With up to 0.5 mm of free space on each side in every guide, no stop can be passed, and every stop keeps at least 0.6 mm in reserve.

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # The index check on exactly what a commit would hold: HEAD plus the named files, whole from disk, and the given edits.
 # py commitcheck.py file ... -- rowfile ; other threads' uncommitted edits on disk do not count
 import sys, subprocess, io, pathlib, importlib

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import itertools, random, time, sys
 from collections import deque
 def choice(c,k):

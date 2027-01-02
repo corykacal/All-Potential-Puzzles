@@ -1,1 +1,3 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 OneBodyLoops,count_label cells_good cells_seg stepLoop_good total_closed total_deforms,"Half of the proof that rooms and pages give all closed plays of one loose part. Take a group with one element for each room so that the product over the open rooms of every page is trivial. Then the free positions carry a label that is good on every filled triangle and counts the rooms. Tools: labels that are good on each of finitely many convex cells join to one that is good on their union; closed plays up to deformation form a group. Unfinished: that every closed play is a product of loops around rooms (OneBodyPieces)",OneBody,A

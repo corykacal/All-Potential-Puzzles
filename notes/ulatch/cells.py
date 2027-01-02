@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # real cells: universal box with n plates, V docks, and the pocket with pawl and lifter
 import itertools, random, sys
 def positions(n): return list(itertools.product((0,1), repeat=n))

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """Ball Card: one marble, one box, and a flat card of holes that is the table of moves.
 
 The box has lower lanes from side to side and upper lanes from front to back. The card
@@ -758,17 +759,26 @@ class Ground:
         low, top, under, roof = [-math.inf] * size, [-math.inf] * size, [math.inf] * size, [math.inf] * size
         for part, group in enumerate((tray, card, lid)):
             for p in group:
+                js = range(max(math.ceil((p[2] - r) / e), 0), min(math.floor((p[3] + r) / e) + 1, ny))
+                known = {}
                 for i in range(max(math.ceil((p[0] - r) / e), 0), min(math.floor((p[1] + r) / e) + 1, nx)):
-                    for j in range(max(math.ceil((p[2] - r) / e), 0), min(math.floor((p[3] + r) / e) + 1, ny)):
-                        z = blocked(p, i * e, i * e, j * e, j * e, r)
-                        if z:
-                            c = i * ny + j
-                            if part == 0:
-                                low[c] = max(low[c], z[1])
-                            elif part == 1:
-                                top[c], under[c] = max(top[c], z[1]), min(under[c], z[0])
-                            else:
-                                roof[c] = min(roof[c], z[0])
+                    dx = max(p[0] - i * e, i * e - p[1], 0)
+                    at = None if p[7] else known.get(dx)
+                    if at is None:
+                        at = [(j, *z) for j in js for z in [blocked(p, i * e, i * e, j * e, j * e, r)] if z]
+                        known[dx] = at
+                    for j, lo, hi in at:
+                        c = i * ny + j
+                        if part == 0:
+                            if hi > low[c]:
+                                low[c] = hi
+                        elif part == 1:
+                            if hi > top[c]:
+                                top[c] = hi
+                            if lo < under[c]:
+                                under[c] = lo
+                        elif lo < roof[c]:
+                            roof[c] = lo
         below, _, _ = rooms.lanes()
         name = {room: k for k, room in enumerate(below)}
         s.z, s.lane = {}, {}
@@ -779,7 +789,7 @@ class Ground:
                 if level <= two and -math.inf < z <= min(limit, b.ceil):
                     k = (c, level, two)
                     s.z[k] = z
-                    s.lane[k] = "start" if x > b.xr and y < b.y(0) else name[rooms.at(x, y, z)]
+                    s.lane[k] = "start" if x > b.xr and y < b.y(0) + r and z > b.sill else name[rooms.at(x, y, z)]
         s.near = {}
         for k in s.z:
             c, level, two = k

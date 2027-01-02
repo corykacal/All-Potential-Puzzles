@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 /-! ### Where the parts of the falling box fit -/
 
 /-- The places of the ball while the lift is raised by `h`: an upper lane or bay, a hole of the card, a

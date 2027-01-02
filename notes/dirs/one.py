@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import itertools, time
 W = [(0,0),(1,0),(0,1),(1,1)]
 X, Y = (1,0), (0,1); NEG = lambda d: (-d[0], -d[1])
@@ -50,6 +51,3 @@ def search(dirs, W=W):
                     alive = sum(f << n*k for k, f in enumerate(F))
                     if exact(S, T, alive, 0): found += 1; sample = sample or (O, a, b, c)
     return found, sample
-t0 = time.time()
-for name, dirs in [("xxx", (X,X,X)), ("xx-x", (X,X,NEG(X))), ("xxy", (X,X,Y)), ("x-xy", (X,NEG(X),Y))]:
-    print(name, search(dirs), round(time.time()-t0, 1))

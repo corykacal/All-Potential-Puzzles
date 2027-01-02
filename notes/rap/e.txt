@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 ### rooms_and_pages
 - status: lean
 - where: proofs/RoomsAndPages.lean `every_presentation` `finite_iff_paged` `other_start` `rooms_and_pages` `pages_and_rooms` `words_match` `pages_hold`

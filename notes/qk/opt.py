@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import numpy as np, itertools
 th=np.radians(np.arange(0,90.1,.25))
 def span(t,r,h,D):

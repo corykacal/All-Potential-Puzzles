@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys, time
 sys.path.insert(0, ".")
 from lab import ball_card as bc

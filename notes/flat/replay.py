@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import json,sys
 log=r"<home>\.claude\projects\C--Users-Cory-Documents-AI-Projects-Puzzle-Model\03c96571-9328-42fb-ba44-efa6cdb64301\subagents\agent-a0ba894ad693b7777.jsonl"
 want=["Prove in Lean that good arrangements fit","Split the cases by hand so that the arithmetic runs faster"]

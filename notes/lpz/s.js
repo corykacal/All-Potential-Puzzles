@@ -1,3 +1,4 @@
+// Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 // Shift-invariant rule lists on a row of plates: every rule reads at most 3 plates, one rod per rule and stage.
 // node s.js K W M N0 keep   K plates per stage, offsets 0..W, M rods per stage, N0 plates in the first sieve
 const [K,W,M,N0,keep,N1,N2]=process.argv.slice(2).map(Number);

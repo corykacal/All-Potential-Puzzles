@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import itertools, random, sys, time
 from collections import deque
 def reach(parts, fixed, N, r, w, D, start, group=True, cap=400000):

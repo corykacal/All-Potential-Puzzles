@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 
 /-- A plate fits into the old hollow in both places. -/
 theorem plate_in {D : Plan} {k : Int} (hk : 0 ≤ k ∧ k < D.plates) {d : Place}

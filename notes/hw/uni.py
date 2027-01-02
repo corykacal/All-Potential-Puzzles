@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # universal box: hidden pushes before one visible move, docks on a line
 from itertools import product
 from collections import deque

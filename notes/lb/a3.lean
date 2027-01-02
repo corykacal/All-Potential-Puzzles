@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ### Any number of turns -/
 
 /-- A slide of the old parts is played in the upright box. First the lifter goes up if the plate `l`

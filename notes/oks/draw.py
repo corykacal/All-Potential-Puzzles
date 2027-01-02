@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys, itertools, time
 from pysat.solvers import Solver
 # draw the graph of the nonempty sets of size 1..3 of {0,1,2,3}: regions for sets, one cell for every edge

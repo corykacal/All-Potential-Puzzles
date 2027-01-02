@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 | How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |
 =====
 | How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |

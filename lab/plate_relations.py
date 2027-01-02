@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """Polynomial 3-CNF compiler for reversible puzzle graphs with specified disk relations.
 
 Implements the construction of research/universal/plate_relations.md:

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # build.py OUT HEADER PIECES...   puts the file together from the first version on main and the pieces
 import sys,re,subprocess
 base=open(sys.argv[2],encoding='utf-8').read(); head=open(sys.argv[3],encoding='utf-8').read().strip("\n")

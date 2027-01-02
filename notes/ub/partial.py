@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # stage only the lines about one Lean file in the shared index files
 import subprocess,sys
 def git(*a,inp=None): return subprocess.run(['git',*a],input=inp,capture_output=True,check=True).stdout

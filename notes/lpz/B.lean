@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ### The moves are those of the rings -/
 
 /-- A flag that is up, or ring `0` out, means that all rings up to there are out. -/

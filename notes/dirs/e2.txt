@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 ### distributive_polyhedra
 - cite: Felsner, Knauer, Distributive lattices, polyhedra, and generalized flow, European Journal of Combinatorics 32 (2011) 45-59, https://arxiv.org/abs/0811.1541
 - says: A polyhedron that contains the smaller and the larger of any two of its points, taken coordinate by coordinate, is a distributive lattice. Its bounding hyperplanes are characterized.

@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 dock_algebra,"Is it computer
 =====
 distributive_polyhedra,"when is the solution set of linear inequalities a lattice | why are some slider toys always easy | polyhedra closed under componentwise max and min, D-polyhedra",exact order algebraic

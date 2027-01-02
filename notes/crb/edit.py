@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 p='lab/classic_rod_boxes.py'; t=open(p,encoding='utf-8').read()
 a=t.index("def hanoi(n):"); b=t.index("def slide_graph(wide):")
 t=t[:a]+'''def hanoi(n):

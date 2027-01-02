@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 s=open("WholePlates.lean",encoding="utf-8").read()
 # header and definitions
 a=s.index("/-!\nWORK IN PROGRESS"); b=s.index("/-- The box for a list of rules with `N` plates")

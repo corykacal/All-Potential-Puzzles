@@ -1,1 +1,3 @@
-LongPuzzles,rules_small rules_length,"Unfinished: the Chinese rings as plates with two places, hidden latches and hidden flags, with at most three plates for each rod and 8n - 14 plates and rods for n rings from three on; the lengths of the solutions are not proved yet",PlatesOnRods,M cost bound
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
+LongPuzzles,written_iff play_route route_play hidden_joined,"Unfinished: the Chinese rings as plates with two places, hidden latches and hidden flags, with at most three plates for each rod and 8n - 14 plates and rods for n rings from three on; the plays with k changes of the rings are exactly the routes with k moves of the Chinese rings; the lengths of the solutions are not proved yet",PlatesOnRods,M cost bound

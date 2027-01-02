@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 s=open("t.py").read()
 a=s.index("    def ridge("); b=s.index("def conn(S)")
 new='''    def room(s,x,y,z):

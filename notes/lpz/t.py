@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # rings 0..n-1 (shown), latch j for ring j+1 (j<n-1), flag j (j<n-3): rings 0..j+1 are out
 from itertools import product
 from collections import deque

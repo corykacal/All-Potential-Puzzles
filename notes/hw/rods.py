@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # one rod, four places, rule with three choices; exact amortized cost
 from itertools import product
 from collections import deque

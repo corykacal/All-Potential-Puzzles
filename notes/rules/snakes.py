@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import itertools, sys, time
 N=int(sys.argv[1]); cap=float(sys.argv[2]); 
 full=(1<<(1<<N))-1

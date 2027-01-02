@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """SAT search for machines with one loose key. Plates have axis a in 0..2 and stroke s = +1 or -1."""
 import itertools, sys, time
 from pysat.solvers import Solver

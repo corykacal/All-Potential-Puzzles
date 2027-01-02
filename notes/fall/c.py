@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys; sys.path.insert(0,sys.argv[1]); from t import *
 # explicit single-fall example: C of five cubes, a cube in its mouth, a hand cube below
 C=[(0,0,1),(1,0,1),(0,0,2),(0,0,3),(1,0,3)]; M=[(1,0,2)]; H=[(0,0,0)]

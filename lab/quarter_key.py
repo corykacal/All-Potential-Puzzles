@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """One key that turns a quarter at a dock, checked with every lean its guides allow.
 
 research/universal/quarter_key.md describes the parts and proves what the checks mean.
@@ -100,16 +101,15 @@ def slip(S):
     return up(S.gap + S.tall * roll(S) + S.length * (tilt(S) ** 2 + roll(S) ** 2))
 
 
-def marks(S):
-    """Marks of the wide blade and of the long blade, rounded into the plastic."""
+def blades(S):
+    """Half width, distance of the tip corners, and marks of the round tip for both blades. Every
+    mark is rounded into the plastic."""
     out = []
     for reach, half in ((S.wide, S.wide_half), (S.long, S.long_half)):
-        edge = isqrt(reach ** 2 - half ** 2)
-        side = [(u, v) for u in range(S.shaft, edge, 100) for v in (-half, half)]
-        tip = [(isqrt(reach ** 2 - v * v), v) for v in range(-half, half + 1, half // 8)]
-        out.append(side + tip)
-    wide, long = out
-    return [(v, u) for u, v in wide], long
+        out.append((half, isqrt(reach ** 2 - half ** 2),
+                    [(isqrt(reach ** 2 - v * v), v) for v in range(-half, half + 1, half // 8)]))
+    (h, e, tip), long = out
+    return ("wide", h, e, [(v, u) for u, v in tip]), ("long", *long)
 
 
 GRID = 1000
@@ -125,6 +125,20 @@ def angle(i):
     return 2 * degrees(atan(i / GRID))
 
 
+def deep_marks(blade, ends, top):
+    """Marks of a blade that are deeper than `top` at both ends: those of its tip, and on each
+    side of the blade the one nearest to the axis."""
+    name, half, edge, tip = blade
+    out = [m for m in tip if all(m[0] * s + m[1] * c > top * n for s, c, n in ends)]
+    for v in (-half, half):
+        along = [(s, c, n) if name == "long" else (c, s, n) for s, c, n in ends]
+        if all(a > 0 for a, b, n in along):
+            u = max((top * n - v * b) // a + 1 for a, b, n in along)
+            if 0 <= u <= edge:
+                out.append((u, v) if name == "long" else (v, u))
+    return out
+
+
 def held(S, i, top, M):
     """True when two marks of one blade are deeper than `top` and too far apart for one crossing,
     for every turn between steps i and i+1. Then no wall passes the cam, wherever the key is.
@@ -136,7 +150,7 @@ def held(S, i, top, M):
     high = S.dock - low - 20          # a cell turns less than 0.0021, so 20 covers its middle
     s, c, n = ends[0]
     for blade in M:
-        deep = [m for m in blade if all(m[0] * a + m[1] * b > top * k for a, b, k in ends)]
+        deep = deep_marks(blade, ends, top)
         if not deep:
             continue
         p, q = min(deep, key=lambda m: m[0] * c - m[1] * s)
@@ -212,7 +226,7 @@ def proof(S, extra=0):
     the smallest spare length along x. `extra` is a further loss of height at every stop."""
     if not same_wall(S) or barriers(S) <= 0:
         return None
-    M = marks(S)
+    M = blades(S)
     loss = lift(S) + extra
     first = None
     spare = S.dock
@@ -232,7 +246,7 @@ def margin(S):
     """Largest further loss of height, to 5 micrometres, with which every stop still holds."""
     if proof(S) is None:
         return None
-    M = marks(S)
+    M = blades(S)
     base = lift(S)
     best = S.long
     for i in range(LOW, HIGH):
@@ -263,7 +277,7 @@ def plays(S):
 
 def turns(S):
     """Degrees: the wide blade holds up to the first, the long blade from the second to the third."""
-    wide, long = marks(S)
+    wide, long = blades(S)
     top = S.wall + lift(S)
     a = [i for i in range(0, HIGH) if held(S, i, top, (wide,))]
     b = [i for i in range(0, HIGH) if held(S, i, top, (long,))]

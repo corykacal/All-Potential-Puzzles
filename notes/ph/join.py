@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys
 p='proofs/PlateHandles.lean'
 s=open(p,encoding='utf-8',newline='').read()

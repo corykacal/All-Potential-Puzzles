@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # Rooms and pages for a finite presentation. Letters are (generator, sign). Tests: coset enumeration and counting maps into small groups.
 import itertools, sys
 def build(s, rels):

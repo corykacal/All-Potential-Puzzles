@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 three L guided True
 whole 1 [((0, 0, 0), (0, 0, 0), (0, 0, 0))]
 4 1 1 2(r+w)<N False (36800, True)

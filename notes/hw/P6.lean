@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ### Three pieces, at least one of them on -/
 
 /-- At least one of the three pieces is on. -/

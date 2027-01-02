@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 # Design for proofs/PunchedCard.lean (whole cells, a push is two cells long)
 
 The written result is research/universal/punched_card.md (index entry punched_card). Its second reading found nothing wrong as long as the

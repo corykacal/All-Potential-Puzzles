@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 The box with the falling part built in is unfinished ([LatchBox.lean](../proofs/LatchBox.lean)). Play with a falling pawl is proved to be play under the latch rule, for every chamber that holds the pawl and its lifter in the right way. That the chamber drawn for this box does so passes a program check and is only partly proved.
 =====
 The box with the falling part built in is unfinished ([LatchBox.lean](../proofs/LatchBox.lean)). A chamber with a falling pawl and a lifter is proved to give any box of plates and rods the latch rule and no other rule. Joining it with the box that plays every puzzle is still to do.

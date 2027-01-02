@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """Classic puzzles as boxes of sliding plates with one hidden rod per rule.
 
 A plate has two places, 0 and 1. A rule is a short list of literals such as "-a b c" (a is at 0, or b

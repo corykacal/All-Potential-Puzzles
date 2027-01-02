@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ## The numbers are reached -/
 
 /-- Two places of a rod that are one cube apart differ in one of the two bits. -/

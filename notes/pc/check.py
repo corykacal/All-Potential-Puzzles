@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # Whole-cell model of the punched card tray, every placement of every part tried.
 import itertools, random, sys, time
 from collections import deque

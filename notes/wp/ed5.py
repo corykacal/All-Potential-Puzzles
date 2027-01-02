@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 s=open("W2.lean",encoding="utf-8").read()
 def r(a,b):
     global s

@@ -1,3 +1,5 @@
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
 /-- **A push of any number of parts moves at most one shown plate.** One setting lies below the
 other, both have a plate up, and at most two are up in the larger one. -/
 theorem one_plate {B : Box (Fin (size P))} (same : B.Same (Code Z)) {S : B.Part → Prop}

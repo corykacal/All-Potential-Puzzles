@@ -1,1 +1,3 @@
-WholePlates,crate_same crate_single fits_same,A box of plates and rods in which no moving part has to be cut: every plate is a comb of height three with slots open to the top and the lid is a flat board; it has the same full arrangements and solutions as the box of PlatesOnRods; work in progress: the order of assembly is described and tested by program but not proved yet,PlatesOnRods UniversalBox,M
+Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
+
+WholePlates,crate_same crate_single crate_made fits_same tray_whole lid_whole,A box of plates and rods in which no moving part has to be cut: every plate is a comb of height three with slots open to the top and the walls are a tray and a flat lid; it has the same solutions as the box of PlatesOnRods and every piece is one block; work in progress: the order of assembly is described and tested by program but not proved yet,PlatesOnRods UniversalBox,M

@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import itertools, sys, time
 def code(x): return sum(b << i for i, b in enumerate(x))
 def positions(n): return [tuple((m >> i) & 1 for i in range(n)) for m in range(2**n)]

@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ## What a person pays -/
 
 theorem Tour.snoc {F : List (Rule I)} {s t u : I → Bool} {l : List I} {i : I} (h : Tour F s l t)

@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-- A plate has a full left end, a full right end and full columns near them. -/
 theorem plate_edge {k : Int} (k0 : 0 ≤ k) {x z : Int}
     (hx : x = -1 - k ∨ x = 8 * D.rods - 1 ∨ x = 8 * D.rods) (z0 : -1 ≤ z)

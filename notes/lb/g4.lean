@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-- The box of a list of rules with the chamber for the plates `l` and `b`. -/
 def latched (code : V ⊕ H → Nat) (N : Nat) (F : List (Rule (V ⊕ H))) (l b : V ⊕ H) : Box V :=
   addOn (build code N F) (chamberRoom (plan code N F) (code l) (code b))

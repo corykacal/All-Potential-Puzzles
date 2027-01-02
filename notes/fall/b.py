@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys; sys.path.insert(0,sys.argv[1]); from t import *
 rng=random.Random(1); t0=time.time(); V=[(0,0,1),(0,0,-1)]
 boxes=turns=0; bad=0; sbad=[]; moved=0; multi=0

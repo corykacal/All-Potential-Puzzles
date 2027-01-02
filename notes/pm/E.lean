@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 
 /-! ### Half circles separate two corners as often as their distance -/
 
@@ -70,9 +71,72 @@ theorem pair_small (m j x : Nat) : (pair m j x).natAbs ≤ 1 := by
     · split <;> split <;> decide
     · decide
 
-theorem half_nested {m i x y : Nat} :
-    (half m i (2 * x) + half m (i + 1) (2 * x) - 1 -
-      (half m i (2 * y) + half m (i + 1) (2 * y) - 1)).natAbs =
-    (half m i (2 * x) - half m i (2 * y)).natAbs +
-      (half m (i + 1) (2 * x) - half m (i + 1) (2 * y)).natAbs := by
-  sorry
+theorem half_cases (k i x : Nat) : half k i x = 0 ∨ half k i x = 1 := by
+  unfold half
+  by_cases a : i < x ∧ x ≤ i + k
+  · exact Or.inr (if_pos a)
+  · exact Or.inl (if_neg a)
+
+/-- The two half circles joined by a dial are nested. -/
+theorem half_chain {k j x : Nat} (h : half (2 * k + 1) (2 * j) (2 * x) = 1) :
+    half (2 * k + 1) (2 * j - 1) (2 * x) = 1 := by
+  unfold half at *
+  by_cases a : 2 * j < 2 * x ∧ 2 * x ≤ 2 * j + (2 * k + 1)
+  · exact if_pos (by omega)
+  · rw [if_neg a] at h; omega
+
+theorem pair_gap {k j : Nat} (x y : Nat) (hj : 0 < j) (h : j ≤ k) :
+    (pair (2 * k + 1) j x - pair (2 * k + 1) j y).natAbs =
+      (half (2 * k + 1) (2 * j - 1) (2 * x) - half (2 * k + 1) (2 * j - 1) (2 * y)).natAbs +
+      (half (2 * k + 1) (2 * j) (2 * x) - half (2 * k + 1) (2 * j) (2 * y)).natAbs := by
+  have e : ∀ x, pair (2 * k + 1) j x = half (2 * k + 1) (2 * j - 1) (2 * x) +
+      half (2 * k + 1) (2 * j) (2 * x) - 1 := by
+    intro x; unfold pair; rw [if_neg (by omega), if_pos (by omega)]
+  rw [e x, e y]
+  have a := half_chain (k := k) (j := j) (x := x)
+  have b := half_chain (k := k) (j := j) (x := y)
+  have a₁ := half_cases (2 * k + 1) (2 * j) (2 * x)
+  have a₂ := half_cases (2 * k + 1) (2 * j - 1) (2 * x)
+  have b₁ := half_cases (2 * k + 1) (2 * j) (2 * y)
+  have b₂ := half_cases (2 * k + 1) (2 * j - 1) (2 * y)
+  generalize half (2 * k + 1) (2 * j) (2 * x) = p at *
+  generalize half (2 * k + 1) (2 * j - 1) (2 * x) = p' at *
+  generalize half (2 * k + 1) (2 * j) (2 * y) = q at *
+  generalize half (2 * k + 1) (2 * j - 1) (2 * y) = q' at *
+  rcases a₁ with rfl | rfl <;> rcases b₁ with rfl | rfl <;> rcases a₂ with rfl | rfl <;>
+    rcases b₂ with rfl | rfl <;> first | rfl | (exfalso; revert a b; decide)
+
+theorem total_tail {n : Nat} {u : Nat → Nat} (h : ∀ i, n ≤ i → u i = 0) (r : Nat) :
+    total (n + r) u = total n u := by
+  rw [total_split, total_congr (fun i _ => h (n + i) (by omega)), total_zero]; rfl
+
+theorem total_pairs {u v : Nat → Nat} (first : v 0 = u 0) (k : Nat)
+    (h : ∀ j, 0 < j → j ≤ k → v j = u (2 * j - 1) + u (2 * j)) :
+    total (k + 1) v = total (2 * k + 1) u := by
+  induction k with
+  | zero => simp only [total, first, Nat.mul_zero, Nat.zero_add]
+  | succ k ih =>
+    have a := ih (fun j j0 jk => h j j0 (by omega))
+    have b := h (k + 1) (by omega) (Nat.le_refl _)
+    have e : 2 * (k + 1) + 1 = 2 * k + 1 + 1 + 1 := by omega
+    have e₁ : 2 * (k + 1) - 1 = 2 * k + 1 := by omega
+    have e₂ : 2 * (k + 1) = 2 * k + 1 + 1 := by omega
+    rw [e₁, e₂] at b
+    rw [e]
+    show total (k + 1) v + v (k + 1) = total (2 * k + 1) u + u (2 * k + 1) + u (2 * k + 1 + 1)
+    rw [a, b]; omega
+
+/-- In a ring of 2 k + 1 corners, k + 1 dials with values in -1, 0, 1 show twice the distance
+by their positions. -/
+theorem odd_ring {k x y : Nat} (hx : x < 2 * k + 1) (hy : y < 2 * k + 1) (r : Nat) :
+    total (k + 1 + r) (fun j => (pair (2 * k + 1) j x - pair (2 * k + 1) j y).natAbs) =
+      2 * around (2 * k + 1) x y := by
+  rw [total_tail (n := k + 1), total_pairs (k := k)
+    (u := fun i => (half (2 * k + 1) i (2 * x) - half (2 * k + 1) i (2 * y)).natAbs),
+    even_ring (by omega) (by omega), around_double]
+  · rfl
+  · intro j j0 jk; exact pair_gap x y j0 jk
+  · intro j hj
+    have e : ∀ x, pair (2 * k + 1) j x = 0 := by
+      intro x; unfold pair; rw [if_neg (by omega), if_neg (by omega)]
+    rw [e, e]; rfl

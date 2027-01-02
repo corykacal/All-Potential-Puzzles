@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import sys; sys.path[:0]=['lab',sys.argv[1]]
 from mini import *
 from classic_rod_boxes import BOXES

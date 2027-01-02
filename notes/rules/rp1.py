@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """Short rule lists for boxes of sliders: how long can the shortest solution be?
 
 A box holds N sliders. Each one is in (0) or out (1). A rule names two or three

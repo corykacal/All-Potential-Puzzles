@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-- Every run of the box is a tour of the pieces. -/
 theorem run_tour {code : V ⊕ H → Nat} {N : Nat} {F : List (Rule (V ⊕ H))}
     (inj : ∀ i j, code i = code j → i = j) (lt : ∀ i, code i < N)

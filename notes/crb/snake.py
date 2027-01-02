@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # random search for an induced path of 2^r places in n plates cut out by 3-literal rules
 import sys,time,random; sys.path[:0]=[sys.argv[1]]
 from emb import closed; from mini import *

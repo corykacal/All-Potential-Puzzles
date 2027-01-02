@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-- The same rule `d` times. -/
 def copies (d : Nat) : List (Rule (Fin 3 ⊕ Empty)) := List.replicate d some_on
 

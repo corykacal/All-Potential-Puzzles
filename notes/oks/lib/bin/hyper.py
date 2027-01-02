@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 #!<home>\AppData\Local\Programs\Python\Python314\python.exe
 #-*- coding:utf-8 -*-
 ##

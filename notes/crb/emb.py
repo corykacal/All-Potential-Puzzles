@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # every way to give each position one setting of n plates so that neighbours differ in one plate and nothing else does
 import sys,time; sys.path[:0]=[sys.argv[1]]
 from itertools import combinations

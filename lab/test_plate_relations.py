@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 """Tests for lab/plate_relations.py and research/universal/plate_relations.md."""
 
 import unittest

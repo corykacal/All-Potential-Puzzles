@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # ins.py PART.lean HEADER.txt [axiom names]: insert the text between --BEGIN and --END before "end PlateHandles", replace the header paragraph
 import sys,re
 p='proofs/PlateHandles.lean'

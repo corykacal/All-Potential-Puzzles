@@ -1,12 +1,12 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 import UniversalBox
 
 /-!
 # One loose bar and a punched card
 
-WORK IN PROGRESS. Unfinished. The file has the solids, the moves, the table of all arrangements
-(`legal_iff`), the theorem about plays (`Tray.plays`) and the proof that every part is one piece. It
-is not proved here yet that the tray can be put together, and the theorem for lists of moves is not
-stated yet. Those are the next steps.
+WORK IN PROGRESS. Unfinished. The theorem for every list of rules (`punched_rules`) is proved,
+with the order in which the tray goes together. The same theorem in terms of a list of moves between
+settings of two-place pieces is not stated yet. That is the next step.
 
 Take a tray with `n` sliding pieces, one loose bar that lies across them and one card on the floor
 of the tray. The player slides the pieces. A list of rules says which single moves are allowed. Each

@@ -1,3 +1,4 @@
+-- Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 /-! ### What the rules say -/
 
 theorem holds_two {I : Type} {a b : I × Bool} {s : I → Bool} :

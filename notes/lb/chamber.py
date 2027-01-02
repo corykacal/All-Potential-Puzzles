@@ -1,3 +1,4 @@
+# Unfinished draft, copied here automatically and not checked. The finished version, if there is one, is on the branch main.
 # Brute force test of the side chamber: places of all parts, conflicts, turn graph.
 import itertools, sys
 def sharp(c): return all(not ((i,True) in c and (i,False) in c) for i,_ in c)
