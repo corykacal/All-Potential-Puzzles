@@ -1,0 +1,272 @@
+## bolt_keyhole | expect solvable True | rc 0 | 0.1 s
+possible | rooms 2 | components 1
+  1. 2 groups: Bolt 20000 0 0
+  2. 2 groups, forever: Bolt 0 0 1
+checker: holds 
+work: {'rooms': 2, 'regions': 18, 'steps': 5, 'splits': 2, 'cuts': 0, 'programs': 61, 'pivots': 136, 'exact': 34, 'repairs': 0, 'planes': 21, 'piece_pairs': 14, 'seconds': 0.001}
+## bolt_slot | expect solvable True | rc 0 | 0.1 s
+possible | rooms 1 | components 1
+  1. 2 groups, forever: Bolt 1 0 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 11, 'pivots': 18, 'exact': 1, 'repairs': 0, 'planes': 19, 'piece_pairs': 12, 'seconds': 0.0}
+## bolt_slot_closed | expect solvable False | rc 0 | 0.1 s
+impossible | rooms 1 | components 1
+checker: holds {'nodes': 42, 'contradictions': 36}
+work: {'rooms': 1, 'regions': 42, 'steps': 12, 'splits': 6, 'cuts': 0, 'programs': 87, 'pivots': 179, 'exact': 66, 'repairs': 0, 'planes': 20, 'piece_pairs': 14, 'seconds': 0.001}
+## burr_cube_in_cage | expect solvable None | rc timeout | 60 s
+
+## burr_dereks_dozen | expect solvable None | rc timeout | 60 s
+
+## burr_glar | expect solvable None | rc timeout | 60 s
+
+## burr_pelikan | expect solvable None | rc timeout | 60 s
+
+## burr_six_solid | expect solvable None | rc timeout | 60 s
+
+## false_twin_a | expect solvable True | rc 0 | 0.3 s
+possible | rooms 2 | components 1
+  1. 2 groups: P2 20000 0 0; P3 20000 0 0
+  2. 4 groups, forever: P1 0 0 1; P2 1 0 1; P3 1 0 -1
+checker: holds 
+work: {'rooms': 2, 'regions': 45, 'steps': 10, 'splits': 5, 'cuts': 0, 'programs': 286, 'pivots': 957, 'exact': 72, 'repairs': 0, 'planes': 160, 'piece_pairs': 108, 'seconds': 0.002}
+## false_twin_b | expect solvable False | rc 0 | 0.2 s
+impossible | rooms 1 | components 1
+checker: holds {'nodes': 117, 'contradictions': 100}
+work: {'rooms': 1, 'regions': 117, 'steps': 32, 'splits': 17, 'cuts': 0, 'programs': 265, 'pivots': 722, 'exact': 161, 'repairs': 0, 'planes': 164, 'piece_pairs': 96, 'seconds': 0.009}
+## ferry | expect solvable True | rc 0 | 0.5 s
+possible | rooms 10 | components 1
+  1. 2 groups: O 20000 0 0
+  2. 2 groups: L 0 20000 0
+  3. 2 groups: D -10000 0 0; T -10000 0 0
+  4. 3 groups: T 0 10000 0; B -10000 0 0
+  5. 2 groups: A 0 -20000 0
+  6. 2 groups: L 10000 0 0; T 10000 0 0; O 10000 0 0
+  7. 2 groups: D 0 27500 0
+checker: holds 
+work: {'rooms': 10, 'regions': 1548, 'steps': 390, 'splits': 200, 'cuts': 19, 'programs': 3571, 'pivots': 22417, 'exact': 1948, 'repairs': 0, 'planes': 249, 'piece_pairs': 87, 'seconds': 0.125}
+## ferry_gap | expect solvable True | rc 0 | 2.0 s
+possible | rooms 44 | components 1
+  1. 3 groups: L 0 400 0; O 20000 0 0
+  2. 7 groups: L -160 19440 0; D -560 0 0; T 0 320 0; B 0 -160 0; A 160 -320 0; O 320 160 0
+  3. 7 groups: L 160 160 0; D -9440 0 0; T -10000 -320 0; B -400 160 0; A -160 320 0; O -320 -560 0
+  4. 4 groups: T 0 10000 0; B -10000 0 0; O 0 400 0
+  5. 3 groups: T 400 0 0; B 400 0 0; A 0 -20000 0; O 400 0 0
+  6. 4 groups: L 10000 0 0; D 0 400 0; T 9600 0 0; O 9600 0 0
+  7. 2 groups: D 0 27500 0
+checker: holds 
+work: {'rooms': 44, 'regions': 22894, 'steps': 6794, 'splits': 3138, 'cuts': 266, 'programs': 37598, 'pivots': 292848, 'exact': 29732, 'repairs': 0, 'planes': 249, 'piece_pairs': 87, 'seconds': 1.47}
+## hook | expect solvable True | rc 0 | 0.2 s
+possible | rooms 1 | components 1
+  1. 2 groups: Ring 20000 7500 0; Peg 20000 7500 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 30, 'pivots': 77, 'exact': 1, 'repairs': 0, 'planes': 60, 'piece_pairs': 34, 'seconds': 0.0}
+## hook_gap | expect solvable True | rc 0 | 0.2 s
+possible | rooms 1 | components 1
+  1. 2 groups: Ring 20000 7900 0; Peg 20000 7900 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 30, 'pivots': 76, 'exact': 1, 'repairs': 0, 'planes': 60, 'piece_pairs': 34, 'seconds': 0.0}
+## klotski_small | expect solvable True | rc 0 | 1.6 s
+possible | rooms 70 | components 1
+  1. 2 groups: B 20000 0 0; F 20000 0 0
+  2. 2 groups: K 0 10000 0; A 0 10000 0
+  3. 2 groups: D -20000 0 0
+  4. 2 groups: E 0 -10000 0; F 0 -10000 0
+  5. 2 groups: B -10000 0 0
+  6. 2 groups: C 0 10000 0
+  7. 2 groups: D 10000 0 0; E 10000 0 0
+  8. 3 groups: D -10000 0 0; F 0 -10000 0
+  9. 3 groups: B 0 -20000 0; F 0 -10000 0
+  10. 2 groups: C -10000 0 0
+  11. 2 groups: E 0 20000 0
+  12. 2 groups: B 10000 0 0
+  13. 3 groups: B 0 -10000 0; E 0 -10000 0; F 0 10000 0
+  14. 3 groups: B 0 10000 0; D 10000 0 0; E 0 10000 0
+  15. 2 groups: D 10000 0 0
+  16. 2 groups: A 0 -10000 0
+  17. 2 groups: B -20000 0 0; F -20000 0 0
+  18. 2 groups: D 0 10000 0
+  19. 2 group
+## klotski_small_gap | expect solvable True | rc 0 | 36.9 s
+possible | rooms 374 | components 1
+  1. 8 groups: K 2000/7 0 0; A -1200/7 0 0; B 141200/7 0 0; C -400/7 0 0; D -2400/7 0 0; E 800/7 0 0; F 142400/7 0 0
+  2. 8 groups: K -8800/21 9600 0; A 6400/21 29200/3 0; B -800/21 400/3 0; C 4000/21 800/3 0; D 1600/21 -400/3 0; E -800/7 -800/3 0; F -1600/21 -400 0
+  3. 8 groups: K 400/3 400 0; A -400/3 800/3 0; B -400/3 -400/3 0; C -400/3 -800/3 0; D -59200/3 400/3 0; E 0 -400/3 0; F -800/3 0 0
+  4. 8 groups: K -160 160 0; A -160 320 0; B -240 0 0; C -480 -10160 0; D -160 0 0; E -320 -9760 0; F -80 -9920 0
+  5. 8 groups: K 560 -80/3 0; A 80/3 -1360/3 0; B -28480/3 400/3 0; C 480 1280/3 0; D 80/3 0 0; E 160/3 1280/3 0; F 30640/3 2560/3 0
+  6. 8 groups: K 
+## packing_alpackino | expect solvable None | rc timeout | 60 s
+
+## plates_rods_1 | expect solvable True | rc 0 | 0.7 s
+possible | rooms 4 | components 1
+  1. 3 groups: Plate 1 0 10000 0; Rod 0 0 0 10000
+  2. 2 groups: Rod 0 10000 0 -10000
+  3. 2 groups: Plate 0 0 -10000 0
+checker: holds 
+work: {'rooms': 4, 'regions': 181, 'steps': 44, 'splits': 20, 'cuts': 5, 'programs': 932, 'pivots': 3907, 'exact': 229, 'repairs': 0, 'planes': 217, 'piece_pairs': 405, 'seconds': 0.016}
+## plates_rods_2_apart | expect solvable False | rc 0 | 0.9 s
+impossible | rooms 2 | components 1
+checker: holds {'nodes': 403, 'contradictions': 341}
+work: {'rooms': 2, 'regions': 403, 'steps': 104, 'splits': 60, 'cuts': 2, 'programs': 1532, 'pivots': 8415, 'exact': 511, 'repairs': 0, 'planes': 443, 'piece_pairs': 934, 'seconds': 0.039}
+## plates_rods_3 | expect solvable True | rc 0 | 1.9 s
+possible | rooms 8 | components 1
+  1. 2 groups: Plate 1 0 10000 0; Plate 2 0 10000 0
+  2. 2 groups: Rod 0 10000 0 0
+  3. 3 groups: Plate 0 0 -10000 0; Rod 0 0 0 10000
+  4. 2 groups: Plate 1 0 -10000 0
+checker: holds 
+work: {'rooms': 8, 'regions': 504, 'steps': 114, 'splits': 52, 'cuts': 14, 'programs': 3428, 'pivots': 17864, 'exact': 626, 'repairs': 0, 'planes': 379, 'piece_pairs': 797, 'seconds': 0.06}
+## punched_card_1 | expect solvable True | rc 0 | 0.3 s
+possible | rooms 2 | components 1
+  1. 2 groups: Slider 0 0 20000 0
+checker: holds 
+work: {'rooms': 2, 'regions': 22, 'steps': 3, 'splits': 1, 'cuts': 0, 'programs': 261, 'pivots': 770, 'exact': 27, 'repairs': 0, 'planes': 206, 'piece_pairs': 203, 'seconds': 0.008}
+## punched_card_1_blank | expect solvable False | rc 0 | 0.4 s
+impossible | rooms 2 | components 1
+checker: holds {'nodes': 251, 'contradictions': 214}
+work: {'rooms': 2, 'regions': 251, 'steps': 70, 'splits': 36, 'cuts': 1, 'programs': 577, 'pivots': 1773, 'exact': 325, 'repairs': 0, 'planes': 180, 'piece_pairs': 159, 'seconds': 0.013}
+## punched_card_2 | expect solvable True | rc 0 | 1.4 s
+possible | rooms 8 | components 1
+  1. 2 groups: Bar 30000 0 0
+  2. 2 groups: Bar 0 0 -10000
+  3. 2 groups: Slider 1 0 20000 0
+  4. 2 groups: Bar 0 0 10000
+  5. 2 groups: Bar -30000 0 0
+  6. 2 groups: Bar 0 0 -10000
+  7. 2 groups: Slider 0 0 17500 0
+checker: holds 
+work: {'rooms': 8, 'regions': 434, 'steps': 90, 'splits': 43, 'cuts': 10, 'programs': 3637, 'pivots': 17599, 'exact': 532, 'repairs': 0, 'planes': 476, 'piece_pairs': 630, 'seconds': 0.05}
+## slant_como3 | expect solvable True | rc 0 | 0.3 s
+possible | rooms 1 | components 1
+  1. 3 groups, forever: B -1/2 1/2 0; C -1 -1/2 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 55, 'pivots': 272, 'exact': 2, 'repairs': 0, 'planes': 262, 'piece_pairs': 48, 'seconds': 0.001}
+## slant_como3_flat | expect solvable True | rc 0 | 0.1 s
+possible | rooms 1 | components 1
+  1. 3 groups, forever: B -1/2 1/2; C -1 -1/2
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 55, 'pivots': 251, 'exact': 2, 'repairs': 0, 'planes': 256, 'piece_pairs': 48, 'seconds': 0.005}
+## slant_como4 | expect solvable True | rc 0 | 1.2 s
+possible | rooms 1 | components 1
+  1. 4 groups, forever: B 0 -1 -1; C -1 0 -1; D -1 -1 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 1451, 'pivots': 12754, 'exact': 4, 'repairs': 0, 'planes': 1883, 'piece_pairs': 495, 'seconds': 0.022}
+## slant_como6 | expect solvable True | rc 0 | 1.9 s
+possible | rooms 1 | components 1
+  1. 6 groups, forever: B 0 -1 0; C 0 -1 1; D -1 -1 1; E -1 0 1; F -1 0 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 2553, 'pivots': 25018, 'exact': 4, 'repairs': 0, 'planes': 3860, 'piece_pairs': 1500, 'seconds': 0.065}
+## slant_dovetail | expect solvable True | rc 0 | 0.2 s
+possible | rooms 1 | components 1
+  1. 2 groups, forever: Top 1 1 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 7, 'pivots': 9, 'exact': 1, 'repairs': 0, 'planes': 88, 'piece_pairs': 15, 'seconds': 0.0}
+## slant_half_cells | expect solvable False | rc 0 | 0.1 s
+impossible | rooms 1 | components 1
+checker: holds {'nodes': 26, 'contradictions': 21}
+work: {'rooms': 1, 'regions': 26, 'steps': 8, 'splits': 5, 'cuts': 0, 'programs': 50, 'pivots': 116, 'exact': 36, 'repairs': 0, 'planes': 17, 'piece_pairs': 5, 'seconds': 0.005}
+## slant_six_sticks | expect solvable True | rc 0 | 0.1 s
+possible | rooms 1 | components 1
+  1. 6 groups, forever: Stick 2 1 4/35 1; Stick 3 -0.32624 0.428773 0; Stick 4 0 0.19868 -0.0890812; Stick 5 0 0.262564 -0.39488; Stick 6 -0.239284 0 -0.452549
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 28, 'pivots': 281, 'exact': 1, 'repairs': 0, 'planes': 186, 'piece_pairs': 15, 'seconds': 0.001}
+## slant_tunnel | expect solvable True | rc 0 | 0.1 s
+possible | rooms 1 | components 1
+  1. 2 groups, forever: Key 1 1
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 8, 'pivots': 16, 'exact': 1, 'repairs': 0, 'planes': 24, 'piece_pairs': 4, 'seconds': 0.0}
+## three_at_once | expect solvable True | rc 0 | 0.2 s
+possible | rooms 1 | components 1
+  1. 3 groups, forever: A 1 1/2 0; B 1/2 1 0
+checker: holds 
+work: {'rooms': 1, 'regions': 0, 'steps': 0, 'splits': 0, 'cuts': 0, 'programs': 56, 'pivots': 355, 'exact': 1, 'repairs': 0, 'planes': 280, 'piece_pairs': 64, 'seconds': 0.006}
+## three_at_once_barb | expect solvable False | rc 0 | 0.5 s
+impossible | rooms 1 | components 1
+checker: holds {'nodes': 110, 'contradictions': 97}
+work: {'rooms': 1, 'regions': 110, 'steps': 22, 'splits': 13, 'cuts': 0, 'programs': 251, 'pivots': 1114, 'exact': 144, 'repairs': 0, 'planes': 394, 'piece_pairs': 94, 'seconds': 0.008}
+## three_at_once_two_hands | expect solvable False | rc 0 | 0.3 s
+impossible | rooms 1 | components 1
+checker: holds {'nodes': 44, 'contradictions': 39}
+work: {'rooms': 1, 'regions': 44, 'steps': 10, 'splits': 5, 'cuts': 0, 'programs': 101, 'pivots': 324, 'exact': 66, 'repairs': 0, 'planes': 157, 'piece_pairs': 40, 'seconds': 0.005}
+## tiles_2x2 | expect solvable True | rc 0 | 0.2 s
+possible | rooms 11 | components 1
+  1. 2 groups: 2 0 -10000 0
+  2. 2 groups: 1 10000 0 0
+  3. 2 groups: 3 0 10000 0
+  4. 2 groups: 2 -10000 0 0
+  5. 2 groups: 1 0 -10000 0
+  6. 2 groups: 3 7500 0 0
+checker: holds 
+work: {'rooms': 11, 'regions': 1062, 'steps': 298, 'splits': 145, 'cuts': 16, 'programs': 2073, 'pivots': 7489, 'exact': 1371, 'repairs': 0, 'planes': 72, 'piece_pairs': 21, 'seconds': 0.038}
+## tiles_2x2_gap | expect solvable True | rc 0 | 0.2 s
+possible | rooms 7 | components 1
+  1. 3 groups: 1 400 0 0; 2 0 -10000 0
+  2. 3 groups: 1 9600 0 0; 3 0 400 0
+  3. 3 groups: 2 -400 0 0; 3 0 9600 0
+  4. 3 groups: 1 0 -400 0; 2 -9600 0 0
+  5. 3 groups: 1 0 -9600 0; 3 400 0 0
+  6. 2 groups: 3 7500 0 0
+checker: holds 
+work: {'rooms': 7, 'regions': 309, 'steps': 74, 'splits': 32, 'cuts': 7, 'programs': 690, 'pivots': 3008, 'exact': 390, 'repairs': 0, 'planes': 72, 'piece_pairs': 21, 'seconds': 0.014}
+## tiles_2x2_odd | expect solvable False | rc 0 | 0.2 s
+impossible | rooms 12 | components 1
+checker: holds {'nodes': 1709, 'contradictions': 1446}
+work: {'rooms': 12, 'regions': 1709, 'steps': 514, 'splits': 239, 'cuts': 24, 'programs': 2954, 'pivots': 12298, 'exact': 2247, 'repairs': 0, 'planes': 72, 'piece_pairs': 21, 'seconds': 0.065}
+## tiles_3x2 | expect solvable True | rc 0 | 1.7 s
+possible | rooms 113 | components 1
+  1. 2 groups: 3 0 -10000 0
+  2. 2 groups: 2 10000 0 0
+  3. 2 groups: 5 0 10000 0
+  4. 2 groups: 4 10000 0 0
+  5. 2 groups: 1 0 -10000 0
+  6. 2 groups: 2 -10000 0 0; 5 -10000 0 0
+  7. 2 groups: 3 0 10000 0
+  8. 2 groups: 4 10000 0 0
+  9. 2 groups: 2 0 -10000 0
+  10. 2 groups: 3 -10000 0 0
+  11. 2 groups: 4 0 10000 0
+  12. 2 groups: 1 10000 0 0; 2 10000 0 0
+  13. 2 groups: 5 0 -10000 0
+  14. 2 groups: 3 -10000 0 0
+  15. 2 groups: 1 0 10000 0
+  16. 2 groups: 5 10000 0 0
+  17. 2 groups: 3 0 -10000 0
+  18. 2 groups: 1 -10000 0 0; 4 -10000 0 0
+  19. 2 groups: 2 0 10000 0
+  20. 2 groups: 3 10000 0 0; 5 10000 0 0
+  21. 2 groups: 1 0 -10000 0
+  22. 2 groups: 2 -10
+## tiles_3x2_gap | expect solvable True | rc 0 | 10.8 s
+possible | rooms 226 | components 1
+  1. 6 groups: 1 -400/3 -400 0; 2 800/3 -400/3 0; 3 400/3 -400/3 0; 4 29200/3 0 0; 5 9600 0 0
+  2. 6 groups: 1 1840/3 -9600 0; 2 -560/3 880/3 0; 3 80/3 -560/3 0; 4 1760/3 320 0; 5 560 -160 0
+  3. 6 groups: 1 -480 0 0; 2 -10080 -160 0; 3 -160 320 0; 4 -320 80 0; 5 -160 160 0
+  4. 6 groups: 1 200 -100 0; 2 -100 100 0; 3 -300 100 0; 4 -200 9400 0; 5 -300 200 0
+  5. 6 groups: 1 9960 20 0; 2 20 -260 0; 3 60 -180 0; 4 40 40 0; 5 380 -200 0
+  6. 6 groups: 1 160 400 0; 2 -80 -9840 0; 3 400 -240 0; 4 -400 320 0; 5 80 -160 0
+  7. 6 groups: 1 -320 80 0; 2 160 0 0; 3 -160 320 0; 4 -9440 -160 0; 5 -160 160 0
+  8. 6 groups: 1 320 9280 0; 2 -160 320 0; 3 160 -320 0; 4 0 
+## universal_box_1 | expect solvable True | rc 0 | 1.6 s
+possible | rooms 9 | components 1
+  1. 3 groups: Comb 0 10000 0; Key 0 20000 0
+  2. 2 groups: Key 0 0 20000
+  3. 2 groups: Comb 0 -10000 0; Key 0 -10000 0
+  4. 2 groups: Plate 0 7500 0 0
+checker: holds 
+work: {'rooms': 9, 'regions': 666, 'steps': 170, 'splits': 83, 'cuts': 13, 'programs': 3993, 'pivots': 17646, 'exact': 845, 'repairs': 0, 'planes': 411, 'piece_pairs': 905, 'seconds': 0.061}
+## universal_box_1_stuck | expect solvable False | rc 0 | 1.3 s
+impossible | rooms 5 | components 1
+checker: holds {'nodes': 956, 'contradictions': 811}
+work: {'rooms': 5, 'regions': 956, 'steps': 282, 'splits': 135, 'cuts': 10, 'programs': 2831, 'pivots': 9909, 'exact': 1248, 'repairs': 0, 'planes': 401, 'piece_pairs': 861, 'seconds': 0.057}
+## universal_box_2_path | expect solvable True | rc 0 | 9.7 s
+possible | rooms 21 | components 1
+  1. 2 groups: Comb 100000 0 0
+  2. 3 groups: Comb 0 10000 0; Key 0 20000 0
+  3. 3 groups: Plate 1 10000 0 0; Key 0 0 50000
+  4. 3 groups: Comb 0 -10000 0; Key 0 -20000 0
+  5. 3 groups: Plate 1 -10000 0 0; Comb -40000 0 0
+  6. 3 groups: Plate 1 10000 0 0; Key 0 10000 0
+  7. 2 groups: Key 0 -10000 10000
+  8. 2 groups: Comb -40000 0 0
+  9. 3 groups: Plate 0 7500 0 0; Key 0 10000 0
+checker: holds 
+work: {'rooms': 21, 'regions': 1483, 'steps': 323, 'splits': 154, 'cuts': 37, 'programs': 35081, 'pivots': 216362, 'exact': 1827, 'repairs': 0, 'planes': 1125, 'piece_pairs': 3198, 'seconds': 0.443}

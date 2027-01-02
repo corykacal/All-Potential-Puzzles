@@ -1,5 +1,8 @@
 # Hidden parts that move on their own (UNFINISHED working notes)
 
+> **How far this got.** Short working notes, not a finished note. The criterion for loose parts that only block, `two_exits`, the need for feeling, the calm spell, settling and the two fiddling bounds are **Lean-accepted** in `proofs/ShakenBox.lean`. Hardness, the sharpness of the bounds, fair drift, tilting and the Chinese rings value are **draft**.
+
+
 Status of everything below: **draft**, nothing checked yet.
 
 Setup. Hidden box, pushes m. Loose parts: states fall into classes. Parts may drift anywhere in the class after each push. Look depends on the class.

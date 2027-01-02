@@ -1,4 +1,4 @@
-const {load,rigOf}=require(process.env.HOME+"/work/repo/lab/engine/load.js");
+const {load,rigOf}=require("../../lab/engine/load.js");
 const t=Date.now();
 try{
 const r=load(process.argv[2],{seed:+(process.argv[3]||42),level:+(process.argv[4]||0),size:+(process.argv[5]||1)});

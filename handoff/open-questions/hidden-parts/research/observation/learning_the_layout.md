@@ -1,5 +1,8 @@
 # How many pushes does it take to learn an unknown box?
 
+> **How far this got.** Short working notes, not a finished note. Results 1, 2, 3, 4 and 7 are **Lean-accepted** in `proofs/LearnLayout.lean`, with other constants than in the plan below. The Lean bounds are the valid ones: at most 8n+8 states in result 4. The rest is **draft**.
+
+
 UNFINISHED DRAFT. Statements below still have to be checked by program and in Lean.
 
 Plan of results (N states at most, d pushes, every push can be taken back, different pushes are taken back by different pushes):

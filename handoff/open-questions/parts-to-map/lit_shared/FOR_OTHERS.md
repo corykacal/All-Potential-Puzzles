@@ -30,7 +30,7 @@ Third version, updated as reading goes on. Status of each claim is given. "deriv
 - Exact chord: angle t moves v by at most 2 sin(t/2)|v_perp| (v_perp = distance from the axis).
 - Rodrigues with tilt vector w, |w| = t: R(w)v = v + w x v + e, |e| <= (1-cos t)|v_perp| + (t - sin t)|v_perp|, and the two parts are
   orthogonal, so |e| <= sqrt((1-cos t)^2 + (t-sin t)^2)|v_perp| <= t^2/2 |v_perp| for every t (derived: e^{it}-1-it has modulus <= t^2/2).
-  So "about |w|^2|v|/2" in the brief is a true upper bound for the exponential chart, for all t, no extra third-order term needed.
+  So "about |w|^2|v|/2" is a true upper bound for the exponential chart, for all t, no extra third-order term needed.
 - Two moving parts: errors add, one term per part (each with its own w and lever arm).
 
 ## 3. Pitfalls
@@ -67,14 +67,14 @@ Third version, updated as reading goes on. Status of each claim is given. "deriv
 
 ## 5. Test puzzles with known answers (ready to run)
 
-- **`~/work/lit/tests/*.json` (local only, no license), in the shared parts format.** Nine cubes of 3 to 6 parts with PUBLISHED levels (Chen, Wang, Song, Bickel, Computational design of
+- **Nine converted cubes (not in this repository, because the source has no license), in the shared parts format.** They have 3 to 6 parts with PUBLISHED levels (Chen, Wang, Song, Bickel, Computational design of
   high-level interlocking puzzles, SIGGRAPH 2022, code and 52 puzzle files at https://github.com/Linsanity81/High-LevelPuzzle). `expect.grid_level` is the fewest
   slides until some group is free (a slide = one group, one axis, any distance). Recomputed here with an independent search
   (`lit_shared/level.cpp`): 49 of 52 files read and every level agrees with the published one, 3 files are not in the plain format.
   Cells are 10000 um and every outer face is pulled in by 150 um. Boxes are ALL maximal boxes, so the shrink is exact.
   Small ones first: k4_4cube_level5 (33 boxes), k3_4cube_level8 (24), k3_6cube_level3, owl_level7, k3_5cube_level11, k6_5cube_level13, k4_5cube_level16, k5_6cube_level27 (105).
   By `grid_motion` (Lean) the continuous slide answer must be "solvable", and nothing comes off in fewer grid moves. Few grid states (17 to 70), so the map should be small.
-  Convert more: `python3 -I ~/work/lit/puz2json.py FILE.puz ORDER OUT.json SHRINK LEVEL` (ORDER is printed by `level`).
+  Convert more: `python3 -I puz2json.py FILE.puz ORDER OUT.json SHRINK LEVEL` (ORDER is printed by `level`).
   The repository shows an MIT badge but ships no license file, so do not commit these files. Commit the converter and the link.
 - **Three at once** (ready: `examples/three_at_once*.json`, maker `three_at_once.py`). Flat ring of three parts with slanted pegs, one held still with the plates. Loose A and B must move
   at once, A along (2,1) and B along (1,2). Glue B to C, or widen one peg: impossible. slides.py gives all three right answers in under a second.

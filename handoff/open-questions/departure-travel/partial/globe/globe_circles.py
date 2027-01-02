@@ -1,7 +1,8 @@
 """Price of one tour that runs once around each of a few great circles.
 
-Backs the table in research/travel/frame_exact.md. Needs numpy.
-Run: python -B lab/globe_circles.py 3      (also 6, and 9 for a longer run)
+Draft. No note describes it yet, see the README two folders up. Rounding is not
+tracked, so "certified" below means up to floating point. Needs numpy.
+Run: python -B partial/globe/globe_circles.py 3      (also 6; the run with 9 was never finished)
 
 A repeatable play gives each arc of length l a signed roll b and costs at
 least sqrt(l^2 + b^2). Around a face the rolls add up to its area minus 2 pi

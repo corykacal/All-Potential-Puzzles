@@ -1,3 +1,7 @@
+# Small windows on turning puzzles
+
+> **How far this got.** Short working notes, not a finished note. Result 1 is **Lean-accepted** in `proofs/Windows.lean`. Results 2 to 7 are **draft**, and the small tables are **computed** by `lab/windows_on_turns.py`.
+
 UNFINISHED NOTES (to be rewritten)
 
 Plan of results, proofs sketched:

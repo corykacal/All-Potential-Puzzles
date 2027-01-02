@@ -1,4 +1,7 @@
 # When can a puzzle be solved blind?
+
+> **How far this got.** Short working notes, not a finished note. Statement 2 for one stop per push, the prime number case and the pair test are **Lean-accepted** in `proofs/BlindLists.lean`. The rest is **draft**, or **computed** where it says so.
+
 UNFINISHED. Ideas not yet checked:
 
 1. Reversible box: each push is a partial one-to-one map with its exact reverse; a blocked push stays. Every state then has exactly two

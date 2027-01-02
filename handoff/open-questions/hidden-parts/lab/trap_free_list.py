@@ -1,7 +1,7 @@
 """Longest shortest list that passes through the goal from every state of a puzzle without a trap.
 
 A puzzle has N states outside the goal and every one is at most D pushes from the goal. The note
-research/observation/hidden_puzzles_prior.md proves that N*D - D*(D-1)/2 pushes always suffice and
+research/observation/price_of_hiding.md states that N*D - D*(D-1)/2 pushes always suffice and
 that a reversible puzzle needs them. This program checks the lower example for small N and D and
 the upper bound on random puzzles. Run: python3 -B trap_free_list.py
 """

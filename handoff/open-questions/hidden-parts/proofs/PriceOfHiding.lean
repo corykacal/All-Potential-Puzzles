@@ -1,4 +1,28 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+Prepend `HiddenDefs.lean`.
+
+Hiding costs only time when a puzzle has no trap.
+
+A trap is a push from a state that can still be solved to one that can't. Reversible puzzles have
+none. The goal is visible.
+
+* `one_list`. Without traps one fixed list of pushes passes through the goal from every state that can
+  be solved, also when blocked pushes are silent.
+* `hidden_iff_open`, `feel_iff_open`, `hush_iff_open`. So the hidden puzzle can surely be won exactly
+  when every possible start can be solved in the open.
+* `list_bound`. If n unsolved states can be solved with at most D pushes each, one list of at most
+  min 1 D + min 2 D + ... + min n D pushes serves all of them.
+
+* `Tree.lower` and `Tree.within`. A lower bound for trees. One token sits at a place of a tree, and
+  for each passage one push exchanges the places at its two ends. Every plan that surely wins needs,
+  for some start, at least as many pushes as the depths of all places other than the root add up to.
+
+For D = n the bound is that of Rystsov (1997) for automata with a zero state. A path with many leaves at
+its end has the depth sum D n - D (D - 1) / 2, so `list_bound` is reached there. This last step is
+arithmetic in the note `research/observation/price_of_hiding.md` and is not in this file.
+-/
+
 namespace PriceOfHiding
 open HiddenPlay
 
@@ -368,3 +392,307 @@ theorem list_bound (nt : NoTrap B goal) (U : List S) (ndU : U.Nodup)
 
 end Greedy
 end PriceOfHiding
+
+namespace PriceOfHiding
+open HiddenPlay
+
+variable {A : Type}
+
+/-! ### Trees: the bound is reached -/
+
+theorem sumW_congr {f g : Nat → Nat} : ∀ N, (∀ q, 1 ≤ q → q ≤ N → f q = g q) → sumW f N = sumW g N
+  | 0, _ => rfl
+  | N + 1, h => by
+    simp only [sumW]
+    rw [sumW_congr N fun q h1 h2 => h q h1 (by omega), h (N + 1) (by omega) (Nat.le_refl _)]
+
+theorem sumW_one {f g : Nat → Nat} {c : Nat} (c1 : 1 ≤ c) : ∀ N, c ≤ N →
+    (∀ q, 1 ≤ q → q ≤ N → q ≠ c → f q = g q) → sumW f N + g c = sumW g N + f c
+  | 0, h, _ => absurd h (by omega)
+  | N + 1, h, same => by
+    simp only [sumW]
+    by_cases e : c = N + 1
+    · rw [sumW_congr N fun q h1 h2 => same q h1 (by omega) (by omega), e]; omega
+    · rw [same (N + 1) (by omega) (Nat.le_refl _) (Ne.symm e)]
+      have := sumW_one c1 N (by omega) fun q h1 h2 ne => same q h1 (by omega) ne
+      omega
+
+theorem sumW_two {f g : Nat → Nat} {c p N : Nat} (c1 : 1 ≤ c) (cN : c ≤ N) (p1 : 1 ≤ p) (pN : p ≤ N)
+    (cp : c ≠ p) (same : ∀ q, 1 ≤ q → q ≤ N → q ≠ c → q ≠ p → f q = g q) :
+    sumW f N + g c + g p = sumW g N + f c + f p := by
+  let h := fun q => if q = c then g c else f q
+  have a := sumW_one (f := f) (g := h) c1 N cN fun q _ _ ne => by simp only [h, if_neg ne]
+  have b := sumW_one (f := h) (g := g) p1 N pN fun q h1 h2 ne => by
+    by_cases e : q = c
+    · simp only [h, if_pos e]; rw [e]
+    · simp only [h, if_neg e]; exact same q h1 h2 e ne
+  simp only [h, if_pos rfl, if_neg (Ne.symm cp)] at a b
+  omega
+
+theorem sumW_zero {f : Nat → Nat} : ∀ N, (∀ q, 1 ≤ q → q ≤ N → f q = 0) → sumW f N = 0
+  | 0, _ => rfl
+  | N + 1, h => by
+    simp only [sumW]
+    rw [sumW_zero N fun q h1 h2 => h q h1 (by omega), h (N + 1) (by omega) (Nat.le_refl _)]
+
+theorem sumW_pos {f : Nat → Nat} (N : Nat) (h : sumW f N ≠ 0) : ∃ q, 1 ≤ q ∧ q ≤ N ∧ f q ≠ 0 :=
+  Classical.byContradiction fun n => h (sumW_zero N fun q h1 h2 =>
+    Classical.byContradiction fun e => n ⟨q, h1, h2, e⟩)
+
+/-- A tree whose places are `0, 1, ..., N`. The root `0` is the goal, `par c` is the place next to
+`c` on the way to the root, and `dep c` is the number of steps from `c` to the root. -/
+structure Tree where
+  N : Nat
+  par : Nat → Nat
+  dep : Nat → Nat
+  dep_root : dep 0 = 0
+  dep_par : ∀ c, 1 ≤ c → dep c = dep (par c) + 1
+  par_lt : ∀ c, 1 ≤ c → par c < c
+
+/-- Exchange `c` and `p`. -/
+def swapAt (c p s : Nat) : Nat := if s = c then p else if s = p then c else s
+
+theorem swapAt_twice {c p : Nat} (s : Nat) : swapAt c p (swapAt c p s) = s := by
+  unfold swapAt
+  by_cases h1 : s = c
+  · subst h1; by_cases h2 : p = s <;> simp [h2]
+  · by_cases h2 : s = p
+    · subst h2; simp [h1]
+    · simp [h1, h2]
+
+/-- Push `m` exchanges the token between place `m` and the place next to it towards the root. It
+is never blocked. Pushes with no place do nothing. -/
+def Tree.move (T : Tree) (m s : Nat) : Nat :=
+  if 1 ≤ m ∧ m ≤ T.N then swapAt m (T.par m) s else s
+
+theorem Tree.move_twice (T : Tree) (m s : Nat) : T.move m (T.move m s) = s := by
+  unfold Tree.move
+  by_cases h : 1 ≤ m ∧ m ≤ T.N
+  · simp only [if_pos h]; exact swapAt_twice s
+  · simp only [if_neg h]
+
+/-- The tree as a hidden puzzle. One token sits at a place. Only the root can be seen. -/
+def Tree.box (T : Tree) : Hidden Nat Nat Bool where
+  go m s := some (T.move m s)
+  see s := decide (s = 0)
+
+theorem Tree.reversible (T : Tree) : T.box.Reversible :=
+  ⟨id, fun m s t h => by
+    simp only [Tree.box, Option.some.injEq] at h
+    simp only [Tree.box, id, ← h, Tree.move_twice]⟩
+
+theorem Tree.step (T : Tree) (m s : Nat) : T.box.step m s = T.move m s := rfl
+
+theorem Tree.move_range (T : Tree) {m s : Nat} (h : s ≤ T.N) : T.move m s ≤ T.N := by
+  unfold Tree.move swapAt
+  by_cases c : 1 ≤ m ∧ m ≤ T.N
+  · have := T.par_lt m c.1
+    simp only [if_pos c]
+    split <;> (try split) <;> omega
+  · simp only [if_neg c]; exact h
+
+/-- The weight of a set `Q` of places: the sum of their depths. -/
+def Tree.weight (T : Tree) (Q : Nat → Bool) : Nat :=
+  sumW (fun q => if Q q = true then T.dep q else 0) T.N
+
+/-- The places of the tokens that have not yet reached the root, after push `m`. -/
+def Tree.after (T : Tree) (m : Nat) (Q : Nat → Bool) (q : Nat) : Bool :=
+  decide (q ≠ 0) && Q (T.move m q)
+
+/-- **One push lowers the weight by at most one.** -/
+theorem Tree.weight_after (T : Tree) (m : Nat) (Q : Nat → Bool) (Q0 : Q 0 = false) :
+    T.weight Q ≤ T.weight (T.after m Q) + 1 := by
+  unfold Tree.weight
+  by_cases c : 1 ≤ m ∧ m ≤ T.N
+  · have pl := T.par_lt m c.1
+    have dp := T.dep_par m c.1
+    have mv : ∀ q, T.move m q = swapAt m (T.par m) q := fun q => by simp only [Tree.move, if_pos c]
+    have other : ∀ q, 1 ≤ q → q ≤ T.N → q ≠ m → q ≠ T.par m →
+        (if Q q = true then T.dep q else 0) = (if T.after m Q q = true then T.dep q else 0) :=
+      fun q h1 _ n1 n2 => by
+        have : T.after m Q q = Q q := by
+          simp only [Tree.after, mv, swapAt, if_neg n1, if_neg n2]
+          have : q ≠ 0 := by omega
+          simp [this]
+        rw [this]
+    by_cases p0 : T.par m = 0
+    · have := sumW_one (f := fun q => if Q q = true then T.dep q else 0)
+        (g := fun q => if T.after m Q q = true then T.dep q else 0) c.1 T.N c.2
+        fun q h1 h2 ne => other q h1 h2 ne (by omega)
+      have am : T.after m Q m = false := by
+        simp [Tree.after, mv, swapAt, p0, Q0]
+      dsimp only at this
+      rw [am] at this
+      rw [p0, T.dep_root] at dp
+      have z : (if false = true then T.dep m else 0) = 0 := rfl
+      have o : (if Q m = true then T.dep m else 0) ≤ 1 := by split <;> omega
+      omega
+    · have := sumW_two (f := fun q => if Q q = true then T.dep q else 0)
+        (g := fun q => if T.after m Q q = true then T.dep q else 0) c.1 c.2 (by omega) (by omega)
+        (by omega) other
+      have am : T.after m Q m = Q (T.par m) := by
+        have : m ≠ 0 := by omega
+        simp [Tree.after, mv, swapAt, this]
+      have ap : T.after m Q (T.par m) = Q m := by
+        have : T.par m ≠ m := by omega
+        simp [Tree.after, mv, swapAt, this, p0]
+      dsimp only at this
+      rw [am, ap] at this
+      split at this <;> split at this <;> omega
+  · have : sumW (fun q => if Q q = true then T.dep q else 0) T.N =
+        sumW (fun q => if T.after m Q q = true then T.dep q else 0) T.N :=
+      sumW_congr T.N fun q h1 _ => by
+        have : q ≠ 0 := by omega
+        simp [Tree.after, Tree.move, c, this]
+    omega
+
+
+theorem Tree.after_true {T : Tree} {m : Nat} {Q : Nat → Bool} {q : Nat} (h : T.after m Q q = true) :
+    q ≠ 0 ∧ Q (T.move m q) = true := by
+  simpa [Tree.after] using h
+
+/-- **Every plan pays the weight.** Follow all tokens in `Q` at once. Tokens that are not at the
+root all give the same answer, so they follow the same branch of the plan, and each push lowers
+their weight by at most one. -/
+theorem Tree.plan_weight (T : Tree) {answer : Nat → Nat → A}
+    (hans : ∀ m s t, T.box.step m s ≠ 0 → T.box.step m t ≠ 0 → answer m s = answer m t) :
+    ∀ (p : Plan Nat A) (Q : Nat → Bool), Q 0 = false → (∀ q, Q q = true → q ≤ T.N) →
+      (∀ q, Q q = true → p.last T.box answer q = 0) →
+      T.weight Q = 0 ∨ ∃ q, Q q = true ∧ T.weight Q ≤ p.cost T.box answer q
+  | .stop, Q, Q0, _, hl => by
+    left
+    apply sumW_zero
+    intro q h1 _
+    have : Q q = false := by
+      cases e : Q q with
+      | false => rfl
+      | true => have := hl q e; simp only [Plan.last] at this; omega
+    simp [this]
+  | .push m next, Q, Q0, range, hl => by
+    have key := T.weight_after m Q Q0
+    have claim : T.weight (T.after m Q) = 0 ∨ ∃ q, T.after m Q q = true ∧
+        T.weight (T.after m Q) + 1 ≤ (Plan.push m next).cost T.box answer (T.move m q) := by
+      by_cases h : ∃ q1, T.after m Q q1 = true
+      · obtain ⟨q1, h1⟩ := h
+        have shared : ∀ q, T.after m Q q = true →
+            answer m (T.move m q) = answer m (T.move m q1) := fun q hq =>
+          hans m _ _ (by rw [Tree.step, Tree.move_twice]; exact (Tree.after_true hq).1)
+            (by rw [Tree.step, Tree.move_twice]; exact (Tree.after_true h1).1)
+        have ih := Tree.plan_weight T hans (next (answer m (T.move m q1))) (T.after m Q)
+          (by simp [Tree.after])
+          (fun q hq => by
+            have := T.move_range (m := m) (range _ (Tree.after_true hq).2)
+            rwa [Tree.move_twice] at this)
+          (fun q hq => by
+            have := hl _ (Tree.after_true hq).2
+            simp only [Plan.last] at this
+            rwa [shared q hq, Tree.step, Tree.move_twice] at this)
+        rcases ih with z | ⟨q, hq, hc⟩
+        · exact Or.inl z
+        · refine Or.inr ⟨q, hq, ?_⟩
+          show _ ≤ (next (answer m (T.move m q))).cost T.box answer (T.box.step m (T.move m q)) + 1
+          rw [shared q hq, Tree.step, Tree.move_twice]
+          omega
+      · left
+        apply sumW_zero
+        intro q _ _
+        have : T.after m Q q = false := by
+          cases e : T.after m Q q with
+          | false => rfl
+          | true => exact absurd ⟨q, e⟩ h
+        simp [this]
+    rcases claim with z | ⟨q, hq, hc⟩
+    · by_cases w0 : T.weight Q = 0
+      · exact Or.inl w0
+      · obtain ⟨q, _, _, hq⟩ := sumW_pos T.N w0
+        have : Q q = true := by
+          cases e : Q q with
+          | false => simp [e] at hq
+          | true => rfl
+        refine Or.inr ⟨q, this, ?_⟩
+        show _ ≤ _ + 1
+        omega
+    · exact Or.inr ⟨T.move m q, (Tree.after_true hq).2, by omega⟩
+
+/-- **Lower bound on trees.** The token starts at any place other than the root. Every plan that
+is sure to bring it to the root needs, for some start, at least the sum of all depths. -/
+theorem Tree.lower (T : Tree) {answer : Nat → Nat → A}
+    (hans : ∀ m s t, T.box.step m s ≠ 0 → T.box.step m t ≠ 0 → answer m s = answer m t)
+    (N1 : 1 ≤ T.N) (f : Bool → Plan Nat A)
+    (win : Wins T.box answer (fun s => 1 ≤ s ∧ s ≤ T.N) (fun s => s = 0) f) :
+    ∃ s, (1 ≤ s ∧ s ≤ T.N) ∧ sumW T.dep T.N ≤ (f (T.box.see s)).cost T.box answer s := by
+  let Q : Nat → Bool := fun q => decide (1 ≤ q ∧ q ≤ T.N)
+  have seen : ∀ q, Q q = true → T.box.see q = false := fun q hq => by
+    simp only [Q, decide_eq_true_eq] at hq
+    have : q ≠ 0 := by omega
+    simp [Tree.box, this]
+  have wt : T.weight Q = sumW T.dep T.N :=
+    sumW_congr T.N fun q h1 h2 => by simp [Q, h1, h2]
+  have := T.plan_weight hans (f false) Q (by simp [Q]) (fun q hq => by
+      simp only [Q, decide_eq_true_eq] at hq; exact hq.2)
+    (fun q hq => by
+      have := win q (by simpa [Q] using hq)
+      rwa [seen q hq] at this)
+  rcases this with z | ⟨q, hq, hc⟩
+  · refine ⟨1, ⟨Nat.le_refl _, N1⟩, ?_⟩
+    rw [← wt, z]; exact Nat.zero_le _
+  · refine ⟨q, by simpa [Q] using hq, ?_⟩
+    rw [seen q hq, ← wt]; exact hc
+
+theorem Tree.feel_same (T : Tree) (m s t : Nat) (hs : T.box.step m s ≠ 0)
+    (ht : T.box.step m t ≠ 0) : T.box.feel m s = T.box.feel m t := by
+  simp only [Hidden.feel]
+  have a : T.box.see (T.box.step m s) = false := decide_eq_false hs
+  have b : T.box.see (T.box.step m t) = false := decide_eq_false ht
+  rw [a, b]; rfl
+
+theorem Tree.hush_same (T : Tree) (m s t : Nat) (hs : T.box.step m s ≠ 0)
+    (ht : T.box.step m t ≠ 0) : T.box.hush m s = T.box.hush m t := by
+  have a : T.box.see (T.box.step m s) = false := decide_eq_false hs
+  have b : T.box.see (T.box.step m t) = false := decide_eq_false ht
+  simp only [Hidden.hush]; rw [a, b]
+
+/-- From every place the way to the root takes `dep` pushes. -/
+theorem Tree.within (T : Tree) : ∀ n s, s ≤ n → s ≤ T.N →
+    Within T.box (fun s => s = 0) (T.dep s) s
+  | 0, s, h, _ => by
+    have : s = 0 := by omega
+    subst this; rw [T.dep_root]; exact ⟨[], Nat.le_refl _, rfl⟩
+  | n + 1, s, h, hN => by
+    by_cases s0 : s = 0
+    · subst s0; rw [T.dep_root]; exact ⟨[], Nat.le_refl _, rfl⟩
+    · have pl := T.par_lt s (by omega)
+      obtain ⟨w, hl, hw⟩ := Tree.within T n (T.par s) (by omega) (by omega)
+      refine ⟨s :: w, ?_, ?_⟩
+      · rw [T.dep_par s (by omega)]; simp only [List.length_cons]; omega
+      · show T.box.run w (T.box.step s s) = 0
+        have : T.box.step s s = T.par s := by
+          rw [Tree.step]; simp [Tree.move, swapAt, hN, show 1 ≤ s by omega]
+        rw [this]; exact hw
+
+/-- Places beyond `N` never move. -/
+theorem Tree.run_out (T : Tree) : ∀ (w : List Nat) (s : Nat), T.N < s → T.box.run w s = s
+  | [], _, _ => rfl
+  | m :: w, s, h => by
+    show T.box.run w (T.box.step m s) = s
+    have : T.box.step m s = s := by
+      rw [Tree.step]; unfold Tree.move swapAt
+      split
+      · rename_i c
+        have := T.par_lt m c.1
+        rw [if_neg (by omega), if_neg (by omega)]
+      · rfl
+    rw [this]; exact Tree.run_out T w s h
+
+end PriceOfHiding
+
+#print axioms PriceOfHiding.one_list
+#print axioms PriceOfHiding.hidden_iff_open
+#print axioms PriceOfHiding.feel_iff_open
+#print axioms PriceOfHiding.hush_iff_open
+#print axioms PriceOfHiding.greedy
+#print axioms PriceOfHiding.list_bound
+#print axioms PriceOfHiding.Tree.lower
+#print axioms PriceOfHiding.Tree.feel_same
+#print axioms PriceOfHiding.Tree.hush_same
+#print axioms PriceOfHiding.Tree.within

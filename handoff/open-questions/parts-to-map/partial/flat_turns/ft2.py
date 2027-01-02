@@ -1,7 +1,7 @@
-import sys,time; sys.path.insert(0,'/root/work/flatturns/lab/parts_map')
+import sys,time; sys.path.insert(0,'../../lab/parts_map')
 from flat_turns import *
-exec(open('/tmp/ft1.py').read().split("d=math.hypot")[0].split("import math\n",1)[1])
-exec("def corner"+open('/tmp/ft1.py').read().split("def corner")[1].split("lim=")[0])
+exec(open('./ft1.py').read().split("d=math.hypot")[0].split("import math\n",1)[1])
+exec("def corner"+open('./ft1.py').read().split("def corner")[1].split("lim=")[0])
 t=time.time()
 g,b,runs=critical(lambda s:rect_room(10,10,s,s),14,15,1e-8,grows='good'); print('square',g,b,math.sqrt(200),b<=math.sqrt(200)<=g,len(runs),time.time()-t)
 g,b,runs=critical(lambda s:rect_room(17,6,s,s+1),17.1,20,1e-8,grows='good'); print('rect',g,b,math.hypot(17,6),b<=math.hypot(17,6)<=g,len(runs),time.time()-t)

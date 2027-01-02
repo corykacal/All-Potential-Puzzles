@@ -1,5 +1,8 @@
 # One box that hides any rules
 
+> **How far this got.** Short working notes, not a finished note. Points 1, 2, 4 for visible positions, 5 and the logic of 3 are **Lean-accepted** in `proofs/HiddenBox.lean`. A solid version of the tight box in point 3 is unfinished (`partial/hidden_parts/onebox/`). Point 6 and the value 2N-2 are **unchecked**.
+
+
 **Status: UNFINISHED. Plan and half proofs.**
 
 1. Transfer. Machine with full states X, map phi to the states of a hidden puzzle, a request m works iff some legal motion leads from x to y with go m (phi x) = phi y. Every plan ends at matching states with equal cost and equal answers, whatever the hidden parts do. "Nothing jams" is used only for the refused answers, so only for the direction puzzle to machine. With jams allowed the start is always a possible end, so nothing can be promised.

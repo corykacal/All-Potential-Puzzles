@@ -1,4 +1,4 @@
-import sys,json,time; sys.path.insert(0,'/root/work/flatturns/lab/parts_map')
+import sys,json,time; sys.path.insert(0,'../../lab/parts_map')
 from flat_turns import *
 def gear_model(d,doors=False,eps=.08,layers=('flange','stem'),per=8):
     lay=d['layout']; G=lay['gears']; L=d['rule']['L']/360; cuts=d['cuts']; pu=None

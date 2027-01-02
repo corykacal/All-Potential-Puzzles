@@ -1,4 +1,7 @@
 # UNFINISHED: how many pushes does a maze with invisible walls cost?
+
+> **How far this got.** Short working notes, not a finished note. The bounds E+N-2 and E+N-3, the bound for k walls and the exact price of separate ways are **Lean-accepted** in `proofs/WallsByTouch.lean`. The price of complete graphs, plane maps and ladders is **draft**. The tables are **computed** by `lab/walls_by_touch.cpp`.
+
 Raw results so far (proofs being written):
 * General bound E+N-2 (potential: untried passages + unvisited rooms + length of the way back), E+N-3 for N>=3.
 * Complete graph: exactly E+N-3 for N>=3 (rule: a passage into a new room opens only if it is the last one).

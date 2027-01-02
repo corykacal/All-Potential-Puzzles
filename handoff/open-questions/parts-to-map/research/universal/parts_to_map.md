@@ -112,7 +112,7 @@ A cap is needed, because a play of 0.2 mm and a real step of 0.2 mm are the same
 
 ## Earlier work
 
-[Schweikard and Schwarzer](https://research.uni-luebeck.de/en/publications/detecting-geometric-infeasibility/) search one component of a plane arrangement exactly for sliding assemblies with many parts, and prove that parts cannot be removed. Only the abstract was read. [Schwartz and Sharir](https://www.math.tau.ac.il/~michas/ss2.pdf) give finite maps for all rigid motions, and [Davis](https://cs.nyu.edu/~ed1/papers/path.pdf) computable tolerances that keep configuration spaces close. A short search found no earlier result for the corollary with all holes, the certified tight version, or the interval for uneven errors.
+[Schweikard and Schwarzer](https://research.uni-luebeck.de/en/publications/detecting-geometric-infeasibility/) already had the search itself in 1998: one convex region for every pair of sliding parts, a linear program for every choice, and one pair changed at a time, with a proof in both directions. The body of the paper was read in extracted text. So the search through rooms is theirs. [Earlier work](../background/parts_to_map_prior.md) compares the rest piece by piece. [Schwartz and Sharir](https://www.math.tau.ac.il/~michas/ss2.pdf) give finite maps for all rigid motions, and [Davis](https://cs.nyu.edu/~ed1/papers/path.pdf) computable tolerances that keep configuration spaces close. A short search found no earlier result for the corollary with all holes, the certified tight version, or the interval for uneven errors.
 
 ## Not covered
 

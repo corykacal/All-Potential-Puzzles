@@ -1,4 +1,4 @@
-import sys; sys.argv=['x']; exec(open('/tmp/fb.py').read().split("if __name__")[0])
+import sys; sys.argv=['x']; exec(open('./fb.py').read().split("if __name__")[0])
 cellsof=[frozenset(p['cells']) for p in pl]
 def rule(blocked):
     ok=[not (c&blocked) for c in cellsof]; comp={}; n=0

@@ -1,5 +1,8 @@
 # What is already published about puzzles with hidden parts
 
+> **How far this got.** Short working notes, not a finished note. **Unchecked** literature notes. Most sources were seen only as abstracts or summaries.
+
+
 **Unfinished. First pass over the eight questions.**
 
 | Claim | Published? | Closest source |

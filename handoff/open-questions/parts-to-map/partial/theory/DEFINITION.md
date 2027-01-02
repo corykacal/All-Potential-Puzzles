@@ -78,7 +78,7 @@ Rule: report the classes of a TIGHT VERSION whose map is certified to be the sam
 Old fields "stops" and "links":[{a,b,parts,dir}] = the special case: stops are the classes of freedom 0, and every slide between two stops
 gives one link {a,b,parts that move,dir}.
 
-## 8. Worked examples (checked by ~/work/theory/classes.py, key.py; whole-number boxes, plane)
+## 8. Worked examples (checked by classes.py, key.py; whole-number boxes, plane)
 A. One unit square in an L tray, lanes [0,3]x[0,1] and [0,1]x[0,3]. 3 stops (both ends, corner), 2 slides. Short map: slide - corner - slide.
 B. Two unit squares in the same tray. 2 components (who is first), each: 8 stops, 10 slides, 3 areas (8 - 10 + 3 = 1, no loop).
    Short map of one component: area(both in one lane) - junction - area(one in each lane) - junction - area(both in the other lane).

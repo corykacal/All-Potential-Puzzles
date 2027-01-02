@@ -1,5 +1,5 @@
 import json,math,sys,subprocess,itertools,time; import numpy as np
-sys.path.insert(0,'/root/work/flatturns/lab/parts_map'); from flat_turns import clean
+sys.path.insert(0,'../../lab/parts_map'); from flat_turns import clean
 def sdist(poly,Z):
     v=np.array(clean(poly)); e=np.roll(v,-1,0)-v; out=np.full(len(Z),1e9); wn=np.zeros(len(Z),bool)
     for a,d in zip(v,e):
@@ -26,7 +26,7 @@ def tables(d,h=.5,q=.08,D=36.25,R=20.0):
         res.append((outer,inner))
     return res
 if __name__=='__main__':
-    t=time.time(); d=json.load(open('/tmp/moon.json')); T=tables(d); print(time.time()-t); np.savez('/tmp/moonT.npz',**{'o%d'%k:x[0] for k,x in enumerate(T)},**{'i%d'%k:x[1] for k,x in enumerate(T)})
+    t=time.time(); d=json.load(open('./moon.json')); T=tables(d); print(time.time()-t); np.savez('./moonT.npz',**{'o%d'%k:x[0] for k,x in enumerate(T)},**{'i%d'%k:x[1] for k,x in enumerate(T)})
     for k,(o,i) in enumerate(T):
         print(k,o.mean(),i.mean(),(i&~o).sum()); 
         for a in range(0,720,20): print(''.join('#' if i[a,b] else '.' if not o[a,b] else '?' for b in range(0,720,10))) if k==0 else None

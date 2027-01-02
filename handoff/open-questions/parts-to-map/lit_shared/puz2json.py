@@ -29,6 +29,6 @@ def main(f,order,out,shrink,level):
         b=[[U*x+e for x in a]+[U*x-e for x in c] for a,c in maximal(A==k)]
         parts.append({"name":"P%d"%k,**({"fixed":True} if k==1 else {}),"boxes":b})
     json.dump({"name":out.split("/")[-1][:-5],"unit":"um","cell":U,"shrink":e,"parts":parts,"start":{},"goal":{"out":"any"},
-      "expect":{"grid_level":int(level),"solvable":True,"source":"Chen, Wang, Song, Bickel 2022, https://github.com/Linsanity81/High-LevelPuzzle ; level recomputed by ~/work/lit/level.cpp"}},open(out,"w"))
+      "expect":{"grid_level":int(level),"solvable":True,"source":"Chen, Wang, Song, Bickel 2022, https://github.com/Linsanity81/High-LevelPuzzle ; level recomputed by level.cpp"}},open(out,"w"))
     return sum(len(p["boxes"]) for p in parts)
 if __name__=="__main__": print(sys.argv[1].split("/")[-1],main(*sys.argv[1:]),"boxes")

@@ -1,5 +1,8 @@
 # UNFINISHED. Which hidden puzzles are truly harder than the same puzzle in the open?
 
+> **How far this got.** Short working notes, not a finished note. The upper bound of A1 and the statement that hiding changes nothing without traps are **Lean-accepted** in `proofs/PriceOfHiding.lean`, and so is a lower bound for trees. A2 to A6 and all of part B are **draft**.
+
+
 Working notes. n = number of unsolved states, D = largest open distance to the goal, D >= 1.
 
 ## Part A (moves), plan

@@ -1,4 +1,4 @@
-const {load,rigOf}=require(process.env.HOME+"/work/repo/lab/engine/load.js");
+const {load,rigOf}=require("../../lab/engine/load.js");
 const r=load(process.argv[2],{seed:42,level:+process.argv[3],size:+(process.argv[4]||0)}).result;
 console.log(Object.keys(r).join(), r.metric,r.secondary); console.log(JSON.stringify(r.layout).slice(0,1500)); console.log(JSON.stringify(r.path).slice(0,300));
 console.log(r.startText,'|',r.winText,'|',r.setupText,'|',r.rules,'|',r.solution);

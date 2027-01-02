@@ -2,7 +2,25 @@
 /-!
 Prepend `HiddenDefs.lean`.
 
-UNFINISHED.
+Hidden parts that move on their own. After each push the loose parts of a box may shift, unseen.
+
+* `sure_iff`. The general test for a sure win when the loose parts move as badly as possible.
+* `careful_play`, `held_for_ever`, `loose_iff`. Suppose the loose parts can go to every place and only
+  block pushes, blocked pushes are felt, and the goal is seen. Then the player surely wins from every
+  start exactly when every class has a way to the goal whose pushes work from every place of the
+  loose parts. A class is a state without the places of its loose parts.
+* `two_exits`. One of two exits is always open, and still no plan is sure to get out.
+* `feeling_needed`. With loose parts it matters that a blocked push is felt.
+* `calm_spell`. Repeating one good list wins as soon as the parts keep still for 2 L - 1 pushes in a row.
+* `settling`. One move that settles the loose parts before each push turns the box into an ordinary one.
+* `fiddling`, `failures`. Pushing at random opens every box without traps. With d pushes and a goal at most
+  D pushes away it takes at most d + d^2 + ... + d^D pushes on average.
+* `paired_fiddling`. If every push has its own reversal, d n (n + 1) / 2 pushes are enough on average, for n
+  states outside the goal.
+
+Random walks on undirected graphs are classical (Aleliunas and others 1979). That the bounds of `fiddling`
+and `paired_fiddling` are reached is only in the note and not in this file. Force, friction and the real
+chances of a shaken box are not covered.
 -/
 
 namespace HiddenPlay

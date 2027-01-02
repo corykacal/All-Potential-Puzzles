@@ -1,4 +1,10 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
+/-!
+Shared definitions for puzzles with hidden parts. Put this file in front of `BlindLists.lean`,
+`FairBoxes.lean`, `HiddenBox.lean`, `LearnLayout.lean`, `PriceOfHiding.lean`, `ShakenBox.lean`,
+`WallsByTouch.lean` and `Windows.lean`. It proves nothing by itself.
+-/
+
 namespace HiddenPlay
 
 /-- A puzzle in a closed box. `S` are its states: the arrangement of the parts and also everything

@@ -1,5 +1,24 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
-/- UNFINISHED. Prepend HiddenDefs.lean, PlatesOnRods.lean, OneLatch.lean -/
+/-!
+Prepend `HiddenDefs.lean`, `PlatesOnRods.lean` and `OneLatch.lean`, in this order.
+
+One closed box can hide every set of rules, and it tells the player nothing more than the puzzle does.
+
+* `transfer`, `same_wins`, `cant_tell`. A machine with hidden parts plays a hidden puzzle. If nothing
+  jams, every plan has the same answers, the same end and the same number of requests in both.
+  `jams_spoil` says that without this assumption no plan can promise anything.
+* `hidden_box`. Cover the switches of the box of `OneLatch.lean`. For N positions it has
+  3 N^2 + 4 N - 8 solid parts, and it is the puzzle with hidden rules for all settings at once.
+* `dial_box`. The same when the position is hidden as well: a covered dial shows only a look.
+* `right_tells`, `left_tells`, `latch_silent`. What leaks when inner plates can be touched. A plate of
+  either row feels a switch without making a move. Latch and button tell nothing.
+* `no_leak`, `enacts`. Rules for the same plates that leak nothing although all plates but the switches may
+  be touched. This is logic only. No solid box is proved for them here.
+* `told_soon`, `told_sooner`, `long_alike`. Two settings with N visible positions show their difference
+  within N asks or never, and this is sharp for settings of which one can't be solved (N - 1 asks).
+
+What is not covered: turning, force, parts that jam, and a solid box for the rules of `no_leak`.
+-/
 namespace HiddenBox
 
 open HiddenPlay

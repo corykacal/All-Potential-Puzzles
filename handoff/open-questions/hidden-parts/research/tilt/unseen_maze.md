@@ -1,5 +1,8 @@
 # A ball in a maze that nobody can see (UNFINISHED NOTES)
 
+> **How far this got.** Short working notes, not a finished note. Nothing here is in Lean. The numbers for small mazes are **computed**. The bounds of order n log n are a proof sketch, **draft**, that agreed with a program.
+
+
 Computed so far, shortest fixed list of one-step tilts (all wall patterns on the grid, exit in reach):
 2x2 corner to opposite corner 5 (DRURD), corner to next corner 4 (RDRU), corner to every cell 8, every start to every cell 11.
 2x3 corner to opposite corner 11 (RDRURDLLDRR), corner to every cell 17. Trees only gives the same numbers in all these cases.
@@ -14,7 +17,7 @@ Full roll, knowing the place: plus of 5 cells silent never, click 3, distance 3 
 One step, star with 2d arms of length a: silent exactly (3d-1)a (computed d<=4), click about 2a+2d. Easy proof of silent >= (2d-1)a. So click can save an unbounded factor.
 Conjecture computed to 9 cells: one step with click needs at most N-1 tilts, equality only for the straight corridor.
 Known: Tilt Automata (arXiv 2603.02796): full-roll gathering decidable in O(n^2), SubsetGathering PSPACE-complete (Cor 19); AAAI 2017 paper table for blocked-cell mazes, O((nm)^3) upper bound (Thm 6).
-MAIN NEW RESULT (proof found, programs agree, lab/unseen_maze.py):
+Main result so far (proof sketch, agrees with lab/unseen_maze.py, no earlier result found in a short search):
 2 by n, corner to far end: shortest list is of order n log n, both bounds.
  Lower: >= 2*sum_{l>=1} floor((n-1)/(l+1)). For a word w and each l build a maze with stages of l+1 columns, one vertical at the stage start, and close the row by which the word first tries to leave the stage. So the ball goes back exactly l and forward l. Turns lemma: number of R,L letters >= 2*sum_l V_l, V_l = number of back-and-forth of size l (remove a shortest run).
  m by n: blocks of 3 rows give 2*floor((m+1)/3)*sum floor((n-1)/(l+1)), plus the same with rows and columns exchanged: order N log N.

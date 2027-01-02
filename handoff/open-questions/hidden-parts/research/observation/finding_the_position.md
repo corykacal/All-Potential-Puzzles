@@ -1,5 +1,8 @@
 # The fewest pushes to find out where you are  (UNFINISHED, first notes)
 
+> **How far this got.** Short working notes, not a finished note. Nothing here is in Lean. **Draft**, with small searches in `lab/find_position.py`. The general existence of a list that finds the state is **Lean-accepted** in `proofs/Windows.lean` (`one_list`).
+
+
 Found so far:
 - Reversible box with feel: same answers + different states stay different after every push (pushes are one-to-one where they
   work). So a plan finds the present state iff it finds the first state. Going back costs at most the number of pushes that worked.

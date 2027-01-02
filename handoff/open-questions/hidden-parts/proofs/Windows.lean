@@ -1,5 +1,25 @@
 -- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
-/-! Prepend `HiddenDefs.lean`. UNFINISHED. -/
+/-!
+Prepend `HiddenDefs.lean`.
+
+What small windows show of a puzzle whose inside is hidden.
+
+Two states are alike when no list of pushes ever shows a difference between them. What is proved,
+for finite puzzles in which every push can be taken back and blocked pushes are felt:
+
+* `coarsest` and `same_plan`. Alike is the coarsest grouping that fits the looks and the pushes, and
+  no plan tells alike states apart.
+* `way_back`. The way back to the first state is known from the answers.
+* `one_list`. With p different looks and at most p + e states that are pairwise not alike, one fixed
+  list of at most e * e pushes finds the state up to alike. `one_list_free` has e (e + 1) / 2 for
+  puzzles that never block.
+* `wins_iff`. The player can surely stop in the goal exactly when for every possible start s one list
+  of pushes leads every possible start alike to s into the goal. The goal need not be visible.
+
+For general machines the bound n (n - 1) / 2 is classical (Moore 1956, Gill, Hibbard). The results on
+places, orbits and windows in the note `research/observation/windows_on_turns.md` are not in this
+file.
+-/
 
 namespace Windows
 
@@ -9,12 +29,12 @@ variable {S M O : Type}
 
 /-! ### Counting with lists -/
 
+open Classical in
 theorem pigeon {X Y : Type} (E : X → Y → Prop) : ∀ (Z : List X) (L : List Y),
     Z.Pairwise (fun a b => ∀ l, E a l → E b l → False) → (∀ z, z ∈ Z → ∃ l, l ∈ L ∧ E z l) →
     Z.length ≤ L.length
   | [], _, _, _ => Nat.zero_le _
   | z :: Z, L, apart, cover => by
-    classical
     obtain ⟨l, hl, e⟩ := cover z (List.mem_cons_self _ _)
     obtain ⟨L1, L2, hL⟩ := List.append_of_mem hl
     have p := List.pairwise_cons.1 apart
@@ -474,7 +494,8 @@ theorem one_list_free (free : Free B) (rev : B.Reversible) (all : List S) (full 
 /-- In a puzzle with at most `N` states at most `N` are pairwise not alike. -/
 theorem few_states (all : List S) (full : ∀ s, s ∈ all) (L : List S)
     (p : L.Pairwise fun a b => ¬ Alike B a b) : L.length ≤ all.length :=
-  nodup_le (p.imp fun n e => n (e ▸ alike_refl _)) fun s _ => full s
+  nodup_le (show L.Pairwise (fun a b => a ≠ b) from
+    p.imp fun n e => n (by subst e; exact alike_refl _)) fun s _ => full s
 
 /-- Some list always finds the state up to alike. -/
 theorem some_list (rev : B.Reversible) (all : List S) (full : ∀ s, s ∈ all) :
@@ -517,30 +538,27 @@ theorem wins_iff (rev : B.Reversible) (all : List S) (full : ∀ s, s ∈ all)
       ∀ s, start s → ∃ w : List M, ∀ t, start t → Alike B s t → goal (B.run w t) := by
   constructor
   · rintro ⟨f, h⟩ s hs
-    obtain ⟨w, hw, _⟩ := same_plan (alike_refl (B := B) s) (f (B.see s))
-    refine ⟨w, fun t ht a => ?_⟩
-    obtain ⟨w', h1, h2⟩ := same_plan a (f (B.see s))
-    have g := h t ht
-    rw [← a.1] at g
-    -- Both plans make the same pushes, so both lists agree on `t`.
-    obtain ⟨v, v1, v2⟩ : ∃ v, (f (B.see s)).last B B.feel s = B.run v s ∧
-        ∀ t, Alike B s t → (f (B.see s)).last B B.feel t = B.run v t := by
-      clear g h1 h2 w' hw w h
-      generalize f (B.see s) = p
-      clear hs a ht t
-      induction p generalizing s with
-      | stop => exact ⟨[], rfl, fun _ _ => rfl⟩
+    have both : ∀ (p : Plan M (Bool × O)) (s : S), ∃ v : List M, ∀ t, Alike B s t →
+        p.last B B.feel t = B.run v t := by
+      intro p
+      induction p with
+      | stop => exact fun _ => ⟨[], fun _ _ => rfl⟩
       | push m next ih =>
-        obtain ⟨v, v1, v2⟩ := ih (B.feel m s) (B.step m s)
-        refine ⟨m :: v, v1, fun t a => ?_⟩
+        intro s
+        obtain ⟨v, hv⟩ := ih (B.feel m s) (B.step m s)
+        refine ⟨m :: v, fun t a => ?_⟩
         have e : B.feel m s = B.feel m t := (List.cons.inj (a.2 [m])).1
         show (next (B.feel m t)).last B B.feel (B.step m t) = _
         rw [← e]
-        exact v2 _ (a.run [m])
-    sorry
+        exact hv _ (a.run [m])
+    obtain ⟨v, hv⟩ := both (f (B.see s)) s
+    refine ⟨v, fun t ht a => ?_⟩
+    have g := h t ht
+    rw [← a.1, hv t a] at g
+    exact g
   · intro h
     obtain ⟨w, hw⟩ := some_list (B := B) rev all full
-    classical
+    haveI : ∀ p : Prop, Decidable p := Classical.propDecidable
     let pick : O → List (Bool × O) → Plan M (Bool × O) := fun o as =>
       if c : ∃ s, start s ∧ B.see s = o ∧ hears B w s = as then
         blind ((way_back rev w c.choose).choose ++ (h c.choose c.choose_spec.1).choose)
@@ -558,3 +576,11 @@ theorem wins_iff (rev : B.Reversible) (all : List S) (full : ∀ s, s ∈ all)
 end Goal
 
 end Windows
+
+#print axioms Windows.coarsest
+#print axioms Windows.same_plan
+#print axioms Windows.way_back
+#print axioms Windows.one_list
+#print axioms Windows.one_list_free
+#print axioms Windows.some_list
+#print axioms Windows.wins_iff

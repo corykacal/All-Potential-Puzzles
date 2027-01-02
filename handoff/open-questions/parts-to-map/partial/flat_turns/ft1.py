@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/root/work/flatturns/lab/parts_map')
+import sys; sys.path.insert(0,'../../lab/parts_map')
 from flat_turns import *
 import math
 def rect_room(l,w,A,B):
