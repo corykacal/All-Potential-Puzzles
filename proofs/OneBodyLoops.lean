@@ -2650,4 +2650,106 @@ theorem roof_good {x : Nat → G} {A : (Co → R) → Prop} {j p : Nat} (hj : j 
 
 end Roofs
 
+
+/-! ## One label for the whole space -/
+
+section Label
+
+variable {R : Type} [Fld R] {G : Type} [Grp G] {n m : Nat} {S : Nat → Nat → Bool}
+
+/-- The kinds of pieces on one page. -/
+inductive Kind
+  | up | bot | lend | rend
+  | strip (e : Nat)
+  | sideL (p : Nat) | sideR (p : Nat) | roof (p : Nat)
+
+def lowCell (n m : Nat) (j : Nat) : Kind → Cell R
+  | .up => box j 0 (nat (n*(m+2)) + 1) (bottom m) 1 (half 1) 1
+  | .bot => box j 0 (nat (n*(m+2)) + 1) (bottom m) (bottom m) 0 (half 1)
+  | .lend => box j 0 0 (bottom m) 1 0 (half 1)
+  | .rend => box j (nat (n*(m+2)) + 1) (nat (n*(m+2)) + 1) (bottom m) 1 0 (half 1)
+  | .strip e => box j (half (nat e)) (half (nat e) + half 1) (bottom m + 1) 0 0 (half 1)
+  | .sideL p => box j (nat (col m 0 p)) (nat (col m 0 p)) (bottom m + 1) 1 0 (half 1)
+  | .sideR p => box j (nat (col m (m+1) p)) (nat (col m (m+1) p)) (bottom m + 1) 1 0 (half 1)
+  | .roof p => box j (nat (col m 0 p)) (nat (col m (m+1) p)) 1 1 0 (half 1)
+
+def Valid (n m : Nat) (S : Nat → Nat → Bool) (j : Nat) : Kind → Prop
+  | .strip e => j ≤ m ∧ e < 2 * (n*(m+2) + 1)
+  | .sideL p => j ≤ m ∧ p < n
+  | .sideR p => j ≤ m ∧ p < n
+  | .roof p => j ≤ m ∧ p < n ∧ S j p = true
+  | _ => j ≤ m
+
+def lowNames (n m : Nat) : List (Nat × Kind) :=
+  (List.range (m+1)).bind fun j => [(j, .up), (j, .bot), (j, .lend), (j, .rend)] ++
+    ((List.range (2 * (n*(m+2) + 1))).map (fun e => (j, .strip e)) ++
+      (List.range n).bind fun p => [(j, .sideL p), (j, .sideR p), (j, .roof p)])
+
+theorem lowNames_all (k : Nat × Kind) (h : Valid n m S k.1 k.2) : k ∈ lowNames n m := by
+  obtain ⟨j, k⟩ := k
+  have a (h : j ≤ m) : j ∈ List.range (m+1) := List.mem_range.mpr (Nat.lt_succ_of_le h)
+  unfold lowNames
+  apply List.mem_bind.mpr
+  cases k with
+  | up => exact ⟨j, a h, by simp⟩
+  | bot => exact ⟨j, a h, by simp⟩
+  | lend => exact ⟨j, a h, by simp⟩
+  | rend => exact ⟨j, a h, by simp⟩
+  | strip e =>
+    refine ⟨j, a h.1, List.mem_append_of_mem_right _ (List.mem_append_of_mem_left _ ?_)⟩
+    exact List.mem_map.mpr ⟨e, List.mem_range.mpr h.2, rfl⟩
+  | sideL p =>
+    refine ⟨j, a h.1, List.mem_append_of_mem_right _ (List.mem_append_of_mem_right _ ?_)⟩
+    exact List.mem_bind.mpr ⟨p, List.mem_range.mpr h.2, by simp⟩
+  | sideR p =>
+    refine ⟨j, a h.1, List.mem_append_of_mem_right _ (List.mem_append_of_mem_right _ ?_)⟩
+    exact List.mem_bind.mpr ⟨p, List.mem_range.mpr h.2, by simp⟩
+  | roof p =>
+    refine ⟨j, a h.1, List.mem_append_of_mem_right _ (List.mem_append_of_mem_right _ ?_)⟩
+    exact List.mem_bind.mpr ⟨p, List.mem_range.mpr h.2.1, by simp⟩
+
+theorem half_even (k : Nat) : half (nat (2*k)) = (nat k : R) := by
+  have i := Fld.mul_inv' (2 : R) (fun k => ne_of_lt (nat_pos 1) k.symm)
+  have e : (nat (2*k) : R) = 2 * nat k := nat_mul 2 k
+  unfold half; rw [e]
+  lin only [mulEQ i (nat k)]
+
+theorem half_odd (k : Nat) : half (nat (2*k+1)) = nat k + half (1 : R) := by
+  have h := half_even (R := R) k
+  unfold half at h ⊢
+  rw [nat_succ]
+  lin only [h]
+
+/-- A wall point in the lower half of a page lies on one of the pieces. -/
+theorem wall_cover {j : Nat} (hj : j ≤ m) {x y d : R} (w : OnWall n m 1 x y) (d0 : 0 ≤ d) (d1 : d ≤ half 1)
+    (top : ∀ p, p < n → nat (col m 0 p) ≤ x → x ≤ nat (col m (m+1) p) → y = 1 → S j p = true) :
+    ∃ k, Valid n m S j k ∧ In (lowCell n m j k).list (pt j x y d) := by
+  have z := zero_lt_one (R := R)
+  have t2 := two_half (1 : R)
+  rcases wall_cases w with ⟨a, b, c⟩ | ⟨a | a, b, c⟩ | ⟨k, hk, a, b, c⟩ | ⟨p, hp, a, b, u, c, r⟩
+  · exact ⟨.bot, hj, in_box.mpr ⟨rfl, a, b, le_of_eq c.symm, le_of_eq c, d0, d1⟩⟩
+  · exact ⟨.lend, hj, in_box.mpr ⟨rfl, le_of_eq a.symm, le_of_eq a, b, le_of_lt (under_one c), d0, d1⟩⟩
+  · exact ⟨.rend, hj, in_box.mpr ⟨rfl, le_of_eq a.symm, le_of_eq a, b, le_of_lt (under_one c), d0, d1⟩⟩
+  · have l := ceil_bounds (R := R) m k a b
+    rw [← c] at l
+    rcases lt_or_ge (nat k + half 1) x with v | v
+    · refine ⟨.strip (2*k+1), ⟨hj, by omega⟩, in_box.mpr ⟨rfl, ?_, ?_, l.1, l.2, d0, d1⟩⟩
+      · rw [half_odd]; exact le_of_lt v
+      · rw [half_odd]; show x ≤ _; lin only [b, t2]
+    · refine ⟨.strip (2*k), ⟨hj, by omega⟩, in_box.mpr ⟨rfl, ?_, ?_, l.1, l.2, d0, d1⟩⟩
+      · rw [half_even]; exact a
+      · rw [half_even]; exact v
+  · have low : ∀ q : Nat, x = nat q → bottom m + 1 ≤ y := fun q e => by
+      have f : (nat q : R) ≤ nat q + 1 := by lin only [z]
+      have g := u q (le_of_eq e.symm) (by rw [e]; exact f)
+      have g' := (ceil_bounds (R := R) m q (le_refl _) f).1
+      rw [e] at g
+      lin only [g, g']
+    rcases r with r | r | r
+    · exact ⟨.sideL p, ⟨hj, hp⟩, in_box.mpr ⟨rfl, le_of_eq r.symm, le_of_eq r, low _ r, c, d0, d1⟩⟩
+    · exact ⟨.sideR p, ⟨hj, hp⟩, in_box.mpr ⟨rfl, le_of_eq r.symm, le_of_eq r, low _ r, c, d0, d1⟩⟩
+    · exact ⟨.roof p, ⟨hj, hp, top p hp a b r⟩, in_box.mpr ⟨rfl, a, b, le_of_eq r.symm, c, d0, d1⟩⟩
+
+end Label
+
 end OneBodyLoops
