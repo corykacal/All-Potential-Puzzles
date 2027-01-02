@@ -1,14 +1,17 @@
-// Printed parts for Stopper, in mm: a box with a ragged hole, its floor, and
-// blocks made of cubes with their edges cut at 45 degrees. The box prints hole
-// side down, the floor and the blocks as they lie. Nothing needs supports.
+// Printed parts for Stopper, in mm: a box with a ragged hole, a bright rim that
+// frames the hole, a floor, and blocks made of cubes with their edges cut at 45
+// degrees. Box and rim print top side down, the rest as it lies. No supports.
 (() => {
   "use strict";
   if (!globalThis.PuzzleSolid && typeof require==="function") require("./solid.js");
   const {rect,union,difference,offset,layers,stack}=PuzzleSolid;
-  const wall=4.4, base=3.2, bevel=1.3, ledge=2, press=.12;
+  const wall=5, base=3.2, bevel=1.3, ledge=2;
+  // The rim stands `lip` above the box. `grip` is the upright wall that is pressed in.
+  const lip=1.5, wide=2.8, grip=1.5, step=.3;
+  const gap=.17, crush=.1;                                 // Press fits: air, and how far a rib bites
   const sizes=p=>{
     const P=p.pitch, e=p.clearance/2, half=1.5*P+e;
-    return {P,e,half,out:half+wall,top:base+4*P-2*e,roof:base+3*P+e};
+    return {P,e,half,out:half+wall,top:base+4*P-2*e,deck:base+4*P-2*e-lip,roof:base+3*P+e};
   };
 
   // Cubes joined by square necks. Where 2 x 2 or 2 x 2 x 2 cubes meet, the
@@ -77,34 +80,50 @@
   const round=(w,r)=>[PuzzleGeometry.rectangle(w,w,r)];
   // The hole, one cell at a time, grown by the play on every side.
   const mouth=(hole,{P,e},more=0)=>union(...hole.map(([x,y])=>rect((x-1.5)*P-e-more,(y-1.5)*P-e-more,(x-.5)*P+e+more,(y-.5)*P+e+more)));
-  // Drawn hole side down. z=0 is the top of the box in play.
+  // Drawn hole side down. z=0 is the top of the box in play. The seat of the rim
+  // narrows at 45 degrees, so it prints without supports.
   function box(hole,p) {
     const s=sizes(p), full=round(2*s.out,5), room=rect(-s.half,-s.half,s.half,s.half);
-    const H=s.top, rim=s.top-s.roof, seat=rect(-s.half-ledge,-s.half-ledge,s.half+ledge,s.half+ledge);
-    const open=mouth(hole,s), eye=p.pitch*.36;
-    const windows=r=>union(rect(-r,-s.out-1,r,s.out+1),rect(-s.out-1,-r,s.out+1,r));
+    const H=s.deck, lid=s.deck-s.roof, seat=rect(-s.half-ledge,-s.half-ledge,s.half+ledge,s.half+ledge);
+    const eye=p.pitch*.36, windows=r=>union(rect(-r,-s.out-1,r,s.out+1),rect(-s.out-1,-r,s.out+1,r));
     const body=difference(full,room), slabs=[];
-    slabs.push({region:difference(full,open),z0:0,z1:rim,c0:.8});
+    let z=0;
+    const layer=(to,region,more)=>{ slabs.push({region,z0:z,z1:to,...more}); z=to; };
+    layer(grip,difference(full,mouth(hole,s,wide+gap)),{c0:.4});
+    for (let k=1;wide+gap-k*step>.05;k++) layer(grip+k*step,difference(full,mouth(hole,s,wide+gap-k*step)));
+    layer(lid,difference(full,mouth(hole,s)));
     // Eight-sided windows, one in the middle of every wall.
-    const mid=rim+1.5*s.P, cut=eye*.45, n=4;
-    let z=rim;
-    const layer=(to,region)=>{ slabs.push({region,z0:z,z1:to}); z=to; };
+    const mid=lid+1.5*s.P, cut=eye*.45, n=4;
     layer(mid-eye,body);
     for (let k=0;k<n;k++) layer(mid-eye+(k+1)*cut/n,difference(body,windows(eye-cut+(k+.5)*cut/n)));
     layer(mid+eye-cut,difference(body,windows(eye)));
     for (let k=0;k<n;k++) layer(mid+eye-cut+(k+1)*cut/n,difference(body,windows(eye-(k+.5)*cut/n)));
     layer(H-base,body);
-    slabs.push({region:difference(full,seat),z0:H-base,z1:H,c1:.6,rim:full});
+    layer(H,difference(full,seat),{c1:.5});
     return stack(slabs);
   }
-  // The floor is pressed in from below. Six ribs grip the seat.
-  function floor(p) {
-    const s=sizes(p), w=s.half+ledge-.15, r=.15+press, eye=p.pitch*.36;
-    const ribs=[-1,1].flatMap(a=>[-.55,0,.55].flatMap(t=>[rect(Math.min(a*(w-1),a*(w+r)),t*w-1.2,Math.max(a*(w-1),a*(w+r)),t*w+1.2),rect(t*w-1.2,Math.min(a*(w-1),a*(w+r)),t*w+1.2,Math.max(a*(w-1),a*(w+r)))]));
-    const hole=[PuzzleGeometry.circle(eye,8).map(([x,y])=>{ const a=Math.PI/8,c=Math.cos(a),d=Math.sin(a); return [x*c-y*d,x*d+y*c]; })];
-    const plate=difference(rect(-w,-w,w,w),hole);
-    return stack([{region:plate,z0:0,z1:.6,c0:.5},{region:difference(union(rect(-w,-w,w,w),...ribs),hole),z0:.6,z1:base-.6},{region:plate,z0:base-.6,z1:base,c1:.5}]);
+  // The bright frame of the hole. Drawn top side down, like the box. Its lower
+  // part is a wedge, which finds the seat by itself.
+  function rim(hole,p) {
+    const s=sizes(p), inner=mouth(hole,s,.1), ring=w=>difference(mouth(hole,s,w),inner), at=s.P/2+s.e+wide;
+    const has=new Set(hole.map(String)), ribs=far=>hole.flatMap(([x,y])=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>!has.has([x+a,y+b].join())).map(([a,b])=>{
+      const cx=(x-1)*s.P+a*at, cy=(y-1)*s.P+b*at, u=a?far:.5, v=b?far:.5;
+      return rect(cx-(a>0||!a?a?.6:u:far),cy-(b>0||!b?b?.6:v:far),cx+(a<0?.6:u),cy+(b<0?.6:v));
+    }));
+    const slabs=[{region:ring(wide),z0:0,z1:lip+.3,c0:.5},{region:union(ring(wide),...ribs(gap+crush)),z0:lip+.3,z1:lip+grip-.5},
+      {region:union(ring(wide),...ribs((gap+crush)/2)),z0:lip+grip-.5,z1:lip+grip-.2},{region:ring(wide),z0:lip+grip-.2,z1:lip+grip}];
+    for (let k=1;wide-k*step>.95;k++) slabs.push({region:ring(wide-k*step),z0:lip+grip+(k-1)*step,z1:lip+grip+k*step});
+    return stack(slabs);
   }
-  globalThis.StopperMesh={cubes,box,floor,sizes,wall,base,bevel,press,ledge};
+  // The floor is pressed in from below. Two thin ribs on every side grip the seat.
+  function floor(p) {
+    const s=sizes(p), w=s.half+ledge-gap, eye=p.pitch*.36;
+    const ribs=far=>[-.5,.5].flatMap(t=>[rect(-w-far,t*w-.5,w+far,t*w+.5),rect(t*w-.5,-w-far,t*w+.5,w+far)]);
+    const hole=[PuzzleGeometry.circle(eye,8).map(([x,y])=>{ const a=Math.PI/8,c=Math.cos(a),d=Math.sin(a); return [x*c-y*d,x*d+y*c]; })];
+    const plate=difference(rect(-w,-w,w,w),hole), ribbed=far=>difference(union(rect(-w,-w,w,w),...ribs(far)),hole);
+    return stack([{region:plate,z0:0,z1:.6,c0:.5},{region:ribbed((gap+crush)/2),z0:.6,z1:.9},{region:ribbed(gap+crush),z0:.9,z1:base-.9},
+      {region:ribbed((gap+crush)/2),z0:base-.9,z1:base-.6},{region:plate,z0:base-.6,z1:base,c1:.5}]);
+  }
+  globalThis.StopperMesh={cubes,box,rim,floor,sizes,wall,base,bevel,lip,wide,grip,gap,crush,ledge};
   if (typeof module==="object" && module.exports) module.exports=globalThis.StopperMesh;
 })();

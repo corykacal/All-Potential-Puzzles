@@ -595,7 +595,8 @@ def maps_of_space(near, squares):
         for n, _ in rule:
             touch[n].append(r)
 
-    def spread(value, work):
+    def spread(work, trail):
+        """Fill in every side that is forced. Returns False on a contradiction."""
         while work:
             rule = rules[work.pop()]
             open_sides = [k for k, (n, _) in enumerate(rule) if value[n] is None]
@@ -608,19 +609,27 @@ def maps_of_space(near, squares):
             if open_sides:
                 n, e = rule[k]
                 value[n] = inverse(total) if e > 0 else total
+                trail.append(n)
                 work += touch[n]
             elif total != ONE:
                 return False
         return True
 
-    def search(value, work):
-        if not spread(value, work):
-            return 0
-        n = next((n for n, v in enumerate(value) if v is None), None)
-        if n is None:
+    def search(k):
+        while k < count and value[k] is not None:
+            k += 1
+        if k == count:
             return 1
-        return sum(search(value[:n] + [g] + value[n + 1:], list(touch[n])) for g in S3)
-    return search(value, list(range(len(rules))))
+        found = 0
+        for g in S3:
+            value[k] = g
+            trail = [k]
+            if spread(list(touch[k]), trail):
+                found += search(k + 1)
+            for n in trail:
+                value[n] = None
+        return found
+    return search(0) if spread(list(range(len(rules))), []) else 0
 
 
 def maps_of_presentation(s, words):
@@ -690,13 +699,13 @@ def tilt(heights, lever):
 
 
 def stool_places(bounds, lever):
-    """Four places of contact: origin, columns of the plate, pin of the stool."""
+    """Four places of contact: origin, columns of the plate, pin of the stool. The first two share a pin."""
     h = ALPHA / 2
     def block(x, y, low, high):
         return ((Fraction(x), Fraction(y), (Fraction(low) + high) / 2),
                 ((h, 0, 0), (0, h, 0), (0, 0, (Fraction(high) - low) / 2)))
     out = []
-    for origin, foot, below in (((0, 0, 0), 0, True), ((100, 0, 0), 0, False),
+    for origin, foot, below in (((0, 0, 0), 0, True), ((0, 0, DEEP), 0, False),
                                 ((lever, 0, 0), 1, True), ((0, lever, 0), 2, False)):
         columns = []
         for (i, j), limits in bounds.items():

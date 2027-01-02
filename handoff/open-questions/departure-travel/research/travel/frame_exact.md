@@ -6,7 +6,7 @@ $$
 $$
 where $E(k)$ is the complete elliptic integral of the second kind. A frame aligned with the meridians and parallels of a well chosen axis always achieves it, and no cleverer rule does better in the worst case. Every factor below $V$ is refuted by a closed tour of finitely many circular arcs, but this note does not bound how many.
 
-Status: lower bound $C\ge V$ **written** (complete proof, no second reading, resting on one cited theorem of Ignat). Upper bound $C\le V$ **written**, in [the frame price note](frame_price.md#globe-upper-bound). The three numerical inequalities are checked by program. The Gamma-function form of $V$ is **unchecked** as a proof and is used nowhere. Nothing here is Lean-accepted.
+Status: lower bound $C\ge V$ **reviewed**, see the [second reading](frame_exact_review.md). It uses a theorem of Ignat, for which the second reading also gives a short proof from standard facts. Upper bound $C\le V$ **reviewed**, proved in [the frame price note](frame_price.md#globe-upper-bound) and covered by the same reading. The four numerical inequalities are checked by program with outward rounding. The disc counting of Step 3 is **Lean-accepted** on a grid of radii in [DiscPieces](../../proofs/DiscPieces.lean). The geometry and analysis are not in Lean. The Gamma-function form of $V$ and the random searches mentioned below are **unchecked** and are used nowhere.
 
 This replaces the interval from $1.1815$ to $1.3228$ in [Frame travel from intersecting return tests](frame_price.md). The setting, the metric and the meaning of the worst total factor $C$ are the ones defined there.
 
@@ -53,7 +53,7 @@ where $D_h$ is the roll discrepancy along the arc.
 
 *The assignment has bounded variation.* The mean of $d(A(x),A(\exp_x hv))/h$ is bounded along a sequence. Test against $2\xi(x)\cdot v$ for a smooth field $\xi$ and move the difference to the other factor, which is allowed since geodesic flow preserves the measure on unit tangents. This bounds $\int A\,\operatorname{div}\xi$ by a constant times $\sup|\xi|$, so $A\in BV$.
 
-*The roll measure.* Let $P$ be the polar frame of an axis. It is smooth off two poles and its derivative grows like the inverse distance to them, so $P\in W^{1,1}$. Both $A$ and $P$ are bounded, hence $P^{-1}A\in BV$. This is a rotation about the pointer by an angle $\varphi$, so $u=e^{i\varphi}\in BV(S^2;S^1)$. Let $\alpha$ be the vector measure made of the roll $\cos\theta\,d\phi$ of $P$, the absolutely continuous and Cantor parts of $u\wedge Du$, and on the jump set the signed shortest angle from $u^-$ to $u^+$ times the normal and the length measure. Its absolutely continuous part is the spin of $A$ per unit pointer travel.
+*The roll measure.* Let $P$ be the polar frame of an axis. It is smooth off two poles and its derivative grows like the inverse distance to them, so $P\in W^{1,1}$. Both $A$ and $P$ are bounded, hence $P^{-1}A\in BV$. This is a rotation about the pointer by an angle $\varphi$, so $u=e^{i\varphi}\in BV(S^2;S^1)$. Let $\alpha$ be the vector measure made of the roll $\cos\theta\,d\phi$ of $P$, the absolutely continuous and Cantor parts of $u\wedge Du$, and on the jump set the signed shortest angle from $u^-$ to $u^+$ times the normal and the length measure. At a jump of exactly half a turn take either sign, by any Borel rule. Its absolutely continuous part is the spin of $A$ per unit pointer travel.
 
 *Cost.* Fix a great circle on which $A$ restricts to a function of bounded variation with the restricted measure $\alpha_\gamma$. Horizontal transport identifies the frames along the circle with a curve $t\mapsto(t,\varphi(t))$ in $\mathbb R\times S^1$. For almost every offset the grid points of mesh $h$ avoid jumps and exceptional points for all $m$. The inscribed sums $\sum_j\sqrt{h^2+D_j^2}$ then have lower limit at least the length of the curve: choose finitely many continuity points whose inscribed length is nearly the whole length, replace each by the nearest grid point and use the triangle inequality. That length is $\int\sqrt{1+|\alpha_\gamma^a|^2}+|\alpha^s_\gamma|$, since each jump costs its shortest angle. Average over offsets and circles with Fatou. The great circles through a random point $c$ in a random direction are meridians of polar coordinates around $c$, where one-dimensional restriction of BV functions applies (Ambrosio, Fusco and Pallara, *Functions of Bounded Variation and Free Discontinuity Problems*, Section 3.11). At a fixed $x$ the direction of the meridian is uniform over the choice of $c$. The mean length per unit travel is therefore
 $$
@@ -61,7 +61,7 @@ $$
 $$
 The factor $\kappa=\mathbb E|\cos\psi|$ in the singular term comes from crossing a fixed direction at a uniform angle.
 
-*Integrality.* [Ignat, Theorem 1](https://www.numdam.org/item/10.1016/j.anihpc.2004.07.003.pdf) treats exactly this measure for $u\in BV(S^2;S^1)$, with shortest signed angles on the jump set. Its curl is $2\pi\sum_k(\delta_{p_k}-\delta_{n_k})$ with $\sum_k|p_k-n_k|<\infty$. The curl of $\cos\theta\,d\phi$ is $dA$ up to sign with an extra $2\pi$ at each pole. Rotate $\alpha$ by a right angle and choose the sign. This gives a flow with divergence $dA-2\pi\sum d_i\delta_{p_i}$, where the sum may be infinite. Testing with the constant function gives total charge two. Finally cancel all dipoles from some index on by adding $2\pi$ times the unit tangent of a shortest arc from each remaining $n_k$ to its $p_k$, or the reverse. Because $\Phi$ is $\kappa$-Lipschitz this adds at most $4\sum|p_k-n_k|$ with geodesic distances over the tail, which is as small as desired. $\square$
+*Integrality.* [Ignat, Theorem 1](https://www.numdam.org/item/10.1016/j.anihpc.2004.07.003.pdf) treats exactly this measure for $u\in BV(S^2;S^1)$, with shortest signed angles on the jump set. At half turns he subtracts principal arguments, and [any other Borel rule](frame_exact_review.md#the-cited-theorem) works too. Its curl is $2\pi\sum_k(\delta_{p_k}-\delta_{n_k})$ with $\sum_k|p_k-n_k|<\infty$. The curl of $\cos\theta\,d\phi$ is $dA$ up to sign with an extra $2\pi$ at each pole. Rotate $\alpha$ by a right angle and choose the sign. This gives a flow with divergence $dA-2\pi\sum d_i\delta_{p_i}$, where the sum may be infinite. Testing with the constant function gives total charge two. Finally cancel all dipoles from some index on by adding $2\pi$ times the unit tangent of a shortest arc from each remaining $n_k$ to its $p_k$, or the reverse. Because $\Phi$ is $\kappa$-Lipschitz this adds at most $4\sum|p_k-n_k|$ with geodesic distances over the tail, which is as small as desired. $\square$
 
 It remains to prove the following.
 
@@ -93,6 +93,8 @@ Start with a disc of radius zero at each charge. At every moment there are finit
 
 While there are at least two live discs, let $\tau$ be the smallest live radius and grow all live discs of radius $\tau$ around their centers at unit speed. When two discs touch, replace them by one disc whose radius is the sum of theirs and which contains both. Such a disc exists: put its center on a shortest arc between the old centers, at distance at most the second radius from the first center and at most the first radius from the second. Repeat if the new disc meets another. The number of discs falls with every merge, so there are finitely many merges. The smallest live radius $\tau$ never decreases.
 
+Book the excess on the open rings swept by growth. A ring lies outside every disc present when it is swept, so all rings are disjoint. This stays true when several merges happen at one moment and a new disc briefly overlaps a third one. Below, the excess of a disc means the excess booked on the rings inside it that its parts have swept.
+
 **Pieces.** At any moment with level $\tau\le\pi/2$, every disc of radius $r$ has excess at least $\sum_kG(y_k)$ for some $y_k\in(0,\tau]$ with $\sum_ky_k=r$. This is true at the start. Merging concatenates the two lists. Growth happens only at $r=\tau$. Subadditivity gives such a disc excess at least $G(\tau)$, a single piece, and by (2) its growth adds at least the increase of $G$.
 
 Let $\ell$ be the sum of the radii of all discs, dead ones included. Their total excess is at least
@@ -103,7 +105,7 @@ By concavity the minimum uses as many pieces equal to $\tau$ as possible and one
 
 **If $\ell$ reaches $\pi$ we are done**, since $G(y)\ge\frac{y}{\pi/2}G(\pi/2)$ for every piece. This covers the case in which $\tau$ reaches $\pi/2$ with two live discs left. So assume that $\ell<\pi$ until only one live disc remains. It has charge two. Stop at that moment and keep $\tau$ and $\ell$. Either the process started with a single charge, and $\tau=\ell=0$, or there were two live discs just before, and $\ell\ge2\tau$.
 
-From then on grow the single live disc up to radius $\pi$, absorbing dead discs by the same merging rule. Its radius increases from its present value to $\pi$ by growth and by jumps. All radii ever contributed by jumps and by the present value sum to at most $\ell$, so growth covers a set of radii of measure at least $\pi-\ell$. Since $k$ decreases,
+From then on grow the single live disc up to radius $\pi$, absorbing dead discs by the same merging rule. Its radius increases from its present value to $\pi$ by growth and by jumps. All radii ever contributed by jumps and by the present value sum to at most $\ell$, so growth covers a set of radii of measure at least $\pi-\ell$. If a merge asks for a radius of $\pi$ or more, the disc is the whole sphere and the process ends, with the same bound. Since $k$ decreases,
 $$
  \text{total excess}\ \ge\ \Gamma_\tau(\ell)+\int_\ell^\pi k(t)\,dt
  =\Gamma_\tau(\ell)+\int_{\ell/2}^{\pi/2}4\cos q\,g(q)\,dq. \tag{3}
@@ -150,15 +152,15 @@ The upper bound and both remarks on randomization are in the [earlier note](fram
 
 ## Checks
 
-Run **python -B -m unittest lab.test_frame_exact** (under one second). The program computes the average in $g$ by the arithmetic-geometric mean with 40 digits. It bounds $N$ by monotone cells. It finds $N(0.86)\ge0.0023$, $N(\pi/3)\ge-0.0359$, $g(0.02)=3.8781\ldots$ and $g(0.85)=0.8091\ldots$. The evaluations are padded by $10^{-20}$, which is meant to exceed all rounding error. The rounding error itself is not tracked step by step. The narrowest margin in (4) is $0.0001$ and the one for $N(0.86)$ is $0.0023$.
+Run **python -B -m unittest lab.test_frame_exact** (under one second). The program computes the average in $g$ by the arithmetic-geometric mean with 40 digits. It bounds $N$ by monotone cells. It finds $N(0.86)\ge0.0023$, $N(\pi/3)\ge-0.0359$, $g(0.02)=3.8781\ldots$ and $g(0.85)=0.8091\ldots$. The evaluations are padded by $10^{-20}$, which is meant to exceed all rounding error. A separate program, run by **python -B -m unittest lab.test_frame_exact_interval** in about five seconds, rounds every operation outward and confirms all four inequalities. The narrowest margin in (4) is $0.0001$ and the one for $N(0.86)$ is $0.0023$.
 
-As an independent test, $\mathcal G$ was computed on a grid of 40,000 points for 1,500 random configurations of up to eight charges, using explicit flows built from flows into single points. None came below the polar frame.
+As an independent test, $\mathcal G$ was computed on a grid of 40,000 points for 1,500 random configurations of up to eight charges, using explicit flows built from flows into single points. None came below the polar frame. The program for this test is not supplied.
 
 Numerically $V=\Gamma(1/4)^4/(16\pi^2)+4\pi^2/\Gamma(1/4)^4$ to 40 digits.
 
 ## What remains open
 
-The proof that a bad finite tour exists passes through a limit, so it gives no number of arcs for a given factor below $V$. It is not shown whether a single finite tour can cost exactly $V$. The proof uses that the hidden angle is a circle and that defects carry integer charge, so it does not transfer to the [four-sphere](frame_price.md#quaternionic-lower-bound).
+The proof that a bad finite tour exists passes through a limit, so it gives no number of arcs for a given factor below $V$. This note does not show whether a single finite tour can cost exactly $V$. A written proof that none does, without a second reading so far, is in [the note on the number of arcs](arc_number.md). The proof uses that the hidden angle is a circle and that defects carry integer charge, so it does not transfer to the [four-sphere](frame_price.md#quaternionic-lower-bound).
 
 ## A route that fails
 
@@ -166,7 +168,7 @@ One can try to delete surplus pairs of opposite defects by rerouting the flow al
 
 ## Sources
 
-* [Ignat, The space BV(S²,S¹): minimal connection and optimal lifting](https://www.numdam.org/item/10.1016/j.anihpc.2004.07.003.pdf), Theorem 1. It supplies integrality of defects for maps with jumps. It is stated for maps to the circle. Dividing by the polar frame brings frame fields to that form.
+* [Ignat, The space BV(S²,S¹): minimal connection and optimal lifting](https://www.numdam.org/item/10.1016/j.anihpc.2004.07.003.pdf), Theorem 1. It supplies integrality of defects for maps with jumps. The [second reading](frame_exact_review.md#the-cited-theorem) states it exactly and derives it from standard facts. It is stated for maps to the circle. Dividing by the polar frame brings frame fields to that form.
 * Growing and merging discs around defects is the standard ball construction for Ginzburg-Landau energies, due to Jerrard and to Sandier. This attribution is from general knowledge and their papers were not consulted. The energy here grows linearly in the spin, so the accounting and the last three cases are different.
 * [Area minimizing unit vector fields on antipodally punctured unit 2-sphere](https://arxiv.org/abs/2102.11128) fixes the two defects in advance and minimizes a different energy.
 

@@ -1,0 +1,8 @@
+K4 in 2x5x5: 26 positions [1, 3]
+combs and K2..K7 fine
+two loops (3, 4, 4) positions 21 parts [21] betti [1, 2] faces connected [True, True, True] rooms [True, True, False] branch degrees [3, 3] edges 3 simple K4 False
+corridor ring (5, 5, 5) positions 51 parts [1, 1, 1, 48] betti [4, 1] faces connected [True, True, True] rooms [False, False, False] branch degrees [2, 2] edges 2 simple K4 False
+corridor K4 (13, 11, 13) positions 206 parts [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 192] betti [15, 3] faces connected [True, True, True] rooms [False, False, False] branch degrees [3, 3, 3, 3] edges 6 simple K4 True
+trefoil table: size [13, 19, 14] 640 positions, determinant and crossings (3, 18)
+two by two table: (1, 5)
+random grids, determinant of drawing = determinant of position loop: {1: 53, 3: 7}

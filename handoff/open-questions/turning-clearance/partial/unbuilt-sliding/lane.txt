@@ -1,0 +1,22 @@
+first sizes: key 17.0 thick, peg 12.0 long, slot 17.6
+  large chamfers (mouth 1.3, peg 1.5), rails 0.2 too tall, slot 0.2 too narrow: 0 breaches []
+  small chamfers (mouth 0.5, peg 0.8), rails 0.2 too tall, slot 0.2 too narrow: 4 breaches [('lr', 'R', 'stuck', np.float64(9.3))]
+  no chamfers (mouth 0.0, peg 0.0), rails 0.2 too tall, slot 0.2 too narrow: 4 breaches [('lr', 'R', 'stuck', np.float64(8.5))]
+  cover 1.2, ramp 30 deg: jams from friction 0.38, shortest pitch 12.0 mm, key 17.0 thick
+  cover 1.2, ramp 25 deg: jams from friction 0.43, shortest pitch 13.0 mm, key 17.0 thick
+  cover 1.2, ramp 22 deg: jams from friction 0.45, shortest pitch 14.0 mm, key 17.0 thick
+  cover 1.2, ramp 20 deg: jams from friction 0.47, shortest pitch 15.0 mm, key 17.0 thick
+  cover 2.0, ramp 30 deg: jams from friction 0.41, shortest pitch 12.0 mm, key 18.6 thick
+  cover 2.0, ramp 25 deg: jams from friction 0.45, shortest pitch 13.0 mm, key 18.6 thick
+  cover 2.0, ramp 22 deg: jams from friction 0.48, shortest pitch 14.0 mm, key 18.6 thick
+  cover 2.0, ramp 20 deg: jams from friction 0.50, shortest pitch 15.0 mm, key 18.6 thick
+chosen: {'ramp': 22.0, 'cover': 2.0, 'pitch': 17.0, 'lead': 0.2, 'chamfer': 0.8} key 18.6, peg 13.6, slot 19.2 jams from friction 0.48
+  size errors of 0.2 mm, gaps 0.2 to 0.4: 81 cases, 1 break the rule, least sure push 2.50 mm, least squeeze gap 0.10 mm
+   [(0.4, -0.2, -0.2, 0.2, ('.l', 'L', 'not stopped', None))]
+  all 27 words of depth 3, both mouths, both pegs: 0 breaches
+  all 81 words of depth 4, both mouths, both pegs: 0 breaches
+  turning back at every depth: 108 runs, 0 breaches
+
+real	0m59.058s
+user	0m38.525s
+sys	0m0.016s

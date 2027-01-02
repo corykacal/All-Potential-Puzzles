@@ -4,7 +4,7 @@
 // A key lies along x, its bow at x < 0, stop s from s*pitch to (s+1)*pitch.
 // Teeth point to +y and -y. Keys are stacked in z and ride on each other in
 // dovetails along y = 0, so they can only slide lengthwise. The gold key lies on
-// top. The two steel keys end in one tooth too tall for the ring, so they stay.
+// top. The other two keys end in one tooth too tall for the ring, so they stay.
 (() => {
   "use strict";
   if (!globalThis.PuzzleSolid && typeof require==="function") require("./solid.js");
@@ -13,7 +13,7 @@
   // core: half height of the bare blade. step: one tooth step. thick: one key.
   const D={pitch:9,step:4,core:5,cut:1.4,bevel:.7,end:{length:7,extra:1.5},thick:6,air:.1,throat:7,
     rib:{half:1.6,straight:.8,top:2,edge:.3},gap:.3,
-    wall:8.5,peg:{neck:1.1,half:2.4,top:4,length:5,fit:.1,in:.5}};
+    wall:8.5,foot:.4,peg:{neck:1.1,half:2.4,top:4,length:5,fit:.15,roof:.2,in:.4,rib:.25,lead:.5}};
   // The dovetails and the sides of the ring fit closer than the teeth do. That is
   // what keeps the three keys level, see README.md.
   const joint=c=>Math.max(.1,c-.05),side=c=>Math.max(.1,c-.15);
@@ -40,10 +40,13 @@
     }
     return [out];
   }
+  // A clover, a square and a star, so that the keys differ in one colour too. The
+  // clover stands high enough to show behind the star.
   // No hole may cross the groove, or strands of its roof would end in mid air.
+  const clover=[90,210,330].map(d=>[11*Math.cos(d*Math.PI/180),11*Math.sin(d*Math.PI/180)]);
   const bows=[
-    {at:[-26,17],neck:-24,make:()=>[disc(0,0,18,48),disc(-1,3,7.5,32)]},
-    {at:[-26,-11],neck:-30,make:()=>[pill(0,0,36,42,7,8),pill(-1,-5,15,15,3.5)]},
+    {at:[-24,26],neck:-24,make:()=>[union(disc(0,0,8,24),...clover.map(([x,y])=>disc(x,y,10.5,40))),clover.flatMap(([x,y])=>disc(x,y,5.2,28))]},
+    {at:[-26,-12],neck:-30,make:()=>[pill(0,0,38,38,3),pill(-1,-5,17,17,1.5)]},
     {at:[-47,0],neck:-62,make:()=>[star(27,13,2.4),[]]}
   ];
   // Teeth in one walk: out along the upper edge, back along the lower one. Tooth
@@ -59,7 +62,7 @@
     return out;
   }
   function outline(key,i,levels) {
-    // The last tooth of a steel key, up on one and down on the other. The ring
+    // The last tooth of the other two keys, up on one and down on the other. The ring
     // would have to go one step further than any key allows.
     const n=key.lo.length,x0=range(n+1).map(s=>s*D.pitch),tall=D.core+levels*D.step+D.end.extra,last=up=>i===2?[]:[(i===0)===up?tall:D.core],xs=i===2?x0:[...x0,n*D.pitch+D.end.length];
     const up=edge([...key.lo.map(l=>D.core+l*D.step),...last(true)],xs,D.cut),low=edge([...key.hi.map(h=>D.core+(levels-1-h)*D.step),...last(false)],xs,D.cut).map(([x,y])=>[x,-y]);
@@ -75,7 +78,7 @@
     const d=distance(o),fall=(x,y)=>{ const e=d(x,y); return e>k-.02?0:k-e; },low=fall,top=(x,y)=>T-fall(x,y);
     const slabs=[],creases=offset(o,-k,8).map(l=>[...l,l[0]]),line=y=>creases.push([[-far,y],[far,y]],[[-far,-y],[far,-y]]);
     if (i>0) {
-      const g0=r.half+joint(c),lip=r.straight-D.air,roof=r.top+D.gap,g1=g0+roof-lip,m=.3; line(g0+m);
+      const g0=r.half+joint(c),lip=r.straight-D.air,roof=r.top+D.gap,g1=g0+roof-lip,m=D.foot; line(g0+m);
       slabs.push({region:difference(o,band(g1)),z0:low,z1:top},{region:intersection(o,band(g1)),z0:roof,z1:top},
         {region:intersection(o,strip(g0,g1)),z0:(x,y)=>Math.max(0,m-(Math.abs(y)-g0)),z1:(x,y)=>lip+Math.abs(y)-g0});
     } else slabs.push({region:o,z0:low,z1:top});
@@ -88,30 +91,39 @@
   }
   // ---- ring --------------------------------------------------------------
   // In print: u = -z of the bunch, v = y, height = x. The halves meet at u = 0.
+  // Two flared pegs hold them. Each has loose walls and three thin ribs, which
+  // are wider than the slot and crush a little as the halves go together.
   function half(layout,c,clip) {
-    const {y,z}=open(layout.levels,c),R=y/2+D.wall,t=D.throat,P=D.peg,mid=y/2+D.wall/2-P.in,far=60;
+    const {y,z}=open(layout.levels,c),R=y/2+D.wall,t=D.throat,P=D.peg,mid=y/2+D.wall/2-P.in,far=60,both=[-1,1];
     const outer=disc(0,0,R,120),hole=rect(-z/2,-y/2,z/2,y/2),rim=[...outer,...hole],frame=difference(outer,hole),k=.8;
-    const d=distance(rim),fall=(u,v)=>{ const e=d(u,v); return e>k-.02?0:k-e; },low=fall,top=(u,v)=>t-fall(u,v);
+    const d=distance(rim),fall=(u,v)=>{ const e=d(u,v); return e>k-.02?0:k-e; },top=(u,v)=>t-fall(u,v);
+    // A swollen first layer must not hold the two faces apart.
+    const low=(u,v)=>Math.max(fall(u,v),D.foot-Math.abs(u));
     const mine=intersection(frame,clip?rect(0,-far,far,far):rect(-far,-far,0,far)),slabs=[],creases=offset(frame,-k,8).map(l=>[...l,l[0]]);
-    const arm=(w,len)=>union(...[-1,1].map(s=>[[[clip?-1:-1,s*mid-w],[len-1,s*mid-w],[len,s*mid-w+1],[len,s*mid+w-1],[len-1,s*mid+w],[-1,s*mid+w]]]));
-    const from=v=>Math.abs(Math.abs(v)-mid),line=w=>{ for (const s of [-1,1]) for (const q of [-1,1]) creases.push([[-far,s*mid+q*w],[far,s*mid+q*w]]); };
+    const from=v=>Math.abs(Math.abs(v)-mid),along=w=>{ for (const s of both) for (const q of both) creases.push([[-far,s*mid+q*w],[far,s*mid+q*w]]); },across=u=>creases.push([[u,-far],[u,far]]);
+    across(clip?D.foot:-D.foot);
     if (!clip) {
-      line(P.neck);
-      slabs.push({region:mine,z0:low,z1:top});
-      slabs.push({region:difference(arm(P.half,P.length),rect(-far,-far,0,far)),z0:(u,v)=>Math.max(0,from(v)-P.neck),z1:P.top});
+      const L=P.length,w=P.half,r=P.rib,arm=both.map(s=>[[0,s*mid-w],[L-1,s*mid-w],[L,s*mid-w+1],[L,s*mid+w-1],[L-1,s*mid+w],[0,s*mid+w]]);
+      along(P.neck); along(P.neck+D.foot); across(L-P.lead);
+      slabs.push({region:mine,z0:low,z1:top},{region:union(...arm.map(a=>[a])),z0:(u,v)=>Math.max(0,from(v)-P.neck),z1:u=>P.top-Math.max(0,u-L+P.lead)});
+      // Two ribs on the side of the keys and one on the far side.
+      for (const [q,h] of [[-1,1.95],[-1,3.35],[1,2.65]]) slabs.push({
+        region:union(...both.map(s=>[[[0,s*(mid+q*w)],[L-1,s*(mid+q*w)],[L-1-P.lead,s*(mid+q*(w+r))],[0,s*(mid+q*(w+r))]]])),
+        z0:(u,v)=>h-.4+from(v)-w,z1:(u,v)=>h+.4-from(v)+w});
     } else {
-      const g=P.fit,w=P.half+g,n=P.neck+g,slot=intersection(mine,union(...[-1,1].map(s=>rect(-1,s*mid-w,P.length+.4,s*mid+w))));
-      const lips=difference(slot,union(...[-1,1].map(s=>rect(-1,s*mid-n-.3,far,s*mid+n+.3))));
-      slabs.push({region:difference(mine,slot),z0:low,z1:top},{region:slot,z0:P.top+g,z1:top},
+      const g=P.fit,w=P.half+g,n=P.neck+g*Math.SQRT2,slot=intersection(mine,union(...both.map(s=>rect(-1,s*mid-w,P.length+.4,s*mid+w))));
+      const lips=difference(intersection(slot,rect(P.lead,-far,far,far)),union(...both.map(s=>rect(-1,s*mid-n-.4,far,s*mid+n+.4))));
+      slabs.push({region:difference(mine,slot),z0:low,z1:top},{region:slot,z0:P.top+P.roof,z1:top},
         {region:lips,z0:0,z1:(u,v)=>from(v)-n});
     }
     return stack(slabs,{creases});
   }
-  const names=["Round key","Square key","Gold key","Ring","Clip"];
+  const names=["Clover key","Square key","Gold key","Ring","Clip"];
   function parts(layout,c) {
-    const hue=["#7c92a3","#a9b8c4",PuzzleLab.colors[0]],mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
+    // Matte red and blue stay quieter than the gold, and the ring is plain.
+    const hue=["#b3543f","#4a7ea6",PuzzleLab.colors[0]],pale="#c3cad0",mid=m=>{ const {lo,size}=PuzzleGeometry.bounds(m.v); return lo.map((x,i)=>x+size[i]/2); };
     const keys=range(3).map(i=>{ const m=key(layout,i,c),[x,y,z]=mid(m); return PuzzleGeometry.part(names[i],m,hue[i],[x-D.pitch/2,y,z+layer(i)]); });
-    return [...keys,...[false,true].map(q=>{ const m=half(layout,c,q); return PuzzleGeometry.part(names[q?4:3],m,PuzzleLab.dark,mid(m)); })];
+    return [...keys,...[false,true].map(q=>{ const m=half(layout,c,q); return PuzzleGeometry.part(names[q?4:3],m,pale,mid(m)); })];
   }
   // The ring stands upright round the keys, its middle over x = 0.
   const ring=(layout,h)=>({rotate:Math.PI/2,axis:[0,1,0],pivot:[0,0,0],dx:-D.throat/2,dy:shift(layout.levels,h),dz:(3*D.thick+2*D.air)/2});

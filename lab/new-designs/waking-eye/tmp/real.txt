@@ -1,0 +1,23 @@
+pushes 20 positions 62 of 81, dead ends 0 shortest solutions 8 | single steps 24 choices per position (steps) 2.39
+route:
+   upper opens to 1   (also free to move: lower)
+   right opens to 1   (also free to move: lower)
+   lower opens to 2   (also free to move: nothing new)
+   left opens to 1   (also free to move: nothing new)
+   right closes to 0   (also free to move: lower)
+   upper opens to 2   (also free to move: left)
+   left closes to 0   (also free to move: nothing new)
+   right opens to 1   (also free to move: nothing new)
+   lower closes to 0   (also free to move: left)
+   right opens to 2   (also free to move: nothing new)
+   lower opens to 2   (also free to move: nothing new)
+   left opens to 1   (also free to move: nothing new)
+   upper closes to 1   (also free to move: lower)
+   left closes to 0   (also free to move: lower)
+   upper closes to 0   (also free to move: lower)
+   left opens to 1   (also free to move: lower)
+   lower closes to 1   (also free to move: nothing new)
+   left opens to 2   (also free to move: nothing new)
+   upper opens to 2   (also free to move: nothing new)
+   lower opens to 2   (also free to move: nothing new)
+places with a tempting wrong lid 9 | pushes that close a lid 7

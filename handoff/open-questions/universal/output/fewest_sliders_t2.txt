@@ -1,0 +1,24 @@
+two adj 8 False 0.14
+  no att 8 True 0.0
+two adj 10 False 0.57
+  no att 10 True 0.0
+two adj 12 False 1.71
+  no att 12 True 0.0
+two adj 14 False 3.1
+  no att 14 True 0.0
+three diag 8 False 0.43
+  no att 8 True 0.0
+three diag 10 False 0.57
+  no att 10 True 0.01
+three diag 12 False 1.17
+  no att 12 True 0.01
+three diag 14 False 2.31
+  no att 14 True 0.02
+three perm 8 False 0.5
+  no att 8 True 0.01
+three perm 10 False 0.93
+  no att 10 True 0.01
+three perm 12 False 2.07
+  no att 12 True 0.01
+three perm 14 False 3.94
+  no att 14 True 0.02

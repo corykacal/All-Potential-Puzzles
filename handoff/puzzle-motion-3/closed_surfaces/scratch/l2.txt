@@ -1,0 +1,1 @@
+(4, 2, 2) chi -3 walls 246 vars 18349 clauses 52871 True 0.1

@@ -1,0 +1,781 @@
+diff --git a/index/known.md b/index/known.md
+index f655e43..eac1f02 100644
+--- a/index/known.md
++++ b/index/known.md
+@@ -990,18 +990,18 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### small_complex_of_a_set
+ - cite: Basu and Karisani, Efficient simplicial replacement of semi-algebraic sets, https://arxiv.org/abs/2009.13365
+-- says: From a description by closed tests one can build a simplicial complex that agrees with the set up to dimension l. For fixed l its size is singly exponential in the number of variables (Theorems 1 and 1').
++- says: From a description by closed tests one can build a simplicial complex that agrees with the set up to dimension l, in the sense of homotopy groups over the reals (Theorem 1') and of homology over other real closed fields (Theorem 1). For fixed l its size is singly exponential in the number of variables. The same works for several sets at once with all their intersections.
+ - read: theorems
+ - gives: A finite model of a motion space that keeps components, loops and low holes.
+ - for: M
+ - where: research/background/motion.md
+ 
+ ### path_length_in_a_set
+-- cite: D'Acunto and Kurdyka, Bounds for gradient trajectories and geodesic diameter of real algebraic sets, Bulletin of the London Mathematical Society 38 (2006) 951-965
+-- says: Two points of one component of a real algebraic set in a ball of radius r are joined by a path of length at most r times a bound in the degree and the dimension.
+-- read: abstract
+-- gives: A bound on travel that depends only on sizes.
+-- limits: Equations only. Motion spaces also need inequalities.
++- cite: D'Acunto and Kurdyka, Bounds for gradient trajectories and geodesic diameter of real algebraic sets, Bulletin of the London Mathematical Society 38 (2006) 951-965, and Coste, Moussa, Geodesic diameter of sets defined by few quadratic equations and inequalities, https://arxiv.org/abs/1009.0452
++- says: Two points of one component of a real algebraic set in a ball of radius r are joined by a path of length at most r times C^(n-1), where n is the number of variables and C is of the order of the degree. The authors have the same for sets with inequalities. For a fixed number k of quadratic equations and inequalities the bound is a polynomial in n of degree O(k) (Coste and Moussa, https://arxiv.org/abs/1009.0452, Theorem 15).
++- read: abstract of the first paper, and the introduction and theorem of the second, which states the bound
++- gives: A bound on travel that depends only on sizes. It covers motion spaces, which need inequalities.
++- limits: The bound with few quadrics needs their number fixed, while a puzzle adds tests with every pair of parts.
+ - for: A- bound
+ - where: research/background/motion.md
+ 
+@@ -1041,17 +1041,17 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### points_that_hold
+ - cite: Czyzowicz, Stojmenovic, Urrutia, Immobilizing a shape, https://www.matem.unam.mx/~urrutia/online_papers/IMMOB.pdf
+-- says: Three points on the edges hold any polygon that has no parallel edges (Theorem 2.5). Four always suffice (3.2). Theorem 2.3 tests three given points exactly.
+-- read: theorems
+-- gives: How few contacts stop a flat part from sliding and turning. Cheong, van der Stappen, Goldberg, Overmars and Rimon hold a chain of n hinged polygons with n+2 or n+3 points, apart from one open case. Rimon and Burdick (IEEE Transactions on Robotics and Automation, 1998) give a second-order test for solids. Both were read as abstracts.
++- says: Three points on the edges hold any polygon without parallel edges (Theorem 2.5), and four hold every polygon (Corollary 2.2) and every flat shape that is not a disc (Theorem 3.4). Theorem 2.3 tests three given points exactly, and Theorem 2.7 finds them in O(n log n). In space six points hold every polyhedron (Theorem 4.1), and four are enough when any three outward face directions are independent (Theorem 4.3). In dimension d the number 2d always suffices and is sometimes needed (Theorem 4.2).
++- read: theorems, through a digest
++- gives: How few contacts stop a part from sliding and turning, flat or solid. Cheong, van der Stappen, Goldberg, Overmars and Rimon hold a chain of n hinged polygons with n+2 or n+3 points, apart from one open case. Rimon and Burdick (IEEE Transactions on Robotics and Automation, 1998) give a second-order test for solids. Both were read as abstracts.
+ - limits: Exact contact. With a gap the part can rattle.
+-- use: Stops for plates and rods that could tilt.
++- use: Stops for plates, rods and blocks that could tilt. A block needs at most six.
+ - for: T bound
+ - where: research/background/motion.md
+ 
+ ### turned_packing
+ - cite: Abrahamsen, Miltzow, Seiferth, Framework for existential-R-completeness of two-dimensional packing problems, https://arxiv.org/abs/2004.07558
+-- says: Packing convex polygons with at most seven corners into a square is as hard as solving polynomial inequalities over the reals once the pieces may turn.
++- says: Packing convex polygons with at most seven corners into a square is as hard as solving polynomial inequalities over the reals once the pieces may turn. If they may only slide, this hardness is known when the pieces or the container have curved sides.
+ - read: abstract
+ - gives: Packing puzzles with free turning can force positions with awkward coordinates. No short list of angles is enough in general.
+ - for: limit cost
+@@ -1059,10 +1059,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### many_hands
+ - cite: Ten problems in geobotics, https://arxiv.org/abs/2408.12657
+-- says: Convex parts, and even star-shaped ones, always come apart when every part has its own hand and all slide at once. Among at most five convex parts one can always slide out alone.
++- says: Convex parts, and even star-shaped ones, always come apart when every part has its own hand and all slide at once. Among at most five convex parts one can always slide out alone. In the plane one convex part can always be slid out, and there is a flat assembly of other shapes that needs five hands when parts only slide (Figure 8).
+ - read: the relevant section
+ - gives: Interlocking of convex parts needs a limit on hands.
+-- limits: Open there: fewer than 30 convex parts that resist two hands with all rigid motions, and how many hands n parts can need.
++- limits: Open there: fewer than 30 convex parts that resist two hands with all rigid motions, how many hands n parts can need, and a practical search with three hands. The six parts of `two_hands_fail` come apart with two hands once turning is allowed.
+ - use: See `two_hands_fail`.
+ - for: limit
+ - where: research/background/motion.md
+@@ -1099,8 +1099,9 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### tree_readings
+ - cite: Züst, https://arxiv.org/abs/1408.5619, and Esmayli and Hajłasz, https://arxiv.org/abs/2106.15763
+-- says: One real reading on a simply connected space factors through a tree.
+-- gives: Most of one_reading_fails.
++- says: A continuous map on a space without one-dimensional holes, in which distance is comparable to path length, factors through a tree if between any two different values every path meets a further common value (Züst, Theorem 1.1). One real reading always has this property. On a cube a Lipschitz map into any space factors through a tree exactly when its derivative has rank at most one almost everywhere (Esmayli and Hajłasz, Theorems 1.1 and 1.9).
++- read: theorems
++- gives: Most of one_reading_fails. The second theorem covers any number of readings that change along one line only, so several dials that always move together are no better than one.
+ - for: A-
+ - where: research/universal/unified_prior.md
+ 
+@@ -1114,14 +1115,16 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### folded_maps
+ - cite: Petrunin and Yashinski, Piecewise isometric mappings, https://arxiv.org/abs/1405.6606
+-- says: Polyhedral surfaces fold onto the plane while keeping the length of every path.
+-- gives: The two-reading construction in dimension two. For higher dimensions the project uses graph distances between vertices only.
++- says: Every surface glued from flat triangles has a map to the plane that keeps distances on each triangle of a finer cut, and so the length of every path (Zalgaller, Theorem 1.3). It can be chosen as close as wanted to any given piecewise linear map that does not stretch, also to a constant one (Akopyan's theorem in lecture 3).
++- read: theorems 1.3 and the remark after Akopyan's theorem
++- gives: The two-reading construction in dimension two. Since the map can stay near a point, both dials can keep to an arbitrarily short range. `flat_foldings` has all dimensions.
+ - for: A-
+ - where: research/universal/unified_prior.md
+ 
+ ### weighted_distances
+-- cite: Weightable quasi-metrics, https://arxiv.org/abs/1801.05636
+-- says: Describes directed distances that are a symmetric part plus a potential difference.
++- cite: Shanker and Rani, Weighted quasi-metrics associated with Finsler metrics, https://arxiv.org/abs/1801.05636
++- says: A directed distance is a symmetric part plus half the difference of a weight exactly when d(x,y) + w(x) = d(y,x) + w(y) for some weight w (Lemma 4.1, credited to Vitolo). The symmetric part is the average of the two directions, and half the difference of the weights never exceeds it.
++- read: the lemma
+ - gives: The form of the prices in directed_price.
+ - for: A- cost
+ - where: research/universal/unified_prior.md
+@@ -1137,10 +1140,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### flat_foldings
+ - cite: Petrunin, Intrinsic isometries in Euclidean space, https://arxiv.org/abs/1003.5621
+-- says: Every compact d-dimensional space built from Euclidean pieces has a piecewise linear map to Euclidean d-space that keeps all lengths of paths (Theorem 1.3, Corollary 1.4).
++- says: Every compact d-dimensional space built from Euclidean pieces has a piecewise linear map to Euclidean d-space that keeps all lengths of paths (Corollary 1.4). It can be chosen as close as wanted to any given map that does not stretch distances (Theorem 1.3). A compact space has such a map, not piecewise linear in general, exactly when it is a limit of spaces of this kind (Theorem 1.5).
+ - read: theorems
+-- gives: The flat folding step of `folded_maps` in every dimension.
+-- use: Fold any flat reading space into readings on straight dials with the same path lengths.
++- gives: The flat folding step of `folded_maps` in every dimension. Near a constant map the readings keep the path lengths while every dial stays in a range as short as wanted, at the cost of many reversals.
++- use: Fold any flat reading space into readings on straight dials with the same path lengths. Choose the rough course of the dials first and let the folding follow it.
+ - for: A- C
+ - where: research/universal/one_dial_review.md
+ 
+@@ -1148,21 +1151,24 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### open_maps
+ - cite: Walsh, Light open and open mappings on manifolds II, Transactions of the AMS 217 (1976)
+-- says: A map from a compact manifold of dimension at least three to a polyhedron deforms to an open map exactly when its image on loops has finite index.
++- says: A map from a compact connected manifold of dimension at least three to a compact connected polyhedron deforms to an open map onto it exactly when its image on loops has finite index (Theorem 4.0). Manifold and map are piecewise linear.
++- read: theorem, as recorded in the note
+ - gives: The source of the finite-group condition for departure. It does not give a motion that departs on time from every hidden pose.
+ - for: D
+ - where: research/universal/unified_prior.md
+ 
+ ### light_open_maps
+ - cite: Floyd, Some characterizations of interior maps, Annals of Mathematics 51 (1950)
+-- says: For maps with totally disconnected fibers, openness is the same as lifting every path from every point.
++- says: For maps of locally connected compact spaces with totally disconnected fibers, openness is the same as lifting every path from every point over its start (Theorem 3).
++- read: theorem, as recorded in the note
+ - gives: The motion version of openness in the light case only.
+ - for: D
+ - where: research/universal/unified_prior.md
+ 
+ ### quotient_links
+ - cite: Kapovitch and Lytchak, https://arxiv.org/abs/2007.01325, and Pedersen, https://arxiv.org/abs/2401.14941
+-- says: The first describes the structure of distance-respecting quotients. The second identifies images of a complex plane germ by a finite link group.
++- says: The first describes the structure of distance-respecting quotients of Riemannian manifolds: on a dense open convex part they are smooth fiberings, and the directions at any point are again such a quotient of a round sphere (Theorems 1.2 and 1.4). The second shows that a normal surface singularity is the image of a finite map from the complex plane exactly when its link has a finite fundamental group (Theorem 1.1).
++- read: theorems
+ - gives: Special cases to compare with the link condition for departure.
+ - for: D
+ - where: research/universal/unified_prior.md
+@@ -1185,21 +1191,25 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### knowledge_sets
+ - cite: Chatterjee, Doyen, Henzinger, Raskin, https://arxiv.org/abs/0706.2619
+-- says: Games with partial observation reduce to games on sets of possible states and are EXPTIME-complete.
++- says: A game with partial observation is won for sure exactly when a game on sets of possible states is (Theorem 3.4). Deciding this is EXPTIME-complete (Corollary 3.10, hardness in section 5 after Reif). Strategies that may toss coins and win with probability one are decided in the same class for repeated goals (Theorem 4.14), and they can win where no sure strategy does.
++- read: theorem statements
+ - gives: The greatest family in hidden_games. Fiber collapse and the reversible commuting case are not in it.
+ - for: B limit
+ - where: research/universal/unified_prior.md
+ 
+ ### belief_planning
+ - cite: Bonet, https://arxiv.org/abs/1205.2659
+-- says: With deterministic actions the number of possible states never grows, and planning with permutation actions has lower complexity.
+-- gives: Bounds for reversible hidden puzzles.
++- says: With deterministic actions the number of possible states never grows (Theorem 1). Planning is PSPACE-complete in general. If every action is a permutation that is always allowed, deciding whether a plan exists is in NP (Theorem 8). If each action also moves a bounded number of states, or has only short cycles, the best plan has polynomial length (Theorems 3 and 9). One permutation with rings of coprime lengths already forces plans longer than any polynomial (Theorem 7).
++- read: theorems
++- gives: Bounds for reversible hidden puzzles. Buttons that always work and move few pieces cannot hide a very long solution. Long solutions need a button that turns several rings at once, or moves that can be blocked.
++- use: To get a long solution from a few free buttons, let one of them turn rings of 2, 3, 5 and 7 stops together, which repeats only after 210 presses.
+ - for: B
+ - where: research/universal/unified_prior.md
+ 
+ ### careful_words
+ - cite: Martyugin, careful synchronization, https://doi.org/10.1007/s00224-013-9516-6
+ - says: Finding a word that is legal from every state and brings all states together is PSPACE-complete.
++- read: as quoted in the introduction of https://arxiv.org/abs/2506.13962. The paper itself was not opened for this check.
+ - gives: Hardness of blind resets with merging commands.
+ - for: B
+ - where: research/universal/unified_prior.md
+@@ -1215,39 +1225,41 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### robust_control
+ - cite: Reissig, Weber, Rungger, https://arxiv.org/abs/1503.03715
+-- says: Gives the exact relation under which a controller for a finite model works on the real system with disturbances.
++- says: Gives the relation under which a controller for a finite model works on the real system with disturbances (Theorems V.4 and VI.3). The relation is also necessary if every controller is to carry over (Theorem V.5).
++- read: theorem statements
+ - gives: A standard form for carrying hidden-information strategies to a physical device. Exact prices are not part of it.
+ - for: B O
+ - where: research/universal/unified_prior.md
+ 
+ ### hidden_teams
+ - cite: Demaine, Hendrickson, Lynch, https://arxiv.org/abs/1812.03592
+-- says: Team games with hidden information built from small gadgets can be undecidable.
++- says: Two players against one, each seeing only what lies within reach, have an undecidable game even when it is built from one kind of small reversible gadget, the locking 2-toggle (Theorem 15) or any reversible deterministic gadget whose tunnels interact (Theorem 16). Planar boards are left open there.
++- read: theorems
+ - gives: Limits for puzzles with several players.
+ - for: B limit
+ - where: research/universal/unified_prior.md
+ 
+ ### blind_counters
+ - cite: Korsky, Permutations of counters on a table, https://arxiv.org/abs/2112.04965
+-- says: A player who sees nothing can set n counters modulo m to zero while the table is turned unseen exactly when n = 1, m = 1 or both are powers of the same prime (Theorem 1.1). At least m^n - 1 moves are needed (5.1).
+-- read: theorems, through a digest
+-- gives: The exact solvable cases and lengths of one family with hidden state.
+-- use: A sealed dial puzzle with two or four dials and two, four or eight positions.
++- says: A player who sees nothing adds to n counters modulo m while the table is turned unseen. He can be sure to make them all zero at some moment exactly when n = 1, m = 1 or both are powers of the same prime (Theorem 1.1). At least m^n - 1 moves are needed (5.1), and this many are enough. If the hidden hand may permute the counters by any group G in place of turns, the condition is that the order of G and m are powers of the same prime (Theorem 1.2).
++- read: theorems
++- gives: The exact solvable cases and lengths of one family with hidden state. The turns may be replaced by any hidden exchanges that generate a group of prime power order, for example swaps inside separate pairs. Kagey, https://arxiv.org/abs/2210.09408, Theorem 23, has the same answer for dials of any commutative kind. The player has to be told when he has won.
++- use: A sealed dial puzzle with two or four dials and two, four or eight positions, turned or swapped between moves. Two dials with four positions take 15 moves, as do four with two.
+ - for: B bound example
+ - where: research/universal/hidden_parts.md
+ 
+ ### blind_bartender
+ - cite: Ehrenborg, Skinner, The blind bartender's problem, J. Combin. Theory Ser. A 70 (1995) 249-266, https://www.ms.uky.edu/~jrge/Papers/BBP.pdf
+-- says: Finds the fewest glasses a player must touch per round when the table turns under a given group (Theorem 1), and when the player wins without feeling anything (Theorem 2).
+-- read: theorems
+-- gives: What touch adds to blind play, as an exact count.
+-- use: The number of finger holes a sealed puzzle needs.
++- says: Finds the fewest glasses a player must touch per round when the table turns under a given transitive group (Theorem 1). For n glasses in a ring it is n - n/p, where p is the largest prime factor of n (Corollary 3). If he must turn every glass he touches and cannot feel them, he wins exactly when the group lets the glasses be halved again and again (Theorem 2). Theorem 3 treats groups that do not mix all glasses.
++- read: theorems, through a digest
++- gives: What touch adds to blind play, as an exact count. Rings of 2, 4 and 8 glasses need 1, 2 and 4 hands, and a ring of a prime number p needs p - 1.
++- use: The number of finger holes a sealed puzzle needs. Rings whose size is a power of two need the fewest holes for their size.
+ - for: B O bound
+ - where: research/universal/hidden_parts.md
+ 
+ ### adaptive_synchronizing
+ - cite: Larsen, Laursen, Srba, Synchronizing strategies under partial observability, CONCUR 2014, https://homes.cs.aau.dk/~srba/files/LLS:CONCUR:14.pdf
+-- says: Bringing an unknown state to a known one with feedback is NL-complete when every command always works, PSPACE-complete when commands can jam and EXPTIME-complete when they can branch (Theorems 2, 4, 5 and 7). In the first case checking pairs suffices and (n-1)n^2 steps are enough (5). Two different observations suffice for hardness (8).
++- says: Bringing an unknown state to a known one with feedback is NL-complete when every command always works, PSPACE-complete when commands can jam and EXPTIME-complete when they can branch (Theorems 2, 4, 5 and 7). In the first case checking pairs suffices and (n-1)n^2/2 steps are enough (proof of Theorem 5). In every case 2^n steps are enough if it can be done at all (Lemma 1). In the first case a shortest script is NP-complete to find. Two different observations suffice for hardness (Theorem 8).
+ - read: statements and the proofs of 4 and 5
+ - gives: The polynomial-space argument used in `hidden_games` for commands that can jam. Reversible commands and whole fibers are left.
+ - use: Test a hidden-start puzzle whose commands never jam on pairs of states alone. A flag with two colors is enough feedback.
+@@ -1256,9 +1268,9 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### long_blind_words
+ - cite: Ryzhikov, Careful synchronisation and the diameter of transformation semigroups with few generators, 2025, https://arxiv.org/abs/2506.13962
+-- says: With three buttons the shortest safe blind reset of n states can need about 4^(n/5) presses (Theorem 2), and with two buttons about 2^(n/3) (Theorem 3).
+-- read: theorems. The exponents were recovered from extracted text, so check them in the paper.
+-- gives: Explicit growth with two and three buttons, where `careful_words` allows many.
++- says: With three buttons the shortest safe blind reset of n states can need 4^((n-4)/5) presses, for n = 5k + 4 (Theorem 2), and with two buttons 2^((n-4)/3), for n = 6k + 4 (Theorem 3). With about n/3 buttons it can need 3^(n/3) (Theorem 1, known before). If the goal is any fixed rearrangement instead of a reset, two buttons reach 4^((n-4)/5) (Corollary 4).
++- read: theorems
++- gives: Explicit growth with two and three buttons, where `careful_words` allows many. The automata count in base four, three or two with one state of each digit active, which is close to the counters in our long plays.
+ - use: A blind reset puzzle with two buttons and an exponentially long shortest solution. Its moves merge states, so they need the slots of `research/boards/branch_slots.md`.
+ - for: B word bound example
+ - where: research/boards/branch_slots.md
+@@ -1267,16 +1279,16 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### transverse_maps
+ - cite: del Pino, Shin, Microflexiblity and local integrability of horizontal curves, https://arxiv.org/abs/2009.14518 and Bhowmick, The h-principle for maps transverse to bracket-generating distributions, Pacific J. Math. 330 (2024), https://arxiv.org/abs/2205.04323
+-- says: In enough dimensions a map transverse to a bracket-generating plane field exists as soon as its formal version does, near any given map (Theorem 3 of the first, Theorems 4.1 and 4.3 of the second).
++- says: Let D be a field of planes whose repeated brackets span all directions. If D is analytic (Theorem 3 of the first) or its bracket steps have constant dimension (Theorem 4.3 of the second), the search for an immersion of V transverse to D has no hidden obstruction. Take V with as many dimensions as there are directions across D, but fewer than the space. Every isomorphism from the tangent bundle of V to the bundle of directions across D along a map of V then comes from such an immersion, as close to that map as wanted. If V has fewer dimensions than that, no condition on D is needed (Theorem 4.2 there, from Gromov).
+ - read: theorems
+-- gives: Turns the search for surfaces that bodies can follow into a question about vector bundles. Whether its conditions hold for our plane fields needs a written proof.
++- gives: Turns the search for surfaces that bodies can follow into a question about vector bundles. On a group of motions a plane field carried around by the group is analytic and its bracket steps have constant dimension, so both theorems apply as soon as the plane at the unit generates the whole Lie algebra. Two random directions did so for one to four free bodies in an exact computation. An immersion is obtained, and an embedding then needs 2 dim V + 1 dimensions.
+ - use: The proposed proof that two free bodies read every closed orientable 3-manifold, see the open questions.
+ - for: B example
+ - where: research/universal/tracking_fibers.md
+ 
+ ### transverse_knots
+ - cite: Martínez-Aguinaga, del Pino, Classification of tangent and transverse knots in bracket-generating distributions, https://arxiv.org/abs/2210.00582
+-- says: In dimension at least four, transverse and horizontal knots are classified by smooth and formal data (Theorems 1.4 and 1.8).
++- says: In dimension at least four, transverse knots and regular horizontal knots are classified by smooth and formal data (Theorems 1.4 and 1.8). In dimension three this fails for contact structures. Loops and immersed curves follow formal data in every dimension (Theorems 1.6 and 1.7).
+ - read: theorems
+ - gives: The main step of Theorem 5 in the note when the group has dimension at least four.
+ - use: Shorten that proof by citation.
+@@ -1285,16 +1297,16 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### three_manifold_framings
+ - cite: Bais, Zuddas, On Stiefel's parallelizability of 3-manifolds, https://arxiv.org/abs/2207.12881
+-- says: Every closed orientable 3-manifold has three independent tangent fields.
+-- read: abstract
++- says: Every smooth closed orientable 3-manifold has three independent tangent fields (Stiefel's theorem, proved again there from a Heegaard splitting).
++- read: theorem
+ - gives: The bundle condition in dimension three.
+ - for: B example
+ - where: research/universal/tracking_fibers.md
+ 
+ ### sphere_tangent_fibrations
+ - cite: Milnor, Spanier, Two remarks on fiber homotopy type, Pacific J. Math. 10 (1960) 585-590, https://msp.org/pjm/1960/10-2/pjm-v10-n2-p17-p.pdf
+-- says: The sphere bundle of tangent directions of the n-sphere is a product up to fiber homotopy only for n = 1, 3 and 7.
+-- read: theorem
++- says: Let M be a closed manifold with the homotopy type of the n-sphere. Its bundle of tangent directions is a product up to fiber homotopy only for n = 1, 3 and 7, and then the tangent bundle itself is a product (Theorem 2). Theorem 1 says for closed manifolds in general when the normal bundle has this property.
++- read: theorems, through a digest
+ - gives: A possible strengthening of `euler_obstruction` to odd spheres when the pose bundle has a section.
+ - use: See the open questions.
+ - for: B limit
+@@ -1311,9 +1323,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### immersion_dimension
+ - cite: Cohen, The immersion conjecture for differentiable manifolds, Ann. of Math. 122 (1985) 237-328, as stated in Davis and Wilson, https://arxiv.org/abs/2011.00974
+-- says: Every closed d-manifold immerses in Euclidean space of dimension 2d minus the number of ones in the binary form of d.
++- says: Every closed d-manifold with d at least two immerses in Euclidean space of dimension 2d minus the number of ones in the binary form of d. Among all such manifolds no smaller number works.
+ - read: secondary
+ - gives: Fewer dimensions than 2d-1 in `surface_readings` for most d.
++- limits: The circle is the exception, since it does not immerse in a line. For orientable manifolds the number is also best when d leaves rest 1 after division by 4 (Davis and Wilson, Theorem 1.1).
+ - use: Replace 2d-1 by the sharper number when the argument of Theorem 4(a) is rewritten.
+ - for: B example
+ - where: research/universal/tracking_fibers.md
+@@ -1322,25 +1335,25 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### universal_sequences
+ - cite: Galvin, Generating countable sets of permutations, J. London Math. Soc. 51 (1995) 230-242, https://doi.org/10.1112/jlms/51.2.230 and Hyde, Jonušas, Mitchell, Péresse, Sets of universal sequences for the symmetric group and analogous semigroups, Proc. AMS 2020, https://arxiv.org/abs/1803.01377
+-- says: One fixed infinite list of words in a and b takes any prescribed list of permutations of an infinite set as its values for suitable a and b.
+-- read: introduction and Theorem 2.1 of the second. The first is secondary.
+-- gives: The infinite-set form of `power_tape`. Finite hosts with a slot count, periodic tables, one power formula and restored slots are ours.
++- says: One fixed infinite list of words in a and b takes any prescribed list of permutations of an infinite set as its values for suitable a and b (Galvin). Written out, one such list is a^-1 (a^n b a^-n) b^-1 (a^n b^-1 a^-n) b a. The list a b a^(n+1) b^2 does the same for all maps of an infinite set to itself and uses no inverses (Banach). Which lists work does not depend on the size of the infinite set for permutations and partial bijections (Corollaries 2.3 and 2.4).
++- read: introduction and section 2 of the second. The first is secondary.
++- gives: The infinite-set form of `power_tape`, also for moves that merge places. Finite hosts with a slot count, periodic tables, one power formula and restored slots are ours.
+ - use: Cite it first in `power_tape`. The version for partial bijections suggests reading a list of partial moves with two command names.
+ - for: word
+ - where: research/words/power_tape.md
+ 
+ ### virtual_haken
+ - cite: Agol, The virtual Haken conjecture, Doc. Math. 18 (2013), https://arxiv.org/abs/1204.2810
+-- says: A hyperbolic group acting properly and cocompactly on a CAT(0) cube complex has a finite-index subgroup that acts specially (Theorem 1.1). It is then linear and residually finite (Corollary 1.2).
++- says: A hyperbolic group acting properly and cocompactly on a CAT(0) cube complex has a finite-index subgroup that acts specially (Theorem 1.1). Elements of finite order are allowed. If it is not virtually cyclic it is linear, it has a subgroup of finite index that maps onto a free group of rank two, and every quasiconvex subgroup is an intersection of subgroups of finite index (Corollary 1.2). In every case it is residually finite.
+ - read: theorems
+ - gives: A way from an infinite negatively curved host to a finite permutation host. A square complex of this kind is built in `one_pass_every_group`, which turns it into a finite kit without a bound on its size.
+-- use: Build a square complex without flat planes, then quote this theorem to get a finite host.
++- use: Build a square complex without flat planes, then quote this theorem to get a finite host. The last part of Corollary 1.2 gives more than distinct elements: a finite host can also keep a given element outside a given quasiconvex subgroup, for example outside the powers of one control.
+ - for: word
+ - where: research/words/pass_gap.md; research/words/every_group.md
+ 
+ ### improper_actions
+ - cite: Groves, Manning, Hyperbolic groups acting improperly, https://arxiv.org/abs/1808.02325
+-- says: The conclusion of `virtual_haken` holds for cocompact actions whose cell stabilizers are quasiconvex and virtually special (Theorem D).
++- says: The conclusion of `virtual_haken` holds for a hyperbolic group with a cocompact action whose cell stabilizers are quasiconvex and virtually special (Theorem D). It is enough that the stabilizers of walls, or those of corners, are quasiconvex, because the three conditions are equivalent (Theorem A).
+ - read: theorem
+ - gives: Drops the condition that the action is proper.
+ - use: Allows infinite cyclic control groups as stabilizers.
+@@ -1349,7 +1362,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### special_quotients
+ - cite: Agol, Groves, Manning, An alternate proof of Wise's malnormal special quotient theorem, https://arxiv.org/abs/1405.0726 and Lubotzky, Manning, Wilton, Generalized triangle groups, expanders, and a problem of Agol and Wise, https://arxiv.org/abs/1702.08200
+-- says: Adding deep enough relations to a virtually special hyperbolic group keeps it so (Corollary 2.8 of the first). Long relations alone do not guarantee this (second paper).
++- says: Let G be hyperbolic and virtually special, with a finite almost malnormal family of quasiconvex subgroups P. There are subgroups of finite index in the P such that adding normal subgroups N of P inside them as relations keeps the group hyperbolic and virtually special, if every P/N is finite (Corollary 2.8 of the first) or only hyperbolic and virtually special (Theorem 2.7). Long relations alone do not guarantee this: free groups have such quotients with property (T), by ever deeper N (Corollary 1.7 of the second).
+ - read: theorems
+ - gives: Our statement for prefixes of `power_tape` covers every normal subgroup of finite index and is stronger for those words.
+ - use: A fallback when deep kernels are enough. Never claim a finite host from hyperbolicity alone.
+@@ -1358,7 +1371,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### cep_words
+ - cite: Sapir, Residual properties of 1-relator groups, https://arxiv.org/abs/1001.2829, Theorem 3.2, after Olshanskii 1995
+-- says: Two-letter words with small overlaps, C'(1/12), generate a free subgroup in which every normal subgroup comes from the whole group.
++- says: A set of words in a and b with small overlaps, C'(1/12), generates a free subgroup in which every normal subgroup comes from the whole group, so every quotient of it embeds in a group with two generators (Theorem 3.2). Words a b^i a^2 b^i ... a^n b^i a^-n b^i ... a^-1 b^i are used this way in Theorem 3.3. Olshanskii has the statement for all hyperbolic groups.
+ - read: theorem
+ - gives: Free subgroups of this kind were known. Our power words have long common blocks and do not meet the condition.
+ - use: A second source of universal words when no common exponent is needed.
+@@ -1367,8 +1380,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### universal_profinite
+ - cite: Lubotzky, Wilson, An embedding theorem for profinite groups, Arch. Math. 42 (1984) 397-399, https://doi.org/10.1007/BF01190687 and Reid, On a construction of A. Lucchini, https://arxiv.org/abs/1106.4423
+-- says: One pro-p group with two generators contains every countably based pro-p group. One profinite group with two generators contains every countably based profinite group.
+-- read: theorem for Reid, and for a restatement of the first in https://arxiv.org/abs/math/9802092. The 1984 paper is secondary.
++- says: One pro-p group with two generators contains every countably based pro-p group. The group of power series x + ... over the field with p elements under substitution is such a group (Camina). One profinite group with two generators contains every countably based profinite group as a closed subgroup, and every nontrivial closed normal subgroup of it has finite index (Reid, on a group of Lucchini).
++- read: theorem for Reid. For the first, Corollaries 1 and 2 of Fesenko, https://arxiv.org/abs/math/9802092, which restate it and prove it again. The 1984 paper is secondary.
+ - gives: The existence of one host for all groups. That one formula takes prescribed values in it is ours.
+ - use: Credit it in `power_range` and `power_prime`.
+ - for: word
+@@ -1376,17 +1389,17 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### power_word_maps
+ - cite: Guralnick, Liebeck, O'Brien, Shalev, Tiep, Surjective word maps and Burnside's p^a q^b theorem, Invent. Math. 2018, https://arxiv.org/abs/1505.00718
+-- says: When N has at most two prime factors, every element of a finite nonabelian simple group is a product of two N-th powers (Theorem 1).
++- says: When N has at most two prime factors, every element of a finite nonabelian simple group is a product of two N-th powers (Theorem 1). The same holds for x^M y^N when MN has at most two prime factors. It fails for some N with three. For odd N three N-th powers always suffice (Theorem 2).
+ - read: theorem
+ - gives: Related to `pass_gap` alone. There the two elements are fixed and the exponent varies.
+-- use: Single addresses are always met in a simple host, so a search has to test several at once.
++- use: An address with at most two prime factors is always met in a simple host. Three prime factors can fail, since 30 kills the rotation group of the icosahedron, so an address like 30 has to be tested in each host, and so do several addresses at once.
+ - for: word
+ - where: research/words/pass_gap.md
+ 
+ ### constant_words
+ - cite: Schneider, Thom, Word maps with constants on symmetric groups, https://arxiv.org/abs/2206.11956 and Horváth, Nehaniv, Length of polynomials over finite groups, J. Comput. Syst. Sci. 2015, https://doi.org/10.1016/j.jcss.2015.05.002
+-- says: A finite nonabelian group is simple exactly when every map of it to itself is a word with constants, of bounded length (Theorem 2 of the first). Over a fixed nilpotent group such words stay short and express less (Theorem 12 of the second).
+-- read: theorems
++- says: A finite nonabelian group G is simple exactly when every map of it to itself is a word with constants. The length is then below 4|G|^3 c, where c is the number of factors from one conjugacy class that give every element, for the worst class other than that of 1 (Theorem 2 of the first and its proof). Tables with r inputs take words of length of order |G|^(r+2) r^2 c (Remark 6). Over a fixed nilpotent group such words stay short and express less (Theorem 12 of the second).
++- read: Theorem 2 with its proof. The second paper was not opened for this check.
+ - gives: The general reason why the 60 rotations of the icosahedron can compute.
+ - use: Write any finite table as one fixed script over those 60 rotations. The display of a hidden-setting puzzle then changes only at the end.
+ - for: B O word cost
+@@ -1394,8 +1407,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### temporal_menger
+ - cite: Mertzios, Michail, Spirakis, Temporal network optimization subject to connectivity constraints, https://arxiv.org/abs/1502.04382
+-- says: In a network whose links are open at given times, the largest number of independent journeys from s to v equals the fewest departure times whose loss separates them (Theorem 3).
+-- read: start of the proof
++- says: In a network whose links are open at given times, the largest number of journeys from s to v of which no two leave the same place at the same time equals the fewest pairs of a place and a departure time whose loss separates s from v (Theorem 3). For journeys that share no place at all this fails.
++- read: theorem and the start of the proof
+ - gives: The nearest relative of the extraction theorem behind `spoke_faults`. That theorem treats a whole subspace under ordered averaging moves.
+ - use: A fast robustness test for schedules that carry one token.
+ - for: word bound
+@@ -1403,8 +1416,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### static_network_codes
+ - cite: Koetter, Médard, An algebraic approach to network coding, IEEE/ACM Trans. Netw. 2003, https://www.mit.edu/~medard/01019253.pdf
+-- says: For one sender and many receivers one fixed linear code works under every set of failures that leaves the task possible (Theorem 7).
+-- read: theorem
++- says: For one sender whose whole message goes to many receivers, one fixed linear code works under every set of failures that leaves the task possible (Theorem 7). A field with more than f N R elements is enough for f failure patterns, N receivers and rate R (Theorem 8).
++- read: theorems, through a digest
+ - gives: The opposite direction to `spoke_faults`.
+ - use: Look for one gear assignment that survives the loss of any one wheel. Test a small case first.
+ - for: T bound
+@@ -1412,27 +1425,28 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### cycle_gives_everything
+ - cite: Jones, Primitive permutation groups containing a cycle, https://arxiv.org/abs/1209.5169
+-- says: If the moves preserve no grouping of the n pieces and some sequence moves one cycle while three or more pieces stay fixed, then every even order can be reached (Corollary 1.3). Theorem 1.2 lists the exceptions with fewer fixed pieces.
++- says: If the moves preserve no grouping of the n pieces and some sequence moves one cycle while three or more pieces stay fixed, then every even order can be reached (Corollary 1.3). With two, one or no fixed piece the same holds unless n has a special form (Theorem 1.2): for two, n is a prime power plus one. For one, n is a prime power or a prime plus one. For none, n is a prime or (q^d - 1)/(q - 1).
+ - read: theorems
+-- gives: A quick proof that a turning or sliding puzzle reaches everything, without a group program.
+-- use: Test a generator for block systems, find one such cycle, and the position count follows from parity.
++- gives: A quick proof that a turning or sliding puzzle reaches everything, without a group program. The sequence may move other pieces as well: if the length of one cycle has no common factor with the lengths of the others, a power of it is that cycle alone (Comment 1).
++- use: Look for one sequence with such a cycle, which is easier than a pure cycle. If the number k of fixed pieces has no common factor with n and is below n/2, no test for block systems is needed (Comment 3). The position count follows from parity.
+ - for: M word
+ - where: research/background/algebra.md
+ 
+ ### group_diameters
+ - cite: Eberhard, Maini, Sabatini, Tracey, Diameter bounds for arbitrary finite groups, https://arxiv.org/abs/2604.15303
+-- says: For a soluble group acting transitively on n pieces, every position is within n to the fifth moves, whatever generators are chosen (Theorem 1.7). A polynomial bound for all transitive groups holds exactly if it holds for the alternating groups and for the simple classical groups (Corollary 1.5).
++- says: For a soluble group acting transitively on n pieces, every position is within a constant times n^5 moves, whatever generators are chosen and with inverses allowed (Theorem 1.7). With an explicit constant the paper has n^6.16. A polynomial bound for all transitive groups holds exactly if it holds for the alternating groups and for the simple classical groups (Corollary 1.5). For a primitive group whose simple factors have bounded rank the number of positions itself is polynomial in n (Corollary 1.9).
+ - read: theorems
+-- gives: Puzzles with a soluble group never have exponentially long shortest solutions in the number of pieces.
+-- use: For exponential length use restricted moves or one-way parts. Free buttons with a soluble group cannot give it.
++- gives: A puzzle whose buttons always work, can be undone and form a soluble group that can bring any piece to any place never has exponentially long shortest solutions in the number of pieces.
++- limits: The pieces must not split into groups that never mix. One button that turns rings of 2, 3, 5, 7, ... pieces together is soluble and needs more moves than any power of the number of pieces (see Theorem 7 of `belief_planning`).
++- use: For exponential length use restricted moves, one-way parts or separate rings of coprime sizes moved by one button.
+ - for: bound word limit
+ - where: research/background/algebra.md
+ 
+ ### projective_plane_puzzle
+ - cite: Conway, Elkies, Martin, The Mathieu group M12 and its pseudogroup extension M13, https://arxiv.org/abs/math/0508630
+-- says: Twelve counters and one hole on the 13 points of the projective plane of order 3. Each move fills the hole and swaps two more counters on the same line. Returning the hole to its place gives exactly the Mathieu group M12.
+-- read: abstract
+-- gives: A puzzle with a small, rare and highly symmetric set of positions.
++- says: Twelve counters and one hole on the 13 points of the projective plane of order 3. Each move fills the hole and swaps two more counters on the same line. Returning the hole to its place gives exactly the Mathieu group M12 (Theorem 3.5), so five counters can be brought to any five places and the other seven then follow. Every position is at most 9 moves away, and only eight are that far (section 6). With two-sided counters that flip in a move the farthest position is unique: every counter flipped in place, 12 moves away (Proposition 6.2).
++- read: theorems and section 6.1
++- gives: A puzzle with a small, rare and highly symmetric set of positions, a natural goal (flip all twelve) and a known longest solution.
+ - use: Look for a printed form of the swap along a line of four points.
+ - for: example word
+ - where: research/background/algebra.md
+@@ -1440,28 +1454,30 @@ Search the web before proving something, then record here what was found. `says`
+ ## Taking parts apart, and how they fit
+ 
+ ### toleranced_assembly
+-- cite: Latombe, Wilson, Cazals, Assembly sequencing with toleranced parts, Computer-Aided Design 29 (1997)
+-- says: For planar polygons whose edges keep their angles and only shift, it is decided in polynomial time whether one order of straight removals works for every part within tolerance. With three or more parts the largest parts need not be the worst case.
+-- read: proof, in the 1995 report version
++- cite: Latombe, Wilson, Cazals, Assembly sequencing with toleranced parts, Computer-Aided Design 29 (1997), https://members.loria.fr/HEverett/McGill-ISA/Bellairs-2009/background/assembly-latombe-wilson-cazals.pdf
++- says: For planar polygons whose edges keep their angles and only shift, it is decided in polynomial time whether one order of straight removals, with two groups parted in one direction at each step, works for every part within tolerance. With three or more parts the largest parts need not be the worst case. The extension to solids is described but was not built.
++- read: body, through a digest. Theorems have no numbers.
+ - gives: Limits `compact_solid`, whose constant clearance is that of the ideal model. Testing only the largest and smallest parts is not a proof of fit.
++- limits: Edges keep perfect angles, which the authors call the main limit. The places of the parts relative to each other are given by exact relations that form a tree.
+ - use: For each pair of parts intersect the free directions over the whole tolerance range, then test the blocking graph. This certifies fit for kits whose parts only slide.
+ - for: T
+ - where: research/universal/guided_robustness.md
+ 
+ ### two_handed_assembly
+ - cite: Wilson, Kavraki, Latombe, Lozano-Pérez, Two-handed assembly sequencing, International Journal of Robotics Research 14 (1995), https://people.csail.mit.edu/tlp/publications/two-handed-sequencing.pdf
+-- says: Deciding whether some group of parts can be removed from a planar polygon assembly is NP-complete (Theorem 1). It is polynomial for a single translation and for infinitesimal motions.
++- says: Deciding whether some group of parts can be removed from a planar polygon assembly is NP-complete (Theorem 1), also when parts only slide and when each part has few corners. It is polynomial for a single translation, in the plane and for solids, and for infinitesimal motions, there even when both halves must hold together.
+ - read: proof, in outline for the variants
+ - gives: No general argument shows that a compiled mechanism can be put together.
++- limits: Asking for both halves to hold together under one translation was open there and is hard by `connected_partition`.
+ - use: Give compiled boxes an explicit order of assembly. Use the single-translation test as a check of each kit.
+ - for: M limit
+ - where: research/background/complexity.md
+ 
+ ### connected_partition
+ - cite: Agarwal, Aronov, Geft, Halperin, On two-handed planar assembly partitioning with connectivity constraints, https://arxiv.org/abs/2009.12369
+-- says: Splitting an assembly by one translation with both halves connected is NP-complete even for unit grid squares (Theorems 8 and 14). For a moving group of at most k parts it takes O(2^k n^2) after preprocessing (Theorem 15).
+-- read: theorem
+-- gives: Hardness remains on the unit grid once each half must hold together.
++- says: Splitting an assembly by one translation in a given direction with both halves connected is NP-complete even for unit grid squares (Theorems 8 and 14). For a moving group of at most k parts it takes O(2^k n^2) after preprocessing (Theorem 15). If the squares form one connected shape and from each square a path that never steps left leads to a rightmost square, one vertical shift always splits it into two connected halves, found in linear time (Theorem 24).
++- read: theorems
++- gives: Hardness remains on the unit grid once each half must hold together, but not for shapes without hooks as in Theorem 24.
+ - use: Search groups of few parts when checking that a player can take a kit apart by hand.
+ - for: limit
+ - where: research/background/complexity.md
+@@ -1476,17 +1492,17 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### two_hands_fail
+ - cite: Snoeyink, Stolfi, Objects that cannot be taken apart with two hands, Discrete and Computational Geometry 12 (1994), https://doi.org/10.1007/BF02574386
+-- says: Six tetrahedra that two hands cannot separate by translation (Theorem 4), and thirty convex sticks that two hands cannot separate by any rigid motion (Theorem 13).
+-- read: theorem
+-- gives: Convex parts can still lock. How many hands always suffice is open.
++- says: Six equal sticks, which are tetrahedra, that two hands cannot separate by translation (Theorem 4), and thirty convex sticks that two hands cannot separate by any rigid motion (Theorem 13). Twelve tetrahedra can sit so that none can start to move alone (Theorem 12). Among at most five convex parts one can always slide out alone (Theorem 7).
++- read: theorems, through a digest
++- gives: Convex parts can still lock. One hand for each part always suffices, and how far fewer hands can do is open.
+ - use: Test cases for an interlocking checker. A disassembly search must try more than two groups at once.
+ - for: example limit
+ - where: research/puzzles/false_twin.md
+ 
+ ### small_polyomino_interlock
+ - cite: Dhawan, Abel, Complexity of interlocking polyominoes, https://arxiv.org/abs/1112.4087
+-- says: Polyominoes of at most five squares never interlock, hexominoes can, and deciding it is PSPACE-hard with pieces of at most six squares (Theorems 1 to 3).
+-- read: theorem
++- says: Polyominoes of at most five squares on a grid never interlock and come apart by shifts in one direction, hexominoes can interlock, and deciding it is PSPACE-hard with pieces of at most six squares (Theorems 1 to 3).
++- read: theorems
+ - gives: Loose pieces can be very small and still hard. Only separability is addressed.
+ - use: A lower limit on piece size when searching for flat interlocking kits.
+ - for: limit bound
+@@ -1494,8 +1510,8 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### ziggu_moves
+ - cite: Goertz, Williams, The quaternary Gray code and Ziggu puzzles, https://arxiv.org/abs/2411.19291
+-- says: The n-digit puzzle has a shortest solution of 6*2^n-3n-5 states and a longest of (3^(n+1)-1)/2 (Theorem 4).
+-- read: theorem
++- says: The n-digit puzzle has a shortest solution of 6*2^n-3n-5 states (Theorem 4.3) and a longest without repeats of (3^(n+1)-1)/2 states (Theorem 4.4). The moves are one fewer. Both are unique, and the longest passes every state.
++- read: theorems. The preprint prints the second formula in the abstract and in Table 7, not in the theorem.
+ - gives: Exact exponential counts for a family that exists as burrs. The physical shape is not part of the proof. A physical example of exponential length with contacts along a line, compare `contact_chain`.
+ - use: Known answers for testing a solver, and a baseline before calling a puzzle deep.
+ - for: bound example
+@@ -1512,7 +1528,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### learned_interlocking
+ - cite: Ma, Kim, Zhang, Chen, Wang, Song, RL-Lock, https://arxiv.org/abs/2608.01744
+-- says: A learned search cuts a voxel shape into interlocking pieces while an exact checker confirms each step. It reports 25 pieces in a 6 by 6 by 6 cube and promises no solution in general.
++- says: A learned search cuts a voxel shape into interlocking pieces while an exact checker confirms each step. It reports 25 pieces in a 6 by 6 by 6 cube, fails for 9 pieces in a 4 by 4 by 4 cube and promises no solution in general.
+ - read: body, which has no theorem
+ - gives: A recent benchmark for interlocking voxel designs.
+ - use: Compare piece counts, and copy the split between a free search and an exact checker.
+@@ -1521,27 +1537,29 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### tight_assembly_planner
+ - cite: Livnat, Bilevich, Kleinbort, Halperin, Manifold-guided motion planning for tight rigid-body assemblies, https://arxiv.org/abs/2607.17898
+-- says: A sampling planner that stays near poses where parts touch. It finds a solution with probability one in the limit under a clearance assumption, and solves the Elk disentanglement puzzle.
+-- read: abstract
++- says: A sampling planner that stays near poses where parts touch. If some path exists with a fixed clearance around it, where the planner may allow a small overlap, the chance to miss it falls exponentially with the number of samples (Theorem 4.3). It solves the Elk disentanglement puzzle.
++- read: theorem and abstract
+ - gives: Finds escapes that need turning. A failed search proves nothing.
++- limits: The overlap that is allowed has to be chosen, so a path found with it still needs an exact check.
+ - use: Attack kits that are proved only for sliding and look for a cheat by turning.
+ - for: T
+ - where: research/puzzles/cage_tolerance.md
+ 
+ ### interlocking_foundations
+ - cite: Goertzen, Mathematical foundations of interlocking assemblies, https://arxiv.org/abs/2405.17644
+-- says: If the linearized contact inequalities allow only the zero motion for every finite set of free blocks, no continuous motion exists with the frame fixed (Proposition 3.10).
+-- read: secondary, a summary of the statement
+-- gives: Parts in exact contact only. A printed gap needs its own argument.
++- says: If the linearized contact inequalities allow only the zero motion for every finite set of free blocks, no motion with a nonzero first derivative at the start exists with the frame fixed (Definition 2.3 and Proposition 3.10). Contacts are faces cut into triangles.
++- read: definition and proposition
++- gives: Parts in exact contact only. A printed gap needs its own argument. Motions that start with zero speed are not treated there. The isolation argument in the note on motion covers them.
+ - use: A linear-programming certificate for designs without gaps, paired with a separate check of the gap.
+ - for: T
+-- where: research/puzzles/cage_tolerance.md
++- where: research/puzzles/cage_tolerance.md; research/background/motion.md
+ 
+ ### printed_fits
+ - cite: Print-in-place joints, Technologies 13 (2025) 436, https://www.mdpi.com/2227-7080/13/10/436; Pareek and others, Solid Freeform Fabrication Symposium (2014), https://utw10945.utweb.utexas.edu/sites/default/files/2014-059-Pareek.pdf; Grgić and others, Processes 11 (2023) 2810, https://www.mdpi.com/2227-9717/11/10/2810
+-- says: Filament prints. Joints of 10 mm printed in place fused below 0.05 mm and turned best at 0.15 to 0.25 mm. Separate 20 mm shafts could not be assembled below 0.25 mm on the diameter. A calibrated printer held 35 mm holes and shafts to a mean difference of 0.054 mm.
+-- read: body for the second, a summary for the other two. The last number is a subtraction of two reported means.
++- says: Filament prints. Joints of 10 mm printed in place fused below 0.05 mm and turned best at 0.15 to 0.25 mm, in PLA. Nylon needed clearly more. Separate 20 mm shafts in ABS could not be put in below 0.25 mm on the diameter. The force to pull such a shaft out of a hole 15 mm long fell from about 55 N at 0.25 mm on the diameter to 16 N at 0.4 mm and 6 N at 0.5 mm, by the formula fitted there. A printer calibrated in five rounds held 35 mm holes and shafts to a mean difference of 0.054 mm.
++- read: body for the second, a digest for the other two. The last number is a subtraction of two reported means.
+ - gives: Sliding gaps of 0.3 to 0.4 mm per side are loose on a printer like these. A bar needs more than twice the face error on each side, so 0.5 mm is safer when faces can be 0.2 mm off. Each study used one printer. No measured study of flat sliding fits was found.
++- limits: The first study does not say whether its gaps are per side or on the diameter. It adds that resin stays in gaps below 0.4 mm and glues the parts.
+ - use: State every fit as per side or on the diameter. Offer a tighter calibrated setting. Print the gauge from `lab/fit_test.js`, with square and round fits from 0.1 to 0.5 mm, to answer what the papers do not. See guides/print_fit.md.
+ - for: T
+ - where: research/puzzles/comb_fit.md
+@@ -1575,35 +1593,37 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### tolerance_topology
+ - cite: Baryshnikov, Bubenik, Kahle, Min-type Morse theory for configuration spaces of hard spheres, IMRN 2014, https://arxiv.org/abs/1108.3061
+-- says: If at a given clearance some direction increases every gap that is at its limit, the shape of the position space does not change there (Lemma 3.2, Corollary 3.4). Critical positions of discs are balanced stress graphs (Theorem 4.2).
++- says: Let the clearance of a position be the minimum of a compact family of gaps, each continuously differentiable in the position. If at a given clearance some direction increases every gap that is at its limit, the shape of the position space does not change there (Lemmas 3.2 and 3.3, Corollary 3.4). Discs enter only later: their critical positions are balanced stress graphs (Theorem 4.2), and n discs in a box of shortest side L behave like n points as long as the radius is below L/2n (Theorem 5.1).
+ - read: lemma and theorems
+-- gives: A rule for how much play a mechanism may have before new moves or new traps appear.
+-- use: For every clearance between nominal and printed size, test by a linear program whether such a direction exists. If it always does, the printed puzzle has the topology of the ideal one.
++- gives: A rule for how much play a mechanism may have before new moves or new traps appear. It holds for all bodies whose gaps are smooth, not for discs alone.
++- limits: The gap between two parts with flat faces is a maximum over their faces, so it is not of this kind at corners. There one direction can widen every gap while the shape changes, and the test has to open every touching face. A failed test does not prove a change.
++- use: Apply it to round parts and to parts in guides, where every gap has one direction. For n coins in a tray Theorem 5.1 gives a size below which every arrangement can be reached.
+ - for: T
+ - where: research/background/precedents.md
+ 
+ ### chained_gate_error
+ - cite: Seet, Ouldridge, Doye, Simulation of reversible molecular mechanical logic gates and circuits, https://arxiv.org/abs/2205.01563
+-- says: In simulation, chains of two and three mechanical gates give errors of 4.6% and 12.9%, and stiffness falls with length.
+-- read: section on chaining
++- says: In simulation, chains of two and three mechanical gates that are driven all at once give errors of 4.6% and 12.9%, and stiffness falls with length. Driven one after another, four gates in a chain made no error in 60,000 runs at up to three times room temperature. A chain of n gates then needs n+1 separate drives.
++- read: sections on chaining and phased driving
+ - gives: Evidence at the scale of molecules, not a law for prints.
+-- use: Put a detent at every stage of a relay, so that play does not add up.
++- use: Put a detent at every stage of a relay, or move the stages one after another, so that play does not add up.
+ - for: T
+ - where: research/universal/guided_robustness.md
+ 
+ ### kinematic_tolerance
+ - cite: Davis, Kinematic tolerance and the topology of configuration space, 2007, https://cs.nyu.edu/~davise/papers/path.pdf
+-- says: For some positive tolerance slightly smaller shapes keep a nearby configuration space and nearby paths, also for tight fits (Theorems 2.3 and 3.2). For semialgebraic shapes such a tolerance can be computed (2.4 and 3.3). Uniformly shrunk and grown shapes bound the rest, and small bumps can cut off islands.
+-- read: statements of the theorems
+-- gives: Nearby paths need not imply a homotopy equivalence. For the sliding box `plate_trim` gives an explicit size bound under controlled trimming and an example of arbitrarily small tabs adding loops.
+-- use: Shrink and grow the drawn parts by the print error.
++- says: For every wanted precision there is a tolerance so that parts that are only smaller by less than it have nearly the same configuration space (Theorem 2.1) and nearly the same paths (Theorem 3.1). The second needs a position space with finitely many pieces that stay connected nearby, which holds for shapes given by polynomials. The uniformly shrunk parts are the worst case (Theorems 2.3 and 3.2), so one comparison bounds all of them, and for such shapes the number can be computed (2.4 and 3.3). In the plane, if edges also keep their directions within a small angle and at every contact some motion separates all touching parts, the paths stay close under errors of both signs, for two parts (Theorem 4.2) and for any number (Theorem 4.4).
++- read: statements of the theorems, through a digest
++- gives: Small looseness is harmless in principle, also for many flat parts. The tolerance is found by comparing the drawn parts with the uniformly shrunk ones. For Theorem 4.4 no number is given. Nearby paths need not imply a homotopy equivalence. For the sliding box `plate_trim` gives an explicit size bound under controlled trimming and an example of arbitrarily small tabs adding loops.
++- limits: Nearby is meant in distance. That the two spaces have the same shape is only conjectured there, and so is the case of solids. Tight fits are covered only when every error makes a part smaller. Small bumps can cut off islands.
++- use: Shrink and grow the drawn parts by the print error. Keep the angles of edges.
+ - for: T
+ - where: research/universal/crossbar_tolerance.md; research/universal/plate_paths.md
+ 
+ ### two_corner_friction
+ - cite: Classical. Zhang and others, 2019, https://doi.org/10.1098/rsos.190476, crediting Simunovic and Whitney, and the 2 to 1 rule, https://pbclinear.com/Blog/2012/February/Cantilevered-Loads-and-the-2-1-Ratio
+ - says: A stiff slide pushed at distance a from its middle line can lock when its guided length is less than 2a times the friction number.
+-- read: secondary sources. A short proof is in the note.
++- read: the page on the 2 to 1 rule, through a digest. It takes a friction number of 0.25 and measures the guided length between the middles of two bearings. Zhang was not opened for this check. A short proof is in the note.
+ - gives: A friction check for sliding parts. Weight and springs are not covered.
+ - use: Keep guided length over width well above the friction number.
+ - for: T
+@@ -1613,9 +1633,10 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### sokoban_decomposition
+ - cite: Jarušek, Pelánek, Human problem solving: Sokoban case study, FIMU-RS-2010-01, 2010, https://www.fi.muni.cz/adaptivelearning/documents/sokoban.pdf
+-- says: For 35 Sokoban levels and 294 players, the rank correlation with median solving time is 0.82 for the fewest switches between two groups of boxes, 0.74 for changes of box, 0.69 for moves that lead away from the goal, 0.66 for a guided random walk, 0.47 for shortest length and about zero for the number of states (Table 2).
++- says: For 35 Sokoban levels with four boxes each and 294 players, the rank correlation with median solving time is 0.82 for the fewest switches between two groups of boxes, 0.74 for changes of box, 0.69 for moves that lead away from the goal, 0.66 for a guided random walk, 0.47 for shortest length and about zero for the number of states (Table 2).
+ - read: section 6 and Table 2
+ - gives: Shortest length alone is a weak grade for puzzles with interacting parts.
++- limits: With times on a plain scale the numbers are lower, 0.76 for the guided walk, 0.63 for switches and 0.30 for length.
+ - use: Split the movable parts into two groups, charge one for each change of group along a solution, and take the least total over solutions and splits. A shortest-path search on states paired with the active group computes it.
+ - for: cost example
+ - where: research/background/human.md
+@@ -1666,7 +1687,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### planning_depth
+ - cite: Eluchans and others, Adaptive planning depth in human problem-solving, R. Soc. Open Sci. 2025, https://pmc.ncbi.nlm.nih.gov/articles/PMC11978448/
+-- says: For 65 players the least lookahead at which a greedy player succeeds lowers the success rate. Its effect on time is not significant.
++- says: For 65 players on grids where one path has to visit all marked places, the number of next places a player must plan ahead lowers the success rate. Its effect on time is not significant alone, but it grows with the level of the puzzle and that growth is significant. First plans fit a player who plans just as deep as the puzzle needs better than one with a fixed depth.
+ - read: results, through a digest
+ - gives: A third candidate number for a difficulty label.
+ - use: Compute the smallest lookahead that solves each generated level.
+@@ -1675,7 +1696,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### sudoku_difficulty
+ - cite: Pelánek, Difficulty rating of Sudoku puzzles, https://arxiv.org/abs/1403.7373
+-- says: Solver backtracking correlates with human time at 0.16 to 0.25, the number of givens at about 0.25, and the work of refuting candidates at 0.68 to 0.83 (Table 3).
++- says: Solver backtracking correlates with human time at 0.16 to 0.25, the number of givens at about 0.25, and the work of refuting candidates at 0.68 to 0.83. The best mix of measures reaches 0.84 and 0.95 on two collections (Table 3).
+ - read: Table 3 and its text
+ - gives: Counts from a general solver do not grade logic puzzles.
+ - use: Score the steps of reasoning that people use.
+@@ -1684,7 +1705,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### interlocking_user_study
+ - cite: Chen, Wang, Song, Bickel, Computational design of high-level interlocking puzzles, ACM Trans. Graph. 41 (2022), supplement https://sutd-cgl.github.io/supp/Publication/projects/2022-SIGGRAPH-High-LevelPuzzle/download/Supplementary_other.pdf
+-- says: Eight people took apart five printed puzzles. Three of level 8 took 0.4 to 2.4 minutes on average, and four of eight people failed on one of level 16 within 15 minutes.
++- says: Eight people took apart five printed puzzles. Three of level 8 took 0.4 to 2.4 minutes on average. Four of eight people failed on one of level 16 within 15 minutes, and the other four took 7 minutes on average.
+ - read: section 3 of the supplement
+ - gives: The only timing we found of printed puzzles sorted by solver level. It is very small.
+ - use: Keep the appearance fixed when levels are compared, and report the size of the state graph too.
+@@ -1693,16 +1714,17 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### tunnel_measure
+ - cite: Zhang, Kry, Vouga, On understanding disentanglement puzzles, Bridges 2023, https://archive.bridgesmathart.org/2023/bridges2023-353.html
+-- says: The distance a part can travel in a random direction falls to about a tenth at the narrow passages of real puzzles. There is no player data.
++- says: The distance a part can travel in a random direction falls to about a tenth of its first value at the narrow passages of six real wire puzzles. There is no player data.
+ - read: methods and results
+ - gives: A geometric signal for the hard step of a solid puzzle.
++- limits: It does not tell a real puzzle from the same one made wide and easy. The passages were marked by hand.
+ - use: Sample it along the solution of a solid design. The same spots are the ones most at risk from print tolerance.
+ - for: M T example
+ - where: research/background/search_design.md
+ 
+ ### rush_hour_mining
+ - cite: Fogleman, Solving Rush Hour, 2018, https://michaelfogleman.com/rush
+-- says: Enumerates the 6 by 6 boards, keeps one hardest start for each connected set of positions, and drops a board when some piece is not needed. This leaves 2,577,412 puzzles. The longest need 51, 60 and 58 moves with no, one and two walls.
++- says: Enumerates the 6 by 6 boards, keeps one hardest start for each connected set of positions, and drops a board when some piece is not needed. This leaves 2,577,412 puzzles. The longest need 51, 60 and 58 moves with no, one and two walls, where one move may be a slide of any length.
+ - read: full article, not peer reviewed
+ - gives: A recipe for mining a whole family instead of sampling it.
+ - use: Add the test "removing any piece changes the solution" to generators that lack it, such as Sliders.
+@@ -1711,17 +1733,17 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### rush_hour_hardest
+ - cite: van Assema, BSc thesis, University of Amsterdam 2014, https://staff.fnwi.uva.nl/b.bredeweg/pdf/BSc/20132014/VanAssema.pdf
+-- says: With a slide of any length as one move, the hardest 6 by 6 start without walls needs 51 moves. The older record of 93 counts single cells and needs 49 slides.
+-- read: sections 5.1 to 5.5
+-- gives: "Hardest" depends on the unit of a move.
++- says: With a slide of any length as one move, the hardest 6 by 6 start without walls needs 51 moves (section 5.2). The older record of 93 counts single cells. That board needs 49 slides and shares third place with 21 others, while the board with 51 slides needs 83 single cells.
++- read: sections 5.1 to 5.5, through a digest. The number 93 is from https://en.wikipedia.org/wiki/Rush_Hour_(puzzle).
++- gives: Which board is hardest, not only the number, depends on the unit of a move.
+ - use: State the move unit beside every length.
+ - for: cost bound example
+ - where: research/tracks/track_census.md
+ 
+ ### shortcut_free
+ - cite: Smith, Butler, Popović, Quantifying over play, FDG 2013, https://grail.cs.washington.edu/wp-content/uploads/2015/08/smith2013qop.pdf
+-- says: Generates puzzles in which every solution uses the intended idea. Checking one board is coNP-complete (section 5.4) and generation is one level higher (5.5). Their cases took 7 to 152 seconds (6.4).
+-- read: sections 1 to 6
++- says: Generates puzzles in which every solution uses the intended idea. Checking one board is in coNP (section 5.4) and generation is one level higher (5.5). Their cases took 7 to 152 seconds (6.4).
++- read: sections 1 to 6, through a digest
+ - gives: The general form of our filters against shortcuts.
+ - use: Ask a solver for a board and a route such that no route avoids the idea. If it finds none, no board of that size exists.
+ - for: cost limit example
+@@ -1729,25 +1751,25 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### backward_novelty
+ - cite: Bento, Pereira, Lelis, Procedural generation of initial states of Sokoban, IJCAI 2019, https://ijcai.org/proceedings/2019/0646.pdf
+-- says: Searches backward from the goal, prefers new patterns and measures conflicts that appear only among k boxes together. Its starts are harder for a solver than expert ones. People were not tested.
++- says: Searches backward from the goal, prefers new patterns and measures conflicts that appear only among k boxes together. A solver solved 16.4 of 90 of its starts on average against 18 of 90 expert ones, and only when the best starts of several runs were pooled. Each single version gave starts that were easier than the expert ones. People were not tested.
+ - read: methods and results
+-- gives: A rank for starts when the space is too large to exhaust.
++- gives: A rank for starts when the space is too large to exhaust. The gain over expert starts is small.
+ - use: Rank by conflicts of pairs and triples of parts.
+ - for: cost example
+ - where: research/background/search_design.md
+ 
+ ### farthest_state
+ - cite: Taylor, Parberry, Procedural generation of Sokoban levels, LARC-2011-01, https://ianparberry.com/techreports/LARC-2011-01.pdf
+-- says: Builds rooms from templates and takes the start farthest from the goal.
+-- read: abstract
+-- gives: An early source for backward search from the goal.
++- says: Builds rooms from templates, tries all places for the goals and takes the start farthest from the goal. Distance counts runs of pushes of one box in one direction. Two boxes on the smallest rooms took two minutes and three boxes a day, and about six boxes are the limit.
++- read: body, through a digest
++- gives: An early source for backward search from the goal, and its cost. No people were tested.
+ - for: cost example
+ - where: research/background/synthesis.md
+ 
+ ### uniform_mazes
+ - cite: Wilson, Generating random spanning trees more quickly than the cover time, STOC 1996, https://sites.math.rutgers.edu/~zeilberg/akherim/WilsonSpanningTree.pdf and Masson, https://arxiv.org/abs/0806.0357
+-- says: Loop-erased random walks give an exactly uniform maze without loops (Theorem 1). On the square grid its path between far points grows with exponent 5/4.
+-- read: theorem for the first, abstract for the second
++- says: Loop-erased random walks give an exactly uniform maze without loops (Theorem 1). On the square grid and on every other regular flat lattice the expected number of steps before such a walk leaves a disc of radius n grows with exponent 5/4 (Masson, Theorem 1.1).
++- read: theorems. The first was not opened again for this check.
+ - gives: An unbiased baseline.
+ - use: Compare a maze generator with it. It does not aim at a given length.
+ - for: cost example
+@@ -1755,7 +1777,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### drawn_solution_mazes
+ - cite: Xu, Kaplan, Image-guided maze construction, SIGGRAPH 2007, https://cgl.uwaterloo.ca/jiexu/paper/xu_siggraph07.pdf
+-- says: The designer draws the solution first and the maze grows around it (section 5).
++- says: The designer draws the solution first and the maze grows around it without loops (section 5). The route may differ in shape from the sketch.
+ - read: that section
+ - gives: Control of the route without search.
+ - use: Fix the route and the tempting wrong branches, then fill the rest with a random forest.
+@@ -1763,10 +1785,11 @@ Search the web before proving something, then record here what was found. `says`
+ - where: research/tracks/track_census.md
+ 
+ ### wall_placement_hardness
+-- cite: Most vital segment barriers, https://arxiv.org/abs/1905.01185
+-- says: Placing barriers in a polygon so that the shortest path becomes as long as possible is NP-hard in several versions (Theorems 22 to 24).
++- cite: Kostitsyna, Löffler, Polishchuk, Staals, Most vital segment barriers, https://arxiv.org/abs/1905.01185
++- says: Where to put straight barriers in a polygon so that the shortest path between two points on its edge becomes as long as possible. Without holes the best place for one barrier is found in linear time (Theorem 18), and several barriers are best glued into one (Theorem 21). Hardness needs holes. It is NP-hard with many holes and barriers of different lengths (Theorem 22), and weakly NP-hard with few holes and different lengths (Theorem 23) or many holes and equal barriers (Theorem 24). For a fixed number of barriers it is polynomial (Theorem 27).
+ - read: statements
+-- gives: A warning for generators that place walls for length. Grids are not treated.
++- gives: In an open room one long wall beats several short ones, and its place is easy to find. A search is needed only when there are already islands. Grids are not treated.
++- use: Before a search over wall sets, try all single long walls.
+ - for: limit cost
+ - where: research/tracks/track_census.md
+ 
+@@ -1780,7 +1803,7 @@ Search the web before proving something, then record here what was found. `says`
+ 
+ ### mobile_level_difficulty
+ - cite: Kristensen, Burelli, Difficulty modelling in mobile puzzle games, https://arxiv.org/abs/2401.17436
+-- says: Features of a level alone do not predict its difficulty better than a baseline. Results of automatic play have to be added.
++- says: For new levels, features of the level alone predict difficulty no better than a constant, and results of automatic play have to be added. Once real players have tried a level, their past results predict best.
+ - read: results, through a digest
+ - gives: A reason to simulate a player.
+ - for: example
+diff --git a/research/background/motion.md b/research/background/motion.md
+index 194cc22..9bf2a99 100644
+--- a/research/background/motion.md
++++ b/research/background/motion.md
+@@ -127,7 +127,7 @@ Account for every active contact and joint, and remove the common rigid motion.
+ 
+ Conversely, if a finite set of differentiable necessary local constraints admits only the zero normalized displacement after fixing symmetries, the configuration is isolated. Otherwise take a convergent sequence of distinct feasible poses approaching it in a local chart, normalize their displacement vectors, and pass to a unit subsequential limit. First-order expansion makes that nonzero limit satisfy the linearized constraints, a contradiction. At nonsmooth edge contacts, prove the constraints are necessary on **every** allowed branch. Incorrectly imposing several alternative normals together can manufacture a false lock.
+ 
+-**How many contacts hold a part.** Three points hold any flat polygon without parallel edges against sliding and turning, and four always suffice ([Czyzowicz, Stojmenovic and Urrutia](https://www.matem.unam.mx/~urrutia/online_papers/IMMOB.pdf)). Two touching objects that can reach another touching position can get there without losing contact ([Hopcroft and Wilfong](https://doi.org/10.1177/027836498600400403)). [Halperin, Latombe and Wilson](https://doi.org/10.1007/s004539910025) split the motions of an assembly into cells with the same blocking relation and find every first move by a shift or a tiny turn. A lock against tiny turns settles real turns only when the isolation argument above applies.
++**How many contacts hold a part.** Three points hold any flat polygon without parallel edges against sliding and turning, and four always suffice ([Czyzowicz, Stojmenovic and Urrutia](https://www.matem.unam.mx/~urrutia/online_papers/IMMOB.pdf)). Six points hold any polyhedron in space (Theorem 4.1 there). Two touching objects that can reach another touching position can get there without losing contact ([Hopcroft and Wilfong](https://doi.org/10.1177/027836498600400403)). [Halperin, Latombe and Wilson](https://doi.org/10.1007/s004539910025) split the motions of an assembly into cells with the same blocking relation and find every first move by a shift or a tiny turn. A lock against tiny turns settles real turns only when the isolation argument above applies.
+ 
+ **Many hands.** Convex parts always come apart when each has its own hand. [Ten problems in geobotics](https://arxiv.org/abs/2408.12657) lists what is open with two hands and with turning.
+ 
+diff --git a/research/universal/crossbar_tolerance.md b/research/universal/crossbar_tolerance.md
+index c4d43a6..c1b77b2 100644
+--- a/research/universal/crossbar_tolerance.md
++++ b/research/universal/crossbar_tolerance.md
+@@ -156,14 +156,14 @@ How far surfaces are really off, the thick first layer, warping of long bars, fr
+ - [crossbar_windows.md](crossbar_windows.md) uses the same rounding when every closed place blocks a square of half a pitch. Here that square is larger by the drift, and turning, tilt and print error become numbers. [crossbar_retract.md](crossbar_retract.md) assumes exact sliders.
+ - [cam_bank.md](../puzzles/cam_bank.md) and [guided_robustness.md](guided_robustness.md) do similar work for other mechanisms.
+ - [loose_path.md](loose_path.md) and [loose_dimension.md](loose_dimension.md) show that other devices keep the whole space of solutions when the looseness is small enough, without a size. Nothing here contradicts them or depends on them.
+-- `tolerance_topology` in [known.md](../../index/known.md) answers a related question for discs. While the clearance grows, the shape of the space of positions can change only where no direction widens all tight gaps at once. That tells where to look for a change. The theorem above gives a size below which nothing changes for crossed bars, but only for which legal positions can be reached from each other, not for the whole shape of the space. `pair_spaces` and `toleranced_assembly` in the same list are earlier programs for tolerances.
++- `tolerance_topology` in [known.md](../../index/known.md) answers a related question for parts whose gaps are smooth functions of the position, such as discs. While the clearance grows, the shape of the space of positions can change only where no direction widens all tight gaps at once. That tells where to look for a change. The gap between two bars with flat sides is not smooth at their corners, so the rule does not apply to them as it stands. The theorem above gives a size below which nothing changes for crossed bars, but only for which legal positions can be reached from each other, not for the whole shape of the space. `pair_spaces` and `toleranced_assembly` in the same list are earlier programs for tolerances.
+ - `printed_fits` in the same list collects measured fits of round joints, where 0.3 to 0.4 mm on each side slides but is loose. No measurement of flat sliding parts is known there. The 0.5 mm recommended here follows from the assumed error, not from prints.
+ 
+ ## Related work
+ 
+ A short search, not a survey. No bound for crossed bars was found, and no novelty is claimed.
+ 
+-- Davis, [Kinematic Tolerance and the Topology of Configuration Space](https://cs.nyu.edu/~ed1/papers/path.pdf), 2007. For some positive tolerance slightly smaller shapes keep a nearby configuration space. Uniformly shrunk and grown shapes bound the rest, and small bumps can cut off islands. It gives no size and no statement for many bars. The same shrinking and growing is used here with a number.
++- Davis, [Kinematic Tolerance and the Topology of Configuration Space](https://cs.nyu.edu/~davise/papers/path.pdf), 2007. For some positive tolerance slightly smaller shapes keep a nearby configuration space and nearby paths (Theorems 2.1 and 3.1). The uniformly shrunk shapes are the worst case, so the tolerance can be computed by comparing two drawings (2.3, 2.4, 3.2 and 3.3). Theorem 4.4 treats any number of flat parts with errors of both signs, if edges keep their directions nearly and touching parts can always move apart. It gives no number. Small bumps can cut off islands. The same shrinking and growing is used here with a number.
+ - Joskowicz, Sacks and Srinivasan, [Kinematic tolerance analysis](https://cris.huji.ac.il/en/publications/kinematic-tolerance-analysis-14/), CAD 29(2), 1997, the [parametric version](https://cris.huji.ac.il/en/publications/parametric-kinematic-tolerance-analysis-of-planar-mechanisms/) (abstracts read), and Kyung and Sacks, [a later method](https://www.cs.purdue.edu/cgvlab/papers/eps/sacks-kyung03a.pdf). Programs that compute how far parts of a given mechanism can be off. They are a route to exact numbers with turning.
+ - Latombe, Wilson and Cazals, [Assembly sequencing with toleranced parts](https://members.loria.fr/HEverett/McGill-ISA/Bellairs-2009/background/assembly-latombe-wilson-cazals.pdf), CAD 29(2), 1997. Parts whose sides may shift, taken apart one by one.
+ - [Zhang and others, 2019](https://doi.org/10.1098/rsos.190476), on a peg in a hole, crediting Simunovic and Whitney. The turn of a bar in Lemma 1 and the balance at two corners are classical and used here as known.

@@ -1,0 +1,670 @@
+ArrowBoard: PairGates.arrow_board uses Classical.choice, Quot.sound, propext
+ArrowBoard: PairGates.arrow_board_short uses Quot.sound, propext
+ArrowBoard: PairGates.arrow_board_price uses Classical.choice, Quot.sound, propext
+ArrowChain: PairGates.arrows_exact uses Classical.choice, Quot.sound, propext
+ArrowChain: PairGates.arrows_positions uses Classical.choice, Quot.sound, propext
+ArrowChain: PairGates.arrows_short uses Quot.sound, propext
+AxisGraph: AxisGraph.Compact.span_between uses Classical.choice, Quot.sound, propext
+AxisGraph: AxisGraph.Compact.rigid_heights uses Classical.choice, Quot.sound, propext
+BallCard: BallCard.Box uses no axioms
+BallCard: BallCard.Card uses no axioms
+BallCard: BallCard.Lift uses no axioms
+BallCard: BallCard.Turn uses no axioms
+BallCard: BallCard.Falls uses no axioms
+BallCard: BallCard.FlatBox uses no axioms
+BallCard: BallCard.Changes uses no axioms
+BandBarrier: BandBarrier.scheduled_peak uses Classical.choice, Quot.sound, propext
+BandBarrier: BandBarrier.example_prices uses Classical.choice, Quot.sound, propext
+BarsTimesPlaces: BarsTimesPlaces.law uses Classical.choice, Quot.sound, propext
+BarsTimesPlaces: BarsTimesPlaces.places_needed uses Classical.choice, Quot.sound, propext
+BarsTimesPlaces: BarsTimesPlaces.bars_times_places uses Classical.choice, Quot.sound, propext
+BarsTimesPlaces: BarsTimesPlaces.few_bars uses Classical.choice, Quot.sound, propext
+BarsTimesPlaces: BarsTimesPlaces.three_bars_universal uses Classical.choice, Quot.sound, propext
+BarsTimesPlaces: BarsTimesPlaces.station uses Classical.choice, Quot.sound, propext
+BarsTimesPlaces: BarsTimesPlaces.corridor uses Classical.choice, Quot.sound, propext
+BeaconRate: BeaconRate.board uses Classical.choice, Quot.sound, propext
+BeaconRate: BeaconRate.endpoints uses Quot.sound, propext
+BlindPlay: BlindPlay.blind_play uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.blind_play_short uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.no_short_program uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.blind_strategy uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.blind_box uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.blind_box_short uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.blind_iff_undoable uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.not_every_machine uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.solve_blind uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.solve_puzzle uses Classical.choice, Quot.sound, propext
+BlindPlay: BlindPlay.one_list uses Classical.choice, Quot.sound, propext
+BlindTilt: BlindTilt.Box.required uses Quot.sound, propext
+BlindTilt: BlindTilt.Box.sharp uses Classical.choice, Quot.sound, propext
+BlockBuild: BlockBuild.nine_plan uses Quot.sound, propext
+BlockBuild: BlockBuild.seven_states uses Classical.choice, Quot.sound, propext
+BlockMinimum: BlockMinimum.Sink.exact_count uses Classical.choice, Quot.sound, propext
+BlockMinimum: BlockMinimum.recognizer_minimum uses Classical.choice, Quot.sound, propext
+BlockOrder: BlockOrder.saturation uses Classical.choice, Quot.sound, propext
+BlockOrder: BlockOrder.signed_inventory uses Classical.choice, Quot.sound, propext
+BlockSize: BlockSize.every_state_live uses Classical.choice, Quot.sound, propext
+BlockSize: BlockSize.padding uses Classical.choice, Quot.sound, propext
+BoardProduct: BoardProduct.shortest_sum uses Classical.choice, Quot.sound, propext
+BoxReadings: BoxReadings.box_optimal uses Classical.choice, Quot.sound, propext
+BoxReadings: BoxReadings.Example.fifth uses no axioms
+BranchSlots: BranchSlots.equal_budget uses Classical.choice, Quot.sound, propext
+BranchSlots: BranchSlots.four_readings uses Classical.choice, Quot.sound, propext
+BranchSlots: BranchSlots.works_iff uses Classical.choice, Quot.sound, propext
+BranchedTracks: Tracks.straight_bars uses Classical.choice, Quot.sound, propext
+BranchedTracks: Tracks.straight_bars_play uses Classical.choice, Quot.sound, propext
+BranchedTracks: Tracks.replace_part uses Classical.choice, Quot.sound, propext
+Budgets: Budgets.Soundings.five uses Classical.choice, Quot.sound, propext
+Budgets: Budgets.Soundings.indivisible uses Classical.choice, Quot.sound, propext
+ButtonColors: ButtonColors.exact uses Classical.choice, Quot.sound, propext
+ButtonColors: ButtonColors.region uses Classical.choice, Quot.sound, propext
+ButtonColors: ButtonColors.same_iff uses Quot.sound, propext
+ButtonColors: ButtonColors.last_button uses Classical.choice, Quot.sound, propext
+BypassBoard: BypassBoard.price uses Classical.choice, Quot.sound, propext
+CentralPairs: CentralPairs.transport uses propext
+CentralPairs: CentralPairs.transported_readout uses Quot.sound, propext
+ChainGrid: ChainGrid.eventual uses Classical.choice, Quot.sound, propext
+ChainGrid: ChainGrid.eventual_linear uses Classical.choice, Quot.sound, propext
+CircuitBox: CircuitBox.circuit_box uses Classical.choice, Quot.sound, propext
+CircuitBox: CircuitBox.one_small_box uses Classical.choice, Quot.sound, propext
+CircuitBox: CircuitBox.undoable_simple uses Classical.choice, Quot.sound, propext
+CircuitBox: CircuitBox.stickers_simple uses Quot.sound, propext
+CircuitBox: CircuitBox.sticker_box uses Classical.choice, Quot.sound, propext
+CircuitBox: CircuitBox.cube_box uses Classical.choice, Quot.sound, propext
+CircuitBox: CircuitBox.universal uses Classical.choice, Quot.sound, propext
+ClassPrice: ClassPrice.Machine.Fibred.class_price uses Classical.choice, Quot.sound, propext
+ClassPrice: ClassPrice.Machine.alike_price uses Classical.choice, Quot.sound, propext
+ClassPrice: ClassPrice.Machine.fibred_iff uses Quot.sound, propext
+ClassPrice: ClassPrice.shortest_price uses Classical.choice, Quot.sound, propext
+ClassPrice: ClassPrice.controller uses Classical.choice, Quot.sound, propext
+ClawRing: ClawRing.few_turns uses Classical.choice, Quot.sound, propext
+ClawRing: ClawRing.two_teeth uses Classical.choice, Quot.sound, propext
+ClawRing: ClawRing.sharp uses Classical.choice, Quot.sound, propext
+ClockGap: ClockGap.scan_start uses Classical.choice, Quot.sound, propext
+ClockGap: ClockGap.scan_sound uses Classical.choice, Quot.sound, propext
+ColorProjection: ColorProjection.triangle_obstruction uses Classical.choice, Quot.sound, propext
+ColorProjection: ColorProjection.degenerate_obstruction uses Quot.sound, propext
+CombFit: CombFit.two_ticks uses no axioms
+CombFit: CombFit.exclusive uses Classical.choice, Quot.sound, propext
+CombFit: CombFit.grid_iff uses Classical.choice, Quot.sound, propext
+CompactMachine: CompactMachine.compact_machine uses Classical.choice, Quot.sound, propext
+CompactMachine: CompactMachine.circuit_machine uses Classical.choice, Quot.sound, propext
+CompactMachine: CompactMachine.every_puzzle uses Classical.choice, Quot.sound, propext
+ConditionLock: ConditionLock.condition_lock uses Classical.choice, Quot.sound, propext
+ConditionLock: ConditionLock.compare_lock uses Classical.choice, Quot.sound, propext
+ContactChain: LongPlays.chain_path uses Classical.choice, Quot.sound, propext
+ContactChain: LongPlays.chain_length uses Classical.choice, Quot.sound, propext
+CornerBlock: CornerBlock.exact_triple uses Classical.choice, Quot.sound, propext
+CornerBlock: CornerBlock.exact_without_positive uses Classical.choice, Quot.sound, propext
+CornerSlope: CornerSlope.dichotomy uses Classical.choice, Quot.sound, propext
+CornerSlope: CornerSlope.diagnostic uses Classical.choice, Quot.sound, propext
+CosetRefinement: CosetRefinement.reflects uses Classical.choice, Quot.sound, propext
+CosetRefinement: CosetRefinement.limit_copy uses Classical.choice, Quot.sound, propext
+CosetRefinement: CosetRefinement.finite_iff uses Classical.choice, Quot.sound, propext
+Counts: Counts.Rings.Six.endpoints uses no axioms
+Counts: Counts.Rings.Six.edgeSeparation uses Classical.choice, Quot.sound, propext
+CurvatureRule: CurvatureRule.flag_iff_no_corner uses Classical.choice, Quot.sound, propext
+CurvatureRule: CurvatureRule.cross_fills uses Classical.choice, Quot.sound, propext
+CurvatureRule: CurvatureRule.seven_allowed uses propext
+DelayProfile: DelayProfile.optimum uses Classical.choice, Quot.sound, propext
+DelayProfile: DelayProfile.minimum_profile uses Classical.choice, Quot.sound, propext
+DelaySlots: DelaySlots.exact uses Classical.choice, Quot.sound, propext
+Departure: Departure.no_fork uses Classical.choice, Quot.sound, propext
+Departure: Departure.obstructed uses Classical.choice, Quot.sound, propext
+Departure: Departure.paused uses Classical.choice, Quot.sound, propext
+Departure: Departure.factor uses propext
+DetentTheorem: DetentTheorem.readings uses Classical.choice, Quot.sound, propext
+DockRank: DockRank.five_three uses Classical.choice, Quot.sound, propext
+DockRank: DockRank.selected_only uses propext
+DockRank: DockRank.sharp uses Classical.choice, Quot.sound, propext
+Docking: Docking.criterion uses Classical.choice, Quot.sound, propext
+Docking: Docking.Limits.lineCost uses no axioms
+Docking: Docking.Limits.overlap uses Classical.choice, Quot.sound, propext
+Exchange: Exchange.shortest uses Classical.choice, Quot.sound, propext
+Exchange: Exchange.census uses Classical.choice, Quot.sound, propext
+FaceLift: FaceLift.geodesic_size uses Classical.choice, Quot.sound, propext
+FaceLift: FaceLift.incident uses Classical.choice, Quot.sound, propext
+FaceLift: FaceLift.alternates uses Classical.choice, Quot.sound, propext
+FallCount: FallCount.height_law uses Classical.choice, Quot.sound, propext
+FallingLatch: FallingLatch.at_rest uses Classical.choice, Quot.sound, propext
+FallingLatch: FallingLatch.falling_latch uses Classical.choice, Quot.sound, propext
+FallingLatch: FallingLatch.push_back uses Quot.sound, propext
+FifthFlow: FifthFlow.spectrum uses Classical.choice, Quot.sound, propext
+FifthFlow: FifthFlow.tight_spectrum uses Classical.choice, Quot.sound, propext
+FifthPatch: FifthPatch.incidence_face uses propext
+FifthPatch: FifthPatch.no_fourfold uses Classical.choice, Quot.sound, propext
+FilteredDiagram: FilteredDiagram.Diagram.to_level uses propext
+FilteredDiagram: FilteredDiagram.Diagram.trimmed_projection uses Classical.choice, Quot.sound, propext
+FiveSurvival: FiveSurvival.Model.every_length uses Classical.choice, Quot.sound, propext
+FiveSurvival: FiveSurvival.Model.first_failure uses Classical.choice, Quot.sound, propext
+FlatLattice: FlatLattice.embedding_bound uses Classical.choice, Quot.sound, propext
+FlatLattice: FlatLattice.rank_embedding_iff uses Classical.choice, Quot.sound, propext
+FlatOrders: FlatOrders.short_upgrade uses Classical.choice, Quot.sound, propext
+FlatOrders: FlatOrders.same_rows uses Classical.choice, Quot.sound, propext
+FlatRules: FlatRules.floor_cases uses Classical.choice, Quot.sound, propext
+FoldBound: FoldBound.physical_reset uses Quot.sound, propext
+FoldBound: FoldBound.physical_change uses Quot.sound, propext
+ForkBound: ForkBound.Diagram.commutes uses Classical.choice, Quot.sound, propext
+ForkBound: ForkBound.Complex.simplicial uses Classical.choice, Quot.sound, propext
+ForkBound: ForkBound.Layout.one_more uses Classical.choice, Quot.sound, propext
+ForkGap: ForkGap.no_two_axes uses propext
+ForkGap: ForkGap.Pointed.three_exact uses propext
+FourSelectors: FourSelectors.ring_sound uses Quot.sound, propext
+FourSelectors: FourSelectors.lin_sound uses Quot.sound, propext
+FourSettings: FourSettings.Twist.central uses Quot.sound, propext
+FourSettings: FourSettings.Twist.modulo_conjugacy uses Quot.sound, propext
+FourSlots: FourSlots.orders uses no axioms
+FourSlots: FourSlots.acceptance uses propext
+FourSpurs: FourSpurs.outside_arms uses Classical.choice, Quot.sound, propext
+FourSpurs: FourSpurs.decomposition_iff uses Classical.choice, Quot.sound, propext
+FourSpurs: FourSpurs.cap_iff uses Classical.choice, Quot.sound, propext
+FreeLabels: FreeLabels.one_machine uses Classical.choice, Quot.sound, propext
+FreeLabels: FreeLabels.free_labels uses Classical.choice, Quot.sound, propext
+FreeLabels: FreeLabels.labels_need_switches uses Classical.choice, Quot.sound, propext
+FreeLabels: FreeLabels.merge uses Quot.sound, propext
+FullPeriod: FullPeriod.noncentral_bound uses Classical.choice, Quot.sound, propext
+FullPeriod: FullPeriod.invariant_bound uses Classical.choice, Quot.sound, propext
+GateBoundary: GateBoundary.odd_kernel uses Classical.choice, Quot.sound, propext
+GateBoundary: GateBoundary.one_bit uses Classical.choice, Quot.sound, propext
+GateCycles: GateCycles.topHomology uses Quot.sound, propext
+GateFour: GateFour.nine uses Classical.choice, Quot.sound, propext
+GateFour: GateFour.isomorphic uses Classical.choice, Quot.sound, propext
+GateLink: GateLink.size_bound uses Classical.choice, Quot.sound, propext
+GateLink: GateLink.separation uses Classical.choice, Quot.sound, propext
+GateParity: GateParity.count_miss uses Quot.sound, propext
+GateParity: GateParity.sharp uses Classical.choice, Quot.sound, propext
+GateSmall: GateSmall.sameRows uses Quot.sound, propext
+GateSmall: GateSmall.timing uses Quot.sound, propext
+GateThreshold: GateThreshold.closed uses Classical.choice, Quot.sound, propext
+GateThreshold: GateThreshold.threshold uses Classical.choice, Quot.sound, propext
+GateTiming: GateTiming.censusComplete uses Classical.choice, Quot.sound, propext
+GateTiming: GateTiming.timing uses Classical.choice, Quot.sound, propext
+GateTransport: GateTransport.census uses Classical.choice, Quot.sound, propext
+GateTransport: GateTransport.histogram uses Classical.choice, Quot.sound, propext
+GraphReadout: GraphReadout.listed uses Quot.sound, propext
+GraphReadout: GraphReadout.batch_detect uses Classical.choice, Quot.sound, propext
+Greedy: Greedy.common uses Quot.sound, propext
+Greedy: Greedy.repeated uses no axioms
+GridMotion: GridMotion.glide_iff_rounded uses Classical.choice, Quot.sound, propext
+GridMotion: GridMotion.glide_iff_whole uses Classical.choice, Quot.sound, propext
+GridMotion: GridMotion.whole_steps uses Classical.choice, Quot.sound, propext
+GridMotion: GridMotion.glide_iff_single uses Classical.choice, Quot.sound, propext
+GridMotion: GridMotion.hook_needs_groups uses Classical.choice, Quot.sound, propext
+GridMotion: GridMotion.printed_iff_whole uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.guided_iff_single uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.guided_iff_whole uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.guided_walk uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.held_walk uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.turned_walk uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.turned_held_walk uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.fills_of_turn uses Quot.sound, propext
+GuidedGaps: GuidedGaps.guided_of_tracks uses Classical.choice, Quot.sound, propext
+GuidedGaps: GuidedGaps.reading_walk uses Classical.choice, Quot.sound, propext
+HiddenTeams: PairGates.least_hidden uses Classical.choice, Quot.sound, propext
+HiddenTeams: PairGates.arms_exact uses Classical.choice, Quot.sound, propext
+HiddenTeams: PairGates.arms_short uses Quot.sound, propext
+HiddenThirds: PairGates.two_thirds uses Classical.choice, Quot.sound, propext
+HiddenWork: HiddenWork.length_moves uses Quot.sound, propext
+History: History.Crescent.exact_minimum uses Classical.choice, Quot.sound, propext
+History: History.Crescent.tight_iff uses Classical.choice, Quot.sound, propext
+IntegerPenalty: IntegerPenalty.zero_valid uses Quot.sound, propext
+IntegerPenalty: IntegerPenalty.sharp uses Quot.sound, propext
+Interfaces: Interfaces.Selector.one_setting uses no axioms
+Interfaces: Interfaces.Selector.one_button uses no axioms
+LaneDecoder: LaneDecoder.threshold_iff uses Quot.sound, propext
+LaneDecoder: LaneDecoder.charge_lower uses Quot.sound, propext
+LaneDecoder: LaneDecoder.sound_iff uses Quot.sound, propext
+LaneDecoder: LaneDecoder.shortest_iff uses Quot.sound, propext
+LaneDecoder: LaneDecoder.common_budgets uses Classical.choice, Quot.sound, propext
+LaneDecoder: LaneDecoder.recover_length uses Classical.choice, Quot.sound, propext
+LatchBox: LatchBox.upright uses Classical.choice, Quot.sound, propext
+LatchBox: LatchBox.turned_over uses Classical.choice, Quot.sound, propext
+LatchBox: LatchBox.turn_back uses Classical.choice, Quot.sound, propext
+LatticeBoard: LatticeBoard.slope uses Classical.choice, Quot.sound, propext
+Layers: Layers.sharp uses Classical.choice, Quot.sound, propext
+Layers: Layers.universal uses Classical.choice, Quot.sound, propext
+Lifting: Lifting.run_bound uses no axioms
+Lifting: Lifting.exact_by_potential uses no axioms
+Lifting: Lifting.Transfer.run uses no axioms
+Lifting: Lifting.Transfer.compose uses no axioms
+Lifting: Lifting.projection uses no axioms
+Lifting: Lifting.exact_between uses no axioms
+LongAmbush: LongAmbush.early_last uses Classical.choice, Quot.sound, propext
+LongPlays: LongPlays.two_places uses Classical.choice, Quot.sound, propext
+LongPlays: LongPlays.rings_path uses Classical.choice, Quot.sound, propext
+LongPlays: LongPlays.rings_distance uses Classical.choice, Quot.sound, propext
+LongPlays: LongPlays.rings_length uses Classical.choice, Quot.sound, propext
+LongPlays: LongPlays.rings_choice uses Classical.choice, Quot.sound, propext
+LoopsKept: LoopsKept.every_puzzle_keeps_loops uses Classical.choice, Quot.sound, propext
+LoopsKept: LoopsKept.rods_keep_loops uses Classical.choice, Quot.sound, propext
+LoopsKept: LoopsKept.split_keeps_loops uses Classical.choice, Quot.sound, propext
+LoopsKept: LoopsKept.same_loops uses Classical.choice, Quot.sound, propext
+LoopsKept: LoopsKept.no_loops uses Classical.choice, Quot.sound, propext
+LoopsKept: LoopsKept.two_places_fail uses Classical.choice, Quot.sound, propext
+MeterProduct: MeterProduct.feasible_iff uses Classical.choice, Quot.sound, propext
+NestedTracks: NestedTracks.shortest uses Classical.choice, Quot.sound, propext
+NestedTracks: NestedTracks.length_eq uses Quot.sound, propext
+NestedTracks: NestedTracks.three_runs uses Classical.choice, Quot.sound, propext
+NightGap: NightGap.widest uses Classical.choice, Quot.sound, propext
+NightGap: NightGap.six uses Classical.choice, Quot.sound, propext
+NightGap: NightGap.four uses Classical.choice, Quot.sound, propext
+NightLine: NightLine.two_keys_unit uses Quot.sound, propext
+NightLine: NightLine.three_keys_unit uses Quot.sound, propext
+NightReach: NightReach.width_exact uses Classical.choice, Quot.sound, propext
+NightReach: NightReach.far_exact uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.same_trace uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.every_chain uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.quiet_walks uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.right_not_exact uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.exact_of_once uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.small_exact_pictures uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.small_exact uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.one_box_exact uses Classical.choice, Quot.sound, propext
+NoIdleLoops: NoIdleLoops.exact_iff_undoable uses Classical.choice, Quot.sound, propext
+NoSkips: NoSkips.push_joined uses Classical.choice, Quot.sound, propext
+NoSkips: NoSkips.joined uses Classical.choice, Quot.sound, propext
+OneBody: OneBody.free_iff uses Classical.choice, Quot.sound, propext
+OneBody: OneBody.few_contacts uses Quot.sound, propext
+OneBody: OneBody.window_only uses Classical.choice, Quot.sound, propext
+OneBody: OneBody.windows_apart uses Classical.choice, Quot.sound, propext
+OneBody: OneBody.window_needed uses Classical.choice, Quot.sound, propext
+OneBody: OneBody.contacts_escape uses Classical.choice, Quot.sound, propext
+OneBodyLoops: OneBodyLoops.cells_good uses Classical.choice, Quot.sound, propext
+OneBodyLoops: OneBodyLoops.cells_seg uses Classical.choice, Quot.sound, propext
+OneBodyLoops: OneBodyLoops.stepLoop_good uses Classical.choice, Quot.sound, propext
+OneBodyLoops: OneBodyLoops.total_closed uses Classical.choice, Quot.sound, propext
+OneBodyLoops: OneBodyLoops.total_deforms uses Classical.choice, Quot.sound, propext
+OneKey: OneKey.one_key uses Classical.choice, Quot.sound, propext
+OneKey: OneKey.one_key_two_axes uses Classical.choice, Quot.sound, propext
+OneKey: OneKey.five_regions uses Classical.choice, Quot.sound, propext
+OneKey: OneKey.Machine.two_free uses propext
+OneLatch: OneLatch.one_latch uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.one_way_needed uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.switches_least uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.goals_alike uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.every_puzzle uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.latch_plays uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.free_plays uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.rules_same uses Classical.choice, Quot.sound, propext
+OneLatch: OneLatch.slides_iff uses Classical.choice, Quot.sound, propext
+OneMaze: OneMaze.one_maze uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.cost_split uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.four_round_trips uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.square_no_gauge uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.two_gauges uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.there_and_back uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.no_one_way_ring uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.filled_ring uses Classical.choice, Quot.sound, propext
+OneWayRing: OneWayRing.open_ring uses Classical.choice, Quot.sound, propext
+OppositeScans: OppositeScans.transport uses propext
+OppositeScans: OppositeScans.marker_scan uses propext
+OrbitConjugacy: OrbitConjugacy.transfer uses Classical.choice, Quot.sound, propext
+OrbitConjugacy: OrbitConjugacy.ambient uses Classical.choice, Quot.sound, propext
+OrbitConjugacy: OrbitConjugacy.orbit_iff uses Classical.choice, Quot.sound, propext
+OrbitConjugacy: OrbitConjugacy.simultaneous uses Classical.choice, Quot.sound, propext
+OrbitForce: OrbitForce.clamp uses Quot.sound, propext
+OrbitForce: OrbitForce.clamp_active uses Classical.choice, Quot.sound, propext
+OrbitPath: OrbitPath.path_savings uses Quot.sound, propext
+OrbitPath: OrbitPath.shared_optimum uses Quot.sound, propext
+OrbitTrace: OrbitTrace.System.discount uses Quot.sound, propext
+OrbitTrace: OrbitTrace.System.source_length uses Classical.choice, Quot.sound, propext
+OrbitTransfer: OrbitTransfer.no_length_bound uses Classical.choice, Quot.sound, propext
+OrbitTransfer: OrbitTransfer.no_budget_bound uses Classical.choice, Quot.sound, propext
+OrderLock: OrderLock.order_lock uses Classical.choice, Quot.sound, propext
+OrderLock: OrderLock.lock_moves uses Classical.choice, Quot.sound, propext
+OrderLock: OrderLock.contacts_needed uses Classical.choice, Quot.sound, propext
+OrderLock: OrderLock.queue_closes uses Classical.choice, Quot.sound, propext
+PairBoard: PairGates.board_distance uses Classical.choice, Quot.sound, propext
+PairBoard: PairGates.board_connected uses Classical.choice, Quot.sound, propext
+PairBoard: PairGates.board_machine uses Classical.choice, Quot.sound, propext
+PairBoard: PairGates.graph_distance uses Quot.sound, propext
+PairGates: PairGates.relay_exact uses Classical.choice, Quot.sound, propext
+PairGates: PairGates.orThree_exact uses Classical.choice, Quot.sound, propext
+PairGates: PairGates.two_short_bars uses Classical.choice, Quot.sound, propext
+PairGates: PairGates.one_hidden_bar uses Classical.choice, Quot.sound, propext
+PairGates: PairGates.Exact.cheapest uses Quot.sound, propext
+PairGates: PairGates.Exact.distance uses Quot.sound, propext
+PairSwitches: PairGates.every_rule uses Classical.choice, Quot.sound, propext
+PairSwitches: PairGates.or_chain uses Classical.choice, Quot.sound, propext
+PanelRanks: PanelRanks.mask_idempotent uses Classical.choice, Quot.sound, propext
+PanelRanks: PanelRanks.masks_commute uses Classical.choice, Quot.sound, propext
+PassSteps: PassSteps.two_scan uses propext
+PassSteps: PassSteps.contextual uses Quot.sound, propext
+PawlLatch: PawlLatch.pawl_plays uses Classical.choice, Quot.sound, propext
+PawlLatch: PawlLatch.never_back uses Classical.choice, Quot.sound, propext
+PawlLatch: PawlLatch.no_cheat uses Classical.choice, Quot.sound, propext
+PawlLatch: PawlLatch.exact_limits uses Classical.choice, Quot.sound, propext
+PawlLatch: PawlLatch.pinned_plays uses Classical.choice, Quot.sound, propext
+PawlLatch: PawlLatch.way_home uses no axioms
+PawlLatch: PawlLatch.pitch_fits uses Classical.choice, Quot.sound, propext
+PeakBudget: PeakBudget.collapse uses Classical.choice, Quot.sound, propext
+PeakBudget: PeakBudget.class_budget uses Classical.choice, Quot.sound, propext
+PeakBudget: PeakBudget.Exchange.distinct uses propext
+PeakBudget: PeakBudget.Exchange.odd_classes uses Quot.sound, propext
+PeakCharge: PeakCharge.odd_value uses Quot.sound, propext
+PeakCharge: PeakCharge.ties uses Classical.choice, Quot.sound, propext
+PeakPath: PeakPath.exchange uses propext
+PeakPath: PeakPath.swap_iff uses propext
+PeakRecovery: PeakRecovery.refined_replace uses Classical.choice, Quot.sound, propext
+PeakRecovery: PeakRecovery.sharp_cutoff uses Quot.sound, propext
+PegCodes: PegCodes.final_criterion uses Classical.choice, Quot.sound, propext
+PegCodes: PegCodes.final_capacity uses Classical.choice, Quot.sound, propext
+PegTable: PegTable.ten_hold uses Classical.choice, Quot.sound, propext
+PlanarBoard: PlanarBoard.one_budget uses Classical.choice, Quot.sound, propext
+PlaneMinimum: PlaneMinimum.six_exact uses Quot.sound, propext
+PlaneMinimum: PlaneMinimum.nat_rows_iff uses Quot.sound, propext
+PlaneRows: PlaneRows.rows_iff uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.Handled uses no axioms
+PlateHandles: PlateHandles.opened_fits uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.opened_play uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.opened_pushes uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.opened_same uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.plate_bars uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.rod_bars uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.build_handled uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.handled_fits uses Classical.choice, Quot.sound, propext
+PlateHandles: PlateHandles.handled_same uses Classical.choice, Quot.sound, propext
+PlateHomotopy: PlateHomotopy.plate_equivalence uses Classical.choice, Quot.sound, propext
+PlateHomotopy: PlateHomotopy.stop_fixed uses Classical.choice, Quot.sound, propext
+PlateHomotopy: PlateHomotopy.fiber_contracts uses Classical.choice, Quot.sound, propext
+PlateMargin: PlateMargin.near_row uses Classical.choice, Quot.sound, propext
+PlateMargin: PlateMargin.tab_row uses Classical.choice, Quot.sound, propext
+PlateMargin: PlateMargin.Frame.interior uses Classical.choice, Quot.sound, propext
+PlateMargin: PlateMargin.side_column uses Classical.choice, Quot.sound, propext
+PlateMargin: PlateMargin.vertical_band uses Classical.choice, Quot.sound, propext
+PlateMargin: PlateMargin.separated_probes uses Classical.choice, Quot.sound, propext
+PlatePaths: PlatePaths.read_path uses Classical.choice, Quot.sound, propext
+PlatePaths: PlatePaths.every_class uses Classical.choice, Quot.sound, propext
+PlatePaths: PlatePaths.path_classes uses Classical.choice, Quot.sound, propext
+PlatePaths: PlatePaths.loop_contracts uses Classical.choice, Quot.sound, propext
+PlateReverse: PlateReverse.reversal uses Classical.choice, Quot.sound, propext
+PlateReverse: PlateReverse.same_shapes uses Classical.choice, Quot.sound, propext
+PlateReverse: PlateReverse.must_read_true uses Classical.choice, Quot.sound, propext
+PlateReverse: PlateReverse.other_assembly uses Classical.choice, Quot.sound, propext
+PlateTilt: PlateTilt.start uses Quot.sound, propext
+PlateTilt: PlateTilt.finish uses Quot.sound, propext
+PlateTilt: PlateTilt.footprint uses Classical.choice, Quot.sound, propext
+PlateTilt: PlateTilt.chamber uses Classical.choice, Quot.sound, propext
+PlateTilt: PlateTilt.left_arm uses Classical.choice, Quot.sound, propext
+PlateTilt: PlateTilt.right_arm uses Classical.choice, Quot.sound, propext
+PlateTilt: PlateTilt.common_gap uses Classical.choice, Quot.sound, propext
+PlateTurns: PlateTurns.slot_lock uses Classical.choice, Quot.sound, propext
+PlateTurns: PlateTurns.end_patch uses Classical.choice, Quot.sound, propext
+PlateTurns: PlateTurns.stop_blocks_roll uses Classical.choice, Quot.sound, propext
+PlateTurns: PlateTurns.arm_lane uses Classical.choice, Quot.sound, propext
+PlateTurns: PlateTurns.unroll uses Classical.choice, Quot.sound, propext
+PlateTurns: PlateTurns.unrolled uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.rules_box uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.every_box uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.circuit_box uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.machine_box uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.box_iff_undoable uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.pushes_play uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.steps_route uses Classical.choice, Quot.sound, propext
+PlatesOnRods: PlatesOnRods.box_opens uses Classical.choice, Quot.sound, propext
+PocketCube: PocketCube.table_cube uses Classical.choice, Quot.sound, propext
+PocketCube: PocketCube.whole_faces uses Classical.choice, Quot.sound, propext
+PocketCube: PocketCube.simple_plain uses Classical.choice, Quot.sound, propext
+PocketCube: PocketCube.every_graph uses Classical.choice, Quot.sound, propext
+Pockets: Pockets.never_stuck uses Quot.sound, propext
+Pockets: Pockets.room_theorem uses Classical.choice, Quot.sound, propext
+Pockets: Pockets.block_theorem uses Classical.choice, Quot.sound, propext
+PowerClosure: PowerClosure.Five.no_twelve uses Quot.sound, propext
+PowerClosure: PowerClosure.Five.contextual_twelve uses Quot.sound, propext
+PowerWeights: PowerWeights.act_scan uses Quot.sound, propext
+PowerWeights: PowerWeights.infinite_order uses Quot.sound, propext
+PriceTheorem: PriceTheorem.exact_iff uses Classical.choice, Quot.sound, propext
+Prices: Prices.unique_encoding uses Quot.sound, propext
+Prices: Prices.compile uses Quot.sound, propext
+PrintedBox: PrintedBox.legal_grid uses Classical.choice, Quot.sound, propext
+PrintedBox: PrintedBox.walk_iff_play uses Classical.choice, Quot.sound, propext
+PrintedBox: PrintedBox.real_steps uses Classical.choice, Quot.sound, propext
+ProbeInversion: ProbeInversion.automatic uses no axioms
+ProbeInversion: ProbeInversion.product_obstruction uses propext
+ProbeInversion: ProbeInversion.criterion uses Classical.choice, Quot.sound, propext
+ProbeTips: ProbeTips.Cube.irredundant uses Classical.choice, Quot.sound, propext
+ProbeTips: ProbeTips.Cube.missing uses Classical.choice, Quot.sound, propext
+Probes: Probes.observation_region uses no axioms
+Probes: Probes.observation_all uses no axioms
+ProjectionTrim: ProjectionTrim.region_iff uses Quot.sound, propext
+ProjectionTrim: ProjectionTrim.canonical_caps uses Quot.sound, propext
+PunchedCard: PunchedCard.legal_iff uses Classical.choice, Quot.sound, propext
+PushForce: PushForce.held_iff uses Classical.choice, Quot.sound, propext
+PushForce: PushForce.moves uses Quot.sound, propext
+PushForce: PushForce.sticks uses Classical.choice, Quot.sound, propext
+PushForce: PushForce.grip_rule uses Quot.sound, propext
+PushForce: PushForce.jam_free_iff uses Classical.choice, Quot.sound, propext
+PushForce: PushForce.side_handle_jams uses Classical.choice, Quot.sound, propext
+PushForce: PushForce.slope_most uses Quot.sound, propext
+PushForce: PushForce.slope_moves uses Quot.sound, propext
+PushForce: PushForce.slope_jams uses Quot.sound, propext
+PushForce: PushForce.two_way_slope uses Quot.sound, propext
+PushForce: PushForce.contact_work uses Quot.sound, propext
+PushForce: PushForce.stage_work uses Quot.sound, propext
+PushForce: PushForce.row_of_slopes uses Quot.sound, propext
+PushForce: PushForce.row_least uses Quot.sound, propext
+PushForce: PushForce.row_line uses propext
+PushForce: PushForce.row_power uses Quot.sound, propext
+PushForce: PushForce.work_row uses Quot.sound, propext
+PushForce: PushForce.tree_most uses Quot.sound, propext
+PuzzleLimits: PuzzleLimits.one_of_three_out_of_reach uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.shortest_play uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.every_loop_shrinks uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.two_piece_iff uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.no_big_ring uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.ring_iff uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.three_is_least uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.rubik_needs_three uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.hidden_work uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.hidden_work_iff uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.no_hidden_piece uses Classical.choice, Quot.sound, propext
+PuzzleLimits: PuzzleLimits.hidden_move_needed uses Classical.choice, Quot.sound, propext
+RailPairs: RailPairs.Example.approach uses Classical.choice, Quot.sound, propext
+RailPairs: RailPairs.Example.need_half uses Classical.choice, Quot.sound, propext
+ResetPrice: ResetPrice.shift uses Quot.sound, propext
+ResetPrice: ResetPrice.reset_attained uses Quot.sound, propext
+ResidualTest: ResidualTest.sparse_tree uses Classical.choice, Quot.sound, propext
+ResidualTest: ResidualTest.budgets uses Classical.choice, Quot.sound, propext
+ResourceDimension: ResourceDimension.double_all uses Classical.choice, Quot.sound, propext
+ResourceDimension: ResourceDimension.dedicated_sharp uses Classical.choice, Quot.sound, propext
+RetreatBoard: RetreatBoard.one_retreat uses Classical.choice, Quot.sound, propext
+ReturnWords: ReturnWords.Handle.physical_frontier uses Classical.choice, Quot.sound, propext
+ReturnWords: ReturnWords.Handle.exact_independence uses Classical.choice, Quot.sound, propext
+RoofGates: RoofGates.clearance uses Quot.sound, propext
+RoofGates: RoofGates.vertical_mark uses Classical.choice, Quot.sound, propext
+RoofGates: RoofGates.roof_bound uses Quot.sound, propext
+RoofGates: RoofGates.affordable_iff uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.every_presentation uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.finite_iff_paged uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.other_start uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.byPages_map uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.rooms_and_pages uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.pages_and_rooms uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.words_match uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.pages_hold uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.presents_iff uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.presents_iso uses Quot.sound, propext
+RoomsAndPages: RoomsAndPages.byPages_iff uses Classical.choice, Quot.sound, propext
+RoomsAndPages: RoomsAndPages.pres_presents uses Quot.sound, propext
+RoomsAndPages: RoomsAndPages.same_iff uses Quot.sound, propext
+RunMarker: RunMarker.Machine.word_generated uses Classical.choice, Quot.sound, propext
+RunMarker: RunMarker.Machine.test_generated uses Classical.choice, Quot.sound, propext
+ScalarBox: ScalarBox.no_scalar_table uses Classical.choice, Quot.sound, propext
+ScalarBox: ScalarBox.local_obstruction uses Classical.choice, Quot.sound, propext
+ScalarMeter: ScalarMeter.square_no_meter uses Classical.choice, Quot.sound, propext
+ScalarMeter: ScalarMeter.square_no_scale uses Classical.choice, Quot.sound, propext
+ScalarMeter: ScalarMeter.polygon_no_scale uses Classical.choice, Quot.sound, propext
+ScalarMeter: ScalarMeter.filled_polygon_no_meter uses Classical.choice, Quot.sound, propext
+ScalarMeter: ScalarMeter.one_meter_fails uses Classical.choice, Quot.sound, propext
+ScalarMeter: ScalarMeter.two_meters uses Classical.choice, Quot.sound, propext
+ScalarMeter: ScalarMeter.hole_breaks_four_point uses Classical.choice, Quot.sound, propext
+SectionLinks: SectionLinks.lift_directions uses Quot.sound, propext
+SectionLinks: SectionLinks.relative_lift_iff uses Classical.choice, Quot.sound, propext
+SectionLinks: SectionLinks.cycle_iff uses Classical.choice, Quot.sound, propext
+Sensors: Sensors.Matchgate.twoReaders uses Classical.choice, Quot.sound, propext
+Sensors: Sensors.Matchgate.memory uses propext
+SharedPrecision: SharedPrecision.one_tick uses Classical.choice, Quot.sound, propext
+SharedPrecision: SharedPrecision.four_labels uses Quot.sound, propext
+SharedPrecision: SharedPrecision.maximum uses Classical.choice, Quot.sound, propext
+ShellLift: ShellLift.suspension_iff uses Classical.choice, Quot.sound, propext
+ShellLift: ShellLift.phase_squared uses Classical.choice, Quot.sound, propext
+ShellLift: ShellLift.quarter_turn uses Classical.choice, Quot.sound, propext
+ShiftReadout: ShiftReadout.write_eq uses Quot.sound, propext
+ShiftReadout: ShiftReadout.generated uses Classical.choice, Quot.sound, propext
+ShortWords: ShortWords.run_hom uses propext
+ShortWords: ShortWords.presented_reduction uses Classical.choice, Quot.sound, propext
+SignedReturn: SignedReturn.forward_only uses Classical.choice, Quot.sound, propext
+SignedReturn: SignedReturn.sharp uses Classical.choice, Quot.sound, propext
+SignedReturn: SignedReturn.branching uses Classical.choice, Quot.sound, propext
+SignedReturn: SignedReturn.Partial.lower_bound uses Classical.choice, Quot.sound, propext
+SignedRounding: SignedRounding.sharp_denominator uses Quot.sound, propext
+SignedRounding: SignedRounding.sharp_iff uses Classical.choice, Quot.sound, propext
+SinglePeriod: SinglePeriod.test_elementary uses Classical.choice, Quot.sound, propext
+SinglePeriod: SinglePeriod.contextual_elementary uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.slack_line uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.slack_moves uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.at_most uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.end_to_end uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.quorum uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.fewest_contacts uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.second_direction uses Classical.choice, Quot.sound, propext
+SlackLine: SlackLine.one_at_a_time uses Classical.choice, Quot.sound, propext
+SlideBlind: SlideBlind.one_program uses Classical.choice, Quot.sound, propext
+SlideBlind: SlideBlind.sliding_puzzle uses Classical.choice, Quot.sound, propext
+SlideBlind: SlideBlind.turns_keep_apart uses no axioms
+SliderRecovery: SliderRecovery.recovery uses Quot.sound, propext
+SliderRecovery: SliderRecovery.sharp uses Quot.sound, propext
+SlidingMaximum: SlidingMaximum.integer_tv uses Classical.choice, Quot.sound, propext
+SlidingMaximum: SlidingMaximum.integer_projection uses Classical.choice, Quot.sound, propext
+SlidingPlates: SlidingPlates.sliding_iff uses Classical.choice, Quot.sound, propext
+SlidingPlates: SlidingPlates.Cubes.choice_on_face uses Classical.choice, Quot.sound, propext
+SlimBox: SlimBox.slim_box uses Classical.choice, Quot.sound, propext
+SlimBox: SlimBox.one_slim_box uses Classical.choice, Quot.sound, propext
+SlimBox: SlimBox.switches_needed uses Classical.choice, Quot.sound, propext
+SlimBox: SlimBox.order_of_switches uses Classical.choice, Quot.sound, propext
+SlimBox: SlimBox.slim_universal uses Classical.choice, Quot.sound, propext
+SpineSearch: SpineSearch.fewest uses Classical.choice, Quot.sound, propext
+SpineTravel: SpineTravel.potential_score uses Quot.sound, propext
+SpineTravel: SpineTravel.directed_iff uses Classical.choice, Quot.sound, propext
+StableRows: StableRows.actual_supports uses Classical.choice, Quot.sound, propext
+StableRows: StableRows.perturbed_supports uses Classical.choice, Quot.sound, propext
+StairLower: StairLower.lower uses Classical.choice, Quot.sound, propext
+StairLower: StairLower.optimum uses Classical.choice, Quot.sound, propext
+StairUpper: StairUpper.script_length uses Quot.sound, propext
+StairUpper: StairUpper.upper uses Classical.choice, Quot.sound, propext
+StandIn: Tracks.Tight.same uses Classical.choice, Quot.sound, propext
+StandIn: Tracks.Same.comp uses Classical.choice, Quot.sound, propext
+StandIn: Tracks.Same.solutions uses Classical.choice, Quot.sound, propext
+StandIn: Tracks.Tight.couple uses propext
+StandIn: Tracks.round_tight uses Classical.choice, Quot.sound, propext
+StandIn: Tracks.substitution uses Classical.choice, Quot.sound, propext
+StationBound: StationBound.two_words uses Classical.choice, Quot.sound, propext
+StationBound: StationBound.two_orders uses Classical.choice, Quot.sound, propext
+StationBound: StationBound.lower_bound uses Classical.choice, Quot.sound, propext
+StationMemory: StationMemory.rememberExact uses Quot.sound, propext
+StationMemory: StationMemory.deterministicMinimum uses Quot.sound, propext
+StationTheorem: StationTheorem.minimum uses Classical.choice, Quot.sound, propext
+StepGraphs: StepGraphs.Reading.project uses Classical.choice, Quot.sound, propext
+StepGraphs: StepGraphs.Reading.lift uses Classical.choice, Quot.sound, propext
+StepGraphs: StepGraphs.Reading.reach uses Classical.choice, Quot.sound, propext
+StepGraphs: StepGraphs.Reading.exits uses no axioms
+StepGraphs: StepGraphs.Reading.neighbours uses Classical.choice, Quot.sound, propext
+StepGraphs: StepGraphs.Reading.homotopy uses Classical.choice, Quot.sound, propext
+StraightBars: Tracks.Row.tight uses Classical.choice, Quot.sound, propext
+SurfaceCore: SurfaceCore.x_separate uses Quot.sound, propext
+SurfaceCore: SurfaceCore.transverse uses Quot.sound, propext
+Survival: Survival.System.first_failure uses Classical.choice, Quot.sound, propext
+Survival: Survival.System.every_length uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.least_switches uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.pair_box uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.switches_needed uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.switches_for_collection uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.sets_need_rules uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.some_set_needs_many_rules uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.some_set_needs_heavy_rules uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.every_set uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.third_root uses Classical.choice, Quot.sound, propext
+SwitchCount: SwitchCount.puzzles_need_rules uses Classical.choice, Quot.sound, propext
+SwitchTimes: SwitchTimes.increment uses Quot.sound, propext
+TakeOrders: TakeOrders.others_home uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.never_back uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.no_trap uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.no_return uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.easier uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.exchange uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.greedy uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.order_of_play uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.next_iff uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.every_antimatroid uses Classical.choice, Quot.sound, propext
+TakeOrders: TakeOrders.tool_returns uses no axioms
+TakeOrders: TakeOrders.catch_traps uses no axioms
+TapeAction: TapeAction.Orbit.commute uses Quot.sound, propext
+TapeAction: TapeAction.Torus.commute uses Quot.sound, propext
+TapeAction: TapeAction.Torus.endpoints uses Quot.sound, propext
+TapeEnumeration: TapeEnumeration.exact_once uses Classical.choice, Quot.sound, propext
+TapeEnumeration: TapeEnumeration.range_iff uses Classical.choice, Quot.sound, propext
+TapePeriod: TapePeriod.stride_six uses Classical.choice, Quot.sound, propext
+TapePeriod: TapePeriod.stride_lower uses Quot.sound, propext
+TapeRange: TapeRange.sufficient uses Classical.choice, Quot.sound, propext
+TapeRange: TapeRange.marked_iff uses Classical.choice, Quot.sound, propext
+TapeReadout: TapeReadout.mark_eq uses Quot.sound, propext
+TapeReadout: TapeReadout.cyclic uses Classical.choice, Quot.sound, propext
+TapeReadout: TapeReadout.simultaneous uses Classical.choice, Quot.sound, propext
+TapeSupport: TapeSupport.support_unique uses Classical.choice, Quot.sound, propext
+TapeSupport: TapeSupport.support_complete uses Classical.choice, Quot.sound, propext
+TapeSupport: TapeSupport.torus_collision uses Classical.choice, Quot.sound, propext
+ThreeMazes: ThreeMazes.three_mazes uses Classical.choice, Quot.sound, propext
+ThreePass: ThreePass.contextual uses propext
+ThreePass: ThreePass.contextual_progression uses Quot.sound, propext
+TiltRuns: TiltRuns.two_stars uses Classical.choice, Quot.sound, propext
+TiltRuns: TiltRuns.one_star uses Classical.choice, Quot.sound, propext
+Tolerance: Tolerance.Rated.limit uses Classical.choice, Quot.sound, propext
+Tolerance: Tolerance.rated_iff uses Classical.choice, Quot.sound, propext
+TorsionCircuit: TorsionCircuit.elementary uses Quot.sound, propext
+TorsionCircuit: TorsionCircuit.four_occurrences uses Quot.sound, propext
+TorsionCircuit: TorsionCircuit.four_iff uses Classical.choice, Quot.sound, propext
+TorsionCounts: TorsionCounts.tight_three uses Classical.choice, Quot.sound, propext
+TorsionCounts: TorsionCounts.tight_four uses Classical.choice, Quot.sound, propext
+TorsionCounts: TorsionCounts.order_three uses Classical.choice, Quot.sound, propext
+TorsionCounts: TorsionCounts.order_four uses Classical.choice, Quot.sound, propext
+TorsionVertex: TorsionVertex.balanced_transform uses Classical.choice, Quot.sound, propext
+TorsionVertex: TorsionVertex.total_budget uses Classical.choice, Quot.sound, propext
+TowerNorm: TowerNorm.three_large uses Quot.sound, propext
+TowerNorm: TowerNorm.three_margin uses Quot.sound, propext
+TowerProduct: TowerProduct.frontier uses Quot.sound, propext
+TowerProduct: TowerProduct.seven_commands uses Classical.choice, Quot.sound, propext
+TriangleWords: TriangleWords.equality_transfer uses Quot.sound, propext
+TriangleWords: TriangleWords.universal_equality uses Quot.sound, propext
+TwoCopy: TwoCopy.two_copies uses Classical.choice, Quot.sound, propext
+TwoCopy: TwoCopy.written_rules uses Classical.choice, Quot.sound, propext
+TwoCopy: TwoCopy.rules_iff uses Quot.sound, propext
+TwoDecks: TwoDecks.two_decks uses Classical.choice, Quot.sound, propext
+TwoDecks: TwoDecks.decks_exact uses Classical.choice, Quot.sound, propext
+TwoDecks: TwoDecks.two_decks_count uses Quot.sound, propext
+TwoDecks: TwoDecks.two_decks_steps uses Classical.choice, Quot.sound, propext
+TwoDecks: TwoDecks.two_decks_fewest uses Classical.choice, Quot.sound, propext
+TwoDecks: TwoDecks.two_decks_cost uses Classical.choice, Quot.sound, propext
+TwoPositions: TwoPositions.three_needed uses Classical.choice, Quot.sound, propext
+TwoPositions: TwoPositions.threshold uses Classical.choice, Quot.sound, propext
+TwoQuaternions: TwoQuaternions.one_pass uses Quot.sound, propext
+TwoScans: TwoScans.two_scans uses Classical.choice, Quot.sound, propext
+UniversalBox: UniversalBox.universal_box uses Classical.choice, Quot.sound, propext
+UniversalBox: UniversalBox.same_puzzle uses Classical.choice, Quot.sound, propext
+UniversalBox: UniversalBox.box_opens uses Classical.choice, Quot.sound, propext
+UniversalPanel: UniversalPanel.product_word uses Classical.choice, Quot.sound, propext
+UniversalPanel: UniversalPanel.common_words uses Classical.choice, Quot.sound, propext
+UniversalPuzzle: UniversalPuzzle.machine_iff_undoable uses Classical.choice, Quot.sound, propext
+UniversalPuzzle: UniversalPuzzle.one_box uses Classical.choice, Quot.sound, propext
+UniversalPuzzle: UniversalPuzzle.small_machine uses Classical.choice, Quot.sound, propext
+Unwind: Unwind.same_kind uses Classical.choice, Quot.sound, propext
+Unwind: Unwind.shortest uses Quot.sound, propext
+Unwind: Unwind.shrinks_iff uses Classical.choice, Quot.sound, propext
+Unwind: Unwind.stacks_kind uses Classical.choice, Quot.sound, propext
+Unwind: Unwind.repeat_shrinks uses Classical.choice, Quot.sound, propext
+Unwind: Unwind.never_reverses uses Classical.choice, Quot.sound, propext
+UnwindBars: UnwindBars.bars_kind uses Classical.choice, Quot.sound, propext
+UnwindBars: UnwindBars.homotopic_iff uses Classical.choice, Quot.sound, propext
+WholePlates: WholePlates.crate_same uses Classical.choice, Quot.sound, propext
+WholePlates: WholePlates.crate_single uses Classical.choice, Quot.sound, propext
+WholePlates: WholePlates.fits_same uses Classical.choice, Quot.sound, propext
+669 theorems in 215 files. Nothing beyond Classical.choice, Quot.sound, propext.

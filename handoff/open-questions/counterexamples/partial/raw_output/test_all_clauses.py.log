@@ -1,0 +1,14 @@
+OneLatch box, 3 positions, all 64 puzzles: counts right. Idle plays shrink in the meanings both and space, not in strict. Taking a move back is never shrunk, so the loops are wrong in every meaning for each puzzle with a move that can be reversed.
+  0 to 1 and back, 3 positions: a closed play of 16 steps with weight 2, waiting has weight 0. Views: [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+  idle round trip: a closed play of 16 steps with weight 2, waiting has weight 0. Views: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+OneLatch box with spare plates: idle closed plays that do not shrink, in every meaning.
+Rule Wheel: counts right, idle round of the latch shrinks in space only.
+No click while both rows agree: the clause fails for k = 0 in all 64 puzzles.
+Pointer and latch, rows: counts and loops right in all three meanings, 98 puzzles.
+Pointer and latch, pictures: right for all puzzles on 1 bit, also with loose gates, and for 12 random puzzles on 2 bits.
+  planned design without the flag, 2 moves: idle plays shrink: {'strict': False, 'both': True, 'space': True}
+  planned design without the flag, 3 moves: idle plays shrink: {'strict': False, 'both': True, 'space': True}
+  planned design without the flag, 4 moves: idle plays shrink: {'strict': False, 'both': True, 'space': True}
+  planned design without the flag, 11 moves: idle plays shrink: {'strict': False, 'both': True, 'space': True}
+Planned design: counts right (1, 2, 3 bits), loops literal and not reduced. With swapped roles it plays only puzzles whose moves can all be reversed. Without an exception for equal pictures it gets stuck.
+all checks passed, 8 s

@@ -1165,6 +1165,290 @@ theorem exact_map [Continuum T] {parts : List Part} {also : List (List Link)} {s
       exact u.glide
 
 
+/-- The goal can be reached: one stop lies in a room of an exact map and meets the goal. -/
+theorem reaches [Continuum T] {parts : List Part} {also rooms : List (List Link)} {start s : Stop}
+    (map : ∀ b : Place T, Glide (rules parts also) (Loose parts) (marks start.at) b ↔
+      (∀ p, ¬ Loose parts p → b p = marks start.at p) ∧ ∃ r, r ∈ rooms ∧ In r b)
+    {k : Nat} {r goal : List Link} (e : rooms.get? k = some r)
+    (c : (still parts start s && (within s r && within s goal)) = true) :
+    ∃ b : Place T, Glide (rules parts also) (Loose parts) (marks start.at) b ∧ In goal b := by
+  simp only [Bool.and_eq_true] at c
+  exact ⟨marks s.at, (map _).2 ⟨fun p np => congrArg (fun f => fun x => mark (f x))
+    (still_sound _ _ _ c.1 p np).symm, r, List.get?_mem e, within_marks c.2.1⟩, within_marks c.2.2⟩
+
+/-- Part `g` is at least `d` units away from every other part along some axis, beyond their places in
+the drawing. -/
+def Away [Line T] (parts : List Part) (d : Nat) (g : Nat) (b : Place T) : Prop :=
+  ∀ j, j < parts.length → j ≠ g → ∃ x, le (shift (b j x) d) (b g x) ∨ le (shift (b g x) d) (b j x)
+
+/-- Along some axis the two parts have different speeds. -/
+def parting (v : Stop) (g j : Nat) : Bool :=
+  Nat.beq j g || [Axis.X, .Y, .Z].any fun x => !(low (Int.sub (v.at g x) (v.at j x)) &&
+    low (Int.sub (v.at j x) (v.at g x)))
+
+/-- From the stop `s` all parts can go on for ever with the speeds `v`. They stay in the room `r`, and the
+parts in `goal` part from all others. -/
+def leaves (parts : List Part) (start s v : Stop) (r : List Link) (goal : List Nat) : Bool :=
+  still parts start s && (still parts (parts.map fun _ => ⟨0, 0, 0⟩) v && (within s r &&
+    (r.all (fun l => meets v ⟨l.back, l.front, l.axis, 0⟩) &&
+      goal.all fun g => (List.range parts.length).all (parting v g))))
+
+/-- **The goal parts come out.** They can get as far away from all other parts as one likes. -/
+theorem escapes [Continuum T] {parts : List Part} {also rooms : List (List Link)} {start s v : Stop}
+    (map : ∀ b : Place T, Glide (rules parts also) (Loose parts) (marks start.at) b ↔
+      (∀ p, ¬ Loose parts p → b p = marks start.at p) ∧ ∃ r, r ∈ rooms ∧ In r b)
+    {k : Nat} {r : List Link} (e : rooms.get? k = some r) {goal : List Nat}
+    (c : leaves parts start s v r goal = true) (d : Nat) :
+    ∃ b : Place T, Glide (rules parts also) (Loose parts) (marks start.at) b ∧
+      ∀ g, g ∈ goal → Away parts d g b := by
+  simp only [leaves, Bool.and_eq_true, List.all_eq_true] at c
+  obtain ⟨c1, c2, c3, c4, c5⟩ := c
+  obtain ⟨m, hm⟩ := bounded (ps := goal) (as := List.range parts.length) fun g j =>
+    ((s.at g .X - s.at j .X).natAbs + (s.at g .Y - s.at j .Y).natAbs +
+      (s.at g .Z - s.at j .Z).natAbs : Nat)
+  have zero : ∀ p x, Stop.at (parts.map fun _ => ⟨0, 0, 0⟩) p x = 0 := by
+    intro p x
+    unfold Stop.at
+    rw [List.get?_eq_getElem?, List.getElem?_map]
+    cases parts[p]? <;> cases x <;> rfl
+  have mul : ∀ {a b : Int}, a ≤ b → a * (d + m : Nat) ≤ b * (d + m : Nat) := fun h =>
+    Int.mul_le_mul_of_nonneg_right h (by omega)
+  let f : Place Int := fun p x => s.at p x + v.at p x * (d + m : Nat)
+  refine ⟨marks f, (map _).2 ⟨fun p np => ?_, r, List.get?_mem e, fun l i => ?_⟩, fun g hg j hj ne => ?_⟩
+  · funext x
+    have h1 := congrFun (still_sound _ _ _ c1 p np) x
+    have h2 := congrFun (still_sound _ _ _ c2 p np) x
+    rw [zero] at h2
+    show mark (s.at p x + v.at p x * (d + m : Nat)) = mark (start.at p x)
+    rw [← h2, Int.zero_mul, Int.add_zero, h1]
+  · have u : s.at l.back l.axis + l.gap ≤ s.at l.front l.axis := within_sound c3 l i
+    have w : v.at l.back l.axis + 0 ≤ v.at l.front l.axis := meets_sound (c4 l i)
+    have w := mul (by omega : v.at l.back l.axis ≤ v.at l.front l.axis)
+    have h : (⟨l.back, l.front, l.axis, l.gap⟩ : Link).Holds f := by
+      show s.at l.back l.axis + v.at l.back l.axis * (d + m : Nat) + l.gap ≤
+        s.at l.front l.axis + v.at l.front l.axis * (d + m : Nat)
+      omega
+    exact h.marks
+  · have p := c5 g hg j (List.mem_range.2 hj)
+    have near := hm g hg j (List.mem_range.2 hj)
+    have near' : ∀ x, s.at g x - s.at j x ≤ m ∧ s.at j x - s.at g x ≤ m := by
+      intro x
+      cases x <;> constructor <;> omega
+    have far : ∃ x, v.at j x + 1 ≤ v.at g x ∨ v.at g x + 1 ≤ v.at j x := by
+      simp only [parting, Bool.or_eq_true, Nat.beq_eq, ne, false_or, List.any_eq_true] at p
+      obtain ⟨x, _, p⟩ := p
+      refine ⟨x, ?_⟩
+      refine Classical.byContradiction fun no => ?_
+      have a : low (Int.sub (v.at g x) (v.at j x)) = true :=
+        low_iff.2 (show v.at g x - v.at j x ≤ 0 by omega)
+      have b : low (Int.sub (v.at j x) (v.at g x)) = true :=
+        low_iff.2 (show v.at j x - v.at g x ≤ 0 by omega)
+      rw [a, b] at p
+      cases p
+    obtain ⟨x, h | h⟩ := far
+    · refine ⟨x, .inl ?_⟩
+      have w := mul h
+      rw [Int.add_mul, Int.one_mul] at w
+      show le (shift (mark (s.at j x + v.at j x * (d + m : Nat))) d)
+        (mark (s.at g x + v.at g x * (d + m : Nat)))
+      rw [shift_mark]
+      have := near' x
+      exact mark_le (by omega)
+    · refine ⟨x, .inr ?_⟩
+      have w := mul h
+      rw [Int.add_mul, Int.one_mul] at w
+      show le (shift (mark (s.at g x + v.at g x * (d + m : Nat))) d)
+        (mark (s.at j x + v.at j x * (d + m : Nat)))
+      rw [shift_mark]
+      have := near' x
+      exact mark_le (by omega)
+
+/-! ### Which rooms touch -/
+
+/-- Two rooms share a stop, or their walls contradict each other. -/
+inductive Meet
+  | touch (s : Stop)
+  | apart (p : Nat) (x : Axis) (path : List Nat)
+
+/-- The numbers in `nb` are the later rooms that touch the room `r`, in rising order. -/
+def touchRow (parts : List Part) (start : Stop) (r : List Link) :
+    Nat → List (List Link) → List Nat → List Meet → Bool
+  | _, [], [], _ => true
+  | j, q :: qs, n :: nb, .touch s :: ms => Nat.beq n j && (still parts start s && (within s r &&
+      (within s q && touchRow parts start r (Nat.succ j) qs nb ms)))
+  | j, q :: qs, nb, .apart p x path :: ms =>
+      chain (r ++ q) path p p x 1 && touchRow parts start r (Nat.succ j) qs nb ms
+  | _, _, _, _ => false
+
+def touchRows (parts : List Part) (start : Stop) :
+    Nat → List (List Link) → List (List Nat) → List (List Meet) → Bool
+  | _, [], _, _ => true
+  | i, r :: rs, nb :: nbs, ms :: mss =>
+    touchRow parts start r (Nat.succ i) rs nb ms && touchRows parts start (Nat.succ i) rs nbs mss
+  | _, _, _, _ => false
+
+theorem touchRow_sound [Continuum T] {parts : List Part} {start : Stop} {r : List Link} :
+    ∀ (qs : List (List Link)) (j : Nat) (nb : List Nat) (ms : List Meet),
+      touchRow parts start r j qs nb ms = true → (∀ n, n ∈ nb → j ≤ n) ∧
+        ∀ k q, qs.get? k = some q → ((∃ b : Place T, (∀ p, ¬ Loose parts p → b p = marks start.at p) ∧
+          In r b ∧ In q b) ↔ j + k ∈ nb)
+  | [], _, [], _, _ => ⟨fun _ m => (nomatch m), fun _ _ e => nomatch e⟩
+  | q :: qs, j, n :: nb, .touch s :: ms, c => by
+    simp only [touchRow, Bool.and_eq_true, Nat.beq_eq] at c
+    obtain ⟨rfl, c1, c2, c3, c⟩ := c
+    have ⟨up, ih⟩ := touchRow_sound (T := T) qs (Nat.succ n) nb ms c
+    refine ⟨fun m h => (List.mem_cons.1 h).elim (fun e => by omega) fun h => by
+      have := up m h; omega, fun k q' e => ?_⟩
+    match k, e with
+    | 0, e =>
+      cases e
+      exact ⟨fun _ => .head _, fun _ => ⟨marks s.at, fun p np => congrArg (fun f => fun x => mark (f x))
+        (still_sound _ _ _ c1 p np).symm, within_marks c2, within_marks c3⟩⟩
+    | k + 1, e =>
+      rw [ih k q' e, Nat.succ_add_eq_add_succ, List.mem_cons]
+      exact ⟨.inr, fun h => h.resolve_left (by omega)⟩
+  | q :: qs, j, nb, .apart p x path :: ms, c => by
+    have c : (chain (r ++ q) path p p x 1 && touchRow parts start r (Nat.succ j) qs nb ms) = true := by
+      cases nb <;> exact c
+    simp only [Bool.and_eq_true] at c
+    have ⟨up, ih⟩ := touchRow_sound (T := T) qs (Nat.succ j) nb ms c.2
+    refine ⟨fun m h => by have := up m h; omega, fun k q' e => ?_⟩
+    match k, e with
+    | 0, e =>
+      cases e
+      refine ⟨fun ⟨b, _, u, v⟩ => absurd (chain_sound (a := b) (fun l m =>
+        (List.mem_append.1 m).elim (u l) (v l)) _ _ _ _ _ c.1) (shift_up _), fun h => ?_⟩
+      have := up _ h
+      omega
+    | k + 1, e => rw [ih k q' e, Nat.succ_add_eq_add_succ]
+  | [], _, _ :: _, _, c => by simp [touchRow] at c
+  | _ :: _, _, [], [], c => by simp [touchRow] at c
+  | _ :: _, _, _ :: _, [], c => by simp [touchRow] at c
+  | _ :: _, _, [], .touch _ :: _, c => by simp [touchRow] at c
+
+/-- **The graph of the map.** Two rooms share an arrangement exactly when the list says so. In `nbs` stands
+for every room the list of the later rooms that touch it. -/
+theorem graph [Continuum T] {parts : List Part} {start : Stop} : ∀ (rooms : List (List Link)) (i : Nat)
+    (nbs : List (List Nat)) (mss : List (List Meet)), touchRows parts start i rooms nbs mss = true →
+      ∀ m n r q nb, m < n → rooms.get? m = some r → rooms.get? n = some q → nbs.get? m = some nb →
+        ((∃ b : Place T, (∀ p, ¬ Loose parts p → b p = marks start.at p) ∧ In r b ∧ In q b) ↔
+          i + n ∈ nb)
+  | [], _, _, _, _, _, _, _, _, _, _, e, _, _ => nomatch e
+  | r :: rs, i, nb :: nbs, ms :: mss, c, m, n, r', q, nb', mn, e, e', e'' => by
+    simp only [touchRows, Bool.and_eq_true] at c
+    match m, n, mn, e, e', e'' with
+    | 0, n + 1, _, e, e', e'' =>
+      cases e
+      cases e''
+      rw [(touchRow_sound (T := T) rs (Nat.succ i) nb ms c.1).2 n q e', Nat.succ_add_eq_add_succ]
+    | m + 1, n + 1, mn, e, e', e'' =>
+      rw [graph (T := T) rs (Nat.succ i) nbs mss c.2 m n r' q nb' (by omega) e e' e'',
+        Nat.succ_add_eq_add_succ]
+
+/-! ### One check for the whole list -/
+
+def closedAll (parts : List Part) (also rooms : List (List Link)) :
+    List (List Link) → List Cert → Bool
+  | [], _ => true
+  | r :: rs, c :: cs => closed parts also rooms r c && closedAll parts also rooms rs cs
+  | _ :: _, [] => false
+
+theorem closedAll_sound {parts : List Part} {also rooms : List (List Link)} :
+    ∀ {rs : List (List Link)} {cs : List Cert}, closedAll parts also rooms rs cs = true →
+      ∀ r, r ∈ rs → ∃ c, closed parts also rooms r c = true
+  | [], _, _, _, m => nomatch m
+  | r :: rs, c :: cs, h, r', m => by
+    simp only [closedAll, Bool.and_eq_true] at h
+    rcases List.mem_cons.1 m with rfl | m
+    · exact ⟨c, h.1⟩
+    · exact closedAll_sound h.2 r' m
+
+def legalAll (parts : List Part) (also : List (List Link)) :
+    List (List Link) → List (List (List Six) × List (Nat × List Nat)) → Bool
+  | [], _ => true
+  | r :: rs, c :: cs => legalRoom parts also r c.1 c.2 && legalAll parts also rs cs
+  | _ :: _, [] => false
+
+theorem legalAll_sound {parts : List Part} {also : List (List Link)} :
+    ∀ {rs : List (List Link)} {cs : List (List (List Six) × List (Nat × List Nat))},
+      legalAll parts also rs cs = true → ∀ r, r ∈ rs → ∃ sss ks, legalRoom parts also r sss ks = true
+  | [], _, _, _, m => nomatch m
+  | r :: rs, c :: cs, h, r', m => by
+    simp only [legalAll, Bool.and_eq_true] at h
+    rcases List.mem_cons.1 m with rfl | m
+    · exact ⟨_, _, h.1⟩
+    · exact legalAll_sound h.2 r' m
+
+def missAll (goal : List Link) : List (List Link) → List (Nat × Axis × List Nat) → Bool
+  | [], _ => true
+  | r :: rs, c :: cs => chain (goal ++ r) c.2.2 c.1 c.1 c.2.1 1 && missAll goal rs cs
+  | _ :: _, [] => false
+
+theorem missAll_sound {goal : List Link} :
+    ∀ {rs : List (List Link)} {cs : List (Nat × Axis × List Nat)}, missAll goal rs cs = true →
+      ∀ r, r ∈ rs → ∃ p x path, chain (goal ++ r) path p p x 1 = true
+  | [], _, _, _, m => nomatch m
+  | r :: rs, c :: cs, h, r', m => by
+    simp only [missAll, Bool.and_eq_true] at h
+    rcases List.mem_cons.1 m with rfl | m
+    · exact ⟨_, _, _, h.1⟩
+    · exact missAll_sound h.2 r' m
+
+/-- Along every axis the parts `i` and `j` are at most `d` units away from their places in the drawing,
+as seen from each other. -/
+def Held [Line T] (i j d : Nat) (b : Place T) : Prop :=
+  ∀ x, le (shift (b i x) (-(d : Int))) (b j x) ∧ le (shift (b j x) (-(d : Int))) (b i x)
+
+def cage (i j d : Nat) : List Link :=
+  [⟨i, j, .X, -(d : Int)⟩, ⟨j, i, .X, -(d : Int)⟩, ⟨i, j, .Y, -(d : Int)⟩, ⟨j, i, .Y, -(d : Int)⟩,
+    ⟨i, j, .Z, -(d : Int)⟩, ⟨j, i, .Z, -(d : Int)⟩]
+
+/-- In every room the part `g` is held by one of the parts in `js`, which the certificate names. -/
+def heldAll (g : Nat) (js : List Nat) (d : Nat) :
+    List (List Link) → List (Nat × List (List Nat)) → Bool
+  | [], _ => true
+  | r :: rs, (j, ps) :: cs =>
+    js.any (Nat.beq j) && (follows r (cage g j d) ps && heldAll g js d rs cs)
+  | _ :: _, [] => false
+
+theorem held [Line T] {g d : Nat} {js : List Nat} {b : Place T} : ∀ {rs : List (List Link)}
+    {cs : List (Nat × List (List Nat))}, heldAll g js d rs cs = true → (∃ r, r ∈ rs ∧ In r b) →
+      ∃ j, j ∈ js ∧ Held g j d b
+  | [], _, _, ⟨_, m, _⟩ => nomatch m
+  | r :: rs, (j, ps) :: cs, h, ⟨r', m, i⟩ => by
+    simp only [heldAll, Bool.and_eq_true, List.any_eq_true, Nat.beq_eq] at h
+    obtain ⟨⟨_, mj, rfl⟩, h, next⟩ := h
+    rcases List.mem_cons.1 m with rfl | m
+    · refine ⟨j, mj, ?_⟩
+      have c := follows_sound i _ _ h
+      intro x
+      cases x
+      · exact ⟨c _ (.head _), c _ (.tail _ (.head _))⟩
+      · exact ⟨c _ (.tail _ (.tail _ (.head _))), c _ (.tail _ (.tail _ (.tail _ (.head _))))⟩
+      · exact ⟨c _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))),
+          c _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))⟩
+    · exact held next ⟨r', m, i⟩
+
+/-- **The part `g` never comes out.** In every arrangement that a motion can reach, one of the parts in
+`js` holds it. So it is at most `d` units away from this part, along every axis. -/
+theorem locked [Continuum T] {parts : List Part} {also rooms : List (List Link)}
+    (shut : Closed parts also rooms) {g d : Nat} {js : List Nat} {cs : List (Nat × List (List Nat))}
+    (hold : heldAll g js d rooms cs = true) {start : Stop} {first : List Link}
+    (e : rooms.get? 0 = some first) (home : within start first = true)
+    {M : Nat → Prop} {b : Place T} (glide : Glide (rules parts also) M (marks start.at) b) :
+    ∃ j, j ∈ js ∧ Held g j d b :=
+  held hold (stays shut glide ⟨first, List.get?_mem e, within_marks home⟩)
+
+/-- The same when one part holds it in every room. -/
+theorem locked_by [Continuum T] {parts : List Part} {also rooms : List (List Link)}
+    (shut : Closed parts also rooms) {g j d : Nat} {cs : List (Nat × List (List Nat))}
+    (hold : heldAll g [j] d rooms cs = true) {start : Stop} {first : List Link}
+    (e : rooms.get? 0 = some first) (home : within start first = true)
+    {M : Nat → Prop} {b : Place T} (glide : Glide (rules parts also) M (marks start.at) b) :
+    Held g j d b :=
+  let ⟨_, m, h⟩ := locked shut hold e home glide
+  List.mem_singleton.1 m ▸ h
+
 /-! ### Use -/
 
 #print axioms legal_iff
@@ -1172,5 +1456,9 @@ theorem exact_map [Continuum T] {parts : List Part} {also : List (List Link)} {s
 #print axioms always
 #print axioms opens
 #print axioms exact_map
+#print axioms reaches
+#print axioms escapes
+#print axioms graph
+#print axioms locked
 
 end BoxPuzzle
