@@ -38,7 +38,7 @@ RESEARCH_TOP = {"README.md", "open_questions.md", "papers.md", "families.csv", "
 NAME = r"[a-z0-9][a-z0-9_]*\.(?:md|csv|json|txt|svg|png)"
 # A status page outside the index goes stale. These older ones are still to be folded in.
 STATUS_PAGE = r"(?:.*/)?(?:STATUS|NEXT|HANDOFF|TODO|PROGRESS)\.md"
-OLD_STATUS = {"classics/NEXT.md", "lab/trapdoor-lantern/lantern/final/logic/STATUS.md"}
+OLD_STATUS = {"lab/trapdoor-lantern/lantern/final/logic/STATUS.md"}
 DECL = r"(?:theorem|lemma|def|abbrev|structure|inductive|instance)\s+"
 
 

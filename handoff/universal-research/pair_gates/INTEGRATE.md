@@ -35,7 +35,7 @@ Suggested place: after the rows for Crossbar 78 and Cam Bank.
 | Can a whole row of bars forbid only "all off" without a hidden part? | [Arrows that cannot all be wrong](or_bars.md) · [Checker](../lab/test_pair_gates.py) |
 | How many hidden bars do plain switches need? | [Two hidden bars for every three switches](hidden_two_thirds.md) |
 | When does a mechanism have a loop that its switches do not show? | [The loop that changes nothing](idle_loop.md) |
-| How much travel makes sliding bars hard? | [Three positions per bar are enough](three_positions.md) |
+| How much travel makes sliding bars hard? | [Three positions per bar can be hard, corner contacts stay easy](three_positions.md) |
 ~~~
 
 ## (c) Row for research/background/experiments.md

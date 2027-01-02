@@ -2,7 +2,7 @@
 
 # B2. One prescription for a player who sees only the reading (finite mechanisms)
 
-**Status: PROVED** (written proofs, no Lean) for the finite model below. The fixed point and the plain EXPTIME/PSPACE bounds are standard theory applied to this contract. The collapse, the effect of a one-step reset, and the hardness of exact hidden reset were not found in the sources searched; no priority is claimed.
+**Status: PROVED** (written proofs, no Lean) for the finite model below. The fixed point and the plain EXPTIME/PSPACE bounds are standard theory applied to this contract. The collapse, the effect of a one-step reset, and the hardness of exact hidden reset were not found in the sources searched; no priority is claimed. The polynomial-space argument in row e is that of [Larsen, Laursen and Srba (2014), Theorem 4](https://homes.cs.aau.dk/~srba/files/LLS:CONCUR:14.pdf), for reaching a state instead of playing forever.
 
 ## 1. Contract
 
@@ -110,7 +110,7 @@ This contrasts with the reset criterion of `hidden_control.md`, where testing a 
 
 ## 5. Puzzles
 
-**Cups.** A bead is under one of `k >= 2` cups. Knob `i` jams, losing the game, exactly when the bead is under cup `i`. Otherwise it blinks a lamp and nothing moves. Blink the lamp forever. Every `k-1` possible positions share a safe knob, but all `k` do not. So no test on pairs, or on any bounded number of hidden states, can replace the whole fiber. With `k=2` there are two states, two commands and one reading. This is minimal: one state or one command cannot show the gap.
+**Cups.** A bead is under one of `k >= 2` cups. Knob `i` jams, losing the game, exactly when the bead is under cup `i`. Otherwise it blinks a lamp and nothing moves. Blink the lamp forever. Every `k-1` possible positions share a safe knob, but all `k` do not. So no test on pairs, or on any bounded number of hidden states, can replace the whole fiber. This needs commands that can jam. If every command is always legal and the goal is to reach one known state, testing pairs is enough. With `k=2` there are two states, two commands and one reading. This is minimal: one state or one command cannot show the gap.
 
 **Second Press.** Four pockets: `G1,G2` show green and `B1,B2` show blue. Knob **Y** moves `G1->B1`, `G2->B2`, `B1->G1` and jams at `B2`. Knob **X** moves `B2->G1` and jams elsewhere. The lamp must alternate green and blue forever and a jam loses. The bead starts in an unknown green pocket.
 * Known start `G1`: press Y forever. Known start `G2`: press Y, X, then Y forever.

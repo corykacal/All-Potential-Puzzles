@@ -654,6 +654,38 @@ class AnyRule(unittest.TestCase):
                         self.assertEqual(far[t], steps)
                         self.assertEqual(steps, sum(a != b for a, b in zip(s, t)))
 
+    def test_corner_contacts_keep_greedy_play(self):
+        rng = random.Random(5)
+        for _ in range(250):
+            n, size = rng.choice(((2, 4), (3, 3), (3, 4), (4, 3)))
+            corners = [(*rng.sample(range(n), 2), rng.randrange(size), rng.choice((-1, 1)), rng.randrange(size),
+                        rng.choice((-1, 1))) for _ in range(rng.randint(1, 7))]
+            legal = {p for p in product(range(size), repeat=n)
+                     if not any((p[i] - a) * up >= 0 and (p[j] - b) * vp >= 0 for i, j, a, up, b, vp in corners)}
+            def gap(p, q):
+                return sum(abs(a - b) for a, b in zip(p, q))
+            left = set(legal)
+            while left:                                  # one connected piece at a time
+                piece = [min(left)]
+                left.discard(piece[0])
+                for p in piece:
+                    for _, q in neighbours(p):
+                        if q in left:
+                            left.discard(q)
+                            piece.append(q)
+                for s in piece[:12]:
+                    for t in legal:                      # any helpful legal step, here the first one found
+                        here, steps = s, 0
+                        while here != t:
+                            helpful = [q for _, q in neighbours(here) if q in legal and gap(q, t) < gap(here, t)]
+                            if not helpful:
+                                break
+                            here, steps = helpful[0], steps + 1
+                        self.assertEqual(here == t, t in piece)
+                        if here == t:
+                            self.assertEqual(steps, gap(s, t))
+                self.assertEqual(core(piece, n), [1] + [0] * n)
+
 
 # found by a SAT search, one stud for each pair of bars that meet
 SEVEN = pg.Machine([3, 3, 3, 3, 3, 4, 4], [2, 2, 2, 2, 2, 3, 3], {

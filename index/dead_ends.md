@@ -31,8 +31,8 @@ Read this before trying a shortcut. Each entry names what was tried, why it fail
 - for: M
 
 ### one_hidden_bar
-- tried: Enforce "at least one of k" with one hidden straight bar.
-- why: One bar never suffices for three or more two-position switches. Exactly two thirds of k, rounded up, are needed.
+- tried: Enforce "at least one of k" with one hidden bar on its own straight track.
+- why: One bar never suffices for three or more two-position switches. Exactly two thirds of k, rounded up, are needed. A hidden piece carried by a switch is not covered.
 - where: handoff/universal-research/lean_gates/proofs/PairGates.lean `one_hidden_bar`; handoff/universal-research/pair_gates/research/hidden_two_thirds.md
 - instead: pair_relay, two_thirds_hidden or arrow_chain
 - for: M

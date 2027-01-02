@@ -23,6 +23,7 @@
 - status: written
 - where: research/universal/compact_compiler.md
 - says: Splitting a long clause into clauses of three literals with new hidden bits is a homotopy equivalence of the cubical complexes, also over every fixed reading.
+- limits: The equivalence is due to Schnider and Weber (`solution_topology` in known.md), Lemmas 2.4, 2.5 and 2.7. New here is that it holds over each fixed reading.
 - for: M
 - needs: quillen_fibre
 
@@ -236,6 +237,7 @@
 - status: written
 - where: handoff/universal-research/weave_board/research/weave_board.md
 - says: With a post where two states are not joined, states at distance d are exactly 2d+2 bar moves apart, or 4d with posts inside the sides. The space of the board keeps the shape of the graph exactly when short cycles are absent.
+- limits: If no side of the board may be empty, crossing boards reach every finite homotopy type (`universal_hom` in known.md).
 - for: M cost
 
 ### no_hidden_bars
@@ -247,7 +249,7 @@
 ### bars_times_places
 - status: written
 - where: handoff/universal-research/weave_board/research/relay_bars.md
-- says: To play every graph on n named states the number of bars times the places of the longest bar is at least n, and 24n suffices for every number of bars from 3 to 6n-1. Two bars give only planar puzzles and bars with two places give only contractible pieces.
+- says: To play every graph on n named states the number of bars times the places of the longest bar is at least n, and 24n suffices for every number of bars from 3 to 6n-1. Two bars give only planar puzzles and bars with two places give only contractible pieces. So do bars of any length when every contact blocks only a corner (`corner_contacts`).
 - for: M bound
 
 ### bars_without_names
@@ -267,7 +269,7 @@
 ### pair_relay
 - status: lean
 - where: handoff/universal-research/lean_gates/proofs/PairGates.lean `relay_exact` `orThree_exact` `two_short_bars` `one_hidden_bar`
-- says: A row of 2m+3 three-position bars with m of them hidden is exactly "at least one of m+3". Bars with 2, 3 and 3 positions do it for three with nothing hidden. Two short bars cannot, and one hidden straight bar never does it for three or more two-position switches.
+- says: A row of 2m+3 three-position bars with m of them hidden is exactly "at least one of m+3". Bars with 2, 3 and 3 positions do it for three with nothing hidden. Two short bars cannot, and one hidden bar on its own fixed straight track never does it for three or more two-position switches.
 - for: M O
 
 ### exact_cost
@@ -280,7 +282,8 @@
 ### two_thirds_hidden
 - status: written
 - where: handoff/universal-research/pair_gates/research/hidden_two_thirds.md
-- says: For k two-position switches with k at least 3, "not all off" with pair contacts needs exactly two thirds of k hidden bars, rounded up.
+- says: For k two-position switches with k at least 3, "not all off" with pair contacts needs exactly two thirds of k hidden bars on straight tracks, rounded up. One cam with three angles replaces two bars for k = 3.
+- limits: If only the legal settings matter and not the motion, one hidden variable with k values is enough (`hidden_variables` in known.md). A hidden piece carried by a switch is not covered.
 - for: M O bound
 
 ### arrow_chain
@@ -305,7 +308,14 @@
 ### three_position_hardness
 - status: written
 - where: handoff/universal-research/pair_gates/research/three_positions.md
-- says: With two positions per bar every helpful move is safe. With three positions, at most four contacts per bar and a planar plan, reaching a pose is PSPACE-complete. Hidden straight bars realize every set of legal settings of n switches.
+- says: With two positions per bar every helpful move is safe. With three positions, at most four contacts per bar and a planar contact graph of bounded bandwidth, reaching a pose is PSPACE-complete. The hard machines need a contact between two middle positions (`corner_contacts`). Hidden straight bars realize every set of legal settings of n switches.
+- for: M limit
+
+### corner_contacts
+- status: written
+- where: handoff/universal-research/pair_gates/research/three_positions.md; handoff/universal-research/pair_gates/lab/test_pair_gates.py
+- says: If every contact blocks only a corner of two bars' positions, the shortest play between joined poses is the sum of the distances of the bars, and any legal step toward the goal is safe. Every connected piece, with all its cubes filled, is contractible. The number of positions is free.
+- limits: Bars move one position at a time and every step can be undone. Checked on random machines with up to four bars.
 - for: M limit
 
 ## Hidden information
@@ -335,7 +345,7 @@
 - status: draft
 - where: research/universal/hidden_start_games.md
 - says: The winning sets of hidden poses form one greatest family, and for reversible commands winning from a pose set reduces to whole fibers. Exact hidden reset is EXPTIME-complete even when commands commute, are reversible and work from everywhere.
-- limits: Finite mechanisms. The note has the full table of cases.
+- limits: Finite mechanisms. The note has the full table of cases. The polynomial-space argument for reaching a state without readings of success is published (`adaptive_synchronizing` in known.md).
 - for: B limit
 - needs: knowledge_sets
 
@@ -425,7 +435,7 @@
 ### forced_edit
 - status: lean
 - where: handoff/universal-research/o_night/proofs/NightGap.lean `widest` `six` `four`; handoff/universal-research/o_night/proofs/NightReach.lean `width_exact` `far_exact`; handoff/universal-research/o_night/research/night_formal.md; handoff/universal-research/o_night/research/night_gap.md
-- says: For hereditary permission rules on n rows at unit prices the largest stretch in which neighboring shortest solutions must differ is exactly 2^(n-3) for n at least 7, and three washers suffice. It is 0 through n=4, then 2 and 6.
+- says: For hereditary permission rules on n rows at unit prices the largest stretch in which neighboring shortest solutions must differ is exactly 2^(n-3) for n at least 7, and three washers suffice. It is 0 through n=4 and 2 for n=5 and 6.
 - for: cost bound
 - needs: night_frame
 

@@ -1,6 +1,6 @@
-# Three positions per bar are enough to be hard
+# Three positions per bar can be hard
 
-**If every bar has two positions, a helpful move is never wrong and every bar moves at most once. If bars may have three positions, deciding whether a goal can be reached is PSPACE-complete.** The hardness remains when every bar touches at most four others, every two bars share at most two studs and the contact graph is planar. Along the way we build every rule on any number of switches from bars that collide only in pairs. The words bar, stud, setting, rule and exact are those of [two fit, three never do](two_fit.md#bars-studs-and-exact-machines).
+**If every bar has two positions, a helpful move is never wrong and every bar moves at most once. The same greedy play works for any number of positions when every contact blocks only a corner of the two bars' positions. If bars may have three positions and a stud may block a middle position against a middle position, deciding whether a goal can be reached is PSPACE-complete.** The hardness remains when every bar touches at most four others, every two bars share at most two studs and the contact graph is planar. Along the way we build every rule on any number of switches from bars that collide only in pairs. That pairwise rules on three or more values express every rule is known ([Cohen, Jeavons and Živný, Theorem 25](https://repository.royalholloway.ac.uk/items/e6c5aeca-b5f7-6ecb-07a3-e11350f69a19/7/cjz08tcs_preprint.pdf)). Our construction also keeps hidden poses connected and every move available. The words bar, stud, setting, rule and exact are those of [two fit, three never do](two_fit.md#bars-studs-and-exact-machines).
 
 ## Two positions, greedy play
 
@@ -9,6 +9,20 @@
 **Proof.** The majority of three legal poses, taken bar by bar, is legal. Indeed for any two bars some one of the three poses agrees with the majority on both, because each majority excludes at most one pose. Let $s=q_0,q_1,\ldots,q_m=t$ be a play from start to goal. The majorities of $s,q_i,t$ are legal, lead from $s$ to $t$, and change at most one bar at a time. They never move a bar on which $s$ and $t$ agree. So if $s\ne t$, the first change is a legal move of some bar to its goal position. After any such move the goal is still reachable, since moves can be undone, and one bar fewer differs. Repeat. $\square$
 
 So travel of one step cannot make a hard puzzle, no matter how many bars and studs are used. The play can be found in polynomial time.
+
+## Corner contacts, greedy play
+
+Call a contact a *corner* if it forbids exactly the poses in which bar $i$ is at or beyond a position $a$ and bar $j$ is at or beyond a position $b$. For each bar, beyond may mean higher or lower. A stud between two bars with two positions is always a corner.
+
+**Theorem.** Let bars have any number of positions and move one position at a time, and let every contact be a corner. If a goal pose $t$ can be reached from a start pose $s$, the shortest play has exactly $\sum_i|s_i-t_i|$ steps. Any legal step that brings a bar nearer to its goal position is the beginning of such a play. If no such step exists before the goal, the goal cannot be reached.
+
+**Proof.** The median of three legal poses, taken bar by bar, is legal. Suppose it met a corner. Then at least two of the three poses have bar $i$ at or beyond $a$, and at least two have bar $j$ at or beyond $b$. One pose would have both, and it is legal. Now let $s=q_0,\ldots,q_m=t$ be a play. The medians of $s,q_i,t$ are legal and lead from $s$ to $t$. Each step changes at most one bar of the median, by at most one position. Every median lies between $s$ and $t$ on every bar. So if $s\ne t$, the first change is a legal step of some bar toward its goal position. After any such step the goal is still reachable, since steps can be undone, and the sum is smaller by one. Repeat. No play is shorter than the sum. $\square$
+
+**Corollary.** With corner contacts alone, fill every cube whose corners are all legal. Then every connected piece is contractible.
+
+**Proof.** By the theorem, distances inside a piece are sums of differences, and the median of three poses of a piece stays in the piece. So the piece is a median graph. The cube complex of a median graph is CAT(0) and hence contractible ([Bénéteau and coauthors, Section 1](https://arxiv.org/abs/1907.10398)). $\square$
+
+So the number of positions alone makes nothing hard. The lock for three switches in the next section has a single contact that is not a corner, the one between two middle positions. If a move may take a bar to any position at once, the greedy play is due to [Kimura and Suzuki, Section 3](https://arxiv.org/abs/1911.02786).
 
 ## Every rule on any number of switches
 
@@ -41,6 +55,8 @@ By the previous theorem the machine is exact for the legal configurations. Trans
 
 An edge bar meets at most two bars for each of its two ends, and a hidden bar meets at most three. Each light end at an AND vertex gives one stud and a light edge has two ends, so two edge bars share at most two studs. For planarity place every edge bar at the middle of its edge. At an AND vertex run the two contacts beside the edges through the vertex. At an OR vertex put $a$ and $b$ next to the vertex on the sides of $y$ and $z$, join them to each other and to $x$, and join $y$ to $a$ and $z$ to $b$. $\square$
 
+**Long and narrow.** The question stays PSPACE-complete when the contact graph also has bandwidth below a fixed constant. Constraint logic does by [van der Zanden, Theorem 9](https://arxiv.org/abs/1509.02683), and each edge and each vertex is replaced here by a bounded number of bars.
+
 **Without hidden bars.** Four positions per bar are enough to avoid hidden bars altogether. Use the [lock of three bars](two_fit.md) at each OR vertex. Every edge bar has one or two positions for each direction. The positions in which one of its ends points out serve the lock at the vertex of that end, and while the end points in, the bar is on for that lock. In a given configuration just one end of each bar points out, so the locks do not interfere, and the machine is again exact. The bounds on contacts are the same.
 
 **Long solutions.** There are rules with clauses on three switches whose shortest sequences between two settings are exponentially long in the number of switches, by [Gopalan, Kolaitis, Maneva and Papadimitriou, Theorem 2.10](https://arxiv.org/pdf/cs/0609072). With the machine above they give bar puzzles with three positions per bar and exponentially long shortest plays.
@@ -51,7 +67,7 @@ An edge bar meets at most two bars for each of its two ends, and a hidden bar me
 python -B lab/test_pair_gates.py
 ~~~
 
-The checker tests machines made from random clauses, both translations of random AND/OR graphs with up to four vertices and no loops against a direct list of legal configurations, and the greedy theorem on random machines with two-position bars. Everything is recomputed from the list of studs.
+The checker tests machines made from random clauses, both translations of random AND/OR graphs with up to four vertices and no loops against a direct list of legal configurations, and the greedy theorems on random machines with two-position bars and with corner contacts. For corner contacts it also collapses the filled cubes of every piece to a point. Everything is recomputed from the list of studs.
 
 ## Evidence and scope
 
