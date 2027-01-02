@@ -1,0 +1,26 @@
+geoms 253 overlap 0.000
+edge, along the rim | mu 0.3 turns push 0.00 N (high 0.00), went 17.0 mm, lean 1.77 deg 2s
+edge, along the rim | mu 0.5 turns push 0.10 N (high 0.70), went 13.5 mm, lean 1.40 deg 4s
+edge, along the rim | mu 0.6 turns push 0.35 N (high 0.92), went 13.5 mm, lean 1.64 deg 6s
+edge, along the rim | mu 0.8 turns push 11.66 N (high 20.00), went 11.6 mm, lean 1.29 deg 8s
+edge, along the rim | mu 1.1 JAMS push 20.00 N (high 20.00), went 3.4 mm, lean 0.77 deg 11s
+narrow slice, edge | mu 0.3 turns push 0.00 N (high 0.00), went 13.8 mm, lean 2.06 deg 13s
+narrow slice, edge | mu 0.5 turns push 0.00 N (high 0.37), went 13.5 mm, lean 1.81 deg 14s
+narrow slice, edge | mu 0.6 turns push 0.06 N (high 0.99), went 13.5 mm, lean 1.55 deg 17s
+narrow slice, edge | mu 0.8 turns push 0.00 N (high 0.00), went 14.9 mm, lean 2.24 deg 19s
+narrow slice, edge | mu 1.1 JAMS push 20.00 N (high 20.00), went 5.0 mm, lean 0.75 deg 21s
+thumb on the flat face, pressing 2 N | mu 0.3 turns push 0.80 N (high 1.16), went 13.4 mm, lean 3.74 deg 23s
+thumb on the flat face, pressing 2 N | mu 0.5 turns push 1.39 N (high 1.71), went 13.3 mm, lean 3.62 deg 26s
+thumb on the flat face, pressing 2 N | mu 0.6 turns push 1.76 N (high 2.48), went 13.3 mm, lean 3.54 deg 28s
+thumb on the flat face, pressing 2 N | mu 0.8 JAMS push 20.00 N (high 20.00), went 3.5 mm, lean 3.56 deg 30s
+thumb on the flat face, pressing 2 N | mu 1.1 JAMS push 20.00 N (high 20.00), went 1.1 mm, lean 4.08 deg 33s
+thumb on the flat face, pressing 6 N | mu 0.3 turns push 2.52 N (high 2.97), went 13.2 mm, lean 5.51 deg 35s
+thumb on the flat face, pressing 6 N | mu 0.5 turns push 3.79 N (high 4.53), went 13.1 mm, lean 5.57 deg 37s
+thumb on the flat face, pressing 6 N | mu 0.6 turns push 4.69 N (high 5.65), went 13.0 mm, lean 5.66 deg 40s
+thumb on the flat face, pressing 6 N | mu 0.8 turns push 6.11 N (high 12.63), went 13.0 mm, lean 5.97 deg 42s
+thumb on the flat face, pressing 6 N | mu 1.1 JAMS push 20.00 N (high 20.00), went 0.2 mm, lean 5.65 deg 44s
+thumb near the hub, pressing 6 N | mu 0.3 turns push 2.10 N (high 2.51), went 13.3 mm, lean 4.10 deg 47s
+thumb near the hub, pressing 6 N | mu 0.5 turns push 3.53 N (high 4.46), went 13.0 mm, lean 3.29 deg 49s
+thumb near the hub, pressing 6 N | mu 0.6 turns push 4.16 N (high 5.21), went 12.9 mm, lean 3.05 deg 51s
+thumb near the hub, pressing 6 N | mu 0.8 turns push 20.00 N (high 20.00), went 8.9 mm, lean 3.28 deg 54s
+thumb near the hub, pressing 6 N | mu 1.1 JAMS push 20.00 N (high 20.00), went 2.8 mm, lean 5.33 deg 57s

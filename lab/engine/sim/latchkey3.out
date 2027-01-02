@@ -1,0 +1,9 @@
+name | along in | back in | across in | along out | back out | across out
+as built | 0.33 | 0.31 | 0.15 | 0.27 | 0.36 | 0.15 7s
+ring middle 6 lower | 0.47 | 0.38 | 0.18 | 0.35 | 0.44 | 0.17 15s
+ring middle 11 lower | 0.69 | 0.47 | 0.22 | 0.42 | 0.56 | 0.20 22s
+skirt radius 10 on the wall tops | 0.33 | 0.44 | 0.17 | 0.18 | 0.36 | 0.15 29s
+skirt radius 14 on the wall tops | 0.38 | 0.60 | 0.27 | 0.35 | 0.45 | 0.20 37s
+skirt radius 18 on the wall tops | 0.62 | 0.81 | 0.42 | 0.36 | 0.45 | 0.27 44s
+skirt 14, pushed 11 lower | 0.78 | 1.20 | 0.45 | 0.47 | 0.62 | 0.33 49s
+skirt 18, pushed 11 lower | 1.20 | 1.20 | 0.62 | 0.51 | 0.65 | 0.42 55s

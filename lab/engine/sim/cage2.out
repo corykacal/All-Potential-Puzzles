@@ -1,0 +1,20 @@
+LIFT as built, edges cut .8 at 45 | top ring, 20 degrees off | critical 0.16 12s
+LIFT as built, edges cut .8 at 45 | top ring, 20 degrees off, other way | critical 0.09 23s
+LIFT as built, edges cut .8 at 45 | one bar, 27 mm off | critical 0.16 34s
+LIFT as built, edges cut .8 at 45 | one collar, 66 mm off | critical 0.05 35s
+LIFT as built, edges cut .8 at 45 | between two collars, 45 mm off | critical 0.09 47s
+LIFT steep lead: .8 in, 3 high | top ring, 20 degrees off | critical 0.16 60s
+LIFT steep lead: .8 in, 3 high | top ring, 20 degrees off, other way | critical 0.09 74s
+LIFT steep lead: .8 in, 3 high | one bar, 27 mm off | critical 0.16 88s
+LIFT steep lead: .8 in, 3 high | one collar, 66 mm off | critical 0.16 103s
+LIFT steep lead: .8 in, 3 high | between two collars, 45 mm off | critical 0.09 117s
+LIFT no grooves to catch in | top ring, 20 degrees off | critical 0.24 124s
+LIFT no grooves to catch in | top ring, 20 degrees off, other way | critical 0.16 131s
+LIFT no grooves to catch in | one bar, 27 mm off | critical 0.24 138s
+LIFT no grooves to catch in | one collar, 66 mm off | critical 0.16 144s
+LIFT no grooves to catch in | between two collars, 45 mm off | critical 0.16 151s
+LIFT no grooves, guide 45 high | top ring, 20 degrees off | critical 0.31 159s
+LIFT no grooves, guide 45 high | top ring, 20 degrees off, other way | critical 0.31 167s
+LIFT no grooves, guide 45 high | one bar, 27 mm off | critical 0.31 174s
+LIFT no grooves, guide 45 high | one collar, 66 mm off | critical 0.24 181s
+LIFT no grooves, guide 45 high | between two collars, 45 mm off | critical 0.24 188s

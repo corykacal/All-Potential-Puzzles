@@ -1,0 +1,14 @@
+FLIP geoms 293 overlap 0.000 []
+squeeze 0 N, mu 0.3 flips push 0.02 N, turned 41 deg, slice leans 2.4 in the hub 3s
+squeeze 0 N, mu 0.5 flips push 0.03 N, turned 41 deg, slice leans 2.4 in the hub 6s
+squeeze 0 N, mu 0.6 flips push 0.05 N, turned 41 deg, slice leans 2.4 in the hub 9s
+squeeze 5 N, mu 0.3 flips push 0.74 N, turned 41 deg, slice leans 2.8 in the hub 15s
+squeeze 5 N, mu 0.5 flips push 1.21 N, turned 41 deg, slice leans 2.5 in the hub 21s
+squeeze 5 N, mu 0.6 flips push 1.18 N, turned 41 deg, slice leans 2.7 in the hub 26s
+squeeze 15 N, mu 0.3 flips push 1.60 N, turned 41 deg, slice leans 2.6 in the hub 32s
+squeeze 15 N, mu 0.5 flips push 4.14 N, turned 40 deg, slice leans 2.7 in the hub 39s
+squeeze 15 N, mu 0.6 flips push 4.02 N, turned 41 deg, slice leans 2.6 in the hub 46s
+finger 30 mm from the cut mu 0.5 flips push 1.37 N, turned 54, slice leans 2.1 51s
+finger 30 mm from the cut mu 0.6 flips push 1.57 N, turned 55, slice leans 2.2 56s
+finger close to the axle line, 20 mm mu 0.5 JAMS push 20.00 N, turned 3, slice leans 3.7 59s
+finger close to the axle line, 20 mm mu 0.6 JAMS push 20.00 N, turned 3, slice leans 3.0 62s

@@ -1,0 +1,11 @@
+half side 32.79, slack in the ring 3.60 mm
+press 0 N, friction 0.2 | turns True, middle push 3.27 N, high 3.78 N, went 14.4 mm 2s
+press 0 N, friction 0.3 | turns True, middle push 5.70 N, high 6.36 N, went 13.9 mm 3s
+press 0 N, friction 0.4 | turns True, middle push 9.69 N, high 10.60 N, went 13.0 mm 5s
+press 0 N, friction 0.5 | turns True, middle push 13.85 N, high 17.39 N, went 11.6 mm 6s
+press 0 N, friction 0.6 | turns True, middle push 17.58 N, high 20.00 N, went 9.1 mm 8s
+press 1 N, friction 0.2 | turns True, middle push 3.05 N, high 3.47 N, went 14.3 mm 9s
+press 1 N, friction 0.3 | turns True, middle push 6.41 N, high 6.87 N, went 13.8 mm 11s
+press 1 N, friction 0.4 | turns True, middle push 10.00 N, high 10.88 N, went 13.1 mm 13s
+press 1 N, friction 0.5 | turns True, middle push 14.89 N, high 17.54 N, went 11.4 mm 15s
+press 1 N, friction 0.6 | turns True, middle push 17.46 N, high 20.00 N, went 9.4 mm 16s

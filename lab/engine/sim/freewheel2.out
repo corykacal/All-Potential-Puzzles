@@ -1,0 +1,5 @@
+friction 0.300 at 10 mm/s turns True, middle 0.32 N, high 0.77 N, went 5.9 4s
+friction 0.300 at 5 mm/s turns True, middle 0.22 N, high 0.54 N, went 5.9 10s
+friction 0.400 at 5 mm/s turns True, middle 0.35 N, high 0.90 N, went 5.8 16s
+friction 0.500 at 5 mm/s turns True, middle 0.54 N, high 1.43 N, went 5.6 22s
+friction 0.600 at 5 mm/s turns True, middle 0.68 N, high 2.12 N, went 5.5 29s

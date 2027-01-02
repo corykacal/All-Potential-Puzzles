@@ -1,0 +1,9 @@
+critical friction with finger and thumb; columns: moment they can hold, N mm
+press 1 N along in both | M5 0.64 | M10 0.86 | M20 1.20 | M40 1.20 7s
+press 1 N across in both | M5 0.21 | M10 0.36 | M20 0.50 | M40 0.79 19s
+press 1 N along out both | M5 0.61 | M10 0.75 | M20 1.04 | M40 1.20 27s
+press 1 N across out frontover | M5 0.32 | M10 0.39 | M20 0.43 | M40 0.43 37s
+press 3 N along in both | M5 0.54 | M10 0.61 | M20 0.75 | M40 1.04 49s
+press 3 N across in both | M5 0.18 | M10 0.18 | M20 0.28 | M40 0.39 60s
+press 3 N along out both | M5 0.50 | M10 0.57 | M20 0.68 | M40 0.86 72s
+press 3 N across out frontover | M5 0.25 | M10 0.28 | M20 0.36 | M40 0.46 84s
