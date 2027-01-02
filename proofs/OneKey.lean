@@ -1,7 +1,9 @@
 /-!
 # One loose key is not enough
 
-WORK IN PROGRESS. Still unproved here: the theorem about the machines.
+WORK IN PROGRESS. The theorem `one_key` is proved: with seven or more plates that slide by one cell
+and one loose key of any shape, no box is the puzzle in which one or two pieces are pushed in. Still
+open here: what changes when the plates slide by more than one cell.
 -/
 
 namespace OneKey
@@ -890,6 +892,145 @@ theorem level_together [DecidableEq V] (q : M.Quiet) (ok : ∀ x h, M.Legal x h 
   · rw [e]
     exact ⟨(slide_flat h ht hb).1, Or.inr (slide_flat h ht hb).2⟩
 
+/-! ### Three plates share an axis -/
+
+theorem three_members {W : Type} {l : List W} (nd : l.Nodup) (h : 3 ≤ l.length) :
+    ∃ i j k, i ∈ l ∧ j ∈ l ∧ k ∈ l ∧ i ≠ j ∧ i ≠ k ∧ j ≠ k := by
+  match l, nd, h with
+  | i :: j :: k :: _, nd, _ =>
+    simp only [List.nodup_cons, List.mem_cons, not_or] at nd
+    exact ⟨i, j, k, by simp, by simp, by simp, nd.1.1, nd.1.2.1, nd.2.1.1⟩
+
+theorem axis_count {W : Type} (f : W → Axis) (l : List W) :
+    (l.filter fun i => decide (f i = .x)).length + (l.filter fun i => decide (f i = .y)).length +
+      (l.filter fun i => decide (f i = .z)).length = l.length := by
+  induction l with
+  | nil => rfl
+  | cons i l ih => cases h : f i <;> simp [h] <;> omega
+
+/-- Seven plates put three on one axis. When one axis is not used, five plates do. -/
+theorem crowded (M : Machine V) (l : List V) (nd : l.Nodup)
+    (h : 7 ≤ l.length ∨ 5 ≤ l.length ∧ ∃ b, ∀ i, M.axis i ≠ b) : ∃ a, Crowded M a := by
+  have many : ∀ a : Axis, 3 ≤ (l.filter fun i => decide (M.axis i = a)).length →
+      ∃ a, Crowded M a := by
+    intro a h3
+    obtain ⟨i, j, k, hi, hj, hk, hij, hik, hjk⟩ := three_members (nd.filter _) h3
+    simp only [List.mem_filter, decide_eq_true_eq] at hi hj hk
+    exact ⟨a, i, j, k, hij, hik, hjk, hi.2, hj.2, hk.2⟩
+  have sum := axis_count M.axis l
+  have some : 3 ≤ (l.filter fun i => decide (M.axis i = .x)).length ∨
+      3 ≤ (l.filter fun i => decide (M.axis i = .y)).length ∨
+      3 ≤ (l.filter fun i => decide (M.axis i = .z)).length := by
+    rcases h with h | ⟨h, b, hb⟩
+    · omega
+    · have none : (l.filter fun i => decide (M.axis i = b)).length = 0 := by
+        rw [List.length_eq_zero, List.eq_nil_iff_forall_not_mem]
+        intro i hi
+        simp only [List.mem_filter, decide_eq_true_eq] at hi
+        exact hb i hi.2
+      cases b <;> omega
+  rcases some with h | h | h
+  · exact many _ h
+  · exact many _ h
+  · exact many _ h
+
+/-- On an axis with three plates, every plate but one has a companion that moves the same way. -/
+theorem friends {M : Machine V} (short : ∀ i, M.stroke i = 1 ∨ M.stroke i = -1) {a : Axis}
+    (three : Crowded M a) : ∃ b, ∀ i, i ≠ b → M.axis i = a →
+      ∃ u, u ≠ i ∧ M.axis u = M.axis i ∧ M.stroke u = M.stroke i := by
+  obtain ⟨j, k, l, hjk, hjl, hkl, aj, ak, al⟩ := three
+  by_cases H : ∃ b, M.axis b = a ∧ ∀ u, u ≠ b → M.axis u = a → M.stroke u ≠ M.stroke b
+  · obtain ⟨b, _, lone⟩ := H
+    refine ⟨b, fun i ib hi => Classical.byContradiction fun no => ?_⟩
+    have third : ∃ w, w ≠ i ∧ w ≠ b ∧ M.axis w = a := by
+      by_cases j1 : j = i ∨ j = b
+      · by_cases k1 : k = i ∨ k = b
+        · refine ⟨l, ?_, ?_, al⟩ <;> rintro rfl <;> rcases j1 with rfl | rfl <;>
+            rcases k1 with rfl | rfl <;> first
+              | exact hjl rfl
+              | exact hkl rfl
+              | exact hjk rfl
+        · exact ⟨k, fun e => k1 (Or.inl e), fun e => k1 (Or.inr e), ak⟩
+      · exact ⟨j, fun e => j1 (Or.inl e), fun e => j1 (Or.inr e), aj⟩
+    obtain ⟨w, wi, wb, aw⟩ := third
+    have s1 := lone i ib hi
+    have s2 := lone w wb aw
+    have t1 := short i
+    have t2 := short w
+    have t3 := short b
+    exact no ⟨w, wi, aw.trans hi.symm, by omega⟩
+  · exact ⟨j, fun i _ hi => Classical.byContradiction fun no =>
+      H ⟨i, hi, fun u hu au e => no ⟨u, hu, au.trans hi.symm, e⟩⟩⟩
+
 end Trace
 
+/-! ## One loose key is not enough -/
+
+/-- Single parts are groups too. -/
+theorem alone_together {V : Type} {M : Machine V} (short : ∀ i, M.stroke i = 1 ∨ M.stroke i = -1)
+    {x y : V → Bool} {h g : Place} (s : Alone x h y g) : Together M x h y g := by
+  rcases s with ⟨rfl, a, t, ht, e⟩ | ⟨⟨i, hi, rest⟩, rfl⟩
+  · exact ⟨a, t, ht, Or.inr e, fun _ => Or.inl rfl⟩
+  · have others : ∀ b t j, (j = i → M.spot j (y j) = (M.spot j (x j)).slide b t) →
+        y j = x j ∨ M.spot j (y j) = (M.spot j (x j)).slide b t := by
+      intro b t j hj
+      by_cases e : j = i
+      · exact Or.inr (hj e)
+      · exact Or.inl (rest j e)
+    have s := short i
+    cases hx : x i <;> cases hy : y i
+    · exact absurd (by rw [hx, hy]) hi
+    · refine ⟨M.axis i, M.stroke i, s, Or.inl rfl, fun j => others _ _ j ?_⟩
+      rintro rfl
+      rw [hx, hy]
+      rfl
+    · refine ⟨M.axis i, -M.stroke i, by omega, Or.inl rfl, fun j => others _ _ j ?_⟩
+      rintro rfl
+      rw [hx, hy]
+      exact (slide_slide _ _ _).symm
+    · exact absurd (by rw [hx, hy]) hi
+
+/-- Five plates that leave out the plate `b`. -/
+def leaveOut {n : Nat} (h : 6 ≤ n) (b : Fin n) (i : Fin 5) : Fin n :=
+  ⟨if i.val < b.val then i.val else i.val + 1, by split <;> omega⟩
+
+theorem leaveOut_ne {n : Nat} (h : 6 ≤ n) (b : Fin n) (i : Fin 5) : leaveOut h b i ≠ b := by
+  intro e
+  have := congrArg Fin.val e
+  simp only [leaveOut] at this
+  split at this <;> omega
+
+theorem leaveOut_inj {n : Nat} (h : 6 ≤ n) (b : Fin n) (i j : Fin 5) (ij : i ≠ j) :
+    leaveOut h b i ≠ leaveOut h b j := by
+  intro e
+  have := congrArg Fin.val e
+  simp only [leaveOut] at this
+  split at this <;> split at this <;> omega
+
+/-- **One loose key is not enough.** Take seven or more plates of any shapes. Each slides by one
+cell along an axis of its own. Add one loose key of any shape. Then the box is not the puzzle in
+which one or two pieces are pushed in. It does not matter whether parts move one at a time or in
+groups. -/
+theorem one_key {n : Nat} (hn : 7 ≤ n) (M : Machine (Fin n))
+    (short : ∀ i, M.stroke i = 1 ∨ M.stroke i = -1) (S : Step (Fin n))
+    (group : ∀ x h y g, S x h y g → Together M x h y g) : ¬ SamePuzzle OneOrTwo M S := by
+  intro same
+  have ok : ∀ x h, M.Legal x h → OneOrTwo x := fun x h l => (same.positions x).2 ⟨h, l⟩
+  have third : ∀ i j : Fin n, ∃ k, i ≠ k ∧ j ≠ k := by
+    intro i j
+    by_cases h0 : i.val ≠ 0 ∧ j.val ≠ 0
+    · exact ⟨⟨0, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
+    · by_cases h1 : i.val ≠ 1 ∧ j.val ≠ 1
+      · exact ⟨⟨1, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
+      · exact ⟨⟨2, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega⟩
+  have q : M.Quiet := Machine.quiet (fun x hx => (same.positions x).1 hx) third
+  obtain ⟨a, three⟩ := crowded M ([⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩,
+    ⟨4, by omega⟩, ⟨5, by omega⟩, ⟨6, by omega⟩] : List (Fin n)) (by simp) (Or.inl (by simp))
+  obtain ⟨b, hb⟩ := friends short three
+  exact five_plates same q a (leaveOut (by omega) b) (leaveOut_inj _ b)
+    fun x h y g lx ly s near => level_together q ok short three (leaveOut (by omega) b)
+      (fun i hi => hb _ (leaveOut_ne _ b i) hi) lx ly (group x h y g s) near
+
 end OneKey
+
+#print axioms OneKey.one_key
