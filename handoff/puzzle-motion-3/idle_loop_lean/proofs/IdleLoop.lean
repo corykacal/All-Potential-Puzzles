@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 /-!
 The idle loop. Three switches with seven of their eight settings always leave a loop in the machine.
 

@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import LongPlays
 /-!
 A shortest play of bars that object only in pairs cannot be longer than (n+1)g^n - 1 moves, when

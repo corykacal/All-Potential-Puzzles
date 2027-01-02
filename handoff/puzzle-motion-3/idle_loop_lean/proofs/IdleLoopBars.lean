@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 /-!
 Idle loops in machines of straight bars, for the exactness of `PairGates.lean`.
 

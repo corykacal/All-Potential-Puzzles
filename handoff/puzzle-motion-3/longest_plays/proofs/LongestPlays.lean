@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 import ShortPlays
 /-!
 The longest shortest play of bars that object only in pairs.

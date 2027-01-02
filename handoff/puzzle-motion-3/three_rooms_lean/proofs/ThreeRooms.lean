@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 /-!
 Work in progress. Proved so far: closed plays up to deformation form a group, and the machine with one
 plate and one slider has a label that is trivial on every legal square.

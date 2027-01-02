@@ -1,3 +1,4 @@
+-- WORK IN PROGRESS: unfiled backup copy, see the README of this handoff folder.
 /-
 Cosets that meet in pairs, and closed plays that split.
 
