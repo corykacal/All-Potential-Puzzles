@@ -429,6 +429,15 @@ Search the web before proving something, then record here what was found. `says`
 - for: cost limit
 - where: research/background/reconfiguration.md
 
+### wiping_out
+- cite: Mayergoyz, Mathematical Models of Hysteresis, Physical Review Letters 56, 1518 (1986), https://doi.org/10.1103/PhysRevLett.56.1518
+- says: When many relays follow one input on a line and each remembers which of its two thresholds was passed last, a larger swing erases every trace of the smaller swings before it. With equal minor loops this characterizes the Preisach model.
+- read: secondary
+- gives: The memory of such relays is a shrinking list of turning points. It does not say how many turns a chosen state needs.
+- use: A ring that switches several claws is such a system on a circle. The bound on reversals in `claw_ring` starts from this fact.
+- for: example cost
+- where: research/travel/claw_ring.md
+
 ### cyclic_shifts
 - cite: Sai, Uehara, Viglietta, Cyclic shift problems on graphs, WALCOM 2021, https://arxiv.org/abs/2009.10981
 - says: Two rings that share one place generate all even permutations when both lengths are odd, and otherwise all permutations (Theorem 1). Larger connected arrangements follow the same parity rule (Theorem 3). Two 4-rings that share two adjacent places give only 120 of the 720 orders of six tokens (Theorem 2). Shortest two-color solutions are NP-hard (Theorem 4).

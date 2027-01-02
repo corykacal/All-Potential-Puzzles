@@ -152,7 +152,7 @@ Five claws hold a stone. One ring moves them all. Make all five let go at once.
 
 - **Block.** Each peg rides its own two-lane track. One tooth pushes it to the open lane and another pushes it back, whichever way the ring turns.
 - **Rests on** `three_clocks.md`, `sacrifice.md`, `hidden_state.md`, and row `drive_latch` of `families.csv`.
-- **Computed by two programs.** 121 states, worst start three changes of direction and 33 clicks. Without one claw it needs one or two. Random swings about 2,900 on average. A full turn wipes every memory, so nothing traps the player. 42% of random rings cannot be solved and 39% need no reversal. At most claws minus two reversals in everything searched.
+- **Computed by two programs.** 121 states, worst start three changes of direction and 33 clicks. Without one claw it needs one or two. Random swings about 2,900 on average. A full turn wipes every memory, so nothing traps the player. 42% of random rings cannot be solved and 39% need no reversal. A ring of K claws [never needs more than K minus two](../travel/claw_ring.md), so three is the most for five claws.
 - **Data.** 12 clicks a turn. Each claw lets go and grabs at boundaries `(8,2) (0,9) (4,3) (9,10) (3,8)`. Programs `talon_search.py`, `talon_check.py`.
 - **Sizes (estimate).** About nine flat parts, 140 mm across.
 - **Biggest risk.** One strong insight, then routine. Also a peg hopping lanes at a gap. Sweep peg against track for a full turn each way at 0.2 mm error.
