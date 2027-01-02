@@ -110,9 +110,17 @@
 - status: lean
 - where: proofs/PlatesOnRods.lean `rules_box` `every_box` `circuit_box` `machine_box` `box_iff_undoable` `undoable_of_box` `pushes_play` `steps_route` `box_opens`; research/universal/puzzles.md; lab/rod_box.py
 - says: Every list of m rules of at most three pieces each on N two-place pieces is a closed box of loose unit-cube solids with one flat plate for each piece and one rod for each rule. It shows exactly the legal positions, and plays with exactly k visible slides match solutions with exactly k moves. Pushing several parts at once gains nothing when plate slides are counted. The walls are one connected piece and so is every part, and the outside measures 8m+N+3 by 3N+2m+3 by N+7 cubes. One level cut through the walls and the plates opens the box. Then every piece lifts straight up past the pieces that are still in place, so the box is filled from above. From a circuit with g gates on n switches the box has 37n+40g+19 parts. A finite puzzle whose moves change many parts at once is such a box under a reading of the plates exactly when every move can be undone. Its length is then the number of changes of the reading by single slides. With `grid_motion`, continuous sliding joins two full arrangements exactly when the puzzle has a solution, also for printed parts a little smaller than their cubes when one gap for each part and one more add up to less than a cube.
-- limits: Parts are whole cubes and never turn, and a rod has room to tilt in its windows. To put the box together every plate is cut in two, and how its halves are joined is not treated. Friction, larger gaps and a way for the hand to reach the plates are not treated. Hidden slides are not counted and loops are not treated. That the hidden settings have to be joined and shared is known (`solution_graphs` in known.md).
+- limits: Parts are whole cubes and never turn, and a rod has room to tilt in its windows. To put the box together every plate is cut in two, and how its halves are joined is not treated. Friction, larger gaps and a way for the hand to reach the plates are not treated. The hidden slides are counted in `hidden_pushes`: at most two for each move and each rule that names the moved piece, and three quarters on average. Loops are not treated. That the hidden settings have to be joined and shared is known (`solution_graphs` in known.md).
 - for: M
 - needs: compact_lean universal_puzzle_lean grid_motion
+
+### hidden_pushes
+- status: lean
+- where: proofs/HiddenWork.lean `few_pushes` `few_pushes_each` `two_needed` `three_quarters` `rod_step` `run_tour`
+- says: How much a person has to push that nobody sees, in the box of plates and rods. Before a move of a piece each rod whose rule names the piece is pushed at most twice and no other rod is pushed. Over a long solution three quarters of a push for each move and each such rule are enough, plus five quarters for every rule once. If every piece is in at most d rules, a solution with k moves costs at most (2d+1)k pushes in all, and at most (3d+4)k/4 plus five quarters for every rule. Both are reached. With three pieces, the rule that at least one is on, and this rule written d times, a goal one move away takes 2d+1 pushes, and tours of 4j+1 moves take exactly d(3j+2) hidden pushes.
+- limits: The long tours are given and not forced by a goal. Unfinished: the box with two hidden parts for every puzzle, and a law for all boxes with few hidden parts.
+- for: M cost
+- needs: plates_on_rods
 
 ### one_direction
 - status: lean
