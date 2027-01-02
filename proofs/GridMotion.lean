@@ -5,7 +5,8 @@ Take a puzzle whose parts are solids made of unit cubes. The parts can slide but
 fixed box is one more part. Continuous motion, with many parts moving at once and at different
 speeds, reaches nothing that whole steps cannot reach. In a whole step one group of parts slides
 by one cell along one axis. So a theorem about what whole steps can reach also holds for continuous
-sliding.
+sliding. It still holds for parts with small gaps between them, like printed parts. One gap for
+every moving part and one more must add up to less than one cell.
 
 For equal squares in the plane this is known. It is shown inside the proof of Lemma 13 of
 Abrahamsen, Buchin, Buchin, Kleist, Löffler, Schlipf, Schulz and Stade (2025), "Reconfiguration of
@@ -13,7 +14,7 @@ unit squares and disks: PSPACE-hardness in simple settings", https://arxiv.org/a
 it follows for a rectangular box from Theorem 3.5 of Alpert, Bauer, Kahle, MacPherson and Spendlove
 (2023), "Homology of configuration spaces of hard squares in a rectangle",
 https://arxiv.org/abs/2010.14480. This file adds parts of any shape made of cubes, parts of
-different sizes, any number of axes, and the converse.
+different sizes, any number of axes, play between the parts, and the converse.
 
 What is proved:
 * `whole_steps`: a motion in `n` small steps becomes a walk of whole steps between the rounded
@@ -32,6 +33,10 @@ What is proved:
   can have any shape.
 * `hook_together` and `hook_needs_groups`: two hooked parts in the plane for which groups are
   needed. Neither can move alone, and both together can.
+* `play_steps`, `glide_play` and `play_iff_whole`: the same with play. A cell is `N` units wide, and
+  there is a gap of `r` units between neighbours. If one gap for every moving part and one more add
+  up to less than `N`, then motion with play joins exactly the whole arrangements that whole steps
+  join without play. With cells of 10 mm and gaps of 0.4 mm this covers up to 23 moving parts.
 
 Parts that do not move in the motion, like the box, do not move in the steps. Shapes can be
 infinite, like the outside of a box. In `whole_steps` the parts can slide along the real numbers,
@@ -53,9 +58,15 @@ start to the end.
 Blocks go one at a time because the block that is furthest ahead has nothing of its own group in
 its way. The paper on unit squares named first puts its squares in the same order.
 
-This file covers sliding only, for parts that fill their cells exactly. The fixed parts sit at
-whole places. It says which arrangements can be reached. It does not cover turning, play between
-the parts, the number of steps for a continuous motion, travel distance, or loops in the space of
+With play a part can sit a little short of its whole place, and rounding down can go wrong. So all
+places along an axis are first shifted by the same amount. A shift is spoiled by a part if the play
+could carry the part from there into the next cell. Take the shifts by no gap, one gap, two gaps and
+so on, one more than there are moving parts. Every part spoils at most one of them, so one is good
+for all parts.
+
+This file covers sliding only. Parts with play can also tilt a little, and that is not covered. The
+fixed parts sit at whole places. The file says which arrangements can be reached. It does not cover
+turning, the number of steps for a continuous motion, travel distance, or loops in the space of
 arrangements.
 -/
 
@@ -98,27 +109,34 @@ instance : Line Int where
   whole_mono := id
   whole_shift := fun _ _ => rfl
 
-/-- A fine grid whose cells are cut into `N + 1` equal pieces. -/
-def Fine (_ : Nat) : Type := Int
+/-- The same line with cells of `N + 1` units. For the whole numbers this is a fine grid. -/
+def Coarse (_ : Nat) (T : Type) : Type := T
 
-instance (N : Nat) : Line (Fine N) where
-  le := fun s t : Int => s ≤ t
-  le_trans := Int.le_trans
-  zero := (0 : Int)
-  shift := fun (t n : Int) => (t + n * (N + 1 : Int) : Int)
-  shift_zero := fun (t : Int) => by
-    show t + 0 * (N + 1 : Int) = t
-    omega
-  shift_shift := fun (t m n : Int) => by
-    show t + m * (N + 1 : Int) + n * (N + 1 : Int) = t + (m + n) * (N + 1 : Int)
-    rw [Int.add_mul, Int.add_assoc]
-  shift_mono := fun _ h => Int.add_le_add_right h _
-  shift_le := fun (t : Int) _ _ h =>
-    Int.add_le_add_left (Int.mul_le_mul_of_nonneg_right h (by omega)) t
-  whole := fun t : Int => t / (N + 1 : Int)
-  whole_zero := Int.zero_ediv _
-  whole_mono := fun h => Int.ediv_le_ediv (by omega) h
-  whole_shift := fun t n => Int.add_mul_ediv_right t n (by omega)
+instance [Line T] (N : Nat) : Line (Coarse N T) where
+  le := le (T := T)
+  le_trans := le_trans (T := T)
+  zero := zero (T := T)
+  shift := fun t n => shift (T := T) t ((N + 1 : Int) * n)
+  shift_zero := fun t => by
+    show shift (T := T) t ((N + 1 : Int) * 0) = t
+    rw [Int.mul_zero, shift_zero]
+  shift_shift := fun t m n => by
+    show shift (T := T) (shift t ((N + 1 : Int) * m)) ((N + 1 : Int) * n) =
+      shift (T := T) t ((N + 1 : Int) * (m + n))
+    rw [shift_shift, Int.mul_add]
+  shift_mono := fun _ h => shift_mono (T := T) _ h
+  shift_le := fun t _ _ h => shift_le (T := T) t (Int.mul_le_mul_of_nonneg_left h (by omega))
+  whole := fun t => whole (T := T) t / (N + 1 : Int)
+  whole_zero := by
+    show whole (T := T) zero / (N + 1 : Int) = 0
+    rw [whole_zero, Int.zero_ediv]
+  whole_mono := fun {s t} h => by
+    show whole (T := T) s / (N + 1 : Int) ≤ whole (T := T) t / (N + 1 : Int)
+    exact Int.ediv_le_ediv (by omega) (whole_mono h)
+  whole_shift := fun t n => by
+    show whole (T := T) (shift t ((N + 1 : Int) * n)) / (N + 1 : Int) =
+      whole (T := T) t / (N + 1 : Int) + n
+    rw [whole_shift, Int.add_mul_ediv_left _ _ (by omega)]
 
 /-- The point of the line at the whole number `n`. -/
 def mark [Line T] (n : Int) : T := shift zero n
@@ -596,6 +614,24 @@ class Continuum (T : Type) extends Line T where
   neg_shift : ∀ t n, neg (shift t n) = shift (neg t) (-n)
 
 open Continuum (total dense antisymm floor_le neg neg_neg neg_le neg_zero neg_shift)
+
+/-- Larger cells on a line without gaps. -/
+instance [Continuum T] (N : Nat) : Continuum (Coarse N T) where
+  antisymm := antisymm (T := T)
+  total := total (T := T)
+  dense := dense (T := T)
+  sup := Continuum.sup (T := T)
+  floor_le := fun t => by
+    show le (T := T) (shift zero ((N + 1 : Int) * (whole (T := T) t / (N + 1 : Int)))) t
+    exact le_trans (shift_le _ (Int.mul_ediv_self_le (by omega))) (floor_le _)
+  neg := neg (T := T)
+  neg_neg := neg_neg (T := T)
+  neg_le := neg_le (T := T)
+  neg_zero := neg_zero (T := T)
+  neg_shift := fun t n => by
+    show neg (T := T) (shift t ((N + 1 : Int) * n)) =
+      shift (T := T) (neg (T := T) t) ((N + 1 : Int) * -n)
+    rw [neg_shift, Int.mul_neg]
 
 theorem le_self [Line T] (t : T) : le t t := by
   have h := shift_le t (Int.le_refl 0)
@@ -1567,6 +1603,237 @@ theorem hook_needs_groups :
       · exact absurd rfl (c trivial)
       · rfl
 
+/-! ### Play between the parts -/
+
+/-- The rules of the same puzzle with play. A cell is `N` units wide. Where a part has to stay `k`
+cells ahead of another, it may now fall short by `r` units. For solids this means that the parts
+are made a little smaller, so that there is a gap of `r` units between neighbours. -/
+def loose (N r : Int) (R : Rules P A) : Rules P A := fun D =>
+  ∃ E, R E ∧ D = fun b => ∃ k, b.gap = N * k - r ∧ E ⟨b.back, b.front, b.axis, k⟩
+
+/-- A whole arrangement placed on the line when a cell is `N` units wide. -/
+def cells [Line T] (N : Int) (g : P → A → Int) : P → A → T := fun p x => mark (N * g p x)
+
+/-- Every place shifted by `s` units and then rounded down to a whole cell. -/
+def snap [Line T] (N : Int) (s : A → Int) (a : P → A → T) : P → A → Int :=
+  fun p x => (whole (a p x) + s x) / N
+
+/-- After the shift `s` no part is so close to the next cell that the play could carry it there. -/
+def Clear [Line T] (N r : Int) (s : A → Int) (a : P → A → T) : Prop :=
+  ∀ x, 0 ≤ s x ∧ s x + r < N ∧
+    ∀ p q, N * q ≤ whole (a p x) + s x + r → N * q ≤ whole (a p x) + s x
+
+/-- A bond that holds with play holds without play in the rounded arrangement. -/
+theorem snap_holds [Line T] {N r : Int} (pos : 0 < N) {s : A → Int} {a : P → A → T}
+    (c : Clear N r s a) {i j : P} {x : A} {k : Int}
+    (h : (⟨i, j, x, N * k - r⟩ : Bond P A).Holds a) :
+    (⟨i, j, x, k⟩ : Bond P A).Holds (snap N s a) := by
+  have h : whole (a i x) + (N * k - r) ≤ whole (a j x) := h.whole
+  show (whole (a i x) + s x) / N + k ≤ (whole (a j x) + s x) / N
+  have d := Int.mul_ediv_self_le (x := whole (a i x) + s x) (k := N) (by omega)
+  rw [Int.le_ediv_iff_mul_le pos, Int.mul_comm]
+  refine (c x).2.2 j _ ?_
+  rw [Int.mul_add]
+  omega
+
+theorem snap_joint [Line T] {N r : Int} (pos : 0 < N) {R : Rules P A} {s s' : A → Int}
+    {a a' : P → A → T} (c : Clear N r s a) (c' : Clear N r s' a') (j : Joint (loose N r R) a a') :
+    Joint R (snap N s a) (snap N s' a') := by
+  intro E hE
+  obtain ⟨⟨i, j, x, l⟩, ⟨k, e, hb⟩, u, v⟩ := j _ ⟨E, hE, rfl⟩
+  simp only at e hb
+  subst e
+  exact ⟨_, hb, snap_holds pos c u, snap_holds pos c' v⟩
+
+theorem snap_cells [Line T] {N r : Int} (nonneg : 0 ≤ r) {s : A → Int} {a : P → A → T}
+    (c : Clear N r s a) {g : P → A → Int} {p : P} (seat : a p = cells N g p) :
+    snap N s a p = g p := by
+  funext x
+  obtain ⟨low, high, _⟩ := c x
+  show (whole (a p x) + s x) / N = g p x
+  rw [seat]
+  show (whole (mark (N * g p x) : T) + s x) / N = g p x
+  rw [whole_mark, Int.add_comm, Int.add_mul_ediv_left _ _ (by omega),
+    Int.ediv_eq_zero_of_lt low (by omega), Int.zero_add]
+
+theorem snap_near [Line T] {N r : Int} (nonneg : 0 ≤ r) {s s' : A → Int} {a a' : P → A → T}
+    (c : Clear N r s a) (c' : Clear N r s' a') {p : P} {x : A} (near : Near (a p x) (a' p x)) :
+    snap N s a p x ≤ snap N s' a' p x + 1 := by
+  have n := near.whole.1
+  have h := c x
+  have h' := c' x
+  show (whole (a p x) + s x) / N ≤ (whole (a' p x) + s' x) / N + 1
+  rw [← Int.add_mul_ediv_right _ 1 (by omega : N ≠ 0)]
+  exact Int.ediv_le_ediv (by omega) (by omega)
+
+/-- A list that contains all numbers below `n` has at least `n` entries. -/
+theorem many : ∀ (n : Nat) (l : List Nat), (∀ i, i < n → i ∈ l) → n ≤ l.length
+  | 0, _, _ => Nat.zero_le _
+  | n + 1, l, h => by
+    have m := h n (by omega)
+    have r := many n (l.erase n) fun i k => (List.mem_erase_of_ne (by omega)).2 (h i (by omega))
+    rw [List.length_erase_of_mem m] at r
+    have := List.length_pos_of_mem m
+    omega
+
+open Classical in
+/-- If every part spoils at most one number, then some number up to the number of parts is good. -/
+theorem spare (l : List P) (Bad : P → Nat → Prop) (one : ∀ p i j, Bad p i → Bad p j → i = j) :
+    ∃ i, i ≤ l.length ∧ ∀ p, p ∈ l → ¬ Bad p i := by
+  refine Classical.byContradiction fun no => ?_
+  have r := many (l.length + 1) (l.map fun p => if h : ∃ i, Bad p i then choose h else 0) ?_
+  · rw [List.length_map] at r
+    omega
+  · intro i hi
+    obtain ⟨p, hp, bad⟩ : ∃ p, p ∈ l ∧ Bad p i := Classical.byContradiction fun c =>
+      no ⟨i, by omega, fun p hp bad => c ⟨p, hp, bad⟩⟩
+    refine List.mem_map.2 ⟨p, hp, ?_⟩
+    have h : ∃ i, Bad p i := ⟨i, bad⟩
+    rw [dif_pos h]
+    exact one p _ _ (choose_spec h) bad
+
+/-- Two shifts that are both spoiled by one part would be a whole cell apart. -/
+theorem spoil {N r F : Int} {k i j : Nat} (nonneg : 0 ≤ r) (small : (k + 1 : Int) * r < N)
+    (ij : i < j) (jk : j ≤ k) {q q' : Int} (h : F + i * r < N * q) (h' : N * q ≤ F + i * r + r)
+    (u : F + j * r < N * q') (u' : N * q' ≤ F + j * r + r) : False := by
+  have a : ((i : Int) + 1) * r ≤ j * r := Int.mul_le_mul_of_nonneg_right (by omega) nonneg
+  have b : (j : Int) * r ≤ k * r := Int.mul_le_mul_of_nonneg_right (by omega) nonneg
+  have c : 0 ≤ (i : Int) * r := Int.mul_nonneg (by omega) nonneg
+  rw [Int.add_mul, Int.one_mul] at a small
+  have l : q < q' := Int.lt_of_mul_lt_mul_left (by omega : N * q < N * q') (by omega)
+  have m : N * (q + 1) ≤ N * q' := Int.mul_le_mul_of_nonneg_left (by omega) (by omega)
+  rw [Int.mul_add] at m
+  omega
+
+/-- If the play of all moving parts together is less than a cell, a good shift exists. -/
+theorem clear_exists [Line T] {movers : List P} {M : P → Prop} (cover : ∀ p, M p → p ∈ movers)
+    {N r : Int} (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < N) {a : P → A → T}
+    {g : P → A → Int} (seat : ∀ p, ¬ M p → a p = cells N g p) : ∃ s, Clear N r s a := by
+  have each : ∀ x, ∃ s, 0 ≤ s ∧ s + r < N ∧
+      ∀ p q, N * q ≤ whole (a p x) + s + r → N * q ≤ whole (a p x) + s := by
+    intro x
+    obtain ⟨i, hi, free⟩ := spare movers (fun p i => i ≤ movers.length ∧
+      ∃ q, whole (a p x) + i * r < N * q ∧ N * q ≤ whole (a p x) + i * r + r) (by
+        rintro p i j ⟨hi, q, h, h'⟩ ⟨hj, q', u, u'⟩
+        rcases Nat.lt_trichotomy i j with c | c | c
+        · exact (spoil nonneg small c hj h h' u u').elim
+        · exact c
+        · exact (spoil nonneg small c hi u u' h h').elim)
+    have low : 0 ≤ (i : Int) * r := Int.mul_nonneg (by omega) nonneg
+    have high : (i : Int) * r ≤ movers.length * r :=
+      Int.mul_le_mul_of_nonneg_right (by omega) nonneg
+    rw [Int.add_mul, Int.one_mul] at small
+    refine ⟨i * r, low, by omega, fun p q h => ?_⟩
+    by_cases m : M p
+    · exact Classical.byContradiction fun c => free p (cover p m) ⟨hi, q, by omega, h⟩
+    · have e : whole (a p x) = N * g p x := by
+        rw [seat p m]
+        exact whole_mark _
+      rw [e] at h ⊢
+      have b : N * q < N * (g p x + 1) := by
+        rw [Int.mul_add]
+        omega
+      have b := Int.lt_of_mul_lt_mul_left b (by omega)
+      have b : N * q ≤ N * g p x := Int.mul_le_mul_of_nonneg_left (by omega) (by omega)
+      omega
+  exact ⟨fun x => Classical.choose (each x), fun x => Classical.choose_spec (each x)⟩
+
+/-- **A little play opens nothing new.** -/
+theorem play_steps [Line T] {axes : List A} (all : ∀ x, x ∈ axes) {movers : List P}
+    {M : P → Prop} (cover : ∀ p, M p → p ∈ movers) {N r : Int} (nonneg : 0 ≤ r)
+    (small : (movers.length + 1 : Int) * r < N) {R : Rules P A} {g : P → A → Int}
+    {b : P → A → T} {n : Nat} (motion : Motion (loose N r R) M (cells N g) n b) :
+    ∃ s, Clear N r s b ∧ ∃ k, k ≤ 2 * axes.length * n ∧ Walk R (Step M) g k (snap N s b) := by
+  have pos : 0 < N := by
+    have := Int.mul_nonneg (by omega : (0 : Int) ≤ movers.length + 1) nonneg
+    omega
+  suffices (∀ p, ¬ M p → b p = cells N g p) ∧ ∃ s, Clear N r s b ∧
+      ∃ k, k ≤ 2 * axes.length * n ∧ Walk R (Step M) g k (snap N s b) from this.2
+  induction motion with
+  | stay ok =>
+    obtain ⟨s, c⟩ := clear_exists cover nonneg small (a := (cells N g : P → A → T)) fun _ _ => rfl
+    refine ⟨fun _ _ => rfl, s, c, 0, Nat.zero_le _, ?_⟩
+    have l : Legal R (snap N s (cells N g : P → A → T)) := fun D hD =>
+      let ⟨b, hb, u, _⟩ := snap_joint pos c c
+        (fun D hD => let ⟨b, hb, u⟩ := ok D hD; ⟨b, hb, u, u⟩) D hD
+      ⟨b, hb, u⟩
+    have e : snap N s (cells N g : P → A → T) = g := funext fun p => snap_cells nonneg c rfl
+    rw [e] at l ⊢
+    exact .stay l
+  | @small n b b' _ j near still ih =>
+    obtain ⟨seat, s, c, i, si, wi⟩ := ih
+    have seat' : ∀ p, ¬ M p → b' p = cells N g p := fun p np => (still p np).trans (seat p np)
+    obtain ⟨s', c'⟩ := clear_exists cover nonneg small seat'
+    obtain ⟨k, sk, wk⟩ := connect (M := M) all (snap_joint pos c c' j)
+      (fun p x => ⟨snap_near nonneg c c' (near p x), snap_near nonneg c' c (near p x).symm⟩)
+      fun p np => (snap_cells nonneg c' (seat' p np)).trans (snap_cells nonneg c (seat p np)).symm
+    exact ⟨seat', s', c', i + k, by rw [Nat.mul_succ]; omega, wi.trans wk⟩
+
+/-- **A little play opens nothing new in continuous motion.** Start from a whole arrangement and
+let all parts move with play, at once and at any speeds. Wherever they are, one shift for every axis
+and rounding down gives an arrangement that whole steps reach without play. -/
+theorem glide_play [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {movers : List P} {M : P → Prop} (cover : ∀ p, M p → p ∈ movers)
+    {N r : Int} (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < N) {R : Rules P A}
+    {g : P → A → Int} {b : P → A → T} (glide : Glide (loose N r R) M (cells N g) b) :
+    ∃ s, Clear N r s b ∧ ∃ k, Walk R (Step M) g k (snap N s b) :=
+  let ⟨_, m⟩ := glide_motion allp all glide
+  let ⟨s, c, k, _, w⟩ := play_steps all cover nonneg small m
+  ⟨s, c, k, w⟩
+
+/-- Every walk of whole steps of solids is a continuous motion with play. -/
+theorem walk_play [Continuum T] {shape : P → (A → Int) → Prop} {M : P → Prop} {g h : P → A → Int}
+    {N r : Int} (nonneg : 0 ≤ r) (pos : 0 < N) {k : Nat} (walk : Walk (solids shape) (Step M) g k h) :
+    Glide (loose N r (solids shape)) M (cells N g : P → A → T) (cells N h) := by
+  obtain ⟨m, e⟩ := Int.eq_ofNat_of_zero_le (by omega : 0 ≤ N - 1)
+  obtain rfl : N = m + 1 := by omega
+  obtain ⟨path, cont, ok, rest⟩ := (walk_ride (T := Coarse m T) walk).glide
+  refine ⟨path, cont, fun t D hD => ?_, rest⟩
+  obtain ⟨E, hE, rfl⟩ := hD
+  obtain ⟨⟨i, j, x, l⟩, hb, h⟩ := ok t E hE
+  have less : ((m : Int) + 1) * l - r ≤ (m + 1) * l := by omega
+  exact ⟨⟨i, j, x, (m + 1) * l - r⟩, ⟨l, rfl, hb⟩, le_trans (shift_le _ less) h⟩
+
+/-- **With little play the whole arrangements that can be reached stay the same.** -/
+theorem play_iff_whole [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {movers : List P} {M : P → Prop} (cover : ∀ p, M p → p ∈ movers)
+    {N r : Int} (nonneg : 0 ≤ r) (small : (movers.length + 1 : Int) * r < N)
+    {shape : P → (A → Int) → Prop} {g h : P → A → Int} :
+    Glide (loose N r (solids shape)) M (cells N g : P → A → T) (cells N h) ↔
+      ∃ k, Walk (solids shape) (Step M) g k h := by
+  constructor
+  · intro glide
+    obtain ⟨s, c, k, w⟩ := glide_play allp all cover nonneg small glide
+    rw [show snap N s (cells N h : P → A → T) = h from funext fun p => snap_cells nonneg c rfl] at w
+    exact ⟨k, w⟩
+  · rintro ⟨k, w⟩
+    refine walk_play nonneg ?_ w
+    have := Int.mul_nonneg (by omega : (0 : Int) ≤ movers.length + 1) nonneg
+    omega
+
+/-- With play, one cell may reach up to `r` units over the near side of the other. -/
+theorem legal_loose [Line T] {N r : Int} {shape : P → (A → Int) → Prop} {a : P → A → T} :
+    Legal (loose N r (solids shape)) a ↔ ∀ p q c d, p ≠ q → shape p c → shape q d →
+      ∃ x, le (shift (a p x) (N * (c x + 1))) (shift (a q x) (N * d x + r)) ∨
+        le (shift (a q x) (N * (d x + 1))) (shift (a p x) (N * c x + r)) := by
+  have same : ∀ (s t : T) (m n : Int), le (shift s (N * (m + 1))) (shift t (N * n + r)) ↔
+      le (shift s (N * (m + 1 - n) - r)) t := fun s t m n => by
+    rw [shift_le_shift, Int.mul_sub, Int.sub_sub]
+  constructor
+  · intro ok p q c d ne hc hd
+    obtain ⟨⟨i, j, x, l⟩, ⟨k, e, ⟨e', e'', u⟩ | ⟨e', e'', u⟩⟩, h⟩ :=
+      ok _ ⟨_, ⟨p, q, c, d, ne, hc, hd, rfl⟩, rfl⟩
+    · simp only at e e' e'' u
+      subst e' e'' u e
+      exact ⟨x, Or.inl ((same _ _ _ _).2 h)⟩
+    · simp only at e e' e'' u
+      subst e' e'' u e
+      exact ⟨x, Or.inr ((same _ _ _ _).2 h)⟩
+  · rintro ok D ⟨E, ⟨p, q, c, d, ne, hc, hd, rfl⟩, rfl⟩
+    obtain ⟨x, h | h⟩ := ok p q c d ne hc hd
+    · exact ⟨⟨p, q, x, _⟩, ⟨_, rfl, Or.inl ⟨rfl, rfl, rfl⟩⟩, (same _ _ _ _).1 h⟩
+    · exact ⟨⟨q, p, x, _⟩, ⟨_, rfl, Or.inr ⟨rfl, rfl, rfl⟩⟩, (same _ _ _ _).1 h⟩
+
 end GridMotion
 
 #print axioms GridMotion.whole_steps
@@ -1579,3 +1846,6 @@ end GridMotion
 #print axioms GridMotion.glide_iff_single
 #print axioms GridMotion.hook_together
 #print axioms GridMotion.hook_needs_groups
+#print axioms GridMotion.play_steps
+#print axioms GridMotion.glide_play
+#print axioms GridMotion.play_iff_whole
