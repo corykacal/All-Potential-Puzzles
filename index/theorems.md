@@ -84,6 +84,14 @@
 - limits: Parts only translate, so tilting within the gaps is not covered. Parts that never move sit at whole places. Hooked parts need group steps. A continuous motion gets no bound on the number of steps, and loops and travel distance are not covered. The nearest earlier result is `hard_squares` in known.md. It covers equal squares in a rectangle and keeps the loops and the shape of the whole space, not only what can be reached. `sliding_squares` rounds the motion of equal squares in the plane. Other shapes and sizes, more axes, hooked groups, gaps and the converse for all of them are added here.
 - for: M T
 
+### plates_on_rods
+- status: lean
+- where: proofs/PlatesOnRods.lean `rules_box` `every_box` `circuit_box` `machine_box` `box_iff_undoable` `undoable_of_box` `pushes_play` `steps_route`
+- says: Every list of m rules of at most three pieces each on N two-place pieces is a closed box of loose unit-cube solids with one flat plate for each piece and one rod for each rule. It shows exactly the legal positions, and plays with exactly k visible slides match solutions with exactly k moves. Pushing several parts at once gains nothing. The walls are one connected piece and so is every part, and the outside measures 8m+N+3 by 3N+2m+3 by N+7 cubes. From a circuit with g gates on n switches the box has 37n+40g+19 parts. A finite puzzle whose moves change many parts at once is such a box under a reading of the plates exactly when every move can be undone. With `grid_motion`, continuous sliding joins two full arrangements exactly when the puzzle has a solution, also for printed parts a little smaller than their cubes when one gap for each part and one more add up to less than a cube.
+- limits: Parts are whole cubes and never turn, and a rod has room to tilt in its windows. A rod cannot be pushed in lengthwise, and how the box is put together is not treated. Friction, larger gaps and a way for the hand to reach the plates are not treated. Hidden slides are not counted and loops are not treated. That the hidden settings have to be joined and shared is known (`solution_graphs` in known.md).
+- for: M
+- needs: compact_lean universal_puzzle_lean grid_motion
+
 ### free_rules
 - status: written
 - where: research/universal/free_plate.md

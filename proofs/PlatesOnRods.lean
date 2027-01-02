@@ -1,13 +1,100 @@
 /-!
-WORK IN PROGRESS. All theorems are proved: build_same, build_made, pushes_play, rules_box,
-every_box, circuit_box, machine_box, box_iff_undoable and steps_route. Still to do: the final
-text at the top of this file.
+Plates and rods make every puzzle.
 
-Every puzzle with short rules is a box of sliding solid blocks.
+Every puzzle that is written with short rules is a closed box of loose solid blocks. The box has one
+flat plate for every piece of the puzzle and one rod for every rule. All parts are made of unit
+cubes. They slide and never turn.
 
-A puzzle here is a set of pieces that each have two positions, a list of legal positions,
-and moves that change one piece at a time and stay legal. A rule names at most three pieces
-and says that at least one of them is in the position it names.
+The puzzle. It has pieces with two positions each. A move takes one piece to its other position, and
+the puzzle is legal before and after the move. Short rules say what is legal. A rule names at most
+three pieces and asks that at least one of them is in the position that it names. Some of the pieces
+may be hidden. Their moves are free.
+
+The box. A plate has two places, and they show the position of its piece. The only law is that all
+parts lie in the hollow of the box and that no two parts share a cube. At first every part may be
+shifted by any whole numbers. The proof shows that the solids leave only the places that we want.
+The player slides one part at a time by one cube. Slides of visible plates are counted. All other
+slides are free. A full arrangement gives the place of every part, the hidden ones included.
+
+What is proved:
+
+* `rules_box`. Take M rules on N pieces, the hidden ones included. The box has N plates and M rods.
+  It shows exactly the legal positions. Between two full arrangements there is a play with exactly k
+  visible slides exactly when the puzzle has a solution with k moves. The outside measures
+  8 M + N + 3 by 3 N + 2 M + 3 by N + 7 cubes.
+* `every_box`. Every set of legal positions of n pieces has such a box.
+* `circuit_box`. If a circuit of g NAND gates tells which positions of n pieces are legal, then
+  37 n + 40 g + 19 parts are enough.
+* `machine_box` and `box_iff_undoable`. A move may also change many parts of a puzzle at once. Think
+  of a turn of the Rubik's Cube. A finite puzzle of this kind is a box with some reading of its
+  plates exactly when every move can be undone. `undoable_of_box` is the easy half, and it holds for
+  boxes with parts of any shape.
+* `pushes_play` and `build_single`. Pushing several parts at once gains nothing. It reaches the same
+  arrangements with the same number of visible slides.
+* `steps_route`. Walks of whole steps in which groups of parts may slide join two full arrangements
+  exactly when the puzzle has a solution. By `glide_iff_whole` of GridMotion.lean the same holds for
+  continuous sliding. By `printed_iff_whole` of that file it also holds for printed parts, which are
+  a little smaller than their cubes. One gap for every part and one more must add up to less than
+  the width of a cube.
+* `build_made`. The hollow is closed on all sides. The walls, every plate and every rod are each one
+  connected block.
+* `fits_iff`. The list of all full arrangements.
+
+How the box works. The plates stand one behind the other. Each has its own chamber, two layers deep,
+and sits in one of the two layers. Walls with one window for every rod separate the chambers. The
+rods run through all walls and all plates. A rod can shift by one cube to the side and by one cube
+up, so it has four places. It cannot move along its length, because a row of three cubes at each end
+does not pass a window that is two cubes wide.
+
+A rod has arms in the layer where a plate that it names would be wrong. The hole of this plate has
+cubes left standing in some corners. While the plate is wrong, they keep the rod out of the places
+that stand for this choice of the rule. So the rod can be in a place exactly when the choice of this
+place is met. The third choice has two of the four places.
+
+Why no move gets stuck. Any two choices have places side by side. So the rod can go from one met
+choice to another while the plates stand still (`allowed_joined`). If one piece moves and the rule
+holds before and after, then one choice is met before and after, because the rule does not name a
+piece in both positions. There the rod is out of the way (`allowed_shared`).
+
+Why nothing else fits. Each chamber is one cube longer and one cube lower than the one before, so no
+plate fits into the chamber of another. Wells behind the end walls take the tips of the rods. They
+have different depths, so no rod fits into the lane of another.
+
+Rules at the edge. A rule without choices can never be met. Its rod is too wide and fits nowhere. A
+rule that names a piece in both positions always holds. Its rod has no arms. A rule with one or two
+choices repeats them.
+
+What was known. Gopalan, Kolaitis, Maneva and Papadimitriou, The connectivity of Boolean
+satisfiability (2006, https://arxiv.org/abs/cs/0609072), Definition 3.1, ask that the hidden
+settings over each legal position are connected and that neighbouring positions share one. By their
+Lemma 3.5 rules with three choices can do this for every set of positions. `allowed_joined` and
+`allowed_shared` are these two conditions for the places of a rod. Hearn and Demaine,
+PSPACE-completeness of sliding-block puzzles and other problems through the nondeterministic
+constraint logic model of computation (2005, https://arxiv.org/abs/cs/0205005), build sliding block
+puzzles from small gadgets and show that they are hard to solve. Vergis, Steiglitz and Dickinson,
+The complexity of analog computation (1986, https://www.cs.princeton.edu/~ken/MCS86.pdf), Section 7,
+propose a mechanical device for rules with three choices.
+
+In this library the nearest result is the written proof in three_positions.md. It realizes every set
+of allowed settings of n switches by hidden straight bars. The notes triangle_selector.md and
+compact_compiler.md give written proofs for bars and plates in ideal guides. Here the parts are
+loose in a closed box without guides, every whole shift of every part is allowed at the start, and
+Lean checks the shapes and the lengths of the solutions. UniversalBox.lean does the same for one box
+that serves all puzzles with n pieces, with a loose key for each puzzle. The size of that box
+follows the number of positions. Here every puzzle has its own box, and the size follows its rules.
+
+Where the hypotheses come from. The file stands alone. `every_box` takes `every_puzzle` of
+CompactMachine.lean as a hypothesis. `circuit_box` takes what `circuit_machine` of that file proves.
+`box_iff_undoable` takes one half of `machine_iff_undoable` of UniversalPuzzle.lean. These files and
+GridMotion.lean were also joined in one run of Lean, with their theorems in place of the hypotheses.
+Lean accepted the results with its three standard axioms.
+
+Not covered. The parts never turn here. A rod is thinner than its windows and has room to tilt, so
+turning needs an argument of its own. The box is closed, and a rod cannot be pushed in lengthwise,
+because its ends are wider than the windows. The file does not say how walls, plates and rods are
+put together, or how a hand reaches the plates. Friction and larger gaps are not treated. Hidden
+slides and the length of a continuous motion are not counted. Loops in the space of arrangements are
+not treated. LoopsKept.lean treats them for plates and rods without solids.
 -/
 
 namespace PlatesOnRods
@@ -2231,3 +2318,14 @@ theorem steps_route [Listed V] {B : Box V} {R : (V → Bool) → Prop} (same : B
     exact ⟨k, (single a k b).mpr ((same.solutions k a b x y fa fb ra rb).mpr r)⟩
 
 end PlatesOnRods
+
+#print axioms PlatesOnRods.rules_box
+#print axioms PlatesOnRods.every_box
+#print axioms PlatesOnRods.circuit_box
+#print axioms PlatesOnRods.machine_box
+#print axioms PlatesOnRods.box_iff_undoable
+#print axioms PlatesOnRods.undoable_of_box
+#print axioms PlatesOnRods.pushes_play
+#print axioms PlatesOnRods.build_made
+#print axioms PlatesOnRods.steps_route
+#print axioms PlatesOnRods.fits_iff
