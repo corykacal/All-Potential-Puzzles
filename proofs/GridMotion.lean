@@ -2,8 +2,8 @@
 WORK IN PROGRESS. Proved: `whole_steps`, the main theorem, for motions in small steps, its
 converse for solids `step_slides`, both together in `small_iff_whole`, the example
 `hook_needs_groups`, and `glide_whole_steps`, the main theorem for continuous motion on any line
-without gaps. Still missing: the real numbers as such a line, and the converse for continuous
-motion as one theorem.
+without gaps. The real numbers are built here as such a line. Still missing: the converse for
+continuous motion as one theorem.
 
 Whole steps are enough.
 
@@ -703,6 +703,231 @@ theorem glide_whole_steps [Continuum T] {parts : List P} {axes : List A} (allp :
   let ⟨_, m⟩ := glide_motion allp all glide
   let ⟨k, _, w⟩ := whole_steps all m
   ⟨k, w⟩
+
+/-! ### The real numbers -/
+
+/-- A real number, given by all the fractions below it. The pair `n`, `d` stands for the fraction
+`n / (d + 1)`. -/
+@[ext] structure Real where
+  below : Int → Nat → Prop
+  down : ∀ {m n : Int} {c d : Nat}, m * (d + 1) ≤ n * (c + 1) → below n d → below m c
+  up : ∀ {n : Int} {d : Nat}, below n d → ∃ (m : Int) (c : Nat), n * (c + 1) < m * (d + 1) ∧
+    below m c
+  some : ∃ n d, below n d
+  bound : ∃ n d, ¬ below n d
+
+theorem frac_le {m n k : Int} {c d e : Nat} (h : m * (d + 1) ≤ n * (c + 1))
+    (i : n * (e + 1) ≤ k * (d + 1)) : m * (e + 1) ≤ k * (c + 1) := by
+  refine Int.le_of_mul_le_mul_right (a := (d + 1 : Int)) ?_ (by omega)
+  rw [Int.mul_right_comm m, Int.mul_right_comm k]
+  refine Int.le_trans (Int.mul_le_mul_of_nonneg_right h (by omega)) ?_
+  rw [Int.mul_right_comm n]
+  exact Int.mul_le_mul_of_nonneg_right i (by omega)
+
+theorem frac_lt {m n k : Int} {c d e : Nat} (h : m * (d + 1) ≤ n * (c + 1))
+    (i : n * (e + 1) < k * (d + 1)) : m * (e + 1) < k * (c + 1) :=
+  Int.not_le.1 fun j => Int.not_le.2 i (frac_le j h)
+
+namespace Real
+
+/-- The fraction `k / (e + 1)` as a real number. -/
+def frac (k : Int) (e : Nat) : Real where
+  below n d := n * (e + 1) < k * (d + 1)
+  down := frac_lt
+  up {n d} h := by
+    have w : ((d + e + 1 : Nat) : Int) + 1 = (d + 1 : Int) + (e + 1 : Int) := by omega
+    refine ⟨n + k, d + e + 1, ?_, ?_⟩
+    · rw [w, Int.mul_add, Int.add_mul]
+      exact Int.add_lt_add_left h _
+    · show (n + k) * (e + 1 : Int) < k * (((d + e + 1 : Nat) : Int) + 1)
+      rw [w, Int.mul_add k, Int.add_mul n]
+      exact Int.add_lt_add_right h _
+  some := ⟨k - 1, e, Int.mul_lt_mul_of_pos_right (by omega) (by omega)⟩
+  bound := ⟨k, e, Int.lt_irrefl _⟩
+
+def shift (r : Real) (k : Int) : Real where
+  below n d := r.below (n - k * (d + 1)) d
+  down {m n c d} h i := r.down (by
+    rw [Int.sub_mul, Int.sub_mul, Int.mul_right_comm k]
+    omega) i
+  up {n d} h := by
+    obtain ⟨m, c, i, j⟩ := r.up h
+    refine ⟨m + k * (c + 1), c, ?_, ?_⟩
+    · rw [Int.sub_mul, Int.mul_right_comm k] at i
+      rw [Int.add_mul]
+      omega
+    · show r.below (m + k * (c + 1) - k * (c + 1)) c
+      rwa [Int.add_sub_cancel]
+  some := by
+    obtain ⟨n, d, h⟩ := r.some
+    refine ⟨n + k * (d + 1), d, ?_⟩
+    show r.below (n + k * (d + 1) - k * (d + 1)) d
+    rwa [Int.add_sub_cancel]
+  bound := by
+    obtain ⟨n, d, h⟩ := r.bound
+    refine ⟨n + k * (d + 1), d, ?_⟩
+    show ¬ r.below (n + k * (d + 1) - k * (d + 1)) d
+    rwa [Int.add_sub_cancel]
+
+def neg (r : Real) : Real where
+  below n d := ∃ (m : Int) (c : Nat), n * (c + 1) < -m * (d + 1) ∧ ¬ r.below m c
+  down h i := by
+    obtain ⟨m, c, i, j⟩ := i
+    exact ⟨m, c, frac_lt h i, j⟩
+  up h := by
+    obtain ⟨m, c, i, j⟩ := h
+    obtain ⟨a, b, u, v⟩ := (frac (-m) c).up i
+    exact ⟨a, b, u, m, c, v, j⟩
+  some := by
+    obtain ⟨m, c, j⟩ := r.bound
+    obtain ⟨n, d, i⟩ := (frac (-m) c).some
+    exact ⟨n, d, m, c, i, j⟩
+  bound := by
+    obtain ⟨n, d, h⟩ := r.some
+    refine ⟨-n, d, fun ⟨m, c, i, j⟩ => j (r.down ?_ h)⟩
+    rw [Int.neg_mul, Int.neg_mul] at i
+    omega
+
+def union (S : Real → Prop) (h : ∃ r, S r)
+    (b : ∃ u : Real, ∀ r, S r → ∀ n d, r.below n d → u.below n d) : Real where
+  below n d := ∃ r, S r ∧ r.below n d
+  down h := fun ⟨r, hr, i⟩ => ⟨r, hr, r.down h i⟩
+  up := fun ⟨r, hr, i⟩ => let ⟨m, c, u, v⟩ := r.up i; ⟨m, c, u, r, hr, v⟩
+  some := let ⟨r, hr⟩ := h; let ⟨n, d, i⟩ := r.some; ⟨n, d, r, hr, i⟩
+  bound := let ⟨u, hu⟩ := b; let ⟨n, d, i⟩ := u.bound; ⟨n, d, fun ⟨r, hr, j⟩ => i (hu r hr n d j)⟩
+
+/-- The whole number `n` is not above `r`. -/
+def Under (n : Int) (r : Real) : Prop := ∀ (a : Int) (d : Nat), a < n * (d + 1) → r.below a d
+
+theorem greatest {Q : Int → Prop} (some : ∃ n, Q n) (bound : ∃ b, ∀ n, Q n → n ≤ b) :
+    ∃ n, Q n ∧ ∀ m, Q m → m ≤ n := by
+  obtain ⟨n, hn⟩ := some
+  obtain ⟨b, hb⟩ := bound
+  have climb : ∀ (k : Nat) (n : Int), Q n → b ≤ n + k → ∃ n, Q n ∧ ∀ m, Q m → m ≤ n := by
+    intro k
+    induction k with
+    | zero => exact fun n hn h => ⟨n, hn, fun m hm => by have := hb m hm; omega⟩
+    | succ k ih =>
+      intro n hn h
+      by_cases c : ∃ m, Q m ∧ n < m
+      · obtain ⟨m, hm, nm⟩ := c
+        exact ih m hm (by omega)
+      · exact ⟨n, hn, fun m hm => Int.not_lt.1 fun i => c ⟨m, hm, i⟩⟩
+  exact climb (b - n).toNat n hn (by have := Int.self_le_toNat (b - n); omega)
+
+theorem has_floor (r : Real) : ∃ n, Under n r ∧ ∀ m, Under m r → m ≤ n := by
+  refine greatest ?_ ?_
+  · obtain ⟨n, d, h⟩ := r.some
+    refine ⟨n / (d + 1), fun a b i => r.down ?_ h⟩
+    have j : n / (d + 1 : Int) * (d + 1) ≤ n := Int.ediv_mul_le n (by omega)
+    have k := frac_le (m := a) (c := b) (n := n / (d + 1 : Int)) (d := 0) (k := n) (e := d)
+      (by omega) (by omega)
+    exact k
+  · obtain ⟨n, d, h⟩ := r.bound
+    exact ⟨n / (d + 1), fun m hm => (Int.le_ediv_iff_mul_le (by omega)).2
+      (Int.not_lt.1 fun i => h (hm n d i))⟩
+
+/-- The greatest whole number not above `r`. -/
+noncomputable def floor (r : Real) : Int := Classical.choose r.has_floor
+
+theorem under_floor (r : Real) : Under r.floor r := (Classical.choose_spec r.has_floor).1
+
+theorem le_floor {r : Real} {n : Int} (h : Under n r) : n ≤ r.floor :=
+  (Classical.choose_spec r.has_floor).2 n h
+
+theorem under_shift {n k : Int} {r : Real} : Under n (r.shift k) ↔ Under (n - k) r := by
+  constructor
+  · intro h a d i
+    have j : r.below (a + k * (d + 1) - k * (d + 1)) d :=
+      h (a + k * (d + 1)) d (by rw [Int.sub_mul] at i; omega)
+    rwa [Int.add_sub_cancel] at j
+  · intro h a d i
+    exact h _ d (by rw [Int.sub_mul]; omega)
+
+end Real
+
+/-- The real numbers are a line without gaps. So nothing above is about an empty case. -/
+noncomputable instance : Continuum Real where
+  le r s := ∀ n d, r.below n d → s.below n d
+  le_trans h i n d j := i n d (h n d j)
+  zero := .frac 0 0
+  shift := Real.shift
+  shift_zero r := Real.ext (by
+    funext n d
+    show r.below (n - 0 * (d + 1)) d = r.below n d
+    rw [Int.zero_mul, Int.sub_zero])
+  shift_shift r m n := Real.ext (by
+    funext a d
+    show r.below (a - n * (d + 1) - m * (d + 1)) d = r.below (a - (m + n) * (d + 1)) d
+    congr 1
+    rw [Int.add_mul]
+    omega)
+  shift_mono _ h _ d i := h _ d i
+  shift_le r m n h a d i := r.down (Int.mul_le_mul_of_nonneg_right (Int.sub_le_sub_left
+    (Int.mul_le_mul_of_nonneg_right h (by omega)) a) (by omega)) i
+  whole := Real.floor
+  whole_zero := by
+    refine Int.le_antisymm (Int.not_lt.1 fun i => ?_) (Real.le_floor fun a d i => ?_)
+    · have j : (0 : Int) * ((0 : Nat) + 1) < 0 * ((0 : Nat) + 1) :=
+        Real.under_floor (.frac 0 0) 0 0 (by omega)
+      omega
+    · show a * ((0 : Nat) + 1) < 0 * (d + 1)
+      omega
+  whole_mono h := Real.le_floor fun a d i => h a d (Real.under_floor _ a d i)
+  whole_shift r k := by
+    have i := Real.le_floor (Real.under_shift.1 (Real.under_floor (r.shift k)))
+    have j := Real.le_floor (Real.under_shift.2
+      (by rw [Int.add_sub_cancel]; exact Real.under_floor r : Real.Under (r.floor + k - k) r))
+    omega
+  antisymm h i := Real.ext (funext fun n => funext fun d => propext ⟨h n d, i n d⟩)
+  total r s := by
+    refine Classical.byContradiction fun no => no (Or.inl fun n d h => ?_)
+    refine Classical.byContradiction fun out => no (Or.inr fun m c i => ?_)
+    exact r.down (Int.not_lt.1 fun j => out (s.down (Int.le_of_lt j) i)) h
+  dense {r s} h := by
+    obtain ⟨n, d, i, j⟩ : ∃ n d, s.below n d ∧ ¬ r.below n d := Classical.byContradiction fun no =>
+      h fun n d i => Classical.byContradiction fun j => no ⟨n, d, i, j⟩
+    obtain ⟨m, c, u, v⟩ := s.up i
+    exact ⟨.frac m c, fun k => j (k n d u), fun k => Int.lt_irrefl _ (k m c v)⟩
+  sup S h b := ⟨.union S h b, fun r hr n d i => ⟨r, hr, i⟩,
+    fun u hu n d i => i.elim fun r hr => hu r hr.1 n d hr.2⟩
+  neg := Real.neg
+  neg_neg r := Real.ext (by
+    funext n d
+    refine propext ⟨fun ⟨m, c, i, j⟩ => ?_, fun h => ?_⟩
+    · refine Classical.byContradiction fun out => j ⟨n, d, ?_, out⟩
+      rw [Int.neg_mul] at i ⊢
+      omega
+    · obtain ⟨m, c, i, j⟩ := r.up h
+      refine ⟨-m, c, by rwa [Int.neg_neg], fun ⟨a, b, u, v⟩ => v (r.down ?_ j)⟩
+      rw [Int.neg_mul, Int.neg_mul] at u
+      omega)
+  neg_le h n d := fun ⟨m, c, i, j⟩ => ⟨m, c, i, fun k => j (h m c k)⟩
+  neg_zero := Real.ext (by
+    funext n d
+    refine propext ⟨fun ⟨m, c, i, j⟩ => ?_, fun h => ⟨0, 0, ?_, Int.lt_irrefl _⟩⟩
+    · have j : ¬ m * ((0 : Nat) + 1) < 0 * (c + 1) := j
+      show n * ((0 : Nat) + 1) < 0 * (d + 1)
+      have u := Int.mul_nonneg (by omega : 0 ≤ m) (by omega : (0 : Int) ≤ d + 1)
+      rw [Int.neg_mul] at i
+      refine Int.not_le.1 fun k => ?_
+      have v := Int.mul_nonneg (by omega : 0 ≤ n) (by omega : (0 : Int) ≤ c + 1)
+      omega
+    · have h : n * ((0 : Nat) + 1) < 0 * (d + 1) := h
+      omega)
+  neg_shift r k := Real.ext (by
+    funext n d
+    refine propext ⟨fun ⟨m, c, i, j⟩ => ⟨m - k * (c + 1), c, ?_, j⟩,
+      fun ⟨m, c, i, j⟩ => ⟨m + k * (c + 1), c, ?_, fun h => j ?_⟩⟩
+    · rw [Int.neg_mul] at i ⊢
+      rw [Int.neg_mul, Int.sub_mul, Int.sub_mul, Int.neg_mul, Int.mul_right_comm k]
+      omega
+    · rw [Int.neg_mul] at i ⊢
+      rw [Int.neg_mul, Int.sub_mul, Int.neg_mul, Int.mul_right_comm k] at i
+      rw [Int.add_mul]
+      omega
+    · have h : r.below (m + k * (c + 1) - k * (c + 1)) c := h
+      rwa [Int.add_sub_cancel] at h)
 
 /-! ### Groups are needed -/
 
