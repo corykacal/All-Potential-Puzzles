@@ -8,9 +8,6 @@ Search the web before proving something, then record here what was found. `says`
 - cite: Gopalan, Kolaitis, Maneva, Papadimitriou, The connectivity of Boolean satisfiability, https://arxiv.org/abs/cs/0609072
 - says: Every relation is expressed by clauses of three literals so that connected solutions stay connected (Lemma 3.5, Definition 3.1), and reachability and connectivity are PSPACE-complete in general. With clauses of two literals each component is closed under majorities (Lemma 4.2), and the distance between two solutions in it is the number of variables in which they differ (Lemma 4.3). Schwerdtfeger (https://arxiv.org/abs/1312.4524) corrects one composition lemma.
 - gives: The notion of keeping connectivity. Lemma 3.5 is `every_puzzle` of TwoCopy.lean without a size, and Lemma 4.3 is `shortest_play` of PuzzleLimits.lean. It starts from a list of positions, so a circuit at polynomial size and the filled squares are not covered.
-
-- says: Every relation is expressed by clauses of three literals so that connected solutions stay connected, and reachability and connectivity are PSPACE-complete in general. Schwerdtfeger (https://arxiv.org/abs/1312.4524) corrects one composition lemma. Conditions on pairs of two-valued variables give distance equal to the number of differing variables.
-- gives: The notion of keeping connectivity. It starts from a list of positions, so a circuit at polynomial size and the filled squares are not covered.
 - for: M
 - where: research/universal/compact_machine_prior.md; research/bars/long_plays.md
 
