@@ -11,6 +11,15 @@ Search the web before proving something, then record here what was found. `says`
 - for: M
 - where: research/universal/compact_machine_prior.md; research/bars/long_plays.md
 
+### easy_rule_kinds
+- cite: Gopalan, Kolaitis, Maneva and Papadimitriou, The connectivity of Boolean satisfiability, https://arxiv.org/abs/cs/0609072, Theorems 2.8 to 2.10, corrected by Schwerdtfeger, A computational trichotomy for connectivity of Boolean satisfiability, https://arxiv.org/abs/1312.4524, Section 3 and Theorem 13
+- says: Fix a finite set of kinds of rules and allow fixed switches. Going from one solution to another by single changes is a polynomial question when all kinds are safely componentwise bijunctive, or all are safely OR-free, or all are safely NAND-free. Otherwise it is PSPACE-complete. In the first case a shortest way has linear length, otherwise it can be exponentially long. Clauses with two entries, Horn clauses and their mirror images are easy. Whether all solutions are joined is coNP-complete already for Horn clauses with three entries.
+- gives: The exact border between quick and hard kinds of rods in `rod_box_hardness`. Without the word safely the statement is false (Example 11 of the second paper).
+- for: M limit
+- where: research/universal/rod_box_hardness.md
+- use: Before a search look whether all rules have two entries, or whether one place of every piece can be marked so that each rule asks for at most one marked place.
+- read: Definitions, theorem statements and the proofs for the easy classes in both papers
+
 ### analog_machines
 - cite: Vergis, Steiglitz and Dickinson, The complexity of analog computation, 1986, https://www.cs.princeton.edu/~ken/MCS86.pdf
 - says: Section 7 proposes a mechanical device for rules with three choices each. It serves an argument that physical machines should not solve hard problems with small resources.

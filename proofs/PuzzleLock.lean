@@ -1,10 +1,10 @@
 import PlatesOnRods
 
 /-!
-WORK IN PROGRESS. Unfinished. The shapes and the places of all parts are proved. Not yet proved here:
-the bolt comes out exactly when the puzzle is solved and after equally many moves, the start with
-every slider pushed in, and the step from lists of rules to every finite puzzle. The next step is to
-follow a play of the whole box and to read from it a play of the box without the bolt.
+WORK IN PROGRESS. Unfinished. The shapes, the places and the moves of all parts are proved. Not yet
+proved here: the count of moves until the bolt comes out, the start with every slider pushed in, and
+the step from lists of rules to every finite puzzle. The next step is to put `without`, `within`,
+`bolt_step` and `bolt_out` together along a whole play.
 
 # Every finite puzzle can be the lock of a box
 
@@ -23,6 +23,10 @@ What is proved so far:
 * `comb_step`. From its first place a bolt with a tooth can only start outwards. `comb_blocked` says
   that it cannot start while one of its plates is wrong.
 * `comb_far`. After three steps the whole bolt is outside the block.
+* `without`. Leave out the bolt, and every play of the lock is a play of the old box, also when
+  groups of parts slide at once. `within` is the converse while the bolt is in.
+* `bolt_step`. The bolt leaves its first place only while the goal is shown. `bolt_out` says that it
+  can then be pulled out to any distance without moving another part.
 -/
 
 namespace PuzzleLock
@@ -418,6 +422,106 @@ theorem kept {a : (build code N F).Part → Place} (fa : (build code N F).Fits a
           (fun e => ne (congrArg Sum.inr (Fin.ext (Int.ofNat.inj e)))) _ _ _ _
           (hr r).1 (hr t).1 (hr r).2.2.2 (hr t).2.2.2 x y z h g
 
+/-- Every arrangement of the old box can be kept while the bolt is in. -/
+theorem rest_fits {c : (V ⊕ H) ⊕ Fin F.length → Place} (fc : (build code N F).Fits c) :
+    (lock code N F G).Fits (hold (0, 0, 0) c) := by
+  obtain ⟨s, w, rfl, ok⟩ := (fits_iff inj lt small c).mp fc
+  exact hold_fits inj lt small ok 0 (.inl rfl)
+
+/-! ### Playing with the bolt in the box -/
+
+omit inj lt small in
+theorem push_close {S : P → Prop} {a b : P → Place} (h : Push S a b) (p : P) :
+    Close (a p) (b p) := by
+  obtain ⟨d, near, go, rest⟩ := h
+  by_cases hp : S p
+  · rw [go p hp]
+    simp only [Close, Near] at near ⊢
+    omega
+  · rw [rest p hp]
+    simp only [Close]
+    omega
+
+omit inj lt small in
+theorem finish {B : Box V} {a b : B.Part → Place} {k : Nat} (p : B.Pushes a k b) : B.Fits b := by
+  cases p <;> assumption
+
+/-- **Leave out the bolt, and every play of the lock is a play of the old box.** Groups of parts may
+slide at once, and the bolt may be anywhere. So no plate and no rod can ever leave the box. -/
+theorem without {a b : (lock code N F G).Part → Place} {k : Nat}
+    (fa : (build code N F).Fits fun p => a (some p)) (p : (lock code N F G).Pushes a k b) :
+    (build code N F).Pushes (fun p => a (some p)) k fun p => b (some p) := by
+  induction p with
+  | stay _ => exact .stay fa
+  | push S _ go count ok ih =>
+    refine .push (fun p => S (some p)) ih ?_ count
+      (kept inj lt small (finish ih) (fun p => push_close go (some p)) ok)
+    obtain ⟨d, near, go, rest⟩ := go
+    exact ⟨d, near, fun p hp => go (some p) hp, fun p hp => rest (some p) hp⟩
+
+omit inj lt small in
+theorem hold_slide {d : Place} {a b : P → Place} {p : P} (h : Slide p a b) :
+    Slide (some p) (hold d a) (hold d b) := by
+  refine ⟨h.1, fun q ne => ?_⟩
+  cases q with
+  | none => rfl
+  | some q => exact h.2 q fun e => ne (congrArg some e)
+
+/-- **The bolt is never in the way.** Every play of the old box can be played while the bolt is
+in. -/
+theorem within {a b : (V ⊕ H) ⊕ Fin F.length → Place} {k : Nat}
+    (p : (build code N F).Play a k b) :
+    (lock code N F G).Play (hold (0, 0, 0) a) k (hold (0, 0, 0) b) := by
+  induction p with
+  | stay h => exact .stay (rest_fits inj lt small h)
+  | hidden _ other move ok ih =>
+    exact .hidden ih (fun v e => other v (Option.some.inj e)) (hold_slide move)
+      (rest_fits inj lt small ok)
+  | visible _ move ok ih => exact .visible ih (hold_slide move) (rest_fits inj lt small ok)
+
+omit small in
+/-- **The bolt leaves its first place only while the goal is shown.** -/
+theorem bolt_step {s t : V ⊕ H → Bool} {w u : Fin F.length → Bool × Bool} {d : Place}
+    {S : (lock code N F G).Part → Prop}
+    (go : Push S (hold (0, 0, 0) (place s w)) (hold d (place t u)))
+    (ok : (lock code N F G).Fits (hold d (place t u))) (moved : d ≠ (0, 0, 0)) : Shows G s := by
+  intro l hl
+  obtain ⟨e, near, go, rest⟩ := go
+  have inS : S none := Classical.byContradiction fun no => moved (rest none no)
+  have de : d = e := by
+    have : d = (0 + e.1, 0 + e.2.1, 0 + e.2.2) := go none inS
+    rw [this, Int.zero_add, Int.zero_add, Int.zero_add]
+  subst de
+  have out : d = (1, 0, 0) :=
+    comb_step (plan code N F) _ (wrong_layers lt F G) ⟨l, hl, rfl⟩ d near (ok.inside none)
+  subst out
+  have same : t l.1 = s l.1 := by
+    by_cases hp : S (some (.inl l.1))
+    · have := congrArg (fun d : Place => d.1) (go (some (.inl l.1)) hp)
+      exact absurd (show (0 : Int) = 0 + 1 from this) (by omega)
+    · have := congrArg (fun d : Place => d.2.1) (rest (some (.inl l.1)) hp)
+      exact bit_inj this
+  refine Classical.byContradiction fun ne => ?_
+  rw [← same] at ne
+  obtain ⟨x, y, z, h, g⟩ := comb_blocked (plan code N F) (wrong code G) (code l.1) (by omega)
+    (Int.ofNat_lt.mpr (lt l.1)) _ (wrong_of hl ne)
+  exact ok.apart none (some (.inl l.1)) (fun e => Option.noConfusion e) x y z h g
+
+/-- While the goal is shown, the bolt can be pulled out by any number of steps. No other part moves
+and no visible slide is used. -/
+theorem bolt_out {s : V ⊕ H → Bool} {w : Fin F.length → Bool × Bool} (ok : Seated F s w)
+    (goal : Shows G s) (n : Nat) :
+    (lock code N F G).Play (hold (0, 0, 0) (place s w)) 0 (hold (n, 0, 0) (place s w)) := by
+  induction n with
+  | zero => exact .stay (hold_fits inj lt small ok 0 (.inl rfl))
+  | succ n ih =>
+    refine .hidden (p := none) ih (fun v e => Option.noConfusion e) ⟨?_, fun q ne => ?_⟩
+      (hold_fits inj lt small ok (n + 1) (.inr goal))
+    · exact .inl ⟨.inl (by simp only [hold]; omega), rfl, rfl⟩
+    · cases q with
+      | none => exact absurd rfl ne
+      | some q => rfl
+
 end fits
 
 end PuzzleLock
@@ -425,3 +529,7 @@ end PuzzleLock
 #print axioms PuzzleLock.comb_step
 #print axioms PuzzleLock.hold_fits
 #print axioms PuzzleLock.kept
+#print axioms PuzzleLock.without
+#print axioms PuzzleLock.within
+#print axioms PuzzleLock.bolt_step
+#print axioms PuzzleLock.bolt_out

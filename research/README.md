@@ -148,6 +148,7 @@ Read the [universal framework](background/universal.md) for the general model, [
 | When does a mechanism have a loop that its switches do not show? | [The loop that changes nothing](bars/idle_loop.md) |
 | Is a forbidden corner the only reason for a hidden loop? | [Two gates on one bridge](universal/curvature_rule.md) · [Checker](../lab/test_curvature_rule.py) |
 | How much travel makes sliding bars hard? | [Three positions per bar are enough](bars/three_positions.md) |
+| Is there a quick test for whether a box of plates and rods can be solved? | [Not in general, but some kinds of box are quick](universal/rod_box_hardness.md) |
 | How long can a puzzle be when parts touch only in pairs? | [Long plays](bars/long_plays.md) · [Lean for the rings](../proofs/LongPlays.lean) · [Lean for the chain](../proofs/ContactChain.lean) · [Checker](../lab/test_long_plays.py) |
 | Which statements about bars that collide in pairs are formal? | [What Lean has checked](bars/pair_gates_lean.md) · [Least number of hidden bars](../proofs/HiddenTeams.lean) · [Arrow chain](../proofs/ArrowChain.lean) |
 | How many switches move a token on a board for any graph? | [Two rows of lamps](bars/pair_gates_lean.md#try-a-price-on-paper) · [Lean](../proofs/PairBoard.lean) · [Board without hidden bars](../proofs/ArrowBoard.lean) |
