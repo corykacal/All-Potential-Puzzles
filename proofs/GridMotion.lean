@@ -1,5 +1,7 @@
 /-!
-WORK IN PROGRESS. The definitions compile. Nothing below is proved yet.
+WORK IN PROGRESS. Proved: `whole_steps`, the main theorem, for motions in small steps. Still
+unproved: the converse for solids, the fixed box, the example with two hooked parts, and the step
+from continuous motion to small steps.
 
 Whole steps are enough.
 
@@ -139,4 +141,178 @@ def wholes [Line T] (a : P → A → T) : P → A → Int := fun p x => whole (a
 /-- A whole arrangement placed on the line. -/
 def marks [Line T] (g : P → A → Int) : P → A → T := fun p x => mark (g p x)
 
+/-! ### Rounding keeps every bond -/
+
+theorem whole_mark [Line T] (n : Int) : whole (mark n : T) = n := by
+  unfold mark
+  rw [whole_shift, whole_zero, Int.zero_add]
+
+theorem wholes_marks [Line T] (g : P → A → Int) : wholes (marks g : P → A → T) = g := by
+  funext p x
+  exact whole_mark _
+
+/-- Rounding is monotone and commutes with whole shifts, so it keeps bonds with whole gaps. -/
+theorem Bond.Holds.whole [Line T] {b : Bond P A} {a : P → A → T} (h : b.Holds a) :
+    b.Holds (wholes a) := by
+  have r := whole_mono h
+  rw [whole_shift] at r
+  exact r
+
+theorem Legal.whole [Line T] {R : Rules P A} {a : P → A → T} (ok : Legal R a) :
+    Legal R (wholes a) := fun D hD =>
+  let ⟨b, hb, h⟩ := ok D hD
+  ⟨b, hb, h.whole⟩
+
+theorem Joint.whole [Line T] {R : Rules P A} {a b : P → A → T} (j : Joint R a b) :
+    Joint R (wholes a) (wholes b) := fun D hD =>
+  let ⟨b, hb, h, h'⟩ := j D hD
+  ⟨b, hb, h.whole, h'.whole⟩
+
+theorem Near.whole [Line T] {s t : T} (h : Near s t) :
+    whole s ≤ whole t + 1 ∧ whole t ≤ whole s + 1 := by
+  have u := whole_mono h.1
+  have v := whole_mono h.2
+  rw [whole_shift] at u v
+  exact ⟨u, v⟩
+
+/-! ### One axis at a time -/
+
+theorem Walk.trans {R : Rules P A} {E : (P → A → Int) → (P → A → Int) → Prop} {g h k : P → A → Int}
+    {m n : Nat} (u : Walk R E g m h) (v : Walk R E h n k) : Walk R E g (m + n) k := by
+  induction v with
+  | stay _ => exact u
+  | step _ e ok ih => exact .step ih e ok
+
+open Classical in
+/-- The arrangement in which the axes in `l` are taken from `h` and the others from `g`. -/
+noncomputable def mix (g h : P → A → Int) (l : List A) : P → A → Int :=
+  fun p x => if x ∈ l then h p x else g p x
+
+/-- A bond lives on one axis, and that axis comes from one end. So every mixture is legal. -/
+theorem mix_legal {R : Rules P A} {g h : P → A → Int} (j : Joint R g h) (l : List A) :
+    Legal R (mix g h l) := by
+  intro D hD
+  obtain ⟨b, hb, hg, hh⟩ := j D hD
+  refine ⟨b, hb, ?_⟩
+  show mix g h l b.back b.axis + b.gap ≤ mix g h l b.front b.axis
+  unfold mix
+  by_cases m : b.axis ∈ l
+  · simpa only [if_pos m] using hh
+  · simpa only [if_neg m] using hg
+
+/-- If all changes are zero or all are `e`, one whole step for every axis is enough. -/
+theorem phase {R : Rules P A} {M : P → Prop} {g h : P → A → Int} {e : Int}
+    (unit : e = 1 ∨ e = -1) (j : Joint R g h) (near : ∀ p x, h p x = g p x ∨ h p x = g p x + e)
+    (still : ∀ p, ¬ M p → h p = g p) :
+    ∀ l : List A, ∃ k, k ≤ l.length ∧ Walk R (Step M) g k (mix g h l)
+  | [] => by
+    have e : mix g h [] = g := by
+      funext p x
+      simp [mix]
+    refine ⟨0, Nat.le_refl _, ?_⟩
+    have ok := mix_legal j []
+    rw [e] at ok ⊢
+    exact .stay ok
+  | x :: l => by
+    obtain ⟨k, small, w⟩ := phase unit j near still l
+    have other : ∀ p y, y ≠ x → mix g h (x :: l) p y = mix g h l p y := by
+      intro p y yx
+      unfold mix
+      by_cases m : y ∈ l
+      · rw [if_pos m, if_pos (List.mem_cons_of_mem x m)]
+      · rw [if_neg m, if_neg fun c => (List.mem_cons.1 c).elim yx m]
+    by_cases some : ∃ p, mix g h (x :: l) p x ≠ mix g h l p x
+    · refine ⟨k + 1, Nat.succ_le_succ small, .step w ?_ (mix_legal j _)⟩
+      have fresh : ∀ p, mix g h (x :: l) p x ≠ mix g h l p x →
+          mix g h (x :: l) p x = h p x ∧ mix g h l p x = g p x := by
+        intro p ne
+        unfold mix at ne ⊢
+        rw [if_pos (List.mem_cons_self x l)] at ne ⊢
+        by_cases m : x ∈ l
+        · exact absurd (if_pos m).symm ne
+        · exact ⟨rfl, if_neg m⟩
+      refine ⟨fun p => mix g h (x :: l) p x ≠ mix g h l p x, x, e, unit, some, ?_, ?_, ?_⟩
+      · intro p ne
+        by_cases m : M p
+        · exact m
+        · obtain ⟨u, v⟩ := fresh p ne
+          exact absurd (by rw [u, v, still p m]) ne
+      · intro p ne
+        obtain ⟨u, v⟩ := fresh p ne
+        rw [u, v] at ne ⊢
+        exact (near p x).resolve_left ne
+      · intro p y c
+        by_cases yx : y = x
+        · subst yx
+          exact Classical.byContradiction fun ne => c ne rfl
+        · exact other p y yx
+    · have same : mix g h (x :: l) = mix g h l := by
+        funext p y
+        by_cases yx : y = x
+        · subst yx
+          exact Classical.byContradiction fun ne => some ⟨p, ne⟩
+        · exact other p y yx
+      rw [same]
+      exact ⟨k, Nat.le_succ_of_le small, w⟩
+
+theorem mix_all {g h : P → A → Int} {axes : List A} (all : ∀ x, x ∈ axes) : mix g h axes = h := by
+  funext p x
+  exact if_pos (all x)
+
+/-- Whole arrangements at most one cell apart that share a bond for every demand. First every part
+drops to the lower of its two places, then it rises. -/
+theorem connect {R : Rules P A} {M : P → Prop} {axes : List A} (all : ∀ x, x ∈ axes)
+    {g h : P → A → Int} (j : Joint R g h)
+    (near : ∀ p x, g p x ≤ h p x + 1 ∧ h p x ≤ g p x + 1) (still : ∀ p, ¬ M p → h p = g p) :
+    ∃ k, k ≤ 2 * axes.length ∧ Walk R (Step M) g k h := by
+  let m : P → A → Int := fun p x => min (g p x) (h p x)
+  have keep : ∀ b : Bond P A, b.Holds g → b.Holds h → b.Holds m := by
+    intro b u v
+    have u : g b.back b.axis + b.gap ≤ g b.front b.axis := u
+    have v : h b.back b.axis + b.gap ≤ h b.front b.axis := v
+    show min (g b.back b.axis) (h b.back b.axis) + b.gap ≤ min (g b.front b.axis) (h b.front b.axis)
+    omega
+  have gm : Joint R g m := fun D hD =>
+    let ⟨b, hb, u, v⟩ := j D hD
+    ⟨b, hb, u, keep b u v⟩
+  have mh : Joint R m h := fun D hD =>
+    let ⟨b, hb, u, v⟩ := j D hD
+    ⟨b, hb, keep b u v, v⟩
+  have sm : ∀ p, ¬ M p → m p = g p := by
+    intro p np
+    funext x
+    show min (g p x) (h p x) = g p x
+    rw [still p np]
+    omega
+  obtain ⟨i, si, wi⟩ := phase (M := M) (e := -1) (Or.inr rfl) gm
+    (fun p x => by
+      show min (g p x) (h p x) = g p x ∨ min (g p x) (h p x) = g p x + -1
+      have := near p x
+      omega) sm axes
+  obtain ⟨k, sk, wk⟩ := phase (M := M) (e := 1) (Or.inl rfl) mh
+    (fun p x => by
+      show h p x = min (g p x) (h p x) ∨ h p x = min (g p x) (h p x) + 1
+      have := near p x
+      omega) (fun p np => by rw [sm p np, still p np]) axes
+  rw [mix_all all] at wi wk
+  exact ⟨i + k, by omega, wi.trans wk⟩
+
+/-! ### The main theorem -/
+
+/-- **Whole steps are enough.** A motion in `n` small steps, with many parts moving at once, can be
+replaced by a walk of whole steps between the rounded ends. At most two whole steps for every axis
+are needed for each small step. Parts that never move in the motion never move in the walk. -/
+theorem whole_steps [Line T] {axes : List A} (all : ∀ x, x ∈ axes) {R : Rules P A}
+    {M : P → Prop} {a b : P → A → T} {n : Nat} (motion : Motion R M a n b) :
+    ∃ k, k ≤ 2 * axes.length * n ∧ Walk R (Step M) (wholes a) k (wholes b) := by
+  induction motion with
+  | stay ok => exact ⟨0, Nat.zero_le _, .stay ok.whole⟩
+  | small _ j near still ih =>
+    obtain ⟨i, si, wi⟩ := ih
+    obtain ⟨k, sk, wk⟩ := connect (M := M) all j.whole (fun p x => (near p x).whole)
+      (fun p np => by funext x; show whole _ = whole _; rw [still p np])
+    exact ⟨i + k, by rw [Nat.mul_succ]; omega, wi.trans wk⟩
+
 end GridMotion
+
+#print axioms GridMotion.whole_steps
