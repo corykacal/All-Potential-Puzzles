@@ -1,0 +1,466 @@
+import PlatesOnRods
+
+/-!
+# Handles for the plates and the rods
+
+WORK IN PROGRESS. Proved so far: the general theorem about slots and handles, and that the box
+with handles is the same puzzle as the closed box. Not proved yet: the walls with slots are one
+block, the box can be put together, and a description of what is seen from outside.
+
+`PlatesOnRods.lean` builds a closed box of loose solids for every list of short rules. Nobody can
+reach the plates in it. Here the walls get slots, and the plates and rods get handles that stick
+out through the slots. A handle is part of the solid that it moves.
+-/
+
+namespace PlateHandles
+
+open PlatesOnRods
+
+variable {V H I : Type}
+
+/-! ### Slots and handles for any box -/
+
+/-- The box `B` with slots in its walls and with a handle on some of its parts. The walls fill the
+block between the corner cubes `lo` and `hi`. Everything outside this block is free, so a part may
+also stand outside. -/
+def opened (B : Box V) (lo hi : Place) (slot : Solid) (grip : B.Part → Solid) : Box V where
+  Part := B.Part
+  hollow := fun x y z => B.hollow x y z ∨ slot x y z ∨ ¬ Inside lo hi x y z
+  shape := fun p x y z => B.shape p x y z ∨ grip p x y z
+  shown := B.shown
+
+/-- Part `p` without its handle lies in the hollow of the closed box when it is shifted by `d`. -/
+def Rests (B : Box V) (p : B.Part) (d : Place) : Prop :=
+  ∀ x y z, Covers (B.shape p) d x y z → B.hollow x y z
+
+/-- No part has left the box. Apart from its handle every part lies between the corner cubes. -/
+def Within (B : Box V) (lo hi : Place) (a : B.Part → Place) : Prop :=
+  ∀ p x y z, Covers (B.shape p) (a p) x y z → Inside lo hi x y z
+
+/-- What slots and handles have to satisfy. The hollow is closed. A part that lies in the hollow
+and the slots lies in the hollow alone, so the slots give it no new place. In every place that a
+part has, its handle has room and meets no other part and no other handle. -/
+structure Handled (B : Box V) (lo hi : Place) (slot : Solid) (grip : B.Part → Solid) : Prop where
+  closed : ∀ x y z, B.hollow x y z → lo.1 < x ∧ x < hi.1 ∧ lo.2.1 < y ∧ y < hi.2.1 ∧
+    lo.2.2 < z ∧ z < hi.2.2
+  bars : ∀ p d, (∀ x y z, Covers (B.shape p) d x y z → B.hollow x y z ∨ slot x y z) → Rests B p d
+  runs : ∀ p d, Rests B p d → ∀ x y z, Covers (grip p) d x y z →
+    B.hollow x y z ∨ slot x y z ∨ ¬ Inside lo hi x y z
+  free : ∀ p q, p ≠ q → ∀ d e, Rests B p d → Rests B q e → ∀ x y z, Covers (grip p) d x y z →
+    Covers (B.shape q) e x y z ∨ Covers (grip q) e x y z → False
+
+section general
+
+variable {B : Box V} {lo hi : Place} {slot : Solid} {grip : B.Part → Solid}
+
+/-- **Slots and handles change no arrangement.** As long as no part has left the box, the full
+arrangements with slots and handles are those of the closed box. -/
+theorem opened_fits (h : Handled B lo hi slot grip) (a : B.Part → Place) :
+    ((opened B lo hi slot grip).Fits a ∧ Within B lo hi a) ↔ B.Fits a := by
+  constructor
+  · rintro ⟨fits, within⟩
+    refine ⟨fun p => h.bars p (a p) fun x y z c => ?_, fun p q ne x y z c d =>
+      fits.apart p q ne x y z (.inl c) (.inl d)⟩
+    rcases fits.inside p x y z (.inl c) with k | k | k
+    · exact .inl k
+    · exact .inr k
+    · exact absurd (within p x y z c) k
+  · intro fits
+    refine ⟨⟨fun p x y z c => ?_, fun p q ne x y z c d => ?_⟩, fun p x y z c => ?_⟩
+    · rcases c with c | c
+      · exact .inl (fits.inside p x y z c)
+      · exact h.runs p _ (fits.inside p) x y z c
+    · rcases c with c | c
+      · rcases d with d | d
+        · exact fits.apart p q ne x y z c d
+        · exact h.free q p (Ne.symm ne) _ _ (fits.inside q) (fits.inside p) x y z d (.inl c)
+      · exact h.free p q ne _ _ (fits.inside p) (fits.inside q) x y z c d
+    · have := h.closed x y z (fits.inside p x y z c)
+      unfold Inside
+      omega
+
+/-- One step from a full arrangement of the closed box takes no part out of the box. -/
+theorem push_within (h : Handled B lo hi slot grip) {S : B.Part → Prop} {a b : B.Part → Place}
+    (fits : B.Fits a) (push : Push S a b) : Within B lo hi b := by
+  obtain ⟨d, near, go, rest⟩ := push
+  intro p x y z c
+  by_cases s : S p
+  · have c : B.shape p (x - (b p).1) (y - (b p).2.1) (z - (b p).2.2) := c
+    rw [go p s] at c
+    have ex : x - ((a p).1 + d.1) = x - d.1 - (a p).1 := by omega
+    have ey : y - ((a p).2.1 + d.2.1) = y - d.2.1 - (a p).2.1 := by omega
+    have ez : z - ((a p).2.2 + d.2.2) = z - d.2.2 - (a p).2.2 := by omega
+    simp only at c
+    rw [ex, ey, ez] at c
+    have k := h.closed _ _ _ (fits.inside p (x - d.1) (y - d.2.1) (z - d.2.2) c)
+    unfold Near at near
+    unfold Inside
+    simp only at near
+    omega
+  · rw [rest p s] at c
+    have k := h.closed _ _ _ (fits.inside p x y z c)
+    unfold Inside
+    omega
+
+theorem pushes_finish {B : Box V} {a b : B.Part → Place} {k : Nat} (p : B.Pushes a k b) :
+    B.Fits b := by
+  cases p <;> assumption
+
+theorem play_closed (h : Handled B lo hi slot grip)
+    {a b : (opened B lo hi slot grip).Part → Place} {k : Nat} (fa : B.Fits a)
+    (p : (opened B lo hi slot grip).Play a k b) : B.Play a k b := by
+  induction p with
+  | stay _ => exact .stay fa
+  | hidden _ other move ok ih =>
+    exact .hidden ih other move
+      ((opened_fits h _).mp ⟨ok, push_within h ih.finish (slide_push move)⟩)
+  | visible _ move ok ih =>
+    exact .visible ih move
+      ((opened_fits h _).mp ⟨ok, push_within h ih.finish (slide_push move)⟩)
+
+theorem pushes_closed (h : Handled B lo hi slot grip)
+    {a b : (opened B lo hi slot grip).Part → Place} {k : Nat} (fa : B.Fits a)
+    (p : (opened B lo hi slot grip).Pushes a k b) : B.Pushes a k b := by
+  induction p with
+  | stay _ => exact .stay fa
+  | push S _ move count ok ih =>
+    exact .push S ih move count
+      ((opened_fits h _).mp ⟨ok, push_within h (pushes_finish ih) move⟩)
+
+/-- **Slots and handles change no play**, when one part moves at a time. -/
+theorem opened_play (h : Handled B lo hi slot grip) {a b : B.Part → Place} {k : Nat}
+    (fa : B.Fits a) : (opened B lo hi slot grip).Play a k b ↔ B.Play a k b := by
+  refine ⟨play_closed h fa, fun p => ?_⟩
+  induction p with
+  | stay ok => exact .stay ((opened_fits h _).mpr ok).1
+  | hidden _ other move ok ih => exact .hidden ih other move ((opened_fits h _).mpr ok).1
+  | visible _ move ok ih => exact .visible ih move ((opened_fits h _).mpr ok).1
+
+/-- **Slots and handles change no play**, when several parts may move at once. -/
+theorem opened_pushes (h : Handled B lo hi slot grip) {a b : B.Part → Place} {k : Nat}
+    (fa : B.Fits a) : (opened B lo hi slot grip).Pushes a k b ↔ B.Pushes a k b := by
+  refine ⟨pushes_closed h fa, fun p => ?_⟩
+  induction p with
+  | stay ok => exact .stay ((opened_fits h _).mpr ok).1
+  | push S _ move count ok ih => exact .push S ih move count ((opened_fits h _).mpr ok).1
+
+end general
+
+/-- The box is the same puzzle as `R` for a player who starts with all parts in the box. Here
+`In a` says that in the arrangement `a` no part has left the box. No play takes a part out of the
+box. Every arrangement in the box shows a position, and the positions that can be shown are the
+legal ones. Between two arrangements in the box there is a play with exactly `k` visible slides
+exactly when the puzzle has a solution with `k` moves. Moving several parts at once gains
+nothing. -/
+structure SameInside (B : Box V) (In : (B.Part → Place) → Prop) (R : (V → Bool) → Prop) :
+    Prop where
+  stays : ∀ a k b, B.Fits a → In a → B.Pushes a k b → In b
+  shows : ∀ a, B.Fits a → In a → ∃ x, B.Reads a x
+  positions : ∀ x, R x ↔ ∃ a, B.Fits a ∧ In a ∧ B.Reads a x
+  solutions : ∀ k a b x y, B.Fits a → In a → B.Fits b → In b → B.Reads a x → B.Reads b y →
+    (B.Play a k b ↔ Route R x k y)
+  single : ∀ a k b, B.Fits a → In a → (B.Pushes a k b ↔ B.Play a k b)
+
+/-- **A box with slots and handles is the same puzzle as the closed box.** -/
+theorem opened_same {B : Box V} {lo hi : Place} {slot : Solid} {grip : B.Part → Solid}
+    (h : Handled B lo hi slot grip) {R : (V → Bool) → Prop} (same : B.Same R)
+    (single : B.Single) : SameInside (opened B lo hi slot grip) (Within B lo hi) R where
+  stays a k b fa wa p := ((opened_fits h b).mpr
+    (pushes_finish ((opened_pushes h ((opened_fits h a).mp ⟨fa, wa⟩)).mp p))).2
+  shows a fa wa := same.shows a ((opened_fits h a).mp ⟨fa, wa⟩)
+  positions x := by
+    refine (same.positions x).trans ⟨?_, ?_⟩
+    · rintro ⟨a, fa, ra⟩
+      exact ⟨a, ((opened_fits h a).mpr fa).1, ((opened_fits h a).mpr fa).2, ra⟩
+    · rintro ⟨a, fa, wa, ra⟩
+      exact ⟨a, (opened_fits h a).mp ⟨fa, wa⟩, ra⟩
+  solutions k a b x y fa wa fb wb ra rb :=
+    (opened_play h ((opened_fits h a).mp ⟨fa, wa⟩)).trans
+      (same.solutions k a b x y ((opened_fits h a).mp ⟨fa, wa⟩)
+        ((opened_fits h b).mp ⟨fb, wb⟩) ra rb)
+  single a k b fa wa :=
+    (opened_pushes h ((opened_fits h a).mp ⟨fa, wa⟩)).trans
+      ((single a k b).trans (opened_play h ((opened_fits h a).mp ⟨fa, wa⟩)).symm)
+
+/-- The same for walks of whole steps. By `glide_iff_whole` of `GridMotion.lean` they are the same
+as continuous sliding. -/
+theorem inside_steps [Listed V] {B : Box V} {In : (B.Part → Place) → Prop}
+    {R : (V → Bool) → Prop} (same : SameInside B In R) {a b : B.Part → Place} {x y : V → Bool}
+    (fa : B.Fits a) (ia : In a) (fb : B.Fits b) (ib : In b) (ra : B.Reads a x)
+    (rb : B.Reads b y) :
+    Steps B.solid (· ≠ none) (grid a) (grid b) ↔ ∃ k, Route R x k y := by
+  rw [steps_iff]
+  constructor
+  · rintro ⟨k, p⟩
+    exact ⟨k, (same.solutions k a b x y fa ia fb ib ra rb).mp ((same.single a k b fa ia).mp p)⟩
+  · rintro ⟨k, r⟩
+    exact ⟨k, (same.single a k b fa ia).mpr
+      ((same.solutions k a b x y fa ia fb ib ra rb).mpr r)⟩
+
+/-! ### The handles of plates and rods
+
+All handles go through the floor of the box. So the floor is the front of the puzzle, and the
+player looks at it from below or turns the box. A plate gets a flat tab in its own plane. It goes
+down through a slot that is two layers long, because the plate has two places. A rod gets a peg
+that goes down from its end row through a slot two cubes wide, because the rod has two places
+across. The peg goes in and out by one cube, because the rod has two places up and down. -/
+
+/-- Where the handles are. Plate `i` has a tab if `tab i`. The tab covers the columns from `left i`
+to `right i`. Rod `r` has a peg if `peg r`. Every handle sticks out by at least `reach` cubes. -/
+structure Panel where
+  tab : Int → Prop
+  left : Int → Int
+  right : Int → Int
+  peg : Int → Prop
+  reach : Nat
+
+/-- Every tab is at least one column wide, and its columns lie between column `-1`, which every
+plate has, and the last column of the plates, which has to stay free. Here `M` is the number of
+rods. -/
+structure Panel.Good (K : Panel) (M : Nat) : Prop where
+  first : ∀ i, K.tab i → -1 ≤ K.left i
+  wide : ∀ i, K.tab i → K.left i ≤ K.right i
+  last : ∀ i, K.tab i → K.right i < 8 * M
+
+/-- The slots in the floor for `N` plates and `M` rods. -/
+def Panel.slot (K : Panel) (N M : Nat) : Solid := fun x y z =>
+  (z = -2 ∧ 0 ≤ y ∧ y < 3 * N ∧ y % 3 ≠ 0 ∧ K.tab (y / 3) ∧ K.left (y / 3) ≤ x ∧
+    x ≤ K.right (y / 3)) ∨
+  (y = -1 ∧ -2 ≤ z ∧ z ≤ -1 ∧ 0 ≤ x ∧ x < 8 * M ∧ 4 ≤ x % 8 ∧ x % 8 ≤ 5 ∧ K.peg (x / 8))
+
+/-- The tab of plate `i`. -/
+def Panel.tabs (K : Panel) (i : Int) : Solid := fun x y z =>
+  K.tab i ∧ y = 3 * i + 1 ∧ K.left i ≤ x ∧ x ≤ K.right i ∧ -2 - K.reach ≤ z ∧ z ≤ -2
+
+/-- The peg of rod `r`. -/
+def Panel.pegs (K : Panel) (r : Int) : Solid := fun x y z =>
+  K.peg r ∧ x = 8 * r + 4 ∧ y = -1 ∧ -3 - K.reach ≤ z ∧ z ≤ -1
+
+/-- The slots give a plate no new place. Its lowest row is longer than every slot. -/
+theorem plate_bars (D : Plan) (K : Panel) (good : K.Good D.rods) (i : Int) (i0 : 0 ≤ i)
+    (iN : i < D.plates) (d : Place)
+    (h : ∀ x y z, Covers (D.plate i) d x y z →
+      D.hollow x y z ∨ K.slot D.plates D.rods x y z) :
+    ∀ x y z, Covers (D.plate i) d x y z → D.hollow x y z := by
+  obtain ⟨dx, dy, dz⟩ := d
+  have a := h (-1 - i + dx) (3 * i + 1 + dy) (-1 + dz)
+    ⟨by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+      by simp only; omega, by simp only; omega⟩
+  have b := h (8 * D.rods + dx) (3 * i + 1 + dy) (-1 + dz)
+    ⟨by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+      by simp only; omega, by simp only; omega⟩
+  have c := h (8 * D.rods + dx) (3 * i + 1 + dy) (3 + D.plates - i + dz)
+    ⟨by simp only; omega, by simp only; omega, by simp only; omega, by simp only; omega,
+      by simp only; omega, by simp only; omega⟩
+  have f := good.first ((3 * i + 1 + dy) / 3)
+  have l := good.last ((3 * i + 1 + dy) / 3)
+  simp only [Plan.hollow, Plan.window, Panel.slot] at a b c
+  have down : -2 ≤ -1 + dz := by
+    rcases a with (a | a | a | a | a) | a | a <;> omega
+  have chamber : 0 ≤ 3 * i + 1 + dy ∧ 3 * i + 1 + dy < 3 * D.plates ∧
+      (3 * i + 1 + dy) % 3 ≠ 0 ∧ dx ≤ 0 ∧ dz ≤ i - (3 * i + 1 + dy) / 3 := by
+    rcases c with (c | c | c | c | c) | c | c
+    · omega
+    all_goals exact absurd c (by omega)
+  have key : dx = 0 ∧ (dy = 0 ∨ dy = 1) ∧ dz = 0 := by
+    rcases a with (a | a | a | a | a) | a | a
+    · omega
+    · exact absurd a (by omega)
+    · exact absurd a (by omega)
+    · exact absurd a (by omega)
+    · exact absurd a (by omega)
+    · have f := f a.2.2.2.2.1
+      have l := l a.2.2.2.2.1
+      rcases b with (b | b | b | b | b) | b | b
+      all_goals exact absurd b (by omega)
+    · exact absurd a (by omega)
+  obtain ⟨rfl, s, rfl⟩ := key
+  exact plate_fits D i i0 iN dy s
+
+/-- The slots give a rod no new place. The walls between the chambers have no slots, and the rod
+is so long that it always crosses one of them. -/
+theorem rod_bars (D : Plan) (K : Panel) (r : Int) (r0 : 0 ≤ r) (rM : r < D.rods) (d : Place)
+    (h : ∀ x y z, Covers (D.rod r) d x y z →
+      D.hollow x y z ∨ K.slot D.plates D.rods x y z) :
+    ∀ x y z, Covers (D.rod r) d x y z → D.hollow x y z := by
+  obtain ⟨dx, dy, dz⟩ := d
+  have high : 0 ≤ dz := by
+    refine Classical.byContradiction fun neg => ?_
+    have pick : ∃ t, -1 - r ≤ t ∧ t ≤ 3 * D.plates + D.rods - r ∧ (t + dy) % 3 = 0 :=
+      ⟨-1 - r + (1 + r - dy) % 3, by omega, by omega, by omega⟩
+    obtain ⟨t, t0, t1, t3⟩ := pick
+    have c := h (8 * r + 2 + dx) (t + dy) dz ⟨by simp only; omega, .inl ⟨by simp only; omega,
+      by simp only; omega, by simp only; omega⟩⟩
+    simp only [Plan.hollow, Plan.window, Panel.slot] at c
+    rcases c with (c | c | c | c | c) | c | c
+    all_goals exact absurd c (by omega)
+  intro x y z c
+  rcases h x y z c with k | k
+  · exact k
+  · have e : z - dz = 0 := c.1
+    simp only [Panel.slot] at k
+    rcases k with k | k
+    all_goals exact absurd k (by omega)
+
+/-- A cube of the tab of plate `i`, when the plate is in one of its two places. -/
+theorem tab_cube (K : Panel) {i s x y z : Int} (h : Covers (K.tabs i) (0, s, 0) x y z) :
+    K.tab i ∧ y = 3 * i + 1 + s ∧ K.left i ≤ x ∧ x ≤ K.right i ∧ -2 - K.reach ≤ z ∧ z ≤ -2 := by
+  obtain ⟨h0, h1, h2, h3, h4, h5⟩ := h
+  simp only [Int.sub_zero] at h1 h2 h3 h4 h5
+  exact ⟨h0, by omega, h2, h3, h4, h5⟩
+
+/-- A cube of the peg of rod `r`, when the rod is in one of its four places. -/
+theorem peg_cube (K : Panel) {r p q x y z : Int} (h : Covers (K.pegs r) (p, 0, q) x y z) :
+    K.peg r ∧ x = 8 * r + 4 + p ∧ y = -1 ∧ -3 - K.reach + q ≤ z ∧ z ≤ -1 + q := by
+  obtain ⟨h0, h1, h2, h3, h4⟩ := h
+  simp only [Int.sub_zero] at h1 h2 h3 h4
+  exact ⟨h0, by omega, h2, by omega, by omega⟩
+
+/-- The handles of the parts of `build code N F`. -/
+def Panel.grip (K : Panel) (code : I → Nat) (m : Nat) : I ⊕ Fin m → Solid
+  | .inl i => K.tabs (code i)
+  | .inr r => K.pegs (r.val : Int)
+
+/-- **The handles of plates and rods satisfy all conditions.** -/
+theorem build_handled {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+    (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (K : Panel) (good : K.Good F.length) :
+    Handled (build code N F) (low N F.length) (high N F.length) (K.slot N F.length)
+      (K.grip code F.length) := by
+  have N0 : ∀ i, (0 : Int) ≤ code i ∧ (code i : Int) < N := fun i => by
+    have := lt i
+    omega
+  have M0 : ∀ r : Fin F.length, (0 : Int) ≤ r.val ∧ (r.val : Int) < F.length := fun r => by
+    have := r.isLt
+    omega
+  have plateRest : ∀ i d, Rests (build code N F) (.inl i) d →
+      d.1 = 0 ∧ (d.2.1 = 0 ∨ d.2.1 = 1) ∧ d.2.2 = 0 := fun i d h =>
+    plate_place (plan code N F) (code i) (N0 i).1 (N0 i).2 d h
+  have rodRest : ∀ r d, Rests (build code N F) (.inr r) d →
+      (d.1 = 0 ∨ d.1 = 1) ∧ d.2.1 = 0 ∧ (d.2.2 = 0 ∨ d.2.2 = 1) ∧
+        ¬ (plan code N F).spoiled r.val := fun r d h =>
+    rod_place (plan code N F) r.val (M0 r).1 (M0 r).2 d h
+  have closed := fun x y z => @hollow_closed (plan code N F) x y z
+  have tab : ∀ i d, Rests (build code N F) (.inl i) d → ∀ x y z, Covers (K.tabs (code i)) d x y z →
+      K.tab (code i) ∧ (y = 3 * code i + 1 ∨ y = 3 * code i + 2) ∧ K.left (code i) ≤ x ∧
+        x ≤ K.right (code i) ∧ z ≤ -2 := by
+    rintro i ⟨dx, dy, dz⟩ h x y z c
+    obtain ⟨e1, e2, e3⟩ := plateRest i _ h
+    simp only at e1 e2 e3
+    subst e1 e3
+    have := tab_cube K c
+    exact ⟨this.1, by omega, this.2.2.1, this.2.2.2.1, this.2.2.2.2.2⟩
+  have peg : ∀ r d, Rests (build code N F) (.inr r) d → ∀ x y z, Covers (K.pegs r.val) d x y z →
+      K.peg r.val ∧ (x = 8 * r.val + 4 ∨ x = 8 * r.val + 5) ∧ y = -1 ∧ z ≤ 0 := by
+    rintro r ⟨dx, dy, dz⟩ h x y z c
+    obtain ⟨e1, e2, e3, -⟩ := rodRest r _ h
+    simp only at e1 e2 e3
+    subst e2
+    have := peg_cube K c
+    exact ⟨this.1, by omega, this.2.2.1, by omega⟩
+  refine ⟨closed, ?_, ?_, ?_⟩
+  · rintro (i | r) d h
+    · exact plate_bars (plan code N F) K good (code i) (N0 i).1 (N0 i).2 d h
+    · exact rod_bars (plan code N F) K r.val (M0 r).1 (M0 r).2 d h
+  · rintro (i | r) d h x y z c
+    · obtain ⟨t, hy, h1, h2, hz⟩ := tab i d h x y z c
+      have b := N0 i
+      by_cases e : z = -2
+      · refine .inr (.inl (.inl ?_))
+        have q : y / 3 = code i := by omega
+        rw [q]
+        exact ⟨e, by omega, by omega, by omega, t, h1, h2⟩
+      · refine .inr (.inr fun k => ?_)
+        have k : (-2 : Int) ≤ z := k.2.2.2.2.1
+        omega
+    · obtain ⟨t, hx, hy, hz⟩ := peg r d h x y z c
+      have b := M0 r
+      by_cases e : z = 0
+      · refine .inl (.inr (.inr (.inl ?_)))
+        show (y = -1 ∨ y = 3 * (N : Int) + 1) ∧ 0 ≤ x ∧ x < 8 * (F.length : Int) ∧ 2 ≤ x % 8 ∧
+          x % 8 ≤ 5 ∧ 0 ≤ z ∧ z ≤ 1
+        omega
+      · by_cases f : -2 ≤ z
+        · refine .inr (.inl (.inr ?_))
+          have q : x / 8 = r.val := by omega
+          rw [q]
+          exact ⟨hy, f, by omega, by omega, by omega, by omega, by omega, t⟩
+        · refine .inr (.inr fun k => ?_)
+          have k : (-2 : Int) ≤ z := k.2.2.2.2.1
+          omega
+  · rintro (i | r) (j | s) ne d e hd he x y z c g
+    · have a := tab i d hd x y z c
+      have n : (code i : Int) ≠ code j := fun q => ne (congrArg Sum.inl (inj i j (by omega)))
+      rcases g with g | g
+      · have b := closed x y z (he x y z g)
+        omega
+      · have b := tab j e he x y z g
+        omega
+    · have a := tab i d hd x y z c
+      have b := N0 i
+      rcases g with g | g
+      · have b := closed x y z (he x y z g)
+        omega
+      · have b := peg s e he x y z g
+        omega
+    · have a := peg r d hd x y z c
+      have b := N0 j
+      have place := plateRest j e he
+      rcases g with g | g
+      · have b : y - e.2.1 = 3 * (code j : Int) + 1 := g.1
+        omega
+      · have b := tab j e he x y z g
+        omega
+    · have a := peg r d hd x y z c
+      have n : (r.val : Int) ≠ s.val := fun q => ne (congrArg Sum.inr (Fin.ext (by omega)))
+      rcases g with g | g
+      · obtain ⟨e1, e2, _, e4⟩ := rodRest s e he
+        obtain ⟨ex, ey, ez⟩ := e
+        simp only at e1 e2
+        subst e2
+        have b := (rod_cube (plan code N F) s.val e4 ex ez e1 x y z g).2.1
+        omega
+      · have b := peg s e he x y z g
+        omega
+
+/-! ### The box of a list of rules with handles -/
+
+section rules
+
+variable [Listed V] [Listed H]
+
+/-- The box of a list of rules with the handles of the panel `K`. -/
+noncomputable def handled (F : List (Rule (V ⊕ H))) (K : Panel) : Box V :=
+  opened (box F) (low (size (V ⊕ H)) F.length) (high (size (V ⊕ H)) F.length)
+    (K.slot (size (V ⊕ H)) F.length) (K.grip number F.length)
+
+/-- No part has left the box. Apart from its handle every part lies between the corner cubes of
+the walls. -/
+def InBox (F : List (Rule (V ⊕ H))) (a : (V ⊕ H) ⊕ Fin F.length → Place) : Prop :=
+  Within (box F) (low (size (V ⊕ H)) F.length) (high (size (V ⊕ H)) F.length) a
+
+theorem box_handled (F : List (Rule (V ⊕ H))) (K : Panel) (good : K.Good F.length) :
+    Handled (box F) (low (size (V ⊕ H)) F.length) (high (size (V ⊕ H)) F.length)
+      (K.slot (size (V ⊕ H)) F.length) (K.grip number F.length) :=
+  build_handled number_inj number_lt K good
+
+/-- As long as no part has left the box, the full arrangements with handles are those of the closed
+box. -/
+theorem handled_fits (F : List (Rule (V ⊕ H))) (K : Panel) (good : K.Good F.length)
+    (a : (V ⊕ H) ⊕ Fin F.length → Place) :
+    ((handled F K).Fits a ∧ InBox F a) ↔ (box F).Fits a :=
+  opened_fits (box_handled F K good) a
+
+/-- **The box with handles is the same puzzle as the list of rules.** -/
+theorem handled_same {R : (V → Bool) → Prop} (F : List (Rule (V ⊕ H)))
+    (small : ∀ c, c ∈ F → c.length ≤ 3) (same : SamePuzzle R (Written F)) (K : Panel)
+    (good : K.Good F.length) : SameInside (handled F K) (InBox F) R :=
+  have closed := rules_box F small same
+  opened_same (box_handled F K good) closed.1 closed.2.1
+
+end rules
+
+end PlateHandles
+
+#print axioms PlateHandles.opened_same
+#print axioms PlateHandles.handled_fits
+#print axioms PlateHandles.handled_same
