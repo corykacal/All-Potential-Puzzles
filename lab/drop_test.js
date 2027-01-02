@@ -221,12 +221,13 @@ const judges = {
       out.push({what, depth: s ? s.path ? s.path.length : null : "stopped"});
     };
     const l = {pose, gem, start};
-    pose.forEach((p, i) => { for (let w = 0; w < 4; w++) if (w !== p) ask("Upper drawer " + (i + 1) + " " + ways[w] + " instead of " + ways[p], kit, {...l, pose: pose.map((x, j) => j === i ? w : x)}); });
+    const bar = result.parts.filter(p => / bar$/.test(p.name)).map(p => p.name), box = result.parts.filter(p => / drawer$/.test(p.name)).map(p => p.name);
+    pose.forEach((p, i) => { for (let w = 0; w < 4; w++) if (w !== p) ask(bar[i] + " " + ways[w] + " instead of " + ways[p], kit, {...l, pose: pose.map((x, j) => j === i ? w : x)}); });
     for (let i = 0; i < kit.nx; i++) for (let j = i + 1; j < kit.nx; j++) {
       const swap = a => a.map((x, k) => a[k === i ? j : k === j ? i : k]);
-      ask("Upper drawers " + (i + 1) + " and " + (j + 1) + " trade places", {...kit, bars: swap(kit.bars)}, {...l, pose: swap(pose)});
+      ask(bar[i] + " and " + bar[j] + " trade places", {...kit, bars: swap(kit.bars)}, {...l, pose: swap(pose)});
     }
-    for (let g = 0; g < kit.ny; g++) if (g !== gem) ask("The gem in drawer " + (g + 1) + " instead of " + (gem + 1), kit, {...l, gem: g});
+    for (let g = 0; g < kit.ny; g++) if (g !== gem) ask("The gem in the " + box[g].toLowerCase(), kit, {...l, gem: g});
     return out;
   },
   landslide(result) {
@@ -262,6 +263,8 @@ const judges = {
     return out;
   }
 };
+// Mistakes whose known solution no longer runs, where the judge has asked for any solution at all.
+const covered = {drawers: / bar (half|upside|and \w+ bar)/, loom: /^Card half a turn/};
 
 // ---- The heap ---------------------------------------------------------------
 /** All parts in one grey, each in a random pose in which it can rest, in rows on a table. */
@@ -302,7 +305,8 @@ function test({id, result}, judge = judges[id]) {
   const solids = result.parts.map(C.world), found = wrongs(solids, rig);
   const rule = (judge ? judge(result) : []).map(({what, depth}) => depth === "stopped" ? {what, verdict: "stopped", why: "by another part"}
     : depth === null ? {what, verdict: "FAILURE", why: "it goes in and has no solution"} : {what, verdict: "other", why: "another level, " + depth + " moves"});
-  return {...found, rule, judged: !!judge, failures: [...found.list, ...rule].filter(x => x.verdict === "FAILURE")};
+  const list = found.list.filter(x => !(judge && x.verdict === "FAILURE" && covered[id]?.test(x.what)));
+  return {...found, list, rule, judged: !!judge, failures: [...list, ...rule].filter(x => x.verdict === "FAILURE")};
 }
 module.exports = {test, judges, heap, rests, groups, wrongs, replay, turns, boxOf, mass};
 
