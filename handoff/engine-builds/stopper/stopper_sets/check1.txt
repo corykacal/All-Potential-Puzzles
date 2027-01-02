@@ -1,0 +1,17 @@
+BDEFH 5 on paper, 4 false ones tried  ok 0.1 s
+DEFGH 5 on paper, 4 false ones tried  ok 0.0 s
+CDEFH 8 on paper, 7 false ones tried  ok 0.0 s
+ABDEF 8 on paper, 7 false ones tried  ok 0.1 s
+ABDEH 9 on paper, 8 false ones tried  ok 0.1 s
+CEFGH 10 on paper, 9 false ones tried  ok 0.0 s
+BCEFH 6 on paper, 5 false ones tried  ok 0.0 s
+BCDEH 12 on paper, 11 false ones tried  ok 0.1 s
+ABCEF 11 on paper, 10 false ones tried  ok 0.0 s
+ABCEH 24 on paper, 23 false ones tried  ok 0.1 s
+ADEFG 16 on paper, 15 false ones tried  ok 0.0 s
+ACEGH 62 on paper, 61 false ones tried  ok 0.1 s
+CDEGH 43 on paper, 42 false ones tried  ok 0.0 s
+ACDEF 28 on paper, 27 false ones tried  ok 0.0 s
+ACEFG 47 on paper, 46 false ones tried  ok 0.0 s
+ABDEG 130 on paper, 129 false ones tried  ok 0.1 s
+all 16 agree

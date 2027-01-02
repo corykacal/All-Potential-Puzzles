@@ -105,6 +105,9 @@ class Riding(unittest.TestCase):
             self.assertEqual(r.betti(machine.poses()), [1])
         for machine in (r.three(), r.teams(4), r.teams(5), r.hands(3)):
             self.assertEqual(len(r.collapse(machine.poses())), 1)
+        # walls between the locks add loops
+        for k in (2, 3, 4):
+            self.assertEqual(r.betti(r.hands(k, True).poses()), [1, (k - 1) ** 2])
         # the same number of pieces without lifting keeps one loop, as the pieces on rails do
         self.assertEqual(r.betti(r.teams(5, lift=False).poses()), [1, 1])
 
@@ -128,15 +131,54 @@ class Riding(unittest.TestCase):
         self.assertEqual((count, least, whole), (12, 1, True))
         self.assertTrue(all(map(r.joined, r.solids().values())))
         names = [("x", j) for j in range(3)] + [("h", h) for h in range(3)]
-        count, least, whole = r.test_solids(r.hands(3, True), r.hand_solids(3), names, lambda p: r.hand_state(3, p))
-        self.assertEqual((count, whole), (120, True))
-        self.assertGreaterEqual(least, 1)
-        self.assertTrue(all(map(r.joined, r.hand_solids(3).values())))
+        for pitch, poses in ((1, 72), (2, 120)):
+            machine, parts = r.hands(3, pitch == 2), r.hand_solids(3, pitch)
+            count, least, whole = r.test_solids(machine, parts, names, lambda p: r.hand_state(3, p))
+            self.assertEqual((count, whole), (poses, True))
+            self.assertGreaterEqual(least, 1)
+            self.assertTrue(all(map(r.joined, parts.values())))
+
+    def test_written_coordinates(self):
+        """The tables of the note, typed in by hand."""
+        def cubes(*boxes):
+            out = set()
+            for x, y, z in boxes:
+                spans = [range(v, v + 1) if isinstance(v, int) else range(v[0], v[1] + 1) for v in (x, y, z)]
+                out |= set(product(*spans))
+            return out
+
+        hollow = cubes(((1, 3), (-1, 2), (-1, 1)), ((0, 4), (0, 1), 0), (2, (2, 4), 0), (0, 0, (-6, 0)),
+                       ((-1, 0), 0, (-5, -4)), (4, 0, (-6, 0)), ((4, 5), 0, (-5, -4)))
+        parts = {"1": cubes((0, 0, (-7, 0)), (-1, 0, -4)), "3": cubes((4, 0, (-7, 0)), (5, 0, -4)),
+                 "2": cubes(((1, 3), (-1, 1), (-1, 1))) - cubes(((1, 3), 0, 0)) | cubes((2, (2, 6), 0)),
+                 "rider": cubes(((0, 3), 0, 0)), "housing": cubes(((-2, 6), (-2, 4), (-6, 2))) - hollow}
+        drawn = r.solids()
+        drawn["1"] = r.shift(drawn["1"], (0, 0, 1))                     # drawn with switch 1 on
+        self.assertEqual(parts, drawn)
+        move = lambda b, v: {tuple(a + c for a, c in zip(q, v)) for q in b}
+        for a, b, c, y in product((0, 1), repeat=4):
+            bodies = [move(parts["1"], (0, 0, -a)), move(parts["2"], (0, b, 0)), move(parts["3"], (0, 0, -c)),
+                      move(parts["rider"], (y, b, 0)), parts["housing"]]
+            shared = sum(len(u & v) for u, v in combinations(bodies, 2))
+            self.assertEqual(shared == 0, bool(b or (c if y else a)))
+        for k, pitch in product((2, 3, 4), (1, 2)):
+            e = pitch * (k - 1)
+            hollow = cubes(((-1, e + 1), (-1, 5), 1), ((0, e), (-1, 5), 2), ((0, e), 1, 0), ((0, e), 3, 0))
+            parts = {}
+            for j in range(k):
+                x = pitch * j
+                parts["x", j] = cubes((x, 0, (-3, 0)), (x, 4, (-3, 0)), (x, (0, 4), -3), (x, 2, (-9, -3)))
+                hollow |= cubes((x, 0, (-4, 0)), (x, 4, (-4, 0)), (x, (0, 4), (-4, -3)), (x, 2, (-6, -3)))
+            parts["h", 0] = cubes(((-1, e + 1), (-1, 4), 1)) - cubes(((0, e), 0, 1), ((0, e), 3, 1))
+            parts["h", 1] = cubes((0, 0, (0, 2)), (0, (-1, 1), 2))
+            parts["h", 2] = cubes((0, 3, (0, 2)), (0, (2, 4), 2))
+            parts["housing"] = cubes(((-3, e + 3), (-3, 7), (-6, 4))) - hollow
+            self.assertEqual(parts, r.hand_solids(k, pitch))
 
     def test_assembly(self):
         self.assertTrue(r.assembled())
-        for k in (2, 3, 5):
-            self.assertTrue(r.assembled(k))
+        for k, pitch in product((2, 3, 5), (1, 2)):
+            self.assertTrue(r.assembled(k, pitch))
 
     def test_ranks(self):
         ring = {p for p in product(range(3), repeat=2) if p != (1, 1)}

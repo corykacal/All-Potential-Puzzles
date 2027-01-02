@@ -1,4 +1,4 @@
-"""Checks for research/planar_part_review.md. Run with python -B lab/test_planar_part_review.py"""
+"""Checks for research/universal/planar_part_review.md. Run with python -B lab/test_planar_part_review.py"""
 import os
 import random
 import sys
@@ -32,8 +32,10 @@ class Board(unittest.TestCase):
             self.assertEqual((len(used), len(set(used)), len(last)), (112, 112, 2))
 
     def test_a_corner_can_be_cut(self):
+        """One position less, and the same shape, but no longer a closed surface: one home square sticks out."""
         out = review.report(page_texts=review.CORNER_CUT)[0]
-        self.assertEqual((out["poses"], out["surface"], out["H1"]), (112, True, (0, [2])))
+        self.assertEqual((out["poses"], out["steps"], out["squares"]), (112, 222, 111))
+        self.assertEqual((out["surface"], out["H1"], out["H2"]), (False, (0, [2]), 0))
 
 
 class Proof(unittest.TestCase):
@@ -64,7 +66,7 @@ class Proof(unittest.TestCase):
                     self.assertEqual(review.maps_of_space(near, squares), review.maps_of_presentation(s, words))
 
     def test_groups_with_two_generators(self):
-        for words in ([[1, 2]], [[1, 1], [2, 2]], [[2, 1, 2]]):
+        for words in ([[1, 2]], [[1, 2, -1, -2]]):
             near, squares = review.plan_space(*review.text_plan(2, words))
             self.assertEqual(review.maps_of_space(near, squares), review.maps_of_presentation(2, words))
 
