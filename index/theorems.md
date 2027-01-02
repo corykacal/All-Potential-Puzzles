@@ -41,6 +41,13 @@
 - limits: Logic only. It does not exclude idle loops and it does not build the pieces. A one-way move excludes every machine of this kind.
 - for: M limit
 
+### loops_kept
+- status: lean
+- where: proofs/LoopsKept.lean `every_puzzle_keeps_loops` `rods_keep_loops` `split_keeps_loops` `same_loops` `no_loops` `two_places_fail`
+- says: Every set of legal settings of n two-place pieces has a machine of plates and rods with the same solutions of every visible length and the same loops, so the same fundamental group. A rod slides in two directions and each condition is about one plate and one rod. Each illegal setting costs n+1 hidden plates and n+2 rods. Cutting long rules and giving each short rule one rod keep the loops of any given list of rules. Parts with two places each and conditions about two parts cannot do this.
+- limits: Logic only, with no solids. Loops only, not higher holes. Size follows the number of illegal settings or the length of the rules, not a circuit. Hidden moves are free.
+- for: M
+
 ### clause_mechanism
 - status: written
 - where: research/universal/triangle_selector.md; lab/triangle_selector.py

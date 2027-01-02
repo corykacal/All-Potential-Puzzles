@@ -1,8 +1,90 @@
 /-!
-WORK IN PROGRESS. All theorems below are proved. The text that explains them is not finished.
+Plates and rods keep the loops of a puzzle.
 
-Every puzzle can be rebuilt from parts that only get in each other's way two at a time, and the
-new machine has the same solutions and the same loops.
+Every puzzle can be rebuilt from parts that only get in each other's way two at a time. The new
+machine has the same solutions and the same loops.
+
+The puzzle. It has n pieces with two places each, and any set of positions may be the legal one.
+A move takes one piece to its other place. The position is legal before and after the move.
+
+Loops. A loop is a round trip of the puzzle. Two round trips count as the same when one can be
+deformed into the other in steps. A step cancels a move and its undo, or puts such a pair in, or
+swaps two moves in a row of different pieces when all four positions are legal. So loops up to
+deformation are the fundamental group of the space of positions with every legal square filled in.
+A puzzle has no loops when every round trip deforms to standing still.
+
+The machine. It has plates with two places and rods that slide in two directions. A rod has two
+places in each direction, so four places in all. Each condition is about one plate and one rod.
+The n plates of the puzzle are visible. All other parts are hidden and their moves are free.
+
+What is proved:
+
+* `every_puzzle_keeps_loops`. Every set of legal positions has such a machine, with n + 1 hidden
+  plates and n + 2 rods for each illegal position. The machine shows exactly the legal positions.
+  Every solution can be played between any two states of the machine that show its ends, with no
+  extra visible move. Two plays with the same ends deform into each other exactly when the
+  solutions that they show do.
+* `SameLoops.solutions`. A play with k visible moves exists exactly when the puzzle has a solution
+  with k moves.
+* `rods_keep_loops`. Take rules that name three literals each. A literal asks for one piece to be
+  in one place, and no rule asks for both places of one piece. Every rule gets one rod. Each place
+  of the rod stands for a literal, and the rod can only be there when the literal is true. This
+  machine has the same solutions and the same loops as the puzzle that the rules write.
+* `split_keeps_loops`. A long rule can be cut into blocks that are linked by hidden pieces. This
+  keeps the solutions and the loops as well.
+* `no_loops` and `pairs_major`. If every part has two places and every condition is about two
+  parts, then the machine has no loops.
+* `two_places_fail`. That is why a rod has more than two places. Three pieces that are never all
+  in the same place have a loop. No machine of the kind in `pairs_major` has the same loops.
+* `same_loops`. This is the general reason. Hidden parts keep the loops when three things hold.
+  Over each legal position there is a hidden setting, hidden moves join any two settings, and these
+  moves make no loops. Over each legal move some setting fits both ends, and hidden moves that fit
+  both ends join any two such settings. Over each legal square some setting fits all four corners.
+* `SameLoops.comp`. Machines can be built on machines.
+
+What was known. Gopalan, Kolaitis, Maneva and Papadimitriou, The connectivity of Boolean
+satisfiability (2006, https://arxiv.org/abs/cs/0609072), Section 3, say when rules with hidden
+variables express a set of positions faithfully. Every legal position has a hidden setting, its
+settings are connected, and neighbours share one. These are `fit`, `fill`, `joined` and `edge` in
+`Tight`. The conditions `flat`, `edge_joined` and `square` are added here for the loops.
+
+It is a classical idea that a map keeps the loops when the part over each point is connected and
+has no loops. See Smale, A Vietoris mapping theorem for homotopy (1957,
+https://doi.org/10.1090/S0002-9939-1957-0087106-9), Quillen, Homotopy properties of the poset of
+nontrivial p-subgroups of a group (1978, https://doi.org/10.1016/0001-8708(78)90058-0), and
+Björner, Nerves, fibers and homotopy groups (2003,
+https://doi.org/10.1016/S0097-3165(03)00015-3). `same_loops` proves the version for puzzles by
+moves alone.
+
+Schnider and Weber, A topological version of Schaefer's dichotomy theorem (2023,
+https://arxiv.org/abs/2307.03446), prove that cutting a long clause into short ones keeps the
+shape of the space of solutions, and that this space has trivial homology when each clause has two
+literals. The connected parts of a set that is closed under majority are median graphs. Median
+graphs are the edges of CAT(0) cube complexes, and these have no loops. See Chepoi, Graphs of some
+CAT(0) complexes (2000, https://doi.org/10.1006/aama.1999.0677), and Roller, Poc sets, median
+algebras and group actions (1998, https://arxiv.org/abs/1607.07747). `no_loops` is a proof by moves
+alone.
+
+In this repository, `homotopy` in StepGraphs.lean keeps the loops for puzzles that are graphs, so
+without squares. The notes compact_compiler.md and triangle_selector.md prove in words that
+cutting rules and parts that slide in two directions keep the whole shape. The entry `idle_loop` in
+index/theorems.md says that parts with one direction each and contacts between two parts always
+have a loop of their own for the rule that at least one of three pieces is on. So some part needs a
+second direction. We know of no earlier proof of `every_puzzle_keeps_loops`.
+
+Which loops occur. This paragraph is not proved in Lean. Let K be a finite simplicial complex. Take
+one piece for each corner of K, and call a position legal when the pieces that are on are the
+corners of a face of K. At least one piece must be on. The legal squares and cubes then form the
+cubical subdivision of K, which has the shape of K (Schnider and Weber, Section 2, after Blass and
+Holsztyński). Every finitely presented group is the fundamental group of such a K. So every
+finitely presented group is the group of loops of a machine of plates and rods.
+
+Not covered. This file is about logic. It builds no solid parts and says nothing about guides,
+clearance or friction. PlatesOnRods.lean builds solid blocks that follow rules of this kind, but
+the two files are not joined. The theorems are about loops and not about holes of higher dimension.
+The number of parts follows the number of illegal positions or the length of the given rules, and
+not the size of a circuit. CompactMachine.lean has small machines for small circuits, but it says
+nothing about their loops. Hidden moves are not counted.
 -/
 
 namespace LoopsKept
@@ -344,6 +426,19 @@ theorem seen_same (h : look e t = look e s) (a : List (I → Bool)) :
 theorem seen_new (h : look e t ≠ look e s) (a : List (I → Bool)) :
     seen e s (t :: a) = look e t :: seen e t a := by
   simp only [seen, if_neg h]
+
+/-- One walk after another shows one walk after another. So `seen` respects the product of loops.
+With `lift` and `loops` of `SameLoops` this says that the machine and the puzzle have the same
+fundamental group. -/
+theorem seen_append {S : (I → Bool) → Prop} {x y : I → Bool} {a : List (I → Bool)}
+    (w : Walk S x a y) (b : List (I → Bool)) :
+    seen e x (a ++ b) = seen e x a ++ seen e y b := by
+  induction w with
+  | stop _ => rfl
+  | @move x y z a _ _ _ ih =>
+    by_cases h : look e y = look e x
+    · rw [List.cons_append, seen_same h, seen_same h, ih]
+    · rw [List.cons_append, seen_new h, seen_new h, ih, List.cons_append]
 
 theorem seen_comp (e : V → I) (f : I → M) : ∀ (a : List (M → Bool)) (s : M → Bool),
     seen (fun v => f (e v)) s a = seen e (look f s) (seen f s a)
@@ -1512,3 +1607,11 @@ theorem two_places_fail [Listed I] (C : J → Bool → Bool → Prop) (p q : J �
   exact absurd (turns_keep d ring.first) (by decide)
 
 end LoopsKept
+
+#print axioms LoopsKept.every_puzzle_keeps_loops
+#print axioms LoopsKept.SameLoops.solutions
+#print axioms LoopsKept.rods_keep_loops
+#print axioms LoopsKept.split_keeps_loops
+#print axioms LoopsKept.same_loops
+#print axioms LoopsKept.no_loops
+#print axioms LoopsKept.two_places_fail
