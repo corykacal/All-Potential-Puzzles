@@ -49,7 +49,16 @@ Searched without a match: a cube that is solved when all its bars are flush, sli
 | 2 | 23 | 70 to 83 | 187 to 691 |
 | 3 | 25 to 28 | 65 to 102 | 66 to 966 |
 
-- **Pushing in whatever moves** solves 3 to 20 percent of positions scrambled with 60 random pushes.
+- **Pushing inwards only never closes a start that is handed out.** An inward push always makes less stick out, so one pass through the positions in that order settles every sequence exactly. Share of hand scrambles (60 random pushes, mean of seeds 1 to 6) that inward pushes can close:
+
+| Level | Any inward pushes, best order and lengths | Each plate as far in as it goes, best order | Random inward pushes | Handed out starts, all three ways |
+| --- | --- | --- | --- | --- |
+| 0 | 6% | 6% | 5% | 0% |
+| 1 | 12% | 11% | 10% | 0% |
+| 2 | 16% | 15% | 12% | 0% |
+| 3 | 17% | 17% | 14% | 0% |
+
+  `scrambles` in make.js throws the easy ones away. `test.js` lets an independent player push inwards at random and as far as possible: it wins at the rates above on unfiltered scrambles and never on filtered ones.
 - **Scrambling by hand works but is mild.** After 60 random pushes the cube is typically 6 to 14 pushes from solved, well short of the farthest start.
 
 The pictures show level 1, seed 1: 17 pushes, 52 positions, and only the yellow plate can move first.

@@ -4,6 +4,7 @@
 // the length asked for, real choices on the way, a hand scramble that ends far from the cube,
 // and little luck for someone who only pushes inwards. What is not allowed: loose bits of wall,
 // and walls or openings that touch only at a corner, because such a plate could not be printed.
+// A start is handed out only when no sequence of inward pushes closes the cube from it.
 "use strict";
 const C = require("./cube.js"), {R} = C;
 
@@ -31,8 +32,29 @@ function score(d, want, least = -Infinity, mix = C.settled) {
   const q = C.quality(G, G.size - 1, 2);
   s += 6 * Math.min(.75, q.live) - .5 * Math.max(0, q.dull - 3);
   if (s + 8 < least) return s;
-  const chance = mix(G), luck = C.greedy(G), lucky = chance.reduce((a, p, i) => a + p * luck[i], 0);
+  const chance = mix(G), lucky = C.blind(G, chance).any;
   return s + 8 * Math.min(1, C.quantile(G.left, chance, .5) / (want * .5)) - 8 * Math.max(0, lucky - .05);
+}
+
+/** The farthest position that stays open however one pushes inwards. */
+function start(G) {
+  const {any} = C.inward(G), s = any.lastIndexOf(0);
+  return s < 0 ? null : G.at[s];
+}
+/** Seeded hand scrambles: random pushes, never the same bar twice in a row. Those that somebody
+ *  could close by pushing inwards only are thrown away, unless all are asked for. */
+function scrambles(d, seed, count, pushes = 60, all = false) {
+  const G = C.graph(d), {any} = C.inward(G), dice = R.random(seed), list = [];
+  let tried = 0;
+  for (; list.length < count && tried < 100 * count; tried++) {
+    let s = 0;
+    for (let k = 0, last = -1; k < pushes; k++) {
+      const other = G.next[s].filter(x => x[1] !== last), ways = other.length ? other : G.next[s];
+      [s, last] = ways[dice(ways.length)];
+    }
+    if (all || !any[s]) list.push(G.at[s]);
+  }
+  return {list, tried};
 }
 
 /** One run of the search from one seed. */
@@ -57,16 +79,16 @@ function make(goal, seed, {runs = 4, steps = 8000} = {}) {
   let best = null, top = -Infinity;
   for (let k = 0; k < runs || !best && k < 4 * runs; k++) {
     const d = anneal(goal, seed * 1009 + k, steps).design, G = C.graph(d);
-    if (flaws(d)) continue;
-    const off = R.ln(C.effort(G, G.size - 1, 60)[1] / goal.effort);
+    if (flaws(d) || !start(G)) continue;
+    const off = R.ln(C.effort(G, C.find(G, start(G)), 60)[1] / goal.effort);
     const s = score(d, goal.want, -Infinity, x => C.scramble(x, 60)) - 3 * Math.abs(off);
-    if (s > top) { top = s; best = {...d, seed, start: G.at[G.size - 1]}; }
+    if (s > top) { top = s; best = {...d, seed, start: start(G)}; }
   }
   if (!best) throw Error("No printable design for this seed");
   return best;
 }
 
-module.exports = {LEVELS, trim, flaws, score, anneal, make};
+module.exports = {LEVELS, trim, flaws, score, start, scrambles, anneal, make};
 
 if (require.main === module) {
   const [level = 2, seed = 1, stops] = process.argv.slice(2).map(Number), goal = {...LEVELS[level], ...stops && {m: stops}};

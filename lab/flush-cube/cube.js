@@ -1,5 +1,4 @@
 // Flush Cube: bars along x, y and z that hold each other, solved when the block is a cube.
-// Still missing: a second solver as an independent test.
 //
 // A design is {n, m, home, pairs, rule}. Every bar stops at 0..m-1 and home is
 // the stop where it is flat. pairs[k] = [a, b] are two bars that touch: bar a
@@ -113,15 +112,28 @@ function settled(G) {
   return Float64Array.from(G.next, out => out.length / all);
 }
 
-/** Chance to finish from each position by pushing whatever moves inwards, at random, and never outwards. */
-function greedy(G) {
-  const luck = new Float64Array(G.size), order = Array.from({length: G.size}, (_, s) => s).sort((a, b) => G.seen[a] - G.seen[b]);
-  for (const s of order) {
-    if (G.win[s]) { luck[s] = 1; continue; }
-    const inward = G.next[s].filter(x => G.seen[x[0]] < G.seen[s]);
-    for (const [t] of inward) luck[s] += luck[t] / inward.length;
+/** What pushing only inwards can do from every position. Such a push always makes less stick out,
+ *  so going through the positions in that order settles every sequence exactly, without trials.
+ *  any: some sequence of inward pushes, each of any length, closes the cube.
+ *  full: some order closes it with every bar pushed as far in as it goes.
+ *  luck: the chance to close it with random inward pushes until none is left. */
+function inward(G) {
+  const any = new Uint8Array(G.size), full = new Uint8Array(G.size), luck = new Float64Array(G.size);
+  for (const s of Array.from({length: G.size}, (_, k) => k).sort((a, b) => G.seen[a] - G.seen[b])) {
+    if (G.win[s]) { any[s] = full[s] = luck[s] = 1; continue; }
+    const ways = G.next[s].filter(x => G.seen[x[0]] < G.seen[s]), end = Array(G.n).fill(-1);
+    for (const [t, i] of ways) {
+      any[s] |= any[t]; luck[s] += luck[t] / ways.length;
+      if (end[i] < 0 || G.seen[t] < G.seen[end[i]]) end[i] = t;
+    }
+    for (const t of end) if (t >= 0) full[s] |= full[t];
   }
-  return luck;
+  return {any, full, luck};
+}
+/** The three shares of the scrambles in `chance` that pushing inwards closes. */
+function blind(G, chance, I = inward(G)) {
+  const share = list => chance.reduce((sum, p, s) => sum + p * list[s], 0);
+  return {any: share(I.any), full: share(I.full), luck: share(I.luck)};
 }
 
 /** The value that a share p of the chances stays at or below. */
@@ -184,20 +196,19 @@ function quality(G, start = G.size - 1, tries = 4, deep = 3) {
 }
 
 /** The numbers we compare designs with. mixed: pushes back to the cube after a hand scramble of
- *  20 and of 60 pushes, as [easy tenth, middle, hard tenth]. lucky: chance that such a scramble
- *  falls to someone who only pushes inwards. effort: from the farthest position and from a
- *  typical scrambled one. */
+ *  20 and of 60 pushes, as [easy tenth, middle, hard tenth]. blind: the shares of those scrambles
+ *  that pushing inwards closes, see above. effort: from the start and from a typical scramble. */
 function measure(d, runs = 200) {
-  const G = graph(d), luck = greedy(G), mixed = {}, lucky = {};
+  const G = graph(d), start = d.start ? find(G, d.start) : G.size - 1, mixed = {}, blinds = {};
   for (const k of [20, 60]) {
     const chance = scramble(G, k);
     mixed[k] = [.1, .5, .9].map(p => quantile(G.left, chance, p));
-    lucky[k] = chance.reduce((sum, p, s) => sum + p * luck[s], 0);
+    blinds[k] = blind(G, chance);
   }
   const typical = G.left.findIndex(x => x === mixed[60][1]);
-  return {depth: G.depth, states: G.size, mixed, lucky, ...quality(G),
-    effort: effort(G, G.size - 1, runs), typical: effort(G, typical, runs),
+  return {depth: G.left[start], states: G.size, mixed, blind: blinds, ...quality(G, start),
+    effort: effort(G, start, runs), typical: effort(G, typical, runs),
     corners: d.rule.map(r => R.corners(r, d.m)).reduce((a, b) => a + b)};
 }
 
-module.exports = {R, LAYOUT, space, code, stops, graph, find, solve, replay, scramble, settled, greedy, quantile, from, effort, quality, measure};
+module.exports = {R, LAYOUT, space, code, stops, graph, find, solve, replay, scramble, settled, inward, blind, quantile, from, effort, quality, measure};
