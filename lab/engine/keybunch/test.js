@@ -10,7 +10,9 @@
 //   6. cases that must fail do fail
 "use strict";
 const assert=require("node:assert"),{load,rigOf}=require("../load.js");
-const engine=seed=>level=>load(__dirname,{seed,level}).result;
+// test_site.js runs the same checks on the files of the website.
+const from=process.argv.includes("--site")?"keybunch":__dirname;
+const engine=seed=>level=>load(from,{seed,level}).result;
 
 // ---- 1. Second solver. Places are strings, heights are Sets, and a key moves
 // half a stop at a time. At a half stop the ring touches both stops. The third
@@ -79,7 +81,7 @@ function leaning(q,{gap=.35,worn=.3,slack=.76,most=30,others=false}={}) {
 }
 
 const copy=q=>JSON.parse(JSON.stringify(q)),{solve,recut,ready,sturdy,levels,bases,read}=KeyBunchOf();
-function KeyBunchOf() { load(__dirname,{seed:42,level:0}); return globalThis.KeyBunch; }
+function KeyBunchOf() { load(from,{seed:42,level:0}); return globalThis.KeyBunch; }
 let count=0; const rows=[];
 const same=q=>{ const n=solve(q).slides; assert(Number.isFinite(n),"no way out"); assert.equal(second(q).slides,n,"two solvers"); count++; return n; };
 bases.map(read).forEach(same);

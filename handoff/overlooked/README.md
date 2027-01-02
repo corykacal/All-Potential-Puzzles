@@ -60,7 +60,7 @@ The most useful correction in `cites2` is the entry `motion_gadgets`. Theorem 5.
 
 What the tests found:
 
-- **The Key Bunch on the website is behind the one in `lab/`.** It builds nothing for Expert seed 2749 and cuts keys that were never tried as a loose print. `tests/website/docs_fixes.patch` repairs it, and the test passes with it. It is not part of `merged.patch`.
+- The Key Bunch of the website was behind the one in `lab/`. This is repaired, and `lab/engine/keybunch/test_site.js` checks it.
 - Flush Cube fails the shared print check: overhangs in the core and a strip 0.2 mm wide on plate X.
 - Two tests of Drawers fail on main. `tests/INTEGRATE.md` has the details.
 
