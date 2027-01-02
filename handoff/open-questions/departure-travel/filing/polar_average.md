@@ -2,11 +2,7 @@
 
 ## research/open_questions.md, section "Exact departure and affordable paths"
 
-Delete the row "Price of repeatable quaternionic frames". Reason: the exact factor is 15π/32, so the average over polar frames is sharp. Proof in research/travel/polar_average.md.
-
-If a remaining question is wanted in its place:
-
-| [A single hardest route for a quaternionic frame](travel/polar_average.md) | The worst travel factor with advance notice over the four-sphere is exactly 15π/32. Finite tours of circular arcs approach it. | (cost) Does one request attain the value? Bound the number of arcs needed to force a factor within ε of it. |
+Delete the row "Price of repeatable quaternionic frames". Reason: the exact factor is 15π/32, so the average over polar frames is sharp, and no single request attains it. Proof in research/travel/polar_average.md. What remains is the number of arcs, and filing/arc_number.md has one row for both prices.
 
 ## research/travel/frame_price.md, table at the top
 
@@ -16,17 +12,19 @@ Replace the second row of the table by:
 
 ## research/README.md, row "How tight is the price of steering a frame?"
 
-| How tight is the price of steering a frame? | [Exactly 15π/32 for the quaternionic frame](travel/polar_average.md) and [estimates for the globe](travel/frame_price.md) |
+| How tight is the price of steering a frame? | [Exactly 15π/32 for the quaternionic frame](travel/polar_average.md) and [exactly 1.32269 for the globe](travel/frame_exact.md) |
+
+If research/travel/frame_exact.md is not filed, link [the globe estimates](travel/frame_price.md) in the second half.
 
 ## research/families.csv
 
-polar_average,Exact travel price of a quaternionic frame,travel/polar_average.md,One real plane for a whole circle,motion,quaternionic frames over the four sphere,follow a path known in advance,repeat poses on returns,minimize uniform worst case length,travel factor,proof,the worst factor is exactly fifteen pi over thirty two and pi over two for an SU(2) frame over the two sphere,rectifiable paths in normalized metrics with no bound on the number of arcs and attainment by one request open,frame_price spine_travel globe_control
+polar_average,Exact travel price of a quaternionic frame,travel/polar_average.md,One real plane for a whole circle,motion,quaternionic frames over the four sphere,follow a path known in advance,repeat poses on returns,minimize uniform worst case length,travel factor,proof,the worst factor is exactly fifteen pi over thirty two and pi over two for an SU(2) frame over the two sphere,rectifiable paths in normalized metrics and never attained by one request but no bound on the number of arcs,frame_price spine_travel globe_control
 
-In the row frame_price the limit field can end with "quaternionic constant settled in polar_average and globe constant still unknown".
+In the row frame_price the limit field can end with "exact constants in polar_average and frame_exact".
 
 ## index/lean.csv
 
-HalfTurnLoop,loop average,A labelled loop that returns to the opposite label costs at least half a turn and so does the average over copies of the loop,,
+HalfTurnLoop,loop average,A labelled loop that returns to the opposite label costs at least half a turn and so does the average over copies of the loop,,cost
 
 ## index/known.md
 
@@ -36,7 +34,7 @@ No entry.
 
 ### great_circles_only
 - tried: Prove the exact travel price of a quaternionic frame from great circles alone, with the known law of the discrepancy between antipodes.
-- why: The polar frame is not stationary for that relaxed problem. On a great circle at inclination e the sum of the slopes at opposite points would have to be constant, and it is not. So those tests alone stop strictly below 15π/32.
+- why: The polar labels are not stationary among labellings with the same antipodal law, so the relaxed minimum lies strictly below 15π/32.
 - where: research/travel/polar_average.md
 - instead: Use circles of every size. One real plane of the quaternionic plane serves each circle and gives half a turn per lap.
-- for: M
+- for: cost

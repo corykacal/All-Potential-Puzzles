@@ -1,0 +1,7 @@
+'PlateTilt.start' depends on axioms: [propext, Quot.sound]
+'PlateTilt.finish' depends on axioms: [propext, Quot.sound]
+'PlateTilt.footprint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTilt.chamber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTilt.left_arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTilt.right_arm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PlateTilt.common_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

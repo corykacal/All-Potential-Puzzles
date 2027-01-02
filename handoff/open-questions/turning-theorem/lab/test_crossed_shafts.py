@@ -98,8 +98,7 @@ class CrossedShaftTests(unittest.TestCase):
     def test_whole_box_plays_the_rules(self):
         for name in PUZZLES:
             box = Box(*PUZZLES[name])
-            starts = box.settings()
-            for start in starts if name != "two_dials" else starts[:4]:
+            for start in box.settings():
                 best, _ = search(box, start)
                 self.assertEqual(best, box.distances(start), (name, start))
         best, _ = search(Box(*PUZZLES["cam_bank"]), (0, 0, 0, 0))

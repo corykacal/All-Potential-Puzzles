@@ -4,7 +4,7 @@ python -B lab/run_tests.py                    everything, two files at a time
 python -B lab/run_tests.py relay lab/engine   only files with one of these words in the path
 python -B lab/run_tests.py --kind js          only JavaScript, or --kind python
 python -B lab/run_tests.py --list             show the files and how each is started
-python -B lab/run_tests.py --jobs 4 --limit 900 --save out
+python -B lab/run_tests.py --jobs 4 --limit 1800 --save out
 
 A file fails when it stops with an error, runs no test or passes the time limit
 in seconds. A file that needs a program or package this computer lacks is listed
@@ -26,16 +26,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = {".py": re.compile(r"test(_.*)?\.py$|verify_.*\.py$"),
          ".js": re.compile(r"test(_.*)?\.js$|.*\.test\.js$")}
-# Checkers with other names. One that needs arguments has them here.
-ALSO = {"lab/trapdoor-lantern/trapdoor/cad/verify.js": []}
+# Checkers with other names, and the folders they read. Each run gets copies of
+# these folders, because verify.py writes its findings into them.
+ALSO = {"lab/trapdoor-lantern/trapdoor/cad/verify.js": [], "verify.py": ["Relay", "Switchback"]}
 # Copies that wait for filing. A word that names the folder still finds them.
 HELD = "handoff/"
-SKIP_FOLDERS = {"node_modules", "__pycache__", "out"}
+SKIP_FOLDERS = {"node_modules", "__pycache__"}
 BROWSER = {"lab/trapdoor-lantern/lantern/play/test_page.js", "lab/trapdoor-lantern/trapdoor/play/test.js"}
 # Module name and the package to install. Anything else that is missing is a failure.
 PYTHON_PACKAGES = {"numpy": "numpy", "scipy": "scipy", "regina": "regina", "z3": "z3-solver", "cadquery": "cadquery",
                    "pysat": "python-sat", "trimesh": "trimesh", "shapely": "shapely", "manifold3d": "manifold3d"}
 NODE_PACKAGES = {"manifold-3d", "three", "playwright"}
+RUNNING = set()
 
 
 def find(words=(), kind=None, root=ROOT):
@@ -59,12 +61,12 @@ def find(words=(), kind=None, root=ROOT):
 def command(path, root=ROOT):
     """The command for one file, and the folder it runs in."""
     if path.endswith(".js"):
-        return ["node", str(root / path), *ALSO.get(path, [])], root
+        return ["node", str(root / path)], root
     text = (root / path).read_text(encoding="utf-8")
     if "TestCase" in text and "__main__" not in text:
         # Started directly, such a file would define its tests, run none and pass.
         return [sys.executable, "-B", "-m", "unittest", Path(path).stem], (root / path).parent
-    return [sys.executable, "-B", str(root / path), *ALSO.get(path, [])], root
+    return [sys.executable, "-B", str(root / path)], root
 
 
 def missing(path, output=""):
@@ -80,7 +82,7 @@ def missing(path, output=""):
         if hit and hit[1] in PYTHON_PACKAGES:
             return f"Python package {PYTHON_PACKAGES[hit[1]]}"
         return ""
-    hit = re.search(r"^Error: Cannot find module '([^']+)'", output, re.M)
+    hit = re.search(r"^Error(?: \[ERR_MODULE_NOT_FOUND\])?: Cannot find (?:module|package) '([^']+)'", output, re.M)
     name = Path(hit[1]).name if hit else ""
     return f"Node package {name}" if name in NODE_PACKAGES else ""
 
@@ -103,19 +105,23 @@ def run(path, limit, root=ROOT):
     if lack:
         return path, "not run", 0.0, "needs " + lack, ""
     line, folder = command(path, root)
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
     start = time.monotonic()
     late = False
-    with tempfile.TemporaryFile() as log:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as scratch, tempfile.TemporaryFile() as log:
+        for name in ALSO.get(path, []):
+            line.append(str(shutil.copytree(root / name, Path(scratch) / name)))
+        # SHOTS is where the browser tests put their pictures.
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8", SHOTS=str(Path(scratch) / "shots"))
         process = subprocess.Popen(line, cwd=folder, env=env, stdin=subprocess.DEVNULL, stdout=log,
                                    stderr=subprocess.STDOUT, start_new_session=os.name != "nt")
+        RUNNING.add(process)
         try:
             process.wait(limit)
         except subprocess.TimeoutExpired:
             late = True
         finally:
-            if process.poll() is None:
-                stop(process)
+            stop(process)
+            RUNNING.discard(process)
         log.seek(0)
         output = log.read().decode("utf-8", "replace")
     seconds = time.monotonic() - start
@@ -132,12 +138,22 @@ def run(path, limit, root=ROOT):
     return path, "pass", seconds, f"left out {part[1]} of its own tests" if part else "", output
 
 
+def gist(output, lines=12):
+    """The lines that say what failed. Node prints its counts last, so its failures need a search."""
+    text = output.strip().splitlines()
+    named = []
+    for i, line in enumerate(text):
+        if re.match(r"\s*(not ok|FAIL|error:|\w*Error\b|✖)", line):
+            named += text[i:i + 4] if line.endswith("|-") else [line]
+    return named[:lines] if len(named) > 1 else [*named, *text[-lines:]]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("words", nargs="*", help="run files whose path holds one of these")
     parser.add_argument("--kind", choices=["python", "js"])
     parser.add_argument("--jobs", type=int, default=2)
-    parser.add_argument("--limit", type=float, default=600, metavar="SECONDS", help="for each file (600)")
+    parser.add_argument("--limit", type=float, default=900, metavar="SECONDS", help="for each file (900)")
     parser.add_argument("--save", type=Path, metavar="FOLDER")
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args(argv)
@@ -155,18 +171,24 @@ def main(argv=None):
         args.save.mkdir(parents=True, exist_ok=True)
     results = []
     with ThreadPoolExecutor(max(1, args.jobs)) as pool:
-        for job in as_completed([pool.submit(run, path, args.limit) for path in paths]):
-            path, status, seconds, reason, output = result = job.result()
-            results.append(result)
-            print(f"{status:<8}{seconds:7.1f} s  {path}" + (f"  ({reason})" if reason else ""), flush=True)
-            if args.save:
-                (args.save / (path.replace("/", "__") + ".txt")).write_text(output, encoding="utf-8")
+        try:
+            for job in as_completed([pool.submit(run, path, args.limit) for path in paths]):
+                path, status, seconds, reason, output = result = job.result()
+                results.append(result)
+                print(f"{status:<8}{seconds:7.1f} s  {path}" + (f"  ({reason})" if reason else ""), flush=True)
+                if args.save:
+                    (args.save / (path.replace("/", "__") + ".txt")).write_text(output, encoding="utf-8")
+        except KeyboardInterrupt:
+            pool.shutdown(wait=False, cancel_futures=True)
+            for process in list(RUNNING):
+                stop(process)
+            raise
     results.sort()
     failed = [r for r in results if r[1] == "FAIL"]
     absent = [r for r in results if r[1] == "not run"]
     for path, _, _, reason, output in failed:
         print(f"\n== {path}: {reason}")
-        print("\n".join("   " + line[:200] for line in output.strip().splitlines()[-12:]))
+        print("\n".join("   " + line[:200] for line in gist(output)))
     if absent:
         print("\nNot run:")
         for path, _, _, reason, _ in absent:
