@@ -52,9 +52,38 @@ No kit of this kind stays small. There are 2^(2ⁿ) sets of positions and each n
 
 ## How many loose parts are needed
 
-- None: two solids only exclude pairs of places. Then every rule is about two pieces, and a rule about three pieces is out of reach.
-- One: not enough when every push is one cell long. [OneKey.lean](../../proofs/OneKey.lean) proves it for the puzzle with seven pieces in which one or two are pushed in. Longer pushes change the answer, see [One loose key](../open_questions.md#universal-theorem) among the open questions.
-- Two: always enough, by the theorem above.
+The answer depends on how far a plate slides in one push.
+
+- **None.** Two solids only exclude pairs of places. Then every rule is about two pieces, and a rule about three pieces is out of reach.
+- **One, with pushes of one cell.** Not enough. [OneKey.lean](../../proofs/OneKey.lean) proves it as `one_key`. No box with seven plates and one loose key of any shape is the puzzle in which one or two of seven pieces are pushed in.
+- **One, with longer pushes.** Enough for every list of single moves, together with a fixed card that is exchanged from puzzle to puzzle. The loose bar has to stay level. If one end could drop alone, its slider would come free. This is the tray in [One bar and a punched card](punched_card.md), a written result without a Lean proof.
+- **Two.** Always enough, already with pushes of one cell, by the theorem above.
+
+### A key with cams for longer pushes
+
+With pushes of two or more cells there is also a box without a card. The plates are the same for all puzzles and only the loose key is exchanged. This is a construction. Programs checked small cases, and there is no complete proof.
+
+**Parts.** The plates are closed rings on one line, and they slide along this line. The key is a shaft through all rings. It has two places along the line, layer 0 and layer 1, one cell apart. Across the line it has places (Y, Z). Each ring has pins on the inside. The shaft carries cams, which stop the pins.
+
+**Table.** Write a position as a binary number c, with a 1 for every piece that is pushed in. A push is L cells long. Let d be the number of cells by which the shaft is ahead of ring i. At the place (Y, Z) the cams leave ring i free in these cases only, all with Z ≤ Y:
+
+| d | Layer and ring | Free when |
+| --- | --- | --- |
+| 0 | layer 0, pulled out | Y = 2c(x) for an allowed position x with piece i out |
+| -L | layer 0, pushed in | Y = 2c(x) for an allowed position x with piece i in |
+| 1 | layer 1, pulled out | Z = 2c(y) for an allowed position y with piece i out |
+| 1 - L | layer 1, pushed in | Z = 2c(y) for an allowed position y with piece i in |
+| -L to 1 | both layers, every depth | the place is a gate for ring i |
+
+A gate for ring i is a place with Y = 2c(x) and Z = 2c(y), where x and y are allowed and y is x with piece i pulled out.
+
+**Why it should work.** At Y = Z = 2c(x) both layers show x, and the key can change its layer. In layer 0 it can then run along the row of x, and in layer 1 along the column of x. For a move between x and y the row of one and the column of the other meet in a gate. There one ring can slide from end to end while all others are held. A ring can also give way by one cell at an end, because it then meets the shaft as it would in the other layer. In all checked cases this leads to no other position.
+
+**Why the length matters.** A ring and the shaft only notice how they stand to each other. With pushes of one cell, layer 0 with the ring pulled out looks the same as layer 1 with the ring pushed in. With longer pushes these are two different places, and each gets a cam of its own.
+
+**Checks.** For pushes of two and of three cells a program played the table for all 273 nonempty sets of allowed positions with one, two or three pieces. It also let groups of parts move together. Every box was the same puzzle. For one and two pieces it built the shaft and the rings from unit cubes. Each was one connected piece, and together they gave exactly the table. With pushes of one cell the same table fails for all 273 sets. The program is not kept here. The table above is all it needs.
+
+**Limits.** The shaft needs 2ⁿ⁺¹ - 1 places in each direction across the line. How it gets into the closed rings, and how it is exchanged, is not settled. The punched card avoids this, because its bar slides onto the tray from the side.
 
 ## Checks
 

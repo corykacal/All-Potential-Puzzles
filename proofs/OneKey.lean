@@ -1,19 +1,21 @@
 /-!
-# One loose key is not enough
+# With pushes of one cell, one loose key is not enough
 
-WORK IN PROGRESS. Everything in the list below is proved. The remark on longer pushes at the end of
-this text is not proved here yet.
+This theorem is about pushes of ONE cell. Every plate has two places, and they are one cell apart.
+For longer pushes the answer is different. There one loose bar and a fixed card play every list of
+moves of single sliders, as long as the bar stays level. That is a written result without a Lean
+proof. It is the entry `punched_card` in index/theorems.md.
 
 A box holds plates that the player slides. One more part, the key, lies loose inside. All parts are
 solids made of unit cubes. The only rule is that two parts never share a cell and no part leaves the
-room of the box. Each plate slides along an axis of its own and has two places, one cell apart. The
-plates show a position of a puzzle that has one piece with two places for every plate.
+room of the box. Each plate slides along an axis of its own. The plates show a position of a puzzle
+that has one piece with two places for every plate.
 
 Two loose parts are always enough. `universal_box` in UniversalBox.lean gives one box with plates, a
-comb and a key that makes every puzzle with two-place pieces. This file shows that one loose part is
-not enough. Take seven pieces and allow a position exactly when one or two of them are pushed in. No
-box with seven plates and one key is this puzzle, whatever shapes the parts have. So two is the exact
-number for plates that slide by one cell.
+comb and a key that makes every puzzle with two-place pieces. Its pushes are one cell long too. This
+file shows that one loose part is not enough for such pushes. Take seven pieces and allow a position
+exactly when one or two of them are pushed in. No box with seven plates and one key is this puzzle,
+whatever shapes the parts have. So two is the exact number for plates that slide by one cell.
 
 The box is the same puzzle when two things hold. The plates can show exactly the allowed positions.
 For every number k, a play with exactly k plate moves joins two arrangements exactly when the puzzle
@@ -21,10 +23,11 @@ has a solution with k moves. Moves of the key alone are free and are not counted
 
 ## What is proved
 
-* `one_key`: the theorem above, for seven or more plates. Every part may have any shape and may even
-  fall into several pieces. The theorem also covers steps in which a group of parts slides together,
-  such as the key and some plates. A step that moves m plates counts as m moves. A key without cells
-  is allowed too, so a box without loose parts is covered.
+* `one_key`: the theorem above, for seven or more plates. Each push is one cell long and may go
+  either way along its axis. Every part may have any shape and may even fall into several pieces.
+  The theorem also covers steps in which a group of parts slides together, such as the key and some
+  plates. A step that moves m plates counts as m moves. A key without cells is allowed too, so a box
+  without loose parts is covered.
 * `one_key_two_axes`: when the plates use only two of the three axes, five plates are enough for the
   same conclusion. Here parts move one at a time.
 * `five_regions`: in the plane grid there are no five connected regions that are joined two by two by
@@ -34,15 +37,17 @@ has a solution with k moves. Moves of the key alone are free and are not counted
 
 ## Why it is true
 
-1. Every two plates show all four joint positions in the puzzle. So the plates never touch each other
-   or the box, and only the key decides which positions are legal (`quiet`).
-2. The key never leaves two plates free at once. Otherwise both could be pulled out and both could be
-   pushed in, and one of the two results has no piece in or three pieces in (`two_free`).
+1. Every two plates show all four joint positions in the puzzle. So the plates never touch each
+   other or the box, and only the key decides which positions are legal (`quiet`).
+2. The key never leaves two plates free at once. Otherwise both could be pulled out and both could
+   be pushed in, and one of the two results has no piece in or three pieces in (`two_free`).
 3. Let the key slide one cell along the axis of a plate that stands still. A plate and the key keep
-   their contact when both move together. So the plate is free in both places before the step or after
-   it (`free_twice`). With three plates on this axis two of them are free at once. So the key never
-   slides along an axis with three plates (`no_slide`). If a plate carries the key along, another
-   plate with the same direction leads to the same contradiction (`no_carry`).
+   their contact when both move together. So the plate is free in both places before the step or
+   after it (`free_twice`). With three plates on this axis two of them are free at once. So the key
+   never slides along an axis with three plates (`no_slide`). If a plate carries the key along,
+   another plate with the same direction leads to the same contradiction (`no_carry`). This is where
+   the length of a push matters. A step of the key by one cell changes the contact as much as a whole
+   push of the plate. With longer pushes it does not.
 4. Seven plates on three axes put three plates on one axis. So the key stays in one plane while one
    piece or none moves (`level_together`).
 5. Take five plates. The places of the key with one of them in are five connected regions of the
@@ -54,9 +59,9 @@ has a solution with k moves. Moves of the key alone are free and are not counted
 Steps 4 and 5 end in the classical fact that five points cannot all be joined in the plane without a
 crossing. The proof here counts crossings with rays modulo two, in the spirit of van Kampen, Hanani
 (1934) and Tutte (1970). A. Skopenkov, Invariants of graph drawings in the plane (2018,
-https://arxiv.org/abs/1805.10237), Section 1.4, gives a short proof of this kind for polygonal lines.
-No version for walks in a grid was found. P. Nguyen and S. Cook, The complexity of proving the
-discrete Jordan curve theorem (2010, https://arxiv.org/abs/1002.2954), use a related count of
+https://arxiv.org/abs/1805.10237), Section 1.4, gives a short proof of this kind for polygonal
+lines. No version for walks in a grid was found. P. Nguyen and S. Cook, The complexity of proving
+the discrete Jordan curve theorem (2010, https://arxiv.org/abs/1002.2954), use a related count of
 crossings in grid columns.
 
 Graphs that describe which connected sets of the plane meet are called string graphs. F. W. Sinden,
@@ -64,8 +69,8 @@ Topology of thin film RC-circuits (1966, https://doi.org/10.1002/j.1538-7305.196
 G. Ehrlich, S. Even and R. E. Tarjan, Intersection graphs of curves in the plane (1976,
 https://doi.org/10.1016/0095-8956(76)90022-8), show that not every graph is one. Put a new point on
 every edge of a graph. The result is a string graph exactly when the graph can be drawn without
-crossings. This was read in a summary and not in the papers. `five_regions` is the case of five points
-with all ten edges.
+crossings. This was read in a summary and not in the papers. `five_regions` is the case of five
+points with all ten edges.
 
 No earlier theorem was found on how many loose parts a puzzle needs. In this library
 `one_hidden_bar` in PairGates.lean is the neighbour in one dimension. One hidden straight bar never
@@ -73,13 +78,14 @@ enforces that at least one of three or more two-place switches is on.
 
 ## What is not covered
 
+Pushes of more than one cell are not covered, and the answer changes there, as said at the top.
+
 Turning parts and gaps between the parts are not covered. Continuous sliding is not treated here.
 `glide_iff_whole` in GridMotion.lean turns it into whole steps of groups of parts, and `one_key`
 allows such steps. The proof uses only plays in which one piece or none moves.
 
-Plates that slide by more than one cell are not covered, and the answer changes there. With pushes of
-three cells one loose key is enough for every set of allowed positions. A construction has passed a
-program check for all puzzles with at most three pieces. Its proof is not written here yet.
+The smallest number of pieces for which one key fails is open. With plates on all three axes the
+proof here needs seven of them.
 -/
 
 namespace OneKey

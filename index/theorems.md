@@ -87,8 +87,8 @@
 ### one_key
 - status: lean
 - where: proofs/OneKey.lean `one_key` `one_key_two_axes` `five_regions` `no_drawing`; research/universal/two_keys.md
-- says: One loose part is not enough for plates that slide by one cell. Take seven pieces with two places each and allow a position exactly when one or two of them are pushed in. No box of unit-cube solids with one plate for each piece and one loose key of any shape is the same puzzle, also when groups of parts slide together. With `universal_box` two is the exact number of loose parts for such plates. When the plates use only two of the three axes, five plates are enough for the same conclusion. The lemma `five_regions` stands on its own: five connected regions of the plane grid cannot be joined two by two by ten connected regions that avoid all others.
-- limits: Every push is one cell long. With pushes of three cells one key is enough for every set of legal settings, by a construction that passed a program check for at most three pieces and has no Lean proof yet. Parts do not turn and have no gaps.
+- says: With pushes of one cell, one loose part is not enough. Take seven pieces with two places that are one cell apart and allow a position exactly when one or two of them are pushed in. No box of unit-cube solids with one plate for each piece and one loose key of any shape is the same puzzle, also when groups of parts slide together. With `universal_box` two is the exact number of loose parts for pushes of one cell. When the plates use only two of the three axes, five plates are enough for the same conclusion. The lemma `five_regions` stands on its own: five connected regions of the plane grid cannot be joined two by two by ten connected regions that avoid all others.
+- limits: Only pushes of one cell. For longer pushes the answer is different. There one loose bar that stays level and a fixed card play every list of single moves (`punched_card`, written and not in Lean). Parts do not turn and have no gaps. The smallest number of pieces for which one key fails is open.
 - for: M limit
 - needs: plane_drawing_parity universal_box
 
