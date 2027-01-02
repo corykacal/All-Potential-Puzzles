@@ -4,8 +4,8 @@
   const {bounds, normal, dot, sub, cross} = PuzzleGeometry;
   const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   const rgb = hex => [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
-  // A screen-anchored Bayer tile and the six-level RGB cube of 256-color
-  // desktops. Retain some original shading so fine engraved text stays clear.
+  // A screen-anchored Bayer tile. Its grain is fine and the shades lie close
+  // together, so surfaces look matte and fine engraved text stays clear.
   const bayer=[0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
   // Show the parts as matte toys in primary colours. Exported files keep the
   // colours that the engines chose. A colour without an entry shows as it is.
@@ -23,7 +23,7 @@
     let radius=0;
     for (const [x,y,z] of points)
       radius=Math.max(radius,(x-center[0])**2+(y-center[1])**2+(z-center[2])**2);
-    return {center,span:2*Math.sqrt(radius),floor:lo[2]};
+    return {center,span:2*Math.sqrt(radius),floor:lo[2],size};
   }
   // The walkthrough supplies fresh world-space arrays even for pieces that
   // stayed put. Reuse their projected mesh when the camera frame is fixed.
@@ -126,7 +126,7 @@
     out vec4 result;
     const int tile[16]=int[16](${bayer.join(",")});
     float threshold() {
-      ivec2 cell=ivec2(gl_FragCoord.xy/(2.*max(1.,floor(pixel+.5))));
+      ivec2 cell=ivec2(gl_FragCoord.xy/max(1.,floor(pixel+.5)));
       return (float(tile[(cell.x&3)+4*(cell.y&3)])+.5)/16.;
     }
 
@@ -155,7 +155,7 @@
       float d=threshold();
       if (pass==1) {
         float alpha=.30*shade*smoothstep(0.,.33,eye.z);
-        result=vec4(.035,.045,.13,mix(alpha,floor(8.*alpha+d)/8.,.55));
+        result=vec4(.035,.045,.13,mix(alpha,floor(32.*alpha+d)/32.,.5));
         return;
       }
       vec3 light=normalize(vec3(ray,1.)-.65*p);
@@ -173,8 +173,8 @@
       value+=bevel*(.13+.065*diffuse);
       value*=1.-shade*(.16+.23*diffuse);
       value=clamp(value,0.,1.);
-      value=mix(value,floor(value*5.+d)/5.,.68);
-      result=vec4(mix(value,vec3(.035,.045,.13),.72*outline),1.);
+      value=mix(value,floor(value*28.+d)/28.,.5);
+      result=vec4(mix(value,vec3(.035,.045,.13),.5*outline),1.);
     }`;
   const common=`
     const vec2 ray=vec2(-.36,-.30);
@@ -271,11 +271,11 @@
     const ctx=canvas.getContext("2d");
     const layer=document.createElement("canvas"), paint=layer.getContext("2d");
     // Cache channel quantization for every threshold, avoiding divisions in
-    // the innermost loop. The same 4 × 4 tile repeats with dots two page
-    // pixels wide, as in the shader. Stills for paper keep single pixel dots.
+    // the innermost loop. The same 4 × 4 tile repeats with dots one page
+    // pixel wide, as in the shader.
     const palette=Uint8ClampedArray.from({length:4096},(_,i)=>{
       const v=i&255, d=(bayer[i>>8]+.5)/16;
-      return .32*v+.68*51*Math.floor(v/51+d);
+      return .5*v+.5*255/28*Math.floor(v*28/255+d);
     });
     let frame, depth;
     return ({meshes},{right,up,eye,offset,pixel,w,h})=>{
@@ -287,7 +287,7 @@
       }
       depth.fill(-Infinity);
       frame.data.fill(0);
-      const shift=single?0:pixel>=1.5?2:1;
+      const shift=!single && pixel>=1.5?1:0;
       for (const mesh of meshes) {
         const {v,f,normals,color}=mesh, masks=creases(mesh), accent=accents.get(f);
         const points=v.map(p=>[(dot(p,right)+offset[0]+1)*w/2,
@@ -453,7 +453,13 @@
       const c=Math.cos(this.yaw),s=Math.sin(this.yaw);
       const a=Math.cos(this.pitch),b=Math.sin(this.pitch);
       const right=[c,s,0], up=[-s*b,c*b,a], eye=[s*a,-c*a,b];
-      const scale=.92*this.factor*Math.min(w,h);
+      // The sphere leaves a flat tray small in a wide window. Come closer
+      // while its box still fits both the opening view and the top view.
+      const box=(this.model.frame.size||[1,1,1]).map(x=>x/this.model.frame.span);
+      const wide=Math.max(box[0],.91*box[0]+.42*box[1]);
+      const tall=Math.max(box[1],.35*box[0]+.76*box[1]+.55*box[2]);
+      const near=clamp(Math.min(w/wide,h/tall)/Math.min(w,h),1,1.2);
+      const scale=.92*this.factor*near*Math.min(w,h);
       const offset=[0,0];
       const camera={right:right.map(x=>2*x*scale/w),up:up.map(y=>2*y*scale/h),
         eye,offset,pixel,w,h};

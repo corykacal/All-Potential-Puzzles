@@ -34,7 +34,7 @@ ANGLES = {  # tilt toward the camera, roll, spin on the table, all in degrees
     "comb": (54, 0, 22), "toggles": (50, 0, -22), "roll": (50, 0, 24), "loop": (56, 0, -20),
     "quilt": (50, 0, 20), "blackout": (38, 0, -24), "tilt": (56, 0, 20),
 }
-CARD, ICON = (242, 159), 56     # art pixels inside the window, and along an icon
+CARD, ICON = (242, 159), 104    # art pixels inside the window, and along an icon. The page shows icons at half size
 
 
 def level(z):
@@ -73,7 +73,7 @@ def build(model):
 
 
 def icon(pixels, size):
-    """Crop to the object and shrink it to a square. The dither shows and the outline stays smooth."""
+    """Crop to the object and shrink it to a square. The grain is fine and the outline stays smooth."""
     import numpy as np
     solid_ = pixels[..., 3] > 8
     rows, cols = np.flatnonzero(solid_.any(1)), np.flatnonzero(solid_.any(0))
@@ -92,7 +92,7 @@ def icon(pixels, size):
     small = squeeze(squeeze(crop, h, None).swapaxes(0, 1), w, None).swapaxes(0, 1)
     alpha = small[..., 3]
     rgb = small[..., :3]/np.maximum(alpha, .01)[..., None]*255
-    return stipple(rgb, 40), alpha
+    return stipple(rgb), alpha
 
 
 def main(arguments):
@@ -106,7 +106,7 @@ def main(arguments):
             if path.exists():
                 pixels = read_png(path)
             else:
-                stage = studio(w*3, h*3, 2.5, samples=32)
+                stage = studio(w*3, h*3, 2.5, samples=64)
                 place(build(model), ANGLES.get(name, (50, 0, -22)), 2.06, 1.42, (0, .01))
                 pixels = shoot(stage, path)
             save_soft(ROOT/f"docs/icons/{name}.png", *icon(pixels, ICON))

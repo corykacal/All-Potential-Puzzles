@@ -184,7 +184,7 @@
   }
   // Nothing under a failure message can be reached with the keyboard.
   function coverPreview(covered) {
-    for (const part of [$("views"),$("scene"),document.querySelector(".viewbar")]) part.inert=covered;
+    for (const part of [document.querySelector(".viewbar"),$("scene"),$("viewTools")]) part.inert=covered;
   }
   function busy(value) {
     for (const id of ["download","pdf","copy","save","guideFile","printGuide","parts","format"]) $(id).disabled=value;

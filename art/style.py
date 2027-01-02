@@ -272,8 +272,11 @@ def dither(rgb, strength=1., steps=16):
     return PALETTE[picks[np.arange(h*w), cell]].reshape(h, w, 3).astype(np.uint8)
 
 
-def stipple(rgb, step=20):
-    """A gentle ordered dither. Each channel keeps a few even levels, so the hue never shifts."""
+GRAIN = 6                 # gap between the shades of the website's pictures. Near 40 it reads as dots
+
+
+def stipple(rgb, step=GRAIN):
+    """A fine ordered dither, one picture pixel to a dot. Each channel keeps a few even levels, so the hue never shifts."""
     h, w = rgb.shape[:2]
     y, x = np.mgrid[:h, :w]
     lift = (BAYER[y & 3, x & 3] + .5)/16
