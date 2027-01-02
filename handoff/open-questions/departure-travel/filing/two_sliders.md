@@ -6,7 +6,7 @@ Files: research/travel/two_sliders.md, proofs/TwoSliders.lean (about 45 seconds)
 
 The question is settled: two sliders per device suffice. Replace the row "Handles for an unattained rate" in "Travel meters and infinite tests" by
 
-| [Smallest devices with an unattained rate](travel/two_sliders.md) | Two sliders per device and six integral triangles at unit prices have an irrational optimal difference that no periodic route attains. Lean checks a version with optimum exactly 100 on all laps. The device with the larger bill needs two sliders. With [three sliders](travel/price_handles.md) three openings suffice, and [fewer than three never do](travel/price_gap.md). | (cost) Can the cheaper device have one slider? Its price is then a sum of local charges at the visits. Let the dearer device carry the irrational rotation and minimize it separately. Then look for fewer than six openings with two sliders. |
+| [Smallest devices with an unattained rate](travel/two_sliders.md) | Two sliders per device and six integral triangles at unit prices have an irrational optimal difference that no periodic route attains. Lean checks the strict bound and its approach for a version with optimum exactly 100 on all laps. The device with the larger bill needs two sliders. With [three sliders](travel/price_handles.md) three openings suffice, and [fewer than three never do](travel/price_gap.md). | (cost) Can the cheaper device have one slider? Its price is then a sum of local charges at the visits. Let the dearer device carry the irrational rotation and minimize it separately. Then look for fewer than six openings with two sliders. |
 
 ## research/travel/price_handles.md
 
@@ -16,7 +16,7 @@ The general minimum is **two**, by a [different planar design with six openings]
 
 At the end of the section "Why the same orbit cannot simply be flattened" add
 
-The [six-opening design](two_sliders.md) evades it with segments that grow from different corners of a rectangle.
+The [six-opening design](two_sliders.md) evades it with segments that grow from six different points, the corners of two squares with a common side.
 
 ## index/theorems.md
 

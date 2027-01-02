@@ -1,0 +1,24 @@
+friction 0.0
+   single swings, one finger on the moving foot {'astray': 3, 'done': 15, 'stuck': 2, 'wall force': 5.57}
+   both feet, one finger at the big end {'done': 14, 'astray': 5, 'stuck': 2, 'wall force': 3.06}
+   both feet, one finger at the middle {'done': 17, 'astray': 2, 'stuck': 2, 'wall force': 0.49}
+   both feet, one finger at the small end {'done': 15, 'stuck': 1, 'astray': 5, 'wall force': 1.11}
+   every move, a finger on each end {'done': 41, 'wall force': 0.08}
+friction 0.3
+   single swings, one finger on the moving foot {'astray': 6, 'done': 10, 'stuck': 4, 'wall force': 1.77}
+   both feet, one finger at the big end {'done': 12, 'stuck': 3, 'astray': 6, 'wall force': 0.48}
+   both feet, one finger at the middle {'done': 17, 'stuck': 3, 'astray': 1, 'wall force': 0.55}
+   both feet, one finger at the small end {'done': 14, 'stuck': 4, 'astray': 3, 'wall force': 0.46}
+   every move, a finger on each end {'done': 41, 'wall force': 0.09}
+friction 0.6
+   single swings, one finger on the moving foot {'astray': 6, 'done': 9, 'stuck': 5, 'wall force': 0.35}
+   both feet, one finger at the big end {'done': 12, 'stuck': 5, 'astray': 4, 'wall force': 0.58}
+   both feet, one finger at the middle {'done': 17, 'stuck': 4, 'wall force': 0.77}
+   both feet, one finger at the small end {'done': 14, 'stuck': 4, 'astray': 3, 'wall force': 0.56}
+   every move, a finger on each end {'done': 41, 'wall force': 0.09}
+
+real	2m25.018s
+user	2m23.995s
+sys	0m0.868s
+
+[exited with code 0]

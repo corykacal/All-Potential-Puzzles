@@ -1,0 +1,175 @@
+
+/-! ### Motions that change continuously -/
+
+/-- `Q` holds at all pairs close to the pair `s`, `t`. -/
+def Close [Line T] (s t : T) (Q : T → T → Prop) : Prop :=
+  ∃ l r l' r', (lt l s ∧ lt s r) ∧ (lt l' t ∧ lt t r') ∧
+    ∀ u w, lt l u → lt u r → lt l' w → lt w r' → Q u w
+
+theorem Close.mono [Line T] {s t : T} {Q Q' : T → T → Prop} (h : Close s t Q)
+    (i : ∀ u w, Q u w → Q' u w) : Close s t Q' :=
+  let ⟨l, r, l', r', hs, ht, q⟩ := h
+  ⟨l, r, l', r', hs, ht, fun u w a b c d => i u w (q u w a b c d)⟩
+
+theorem between_two [Continuum T] {t l r l' r' : T} (h : lt l t ∧ lt t r) (h' : lt l' t ∧ lt t r') :
+    ∃ m n, (lt m t ∧ lt t n) ∧ (∀ w, lt m w → lt l w ∧ lt l' w) ∧ ∀ w, lt w n → lt w r ∧ lt w r' := by
+  obtain ⟨m, hm, i⟩ : ∃ m, lt m t ∧ ∀ w, lt m w → lt l w ∧ lt l' w :=
+    (Continuum.total l l').elim (fun c => ⟨l', h'.1, fun _ k => ⟨lt_of_le_lt c k, k⟩⟩)
+      fun c => ⟨l, h.1, fun _ k => ⟨k, lt_of_le_lt c k⟩⟩
+  obtain ⟨n, hn, j⟩ : ∃ n, lt t n ∧ ∀ w, lt w n → lt w r ∧ lt w r' :=
+    (Continuum.total r r').elim (fun c => ⟨r, h.2, fun _ k => ⟨k, lt_of_lt_le k c⟩⟩)
+      fun c => ⟨r', h'.2, fun _ k => ⟨lt_of_lt_le k c, k⟩⟩
+  exact ⟨m, n, ⟨hm, hn⟩, i, j⟩
+
+theorem Close.and [Continuum T] {s t : T} {Q Q' : T → T → Prop} (h : Close s t Q)
+    (h' : Close s t Q') : Close s t fun u w => Q u w ∧ Q' u w := by
+  obtain ⟨l, r, k, o, hs, ht, q⟩ := h
+  obtain ⟨l', r', k', o', hs', ht', q'⟩ := h'
+  obtain ⟨m, n, i, a, b⟩ := between_two hs hs'
+  obtain ⟨m', n', i', a', b'⟩ := between_two ht ht'
+  exact ⟨m, n, m', n', i, i', fun u w c d e f =>
+    ⟨q u w (a u c).1 (b u d).1 (a' w e).1 (b' w f).1,
+      q' u w (a u c).2 (b u d).2 (a' w e).2 (b' w f).2⟩⟩
+
+theorem Close.all [Continuum T] {s t : T} {I : Type} {Q : I → T → T → Prop}
+    (h : ∀ i, Close s t (Q i)) : ∀ l : List I, Close s t fun u w => ∀ i, i ∈ l → Q i u w
+  | [] => ⟨_, _, _, _, ⟨shift_down s, shift_up s⟩, ⟨shift_down t, shift_up t⟩,
+      fun _ _ _ _ _ _ _ c => nomatch c⟩
+  | i :: l => ((h i).and (Close.all h l)).mono fun _ _ c j m =>
+      (List.mem_cons.1 m).elim (fun e => e ▸ c.1) (c.2 j)
+
+/-- A place that depends continuously on two numbers. -/
+def Continuous₂ [Line T] (f : T → T → T) : Prop :=
+  ∀ s t u, (lt u (f s t) → Close s t fun v w => lt u (f v w)) ∧
+    (lt (f s t) u → Close s t fun v w => lt (f v w) u)
+
+/-- Close to the pair `s`, `t` two places satisfy no whole bond that fails there. -/
+theorem close_bond [Continuum T] {f g : T → T → T} (cf : Continuous₂ f) (cg : Continuous₂ g)
+    (s t : T) : Close s t fun v w => ∀ k, le (shift (f v w) k) (g v w) →
+      le (shift (f s t) k) (g s t) := by
+  obtain ⟨k, far, near⟩ : ∃ k, lt (g s t) (shift (f s t) k) ∧
+      le (shift (f s t) (k - 1)) (g s t) := by
+    have up : lt (g s t) (shift (f s t) (whole (g s t) - whole (f s t) + 1)) := fun c => by
+      have := whole_mono c
+      rw [whole_shift] at this
+      omega
+    have low : le (shift (f s t) (whole (g s t) - whole (f s t) - 1)) (g s t) :=
+      (Continuum.total _ _).resolve_right fun c => by
+        have := whole_mono c
+        rw [whole_shift] at this
+        omega
+    by_cases c : le (shift (f s t) (whole (g s t) - whole (f s t))) (g s t)
+    · exact ⟨_, up, by rwa [Int.add_sub_cancel]⟩
+    · exact ⟨_, c, low⟩
+  obtain ⟨u, gu, uf⟩ := Continuum.dense far
+  have uf : lt (shift u (-k)) (f s t) := fun c => uf (by
+    have r := shift_mono k c
+    rwa [shift_shift, Int.add_left_neg, shift_zero] at r)
+  refine (((cg s t u).2 gu).and ((cf s t _).1 uf)).mono fun v w c j h => ?_
+  refine le_trans (shift_le _ ?_) near
+  refine Classical.byContradiction fun big => c.2 ?_
+  have r := shift_mono (-k)
+    (le_trans (le_trans (shift_le (f v w) (by omega : k ≤ j)) h) (le_of_lt c.1))
+  rwa [shift_shift, Int.add_right_neg, shift_zero] at r
+
+theorem close_whole [Continuum T] {f : T → T → T} (cf : Continuous₂ f) (s t : T) :
+    Close s t fun v w => whole (f s t) = whole (f v w) ∨
+      (¬ le (f v w) (mark (whole (f v w))) ∧ whole (f s t) = whole (f v w) + 1) := by
+  have up : lt (f s t) (mark (whole (f s t) + 1)) := fun c => by
+    have := whole_mono c
+    rw [whole_mark] at this
+    omega
+  have low : lt (mark (whole (f s t) - 1)) (f s t) := fun c => by
+    have := whole_mono (le_trans (floor_le (f s t)) c)
+    rw [whole_mark] at this
+    have e : whole (shift (zero : T) (whole (f s t))) = whole (f s t) := whole_mark _
+    omega
+  refine (((cf s t _).2 up).and ((cf s t _).1 low)).mono fun v w c => ?_
+  have a : whole (f v w) ≤ whole (f s t) := Int.not_lt.1 fun k =>
+    c.1 (le_trans (mark_le k) (floor_le _))
+  have b : whole (f s t) - 1 ≤ whole (f v w) := by
+    have := whole_mono (le_of_lt c.2)
+    rwa [whole_mark] at this
+  by_cases e : whole (f s t) = whole (f v w)
+  · exact Or.inl e
+  · have e : whole (f s t) = whole (f v w) + 1 := by omega
+    exact Or.inr ⟨by rw [show whole (f v w) = whole (f s t) - 1 by omega]; exact c.2, e⟩
+
+/-- Close to the pair `s`, `t` the rounded arrangement at `s`, `t` is a corner of the cell of every
+arrangement. -/
+theorem close_corner [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {M : P → Prop} {film : T → T → P → A → T}
+    (cont : ∀ p x, Continuous₂ fun s t => film s t p x)
+    (still : ∀ p, ¬ M p → ∀ s t s' t', film s t p = film s' t' p) (s t : T) :
+    Close s t fun v w => Corner M (film v w) (wholes (film s t)) := by
+  have bonds := Close.all (fun p => Close.all (fun q => Close.all (fun x =>
+    close_bond (cont p x) (cont q x) s t) axes) parts) parts
+  have nears := Close.all (fun p => Close.all (fun x => close_whole (cont p x) s t) axes) parts
+  refine (bonds.and nears).mono fun v w c => ⟨fun b h => ?_, fun p x => c.2 p (allp p) x (all x),
+    fun p np => ?_⟩
+  · exact Bond.Holds.whole
+      (c.1 b.back (allp _) b.front (allp _) b.axis (all _) b.gap h : b.Holds (film s t))
+  · funext x
+    show whole _ = whole _
+    rw [still p np s t v w]
+
+theorem Close.here [Line T] {s t : T} {Q : T → T → Prop} (h : Close s t Q) : Q s t :=
+  let ⟨_, _, _, _, hs, ht, q⟩ := h
+  q s t hs.1 hs.2 ht.1 ht.2
+
+theorem here [Line T] {t : T} {Q : T → Prop} (h : Around t Q) : Q t :=
+  let ⟨_, _, a, b, q⟩ := h
+  q t a b
+
+section films
+
+variable [Continuum T] {R : Rules P A} {M : P → Prop} {axes : List A}
+
+/-- Every motion of finitely many parts has a trace. -/
+theorem trace_exists {parts : List P} (allp : ∀ p, p ∈ parts) (nd : axes.Nodup)
+    (all : ∀ x, x ∈ axes) {path : T → P → A → T} (cont : ∀ p x, Continuous fun t => path t p x)
+    (ok : ∀ t, Legal R (path t)) (still : ∀ p, ¬ M p → ∀ t t', path t p = path t' p) {s e : T}
+    (se : le s e) : ∃ r, Trace M axes path s e r := by
+  have loc : ∀ t, Around t fun w => Corner M (path w) (wholes (path t)) := by
+    intro t
+    have c : ∀ p x, Continuous₂ fun _ t => path t p x := fun p x _ t u => by
+      have := cont p x t u
+      refine ⟨fun h => ?_, fun h => ?_⟩
+      · obtain ⟨l, r, a, b, q⟩ := this.1 h
+        exact ⟨_, _, l, r, ⟨shift_down _, shift_up _⟩, ⟨a, b⟩, fun _ w _ _ i j => q w i j⟩
+      · obtain ⟨l, r, a, b, q⟩ := this.2 h
+        exact ⟨_, _, l, r, ⟨shift_down _, shift_up _⟩, ⟨a, b⟩, fun _ w _ _ i j => q w i j⟩
+    obtain ⟨_, _, l, r, hs, ht, q⟩ := close_corner allp all (film := fun _ t => path t) c
+      (fun p np _ t _ t' => still p np t t') zero t
+    exact ⟨l, r, ht.1, ht.2, fun w a b => q zero w hs.1 hs.2 a b⟩
+  have step : ∀ {t w}, (∀ u, (le t u ∧ le u w) ∨ (le w u ∧ le u t) → Corner M (path u)
+      (wholes (path t))) ∨ (∀ u, (le t u ∧ le u w) ∨ (le w u ∧ le u t) → Corner M (path u)
+      (wholes (path w))) → le s w → (∃ r, Trace M axes path s t r) →
+      ∃ r, Trace M axes path s w r := by
+    rintro t w c sw ⟨r, h⟩
+    obtain ⟨v, c⟩ : ∃ v, ∀ u, (le t u ∧ le u w) ∨ (le w u ∧ le u t) → Corner M (path u) v :=
+      c.elim (fun c => ⟨_, c⟩) fun c => ⟨_, c⟩
+    rcases Continuum.total t w with tw | wt
+    · exact ⟨_, h.go v tw fun u a b => c u (Or.inl ⟨a, b⟩)⟩
+    · obtain ⟨r₀, h₀, _⟩ := h.cut nd all ok sw wt fun u a b => c u (Or.inr ⟨a, b⟩)
+      exact ⟨r₀, h₀⟩
+  refine never_changes (C := fun t => le s t → ∃ r, Trace M axes path s t r) (fun t => ?_)
+    (fun _ => ⟨[], .start⟩) se
+  obtain ⟨l, r, hl, hr, q⟩ := loc t
+  refine ⟨l, r, hl, hr, fun w lw wr => ?_⟩
+  have seg : ∀ u, (le t u ∧ le u w) ∨ (le w u ∧ le u t) → Corner M (path u) (wholes (path t)) :=
+    fun u h => h.elim (fun h => q u (lt_of_lt_le hl h.1) (lt_of_le_lt h.2 wr))
+      fun h => q u (lt_of_lt_le lw h.1) (lt_of_le_lt h.2 hr)
+  have flip : ∀ u, (le w u ∧ le u t) ∨ (le t u ∧ le u w) → Corner M (path u) (wholes (path t)) :=
+    fun u h => seg u h.symm
+  constructor
+  · intro h st
+    by_cases sw : le s w
+    · exact step (Or.inr flip) st (h sw)
+    · have ws := le_of_lt sw
+      exact ⟨_, Trace.start.go _ st fun u a b => seg u (Or.inr ⟨le_trans ws a, b⟩)⟩
+  · intro h sw
+    by_cases st : le s t
+    · exact step (Or.inl seg) sw (h st)
+    · have ts := le_of_lt st
+      exact ⟨_, Trace.start.go _ sw fun u a b => seg u (Or.inl ⟨le_trans ts a, b⟩)⟩

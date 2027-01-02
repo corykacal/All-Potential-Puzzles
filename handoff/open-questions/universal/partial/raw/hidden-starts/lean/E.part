@@ -1,0 +1,237 @@
+
+/-! ### Programs with registers and two players -/
+
+/-- A program with registers. A transition `t` needs the values `old t` and writes the values
+`new t` into the same registers. The keeper names a branch `x`, and the player answers with a
+transition that is offered on this branch. If all transitions are offered on both branches, the
+player chooses freely. If a position has one transition on each branch, the keeper chooses. -/
+structure Program (J V T : Type) where
+  start : J → V
+  old : T → J → Option V
+  new : T → J → Option V
+  same : ∀ t j, (old t j).isSome = (new t j).isSome
+  offer : Bool → T → Prop
+
+namespace Program
+
+variable {J V T : Type} (P : Program J V T)
+
+def Applies (t : T) (κ : J → V) : Prop := ∀ j v, P.old t j = some v → κ j = v
+
+def next (t : T) (κ : J → V) : J → V := fun j => (P.new t j).getD (κ j)
+
+/-- From `κ` the player can go on forever. -/
+def Lives (κ : J → V) : Prop := ∃ X : (J → V) → Prop,
+  (∀ κ, X κ → ∀ x, ∃ t, P.offer x t ∧ P.Applies t κ ∧ X (P.next t κ)) ∧ X κ
+
+/-! #### The program as a game with a hidden start -/
+
+inductive Desk
+  | home
+  | work (x : Bool)
+
+inductive Wish
+  | home
+  | turn (x : Bool)
+
+/-- A hidden state names one register and its value. -/
+inductive Token (J V : Type)
+  | seat (j : J)
+  | card (x : Bool) (j : J) (v : V)
+
+inductive Knob (T : Type)
+  | reset
+  | deal
+  | play (x : Bool) (t : T)
+
+inductive Moves : Knob T → Token J V → Token J V → Prop
+  | rest (j) : Moves .reset (.seat j) (.seat j)
+  | back (x j v) : Moves .reset (.card x j v) (.seat j)
+  | deal (j) : Moves .deal (.seat j) (.card false j (P.start j))
+  | keep {y t j} (x v) : P.offer y t → P.old t j = none →
+      Moves (.play y t) (.card x j v) (.card y j v)
+  | write {y t j v w} (x) : P.offer y t → P.old t j = some v → P.new t j = some w →
+      Moves (.play y t) (.card x j v) (.card y j w)
+
+/-- The player does not see which register the hidden state names. The keeper may ask for the
+home reading at any time, and one command goes there from everywhere. -/
+def tokens : Game (Token J V) Desk Wish (Knob T) where
+  read q := match q with
+    | .seat _ => .home
+    | .card x _ _ => .work x
+  step := P.Moves
+  asks o m := match o, m with
+    | .home, .turn x => x = false
+    | _, _ => True
+  allow _ m o := match m with
+    | .home => o = .home
+    | .turn x => o = .work x
+  busy o := ⟨.home, by cases o <;> trivial⟩
+
+/-- All registers with their values, as a set of hidden states. -/
+def Hand (x : Bool) (κ : J → V) : Token J V → Prop := fun q => ∃ j, q = .card x j (κ j)
+
+theorem move_card {y x : Bool} {t : T} {κ : J → V} {j : J} {q : Token J V}
+    (s : P.Moves (.play y t) (.card x j (κ j)) q) :
+    P.offer y t ∧ (∀ v, P.old t j = some v → κ j = v) ∧ q = .card y j (P.next t κ j) := by
+  generalize e : κ j = v at s
+  unfold next
+  rw [e]
+  cases s with
+  | keep _ _ o n =>
+    have : P.new t j = none := by
+      have := P.same t j
+      rw [n] at this
+      cases h : P.new t j
+      · rfl
+      · rw [h] at this; cases this
+    exact ⟨o, fun v h => (by rw [n] at h; cases h), (by rw [this]; rfl)⟩
+  | write _ o n w =>
+    exact ⟨o, fun v h => (by rw [n] at h; exact Option.some.inj h), (by rw [w]; rfl)⟩
+
+theorem move_hand {y x : Bool} {t : T} {κ : J → V} (o : P.offer y t) (a : P.Applies t κ) (j : J) :
+    P.Moves (.play y t) (.card x j (κ j)) (.card y j (P.next t κ j)) := by
+  unfold next
+  cases h : P.old t j with
+  | none =>
+    have : P.new t j = none := by
+      have := P.same t j
+      rw [h] at this
+      cases h : P.new t j
+      · rfl
+      · rw [h] at this; cases this
+    rw [this]
+    exact .keep x _ o h
+  | some v =>
+    have := P.same t j
+    rw [h] at this
+    cases w : P.new t j
+    · rw [w] at this; cases this
+    · rw [a j v h]
+      exact .write x o h w
+
+/-- A player who sees only the reading wins the hidden game exactly when the program can go on
+forever. -/
+theorem token_game (some : Nonempty J) :
+    (∃ σ, Wins P.tokens σ (Fiber P.tokens .home)) ↔ P.Lives P.start := by
+  obtain ⟨j₀⟩ := some
+  have home : ∀ q, Fiber P.tokens .home q ↔ ∃ j, q = .seat j := by
+    intro q
+    cases q with
+    | seat j => exact ⟨fun _ => ⟨j, rfl⟩, fun _ => rfl⟩
+    | card => exact ⟨fun r => (by cases r), fun ⟨_, e⟩ => (by cases e)⟩
+  have dealt : After P.tokens .deal (Fiber P.tokens .home) (.work false) = Hand false P.start := by
+    funext p
+    refine propext ⟨fun ⟨q, r, s, _⟩ => ?_, fun ⟨j, e⟩ => e ▸ ⟨.seat j, rfl, .deal j, rfl⟩⟩
+    cases s with
+    | deal j => exact ⟨j, rfl⟩
+  have played : ∀ {x y t κ}, P.offer y t → P.Applies t κ →
+      After P.tokens (.play y t) (Hand x κ) (.work y) = Hand y (P.next t κ) := by
+    intro x y t κ o a
+    funext p
+    refine propext ⟨?_, ?_⟩
+    · rintro ⟨_, ⟨j, rfl⟩, s, _⟩
+      exact ⟨j, (P.move_card s).2.2⟩
+    · rintro ⟨j, rfl⟩
+      exact ⟨_, ⟨j, rfl⟩, P.move_hand o a j, rfl⟩
+  have n : ∃ q, Fiber P.tokens .home q := ⟨.seat j₀, rfl⟩
+  rw [solve (G := P.tokens) (B := Fiber P.tokens .home) (o₀ := .home) n fun _ r => r]
+  constructor
+  · intro g
+    refine ⟨fun κ => ∃ x, Good P.tokens (Hand x κ), ?_, false, ?_⟩
+    · rintro κ ⟨x, g⟩ y
+      obtain ⟨_, o, one, f⟩ := good_closed _ g
+      obtain rfl : Desk.work x = o := one _ ⟨j₀, rfl⟩
+      obtain ⟨c, s, w⟩ := f (.turn y) trivial
+      obtain ⟨⟨p, st⟩, al⟩ := s _ ⟨j₀, rfl⟩
+      cases c with
+      | reset => cases st; cases al _ (.back x j₀ _)
+      | deal => cases st
+      | play y' t =>
+        have k := P.move_card st
+        have : y' = y := by
+          have := al p st
+          rw [k.2.2] at this
+          cases this
+          rfl
+        subst this
+        have a : P.Applies t κ := fun j v e => by
+          obtain ⟨⟨p, st⟩, _⟩ := s _ ⟨j, rfl⟩
+          exact (P.move_card st).2.1 v e
+        refine ⟨t, k.1, a, y', ?_⟩
+        rw [← played (x := x) k.1 a]
+        exact w _ ⟨p, _, ⟨j₀, rfl⟩, st, by rw [k.2.2]; rfl⟩
+    · obtain ⟨_, o, one, f⟩ := good_closed _ g
+      obtain rfl : Desk.home = o := one (.seat j₀) rfl
+      obtain ⟨c, s, w⟩ := f (.turn false) rfl
+      obtain ⟨⟨p, st⟩, al⟩ := s (.seat j₀) rfl
+      cases c with
+      | reset => cases st; cases al _ (.rest j₀)
+      | play => cases st
+      | deal =>
+        rw [← dealt]
+        exact w _ ⟨_, .seat j₀, rfl, .deal j₀, rfl⟩
+  · rintro ⟨X, live, x₀⟩
+    refine ⟨fun B => B = Fiber P.tokens .home ∨ ∃ x κ, X κ ∧ B = Hand x κ, ?_, .inl rfl⟩
+    have sub : ∀ {c : Knob T} {B : Token J V → Prop} {o' : Desk},
+        (∀ q p, B q → P.tokens.step c q p → P.tokens.read p = o') → ∀ o,
+        (∃ p, After P.tokens c B o p) → o = o' := fun f o ⟨p, q, k, s, r⟩ => r.symm.trans (f q p k s)
+    rintro B (rfl | ⟨x, κ, k, rfl⟩)
+    · refine ⟨n, .home, fun _ r => r, fun m a => ?_⟩
+      cases m with
+      | home =>
+        have f : ∀ q p, Fiber P.tokens .home q → P.tokens.step .reset q p → p = q := by
+          intro q p r s
+          obtain ⟨j, rfl⟩ := (home q).1 r
+          cases s
+          rfl
+        refine ⟨.reset, fun q r => ?_, fun o e => .inl ?_⟩
+        · refine ⟨?_, fun p s => ?_⟩
+          · obtain ⟨j, rfl⟩ := (home q).1 r
+            exact ⟨_, .rest j⟩
+          · rw [f q p r s]; exact r
+        · rw [sub (fun q p k s => by rw [f q p k s]; exact k) o e]
+          funext p
+          refine propext ⟨fun ⟨q, r, s, _⟩ => by rw [f q p r s]; exact r, fun r => ?_⟩
+          obtain ⟨j, rfl⟩ := (home p).1 r
+          exact ⟨_, r, .rest j, rfl⟩
+      | turn x =>
+        have a : x = false := a
+        subst a
+        have f : ∀ q p, Fiber P.tokens .home q → P.tokens.step .deal q p →
+            P.tokens.read p = .work false := by
+          intro q p r s
+          cases s
+          rfl
+        refine ⟨.deal, fun q r => ⟨?_, fun p s => f q p r s⟩, fun o e => .inr ⟨false, _, x₀, ?_⟩⟩
+        · obtain ⟨j, rfl⟩ := (home q).1 r
+          exact ⟨_, .deal j⟩
+        · rw [sub f o e, dealt]
+    · refine ⟨⟨_, j₀, rfl⟩, .work x, by rintro _ ⟨j, rfl⟩; rfl, fun m _ => ?_⟩
+      cases m with
+      | home =>
+        have f : ∀ q p, Hand x κ q → P.tokens.step .reset q p → P.tokens.read p = .home := by
+          rintro _ p ⟨j, rfl⟩ s
+          cases s
+          rfl
+        refine ⟨.reset, fun q r => ⟨?_, fun p s => f q p r s⟩, fun o e => .inl ?_⟩
+        · obtain ⟨j, rfl⟩ := r
+          exact ⟨_, .back x j _⟩
+        · rw [sub f o e]
+          funext p
+          refine propext ⟨fun k => k.choose_spec.2.2, fun r => ?_⟩
+          obtain ⟨j, rfl⟩ := (home p).1 r
+          exact ⟨_, ⟨j, rfl⟩, .back x j _, rfl⟩
+      | turn y =>
+        obtain ⟨t, o, a, k'⟩ := live κ k y
+        have f : ∀ q p, Hand x κ q → P.tokens.step (.play y t) q p →
+            P.tokens.read p = .work y := by
+          rintro _ p ⟨j, rfl⟩ s
+          rw [(P.move_card s).2.2]
+          rfl
+        refine ⟨.play y t, fun q r => ⟨?_, fun p s => f q p r s⟩, fun o' e => .inr ⟨y, _, k', ?_⟩⟩
+        · obtain ⟨j, rfl⟩ := r
+          exact ⟨_, P.move_hand o a j⟩
+        · rw [sub f o' e, played o a]
+
+end Program

@@ -1,0 +1,7 @@
+noidle exit 0 seconds 12
+loopskept exit 0 seconds 3
+stepgraphs exit 0 seconds 4
+limits exit 0 seconds 25
+blind exit 0 seconds 10
+slideblind exit 0 seconds 1
+done

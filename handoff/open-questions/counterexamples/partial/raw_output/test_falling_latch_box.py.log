@@ -1,0 +1,23 @@
+Solid box with latch plate, button plate, a third plate, rods, one lifter and one pawl
+  rules [[(1, 0), (2, 1)]]: 6 parts, 26 arrangements, 18 at rest, latch rule exact; if nothing may carry the pawl, it stays down for ever
+    weight in each of the five other directions: the latch comes out with the button out
+  rules [[(0, 0), (1, 0), (2, 1)]]: 6 parts, 28 arrangements, 22 at rest, latch rule exact; if nothing may carry the pawl, it stays down for ever
+    weight in each of the five other directions: the latch comes out with the button out
+  rules [[(1, 0), (2, 1)], [(0, 1), (2, 0)]]: 7 parts, 60 arrangements, 33 at rest, latch rule exact; if nothing may carry the pawl, it stays down for ever
+    weight in each of the five other directions: the latch comes out with the button out
+Solid box in which the pawl is one more plate
+  pawl as a plate behind two rods: 50 arrangements, 49 at rest. Latch in and out, button never pressed. Places of latch, button, pawl, rods:
+    ((0, 0, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0), (1, 0, 0))
+    ((0, 1, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0), (1, 0, 0))
+    ((0, 0, 0), (0, 0, 0), (0, 1, 0), (0, 0, 0), (1, 0, 0))
+All puzzles on three positions
+  64 puzzles on three named positions, 56 with a one-way move, 0 to 5 moves, all pairs of arrangements at rest
+    lifter and pawl touch the plates: exactly the puzzle
+    a rod between latch plate and pawl: the puzzle with every move made reversible
+    button in no rule: the puzzle with every move made reversible
+Box of plates and rods when the rods fall too, one rule a or b or c
+  up is up: from plates (0, 1, 0) and rod (1, 0) only 6 of 7 legal positions can be reached, missing [(0, 0, 1)]
+  upside down: from plates (0, 0, 1) and rod (0, 1) only 4 of 7 legal positions can be reached, missing [(0, 1, 0), (1, 0, 0), (1, 1, 0)]
+  up is up, whole cubes: 16 arrangements, 12 at rest, at worst 6 of 7 legal positions can be reached
+  upside down, whole cubes: 16 arrangements, 12 at rest, at worst 4 of 7 legal positions can be reached
+all checks passed

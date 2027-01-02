@@ -1,0 +1,119 @@
+diff --git a/INDEX.md b/INDEX.md
+index a85ff96..194d90a 100644
+--- a/INDEX.md
++++ b/INDEX.md
+@@ -59,7 +59,7 @@ Other codes: `O` what is observed, `T` tolerance, `cost` prices and shortest cou
+ | Place | Holds |
+ |---|---|
+ | `research/<area>/` | Notes by subject: `universal`, `bars`, `departure`, `spaces`, `travel`, `gates`, `words`, `boards`, `tilt`, `observation`, `tracks`, `puzzles`, `background` |
+-| `proofs/` | Lean files |
++| `proofs/` | Lean files. [How to check them](guides/check_the_proofs.md) |
+ | `lab/` | Checkers and searches |
+ | `audit/` | Second readings of catalog claims and [what the Lean files cover](audit/lean_coverage.md) |
+ | `guides/`, `docs/`, `maker/`, `classics/` | How-to guides, the website, printable kits and classic puzzles |
+diff --git a/lab/check_station.py b/lab/check_station.py
+index c47da1f..6118afe 100644
+--- a/lab/check_station.py
++++ b/lab/check_station.py
+@@ -884,21 +884,26 @@ CLAIMS = {
+ # name needs no entry, and all others stand alone.
+ DEPS = {
+     'BeaconRate': ('BlindTilt',),
++    'BlindPlay': ('UniversalPuzzle',),
+     'BlockMinimum': ('BlockSize', 'BlockBuild'),
+     'BoardProduct': ('CornerSlope',),
+     'BypassBoard': ('CornerSlope', 'CornerBlock', 'LatticeBoard', 'PlanarBoard'),
+     'CentralPairs': ('GraphReadout', 'ShiftReadout'),
++    'CircuitBox': ('UniversalPuzzle',),
+     'CosetRefinement': ('UniversalPanel',),
+     'DelaySlots': ('DelayProfile',),
+     'DetentTheorem': ('MeterProduct',),
+     'FifthFlow': ('TorsionVertex',),
+     'FiveSurvival': ('Survival',),
+     'FlatLattice': ('FlatOrders',),
++    'FreeLabels': ('UniversalPuzzle', 'SwitchCount'),
+     'FullPeriod': ('ThreePass', 'SinglePeriod'),
+     'LatticeBoard': ('CornerSlope',),
+     'LongAmbush': ('Sensors',),
+     'NightGap': ('NightLine',),
+     'NightReach': ('NightLine', 'NightGap'),
++    'NoIdleLoops': ('UniversalPuzzle',),
++    'OneLatch': ('PlatesOnRods',),
+     'OneMaze': ('StepGraphs',),
+     'OppositeScans': ('ThreePass',),
+     'OrbitConjugacy': ('ThreePass',),
+@@ -912,15 +917,18 @@ DEPS = {
+     'PowerWeights': ('ThreePass', 'TriangleWords'),
+     'PriceTheorem': ('Prices', 'StationBound'),
+     'ProbeInversion': ('ThreePass',),
++    'PuzzleLimits': ('UniversalPuzzle',),
+     'RetreatBoard': ('CornerSlope',),
+     'ShellLift': ('SectionLinks',),
+     'ShiftReadout': ('GraphReadout',),
+     'SinglePeriod': ('ThreePass',),
++    'SlimBox': ('UniversalPuzzle', 'CircuitBox'),
+     'SpineSearch': ('Prices', 'StationBound', 'PriceTheorem', 'StationTheorem'),
+     'SpineTravel': ('SectionLinks',),
+     'StableRows': ('ProjectionTrim',),
+     'StairLower': ('StairUpper',),
+     'StationTheorem': ('Prices', 'StationBound', 'PriceTheorem'),
++    'SwitchCount': ('UniversalPuzzle',),
+     'SwitchTimes': ('CornerSlope', 'CornerBlock', 'LatticeBoard', 'PlanarBoard', 'BypassBoard',
+                     'BoardProduct'),
+     'TapeAction': ('ThreePass',),
+@@ -932,7 +940,9 @@ DEPS = {
+     'ThreeMazes': ('StepGraphs',),
+     'TriangleWords': ('ThreePass',),
+     'TwoPositions': ('StepGraphs', 'OneMaze'),
++    'TwoQuaternions': ('ThreePass',),
+     'TwoScans': ('ThreePass', 'OppositeScans', 'ProbeInversion'),
++    'UnwindBars': ('PairGates', 'StepGraphs', 'Unwind'),
+ }
+ # The longest checks. Starting them first shortens a parallel run.
+ SLOW = ('History', 'GateFour', 'GateSmall', 'StableRows', 'AxisGraph', 'ClockGap',
+@@ -1014,6 +1024,15 @@ def theorems(text):
+     return names
+ 
+ 
++def reported(name, output):
++    """Axioms that Lean printed for one theorem, or None without a report."""
++    # A private theorem is reported with a longer internal name.
++    prefix = rf"'(?:_private\.[^']*\.)?{re.escape(name)}' "
++    match = re.search(prefix + r'(?:does not depend on any axioms|'
++                      r'depends on axioms:\s*\[([^\]]*)\])', output)
++    return match and {a.strip() for a in (match[1] or '').split(',') if a.strip()}
++
++
+ def check(lean, module):
+     """Return the report, the axioms met, the number of conclusions, the first problem
+     and the time in seconds."""
+@@ -1029,14 +1048,10 @@ def check(lean, module):
+     if run.returncode:
+         problem = f'Lean stopped with exit code {run.returncode}'
+     for name in names:
+-        # A private theorem is reported with a longer internal name.
+-        prefix = rf"'(?:_private\.[^']*\.)?{re.escape(name)}' "
+-        match = re.search(prefix + r'(?:does not depend on any axioms|'
+-                          r'depends on axioms:\s*\[([^\]]*)\])', output)
+-        if not match:
++        axioms = reported(name, output)
++        if axioms is None:
+             problem = problem or f'Missing dependency report for {name}'
+             continue
+-        axioms = {a.strip() for a in (match[1] or '').split(',') if a.strip()}
+         used |= axioms
+         if axioms - STANDARD:
+             problem = problem or f'Unexpected axioms for {name} {sorted(axioms - STANDARD)}'
+diff --git a/lab/test_check_station.py b/lab/test_check_station.py
+index be517a8..ba0c2de 100644
+--- a/lab/test_check_station.py
++++ b/lab/test_check_station.py
+@@ -17,7 +17,7 @@ class Tables(TestCase):
+         files = {file.stem for file in (station.ROOT / 'proofs').glob('*.lean')} | {'Puzzle'}
+         self.assertEqual(files, set(station.every()))
+         self.assertEqual(len(files), len(station.every()))
+-        elsewhere = [file for file in station.ROOT.glob('*.lean') if file.stem != 'Puzzle']
++        elsewhere = [file for file in station.ROOT.glob('*.lean') if file.stem not in ('Puzzle', 'lakefile')]
+         self.assertEqual([], elsewhere)
+ 
+     def test_listed_names_are_theorems(self):

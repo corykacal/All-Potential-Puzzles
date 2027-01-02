@@ -1,0 +1,2 @@
+one long slider (3, 12, 25, 2, 4) 964 legal positions
+short sliders (3, 12, 25, 2, 2, 2) 964 legal positions

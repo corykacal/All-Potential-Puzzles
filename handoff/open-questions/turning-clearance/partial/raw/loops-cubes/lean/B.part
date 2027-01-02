@@ -1,0 +1,233 @@
+
+/-! ### The corners of the cell of an arrangement -/
+
+/-- `v` is a corner of the cell of `a`. It satisfies every whole bond that `a` satisfies. Every
+part sits at the whole place below its place in `a`, or one cell further if it is not at a whole
+place in `a`. Parts that cannot move stay. -/
+def Corner [Line T] (M : P → Prop) (a : P → A → T) (v : P → A → Int) : Prop :=
+  (∀ b : Bond P A, b.Holds a → b.Holds v) ∧
+    (∀ p x, v p x = whole (a p x) ∨
+      (¬ le (a p x) (mark (whole (a p x))) ∧ v p x = whole (a p x) + 1)) ∧ ∀ p, ¬ M p → v p = wholes a p
+
+theorem corner_wholes [Line T] (M : P → Prop) (a : P → A → T) : Corner M a (wholes a) :=
+  ⟨fun _ h => h.whole, fun _ _ => Or.inl rfl, fun _ _ => rfl⟩
+
+/-- **The corners of a legal arrangement are the corners of a product of simplices.** All of them
+are legal, they satisfy a common bond for every demand, and any two of them differ along every axis
+by one whole step at most. -/
+theorem corner_flock [Continuum T] {R : Rules P A} {M : P → Prop} {a : P → A → T} (ok : Legal R a) :
+    Flock R M (Corner M a) where
+  mix := by
+    rintro c d x ⟨bc, nc, sc⟩ ⟨bd, nd, sd⟩
+    refine ⟨fun b h => ?_, fun p y => ?_, fun p np => ?_⟩
+    · show put c d x b.back b.axis + b.gap ≤ put c d x b.front b.axis
+      by_cases e : b.axis = x
+      · unfold put
+        rw [if_pos e, if_pos e]
+        exact bd b h
+      · rw [put_off _ _ e, put_off _ _ e]
+        exact bc b h
+    · unfold put
+      by_cases e : y = x
+      · rw [if_pos e]
+        exact nd p y
+      · rw [if_neg e]
+        exact nc p y
+    · funext y
+      unfold put
+      rw [sc p np, sd p np]
+      exact ite_self _
+  pair := by
+    rintro c d x ⟨bc, nc, _⟩ ⟨bd, nd, _⟩
+    refine Classical.byContradiction fun no => ?_
+    have no := not_or.1 no
+    obtain ⟨p, hp⟩ := Classical.not_forall.1 no.1
+    obtain ⟨q, hq⟩ := Classical.not_forall.1 no.2
+    have cp := nc p x
+    have cq := nc q x
+    have dp := nd p x
+    have dq := nd q x
+    rcases Continuum.total (shift (a p x) (whole (a q x) - whole (a p x))) (a q x) with h | h
+    · have : c p x + (whole (a q x) - whole (a p x)) ≤ c q x := bc ⟨p, q, x, _⟩ h
+      omega
+    · have h : le (shift (a q x) (whole (a p x) - whole (a q x))) (a p x) := by
+        have i := shift_mono (whole (a p x) - whole (a q x)) h
+        rwa [shift_shift, show whole (a q x) - whole (a p x) + (whole (a p x) - whole (a q x)) = 0
+          by omega, shift_zero] at i
+      have : d q x + (whole (a p x) - whole (a q x)) ≤ d p x := bd ⟨q, p, x, _⟩ h
+      omega
+  still := fun p hc hd np => (hd.2.2 p np).trans (hc.2.2 p np).symm
+  shared := fun D hD =>
+    let ⟨b, hb, h⟩ := ok D hD
+    ⟨b, hb, fun _ hc => hc.1 b h⟩
+
+/-! ### Routes along motions -/
+
+/-- The route `g :: r` ends at `c`. -/
+def Ends (g : P → A → Int) (r : List (P → A → Int)) (c : P → A → Int) : Prop :=
+  ∃ v, g :: r = v ++ [c]
+
+theorem Ends.turn {g c d : P → A → Int} {r : List (P → A → Int)} {axes : List A}
+    (e : Ends g r c) (ag : Agree axes c d) : Ends g (r ++ turn c d axes) d := by
+  obtain ⟨v, e⟩ := e
+  obtain ⟨w, i⟩ := turn_last axes ag v
+  exact ⟨w, by rw [← i, ← List.cons_append, e, List.append_assoc]; rfl⟩
+
+theorem Ends.join {R : Rules P A} {M : P → Prop} {F : (P → A → Int) → Prop} (f : Flock R M F)
+    {axes : List A} (nd : axes.Nodup) (all : ∀ x, x ∈ axes) {g c d k : P → A → Int}
+    {r : List (P → A → Int)} (e : Ends g r c) (hc : F c) (hd : F d) (hk : F k)
+    (w : List (P → A → Int)) :
+    Same R M (g :: (r ++ (StepCells.turn c d axes ++ (StepCells.turn d k axes ++ w))))
+      (g :: (r ++ (StepCells.turn c k axes ++ w))) := by
+  obtain ⟨v, e⟩ := e
+  have h := turn_turn f axes nd hc hd hk (fun _ x m => absurd (all x) m)
+    (fun _ x m => absurd (all x) m) v w
+  rw [← List.cons_append, ← List.cons_append, e, List.append_assoc, List.append_assoc]
+  exact h
+
+theorem Ends.drop {R : Rules P A} {M : P → Prop} {axes : List A} {g c : P → A → Int}
+    {r : List (P → A → Int)} (e : Ends g r c) (w : List (P → A → Int)) :
+    Same R M (g :: (r ++ (StepCells.turn c c axes ++ w))) (g :: (r ++ w)) := by
+  obtain ⟨v, e⟩ := e
+  rw [← List.cons_append, ← List.cons_append, e, List.append_assoc, List.append_assoc]
+  exact turn_self c axes v w
+
+/-- From the rounded arrangement of `a` to the corner `v` and on to the rounded arrangement of
+`b`. -/
+noncomputable def hop [Line T] (axes : List A) (a : P → A → T) (v : P → A → Int) (b : P → A → T) :
+    List (P → A → Int) := turn (wholes a) v axes ++ turn v (wholes b) axes
+
+section hops
+
+variable [Continuum T] {R : Rules P A} {M : P → Prop} {axes : List A} {a b c : P → A → T}
+  {g v v' : P → A → Int} {r : List (P → A → Int)}
+
+theorem Ends.hop (all : ∀ x, x ∈ axes) (e : Ends g r (wholes a)) :
+    Ends g (r ++ hop axes a v b) (wholes b) := by
+  have i := (e.turn (d := v) fun _ x m => absurd (all x) m).turn (d := wholes b) (axes := axes)
+    fun _ x m => absurd (all x) m
+  rwa [List.append_assoc] at i
+
+/-- A hop can use any common corner. -/
+theorem hop_swap (nd : axes.Nodup) (all : ∀ x, x ∈ axes) (e : Ends g r (wholes a))
+    (oa : Legal R a) (ob : Legal R b) (va : Corner M a v) (vb : Corner M b v)
+    (va' : Corner M a v') (vb' : Corner M b v') (w : List (P → A → Int)) :
+    Same R M (g :: (r ++ (hop axes a v b ++ w))) (g :: (r ++ (hop axes a v' b ++ w))) := by
+  have i := e.join (corner_flock (M := M) oa) nd all (corner_wholes M a) va' va
+    (turn v (wholes b) axes ++ w)
+  have e' : Ends g (r ++ turn (wholes a) v' axes) v' := e.turn fun _ x m => absurd (all x) m
+  have j := e'.join (corner_flock (M := M) ob) nd all vb' vb (corner_wholes M b) w
+  simp only [hop, List.append_assoc] at i j ⊢
+  exact i.symm.trans j
+
+/-- Two hops over the same corner are one. -/
+theorem hop_hop (nd : axes.Nodup) (all : ∀ x, x ∈ axes) (e : Ends g r (wholes a))
+    (ob : Legal R b) (vb : Corner M b v) (w : List (P → A → Int)) :
+    Same R M (g :: (r ++ (hop axes a v b ++ (hop axes b v c ++ w))))
+      (g :: (r ++ (hop axes a v c ++ w))) := by
+  have e' : Ends g (r ++ turn (wholes a) v axes) v := e.turn fun _ x m => absurd (all x) m
+  have i := e'.join (corner_flock (M := M) ob) nd all vb (corner_wholes M b) vb
+    (turn v (wholes c) axes ++ w)
+  have j := e'.drop (R := R) (M := M) (axes := axes) (turn v (wholes c) axes ++ w)
+  simp only [hop, List.append_assoc] at i j ⊢
+  exact i.trans j
+
+/-- A hop back to the start is nothing. -/
+theorem hop_self (nd : axes.Nodup) (all : ∀ x, x ∈ axes) (e : Ends g r (wholes a))
+    (oa : Legal R a) (va : Corner M a v) (w : List (P → A → Int)) :
+    Same R M (g :: (r ++ (hop axes a v a ++ w))) (g :: (r ++ w)) := by
+  have i := e.join (corner_flock (M := M) oa) nd all (corner_wholes M a) va (corner_wholes M a) w
+  have j := e.drop (R := R) (M := M) (axes := axes) w
+  simp only [hop, List.append_assoc] at i j ⊢
+  exact i.trans j
+
+end hops
+
+/-- A trace of a motion between the times `s` and `t` is a route of whole steps. The time is cut
+into pieces, and during each piece all arrangements have one common corner. The route goes from the
+rounded arrangement at the start of the piece to the corner and on to the rounded arrangement at
+the end of the piece. The start of the route is left out. -/
+inductive Trace [Line T] (M : P → Prop) (axes : List A) (path : T → P → A → T) (s : T) :
+    T → List (P → A → Int) → Prop
+  | start : Trace M axes path s s []
+  | go {t t' r} (v : P → A → Int) : Trace M axes path s t r → le t t' →
+      (∀ u, le t u → le u t' → Corner M (path u) v) →
+      Trace M axes path s t' (r ++ hop axes (path t) v (path t'))
+
+section traces
+
+variable [Continuum T] {R : Rules P A} {M : P → Prop} {axes : List A} {path : T → P → A → T}
+  {s t t' : T} {r r' : List (P → A → Int)} {v : P → A → Int}
+
+theorem Trace.after (h : Trace M axes path s t r) : le s t := by
+  induction h with
+  | start => exact le_self _
+  | go _ _ i _ ih => exact le_trans ih i
+
+theorem Trace.ends (all : ∀ x, x ∈ axes) (h : Trace M axes path s t r) :
+    Ends (wholes (path s)) r (wholes (path t)) := by
+  induction h with
+  | start => exact ⟨[], rfl⟩
+  | go v _ _ _ ih => exact ih.hop all
+
+/-- A trace can be cut at every time of its last piece. -/
+theorem Trace.cut (nd : axes.Nodup) (all : ∀ x, x ∈ axes) (ok : ∀ u, Legal R (path u))
+    (h : Trace M axes path s t' r) : ∀ {t}, le s t → le t t' →
+      (∀ u, le t u → le u t' → Corner M (path u) v) →
+      ∃ r₀, Trace M axes path s t r₀ ∧ ∀ w, Same R M (wholes (path s) :: (r ++ w))
+        (wholes (path s) :: (r₀ ++ (hop axes (path t) v (path t') ++ w))) := by
+  induction h with
+  | start =>
+    intro t a b c
+    obtain rfl := antisymm a b
+    exact ⟨[], .start, fun w => (hop_self nd all ⟨[], rfl⟩ (ok _)
+      (c _ (le_self _) (le_self _)) w).symm⟩
+  | @go x y r v' h xy c' ih =>
+    intro t a b c
+    rcases Continuum.total t x with tx | xt
+    · obtain ⟨r₀, h₀, i⟩ := ih a tx fun u l m => c u l (le_trans m xy)
+      refine ⟨r₀, h₀, fun w => ?_⟩
+      have k := hop_swap nd all (h.ends all) (ok x) (ok y) (c' x (le_self _) xy)
+        (c' y xy (le_self _)) (c x tx xy) (c y b (le_self _)) w
+      have j := i (hop axes (path x) v (path y) ++ w)
+      have l := hop_hop (c := path y) nd all (h₀.ends all) (ok x) (c x tx xy) w
+      rw [List.append_assoc]
+      exact (k.trans j).trans l
+    · refine ⟨_, .go v' h xt fun u l m => c' u l (le_trans m b), fun w => ?_⟩
+      have j := hop_hop (c := path y) nd all (h.ends all) (ok t) (c' t xt b) w
+      have e := (h.ends all).hop (v := v') (b := path t) all
+      have k := hop_swap nd all e (ok t) (ok y) (c' t xt b) (c' y xy (le_self _))
+        (c t (le_self _) b) (c y b (le_self _)) w
+      rw [List.append_assoc] at k ⊢
+      rw [List.append_assoc] at k
+      rw [List.append_assoc]
+      exact j.symm.trans k
+
+/-- **A motion has one trace.** Any two traces over the same time are the same route. -/
+theorem Trace.unique (nd : axes.Nodup) (all : ∀ x, x ∈ axes) (ok : ∀ u, Legal R (path u))
+    (h : Trace M axes path s t r) : ∀ {r'}, Trace M axes path s t r' → ∀ w,
+      Same R M (wholes (path s) :: (r ++ w)) (wholes (path s) :: (r' ++ w)) := by
+  have base : ∀ {t r}, Trace M axes path s t r → le t s → ∀ w,
+      Same R M (wholes (path s) :: (r ++ w)) (wholes (path s) :: w) := by
+    intro t r h
+    induction h with
+    | start => exact fun _ _ => .refl _
+    | @go x y r v h xy c ih =>
+      intro ys w
+      have i := ih (le_trans xy ys)
+      obtain rfl : y = s := antisymm ys (h.go v xy c).after
+      obtain rfl : x = y := antisymm xy h.after
+      have j := hop_self nd all (h.ends all) (ok x) (c x (le_self _) xy) w
+      rw [List.append_assoc]
+      exact j.trans (i w)
+  induction h with
+  | start =>
+    intro r' h' w
+    exact (base h' (le_self _) w).symm
+  | @go x y r v h xy c ih =>
+    intro r' h' w
+    obtain ⟨r₀, h₀, i⟩ := h'.cut nd all ok h.after xy c
+    rw [List.append_assoc]
+    exact (ih h₀ _).trans (i w).symm
+
+end traces

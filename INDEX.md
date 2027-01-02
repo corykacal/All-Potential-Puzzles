@@ -4,7 +4,7 @@ This page is the map of the theory. Read it first, then look up single entries. 
 
 ## How to look things up
 
-Start with `python -B lab/find.py --new "your idea in one sentence"`. It ranks everything in the library, notes and programs included. The index has its own search for single entries:
+Start with `python -B lab/find.py --new "your idea in one sentence"`. It ranks everything in the library, notes and programs included. [Search the library](guides/searching.md) shows how to go by topic, tag, date or neighbor. The index has its own search for single entries:
 
 ```
 python -B lab/index.py loose distance            search everything, all words must match

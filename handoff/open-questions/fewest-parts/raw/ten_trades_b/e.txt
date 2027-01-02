@@ -1,0 +1,11 @@
+best 9 t=0.0 ev=5 it=14
+best 11 t=0.0 ev=6 it=22
+best 12 t=0.0 ev=12 it=66
+best 13 t=0.0 ev=50 it=282
+best 14 t=0.0 ev=86 it=503
+best 15 t=0.0 ev=132 it=770
+best 16 t=0.0 ev=590 it=3092
+best 17 t=0.1 ev=1948 it=9695
+best 18 t=1.2 ev=30035 it=151080
+best 19 t=41.4 ev=817710 it=107683
+end best 19 ev=2599999 evals/s=21665; 18:1 19:12 20:1

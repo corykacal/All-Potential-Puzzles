@@ -1,0 +1,10 @@
+plates with one display 100 with two displays 12
+strands, seats, prices, parts and loops agree with the rules on all of them
+random plays decoded to 1967 legal letters at full price
+control, offsets left out: rejected, a strand has wrong ends
+control, two inputs with one output: rejected, a strand has wrong ends
+control, clearance 2: rejected, two seats merge on the left
+pose y=0, p=2 of Theorem 4(1) at the first lane is legal: False
+one display: the push of Theorem 4(2) tells i <= m for n up to 4
+visible reading 2, hidden 1 or 2: the push y=3 stops at x = 33/4 33/4 where a pass needs 10
+visible readings 1 and n: the plate window never depends on a hidden i

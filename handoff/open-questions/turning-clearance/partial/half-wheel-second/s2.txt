@@ -1,0 +1,8 @@
+SAVE 4->3 ring[0./0. 01/01] ring[0./01 01/0.] ring[0./01 01/0.]  from (101 00^) to (110 00^)
+lag 0 bars 2 heights 2 wheels 2o 2o 2o: boards 531441, with a conflict 231453, shorter in 204 (most 1), new place in 0
+SAVE 4->3 path[0./01 01/0.] path[0./0. 0./0. 0./01 01/0.]  from (03 00^) to (10 00^)
+SAVE 6->4 path[0./01 01/0.] path[0./.1 0./01 01/0. 0./01]  from (13 00^) to (00 01v)
+lag 0 bars 2 heights 2 wheels 2| 4|: boards 531441, with a conflict 244601, shorter in 1154 (most 2), new place in 0
+lag 0 bars 1 heights 3 wheels 2o 4o: boards 117649, with a conflict 102180, shorter in 0 (most 0), new place in 0
+lag 0 bars 1 heights 3 wheels 2| 4|: boards 117649, with a conflict 96786, shorter in 0 (most 0), new place in 0
+lag 0 bars 1 heights 3 wheels 2| 5|: boards 823543, with a conflict 726606, shorter in 0 (most 0), new place in 0

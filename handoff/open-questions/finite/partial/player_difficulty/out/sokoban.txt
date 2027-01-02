@@ -1,0 +1,39 @@
+puzzle                       players solved     time  effort   states   length   routes   movers  changes switches     luck     walk
+Sokogen-990602-Levels 14          81   0.68    135.0   -0.24     8154       10       21        3        5        2     17.1     16.0
+Dimitri-and-Yorick 37             82   0.73    119.0   -0.21      354        9       10        3        4        2     14.9     13.4
+Microban 43                       81   0.65    181.0   -0.18     1876       22     3073        3        6        3     27.2     30.2
+Sokogen-990602-Levels 17          82   0.71    193.0   -0.16     8156       10       31        3        5        2     16.8     15.2
+Sokogen-990602-Levels 32          87   0.52    287.0   -0.16      303        7        2        3        6        3     11.6      8.0
+Sokogen-990602-Levels 13          87   0.47        -   -0.12     6879        8        1        3        7        4     18.4     12.8
+Microban 48                       82   0.70    181.0   -0.12    15402       14     1759        3        4        2     23.4     23.9
+Sokogen-990602-Levels 6           82   0.56    253.0   -0.05     4968       12       48        3        6        2     16.2     20.1
+Microban 17                       81   0.35        -   -0.05     1218        9       90        3        5        2     10.4      9.5
+Sokogen-990602-Levels 18          87   0.31        -   -0.04      260       11       12        3        7        3     17.1     14.4
+Microban 26                       81   0.42        -   -0.04     2251       10        4        3        4        2     17.7     12.2
+Sokogen-990602-Levels 34          87   0.25        -    0.03     3261       20      240        3       10        5     25.3     31.0
+Microban 67                       87   0.17        -    0.04     1896        8        2        3        5        2     15.3     10.9
+Sokogen-990602-Levels 35          87   0.17        -    0.05     1122       10        4        3        8        3     22.2     20.9
+Microban 41                       82   0.50    293.0    0.05     3442       13       84        3        8        4     22.8     21.5
+Sokogen-990602-Levels 41          81   0.22        -    0.07     1942       10        4        3        7        4     13.4     14.7
+Sokogen-990602-Levels 38          87   0.07        -    0.10      520       20       96        3        7        3     37.4     47.8
+Microban 104                      87   0.06        -    0.11    12155       27     7372        3        7        4     46.4     90.4
+Sokogen-990602-Levels 19          82   0.28        -    0.12      353       10        4        3        4        2     19.6     13.9
+Sokogen-990602-Levels 46          81   0.06        -    0.13     2718       12        3        3        9        5     20.6     19.8
+Sokogen-990602-Levels 40          81   0.04        -    0.14     4414       15       11        3        9        3     28.6     29.0
+Microcosmos 28                    81   0.00        -    0.15     2238       23       54        3       12        6     47.9     48.4
+Microban 33                       82   0.15        -    0.18     6736       10       42        3        3        1     14.1     14.8
+Sokogen-990602-Levels 39          82   0.13        -    0.20     1938       12        1        3        7        4     20.5     17.8
+
+number        rho  interval         extra  interval        over 24 puzzles, against effort
+states      -0.02  -0.45 to 0.42   -0.14  -0.62 to 0.32
+length       0.38  -0.01 to 0.68  
+routes      -0.10  -0.50 to 0.31   -0.53  -0.84 to -0.11
+changes      0.40  -0.03 to 0.75    0.25  -0.22 to 0.67
+switches     0.37  -0.07 to 0.73    0.24  -0.22 to 0.66
+luck         0.37  -0.05 to 0.70    0.08  -0.33 to 0.55
+walk25       0.33  -0.03 to 0.62   -0.08  -0.50 to 0.34
+walk0        0.34  -0.02 to 0.63    0.18  -0.24 to 0.55
+walk5        0.31  -0.07 to 0.61    0.02  -0.41 to 0.45
+walk100      0.35  -0.03 to 0.67   -0.11  -0.58 to 0.37
+
+halves of the players agree at 0.98, and at 0.98 once length is known

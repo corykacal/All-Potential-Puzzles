@@ -1,0 +1,26 @@
+verify easy: PASS
+verify medium: PASS
+verify hard: PASS
+verify expert: PASS
+total 157.1 cm3  size 142.2 x 141 x 48  moves 17  blocks 86
+printability: OK: 8/8 parts printable
+check.py: OK: 213 passed, 0 failed, 0 warnings
+{"views":15,"states":119,"worst":{"pin":{"seen":0.75,"maze":"h1v1","state":"2,0,1,1","elevation":45,"azimuth":45},"pocket":{"seen":0.97,"maze":"h1v1","state":"1,2,3,3","elevation":45,"azimuth":0}},"less_than_half_seen":{"pin":0,"pocket":0},"looked_at":{"pin":7140,"pocket":6585}}
+walls 2-D easy:  force to 45 MPa: worst 42.3 N, median 656.4 N; stiffness worst 119.2 N/mm, median 1744.4
+walls 2-D medium:  force to 45 MPa: worst 42.1 N, median 208.8 N; stiffness worst 29.3 N/mm, median 430.3
+walls 2-D hard:  force to 45 MPa: worst 33.6 N, median 180.9 N; stiffness worst 17.0 N/mm, median 335.1
+walls 2-D expert:  force to 45 MPa: worst 26.2 N, median 86.3 N; stiffness worst 14.6 N/mm, median 58.3
+{'held_at_other_stops': {'combinations': 255, 'loosest_room_mm': -1.54, 'at': (2, 2, 3, 2), 'ok': True}}
+{'h0+': 0.87, 'h0-': 0.87, 'h1+': 0.87, 'h1-': 0.87, 'v0+': 0.83, 'v0-': 0.83, 'v1+': 0.83, 'v1-': 0.83}
+{0.1: 0.3, 0.2: 0.204, 0.3: 0.109}
+h0 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+h1 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+v0 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+v1 last, others home | sits from 0.9 mm | can jam: {0.3: '0.9 to 1.6 mm', 0.4: '0.9 to 2.0 mm', 0.5: '0.9 to 2.6 mm'}
+h0 leaves home, marble standing on both v plates | sits from 0.3 mm | can jam: {0.3: 'never', 0.4: 'never', 0.5: 'never'}
+h0 leaves home, only v0 away | sits from 0.3 mm | can jam: {0.3: 'never', 0.4: 'never', 0.5: 'never'}
+v0 moves, only h0 away | sits from 0.3 mm | can jam: {0.3: 'never', 0.4: 'never', 0.5: 'never'}
+walls 3-D: easy: 3-D, 8 distinct blocked contacts (weakest first from 2-D). wall breaks (45 MPa) below 20 N: 0, below 30 N: 0; weakest wall 64.1 N; deflection at 20 N max 0.14 mm; ring or bridge over 45 MPa below 20 N: 0, weakest 900 N
+walls 3-D: medium: 3-D, 8 distinct blocked contacts (weakest first from 2-D). wall breaks (45 MPa) below 20 N: 0, below 30 N: 0; weakest wall 50.7 N; deflection at 20 N max 0.70 mm; ring or bridge over 45 MPa below 20 N: 0, weakest 341 N
+walls 3-D: hard: 3-D, 8 distinct blocked contacts (weakest first from 2-D). wall breaks (45 MPa) below 20 N: 0, below 30 N: 0; weakest wall 47.1 N; deflection at 20 N max 1.05 mm; ring or bridge over 45 MPa below 20 N: 0, weakest 533 N
+walls 3-D: expert: 3-D, 8 distinct blocked contacts (weakest first from 2-D). wall breaks (45 MPa) below 20 N: 0, below 30 N: 0; weakest wall 31.4 N; deflection at 20 N max 1.37 mm; ring or bridge over 45 MPa below 20 N: 0, weakest 364 N

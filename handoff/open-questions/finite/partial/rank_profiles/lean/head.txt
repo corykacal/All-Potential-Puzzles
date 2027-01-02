@@ -1,0 +1,220 @@
+import Lean
+/-!
+Which rank profiles come from chain partitions? research/spaces/profile_lifting.md.
+
+A nonempty set of labels 0, ..., n-1 is coded by the number whose binary digits mark its
+labels. A partition splits all nonempty sets into chains under strict inclusion. The
+profile of a chain is the list of the sizes of its sets. At minimum width there are as
+many chains as sets of the middle size.
+
+`lift_iff`: for at most five labels a list of profiles belongs to such a partition exactly
+when it has the right length and the right number of entries at every size.
+
+`no_lift`: in a ten-element order with the same symmetry between its levels the counting
+conditions do not suffice. Uniform averaging over chains of one profile therefore cannot prove
+that profiles always lift.
+-/
+namespace RankLift
+
+/-- Number of labels in the coded set. -/
+def card (n x : Nat) : Nat := ((List.range n).filter fun i => x.testBit i).length
+
+/-- x is a proper subset of y. -/
+def Inside (x y : Nat) : Prop := x &&& y = x ∧ x ≠ y
+
+instance (x y : Nat) : Decidable (Inside x y) := inferInstanceAs (Decidable (_ ∧ _))
+
+/-- Binomial coefficients. -/
+def choose : Nat → Nat → Nat
+  | _, 0 => 1
+  | 0, _+1 => 0
+  | n+1, k+1 => choose n k + choose n (k+1)
+
+/-- The lists in cs are chains, and together they contain every nonempty set exactly once. -/
+structure Partition (n : Nat) (cs : List (List Nat)) : Prop where
+  nested : ∀ c ∈ cs, c.Pairwise Inside
+  once : cs.join.Perm (List.range' 1 (2^n-1))
+
+/-- Sizes of the sets of a chain. -/
+def profile (n : Nat) (c : List Nat) : List Nat := c.map (card n)
+
+/-- The counting conditions on a list of profiles at minimum width. -/
+structure Counts (n : Nat) (ps : List (List Nat)) : Prop where
+  ranks : ∀ p ∈ ps, p.Pairwise (· < ·) ∧ ∀ r ∈ p, 1 ≤ r ∧ r ≤ n
+  width : ps.length = choose n (n/2)
+  each : ∀ r, 1 ≤ r → r ≤ n → ps.countP (fun p => p.contains r) = choose n r
+
+theorem and_split {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
+  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | cases h
+
+theorem any_false {α : Type} {p : α → Bool} {l : List α} (h : ∀ x ∈ l, p x = true → False) :
+    l.any p = false := by
+  cases e : l.any p with
+  | false => rfl
+  | true => obtain ⟨x, hx, w⟩ := List.any_eq_true.1 e; exact (h x hx w).elim
+
+/-! ## All solutions of the counting conditions -/
+
+/-- All ways to keep some entries of a list in order. -/
+def subs : List Nat → List (List Nat)
+  | [] => [[]]
+  | a :: l => subs l ++ (subs l).map (a :: ·)
+
+theorem nil_subs (l : List Nat) : [] ∈ subs l := by
+  induction l with
+  | nil => exact List.mem_singleton.2 rfl
+  | cons a l ih => exact List.mem_append.2 (.inl ih)
+
+theorem mem_subs : ∀ (k a : Nat) (p : List Nat), p.Pairwise (· < ·) → (∀ r ∈ p, a ≤ r ∧ r < a+k) →
+    p ∈ subs (List.range' a k)
+  | 0, a, p, _, h => by
+    cases p with
+    | nil => exact nil_subs _
+    | cons b t => have := h b (List.mem_cons_self _ _); omega
+  | k+1, a, p, s, h => by
+    cases p with
+    | nil => exact nil_subs _
+    | cons b t =>
+      have hb := h b (List.mem_cons_self _ _)
+      have s' := List.pairwise_cons.1 s
+      rw [List.range'_succ]
+      by_cases e : b = a
+      · subst e
+        refine List.mem_append.2 (.inr (List.mem_map.2 ⟨t, mem_subs k (b+1) t s'.2 ?_, rfl⟩))
+        intro r hr
+        have := h r (List.mem_cons_of_mem _ hr); have := s'.1 r hr; omega
+      · refine List.mem_append.2 (.inl (mem_subs k (a+1) (b :: t) s ?_))
+        intro r hr
+        have := h r hr
+        rcases List.mem_cons.1 hr with rfl | hr
+        · omega
+        · have := s'.1 r hr; omega
+
+/-- Run a test on every multiset of the listed types with the given length and the given number
+of entries at every rank in rs. -/
+def All (rs : List Nat) (test : List (List Nat) → Bool) :
+    List (List Nat) → Nat → (Nat → Nat) → List (List Nat) → Bool
+  | [], left, need, acc => left != 0 || rs.any (fun r => need r != 0) || test acc
+  | t :: ts, left, need, acc => (List.range (left+1)).all fun k =>
+      (rs.any fun r => t.contains r && decide (need r < k)) ||
+      All rs test ts (left-k) (fun r => if t.contains r then need r - k else need r)
+        (List.replicate k t ++ acc)
+
+theorem countP_split (p : List Nat → Bool) (t : List Nat) (ps : List (List Nat)) :
+    ps.countP p = (if p t then ps.count t else 0) + (ps.filter (· != t)).countP p := by
+  induction ps with
+  | nil => simp
+  | cons a l ih =>
+    by_cases e : a = t
+    · subst e
+      cases h : p a <;> simp_all <;> omega
+    · cases h : p t <;> cases h' : p a <;> simp_all [List.filter_cons, List.countP_cons, List.count_cons] <;> omega
+
+theorem perm_split (t : List Nat) (ps : List (List Nat)) :
+    (List.replicate (ps.count t) t ++ ps.filter (· != t)).Perm ps := by
+  induction ps with
+  | nil => exact .refl _
+  | cons a l ih =>
+    by_cases e : a = t
+    · subst e
+      simpa [List.replicate_succ] using ih
+    · have e' : (a != t) = true := by simpa using e
+      have e'' : (a == t) = false := by simpa using e
+      rw [List.filter_cons, if_pos e', List.count_cons, e'', if_neg (by decide), Nat.add_zero]
+      exact List.perm_middle.trans (.cons a ih)
+
+theorem all_sound (rs : List Nat) (test : List (List Nat) → Bool) :
+    ∀ (ts : List (List Nat)) (left : Nat) (need : Nat → Nat) (acc ps : List (List Nat)),
+      All rs test ts left need acc = true → (∀ p ∈ ps, p ∈ ts) → ps.length = left →
+      (∀ r ∈ rs, ps.countP (fun p => p.contains r) = need r) →
+      ∃ q, test q = true ∧ q.Perm (ps ++ acc)
+  | [], left, need, acc, ps, h, mem, len, cnt => by
+    have e : ps = [] := by
+      cases ps with
+      | nil => rfl
+      | cons a l => exact absurd (mem a (List.mem_cons_self _ _)) (List.not_mem_nil a)
+    subst e
+    refine ⟨acc, ?_, .refl _⟩
+    have a : (left != 0) = false := by simpa using len.symm
+    have b : rs.any (fun r => need r != 0) = false := by
+      refine any_false fun r hr w => ?_
+      have e : need r = 0 := (cnt r hr).symm
+      rw [e] at w; exact absurd w (by decide)
+    simpa [All, a, b] using h
+  | t :: ts, left, need, acc, ps, h, mem, len, cnt => by
+    have le : ps.count t ≤ left := len ▸ List.countP_le_length _
+    have h1 := List.all_eq_true.1 h (ps.count t) (List.mem_range.2 (Nat.lt_succ_of_le le))
+    have g : rs.any (fun r => t.contains r && decide (need r < ps.count t)) = false := by
+      refine any_false fun r hr w => ?_
+      have w := and_split w
+      have := countP_split (fun p => p.contains r) t ps
+      have w1 : (fun p : List Nat => p.contains r) t = true := w.1
+      rw [if_pos w1, cnt r hr] at this
+      have := of_decide_eq_true w.2
+      omega
+    rw [g, Bool.false_or] at h1
+    have lensplit := (perm_split t ps).length_eq
+    rw [List.length_append, List.length_replicate] at lensplit
+    obtain ⟨q, hq, pq⟩ := all_sound rs test ts _ _ _ (ps.filter (· != t)) h1
+      (by
+        intro p hp
+        have := List.mem_filter.1 hp
+        rcases List.mem_cons.1 (mem p this.1) with e | e
+        · exact absurd e (by simpa using this.2)
+        · exact e)
+      (by omega)
+      (by
+        intro r hr
+        have := countP_split (fun p => p.contains r) t ps
+        rw [cnt r hr] at this
+        by_cases w : t.contains r = true
+        · have w1 : (fun p : List Nat => p.contains r) t = true := w
+          rw [if_pos w1] at this; rw [if_pos w]; omega
+        · have w1 : ¬ (fun p : List Nat => p.contains r) t = true := w
+          rw [if_neg w1] at this; rw [if_neg w]; omega)
+    refine ⟨q, hq, pq.trans ?_⟩
+    rw [← List.append_assoc]
+    exact ((List.perm_append_comm.trans (perm_split t ps))).append_right acc
+
+/-! ## Checked tables -/
+
+open Lean Elab Tactic in
+/-- Close a goal `b = true` by `Eq.refl true`. The kernel evaluates the closed test b when it
+checks the theorem, and it rejects the proof if the value is not true. -/
+elab "evaluate" : tactic => do
+  (← getMainGoal).assign (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``true))
+
+/-- Test that the listed chains form a partition. -/
+def okay (n : Nat) (cs : List (List Nat)) : Bool :=
+  cs.all (fun c => decide (c.Pairwise Inside)) && decide (cs.join.Perm (List.range' 1 (2^n-1)))
+
+theorem okay_sound {n : Nat} {cs : List (List Nat)} (h : okay n cs = true) : Partition n cs := by
+  have h := and_split h
+  exact ⟨fun c hc => of_decide_eq_true (List.all_eq_true.1 h.1 c hc), of_decide_eq_true h.2⟩
+
+/-- Every solution of the counting conditions is the profile list of some partition in the table. -/
+def complete (n : Nat) (table : List (List (List Nat))) : Bool :=
+  table.all (okay n) &&
+  All (List.range' 1 n) (fun ps => table.any fun cs => decide ((cs.map (profile n)).Perm ps))
+    ((subs (List.range' 1 n)).filter fun t => t.contains (n/2) && t.contains ((n+1)/2))
+    (choose n (n/2)) (choose n) []
+
+theorem complete_sound {n : Nat} {table : List (List (List Nat))} (h : complete n table = true)
+    (low : 1 ≤ n/2) (same : choose n ((n+1)/2) = choose n (n/2)) {ps : List (List Nat)} (c : Counts n ps) :
+    ∃ cs, Partition n cs ∧ (cs.map (profile n)).Perm ps := by
+  have h := and_split h
+  have full : ∀ r, 1 ≤ r → r ≤ n → choose n r = choose n (n/2) → ∀ p ∈ ps, p.contains r = true :=
+    fun r a b e => (List.countP_eq_length (fun p : List Nat => p.contains r)).1
+      ((c.each r a b).trans (e.trans c.width.symm))
+  obtain ⟨q, hq, pq⟩ := all_sound _ _ _ _ _ [] ps h.2
+    (fun p hp => List.mem_filter.2 ⟨mem_subs n 1 p (c.ranks p hp).1 (fun r hr => by
+        have := (c.ranks p hp).2 r hr; omega), by
+        show (p.contains (n/2) && p.contains ((n+1)/2)) = true
+        rw [full _ low (by omega) rfl p hp, full _ (by omega) (by omega) same p hp]; rfl⟩)
+    c.width
+    (fun r hr => by
+      have := List.mem_range'_1.1 hr
+      exact c.each r (by omega) (by omega))
+  obtain ⟨cs, hcs, e⟩ := List.any_eq_true.1 hq
+  exact ⟨cs, okay_sound (List.all_eq_true.1 h.1 cs hcs), (of_decide_eq_true e).trans (by simpa using pq)⟩
+

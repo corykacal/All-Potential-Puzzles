@@ -1,0 +1,26 @@
+{"name": "bolt_slot_closed", "unit": "um", "solvable": false, "decision": {"rooms": 1, "tree": 2, "phases": 1, "seconds": 5.9e-05}, "stuck_parts": ["Block", "Bolt"], "certificate": {"rooms": 1, "tree_nodes": 37, "bytes": 810}, "critical": {"solvable_from": null, "searched_up_to": 5000}, "seconds": 0.001156}
+
+810 bolt_slot_closed.cert
+{"name": "ferry_gap", "unit": "um", "solvable": true, "decision": {"rooms": 374, "tree": 1637, "phases": 1, "seconds": 0.014217}, "path": [{"L": [0, 0, 0], "D": [0, 0, 0], "T": [0, 0, 0], "B": [0, 0, 0], "A": [0, 0, 0], "O": [0, 0, 0]}, {"L": [0, 0, 0], "D": [0, 0, 0], "T": [0, 0, 0], "B": [0, 0, 0], "A": [0, 0, 0], "O": [19600, 0, 0]}, {"L": [0, 19200, 0], "D": [0, -400, 0], "T": [0, 0, 0], "B": [0, 0, 0], "A": [0, 0, 0], "O": [19600, 0, 0]}, {"L": [0, 19200, 0], "D": [-8400, -400, 0], "T": [-8
+
+1383 ferry_gap.cert
+Traceback (most recent call last):
+  File "boxes.py", line 197, in <module>
+    main()
+    ~~~~^^
+  File "boxes.py", line 189, in main
+    m = solve(json.loads(Path(a.file).read_text()), o, a.plane, a.raw)
+  File "boxes.py", line 158, in solve
+    raise RuntimeError(r.stderr.strip() or f"boxes stopped with {r.returncode}")
+RuntimeError: boxes stopped with -11
+
+237545 universal_box_1_stuck.cert
+Traceback (most recent call last):
+  File "to_lean.py", line 807, in <module>
+    main()
+    ~~~~^^
+  File "to_lean.py", line 794, in main
+    text = engine_text(z, pathlib.Path(a.certificate).read_text(), module)
+           ^^^^^^^^^^^
+NameError: name 'engine_text' is not defined
+file 'Bsc.lean' not found

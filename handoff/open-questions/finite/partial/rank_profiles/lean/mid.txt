@@ -1,0 +1,29 @@
+theorem lifts_small {n : Nat} (low : 1 ≤ n) (high : n ≤ 5) {ps : List (List Nat)} (c : Counts n ps) :
+    ∃ cs, Partition n cs ∧ (cs.map (profile n)).Perm ps := by
+  match n, low, high with
+  | 1, _, _ =>
+    have e := c.width
+    have f := c.each 1 (by decide) (by decide)
+    match ps, e with
+    | [p], _ =>
+      have hp := c.ranks p (List.mem_singleton.2 rfl)
+      have : p = [1] := by
+        have g : [1].contains 1 = true := rfl
+        have in1 : p.contains 1 = true := by
+          cases w : p.contains 1 with
+          | true => rfl
+          | false => rw [List.countP_cons, w] at f; exact absurd f (by decide)
+        match p, hp, in1 with
+        | [a], hp, _ => have := hp.2 a (List.mem_singleton.2 rfl); rw [show a = 1 by omega]
+        | a :: b :: t, hp, _ =>
+          have x := hp.2 a (by simp); have y := hp.2 b (by simp)
+          have := (List.pairwise_cons.1 hp.1).1 b (by simp); omega
+      subst this
+      exact ⟨[[1]], okay_sound (by decide), .refl _⟩
+  | 2, _, _ => exact complete_sound complete2 (by decide) (by decide) c
+  | 3, _, _ => exact complete_sound complete3 (by decide) (by decide) c
+  | 4, _, _ => exact complete_sound complete4 (by decide) (by decide) c
+  | 5, _, _ => exact complete_sound complete5 (by decide) (by decide) c
+
+#print axioms lifts_small
+end RankLift

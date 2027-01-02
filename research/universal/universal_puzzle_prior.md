@@ -57,13 +57,13 @@ and the simplex graph. It is easier to prove in Lean and easier to build. I foun
 
 ### 1.2 The gizmo framework, compared exactly
 
-*Gadgets and Gizmos*, https://arxiv.org/abs/2612.10147. The text that could be read stops inside Definition 5.3, also in the HTML version and in the 2021 thesis
-(https://erikdemaine.org/theses/dhendricksonM.pdf). **So Theorems 5.8, 5.10 and 5.11 could not be read.**
+*Gadgets and Gizmos*, https://arxiv.org/abs/2612.10147, preprint of December 2026.
+* Theorem 5.8 [T]: the door is universal for regular prefix-closed gizmos. An automaton with k states, all accepting, and m transitions takes k + 2m doors.
 * Definition 3.6 [T]: a gizmo is a *set of traversal sequences* on a set of locations, closed under joining a->b, b->c into a->c and under inserting a->a.
 * Definition 3.15 [T]: simulation = tensor product of gizmos, quotient of locations, restriction to some locations, up to isomorphism. So it is equality of two languages of traversal sequences.
 * Definition 4.5 [T]: a regular gizmo is reversible if a reversible NFA with one starting state recognises it (each transition a->b: s->s' comes with b->a: s'->s). Definition 4.14 and Theorem 4.13 [T]: equivalently XYZ => XYY^-1YZ and XZ,Y => XX^-1Y.
 * Corollary 4.15 [T]: reversible gizmos are closed under arbitrary simulation. Corollary 4.10 [T] is the same for finite unions of reversible gizmos. Theorem 4.9 and 4.13 are characterisations, not simulation results.
-* Theorem 5.10 [C, Tables 1 to 3]: the 2-toggle is universal for reversible gizmos. Confirmed in prose in https://erikdemaine.org/theses/dhendrickson.pdf, Section 2.4 [T]: "the 2-toggle for reversible gizmos". I could not confirm what Theorem 5.11 says.
+* Theorem 5.10 [T]: the 2-toggle is universal for regular reversible prefix-closed gizmos. Corollary 5.11 [T]: so is the tripwire-lock.
 * *Walking through Doors is Hard*, https://arxiv.org/abs/2006.01256 [T], Section 1.1 (simulation by legal traversal sequences) and Theorem 2.4: self-closing doors simulate every gadget, with one door per state and two tunnels per transition. Doors are not reversible.
 
 | | gizmos | UniversalPuzzle |
@@ -72,7 +72,7 @@ and the simplex graph. It is easier to prove in Lean and easier to build. I foun
 | what is kept | the set of possible traversal sequences | exact number of visible moves between any two states |
 | every hidden state | not promised: a nondeterministic automaton may have got stuck and the language does not show it [I] | yes, no hidden state is a dead end |
 | length | not kept; no discussion of timing found | kept exactly |
-| size | finite; no bound in the parts read | explicit |
+| size | finite; k + 2m doors (Theorem 5.8) | explicit |
 | local rule | 2-toggle: 2 states, 4 locations | clauses on 3 binary variables |
 | same idea | reversible in, reversible out (Cor 4.15), and one reversible gadget generates all reversible behaviour (Thm 5.10) | undoable iff machine |
 
@@ -101,9 +101,9 @@ The "only if" direction (a machine is undoable) is the same easy observation as 
 ## 3. OneMaze.lean and three_mazes_lean.md
 
 **Closest source.** Bose and coauthors, *The Shadows of a Cycle Cannot All Be Paths*, https://arxiv.org/pdf/1507.02355 [T]. It starts from Oskar's maze: three orthogonal rods, three face mazes.
-It reports Lenstra's question whether a closed curve can have three shadows without cycles, and Rickard's positive example. Theorem 5: the three shadows of a cycle cannot all be paths. Theorem 9 limits branch points. It notes that for three given projections there is a unique largest compatible set, which is the legal set of our machine.
+It reports Lenstra's question whether a closed curve can have three shadows without cycles, and Rickard's positive example. Theorem 5: the three shadows of a cycle cannot all be paths. Theorem 9, printed without proof, says that if all three shadows are free of cycles and one is a path, another has at least two branch points. This is false as stated. A lattice cycle of 46 steps has two path shadows and a third with a single branch point, of degree four (Pejó and Földvári, Proposition 4.1). It becomes true if a branch point of degree k counts k - 2 times (their Theorem 1.1). Do not use Theorem 9. It notes that for three given projections there is a unique largest compatible set, which is the legal set of our machine.
 *Differs:* one curve at a time, no arbitrary graphs, no statement that the full preimage of the three mazes is controlled, no fixed comb.
-Follow-up seen by title only: *Leaves and branch points in the shadows of a cycle*, https://arxiv.org/html/2612.46944 (December 2026), not yet read. **Read it before any publication.**
+* Follow-up: Pejó, Földvári, *Leaves and branch points in the shadows of a cycle*, https://arxiv.org/abs/2612.46944 (preprint, December 2026) [T]. If all three shadows are free of cycles and one is a path, another has at least four leaves (Theorem 1.1). If two are paths, the third has at least four leaves (Corollary 1.2). Theorem 1.3 lists all possible leaf counts. It also refutes Conjecture 1 of Bose and others. It treats one curve at a time. See `cycle_shadow_leaves` in the index.
 
 **Ingredients.**
 * Three pages: every graph embeds in a three-page book if edges may cross the spine (Atneosen 1968; Enomoto and Miyauchi 1999: O(log n) crossings per edge; Enomoto, Miyauchi, Ota 1999: needed for some graphs). Read only in https://en.wikipedia.org/wiki/Book_embedding [S].
@@ -158,6 +158,5 @@ Lower bound: 2^(N(N-1)/2) labelled graphs need that many settings, as in Shannon
 6. Shadows of a cycle, Theorem 5: no reversible loop on Oskar's cube if all three face mazes are simple paths.
 
 ## Limits of this check
-* Theorems 5.8 to 5.11 of 2612.10147 were never visible; only the authors' tables. A person should open the PDF.
-* 2612.46944 has not been opened. https://arxiv.org/pdf/1409.3892 and 2611.05614 were read only in part.
+* https://arxiv.org/pdf/1409.3892 and 2611.05614 were read only in part.
 * "No source found" means only what the searches listed above returned.
