@@ -1,7 +1,9 @@
 /-!
 WORK IN PROGRESS. Proved: `whole_steps`, the main theorem, for motions in small steps, its
-converse for solids `step_slides`, both together in `small_iff_whole`, and the example
-`hook_needs_groups`. Still unproved: the step from continuous motion to small steps.
+converse for solids `step_slides`, both together in `small_iff_whole`, the example
+`hook_needs_groups`, and `glide_whole_steps`, the main theorem for continuous motion on any line
+without gaps. Still missing: the real numbers as such a line, and the converse for continuous
+motion as one theorem.
 
 Whole steps are enough.
 
@@ -528,6 +530,180 @@ theorem small_iff_whole [Line T] {axes : List A} (all : ∀ x, x ∈ axes)
       ∃ k, Walk (solids shape) (Step M) g k h :=
   ⟨fun ⟨_, m⟩ => let ⟨k, _, w⟩ := whole_steps_between all m; ⟨k, w⟩, fun ⟨k, w⟩ => ⟨k, walk_motion w⟩⟩
 
+/-! ### Continuous motion -/
+
+/-- `s` comes before `t`. -/
+def lt [Line T] (s t : T) : Prop := ¬ le t s
+
+/-- A line like the real numbers. It has no gaps, and it can be turned around. -/
+class Continuum (T : Type) extends Line T where
+  antisymm : ∀ {s t}, le s t → le t s → s = t
+  total : ∀ s t, le s t ∨ le t s
+  dense : ∀ {s t}, ¬ le t s → ∃ r, ¬ le r s ∧ ¬ le t r
+  sup : ∀ S : T → Prop, (∃ t, S t) → (∃ u, ∀ t, S t → le t u) →
+    ∃ m, (∀ t, S t → le t m) ∧ ∀ u, (∀ t, S t → le t u) → le m u
+  neg : T → T
+  neg_neg : ∀ t, neg (neg t) = t
+  neg_le : ∀ {s t}, le s t → le (neg t) (neg s)
+  neg_zero : neg zero = zero
+  neg_shift : ∀ t n, neg (shift t n) = shift (neg t) (-n)
+
+open Continuum (total dense)
+
+theorem le_self [Line T] (t : T) : le t t := by
+  have h := shift_le t (Int.le_refl 0)
+  rwa [shift_zero] at h
+
+theorem lt_of_lt_le [Line T] {r s t : T} (h : lt r s) (i : le s t) : lt r t :=
+  fun c => h (le_trans i c)
+
+theorem lt_of_le_lt [Line T] {r s t : T} (h : le r s) (i : lt s t) : lt r t :=
+  fun c => i (le_trans c h)
+
+theorem le_of_lt [Continuum T] {s t : T} (h : lt s t) : le s t := (total s t).resolve_right h
+
+theorem shift_up [Line T] (t : T) : lt t (shift t 1) := fun c => by
+  have := whole_mono c
+  rw [whole_shift] at this
+  omega
+
+theorem shift_down [Line T] (t : T) : lt (shift t (-1)) t := fun c => by
+  have := whole_mono c
+  rw [whole_shift] at this
+  omega
+
+/-- `Q` holds at all points close to `t`. -/
+def Around [Line T] (t : T) (Q : T → Prop) : Prop :=
+  ∃ l r, lt l t ∧ lt t r ∧ ∀ w, lt l w → lt w r → Q w
+
+theorem Around.mono [Line T] {t : T} {Q Q' : T → Prop} (h : Around t Q) (i : ∀ w, Q w → Q' w) :
+    Around t Q' :=
+  let ⟨l, r, hl, hr, q⟩ := h
+  ⟨l, r, hl, hr, fun w a b => i w (q w a b)⟩
+
+theorem Around.and [Continuum T] {t : T} {Q Q' : T → Prop} (h : Around t Q) (h' : Around t Q') :
+    Around t fun w => Q w ∧ Q' w := by
+  obtain ⟨l, r, hl, hr, q⟩ := h
+  obtain ⟨l', r', hl', hr', q'⟩ := h'
+  obtain ⟨m, hm, i, i'⟩ : ∃ m, lt m t ∧ le l m ∧ le l' m :=
+    (total l l').elim (fun c => ⟨l', hl', c, le_self _⟩) fun c => ⟨l, hl, le_self _, c⟩
+  obtain ⟨n, hn, j, j'⟩ : ∃ n, lt t n ∧ le n r ∧ le n r' :=
+    (total r r').elim (fun c => ⟨r, hr, le_self _, c⟩) fun c => ⟨r', hr', c, le_self _⟩
+  exact ⟨m, n, hm, hn, fun w a b => ⟨q w (lt_of_le_lt i a) (lt_of_lt_le b j),
+    q' w (lt_of_le_lt i' a) (lt_of_lt_le b j')⟩⟩
+
+theorem Around.all [Continuum T] {t : T} {I : Type} {Q : I → T → Prop}
+    (h : ∀ i, Around t (Q i)) : ∀ l : List I, Around t fun w => ∀ i, i ∈ l → Q i w
+  | [] => ⟨_, _, shift_down t, shift_up t, fun _ _ _ _ c => nomatch c⟩
+  | i :: l => ((h i).and (Around.all h l)).mono fun _ c j m =>
+      (List.mem_cons.1 m).elim (fun e => e ▸ c.1) (c.2 j)
+
+/-- A place that changes continuously with time. If it is beyond `u` or short of `u` at some time,
+then it is so at all times close by. -/
+def Continuous [Line T] (f : T → T) : Prop :=
+  ∀ t u, (lt u (f t) → Around t fun w => lt u (f w)) ∧
+    (lt (f t) u → Around t fun w => lt (f w) u)
+
+/-- A continuous motion from `a` to `b`. It gives every part a place along every axis at every
+time. All parts in `M` may move at once and at any speeds. Every arrangement on the way is legal.
+The parts may rest before the start and after the end, so the motion is given for all times. -/
+def Glide [Line T] (R : Rules P A) (M : P → Prop) (a b : P → A → T) : Prop :=
+  ∃ path : T → P → A → T, (∀ p x, Continuous fun t => path t p x) ∧ (∀ t, Legal R (path t)) ∧
+    (∀ p, ¬ M p → ∀ t, path t p = a p) ∧ ∃ s e, path s = a ∧ path e = b
+
+/-- Close to the time `t` two moving points satisfy no whole bond that fails at the time `t`. One
+short stretch of time serves all whole gaps at once. -/
+theorem around_bond [Continuum T] {f g : T → T} (cf : Continuous f) (cg : Continuous g) (t : T) :
+    Around t fun w => ∀ k, le (shift (f w) k) (g w) → le (shift (f t) k) (g t) := by
+  obtain ⟨k, far, near⟩ : ∃ k, lt (g t) (shift (f t) k) ∧ le (shift (f t) (k - 1)) (g t) := by
+    have up : lt (g t) (shift (f t) (whole (g t) - whole (f t) + 1)) := fun c => by
+      have := whole_mono c
+      rw [whole_shift] at this
+      omega
+    have low : le (shift (f t) (whole (g t) - whole (f t) - 1)) (g t) :=
+      (total _ _).resolve_right fun c => by
+        have := whole_mono c
+        rw [whole_shift] at this
+        omega
+    by_cases c : le (shift (f t) (whole (g t) - whole (f t))) (g t)
+    · exact ⟨_, up, by rwa [Int.add_sub_cancel]⟩
+    · exact ⟨_, c, low⟩
+  obtain ⟨u, gu, uf⟩ := dense far
+  have uf : lt (shift u (-k)) (f t) := fun c => uf (by
+    have r := shift_mono k c
+    rwa [shift_shift, Int.add_left_neg, shift_zero] at r)
+  refine (((cg t u).2 gu).and ((cf t _).1 uf)).mono fun w c j h => ?_
+  refine le_trans (shift_le _ ?_) near
+  refine Classical.byContradiction fun big => c.2 ?_
+  have r := shift_mono (-k) (le_trans (le_trans (shift_le (f w) (by omega : k ≤ j)) h) (le_of_lt c.1))
+  rwa [shift_shift, Int.add_right_neg, shift_zero] at r
+
+theorem around_near [Continuum T] {f : T → T} (cf : Continuous f) (t : T) :
+    Around t fun w => Near (f t) (f w) :=
+  (((cf t _).1 (shift_down _)).and ((cf t _).2 (shift_up _))).mono fun w c =>
+    ⟨by
+      have r := shift_mono 1 (le_of_lt c.1)
+      rwa [shift_shift, Int.add_left_neg, shift_zero] at r, le_of_lt c.2⟩
+
+/-- Time has no gaps. Something that cannot change within a short time never changes. -/
+theorem never_changes [Continuum T] {C : T → Prop} (loc : ∀ t, Around t fun w => C w ↔ C t)
+    {s e : T} (start : C s) : C e := by
+  have climb : ∀ {C : T → Prop}, (∀ t, Around t fun w => C w ↔ C t) →
+      ∀ {s e : T}, le s e → C s → C e := by
+    intro C loc s e se start
+    let S : T → Prop := fun t => le s t ∧ le t e ∧ ∀ u, le s u → le u t → C u
+    have first : S s := ⟨le_self s, se, fun u a b => by
+      obtain ⟨l, r, hl, hr, q⟩ := loc s
+      exact (q u (lt_of_lt_le hl a) (lt_of_le_lt b hr)).2 start⟩
+    obtain ⟨m, above, least⟩ := Continuum.sup S ⟨s, first⟩ ⟨e, fun t h => h.2.1⟩
+    obtain ⟨l, r, hl, hr, q⟩ := loc m
+    obtain ⟨v, hv, lv⟩ : ∃ v, S v ∧ lt l v := Classical.byContradiction fun no =>
+      hl (least l fun t ht => Classical.byContradiction fun c => no ⟨t, ht, c⟩)
+    have cm : C m := (q v lv (lt_of_le_lt (above v hv) hr)).1 (hv.2.2 v hv.1 (le_self v))
+    have me : le m e := least e fun t h => h.2.1
+    by_cases em : le e m
+    · exact (q e (lt_of_lt_le hl me) (lt_of_le_lt em hr)).2 cm
+    · obtain ⟨n, mn, nr, ne⟩ : ∃ n, lt m n ∧ le n r ∧ le n e :=
+        (total r e).elim (fun c => ⟨r, hr, le_self _, c⟩) fun c => ⟨e, em, c, le_self _⟩
+      obtain ⟨k, mk, kn⟩ := dense mn
+      refine absurd (above k ⟨le_trans (above s first) (le_of_lt mk),
+        le_trans (le_of_lt kn) ne, fun u a b => ?_⟩) mk
+      by_cases uv : le u v
+      · exact hv.2.2 u a uv
+      · exact (q u (lt_of_lt_le lv (le_of_lt uv)) (lt_of_lt_le (lt_of_le_lt b kn) nr)).2 cm
+  rcases total s e with c | c
+  · exact climb loc c start
+  · exact Classical.byContradiction fun no =>
+      climb (C := fun t => ¬ C t) (fun t => (loc t).mono fun _ i => not_congr i) c no start
+
+/-- **Every continuous motion of finitely many parts splits into small steps.** -/
+theorem glide_motion [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {R : Rules P A} {M : P → Prop} {a b : P → A → T} (glide : Glide R M a b) :
+    ∃ n, Motion R M a n b := by
+  obtain ⟨path, cont, ok, still, s, e, rfl, rfl⟩ := glide
+  have loc : ∀ t, Around t fun w => Joint R (path t) (path w) ∧
+      ∀ p x, Near (path t p x) (path w p x) := by
+    intro t
+    have bonds := Around.all (fun p => Around.all (fun q => Around.all (fun x =>
+      around_bond (cont p x) (cont q x) t) axes) parts) parts
+    have nears := Around.all (fun p => Around.all (fun x => around_near (cont p x) t) axes) parts
+    refine (bonds.and nears).mono fun w c => ⟨fun D hD => ?_, fun p x => c.2 p (allp p) x (all x)⟩
+    obtain ⟨b, hb, h⟩ := ok w D hD
+    exact ⟨b, hb, c.1 b.back (allp _) b.front (allp _) b.axis (all _) b.gap h, h⟩
+  refine never_changes (C := fun t => ∃ n, Motion R M (path s) n (path t))
+    (fun t => (loc t).mono fun w c => ⟨fun ⟨n, m⟩ => ?_, fun ⟨n, m⟩ => ?_⟩) ⟨0, .stay (ok s)⟩
+  · exact ⟨n + 1, .small m (fun D hD => let ⟨b, hb, u, v⟩ := c.1 D hD; ⟨b, hb, v, u⟩)
+      (fun p x => (c.2 p x).symm) fun p np => (still p np _).trans (still p np _).symm⟩
+  · exact ⟨n + 1, .small m c.1 c.2 fun p np => (still p np _).trans (still p np _).symm⟩
+
+/-- **Whole steps are enough for continuous motion.** -/
+theorem glide_whole_steps [Continuum T] {parts : List P} {axes : List A} (allp : ∀ p, p ∈ parts)
+    (all : ∀ x, x ∈ axes) {R : Rules P A} {M : P → Prop} {a b : P → A → T} (glide : Glide R M a b) :
+    ∃ k, Walk R (Step M) (wholes a) k (wholes b) :=
+  let ⟨_, m⟩ := glide_motion allp all glide
+  let ⟨k, _, w⟩ := whole_steps all m
+  ⟨k, w⟩
+
 /-! ### Groups are needed -/
 
 /-- A whole step of a single part. -/
@@ -668,5 +844,6 @@ end GridMotion
 #print axioms GridMotion.whole_steps
 #print axioms GridMotion.step_slides
 #print axioms GridMotion.small_iff_whole
+#print axioms GridMotion.glide_whole_steps
 #print axioms GridMotion.hook_together
 #print axioms GridMotion.hook_needs_groups
