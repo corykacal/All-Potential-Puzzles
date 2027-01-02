@@ -1,7 +1,7 @@
 """Check the box that becomes any puzzle when one loose key is swapped.
 
 The shapes are sets of unit cells. Parts slide without turning. The checker
-builds the cavity, n plates, the comb and the key, then tests three things.
+builds the cavity, n plates, the comb and the key, then tests four things.
 
 1. Shapes. For random dock tables it tries every whole offset of every part and
    compares the ones that fit with the short rules of the proof. It also checks
@@ -9,7 +9,10 @@ builds the cavity, n plates, the comb and the key, then tests three things.
 2. Puzzles. For every set of positions of one or two plates, and a sample for
    three plates, it searches all arrangements and compares solutions and
    lengths with the puzzle itself.
-3. Failure. It removes the check between comb and key and expects the
+3. Assembly. It cuts the walls into three flat layers and takes the box apart
+   by straight slides of one piece at a time. Played backwards this puts the
+   box together.
+4. Failure. It removes the check between comb and key and expects the
    comparison to fail.
 
 Run: python -B lab/check_universal_box.py
@@ -223,6 +226,39 @@ def same_puzzle(n, R, slots=None):
     return moves == want
 
 
+def lifts_off(part, others):
+    """The part can go straight up as far as we like. No other piece has a cell
+    above a cell of the part."""
+    low = {}
+    for x, y, z in part:
+        low[x, y] = min(z, low.get((x, y), z))
+    return not any((x, y) in low and z >= low[x, y] for q in others for x, y, z in q)
+
+
+def comes_apart(n, R, x, s):
+    """Seven steps take the box apart. It starts at the position x with the comb
+    in the dock that names x and with the key pulled out at height s."""
+    pos, D, good = tables(n, R)
+    V = len(D)
+    wall = solid_box(cavity(n, V))
+    base = {c for c in wall if c[2] <= -1}
+    ring = {c for c in wall if 0 <= c[2] <= 2}
+    lid = {c for c in wall if c[2] >= 3}
+    plates = [moved(plate(n, V, D, i), (x[i], 0, 0)) for i in range(n)]
+    v = pos.index(x)
+    docked, free = (moved(comb(n, V), (2 * v, c, 0)) for c in (1, 0))
+    k = moved(key(n, V, good), (0, 0, s))
+    pieces = [base, ring, lid, docked, k] + plates
+    return (all(connected(c) for c in (base, ring, lid))
+            and all(a.isdisjoint(b) for a, b in itertools.combinations(pieces, 2))
+            and lifts_off(lid, [base, ring, docked, k] + plates)
+            and lifts_off(k, [base, ring, docked] + plates)
+            and all(free.isdisjoint(q) for q in [base, ring] + plates)
+            and all(lifts_off(plates[i], [base, ring, free] + plates[i + 1:]) for i in range(n))
+            and lifts_off(ring, [base, docked])
+            and lifts_off(docked, [base]))
+
+
 def main():
     rng = random.Random(1)
     shapes = 0
@@ -243,6 +279,16 @@ def main():
     for k in (8, 5):
         assert same_puzzle(3, set(rng.sample(pos, k)))
     print("puzzles: 2 sets of positions of 3 plates")
+    boxes = 0
+    for n in (0, 1, 2, 3):
+        pos = list(itertools.product((0, 1), repeat=n))
+        for _ in range(3):
+            R = set(rng.sample(pos, rng.randint(1, len(pos))))
+            V = len(tables(n, R)[1])
+            for x in rng.sample(sorted(R), min(3, len(R))):
+                assert comes_apart(n, R, x, rng.randrange(V))
+                boxes += 1
+    print("assembly: %d boxes come apart into single pieces" % boxes)
     R = {(0, 0), (1, 1)}
     _, D, good = tables(2, R)
     assert not same_puzzle(2, R, [True] * len(D))
