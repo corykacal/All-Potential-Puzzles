@@ -1785,3 +1785,127 @@ Search the web before proving something, then record here what was found. `says`
 - gives: A reason to simulate a player.
 - for: example
 - where: research/background/human.md
+
+## Puzzles on sale or on screen that are close to ours
+
+One entry for each known puzzle, with what is the same and what it leaves open. An empty search is no proof that nothing exists, so the entries also say what was not found or could not be opened.
+
+### iwahara_drawers
+- cite: Hiroshi Iwahara, Visible 5-Ary Drawer, Karakuri group, 2018, entry CR200 in https://puzzles.schwandtner.info/compendium/printview.html
+- says: Two patterned plates under a clear top block three drawers. Other plates make another puzzle.
+- read: the entry. Not found or not opened: how the plates are shaped, the shop pages for drawers by Oskar van Deventer, a matching patent.
+- gives: The closest known puzzle to our Drawers. It leaves open bars that the player pulls, a sequence that is not a regular count, a prize inside a blocked drawer, and a generator. No generator for drawers locked by pins and windows was found.
+- use: Keep the top clear, so that the player sees what blocks.
+- for: example
+- where: lab/flush-drawers/README.md
+
+### bin_laden_too
+- cite: Rik van Grol, Bin Laden Too, exchange puzzle at IPP 35, 2015, https://smallpuzzlecollection.blogspot.com/2017/03/bin-laden-too.html
+- says: Five drawers with several stops and two sliding panels block each other. The player takes a die out of every drawer and closes them all again.
+- read: a review
+- gives: Drawers and panels that block each other, as in our Drawers, but with everything hidden. The reviewer could not open the bottom drawer again to put the last die back.
+- use: A player must be able to find the reset and repeat it.
+- for: example
+- where: lab/flush-drawers/README.md
+
+### stickman_three
+- cite: Robert Yarger, Stickman No. 3, 2005, https://cubicdissection.com/products/stickman-no-3
+- says: Three drawers depend on each other through gears and levers. The solution takes 106 moves.
+- read: the shop page
+- gives: One fixed puzzle with a hidden mechanism. It leaves open visible bars and new puzzles from a seed.
+- for: example
+- where: lab/flush-drawers/README.md
+
+### thinkfun_tilt
+- cite: Vesa Timonen and Timo Jokitalo, Tilt, ThinkFun, 2010, https://mypuzzlecollection.blogspot.com/2013/04/tilt.html
+- says: Tip a tray and every slider runs to the far side. Green sliders must fall through the hole in the middle and blue ones must not. Fixed blockers are set up from 40 cards.
+- read: a review. Not found or not opened: the maker's rule sheet, a physical tray with crossing bars and a captive coin, a matching patent.
+- gives: The closest known puzzle to our Landslide. It leaves open bars that keep to one direction and stay in the tray, a reset without a card, and a generator. None was found for trays with sliding bars.
+- use: Its base forces full tips. Players who lift the tray make illegal moves and drop pieces, so Landslide must survive any handling.
+- for: example
+- where: lab/landslide/README.md
+
+### tilt_block_mazes
+- cite: Andrea Gilbert, Magnetic blocks, 2001, https://clickmazes.com/magb/new-magb.htm and Synchronised-tilt mazes, 1998, https://clickmazes.com/newtilt/new-ixtilt.htm
+- says: On screen, one tilt moves all blocks at once. The first asks to join colors, the second to bring two blocks to their targets together.
+- read: both pages
+- gives: One tilt for all pieces is an old idea. It leaves open a physical box, and bars that block each other in crossing lanes.
+- for: example
+- where: lab/landslide/README.md
+
+### tilt_random_play
+- cite: Do, Richeson, Tesman, A mathematical analysis of Tilt, Recreational Mathematics Magazine 12 (2025), https://reference-global.com/article/10.2478/rmm-2025-0007
+- says: Rates the 40 cards of the game Tilt by the graph of positions and by random play as a Markov chain that ends at the goal.
+- read: abstract
+- gives: A published measure close to our test against blind shaking. It treats fixed blockers and one tilt at a time.
+- use: Compare the expected number of random tips with the share of shakers that free the coin.
+- for: cost example
+- where: lab/landslide/README.md
+
+### sensorless_tray
+- cite: Erdmann, Mason, An exploration of sensorless manipulation, IEEE Journal of Robotics and Automation 4 (1988), https://publications.ri.cmu.edu/an-exploration-of-sensorless-manipulation and Eppstein, Reset sequences for monotonic automata, SIAM Journal on Computing 19 (1990), https://ics.uci.edu/~eppstein/pubs/par.html
+- says: A fixed series of tray tilts can turn a flat part to one known orientation from any start, and a planner finds the series. On a real tray the programs worked only sometimes. When the moves keep a cyclic order of the states, a shortest reset series is found quickly.
+- read: abstracts
+- gives: The nearest idea to the reset of Landslide, where eight tips bring all bars to one place. It leaves open bars that slide lengthwise and block each other. `tilt_gathering` covers many loose particles.
+- use: Try the series on a print before trusting it.
+- for: example limit
+- where: lab/landslide/README.md
+
+### kugellager
+- cite: Jean-Claude Constantin, Kugellager, 2009, entry CR051 in https://puzzles.schwandtner.info/compendium/printview.html
+- says: Four balls move only across the direction of a slider, each through its own maze in that one plate. The mazes repeat and the solution takes 1250 moves.
+- read: the entry. Not found or not opened: the text of the paper on it, and a slider with exchangeable plates, except a printed "Joystick Labyrinth" seen only in search results.
+- gives: The closest known puzzle to our Loom. It leaves open irregular mazes, a plate that comes out as the goal, and a generator. Generators were found only for ordinary mazes.
+- for: example
+- where: lab/loom/loom.js
+
+### black_jack_slider
+- cite: Jean-Claude Constantin, Black Jack, year not found, https://mypuzzlecollection.blogspot.com/2016/06
+- says: Two sliding plates with irregular mazes hold two balls. A plate moves only if every ball has room.
+- read: a review. Not found or not opened: the shop page, which refused three times.
+- gives: Irregular mazes in sliding plates exist. The review says that the balls leave. A shop text says that the panel comes free, which would be the goal of Loom. There is no easy reset.
+- use: Settle what leaves before calling the goal of Loom new.
+- for: example
+- where: lab/loom/loom.js
+
+### minotaurus
+- cite: Jürgen Reiche, Minotaurus, Siebenstein, reviewed 2013, https://mypuzzlecollection.blogspot.com/2013/11/minotaurus.html
+- says: Two screws run in two mazes of one slider and block each other. Both must reach a marked place.
+- read: a review
+- gives: Two pieces coupled by one slider. It leaves open a plate that comes out and new mazes from a seed. The reviewer praised the clear start and disliked many dead ends and a route too long to remember.
+- use: Mark the start. Keep dead ends few.
+- for: example
+- where: lab/loom/loom.js
+
+### maze_burr
+- cite: Kagen Schaefer (now Sound), Maze Burr, winner of the IPP design competition 2006, https://allardspuzzlingtimes.blogspot.com/2011/06/cocobolo-maze-burr.html
+- says: Each face of a cube holds a plate with a maze and a plate with a pin, which slide at right angles. Neighbors block each other. Set-ups take 7 to 116 moves, and spare maze plates are stored inside.
+- read: a review. Not found or not opened: readable text of the paper on Rune Cube, its relative at https://puzzleworld.org/runecube.pdf, and Rob Stegmann's pages on mazes.
+- gives: The closest known puzzle to our Flush Cube whose page opened. It leaves open three plates instead of six faces, and a goal that is a shape instead of taking plates off. No puzzle was found whose goal is to make every face flat, which is no proof that none exists. No generator was found for three crossed plates.
+- use: Store spare plates inside. Cork pads keep its plates quiet and the pins engaged.
+- for: example
+- where: lab/flush-cube/README.md
+
+### oskars_cube
+- cite: Oskar van Deventer, Oskar's Cube, 1984, seen as the screen version Oskar's Maze, https://ayelis.itch.io/oskars-maze
+- says: Three crossed sticks in one piece travel through a cube with a maze on each side. Each maze limits two of the three directions.
+- read: the page of the screen version. Not found or not opened: the designer's own shop page.
+- gives: Three bars that block each other in pairs have exactly the positions of such a cube, so the mazes of Flush Cube are not new. New are one bar for each direction and a shape as the goal. No generator was found for it.
+- for: example
+- where: lab/flush-cube/README.md
+
+### slidebox
+- cite: Stephan Baumegger, Slidebox, 2023, entry CR249 in https://puzzles.schwandtner.info/compendium/printview.html
+- says: Brass pins on six panels run in the grooves of the next panel. The box opens after 353 moves.
+- read: the entry
+- gives: The same coupling of neighbors as in Flush Cube. It leaves open visible mazes, three plates and a shape as the goal.
+- for: example
+- where: lab/flush-cube/README.md
+
+### stud_channel_patent
+- cite: Stephen Winter, Interlocking solid puzzles with sliding movement control mechanisms, US 6,241,248 B1, 2001, https://patents.google.com/patent/US6241248B1/en
+- says: Studs on one block run in channels of the block that touches it. The channels fix the order of moves and may hold false paths. The goal is to take the puzzle apart.
+- read: the description, not the claims
+- gives: Pins and mazes between touching blocks were described in 2001. What the patent claims was not checked.
+- for: example
+- where: lab/flush-cube/README.md
