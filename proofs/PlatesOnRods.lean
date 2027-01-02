@@ -1,7 +1,6 @@
 /-!
-WORK IN PROGRESS. All theorems of the plan are proved: build_same, build_made, rules_box,
-every_box and circuit_box. Still to do: the final text at the top of this file, and the proof
-that pushing several parts at once adds nothing.
+WORK IN PROGRESS. All theorems are proved: build_same, build_made, pushes_play, rules_box,
+every_box and circuit_box. Still to do: the final text at the top of this file.
 
 Every puzzle with short rules is a box of sliding solid blocks.
 
@@ -1053,6 +1052,210 @@ theorem build_same {R : (V → Bool) → Prop} (same : SamePuzzle R (Written F))
       exact rules_play inj lt small p oka okb
 
 end play
+
+/-! ### Several parts at once -/
+
+/-- The parts in `S` slide together by one cube along one axis. The other parts stay. -/
+def Push (S : P → Prop) (a b : P → Place) : Prop :=
+  ∃ d : Place, Near (0, 0, 0) d ∧
+    (∀ p, S p → b p = ((a p).1 + d.1, (a p).2.1 + d.2.1, (a p).2.2 + d.2.2)) ∧
+    ∀ p, ¬ S p → b p = a p
+
+/-- Exactly `m` members of `V` satisfy `Q`. -/
+def Count (Q : V → Prop) (m : Nat) : Prop :=
+  ∃ l : List V, l.Nodup ∧ l.length = m ∧ ∀ v, v ∈ l ↔ Q v
+
+/-- Playing with the box when several parts may slide at once. A step with `m` shown parts
+counts as `m` visible slides. -/
+inductive Box.Pushes (B : Box V) (a : B.Part → Place) : Nat → (B.Part → Place) → Prop
+  | stay : B.Fits a → B.Pushes a 0 a
+  | push {k m b c} (S : B.Part → Prop) : B.Pushes a k b → Push S b c →
+      Count (fun v => S (B.shown v)) m → B.Fits c → B.Pushes a (k + m) c
+
+theorem Box.Play.finish {B : Box V} {a b : B.Part → Place} {k : Nat} (p : B.Play a k b) :
+    B.Fits b := by
+  cases p <;> assumption
+
+theorem slide_push {p : P} {a b : P → Place} (h : Slide p a b) : Push (· = p) a b := by
+  refine ⟨((b p).1 - (a p).1, (b p).2.1 - (a p).2.1, (b p).2.2 - (a p).2.2), ?_, ?_, h.2⟩
+  · have near := h.1
+    unfold Near at near ⊢
+    simp only
+    omega
+  · rintro q rfl
+    refine Prod.ext ?_ (Prod.ext ?_ ?_) <;> simp only <;> omega
+
+/-- Sliding one part is a push of one part. -/
+theorem play_pushes {B : Box V} (single : ∀ u v, B.shown u = B.shown v → u = v)
+    {a b : B.Part → Place} {k : Nat} (p : B.Play a k b) : B.Pushes a k b := by
+  induction p with
+  | stay h => exact .stay h
+  | hidden _ other move ok ih =>
+    exact .push (m := 0) _ ih (slide_push move)
+      ⟨[], .nil, rfl, fun v => ⟨fun h => absurd h (List.not_mem_nil _), fun h => absurd h (other v)⟩⟩ ok
+  | @visible k b c v _ move ok ih =>
+    exact .push (m := 1) _ ih (slide_push move)
+      ⟨[v], by simp, rfl, fun u => ⟨fun h => by rw [List.mem_singleton.mp h],
+        fun h => List.mem_singleton.mpr (single u v h)⟩⟩ ok
+
+/-- A push moves plates or rods, but never both. The plates in the group are those that
+change their position. -/
+theorem push_plates {m : Nat} {s t : I → Bool} {w u : Fin m → Bool × Bool}
+    {S : I ⊕ Fin m → Prop} (h : Push S (place s w) (place t u)) :
+    (∀ i, S (.inl i) ↔ t i ≠ s i) ∧ (u = w ∨ t = s) := by
+  obtain ⟨d, near, go, rest⟩ := h
+  have plate : ∀ i, S (.inl i) → d.1 = 0 ∧ d.2.2 = 0 ∧ bit (t i) = bit (s i) + d.2.1 := by
+    intro i hi
+    have e : ((0, bit (t i), 0) : Place) = (0 + d.1, bit (s i) + d.2.1, 0 + d.2.2) := go _ hi
+    have e1 : (0 : Int) = 0 + d.1 := congrArg (fun c : Place => c.1) e
+    have e2 : bit (t i) = bit (s i) + d.2.1 := congrArg (fun c : Place => c.2.1) e
+    have e3 : (0 : Int) = 0 + d.2.2 := congrArg (fun c : Place => c.2.2) e
+    omega
+  have keep : ∀ i, ¬ S (.inl i) → t i = s i := fun i hi =>
+    bit_inj (congrArg (fun c : Place => c.2.1) (rest _ hi))
+  have moved : ∀ i, S (.inl i) → t i ≠ s i := by
+    intro i hi e
+    obtain ⟨h1, h2, h3⟩ := plate i hi
+    rw [e] at h3
+    simp only [Near] at near
+    omega
+  refine ⟨fun i => ⟨moved i, fun ne => Classical.byContradiction fun hi => ne (keep i hi)⟩, ?_⟩
+  by_cases rod : ∃ r, S (.inr r)
+  · obtain ⟨r, hr⟩ := rod
+    have e : (0 : Int) = 0 + d.2.1 := congrArg (fun c : Place => c.2.1) (go _ hr)
+    refine .inr (funext fun i => ?_)
+    by_cases hi : S (.inl i)
+    · obtain ⟨-, -, h3⟩ := plate i hi
+      exact bit_inj (by omega)
+    · exact keep i hi
+  · refine .inl (funext fun r => ?_)
+    have e := rest (.inr r) fun hr => rod ⟨r, hr⟩
+    exact Prod.ext (bit_inj (congrArg (fun c : Place => c.1) e))
+      (bit_inj (congrArg (fun c : Place => c.2.2) e))
+
+/-- If the rods fit before and after a push of plates, then they fit when only some of the
+plates have moved. Every rod looks at a choice that is met before and after. -/
+theorem seated_between {F : List (Rule I)} {s t : I → Bool} {w : Fin F.length → Bool × Bool}
+    (hs : Seated F s w) (ht : Seated F t w) {u : I → Bool} (hu : ∀ i, u i = s i ∨ u i = t i) :
+    Seated F u w := by
+  refine fun r => ⟨(hs r).1, fun sharp => ?_⟩
+  obtain ⟨l, hl, e⟩ := (hs r).2 sharp
+  obtain ⟨l', hl', e'⟩ := (ht r).2 sharp
+  have same : l = l' := Option.some.inj (hl.symm.trans hl')
+  subst same
+  exact ⟨l, hl, (hu l.1).elim (fun h => h.trans e) fun h => h.trans e'⟩
+
+open Classical in
+/-- Hidden pieces can change one after the other if every mixture is legal. -/
+theorem turn_hidden {L : (V → Bool) → (H → Bool) → Prop} {x : V → Bool} {g : H → Bool} :
+    ∀ (l : List H) (h : H → Bool), (∀ e, e ∉ l → g e = h e) →
+      (∀ f, (∀ e, f e = h e ∨ f e = g e) → L x f) → Play L x h 0 x g
+  | [], h, same, ok => by
+    have : g = h := funext fun e => same e (List.not_mem_nil e)
+    subst this
+    exact .stay (ok _ fun _ => .inl rfl)
+  | e :: l, h, same, ok => by
+    by_cases c : g e = h e
+    · refine turn_hidden l h (fun i hi => ?_) ok
+      by_cases ie : i = e
+      · rw [ie, c]
+      · exact same i fun m => (List.mem_cons.mp m).elim ie hi
+    · have first : Play L x h 0 x fun i => if i = e then g e else h i := by
+        refine .hidden (.stay (ok h fun _ => .inl rfl))
+          ⟨e, by simpa using c, fun i ne => if_neg ne⟩ (ok _ fun i => ?_)
+        by_cases ie : i = e
+        · exact .inr (by rw [if_pos ie, ie])
+        · exact .inl (if_neg ie)
+      refine first.trans (turn_hidden l _ (fun i hi => ?_) fun f hf => ok f fun i => ?_)
+      · by_cases ie : i = e
+        · rw [if_pos ie, ie]
+        · rw [if_neg ie]
+          exact same i fun m => (List.mem_cons.mp m).elim ie hi
+      · by_cases ie : i = e
+        · have := hf i
+          rw [if_pos ie, ie] at this
+          exact .inr (by rw [ie]; exact this.elim id id)
+        · have := hf i
+          rw [if_neg ie] at this
+          exact this
+
+open Classical in
+/-- Visible pieces can change one after the other if every mixture is legal. -/
+theorem turn_shown {L : (V → Bool) → (H → Bool) → Prop} {y : V → Bool} {h : H → Bool} :
+    ∀ (l : List V) (x : V → Bool), l.Nodup → (∀ v, v ∈ l ↔ y v ≠ x v) →
+      (∀ z, (∀ v, z v = x v ∨ z v = y v) → L z h) → Play L x h l.length y h
+  | [], x, _, moved, ok => by
+    have : y = x := funext fun v => Classical.byContradiction fun ne => by
+      cases (moved v).mpr ne
+    subst this
+    exact .stay (ok _ fun _ => .inl rfl)
+  | v :: l, x, once, moved, ok => by
+    have change : y v ≠ x v := (moved v).mp (List.mem_cons_self v l)
+    have alone : v ∉ l := (List.nodup_cons.mp once).1
+    have first : Play L x h 1 (fun i => if i = v then y v else x i) h := by
+      refine .visible (.stay (ok x fun _ => .inl rfl))
+        ⟨v, by simpa using change, fun i ne => if_neg ne⟩ (ok _ fun i => ?_)
+      by_cases iv : i = v
+      · exact .inr (by rw [if_pos iv, iv])
+      · exact .inl (if_neg iv)
+    have more := turn_shown (L := L) (y := y) (h := h) l (fun i => if i = v then y v else x i)
+      (List.nodup_cons.mp once).2 (fun i => ?_) fun z hz => ok z fun i => ?_
+    · have all := first.trans more
+      rwa [Nat.add_comm] at all
+    · show i ∈ l ↔ y i ≠ if i = v then y v else x i
+      by_cases iv : i = v
+      · rw [if_pos iv, iv]
+        exact ⟨fun m => absurd m alone, fun ne => absurd rfl ne⟩
+      · rw [if_neg iv, ← moved i, List.mem_cons]
+        exact ⟨.inr, fun m => m.resolve_left iv⟩
+    · have := hz i
+      simp only at this
+      by_cases iv : i = v
+      · rw [if_pos iv, iv] at this
+        exact .inr (by rw [iv]; exact this.elim id id)
+      · rw [if_neg iv] at this
+        exact this
+
+/-- **Pushing several parts at once gains nothing.** Everything that a push of a group does
+can be done by single slides, with the same number of visible slides. -/
+theorem pushes_play {code : V ⊕ H → Nat} (inj : ∀ i j, code i = code j → i = j) {N : Nat}
+    (lt : ∀ i, code i < N) {F : List (Rule (V ⊕ H))} (small : ∀ c, c ∈ F → c.length ≤ 3)
+    (all : List H) (complete : ∀ e, e ∈ all) {a b : (V ⊕ H) ⊕ Fin F.length → Place} {k : Nat}
+    (p : (build code N F).Pushes a k b) : (build code N F).Play a k b := by
+  induction p with
+  | stay h => exact .stay h
+  | @push k m b c S _ push count fits ih =>
+    refine ih.trans ?_
+    obtain ⟨s, w, rfl, hs⟩ := (fits_iff inj lt small _).mp ih.finish
+    obtain ⟨t, u, rfl, ht⟩ := (fits_iff inj lt small _).mp fits
+    obtain ⟨moved, still⟩ := push_plates push
+    have ht' : Seated F t w := by
+      rcases still with e | e
+      · exact e ▸ ht
+      · exact e ▸ hs
+    have mixed : ∀ z f, (∀ v, z v = s (.inl v) ∨ z v = t (.inl v)) →
+        (∀ e, f e = s (.inr e) ∨ f e = t (.inr e)) → Written F z f := fun z f hz hf =>
+      seated_meets (seated_between hs ht' (u := join z f) fun i => by
+        cases i with
+        | inl v => exact hz v
+        | inr e => exact hf e)
+    obtain ⟨l, once, rfl, hl⟩ := count
+    have one : Play (Written F) (fun v => s (.inl v)) (fun e => s (.inr e)) 0
+        (fun v => s (.inl v)) (fun e => t (.inr e)) :=
+      turn_hidden all _ (fun e he => absurd (complete e) he) fun f hf =>
+        mixed _ f (fun _ => .inl rfl) hf
+    have two : Play (Written F) (fun v => s (.inl v)) (fun e => t (.inr e)) l.length
+        (fun v => t (.inl v)) (fun e => t (.inr e)) :=
+      turn_shown l _ once (fun v => (hl v).trans (moved (.inl v))) fun z hz =>
+        mixed z _ hz fun _ => .inr rfl
+    have both := one.trans two
+    rw [Nat.zero_add] at both
+    have hs' := hs
+    have ht'' := ht
+    rw [join_parts s] at hs'
+    rw [join_parts t] at ht''
+    have done := rules_play inj lt small both hs' ht''
+    rwa [← join_parts s, ← join_parts t] at done
 
 /-! ### Every part is one block -/
 
