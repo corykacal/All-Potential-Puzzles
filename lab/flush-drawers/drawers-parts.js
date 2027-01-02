@@ -1,4 +1,13 @@
-// STILL MISSING: a last run of lab/engine/check.js on these shapes.
+// STILL MISSING: the solids below are the older flat form with three side bars. The chest that replaces them:
+// - Two side bars (nx 2), three drawers, four stops, gem in the middle drawer. Everything shut is every level's start.
+//   A bar goes in from the right (pose 0, 1) or the left (pose 2, 3, start stop 3), so both side walls are alike.
+// - Each bar has its own bold colour and a big handle, round with one pointed corner. Point to the back: pose 0 or 2,
+//   to the front: pose 1 or 3. That shows all four ways without dots or text.
+// - The top is a closed plate with a window over each of the six pegs and a cage over the gem. It slides 9 mm back past
+//   a click and then lifts off. Hooks under it lie in the side walls in front of each bar. Beside a shut bar there is only
+//   the narrow neck (16 wide), so they can pass. A bar pulled out puts its wide part (34) in their way and locks the top.
+//   A drawer moves along the same line as the top and cannot lock it. That would take hooks under the edges of its deck.
+// - Clear .5, pin 5.4, lane 7, pitch 9. Peg rows at y 23 and -23, drawers at x -46, 0, 46. Plates of at most 210 mm.
 //
 // The printable solids of Drawers, in millimetres.
 //
