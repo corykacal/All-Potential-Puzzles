@@ -139,41 +139,53 @@
   /** The state after a word of tilts. */
   const replay = (d, word) => { const b = plan(d); return [...word].reduce((s, c) => tilt(b, s, sides.indexOf(c)), b.start); };
 
-  /** Everything that any handling can reach, shaking, short strokes and slanted tilts
-   *  included: one piece moves one cell at a time. dead counts the positions that clean
-   *  tilts cannot solve. least is the number of strokes for somebody who could stop
-   *  every single piece wherever he likes, so no trick with the box is shorter. */
-  function loose(d, limit = 400000) {
-    const b = plan(d), {w, N, kind, len, grid} = b, at = [b.start], id = new Map([[code(b, b.start), 0]]), next = [], hop = [];
+  /** One piece one cell further: [[side, state]] for everything that is free to move. The
+   *  coin may also go out through the slot and come back in. */
+  function nudges(b, s) {
+    const {w, h, N, kind, len, grid} = b, door = b.slot * w + w - 1, out = s[0] === N, list = [];
+    fill(b, s);
+    const to = (i, c) => { const e = s.slice(); e[i] = c; return e; };
+    if (out && !grid[door]) list.push([0, to(0, door)]);
+    for (let i = out ? 1 : 0; i < s.length; i++) for (let t = 0; t < 4; t++) if (kind[i] & (t < 2 ? 1 : 2)) {
+      const unit = t < 2 ? 1 : w, c = s[i] + (t & 1 ? len[i] - 1 : 0) * unit, v = t < 2 ? c % w : c / w | 0;
+      if (!i && t === 1 && c === door) list.push([t, to(0, N)]);
+      else if ((t & 1 ? v < (t < 2 ? w : h) - 1 : v) && !grid[c + (t & 1 ? unit : -unit)]) list.push([t, to(i, s[i] + (t & 1 ? unit : -unit))]);
+    }
+    return list;
+  }
+
+  /** The whole world of a box: every position that any handling can lead to, shaking and
+   *  putting the coin back in through the slot included. dead counts the positions from
+   *  which clean tilts can no longer free the coin, mid and max say how many tilts the
+   *  middle and the hardest position need. Null when there are more than limit. */
+  function world(d, limit = 20000) {
+    const b = plan(d), at = [b.start], id = new Map([[code(b, b.start), 0]]), next = [];
     const find = s => { const key = code(b, s); let n = id.get(key); if (n === undefined) { id.set(key, n = at.length); at.push(s); } return n; };
     for (let k = 0; k < at.length; k++) {
       if (at.length > limit) return null;
-      const s = at[k], row = [], list = [];
-      if (s[0] < N) {
-        fill(b, s);
-        for (let i = 0; i < s.length; i++) for (let t = 0; t < 4; t++) if (kind[i] & (t < 2 ? 1 : 2)) {
-          const end = t & 1 ? len[i] - 1 : 0, c = s[i] + end * (t < 2 ? 1 : w), v = t < 2 ? c % w : c / w | 0;
-          if (!i && t === 1 && c === b.slot * w + w - 1) { const e = s.slice(); e[0] = N; list.push([t, find(e)]); continue; }
-          if (t & 1 ? v === (t < 2 ? w : b.h) - 1 : !v) continue;
-          const by = (t & 1 ? 1 : -1) * (t < 2 ? 1 : w);
-          if (!grid[c + by]) { const e = s.slice(); e[i] += by; list.push([t, find(e)]); }
-        }
-        for (let t = 0; t < 4; t++) row.push(find(tilt(b, s, t)));
-      }
-      hop.push(list); next.push(row);
+      for (const [, s] of nudges(b, at[k])) find(s);
+      next.push(at[k][0] === b.N ? [k] : [0, 1, 2, 3].map(t => find(tilt(b, at[k], t))));
     }
-    const left = distances(next, k => at[k][0] === N), mark = new Uint8Array(at.length);
-    let least = 0, now = [0];
-    for (let found = false; !found && now.length;) {
-      const fresh = []; least++;
-      for (let t = 0; t < 4; t++) for (const stack = now.slice(); stack.length;) for (const [u, n] of hop[stack.pop()]) if (u === t && !(mark[n] & 1 << t)) {
-        if (!mark[n]) fresh.push(n);
-        mark[n] |= 1 << t; stack.push(n);
-        if (at[n][0] === N) found = true;
+    const left = distances(next, k => at[k][0] === b.N), inside = [...left].filter((v, k) => at[k][0] < b.N).sort((p, q) => p - q);
+    return {size: inside.length, dead: inside.filter(v => v < 0).length, mid: inside[inside.length >> 1], max: inside[inside.length - 1]};
+  }
+
+  /** Strokes for somebody who could stop every single piece wherever he likes. No trick
+   *  with the box gets the coin out in fewer. */
+  function least(d) {
+    const b = plan(d), mark = new Map(); let now = [b.start];
+    for (let n = 1; now.length; n++) {
+      const fresh = [];
+      for (let t = 0; t < 4; t++) for (const stack = now.slice(); stack.length;) for (const [u, s] of nudges(b, stack.pop())) if (u === t) {
+        if (s[0] === b.N) return n;
+        const key = code(b, s), m = mark.get(key) || 0;
+        if (m & 1 << t) continue;
+        if (!m) fresh.push(s);
+        mark.set(key, m | 1 << t); stack.push(s);
       }
       now = fresh;
     }
-    return {size: at.length, dead: left.reduce((a, v) => a + (v < 0), 0), least};
+    return Infinity;
   }
 
   /** How far the coin is from the outside, as a glance tells. */
@@ -208,18 +220,50 @@
     return {live: live / (steps || 1), trap: trap / (steps || 1), bait: bait / (live || 1), dull: dull / tries, off: off / tries};
   }
 
-  /** Strokes until luck alone frees the coin: the quickest tenth, the middle and the
-   *  slowest tenth. Clean strokes change the axis every time and go all the way. Rough
-   *  ones take any side and stop anywhere, like shaking. */
-  function shaken(d, rough, runs = 200, limit = 20000, seed = 7) {
-    const b = plan(d), dice = random(seed), all = [];
-    for (let r = 0; r < runs; r++) {
-      let s = b.start, k = 0;
-      for (let axis = dice(2); s[0] < b.N && k < limit; k++, axis ^= 1) s = rough ? tilt(b, s, dice(4), 1 + dice(b.w - 1)) : tilt(b, s, 2 * axis + dice(2));
-      all.push(k);
+  /** Strokes after which 10, 50 and 90 of 100 players who move at random have the coin.
+   *  Clean strokes take either side of the axis whose turn it is and go all the way. Rough
+   *  ones take any side and stop anywhere, like shaking. Nothing is sampled: the chance of
+   *  every position is carried along stroke by stroke. Once the same share gets out of every
+   *  pair of strokes, that share is repeated. Null when there are more than limit positions. */
+  function shaken(d, rough, limit = 20000, far = 1e6) {
+    const b = plan(d), ways = rough ? 4 * (b.w - 1) : 2, at = [null], turn = [0], id = new Map(), next = Array(ways).fill(0);
+    const find = (s, a) => {
+      if (s[0] === b.N) return 0;
+      const key = 2 * code(b, s) + a; let n = id.get(key);
+      if (n === undefined) { id.set(key, n = at.length); at.push(s); turn.push(a); }
+      return n;
+    };
+    const first = rough ? [find(b.start, 0)] : [find(b.start, 0), find(b.start, 1)];
+    for (let k = 1; k < at.length; k++) {
+      if (at.length > limit) return null;
+      if (rough) for (let t = 0; t < 4; t++) for (let r = 1; r < b.w; r++) next.push(find(tilt(b, at[k], t, r), 0));
+      else for (let t = 2 * turn[k]; t < 2 * turn[k] + 2; t++) next.push(find(tilt(b, at[k], t), 1 - turn[k]));
     }
-    all.sort((x, y) => x - y);
-    return [.1, .5, .9].map(p => all[Math.floor(p * runs)]);
+    const n = at.length, out = [], marks = [.9, .5, .1], keep = [1, 1];
+    let p = new Float64Array(n), q = new Float64Array(n), left = 1, steady = false, old = 0;
+    for (const k of first) p[k] = 1 / first.length;
+    for (let k = 1, check = 64; marks.length && k < far; k++) {
+      if (steady) left *= keep[k & 1];
+      else {
+        q.fill(0);
+        for (let i = 1, j = ways; i < n; i++) { const v = p[i] / ways; for (const e = j + ways; j < e; j++) q[next[j]] += v; }
+        let now = q[0] = 0;
+        for (let i = 1; i < n; i++) now += q[i];
+        keep[k & 1] = now / left; left = now; [p, q] = [q, p];
+        if (k === check) { const lost = 1 - keep[0] * keep[1]; check *= 2; steady = Math.abs(lost - old) < .002 * old; old = lost; }
+      }
+      while (marks.length && left <= marks[0]) { out.push(k); marks.shift(); }
+    }
+    return [...out, ...marks.map(() => far)];
+  }
+
+  /** Strokes between two escapes while somebody shakes the box and starts again each time.
+   *  A quick sample for the search. shaken gives the exact figures. */
+  function pace(d, cap = 8000) {
+    const b = plan(d), dice = random(9);
+    let s = b.start, out = 0, k = 0;
+    while (k < cap && out < 4) { s = tilt(b, s, dice(4), 1 + dice(b.w - 1)); k++; if (s[0] === b.N) { out++; s = b.start; } }
+    return out ? k / out : 2 * cap;
   }
 
   /** Lay bars of the given lengths and the coin at random. Null when they do not fit. */
@@ -244,7 +288,37 @@
     return {...d, coin: [s[0] % d.w, s[0] / d.w | 0], bars};
   }
 
-  const api = {sides, random, parse, plan, fill, show, tilt, code, graph, solve, replay, loose, away, quality, shaken, scatter, moved};
+  // Bars of two and three cells, tilts of the shortest solution, least share of live steps,
+  // longest dull run, strokes a shaker needs and how many finds the best is picked from.
+  const grades = [
+    {twos: 3, threes: 1, lo: 5, hi: 8, live: .3, dull: 2, strokes: 0, finds: 2},
+    {twos: 4, threes: 1, lo: 9, hi: 13, live: .4, dull: 3, strokes: 500, finds: 3},
+    {twos: 5, threes: 1, lo: 14, hi: 19, live: .4, dull: 3, strokes: 1500, finds: 3},
+    {twos: 6, threes: 2, lo: 20, hi: 30, live: .35, dull: 5, strokes: 4000, finds: 2}];
+
+  /** A new box for a level and a seed. Random layouts are tried until enough of them can
+   *  never get stuck, resist shaking and have a start with many tempting wrong sides. */
+  function make(level, seed, tries = 60000) {
+    const G = grades[level], dice = random(seed * 4 + level), finds = [];
+    let count = 0;
+    for (; count < tries && finds.length < G.finds; count++) {
+      const d = scatter(5, 5, 4, [...Array(G.threes).fill(3), ...Array(G.twos).fill(2)], dice), g = d && graph(d, 2000);
+      if (!g || g.stuck) continue;
+      // Everything lies at the front already, so the first tilt is to a side.
+      const fit = [...g.left.keys()].filter(k => g.left[k] >= G.lo && g.left[k] <= G.hi && g.next[k][3] === k);
+      if (!fit.length) continue;
+      const k = fit[dice(fit.length)], q = quality(g, k, 1);
+      if (q.live < G.live || q.dull > G.dull) continue;
+      const e = moved(d, g.at[k]);
+      if (pace(e, 4 * G.strokes) < G.strokes) continue;
+      const all = world(e);
+      if (!all || all.dead) continue;
+      finds.push({d: e, par: g.left[k], states: g.at.length, world: all, ...q, score: q.live + q.trap - q.dull / g.left[k]});
+    }
+    return {...finds.sort((p, q) => q.score - p.score)[0], count};
+  }
+
+  const api = {sides, grades, random, parse, plan, fill, show, tilt, code, graph, solve, replay, nudges, world, least, away, quality, pace, shaken, scatter, moved, make};
   globalThis.Landslide = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })();
