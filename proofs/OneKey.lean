@@ -522,6 +522,222 @@ theorem apart_pairs (q : M.Quiet) (ok : ∀ x h, M.Legal x h → OneOrTwo x) {i 
   rw [pair_out (Ne.symm h1) (Ne.symm h3)] at ak
   exact two_free q ok h1 a (fun s => by cases s <;> assumption) (fun s => by cases s <;> assumption)
 
+/-! ### No step along a crowded axis -/
+
+omit [DecidableEq V] in
+/-- When the key slides by one cell along the axis of a plate and the plate fits before and after,
+then the plate is free in both places before the step or after it. -/
+theorem free_twice {i : V} {h g : Place} {a : Axis} {t : Int} {s : Bool} (hi : M.axis i = a)
+    (short : M.stroke i = 1 ∨ M.stroke i = -1) (ht : t = 1 ∨ t = -1) (e : g = h.slide a t)
+    (fh : M.Free i s h) (fg : M.Free i s g) :
+    (∀ s, M.Free i s h) ∨ (∀ s, M.Free i s g) := by
+  subst hi
+  have e' : h = g.slide (M.axis i) (-t) := by rw [e, slide_slide]
+  by_cases c : M.stroke i = t
+  · rw [← c] at e
+    cases s
+    · exact Or.inr fun s => by
+        cases s
+        · exact fg
+        · exact free_in e fh
+    · exact Or.inl fun s => by
+        cases s
+        · exact free_out e fg
+        · exact fh
+  · have c' : M.stroke i = -t := by omega
+    rw [← c'] at e'
+    cases s
+    · exact Or.inl fun s => by
+        cases s
+        · exact fh
+        · exact free_in e' fg
+    · exact Or.inr fun s => by
+        cases s
+        · exact free_out e' fh
+        · exact fg
+
+/-- **The key never slides along an axis with three plates.** -/
+theorem no_slide (q : M.Quiet) (ok : ∀ x h, M.Legal x h → OneOrTwo x)
+    (short : ∀ i, M.stroke i = 1 ∨ M.stroke i = -1) {x : V → Bool} {h g : Place} {a : Axis} {t : Int}
+    (ht : t = 1 ∨ t = -1) (e : g = h.slide a t) (lh : M.Legal x h) (lg : M.Legal x g)
+    {i j k : V} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (ai : M.axis i = a) (aj : M.axis j = a) (ak : M.axis k = a) : False := by
+  have f : ∀ i, M.axis i = a → (∀ s, M.Free i s h) ∨ (∀ s, M.Free i s g) := fun i hi =>
+    free_twice hi (short i) ht e (lh.key_apart i) (lg.key_apart i)
+  rcases f i ai with hi | hi <;> rcases f j aj with hj | hj
+  · exact two_free q ok hij lh hi hj
+  · rcases f k ak with hk | hk
+    · exact two_free q ok hik lh hi hk
+    · exact two_free q ok hjk lg hj hk
+  · rcases f k ak with hk | hk
+    · exact two_free q ok hjk lh hj hk
+    · exact two_free q ok hik lg hi hk
+  · exact two_free q ok hij lg hi hj
+
+/-- **No plate carries the key along when a second plate moves the same way.** Here plate `i` is
+pushed in and takes the key with it, and plate `u` has the same axis and the same direction. -/
+theorem no_carry (q : M.Quiet) (ok : ∀ x h, M.Legal x h → OneOrTwo x) {x y : V → Bool}
+    {h g : Place} {i u : V} (hu : u ≠ i) (au : M.axis u = M.axis i) (su : M.stroke u = M.stroke i)
+    (lx : M.Legal x h) (ly : M.Legal y g) (e : g = h.slide (M.axis i) (M.stroke i))
+    (xi : x i = false) (yi : y i = true) (same : ∀ j, j ≠ i → y j = x j) : False := by
+  have e' : g = h.slide (M.axis u) (M.stroke u) := by rw [au, su]; exact e
+  have put : ∀ (z : V → Bool) (p : Place), M.Legal z p → (∀ s, M.Free u s p) →
+      ∀ s, M.Legal (fun k => if k = u then s else z k) p := by
+    intro z p l f s
+    refine q.legal l fun k => ?_
+    by_cases hk : k = u
+    · simp only [if_pos hk]
+      rw [hk]
+      exact f s
+    · simp only [if_neg hk]
+      exact l.key_apart k
+  cases xu : x u
+  · -- Plate `u` is out. It can be pushed in after the step.
+    have f : ∀ s, M.Free u s g := by
+      intro s
+      cases s
+      · have := ly.key_apart u
+        rwa [same u hu, xu] at this
+      · have := lx.key_apart u
+        rw [xu] at this
+        exact free_in e' this
+    obtain ⟨⟨k, hk⟩, _⟩ := ok x h lx
+    have ku : k ≠ u := fun c => by rw [c, xu] at hk; cases hk
+    have ki : k ≠ i := fun c => by rw [c, xi] at hk; cases hk
+    refine (ok _ _ (put y g ly f true)).2 i u k (Ne.symm hu) (Ne.symm ki) (Ne.symm ku) ?_ ?_ ?_
+    · simp only [if_neg (Ne.symm hu)]
+      exact yi
+    · simp
+    · simp only [if_neg ku]
+      rw [same k ki]
+      exact hk
+  · -- Plate `u` is in. It can be pulled out before the step.
+    have f : ∀ s, M.Free u s h := by
+      intro s
+      cases s
+      · have := ly.key_apart u
+        rw [same u hu, xu] at this
+        exact free_out e' this
+      · have := lx.key_apart u
+        rwa [xu] at this
+    obtain ⟨⟨k, hk⟩, _⟩ := ok _ _ (put x h lx f false)
+    have ku : k ≠ u := fun c => by simp [c] at hk
+    simp only [if_neg ku] at hk
+    have ki : k ≠ i := fun c => by rw [c, xi] at hk; cases hk
+    refine (ok y g ly).2 i u k (Ne.symm hu) (Ne.symm ki) (Ne.symm ku) yi ?_ ?_
+    · rw [same u hu]
+      exact xu
+    · rw [same k ki]
+      exact hk
+
 end Machine
+
+/-! ## The key lives in a plane -/
+
+/-- The coordinate of a place along an axis. -/
+def Place.along (p : Place) : Axis → Int
+  | .x => p.x
+  | .y => p.y
+  | .z => p.z
+
+/-- The other two coordinates of a place. -/
+def Place.flat (p : Place) : Axis → Pt
+  | .x => (p.y, p.z)
+  | .y => (p.x, p.z)
+  | .z => (p.x, p.y)
+
+theorem place_eq {p q : Place} (a : Axis) (h : p.along a = q.along a) (f : p.flat a = q.flat a) :
+    p = q := by
+  cases p
+  cases q
+  cases a <;> simp only [Place.along, Place.flat, Prod.mk.injEq] at h f <;>
+    simp only [Place.mk.injEq] <;> simp only [h, f, and_self]
+
+theorem slide_flat (p : Place) {a b : Axis} {t : Int} (ht : t = 1 ∨ t = -1) (h : b ≠ a) :
+    (p.slide b t).along a = p.along a ∧ Near (p.flat a) ((p.slide b t).flat a) := by
+  cases a <;> cases b <;> first
+    | exact absurd rfl h
+    | refine ⟨rfl, ?_⟩
+      simp only [Place.slide, Place.flat, Near, true_and]
+      omega
+
+section Trace
+
+variable {V : Type} {M : Machine V} {S : Step V}
+
+/-- The shadow of the key over the position `x`, along the axis `a` and at the height `c`. -/
+def Shade (M : Machine V) (a : Axis) (c : Int) (x : V → Bool) : Pt → Prop :=
+  fun p => ∃ h, M.Legal x h ∧ h.along a = c ∧ h.flat a = p
+
+theorem differ_zero {x y : V → Bool} (d : Differ 0 x y) : y = x := by
+  obtain ⟨l, _, len, mem⟩ := d
+  have e : l = [] := List.length_eq_zero.mp len
+  subst e
+  funext i
+  cases hx : x i <;> cases hy : y i
+  · rfl
+  · exact absurd ((mem i).2 (by rw [hx, hy]; decide)) (List.not_mem_nil i)
+  · exact absurd ((mem i).2 (by rw [hx, hy]; decide)) (List.not_mem_nil i)
+  · rfl
+
+/-- Without a visible move the position stays the same. -/
+theorem Play.still {x y : V → Bool} {h g : Place} {k : Nat} (P : Play M S x h k y g) :
+    k = 0 → y = x := by
+  induction P with
+  | stay _ => exact fun _ => rfl
+  | @step k m _ _ _ _ _ _ d _ ih =>
+    intro e
+    have hm : m = 0 := by omega
+    subst hm
+    rw [differ_zero d]
+    exact ih (by omega)
+
+theorem Play.legal {x y : V → Bool} {h g : Place} {k : Nat} (P : Play M S x h k y g) :
+    M.Legal y g := by
+  cases P with
+  | stay l => exact l
+  | step _ _ _ l => exact l
+
+/-- **The shadow of a play with at most one visible move is a walk.** The hypothesis `level` says
+that no step of such a play moves the key along the axis `a`. -/
+theorem Play.trace {a : Axis} {Near1 : (V → Bool) → (V → Bool) → Prop} (refl : ∀ x, Near1 x x)
+    (level : ∀ x h y g, M.Legal x h → M.Legal y g → S x h y g → Near1 x y →
+      g.along a = h.along a ∧ (g.flat a = h.flat a ∨ Near (h.flat a) (g.flat a)))
+    {x y : V → Bool} {h g : Place} {k : Nat} (P : Play M S x h k y g) :
+    k ≤ 1 → Near1 x y → g.along a = h.along a ∧
+      Reach (fun t => Shade M a (h.along a) x t ∨ Shade M a (h.along a) y t)
+        (h.flat a) (g.flat a) := by
+  induction P with
+  | stay l => exact fun _ _ => ⟨rfl, .stop (Or.inl ⟨h, l, rfl, rfl⟩)⟩
+  | @step k m y z g g' P s d l ih =>
+    intro hk c
+    have lg := P.legal
+    have go : Near1 x y → k ≤ 1 → Near1 y z → (y = x ∨ y = z) → g'.along a = h.along a ∧
+        Reach (fun t => Shade M a (h.along a) x t ∨ Shade M a (h.along a) z t)
+          (h.flat a) (g'.flat a) := by
+      intro c' hk' c'' e
+      obtain ⟨e1, r1⟩ := ih hk' c'
+      obtain ⟨e2, r2⟩ := level y g z g' lg l s c''
+      have r1' : Reach (fun t => Shade M a (h.along a) x t ∨ Shade M a (h.along a) z t)
+          (h.flat a) (g.flat a) := by
+        refine r1.mono fun t ht => ?_
+        rcases e with rfl | rfl
+        · exact Or.inl (ht.elim id id)
+        · exact ht
+      refine ⟨e2.trans e1, ?_⟩
+      rcases r2 with r2 | r2
+      · rw [r2]
+        exact r1'
+      · exact .step r1' r2 (Or.inr ⟨g', l, e2.trans e1, rfl⟩)
+    by_cases hm : m = 0
+    · subst hm
+      have e := differ_zero d
+      subst e
+      exact go c (by omega) (refl _) (Or.inr rfl)
+    · have e := P.still (by omega)
+      subst e
+      exact go (refl _) (by omega) c (Or.inl rfl)
+
+end Trace
 
 end OneKey
