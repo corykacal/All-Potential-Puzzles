@@ -190,6 +190,7 @@ TapeReadout,mark_eq cyclic simultaneous,One pair of permutations reads every fin
 TapeSupport,support_unique support_complete torus_collision,The fourteen tape visits collide only where wanted,,word
 ThreeMazes,three_mazes,Two free flat mazes and one fixed gate also play every finite graph exactly,StepGraphs,M
 ThreePass,contextual contextual_progression,Three group passes cannot see a fourth repetition after three equal ones,,word
+TiltRods,both_out constant_weight,"Unfinished: two limits on moving the hidden rods from outside, for every box of loose solids. If two plates that never share a cube can each be pushed out while all else stands still, both can be out together, so no tilts can leave two plates free that the rules forbid to change together. If hidden parts only fall and two plates still go out and back in turn more often than the height of the hidden parts, both can be out together. The box in which two fixed tilts between the pushes move every rod is not proved yet",PlatesOnRods,M
 TiltRuns,two_stars one_star,Arc capacity of full tilts on one token,,cost
 Tolerance,Rated.limit rated_iff,Exact price tolerance of nested two-row blocks with a guard band,,T
 TorsionCircuit,elementary four_occurrences four_iff,The last relation that decides order four in small complexes,,bound
