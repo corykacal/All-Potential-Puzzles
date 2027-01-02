@@ -738,6 +738,82 @@ theorem Play.trace {a : Axis} {Near1 : (V → Bool) → (V → Bool) → Prop} (
       subst e
       exact go (refl _) (by omega) c (Or.inl rfl)
 
+/-- The two positions are equal, or they differ in exactly one of the chosen plates. -/
+def Touch {m : Nat} (p : Fin m → V) (x y : V → Bool) : Prop :=
+  y = x ∨ ∃ n, y (p n) ≠ x (p n) ∧ ∀ j, j ≠ p n → y j = x j
+
+/-- **Five plates are enough for a contradiction** when no step between equal or neighbouring
+positions of these plates moves the key along the axis `a`. -/
+theorem five_plates [DecidableEq V] (same : SamePuzzle OneOrTwo M S) (q : M.Quiet) (a : Axis)
+    (p : Fin 5 → V) (inj : ∀ i j, i ≠ j → p i ≠ p j)
+    (level : ∀ x h y g, M.Legal x h → M.Legal y g → S x h y g → Touch p x y →
+      g.along a = h.along a ∧ (g.flat a = h.flat a ∨ Near (h.flat a) (g.flat a))) : False := by
+  have ok : ∀ x h, M.Legal x h → OneOrTwo x := fun x h l => (same.positions x).2 ⟨h, l⟩
+  have some : ∀ i j : Fin 5, ∃ h, M.Legal (Machine.pair (p i) (p j)) h := fun i j =>
+    (same.positions _).1 (Machine.pair_ok _ _)
+  obtain ⟨f, hf⟩ := Classical.axiomOfChoice fun i : Fin 5 => some i i
+  -- A play that pushes in one more plate, and a play that pulls one out.
+  have walk : ∀ i j i' j' : Fin 5, ∀ h g,
+      M.Legal (Machine.pair (p i) (p j)) h → M.Legal (Machine.pair (p i') (p j')) g →
+      (∃ n, Machine.pair (p i') (p j') (p n) ≠ Machine.pair (p i) (p j) (p n) ∧
+        ∀ k, k ≠ p n → Machine.pair (p i') (p j') k = Machine.pair (p i) (p j) k) →
+      g.along a = h.along a ∧
+        Reach (fun t => Shade M a (h.along a) (Machine.pair (p i) (p j)) t ∨
+          Shade M a (h.along a) (Machine.pair (p i') (p j')) t) (h.flat a) (g.flat a) := by
+    intro i j i' j' h g lh lg one
+    have P := (same.solutions 1 _ h _ g lh lg).2
+      (.move (.stay (Machine.pair_ok _ _)) ⟨_, one.choose_spec⟩ (Machine.pair_ok _ _))
+    exact P.trace (Near1 := Touch p) (fun _ => Or.inl rfl) level (Nat.le_refl 1) (Or.inr one)
+  have up : ∀ i j : Fin 5, i ≠ j →
+      ∃ n, Machine.pair (p i) (p j) (p n) ≠ Machine.pair (p i) (p i) (p n) ∧
+        ∀ k, k ≠ p n → Machine.pair (p i) (p j) k = Machine.pair (p i) (p i) k := by
+    intro i j e
+    refine ⟨j, ?_, fun k hk => by simp [Machine.pair, hk]⟩
+    rw [Machine.pair_in (Or.inr rfl), Machine.pair_out (inj j i e.symm) (inj j i e.symm)]
+    decide
+  have down : ∀ i j : Fin 5, i ≠ j →
+      ∃ n, Machine.pair (p j) (p j) (p n) ≠ Machine.pair (p i) (p j) (p n) ∧
+        ∀ k, k ≠ p n → Machine.pair (p j) (p j) k = Machine.pair (p i) (p j) k := by
+    intro i j e
+    refine ⟨i, ?_, fun k hk => by simp [Machine.pair, hk]⟩
+    rw [Machine.pair_in (Or.inl rfl), Machine.pair_out (inj i j e) (inj i j e)]
+    decide
+  -- All places of the key have the same height.
+  have high : ∀ i j : Fin 5, i ≠ j → (f j).along a = (f i).along a := by
+    intro i j e
+    obtain ⟨g, lg⟩ := some i j
+    exact ((walk i j j j g (f j) lg (hf j) (down i j e)).1).trans
+      (walk i i i j (f i) g (hf i) lg (up i j e)).1
+  have high0 : ∀ i : Fin 5, (f i).along a = (f 0).along a := by
+    intro i
+    by_cases e : 0 = i
+    · rw [← e]
+    · exact high 0 i e
+  refine no_drawing (fun i => (f i).flat a)
+    (fun n m t => ∃ i j, (i = n ∨ i = m) ∧ (j = n ∨ j = m) ∧
+      Shade M a ((f 0).along a) (Machine.pair (p i) (p j)) t) ?_ ?_
+  · intro i j lt
+    have e : i ≠ j := by omega
+    obtain ⟨g, lg⟩ := some i j
+    obtain ⟨e1, r1⟩ := walk i i i j (f i) g (hf i) lg (up i j e)
+    obtain ⟨_, r2⟩ := walk i j j j g (f j) lg (hf j) (down i j e)
+    rw [high0] at r1 e1
+    rw [e1] at r2
+    refine (r1.mono ?_).trans (r2.mono ?_)
+    · rintro t (h | h)
+      · exact ⟨i, i, Or.inl rfl, Or.inl rfl, h⟩
+      · exact ⟨i, j, Or.inl rfl, Or.inr rfl, h⟩
+    · rintro t (h | h)
+      · exact ⟨i, j, Or.inl rfl, Or.inr rfl, h⟩
+      · exact ⟨j, j, Or.inr rfl, Or.inr rfl, h⟩
+  · rintro i j k l _ _ hik hil hjk hjl t ⟨b, c, hb, hc, h, lh, a1, f1⟩ ⟨d, e, hd, he, g, lg, a2, f2⟩
+    have same_place : h = g := place_eq a (a1.trans a2.symm) (f1.trans f2.symm)
+    subst same_place
+    refine Machine.apart_pairs q ok (inj b d ?_) (inj b e ?_) (inj c d ?_) lh lg
+    · rcases hb with rfl | rfl <;> rcases hd with rfl | rfl <;> assumption
+    · rcases hb with rfl | rfl <;> rcases he with rfl | rfl <;> assumption
+    · rcases hc with rfl | rfl <;> rcases hd with rfl | rfl <;> assumption
+
 end Trace
 
 end OneKey
