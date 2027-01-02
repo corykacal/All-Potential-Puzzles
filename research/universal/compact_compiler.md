@@ -1,6 +1,6 @@
 # A compact machine for any checkable rule
 
-Definitions and labels are in [TARGETS.md](levels.md). Checker: [check_compact_compiler.py](../../lab/check_compact_compiler.py).
+Definitions and labels are in [levels](levels.md). Checker: [check_compact_compiler.py](../../lab/check_compact_compiler.py).
 Status: written proof by one author plus finite checks. No independent review, no Lean, no physical
 trial, no priority search.
 

@@ -1,0 +1,435 @@
+# Theorems that serve the universal theorem
+
+[INDEX.md](../INDEX.md) explains the step codes, the status words and how to search. `needs` names other entries, Lean files in `lean.csv` or claims in `research/families.csv`. Keep each field on one line.
+
+## Compact compiler
+
+### compact_circuit
+- status: written
+- where: research/universal/compact_compiler.md; lab/check_compact_compiler.py
+- says: If a circuit C decides which settings of n switches are legal, there are O(n+|C|) hidden bits and O(n+|C|) clauses of at most three literals whose solutions show exactly the legal settings, have connected hidden fibers, join two settings exactly when the puzzle does, keep the least number of visible moves, and form a complex homotopy equivalent to the move graph.
+- limits: Logic only. Hidden moves are free and each visible move can need about n+|C| of them. Topology is that of the graph of moves, not of commuting squares.
+- for: M
+
+### compact_topology
+- status: written
+- where: research/universal/compact_compiler.md; lab/check_compact_compiler.py
+- says: If a circuit D decides which faces [y,z] of the cube are legal and m is at least dim X(R)+1, then O(m(n+|D|)) hidden bits and O(m(n+|D|)+m^2 n) clauses give a complex homotopy equivalent to the cubical complex X(R) through the reading. For each fixed dimension a circuit for the legal settings is enough.
+- limits: Testing a face is a coNP question for a general circuit, so full topology at polynomial size from C alone is open. Two copies fail for one full square.
+- for: M
+- needs: compact_circuit quillen_fibre
+
+### clause_splitting
+- status: written
+- where: research/universal/compact_compiler.md
+- says: Splitting a long clause into clauses of three literals with new hidden bits is a homotopy equivalence of the cubical complexes, also over every fixed reading.
+- for: M
+- needs: quillen_fibre
+
+### compact_lean
+- status: lean
+- where: proofs/CompactMachine.lean `compact_machine` `circuit_machine` `every_puzzle`; proofs/TwoCopy.lean `two_copies` `written_rules`
+- says: A rule with h formula bits and m clauses on n switches becomes a machine with 16n+4h+4m+5 hidden bits and 20n+8m+2 rules of at most three pieces. From g gates it takes 16n+16g+9 hidden bits and 20n+24g+10 rules. Solutions, visible lengths and connected fibers are kept, for every set of legal settings.
+- limits: Logic only, with no solids, friction or hidden prices.
+- for: M
+
+### universal_puzzle_lean
+- status: lean
+- where: proofs/UniversalPuzzle.lean `machine_iff_undoable` `one_box` `small_machine`
+- says: A finite puzzle, even one where a move shifts many parts at once, is a machine of two-position pieces moved one at a time with rules of at most three pieces exactly when every move can be undone. Plays with k changes of the reading match solutions with k moves. One box with a switch per pair serves all puzzles on N positions with 12N^2+28N+4 further pieces. With g NAND gates telling same or joined positions it takes 4n+3g+4 pieces and a k-move solution needs at most (k+3)(4n+6g+6) piece moves.
+- limits: Logic only. It does not exclude idle loops and it does not build the pieces. A one-way move excludes every machine of this kind.
+- for: M limit
+
+### clause_mechanism
+- status: written
+- where: research/universal/triangle_selector.md; lab/triangle_selector.py
+- says: Every conjunction of clauses on one, two or three sliders has an ideal mechanism with one bar per slider and one translating plate per clause whose whole configuration space is homotopy equivalent to the cubical space of legal settings.
+- limits: Plates may translate but not turn. Travel length is not kept.
+- for: M T
+
+### crossbar_grid
+- status: written
+- where: research/universal/crossbar_retract.md
+- says: For crossed sliders with collision radius between one half and one pitch the continuous legal space strongly deformation retracts onto the grid cells with legal corners.
+- limits: Sliders are ideal and travel distance can change.
+- for: M T
+
+### compact_solid
+- status: written
+- where: research/universal/compact_compiler.md; research/universal/triangle_selector.md
+- says: Every rule with a polynomial circuit has an ideal mechanism of polynomial size with constant clearance that keeps legal settings and connections, and the topology too when legal faces can be tested.
+- limits: Combines two written proofs and was not checked as a whole. Guides forbid turning.
+- for: M T
+- needs: compact_circuit compact_topology clause_mechanism
+
+### two_keys
+- status: draft
+- where: research/universal/two_keys.md
+- says: For every set of legal settings of n two-place plates a closed box of unit-cube solids with n plates and two loose keys is the same puzzle, with plays of k plate moves matching solutions of k moves.
+- limits: Proof sketch. One dock per legal move, so the size follows the number of positions. Parts only translate.
+- for: M A
+
+### grid_motion
+- status: draft
+- where: research/universal/two_keys.md
+- says: For translating parts made of unit cubes every continuous motion between grid positions can be replaced by steps that slide a group of parts one full cell along one axis.
+- limits: Proof sketch.
+- for: M T
+
+### free_rules
+- status: written
+- where: research/universal/free_plate.md
+- says: Two loose solids in a connected enclosure, free to turn, realize every finite family of reversible partial commands with the exact clipped travel of a marker as the price.
+- limits: Starts from assembled seats. Size can be enormous and raw travel is not exact.
+- for: A E
+- needs: free_plate lane_plate
+
+### lane_rules
+- status: written
+- where: research/universal/lane_plate.md
+- says: One plate in planar guides enforces any family of partial bijections under continuous joint motion. Every word lifts, every seated play decodes, and the least clipped travel is exact.
+- limits: Ideal guides.
+- for: A word
+- needs: lane_plate
+
+## One machine with every property
+
+### one_machine_four
+- status: draft
+- where: research/universal/one_machine.md
+- says: For every finite complex of dimension at most two with words as commands, four loose polyhedral movers in a connected enclosure keep the rules and the whole solution space up to deformation, and the least travel in each class of plays is the length of its reduced word.
+- limits: Needs a reading of the full pose. Class prices are supported by ClassPrice in Lean, the geometry has no second reading.
+- for: A
+- needs: four_captive ray_hardware loose_path ClassPrice
+
+### one_machine_six
+- status: draft
+- where: research/universal/one_machine.md
+- says: Six movers do the same when only a controller shared by all states is read, and plays may leave after a wait.
+- limits: Same as the four-mover theorem. Departure without a wait is impossible here by shared_controller.
+- for: A
+- needs: one_machine_four hidden_control departure_pause
+
+### uncomputable_price
+- status: draft
+- where: research/universal/one_machine.md
+- says: One fixed six-mover machine has no algorithm for the least price of a play in the class of an input word.
+- for: A limit
+- needs: one_machine_six word_problem
+
+### class_price
+- status: lean
+- where: proofs/ClassPrice.lean `class_price` `alike_price` `fibred_iff` `shortest_price` `controller`
+- says: In every machine that reads into the fine rule space the least price of a class of plays is the length of its shortest word. Fibered is exactly the condition needed, and the controller label alone recovers the word.
+- limits: Discrete model of the machine.
+- for: A
+
+### one_reading_fails
+- status: reviewed
+- where: research/universal/one_machine.md; research/universal/one_dial.md; research/universal/one_dial_review.md; proofs/ScalarMeter.lean `square_no_meter` `filled_polygon_no_meter` `one_meter_fails`
+- says: On a compact simply connected region the variation of one continuous semialgebraic reading obeys the four-point inequality of a tree. So no single reading gives the exact price of a commuting square or a filled polygon.
+- limits: A hole in the region removes the obstruction.
+- for: A-
+
+### two_readings
+- status: reviewed
+- where: research/universal/one_dial.md; research/universal/one_dial_review.md; proofs/ScalarMeter.lean `two_meters`
+- says: Every finite connected complex of any dimension has two piecewise linear readings whose joint variation gives the exact edge distance between vertices. Two is the least number in general.
+- for: A-
+
+### one_reading_ratio
+- status: draft
+- where: research/universal/one_dial_review.md; lab/unified/A2_review_R6_examples.py
+- says: The best factor for one reading on a filled n-gon is min(floor(n/2), n/3+1) for n at least 4. One reading is exact exactly when the graph of the universal cover is a block graph.
+- limits: Found during the second reading and not read again.
+- for: A- cost
+
+### directed_price
+- status: reviewed
+- where: research/universal/one_dial.md; research/universal/one_dial_review.md
+- says: A price from one reading with different rates up and down is a symmetric distance plus a potential difference, so directed prices obey the same four-point limit.
+- for: A- cost
+
+### departure_shape
+- status: reviewed
+- where: research/universal/one_dial.md; research/universal/one_dial_review.md
+- says: Immediate departure from every pose limits the complex that is read. Where a graph branches with three ways, a wait is needed.
+- for: A D
+- needs: departure
+
+### shared_controller
+- status: reviewed
+- where: research/universal/one_dial.md; research/universal/one_dial_review.md
+- says: If one controller pose serves two states and a signed command is legal at only one of them, then not every play can depart without a wait.
+- for: A D
+
+### all_at_once
+- status: reviewed
+- where: research/universal/one_dial.md; research/universal/one_dial_review.md
+- says: Through dimension two four loose movers with two readings of the full pose have rules, solution space, exact prices and departure after a wait at the same time.
+- limits: Depends on the four-mover hardware theorem. Hidden information is not included.
+- for: A A-
+- needs: one_machine_four two_readings
+
+### one_body
+- status: reviewed
+- where: handoff/universal-research/o_movers/research/one_body.md; research/universal/one_body_review.md
+- says: For every nonempty finite complex of dimension at most two there are one connected polyhedral body and one connected room whose whole captive region strongly deformation retracts onto a copy of it. So every finitely presented group is the group of closed motions of one loose body, and one fixed body in one fixed room has an undecidable loop question.
+- limits: Holds after three small repairs given in the review. No Lean and no bound on size. Prices are not treated.
+- for: A limit
+
+### exact_projection
+- status: lean
+- where: handoff/universal-research/lean_mazes/proofs/StepGraphs.lean `project` `lift` `reach` `exits` `neighbours` `homotopy`
+- says: If a machine maps to a graph with connected fibers that can use every exit, every play projects, every walk lifts from every pose, and two plays are deformable into each other exactly when their walks are.
+- limits: Graphs only, so the puzzle has no filled squares.
+- for: A M
+
+## Few bars and flat mazes
+
+### one_maze
+- status: lean
+- where: handoff/universal-research/lean_mazes/proofs/OneMaze.lean `one_maze`; handoff/universal-research/lean_mazes/research/three_mazes_lean.md
+- says: Every finite graph is played exactly by three bars with rules between pairs. Two rules are one fixed comb and only one flat maze depends on the graph. The third bar has three positions, and each play deforms to one reduced walk.
+- limits: The number of positions on two bars grows with the graph. Loose islands in the maze are not excluded.
+- for: M example
+
+### three_positions_needed
+- status: lean
+- where: handoff/universal-research/lean_mazes/proofs/TwoPositions.lean `three_needed` `threshold`
+- says: With only two positions on the third bar some graph, such as three houses and three wells, has no such machine. Three is the least number that serves all graphs.
+- for: M limit
+
+### three_mazes
+- status: lean
+- where: handoff/universal-research/lean_mazes/proofs/ThreeMazes.lean `three_mazes`
+- says: Every finite graph is played exactly by three pages, two free mazes and one fixed gate.
+- for: M example
+
+### whole_faces
+- status: written
+- where: handoff/universal-research/hole_free/research/hole_free.md
+- says: Every finite graph is the map of moves of three joined rods in a cube whose three faces are each one piece. With n vertices 2n+3, 4n-1 and 3n-1 positions suffice, and two faces depend only on n.
+- for: M T
+
+### knot_cube
+- status: written
+- where: handoff/universal-research/hole_free/research/knot_cube.md
+- says: Every knot, link and finite graph drawn in space is the position space of such a cube up to dead ends and a deformation of space.
+- for: example
+
+### small_cubes
+- status: computed
+- where: handoff/universal-research/hole_free/research/hole_free_small.md
+- says: The smallest cube with a loop has 2 by 3 by 3 positions, which is also proved. Two loops need 2 by 3 by 5 or 3 by 4 by 4, and K4 and the first nonplanar graph need 50 positions. With two positions in one direction at most floor((b-1)/2) floor((c-1)/2) loops occur.
+- for: example bound
+
+### missing_moves
+- status: written
+- where: handoff/universal-research/weave_board/research/weave_board.md
+- says: With a post where two states are not joined, states at distance d are exactly 2d+2 bar moves apart, or 4d with posts inside the sides. The space of the board keeps the shape of the graph exactly when short cycles are absent.
+- for: M cost
+
+### no_hidden_bars
+- status: written
+- where: handoff/universal-research/weave_board/research/keep_one_in.md
+- says: Any puzzle with n states is played by 2n bars with at most four places each and no hidden part.
+- for: M O
+
+### bars_times_places
+- status: written
+- where: handoff/universal-research/weave_board/research/relay_bars.md
+- says: To play every graph on n named states the number of bars times the places of the longest bar is at least n, and 24n suffices for every number of bars from 3 to 6n-1. Two bars give only planar puzzles and bars with two places give only contractible pieces.
+- for: M bound
+
+### bars_without_names
+- status: written
+- where: handoff/universal-research/weave_board/research/on_rails.md
+- says: Without assuming how states are read the same product is at least 0.4n for large n when no two moves commute, and 26n suffices.
+- for: M bound
+
+### one_plate
+- status: written
+- where: handoff/universal-research/weave_board/research/one_plate.md
+- says: Two bars, a latch, a pin and 28 settable posts play all puzzles on eight states. If nothing can be set, a board with N bars that contains all puzzles on n states needs a longest bar of about 2^(n(n-1)/(2N)) places within a factor 4n^2.
+- for: M bound
+
+## Rules between pairs of bars
+
+### pair_relay
+- status: lean
+- where: handoff/universal-research/lean_gates/proofs/PairGates.lean `relay_exact` `orThree_exact` `two_short_bars` `one_hidden_bar`
+- says: A row of 2m+3 three-position bars with m of them hidden is exactly "at least one of m+3". Bars with 2, 3 and 3 positions do it for three with nothing hidden. Two short bars cannot, and one hidden straight bar never does it for three or more two-position switches.
+- for: M O
+
+### exact_cost
+- status: lean
+- where: handoff/universal-research/lean_gates/proofs/PairGates.lean `cheapest` `distance`
+- says: On an exact machine every price list for visible changes has the same least value as on paper.
+- limits: Hidden moves are free.
+- for: cost M
+
+### two_thirds_hidden
+- status: written
+- where: handoff/universal-research/pair_gates/research/hidden_two_thirds.md
+- says: For k two-position switches with k at least 3, "not all off" with pair contacts needs exactly two thirds of k hidden bars, rounded up.
+- for: M O bound
+
+### arrow_chain
+- status: written
+- where: handoff/universal-research/pair_gates/research/or_bars.md
+- says: k bars with at most four positions and 4k-4 positions in all enforce "not all off" with nothing hidden. Three positions suffice only through k=4.
+- limits: The least off positions 2, 5, 8, 11, 14, 16 for k from 2 to 7 are computed.
+- for: M bound
+
+### idle_loop
+- status: written
+- where: handoff/universal-research/pair_gates/research/idle_loop.md
+- says: If parts with one coordinate each and pair contacts realize exactly seven of the eight settings of some three switches, there is a closed play that changes nothing visible and cannot be shrunk.
+- for: M limit
+
+### smallest_lock
+- status: computed
+- where: handoff/universal-research/pair_gates/research/two_fit.md
+- says: The smallest three-bar lock for "any two, never all three" has eight positions and three studs. Three bars realize all 256 rules on three switches and four bars all 65,536 rules on four, with nothing hidden.
+- for: M example
+
+### three_position_hardness
+- status: written
+- where: handoff/universal-research/pair_gates/research/three_positions.md
+- says: With two positions per bar every helpful move is safe. With three positions, at most four contacts per bar and a planar plan, reaching a pose is PSPACE-complete. Hidden straight bars realize every set of legal settings of n switches.
+- for: M limit
+
+## Hidden information
+
+### fiber_tracking
+- status: draft
+- where: research/universal/tracking_fibers.md
+- says: When controls act by a Lie group and one fiber is incompressible, one command can follow a reading from every hidden pose exactly when the fibers are translates of each other.
+- for: B
+- needs: hidden_control
+
+### euler_obstruction
+- status: draft
+- where: research/universal/tracking_fibers.md
+- says: The Euler class of a closed oriented reading space must vanish on the pose space. So even spheres of dimension at least four, quaternionic projective spaces and the Cayley plane are never read this way by any number of rigid bodies.
+- for: B limit
+- needs: fiber_tracking
+
+### surface_readings
+- status: draft
+- where: research/universal/tracking_fibers.md
+- says: One free body reads every closed surface, two read the three-sphere, and SE(2d-1) reads every closed d-manifold. With reset on all requests only the torus remains among closed surfaces. Feedback helps only when an error is allowed.
+- for: B example
+- needs: fiber_tracking
+
+### hidden_games
+- status: draft
+- where: research/universal/hidden_start_games.md
+- says: The winning sets of hidden poses form one greatest family, and for reversible commands winning from a pose set reduces to whole fibers. Exact hidden reset is EXPTIME-complete even when commands commute, are reversible and work from everywhere.
+- limits: Finite mechanisms. The note has the full table of cases.
+- for: B limit
+- needs: knowledge_sets
+
+### opaque_box
+- status: reviewed
+- where: research/universal/hidden_parts.md; research/universal/hidden_parts_review.md
+- says: A mechanism with at most 6n+|O|+1 moving bodies in an opaque housing has the same winning strategies as the finite puzzle with hidden state, after a correction that the theorem names.
+- limits: Ideal guides, not loose parts. The review repaired one drawn part and limits the contract to prices w up to beta and beta up to 2w.
+- for: B
+
+### opaque_limits
+- status: reviewed
+- where: research/universal/hidden_parts.md; research/universal/hidden_parts_review.md
+- says: Clues arrive in order along a motion, a pull back costs travel, and a blocked command cannot fail silently in such a device. Hiding a follower of the lane plate does not hide its state.
+- for: B limit
+- needs: lane_plate
+
+## Travel meters
+
+### no_fixed_meters
+- status: reviewed
+- where: research/universal/travel_meters.md; research/universal/travel_meters_review.md
+- says: A closed hyperbolic n-manifold is the solution space of a point in a housing with m capped travel meters only if m is at least (n-7)/2. So no fixed number of meters reaches every finite homotopy type.
+- limits: The sharper bound n at most D+m-1 is unconfirmed.
+- for: C limit
+- needs: hyperbolic_products
+
+### minimum_travel
+- status: draft
+- where: research/universal/exact_travel.md
+- says: With every meter at its exact minimum the solution space has only aspherical components with poly-free groups. Near the minimum higher homotopy dies. Four meters with three at the minimum already give every sphere.
+- for: C
+
+## Departure
+
+### departure_all_dimensions
+- status: draft
+- where: research/universal/departure_criterion.md; research/universal/departure_criterion_review.md
+- says: A finite complex of any dimension has a device that departs on time from every hidden pose exactly when a condition on its links holds. For a cone on a compact connected manifold of dimension at least two the condition is a finite fundamental group. The cone on S^2 x S^2 has one.
+- limits: Sections 3 to 5 passed a second reading. They rest on Proposition B in section 2, which needs its charts restricted to a larger cube and is unconfirmed.
+- for: D
+- needs: bridge_atlas section_links
+
+### departure_undecidable
+- status: draft
+- where: research/universal/departure_criterion.md; research/universal/departure_limits.md
+- says: In every fixed dimension from five on no algorithm decides whether a finite complex has such a device. In dimension four it is in NP.
+- limits: The criterion proof depends on Proposition B. The second note gives a separate argument with no second reading.
+- for: D limit
+- needs: departure_all_dimensions manifold_undecidable
+
+### departure_necessary
+- status: draft
+- where: research/universal/departure_limits.md
+- says: Departure forces a pure complex with at most two facets at each codimension-one face and conditions on every link. Suspensions of closed manifolds of positive Ricci curvature have it. With a section the dimension-five case is tied to the smooth four-dimensional Poincare conjecture.
+- for: D
+- needs: exit_links
+
+## Exact distance with loose parts
+
+### windowed_distance
+- status: reviewed
+- where: research/universal/loose_distance.md; research/universal/loose_distance_review.md
+- says: Travel counted only inside narrow windows gives loose parts exact prices, also separate prices for each command, with contractible solution components at every budget and for an open set of shapes.
+- limits: The meter must ignore travel outside the windows. An arbitrary small shape error gives a weaker statement.
+- for: E T
+- needs: loose_path
+
+### true_prices_loose
+- status: reviewed
+- where: research/universal/loose_recipe.md
+- says: In explicit planar loose devices the true least prices give the right solution families at every budget.
+- limits: Planar. A device whose parts turn freely in space is open.
+- for: E
+- needs: loose_path
+
+### ladder
+- status: reviewed
+- where: research/universal/shared_steps.md
+- says: Lists what every target depends on. The least supported shared step is loose_path, then ray_hardware.
+- limits: An inventory, not a theorem.
+- for: A B C D E
+- needs: loose_path ray_hardware
+
+## Lengths and examples
+
+### forced_edit
+- status: lean
+- where: handoff/universal-research/o_night/proofs/NightGap.lean `widest` `six` `four`; handoff/universal-research/o_night/proofs/NightReach.lean `width_exact` `far_exact`; handoff/universal-research/o_night/research/night_formal.md; handoff/universal-research/o_night/research/night_gap.md
+- says: For hereditary permission rules on n rows at unit prices the largest stretch in which neighboring shortest solutions must differ is exactly 2^(n-3) for n at least 7, and three washers suffice. It is 0 through n=4, then 2 and 6.
+- for: cost bound
+- needs: night_frame
+
+### lean_backing
+- status: written
+- where: handoff/universal-research/lean_audit/research/lean_audit.md; handoff/universal-research/lean_audit/research/lean_coverage.md
+- says: Maps catalog claims to the Lean files that support them. At that count 122 of 949 claims had one and none of them said more than its Lean theorem.
+- for: example
+
+### quaternion_table
+- status: computed
+- where: handoff/universal-research/o_powers/lab/two_quaternions.py
+- says: An exact one-pass table for the group Q8 x Q8 on 264 slots passes its checker.
+- limits: Unconfirmed whether its selected addresses meet the terms of the open question.
+- for: word example

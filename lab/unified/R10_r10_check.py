@@ -1,4 +1,4 @@
-"""R10 referee checks for PC_universal/compact_compiler.md.  Independent of the author's scripts.
+"""R10 referee checks for research/universal/compact_compiler.md.  Independent of the author's scripts.
 Single process.  Writes nothing to disk.  Usage:
 
   python3 -B R10/r10_check.py reduced     # unsplit machine with gate bits, inactive data collapsed (Lemma C):

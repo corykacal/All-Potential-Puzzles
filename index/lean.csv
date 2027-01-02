@@ -1,0 +1,151 @@
+file,main,says,needs,for
+AxisGraph,span_between rigid_heights,Integer tests for which graphs of stages an axis can realize and when stage heights are forced,,C
+BandBarrier,scheduled_peak example_prices,Lower bound on the extra crossings at the peak of fixed-cut play in two-band braids,,cost
+BeaconRate,board endpoints,Exact budget of the twelve-chamber Blind Beacon board at every number of omitted calls,BlindTilt,B
+BlindTilt,required sharp,Least script length for blind reset when up to k calls are silently dropped,,B
+BlockBuild,nine_plan seven_states,Builds boards with a prescribed first winning length and number of shortest wins,,cost
+BlockMinimum,exact_count recognizer_minimum,Exact fewest states for those boards (lower bound joined to the constructor),BlockSize BlockBuild,cost
+BlockOrder,saturation signed_inventory,Order changes forced between two crossings in traces on four labelled strands,,cost
+BlockSize,every_state_live padding,Singleton-cut lower bound on the states of any such board,,cost
+BoardProduct,shortest_sum,A common script survives exactly when its part on every board does and the least lengths of independent boards add,CornerSlope,B
+BoxReadings,box_optimal fifth,Fewest readings that an interval slider needs at one crossing of a fixed word,,O
+BranchSlots,equal_budget four_readings works_iff,Which slot capacities let readings survive branching (majorization criterion and sharp width),,O
+Budgets,five indivisible,Which pairs of budgets reach a state when two resources are spent; weights do not recover the frontier,,cost
+BypassBoard,price,The Bypass boards cost exactly min(3(k+1) and H+2k) for every H at least three,CornerSlope CornerBlock LatticeBoard PlanarBoard,B
+CentralPairs,transport transported_readout,Central probes that read a word exactly with two conjugate involutions,GraphReadout ShiftReadout,word
+ChainGrid,eventual eventual_linear,Subsequence grid cost of blind followers becomes linear in the omission budget,,B
+ClassPrice,Machine.Fibred.class_price Machine.alike_price Machine.fibred_iff shortest_price controller,In every machine that reads into the fine rule space each class of plays has least price equal to the shortest word of its class; being fibred is exactly the needed condition and the controller label alone recovers the word,,A
+ClockGap,scan_start scan_sound,Cost of omissions in the three-clock construction,,B
+ColorProjection,triangle_obstruction degenerate_obstruction,Two projections of one pair of marked masses cannot both separate them in the named triangle and degenerate cases,,C
+CombFit,two_ticks exclusive grid_iff,When grid teeth realize a family of rank comparisons and the two-tick clearance,,T
+CompactMachine,compact_machine circuit_machine every_puzzle,Every set of legal settings of n two-place pieces is a machine with rules of at most three pieces each and hidden bits linear in formula or circuit size; same solutions and lengths and connected fibers,,M
+CornerBlock,exact_triple exact_without_positive,Exact blocks forced in two-axis blind tilt scripts,,B
+CornerSlope,dichotomy diagnostic,Blind tilt price is eventually dk plus a constant exactly for a corner with one positive sink; otherwise at least (d+1)(k+1),,B
+CosetRefinement,reflects limit_copy finite_iff,Finite group panels by prefix replacement preserve and reflect word equality in the limit,UniversalPanel,word
+Counts,endpoints edgeSeparation,Which record counts separate labelled walks,,O
+DelayProfile,optimum minimum_profile,Fewest shared slots when each letter has a release time,,O
+DelaySlots,exact,Fewest slots for a finite move limit equal the states plus the sum of worst deficits,DelayProfile,O
+Departure,no_fork obstructed paused factor,A local fork forbids immediate departure; with waiting allowed the decoder is a homotopy equivalence,,D
+DetentTheorem,readings,Fewest adjustable readings equal the fewest chains that partition all trials and pass the product test,MeterProduct,O
+Docking,criterion lineCost overlap,When two machines can be joined at a station and what the join costs,,O
+DockRank,five_three selected_only sharp,Memory needed at a two-sided join; rank bound is sharp,,O
+Exchange,shortest census,The Exchange board has shortest solution six moves with the listed census,,example
+FaceLift,geodesic_size incident alternates,Distances between faces under single membership flips,,M
+FifthFlow,spectrum tight_spectrum,Possible values of order-five circulations on a small complex,TorsionVertex,bound
+FifthPatch,incidence_face no_fourfold,No fourfold edge at equality in the order-five bound,,bound
+FilteredDiagram,to_level trimmed_projection,Filtered diagrams of preorders keep their levels after trimming,,C
+FiveSurvival,every_length first_failure,For a projected five-coordinate distribution the stated estimates certify the first missed horizon and survive convex mixtures,Survival,limit
+FlatLattice,embedding_bound rank_embedding_iff,Fewest binary coordinates into which a label lattice embeds,FlatOrders,C
+FlatOrders,short_upgrade same_rows,Binary orders forced once the first coordinates are known,,C
+FoldBound,physical_reset physical_change,Arithmetic of the swapped blocks in two-opening undecidability,,limit
+ForkBound,commutes simplicial one_more,One extra budget axis suffices when roots below each stage form an interval,,C
+ForkGap,no_two_axes three_exact,The marked subdivided fork needs exactly three axes,,C
+FourSelectors,ring_sound lin_sound,Arithmetic tools for ordered fields: identities by normal forms and inequalities from nonnegative combinations. Nothing about movers is stated yet,,A
+FourSettings,central modulo_conjugacy,Group computation behind minimum-limit undecidability with four settings,,limit
+FourSlots,orders acceptance,Four-slot witnesses separating numbers of scans,,word
+FourSpurs,outside_arms decomposition_iff cap_iff,Combinatorial part of the four-loose-body construction,,A
+FullPeriod,noncentral_bound invariant_bound,Three-pass readouts cannot separate more than a bounded full period,ThreePass SinglePeriod,word
+GateBoundary,odd_kernel one_bit,Mod 2 boundary kernel of the paired-label gate family,,O
+GateCycles,topHomology,Second homology of the seven-switch gate link is one class,,O
+GateFour,nine isomorphic,Gate timing exception at four switches,,O
+GateLink,size_bound separation,Gate link size bound and separation of its families,,O
+GateParity,count_miss sharp,Parity trades keep every joint timing that misses a pair,,O
+GateSmall,sameRows timing,Two designs with equal one-switch timing rows but different full timing,,O
+GateThreshold,closed threshold,Exact threshold at which partial timing identifies the family,GateTiming GateParity,O
+GateTiming,censusComplete timing,With n at most 2k+1 the k-switch timing histograms identify the solution family,,O
+GateTransport,census histogram,Parity trades transfer through staircase products,,O
+GraphReadout,listed batch_detect,Two-color involution probe detects an edge of any listed graph,,word
+Greedy,common repeated,Earliest-choice embedding of visits decides whether a tape contains a word,,cost
+History,exact_minimum tight_iff,Least walk length under a signed history constraint and its equality cases,,cost
+IntegerPenalty,zero_valid sharp,Uniform loss turning rational budget tests into whole-number ones,,limit
+Interfaces,one_setting one_button,Composition of ordered stages and when one setting or one button controls them all,,A
+LaneDecoder,threshold_iff charge_lower sound_iff shortest_iff common_budgets recover_length,Lane plate strokes decode to words; shortest words correspond exactly and every common budget transfers,,A
+LatticeBoard,slope,On every finite blind tilt board in any dimension the least script length is eventually dk plus a constant exactly for a corner with one positive sink,CornerSlope,B
+Layers,sharp universal,A layered copy of a directed board gives undirected play with the same accepted budgets,,cost
+Lifting,run_bound exact_by_potential Transfer.run Transfer.compose projection exact_between,General transfer: move lifts and projections give play lifts and exact lengths; transfers compose,,A
+LongAmbush,early_last,Latest possible first ambiguity: n(n+1)/2-1 readings when stopping is optional and h(h+1)/2 when ends are seen,Sensors,O
+MeterProduct,feasible_iff,"For a chain of nested principal exclusions one additive integer meter is feasible exactly above a stated span, with exact position bounds and forced weights at the least span",,T
+NightGap,widest six four,Largest forced difference between neighboring shortest scripts: 0 for n up to 4 then 2 and 6 and exactly 2^(n-3) from n = 7 on,NightLine,cost
+NightLine,two_keys_unit three_keys_unit,Hereditary permission rules on a row of catches and their shortest scripts,,cost
+NightReach,width_exact far_exact,Three washers reach the largest forced edit 2^(n-3),NightLine NightGap,cost
+OneMaze,one_maze,Every finite graph is exactly the map of moves of three sliding bars with rules only between pairs; two rules are one fixed comb and only one flat maze depends on the graph; the third bar has three positions,StepGraphs,M
+OppositeScans,transport marker_scan,Two scans in opposite order read exactly the marked rectangle rules,ThreePass,word
+OrbitConjugacy,transfer ambient orbit_iff simultaneous,Conjugacy questions transfer to orbit readouts,ThreePass,limit
+OrbitForce,clamp clamp_active,Local price estimate for one gate visit in the automaton reduction,,limit
+OrbitPath,path_savings shared_optimum,Whole-path error bound for the scaled orbit bill,OrbitForce,limit
+OrbitTrace,discount source_length,Occurrences in an orbit trace recover the source string length,,limit
+OrbitTransfer,no_length_bound no_budget_bound,No computable bound on witness length or budget for orbit comparisons,,limit
+PairGates,relay_exact orThree_exact two_short_bars one_hidden_bar Exact.cheapest Exact.distance,"Pair rules between bars realize ""at least one of k is on"" exactly; 2m+3 three-position bars with m hidden serve m+3 inputs; two short bars or one hidden bar are never enough; every price list keeps its least value",,M A limit
+PanelRanks,mask_idempotent masks_commute,Ranking requirements of universal group panels,UniversalPanel,word
+PassSteps,two_scan contextual,One and two group scans are strictly weaker than three,ThreePass,word
+PeakBudget,collapse class_budget distinct odd_classes,Counting peaks is a budget that retracting motions never raise; each affordable reduced walk is one class,,E
+PeakCharge,odd_value ties,Arithmetic of the extremal slot bound,,cost
+PeakPath,exchange swap_iff,Which binary exceptional paths survive a border test,,cost
+PeakRecovery,refined_replace sharp_cutoff,A cheapest control recovers a family with a sharp price cutoff,,A
+PegCodes,final_criterion final_capacity,Which signed peg passes release pairs and hold triples; optimal tree depth,,example
+PegTable,ten_hold,Peg trees through ten signed passes: the largest have 2^d pegs with d = 1 2 3 8 15 for 2 4 6 8 10 passes and only alternating signs attain them,PegCodes,word
+PlanarBoard,one_budget,On a planar board one omission budget decides whether every omission costs two calls,CornerSlope CornerBlock LatticeBoard,B
+PlaneMinimum,six_exact nat_rows_iff,Two projective planes glued at a triangle need exactly six additive rows,,C
+PlaneRows,rows_iff,Six integer rows serve any number of projective planes on one triangle and fewer do not for two or more,PlaneMinimum,C T
+PowerClosure,no_twelve contextual_twelve,Obstruction to reading twelve addresses in a metabelian group,ThreePass,word
+PowerWeights,act_scan infinite_order,Weight criterion for reading powers and a counter action of infinite order,ThreePass TriangleWords,word
+Prices,unique_encoding compile,Symmetric row prices certify a directed algorithm played on an undirected board,,cost
+PriceTheorem,exact_iff,One price for both directions keeps exactly the solutions iff the useful arcs have no directed cycle,Prices StationBound,A cost
+ProbeInversion,automatic product_obstruction criterion,A two-involution probe exists exactly when the kernel is closed under reversing signs,ThreePass,word
+Probes,observation_region observation_all,Subdividing edges by labels makes observations decide the region,,O
+ProbeTips,irredundant missing,Six contact tips decide all legal translations and none can be dropped,,O
+ProjectionTrim,region_iff canonical_caps,Feasible settings of the projection surface are exactly faces; canonical caps,,C
+RailPairs,approach need_half,Recovering five band weights from two-opening bills and when halves are needed,,O
+ResetPrice,shift reset_attained,Price of reduced words that pass a reset opening,,cost
+ResidualTest,sparse_tree budgets,Few test words decide equality of bills of integer-output machines,,O
+ResourceDimension,double_all dedicated_sharp,Number of independent resources forced by connectivity observations,,O
+RetreatBoard,one_retreat,The eleven chambers cost 3k+4 with six calls and 3k+5 with three; every shortest script steps back exactly once,CornerSlope,B
+ReturnWords,physical_frontier exact_independence,Agreement on short words equals agreement at every budget vector in the integer model,,O
+RoofGates,clearance vertical_mark roof_bound affordable_iff,Roof gate charges add and decide affordability with one vertical meter,,C
+RunMarker,word_generated test_generated,Run markers on binary streams by finite prefix swaps,,word
+ScalarBox,no_scalar_table local_obstruction,Finitely many scalar sliders cannot store tables for uncountably many disjoint histories,,limit
+ScalarMeter,square_no_meter square_no_scale polygon_no_scale filled_polygon_no_meter one_meter_fails two_meters hole_breaks_four_point,One scalar reading cannot price a filled square (or polygon) exactly and two readings can; a hole removes the obstruction,,A-
+SectionLinks,lift_directions relative_lift_iff cycle_iff,Purity and connectedness of links force the local structure needed for a section,,D
+Sensors,twoReaders memory,Readers and memory needed to recognize all finite histories,,B
+SharedPrecision,one_tick four_labels maximum,Best tolerance of one comparison shared by many labels,,T
+ShellLift,suspension_iff phase_squared quarter_turn,Departure passes to suspensions through shells; a quarter turn blocks a section,SectionLinks,D
+ShiftReadout,write_eq generated,Exact language test by right shifts in a semidirect product,GraphReadout,word
+ShortWords,run_hom presented_reduction,Solutions of positive triples equal maps from a presented group,,limit
+SignedReturn,forward_only sharp branching lower_bound,Undoing with two buttons has unbounded extra cost in width and seats,,cost
+SignedRounding,sharp_denominator sharp_iff,Two-variable systems round to half steps; denominators otherwise unbounded,,T
+SinglePeriod,test_elementary contextual_elementary,A single three-scan readout with finite range has bounded period,ThreePass,word
+SliderRecovery,recovery sharp,Total variation recovers the minimum of a slider stack,,C
+SlidingMaximum,integer_tv integer_projection,Sliding-window maxima never raise travel,,E
+SpineSearch,fewest,Fewest stations found as a shortest path between search states without listing solutions,Prices StationBound PriceTheorem StationTheorem,cost
+SpineTravel,potential_score directed_iff,Deterministic repeatable travel exists exactly when the directed potential test holds,SectionLinks,B
+StableRows,actual_supports perturbed_supports,Supports stay the same under small changes of weights,ProjectionTrim,T
+StairLower,lower optimum,Least length of staircase scripts that survive k deletions,StairUpper,B
+StairUpper,script_length upper,The staircase script attains that length,,B
+StationBound,two_words two_orders lower_bound,Lower bounds on stations of first-hit boards with symmetric prices,,cost
+StationMemory,rememberExact deterministicMinimum,Exact memory forced at a compulsory station,,B
+StationTheorem,minimum,Fewest stations of a reversible board equal the shortest common supersequence of its solutions,Prices StationBound PriceTheorem,cost
+StepGraphs,project lift reach exits neighbours homotopy,A machine mapped exactly onto a graph: every play projects and every walk lifts from every pose and two plays deform into each other exactly when their walks do,,M A
+SurfaceCore,x_separate transverse,Five-coordinate core of the one-body reading of closed surfaces,,A
+Survival,first_failure every_length,Finite survival from zero in a convex relation encodes an automaton,,limit
+SwitchTimes,increment,Every list of switch times occurs as the marginal price of an omission,CornerSlope CornerBlock LatticeBoard PlanarBoard BypassBoard BoardProduct,B
+TapeAction,commute endpoints,Two commuting tape motions isolate one table entry,ThreePass,word
+TapeEnumeration,exact_once range_iff,Which sets of outputs are ranges of exact tape readouts,ThreePass TapeAction TapeSupport TapePeriod TapeReadout TapeRange,word
+TapePeriod,stride_six stride_lower,Stride six is least for the fourteen tape visits on a torus,TapeSupport,word
+TapeRange,sufficient marked_iff,Marked criterion for answer groups of one-pass tapes,ThreePass TapeAction TapeSupport TapePeriod TapeReadout,word
+TapeReadout,mark_eq cyclic simultaneous,One pair of permutations reads every finite table,ThreePass TapeAction TapeSupport TapePeriod,word
+TapeSupport,support_unique support_complete torus_collision,The fourteen tape visits collide only where wanted,,word
+ThreeMazes,three_mazes,Two free flat mazes and one fixed gate also play every finite graph exactly,StepGraphs,M
+ThreePass,contextual contextual_progression,Three group passes cannot see a fourth repetition after three equal ones,,word
+TiltRuns,two_stars one_star,Arc capacity of full tilts on one token,,cost
+Tolerance,Rated.limit rated_iff,Exact price tolerance of nested two-row blocks with a guard band,,T
+TorsionCircuit,elementary four_occurrences four_iff,The last relation that decides order four in small complexes,,bound
+TorsionCounts,tight_three tight_four order_three order_four,Triangle counts forced by torsion of order three and four,,bound
+TorsionVertex,balanced_transform total_budget,Signed boundary identity at a vertex and its total budget,,bound
+TowerNorm,three_large three_margin,Local norm estimates for the pair and triple tower,,cost
+TowerProduct,frontier seven_commands,Global product bound and the 14-state bound for 24 words of length seven,,cost
+TriangleWords,equality_transfer universal_equality,Triangle fillings transfer equality of powers between groups,ThreePass,word
+TwoCopy,two_copies written_rules rules_iff,Two copies of a rule give a machine with the same solutions with 2d+2 hidden pieces and 2m+1 rules,,M
+TwoPositions,three_needed threshold,With only two positions on the third bar the three houses and three wells graph is impossible so three is the least number that serves every graph,StepGraphs OneMaze,M limit
+TwoScans,two_scans,Two opposed scans in some group accept a language exactly when it obeys the rectangle condition,ThreePass ProbeInversion OppositeScans,word
+UniversalPanel,product_word common_words,One panel carries the words of every group in a diagram at once,,word
+UniversalPuzzle,machine_iff_undoable one_box small_machine,A finite puzzle is a machine of two-position pieces moved one at a time with rules of at most three pieces exactly when every move can be undone; explicit piece counts from positions or circuit size,,M limit

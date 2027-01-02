@@ -1,6 +1,6 @@
 """R10 referee library (independent of the author's scripts). Writes nothing.
 
-Rebuilds the machine of PC_universal/compact_compiler.md as an explicit CNF, with stored gate bits,
+Rebuilds the machine of research/universal/compact_compiler.md as an explicit CNF, with stored gate bits,
 duplicates, activity bits, containment clauses and clause splitting, and computes the cubical complex
 X(phi) = all closed faces of the Boolean cube whose every corner satisfies phi.
 
