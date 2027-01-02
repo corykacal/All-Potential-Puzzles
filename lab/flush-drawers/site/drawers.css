@@ -4,14 +4,18 @@
 #drawersCount{min-width:5.2em}
 #drawersNext{margin-left:auto}
 #drawersPieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex-basis:100%}
-#drawersPieces>div{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--piece-edge,var(--piece));border-left:8px solid var(--piece);border-radius:4px;background:#fff}
+#drawersPieces>div{display:flex;align-items:center;justify-content:space-between;border:1px solid color-mix(in srgb,var(--piece) 65%,#1d2735);border-left:0;box-shadow:inset 1px 0 color-mix(in srgb,var(--piece) 65%,#1d2735),inset 9px 0 var(--piece),inset 10px 0 color-mix(in srgb,var(--piece) 65%,#1d2735);padding-left:12px;border-radius:4px;background:#fff}
 #drawersPieces button{width:44px;min-height:42px;padding:4px}
-#drawersPieces #drawersRuby{width:auto;border-left:8px solid var(--piece)}
+#drawersPieces #drawersRuby{width:auto;border-left:9px solid var(--piece)}
 #drawersMarks{position:absolute;pointer-events:none;overflow:visible}
 #drawersMarks .edge{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round}
 #drawersMarks :is(.pin,.wall){stroke:#1d2735;stroke-width:1.5;stroke-linejoin:round}
+#drawersMarks :is(.ring,.halo){fill:none;stroke:#fff;stroke-width:7}
+#drawersMarks .ring{stroke:#d3261b;stroke-width:3}
 #drawersMarks .arrow{fill:#ffc226;stroke:#1d2735;stroke-width:1.5;stroke-linejoin:round}
-#drawersMarks .ghost{fill-opacity:.38}
+#drawersMarks .ghost{opacity:.6}
+#drawersMarks .rim{fill:none;stroke:#1d2735;stroke-width:4;stroke-linejoin:round}
+#drawersPanel:not([hidden])~#instruction:empty{display:block;min-height:1.5em}
 .drawersStage .hint{display:none}
 @media (max-width:640px){
   #drawersPieces>div{flex-wrap:wrap}

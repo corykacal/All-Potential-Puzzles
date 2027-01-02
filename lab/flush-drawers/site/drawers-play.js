@@ -22,8 +22,11 @@
       const on = (id, act) => { box.querySelector("#" + id).onclick = act; };
       on("drawersUndo", () => this.undo()); on("drawersHint", () => this.hint());
       on("drawersShut", () => this.shut()); on("drawersNext", () => this.nextLock());
+      // Closer in a wide window, further off on a phone, so the rings and the drawers stay in view.
+      const {page} = PuzzleLab.engines.drawers, {canvas} = viewer, seen = page.view;
+      Object.defineProperty(page, "view", {get: () => ({...seen, factor: Math.min(1.6, 1.15 * canvas.clientWidth / (Math.min(canvas.clientWidth, canvas.clientHeight) || 1))})});
       this.marks = svg("svg", {id: "drawersMarks", "aria-hidden": "true"});
-      const stage = viewer.canvas.parentElement; stage.append(this.marks);
+      const stage = canvas.parentElement; stage.append(this.marks);
       // The stage hears a touch before the canvas does, so a pulled piece does not turn the view.
       const hear = (type, act) => stage.addEventListener(type, e => { if (this.active && e.target === viewer.canvas && act.call(this, e)) { e.stopPropagation(); e.preventDefault(); } }, true);
       hear("pointerdown", this.down); hear("pointermove", this.move);
@@ -101,7 +104,11 @@
       const line = points => "M" + points.map(p => project(p).map(x => x.toFixed(1)).join()).join("L") + "Z";
       const shape = (points, fill, name) => { const d = line(points); marks.append(svg("path", {d, class: "edge"}), svg("path", {d, fill, class: name})); };
       const {q, nx} = this.chest;
-      if (this.ghost) marks.append(svg("path", {d: this.handle(this.ghost.i, this.ghost.to).map(line).join(""), fill: this.color(this.ghost.i), class: "ghost"}));
+      if (this.ghost) {
+        const d = this.handle(this.ghost.i, this.ghost.to).map(line).join(""), g = svg("g", {class: "ghost"});
+        g.append(svg("path", {d, class: "rim"}), svg("path", {d, fill: this.color(this.ghost.i), stroke: this.color(this.ghost.i)}));
+        marks.append(g);
+      }
       if (this.hit) for (const h of this.hit.hits) {
         const x = q.cx[h.drawer], y = q.cy[this.hit.bar] + q.sy * (h.v - (this.chest.m - 1) / 2) * q.pitch, z = q.top;
         // Seen from the bar the pin runs against the bar's own motion.
@@ -109,6 +116,8 @@
         const wall = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + dx * (far + a * 1.5) - dy * b * half, y + dy * (far + a * 1.5) + dx * b * half, z]);
         shape(Array.from({length: 20}, (_, k) => [x + q.pin / 2 * Math.cos(k * Math.PI / 10), y + q.pin / 2 * Math.sin(k * Math.PI / 10), z]), this.color(nx + h.drawer), "pin");
         shape(wall, this.color(this.hit.bar), "wall");
+        const [cx, cy] = project([x + dx * 2, y + dy * 2, z]), r = Math.max(17, 8.5 * this.scale);
+        marks.append(svg("circle", {cx, cy, r, class: "halo"}), svg("circle", {cx, cy, r, class: "ring"}));
       }
       if (this.arrow) {
         const [a, b] = this.arrow, p = project(a), e = project(b), l = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1, u = [(e[0] - p[0]) / l, (e[1] - p[1]) / l];
@@ -152,7 +161,6 @@
       this.held = {id: e.pointerId, i, x: e.clientX, y: e.clientY, from: this.at[i], lo, hi, way: i === "gem" ? null : this.axis(i)};
       this.lit = i;
       try { this.viewer.canvas.setPointerCapture(e.pointerId); } catch {}
-      this.viewer.canvas.focus({preventScroll: true});
       this.viewer.canvas.style.cursor = "grabbing";
       this.status(); this.draw();
       return true;
