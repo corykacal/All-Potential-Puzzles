@@ -72,8 +72,8 @@ function brute(l) {
 test("a second solver agrees, on solvable and unsolvable mazes",()=>{
   let no=0;
   for (const [l,s] of [[0,1],[0,2],[1,1],[1,2],[2,1],[2,2],[3,1],[3,2]]) {
-    const {layout,solution}=make(l,s);
-    assert.equal(brute(layout),solution.hops);
+    const {layout,route}=make(l,s);
+    assert.equal(brute(layout),route.hops);
     for (const [k,g] of layout.gears.entries()) if (k!==layout.enter.g && k<3) {
       const wrong=G.misplace(layout,k,1+s%(g.t-1)), a=G.solve(wrong)?.hops??null;
       assert.equal(brute(wrong),a); if (a===null) no++;
@@ -108,10 +108,10 @@ test("the real puck follows the solution, in one doorway and out the other",()=>
       assert.equal(bump(r,xy(l.gears[d.g],d.angle,M*l.gears[d.g].t/2+q),s),null,"doorway "+q); };
     // It waits in the doorway while the gears turn, then slides in.
     const wait=xy(l.gears[l.enter.g],l.enter.angle,M*l.gears[l.enter.g].t/2+GearMesh.wait);
-    let k=l.enter.g, {i,s}=r.solution.start;
+    let k=l.enter.g, {i,s}=r.route.start;
     for (let q=0;q<=40;q++) assert.equal(bump(r,wait,s*q/40),null,"waiting");
     slide(l.enter,s);
-    for (const p of r.solution.path) {
+    for (const p of r.route.path) {
       const n=Math.max(1,Math.ceil(Math.abs(p.s-s)/90));
       for (let q=0;q<=n;q++) { const t=s+(p.s-s)*q/n; assert.equal(bump(r,spot(l,k,i,t),t),null,level+"/"+seed+" at "+t); }
       s=p.s;
@@ -307,7 +307,7 @@ test("drop test: anonymous solids rebuild the same maze",()=>{
       return {t:g.t,x:g.x,y:g.y,dir:g.dir,grid:g.grid,pockets:U.map(u=>{ const j=Math.round((u-g.grid)/unit); assert(Math.abs(u-g.grid-j*unit)<12,"pocket off grid "+(u-g.grid-j*unit)); return mod(g.grid+j*unit,unit*g.t); })}; });
     // Both doorways are alike. In by one and out by the other is the goal.
     const [enter,door]=doors, layout={gears:clean,links,enter,door}, got=G.solve(layout), model=G.graph(layout);
-    assert.equal(got.hops,r.solution.hops); assert(Math.abs(got.teeth-r.solution.teeth)<1e-9);
+    assert.equal(got.hops,r.route.hops); assert(Math.abs(got.teeth-r.route.teeth)<1e-9);
   }
 });
 

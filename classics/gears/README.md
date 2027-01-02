@@ -38,7 +38,7 @@ Middle value and range over seeds 1 to 12:
 
 A ride is everything the puck can reach without changing gear. Most rides lead
 nowhere new. Every seed from 1 to 12 gave a maze at every level. Level 3 takes up to
-about 15 seconds to generate.
+about 30 seconds to generate on a busy computer.
 
 ## Checked by computer
 
@@ -53,7 +53,12 @@ about 15 seconds to generate.
 - Parts drop in one at a time. Locked pins, discs, wheels and the puck cannot lift out.
 - Shuffled, unnamed solids rebuild the same maze.
 - Every part of seed 42 slices in Bambu Studio for a Bambu A1 at 0.2 mm, without errors or supports.
+  The line grooves changed after that, and one changed disc was sliced again.
 - Each part is a closed solid within 212 mm. A kit needs more than one plate on a 220 mm bed.
+
+`node classics/gears/check.js 42` steps the real parts through the solution and through random
+moves, as the website does. It also passes with the gap set to 0.65 and 1.0 mm.
+`node classics/gears/check.js many 1` repeats a shorter check on one new seed at each level. All four pass.
 
 ## Only a print can show
 

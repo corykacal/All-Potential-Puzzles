@@ -245,15 +245,42 @@
     for (const g of best.layout.gears) g.pockets.sort((a,b)=>a-b);
     return best.layout;
   }
+  // The rig needs GearMaze, so it is loaded when a maze is first built.
+  const rigFor=(layout,solution)=>{
+    if (!globalThis.GearRig && typeof require==="function") require("./gears-rig.js");
+    return GearRig.of(layout,solution);
+  };
   engines.gears={
     name:"Gear Maze",title:"Gear Maze",subtitle:"Cross the gears",
     defaults:level=>({gears:levels[level][0],changes:levels[level][1],clearance:.8}),
-    fields:[["gears","Gears",3,5],["changes","Changes of gear",1,6],
-      ["clearance","Clearance (mm)",.6,.9,.05]],
+    fields:[["gears","Gears",3,5],["changes","Changes of gear",1,6]],
+    printFields:[["clearance","Gap around the puck (mm)",.6,1,.05]],
     build(p,level,seed) {
       const layout=search(p.gears,p.changes,seed), solution=solve(layout), quality=measure(layout);
       const parts=globalThis.GearMesh?GearMesh.parts(layout,p):[];
-      return {layout,solution,quality,parts};
+      const result={layout,route:solution,quality,parts,metric:[solution.hops,solution.hops===1?"change of gear":"changes of gear"],
+        secondary:[layout.gears.length,"gears"],difficulty:{metric:"changes",value:solution.hops,unit:"changes of gear"},
+        difficultyNote:"This is the fewest changes of gear from one doorway to the other. The solver tried every position.",
+        startText:"The yellow puck waits in one doorway.",winText:"The puck comes out of the other doorway.",
+        setupText:"Put the puck in either doorway. The gears may stand anywhere.",
+        rules:"Turning one gear turns them all. The puck rides in a notch. It changes gear only where two notches meet. A closed rim stops it.",
+        print:"Print every part as it lies, without supports. Drop in the wheels with their lines joined. Press each disc onto the wheel it fits. Drop in each pin and give it a quarter turn with a coin.",
+        solution:"",reusable:false};
+      if (!parts.length || !globalThis.PuzzleRig) return result;
+      const rig=rigFor(layout,solution);
+      result.rig=rig;
+      result.walkthrough=PuzzleRig.walkthrough(parts,rig,{start:"The puck waits in a doorway. Turn the gears to match this picture.",end:"You win."});
+      result.solution=result.walkthrough.slice(1).map((x,i)=>i+1+". "+x.caption).join("\n");
+      return result;
+    },
+    page:{
+      note:"Gears with different tooth counts bring different notches together. More gears and more changes make a longer maze.",
+      steps:()=>["Put the yellow puck in a doorway. Turn the gears until a notch faces it, then push it in.",
+        "Push the puck or turn any gear. All the gears move together.",
+        "Where two notches meet, the puck can change gear. A closed rim stops everything.",
+        "Bring the puck out of the other doorway to win."],
+      info:r=>r.layout.gears.length+" gears · "+r.metric.join(" "),
+      kit:()=>"Each new maze is a new print. To play again, take the puck back the other way."
     }
   };
   globalThis.GearMaze={unit,M,channel,radius,mod,gcd,rad,xy,period,sets,graph,solve,measure,wander,place,pockets,misplace,levels,search};

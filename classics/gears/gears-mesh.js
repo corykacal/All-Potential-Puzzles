@@ -54,13 +54,16 @@
     const g=layout.gears[k], R=M*g.t/2, B=boss(g.t), wide=puck.flange+p.clearance;
     const spots=g.pockets.map(U=>U/g.t*Math.PI/180), full=disc(0,0,R-rim,144);
     const cut=reach=>spots.map(a=>disc(R*Math.cos(a),R*Math.sin(a),reach,48));
-    const well=difference(disc(0,0,B+fit),...keys(g.t,-fit).map(q=>q)), eye=disc(0,0,post+.4);
+    const well=difference(disc(0,0,B+fit),...keys(g.t,-fit)), eye=disc(0,0,post+.4);
     const reach=h=>h<z.lip-1e-9?wide:wide-Math.min(slope,Math.round((h-z.lip)/step)+1)*step;
+    // Past a pocket near the rim, drop the crumb of groove left beyond it.
+    const lines=marks(layout,k).map(a=>difference(line(a,head+1,R+1),...cut(wide-slope*step+1.2))
+      .filter(loop=>Math.min(...loop.map(q=>Math.hypot(...q)))<head+1.5));
     const edges=[z.teeth+.05,...range(slope+1).map(i=>z.lip+i*step),z.boss+.1,z.top-z.groove,z.top].sort((a,b)=>a-b).filter((h,i,all)=>!i || h-all[i-1]>1e-6);
     return {name:"Disc "+g.t,color:PuzzleLab.colors[1],flip:true,mesh:layers(edges.slice(1).map((z1,i)=>{
       const z0=edges[i], region=difference(full,...cut(reach(z0)),z0<z.boss?well:eye);
       // Grooves stop short of a pocket, so no thin slivers are left.
-      return {z0,z1,region:z0<z.top-z.groove-1e-9?region:difference(region,...marks(layout,k).map(a=>line(a,head+1,R+1)))};
+      return {z0,z1,region:z0<z.top-z.groove-1e-9?region:difference(region,...lines)};
     }))};
   }
   function outline(gears) {
