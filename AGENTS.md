@@ -68,6 +68,8 @@ as the benchmark. A trapped ring shows what can move, what to try and when
 the player has won. Try a simpler physical form if a first-time player needs
 a manual to understand the goal. Keep the challenge in finding the solution.
 
+Read [Find a puzzle worth building](guides/finding_good_puzzles.md) before designing any puzzle, and add to it after each judging round.
+
 - Require a **drop test** before calling a kit playable. Shuffle anonymous
   single-color solids, rotate and flip them, then reconstruct the start and
   recognize the win from the pieces and any challenge sheet. Verify against

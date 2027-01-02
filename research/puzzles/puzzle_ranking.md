@@ -4,6 +4,8 @@
 
 These are scores from language models that looked at computer pictures. Nobody has held or played any of these puzzles. Use them to choose what to work on, not to claim that people like something.
 
+The lessons are in [Find a puzzle worth building](../../guides/finding_good_puzzles.md).
+
 ## Ranking
 
 Appeal is the mean of obvious, want and depth. Print is a separate score, because a good idea can be printed badly and a dull one well. Names with a star are on the website.
@@ -80,6 +82,45 @@ Three fresh judges scored eight puzzles again, this time with the start and the 
 - Sinkers is now clear, but nobody wants it more: want stayed at 4.3. Judges read it as the Tower of Hanoi.
 - Cageball hides its ball even when it is solved. Open the cage and give the ball a bright colour of its own.
 - The table above keeps the first scores, so that all its rows were judged in the same way.
+
+## Closer look at the website puzzles
+
+Three fresh judges scored every puzzle on the website from its own start and solved pictures. A fourth played the four that have a Try it mode. These scores replace the earlier ones for website puzzles.
+
+| Puzzle | Obvious | Want | Depth | Appeal | Decision | What is wrong | Change that would help most |
+| --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| Interlocks | 9.0 | 6.3 | 4.3 | **6.6** | Improve | One answer with four pieces is soon over. | More shapes to build from the same pieces. |
+| Sliders | 7.7 | 5.7 | 5.7 | **6.3** | Improve | It looks like every other traffic jam game. | A real exit, so the bar leaves the tray. |
+| Tilt | 6.3 | 6.7 | 5.7 | **6.2** | Improve | Flags are small, and one maze is soon memorised. | Large coloured goals and swappable boards. |
+| Relay | 8.7 | 5.7 | 3.3 | **5.9** | Improve | Three crossings are over in a minute. | Lead with five crossings, or a set of three. |
+| Roll | 5.7 | 5.7 | 5.7 | **5.7** | Improve | The bridges do not show which rolls are allowed. | Bridges that visibly block the die. |
+| Dials | 5.7 | 5.3 | 3.7 | **4.9** | Rebuild | 73 crossings are a chore. | 20 to 25 crossings with real dead ends. |
+| Ferry, Grips | 4.7 | 4.0 | 4.3 | **4.3** | Retire | Lifting a piece out feels like cheating. | Mark the target on the tray floor. |
+| Toggles | 5.7 | 3.0 | 3.0 | **3.9** | Retire | The rule is on a strip of text. | Pegs that physically block each other. |
+| Blackout | 3.0 | 4.3 | 4.0 | **3.8** | Retire | Nothing shows that blocking light is the goal. | A light underneath that goes out when solved. |
+| Breakwater | 3.7 | 3.0 | 4.7 | **3.8** | Retire | It needs a card, and the turning move is invisible. | A goal marked on the board. |
+| Crossgrain | 4.7 | 2.7 | 3.0 | **3.4** | Retire | It looks finished at the start. | Two-coloured tiles, and no limit on loose tiles. |
+| Loop | 2.0 | 3.3 | 5.0 | **3.4** | Retire | Start and solved look the same. | A train that has to run the whole loop. |
+| Ferry, Key lid | 2.3 | 3.0 | 4.3 | **3.2** | Retire | Start and solved look nearly the same. | Show the lid, and a box that locks. |
+| Quilt | 2.0 | 3.0 | 3.7 | **2.9** | Retire | The target pattern means nothing. | Finish on a real picture. |
+| Ferry, Corner gap | 2.7 | 2.0 | 3.0 | **2.6** | Retire | Moving an empty square is a dull goal. | Bring one special tile home. |
+
+Retire means leave it off the website. The theorem, code and research stay.
+
+- For comparison, Key Bunch scored 7.1 in this round and Flower Bed 7.8. Flower Bed had 6.6 in the round before, so a shift of one point is still noise.
+- The player won all four without hints. Tilt was the best to play, 6 of 10 for fun. Quilt had 5, Loop 4 and Toggles 2.
+- Problems found in play: Tilt has no Undo. Loop leaves out half its goal at the start. Quilt's goal picture shows white where the board shows red.
+
+## Ideas judged before they are finished
+
+| Puzzle | Obvious | Want | Depth | Appeal | Decision | What the judges said |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Loom | 4.7 | 5.7 | 5.0 | **5.1** | Fix once | All three named the goal from the pictures alone. Two said it looks like a machine part. Make the beads round and bright, show which way the card goes, and supply several cards. |
+| Landslide | 7.3 | 6.7 | 6.3 | **6.8** | Finish | All three guessed the goal and the tilting from the pictures alone. Show the tipping in the shape of the box, and include easier starts. One sticking bar would spoil a 22-tilt solution, so test the slide with a print first. |
+
+For comparison, in the Loom round Key Bunch scored 6.9, Sliders 5.1 and Dials 4.9. In the Landslide round Key Bunch scored 7.0, Tilt 5.7, Sliders 5.0 and Dials 4.6.
+
+The judges did not see that random shaking can sometimes open Landslide. Measure how often that happens at each level, and choose boards where it is rare.
 
 ## How it was scored
 
